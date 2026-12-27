@@ -1,0 +1,86 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+OSMODE at the start 0, ATTREQ 0, ANNOAUTOSCALE -4
+at 1:1
+? TEXT
+TEXT => ("TEXT" ((40 . 2.5) (1 . "abc") (41 . 1.0) (7 . "Standard") (71 . 0)) nil nil)
+? -MTEXT
+-MTEXT => ("MTEXT" ((40 . 2.5) (41 . 30.0) (71 . 1) (1 . "abc") (7 . "Standard") (43 . 2.541) (44 . 1.0)) nil nil)
+? ENTMAKE TEXT
+ENTMAKE TEXT => (ERROR "type d'argument incorrect: lentityp nil")
+? ENTMAKE MTEXT
+ENTMAKE MTEXT => ("MTEXT" ((40 . 2.5) (41 . 30.0) (71 . 1) (1 . "abc") (7 . "Standard") (43 . 2.541) (44 . 1.0)) nil nil)
+? AddText
+AddText => (ERROR "type d'argument incorrect: VLA-OBJECT nil")
+? AddMText
+AddMText => (ERROR "type d'argument incorrect: VLA-OBJECT nil")
+? LEADER, text style only
+LEADER, text style only => ("MTEXT" ((40 . 2.5) (41 . 0.0) (71 . 7) (1 . "abc") (7 . "Standard") (43 . 2.541) (44 . 1.0)) nil nil)
+? its leader
+its leader => ("LEADER" ((3 . "ISO-25") (71 . 1) (40 . 2.541) (41 . 5.472)) nil nil)
+? AddMLeader, text style only
+AddMLeader, text style only => (ERROR "type d'argument incorrect: VLA-OBJECT nil")
+at 1:2
+? TEXT
+TEXT => ("TEXT" ((40 . 2.5) (1 . "abc") (41 . 1.0) (7 . "Standard") (71 . 0)) nil nil)
+? -MTEXT
+-MTEXT => ("MTEXT" ((40 . 2.5) (41 . 30.0) (71 . 1) (1 . "abc") (7 . "Standard") (43 . 2.541) (44 . 1.0)) nil nil)
+? ENTMAKE TEXT
+ENTMAKE TEXT => (ERROR "type d'argument incorrect: lentityp nil")
+? ENTMAKE MTEXT
+ENTMAKE MTEXT => ("MTEXT" ((40 . 2.5) (41 . 30.0) (71 . 1) (1 . "abc") (7 . "Standard") (43 . 2.541) (44 . 1.0)) nil nil)
+? AddText
+AddText => (ERROR "type d'argument incorrect: VLA-OBJECT nil")
+? AddMText
+AddMText => (ERROR "type d'argument incorrect: VLA-OBJECT nil")
+? LEADER, text style only
+LEADER, text style only => ("MTEXT" ((40 . 2.5) (41 . 0.0) (71 . 7) (1 . "abc") (7 . "Standard") (43 . 2.541) (44 . 1.0)) nil nil)
+? its leader
+its leader => ("LEADER" ((3 . "ISO-25") (71 . 1) (40 . 2.541) (41 . 5.472)) nil nil)
+? AddMLeader, text style only
+AddMLeader, text style only => (ERROR "type d'argument incorrect: VLA-OBJECT nil")
+? dimension style
+dimension style => (0 1.0)
+? multileader style before
+multileader style before => ((40 . 0.0) (45 . 4.0) (142 . 1.0) (296 . 0))
+? multileader style
+multileader style => ((296 . 1) nil "Standard")
+annotative dimension and multileader styles, at 1:1
+? LEADER
+LEADER => ("MTEXT" ((40 . 2.5) (41 . 0.0) (71 . 7) (1 . "abc") (7 . "Standard") (43 . 2.541) (44 . 1.0)) nil nil)
+? its leader
+its leader => ("LEADER" ((3 . "ISO-25") (71 . 1) (40 . 2.541) (41 . 5.472)) nil nil)
+? its leader's data
+its leader's data => ((0 . "LEADER") (67 . 0) (410 . "Model") (8 . "0") (3 . "ISO-25") (71 . 1) (72 . 0) (73 . 0) (74 . 0) (75 . 0) (40 . 2.541) (41 . 5.472) (76 . 3) (10 1.0 1.0 0.0) (10 3.0 4.0 0.0) (10 6.0 4.0 0.0) (340) (211 1.0 0.0 0.0) (210 0.0 0.0 1.0) (212 0.0 0.0 0.0) (213 0.0 0.0 0.0))
+? AddLeader
+AddLeader => (ERROR "type d'argument incorrect: VLA-OBJECT nil")
+? ENTMAKE LEADER
+ENTMAKE LEADER => ("LEADER" ((3 . "Standard") (71 . 1) (40 . 0.0) (41 . 0.0)) nil nil)
+? AddMLeader
+AddMLeader => (ERROR "type d'argument incorrect: VLA-OBJECT nil")
+? its data
+its data => (ERROR "type d'argument incorrect: lentityp nil")
+? its context
+its context => (ERROR "type d'argument incorrect: lentityp nil")
+? MLEADER
+MLEADER => ("MULTILEADER" ((40 . 1.0) (41 . 4.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (40 . 8.0) (40 . 0.0) (41 . 8.0) (43 . 0.0) (45 . 1.0)) (("*A1" "1:1" 1)) nil)
+annotative dimension and multileader styles, at 1:2
+? LEADER
+LEADER => ("MTEXT" ((40 . 2.5) (41 . 0.0) (71 . 7) (1 . "abc") (7 . "Standard") (43 . 2.541) (44 . 1.0)) nil nil)
+? its leader
+its leader => ("LEADER" ((3 . "ISO-25") (71 . 1) (40 . 2.541) (41 . 5.472)) nil nil)
+? its leader's data
+its leader's data => ((0 . "LEADER") (67 . 0) (410 . "Model") (8 . "0") (3 . "ISO-25") (71 . 1) (72 . 0) (73 . 0) (74 . 0) (75 . 0) (40 . 2.541) (41 . 5.472) (76 . 3) (10 1.0 1.0 0.0) (10 3.0 4.0 0.0) (10 6.0 4.0 0.0) (340) (211 1.0 0.0 0.0) (210 0.0 0.0 1.0) (212 0.0 0.0 0.0) (213 0.0 0.0 0.0))
+? AddLeader
+AddLeader => (ERROR "type d'argument incorrect: VLA-OBJECT nil")
+? ENTMAKE LEADER
+ENTMAKE LEADER => ("LEADER" ((3 . "Standard") (71 . 1) (40 . 0.0) (41 . 0.0)) nil nil)
+? AddMLeader
+AddMLeader => (ERROR "type d'argument incorrect: VLA-OBJECT nil")
+? its data
+its data => (ERROR "type d'argument incorrect: lentityp nil")
+? its context
+its context => (ERROR "type d'argument incorrect: lentityp nil")
+? MLEADER
+MLEADER => ("MULTILEADER" ((40 . 2.0) (41 . 8.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (40 . 16.0) (40 . 0.0) (41 . 8.0) (43 . 0.0) (45 . 1.0)) (("*A1" "1:2" 1)) nil)
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

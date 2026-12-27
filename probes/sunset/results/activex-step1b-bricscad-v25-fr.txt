@@ -1,0 +1,69 @@
+product BricsCAD 25.0 BricsCAD
+(setq ax-t (vla-add ax-tss "AXS")) => #<VLA-OBJECT IAcadTextStyle 0000000115F28CE0>
+(progn (vla-put-height ax-t 1.0) (vla-get-height (vla-add ax-tss "axs"))) => 1.0
+(vla-add ax-tss "") => ERR Automation Error 8020006a; [IAcadTextStyles] Error accessing [ADD] method. ErrIndex=0;
+Nom d'enregistrement vide
+(vla-delete (vla-item ax-tss "Standard")) => nil
+(progn (entmake '((0 . "TEXT") (8 . "0") (10 0.0 0.0 0.0) (40 . 1.0) (1 . "x") (7 . "AXS"))) (vla-delete ax-t)) => nil
+(if (tblsearch "STYLE" "AXS") 'still 'gone) => GONE
+(progn (entdel (entlast)) (vla-put-activetextstyle ax-doc ax-t) (getvar "TEXTSTYLE")) => "AXS"
+(vla-delete ax-t) => nil
+(progn (vla-put-name ax-t "AXR") (list (getvar "TEXTSTYLE") (vla-get-name ax-t) (if (tblsearch "STYLE" "AXS") 'still 'gone))) => ERR Automation Error 80200058; [IAcadTextStyle] Error accessing [NAME] property. ErrIndex=0;
+L'objet a été effacé: <object> (95)
+(progn (setvar "TEXTSTYLE" "Standard") (vla-delete ax-t) (if (tblsearch "STYLE" "AXR") 'still 'gone)) => GONE
+(vla-put-obliqueangle (vla-add ax-tss "AXS") 2.0) => nil
+(vla-put-height (vla-item ax-tss "AXS") -1.0) => nil
+(vla-put-width (vla-item ax-tss "AXS") -1.0) => nil
+(progn (vla-put-fontfile (vla-item ax-tss "AXS") "txt.shx") (vla-get-fontfile (vla-item ax-tss "AXS"))) => "txt.shx"
+(progn (vla-put-textgenerationflag (vla-item ax-tss "AXS") 2) (cdr (assoc 71 (tblsearch "STYLE" "AXS")))) => 2
+(vla-get-count (vla-get-dimstyles ax-doc)) => 1
+(progn (vla-put-name (vla-add ax-tss "AXN") "AXM") (list (if (tblsearch "STYLE" "AXN") 'still 'gone) (if (tblsearch "STYLE" "AXM") 'there 'absent))) => (GONE THERE)
+(progn (vla-add (vla-get-layers ax-doc) "AXL") (entmake '((0 . "POINT") (8 . "AXL") (10 0.0 0.0 0.0))) (vla-put-name (vla-item (vla-get-layers ax-doc) "AXL") "AXK") (list (if (tblsearch "LAYER" "AXL") 'still 'gone) (if (tblsearch "LAYER" "AXK") 'there 'absent) (cdr (assoc 8 (entget (entlast)))))) => (GONE THERE "AXK")
+(vla-put-name (vla-item (vla-get-layers ax-doc) "0") "AXZ") => ERR Automation Error 80200005; [IAcadLayer] Error accessing [NAME] property. ErrIndex=0;
+Paramètre incorrect.
+
+(vlax-get (vla-item ax-tss "AXS") 'NoSuch) => ERR Automation Error. Property [NOSUCH] not available
+(vlax-safearray->list ax-s2) => ((1 2 3) (4 5 6))
+(vlax-variant-value (vlax-make-variant 1)) => 1
+(mapcar '(lambda (x) (vle-variantp x)) (list (vlax-make-variant 1) ax-s2 ax-doc 1 nil)) => (T NIL NIL NIL NIL)
+(mapcar '(lambda (x) (vle-safearrayp x)) (list (vlax-make-variant 1) ax-s2 ax-doc 1 nil (vlax-make-variant ax-s2))) => (NIL T NIL NIL NIL NIL)
+(mapcar '(lambda (x) (vle-vlaobjectp x)) (list (vlax-make-variant 1) ax-s2 ax-doc 1 nil)) => (NIL NIL T NIL NIL)
+(vlax-put-property ax-doc 'ActiveTextStyle (vla-item ax-tss "Standard")) => nil
+(vlax-put ax-doc 'ActiveTextStyle (vla-item ax-tss "Standard")) => nil
+AutoCAD.AcCmColor => (VLA-OBJECT 192 256 0)
+AutoCAD.AcCmColor.16 => (VLA-OBJECT 192 256 0)
+AutoCAD.AcCmColor.23 => (VLA-OBJECT 192 256 0)
+AutoCAD.AcCmColor.24 => (VLA-OBJECT 192 256 0)
+AutoCAD.AcCmColor.25 => (VLA-OBJECT 192 256 0)
+AutoCAD.AcCmColor.26 => (VLA-OBJECT 192 256 0)
+AutoCAD.AcCmColor.27 => (VLA-OBJECT 192 256 0)
+AutoCAD.AcCmColor.99 => (VLA-OBJECT 192 256 0)
+import scrrun exists yes => T counts (47 42 31) some (("AX1M-_NEWENUM" "AX1M-ADD" "AX1M-BUILDPATH" "AX1M-CLOSE" "AX1M-COPY") ("AX1P-GET-_NEWENUM" "AX1P-GET-ATENDOFLINE" "AX1P-GET-ATENDOFSTREAM" "AX1P-GET-ATTRIBUTES" "AX1P-GET-AVAILABLESPACE") ("AX1C-ALIAS" "AX1C-ARCHIVE" "AX1C-BINARYCOMPARE" "AX1C-CDROM" "AX1C-COMPRESSED"))
+import acax24enu exists yes => T counts (527 1571 898) some (("AX2M-ACTIVATE" "AX2M-ADD" "AX2M-ADD3DFACE" "AX2M-ADD3DMESH" "AX2M-ADD3DPOLY") ("AX2P-GET-_NEWENUM" "AX2P-GET-ACTION" "AX2P-GET-ACTIVE" "AX2P-GET-ACTIVEDIMSTYLE" "AX2P-GET-ACTIVEDOCUMENT") ("AX2C-AC0DEGREES" "AX2C-AC1_1" "AX2C-AC1_10" "AX2C-AC1_100" "AX2C-AC1_128IN_1FT"))
+(command "_.LINE" "0,0" "1,1" "") => nil
+(command "_.UNDO" "_A" "_OFF") => nil
+   events ((:VLR-UNDOSUBCOMMANDAUTO (4 NIL)))
+(command "_.UNDO" "_A" "_ON") => nil
+   events ((:VLR-UNDOSUBCOMMANDAUTO (4 T)))
+(command "_.UNDO" "_C" "_O") => nil
+   events ((:VLR-UNDOSUBCOMMANDCONTROL (4 1)))
+(command "_.UNDO" "_C" "_A") => nil
+   events ((:VLR-UNDOSUBCOMMANDCONTROL (4 2)))
+(command "_.LINE" "0,0" "1,1" "") => nil
+(command "_.LINE" "0,0" "1,1" "") => nil
+(command "_.UNDO" 2) => nil
+   events ((:VLR-UNDOSUBCOMMANDNUMBER (0 2)))
+(command "_.UNDO" "_E") => nil
+   events ((:VLR-UNDOSUBCOMMANDEND (0)))
+(progn (command "_.LINE" "0,0" "1,1" "") (command "_.UNDO" "_BE") (command "_.UNDO" "_BE") (command "_.UNDO" "_E") (command "_.UNDO" "_E")) => nil
+   events ((:VLR-UNDOSUBCOMMANDBEGIN (0)) (:VLR-UNDOSUBCOMMANDBEGIN (0)) (:VLR-UNDOSUBCOMMANDEND (0)) (:VLR-UNDOSUBCOMMANDEND (0)))
+(command "_.-WBLOCK" (strcat ax-dir "/ax-wb.dwg") "" "0,0" (entlast) "") => nil
+   events ((:VLR-DATABASECONSTRUCTED (VLA-OBJECT)))
+(command "_.INSERT" (strcat "AXFILE=" ax-dir "/ax-wb.dwg") "0,0" 1 1 0) => nil
+   events ((:VLR-DATABASECONSTRUCTED (VLA-OBJECT)) (:VLR-DWGFILEOPENED ("<path>ax-wb.dwg")) (:VLR-DATABASECONSTRUCTED (VLA-OBJECT)) (:VLR-DWGFILEOPENED ("<path>ax-wb.dwg")) (:VLR-BEGININSERT (VLA-OBJECT "AXFILE" VLA-OBJECT)) (:VLR-OTHERINSERT (VLA-OBJECT VLA-OBJECT)) (:VLR-ENDINSERT (VLA-OBJECT)))
+(command "_.-SAVEAS" "" (strcat ax-dir "/ax-s2.dwg")) => nil
+(command "_.SAVEAS" "2018" (strcat ax-dir "/ax-s3.dwg")) => nil
+   events ((:VLR-BEGINSAVE (VLA-OBJECT "<path>ax-s3.dwg")) (:VLR-SAVECOMPLETE (VLA-OBJECT "<path>ax-s3.dwg")))
+(vla-insertblock ax-ms (vlax-3d-point 0.0 0.0 0.0) (strcat ax-dir "/ax-wb.dwg") 1 1 1 0) => #<VLA-OBJECT IAcadBlockReference 00000000F183AAE0>
+   events ((:VLR-DATABASECONSTRUCTED (VLA-OBJECT)) (:VLR-DWGFILEOPENED ("<path>ax-wb.dwg")) (:VLR-BEGININSERT (VLA-OBJECT "ax-wb" VLA-OBJECT)) (:VLR-OTHERINSERT (VLA-OBJECT VLA-OBJECT)) (:VLR-ENDINSERT (VLA-OBJECT)))
+end

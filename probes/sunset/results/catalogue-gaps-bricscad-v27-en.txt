@@ -1,0 +1,56 @@
+product BricsCAD 27.0 BricsCAD 27.1.07 (UNICODE) LISPSYS 0 LOCALE en_US
+rtos (1.0 0) => "1" ; 0
+rtos (1.0 -1) => "1" ; 0
+rtos (1.0 6) => ERR "bad argument type <6> ; expected <INTEGER> at [rtos]" ; 0
+rtos (1.5 2 -1) => "1.5" ; 0
+entmakex LWPOLYLINE bare => <ename> ; 0
+entmakex HATCH bare => <ename> ; 0
+entmakex XRECORD bare => <ename> ; 0
+entmakex XRECORD AcDbEntity => <ename> ; 0
+entmake LAYER no name => nil ; 1
+entmakex LEADER markers only => nil ; 0
+entmakex TOLERANCE markers only => <ename> ; 0
+entmakex HATCH markers only => <ename> ; 0
+entmakex LEADER 10x2 => <ename> ; 0
+LEADER entget (-1 0 5 330 100 67 410 8 100 3 71 72 73 74 75 40 41 76 10 10 211 210 212 213) owner yes
+HATCH entget (-1 0 5 330 100 67 410 8 100 10 210 2 70 71 91 92 93 72 10 11 72 10 11 72 10 11 97 75 76 98 10)
+296 layer empty => <ename> ; 0
+297 color 999 => <ename> ; 0
+300 style undefined => <ename> ; 0
+304 entmod 62 999 => <list "LINE"> ; 0
+305 entmod erased => nil ; 0
+282 textbox => ((0.126193724420191 -0.0409276944065484 0.0) (1.79399727148704 1.85197817189632 0.0)) ; 0
+260 vl-bt => ("\n; ----- LISP : Call Stack -----" "[0]...M1 <<--" "error : <unknown>") ; 0
+486 vl-registry-read bad root => nil ; 0
+490 vl-bb-ref nil => nil ; 0
+491 vl-doc-ref nil => nil ; 0
+498 grtext -99 => "x" ; 0
+504 vl-get-resource missing => "" ; 0
+389 command-s unknown => nil ; -2
+write-line nil file => "m1" ; 0
+write-char nil file => 65 ; 0
+new file ("a") AeB => size 3
+new file ("a" "utf8") AeB => size 3
+new file ("a" "utf8-bom") AeB => size 3
+new file ("w" "utf8") AeB => size 3
+new file ("w" "utf8-bom") AeB => size 3
+new file ("w,ccs=UTF-8") AeB => size 7
+new file ("a,ccs=UTF-8") AeB => size 7
+new file ("a,ccs=UTF-16LE") AeB => size 8
+eol ("w") CR => size 1
+eol ("w") LF => size 2
+eol ("w") CRLF => size 2
+eol ("a") CR => size 1
+eol ("a") LF => size 2
+eol ("a") CRLF => size 2
+eol ("w" "utf8") CR => size 1
+eol ("w" "utf8") LF => size 2
+eol ("w" "utf8") CRLF => size 2
+itoa string => ERR "bad argument type <\\\"x\\\"> ; expected <INTEGER> at [itoa]" ; 0
+itoa 250 chars + quotes => ERR "bad argument type <\\\"0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\\\"q\\\" \\ end\\\"> ; expected <INTEGER> at [itoa]" ; 0
+acad_strlsort => ("-" " " "!" "$" "(" "." "_" "~" "1" "a" "A" "a-b" "a b" "ab" "aB" "Ab" "b" "B" "z" "Z") ; 0
+acad_strlsort accents => ("e" "E" "é" "É" "è" "ea" "éb" "f") ; 0
+vl-sort < => (" " "-" "1" "A" "B" "_" "a" "b") ; 0
+DIMSTYLE made => (-1 0 105 330 100 100 2 70 3 4 5 6 7 40 41 42 43 44 45 46 47 48 49 50 69 90 290 71 72 73 74 75 76 77 78 79 140 141 142 143 144 145 146 147 148 170 171 172 173 174 175 176 177 271 178 179 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 288 289 371 372) ; 0
+DIMSTYLE 5 / 105 => ((5 . "") (105 . "42")) ; 0
+DONE

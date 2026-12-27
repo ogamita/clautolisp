@@ -1,0 +1,186 @@
+? (PROGN (VL-MKDIR XD) (VL-FILE-DIRECTORY-P XD))
+= T
+? (PUT "a.txt" "alpha\nbeta\n")
+= "a.txt"
+? (PUT "b.txt" "bb\n")
+= "b.txt"
+? (VL-SORT (VL-DIRECTORY-FILES XD nil 1) (QUOTE <))
+= ("a.txt" "b.txt")
+? (acet-file-copy (STRCAT XD "a.txt") (STRCAT XD "c.txt"))
+= T
+? (TXT "c.txt")
+= ("alpha" "beta")
+? (acet-file-copy (STRCAT XD "b.txt") (STRCAT XD "c.txt"))
+= nil
+? (TXT "c.txt")
+= ("alpha" "beta")
+? (acet-file-copy (STRCAT XD "b.txt") (STRCAT XD "c.txt") T)
+= T
+? (TXT "c.txt")
+= ("bb")
+? (acet-file-copy (STRCAT XD "none.txt") (STRCAT XD "d.txt"))
+= nil
+? (acet-file-move (STRCAT XD "c.txt") (STRCAT XD "e.txt"))
+= T
+? (LIST (TXT "c.txt") (TXT "e.txt"))
+= (NONE ("bb"))
+? (acet-file-move (STRCAT XD "none.txt") (STRCAT XD "f.txt"))
+= nil
+? (acet-file-move (STRCAT XD "e.txt") (STRCAT XD "b.txt"))
+= T
+? (VL-SORT (VL-DIRECTORY-FILES XD nil 1) (QUOTE <))
+= ("a.txt" "b.txt")
+? (acet-file-mkdir (STRCAT XD "sub"))
+= T
+? (acet-file-mkdir (STRCAT XD "sub"))
+= nil
+? (acet-file-mkdir (STRCAT XD "p/q"))
+= nil
+? (VL-FILE-DIRECTORY-P (STRCAT XD "p/q"))
+= nil
+? (VL-FILE-DIRECTORY-P (STRCAT XD "sub"))
+= T
+? (acet-file-copy (STRCAT XD "a.txt") (STRCAT XD "sub"))
+= nil
+? (VL-SORT (VL-DIRECTORY-FILES (STRCAT XD "sub") nil 1) (QUOTE <))
+= nil
+? (acet-file-copy (STRCAT XD "a.txt") (STRCAT XD "sub/a.txt"))
+= T
+? (acet-file-dir (STRCAT XD "*.txt"))
+= ("C:\\Users\\USER\\AppData\\Local\\Temp\\xet09421\\a.txt" "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09421\\b.txt")
+? (acet-file-dir (STRCAT XD "a.txt"))
+= ("C:\\Users\\USER\\AppData\\Local\\Temp\\xet09421\\a.txt")
+? (acet-file-dir (STRCAT XD "none*.txt"))
+= nil
+? (acet-file-dir "*.txt" nil XD)
+= ERROR Demande ADS erronée
+? (acet-file-dir "*.txt" "" XD)
+= ERROR Demande ADS erronée
+? (acet-file-dir "*" "D" XD)
+= ERROR Demande ADS erronée
+? (acet-file-dir "*" 16 XD)
+= ("C:\\Users\\USER\\AppData\\Local\\Temp\\xet09421\\sub")
+? (acet-file-attr (STRCAT XD "a.txt"))
+= 32
+? (acet-file-attr (STRCAT XD "sub"))
+= 16
+? (acet-file-attr (STRCAT XD "none.txt"))
+= -1
+? (acet-file-attr (STRCAT XD "a.txt") 1)
+= 1
+? (acet-file-attr (STRCAT XD "a.txt"))
+= 1
+? (acet-file-attr (STRCAT XD "a.txt") 0)
+= 128
+? (acet-file-attr (STRCAT XD "a.txt"))
+= 128
+? (ACET-FILE-BACKUP (STRCAT XD "a.txt"))
+= nil
+? (VL-SORT (VL-DIRECTORY-FILES XD nil 1) (QUOTE <))
+= ("a.txt" "a_bak1.txt" "b.txt")
+? (ACET-FILE-BACKUP-DELETE)
+= T
+? (VL-SORT (VL-DIRECTORY-FILES XD nil 1) (QUOTE <))
+= ("a.txt" "b.txt")
+? (ACET-FILE-FIND (STRCAT XD "a.txt"))
+= "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09421\\a.txt"
+? (ACET-FILE-FIND (STRCAT XD "none.txt"))
+= nil
+? (ACET-FILE-FIND-ON-PATH "a.txt" (STRCAT "/nowhere;" XD))
+= "C:\\USERS\\USER\\APPDATA\\LOCAL\\TEMP\\XET09421\\a.txt"
+? (ACET-FILE-FIND-ON-PATH "none.txt" XD)
+= nil
+? (ACET-FILE-FIND-ON-PATH "a.txt" (LIST XD))
+= ERROR type d'argument incorrect: stringp ("C:\\Users\\USER\\AppData\\Local\\Temp/xet09421/")
+? (ACET-FILE-FIND-IMAGE (STRCAT XD "none"))
+= nil
+? (ACET-FILE-FIND-IMAGE (STRCAT XD "a.txt"))
+= "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09421\\a.txt"
+? (PROGN (PUT "i.png" "x") (ACET-FILE-FIND-IMAGE (STRCAT XD "i")))
+= "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09421\\i.PNG"
+? (NULL (ACET-FILE-FIND-FONT "txt"))
+= nil
+? (ACET-FILE-FIND-FONT "nosuchfont")
+= nil
+? (PROGN (SETQ XF (ACET-FILE-OPEN (STRCAT XD "o.txt") "w")) (LIST (TYPE XF) (WRITE-LINE "line" XF) (CLOSE XF)))
+= (FILE "line" nil)
+? (TXT "o.txt")
+= ("line")
+? (ACET-FILE-OPEN (STRCAT XD "none.txt") "r")
+= nil
+? (PROGN (SETQ XF (ACET-FILE-OPEN (STRCAT XD "o.txt") "rb")) (IF XF (PROGN (SETQ R (READ-LINE XF)) (CLOSE XF) R)))
+= nil
+? (acet-ini-set (STRCAT XD "t.ini") "S1" "k1" "v1")
+= T
+? (TXT "t.ini")
+= ("[S1]" "k1=v1")
+? (acet-ini-set (STRCAT XD "t.ini") "S1" "k2" "v 2")
+= T
+? (acet-ini-set (STRCAT XD "t.ini") "S2" "k1" "w=1")
+= T
+? (TXT "t.ini")
+= ("[S1]" "k1=v1" "k2=v 2" "[S2]" "k1=w=1")
+? (acet-ini-set (STRCAT XD "t.ini") "s1" "K1" "new")
+= T
+? (TXT "t.ini")
+= ("[S1]" "k1=new" "k2=v 2" "[S2]" "k1=w=1")
+? (acet-ini-get (STRCAT XD "t.ini") "S1" "k1")
+= "new"
+? (acet-ini-get (STRCAT XD "t.ini") "s1" "K2")
+= "v 2"
+? (acet-ini-get (STRCAT XD "t.ini") "S2" "k1")
+= "w=1"
+? (acet-ini-get (STRCAT XD "t.ini") "S1" "none")
+= nil
+? (acet-ini-get (STRCAT XD "t.ini") "S1" "none" "def")
+= "def"
+? (acet-ini-get (STRCAT XD "t.ini") "S9" "k1" "def")
+= "def"
+? (acet-ini-get (STRCAT XD "t.ini") "S1")
+= ("k1" "k2")
+? (acet-ini-get (STRCAT XD "t.ini"))
+= ("S1" "S2")
+? (acet-ini-get (STRCAT XD "none.ini") "S1" "k1")
+= nil
+? (acet-ini-get (STRCAT XD "none.ini"))
+= nil
+? (acet-ini-set (STRCAT XD "t.ini") "S1" "k1")
+= T
+? (TXT "t.ini")
+= ("[S1]" "k2=v 2" "[S2]" "k1=w=1")
+? (acet-ini-set (STRCAT XD "t.ini") "S1")
+= T
+? (TXT "t.ini")
+= ("[S2]" "k1=w=1")
+? (PROGN (PUT "h.ini" "; note\n[ A ]\n k = v \nq=\"quoted\"\n\n[B]\nz\n") (acet-ini-get (STRCAT XD "h.ini")))
+= ("A" "B")
+? (acet-ini-get (STRCAT XD "h.ini") "A")
+= ("k" "q")
+? (acet-ini-get (STRCAT XD "h.ini") "A" "k")
+= "v"
+? (acet-ini-get (STRCAT XD "h.ini") "A" "q")
+= "quoted"
+? (acet-ini-get (STRCAT XD "h.ini") "B" "z")
+= nil
+? (acet-file-rmdir (STRCAT XD "sub"))
+= nil
+? (VL-FILE-DIRECTORY-P (STRCAT XD "sub"))
+= T
+? (acet-file-remove (STRCAT XD "sub/a.txt"))
+= 1
+? (acet-file-rmdir (STRCAT XD "sub"))
+= T
+? (VL-FILE-DIRECTORY-P (STRCAT XD "sub"))
+= nil
+? (acet-file-rmdir (STRCAT XD "nosub"))
+= nil
+? (acet-file-remove (STRCAT XD "none.txt"))
+= 0
+? (acet-file-remove (STRCAT XD "a.txt"))
+= 1
+? (TXT "a.txt")
+= NONE
+? (= (TYPE (acet-file-cwd)) (QUOTE STR))
+= T
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

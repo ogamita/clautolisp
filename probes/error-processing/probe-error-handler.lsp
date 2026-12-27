@@ -217,6 +217,29 @@
   (plog "P6C debut" 1)
   (car 1))
 
+;; P6S: argument errors inside *error*, one after another. BricsCAD V25.2 /
+;; V27.1 make them soft (the call returns nil, the handler goes on: every line
+;; logged); AutoCAD ends the handler at the first (bricscad-error-handler-
+;; soft-errors, 2026-12-14).
+(defun c:P6S (/ *error*)
+  (defun *error* (msg)
+    (plog "  P6S handler appele, msg" msg)
+    (plog "  P6S (strcat \"x\" nil)" (strcat "x" nil))
+    (plog "  P6S (strlen nil)" (strlen nil))
+    (plog "  P6S (substr \"abc\" nil)" (substr "abc" nil))
+    (plog "  P6S (+ 1 nil)" (+ 1 nil))
+    (plog "  P6S (nth nil '(1))" (nth nil '(1)))
+    (plog "  P6S (length 1)" (length 1))
+    (plog "  P6S (abs \"a\")" (abs "a"))
+    (plog "  P6S (entget nil)" (entget nil))
+    (plog "  P6S (vl-catch-all-error-p (vl-catch-all-apply 'strlen '(nil)))"
+          (vl-catch-all-error-p (vl-catch-all-apply 'strlen '(nil))))
+    (plog "  P6S (exit)" (exit))
+    (plog "  P6S handler fin" 1)
+    (princ))
+  (plog "P6S debut" 1)
+  (/ 1 0))
+
 ;; P12B: the message of (error ...) seen by vl-catch-all-apply and by
 ;; *error*, in the same command, with a string and with a symbol argument.
 (defun c:P12B (/ *error*)

@@ -1,0 +1,5 @@
+product "BricsCAD" "25.0 BricsCAD"
+before: over 1 titled 0 lines 0 circles 1 layer no documents 1 name as before
+after: over 1 titled 0 lines 1 circles 1 layer yes documents 1 name as before
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

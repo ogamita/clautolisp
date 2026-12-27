@@ -1,0 +1,22 @@
+New (vl-prin1-to-string (cdr (assoc -3 (entget (vlax-vla-object->ename se) '("*"))))) -> "nil"
+State2 (vla-put-state2 se 2) -> nil
+State2 2 (vl-prin1-to-string (cdr (assoc -3 (entget (vlax-vla-object->ename se) '("*"))))) -> "nil"
+State2 (vla-put-state2 se 4) -> nil
+State2 4 (vl-prin1-to-string (cdr (assoc -3 (entget (vlax-vla-object->ename se) '("*"))))) -> "nil"
+State2 (vla-put-state2 se 8) -> nil
+State2 8 (vl-prin1-to-string (cdr (assoc -3 (entget (vlax-vla-object->ename se) '("*"))))) -> "nil"
+State2 (vla-put-state2 se 1) -> nil
+State2 1 (vl-prin1-to-string (cdr (assoc -3 (entget (vlax-vla-object->ename se) '("*"))))) -> "nil"
+State2 (vla-put-state2 se 2) -> nil
+Slice (vla-put-slicedepth se 3.0) -> nil
+Slice 3 (vl-prin1-to-string (cdr (assoc -3 (entget (vlax-vla-object->ename se) '("*"))))) -> "nil"
+Slice (progn (setq dv-cp (vla-copy se)) (list (vla-get-state2 dv-cp) (vla-get-slicedepth dv-cp))) -> (2 3.0)
+State (vla-put-state se 2) -> nil
+State 2 (vl-prin1-to-string (cdr (assoc -3 (entget (vlax-vla-object->ename se) '("*"))))) -> "nil"
+State (list (vla-get-state2 se) (vla-get-numvertices se)) -> (4 4)
+State (vla-put-state se 4) -> nil
+State 4 (vl-prin1-to-string (cdr (assoc -3 (entget (vlax-vla-object->ename se) '("*"))))) -> "nil"
+Depth (vla-get-slicedepth se) -> 4.0
+Depth (vl-prin1-to-string (cdr (assoc -3 (entget (vlax-vla-object->ename se) '("*"))))) -> "nil"
+Colour (list (vla-get-color se) (dv-groups (entget (vlax-vla-object->ename se)))) -> (3 "((62 . 3) (90 . 2) (91 . 4) (1 . \"Plan de coupe (3)\") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 50.0 0.0) (11 100.0 50.0 0.0) (93 . 2) (12 100.0 54.0 0.0) (12 0.0 54.0 0.0) (360 \"ename of \\\"SECTION_SETTINGS\\\"\"))")
+end

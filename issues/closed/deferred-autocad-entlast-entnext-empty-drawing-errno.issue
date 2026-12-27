@@ -1,0 +1,45 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-autocad-entlast-entnext-empty-drawing-errno -- ERRNO of ENTLAST / ENTNEXT on an empty drawing
+#+STATUS: DONE
+#+PRIORITY: P4
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-21
+
+* Measured
+
+AutoCAD 2022 fr, accoreconsole on pfenny, 2026-12-21 (scratch errkeep-probe):
+with ERRNO at 47 and no entity in the drawing, (entlast) left ERRNO 10 and
+(entnext) left 8. clautolisp returns nil and keeps 47. With entities both
+keep ERRNO (errkeep2-probe), which clautolisp does.
+
+Deferred from autocad-errno-cleared-by-successful-calls (closed, 2.6.26).
+
+* Measured 2026-12-21 (scratch ee4-probe / ee5-probe; AutoCAD 2022 fr
+  accoreconsole, BricsCAD V27.1 en_US and V25.2 fr_FR, pfenny)
+
+Each call from ERRNO 47 and from 0. ee4 takes its 47 from a refused ENTMAKE,
+which leaves 0 on BricsCAD; ee5 sets it with SETVAR, for both products.
+
+- AutoCAD: on an empty drawing (entlast) sets 10 and (entnext) 8, from 47
+  and from 0 alike: they are "no entity" codes. (entnext E) of the last
+  entity 8, as modelled.
+- AutoCAD: OPEN "r" and FINDFILE of a missing file leave ERRNO (47 stays,
+  0 stays): no 22. The 22 was the documented code, wired without a
+  measurement (deferred-errno-per-builtin-wiring).
+- AutoCAD: REGAPP of a name registered already: nil and ERRNO 83.
+- BricsCAD V25 / V27: none of these calls sets ERRNO; every success, miss
+  and caught error of the two probes leaves it -- clautolisp's BricsCAD
+  dialect already did.
+
+* Done (clautolisp 2.6.28)
+
+Under the AutoCAD dialects ENTLAST / ENTNEXT of an empty drawing set 10 /
+8 and a REGAPP of a registered name 83; under both vendor dialects a file
+miss of OPEN / FINDFILE / FINDTRUSTEDFILE leaves ERRNO (%FILE-MISS-ERRNO),
+the clautolisp dialect keeping 22. Test: the table of
+caught-errors-and-successes-leave-errno-as-autocad-does
+(autolisp-builtins-core entmake-order-tests.lisp). clautolisp
+--dialect autocad-2022 / bricscad-v27 now answers ee4 (58 lines) and ee5
+(62 lines) as AutoCAD 2022 / BricsCAD V27 do, line for line.

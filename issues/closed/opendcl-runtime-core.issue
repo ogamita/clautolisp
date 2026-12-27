@@ -1,0 +1,163 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: opendcl-runtime-core — minimal AutoLISP builtins for load/show/close
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: opendcl.plan
+#+BRANCH: -
+
+opendcl-runtime-core — minimal AutoLISP builtins for load/show/close
+====================================================================
+
+See also: opendcl.plan, opendcl-wire-protocol.issue,
+opendcl-project-file.issue, opendcl-controls.issue.
+
+Resolution (2026-12-22, clautolisp 2.6.42)
+------------------------------------------
+
+Done, in `clautolisp/autolisp-opendcl/source/runtime.lisp`; the functions are
+listed in the user manual, "OpenDCL projects". `(command "_OPENDCL")` defines them.
+Tests: `clautolisp/autolisp-opendcl/tests/runtime-tests.lisp`, AutoLISP programs
+against a renderer that says what the test wrote: load, show modal, click, the
+handler runs and closes, unload.
+
+  - clautolisp holds the values of the properties, as upstream does: they outlive
+    the form. The renderer reports what the user changes, so nothing has to be
+    asked. The protocol of 2.6.41 was changed for that (no :get-property,
+    :property-changed instead), and for the Initialize event, which comes before
+    the form is visible (:form-open, then :form-show);
+  - a tab page is a form of its own in the project, without a name; its controls
+    are found under the name of its parent.
+
+Left to opendcl-renderer-scaffold: starting a renderer, and dealing with the
+events of modeless forms while the REPL waits. Not checked against upstream: the
+order of the Initialize and Close events of a form and of its tab pages.
+Not done: the password given to `dcl-Project-GetForms` (the reader only notes that
+there is one), file dialogs.
+
+Facts about upstream (checked 2026-12-22)
+-----------------------------------------
+
+From the reference in the upstream sources
+(https://github.com/opendcl/OpenDCL, `Studio/Localized/ENU/Content/Reference`):
+
+  - functions are named with hyphens, `dcl-Form-Show`; `dcl_Form_Show`, the old
+    spelling, is defined too;
+  - `(dcl-Project-Load PATH [FORCE-RELOAD [NEW-KEY]])` returns the project KEY, a
+    string (nil when it fails), not an identifier number; loading a loaded
+    project does nothing unless FORCE-RELOAD;
+    `(dcl-Project-Unload PROJECT [FORCE])`; `(dcl-GetProjects)` lists them;
+    `(dcl-Project-GetForms PROJECT [PASSWORD])`;
+  - there is no `dcl_Form_ShowModal`: `(dcl-Form-Show FORM [X [Y]])` blocks when
+    the form is a modal dialog and returns the status given to
+    `(dcl-Form-Close FORM [STATUS])` -- 1 for Enter, 2 for Esc -- and returns at
+    once for the other kinds of forms;
+  - there is no subscribe function: a handler is a function whose name the
+    project stores, `c:PROJECT/FORM/CONTROL#OnClicked` by default. The
+    reader gives them as `:events`;
+  - a control or a form is designated by a handle, stored when the project is
+    loaded in the variable its VarName property names (`Demo/Main/OkButton` by
+    default), or by strings: project, form and control names.
+
+The function list of item 2 below was a guess and has to be replaced by these.
+
+The messages below were replaced by those of
+`clautolisp/autolisp-opendcl/documentation/wire-protocol.org` (2.6.41).
+The renderer must announce itself; an old one stays silent, so the wait for
+:opendcl-hello needs a limit of time.
+
+Context
+-------
+
+OpenDCL applications drive the UI through a synchronous AutoLISP
+API. Before we can run *any* OpenDCL `.odcl` sample under
+clautolisp, the runtime needs:
+
+  - a project registry (per document and global);
+  - a form registry (per project, with stable form IDs);
+  - the lifecycle builtins to load a project, show a form, close
+    it, and dispatch user-supplied event handlers;
+  - the wire-side glue that turns runtime calls into
+    `(:project-load …)` / `(:form-show …)` / `(:request RID
+    :get-property …)` messages and routes `(:opendcl-event …)`
+    upstream back into the registered handler `defun`s.
+
+This issue is the smallest end-to-end vertical slice: a Button +
+Edit form should show, accept a click, and call the user's defun.
+
+In scope
+--------
+
+  1. Module layout. Mirror the existing DCL pattern:
+       clautolisp/autolisp-opendcl/source/api.lisp
+       clautolisp/autolisp-opendcl/source/model.lisp
+       clautolisp/autolisp-opendcl/source/wire-bridge.lisp
+       clautolisp/autolisp-opendcl/tests/…
+     plus its asd entry.
+
+  2. Builtins (V1 subset — names match upstream OpenDCL):
+        dcl_Project_Load           PATH                → PID
+        dcl_Project_Unload         PID                 → t/nil
+        dcl_Project_List           (none)              → (PID …)
+        dcl_Form_Show              PID FORM-NAME       → FID
+        dcl_Form_ShowModal         PID FORM-NAME       → STATUS
+        dcl_Form_Close             FID STATUS          → t/nil
+        dcl_Form_GetControl        FID NAME            → CID
+        dcl_Control_Subscribe      FID CID EVENT FN    → t
+        dcl_Control_Unsubscribe    FID CID EVENT FN    → t
+        dcl_Control_GetProperty    FID CID NAME        → VALUE
+        dcl_Control_SetProperty    FID CID NAME VALUE  → t/nil
+
+     `FN` is any AutoLISP function designator (symbol, lambda form,
+     (function …)) — i.e. the late-resolution semantics from
+     function-value.issue. Dispatch goes through
+     `call-autolisp-function`.
+
+  3. Event-loop integration. The runtime drives the wire in a
+     reactive loop: while at least one modal form is live, the
+     evaluator blocks reading messages; non-modal palettes let the
+     evaluator keep running with messages drained on demand. The
+     `dcl_Form_ShowModal` builtin is the obvious blocking point;
+     `dcl_Form_Show` (non-modal) returns immediately.
+
+  4. Tests on the MockHost. FiveAM tests under
+     `clautolisp/autolisp-opendcl/tests/lifecycle-tests.lisp`
+     should run end-to-end with a *mock renderer* that the test
+     installs: a stub that scripts the upstream side of the wire
+     (`(:opendcl-event FID CID :click)` after a small delay,
+     etc.). No real GUI process required for CI.
+
+Out of scope
+------------
+
+  - All non-trivial controls (TreeView, ListView, PropertyGrid, …).
+    Those land in opendcl-controls.issue. V1 here proves the
+    lifecycle with at most Button, EditBox, Label.
+  - Entity pickers and other host-bound controls
+    (opendcl-host-pickers.issue).
+  - Project save / write-back (out of scope per opendcl.plan).
+
+Acceptance criteria
+-------------------
+
+  - Loading a fixture project via dcl_Project_Load and showing one
+    of its forms via dcl_Form_ShowModal results in the expected
+    `:project-load` + `:form-show` sequence on the wire.
+  - An upstream `:opendcl-event :click` correctly invokes the
+    user's subscribed `defun` and the return path closes the form
+    on a `:done` reply.
+  - Mock-renderer-driven test exercises the full lifecycle: load
+    → show modal → click button → subscribed defun runs → close →
+    unload. Asserts both wire trace and AutoLISP-side side-effects.
+  - `dcl_*` builtins documented in their docstrings; coverage for
+    each in tests/lifecycle-tests.lisp.
+
+Notes
+-----
+
+`dcl_Form_ShowModal` blocks the runtime thread. Keep the blocking
+implementation simple in V1 (a synchronous read loop on the wire);
+later we can layer in a more general async model when palettes plus
+modal dialogs need to coexist in interesting ways. The reactive
+event loop is itself a follow-up if needed — file it from this issue
+once a concrete asymmetry shows up.

@@ -1,0 +1,6 @@
+(ONE-OF-TWO (ERR "nombre d'arguments insuffisants"))
+(THREE-OF-TWO (ERR "nombre d'arguments trop important"))
+(LOCAL-GIVEN (ERR "nombre d'arguments trop important"))
+(APPLY-ONE (ERR "nombre d'arguments insuffisants"))
+(TYPE-ERROR nil)
+END

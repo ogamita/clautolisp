@@ -35,50 +35,26 @@
                                        "i" "individually" "g" "globally"
                                        "x" "xplode" "e" "explode"))
           do (pop rest))
-    (dolist (e entities)
-      (case (entity-handle-kind e)
-        (:lwpolyline (%explode-lwpolyline host e))))
+    (dolist (e entities) (funcall '%explode-entity host e))
     rest))
 
 ;;; --- ROTATE3D / 3DROTATE -------------------------------------------------
 ;;; Selection, RETURN, the axis (Xaxis / Yaxis / Zaxis, then a point on it;
 ;;; or two points), the angle in degrees.
 
-(defun %rotate-point-about-axis (p origin axis angle)
-  "P turned by ANGLE (radians) about the line through ORIGIN along the unit
-vector AXIS (Rodrigues)."
-  (let* ((v (%v- p origin))
-         (c (cos angle)) (s (sin angle))
-         (k axis)
-         (kxv (list (- (* (second k) (third v)) (* (third k) (second v)))
-                    (- (* (third k) (first v)) (* (first k) (third v)))
-                    (- (* (first k) (second v)) (* (second k) (first v)))))
-         (kdv (reduce #'+ (mapcar #'* k v))))
-    (%v+ origin (mapcar (lambda (vi kxvi ki) (+ (* vi c) (* kxvi s) (* ki kdv (- 1 c))))
-                        v kxv k))))
-
-(defun %entity-rotate-3d (entity origin axis angle)
-  "Turn ENTITY about an arbitrary axis: about Z (or -Z) as ROTATE does, so
-angles and directions follow; otherwise every 3D point group (10-18)."
-  (let ((z (third axis)))
-    (if (and (< (abs (first axis)) 1d-12) (< (abs (second axis)) 1d-12))
-        (%entity-rotate-one entity (first origin) (second origin)
-                            (if (minusp z) (- angle) angle))
-        (dolist (pair (entity-handle-data entity))
-          (when (and (consp pair) (integerp (car pair)) (<= 10 (car pair) 18)
-                     (consp (cdr pair)) (= 3 (length (cdr pair))))
-            (setf (cdr pair) (%rotate-point-about-axis
-                              (mapcar #'%num (cdr pair)) origin axis angle)))))))
+(defun %entity-rotate-3d (host entity origin axis angle)
+  "Turn ENTITY about an arbitrary axis."
+  (%move-entity host entity (%rotation origin axis angle)))
 
 (defun %cmd-rotate3d (host tokens)
   (multiple-value-bind (entities rest) (%command-selection host tokens)
     (let ((axis nil) (origin nil))
       (cond ((%command-option-p (first rest) "x" "xaxis")
-             (pop rest) (setf axis '(1d0 0d0 0d0)))
+             (pop rest) (setf axis (%command-direction '(1d0 0d0 0d0))))
             ((%command-option-p (first rest) "y" "yaxis")
-             (pop rest) (setf axis '(0d0 1d0 0d0)))
+             (pop rest) (setf axis (%command-direction '(0d0 1d0 0d0))))
             ((%command-option-p (first rest) "z" "zaxis")
-             (pop rest) (setf axis '(0d0 0d0 1d0))))
+             (pop rest) (setf axis (%command-direction '(0d0 0d0 1d0)))))
       (if axis
           (let ((p (%command-token-point (first rest))))
             (setf origin (if p (progn (pop rest) (mapcar #'%num p)) '(0d0 0d0 0d0))))
@@ -94,7 +70,7 @@ angles and directions follow; otherwise every 3D point group (10-18)."
         (when (and axis angle)
           (pop rest)
           (dolist (e entities)
-            (%entity-rotate-3d e origin axis (* (%num angle) (/ pi 180)))))))
+            (%entity-rotate-3d host e origin axis (* (%num angle) (/ pi 180)))))))
     rest))
 
 ;;; --- ARRAYPATH ------------------------------------------------------------
@@ -107,7 +83,8 @@ angles and directions follow; otherwise every 3D point group (10-18)."
 ;;; circles).
 
 (defun %selection-centre (host entities)
-  (let ((boxes (mapcar (lambda (e) (%entity-bounding-box host e)) entities)))
+  (let ((boxes (or (loop for e in entities for box = (%entity-bounding-box host e) when box collect box)
+                   '(((0.0d0 0.0d0) (0.0d0 0.0d0))))))
     (list (/ (+ (reduce #'min (mapcar #'caar boxes)) (reduce #'max (mapcar #'caadr boxes))) 2)
           (/ (+ (reduce #'min (mapcar #'cadar boxes)) (reduce #'max (mapcar #'cadadr boxes))) 2))))
 
@@ -165,9 +142,9 @@ angles and directions follow; otherwise every 3D point group (10-18)."
                    (turn (if align (- (%path-tangent-angle segments d) start-angle) 0)))
               (dolist (e entities)
                 (let ((copy (%clone-entity-with-run host e)))
-                  (%entity-translate copy (- (first p) (first origin)) (- (second p) (second origin)) 0)
+                  (%entity-translate host copy (- (first p) (first origin)) (- (second p) (second origin)) 0)
                   (unless (zerop turn)
-                    (%entity-rotate-one copy (first p) (second p) turn))))))
+                    (%entity-rotate-one host copy (first p) (second p) turn))))))
           (dolist (e entities) (%erase-entity-and-run host e)))))
     rest))
 

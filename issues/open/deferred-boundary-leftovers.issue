@@ -1,0 +1,27 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-boundary-leftovers -- small differences left in the areas of -BOUNDARY, -HATCH and BPOLY
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: cad-runtime
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-24
+
+Since 2.6.133 the area around a point may be bounded by several curves, and since 2.6.170 the small gaps, the edges that are
+splines, curves on each other and the texts in the way are as in AutoCAD 2022 and BricsCAD V25 and V27
+(=cador/source/area-around.lisp=; probes =boundaries=, =-2= and =-3=).
+
+* Seen, and not followed
+
+- =-BOUNDARY= of an area with a part of an ellipse or a spline: the products ask whether to make a region, and the command
+  stays active (=CMDACTIVE= 1). cador makes nothing and ends; its regions
+  have no splines ([[file:deferred-region-leftovers.issue][deferred-region-leftovers]]).
+- Two lines on each other that both go beyond the area: BricsCAD starts the loop at another vertex.
+- An arc on a circle, over the angle 0: AutoCAD keeps a part of the arc.
+- The box of a turned MTEXT differs in the fifth decimal.
+
+* Not measured
+
+- HPGAPTOL other than 0: it is kept in the registry on the machine of the probes;
+- SOLIDs and TRACEs as boundaries (cador takes none), wide polylines;
+- The rule by which a loop starts at one vertex and not at another is read from the cases, not documented.

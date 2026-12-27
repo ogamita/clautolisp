@@ -1,0 +1,248 @@
+product BricsCAD 27.0 BricsCAD
+(setq ax-ds (vla-get-dictionaries ax-doc)) => (OBJECT "AcDbDictionary" "?")
+(vla-get-objectname ax-ds) => "AcDbDictionary"
+(type (vla-get-count ax-ds)) => INT
+(setq ax-d (vla-add ax-ds "AXDICT")) => (OBJECT "AcDbDictionary" "AXDICT")
+(vla-get-objectname ax-d) => "AcDbDictionary"
+(vla-get-name ax-d) => "AXDICT"
+(vla-get-count ax-d) => 0
+(vla-get-treatelementsashard ax-d) => ERR no function definition <VLA-GET-TREATELEMENTSASHARD> ; expected FUNCTION at [eval]
+(equal ax-d (vla-add ax-ds "AXDICT")) => T
+(vla-get-name (vla-item ax-ds "axdict")) => "AXDICT"
+(vla-item ax-ds "AXNOPE") => ERR Automation Error 8020001a; [IAcadDictionaries] Error accessing [ITEM] method. ErrIndex=0;
+Key not found
+(vla-item ax-ds 9999) => ERR Automation Error 8020001c; [IAcadDictionaries] Error accessing [ITEM] method. ErrIndex=0;
+Invalid index
+(cdr (assoc 0 (dictsearch (namedobjdict) "AXDICT"))) => "DICTIONARY"
+(cdr (assoc 281 (dictsearch (namedobjdict) "AXDICT"))) => 1
+(setq ax-x (vla-addxrecord ax-d "AXREC")) => (OBJECT "AcDbXrecord" "AXREC")
+(vla-get-objectname ax-x) => "AcDbXrecord"
+(vla-get-name ax-x) => "AXREC"
+(vla-get-count ax-d) => 1
+(vla-get-translateids ax-x) => :VLAX-TRUE
+(vl-remove-if '(lambda (p) (member (car p) '(-1 5 330))) (dictsearch (vlax-vla-object->ename ax-d) "AXREC")) => ((0 . "XRECORD") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbXrecord") (280 . 1))
+(vla-getobject ax-d "AXREC") => (OBJECT "AcDbXrecord" "AXREC")
+(vla-getobject ax-d "NOPE") => ERR Automation Error 8020001a; [IAcadDictionary] Error accessing [GETOBJECT] method. ErrIndex=0;
+Key not found
+(vla-item ax-d "AXREC") => (OBJECT "AcDbXrecord" "AXREC")
+(vla-item ax-d 0) => (OBJECT "AcDbXrecord" "AXREC")
+(vla-getname ax-d ax-x) => "AXREC"
+(vla-rename ax-d "AXREC" "AXREN") => nil
+(vla-get-name ax-x) => "AXREN"
+(vla-rename ax-d "NOPE" "AXREN2") => ERR Automation Error 8020001a; [IAcadDictionary] Error accessing [RENAME] method. ErrIndex=0;
+Key not found
+(vla-put-name ax-x "AXREX") => nil
+(vla-get-name (vla-item ax-d 0)) => "AXREX"
+(vla-addobject ax-d "AXSUB" "AcDbDictionary") => (OBJECT "AcDbDictionary" "AXSUB")
+(vla-get-count ax-d) => 2
+(vlax-for o ax-d (setq ax-names (cons (vla-get-objectname o) ax-names))) => ("AcDbDictionary" "AcDbXrecord")
+ax-names => ("AcDbDictionary" "AcDbXrecord")
+(vla-remove ax-d "AXSUB") => (OBJECT "AcDbDictionary" "")
+(vla-remove ax-d "NOPE") => ERR Automation Error E_FAIL; [IAcadDictionary] function [REMOVE] unspecified error
+
+(vla-get-count ax-d) => 1
+(vla-delete ax-x) => nil
+(vla-get-count ax-d) => 0
+(vla-delete ax-d) => nil
+(dictsearch (namedobjdict) "AXDICT") => nil
+(vla-get-name ax-d) => ERR Automation Error 80200058; [IAcadDictionary] Error accessing [NAME] property. ErrIndex=0;
+Object was erased: <object> (95)
+(setq ax-gs (vla-get-groups ax-doc)) => (OBJECT "AcDbDictionary" "?")
+(vla-get-objectname ax-gs) => "AcDbDictionary"
+(vla-get-count ax-gs) => 0
+(setq ax-l1 (vla-addline ax-ms (vlax-3d-point 0 0) (vlax-3d-point 1 0)) ax-l2 (vla-addline ax-ms (vlax-3d-point 0 1) (vlax-3d-point 1 1)) ax-c1 (vla-addcircle ax-ms (vlax-3d-point 5 5) 1.0)) => (OBJECT "AcDbCircle" "?")
+(setq ax-g (vla-add ax-gs "AXGRP")) => (OBJECT "AcDbGroup" "AXGRP")
+(vla-get-objectname ax-g) => "AcDbGroup"
+(vla-get-name ax-g) => "AXGRP"
+(vla-get-count ax-g) => 0
+(vlax-invoke ax-g 'AppendItems (list ax-l1 ax-l2)) => nil
+(vla-get-count ax-g) => 2
+(equal (vla-item ax-g 0) ax-l1) => T
+(vla-item ax-g 5) => ERR Automation Error 8020001c; [IAcadGroup] Error accessing [ITEM] method. ErrIndex=0;
+Invalid index
+(vlax-invoke ax-g 'RemoveItems (list ax-l1)) => nil
+(vla-get-count ax-g) => 1
+(vlax-invoke ax-g 'AppendItems (list ax-l2)) => ERR Automation Error 802000c8; [IAcadGroup] Error accessing [APPENDITEMS] method. ErrIndex=0;
+Entity already in group
+(vla-get-count ax-g) => 1
+(vla-put-layer ax-g "0") => nil
+(vla-put-color ax-g 1) => nil
+(vla-get-color ax-l2) => 1
+(vla-get-visible ax-g) => ERR Automation Error DISP_E_MEMBERNOTFOUND; [IAcadGroup] property [VISIBLE] not found, or read-only, or wrong number of arguments.
+Entity already in group
+(vl-remove-if '(lambda (p) (member (car p) '(-1 5 330 340))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_GROUP"))) "AXGRP")) => ((0 . "GROUP") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbGroup") (300 . "") (70 . 0) (71 . 1))
+(vla-put-name ax-g "AXGRP2") => nil
+(vla-get-name (vla-item ax-gs "AXGRP2")) => "AXGRP2"
+(vla-item ax-gs "AXGRP") => ERR Automation Error 8020001a; [IAcadGroups] Error accessing [ITEM] method. ErrIndex=0;
+Key not found
+(vla-item ax-gs 0) => (OBJECT "AcDbGroup" "AXGRP2")
+(vla-get-count ax-gs) => 1
+(vla-delete ax-g) => nil
+(vla-get-count ax-gs) => 0
+(vlax-erased-p ax-l2) => nil
+(setq ax-ra (vla-get-registeredapplications ax-doc)) => (OBJECT "AcDbRegAppTable" "?")
+(vla-get-objectname ax-ra) => "AcDbRegAppTable"
+(vla-get-name (vla-item ax-ra "acad")) => "ACAD"
+(setq ax-r (vla-add ax-ra "AXAPP")) => (OBJECT "AcDbRegAppTableRecord" "AXAPP")
+(vla-get-objectname ax-r) => "AcDbRegAppTableRecord"
+(vla-get-name ax-r) => "AXAPP"
+(tblsearch "APPID" "AXAPP") => ((0 . "APPID") (2 . "AXAPP") (70 . 0))
+(regapp "AXAPP") => nil
+(vla-get-name (vla-add ax-ra "axapp")) => "AXAPP"
+(vla-put-name ax-r "AXAPP2") => nil
+(tblsearch "APPID" "AXAPP2") => ((0 . "APPID") (2 . "AXAPP2") (70 . 0))
+(vla-delete ax-r) => nil
+(tblsearch "APPID" "AXAPP2") => nil
+(vla-item ax-ra "AXAPP2") => ERR Automation Error 8020001a; [IAcadRegisteredApplications] Error accessing [ITEM] method. ErrIndex=0;
+Key not found
+(setq ax-us (vla-get-usercoordinatesystems ax-doc)) => (OBJECT "AcDbUCSTable" "?")
+(vla-get-objectname ax-us) => "AcDbUCSTable"
+(vla-get-count ax-us) => 0
+(setq ax-u (vla-add ax-us (vlax-3d-point 1 2 0) (vlax-3d-point 1 3 0) (vlax-3d-point 0 2 0) "AXUCS")) => (OBJECT "AcDbUCSTableRecord" "AXUCS")
+(vla-add ax-us (vlax-3d-point 0 0 0) (vlax-3d-point 1 0 0) (vlax-3d-point 1 1 0) "AXBAD") => (OBJECT "AcDbUCSTableRecord" "AXBAD")
+(vla-get-count ax-us) => 2
+(vla-get-objectname ax-u) => "AcDbUCSTableRecord"
+(vla-get-name ax-u) => "AXUCS"
+(vla-get-origin ax-u) => (VARIANT 8197 (SAFEARRAY 5 (1.0 2.0 0.0)))
+(vla-get-xvector ax-u) => (VARIANT 8197 (SAFEARRAY 5 (0.0 1.0 0.0)))
+(vla-get-yvector ax-u) => (VARIANT 8197 (SAFEARRAY 5 (-1.0 0.0 0.0)))
+(vla-getucsmatrix ax-u) => (VARIANT 8197 (SAFEARRAY 5 ((0.0 -1.0 0.0 1.0) (1.0 0.0 0.0 2.0) (0.0 0.0 1.0 0.0) (0.0 0.0 0.0 1.0))))
+(tblsearch "UCS" "AXUCS") => ((0 . "UCS") (2 . "AXUCS") (70 . 0) (10 1.0 2.0 0.0) (11 0.0 1.0 0.0) (12 -1.0 0.0 0.0) (79 . 0) (146 . 0))
+(vla-get-activeucs ax-doc) => nil
+(vla-put-activeucs ax-doc ax-u) => nil
+(list (getvar "UCSNAME") (getvar "UCSORG") (getvar "UCSXDIR") (getvar "UCSYDIR")) => ("AXUCS" (1.0 2.0 0.0) (0.0 1.0 0.0) (-1.0 0.0 0.0))
+(vla-get-name (vla-get-activeucs ax-doc)) => "AXUCS"
+(vla-put-origin ax-u (vlax-3d-point 7 8 9)) => nil
+(cdr (assoc 10 (tblsearch "UCS" "AXUCS"))) => (7.0 8.0 9.0)
+(getvar "UCSORG") => (1.0 2.0 0.0)
+(vla-put-xvector ax-u (vlax-3d-point 2 0 0)) => nil
+(vla-put-name ax-u "AXUCS2") => nil
+(tblobjname "UCS" "AXUCS") => nil
+(progn (command "_.UCS" "_W") (getvar "WORLDUCS")) => 1
+(vla-delete ax-u) => nil
+(vla-get-count ax-us) => 1
+(setq ax-vs (vla-get-views ax-doc)) => (OBJECT "AcDbViewTable" "?")
+(vla-get-objectname ax-vs) => "AcDbViewTable"
+(setq ax-w (vla-add ax-vs "AXVIEW")) => (OBJECT "AcDbViewTableRecord" "AXVIEW")
+(vla-get-objectname ax-w) => "AcDbViewTableRecord"
+(list (vla-get-name ax-w) (vla-get-height ax-w) (vla-get-width ax-w) (vla-get-center ax-w) (vla-get-direction ax-w) (vla-get-target ax-w)) => ("AXVIEW" 1.0 1.0 (VARIANT 8197 (SAFEARRAY 5 (0.0 0.0))) (VARIANT 8197 (SAFEARRAY 5 (0.0 0.0 1.0))) (VARIANT 8197 (SAFEARRAY 5 (0.0 0.0 0.0))))
+(vl-remove-if '(lambda (p) (member (car p) '(-1 5 330 360 348))) (tblsearch "VIEW" "AXVIEW")) => ((0 . "VIEW") (2 . "AXVIEW") (70 . 0) (40 . 1.0) (10 0.0 0.0) (41 . 1.0) (11 0.0 0.0 1.0) (12 0.0 0.0 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (50 . 0.0) (71 . 0) (72 . 0))
+(vla-put-height ax-w 20.0) => nil
+(vla-put-width ax-w 30.0) => nil
+(vlax-invoke ax-w 'put-center '(1.0 2.0)) => ERR Automation Error. Method [PUT-CENTER] not available
+(vlax-put ax-w 'Center '(3.0 4.0)) => nil
+(mapcar '(lambda (c) (assoc c (tblsearch "VIEW" "AXVIEW"))) '(40 41 10)) => ((40 . 20.0) (41 . 30.0) (10 3.0 4.0))
+(vla-delete ax-w) => nil
+(tblsearch "VIEW" "AXVIEW") => nil
+(setq ax-ps (vla-get-viewports ax-doc)) => (OBJECT "AcDbViewportTable" "?")
+(vla-get-objectname ax-ps) => "AcDbViewportTable"
+(vla-get-count ax-ps) => 1
+(setq ax-p (vla-get-activeviewport ax-doc)) => (OBJECT "AcDbViewportTableRecord" "*Active")
+(vla-get-objectname ax-p) => "AcDbViewportTableRecord"
+(vla-get-name ax-p) => "*Active"
+(vla-get-lowerleftcorner ax-p) => (VARIANT 8197 (SAFEARRAY 5 (0.0 0.0)))
+(vla-get-upperrightcorner ax-p) => (VARIANT 8197 (SAFEARRAY 5 (1.0 1.0)))
+(vla-get-gridon ax-p) => :VLAX-FALSE
+(vla-get-snapon ax-p) => :VLAX-FALSE
+(vla-get-orthoon ax-p) => :VLAX-FALSE
+(vla-get-direction ax-p) => (VARIANT 8197 (SAFEARRAY 5 (0.0 0.0 1.0)))
+(vla-get-target ax-p) => (VARIANT 8197 (SAFEARRAY 5 (0.0 0.0 0.0)))
+(vla-get-snaprotationangle ax-p) => 0.0
+(vla-get-ucsiconon ax-p) => :VLAX-TRUE
+(vla-put-gridon ax-p :vlax-true) => nil
+(getvar "GRIDMODE") => 1
+(vla-put-activeviewport ax-doc ax-p) => nil
+(getvar "GRIDMODE") => 1
+(vlax-put ax-p 'Center '(11.0 12.0)) => nil
+(vla-put-height ax-p 25.0) => nil
+(vla-put-activeviewport ax-doc ax-p) => nil
+(list (getvar "VIEWCTR") (getvar "VIEWSIZE")) => ((11.0 12.0 0.0) 485.16041845276)
+(vla-get-name (vla-add ax-ps "AXVP")) => "AXVP"
+(vla-get-count ax-ps) => 2
+(vla-deleteconfiguration ax-ps "AXVP") => nil
+(vla-get-count ax-ps) => 1
+(setq ax-ss (vla-get-selectionsets ax-doc)) => (OBJECT "?" "?")
+(vla-get-count ax-ss) => 2
+(setq ax-s (vla-add ax-ss "AXSS")) => (OBJECT "?" "AXSS")
+(vla-add ax-ss "AXSS") => ERR Automation Error E_FAIL; [IAcadSelectionSets] function [ADD] unspecified error
+
+(vla-get-count ax-ss) => 3
+(vla-get-name ax-s) => "AXSS"
+(vla-get-objectname ax-s) => ERR Automation Error. Property [OBJECTNAME] not available
+(vla-get-count ax-s) => 0
+(vla-select ax-s acselectionsetall) => nil
+(vla-get-count ax-s) => 3
+(mapcar 'vla-get-objectname (list (vla-item ax-s 0) (vla-item ax-s 1) (vla-item ax-s 2))) => ("AcDbLine" "AcDbLine" "AcDbCircle")
+(vla-item ax-s 3) => ERR Automation Error E_INVALIDARG; [IAcadSelectionSet] invalid argument for [ITEM] method.
+
+(vla-item ax-s -1) => ERR Automation Error E_INVALIDARG; [IAcadSelectionSet] invalid argument for [ITEM] method.
+
+(vla-clear ax-s) => nil
+(vla-get-count ax-s) => 0
+(vlax-invoke ax-s 'Select acselectionsetall nil nil '(0) '("CIRCLE")) => nil
+(vla-get-count ax-s) => 0
+(vlax-invoke ax-s 'Select acselectionsetall nil nil '(0) '("LINE")) => nil
+(vla-get-count ax-s) => 0
+(vla-select ax-s acselectionsetall (vlax-3d-point 0 0) (vlax-3d-point 1 1) (vlax-safearray-fill (vlax-make-safearray vlax-vbinteger '(0 . 0)) '(0)) (vlax-safearray-fill (vlax-make-safearray vlax-vbvariant '(0 . 0)) '("LINE"))) => nil
+(vlax-invoke ax-s 'RemoveItems (list ax-c1)) => nil
+(vla-get-count ax-s) => 2
+(vlax-invoke ax-s 'AddItems (list ax-c1 ax-c1)) => nil
+(vla-get-count ax-s) => 3
+(vlax-for o ax-s (setq ax-hs (cons (vla-get-objectname o) ax-hs))) => ("AcDbCircle" "AcDbLine" "AcDbLine")
+ax-hs => ("AcDbCircle" "AcDbLine" "AcDbLine")
+(vla-clear ax-s) => nil
+(vla-zoomwindow ax-app (vlax-3d-point -10 -10) (vlax-3d-point 10 10)) => nil
+(vla-select ax-s acselectionsetwindow (vlax-3d-point -1 -1) (vlax-3d-point 2 2)) => nil
+(vla-get-count ax-s) => 2
+(vla-clear ax-s) => nil
+(vla-select ax-s acselectionsetcrossing (vlax-3d-point 0.5 -1) (vlax-3d-point 5 5)) => nil
+(vla-get-count ax-s) => 3
+(vla-clear ax-s) => nil
+(vlax-invoke ax-s 'SelectByPolygon acselectionsetwindowpolygon '(3.0 3.0 0.0 7.0 3.0 0.0 7.0 7.0 0.0 3.0 7.0 0.0)) => nil
+(vla-get-count ax-s) => 1
+(vla-clear ax-s) => nil
+(vlax-invoke ax-s 'SelectByPolygon acselectionsetfence '(0.5 -1.0 0.0 0.5 2.0 0.0)) => nil
+(vla-get-count ax-s) => 2
+(vla-clear ax-s) => nil
+(vla-selectatpoint ax-s (vlax-3d-point 0.5 0)) => nil
+(vla-get-count ax-s) => 1
+(vla-clear ax-s) => nil
+(vla-select ax-s acselectionsetlast) => nil
+(vla-get-count ax-s) => 1
+(vla-select ax-s acselectionsetprevious) => nil
+(vla-highlight ax-s :vlax-true) => nil
+(vla-update ax-s) => nil
+(progn (vla-clear ax-s) (vlax-invoke ax-s 'AddItems (list ax-c1)) (vla-erase ax-s)) => nil
+(vlax-erased-p ax-c1) => T
+(vla-get-count ax-s) => 0
+(vla-get-name (vla-item ax-ss "axss")) => "AXSS"
+(vla-item ax-ss "NOPE") => ERR Automation Error E_NOINTERFACE; [IAcadSelectionSets] function [ITEM] no interface available
+
+(vla-delete ax-s) => nil
+(vla-get-count ax-ss) => 2
+(vla-get-name ax-s) => "AXSS"
+(progn (setq ax-pk (ssadd)) (ssadd (vlax-vla-object->ename ax-l2) ax-pk) (setq ax-as (vla-get-activeselectionset ax-doc)) (list (vla-get-name ax-as) (type (vla-get-count ax-as)))) => ("CURRENT" INT)
+(progn (ssget "_X" '((0 . "LINE"))) (vla-get-count (vla-get-activeselectionset ax-doc))) => 2
+(vla-get-name (vla-get-pickfirstselectionset ax-doc)) => "PICKFIRST"
+(vla-get-count ax-ss) => 2
+(setq ax-si (vla-get-summaryinfo ax-doc)) => (OBJECT "?" "?")
+(vlax-get ax-si 'ObjectName) => ERR Automation Error. Property [OBJECTNAME] not available
+(mapcar '(lambda (p) (vlax-get ax-si p)) '(Title Subject Author Keywords Comments HyperlinkBase RevisionNumber)) => ("" "" "" "" "" "" "")
+(vla-put-title ax-si "axt") => nil
+(vla-get-title ax-si) => "axt"
+(vla-get-title (vla-get-summaryinfo ax-doc)) => "axt"
+(vla-put-title ax-si 1) => nil
+(vla-numcustominfo ax-si) => 0
+(vla-addcustominfo ax-si "K1" "V1") => nil
+(vla-addcustominfo ax-si "K1" "V2") => nil
+(vla-addcustominfo ax-si "K2" "V2") => nil
+(vla-numcustominfo ax-si) => 3
+(vla-setcustombykey ax-si "K2" "W") => nil
+(vla-setcustombyindex ax-si 0 "K9" "V9") => nil
+(vla-setcustombykey ax-si "NOPE" "W") => nil
+(vla-removecustombykey ax-si "K2") => nil
+(vla-removecustombyindex ax-si 0) => nil
+(vla-removecustombykey ax-si "NOPE") => nil
+(vla-numcustominfo ax-si) => 1
+(vlax-property-available-p ax-si 'Title T) => T
+(vlax-method-applicable-p ax-ss 'Add) => T

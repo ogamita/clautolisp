@@ -273,6 +273,116 @@ if [ -f "$lr/CMakeLists.txt" ]; then
     && mv "$lr/CMakeLists.txt.tmp.$$" "$lr/CMakeLists.txt"
 fi
 
+# On Windows, bit_wcs2len is a macro for wcslen, which crashes on the null
+# pointer that 0.15 makes of an empty string in an XRECORD or in extended data
+# (src/in_dxf.c, add_xdata); the function used elsewhere gives 0. So no DWG
+# could be written on Windows (2026-12-26, verify:packaged-dwg:windows).
+# Upstream has mended add_xdata since; drop this with the next stable release.
+if [ -f "$lr/src/bits.h" ]; then
+  sed 's/define bit_wcs2len(wstr) wcslen (wstr)$/define bit_wcs2len(wstr) ((wstr) ? wcslen (wstr) : 0)/' \
+      "$lr/src/bits.h" > "$lr/src/bits.h.tmp.$$"
+  if cmp -s "$lr/src/bits.h" "$lr/src/bits.h.tmp.$$"; then
+    rm -f "$lr/src/bits.h.tmp.$$"
+  else
+    mv "$lr/src/bits.h.tmp.$$" "$lr/src/bits.h"
+  fi
+fi
+
+# Before the format 2007 an empty string with a 16-bit length (summary
+# information, dependent files) is a length of 1 and a NUL, as AutoCAD writes
+# it; bit_write_T16 writes a length of 0, and AutoCAD 2022 crashes on opening
+# such a drawing of the format 2004 (2026-12-27), even one of its own files
+# that LibreDWG has written again. The first "length == 0" after the start of
+# the function is the one. Idempotent, as the line is then another. A release
+# that says it in another way is reported, not refused.
+if [ -f "$lr/src/bits.c" ]; then
+  awk '/^bit_write_T16 / { inside = 1 }
+       /^}/ { inside = 0 }
+       inside && /^  else if \(length == 0\)$/ {
+         print "  else if (length == 0 && dat->version < R_2007)"
+         print "    {"
+         print "      bit_write_RS (dat, 1);"
+         print "      bit_write_RC (dat, 0);"
+         print "    }"
+         print "  else if (!length)"
+         next }
+       { print }' "$lr/src/bits.c" > "$lr/src/bits.c.tmp.$$"
+  if cmp -s "$lr/src/bits.c" "$lr/src/bits.c.tmp.$$"; then
+    rm -f "$lr/src/bits.c.tmp.$$"
+  else
+    mv "$lr/src/bits.c.tmp.$$" "$lr/src/bits.c"
+  fi
+  grep -q 'length == 0 && dat->version < R_2007' "$lr/src/bits.c" ||
+    echo "warning: bit_write_T16 of LibreDWG has changed: does AutoCAD open a DWG of the format 2004 still?" >&2
+fi
+
+# The cells of tables in the formats up to 2007 (AutoCAD 2022, 2026-12-27):
+# - the first handle of a text cell is that of its field, and LibreDWG keeps it
+#   where the text style of the cell comes afterwards: it gets a place of its
+#   own, the handle of the value, that such a cell does not use;
+# - a cell with a field has no text of its own before 2007;
+# - in the format 2007 the text is in the value only, as in the DXF file, and
+#   LibreDWG reads and writes one string more, so that each text goes to
+#   another cell;
+# - a cell with a block says whether it has attributes (kept in the flags of
+#   the value, that nothing else uses), and then how many, which LibreDWG
+#   leaves out, and only then whether it has a look of its own, as a text cell;
+# - whether the header is suppressed is there only when the table says so, as
+#   everything else that it says for all the cells;
+# - no handle comes with the background colour of the data cells: LibreDWG read
+#   there the first text style.
+if [ -f "$lr/src/dwg2.spec" ] && ! grep -q 'cell,value.data_handle, 5, 344' "$lr/src/dwg2.spec"; then
+  sed -e 's/SUB_FIELD_HANDLE0 (cell,text_style, 3, 344);/SUB_FIELD_HANDLE0 (cell,value.data_handle, 5, 344);/' \
+      -e 's/^\( *\)SUB_FIELD_T (cell,text_value, (dat->version < R_2007 ? 1 : 0));$/\1PRE (R_2007a) { if (!FIELD_VALUE (cell.value.data_handle) || !FIELD_VALUE (cell.value.data_handle)->absolute_ref) { SUB_FIELD_T (cell,text_value, 1); } }/' \
+      -e '/SUB_FIELD_BD (cell,block_scale, 144);/{' -e 'n' -e 's/(cell,additional_data_flag, 0)/(cell,value.flags, 0)/' -e '}' \
+      -e 's/if (FIELD_VALUE (cell\.additional_data_flag))$/if (FIELD_VALUE (cell.value.flags))/' \
+      -e 's/REPEAT2 (cell\.num_attr_defs, cell\.attr_defs, Dwg_TABLE_AttrDef)/SUB_FIELD_BS (cell,num_attr_defs, 179); &/' \
+      -e 's/(cell\.attr_defs\[rcount2\],index, 179)/(cell.attr_defs[rcount2],index, 0)/' \
+      -e 's/if (FIELD_VALUE (cell\.additional_data_flag) == 1)$/if (FIELD_VALUE (cell.type) == 2) { SUB_FIELD_B (cell,additional_data_flag, 0); } &/' \
+      -e 's/^\( *\)FIELD_B (header_suppressed, 281); .*$/\1if (table_flag \& 0x0002) FIELD_B (header_suppressed, 281);/' \
+      -e '/^ *FIELD_HANDLE (title_row_style_override, ANYCODE, 7);$/d' \
+      "$lr/src/dwg2.spec" > "$lr/src/dwg2.spec.tmp.$$" \
+    && mv "$lr/src/dwg2.spec.tmp.$$" "$lr/src/dwg2.spec"
+  [ "$(grep -c 'cell,value\.data_handle, 5, 344\|cell\.value\.data_handle)->absolute_ref\|cell,value\.flags, 0\|cell\.value\.flags))\|cell,num_attr_defs, 179\|rcount2\],index, 0)\|type) == 2) { SUB_FIELD_B (cell,additional\|0x0002) FIELD_B (header_suppressed' "$lr/src/dwg2.spec")" = 8 ] && ! grep -q '(title_row_style_override' "$lr/src/dwg2.spec" ||
+    echo "warning: the cells of tables in LibreDWG have changed: are they right up to the format 2007 still?" >&2
+fi
+
+# LibreDWG leaves out the material that an entity has of its own when it writes
+# a DWG file, unless it is built for debugging; AutoCAD reads it well.
+if [ -f "$lr/src/common_entity_data.spec" ]; then
+  awk '/Disabling MATERIAL handle/ { inside = 1; next }
+       inside && /material_flags\) = 0;/ { inside = 0; next }
+       { print }' "$lr/src/common_entity_data.spec" > "$lr/src/common_entity_data.spec.tmp.$$"
+  if cmp -s "$lr/src/common_entity_data.spec" "$lr/src/common_entity_data.spec.tmp.$$"; then
+    rm -f "$lr/src/common_entity_data.spec.tmp.$$"
+  else
+    mv "$lr/src/common_entity_data.spec.tmp.$$" "$lr/src/common_entity_data.spec"
+  fi
+fi
+
+# A library of Windows exports only what is marked so; the shim needs these two.
+if [ -f "$lr/src/encode.h" ]; then
+  sed 's/^void \(downconvert_TABLESTYLE\) /EXPORT void \1 /; s/^void \(upconvert_TABLESTYLE\) /EXPORT void \1 /' \
+    "$lr/src/encode.h" > "$lr/src/encode.h.tmp.$$"
+  if cmp -s "$lr/src/encode.h" "$lr/src/encode.h.tmp.$$"; then
+    rm -f "$lr/src/encode.h.tmp.$$"
+  else
+    mv "$lr/src/encode.h.tmp.$$" "$lr/src/encode.h"
+  fi
+fi
+
+# The history of a pyramid is read and written completely, but its class is
+# listed as unstable, and the reader passes over such objects.
+if [ -f "$lr/src/classes.inc" ]; then
+  sed 's/UNSTABLE_CLASS\( *(ACTION, ACSH_PYRAMID_CLASS)\)/STABLE_CLASS\1/' \
+    "$lr/src/classes.inc" > "$lr/src/classes.inc.tmp.$$"
+  if cmp -s "$lr/src/classes.inc" "$lr/src/classes.inc.tmp.$$"; then
+    rm -f "$lr/src/classes.inc.tmp.$$"
+  else
+    mv "$lr/src/classes.inc.tmp.$$" "$lr/src/classes.inc"
+  fi
+fi
+
 # The value handed to cmake. On MSYS2/MinGW pass the BASENAME, not the absolute
 # POSIX path: MSYS2 converts a path-shaped argument to Windows form
 # (/mingw64/bin/gcc -> C:/msys64/mingw64/bin/gcc) at the process boundary, and
@@ -294,8 +404,10 @@ echo "cmake -DCMAKE_C_COMPILER=[$cmake_cc]"
         -DCMAKE_C_COMPILER="$cmake_cc" \
         -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DDISABLE_WERROR=ON \
         -DCMAKE_C_FLAGS="-w -Wno-unused-command-line-argument -D_DARWIN_C_SOURCE" )
-if ! grep -qF "#define PACKAGE_VERSION \"$lr_version\"" "$build/src/config.h"; then
-  echo "error: $build/src/config.h does not carry PACKAGE_VERSION \"$lr_version\":" >&2
+# 0.14 has it in config.h, 0.15 in a generated version.c.
+if ! grep -qF "#define PACKAGE_VERSION \"$lr_version\"" "$build/src/config.h" &&
+   ! grep -qF "\"LibreDWG $lr_version\"" "$build/src/version.c" 2>/dev/null; then
+  echo "error: neither config.h nor version.c in $build/src carries the version \"$lr_version\":" >&2
   grep 'PACKAGE_VERSION' "$build/src/config.h" >&2 || true
   exit 1
 fi
@@ -365,6 +477,19 @@ if [ -z "${runtime_library:-}" ] || [ ! -f "$runtime_library" ]; then
   echo "error: could not locate the LibreDWG runtime imported by the shim" >&2
   exit 1
 fi
+# Elsewhere a library exports all that is not static, so that a function that
+# the shim cannot have on Windows would be missed there only.
+if [ "$ext" != dll ] && command -v nm >/dev/null 2>&1; then
+  exported="$(cat "$lr"/include/*.h "$lr"/src/*.h "$lr"/src/*.c | tr '\n' ' ' |
+    grep -oE 'EXPORT [^;{}(]*\(' | sed -nE 's/.*[^A-Za-z0-9_]([A-Za-z0-9_]+) *\($/\1/p' | sort -u)"
+  for name in $(nm -u "$here/source/clal_dwg.$ext" | sed -nE 's/.*[^A-Za-z0-9_]_?((dwg|bit|dxf|dynapi|downconvert|upconvert)_[A-Za-z0-9_]+).*/\1/p' | sort -u); do
+    if ! printf '%s\n' "$exported" | grep -qx "$name"; then
+      echo "error: clal_dwg.c uses $name, which LibreDWG does not export on Windows" >&2
+      exit 1
+    fi
+  done
+fi
+
 printf '%s\n' "$runtime_library" > "$runtime_manifest"
 
 echo "built: $here/source/clal_dwg.$ext"

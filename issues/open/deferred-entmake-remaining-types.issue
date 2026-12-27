@@ -1,0 +1,55 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-entmake-remaining-types -- what ENTMAKE of hatches, images and objects leaves out
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: -
+
+Left by entity-family-hatch-image-boundary, entity-family-tables-viewport-misc 
+entity-family-nongraphical-objects (2.6.101) and entity-family-3d-solids (2.6.102). Probes: probes/sunset/probe-entmake-hatch*.lsp,
+probe-entmake-raster*.lsp and probe-entmake-objects*.lsp; results in probes/sunset/results.
+
+Hatches:
+- MPOLYGON is accepted as given. AutoCAD refused the data of both probes; BricsCAD adds the groups of a
+  gradient, with 452 1. Given the groups of a HATCH, BricsCAD V26 reads 73 and 72 the other way round
+  (=probe-bare-objects.lsp=); data as it writes them itself were not tried.
+- Boundaries that BricsCAD misreads: 92 without the polyline bit, 42 with 72 0, a spline without 97, an
+  incomplete edge or pattern line. BricsCAD's ENTMOD also writes 97 1, and accepts data without 97.
+
+Images, shapes and viewports:
+- The command WIPEOUT was not measured in a UCS. (Since 2.6.137 it makes ACAD_WIPEOUT_VARS, which ENTMAKE does not on
+  BricsCAD V26, and an IMAGE of ENTMAKE gets its IMAGEDEF_REACTOR there.)
+- AutoCAD's SHAPE with a name the shape file does not have: we do not read .shx files.
+- OLE2FRAME: contents kept as given.
+- TABLE (ACAD_TABLE): since 2.6.180 see deferred-table-leftovers.
+
+Objects and others:
+- AutoCAD refused the full data of a LIGHT; the groups it needs are not known. SUN is kept as given.
+- Since 2.6.137 the groups that are not given to a LAYOUT, PLOTSETTINGS, MATERIAL, VISUALSTYLE, MLEADERSTYLE, TABLESTYLE,
+  FIELD, FIELDLIST, SPATIAL_FILTER or SECTIONOBJECT are those of BricsCAD V25 to V27 (=probe-bare-objects.lsp=). The
+  SECTION_SETTINGS object that both products make for a SECTIONOBJECT (360) is not made. Since 2.6.168 AutoCAD's groups
+  are those of AutoCAD 2022 (=probe-bare-objects-2.lsp=), but for a LAYOUT and the user's plotter in a PLOTSETTINGS.
+
+Polylines, meshes and helices (probe-entmake-solids*.lsp):
+- The spline of an AutoCAD helix has longer steps when its two radii differ (0.92 and 0.99 for 1 to 3 and
+  0 to 1 in two turns, 0.7515609 for a cylinder); clautolisp uses those of the cylinder.
+- BricsCAD's ENTMAKE of a HELIX whose start (11) is not level with its base, or without turns (its
+  points are then NaN).
+- A new POLYLINE or an object made before the SEQEND of a polyline; a run of vertices of which only a
+  later one has the wrong flags, on BricsCAD.
+- MESH with overridden properties (the last 90 is not 0).
+- The turns of AutoCAD's command HELIX: _H (turn height) was not measured there.
+- The commands that make solids and surfaces; those of regions are built since 2.6.194.
+
+Do not probe: HELIX with _T 2.0 _H 0.5 then a height stops AutoCAD 2022; ENTMAKE of an IMAGE without its 71 hangs AutoCAD 2022.
+
+* The names that ENTMAKEX gives (2026-12-26)
+
+=probes/sunset/probe-entmakex-of-complex.lsp= on AutoCAD 2022, BricsCAD V25 and V27. An =ATTRIB= without its =INSERT= is refused
+(done in 2.6.214). Not followed:
+- BricsCAD gives for a =BLOCK= the name of its block record; here, as on AutoCAD, it is a name without data;
+- the name of a =VERTEX= has no data on both products until the =SEQEND=; here it has;
+- on AutoCAD the name of the =POLYLINE= itself has none either, not even after the =SEQEND=, and =ENTLAST= stays the entity before it
+  until then. A program that keeps the name from =ENTMAKEX= works here and on BricsCAD and not on AutoCAD: take =(entlast)= behind
+  the =SEQEND=.

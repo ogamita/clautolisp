@@ -1,0 +1,213 @@
+;;;; cadgui-support.lisp -- cador-side support API for the cadgui GUI layer.
+;;;;
+;;;; The qt6-gui epic's cadgui system drives cador through a small public API
+;;;; that cador's command surface did not need before the GUI: the per-document
+;;;; last-pick / pick-tolerance state a pointer UX keeps, the pick-first
+;;;; (noun-verb) selection seam, the entity grip geometry, and the command
+;;;; name / known-command predicates a command line uses to tell a command from
+;;;; a typed lisp value.  On the pre-GUI cador these lived in the command /
+;;;; model / prompt files; on master's cador base they are gathered here as the
+;;;; cadgui port (master base + port cadgui), so master's own files stay
+;;;; untouched.  The functions are thin and delegate to the master cador API
+;;;; (%command-name, *cador-commands*, %pick-entity, the entity accessors).
+;;;;
+;;;; Per-document GUI state (last pick, pick tolerance) is held in side tables
+;;;; keyed by the document key rather than on master's DOC-SESSION struct, so
+;;;; the port adds no slot to master's model.
+;;;;
+;;;; SPEC-UNCERTAIN: the keyed pick tolerance is consulted on the active
+;;;; document at pick time (cador-pick-first-entity binds *pick-tolerance*).
+;;;; The original per-doc-session design (HEAD model.lisp) let a driver thread
+;;;; set the tolerance of a not-yet-active document; the headless build/tests
+;;;; exercise a single active document, where active-key lookup is equivalent.
+;;;; See issues/open/deferred-cadgui-port-onto-master-cador.issue.
+
+(in-package #:clautolisp.cador)
+
+;;; --- command name / known-command predicates (was command-api) ---------
+
+(defun cador-command-name (token)
+  "The normalized (upcased, \"_\"/\".\"-stripped) command name of TOKEN, or NIL
+when TOKEN reads as data (a number, a point, RETURN, PAUSE) rather than a
+command name.  The public face of %command-name, for a command-line front end
+that must tell a command name from a typed lisp value."
+  (%command-name token))
+
+(defun cador-known-command-p (token)
+  "True when TOKEN names a command the engine knows (so a command-line front
+end should dispatch it as a command, not evaluate it as a lisp symbol)."
+  (let ((name (%command-name token)))
+    (and name (gethash name *cador-commands*) t)))
+
+;;; --- per-document GUI pick state (was DOC-SESSION slots) ----------------
+
+(defvar *cadgui-last-pick* (make-hash-table :test 'equal)
+  "Document key -> the entity the GUI last picked, for the grip readers.")
+
+(defvar *cadgui-pick-tolerance* (make-hash-table :test 'equal)
+  "Document key -> the GUI pick tolerance (world units), or NIL for exact.")
+
+(defun cador-last-pick (host)
+  "The entity the GUI last picked in HOST's active document, or NIL."
+  (gethash (cador-active-document-key host) *cadgui-last-pick*))
+
+(defun (setf cador-last-pick) (entity host)
+  (setf (gethash (cador-active-document-key host) *cadgui-last-pick*) entity))
+
+(defun set-cador-pick-tolerance (host key tolerance)
+  "Set the GUI pick tolerance (drawing units, or NIL for the exact headless
+value) of document KEY.  Keyed so the cadgui driver thread can set it from the
+view scale for the document it is about to feed a pick to."
+  (declare (ignore host))
+  (setf (gethash key *cadgui-pick-tolerance*) tolerance))
+
+;;; --- pick-first (noun-verb) selection (was command-geometry) ------------
+
+(defun cador-pick-first-entity (host point)
+  "Pick-first (noun-verb) selection: the entity under POINT (within the
+document's GUI pick tolerance) becomes the current pick -- so the grip readers
+then return its grips -- and is returned; NIL when nothing is hit, which also
+clears the current pick."
+  (let* ((key (cador-active-document-key host))
+         (tol (gethash key *cadgui-pick-tolerance*))
+         (*pick-tolerance* (or tol *pick-tolerance*))
+         (entity (and (consp point) (%pick-entity host point))))
+    (setf (cador-last-pick host) entity)
+    entity))
+
+;;; --- entity grip geometry (was command-grip) ---------------------------
+
+(defun entity-grip-points (entity)
+  "The grips of ENTITY as a list of (ROLE X Y): ROLE is :VERTEX, :EDGE, :MOVE
+or :RADIUS.  NIL when ENTITY has no grips."
+  (let ((kind (entity-handle-kind entity)))
+    (case kind
+      (:line
+       (let ((a (%entity-group-value entity 10)) (b (%entity-group-value entity 11)))
+         (when (and (consp a) (consp b))
+           (let ((ax (%num (first a))) (ay (%num (second a)))
+                 (bx (%num (first b))) (by (%num (second b))))
+             (list (list :vertex ax ay)
+                   (list :vertex bx by)
+                   (list :move (* 0.5d0 (+ ax bx)) (* 0.5d0 (+ ay by))))))))
+      (:lwpolyline
+       ;; A :VERTEX grip on every vertex (a square), plus an :EDGE grip at every
+       ;; segment midpoint (a triangle) -- dragging the edge grip translates both
+       ;; its incident vertices.  A CLOSED polyline also gets the wrap edge
+       ;; (last vertex -> first).
+       (let ((verts (loop for pair in (entity-handle-data entity)
+                          when (and (consp pair) (group-code-equal-p (car pair) 10)
+                                    (consp (cdr pair)))
+                            collect (list (%num (first (cdr pair))) (%num (second (cdr pair))))))
+             (closed (logtest 1 (or (%entity-group-value entity 70) 0))))
+         (flet ((edge (a b) (list :edge (* 0.5d0 (+ (first a) (first b)))
+                                       (* 0.5d0 (+ (second a) (second b))))))
+           (append
+            (loop for v in verts collect (list :vertex (first v) (second v)))
+            (loop for (a b) on verts when b collect (edge a b))
+            (when (and closed (>= (length verts) 2))
+              (list (edge (car (last verts)) (first verts))))))))
+      (:circle
+       (let ((c (%entity-group-value entity 10))
+             (r (%num (or (%entity-group-value entity 40) 0.0d0))))
+         (when (consp c)
+           (let ((cx (%num (first c))) (cy (%num (second c))))
+             (list (list :move cx cy)
+                   (list :radius (+ cx r) cy)
+                   (list :radius cx (+ cy r))
+                   (list :radius (- cx r) cy)
+                   (list :radius cx (- cy r)))))))
+      (:arc
+       (let ((c (%entity-group-value entity 10))
+             (r (%num (or (%entity-group-value entity 40) 0.0d0))))
+         (when (consp c)
+           (let ((cx (%num (first c))) (cy (%num (second c))))
+             (list (list :move cx cy)
+                   (list :radius (+ cx r) cy))))))
+      (:point
+       (let ((p (%entity-group-value entity 10)))
+         (when (consp p) (list (list :vertex (%num (first p)) (%num (second p)))))))
+      ((:text :mtext :attrib :attdef :insert)
+       (let ((p (%entity-group-value entity 10)))
+         (when (consp p) (list (list :move (%num (first p)) (%num (second p)))))))
+      (t
+       (let ((p (%entity-group-value entity 10)))
+         (when (consp p) (list (list :move (%num (first p)) (%num (second p))))))))))
+
+(defparameter *osnap-type-bits*
+  '((:endpoint . 1) (:midpoint . 2) (:center . 4) (:node . 8)
+    (:quadrant . 16) (:insertion . 64))
+  "Object-snap TYPE keyword -> its OSMODE bit (AutoCAD's OSMODE encoding:
+endpoint 1, midpoint 2, centre 4, node 8, quadrant 16, insertion 64). The
+intersection/perpendicular/tangent/nearest/extension snaps are not computed
+from the grip model and are deferred.")
+
+(defun %snap-type-for-grip (role kind)
+  "The object-snap TYPE a grip ROLE denotes, given the entity KIND. A :VERTEX is
+an endpoint (a POINT entity's is a node); a :MOVE grip is a line's midpoint, a
+circle/arc centre, or a text/insert insertion; a :RADIUS grip is a quadrant; an
+:EDGE grip is a polyline segment midpoint."
+  (case role
+    (:vertex (if (eq kind :point) :node :endpoint))
+    (:edge   :midpoint)
+    (:radius :quadrant)
+    (:move   (case kind
+               (:line :midpoint)
+               ((:circle :arc) :center)
+               ((:text :mtext :attrib :attdef :insert) :insertion)
+               (t :insertion)))
+    (t :endpoint)))
+
+(defun cador-entity-snap-points (entity osmode)
+  "The object-snap points of ENTITY as (TYPE X Y), each kept only when its TYPE's
+OSMODE bit is set in OSMODE. Reuses the grip-point geometry (entity-grip-points),
+re-labelling each grip with the snap TYPE it denotes (see %snap-type-for-grip)."
+  (let ((kind (entity-handle-kind entity)))
+    (loop for (role x y) in (entity-grip-points entity)
+          for type = (%snap-type-for-grip role kind)
+          for bit = (cdr (assoc type *osnap-type-bits*))
+          when (and bit (logtest bit osmode))
+            collect (list type x y))))
+
+(defun grip-at-point (entity px py tolerance)
+  "The (ROLE X Y) grip of ENTITY whose handle is within TOLERANCE world units of
+the point (PX PY), the nearest such, or NIL when no grip is within TOLERANCE."
+  (let ((grips (entity-grip-points entity))
+        (px (%num px)) (py (%num py))
+        (tol2 (let ((tt (%num tolerance))) (* tt tt)))
+        (best nil) (bestd nil))
+    (dolist (g grips best)
+      (let ((d (+ (expt (- (second g) px) 2) (expt (- (third g) py) 2))))
+        (when (and (<= d tol2) (or (null bestd) (< d bestd)))
+          (setf best g bestd d))))))
+
+;;; --- prompt projection flag (was prompt-api) ---------------------------
+
+(defvar *cador-ui-projection* nil
+  "When bound to :CONSOLE, cador's prompt readers under the GUI project their
+line through the console path.  Defined here for the cadgui port; master's
+read-prompt-line does not yet consult it (see the deferred port issue).")
+
+(defvar *cador-read-input-kind* nil
+  "The kind of input (:POINT :STRING :INTEGER :REAL :ANGLE :DISTANCE :KEYWORD
+...) a get-family read is currently blocked on, or NIL when none is in flight.
+The cadgui input stream reads it (cadgui/source/input.lisp) to publish the
+pending input mode to the GUI shell -- so a SELECT :STRING discriminator can be
+told from a plain point pick -- defaulting to :POINT when it is NIL.
+
+Defined here for the cadgui port so the GUI reference never finds it unbound
+(it is unbound on a spawned document thread otherwise).  The epic bound it in
+each cador get-family reader; master's typed-input %ask does NOT set it yet, so
+under this port the GUI always sees the :POINT default.  Wiring master's
+get-family to bind it per read is a documented port loose end (see the deferred
+port issue).")
+
+(defvar *cador-read-file* nil
+  "True while cador is reading commands from a file / script rather than
+interactively, so a command suppresses its file-dialog (FILEDIA) prompt and
+takes its arguments from the stream.  Defined here for the cadgui port so a
+caller that binds it dynamically (cadgui's multidoc tests, the GUI script
+path) gets a real special rather than a lexical binding.  The epic defined it
+in cador's prompt-api; master's command code does not consult it yet -- wiring
+the FILEDIA suppression onto master's commands is a documented port loose end
+(see the deferred port issue).")

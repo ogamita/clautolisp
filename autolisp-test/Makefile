@@ -351,15 +351,9 @@ clean-pdf:
 # one command.
 #
 # The dialect is selected via clautolisp-sbcl's --dialect CLI flag,
-# whose accepted values are documented in
-# clautolisp/tools/clautolisp/source/main.lisp: strict,
-# autocad-2026, bricscad-v26. The :clautolisp dialect the alfe
-# runtime exposes is internally an alias for :strict — the
-# standalone clautolisp executable does not accept "clautolisp" at
-# the --dialect flag, so the -clautolisp targets below pass
-# `--dialect strict` and rely on the documented alias. Kept as a
-# separate target name (rather than dropped) so the tester-facing
-# surface matches what the test-targets issue requested.
+# whose accepted values --list-dialects prints. Under strict what is not
+# portable is an error: the strict targets measure exactly that; add
+# --portability-warning-mode warn by hand to list every hazard in one run.
 #
 # All targets re-use the existing HARNESS_SNIPPET so a change in
 # the harness entry point only needs editing one place.
@@ -368,7 +362,7 @@ test-clautolisp-sbcl-strict: $(CLAUTOLISP_SBCL)
 	"$(CLAUTOLISP_SBCL)" -norc --dialect strict -x '$(HARNESS_SNIPPET)'
 
 test-clautolisp-sbcl-clautolisp: $(CLAUTOLISP_SBCL)
-	"$(CLAUTOLISP_SBCL)" -norc --dialect strict -x '$(HARNESS_SNIPPET)'
+	"$(CLAUTOLISP_SBCL)" -norc --dialect clautolisp -x '$(HARNESS_SNIPPET)'
 
 test-clautolisp-sbcl-bricscad: $(CLAUTOLISP_SBCL)
 	"$(CLAUTOLISP_SBCL)" -norc --dialect bricscad-v26 -x '$(HARNESS_SNIPPET)'
@@ -380,7 +374,7 @@ test-clautolisp-ccl-strict: $(CLAUTOLISP_CCL)
 	"$(CLAUTOLISP_CCL)" -norc --dialect strict -x '$(HARNESS_SNIPPET)'
 
 test-clautolisp-ccl-clautolisp: $(CLAUTOLISP_CCL)
-	"$(CLAUTOLISP_CCL)" -norc --dialect strict -x '$(HARNESS_SNIPPET)'
+	"$(CLAUTOLISP_CCL)" -norc --dialect clautolisp -x '$(HARNESS_SNIPPET)'
 
 test-clautolisp-ccl-bricscad: $(CLAUTOLISP_CCL)
 	"$(CLAUTOLISP_CCL)" -norc --dialect bricscad-v26 -x '$(HARNESS_SNIPPET)'

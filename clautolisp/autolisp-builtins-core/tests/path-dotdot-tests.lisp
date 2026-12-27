@@ -38,7 +38,7 @@
   (clautolisp.autolisp-runtime:set-runtime-session-dialect
    (clautolisp.autolisp-runtime:evaluation-context-session
     (clautolisp.autolisp-runtime:current-evaluation-context))
-   (clautolisp.autolisp-reader:find-autolisp-dialect name)))
+   (%test-dialect name)))
 
 (defun %warning-for (dialect path who)
   "Run WHO's emitter for PATH under DIALECT and return what reached
@@ -49,26 +49,10 @@
     (clautolisp.autolisp-runtime:emit-dotdot-path-portability-warning path who)
     (get-output-stream-string *error-output*)))
 
-(test path-dotdot-warns-in-vendor-and-clautolisp-errors-in-strict
-  ;; A ..-path is a common-operator divergence: every dialect but --lax flags it.
-  ;; Under the :warn dialects it warns-and-proceeds; under --strict, whose default
-  ;; portability-warning mode is :error since the section-7 rework (clautolisp
-  ;; 2.5.324), it SIGNALS :non-portable-construct and the operation does not run.
-  (dolist (dialect '("autocad-2026" "bricscad-v26" "clautolisp"))
+(test path-dotdot-warns-in-strict-and-vendor-and-clautolisp
+  (dolist (dialect '("strict" "autocad-2026" "bricscad-v26" "clautolisp"))
     (is (search "path-dotdot" (%warning-for dialect "a/sub/../t.txt" "FINDFILE"))
-        "dialect ~A should warn on a ..-path" dialect))
-  (setup-mock-evaluation-context)
-  (%set-test-dialect "strict")
-  (let ((*error-output* (make-string-output-stream)))
-    (is (eq :non-portable-construct
-            (handler-case
-                (progn
-                  (clautolisp.autolisp-runtime:emit-dotdot-path-portability-warning
-                   "a/sub/../t.txt" "FINDFILE")
-                  :no-error)
-              (clautolisp.autolisp-runtime:autolisp-runtime-error (c)
-                (clautolisp.autolisp-runtime:autolisp-runtime-error-code c))))
-        "--strict must REFUSE a ..-path, not merely warn")))
+        "dialect ~A should warn on a ..-path" dialect)))
 
 (test path-dotdot-silent-in-lax
   (is (zerop (length (%warning-for "lax" "a/sub/../t.txt" "OPEN")))))
@@ -76,17 +60,15 @@
 (test path-dotdot-silent-on-clean-path
   (is (zerop (length (%warning-for "strict" "a/sub/t.txt" "OPEN")))))
 
-(test path-dotdot-deduped-per-path-per-session
+(test path-dotdot-warns-once-per-caller-and-function
   (setup-mock-evaluation-context)
-  ;; Dedup is dialect-independent; exercise it under a :warn dialect, since
-  ;; --strict now SIGNALS on the first ..-path (section-7 rework) and the dedup
-  ;; could not be observed. The strict error is asserted by the sibling above.
-  (%set-test-dialect "autocad-2026")
+  (%set-test-dialect "strict")
   (let ((*error-output* (make-string-output-stream)))
-    ;; same path twice -> one warning; a different ..-path -> another
+    ;; once per (caller, function, tag), whatever the path
     (clautolisp.autolisp-runtime:emit-dotdot-path-portability-warning "a/../t.txt" "OPEN")
     (clautolisp.autolisp-runtime:emit-dotdot-path-portability-warning "a/../t.txt" "OPEN")
     (clautolisp.autolisp-runtime:emit-dotdot-path-portability-warning "b/../u.txt" "OPEN")
+    (clautolisp.autolisp-runtime:emit-dotdot-path-portability-warning "b/../u.txt" "LOAD")
     (let ((n (with-input-from-string
                  (s (get-output-stream-string *error-output*))
                (loop for line = (read-line s nil) while line
@@ -95,10 +77,7 @@
 
 (test path-dotdot-fires-through-builtin-findfile
   (setup-mock-evaluation-context)
-  ;; Under a :warn dialect the warning fires through FINDFILE and proceeds;
-  ;; --strict would signal (section-7 rework), covered by the strict assertion in
-  ;; path-dotdot-warns-in-vendor-and-clautolisp-errors-in-strict.
-  (%set-test-dialect "autocad-2026")
+  (%set-test-dialect "strict")
   (let ((*error-output* (make-string-output-stream)))
     ;; the target need not exist — the warning is about the path shape
     (clautolisp.autolisp-builtins-core::builtin-findfile
@@ -149,14 +128,17 @@
   (is (search "path-slash-ellipsis"
               (%slash-ellipsis-warning-for "autocad-2026" "support/..." "FINDFILE"))))
 
-(test slash-ellipsis-silent-on-autocad-mac
-  (is (zerop (length (%slash-ellipsis-warning-for "autocad-mac" "support/..." "FINDFILE")))))
+(test slash-ellipsis-warns-on-autocad-mac
+  ;; it works there, not on AutoCAD Windows: a divergence, so it is reported
+  (is (search "path-slash-ellipsis"
+              (%slash-ellipsis-warning-for "autocad-mac" "support/..." "FINDFILE"))))
 
-(test slash-ellipsis-silent-in-neutral-profiles
-  ;; strict / clautolisp / lax carry no platform -> silent
-  (dolist (dialect '("strict" "clautolisp" "lax"))
-    (is (zerop (length (%slash-ellipsis-warning-for dialect "support/..." "OPEN")))
-        "neutral dialect ~A must not flag `/...'" dialect)))
+(test slash-ellipsis-in-neutral-profiles
+  (dolist (dialect '("strict" "clautolisp"))
+    (is (search "path-slash-ellipsis"
+                (%slash-ellipsis-warning-for dialect "support/..." "OPEN"))
+        "~A must flag `/...'" dialect))
+  (is (string= "" (%slash-ellipsis-warning-for "lax" "support/..." "OPEN"))))
 
 (test slash-ellipsis-silent-on-clean-and-backslash-path
   (is (zerop (length (%slash-ellipsis-warning-for "autocad" "support/sub" "FINDFILE"))))

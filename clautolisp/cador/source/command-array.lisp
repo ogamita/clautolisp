@@ -19,29 +19,26 @@
 ;;;; the headless model does not hold.
 
 (defun %copy-translated (host entity dx dy &optional (dz 0.0d0))
-  (let ((clone (%clone-entity-with-run host entity)))
-    (%entity-translate clone dx dy dz)
-    (dolist (h (%entity-subentity-handles host clone))
-      (let ((sub (cador-find-entity-by-handle host h)))
-        (when sub (%entity-translate sub dx dy dz))))
-    clone))
+  (%copy-moved host entity (%translation dx dy dz) :in-command t))
 
-(defun %copy-rotated (host entity cx cy angle rotate-items)
-  "A copy of ENTITY turned by ANGLE about (CX CY): moved along the circle,
+(defun %copy-rotated (host entity center angle rotate-items)
+  "A copy of ENTITY turned by ANGLE about CENTER: moved along the circle,
 and itself rotated when ROTATE-ITEMS."
-  (let ((clone (%clone-entity-with-run host entity)))
-    (dolist (x (cons clone (loop for h in (%entity-subentity-handles host clone)
-                                 for sub = (cador-find-entity-by-handle host h)
-                                 when sub collect sub)))
-      (if rotate-items
-          (%entity-rotate-one x cx cy angle)
-          ;; Move the item's reference point only, keeping its orientation.
-          (let* ((p (%entity-group-value x 10))
-                 (c (cos angle)) (s (sin angle))
-                 (rx (- (first p) cx)) (ry (- (second p) cy)))
-            (%entity-translate x (- (+ cx (- (* c rx) (* s ry))) (first p))
-                               (- (+ cy (+ (* s rx) (* c ry))) (second p)) 0.0d0))))
-    clone))
+  (let ((turn (%rotation center (%command-direction '(0.0d0 0.0d0 1.0d0)) angle)))
+    (if rotate-items
+        (%copy-moved host entity turn :in-command t)
+        ;; Move the item's reference point only, keeping its orientation.
+        (let* ((p (%3d (%entity-group-value entity 10)))
+               (p (if *command-ucs*
+                      (%plane->world (%plane-axes (%3d (or (%entity-group-value entity 210) '(0 0 1)))) p)
+                      p))
+               (way (%v- (%move-point turn p) p)))
+          (%copy-translated host entity (first way) (second way) (third way))))))
+
+(defun %copy-along-ucs (host entity dx dy &optional (dz 0.0d0))
+  "A copy of ENTITY moved by (DX DY DZ) in the UCS."
+  (destructuring-bind (x y z) (%command-direction (list dx dy dz))
+    (%copy-translated host entity x y z)))
 
 (defun %rect-array (host entities rows cols row-gap col-gap &key column-major)
   (let ((cells (if column-major
@@ -51,41 +48,17 @@ and itself rotated when ROTATE-ITEMS."
       (destructuring-bind (r c) cell
         (unless (and (zerop r) (zerop c))
           (dolist (e entities)
-            (%copy-translated host e (* c col-gap) (* r row-gap))))))))
+            (%copy-along-ucs host e (* c col-gap) (* r row-gap))))))))
 
 (defun %polar-array (host entities center items fill rotate)
   (let ((step (if (>= (abs fill) 360) (/ fill items) (/ fill (max 1 (1- items))))))
     (loop for i from 1 below items
           for angle = (* i step (/ pi 180))
           do (dolist (e entities)
-               (%copy-rotated host e (first center) (second center) angle rotate)))))
+               (%copy-rotated host e center angle rotate)))))
 
 ;;; -ARRAY: selection, then _Rectangular rows cols row-gap col-gap, or
 ;;; _Polar center items fill-angle rotate?.
-(defun %cmd-classic-array (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (cond
-      ((%command-option-p (first rest) "r" "rectangular")
-       (pop rest)
-       (let ((rows (%command-token-number (pop rest)))
-             (cols (%command-token-number (pop rest))))
-         (when (and rows cols)
-           (let ((row-gap (if (> rows 1) (%command-token-number (pop rest)) 0))
-                 (col-gap (if (> cols 1) (%command-token-number (pop rest)) 0)))
-             (%rect-array host entities (round rows) (round cols)
-                          (or row-gap 0) (or col-gap 0)
-                          :column-major (not (%command-bricscad-p)))))))
-      ((%command-option-p (first rest) "p" "polar")
-       (pop rest)
-       (let ((center (%command-token-point (pop rest)))
-             (items (%command-token-number (pop rest)))
-             (fill (%command-token-number (pop rest)))
-             (rotate (not (%command-option-p (first rest) "n" "no"))))
-         (when (%command-option-p (first rest) "y" "yes" "n" "no") (pop rest))
-         (when (and center items fill)
-           (%polar-array host entities center (round items) fill rotate)))))
-    rest))
-
 ;;; ARRAYRECT / ARRAYPOLAR / ARRAY: selection (ARRAY then a type), then
 ;;; option / value pairs until _X or RETURN.
 (defun %take-array-options (tokens)
@@ -187,15 +160,13 @@ and itself rotated when ROTATE-ITEMS."
                  (loop for l below levels
                        unless (= 0 r c l)
                          do (dolist (e entities)
-                              (%copy-translated host e (* c dx) (* r dy) (* l dz))))))
+                              (%copy-along-ucs host e (* c dx) (* r dy) (* l dz))))))
           (if (%command-bricscad-p)
               (loop for r below rows do (loop for c below cols do (cell r c)))
               (loop for c below cols do (loop for r below rows do (cell r c)))))))
     rest))
 
-;;; --- DIVIDE / MEASURE: POINTs along an object ------------------------
-;;; Measured on BricsCAD: DIVIDE (0,0)-(4,0) into 4 -> POINTs at 1 2 3;
-;;; MEASURE by 1.5 -> POINTs at 1.5 and 3, from the start.
+;;; --- Places along an outline (ARRAYPATH) ------------------------------
 
 (defun %outline-length (segments)
   (reduce #'+ (mapcar (lambda (s) (%vlen (%v- (second s) (first s)))) segments)))
@@ -208,41 +179,11 @@ and itself rotated when ROTATE-ITEMS."
                (decf d len))
         finally (return (second (car (last segments))))))
 
-(defun %place-points (host entity distances)
-  (let ((outline (%entity-outline host entity))
-        (layer (%entity-group-value entity 8)))
-    (dolist (d distances)
-      (let ((p (%point-at-length outline d)))
-        (%command-entity host (list (cons 0 "POINT") (cons 8 layer)
-                                    (cons 10 (list (first p) (second p) 0.0d0))))))))
-
-(defun %cmd-divide (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host (list (first tokens)))
-    (declare (ignore rest))
-    (let ((n (%command-token-number (second tokens))))
-      (when (and entities n (>= n 2))
-        (let* ((e (first entities))
-               (len (%outline-length (%entity-outline host e))))
-          (%place-points host e (loop for i from 1 below (round n)
-                                      collect (* len (/ i (round n)))))))
-      (nthcdr (if (and entities n) 2 1) tokens))))
-
-(defun %cmd-measure (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host (list (first tokens)))
-    (declare (ignore rest))
-    (let ((step (%command-token-number (second tokens))))
-      (when (and entities step (plusp step))
-        (let* ((e (first entities))
-               (len (%outline-length (%entity-outline host e))))
-          (%place-points host e (loop for d = step then (+ d step)
-                                      while (< d (- len 1d-9)) collect d))))
-      (nthcdr (if (and entities step) 2 1) tokens))))
-
 ;;; --- ADDSELECTED: a new object of the selected one's kind --------------
 ;;; Measured: a circle selected, then "5,5" "2" -> a CIRCLE at (5,5) r 2,
 ;;; with the selected object's layer and properties.
 (defun %cmd-addselected (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host (list (first tokens)))
+  (multiple-value-bind (entities rest) (%command-selection host (list (first tokens)) :groups nil)
     (declare (ignore rest))
     (let ((source (first entities)))
       (if (null source)
@@ -264,46 +205,11 @@ and itself rotated when ROTATE-ITEMS."
                         (when v (%entity-set-property e code v)))))
                   remaining)))))))
 
-;;; --- JOIN: collinear LINEs become one ------------------------------------
-;;; Measured on BricsCAD: (0,0)-(2,0) + (2,0)-(4,0) -> ONE LINE (0,0)-(4,0),
-;;; the first selected kept, the others erased.
-(defun %cmd-join (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (let ((lines (remove-if-not (lambda (e) (eq (entity-handle-kind e) :line)) entities)))
-      (when (>= (length lines) 2)
-        (let* ((first (first lines))
-               (a (%xy (%entity-group-value first 10)))
-               (dir (%vunit (%v- (%xy (%entity-group-value first 11)) a)))
-               (collinear
-                 (every (lambda (e)
-                          (every (lambda (code)
-                                   (let ((v (%v- (%xy (%entity-group-value e code)) a)))
-                                     (< (abs (- (* (first v) (second dir))
-                                                (* (second v) (first dir))))
-                                        1d-9)))
-                                 '(10 11)))
-                        lines)))
-          (when collinear
-            (let* ((params (loop for e in lines
-                                 append (loop for code in '(10 11)
-                                              collect (reduce #'+ (mapcar #'* dir
-                                                                          (%v- (%xy (%entity-group-value e code)) a))))))
-                   (lo (reduce #'min params)) (hi (reduce #'max params))
-                   (z (or (third (%entity-group-value first 10)) 0.0d0)))
-              (%entity-set-group first 10 (append (%v+ a (%v* lo dir)) (list z)))
-              (%entity-set-group first 11 (append (%v+ a (%v* hi dir)) (list z)))
-              (dolist (e (rest lines)) (%erase-entity-and-run host e)))))))
-    rest))
-
-(define-cador-command "-ARRAY"      '%cmd-classic-array)
 (define-cador-command "ARRAYRECT"   '%cmd-arrayrect)
 (define-cador-command "ARRAYPOLAR"  '%cmd-arraypolar)
 (define-cador-command "ARRAY"       '%cmd-array)
 (define-cador-command "3DARRAY"     '%cmd-3darray)
-(define-cador-command "DIVIDE"      '%cmd-divide)
-(define-cador-command "MEASURE"     '%cmd-measure)
 (define-cador-command "ADDSELECTED" '%cmd-addselected)
-(define-cador-command "JOIN"        '%cmd-join)
 
 ;;; --- FLATTEN (Express Tools): every point onto Z = 0 ------------------
 ;;; Measured on BricsCAD: (0,0,1)-(2,0,3) -> (0,0,0)-(2,0,0). (A headless

@@ -138,64 +138,21 @@ Upgrade paths:
 
 == VLE-* CAD / COM / UI stubs (M3d) ==
 
-34 Visual LISP Extensions register-and-stub, organised by sub-
-family. None has a non-trivial implementation today because each
-needs CAD-resident state (entity database, dictionaries, symbol
-tables, transaction manager, ActiveX/COM bridge, SAFEARRAY type,
-or interactive Bricsys IDE).
+Those on entities, tables, dictionaries, curves, selection sets and
+transactions are done (2.6.130, see Resolved); left are the ones of
+the interactive Bricsys IDE and display.
 
 Upgrade paths — most of these become real once the corresponding
 host surface lands. See `clautolisp/implementation-roadmap.org`
 phases 8-16 for the per-surface schedule.
-
-  * Entity DB family (8): the cador entity DB serves these now. Done:
-    VLE-ENTGET (measured on V27), VLE-GETGEOMEXTENTS (aliased to
-    VLE-GETBOUNDINGBOX), and -- 2.5.217, see the Resolved tail --
-    VLE-ENAME-VALID, VLE-IS-CURVE, VLE-CURVE-GETPERIMETER. Still
-    stubbed: VLE-ENTGET-M / VLE-ENTGET-MASSOC / VLE-ENTMOD /
-    VLE-ENTMOD-M (multi-entity entget and entity mutation -- the
-    entmod side is the entity-mutation-parity work, not a stub lift).
-
-  * Dictionary family (3): VLE-DICTIONARY-LIST, VLE-DICTOBJNAME,
-    VLE-DICTSEARCH. The named-object dictionary store landed in cador.
-    Done: VLE-DICTIONARY-LIST (2.5.215) and VLE-DICTOBJNAME (2.5.218) --
-    the latter's name ("dictionary-to-entity-NAME") pins its return to
-    the object ENAME, so it is implemented over host-dictobjname with a
-    SPEC-UNCERTAIN edge note. VLE-DICTSEARCH stays stubbed: as with
-    VLE-TBLSEARCH, the "optimised" variant may change the return SHAPE
-    (the full entget list vs a lighter ename), which the catalogue leaves
-    "Vendor-defined" with no example, so it is not guessed. See the
-    Resolved tail.
-
-  * Symbol-table family (3): VLE-TABLE-LIST, VLE-TABLE-LIST-ALL,
-    VLE-TBLSEARCH. The symbol-table store landed in cador, so
-    VLE-TABLE-LIST / VLE-TABLE-LIST-ALL are now implemented (2.5.214 --
-    see the Resolved tail). VLE-TBLSEARCH alone stays stubbed: its
-    return value is "Vendor-defined" with no example in the catalogue,
-    so its shape (record list? ename? T/nil?) is unpinned and is not
-    guessed.
-
-  * Selection / pickset / collection (3): VLE-COLLECTION->LIST,
-    VLE-SELECTIONSET->LIST, VLE-SAFEARRAY->LIST. The host serves
-    selection sets, so VLE-SELECTIONSET->LIST is now implemented
-    (2.5.216 -- see the Resolved tail). VLE-COLLECTION->LIST (a COM
-    collection object) and VLE-SAFEARRAY->LIST (the ActiveX SAFEARRAY
-    type) still wait on the COM bridge.
 
   * UI display (5): VLE-DISPLAYPAUSE, VLE-DISPLAYUPDATE,
     VLE-EDITTEXTINPLACE, VLE-HIDEPROMPTMENU,
     VLE-SHOWPROMPTMENU. Real once alfe gains an interactive
     display surface.
 
-  * Transaction (2): VLE-START-TRANSACTION,
-    VLE-END-TRANSACTION. Real once a transactional store
-    backs the entity DB.
-
-  * Info / flags (5): VLE-LICENSELEVEL ("FULL" placeholder),
-    VLE-LISPINSTALL (""), VLE-LISPVERSION ("0.0"),
-    VLE-EXTENSIONS-ACTIVE (T — the names ARE registered),
-    VLE-ENABLESERVERBUSY (no-op). Light upgrade: tie
-    LICENSELEVEL into the CLI's --license flag if/when added.
+  * Info / flags (2): VLE-LISPINSTALL (""), VLE-ENABLESERVERBUSY
+    (no-op).
 
   * Compile (1): VLE-COMPILE-SHAPE. SHX shape compilation — out
     of scope for the in-process engine; deferred indefinitely.
@@ -241,30 +198,57 @@ nil unless documented otherwise.
   * VL-* management (~14): VL-LIST-LOADED-{LISP,VLX},
     VL-VLX-LOADED-P, VL-UNLOAD-VLX, VL-LIST-EXPORTED-FUNCTIONS,
     VL-VBALOAD, VL-VBARUN, VL-CMDF, VL-{ACAD-DEFUN,ACAD-UNDEFUN},
-    VL-GET-RESOURCE, VL-GETGEOMEXTENTS,
+    VL-GET-RESOURCE,
     VL-{HIDE,SHOW}PROMPTMENU. Real once VLX namespaces and the
     interactive prompt-menu UI land.
-  * VL-LOCAL-UNDO-* (5): CLEAR/POP/PUSH/RESET/STEPS. Light
-    upgrade: per-session undo stack object (no rollback);
-    medium: actual undo on a transactional store.
-  * VL-ANNOTATIVE-* (11): ADDSCALE/GET/GETSCALES/REMOVE/
-    REMOVESCALE/RESET/SCALELIST/SET/SETSCALES/SUPPORTED.
-    Annotative-scale machinery — CAD-only.
-  * VL-SUBENT-* (5): ATPOINT/SELECT/SSADD/SSDEL/SSMEMB.
-    Subentity ops; need the entity DB.
-  * VL-VPLAYER-* (9): GET/SET for COLOR/LINETYPE/LINEWEIGHT/
-    TRANSPARENCY + SET-TRUECOLOR. Viewport-layer overrides.
-  * VL-VECTOR-PROJECT-POINTTOENTITY: geometry op needing the
-    entity DB.
-  * ActiveX property accessors (6): LISTALLPROPERTIES,
-    DUMPALLPROPERTIES, ISPROPERTYREADONLY, ISPROPERTYVALID,
-    GETPROPERTYVALUE, SETPROPERTYVALUE. No COM bridge.
+  * VL-LOCAL-UNDO-* (5): RESOLVED 2.6.131, as measured on BricsCAD V25
+    and V27 (probes/sunset/probe-undo-annotative.lsp,
+    probe-local-undo-2.lsp): one state only, that of the last PUSH.
+  * VL-ANNOTATIVE-*: ADDSCALE/GET/GETSCALES/REMOVESCALE/SCALELIST/
+    SUPPORTED RESOLVED 2.6.131, SET/SETSCALES/REMOVE/RESET 2.6.136
+    ([[file:../closed/deferred-annotative-objects.issue][deferred-annotative-objects]]).
+  * VL-SUBENT-* (5): RESOLVED 2.6.134, as measured on BricsCAD V25 and
+    V27 (probes/sunset/probe-subentities.lsp, probe-subentities-2.lsp). Not measured: the numbers of the second and
+    the fourth side of a 3DFACE (2 and 4 assumed), solids, meshes and
+    regions (cador has no faces of them), and SELECT's object snaps
+    (OSNAP itself gives the points since 2.6.175).
+  * SSNAMEX: RESOLVED 2.6.135, as measured on AutoCAD 2022, BricsCAD V25
+    and V27 (probes/sunset/probe-ssnamex.lsp). Not done: AutoCAD's
+    rectangles are about half a pixel larger than the points given, and
+    AutoCAD's (ssget "_P") after a command gives the entities in the
+    other order. Not measured: fences over polylines, arcs, texts and
+    inserts, and picks in a view that is not from above.
+  * VL-VECTOR-PROJECT-POINTTOENTITY: RESOLVED 2.6.131 for circles,
+    closed LWPOLYLINEs and 3DFACEs. Left, nil today: POLYLINE of the old
+    form, meshes, regions, solids and surfaces.
+  * The six property accessors (GETPROPERTYVALUE etc.) are done:
+    activex-emulation-1, 2.6.85.
   * BricsCAD-specific (4): BCAD$DISABLE-EXTENDED-ERROR,
     BCAD$LICENSELEVELS, LISP$INSTALL, LISP$ENABLEFASTCOM.
     Vendor-specific configuration knobs.
   * Misc (~9): ADS, INITDIA, INSPECTOR, DLG-SYSVARS, EXPAND
-    (returns its arg — CL GC handles memory), BPOLY, VMON,
+    (returns its arg — CL GC handles memory), VMON,
     _VLAX-SAFEARRAY-MODE.
+  * VL-GETGEOMEXTENTS and BPOLY: RESOLVED 2.6.133, as measured on
+    BricsCAD V25 and V27 (probes/sunset/probe-boundaries.lsp).
+
+== Layer states: done in 2.6.150 ==
+
+LAYERSTATE-* and VL-LAYERSTATES-* are real (cador/source/layer-states.lisp),
+measured on BricsCAD V26 for macOS only (probes/sunset/probe-layer-states.lsp,
+-2.lsp, -3.lsp). What is left:
+
+  - V25 and V27 do the same as we (2026-12-25); of AutoCAD 2022 only the first
+    85 lines were got: its LAYERSTATE-* are there, and an input by COMMAND
+    that a prompt refuses ended the run;
+  - LAYERSTATE-ADDLAYERS and LAYERSTATE-COMPARE, which V26 does not have, and
+    what AutoCAD does otherwise, are from its documentation; it says that
+    LAYERSTATE-RESTORE gives a list of layers;
+  - LAYERSTATE-IMPORTFROMDB reads a DXF here, with the name first under
+    the AutoCAD dialects, as AutoCAD 2022 has it (2.6.167); on V26 it is an error for a
+    DWG and a DXF alike (probe-more-commands-27.lsp), which is not followed;
+  - states with a viewport are hardly measured, nor is the flag 4 of a restore;
+  - ENTDEL of a layer does nothing here; V26 erases an unused one.
 
 == Session-state record-only impls (M5) ==
 
@@ -278,8 +262,7 @@ from full persistence.
     host persists to $XDG_CONFIG_HOME/clautolisp/registry.sexp
     (load on first use, save on write/delete); descendents now
     returns sub-keys vs value names per the spec.
-  * GETCFG / SETCFG — currently backed by `*acad-cfg*`. Upgrade:
-    serialise to/from `~/.config/clautolisp/cfg.ini`.
+  * GETCFG / SETCFG — done in clautolisp 2.4.89, see Resolved.
 
 The session-only design is intentional for M5: it lets us ship
 the API working (round-trip succeeds within a run) without
@@ -292,206 +275,133 @@ When opening a new STUB marker in future M3/M4/M5 work, add an
 `== NAME[s] (Mn) ==` section here with a one-paragraph rationale
 + a sorted-by-effort upgrade-paths bullet list.
 
-== DIMINSPECT / -DIMINSPECT (cador, 2.5.187) ==
+== Express Tools: ACET-*, ACET::*, DOS_* ==
 
-cador's DIMINSPECT draws a reasonable inspection frame (label | value
-| rate, Round / Angular / None) as block geometry and leaves the
-dimension's entget unchanged; the precise vendor appearance and storage
-are SPEC-UNCERTAIN and the STUB marker sits on =%add-inspection-frame=
-(clautolisp/cador/source/command-dimension.lisp). The reason it cannot
-be characterised: DIMINSPECT is a DIALOG command in AutoCAD / BricsCAD,
-and even the -DIMINSPECT command-line form opens the Inspection dialog
-at its Add branch -- probe-diminspect reached "Add inspection data or
-[Remove] <Add>" under headless accoreconsole but NO response ("",
-"_Add", "A", a shape keyword) advanced past it, so the frame geometry,
-cell proportions, text placement and DXF / xdata storage are
-unverifiable headless.
+BricsCAD V26 (macOS) has nearly all of them (probes/sunset/probe-express-functions.lsp). Those that only compute are done
+(see Resolved), and 77 on the objects of the drawing. Files, INI settings and DOS_* are done too, 33.
+What is around a program (errors, loading) and polylines taken apart are done too, 32,
+and the registry, programs and the questions without a dialog, 30.
+Still nil here, on the objects:
+- ACET-APPID-DELETE (an error on V26, and the application stays); ACET-BLK-MATCH and ACET-BLKTBL-MATCH (the number of arguments was not
+  found);
+- ACET-SS-FILTER (V26 refuses the two arguments of its description).
+BricsCAD cuts arcs in pieces by a rule that is not known: ACET-GEOM-OBJECT-POINT-LIST and ACET-ENT-CURVEPOINTS cut them as AutoCAD does
+under every dialect, and ACET-PLINE-SEGMENT-LIST gives the vertices instead.
+On V26, ENTMAKE of a BLOCK with the flag 2 and no attribute definition
+loses the flag, not here.
+Of DOS_*, DOS_COMMAND, DOS_ENCRYPT, DOS_ENCRYPT_V25, DOS_GETDIR, DOS_GETFILEM and DOS_POPUPMENU stay nil.
+Of ACET-*, those that need a dialog or a screen stay nil: ACET-UI-PICKDIR, ACET-UI-GETFILE, ACET-UI-TXTED, ACET-UI-PROGRESS,
+ACET-UI-TABLE-NAME-GET (-CMD could be done; what it gives is not described), ACET-FILE-READDIALOG, ACET-SS-DRAG-*...
+Those that open a dialog, wait
+for a pick or touch the registry are not to be probed. V26 has some more that nobody documents (ACET-RTOS, ACET-STR-BS-STRIP,
+ACET::ISORT, ACET::DELTA-ANG, ACET-TCASE-CHANGE-STRING...); they are not defined here.
 
-Upgrade paths, lightest -> heaviest:
-- Characterise the vendor behaviour on a GUI BricsCAD (thalassa) or
-  AutoCAD run -- the only way to see what -DIMINSPECT Add actually
-  produces -- then align the frame geometry and record the storage;
-  or capture a DXF written by an inspection dimension and read its
-  AcDbInspection fields.
-- Model the associative inspection record (so entget exposes the
-  label / rate / shape the way the vendors do) rather than drawing
-  frame geometry only.
-- Build the real Inspection dialog in the cadgui DCL layer, where the
-  vendor command lives, and route interactive DIMINSPECT to it.
+Of the functions that AutoCAD 2022 has and nobody documents, not defined here: ACET-PATH-TO-LIST ("" gives the current directory) and
+ACET-GEOM-ARC-POINT-LIST (its last argument is not understood).
 
 == Resolved ==
 
-*** VLE-TABLE-LIST / VLE-TABLE-LIST-ALL (clautolisp 2.5.214)
+  * What the runs of AutoCAD 2022 that had stopped were to tell
+    (clautolisp 2.6.165): twenty functions more give its answers, and
+    six that BricsCAD lacks. ACET-GEOM-CALC-ARC-ERROR of 0 is the size of
+    a pixel there. Not followed: ACET:ACETAUTO is 0 there and nil on
+    BricsCAD; ACET-APPID-DELETE of an application in use is an error;
+    ACET-PLINES-REBUILD of nil gives a set; ACET-TABLE-NAME-LIST of
+    "vport" gives nil; the separator at the end of
+    ACET-FILENAME-DIRECTORY is always a backslash.
 
-Promoted from register-and-stub to real implementations. The symbol-table
-store needed by this family already exists in cador (it backs
-~tblsearch~ / ~tblnext~ / ~tblobjname~ and, since 2.5.212, ~entmake~ of
-table records), so no new host state was required -- only a cursor-free
-way to enumerate a table.
+  * The drawing functions of the Express Tools as on AutoCAD 2022
+    (clautolisp 2.6.162): express-drawing.lisp and express-programs.lisp,
+    from the results of probe-express-drawing.lsp, -2.lsp, -3.lsp,
+    probe-express-programs-2.lsp and -3.lsp. Not followed:
+    - ACET-VIEWPORT-LOCK-SET does not lock on AutoCAD;
+    - ACET-PLINE-SEGMENT-LIST-APPLY with four lists is an error on
+      AutoCAD and changes nothing on BricsCAD; it applies them here;
+    - ACET-VAR-SETVAR of a list or nil is an error on AutoCAD;
+    - ACET-UCS-GET of an entity, ACET-ERROR-INIT's answers, the next number in
+      ACET-BLOCK-MAKE-ANON, the place of ACAD_LAYOUT in
+      ACET-DICT-NAME-LIST;
+    - ACET-GEOM-VIEW-POINTS, ACET-GEOM-PIXEL-UNIT and
+      ACET-GEOM-ZOOM-FOR-SELECT follow the shape of the screen;
+    - ACET-SS-REMOVE-DUPS on AutoCAD was measured with lines only.
 
-- New host-protocol generic ~host-table-entries (host kind &key
-  include-anonymous as-names)~ (autolisp-host/source/protocol.lisp): base
-  method returns NIL (a host with no table store simply lists nothing --
-  an enumeration, not a lookup, so not ~signal-host-not-supported~ like
-  the ~tbl*~ lookups). cador implements it (cador/source/table-api.lisp)
-  by snapshotting ~cador-table~ for the kind -- NOT the ~tblnext~ cursor,
-  so a VLE-TABLE-LIST call does not disturb an in-progress ~tblnext~ walk
-  -- name-sorted like ~tblnext~, dropping anonymous (leading ~*~) entries
-  unless ~include-anonymous~, each entry a NAME string or (as-names nil)
-  an ENAME resolved exactly as ~tblobjname~ (a BLOCK answers its block
-  entity).
-- ~builtin-vle-table-list~ / ~-all~ (autolisp-builtins-core/source/api.lisp)
-  gained their real arity-2 bodies ~(tablename asNames)~, validating the
-  table name via ~require-symbol-table-name~ and delegating to
-  ~host-table-entries~. Contract + examples: autolisp-spec VLE-TABLE-LIST
-  / VLE-TABLE-LIST-ALL (fully documented, unlike VLE-TBLSEARCH).
-- They remain BricsCAD-only: the vendor-operator portability warning still
-  fires under non-owner dialects (owner from operator-availability).
+  * The answers of AutoCAD 2022 where they differ from those of BricsCAD,
+    some sixty functions (clautolisp 2.6.161):
+    autolisp-builtins-core/source/express-autocad.lisp, which computes
+    both and warns (tag express-function) when they differ; file
+    functions in express-files.lisp. Measured 2026-12-25 on AutoCAD
+    2022, BricsCAD V25 and V27 with the probes named below and
+    probes/sunset/probe-express-measured.lsp. Left:
+    - on AutoCAD, the functions made by AUTOLOAD gave nil without
+      loading the file of the probe (perhaps for want of a trusted
+      directory): not explained, AUTOLOAD is unchanged;
+    - on AutoCAD, vlax-curve-getClosestPointToProjection takes another
+      of several points equally near (2 forms of probe-curve-planes.lsp);
+    - ACET-GEOM-POINT-INSIDE: a slanted ray found by trying; right in
+      37 cases of 37 on BricsCAD, 36 of 37 on AutoCAD;
+    - (acet-angle-format 100.0) is 0.38348 on BricsCAD, 5.75222 here;
+    - two functions of AutoCAD 2022 that BricsCAD lacks, not defined
+      here: ACET-GEOM-POINT-FUZ and ACET-GEOM-LIST-FUZ.
+    Do not probe: (acet-calc-bitlist 1073741824) hangs AutoCAD;
+    (acet-table-purge "layer" NAME nil) stops V25;
+    ACET-GROUP-MAKE-ANON with nil as description hangs AutoCAD;
+    ACET-ARXLOAD-OR-BUST of an unknown module ends the run on AutoCAD.
 
-The import that made it work: ~host-table-entries~ had to be added to
-BOTH the autolisp-builtins-core AND the cador package ~:import-from~
-lists -- without the cador import the ~defmethod~ landed on a
-cador-local generic instead of the host-protocol one, and the builtin
-saw only the nil base method (caught by the end-to-end test).
+  * The Express Tools on the registry, programs, and questions, 30
+    (clautolisp 2.6.158): autolisp-builtins-core/source/express-system.lisp,
+    from the pages of Autodesk and Bricsys, not measured. ACET-SYS-WAIT
+    and ACET-SYS-TERM know only the programs ACET-SYS-SPAWN started.
+    ACET-UI-MESSAGE answers its default button. No key is ever down for
+    ACET-SYS-KEYSTATE, also in the graphical program.
 
-Tests: cador command-tests.lisp -- four host-method tests
-(names exclude anonymous + sorted, list-all includes anonymous, enames
-resolve, an untouched table lists nothing we made) plus an end-to-end
-~builtin-vle-table-list~ test over a cador host bound as
-~*default-runtime-host*~. builtins-core: the two functions left the
-stub-returns-nil lists (still assert they bind to a SUBR). Both suites
-green (cador 116121/0, builtins-core 5436/0).
+  * Errors, commands, loading, polylines taken apart, DBMOD and the names
+    of reactions, 32 (clautolisp 2.6.157):
+    autolisp-builtins-core/source/express-programs.lisp, measured with
+    probes/sunset/probe-express-programs.lsp, -2.lsp, -3.lsp,
+    probe-autoload.lsp and probe-colon-symbols.lsp.
+    Do not call ACET-MS-TO-PS without a viewport in a layout on BricsCAD:
+    it waits for a pick. The ACET-UI-PROGRESS functions but one only
+    answer; no meter is shown.
 
-Docs: autolisp-spec ~*** clautolisp~ notes on all three (doc 0.14.25);
-RELEASE_NOTES 2.5.214. STUB markers removed from the two promoted
-functions (replaced by docstrings); VLE-TBLSEARCH keeps a STUB marker
-noting its return is vendor-undocumented. Both version stamps -> 2.5.214.
+  * The Express Tools on files, INI settings, and DOS_*, 33 (clautolisp
+    2.6.156): autolisp-builtins-core/source/express-files.lisp, measured
+    with probes/sunset/probe-express-files.lsp, -2.lsp and
+    probe-dos-functions.lsp; on Windows and AutoCAD in 2.6.161.
 
-*** VLE-DICTIONARY-LIST (clautolisp 2.5.215)
+  * More of the Express Tools on the objects of the drawing, 26 (clautolisp
+    2.6.155): extended data, groups, texts, the view, viewports, saved
+    variables; probes/sunset/probe-express-drawing-2.lsp and -3.lsp.
 
-Promoted from register-and-stub to a real implementation, the dictionary
-twin of the VLE-TABLE-LIST work above. The named-object-dictionary store
-it needs already exists in cador (it backs ~dictsearch~ / ~dictnext~ /
-~dictobjname~ / ~dictadd~), so again no new host state -- only a
-cursor-free enumeration.
+  * The functions of the Express Tools on the objects of the drawing, 51
+    (clautolisp 2.6.154): autolisp-builtins-core/source/express-drawing.lisp,
+    measured with probes/sunset/probe-express-drawing.lsp.
 
-- New host-protocol generic ~host-dictionary-entries (host dict-ename
-  &key as-names)~ (autolisp-host/source/protocol.lisp): base method NIL.
-  cador implements it (cador/source/dictionary-api.lisp) over
-  ~clautolisp.drawing:dictionary-object-entries~ -- NOT the ~dictnext~
-  cursor -- in ~dictnext~ order, skipping entries whose object has
-  vanished (as ~dictnext~ does), each entry a KEY string or (as-names
-  nil) the member ENAME.
-- ~builtin-vle-dictionary-list~ (autolisp-builtins-core/source/api.lisp)
-  got its real arity-3 body ~(dict subDict asNames)~: ~dict~ is a
-  dictionary ENAME or a NOD name string (resolved via ~host-dictobjname~
-  on the NOD); a non-nil ~subDict~ descends one level (its ENAME via
-  ~host-dictobjname~ on ~dict~); then it delegates to
-  ~host-dictionary-entries~. Contract + examples: autolisp-spec
-  VLE-DICTIONARY-LIST (e.g. ~(vle-dictionary-list (namedobjdict)
-  "ACAD_TABLESTYLE" T)~ => ~("Standard")~, which a fresh cador drawing
-  reproduces).
-- Still BricsCAD-only (vendor-operator warning under non-owner dialects).
+  * The functions of the Express Tools that only compute, 68 (clautolisp
+    2.6.153): autolisp-builtins-core/source/express-tools.lisp, measured
+    on BricsCAD V26 (macOS) with probes/sunset/probe-express-pure.lsp and
+    -2.lsp. ACET-ANGLE-EQUAL and ACET-GEOM-IS-ARC, always an error there
+    by a fault of their own, do what the documentation says. Not
+    measured: AutoCAD and Windows (which path a bare name has, "/" here),
+    a number for the ALT of ACET::ARC-POINT-LIST (taken as nil), whole
+    numbers between one turn and three in ACET-ANGLE-FORMAT.
+    (acet::expandfn "~/zz" nil) is nil on V26, the name here.
 
-Sibling stubs VLE-DICTOBJNAME and VLE-DICTSEARCH stay no-ops: like
-VLE-TBLSEARCH their return value is "Vendor-defined" with no example, so
-unpinned; their STUB markers now say so (they no longer claim to need the
-store, which exists).
+  * VL-VPLAYER-* (9) and the VLE functions on entities, tables,
+    dictionaries, curves, selection sets and transactions (clautolisp
+    2.6.130): autolisp-builtins-core/source/vle-entities.lisp, measured
+    on BricsCAD V25 and V27 with probes/sunset/probe-vl-vplayer.lsp,
+    probe-vle-entities.lsp and -2.lsp. VLE-EXTENSIONS-ACTIVE is a
+    variable, VLE-LICENSELEVEL a list. Different still: the order of
+    the blocks and of the dictionary entries (sorted here); a colour
+    index of 0 in VL-VPLAYER-SET-COLOR hangs BricsCAD, nil here, as
+    for other values out of range, which were not measured.
 
-Tests: cador dictionary-api-tests.lisp -- three host-method tests (lists
-the NOD keys, enames resolve, descends into a sub-dictionary) plus an
-end-to-end ~builtin-vle-dictionary-list~ test (ename dict, string dict,
-subDict descent, asNames nil) over a cador host bound as
-~*default-runtime-host*~. builtins-core: ~(vle-dictionary-list)~ left the
-stub-returns-nil list. Both suites green (cador 116130/0,
-builtins-core 5435/0).
-
-Docs: autolisp-spec ~*** clautolisp~ note on VLE-DICTIONARY-LIST (doc
-0.14.26); RELEASE_NOTES 2.5.215. Both version stamps -> 2.5.215.
-
-*** VLE-SELECTIONSET->LIST (clautolisp 2.5.216)
-
-Promoted from register-and-stub to a real implementation. No host change
-at all this time: the selection-set surface already exists (~ssget~ /
-~ssname~ / ~sslength~), so ~builtin-vle-selectionset->list~
-(autolisp-builtins-core/source/api.lisp) just walks the pickset with
-~host-ssname~ from index 0 until it returns nil, collecting the enames --
-returning them in index order, or nil for an empty set. A non-pickset
-argument is a bad argument (via ~require-pickset~), as for ~ssname~.
-Contract: autolisp-spec VLE-SELECTIONSET->LIST ("list of plain entity
-names, or NIL if selectionset is empty"). Still BricsCAD-only (the
-vendor-operator warning fires under non-owner dialects).
-
-Its two family siblings stay stubbed: VLE-COLLECTION->LIST needs a COM
-collection object and VLE-SAFEARRAY->LIST the ActiveX SAFEARRAY type --
-both wait on the COM bridge.
-
-Tests: cador selection-tests.lisp -- one end-to-end test over a cador host
-bound as ~*default-runtime-host*~ (three seeded lines -> a 3-element list
-of the same enames ~host-ssname~ walks, in order). builtins-core:
-~(vle-selectionset->list)~ left the stub-returns-nil list. cador 116133/0,
-builtins-core 5434/0.
-
-Docs: autolisp-spec ~*** clautolisp~ note on VLE-SELECTIONSET->LIST (doc
-0.14.27); RELEASE_NOTES 2.5.216. STUB marker removed from the promoted
-function. Both version stamps -> 2.5.216.
-
-*** VLE-CURVE-GETPERIMETER / VLE-IS-CURVE / VLE-ENAME-VALID (clautolisp 2.5.217)
-
-Three entity-family stubs promoted together, all over the existing cador
-entity DB / curve model -- no host change.
-
-- VLE-CURVE-GETPERIMETER: a ~%def-curve-op~ returning
-  ~clautolisp.autolisp-host:curve-length~ of the entity's curve descriptor
-  -- the SAME accessor the ActiveX Length / Circumference property uses --
-  so a LINE (0,0)-(3,4) answers 5.0 and a CIRCLE r=2 answers 2*pi*2. nil for
-  a non-curve, which the spec's "NIL in case of an (unexpected) error"
-  admits. Fully pinned; no SPEC-UNCERTAIN.
-- VLE-IS-CURVE: ~(%curve entity)~ non-nil -> T, so T for the analytic curve
-  set (LINE, ARC, CIRCLE, LWPOLYLINE, POLYLINE), nil otherwise.
-  SPEC-UNCERTAIN: a vendor's curve-based predicate also answers T for
-  ELLIPSE / SPLINE etc.; clautolisp follows its own analytic model
-  (cador-curve-length-and-sampling) -- probe question in
-  deferred-spec-research.
-- VLE-ENAME-VALID: T when the argument is an ENAME naming a live entity
-  (host-entget non-nil), else nil; a non-ename is nil, not an error (it is
-  a validity check). SPEC-UNCERTAIN: the catalogue return is "Vendor-defined"
-  with no example, so the truthy token (T) is unverified -- probe question
-  in deferred-spec-research.
-
-All three stay BricsCAD-only (vendor-operator warning under non-owner
-dialects). Tests: cador entity-api-tests.lisp -- a 3-4-5 line perimeter (and
-a TEXT -> nil), is-curve T for a line / nil for text, ename-valid live -> T /
-non-ename -> nil / after host-entdel -> nil; all over a cador host bound as
-*default-runtime-host*. The three forms left the builtins-core
-stub-returns-nil list. cador 116140/0, builtins-core 5431/0.
-
-Docs: autolisp-spec ~*** clautolisp~ notes on all three (doc 0.14.28);
-RELEASE_NOTES 2.5.217; two SPEC-UNCERTAIN entries in deferred-spec-research.
-STUB markers removed (VLE-CURVE-GETPERIMETER clean; the other two carry
-SPEC-UNCERTAIN markers in their stead). Both version stamps -> 2.5.217.
-
-*** VLE-DICTOBJNAME (clautolisp 2.5.218)
-
-Promoted over the existing cador named-object-dictionary store -- no host
-change. =(vle-dictobjname DICTNAME KEYNAME)= resolves DICTNAME (a dictionary
-ENAME, or a NOD name string resolved via host-dictobjname against the NOD)
-and returns host-dictobjname of KEYNAME within it -- the object's ENAME, or
-nil when absent. A non-string key or a non-dictionary DICTNAME yields nil.
-
-Distinguished from its still-stubbed siblings: the name "dictobjNAME" pins
-the return to the object ENAME, whereas "optimised dictsearch" / "optimised
-tblsearch" may change the return SHAPE (full entget list vs lighter ename),
-which stays "Vendor-defined"/unpinned -- so VLE-DICTSEARCH and VLE-TBLSEARCH
-remain stubbed. SPEC-UNCERTAIN on VLE-DICTOBJNAME's edge behaviour, probe
-question in deferred-spec-research.
-
-Tests: cador dictionary-api-tests.lisp -- DICTNAME as the ACAD_TABLESTYLE
-sub-dictionary ENAME and as the "ACAD_TABLESTYLE" NOD name string both
-resolve "Standard" to the same member ENAME; absent key -> nil; nil DICTNAME
--> nil; all over a cador host bound as *default-runtime-host*. The form left
-the builtins-core stub-returns-nil list. cador 116145/0, builtins-core 5430/0.
-
-Docs: autolisp-spec ~*** clautolisp~ note (doc 0.14.29); RELEASE_NOTES
-2.5.218; a SPEC-UNCERTAIN entry in deferred-spec-research. STUB marker
-removed (replaced by a SPEC-UNCERTAIN marker). Both version stamps -> 2.5.218.
+  * GETCFG / SETCFG (clautolisp 2.4.89, 2026-12-14): the values go
+    through the host (host-cfg-read / host-cfg-write). cador keeps them
+    in a per-user sexp file, $XDG_CONFIG_HOME/clautolisp/cfg.sexp, or
+    $CLAUTOLISP_CFG_FILE, or beside a sandboxed registry file
+    ($CLAUTOLISP_REGISTRY_FILE), so they outlive the session as in the
+    product's .cfg file; a SETCFG re-reads the file first, keeping what
+    another session stored. Other hosts keep the session table.
+    Tests: getcfg-setcfg-persist-in-cador-cfg-file,
+    cador-cfg-file-follows-the-registry-sandbox.

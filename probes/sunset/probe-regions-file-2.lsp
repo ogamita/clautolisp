@@ -1,0 +1,17 @@
+;;;; probe-regions-file-2.lsp -- the regions of kab.dxf and lab.dxf, written by clautolisp, once opened: their areas, perimeters and centroids
+(vl-load-com)
+(close (open okw-result-file "w"))
+(defun rf-out (s / o) (setq o (open okw-result-file "a")) (write-line s o) (close o))
+(defun rf-try (n f / r) (setq r (vl-catch-all-apply f)) (rf-out (strcat n " => " (if (vl-catch-all-error-p r) (strcat "ERR " (vl-catch-all-error-message r)) (vl-prin1-to-string r)))))
+(setq rf-dir (vl-filename-directory okw-result-file) rf-docs (vla-get-documents (vlax-get-acad-object)))
+(foreach rf-file '("kab" "lab")
+  (setq rf-d nil)
+  (rf-try (strcat "open " rf-file) (function (lambda () (setq rf-d (vla-open rf-docs (strcat rf-dir "/" rf-file ".dxf"))) T)))
+  (if rf-d (progn
+    (vlax-for rf-e (vla-get-modelspace rf-d)
+      (if (= "AcDbRegion" (vla-get-objectname rf-e))
+        (rf-try "region" (function (lambda () (list (vla-get-area rf-e) (vla-get-perimeter rf-e) (vlax-get rf-e 'Centroid)))))))
+    (rf-try "audit" (function (lambda () (vla-auditinfo rf-d :vlax-false) T)))
+    (rf-try "close" (function (lambda () (vla-close rf-d :vlax-false) T))))))
+(rf-out "end")
+(princ)

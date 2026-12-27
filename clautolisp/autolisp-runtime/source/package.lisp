@@ -27,24 +27,6 @@
                 #:integer-object-span
                 #:real-object-span)
   (:export
-   ;; Pure number-formatting primitives (number-format.lisp), shared by the
-   ;; RTOS / ANGTOS builtins and the cador dimension-text builder.
-   #:%round-half-away
-   #:%apply-dimzin-decimal
-   #:%inches->whole-fraction
-   #:%feet-and-inches
-   #:%format-decimal-real
-   #:%format-scientific-real
-   #:%format-engineering-real
-   #:%format-architectural-real
-   #:%format-fractional-real
-   #:%fixed-ticks
-   #:%ticks-text
-   #:%angtos-dms-ticks
-   #:%angtos-dms-text
-   #:%angtos-surveyor-core
-   #:%current-dialect-bricscad-p
-   #:%locale-west-letter
    #:autolisp-string
    #:make-autolisp-string
    #:autolisp-string-value
@@ -104,7 +86,16 @@
    #:forget-runtime-session-document-for-host-key
    #:runtime-session-pending-document-key
    #:apply-pending-document-switch
+   #:queue-command-line-input
+   #:run-command-line-input
+   #:replace-command-line-input
+   #:command-line-answer
+   #:*host-typed-input-function*
+   #:*diesel-function*
+   #:make-weak-key-eq-hash-table
    #:*document-namespace-created-hook*
+   #:*autolisp-value-printer*
+   #:*autocad-legacy-engine-reader*
    #:runtime-session-pending-loads
    #:add-runtime-session-pending-load
    #:make-document-scheduler
@@ -127,6 +118,9 @@
    #:scheduler-request-break
    #:scheduler-pending-break-p
    #:scheduler-observe-break
+   ;; cadgui port (qt6-gui epic): the driver-notify / resume seam the GUI uses
+   #:scheduler-notify-driver
+   #:scheduler-resume-context
    ;; slice 3d: continuations-as-threads parked on a condition variable
    #:scheduled-context-thread
    #:scheduled-context-mailbox
@@ -143,8 +137,6 @@
    #:scheduler-park
    #:scheduler-await-park
    #:scheduler-serve-park
-   #:scheduler-notify-driver
-   #:scheduler-resume-context
    ;; slice 3g: per-document correlation forest (§13.4)
    #:scheduled-context-correlation-stack
    #:scheduler-push-correlation
@@ -166,6 +158,7 @@
    #:autolisp-ename-document
    #:autolisp-pickset
    #:autolisp-pickset-value
+   #:autolisp-pickset-subentities
    #:make-autolisp-pickset
    #:autolisp-subr
    #:make-autolisp-subr
@@ -179,11 +172,14 @@
    #:check-usubr-arity
    #:autolisp-true-symbol
    #:check-repeat-count
-   #:check-foreach-sequence
+   #:foreach-initial-result
+   #:check-foreach-tail
+   #:do-foreach-elements
    #:bind-foreach-variable
    #:foreach-empty-body-result
    #:eval-lambda-form
    #:eval-let-form
+   #:make-uninterned-autolisp-symbol
    #:check-vlax-collection-support
    #:vlax-collection-items
    #:set-autolisp-place
@@ -202,6 +198,7 @@
    #:usubr-site-compiled-instrumented-body
    #:parse-let-binding
    #:emit-bricscad-undocumented-warning
+   #:check-let-available
    #:eval-function-form
    #:lambda-form-p
    #:autolisp-usubr
@@ -244,6 +241,8 @@
    #:autolisp-subr-version-gate
    #:version-gated-operator-gates
    #:vendor-only-operator-owner
+   #:clautolisp-adopted-operator-p
+   #:*clautolisp-adopted-operators*
    #:*vendor-only-operators*
    #:emit-vendor-operator-warning
    #:autolisp-runtime-error
@@ -294,6 +293,7 @@
    #:call-with-autolisp-error-handler
    #:autolisp-errno
    #:autolisp-runtime-error-errno
+   #:autolisp-runtime-error-explicit-errno
    #:signal-autolisp-runtime-error
    #:signal-autolisp-runtime-error-errno
    #:*entmake-failure-reason*
@@ -305,9 +305,15 @@
    #:*vlax-collection-items-hook*
    #:*com-point-wrap-hook*
    #:*com-point-unwrap-hook*
+   #:*com-variant-wrap-hook*
+   #:*com-array-wrap-hook*
+   #:*com-utility-method-hook*
    #:*com-objects-wrap-hook*
    #:without-builtin-layer-hooks
    #:set-autolisp-errno
+   #:set-autolisp-errno-for-error
+   #:*autolisp-in-error-handler*
+   #:split-line-ending-suffix
    #:autolisp-exit-status
    #:set-autolisp-exit-status
    #:namespace-binding-cell
@@ -379,6 +385,7 @@
    #:*list-interactor-names-hook*
    #:*ui-binding-hook*
    #:*ui-object-hook*
+   #:*inspect-hook*
    #:*debug-nav-hook*
    #:*debug-select-file-hook*
    #:*debug-command-hook*
@@ -414,6 +421,14 @@
    #:close-autolisp-file
    #:call-autolisp-function
    #:resolve-autolisp-function-designator
+   #:logical-form-subr-p
+   #:signal-special-form-applied
+   #:resolve-call-operator-function
+   #:check-function-argument-value
+   #:check-direct-call-value
+   #:function-object-p
+   #:function-value-source
+   #:function-value-policy
    #:*autolisp-trace-p*
    #:*autolisp-trace-depth*
    #:*autolisp-trace-stream*
@@ -437,6 +452,7 @@
    #:*default-runtime-host*
    ;; COMMAND special form (deferred-command-special-form issue)
    #:*host-command-function*
+   #:*command-synchronous-p*
    #:command-token-from-value
    #:dispatch-autolisp-command
    #:run-autolisp-script-line
@@ -446,27 +462,25 @@
    ;; `..'-path portability warning (cad-path-dotdot-resolution): the
    ;; path builtins call the emitter, which is silent only in --lax.
    #:emit-dotdot-path-portability-warning
+   ;; The common helper every dialect warning goes through, and the mode.
+   #:report-dialect-warning
+   #:report-vendor-divergence
+   #:report-vendor-crash
+   #:forget-dialect-warnings
+   #:*dialect-warnings-report-only*
+   #:set-portability-warning-mode
+   #:runtime-session-portability-warning-mode
+   #:current-portability-warning-mode
+   #:foreign-operators-absent-p
+   #:*autolisp-load-pathname*
    #:autolisp-path-has-dotdot-component-p
-   ;; Forces portability notices advisory-only: runtime MACHINERY that emits a
-   ;; portability courtesy notice for its OWN internal read binds this to T so the
-   ;; notice never escalates to an error (a user save must not abort under --strict).
-   #:*portability-advisory-only*
    ;; `[clautolisp-sysvar]' notice (clal-drawing-sysvars-silent-out-of-dialect):
    ;; a clautolisp-only system variable used under a vendor dialect.
    #:emit-clautolisp-sysvar-warning
    #:emit-errno-setvar-warning
    #:emit-setvar-readback-warning
-   #:emit-printer-nil-file-warning
    #:printer-explicit-nil-file-action
    #:emit-error-message-lost-warning
-   ;; section-7 slice 2c: reset the session's portability-diagnostic dedup
-   ;; tables (tests and tooling). The dedup itself runs through the internal
-   ;; %portability-warning-form-seen-p, which replaced the per-emitter
-   ;; process-global flags/tables removed here (*errno-setvar-warned*,
-   ;; *error-message-lost-warned*, *printer-nil-file-warned*,
-   ;; *encoding-replacement{,-in}-warnings-seen*,
-   ;; *clautolisp-sysvar-warnings-seen*).
-   #:reset-portability-warnings-seen
    ;; encoding-replacement-character-option: the replacement policy and its
    ;; `[encoding-replacement]' notice.
    #:parse-encoding-replacement
@@ -530,6 +544,10 @@
    #:dialect-warning-tags
    #:map-dialect-warnings
    #:dialect-warning-kind
+   #:dialect-warning-severity
+   #:dialect-warning-silenceable-p
+   #:dialect-warning-owners
+   #:dialect-warning-under-lax-p
    #:unregistered-construct-tags
    #:unregistered-diagnostic-codes
    #:render-dialect-warnings-annex
@@ -547,6 +565,8 @@
    #:reactor-scope
    #:reactor-callbacks
    #:reactor-owners
+   #:*current-reaction-name*
+   #:*object-reactor-owner-resolver*
    #:reactor-data
    #:reactor-active-p
    #:reactor-persistent-p
@@ -556,15 +576,6 @@
    #:reactor-type-scope
    #:reactor-type-name
    #:reactor-type-keywords
-   #:*reactor-event-table*
-   #:reactor-valid-event-names
-   #:reaction-name-keyword
-   #:reactor-event-valid-p
-   #:*current-reaction-name*
-   #:notify-command-will-start
-   #:notify-command-ended
-   #:notify-command-failed
-   #:notify-command-cancelled
    #:document-reactor-registry
    #:session-reactor-registry
    #:add-reactor-to-document
@@ -573,6 +584,7 @@
    #:remove-reactor-from-session
    #:all-document-reactors
    #:all-application-reactors
+   #:reactor-receives-kind-p
    #:all-session-reactors
    #:signal-document-event
    #:signal-application-event

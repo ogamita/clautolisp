@@ -215,116 +215,47 @@
         (is (string= "0" (drawing-variable d "CLAYER")))
         (is (eql 3 (drawing-variable d "OSMODE")))))))
 
-;;; --- drawing merge (DXFIN) ---------------------------------------
+;;; --- what changed since a mark ----------------------------------
 
-(test merge-drawing-into-reconciles-tables-and-copies-entities
-  ;; DXFIN-style merge: new named records are brought in, same-named records
-  ;; of the target win, model-space entities are copied with fresh handles,
-  ;; and no merged entity keeps a stale owner (330) from the source.
-  (let ((source (make-drawing))
-        (target (make-drawing)))
-    (add-table-record target (make-symbol-table-record
-                              :kind :layer :name "0"
-                              :data '((2 . "0") (70 . 0) (62 . 7))))
-    (add-entity target '((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)))
-    ;; source: a colliding "0" (target must win) and a new layer "IMPORTED".
-    (add-table-record source (make-symbol-table-record
-                              :kind :layer :name "0"
-                              :data '((2 . "0") (70 . 0) (62 . 5))))
-    (add-table-record source (make-symbol-table-record
-                              :kind :layer :name "IMPORTED"
-                              :data '((2 . "IMPORTED") (70 . 0) (62 . 1))))
-    (add-entity source '((0 . "CIRCLE") (8 . "IMPORTED") (10 5.0 5.0 0.0) (40 . 2.0)))
-    (add-entity source '((0 . "LINE") (8 . "IMPORTED") (10 0.0 0.0 0.0) (11 9.0 9.0 0.0)))
-    (let ((added (merge-drawing-into target source)))
-      (is (= 2 added))
-      (is (find-table-record target :layer "IMPORTED"))
-      (is (eql 1 (cdr (assoc 62 (table-record-dxf
-                                 (find-table-record target :layer "IMPORTED"))))))
-      ;; existing record wins: target's "0" keeps colour 7, not the source's 5.
-      (is (eql 7 (cdr (assoc 62 (table-record-dxf
-                                 (find-table-record target :layer "0"))))))
-      (is (= 3 (drawing-entity-count target)))
-      (let ((handles '()) (imported 0) (stale-owner nil))
-        (map-entities (lambda (e)
-                        (push (entity-handle-string e) handles)
-                        (when (equal "IMPORTED" (cdr (assoc 8 (entity-dxf e))))
-                          (incf imported))
-                        (when (assoc 330 (entity-dxf e))
-                          (setf stale-owner t)))
-                      target)
-        (is (= 2 imported))
-        (is (null stale-owner))
-        ;; fresh, collision-free handles.
-        (is (= (length handles)
-               (length (remove-duplicates handles :test #'equal))))))))
+(test the-changes-since-a-mark-can-be-made-again
+  (let* ((d (make-drawing))
+         (line (add-entity d '((0 . "LINE") (8 . "0"))))
+         (point (add-entity d '((0 . "POINT") (8 . "0"))))
+         (base (copy-drawing d))
+         (mark (mark-drawing d)))
+    (is (null (drawing-changes d mark)))
+    (modify-entity d (entity-handle-id line) '((0 . "LINE") (8 . "CHANGED")))
+    (set-entity-deleted-status d (entity-handle-id point) t)
+    (let* ((circle (add-entity d '((0 . "CIRCLE") (8 . "0"))))
+           (key (entity-handle-id circle))
+           (changes (drawing-changes d mark)))
+      (is (= 3 (length changes)))
+      (is (every (lambda (change) (eq :entity (change-what change))) changes))
+      (restore-drawing d (copy-drawing base))
+      (is (null (find-entity d key :include-deleted t)))
+      (is (equal '(8 . "0") (assoc 8 (entity-dxf line))))
+      (dolist (change changes) (make-change-again d change))
+      (is (eq circle (find-entity d key)))
+      (is (not (entity-handle-deleted-p circle)))
+      (is (equal '(8 . "CHANGED") (assoc 8 (entity-dxf line))))
+      (is (entity-handle-deleted-p point)))))
 
-(test merge-drawing-into-brings-a-new-block-and-resolves-inserts
-  ;; A new block definition is brought in with its owned entities, and an
-  ;; INSERT of it (model space) is copied -- the INSERT resolves by name
-  ;; because the block came across first. (Realistic DXF serialisation of a
-  ;; merge is exercised end to end by the cador DXFIN command test, whose
-  ;; source records come through the reader.)
-  (let ((target (read-drawing (drawing-template-path)))
-        (source (make-drawing)))
-    (add-table-record source (make-symbol-table-record
-                              :kind :block-record :name "WIDGET"
-                              :data '((0 . "BLOCK_RECORD") (2 . "WIDGET") (70 . 0))))
-    (add-block source "WIDGET" '((0 . "BLOCK") (2 . "WIDGET") (70 . 0) (10 0.0 0.0 0.0)))
-    (add-entity source '((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0))
-                :block "WIDGET")
-    (add-entity source '((0 . "INSERT") (2 . "WIDGET") (8 . "0") (10 3.0 3.0 0.0)))
-    (let ((before (drawing-entity-count target)))
-      (merge-drawing-into target source)
-      (is (find-block target "WIDGET"))
-      (is (find-table-record target :block-record "WIDGET"))
-      (is (= 1 (length (block-entities target "WIDGET"))))
-      ;; the model-space INSERT was copied (block LINE + INSERT = 2 added).
-      (is (= (+ before 2) (drawing-entity-count target))))))
-
-(test make-drawing-from-template-degrades-to-empty-when-template-unresolvable
-  ;; A delivered image may lack the ASDF system registry (the frozen cadgui shell
-  ;; before clautolisp 2.5.253 hit exactly this): DRAWING-TEMPLATE-PATH then returns
-  ;; NIL instead of signaling MISSING-COMPONENT, and MAKE-DRAWING-FROM-TEMPLATE must
-  ;; fall back to an empty drawing rather than abort its caller (cadgui-make-workspace,
-  ;; which otherwise never starts the MDI driver and nothing draws).
-  (let ((d (make-drawing-from-template :template nil :name "Fallback.dwg")))
-    (is (not (null d)))
-    (is (string= "Fallback.dwg" (drawing-name d)))))
-
-;;; --- block extraction (WBLOCK) -----------------------------------
-
-(test block-to-drawing-extracts-a-block-as-a-standalone-drawing
-  ;; WBLOCK's "Block" source: the block's entities become the MODEL SPACE of a
-  ;; new drawing (the block itself is not carried -- it is exploded into model
-  ;; space), and the symbol tables the entities reference come across.
-  (let ((source (read-drawing (drawing-template-path))))
-    (add-table-record source (make-symbol-table-record
-                              :kind :block-record :name "WIDGET"
-                              :data '((0 . "BLOCK_RECORD") (2 . "WIDGET") (70 . 0))))
-    (add-block source "WIDGET" '((0 . "BLOCK") (2 . "WIDGET") (70 . 0) (10 0.0 0.0 0.0)))
-    (add-table-record source (make-symbol-table-record
-                              :kind :layer :name "GEOM"
-                              :data '((0 . "LAYER") (100 . "AcDbSymbolTableRecord")
-                                      (100 . "AcDbLayerTableRecord") (2 . "GEOM")
-                                      (70 . 0) (62 . 2))))
-    (add-entity source '((0 . "LINE") (8 . "GEOM") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0))
-                :block "WIDGET")
-    (add-entity source '((0 . "CIRCLE") (8 . "GEOM") (10 2.0 2.0 0.0) (40 . 1.0))
-                :block "WIDGET")
-    (let ((out (block-to-drawing source "WIDGET")))
-      (let ((geom 0))
-        (map-entities (lambda (e)
-                        (when (equal "GEOM" (cdr (assoc 8 (entity-dxf e))))
-                          (incf geom)))
-                      out)
-        (is (= 2 geom)))
-      ;; the referenced layer came across; the block itself did not.
-      (is (find-table-record out :layer "GEOM"))
-      (is (null (find-block out "WIDGET")))
-      ;; and they are model-space entities now, not owned by WIDGET.
-      (is (= 0 (length (block-entities out "WIDGET")))))
-    (signals drawing-error (block-to-drawing source "NOSUCH"))))
+(test an-entity-made-again-keeps-its-handle
+  (let* ((d (make-drawing))
+         (base (copy-drawing d))
+         (*handle-log* (list :log))
+         (line (add-entity d '((0 . "LINE") (8 . "0"))))
+         (key (entity-handle-id line))
+         (integer (car (first (rest *handle-log*)))))
+    (is (string= key (handle->string integer)))
+    (restore-drawing d (copy-drawing base))
+    (is (entity-handle-deleted-p line))
+    (let ((*handle-source* (lambda (dxf) (when dxf (values integer line)))))
+      (is (eq line (add-entity d '((0 . "LINE") (8 . "1"))))))
+    (is (string= key (entity-handle-id line)))
+    (is (not (entity-handle-deleted-p line)))
+    ;; another one gets a new handle
+    (is (string/= key (entity-handle-id (add-entity d '((0 . "LINE") (8 . "0"))))))))
 
 ;;; --- condition slots ---------------------------------------------
 

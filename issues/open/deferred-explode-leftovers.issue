@@ -1,0 +1,51 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What is left of the command EXPLODE
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.141 EXPLODE takes apart inserts, all polylines and meshes, MLINEs, MTEXTs, dimensions, leaders and multileaders
+(=cador/source/explode.lisp=), and since 2.6.142 hatches (=explode-hatch.lisp=). Measured on BricsCAD V26 for macOS on
+2026-12-25 (=probes/sunset/probe-explode-command.lsp=, =-2.lsp=, =-3.lsp= and =probe-explode-hatch.lsp=).
+
+What BricsCAD V26 does, and we too:
+
+- one step of a selection -- an entity, a selection set, a window -- ends the command, whatever QAFLAGS is; the new
+  entities are the previous selection;
+- nothing happens to an entity on a locked layer, to an insert in rows and columns, and with EXPLMODE 0 to an insert of
+  several scales;
+- what is by block in an insert stays so; the points of a dimension are not among its parts;
+- an MTEXT gives a TEXT for each run. The base lines are apart by a third of the height of the line before, a third of the
+  height of the MTEXT and the height of the highest letter. A font gives a style, =MtXpl_Arial=, =MtXpl_Arial1=...;
+- a circle bounding a hatch counts as 46 chords; each line of a pattern gives its LINEs, the farthest line first;
+- a leader with splines gives one spline that begins and ends along its first and last pieces.
+
+Left, on BricsCAD:
+
+- a solid hatch gives as many SOLIDs as there, but V26 cuts the area into other triangles, in another order.
+- a hatch with points in its pattern (DOTS) stays as it is here; the probe did not get one made on V26. So does a hatch
+  whose pattern has more than 100000 lines, and one with a piece of an ellipse or spline in a loop.
+- a RETURN after the selection starts the command again there, so that =(command "_.EXPLODE" e "")= leaves CMDACTIVE at 1;
+  here it is taken as the end of the selection. The same goes for MLEADER.
+- the widths of the letters of a font given in an MTEXT are those of the style Standard here.
+- MLINEs have their caps, joints and colours since 2.6.146 (=probe-dimension-variables-and-mlines.lsp=). Not measured:
+  caps of several kinds at one end, joints and arcs of more than two lines, an arc at an end that is not square, linetypes in
+  the style. An MLINE whose data did not fit (first probe) lost its first piece there.
+- 3DSOLID, BODY, tables, and arrays: not looked at. REGION falls apart since 2.6.194.
+- V25 and V27 (measured on 2026-12-25, results in =probes/sunset/results=) cut a solid hatch into triangles in still another
+  order than V26, and a circle into 30 of them, not 44. After =\f= or =\F= their letters are a little wider than ours (2.58
+  for 2.503) and begin at another place.
+- V25 turns the text of an insert mirrored in y by half a turn; V27 and we do not.
+
+Since 2.6.163 the AutoCAD dialects do what AutoCAD 2022 does (the same four probes, run there on 2026-12-25): only the last
+entity of a selection is exploded unless QAFLAGS has the bit 1, solid hatches stay, a leader becomes one LWPOLYLINE or SPLINE,
+the caps of MLINEs, =%%U= and =%%O= in the texts, the lines of a pattern end on the circle itself.
+
+Left, on AutoCAD:
+
+- a font of an MTEXT that is the one of its style, also in bold, gives no new style; here it gives =MtXpl_Arial=.
+- the parts of a stack with a diagonal bar are 0.006 nearer; the height of tabs.
+- one MLINE made by AddMLine kept a piece in another order.
+- =(command "_.EXPLODE" "_W" p1 p2 "")= ends the run of a probe there: not to be probed again.

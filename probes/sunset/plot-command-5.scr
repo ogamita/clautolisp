@@ -1,0 +1,76 @@
+;;;; plot-command-5.scr -- -PLOT to a PDF file, in the core console of AutoCAD 2022. (2026-12-25)
+;;;; Every part below was run by itself, in a drawing of its own; okw-result-file is the file of the results.
+
+;;; --- ta ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(defun lay (n / d) (say (strcat "layout " n " " (vl-prin1-to-string (vl-remove-if-not (function (lambda (g) (member (car g) (quote (1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 70 72 73 74 75 76 77 78 147 148 149))))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) n))))))
+(entmake (list (quote (0 . "LTYPE")) (quote (100 . "AcDbSymbolTableRecord")) (quote (100 . "AcDbLinetypeTableRecord")) (cons 2 "DD") (cons 70 0) (cons 3 "") (cons 72 65) (cons 73 4) (cons 40 4.0) (cons 49 2.0) (cons 74 0) (cons 49 -1.0) (cons 74 0) (cons 49 0.0) (cons 74 0) (cons 49 -1.0) (cons 74 0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 105.3024 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 106.0000 14.9756) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 106.6976 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 116.6947 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 118.0000 14.9144) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 119.3053 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 128.2635 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 130.0000 14.8481) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 131.7365 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 139.8356 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 142.0000 14.7630) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 144.1644 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 151.5808 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 154.0000 14.7030) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 156.4192 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 163.4118 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 166.0000 14.6593) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 168.5882 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 174.9929 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 178.0000 14.5372) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 181.0071 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 186.1732 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 190.0000 14.2388) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 193.8268 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 194.9289 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 202.0000 12.0711) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 209.0711 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 204.3407 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 214.0000 7.5882) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 223.6593 5.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 102.0000 30.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 108.0000 40.0000) (cons 40 2.0) (cons 41 2.0) (cons 42 0.0) (list 10 114.0000 30.0000) (cons 40 2.0) (cons 41 2.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 120.0000 30.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.4) (list 10 126.0000 40.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.4) (list 10 134.0000 30.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 4) (cons 70 0) (list 10 140.0000 30.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 150.0000 30.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 1.0) (list 10 150.0000 40.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 140.0000 40.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 160.0000 30.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 168.0000 40.0000) (cons 40 0.0) (cons 41 0.0) (cons 42 0.0) (list 10 176.0000 30.0000) (cons 40 0.0) (cons 41 0.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 182.0000 30.0000) (cons 40 0.0) (cons 41 1.0) (cons 42 0.0) (list 10 190.0000 40.0000) (cons 40 1.0) (cons 41 0.0) (cons 42 0.0) (list 10 198.0000 30.0000) (cons 40 0.0) (cons 41 0.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity"))  (quote (100 . "AcDbPolyline")) (cons 90 4) (cons 70 1) (list 10 204.0000 30.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 214.0000 30.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 214.0000 40.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0) (list 10 204.0000 40.0000) (cons 40 1.0) (cons 41 1.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (cons 6 "DD") (quote (100 . "AcDbPolyline")) (cons 90 4) (cons 70 1) (list 10 102.0000 50.0000) (cons 40 0.0) (cons 41 0.0) (cons 42 0.0) (list 10 115.0000 50.0000) (cons 40 0.0) (cons 41 0.0) (cons 42 0.0) (list 10 115.0000 60.0000) (cons 40 0.0) (cons 41 0.0) (cons 42 0.0) (list 10 102.0000 60.0000) (cons 40 0.0) (cons 41 0.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (cons 6 "DD") (quote (100 . "AcDbPolyline")) (cons 90 4) (cons 70 129) (list 10 120.0000 50.0000) (cons 40 0.0) (cons 41 0.0) (cons 42 0.0) (list 10 133.0000 50.0000) (cons 40 0.0) (cons 41 0.0) (cons 42 0.0) (list 10 133.0000 60.0000) (cons 40 0.0) (cons 41 0.0) (cons 42 0.0) (list 10 120.0000 60.0000) (cons 40 0.0) (cons 41 0.0) (cons 42 0.0)))
+(entmake (list (quote (0 . "CIRCLE")) (cons 6 "DD") (list 10 145.0 55.0 0.0) (cons 40 5.0)))
+(entmake (list (quote (0 . "CIRCLE")) (cons 6 "DD") (list 10 157.0 55.0 0.0) (cons 40 4.3)))
+(entmake (list (quote (0 . "LINE")) (cons 6 "DD") (list 10 165.0 50.0 0.0) (list 11 168.0 50.0 0.0)))
+(entmake (list (quote (0 . "LINE")) (cons 6 "DD") (list 10 165.0 52.0 0.0) (list 11 168.9 52.0 0.0)))
+(entmake (list (quote (0 . "LINE")) (cons 6 "DD") (list 10 165.0 54.0 0.0) (list 11 169.1 54.0 0.0)))
+(entmake (list (quote (0 . "LINE")) (cons 6 "DD") (list 10 165.0 56.0 0.0) (list 11 170.0 56.0 0.0)))
+(entmake (list (quote (0 . "LINE")) (cons 6 "DD") (list 10 165.0 58.0 0.0) (list 11 171.0 58.0 0.0)))
+(entmake (list (quote (0 . "LINE")) (cons 6 "DD") (list 10 165.0 60.0 0.0) (list 11 172.5 60.0 0.0)))
+(entmake (list (quote (0 . "LINE")) (cons 6 "DD") (list 10 165.0 62.0 0.0) (list 11 173.1 62.0 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (cons 6 "DD") (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 0) (list 10 180.0000 50.0000) (cons 40 0.6) (cons 41 0.6) (cons 42 0.0) (list 10 193.0000 50.0000) (cons 40 0.6) (cons 41 0.6) (cons 42 0.0) (list 10 193.0000 60.0000) (cons 40 0.6) (cons 41 0.6) (cons 42 0.0)))
+(entmake (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (cons 6 "DD") (quote (100 . "AcDbPolyline")) (cons 90 3) (cons 70 128) (list 10 200.0000 50.0000) (cons 40 0.6) (cons 41 0.6) (cons 42 0.0) (list 10 213.0000 50.0000) (cons 40 0.6) (cons 41 0.6) (cons 42 0.5) (list 10 213.0000 60.0000) (cons 40 0.6) (cons 41 0.6) (cons 42 0.0)))
+(entmake (list (quote (0 . "ELLIPSE")) (quote (100 . "AcDbEntity")) (cons 6 "DD") (quote (100 . "AcDbEllipse")) (list 10 222.0 55.0 0.0) (list 11 0.0 5.0 0.0) (cons 40 0.6) (cons 41 0.0) (cons 42 6.283185307179586)))
+(entmake (list (quote (0 . "TEXT")) (list 10 102.0 70.0 0.0) (cons 40 4.0) (cons 1 "a%%uxy%%u b%%ocd")))
+(entmake (list (quote (0 . "MTEXT")) (quote (100 . "AcDbEntity")) (quote (100 . "AcDbMText")) (list 10 140.0 78.0 0.0) (cons 40 3.0) (cons 41 40.0) (cons 71 1) (cons 1 "one {\\Ltwo\\l} \\H1.5x;three\\P{\\C1;red} last")))
+(entmake (list (quote (0 . "TEXT")) (list 10 190.0 70.0 0.0) (list 11 220.0 70.0 0.0) (cons 72 2) (cons 40 4.0) (cons 1 "right gj")))
+(progn (tr "ta" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_N" "_W" "100,0" "228,83" "_F" "_C" "_Y" "." "_Y" "_A" (strcat pd "ta.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- tb ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(defun lay (n / d) (say (strcat "layout " n " " (vl-prin1-to-string (vl-remove-if-not (function (lambda (g) (member (car g) (quote (1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 70 72 73 74 75 76 77 78 147 148 149))))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) n))))))
+(setq p9 (entmakex (list (quote (0 . "LINE")) (quote (100 . "AcDbEntity")) (quote (67 . 1)) (quote (410 . "Layout1")) (quote (100 . "AcDbLine")) (list 10 0.0 0.0 0.0) (list 11 100.0 50.0 0.0))))
+(defun vps ( / s) (setq s (ssget "_X" (list (cons 0 "VIEWPORT") (cons 410 "Layout1")))) (if s (sslength s) 0))
+(progn (say (strcat "tb before " (itoa (vps)))) (setvar "CTAB" "Layout1") (say (strcat "tb after " (itoa (vps)))) (lay "Layout1") (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- tc ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(defun lay (n / d) (say (strcat "layout " n " " (vl-prin1-to-string (vl-remove-if-not (function (lambda (g) (member (car g) (quote (1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 70 72 73 74 75 76 77 78 147 148 149))))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) n))))))
+
+(defun vps ( / s) (setq s (ssget "_X" (list (cons 0 "VIEWPORT") (cons 410 "Layout1")))) (if s (sslength s) 0))
+(progn (say (strcat "tc before " (itoa (vps)))) (setvar "CTAB" "Layout1") (say (strcat "tc after " (itoa (vps)))) (lay "Layout1") (princ))
+(command)
+_.QUIT
+_Y

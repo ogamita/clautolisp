@@ -41,11 +41,31 @@ property group) when absent."
 
 (defun %color-token-value (token)
   "A CHPROP / CHANGE colour answer: :BYLAYER, 0 (ByBlock) or 1..255."
-  (let ((name (string-upcase (string-left-trim "_" token))))
+  (let ((name (string-upcase (%value-word token))))
     (cond ((string= name "BYLAYER") :bylayer)
           ((string= name "BYBLOCK") 0)
           (t (let ((n (%command-token-number token)))
-               (and n (<= 0 n 256) (round n)))))))
+               (if n
+                   (and (<= 0 n 256) (round n))
+                   (%layer-color-number token)))))))
+
+(defun %lineweight-token-value (token)
+  "The group 370 that TOKEN means, millimeters or a word, or NIL. BricsCAD takes no Default (V25 and V27), and a French
+one ByLayer and ByBlock only after a _ (V25)."
+  (let ((n (%command-token-number token)) (bricscad (%command-bricscad-p)))
+    (if n
+        (round (* 100 n))
+        (let ((name (if (and bricscad *command-in-words* (string/= "" token) (char/= #\_ (char token 0))) "" (%value-word token))))
+          (cond ((string-equal name "BYLAYER") -1)
+                ((string-equal name "BYBLOCK") -2)
+                ((and (string-equal name "DEFAULT") (not bricscad)) -3))))))
+
+(defun %linetype-token-p (host token)
+  "Whether TOKEN names a linetype that is there, or that the file of linetypes has."
+  (or (member (%value-word token) '("BYLAYER" "BYBLOCK") :test #'string-equal)
+      (null host)
+      (cador-find-table-record host :ltype token)
+      (%linetype-of-file-p token)))
 
 (defun %apply-property (entity option value)
   "Apply one CHPROP / CHANGE property OPTION (keyword) with VALUE."
@@ -54,15 +74,26 @@ property group) when absent."
               (cond ((or (eq c :bylayer) (eql c 256)) (%entity-remove-group entity 62))
                     (c (%entity-set-property entity 62 c)))))
     (:layer (%entity-set-group entity 8 value))
-    (:ltype (if (string-equal value "BYLAYER")
-                (%entity-remove-group entity 6)
-                (%entity-set-property entity 6 value)))
+    (:ltype (let ((name (%value-word value)))
+              (if (string-equal name "BYLAYER")
+                  (%entity-remove-group entity 6)
+                  (%entity-set-property entity 6 (if (string-equal name "BYBLOCK") "ByBlock" value)))))
     (:ltscale (let ((n (%command-token-number value)))
                 (when n (%entity-set-property entity 48 n))))
     (:thickness (let ((n (%command-token-number value)))
                   (when n (%entity-set-property entity 39 n))))
-    (:lweight (let ((n (%command-token-number value)))
-                (when n (%entity-set-property entity 370 (round (* 100 n))))))))
+    (:lweight (let ((weight (%lineweight-token-value value)))
+                (cond ((eql weight -1) (%entity-remove-group entity 370))
+                      (weight (%entity-set-property entity 370 weight)))))
+    ;; Yes gives the current scale; an INSERT is as its block is
+    (:annotative (let ((host *current-command-host*))
+                   (when (and host (funcall '%context-class (entity-handle-data entity)) (not (eq :insert (entity-handle-kind entity))))
+                     (let ((ename (handle->ename host (entity-handle-id entity)))
+                           (contexts (funcall '%annotation-contexts host (entity-handle-data entity))))
+                       (cond ((and (%command-option-p value "y" "yes") (null contexts))
+                              (clautolisp.autolisp-host:host-annotate-object host ename '()))
+                             ((and (%command-option-p value "n" "no") contexts)
+                              (clautolisp.autolisp-host:host-reset-annotations host ename)))))))))
 
 (defun %property-option (token)
   (cond ((%command-option-p token "c" "color" "colour") :color)
@@ -70,20 +101,54 @@ property group) when absent."
         ((%command-option-p token "lt" "ltype" "linetype") :ltype)
         ((%command-option-p token "s" "lts" "ltscale") :ltscale)
         ((%command-option-p token "t" "thickness") :thickness)
-        ((%command-option-p token "lw" "lweight" "lineweight") :lweight)))
+        ((%command-option-p token "lw" "lweight" "lineweight") :lweight)
+        ((%command-option-p token "a" "annotative") :annotative)))
+
+(defun %property-value-p (option value)
+  "Whether the property that the token OPTION names can have VALUE."
+  (case (%property-option option)
+    (:color (%color-token-value value))
+    (:ltype (%linetype-token-p *current-command-host* value))
+    (:lweight (%lineweight-token-value value))
+    (t t)))
 
 (defun %take-property-changes (entities tokens)
-  "Consume 'option value' pairs until RETURN, applying each to ENTITIES."
-  (loop
-    (let ((token (first tokens)))
-      (cond ((null tokens) (return))
-            ((equal token "") (pop tokens) (return))
-            ((and (stringp token) (%property-option token) (stringp (second tokens)))
-             (let ((option (%property-option token)) (value (second tokens)))
-               (when (eq option :layer) (%ensure-layer-exists *current-command-host* value))
-               (dolist (e entities) (%apply-property e option value))
-               (setf tokens (cddr tokens))))
-            (t (return)))))
+  "Consume 'option value' pairs until RETURN, then apply them to ENTITIES. Nothing changes before the
+RETURN of a command that is open (AutoCAD 2022, BricsCAD V25 and V27)."
+  (let ((changes '()))
+    (loop
+      (let ((token (first tokens)))
+        (cond ((null tokens) (return))
+              ((%note-input-end token) (return-from %take-property-changes tokens))
+              ((equal token "") (pop tokens) (return))
+              ((and (stringp token) (%property-option token))
+               (cond ((%note-input-end (second tokens)) (return-from %take-property-changes tokens))
+                     ;; a colour that is none ends the command on BricsCAD, any other value is asked again
+                     ((and (%command-bricscad-p) (stringp (second tokens)) (string/= "" (second tokens))
+                           (eq :color (%property-option token)) (null (%color-token-value (second tokens))))
+                      (%note-refused-input "~A, for a colour" (second tokens))
+                      (setf tokens (cddr tokens))
+                      (return))
+                     ((and (stringp (second tokens)) (string/= "" (second tokens))
+                           (not (%property-value-p token (second tokens))))
+                      (%note-refused-input "~A, for a property" (second tokens))
+                      (setf tokens (cons token (cddr tokens))))
+                     ((stringp (second tokens))
+                      (push (cons (%property-option token) (second tokens)) changes)
+                      (setf tokens (cddr tokens)))
+                     (t (return))))
+              ;; a word that is no property is asked again
+              ((and (stringp token) (not (%explicit-command-token-p token)))
+               (%note-refused-input "~A, for a property" token)
+               (pop tokens))
+              (t (return)))))
+    (loop for (option . value) in (nreverse changes)
+          do (when (eq option :layer) (%ensure-layer-exists *current-command-host* value))
+             (when (and (eq option :ltype) *current-command-host* (%linetype-of-file-p value))
+               (%ensure-linetype *current-command-host* value))
+             (dolist (entity entities)
+               (%apply-property entity option value)
+               (%note-entity-modified entity))))
   tokens)
 
 (defun %ensure-layer-exists (host name)
@@ -108,6 +173,7 @@ property group) when absent."
       ((%command-token-point (first rest))
        (let ((pt (%command-token-point (pop rest))))
          (dolist (e entities)
+           (when (member (entity-handle-kind e) '(:line :circle)) (%note-entity-modified e))
            (case (entity-handle-kind e)
              (:line (let* ((a (%entity-group-value e 10)) (b (%entity-group-value e 11)))
                       (if (<= (%vlen (%v- (%xy pt) (%xy a))) (%vlen (%v- (%xy pt) (%xy b))))
@@ -115,77 +181,25 @@ property group) when absent."
                           (%entity-set-group e 11 pt))))
              (:circle (%entity-set-group e 40 (%vlen (%v- (%xy pt)
                                                           (%xy (%entity-group-value e 10))))))))
-         (cador-notify-entities-modified host entities)
          rest))
       (t rest))))
 
 ;;; --- SCALE: selection, base point, factor ----------------------------
-(defun %entity-scale (entity base k)
-  (let ((kind (entity-handle-kind entity))
-        (bx (first base)) (by (second base)) (bz (or (third base) 0.0d0)))
-    (flet ((about (p)
-             (let ((x (+ bx (* k (- (%num (first p)) bx))))
-                   (y (+ by (* k (- (%num (second p)) by)))))
-               (if (cddr p) (list x y (+ bz (* k (- (%num (third p)) bz)))) (list x y)))))
-      (%entity-map-point-groups
-       entity #'about
-       (case kind
-         ((:ellipse :ray :xline) '(10))      ; 11 is a vector / direction there
-         (t '(10 11 12 13))))
-      (case kind
-        ((:circle :arc :text :mtext :attrib :attdef)
-         (let ((r (%entity-group-value entity 40)))
-           (when r (%entity-set-group entity 40 (* k r)))))
-        (:ellipse (%entity-set-group entity 11 (%v* k (%entity-group-value entity 11))))
-        (:insert (dolist (c '(41 42 43))
-                   (%entity-set-group entity c (* k (or (%entity-group-value entity c) 1.0d0)))))))))
-
-(defun %cmd-scale (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (let ((base (%command-token-point (first rest)))
-          (k (%command-token-number (second rest))))
-      (when (and base k)
-        (setf rest (cddr rest))
-        (dolist (e entities)
-          (%entity-scale e base k)
-          (dolist (handle (%entity-subentity-handles host e))
-            (let ((sub (cador-find-entity-by-handle host handle)))
-              (when sub (%entity-scale sub base k)))))
-        (cador-notify-entities-modified host entities))
-      rest)))
+(defun %entity-scale (host entity base k)
+  (%move-entity host entity (%scaling base (%num k))))
 
 ;;; --- ALIGN: selection, source/destination pairs, RETURN, scale? -------
 ;;; Two pairs, no scaling: s1 goes to d1, the s1->s2 direction turns onto
 ;;; d1->d2 (measured: (0,0)-(2,0) aligned (0,0)->(1,1), (2,0)->(1,3) gives
 ;;; (1,1)-(1,3) on both vendors).
-(defun %cmd-align (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (multiple-value-bind (points rest) (%take-points rest)
-      (when (%command-option-p (first rest) "n" "no" "y" "yes") (pop rest))
-      (when (>= (length points) 2)
-        (let* ((s1 (first points)) (d1 (second points))
-               (s2 (third points)) (d2 (fourth points))
-               (angle (if (and s2 d2)
-                          (- (atan (- (second d2) (second d1)) (- (first d2) (first d1)))
-                             (atan (- (second s2) (second s1)) (- (first s2) (first s1))))
-                          0.0d0))
-               (dx (- (first d1) (first s1))) (dy (- (second d1) (second s1))))
-          (dolist (e entities)
-            (dolist (x (cons e (loop for h in (%entity-subentity-handles host e)
-                                     for sub = (cador-find-entity-by-handle host h)
-                                     when sub collect sub)))
-              (%entity-rotate-one x (first s1) (second s1) angle)
-              (%entity-translate x dx dy 0.0d0)))
-          (cador-notify-entities-modified host entities)))
-      rest)))
-
-;;; --- EXPLODE: polylines into their LINE / ARC spans -------------------
+;;; --- EXPLODE: polylines into their LINE / ARC spans; the rest is in explode.lisp ---
 (defun %span-entity-data (entity p q bulge z)
   "The LINE or ARC a polyline span P->Q with BULGE becomes, with ENTITY's
 layer and property groups."
   (let ((props (loop for code in (cons 8 *property-codes*)
                      for v = (%entity-group-value entity code)
-                     when v collect (cons code v))))
+                     ;; a thickness of 0 is not written
+                     when (and v (not (and (eql code 39) (zerop v)))) collect (cons code v))))
     (if (< (abs bulge) 1d-12)
         (append (list (cons 0 "LINE")) props
                 (list (cons 10 (list (first p) (second p) z))
@@ -200,7 +214,7 @@ layer and property groups."
                (c (%v+ mid (%v* h normal)))
                (ap (atan (- (second p) (second c)) (- (first p) (first c))))
                (aq (atan (- (second q) (second c)) (- (first q) (first c))))
-               (norm (lambda (a) (if (minusp a) (+ a (* 2 pi)) a))))
+               (norm (lambda (a) (cond ((< -1d-12 a 0) 0.0d0) ((minusp a) (+ a (* 2 pi))) (t a)))))
           (append (list (cons 0 "ARC")) props
                   (list (cons 10 (list (first c) (second c) z)) (cons 40 r)
                         ;; An ARC runs counter-clockwise: a clockwise span
@@ -223,112 +237,17 @@ layer and property groups."
     (%erase-entity-and-run host entity)))
 
 (defun %cmd-explode (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (dolist (e entities)
-      (case (entity-handle-kind e)
-        (:lwpolyline (%explode-lwpolyline host e))))
-    rest))
-
-;;; --- STRETCH: crossing window(s), RETURN, base point, second point ----
-;;; Measured on BricsCAD: (0,0)-(4,0), crossing (3,-1)-(5,1), (4,0)->(6,1)
-;;; moves the end INSIDE the window to (6,1); the other end stays. An
-;;; object wholly inside moves whole. (A headless AutoCAD selects nothing
-;;; by window -- it has no view.)
-(defun %cmd-stretch (host tokens)
-  (let ((windows '()) (entities '()))
-    (loop
-      (let ((token (first tokens)))
-        (cond ((null tokens) (return))
-              ((equal token "") (pop tokens) (return))
-              ((and (%command-option-p token "c" "crossing")
-                    (%command-token-point (second tokens))
-                    (%command-token-point (third tokens)))
-               (let ((p1 (%command-token-point (second tokens)))
-                     (p2 (%command-token-point (third tokens))))
-                 (push (list p1 p2) windows)
-                 (dolist (e (%window-selection host p1 p2 t)) (pushnew e entities))
-                 (setf tokens (cdddr tokens))))
-              (t (multiple-value-bind (more rest) (%command-selection host (list token))
-                   (unless more (return))
-                   (dolist (e more) (pushnew e entities))
-                   (setf tokens (append rest (rest tokens))))))))
-    (let ((base (%command-token-point (first tokens)))
-          (second (%command-token-point (second tokens))))
-      (when (and base second)
-        (setf tokens (cddr tokens))
-        (let ((d (%v- second base)))
-          (flet ((inside-p (p)
-                   (some (lambda (w) (multiple-value-bind (x0 y0 x1 y1)
-                                         (%rect-corners (first w) (second w))
-                                       (%point-in-rect-p (%xy p) x0 y0 x1 y1)))
-                         windows))
-                 (moved (p) (if (cddr p)
-                                (list (+ (first p) (first d)) (+ (second p) (second d))
-                                      (+ (third p) (or (third d) 0.0d0)))
-                                (list (+ (first p) (first d)) (+ (second p) (second d))))))
-            (dolist (e entities)
-              (if (and windows
-                       (some (lambda (w) (%outline-in-window-p (%entity-outline host e)
-                                                               (first w) (second w)))
-                             windows))
-                  (%entity-translate e (first d) (second d) (or (third d) 0.0d0))
-                  (case (entity-handle-kind e)
-                    ((:line :lwpolyline :solid :trace)
-                     (dolist (pair (entity-handle-data e))
-                       (when (and (consp pair)
-                                  (member (car pair) '(10 11 12 13) :test #'group-code-equal-p)
-                                  (inside-p (cdr pair)))
-                         (setf (cdr pair) (moved (cdr pair))))))
-                    (t (when (inside-p (%entity-group-value e 10))
-                         (%entity-translate e (first d) (second d)
-                                            (or (third d) 0.0d0)))))))
-            (cador-notify-entities-modified host entities))))
-      tokens)))
+  "EXPLODE: an object selection."
+  (funcall '%explode-selection host tokens))
 
 ;;; --- LENGTHEN: _DElta / _Total / _Percent, then picks until RETURN ----
 ;;; Measured on BricsCAD: _DE 1, pick (4,0) on (0,0)-(4,0) -> (0,0)-(5,0):
 ;;; the end NEAREST the pick moves along the line.
-(defun %cmd-lengthen (host tokens)
-  (let ((mode nil) (amount nil))
-    (cond ((%command-option-p (first tokens) "de" "delta") (setf mode :delta))
-          ((%command-option-p (first tokens) "t" "total") (setf mode :total))
-          ((%command-option-p (first tokens) "p" "percent") (setf mode :percent)))
-    (unless mode (return-from %cmd-lengthen tokens))
-    (pop tokens)
-    (setf amount (%command-token-number (first tokens)))
-    (unless amount (return-from %cmd-lengthen tokens))
-    (pop tokens)
-    (loop
-      (multiple-value-bind (picked pick)
-          (if (%entsel-token-p (first tokens))
-              (%entsel-entity host (first tokens))
-              (let ((p (%command-token-point (first tokens))))
-                (values (and p (%pick-entity host p)) p)))
-        (cond ((null tokens) (return))
-              ((equal (first tokens) "") (pop tokens) (return))
-              ((null pick) (return))
-              (t (pop tokens)
-                 (let ((e picked))
-                   (when (and e (eq (entity-handle-kind e) :line))
-                     (let* ((a (%entity-group-value e 10)) (b (%entity-group-value e 11))
-                            (at-b (<= (%vlen (%v- (%xy pick) (%xy b)))
-                                      (%vlen (%v- (%xy pick) (%xy a)))))
-                            (from (if at-b a b)) (to (if at-b b a))
-                            (len (%vlen (%v- to from)))
-                            (new-len (ecase mode
-                                       (:delta (+ len amount))
-                                       (:total amount)
-                                       (:percent (* len (/ amount 100.0d0)))))
-                            (end (%v+ from (%v* new-len (%vunit (%v- to from))))))
-                       (%entity-set-group e (if at-b 11 10) end)
-                       (cador-notify-entities-modified host (list e)))))))))
-    tokens))
-
 ;;; --- MATCHPROP: source object, destination objects until RETURN -------
 ;;; Measured on BricsCAD: the destination takes the source's colour (and
 ;;; layer, linetype ... ); a property the source has BYLAYER is removed.
 (defun %cmd-matchprop (host tokens)
-  (multiple-value-bind (sources rest) (%command-selection host (list (first tokens)))
+  (multiple-value-bind (sources rest) (%command-selection host (list (first tokens)) :groups nil)
     (declare (ignore rest))
     (let ((source (first sources)))
       (unless source (return-from %cmd-matchprop tokens))
@@ -341,57 +260,58 @@ layer and property groups."
                 (if v (%entity-set-property e code v) (%entity-remove-group e code))))))
         rest))))
 
-;;; --- SETBYLAYER: selection, RETURN, then the two yes/no questions -----
-;;; Measured on BricsCAD: a colour override is removed (ByLayer).
-(defun %cmd-setbylayer (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (loop repeat 2 while (%command-option-p (first rest) "y" "yes" "n" "no") do (pop rest))
-    (dolist (e entities)
-      (dolist (code '(62 6 370 440)) (%entity-remove-group e code)))
-    rest))
+;;; --- SETBYLAYER -------------------------------------------------------
+;;; AutoCAD 2022, BricsCAD V25 and V27: probe-sheet-commands.lsp and -2.lsp (2026-12-27).
 
-;;; --- CONVERTPOLY: _Heavy / _Light, selection --------------------------
-;;; Measured on BricsCAD: an LWPOLYLINE becomes a POLYLINE (70 = 0, closed
-;;; bit kept) with one VERTEX (70 = 0) per vertex and a SEQEND.
-(defun %cmd-convertpoly (host tokens)
-  (let ((heavy (%command-option-p (first tokens) "h" "heavy")))
-    (unless (or heavy (%command-option-p (first tokens) "l" "light"))
-      (return-from %cmd-convertpoly tokens))
-    (pop tokens)
-    (multiple-value-bind (entities rest) (%command-selection host tokens)
-      (when heavy
-        (dolist (e entities)
-          (when (eq (entity-handle-kind e) :lwpolyline)
-            (let ((layer (%entity-group-value e 8))
-                  (z (%num (or (%entity-group-value e 38) 0.0d0)))
-                  (closed (logtest 1 (or (%entity-group-value e 70) 0)))
-                  (vertices '()))
-              (dolist (pair (entity-handle-data e))
-                (when (consp pair)
-                  (cond ((group-code-equal-p (car pair) 10)
-                         (push (list (%xy (cdr pair)) 0.0d0) vertices))
-                        ((and vertices (group-code-equal-p (car pair) 42))
-                         (setf (second (first vertices)) (%num (cdr pair)))))))
-              (%command-entity host (list (cons 0 "POLYLINE") (cons 8 layer) (cons 66 1)
-                                          (cons 10 (list 0.0d0 0.0d0 z))
-                                          (cons 70 (if closed 1 0))))
-              (dolist (v (nreverse vertices))
-                (%command-entity host (append (list (cons 0 "VERTEX") (cons 8 layer)
-                                                    (cons 10 (append (first v) (list z))))
-                                              (unless (zerop (second v))
-                                                (list (cons 42 (second v))))
-                                              (list (cons 70 0)))))
-              (%command-entity host (list (cons 0 "SEQEND") (cons 8 layer)))
-              (%erase-entity-and-run host e)))))
-      rest)))
+(defparameter *by-layer-properties*
+  ;; bit of SETBYLAYERMODE, then the groups and what each is for ByBlock
+  '((1 (62 0) (420) (430)) (2 (6 "ByBlock")) (4 (370 -2)) (8 (347)) (16 (390) (380 1)) (128 (440 #x1000000)))
+  "What SETBYLAYER takes away from an entity.")
+
+(defun %set-by-layer (entity mode)
+  "Take from ENTITY the properties that MODE names, those that are ByBlock only with the bit 32."
+  (loop for (bit . groups) in *by-layer-properties*
+        when (logtest bit mode)
+          do (loop for (code . by-block) in groups
+                   for value = (%entity-group-value entity code)
+                   when (and value
+                             (or (logtest 32 mode)
+                                 (null by-block)
+                                 (not (if (stringp (first by-block))
+                                          (string-equal (first by-block) (or (%com-string value) ""))
+                                          (eql (first by-block) value)))))
+                     do (%entity-remove-group entity code))))
+
+(defun %cmd-setbylayer (host tokens)
+  "SETBYLAYER: objects, then two questions: whether to change ByBlock too, and what is in blocks. RETURN takes what
+SETBYLAYERMODE says, bits 32 and 64, which keeps the answers. What is on a locked layer stays."
+  (multiple-value-bind (entities rest) (%command-selection host tokens)
+    (let ((mode (%sysvar-value host "SETBYLAYERMODE" 255)) (done '()))
+      (flet ((ask (bit)
+               (let ((token (first rest)))
+                 (cond ((%command-option-p token "y" "yes") (pop rest) (setf mode (logior mode bit)))
+                       ((%command-option-p token "n" "no") (pop rest) (setf mode (logandc2 mode bit)))
+                       ((equal token "") (pop rest))))))
+        (ask 32)
+        (ask 64))
+      (host-set-derived-sysvar host "SETBYLAYERMODE" mode)
+      (labels ((change (entity)
+                 (let ((block (and (equalp "INSERT" (%data-type-string (entity-handle-data entity)))
+                                   (%com-string (%entity-group-value entity 2)))))
+                   (cond ((funcall '%on-locked-layer-p host entity))
+                         ;; BricsCAD leaves the insert as it is when its block is not to be changed
+                         ((and block (not (logtest 64 mode)) (%command-bricscad-p)))
+                         (t (%set-by-layer entity mode)))
+                   (when (and block (logtest 64 mode) (not (member block done :test #'string-equal)))
+                     (push block done)
+                     (dolist (part (funcall '%dimension-block-entities host block)) (change part))))))
+        (dolist (entity entities) (change entity))))
+    rest))
 
 (define-cador-command "CHPROP"      '%cmd-chprop)
 (define-cador-command "CHANGE"      '%cmd-change)
-(define-cador-command "SCALE"       '%cmd-scale)
-(define-cador-command "ALIGN"       '%cmd-align)
 (define-cador-command "EXPLODE"     '%cmd-explode)
 (define-cador-command "STRETCH"     '%cmd-stretch)
-(define-cador-command "LENGTHEN"    '%cmd-lengthen)
 (define-cador-command "MATCHPROP"   '%cmd-matchprop)
 (define-cador-command "SETBYLAYER"  '%cmd-setbylayer)
-(define-cador-command "CONVERTPOLY" '%cmd-convertpoly)
+(define-cador-command "-SETBYLAYER" '%cmd-setbylayer)

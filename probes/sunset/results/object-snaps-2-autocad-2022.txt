@@ -1,0 +1,50 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+osnap _end => ((10.0 0.0 0.0) nil (10.0 0.0 0.0) nil)
+osnap _mid => ((5.0 0.0 0.0) nil (5.0 0.0 0.0) nil)
+osnap _cen => (nil (30.0 0.0 0.0) nil nil)
+osnap _qua => (nil (35.0 0.0 0.0) nil nil)
+osnap _int => (nil nil (5.0 0.0 0.0) nil)
+osnap _nea => ((9.8 0.0 0.0) (34.996 0.204 0.0) (5.0 0.1 0.0) nil)
+osnap _end,_mid => ((10.0 0.0 0.0) nil (5.0 0.0 0.0) nil)
+osnap _non => ((9.8 0.1 0.0) (34.9 0.2 0.0) (5.1 0.1 0.0) (-25.0 -25.0 0.0))
+osnap end => (nil nil nil nil)
+osnap _per => ((0.0 0.0 0.0) (35.0 0.0 0.0) (5.0 0.0 0.0) nil)
+osnap _ins => (nil nil nil nil)
+osnap _foo => (nil nil nil nil)
+? insert with a snap
+insert with a snap => over 6 NONE
+? dimension
+dimension => over 0 ((0 . "DIMENSION") (10 10.0 -8.0 0.0) (11 5.0 -6.099 0.0) (40 . 0.0) (41 . 1.0) (50 . 0.0) (51 . 0.0) (72 . 1) (73 . 0))
+? text, mid
+text, mid => over 0 ((0 . "TEXT") (10 5.0 0.0 0.0) (11 0.0 0.0 0.0) (40 . 2.0) (41 . 1.0) (50 . 0.0) (51 . 0.0) (72 . 0) (73 . 0))
+? text, middle
+text, middle => over 0 ((0 . "TEXT") (10 1.138 -1.0 0.0) (11 3.0 0.0 0.0) (40 . 2.0) (41 . 1.0) (50 . 0.0) (51 . 0.0) (72 . 4) (73 . 0))
+? text, cen
+text, cen => over 0 ((0 . "TEXT") (10 30.0 0.0 0.0) (11 0.0 0.0 0.0) (40 . 2.0) (41 . 1.0) (50 . 0.0) (51 . 0.0) (72 . 0) (73 . 0))
+? text, center
+text, center => over 0 ((0 . "TEXT") (10 30.0 0.0 0.0) (11 0.0 0.0 0.0) (40 . 2.0) (41 . 1.0) (50 . 0.0) (51 . 0.0) (72 . 0) (73 . 0))
+? text, justify, mid
+text, justify, mid => over 0 ((0 . "TEXT") (10 1.215 -1.0 0.0) (11 3.0 0.0 0.0) (40 . 2.0) (41 . 1.0) (50 . 0.0) (51 . 0.0) (72 . 4) (73 . 0))
+? text, justify, cen
+text, justify, cen => over 0 ((0 . "TEXT") (10 33.37 0.0 0.0) (11 35.0 0.0 0.0) (40 . 2.0) (41 . 1.0) (50 . 0.0) (51 . 0.0) (72 . 1) (73 . 0))
+? arc, _center
+arc, _center => over 0 ((0 . "ARC") (10 35.0 5.0 0.0) (40 . 7.071) (50 . 3.927) (51 . 2.356))
+? ellipse, _center
+ellipse, _center => over 0 ((0 . "ELLIPSE") (10 35.0 0.0 0.0) (11 -5.0 0.0 0.0) (40 . 0.6) (41 . 0.0))
+? ellipse, _cen
+ellipse, _cen => over 0 ((0 . "ELLIPSE") (10 35.0 0.0 0.0) (11 -5.0 0.0 0.0) (40 . 0.6) (41 . 0.0))
+? zoom _center
+zoom _center => over ((55.0 0.0 0.0) 21.35)
+? zoom _cen
+zoom _cen => over ((55.0 0.0 0.0) 21.35)
+? zoom _extents
+zoom _extents => over ((11.042 16.646 0.0) 52.18)
+? zoom _ext
+zoom _ext => open ((15.0 15.0 0.0) 90.0)
+? arc, _end
+arc, _end => over 0 ((0 . "ARC") (10 25.577 -6.154 0.0) (40 . 16.748) (50 . 1.304) (51 . 5.31))
+? arc, start, center
+arc, start, center => over 0 ((0 . "ARC") (10 35.0 5.0 0.0) (40 . 7.071) (50 . 2.356) (51 . 5.498))
+? arc, start, end
+arc, start, end => over 0 ((0 . "ARC") (10 30.0 0.0 0.0) (40 . 10.0) (50 . 0.0) (51 . 1.571))
+? a snap after a snap

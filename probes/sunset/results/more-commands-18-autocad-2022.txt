@@ -1,0 +1,55 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+scales (("A0" "1:1" 0) ("A1" "1:2" 0) ("A2" "1:4" 0) ("A3" "1:5" 0) ("A4" "1:8" 0) ("A5" "1:10" 0) ("A6" "1:16" 0) ("A7" "1:20" 0) ("A8" "1:30" 0) ("A9" "1:40" 0) ("B0" "1:50" 0) ("B1" "1:100" 0) ("B2" "2:1" 0) ("B3" "4:1" 0) ("B4" "8:1" 0) ("B5" "10:1" 0) ("B6" "100:1" 0))
+? SCALE Add
+SCALE Add inputs (5 OF 5 ENDED "")
+SCALE Add => ("B7" "C3" 0)
+? SCALE Add, two
+SCALE Add, two inputs (8 OF 8 ENDED "")
+SCALE Add, two => (("A0" "1:1" 0) ("A1" "1:2" 0) ("A2" "1:4" 0) ("A3" "1:5" 0) ("A4" "1:8" 0) ("A5" "1:10" 0) ("A6" "1:16" 0) ("A7" "1:20" 0) ("A8" "1:30" 0) ("A9" "1:40" 0) ("B0" "1:50" 0) ("B1" "1:100" 0) ("B2" "2:1" 0) ("B3" "4:1" 0) ("B4" "8:1" 0) ("B5" "10:1" 0) ("B6" "100:1" 0) ("B7" "C3" 0) ("B8" "C4" 0) ("B9" "C5" 0))
+? SCALE Delete, two
+SCALE Delete, two inputs (4 OF 4 ENDED "")
+SCALE Delete, two => 20
+? SCALE Delete, wildcard
+SCALE Delete, wildcard inputs (4 OF 4 ENDED "")
+SCALE Delete, wildcard => 20
+? SCALE list
+SCALE list inputs (3 OF 3 ENDED "")
+SCALE list => 20
+? SCALE return
+SCALE return inputs (2 OF 2 OPEN "-SCALELISTEDIT")
+SCALE return => 20
+? SCALE Reset, No
+SCALE Reset, No inputs (4 OF 4 ENDED "")
+SCALE Reset, No => 20
+? SCALE Reset, Yes
+SCALE Reset, Yes inputs (4 OF 4 ENDED "")
+SCALE Reset, Yes => ((("A0" "1:2" 0) ("A1" "1:1" 0) ("A2" "1:4" 0) ("A3" "1:5" 0) ("A4" "1:8" 0) ("A5" "1:10" 0) ("A6" "1:16" 0) ("A7" "1:20" 0) ("A8" "1:30" 0) ("A9" "1:40" 0) ("B0" "1:50" 0) ("B1" "1:100" 0) ("B2" "2:1" 0) ("B3" "4:1" 0) ("B4" "8:1" 0) ("B5" "10:1" 0) ("B6" "100:1" 0)) "1:2")
+file made
+attached ((("XBA" 36 nil) ("XBA|BI" 48 nil)) (("XBA|LX" 48 3) ("XBA|LZ" 48 4)) (("XBA|SX" 48 nil) ("XBA|Standard" 48 nil)))
+? XBIND layer
+XBIND layer inputs (3 OF 3 ENDED "")
+XBIND layer => ((("XBA" 36 nil) ("XBA|BI" 48 nil)) (("XBA$0$LX" 0 3) ("XBA|LZ" 48 4)) (("XBA|SX" 48 nil) ("XBA|Standard" 48 nil)))
+? XBIND block
+XBIND block inputs (3 OF 3 ENDED "")
+XBIND block => ((("XBA" 36 nil) ("XBA$0$BI" 0 nil)) (("XBA$0$LX" 0 3) ("XBA|LZ" 48 4)) (("XBA|SX" 48 nil) ("XBA|Standard" 48 nil)))
+? XBIND style
+XBIND style inputs (3 OF 3 ENDED "")
+XBIND style => ((("XBA" 36 nil) ("XBA$0$BI" 0 nil)) (("XBA$0$LX" 0 3) ("XBA|LZ" 48 4)) (("XBA$0$SX" 0 nil) ("XBA|Standard" 48 nil)))
+? XBIND wildcard
+XBIND wildcard inputs (3 OF 3 ENDED "")
+XBIND wildcard => ((("XBA" 36 nil) ("XBA$0$BI" 0 nil)) (("XBA$0$LX" 0 3) ("XBA$0$LZ" 0 4)) (("XBA$0$SX" 0 nil) ("XBA|Standard" 48 nil)))
+layers of what the reference shows ("0" "XBA$0$LX" "XBA$0$LZ" "XBA$0$LX")
+after Detach ((("XBA$0$BI" 0 nil)) (("XBA$0$LX" 0 3) ("XBA$0$LZ" 0 4)) (("XBA$0$SX" 0 nil)))
+attributes ((("A" "va" (50.0 0.0 0.0))) (("ATTDEF" "A" (0.0 0.0 0.0))))
+? ATTREDEF
+ATTREDEF is not there
+? DIMREGEN
+DIMREGEN is not there
+? UPDATEFIELD
+UPDATEFIELD is not there
+leaders (((10 13.0 205.0 0.0) (12 15.0 207.033 0.0) (10 5.0 205.0 0.0) (10 0.0 200.0 0.0) (10 1.0 1.0 1.0)) ((10 15.0 214.0 0.0) (12 17.0 216.033 0.0) (10 7.0 214.0 0.0) (10 0.0 210.0 0.0) (10 1.0 1.0 1.0)))
+? MLEADERALIGN
+MLEADERALIGN inputs (6 OF 6 OPEN "MLEADERALIGN")
+MLEADERALIGN => (((10 13.0 205.0 0.0) (12 15.0 207.033 0.0) (10 5.0 205.0 0.0) (10 0.0 200.0 0.0) (10 1.0 1.0 1.0)) ((10 15.0 214.0 0.0) (12 17.0 216.033 0.0) (10 7.0 214.0 0.0) (10 0.0 210.0 0.0) (10 1.0 1.0 1.0)))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130))

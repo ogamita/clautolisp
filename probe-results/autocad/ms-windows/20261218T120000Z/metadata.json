@@ -1,0 +1,11 @@
+{
+  "product": "autocad",
+  "platform": "ms-windows",
+  "timestamp_utc": "20261218T120000Z",
+  "status": "completed",
+  "exit_code": 0,
+  "runner_template": "pfenny: one accoreconsole.exe /s run.scr per command, scripts from scripts/gen-command-prompts-scr.py (two rounds: all 66 entries, then the 11 re-done with global _- names)",
+  "result_file": "probe-results/autocad/ms-windows/20261218T120000Z/command-prompts.txt",
+  "cad": "autocad-2022 (ACADVER 24.1, fr)",
+  "suites": "command-prompts (B12, script capture)"
+}

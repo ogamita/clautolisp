@@ -1,0 +1,130 @@
+product "BricsCAD" "27.0 BricsCAD"
+? -COLOR DUCALQUE
+-COLOR DUCALQUE => open 0 "30"
+? -COLOR DuBloc
+-COLOR DuBloc => open 0 "30"
+? -COLOR ROUGE
+-COLOR ROUGE => open 0 "30"
+? -COLOR JAUNE
+-COLOR JAUNE => open 0 "30"
+? -COLOR VERT
+-COLOR VERT => open 0 "30"
+? -COLOR CYAN
+-COLOR CYAN => over 0 "4"
+? -COLOR BLEU
+-COLOR BLEU => open 0 "30"
+? -COLOR MAGENTA
+-COLOR MAGENTA => over 0 "6"
+? -COLOR BLANC
+-COLOR BLANC => open 0 "30"
+? -COLOR _BYLAYER
+-COLOR _BYLAYER => over 0 "BYLAYER"
+? -COLOR BYLAYER
+-COLOR BYLAYER => over 0 "BYLAYER"
+? -COLOR BYBLOCK
+-COLOR BYBLOCK => over 0 "BYBLOCK"
+? -COLOR RED
+-COLOR RED => over 0 "1"
+? -COLOR _RED
+-COLOR _RED => over 0 "1"
+? -COLOR GREEN
+-COLOR GREEN => over 0 "3"
+? CHPROP ("_C" "DUCALQUE" "")
+CHPROP ("_C" "DUCALQUE" "") => over 1 ((62 . 30))
+? CHPROP ("_C" "DuBloc" "")
+CHPROP ("_C" "DuBloc" "") => over 1 ((62 . 30))
+? CHPROP ("_C" "_BYLAYER" "")
+CHPROP ("_C" "_BYLAYER" "") => over 0 nil
+? CHPROP ("_C" "BYLAYER" "")
+CHPROP ("_C" "BYLAYER" "") => over 0 nil
+? CHPROP ("_C" "BYBLOCK" "")
+CHPROP ("_C" "BYBLOCK" "") => over 0 ((62 . 0))
+? CHPROP ("_C" "ROUGE" "")
+CHPROP ("_C" "ROUGE" "") => over 1 ((62 . 30))
+? CHPROP ("_C" "RED" "")
+CHPROP ("_C" "RED" "") => over 0 ((62 . 1))
+? CHPROP ("_LT" "DUCALQUE" "")
+CHPROP ("_LT" "DUCALQUE" "") => open 0 ((6 . "Continuous"))
+? CHPROP ("_LW" "DUCALQUE" "")
+CHPROP ("_LW" "DUCALQUE" "") => open 0 ((370 . 30))
+? CHPROP ("_LT" "DuBloc" "")
+CHPROP ("_LT" "DuBloc" "") => open 0 ((6 . "Continuous"))
+? CHPROP ("_LW" "DuBloc" "")
+CHPROP ("_LW" "DuBloc" "") => open 0 ((370 . 30))
+? CHPROP ("_LT" "_BYLAYER" "")
+CHPROP ("_LT" "_BYLAYER" "") => over 0 nil
+? CHPROP ("_LW" "_BYLAYER" "")
+CHPROP ("_LW" "_BYLAYER" "") => over 0 nil
+? CHPROP ("_LT" "BYLAYER" "")
+CHPROP ("_LT" "BYLAYER" "") => over 0 nil
+? CHPROP ("_LW" "BYLAYER" "")
+CHPROP ("_LW" "BYLAYER" "") => over 0 nil
+? CHPROP ("_LT" "BYBLOCK" "")
+CHPROP ("_LT" "BYBLOCK" "") => over 0 ((6 . "ByBlock"))
+? CHPROP ("_LW" "BYBLOCK" "")
+CHPROP ("_LW" "BYBLOCK" "") => over 0 ((370 . -2))
+? CHPROP ("_LW" "DEFAUT" "")
+CHPROP ("_LW" "DEFAUT" "") => open 0 ((370 . 30))
+? CHPROP ("_LW" "_DEFAULT" "")
+CHPROP ("_LW" "_DEFAULT" "") => open 0 ((370 . 30))
+? CHPROP ("_LW" "DEFAULT" "")
+CHPROP ("_LW" "DEFAULT" "") => open 0 ((370 . 30))
+? CHPROP ("C" "1" "")
+CHPROP ("C" "1" "") => over 0 ((62 . 1))
+? CHPROP ("CO" "1" "")
+CHPROP ("CO" "1" "") => over 0 ((62 . 1))
+? CHPROP ("COULEUR" "1" "")
+CHPROP ("COULEUR" "1" "") => over 0 ((62 . 30))
+? CHPROP ("COLOR" "1" "")
+CHPROP ("COLOR" "1" "") => over 0 ((62 . 1))
+? SELECT TOUT
+SELECT TOUT => over 0 has it not
+? SELECT TO
+SELECT TO => over 0 has it not
+? SELECT T
+SELECT T => over 0 has it not
+? SELECT ALL
+SELECT ALL => over 0 has it
+? SELECT DE
+SELECT DE => over 0 has it not
+? SELECT DERNIER
+SELECT DERNIER => over 0 has it not
+? SELECT L
+SELECT L => over 0 has it
+? SELECT LAST
+SELECT LAST => over 0 has it
+? SELECT D
+SELECT D => open 0 has it not
+? SELECT _L
+SELECT _L => over 0 has it
+? SELECT _ALL
+SELECT _ALL => over 0 has it
+? -LAYER N
+-LAYER N => over 0 made 0
+? -LAYER NO
+-LAYER NO => over 0 not made 0
+? -LAYER _N
+-LAYER _N => over 0 made 0
+? -LAYER E
+-LAYER E => open 0 not made 0
+? -LAYER M
+-LAYER M => over 0 made OWM
+? -LAYER CO
+-LAYER CO => over 0 (62 . 3)
+? -LAYER C
+-LAYER C => over 0 (62 . 4)
+? -LAYER _C
+-LAYER _C => over 0 (62 . 5)
+OSNAP EXT => nil
+OSNAP EXTR => (9.9 0.05 0.0)
+OSNAP END => (10.0 0.0 0.0)
+OSNAP MIL => (9.9 0.05 0.0)
+OSNAP MID => (5.0 0.0 0.0)
+OSNAP _END => (10.0 0.0 0.0)
+OSNAP _MID => (5.0 0.0 0.0)
+OSNAP PRO => (9.9 0.05 0.0)
+OSNAP NEA => (9.90000000000001 0.0 0.0)
+OSNAP AUC => (9.9 0.05 0.0)
+OSNAP NON => (9.9 0.05 0.0)
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

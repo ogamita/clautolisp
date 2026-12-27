@@ -1,0 +1,30 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What remains of the options of the drawing commands
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Done in 2.6.114, against =probes/sunset/probe-drawing-options.lsp= and =-2= (AutoCAD 2022, BricsCAD V25 and V27):
+ARC End with Angle, Direction or Radius, and chord Length; PLINE Arc with its options, Width, Halfwidth, Length and
+Undo; RECTANG Chamfer, Fillet, Width, Elevation, Thickness, Area, Dimensions and Rotation; ELLIPSE Arc, Rotation and a
+point for the other axis; POLYGON by a point; TEXT Aligned and Fit; -INSERT by a corner, and the options before the
+point. In 2.6.115 the tangent of a closed SPLINE: the derivative, at the first point, of the cubic through the first
+four points (the first one again after the last), at parameters spaced by the square roots of the chords.
+
+* Done
+
+** CIRCLE Ttr (2.6.116)
+
+It is refused here as input without an answer, and that is what the products do: given =(list ename point)= for both
+picks, of lines, circles, arcs and a polyline, AutoCAD 2022, BricsCAD V25 and V27 all make no circle and go on asking
+(=probes/sunset/probe-edit-options-5.lsp=).
+
+* Known differences, left as they are
+
+- BricsCAD's last vertex of a PLINE that ends with an arc has a bulge toward the cursor; here it is the one of the last
+  arc, as on AutoCAD. It draws nothing.
+- RECTANG Dimensions, in a script, has its sizes from the cursor on BricsCAD. So has Area on V25; on V27 it stops the
+  product. Here both do as on AutoCAD, and warn.
+- After =-INSERT _R= before the point, LASTPOINT is (0 0 0) on BricsCAD.

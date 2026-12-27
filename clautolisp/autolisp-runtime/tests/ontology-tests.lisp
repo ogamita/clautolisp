@@ -92,13 +92,11 @@
          (fired-with nil)
          (callback-fn (clautolisp.autolisp-runtime:make-autolisp-subr
                        "ON-MOD"
-                       ;; AutoLISP callbacks take (reactor params); the event
-                       ;; name reaches them via *current-reaction-name*.
+                       ;; (REACTOR ARGS), as AutoLISP calls a callback
                        (lambda (reactor args)
                          (declare (ignore reactor))
                          (setf fired-with
-                               (list clautolisp.autolisp-runtime:*current-reaction-name*
-                                     args)))))
+                               (list clautolisp.autolisp-runtime:*current-reaction-name* args)))))
          (reactor (clautolisp.autolisp-runtime:make-reactor :kind :acdb))
          (callbacks (clautolisp.autolisp-runtime:reactor-callbacks reactor)))
     (setf (gethash :vlr-objectmodified callbacks) callback-fn)

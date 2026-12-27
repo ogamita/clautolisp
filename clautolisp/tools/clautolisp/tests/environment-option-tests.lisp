@@ -65,6 +65,22 @@ CLAUTOLISP_<X> set for the user's own clautolisp runs must not contradict it."
                                        ("CLAUTOLISP_TRACE" . "1"))
                                      "--front-end-bindings" "bindings.sexp"
                                      "-x" "1")))
-    (is (eq :strict (clautolisp.autolisp-cli:cli-options-dialect opts)))
+    (is (eq :clautolisp (clautolisp.autolisp-cli:cli-options-dialect opts)))
     (is (eq :cador (clautolisp.autolisp-cli:cli-options-host opts)))
     (is (not (clautolisp.autolisp-cli:cli-options-trace-p opts)))))
+
+(test portability-warning-mode-option-and-environment
+  (flet ((mode (alist &rest argv)
+           (clautolisp.autolisp-cli:cli-options-portability-warning-mode
+            (apply #'%parse-in-environment alist argv))))
+    (is (null (mode '() "-x" "1")) "not given: the dialect's default")
+    (is (eq :warn (mode '() "--portability-warning-mode" "warn" "-x" "1")))
+    (is (eq :error (mode '() "--portability-warning-mode=error" "-x" "1")))
+    (is (eq :error (mode '(("AUTOLISP_PORTABILITY_WARNING_MODE" . "error")) "-x" "1")))
+    ;; the program's own variable wins over the common one, the option over both
+    (is (eq :warn (mode '(("AUTOLISP_PORTABILITY_WARNING_MODE" . "error")
+                          ("CLAUTOLISP_PORTABILITY_WARNING_MODE" . "warn"))
+                        "-x" "1")))
+    (is (eq :error (mode '(("CLAUTOLISP_PORTABILITY_WARNING_MODE" . "warn"))
+                         "--portability-warning-mode" "error" "-x" "1")))
+    (signals error (mode '() "--portability-warning-mode" "maybe" "-x" "1"))))

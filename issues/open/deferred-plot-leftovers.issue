@@ -1,0 +1,64 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-plot-leftovers -- what -PLOT still leaves out
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: -
+
+The plot settings of the layouts and the object Plot are there through ActiveX since 2.6.182
+(=clautolisp/cador/source/plot-activex.lisp=, =probes/sunset/probe-plot-activex.lsp= and =-2= to =-4=); the named page setups
+(=PlotConfigurations=) since 2.6.183 (=probes/sunset/probe-plot-configurations.lsp=).
+-PLOT writes PDF files since 2.6.181 (=clautolisp/cador/source/command-plot.lisp= and =plot-page.lisp=), as measured in the core
+console of AutoCAD 2022 (=probes/sunset/plot-command-1.scr= to =-5.scr=). BricsCAD V25 and V27 were only asked for their questions
+(=probe-plot-prompts.lsp=, always with No to the last one).
+
+** Differences that were measured and are not followed
+- The texts are in Helvetica; AutoCAD draws those of an SHX font with lines, which are wider, so that an MTEXT may be wrapped
+  elsewhere.
+- AutoCAD takes only plot style tables that are installed; ours takes any name ending in .ctb or .stb. A table that is
+  not found changes nothing.
+- Line fill patterns (horizontal bars, checkerboard...) start at the corner of the page; those of AutoCAD may be moved by the margins.
+- BricsCAD refuses the canonical name of a paper (with underscores); ours takes it under every dialect.
+- AutoCAD gives a layout that is shown for the first time the paper of its default plotter, Letter in the core console here; ours leaves
+  the groups at 0 under its dialects.
+
+- ActiveX, BricsCAD: PlotType window is read back as 3 (view), and then StandardScale, UseStandardScale, CenterPlot and PlotOrigin give
+  an error though they are set; so do ConfigName of a layout without a paper, and CenterPlot of a plot of the layout. Ours gives 4 and
+  no error.
+- ActiveX: StyleSheet refuses a table that is not installed; ours looks at the kind only (.ctb or .stb, after PSTYLEMODE).
+- ActiveX, page setups: BricsCAD takes an empty name and one with characters of file names; ours refuses the papers "" and "a/b*c"
+  that it takes. After a second Add of the same name the first object is erased there, and all its properties give errors.
+- ActiveX, AutoCAD: a new layout or page setup has the default plotter of the user and its paper; ours has none.
+- BricsCAD has, without a plotter, six more sizes of paper, in pixels. Its margins have a rounding error in their last digits.
+
+- The driver of AutoCAD reduces the pictures of images to a low resolution, and may make JPEG pictures or few colours of them; ours
+  keeps the pixels of the file. Pictures of four colours (CMYK) go in the file as they are: a viewer shows them duller than AutoCAD.
+- Gradients are shadings of the PDF file here, pictures of 400 dots an inch in AutoCAD's. The angle of a gradient in an oblong box is
+  followed exactly; AutoCAD's is some degrees off, but for multiples of 45 degrees.
+- The pieces of a transparent polyline with a width are one area here; where they overlap AutoCAD's are darker.
+
+** Not measured
+- Gradients, transparency and XCLIP in the plots of BricsCAD (as AutoCAD's: =plot-gradients-1.scr= to =-5.scr=, since 2.6.186); the
+  transparency that a viewport gives to a layer.
+- The pictures of images in the plots of BricsCAD (as AutoCAD's: =plot-pictures-1.scr= to =-4.scr=, since 2.6.184).
+- The plot style tables (since 2.6.185, =plot-styles-1.scr= to =-4.scr= and =plot-styles.py=) were measured with colours only, in
+  AutoCAD 2022: not those with names (.stb), nor on BricsCAD, nor a plot without lineweights.
+- What PlotToFile and PlotToDevice write on the products (the names of the files are documented by Autodesk).
+- When a new plotter keeps the paper: ours keeps it between two plotters of PDF files, and takes the first one otherwise. AutoCAD kept
+  ANSI A upright, given before without a plotter, but not ISO A4.
+- The paper units that AutoCAD sets with a plotter in an imperial drawing (taken as inches; mm were measured in a metric one).
+- The files of BricsCAD: how it turns the page, its dashes.
+- The paper that AutoCAD proposes in a metric drawing (taken as in an imperial one: that of the plotter).
+- Center for the area Layout on BricsCAD (accepted here; AutoCAD refuses it).
+- Curved polylines with a linetype; dots only; a linetype that begins with a gap; the line through a text (%%k).
+
+** Not there
+- PLOT, PAGESETUP, EXPORTPDF, PUBLISH and DisplayPlotPreview of ActiveX; other plotters than those of PDF files.
+- Shapes and texts in linetypes; hidden lines and shades.
+- The pictures of TIFF files with the codes of fax machines (CCITT), tiles, planes or JPEG inside, of packed BMP files, and of the
+  other formats that a CAD reads: only the frame.
+- Several pages, layers and links in the PDF file.
+
+The scripts can be run on pfenny in the core console. In the programs with windows the last question must have No: they might
+open the file.

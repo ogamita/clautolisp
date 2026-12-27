@@ -1,0 +1,67 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+CECOLOR "BYLAYER"
+CELTYPE "ByLayer"
+CELTSCALE 1.0
+CELWEIGHT -1
+CETRANSPARENCY -1
+THICKNESS 0.0
+ELEVATION 0.0
+set CECOLOR => "3"
+set CELTYPE => "DASHED"
+set CELTSCALE => 2.0
+set CELWEIGHT => 50
+set CETRANSPARENCY => 50
+set THICKNESS => 4.0
+set ELEVATION => 7.0
+LINE => (("LINE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) 7.0))
+PLINE => (("LWPOLYLINE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) (38 . 7.0) nil))
+CIRCLE => (("CIRCLE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) 7.0))
+ARC => (("ARC" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) 7.0))
+ELLIPSE => (("ELLIPSE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) 7.0))
+POINT => (("POINT" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) 7.0))
+TEXT => (("TEXT" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) 7.0))
+MTEXT => (("MTEXT" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) 7.0))
+SOLID => (("SOLID" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) 7.0))
+DONUT => (("LWPOLYLINE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) (38 . 7.0) nil))
+RECTANG => (("LWPOLYLINE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 0.0) (38 . 7.0) nil))
+POLYGON => (("LWPOLYLINE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) (38 . 7.0) nil))
+RAY => (("RAY" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) 7.0))
+XLINE => (("XLINE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) 7.0))
+SPLINE => (("SPLINE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) 7.0))
+3DPOLY => (("POLYLINE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) 0.0) ("VERTEX" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) 0.0) ("VERTEX" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) 0.0) ("SEQEND" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) nil))
+3DFACE => (("VERTEX" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) 0.0) ("VERTEX" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) 0.0) ("SEQEND" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) nil) ("3DFACE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) 7.0))
+INSERT => (("INSERT" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) 7.0) ("ATTRIB" (8 . "0") (440 . 33554559) 7.0) ("SEQEND" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) nil))
+COPY => (("ATTRIB" (8 . "0") (440 . 33554559) 7.0) ("SEQEND" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) nil) ("LINE" (8 . "0") (440 . 33554559) 0.0))
+OFFSET => (("LINE" (8 . "0") (440 . 33554559) 0.0))
+MIRROR => (("LINE" (8 . "0") (440 . 33554559) 0.0))
+entmake LINE => (("LINE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) 0.0))
+entmake CIRCLE => (("CIRCLE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) 0.0))
+entmake TEXT => (("TEXT" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) 0.0))
+entmake LWPOLYLINE => (("LWPOLYLINE" (8 . "0") (62 . 3) (6 . "DASHED") (370 . 50) (440 . 33554559) (39 . 0.0) (38 . 0.0) nil))
+entmake with 62 256 => (("LINE" (8 . "0") (440 . 33554559) (39 . 4.0) 0.0))
+entmakex LINE => ("LINE" (8 . "0") (62 . 3) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) 0.0)
+vla-addline => ERROR fonction incorrecte: (LAMBDA (S) (vla-AddLine S (vlax-3d-point 0 0 0) (vlax-3d-point 1 0 0)))
+vla-addcircle => ERROR fonction incorrecte: (LAMBDA (S) (vla-AddCircle S (vlax-3d-point 0 0 0) 1.0))
+vla-addtext => ERROR fonction incorrecte: (LAMBDA (S) (vla-AddText S "x" (vlax-3d-point 0 0 0) 1.0))
+vla-insertblock => ERROR fonction incorrecte: (LAMBDA (S) (vla-InsertBlock S (vlax-3d-point 0 0 0) "CPB" 1.0 1.0 1.0 0.0))
+set CECOLOR => "BYBLOCK"
+LINE BYBLOCK => (("LINE" (8 . "0") (62 . 0) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) 7.0))
+set CECOLOR => "RGB:10,20,30"
+LINE RGB:10,20,30 => (("LINE" (8 . "0") (62 . 168) (420 . 660510) (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) 7.0))
+set CECOLOR => "BYLAYER"
+LINE BYLAYER => (("LINE" (8 . "0") (6 . "DASHED") (48 . 2.0) (370 . 50) (440 . 33554559) (39 . 4.0) 7.0))
+set CELTYPE => "ByBlock"
+set CELWEIGHT => -2
+set CETRANSPARENCY => ERROR paramètre de la variable AutoCAD rejeté: "CETRANSPARENCY" "BYBLOCK"
+LINE BYBLOCK => (("LINE" (8 . "0") (6 . "ByBlock") (48 . 2.0) (370 . -2) (440 . 33554559) (39 . 4.0) 7.0))
+set CELTYPE => "ByLayer"
+set CELTSCALE => 1.0
+set CELWEIGHT => -3
+set CETRANSPARENCY => 0
+LINE default weight => (("LINE" (8 . "0") (370 . -3) (440 . 33554687) (39 . 4.0) 7.0))
+set CELWEIGHT => -1
+set CETRANSPARENCY => ERROR paramètre de la variable AutoCAD rejeté: "CETRANSPARENCY" "BYLAYER"
+set THICKNESS => 0.0
+set ELEVATION => 0.0
+DONE
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

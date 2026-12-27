@@ -1,0 +1,172 @@
+? (ACET-SS-ZOOM-EXTENTS (SST (LIST LI CI)))
+= ((-0.25 -0.2 0.0) (10.25 8.2 0.0))
+? (LIST (GETVAR "VIEWCTR") (GETVAR "VIEWSIZE") (GETVAR "SCREENSIZE"))
+= ((5.0 4.0 0.0) 8.4 (1912.0 817.0))
+? (ACET-GEOM-VIEW-POINTS)
+= ((-4.82913 -0.2 0.0) (14.8291 8.2 0.0))
+? (ACET-GEOM-PIXEL-UNIT)
+= 0.01028
+? (ACET-GEOM-ZOOM-FOR-SELECT (QUOTE ((1.0 1.0 0.0) (2.0 2.0 0.0))))
+= nil
+? (ACET-GEOM-ZOOM-FOR-SELECT (QUOTE ((1.0 1.0 0.0) (200.0 20.0 0.0))))
+= ((-4.82913 -33.8653 0.0) (200.02 53.6672 0.0))
+? (ACET-GEOM-ZOOM-FOR-SELECT (QUOTE ((100.0 100.0 0.0) (200.0 120.0 0.0))))
+= ((-43.0594 -0.2 0.0) (238.25 120.004 0.0))
+? (ACET-GEOM-ZOOM-FOR-SELECT (QUOTE ((-50.0 1.0 0.0))))
+= ((-50.0206 -9.85518 0.0) (14.8291 17.8552 0.0))
+? (ACET-GEOM-ZOOM-FOR-SELECT nil)
+= nil
+? (LIST (GETVAR "VIEWCTR") (GETVAR "VIEWSIZE"))
+= ((5.0 4.0 0.0) 8.4)
+? (ACET-SS-ZOOM-EXTENTS nil)
+= ERROR type d'argument incorrect: lselsetp nil
+? (ACET-SS-ZOOM-EXTENTS (SST (LIST PT)))
+= nil
+? (LIST (GETVAR "VIEWCTR") (GETVAR "VIEWSIZE"))
+= ((5.0 4.0 0.0) 8.4)
+? (PROGN (COMMAND "_.UCS" "_O" (QUOTE (5.0 0.0 0.0))) (ACET-SS-ZOOM-EXTENTS (SST (LIST LI))))
+= ((-5.25 -0.125 0.0) (5.25 5.125 0.0))
+? (ACET-GEOM-VIEW-POINTS)
+= ((-6.14321 -0.125 0.0) (6.14321 5.125 0.0))
+? (PROGN (COMMAND "_.UCS" "_W") (acet-var-setvar "XVAR" "val" 1))
+= T
+? (acet-var-setvar "XV2" (QUOTE (1 2.5 "a")) 1)
+= ERROR Demande ADS erronée
+? (acet-var-getvar "XV2" 1)
+= nil
+? (acet-var-setvar "XV3" 2.5 1)
+= T
+? (acet-var-getvar "XV3" 1)
+= 2.5
+? (acet-var-getvar "xvar" 1)
+= "val"
+? (acet-var-setvar "XVAR" nil 1)
+= ERROR Demande ADS erronée
+? (acet-var-getvar "XVAR" 1)
+= "val"
+? (ACET-SETVAR (QUOTE ("XA1" "one" 1 "XA2" 2 1)))
+= nil
+? (ACET-GETVAR (QUOTE ("XA1" 1 "XA2" 1)))
+= "one"
+? (ACET-GETVAR (QUOTE ("XA1" 1)))
+= "one"
+? (ACET-GETVAR (QUOTE ("XNONE" 1)))
+= nil
+? (acet-var-getvar "XA1" 1)
+= "one"
+? (ACET-SETVAR (QUOTE ("XA3" "three" 1)))
+= nil
+? (ACET-GETVAR (QUOTE ("XA3" 1)))
+= "three"
+? (ACET-DICT-NAME-LIST (NAMEDOBJDICT))
+= ("ACAD_CIP_PREVIOUS_PRODUCT_INFO" "ACAD_COLOR" "ACAD_DETAILVIEWSTYLE" "ACAD_GROUP" "ACAD_LAYOUT" "ACAD_MATERIAL" "ACAD_MLEADERSTYLE" "ACAD_MLINESTYLE" "ACAD_PLOTSETTINGS" "ACAD_PLOTSTYLENAME" "ACAD_SCALELIST" "ACAD_SECTIONVIEWSTYLE" "ACAD_TABLESTYLE" "ACAD_VISUALSTYLE" "AcDbVariableDictionary" "BNS_VARIABLES")
+? (MAPCAR (QUOTE (LAMBDA (D) (LIST D (ACET-DICT-NAME-LIST D)))) (VL-REMOVE-IF-NOT (QUOTE (LAMBDA (N) (WCMATCH (STRCASE N) "*ACET*,*EXPRESS*,*VARIABLE*,*BRICS*,*BCAD*"))) (ACET-DICT-NAME-LIST (NAMEDOBJDICT))))
+= (("AcDbVariableDictionary" ("CANNOSCALE" "CENTEREXE" "CENTERLTYPEFILE" "CMLEADERSTYLE" "CTABLESTYLE" "CVIEWDETAILSTYLE" "CVIEWSECTIONSTYLE" "DIMASSOC" "HIDETEXT" "LAYEREVAL" "LAYERNOTIFY")) ("BNS_VARIABLES" ("XA1" "XA3" "XV3" "XVAR")))
+? (CDR (ASSOC 62 (PROGN (ENTMOD (APPEND (ENTGET LI) (QUOTE ((420 . 65535))))) (ENTGET LI))))
+= 4
+? (CDR (ASSOC 420 (ENTGET LI)))
+= 65535
+? (PROGN (ENTMOD (SUBST (QUOTE (62 . 1)) (ASSOC 62 (ENTGET LI)) (ENTGET LI))) (VL-REMOVE-IF-NOT (QUOTE (LAMBDA (P) (MEMBER (CAR P) (QUOTE (62 420))))) (ENTGET LI)))
+= ((62 . 4) (420 . 65535))
+? (PROGN (ENTMOD (VL-REMOVE (ASSOC 420 (ENTGET LI)) (ENTGET LI))) (VL-REMOVE-IF-NOT (QUOTE (LAMBDA (P) (MEMBER (CAR P) (QUOTE (62 420))))) (ENTGET LI)))
+= ((62 . 4))
+? (PROGN (ENTMOD (LIST (CONS -1 LI) (QUOTE (62 . 5)))) (VL-REMOVE-IF-NOT (QUOTE (LAMBDA (P) (MEMBER (CAR P) (QUOTE (62 420))))) (ENTGET LI)))
+= ((62 . 5))
+? (PROGN (ENTMAKE (QUOTE ((0 . "LINE") (62 . 1) (420 . 65280) (10 0.0 0.0 0.0) (11 1.0 1.0 0.0)))) (VL-REMOVE-IF-NOT (QUOTE (LAMBDA (P) (MEMBER (CAR P) (QUOTE (62 420))))) (ENTGET (ENTLAST))))
+= ((62 . 3) (420 . 65280))
+? (PROGN (ENTMAKE (QUOTE ((0 . "LINE") (420 . 65280) (62 . 1) (10 0.0 0.0 0.0) (11 1.0 1.0 0.0)))) (VL-REMOVE-IF-NOT (QUOTE (LAMBDA (P) (MEMBER (CAR P) (QUOTE (62 420))))) (ENTGET (ENTLAST))))
+= ((62 . 1))
+? (SETQ XN (ACET-BLOCK-MAKE-ANON (SST (LIST AR RC)) nil))
+= "*U3"
+? (LIST (ENTGET AR) (ENTGET RC))
+= (((-1 . AR) (0 . "ARC") (330 . "<BLOCK_RECORD>") (5 . "2B8") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbCircle") (10 20.0 0.0 0.0) (40 . 4.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 1.5708)) ((-1 . RC) (0 . "CIRCLE") (330 . "<BLOCK_RECORD>") (5 . "2CE") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbCircle") (10 1.0 2.0 3.0) (40 . 1.0) (210 1.0 0.0 0.0)))
+? (SETQ XL (ENTLAST))
+= "<LINE>"
+? (ENTGET (TBLOBJNAME "BLOCK" XN))
+= ((-1 . "<BLOCK>") (0 . "BLOCK") (330 . "<BLOCK_RECORD>") (5 . "2DD") (100 . "AcDbEntity") (67 . 0) (8 . "0") (100 . "AcDbBlockBegin") (70 . 1) (10 0.0 0.0 0.0) (-2 . "<ARC>") (2 . "*U3") (1 . "*T999"))
+? (ENTGET (CDR (ASSOC -2 (TBLSEARCH "BLOCK" XN))))
+= ((-1 . "<ARC>") (0 . "ARC") (330 . "<BLOCK_RECORD>") (5 . "2DE") (100 . "AcDbEntity") (67 . 0) (8 . "0") (100 . "AcDbCircle") (10 20.0 0.0 0.0) (40 . 4.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 1.5708))
+? (TBLSEARCH "BLOCK" XN)
+= ((0 . "BLOCK") (2 . "*U3") (70 . 1) (4 . "") (10 0.0 0.0 0.0) (-2 . "<ARC>"))
+? (ACET-BLOCK-PURGE XN)
+= T
+? (TBLSEARCH "BLOCK" XN)
+= nil
+? (PROGN (ACET-GROUP-MAKE-ANON (LIST LI CI) "dd") (ENTGET (ACET-DICT-ENAME "ACAD_GROUP" "*A1")))
+= ((-1 . "<GROUP>") (0 . "GROUP") (5 . "2E1") (102 . "{ACAD_REACTORS") (330 . "<DICTIONARY>") (102 . "}") (330 . "<DICTIONARY>") (100 . "AcDbGroup") (300 . "dd") (70 . 1) (71 . 1) (340 . LI) (340 . CI))
+? (PROGN (ENTMAKE (QUOTE ((0 . "LAYER") (100 . "AcDbSymbolTableRecord") (100 . "AcDbLayerTableRecord") (2 . "XZ") (70 . 0) (62 . 1) (6 . "Continuous")))) (ACET-TABLE-PURGE "layer" "XZ" nil) (TBLSEARCH "LAYER" "XZ"))
+= nil
+? (PROGN (ACET-TABLE-PURGE "layer" "XA" T) (TBLSEARCH "LAYER" "XA"))
+= ((0 . "LAYER") (2 . "XA") (70 . 0) (62 . 3) (6 . "Continuous"))
+? (ACET-TABLE-PURGE "nosuch" "XA" T)
+= T
+? (ACET-LAYER-UNLOCK-ALL)
+= "XL"
+? (CDR (ASSOC 70 (TBLSEARCH "LAYER" "XL")))
+= 0
+? (ACET-TJUST (SST (LIST TX TM)) "ALIGNED")
+= ERROR groupe DXF incorrect: (72 . "ALIGNED")
+? (MAPCAR (QUOTE (LAMBDA (C) (ASSOC C (ENTGET TX)))) (QUOTE (10 11 72 73)))
+= ((10 1.0 2.0 0.0) (11 0.0 0.0 0.0) (72 . 0) (73 . 0))
+? (ACET-TJUST (SST (LIST TX)) "nosuch")
+= ERROR groupe DXF incorrect: (72 . "NOSUCH")
+? (ACET-TJUST (SST (LIST MT)) "BR")
+= 1
+? (MAPCAR (QUOTE (LAMBDA (C) (ASSOC C (ENTGET MT)))) (QUOTE (10 71)))
+= ((10 4.70839 18.7295 0.0) (71 . 9))
+? (ACET-TJUST (SST (LIST MT)) "MIDDLE")
+= 1
+? (MAPCAR (QUOTE (LAMBDA (C) (ASSOC C (ENTGET MT)))) (QUOTE (10 71)))
+= ((10 0.0 20.0 0.0) (71 . 5))
+? (MAPCAR (QUOTE ACET-GEOM-OBJECT-FUZ) (LIST LI CI AR PL P3 TX PT I0))
+= (0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0)
+? (PROGN (SETVAR "TILEMODE" 0) (ENTMAKE (QUOTE ((0 . "VIEWPORT") (100 . "AcDbEntity") (67 . 1) (8 . "0") (100 . "AcDbViewport") (10 5.0 5.0 0.0) (40 . 4.0) (41 . 3.0) (68 . 2) (69 . 2) (90 . 0) (12 0.0 0.0) (16 0.0 0.0 1.0) (17 0.0 0.0 0.0) (45 . 3.0)))) (SETQ VP nil VS (SSGET "_X" (QUOTE ((0 . "VIEWPORT"))))) (SETQ I0X 0) (REPEAT (SSLENGTH VS) (IF (/= 1 (CDR (ASSOC 69 (ENTGET (SSNAME VS I0X))))) (SETQ VP (SSNAME VS I0X))) (SETQ I0X (1+ I0X))) (SSLENGTH VS))
+= 2
+? (CDR (ASSOC 69 (ENTGET VP)))
+= 2
+? (ACET-VIEWPORT-FROZEN-LAYER-LIST VP)
+= nil
+? (PROGN (COMMAND "_.VPLAYER" "_F" "XL,XO" "_A" "") (ACET-VIEWPORT-FROZEN-LAYER-LIST VP))
+= ("XL" "XO")
+? (ACET-VIEWPORT-FROZEN-LAYER-LIST (ACET-CURRENTVIEWPORT-ENAME))
+= ("XL" "XO")
+? (ACET-VIEWPORT-FROZEN-LAYER-LIST LI)
+= nil
+? (CDR (ASSOC 90 (ENTGET VP)))
+= 819808
+? (= VP (ACET-VIEWPORT-LOCK-SET VP T))
+= nil
+? (CDR (ASSOC 90 (ENTGET VP)))
+= 819808
+? (ACET-VIEWPORT-LOCK-SET VP T)
+= nil
+? (= VP (ACET-VIEWPORT-LOCK-SET VP nil))
+= nil
+? (ACET-VIEWPORT-LOCK-SET VP nil)
+= nil
+? (CDR (ASSOC 90 (ENTGET VP)))
+= 819808
+? (ACET-VIEWPORT-LOCK-SET LI T)
+= nil
+? (CDR (ASSOC 69 (ENTGET (ACET-CURRENTVIEWPORT-ENAME))))
+= 1
+? (ACET-VIEWPORT-NEXT-PICKABLE)
+= nil
+? (GETVAR "CVPORT")
+= 1
+? (PROGN (SETVAR "TILEMODE" 1) (ACET-VIEWPORT-NEXT-PICKABLE))
+= ERROR paramètre de la variable AutoCAD rejeté: "TILEMODE" 1
+? (ACET-SET-CMDECHO nil)
+= ERROR paramètre de la variable AutoCAD rejeté: "cmdecho" nil
+? (GETVAR "CMDECHO")
+= 0
+? (ACET-SET-CMDECHO T)
+= ERROR paramètre de la variable AutoCAD rejeté: "cmdecho" T
+? (GETVAR "CMDECHO")
+= 0
+? (PROGN (SETQ XM (ACET-TEXT2MTEXT TX)) (LIST (ENTGET TX) (IF (= (QUOTE ENAME) (TYPE XM)) (ENTGET XM) XM)))
+= ERROR no function definition: ACET-TEXT2MTEXT
+? (PROGN (SETQ XM (ACET-TEXT2MTEXT TM)) (IF (= (QUOTE ENAME) (TYPE XM)) (ENTGET XM) XM))
+= ERROR no function definition: ACET-TEXT2MTEXT
+? (ACET-TEXT2MTEXT LI)
+= ERROR no function definition: ACET-TEXT2MTEXT

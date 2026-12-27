@@ -1,0 +1,42 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: probe-file-of-a-vanishing-file — an error for a file that another program deletes
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: bug
+#+BRANCH: -
+
+* What happened
+
+PROTOCOL-DETACH-SERVE-RESUME-HOSTED-NO-REST failed once (full verify of 2.6.58):
+
+#+begin_example
+The value NIL is not of type (OR STRING PATHNAME ...) when binding SB-IMPL::THING
+#+end_example
+
+* Cause
+
+=probe-file= of SBCL first calls stat(2), then realpath(3). When another program deletes
+the file between the two, realpath gives nothing, and SBCL (2.5.2 here) goes on with NIL as
+a file name. A thread that creates and deletes a file, while another one calls
+=probe-file= on it for 15 seconds: 1.7 million calls, 124465 errors. CCL is not concerned.
+
+So these could fail, rarely:
+
+- =findfile=, =load=, =vl-file-size=, =vl-file-copy=, =vl-file-rename=, =open= of an AutoLISP program that waits
+  for another program with files;
+- alfe, which waits for the CAD with files.
+
+* Correction (2.6.60)
+
+=present-file= (=autolisp-runtime/source/pathname-mapping.lisp=) returns NIL for a file that
+goes away meanwhile. It replaces =probe-file= in these places. The test
+PRESENT-FILE-OF-A-FILE-BEING-DELETED creates and deletes a file during half a second.
+
+* The same on Windows
+
+=test:alfe:windows= failed in !661 in
+CLAUTOLISP-ACTION-HOOKS-RUN-IN-ONE-RUN-IN-BOTH-VARIANTS: "the file is used by another
+process", when alfe opened a marker of =--front-end-action-boundaries= that clautolisp had just
+renamed. Another program, such as a virus scanner, had it open for an instant.
+Reading and renaming these markers is now tried again for 2 seconds. alfe already did this
+for the files of its protocol with a CAD.

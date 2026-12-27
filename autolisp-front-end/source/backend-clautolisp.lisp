@@ -110,12 +110,9 @@
 (defun resolve-clautolisp-dialect (dialect-keyword)
   "Map an alfe dialect keyword (any --dialect name; see --list-dialects)
 to a clautolisp.autolisp-reader dialect descriptor, delegating to the
-reader's single-source-of-truth registry. NIL means the strict default.
-Unlike before, :clautolisp resolves to the real clautolisp dialect (not
-strict) so `--clautolisp --dialect clautolisp` enables clautolisp
-extensions; the strict DEFAULT for the --clautolisp backend is supplied
-upstream by EFFECTIVE-DIALECT, not by collapsing the keyword here."
-  (or (find-autolisp-dialect (or dialect-keyword :strict))
+reader's single-source-of-truth registry. NIL means the default, clautolisp.
+The default for the --clautolisp backend is that of the --dialect option."
+  (or (find-autolisp-dialect (or dialect-keyword :clautolisp))
       (error 'backend-bootstrap-error
              :backend :clautolisp
              :code :unknown-dialect
@@ -133,9 +130,7 @@ variant (ALFE.CLI:RESOLVE-BACKEND arranges that). Honoured for the
 --clautolisp backend only; under --autocad / --bricscad the real CAD is the
 host and --host is ignored."
   (case host-keyword
-    ;; cador opens the seeded startup document (the standard skeleton a DWG
-    ;; round trip needs); only nihil starts empty.
-    ((nil :cador) (make-cador :seed-drawing-p t))
+    ((nil :cador) (make-cador))
     (:nihil       *nihil*)
     (:cadtui
      (error 'backend-bootstrap-error
@@ -533,11 +528,8 @@ resolved at START-ENGINE time."
   ;; The -Ereplacement-out family the user gave, as the child's argv fragment
   ;; (encoding-replacement-character-option); NIL when none.
   (encoding-replacement-arguments nil)
-  ;; The --portability-warning-mode the user gave, as the child's argv fragment
-  ;; (--portability-warning-mode warn|error); NIL when none. The child also takes
-  ;; it from the shared --front-end-bindings; this keeps a bare invocation
-  ;; self-contained (section-7 slice 2b).
-  (portability-warning-mode-arguments nil)
+  ;; --portability-warning-mode (:warn / :error), NIL when not given.
+  (portability-warning-mode nil)
   ;; The user's --dribble / --dribble-interactors request, forwarded to
   ;; the spawned engine, which records its OWN REPL (alfe-dribble.issue).
   ;; T = the engine's default timestamped file, a string = that file.
@@ -688,6 +680,9 @@ SHUTDOWN."
            ;; been invoked directly, plus alfe-specific slots like
            ;; *AUTOLISP-MODE* / *AUTOLISP-DRAWING* / etc.
            (when cli-options
+             (clautolisp.autolisp-runtime:set-portability-warning-mode
+              context
+              (clautolisp.autolisp-cli:cli-options-portability-warning-mode cli-options))
              (clautolisp.autolisp-cli:install-transmit-variables
               context (direct-transmit-bindings cli-options version-text)))
            ;; Effective default source-file encoding precedence:
@@ -758,9 +753,9 @@ SHUTDOWN."
                               (when cli-options
                                 (clautolisp.autolisp-cli:encoding-replacement-option-arguments
                                  cli-options))
-                              :portability-warning-mode-arguments
+                              :portability-warning-mode
                               (when cli-options
-                                (clautolisp.autolisp-cli:portability-warning-mode-option-arguments
+                                (clautolisp.autolisp-cli:cli-options-portability-warning-mode
                                  cli-options))
                               :front-end-bindings
                               (when cli-options
@@ -784,10 +779,11 @@ SHUTDOWN."
   "Render the alfe dialect keyword as the string clautolisp-sbcl's CLI
 --dialect accepts (any name listed by --list-dialects). The downcased
 keyword name matches the reader's dialect registry, so :clautolisp ->
-\"clautolisp\", :autocad-2022 -> \"autocad-2022\", etc.; NIL -> strict."
+\"clautolisp\", :autocad-2022 -> \"autocad-2022\", etc.; NIL -> clautolisp,
+the default dialect."
   (if dialect-keyword
       (string-downcase (symbol-name dialect-keyword))
-      "strict"))
+      "clautolisp"))
 
 (defun %dribble-interactors-cli-value (interactors)
   "The --dribble-interactors value to forward for INTERACTORS (the parsed
@@ -824,7 +820,7 @@ engine: NIL when none was asked for, `--dribble' for the engine's default file,
                                 dribble dribble-interactors dwg dcl
                                 front-end-bindings
                                 encoding-replacement-arguments
-                                portability-warning-mode-arguments
+                                portability-warning-mode
                                 debugger-arguments debugger-session-p
                                 request-timeout)
   ;; The Phase 1 subprocess variant defers the actual fork to
@@ -868,7 +864,7 @@ engine: NIL when none was asked for, `--dribble' for the engine's default file,
                     :dcl dcl
                     :front-end-bindings front-end-bindings
                     :encoding-replacement-arguments encoding-replacement-arguments
-                    :portability-warning-mode-arguments portability-warning-mode-arguments
+                    :portability-warning-mode portability-warning-mode
                     :debugger-arguments debugger-arguments
                     :debugger-session-p debugger-session-p
                     :request-timeout request-timeout)))
@@ -1042,41 +1038,62 @@ runs RUN-ACTIONS plain, with no debugger, as before."
   (+ (get-internal-real-time)
      (round (* seconds internal-time-units-per-second))))
 
+(defvar *action-deadline-interrupt* 'bt:interrupt-thread
+  "The function the deadline timer calls, with the evaluating thread and a
+function, to interrupt it (a test replaces it to lose an interruption).")
+
+(defparameter *action-deadline-reinterrupt-interval* 0.5
+  "Seconds between two interruptions of an action that has not unwound yet.")
+
 (defun %call-with-action-deadline (seconds thunk on-timeout)
   "Call THUNK and return its values; SECONDS non-NIL: when THUNK has not
 returned SECONDS later, unwind it -- a timer thread interrupts this one -- and
 return the values of ON-TIMEOUT instead. A deadline that passes as THUNK
-returns is ignored: the interruption only unwinds while THUNK runs."
+returns is ignored: the interruption only unwinds while THUNK runs.
+
+An interruption can be lost or deferred (CCL drops one its kernel fails to
+deliver, and defers one that lands where interrupts are off): the timer sends
+it again every *ACTION-DEADLINE-REINTERRUPT-INTERVAL* seconds until THUNK has
+unwound. The interrupting function disarms itself before it throws, so
+however many arrive, THUNK is unwound once, and none throws once this
+function has returned."
   (if (null seconds)
       (funcall thunk)
       (let* ((thread (bt:current-thread))
              (tag (list :action-deadline))
              (lock (bt:make-lock "alfe action deadline"))
-             (done nil)
+             (finished nil)
              (armed t)
-             (deadline (%deadline-after seconds)))
-        (bt:make-thread
-         (lambda ()
-           (loop
-             (when (bt:with-lock-held (lock) done)
-               (return))
-             (when (>= (get-internal-real-time) deadline)
-               (bt:with-lock-held (lock)
-                 (unless done
-                   (setf done :fired)
-                   (bt:interrupt-thread thread
-                                        (lambda ()
-                                          ;; runs in THREAD: unwinds only
-                                          ;; while THUNK is still running
-                                          (when armed (throw tag tag))))))
-               (return))
-             (sleep 0.05)))
-         :name "alfe action deadline")
+             (deadline (%deadline-after seconds))
+             (unwind (lambda ()
+                       ;; runs in THREAD: unwinds only while THUNK is still
+                       ;; running, and only once
+                       (when armed
+                         (setf armed nil)
+                         (throw tag tag)))))
+        (flet ((finishedp () (bt:with-lock-held (lock) finished)))
+          (bt:make-thread
+           (lambda ()
+             (loop
+               (when (finishedp) (return))
+               (when (>= (get-internal-real-time) deadline) (return))
+               (sleep 0.05))
+             ;; Never interrupt while holding LOCK: the unwinding thread
+             ;; takes it.
+             (loop
+               (when (finishedp) (return))
+               (ignore-errors (funcall *action-deadline-interrupt* thread unwind))
+               (sleep *action-deadline-reinterrupt-interval*)))
+           :name "alfe action deadline"
+           :initial-bindings
+           `((*action-deadline-interrupt* . ',*action-deadline-interrupt*)
+             (*action-deadline-reinterrupt-interval*
+              . ',*action-deadline-reinterrupt-interval*))))
         (let ((result (catch tag
                         (unwind-protect (multiple-value-list (funcall thunk))
                           (setf armed nil)
                           (bt:with-lock-held (lock)
-                            (unless done (setf done t)))))))
+                            (setf finished t))))))
           (if (eq result tag)
               (funcall on-timeout)
               (values-list result))))))
@@ -1413,6 +1430,12 @@ write cp1252 into a pipe alfe read as UTF-8."
   "--dialect NAME for the child (--dialect / --strict / --lax)."
   (list "--dialect" (dialect-cli-name (session-dialect session))))
 
+(defun %forward-portability-warning-mode (session)
+  "--portability-warning-mode MODE for the child, when the user gave one."
+  (let ((mode (clautolisp-subprocess-session-portability-warning-mode session)))
+    (when mode
+      (list "--portability-warning-mode" (string-downcase (symbol-name mode))))))
+
 (defun %forward-host (session)
   "--host NAME for the child: clautolisp's three hosts by their own names
 (cador, cadtui, nihil); alfe hands the choice over unchanged."
@@ -1424,12 +1447,6 @@ write cp1252 into a pipe alfe read as UTF-8."
 -Ereplacement-in for the child, those the user gave
 (encoding-replacement-character-option, encoding-replacement-in-option)."
   (clautolisp-subprocess-session-encoding-replacement-arguments session))
-
-(defun %forward-portability-warning-mode (session)
-  "--portability-warning-mode warn|error for the child, when the user gave it
-(section-7 slice 2b). The child also takes it from the shared --front-end-bindings
-global *AUTOLISP-PORTABILITY-WARNING-MODE*; this keeps the argv self-contained."
-  (clautolisp-subprocess-session-portability-warning-mode-arguments session))
 
 (defun %forward-dwg (session)
   "--dwg FILE for the child, when a drawing was asked for."
@@ -1614,7 +1631,7 @@ is :TIMED-OUT."
     (loop
       (let ((marker (clautolisp.autolisp-cli:action-boundary-pathname
                      directory index phase)))
-        (cond ((probe-file marker)
+        (cond ((clautolisp.pathname-mapping:present-file marker)
                (funcall on-boundary
                         (clautolisp.autolisp-cli:read-action-boundary marker))
                (clautolisp.autolisp-cli:acknowledge-action-boundary

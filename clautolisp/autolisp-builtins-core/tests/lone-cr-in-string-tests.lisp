@@ -17,7 +17,7 @@
   (clautolisp.autolisp-runtime:set-runtime-session-dialect
    (clautolisp.autolisp-runtime:evaluation-context-session
     (clautolisp.autolisp-runtime:current-evaluation-context))
-   (clautolisp.autolisp-reader:find-autolisp-dialect name)))
+   (%test-dialect name)))
 
 (defun %lone-cr-load (dialect separator)
   "LOAD a file whose last form is the string \"ab<SEPARATOR>cd\" under
@@ -31,14 +31,7 @@ DIALECT. => (values STRING-VALUE WARNING-TEXT)."
            (with-open-file (stream path :direction :output :if-exists :supersede
                                         :element-type 'character)
              (format stream "\"ab~Acd\"~C" separator #\Newline))
-           ;; A lone CR in a string literal is a common-operator divergence
-           ;; (AutoCAD keeps CR, BricsCAD folds to LF): every dialect but --lax
-           ;; warns. This documents the per-dialect VALUE and whether it warns, so
-           ;; keep the advisory advisory -- under --strict, whose default mode is
-           ;; :error since the section-7 rework (clautolisp 2.5.324), the lone CR
-           ;; would otherwise escalate instead of yielding its (CR-kept) value.
            (let* ((*error-output* (make-string-output-stream))
-                  (clautolisp.autolisp-runtime:*portability-advisory-only* t)
                   (value (clautolisp.autolisp-runtime:autolisp-load-file-in-context
                           path
                           (clautolisp.autolisp-runtime:current-evaluation-context))))
@@ -47,6 +40,7 @@ DIALECT. => (values STRING-VALUE WARNING-TEXT)."
       (when (probe-file path) (delete-file path)))))
 
 (test load-lone-cr-in-string-per-dialect
+  (with-strict-warnings
   (dolist (case '(("strict"       #\Return  t)
                   ("autocad-2026" #\Return  t)
                   ("autocad-2022" #\Return  t)
@@ -63,7 +57,7 @@ DIALECT. => (values STRING-VALUE WARNING-TEXT)."
             (is (search "[lone-cr-in-string]" warning)
                 "~A: LOAD should warn, got ~S" dialect warning)
             (is (zerop (length warning))
-                "~A: LOAD should be silent, got ~S" dialect warning))))))
+                "~A: LOAD should be silent, got ~S" dialect warning)))))))
 
 (test load-crlf-in-string-is-a-line-feed-and-silent
   (dolist (dialect '("strict" "autocad-2026" "bricscad-v26" "clautolisp" "lax"))

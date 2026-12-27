@@ -79,66 +79,7 @@
          :invalid-sysvar-value
          "Sysvar ~A expects a 2-D or 3-D point list, got ~S."
          cell-name value))))
-    ;; Surface/storage split (deferred-cador-colour-sysvar-string-surface):
-    ;; the colour sysvars (CECOLOR, INTERFERECOLOR) and the char sysvar
-    ;; DIMDSEP are documented :STRING on the getvar/setvar surface but stored
-    ;; as the integer the DXF header carries (an ACI under group 62, an ASCII
-    ;; code under group 70). These kinds parse the vendor string surface on
-    ;; setvar and keep the integer storage.
-    ((:colour)    (%coerce-colour-sysvar-value value cell-name))
-    ((:char-code) (%coerce-char-code-sysvar-value value cell-name))
     (t value)))
-
-(defun %colour-aci-in-range (n name value)
-  "N, when it is a valid AutoCAD Color Index (0 BYBLOCK .. 256 BYLAYER);
-otherwise :invalid-sysvar-value."
-  (if (and (integerp n) (<= 0 n 256))
-      n
-      (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-       :invalid-sysvar-value
-       "Sysvar ~A expects a colour (0..256, \"BYLAYER\" or \"BYBLOCK\"), got ~S."
-       name value)))
-
-(defun %parse-colour-string (s name value)
-  "Parse a colour-sysvar string surface to its stored ACI integer:
-\"BYLAYER\" -> 256, \"BYBLOCK\" -> 0, and a decimal \"0\"..\"256\" to itself."
-  (let ((trimmed (string-trim '(#\Space #\Tab) s)))
-    (cond
-      ((string-equal trimmed "BYLAYER") 256)
-      ((string-equal trimmed "BYBLOCK") 0)
-      ;; SPEC-UNCERTAIN: a truecolor "RGB:r,g,b" string, and colour-book /
-      ;; colour-name strings ("red"), are a documented setvar surface this
-      ;; ACI-only storage cannot hold; they are refused for now rather than
-      ;; silently mapped (deferred-cador-colour-sysvar-string-surface).
-      (t (let ((n (ignore-errors (parse-integer trimmed))))
-           (%colour-aci-in-range n name value))))))
-
-(defun %coerce-colour-sysvar-value (value name)
-  "Coerce a colour-sysvar VALUE to its stored ACI integer. Accepts the
-vendor string surface (\"BYLAYER\" / \"BYBLOCK\" / a decimal) and, leniently,
-an integer in range."
-  (let ((s (cador-string-of value)))
-    (cond
-      (s (%parse-colour-string s name value))
-      ((integerp value) (%colour-aci-in-range value name value))
-      ((numberp value)  (%colour-aci-in-range (truncate value) name value))
-      (t (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-          :invalid-sysvar-value
-          "Sysvar ~A expects a colour (0..256, \"BYLAYER\" or \"BYBLOCK\"), got ~S."
-          name value)))))
-
-(defun %coerce-char-code-sysvar-value (value name)
-  "Coerce a char-code sysvar VALUE (DIMDSEP) to its stored ASCII code: a
-one-character string to its CHAR-CODE, an integer to itself."
-  (let ((s (cador-string-of value)))
-    (cond
-      ((and s (= (length s) 1)) (char-code (char s 0)))
-      ((integerp value) value)
-      ((numberp value)  (truncate value))
-      (t (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-          :invalid-sysvar-value
-          "Sysvar ~A expects a one-character string, got ~S."
-          name value)))))
 
 ;;; --- SETVAR validation, as the products measure it ------------------
 ;;;
@@ -177,8 +118,11 @@ one-character string to its CHAR-CODE, an integer to itself."
 ;;; measured *SYSVAR-16-BIT-INTEGERS*, else 32; WARNINGMESSAGES is 64-bit
 ;;; on macOS. Every stored value that differs from the one given draws
 ;;; [setvar-readback-differs].
-;;; SPEC-UNCERTAIN: an unranged :INTEGER variable is taken as 32-bit; AUNITS
-;;;   and MAXSORT, typed :INTEGER, measured 16-bit, so others may be too.
+;;; Every integer variable that is saved in the drawing takes at most 16 bits on
+;;; both products, and most have a range that is not documented
+;;; (probe-integer-variables.lsp, 2026-12-25). A few take any 16-bit integer and
+;;; keep 0 or 1 of it: *SYSVAR-SWITCHES*. SETVAR returns the value given.
+;;; SPEC-UNCERTAIN: another unranged :INTEGER variable is taken as 32-bit.
 ;;;   HPMAXLINES ignores every SETVAR on V25, V26 and V27 (not modelled).
 
 (defvar *sysvar-range-table* nil
@@ -203,6 +147,17 @@ hash tables.")
   "NAME's (LO HI) under the product's rules, or NIL."
   (let ((tables (%sysvar-range-tables)))
     (values (gethash name (if bricscad-p (cdr tables) (car tables))))))
+
+(defun %sysvar-switch-value (name bricscad-p n)
+  "What NAME keeps of the integer N: 0 or 1 for a switch of the product, else N."
+  (let ((entry (find-if (lambda (entry)
+                          (and (string-equal name (first entry))
+                               (eq (second entry) (if bricscad-p :bricscad :autocad))))
+                        *sysvar-switches*)))
+    (case (third entry)
+      (:any (if (eql n 0) 0 1))
+      (:one (if (eql n 1) 1 0))
+      (t n))))
 
 (defun %wrap-16 (n)
   "N as a signed 16-bit integer (BricsCAD's SETVAR: 70000 -> 4464)."
@@ -281,7 +236,7 @@ leaving the product's ERRNO (see the table above)."
               (unless (= n given)
                 (clautolisp.autolisp-runtime:emit-setvar-readback-warning
                  name value n width)))))
-         n))
+         (%sysvar-switch-value name bricscad n)))
       ((:real)
        (if (realp value)
            (coerce value 'double-float)
@@ -298,15 +253,8 @@ leaving the product's ERRNO (see the table above)."
              (if bricscad
                  (subseq point 0 2)
                  (%setvar-refuse 0 name value))
-             point)))
-      ;; The surface/storage split kinds parse their vendor string surface to
-      ;; the integer the cell stores (ACI under group 62 / ASCII code under
-      ;; group 70), so SETVAR keeps the integer storage the DXF writer needs.
-      ;; SPEC-UNCERTAIN: the ERRNO a vendor leaves when it refuses a bad
-      ;; colour / char string is not measured; coercion signals the generic
-      ;; :invalid-sysvar-value (deferred-cador-colour-sysvar-string-surface).
-      ((:colour)    (%coerce-colour-sysvar-value value name))
-      ((:char-code) (%coerce-char-code-sysvar-value value name))
+             ;; a point of two numbers is at the height 0
+             (if (string-equal name "LASTPOINT") (list (first point) (second point) (or (third point) 0.0d0)) point))))
       (t value))))
 
 (defun present-sysvar-value (kind raw)
@@ -315,82 +263,7 @@ autolisp-string wrapper, others are returned as-is."
   (case kind
     ((:string)
      (clautolisp.autolisp-runtime:make-autolisp-string raw))
-    ((:colour)
-     (clautolisp.autolisp-runtime:make-autolisp-string (%colour-aci->string raw)))
-    ((:char-code)
-     (clautolisp.autolisp-runtime:make-autolisp-string (%char-code->surface-string raw)))
     (t raw)))
-
-(defun %colour-aci->string (raw)
-  "The colour-sysvar getvar surface string of a stored ACI integer:
-256 -> \"BYLAYER\", 0 -> \"BYBLOCK\", 1..255 -> the decimal string."
-  (cond
-    ((eql raw 256) "BYLAYER")
-    ((eql raw 0) "BYBLOCK")
-    ((integerp raw) (format nil "~D" raw))
-    ((stringp raw) raw)
-    (t (format nil "~A" raw))))
-
-(defun %char-code->surface-string (raw)
-  "The char-code sysvar (DIMDSEP) getvar surface: the one-character string
-of a stored ASCII code."
-  (cond
-    ((and (integerp raw) (<= 0 raw char-code-limit)) (string (code-char raw)))
-    ((stringp raw) raw)
-    (t (format nil "~A" raw))))
-
-;;; --- Surface-kind reconciliation ----------------------------------
-;;;
-;;; deferred-cador-colour-sysvar-string-surface. On a seeded product host
-;;; (make-cador :seed-drawing-p t) the DXF template header seeds a handful
-;;; of sysvar cells with a :KIND taken from their DXF storage group code --
-;;; e.g. CECOLOR / INTERFERECOLOR through group 62, DIMDSEP through group 70,
-;;; all integers -- while the generated catalogue (the vendor-documented
-;;; getvar/setvar surface) types them :STRING. populate-default-sysvars fills
-;;; gaps only, so the catalogue surface kind never reaches those cells. This
-;;; pass runs after seeding + population and brings each cell's :KIND to its
-;;; surface type: the colour sysvars gain the :COLOUR surface and DIMDSEP the
-;;; :CHAR-CODE surface (both keep the integer STORAGE the DXF writer uses),
-;;; and the purely numeric mismatches (3DDWFPREC, CMLJUST, SPLINETYPE,
-;;; SURFTAB2, USERI1..5) adopt the catalogue kind.
-
-(defparameter *colour-surface-sysvars* '("CECOLOR" "INTERFERECOLOR")
-  "Sysvars whose getvar/setvar surface is a colour string (name or number)
-but whose storage is the ACI integer the DXF header carries under group 62.")
-
-(defparameter *char-code-surface-sysvars* '("DIMDSEP")
-  "Sysvars whose surface is a one-character string but whose storage is the
-ASCII code the DXF header carries under group 70.")
-
-(defun %retype-sysvar-cell (table name kind)
-  "Set the KIND of the sysvar cell NAME in TABLE and coerce its stored value
-into that kind's storage; leave the value untouched when it cannot coerce
-(best effort, as the dialect overlay does)."
-  (let ((cell (gethash name table)))
-    (when cell
-      (let ((coerced (ignore-errors
-                      (coerce-sysvar-value kind (sysvar-cell-value cell) name))))
-        (setf (sysvar-cell-kind cell) kind)
-        (when coerced (setf (sysvar-cell-value cell) coerced))))))
-
-(defun reconcile-sysvar-surface-kinds (host)
-  "Bring each sysvar cell's :KIND to the surface type the vendors document,
-where the DXF template header left it the storage group's integer. Called at
-the end of POPULATE-DEFAULT-SYSVARS, so it runs after both the startup
-drawing's header seeding and the catalogue gap-fill."
-  (let ((table (cador-sysvars host)))
-    (dolist (name *colour-surface-sysvars*)
-      (%retype-sysvar-cell table name :colour))
-    (dolist (name *char-code-surface-sysvars*)
-      (%retype-sysvar-cell table name :char-code))
-    (dolist (spec *full-sysvar-catalogue*)
-      (let ((name (first spec))
-            (kind (second spec)))
-        (unless (or (member name *colour-surface-sysvars* :test #'string=)
-                    (member name *char-code-surface-sysvars* :test #'string=))
-          (let ((cell (gethash name table)))
-            (when (and cell (not (eq (sysvar-cell-kind cell) kind)))
-              (%retype-sysvar-cell table name kind))))))))
 
 ;;; --- ERRNO bridge -------------------------------------------------
 ;;;
@@ -514,26 +387,20 @@ clock."
 ;;; documented bit 1), 0 otherwise.
 
 (defparameter *live-sysvar-names*
-  '("EXTMIN" "EXTMAX" "TDINDWG" "TDUSRTIMER" "LOGINNAME" "DWGPREFIX"
+  '("DIMANNO" "EXTMIN" "EXTMAX" "TDINDWG" "TDUSRTIMER" "LOGINNAME" "DWGPREFIX"
     "DWGNAME" "DWGTITLED" "DBMOD"
-    "CMDACTIVE" "LOCALE" "CVPORT" "LOGFILENAME" "UNDOCTL" "UNDOMARKS"))
+    "CMDACTIVE" "CMDNAMES" "LOCALE" "CVPORT" "CTAB" "LOGFILENAME" "UNDOCTL" "UNDOMARKS" "VPLAYEROVERRIDES"
+    "LIMMIN" "LIMMAX" "VIEWCTR" "VIEWSIZE"
+    "VIEWDIR" "TARGET" "VIEWTWIST" "LENSLENGTH" "FRONTZ" "BACKZ" "VIEWMODE"
+    "UCSORG" "UCSXDIR" "UCSYDIR" "UCSNAME" "WORLDUCS" "ELEVATION" "UCSVP"))
 
-(defvar *drawing-open-julian* (make-hash-table :test #'eq)
+(defvar *drawing-open-julian*
+  (or (clautolisp.autolisp-runtime:make-weak-key-eq-hash-table)
+      (make-hash-table :test 'eq))
   "Drawing -> the Julian date its session began (for TDINDWG / TDUSRTIMER).")
 
 (defun live-sysvar-name-p (string)
   (and (stringp string) (member string *live-sysvar-names* :test #'string-equal)))
-
-(defun %drawing-extents (host)
-  (let ((boxes (loop for e in (%selectable-entities host)
-                     for box = (ignore-errors (%entity-bounding-box host e))
-                     when box collect box)))
-    (if (null boxes)
-        (values (list 1d20 1d20 1d20) (list -1d20 -1d20 -1d20))
-        (values (loop for i below 3
-                      collect (%num (reduce #'min (mapcar (lambda (b) (or (nth i (first b)) 0)) boxes))))
-                (loop for i below 3
-                      collect (%num (reduce #'max (mapcar (lambda (b) (or (nth i (second b)) 0)) boxes))))))))
 
 (defun %locale-language-territory ()
   "\"fr_FR\" from the locale (LC_ALL, LC_MESSAGES, LANG), or NIL."
@@ -595,8 +462,10 @@ where the session cannot say."
         (drawing (cador-active-drawing host)))
     (flet ((stored () (sysvar-cell-value cell)))
       (cond
-        ((string-equal string "EXTMIN") (nth-value 0 (%drawing-extents host)))
-        ((string-equal string "EXTMAX") (nth-value 1 (%drawing-extents host)))
+        ((string-equal string "DIMANNO")
+         (if (funcall '%annotative-record-p host :dimstyle (%current-dimstyle-name host)) 1 0))
+        ((string-equal string "EXTMIN") (nth-value 0 (funcall '%drawing-extents host)))
+        ((string-equal string "EXTMAX") (nth-value 1 (funcall '%drawing-extents host)))
         ((member string '("TDINDWG" "TDUSRTIMER") :test #'string-equal)
          (let ((open (or (gethash drawing *drawing-open-julian*)
                          (setf (gethash drawing *drawing-open-julian*) now))))
@@ -611,7 +480,11 @@ where the session cannot say."
            (namestring (if path
                            (uiop:pathname-directory-pathname path)
                            (uiop:getcwd)))))
-        ((string-equal string "CMDACTIVE") (if *cador-in-lisp-command* 1 0))
+        ((string-equal string "CMDNAMES")
+         (let ((run (cador-open-command host))) (if run (run-name run) (stored))))
+        ((string-equal string "CMDACTIVE")
+         (logior (if (or *cador-in-lisp-command* (cador-open-command host)) 1 0)
+                 (if (cador-script-running-p host) 4 0)))
         ;; command-log.lisp: the current document's log file name.
         ((string-equal string "LOGFILENAME") (funcall 'command-log-name host))
         ;; The current document's own (multi-document slice 3).
@@ -624,6 +497,18 @@ where the session cannot say."
         ((string-equal string "UNDOMARKS") (funcall 'cador-undo-marks host))
         ;; viewports.lisp: 1 in paper space, else the current tiled viewport.
         ((string-equal string "CVPORT") (funcall 'cador-current-viewport-id host))
+        ;; command-viewport-layers.lisp: whether a layer has properties of its own in the current viewport.
+        ((string-equal string "VPLAYEROVERRIDES") (if (funcall '%viewport-overrides-p host) 1 0))
+        ;; layout-viewports.lisp: a paper layout has its own.
+        ((member string '("LIMMIN" "LIMMAX" "VIEWCTR" "VIEWSIZE" "VIEWDIR" "TARGET" "VIEWTWIST" "LENSLENGTH" "FRONTZ" "BACKZ"
+                          "VIEWMODE")
+                 :test #'string-equal)
+         (or (funcall '%paper-sysvar host string) (stored)))
+        ;; layout-ucs.lisp: that of the model, of the sheet or of the viewport that is current.
+        ((member string '("UCSORG" "UCSXDIR" "UCSYDIR" "UCSNAME" "WORLDUCS" "ELEVATION" "UCSVP") :test #'string-equal)
+         (or (funcall '%ucs-variable host string) (stored)))
+        ;; layouts.lisp: that of the block *Paper_Space, or Model.
+        ((string-equal string "CTAB") (%current-layout-name host))
         ((string-equal string "LOCALE")
          ;; The dialect's documented / measured form (feature :locale-form):
          ;; BricsCAD "fr_FR"; AutoCAD 2019+ the upper-case language, "FR";
@@ -652,6 +537,9 @@ does not exist on the vendor's product, where GETVAR answers nil."
   (let* ((string (ensure-sysvar-name name 'getvar))
          (cell (cador-sysvar host string)))
     (%note-clautolisp-sysvar-access string)
+    (when (member string '("LASTPOINT" "LASTANGLE") :test #'string-equal)
+      (funcall '%sync-last-point host)
+      (when (string-equal string "LASTPOINT") (funcall '%report-last-point host "GETVAR")))
     (cond
       ;; Unknown name -> nil (§16 normative rule on unknown names).
       ((null cell) nil)
@@ -696,9 +584,67 @@ variable the dialect's product version predates (LISPSYS) is unknown."
           ((sysvar-cell-read-only-p cell) :read-only)
           (t :read-write))))
 
+(defun %cecolor-value (string)
+  "STRING as CECOLOR stores it: \"BYLAYER\" for 256, \"BYBLOCK\" for 0, the number of
+a colour name; NIL when it is no colour. A French AutoCAD refuses \"red\",
+which BricsCAD takes in French too; taken here under every dialect."
+  (let ((number (ignore-errors (parse-integer string))))
+    (cond
+      (number (cond ((= number 256) "BYLAYER") ((= number 0) "BYBLOCK")
+                    ((< 0 number 256) string)))
+      ((member string '("BYLAYER" "BYBLOCK") :test #'string-equal) string)
+      ((%layer-color-number string) (princ-to-string (%layer-color-number string)))
+      ((and (< 4 (length string)) (string-equal "RGB:" string :end2 4))
+       (let ((parts (mapcar (lambda (part) (ignore-errors (parse-integer part)))
+                            (uiop:split-string (subseq string 4) :separator ","))))
+         (and (= 3 (length parts))
+              (every (lambda (n) (and n (<= 0 n 255))) parts)
+              string)))
+      ;; a colour of a book, "BOOK$NAME"
+      ((find #\$ string) string))))
+
+(defun %checked-current-property (host name value)
+  "VALUE as the current-property variable NAME stores it, or an error when both
+products refuse it: a CLAYER, CELTYPE, TEXTSTYLE or CMLSTYLE the drawing lacks, a CECOLOR
+that is no colour (catalogue cases 341 and 343, probe-catalogue-gaps-7.lsp).
+ERRNO 22 on AutoCAD, unchanged on BricsCAD."
+  (let ((stored
+          (cond
+            ((not (stringp value)) value)
+            ((string-equal name "CLAYER") (and (cador-find-table-record host :layer value) value))
+            ((string-equal name "CELTYPE")
+             (cond ((find value '("ByLayer" "ByBlock") :test #'string-equal))
+                   ((or (string-equal value "CONTINUOUS") (cador-find-table-record host :ltype value))
+                    value)))
+            ((string-equal name "TEXTSTYLE")
+             (and (or (string-equal value "STANDARD")
+                      (cador-find-table-record host :style value))
+                  value))
+            ((string-equal name "CECOLOR") (%cecolor-value value))
+            ;; stored under the name of the style
+            ((string-equal name "UCSBASE")
+             (and (or (cador-find-table-record host :ucs value) (equal value (%getvar-string host "UCSBASE" ""))) value))
+            ((string-equal name "CMLSTYLE") (nth-value 1 (%mline-style host value)))
+            (t value))))
+    (or stored
+        (not (stringp value))
+        (%setvar-refuse (if (eq (ignore-errors (%current-product)) :bricscad) 0 22)
+                        name value))
+    stored))
+
 (defmethod host-setvar ((host cador) name value)
   (let* ((string (ensure-sysvar-name name 'setvar))
          (cell (cador-sysvar host string)))
+    ;; the words that BricsCAD V26 takes, -1 and -2 for GETVAR (probe-current-properties.lsp)
+    (when (string-equal string "CETRANSPARENCY")
+      (let ((given (position (%com-string value) '("ByLayer" "ByBlock") :test #'equalp)))
+        (when given
+          (clautolisp.autolisp-runtime:report-vendor-divergence
+           "sysvar-word" "SETVAR" "the word ByLayer or ByBlock for CETRANSPARENCY"
+           "an error, the variable refuses it" "-1 or -2")
+          (when (eq (ignore-errors (%current-product)) :autocad)
+            (%setvar-refuse 0 string value))
+          (setf value (- -1 given)))))
     (%note-clautolisp-sysvar-access string)
     (cond
       ;; Unknown and read-only names: an error on both products, leaving
@@ -725,21 +671,46 @@ variable the dialect's product version predates (LISPSYS) is unknown."
         "Sysvar ~A is read-only."
         string))
       (t
+       (when (and (> (length string) 6) (string-equal "CENTER" string :end2 6)
+                  (funcall '%center-variable-refused-p host string value))
+         (%setvar-refuse (if (%bricscad-p) 0 87) string value))
        (let* ((coerced (funcall 'command-log-before-setvar host string
                                 (validate-setvar-value (sysvar-cell-kind cell) value string)))
               (document
                (clautolisp.autolisp-runtime:evaluation-context-current-document
                 (clautolisp.autolisp-runtime:current-evaluation-context)))
-              (rendered-name (clautolisp.autolisp-runtime:make-autolisp-string string)))
+              (rendered-name (clautolisp.autolisp-runtime:make-autolisp-string string))
+              (scale nil))
+         (setf coerced (%checked-current-property host string coerced))
+         (when (string-equal string "CANNOSCALE")
+           (setf scale (funcall '%current-annotation-scale host)))
+         (when (string-equal string "LASTPOINT")
+           (funcall '%sync-last-point host)
+           (setf (getf (cador-last-points host) :differs) nil))
+         (when (and (string-equal string "CVPORT") (integerp coerced) (eql 0 (cador-tilemode host)))
+           (funcall '%set-paper-viewport host coerced string value))
+         (when (string-equal string "CTAB")
+           (let ((layout (%find-layout host coerced)))
+             (unless layout (%setvar-refuse 0 string value))
+             (setf coerced (layout-name layout))))
          (clautolisp.autolisp-runtime:signal-document-event
           document :sysvar :vlr-sysvarwillchange (list rendered-name))
          ;; SNAPANG ... and the VPORT *Active record (viewports.lisp)
          (funcall 'cador-vport-before-setvar host string coerced)
-         (setf (sysvar-cell-value cell) coerced)
+         (when (and (string-equal string "CLAYER") (zerop *cador-command-nesting*)
+                    (not (equalp coerced (sysvar-cell-value cell))))
+           (push (funcall '%layer-state host) (cador-layer-states host)))
+         ;; no viewport stays maximized in a sheet that is left
+         (when (string-equal string "TILEMODE") (funcall '%restore-maximized-viewport host))
+         (unless (or (funcall '%put-paper-limit host string coerced) (funcall '%put-ucs-variable host string coerced))
+           (setf (sysvar-cell-value cell) coerced))
+         (cond ((string-equal string "CTAB") (%make-layout-current host coerced))
+               ((and (string-equal string "TILEMODE") (eql 0 coerced)) (funcall '%show-layout host)))
          ;; CVPORT is derived (viewports.lisp): setting it makes that tiled
          ;; viewport current, as on AutoCAD and BricsCAD (probe-viewports).
          (when (and (string-equal string "CVPORT") (integerp coerced))
            (funcall 'cador-set-current-viewport host coerced))
+         (when (string-equal string "CANNOSCALE") (funcall '%note-current-scale host scale))
          ;; LOGFILEMODE / LOGFILEPATH open, close or move the logs.
          (funcall 'command-log-after-setvar host string coerced)
          (clautolisp.autolisp-runtime:signal-document-event
@@ -792,7 +763,8 @@ side callers don't need to know which catalogue is installed."
     (when cell
       (let ((coerced (coerce-sysvar-value
                       (sysvar-cell-kind cell) value string)))
-        (setf (sysvar-cell-value cell) coerced)
+        (unless (funcall '%put-ucs-variable host string coerced)
+          (setf (sysvar-cell-value cell) coerced))
         coerced))))
 
 (defmethod host-define-sysvar ((host cador) name kind value read-only-p)

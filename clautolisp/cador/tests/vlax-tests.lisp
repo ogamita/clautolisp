@@ -24,7 +24,7 @@
          (visible (host-vlax-get-property mock vla "Visible"))
          (name (host-vlax-get-property mock vla "Name")))
     (is (%tv-vlax-boolean-p visible ":VLAX-TRUE"))
-    (is (string= "Mock AutoCAD" name))))
+    (is (string= "clautolisp" (clautolisp.autolisp-runtime:autolisp-string-value name)))))
 
 (test vlax-put-property-mutates-and-rejects-unknown-names
   (let* ((mock (make-cador))
@@ -111,7 +111,8 @@
   (let* ((mock (make-cador))
          (app  (host-vlax-get-acad-object mock)))
     (is (typep app 'clautolisp.autolisp-runtime:autolisp-vla-object))
-    (is (string= "Mock AutoCAD" (host-vlax-get-property mock app "Name")))
+    (is (string= "clautolisp" (clautolisp.autolisp-runtime:autolisp-string-value
+                               (host-vlax-get-property mock app "Name"))))
     (let ((doc (host-vlax-get-property mock app "ActiveDocument")))
       (is (typep doc 'clautolisp.autolisp-runtime:autolisp-vla-object))
       ;; It really is an AutoCAD.Document — its Name default proves it.
@@ -551,6 +552,22 @@ the shape of the SCHMS sigfic fixtures."
       ;; The attribute run went down with the reference.
       (is (host-vlax-erased-p mock attribute)))))
 
+(defmacro %with-dialect ((dialect) &body body)
+  "Run BODY with DIALECT (a registry keyword) as the session dialect, restoring
+the default afterwards, and with the notice's once-per-run memory cleared so each
+test sees its own first use."
+  `(let ((session (clautolisp.autolisp-runtime:evaluation-context-session
+                   (clautolisp.autolisp-runtime:current-evaluation-context))))
+     (clautolisp.autolisp-runtime:forget-dialect-warnings)
+     (unwind-protect
+          (progn
+            (clautolisp.autolisp-runtime:set-runtime-session-dialect
+             session (%test-dialect ,dialect))
+            ,@body)
+       (clautolisp.autolisp-runtime:forget-dialect-warnings)
+       (clautolisp.autolisp-runtime:set-runtime-session-dialect
+        session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))))
+
 (test entity-getboundingbox-covers-points-and-text-height
   (let* ((mock (make-cador))
          (view (host-entmake mock (%tv-text-dxf "boite")))
@@ -558,22 +575,22 @@ the shape of the SCHMS sigfic fixtures."
          (vla (host-vlax-ename->vla-object mock ename))
          (box (host-vlax-invoke-method mock vla "GetBoundingBox" '())))
     (is (consp box))
-    ;; A TEXT at the origin is bounded by its glyph ink, exactly as
-    ;; TEXTBOX measures it (both vendors agree; the box is no longer
-    ;; the bare insertion point stretched by the height).
-    (multiple-value-bind (x0 y0 x1 y1)
+    ;; A TEXT is as high as its ink and, outside the BricsCAD dialects, as
+    ;; wide as its advance (probe-bounding-boxes.lsp, AutoCAD 2022).
+    (multiple-value-bind (x0 y0 x1 y1 advance)
         (clautolisp.autolisp-runtime:text-ink-box "boite" 2.5d0)
+      (declare (ignore x0 x1))
       (let ((min-corner (first box)) (max-corner (second box)))
-        (is (%tv~= x0 (first min-corner)))
+        (is (%tv~= 0.0d0 (first min-corner)))
         (is (%tv~= y0 (second min-corner)))
-        (is (%tv~= x1 (first max-corner)))
+        (is (%tv~= advance (first max-corner)))
         (is (%tv~= y1 (second max-corner)))
         ;; Real width: five glyphs at height 2.5, not zero.
         (is (< 5.0d0 (first max-corner) 12.0d0))))))
 
 (test entity-getboundingbox-of-text-matches-the-vendor-measure
-  ;; probe-block-walk.lsp, AutoCAD 2022 and BricsCAD: 10 x M and
-  ;; 10 x i at height 1, TEXTBOX = GetBoundingBox at the origin.
+  ;; probe-block-walk.lsp, BricsCAD: 10 x M and 10 x i at height 1,
+  ;; TEXTBOX = GetBoundingBox at the origin.
   (flet ((box-of (string)
            (let* ((mock (make-cador))
                   (view (host-entmake
@@ -582,7 +599,9 @@ the shape of the SCHMS sigfic fixtures."
                                     (cons 40 1.0d0) (cons 1 string))))
                   (vla (host-vlax-ename->vla-object mock (cdr (first view)))))
              (host-vlax-invoke-method mock vla "GetBoundingBox" '()))))
-    (let ((m (box-of "MMMMMMMMMM")) (i (box-of "iiiiiiiiii")))
+    (let (m i)
+      (%with-dialect (:bricscad-v27)
+        (setf m (box-of "MMMMMMMMMM") i (box-of "iiiiiiiiii")))
       (is (< (abs (- 0.103683d0 (first (first m)))) 1d-4))
       (is (< (abs (- 11.531378d0 (first (second m)))) 1d-4))
       (is (< (abs (- 1.0d0 (second (second m)))) 1d-4))
@@ -965,28 +984,19 @@ merely because an ATTDEF came back."
                       (multiple-value-list
                        (clautolisp.cador:cador-default-drawing-format host)))))
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
-       session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
+       session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))))
 
 ;;; --- vendor sysvar first, clautolisp as the fallback ---------------------
 ;;; pjb, 2026-09-28 (clal-drawing-sysvars-silent-out-of-dialect): under a vendor
 ;;; dialect the vendor's own system variable decides when it has one; the
 ;;; clautolisp one is the fallback, with a `[clautolisp-sysvar]' notice.
 
-(defmacro %with-dialect ((dialect) &body body)
-  "Run BODY with DIALECT (a registry keyword) as the session dialect, restoring
-strict afterwards, and with the notice's once-per-run memory cleared so each
-test sees its own first use."
-  `(let ((session (clautolisp.autolisp-runtime:evaluation-context-session
-                   (clautolisp.autolisp-runtime:current-evaluation-context))))
-     (clautolisp.autolisp-runtime:reset-portability-warnings-seen)
-     (unwind-protect
-          (progn
-            (clautolisp.autolisp-runtime:set-runtime-session-dialect
-             session (clautolisp.autolisp-reader:find-autolisp-dialect ,dialect))
-            ,@body)
-       (clautolisp.autolisp-runtime:reset-portability-warnings-seen)
-       (clautolisp.autolisp-runtime:set-runtime-session-dialect
-        session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
+(defun %test-dialect (name)
+  "The dialect called NAME; :STRICT-WARN is strict in the warn mode."
+  (if (eq name :strict-warn)
+      (clautolisp.autolisp-reader:make-autolisp-dialect
+       :name :strict :portability-warning-mode :warn)
+      (clautolisp.autolisp-reader:find-autolisp-dialect name)))
 
 (defmacro %stderr-of (&body body)
   `(let ((*error-output* (make-string-output-stream)))
@@ -1064,7 +1074,7 @@ entirely silent under --dialect autocad."
       (let ((err (%stderr-of (host-getvar host "CLAUTOLISPNEWDRAWINGTEMPLATE"))))
         (is (search "[clautolisp-sysvar]" err) "no notice: ~S" err))
       ;; a vendor sysvar never does
-      (clautolisp.autolisp-runtime:reset-portability-warnings-seen)
+      (clautolisp.autolisp-runtime:forget-dialect-warnings)
       (is (equal "" (%stderr-of (host-getvar host "FILEDIA")))))))
 
 (test vlax-saveas-records-version-from-default
@@ -1340,7 +1350,8 @@ entity; returns (values HATCH-DATA MOCK)."
                               :hpassoc 0)))
       (is (eql 0 (%ct-group d 71)))
       (is (eql 0 (%ct-group d 97)))
-      (is (null (%ct-group d 330))))
+      ;; its owner, and no object of a boundary
+      (is (eql 1 (count 330 d :key #'car))))
     ;; -HATCHEDIT to ANSI37 scale 1 angle 0: two lines, offsets
     ;; (-2.245064, +-2.245064); the loops are kept.
     (multiple-value-bind (d mock)
@@ -1383,7 +1394,8 @@ entity; returns (values HATCH-DATA MOCK)."
     (clautolisp.autolisp-host:host-command mock '("_.-BOUNDARY" "2,1" ""))
     (let ((p (%ct-last-data mock)))
       (is (equal "LWPOLYLINE" (%ct-str p 0)))
-      (is (equal '((0 0) (4 0) (4 2) (0 2))
+      ;; AutoCAD's order (probe-boundaries.lsp)
+      (is (equal '((4 2) (0 2) (0 0) (4 0))
                  (mapcar (lambda (v) (mapcar #'round v)) (%ct-vertices p))))
       (is (= 2 (length (%ct-types mock)))))))
 

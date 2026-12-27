@@ -425,7 +425,7 @@ keyword argument is not supplied inherit this value.")
                        (make-document-namespace :name "DOCUMENT")))
          (chosen-dialect
           (or dialect
-              (clautolisp.autolisp-reader:autolisp-dialect-strict)))
+              (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))
          (chosen-host (or host *default-runtime-host*)))
     (let ((session (clautolisp.autolisp-runtime.internal::make-runtime-session
                     :current-document document
@@ -572,11 +572,38 @@ case-insensitively and independently of dashes / underscores / spaces."
               return (values canonical keyword)
             finally (return (values nil nil))))))
 
+(defparameter +line-ending-suffixes+
+  '(("-unix" . :lf) ("-lf" . :lf)
+    ("-dos" . :crlf) ("-crlf" . :crlf)
+    ("-mac" . :cr) ("-cr" . :cr))
+  "The suffixes that force a line-ending convention onto an encoding name
+\(\"UTF-8-dos\"), and the :NEWLINE convention each names
+\(deferred-windows-text-files-crlf).")
+
+(defun split-line-ending-suffix (name)
+  "(values BASE NEWLINE) when the encoding name NAME ends with a line-ending
+suffix (-unix -lf -dos -crlf -mac -cr, any case): NAME without it, and the
+convention (:LF :CRLF :CR). Otherwise (values NAME NIL)."
+  (loop for (suffix . newline) in +line-ending-suffixes+
+        for start = (- (length name) (length suffix))
+        when (and (plusp start) (string-equal suffix name :start2 start))
+          do (return-from split-line-ending-suffix
+               (values (subseq name 0 start) newline)))
+  (values name nil))
+
 (defun parse-locale-encoding-string (s)
   "Map an encoding suffix (\"UTF-8\", \"utf8\", \"ISO-8859-1\",
 \"latin1\", \"cp1252\", …) to a Lisp external-format keyword, or
 return NIL when nothing recognisable comes through. Used by
-LOCALE-DEFAULT-SOURCE-ENCODING."
+LOCALE-DEFAULT-SOURCE-ENCODING.
+
+A line-ending suffix (\"UTF-8-dos\", SPLIT-LINE-ENDING-SUFFIX) makes it the
+compound designator (BASE :NEWLINE CONVENTION)."
+  (multiple-value-bind (base newline) (if (stringp s) (split-line-ending-suffix s) s)
+    (when newline
+      (let ((format (parse-locale-encoding-string base)))
+        (return-from parse-locale-encoding-string
+          (and format (list format :newline newline))))))
   (cond
     ((null s) nil)
     ((zerop (length s)) nil)
@@ -665,86 +692,10 @@ caller falls back to the session dialect."
              (when (and name (or (stringp name) (symbolp name)))
                (clautolisp.autolisp-reader:find-autolisp-dialect name)))))))))
 
-(defun %parse-portability-warning-mode (value)
-  "Map an AutoLISP VALUE to the mode keyword :WARN / :ERROR / :DISABLE, or NIL when it
-names no mode. Accepts the strings \"warn\" / \"error\" / \"disable\" (case-insensitive)
-and the AutoLISP symbols WARN / ERROR / DISABLE (by name) -- the same string-or-symbol
-convention as the encoding and dialect policy variables (AutoLISP has no self-evaluating
-keywords). An AutoLISP string is the wrapper type AUTOLISP-STRING, not a CL string, so it
-is unwrapped here. DISABLE turns every portability diagnostic off (it replaces the
-retired *AUTOLISP-WARN-OUT-OF-DIALECT* nil); a bound NIL value means DISABLE too, but
-that is decided by the caller %PORTABILITY-WARNING-MODE-OVERRIDE, which alone can tell a
-bound NIL from an unset variable."
-  (let ((name (typecase value
-                (string value)
-                (autolisp-string (autolisp-string-value value))
-                (t (ignore-errors (autolisp-symbol-name value))))))
-    (when (stringp name)
-      (cond ((string-equal name "warn") :warn)
-            ((string-equal name "error") :error)
-            ((string-equal name "disable") :disable)
-            (t nil)))))
-
-(defun %portability-warning-mode-override (&optional (context (current-evaluation-context)))
-  "The mode the AutoLISP variable *AUTOLISP-PORTABILITY-WARNING-MODE* names (:WARN /
-:ERROR / :DISABLE), or NIL when it does not override. The rules, re-read at each
-decision so a program may set it dynamically and temporarily:
-
-  - BOUND to \"warn\" / \"error\" / \"disable\" (or the symbols) -> that mode.
-  - BOUND to NIL -> :DISABLE. This is the variable's replacement for the retired
-    (setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil): a program that sets the variable to nil
-    turns every portability diagnostic off. Only the BOUND case means disable -- an
-    UNSET variable also reads as NIL in AutoLISP, which is why this consults BOUNDP.
-  - UNBOUND (never set) -> NIL: no override, the dialect's own slot decides.
-  - BOUND to anything else -> NIL: an unparseable value does not override."
-  (ignore-errors
-   (let ((sym (find-autolisp-symbol "*AUTOLISP-PORTABILITY-WARNING-MODE*")))
-     (when sym
-       (multiple-value-bind (value boundp) (lookup-variable sym context)
-         (when boundp
-           (if (null value)
-               :disable
-               (%parse-portability-warning-mode value))))))))
-
-(defvar *portability-advisory-only* nil
-  "When true, CURRENT-PORTABILITY-WARNING-MODE caps the mode at :WARN -- an :ERROR
-becomes :WARN -- so a portability diagnostic stays advisory and never escalates to a
-:non-portable-construct error, whatever the dialect or the
-*AUTOLISP-PORTABILITY-WARNING-MODE* override would say. A :DISABLE override still passes
-through (if the user turned diagnostics off, even an internal advisory is silent).
-
-The portability diagnostic exists to flag a non-portable SOURCE form the user wrote.
-Some RUNTIME MACHINERY, though, emits the same courtesy notice for its OWN internal
-reads -- e.g. the save path consulting the clautolisp CLAUTOLISPDEFAULTDRAWINGFORMAT
-default to pick a drawing format. That is not a user source construct, so under
---strict (whose default mode is :error) it must not abort the operation (a user could
-no longer save at all). Such machinery binds this to T around its notice: the advisory
-still prints, but it can never become an error. User source constructs never bind it,
-so --strict still refuses the ones the user actually wrote.")
-
-(defun current-portability-warning-mode (dialect)
-  "The effective portability-warning mode (:WARN, :ERROR or :DISABLE), consulted by
-every portability-warning emitter (through %EMIT-PORTABILITY-DIAGNOSTIC). The AutoLISP
-variable *AUTOLISP-PORTABILITY-WARNING-MODE*, when it overrides (see
-%PORTABILITY-WARNING-MODE-OVERRIDE: a mode name, or a bound NIL meaning :DISABLE),
-wins over the dialect's own PORTABILITY-WARNING-MODE slot; otherwise DIALECT's slot
-decides (strict defaults to :ERROR, every other dialect to :WARN). When
-*PORTABILITY-ADVISORY-ONLY* is true an :ERROR result is capped to :WARN (see that
-variable); :DISABLE and :WARN pass through. Returns NIL when DIALECT is NIL and no
-override is set, so the callers' outer `(or ... :warn)' still defaults to :WARN."
-  (let ((mode (or (%portability-warning-mode-override)
-                  (and dialect
-                       (ignore-errors
-                        (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
-                         dialect))))))
-    (if (and *portability-advisory-only* (eq mode :error))
-        :warn
-        mode)))
-
 (defun current-evaluation-dialect (&optional (context (current-evaluation-context)))
   "Return the active dialect. Precedence: the runtime *AUTOLISP-DIALECT*
 variable (when it names a known dialect) over CONTEXT's session
-dialect over the strict default. The variable override makes
+dialect over the clautolisp default. The variable override makes
 `(setq *AUTOLISP-DIALECT* 'lax)` take effect immediately for every
 subsequent dialect-sensitive operation."
   (or (and context (%autolisp-dialect-from-variable context))
@@ -752,7 +703,7 @@ subsequent dialect-sensitive operation."
            (clautolisp.autolisp-runtime.internal::evaluation-context-session context)
            (clautolisp.autolisp-runtime.internal::runtime-session-dialect
             (clautolisp.autolisp-runtime.internal::evaluation-context-session context)))
-      (clautolisp.autolisp-reader:autolisp-dialect-strict)))
+      (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))
 
 (defun current-integer-bits (&optional (context (current-evaluation-context)))
   "The integer width of the active dialect: 64 under BricsCAD (x64), 32
@@ -1006,6 +957,18 @@ switched to, or NIL."
   (setf (clautolisp.autolisp-runtime.internal::runtime-session-errno
          (evaluation-context-session context))
         value))
+
+(defun set-autolisp-errno-for-error (value &optional (context (current-evaluation-context)))
+  "Set ERRNO to VALUE for an AutoLISP error that is being caught or handled,
+unless the dialect's product is BricsCAD, which leaves ERRNO as it was: on
+V25.2 and V27.1 Windows ERRNO stayed 0 after every error VL-CATCH-ALL-APPLY
+caught -- argument types, (/ 1 0), (exit), (error \"x\"), an undefined
+function (errno-eol-probe.lsp section G, 2026-12-14)."
+  (unless (eq :bricscad
+              (ignore-errors
+               (clautolisp.autolisp-reader:autolisp-dialect-product
+                (current-evaluation-dialect context))))
+    (set-autolisp-errno value context)))
 
 (defun autolisp-exit-status (&optional (context (current-evaluation-context)))
   "Read the pending clautolisp exit status (the value last stored by
@@ -1631,6 +1594,15 @@ must not create a new frame-local binding mid-execution (§16.1)."
 ;; string in the binding produces an :undefined-function diagnostic
 ;; in the call dispatch path, matching BricsCAD's runtime.
 
+(defun %absent-operator-p (value context)
+  "True when VALUE is a built-in only one vendor provides and the dialect of
+CONTEXT hides those (FOREIGN-OPERATORS-ABSENT-P): under --strict, TYPE of its
+name is nil and calling it is an undefined-function error, so that code guarded
+by a test of the operator takes its portable branch."
+  (and (typep value 'autolisp-subr)
+       (autolisp-subr-owner value)
+       (foreign-operators-absent-p context)))
+
 (defun lookup-variable (symbol &optional (context (current-evaluation-context)))
   (let ((binding (find-dynamic-binding symbol (evaluation-context-dynamic-frame context))))
     (cond
@@ -1641,7 +1613,7 @@ must not create a new frame-local binding mid-execution (§16.1)."
                                             symbol
                                             :createp nil))
               (boundp (and cell (binding-cell-bound-p cell))))
-         (if boundp
+         (if (and boundp (not (%absent-operator-p (binding-cell-value cell) context)))
              (values (binding-cell-value cell) t :namespace)
              (resolve-unbound-variable-value symbol context)))))))
 
@@ -1672,6 +1644,14 @@ variable, has no value: it returns the callable that is SYMBOL's value
 *RESOLVE-UNBOUND-FUNCTION-HOOK*: an unset user variable named vla-xxx must
 still read as nil. Set by the builtins layer (RESOLVE-VLA-ACCESSOR-VALUE).")
 
+(defun %hidden-special-operator-p (name context)
+  "True when NAME is a special operator of BricsCAD alone and the dialect of CONTEXT is AutoCAD's, or strict: its
+symbol has no value then."
+  (and (member name '("LET" "UNTIL" "DO") :test #'string=)
+       (or (eq :autocad (ignore-errors
+                         (clautolisp.autolisp-reader:autolisp-dialect-product (current-evaluation-dialect context))))
+           (foreign-operators-absent-p context))))
+
 (defun resolve-unbound-variable-value (symbol context)
   "(values VALUE BOUNDP ORIGIN) for SYMBOL, which has no value: a special
 operator's value is its SUBR (the cell is left alone, so SETQ still works
@@ -1682,11 +1662,7 @@ by *RESOLVE-UNBOUND-VARIABLE-HOOK* and stored, as AutoCAD binds it
 anything else is unbound."
   (cond
     ((and (special-operator-function symbol)
-          ;; LET is a BricsCAD extension: no value under AutoCAD.
-          (not (and (string= "LET" (autolisp-symbol-name symbol))
-                    (eq :autocad (ignore-errors
-                                  (clautolisp.autolisp-reader:autolisp-dialect-product
-                                   (current-evaluation-dialect context)))))))
+          (not (%hidden-special-operator-p (autolisp-symbol-name symbol) context)))
      (values (special-operator-subr (autolisp-symbol-name symbol)) t :special))
     ((and *resolve-unbound-variable-hook*
           (let ((accessor (funcall *resolve-unbound-variable-hook* symbol context)))
@@ -1837,7 +1813,8 @@ car is the symbol LAMBDA)."
                                        :createp nil))
          (boundp (and cell (binding-cell-bound-p cell)))
          (value  (and boundp (binding-cell-value cell))))
-    (if (and boundp (or (callable-value-p value) (list-function-p value)))
+    (if (and boundp (or (callable-value-p value) (list-function-p value))
+             (not (%absent-operator-p value context)))
         (values value t :namespace)
         (values nil nil :namespace))))
 
@@ -1984,6 +1961,16 @@ measured), else NIL -- a DEFUN'd function, a built-in, an unbound symbol."
 (defun autolisp-pickset-value (object)
   (clautolisp.autolisp-runtime.internal::autolisp-pickset-value object))
 
+(defun autolisp-pickset-subentities (object)
+  "The parts of entities put in the selection set OBJECT by
+VL-SUBENT-SSADD."
+  (clautolisp.autolisp-runtime.internal::autolisp-pickset-subentities object))
+
+(defun (setf autolisp-pickset-subentities) (subentities object)
+  (setf (clautolisp.autolisp-runtime.internal::autolisp-pickset-subentities
+         object)
+        subentities))
+
 (defun make-autolisp-pickset (&key value)
   (clautolisp.autolisp-runtime.internal::make-autolisp-pickset :value value))
 
@@ -2060,11 +2047,23 @@ frame, where they can see them exactly as they would in the dynamic fork."
   "*VENDOR-ONLY-OPERATORS* (operator-availability.lisp, generated from the
 spec) as a case-insensitive table: operator name -> :AUTOCAD / :BRICSCAD.")
 
+;;; Operators without the prefix CLAL- that neither product has, as the lists
+;;; of all functions of AutoCAD 2022, BricsCAD V25 and V27 show (probes/sunset/
+;;; probe-all-functions.lsp, probe-documented-variables.lsp). LCM, LOGXOR,
+;;; VL-CATCH-ALL-ERROR-STACK and VLR-DOCUMENT-REACTOR (the events of one
+;;; document) are ours; the others are slips of the vendors' documentation:
+;;; VLR-REACTION-NAME for VLR-REACTION-NAMES, DOC_CLIPBOARD for DOS_CLIPBOARD.
+(defparameter *clautolisp-only-operators*
+  '("LCM" "LOGXOR" "VL-CATCH-ALL-ERROR-STACK" "VLR-REACTION-NAME" "VLR-DOCUMENT-REACTOR" "DOC_CLIPBOARD")
+  "Operators that clautolisp has, and neither AutoCAD nor BricsCAD.")
+
 (defun vendor-only-operator-owner (name)
-  "The vendor that alone provides the operator NAME, per the spec's
-Availability: :AUTOCAD, :BRICSCAD, or NIL for a portable operator (or one
-the spec does not describe)."
-  (values (gethash name *vendor-only-operator-table*)))
+  "The product that alone provides the operator NAME: :AUTOCAD or :BRICSCAD,
+per the spec's Availability, :CLAUTOLISP for *CLAUTOLISP-ONLY-OPERATORS*, or
+NIL for a portable operator (or one the spec does not describe)."
+  (if (member name *clautolisp-only-operators* :test #'string-equal)
+      :clautolisp
+      (values (gethash name *vendor-only-operator-table*))))
 
 ;;; Vendor-only operators clautolisp ADOPTS as its own extension as well: they
 ;;; keep their vendor owner (from the spec, operator-availability.lisp) and
@@ -2073,6 +2072,14 @@ the spec does not describe)."
 ;;; present in BricsCAD (pjb, V26 macOS, 2026-10-15), absent from AutoCAD
 ;;; 2022; clautolisp signals with it and alfe's CAD runtime raises with it
 ;;; (issues/closed/clautolisp-error-silent-under-autocad.issue).
+(defparameter *clautolisp-adopted-operators* '("ERROR")
+  "Vendor-only operators that clautolisp also provides as its own extension:
+silent under --clautolisp as well as under the owner's dialects.")
+
+(defun clautolisp-adopted-operator-p (name)
+  "True when NAME is in *CLAUTOLISP-ADOPTED-OPERATORS*."
+  (and (member name *clautolisp-adopted-operators* :test #'string-equal) t))
+
 (defun autolisp-usubr-lexical-body (object)
   (clautolisp.autolisp-runtime.internal::autolisp-usubr-lexical-body object))
 
@@ -2383,6 +2390,22 @@ inside a VARIANT / SAFEARRAY point value, or NIL when VALUE is neither.
 The write-side companion of *COM-POINT-WRAP-HOOK*: lets a host accept
 vlax-3d-point results for point-valued property writes.")
 
+(defparameter *com-variant-wrap-hook* nil
+  "When non-nil, a function (TYPE VALUE) returning VALUE as an ActiveX VARIANT of TYPE
+(:SHORT, :DOUBLE, :STRING): what a COM method that returns a VARIANT gives. Set by the
+builtins layer, like *COM-POINT-WRAP-HOOK*; when nil the value passes as is.")
+
+(defparameter *com-array-wrap-hook* nil
+  "When non-nil, a function (TYPE VALUES) returning the bare SAFEARRAY of the list VALUES,
+its elements of TYPE (:SHORT, :VARIANT); TYPE :MATRIX makes the VARIANT of a two-dimensional
+array of doubles from a list of rows. Set by the builtins layer; when nil the list passes as
+is.")
+
+(defparameter *com-utility-method-hook* nil
+  "When non-nil, a function (NAME) returning the function (ARGS) that is the method NAME
+of the ActiveX Utility object, or NIL. The methods are those of the builtins layer, which
+sets it.")
+
 (defparameter *com-objects-wrap-hook* nil
   "When non-nil, a function (VALUES-LIST) returning the ActiveX
 VARIANT-wrapped SAFEARRAY of the given values (VLA-objects, typically)
@@ -2406,6 +2429,9 @@ This is the one list of those hooks: a new one gets added here too."
          (*resolve-unbound-variable-hook* nil)
          (*vlax-collection-items-hook* nil)
          (*com-point-wrap-hook* nil)
+         (*com-variant-wrap-hook* nil)
+         (*com-array-wrap-hook* nil)
+         (*com-utility-method-hook* nil)
          (*com-point-unwrap-hook* nil)
          (*com-objects-wrap-hook* nil))
      ,@body))
@@ -2448,6 +2474,12 @@ is a keyword (:MAKE-FRAME :FRAME-LIST :SELECT-FRAME :MAKE-WINDOW :WINDOW-LIST
 :DEFINE-FACE :FACE-PARAMETERS …); the hook marshals AutoLISP values <-> tui-core
 objects (returning opaque lisp-object handles via WRAP-LISP-OBJECT). The debugger
 UI installs it; NIL (a no-op) when that layer is absent.")
+
+(defparameter *inspect-hook* nil
+  "When non-nil, a function (VALUE) the CLAL-INSPECT builtin calls to open the
+interactive object inspector on VALUE; it returns when the user leaves the
+inspector. The line-mode debugger UI installs it; NIL (a no-op) when that layer
+is absent.")
 
 (defparameter *debug-break-hook* nil
   "When non-nil, a function of one optional MESSAGE argument that the
@@ -3040,7 +3072,8 @@ so ordinary non-debug runs keep defining plain, allocation-free bodies."
       ;; and (boundp 'command) are all T in real AutoCAD/BricsCAD. Report
       ;; those as bound, and do NOT manufacture a NIL variable for them.
       ((or (autolisp-symbol-function-bound-p object)
-           (known-special-operator-p (autolisp-symbol-name object)))
+           (and (known-special-operator-p (autolisp-symbol-name object))
+                (not (%hidden-special-operator-p (autolisp-symbol-name object) context))))
        (autolisp-true-symbol))
       ;; Otherwise an ordinary symbol with no (non-NIL) value. Autodesk
       ;; documents that testing an undefined symbol with BOUNDP creates the
@@ -3086,51 +3119,34 @@ so ordinary non-debug runs keep defining plain, allocation-free bodies."
 ;;; returns and the printer writes -- is lower case, under every dialect but
 ;;; the BricsCAD ones.
 
-(defparameter *autocad-shown-symbol-names*
-  '(("VARIANT" . "variant") ("SAFEARRAY" . "safearray")
-    ;; The ActiveX vlax-vb* enumeration constants vl-load-com interns with
-    ;; preserved mixed case on AutoCAD. Measured on AutoCAD 2022 via the
-    ;; activex-constants probe (probe-results/autocad/ms-windows/
-    ;; 20261222T192504Z): each inventory case label is (vl-symbol-name
-    ;; constant) evaluated on the engine, and every bound vlax-vb* printed
-    ;; in this mixed case. BricsCAD upper-cases them (suppressed below).
-    ;; vlax-vbDecimal / vlax-vbByte are deliberately absent: they are
-    ;; unbound on AutoCAD (never pre-interned), so AutoCAD shows them upper
-    ;; case too, like any reader-interned symbol.
-    ("VLAX-VBEMPTY" . "vlax-vbEmpty")
-    ("VLAX-VBNULL" . "vlax-vbNull")
-    ("VLAX-VBINTEGER" . "vlax-vbInteger")
-    ("VLAX-VBLONG" . "vlax-vbLong")
-    ("VLAX-VBSINGLE" . "vlax-vbSingle")
-    ("VLAX-VBDOUBLE" . "vlax-vbDouble")
-    ("VLAX-VBCURRENCY" . "vlax-vbCurrency")
-    ("VLAX-VBDATE" . "vlax-vbDate")
-    ("VLAX-VBSTRING" . "vlax-vbString")
-    ("VLAX-VBOBJECT" . "vlax-vbObject")
-    ("VLAX-VBERROR" . "vlax-vbError")
-    ("VLAX-VBBOOLEAN" . "vlax-vbBoolean")
-    ("VLAX-VBVARIANT" . "vlax-vbVariant")
-    ("VLAX-VBDATAOBJECT" . "vlax-vbDataObject")
-    ("VLAX-VBARRAY" . "vlax-vbArray"))
-  "Canonical (upper-case) name -> the name AutoCAD shows for it, measured.
-Not necessarily lower case: the vlax-vb* ActiveX constants keep mixed case.
-Applied under every dialect whose product is not BricsCAD; BricsCAD
-upper-cases all of them.")
+;;;
+;;; Beyond them, AutoCAD shows most of its predefined symbols in the case they
+;;; were defined with -- vla-get-Name, vlax-3d-point, vlax-vbEmpty, acTopLeft,
+;;; :VLR-modified, defun-q-list-set: 3240 of its 3682 atoms after
+;;; (vl-load-com) -- however they are read ((read "vlax-vbempty") and (read
+;;; "VLAX-VBEMPTY") are EQ and print "vlax-vbEmpty"), while ATOMS-FAMILY lists
+;;; them in upper case, which is why the 2026-11-16 batched probe, through
+;;; ATOMS-FAMILY, saw none. AutoCAD 2022 accoreconsole, 2026-12-17
+;;; (autocad-symbol-case-preserved; the table, *AUTOCAD-SHOWN-SYMBOL-NAMES*,
+;;; is generated: autocad-symbol-names.lisp). BricsCAD V25.2 upper-cases all
+;;; of them. The table applies under the AutoCAD dialects only.
+(defparameter *autocad-lower-case-symbol-names*
+  '(("VARIANT" . "variant") ("SAFEARRAY" . "safearray"))
+  "Canonical name -> the name AutoCAD shows for it (measured, see above).")
 
 (defun autolisp-symbol-print-name (symbol)
   "The name SYMBOL shows to the program -- vl-symbol-name, princ, prin1 --
-under the current dialect: its canonical name, except the symbols AutoCAD
-shows in a non-canonical case (*AUTOCAD-SHOWN-SYMBOL-NAMES*) under every
-dialect whose product is not BricsCAD."
+under the current dialect: its canonical name, except the few symbols
+AutoCAD names in lower case (*AUTOCAD-LOWER-CASE-SYMBOL-NAMES*) under
+every dialect whose product is not BricsCAD."
   (let* ((name (autolisp-symbol-name symbol))
-         (shown (cdr (assoc name *autocad-shown-symbol-names* :test #'string=))))
-    (if (and shown
-             (not (eq :bricscad
-                      (ignore-errors
-                       (clautolisp.autolisp-reader:autolisp-dialect-product
-                        (current-evaluation-dialect))))))
-        shown
-        name)))
+         (lower (cdr (assoc name *autocad-lower-case-symbol-names* :test #'string=)))
+         (product (ignore-errors
+                   (clautolisp.autolisp-reader:autolisp-dialect-product
+                    (current-evaluation-dialect)))))
+    (cond ((and lower (not (eq product :bricscad))) lower)
+          ((and (eq product :autocad) (gethash name *autocad-shown-symbol-names*)))
+          (t name))))
 
 (defun autolisp-vl-symbol-name (object)
   (unless (typep object 'autolisp-symbol)
@@ -3155,6 +3171,18 @@ dialect whose product is not BricsCAD."
          (current-evaluation-context)
          arguments))
 
+(defun %note-absent-operator (symbol context)
+  "Before the undefined-function error of SYMBOL, an operator only one vendor
+provides and --strict hides (%ABSENT-OPERATOR-P): print its [vendor-operator]
+line, which says why it is undefined."
+  (when (foreign-operators-absent-p context)
+    (let* ((name (autolisp-symbol-name symbol))
+           (owner (vendor-only-operator-owner name)))
+      (when owner
+        (handler-case (%report-vendor-operator name owner (list owner))
+          ;; The line is printed; the error is the caller's.
+          (autolisp-runtime-error () nil))))))
+
 (defun resolve-unbound-function-or-signal (symbol context)
   "SYMBOL has no function binding. Give *RESOLVE-UNBOUND-FUNCTION-HOOK* a
 chance to synthesize one (the vla-* accessor façade); otherwise signal
@@ -3169,6 +3197,7 @@ matches on :undefined-function is affected."
            (funcall *resolve-unbound-function-hook* symbol context))
       (progn
         (emit-declined-construct-note (autolisp-symbol-name symbol))
+        (%note-absent-operator symbol context)
         (signal-autolisp-runtime-error
          :undefined-function
          "Undefined AutoLISP function ~A."
@@ -3210,6 +3239,14 @@ matches on :undefined-function is affected."
       "Expected an AutoLISP function designator, got ~S."
       designator))))
 
+(defun resolve-call-operator-function (symbol
+                                       &optional (context (current-evaluation-context)))
+  "The function the call (SYMBOL ...) calls: its binding, checked as a
+direct call (CHECK-DIRECT-CALL-VALUE). The transpiler's call sites use it;
+the interpreter does the same in AUTOLISP-EVAL."
+  (check-direct-call-value (resolve-autolisp-function-designator symbol context)
+                           (autolisp-symbol-name symbol) context))
+
 (defun resolve-autolisp-error-handler (context)
   (let ((symbol (intern-autolisp-symbol "*ERROR*")))
     (handler-case
@@ -3249,6 +3286,11 @@ AutoCAD, empty on BricsCAD)."
   (declare (ignore context))
   (eq :vl-exit-outside-vlx (autolisp-runtime-error-code condition)))
 
+(defvar *autolisp-in-error-handler* nil
+  "True while the *ERROR* handler of a top-level error runs (and what it calls).
+Under the BricsCAD dialects the builtins make some of their errors soft there:
+bricscad-error-handler-soft-errors.")
+
 (defun call-with-autolisp-error-handler (thunk &optional (context (current-evaluation-context)))
   (block handled
     (handler-bind
@@ -3259,15 +3301,16 @@ AutoCAD, empty on BricsCAD)."
              (when (and (%vl-exit-ends-silently-p condition context)
                         (resolve-autolisp-error-handler context))
                (return-from handled nil))
-             (set-autolisp-errno (autolisp-runtime-error-errno condition) context)
+             (set-autolisp-errno-for-error (autolisp-runtime-error-errno condition) context)
              (let ((handler (resolve-autolisp-error-handler context)))
                (when handler
                  (return-from handled
-                   (call-autolisp-function-in-context
-                    handler
-                    context
-                    (make-autolisp-string
-                     (autolisp-runtime-error-message condition))))))))
+                   (let ((*autolisp-in-error-handler* t))
+                     (call-autolisp-function-in-context
+                      handler
+                      context
+                      (make-autolisp-string
+                       (autolisp-runtime-error-message condition)))))))))
          (autolisp-namespace-exit
            (lambda (condition)
              (when (eq :value (autolisp-namespace-exit-kind condition))
@@ -3301,78 +3344,6 @@ by the dialect-warning path to name the separator in the diagnostic."
   (when (autolisp-ampersand-symbol-p symbol)
     :and-rest))
 
-(defun %portability-warning-session ()
-  "The active runtime session, or NIL when none is reachable (dedup is then
-skipped -- always emit)."
-  (let ((context (ignore-errors (current-evaluation-context))))
-    (and context
-         (clautolisp.autolisp-runtime.internal::evaluation-context-session context))))
-
-(defun %seen-and-record (table key)
-  "T iff KEY is already in TABLE; records KEY as seen when it was not. The one
-gethash/setf idiom every portability-diagnostic dedup shares. A NIL TABLE is
-never-seen (always emit)."
-  (cond ((null table) nil)
-        ((gethash key table) t)
-        (t (setf (gethash key table) t) nil)))
-
-(defun %portability-warning-form-seen-p (tag &key occurrence extra)
-  "The single once-per-source-form-per-launch dedup for every portability
-diagnostic (section-7 slice 2c). Returns T iff this (TAG, source form) already
-warned in the current session -- recording it when it had not -- and NIL (always
-emit) when no session is reachable.
-
-The key PREFERS the generating source location: when OCCURRENCE carries a
-tracked source position (the debugger source map, active only on a debug load)
-the key is (TAG FILE LINE EXTRA), so the same form re-evaluated -- a loop, a
-re-LOAD -- warns once while forms at different locations each warn. Without a
-tracked position it falls back to OCCURRENCE's object identity (EQ): the same
-cons warns once, a distinct cons of equal structure warns on its own. Without an
-occurrence it keys on (TAG EXTRA), EXTRA being the emitter's distinguishing
-value -- an operator name, a path, an encoding tuple -- or NIL for a
-once-per-launch-per-tag notice.
-
-All of it is session-scoped, so a fresh make-runtime-session resets the dedup:
-once per LAUNCH, never per process. This replaced the former per-emitter mix of
-process-global flags/tables and ad-hoc session lookups -- B.3 of
-deferred-dialect-warning-rules-section-7.issue."
-  (let ((session (%portability-warning-session)))
-    (when session
-      (let* ((position (and occurrence
-                            (ignore-errors (clautolisp.source:position-of occurrence))))
-             (by-key (clautolisp.autolisp-runtime.internal::runtime-session-portability-warnings-by-key
-                      session)))
-        (cond
-          (position
-           (%seen-and-record
-            by-key
-            (list tag
-                  (clautolisp.source:source-position-file position)
-                  (clautolisp.source:source-position-start-line position)
-                  extra)))
-          (occurrence
-           (%seen-and-record
-            (clautolisp.autolisp-runtime.internal::runtime-session-portability-warnings-seen
-             session)
-            occurrence))
-          (t
-           (%seen-and-record by-key (list tag extra))))))))
-
-(defun reset-portability-warnings-seen (&optional (context (current-evaluation-context)))
-  "Clear the current session's portability-diagnostic dedup tables so every
-notice may fire once more. A fresh make-runtime-session already starts clean;
-this is for tests and tooling that reset the dedup WITHIN one session. Returns
-no values."
-  (let ((session (and context
-                      (clautolisp.autolisp-runtime.internal::evaluation-context-session
-                       context))))
-    (when session
-      (clrhash (clautolisp.autolisp-runtime.internal::runtime-session-portability-warnings-seen
-                session))
-      (clrhash (clautolisp.autolisp-runtime.internal::runtime-session-portability-warnings-by-key
-                session))))
-  (values))
-
 ;;; --- the shared shape of every dialect portability diagnostic ------
 ;;;
 ;;; pjb's 2026-08-14 ruling (see the register at the top of
@@ -3385,16 +3356,228 @@ no values."
 ;;; occurrence and can afford to look it up; the message is short
 ;;; because everything longer belongs in the annex.
 
+(defvar *autolisp-load-pathname* nil
+  "The namestring of the file LOAD is evaluating, or NIL: the CALLER of a
+top-level form, for the once-per-caller dialect warnings.")
+
 (defun %portability-warning-function-name ()
-  "The name of the innermost AutoLISP function being executed, or NIL at
-top level. Read from the live evaluator stack, whose :USUBR frames are
- (:USUBR NAME . ARGUMENTS) — the same stack `vl-bt' prints."
+  "The name of the innermost user DEFUN being executed, or NIL at top level.
+Read from the live evaluator stack, whose :USUBR frames are
+ (:USUBR NAME . ARGUMENTS) — the same stack `vl-bt' prints. An anonymous
+LAMBDA is skipped: it is part of the DEFUN around it."
   (loop :for frame :in *autolisp-call-stack*
         :when (and (consp frame)
                    (eq :usubr (car frame))
                    (consp (cdr frame))
-                   (stringp (cadr frame)))
+                   (stringp (cadr frame))
+                   (not (member (cadr frame) '("LAMBDA" "<lambda>") :test #'string=)))
           :return (cadr frame)))
+
+(defun %innermost-subr-name ()
+  "The name of the innermost built-in being called, or NIL."
+  (loop :for frame :in *autolisp-call-stack*
+        :when (and (consp frame) (eq :subr (car frame)) (consp (cdr frame)))
+          :return (cadr frame)))
+
+;;; --- the common helper of the dialect warnings -----------------------
+;;;
+;;; pjb, 2026-12-23 (deferred-dialect-warning-rules-section-7, B.1 to B.3).
+;;; An emitter knows WHAT diverges; what is done about it is decided here,
+;;; from the register (portability.lisp), the same way for every tag:
+;;;
+;;;   silent   under --lax; under the products (and clautolisp) that own the
+;;;            construct; when *AUTOLISP-WARN-OUT-OF-DIALECT* is nil, if the
+;;;            tag honours it -- which never cancels an error;
+;;;   signal   when the portability warning mode is :ERROR (the default of
+;;;            --strict) and the tag is about the program's FORM: the tagged
+;;;            line is printed, then :NON-PORTABLE-CONSTRUCT is signalled, at
+;;;            every evaluation;
+;;;   warn     otherwise, once per (caller, function, tag) per session.
+
+(defun runtime-session-portability-warning-mode (session)
+  "The --portability-warning-mode of SESSION: :WARN, :ERROR, or NIL for the
+dialect's own default."
+  (clautolisp.autolisp-runtime.internal::runtime-session-portability-warning-mode
+   session))
+
+(defun set-portability-warning-mode (context mode)
+  "Install MODE (:WARN, :ERROR or NIL, the dialect's default) on the session
+of CONTEXT. It outlives a change of *AUTOLISP-DIALECT*."
+  (check-type mode (member nil :warn :error))
+  (let ((session (clautolisp.autolisp-runtime.internal::evaluation-context-session
+                  context)))
+    (when session
+      (setf (clautolisp.autolisp-runtime.internal::runtime-session-portability-warning-mode
+             session)
+            mode))))
+
+(defun current-portability-warning-mode
+    (&optional (context (ignore-errors (current-evaluation-context))))
+  ":ERROR when a dialect warning about the program's form is an error, :WARN
+otherwise: the session's --portability-warning-mode, else the dialect's
+default (:ERROR under strict, :WARN elsewhere)."
+  (let ((session (and context
+                      (clautolisp.autolisp-runtime.internal::evaluation-context-session
+                       context))))
+    (or (and session (runtime-session-portability-warning-mode session))
+        (let ((dialect (ignore-errors (current-evaluation-dialect context))))
+          (and dialect
+               (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                dialect)))
+        :warn)))
+
+(defun foreign-operators-absent-p
+    (&optional (context (ignore-errors (current-evaluation-context))))
+  "True when what only one vendor provides -- its operators, LISPSYS -- looks
+absent: under --strict, unless --portability-warning-mode warn."
+  (and (eq :strict (ignore-errors
+                    (clautolisp.autolisp-reader:autolisp-dialect-template-name
+                     (current-evaluation-dialect-name context))))
+       (eq :error (current-portability-warning-mode context))))
+
+(defun %warn-out-of-dialect-p (context)
+  "False only when the AutoLISP variable *AUTOLISP-WARN-OUT-OF-DIALECT* is
+BOUND to NIL -- (setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil). Unbound means the
+default, on: an AutoLISP variable nobody set reads as NIL, so an unset one
+cannot be what silences. Re-read at each decision, like
+*AUTOLISP-FILE-ENCODING*, so setting it takes effect at once."
+  (let ((symbol (ignore-errors (find-autolisp-symbol "*AUTOLISP-WARN-OUT-OF-DIALECT*"))))
+    (if (null symbol)
+        t
+        (multiple-value-bind (value boundp)
+            (ignore-errors (lookup-variable symbol context))
+          (or (not boundp) value)))))
+
+(defun %dialect-warning-seen-p (caller operator tag context)
+  "T when TAG was already reported for OPERATOR called by CALLER in the
+session of CONTEXT; records it otherwise. No session: never seen."
+  (let* ((session (and context
+                       (clautolisp.autolisp-runtime.internal::evaluation-context-session
+                        context)))
+         (table (and session
+                     (clautolisp.autolisp-runtime.internal::runtime-session-dialect-warnings-seen
+                      session)))
+         (key (list caller operator tag)))
+    (cond ((null table) nil)
+          ((gethash key table) t)
+          (t (setf (gethash key table) t) nil))))
+
+(defvar *dialect-warnings-report-only* nil
+  "When true, REPORT-DIALECT-WARNING prints every line, never signals and
+remembers nothing: for a tool that inspects source text without running it
+(CLAL-LINT-ENCODING-EXTENSIONS).")
+
+(defun forget-dialect-warnings (&optional (context (current-evaluation-context)))
+  "Forget which dialect warnings the session of CONTEXT has already printed."
+  (let ((session (clautolisp.autolisp-runtime.internal::evaluation-context-session
+                  context)))
+    (when session
+      (clrhash (clautolisp.autolisp-runtime.internal::runtime-session-dialect-warnings-seen
+                session)))))
+
+(defun %dialect-warning-silent-p (entry dialect owners)
+  "True when DIALECT is one the tag of ENTRY is silent under: lax (but for the
+tags that are not about a dialect), and the OWNERS of the construct --
+:AUTOCAD, :BRICSCAD (a product: any version, any platform), :CLAUTOLISP."
+  (let ((name (clautolisp.autolisp-reader:autolisp-dialect-name dialect))
+        (product (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
+    (or (and (eq name :lax) (not (dialect-warning-under-lax-p entry)))
+        (and product (member product owners) t)
+        (and (eq name :clautolisp) (member :clautolisp owners) t))))
+
+(defun report-dialect-warning (tag arguments
+                               &key operator owners body occurrence location
+                                 function-name caller stream mode
+                                 (dialect (ignore-errors (current-evaluation-dialect))))
+  "Report the dialect warning TAG (a string, a key of the register) for what
+the program just did: be silent, print \"[TAG] LOCATION: MESSAGE\", or print it
+and signal :NON-PORTABLE-CONSTRUCT -- see the rules above. Call it BEFORE the
+operation has any side effect. Returns true when the line was printed.
+
+ARGUMENTS fills the register's MESSAGE; it is a list, or a function of no
+argument returning it, called only when the line is printed. BODY, a string or
+such a function, replaces the register's message (the enc-* and sec-* codes).
+OPERATOR names the function reported on; the innermost built-in by default.
+OWNERS lists who provides the construct (:AUTOCAD :BRICSCAD :CLAUTOLISP), hence
+stays silent; the register's OWNERS by default. OCCURRENCE is the source form,
+to find its line; LOCATION, a string, replaces what is found. FUNCTION-NAME is
+the function concerned when the call stack cannot tell (DEFUN). MODE, :WARN or
+:ERROR, replaces the current portability warning mode."
+  (let ((entry (or (find-dialect-warning tag)
+                   (error "Unregistered dialect warning [~A]." tag)))
+        (context (ignore-errors (current-evaluation-context))))
+    (when (and dialect
+               (not (%dialect-warning-silent-p
+                     entry dialect (or owners (dialect-warning-owners entry)))))
+      (flet ((message ()
+               (let ((location (or location
+                                   (%portability-warning-location occurrence function-name))))
+                 (if body
+                     (format nil "[~A]~@[ ~A~]: ~A" tag location
+                             (if (functionp body) (funcall body) body))
+                     (apply #'%portability-diagnostic tag location
+                            (if (functionp arguments) (funcall arguments) arguments)))))
+             (output (message)
+               (let ((stream (or stream *error-output*)))
+                 (format stream "~&~A~%" message)
+                 (force-output stream))
+               t))
+        (cond
+          (*dialect-warnings-report-only* (output (message)))
+          ((and (eq :error (dialect-warning-severity entry))
+                (eq :error (or mode (current-portability-warning-mode context))))
+           (let ((message (message)))
+             (output message)
+             ;; "~A" and not MESSAGE as the control: a path or a token may
+             ;; contain a tilde.
+             (signal-autolisp-runtime-error :non-portable-construct "~A" message)))
+          ((and (dialect-warning-silenceable-p entry)
+                (not (%warn-out-of-dialect-p context)))
+           nil)
+          ((%dialect-warning-seen-p
+            (or caller function-name (%portability-warning-function-name)
+                *autolisp-load-pathname* "REPL")
+            (or operator (%innermost-subr-name) "")
+            tag context)
+           nil)
+          (t (output (message))))))))
+
+(defun report-vendor-divergence (tag operator given autocad bricscad)
+  "Report the dialect warning TAG for a call of OPERATOR (a string, or NIL for
+the innermost built-in) that AUTOCAD and BRICSCAD answer differently: \"OPERATOR
+given GIVEN: AUTOCAD on AutoCAD, BRICSCAD on BricsCAD\". To be called only when
+they do differ, and before the operation has any effect. GIVEN is a string, or a
+function of no argument returning it, called only when the line is printed."
+  (let ((operator (or operator (%innermost-subr-name) "a function")))
+    (report-dialect-warning
+     tag
+     (lambda ()
+       (list operator (if (functionp given) (funcall given) given) autocad bricscad))
+     :operator operator)))
+
+(defun report-vendor-crash (operator given product what &key (signal-p t))
+  "Report [vendor-crash]: OPERATOR given GIVEN (a string, or a function of no
+argument returning it) kills PRODUCT, :AUTOCAD or :BRICSCAD, as WHAT says.
+Under the dialects of PRODUCT this prints the line and signals, as under
+strict, unless --portability-warning-mode warn asks to go on (pjb, 2026-12-23:
+deferred-dialect-warning-rules-section-7, B.4). SIGNAL-P nil: the line only,
+for a call that signals an error of its own."
+  (let* ((context (ignore-errors (current-evaluation-context)))
+         (session (and context
+                       (clautolisp.autolisp-runtime.internal::evaluation-context-session
+                        context))))
+    (report-dialect-warning
+     "vendor-crash"
+     (lambda () (list operator (if (functionp given) (funcall given) given) what))
+     :operator operator
+     :mode (cond ((not signal-p) :warn)
+                 ((and session (runtime-session-portability-warning-mode session)))
+                 ((eq product
+                      (ignore-errors
+                       (clautolisp.autolisp-reader:autolisp-dialect-product
+                        (current-evaluation-dialect context))))
+                  :error)
+                 (t nil)))))
 
 (defun %portability-warning-location (occurrence &optional function-name)
   "\"FILE:LINE in FUNCTION\" for this occurrence, with whichever parts are
@@ -3439,202 +3622,46 @@ breaks the run it is diagnosing."
                    (format nil control (list arguments)))))
     (format nil "[~A]~@[ ~A~]: ~A" tag location body)))
 
-(defun %emit-portability-diagnostic (message
-                                     &key (dialect (ignore-errors
-                                                    (current-evaluation-dialect)))
-                                          mode seen-p-fn (escalate t))
-  "The single warn-or-signal sink shared by every portability-diagnostic emitter
- (section-7 slice 3, B.3). MESSAGE is the fully formatted one-line advisory text --
-built by `%portability-diagnostic' at the call site, where the per-notice gate (who is
-silent under which dialect) has already decided whether to produce a message at all; a
-NIL MESSAGE does nothing, so a gated-out notice simply passes NIL here.
-
-The effective portability-warning mode is MODE when given, else
- `current-portability-warning-mode' of DIALECT, else :WARN. When ESCALATE is true and
-the mode is :ERROR, signal :non-portable-construct -- the divergent / foreign construct
-does NOT run. This happens BEFORE dedup, so the first REACHED source form aborts a
---strict run (and a caught-and-retried form signals again). Otherwise the advisory is
-printed to *ERROR-OUTPUT* once: SEEN-P-FN, when given, is the caller's own dedup
-predicate, called ONLY on the print path so its once-per-occurrence / once-per-run side
-effect is preserved exactly; a true return suppresses the print.
-
-ESCALATE NIL is for a courtesy advisory on behaviour COMMON to every product that must
-never become an error whatever the mode -- e.g. [errno-setvar], whose write both vendors
-accept and which --strict must keep doing.
-
-A :DISABLE mode does nothing at all -- neither signal nor print. That is the single
-off-switch for every portability diagnostic (it replaces the retired
-*AUTOLISP-WARN-OUT-OF-DIALECT* nil); the user reaches it with
-(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable) or the --portability-warning-mode
-disable option. Returns NIL."
-  (when message
-    (let ((mode (or mode
-                    (and dialect (ignore-errors (current-portability-warning-mode dialect)))
-                    :warn)))
-      (unless (eq mode :disable)
-        (when (and escalate (eq mode :error))
-          ;; "~A" and not MESSAGE as the control: a path or token could carry a
-          ;; tilde and would then be reprocessed as FORMAT directives.
-          (signal-autolisp-runtime-error :non-portable-construct "~A" message))
-        (unless (and seen-p-fn (funcall seen-p-fn))
-          (format *error-output* "~&~A~%" message)))))
-  nil)
-
 (defun emit-lambda-list-extension-warning (spelling who &optional occurrence
                                                           function-name)
-  "When a defun/lambda lambda-list uses a rest-parameter separator,
-emit a `[lambda-list-extension]' dialect portability warning
-(autolisp-spec ch.25) unless the current dialect explicitly accepts
-that spelling.
-
-Per `issues/open/bricscad-undocumented-clisms.issue' and the user's
-2026-06-07 ruling:
-
-  - :clautolisp dialect — silent (`&REST' is its blessed extension).
-  - :bricscad-v25 / :bricscad-v26 — silent (BricsCAD's native,
-    undocumented form).
-  - :lax dialect — silent for everything. `--lax' is the catch-all
-    `accept every vendor's extensions without complaining' mode;
-    extending that contract to lambda-list extensions matches the
-    same dialect's behavior on encoding diagnostics
-    (see `%enc-dialect-is-lax-p').
-  - :strict, :autocad-* — warn: AutoCAD has no rest parameter.
-
-The bare `&' is no separator at all (pjb, 2026-10-23), so it never
-reaches this function: it is an ordinary parameter name.
-
-Once-per-occurrence (autolisp-spec ch.25): a warning fires at most
-once per run for each distinct source OCCURRENCE (the lambda-list
-cons identity). Re-evaluating the SAME defun/lambda — e.g. inside a
-loop — is silent after the first hit; a DIFFERENT defun warns on its
-own first evaluation. A never-reached (guarded) occurrence never
-warns because this function only runs when evaluation reaches it.
-
-Escalation knob (autolisp-spec ch.25): when the active dialect's
-`portability-warning-mode' is `:error' (default `:warn'), a
-non-silent occurrence signals an AutoLISP runtime error instead of
-printing — the opt-in `warning->error' knob mirroring
-`:unbound-variable-mode :strict-error'. It is non-conforming (it
-changes whether the program runs) and is never a dialect default.
-
-The advisory warning is informational only — the function is defined
-as usual and runs normally. WHO is a short string identifying the
-caller (e.g. \"DEFUN\" or \"LAMBDA\") for the diagnostic prefix.
-Warnings go to *ERROR-OUTPUT*, which a normal `clautolisp' / `alfe'
-run surfaces (stderr is not swallowed by the quiet/verbosity knobs)."
-  (let* ((dialect (ignore-errors (current-evaluation-dialect)))
-         (name (and dialect
-                    (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))
-         (token (case spelling
-                  (:and-rest "&REST")
-                  (t "<rest-separator>")))
-         ;; The support decision comes from the ONE knowledge base
-         ;; (autolisp-spec ch.25); this used to be an inline `case'.
-         ;; The message text now comes from the register, so the
-         ;; wording, the annex and this line cannot drift apart.
-         (silent-p (portability-construct-silent-p
-                    (find-portability-construct token) name))
-         (message (and (not silent-p)
-                       (%portability-diagnostic
-                        "lambda-list-extension"
-                        (%portability-warning-location occurrence function-name)
-                        who token (or name "default")))))
-    ;; Escalate-or-warn through the one section-7 sink; the unified dedup
-    ;; keeps it once per source form per launch (prefers the occurrence's
-    ;; tracked location, else its object identity).
-    (%emit-portability-diagnostic
-     message :dialect dialect
-     :seen-p-fn (lambda ()
-                  (%portability-warning-form-seen-p "lambda-list-extension"
-                                                    :occurrence occurrence)))))
+  "Report `[lambda-list-extension]': the lambda list of WHO (\"DEFUN\" or
+\"LAMBDA\") uses the rest separator SPELLING, which AutoCAD and the portable
+subset lack. OCCURRENCE is the lambda list, FUNCTION-NAME the function being
+defined. Silent where the catalogue says the construct is provided."
+  (let ((name (ignore-errors (current-evaluation-dialect-name)))
+        (token (case spelling
+                 (:and-rest "&REST")
+                 (t "<rest-separator>"))))
+    (unless (portability-construct-silent-p (find-portability-construct token) name)
+      (report-dialect-warning "lambda-list-extension" (list who token (or name "default"))
+                              :operator who
+                              :occurrence occurrence
+                              :function-name function-name))))
 
 (defun emit-bricscad-undocumented-warning (construct &optional occurrence)
-  "Emit an `[ext-bricscad-undocumented]' dialect portability warning
-when CONSTRUCT (a short string such as \"LET\") — a BricsCAD V26
-undocumented Common-Lisp construct catalogued in
-`autolisp-spec/documentation/bricscad-undocumented-extensions.org' —
-is evaluated under a dialect whose target host does NOT provide it.
-
-Vendor-confirmed on 2026-08-07 (the vendor:probes:bricscad:macos
-harvest against real BricsCAD V26; see the issue
-`bricscad-undocumented-clisms.issue'): LET is a genuine BricsCAD
-extension (CL-style PARALLEL binding), while AutoCAD and the strict
-portable profile have no LET. So:
-
-  - :bricscad-v26 — silent (native; this is where LET lives).
-  - :clautolisp   — silent (clautolisp implements LET as a blessed
-                    extension of its own).
-  - :lax          — silent (the catch-all `accept every vendor's
-                    extension without complaining' mode, matching the
-                    encoding-diagnostic and lambda-list-extension gates).
-  - :strict, :autocad-2026 (and any other target host that lacks the
-                    construct) — warn, because the construct is not
-                    portable: portable AutoLISP has no LET.
-
-Once-per-source-form-per-launch via `%portability-warning-form-seen-p'
-(prefers OCCURRENCE's tracked location, else the binding-list cons
-identity — so a LET re-evaluated in a loop warns only once, and a
-DIFFERENT LET warns on its own first evaluation). Honours the active
-dialect's
-`portability-warning-mode': when it is `:error', a non-silent hit
-signals an AutoLISP runtime error instead of printing — the same
-warning->error escalation as `emit-lambda-list-extension-warning'.
-Advisory otherwise: the construct still evaluates normally. Warnings
-go to *ERROR-OUTPUT*."
-  (let* ((dialect (ignore-errors (current-evaluation-dialect)))
-         (name (and dialect
-                    (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))
-         ;; Support decision from the ONE knowledge base (ch.25). An
-         ;; uncatalogued CONSTRUCT is not silent — a caller that asked
-         ;; for a diagnostic gets one — but a catalogued construct is
-         ;; gated by its own native-in / silent-in sets, which is how
-         ;; :bricscad-v25 now behaves like :bricscad-v26 (the old
-         ;; inline `case' listed only v26).
-         (silent-p (portability-construct-silent-p
-                    (find-portability-construct construct) name))
-         (message (and (not silent-p)
-                       (%portability-diagnostic
-                        "ext-bricscad-undocumented"
-                        (%portability-warning-location occurrence)
-                        construct (or name "default")))))
-    (%emit-portability-diagnostic
-     message :dialect dialect
-     :seen-p-fn (lambda ()
-                  (%portability-warning-form-seen-p "ext-bricscad-undocumented"
-                                                    :occurrence occurrence)))))
+  "Report `[ext-bricscad-undocumented]': CONSTRUCT (\"LET\"), a BricsCAD
+construct catalogued in portability.lisp, is evaluated under a dialect whose
+host lacks it. OCCURRENCE is its source form."
+  (let ((name (ignore-errors (current-evaluation-dialect-name))))
+    (unless (portability-construct-silent-p (find-portability-construct construct) name)
+      (report-dialect-warning "ext-bricscad-undocumented" (list construct (or name "default"))
+                              :operator construct
+                              :occurrence occurrence))))
 
 (defun emit-declined-construct-note (label)
-  "Explain a construct clautolisp DELIBERATELY does not implement.
+  "Explain a construct clautolisp DELIBERATELY does not implement: the
+catalogue entries of kind :DECLINED, BricsCAD's `SETF' and `LET*'. The caller
+then signals its :undefined-function error, which says nothing about why.
 
-For catalogue entries of kind `:declined' — today BricsCAD's `SETF'
-and `LET*' (see `portability.lisp' for the harvest evidence). Calling
-one is an `:undefined-function' error, which is correct but tells the
-user nothing about WHY: `SETF' looks like an obvious omission when it
-is in fact a considered refusal to imitate an operator that returns a
-constant sentinel 2 and does not assign, and `LET*' looks like an
-oversight when BricsCAD has no `LET*' either.
-
-So this prints a note and RETURNS — the caller still signals the
-error. Three deliberate differences from the advisory emitters:
-
-  - Not dialect-gated. The error fires under every dialect, so the
-    explanation is useful under every dialect; a `--dialect bricscad'
-    user is in fact the most likely to be surprised, because on the
-    real engine the construct does exist.
-  - No escalation knob. The outcome is already an error; there is
-    nothing to escalate.
-  - Deduped per label rather than per source occurrence, since an
-    undefined-function error normally aborts the run anyway and the
-    note is about the construct, not the call site.
-
-Silent for anything not catalogued as `:declined', which is what keeps
-this off the path of ordinary undefined-function errors. Goes to
-*ERROR-OUTPUT* like every other portability diagnostic."
+Not a dialect warning, though it carries their tag: it is printed under every
+dialect, *AUTOLISP-WARN-OUT-OF-DIALECT* does not silence it (it explains the
+error that follows), and it never signals. Once per construct per session.
+Returns true for a declined construct."
   (let ((entry (find-portability-construct label)))
     (when (and entry (eq (portability-construct-kind entry) :declined))
-      (unless (%portability-warning-form-seen-p
-               (portability-construct-tag entry)
-               :extra (portability-construct-label entry))
+      (unless (%dialect-warning-seen-p "" (portability-construct-label entry)
+                                       (portability-construct-tag entry)
+                                       (ignore-errors (current-evaluation-context)))
         (format *error-output*
                 "~&[~A] ~A is not implemented by clautolisp, deliberately: ~A ~
 Evidence: ~A. It stays undefined rather than silently doing something ~
@@ -3661,39 +3688,12 @@ NOT. Both separators are checked so a Windows-style path is caught too."
              finally (return nil))))
 
 (defun emit-dotdot-path-portability-warning (path who)
-  "When PATH contains a `..' component, emit a `[path-dotdot]' dialect
-portability warning — because `..' resolution is NOT portable: POSIX
-hosts (clautolisp everywhere, BricsCAD on macOS) walk the tree
-physically (UP: a `..' through a missing directory FAILS, and a `..'
-after a symbolic link lands wherever the link's target's parent is),
-while Windows CADs (BricsCAD, AutoCAD) collapse `..' textually (BACK: it
-succeeds through a missing directory and ignores symlinks). Even when
-both resolve, they disagree the moment a symlink precedes the `..'. See
-cad-path-dotdot-resolution.issue for the probed matrix.
-
-Silent ONLY in the --lax dialect (the catch-all `accept anything without
-complaining' mode). Every other dialect — --strict, the vendor dialects
- (--autocad / --bricscad) and --clautolisp — warns, because the construct
-is non-portable regardless of which engine's semantics you prefer. WHO
-is the builtin name for the diagnostic prefix (e.g. \"OPEN\").
-
-Deduped once per distinct PATH per launch (%portability-warning-form-seen-p).
-Honours the active dialect's PORTABILITY-WARNING-MODE: when it is
-`:error', a non-silent hit signals a runtime error instead of printing
- (the same warning->error escalation as the lambda-list extension
-warning). Advisory otherwise — the operation proceeds normally. Warnings
-go to *ERROR-OUTPUT*."
+  "Report `[path-dotdot]' when PATH, given to the builtin WHO, has a `..'
+component: POSIX hosts walk the tree (a `..' after a symbolic link lands beside
+the link's target), Windows CADs collapse it textually
+(cad-path-dotdot-resolution.issue)."
   (when (autolisp-path-has-dotdot-component-p path)
-    (let* ((dialect (ignore-errors (current-evaluation-dialect)))
-           (name (and dialect
-                      (clautolisp.autolisp-reader:autolisp-dialect-name dialect))))
-      (unless (eq name :lax)
-        (%emit-portability-diagnostic
-         (%portability-diagnostic
-          "path-dotdot" (%portability-warning-location nil) who path)
-         :dialect dialect
-         :seen-p-fn (lambda ()
-                      (%portability-warning-form-seen-p "path-dotdot" :extra path)))))))
+    (report-dialect-warning "path-dotdot" (list who path) :operator who)))
 
 (defun %load-lone-cr-in-string (dialect)
   "What LOAD under DIALECT makes of a lone CR inside a string literal:
@@ -3706,85 +3706,35 @@ issues/closed/lone-cr-in-string-literal.issue."
       :keep))
 
 (defun emit-lone-cr-in-string-warning (condition dialect behaviour)
-  "The `[lone-cr-in-string]' warning for one lone CR met by LOAD inside a
-string literal (CONDITION, a LONE-CR-IN-STRING-LITERAL). BEHAVIOUR is what
-the reader did with it (:KEEP or :NEWLINE).
-
-An unresolved divergence (autolisp-spec ch.25, case 3): AutoCAD keeps the
-CR, BricsCAD reads it as LF, so every dialect but --lax warns. Reported
-once per occurrence: each CR in the file is its own occurrence, and a file
-loaded twice is read twice. Honours PORTABILITY-WARNING-MODE like the
-other dialect notices: `:error' signals instead of printing."
-  (let ((name (and dialect
-                   (ignore-errors
-                    (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))))
-    (unless (eq name :lax)
-      (let* ((file (clautolisp.autolisp-reader:lone-cr-in-string-literal-source-name
-                    condition))
-             (line (clautolisp.autolisp-reader:lone-cr-in-string-literal-line
-                    condition))
-             (message (%portability-diagnostic
-                       "lone-cr-in-string"
-                       (if file (format nil "~A:~D" file line) (format nil "line ~D" line))
-                       (if (eq behaviour :newline)
-                           "read as LF (code 10)"
-                           "kept as CR (code 13)"))))
-        ;; Each CR is its own occurrence and a reload re-reads the file, so
-        ;; there is no dedup: pass no SEEN-P-FN.
-        (%emit-portability-diagnostic message :dialect dialect)))))
-
+  "Report `[lone-cr-in-string]' for a lone CR met by LOAD inside a string
+literal (CONDITION, a LONE-CR-IN-STRING-LITERAL): AutoCAD keeps it, BricsCAD
+reads it as LF. BEHAVIOUR is what the reader did (:KEEP or :NEWLINE)."
+  (let ((file (clautolisp.autolisp-reader:lone-cr-in-string-literal-source-name
+               condition))
+        (line (clautolisp.autolisp-reader:lone-cr-in-string-literal-line condition)))
+    (report-dialect-warning
+     "lone-cr-in-string"
+     (list (if (eq behaviour :newline) "read as LF (code 10)" "kept as CR (code 13)"))
+     :operator "LOAD"
+     :dialect dialect
+     :caller (and file (princ-to-string file))
+     :location (if file (format nil "~A:~D" file line) (format nil "line ~D" line)))))
 
 (defun emit-errno-setvar-warning (value)
-  "Emit the `[errno-setvar]' notice for (setvar \"ERRNO\" VALUE): both vendors
-document ERRNO as read-only and both accept the write
-(errno-setvar-accepted-by-vendors). Under the vendor dialects and --strict,
-once per run; silent under --clautolisp and --lax.
-
-This is a COURTESY advisory on behaviour that is COMMON to every product -- both
-AutoCAD and BricsCAD accept the write and set the session errno -- so it is NOT a
-non-portable construct and NEVER escalates, even under --strict (whose default
-portability-warning mode became :error with the section-7 rework, clautolisp
-2.5.324). Escalating it would refuse (setvar \"ERRNO\" 0), the universal reset
-idiom that the error-processing catalogue itself issues before each of its ~505
-cases; a strict run must keep doing it. The note flags the documented-read-only
-contract; it does not stop the write."
-  (let* ((dialect (ignore-errors (current-evaluation-dialect)))
-         (dialect-name (and dialect
-                            (clautolisp.autolisp-reader:autolisp-dialect-name dialect))))
-    (unless (member dialect-name '(:clautolisp :lax))
-      ;; A courtesy advisory on behaviour COMMON to both vendors: it NEVER
-      ;; escalates (even under --strict's :error default), once per run via
-      ;; the flag.
-      (%emit-portability-diagnostic
-       (%portability-diagnostic
-        "errno-setvar" (%portability-warning-location nil) value)
-       :dialect dialect :escalate nil
-       :seen-p-fn (lambda () (%portability-warning-form-seen-p "errno-setvar"))))))
+  "Report `[errno-setvar]' for (setvar \"ERRNO\" VALUE): both vendors document
+ERRNO as read-only and both accept the write (errno-setvar-accepted-by-vendors)."
+  (report-dialect-warning "errno-setvar" (list value) :operator "SETVAR"))
 
 (defun emit-error-message-lost-warning (message)
-  "Emit `[error-message-lost]' for (error MESSAGE) under a dialect where ERROR
-drops its message (BricsCAD): once per run. Honours the dialect's
-PORTABILITY-WARNING-MODE: `:error' signals instead of printing, `:disable' is silent.
-alfe's portable raise (alfe-error) binds *AUTOLISP-PORTABILITY-WARNING-MODE* to NIL,
-which is :disable, so its own internal ERROR call earns no notice."
-  (let ((dialect (ignore-errors (current-evaluation-dialect))))
-    (%emit-portability-diagnostic
-     (%portability-diagnostic
-      "error-message-lost" (%portability-warning-location nil) message)
-     :dialect dialect
-     :seen-p-fn (lambda () (%portability-warning-form-seen-p "error-message-lost")))))
+  "Report `[error-message-lost]' for (error MESSAGE) under a dialect where ERROR
+drops its message (BricsCAD)."
+  (report-dialect-warning "error-message-lost" (list message) :operator "ERROR"))
 
 (defun emit-setvar-readback-warning (name given stored bits)
-  "Emit `[setvar-readback-differs]': BricsCAD accepted (setvar NAME GIVEN)
-but the variable, BITS wide, holds STORED. Each time; honours the dialect's
-PORTABILITY-WARNING-MODE (`:error' signals instead of printing)."
-  (let ((dialect (ignore-errors (current-evaluation-dialect))))
-    ;; Each accepted-but-narrowed write is its own event: no dedup.
-    (%emit-portability-diagnostic
-     (%portability-diagnostic
-      "setvar-readback-differs" (%portability-warning-location nil)
-      name given stored name bits)
-     :dialect dialect)))
+  "Report `[setvar-readback-differs]': BricsCAD accepted (setvar NAME GIVEN)
+but the variable, BITS wide, holds STORED."
+  (report-dialect-warning "setvar-readback-differs" (list name given stored name bits)
+                          :operator "SETVAR"))
 
 ;;; --- the encoding replacement (encoding-replacement-character-option) ---
 ;;;
@@ -3818,8 +3768,9 @@ case), NIL for an empty TEXT, :INVALID for anything else."
       (string policy)
       (car (rassoc policy *encoding-replacement-policy-names*))))
 
-;;; SPEC-UNCERTAIN: the BricsCAD best-fit / escape split is assumed to be the
-;;; platform's (V25-Windows and V26-macOS measured only, Linux not at all),
+;;; SPEC-UNCERTAIN: the BricsCAD best-fit / escape split is the version's on
+;;; Windows (V25.2 best-fits, V27.1 escapes, 2026-12-14; V26 Windows and
+;;; Linux unmeasured),
 ;;; and AutoCAD's low byte was measured at an unrecorded LISPSYS --
 ;;; issues/open/deferred-spec-research.issue, "Encoding replacement".
 (defun dialect-encoding-replacement-default (dialect)
@@ -4001,104 +3952,50 @@ read keeps its native decoding and signals), else the policy."
   (if (eq policy :error) nil policy))
 
 (defun emit-encoding-replacement-in-warning (who path count encoding replacement)
-  "The `[encoding-replacement-in]' notice: WHO (\"LOAD\" or \"OPEN\") read
-COUNT bytes of PATH that ENCODING cannot decode as REPLACEMENT (a character or
-:LOW-BYTE). Once per builtin and file; not under --lax. Honours
-PORTABILITY-WARNING-MODE: `:error' signals instead of printing."
-  (let* ((dialect (ignore-errors (current-evaluation-dialect)))
-         (dialect-name (and dialect
-                            (ignore-errors
-                             (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))))
-    (unless (eq dialect-name :lax)
-      (let ((message (%portability-diagnostic
-                      "encoding-replacement-in" (%portability-warning-location nil)
-                      who count (namestring path)
-                      (string-upcase (princ-to-string encoding))
-                      (if (characterp replacement)
-                          (format nil "~S" (string replacement))
-                          "their own code points (low-byte)")))
-            (key (cons who (namestring path))))
-        (%emit-portability-diagnostic
-         message :dialect dialect
-         :seen-p-fn (lambda ()
-                      (%portability-warning-form-seen-p "encoding-replacement-in"
-                                                        :extra key)))))))
+  "Report `[encoding-replacement-in]': WHO (\"LOAD\" or \"OPEN\") read COUNT
+bytes of PATH that ENCODING cannot decode as REPLACEMENT (a character or
+:LOW-BYTE)."
+  (report-dialect-warning
+   "encoding-replacement-in"
+   (list who count (namestring path)
+         (string-upcase (princ-to-string encoding))
+         (if (characterp replacement)
+             (format nil "~S" (string replacement))
+             "their own code points (low-byte)"))
+   :operator who))
 
 (defun emit-encoding-replacement-warning (who character encoding replacement)
-  "The `[encoding-replacement]' notice: WHO (a builtin name) wrote
-REPLACEMENT (a string) in place of CHARACTER, which ENCODING cannot hold.
+  "Report `[encoding-replacement]': WHO (a builtin name) wrote REPLACEMENT (a
+string) in place of CHARACTER, which ENCODING cannot hold. The vendors
+substitute three different ways."
+  (report-dialect-warning
+   "encoding-replacement"
+   (list who (char-code character) (string-upcase (princ-to-string encoding)) replacement)
+   :operator who))
 
-pjb's rule (error-processing-per-dialect.issue, section 7): each dialect
-behaves as its product does, and an argument in the dialect-specific set is
-reported the first time the CALLER calls the function with it, so the user
-can wrap the call portably. Every dialect warns but --lax, --dialect
-clautolisp and --strict included: the vendors substitute three different ways.
-Honours PORTABILITY-WARNING-MODE: `:error' signals instead of printing."
-  (let* ((dialect (ignore-errors (current-evaluation-dialect)))
-         (dialect-name (and dialect
-                            (ignore-errors
-                             (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))))
-    (unless (eq dialect-name :lax)
-      (let ((message (%portability-diagnostic
-                      "encoding-replacement" (%portability-warning-location nil)
-                      who (char-code character)
-                      (string-upcase (princ-to-string encoding))
-                      replacement))
-            (key (cons (ignore-errors (%portability-warning-function-name)) who)))
-        (%emit-portability-diagnostic
-         message :dialect dialect
-         :seen-p-fn (lambda ()
-                      (%portability-warning-form-seen-p "encoding-replacement"
-                                                        :extra key)))))))
-
-
-(defun %resolved-printer-nil-file-policy (dialect-name)
-  "Classify DIALECT-NAME for (princ X nil) / (print X nil) / (prin1 X nil),
-which both references document (output to the command line) and AutoCAD
-2022 rejects (autocad-output-explicit-nil-file-rejected). Returns (values
-ACTION WARN-P): ACTION is :normative (print to the command line, as
-documented) or :deviant (signal AutoCAD's bad-argument error). autocad ->
-deviant + warn; strict -> normative + warn; bricscad / clautolisp / lax /
-unknown -> normative, silent."
-  ;; SPEC-UNCERTAIN: only AutoCAD 2022 at LISPSYS 0 was measured; AutoCAD
-  ;; 2026 and LISPSYS 1 / 2 are assumed to behave the same
-  ;; (issues/open/deferred-spec-research.issue, PRINC / PRINT / PRIN1).
-  (case (clautolisp.autolisp-reader:autolisp-dialect-template-name dialect-name)
-    ((:autocad-2026) (values :deviant   t))
-    ((:strict)       (values :normative t))
-    (t               (values :normative nil))))
-
-(defun emit-printer-nil-file-warning (operator action)
-  "Emit the `[printer-nil-file]' notice for OPERATOR (\"PRINC\", \"PRINT\" or
-\"PRIN1\") called with an explicit NIL file, ACTION being what the dialect
-does (:normative or :deviant, see %RESOLVED-PRINTER-NIL-FILE-POLICY). Once
-per run. Honours the dialect's PORTABILITY-WARNING-MODE: `:error' signals
-instead of printing."
-  (let ((dialect (ignore-errors (current-evaluation-dialect))))
-    (%emit-portability-diagnostic
-     (%portability-diagnostic
-      "printer-nil-file" (%portability-warning-location nil)
-      operator
-      (if (eq action :deviant)
-          "clautolisp rejects it, as AutoCAD does"
-          "clautolisp prints to the command line, as documented"))
-     :dialect dialect
-     :seen-p-fn (lambda () (%portability-warning-form-seen-p "printer-nil-file")))))
 
 (defun printer-explicit-nil-file-action (operator)
   "What OPERATOR (\"PRINC\" / \"PRINT\" / \"PRIN1\") does with an explicit NIL
-file under the active dialect: warns when the dialect asks for it, and
-returns :normative (print to the command line) or :deviant (reject, as
-AutoCAD 2022 does)."
-  (let ((dialect-name (ignore-errors
-                       (clautolisp.autolisp-reader:autolisp-dialect-name
-                        (current-evaluation-dialect)))))
-    (multiple-value-bind (action warn-p)
-        (%resolved-printer-nil-file-policy dialect-name)
-      (when warn-p
-        (emit-printer-nil-file-warning operator action))
-      action)))
-
+file under the active dialect, after the `[printer-nil-file]' report: :DEVIANT
+(reject it, as AutoCAD 2022 does) under the AutoCAD dialects, :NORMATIVE (print
+to the command line, as both references document) elsewhere
+(autocad-output-explicit-nil-file-rejected)."
+  ;; SPEC-UNCERTAIN: only AutoCAD 2022 at LISPSYS 0 was measured; AutoCAD
+  ;; 2026 and LISPSYS 1 / 2 are assumed to behave the same
+  ;; (issues/open/deferred-spec-research.issue, PRINC / PRINT / PRIN1).
+  (let ((action (if (eq :autocad (ignore-errors
+                                  (clautolisp.autolisp-reader:autolisp-dialect-product
+                                   (current-evaluation-dialect))))
+                    :deviant
+                    :normative)))
+    (report-dialect-warning
+     "printer-nil-file"
+     (list operator
+           (if (eq action :deviant)
+               "clautolisp rejects it, as AutoCAD does"
+               "clautolisp prints to the command line, as documented"))
+     :operator operator)
+    action))
 
 (defvar *internal-sysvar-read* nil
   "True while clautolisp itself reads one of its own system variables (the
@@ -4106,98 +4003,61 @@ write builtins reading CLAUTOLISPENCODINGREPLACEMENTOUT): the program did not
 use it, so the `[clautolisp-sysvar]' notice is not due.")
 
 (defun emit-clautolisp-sysvar-warning (name &optional vendor-note)
-  "Emit the `[clautolisp-sysvar]' extension notice: the clautolisp system
-variable NAME is being used under a dialect it is not portable to. VENDOR-NOTE,
-when given, says what the vendor uses instead (\"BricsCAD's own is BASEFILE\").
-
-Silent under --dialect clautolisp and --lax. Once per NAME per launch
- (%portability-warning-form-seen-p). Honours the dialect's
-PORTABILITY-WARNING-MODE: `:error' signals instead of printing, as the other
-dialect notices do. Warnings go to *ERROR-OUTPUT*; the operation proceeds."
-  (let* ((dialect (ignore-errors (current-evaluation-dialect)))
-         (dialect-name (and dialect
-                            (clautolisp.autolisp-reader:autolisp-dialect-name dialect))))
-    (unless (or *internal-sysvar-read*
-                (member dialect-name '(:clautolisp :lax)))
-      (%emit-portability-diagnostic
-       (%portability-diagnostic
-        "clautolisp-sysvar" (%portability-warning-location nil)
-        name (or dialect-name "default") vendor-note)
-       :dialect dialect
-       :seen-p-fn (lambda ()
-                    (%portability-warning-form-seen-p "clautolisp-sysvar" :extra name))))))
+  "Report `[clautolisp-sysvar]': the clautolisp system variable NAME is used
+under a dialect it is not portable to. VENDOR-NOTE, when given, says what the
+vendor uses instead (\"BricsCAD's own is BASEFILE\")."
+  (unless *internal-sysvar-read*
+    (report-dialect-warning
+     "clautolisp-sysvar"
+     (list name (or (ignore-errors (current-evaluation-dialect-name)) "default")
+           vendor-note)
+     :operator name)))
 
 ;;; --- vendor-only operators out of their dialect --------------------------
 ;;; deferred-clautolisp-out-of-dialect-warnings; the register entry
 ;;; "vendor-operator" (portability.lisp) is the specification of this notice.
-;;; Silencing is no longer a gate here: it is the central :disable mode of
-;;; *AUTOLISP-PORTABILITY-WARNING-MODE*, applied by %EMIT-PORTABILITY-DIAGNOSTIC
-;;; (section-7 slice 3b; the old *AUTOLISP-WARN-OUT-OF-DIALECT* is retired).
-
-(defun %vendor-operator-silent-p (owner dialect)
-  "True when a call to an operator OWNER alone provides is silent under
-DIALECT: under --lax, and under any dialect of the owner's PRODUCT (matched on
-the product, so bricscad-mac and bricscad-v25 are BricsCAD too). EVERY other
-dialect warns -- strict (the portable subset), the non-owning vendor, AND
---clautolisp: clautolisp owns only its CLAL- operators, so a vendor-only
-operator is FOREIGN to it. Section 7 (spec ch.25 case 1): a foreign extension
-is silent only under its owner and --lax; clautolisp is a dialect on the same
-footing, not a privileged `adopted vendor'."
-  (or (null dialect)
-      (eq :lax (clautolisp.autolisp-reader:autolisp-dialect-name dialect))
-      (eq owner (clautolisp.autolisp-reader:autolisp-dialect-product dialect))))
-
 
 (defun emit-vendor-operator-warning (subr owner)
-  "The `[vendor-operator]' notice for a call of SUBR, whose operator only
-OWNER (:AUTOCAD / :BRICSCAD) provides, when the active dialect is not the
-owner's. Once per operator per session on *ERROR-OUTPUT*; the call proceeds.
-Under PORTABILITY-WARNING-MODE :error it signals :non-portable-construct
-instead, at every call; :disable is silent."
-  (let ((dialect (ignore-errors (current-evaluation-dialect))))
-    (unless (%vendor-operator-silent-p owner dialect)
-      (let ((name (autolisp-subr-name subr)))
-        (%emit-portability-diagnostic
-         (%portability-diagnostic
-          "vendor-operator" (%portability-warning-location nil)
-          name
-          (ecase owner (:autocad "AutoCAD") (:bricscad "BricsCAD"))
-          (clautolisp.autolisp-reader:autolisp-dialect-name dialect))
-         :dialect dialect
-         :seen-p-fn (lambda ()
-                      (%portability-warning-form-seen-p "vendor-operator" :extra name)))))))
+  "Report `[vendor-operator]' for a call of SUBR, whose operator only OWNER
+(:AUTOCAD / :BRICSCAD) provides -- and clautolisp, when it adopts it
+(*CLAUTOLISP-ADOPTED-OPERATORS*)."
+  (let ((name (autolisp-subr-name subr)))
+    (%report-vendor-operator
+     name owner (if (clautolisp-adopted-operator-p name)
+                    (list owner :clautolisp)
+                    (list owner)))))
+
+(defun %report-vendor-operator (name owner owners)
+  (report-dialect-warning
+   "vendor-operator"
+   (lambda ()
+     (list name
+           (ecase owner (:autocad "an AutoCAD") (:bricscad "a BricsCAD") (:clautolisp "a clautolisp"))
+           (current-evaluation-dialect-name)))
+   :operator name :owners owners))
 
 (defun emit-version-operator-warning (subr gates)
-  "The `[version-operator]' notice for a call of SUBR when the active
-dialect's product version lacks it (GATES from operator-versions.lisp).
-Once per operator per session; :error mode signals :non-portable-construct,
-:disable is silent."
+  "Report `[version-operator]' for a call of SUBR when the active dialect's
+product version lacks it (GATES from operator-versions.lisp)."
   (let* ((dialect (ignore-errors (current-evaluation-dialect)))
-         (product (and dialect (ignore-errors
-                                (clautolisp.autolisp-reader:autolisp-dialect-product dialect))))
-         (version (and dialect (ignore-errors
-                                (clautolisp.autolisp-reader:autolisp-dialect-version dialect))))
+         (product (and dialect
+                       (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
+         (version (and dialect
+                       (clautolisp.autolisp-reader:autolisp-dialect-version dialect)))
          (gate (%version-gate-violation gates product version)))
     (when gate
       (destructuring-bind (gate-product since until) gate
         (let* ((name (autolisp-subr-name subr))
                (vendor (ecase gate-product (:autocad "AutoCAD") (:bricscad "BricsCAD")))
-               (when-text (if (and since (< version since))
-                              (format nil "added in ~A ~A~D" vendor
-                                      (if (eq gate-product :bricscad) "V" "") since)
-                              (format nil "removed in ~A ~A~D" vendor
-                                      (if (eq gate-product :bricscad) "V" "") until)))
-               (message (%portability-diagnostic
-                         "version-operator"
-                         (%portability-warning-location nil)
-                         name
-                         (clautolisp.autolisp-reader:autolisp-dialect-name dialect)
-                         when-text)))
-          (%emit-portability-diagnostic
-           message :dialect dialect
-           :seen-p-fn (lambda ()
-                        (%portability-warning-form-seen-p "version-operator"
-                                                          :extra name))))))))
+               (prefix (if (eq gate-product :bricscad) "V" "")))
+          (report-dialect-warning
+           "version-operator"
+           (list name
+                 (clautolisp.autolisp-reader:autolisp-dialect-name dialect)
+                 (if (and since (< version since))
+                     (format nil "added in ~A ~A~D" vendor prefix since)
+                     (format nil "removed in ~A ~A~D" vendor prefix until)))
+           :operator name))))))
 
 ;;; --- feet / inch / fraction distance input (DISTOF, GETDIST) -------------
 ;;; system-variables.issue: DISTOF ignored its MODE and GETDIST read only
@@ -4282,15 +4142,26 @@ Modes 1 and 2 (decimal, scientific) are the caller's own decimal parser.
 ;;; width ratio for every character -- 10 x M and 10 x i measured alike, 6.0;
 ;;; the vendors say 11.43 and 2.92.
 
+(defparameter *symbol-glyph-metrics*
+  '((176 . #(0.08731d0 0.46589d0 0.5585d0 0.646d0 1.0d0))              ; degree
+    (177 . #(0.05320d0 0.71351d0 0.76671d0 0.0d0 0.797d0))         ; plus or minus
+    (216 . #(0.05640d0 1.03457d0 1.08641d0 -0.0389d0 1.03818d0))   ; diameter: O with a stroke
+    (8709 . #(0.05640d0 1.03457d0 1.08641d0 -0.0389d0 1.03818d0))) ; diameter: the empty set
+  "The metrics of the characters of the dimensions, as in %GLYPH-METRICS: their widths are what
+the extents of MTEXTs in AutoCAD 2022 and BricsCAD say (probes/sunset/probe-dimension-points.lsp
+and -points-2.lsp), the parts of their bearings that do not show there are about those of the font.")
+
 (defun %glyph-metrics (char)
   "#(LEFT-BEARING INK-RIGHT ADVANCE INK-BOTTOM INK-TOP) of CHAR at height 1.
-A character outside printable ASCII takes `n''s metrics: the font is not
-known for it, and a lowercase letter's is the least surprising guess."
+A character that is neither in printable ASCII nor in *SYMBOL-GLYPH-METRICS*
+takes `n''s metrics: the font is not known for it, and a lowercase letter's
+is the least surprising guess."
   (let ((code (char-code char)))
     (or (and (< 31 code 127) (aref *standard-glyph-metrics* code))
+        (cdr (assoc code *symbol-glyph-metrics*))
         (aref *standard-glyph-metrics* (char-code #\n)))))
 
-(defun text-ink-box (string height &key (width-factor 1.0d0) bricscad)
+(defun text-ink-box (string height &key (width-factor 1.0d0) (oblique 0d0) bricscad ignore-leading-spaces)
   "The TEXTBOX of STRING at HEIGHT and WIDTH-FACTOR, as (values X0 Y0 X1 Y1
 ADVANCE): the ink of its glyphs laid out by their advances, no kerning (the
 vendors apply none -- six pairs measured). ADVANCE is the pen's travel, what
@@ -4302,24 +4173,41 @@ Two reporting rules differ between the vendors, both measured:
   (0.646, 1.0); _ is (-0.278, 0), not (-0.278, -0.189);
 - spaces: AutoCAD gives them no ink (a string of spaces is a zero box),
   BricsCAD ink up to their advance on the baseline.
+  TEXTBOX passes IGNORE-LEADING-SPACES for AutoCAD, where the spaces before
+  the first letter don't move the box.
+So do the letters that lean by OBLIQUE radians: AutoCAD gives the box of the
+leaning box; BricsCAD moves the left side of each letter by its bottom and the
+right side by its top, whichever way it leans, and takes the box of the two (probe-marked-questions.lsp and
+-3.lsp, AutoCAD 2022, BricsCAD V25 and V27, 2026-12-25).
 BRICSCAD selects the BricsCAD rules."
-  (let ((pen 0d0) (x0 nil) (y0 0d0) (x1 0d0) (y1 0d0))
+  (let ((pen 0d0) (leading 0d0) (x0 nil) (y0 0d0) (x1 0d0) (y1 0d0)
+        ;; a letter is narrowed by the width factor, its lean is not
+        (lean (/ (tan oblique) (if (zerop width-factor) 1 width-factor))))
     (loop for char across string
           for m = (%glyph-metrics char)
           for space-p = (char= char #\Space)
+          when (and space-p (null x0) (not bricscad))
+            do (incf leading (aref m 2))
           do (when (or (not space-p) bricscad)
-               (let ((left (+ pen (aref m 0)))
-                     (right (+ pen (aref m 1))))
+               (let* ((one (+ pen (aref m 0) (if bricscad (* lean (aref m 3)) 0)))
+                      (other (+ pen (aref m 1) (if bricscad (* lean (aref m 4)) 0)))
+                      (left (min one other))
+                      (right (max one other)))
                  (if (null x0)
                      (setf x0 left x1 right y0 (aref m 3) y1 (aref m 4))
                      (setf x0 (min x0 left) x1 (max x1 right)
                            y0 (min y0 (aref m 3)) y1 (max y1 (aref m 4))))))
              (incf pen (aref m 2)))
     (unless x0
-      (setf x0 0d0 x1 0d0 y0 0d0 y1 0d0))
+      (setf x0 0d0 x1 0d0 y0 0d0 y1 0d0 leading 0d0))
     (unless bricscad
       (cond ((plusp y0) (setf y1 (- y1 y0) y0 0d0))
-            ((minusp y1) (setf y1 0d0))))
+            ((minusp y1) (setf y1 0d0)))
+      (let ((low (* lean y0)) (high (* lean y1)))
+        (setf x0 (+ x0 (min low high)) x1 (+ x1 (max low high)))))
+    (when ignore-leading-spaces
+      (decf x0 leading)
+      (decf x1 leading))
     (let ((h (coerce height 'double-float))
           (w (coerce width-factor 'double-float)))
       (values (* x0 h w) (* y0 h) (* x1 h w) (* y1 h) (* pen h w)))))
@@ -4349,68 +4237,18 @@ AutoCAD-Windows — hence the platform-gated warning
              finally (return nil))))
 
 (defun emit-forward-slash-ellipsis-portability-warning (path who)
-  "When PATH carries a `/...' subfolder-recursion component, emit a
-`[path-slash-ellipsis]' portability warning — but ONLY when the active
-dialect targets a WINDOWS platform. AutoCAD-Windows (and BricsCAD on
-Windows) accept the `...' subfolder wildcard only with a back slash
- (`\\...'); the forward-slash spelling `/...' silently fails to expand
-there, though it works under clautolisp and AutoCAD-mac.
-
-Gated on the dialect's PLATFORM facet
- (dialect-platform-version-axis.issue): warns when PLATFORM is
-:windows (the vendor dialects `--autocad' / `--bricscad'), silent on
-:macos / :linux (`--dialect autocad-mac') and on the platform-neutral
-profiles (`--strict', `--clautolisp', `--lax', whose PLATFORM is NIL).
-This is the first concrete consumer of the platform axis. WHO is the
-builtin name for the diagnostic prefix (e.g. \"FINDFILE\").
-
-Deduped once per distinct PATH per launch. Honours the active dialect's
-PORTABILITY-WARNING-MODE: `:error' escalates a fired warning to a runtime
-error (the same warning->error knob as the `..'-path warning). Advisory
-otherwise; warnings go to *ERROR-OUTPUT*."
+  "Report `[path-slash-ellipsis]' when PATH, given to the builtin WHO, has a
+`/...' subfolder component: the CADs on Windows expand it only spelled `\\...',
+though it works on macOS and in clautolisp."
   (when (autolisp-path-has-forward-slash-ellipsis-p path)
-    (let* ((dialect (ignore-errors (current-evaluation-dialect)))
-           (platform (and dialect
-                          (ignore-errors
-                           (clautolisp.autolisp-reader:autolisp-dialect-platform dialect)))))
-      (when (eq platform :windows)
-        (%emit-portability-diagnostic
-         (%portability-diagnostic
-          "path-slash-ellipsis" (%portability-warning-location nil) who path)
-         :dialect dialect
-         :seen-p-fn (lambda ()
-                      (%portability-warning-form-seen-p "path-slash-ellipsis"
-                                                        :extra path)))))))
+    (report-dialect-warning "path-slash-ellipsis" (list who path) :operator who)))
 
 (defun emit-path-case-portability-warning (path real who)
-  "Emit a `[path-case]' warning: PATH was located only because the case
-was folded, and its real name on disk is REAL. WHO is the builtin name
-for the diagnostic prefix (e.g. \"LOAD\").
-
-Called ONLY from the case-folding resolver, and only when a fold
-actually happened — an exact match never warns, which is both the common
-case and the one that costs nothing to check. The caller decides that;
-this function does not re-examine the filesystem.
-
-Unlike the `..' and `/...' warnings, this one does not vary by dialect:
-the mismatch is between the program and the DISK, and it is equally
-wrong under every dialect. It fires wherever CLAUTOLISPCASEINSENSITIVEPATHS
-is 1 and a fold occurred, including under --lax, because the sysvar is
-already an explicit opt-in and silencing the diagnostic too would leave
-the user with no way to learn what the real names are.
-
-This is the whole point of the feature not being a carpet to sweep
-under: the run proceeds AND the developer is told which spelling would
-fail on a strict filesystem. Deduped once per distinct PATH per launch.
-Honours the dialect's PORTABILITY-WARNING-MODE: `:error' escalates to a
-runtime error. Warnings go to *ERROR-OUTPUT*."
-  (let ((dialect (ignore-errors (current-evaluation-dialect))))
-    (%emit-portability-diagnostic
-     (%portability-diagnostic
-      "path-case" (%portability-warning-location nil) who path real)
-     :dialect dialect
-     :seen-p-fn (lambda ()
-                  (%portability-warning-form-seen-p "path-case" :extra path)))))
+  "Report `[path-case]': PATH, given to the builtin WHO, was found only because
+its case was folded; its name on disk is REAL. Called by the case-folding
+resolver when a fold happened (CLAUTOLISPCASEINSENSITIVEPATHS 1). Not about a
+dialect but about the disk, so --lax reports it too."
+  (report-dialect-warning "path-case" (list who path real) :operator who))
 
 (defun split-usubr-lambda-list (lambda-list)
   "Walk LAMBDA-LIST and split it into the three positional groups
@@ -4893,10 +4731,11 @@ returning the last form's value. Outside a session this is AUTOLISP-EVAL-PROGN."
   (first arguments))
 
 (defun eval-setq-form (arguments context)
-  (unless (evenp (length arguments))
+  ;; (setq) is an error on both products, as an odd count is (case 230).
+  (unless (and arguments (evenp (length arguments)))
     (signal-autolisp-runtime-error
      :invalid-setq-arguments
-     "SETQ expects an even number of arguments, got ~D."
+     "SETQ expects pairs of a symbol and a value, got ~D argument~:P."
      (length arguments)))
   (let ((result nil)
         ;; Source-aware-defun-documentation: the parser's preceding-doc
@@ -5046,6 +4885,11 @@ COMMAND token sequence to the HAL backend HOST. The autolisp-host
 module installs #'HOST-COMMAND here when loaded; tests may rebind
 it to capture routed tokens without a host system.")
 
+(defvar *command-synchronous-p* nil
+  "True while the tokens of a COMMAND-S are delivered to the host. AutoCAD
+refuses an unknown command name there with an error, where COMMAND returns
+nil (deferred-error-catalogue-command, case 389).")
+
 (defun autolisp-format-real (value)
   "The host-independent AutoLISP spelling of a real VALUE: the double-float
 PRINC form with the CL float-type marker elided and any exponent normalised
@@ -5174,24 +5018,14 @@ here: they keep AUTOLISP-FORMAT-REAL's full precision."
   (autolisp-format-real-as value (%real-format-product)))
 
 (defun emit-real-format-warning (value)
-  "The `[real-format]' notice: printing VALUE, which AutoCAD and BricsCAD
-spell differently (0.333333 / 0.333333333333333, 1.0e+06 / 1000000.0 ...).
-Once per session; silent under lax; :error mode signals
-:non-portable-construct; :disable mode silences it."
+  "Report `[real-format]': printing VALUE, which AutoCAD and BricsCAD spell
+differently (0.333333 / 0.333333333333333, 1.0e+06 / 1000000.0 ...)."
   (let ((autocad (autolisp-format-real-as value :autocad))
         (bricscad (autolisp-format-real-as value :bricscad)))
     (unless (string= autocad bricscad)
-      (let* ((dialect (ignore-errors (current-evaluation-dialect)))
-             (name (and dialect (ignore-errors
-                                 (clautolisp.autolisp-reader:autolisp-dialect-template-name
-                                  (clautolisp.autolisp-reader:autolisp-dialect-name dialect))))))
-        (when (and dialect (not (eq name :lax)))
-          (%emit-portability-diagnostic
-           (%portability-diagnostic
-            "real-format" (%portability-warning-location nil)
-            autocad bricscad (autolisp-format-real-as value nil))
-           :dialect dialect
-           :seen-p-fn (lambda () (%portability-warning-form-seen-p "real-format"))))))))
+      (report-dialect-warning
+       "real-format"
+       (lambda () (list autocad bricscad (autolisp-format-real-as value nil)))))))
 
 (defun format-command-number (value)
   "Format the number VALUE as a CAD command-line token: integers in
@@ -5215,16 +5049,8 @@ AutoLISP 2D/3D points)."
 (defun command-token-from-value (value)
   "Normalize the evaluated COMMAND argument VALUE to its command-line
 token string. Signals :invalid-command-argument for values that have
-no command-input reading (symbols, nested lists, functions, …).
-
-NIL normalizes to the empty-string token \"\" — a RETURN / Enter at the
-command line. Re-measured on BricsCAD V25.2.05 and AutoCAD 2022 (en_US,
-pjb, 2026-12-14): (command \"_LINE\" p1 p2 nil) and (command \"_LINE\" p1
-p2 \"\") behave identically -- both draw the segment and return nil, with
-no error signalled and nothing cancelled. A trailing nil is therefore a
-plain Enter, uniform across dialects, not a cancel and not an error."
+no command-input reading (nil, symbols, nested lists, functions, …)."
   (cond
-    ((null value) "")
     ((typep value 'autolisp-string)
      (autolisp-string-value value))
     ((or (typep value '(signed-byte 64))
@@ -5253,12 +5079,14 @@ plain Enter, uniform across dialects, not a cancel and not an error."
       "COMMAND argument must be a string, number, point list, entity name, or selection set, got ~S."
       value))))
 
-(defun dispatch-autolisp-command (values &optional (context (current-evaluation-context)))
+(defun dispatch-autolisp-command (values &optional (context (current-evaluation-context))
+                                            synchronous-p)
   "Normalize the evaluated argument VALUES to command tokens and route
 them through the active host's command channel in a single call.
 Returns the host's result. Signals :host-not-supported when no HAL
 backend (or no host module) is attached. Shared by the COMMAND /
-COMMAND-S special forms and the VL-CMDF builtin."
+COMMAND-S special forms and the VL-CMDF builtin. SYNCHRONOUS-P is true for
+COMMAND-S (*COMMAND-SYNCHRONOUS-P*)."
   (let ((tokens (mapcar #'command-token-from-value values))
         (host   (current-evaluation-host context))
         (router *host-command-function*))
@@ -5266,7 +5094,35 @@ COMMAND-S special forms and the VL-CMDF builtin."
       (signal-autolisp-runtime-error
        :host-not-supported
        "No host backend is attached; COMMAND requires a CAD host."))
-    (funcall router host tokens)))
+    (let ((*command-synchronous-p* synchronous-p))
+      (funcall router host tokens))))
+
+(defun %command-nil-argument-cancels-p (values context)
+  "True when a NIL among the evaluated COMMAND arguments VALUES cancels the
+command instead of being an error: under a BricsCAD dialect, and in every one
+when it is the only argument (AutoCAD 2022: probe-mtext-command-2.lsp). Measured on
+BricsCAD V27.1.07 en_US (deferred-error-catalogue-command, case 395):
+(command-s \"_LINE\" '(0 0) '(5 5) nil) and (command \"_LINE\" '(0 0) nil)
+return nil and create nothing; AutoCAD 2022 signals an error."
+  (and (member nil values)
+       (or (null (rest values))
+           (eq :bricscad
+               (ignore-errors
+                (clautolisp.autolisp-reader:autolisp-dialect-product
+                 (current-evaluation-dialect context)))))))
+
+(defun %command-symbol-argument-position (values context)
+  "Under a BricsCAD dialect, the position of the first symbol (T or another,
+not NIL) among the evaluated COMMAND arguments VALUES, else NIL. Measured on
+BricsCAD V27.1.07 en_US (deferred-error-catalogue-command):
+(command \"_LINE\" '(0 0) T) and (command \"_LINE\" '(0 0) 'FOO) return nil,
+leave the command pending (CMDACTIVE 5) and ERRNO 0, and draw nothing; the
+other dialects signal :invalid-command-argument."
+  (and (eq :bricscad
+           (ignore-errors
+            (clautolisp.autolisp-reader:autolisp-dialect-product
+             (current-evaluation-dialect context))))
+       (position-if (lambda (value) (typep value 'autolisp-symbol)) values)))
 
 (defun eval-command-form (arguments context &optional synchronous-p)
   ;; (command "._LINE" pt1 pt2 "") — evaluate every argument, then
@@ -5274,21 +5130,30 @@ COMMAND-S special forms and the VL-CMDF builtin."
   ;; Returns nil (the documented COMMAND return-value rule).
   ;; (command) with no arguments sends the empty sequence — the
   ;; vendor-documented "cancel the current command" call.
-  ;;
-  ;; A NIL *argument* (not the no-argument call) is a plain RETURN /
-  ;; Enter: command-token-from-value maps nil to the "" token, so
-  ;; (command "_LINE" p1 p2 nil) and (command "_LINE" p1 p2 "") are the
-  ;; same -- both draw the segment and return nil, no error, no cancel,
-  ;; uniform across dialects. Re-measured on BricsCAD V25.2.05 and
-  ;; AutoCAD 2022 en_US (pjb, 2026-12-14); this supersedes the earlier
-  ;; BricsCAD-cancels / AutoCAD-errors recording
-  ;; (deferred-error-catalogue-command case 395, V27.1.07). If V27
-  ;; genuinely differs it is a version divergence to re-probe, not a
-  ;; product one.
-  (declare (ignore synchronous-p))
-  (let ((values (mapcar (lambda (argument) (autolisp-eval argument context))
-                        arguments)))
-    (dispatch-autolisp-command values context))
+  ;; Under BricsCAD a NIL argument sends none of the tokens and cancels
+  ;; the pending command; COMMAND then leaves ERRNO -3, COMMAND-S leaves
+  ;; it unchanged (%command-nil-argument-cancels-p). A symbol argument
+  ;; (T, 'FOO) ends the sequence there, the tokens before it sent
+  ;; (%command-symbol-argument-position).
+  (let* ((values (mapcar (lambda (argument) (autolisp-eval argument context))
+                         arguments))
+         (symbol-position (%command-symbol-argument-position values context))
+         (nil-position (position nil values)))
+    ;; Case 395c: (command "_LINE" '(0 0) nil '(5 5) "") kills BricsCAD V27.
+    ;; COMMAND-S, and a nil that comes first, are not measured.
+    (when (and nil-position (plusp nil-position) (not synchronous-p)
+               (nthcdr (1+ nil-position) values))
+      (report-vendor-crash "COMMAND" "nil, then more tokens" :bricscad "BricsCAD crashes"))
+    (cond
+      ((%command-nil-argument-cancels-p
+        (if symbol-position (subseq values 0 symbol-position) values) context)
+       (dispatch-autolisp-command '() context synchronous-p)
+       (unless synchronous-p
+         (set-autolisp-errno -3 context)))
+      (symbol-position
+       (dispatch-autolisp-command (subseq values 0 symbol-position) context synchronous-p))
+      (t
+       (dispatch-autolisp-command values context synchronous-p))))
   nil)
 
 (defun eval-command-s-form (arguments context)
@@ -5350,8 +5215,9 @@ on a CAD's command line they end the command, not the application."
              (let ((handler (resolve-autolisp-error-handler context)))
                (return-from handled
                  (if handler
-                     (call-autolisp-function-in-context
-                      handler context (make-autolisp-string "quit / exit abort"))
+                     (let ((*autolisp-in-error-handler* t))
+                       (call-autolisp-function-in-context
+                        handler context (make-autolisp-string "quit / exit abort")))
                      (progn
                        (format *standard-output* "~&; error: quit / exit abort~%")
                        nil)))))))
@@ -5395,6 +5261,184 @@ on a CAD's command line they end the command, not the application."
                 (mapcar #'make-autolisp-string tokens) context)
                nil)
              context))))))))
+
+;;; The command line input SendCommand queues. The text is read as if typed: a space, a
+;;; tab or a newline ends a token, two in a row are an empty answer (Enter), and an
+;;; AutoLISP expression at the start of a line is evaluated. A last token nothing ends
+;;; stays queued, like characters typed without Enter.
+
+(defun queue-command-line-input (text &optional (context (current-evaluation-context)))
+  "Type TEXT on the command line: it runs when the running code has ended
+(RUN-COMMAND-LINE-INPUT). Returns TEXT."
+  (let ((session (and context (evaluation-context-session context))))
+    (when session
+      (setf (clautolisp.autolisp-runtime.internal::runtime-session-command-line-input session)
+            (concatenate 'string
+                         (clautolisp.autolisp-runtime.internal::runtime-session-command-line-input
+                          session)
+                         ;; ^C and Escape cancel what runs: nothing does here
+                         (remove-if (lambda (c) (member (char-code c) '(3 27))) text))))
+    text))
+
+(defun replace-command-line-input (text &optional (context (current-evaluation-context)))
+  "Type TEXT in the place of what is typed and has not run yet: a script (SCRIPT)."
+  (let ((session (and context (evaluation-context-session context))))
+    (when session
+      (setf (clautolisp.autolisp-runtime.internal::runtime-session-command-line-input session) ""))
+    (queue-command-line-input text context)))
+
+(defvar *host-typed-input-function* nil
+  "A function of a host, :PROMPT, :INPUT-KIND, :ALIASES or :ENDED, and the name of a command: what
+HOST-OPEN-PROMPT, HOST-COMMAND-INPUT-KIND, HOST-COMMAND-ALIASES and HOST-TYPED-INPUT-ENDED say.
+Set by the host module.")
+
+(defvar *diesel-function* nil
+  "What evaluates a DIESEL string, for the fields of a drawing; set by the module of the builtins.")
+
+(defvar *typed-answers-p* nil
+  "True while something typed on the command line runs: what it asks for is typed after it.")
+
+(defun command-line-answer (&key line (context (current-evaluation-context)))
+  "The next word typed on the command line, or with LINE the rest of its line, when what was
+typed before it asks for an answer; NIL when there is none."
+  (let ((session (and *typed-answers-p* context (evaluation-context-session context))))
+    (when session
+      (symbol-macrolet
+          ((input (clautolisp.autolisp-runtime.internal::runtime-session-command-line-input
+                   session)))
+        (let ((end (position-if (if line
+                                    (lambda (char) (member char '(#\Newline #\Return)))
+                                    #'%input-separator-p)
+                                input)))
+          (when end
+            (prog1 (subseq input 0 end)
+              (setf input (subseq input (1+ end))))))))))
+
+(defun %input-separator-p (char)
+  (member char '(#\Space #\Tab #\Newline #\Return)))
+
+(defun %expression-end (text start)
+  "The index after the AutoLISP expression at START of TEXT, or NIL when it is not
+complete."
+  (let ((depth 0) (string-p nil))
+    (loop for i from start below (length text)
+          for c = (char text i)
+          do (cond (string-p (case c (#\\ (incf i)) (#\" (setf string-p nil))))
+                   ((char= c #\") (setf string-p t))
+                   ((char= c #\;) (setf i (or (position #\Newline text :start i) (length text))))
+                   ((char= c #\() (incf depth))
+                   ((char= c #\)) (decf depth)
+                    (when (zerop depth) (return (1+ i))))))))
+
+(defun %next-command-line-input (text prompt starts-p)
+  "The next thing to run in TEXT: (values KIND WHAT REST), KIND :EXPRESSION with its text,
+:NAME with the name of a LISP command, :TOKENS with a command and its answers, or NIL when
+nothing is complete. PROMPT is that of the open command (HOST-OPEN-PROMPT). STARTS-P gives,
+of a word at the start of a line, :LISP for a LISP command, :ONE for a command that is to be
+given one word at a time, :SCRIPT for one whose answer is the last of its input, or NIL."
+  (let ((start (if prompt 0 (position-if-not #'%input-separator-p text)))
+        (length (length text)))
+    (flet ((word-end (from) (position-if #'%input-separator-p text :start from))
+           (line-end (from)
+             (position-if (lambda (char) (member char '(#\Newline #\Return))) text :start from)))
+      (cond
+        ((or (null start) (= start length)) (values nil nil ""))
+        ((eq prompt :line)
+         (let ((end (line-end start)))
+           (if end
+               (values :tokens (list (subseq text start end)) (subseq text (1+ end)))
+               (values nil nil text))))
+        ((char= #\( (char text start))
+         (let ((end (%expression-end text start)))
+           (if (and end (< end length))
+               (values :expression (subseq text start end) (subseq text (1+ end)))
+               (values nil nil (subseq text start)))))
+        (t
+         (let ((tokens '()) (position start) (limit (and (eq prompt :word) 1)))
+           (loop
+             (when (or (= position length) (eql limit (length tokens)))
+               (return (values :tokens (nreverse tokens) (subseq text position))))
+             ;; an expression is evaluated when what precedes it has run
+             (when (and tokens (char= #\( (char text position)))
+               (return (values :tokens (nreverse tokens) (subseq text position))))
+             (let ((end (word-end position)))
+               ;; an answer nothing ends: wait for the rest
+               (when (null end)
+                 (return (if tokens
+                             (values :tokens (nreverse tokens) (subseq text position))
+                             (values nil nil (subseq text position)))))
+               (let* ((word (subseq text position end))
+                      (starts (and (plusp (length word))
+                                   (or tokens (null prompt))
+                                   (or (null tokens)
+                                       (member (char text (1- position)) '(#\Newline #\Return)))
+                                   (funcall starts-p word))))
+                 (cond ((and starts tokens)
+                        (return (values :tokens (nreverse tokens) (subseq text position))))
+                       ((eq starts :lisp) (return (values :name word (subseq text (1+ end)))))
+                       ((eq starts :one) (setf limit 1))
+                       ((eq starts :script) (setf limit 2)))
+                 (push word tokens)
+                 (setf position (1+ end)))))))))))
+
+(defun %run-command-line-tokens (tokens context)
+  "Give the host TOKENS: strings, or one value as the answer to a prompt."
+  (handler-case
+      (%call-at-script-top-level
+       (lambda ()
+         (dispatch-autolisp-command
+          (mapcar (lambda (token) (if (stringp token) (make-autolisp-string token) token)) tokens)
+          context)
+         nil)
+       context)
+    (autolisp-runtime-error (condition)
+      (format *standard-output* "~&; error: ~A~%" (autolisp-runtime-error-message condition))
+      nil)))
+
+(defun run-command-line-input (&optional (context (current-evaluation-context)))
+  "At the top level: run the input that SendCommand or SCRIPT queued, and what that queues in
+turn. The value of an expression answers the prompt of an open command. Each command or
+expression has the error handling of a script line. Returns NIL."
+  (let ((session (and context (evaluation-context-session context)))
+        (*typed-answers-p* t))
+    (when session
+      (symbol-macrolet
+          ((input (clautolisp.autolisp-runtime.internal::runtime-session-command-line-input
+                   session)))
+        (labels ((ask (what &optional name)
+                   (and *host-typed-input-function*
+                        (funcall *host-typed-input-function*
+                                 (current-evaluation-host context) what name)))
+                 (alias (name)
+                   (cdr (assoc name (ignore-errors (ask :aliases)) :test #'string-equal)))
+                 (starts (name)
+                   (let ((symbol (find-autolisp-symbol
+                                  (concatenate 'string "C:"
+                                               (string-upcase (string-left-trim "_." name))))))
+                     (if (and symbol (nth-value 1 (lookup-function symbol context)))
+                         :lisp
+                         (ask :input-kind (or (alias name) name))))))
+          (loop
+            ;; a drawing that was closed or opened is the current one from here on
+            (when (plusp (length input)) (apply-pending-document-switch context))
+            (let ((prompt (ask :prompt)))
+              (multiple-value-bind (kind what rest)
+                  (%next-command-line-input input prompt #'starts)
+                (setf input rest)
+                (ecase kind
+                  ((nil) (ask :ended) (return))
+                  (:expression
+                   (let ((value (run-autolisp-script-line what context)))
+                     (when (and prompt value (not (typep value 'autolisp-symbol))
+                                (ask :prompt))
+                       (%run-command-line-tokens (list value) context))))
+                  (:name (run-autolisp-script-line what context))
+                  (:tokens
+                   (%run-command-line-tokens
+                    (let ((name (and (null prompt) (alias (first what)))))
+                      (if name (cons name (rest what)) what))
+                    context)))))))))
+    nil))
 
 (defun eval-progn-form (arguments context)
   (autolisp-eval-progn arguments context))
@@ -5478,20 +5522,48 @@ interpreter and for compiled code."
      count))
   (max 0 count))
 
-(defun check-foreach-sequence (sequence)
-  "Signal unless SEQUENCE is a list FOREACH can walk; return it.
-A dotted list -- (foreach x '(1 . 2) x) -- used to pass, and the walk then
-leaked the host Lisp's type error (catalogue case 196): an AutoLISP error
-under every dialect for now, as on AutoCAD 2022 (deferred-error-catalogue-
-lists; BricsCAD's 1 waits for the section 7 rules)."
-  (unless (loop for tail = sequence then (cdr tail)
-                when (null tail) return t
-                unless (consp tail) return nil)
-    (signal-autolisp-runtime-error
-     :invalid-foreach-sequence
-     "FOREACH list argument must evaluate to a proper list, got ~S."
-     sequence))
-  sequence)
+;;; What FOREACH does with something that is not a proper list, measured on
+;;; AutoCAD 2022 and BricsCAD V25 / V27 (probe-catalogue-gaps-5.lsp,
+;;; 2026-12-23; catalogue cases 195, 196). A dotted list: both evaluate the
+;;; body for every cons, then AutoCAD signals on the tail and BricsCAD drops
+;;; it. An atom: AutoCAD signals; BricsCAD evaluates no body and answers the
+;;; atom. The other dialects do as AutoCAD.
+
+(defun signal-foreach-sequence-error (sequence)
+  (signal-autolisp-runtime-error
+   :invalid-foreach-sequence
+   "FOREACH list argument must evaluate to a proper list, got ~S."
+   sequence))
+
+(defun foreach-initial-result (sequence)
+  "The value of a FOREACH over SEQUENCE whose body never ran: NIL for a list;
+for another atom, the atom itself under BricsCAD and an error elsewhere."
+  (cond ((listp sequence) nil)
+        (t (report-vendor-divergence "improper-list" "FOREACH" "an atom for its list"
+                                     "an error" "the atom, its value")
+           (if (eq :bricscad (%current-dialect-product))
+               sequence
+               (signal-foreach-sequence-error sequence)))))
+
+(defun check-foreach-tail (tail sequence)
+  "Called with the TAIL left after the conses of SEQUENCE were walked: signal
+when it is not NIL, but under BricsCAD."
+  (when (and tail (consp sequence))
+    (report-vendor-divergence "improper-list" "FOREACH" "a dotted list"
+                              "an error at its end" "the end ignored")
+    (unless (eq :bricscad (%current-dialect-product))
+      (signal-foreach-sequence-error sequence))))
+
+(defmacro do-foreach-elements ((element sequence) &body body)
+  "Evaluate BODY with ELEMENT bound to each element of SEQUENCE (a variable),
+as FOREACH walks it. The interpreter and the compiled code share it."
+  (let ((tail (gensym "TAIL")))
+    `(let ((,tail ,sequence))
+       (loop while (consp ,tail)
+             do (let ((,element (car ,tail)))
+                  ,@body)
+                (setf ,tail (cdr ,tail)))
+       (check-foreach-tail ,tail ,sequence))))
 
 (defun bind-foreach-variable (name element context)
   "Give NAME the value ELEMENT for one FOREACH iteration: a BINDING in the
@@ -5530,46 +5602,26 @@ issues/closed/foreach-binding-vs-assignment.issue."
 ;;; for the body-less case, so the two forks cannot drift (see the note
 ;;; above CHECK-REPEAT-COUNT).
 
-(defun %resolved-foreach-empty-body-policy (dialect-name)
-  "Classify DIALECT-NAME for the body-less FOREACH return divergence.
-Returns (values ACTION WARN-P): ACTION is :normative (nil, per the spec
-and AutoCAD) or :deviant (the list, per BricsCAD); WARN-P is true iff a
-portability warning is due.  lax -> deviant, silent; bricscad -> deviant
-+ warn; strict -> normative + warn; autocad / clautolisp / unknown ->
-normative, silent."
+(defun %foreach-empty-body-action (dialect-name)
+  "What a FOREACH without a body yields for a non-empty list: :DEVIANT (the
+list, as BricsCAD) under the BricsCAD dialects and lax, :NORMATIVE (nil, per
+the specification and AutoCAD) elsewhere."
   (case (clautolisp.autolisp-reader:autolisp-dialect-template-name dialect-name)
-    ((:lax)                            (values :deviant   nil))
-    ((:bricscad :bricscad-v25 :bricscad-v26 :bricscad-mac :bricscad-linux)
-     (values :deviant   t))
-    ((:strict)                         (values :normative t))
-    (t                                 (values :normative nil))))
-
-(defun emit-foreach-empty-body-divergence-warning (dialect-name action)
-  "Advisory to *ERROR-OUTPUT*: a body-less FOREACH's return value is not
-portable.  Emitted under --dialect bricscad (where clautolisp returns the
-list to match) and --strict (where it returns nil, per the spec)."
-  (format *error-output*
-          "~&[foreach-empty-body] a FOREACH with no body returns nil under ~
-the specification and AutoCAD, but BricsCAD returns the list left in its ~
-accumulator. clautolisp returns ~A under --dialect ~A; the two answers ~
-are not portable.~%"
-          (if (eq action :deviant) "the list" "nil")
-          (or dialect-name "the active dialect")))
+    ((:lax :bricscad :bricscad-v25 :bricscad-v26 :bricscad-mac :bricscad-linux) :deviant)
+    (t :normative)))
 
 (defun foreach-empty-body-result (sequence context)
-  "The value a body-less FOREACH yields, resolved by the active dialect.
-nil for an empty SEQUENCE -- the vendors agree there, so nothing diverges
-and nothing warns.  For a non-empty SEQUENCE the answer follows
-%RESOLVED-FOREACH-EMPTY-BODY-POLICY: the list under bricscad / lax, nil
-everywhere else, warning under bricscad and strict."
-  (if (null sequence)
-      nil
-      (let ((dialect-name (ignore-errors (current-evaluation-dialect-name context))))
-        (multiple-value-bind (action warn-p)
-            (%resolved-foreach-empty-body-policy dialect-name)
-          (when warn-p
-            (emit-foreach-empty-body-divergence-warning dialect-name action))
-          (if (eq action :deviant) sequence nil)))))
+  "The value a body-less FOREACH yields, resolved by the active dialect, after
+the `[foreach-empty-body]' report. nil for an empty SEQUENCE: the vendors agree
+there, so nothing diverges."
+  (when sequence
+    (let* ((dialect-name (ignore-errors (current-evaluation-dialect-name context)))
+           (action (%foreach-empty-body-action dialect-name)))
+      (report-dialect-warning
+       "foreach-empty-body"
+       (list (if (eq action :deviant) "the list" "nil") (or dialect-name "default"))
+       :operator "FOREACH")
+      (if (eq action :deviant) sequence nil))))
 
 (defun eval-repeat-form (arguments context)
   (unless (>= (length arguments) 1)
@@ -5591,19 +5643,18 @@ everywhere else, warning under bricscad and strict."
      "FOREACH expects at least a binding name and a list argument, got ~D arguments."
      (length arguments)))
   (let ((name (first arguments))
-        (body (cddr arguments))
-        (result nil))
+        (body (cddr arguments)))
     (unless (typep name 'autolisp-symbol)
       (signal-autolisp-runtime-error
        :invalid-foreach-binding
        "FOREACH binding name must be an AutoLISP symbol, got ~S."
        name))
-    (let ((sequence (check-foreach-sequence
-                     (autolisp-eval (second arguments) context))))
+    (let* ((sequence (autolisp-eval (second arguments) context))
+           (result (foreach-initial-result sequence)))
       (unwind-protect
            (progn
              (push-dynamic-frame context)
-             (dolist (element sequence)
+             (do-foreach-elements (element sequence)
                (bind-foreach-variable name element context)
                (when body
                  (setf result (autolisp-eval-progn body context)))))
@@ -5701,6 +5752,17 @@ one-element list (SYMBOL) is also accepted as a NIL initialiser."
       "LET binding must be a symbol or a (symbol init-form) list, got ~S."
       binding))))
 
+(defun check-let-available (binding-list &optional (context (current-evaluation-context)))
+  "Report a LET (its BINDING-LIST) the dialect of CONTEXT lacks. Under strict it
+is absent, like any vendor-only operator: the line says why, and the error is
+the ordinary undefined-function one."
+  (cond ((foreign-operators-absent-p context)
+         (handler-case (emit-bricscad-undocumented-warning "LET" binding-list)
+           (autolisp-runtime-error () nil))
+         (signal-autolisp-runtime-error
+          :undefined-function "Undefined AutoLISP function ~A." "LET"))
+        (t (emit-bricscad-undocumented-warning "LET" binding-list))))
+
 (defun eval-let-form (arguments context)
   ;; (let ((x 1) (y 2)) body...) — the BricsCAD V26 undocumented
   ;; Common-Lisp extension (see
@@ -5719,10 +5781,9 @@ one-element list (SYMBOL) is also accepted as a NIL initialiser."
   ;; the FOREACH / usubr-frame discipline.
   ;;
   ;; Availability is dialect-controlled: under a dialect whose target
-  ;; host lacks LET (strict / autocad) EVAL-LET-FORM still evaluates the
-  ;; form but emits an [ext-bricscad-undocumented] warning (or errors
-  ;; when --portability-warning-mode error); under bricscad / clautolisp
-  ;; / lax it is silent. LET* is deliberately NOT provided — the harvest
+  ;; host lacks LET (autocad) EVAL-LET-FORM still evaluates the form but
+  ;; reports [ext-bricscad-undocumented]; under strict LET is undefined;
+  ;; under bricscad / clautolisp / lax it is silent. LET* is deliberately NOT provided — the harvest
   ;; proved BricsCAD V26 has no LET* ("no function definition <LET*>").
   (unless (>= (length arguments) 1)
     (signal-autolisp-runtime-error
@@ -5736,7 +5797,7 @@ one-element list (SYMBOL) is also accepted as a NIL initialiser."
        :invalid-let-bindings
        "LET binding list must be a proper list, got ~S."
        binding-list))
-    (emit-bricscad-undocumented-warning "LET" binding-list)
+    (check-let-available binding-list context)
     ;; Parallel binding: parse + evaluate EVERY init-form against the
     ;; enclosing scope BEFORE any LET variable is bound.
     (let ((symbols '())
@@ -5755,6 +5816,69 @@ one-element list (SYMBOL) is also accepted as a NIL initialiser."
                    do (bind-dynamic-variable symbol value context))
              (autolisp-eval-progn body context))
         (pop-dynamic-frame context)))))
+
+;;; UNTIL and DO of BricsCAD (V25, V26 and V27 alike; probe-common-lisp-of-bricscad and -2, 2026-12-27). Both names
+;;; are ordinary words that programs define for themselves: such a DEFUN is what is called then, on BricsCAD too.
+
+(defun %call-of-own-function (name arguments context)
+  "When the program has defined a function NAME itself: T and its value for ARGUMENTS, which are evaluated."
+  (multiple-value-bind (function boundp) (lookup-function (intern-autolisp-symbol name) context)
+    (when boundp
+      (values t (apply #'call-autolisp-function-in-context function context
+                       (mapcar (lambda (argument) (autolisp-eval argument context)) arguments))))))
+
+(defun %check-bricscad-form (name)
+  "Report the use of NAME, a special form of BricsCAD alone; under strict it is absent."
+  (cond ((foreign-operators-absent-p)
+         (handler-case (%report-vendor-operator name :bricscad '(:bricscad))
+           (autolisp-runtime-error () nil))
+         (signal-autolisp-runtime-error :undefined-function "Undefined AutoLISP function ~A." name))
+        (t (%report-vendor-operator name :bricscad '(:bricscad)))))
+
+(defun eval-until-form (arguments context)
+  "(until test body...): the body again and again until TEST is true, which is looked at before each round. T, not the
+value of the body as the documentation has it."
+  (multiple-value-bind (own value) (%call-of-own-function "UNTIL" arguments context)
+    (when own (return-from eval-until-form value)))
+  (%check-bricscad-form "UNTIL")
+  (unless arguments
+    (signal-autolisp-runtime-error :wrong-number-of-arguments "UNTIL expects at least one argument."))
+  (loop until (autolisp-true-p (autolisp-eval (first arguments) context))
+        do (autolisp-eval-progn (rest arguments) context))
+  (autolisp-true-symbol))
+
+(defun eval-do-form (arguments context)
+  "(do ((variable [init [step]])...) (test result...) body...), as in Common Lisp but without its block: the inits, and
+the steps, are all evaluated before any variable gets its value. What is no variable in the list is passed over."
+  (multiple-value-bind (own value) (%call-of-own-function "DO" arguments context)
+    (when own (return-from eval-do-form value)))
+  (%check-bricscad-form "DO")
+  (destructuring-bind (&optional bindings end &rest body) arguments
+    (unless (consp end)
+      (signal-autolisp-runtime-error :wrong-number-of-arguments "DO expects variables and an end test."))
+    (let* ((variables (loop for binding in (and (listp bindings) bindings)
+                            for variable = (if (consp binding) binding (list binding))
+                            when (and (first variable) (typep (first variable) 'autolisp-symbol))
+                              collect variable))
+           (values (mapcar (lambda (variable) (autolisp-eval (second variable) context)) variables))
+           (steps (remove-if-not #'cddr variables)))
+      (unwind-protect
+           (progn
+             (push-dynamic-frame context)
+             (loop for (symbol) in variables
+                   for value in values
+                   do (bind-dynamic-variable symbol value context))
+             (loop until (autolisp-true-p (autolisp-eval (first end) context))
+                   do (autolisp-eval-progn body context)
+                      (loop for (symbol) in steps
+                            for value in (mapcar (lambda (variable) (autolisp-eval (third variable) context)) steps)
+                            do (set-variable symbol value context)))
+             (autolisp-eval-progn (rest end) context))
+        (pop-dynamic-frame context)))))
+
+(defun make-uninterned-autolisp-symbol (name)
+  "A new symbol named NAME that READ does not find."
+  (clautolisp.autolisp-runtime.internal::make-autolisp-symbol :name name :original-name name))
 
 (defun maybe-warn-about-rest-separator (lambda-list who &optional function-name)
   "Walk LAMBDA-LIST, find the rest-separator if any, and emit a
@@ -5831,6 +5955,192 @@ see the SITE slot of AUTOLISP-USUBR."
     (when (and table (consp arguments))
       (or (gethash arguments table)
           (setf (gethash arguments table) (make-usubr-site))))))
+
+;;; ------------------------------------------------------------------
+;;; Function values and where they may be used
+;;; (deferred-autocad-function-lambda-variable-call)
+;;; ------------------------------------------------------------------
+;;;
+;;; Measured 2026-12-18 in LOADED code (probes/sunset/probe-function-values.lsp)
+;;; on AutoCAD 2022 accoreconsole (LISPSYS 0) and BricsCAD V25.2 Windows.
+;;;
+;;; AutoCAD keeps two kinds of function value apart:
+;;;   - a FUNCTION OBJECT (SUBR / USUBR): a bare (lambda ...), the value of a
+;;;     DEFUN'd name, of a built-in (1+, car, +). Only a DIRECT CALL accepts
+;;;     one -- (f x), f a variable. APPLY, MAPCAR, VL-CATCH-ALL-APPLY,
+;;;     VL-EVERY, VL-SOME, VL-MEMBER-IF(-NOT), VL-REMOVE-IF(-NOT), VL-SORT,
+;;;     VL-SORT-I refuse it, even written inline -- (mapcar (lambda ...) l)
+;;;     and (apply + l) are "bad function: #<SUBR ...>".
+;;;   - a DESIGNATOR: a symbol, a quoted '(lambda ...) list, and the list
+;;;     (function (lambda ...)) returns (it prints (quote #<SUBR ...>)). Only
+;;;     those function arguments accept one; called directly it is "bad
+;;;     function".
+;;;   EVAL of a list whose operator is a function object works.
+;;; BricsCAD accepts all of it but a '(lambda ...) list called directly
+;;; ("improper DEFUN argument list") and EVAL of a list whose operator is a
+;;; function object ("no function definition <...> ; expected FUNCTION at
+;;; [eval]"). (function (lambda ...)) is a function object there.
+;;;
+;;; What both accept: CALL function objects (bare lambda, DEFUN'd and
+;;; built-in values); PASS designators ('name, '(lambda ...),
+;;; (function (lambda ...))) to the function arguments of the built-ins.
+;;;
+;;; pjb, 2026-12-18: each product dialect does what its product does; strict
+;;; warns, at the USE, for what is outside that intersection, naming the
+;;; form the value came from; lax and clautolisp accept everything silently.
+;;; The AutoCAD rule was measured on the legacy engine (LISPSYS 0) only; under
+;;; the 2021+ engine (LISPSYS 1) the autocad dialects accept and warn, as
+;;; strict does.
+
+(defvar *autolisp-value-printer* nil
+  "A function of one AutoLISP value returning its PRIN1 text, or NIL. Set by
+the built-ins (which own the printer); the runtime falls back on ~A.")
+
+(defvar *autocad-legacy-engine-reader* nil
+  "A function of no argument, true when the active AutoCAD dialect runs the
+legacy (pre-2021, or LISPSYS 0) engine, or NIL. Set by the built-ins, which
+read LISPSYS.")
+
+(defvar *function-form-values* (make-weak-key-eq-hash-table)
+  "The lambda lists (FUNCTION (LAMBDA ...)) returned, as keys, so a value
+can be reported as made by FUNCTION rather than by QUOTE. NIL where weak
+tables are unavailable.")
+
+(defun note-function-form-value (value)
+  "Record VALUE, returned by a FUNCTION form, as such. Returns VALUE."
+  (when (and *function-form-values* (consp value))
+    (setf (gethash value *function-form-values*) t))
+  value)
+
+(defun %autolisp-value-text (value)
+  (or (and *autolisp-value-printer*
+           (ignore-errors (funcall *autolisp-value-printer* value)))
+      (format nil "~A" value)))
+
+(defun function-object-p (value)
+  "True iff VALUE is a function object: a SUBR or a USUBR."
+  (or (typep value 'autolisp-subr) (typep value 'autolisp-usubr)))
+
+(defun function-value-source (value)
+  "The text naming the form VALUE came from, for a diagnostic: (lambda ...)
+for a bare LAMBDA's closure, (function (lambda ...)) or '(lambda ...) for a
+lambda list, the value itself otherwise (a DEFUN'd or built-in function)."
+  (cond
+    ((and (typep value 'autolisp-usubr)
+          (equal "LAMBDA" (autolisp-usubr-name value)))
+     (%autolisp-value-text
+      (list* (intern-autolisp-symbol "LAMBDA")
+             (autolisp-usubr-lambda-list value)
+             (autolisp-usubr-body value))))
+    ((and (consp value) *function-form-values*
+          (gethash value *function-form-values*))
+     (format nil "(function ~A)" (%autolisp-value-text value)))
+    ((lambda-form-p value)
+     (format nil "'~A" (%autolisp-value-text value)))
+    (t (%autolisp-value-text value))))
+
+(defun %function-value-occurrence (value)
+  "The source identity a warning about VALUE is deduplicated on, and located
+by: a lambda list itself, a closure's lambda list (or first body form)."
+  (cond
+    ((typep value 'autolisp-usubr)
+     (let ((lambda-list (autolisp-usubr-lambda-list value))
+           (body (autolisp-usubr-body value)))
+       (cond ((consp lambda-list) lambda-list)
+             ((consp (first body)) (first body))
+             (t value))))
+    (t value)))
+
+(defun function-value-policy (&optional (context (current-evaluation-context)))
+  "How the active dialect treats a function value used where one product
+refuses it: :AUTOCAD (signal AutoCAD's error), :BRICSCAD (signal BricsCAD's),
+or :ACCEPT. The use is reported in each case."
+  (case (ignore-errors (%current-dialect-product context))
+    (:bricscad :bricscad)
+    (:autocad (if (and *autocad-legacy-engine-reader*
+                       (ignore-errors (funcall *autocad-legacy-engine-reader*)))
+                  :autocad
+                  :accept))
+    (t :accept)))
+
+(defun %function-value-warning (tag value operator arguments)
+  "Report TAG for the function value VALUE used by OPERATOR; ARGUMENTS, a
+function, returns the message's arguments."
+  (let ((occurrence (%function-value-occurrence value)))
+    (report-dialect-warning tag arguments
+                            :operator operator
+                            :occurrence (and (consp occurrence) occurrence))))
+
+(defun logical-form-subr-p (value)
+  "Whether VALUE is the function that APPLY calls for 'AND or 'OR. As a value -- (apply and l), or called
+through a variable -- it is refused by AutoCAD 2022 and BricsCAD V25 to V27, like that of any special form
+\(probe-special-forms-as-functions.lsp and -2.lsp)."
+  (and (typep value 'autolisp-subr)
+       (let ((name (autolisp-subr-name value)))
+         (case (length name)
+           (2 (string= name "OR"))
+           (3 (string= name "AND"))))))
+
+(defun signal-special-form-applied (name)
+  (signal-autolisp-runtime-error
+   :invalid-function-designator "~A is a special form; it cannot be applied as a function." name))
+
+(defun check-direct-call-value (value name &optional (context (current-evaluation-context)))
+  "VALUE, the value of NAME, is about to be called directly -- (NAME ...).
+A lambda LIST (quoted, or from FUNCTION outside BricsCAD) is refused by
+AutoCAD, and by BricsCAD when quoted. Returns VALUE."
+  (when (and (logical-form-subr-p value) (not (equal name (autolisp-subr-name value))))
+    (signal-special-form-applied (autolisp-subr-name value)))
+  (when (lambda-form-p value)
+    (%function-value-warning "function-list-called" value (or name "the operator")
+                             (lambda ()
+                               (list (or name "the operator")
+                                     (function-value-source value))))
+    (case (function-value-policy context)
+      (:autocad
+       (signal-autolisp-runtime-error
+        :invalid-call-operator "bad function: ~A" (%autolisp-value-text value)))
+      (:bricscad
+       (signal-autolisp-runtime-error
+        :invalid-call-operator "improper DEFUN argument list :  <\\\"LAMBDA\\\">"))))
+  value)
+
+(defun check-function-argument-value (value operator-name
+                                      &optional (context (current-evaluation-context)))
+  "VALUE is the function argument of the built-in OPERATOR-NAME (APPLY,
+MAPCAR, ...). A function object there is refused by AutoCAD, and so is a
+LIST FUNCTION given as a value -- (apply dq '(5)), dq a DEFUN-Q function,
+or (apply '((x) ...) l): \"bad argument type: numberp: nil\" on AutoCAD
+2022 (LISPSYS 0, 2026-12-18), where BricsCAD calls it; through its name,
+(apply 'dq ...), both call it. Returns VALUE."
+  (cond
+    ((function-object-p value)
+     (%function-value-warning "function-object-argument" value operator-name
+                              (lambda ()
+                                (list operator-name (function-value-source value))))
+     (when (eq :autocad (function-value-policy context))
+       (signal-autolisp-runtime-error
+        :invalid-function-designator "bad function: ~A" (%autolisp-value-text value))))
+    ((and (consp value) (not (lambda-form-p value)) (list-function-p value))
+     (%function-value-warning "list-function-argument" value operator-name
+                              (lambda ()
+                                (list operator-name (%autolisp-value-text value))))
+     (when (eq :autocad (function-value-policy context))
+       (signal-autolisp-runtime-error
+        :invalid-function-designator "bad argument type: numberp: nil"))))
+  value)
+
+(defun check-function-object-operator (value &optional (context (current-evaluation-context)))
+  "VALUE, a function object, is the operator of a form being evaluated --
+(eval (list f 2)). AutoCAD calls it; BricsCAD refuses. Returns VALUE."
+  (%function-value-warning "function-object-operator" value "EVAL"
+                           (lambda () (list (function-value-source value))))
+  (when (eq :bricscad (function-value-policy context))
+    (signal-autolisp-runtime-error
+     :invalid-call-operator
+     "no function definition <~A> ; expected FUNCTION at [eval]"
+     (%autolisp-value-text value)))
+  value)
 
 (defun eval-lambda-form (arguments context &optional site)
   "Build the closure a LAMBDA form denotes.
@@ -5912,6 +6222,8 @@ decision as well (function-lambda-designator-recompiled-per-call)."
          (multiple-value-bind (binding boundp) (lookup-function designator context)
            (return-from eval-function-form
              (cond
+               ;; (apply (function and) l) works, (apply and l) does not
+               ((and boundp (logical-form-subr-p binding)) designator)
                (boundp binding)
                ((and *resolve-unbound-function-hook*
                      (funcall *resolve-unbound-function-hook* designator context)))
@@ -5924,7 +6236,7 @@ decision as well (function-lambda-designator-recompiled-per-call)."
          (return-from eval-function-form (autolisp-eval designator context)))))
     (cond
       ((typep designator 'autolisp-symbol) designator)
-      ((lambda-form-p designator) designator)
+      ((lambda-form-p designator) (note-function-form-value designator))
       (t
        (signal-autolisp-runtime-error
         :invalid-function-designator
@@ -6023,6 +6335,8 @@ resetting it to a value that stale caches would still match.")
         ;; EVAL-LET-FORM's [ext-bricscad-undocumented] gate. LET* is NOT
         ;; registered — the same harvest proved BricsCAD V26 has no LET*.
         (cons "LET" #'eval-let-form)
+        (cons "UNTIL" #'eval-until-form)
+        (cons "DO" #'eval-do-form)
         (cons "LAMBDA" #'eval-lambda-form)
         (cons "FUNCTION" #'eval-function-form)
         (cons "DEFUN-Q" #'eval-defun-q-form)
@@ -6115,13 +6429,15 @@ arguments at [DQ]\"); anything else is BINDING itself."
 
 (defun %evaluated-call-operator-p (operator context)
   "True when OPERATOR, a list that is not a LAMBDA form, is EVALUATED to get
-the function to call: under the BricsCAD dialect. BricsCAD V27 (en_US,
-fr_FR) measured 2026-12-13: ((quote ((x) (* x 2))) 3) => 6, and (((x) (*
-x 2)) 3) evaluates ((x) (* x 2)) -- \"no function definition <X>\".
-AutoCAD is not measured: there it stays an error."
+the function to call -- in every dialect, as both products do. BricsCAD V27
+(en_US, fr_FR) measured 2026-12-13 and AutoCAD 2022 (LISPSYS 0) 2026-12-18:
+((quote ((x) (* x 2))) 3) => 6; (((x) (* x 2)) 3) evaluates ((x) (* x 2)),
+a call of X, an error on both. What the operator evaluates to is then
+checked as a direct call (CHECK-DIRECT-CALL-VALUE): a lambda list there is
+\"bad function\" on AutoCAD, \"improper DEFUN argument list\" on BricsCAD."
+  (declare (ignore context))
   (and (consp operator)
-       (not (lambda-form-p operator))
-       (eq :bricscad (%current-dialect-product context))))
+       (not (lambda-form-p operator))))
 
 (defun %call-operator-function (operator context)
   "The function a list OPERATOR denotes: a LAMBDA form's closure, or the
@@ -6131,7 +6447,9 @@ callable."
       (autolisp-eval operator context)
       (let ((value (autolisp-eval operator context)))
         (if (or (callable-value-p value) (list-function-p value))
-            value
+            ;; ('(lambda (x) ...) 3): BricsCAD evaluates the operator, then
+            ;; refuses the lambda list like any lambda list called directly.
+            (check-direct-call-value value nil context)
             (signal-autolisp-runtime-error
              :invalid-call-operator
              "AutoLISP call operator must be a function name or lambda form, got ~S."
@@ -6189,19 +6507,28 @@ callable."
            (t
             (unless (or (lambda-form-p operator)
                         (typep operator 'autolisp-symbol)
+                        (function-object-p operator)
                         (%evaluated-call-operator-p operator context))
               (signal-autolisp-runtime-error
                :invalid-call-operator
                "AutoLISP call operator must be a function name or lambda form, got ~S."
                operator))
             (let ((function
-                    (if (consp operator)
-                        (%call-operator-function operator context)
-                        (multiple-value-bind (binding boundp origin) (lookup-function operator context)
-                          (declare (ignore origin))
-                          (if boundp
+                    (cond
+                      ((consp operator)
+                       (%call-operator-function operator context))
+                      ;; (eval (list f 2)), f a function object: AutoCAD
+                      ;; calls it, BricsCAD refuses (function values).
+                      ((function-object-p operator)
+                       (check-function-object-operator operator context))
+                      (t
+                       (multiple-value-bind (binding boundp origin) (lookup-function operator context)
+                         (declare (ignore origin))
+                         (if boundp
+                             (check-direct-call-value
                               (%named-list-function binding operator context)
-                              (resolve-unbound-function-or-signal operator context))))))
+                              (autolisp-symbol-name operator) context)
+                             (resolve-unbound-function-or-signal operator context)))))))
               (apply #'call-autolisp-function-in-context
                      function
                      context
@@ -6265,15 +6592,12 @@ callable."
      ;; an opaque handle onto a CL object reports its own type designator,
      ;; e.g. (type (clal-make-window …)) -> WINDOW
      (intern-autolisp-symbol (autolisp-lisp-object-type-name object)))
-    ((typep object 'reactor)
-     ;; (type <vlr-reactor>) -> the reactor type designator, e.g.
-     ;; VLR-Editor-Reactor -- measured on AutoCAD 2022 (probe-activex-reactors,
-     ;; probe-results/autocad/ms-windows/20261222T225522Z). Before clautolisp
-     ;; 2.5.226 this fell through to the error below
-     ;; (clautolisp-activex-reactor-divergences). The symbol is interned
-     ;; upper-case and shown mixed-case under non-BricsCAD products via
-     ;; *autocad-shown-symbol-names* (seeded from *reactor-type-table*).
-     (intern-autolisp-symbol (string-upcase (reactor-type-name (reactor-kind object)))))
+    ;; a reactor: its type name, VLR-Command-Reactor (AutoCAD 2022, measured
+    ;; 2026-12-18). The struct is defined later (ontology.lisp).
+    ((let ((class (find-class 'reactor nil)))
+       (and class (typep object class)))
+     (intern-autolisp-symbol
+      (string-upcase (reactor-type-name (reactor-kind object)))))
     (t
      (signal-autolisp-runtime-error
       :unknown-runtime-type
@@ -6296,7 +6620,9 @@ callable."
     (apply #'read-forms-from-file path options))))
 
 (defun autolisp-read-from-string (text &rest options &key &allow-other-keys)
-  (first (apply #'read-runtime-from-string text options)))
+  "The value of the first expression of TEXT. The products do not mind what follows it, such as a parenthesis too many."
+  (first (clautolisp.autolisp-reader:call-reading-the-first-form-only
+          (lambda () (apply #'read-runtime-from-string text options)))))
 
 (defun autolisp-read-from-stream (stream &rest options &key &allow-other-keys)
   (first (apply #'read-runtime-from-stream stream options)))
@@ -6460,14 +6786,15 @@ UTF-8, :ANSI for windows-1252, NIL (plain decoding) for anything else."
                      (list :external-format effective-encoding)))
             (t read-options))))
     (call-with-autolisp-error-handler
-     (lambda ()
+     (lambda (&aux (failure nil))
        ;; A file (re)load opens a new "load generation" for its FILE:LINE
        ;; breakpoints (aldo-command-from-repl.issue): the before-hook lets the
        ;; debugger clear their per-load arming so they re-resolve against the
        ;; new content, the after-hook lets it warn about any that moved. Both
        ;; NIL when the debug system is absent; the resolved namestring is used
        ;; so it matches the metadata source positions.
-       (let ((resolved (ignore-errors (namestring (truename path)))))
+       (let* ((resolved (ignore-errors (namestring (truename path))))
+              (*autolisp-load-pathname* (or resolved (princ-to-string path))))
          (when (and *before-load-file-hook* resolved)
            (funcall *before-load-file-hook* resolved))
          (multiple-value-prog1
@@ -6484,6 +6811,7 @@ UTF-8, :ANSI for windows-1252, NIL (plain decoding) for anything else."
                 ;; (LOAD -> EVAL -> clal-compile). Outside a session this is
                 ;; a plain eval-progn.
                 (autolisp-eval-toplevel-progn
+                 (block forms
                  (handler-bind
                      ((clautolisp.autolisp-reader:lone-cr-in-string-literal
                         (lambda (condition)
@@ -6500,7 +6828,26 @@ UTF-8, :ANSI for windows-1252, NIL (plain decoding) for anything else."
                            (clautolisp.autolisp-reader:input-bytes-replaced-external-format
                             condition)
                            (clautolisp.autolisp-reader:input-bytes-replaced-replacement
-                            condition)))))
+                            condition))))
+                      ;; A read error damages the session of BricsCAD V26
+                      ;; (macOS): a later Documents.Add kills it.
+                      (simple-error ; what the reader signals for a syntax error
+                        (lambda (condition)
+                          (declare (ignore condition))
+                          (when (eq product :bricscad)
+                            (report-vendor-crash
+                             "LOAD" "a file that cannot be read to its end" :bricscad
+                             "BricsCAD goes on, but may crash when a document is opened later"
+                             :signal-p nil))))
+                      ;; AutoCAD reads and evaluates one form after the other: those before the wrong one are done.
+                      ;; BricsCAD reads the whole file first. (probe-syntax-error-messages)
+                      (clautolisp.autolisp-reader:syntax-error
+                        (lambda (condition)
+                          (when (eq product :autocad)
+                            (setf failure condition)
+                            (return-from forms
+                              (reader-objects->runtime-values
+                               (clautolisp.autolisp-reader:syntax-error-objects-before condition)))))))
                    (apply #'read-runtime-from-file path
                           ;; The caller's :INPUT-REPLACEMENT, if any, comes
                           ;; first and wins (GETF takes the first).
@@ -6508,8 +6855,9 @@ UTF-8, :ANSI for windows-1252, NIL (plain decoding) for anything else."
                                   (list :input-replacement
                                         (input-replacement-argument
                                          (resolve-encoding-replacement-in
-                                          :context context))))))
+                                          :context context)))))))
                  context)))
+           (when failure (error failure))
            (when (and *after-load-file-hook* resolved)
              (funcall *after-load-file-hook* resolved)))))
      context)))
@@ -6555,7 +6903,7 @@ caller (e.g. the standalone evaluator or the REPL) needs to set up
 host-level state — such as installing builtin function bindings —
 before evaluation begins."
   (let* ((selected-dialect
-          (or dialect (clautolisp.autolisp-reader:autolisp-dialect-strict)))
+          (or dialect (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))
          (session (make-runtime-session :dialect selected-dialect))
          (context (make-evaluation-context :session session)))
     (set-default-evaluation-context context)
@@ -6563,14 +6911,14 @@ before evaluation begins."
 
 (defun run-autolisp-file (path &key dialect source-name setup-fn)
   "Read PATH under DIALECT, evaluate its forms in a fresh session, and
-return the value of the last form. DIALECT defaults to the strict
-profile. SOURCE-NAME, if supplied, is used in diagnostic spans;
+return the value of the last form. DIALECT defaults to the clautolisp
+dialect. SOURCE-NAME, if supplied, is used in diagnostic spans;
 otherwise the file's namestring is used. SETUP-FN, if supplied, is
 called once with the new context after the session is installed but
 before any source forms are read — typically used to install builtin
 function bindings into the new session's namespace."
   (let* ((selected-dialect
-          (or dialect (clautolisp.autolisp-reader:autolisp-dialect-strict)))
+          (or dialect (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))
          (context (make-default-runtime-context :dialect selected-dialect)))
     (when setup-fn
       (funcall setup-fn context))
@@ -6584,7 +6932,7 @@ function bindings into the new session's namespace."
 fresh session. Useful for `-x EXPR`-style command-line invocations.
 SETUP-FN behaves as for `run-autolisp-file`."
   (let* ((selected-dialect
-          (or dialect (clautolisp.autolisp-reader:autolisp-dialect-strict)))
+          (or dialect (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))
          (context (make-default-runtime-context :dialect selected-dialect)))
     (when setup-fn
       (funcall setup-fn context))
@@ -6631,48 +6979,21 @@ rest of the stream observable.")
 See issues/closed/encoding-dispatch.issue under 'Diagnostics' for the
 authoritative descriptions.")
 
-(defun %enc-dialect-is-lax-p ()
-  "True when the current evaluation context's dialect is :lax.
-Consulted by SIGNAL-ENCODING-DIAGNOSTIC to silence every encoding
-diagnostic uniformly under --lax (encoding-dispatch.issue 'Dialect
-matrix / --lax')."
-  (let ((dialect (ignore-errors (current-evaluation-dialect))))
-    (and dialect
-         (eq :lax
-             (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))))
-
 (defun signal-encoding-diagnostic (code format-control &rest format-args)
-  "Emit an encoding-dispatch diagnostic with CODE (a keyword from
-*ENC-DIAGNOSTIC-CODES*). Writes \"[enc-CODE] message\\n\" to
-*ENC-DIAGNOSTIC-STREAM* (default *error-output*).
-
-Three suppression gates, evaluated in order:
-
-  1. *ENC-DIAGNOSTIC-SUPPRESS-P* — global silencer (tests, pragma
-     'suppress all').
-  2. CODE in *ENC-DIAGNOSTIC-SUPPRESS-CODES* — per-code pragma.
-  3. The active dialect is :lax — the spec's catch-all 'accept
-     everything quietly' mode.
-
-The diagnostic is NEVER a runtime error — execution continues. The
-caller has already decided that the form is honoured (so user code
-stays runnable across dialects) and only the diagnosis is being
-surfaced. Phase-4 surface; a structured diagnostic registry can
-replace the textual stream in a later phase without changing the
-call-site signature."
+  "Report the encoding diagnostic CODE (a keyword from *ENC-DIAGNOSTIC-CODES*)
+as \"[enc-CODE] message\" on *ENC-DIAGNOSTIC-STREAM* (default *error-output*),
+under the rules of REPORT-DIALECT-WARNING. Silent as well under
+*ENC-DIAGNOSTIC-SUPPRESS-P* and for the codes in
+*ENC-DIAGNOSTIC-SUPPRESS-CODES* (CLAL-SUPPRESS-ENC-DIAGNOSTIC)."
   (unless (member code *enc-diagnostic-codes*)
     (error "Unknown encoding-diagnostic code ~S; expected one of ~S."
            code *enc-diagnostic-codes*))
   (unless (or *enc-diagnostic-suppress-p*
-              (member code *enc-diagnostic-suppress-codes*)
-              (%enc-dialect-is-lax-p))
-    (let ((stream (or *enc-diagnostic-stream* *error-output*))
-          (code-name (string-downcase (symbol-name code))))
-      (fresh-line stream)
-      (format stream "[~A] " code-name)
-      (apply #'format stream format-control format-args)
-      (terpri stream)
-      (force-output stream))))
+              (member code *enc-diagnostic-suppress-codes*))
+    (report-dialect-warning (string-downcase (symbol-name code)) '()
+                            :body (lambda ()
+                                    (apply #'format nil format-control format-args))
+                            :stream *enc-diagnostic-stream*)))
 
 ;;; --- SECURELOAD trust diagnostics ----------------------------------
 ;;;
@@ -6695,24 +7016,20 @@ and by harnesses that load their own trusted corpus.")
   "Closed set of diagnostic codes SIGNAL-SECURELOAD-DIAGNOSTIC accepts.")
 
 (defun signal-secureload-diagnostic (code format-control &rest format-args)
-  "Emit a SECURELOAD trust diagnostic with CODE (a keyword from
-*SECURELOAD-DIAGNOSTIC-CODES*) as \"[CODE] message\" to
-*SECURELOAD-DIAGNOSTIC-STREAM* (default *error-output*). Suppressed by
-*SECURELOAD-DIAGNOSTIC-SUPPRESS-P* or under the :lax dialect. Never a
-runtime error — this is the warn-and-proceed path; the caller has
+  "Report the SECURELOAD trust diagnostic CODE (a keyword from
+*SECURELOAD-DIAGNOSTIC-CODES*) as \"[CODE] message\" on
+*SECURELOAD-DIAGNOSTIC-STREAM* (default *error-output*), under the rules of
+REPORT-DIALECT-WARNING. Silent as well under *SECURELOAD-DIAGNOSTIC-SUPPRESS-P*.
+Never a runtime error: this is the warn-and-proceed path; the caller has
 already decided to honour the load."
   (unless (member code *secureload-diagnostic-codes*)
     (error "Unknown secureload-diagnostic code ~S; expected one of ~S."
            code *secureload-diagnostic-codes*))
-  (unless (or *secureload-diagnostic-suppress-p*
-              (%enc-dialect-is-lax-p))
-    (let ((stream (or *secureload-diagnostic-stream* *error-output*))
-          (code-name (string-downcase (symbol-name code))))
-      (fresh-line stream)
-      (format stream "[~A] " code-name)
-      (apply #'format stream format-control format-args)
-      (terpri stream)
-      (force-output stream))))
+  (unless *secureload-diagnostic-suppress-p*
+    (report-dialect-warning (string-downcase (symbol-name code)) '()
+                            :body (lambda ()
+                                    (apply #'format nil format-control format-args))
+                            :stream *secureload-diagnostic-stream*)))
 
 (defun call-with-suppressed-encoding-diagnostics (thunk)
   "Run THUNK with encoding-dispatch diagnostics suppressed.

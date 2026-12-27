@@ -1,0 +1,565 @@
+product "BricsCAD" "25.0 BricsCAD"
+? (ACET-ANGLE-EQUAL 0.0 6.28318530717959 1e-06)
+= ERROR
+? (ACET-ANGLE-EQUAL 0.0 6.2831 1e-06)
+= ERROR
+? (ACET-ANGLE-EQUAL 0.0 6.2831 0.01)
+= ERROR
+? (ACET-ANGLE-EQUAL 1.0 1.05 0.05)
+= ERROR
+? (ACET-ANGLE-EQUAL -1.0 5.283185307 1e-06)
+= ERROR
+? (ACET-ANGLE-EQUAL 1 1 NIL)
+= ERROR
+? (ACET-ANGLE-FORMAT 7.0)
+= 0.71681
+? (ACET-ANGLE-FORMAT -1.0)
+= 5.28319
+? (ACET-ANGLE-FORMAT 6.28318530717959)
+= 6.28319
+? (ACET-ANGLE-FORMAT 0)
+= 0
+? (ACET-ANGLE-FORMAT 20)
+= 6
+? (ACET-ANGLE-FORMAT NIL)
+= ERROR
+? (ACET-BS-STRIP "abc")
+= "abc"
+? (ACET-BS-STRIP "abc")
+= "abc"
+? (ACET-BS-STRIP "")
+= ""
+? (ACET-BS-STRIP NIL)
+= ERROR
+? (ACET-STR-BS-STRIP "ab")
+= "ab"
+? (ACET-CALC-BITLIST 7)
+= (1 2 4)
+? (ACET-CALC-BITLIST 0)
+= nil
+? (ACET-CALC-BITLIST 40)
+= (8 32)
+? (ACET-CALC-BITLIST -1)
+= (1 2 4 8 16 32 64 128 256 512 1024 2048 4096 8192 16384 32768)
+? (ACET-CALC-BITLIST 5.0)
+= ERROR
+? (ACET-CALC-ROUND 1.2345 0.1)
+= 1.2
+? (ACET-CALC-ROUND 1.2345 0.01)
+= 1.23
+? (ACET-CALC-ROUND 1.2345 0.001)
+= 1.234
+? (ACET-CALC-ROUND -1.25 0.1)
+= -1.3
+? (ACET-CALC-ROUND 1.25 0.5)
+= 1.5
+? (ACET-CALC-ROUND 7 5)
+= 5.0
+? (ACET-CALC-ROUND 7 5.0)
+= 5.0
+? (ACET-CALC-ROUND 8.0 5)
+= 10.0
+? (ACET-CALC-ROUND 2.5 1.0)
+= 3.0
+? (ACET-CALC-ROUND -2.5 1.0)
+= -3.0
+? (ACET-CALC-ROUND 1.2 0.0)
+= 1.2
+? (ACET-CALC-ROUND 3 2)
+= 4.0
+? (ACET-CALC-TAN 0.5)
+= 0.5463
+? (ACET-CALC-TAN 1)
+= 1.55741
+? (ACET-CALC-TAN 1.5707963267949)
+= 3.26624787063907e+16
+? (ACET-DTOR 180.0)
+= 3.14159
+? (ACET-DTOR 90)
+= 1.5708
+? (ACET-RTOD 1.0)
+= 57.29578
+? (ACET-RTOD 3)
+= 171.88734
+? (ACET-DTOR NIL)
+= ERROR
+? (ACET-DXF 8 '((0 . "LINE") (8 . "A")))
+= "A"
+? (ACET-DXF 9 '((0 . "LINE") (8 . "A")))
+= nil
+? (ACET-DXF 10 '((10 1.0 2.0 3.0)))
+= (1.0 2.0 3.0)
+? (ACET-DXF 10 NIL)
+= nil
+? (ACET-LIST-ASSOC-APPEND '((1 . 2) (3 . 4)) '((1 . 9) (5 . 6)))
+= (((1 . 2) (3 . 4)) (1 . 9) (5 . 6))
+? (ACET-LIST-ASSOC-APPEND '((1 . 2)) NIL)
+= (((1 . 2)))
+? (ACET-LIST-ASSOC-APPEND NIL '((1 . 2)))
+= (NIL (1 . 2))
+? (ACET-LIST-ASSOC-APPEND '((7 . 1) (8 . 2) (7 . 3)) '((1 . 9) (7 . 0) (7 . 5)))
+= (((7 . 1) (8 . 2) (7 . 3)) (1 . 9) (7 . 0) (7 . 5))
+? (ACET-LIST-ASSOC-PUT '(1 . 5) '((1 . 2) (3 . 4)))
+= ((1 . 5) (3 . 4))
+? (ACET-LIST-ASSOC-PUT '(9 . 5) '((1 . 2) (3 . 4)))
+= ((1 . 2) (3 . 4) (9 . 5))
+? (ACET-LIST-ASSOC-PUT '(1 . 5) NIL)
+= ((1 . 5))
+? (ACET-LIST-ASSOC-PUT '(1 . 5) '((1 . 2) (1 . 4)))
+= ((1 . 5) (1 . 4))
+? (ACET-LIST-ASSOC-PUT '(1 5 6) '((3 . 2) (1 . 4)))
+= ((3 . 2) (1 5 6))
+? (ACET-LIST-ASSOC-REMOVE 1 '((1 . 2) (3 . 4)))
+= ((3 . 4))
+? (ACET-LIST-ASSOC-REMOVE 1 '((1 . 2) (3 . 4) (1 . 5)))
+= ((3 . 4))
+? (ACET-LIST-ASSOC-REMOVE 9 '((1 . 2) (3 . 4)))
+= ((1 . 2) (3 . 4))
+? (ACET-LIST-ASSOC-REMOVE 1 NIL)
+= nil
+? (ACET-LIST-GROUP-BY-ASSOC '((1 . 2) (3 . 4) (1 . 5)))
+= ERROR
+? (ACET-LIST-GROUP-BY-ASSOC '((3 . 2) (1 . 4) (3 . 5) (2 . 1)))
+= ERROR
+? (ACET-LIST-GROUP-BY-ASSOC '(("b" 1 2) ("a" 3) ("b" 4)))
+= (("a" 3) ("b" 1 2 4))
+? (ACET-LIST-GROUP-BY-ASSOC NIL)
+= nil
+? (ACET-LIST-IS-DOTTED-PAIR '(1 . 2))
+= T
+? (ACET-LIST-IS-DOTTED-PAIR '(1 2))
+= nil
+? (ACET-LIST-IS-DOTTED-PAIR '(1 2 . 3))
+= nil
+? (ACET-LIST-IS-DOTTED-PAIR '(1))
+= nil
+? (ACET-LIST-IS-DOTTED-PAIR NIL)
+= nil
+? (ACET-LIST-IS-DOTTED-PAIR 5)
+= nil
+? (ACET-LIST-ISORT '((1 2 5) (2 1 4) (3 4 3) (4 3 2) (5 5 1)) 1)
+= ((2 1 4) (1 2 5) (4 3 2) (3 4 3) (5 5 1))
+? (ACET-LIST-ISORT '((3 "c") (1 "a") (2 "b")) 1)
+= ((1 "a") (2 "b") (3 "c"))
+? (ACET-LIST-ISORT '((3 1) (1 1) (2 1)) 1)
+= ((3 1) (1 1) (2 1))
+? (ACET-LIST-ISORT '((3 1) (3 1) (2 1)) 0)
+= ((2 1) (3 1) (3 1))
+? (ACET-LIST-ISORT '((3.5 1) (1 1)) 0)
+= ((1 1) (3.5 1))
+? (ACET-LIST-ISORT NIL 0)
+= ERROR
+? (ACET-LIST-ISORT '((1 2) (3)) 1)
+= ((3) (1 2))
+? (ACET::ISORT '((1 2 5) (2 1 4)) 1)
+= ((2 1 4) (1 2 5))
+? (ACET-LIST-M-ASSOC 1 '((1 . 2) (3 . 4) (1 . 5)))
+= ((1 . 2) (1 . 5))
+? (ACET-LIST-M-ASSOC 9 '((1 . 2) (3 . 4) (1 . 5)))
+= nil
+? (ACET-LIST-M-ASSOC 1 NIL)
+= nil
+? (ACET-LIST-PUT-NTH 'X '(A B C) 0)
+= (X B C)
+? (ACET-LIST-PUT-NTH 'X '(A B C) 2)
+= (A B X)
+? (ACET-LIST-PUT-NTH 'X '(A B C) 3)
+= (A B C X)
+? (ACET-LIST-PUT-NTH 'X '(A B C) 5)
+= (A B C NIL NIL X)
+? (ACET-LIST-PUT-NTH 'X '(A B C) -1)
+= (A B C)
+? (ACET-LIST-PUT-NTH 'X NIL 0)
+= ERROR
+? (ACET-LIST-REMOVE-ADJACENT-DUPS '(1 1 2 2 1 3 3))
+= (1 2 1 3)
+? (ACET-LIST-REMOVE-ADJACENT-DUPS '("a" "a" "A" (1 2) (1 2)))
+= ("a" "A" (1 2))
+? (ACET-LIST-REMOVE-ADJACENT-DUPS '(1 1.0 2))
+= (1 2)
+? (ACET-LIST-REMOVE-ADJACENT-DUPS NIL)
+= nil
+? (ACET-LIST-REMOVE-DUPLICATE-POINTS '((1.0 2.0) (3.0 4.0) (1.0 2.0)) NIL)
+= ((1.0 2.0) (3.0 4.0))
+? (ACET-LIST-REMOVE-DUPLICATE-POINTS '((1.0 2.0) (3.0 4.0) (1.05 2.0)) 0.1)
+= ((1.0 2.0) (3.0 4.0))
+? (ACET-LIST-REMOVE-DUPLICATE-POINTS '((1.0 2.0) (1.0 2.0 0.0) (1.0 2.0 5.0)) 0.1)
+= ((1.0 2.0) (1.0 2.0 0.0) (1.0 2.0 5.0))
+? (ACET-LIST-REMOVE-DUPLICATE-POINTS NIL 0.1)
+= nil
+? (ACET-LIST-REMOVE-DUPLICATES '(1 2 1 3 2) NIL)
+= (1 2 3)
+? (ACET-LIST-REMOVE-DUPLICATES '(1.0 1.05 2.0 1.02) 0.1)
+= (1.0 2.0)
+? (ACET-LIST-REMOVE-DUPLICATES '("a" "A" "a") NIL)
+= ("a" "A")
+? (ACET-LIST-REMOVE-DUPLICATES '((1 2) (3) (1 2)) NIL)
+= ((1 2) (3))
+? (ACET-LIST-REMOVE-DUPLICATES '(1 1.0 2) NIL)
+= (1 2)
+? (ACET-LIST-REMOVE-DUPLICATES NIL NIL)
+= nil
+? (ACET-LIST-REMOVE-NTH 0 '(A B C))
+= (B C)
+? (ACET-LIST-REMOVE-NTH 2 '(A B C))
+= (A B)
+? (ACET-LIST-REMOVE-NTH 3 '(A B C))
+= (A B C)
+? (ACET-LIST-REMOVE-NTH -1 '(A B C))
+= (A B C)
+? (ACET-LIST-REMOVE-NTH 0 NIL)
+= nil
+? (ACET-LIST-SPLIT '(A B C D) 'C)
+= ((A B) (C D))
+? (ACET-LIST-SPLIT '(A B C D) 'A)
+= (NIL (A B C D))
+? (ACET-LIST-SPLIT '(A B C D) 'Z)
+= ((A B C D) NIL)
+? (ACET-LIST-SPLIT '(A B C B D) 'B)
+= ((A) (B C B D))
+? (ACET-LIST-SPLIT NIL 'A)
+= nil
+? (ACET-LIST-SPLIT '("a" (1 2) "c") '(1 2))
+= (("a") ((1 2) "c"))
+? (ACET-STR-ESC-WILDCARDS "a*b?c#d@e.f~g[h]i-j,k`l")
+= "a`*b`?c`#d`@e`.f`~g`[h`]i-j`,k`l"
+? (ACET-STR-ESC-WILDCARDS "")
+= ""
+? (ACET-STR-ESC-WILDCARDS "abc")
+= "abc"
+? (ACET-STR-LR-TRIM " " "  a b  ")
+= "a b"
+? (ACET-STR-LR-TRIM "xy" "xyaxbyx")
+= "axb"
+? (ACET-STR-LR-TRIM "" " a ")
+= " a "
+? (ACET-STR-LR-TRIM "ab" "abab")
+= ""
+? (ACET-STR-M-FIND "a" "banana")
+= (2 4 6)
+? (ACET-STR-M-FIND "ana" "banana")
+= (2 4)
+? (ACET-STR-M-FIND "A" "banana")
+= nil
+? (ACET-STR-M-FIND "z" "banana")
+= nil
+? (ACET-STR-M-FIND "a" "")
+= nil
+? (ACET-STR-SPACE-TRIM "  a b  ")
+= "a b"
+? (ACET-STR-SPACE-TRIM "\t a \n")
+= "\t a \n"
+? (ACET-STR-SPACE-TRIM "   ")
+= ""
+? (ACET-STR-SPACE-TRIM "")
+= ""
+? (ACET-FILENAME-DIRECTORY "/a/b/c.dwg")
+= "/a/b/"
+? (ACET-FILENAME-DIRECTORY "c.dwg")
+= ""
+? (ACET-FILENAME-DIRECTORY "/a/b/")
+= "/a/b/"
+? (ACET-FILENAME-DIRECTORY "C:\\a\\b.dwg")
+= "C:\\a\\"
+? (ACET-FILENAME-DIRECTORY "a/b.c/d")
+= "a/b.c/"
+? (ACET-FILENAME-DIRECTORY "/c.dwg")
+= "/"
+? (ACET-FILENAME-DIRECTORY "")
+= ""
+? (ACET-FILENAME-EXT-REMOVE "/a/b/c.dwg")
+= "/a/b/c"
+? (ACET-FILENAME-EXT-REMOVE "c.d.dwg")
+= "c.d"
+? (ACET-FILENAME-EXT-REMOVE "c")
+= "c"
+? (ACET-FILENAME-EXT-REMOVE "/a.b/c")
+= "/a.b/c"
+? (ACET-FILENAME-EXT-REMOVE "")
+= ""
+? (ACET-FILENAME-EXTENSION "/a/b/c.dwg")
+= ".dwg"
+? (ACET-FILENAME-EXTENSION "c.d.DWG")
+= ".DWG"
+? (ACET-FILENAME-EXTENSION "c")
+= ""
+? (ACET-FILENAME-EXTENSION "/a.b/c")
+= ""
+? (ACET-FILENAME-EXTENSION "c.")
+= "."
+? (ACET-FILENAME-PATH-REMOVE "/a/b/c.dwg")
+= "c.dwg"
+? (ACET-FILENAME-PATH-REMOVE "c.dwg")
+= "c.dwg"
+? (ACET-FILENAME-PATH-REMOVE "/a/b/")
+= ""
+? (ACET-FILENAME-PATH-REMOVE "C:\\a\\b.dwg")
+= "b.dwg"
+? (ACET-FILENAME-PATH-REMOVE "")
+= ""
+? (ACET-FILENAME-SUPPORTPATH-REMOVE "/nowhere/zz-none.dwg")
+= "/nowhere/zz-none.dwg"
+? (ACET-FILENAME-SUPPORTPATH-REMOVE "zz-none.dwg")
+= "zz-none.dwg"
+? (ACET-FILENAME-VALID "abc.dwg")
+= T
+? (ACET-FILENAME-VALID "a*b.dwg")
+= nil
+? (ACET-FILENAME-VALID "a?b")
+= nil
+? (ACET-FILENAME-VALID "a:b")
+= T
+? (ACET-FILENAME-VALID "/nowhere/abc.dwg")
+= T
+? (ACET-FILENAME-VALID "")
+= nil
+? (ACET-FILENAME-VALID "a|b")
+= nil
+? (ACET-FILENAME-VALID "a<b")
+= nil
+? (ACET::ACOS 0.5)
+= 1.0472
+? (ACET::ACOS 1)
+= 0.0
+? (ACET::ACOS -1.0)
+= 3.14159
+? (ACET::ACOS 2.0)
+= -nan(ind).0
+? (ACET::FILETYPE "/a/b/c.dwg")
+= ".dwg"
+? (ACET::FILETYPE "c")
+= ""
+? (ACET::NAMEONLY "/a/b/c.dwg")
+= "c.dwg"
+? (ACET::NAMEONLY "c")
+= "c"
+? (ACET::PATHONLY "/a/b/c.dwg")
+= "/a/b/"
+? (ACET::PATHONLY "c.dwg")
+= ""
+? (ACET::NORMALIZE-FILENAME "a\\b/c")
+= "a\\b/c"
+? (ACET::NORMALIZE-FILENAME "")
+= ""
+? (ACET::EXPANDFN "/a/b/../c.dwg" NIL)
+= "/a/b/../c.dwg"
+? (ACET::EXPANDFN "/nowhere/c.dwg" T)
+= nil
+? (ACET-GEOM-ARBITRARY-X '(0.0 0.0 1.0))
+= (1.0 0.0 0.0)
+? (ACET-GEOM-ARBITRARY-X '(1.0 0.0 0.0))
+= (0.0 1.0 0.0)
+? (ACET-GEOM-ARBITRARY-X '(0.0 1.0 1.0))
+= (-1.0 0.0 0.0)
+? (ACET-GEOM-ARBITRARY-X '(0.01 0.0 1.0))
+= (1.0 0.0 -0.01)
+? (ACET-GEOM-ARBITRARY-X '(0.0 0.0 -1.0))
+= (-1.0 0.0 0.0)
+? (ACET-GEOM-ARC-3P-D-ANGLE '(1.0 0.0) '(0.0 1.0) '(-1.0 0.0))
+= 3.14159
+? (ACET-GEOM-ARC-3P-D-ANGLE '(1.0 0.0) '(0.0 -1.0) '(-1.0 0.0))
+= 3.14159
+? (ACET-GEOM-ARC-3P-D-ANGLE '(1.0 0.0 0.0) '(-1.0 0.0 0.0) '(0.0 -1.0 0.0))
+= 1.5708
+? (ACET-GEOM-ARC-3P-D-ANGLE '(0.0 0.0) '(1.0 0.0) '(2.0 0.0))
+= ERROR
+? (ACET-GEOM-ARC-BULGE '(0.0 0.0) '(1.0 0.0) 3.14159265358979)
+= 1.0
+? (ACET-GEOM-ARC-BULGE '(0.0 0.0) '(1.0 0.0) -1.0)
+= -0.25534
+? (ACET-GEOM-ARC-BULGE NIL NIL 0)
+= 0.0
+? (ACET-GEOM-ARC-CENTER '(1.0 0.0) '(0.0 1.0) '(-1.0 0.0))
+= (0.0 0.0 0.0)
+? (ACET-GEOM-ARC-CENTER '(1.0 0.0 2.0) '(0.0 1.0 2.0) '(-1.0 0.0 2.0))
+= (0.0 0.0 2.0)
+? (ACET-GEOM-ARC-CENTER '(1.0 0.0 2.0) '(0.0 1.0 3.0) '(-1.0 0.0 2.0))
+= (0.0 0.25 2.25)
+? (ACET-GEOM-ARC-CENTER '(0.0 0.0) '(1.0 0.0) '(2.0 0.0))
+= nil
+? (ACET-GEOM-ARC-D-ANGLE '(0.0 0.0) '(1.0 0.0) '(0.0 1.0))
+= 1.5708
+? (ACET-GEOM-ARC-D-ANGLE '(0.0 0.0) '(0.0 1.0) '(1.0 0.0))
+= 1.5708
+? (ACET-GEOM-ARC-D-ANGLE '(0.0 0.0) '(1.0 0.0) '(1.0 0.0))
+= 0.0
+? (ACET-GEOM-CROSS-PRODUCT '(1.0 0.0 0.0) '(0.0 1.0 0.0))
+= (0.0 0.0 1.0)
+? (ACET-GEOM-CROSS-PRODUCT '(2 0 0) '(0 3 0))
+= (0.0 0.0 6.0)
+? (ACET-GEOM-CROSS-PRODUCT '(1.0 2.0) '(3.0 4.0))
+= (0.0 0.0 -2.0)
+? (ACET-GEOM-CROSS-PRODUCT '(1.0 2.0 3.0) '(4.0 5.0 6.0))
+= (-3.0 6.0 -3.0)
+? (ACET-GEOM-DELTA-VECTOR '(1.0 2.0 3.0) '(4.0 6.0 8.0))
+= (3.0 4.0 5.0)
+? (ACET-GEOM-DELTA-VECTOR '(1 2) '(4 6))
+= (3 4 0.0)
+? (ACET-GEOM-DELTA-VECTOR '(1.0 2.0) '(4.0 6.0 8.0))
+= (3.0 4.0 8.0)
+? (ACET-GEOM-IS-ARC '(1.0 0.0) '(0.0 1.0) '(-1.0 0.0) '(0.0 -1.0) 1e-06)
+= ERROR
+? (ACET-GEOM-IS-ARC '(1.0 0.0) '(0.0 1.0) '(-1.0 0.0) '(0.0 -1.5) 1e-06)
+= ERROR
+? (ACET-GEOM-IS-ARC '(1.0 0.0) '(0.0 1.0) '(-1.0 0.0) '(0.0 -1.0) NIL)
+= ERROR
+? (ACET-GEOM-IS-ARC '(0.0 0.0) '(1.0 0.0) '(2.0 0.0) '(3.0 0.0) 1e-06)
+= ERROR
+? (ACET-GEOM-LIST-EXTENTS '((1.0 5.0) (3.0 2.0) (2.0 8.0)))
+= ((1.0 2.0) (3.0 8.0))
+? (ACET-GEOM-LIST-EXTENTS '((1.0 5.0 1.0) (3.0 2.0 7.0) (2.0 8.0 0.0)))
+= ((1.0 2.0 0.0) (3.0 8.0 7.0))
+? (ACET-GEOM-LIST-EXTENTS '((1.0 5.0) (3.0 2.0 7.0)))
+= ((1.0 2.0) (3.0 5.0))
+? (ACET-GEOM-LIST-EXTENTS '((1 5)))
+= ((1 5) (1 5))
+? (ACET-GEOM-LIST-EXTENTS NIL)
+= ((0.0 0.0 0.0) (0.0 0.0 0.0))
+? (ACET-GEOM-M-TRANS '((1.0 2.0) (3.0 4.0 5.0)) 0 1)
+= ((1.0 2.0 0.0) (3.0 4.0 5.0))
+? (ACET-GEOM-M-TRANS NIL 0 1)
+= nil
+? (ACET-GEOM-MID-POINT '(0.0 0.0) '(2.0 4.0))
+= (1.0 2.0 0.0)
+? (ACET-GEOM-MID-POINT '(0.0 0.0 0.0) '(2.0 4.0 6.0))
+= (1.0 2.0 3.0)
+? (ACET-GEOM-MID-POINT '(0.0 0.0) '(2.0 4.0 6.0))
+= (1.0 2.0 3.0)
+? (ACET-GEOM-MID-POINT '(0 0) '(1 1))
+= (0.5 0.5 0.0)
+? (ACET-GEOM-MIDPOINT '(0.0 0.0) '(2.0 4.0))
+= (1.0 2.0 0.0)
+? (ACET-GEOM-PLINE-ARC-INFO '(0.0 0.0) '(2.0 0.0) 1.0)
+= ((1.0 0.0) 1.0 3.14159 3.14159 1.0)
+? (ACET-GEOM-PLINE-ARC-INFO '(0.0 0.0) '(2.0 0.0) -1.0)
+= ((1.0 0.0) 1.0 -3.14159 3.14159 1.0)
+? (ACET-GEOM-PLINE-ARC-INFO '(0.0 0.0) '(2.0 0.0) 0.5)
+= ((1.0 0.75) 1.25 1.85459 2.31824 0.5)
+? (ACET-GEOM-PLINE-ARC-INFO '(0.0 0.0 1.0) '(2.0 0.0 1.0) -0.5)
+= ((1.0 -0.75 1.0) 1.25 -1.85459 2.31824 0.5)
+? (ACET-GEOM-PLINE-ARC-INFO '(0.0 0.0) '(2.0 0.0) 0.0)
+= ERROR
+? (ACET-GEOM-POINT-INSIDE '(1.0 0.5) '((0.0 0.0) (4.0 0.0)) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(1.0 1.5) '((0.0 0.0) (4.0 0.0)) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(1.0 1.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0)) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(2.0 2.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 0.1)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(-0.5 0.0) '((0.0 0.0) (4.0 0.0)) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(4.7 0.5) '((0.0 0.0) (4.0 0.0) (4.0 4.0)) 1.0)
+= nil
+? (ACET-GEOM-POINT-ROTATE '(1.0 0.0) '(0.0 0.0) 1.5707963267949)
+= (0.0 1.0)
+? (ACET-GEOM-POINT-ROTATE '(2.0 1.0 5.0) '(1.0 1.0 3.0) 1.5707963267949)
+= (1.0 3.23607 3.0)
+? (ACET-GEOM-POINT-SCALE '(2.0 4.0) '(0.0 0.0) 0.5)
+= (1.0 2.0 0.0)
+? (ACET-GEOM-POINT-SCALE '(2.0 4.0 6.0) '(1.0 1.0 1.0) 2.0)
+= (3.0 7.0 11.0)
+? (ACET-GEOM-POINT-SCALE '(2.0 4.0 6.0) '(1.0 1.0 1.0) NIL)
+= (2.0 4.0 6.0)
+? (ACET-GEOM-RECT-POINTS '(3.0 4.0) '(1.0 2.0))
+= ((3.0 4.0 0.0) (1.0 4.0 0.0) (1.0 2.0 0.0) (3.0 2.0 0.0) (3.0 4.0 0.0))
+? (ACET-GEOM-RECT-POINTS '(1.0 2.0 5.0) '(3.0 4.0 6.0))
+= ((1.0 2.0 0.0) (3.0 2.0 0.0) (3.0 4.0 0.0) (1.0 4.0 0.0) (1.0 2.0 0.0))
+? (ACET-GEOM-RECT-POINTS '(1 2) '(3 4))
+= ((1 2 0.0) (3 2 0.0) (3 4 0.0) (1 4 0.0) (1 2 0.0))
+? (ACET-GEOM-SELF-INTERSECT '((0.0 0.0) (4.0 4.0) (4.0 0.0) (0.0 4.0)) NIL)
+= (2.0 2.0)
+? (ACET-GEOM-SELF-INTERSECT '((0.0 0.0) (4.0 0.0) (4.0 4.0)) NIL)
+= nil
+? (ACET-GEOM-SELF-INTERSECT '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 0.0)) NIL)
+= nil
+? (ACET-GEOM-SELF-INTERSECT '((0.0 0.0 1.0) (4.0 4.0 1.0) (4.0 0.0 1.0) (0.0 4.0 1.0)) T)
+= (2.0 2.0 1.0)
+? (ACET-GEOM-SELF-INTERSECT NIL NIL)
+= nil
+? (ACET-GEOM-UNIT-VECTOR '(1.0 1.0) '(4.0 5.0))
+= (0.6 0.8 0.0)
+? (ACET-GEOM-UNIT-VECTOR '(1.0 1.0 1.0) '(1.0 1.0 3.0))
+= (0.0 0.0 1.0)
+? (ACET-GEOM-UNIT-VECTOR '(1.0 1.0) '(1.0 1.0))
+= (0.0 0.0 0.0)
+? (ACET-GEOM-VECTOR-ADD '(1.0 2.0) '(3.0 4.0))
+= (4.0 6.0 0.0)
+? (ACET-GEOM-VECTOR-ADD '(1.0 2.0 3.0) '(3.0 4.0 5.0))
+= (4.0 6.0 8.0)
+? (ACET-GEOM-VECTOR-ADD '(1.0 2.0 3.0) '(3.0 4.0))
+= (4.0 6.0 3.0)
+? (ACET-GEOM-VECTOR-ADD '(1 2 3) '(3 4 5))
+= (4 6 8)
+? (ACET-GEOM-VECTOR-D-ANGLE '(1.0 0.0 0.0) '(0.0 2.0 0.0))
+= 1.5708
+? (ACET-GEOM-VECTOR-D-ANGLE '(0.0 2.0) '(1.0 0.0))
+= ERROR
+? (ACET-GEOM-VECTOR-D-ANGLE '(1.0 0.0 0.0) '(-1.0 0.0 0.0))
+= 3.14159
+? (ACET-GEOM-VECTOR-D-ANGLE '(1.0 0.0 0.0) '(1.0 -1.0 0.0))
+= 0.7854
+? (ACET-GEOM-VECTOR-D-ANGLE '(0.0 0.0 0.0) '(1.0 0.0 0.0))
+= 1.5708
+? (ACET-GEOM-VECTOR-PARALLEL '(1.0 0.0 0.0) '(2.0 0.0 0.0))
+= T
+? (ACET-GEOM-VECTOR-PARALLEL '(1.0 0.0 0.0) '(-2.0 0.0 0.0))
+= T
+? (ACET-GEOM-VECTOR-PARALLEL '(1.0 0.0 0.0) '(1.0 1.0 0.0))
+= nil
+? (ACET-GEOM-VECTOR-PARALLEL '(1.0 0.0) '(1.0 0.0))
+= T
+? (ACET-GEOM-VECTOR-PARALLEL '(1.0 0.0 0.0) '(1.0 1e-07 0.0))
+= nil
+? (ACET-GEOM-VECTOR-SCALE '(1.0 2.0) 3.0)
+= (3.0 6.0 0.0)
+? (ACET-GEOM-VECTOR-SCALE '(1.0 2.0 3.0) 2)
+= (2.0 4.0 6.0)
+? (ACET-GEOM-VECTOR-SCALE '(3.0 4.0 0.0) NIL)
+= ERROR
+? (ACET-GEOM-VECTOR-SIDE '(1.0 1.0) '(0.0 0.0) '(2.0 0.0))
+= 1.0
+? (ACET-GEOM-VECTOR-SIDE '(1.0 -1.0) '(0.0 0.0) '(2.0 0.0))
+= -1.0
+? (ACET-GEOM-VECTOR-SIDE '(1.0 0.0) '(0.0 0.0) '(2.0 0.0))
+= 0.0
+? (ACET-GEOM-VECTOR-SIDE '(5.0 0.0 0.0) '(0.0 0.0 0.0) '(2.0 0.0 0.0))
+= 0.0
+? (ACET-GEOM-Z-AXIS)
+= (0.0 0.0 1.0)
+? (ACET-GEOM-ANGLE-TRANS 1.0 0 1)
+= 1.0
+? (ACET-GEOM-CALC-ARC-ERROR 1.0)
+= 0.00013
+? (ACET-GEOM-CALC-ARC-ERROR 10.0)
+= 0.00127
+? (ACET-POINT-FLAT '(1.0 2.0 3.0) 0 1)
+= (1.0 2.0 0.0)
+? (ACET-POINT-FLAT '(1.0 2.0) 1 0)
+= (1.0 2.0 0.0)
+? (ACET::ARC-POINT-LIST '(0.0 0.0 0.0) '(1.0 0.0 0.0) '(0.0 1.0 0.0) 1.5707963267949 NIL)
+= ((1.0 0.0 0.0) (0.92388 0.38268 0.0) (0.70711 0.70711 0.0) (0.38268 0.92388 0.0) (0.0 1.0 0.0))
+? (ACET::ARC-POINT-LIST '(0.0 0.0 0.0) '(1.0 0.0 0.0) '(-1.0 0.0 0.0) 3.14159265358979 NIL)
+= ((1.0 0.0 0.0) (0.76604 0.64279 0.0) (0.17365 0.98481 0.0) (-0.5 0.86603 0.0) (-0.93969 0.34202 0.0) (-1.0 0.0 0.0))
+? (ACET::DELTA-ANG 1.0 2.0)
+= 6.28319
+? (ACET::DELTA-ANG 2.0 1.0)
+= 2.0944
+? (ACET-TCASE-CHANGE-STRING "hello World" "upper")
+= "HELLO WORLD"
+? (ACET-IS-SYMBOL-TABLE "layer")
+= T
+? (ACET-UTIL-VER)
+= 1.38
+? (ACET-RTOS 1.5)
+= "1.5000"
+? (ACET-RTOS2 1.5)
+= "1.5000"
+? (ACET-SS-FLT-CSPACE)
+= ((410 . "Model") (67 . 0))
+? (ACET-GET-WINFONT-PATH)
+= "C:\\WINDOWS\\Fonts"
+? (ACET-STR-M-FIND "" "ab")
+= (1 2)
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

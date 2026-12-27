@@ -1,0 +1,94 @@
+Field (vla-settext ta 2 1 "%<\\AcExpr (1+2)>%") -> nil
+Field (= 0 (setq dv-id (vla-getfieldid ta 2 1))) -> nil
+Field (vla-setfieldid ta 3 1 dv-id) -> nil
+Field (list (= dv-id (vla-getfieldid ta 3 1)) (= 0 (vla-getfieldid ta 3 1)) (= dv-id (vla-getfieldid ta 2 1)) (vla-gettext ta 3 1) (vla-gettext ta 2 1)) -> (T NIL T "3" "3")
+Field (vla-setfieldid2 ta 3 2 0 dv-id) -> error: too few / too many arguments at [vla-setfieldid2]
+Field (vla-setfieldid2 ta 3 2 0 dv-id 0 0) -> error: too few / too many arguments at [vla-setfieldid2]
+Field (list (= dv-id (vla-getfieldid ta 3 2)) (= 0 (vla-getfieldid ta 3 2)) (vla-gettext ta 3 2)) -> (NIL T "")
+Field (vla-setfieldid ta 3 1 0) -> nil
+Field (vla-gettext ta 3 1) -> ""
+Field (= 0 (vla-getfieldid ta 3 1)) -> T
+Style (vla-put-bitflags ts 6) -> nil
+Style (list (vla-get-bitflags ts) (assoc 71 (entget dv-e)) (assoc 70 (entget dv-e))) -> (6 (71 . 6) (70 . 0))
+Style (progn (setq dv-a 0 dv-b 0) (list (vla-getdatatype ts acDataRow 'dv-a 'dv-b) dv-a dv-b)) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTableStyle] Argument #1 cannot be coerced to parameter in [GETDATATYPE] method.
+
+Style (vla-setdatatype ts acDataRow acLong acUnitless) -> nil
+Style (progn (setq dv-a 0 dv-b 0) (list (vla-getdatatype ts acDataRow 'dv-a 'dv-b) dv-a dv-b)) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTableStyle] Argument #1 cannot be coerced to parameter in [GETDATATYPE] method.
+
+Style (vla-getformat ts acDataRow) -> ""
+Style (vla-setformat ts acDataRow "%lu2%pr2") -> nil
+Style (vla-getformat ts acDataRow) -> "%lu2%pr2"
+Style (progn (setq dv-r nil) (vla-getformat2 ts "_DATA" 'dv-r) dv-r) -> "%lu2%pr2"
+Group (vla-get-color gr) -> error: Automation Error DISP_E_MEMBERNOTFOUND; [IAcadGroup] property [COLOR] not found, or read-only, or wrong number of arguments.
+
+Group (vla-get-layer gr) -> error: Automation Error DISP_E_MEMBERNOTFOUND; [IAcadGroup] property [LAYER] not found, or read-only, or wrong number of arguments.
+
+Group (vla-get-linetype gr) -> error: Automation Error DISP_E_MEMBERNOTFOUND; [IAcadGroup] property [LINETYPE] not found, or read-only, or wrong number of arguments.
+
+Group (vla-get-linetypescale gr) -> error: Automation Error DISP_E_MEMBERNOTFOUND; [IAcadGroup] property [LINETYPESCALE] not found, or read-only, or wrong number of arguments.
+
+Group (vla-get-lineweight gr) -> error: Automation Error DISP_E_MEMBERNOTFOUND; [IAcadGroup] property [LINEWEIGHT] not found, or read-only, or wrong number of arguments.
+
+Group (vla-get-visible gr) -> error: Automation Error DISP_E_MEMBERNOTFOUND; [IAcadGroup] property [VISIBLE] not found, or read-only, or wrong number of arguments.
+
+Group (vla-get-material gr) -> error: Automation Error DISP_E_MEMBERNOTFOUND; [IAcadGroup] property [MATERIAL] not found, or read-only, or wrong number of arguments.
+
+Group (vla-get-plotstylename gr) -> error: Automation Error DISP_E_MEMBERNOTFOUND; [IAcadGroup] property [PLOTSTYLENAME] not found, or read-only, or wrong number of arguments.
+
+Group (vla-get-truecolor gr) -> error: Automation Error DISP_E_MEMBERNOTFOUND; [IAcadGroup] property [TRUECOLOR] not found, or read-only, or wrong number of arguments.
+
+Group (vla-put-color gr 3) -> nil
+Group (vla-put-layer gr "0") -> nil
+Group (vla-put-linetypescale gr 2.0) -> nil
+Group (vla-put-lineweight gr 50) -> nil
+Group (vla-put-visible gr :vlax-false) -> nil
+Group (vla-put-linetype gr "ByBlock") -> nil
+Group (list (vla-get-color li) (vla-get-linetypescale li) (vla-get-lineweight li) (vla-get-visible li) (vla-get-linetype li)) -> (3 2.0 50 :VLAX-FALSE "ByBlock")
+Other (vla-get-name (vla-get-application dv-app)) -> "BricsCAD Pro (Trial)"
+Other (vla-get-insertionpoint (vla-addpoint dv-ms (dv-p 1.0 2.0))) -> error: Automation Error. Property [INSERTIONPOINT] not available
+Other (vla-get-path (vla-insertblock dv-ms (dv-p 0.0 0.0) (vla-get-name (vla-add (vla-get-blocks dv-doc) (dv-p 0.0 0.0) "DVB")) 1.0 1.0 1.0 0.0)) -> ""
+Split (setq vp (vla-add (vla-get-viewports dv-doc) "DVS0")) -> object
+Split (vla-split vp acViewport2Horizontal) -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+Split (vl-remove-if-not '(lambda (dq-r) (= (car dq-r) "DVS0")) (dv-views)) -> (("DVS0" (0.0 0.0) (1.0 1.0)))
+Split (setq vp (vla-add (vla-get-viewports dv-doc) "DVS1")) -> object
+Split (vla-split vp acViewport2Vertical) -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+Split (vl-remove-if-not '(lambda (dq-r) (= (car dq-r) "DVS1")) (dv-views)) -> (("DVS1" (0.0 0.0) (1.0 1.0)))
+Split (setq vp (vla-add (vla-get-viewports dv-doc) "DVS2")) -> object
+Split (vla-split vp acViewport3Left) -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+Split (vl-remove-if-not '(lambda (dq-r) (= (car dq-r) "DVS2")) (dv-views)) -> (("DVS2" (0.0 0.0) (1.0 1.0)))
+Split (setq vp (vla-add (vla-get-viewports dv-doc) "DVS3")) -> object
+Split (vla-split vp acViewport3Right) -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+Split (vl-remove-if-not '(lambda (dq-r) (= (car dq-r) "DVS3")) (dv-views)) -> (("DVS3" (0.0 0.0) (1.0 1.0)))
+Split (setq vp (vla-add (vla-get-viewports dv-doc) "DVS4")) -> object
+Split (vla-split vp acViewport3Horizontal) -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+Split (vl-remove-if-not '(lambda (dq-r) (= (car dq-r) "DVS4")) (dv-views)) -> (("DVS4" (0.0 0.0) (1.0 1.0)))
+Split (setq vp (vla-add (vla-get-viewports dv-doc) "DVS5")) -> object
+Split (vla-split vp acViewport3Vertical) -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+Split (vl-remove-if-not '(lambda (dq-r) (= (car dq-r) "DVS5")) (dv-views)) -> (("DVS5" (0.0 0.0) (1.0 1.0)))
+Split (setq vp (vla-add (vla-get-viewports dv-doc) "DVS6")) -> object
+Split (vla-split vp acViewport3Above) -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+Split (vl-remove-if-not '(lambda (dq-r) (= (car dq-r) "DVS6")) (dv-views)) -> (("DVS6" (0.0 0.0) (1.0 1.0)))
+Split (setq vp (vla-add (vla-get-viewports dv-doc) "DVS7")) -> object
+Split (vla-split vp acViewport3Below) -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+Split (vl-remove-if-not '(lambda (dq-r) (= (car dq-r) "DVS7")) (dv-views)) -> (("DVS7" (0.0 0.0) (1.0 1.0)))
+Split (setq vp (vla-add (vla-get-viewports dv-doc) "DVS8")) -> object
+Split (vla-split vp acViewport4) -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+Split (vl-remove-if-not '(lambda (dq-r) (= (car dq-r) "DVS8")) (dv-views)) -> (("DVS8" (0.0 0.0) (1.0 1.0)))
+Split (vla-split vp 77) -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+Split (vla-split (vla-get-activeviewport dv-doc) acViewport2Vertical) -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+Split (dv-views) -> (("*Active" (0.0 0.0) (1.0 1.0)) ("DVS0" (0.0 0.0) (1.0 1.0)) ("DVS1" (0.0 0.0) (1.0 1.0)) ("DVS2" (0.0 0.0) (1.0 1.0)) ("DVS3" (0.0 0.0) (1.0 1.0)) ("DVS4" (0.0 0.0) (1.0 1.0)) ("DVS5" (0.0 0.0) (1.0 1.0)) ("DVS6" (0.0 0.0) (1.0 1.0)) ("DVS7" (0.0 0.0) (1.0 1.0)) ("DVS8" (0.0 0.0) (1.0 1.0)))
+Split (vla-put-activeviewport dv-doc vp) -> nil
+Split (dv-views) -> (("DVS8" (0.0 0.0) (1.0 1.0)) ("DVS0" (0.0 0.0) (1.0 1.0)) ("DVS1" (0.0 0.0) (1.0 1.0)) ("DVS2" (0.0 0.0) (1.0 1.0)) ("DVS3" (0.0 0.0) (1.0 1.0)) ("DVS4" (0.0 0.0) (1.0 1.0)) ("DVS5" (0.0 0.0) (1.0 1.0)) ("DVS6" (0.0 0.0) (1.0 1.0)) ("DVS7" (0.0 0.0) (1.0 1.0)) ("*Active" (0.0 0.0) (1.0 1.0)))
+Split (mapcar '(lambda (dq-r) (cons (car dq-r) (cdr dq-r))) (vports)) -> ((2 (0.0 0.0) (1.0 1.0)))
+end

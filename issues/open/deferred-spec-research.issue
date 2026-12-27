@@ -65,37 +65,18 @@ should be T/nil), vle-vector-normalise (nil vs zero vector), vle-aci2rgb
 integer overflow (signals where AutoCAD wraps / BricsCAD widens). Fold into the
 spec and open per-builtin fix issues; only then are these resolved.
 
-FULLY FOLDED 2026-12-22 (clautolisp 2.5.221). The per-builtin fix issues were
-opened AND closed: issues/closed/numeric-edges-vendor-divergences.issue
-(integer overflow dialect-resolved -- autocad/strict wrap + INT_MIN-1
-underflow-to-real, bricscad/lax widen to 64-bit INT; atof C99 hex-float, DONE
-2.4.18) and issues/closed/vle-extension-vendor-divergences.issue (vle-member
-T/nil, vle-vector-normalise zero vector, vle-aci2rgb full palette, vle-rgb2aci
-int + 3-int arity with the list form kept as a lenient extension; vle-list-split
-and vle-vector-getucs likewise). The three VLE markers where clautolisp was
-already correct (vle-subst-nth out-of-range -> list unchanged, vle-string-replace
-replace-all, vle-string-split empty tokens kept) had their ;;; SPEC-UNCERTAIN:
-source markers flipped to ;;; Vendor: cites in the same change. None of these
-nine VLE markers nor the two numeric ones remains open.
-
 Open uncertainties (open this list as you add SPEC-UNCERTAIN
 markers — keep it sorted by function name):
-
-== >= (comparison-operators-vendor-semantics) ==
-
-  * BricsCAD rejects (>= 'a nil) with a type error where AutoCAD
-    returns T (and BricsCAD itself returns T for (> 'a nil)). Under
-    --dialect bricscad clautolisp reproduces the error for ANY left
-    argument that is neither nil, a number nor a string. Probed only
-    with a symbol: does BricsCAD also reject (>= '(1) nil) and
-    (>= T nil)? And does it reject (<= nil 'a), the mirror case?
 
 == ITOA of a string, as alfe's raise on AutoCAD (alfe-runtime-raise-says-division-by-zero) ==
 
   * alfe's CAD-side alfe-error raises with (error MSG) where
     ERROR is a SUBR (BricsCAD, clautolisp), else with (itoa MSG) so the
     message reaches a user's vl-catch-all-apply / *error*. That second
-    path exists for AutoCAD and is not yet measured there. Probe on
+    path exists for AutoCAD. MEASURED 2026-12-22 on AutoCAD 2022: it is
+    trapped, and the message quotes the whole string, 270 characters with
+    quotes and backslashes: type d'argument incorrect: fixnump: "0123...".
+    The question was: probe on
     AutoCAD 2022: is (vl-catch-all-apply 'itoa (list "x")) trapped (an
     error object, not an abort)? Does vl-catch-all-error-message quote
     the string in full, e.g. bad argument type: fixnump: "x"? Is a
@@ -107,64 +88,55 @@ markers — keep it sorted by function name):
 
 == TRANS (M2) ==
 
-  * Behaviour when the source space (FROM) is not equal to the
-    target space (TO) in a *loaded* drawing. Our headless engine
-    has no UCS, no viewport DCS, no PSDCS — every space
-    collapses to WCS, so identity is the only correct answer
-    here. But Autodesk's TRANS on a fresh empty drawing where
-    UCS == WCS — does it still apply some normalization (e.g.
-    z-fill, rounding) we'd need to mirror? Probe needed.
+ANSWERED 2026-12-15 by tt-probe.lsp on BricsCAD V25.2 fr_FR and V27.1.07
+en_US Windows (identical results); clautolisp 2.4.105 follows them:
 
-  * What happens with a 3D point when TO is DCS or PSDCS (which
-    are 2D coordinate spaces)? Does TRANS drop Z, project, or
-    return a 3-tuple with z=0? Currently we return (x y z) with
-    z preserved.
+  * A loaded drawing: TRANS really transforms. Under a UCS moved to
+    (10 0 0) and turned 90 degrees about Z, (trans '(11 2 3) 0 1) is
+    (2.0 -1.0 3.0) and (trans '(1 2 3) 1 0) is (8.0 1.0 3.0). No other
+    normalization: integers become reals, a 2D point gets Z 0.
 
-  * The DISPLACEMENT-P fourth argument: when true, the point is
-    a free vector (rotation only, no translation). Our identity
-    transform handles points and vectors the same way (no-op),
-    so the flag has no observable effect. Once we have a real
-    UCS/DCS matrix, DISPLACEMENT-P must skip the translation
-    component. Locking in the flag's documented contract via a
-    probe is what's needed here.
+  * DCS / PSDCS: a 3D point keeps its Z; the plan-view DCS is the WCS
+    whatever the UCS, the PSDCS from model space the identity.
 
-  * FROM / TO as entity-name lists (ECS, Entity Coordinate
-    System). We accept the argument shape but ignore the entity
-    identity. What does AutoCAD return for
-    (trans pt 0 (entlast)) on a 2D entity's ECS?
+  * DISPLACEMENT-P drops the origins: (trans '(1 2 3) 0 1 T) is
+    (2.0 -1.0 3.0) under that UCS.
+
+  * ECS: an entity name or an extrusion vector is the arbitrary-axis
+    ECS -- (trans '(1 2 3) 0 '(1 0 0)) is (2.0 3.0 1.0), and a CIRCLE whose
+    210 is (1 0 0) gives (2.0 3.0 1.0) to it and (3.0 1.0 2.0) from it.
+    An integer naming no space (4) answers NIL; a string is a bad argument.
+
+  ANSWERED 2026-12-23 and 2026-12-25 (probe-marked-questions.lsp and -2.lsp,
+  AutoCAD 2022, V25, V27): the DCS off the plan view is read in the WCS, as
+  in clautolisp; a zero vector and a real designator are in the spec; there is
+  no PSDCS in AutoCAD's Model tab, (trans p 2 3) is nil (clautolisp 2.6.179).
+
+  STILL OPEN: the PSDCS from a paper-space viewport; where BricsCAD V27's PLAN
+  puts TARGET (it depends on the view on the screen, not followed).
 
 == TEXTBOX (M2) ==
 
-  * Width calculation. We approximate width as
-    `0.6 × height × character-count` — a monospace-font ratio.
-    Real AutoCAD looks the width up per-character in the active
-    text style's SHX or TTF font. The 0.6 ratio is a placeholder
-    until we ship a font-metrics back-end. What ratio does
-    Autodesk use as a fallback when no font is loaded? Is it
-    fixed-per-style, or computed?
+ANSWERED (width and metrics: 2026-10-03, below; the rest 2026-12-15 by
+tt-probe.lsp on BricsCAD V25.2 / V27.1.07):
 
-  * Lower-left corner. We return ((0 0 0) (w h 0)) — lower-left
-    at the origin. Real TEXTBOX returns the box in the entity's
-    OCS centered/aligned per the text's justification (40/41/72/
-    73 DXF group codes). We currently ignore justification.
-    Probe: what does Autodesk return for a centered-text
-    entity?
+  * Width: the measured per-glyph table (see "Text metrics" below).
 
-  * Behaviour when the entity-list lacks DXF group 1 (text
-    string) or group 40 (height). Currently we default to ""
-    and 1.0 — but Autodesk may raise an error instead. Probe.
+  * Justification: 72 / 73, rotation 50 and the insertion point 10 leave
+    the box alone -- it is always the box at the origin, as Autodesk
+    documents. The oblique angle 51 does count: the right edge moves by
+    tan(51) x the top (clautolisp 2.4.105).
 
-== MEM (M2) ==
+  * No 1 group: a zero box; no 40 group: TEXTSIZE (error catalogue case
+    282); (textbox nil) is an error.
 
-  * Triple layout: Autodesk's docs say "approximate values" but
-    don't lock the slot order or units. We assume
-    (used free reserved) in bytes — but BricsCAD V26 might use
-    (used reserved free) or units of kilobytes. Probe needed.
+  ANSWERED 2026-12-25 (probe-marked-questions-3.lsp; clautolisp 2.6.179): a
+  negative oblique angle and AutoCAD's rule; spaces before the first letter
+  count for nothing on AutoCAD. The widths of the table are whole 1466ths of
+  the height: the digits are the products' own now.
 
-  * Static / stack accounting. CCL's room output includes Stacks
-    and Static rows; we only consume the Lisp Heap row. Should
-    they fold into one of the three slots? Currently neither
-    appears in our triple.
+  STILL OPEN: other styles / fonts (BricsCAD's metric template's Standard style is
+  arial.ttf, clautolisp measures txt's metrics).
 
 == Entity COM properties and the block walk (vla-entity-property-bridge) ==
 
@@ -207,6 +179,10 @@ showed clautolisp WRONG; fixed in clautolisp 2.2.154 (MR !376).
 
 == QNEWTEMPLATE — does AutoCAD document it? (pjb to confirm) ==
 
+ANSWERED 2026-12-25: (getvar "QNEWTEMPLATE") is nil on AutoCAD 2022, BricsCAD
+V25 and V27: there is no such variable (it is a setting of the profile).
+TEMPLATEPATH is nil on AutoCAD. Nothing to add; kept for the record.
+
 Opened 2026-09-26 while giving clautolisp a template for new drawings
 (dwg-round-trip-loses-entities). pjb: "il doit y avoir une sysvar pour
 specifier un template non?" — and he is right that a sysvar is the
@@ -241,16 +217,23 @@ mechanism. The question is the vendor NAME.
   header). Measured 2026-10-08 (intersectwith-probe.lsp, jobs 17029587293
   / 294 / 295; issues/closed/cador-intersectwith-missing.issue): point
   sets, tangency, overlaps, vertex crossings, Z, polyline extension, the
-  empty result and each vendor's point ORDER for the probed pairs. Still
-  extrapolated, to add to the probe:
+  empty result and each vendor's point ORDER for the probed pairs.
 
-  * a RAY under acExtendThisEntity (cador: the infinite line);
-  * line x circle when the line starts beyond the centre (cador: the
-    farther point first);
-  * clockwise ARC entities (extrusion -Z), 3D polylines, rays / xlines in
-    the order rules;
-  * ellipse x circle / ellipse beyond the one measured pair (BricsCAD:
-    ascending X then descending Y).
+  BricsCAD MEASURED 2026-12-14 (sr-probe.lsp section E, V25.2 fr_FR and
+  V27.1 en_US / fr_FR, Windows): a RAY extended, a line starting inside or
+  beyond the circle, an XLINE, clockwise ARC entities (-Z), ellipse x
+  circle (two more pairs) and a 3D polyline. All but one followed the rules
+  already in intersect.lisp; the exception, now implemented (clautolisp
+  2.4.95): a LINE or RAY entity x a CIRCLE entity is ordered by DESCENDING
+  parameter along the line, not "farther from the start first" (they
+  differ when the line starts inside or beyond the circle).
+
+  ANSWERED 2026-12-25 (probe-marked-questions-3.lsp, AutoCAD 2022, V25 and
+  V27; clautolisp 2.6.179): one rule for both products, for lines, rays,
+  xlines and straight pieces with circles, arcs and ellipses: the point farther
+  along the line first when the centre is on the line or on its left, else the
+  nearer one; a clockwise arc gives them the other way round. Of two circles,
+  an arc whose normal is -Z as the first one turns the order too.
 
 == Future entries ==
 
@@ -259,7 +242,44 @@ section here and list the specific questions. Group questions per
 function; keep the same wording style (one paragraph per
 uncertainty).
 
+== Undo steps (clautolisp 2.6.179) ==
+
+  Groups do not nest: a second Begin ends the open one, on AutoCAD 2022, V25
+  and V27 (probe-marked-questions-2.lsp and -3.lsp). Implemented. Not followed:
+  AutoCAD keeps empty steps, so a U may change nothing after two Begins; and
+  its first step keeps what a program made before it.
+
+== UCS Object (clautolisp 2.6.179) ==
+
+  SOLID, TRACE, 3DFACE and MTEXT follow the products. Not followed: on AutoCAD
+  a LWPOLYLINE given by its bare name has its X axis toward the last vertex
+  (no pick point there); clautolisp takes the first piece, as BricsCAD does.
+
 == Resolved ==
+
+  * The numbers and variables of probe-marked-questions.lsp (2026-12-25,
+    AutoCAD 2022, V25, V27), in clautolisp 2.6.179: (rem) is 0 and (rem x) x;
+    (logand) is 0, -1 on BricsCAD; ATOI stops at -2147483647 on AutoCAD; RTOS
+    in modes 4 and 5 gives an exponent from 1e16 on; the VLE functions
+    SUBST-NTH, STRING-REPLACE and STRING-SPLIT as they were; ERRNO after a
+    caught error as it was; VL-ENABLE-USER-CANCEL returns its argument;
+    VL-FILE-SYSTIME ends in 0 on BricsCAD, in real milliseconds on AutoCAD
+    (0 in clautolisp). The ranges of the integer variables saved in the
+    drawing: probe-integer-variables.lsp.
+
+  * MEM: resolved 2026-12-14. Autodesk documents that (mem) returns nil,
+    the statistics going to the command line, and BricsCAD V25.2 / V27.1
+    Windows return nil (sr-probe.lsp section B). The triple's slot order
+    and units were questions about a value no CAD returns: clautolisp
+    2.4.94 prints a one-line heap report and returns nil.
+
+  * >= / <= on nil and a symbol, a list or T (comparison-operators-vendor-
+    semantics): resolved 2026-12-14 by sr-probe.lsp section A on BricsCAD
+    V25.2 fr_FR and V27.1 en_US / fr_FR (Windows). BricsCAD rejects
+    (>= X nil) and the mirror (<= nil X) for a symbol, a list and T, answers
+    (> X nil) / (< nil X) T and (<= X nil) / (>= nil X) nil, and names the
+    pair's left argument: "bad argument type <NIL> ; expected <NUMBER> at
+    [<=]". clautolisp 2.4.93 reproduces both under the BricsCAD dialects.
 
   * < <= > >= on non-nil incompatible arguments (opened 2.2.88):
     resolved 2026-09-25 by the comparison-operators probe on AutoCAD
@@ -276,9 +296,14 @@ uncertainty).
 * ACAD_STRLSORT: exact collation and memory failure
 MAXSORT independence is resolved on AutoCAD 2022 and BricsCAD V25 Windows
 (2026-10-16); it is not a size or memory budget for this function.
-Still probe the ordering of punctuation, case, accented and non-Latin
-strings under each LISPSYS/encoding combination, and establish whether
-vendor memory failures return nil or signal. No deliberate native OOM
+BricsCAD's ordering MEASURED 2026-12-14 (sr-probe.lsp section C, V25.2
+fr_FR and V27.1 en_US / fr_FR Windows, locale-independent): a three-level
+collation, implemented under the BricsCAD dialects in clautolisp 2.4.96.
+AutoCAD 2022 MEASURED 2026-12-25 (probe-marked-questions.lsp): the full program
+gives the same order, its core console sorts by character code (both at LISPSYS
+0). clautolisp sorts by the collation under every dialect since 2.6.179.
+Still probe non-Latin strings, the rest of the punctuation order, and whether vendor memory failures return
+nil or signal. No deliberate native OOM
 experiment is needed for the MAXSORT regression.
 
 * Encoding replacement: what each CAD writes for an unencodable character
@@ -289,11 +314,25 @@ per-dialect defaults rest on catalogue cases 535-545 (2026-11-03): AutoCAD
 ENCODING-REPLACEMENT-TEXT):
 - AutoCAD at LISPSYS 0, 1 and 2 recorded, and in the GUI acad.exe: is it
   still the low byte?
-- BricsCAD V25 on macOS and V26 on Windows: is the best-fit / escape split
-  the platform's (as assumed) or the version's? BricsCAD on Linux.
-- Windows best fit on characters outside Latin-with-diacritic (the euro sign
-  in ISO-8859-1, ligatures, Cyrillic): clautolisp only strips a Latin
-  diacritic and otherwise writes "?".
+- MEASURED 2026-12-14 (sr-probe.lsp section D, V25.2 / V27.1 Windows): the
+  best-fit / escape split is the VERSION's -- V25 best-fits, V27 escapes,
+  both writing windows-1252 (CR LF: done in 2.4.99, closed
+  deferred-windows-text-files-crlf).
+  Implemented in clautolisp 2.4.98 (feature row from V27, the default write
+  and read, best-fit character codes). Still: V26 on Windows, V25 on macOS,
+  BricsCAD on Linux.
+- RESOLVED 2026-12-14 (errno-eol-probe.lsp section G, V25.2 / V27.1
+  Windows): ERRNO stays 0 after every caught error and after an OPEN /
+  FINDFILE miss, and a success never clears it. clautolisp 2.4.99 does the
+  same under the BricsCAD dialects. Still: AutoCAD's ERRNO after a caught
+  error (clautolisp keeps 4 for a type error, 1 for (exit) / (error)).
+- Windows best fit on characters outside Latin-with-diacritic: measured
+  2026-12-14, Greek alpha -> a, Cyrillic zhe, the fi ligature and CJK ->
+  "?" (V25). RESOLVED 2026-12-22 (clautolisp 2.6.38): 492 characters measured
+  on V25.2 and V27.1, the same on both (probe-catalogue-gaps-3.lsp), now in
+  +BEST-FIT-EXTRA+. The whole table is measured and in clautolisp since 2.6.83
+  (probe-best-fit-table.lsp). And the escape of
+  V27 is WRITE-LINE's alone (probe-write-replacement.lsp).
 - BricsCAD V26 macOS default write encoding: é read back as 142, i.e.
   Mac Roman? (not the replacement, but measured in the same cases).
 
@@ -305,163 +344,5 @@ and both references document NIL. clautolisp reproduces the error under every
 --dialect autocad version. Probe AutoCAD 2026 (Windows) and AutoCAD 2022 at
 LISPSYS 1 and 2: if one of them accepts NIL, gate the error on the dialect's
 version. Also probe write-line / write-char with a NIL file on AutoCAD (BricsCAD
-V26 accepts both; AutoCAD unmeasured -- pfenny went offline mid-probe).
-
-* RESOLVED (2.5.171): Radial / diameter dimension text -- DIMPOST vs the automatic R / diameter prefix
-(opened 2.5.169; measured and wired 2.5.171) A radius dimension text carries an
-automatic =R= prefix, a diameter the diameter glyph (=%%c=). The open question
-was how DIMPOST interacts with that automatic prefix.
-
-MEASURED on AutoCAD 2022 (probe-dimpost-radial.lsp, DIMRADIUS / DIMDIAMETER of a
-radius-12.5 circle at DIMLUNIT 2 / DIMDEC 1, results.sexp under
-probe-results/autocad/ms-windows/20261221T204312Z):
-
-  | DIMPOST     | radius text   | diameter text |
-  |-------------+---------------+---------------|
-  | ""          | R12,5         | <d>25,0       |
-  | "mm"        | R12,5mm       | <d>25,0mm     |
-  | "<>"        | 12,5          | (= as [<>])   |
-  | "[<>]"      | [12,5]        | [25,0]        |
-  | "pre<>post" | pre12,5post   | --            |
-
-(=<d>= is the diameter glyph; the comma is the French-AutoCAD DIMDSEP, not part
-of the rule.) THE RULE: a DIMPOST with no =<>= (a plain suffix) KEEPS the
-automatic prefix and is appended (R + number + suffix); a DIMPOST that CONTAINS
-=<>= SUPPRESSES the automatic prefix entirely and the measurement replaces =<>=.
-So the prefix lives inside the suffix-wrap but is dropped on substitution.
-
-Wired into cador =%dim-radial-text= (command-dimension.lisp) with the SPEC-
-UNCERTAIN marker replaced by a Vendor cite; test
-=dim-radial-text-honours-dimpost-prefix-rule=. AutoCAD is the behavioural
-template (AGENTS); BricsCAD confirmation folds in from the committed probe's
-=probe:suite:bricscad= capture -- if BricsCAD keeps the prefix under =<>=, that
-is a case-2/3 divergence to record then, not a change to the AutoCAD-normative
-default.
-
-* DIM per-object sub-keyword flow (cador %cmd-dim)
-
-SPEC-UNCERTAIN (clautolisp 2.5.194, feat-cadgui-interactive-dim-command slice 2).
-The DIM command's per-object sub-keyword FLOW could not be characterised headless
-and diverges between the vendors (probe-dim + probe-qdim, 2026-12-22;
-probe-results/autocad/ms-windows/20261222T103418Z,
-probe-results/bricscad/macos/20261222T103610Z):
-
-- AutoCAD's DIM does not drive from scripted accoreconsole tokens at all -- every
-  case left LASTPROMPT at "Cot:" with 0 dimensions, i.e. the command is purely
-  hover / selection driven.
-- BricsCAD's DIM infers the type from the picked object and offers only
-  [Angle/Text] at the placement prompt; it has no per-object Radius / Diameter /
-  Aligned keywords.
-
-cador adopts a documented superset (circle Radius; arc Diameter / arc Length; line
-Aligned), routing each to the GEOMETRY of the standalone DIMRADIUS / DIMDIAMETER /
-DIMARC / DIMALIGNED builder, which is vendor-confirmed. The open probe question --
-to resolve on a GUI-vendor pass (a screen-capable agent driving the live DIM
-command, NOT accoreconsole): what sub-keywords does AutoCAD's DIM actually offer
-after each object kind, in what order relative to the placement, and how does the
-Rotated-angle prompt read? Until then the flow stays a case-3 divergence and the
-line Horizontal / Vertical / Rotated, arc Jogged, and Angle / Text overrides are
-deferred.
-
-* VLE-IS-CURVE -- the exact "curve-based" entity-type set (clautolisp 2.5.217)
-
-clautolisp's =(vle-is-curve ENT)= returns T for the curve types it models
-analytically (LINE, ARC, CIRCLE, LWPOLYLINE, POLYLINE) and nil otherwise,
-including for ELLIPSE and SPLINE (which it does not yet model --
-cador-curve-length-and-sampling). The spec pins only "LINE => T".
-
-Probe questions (BricsCAD V26, the owner; AutoCAD has no vle-*):
-- For each AcDbCurve subclass, does =(vle-is-curve (entlast))= return T?
-  Test at least: ELLIPSE, SPLINE, RAY, XLINE, LEADER, HELIX, 2D/3D POLYLINE,
-  and a couple of non-curves (TEXT, INSERT, HATCH) for the nil side.
-- Does it accept a VLA-object as well as an ENAME, and what does it return
-  for a deleted ename -- nil, or an error?
-
-Once known, either widen clautolisp's predicate to the full AcDbCurve set
-(decoupling it from analytic-curve support) or confirm the current set, and
-replace the SPEC-UNCERTAIN marker on =builtin-vle-is-curve= with a Vendor cite.
-
-* VLE-ENAME-VALID -- the truthy return token (clautolisp 2.5.217)
-
-clautolisp's =(vle-ename-valid E)= returns T for a live entity and nil
-otherwise (a non-ename argument is nil, not an error). The catalogue lists
-the return as "Vendor-defined" with no example.
-
-Probe questions (BricsCAD V26):
-- For a live entity, is the return literally T, or the ename, or an integer?
-- For a deleted ename, a nil, a non-ename (string / int), and a VLA-object:
-  nil, or an error? (clautolisp returns nil for all non-live inputs.)
-
-Once known, replace the SPEC-UNCERTAIN marker on =builtin-vle-ename-valid=
-with a Vendor cite.
-
-* VLE-DICTOBJNAME -- edge behaviour and exact return (clautolisp 2.5.218)
-
-clautolisp's =(vle-dictobjname DICTNAME KEYNAME)= returns the ENAME of the
-object under KEYNAME (DICTNAME an ENAME or a NOD name string), nil when
-absent; a non-string key or a non-dictionary DICTNAME yields nil. The
-catalogue lists the return as "Vendor-defined" with no example.
-
-Probe questions (BricsCAD V26, the owner):
-- For a present key, is the return the ENAME, or something else?
-- For an absent key: nil, or an error?
-- Does DICTNAME accept a dictionary ENAME, a NOD name string, or both?
-- A non-string KEYNAME / a non-dictionary DICTNAME: nil, or an error?
-
-Once known, replace the SPEC-UNCERTAIN marker on =builtin-vle-dictobjname=
-with a Vendor cite. The sibling VLE-DICTSEARCH (still stubbed) needs the
-same pass, plus: does the "optimised" variant return the full entget list
-(as dictsearch) or a lighter ename?
-
-* MVIEW floating-viewport numbering on AutoCAD -- RESOLVED (clautolisp 2.5.245)
-
-RESOLVED 2026-12-23 by an AutoCAD 2022 re-probe (pfenny accoreconsole,
-version 24.1) against the earlier BricsCAD V26 measurement (thalassa). The
-SPEC-UNCERTAIN marker on =%mview-create-viewport= is removed; the (vports)
-Vendor Divergence note in the spec (0.14.46) is firmed up.
-
-Findings:
-- COMMON to both vendors: a fresh layout holds the sheet (viewport 1) and
-  one auto floating viewport (2), so MVIEW's first viewport is 3; the entity
-  has 10 at the corner midpoint, 40/41 = width/height; MVIEW 4 tiles the
-  region into viewports 4/5/6/7 (TL,TR,BL,BR, each half-size); (vports)
-  reports each as (id (cx-w/2 cy-h/2) (cx+w/2 cy+h/2)).
-- DIVERGENT (AutoCAD adopted as normative): the status word group 68 is 2
-  (the layout's active floating viewport) on every AutoCAD floating viewport
-  but = the viewport's own id on BricsCAD; the flag word group 90 is 819808
-  on AutoCAD, 819296 on BricsCAD; (vports) lists the floating viewports
-  newest-first (descending) on AutoCAD -- ((1)(3)(2)), ((1)(7)(6)(5)(4)(3)(2))
-  -- but ascending on BricsCAD -- ((1)(2)(3)). clautolisp / strict follow
-  AutoCAD; the BricsCAD dialect reproduces BricsCAD's values
-  (%viewport-product dispatch in command-layout.lisp + viewports.lisp).
-
-** HATCH dashed-pattern dash phase (ANSI33 / ANSI35 / ANSI38; cador scene view)
-
-cadgui renders a dashed pattern-line family (acad.pat dash spec, DXF 79/49) by
-breaking each clipped line into dashes (%scene-dash-runs, scene-view.lisp). The
-dash sequence is anchored at the family's stored base point -- T = 0 at the line
-anchor (bx + k*ox, by + k*oy), which also carries the acad.pat along-line stagger.
-
-Unverified: whether a real AutoCAD / BricsCAD anchors the dash sequence at exactly
-that point (and the along-line stagger between successive parallel lines), and how
-a zero-length dash (a dot, in ANSI35 / ANSI36) is sized on screen -- clautolisp
-draws it as a short mark (period x 0.03). The ANSI33 / ANSI35 / ANSI38 cases in
-probes/sources/probe-commands.lsp exercise these; match the exhibited dash
-start-offset and dot rendering against a vendor screenshot / exploded hatch.
-
-** Xref dependent-symbol table-record flags (XATTACH; cador namespacing)
-
-Attaching an xref (clautolisp 2.5.279) carries its non-reserved layers /
-linetypes / text styles into the host tables as =xrefname|symbol= and sets the
-externally-dependent-on-xref bit (group-70 bit 16) on the copied record
-(%xref-set-dependent-flag in cador/source/command-xref.lisp). tblsearch and
-XBIND key on bit 16.
-
-Unverified: whether a loaded, resolved xref's dependent symbols also carry the
-*resolved* bit (group-70 bit 32) in AutoCAD / BricsCAD, and whether the reserved
-(merged, not namespaced) set should match clautolisp's -- layer =0=, the
-=BYLAYER= / =BYBLOCK= / =Continuous= linetypes, the =Standard= style -- or
-whether a vendor namespaces its own =Standard= style / dimstyle when the xref
-redefines it. Probe: attach a drawing with a named layer + a redefined
-=Standard= style in a real CAD, read the dependent records' group-70 flags and
-which names were prefixed.
+V26 accepts both; AutoCAD 2022 at LISPSYS 0 too: (write-line "m1" nil) is "m1",
+(write-char 65 nil) is 65, 2026-12-22).

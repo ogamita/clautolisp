@@ -1,0 +1,93 @@
+#+TITLE: ActiveX: the properties and methods that objects still lack
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+DATE: 2026-12-27
+
+The probe =members-of-objects= (2026-12-27) asks some hundred objects of AutoCAD 2022, BricsCAD V25 and V27 for every name the
+products list as =vla-get-...=, =vla-put-...= or =vla-...=. Compared with it, clautolisp 2.6.221 got the =SortentsTable=, the
+objects of =Preferences=, =Document.Preferences=, and the members that every object of a drawing has (=Handle=, =ObjectID=, =OwnerID=,
+=GetXData=, =SetXData=, =Erase=...) for the symbol tables and their records; and the objects of the dictionaries lost the members of
+entities, which they do not have. clautolisp 2.6.222 got =MLeaderStyle=, the members of dimensions, and those of text styles,
+dimension styles, views and viewports (probes =mleaderstyle=, =dimension-members=, =record-members=).
+clautolisp 2.6.223 got those of splines, hatches, inserts, meshes, solids, leaders, multileaders and colours (probes =entity-members=
+and =entity-members-2=).
+clautolisp 2.6.225 got those of the application, the documents, the utility, the blocks and the layers (probes =application-members=
+and =application-members-2=), clautolisp 2.6.226 those of tables and table styles (probes =table-members= and =table-members-2=), and
+clautolisp 2.6.227 what still lacked of tables, table styles, groups and viewports (probes =last-members= to =last-members-3= and
+=viewport-members= to =viewport-members-3=). clautolisp 2.6.228 got the =Section= object, its settings and the manager of the
+sections (probes =sections= to =sections-8=).
+
+* What lacks
+
+- =Application=: =VBE=, =Eval=, =LoadDVB=, =RunMacro=, =UnloadDVB=, =ZoomPickWindow=; BricsCAD's =StatusBar=. =MenuGroups= has the main group
+  only, without menus, and =MenuBar= is empty: clautolisp reads no menu file.
+- =Document=: =New=, =Open=; BricsCAD's =FileDependencies=. =Export= of WMF, BMP and EPS files.
+- =PreferencesProfiles=: =CopyProfile=, =ExportProfile=, =ImportProfile=, =RenameProfile=, =ResetProfile=. The preferences that no
+  system variable holds are kept for the session only, and so are the paths of projects.
+- =Utility=: =GetSubEntity=, =GetRemoteFile=, =PutRemoteFile=, =LaunchBrowserDialog=.
+- Blocks: =AddCustomObject=.
+- =TableStyle=: =SetTemplateId=. BricsCAD's =PreferencesOutput.PDF=, =StatusID= as a property, =ObjectId32ToObjectIdString=.
+- =AcCmColor.SetColorBookColor=: the colour books are files of the products.
+
+* Smaller differences
+
+- The size, the place and the state of a window are kept for the session: no window moves, also in the graphical program.
+- =InsertBlock= of a file that =Wblock= wrote a moment before is an error in AutoCAD 2022 (key not found; a block without a name
+  stays), with a path with slashes; the reason is not known. Here, as in BricsCAD, the block is inserted.
+- What AutoCAD's =Import= does with a DXF file in an empty drawing, and with one that has only entities, was not measured: here an
+  empty drawing takes it. What the products write when the name for =Wblock= ends in =.dxf= was not looked at: here it is a DXF file.
+- The extended data that =SetXData= gives to a symbol table are kept for the session: the drawing database of clautolisp has no
+  object for the tables themselves, and a file loses them.
+- The =SortentsTable= of AutoCAD loses the pair of an entity that is erased; here, as in BricsCAD, it stays.
+- =MLeaderStyle=: AutoCAD clears =OverwritePropChanged= (the group 295) when it refuses a value; here it stays. =BitFlags=, and what a
+  =View= says for the sheets (=CategoryName=, =LayerState=, =LayoutId=, =HasVpAssociation=), are kept for the session.
+- Attributes of several lines (since 2.6.224, probes =entity-members= and =attribute-lines-file=): in a file of 2013 or before
+  the products write an attribute for each line (tags =TAG_001=, =TAG_002=..., with an extension dictionary that makes them one
+  again), here it is one attribute with the text in one line; =GetBoundingBox= is that of the lines on every dialect, where
+  AutoCAD's core console gives that of the text in one line; the definition in a block that is not shown has no box in the
+  products; of the mirrored attribute the lines are placed as in AutoCAD, and its group 74 is not 1; BricsCAD V25 and V27 do not
+  mirror it alike; AutoCAD's groups 42 and 43 are those of the text before the last change, here of the text there is; BricsCAD
+  measures the vertical direction (3), here it is measured as the horizontal one.
+- When a point of the length of an arc moves, the products put =ArcPoint= at a third of the angle or at two, without a rule that the
+  probe shows; here at two with the symbol before the text, else at one. BricsCAD's =AddDimArc= sets =DIMARCSYM= 1 in the dimension.
+- Splines: =SplineMethod= 0 of a spline that is not cubic gives AutoCAD's knots and end directions, but the speed at the ends differs by
+  about a hundredth (AutoCAD's rule is not known); a =FitTolerance= does not smooth the curve, which BricsCAD draws again; the =Weights= of a spline
+  without weights are an empty array in BricsCAD, whose =vlax-safearray->list= is an error there, and nil here.
+- =History= and =ShowHistory= of a solid are kept for the session, and a copy loses them; the products make an object of the class
+  =ACSH_HISTORY_CLASS=. =StyleName= of a multileader changes the style alone, not what the entity has of it.
+- =GetLoopAt= of a hatch that follows no object leaves nil in the variable, as BricsCAD; AutoCAD leaves a variant of the type 12.
+- The place of the text of a dimension after a change differs (group 11), as after =AddDim...=.
+
+- Tables: margins, line styles, further contents, states, cell styles, column names, custom data, break heights and data types of rows
+  are kept for the session, are not drawn, and a file and a copy lose them (the products write a =TABLECONTENT= and a =CELLSTYLEMAP=,
+  which =ENTGET= does not show from the table). =SetTextStyle2= with the style there is makes it the cell's own in BricsCAD, not here.
+  =GetCellGridVisibility= of a line that =SetGridVisibility2= showed again is false in BricsCAD, true here. =TableStyleOverrides= of a
+  BricsCAD table after =SetTextHeight= has 4 and 5, not 23. An empty cell of AutoCAD has the group 93 as 3 until it is changed itself,
+  here as 7 after any change of the table. =GetTextStyleId= of a new cell style is not that of =Standard= in AutoCAD.
+- What a table says of its breaks (=BreaksEnabled=, =TableBreakHeight=, =BreakSpacing=...) is kept for the session: the table is drawn
+  whole, and so is its =GetBoundingBox=, where the products break it. The object id 0 ends or hangs AutoCAD in =SetFieldId=,
+  =TableStyle.TemplateId= and =PViewport.LabelBlockId=.
+- =Split= of a =Viewport= (AutoCAD): the collection =Viewports= gives one object for each configuration, where AutoCAD gives one for
+  each of its parts; =VPORTS= has them all. Of the active viewport the parts are shown at once, in AutoCAD when it is made the
+  active one again; when the function =VPORTS= has them there was not looked at. When =ActiveViewport= is put, BricsCAD changes the
+  names of the two viewports, not here.
+- =SheetView= of a viewport is kept for the session, where AutoCAD writes an extension dictionary; clautolisp has no sheet sets.
+- The viewports of layouts of BricsCAD have the extended data =ACAD= =MVIEW= and a =SUN= (group 361), not here.
+- =Table.GetContentColor2= and =Table.GetGridColor2= end BricsCAD V25 and V27; here a dialect warning tells it. The methods of a =TableStyle=
+  that return a colour were not asked there.
+- =GenerateSectionGeometry= cuts solids; the products also take a region, which gives lines, and here it is an error, as is a section
+  whose line turns by another angle than a right one. AutoCAD also draws a few lines before the section for a boundary, a volume, a jog
+  or a solid that stands askew, by a rule that the probes do not show. =BackgroundLinesHiddenLine= is kept and
+  changes nothing: the edges that the solid itself hides are drawn. The signs of the normals of circles and of BricsCAD's hatch differ in some cases, the edges of tori
+  and elliptic cones behind the section are not drawn.
+- With the state 0 AutoCAD gives a section corners that are no numbers, not here; the settings of the kind 8, which hang AutoCAD when
+  one of their members is read, are an error here, with a dialect warning.
+- LibreDWG 0.15 cannot write a section plane (its reader of DXF loses the name and the settings, and puts the back points over the
+  line; there is no writer of the settings): a DWG file is written without it, with a message on the error output, and a DXF file has it.
+- That a section is a slice (=State2= 2) is kept for the session: the command =SECTIONPLANE= of AutoCAD, which clautolisp does not
+  have, writes it as extended data (=IsSlice=), =State2= does not.
+
+* How to compare again
+
+=probe-members-of-objects.lsp= runs in clautolisp too: its names then come from a result of =probe-all-functions.lsp= (the variable
+=okw-names-file=).

@@ -40,7 +40,9 @@
                            (list 10 0d0 0d0 0d0) (cons 70 flags)))
   (dolist (v vertices)
     (host-entmake mock (list (cons 0 "VERTEX") (cons 10 (car v))
-                             (cons 42 (cdr v)))))
+                             (cons 42 (cdr v))
+                             ;; the vertices of a 3D polyline have 32
+                             (cons 70 (if (logtest 8 flags) 32 0)))))
   (host-entmake mock (list (cons 0 "SEQEND")))
   ;; entlast after SEQEND names the POLYLINE header (the vendor contract).
   (host-vlax-ename->vla-object mock (host-entlast mock)))
@@ -321,3 +323,63 @@
         (multiple-value-bind (a b) (both c5 y5 0)
           (is (%iw-near-p '(0d0 5d0 0d0) a))
           (is (%iw-near-p '(0d0 5d0 0d0) b)))))))
+
+(test intersectwith-line-through-the-centre-order
+  "A line through the centre gives the point farther along it first, wherever
+it starts (V25.2 / V27.1 Windows, sr-probe.lsp section E, 2026-12-14; AutoCAD
+2022 too, probe-marked-questions-3.lsp, 2026-12-25)."
+  (clautolisp.autolisp-runtime:without-builtin-layer-hooks
+    (let* ((mock (make-cador))
+           (c5 (%iw-entity mock (list (cons 0 "CIRCLE") (list 10 0d0 0d0 0d0) (cons 40 5d0))))
+           (ray-away (%iw-entity mock (list (cons 0 "RAY") (cons 100 "AcDbEntity")
+                                            (cons 100 "AcDbRay")
+                                            (list 10 10d0 0d0 0d0) (list 11 1d0 0d0 0d0))))
+           (ray-through (%iw-entity mock (list (cons 0 "RAY") (cons 100 "AcDbEntity")
+                                               (cons 100 "AcDbRay")
+                                               (list 10 -10d0 0d0 0d0) (list 11 1d0 0d0 0d0))))
+           (inside (%iw-entity mock (list (cons 0 "LINE") (list 10 2d0 0d0 0d0)
+                                          (list 11 3d0 0d0 0d0))))
+           (inside-back (%iw-entity mock (list (cons 0 "LINE") (list 10 3d0 0d0 0d0)
+                                               (list 11 -1d0 0d0 0d0))))
+           (xline (%iw-entity mock (list (cons 0 "XLINE") (cons 100 "AcDbEntity")
+                                         (cons 100 "AcDbXline")
+                                         (list 10 0d0 3d0 0d0) (list 11 1d0 0d0 0d0))))
+           (plus '(5d0 0d0 0d0 -5d0 0d0 0d0))
+           (minus '(-5d0 0d0 0d0 5d0 0d0 0d0)))
+      (flet ((on (vendor base other option)
+               (clautolisp.cador::entity-intersect-with mock base other option
+                                                        :vendor vendor)))
+        (is (%iw-near-p plus (on :bricscad ray-away c5 1)))
+        (is (%iw-near-p plus (on :bricscad c5 ray-away 2)))
+        (is (%iw-near-p plus (on :bricscad ray-through c5 0)))
+        (is (%iw-near-p plus (on :bricscad inside c5 1)))
+        (is (%iw-near-p minus (on :bricscad inside-back c5 1)))
+        (is (%iw-near-p '(-4d0 3d0 0d0 4d0 3d0 0d0) (on :bricscad xline c5 0)))
+        (is (%iw-near-p plus (on :autocad inside c5 1)))
+        (is (%iw-near-p plus (on :autocad ray-away c5 1)))
+        (is (%iw-near-p minus (on :autocad inside-back c5 1)))))))
+
+(test intersectwith-the-order-goes-by-the-side-of-the-centre
+  "probe-marked-questions-3.lsp on AutoCAD 2022, BricsCAD V25 and V27, 2026-12-25."
+  (clautolisp.autolisp-runtime:without-builtin-layer-hooks
+    (let* ((mock (make-cador))
+           (circle (%iw-entity mock (list (cons 0 "CIRCLE") (list 10 500d0 100d0 0d0) (cons 40 5d0))))
+           (left (list 496d0 nil 0d0 504d0 nil 0d0)) (right (list 504d0 nil 0d0 496d0 nil 0d0)))
+      (flet ((at (y order) (substitute y nil order)))
+        (dolist (vendor '(:autocad :bricscad))
+          (flet ((on (base other)
+                   (clautolisp.cador::entity-intersect-with mock base other 0 :vendor vendor)))
+            (loop for (y order) in (list (list 97d0 right) (list 103d0 left))
+                  do (dolist (ends (list (list 480d0 530d0) (list 530d0 480d0)))
+                       (let ((line (%iw-entity mock (list (cons 0 "LINE") (list 10 (first ends) y 0d0)
+                                                             (list 11 (second ends) y 0d0)))))
+                         (is (%iw-near-p (at y order) (on line circle)) "~A ~A ~A" vendor y ends)
+                         (is (%iw-near-p (at y order) (on circle line)) "~A ~A ~A" vendor y ends))))
+            ;; two circles: an arc whose normal is -Z, as the first, changes the order
+            (let ((arc (%iw-entity mock (list (cons 0 "ARC") (list 10 506d0 100d0 0d0) (cons 40 4d0)
+                                               (cons 50 0.1d0) (cons 51 0d0))))
+                  (turned (%iw-entity mock (list (cons 0 "ARC") (list 10 -506d0 100d0 0d0) (cons 40 4d0)
+                                                  (cons 50 0.1d0) (cons 51 0d0) (list 210 0d0 0d0 -1d0)))))
+              (is (minusp (- (second (on arc circle)) (fifth (on arc circle)))))
+              (is (plusp (- (second (on turned circle)) (fifth (on turned circle)))))
+              (is (plusp (- (second (on circle turned)) (fifth (on circle turned))))))))))))

@@ -1,0 +1,41 @@
+? (ACET-XDATA-SET (LIST LI "XAPP" (QUOTE (("KEY" 5 1070)))))
+= ("XAPP" (1002 . "{") (1000 . "KEY") (1070 . 5) (1002 . "}"))
+? (ACET-XDATA-GET (LIST LI "XAPP" "KEY"))
+= 5
+? (CDR (ASSOC -3 (ENTGET LI (QUOTE ("*")))))
+= (("XAPP" (1002 . "{") (1000 . "KEY") (1070 . 5) (1002 . "}")))
+? (ACET-XDATA-SET (LIST LI "XAPP" (QUOTE (("K2" "text" 1000) ("K3" (1.0 2.0 3.0) 1010)))))
+= ((1002 . "{") (1000 . "KEY") (1070 . 5) (1002 . "}") (1002 . "{") (1000 . "K3") (1010 1.0 2.0 3.0) (1002 . "}") (1002 . "{") (1000 . "K2") (1000 . "text") (1002 . "}"))
+? (CDR (ASSOC -3 (ENTGET LI (QUOTE ("*")))))
+= (("XAPP" (1002 . "{") (1000 . "KEY") (1070 . 5) (1002 . "}") (1002 . "{") (1000 . "K3") (1010 1.0 2.0 3.0) (1002 . "}") (1002 . "{") (1000 . "K2") (1000 . "text") (1002 . "}")))
+? (ACET-XDATA-SET (LIST LI "XAPP" (QUOTE (("KEY" 6 1070)))))
+= ((1002 . "{") (1000 . "KEY") (1070 . 6) (1002 . "}") (1002 . "{") (1000 . "K3") (1010 1.0 2.0 3.0) (1002 . "}") (1002 . "{") (1000 . "K2") (1000 . "text") (1002 . "}"))
+? (CDR (ASSOC -3 (ENTGET LI (QUOTE ("*")))))
+= (("XAPP" (1002 . "{") (1000 . "KEY") (1070 . 6) (1002 . "}") (1002 . "{") (1000 . "K3") (1010 1.0 2.0 3.0) (1002 . "}") (1002 . "{") (1000 . "K2") (1000 . "text") (1002 . "}")))
+? (ACET-XDATA-GET (LIST LI "XAPP" "K2"))
+= "text"
+? (ACET-XDATA-GET (LIST LI "XAPP" "K3"))
+= (1.0 2.0 3.0)
+? (ACET-XDATA-GET (LIST LI "XAPP" "KZ"))
+= nil
+? (ACET-XDATA-GET (LIST LI "XAPP" nil))
+= ERROR type d'argument incorrect: stringp nil
+? (ACET-XDATA-GET (LIST LI "XAPP"))
+= ERROR type d'argument incorrect: stringp nil
+? (ACET-XDATA-GET (LIST LI "NOAPP" "K3"))
+= nil
+? (ACET-APPID-DELETE "XAPP")
+= ERROR Erreur Automation Objet référencé par un ou plusieurs autres objets
+? (LIST (TBLSEARCH "APPID" "XAPP") (ASSOC -3 (ENTGET LI (QUOTE ("*")))))
+= (((0 . "APPID") (2 . "XAPP") (70 . 0)) (-3 ("XAPP" (1002 . "{") (1000 . "KEY") (1070 . 6) (1002 . "}") (1002 . "{") (1000 . "K3") (1010 1.0 2.0 3.0) (1002 . "}") (1002 . "{") (1000 . "K2") (1000 . "text") (1002 . "}"))))
+? (ACET-BLK-MATCH (QUOTE ((0 . "CIRCLE"))) nil)
+= ERROR no function definition: ACET-BLK-MATCH
+? (ACET-BLK-MATCH "XB" (QUOTE ((0 . "CIRCLE"))))
+= ERROR no function definition: ACET-BLK-MATCH
+? (ACET-BLKTBL-MATCH "XB" (QUOTE ((0 . "LINE"))) nil)
+= ERROR no function definition: ACET-BLKTBL-MATCH
+? (ACET-BLKTBL-MATCH "XB" (QUOTE ((0 . "LINE"))))
+= ERROR no function definition: ACET-BLKTBL-MATCH
+? (PROGN (ENTMAKE (QUOTE ((0 . "LAYER") (100 . "AcDbSymbolTableRecord") (100 . "AcDbLayerTableRecord") (2 . "XM") (70 . 4) (62 . 1) (6 . "Continuous")))) (ENTMAKE (QUOTE ((0 . "LAYER") (100 . "AcDbSymbolTableRecord") (100 . "AcDbLayerTableRecord") (2 . "XN") (70 . 5) (62 . 1) (6 . "Continuous")))) (ACET-LAYER-UNLOCK-ALL))
+= "XL,XM,XN"
+? (ACET-GROUP-MAKE-ANON (LIST LI CI) nil)

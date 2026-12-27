@@ -167,14 +167,6 @@ derived value."
    ;; error; encoding-replacement-in-option).
    (list "*AUTOLISP-ENCODING-REPLACEMENT-IN*"
          (autolisp-string-or-nil (cli-encoding-replacement-explicit options "in")))
-   ;; --portability-warning-mode warn|error: overrides the dialect's default
-   ;; portability-warning mode -- nil when not given (then the dialect's own:
-   ;; strict => error, every other dialect => warn; section-7 rework slice 2b).
-   ;; The engine reads the string via %parse-portability-warning-mode.
-   (list "*AUTOLISP-PORTABILITY-WARNING-MODE*"
-         (autolisp-string-or-nil
-          (let ((mode (cli-options-portability-warning-mode options)))
-            (and mode (string-downcase (symbol-name mode))))))
    ;; The `log' situation (-Elog): the encoding of the command-history log
    ;; file (cador command-log.lisp) -- empty when not given (then the
    ;; product's: windows-1252 for AutoCAD, UTF-8 otherwise).
@@ -426,7 +418,8 @@ See issues/closed/clautolisp-mock-host-getvar.issue."
 (defun dialect-host-identity (dialect-keyword)
   "The vendor identity sysvars (an alist NAME -> VALUE) DIALECT-KEYWORD's
 product reports, or NIL for a dialect without a product (strict,
-clautolisp, lax), which keeps the clautolisp identity."
+clautolisp, lax), which keeps the clautolisp identity. A NIL VALUE is a
+sysvar the product does not have."
   (let* ((dialect (ignore-errors
                    (clautolisp.autolisp-reader:find-autolisp-dialect dialect-keyword)))
          (product (and dialect (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
@@ -450,7 +443,9 @@ clautolisp, lax), which keeps the clautolisp identity."
                                    (format nil "~As (LMS Tech)" release)))
                (cons "PROGRAM" "acad")
                (cons "PRODUCT" "AutoCAD")
-               (cons "VENDORNAME" "Autodesk")
+               ;; AutoCAD has no such variable: (getvar "VENDORNAME") is
+               ;; nil on AutoCAD 2022, GUI and AcCoreConsole (2026-12-22).
+               (cons "VENDORNAME" nil)
                (cons "SYSCODEPAGE" (if (eq platform :macos) "MAC_ROMAN" "ANSI_1252"))
                (cons "DWGCODEPAGE" "ANSI_1252"))))
       (t nil))))
@@ -460,7 +455,9 @@ clautolisp, lax), which keeps the clautolisp identity."
 when it has one."
   (when host
     (loop for (name . value) in (dialect-host-identity dialect-keyword)
-          do (clautolisp.autolisp-host:host-set-derived-sysvar host name value))))
+          do (if value
+                 (clautolisp.autolisp-host:host-set-derived-sysvar host name value)
+                 (clautolisp.autolisp-host:host-undefine-sysvar host name)))))
 
 (defun install-transmit-variables (context bindings)
   "Intern each binding's name as an AutoLISP symbol and set it to
@@ -486,17 +483,7 @@ Side effects:
   (dolist (binding bindings)
     (let ((name (first binding))
           (value (second binding)))
-      ;; *AUTOLISP-PORTABILITY-WARNING-MODE* must stay UNBOUND when the
-      ;; option/env was not given: section-7 slice 3b makes a BOUND nil mean
-      ;; :disable (the single off-switch replacing *AUTOLISP-WARN-OUT-OF-DIALECT*),
-      ;; so binding it to nil here would silence every portability diagnostic
-      ;; on a plain launch. The override consults boundp; leaving it unset lets
-      ;; the dialect's own default stand (strict => error, else warn). An
-      ;; explicit --portability-warning-mode disable transmits the string
-      ;; "disable", not nil, and is set normally.
-      (unless (and (string= name "*AUTOLISP-PORTABILITY-WARNING-MODE*")
-                   (null value))
-        (set-variable (intern-autolisp-symbol name) value context))
+      (set-variable (intern-autolisp-symbol name) value context)
       (when (string= name "*AUTOLISP-FILE-ENCODING*")
         (apply-launch-codepage-to-sysvars
          context (%autolisp-string->plain value)))))
@@ -633,7 +620,7 @@ the controller in autolisp-builtins-core/source/secureload.lisp."
 (defun transmit-dialect-keyword (bindings)
   "Recover the dialect keyword (:strict / :autocad-2026 / :bricscad-v26
 / :lax / :clautolisp) from the *AUTOLISP-DIALECT* binding, whose value
-is an AutoLISP symbol named after the dialect. Returns :strict when the
+is an AutoLISP symbol named after the dialect. Returns :clautolisp when the
 binding is absent."
   (let ((entry (assoc "*AUTOLISP-DIALECT*" bindings :test #'string=)))
     (if (and entry (second entry))
@@ -641,7 +628,7 @@ binding is absent."
                  (clautolisp.autolisp-runtime:autolisp-symbol-name
                   (second entry)))
                 :keyword)
-        :strict)))
+        :clautolisp)))
 
 (defun apply-dialect-trust-defaults (context dialect-keyword)
   "Apply the dialect-dependent SECURELOAD / TRUSTEDPATHS defaults and

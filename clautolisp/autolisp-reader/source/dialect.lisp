@@ -117,25 +117,16 @@
   (hex-float-atof-p nil :type boolean)
   (open-ccs-mode-p nil :type boolean)
   (unbound-variable-mode :silent-nil :type keyword)
-  ;; Dialect portability warnings (autolisp-spec ch.25): when a program
-  ;; reaches a construct the dialect's target host lacks (e.g. `&REST'
-  ;; under :strict / :autocad-2026), clautolisp still runs it but emits
-  ;; an advisory warning. This knob is the optional warning->error
-  ;; escalation, mirroring `:unbound-variable-mode :strict-error':
-  ;;   :warn  (default) -- advisory, print once per occurrence, run on.
-  ;;   :error           -- signal an AutoLISP runtime error instead
-  ;;                      (non-conforming: changes whether the program
-  ;;                      runs; opt-in, never a dialect default).
+  ;; What a dialect warning about the program's FORM does (autolisp-spec
+  ;; ch.25): :WARN prints it, once per caller; :ERROR prints it, then signals
+  ;; :NON-PORTABLE-CONSTRUCT -- the default of :STRICT alone. The option
+  ;; --portability-warning-mode overrides it for a session.
   (portability-warning-mode :warn :type keyword)
   (default-source-encoding :iso-8859-1 :type keyword)
   (default-file-encoding   :iso-8859-1 :type keyword))
 
 (defparameter *autolisp-dialect-strict*
-  ;; --strict refuses code that diverges from the common behaviour: its default
-  ;; portability-warning mode is :ERROR, so a divergent or foreign construct signals
-  ;; :non-portable-construct rather than running (pjb section 7, 2026-12-26). Code that
-  ;; runs clean under --strict is portable. A user may override the mode back to :warn
-  ;; (the *AUTOLISP-PORTABILITY-WARNING-MODE* variable, the CLI option, or the env var).
+  ;; What is not portable is an error here (autolisp-spec ch.25).
   (make-autolisp-dialect :name :strict :portability-warning-mode :error))
 
 (defparameter *autolisp-dialect-autocad-2026*
@@ -623,12 +614,24 @@ platform+version spelling (dialect-platform-version-axis.issue):
     ;; 2026-11-03). No vendor signals. AutoCAD 2022 keeps the LOW BYTE of the
     ;; code point (U+012C -> ","); BricsCAD V25 Windows best-fits to the code
     ;; page with "?" for the rest (WideCharToMultiByte: U+012C -> "I");
-    ;; BricsCAD V26 macOS writes the escape \U+012C. The BricsCAD split is
-    ;; taken to be the PLATFORM's (Windows' conversion API), not the version's:
-    ;; only V25-Windows and V26-macOS were measured, and Linux is unmeasured.
+    ;; BricsCAD V26 macOS writes the escape \U+012C. Linux is unmeasured.
     (:encoding-replacement :autocad  t        nil :low-byte)
     (:encoding-replacement :bricscad :windows nil :best-fit)
-    (:encoding-replacement :bricscad t        nil :escape))
+    ;; ... but V27.1 on the same Windows machine writes the escape (V25.2
+    ;; best-fits there: sr-probe.lsp section D, 2026-12-14): the split is
+    ;; the version's, not the platform's. V26 on Windows is unmeasured.
+    (:encoding-replacement :bricscad :windows 27  :escape)
+    (:encoding-replacement :bricscad t        nil :escape)
+    ;; That is WRITE-LINE. PRINC, PRIN1 and PRINT best-fit on V25 and V27 alike,
+    ;; and WRITE-CHAR writes the low byte of its code (Windows,
+    ;; probe-write-replacement.lsp, 2026-12-22).
+    (:print-encoding-replacement      :bricscad :windows nil :best-fit)
+    (:write-char-encoding-replacement :bricscad :windows nil :low-byte)
+    ;; READ-LINE ends the line it returns at its first CR: \"a<CR>b<CR>\" is
+    ;; read as \"a\", \"a<CR><CR><LF>b\" as \"a\" then \"b\" -- BricsCAD V25.2 /
+    ;; V27.1 Windows (errno-eol-probe.lsp section I, 2026-12-14). Unmeasured
+    ;; on macOS and on AutoCAD.
+    (:read-line-ends-at-cr :bricscad :windows nil t))
   "SEED feature/version matrix — see the block comment above for the row
 shape and the incremental-population contract. Query via
 DIALECT-FEATURE.")

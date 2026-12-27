@@ -2,6 +2,7 @@
 
 #include <cctype>
 #include <istream>
+#include <limits>
 #include <ostream>
 #include <sstream>
 #include <stdexcept>
@@ -137,7 +138,16 @@ static void writeForm(std::ostream& out, const Sexp& s) {
         case Sexp::Type::Nil: out << "nil"; break;
         case Sexp::Type::Bool: out << (s.asBool() ? "t" : "nil"); break;
         case Sexp::Type::Integer: out << s.asInt(); break;
-        case Sexp::Type::Double: out << s.asDouble(); break;
+        case Sexp::Type::Double: {
+            // Enough digits to read the same number, and always as a real.
+            std::ostringstream digits;
+            digits.precision(std::numeric_limits<double>::max_digits10);
+            digits << s.asDouble();
+            std::string text = digits.str();
+            if (text.find_first_of(".en") == std::string::npos) text += ".0";
+            out << text;
+            break;
+        }
         case Sexp::Type::String: {
             out << '"';
             for (char c : s.asString()) {

@@ -12,6 +12,19 @@
 ;;;;        documentation/commands-inventory.sexp \
 ;;;;        documentation/autolisp-visual-lisp-specification-draft.org \
 ;;;;        [../clautolisp/cador/source/]   ; where cador's commands are read
+;;;;
+;;;; When documentation/command-prompts-measured.sexp sits beside the
+;;;; inventory, each command it names gets a "*** Tested Behaviour" subsection
+;;;; after its Argument Sequence: the prompts a product actually showed, token
+;;;; by token (scripts/gen-command-prompts-scr.py captures them,
+;;;; scripts/command-prompts-to-sexp.py writes the file).
+;;;;
+;;;; When documentation/command-availability-measured.sexp sits beside it too,
+;;;; each command a product's GETCNAME knew gets a measured line in its
+;;;; Availability ("- AutoCAD 2022 (...): present -- GETCNAME answers ...") --
+;;;; which credits that product in the page builder's coverage flags -- and a
+;;;; Compatibility says so for a product that does not document it
+;;;; (scripts/command-availability-to-sexp.py writes the file).
 
 (defpackage #:gen-command-entries (:use #:cl))
 (in-package #:gen-command-entries)
@@ -63,6 +76,88 @@ DEFINE-CADOR-COMMAND forms of the .lisp files in SOURCE-DIR."
     (let ((*read-eval* nil))
       (read in))))
 
+(defvar *measured* (make-hash-table :test #'equal)
+  "Command name -> list of measured-prompt plists (:product :date :runs :note).")
+
+(defun read-measured (inv-path)
+  "Load command-prompts-measured.sexp from the inventory's directory, if any."
+  (let ((path (merge-pathnames "command-prompts-measured.sexp" inv-path)))
+    (when (probe-file path)
+      (dolist (pl (read-inventory path))
+        (setf (gethash (getf pl :name) *measured*)
+              (append (gethash (getf pl :name) *measured*) (list pl)))))
+    (hash-table-count *measured*)))
+
+(defvar *availability-products* '()
+  "((KEY PRODUCT SETTING DATE) ...) of command-availability-measured.sexp.")
+(defvar *availability* (make-hash-table :test #'equal)
+  "Command name -> its measured plist (:autocad LOCAL :autocad-window LOCAL
+:autocad-on-demand T :bricscad LOCAL :sysvar T).")
+
+(defun read-measured-availability (inv-path)
+  "Load command-availability-measured.sexp from the inventory's directory."
+  (let ((path (merge-pathnames "command-availability-measured.sexp" inv-path)))
+    (when (probe-file path)
+      (let ((data (read-inventory path)))
+        (setf *availability-products* (getf data :products))
+        (dolist (pl (getf data :commands))
+          (setf (gethash (getf pl :name) *availability*) pl))))
+    (hash-table-count *availability*)))
+
+(defun measured-present-p (name key)
+  "True when the product KEY, :AUTOCAD or :BRICSCAD, was seen to have the command NAME."
+  (let ((pl (gethash name *availability*)))
+    (if (eq key :autocad)
+        (or (getf pl :autocad-on-demand)
+            (and (or (getf pl :autocad) (getf pl :autocad-window))
+                 (not (getf pl :sysvar))))
+        (getf pl key))))
+
+(defun measured-availability-lines (name)
+  "One line per product, and per way of asking it, that knew NAME."
+  (let ((pl (gethash name *availability*)))
+    (when pl
+      (loop for (key product setting date) in *availability-products*
+            for local = (getf pl key)
+            when local
+              collect (cond
+                        ((eq local t)
+                         (format nil "- ~A (~A): present -- loaded on demand (measured ~A)."
+                                 product setting date))
+                        ((and (member key '(:autocad :autocad-window)) (getf pl :sysvar))
+                         (format nil "- ~A (~A): not evidence -- GETCNAME answers ~S as for any system variable of that name (measured ~A)."
+                                 product setting local date))
+                        (t
+                         (format nil "- ~A (~A): present -- GETCNAME answers ~S (measured ~A)."
+                                 product setting local date)))))))
+
+(defun org-cell (text)
+  "TEXT made safe inside an org table cell."
+  (with-output-to-string (s)
+    (loop for c across text
+          do (if (char= c #\|) (write-string "\\vert{}" s) (write-char c s)))))
+
+(defun emit-measured (name out)
+  "The *** Tested Behaviour subsection of NAME, from *MEASURED*, if any."
+  (let ((pls (gethash name *measured*)))
+    (when pls
+      (format out "*** Tested Behaviour (command prompts, ~A, ~A)~%"
+              (getf (first pls) :product) (getf (first pls) :date))
+      (format out "Each row: what was fed at the command line, then the prompt the
+product showed next (\"Commande:\" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.~%~%")
+      (dolist (pl pls)
+        (when (getf pl :note)
+          (format out "~A~%~%" (getf pl :note)))
+        (dolist (run (getf pl :runs))
+          (format out "| fed | prompt shown next |~%|-+-|~%")
+          (dolist (row run)
+            (format out "| =~A= | ~A |~%"
+                    (org-cell (first row)) (org-cell (second row))))
+          (terpri out))))))
+
 (defun join (strings sep)
   (with-output-to-string (s)
     (loop for (x . more) on strings
@@ -83,11 +178,13 @@ range -- or 'not documented' where the vendor has no such command."
                  (format nil "- ~A, all versions: documented." product)
                  (format nil "- ~A ~A: documented." product versions)))
            (absent (product) (format nil "- ~A: not documented." product)))
-      (ecase avail
-        (:both (list (vendor "AutoCAD" acv) (vendor "BricsCAD" bcv)))
-        (:autocad-only (list (vendor "AutoCAD" acv) (absent "BricsCAD")))
-        (:bricscad-only (list (absent "AutoCAD") (vendor "BricsCAD" bcv)))
-        (:clautolisp (list (absent "AutoCAD") (absent "BricsCAD")))))))
+      (append
+       (ecase avail
+         (:both (list (vendor "AutoCAD" acv) (vendor "BricsCAD" bcv)))
+         (:autocad-only (list (vendor "AutoCAD" acv) (absent "BricsCAD")))
+         (:bricscad-only (list (absent "AutoCAD") (vendor "BricsCAD" bcv)))
+         (:clautolisp (list (absent "AutoCAD") (absent "BricsCAD"))))
+       (measured-availability-lines (getf pl :name))))))
 
 (defun compatibility-line (pl)
   (let ((avail (getf pl :availability))
@@ -96,8 +193,14 @@ range -- or 'not documented' where the vendor has no such command."
     (flet ((v (x) (if (and x (stringp x)) x "all")))
       (ecase avail
         (:both (format nil "AutoCAD ~A; BricsCAD ~A." (v acv) (v bcv)))
-        (:autocad-only (format nil "AutoCAD ~A only. BricsCAD: not present." (v acv)))
-        (:bricscad-only (format nil "BricsCAD ~A only. AutoCAD: not present." (v bcv)))
+        (:autocad-only
+         (if (measured-present-p (getf pl :name) :bricscad)
+             (format nil "AutoCAD ~A; BricsCAD: undocumented, but present (measured on V25)." (v acv))
+             (format nil "AutoCAD ~A; BricsCAD: not documented." (v acv))))
+        (:bricscad-only
+         (if (measured-present-p (getf pl :name) :autocad)
+             (format nil "BricsCAD ~A; AutoCAD: undocumented, but present (measured on 2022)." (v bcv))
+             (format nil "BricsCAD ~A; AutoCAD: not documented." (v bcv))))
         (:clautolisp "clautolisp-specific.")))))
 
 (defun tier-line (pl)
@@ -127,6 +230,7 @@ range -- or 'not documented' where the vendor has no such command."
     (format out "*** Synopsis~%~A~%~%" (getf pl :synopsis))
     (format out "*** Options~%~A~%~%" (list-or-none (getf pl :options) " / "))
     (format out "*** Argument Sequence~%~A~%~%" (or (getf pl :arguments) "None."))
+    (emit-measured name out)
     (format out "*** Description~%~A~%~%" (getf pl :description))
     (format out "*** Category~%~A~%~%" (category-name (getf pl :category)))
     (format out "*** Availability~%~{~A~%~}- clautolisp: ~A~%~%"
@@ -184,6 +288,10 @@ Glossary') heading that follows '* 28 Commands'."
               executed noops)
       (when (zerop executed)
         (error "No DEFINE-CADOR-COMMAND found under ~A" cador-dir)))
+    (format *error-output* "gen-command-entries: measured prompts for ~D commands~%"
+            (read-measured inv-path))
+    (format *error-output* "gen-command-entries: measured availability for ~D commands~%"
+            (read-measured-availability inv-path))
     (let* ((inventory (read-inventory inv-path))
            (entries-text (with-output-to-string (s)
                            (dolist (pl inventory) (emit-entry pl s))))

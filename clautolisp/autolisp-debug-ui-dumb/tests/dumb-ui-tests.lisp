@@ -240,6 +240,27 @@
       (is (contains output "car"))
       (is (contains output "(CAR L)")))))      ; composed path expression
 
+(test inspect-hook-opens-the-inspector-without-a-debugger
+  "What CLAL-INSPECT calls: the inspector on the standard streams, no debugger
+banner, back at q or at the end of the input."
+  (is (functionp clautolisp.autolisp-runtime:*inspect-hook*))
+  (flet ((inspect-with (input)
+           (let ((output (make-string-output-stream))
+                 (value (first (clautolisp.autolisp-runtime:read-runtime-from-string
+                                "((10 20) \"abc\")"))))
+             (let ((*standard-input* (make-string-input-stream input))
+                   (*standard-output* output))
+               (funcall clautolisp.autolisp-runtime:*inspect-hook* value))
+             (get-output-stream-string output))))
+    (let ((output (inspect-with (format nil "d 0~%p~%q~%"))))
+      (is (contains output "INSPECT>"))
+      (is (contains output "abc"))
+      (is (contains output "(CAR "))
+      (is (not (contains output "debugger attached"))))
+    (is (contains (inspect-with "") "abc"))
+    ;; a debugger command that resumes has nothing to resume here
+    (is (contains (inspect-with (format nil "c~%q~%")) "abc"))))
+
 (test help-and-unknown-command
   (let* ((context (fresh-context))
          (metas (load-and-instrument context +frob-source+ "FROB" "ID"))
@@ -553,6 +574,27 @@
                                    (list (rt-sym "FROB") 7) context)))
       (is (eql 7 result))
       (is (contains output "99")))))                ; the form was evaluated
+
+(test dumb-ui-nav-e-evaluates-the-selection
+  ;; navi-sedit-eval-command: `e' evaluates the SELECTED form in the stopped
+  ;; frame and prints NAV> value; `e FORM' evaluates FORM; an error is
+  ;; reported and the navigator stays (the later `c' still resumes)
+  (let* ((context (fresh-context))
+         (metas (load-and-instrument context +frob-source+ "FROB" "ID"))
+         (frob (fid-of (first metas)))
+         (ti (clautolisp.debug:make-thread-debug-info :debug-flag t)))
+    (clautolisp.debug:add-breakpoint ti frob 0 :when :before)
+    (multiple-value-bind (result output)
+        ;; the selection starts on (SETQ Z (ID X)); d > > selects (ID X)
+        (run-ui (format nil "nav~%d~%>~%>~%e~%e (quote 5)~%e (srt-no-such-fn 1)~%c~%")
+                :context context :thread-info ti
+                :thunk (lambda () (clautolisp.autolisp-runtime:autolisp-eval
+                                   (list (rt-sym "FROB") 7) context)))
+      (is (eql 7 result))
+      (is (contains output "【(ID X)】"))
+      (is (contains output (format nil "NAV> 7~%")))    ; (ID X) with X = 7
+      (is (contains output (format nil "NAV> 5~%")))
+      (is (contains output "NAV> eval error:")))))
 
 (test dumb-ui-nav-pretty-prints-a-sourceless-form
   ;; a navigated form with no source file (in-memory source) is laid out by the

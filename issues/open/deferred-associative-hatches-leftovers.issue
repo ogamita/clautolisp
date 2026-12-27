@@ -1,0 +1,25 @@
+#+TITLE: Associative hatches: what is left
+#+STATUS: DEFERRED
+#+DATE: 2026-12-25
+
+Since 2.6.169 an associative hatch and the objects around it follow each other as in AutoCAD 2022 and BricsCAD V25 and V27
+(=cador/source/hatch-association.lisp=; probes =hatch-reactors=, =-2=, =hatch-follows= and =hatch-loops=).
+
+* Seen, and not followed
+
+- AutoCAD drops the island of a hatch made from a point when only the object of the island moves; here it follows, as on
+  BricsCAD. The corner at which such a loop starts on AutoCAD also changes from one time to the next.
+- AutoCAD names the object of a loop that is not closed ten times when it was chosen with others that make a closed one.
+- BricsCAD puts a seed point (0 0 0) in a hatch after an ENTMOD, and takes one whose list says that it is associative no
+  more but has lost the objects.
+- =(vla-appendouterloop hatch ...)= of an associative hatch stops BricsCAD V25 and V27, and Disassociate of -HATCHEDIT
+  AutoCAD 2022: the latter is from the documentation.
+
+* Not measured
+
+- objects that are splines, regions or texts, chosen for -HATCH: they are not taken;
+- hatches and objects out of the plane XY: the loops stay as they are;
+- the order in which several objects of a loop are named: that of the loop here; the kind 92 of islands at a depth of
+  more than two;
+- a hatch moved with some of its objects and not with the others: it is not associative any more here;
+- which commands beside CHPROP make the loops again on AutoCAD without a change of geometry.

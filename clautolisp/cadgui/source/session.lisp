@@ -19,7 +19,7 @@ getpoint/entsel/ssget drive from the canvas. The document is the SEEDED startup
 document (the standard skeleton a DWG round trip needs; only nihil starts
 empty). The embedded-ECL Qt6 shell calls this once at startup. Returns the
 session."
-  (let ((host (clautolisp.cador:make-cador :seed-drawing-p t)))
+  (let ((host (clautolisp.cador:make-cador)))    ; master's cador seeds a startup drawing by default
     (cadgui-install-input host)
     (setf *cadgui-session* (make-cadgui-session :host host))))
 

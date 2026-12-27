@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: general ncurses user interface
-#+STATUS: TODO
+#+STATUS: PARTIAL
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: -
@@ -356,3 +356,41 @@ I guess you implemented it ad-hoc, but when we integrate with aldo,
 we just need to configure the right interactor as "source" window
 interactor, ie. the navi or the sedit interactor (with commands to
 swap interactors, like in the tty).
+
+* Status audit (2026-12-21, clautolisp 2.6.30)
+
+The core of this design is implemented: frames and windows in
+autolisp-debug-ui-tui/source/frames.lisp and windows.lisp, bridged to
+AutoLISP by autolisp-debug-ui-ncurses/source/ncurses-ui.lisp through
+*ui-object-hook* (installed only once the ncurses UI is loaded), as the
+builtins CLAL-FRAME-LIST, CLAL-SELECTED-FRAME, CLAL-MAKE-FRAME,
+CLAL-DELETE-FRAME, CLAL-SELECT-FRAME, CLAL-FRAME-NAME, CLAL-MAKE-WINDOW,
+CLAL-WINDOW-NAME, CLAL-WINDOW-LIST, CLAL-SELECTED-WINDOW,
+CLAL-SELECT-WINDOW, CLAL-DELETE-WINDOW, CLAL-CALL-WITH-TEMP-WINDOW
+(autolisp-builtins-core api.lisp). Per-window interactor stacks (no
+threads) and the source window's navi / sedit interactor are done
+(closed: ncurses-windows, windows-and-interactor-templates,
+window-scrolling, ncurses-key-bindings, sedit-and-aldo-nav-implementation).
+
+Remaining gaps, each a closable unit:
+1. DONE 2.6.33: (clal-inspect object), the line-mode inspector, from any
+   program (*inspect-hook*, installed by autolisp-debug-ui-dumb).
+   INSPECTOR, the Visual LISP IDE's, stays a stub. Opening it in a window
+   of the ncurses UI belongs with gap 3.
+2. DONE 2.6.34: clal-set-frame-name, clal-frame-width / -height and their
+   setters, clal-frame-device, clal-frame-minibuffer, clal-set-window-name,
+   clal-terminal-device-supports-vdt-p (standard output a terminal, curses
+   loads), and clal-window-list's minibufp. Option lists also take symbols
+   as keys, as documented; only strings were understood.
+3. (clal-make-frame '((device . vdt))) from the plain tty REPL: the vdt
+   frame needs a (screen . TUI-SCREEN) that AutoLISP cannot obtain, so it
+   does not switch to curses.
+4. PARTIAL 2.6.34: delete-window reorganises the layout. Left:
+   select-frame of a smaller frame lacks the centred border; no SIGWINCH
+   handling beyond :resize.
+5. DONE 2.6.35, ncurses stack window: the arguments on the frame lines
+   (*clal-stack-print-...* limits), keys n p M-n M-p < > t v d, and a frame
+   limit (stack-frames-max) with "... N more frames of TOTAL". c, a and q
+   already reached the debugger. Left out: 0-9, I and TAB (AutoLISP has no
+   restarts), D (nothing to disassemble).
+6. clal-sedit does not use (selected-window).

@@ -1,0 +1,35 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-field-leftovers -- what fields in texts still leave out
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: -
+
+Fields (=%<\AcObjProp ...>%=, =\AcExpr=, =\AcVar=, =\AcDiesel=) in TEXT, MTEXT, attributes, dimensions and cells of tables, and
+the formulas of tables, were made in 2.6.191 (=clautolisp/cador/source/fields.lisp=), from =probes/sunset/probe-fields.lsp=, =-2=,
+=-3= and =-4= on AutoCAD 2022, BricsCAD V27 and V25; all three keep the fields and formulas of our DXF files alive (=probe-fields-file.lsp=).
+
+** Differences that were measured and are not followed
+- The words for colours, ByLayer, Yes/No and alignments are in the language of the product (rouge, DUCALQUE, ParCalque, Non); ours
+  are English. Dates follow LC_ALL, LC_TIME or LANG, in French or in English; the products take the formats of Windows.
+- BricsCAD shows =%ct8[...]= after an angle (=%au0%pr1%ct8[2]=) as text, and the end of a code with =\href=. Ours applies the
+  factor and leaves the link out, as AutoCAD.
+- BricsCAD keeps an AcObjProp of an unknown property with the number of the object in its code, not with a reference (331).
+- A drawing that was never saved has 1 January 1990 for CreateDate and SaveDate on BricsCAD; ours is the date it was made.
+- PlotScale is the ratio of the layout here; the products give that of a plot that fits.
+- AutoCAD and BricsCAD V25 give the name of the user for LastSavedBy; ours is empty until it is set.
+- ENTMAKE of the whole list ENTGET gives of a text with a field stops AutoCAD 2022, and =U= after vla-put-height of such a text stops
+  BricsCAD V27. Ours goes on.
+
+** Not measured
+- What FIELDEVAL does when a drawing is opened, saved or sent (bits 1, 2 and 8: nothing here) and plotted (bit 4: evaluated here,
+  as its documentation says).
+- The attributes that INSERT makes from a definition with a field; the texts EXPLODE makes of a block with fields; fields copied to
+  another drawing; several fields of one text in the block editor.
+- Visible of a hidden object, and Closed of a closed polyline, under AutoCAD (0 and 1 here); the names of the lineweight Default.
+
+** Not there
+- The commands FIELD and the grey ground of FIELDDISPLAY; AcSm (sheet sets), hyperlinks of fields, =Object(...,1)= with a second
+  argument, FileSize, Login and the other names of AcVar that are no variable of the drawing.
+- SetFieldId, and FieldCode of the texts in a cell.

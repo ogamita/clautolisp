@@ -46,6 +46,28 @@ answer from the start."
     (setf (cador-documents host) (list (cons key drawing))
           (cador-active-document-key host) key)))
 
+(defvar *drawing-has-dimension-styles-p* nil
+  "True while a drawing that has dimension styles is made ready: it is given no other, for a file may have no
+Standard.")
+
+(setf clautolisp.drawing:*read-as-autocad-p* (lambda () (eq :autocad (funcall '%current-product))))
+
+(defun %put-code-page (drawing active)
+  "Give DRAWING, opened or made while ACTIVE is current, its own DWGCODEPAGE: the page of its file, as BricsCAD V27 keeps
+it, while AutoCAD 2022 takes the one of the system (probe-code-pages, 2026-12-26)."
+  (let* ((variables (clautolisp.drawing:drawing-header-variables drawing))
+         (cell (gethash "DWGCODEPAGE" variables))
+         (page (clautolisp.drawing:drawing-codepage drawing)))
+    (when (and (eq :autocad (funcall '%current-product)) (plusp (length page)))
+      (setf page "ANSI_1252" (clautolisp.drawing:drawing-codepage drawing) page))
+    (when cell
+      (let ((own (copy-structure cell)))
+        (cond ((plusp (length page)) (setf (sysvar-cell-value own) page))
+              ;; a new drawing takes nothing from a file opened before it
+              ((and active (not (eq active drawing)) (plusp (length (clautolisp.drawing:drawing-codepage active))))
+               (setf (sysvar-cell-value own) "ANSI_1252")))
+        (setf (gethash "DWGCODEPAGE" variables) own)))))
+
 (defun cador-prepare-document-drawing (host drawing)
   "Make DRAWING ready to be an open document of HOST, as the startup drawing
 is (MAKE-CADOR): the default symbol tables where it has none, a full header
@@ -57,7 +79,10 @@ drawing (D2 §I.6). A drawing made by NEW used to have an empty header: every
 GETVAR answered nil there. Returns DRAWING."
   (let ((file-cells (make-hash-table :test #'equalp))
         (shared (cador-sysvars host))
-        (active (cador-active-drawing host)))
+        (active (cador-active-drawing host))
+        (*drawing-has-dimension-styles-p*
+          (let ((styles (gethash :dimstyle (clautolisp.drawing:drawing-tables drawing))))
+            (and styles (plusp (hash-table-count styles))))))
     (maphash (lambda (name cell) (setf (gethash name file-cells) cell))
              (clautolisp.drawing:drawing-header-variables drawing))
     (unwind-protect
@@ -71,7 +96,14 @@ GETVAR answered nil there. Returns DRAWING."
                           (if fresh
                               (setf (sysvar-cell-value fresh) (sysvar-cell-value cell))
                               (setf (gethash name (cador-sysvars host)) cell)))))
-                    file-cells))
+                    file-cells)
+           ;; the current one, when the file does not say which
+           (let ((styles (gethash :dimstyle (cador-tables host))) (cell (gethash "DIMSTYLE" (cador-sysvars host))))
+             (when (and cell *drawing-has-dimension-styles-p* (not (gethash (sysvar-cell-value cell) styles)))
+               (ensure-default-table-record host :dimstyle (sysvar-cell-value cell))))
+           (funcall 'cador-load-active-vport host)
+           (funcall '%load-sheet-ucs host file-cells)
+           (funcall '%load-dictionary-variables host drawing))
       (setf (cador-active-drawing host) active))
     (unless (eq shared (clautolisp.drawing:drawing-header-variables drawing))
       (maphash (lambda (name cell)
@@ -79,23 +111,54 @@ GETVAR answered nil there. Returns DRAWING."
                    (setf (gethash name (clautolisp.drawing:drawing-header-variables drawing))
                          cell)))
                shared))
+    (%put-code-page drawing active)
     ;; Preparing is not modifying.
     (setf (clautolisp.drawing:drawing-dbmod drawing) 0)
     drawing))
+
+(defun %ensure-default-objects (host drawing)
+  "Give DRAWING, open in HOST but maybe not the active one, its root dictionary, and that
+of its variables their values."
+  (let ((active (cador-active-drawing host))
+        (cell (%cador-extension-dictionary-cell host)))
+    (unwind-protect
+         (progn (setf (cador-active-drawing host) drawing)
+                (funcall '%ensure-root-dictionary host)
+                (funcall '%store-dictionary-variables host drawing))
+      (unless (eq active drawing)
+        (setf (cador-active-drawing host) active)
+        (setf (%cador-extension-dictionary-cell host) cell)))))
 
 (defun cador-save-drawing (host drawing path &key format version)
   "Write DRAWING to PATH -- FORMAT / VERSION, then the drawing's own, the
 path's extension, and as a last resort the dialect's default (SAVEFORMAT /
 CLAUTOLISPDEFAULTDRAWINGFORMAT) -- and name it after the file, as AutoCAD's
 DWGNAME then reports. Clears DBMOD (WRITE-DRAWING). Returns PATH."
-  ;; the viewport sysvars go into the VPORT *Active record, as both CADs
-  ;; write them (viewports.lisp)
-  (when (eq drawing (cador-active-drawing host))
-    (funcall 'cador-sync-active-vport host))
-  (multiple-value-bind (container default-version) (cador-default-drawing-format host)
+  (let ((changed-p (plusp (clautolisp.drawing:drawing-dbmod drawing))))
+    ;; the viewport sysvars go into the VPORT *Active record, as both CADs
+    ;; write them (viewports.lisp)
+    (when (eq drawing (cador-active-drawing host))
+      (funcall '%store-ucss host)
+      (funcall 'cador-sync-active-vport host))
+    ;; and a file has the objects that every drawing has
+    (%ensure-default-objects host drawing)
+    (funcall '%put-extents host drawing changed-p))
+  (multiple-value-bind (container default-version) (cador-default-drawing-format
+                                               host :quietly (or format (clautolisp.drawing:drawing-format drawing)
+                                                                 (clautolisp.drawing:probe-drawing-format path)))
     (let ((clautolisp.drawing:*default-drawing-format* container)
           (clautolisp.drawing:*default-drawing-version* default-version))
-      (clautolisp.drawing:write-drawing drawing path :format format :version version)))
+      (funcall '%call-with-save-events
+               host drawing path
+               (lambda ()
+                 (funcall '%call-without-loaded-contents
+                          host drawing
+                          (lambda ()
+                            ;; a block that -BEDIT opened is not in the place of the drawing in the file
+                            (funcall '%call-outside-block-editor host drawing
+                                     (lambda ()
+                                       (clautolisp.drawing:write-drawing drawing path
+                                                                         :format format :version version)))))))))
   (setf (clautolisp.drawing:drawing-name drawing) (file-namestring path))
   path)
 
@@ -145,12 +208,10 @@ read. Returns the document KEY (the file's name)."
   (let ((drawing (clautolisp.drawing:read-drawing path))
         (key (file-namestring path)))
     (cador-prepare-document-drawing host drawing)
+    (funcall '%load-references-of host drawing)
     (setf (cador-documents host) (list (cons key drawing))
           (cador-active-drawing host) drawing
           (cador-active-document-key host) key)
-    ;; rebuild the associative-dimension map from the CLAL_DIMASSOC XData the file carries
-    (when (fboundp '%dim-restore-associations)
-      (funcall '%dim-restore-associations host key drawing))
     key))
 
 (defmethod host-open-document-from-file ((host cador) path &key format read-only)
@@ -164,13 +225,11 @@ read-only. An unreadable file signals BACKEND-ERROR."
                        host 'open-document-from-file condition))))
          (key (%cador-fresh-document-key host (file-namestring path))))
     (cador-prepare-document-drawing host drawing)
+    (funcall '%load-references-of host drawing)
     (setf (cador-documents host)
           (append (cador-documents host) (list (cons key drawing))))
     (when read-only
       (setf (doc-session-read-only (cador-document-session host key)) t))
-    ;; rebuild the associative-dimension map from the CLAL_DIMASSOC XData the file carries
-    (when (fboundp '%dim-restore-associations)
-      (funcall '%dim-restore-associations host key drawing))
     (when (fboundp '%notify-ui) (funcall '%notify-ui host :document-opened key))
     key))
 

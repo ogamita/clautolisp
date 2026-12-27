@@ -51,14 +51,63 @@
 (defun dxf-x-coordinate-code-p (code)
   "True if CODE is the X of a DXF point triple (its Y is CODE+10, its
 Z is CODE+20)."
-  (or (<= 10 code 18) (= code 210)
+  (or (<= 10 code 18) (<= 210 code 213)      ; a LEADER has all four
       (<= 110 code 112) (<= 1010 code 1013)))
 
 ;;; --- Reader: tokeniser ------------------------------------------
 
-(defvar *dxf-unicode-escapes* nil
-  "True while reading or writing an ASCII DXF before AC1021: a character
-above #xFF travels as \\U+XXXX (see +DXF-EXTERNAL-FORMAT+).")
+(defvar *dxf-output-page* nil
+  "The page, as CODE-PAGE-NAMED gives it, in which the texts of a DXF file before AC1021 are written; NIL for a later
+file, in UTF-8.")
+
+(defun %page-of-files (drawing)
+  "The name of the page that DRAWING is written in before AC1021: the one of the file it was read from."
+  (let ((name (drawing-codepage drawing))) (if (code-page-p name) (string-upcase name) +default-code-page+)))
+
+(defvar *dxf-carets* :all
+  "How the control characters of texts travel in a DXF file. :ALL, as the CADs do: a tab as ^I, a new line as ^J, and
+a caret as a caret and a space. :LINES, for libredwg, which knows only ^J and ^M.")
+
+(defun %dxf-caret-code (string at)
+  "The code of the character that a caret at AT of STRING, a text of a file, stands for with the next one; NIL when it
+stands for itself."
+  (let ((next (and (< (1+ at) (length string)) (char string (1+ at)))))
+    (cond ((null next) nil)
+          ((eq *dxf-carets* :lines) (case next (#\J 10) (#\M 13)))
+          ((char= next #\Space) 94)
+          ((char<= #\@ next #\_) (- (char-code next) 64)))))
+
+(defun dxf-text-from-file (string)
+  "STRING, a text of a DXF file, with its control characters and its carets."
+  (if (not (find #\^ string))
+      string
+      (with-output-to-string (out)
+        (loop with at = 0
+              while (< at (length string))
+              do (let ((code (and (char= #\^ (char string at)) (%dxf-caret-code string at))))
+                   (write-char (if code (code-char code) (char string at)) out)
+                   (incf at (if code 2 1)))))))
+
+(defun dxf-text-for-file (string)
+  "The contrary of DXF-TEXT-FROM-FILE."
+  (flet ((plain-p (char) (and (<= 32 (char-code char)) (or (char/= #\^ char) (eq *dxf-carets* :lines)))))
+    (if (every #'plain-p string)
+        string
+        (with-output-to-string (out)
+          (loop for char across string
+                do (cond ((plain-p char) (write-char char out))
+                         ((char= #\^ char) (write-string "^ " out))
+                         (t (write-char #\^ out) (write-char (code-char (+ 64 (char-code char))) out))))))))
+
+(defvar *dxf-new-file* nil
+  "True while reading a DXF file of AC1021 or later.")
+
+(defun %text-in-code-page (raw)
+  "RAW, a text of a file, as it is to be read."
+  (let ((text (if *dxf-code-page* (decode-code-page raw *dxf-code-page*) raw)))
+    (if (if *dxf-new-file* (funcall *read-as-autocad-p*) *dxf-code-page*)
+        (decode-character-escapes text)
+        text)))
 
 (defun dxf-code-line-p (line)
   "True if LINE is a bare DXF group code — a trimmed (optionally
@@ -70,13 +119,43 @@ following physical lines."
              (ignore-errors (parse-integer s :junk-allowed nil))
            (and value end t)))))
 
+(defun dxf-parse-real (raw)
+  "The double that RAW, the text of a number of a file, says; 0 for what is no number: AutoCAD 2022 writes NAN in files
+of release 12. Not the reader of Lisp, which would run a program found in the file (#.)."
+  (let ((at 0) (end (length raw)) (digits 0) (scale 0) (minusp nil) (anyp nil))
+    (declare (type fixnum at end scale))
+    (labels ((next () (and (< at end) (char raw at)))
+             (sign () (case (next) (#\- (incf at) t) (#\+ (incf at) nil)))
+             (digit () (let ((char (next))) (and char (digit-char-p char)))))
+      (loop while (member (next) '(#\Space #\Tab)) do (incf at))
+      (setf minusp (sign))
+      (loop for digit = (digit) while digit do (setf digits (+ (* 10 digits) digit) anyp t) (incf at))
+      (when (eql #\. (next))
+        (incf at)
+        (loop for digit = (digit) while digit do (setf digits (+ (* 10 digits) digit) anyp t) (incf at) (decf scale)))
+      (when (and anyp (member (next) '(#\e #\E #\d #\D)))
+        (incf at)
+        (let ((negative (sign)) (exponent 0))
+          (loop for digit = (digit) while digit do (setf exponent (min 9999 (+ (* 10 exponent) digit))) (incf at))
+          (setf scale (+ scale (if negative (- exponent) exponent)))))
+      (let ((value (if (zerop digits)
+                       0d0
+                       ;; the place of the first digit tells what no double can be
+                       (let ((size (+ scale (floor (integer-length digits) 3.3219281))))
+                         (flet ((scaled () (coerce (* digits (expt 10 scale)) 'double-float)))
+                           (cond ((< size -330) 0d0)
+                                 ((< size -300) (or (ignore-errors (scaled)) 0d0))
+                                 ((< 340 size) most-positive-double-float)
+                                 ((< 300 size) (or (ignore-errors (scaled)) most-positive-double-float))
+                                 (t (scaled))))))))
+        (if minusp (- value) value)))))
+
 (defun dxf-parse-value (code raw)
   "Convert the RAW string value of group CODE to its typed CL value."
   (ecase (dxf-code-type code)
-    (:string (if *dxf-unicode-escapes* (%dxf-unescape-string raw) raw))
+    (:string (dxf-text-from-file (%text-in-code-page raw)))
     (:integer (values (parse-integer raw :junk-allowed t)))
-    (:double (let ((*read-default-float-format* 'double-float))
-               (coerce (read-from-string raw) 'double-float)))))
+    (:double (dxf-parse-real raw))))
 
 (defun dxf-read-typed-pairs (stream)
   "Read STREAM fully into a list of (CODE . TYPED-VALUE) pairs, stopping
@@ -111,7 +190,8 @@ treated as a continuation of that value (re-joined with newlines)."
                              (setf raw (concatenate 'string raw
                                                     (string #\Newline)
                                                     (string-right-trim '(#\Return) la))))))
-              (let ((value (string-trim '(#\Space #\Tab) raw)))
+              ;; the spaces around a text are part of it
+              (let ((value (if (or (member code '(1 3 1000)) (<= 300 code 309)) raw (string-trim '(#\Space #\Tab) raw))))
                 (unless (= code 999)
                   (push (cons code (dxf-parse-value code value)) pairs))
                 (when (and (= code 0) (string-equal value "EOF"))
@@ -182,6 +262,11 @@ into single entget-style point pairs (10 x y z)."
     ("DIMENSION" 50 51 52 53)    ; rotation, horizontal dir, oblique, text rotation
     ("VERTEX"    50)             ; curve-fit tangent direction
     ("VIEWPORT"  50 51)          ; snap angle, view twist angle
+    ("MLINESTYLE" 51 52)         ; start angle, end angle
+    ;; what an object is at an annotation scale: rotation
+    ("ACDB_TEXTOBJECTCONTEXTDATA_CLASS" 50)
+    ("ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA_CLASS" 50)
+    ("ACDB_BLKREFOBJECTCONTEXTDATA_CLASS" 50)
     ;; Symbol-table records (TABLES section), shown as stored by
     ;; tblsearch / tblnext:
     ("VPORT"     50 51)          ; snap rotation angle, view twist angle
@@ -195,7 +280,7 @@ ELLIPSE 41/42 (parameters, radians in the file too) and the 42 bulge of
 LWPOLYLINE / VERTEX. HATCH is in *DXF-REPEATED-DEGREE-GROUPS*.")
 
 (defparameter *dxf-repeated-degree-groups*
-  '(("HATCH" 50 51 52 53))
+  '(("HATCH" 50 51 52 53) ("ACDB_HATCHSCALECONTEXTDATA_CLASS" 53))
   "Types whose degree-valued groups REPEAT, so EVERY occurrence (up to a
 101 embedded object or 1001 XDATA) is converted. HATCH (DXF reference):
 52 pattern angle; 53 pattern line angle, once per pattern line (78
@@ -251,6 +336,145 @@ records, whose (0 . TYPE) names the record type."
                        (cons (car pair) (funcall function (cdr pair))))
                       (t pair)))
                   data)))))
+
+;;; --- What an object is at an annotation scale ---
+;;;
+;;; The file that BricsCAD V26 writes (probe-annotative-objects-file.lsp) has some of the points of these objects
+;;; without the third number, which ENTGET shows, and a CLASS for each kind of them.
+
+(defparameter *dxf-context-classes*
+  '(("ACDB_TEXTOBJECTCONTEXTDATA_CLASS" "AcDbTextObjectContextData" 10 11)
+    ("ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA_CLASS" "AcDbMTextAttributeObjectContextData" 10 11)
+    ("ACDB_MTEXTOBJECTCONTEXTDATA_CLASS" "AcDbMTextObjectContextData")
+    ("ACDB_BLKREFOBJECTCONTEXTDATA_CLASS" "AcDbBlkRefObjectContextData")
+    ("ACDB_FCFOBJECTCONTEXTDATA_CLASS" "AcDbFcfObjectContextData")
+    ("ACDB_HATCHSCALECONTEXTDATA_CLASS" "AcDbHatchScaleContextData")
+    ("ACDB_ALDIMOBJECTCONTEXTDATA_CLASS" "AcDbAlignedDimensionObjectContextData" 10)
+    ("ACDB_RADIMOBJECTCONTEXTDATA_CLASS" "AcDbRadialDimensionObjectContextData" 10)
+    ("ACDB_RADIMLGOBJECTCONTEXTDATA_CLASS" "AcDbRadialDimensionLargeObjectContextData" 10)
+    ("ACDB_DMDIMOBJECTCONTEXTDATA_CLASS" "AcDbDiametricDimensionObjectContextData" 10)
+    ("ACDB_ORDDIMOBJECTCONTEXTDATA_CLASS" "AcDbOrdinateDimensionObjectContextData" 10)
+    ("ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS" "AcDbAngularDimensionObjectContextData" 10)
+    ("ACDB_LEADEROBJECTCONTEXTDATA_CLASS" "AcDbLeaderObjectContextData")
+    ("BREAKDATA" "AcDbBreakData"))
+  "(TYPE CLASS . CODES): CODES of the points that a file has with two numbers.")
+
+(defun %dxf-context-class (data)
+  (let ((type (cdr (assoc 0 data))))
+    (and (stringp type) (assoc type *dxf-context-classes* :test #'string-equal))))
+
+(defun %dxf-context-points (data function)
+  "DATA with FUNCTION of each point that a file has with two numbers."
+  (let ((codes (cddr (%dxf-context-class data))))
+    (if codes
+        (mapcar (lambda (pair)
+                  (if (and (consp pair) (member (car pair) codes) (consp (cdr pair)))
+                      (cons (car pair) (funcall function (cdr pair)))
+                      pair))
+                data)
+        data)))
+
+;;; The other types that are not among the first ones of the DXF format, as the files of BricsCAD V26 have them (the
+;;; images, wipeouts, underlays, meshes, helices, tables and lights: the DXF reference and AutoCAD 2022, which opens
+;;; them so). Without its class AutoCAD 2022 leaves out an image or a wipeout without a word, and AUDIT calls the
+;;; variables of the images and the render settings erased (2026-12-25).
+
+(defparameter *dxf-classes*
+  '(("ACDBDETAILVIEWSTYLE" "AcDbDetailViewStyle" nil 1025)
+    ("ACDBDICTIONARYWDFLT" "AcDbDictionaryWithDefault" nil 0)
+    ("ACDBSECTIONVIEWSTYLE" "AcDbSectionViewStyle" nil 1025)
+    ("ACAD_TABLE" "AcDbTable" nil 1025 t)
+    ("ACAD_EVALUATION_GRAPH" "AcDbEvalGraph" nil 1153)
+    ("ACDBASSOCNETWORK" "AcDbAssocNetwork" nil 1025)
+    ("ACDBASSOCACTION" "AcDbAssocAction" nil 1025)
+    ("ACDBASSOCDEPENDENCY" "AcDbAssocDependency" nil 1025)
+    ("ACDBASSOCGEOMDEPENDENCY" "AcDbAssocGeomDependency" nil 1025)
+    ("ACDBASSOCEDGEACTIONPARAM" "AcDbAssocEdgeActionParam" nil 1025)
+    ("AcDbCenterMarkActionBody" "AcDbCenterMarkActionBody" "AcDbSmartCenter" 1153)
+    ("AcDbCenterLineActionBody" "AcDbCenterLineActionBody" "AcDbSmartCenter" 1153)
+    ("ARC_DIMENSION" "AcDbArcDimension" nil 1025 t)
+    ("CELLSTYLEMAP" "AcDbCellStyleMap" nil 1152)
+    ("DICTIONARYVAR" "AcDbDictionaryVar" nil 0)
+    ("DIMASSOC" "AcDbDimAssoc"
+     "\"AcDbDimAssoc|Product Desc:     AcDim ARX App For Dimension|Company:          Autodesk, Inc.|WEB Address:      www.autodesk.com\""
+     0)
+    ("DGNDEFINITION" "AcDbDgnDefinition" nil 1153)
+    ("DGNUNDERLAY" "AcDbDgnReference" nil 1153 t)
+    ("DWFDEFINITION" "AcDbDwfDefinition" nil 1153)
+    ("DWFUNDERLAY" "AcDbDwfReference" nil 1153 t)
+    ("FIELD" "AcDbField" nil 1152)
+    ("FIELDLIST" "AcDbFieldList" nil 1152)
+    ("HELIX" "AcDbHelix" nil 4095 t)
+    ("IMAGE" "AcDbRasterImage" "ISM" 2175 t)
+    ("IMAGEDEF" "AcDbRasterImageDef" "ISM" 0)
+    ("IMAGEDEF_REACTOR" "AcDbRasterImageDefReactor" "ISM" 1)
+    ("LARGE_RADIAL_DIMENSION" "AcDbRadialDimensionLarge" nil 1025 t)
+    ("LIGHT" "AcDbLight" "SCENEOE" 1153 t)
+    ("MATERIAL" "AcDbMaterial" nil 1153)
+    ("MENTALRAYRENDERSETTINGS" "AcDbMentalRayRenderSettings" "SCENEOE" 1024)
+    ("MESH" "AcDbSubDMesh" nil 0 t)
+    ("MLEADERSTYLE" "AcDbMLeaderStyle" "ACDB_MLEADERSTYLE_CLASS" 4095)
+    ("MULTILEADER" "AcDbMLeader" "ACDB_MLEADER_CLASS" 1025 t)
+    ("PDFDEFINITION" "AcDbPdfDefinition" nil 1153)
+    ("PDFUNDERLAY" "AcDbPdfReference" nil 1153 t)
+    ("RASTERVARIABLES" "AcDbRasterVariables" "ISM" 0)
+    ("SCALE" "AcDbScale" nil 1153)
+    ("SECTIONOBJECT" "AcDbSection" nil 1025 t)
+    ("SECTION_MANAGER" "AcDbSectionManager" nil 1024)
+    ("SECTION_SETTINGS" "AcDbSectionSettings" nil 1024)
+    ("SORTENTSTABLE" "AcDbSortentsTable" nil 0)
+    ("SPATIAL_FILTER" "AcDbSpatialFilter" nil 0)
+    ("SUN" "AcDbSun" "SCENEOE" 1153)
+    ("TABLECONTENT" "AcDbTableContent" nil 1152)
+    ("TABLEGEOMETRY" "AcDbTableGeometry" nil 1152)
+    ("TABLESTYLE" "AcDbTableStyle" nil 4095)
+    ("VISUALSTYLE" "AcDbVisualStyle" nil 4095)
+    ("WIPEOUT" "AcDbWipeout" "WipeOut" 127 t)
+    ("WIPEOUTVARIABLES" "AcDbWipeoutVariables" "WipeOut" 0))
+  "(TYPE CLASS APPLICATION FLAGS GRAPHICAL): APPLICATION is NIL for ObjectDBX Classes.")
+
+(defun %dxf-class (data)
+  "The entry like those of *DXF-CLASSES* for an object of DATA, or NIL."
+  (let ((type (cdr (assoc 0 data))))
+    (and (stringp type)
+         (or (assoc type *dxf-classes* :test #'string-equal)
+             (let ((context (assoc type *dxf-context-classes* :test #'string-equal)))
+               (and context
+                    (list (first context) (second context) nil
+                          (if (equal "BREAKDATA" (first context)) 1024 1153))))))))
+
+(defun dxf-missing-classes (drawing)
+  "The CLASS objects of the types that DRAWING has objects of, and not the CLASS."
+  (let ((counts '()))
+    (map-entities (lambda (entity)
+                    (let ((class (%dxf-class (entity-handle-data entity))))
+                      (when (and class (not (left-out-p (entity-handle-id entity))))
+                        (let ((count (assoc (first class) counts :key #'first :test #'string=)))
+                          (if count
+                              (incf (cdr count))
+                              (push (cons class 1) counts))))))
+                  drawing)
+    ;; the dictionary of plot styles that the writer adds (DXF-FIND-LINKS)
+    (when (and *dxf-links* (dxf-links-plot-styles *dxf-links*)
+               (not (assoc "ACDBDICTIONARYWDFLT" counts :key #'first :test #'string=)))
+      (setf counts (append counts (list (cons (assoc "ACDBDICTIONARYWDFLT" *dxf-classes* :test #'string=) 1)))))
+    (loop for ((type class application flags graphical) . count) in (reverse counts)
+          unless (find type (drawing-classes drawing)
+                       :key (lambda (object) (cdr (assoc 1 object))) :test #'equalp)
+            collect (list (cons 0 "CLASS") (cons 1 type) (cons 2 class)
+                          (cons 3 (or application "ObjectDBX Classes")) (cons 90 flags) (cons 91 count)
+                          (cons 280 0) (cons 281 (if graphical 1 0))))))
+
+(defun %class-for-file (class)
+  "The groups of a CLASS as the file that is written has them: the number of its objects came with the format of 2004. AutoCAD
+refuses an older file that has it, and a newer one that does not."
+  (when (member (cdr (assoc 1 class)) '("DATATABLE" "ACDBDATATABLE") :test #'equal)
+    (setf class (data-table-for-format class (%dxf-acadver-string *dxf-output-version*))))
+  (cond ((string< (%dxf-acadver-string *dxf-output-version*) "AC1018") (remove 91 class :key #'car))
+        ((or (assoc 91 class) (not (assoc 90 class))) class)
+        (t (loop for pair in class
+                 collect pair
+                 when (eql 90 (car pair)) collect (cons 91 0)))))
 
 (defun dxf-degrees->radians (degrees)
   (* (coerce degrees 'double-float) (/ pi 180d0)))
@@ -342,19 +566,132 @@ without 50 gets the rotation of its 11 direction; the XData groups are
 folded into the trailing (-3 ...) cell (DXF-FOLD-XDATA) -- after the
 angle conversion, whose scan stops at the first 1001."
   (dxf-fold-xdata
-   (let ((data (dxf-convert-entity-angles data #'dxf-degrees->radians)))
+   (let ((data (%dxf-context-points (dxf-convert-entity-angles (groups-as-now data) #'dxf-degrees->radians)
+                                    (lambda (point) (if (cddr point) point (append point (list 0.0d0)))))))
      (if (and (%mtext-p data) (not (assoc 50 data)))
          (let ((angle (%mtext-direction-angle data)))
            (if angle (append data (list (cons 50 angle))) data))
          data))))
 
+;;; ENTGET of a MATERIAL shows more on BricsCAD than a file has: V26 writes only the groups that say something else
+;;; than usual, and does not open a drawing whose materials have them all (2026-12-24). The materials of AutoCAD, with
+;;; the matrices 43 of their maps, are the same in both.
+
+(defparameter *dxf-usual-material-groups*
+  '((2 "") (70 0) (40 1) (71 0) (41 1) (42 1) (3 "") (73 1) (74 1 1) (75 1) (44 1/2) (76 0) (45 1) (46 1) (77 1) (4 "")
+    (78 1) (79 1 1) (170 1) (48 1) (171 1) (6 "") (172 1) (173 1 1) (174 1) (140 1) (141 1) (175 1) (7 "") (176 1)
+    (177 1 1) (178 1) (143 1) (179 1) (8 "") (270 1 0) (271 1 1) (272 1 3) (145 1) (146 1) (273 0 3) (9 "") (274 1)
+    (275 1 1) (276 1) (148 0) (149 0) (468 0) (93 0) (282 0) (291 0) (460 100) (461 100) (462 100) (463 100) (290 1)
+    (464 0) (293 0))
+  "The groups that a BricsCAD file leaves out, each with its values in the order in which it comes.")
+
+(defparameter *dxf-usual-dimension-groups*
+  '((210 (0 0 1)) (12 (0 0 0)) (1 "") (72 1) (41 1) (52 0) (53 0) (54 0) (51 0) (15 (0 0 0)) (16 (0 0 0)) (40 0) (50 0))
+  "The groups with these values that the files of both products leave out of a dimension. With them, libredwg writes no
+DWG (2026-12-24).")
+
+(defun %dxf-same-value-p (value usual)
+  (if (consp usual)
+      (and (consp value) (= (length value) (length usual)) (every #'%dxf-same-value-p value usual))
+      (if (realp usual) (and (realp value) (= value usual)) (equal value usual))))
+
+(defun %dxf-view-style-pointers (data)
+  "DATA, with the null pointers of the first part of a detail or section view style, which the
+ENTGET of BricsCAD leaves out: AutoCAD 2022 refuses every file without them."
+  (let* ((missing (cond ((equalp "ACDBDETAILVIEWSTYLE" (cdr (assoc 0 data))) 1)
+                        ((equalp "ACDBSECTIONVIEWSTYLE" (cdr (assoc 0 data))) 2)))
+         ;; 71 = 1, then the style, the colour and the height of the identifier's text
+         (part (and missing (member '(71 . 1) data :test #'equal)))
+         (place (and part (nthcdr 4 part))))
+    (if (and place
+             (equal '(71 340 62 40 62) (mapcar #'car (subseq part 0 (min 5 (length part))))))
+        (append (ldiff data place) (make-list missing :initial-element (cons 340 "0")) place)
+        data)))
+
+(defun %dxf-without-usual-groups (data)
+  "DATA for a file: a dimension without its *DXF-USUAL-DIMENSION-GROUPS*, a TOLERANCE without the normal (0 0 1). What
+is in the other classes of an ARC_DIMENSION stays, but for what is after its 17: the ENTGET of AutoCAD shows an 18, a 42
+and a 50 there, and AutoCAD 2022 refuses a file that has them."
+  (let* ((type (cdr (assoc 0 data)))
+         (last (and (equalp type "ARC_DIMENSION")
+                    (rest (member 17 (member '(100 . "AcDbArcDimension") data :test #'equal)
+                                  :key (lambda (pair) (and (consp pair) (car pair)))))))
+         (data (if last
+                   (append (ldiff data last)
+                           (remove-if (lambda (pair) (and (consp pair) (member (car pair) '(18 42 50)))) last))
+                   data))
+         (usual (cond ((equalp type "DIMENSION")
+                       (if (intersection '((100 . "AcDbRadialDimension") (100 . "AcDbDiametricDimension")) data
+                                         :test #'equal)
+                           (list* '(13 (0 0 0)) '(14 (0 0 0)) *dxf-usual-dimension-groups*)
+                           *dxf-usual-dimension-groups*))
+                      ((member type '("TOLERANCE" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION") :test #'equalp)
+                       '((210 (0 0 1)))))))
+    (if usual
+        (remove-if (lambda (pair)
+                     (let ((entry (and (consp pair) (assoc (car pair) usual))))
+                       (and entry (%dxf-same-value-p (cdr pair) (second entry)))))
+                   data)
+        data)))
+
+(defun %dxf-material-for-file (data)
+  (if (or (not (equalp "MATERIAL" (cdr (assoc 0 data)))) (assoc 43 data))
+      data
+      (let ((usual (mapcar #'copy-list *dxf-usual-material-groups*)))
+        (remove-if (lambda (pair)
+                     (let ((entry (and (consp pair) (assoc (car pair) usual))))
+                       (and entry (rest entry) (%dxf-same-value-p (cdr pair) (pop (rest entry))))))
+                   data))))
+
+(defun mtext-parts (text)
+  "TEXT, that of an MTEXT, in the parts of a list or a file: 250 characters each, and what is left, never empty."
+  (loop for start from 0 by 250
+        collect (subseq text start (min (length text) (+ start 250)))
+        while (< (+ start 250) (length text))))
+
+(defun with-one-text (data)
+  "The groups DATA of an MTEXT with its text, the groups 3 and 1 in their order, in one group 1; others as they are."
+  (flet ((part-p (pair) (and (consp pair) (member (car pair) '(1 3)) (stringp (cdr pair)))))
+    (let ((parts (and (%mtext-p data) (remove-if-not #'part-p data))))
+      (if (or (null parts) (and (null (rest parts)) (eql 1 (car (first parts)))))
+          data
+          (loop with one = (cons 1 (format nil "~{~A~}" (mapcar #'cdr parts)))
+                for pair in data
+                if (not (part-p pair)) collect pair
+                else if one collect (shiftf one nil))))))
+
+(defun with-text-parts (data)
+  "The groups DATA of an MTEXT with a long text in groups 3 and, the last part, 1."
+  (if (not (%mtext-p data))
+      data
+      (loop for pair in data
+            if (and (consp pair) (eql 1 (car pair)) (stringp (cdr pair)) (< 250 (length (cdr pair))))
+              append (loop for (part . more) on (mtext-parts (cdr pair))
+                           collect (cons (if more 3 1) part))
+            else collect pair)))
+
+;;; AutoCAD 2022 refuses the file when the loops of a hatch come from a point (4 in a 92) and no group 47 follows.
+(defun %with-hatch-pixel (data)
+  "The groups DATA of an entity, with the size of a pixel (47) that a hatch made from a point must have."
+  (flet ((code (pair) (and (consp pair) (car pair))))
+    (if (and (equal "HATCH" (cdr (assoc 0 data)))
+             (notany (lambda (pair) (eql 47 (code pair))) data)
+             (some (lambda (pair) (and (eql 92 (code pair)) (integerp (cdr pair)) (logtest 4 (cdr pair)))) data))
+        (loop for pair in data
+              when (eql 98 (code pair)) collect (cons 47 0.0d0)
+              collect pair)
+        data)))
+
 (defun dxf-entity-for-file (data)
   "Entity DATA in entget units -> DXF file units (degrees); an MTEXT that
 has an 11 direction is written without its 50."
-  (let ((data (dxf-convert-entity-angles data #'dxf-radians->degrees)))
+  (let ((data (%dxf-context-points (dxf-convert-entity-angles (%dxf-without-usual-groups (%dxf-material-for-file (%dxf-view-style-pointers (%acis-for-file (with-text-parts data)))))
+                                                               #'dxf-radians->degrees)
+                                   (lambda (point) (list (first point) (second point))))))
+    (when *dxf-output-version* (setf data (groups-for-format data (%dxf-acadver-string *dxf-output-version*))))
     (if (and (%mtext-p data) (assoc 11 data))
         (remove 50 data :key (lambda (p) (and (consp p) (car p))))
-        data)))
+        (%with-hatch-pixel data))))
 
 ;;; --- Reader: section splitting ----------------------------------
 
@@ -409,6 +746,35 @@ first starter are dropped."
                  (incf i)))
     (nreverse sections)))
 
+(defparameter *drawing-property-names*
+  '("TITLE" "SUBJECT" "AUTHOR" "KEYWORDS" "COMMENTS" "LASTSAVEDBY" "REVISIONNUMBER")
+  "The properties of a drawing that the header of a DXF file has, in the order of the CADs. They are not system
+variables.")
+
+(defun drawing-property (drawing name)
+  "The property NAME of DRAWING, a string, empty when it has none."
+  (or (cdr (assoc name (drawing-properties drawing) :test #'string-equal)) ""))
+
+(defun (setf drawing-property) (value drawing name)
+  (setf (drawing-properties drawing)
+        (append (remove name (drawing-properties drawing) :key #'car :test #'string-equal)
+                (and (string/= "" value) (list (cons (string-upcase name) value)))))
+  value)
+
+(defun %load-drawing-property (drawing name value)
+  "Take VALUE when the header variable NAME is one of the properties of DRAWING; else NIL."
+  (cond ((member name *drawing-property-names* :test #'string-equal)
+         (setf (drawing-property drawing name) (if (stringp value) value ""))
+         t)
+        ((string-equal name "CUSTOMPROPERTYTAG")
+         (setf (drawing-custom-properties drawing)
+               (append (drawing-custom-properties drawing) (list (list value ""))))
+         t)
+        ((string-equal name "CUSTOMPROPERTY")
+         (let ((entry (first (last (drawing-custom-properties drawing)))))
+           (when entry (setf (second entry) value)))
+         t)))
+
 (defun dxf-load-header (drawing body)
   "Populate DRAWING's header variables (and handle-seed) from a
 HEADER section body: a sequence of (9 . \"$NAME\") followed by the
@@ -419,7 +785,15 @@ variable's value group(s)."
              (value-pair (second group)))
         (when value-pair
           (let* ((code (car value-pair))
-                 (value (cdr value-pair)))
+                 (raw (cdr value-pair))
+                 ;; DXF-HEADER-PAIR does the contrary
+                 (value (cond ((and (eql code 50) (realp raw)) (dxf-degrees->radians raw))
+                              ((and (eql code 62) (integerp raw))
+                               (case raw
+                                 (256 "BYLAYER")
+                                 (0 "BYBLOCK")
+                                 (t (princ-to-string raw))))
+                              (t raw))))
             (cond
               ((string-equal name "HANDSEED")
                (setf (drawing-handle-seed drawing)
@@ -427,10 +801,14 @@ variable's value group(s)."
               ((string-equal name "ACADVER")
                (setf (drawing-version drawing)
                      (intern (string-upcase value) "KEYWORD")))
+              ((%load-drawing-property drawing name value))
               (t
+               (when (string-equal name "DWGCODEPAGE") 
+                 (setf value (if (code-page-p value) (string-upcase value) +default-code-page+)
+                       (drawing-codepage drawing) value))
                (ensure-drawing-variable
                 drawing name
-                :kind (case (dxf-code-type code)
+                :kind (case (if (stringp value) :string (dxf-code-type code))
                         (:string (if (consp value) :point :string))
                         (:integer :integer)
                         (:double (if (consp value) :point :real)))
@@ -468,7 +846,26 @@ run inside a block) to DRAWING, owned by BLOCK (NIL = model space)."
     (let ((handle-pair (find 5 entity :key #'car)))
       (add-entity drawing (dxf-entity-from-file entity)
                   :handle (and handle-pair (cdr handle-pair))
-                  :block block))))
+                  :block (or block (%paper-space-of drawing entity))))))
+
+(defun %owner-of (groups)
+  "The group 330 of GROUPS, of a file, that says the owner: not one of those in braces, as the reactors are, nor of a class."
+  (let ((bracep nil))
+    (loop for (code . value) in groups
+          do (case code
+               (102 (setf bracep (and (stringp value) (string= "{" value :end2 (min 1 (length value))))))
+               (100 (return nil))
+               (330 (unless bracep (return value)))))))
+
+(defun %paper-space-of (drawing groups)
+  "The paper space that has the entity GROUPS of the ENTITIES section, NIL for the model: its 67 says so. The files of
+release 12 have no owners, and that of a vertex or of an attribute is its polyline or its insert."
+  (when (eql 1 (cdr (assoc 67 groups)))
+    (let* ((owner (%owner-of groups)) (record (and (stringp owner) (find-table-record-by-handle drawing owner))))
+      (if (and record (eq :block-record (symbol-table-record-kind record))
+               (not (string-equal "*Model_Space" (symbol-table-record-name record))))
+          (symbol-table-record-name record)
+          "*Paper_Space"))))
 
 (defun dxf-load-blocks (drawing body)
   "Load BLOCK definitions. The BLOCKS body is a flat run of 0-started
@@ -482,7 +879,14 @@ the entities are added with their :block owner set."
         (cond
           ((string-equal tag "BLOCK")
            (let ((name (cdr (find 2 group :key #'car))))
-             (setf current-block name)
+             ;; as release 12 calls them
+             (setf name (cond ((equalp name "$MODEL_SPACE") "*Model_Space") ((equalp name "$PAPER_SPACE") "*Paper_Space") (t name))
+                   group (loop for pair in group
+                               collect (if (and (member (car pair) '(2 3)) (stringp name) (stringp (cdr pair))
+                                                (string= "$" (cdr pair) :end2 (min 1 (length (cdr pair)))) (char= #\* (char name 0)))
+                                           (cons (car pair) name)
+                                           pair))
+                   current-block name)
              (when name (add-block drawing name (dxf-fold-xdata group)))))
           ((string-equal tag "ENDBLK")
            (setf current-block nil))
@@ -560,10 +964,18 @@ whatever tokeniser (ASCII or binary) produced them."
         (sections (dxf-section-bodies typed-pairs)))
     (flet ((section (name) (cdr (assoc name sections :test #'string-equal))))
       (let ((b (section "HEADER")))   (when b (dxf-load-header   drawing b)))
+      (setf (drawing-classes drawing) (dxf-split-objects (section "CLASSES") '(0)))
       (let ((b (section "TABLES")))   (when b (dxf-load-tables   drawing b)))
       (let ((b (section "BLOCKS")))   (when b (dxf-load-blocks   drawing b)))
       (let ((b (section "ENTITIES"))) (when b (dxf-load-entities drawing b)))
-      (let ((b (section "OBJECTS")))  (when b (dxf-load-objects  drawing b))))
+      (let ((b (section "OBJECTS")))  (when b (dxf-load-objects  drawing b)))
+      (%load-acis-data drawing (section "ACDSDATA"))
+      (map-entities (lambda (entity)
+                      (case (entity-handle-kind entity)
+                        (:mtext (setf (entity-handle-data entity) (with-one-text (entity-handle-data entity))))
+                        (:viewport (setf (entity-handle-data entity)
+                                         (funcall '%viewport-from-view drawing (entity-handle-data entity))))))
+                    drawing))
     drawing))
 
 (defun dxf-read-drawing-from-stream (stream)
@@ -589,14 +1001,19 @@ whatever tokeniser (ASCII or binary) produced them."
   "Print a double in DXF's plain decimal style (fixed-point, no
 exponent marker)."
   (let ((*read-default-float-format* 'double-float))
-    (format nil "~F" (coerce x 'double-float))))
+    (if (and (realp x) (>= (abs x) 1d16))
+        ;; as the products write it; ~F would give all the digits
+        (loop for exponent from 16
+              for digits = (coerce (/ (rational x) (expt 10 exponent)) 'double-float)
+              when (< (abs digits) 10)
+                return (format nil "~,15FE+~2,'0D" digits exponent))
+        (format nil "~F" (coerce x 'double-float)))))
 
 (defun dxf-ascii-emit-pair (stream code value)
   (format stream "~D~%" code)
   (ecase (dxf-code-type code)
-    (:string  (format stream "~A~%" (if *dxf-unicode-escapes*
-                                        (%dxf-escape-string (princ-to-string value))
-                                        value)))
+    (:string  (let ((text (dxf-text-for-file (princ-to-string value))))
+                (format stream "~A~%" (if *dxf-output-page* (encode-code-page text *dxf-output-page*) text))))
     (:integer (format stream "~D~%" value))
     (:double  (format stream "~A~%" (dxf-format-double value)))))
 
@@ -611,11 +1028,50 @@ group codes."
               do (dxf-emit sub (coerce component 'double-float)))
         (dxf-emit code value))))
 
+(defvar *dxf-defaults-written* nil
+  "True for a file that libredwg reads: it takes 0 for most of the groups that a DXF file may leave out, where a CAD takes the
+default, so that these are written.")
+
+(defparameter *dxf-defaults*
+  '(("DIMSTYLE" "AC1012"
+     (40 . 1d0) (41 . 0.18d0) (42 . 0.0625d0) (43 . 0.38d0) (44 . 0.18d0) (140 . 0.18d0) (141 . 0.09d0) (143 . 25.4d0) (144 . 1d0)
+     (146 . 1d0) (147 . 0.09d0) (73 . 1) (74 . 1) (171 . 2) (271 . 4) (272 . 4) (273 . 2) (274 . 2) (283 . 1))
+    ("DIMSTYLE" "AC1015" (277 . 2) (278 . 46) (289 . 3) (371 . -2) (372 . -2))
+    ("DIMSTYLE" "AC1021" (49 . 1d0) (50 . 45d0))
+    ("VPORT" "AC1015" (110 0d0 0d0 0d0) (111 1d0 0d0 0d0) (112 0d0 1d0 0d0))
+    ("VIEWPORT" "AC1015" (110 0d0 0d0 0d0) (111 1d0 0d0 0d0) (112 0d0 1d0 0d0))
+    ("MTEXT" "AC1012" (71 . 1) (72 . 1)))
+  "The groups with a default that is not 0 and what they are then: the kind, the first format that has them, and they.")
+
+(defun %attribute-for-file (data)
+  "The groups DATA of an attribute as in a file, which has several lines from the format of 2018 on; an older one has their
+text in one line, where the products write an attribute for each line."
+  (multiple-value-bind (own lines) (attribute-parts data)
+    (cond ((null lines) data)
+          ((string< (%dxf-acadver-string (or *dxf-output-version* :ac1032)) "AC1032")
+           (substitute (cons 1 (plain-mtext (or (cdr (assoc 1 (member 101 lines :key #'%dxf-code))) ""))) 1 own :key #'%dxf-code))
+          (t (let ((unwritten (if *dxf-defaults-written* '(50) '(42 43 50))))
+               (joined-attribute own (remove-if (lambda (pair) (or (member (%dxf-code pair) unwritten) (equal pair '(75 . 0)))) lines)))))))
+
+(defun %with-dxf-defaults (pairs)
+  "PAIRS with the groups of *DXF-DEFAULTS* that they lack, behind the last subclass marker before any embedded object."
+  (let* ((kind (cdr (find-if (lambda (pair) (and (consp pair) (eql 0 (car pair)))) pairs)))
+         (version (%dxf-acadver-string *dxf-output-version*))
+         (own (subseq pairs 0 (position-if (lambda (pair) (and (consp pair) (eql 101 (car pair)))) pairs)))
+         (more (loop for (name since . groups) in *dxf-defaults*
+                     when (and (equal name kind) (string<= since version))
+                       append (remove-if (lambda (group) (find-if (lambda (pair) (and (consp pair) (eql (car group) (car pair)))) own))
+                                         groups)))
+         (at (and more (position-if (lambda (pair) (and (consp pair) (eql 100 (car pair)))) own :from-end t))))
+    (cond ((null more) pairs)
+          (at (append (subseq pairs 0 (1+ at)) more (subseq pairs (1+ at))))
+          (t (append pairs more)))))
+
 (defun dxf-write-object (pairs)
   "Emit one object's PAIRS; its (-3 ...) XData cell, wherever the pairs
 come from (entity, table record, block header, object), is written as
 the file's flat 1001 run (DXF-EXPAND-XDATA)."
-  (dolist (pair (dxf-expand-xdata pairs))
+  (dolist (pair (dxf-expand-xdata (if *dxf-defaults-written* (%with-dxf-defaults pairs) pairs)))
     (when (consp pair) (dxf-write-data-pair pair))))
 
 (defun dxf-write-section (name body-thunk)
@@ -623,22 +1079,6 @@ the file's flat 1001 run (DXF-EXPAND-XDATA)."
   (dxf-emit 2 name)
   (funcall body-thunk)
   (dxf-emit 0 "ENDSEC"))
-
-(defun dxf-integer-group-code (value)
-  "70 for an integer that FITS a DXF 16-bit group, 90 otherwise.
-Group 70 is a signed 16-bit int (-32768..32767); 90 is the 32-bit one.
-A sysvar can exceed the smaller range -- CMPDIFFLIMIT is 10000000 by
-default -- and emitting it as 70 produces a header a reader cannot take:
-libredwg refused the whole file with DWG_ERR_IOERROR, which is why an
-ActiveX SaveAs to .dwg failed from a clautolisp session while the same
-drawing read from a DWG round-tripped. See
-dwg-write-rejects-a-drawing-built-in-memory."
-  (if (typep value '(signed-byte 16)) 70 90))
-
-(defvar *dxf-output-version* nil
-  "The DXF $ACADVER version (a keyword such as :ac1032 for DWG 2018) the
-writer emits. Bound by DXF-WRITE-DRAWING / -BINARY-DRAWING from their VERSION
-argument; NIL falls back to the drawing's own version, then the R2013 default.")
 
 (defparameter +dxf-acadver-versions+
   '(:ac1004 :ac1006 :ac1009 :ac1012 :ac1014 :ac1015 :ac1018 :ac1021 :ac1024
@@ -655,354 +1095,231 @@ string used as-is (upcased), or the R2013 default (\"AC1027\") otherwise."
     ((stringp version) (string-upcase version))
     (t "AC1027")))
 
-;;; Generated from AutoCAD 2018 example_2018.dxf HEADER section (libredwg
-;;; test-data); the DXF-reference group code each header variable is
-;;; written under. Regenerate with the extractor in
-;;; deferred-dxf-header-group-codes.issue. 251 variables.
-(defparameter *dxf-header-variable-codes*
-  (let ((h (make-hash-table :test 'equalp)))
-    (setf (gethash "3DDWFPREC" h) 40)
-    (setf (gethash "ACADMAINTVER" h) 90)
-    (setf (gethash "ANGBASE" h) 50)
-    (setf (gethash "ANGDIR" h) 70)
-    (setf (gethash "ATTMODE" h) 70)
-    (setf (gethash "AUNITS" h) 70)
-    (setf (gethash "AUPREC" h) 70)
-    (setf (gethash "CAMERADISPLAY" h) 290)
-    (setf (gethash "CAMERAHEIGHT" h) 40)
-    (setf (gethash "CECOLOR" h) 62)
-    (setf (gethash "CELTSCALE" h) 40)
-    (setf (gethash "CELTYPE" h) 6)
-    (setf (gethash "CELWEIGHT" h) 370)
-    (setf (gethash "CEPSNTYPE" h) 380)
-    (setf (gethash "CHAMFERA" h) 40)
-    (setf (gethash "CHAMFERB" h) 40)
-    (setf (gethash "CHAMFERC" h) 40)
-    (setf (gethash "CHAMFERD" h) 40)
-    (setf (gethash "CLAYER" h) 8)
-    (setf (gethash "CMATERIAL" h) 347)
-    (setf (gethash "CMLJUST" h) 70)
-    (setf (gethash "CMLSCALE" h) 40)
-    (setf (gethash "CMLSTYLE" h) 2)
-    (setf (gethash "CSHADOW" h) 280)
-    (setf (gethash "DGNFRAME" h) 280)
-    (setf (gethash "DIMADEC" h) 70)
-    (setf (gethash "DIMALT" h) 70)
-    (setf (gethash "DIMALTD" h) 70)
-    (setf (gethash "DIMALTF" h) 40)
-    (setf (gethash "DIMALTRND" h) 40)
-    (setf (gethash "DIMALTTD" h) 70)
-    (setf (gethash "DIMALTTZ" h) 70)
-    (setf (gethash "DIMALTU" h) 70)
-    (setf (gethash "DIMALTZ" h) 70)
-    (setf (gethash "DIMAPOST" h) 1)
-    (setf (gethash "DIMARCSYM" h) 70)
-    (setf (gethash "DIMASO" h) 70)
-    (setf (gethash "DIMASSOC" h) 280)
-    (setf (gethash "DIMASZ" h) 40)
-    (setf (gethash "DIMATFIT" h) 70)
-    (setf (gethash "DIMAUNIT" h) 70)
-    (setf (gethash "DIMAZIN" h) 70)
-    (setf (gethash "DIMBLK" h) 1)
-    (setf (gethash "DIMBLK1" h) 1)
-    (setf (gethash "DIMBLK2" h) 1)
-    (setf (gethash "DIMCEN" h) 40)
-    (setf (gethash "DIMCLRD" h) 70)
-    (setf (gethash "DIMCLRE" h) 70)
-    (setf (gethash "DIMCLRT" h) 70)
-    (setf (gethash "DIMDEC" h) 70)
-    (setf (gethash "DIMDLE" h) 40)
-    (setf (gethash "DIMDLI" h) 40)
-    (setf (gethash "DIMDSEP" h) 70)
-    (setf (gethash "DIMEXE" h) 40)
-    (setf (gethash "DIMEXO" h) 40)
-    (setf (gethash "DIMFRAC" h) 70)
-    (setf (gethash "DIMFXL" h) 40)
-    (setf (gethash "DIMFXLON" h) 70)
-    (setf (gethash "DIMGAP" h) 40)
-    (setf (gethash "DIMJOGANG" h) 40)
-    (setf (gethash "DIMJUST" h) 70)
-    (setf (gethash "DIMLDRBLK" h) 1)
-    (setf (gethash "DIMLFAC" h) 40)
-    (setf (gethash "DIMLIM" h) 70)
-    (setf (gethash "DIMLTEX1" h) 6)
-    (setf (gethash "DIMLTEX2" h) 6)
-    (setf (gethash "DIMLTYPE" h) 6)
-    (setf (gethash "DIMLUNIT" h) 70)
-    (setf (gethash "DIMLWD" h) 70)
-    (setf (gethash "DIMLWE" h) 70)
-    (setf (gethash "DIMPOST" h) 1)
-    (setf (gethash "DIMRND" h) 40)
-    (setf (gethash "DIMSAH" h) 70)
-    (setf (gethash "DIMSCALE" h) 40)
-    (setf (gethash "DIMSD1" h) 70)
-    (setf (gethash "DIMSD2" h) 70)
-    (setf (gethash "DIMSE1" h) 70)
-    (setf (gethash "DIMSE2" h) 70)
-    (setf (gethash "DIMSHO" h) 70)
-    (setf (gethash "DIMSOXD" h) 70)
-    (setf (gethash "DIMSTYLE" h) 2)
-    (setf (gethash "DIMTAD" h) 70)
-    (setf (gethash "DIMTDEC" h) 70)
-    (setf (gethash "DIMTFAC" h) 40)
-    (setf (gethash "DIMTFILL" h) 70)
-    (setf (gethash "DIMTFILLCLR" h) 70)
-    (setf (gethash "DIMTIH" h) 70)
-    (setf (gethash "DIMTIX" h) 70)
-    (setf (gethash "DIMTM" h) 40)
-    (setf (gethash "DIMTMOVE" h) 70)
-    (setf (gethash "DIMTOFL" h) 70)
-    (setf (gethash "DIMTOH" h) 70)
-    (setf (gethash "DIMTOL" h) 70)
-    (setf (gethash "DIMTOLJ" h) 70)
-    (setf (gethash "DIMTP" h) 40)
-    (setf (gethash "DIMTSZ" h) 40)
-    (setf (gethash "DIMTVP" h) 40)
-    (setf (gethash "DIMTXSTY" h) 7)
-    (setf (gethash "DIMTXT" h) 40)
-    (setf (gethash "DIMTXTDIRECTION" h) 70)
-    (setf (gethash "DIMTZIN" h) 70)
-    (setf (gethash "DIMUPT" h) 70)
-    (setf (gethash "DIMZIN" h) 70)
-    (setf (gethash "DISPSILH" h) 70)
-    (setf (gethash "DWFFRAME" h) 280)
-    (setf (gethash "DWGCODEPAGE" h) 3)
-    (setf (gethash "ELEVATION" h) 40)
-    (setf (gethash "ENDCAPS" h) 280)
-    (setf (gethash "EXTMAX" h) 10)
-    (setf (gethash "EXTMIN" h) 10)
-    (setf (gethash "EXTNAMES" h) 290)
-    (setf (gethash "FILLETRAD" h) 40)
-    (setf (gethash "FILLMODE" h) 70)
-    (setf (gethash "FINGERPRINTGUID" h) 2)
-    (setf (gethash "HALOGAP" h) 280)
-    (setf (gethash "HIDETEXT" h) 280)
-    (setf (gethash "HYPERLINKBASE" h) 1)
-    (setf (gethash "INDEXCTL" h) 280)
-    (setf (gethash "INSBASE" h) 10)
-    (setf (gethash "INSUNITS" h) 70)
-    (setf (gethash "INTERFERECOLOR" h) 62)
-    (setf (gethash "INTERFEREOBJVS" h) 345)
-    (setf (gethash "INTERFEREVPVS" h) 346)
-    (setf (gethash "INTERSECTIONCOLOR" h) 70)
-    (setf (gethash "INTERSECTIONDISPLAY" h) 280)
-    (setf (gethash "JOINSTYLE" h) 280)
-    (setf (gethash "LASTSAVEDBY" h) 1)
-    (setf (gethash "LATITUDE" h) 40)
-    (setf (gethash "LENSLENGTH" h) 40)
-    (setf (gethash "LIGHTGLYPHDISPLAY" h) 280)
-    (setf (gethash "LIMCHECK" h) 70)
-    (setf (gethash "LIMMAX" h) 10)
-    (setf (gethash "LIMMIN" h) 10)
-    (setf (gethash "LOFTANG1" h) 40)
-    (setf (gethash "LOFTANG2" h) 40)
-    (setf (gethash "LOFTMAG1" h) 40)
-    (setf (gethash "LOFTMAG2" h) 40)
-    (setf (gethash "LOFTNORMALS" h) 280)
-    (setf (gethash "LOFTPARAM" h) 70)
-    (setf (gethash "LONGITUDE" h) 40)
-    (setf (gethash "LTSCALE" h) 40)
-    (setf (gethash "LUNITS" h) 70)
-    (setf (gethash "LUPREC" h) 70)
-    (setf (gethash "LWDISPLAY" h) 290)
-    (setf (gethash "MAXACTVP" h) 70)
-    (setf (gethash "MEASUREMENT" h) 70)
-    (setf (gethash "MENU" h) 1)
-    (setf (gethash "MIRRTEXT" h) 70)
-    (setf (gethash "NORTHDIRECTION" h) 40)
-    (setf (gethash "OBSCOLOR" h) 70)
-    (setf (gethash "OBSLTYPE" h) 280)
-    (setf (gethash "OLESTARTUP" h) 290)
-    (setf (gethash "ORTHOMODE" h) 70)
-    (setf (gethash "PDMODE" h) 70)
-    (setf (gethash "PDSIZE" h) 40)
-    (setf (gethash "PELEVATION" h) 40)
-    (setf (gethash "PEXTMAX" h) 10)
-    (setf (gethash "PEXTMIN" h) 10)
-    (setf (gethash "PINSBASE" h) 10)
-    (setf (gethash "PLIMCHECK" h) 70)
-    (setf (gethash "PLIMMAX" h) 10)
-    (setf (gethash "PLIMMIN" h) 10)
-    (setf (gethash "PLINEGEN" h) 70)
-    (setf (gethash "PLINEWID" h) 40)
-    (setf (gethash "PROJECTNAME" h) 1)
-    (setf (gethash "PROXYGRAPHICS" h) 70)
-    (setf (gethash "PSLTSCALE" h) 70)
-    (setf (gethash "PSOLHEIGHT" h) 40)
-    (setf (gethash "PSOLWIDTH" h) 40)
-    (setf (gethash "PSTYLEMODE" h) 290)
-    (setf (gethash "PSVPSCALE" h) 40)
-    (setf (gethash "PUCSBASE" h) 2)
-    (setf (gethash "PUCSNAME" h) 2)
-    (setf (gethash "PUCSORG" h) 10)
-    (setf (gethash "PUCSORGBACK" h) 10)
-    (setf (gethash "PUCSORGBOTTOM" h) 10)
-    (setf (gethash "PUCSORGFRONT" h) 10)
-    (setf (gethash "PUCSORGLEFT" h) 10)
-    (setf (gethash "PUCSORGRIGHT" h) 10)
-    (setf (gethash "PUCSORGTOP" h) 10)
-    (setf (gethash "PUCSORTHOREF" h) 2)
-    (setf (gethash "PUCSORTHOVIEW" h) 70)
-    (setf (gethash "PUCSXDIR" h) 10)
-    (setf (gethash "PUCSYDIR" h) 10)
-    (setf (gethash "QTEXTMODE" h) 70)
-    (setf (gethash "REALWORLDSCALE" h) 290)
-    (setf (gethash "REGENMODE" h) 70)
-    (setf (gethash "REQUIREDVERSIONS" h) 160)
-    (setf (gethash "SHADEDGE" h) 70)
-    (setf (gethash "SHADEDIF" h) 70)
-    (setf (gethash "SHADOWPLANELOCATION" h) 40)
-    (setf (gethash "SHOWHIST" h) 280)
-    (setf (gethash "SKETCHINC" h) 40)
-    (setf (gethash "SKPOLY" h) 70)
-    (setf (gethash "SOLIDHIST" h) 280)
-    (setf (gethash "SORTENTS" h) 280)
-    (setf (gethash "SPLFRAME" h) 70)
-    (setf (gethash "SPLINESEGS" h) 70)
-    (setf (gethash "SPLINETYPE" h) 70)
-    (setf (gethash "STEPSIZE" h) 40)
-    (setf (gethash "STEPSPERSEC" h) 40)
-    (setf (gethash "STYLESHEET" h) 1)
-    (setf (gethash "SURFTAB1" h) 70)
-    (setf (gethash "SURFTAB2" h) 70)
-    (setf (gethash "SURFTYPE" h) 70)
-    (setf (gethash "SURFU" h) 70)
-    (setf (gethash "SURFV" h) 70)
-    (setf (gethash "TDCREATE" h) 40)
-    (setf (gethash "TDINDWG" h) 40)
-    (setf (gethash "TDUCREATE" h) 40)
-    (setf (gethash "TDUPDATE" h) 40)
-    (setf (gethash "TDUSRTIMER" h) 40)
-    (setf (gethash "TDUUPDATE" h) 40)
-    (setf (gethash "TEXTSIZE" h) 40)
-    (setf (gethash "TEXTSTYLE" h) 7)
-    (setf (gethash "THICKNESS" h) 40)
-    (setf (gethash "TILEMODE" h) 70)
-    (setf (gethash "TILEMODELIGHTSYNCH" h) 280)
-    (setf (gethash "TIMEZONE" h) 70)
-    (setf (gethash "TRACEWID" h) 40)
-    (setf (gethash "TREEDEPTH" h) 70)
-    (setf (gethash "UCSBASE" h) 2)
-    (setf (gethash "UCSNAME" h) 2)
-    (setf (gethash "UCSORG" h) 10)
-    (setf (gethash "UCSORGBACK" h) 10)
-    (setf (gethash "UCSORGBOTTOM" h) 10)
-    (setf (gethash "UCSORGFRONT" h) 10)
-    (setf (gethash "UCSORGLEFT" h) 10)
-    (setf (gethash "UCSORGRIGHT" h) 10)
-    (setf (gethash "UCSORGTOP" h) 10)
-    (setf (gethash "UCSORTHOREF" h) 2)
-    (setf (gethash "UCSORTHOVIEW" h) 70)
-    (setf (gethash "UCSXDIR" h) 10)
-    (setf (gethash "UCSYDIR" h) 10)
-    (setf (gethash "UNITMODE" h) 70)
-    (setf (gethash "USERI1" h) 70)
-    (setf (gethash "USERI2" h) 70)
-    (setf (gethash "USERI3" h) 70)
-    (setf (gethash "USERI4" h) 70)
-    (setf (gethash "USERI5" h) 70)
-    (setf (gethash "USERR1" h) 40)
-    (setf (gethash "USERR2" h) 40)
-    (setf (gethash "USERR3" h) 40)
-    (setf (gethash "USERR4" h) 40)
-    (setf (gethash "USERR5" h) 40)
-    (setf (gethash "USRTIMER" h) 70)
-    (setf (gethash "VERSIONGUID" h) 2)
-    (setf (gethash "VISRETAIN" h) 70)
-    (setf (gethash "WORLDVIEW" h) 70)
-    (setf (gethash "XCLIPFRAME" h) 280)
-    (setf (gethash "XEDIT" h) 290)
-    h)
-  "NAME (upcased) -> the DXF group code AutoCAD writes that header variable
-under. Consulted by DXF-HEADER-VALUE-CODE; a variable absent here falls back
-to the kind-based default.")
+(defparameter *dxf-header-variables*
+  '((90 "ACADMAINTVER")
+    (3 "DWGCODEPAGE")
+    (1 "DIMBLK" "DIMPOST" "DIMAPOST" "DIMBLK1" "DIMBLK2" "DIMLDRBLK" "MENU"
+     "HYPERLINKBASE" "STYLESHEET" "PROJECTNAME")
+    (160 "REQUIREDVERSIONS")
+    ((10 3) "INSBASE" "EXTMIN" "EXTMAX" "UCSORG" "UCSXDIR" "UCSYDIR" "UCSORGTOP"
+     "UCSORGBOTTOM" "UCSORGLEFT" "UCSORGRIGHT" "UCSORGFRONT" "UCSORGBACK" "PUCSORG"
+     "PUCSXDIR" "PUCSYDIR" "PUCSORGTOP" "PUCSORGBOTTOM" "PUCSORGLEFT" "PUCSORGRIGHT"
+     "PUCSORGFRONT" "PUCSORGBACK" "PINSBASE" "PEXTMIN" "PEXTMAX")
+    ((10 2) "LIMMIN" "LIMMAX" "PLIMMIN" "PLIMMAX")
+    (70 "ORTHOMODE" "REGENMODE" "FILLMODE" "QTEXTMODE" "MIRRTEXT" "ATTMODE" "DISPSILH"
+     "DIMTOL" "DIMLIM" "DIMTIH" "DIMTOH" "DIMSE1" "DIMSE2" "DIMTAD" "DIMZIN" "DIMASO"
+     "DIMSHO" "DIMALT" "DIMALTD" "DIMTOFL" "DIMTIX" "DIMSOXD" "DIMSAH" "DIMCLRD"
+     "DIMCLRE" "DIMCLRT" "DIMJUST" "DIMSD1" "DIMSD2" "DIMTOLJ" "DIMTZIN" "DIMALTZ"
+     "DIMALTTZ" "DIMUPT" "DIMDEC" "DIMTDEC" "DIMALTU" "DIMALTTD" "DIMAUNIT" "DIMADEC"
+     "DIMAZIN" "DIMDSEP" "DIMATFIT" "DIMFRAC" "DIMLUNIT" "DIMLWD" "DIMLWE" "DIMTMOVE"
+     "DIMFXLON" "DIMTFILL" "DIMTFILLCLR" "DIMARCSYM" "DIMTXTDIRECTION" "LUNITS" "LUPREC"
+     "AUNITS" "AUPREC" "LIMCHECK" "SKPOLY" "USRTIMER" "ANGDIR" "PDMODE" "SPLFRAME"
+     "SPLINETYPE" "SPLINESEGS" "SURFTAB1" "SURFTAB2" "SURFTYPE" "SURFU" "SURFV"
+     "UCSORTHOVIEW" "PUCSORTHOVIEW" "USERI1" "USERI2" "USERI3" "USERI4" "USERI5"
+     "WORLDVIEW" "SHADEDGE" "SHADEDIF" "TILEMODE" "MAXACTVP" "PLIMCHECK" "UNITMODE"
+     "VISRETAIN" "PLINEGEN" "PSLTSCALE" "TREEDEPTH" "CMLJUST" "PROXYGRAPHICS"
+     "MEASUREMENT" "INSUNITS" "OBSCOLOR" "INTERSECTIONCOLOR" "LOFTPARAM" "TIMEZONE")
+    (40 "LTSCALE" "TEXTSIZE" "TRACEWID" "CELTSCALE" "DIMSCALE" "DIMASZ" "DIMEXO" "DIMDLI"
+     "DIMRND" "DIMDLE" "DIMEXE" "DIMTP" "DIMTM" "DIMTXT" "DIMCEN" "DIMTSZ" "DIMALTF"
+     "DIMLFAC" "DIMTVP" "DIMTFAC" "DIMGAP" "DIMALTRND" "DIMFXL" "DIMJOGANG" "SKETCHINC"
+     "FILLETRAD" "ELEVATION" "PELEVATION" "THICKNESS" "CHAMFERA" "CHAMFERB" "CHAMFERC"
+     "CHAMFERD" "TDCREATE" "TDUCREATE" "TDUPDATE" "TDUUPDATE" "TDINDWG" "TDUSRTIMER"
+     "PDSIZE" "PLINEWID" "USERR1" "USERR2" "USERR3" "USERR4" "USERR5" "CMLSCALE"
+     "PSVPSCALE" "LENSLENGTH" "CAMERAHEIGHT" "STEPSPERSEC" "STEPSIZE" "3DDWFPREC"
+     "PSOLWIDTH" "PSOLHEIGHT" "LOFTANG1" "LOFTANG2" "LOFTMAG1" "LOFTMAG2" "LATITUDE"
+     "LONGITUDE" "NORTHDIRECTION" "SHADOWPLANELOCATION")
+    (7 "TEXTSTYLE" "DIMTXSTY")
+    (8 "CLAYER")
+    (6 "CELTYPE" "DIMLTYPE" "DIMLTEX1" "DIMLTEX2")
+    (62 "CECOLOR" "INTERFERECOLOR")
+    (2 "DIMSTYLE" "UCSBASE" "UCSNAME" "UCSORTHOREF" "PUCSBASE" "PUCSNAME" "PUCSORTHOREF"
+     "CMLSTYLE" "FINGERPRINTGUID" "VERSIONGUID")
+    (50 "ANGBASE")
+    (370 "CELWEIGHT")
+    (280 "ENDCAPS" "JOINSTYLE" "SORTENTS" "INDEXCTL" "HIDETEXT" "XCLIPFRAME" "HALOGAP"
+     "OBSLTYPE" "INTERSECTIONDISPLAY" "DIMASSOC" "LOFTNORMALS" "LIGHTGLYPHDISPLAY"
+     "TILEMODELIGHTSYNCH" "SOLIDHIST" "SHOWHIST" "DWFFRAME" "DGNFRAME" "CSHADOW")
+    (290 "LWDISPLAY" "XEDIT" "PSTYLEMODE" "EXTNAMES" "OLESTARTUP" "CAMERADISPLAY"
+     "REALWORLDSCALE")
+    (380 "CEPSNTYPE")
+    (347 "CMATERIAL")
+    (345 "INTERFEREOBJVS")
+    (346 "INTERFEREVPVS"))
+  "The variables of a DXF header, by their group code -- or (10 N), a point of N
+coordinates --, as AutoCAD 2022 and BricsCAD V26 write them.")
 
-(defun dxf-header-value-code (name kind value)
-  "Choose the DXF group code to carry header variable NAME of KIND. A variable
-listed in *DXF-HEADER-VARIABLE-CODES* uses the DXF-reference code AutoCAD writes
-(so a colour is 62, a name reference 2/6/7/8, an angle 50, a boolean/flag its own
-2xx/70 code, a handle 347, ...); any other variable falls back to the kind-based
-default. NAME may be NIL for a variable with no stable name."
-  (or (and name (gethash (string name) *dxf-header-variable-codes*))
-      (case kind
-        (:string 1)
-        (:integer (dxf-integer-group-code value))
-        (:short (dxf-integer-group-code value))
-        (:real 40)
-        (:point 10)
-        (t (cond ((consp value) 10)
-                 ((integerp value) (dxf-integer-group-code value))
-                 ((stringp value) 1)
-                 (t 40))))))
+(defvar *dxf-header-codes*
+  (let ((codes (make-hash-table :test #'equal)))
+    (loop for (code . names) in *dxf-header-variables*
+          do (dolist (name names) (setf (gethash name codes) code)))
+    codes)
+  "Name of a header variable -> its group code, as in *DXF-HEADER-VARIABLES*.")
+
+(defun dxf-header-pair (name value)
+  "The group of the header variable NAME for VALUE; NIL when it is not a variable of a
+DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wrong."
+  (let ((code (gethash (string-upcase name) *dxf-header-codes*)))
+    (cond ((null code) nil)
+          ;; a visual style is there by its handle, not by its name
+          ((and (member code '(345 346 347)) (not (and (stringp value) (ignore-errors (parse-integer value :radix 16))))) nil)
+          ((consp code)
+           (let ((point (and (consp value) (every #'realp value) (<= 2 (length value) 3)
+                             (append value (list 0d0)))))
+             (and point (cons 10 (subseq point 0 (second code))))))
+          (t (let ((value (cond ((eq value t) 1)
+                                ;; a colour is a number there, 256 when by layer
+                                ((and (eql code 62) (stringp value))
+                                 (cond ((string-equal value "BYLAYER") 256)
+                                       ((string-equal value "BYBLOCK") 0)
+                                       (t (ignore-errors (parse-integer value)))))
+                                ;; the only angle: NORTHDIRECTION, 40, is in radians
+                                ((and (eql code 50) (realp value))
+                                 (dxf-radians->degrees value))
+                                (t value))))
+               (ecase (dxf-code-type code)
+                 (:string (and (stringp value)
+                               (or (< code 320) (string/= value ""))
+                               (cons code value)))
+                 (:integer (and (integerp value)
+                                (or (not (<= 60 code 79)) (typep value '(signed-byte 16)))
+                                (cons code value)))
+                 (:double (and (realp value) (cons code value)))))))))
+
+(defun %write-drawing-properties (drawing)
+  "The properties of DRAWING, in the header of a file of 2013 or later: AutoCAD 2022 does not know them in one of 2010."
+  (flet ((put (name value) (dxf-emit 9 (concatenate 'string "$" name)) (dxf-emit 1 value)))
+    (loop for name in *drawing-property-names*
+          for value = (drawing-property drawing name)
+          unless (string= "" value) do (put name value))
+    (loop for (key value) in (drawing-custom-properties drawing)
+          do (put "CUSTOMPROPERTYTAG" key) (put "CUSTOMPROPERTY" value))))
 
 (defun dxf-write-header (drawing)
   (dxf-write-section
    "HEADER"
-   (lambda ()
+   (lambda (&aux (version (%dxf-acadver-string (or *dxf-output-version* (drawing-version drawing)))))
      (dxf-emit 9 "$ACADVER")
-     (dxf-emit 1 (%dxf-acadver-string
-                  (or *dxf-output-version* (drawing-version drawing))))
+     (dxf-emit 1 version)
      (dxf-emit 9 "$HANDSEED")
      (dxf-emit 5 (format nil "~X" (drawing-handle-seed drawing)))
+     (when (and (plusp (length (drawing-codepage drawing))) (not (drawing-variable-cell drawing "DWGCODEPAGE")))
+       (dxf-emit 9 "$DWGCODEPAGE")
+       (dxf-emit 3 (%page-of-files drawing)))
+     (when (string<= "AC1018" version) (%write-drawing-properties drawing))
+     ;; In the header ACADVER is the version of the format, as a sysvar that of
+     ;; the program, and the last one written wins: neither it nor HANDSEED is
+     ;; written again (dwg-write-rejects-a-drawing-built-in-memory).
      (map-variables
       (lambda (cell)
-        (let ((name (sysvar-cell-name cell))
-              (value (sysvar-cell-value cell)))
-          ;; HANDSEED and ACADVER are written ABOVE, from the drawing
-          ;; itself, so the sysvar of the same name must not be written
-          ;; again: DXF has one slot per variable and the LAST one wins.
-          ;; ACADVER is the trap. In the DXF header it is the FILE FORMAT
-          ;; version (AC1027); as a sysvar it is the PRODUCT version --
-          ;; "24.1s (LMS Tech)" on AutoCAD, clautolisp's own "2.2.98"
-          ;; here -- so emitting the sysvar overwrote the format version
-          ;; with something no reader can make sense of. libredwg then
-          ;; refused the file with DWG_ERR_INVALIDDWG, which is what made
-          ;; every ActiveX SaveAs to .dwg from a clautolisp session fail
-          ;; while a drawing READ from a DWG round-tripped (its sysvars
-          ;; come from the file, where ACADVER already IS the format
-          ;; version). See dwg-write-rejects-a-drawing-built-in-memory.
-          (unless (or (string-equal name "HANDSEED")
-                      (string-equal name "ACADVER"))
-            ;; A file before AC1021 is written as ISO-8859-1, not as the
-            ;; session's "UTF-8": say so with the codepage the CADs write
-            ;; (ANSI_1252, which ISO-8859-1 matches but for #x80-#x9F).
-            (when (and *dxf-unicode-escapes* (string-equal name "DWGCODEPAGE"))
-              (setf value "ANSI_1252"))
-            (dxf-emit 9 (format nil "$~A" name))
-            (dxf-write-data-pair
-             (cons (dxf-header-value-code name (sysvar-cell-kind cell) value) value)))))
-      drawing))))
+        (let* ((name (sysvar-cell-name cell))
+               (value (sysvar-cell-value cell))
+               (pair (dxf-header-pair name
+                                      (cond ((not (string-equal name "DWGCODEPAGE")) value)
+                                            ;; the page of the file it was read from
+                                            ((code-page-p (drawing-codepage drawing)) (%page-of-files drawing))
+                                            ((or *dxf-output-page* (equal value "")) +default-code-page+)
+                                            (t value)))))
+          ;; a number of 32 bits only in the files of 2018
+          (when (and pair (string-equal name "ACADMAINTVER") (string< version "AC1032"))
+            (setf pair (and (typep (cdr pair) '(signed-byte 16)) (cons 70 (cdr pair)))))
+          (when pair
+            (dxf-emit 9 (format nil "$~A" (string-upcase name)))
+            (dxf-write-data-pair pair))))
+      drawing)
+     (when (and *dxf-defaults-written* (string<= "AC1015" version))
+       ;; the axes of the UCS, of which 0 is no value
+       (loop for (name . pair) in '(("UCSXDIR" 10 1d0 0d0 0d0) ("UCSYDIR" 10 0d0 1d0 0d0)
+                                    ("PUCSXDIR" 10 1d0 0d0 0d0) ("PUCSYDIR" 10 0d0 1d0 0d0))
+             unless (drawing-variable-cell drawing name)
+               do (dxf-emit 9 (concatenate 'string "$" name))
+                  (dxf-write-data-pair pair))))))
+
+(defun dxf-table-handles (drawing)
+  "Kind -> the handle of its TABLE, an object clautolisp does not keep: that of a new
+drawing, unless something of DRAWING has it."
+  (loop for (kind nil handle) in *dxf-tables*
+        collect (cons kind
+                      (if (or (find-entity drawing handle)
+                              (find-table-record-by-handle drawing handle)
+                              (block-with-handle-p drawing handle))
+                          (handle->string (allocate-handle drawing))
+                          handle))))
+
+(defun block-with-handle-p (drawing handle)
+  (map-blocks (lambda (name header)
+                (declare (ignore name))
+                (when (equalp handle (cdr (assoc 5 header)))
+                  (return-from block-with-handle-p t)))
+              drawing)
+  nil)
+
+(defvar *dxf-added-applications* '()
+  "(NAME . HANDLE) of the applications that the file being written has and the drawing has not.")
 
 (defun dxf-write-tables (drawing)
+  "Emit the TABLES section: all the tables, empty or not, as the CADs have them."
   (dxf-write-section
    "TABLES"
    (lambda ()
-     (maphash
-      (lambda (kind table)
-        (dxf-emit 0 "TABLE")
-        (dxf-emit 2 (dxf-table-name kind))
-        (dxf-emit 70 (hash-table-count table))
-        (maphash (lambda (name record)
-                   (declare (ignore name))
-                   ;; Radians -> degrees, on a copy; with the record's
-                   ;; handle, so a reload gives it the same one.
-                   (dxf-write-object
-                    (dxf-entity-for-file (dxf-record-data-with-handle record))))
-                 table)
-        (dxf-emit 0 "ENDTAB"))
-      (drawing-tables drawing)))))
+     (loop for (kind name nil class) in *dxf-tables*
+           for handle = (cdr (assoc kind *dxf-table-handles*))
+           for table = (gethash kind (drawing-tables drawing))
+           do (dxf-emit 0 "TABLE")
+              (dxf-emit 2 name)
+              (dxf-emit 5 handle)
+              (mapc #'dxf-write-data-pair (dxf-extension-dictionary-groups handle))
+              (dxf-emit 330 "0")
+              (dxf-emit 100 "AcDbSymbolTable")
+              (dxf-emit 70 (+ (if table (hash-table-count table) 0) (if (eq kind :appid) (length *dxf-added-applications*) 0)))
+              (when (eq kind :dimstyle)
+                (dxf-emit 100 "AcDbDimStyleTable")
+                (dxf-emit 71 0))
+              (when table
+                (maphash (lambda (key record)
+                           (declare (ignore key))
+                           ;; Radians -> degrees, on a copy; with the record's
+                           ;; handle, so a reload gives it the same one.
+                           (dxf-write-object
+                            (dxf-entity-for-file
+                             (dxf-linked-record-groups
+                              kind
+                              (dxf-record-groups (dxf-record-data record)
+                                                 (dxf-record-handle record)
+                                                 handle class
+                                                 (symbol-table-record-name record))))))
+                         table))
+              (when (eq kind :appid)
+                (loop for (name . record-handle) in *dxf-added-applications*
+                      do (dxf-write-object (dxf-record-groups (list (cons 0 "APPID") (cons 2 name) (cons 70 0)) record-handle handle class name))))
+              (dxf-emit 0 "ENDTAB")))))
 
-(defun dxf-record-data-with-handle (record)
-  "RECORD's group-code list with its (5 . handle) after the (0 . type) pair
-when the data carries none (ADD-TABLE-RECORD gave the record one)."
-  (let ((data (symbol-table-record-data record))
-        (id (symbol-table-record-id record)))
-    (if (or (assoc 5 data) (not (stringp id)))
-        data
-        (let ((zero (assoc 0 data)))
-          (if zero
-              (list* zero (cons 5 id) (remove zero data :test #'eq))
-              (cons (cons 5 id) data))))))
+(defun dxf-record-handle (record)
+  (or (cdr (assoc 5 (symbol-table-record-data record)))
+      (cdr (assoc 105 (symbol-table-record-data record)))
+      (symbol-table-record-id record)))
+
+(defun dxf-record-data (record)
+  "The groups of RECORD for a file. A block made by a command or by ENTMAKE has those of
+its BLOCK, but the table has BLOCK_RECORDs, whose 70 is the units: 0, none. AutoCAD refuses
+a file with a dash of a linetype that has no kind, 74."
+  (let ((data (symbol-table-record-data record)))
+    (when (eq (symbol-table-record-kind record) :ltype)
+      (setf data (loop for (pair next) on data
+                       collect pair
+                       when (and (eql 49 (car pair)) (not (eql 74 (car next)))) collect (cons 74 0))))
+    (if (and (eq (symbol-table-record-kind record) :block-record)
+             (equalp "BLOCK" (cdr (assoc 0 data))))
+        (append (list (cons 0 "BLOCK_RECORD"))
+                (remove 5 data :key #'car :test-not #'eql)
+                (list (cons 100 "AcDbSymbolTableRecord")
+                      (cons 100 "AcDbBlockTableRecord")
+                      (cons 2 (symbol-table-record-name record))
+                      (cons 70 0) (cons 280 1) (cons 281 0))
+                ;; that the block is annotative
+                (let ((mark (assoc "AcadAnnotative" (rest (assoc -3 (remove-if-not #'consp data))) :test #'equalp)))
+                  (and mark (list (list -3 mark)))))
+        (let ((zero (cons 0 (dxf-table-name (symbol-table-record-kind record)))))
+          (if (assoc 0 data) data (cons zero data))))))
 
 (defun dxf-ordered-entity-data (data)
   "Return DATA with its (0 . TYPE) pair first: a DXF entity must begin
@@ -1049,65 +1366,107 @@ this takes the DRAWING -- the seed lives there."
               handle))))))
 
 (defun dxf-entity-data-with-owner (drawing entity)
-  "ENTITY's group-code list with (330 . owner-handle) inserted after its
-handle when it carries no owner of its own. The owner is the entity's
-block, or model space for a model-space entity."
-  (let ((data (dxf-entity-for-file
-               (dxf-ordered-entity-data (entity-handle-data entity)))))
-    (if (assoc 330 data)
+  "ENTITY's groups for a file (DXF-ENTITY-GROUPS), with its owner, group 330, when it has
+none: its block, or the model space."
+  (let* ((data (entity-handle-data entity))
+         (block (entity-handle-block entity))
+         (data (dxf-entity-groups
+                (dxf-entity-for-file
+                 (if (and block (string-equal block "*Paper_Space") (not (assoc 67 data)))
+                     (append data (list (cons 67 1)))
+                     data)))))
+    ;; past its first class the 330 of an entity that is no part of another is no owner, but
+    ;; one of the entities a hatch was made from
+    (if (assoc 330 (if (member (cdr (assoc 0 data)) '("ATTRIB" "VERTEX" "SEQEND") :test #'equalp)
+                       data
+                       (ldiff data (member 100 data :key #'car))))
         data
         (let ((handle (dxf-owner-handle
                        drawing
                        (or (entity-handle-block entity) "*Model_Space"))))
           (if (null handle)
               data
-              ;; After (0 . type) and (5 . handle), as the vendor writes it.
-              (let ((head '()) (rest data))
-                (loop while (and rest (member (car (first rest)) '(0 5)))
-                      do (push (pop rest) head))
-                (append (nreverse head) (list (cons 330 handle)) rest)))))))
+              ;; before the first class
+              (let ((at (or (position 100 data :key #'car) (length data))))
+                (append (subseq data 0 at) (list (cons 330 handle)) (subseq data at))))))))
+
+(defun %space-block-p (block)
+  "Whether the entities of BLOCK, a name or NIL, go to the ENTITIES section: those of the
+model space and of the paper space."
+  (or (null block) (string-equal block "*Model_Space") (string-equal block "*Paper_Space")))
 
 (defun dxf-write-entities (drawing)
-  "Emit the ENTITIES section: model-space entities only (those with a
-NIL block owner). Block-owned entities are emitted inside BLOCKS."
+  "Emit the ENTITIES section: the entities of the model space and those of the paper
+space, which say so with 67. Those of a block are in BLOCKS."
   (dxf-write-section
    "ENTITIES"
    (lambda ()
      (map-entities (lambda (entity)
                      ;; the objects go to OBJECTS
-                     (unless (or (entity-handle-block entity)
-                                 (not (graphical-entity-p entity)))
+                     (when (and (%space-block-p (entity-handle-block entity))
+                                (graphical-entity-p entity) (not (left-out-p (entity-handle-id entity))))
                        (dxf-write-object
                         (dxf-entity-data-with-owner drawing entity))))
                    drawing))))
 
+(defun dxf-block-names (drawing)
+  "The blocks of DRAWING: those of the BLOCK_RECORD table, as each needs a BLOCK, then
+those without a record."
+  (let ((names '()))
+    (map-table-records (lambda (record) (push (symbol-table-record-name record) names))
+                       drawing :block-record)
+    (map-blocks (lambda (name header)
+                  (declare (ignore header))
+                  (pushnew name names :test #'string-equal))
+                drawing)
+    (nreverse names)))
+
+(defun dxf-block-groups (drawing name handle)
+  "The groups of the BLOCK of the block NAME: its header, or what a CAD writes for a
+block that has none, as *Model_Space, with HANDLE."
+  (let* ((header (or (find-block drawing name)
+                     (list (cons 0 "BLOCK") (cons 5 handle)
+                           (cons 330 (dxf-owner-handle drawing name)))))
+         (paperp (and (< 11 (length name)) (string-equal "*Paper_Space" name
+                                                          :end2 (min 12 (length name)))))
+         (missing (loop for (code . value)
+                          in (list (cons 67 (and paperp 1)) (cons 2 name) (cons 70 0)
+                                   (cons 10 (list 0d0 0d0 0d0)) (cons 3 name) (cons 1 ""))
+                        when (and value (not (assoc code header)))
+                          collect (cons code value))))
+    (dxf-entity-groups (append header missing))))
+
 (defun dxf-write-blocks (drawing)
-  "Emit the BLOCKS section: each block definition's header, then its
-owned entities, then ENDBLK."
+  "Emit the BLOCKS section: for each block its BLOCK, then its entities, unless they are
+those of a space, then its ENDBLK."
   (dxf-write-section
    "BLOCKS"
    (lambda ()
-     (map-blocks
-      (lambda (name header)
-        (dxf-write-object (dxf-ordered-entity-data header))
-        (dolist (entity (remove-if-not #'graphical-entity-p
-                                       (block-entities drawing name)))
-          ;; Same owner rule inside a block: the entity belongs to that
-          ;; block's record, and without group 330 libredwg drops it.
-          (dxf-write-object (dxf-entity-data-with-owner drawing entity)))
-        (dxf-emit 0 "ENDBLK"))
-      drawing))))
+     (dolist (name (dxf-block-names drawing))
+       (destructuring-bind (begin . end) (gethash name *dxf-block-handles*)
+         (let ((block (dxf-block-groups drawing name begin)))
+           (dxf-write-object block)
+           (unless (%space-block-p name)
+             (dolist (entity (block-entities drawing name))
+               (when (and (graphical-entity-p entity) (not (left-out-p (entity-handle-id entity))))
+                 ;; Same owner rule inside a block: the entity belongs to that
+                 ;; block's record, and without group 330 libredwg drops it.
+                 (dxf-write-object (dxf-entity-data-with-owner drawing entity)))))
+           (dxf-emit 0 "ENDBLK")
+           (dxf-emit 5 end)
+           (let ((owner (dxf-owner-handle drawing name)))
+             (when owner (dxf-emit 330 owner)))
+           (dxf-emit 100 "AcDbEntity")
+           (when (eql 1 (cdr (assoc 67 block))) (dxf-emit 67 1))
+           (dxf-emit 8 (or (cdr (assoc 8 block)) "0"))
+           (dxf-emit 100 "AcDbBlockEnd")))))))
 
-(defun dxf-assign-dictionary-handles (root start)
-  "Walk the dictionary tree from ROOT, assigning each dictionary a fresh
-hex handle from a counter starting at START (the drawing's seed; not
-mutated). Returns an EQ hash-table dict -> hex-handle."
-  (let ((handles (make-hash-table :test #'eq))
-        (counter start))
+(defun dxf-assign-dictionary-handles (drawing root)
+  "A handle of DRAWING for each dictionary of the tree under ROOT, as an EQ table."
+  (let ((handles (make-hash-table :test #'eq)))
     (labels ((assign (d)
                (unless (gethash d handles)
-                 (setf (gethash d handles) (format nil "~X" counter))
-                 (incf counter)
+                 (setf (gethash d handles) (handle->string (allocate-handle drawing)))
                  (map-dictionary (lambda (k v)
                                    (declare (ignore k))
                                    (when (dictionary-p v) (assign v)))
@@ -1115,24 +1474,113 @@ mutated). Returns an EQ hash-table dict -> hex-handle."
       (assign root))
     handles))
 
-(defun dxf-write-dictionary-tree (dict handles)
-  "Emit DICT as a DICTIONARY object (using its assigned handle), then
-recursively its sub-dictionaries. Entry links: a sub-dictionary uses
-its assigned handle; any other value is emitted as its handle string."
+(defun dxf-emit-dictionary (handle owner entries)
+  "A DICTIONARY with ENTRIES, a list of (KEY . HANDLE)."
   (dxf-emit 0 "DICTIONARY")
-  (dxf-emit 5 (gethash dict handles))
-  (map-dictionary
-   (lambda (key value)
-     (dxf-emit 3 key)
-     (dxf-emit 350 (cond ((dictionary-p value) (gethash value handles))
-                         ((stringp value) value)
-                         (t (princ-to-string value)))))
-   dict)
+  (dxf-emit 5 handle)
+  (dxf-emit 330 owner)
+  (dxf-emit 100 "AcDbDictionary")
+  (dxf-emit 281 1)
+  (loop for (key . member) in entries
+        do (dxf-emit 3 key)
+           (dxf-emit 350 member)))
+
+(defun dxf-write-dictionary-tree (dict handles owner)
+  "Emit DICT, whose owner is OWNER, as a DICTIONARY object (using its assigned handle),
+then its sub-dictionaries. Entry links: a sub-dictionary uses its assigned handle; any
+other value is emitted as its handle string."
+  (let ((entries '()))
+    (map-dictionary
+     (lambda (key value)
+       (push (cons key (cond ((dictionary-p value) (gethash value handles))
+                             ((stringp value) value)
+                             (t (princ-to-string value))))
+             entries))
+     dict)
+    (dxf-emit-dictionary (gethash dict handles) owner
+                         (nreverse entries)))
   (map-dictionary (lambda (key value)
                     (declare (ignore key))
                     (when (dictionary-p value)
-                      (dxf-write-dictionary-tree value handles)))
+                      (dxf-write-dictionary-tree value handles (gethash dict handles))))
                   dict))
+
+(defun dxf-added-entries ()
+  "What the root dictionary of the file has and that of the drawing has not."
+  (and (dxf-links-plot-styles *dxf-links*)
+       (list (cons "ACAD_PLOTSTYLENAME" (dxf-links-plot-styles *dxf-links*)))))
+
+(defun dxf-write-added-objects (root)
+  "The dictionary of the plot styles and its Normal, for a drawing without them."
+  (let ((dictionary (dxf-links-plot-styles *dxf-links*))
+        (normal (dxf-links-plot-style *dxf-links*)))
+    (when dictionary
+      (dxf-emit 0 "ACDBDICTIONARYWDFLT")
+      (dxf-emit 5 dictionary)
+      (dxf-emit 330 root)
+      (dxf-emit 100 "AcDbDictionary")
+      (dxf-emit 281 1)
+      (dxf-emit 3 "Normal")
+      (dxf-emit 350 normal)
+      (dxf-emit 100 "AcDbDictionaryWithDefault")
+      (dxf-emit 340 normal)
+      (dxf-emit 0 "ACDBPLACEHOLDER")
+      (dxf-emit 5 normal)
+      (dxf-emit 330 dictionary))))
+
+;;; --- The formulas of tables -------------------------------------
+;;;
+;;; The table evaluates the formulas in its cells: in a file the option of such a FIELD, its group 91, is 0, and what it
+;;; was, 63, is kept under a name. AutoCAD otherwise evaluates "A3*2" by itself, without the cells, and shows ########.
+
+(defparameter +kept-field-option+ "ACAD_ROUNDTRIP_2008_FIELD_EVALOPTION")
+
+(defun %table-formulas (drawing)
+  "A table of the handles of the FIELDs that are formulas in cells of tables of DRAWING."
+  (let ((found (make-hash-table :test #'equalp)))
+    (do-entities (entity drawing)
+      (let ((data (entity-handle-data entity)))
+        (when (equalp "ACAD_TABLE" (cdr (assoc 0 data)))
+          (loop for (code . handle) in (remove-if-not #'consp data)
+                for field = (and (eql code 344) (stringp handle) (find-entity drawing handle))
+                when field
+                  do (loop for (code . child) in (entity-handle-data field)
+                           when (and (eql code 360) (stringp child)) do (setf (gethash child found) t))))))
+    found))
+
+(defun %formula-for-file (data)
+  "The groups DATA of a FIELD that is a formula in a table, as in a file."
+  (let* ((option (assoc 91 data)) (facts (member 93 data :key #'car)))
+    (if (and (equal "AcExpr" (cdr (assoc 1 data))) option facts (integerp (cdr option)) (plusp (cdr option))
+             (not (rassoc +kept-field-option+ data :test #'equal)))
+        (append (substitute (cons 91 0) option (ldiff data facts) :test #'eq)
+                (list (cons 93 (1+ (cdr (first facts)))) (cons 6 +kept-field-option+) (cons 93 2) (cons 90 1) option
+                      (cons 94 0) (cons 300 "") (cons 302 "") (cons 304 "ACVALUE_END"))
+                (rest facts))
+        data)))
+
+(defun %formula-from-file (data)
+  "The groups DATA of a FIELD with the option that its file kept under a name."
+  (let* ((kept (member +kept-field-option+ data :key #'cdr :test #'equal))
+         (end (and kept (member "ACVALUE_END" kept :key #'cdr :test #'equal)))
+         (option (and end (assoc 91 (ldiff kept end))))
+         (facts (member 93 data :key #'car)))
+    (if (and option facts (tailp kept facts) (integerp (cdr (first facts))))
+        (append (substitute option (assoc 91 data) (ldiff data facts) :test #'eq)
+                (list (cons 93 (1- (cdr (first facts)))))
+                (ldiff (rest facts) kept)
+                (rest end))
+        data)))
+
+(defun %without-erased-in-order (drawing data)
+  "The DATA of a SORTENTSTABLE without the entities of DRAWING that are erased, each 331 with the 5 after it."
+  (if (equalp "SORTENTSTABLE" (cdr (assoc 0 data)))
+      (loop while data
+            for pair = (pop data)
+            if (and (consp pair) (eql 331 (car pair)) (not (find-entity drawing (princ-to-string (cdr pair)))))
+              do (when (eql 5 (car (first data))) (pop data))
+            else collect pair)
+      data))
 
 (defun dxf-write-handle-addressed-objects (drawing)
   "Emit the OBJECTS section from the handle-addressed objects: the root
@@ -1140,21 +1588,29 @@ dictionary first (a reader takes the first DICTIONARY for the NOD), then
 every other non-graphical object in creation order, each as stored (its
 owner and entries are handles already); then the stored OBJECTS-section
 objects no handle-addressed one replaced."
-  (let ((root (find-entity drawing (drawing-root-dictionary-handle drawing))))
+  (let* ((handle (drawing-root-dictionary-handle drawing))
+         (root (find-entity drawing handle))
+         (formulas (%table-formulas drawing)))
     (dxf-write-section
      "OBJECTS"
      (lambda ()
        (when root
-         (dxf-write-object (dxf-ordered-entity-data (entity-handle-data root))))
+         (dxf-write-object
+          (append (dxf-object-groups (dxf-entity-for-file (entity-handle-data root)))
+                  (loop for (key . member) in (dxf-added-entries)
+                        collect (cons 3 key) collect (cons 350 member)))))
        (map-entities (lambda (entity)
-                       (unless (or (eq entity root) (graphical-entity-p entity))
-                         (dxf-write-object
-                          (dxf-ordered-entity-data (entity-handle-data entity)))))
+                       (unless (or (eq entity root) (graphical-entity-p entity) (left-out-p (entity-handle-id entity)))
+                         (let ((data (entity-handle-data entity)))
+                           (when (gethash (entity-handle-id entity) formulas) (setf data (%formula-for-file data)))
+                           (dxf-write-object
+                            (dxf-object-groups (dxf-entity-for-file (%without-erased-in-order drawing data)))))))
                      drawing)
        (maphash (lambda (handle obj)
                   (unless (find-entity drawing handle :include-deleted t)
-                    (dxf-write-object (dxf-ordered-entity-data obj))))
-                (drawing-objects drawing))))))
+                    (dxf-write-object (dxf-object-groups obj))))
+                (drawing-objects drawing))
+       (dxf-write-added-objects handle)))))
 
 (defun dxf-write-objects (drawing)
   "Emit the OBJECTS section: the handle-addressed objects when the drawing
@@ -1163,20 +1619,43 @@ the legacy named-object dictionary tree (handle-linked) followed by the
 standalone non-graphical objects (xrecords)."
   (when (drawing-root-dictionary-handle drawing)
     (return-from dxf-write-objects (dxf-write-handle-addressed-objects drawing)))
-  (let ((nod (drawing-named-object-dictionary drawing))
-        (objects (drawing-objects drawing)))
-    (when (or (plusp (hash-table-count (dictionary-entries nod)))
-              (plusp (hash-table-count objects)))
-      (dxf-write-section
-       "OBJECTS"
-       (lambda ()
-         (let ((handles (dxf-assign-dictionary-handles
-                         nod (drawing-handle-seed drawing))))
-           (dxf-write-dictionary-tree nod handles))
-         (maphash (lambda (handle obj)
-                    (declare (ignore handle))
-                    (dxf-write-object (dxf-ordered-entity-data obj)))
-                  objects))))))
+  (when (dxf-links-dictionaries *dxf-links*)
+    (dxf-write-section
+     "OBJECTS"
+     (lambda ()
+       (dxf-write-dictionary-tree (drawing-named-object-dictionary drawing)
+                                  (dxf-links-dictionaries *dxf-links*) "0")
+       (maphash (lambda (handle obj)
+                  (declare (ignore handle))
+                  (dxf-write-object (dxf-object-groups obj)))
+                (drawing-objects drawing))))))
+
+(defun dxf-find-links (drawing)
+  "The DXF-LINKS of DRAWING, the handles for what it has not allocated."
+  (let* ((root (drawing-root-dictionary-handle drawing))
+         (tree (drawing-named-object-dictionary drawing))
+         (links (make-dxf-links
+                 :dictionaries (and (null root)
+                                    (or (plusp (hash-table-count (dictionary-entries tree)))
+                                        (plusp (hash-table-count (drawing-objects drawing))))
+                                    (dxf-assign-dictionary-handles drawing tree)))))
+    (flet ((named (dictionary key)
+             (let ((found (and root (dictionary-member-handle drawing root dictionary))))
+               (and found (dictionary-member-handle drawing found key)))))
+      (setf (dxf-links-plot-style links) (named "ACAD_PLOTSTYLENAME" "Normal")
+            (dxf-links-material links) (named "ACAD_MATERIAL" "Global"))
+      (unless (or (null root) (dxf-links-plot-style links))
+        (setf (dxf-links-plot-styles links) (handle->string (allocate-handle drawing))
+              (dxf-links-plot-style links) (handle->string (allocate-handle drawing)))))
+    (map-entities (lambda (entity)
+                    (let ((data (entity-handle-data entity)))
+                      (when (equalp "DICTIONARY" (cdr (assoc 0 data)))
+                        (let ((owner (cdr (assoc 330 data))))
+                          (when (stringp owner)
+                            (setf (gethash owner (dxf-links-extensions links))
+                                  (entity-handle-id entity)))))))
+                  drawing)
+    links))
 
 (defun dxf-complete-block-header (drawing name header)
   "HEADER with what libredwg needs in order to RECOGNISE a block: its own
@@ -1226,12 +1705,40 @@ writing them would name a record that had already gone out without it."
   nil)
 
 (defun dxf-write-drawing-body (drawing)
+  "Write DRAWING: a file of release 12 or before has another form."
+  (if (string<= (%dxf-acadver-string (or *dxf-output-version* (drawing-version drawing))) "AC1009")
+      (funcall 'dxf-write-release-12 drawing)
+      (%dxf-write-body drawing)))
+
+(defun %dxf-write-body (drawing)
   (dxf-ensure-write-handles drawing)
+  (let* ((*dxf-output-version* (or *dxf-output-version* (drawing-version drawing)))
+         (*dxf-left-out* (left-out-objects drawing (%dxf-acadver-string *dxf-output-version*)))
+         (*dxf-table-handles* (dxf-table-handles drawing))
+         (*dxf-links* (dxf-find-links drawing))
+         (*dxf-block-handles* (make-hash-table :test #'equalp))
+         (*dxf-added-applications* (loop for name in (version-note-applications drawing (%dxf-acadver-string *dxf-output-version*))
+                                         collect (cons name (handle->string (allocate-handle drawing))))))
+    ;; before the header, which says what the next handle is
+    (dolist (name (dxf-block-names drawing))
+      (setf (gethash name *dxf-block-handles*)
+            (cons (if (find-block drawing name) nil (handle->string (allocate-handle drawing)))
+                  (handle->string (allocate-handle drawing)))))
+    (dxf-write-sections drawing)))
+
+(defun dxf-write-sections (drawing)
   (dxf-write-header drawing)
+  ;; without them AutoCAD drops the objects of the less usual classes
+  (let ((classes (append (drawing-classes drawing) (dxf-missing-classes drawing))))
+    (when classes
+      (dxf-write-section "CLASSES" (lambda () (dolist (class classes) (dxf-write-object (%class-for-file class)))))))
   (dxf-write-tables drawing)
   (dxf-write-blocks drawing)
   (dxf-write-entities drawing)
   (dxf-write-objects drawing)
+  (when (%acis-in-section-p)
+    (let ((bodies (%acis-bodies-of drawing)))
+      (when bodies (dxf-write-section "ACDSDATA" (lambda () (dxf-write-object (acds-records bodies)))))))
   (dxf-emit 0 "EOF"))
 
 (defun dxf-write-drawing-to-stream (drawing stream)
@@ -1265,33 +1772,6 @@ writing them would name a record that had already gone out without it."
           :int32)
          (t :int16)))))
 
-;; Portable IEEE-754 double <-> 64-bit integer (no external deps;
-;; exact for finite normal/zero values, which is all DXF carries).
-
-(defun double->bits (x)
-  (let ((x (coerce x 'double-float)))
-    (if (zerop x)
-        (if (minusp (float-sign x)) #x8000000000000000 0)
-        (multiple-value-bind (m e s) (integer-decode-float (abs x))
-          (declare (ignore s))
-          (let ((sign (if (minusp x) 1 0))
-                (biased (+ e 1075)))
-            (cond
-              ((>= biased 2047) (logior (ash sign 63) (ash 2047 52)))
-              ((<= biased 0)
-               (logior (ash sign 63) (ldb (byte 52 0) (ash m (1- biased)))))
-              (t (logior (ash sign 63) (ash biased 52) (ldb (byte 52 0) m)))))))))
-
-(defun bits->double (bits)
-  (let ((sign (if (logbitp 63 bits) -1d0 1d0))
-        (exp (ldb (byte 11 52) bits))
-        (frac (ldb (byte 52 0) bits)))
-    (cond
-      ((= exp 2047) (if (zerop frac) (* sign most-positive-double-float) 0d0))
-      ((zerop exp) (* sign (scale-float (coerce frac 'double-float) -1074)))
-      (t (* sign (scale-float (coerce (logior frac (ash 1 52)) 'double-float)
-                              (- exp 1075)))))))
-
 (defun dxf-write-uint (stream value n)
   (dotimes (i n) (write-byte (ldb (byte 8 (* 8 i)) value) stream)))
 
@@ -1305,11 +1785,44 @@ writing them would name a record that had already gone out without it."
 (defun dxf-sign-extend (v bits)
   (if (and v (logbitp (1- bits) v)) (- v (ash 1 bits)) v))
 
+(defun %dxf-binary-text (string)
+  "The bytes of STRING in a binary file: of 2007 or later, in UTF-8, as AutoCAD 2022 writes it; before, one for each
+character, as its page has them."
+  (if *dxf-output-page*
+      (map 'list (lambda (char) (logand (char-code char) #xFF)) (encode-code-page string *dxf-output-page*))
+      (loop for char across string
+            for code = (char-code char)
+            append (flet ((tail (shift) (logior #x80 (ldb (byte 6 shift) code))))
+                     (cond ((< code #x80) (list code))
+                           ((< code #x800) (list (logior #xC0 (ash code -6)) (tail 0)))
+                           ((< code #x10000) (list (logior #xE0 (ash code -12)) (tail 6) (tail 0)))
+                           (t (list (logior #xF0 (ash code -18)) (tail 12) (tail 6) (tail 0))))))))
+
+(defun %dxf-utf-8-text (bytes)
+  "The text that BYTES, a list, are in UTF-8, or NIL when they are not."
+  (with-output-to-string (out)
+    (loop while bytes
+          do (let* ((first (pop bytes))
+                    (count (cond ((< first #x80) 0) ((<= #xC2 first #xDF) 1) ((<= #xE0 first #xEF) 2)
+                                 ((<= #xF0 first #xF4) 3) (t (return-from %dxf-utf-8-text nil))))
+                    (code (if (zerop count) first (ldb (byte (- 6 count) 0) first))))
+               (loop repeat count
+                     do (unless (and bytes (= #x80 (logand #xC0 (first bytes)))) (return-from %dxf-utf-8-text nil))
+                        (setf code (logior (ash code 6) (logand #x3F (pop bytes)))))
+               (write-char (code-char code) out)))))
+
+(defun %dxf-text-of-bytes (bytes)
+  "The contrary of %DXF-BINARY-TEXT. A text of a file of 2007 that is not in UTF-8 has one byte for each character: so
+clautolisp wrote them."
+  (flet ((plain () (map 'string #'code-char bytes)))
+    (if *dxf-code-page*
+        (%text-in-code-page (plain))
+        (%text-in-code-page (or (%dxf-utf-8-text bytes) (plain))))))
+
 (defun dxf-binary-emit-pair (stream code value)
   (dxf-write-uint stream code 2)
   (ecase (dxf-binary-value-kind code)
-    (:string (loop for c across (string value)
-                   do (write-byte (logand (char-code c) #xff) stream))
+    (:string (loop for byte in (%dxf-binary-text (string value)) do (write-byte byte stream))
              (write-byte 0 stream))
     (:double (dxf-write-uint stream (double->bits value) 8))
     (:bool   (write-byte (if (and value (not (eql value 0))) 1 0) stream))
@@ -1318,15 +1831,12 @@ writing them would name a record that had already gone out without it."
     (:int64  (dxf-write-uint stream (ldb (byte 64 0) value) 8))))
 
 (defun dxf-read-binary-string (stream)
-  (with-output-to-string (s)
-    (loop for b = (read-byte stream nil 0)
-          until (or (null b) (eql b 0))
-          do (write-char (code-char b) s))))
+  (%dxf-text-of-bytes (loop for b = (read-byte stream nil 0) until (eql b 0) collect b)))
 
 (defun dxf-read-binary-pairs (stream)
   "Tokenise a binary DXF STREAM (sentinel already consumed) into a list
 of (CODE . TYPED-VALUE) pairs."
-  (let ((pairs '()))
+  (let ((pairs '()) (*dxf-code-page* nil) (*dxf-new-file* nil) (oldp nil))
     (loop
       (let ((code (dxf-read-uint stream 2)))
         (when (null code) (return))
@@ -1338,6 +1848,12 @@ of (CODE . TYPED-VALUE) pairs."
                  (:int16  (dxf-sign-extend (dxf-read-uint stream 2) 16))
                  (:int32  (dxf-sign-extend (dxf-read-uint stream 4) 32))
                  (:int64  (dxf-sign-extend (dxf-read-uint stream 8) 64)))))
+          (when (and (= code 1) (equalp '(9 . "$ACADVER") (first pairs)))
+            (setf *dxf-new-file* (%dxf-utf-8-version-p value)
+                  oldp (not *dxf-new-file*)
+                  *dxf-code-page* (and oldp (code-page-named +default-code-page+))))
+          (when (and oldp (= code 3) (equalp '(9 . "$DWGCODEPAGE") (first pairs)))
+            (setf *dxf-code-page* (code-page-named value)))
           (unless (= code 999) (push (cons code value) pairs))
           (when (and (= code 0) (stringp value) (string-equal value "EOF"))
             (return)))))
@@ -1370,16 +1886,12 @@ DRAWING. Consumes and ignores the 22-byte sentinel."
 
 ;;; --- Codec registration -----------------------------------------
 
-;;; An ASCII DXF of AC1021 (2007) or later is UTF-8. Before AC1021 it is
-;;; a codepage text ($DWGCODEPAGE, ANSI_xxxx) with \U+XXXX escapes for
-;;; the characters outside it: those files are read and written as
-;;; ISO-8859-1, which maps every byte 1:1 (never a decoding error, bytes
-;;; preserved), and a character above #xFF goes as \U+XXXX. (Honouring
-;;; $DWGCODEPAGE precisely, e.g. ANSI_1252's #x80-#x9F, is a future
-;;; refinement.) dxf-writer-header-not-utf8: the header's unit lists hold
-;;; a MICRO SIGN, written as the lone byte #xB5 in an AC1027 file.
+;;; An ASCII DXF of AC1021 (2007) or later is UTF-8. Before AC1021 its
+;;; texts are in a code page (code-pages.lisp): such a file is read and
+;;; written as ISO-8859-1, a character for each byte, and its texts are
+;;; decoded one by one, as the second byte of a pair may be a backslash.
 (defparameter +dxf-external-format+ :iso-8859-1
-  "The external format of an ASCII DXF before AC1021.")
+  "The external format of an ASCII DXF before AC1021: its bytes.")
 
 (defun %dxf-utf-8-version-p (acadver)
   "True when ACADVER (a $ACADVER string such as \"AC1027\") is AC1021 or
@@ -1389,50 +1901,17 @@ later, the versions whose ASCII DXF is UTF-8."
                      (parse-integer acadver :start 2 :junk-allowed t))))
     (and number (>= number 1021))))
 
-(defun %dxf-escape-string (string)
-  "STRING with every character above #xFF written \\U+XXXX."
-  (if (every (lambda (c) (<= (char-code c) #xFF)) string)
-      string
-      (with-output-to-string (out)
-        (loop for c across string
-              do (if (<= (char-code c) #xFF)
-                     (write-char c out)
-                     (format out "\\U+~4,'0X" (char-code c)))))))
-
-(defun %dxf-unescape-string (string)
-  "STRING with every \\U+XXXX (four hex digits) replaced by its character."
-  (let ((start (search "\\U+" string)))
-    (if (null start)
-        string
-        (with-output-to-string (out)
-          (loop with i = 0
-                with n = (length string)
-                while (< i n)
-                do (let ((code (and (char= (char string i) #\\)
-                                    (<= (+ i 7) n)
-                                    (string= "\\U+" string :start2 i :end2 (+ i 3))
-                                    (every (lambda (c) (digit-char-p c 16))
-                                           (subseq string (+ i 3) (+ i 7)))
-                                    (parse-integer string :start (+ i 3) :end (+ i 7)
-                                                          :radix 16))))
-                     (if code
-                         (progn (write-char (code-char code) out) (incf i 7))
-                         (progn (write-char (char string i) out) (incf i)))))))))
-
-(defun %dxf-sniff-acadver (source)
-  "The $ACADVER string of the ASCII DXF SOURCE, or NIL when its header
-does not give one. Reads only the header's head, as ISO-8859-1."
-  (with-open-file (s source :external-format :iso-8859-1)
-    (loop repeat 2000
-          for line = (read-line s nil :eof)
-          until (eq line :eof)
-          do (let ((text (string-trim '(#\Space #\Tab #\Return) line)))
-               (cond ((string-equal text "$ACADVER")
-                      (read-line s nil :eof)    ; its group code (1)
-                      (let ((value (read-line s nil :eof)))
-                        (return (and (stringp value)
-                                     (string-trim '(#\Space #\Tab #\Return) value)))))
-                     ((string-equal text "ENDSEC") (return nil)))))))
+(defun %dxf-sniff-header (source)
+  "The $ACADVER and the $DWGCODEPAGE of the ASCII DXF SOURCE, NIL for one that the head of its header does not give."
+  (with-open-file (s source :external-format +dxf-external-format+)
+    (flet ((next () (let ((line (read-line s nil nil))) (and line (string-trim '(#\Space #\Tab #\Return) line)))))
+      (loop with version = nil and page = nil
+            repeat 2000
+            for text = (next)
+            until (or (null text) (string-equal text "ENDSEC") (and version page))
+            do (cond ((string-equal text "$ACADVER") (next) (setf version (next)))
+                     ((string-equal text "$DWGCODEPAGE") (next) (setf page (next))))
+            finally (return (values version page))))))
 
 (defun %dxf-valid-utf-8-p (source)
   "True when the bytes of SOURCE are well-formed UTF-8. Checked on the bytes
@@ -1453,29 +1932,73 @@ U+FFFD for a bad byte where SBCL's signals."
                      (t (return-from %dxf-valid-utf-8-p nil))))
       (zerop pending))))
 
-(defun %dxf-read-ascii (source external-format unicode-escapes)
-  (let ((*dxf-unicode-escapes* unicode-escapes))
+(defun %dxf-read-ascii (source external-format page)
+  (let ((*dxf-code-page* page))
     (with-open-file (s source :external-format external-format)
       (dxf-read-drawing-from-stream s))))
+
+(defun %dxf-complete-parts (drawing)
+  "Give the vertices and attributes of DRAWING, and the SEQEND after them, the POLYLINE or INSERT they follow as their
+owner, group 330, where the file names none, as those of release 12 do."
+  (let ((head nil))
+    (do-entities (entity drawing)
+      (let* ((data (entity-handle-data entity)) (type (cdr (assoc 0 data))) (owner (cdr (assoc 330 data))))
+        (cond ((member type '("POLYLINE" "INSERT") :test #'equalp) (setf head entity))
+              ((not (member type '("VERTEX" "ATTRIB" "SEQEND") :test #'equalp))
+               (when (graphical-entity-p entity) (setf head nil)))
+              ((and head (not (and (stringp owner) (find-entity drawing owner))))
+               (let* ((data (remove 330 data :key #'car :test #'eql))
+                      (at (or (position-if-not (lambda (pair) (member (car pair) '(-1 0 5))) data) (length data))))
+                 (setf (entity-handle-data entity)
+                       (append (subseq data 0 at) (list (cons 330 (entity-handle-id head))) (subseq data at))))))
+        (when (equalp type "SEQEND") (setf head nil))))))
+
+(defun %dxf-complete-formulas (drawing)
+  "Give the formulas in the tables of DRAWING the option that the file kept under a name."
+  (do-entities (entity drawing)
+    (let ((data (entity-handle-data entity)))
+      (when (equalp "FIELD" (cdr (assoc 0 data)))
+        (let ((formula (%formula-from-file data)))
+          (unless (eq formula data) (setf (entity-handle-data entity) formula)))))))
+
+(defun %dxf-complete-layers (drawing)
+  "Make the layers that entities of DRAWING are on and that its table lacks: white, Continuous. Every drawing has 0 anyway."
+  (do-entities (entity drawing)
+    (let ((name (cdr (assoc 8 (entity-handle-data entity)))))
+      (when (and (graphical-entity-p entity)
+                 (stringp name) (not (member name '("" "0") :test #'string=))
+                 (not (find-table-record drawing :layer name)))
+        (add-table-record drawing
+                          (make-symbol-table-record
+                           :kind :layer :name name
+                           :data (list (cons 0 "LAYER") (cons 2 name) (cons 70 0) (cons 62 7) (cons 6 "Continuous"))))))))
 
 (defun dxf-read-drawing (source)
   "Read SOURCE as DXF, auto-detecting ASCII vs binary by its sentinel.
 Sets DRAWING-FORMAT precisely (READ-DRAWING leaves it as set). An ASCII
-DXF of AC1021 or later is read as UTF-8 (as ISO-8859-1 if it is not
-valid UTF-8), an earlier one as ISO-8859-1 with its \\U+XXXX escapes
-decoded."
+DXF of AC1021 or later is read as UTF-8, an earlier one, or one that is
+not valid UTF-8, in the code page it names, with its \\U+XXXX and
+\\M+NXXXX decoded. What a short or old file leaves out is completed."
+  (let ((drawing (%dxf-read-file source)))
+    (%dxf-complete-parts drawing)
+    (%dxf-complete-layers drawing)
+    (%dxf-complete-formulas drawing)
+    (when (and (zerop (length (drawing-codepage drawing))) (not (%dxf-utf-8-version-p (string (drawing-version drawing)))))
+      (setf (drawing-codepage drawing) +default-code-page+))
+    drawing))
+
+(defun %dxf-read-file (source)
   (if (dxf-binary-file-p source)
       (let ((drawing (with-open-file (s source :element-type '(unsigned-byte 8))
                        (dxf-read-binary-drawing-from-stream s))))
         (setf (drawing-format drawing) :dxf-binary)
         drawing)
-      (let ((drawing (if (%dxf-utf-8-version-p (%dxf-sniff-acadver source))
-                         (%dxf-read-ascii source
-                                          (if (%dxf-valid-utf-8-p source)
-                                              :utf-8
-                                              +dxf-external-format+)
-                                          nil)
-                         (%dxf-read-ascii source +dxf-external-format+ t))))
+      (let ((drawing (multiple-value-bind (version page) (%dxf-sniff-header source)
+                       (let ((*dxf-new-file* (%dxf-utf-8-version-p version)))
+                         ;; AutoCAD 2022 refuses a new one that is not in UTF-8, BricsCAD V27 reads it in its page
+                         (if (and *dxf-new-file* (%dxf-valid-utf-8-p source))
+                             (%dxf-read-ascii source :utf-8 nil)
+                             (%dxf-read-ascii source +dxf-external-format+ (code-page-named page)))))))
         (setf (drawing-format drawing) :dxf-ascii)
         drawing)))
 
@@ -1483,11 +2006,11 @@ decoded."
   "Write DRAWING to DESTINATION as ASCII DXF. VERSION (a $ACADVER keyword
 such as :ac1032) sets the emitted $ACADVER; NIL uses the drawing's own
 version, then the R2013 default. AC1021 and later are written as UTF-8,
-earlier versions as ISO-8859-1 with \\U+XXXX for the characters above
-#xFF."
+earlier versions in the page of the drawing, ANSI_1252 without one, with
+\\U+XXXX for the characters that it lacks."
   (let* ((*dxf-output-version* (or version (drawing-version drawing)))
          (utf-8 (%dxf-utf-8-version-p (%dxf-acadver-string *dxf-output-version*)))
-         (*dxf-unicode-escapes* (not utf-8)))
+         (*dxf-output-page* (and (not utf-8) (code-page-named (%page-of-files drawing)))))
     (with-open-file (stream destination :direction :output
                                         :if-exists :supersede
                                         :if-does-not-exist :create
@@ -1499,7 +2022,9 @@ earlier versions as ISO-8859-1 with \\U+XXXX for the characters above
 (defun dxf-write-binary-drawing (drawing destination &key version)
   "Write DRAWING to DESTINATION as Binary DXF. VERSION sets $ACADVER as in
 DXF-WRITE-DRAWING."
-  (let ((*dxf-output-version* (or version (drawing-version drawing))))
+  (let* ((*dxf-output-version* (or version (drawing-version drawing)))
+         (*dxf-output-page* (and (not (%dxf-utf-8-version-p (%dxf-acadver-string *dxf-output-version*)))
+                                 (code-page-named (%page-of-files drawing)))))
     (with-open-file (stream destination :direction :output
                                         :if-exists :supersede
                                         :if-does-not-exist :create

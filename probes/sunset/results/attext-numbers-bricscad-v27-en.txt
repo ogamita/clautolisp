@@ -1,0 +1,43 @@
+product "BricsCAD" "27.0 BricsCAD"
+? quotes
+quotes inputs (4 OF 4 ENDED "")
+quotes => 0
+  |"a, "b""; 7|
+  |"x "y" z"; 1.01|
+  |"'q', r"; 25|
+  |"a , b";0|
+  |"p, "q"; 100000|
+? quotes, plain
+quotes, plain inputs (4 OF 4 ENDED "")
+quotes, plain => 0
+  |'a, "b"', 7|
+  |'x "y" z', 1.01|
+  |''q', r', 25|
+  |'a , b',0|
+  |'p, "q', 100000|
+? quotes, S
+quotes, S inputs (4 OF 4 ENDED "")
+quotes, S => 0
+  |a, "b"               7|
+  |x "y" z           1.01|
+  |'q', r              25|
+  |a , b                0|
+  |p, "q           100000|
+? numbers with one
+numbers with one inputs (4 OF 4 ENDED "")
+numbers with one => 0
+  |'ATX', 1, 0, 0, 0, 0, 0, 1, 1,'a, '|
+  |'ATX', 2, 0, 0, 0, 0, 0, 1, 1,'x "'|
+  |'ATX', 3, 0, 0, 0, 0, 0, 1, 1,''q''|
+  |'ATX', 4, 0, 0, 0, 0, 0, 1, 1,'a ,'|
+  |'ATX', 5, 0, 0, 0, 0, 0, 1, 1,'p, '|
+? too narrow
+too narrow inputs (4 OF 4 ENDED "")
+too narrow => 0
+  |'a, ', 10, 28.|
+  |'x "', 20, 28.|
+  |''q'', 30, 28.|
+  |'a ,', 40, 28.|
+  |'p, ', 50, 28.|
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130))

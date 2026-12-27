@@ -48,6 +48,7 @@
                 #:action-main
                 #:action-interactive
                 #:action-quit
+                #:action-detach
                 #:action-script-line
                 #:make-eval-result
                 #:eval-result-status
@@ -142,6 +143,14 @@
                 #:cli-options-cad-log
                 #:cli-options-ready-timeout
                 #:cli-options-cad-exit
+                #:cli-options-detached-p
+                #:cli-options-detached-then
+                #:cli-options-detached-timeout
+                #:cli-options-at-resume
+                #:cli-options-session-dir
+                #:cli-options-post-p
+                #:cli-options-result-request
+                #:cli-options-result-wait
                 #:cli-options-result-files
                 #:cli-options-cleanup-report
                 #:cli-options-main
@@ -195,6 +204,14 @@
            #:cli-options-timeout
            #:cli-options-ready-timeout
            #:cli-options-cad-exit
+           #:cli-options-detached-p
+           #:cli-options-detached-then
+           #:cli-options-detached-timeout
+           #:cli-options-at-resume
+           #:cli-options-session-dir
+           #:cli-options-post-p
+           #:cli-options-result-request
+           #:cli-options-result-wait
            #:cli-options-help-p
            #:cli-options-version-p
            #:cli-options-list-encodings-p
@@ -335,17 +352,16 @@ Actions (processed in order):
                          lines run from its script after alfe's session.
 
 Dialect, host, encoding:
-  --dialect NAME         strict (default), autocad[-mac][-YEAR], autocad-2022,
-                         autocad-2026, bricscad[-mac|-linux][-vNN], bricscad-v25,
-                         bricscad-v26, clautolisp, lax. Unversioned vendor => last
+  --dialect NAME         clautolisp (default), strict, autocad[-mac][-YEAR],
+                         autocad-2022, autocad-2026, bricscad[-mac|-linux][-vNN],
+                         bricscad-v25, -v26, -v27, lax. Unversioned vendor => last
                          known version; unqualified platform => windows.
                          Honoured under --clautolisp; ignored under --autocad/--bricscad.
-  --portability-warning-mode M  warn, error or disable: override the dialect's
-                         default portability-warning mode (--strict defaults to error,
-                         every other dialect to warn; disable turns the diagnostics
-                         off). Forwarded to the --clautolisp engine for your code;
-                         alfe's own runtime is unaffected. Also
-                         $AUTOLISP_PORTABILITY_WARNING_MODE / $ALFE_PORTABILITY_WARNING_MODE.
+  --portability-warning-mode warn|error
+                         --clautolisp: what is not portable to the dialect is
+                         reported, and the program goes on (warn) or gets an error
+                         (error). Default: error under strict, warn elsewhere.
+                         Ignored, with a warning, under --autocad/--bricscad.
   --list-dialects        Print every --dialect name (strict first, lax last) and exit.
   --list-hosts           Print the --host backends with a one-line summary and exit.
   --list-situations      Print the encoding situations (source/file/console/…) and exit.
@@ -394,6 +410,27 @@ CAD-specific options:
                          (acad.dwt, Default-m.dwt ...; looked up in the CAD's
                          template folders) instead of alfe's empty drawing.
                          Wins over --dwg. Env: AUTOLISP_TEMPLATE.
+
+Detached mode (COM automation only; see the user manual, Detached mode):
+  --detached             After the start-up actions (-l, -x, --main), leave
+                         the server loop without closing the CAD, so that a
+                         GUI driver can use it; the CAD's ALFE-SERVE command
+                         evaluates requests waiting in protocol/stdin.txt,
+                         ALFE-RESUME gives the session back to alfe, which
+                         then runs the --at-resume forms and closes as usual.
+                         alfe writes WORKDIR/detached.txt for the driver.
+  --then COMMAND         Start COMMAND (a shell command line, in the workdir)
+                         once detached; when it exits without ALFE-RESUME,
+                         alfe resumes the session itself.
+  --detached-timeout SECS  Bound the detached phase.
+  --at-resume FORM       Evaluate FORM once resumed, before closing
+                         (repeatable).
+  --session WORKDIR --post -x FORM
+                         Post FORM to a detached session's protocol and print
+                         its request number N, without waiting.
+  --session WORKDIR --result N [--wait SECS]
+                         Print request N's output once it is done (waiting up
+                         to SECS); exit 0 when it succeeded, 1 when it failed.
 
 Plug-ins:
   --plugin NAME          Activate the installed plug-in NAME (repeatable).
@@ -655,7 +692,7 @@ error rather than silently last-winning."
    ;; first-match-wins lookup picks them up.
    ;; Backend selectors set ONLY the backend; the dialect is resolved
    ;; later by EFFECTIVE-DIALECT (alfe-clautolisp-dialect.issue point 1):
-   ;; --clautolisp runs the strict dialect by default and honours an
+   ;; --clautolisp runs the clautolisp dialect by default and honours an
    ;; explicit --dialect (in any order); --autocad / --bricscad impose
    ;; the CAD's own dialect and ignore --dialect.
    (make-option-spec
@@ -810,6 +847,49 @@ error rather than silently last-winning."
     :longs '("--timeout") :takes-arg-p t
     :handler (lambda (opts value name)
                (setf (cli-options-timeout opts)
+                     (parse-timeout value name))))
+   ;; alfe-detached-mode: free the CAD's GUI for a driver after the start-up
+   ;; actions, and a driver's client of such a session.
+   (make-option-spec
+    :longs '("--detached")
+    :handler (lambda (opts value name)
+               (declare (ignore value name))
+               (setf (cli-options-detached-p opts) t)))
+   (make-option-spec
+    :longs '("--then") :takes-arg-p t
+    :handler (lambda (opts value name)
+               (declare (ignore name))
+               (setf (cli-options-detached-then opts) value)))
+   (make-option-spec
+    :longs '("--detached-timeout") :takes-arg-p t
+    :handler (lambda (opts value name)
+               (setf (cli-options-detached-timeout opts)
+                     (parse-timeout value name))))
+   (make-option-spec
+    :longs '("--at-resume") :takes-arg-p t
+    :handler (lambda (opts value name)
+               (declare (ignore name))
+               (setf (cli-options-at-resume opts)
+                     (append (cli-options-at-resume opts) (list value)))))
+   (make-option-spec
+    :longs '("--session") :takes-arg-p t
+    :handler (lambda (opts value name)
+               (declare (ignore name))
+               (setf (cli-options-session-dir opts) value)))
+   (make-option-spec
+    :longs '("--post")
+    :handler (lambda (opts value name)
+               (declare (ignore value name))
+               (setf (cli-options-post-p opts) t)))
+   (make-option-spec
+    :longs '("--result") :takes-arg-p t
+    :handler (lambda (opts value name)
+               (setf (cli-options-result-request opts)
+                     (parse-timeout value name))))
+   (make-option-spec
+    :longs '("--wait") :takes-arg-p t
+    :handler (lambda (opts value name)
+               (setf (cli-options-result-wait opts)
                      (parse-timeout value name))))
    ;; --ready-timeout SECS: how long a CAD may take to start (READY), apart
    ;; from --timeout, a request's (alfe-cad-lifecycle-rules, timeouts).
@@ -1216,6 +1296,21 @@ renderer go through it."
          (has-quit
            (or (cli-options-quit-p options)
                (some (lambda (a) (eq (action-kind a) :quit)) actions))))
+    ;; --detached (alfe-detached-mode): the session is left for a GUI driver
+    ;; after the start-up actions, and the --at-resume forms run once it is
+    ;; resumed, before the usual end. Combined with -i, a usage error (see
+    ;; VALIDATE-DETACHED-OPTIONS).
+    (when (cli-options-detached-p options)
+      (let ((detach (cons (action-detach
+                           :then (cli-options-detached-then options)
+                           :timeout (cli-options-detached-timeout options))
+                          (mapcar #'action-eval (cli-options-at-resume options))))
+            (quit (position :quit actions :key #'action-kind)))
+        ;; Before an explicit --quit, which ends the queue.
+        (setf actions (if quit
+                          (append (subseq actions 0 quit) detach (subseq actions quit))
+                          (append actions detach))))
+      (setf has-content t))
     (cond
       ;; User explicitly asked for REPL or quit — keep queue as-is.
       ((or has-interactive has-quit) actions)
@@ -1665,6 +1760,10 @@ the table is in the alfe specification, Exit status):
            0)
           ((cli-options-compile-plugin options)
            (%compile-plugin-command (cli-options-compile-plugin options) version))
+          ((progn (validate-detached-options options)
+                  (cli-options-session-dir options))
+           ;; A GUI driver's client of a detached session: no backend.
+           (uiop:symbol-call :alfe.backend.cad-common :run-session-client options))
           (t
            (set-level (cli-options-verbosity options))
            ;; G1: apply the resolved `terminal` encoding to alfe's OWN
@@ -1727,6 +1826,8 @@ the table is in the alfe specification, Exit status):
                      ;; refused, never silently ignored -- dry run included.
                      (check-debugger-options-for-backend
                       options (alfe.backend:backend-name backend))
+                     (check-detached-options-for-backend
+                      options (alfe.backend:backend-name backend))
                      ;; From here the run's backend is the one really chosen
                      ;; (an $ALFE_BACKEND_OVERRIDE, a default), which is what
                      ;; a plug-in's :applies-to is matched against.
@@ -1748,6 +1849,53 @@ the table is in the alfe specification, Exit status):
     (error (condition)
       (format *error-output* "~&alfe: ~A~%" condition)
       (exit-code-for-condition condition))))
+
+;;; --- detached mode (alfe-detached-mode): option combinations ------------
+
+(defun validate-detached-options (options)
+  "Signal a CLI-USAGE-ERROR for an impossible --detached / --session
+combination. Pure: no backend is needed."
+  (flet ((usage (option message)
+           (error 'cli-usage-error :option option :message message)))
+    (let ((detached (cli-options-detached-p options))
+          (session (cli-options-session-dir options))
+          (post (cli-options-post-p options))
+          (result (cli-options-result-request options))
+          (wait (cli-options-result-wait options)))
+      (unless detached
+        (cond ((cli-options-detached-then options)
+               (usage "--then" "--then needs --detached."))
+              ((cli-options-detached-timeout options)
+               (usage "--detached-timeout" "--detached-timeout needs --detached."))
+              ((cli-options-at-resume options)
+               (usage "--at-resume" "--at-resume needs --detached."))))
+      (when detached
+        (when (or (cli-options-interactive-p options)
+                  (some (lambda (a) (eq (action-kind a) :interactive))
+                        (cli-options-actions options)))
+          (usage "--detached" "--detached cannot go with -i: the session is left to a GUI driver."))
+        (when (eq (cli-options-mode options) :batch)
+          (usage "--detached" "--detached needs the automation mode: in batch mode the CAD's script quits as soon as the protocol loop is left."))
+        (when session
+          (usage "--session" "--session is a driver's client of a detached run, not a run.")))
+      (cond ((and (or post result wait) (null session))
+             (usage (cond (post "--post") (result "--result") (t "--wait"))
+                    "--post, --result and --wait need --session WORKDIR."))
+            ((and session (not (or post result)))
+             (usage "--session" "--session needs --post or --result N."))
+            ((and post result)
+             (usage "--post" "--post and --result are two separate calls."))
+            ((and wait (not result))
+             (usage "--wait" "--wait goes with --result N."))))))
+
+(defun check-detached-options-for-backend (options backend-name)
+  "--detached frees a CAD's GUI: under another backend, a usage error."
+  (when (and (cli-options-detached-p options)
+             (not (member backend-name '(:autocad :bricscad))))
+    (error 'cli-usage-error
+           :option "--detached"
+           :message (format nil "--detached needs a CAD backend (--autocad or --bricscad), not ~(~A~)."
+                            backend-name))))
 
 (defparameter +cad-refused-debugger-options+
   '("--on-interrupt" "--on-quit" "--debugger-ui" "--aldb-listen" "--aldb-stdio")
@@ -1779,13 +1927,13 @@ the CAD, which has no aldo (use --clautolisp, or drop ~:[it~;them~])"
   "Resolve the dialect to run, per alfe-clautolisp-dialect.issue point 1.
 A CAD backend imposes its own dialect and IGNORES --dialect; the
 clautolisp backend (the default) HONOURS --dialect, defaulting to
-strict. Because the backend selectors only set the backend, --dialect
+clautolisp. Because the backend selectors only set the backend, --dialect
 takes effect regardless of option order."
   (case (cli-options-backend options)
     (:autocad  :autocad-2026)
     (:bricscad :bricscad-v26)
     ;; :clautolisp or nil (default backend): honour --dialect, whose
-    ;; slot defaults to :strict when the user gave no --dialect.
+    ;; slot defaults to :clautolisp when the user gave no --dialect.
     (t (cli-options-dialect options))))
 
 (defun %session-dwg (options backend workdir)
@@ -1903,8 +2051,8 @@ whose reader is the one that counts."
     (simple-error (condition)
       (let ((first (first (simple-condition-format-arguments condition))))
         (if (and (typep first 'clautolisp.autolisp-reader:diagnostic)
-                 (eq :unexpected-eof
-                     (clautolisp.autolisp-reader:diagnostic-code first)))
+                 (member (clautolisp.autolisp-reader:diagnostic-code first)
+                         '(:unexpected-eof :unterminated-string)))
             (error condition)
             t)))))
 
@@ -2005,6 +2153,7 @@ engine."
            ;; file would be a poorer copy of the same session
            ;; (alfe-dribble.issue; pjb's split).
            (%warn-encoding-replacement-ignored options backend)
+           (%warn-portability-warning-mode-ignored options backend)
            (%start-dribble-if-asked options version-text)
            (setf exit-code
              (progn
@@ -2079,6 +2228,10 @@ engine."
                         (results-ok (every (lambda (f) (eq (getf f :status) :ok)) checked)))
                    (when (and (not results-ok) (eql exit-code clautolisp.sysexits:+ex-ok+))
                      (setf exit-code clautolisp.sysexits:+ex-noinput+))
+                   ;; --detached: the CAD's death is not a test failure, and
+                   ;; the --then driver's own failure is the run's.
+                   (when (cli-options-detached-p options)
+                     (setf exit-code (%detached-exit-code exit-code)))
                    (setf alfe.backend:*recorded-outcome*
                          (list :status (eval-result-status result)
                                :exit-code exit-code
@@ -2099,6 +2252,19 @@ engine."
           (alfe.backend:stop-run-watchdog))))))
     ;; Only a run that completed gets here; an error has gone on unwinding.
     (%run-exit-status exit-code shutdown-error)))
+
+(defun %detached-exit-code (exit-code)
+  "EXIT-CODE combined with the detached phase's outcome (alfe-detached-mode)."
+  (flet ((cad-common (name)
+           (let ((symbol (find-symbol name "ALFE.BACKEND.CAD-COMMON")))
+             (and symbol (boundp symbol) (symbol-value symbol)))))
+    (let ((outcome (cad-common "*DETACHED-OUTCOME*"))
+          (driver (cad-common "*DETACHED-DRIVER-EXIT-CODE*")))
+      (cond ((eq outcome :cad-died) clautolisp.sysexits:+ex-unavailable+)
+            ((and (eql exit-code clautolisp.sysexits:+ex-ok+)
+                  (integerp driver) (/= driver 0))
+             driver)
+            (t exit-code)))))
 
 (defun %on-cad-interrupt (presses session)
   "What the PRESSES-th Control-C of a CAD run does (rule 4). The first, once
@@ -2165,6 +2331,11 @@ evidence) or with --keep-workdir."
       (handler-case (shutdown session :reason :cli-exit)
         (error (condition) (setf shutdown-error condition)))
       (%safe-hook :post-shutdown session :workdir workdir))
+    ;; --detached: a driver still inside SendCommand "ALFE-RESUME " returns
+    ;; once the session has ended -- waited for, or stopped, only now.
+    (when (cli-options-detached-p options)
+      (ignore-errors
+       (uiop:symbol-call :alfe.backend.cad-common :finish-detached-driver)))
     (when (and shutdown-error (not completed))
       (format *error-output* "~&alfe: warning: the CAD shutdown after that failure: ~A~%"
               shutdown-error))
@@ -2307,6 +2478,15 @@ A report that cannot be written is warned about."
                    ("detail" . ,(and cleanup-error (princ-to-string cleanup-error)))))))
         (error (e)
           (log-warn "cli: --cleanup-report ~A cannot be written: ~A" file e))))))
+
+(defun %warn-portability-warning-mode-ignored (options backend)
+  "--portability-warning-mode is the clautolisp engine's: a CAD reports nothing
+about portability. Warned, never silently dropped."
+  (let ((mode (clautolisp.autolisp-cli:cli-options-portability-warning-mode options)))
+    (when (and mode (not (eq (alfe.backend:backend-name backend) :clautolisp)))
+      (log-warn "cli: --portability-warning-mode ~(~A~) ignored: the ~(~A~) backend ~
+runs the program in the CAD, which has no portability warnings."
+                mode (alfe.backend:backend-name backend)))))
 
 (defun %warn-encoding-replacement-ignored (options backend)
   "-Ereplacement-out, its per-situation forms and -Ereplacement-in are

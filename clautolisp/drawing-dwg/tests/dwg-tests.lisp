@@ -45,52 +45,6 @@
         (is (eq :dwg (clautolisp.drawing:drawing-format restored)))
         (is (plusp (clautolisp.drawing:drawing-entity-count restored)))))))
 
-;;; --- Round-trip fidelity over the corpus (a tracked metric) ------
-;;;
-;;; Reading a vendor DWG, writing it back through our codec
-;;; (drawing -> DXF -> libredwg -> DWG) and reading it again loses
-;;; entities: libredwg's DXF importer drops entities our DXF does not
-;;; fully describe (dwg-round-trip-loses-entities). This test does NOT
-;;; assert zero loss -- it CHARACTERISES the current loss as a golden
-;;; metric, so a regression (more loss) or an improvement (less loss)
-;;; is caught and reviewed rather than passing silently. It turns the
-;;; informal "228 -> 183" note that used to live in a comment into a
-;;; tracked number. The counts are deterministic: libredwg is pinned
-;;; to a release (third-party/libredwg.release) and the writer is ours,
-;;; so the only way a count moves is a real change on one side -- which
-;;; is exactly when the table below should be updated, deliberately.
-;;; The round-trip count depends on the target version WRITE-DRAWING
-;;; falls back to (the drawing's own, i.e. the version it was read as):
-;;; R2000/R2004 keep 183, R2007+ keep 165.
-
-(defparameter *dwg-roundtrip-fidelity*
-  ;; (file               read-count  roundtrip-count)
-  '(("example_2000.dwg"  228         183)
-    ("example_2004.dwg"  228         183)
-    ("example_2007.dwg"  228         165)
-    ("example_2010.dwg"  228         165)
-    ("example_2013.dwg"  228         165)
-    ("example_2018.dwg"  228         165))
-  "Golden entity counts for the corpus round trip: as READ from the
-vendored DWG, and after a write-back + read through our codec. See the
-comment above; update deliberately when libredwg or the writer changes.")
-
-(test dwg-round-trip-fidelity-is-stable
-  (dolist (row *dwg-roundtrip-fidelity*)
-    (destructuring-bind (file read-count roundtrip-count) row
-      (let* ((in (clautolisp.drawing:read-drawing (sample-dwg file)))
-             (got-in (clautolisp.drawing:drawing-entity-count in)))
-        (is (= read-count got-in)
-            "~A should read ~D entities, got ~D" file read-count got-in)
-        (uiop:with-temporary-file (:pathname p :type "dwg")
-          (clautolisp.drawing:write-drawing in p :format :dwg)
-          (let ((got-back (clautolisp.drawing:drawing-entity-count
-                           (clautolisp.drawing:read-drawing p))))
-            (is (= roundtrip-count got-back)
-                "~A should round-trip to ~D entities, got ~D -- fidelity ~
-changed; update *dwg-roundtrip-fidelity* deliberately" file
-                roundtrip-count got-back)))))))
-
 ;;; --- finding the native libraries of an installed release -----------
 ;;;
 ;;; clautolisp-distributed-native-libraries-not-loaded: a complete
@@ -326,6 +280,48 @@ needs one, to write the DWG."
                  "the entity must survive: this is what a hand-built ~
 skeleton loses")))
       (ignore-errors (delete-file out)))))
+
+(test dwg-has-what-a-dxf-file-leaves-out
+  ;; libredwg takes 0 for the groups that a DXF file may leave out (2.6.213): a dimension style of the name alone had texts and
+  ;; arrows of size 0, and AutoCAD found errors, or refused the file for a spline
+  (let ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+        (style (clautolisp.drawing:make-symbol-table-record
+                :kind :dimstyle :name "BARE"
+                :data (list (cons 0 "DIMSTYLE") (cons 100 "AcDbSymbolTableRecord") (cons 100 "AcDbDimStyleTableRecord")
+                            (cons 2 "BARE") (cons 70 0) (cons 42 0.5d0)))))
+    (clautolisp.drawing:add-table-record d style)
+    (clautolisp.drawing:add-table-record
+     d (clautolisp.drawing:make-symbol-table-record
+        :kind :block-record :name "*D1"
+        :data (list (cons 0 "BLOCK_RECORD") (cons 100 "AcDbSymbolTableRecord") (cons 100 "AcDbBlockTableRecord") (cons 2 "*D1"))))
+    (clautolisp.drawing:add-block
+     d "*D1" (list (cons 0 "BLOCK") (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbBlockBegin") (cons 2 "*D1") (cons 70 1)
+                   (list 10 0d0 0d0 0d0) (cons 3 "*D1") (cons 1 "")))
+    (clautolisp.drawing:add-entity
+     d (list (cons 0 "SPLINE") (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbSpline") (cons 70 1064) (cons 71 3)
+             (cons 72 0) (cons 73 0) (cons 74 3) (cons 44 0d0)
+             (list 11 0d0 0d0 0d0) (list 11 5d0 5d0 0d0) (list 11 10d0 0d0 0d0)))
+    (flet ((value (code data) (cdr (find-if (lambda (pair) (and (consp pair) (eql code (car pair)))) data))))
+      (dolist (version '(:ac1021 :ac1032))
+        (uiop:with-temporary-file (:pathname out :type "dwg")
+          (clautolisp.drawing:write-drawing d out :format :dwg :version version)
+          (let* ((back (clautolisp.drawing:read-drawing out))
+                 (record (clautolisp.drawing:find-table-record back :dimstyle "BARE"))
+                 (data (and record (clautolisp.drawing:symbol-table-record-data record))))
+            (is (not (null record)))
+            (is (eql 0.5d0 (value 42 data)) "~A: its own value stays" version)
+            ;; left out again where it is the default
+            (is (member (value 140 data) '(nil 0.18d0)) "~A: the height of the texts is ~S" version (value 140 data))
+            (is (member (value 41 data) '(nil 0.18d0)) "~A: the size of the arrows is ~S" version (value 41 data))
+            (is (member (value 271 data) '(nil 4)) "~A: the decimals are ~S" version (value 271 data))
+            (is (not (null (clautolisp.drawing:find-block back "*D1"))) "~A: no *D1" version)
+            (is (= 1 (clautolisp.drawing:drawing-entity-count back)) "~A" version)))))
+    ;; an ordinary DXF file goes on leaving them out
+    (uiop:with-temporary-file (:pathname out :type "dxf")
+      (clautolisp.drawing:write-drawing d out :format :dxf-ascii :version :ac1032)
+      (let ((data (clautolisp.drawing:symbol-table-record-data
+                   (clautolisp.drawing:find-table-record (clautolisp.drawing:read-drawing out) :dimstyle "BARE"))))
+        (is (null (find-if (lambda (pair) (and (consp pair) (eql 140 (car pair)))) data)))))))
 
 ;;; --- choosing among candidate native libraries --------------------
 ;;;
@@ -667,3 +663,314 @@ R14, 1015 for R2000 ...), or 0."
                     "~A: NOD ~S, but the CAD listed ~S" path keys (mapcar #'first measured))
                 (is (eql (if (eq (second key) :imperial) 0 1) measurement)
                     "~A: MEASUREMENT ~S for ~S" path measurement key)))))))))
+
+(test an-attribute-definition-of-several-lines-stays-one
+  (let* ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+         (out (format nil "~Aclal-dwg-lines-~D.dwg" (namestring (uiop:temporary-directory)) (get-internal-real-time)))
+         (lines '((101 . "Embedded Object") (10 3d0 6.5d0 0d0) (40 . 2.5d0) (41 . 12d0) (46 . 0d0) (71 . 1) (72 . 5) (1 . "one\\Ptwo")
+                  (7 . "Standard") (210 0d0 0d0 1d0) (11 1d0 0d0 0d0) (42 . 5.5d0) (43 . 6.7d0) (73 . 1) (44 . 1d0))))
+    (clautolisp.drawing:add-entity
+     d (clautolisp.drawing:joined-attribute
+        '((0 . "ATTDEF") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 3d0 4d0 0d0) (40 . 2.5d0) (1 . "val") (7 . "Standard")
+          (72 . 0) (11 3d0 6.5d0 0d0) (100 . "AcDbAttributeDefinition") (3 . "P") (2 . "TAG") (70 . 0) (74 . 3))
+        lines))
+    (unwind-protect
+         (progn
+           (clautolisp.drawing:write-drawing d out :format :dwg :version :ac1032)
+           (let ((back nil))
+             (clautolisp.drawing:map-entities (lambda (entity) (when (eq :attdef (clautolisp.drawing:entity-handle-kind entity)) (setf back entity)))
+                                              (clautolisp.drawing:read-drawing out))
+             (multiple-value-bind (own rest) (clautolisp.drawing:attribute-parts (clautolisp.drawing:entity-handle-data back))
+               (is (equal '("val" "TAG" "0" 3) (loop for code in '(1 2 8 74) collect (cdr (assoc code own)))))
+               (is (equal "one\\Ptwo" (cdr (assoc 1 rest))))
+               (is (equal '(12d0 5.5d0 6.7d0) (loop for code in '(41 42 43) collect (cdr (assoc code rest))))))))
+      (ignore-errors (delete-file out)))))
+
+(test section-planes-stay-out-of-a-dwg-file-and-that-is-said
+  (let ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+        (out (format nil "~Aclal-dwg-section-~D.dwg" (namestring (uiop:temporary-directory)) (get-internal-real-time)))
+        (said nil) (types '()))
+    (clautolisp.drawing:add-entity d '((0 . "SECTIONOBJECT") (8 . "0") (100 . "AcDbSection") (90 . 1) (91 . 4) (1 . "A") (10 0d0 0d0 1d0)
+                                       (40 . 5d0) (41 . 5d0) (70 . 70) (62 . 9) (92 . 2) (11 0d0 0d0 0d0) (11 9d0 0d0 0d0) (93 . 0)))
+    (clautolisp.drawing:add-entity d '((0 . "LINE") (8 . "0") (10 0d0 0d0 0d0) (11 1d0 0d0 0d0)))
+    (unwind-protect
+         (progn
+           (setf said (with-output-to-string (*error-output*) (clautolisp.drawing:write-drawing d out :format :dwg :version :ac1032)))
+           (clautolisp.drawing:map-entities (lambda (entity) (push (clautolisp.drawing:entity-handle-kind entity) types))
+                                            (clautolisp.drawing:read-drawing out))
+           (is (search "without 1 section plane:" said))
+           (is (member :line types))
+           (is (not (member :sectionobject types))))
+      (ignore-errors (delete-file out)))))
+
+(defun %cell-groups (text &key (flags 0) (merged 0) (wide 1) field right)
+  "The groups of a cell of a table that shows TEXT; RIGHT is the lineweight of its right line."
+  `((171 . 1) (172 . ,(if right 2 0)) (173 . ,merged) (174 . 0) (175 . ,wide) (176 . 1) (91 . ,(if right (+ 2048 flags) flags))
+    (178 . 0) (145 . 0d0) ,@(when right `((275 . ,right))) (92 . 0)
+    ,@(when field `((344 . ,field)))
+    (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . ,text) (94 . 0) (300 . "") (302 . ,text) (304 . "ACVALUE_END")))
+
+(defun %row-style-groups (text-style height alignment fill hidden weight color)
+  "The groups of one kind of rows of a table style; HIDDEN is the number of the line that is not shown."
+  `((7 . ,text-style) (140 . ,height) (170 . ,alignment) (62 . ,color) (63 . ,fill) (283 . 1) (90 . 4) (91 . 0) (1 . "")
+    ,@(loop for line below 6
+            append `((,(+ 274 line) . ,weight) (,(+ 284 line) . ,(if (= line hidden) 0 1)) (,(+ 64 line) . ,(+ line color))))))
+
+(test a-table-style-keeps-its-rows-in-a-dwg-file
+  (dolist (version '(:ac1015 :ac1018 :ac1021 :ac1024 :ac1032))
+    (let* ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+           (out (format nil "~Aclal-dwg-style-~D.dwg" (namestring (uiop:temporary-directory)) (get-internal-real-time)))
+           (rows (append (%row-style-groups "Standard" 0.31d0 4 2 1 30 1) (%row-style-groups "Standard" 0.42d0 6 7 5 50 11)
+                         (%row-style-groups "Standard" 0.53d0 8 30 3 -1 21)))
+           (codes '(7 140 170 62 63 283 274 284 64 275 285 65 276 286 66 277 287 67 278 288 68 279 289 69))
+           (data nil))
+      (clautolisp.drawing:add-entity
+       d `((0 . "TABLESTYLE") (330 . ,(clautolisp.drawing:drawing-root-dictionary-handle d)) (100 . "AcDbTableStyle") (280 . 0)
+           (3 . "Mine") (70 . 1) (71 . 0) (40 . 0.25d0) (41 . 0.125d0) (280 . 0) (281 . 0) ,@rows))
+      (unwind-protect
+           (progn
+             (clautolisp.drawing:write-drawing d out :format :dwg :version version)
+             (clautolisp.drawing:map-entities (lambda (entity)
+                                                (let ((groups (clautolisp.drawing:entity-handle-data entity)))
+                                                  (when (equal "TABLESTYLE" (cdr (assoc 0 groups))) (setf data groups))))
+                                              (clautolisp.drawing:read-drawing out))
+             (is (equalp '("Mine" 1 0.25d0 0.125d0) (loop for code in '(3 70 40 41) collect (cdr (assoc code data))))
+                 "~A: head ~S" version data)
+             (flet ((of-rows (groups) (remove-if-not (lambda (pair) (member (car pair) codes)) (member 7 groups :key #'car))))
+               (is (equalp (of-rows rows) (of-rows data)) "~A: rows ~S" version (of-rows data))))
+        (ignore-errors (delete-file out))))))
+
+(test a-table-keeps-its-cells-in-a-dwg-file
+  ;; and its field, which names an object that LibreDWG's reader gives up
+  (dolist (version '(:ac1015 :ac1018 :ac1021 :ac1024 :ac1032))
+    (let* ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+           (out (format nil "~Aclal-dwg-table-~D.dwg" (namestring (uiop:temporary-directory)) (get-internal-real-time)))
+           (field (clautolisp.drawing:entity-handle-id
+                   (clautolisp.drawing:add-entity
+                    d `((0 . "FIELD") (330 . ,(clautolisp.drawing:drawing-root-dictionary-handle d)) (100 . "AcDbField") (1 . "AcExpr")
+                        (2 . "\\AcExpr (1+2)") (90 . 0) (97 . 0) (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "")
+                        (93 . 1) (6 . "KEY") (93 . 2) (90 . 1) (91 . 63) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+                        (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 2) (140 . 3d0) (94 . 0) (300 . "") (302 . "3.0") (304 . "ACVALUE_END")
+                        (301 . "3.0") (98 . 3))))))
+      (clautolisp.drawing:add-entity
+       d `((0 . "ACAD_TABLE") (8 . "0") (100 . "AcDbEntity") (100 . "AcDbBlockReference") (2 . "*T1") (10 40d0 30d0 0d0) (100 . "AcDbTable")
+           (280 . 0) (342 . "0") (11 1d0 0d0 0d0) (90 . 6) (91 . 2) (92 . 2) (93 . 13) (94 . 40960) (95 . 40960) (96 . 0)
+           (70 . 0) (40 . 2.5d0) (280 . 1) (275 . 15) (65 . 3) (277 . 20) (63 . 4) (141 . 9d0) (141 . 11d0) (142 . 40d0) (142 . 50d0)
+           ,@(%cell-groups "côté" :wide 2) ,@(%cell-groups "" :merged 1) ,@(%cell-groups "one") ,@(%cell-groups "3.0" :field field :right 35)))
+      (unwind-protect
+           (let ((data nil) (value nil))
+             (clautolisp.drawing:write-drawing d out :format :dwg :version version)
+             (clautolisp.drawing:map-entities (lambda (entity)
+                                                (let ((groups (clautolisp.drawing:entity-handle-data entity)))
+                                                  (cond ((equal "ACAD_TABLE" (cdr (assoc 0 groups))) (setf data groups))
+                                                        ((equal "FIELD" (cdr (assoc 0 groups))) (setf value groups)))))
+                                              (clautolisp.drawing:read-drawing out))
+             (flet ((all (code) (loop for (c . v) in data when (eql c code) collect v)))
+               (is (equal '(40d0 30d0 0d0) (cdr (assoc 10 data))) "~A: place ~S" version (cdr (assoc 10 data)))
+               (is (equal '(9d0 11d0) (all 141)) "~A: heights ~S" version (all 141))
+               (is (equal '(40d0 50d0) (all 142)) "~A: widths ~S" version (all 142))
+               (is (equal '(2 1 1 1) (all 175)) "~A: merged ~S" version (all 175))
+               (is (equal '("côté" "one") (remove "" (subseq (append (all 1) (list "" "" "")) 0 3) :test #'equal))
+                   "~A: texts ~S" version (all 1))
+               (is (equal 1 (car (last (all 280)))) "~A: title suppressed ~S" version (all 280))
+               (is (equalp (list field) (all 344)) "~A: fields ~S" version (all 344))
+               ;; the lines of the rows of data: inside, across, and left
+               (is (equal '(40960 40960 0) (mapcar (lambda (code) (first (all code))) '(94 95 96)))
+                   "~A: lines ~S" version (mapcar #'all '(94 95 96)))
+               (is (equal '((275 15 35) (65 3) (277 20) (63 4)) (loop for code in '(275 65 277 63) collect (cons code (all code))))
+                   "~A: their looks ~S" version (mapcar #'all '(275 65 277 63)))
+               (is (equal "\\AcExpr (1+2)" (cdr (assoc 2 value))) "~A: field ~S" version value)
+               (is (equal 3d0 (cdr (assoc 140 value))) "~A: value ~S" version value)))
+        (ignore-errors (delete-file out))))))
+
+;;; The drawings that LibreDWG is tested with are full of rich objects. They come with its sources, which a build that has the
+;;; library only does not have: the test passes then.
+
+(defun %sample (year)
+  (probe-file (asdf:system-relative-pathname "clautolisp" (format nil "third-party/libredwg/test/test-data/example_~A.dwg" year))))
+
+(defun %objects-by-handle (drawing)
+  (let ((table (make-hash-table :test #'equalp)))
+    (clautolisp.drawing:map-entities
+     (lambda (entity) (setf (gethash (clautolisp.drawing:entity-handle-id entity) table) (clautolisp.drawing:entity-handle-data entity)))
+     drawing)
+    table))
+
+(defun %same-value-p (a b)
+  (cond ((and (realp a) (realp b)) (< (abs (- a b)) (* 1d-9 (+ 1 (abs a) (abs b)))))
+        ((and (consp a) (consp b)) (and (%same-value-p (car a) (car b)) (%same-value-p (cdr a) (cdr b))))
+        (t (equalp a b))))
+
+(test drawings-read-from-dwg-files-are-saved-again-whole
+  "Each sample in three formats has all its objects but those that are left out, which is said; those that a format holds as they are
+come back so. AutoCAD 2022 opened all eighteen files without an error in its AUDIT."
+  (dolist (year '(2000 2007 2013 2018))
+    (when (%sample year)
+      (let* ((d (let ((*error-output* (make-broadcast-stream))) (clautolisp.drawing:read-drawing (%sample year)))) (before (%objects-by-handle d)))
+        (dolist (version '(:ac1015 :ac1021 :ac1032))
+          (let ((out (format nil "~Aclal-dwg-again-~D.dwg" (namestring (uiop:temporary-directory)) (get-internal-real-time))) (said nil))
+            (unwind-protect
+                 (progn
+                   (setf said (with-output-to-string (*error-output*)
+                                (clautolisp.drawing:write-drawing d out :format :dwg :version version)))
+                   (is (search "without 1 associative action (" said) "~A ~A: ~A" year version said)
+                   (let ((after (%objects-by-handle (clautolisp.drawing:read-drawing out))) (gone '()) (changed '()))
+                     (maphash (lambda (handle data)
+                                (let ((type (cdr (assoc 0 data))) (again (gethash handle after)))
+                                  (cond ((null again) (pushnew type gone :test #'equal))
+                                        ;; the solids: of the same records, whatever their version
+                                        ((member type '("3DSOLID" "REGION") :test #'equal)
+                                         (flet ((names (data) (mapcar #'first (clautolisp.drawing:acis-typed-records (clautolisp.drawing:acis-lines data)))))
+                                           (is (< 5 (length (names data))) "~A ~A" year handle)
+                                           (is (equal (names data) (names again)) "~A ~A ~A" year version handle)))
+                                        ((and (member type '("INSERT" "POLYLINE" "VERTEX" "SPLINE" "HATCH" "LWPOLYLINE" "TEXT" "DIMASSOC" "GROUP" "SCALE"
+                                                             "ACSH_SWEEP_CLASS" "ACSH_HISTORY_CLASS" "ACAD_EVALUATION_GRAPH" "MLINESTYLE")
+                                                      :test #'equal)
+                                              ;; what not every format has
+                                              (set-exclusive-or (remove-if (lambda (pair) (member (car pair) '(440 347 -3))) data)
+                                                                (remove-if (lambda (pair) (member (car pair) '(440 347 -3))) again)
+                                                                :test #'%same-value-p))
+                                         (push (list type handle) changed)))))
+                              before)
+                     (is (null (remove-if (lambda (type)
+                                            (or (clautolisp.drawing:type-listed-p type '("ACDBASSOC*")) (equal type "TABLEGEOMETRY")
+                                                (and (eq version :ac1015) (equal type "CELLSTYLEMAP"))))
+                                          gone))
+                         "~A ~A: gone ~S" year version gone)
+                     (is (null changed) "~A ~A: changed ~S" year version changed)))
+              (ignore-errors (delete-file out)))))))))
+
+(test what-dxf-groups-say-reaches-the-dwg-file
+  "Groups that LibreDWG's reader of DXF files drops or misreads, and that the shim puts back."
+  (dolist (version '(:ac1015 :ac1018 :ac1021 :ac1024 :ac1032))
+    (let* ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+           (root (clautolisp.drawing:drawing-root-dictionary-handle d))
+           (out (format nil "~Aclal-dwg-groups-~D.dwg" (namestring (uiop:temporary-directory)) (get-internal-real-time)))
+           (values `((90 . 7) (102 . "{MINE") (330 . ,root) (102 . "}") (350 . ,root) (360 . ,root) (280 . 3) (1 . "") (40 . 1.5d0) (1 . "end")))
+           (line (clautolisp.drawing:entity-handle-id
+                  (clautolisp.drawing:add-entity
+                   d '((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (440 . 33554559) (100 . "AcDbLine") (10 0d0 0d0 0d0) (11 9d0 0d0 0d0)
+                       (-3 ("ACAD" (1000 . "") (1070 . 4) (1000 . "x")))))))
+           (record (clautolisp.drawing:entity-handle-id
+                    (clautolisp.drawing:add-entity d `((0 . "XRECORD") (330 . ,root) (100 . "AcDbXrecord") (280 . 1) ,@values))))
+           (ordinate (clautolisp.drawing:entity-handle-id
+                      (clautolisp.drawing:add-entity
+                       d '((0 . "DIMENSION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbDimension") (2 . "*D1") (10 0d0 0d0 0d0) (11 5d0 9d0 0d0)
+                           (70 . 230) (1 . "") (71 . 5) (42 . 5d0) (3 . "STANDARD") (100 . "AcDbOrdinateDimension")
+                           (13 5d0 1d0 0d0) (14 5d0 8d0 0d0))))))
+      (unwind-protect
+           (progn
+             (clautolisp.drawing:write-drawing d out :format :dwg :version version)
+             (let ((after (%objects-by-handle (clautolisp.drawing:read-drawing out))))
+               (flet ((of (handle code) (cdr (assoc code (gethash handle after)))))
+                 (is (equal (if (member version '(:ac1015)) nil 33554559) (of line 440)) "~A: ~S" version (gethash line after))
+                 (is (equal '((1000 . "") (1070 . 4) (1000 . "x"))
+                            (let ((data (gethash line after)))
+                              (or (rest (second (assoc -3 data))) (rest (member 1001 data :key #'car)))))
+                     "~A: ~S" version (gethash line after))
+                 (is (equalp values (rest (member 280 (gethash record after) :key #'car))) "~A: ~S" version (gethash record after))
+                 (is (eql 230 (of ordinate 70)) "~A: ~S" version (of ordinate 70)))))
+        (ignore-errors (delete-file out))))))
+
+(test extended-data-of-a-text-style-name-their-application
+  "The table of the text styles comes before that of the applications in a DXF file, and LibreDWG takes it that ACAD has the handle 12:
+where it has another, AutoCAD refused the file."
+  (let* ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+         (dxf (format nil "~Aclal-dwg-acad-~D.dxf" (namestring (uiop:temporary-directory)) (get-internal-real-time)))
+         (out (concatenate 'string dxf ".dwg")))
+    (unwind-protect
+         (progn
+           (clautolisp.drawing:write-drawing d dxf :format :dxf-ascii :version :ac1032)
+           (let* ((lines (uiop:read-file-lines dxf :external-format :utf-8))
+                  (name (loop for at from 0 for (a b c) on lines
+                              when (and (equal "AcDbRegAppTableRecord" (string-trim " " a)) (equal "2" (string-trim " " b))
+                                        (equal "ACAD" (string-trim " " c)))
+                                return at))
+                  (handle (loop for at downfrom name when (equal "APPID" (string-trim " " (nth at lines)))
+                                  return (loop for k from (1+ at) by 2 when (equal "5" (string-trim " " (nth k lines))) return (1+ k)))))
+             (setf (nth handle lines) "F12")
+             (with-open-file (s dxf :direction :output :if-exists :supersede :external-format :utf-8)
+               (format s "~{~A~%~}" lines)))
+           ;; the style of the template says that it is Arial
+           (let ((d (clautolisp.drawing:read-drawing dxf)))
+             (dolist (version '(:ac1015 :ac1021 :ac1032))
+               (clautolisp.drawing:write-drawing d out :format :dwg :version version)
+               (let* ((again (clautolisp.drawing:read-drawing out))
+                      (data (clautolisp.drawing:symbol-table-record-data (clautolisp.drawing:find-table-record again :style "Standard"))))
+                 (is (equalp "F12" (clautolisp.drawing:symbol-table-record-id (clautolisp.drawing:find-table-record again :appid "ACAD"))))
+                 (is (or (equal '(-3 ("ACAD" (1000 . "Arial") (1071 . 0))) (assoc -3 data))
+                         (equal '((1001 . "ACAD") (1000 . "Arial") (1071 . 0)) (member 1001 data :key #'car)))
+                     "~A: ~S" version data)))))
+      (ignore-errors (delete-file dxf)) (ignore-errors (delete-file out)))))
+
+(test what-a-rich-drawing-lost-in-a-dwg-file
+  "The angle of a rotated dimension came back as that of its extension lines, a multileader whose block has attributes was gone, a hatch
+that fills with one colour lost its point, a face its invisible edges, a field its texts; the colours of a dimension style were raw numbers."
+  (dolist (version '(:ac1015 :ac1018 :ac1021 :ac1024 :ac1032))
+    (let* ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+           (root (clautolisp.drawing:drawing-root-dictionary-handle d))
+           (out (format nil "~Aclal-dwg-rich-~D.dwg" (namestring (uiop:temporary-directory)) (get-internal-real-time))))
+      (flet ((put (data &rest keys) (clautolisp.drawing:entity-handle-id (apply #'clautolisp.drawing:add-entity d data keys)))
+             (dimension (type name &rest more)
+               `((0 . "DIMENSION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbDimension") (2 . "*D1") (10 5d0 9d0 0d0) (11 5d0 9d0 0d0)
+                 (70 . ,type) (1 . "") (71 . 5) (42 . 5d0) (3 . "STANDARD") (100 . "AcDbAlignedDimension")
+                 (13 1d0 1d0 0d0) (14 4d0 5d0 0d0) ,@more ,@(when name `((100 . ,name))))))
+        (let* ((turned (put (dimension 32 "AcDbRotatedDimension" '(50 . 90d0))))
+               (both (put (dimension 32 "AcDbRotatedDimension" '(50 . 30d0) '(52 . 75d0))))
+               (aligned (put (dimension 33 nil '(52 . 60d0))))
+               (face (put '((0 . "3DFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFace") (10 0d0 0d0 0d0) (11 1d0 0d0 0d0)
+                            (12 1d0 1d0 0d0) (13 0d0 1d0 0d0) (70 . 5))))
+               (hatch (put '((0 . "HATCH") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbHatch") (10 0d0 0d0 0d0) (210 0d0 0d0 1d0) (2 . "SOLID")
+                             (70 . 1) (71 . 0) (91 . 1) (92 . 3) (72 . 0) (73 . 1) (93 . 3) (10 0d0 0d0) (10 4d0 0d0) (10 0d0 4d0) (97 . 0)
+                             (75 . 1) (76 . 1) (98 . 2) (10 0d0 0d0) (10 1d0 0.5d0))))
+               (leader (put `((0 . "MULTILEADER") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbMLeader") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1d0)
+                              (10 9d0 9d0 0d0) (41 . 3d0) (140 . 2.5d0) (145 . 1.5d0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 0) (296 . 0)
+                              (110 0d0 0d0 0d0) (111 1d0 0d0 0d0) (112 0d0 1d0 0d0) (297 . 0) (272 . 9) (273 . 9) (301 . "}") (340 . ,root)
+                              (90 . 0) (170 . 1) (91 . -1056964608) (341 . "0") (171 . -2) (290 . 1) (291 . 1) (41 . 5d0) (42 . 2.5d0) (172 . 1)
+                              (343 . "0") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (344 . "0") (93 . -1056964608)
+                              (10 1d0 1d0 1d0) (43 . 0d0) (176 . 0) (293 . 0) (330 . ,face) (302 . "one") (177 . 1) (44 . 0d0)
+                              (330 . ,hatch) (302 . "two") (177 . 2) (44 . 1.5d0) (294 . 0) (178 . 0) (179 . 1) (45 . 1d0) (271 . 0)
+                              (272 . 9) (273 . 9) (295 . 0))))
+               (field (put `((0 . "FIELD") (102 . "{ACAD_REACTORS") (330 . ,root) (102 . "}") (330 . ,root) (100 . "AcDbField") (1 . "AcVar")
+                             (2 . "\\AcVar Filename") (90 . 0) (97 . 0) (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 1)
+                             (6 . "Variable") (93 . 2) (90 . 4) (1 . "Filename") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+                             (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 4) (1 . "été.dwg") (94 . 0) (300 . "%fn2") (302 . "été")
+                             (304 . "ACVALUE_END") (301 . "été") (98 . 3)))))
+          (unwind-protect
+               (progn
+                 (let ((style (clautolisp.drawing:find-table-record d :dimstyle "ISO-25")))
+                   (setf (clautolisp.drawing:symbol-table-record-data style)
+                         (append (remove-if (lambda (pair) (member (car pair) '(176 177 178))) (clautolisp.drawing:symbol-table-record-data style))
+                                 '((176 . 1) (177 . 256) (178 . 30)))))
+                 (loop for (name . value) in '(("DIMCLRD" . 1) ("DIMCLRE" . 256) ("DIMCLRT" . 30) ("CECOLOR" . 5))
+                       do (setf (clautolisp.drawing:sysvar-cell-value
+                                 (clautolisp.drawing:ensure-drawing-variable d name :kind :short :value value))
+                                value))
+                 (clautolisp.drawing:write-drawing d out :format :dwg :version version)
+                 (let* ((back (clautolisp.drawing:read-drawing out)) (after (%objects-by-handle back)))
+                   (is (equal '(1 256 30 "5") (loop for name in '("DIMCLRD" "DIMCLRE" "DIMCLRT" "CECOLOR")
+                                                    collect (clautolisp.drawing:drawing-variable back name)))
+                       "~A" version)
+                   (labels ((data (handle) (gethash handle after))
+                            (of (handle code) (cdr (assoc code (data handle))))
+                            (angle (handle code) (let ((angle (of handle code))) (if angle (round angle 1/1000) 0)))
+                            (all (handle codes) (loop for pair in (data handle) when (member (car pair) codes) collect (cdr pair))))
+                     (is (equal '(90000 0) (list (angle turned 50) (angle turned 52))) "~A: ~S" version (data turned))
+                     (is (equal '(30000 75000) (list (angle both 50) (angle both 52))) "~A: ~S" version (data both))
+                     (is (equal '(0 60000) (list (angle aligned 50) (angle aligned 52))) "~A: ~S" version (data aligned))
+                     (is (eql 5 (of face 70)) "~A: ~S" version (data face))
+                     (is (equalp '((0d0 0d0) (1d0 0.5d0))
+                                 (mapcar (lambda (pair) (list (second pair) (third pair)))
+                                         (remove 10 (rest (member 98 (data hatch) :key #'car)) :key #'car :test-not #'eql)))
+                         "~A: ~S" version (data hatch))
+                     (is (data leader) "~A: no multileader" version)
+                     (is (equal '("one" "two") (remove "LEADER{" (all leader '(302)) :test #'equal)) "~A: ~S" version (data leader))
+                     (let ((labels (rest (member 301 (data leader) :key #'car))))
+                       (is (equalp (list face hatch) (loop for (code . value) in labels when (eql code 330) collect value)) "~A: ~S" version labels)
+                       (is (equal '(1 2) (loop for (code . value) in labels when (eql code 177) collect value)) "~A: ~S" version labels))
+                     (is (member "Filename" (all field '(1)) :test #'equal) "~A: ~S" version (data field))
+                     (is (member "été.dwg" (all field '(1)) :test #'equal) "~A: ~S" version (data field))
+                     (is (member '(102 . "{ACAD_REACTORS") (data field) :test #'equal) "~A: ~S" version (data field))
+                     (let ((style (clautolisp.drawing:symbol-table-record-data (clautolisp.drawing:find-table-record back :dimstyle "ISO-25"))))
+                       (is (equal '(1 256 30) (loop for code in '(176 177 178) collect (cdr (assoc code style)))) "~A: ~S" version style)))))
+            (ignore-errors (delete-file out))))))))

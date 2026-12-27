@@ -78,22 +78,10 @@ ENTITY-FAMILY descriptor.")
 or NIL when the type is not in the registry."
   (and (stringp name) (gethash (string-upcase name) *entity-families*)))
 
-(defparameter *known-dxf-types*
-  '(;; ENTITIES section (AutoCAD DXF reference)
-    "3DFACE" "3DSOLID" "ACAD_PROXY_ENTITY" "ACAD_TABLE" "ARC" "ARC_DIMENSION"
-    "ARCALIGNEDTEXT" "ATTDEF" "ATTRIB" "BODY" "CAMERA" "CIRCLE" "COORDINATIONMODEL"
-    "DGNUNDERLAY" "DIMENSION" "DWFUNDERLAY" "ELLIPSE" "EXTRUDEDSURFACE"
-    "GEOPOSITIONMARKER" "HATCH" "HELIX" "IMAGE" "INSERT" "LARGE_RADIAL_DIMENSION"
-    "LEADER" "LIGHT" "LINE" "LOFTEDSURFACE" "LWPOLYLINE" "MESH" "MLINE"
-    "MPOLYGON" "MTEXT" "MULTILEADER" "NURBSURFACE" "OLE2FRAME" "OLEFRAME"
-    "PDFUNDERLAY" "PLANESURFACE" "POINT" "POINTCLOUD" "POLYLINE" "RAY" "REGION"
-    "REVOLVEDSURFACE" "RTEXT" "SECTION" "SEQEND" "SHAPE" "SOLID" "SPLINE" "SUN"
-    "SURFACE" "SWEPTSURFACE" "TABLE" "TEXT" "TOLERANCE" "TRACE" "UNDERLAY"
-    "VERTEX" "VIEWPORT" "WIPEOUT" "XLINE"
-    ;; OBJECTS section
-    "ACAD_PROXY_OBJECT" "ACDBDICTIONARYWDFLT" "ACDBPLACEHOLDER" "CELLSTYLEMAP"
+(defparameter *object-type-names*
+  '("ACAD_PROXY_OBJECT" "ACDBDICTIONARYWDFLT" "ACDBPLACEHOLDER" "CELLSTYLEMAP"
     "DATATABLE" "DETAILVIEWSTYLE" "DGNDEFINITION" "DICTIONARY" "DICTIONARYVAR"
-    "DIMASSOC" "DWFDEFINITION" "FIELD" "GEODATA" "GROUP" "IDBUFFER" "IMAGEDEF"
+    "DIMASSOC" "DWFDEFINITION" "FIELD" "FIELDLIST" "GEODATA" "GROUP" "IDBUFFER" "IMAGEDEF"
     "IMAGEDEF_REACTOR" "LAYER_FILTER" "LAYER_INDEX" "LAYOUT" "LIGHTLIST"
     "MATERIAL" "MLEADERSTYLE" "MLINESTYLE" "OBJECT_PTR" "PDFDEFINITION"
     "PLOTSETTINGS" "POINTCLOUDDEF" "POINTCLOUDDEFEX" "POINTCLOUDDEF_REACTOR"
@@ -101,10 +89,26 @@ or NIL when the type is not in the registry."
     "SECTIONMANAGER" "SECTIONSETTINGS" "SECTIONVIEWSTYLE" "SORTENTSTABLE"
     "SPATIAL_FILTER" "SPATIAL_INDEX" "SUNSTUDY" "TABLECONTENT" "TABLEGEOMETRY"
     "TABLESTYLE" "UNDERLAYDEFINITION" "VBA_PROJECT" "VISUALSTYLE"
-    "WIPEOUTVARIABLES" "XRECORD"
-    ;; tables, table records, block definitions
+    "WIPEOUTVARIABLES" "XRECORD" "SUN")
+  "The types of the OBJECTS section of a DXF file: what is in the dictionaries, and is no entity.")
+
+(defparameter *known-dxf-types*
+  (append
+   '(;; ENTITIES section (AutoCAD DXF reference)
+    "3DFACE" "3DSOLID" "ACAD_PROXY_ENTITY" "ACAD_TABLE" "ARC" "ARC_DIMENSION"
+    "ARCALIGNEDTEXT" "ATTDEF" "ATTRIB" "BODY" "CAMERA" "CIRCLE" "COORDINATIONMODEL"
+    "DGNUNDERLAY" "DIMENSION" "DWFUNDERLAY" "ELLIPSE" "EXTRUDEDSURFACE"
+    "GEOPOSITIONMARKER" "HATCH" "HELIX" "IMAGE" "INSERT" "LARGE_RADIAL_DIMENSION"
+    "LEADER" "LIGHT" "LINE" "LOFTEDSURFACE" "LWPOLYLINE" "MESH" "MLINE"
+    "MPOLYGON" "MTEXT" "MULTILEADER" "NURBSURFACE" "OLE2FRAME" "OLEFRAME"
+    "PDFUNDERLAY" "PLANESURFACE" "POINT" "POINTCLOUD" "POLYLINE" "RAY" "REGION"
+    "REVOLVEDSURFACE" "RTEXT" "SECTION" "SECTIONOBJECT" "SEQEND" "SHAPE" "SOLID" "SPLINE"
+    "SURFACE" "SWEPTSURFACE" "TABLE" "TEXT" "TOLERANCE" "TRACE" "UNDERLAY"
+    "VERTEX" "VIEWPORT" "WIPEOUT" "XLINE")
+   *object-type-names*
+   '(;; tables, table records, block definitions
     "APPID" "BLOCK" "BLOCK_RECORD" "DIMSTYLE" "ENDBLK" "LAYER" "LTYPE" "STYLE"
-    "TABLE" "UCS" "VIEW" "VPORT")
+    "TABLE" "UCS" "VIEW" "VPORT"))
   "The group-0 type names the products know (the AutoCAD DXF reference's
 ENTITIES and OBJECTS sections, the tables and their records). ENTMAKE refuses
 a type that is neither here nor in the family registry, as AutoCAD 2022 and
@@ -154,17 +158,19 @@ A type here without a family is accepted unchanged, as before.")
     :subclasses '("AcDbEllipse")
     :since-r13-p t)                    ; R13 — AutoCAD demands the AcDb markers
   (register-entity-family "RAY"
-    :required '(10 11)                 ; 10 base point, 11 unit direction
+    :required '()                      ; 10 base point, 11 unit direction: filled in
     :subclasses '("AcDbRay")
     :since-r13-p t)                    ; R13
   (register-entity-family "XLINE"
-    :required '(10 11)                 ; 10 base point, 11 unit direction
+    :required '()                      ; 10 base point, 11 unit direction: filled in
     :subclasses '("AcDbXline")
     :since-r13-p t)                    ; R13
   ;; --- Polylines ---
   (register-entity-family "LWPOLYLINE"
-    ;; 90 vertex count, 70 polyline flags; 10 repeated per vertex.
-    :required '(90 70)
+    ;; 90 vertex count, 70 polyline flags; 10 repeated per vertex. Without
+    ;; a 90 AutoCAD 2022 and BricsCAD V25 / V27 count the vertices
+    ;; (2026-12-22): %COMPLETE-LWPOLYLINE.
+    :required '(70)
     :subclasses '("AcDbPolyline")
     :since-r13-p t)                    ; R14 — post-R12, same marker contract
   (register-entity-family "POLYLINE"
@@ -225,40 +231,6 @@ A type here without a family is accepted unchanged, as before.")
   (register-entity-family "TRACE"
     :required '(10 11 12 13)
     :subclasses '("AcDbTrace"))
-  ;; --- Shape (a compiled-SHX shape reference) ---
-  (register-entity-family "SHAPE"
-    ;; 10 insertion point, 40 size, 2 shape name. 50 rotation, 41 relative
-    ;; X scale, 51 oblique angle and 39 thickness are accepted but optional.
-    :required '(10 40 2)
-    :subclasses '("AcDbShape"))
-  ;; --- Paper-space floating viewport (MVIEW) ---
-  (register-entity-family "VIEWPORT"
-    ;; 10 center in paper space, 40 width, 41 height, 68 status, 69 viewport id.
-    ;; A graphical paper-space entity; its AcDbViewport subclass carries the
-    ;; viewport's view parameters.
-    :required '(10 40 41)
-    :subclasses '("AcDbViewport"))
-  ;; --- Raster / OLE graphical entities ---
-  (register-entity-family "IMAGE"
-    ;; 10 insertion (lower-left), 11/12 U/V pixel vectors, 13 image size in
-    ;; pixels, 340 hard pointer to the IMAGEDEF, 70 display flags, 280 clip,
-    ;; 71/91/14 clip boundary. 10/13/340 are the minimal meaningful set.
-    :required '(10 13 340)
-    :subclasses '("AcDbRasterImage")
-    :since-r13-p t)                    ; R14
-  (register-entity-family "WIPEOUT"
-    ;; clautolisp's WIPEOUT is a boundary polygon: 90 vertex count, 10 per
-    ;; vertex (see %cmd-wipeout). AutoCAD's raster-backed form adds the IMAGE
-    ;; codes; the polygon vertices are the portable core.
-    :required '(90 10)
-    :subclasses '("AcDbWipeout")
-    :since-r13-p t)                    ; R14
-  (register-entity-family "OLE2FRAME"
-    ;; 10 upper-left corner, 11 lower-right corner, 70 OLE version, 3 data
-    ;; length, 90 binary size, 310 binary data, 71 object type, 72 tile mode.
-    :required '(10 11)
-    :subclasses '("AcDbOle2Frame")
-    :since-r13-p t)                    ; R13
   ;; --- Non-graphical objects reachable by ENTMAKE / ENTMAKEX ---
   ;; SINCE-R13-P: MEASURED 2026-10-08 (probe-entget-pointers.lsp, jobs
   ;; 17026569911 / 12 / 13): AutoCAD 2022 refuses an XRECORD whose ENTMAKEX
@@ -292,21 +264,6 @@ A type here without a family is accepted unchanged, as before.")
     :required '()
     :subclasses '("AcDbRasterVariables")
     :graphical-p nil)
-  ;; The raster-image dictionary objects an IMAGE/WIPEOUT references
-  ;; (340 -> IMAGEDEF, 360 -> IMAGEDEF_REACTOR). Non-graphical.
-  (register-entity-family "IMAGEDEF"
-    ;; 1 file path, 10 image size in pixels, 11 default pixel size, 280
-    ;; loaded flag, 281 resolution units, 90 class version.
-    :required '()
-    :subclasses '("AcDbRasterImageDef")
-    :graphical-p nil
-    :since-r13-p t)
-  (register-entity-family "IMAGEDEF_REACTOR"
-    ;; 90 class version, 330 owner handle.
-    :required '()
-    :subclasses '("AcDbRasterImageDefReactor")
-    :graphical-p nil
-    :since-r13-p t)
   (register-entity-family "MENTALRAYRENDERSETTINGS"
     :required '()
     :subclasses '("AcDbRenderSettings" "AcDbMentalRayRenderSettings")
@@ -362,16 +319,29 @@ absent."
     (if cell (cdr cell) default)))
 
 (defun %complete-lwpolyline (data)
+  (unless (assoc 90 data)
+    (let ((at (or (position 70 data :key #'car) (length data))))
+      (setf data (append (subseq data 0 at)
+                         (list (cons 90 (count 10 data :key #'car)))
+                         (nthcdr at data)))))
   (let* ((first-vertex (position 10 data :key #'car))
          (header (subseq data 0 (or first-vertex (length data))))
          (body (if first-vertex (subseq data first-vertex) '()))
          (width (%group-value header 43 0.0d0))
+         ;; without group 43: the width all the vertices have, or none when they differ
+         ;; (probe-pedit-curves.lsp, both products)
+         (widths (loop for g in body when (member (car g) '(40 41)) collect (cdr g)))
+         (one-p (or (assoc 43 header)
+                    (every (lambda (w) (and (realp w) (= w 0))) widths)
+                    (and (= (length widths) (* 2 (count 10 body :key #'car)))
+                         (every (lambda (w) (and (realp w) (= w (first widths)))) widths))))
          (head (loop for g in header
                      unless (member (car g) '(43 38 39)) collect g
                      when (eql (car g) 70)
-                       append (list (cons 43 width)
-                                    (cons 38 (%group-value header 38 0.0d0))
-                                    (cons 39 (%group-value header 39 0.0d0)))))
+                       append (append (and one-p
+                                           (list (cons 43 (if (assoc 43 header) width (or (first widths) width)))))
+                                      (list (cons 38 (%group-value header 38 0.0d0))
+                                            (cons 39 (%group-value header 39 0.0d0))))))
          (vertices '()) (trailer '()))
     ;; Split the body into per-vertex group runs and whatever follows them.
     (let ((current nil))
@@ -409,6 +379,8 @@ the ANCHOR group (or at the end), in the order given."
   (let* ((face-p (logtest 128 (or (cdr (assoc 70 data)) 0)))
          (ordered (if face-p '(10 40 41 42 70 50 71 72 73 74) '(10 40 41 42 70 50)))
          (filled (loop for code in ordered
+                       ;; BricsCAD lists no 74 of 0 (probe-entmake-solids.lsp, 2026-12-24)
+                       when (or (/= code 74) (assoc 74 data))
                        collect (or (assoc code data)
                                    (cons code (if (member code '(40 41 42 50)) 0.0d0 0)))))
          (pos (or (position-if (lambda (g) (member (car g) ordered)) data)
@@ -504,7 +476,8 @@ note on ENTMAKE in the spec."
                                                (cons "AcDbEntity"
                                                      (entity-family-subclasses family))
                                                (entity-family-subclasses family))
-                                  unless (member m present :test #'string=)
+                                  unless (or (member m present :test #'string=)
+                                             (%other-class-present-p m present))
                                     collect (cons 100 m)))))))
           (values with-subclasses nil))))))
 
@@ -551,9 +524,12 @@ dialects only -- the strict ones reject it upstream) is inserted with the
                           (and (consp pair) (realp (car pair))
                                (member (round (car pair)) '(-1 0 5 102 330 360))))
                         data)
-                       (length data))))
+                       (length data)))
+              (next nil))
+          (setf next (nth pos data))
           (append (subseq data 0 pos)
-                  (list (cons 100 "AcDbXrecord") (cons 280 1))
+                  (list (cons 100 "AcDbXrecord"))
+                  (unless (and (consp next) (%group-code= (car next) 280)) (list (cons 280 1)))
                   (nthcdr pos data))))))
 
 ;;; --- Divergence D1: R13+ subclass-marker contract ---------------
@@ -561,7 +537,8 @@ dialects only -- the strict ones reject it upstream) is inserted with the
 ;;; Real AutoCAD REQUIRES the (100 . "AcDbEntity") + per-class
 ;;; (100 . "AcDb<Type>") subclass markers to be present in the ENTMAKE /
 ;;; ENTMAKEX data for the entities it introduced at R13+ (ELLIPSE,
-;;; LWPOLYLINE, RAY, XLINE, MTEXT, SPLINE, ...); marker-less data is
+;;; LWPOLYLINE, RAY, XLINE, MTEXT, SPLINE, LEADER, TOLERANCE, HATCH,
+;;; ...); marker-less data is
 ;;; rejected (entmakex -> nil). BricsCAD is lenient — it synthesises the
 ;;; markers — and clautolisp historically followed BricsCAD (see
 ;;; VALIDATE-ENTITY-DXF, which appends the markers as defaults). These
@@ -589,6 +566,74 @@ SUBCLASSES."
                (stringp (cdr pair)) (string-equal (cdr pair) marker))
       (return t))))
 
+(defparameter *sibling-classes*
+  '(("AcDbBlockReference" "AcDbMInsertBlock")
+    ("AcDb2dPolyline" "AcDb3dPolyline" "AcDbPolygonMesh" "AcDbPolyFaceMesh")
+    ("AcDb2dVertex" "AcDb3dPolylineVertex" "AcDbPolygonMeshVertex" "AcDbPolyFaceMeshVertex"
+     "AcDbFaceRecord"))
+  "(MARKER OTHER...): the class of a family, and those an entity of the family can have
+instead.")
+
+(defun %other-class-present-p (marker present)
+  "Whether one of the markers PRESENT is that of a class used instead of MARKER's."
+  (intersection (rest (assoc marker *sibling-classes* :test #'string=)) present :test #'string=))
+
+(defparameter *marker-only-types*
+  '(("LEADER" "AcDbEntity" "AcDbLeader")
+    ("TOLERANCE" "AcDbEntity" "AcDbFcf")
+    ("HATCH" "AcDbEntity" "AcDbHatch")
+    ("MLINE" "AcDbEntity" "AcDbMline")
+    ;; objects (probe-entmake-objects.lsp, 2026-12-24)
+    ("DICTIONARY" "AcDbDictionary")
+    ("DICTIONARYVAR" "DictionaryVariables")
+    ("GROUP" "AcDbGroup")
+    ("SCALE" "AcDbScale")
+    ("SORTENTSTABLE" "AcDbSortentsTable")
+    ("IDBUFFER" "AcDbIdBuffer")
+    ("LAYER_INDEX" "AcDbIndex" "AcDbLayerIndex")
+    ("RASTERVARIABLES" "AcDbRasterVariables")
+    ("WIPEOUTVARIABLES" "AcDbWipeoutVariables")
+    ;; probe-entmake-raster.lsp, 2026-12-24
+    ("WIPEOUT" "AcDbEntity" "AcDbWipeout")
+    ("IMAGE" "AcDbEntity" "AcDbRasterImage")
+    ("LIGHT" "AcDbEntity" "AcDbLight")
+    ("OLE2FRAME" "AcDbEntity" "AcDbOle2Frame")
+    ("CAMERA" "AcDbEntity" "AcDbCamera")
+    ("SECTIONOBJECT" "AcDbEntity" "AcDbSection")
+    ("ACDBDICTIONARYWDFLT" "AcDbDictionary" "AcDbDictionaryWithDefault")
+    ;; probe-entmake-solids.lsp: AutoCAD makes a HELIX without AcDbHelix
+    ("HELIX" "AcDbEntity" "AcDbSpline")
+    ("MESH" "AcDbEntity" "AcDbSubDMesh")
+    ("IMAGEDEF" "AcDbRasterImageDef")
+    ("SUN" "AcDbSun")
+    ("DATATABLE" "AcDbDataTable")
+    ("VBA_PROJECT" "AcDbVbaProject")
+    ("LAYOUT" "AcDbPlotSettings" "AcDbLayout")
+    ("PLOTSETTINGS" "AcDbPlotSettings")
+    ("MATERIAL" "AcDbMaterial")
+    ("VISUALSTYLE" "AcDbVisualStyle")
+    ("MLEADERSTYLE" "AcDbMLeaderStyle")
+    ("TABLESTYLE" "AcDbTableStyle")
+    ("MLINESTYLE" "AcDbMlineStyle")
+    ("FIELD" "AcDbField")
+    ("FIELDLIST" "AcDbIdSet" "AcDbFieldList")
+    ("SPATIAL_FILTER" "AcDbFilter" "AcDbSpatialFilter"))
+  "Types without an entity family (their required groups and ENTGET layout
+are not modelled) whose markers AutoCAD demands all the same: AutoCAD 2022
+refuses them unless both are there, BricsCAD V25 / V27 accept them bare
+(measured 2026-12-22).")
+
+(defun dimension-class-markers (flags)
+  "The markers of a DIMENSION with FLAGS in its group 70, that of its class last."
+  (case (logand 15 (if (integerp flags) flags 0))
+    (1 '("AcDbAlignedDimension"))
+    (2 '("AcDb2LineAngularDimension"))
+    (3 '("AcDbDiametricDimension"))
+    (4 '("AcDbRadialDimension"))
+    (5 '("AcDb3PointAngularDimension"))
+    (6 '("AcDbOrdinateDimension"))
+    (t '("AcDbAlignedDimension" "AcDbRotatedDimension"))))
+
 (defun entity-dxf-missing-markers (data)
   "For AutoCAD's R13+ subclass-marker contract: the list of expected
 (100 . \"AcDb...\") subclass-marker strings ABSENT from the supplied
@@ -599,6 +644,14 @@ reject / warn / accept decision is the caller's (the host adapter,
 per the active dialect)."
   (let* ((type (%group-0-type data))
          (family (and type (find-entity-family type))))
-    (when (and family (entity-family-since-r13-p family))
-      (remove-if (lambda (m) (%marker-present-p data m))
-                 (entity-family-expected-markers family)))))
+    (remove-if (lambda (m) (%marker-present-p data m))
+               (cond ((null type) '())
+                     ((string-equal type "DIMENSION")
+                      (list* "AcDbEntity" "AcDbDimension"
+                             (dimension-class-markers
+                              (cdr (find 70 data :key (lambda (pair) (and (consp pair) (car pair))))))))
+                     ((rest (assoc type *marker-only-types* :test #'string-equal)))
+                     ((null family) '())
+                     ((entity-family-since-r13-p family)
+                      (entity-family-expected-markers family))
+                     (t '())))))

@@ -1,0 +1,7 @@
+(defun lg (k v / f) (setq f (open okw-result-file "a")) (princ k f) (princ " " f) (prin1 v f) (princ "\n" f) (close f) (princ))
+(defun st (n res / ) (setvar "FACETRES" res) (command "_.STLOUT" (entlast) "" "_N" (strcat "w-" n ".stl")) (command "_.ERASE" (entlast) "") (princ))
+(setvar "CMDECHO" 0)
+(progn (command "_.SPHERE" (list 500.0 500.0 200.0) 0.3) (st "sp0" 0.5) (command "_.SPHERE" (list 500.0 500.0 200.0) 1.0) (st "sp1" 0.5) (command "_.SPHERE" (list 500.0 500.0 200.0) 10.0) (st "sp2" 0.5) (command "_.SPHERE" (list 500.0 500.0 200.0) 30.0) (st "sp3" 0.5) (command "_.SPHERE" (list 500.0 500.0 200.0) 3.0) (st "sp4" 0.1) (command "_.SPHERE" (list 500.0 500.0 200.0) 3.0) (st "sp5" 1.0) (command "_.SPHERE" (list 500.0 500.0 200.0) 3.0) (st "sp6" 2.0) (princ))
+(command)
+_.QUIT
+_Y

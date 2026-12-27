@@ -1,0 +1,47 @@
+=== debut chargement = 1
+=== handler global pose = 1
+=== avant P7 = 1
+=== avant P8 = 1
+=== charge = (nil "24.1" "FR")
+P1 debut = 1
+  P1 handler appele, msg = "division par zéro"
+  P1 handler voit p1loc = "LOCALE-P1"
+  P1 handler voit sauvegarde = SUBR
+P1B *error* restaure apres P1 ? = GLOBAL-HANDLER
+P1F debut = 1
+  P2 handler appele, msg = "fonction incorrecte: (quote #<SUBR @000001d4cc6b0c50 -lambda->)"
+  P2 handler voit p2loc = "LOCALE-P2"
+P2 debut = 1
+  P2 handler appele, msg = "type d'argument incorrect: stringp nil"
+  P2 handler voit p2loc = "LOCALE-P2"
+P2B *error* restaure apres P2 ? = GLOBAL-HANDLER
+P3 debut = 1
+  P3 *error* LOCAL appele, msg = "type d'argument incorrect: consp 1"
+  P3 local voit id = 42
+P4 debut = 1
+  P4 *error* local commande, msg = "no function definition: UNDEFINED-P4-FN"
+  P4 voit p4cmd = "CMD"
+  P4 voit p4loc (sous-fonction) = "PROFOND"
+P5 debut = 1
+P5 resultat catch-all = (ERROR "division par zéro")
+P6 debut = 1
+  P6 handler appele, msg = "division par zéro"
+P6B debut = 1
+  P6B handler appele, msg = "division par zéro"
+P6C debut = 1
+  P6C handler appele, msg = "type d'argument incorrect: consp 1"
+P6S debut = 1
+  P6S handler appele, msg = "division par zéro"
+P8 debut = 1
+  P8INNER debut = 1
+  P8 handler externe, msg = "division par zéro"
+P9 debut = 1
+  P9 handler msg de (exit) = "quitter / sortir abandon"
+P10 debut = 1
+P12 debut = 1
+  P12 handler msg de (error) = "no function definition: ERROR"
+P12B catch-all (error "msg-a") = (ERROR "no function definition: ERROR")
+P12B catch-all (error 'sym-b) = (ERROR "no function definition: ERROR")
+P12B catch-all (pas-definie-p12) = (ERROR "no function definition: PAS-DEFINIE-P12")
+  P12B handler msg de (error) = "no function definition: ERROR"
+=== fin = 1

@@ -37,22 +37,6 @@ backend share this instance.")
   (declare (ignore group-code-list))
   (signal-host-not-supported host 'entmod))
 
-(defmethod host-entity-property-value ((host nihil) ename name)
-  (declare (ignore ename name))
-  (signal-host-not-supported host 'getpropertyvalue))
-
-(defmethod host-set-entity-property-value ((host nihil) ename name value)
-  (declare (ignore ename name value))
-  (signal-host-not-supported host 'setpropertyvalue))
-
-(defmethod host-entity-property-names ((host nihil) ename)
-  (declare (ignore ename))
-  (signal-host-not-supported host 'listallproperties))
-
-(defmethod host-entity-property-readonly-p ((host nihil) ename name)
-  (declare (ignore ename name))
-  (signal-host-not-supported host 'ispropertyreadonly))
-
 (defmethod host-entmake ((host nihil) group-code-list)
   (declare (ignore group-code-list))
   (signal-host-not-supported host 'entmake))
@@ -263,10 +247,6 @@ backend share this instance.")
   (declare (ignore track key-press cursor))
   (signal-host-not-supported host 'grread))
 
-(defmethod host-osnap ((host nihil) point mode)
-  (declare (ignore point mode))
-  (signal-host-not-supported host 'osnap))
-
 (defmethod host-redraw ((host nihil) ename mode)
   (declare (ignore ename mode))
   (signal-host-not-supported host 'redraw))
@@ -282,6 +262,16 @@ backend share this instance.")
 ;;; this hook — installed once here, alongside the default-backend
 ;;; install above.
 (setf clautolisp.autolisp-runtime:*host-command-function* #'host-command)
+
+;;; So is how what is typed on the command line is cut into answers.
+(setf clautolisp.autolisp-runtime:*host-typed-input-function*
+      (lambda (host what name)
+        (and host
+             (ecase what
+               (:prompt (host-open-prompt host))
+               (:input-kind (host-command-input-kind host name))
+               (:ended (host-typed-input-ended host))
+               (:aliases (host-command-aliases host))))))
 
 ;;; cador-2 slice 2b: the runtime->host current-document lock-step. The
 ;;; runtime flips its current document (SET-RUNTIME-SESSION-CURRENT-DOCUMENT)

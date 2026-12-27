@@ -1,0 +1,31 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-hatch-options-leftovers -- small differences left in the options of -HATCH
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: cad-runtime
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-26
+
+Since 2.6.208 =-HATCH= has the options of AutoCAD 2022 and of BricsCAD V25 and V27
+(=cador/source/command-hatch-options.lisp=; =probes/sunset/hatch-options.scr= for the console of AutoCAD, the probes
+=hatch-options=, =-2= and =-3= for BricsCAD).
+
+* Seen, and not followed
+
+- =_NONE= as the answer for a colour: it is taken for the object snap here, because =_none= before a point is a common
+  habit. A point (=.=) says the same.
+- Retain boundary without associativity: AutoCAD draws the hatch under the last island only, here under all.
+- Remove boundaries by a picked point: nothing went in the console of AutoCAD, here the picked loop goes.
+- V27 forgets the layer after the option Layer, and its next hatch lies on a layer that it names "Use current". Here the
+  layer is for one command and the next hatch lies on the current one.
+- V25 has no colours; what is left over of an answer meant for them it takes for other options or for a distance.
+- The groups 39 and 90 of a polyline made by PLINE come in another order on AutoCAD.
+
+* Not measured
+
+- The gap tolerance (Advanced): AutoCAD keeps it in the registry, so it was not set on the machine of the probes; what
+  is given is kept in HPGAPTOL. The option Tolerance of BricsCAD is only known from its documentation and is refused.
+- The options of -HATCH in the full AutoCAD: only its console was run.
+- Colours of a colour book.
+- BricsCAD V26: it does as V25 here.

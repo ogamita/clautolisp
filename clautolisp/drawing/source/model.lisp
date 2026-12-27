@@ -88,12 +88,11 @@ last written. Set by the mutation functions, cleared by READ-DRAWING /
 WRITE-DRAWING.")
    (dbtick :initform 0
            :accessor drawing-dbtick
-           :documentation "A MONOTONIC modification serial, incremented on
-every database change (NOTE-DRAWING-MODIFIED), never cleared. Unlike DBMOD
--- a sticky bitfield whose value only changes on the first change of each
-kind -- DBTICK changes on EVERY change, so a consumer can detect \"did the
-drawing change since I last looked?\" by comparing the value. Used by the
-cadgui host to regen only when the drawing actually changed.")
+           :documentation "A monotonic change counter, incremented by
+NOTE-DRAWING-MODIFIED on EVERY database change and never cleared. Unlike
+DBMOD (bits cleared on write), it only grows, so a GUI that cached the
+drawing at tick N re-renders exactly when the tick has moved. Added for
+the cadgui port (qt6-gui epic); master's own code does not read it.")
    (path :initarg :path
          :initform nil
          :accessor drawing-path
@@ -165,6 +164,13 @@ later phase may overlay them rather than store them here.)")
             :documentation "DXF/DWG CLASSES-section metadata, carried
 opaquely for round-trip fidelity. A list of class descriptors, or
 NIL.")
+   (properties :initform '()
+               :accessor drawing-properties
+               :documentation "What the user says of the drawing (the SummaryInfo of ActiveX):
+((NAME . STRING) ...), NAME one of *DRAWING-PROPERTY-NAMES*.")
+   (custom-properties :initform '()
+                      :accessor drawing-custom-properties
+                      :documentation "The properties that the user named: ((KEY VALUE) ...), in their order.")
    (blocks :initform (make-hash-table :test #'equalp)
            :accessor drawing-blocks
            :documentation "Hash-table mapping a block name

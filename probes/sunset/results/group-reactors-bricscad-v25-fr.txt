@@ -1,0 +1,103 @@
+product "BricsCAD" "25.0 BricsCAD"
+before
+   a ((0 . "LINE") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (330 . "<BLOCK_RECORD>"))
+   GA nil GB nil
+? group GA
+group GA inputs (7 7 ENDED)
+group GA
+   a ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (330 . "<BLOCK_RECORD>"))
+   GA ("<LINE>" "<LINE>") GB nil
+? group GB
+group GB inputs (7 7 ENDED)
+group GB
+   a ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   GA ("<LINE>" "<LINE>") GB ("<LINE>" "<LINE>")
+? add c to GA
+add c to GA inputs (5 5 ENDED)
+add c to GA
+   a ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   GA ("<LINE>" "<LINE>" "<LINE>") GB ("<LINE>" "<LINE>")
+? remove b from GA
+remove b from GA inputs (5 5 ENDED)
+remove b from GA
+   a ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   GA ("<LINE>" "<LINE>") GB ("<LINE>" "<LINE>")
+? copy of b
+copy of b inputs (5 6 ENDED)
+copy of b
+   a ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   GA ("<LINE>" "<LINE>") GB ("<LINE>" "<LINE>")
+the copy ((0 . "LINE") (330 . "<BLOCK_RECORD>"))
+entity count of the dictionary 2
+? entmod
+entmod of c
+   a ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   GA ("<LINE>" "<LINE>") GB ("<LINE>" "<LINE>")
+entmod of c without its groups 102
+   a ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   GA ("<LINE>" "<LINE>") GB ("<LINE>" "<LINE>")
+? entmake of the list
+made again ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+? entdel
+a erased
+   a ERASED
+   b ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   GA ("<LINE>") GB ("<LINE>" "<LINE>")
+a back
+   a ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   GA ("<LINE>" "<LINE>") GB ("<LINE>" "<LINE>")
+? order
+order inputs (4 4 ENDED)
+order
+   a ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   GA ("<LINE>" "<LINE>") GB ("<LINE>" "<LINE>")
+? explode GA
+explode GA inputs (3 3 ENDED)
+explode GA
+   a ((0 . "LINE") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   GA nil GB ("<LINE>" "<LINE>")
+? explode GB
+explode GB inputs (3 3 ENDED)
+explode GB
+   a ((0 . "LINE") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (330 . "<BLOCK_RECORD>"))
+   GA nil GB nil
+? entmake of a group
+a group made with ENTMAKE
+   a ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   GA ("<LINE>" "<LINE>") GB nil
+? ActiveX
+T
+a group made with AppendItems
+   a ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   b ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GB") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   c ((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "GROUP GA") (102 . "}") (330 . "<BLOCK_RECORD>"))
+   GA ("<LINE>" "<LINE>") GB ("<LINE>" "<LINE>")
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

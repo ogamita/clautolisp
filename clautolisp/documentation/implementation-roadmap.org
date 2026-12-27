@@ -994,8 +994,8 @@ Realised scope:
   via the OK callback.
 
 Remaining out of scope (intentional):
-- ~slide_image~ renders a placeholder rectangle, not the actual
-  ~.sld~ file content. Slide-file decoding is a Phase 16 concern.
+- ~slide_image~ rendered a placeholder rectangle, not the actual
+  ~.sld~ file content, up to 2.6.53.
 - ~image_button~ widgets are built but click events aren't yet
   wired upstream — a follow-up event filter on the QLabel can
   emit ~(:action KEY "0" :reason-selected)~ on ~mousePressEvent~.
@@ -1124,7 +1124,7 @@ DXF reader's multiline-string handling and ~.dwt~ probe support.
 *** Phase 17e — libredwg submodule + DWG codec [DONE — read; write best-effort]
 *Goal:* read/write DWG via the vendored, self-built GNU libredwg.
 *Status:* libredwg is vendored as a pinned git submodule
-(~clautolisp/third-party/libredwg~ @ 0.14), built by us (cmake;
+(~clautolisp/third-party/libredwg~ @ 0.15), built by us (cmake;
 ~make build-libredwg~), and reached in-process through a thin CFFI'd
 C shim (~drawing-dwg/source/clal_dwg.c~) that converts DWG<->DXF —
 the Phase-17c DXF codec is the interchange. The optional

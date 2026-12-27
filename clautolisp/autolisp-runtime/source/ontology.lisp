@@ -26,6 +26,9 @@
 
 ;;; --- Reactor data model -----------------------------------------
 
+(defvar *reactor-sequence* 0
+  "The creation counter REACTOR-SEQUENCE numbers reactors with.")
+
 (defstruct reactor
   "AutoLISP-visible reactor. KIND is the reactor-type keyword
 (:object, :acdb, :command, :sysvar, ...). SCOPE is :document or
@@ -36,6 +39,9 @@ symbol so they round-trip across snapshot/restore). OWNERS is
 the user-supplied list of objects (entity ENAMEs, dictionary
 keys, etc.) — only object-/entity-style reactors filter on it."
   (id           (gensym "VLR-") :type t)
+  ;; creation order: the products call reactors in it (2026-12-20); the
+  ;; registries are hash tables, whose MAPHASH order is the Lisp's own
+  (sequence     (incf *reactor-sequence*) :type integer)
   (kind         :object :type keyword)
   (scope        :document :type keyword)
   (callbacks    (make-hash-table :test #'eq))
@@ -53,7 +59,7 @@ keys, etc.) — only object-/entity-style reactors filter on it."
 ;; family to validate constructor arguments.
 
 (defparameter *reactor-type-table*
-  '((:acdb           :document     "VLR-AcDb-Reactor")
+  '((:acdb           :document     "VLR-Acdb-Reactor")
     (:command        :document     "VLR-Command-Reactor")
     (:deepclone      :document     "VLR-DeepClone-Reactor")
     (:document       :document     "VLR-Document-Reactor")
@@ -67,7 +73,7 @@ keys, etc.) — only object-/entity-style reactors filter on it."
     (:undo           :document     "VLR-Undo-Reactor")
     (:wblock         :document     "VLR-Wblock-Reactor")
     (:window         :document     "VLR-Window-Reactor")
-    (:xref           :document     "VLR-XREF-Reactor")
+    (:xref           :document     "VLR-Xref-Reactor")
     (:docmanager     :application  "VLR-DocManager-Reactor")
     (:editor         :application  "VLR-Editor-Reactor")
     (:linker         :application  "VLR-Linker-Reactor")
@@ -92,137 +98,10 @@ keys, etc.) — only object-/entity-style reactors filter on it."
 (defun reactor-type-keywords ()
   (mapcar #'first *reactor-type-table*))
 
-;; Display-case parity for the reactor type names. (type <reactor>) ->
-;; VLR-Editor-Reactor and (vlr-types) -> (:VLR-Editor-Reactor ...) intern
-;; their designators upper-case (clautolisp's canonical symbol case); AutoCAD
-;; shows them in the mixed case of *reactor-type-table* (measured
-;; probe-activex-reactors, 2026-12-22), BricsCAD upper-cases them. We register
-;; both the bare form (type designator) and the colon form (vlr-types element)
-;; in *autocad-shown-symbol-names*, seeded from the table so the two cannot
-;; drift. api.lisp (which defines the alist) loads before this file, so the
-;; variable is already bound. (clautolisp-activex-reactor-divergences.)
-(dolist (row *reactor-type-table*)
-  (let* ((canon (third row))
-         (upper (string-upcase canon)))
-    (pushnew (cons upper canon) *autocad-shown-symbol-names* :test #'equal)
-    (pushnew (cons (concatenate 'string ":" upper)
-                   (concatenate 'string ":" canon))
-             *autocad-shown-symbol-names* :test #'equal)))
-
-;;; --- Reaction-name vocabulary per reactor type ------------------
-;;
-;; The valid :vlr-* reaction names each reactor kind accepts, measured on
-;; AutoCAD 2022 with (vlr-reaction-names <type>)
-;; (probe-activex-reactors, probe-results/autocad/ms-windows/20261223T080555Z).
-;; Names are the canonical mixed-case spellings AutoCAD shows; validation and
-;; firing upcase them to keywords. :document is a clautolisp extension (AutoCAD
-;; has no VLR-Document-Reactor -- its document events live on the DocManager
-;; reactor); its vocabulary is the lifecycle events set-document-state emits.
-;; Backs vlr-reaction-names, the construction-time vocabulary check
-;; (clautolisp-activex-reactor-divergences #5), and the shown-case of the
-;; reaction-name symbols.
-
-(defparameter *reactor-event-table*
-  '((:linker        "VLR-rxAppLoaded" "VLR-rxAppUnLoaded")
-    (:editor        "VLR-unknownCommand" "VLR-commandWillStart" "VLR-commandEnded"
-                    "VLR-commandCancelled" "VLR-commandFailed" "VLR-lispWillStart"
-                    "VLR-lispEnded" "VLR-lispCancelled" "VLR-beginClose"
-                    "VLR-beginDxfIn" "VLR-abortDxfIn" "VLR-dxfInComplete"
-                    "VLR-beginDxfOut" "VLR-abortDxfOut" "VLR-dxfOutComplete"
-                    "VLR-beginDwgOpen" "VLR-endDwgOpen" "VLR-dwgFileOpened"
-                    "VLR-databaseConstructed" "VLR-databaseToBeDestroyed"
-                    "VLR-beginSave" "VLR-saveComplete" "VLR-sysVarWillChange"
-                    "VLR-sysVarChanged")
-    (:acdb          "VLR-objectAppended" "VLR-objectUnAppended" "VLR-objectReAppended"
-                    "VLR-objectOpenedForModify" "VLR-objectModified"
-                    "VLR-objectErased" "VLR-objectUnErased")
-    (:docmanager    "VLR-documentCreated" "VLR-documentToBeDestroyed"
-                    "VLR-documentLockModeWillChange" "VLR-documentLockModeChangeVetoed"
-                    "VLR-documentLockModeChanged" "VLR-documentBecameCurrent"
-                    "VLR-documentToBeActivated" "VLR-documentToBeDeactivated")
-    (:command       "VLR-unknownCommand" "VLR-commandWillStart" "VLR-commandEnded"
-                    "VLR-commandCancelled" "VLR-commandFailed")
-    (:lisp          "VLR-lispWillStart" "VLR-lispEnded" "VLR-lispCancelled")
-    (:dxf           "VLR-beginDxfIn" "VLR-abortDxfIn" "VLR-dxfInComplete"
-                    "VLR-beginDxfOut" "VLR-abortDxfOut" "VLR-dxfOutComplete")
-    (:dwg           "VLR-beginDwgOpen" "VLR-endDwgOpen" "VLR-dwgFileOpened"
-                    "VLR-databaseConstructed" "VLR-databaseToBeDestroyed"
-                    "VLR-beginSave" "VLR-saveComplete" "VLR-beginClose")
-    (:insert        "VLR-beginInsert" "VLR-beginInsertM" "VLR-otherInsert"
-                    "VLR-abortInsert" "VLR-endInsert")
-    (:wblock        "VLR-wblockNotice" "VLR-beginWblockPt" "VLR-beginWblockId"
-                    "VLR-beginWblock" "VLR-otherWblock" "VLR-abortWblock"
-                    "VLR-endWblock" "VLR-beginWblockObjects")
-    (:sysvar        "VLR-sysVarWillChange" "VLR-sysVarChanged")
-    (:deepclone     "VLR-beginDeepClone" "VLR-beginDeepCloneXlation"
-                    "VLR-abortDeepClone" "VLR-endDeepClone")
-    (:xref          "VLR-beginAttach" "VLR-otherAttach" "VLR-abortAttach"
-                    "VLR-endAttach" "VLR-redirected" "VLR-comandeered"
-                    "VLR-beginRestore" "VLR-abortRestore" "VLR-endRestore"
-                    "VLR-xrefSubcommandBindItem" "VLR-xrefSubcommandAttachItem"
-                    "VLR-xrefSubcommandOverlayItem" "VLR-xrefSubcommandDetachItem"
-                    "VLR-xrefSubcommandPathItem" "VLR-xrefSubcommandReloadItem"
-                    "VLR-xrefSubcommandUnloadItem")
-    (:undo          "VLR-undoSubcommandAuto" "VLR-undoSubcommandControl"
-                    "VLR-undoSubcommandBegin" "VLR-undoSubcommandEnd"
-                    "VLR-undoSubcommandMark" "VLR-undoSubcommandBack"
-                    "VLR-undoSubcommandNumber")
-    (:window        "VLR-docFrameMovedOrResized" "VLR-mainFrameMovedOrResized")
-    (:toolbar       "VLR-toolbarBitmapSizeWillChange" "VLR-toolbarBitmapSizeChanged")
-    (:mouse         "VLR-beginDoubleClick" "VLR-beginRightClick")
-    (:miscellaneous "VLR-pickfirstModified" "VLR-layoutSwitched")
-    (:object        "VLR-cancelled" "VLR-copied" "VLR-erased" "VLR-unerased"
-                    "VLR-goodbye" "VLR-openedForModify" "VLR-modified"
-                    "VLR-subObjModified" "VLR-modifyUndone" "VLR-modifiedXData"
-                    "VLR-unappended" "VLR-reappended" "VLR-objectClosed")
-    ;; clautolisp extension (no AutoCAD VLR-Document-Reactor):
-    (:document      "VLR-documentToBeActivated" "VLR-documentBecameCurrent"
-                    "VLR-documentToBeDeactivated" "VLR-documentBecameNotCurrent"
-                    "VLR-beginDocumentClose"))
-  "KIND-KEYWORD -> list of canonical mixed-case reaction-name strings.")
-
-(defun reactor-valid-event-names (kind)
-  "The list of canonical reaction-name strings KIND accepts, or NIL."
-  (cdr (assoc kind *reactor-event-table*)))
-
-(defun reaction-name-keyword (name)
-  "The matching keyword for a reaction-name string/keyword/symbol: upcased,
-colon stripped, interned in KEYWORD. :VLR-commandEnded, \"vlr-commandEnded\"
-and VLR-COMMANDENDED all map to :VLR-COMMANDENDED."
-  (let* ((s (string name))
-         (s (if (and (plusp (length s)) (char= (char s 0) #\:)) (subseq s 1) s)))
-    (intern (string-upcase s) '#:keyword)))
-
-(defun reactor-event-valid-p (kind name-keyword)
-  "True when KIND accepts the reaction NAME-KEYWORD (case-insensitively).
-True for an unknown KIND (no table row) so new kinds are not falsely rejected."
-  (let ((valid (reactor-valid-event-names kind)))
-    (or (null valid)
-        (member name-keyword valid
-                :key #'reaction-name-keyword :test #'eq))))
-
-;; Shown-case for the reaction-name symbols, seeded from the event table so
-;; (vlr-reaction-names ...) and (vlr-current-reaction-name) print mixed-case
-;; off BricsCAD, exactly as the type names do above.
-(dolist (row *reactor-event-table*)
-  (dolist (ev (cdr row))
-    (let ((upper (string-upcase ev)))
-      (pushnew (cons (concatenate 'string ":" upper)
-                     (concatenate 'string ":" ev))
-               *autocad-shown-symbol-names* :test #'equal))))
-
 ;;; --- Re-entry depth limit ---------------------------------------
 
 (defparameter *reactor-recursion-cap* 16)
 (defvar *reactor-recursion-depth* 0)
-
-;; The reaction name currently being dispatched, as a keyword (e.g.
-;; :VLR-COMMANDENDED), or NIL outside a callback. AutoLISP reactor callbacks
-;; take exactly two arguments -- (reactor params) -- and read the firing event
-;; name through (vlr-current-reaction-name), NOT from a third argument
-;; (measured on AutoCAD 2022, probe-activex-reactors 20261223T080555Z:
-;; a 2-arg callback fires and vlr-current-reaction-name returns the event).
-(defvar *current-reaction-name* nil)
 
 ;;; --- Internal: registry access ---------------------------------
 
@@ -329,6 +208,22 @@ Restores the prior trace slot on unwind."
 
 ;;; --- Public emission API ---------------------------------------
 
+(defparameter *editor-reactor-event-kinds*
+  '(:command :lisp :dwg :dxf :insert :wblock :xref :deepclone :sysvar :undo
+    :miscellaneous)
+  "The event kinds an EDITOR reactor also receives, as AutoCAD's
+AcEditorReactor does: (vlr-editor-reactor d '((:vlr-commandWillStart . f)))
+fires on a command -- measured on GUI AutoCAD 2022 and BricsCAD V25.2,
+2026-12-18, for the command events; the rest of the family follows the
+documented editor reactor.")
+
+(defun reactor-receives-kind-p (reactor kind)
+  "True when REACTOR takes events of KIND: its own kind, or an editor
+reactor and an editor-family KIND."
+  (let ((own (reactor-kind reactor)))
+    (or (eq own kind)
+        (and (eq own :editor) (member kind *editor-reactor-event-kinds*)))))
+
 (defun signal-document-event (document kind reaction-name args)
   "Notify reactors subscribed to KIND on DOCUMENT that
 REACTION-NAME just fired with ARGS. The dispatch loop consults
@@ -351,7 +246,13 @@ nothing happens for reactors that do not subscribe to that name."
     (when document
       (dispatch-reactors (all-document-reactors document)
                          kind reaction-name args
-                         :document document))
+                         :document document)
+      ;; editor reactors are application-wide: offer them the event too
+      (when (and session (member kind *editor-reactor-event-kinds*))
+        (dispatch-reactors (remove-if-not (lambda (r) (eq :editor (reactor-kind r)))
+                                          (all-application-reactors session))
+                           kind reaction-name args
+                           :document document)))
     nil))
 
 (defun signal-application-event (session kind reaction-name args)
@@ -379,6 +280,23 @@ in tests)."
                   clautolisp.autolisp-runtime.internal::*active-evaluation-context*))
              (and active (evaluation-context-session active))))))
 
+(defvar *object-reactor-owner-resolver* nil
+  "A function of (OWNERS ARGS) returning the owner, among an object reactor's
+OWNERS, that the event's ARGS (the entity's ename first) is about -- or NIL
+when none is. Set by the built-ins, which know the host's VLA objects;
+without it object reactors fire for every object, as before.")
+
+(defun %object-event-owner (reactor kind args)
+  "For an object event: (values OWNER APPLIES-P) -- the owner of REACTOR the
+event is about, and whether REACTOR is to fire. Measured on GUI AutoCAD 2022
+and BricsCAD V25.2, 2026-12-18: an object reactor fires for its owners only
+(a VLA-PUT-COLOR on another LINE fires nothing, until VLR-OWNER-ADD)."
+  (if (and (eq kind :object) (eq :object (reactor-kind reactor))
+           *object-reactor-owner-resolver*)
+      (let ((owner (funcall *object-reactor-owner-resolver* (reactor-owners reactor) args)))
+        (values owner (and owner t)))
+      (values nil t)))
+
 (defun dispatch-reactors (reactors kind reaction-name args &key document session)
   (let ((*reactor-recursion-depth* (1+ *reactor-recursion-depth*)))
     (when (> *reactor-recursion-depth* *reactor-recursion-cap*)
@@ -386,12 +304,16 @@ in tests)."
        :reactor-recursion-limit
        "Reactor dispatch exceeded the configured recursion cap (~D)."
        *reactor-recursion-cap*))
-    (dolist (reactor reactors)
+    ;; in creation order, as both products call them -- sorted, as the
+    ;; registries' MAPHASH order differs between Lisps (CCL reversed it)
+    (dolist (reactor (sort (copy-list reactors) #'< :key #'reactor-sequence))
       (when (and (reactor-active-p reactor)
-                 (eq (reactor-kind reactor) kind)
+                 (reactor-receives-kind-p reactor kind)
                  (gethash reaction-name (reactor-callbacks reactor))
                  (reactor-passes-notification-filter-p reactor document session))
-        (invoke-reactor-callback reactor reaction-name args)))))
+        (multiple-value-bind (owner applies) (%object-event-owner reactor kind args)
+          (when applies
+            (invoke-reactor-callback reactor reaction-name args owner)))))))
 
 (defun reactor-passes-notification-filter-p (reactor document session)
   (declare (ignore session))
@@ -401,7 +323,28 @@ in tests)."
          (eq document (reactor-document reactor))))
     (otherwise t)))
 
-(defun invoke-reactor-callback (reactor reaction-name args)
+(defvar *current-reaction-name* nil
+  "The reaction being dispatched (a keyword, :VLR-COMMANDWILLSTART), for
+VLR-CURRENT-REACTION-NAME; NIL outside a callback.")
+
+(defun %callback-required-count (function)
+  "How many arguments FUNCTION, a USUBR, requires (its parameters before /);
+NIL for anything else."
+  (when (typep function 'autolisp-usubr)
+    (loop for p in (autolisp-usubr-lambda-list function)
+          until (and (typep p 'autolisp-symbol) (string= "/" (autolisp-symbol-name p)))
+          count t)))
+
+(defun invoke-reactor-callback (reactor reaction-name args &optional owner)
+  "Call REACTOR's callback for REACTION-NAME. As AutoCAD 2022 does (measured
+2026-12-18): a callback is called with (REACTOR ARGS) -- a command callback
+gets (#<VLR-Command-Reactor> (\"LINE\")) -- and one that does not take that
+is dropped silently, as its error is. An OBJECT reactor's callback is called
+(OWNER REACTOR PARAMETERS): OWNER the VLA-object that changed, PARAMETERS
+nil for :vlr-modified (both products). BricsCAD V25.2 passes a callback
+taking fewer arguments the first ones -- (owner reactor) to a two-parameter
+callback -- where AutoCAD drops it. VLR-CURRENT-REACTION-NAME answers
+REACTION-NAME meanwhile."
   (let* ((callback (gethash reaction-name (reactor-callbacks reactor)))
          (target (cond
                    ((typep callback 'autolisp-symbol)
@@ -413,17 +356,22 @@ in tests)."
                    (t nil))))
     (cond
       (target
-       (let ((*current-reaction-name* reaction-name))
-         (handler-case
-             ;; AutoLISP convention: the callback takes (reactor params).
-             ;; The firing event name is exposed via (vlr-current-reaction-name),
-             ;; not as a positional argument.
-             (call-autolisp-function target reactor args)
-           (autolisp-runtime-error (condition)
-             ;; Don't tear down the host on a single bad callback;
-             ;; record and continue.
-             (declare (ignore condition))
-             nil))))
+       (handler-case
+           (let ((*current-reaction-name* reaction-name))
+             (if (eq :object (reactor-kind reactor))
+                 (let* ((all (list owner reactor (rest args)))
+                        (count (%callback-required-count target)))
+                   (apply #'call-autolisp-function target
+                          (if (and count (< count 3)
+                                   (eq :bricscad (%current-dialect-product)))
+                              (subseq all 0 count)
+                              all)))
+                 (call-autolisp-function target reactor args)))
+         (autolisp-runtime-error (condition)
+           ;; Don't tear down the host on a single bad callback;
+           ;; record and continue.
+           (declare (ignore condition))
+           nil)))
       (t
        ;; Symbol resolved to nothing — log via the prompt-output
        ;; stream if a host is reachable; otherwise silently drop.
@@ -488,43 +436,6 @@ modelled here; per-event helpers may add more in later phases."
     (when (eq state :quit)
       (signal-application-event session :editor :vlr-endLogFile (list session)))
     (values old state)))
-
-;;; --- Command reactor events -------------------------------------
-;;
-;; Command events fire to BOTH the application-scoped editor reactors and the
-;; document-scoped command reactors, with the command name as the single
-;; parameter -- measured on AutoCAD 2022 (probe-activex-reactors
-;; 20261223T080555Z): (command "_.LINE" ...) fires :VLR-commandWillStart then
-;; :VLR-commandEnded, each with ("LINE"), on an editor reactor and a command
-;; reactor alike. cador's command loop calls these per command, so the
-;; per-command boundaries match the vendor (clautolisp-activex-reactor-divergences #6).
-
-(defun %current-session-and-document ()
-  (let ((context (ignore-errors (current-evaluation-context))))
-    (if context
-        (values (ignore-errors (evaluation-context-session context))
-                (ignore-errors (evaluation-context-current-document context)))
-        (values nil nil))))
-
-(defun notify-command-event (reaction-name command-name)
-  "Fire REACTION-NAME (a :vlr-command* keyword) to the editor and command
-reactors, with params (COMMAND-NAME) as a one-element AutoLISP-string list."
-  (multiple-value-bind (session document) (%current-session-and-document)
-    (let ((params (list (clautolisp.autolisp-runtime.internal::make-autolisp-string
-                         :value (string command-name)))))
-      (when session
-        (signal-application-event session :editor reaction-name params))
-      (when document
-        (signal-document-event document :command reaction-name params)))))
-
-(defun notify-command-will-start (command-name)
-  (notify-command-event :vlr-commandwillstart command-name))
-(defun notify-command-ended (command-name)
-  (notify-command-event :vlr-commandended command-name))
-(defun notify-command-failed (command-name)
-  (notify-command-event :vlr-commandfailed command-name))
-(defun notify-command-cancelled (command-name)
-  (notify-command-event :vlr-commandcancelled command-name))
 
 ;;; --- Application / document state accessors ---------------------
 

@@ -45,6 +45,13 @@ jobs:
       - name: clautolisp — the test images load this checkout, not an installed copy
         run: make -C clautolisp test-checkout-registry
 
+      # The OpenDCL tests also drive the Qt program when it is built.
+      - name: clautolisp — the Qt program
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends g++ cmake qt6-base-dev fonts-dejavu-core
+          make -C clautolisp gui-qt-if-possible
+
       - name: clautolisp — FiveAM suite (SBCL)
         run: make -C clautolisp test-sbcl
 
@@ -175,56 +182,3 @@ jobs:
           path: autolisp-front-end/tools/alfe/bin/alfe-sbcl
           if-no-files-found: error
           retention-days: 14
-
-  # --------------------------------------------------------------------- #
-  # cadgui driveability guard: the action-layer invariant that every user
-  # operation is a registered action, reachable only through
-  # cadgui-invoke-action, and headlessly driven down all three dispatch
-  # routes (single-session, MDI workspace, dialog). Runs cold on ECL,
-  # headless (no Qt / GUI / CAD), so it mirrors here as its own job.
-  # ECL comes from apt (the guard only cold-loads -- no image-op / libcmp.a
-  # -- so the Debian ECL is enough); setup-lisp is NOT needed (pure ECL, no
-  # SBCL/CCL/Quicklisp). Mirrors GitLab test:cadgui:driveability.
-  cadgui-driveability:
-    name: cadgui — driveability guard (ECL)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-
-      - name: Install ECL
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ecl
-
-      - name: cadgui — driveability guard (all three dispatch routes)
-        run: bash clautolisp/cadgui/shell/run-cadgui-driveability.sh
-
-  # --------------------------------------------------------------------- #
-  # cadgui headless self-test suite: builds the frozen cadgui shell (the ONE
-  # cold ECL compile of the monolithic library + the C++ link against Qt6)
-  # and runs run-cadgui-selftests.py --all offscreen, gating on the aggregate
-  # golden match and uploading the grab PNGs. Headless (QT_QPA_PLATFORM=
-  # offscreen -- no display), so it mirrors here. ECL + Qt6 + a C++ toolchain
-  # come from apt (setup-lisp is NOT needed -- pure ECL, no SBCL/CCL/Quicklisp).
-  # Mirrors GitLab test:cadgui:selftests.
-  cadgui-selftests:
-    name: cadgui — headless self-test suite (ECL + Qt6, offscreen)
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v5
-
-      - name: Install ECL + Qt6 + toolchain
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ecl qt6-base-dev libffi-dev pkg-config g++ python3
-
-      - name: cadgui — build the frozen shell and run the offscreen self-tests
-        env:
-          CADGUI_SELFTEST_OUT: clautolisp/cadgui/shell/selftest-grabs
-        run: bash clautolisp/cadgui/shell/run-cadgui-selftest-suite.sh
-
-      - name: Upload grab PNGs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: cadgui-selftest-grabs
-          path: clautolisp/cadgui/shell/selftest-grabs/
-          if-no-files-found: ignore

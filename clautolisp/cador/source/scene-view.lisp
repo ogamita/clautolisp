@@ -637,8 +637,11 @@ the caller keeps the bounding-box placeholder)."
                                            (lambda (p)
                                              (%transform-block-point p here xs ys zs rot))))))))))))
 
-(defun %leader-vertices (entity)
-  "The group-10 vertices of a LEADER ENTITY as a list of (X Y) double-float pairs."
+(defun %scene-leader-vertices (entity)
+  "The group-10 vertices of a LEADER ENTITY as a list of (X Y) double-float pairs.
+Named with the scene- prefix to avoid colliding with cador's own
+%LEADER-VERTICES (entity-creation.lisp), which computes a leader's geometry
+during creation from a different argument list."
   (loop for pair in (entity-handle-data entity)
         when (and (consp pair) (group-code-equal-p (car pair) 10) (consp (cdr pair)))
           collect (list (%scene-df (first (cdr pair))) (%scene-df (second (cdr pair))))))
@@ -650,7 +653,7 @@ DIMASZ*DIMSCALE long (the drawn representation the vendors keep inside the entit
 NIL when the LEADER has fewer than two vertices. The arrowhead is a second stroke
 tagged with the same handle -- the 'one entity, N strokes' decoupling dimensions
 use -- so a LEADER draws as its real geometry, not a bounding-box placeholder."
-  (let ((verts (%leader-vertices entity)))
+  (let ((verts (%scene-leader-vertices entity)))
     (when (>= (length verts) 2)
       (let* ((layer (%scene-layer-of entity))
              (aci (let ((a (%entity-group-value entity 62))) (if (integerp a) a 256)))
@@ -1186,36 +1189,15 @@ pair; non-curve entities raise there and are skipped (ignore-errors)."
                       (setf best-d d best (list x y))))))))
       best)))
 
-(defmethod clautolisp.autolisp-host:host-osnap ((host cador) point mode)
-  ;; The object-snap point named in MODE nearest POINT, across every main-space graphical
-  ;; entity. The DISCRETE snaps (end / mid / cen / node / quad / ins) come from the grip
-  ;; model; the 'nearest' snap (nea) is the nearest point on any curve entity (shared
-  ;; curve-geometry model); the 'intersection' snap (int) is the nearest crossing of two
-  ;; entities (the IntersectWith solver). When several modes are named, the nearest
-  ;; candidate of any of them wins. The aperture is not applied: cador has no view scale
-  ;; headless, so the nearest matching snap point is returned regardless of distance (the
-  ;; cadgui canvas applies its aperture separately). The remaining pick-point-relative
-  ;; modes (perpendicular / tangent) are not yet computed.
-  (let ((bits (%osnap-mode-bits mode)))
-    (when (plusp bits)
-      (let ((px (first point)) (py (second point))
-            (candidates (mapcar (lambda (s) (list (second s) (third s)))
-                                (%osnap-candidates host bits))))
-        (when (logtest 512 bits)
-          (let ((cp (%osnap-nearest-curve-point host point)))
-            (when cp (push cp candidates))))
-        (when (logtest 32 bits)
-          (let ((ip (%osnap-nearest-intersection host point)))
-            (when ip (push ip candidates))))
-        (let ((best nil) (best-d nil))
-          (dolist (c candidates)
-            (let ((d (+ (expt (- (first c) px) 2) (expt (- (second c) py) 2))))
-              (when (or (null best-d) (< d best-d))
-                (setf best-d d
-                      best (list (coerce (first c) 'double-float)
-                                 (coerce (second c) 'double-float)
-                                 0.0d0)))))
-          best)))))
+;;; The grip-model HOST-OSNAP method the cadgui epic added here is intentionally
+;;; NOT defined: cador's own HOST-OSNAP (command-snaps.lisp) is the authoritative
+;;; implementation the OSNAP builtin and its vendor-measured tests expect, and a
+;;; second method on (CADOR) loaded after it would silently shadow it. The cadgui
+;;; canvas does not go through HOST-OSNAP -- it calls CADOR-SCENE-SNAP-POINTS
+;;; directly (multidoc.lisp) -- so dropping the override costs the canvas nothing.
+;;; The grip-model snap helpers below (%OSNAP-CANDIDATES, %OSNAP-NEAREST-*) remain
+;;; for CADOR-SCENE-SNAP-POINTS and a future canvas-side revisit.
+;;; See issues/open/deferred-cadgui-port-onto-master-cador.issue.
 
 (defun cador-scene-entity-kinds (host &optional (drawing (cador-active-drawing host)))
   "The ENTITY-HANDLE-KIND (:LINE :LWPOLYLINE :CIRCLE :ARC :POINT ...) of each

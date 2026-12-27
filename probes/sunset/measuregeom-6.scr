@@ -1,0 +1,7 @@
+(defun lg (k v / f) (setq f (open okw-result-file "a")) (princ k f) (princ " " f) (prin1 v f) (princ "\n" f) (close f) (princ))
+(defun st (n res / ) (setvar "FACETRES" res) (command "_.STLOUT" (entlast) "" "_N" (strcat "w-" n ".stl")) (command "_.ERASE" (entlast) "") (princ))
+(setvar "CMDECHO" 1)
+(progn (command "_.BOX" (list 0.0 0.0 0.0) (list 2.0 3.0 4.0)) (setq bx (entlast)) (command "_.MEASUREGEOM" "_V" "_O" bx "_X") (lg "vo" (list (getvar "CMDACTIVE") (getvar "DISTANCE") (getvar "AREA") (getvar "PERIMETER") (getvar "LASTANGLE") (getvar "LASTPOINT"))) (princ))
+(command)
+_.QUIT
+_Y

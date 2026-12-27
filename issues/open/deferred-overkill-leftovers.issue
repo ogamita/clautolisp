@@ -1,0 +1,27 @@
+#+TITLE: What is left of -OVERKILL
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.207 -OVERKILL joins lines, arcs and the sides of polylines, with the options of AutoCAD 2022, as measured in its core
+console on 2026-12-26 (=probes/sunset/probe-overkill.lsp=, =-2= and =overkill-options.scr=). The same two probes ran on BricsCAD V25
+and V27, with the options as they are at first, and the BricsCAD dialects follow them.
+
+Left:
+
+- a closed polyline whose sides are arcs of one circle (a donut) becomes an open one in AutoCAD, of which half is not drawn any
+  more, and an arc that makes a circle together with an arc of a polyline is erased though it is not covered. cador leaves both
+  as they are, on purpose.
+- when several polylines with the same sides begin at other vertices, which of them keeps which side can differ for more than
+  two polylines.
+- the tolerance: AutoCAD uses it for the angle between the ends of arcs, as cador does; no effect of it on lines, circles and
+  points was seen, and the documentation says no more.
+- 3D polylines and polylines with a curve (PEDIT Fit, Spline) are only compared as a whole.
+- OVERKILL (the dialog) is the same as -OVERKILL here.
+- BricsCAD, not followed: a circle made of arcs keeps the name of the first arc (here it is a new object); a part of an ellipse on
+  an equal whole one is erased; V27 keeps both of two equal dimensions, V25 one.
+- the options that only BricsCAD has, from its documentation: ignore Solids, move the duplicates to the layer OVERKILLLAYER instead
+  of deleting them, combine or purge equal block definitions. Its options were not measured: they stay for its session, so a probe
+  would change what the user has set.

@@ -1,0 +1,160 @@
+model (trans '(1.0 2.0 3.0) 3 3) => (1 2 3 )
+model   ERRNO 0
+model (trans '(1.0 2.0 3.0) 3 0) => ()
+model   ERRNO 16
+model (trans '(1.0 2.0 3.0) 3 1) => ()
+model   ERRNO 16
+model (trans '(1.0 2.0 3.0) 2 3) => ()
+model   ERRNO 16
+model (trans '(1.0 2.0 3.0) 3 2) => ()
+model   ERRNO 16
+model (trans '(1.0 2.0 3.0) 0 3) => (-4.50159 3.59662 0.89443 )
+model   ERRNO 0
+model (trans '(1.0 2.0 3.0) 3 dv-line) => ()
+model   ERRNO 16
+model (trans '(1.0 2.0 3.0) dv-line 3) => (-4.50159 3.59662 0.89443 )
+model   ERRNO 0
+model (trans '(1.0 2.0 3.0) 3 '(1.0 0.0 0.0)) => ()
+model   ERRNO 16
+model (trans '(1.0 2.0 3.0) '(1.0 0.0 0.0) 3) => (-4.67651 1.15338 0.89443 )
+model   ERRNO 0
+model (trans '(1.0 2.0) 2 3) => ()
+model   ERRNO 16
+model (trans '(1.0 2.0) 3 2) => ()
+model   ERRNO 16
+model, UCS (dv-get "VIEWDIR") => (4.69846 -1.7101 10 )
+model, UCS (dv-get "TARGET") => (2.90545 2.13504 -1 )
+model, UCS (dv-get "VIEWCTR") => (3.37529 1.96403 0 )
+model, UCS (getvar "VIEWCTR") => (3.37529 1.96403 0 )
+viewports at first 2
+sheet without viewports (trans '(1.0 2.0 3.0) 3 3) => (1 2 3 )
+sheet without viewports   ERRNO 0
+sheet without viewports (trans '(1.0 2.0 3.0) 3 0) => ()
+sheet without viewports   ERRNO 16
+sheet without viewports (trans '(1.0 2.0 3.0) 3 1) => ()
+sheet without viewports   ERRNO 16
+sheet without viewports (trans '(1.0 2.0 3.0) 2 3) => ()
+sheet without viewports   ERRNO 16
+sheet without viewports (trans '(1.0 2.0 3.0) 3 2) => ()
+sheet without viewports   ERRNO 16
+sheet without viewports (trans '(1.0 2.0 3.0) 0 3) => (1 2 3 )
+sheet without viewports   ERRNO 0
+sheet without viewports (trans '(1.0 2.0 3.0) 3 dv-line) => ()
+sheet without viewports   ERRNO 16
+sheet without viewports (trans '(1.0 2.0 3.0) dv-line 3) => (1 2 3 )
+sheet without viewports   ERRNO 0
+sheet without viewports (trans '(1.0 2.0 3.0) 3 '(1.0 0.0 0.0)) => ()
+sheet without viewports   ERRNO 16
+sheet without viewports (trans '(1.0 2.0 3.0) '(1.0 0.0 0.0) 3) => (3 1 2 )
+sheet without viewports   ERRNO 0
+sheet without viewports (trans '(1.0 2.0) 2 3) => ()
+sheet without viewports   ERRNO 16
+sheet without viewports (trans '(1.0 2.0) 3 2) => ()
+sheet without viewports   ERRNO 16
+first 10=(5 3 0 ) 40=8 41=4 12=(-0.93969 -0.34202 0 ) 16=(5 0 10 ) 17=(5 5 0 ) 42=50 43=0 44=0 45=9.36992 51=0.34907 68=2 69=3 90=819808
+second 10=(3 7 0 ) 40=4 41=2 12=(-0.93969 -0.34202 0 ) 16=(5 0 10 ) 17=(5 5 0 ) 42=50 43=0 44=0 45=9.36992 51=0 68=-1 69=4 90=819808
+sheet, two viewports (trans '(1.0 2.0 3.0) 3 3) => (1 2 3 )
+sheet, two viewports   ERRNO 0
+sheet, two viewports (trans '(1.0 2.0 3.0) 3 0) => ()
+sheet, two viewports   ERRNO 16
+sheet, two viewports (trans '(1.0 2.0 3.0) 3 1) => ()
+sheet, two viewports   ERRNO 16
+sheet, two viewports (trans '(1.0 2.0 3.0) 2 3) => (5.82805 3.9998 1.28069 )
+sheet, two viewports   ERRNO 16
+sheet, two viewports (trans '(1.0 2.0 3.0) 3 2) => (-10.30962 -2.6845 7.02744 )
+sheet, two viewports   ERRNO 16
+sheet, two viewports (trans '(1.0 2.0 3.0) 0 3) => (1 2 3 )
+sheet, two viewports   ERRNO 0
+sheet, two viewports (trans '(1.0 2.0 3.0) 3 dv-line) => ()
+sheet, two viewports   ERRNO 16
+sheet, two viewports (trans '(1.0 2.0 3.0) dv-line 3) => (1 2 3 )
+sheet, two viewports   ERRNO 0
+sheet, two viewports (trans '(1.0 2.0 3.0) 3 '(1.0 0.0 0.0)) => ()
+sheet, two viewports   ERRNO 16
+sheet, two viewports (trans '(1.0 2.0 3.0) '(1.0 0.0 0.0) 3) => (3 1 2 )
+sheet, two viewports   ERRNO 0
+sheet, two viewports (trans '(1.0 2.0) 2 3) => (5.82805 3.9998 0 )
+sheet, two viewports   ERRNO 16
+sheet, two viewports (trans '(1.0 2.0) 3 2) => (-10.30962 -2.6845 0 )
+sheet, two viewports   ERRNO 16
+first current 10=(5 3 0 ) 40=8 41=4 12=(-0.93969 -0.34202 0 ) 16=(5 0 10 ) 17=(5 5 0 ) 42=50 43=0 44=0 45=9.36992 51=0.34907 68=1 69=3 90=819808
+in the first (trans '(1.0 2.0 3.0) 3 3) => (1 2 3 )
+in the first   ERRNO 0
+in the first (trans '(1.0 2.0 3.0) 3 0) => ()
+in the first   ERRNO 16
+in the first (trans '(1.0 2.0 3.0) 3 1) => ()
+in the first   ERRNO 16
+in the first (trans '(1.0 2.0 3.0) 2 3) => (5.82805 3.9998 1.28069 )
+in the first   ERRNO 16
+in the first (trans '(1.0 2.0 3.0) 3 2) => (-10.30962 -2.6845 7.02744 )
+in the first   ERRNO 16
+in the first (trans '(1.0 2.0 3.0) 0 3) => (-4.50159 3.59662 0.89443 )
+in the first   ERRNO 0
+in the first (trans '(1.0 2.0 3.0) 3 dv-line) => ()
+in the first   ERRNO 16
+in the first (trans '(1.0 2.0 3.0) dv-line 3) => (-4.50159 3.59662 0.89443 )
+in the first   ERRNO 0
+in the first (trans '(1.0 2.0 3.0) 3 '(1.0 0.0 0.0)) => ()
+in the first   ERRNO 16
+in the first (trans '(1.0 2.0 3.0) '(1.0 0.0 0.0) 3) => (-4.67651 1.15338 0.89443 )
+in the first   ERRNO 0
+in the first (trans '(1.0 2.0) 2 3) => (5.82805 3.9998 0 )
+in the first   ERRNO 16
+in the first (trans '(1.0 2.0) 3 2) => (-10.30962 -2.6845 0 )
+in the first   ERRNO 16
+in the first, UCS (dv-get "VIEWDIR") => (4.69846 -1.7101 10 )
+in the first, UCS (dv-get "TARGET") => (2.90545 2.13504 -1 )
+in the first, UCS (dv-get "VIEWCTR") => (3.03327 1.02433 0 )
+in the first, UCS (getvar "VIEWCTR") => (3.03327 1.02433 0 )
+first after PSPACE 10=(5 3 0 ) 40=8 41=4 12=(-0.93969 -0.34202 0 ) 16=(5 0 10 ) 17=(5 5 0 ) 42=50 43=0 44=0 45=9.36992 51=0.34907 68=2 69=3 90=819808
+second after PSPACE 10=(3 7 0 ) 40=4 41=2 12=(-0.93969 -0.34202 0 ) 16=(5 0 10 ) 17=(5 5 0 ) 42=50 43=0 44=0 45=9.36992 51=0 68=-1 69=4 90=819808
+sheet after the first (trans '(1.0 2.0 3.0) 3 3) => (1 2 3 )
+sheet after the first   ERRNO 0
+sheet after the first (trans '(1.0 2.0 3.0) 3 0) => ()
+sheet after the first   ERRNO 16
+sheet after the first (trans '(1.0 2.0 3.0) 3 1) => ()
+sheet after the first   ERRNO 16
+sheet after the first (trans '(1.0 2.0 3.0) 2 3) => (5.82805 3.9998 1.28069 )
+sheet after the first   ERRNO 16
+sheet after the first (trans '(1.0 2.0 3.0) 3 2) => (-10.30962 -2.6845 7.02744 )
+sheet after the first   ERRNO 16
+sheet after the first (trans '(1.0 2.0 3.0) 0 3) => (1 2 3 )
+sheet after the first   ERRNO 0
+sheet after the first (trans '(1.0 2.0 3.0) 3 dv-line) => ()
+sheet after the first   ERRNO 16
+sheet after the first (trans '(1.0 2.0 3.0) dv-line 3) => (1 2 3 )
+sheet after the first   ERRNO 0
+sheet after the first (trans '(1.0 2.0 3.0) 3 '(1.0 0.0 0.0)) => ()
+sheet after the first   ERRNO 16
+sheet after the first (trans '(1.0 2.0 3.0) '(1.0 0.0 0.0) 3) => (3 1 2 )
+sheet after the first   ERRNO 0
+sheet after the first (trans '(1.0 2.0) 2 3) => (5.82805 3.9998 0 )
+sheet after the first   ERRNO 16
+sheet after the first (trans '(1.0 2.0) 3 2) => (-10.30962 -2.6845 0 )
+sheet after the first   ERRNO 16
+third 10=(7.5 7 0 ) 40=3 41=2 12=(-0.93969 -0.34202 0 ) 16=(5 0 10 ) 17=(5 5 0 ) 42=50 43=0 44=0 45=9.36992 51=0 68=-1 69=5 90=819808
+sheet, the third off (trans '(1.0 2.0 3.0) 3 3) => (1 2 3 )
+sheet, the third off   ERRNO 0
+sheet, the third off (trans '(1.0 2.0 3.0) 3 0) => ()
+sheet, the third off   ERRNO 16
+sheet, the third off (trans '(1.0 2.0 3.0) 3 1) => ()
+sheet, the third off   ERRNO 16
+sheet, the third off (trans '(1.0 2.0 3.0) 2 3) => (5.82805 3.9998 1.28069 )
+sheet, the third off   ERRNO 16
+sheet, the third off (trans '(1.0 2.0 3.0) 3 2) => (-10.30962 -2.6845 7.02744 )
+sheet, the third off   ERRNO 16
+sheet, the third off (trans '(1.0 2.0 3.0) 0 3) => (1 2 3 )
+sheet, the third off   ERRNO 0
+sheet, the third off (trans '(1.0 2.0 3.0) 3 dv-line) => ()
+sheet, the third off   ERRNO 16
+sheet, the third off (trans '(1.0 2.0 3.0) dv-line 3) => (1 2 3 )
+sheet, the third off   ERRNO 0
+sheet, the third off (trans '(1.0 2.0 3.0) 3 '(1.0 0.0 0.0)) => ()
+sheet, the third off   ERRNO 16
+sheet, the third off (trans '(1.0 2.0 3.0) '(1.0 0.0 0.0) 3) => (3 1 2 )
+sheet, the third off   ERRNO 0
+sheet, the third off (trans '(1.0 2.0) 2 3) => (5.82805 3.9998 0 )
+sheet, the third off   ERRNO 16
+sheet, the third off (trans '(1.0 2.0) 3 2) => (-10.30962 -2.6845 0 )
+sheet, the third off   ERRNO 16
+END

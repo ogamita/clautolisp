@@ -40,11 +40,9 @@
   '((operator . "ERRNO") (area . "sysvar") (profile . strict))
   ;; After a documented-coupling success, ERRNO must read 0.
   '(progn (findfile "/no/such/path")   ;; set ERRNO=22
-          (let ((s (getvar "DWGPREFIX")))
-            (declare (ignore s))
-            (findfile "/etc/hosts")    ;; will return either the path or nil
-            ;; Regardless of hit/miss, the failure path set 22 again;
-            ;; the success path resets to 0 on hit. We accept either.
-            (or (= (getvar "ERRNO") 0)
-                (= (getvar "ERRNO") 22))))
+          (findfile "/etc/hosts")      ;; will return either the path or nil
+          ;; Regardless of hit/miss, the failure path set 22 again;
+          ;; the success path resets to 0 on hit. We accept either.
+          (or (= (getvar "ERRNO") 0)
+              (= (getvar "ERRNO") 22)))
   T)

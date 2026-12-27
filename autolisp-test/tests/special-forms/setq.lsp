@@ -30,10 +30,11 @@
   '(progn (setq atest-w (+ 3 4)) atest-w)
   7)
 
-(deftest "setq-zero-pairs"
+;; An error on AutoCAD 2022 and BricsCAD V25 / V26 (error catalogue, case 230).
+(deftest-error "setq-zero-pairs"
   '((operator . "SETQ") (area . "special-forms") (profile . strict))
   '(setq)
-  nil)
+  'any)
 
 (deftest "setq-nil-binding"
   '((operator . "SETQ") (area . "special-forms") (profile . strict))

@@ -1,0 +1,30 @@
+#+TITLE: Crashes of BricsCAD to report to Bricsys
+
+Each file =NN-....lsp= is one small program, to be loaded in a new drawing. All were run alone, one BricsCAD for each, on V27.1.07
+en_US and V25.2.05 fr_FR (Windows) on 2026-12-26. BricsCAD catches most of these crashes, writes its report and goes on with the
+script: *look for the report, not for the end of the program*. V25 writes =crash_report.txt= and a =.dmp= in the working directory,
+V27 writes =crash_report.txt= there and the =.dmp= in =C:\ProgramData\Bricsys\CrashReports\reports=. The dumps are not kept here.
+
+| no | what                                                              | V27                  | V25                   |
+|----+-------------------------------------------------------------------+----------------------+-----------------------|
+| 01 | plain lists given to an ActiveX method by VLAX-INVOKE             | crash                | crash                 |
+| 02 | AddLeader with nil for the annotation                             | crash                | crash                 |
+| 03 | REVERSE of a dotted pair                                          | crash                | crash                 |
+| 04 | a LOAD that fails on the token .5, then Documents.Add             | crash                | crash                 |
+| 05 | ENTMAKE of an ACAD_PROXY_ENTITY                                   | crash                | crash                 |
+| 06 | an error inside =*error*=                                         | crash                | crash                 |
+| 07 | ENTMAKE of a HATCH whose group 98 announces a point that is not there | crash            | crash                 |
+| 08 | nil among the points given to LINE by COMMAND                     | runs without end     | does not come back    |
+| 09 | the colour 0 given to VL-VPLAYER-SET-COLOR                        | nothing wrong        | crash, in 1 of 2 runs |
+
+04 also crashes V26 on macOS.
+
+* Not crashes
+
+Our notes of December 2026 said that these "stop BricsCAD". Run alone, none of them crashes: the command goes on asking, or the
+error "Function cancelled" ended the longer probe in which they were seen.
+
+- STLOUT of a line, ANNOUPDATE with an empty selection, AIMLEADEREDITADD of a multileader with a block: the error, no crash;
+- STRETCH with a crossing window that finds nothing, RECTANG with the option Area: the command is still open;
+- AddRegion of one open line, AppendOuterLoop of an associative hatch, MLEADER with Content first, a point of a LEADER by
+  VLAX-CURVE-GETPOINTATPARAM, U after a change of the height of a text with a field, MVIEW in the Model tab: nothing wrong.

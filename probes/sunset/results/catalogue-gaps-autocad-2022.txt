@@ -1,0 +1,56 @@
+product AutoCAD 24.1 S.203.0.0 (UNICODE) LISPSYS 0 LOCALE FR
+rtos (1.0 0) => ERR "valeur d'argument incorrecte: mode rtos: 0" ; 0
+rtos (1.0 -1) => ERR "valeur d'argument incorrecte: mode rtos: -1" ; 0
+rtos (1.0 6) => ERR "valeur d'argument incorrecte: mode rtos: 6" ; 0
+rtos (1.5 2 -1) => ERR "valeur d'argument incorrecte: Précision rtos: -1" ; 0
+entmakex LWPOLYLINE bare => nil ; 1206
+entmakex HATCH bare => nil ; 1206
+entmakex XRECORD bare => nil ; 1206
+entmakex XRECORD AcDbEntity => nil ; 1206
+entmake LAYER no name => nil ; 1052
+entmakex LEADER markers only => nil ; 1003
+entmakex TOLERANCE markers only => <ename> ; 0
+entmakex HATCH markers only => nil ; 1050
+entmakex LEADER 10x2 => <ename> ; 0
+LEADER entget (-1 0 330 5 100 67 410 8 100 3 71 72 73 74 75 40 41 76 10 10 340 211 210 212 213) owner yes
+HATCH entget (-1 0 330 5 100 67 410 8 100 10 210 2 70 71 91 92 93 72 10 11 72 10 11 72 10 11 97 75 76 98 10 450 451 460 461 452 462 453 470)
+296 layer empty => nil ; 25
+297 color 999 => nil ; 27
+300 style undefined => nil ; 0
+304 entmod 62 999 => nil ; 27
+305 entmod erased => nil ; 1080
+282 textbox => ((0.126194 -0.0409277 0.0) (1.794 1.85198 0.0)) ; 0
+260 vl-bt => nil ; 0
+486 vl-registry-read bad root => ERR "nom de la clé de registre incorrect: \"NOSUCHROOT\\\\Software\"" ; 0
+490 vl-bb-ref nil => ERR "type d'argument incorrect: (or stringp symbolp): nil" ; 0
+491 vl-doc-ref nil => ERR "type d'argument incorrect: (or stringp symbolp): nil" ; 0
+498 grtext -99 => nil ; 0
+504 vl-get-resource missing => nil ; 0
+389 command-s unknown => ERR "Erreur inconnue de (command-s)." ; 0
+write-line nil file => "m1" ; 0
+write-char nil file => 65 ; 0
+new file ("a") AeB => size 3
+new file ("a" "utf8") AeB => ERR "nombre d'arguments trop important"
+new file ("a" "utf8-bom") AeB => ERR "nombre d'arguments trop important"
+new file ("w" "utf8") AeB => ERR "nombre d'arguments trop important"
+new file ("w" "utf8-bom") AeB => ERR "nombre d'arguments trop important"
+new file ("w,ccs=UTF-8") AeB => size 3
+new file ("a,ccs=UTF-8") AeB => size 3
+new file ("a,ccs=UTF-16LE") AeB => size 3
+eol ("w") CR => size 1
+eol ("w") LF => size 2
+eol ("w") CRLF => size 2
+eol ("a") CR => size 1
+eol ("a") LF => size 2
+eol ("a") CRLF => size 2
+eol ("w" "utf8") CR => ERR "nombre d'arguments trop important"
+eol ("w" "utf8") LF => ERR "nombre d'arguments trop important"
+eol ("w" "utf8") CRLF => ERR "nombre d'arguments trop important"
+itoa string => ERR "type d'argument incorrect: fixnump: \"x\"" ; 0
+itoa 250 chars + quotes => ERR "type d'argument incorrect: fixnump: \"0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\\\"q\\\" \\\\ end\"" ; 0
+acad_strlsort => (" " "!" "$" "(" "-" "." "1" "A" "Ab" "B" "Z" "_" "a" "a b" "a-b" "aB" "ab" "b" "z" "~") ; 0
+acad_strlsort accents => ("E" "e" "ea" "f" "É" "è" "é" "éb") ; 0
+vl-sort < => (" " "-" "1" "A" "B" "_" "a" "b") ; 0
+DIMSTYLE made => (-1 0 105 330 100 100 2 70 340) ; 0
+DIMSTYLE 5 / 105 => (nil (105 . "27")) ; 0
+DONE

@@ -1,0 +1,164 @@
+start
+Spline groups (70 . 1064) (71 . 3) (72 . 10) (73 . 6) (74 . 4) (42 . 1.0e-09) (43 . 1.0e-10) (44 . 1.0e-10) (12 0.707107 0.707107 0.0) (13 0.707107 -0.707107 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.23607) (40 . 4.23607) (40 . 6.47214) (40 . 6.47214) (40 . 6.47214) (40 . 6.47214) (10 0.0 0.0 0.0) (10 0.527046 0.527046 0.0) (10 0.371111 2.42253 0.0) (10 3.62889 2.42253 0.0) (10 3.47295 0.527046 0.0) (10 4.0 0.0 0.0) (11 0.0 0.0 0.0) (11 1.0 2.0 0.0) (11 3.0 2.0 0.0) (11 4.0 0.0 0.0)
+Spline Measurement error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Measurement
+Spline Closed :vlax-false
+Spline Closed2 :vlax-false
+Spline Degree 3
+Spline Degree2 3
+Spline IsRational :vlax-false
+Spline IsPeriodic :vlax-false
+Spline IsPlanar :vlax-true
+Spline FitTolerance 1.0e-10
+Spline KnotParameterization 0
+Spline SplineFrame 1
+Spline SplineMethod 0
+Spline NumberOfControlPoints 6
+Spline NumberOfFitPoints 4
+Spline Knots (0.0 0.0 0.0 0.0 2.23607 4.23607 6.47214 6.47214 6.47214 6.47214)
+Spline Weights error: Erreur Automation Aucune épaisseur disponible pour la spline polynomiale
+Spline Area 6.49763
+Spline Closed2 :vlax-true -> nil now :vlax-true | (70 . 3115) (72 . 11) (73 . 7) (74 . 0) (40 . 10.4721) (40 . 10.4721) (40 . 10.4721) (40 . 10.4721) (10 1.38778e-16 5.55112e-17 0.0) (10 -0.25892 0.606965 0.0) (10 0.796004 2.3996 0.0) (10 3.204 2.3996 0.0) (10 5.25506 -1.08577 0.0) (10 0.463171 -1.08577 0.0) (10 1.38778e-16 5.55112e-17 0.0) -(44 . 1.0e-10) -(12 0.707107 0.707107 0.0) -(13 0.707107 -0.707107 0.0) -(11 0.0 0.0 0.0) -(11 1.0 2.0 0.0) -(11 3.0 2.0 0.0) -(11 4.0 0.0 0.0)
+Spline Closed2 :vlax-false -> nil now :vlax-false | (70 . 1064) (72 . 10) (73 . 6) (74 . 4) (44 . 1.0e-10) (10 0.190983 0.809017 0.0) (10 0.552786 2.34164 0.0) (10 3.44721 2.34164 0.0) (10 3.80902 0.809017 0.0) (10 4.0 2.22045e-16 0.0) (11 1.38778e-16 5.55112e-17 0.0) (11 1.0 2.0 0.0) (11 3.0 2.0 0.0) (11 4.0 2.22045e-16 0.0)
+Spline Degree2 4 -> nil now 4 | (70 . 8) (71 . 4) (72 . 14) (73 . 9) (74 . 0) (10 1.66533e-16 -2.22045e-16 0.0) (10 0.143237 0.606763 0.0) (10 0.286475 1.21353 0.0) (10 0.760081 2.16074 0.0) (10 2.0 2.34164 0.0) (10 3.23992 2.16074 0.0) (10 3.71353 1.21353 0.0) (10 3.85676 0.606763 0.0) (10 4.0 1.22125e-15 0.0) -(44 . 1.0e-10) -(11 1.38778e-16 5.55112e-17 0.0) -(11 1.0 2.0 0.0) -(11 3.0 2.0 0.0) -(11 4.0 2.22045e-16 0.0)
+Spline Degree2 3 -> nil now 4 |
+Spline Degree2 2 -> nil now 4 |
+Spline Degree2 11 -> nil now 4 |
+Spline FitTolerance 0.5 -> error: Erreur Automation Echec de modélisation général now 0.0 |
+Spline FitTolerance 0.0 -> error: Erreur Automation Echec de modélisation général now 0.0 |
+Spline KnotParameterization 1 -> error: Erreur Automation Non valable now 15 |
+Spline KnotParameterization 2 -> error: Erreur Automation Non valable now 15 |
+Spline KnotParameterization 3 -> error: Erreur Automation Non valable now 15 |
+Spline KnotParameterization 0 -> error: Erreur Automation Non valable now 15 |
+Spline KnotParameterization 7 -> error: Erreur Automation Non valable now 15 |
+Spline SplineFrame 1 -> nil now 1 |
+Spline SplineFrame 0 -> nil now 0 | (70 . 520)
+Spline SplineFrame 5 -> nil now 1 | (70 . 8)
+Spline SplineMethod 1 -> nil now 1 |
+Spline SplineMethod 0 -> nil now 0 | (70 . 1288) (71 . 3) (72 . 12) (73 . 8) (40 . 1.29443) (40 . 2.58885) (40 . 3.88328) (40 . 5.17771) (10 0.111914 0.474075 0.0) (10 0.319343 1.40698 0.0) (10 1.20157 2.29727 0.0) (10 2.79843 2.29727 0.0) (10 3.68066 1.40698 0.0) (10 3.88809 0.474075 0.0)
+Spline SplineMethod 1 -> nil now 1 | (70 . 8)
+Spline SplineMethod 2 -> nil now 0 | (70 . 1288)
+Spline Measurement after error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Measurement
+Spline fit ElevateOrder -> nil | (70 . 8) (71 . 4) (72 . 14) (73 . 9) (74 . 0) (10 2.77556e-17 5.55112e-17 0.0) (10 0.395285 0.395285 0.0) (10 0.48589 1.02732 0.0) (10 0.6709 2.19879 0.0) (10 2.0 2.42253 0.0) (10 3.3291 2.19879 0.0) (10 3.51411 1.02732 0.0) (10 3.60472 0.395285 0.0) -(44 . 1.0e-10) -(12 0.707107 0.707107 0.0) -(13 0.707107 -0.707107 0.0) -(11 0.0 0.0 0.0) -(11 1.0 2.0 0.0) -(11 3.0 2.0 0.0) -(11 4.0 0.0 0.0)
+Spline elevated groups (70 . 8) (71 . 4) (72 . 14) (73 . 9) (74 . 0) (42 . 1.0e-09) (43 . 1.0e-10) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.23607) (40 . 2.23607) (40 . 4.23607) (40 . 4.23607) (40 . 6.47214) (40 . 6.47214) (40 . 6.47214) (40 . 6.47214) (40 . 6.47214) (10 2.77556e-17 5.55112e-17 0.0) (10 0.395285 0.395285 0.0) (10 0.48589 1.02732 0.0) (10 0.6709 2.19879 0.0) (10 2.0 2.42253 0.0) (10 3.3291 2.19879 0.0) (10 3.51411 1.02732 0.0) (10 3.60472 0.395285 0.0) (10 4.0 0.0 0.0)
+Spline fit ElevateOrder -> error: Erreur Automation Argument Order incorrect dans ElevateOrder method |
+Spline fit ElevateOrder -> error: Erreur Automation Argument Order incorrect dans ElevateOrder method |
+Spline weights Weights (1.0 2.0 1.0) -> error: Erreur Automation Aucune épaisseur disponible pour la spline polynomiale now error: Erreur Automation Aucune épaisseur disponible pour la spline polynomiale |
+Spline weights Weights (1.0 2.0 1.0 1.0 1.0 1.0 1.0) -> error: Erreur Automation Aucune épaisseur disponible pour la spline polynomiale now error: Erreur Automation Aucune épaisseur disponible pour la spline polynomiale |
+Spline weights Weights (1.0 1.0 1.0 1.0 1.0 1.0 1.0) -> error: Erreur Automation Aucune épaisseur disponible pour la spline polynomiale now error: Erreur Automation Aucune épaisseur disponible pour la spline polynomiale |
+Spline weights Weights (1.0 -2.0 1.0 1.0 1.0 1.0 1.0) -> error: Erreur Automation Aucune épaisseur disponible pour la spline polynomiale now error: Erreur Automation Aucune épaisseur disponible pour la spline polynomiale |
+Spline knots Knots (0.0 0.0 0.0 0.0 1.0 3.0 9.0 9.0 9.0 9.0) -> nil now (0.0 0.0 0.0 0.0 1.0 3.0 9.0 9.0 9.0 9.0) | (70 . 8) (74 . 0) (40 . 1.0) (40 . 3.0) (40 . 9.0) (40 . 9.0) (40 . 9.0) (40 . 9.0) -(44 . 1.0e-10) -(12 0.707107 0.707107 0.0) -(13 0.707107 -0.707107 0.0) -(11 0.0 0.0 0.0) -(11 1.0 2.0 0.0) -(11 3.0 2.0 0.0) -(11 4.0 0.0 0.0)
+Spline knots Knots (0.0 1.0) -> error: Erreur Automation Argument Knots incorrect dans Knots property now (0.0 0.0 0.0 0.0 1.0 3.0 9.0 9.0 9.0 9.0) |
+Spline purged PurgeFitData -> nil |
+Spline purged KnotParameterization 15
+Spline purged SplineMethod 1
+Spline purged FitTolerance 0.0
+Spline purged Closed2 :vlax-true -> nil now :vlax-true | (70 . 2059) (72 . 13) (73 . 9) (40 . 2.0) (40 . 4.0) (40 . 5.0) (40 . 6.0) (40 . 6.0) (40 . 6.0) (40 . 6.0) (10 3.58678 0.755118 0.0) (10 3.64864 0.351364 0.0) (10 3.52493 1.15887 0.0) (10 3.58678 0.755118 0.0)
+Hatch NumberOfLoops 2
+Hatch GetLoopAt 0 nil
+  loop safearray (("AcDbCircle" T nil))
+Hatch GetLoopAt 1 nil
+  loop safearray (("AcDbCircle" nil T))
+Hatch GetLoopAt 2 error: Erreur Automation Index incorrect
+  loop nil #<%catch-all-apply-error%>
+Hatch GetLoopAt -1 error: Erreur Automation Index incorrect
+  loop nil #<%catch-all-apply-error%>
+AttDef MTextAttribute :vlax-false
+AttDef MTextAttributeContent ""
+AttDef MTextBoundaryWidth 0.0
+AttDef MTextDrawingDirection 5
+AttDef MTextAttribute :vlax-true -> nil now :vlax-true | (10 -1.53081e-16 0.0 0.0) (11 0.0 2.5 0.0) (74 . 3) (71 . 4) (11 0.0 2.5 0.0) (101 . "Embedded Object") (10 0.0 2.5 0.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 5) (11 1.0 0.0 0.0) (42 . 4.17462) (43 . 2.54093) (73 . 1) (44 . 1.0)
+AttDef MTextAttributeContent "one\\Ptwo" -> nil now "one\\Ptwo" | (1 . "one\\Ptwo")
+AttDef TextString "one\\Ptwo"
+AttDef MTextBoundaryWidth 12.5 -> nil now 12.5 | (41 . 12.5)
+AttDef MTextBoundaryWidth 0.0 -> nil now 0.0 | (41 . 0.0)
+AttDef MTextBoundaryWidth -1.0 -> error: Erreur Automation Entrée incorrecte now 0.0 |
+AttDef MTextDrawingDirection 5 -> nil now 5 |
+AttDef MTextDrawingDirection 3 -> nil now 3 | (72 . 3)
+AttDef MTextDrawingDirection 1 -> nil now 1 | (72 . 1)
+AttDef MTextDrawingDirection 9 -> error: Erreur Automation Argument dir incorrect dans IAcadAttributeReference::put_MTextDrawingDirection now 1 |
+AttDef TextString "three" -> nil now "three" | (1 . "three")
+AttDef MTextAttributeContent "three"
+AttDef UpdateMTextAttribute -> nil |
+AttDef MTextAttribute :vlax-false -> nil now :vlax-false | -(101 . "Embedded Object") -(46 . 0.0) -(42 . 7.75409) -(43 . 2.54093) -(44 . 1.0)
+Attrib MTextAttribute :vlax-false
+Attrib MTextAttributeContent ""
+Attrib MTextBoundaryWidth 0.0
+Attrib MTextDrawingDirection 5
+Attrib MTextAttribute :vlax-true -> nil now :vlax-true | (71 . 2) (101 . "Embedded Object") (10 40.0 2.5 0.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 5) (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (73 . 1) (44 . 1.0)
+Attrib MTextAttributeContent "one\\Ptwo" -> nil now "three" |
+Attrib TextString "three"
+Attrib MTextBoundaryWidth 12.5 -> nil now 12.5 | (41 . 12.5)
+Attrib MTextBoundaryWidth 0.0 -> nil now 0.0 | (41 . 0.0)
+Attrib MTextBoundaryWidth -1.0 -> error: Erreur Automation Entrée incorrecte now 0.0 |
+Attrib MTextDrawingDirection 5 -> nil now 5 |
+Attrib MTextDrawingDirection 3 -> nil now 3 | (72 . 3)
+Attrib MTextDrawingDirection 1 -> nil now 1 | (72 . 1)
+Attrib MTextDrawingDirection 9 -> error: Erreur Automation Argument dir incorrect dans IAcadAttributeReference::put_MTextDrawingDirection now 1 |
+Attrib TextString "three" -> nil now "three" |
+Attrib MTextAttributeContent "three"
+Attrib UpdateMTextAttribute -> nil |
+Attrib MTextAttribute :vlax-false -> nil now :vlax-false | -(101 . "Embedded Object") -(46 . 0.0) -(42 . 7.75409) -(43 . 2.54093) -(44 . 1.0)
+Insert name "DVB" effective "DVB" dynamic :vlax-false
+Insert ResetBlock -> nil |
+Insert ConvertToStaticBlock -> nil | (102 . "{ACAD_XDICTIONARY") (360 . ename of "DICTIONARY") (102 . "}") (2 . "DVSTATIC")
+Insert name "DVSTATIC" block made
+Insert ConvertToStaticBlock -> error: Erreur Automation Clé dupliquée | (2 . "*U3")
+Insert ConvertToAnonymousBlock -> nil | (2 . "*U4")
+Insert name "*U4" effective "*U4"
+Mesh M 2 N 3
+Mesh AppendVertex -> error: Erreur Automation Argument vertex incorrect dans IAcadPolygonMesh::AppendVertex |
+Mesh M 2 N 3 (0.0 0.0 0.0 0.0 1.0 0.0 0.0 2.0 0.0 1.0 0.0 0.0 1.0 1.0 1.0 1.0 2.0 0.0)
+Mesh AppendVertex -> nil | (71 . 3)
+Mesh M 3 N 3 (0.0 0.0 0.0 0.0 1.0 0.0 0.0 2.0 0.0 1.0 0.0 0.0 1.0 1.0 1.0 1.0 2.0 0.0 2.0 0.0 0.0 2.0 1.0 0.0 2.0 2.0 0.0)
+Box groups (70 . 1) (1 . "mmloo fl m k          ") (1 . "ni ^*+0;:,4 ^*+0\\^[ mn ^LR mmhqhqnoqijjlj QK o  ") (1 . "n fqfffffffffffffffjkh:roh nqooooooooooooooooli:rno ") (1 . ">,27:>;:- {rn rn _nk mmhqhqnoqijjlj |") (1 . "=0;& {rn rn {rn {m {rn {l |") (1 . "3*2/ {rn rn {rn {rn {k {n |") (1 . "+->1,90-2 {rn rn n o o o n o o o n io o o n 10@-0+>+: 10@-:93:<+ 10@,7:>- |") (1 . ",7:33 {rn rn {rn {rn {rn {j {rn {m |") (1 . "9><: {i rn {rn {h {g {k {rn {f 90-(>-; ,6183: |") (1 . "/:-,*=:1+r><>;L036;W6,+0-&r>++-6= {rn rn {rn {rn {j n n nooooooooo noon |") (1 . "9><: {no rn {rn {nn {nm {k {rn {nl -:):-,:; ,6183: |") (1 . "300/ {rn rn {rn {rn {nk {j |") (1 . "/3>1:r,*-9><: {rn rn {rn o o m o o n n o o 90-(>-;@) V V V V |") (1 . "/:-,*=:1+r><>;L036;W6,+0-&r>++-6= {rn rn {rn {rn {h n n nooooooooo noom |") (1 . "9><: {nj rn {rn {ni {nh {k {rn {ng -:):-,:; ,6183: |") (1 . "300/ {rn rn {rn {rn {nf {h |") (1 . "/3>1:r,*-9><: {rn rn {rn o o rm o o n n o o 90-(>-;@) V V V V |") (1 . "<0:;8: {rn rn {rn {mo {mn {mm {ml 90-(>-; {g o {rn |") (1 . "/:-,*=:1+r><>;L036;W6,+0-&r>++-6= {rn rn {rn {rn {nn n n nooooooooo nool |") (1 . "9><: {mk rn {rn {mj {mi {k {rn {mh -:):-,:; ,6183: |") (1 . "300/ {rn rn {rn {rn {mg {nn |") (1 . "/3>1:r,*-9><: {rn rn {rn o rnqj o o n ro ro o n 90-(>-;@) V V V V |") (1 . "<0:;8: {rn rn {rn {mf {lo {ln {lm 90-(>-; {nm o {rn |") (1 . "<0:;8: {rn rn {rn {ll {nk {lk {lj 90-(>-; {g o {rn |") (1 . "<0:;8: {rn rn {rn {nk {ll {li {lh 90-(>-; {g o {rn |") (1 . "<0:;8: {rn rn {rn {lg {lf {nk {ml -:):-,:; {ko o {rn |") (1 . ":;8: {rn rn {rn {kn rnqj {km nqj {mm {kl 90-(>-; _h *1410(1 |") (1 . "/:-,*=:1+r><>;L036;W6,+0-&r>++-6= {rn rn {rn {rn {ni n n nooooooooo nook |") (1 . "9><: {kk rn {rn {kj {ki {k {rn {kh -:):-,:; ,6183: |") (1 . "300/ {rn rn {rn {rn {kg {ni |") (1 . "/3>1:r,*-9><: {rn rn {rn rn o o n o o o o rn 90-(>-;@) V V V V |") (1 . "<0:;8: {rn rn {rn {kf {li {jo {jn 90-(>-; {nh o {rn |") (1 . "<0:;8: {rn rn {rn {jm {nf {kf {jl 90-(>-; {nm o {rn |") (1 . "<0:;8: {rn rn {rn {nf {jm {jk {jj 90-(>-; {nm o {rn |") (1 . "<0:;8: {rn rn {rn {lf {lg {nf {lm -:):-,:; {ko o {rn |") (1 . ":;8: {rn rn {rn {ji rnqj {jh nqj {ln {jg 90-(>-; _h *1410(1 |") (1 . "<0:;8: {rn rn {rn {mn {mo {jf {io 90-(>-; {g o {rn |") (1 . "<0:;8: {rn rn {rn {in {im {mo {lj -:):-,:; {ki o {rn |") (1 . ":;8: {rn rn {rn {km rn {il n {lk {ik 90-(>-; _h *1410(1 |") (1 . "<0:;8: {rn rn {rn {mg {ij {mn {lh -:):-,:; {nh o {rn |") (1 . ":;8: {rn rn {rn {ii rn {kn n {li {ih 90-(>-; _h *1410(1 |") (1 . "<0:;8: {rn rn {rn {ln {mm {ij {ig 90-(>-; {ko o {rn |") (1 . "<0:;8: {rn rn {rn {mm {ln {in {if -:):-,:; {ko o {rn |") (1 . "300/ {rn rn {rn {rn {lg {kj |") (1 . "):-+:' {rn rn {rn {ml o {ho |") (1 . "):-+:' {rn rn {rn {ml n {hn |") (1 . ",+->687+r<*-): {rn rn {rn n o m o n o V V |") (1 . "/:-,*=:1+r><>;L036;W6,+0-&r>++-6= {rn rn {rn {rn {mj n n nooooooooo nooj |") (1 . "9><: {hm rn {rn {rn {ko {k {rn {hl -:):-,:; ,6183: |") (1 . "300/ {rn rn {rn {rn {in {mj |") (1 . "/3>1:r,*-9><: {rn rn {rn o nqj o o rn o o o rn 90-(>-;@) V V V V |") (1 . "<0:;8: {rn rn {rn {hk {jf {im {hj 90-(>-; {mi o {rn |") (1 . "<0:;8: {rn rn {rn {ij {mg {mf {jl -:):-,:; {nh o {rn |") (1 . "<0:;8: {rn rn {rn {jf {hk {mg {jn -:):-,:; {mi o {rn |") (1 . ":;8: {rn rn {rn {ii rm {hi m {jo {hh 90-(>-; _h *1410(1 |") (1 . "<0:;8: {rn rn {rn {lo {mf {hk {hg 90-(>-; {nm o {rn |") (1 . ":;8: {rn rn {rn {jh rn {hi n {kf {hf 90-(>-; _h *1410(1 |") (1 . "<0:;8: {rn rn {rn {im {in {lo {jj -:):-,:; {ki o {rn |") (1 . ":;8: {rn rn {rn {go rn {ji n {jk {gn 90-(>-; _h *1410(1 |") (1 . "):-+:' {rn rn {rn {lm o {gm |") (1 . "):-+:' {rn rn {rn {ig n {gl |") (1 . ",+->687+r<*-): {rn rn {rn n o rm o rn o V V |") (1 . "<0:;8: {rn rn {rn {kg {jo {ll {io -:):-,:; {mi o {rn |") (1 . ":;8: {rn rn {rn {il rnqj {ii nqj {jf {gk 90-(>-; _h *1410(1 |") (1 . "<0:;8: {rn rn {rn {jk {lk {lf {if 90-(>-; {ki o {rn |") (1 . "<0:;8: {rn rn {rn {lk {jk {kg {hj -:):-,:; {ki o {rn |") (1 . "):-+:' {rn rn {rn {lj n {gj |") (1 . ",+->687+r<*-): {rn rn {rn o nqj m rn o o V V |") (1 . "<0:;8: {rn rn {rn {li {kf {lg {ig -:):-,:; {nh o {rn |") (1 . "):-+:' {rn rn {rn {io n {gi |") (1 . ",+->687+r<*-): {rn rn {rn o rnqj m n o o V V |") (1 . ":;8: {rn rn {rn {kn rm {jh m {lg {gh 90-(>-; _h *1410(1 |") (1 . ":;8: {rn rn {rn {km rm {ji m {lf {gg 90-(>-; _h *1410(1 |") (1 . "/061+ {rn rn {rn n rnqj m |") (1 . "/061+ {rn rn {rn n nqj m |") (1 . "/:-,*=:1+r><>;L036;W6,+0-&r>++-6= {rn rn {rn {rn {kj n n nooooooooo nooi |") (1 . "/3>1:r,*-9><: {rn rn {rn n o o rn o o o ro n 90-(>-;@) V V V V |") (1 . "<0:;8: {rn rn {rn {jo {kg {jm {hg -:):-,:; {mi o {rn |") (1 . ":;8: {rn rn {rn {il rm {go m {im {gf 90-(>-; _h *1410(1 |") (1 . "):-+:' {rn rn {rn {hg o {fo |") (1 . ",+->687+r<*-): {rn rn {rn rn rnqj o o o rn V V |") (1 . ":;8: {rn rn {rn {hi rnqj {go nqj {hk {fn 90-(>-; _h *1410(1 |") (1 . ",+->687+r<*-): {rn rn {rn o rnqj rm rn o o V V |") (1 . "):-+:' {rn rn {rn {jj o {fm |") (1 . ",+->687+r<*-): {rn rn {rn o nqj rm n o o V V |") (1 . "/061+ {rn rn {rn n nqj rm |") (1 . "/061+ {rn rn {rn n rnqj rm |") (1 . ",+->687+r<*-): {rn rn {rn rn o m o rn o V V |") (1 . "/061+ {rn rn {rn rn nqj m |") (1 . "/061+ {rn rn {rn rn rnqj m |") (1 . ",+->687+r<*-): {rn rn {rn n rnqj o o o rn V V |") (1 . ",+->687+r<*-): {rn rn {rn n nqj o o o rn V V |") (1 . ",+->687+r<*-): {rn rn {rn rn nqj o o o rn V V |") (1 . "/061+ {rn rn {rn rn rnqj rm |") (1 . ",+->687+r<*-): {rn rn {rn rn o rm o n o V V |") (1 . "/061+ {rn rn {rn rn nqj rm |") (290 . 1) (2 . "{bb6ab9fc-5126-b844-af07-0dcc50b47c80}") (350 . ename of nothing) (-3 ("ACAD_STEPID" (1071 . 1)))
+Box Measurement error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Measurement
+Box SolidType error: Erreur Automation. Aucune description n'a été entrée.
+Box History :vlax-false
+Box ShowHistory :vlax-false
+Box Position error: Erreur Automation. Aucune description n'a été entrée.
+Box Position error: Erreur Automation. Aucune description n'a été entrée.
+Box Centroid (60.0 0.0 0.0)
+Box Volume 24.0
+Box History :vlax-true -> nil now :vlax-true | (350 . ename of "ACSH_HISTORY_CLASS")
+Box History :vlax-false -> nil now :vlax-false |
+Box ShowHistory :vlax-true -> nil now :vlax-true |
+Box ShowHistory :vlax-false -> nil now :vlax-false |
+Box Position (61.0 1.0 0.0) -> error: Erreur Automation. Aucune description n'a été entrée. now error: Erreur Automation. Aucune description n'a été entrée. |
+Box Measurement after error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Measurement
+Leader Evaluate -> nil |
+MLeader LeaderLinetype "ByBlock"
+MLeader StyleName "Standard"
+MLeader TextDirection 5
+MLeader TextLineSpacingDistance 6.66667
+MLeader TextLineSpacingStyle 1
+MLeader TextLineSpacingFactor 1.0
+MLeader TextString "note" -> nil now "note" | (10 93.0 5.0 0.0) (304 . "note") (12 95.0 7.03274 0.0) (90 . -1073741824) (90 . 295936) (92 . -1073741824)
+MLeader LeaderLinetype "Continuous" -> nil now "Continuous" | (90 . 295940) (341 . ename of "LTYPE")
+MLeader LeaderLinetype "ByLayer" -> nil now "ByLayer" | (341 . ename of "LTYPE")
+MLeader LeaderLinetype "ByBlock" -> nil now "ByBlock" | (341 . ename of "LTYPE")
+MLeader LeaderLinetype "nothere" -> error: Erreur Automation Clé introuvable now "ByBlock" |
+MLeader StyleName "Standard" -> nil now "Standard" |
+MLeader StyleName "nothere" -> error: Erreur Automation Clé introuvable now "Standard" |
+MLeader TextDirection 5 -> nil now 5 |
+MLeader TextDirection 1 -> nil now 1 | (172 . 1)
+MLeader TextDirection 9 -> error: Erreur Automation Entrée incorrecte now 1 |
+MLeader TextLineSpacingDistance 6.0 -> nil now 6.0 | (45 . 0.9)
+MLeader TextLineSpacingDistance 0.0 -> error: Erreur Automation Entrée incorrecte now 6.0 |
+MLeader TextLineSpacingStyle 2 -> nil now 2 | (170 . 2)
+MLeader TextLineSpacingStyle 1 -> nil now 1 |
+MLeader TextLineSpacingStyle 7 -> error: Erreur Automation Entrée incorrecte now 1 |
+MLeader TextLineSpacingFactor 1.5 -> nil now 1.5 | (45 . 1.5)
+MLeader TextLineSpacingFactor 9.0 -> error: Erreur Automation Entrée incorrecte now 1.5 |
+colour new ColorMethod 192 ColorIndex 256 EntityColor -1073741824 Red 0 Green 0 Blue 0 ColorName "" BookName ""
+colour SetRGB nil
+colour rgb ColorMethod 194 ColorIndex 168 EntityColor -1039526882 Red 10 Green 20 Blue 30 ColorName "" BookName ""
+colour SetNames nil
+colour named ColorMethod 194 ColorIndex 168 EntityColor -1039526882 Red 10 Green 20 Blue 30 ColorName "MyColour" BookName "MyBook"
+colour SetColorBookColor nil
+colour book ColorMethod 194 ColorIndex 42 EntityColor -1025339392 Red 226 Green 144 Blue 0 ColorName "RAL 1006" BookName "RAL CLASSIC"
+colour SetColorBookColor of none error: Erreur Automation. Aucune description n'a été entrée.
+colour put nil
+circle (62 . 42) (420 . 14848000) (430 . "RAL CLASSIC$RAL 1006")
+colour Delete nil
+colour deleted ColorMethod 194 ColorIndex 42 EntityColor -1025339392 Red 226 Green 144 Blue 0 ColorName "RAL 1006" BookName "RAL CLASSIC"
+end

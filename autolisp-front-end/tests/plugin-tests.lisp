@@ -1165,3 +1165,67 @@ run."
           ;; Action 2 never ran, nor its hooks past the failing one.
           (is (string= "<pre 1/3 eval>1<post 1 success 0>" (getf direct :stdout))
               "~S" (getf direct :stdout))))))
+
+;;; --- :requires-alfe (deferred-alfe-plugin-followups item 4) --------------
+
+(test plugin-requires-alfe-range
+  "REQUIRES-ALFE-SATISFIED-P: \"MIN\" is MIN or later, (\"MIN\" \"BELOW\")
+excludes BELOW, a missing number counts as 0, and an alfe version that is not
+a dotted number (a development build) satisfies any range."
+  (flet ((ok (requirement version)
+           (alfe.plugin:requires-alfe-satisfied-p requirement version)))
+    (is (ok nil "2.4.90"))
+    (is (ok "2.4" "2.4.0"))
+    (is (ok "2.4.0" "2.4.90"))
+    (is (not (ok "2.5" "2.4.90")))
+    (is (ok '("2.4" "3") "2.9.99"))
+    (is (not (ok '("2.4" "3") "3.0.0")))
+    (is (not (ok '("2.4" "3") "2.3.99")))
+    (is (ok "2.5" "dev"))
+    (is (ok "2.5" nil))))
+
+(test plugin-requires-alfe-refuses-registration
+  "A plug-in registered while alfe X loads plug-ins, with a :REQUIRES-ALFE
+range X is outside, is refused with a message naming both; inside it, or
+with no version known, it registers and keeps the range; a malformed range
+is refused."
+  (with-clean-plugins ()
+    (let ((alfe.plugin::*alfe-version* "2.4.90"))
+      (handler-case
+          (progn (alfe.plugin:register-plugin "needs-new" :requires-alfe "2.5")
+                 (fail "an alfe 2.4.90 registered a plug-in requiring 2.5"))
+        (error (condition)
+          (let ((message (princ-to-string condition)))
+            (is (search "2.5" message))
+            (is (search "2.4.90" message)))))
+      (is (null (alfe.plugin:find-plugin "needs-new")))
+      (let ((plugin (alfe.plugin:register-plugin "fits" :requires-alfe '("2.4" "3"))))
+        (is (equal '("2.4" "3") (alfe.plugin:plugin-requires-alfe plugin))))
+      (signals error (alfe.plugin:register-plugin "garbled" :requires-alfe "two.four")))
+    (let ((alfe.plugin::*alfe-version* nil))
+      (is (alfe.plugin:register-plugin "unchecked" :requires-alfe "99")))))
+
+(test plugin-requires-alfe-skips-the-plugin-when-loading
+  "LOAD-PLUGINS checks :REQUIRES-ALFE against its VERSION: outside the range
+the plug-in is not registered, a warning names the requirement on standard
+error, and --list-plugins shows it FAILED with that reason."
+  (with-clean-plugins ()
+    (with-plugin-temp-directory (root)
+      (%copy-plugin "hello" root
+                    :replace '(("(define-plugin \"hello\""
+                                "(define-plugin \"hello\" :requires-alfe '(\"2.4\" \"2.5\")")))
+      (let ((stderr (make-string-output-stream)))
+        (let ((*error-output* stderr))
+          (alfe.plugin:load-plugins :directories (list root)
+                                    :include-defaults nil :version "2.5.1"))
+        (is (null (alfe.plugin:find-plugin "hello")))
+        (is (search "below 2.5" (get-output-stream-string stderr))))
+      (let ((listing (with-output-to-string (out) (alfe.plugin:print-plugins out))))
+        (is (search "FAILED" listing))
+        (is (search "this is alfe 2.5.1" listing)))
+      (alfe.plugin:reset-plugins)
+      (clrhash alfe.plugin::*loaded-files*)
+      (let ((*error-output* (make-broadcast-stream)))
+        (alfe.plugin:load-plugins :directories (list root)
+                                  :include-defaults nil :version "2.4.90"))
+      (is (alfe.plugin:find-plugin "hello")))))

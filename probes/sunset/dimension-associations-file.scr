@@ -1,0 +1,10 @@
+(defun cm-out (s / o) (setq o (open okw-result-file "a")) (write-line s o) (close o))
+(defun cm-show (n / s i d) (cm-out n) (foreach k '("*DIMENSION" "LEADER") (setq s (ssget "_X" (list (cons 0 k))) i 0) (if s (repeat (sslength s) (setq d (entget (ssname s i)) i (1+ i)) (cm-out (vl-prin1-to-string (list (cdr (assoc 70 d)) (cdr (assoc 10 d)) (cdr (assoc 13 d)) (cdr (assoc 14 d)) (cdr (assoc 15 d)) (cdr (assoc 42 d)))))))))
+(cm-show "as opened")
+(progn (setq s (ssget "_X" '((0 . "CIRCLE,LINE,ARC,LWPOLYLINE,INSERT"))) i 0) (repeat (sslength s) (setq d (entget (ssname s i)) i (1+ i)) (cond ((assoc 40 d) (entmod (subst '(40 . 15.0) (assoc 40 d) d))) ((assoc 11 d) (entmod (subst (list 11 (+ 5.0 (cadr (assoc 11 d))) (+ 3.0 (caddr (assoc 11 d))) 0.0) (assoc 11 d) d))) (t (entmod (subst (list 10 (- (cadr (assoc 10 d)) 5.0) (- (caddr (assoc 10 d)) 4.0) 0.0) (assoc 10 d) d))))) (princ))
+_.DIMREGEN
+_.REGEN
+_.MOVE _ALL  0,0 1,0
+(cm-show "changed")
+_.AUDIT _N
+_.QUIT _Y

@@ -1,0 +1,247 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: activex-emulation-2-object-model -- the Fast-COM objects, methods and properties the drawing model supports
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: cad-runtime
+#+DEPENDS: activex-emulation-1-misleading-answers (closed)
+#+BRANCH: -
+#+DATE: 2026-12-22
+
+Step 2 of [[file:activex-emulation.issue][activex-emulation]].
+
+* Scope
+
+All absent from cador on 2.6.42. Suggested slices, each its own change:
+
+1. Document and Application services: GetVariable, SetVariable, SendCommand,
+   PostCommand, HandleToObject, ObjectIdToObject, Regen, PurgeAll; the Zoom
+   family (view variables only without a display); ActiveLinetype,
+   ActiveTextStyle, ActiveDimStyle, ActiveLayout, ActiveSpace, Limits, Database.
+2. Collections: DimStyles, Dictionaries (with XRecord), Groups,
+   RegisteredApplications, UserCoordinateSystems, Viewports, SelectionSets
+   (Add, Select, SelectByPolygon, Clear, Erase), SummaryInfo.
+3. Utility: the Get... prompts, PolarPoint, AngleToReal, DistanceToReal,
+   TranslateCoordinates, over the existing AutoLISP builtins.
+4. Entity creation: AddText, AddMText, AddPoint, AddPolyline, Add3DPoly,
+   AddRay, AddXline, AddEllipse, AddSpline, AddSolid, AddTrace, Add3DFace,
+   AddHatch, AddLeader, the AddDim... family, AddMInsertBlock.
+5. Entity methods: TransformBy, Mirror, Mirror3D, Rotate3D, ScaleEntity,
+   Offset, ArrayPolar, ArrayRectangular, Explode, GetXData, SetXData,
+   GetExtensionDictionary, Highlight.
+6. Entity properties: TrueColor, LinetypeScale, Normal, ObjectID, OwnerID,
+   Document, Database, EntityName, HasExtensionDictionary, then the
+   per-entity ones (ellipse, spline, hatch, dimension, mtext).
+
+Slice 5 can share code with the commands cador has. TransformBy, SetXData,
+AddMText and AddPolyline are called by the Autodesk samples examined.
+
+* Progress
+
+** Slice 1, done 2026-12-23 (clautolisp 2.6.86)
+
+=cador/source/document-services.lisp=; measured in AutoCAD 2022, BricsCAD V25.2 and V27.1
+(=probes/sunset/probe-activex-step2a.lsp=). With what the slice needed of the others:
+DimStyles (Item, Add, Count), Document, Database, Application, ObjectID and OwnerID of the
+entities and table objects, GetAcadState.
+
+Left out, or not as on a product:
+
+- HWND, Width, Height, WindowState, StatusID and a real ListArx: there is no window and no
+  ARX module. An error rather than a made-up value.
+- =vla-postcommand= with the documented arguments is refused by BricsCAD V25 and V27;
+  clautolisp takes it.
+- =vla-setvariable= of a point given as a plain list is an error on AutoCAD; clautolisp
+  takes the list.
+- After =vla-objectidtoobject= of an unknown id AutoCAD 2022 is gone (0xC0000005).
+  clautolisp reports =[vendor-crash]= and signals an error. Never probe it again.
+- The margin of ZoomExtents is about 1% on AutoCAD, and depends on its window.
+- The input of SendCommand runs in the command-line tool (files, -x, REPL); the consoles of
+  cadtui and of the GUI do not run it yet.
+- =setvar= of TILEMODE and CTAB do not follow each other; the ActiveX properties set both.
+
+Found on the way: the tables of the ActiveX constants, of the previous UCSs and of the
+opening dates kept every closed document in memory; their keys are weak now. The built-ins
+suite went from more than 500 MB of live heap to 53 MB.
+
+** Slice 2, done 2026-12-23 (clautolisp 2.6.87)
+
+=cador/source/document-collections.lisp=; measured in AutoCAD 2022, BricsCAD V25.2 and V27.1
+(=probes/sunset/probe-activex-step2b.lsp=). V25 and V27 answer alike.
+
+BricsCAD V27.1.07 stopped on the first run (access violation in lispex.dll, V25 did not).
+The run without the lines of GetXRecordData, SetXRecordData, GetCustomByIndex and
+GetCustomByKey went to its end, so one of them is the cause. Which one was not looked for:
+*do not run these lines on V27*. The V27 results do not have them.
+
+Left out, or not as on a product:
+
+- SummaryInfo is not written to the DXF or DWG file, nor read from it.
+- Dictionary.Replace, View.SetLayoutId and Viewport.Split; SelectOnScreen (no pointer).
+- After Center and Height are set, the products' VIEWSIZE depends on their window (481 and
+  2000 for 25); clautolisp gives 25.
+- After its Delete a SelectionSet still tells its Name on BricsCAD; an error here.
+- The order of a selection by polygon, fence or window is taken from that of the mode All.
+- Dictionaries.Add of a name that is there gives an object that is not =equal= to the first
+  on AutoCAD; it is here, as on BricsCAD.
+
+** Slice 3, done 2026-12-23 (clautolisp 2.6.88)
+
+=autolisp-builtins-core/source/utility-object.lisp=; measured in AutoCAD 2022, BricsCAD V25.2
+and V27.1 (=probes/sunset/probe-activex-step2c.lsp=). V25 and V27 answer alike. A unit out of
+range is an error on AutoCAD; BricsCAD takes the nearest unit there is.
+
+AutoCAD 2022 gave no answer for 250 s on =(vla-angletostring u 0.785398 acdegrees 99)= in the
+first run and was stopped; the second run, without that line, went to its end. Whether it was
+a crash or a loop was not looked for: *do not probe that precision on AutoCAD*.
+
+Left out, or not as on a product:
+
+- GetInput, GetSubEntity, GetRemoteFile, PutRemoteFile and LaunchBrowserDialog: errors, and
+  =vlax-method-applicable-p= answers nil where the products answer T.
+- The prompts (Get..., GetEntity) were not measured, as they wait for the user. They follow the
+  documentation and the GET... functions.
+- =vla-polarpoint= of a point given as a plain list is an error on AutoCAD (=vlax-invoke= takes
+  it); clautolisp takes the list in both.
+
+** Slice 4, done 2026-12-23 (clautolisp 2.6.89)
+
+=cador/source/entity-creation.lisp= and =dimension-creation.lisp=; measured in AutoCAD 2022,
+BricsCAD V25.2 and V27.1 (=probes/sunset/probe-activex-step2d.lsp=: simple entities, =step2e=:
+hatches, leaders, dimensions, =step2f=: where the text of a dimension goes; the last not on V27).
+V25 and V27 answer alike.
+
+BricsCAD V25 stopped at =AddLeader= with =nil= for the annotation: *do not run that line there*.
+The probes do not have it any more.
+
+Left out, or not as on a product:
+
+- The patterns of hatches other than ANSI31, ANSI37 and SOLID have their name, but no lines (78 is
+  0): the definitions are in the products' own files. Gradients are not there.
+- The text of a dimension is placed as measured with the metric variables. DIMTAD 0 and DIMTIH 1
+  follow the documentation. Text that does not fit in the angle or in the arc: the products
+  move it outside, and the point of the arc (10 or 16) with it; here it stays in the middle.
+- BricsCAD puts the text of a radius or a diameter with a long leader 1.6 to 2.2 further than
+  here; the rule was not found. The width of "\U+2205" and of the arc sign is not that of the
+  products, which moves the text of a diameter by 0.3.
+- An aligned dimension between two equal points has its text elsewhere.
+- =AddMInsertBlock= makes no attributes.
+- A plain list is taken where AutoCAD wants a variant.
+- The properties of a dimension (Measurement, TextOverride, StyleName, TextPosition...) come with
+  slice 6.
+
+** Slice 5, done 2026-12-23 (clautolisp 2.6.90)
+
+=cador/source/entity-transform.lisp= (moving, turning, scaling, mirroring each kind of entity,
+for the methods and the commands) and =entity-methods.lisp=; measured in AutoCAD 2022, BricsCAD
+V25.2 and V27.1 (=probes/sunset/probe-activex-step2g.lsp=: transformations, =step2h=: offset,
+arrays, explode, extended data, extension dictionary, =step2i=: exploded blocks, mirrored
+texts, offset polylines). V25 and V27 answer alike.
+
+BricsCAD V25 stopped at =(vlax-invoke obj 'SetXData '(1001 1000) '("AXAPP" "z"))=, plain lists
+for arrays: *do not run that line there*. The probes do not have it any more.
+
+Left out, or not as on a product:
+
+- =Offset= of an ellipse or a spline is an error here; the products make a spline close to it.
+- A plain list as the matrix of =TransformBy= is an error here; AutoCAD takes it through
+  =vlax-invoke= and computes nonsense.
+- A number for a string (1000) of =SetXData=: BricsCAD stores bytes of memory; here an empty
+  string under a BricsCAD dialect.
+- =Offset= inward past the centre of the first arc of an open polyline: the products put an arc
+  about the corner in its place, here the arc is only left out.
+- An array of one row, several columns and several levels: AutoCAD 2022 gives the levels only
+  (measured for 1 x 2 x 2), and so does clautolisp under an AutoCAD dialect.
+- =Mirror= of a hatch on V25 turned the pattern (52), V27 did not; here it stays as on V27.
+- The scales of a block reference that differ (=Explode= under a BricsCAD dialect): circles, arcs,
+  lines, points and texts are right; a polyline with arcs, an MTEXT or a nested reference is not.
+- =Highlight= does nothing: there is no display.
+
+Besides: =Blocks.Add= keeps the base point, a justified text gets its first point again when a
+property changes, and the angle (50) of an MTEXT follows its direction (11).
+
+** Slice 6, done 2026-12-23 (clautolisp 2.6.91)
+
+=cador/source/entity-properties.lisp= (a table of the properties by kind of entity) and
+=dimension-properties.lisp= (the variables of a dimension or a leader, in its extended data
+ACAD DSTYLE); =dimension-creation.lisp= draws a dimension with its own variables. Measured in
+AutoCAD 2022, BricsCAD V25.2 and V27.1 (=probes/sunset/probe-activex-step2j.lsp=: what is read,
+=step2k=: what is set, =step2l=: the other properties of dimensions and leaders, points under
+another normal, hyperlinks, materials).
+
+Left out, or not as on a product:
+
+- =Type= of a 2D or 3D polyline fits it to arcs or to a B-spline on the products (with the
+  vertices flagged 1, 8 and 16); an error here. The command PEDIT does not fit either.
+- =HatchObjectType= 1 makes a gradient, =GradientAngle= and =GradientCentered= change it; an error.
+- =FitTolerance= is kept, but the spline still goes through its fit points.
+- BricsCAD, spline with one tangent set and the other null: the null one stops the curve
+  there; here that end is free.
+- The =POINT= entities on the layer Defpoints are not in the block of a dimension.
+- The text of a dimension with a tolerance or limits is up to 0.25 off its height on the
+  products; with =TextStyle= of another style, BricsCAD changes the height of the text.
+- BricsCAD draws the text of a radius elsewhere the first time and when it is drawn again; here
+  it stays.
+- BricsCAD: an empty =TextPrefix= drops the suffix too; =Name= of a block that is not there empties
+  the reference; =EntityTransparency= "abc" is 0; the measured width of an MTEXT changes with its
+  direction and line spacing. Not followed: the value is refused or the suffix kept.
+- =SubUnitsFactor= and =SubUnitsSuffix= are not there. =InsUnits= is always without unit.
+- =Annotation= of a leader set to a text, not an MTEXT: BricsCAD cuts the link; here it is kept.
+- French products answer "DuBloc", "DuCalque", "Sans unite"; the English names are given here.
+- =vla-get-EntityType= and =vla-get-EntityName= are not functions on AutoCAD, though
+  =vlax-get-property= knows both names; here they work.
+- =tblsearch= of a layer shows its true colour (420), the products only the 62.
+
+** Slice 7, done 2026-12-23 (clautolisp 2.6.92)
+
+=cador/source/entity-part-methods.lisp= (vertices, spline points, hatch loops, meshes,
+tolerances, CopyObjects, attribute definitions) and =record-properties.lisp= (layers,
+linetypes, blocks, layouts, materials). Measured in AutoCAD 2022, BricsCAD V25.2 and V27.1
+(=probes/sunset/probe-activex-step2m.lsp=).
+
+Left out, or not as on a product:
+
+- =GetLoopAt= of a hatch: AutoCAD 2022 stopped at =(vla-getloopat hatch 0 'a)=, so nothing was
+  measured. Do not run it there.
+- =CopyObjects= with its third argument, the ID pairs: an error.
+- =ElevateOrder= of a spline: "not implemented" on BricsCAD, and AutoCAD left the degree at 3.
+- BricsCAD makes a mesh of too few points, answers false for every =GetInvisibleEdge=, and an
+  empty variant for =GetDynamicBlockProperties=. Not followed.
+- =entget= on both products: a vertex appended to a 2D polyline shows the height of the
+  polyline, while =Coordinates= shows the one it was given; here both show the one given.
+- =entget= of a rational spline on AutoCAD alternates 10 and 41; here the 41 come first.
+- The plot settings of a layout are kept, nothing plots with them.
+- The faces of a polyface mesh cannot be read (nor on the products), nor set here.
+
+** The published Fast-COM lists, compared 2026-12-23
+
+By name, 48 of 234 properties and 79 of 190 methods are not in the sources (the six scale
+factors of a reference are counted there but work: a macro makes their names). A name that is
+there may still be missing on some object. What is left out, and why:
+
+| What | Names | Why |
+|------+-------+-----|
+| Solids, regions, sections | =AddBox= =AddCone= =AddCylinder= =AddSphere= =AddTorus= =AddWedge= =AddElliptical...= =AddExtruded...= =AddRevolvedSolid= =AddRegion= =AddSection= =Boolean= =CheckInterference= =SliceSolid= =SectionSolid= =Centroid= =SectionManager= | out of scope: a solid modeller |
+| Tables | =AddTable=, the =Get...= and =Set...= of cells, rows and columns, =ColumnWidth= =RowHeight= =TitleSuppressed= =HeaderSuppressed= =RegenerateTableSuppressed= | on demand only |
+| Multileaders | =AddMLeader=, =TextBackgroundFill=, =Get/SetBlockTableRecordId...= | on demand only |
+| Plotting | =PlotConfigurations=, =CopyFrom=, =Get/SetCustomScale=, =Get/SetWindowToPlot=, =GetPaperSize=, =GetPaperMargins=, =GetCanonicalMediaNames=, =GetPlotDeviceNames=, =GetPlotStyleTableNames=, =RefreshPlotDeviceInfo= | on demand only |
+| Menus, windows, preferences | =MenuGroups= =Menus= =Toolbars= =InsertMenuInMenuBar= =SetBitmaps= =HWnd= =Display= =Drafting= =OpenSave= =Output= =Selection= =System= =Pdf= =GraphicsWin...= the profile methods, =Get/SetProjectFilePath= =TemplateDwgPath= =QNewTemplateFile= | out of scope: no such window or setting |
+| Foreign code and files | =LoadArx= =UnloadArx= =AddCustomObject= =AddRaster= =DxfIn= =DxfOut= =FileDependencies= =SendModelessOperation...= | no ARX; no raster images; files are read and written with =Open=, =SaveAs=, =Import=, =Export= |
+| Transactions | =StartTransaction= =EndTransaction= =AbortTransaction= =NumTransactions= | the marks of UNDO do this; on demand |
+| Paper space viewports | =AddPViewport= =ActivePViewport= =ViewportOn= =DisplayLocked= =CustomScale= =VisualStyle= | cador has no floating viewport |
+| Dynamic blocks | =PropertyName= and the values | cador has no dynamic block |
+| Others | =AddMline= =AddDimRadialLarge= =GetLoopAt= | [[file:deferred-activex-entities-and-fits.issue][deferred-activex-entities-and-fits]] |
+| Others | =ObjectIdToObject32= =ObjectId32ToObjectIdString= =ZoomPickWindow= =Replace= =Unload= | 64-bit identifiers only; a pointer; no such object here |
+
+* Done
+
+All seven slices are in, 2.6.86 to 2.6.92. What remains is listed under each slice and in the
+table above; what is worth doing has its own issue.
+
+* Acceptance criteria
+
+- =entget=, the table functions and ActiveX see the same data after each call.
+- Edits notify the reactors as the ENTMOD / ENTDEL equivalent does.
+- =vlax-property-available-p= and =vlax-method-applicable-p= agree with what
+  works.
+- An unsupported name still raises an error, never a silent nil.
+- What Fast-COM lists and we leave out is recorded here, with the reason.

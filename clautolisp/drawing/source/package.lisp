@@ -42,6 +42,13 @@ from the cador package before the Phase-17a extraction.")
    #:drawing-root-dictionary-handle
    #:drawing-header-variables
    #:drawing-classes
+   #:drawing-properties
+   #:drawing-custom-properties
+   #:drawing-property
+   #:*dxf-carets*
+   #:*dxf-defaults-written*
+   #:*dxf-types-left-out*
+   #:type-listed-p
    ;; Data carrier: entity.
    #:entity-handle
    #:make-entity-handle
@@ -69,6 +76,7 @@ from the cador package before the Phase-17a extraction.")
    #:make-sysvar-cell
    #:sysvar-cell-scope
    #:*drawing-modification-hook*
+   #:*drawing-modification-count*
    #:copy-sysvar-cell
    #:sysvar-cell-name
    #:sysvar-cell-kind
@@ -100,9 +108,25 @@ from the cador package before the Phase-17a extraction.")
    ;; Construction.
    #:copy-drawing
    #:restore-drawing
+   ;; What changed between two moments, to be made again.
+   #:mark-drawing
+   #:marked-entity-data
+   #:drawing-changes
+   #:drawing-change
+   #:change-what
+   #:change-key
+   #:change-value
+   #:change-gone
+   #:change-object
+   #:make-change-again
+   #:order-new-entities
+   #:*handle-source*
+   #:*handle-log*
    ;; Handle normalisation.
    #:handle->integer
    #:handle->string
+   #:*release-12-drawing*
+   #:*read-as-autocad-p*
    ;; Persistence.
    #:register-drawing-codec
    #:find-drawing-codec
@@ -124,6 +148,27 @@ from the cador package before the Phase-17a extraction.")
    #:dxf-code-type
    #:dxf-binary-value-kind
    #:double->bits
+   ;; ACIS data (acis.lisp)
+   #:acis-entity-p
+   #:acis-turned-line
+   #:acis-plain-p
+   #:acis-plain-lines
+   #:acis-lines
+   #:acis-groups
+   #:with-acis-lines
+   ;; the text of an MTEXT
+   #:mtext-parts
+   #:with-one-text
+   #:with-text-parts
+   #:acis-number-text
+   #:acis-typed-records
+   #:acis-transform
+   #:acis-with-transform
+   #:acis-bytes
+   #:acis-lines-of-bytes
+   #:acis-file-lines
+   #:acis-bodies-of-file
+   #:acis-lines-as-now
    #:bits->double
    ;; Entity introspection.
    #:find-entity
@@ -143,10 +188,14 @@ from the cador package before the Phase-17a extraction.")
    ;; Block definitions.
    #:drawing-blocks
    #:add-block
-   #:rename-block
    #:find-block
    #:map-blocks
    #:block-entities
+   #:insert-drawing
+   #:insert-block-contents
+   #:*inserting-reference*
+   #:block-units
+   #:layout-block-name-p
    ;; Non-graphical objects (xrecords etc.).
    #:drawing-objects
    #:add-object
@@ -187,8 +236,6 @@ from the cador package before the Phase-17a extraction.")
    #:add-table-record
    #:ensure-record-handle
    #:remove-table-record
-   #:merge-drawing-into
-   #:block-to-drawing
    ;; Entity-family registry + ENTMAKE/ENTMAKEX validation.
    #:entity-family
    #:entity-family-p
@@ -203,8 +250,10 @@ from the cador package before the Phase-17a extraction.")
    #:entity-family-since-r13-p
    #:register-entity-family
    #:find-entity-family
+   #:attribute-parts #:joined-attribute #:plain-mtext
    #:entity-family-names
    #:validate-entity-dxf
    ;; Divergence D1: R13+ subclass-marker contract (pure inspection).
    #:entity-family-expected-markers
+   #:dimension-class-markers
    #:entity-dxf-missing-markers))

@@ -24,24 +24,14 @@
 (defun %read-one (text)
   (first (read-runtime-from-string text)))
 
-;; The equivalence corpus and the LET suite exercise constructs that are
-;; dialect EXTENSIONS (LET is owned by BricsCAD + clautolisp) under the default
-;; --strict context, whose portability-warning mode became :error with the
-;; section-7 rework (clautolisp 2.5.324). Escalation would abort both branches
-;; before the compiler contract (compiled == interpreted) could be checked, so
-;; keep those advisories advisory here. This suppresses only escalation; the
-;; dialect still resolves VALUES as itself (the foreach-empty-body test below
-;; still sees --strict's nil), which is exactly what these helpers must preserve.
 (defun %interpreted (text)
-  (let ((context (%fresh-context))
-        (clautolisp.autolisp-runtime:*portability-advisory-only* t))
+  (let ((context (%fresh-context)))
     (autolisp-eval (%read-one text) context)))
 
 (defun %compiled (text)
   (let* ((form (%read-one text))
          (function (compile-autolisp-form form))
-         (context (%fresh-context))
-         (clautolisp.autolisp-runtime:*portability-advisory-only* t))
+         (context (%fresh-context)))
     (funcall function context)))
 
 (defun %same-value-p (a b)
@@ -227,6 +217,41 @@ portability warning is captured so it stays out of the test log."
     (is (null (%interpreted "(foreach e '(1 2 3))")))
     (is (null (%compiled "(foreach e '(1 2 3))")))))
 
+(test compiled-foreach-over-what-is-not-a-proper-list
+  "Atoms and dotted lists: BricsCAD answers the atom and drops the tail;
+elsewhere the body is evaluated for the elements, then it is an error
+(probes/sunset/probe-catalogue-gaps-5.lsp). Compiled as interpreted."
+  (let ((*error-output* (make-string-output-stream)))
+    (loop for (form expected) in '(("(foreach e 1 7)" 1)
+                                   ("(foreach e 1)" 1)
+                                   ("(foreach e '(1 2 . 3) (* e 10))" 20))
+          for bricscad = (format nil "(progn (setq *AUTOLISP-DIALECT* 'bricscad-v27) ~A)" form)
+          do (is (eql expected (%interpreted bricscad)) "~A interpreted" form)
+             (is (eql expected (%compiled bricscad)) "~A compiled" form)
+             (dolist (run '(%interpreted %compiled))
+               (is (eq :error
+                       (handler-case (funcall run form)
+                         (clautolisp.autolisp-runtime:autolisp-runtime-error ()
+                           :error)))
+                   "~A ~A" run form)))
+    (let ((text "(progn (setq seen nil) (vl-catch-all-apply '(lambda () (foreach e '(1 2 . 3) (setq seen (cons e seen))))) seen)"))
+      (is (equal '(2 1) (%interpreted text)))
+      (is (equal '(2 1) (%compiled text))))))
+
+
+(test compiled-calls-check-function-values-like-the-interpreter
+  "A lambda LIST called directly is checked at the call site in compiled
+code as in the interpreter (RESOLVE-CALL-OPERATOR-FUNCTION;
+deferred-autocad-function-lambda-variable-call): BricsCAD refuses a quoted
+lambda called directly, strict runs it and warns."
+  (let ((*error-output* (make-string-output-stream)))
+    (let ((src "(progn (setq *AUTOLISP-DIALECT* 'bricscad-v26) (setq f '(lambda (x) (* x 10))) (f 2))"))
+      (is (eq :invalid-call-operator (%signals-code src)))
+      (is (eq :invalid-call-operator (%signals-code src :compiled t))))
+    (let ((src "(progn (setq f '(lambda (x) (* x 10))) (f 2))"))
+      (is (eql 20 (%interpreted src)))
+      (is (eql 20 (%compiled src))))
+    (is (search "[function-list-called]" (get-output-stream-string *error-output*)))))
 (test unhandled-forms-fall-back-instead-of-failing
   "A form the transpiler knows nothing about still compiles, and still
 gives the interpreter's answer. That is what makes the compiler safe to

@@ -1,0 +1,37 @@
+? r2000
+r2000 opened 0 nil
+r2000 volumes nil
+? r2004
+r2004 opened 0 nil
+r2004 volumes nil
+? r2007
+r2007 opened 0 nil
+r2007 volumes nil
+? r2010
+r2010 opened 18 (AcDbLine AcDbText AcDb3dSolid AcDb3dSolid AcDb3dSolid AcDbCircle AcDbAlignedDimension AcDbRadialDimension AcDbMText AcDbPolyline AcDbHatch AcDbEllipse AcDbSpline AcDbRegion AcDbTable AcDbMLeader AcDbBlockReference AcDbPoint)
+r2010 volumes (240000.000 113097.336 62829.327)
+? nt2000
+nt2000 opened 17 (AcDbLine AcDbText AcDb3dSolid AcDb3dSolid AcDb3dSolid AcDbCircle AcDbAlignedDimension AcDbRadialDimension AcDbMText AcDbPolyline AcDbHatch AcDbEllipse AcDbSpline AcDbRegion AcDbMLeader AcDbBlockReference AcDbPoint)
+nt2000 volumes (240000.000 113097.336 62829.327)
+? nt2004
+nt2004 opened 17 (AcDbLine AcDbText AcDb3dSolid AcDb3dSolid AcDb3dSolid AcDbCircle AcDbAlignedDimension AcDbRadialDimension AcDbMText AcDbPolyline AcDbHatch AcDbEllipse AcDbSpline AcDbRegion AcDbMLeader AcDbBlockReference AcDbPoint)
+nt2004 volumes (240000.000 113097.336 62829.327)
+? nt2007
+nt2007 opened 17 (AcDbLine AcDbText AcDb3dSolid AcDb3dSolid AcDb3dSolid AcDbCircle AcDbAlignedDimension AcDbRadialDimension AcDbMText AcDbPolyline AcDbHatch AcDbEllipse AcDbSpline AcDbRegion AcDbMLeader AcDbBlockReference AcDbPoint)
+nt2007 volumes (240000.000 113097.336 62829.327)
+? nt2010
+nt2010 opened 17 (AcDbLine AcDbText AcDb3dSolid AcDb3dSolid AcDb3dSolid AcDbCircle AcDbAlignedDimension AcDbRadialDimension AcDbMText AcDbPolyline AcDbHatch AcDbEllipse AcDbSpline AcDbRegion AcDbMLeader AcDbBlockReference AcDbPoint)
+nt2010 volumes (240000.000 113097.336 62829.327)
+? nm2000
+nm2000 opened 0 nil
+nm2000 volumes nil
+? nm2004
+nm2004 opened 0 nil
+nm2004 volumes nil
+? nm2007
+nm2007 opened 0 nil
+nm2007 volumes nil
+? nm2010
+nm2010 opened 17 (AcDbLine AcDbText AcDb3dSolid AcDb3dSolid AcDb3dSolid AcDbCircle AcDbAlignedDimension AcDbRadialDimension AcDbMText AcDbPolyline AcDbHatch AcDbEllipse AcDbSpline AcDbRegion AcDbTable AcDbBlockReference AcDbPoint)
+nm2010 volumes (240000.000 113097.336 62829.327)
+END

@@ -1,0 +1,81 @@
+? (PROGN (VL-MKDIR XD) (VL-MKDIR (STRCAT XD "sub")) (PUT "t.ini" "; note\n[S1]\nk1=v1\n\n[S2]\nk1 = w\n") (PUT "a.txt" "a\n") (PUT "b.txt" "b\n"))
+= "b.txt"
+? (ACET-INI-SET (STRCAT XD "t.ini") "S1" "k1" "new")
+= T
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "" "[S2]" "k1 = w")
+? (ACET-INI-SET (STRCAT XD "t.ini") "S1" "k2" "v 2")
+= T
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "k2=v 2" "" "[S2]" "k1 = w")
+? (ACET-INI-SET (STRCAT XD "t.ini") "s2" "K1" "x")
+= T
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "k2=v 2" "" "[S2]" "k1=x")
+? (ACET-INI-SET (STRCAT XD "t.ini") "S3" "k" "z")
+= T
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "k2=v 2" "" "[S2]" "k1=x" "[S3]" "k=z")
+? (ACET-INI-GET (STRCAT XD "t.ini") "s1" "K1")
+= "new"
+? (ACET-INI-GET (STRCAT XD "t.ini") "S1" "none" "def")
+= "def"
+? (ACET-INI-GET (STRCAT XD "t.ini") "S9" "k1" "def")
+= "def"
+? (ACET-INI-GET (STRCAT XD "t.ini") "S9")
+= nil
+? (ACET-INI-SET (STRCAT XD "t.ini") "S1" "k1" NIL)
+= ERROR bad argument type <NIL> ; expected <STRING> at [acet-ini-set]
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "k2=v 2" "" "[S2]" "k1=x" "[S3]" "k=z")
+? (ACET-INI-SET (STRCAT XD "t.ini") "S1" "k2")
+= T
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "" "[S2]" "k1=x" "[S3]" "k=z")
+? (ACET-INI-SET (STRCAT XD "t.ini") "S2")
+= T
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "" "[S3]" "k=z")
+? (PROGN (PUT "e.ini" "") (ACET-INI-SET (STRCAT XD "e.ini") "A" "b" "c"))
+= T
+? (TXT "e.ini")
+= ("[A]" "b=c")
+? (PROGN (SETQ CWD0 (ACET-FILE-CWD)) (ACET-FILE-CHDIR XD))
+= T
+? (= CWD0 (ACET-FILE-CWD))
+= nil
+? (ACET-FILE-CWD)
+= "/private/var/folders/TEMP/T/BricsCAD/xet065623"
+? (ACET-FILE-DIR "*.txt")
+= ("/private<D>/a.txt" "/private<D>/b.txt")
+? (ACET-FILE-DIR "a.txt")
+= ("/private<D>/a.txt")
+? (ACET-FILE-DIR "*")
+= ("/private<D>/a.txt" "/private<D>/b.txt" "/private<D>/t.ini" "/private<D>/e.ini")
+? (ACET-FILE-DIR "*" 16)
+= ("/private<D>/a.txt" "/private<D>/b.txt" "/private<D>/t.ini" "/private<D>/e.ini")
+? (ACET-FILE-DIR "*" 0)
+= ("/private<D>/a.txt" "/private<D>/b.txt" "/private<D>/t.ini" "/private<D>/e.ini")
+? (ACET-FILE-DIR "*.txt" 0 XD)
+= ("<D>/a.txt" "<D>/b.txt")
+? (ACET-FILE-REMOVE "b.t*")
+= nil
+? (VL-SORT (VL-DIRECTORY-FILES XD NIL 1) '<)
+= ("a.txt" "b.txt" "e.ini" "t.ini")
+? (ACET-FILE-CHDIR (STRCAT XD "nosuch"))
+= nil
+? (ACET-FILE-CHDIR CWD0)
+= T
+? (= CWD0 (ACET-FILE-CWD))
+= T
+? (ACET-FILE-ATTR (STRCAT XD "a.txt") 292)
+= 292
+? (ACET-FILE-ATTR (STRCAT XD "a.txt"))
+= 36799
+? (ACET-FILE-REMOVE (STRCAT XD "a.txt"))
+= T
+? (ACET-FILE-ATTR (STRCAT XD "a.txt") 128)
+= -1
+? (ACET-FILE-ATTR (STRCAT XD "a.txt"))
+= -1
+end

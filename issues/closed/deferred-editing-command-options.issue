@@ -1,0 +1,33 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What remains of the options of the editing commands
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Done in 2.6.115, against =probes/sunset/probe-edit-options.lsp=, =-2=, =-3= and =-4= (AutoCAD 2022, BricsCAD V25 and
+V27): the options of OFFSET, COPY, SCALE, ROTATE, ALIGN, LENGTHEN, JOIN, -ARRAY, DIVIDE, MEASURE, XLINE, FILLET and
+CHAMFER; FILLET of lines, arcs, circles and light polylines; BREAK of an arc and STRETCH by a displacement.
+
+* Done
+
+In 2.6.116, against =probes/sunset/probe-edit-options-5.lsp=: ALIGN by three pairs of points turns in space; FILLET and
+CHAMFER join a line and an open polyline, and cut the corners that arcs make in a polyline.
+
+* Measured, and not explained
+
+** SCALE by a point
+
+The factor is the distance from the base, here and in the documentation of the products. In the probes a point at the
+distance 3 gave 0.6 on AutoCAD 2022 every time (and RETURN, at first, 0.2), whatever the entity, the zoom, the grid,
+LTSCALE or the last reference; BricsCAD gave 0.6 in some runs and 3.0 in others, V25 both in one run. What makes the
+fifth is not known: it may be something of that machine.
+
+* Known differences, left as they are
+
+- FILLET Polyline, on AutoCAD, puts a second vertex where an arc goes smoothly into a line, in some cases; here there is
+  one.
+- After COPY, STRETCH and others, a RETURN too many starts the command again on BricsCAD; here it does nothing.
+- STRETCH Displacement waits for more after the vector on BricsCAD, and moves nothing without it; here it moves.
+- -ARRAY Polar with RETURN for the angle to fill, then a number: BricsCAD takes the number for the answer to "rotate?".

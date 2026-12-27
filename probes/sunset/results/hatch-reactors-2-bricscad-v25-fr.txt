@@ -1,0 +1,27 @@
+product "BricsCAD" "25.0 BricsCAD"
+a circle => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+a second hatch => (("HATCH" "HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the first hatch erased => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+and back => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the circle erased => nil hatch ((71 . 0) (97 . 0) NIL) nil
+copied ("CIRCLE" "HATCH")
+   HATCH nil ((71 . 1) (97 . 1) ("CIRCLE"))
+   CIRCLE ("HATCH") 
+after the copy => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the copy follows (THE-COPY)
+the circle alone copied => (("HATCH") ("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the hatch alone copied => (("HATCH")) hatch ((71 . 0) (97 . 0) NIL) nil
+HPASSOC 0 => (NIL) hatch ((71 . 0) (97 . 0) NIL) nil
+ENTMAKE => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+a polyline => (("HATCH")) hatch ((71 . 1) (97 . 1) ("LWPOLYLINE")) nil
+the polyline moved => (("HATCH")) hatch ((71 . 1) (97 . 1) ("LWPOLYLINE")) nil
+the hatch moved alone => (NIL) hatch ((71 . 0) (97 . 0) NIL) nil
+two circles => (("HATCH") ("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE" "CIRCLE")) nil
+a point inside => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+mirrored "CIRCLE" ("HATCH") ((71 . 1) (97 . 1) ("CIRCLE"))
+Copy of the hatch => (("HATCH")) hatch ((71 . 0) (97 . 0) NIL) nil
+both moved => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+ENTMOD of the same => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the hatch erased by ERASE => (NIL) hatch nil nil
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

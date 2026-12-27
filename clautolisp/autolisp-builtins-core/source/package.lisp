@@ -1,23 +1,7 @@
 (defpackage #:clautolisp.autolisp-builtins-core
   (:use #:cl)
+  (:import-from #:clautolisp.pathname-mapping #:present-file)
   (:import-from #:clautolisp.autolisp-runtime
-                ;; Pure number formatters now living in autolisp-runtime
-                ;; (number-format.lisp); RTOS / ANGTOS and DIESEL call them
-                ;; unqualified, so the symbols must resolve to the runtime ones.
-                #:%round-half-away
-                #:%apply-dimzin-decimal
-                #:%inches->whole-fraction
-                #:%feet-and-inches
-                #:%format-decimal-real
-                #:%format-scientific-real
-                #:%format-engineering-real
-                #:%format-architectural-real
-                #:%format-fractional-real
-                #:%fixed-ticks
-                #:%ticks-text
-                #:%angtos-dms-ticks
-                #:%angtos-dms-text
-                #:%angtos-surveyor-core
                 #:aci-palette-lookup
                 #:aci-hue-ring-rgb
                 #:aci-nearest-index
@@ -45,8 +29,10 @@
                 #:autolisp-file-external-format
                 #:autolisp-function-list-definition
                 #:autolisp-current-directory
+                #:set-autolisp-current-directory
                 #:autolisp-load-file
                 #:set-autolisp-errno
+                #:set-autolisp-errno-for-error
                 #:autolisp-exit-status
                 #:set-autolisp-exit-status
                 #:autolisp-support-paths
@@ -59,6 +45,9 @@
                 #:make-autolisp-file
                 #:make-autolisp-usubr
                 #:resolve-autolisp-function-designator
+                #:check-function-argument-value
+                #:logical-form-subr-p
+                #:signal-special-form-applied
                 #:autolisp-string-value
                 #:autolisp-symbol
                 #:autolisp-symbol-name
@@ -89,6 +78,7 @@
                 #:set-autolisp-function-list-definition
                 #:set-autolisp-symbol-function
                 #:current-evaluation-dialect
+                #:current-evaluation-context
                 #:emit-dotdot-path-portability-warning
                 #:emit-forward-slash-ellipsis-portability-warning
                 #:current-evaluation-host
@@ -98,6 +88,7 @@
                 #:make-autolisp-ename
                 #:autolisp-pickset
                 #:autolisp-pickset-value
+                #:autolisp-pickset-subentities
                 #:make-autolisp-pickset
                 #:autolisp-vla-object
                 #:autolisp-vla-object-value
@@ -165,11 +156,6 @@
   (:import-from #:clautolisp.autolisp-host
                 #:host-entget
                 #:host-entmod
-                #:host-entity-property-value
-                #:host-set-entity-property-value
-                #:host-entity-property-names
-                #:host-entity-property-readonly-p
-                #:host-osnap
                 #:host-entmake
                 #:host-entmakex
                 #:host-entdel
@@ -179,9 +165,12 @@
                 #:host-handent
                 #:host-ssget
                 #:host-entsel
+                #:host-nentsel
                 #:host-nentselp
                 #:host-ssadd
                 #:host-ssdel
+                #:host-forget-previous-selection
+                #:host-set-dbmod
                 #:host-ssname
                 #:host-sslength
                 #:host-ssmemb
@@ -190,7 +179,6 @@
                 #:host-tblsearch
                 #:host-tblnext
                 #:host-tblobjname
-                #:host-table-entries
                 #:host-namedobjdict
                 #:host-dictsearch
                 #:host-dictnext
@@ -198,11 +186,12 @@
                 #:host-dictremove
                 #:host-dictrename
                 #:host-dictobjname
-                #:host-dictionary-entries
                 #:host-regapp
                 #:host-getcname
                 #:host-command-aliases
                 #:host-option-keywords
+                #:push-previous-ucs
+                #:pop-previous-ucs
                 #:host-getvar
                 #:host-setvar
                 #:host-snapshot-sysvars
@@ -210,14 +199,19 @@
                 #:host-sysvar-names
                 #:host-sysvar-access
                 #:host-set-derived-sysvar
+                #:host-sheet-view
+                #:view-variable-in-ucs
                 #:host-command-log
                 #:host-registry-read #:host-registry-write
                 #:host-registry-delete #:host-registry-descendents
+                #:host-cfg-read #:host-cfg-write
                 #:host-prompt
                 #:host-initget
                 #:host-getstring
                 #:host-getint
                 #:host-grread
+                #:host-osnap
+                #:host-international-snaps
                 #:host-getreal
                 #:host-getpoint
                 #:host-getcorner
@@ -232,6 +226,7 @@
                 #:host-vlax-put-property
                 #:host-vlax-invoke-method
                 #:host-vlax-property-available-p
+                #:host-vlax-property-read-only-p
                 #:host-vlax-method-applicable-p
                 #:host-vlax-get-acad-object
                 #:host-vlax-ename->vla-object
@@ -253,6 +248,7 @@
    #:core-builtins
    #:find-core-builtin
    #:install-core-builtins
+   #:resolve-load-pathname
    #:activex-enumeration-constants
    #:install-activex-enumeration-constants
    #:set-clal-optimization-levels

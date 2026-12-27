@@ -1,4 +1,4 @@
-.TH ALFE 1 "December 2026" "alfe 2.4.87" "User Commands"
+.TH ALFE 1 "December 2026" "alfe 2.6.8" "User Commands"
 .SH NAME
 alfe \- AutoLISP front-end driving clautolisp, BricsCAD or AutoCAD.
 .SH SYNOPSIS
@@ -125,7 +125,17 @@ only. Repeatable.
 .SS Dialect, host, encoding
 .TP
 .BR \-\-dialect " " \fINAME\fR
-.BR strict " (default), " autocad-2026 ", " bricscad-v26 ", " clautolisp .
+.BR clautolisp " (default), " strict ", " autocad-2026 ", " bricscad-v26 ", " bricscad-v27 ", " lax .
+.TP
+.BR \-\-portability\-warning\-mode " " \fIwarn\fR|\fIerror\fR
+clautolisp backend: what is not portable to the dialect is reported and the
+program goes on
+.RB ( warn ),
+or gets an AutoLISP error
+.RB ( error ).
+Default: error under
+.BR strict ,
+warn elsewhere. Ignored, with a warning, on a CAD backend.
 .TP
 .BR \-\-host " " \fINAME\fR
 Host backend of the clautolisp backend (the CAD backends are their own host):
@@ -318,6 +328,32 @@ How a CAD alfe started ends after the run. \fIquit\fR (the default): it is
 asked to stop and quits by itself. \fIkill\fR: once the results are recorded it
 is killed at once, without quitting, for a CAD whose own exit crashes; the
 drawing is not saved. A CAD alfe attached to is only released.
+.TP
+.B \-\-detached
+COM automation only. After the start-up actions, leave the CAD's protocol loop
+without closing the CAD, its own I/O functions back, so that a GUI driver can
+use it. alfe writes \fIWORKDIR\fR/detached.txt. In the CAD, ALFE-SERVE
+evaluates the requests waiting in protocol/stdin.txt and frees the CAD again;
+ALFE-RESUME gives the session back to alfe.
+.TP
+.BR \-\-then " " \fICOMMAND\fR
+With \-\-detached: start the shell command line \fICOMMAND\fR in the workdir
+once detached, with ALFE_WORKDIR, ALFE_CAD_PID ... in its environment.
+.TP
+.BR \-\-detached-timeout " " \fISECS\fR
+With \-\-detached: bound the detached phase.
+.TP
+.BR \-\-at-resume " " \fIFORM\fR
+With \-\-detached: evaluate \fIFORM\fR once resumed, before closing
+(repeatable).
+.TP
+.BR \-\-session " " \fIWORKDIR\fR " " \-\-post " " \-x " " \fIFORM\fR
+Post \fIFORM\fR to the detached session in \fIWORKDIR\fR and print its
+request number.
+.TP
+.BR \-\-session " " \fIWORKDIR\fR " " \-\-result " " \fIN\fR " [" \-\-wait " " \fISECS\fR "]"
+Print request \fIN\fR's output once ALFE-SERVE evaluated it; exit 0 when it
+succeeded, 1 when it failed, 75 when it is not done.
 .TP
 .BR \-\-no-init ", " \-norc
 Skip user init files. Honoured equivalently via

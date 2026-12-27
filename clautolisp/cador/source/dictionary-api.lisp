@@ -54,7 +54,8 @@ an ename at all."
   "File the product's default objects in the fresh root dictionary ROOT-HANDLE.
 Two passes: make every object (filed in its dictionary), then resolve each
 (CODE :REF TYPE NAME) pointer -- to the table record of that name, else to
-the made object of that type and key; an unresolved one is left out."
+the made object of that type and key; one to nothing is 0, one that is not
+found is left out."
   (let* ((made '())
          (key (%default-objects-key host))
          (forms (%measured-set key *measured-default-objects*)))
@@ -95,8 +96,20 @@ the made object of that type and key; an unresolved one is left out."
                    (dolist (member members)
                      (make handle member)))))
              (resolve (type name)
+               ;; a pointer to nothing is there, as 0: AutoCAD refuses a detail
+               ;; view style without it
+               (when (string-equal type "erased")
+                 (return-from resolve "0"))
                (let ((kind (cdr (assoc type *default-object-record-kinds*
                                        :test #'string-equal))))
+                 ;; the second layout has its block in every new drawing
+                 (when (and (eq kind :block-record) (string-equal name "*Paper_Space0")
+                            (null (cador-find-table-record host kind name)))
+                   (clautolisp.drawing:add-table-record
+                    drawing
+                    (clautolisp.drawing:make-symbol-table-record
+                     :kind :block-record :name name
+                     :data (list (cons 0 "BLOCK_RECORD") (cons 2 name) (cons 70 0)))))
                  (if kind
                      (let ((record (cador-find-table-record host kind name)))
                        (and record (symbol-table-record-id record)))
@@ -233,6 +246,37 @@ is no change of the drawing: DBMOD is left as it was."
       (setf handle (and handle
                         (clautolisp.drawing:dictionary-member-handle drawing handle key))))))
 
+;;; Multiline styles: probes/sunset/probe-multiline-styles*.lsp, on AutoCAD 2022, BricsCAD V25 and V27.
+
+(defun %mline-style (host name &key own)
+  "(values HANDLE NAME OFFSETS) of the multiline style with the key NAME, NIL when there is none;
+when OWN is true, NAME may also be the name in the style.
+Its name is the key in capitals on AutoCAD, the one in the style on BricsCAD; the OFFSETS of its
+lines, the highest first."
+  (let* ((key (cador-string-value name))
+         (drawing (cador-active-drawing host))
+         (handle
+           (and (stringp key)
+                (or (%named-object-handle host "ACAD_MLINESTYLE" key)
+                    (and own
+                         (loop for (nil . member) in (clautolisp.drawing:dictionary-object-entries
+                                                      drawing (%named-object-handle host "ACAD_MLINESTYLE"))
+                               for style = (safe-find-entity drawing member)
+                               when (and style
+                                         (equalp key (cador-string-value
+                                                      (cdr (assoc 2 (entity-handle-data style))))))
+                                 return member)))))
+         (style (and handle (safe-find-entity drawing handle))))
+    (when style
+      (let ((data (entity-handle-data style)))
+        (values handle
+                (if (eq (%current-product) :bricscad)
+                    (or (cador-string-value (cdr (assoc 2 data))) key)
+                    (string-upcase key))
+                (sort (loop for (code . value) in data
+                            when (eql code 49) collect (coerce value 'double-float))
+                      #'>))))))
+
 (defmethod host-namedobjdict ((host cador))
   (handle->ename host (clautolisp.drawing:entity-handle-id (%ensure-root-dictionary host))))
 
@@ -310,22 +354,6 @@ is no change of the drawing: DBMOD is left as it was."
              (member (and key (clautolisp.drawing:dictionary-member-handle
                                drawing dict-handle key))))
         (and member (safe-find-entity drawing member) (handle->ename host member))))))
-
-(defmethod host-dictionary-entries ((host cador) dict-ename &key as-names)
-  ;; Cursor-free enumeration (does NOT touch cador-dictnext-iterators):
-  ;; the dictionary's (key . member-handle) pairs in DICTIONARY-OBJECT-ENTRIES
-  ;; order (what HOST-DICTNEXT walks), skipping entries whose object has
-  ;; vanished, as DICTNEXT does. Each entry is its KEY string (AS-NAMES) or
-  ;; the member ENAME.
-  (let* ((drawing (cador-active-drawing host))
-         (dict-handle (%require-dict-handle host dict-ename 'vle-dictionary-list)))
-    (when dict-handle
-      (loop for (key . member-handle)
-              in (clautolisp.drawing:dictionary-object-entries drawing dict-handle)
-            when (safe-find-entity drawing member-handle)
-              collect (if as-names
-                          (clautolisp.autolisp-runtime:make-autolisp-string key)
-                          (handle->ename host member-handle))))))
 
 (defmethod host-regapp ((host cador) name)
   (let ((app (cador-string-value name)))

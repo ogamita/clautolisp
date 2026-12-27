@@ -1,0 +1,63 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-acet-regex -- ACET-STR-FIND / ACET-STR-REPLACE with their regular-expression flag
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: acet-regex
+#+DATE: 2026-12-18
+
+* Measured (probes/sunset/probe-gui-b10-b11.lsp, GUI, 2026-12-18)
+
+| form                                          | AutoCAD 2022 | BricsCAD V25.2 | clautolisp |
+|-----------------------------------------------+--------------+----------------+------------|
+| (acet-str-find "[0-9]+" "ab12c" nil T)        | 3            | nil            | nil        |
+| (acet-str-replace "[0-9]" "#" "a1b22" nil T)  | "a#b##"      | "a#b##"        | nil        |
+
+* Why deferred -- needs pjb's decision
+
+clautolisp has no regular-expression engine and depends on none. The
+choices: add cl-ppcre as a dependency (a quicklisp library, every build and
+CI image gains it), or write a small engine for the syntax the products
+accept (to measure: which flavour -- VBScript/ECMAScript, as Express Tools'
+ARX suggests). Until then the regex flag returns nil.
+
+* Decided -- pjb, 2026-12-18
+
+"We may bring in cl-ppcre, but we must implement the same regexp syntax and
+convert to cl-ppcre sexps."
+
+* Measured -- three rounds, 2026-12-18 / -20 (clautolisp 2.6.22)
+
+=probes/sunset/probe-acet-regex-{1,2,3}.lsp=, GUI AutoCAD 2022 (fr) and GUI
+BricsCAD V25.2 (fr_FR); results in =probes/sunset/results/acet-regex-*.txt=.
+The products do NOT share a syntax, and neither is ECMAScript:
+
+- AutoCAD: a small regular-expression engine with backtracking -- . (any
+  character, a line break too), x* x+ greedy, [..] / [^..] classes, \t a
+  tab, \c any other c literally, ^ $ at the ends only; ? ( ) | { } # @ , ~ `
+  literal. The ignore-case flag folds characters, not classes. A * or +
+  with nothing to repeat, or an unclosed [, is invalid: ACET-STR-FIND
+  answers -1, ACET-STR-REPLACE the string as is. The replacement is
+  literal, but \<digit> becomes nothing. AutoCAD HANGS on a** / a*+ and on
+  a replacement whose pattern matches the empty string, and its [^..]
+  replacement reads past the string's end ("X1XXX...X4").
+- BricsCAD: WCMATCH-style wildcards searched within the string -- # @ ?,
+  * as ONE character or none, [..] / [~..], `c, a,b alternatives, a leading
+  ~p; . a non-alphanumeric character in ACET-STR-FIND but any character in
+  ACET-STR-REPLACE; ^ $ literal in ACET-STR-FIND, anchors in
+  ACET-STR-REPLACE; the flag folds everything; an empty pattern finds
+  nothing.
+
+* Implemented
+
+=autolisp-builtins-core/source/acet-regex.lisp=: one parser per product,
+each producing a cl-ppcre parse tree (cl-ppcre's own reader never sees a
+pattern); the dialect's product picks the syntax (AutoCAD's for the
+non-vendor dialects). cl-ppcre is a dependency of
+clautolisp/autolisp-builtins-core, pre-warmed wherever babel is (CI, Docker,
+GitHub action, alfe's Makefile, the clautolisp tool generator). The local
+re-run of all three rounds reproduces 266 of the 267 product answers; the
+one left is AutoCAD's overrun, deliberately not reproduced, as are its
+hangs (a** is refused as invalid, an empty match is not replaced). Test:
+acet-regex-follows-each-product.

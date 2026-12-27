@@ -1,4 +1,6 @@
 #include "dialog_window.hpp"
+#include "opendcl_project.hpp"
+#include "slide.hpp"
 
 #include <QBoxLayout>
 #include <QCheckBox>
@@ -343,12 +345,21 @@ void DialogWindow::paintImage(const QString& key,
             p.setPen(aciToRgb(c));
             p.drawLine(x1, y1, x2, y2);
         } else if (tag == "SLIDE") {
-            // Slides are .sld files — full support is a follow-up
-            // pass. For now we render a placeholder rectangle so
-            // the user knows a slide was requested.
+            // A slide file, or "library(slide)". Without it there is
+            // an empty frame, so that the user knows a slide was requested.
             if (items.size() >= 5) {
                 int x = items[1].asInt(), y = items[2].asInt();
                 int w = items[3].asInt(), h = items[4].asInt();
+                if (items.size() >= 6) {
+                    if (auto slide = Slide::readNamed(decodeText(items[5]))) {
+                        // the background of a tile is black
+                        slide->draw(p, slide->fit(QRect(x, y, w, h)),
+                                    [this](int number) {
+                                        return openDclColor(number, palette());
+                                    });
+                        continue;
+                    }
+                }
                 p.setPen(Qt::white);
                 p.drawRect(x, y, w - 1, h - 1);
                 p.drawText(x + 2, y + 12, "[slide]");

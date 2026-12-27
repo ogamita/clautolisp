@@ -12,113 +12,184 @@ opendcl-controls — full common-control catalogue
 See also: opendcl.plan, opendcl-renderer-scaffold.issue,
 opendcl-runtime-core.issue, opendcl-conformance.issue.
 
-Context
--------
+Fact about upstream (checked 2026-12-22)
+----------------------------------------
 
-After Phase 1 (`opendcl-runtime-core.issue` +
-`opendcl-renderer-scaffold.issue`), Button / Label / EditBox /
-OK / Cancel land. Real OpenDCL applications need substantially
-more: TreeView, ListView with sortable columns, PropertyGrid,
-ImageList-backed image buttons, tabbed pages, group boxes,
-ComboBox with autocomplete, DateTimePicker, RichEdit, dockable
-palette tab stacks. This issue captures the bulk extension of the
-catalogue.
+The functions are named with hyphens and by class of control --
+`dcl-ListBox-AddString`, `dcl-Tree-AddParent`, `dcl-Grid-SetCellText` -- and
+each property has a getter and a setter, `dcl-Control-GetText`,
+`dcl-Control-SetText`. The `dcl_List_*` and `dcl_Tree_*` names below were a
+guess; see opendcl-runtime-core.issue for the source.
 
-The scaffolding is fixed: each control is a triple of
-  - a runtime constructor (instantiated from the project tree),
-  - a wire encoding (under `(:control-create FID …)` and
-    associated `(:property-set …)` / `(:list-populate …)`),
-  - a Qt-side materialiser plus property-map entry.
+State (2026-12-22, clautolisp 2.6.61)
+-------------------------------------
 
-Suggested ordering (revisit per scenario need)
-----------------------------------------------
+Shown by `clautolisp-gui-qt`: label, text button, text box, check box, option
+button, frame, tab strip, combo box, list box, image combo box, graphic button,
+picture box, splitter, rectangle, list view, grid, tree, slider,
+scroll bar, spin button, angle slider, progress bar, hyperlink, calendar, option list,
+slide view, hatch, dwg preview, dwg list, block view, block list,
+html, animation, file explorer: all but ActiveX.
+The others are a box with the name of their type.
 
-  1. Layout and containers
-       - Tab / TabPage      (QTabWidget / QWidget pages)
-       - GroupBox           (QGroupBox)
-       - Panel              (QFrame with layout)
-       - Splitter           (QSplitter)
-     Layout containers come first because every later control needs
-     a layout parent.
-
-  2. Choice / selection
-       - CheckBox           (QCheckBox)
-       - RadioButton        (QRadioButton + QButtonGroup)
-       - ComboBox           (QComboBox; editable + autocomplete)
-       - ListBox            (QListWidget — single / multi select)
-
-  3. Tabular / hierarchical
-       - ListView           (QTreeView with QStandardItemModel,
-                              columns, sort indicator)
-       - TreeView           (QTreeWidget for V1 simplicity;
-                              switch to MVC later if needed)
-
-  4. Rich-edit and images
-       - RichEdit           (QTextEdit; subset of RTF in V1)
-       - ImageButton        (QToolButton with QIcon)
-       - StaticImage        (QLabel with QPixmap)
-       - ImageList          (resource-side: indexed pixmap registry
-                              shared by image-bearing controls)
-
-  5. Time / date / numeric
-       - DateTimePicker     (QDateTimeEdit)
-       - SpinBox            (QSpinBox / QDoubleSpinBox)
-       - Slider             (QSlider)
-       - ProgressBar        (QProgressBar; read-only host-driven)
-
-  6. PropertyGrid           (QTreeView with custom delegate, or
-                              third-party widget — research at the
-                              ticket stage)
-
-For each control:
-  - the property-map entry (OpenDCL property name → Qt property
-    accessor) goes in the renderer's
-    `opendcl_property_map.{hpp,cpp}` (per
-    opendcl-renderer-scaffold.issue);
-  - the AutoLISP builtin coverage stays at the *generic* property
-    surface (`dcl_Control_GetProperty` / `SetProperty`) plus the
-    list-manipulation family
-    (`dcl_List_Add`, `dcl_List_Insert`, `dcl_List_Remove`,
-    `dcl_List_Clear`, `dcl_List_Get`, `dcl_List_Set`,
-    `dcl_Tree_AddNode`, `dcl_Tree_RemoveNode`, …);
-  - the wire messages stay within the catalogue defined by
-    `opendcl-wire-protocol.issue`.
-
-In scope
---------
-
-For each control above:
-  - constructor in clautolisp/autolisp-opendcl;
-  - property-map entries on the Qt side;
-  - mock-renderer fixture so MockHost-driven tests cover the
-    builtin behaviour without a display.
-
-Out of scope
+What remains
 ------------
 
-  - ActiveX/COM host controls. They require a CAD bridge and are
-    deferred to V2 (noted in `opendcl.plan`).
-  - Per-platform native renderers.
-  - Cosmetic theming (let Qt do its default thing in V1).
+ActiveX controls, which only Windows has, and what each paragraph below calls "Left".
+
+Combo boxes and list boxes are done (2.6.44, `source/list-controls.lisp` and
+`opendcl_lists.cpp`), those that show things of the CAD too (2.6.45,
+`source/cad-combos.lisp`): colours, lineweights, arrow heads, layers, linetypes,
+fonts, folders. "Select Color..." opens the dialog of the colours (2.6.69,
+`opendcl_colors.cpp`); the program does not see this item in its list, where OpenDCL
+probably has it: not measured. Layers have
+their colour and state since 2.6.72, in the cells of grids too since 2.6.79. Left: the last item of
+the arrow heads ("User Arrow..."); SHX fonts; folders as a tree; plot styles, plotters and papers.
+The names of the arrow heads and the order of the colours, lineweights and arrow heads
+are those of AutoCAD's own dialogs, not measured with OpenDCL. Small differences left: an item that a
+right click selects also sends SelChanged; shift and click begin at the item with
+the focus, whatever SetAnchorIndex says; NoIntegralHeight is ignored; typed text
+stays in the edit box when items are added (OpenDCL may lose it: not measured).
+
+Done in 2.6.46 (`source/pictures.lisp`, `source/image-combos.lisp`,
+`opendcl_pictures.cpp`, `opendcl_images.cpp`): graphic buttons, picture boxes, image
+combo boxes, splitters, rectangles, TitleBarIcon. The places of controls that follow a
+splitter agree with the 1946 values stored in the samples. Left: metafiles (picture
+types 2 and 4), ToolTipPicture, the position of a splitter
+kept from one session to the next.
+
+List views are done (2.6.47, `source/list-views.lisp`, `opendcl_table.cpp`). Left:
+`Arrange` only lays the icons out again, whatever its style; grid lines
+stop at the last row. OpenDCL gives a column without a width the one Windows chooses, not
+measured: here it is that of the caption, as documented. In a sorted list, FillList of
+OpenDCL seems to put the other columns in the wrong rows: not imitated.
+
+Grids are done (2.6.48, `source/grids.lisp`, `opendcl_grid.cpp`). The cells of styles 30
+and 31 open the dialog of the colours (2.6.69). Left: color books (style 31); the lists of
+plotters and plot styles; pictures of arrow heads and fonts; angles and distances converted to the units of
+the drawing. Closing the list of a cell without choosing keeps its text,
+where OpenDCL empties it. A cell of a column inserted later has style 0, not that of the
+column, as in OpenDCL's code.
+
+Trees are done (2.6.49, `source/trees.lisp`, `opendcl_tree.cpp`). After `dcl-Tree-AddChild` was given a handle
+in a list of lists, OpenDCL uses it for the items after it whose parent is a key: not
+imitated; nor is DeleteItem for each item when the form closes. From what is known of
+the Windows control and not measured: the order of the events, which item is selected
+once the selected one is deleted, and what EnsureVisible returns (Windows says whether it
+scrolled, here T).
+
+The controls with a value and hyperlinks are done (2.6.50, `source/values.lisp`,
+`opendcl_values.cpp`). Not measured: how fast a spin button goes when it is held down
+(1, then 5 after 2 seconds, 20 after 5), the look of the blocks of a progress bar.
+
+Calendars, option lists and the functions of tab strips are done (2.6.51,
+`source/choices.lisp`, `opendcl_choices.cpp`), MultiRow and TabStyle of tab strips in 2.6.72:
+how the tabs share the width of their row is what is known of Windows, not measured.
+OpenDCL's code never asks Windows for GetDayState, so this event is not sent, although it
+is documented. From what is known of the Windows control and not measured: the limit of 7
+days (OpenDCL does not give MaxSelectCount to Windows), what is selected once the user has
+changed the month, the first and last day that are visible. OpenDCL seems to call the
+handler of Changed when the form opens: not imitated.
+
+The functions of any form or control are done (2.6.52, `source/forms.lisp`,
+`opendcl_functions.cpp`). OpenDCL's code of `dcl-Form-Center` with a size only sets the
+properties and swaps the width and the height: not imitated, the form is resized.
+
+Projects in base 64, their pictures, EventInvoke, the keys of text boxes and the mouse
+entering and leaving a form are done (2.6.53, `source/projects.lisp`).
+
+Projects are saved (2.6.61, `source/project-writer.lisp`, `deflate.lisp`,
+`image-files.lisp`): the file that was loaded, where only what has changed is written again.
+With the 189 samples of OpenDCL, each value and each picture is written exactly as it was,
+and what has not changed gives the same file. Interlaced PNG are read since 2.6.72. Left: the items of an image
+combo box, which are not among the properties. Not measured: which image of an icon file
+Windows takes, and whether OpenDCL Studio opens these files.
+
+Text boxes, binary files and image lists have their functions (2.6.62,
+`source/text-boxes.lisp`, `binary-files.lisp`, `image-lists.lisp`, `opendcl_text.cpp`).
+Of the functions of controls, forms and projects that OpenDCL documents, only those of
+ActiveX (`dcl-AxControl-...`, `dcl-AxObject-...`) are missing. JPEG files
+go in image lists since 2.6.79 (`source/jpeg.lisp`: sequential and progressive, not CMYK, arithmetic
+coding nor 12 bits). Left: metafiles in image lists. Not as OpenDCL does: `dcl-TextBox-SetTabStops` counts
+characters, as documented, where the code mixes two units; an image that takes the place of
+another one is transparent where it is light grey, as an added one. Not measured: how a
+dotted pair is written by a CAD (both orders are read), and a file written by OpenDCL.
+
+The general functions are done (2.6.63, `source/general-functions.lisp`,
+`opendcl_dialogs.cpp`), with `dcl-InsertBlock` and `dcl-AttachXref` in 2.6.65
+(`source/insertions.lisp`): a drawing is copied into another one by `insert-drawing`
+(`drawing/source/insertion.lisp`), also for INSERT and `vla-InsertBlock`
+(`cador/source/insert-file.lisp`), as measured on AutoCAD 2022
+(`probes/sunset/probe-insert-file.lsp`). Left there: the contents of an external reference are
+not loaded; the command XREF; BricsCAD, `vla-InsertBlock` and units that only one of the two
+drawings has are not measured. Left:
+`dcl-GetDwgMouseCoords` (the drawing is in no window); loading linetypes from the dialog; the
+root of `dcl-SelectFolder`; delayed calls while a message box is shown; a command that
+`dcl-SendString` leaves waiting for the user is run with what it has. OpenDCL also has functions
+like those of DCL (`dcl-new_dialog`, `dcl-start_dialog`, `dcl-action_tile`...), not documented:
+not here. Not as its code: `dcl-DelayedInvoke` returns T, as documented, where the code
+gives no value. Not measured in a CAD.
+
+Slide views and hatch patterns are done (2.6.54, `source/slides.lisp`,
+`source/hatch.lisp`, `opendcl_views.cpp`, `slide.cpp`, which also draws the slides of
+DCL). Left: slides of level 1 (before release 9). clautolisp has only the patterns
+measured for HATCH; the others come from the files .pat of the CAD. The code of
+`dcl-SlideView-SlideImage` gives X + WIDTH as the width: not imitated.
+
+Drawing previews and lists are done (2.6.55, `source/drawing-files.lisp`,
+`dwg_preview.cpp`, `opendcl_drawings.cpp`). Left: dragging drawings to the drawing, so that
+InsertOrXref does nothing. OpenDCL links the combo box of folders only to a list made before it: here to the
+first list of the form. A new RowHeight is used at once, in OpenDCL when the folder is
+listed again. The icons are those of the system, not the one of each file. clautolisp
+saves no preview in the drawings it writes.
+
+Block views and lists are done (2.6.56, `source/block-lines.lisp`, which makes chains of
+points, areas and texts of a block, `source/blocks.lisp`, `opendcl_blocks.cpp`). Left:
+dragging blocks to the drawing; linetypes, lineweights, thicknesses, shapes, ACIS solids
+and regions, xlines and rays, viewports, images; the lists do not follow the drawing
+(OpenDCL has a reactor); the visual styles are flat, without a light of the drawing. The
+functions follow the code of OpenDCL: three reals are X, Y and the zoom.
+`dcl-BlockView-GetBlockSize` is disabled in OpenDCL, and not here either.
+
+Pages and animations are done (2.6.57, `source/pages.lisp`, `opendcl_browser.cpp`,
+`avi.cpp`). The page is a QTextBrowser: Qt WebEngine would show real pages, but is a
+whole browser to build with and to update. A page of the network sees no file of the
+machine. `dcl-Html-ReplaceText` replaces each occurrence once, where OpenDCL never ends when
+the new text contains the old one.
+
+File dialogs are done (2.6.58, `source/file-dialogs.lisp`, `opendcl_files.cpp`): a
+QFileDialog inside the form. Left: the read-only check box, whose state OpenDCL does not
+give to programs either.
+
+Drag and drop is done (2.6.59, `source/drag-and-drop.lisp`, `opendcl_drag.cpp`), between
+the controls of all the forms, and from other programs. Left: DragnDropToAutoCAD, and
+dropping on the drawing: the forms are in a program that has none. While the handler of
+DragOverFromControl runs, the mouse shows what it returned for the place before. Not
+measured in a CAD; played by the tests, not done with a real mouse.
+
+For each control:
+
+  - its widget in `opendcl_form.cpp` (`makeWidget`, `apply`), its events, and its
+    type in `controlTypes`;
+  - its `dcl-Class-Function` functions, in a file of `autolisp-opendcl/source`:
+    clautolisp holds what they change (as `list-controls.lisp` does for the items),
+    and asks the renderer with :call only for what it cannot know;
+  - a script in `tools/clautolisp-gui-qt/tests`, and a scenario in
+    `opendcl-conformance.issue`.
+
+Also:
+
+  - forms: options tabs, docking of palettes and control bars.
+
+Several merge requests, one for each cluster.
+
+Out of scope: ActiveX controls (they need a CAD; noted in `opendcl.plan`),
+renderers of each platform, themes.
 
 Acceptance criteria
 -------------------
 
-  - Each control category has at least one scenario in the
-    conformance corpus (`opendcl-conformance.issue`) that exercises
-    construction + a representative property get/set + at least
-    one event.
-  - PropertyGrid renders something usable for the upstream sample
-    that uses it (one of the demo `.odcl` files); accept that V1's
-    PropertyGrid won't match every quirk of the MFC implementation.
-  - autolisp-spec "OpenDCL Controls" subsection lists every
-    implemented control and its supported properties / events,
-    cross-referenced to the upstream reference.
-
-Notes
------
-
-Don't try to land everything in one drop. Break the work into
-per-control or per-cluster PRs once Phase 1 is green, ideally one
-PR per row in the ordering above. Each PR adds one or two corpus
-scenarios.
+  - Each control has at least one scenario in the conformance corpus that shows it,
+    gets and sets a property, and handles an event.
+  - The grid shows something usable for the upstream sample `Grid.odcl`.
+  - The user manual lists the controls and events there are.

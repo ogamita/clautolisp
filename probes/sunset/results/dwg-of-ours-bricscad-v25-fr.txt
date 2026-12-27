@@ -1,0 +1,25 @@
+? v14r2000
+v14r2000 opened 0 nil
+? v14r2004
+v14r2004 opened 0 nil
+? v14r2007
+v14r2007 opened 0 nil
+? v14r2010
+v14r2010 opened 0 nil
+? v14r2013
+v14r2013 opened 0 nil
+? v14r2018
+v14r2018 opened 0 nil
+? v15r2000
+v15r2000 opened 7 (AcDbLine AcDbCircle AcDbText AcDbMText AcDbPolyline AcDbBlockReference AcDbRotatedDimension)
+? v15r2004
+v15r2004 opened 7 (AcDbLine AcDbCircle AcDbText AcDbMText AcDbPolyline AcDbBlockReference AcDbRotatedDimension)
+? v15r2007
+v15r2007 opened 7 (AcDbLine AcDbCircle AcDbText AcDbMText AcDbPolyline AcDbBlockReference AcDbRotatedDimension)
+? v15r2010
+v15r2010 opened 7 (AcDbLine AcDbCircle AcDbText AcDbMText AcDbPolyline AcDbBlockReference AcDbRotatedDimension)
+? v15r2013
+v15r2013 opened 7 (AcDbLine AcDbCircle AcDbText AcDbMText AcDbPolyline AcDbBlockReference AcDbRotatedDimension)
+? v15r2018
+v15r2018 opened 7 (AcDbLine AcDbCircle AcDbText AcDbMText AcDbPolyline AcDbBlockReference AcDbRotatedDimension)
+END

@@ -216,27 +216,25 @@ ename in a 320-329 string code (AutoCAD) -- else NIL."
            (t nil)))))
 
 (defun emit-entmake-pointer-value-warning (operator-name pair)
-  (format *error-output*
-          "~&[entmake-pointer-value] ~A: ~A -- AutoCAD and BricsCAD refuse ~
-this group (a pointer code takes an ENAME, AutoCAD's 320-329 a handle ~
-string); clautolisp stores it as given, which is not portable.~%"
-          operator-name (%al-pair-text (car pair) (cdr pair))))
+  "Report `[entmake-pointer-value]' for PAIR in the data given to OPERATOR-NAME."
+  (clautolisp.autolisp-runtime:report-dialect-warning
+   "entmake-pointer-value"
+   (list operator-name (%al-pair-text (car pair) (cdr pair)))
+   :operator (string operator-name)))
 
 (defun %vet-pointer-groups (data operator-name)
   "Apply the vendors' group-code typing to the AutoLISP DATA of an
 ENTMAKE / ENTMAKEX / ENTMOD (top-level pairs; xdata is not concerned).
 Under an AutoCAD or BricsCAD dialect a mistyped pair is an error, worded
-as that vendor words it; clautolisp and strict warn and proceed; lax
-proceeds silently."
+as that vendor words it; the others proceed, after the report."
   (when (listp data)
     (let* ((product (%current-product))
            (bad (loop for pair in data
                       thereis (%bad-pointer-pair pair product))))
       (when bad
-        (multiple-value-bind (action warn-p)
-            (%invalid-insert-policy
-             (clautolisp.autolisp-runtime:current-evaluation-dialect-name))
-          (when warn-p
+        (let ((action (%invalid-insert-action
+                       (clautolisp.autolisp-runtime:current-evaluation-dialect-name))))
+          (when (eq action :accept)
             (emit-entmake-pointer-value-warning operator-name bad))
           (when (eq action :reject)
             (if (eq product :bricscad)
@@ -258,11 +256,29 @@ lets the view-only groups be recognised (%DROP-VIEW-ONLY-GROUPS)."
      :invalid-entity-data
      "~A expects a DXF group-code list, got ~S."
      operator-name data))
-  (mapcar (lambda (pair)
-            (if (consp pair)
-                (cons (car pair) (al->pure-value (cdr pair)))
-                pair))
-          (%drop-view-only-groups data host)))
+  (clautolisp.drawing:with-one-text
+   (mapcar (lambda (pair)
+             (if (consp pair)
+                 (cons (car pair) (al->pure-value (cdr pair)))
+                 pair))
+           (%drop-view-only-groups data host))))
+
+(defun %with-long-text (entity view)
+  "The list VIEW of ENTITY as ENTGET shows it: a long text of an MTEXT is in groups 3 of 250 characters, and the last part
+in a group 1 (probe-long-texts.lsp)."
+  (let* ((pair (and (eq :mtext (entity-handle-kind entity))
+                    (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) 1))) view)))
+         (text (and pair (%com-string (cdr pair)))))
+    (if (or (null text) (< (length text) 250))
+        view
+        (let ((fullp (zerop (mod (length text) 250))) (parts (clautolisp.drawing:mtext-parts text)))
+          (when fullp
+            (%report-entity-group "ENTGET" "an MTEXT whose text fills its last part of 250 characters" "that part is a group 1"
+                                  "it is a group 3, and there is no group 1"))
+          (append (ldiff view (member pair view))
+                  (loop for (part . more) on parts
+                        collect (cons (if (or more (and fullp (%bricscad-p))) 3 1) (%al-string part)))
+                  (rest (member pair view)))))))
 
 (defun %drop-view-only-groups (data &optional host)
   "DATA (an entmake / entmod list) without the groups ENTGET synthesizes
@@ -274,14 +290,15 @@ the drawing keeps implicit)."
   ;; The 102 groups only in the HEADER, before the first 100 marker: after
   ;; it they are the object's data -- an XRECORD's (102 . \"{\") lists --
   ;; and stored as given (xrecord-102-payload-lost). An XRECORD's whole body
-  ;; is data, its 330 pointers included; another object's 330 is its owner
+  ;; is data, its 330 pointers included, as are the boundaries a HATCH was made
+  ;; from; another object's 330 is its owner
   ;; wherever it stands (a sequence's VERTEX / ATTRIB).
   (let ((in-group nil) (in-body nil) (out '())
-        (xrecord-p (%xrecord-pairs-p data)))
+        (own-pointers-p (%own-pointers-p data)))
     (dolist (pair data (nreverse out))
       (cond
-        ((and in-body (or xrecord-p (not (and (consp pair)
-                                              (group-code-equal-p (car pair) 330)))))
+        ((and in-body (or own-pointers-p (not (and (consp pair)
+                                                   (group-code-equal-p (car pair) 330)))))
          (push pair out))
         (in-group
          (when (%reactor-group-end-p pair) (setf in-group nil)))
@@ -334,6 +351,19 @@ only those whose APPNAME is requested by NAMES (a list of CL strings);
                             (member (car grp) names :test #'string-equal)))
                      groups)))
 
+(defun %hidden-by-command-p (host entity)
+  "Whether HIDEOBJECTS or ISOLATEOBJECTS hid ENTITY."
+  (and (cador-hidden-objects host) (member (entity-handle-id entity) (cador-hidden-objects host) :test #'equal)))
+
+(defun %with-weights-after-points (entity groups)
+  "The GROUPS of a SPLINE as both products list them: the weight (41) of each control point after the point."
+  (let ((weights (and (eq :spline (entity-handle-kind entity)) (remove 41 groups :key #'car :test-not #'eql))))
+    (if (and weights (= (length weights) (count 10 groups :key #'car)))
+        (loop for pair in groups
+              unless (eql 41 (car pair)) collect pair
+              when (eql 10 (car pair)) collect (pop weights))
+        groups)))
+
 (defun entity->al-view (host entity &optional applist)
   "The AutoLISP entget / entmake view of a stored ENTITY-HANDLE: the
 (-1 . ename) head, the wrapped ordinary group codes, and — only when
@@ -346,13 +376,38 @@ supplies the ename intern cache for the (-1 . ename) head."
                    (clautolisp.drawing:dictionary-data-sorted (entity-handle-data entity))
                    (entity-handle-data entity)))
          (ordinary (remove-if #'xdata-cell-p data))
+         ;; BricsCAD doesn't show that a solid has no history
+         (ordinary (if (and (eq :3dsolid (entity-handle-kind entity)) (%bricscad-p)) (remove '(350 . "0") ordinary :test #'equal) ordinary))
+         ;; a group lists those of its entities that are there
+         (ordinary (if (eq :group (entity-handle-kind entity))
+                       (remove-if (lambda (pair)
+                                    (and (eql 340 (car pair)) (stringp (cdr pair))
+                                         (null (safe-find-entity (cador-active-drawing host)
+                                                                 (cdr pair)))))
+                                  ordinary)
+                       ordinary))
+         ;; what HIDEOBJECTS hides has no group 60 in AutoCAD 2022, though SSGET finds one (probe-meshes-and-hidden.lsp)
+         (ordinary (if (and (%hidden-by-command-p host entity)
+                            (progn (%report-entity-group "ENTGET" "an entity that HIDEOBJECTS or ISOLATEOBJECTS hid" "no group 60" "(60 . 1)")
+                                   (eq :autocad (%current-product))))
+                       (remove-if (lambda (pair) (and (consp pair) (eql 60 (car pair)))) ordinary)
+                       ordinary))
+         (ordinary (%with-weights-after-points entity ordinary))
+         ;; AutoCAD shows the ACIS data enciphered
+         (ordinary (if (and (clautolisp.drawing:acis-entity-p ordinary) (eq :autocad (%current-product)))
+                       (mapcar (lambda (pair)
+                                 (if (and (consp pair) (member (car pair) '(1 3)) (stringp (cdr pair)))
+                                     (cons (car pair) (clautolisp.drawing:acis-turned-line (cdr pair)))
+                                     pair))
+                               ordinary)
+                       ordinary))
          (xdata-cell (find-if #'xdata-cell-p data))
          (names (%applist-names applist))
          (kept (and xdata-cell names
                     (%filter-xdata-groups (cdr xdata-cell) names))))
     (append
      (list (cons -1 (handle->ename host (entity-handle-id entity))))
-     (%vendor-header-order host entity (pure-data->al-view host ordinary))
+     (%with-long-text entity (%vendor-header-order host entity (pure-data->al-view host ordinary)))
      (when kept
        (list (cons -3 (pure->al-value kept)))))))
 
@@ -396,7 +451,9 @@ space's (*Model_Space when unspecified) or its block definition's -- or
 NIL for a non-graphical object or an unknown record."
   (let* ((type (%data-type-string (entity-handle-data entity)))
          (family (and type (clautolisp.drawing:find-entity-family type))))
-    (when (and family (clautolisp.drawing:entity-family-graphical-p family))
+    (when (if family
+              (clautolisp.drawing:entity-family-graphical-p family)
+              (%layered-type-p type))
       (let ((record (cador-find-table-record
                      host :block-record
                      (or (entity-handle-block entity) "*Model_Space"))))
@@ -411,6 +468,15 @@ NIL for a non-graphical object or an unknown record."
                         (cador-active-drawing host) id)
            (clautolisp.drawing:drawing-error () nil)))))
 
+(defun %header-groups-in-order (groups)
+  "GROUPS, the pairs of the 102 groups of an entity, with the extension dictionary first on AutoCAD and the reactors
+first on BricsCAD (probe-dimension-associations.lsp)."
+  (let* ((marker (if (%bricscad-p) "{ACAD_REACTORS" "{ACAD_XDICTIONARY"))
+         (from (member-if (lambda (pair) (and (%reactor-group-start-p pair) (string= marker (%view-marker-name pair))))
+                          groups))
+         (after (rest (member-if #'%reactor-group-end-p from))))
+    (append (ldiff from after) (ldiff groups from) after)))
+
 (defun %vendor-header-order (host entity view)
   "VIEW (the entget pairs after -1) reordered 0 5 [102 groups] 330 rest,
 the rest in stored order; the owner 330 synthesized for a graphical
@@ -418,14 +484,15 @@ entity that stores none, and the {ACAD_REACTORS (330 . dict)} group for
 an object a dictionary owns."
   (let ((zero nil) (five nil) (reactors '()) (owner nil) (rest '())
         (in-group nil) (in-body nil)
-        (xrecord-p (%xrecord-pairs-p view)))
+        (own-pointers-p (%own-pointers-p view)))
     (dolist (pair view)
       (cond
         ;; past the first 100 marker a 102 group is the object's own data, as
-        ;; stored (an XRECORD's lists), and so is an XRECORD's 330 pointer
+        ;; stored (an XRECORD's lists), and so are the 330 of an XRECORD and those
+        ;; of a HATCH, the entities its boundaries were made from
         ((and in-body (not in-group) (consp pair)
               (or (group-code-equal-p (car pair) 102)
-                  (and xrecord-p (group-code-equal-p (car pair) 330))))
+                  (and own-pointers-p (group-code-equal-p (car pair) 330))))
          (push pair rest))
         (in-group
          (push pair reactors)
@@ -443,7 +510,7 @@ an object a dictionary owns."
         ((and (null owner) (consp pair) (group-code-equal-p (car pair) 330))
          (setf owner pair))
         (t (push pair rest))))
-    (setf reactors (nreverse reactors)
+    (setf reactors (%header-groups-in-order (nreverse reactors))
           rest (nreverse rest))
     (unless owner
       (let ((ename (%synthesized-owner-ename host entity)))
@@ -470,7 +537,7 @@ an object a dictionary owns."
     ;; as on BricsCAD); BricsCAD always -1 0 5 [102 ...] 330. BricsCAD
     ;; dialects follow BricsCAD, every other dialect AutoCAD, the normative
     ;; reference (as for the pointer codes above).
-    (setf rest (%vendor-body-order entity rest))
+    (setf rest (%vendor-body-order host entity rest))
     ;; a SEQEND names its run's header in -2, as its owner (AutoCAD 2022 and
     ;; BricsCAD V25, probe entity-defaults 2026-10-27)
     (when (and owner (equalp "SEQEND" (%data-type-string (entity-handle-data entity)))
@@ -505,7 +572,11 @@ an object a dictionary owns."
 
 (defparameter *entget-common-codes*
   '(67 410 8 6 62 370 48 60 420 430 440 390 284 347 92 310)
-  "The AcDbEntity groups, in the order the vendors list them.")
+  "The AcDbEntity groups, in the order BricsCAD lists them.")
+
+(defun %entget-common-codes ()
+  ;; AutoCAD: probe-dimension-variables-and-mlines.lsp, probe-table-entities.lsp
+  (if (%bricscad-p) *entget-common-codes* '(67 410 8 62 6 420 430 440 48 60 370 390 284 347 92 310)))
 
 (defparameter *entget-type-layout*
   ;; TYPE -> ((MARKER CODE...) ...), each code in the order listed; DEFAULTS
@@ -520,6 +591,19 @@ an object a dictionary owns."
     ("ATTRIB"  ("AcDbText" 39 10 40 1 50 41 51 7 71 72 11 210)
                ("AcDbAttribute" 2 70 73 74 280))
     ("INSERT"  ("AcDbBlockReference" 66 2 10 41 42 43 50 70 71 44 45 210))
+    ("INSERT AcDbMInsertBlock" ("AcDbMInsertBlock" 66 2 10 41 42 43 50 70 71 44 45 210))
+    ;; 2026-12-23 (probe-activex-step2d.lsp, both products)
+    ("POLYLINE AcDb3dPolyline" ("AcDb3dPolyline" 66 10 70 40 41 210 71 72 73 74 75))
+    ("VERTEX AcDb3dPolylineVertex" ("AcDbVertex")
+     ("AcDb3dPolylineVertex" 10 40 41 42 70 50 71 72 73 74))
+    ;; the same day (probe-activex-step2m.lsp)
+    ("POLYLINE AcDbPolygonMesh" ("AcDbPolygonMesh" 66 10 70 40 41 210 71 72 73 74 75))
+    ("POLYLINE AcDbPolyFaceMesh" ("AcDbPolyFaceMesh" 66 10 70 40 41 210 71 72 73 74 75))
+    ("VERTEX AcDbPolygonMeshVertex" ("AcDbVertex")
+     ("AcDbPolygonMeshVertex" 10 40 41 42 70 50 71 72 73 74))
+    ("VERTEX AcDbPolyFaceMeshVertex" ("AcDbVertex")
+     ("AcDbPolyFaceMeshVertex" 10 40 41 42 70 50 71 72 73 74))
+    ("VERTEX AcDbFaceRecord" ("AcDbFaceRecord" 10 40 41 42 70 50 71 72 73 74))
     ;; probe entity-defaults, 2026-10-27 (both products); a SPLINE's repeated
     ;; 40 / 10 follow its own groups
     ("ELLIPSE" ("AcDbEllipse" 10 11 210 40 41 42))
@@ -537,6 +621,7 @@ an object a dictionary owns."
     ("CIRCLE" (210 0.0d0 0.0d0 1.0d0))
     ("TEXT"   (50 . 0.0d0) (41 . 1.0d0) (51 . 0.0d0) (7 . "Standard") (71 . 0) (72 . 0)
               (11 0.0d0 0.0d0 0.0d0) (210 0.0d0 0.0d0 1.0d0) (73 . 0))
+    ("INSERT AcDbMInsertBlock" (210 0.0d0 0.0d0 1.0d0))
     ("INSERT" (41 . 1.0d0) (42 . 1.0d0) (43 . 1.0d0) (50 . 0.0d0) (70 . 0) (71 . 0)
               (44 . 0.0d0) (45 . 0.0d0) (210 0.0d0 0.0d0 1.0d0))
     ;; Measured 2026-10-27 (probe entity-defaults: ENTMAKEX of the required
@@ -545,8 +630,7 @@ an object a dictionary owns."
     ("ARC"     (210 0.0d0 0.0d0 1.0d0))
     ("ELLIPSE" (210 0.0d0 0.0d0 1.0d0))
     ("SPLINE"  (210 0.0d0 0.0d0 1.0d0) (74 . 0))
-    ;; MTEXT 42 / 43 (the text's measured width / height) depend on the font:
-    ;; not synthesized
+    ;; MTEXT 42 / 43, the width and the height of the text: %MTEXT-EXTENT-GROUPS
     ("MTEXT"   (41 . 0.0d0) (46 . 0.0d0) (71 . 1) (7 . "Standard") (210 0.0d0 0.0d0 1.0d0)
                (11 1.0d0 0.0d0 0.0d0) (50 . 0.0d0) (73 . 1) (44 . 1.0d0))
     ("3DFACE"  (70 . 0))
@@ -557,7 +641,26 @@ an object a dictionary owns."
     ("LWPOLYLINE" (210 0.0d0 0.0d0 1.0d0))
     ("SOLID"   (210 0.0d0 0.0d0 1.0d0))
     ("TRACE"   (210 0.0d0 0.0d0 1.0d0))
-    ("POLYLINE" (210 0.0d0 0.0d0 1.0d0))))
+    ("POLYLINE" (210 0.0d0 0.0d0 1.0d0))
+    ("POLYLINE AcDb3dPolyline" (40 . 0.0d0) (41 . 0.0d0) (210 0.0d0 0.0d0 1.0d0) (71 . 0)
+                               (72 . 0) (73 . 0) (74 . 0) (75 . 0))
+    ("VERTEX AcDb3dPolylineVertex" (40 . 0.0d0) (41 . 0.0d0) (42 . 0.0d0) (50 . 0.0d0)
+                                   (71 . 0) (72 . 0) (73 . 0) (74 . 0))
+    ("POLYLINE AcDbPolygonMesh"
+     (40 . 0.0d0) (41 . 0.0d0) (210 0.0d0 0.0d0 1.0d0) (71 . 0)
+     (72 . 0) (73 . 0) (74 . 0) (75 . 0))
+    ("POLYLINE AcDbPolyFaceMesh"
+     (40 . 0.0d0) (41 . 0.0d0) (210 0.0d0 0.0d0 1.0d0) (71 . 0)
+     (72 . 0) (73 . 0) (74 . 0) (75 . 0))
+    ("VERTEX AcDbPolygonMeshVertex"
+     (40 . 0.0d0) (41 . 0.0d0) (42 . 0.0d0) (50 . 0.0d0) (71 . 0) (72 . 0)
+     (73 . 0) (74 . 0))
+    ("VERTEX AcDbPolyFaceMeshVertex"
+     (40 . 0.0d0) (41 . 0.0d0) (42 . 0.0d0) (50 . 0.0d0) (71 . 0) (72 . 0)
+     (73 . 0) (74 . 0))
+    ("VERTEX AcDbFaceRecord"
+     (40 . 0.0d0) (41 . 0.0d0) (42 . 0.0d0) (50 . 0.0d0) (71 . 0) (72 . 0)
+     (73 . 0))))
 
 ;;; Where AutoCAD and BricsCAD differ (same probe): (PRODUCT TYPE ...),
 ;;; replacing the type's layout / added to its defaults under that product.
@@ -566,8 +669,8 @@ an object a dictionary owns."
     (:bricscad "SOLID"   ("AcDbTrace" 10 11 12 13 210))
     (:autocad "TRACE"    ("AcDbTrace" 10 11 12 13 39 210))
     (:bricscad "TRACE"   ("AcDbTrace" 10 11 12 13 210))
-    (:autocad "POLYLINE" ("AcDb2dPolyline" 66 10 70 40 41 210 71 72 73 74 75))
-    (:bricscad "POLYLINE" ("AcDb2dPolyline" 66 10 70 40 41 71 72 73 74 210 75))
+    (:autocad "POLYLINE" ("AcDb2dPolyline" 66 10 39 70 40 41 210 71 72 73 74 75))
+    (:bricscad "POLYLINE" ("AcDb2dPolyline" 66 10 39 70 40 41 71 72 73 74 210 75))
     (:autocad "VERTEX"   ("AcDbVertex") ("AcDb2dVertex" 10 40 41 42 91 70 50))
     (:bricscad "VERTEX"  ("AcDbVertex") ("AcDb2dVertex" 10 40 41 42 70 50))
     ;; AutoCAD lists a first 280 (the attribute's version) before the tag
@@ -582,6 +685,7 @@ an object a dictionary owns."
   '((:autocad "SOLID"   (39 . 0.0d0))
     (:autocad "TRACE"   (39 . 0.0d0))
     (:autocad "VERTEX"  (91 . 0))
+    (:autocad "VERTEX AcDbFaceRecord" (74 . 0))
     (:autocad "SPLINE"  (42 . 1.0d-9) (43 . 1.0d-10))
     (:bricscad "SPLINE" (42 . 1.0d-7) (43 . 1.0d-7))
     (:autocad "MTEXT"   (72 . 5))
@@ -606,7 +710,159 @@ an object a dictionary owns."
 (defun %view-code (pair)
   (and (consp pair) (%group-code-integer (car pair))))
 
-(defun %vendor-body-order (entity rest)
+(defparameter *entget-types-as-stored*
+  '("HATCH" "LEADER" "MULTILEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION" "TOLERANCE" "MLINE" "WIPEOUT" "IMAGE"
+    "ACAD_TABLE" "MPOLYGON" "VIEWPORT" "LIGHT" "OLE2FRAME" "MESH" "HELIX" "3DSOLID" "REGION" "BODY" "SURFACE"
+    "SECTIONOBJECT" "PLANESURFACE" "EXTRUDEDSURFACE" "LOFTEDSURFACE" "REVOLVEDSURFACE" "SWEPTSURFACE" "NURBSURFACE")
+  "Types without an entity family listed with the common groups first, then as they are
+stored: they have several classes, or codes that repeat (2026-12-23, both products,
+probe-activex-step2d.lsp and -step2e.lsp).")
+
+(defun %entity-space-groups (entity)
+  "The groups 67 and 410 of ENTITY, by the block it is in."
+  (let ((owner (entity-handle-block entity)))
+    (cond ((or (null owner) (string-equal owner "*Model_Space"))
+           (list (cons 67 0) (%al-default-pair 410 "Model")))
+          ((%paper-block-name-p owner)
+           (list (cons 67 1) (%al-default-pair 410 (%entity-layout-name entity))))
+          (t '()))))
+
+(defun %stored-body-order (entity rest)
+  "REST with the AcDbEntity marker and the common groups first; what follows the marker of
+the entity's own class keeps its order."
+  (let* ((own (member-if (lambda (pair)
+                           (and (eql 100 (%view-code pair))
+                                (not (string-equal "AcDbEntity" (%view-marker-name pair)))))
+                         rest))
+         (before (ldiff rest own))
+         ;; put after the entity was made; their codes have no other meaning there, but for the 62 of a section
+         (late (remove-if-not (lambda (pair)
+                                (member (%view-code pair) (if (eq :sectionobject (entity-handle-kind entity)) '(8 6 370 48 60 420) '(8 6 62 370 48 60 420))))
+                              own))
+         (common (append (remove-if (lambda (pair) (eql 100 (%view-code pair))) before) late)))
+    (if (null own)
+        rest
+        (append (list (cons 100 (clautolisp.autolisp-runtime:make-autolisp-string "AcDbEntity")))
+                (loop for code in (%entget-common-codes)
+                      append (remove code common :key #'%view-code :test-not #'eql)
+                      when (eql code 410)
+                        append (and (notany (lambda (pair) (member (%view-code pair) '(67 410)))
+                                            common)
+                                    (%entity-space-groups entity)))
+                (remove-if (lambda (pair) (member (%view-code pair) *entget-common-codes*)) common)
+                (remove-if (lambda (pair) (member pair late :test #'eq)) own)))))
+
+(defun %entget-layout-type (entity type)
+  "TYPE, or the key of the layout of one of its other classes: \"TYPE CLASS\"."
+  (let ((flags (or (%entity-group-value entity 70) 0)))
+    (cond ((not (integerp flags)) type)
+          ((and (string= type "POLYLINE") (logtest 8 flags)) "POLYLINE AcDb3dPolyline")
+          ((and (string= type "POLYLINE") (logtest 16 flags)) "POLYLINE AcDbPolygonMesh")
+          ((and (string= type "POLYLINE") (logtest 64 flags)) "POLYLINE AcDbPolyFaceMesh")
+          ((and (string= type "VERTEX") (logtest 32 flags)) "VERTEX AcDb3dPolylineVertex")
+          ((and (string= type "VERTEX") (= 192 (logand 192 flags)))
+           "VERTEX AcDbPolyFaceMeshVertex")
+          ((and (string= type "VERTEX") (logtest 128 flags)) "VERTEX AcDbFaceRecord")
+          ((and (string= type "VERTEX") (logtest 64 flags)) "VERTEX AcDbPolygonMeshVertex")
+          ((string= type "INSERT")
+           (let* ((marker (cdr (find 100 (entity-handle-data entity) :from-end t
+                                     :key (lambda (pair) (and (consp pair) (car pair))))))
+                  (key (format nil "~A ~A" type marker)))
+             (if (assoc key *entget-type-layout* :test #'string=) key type)))
+          (t type))))
+
+(defun %mtext-angle (entity direction)
+  "The angle of the DIRECTION of an MTEXT in its plane."
+  (let ((v (%world->plane (%plane-axes (%3d (or (%entity-group-value entity 210) '(0 0 1))))
+                          (%3d direction))))
+    (mod (atan (second v) (first v)) (* 2 pi))))
+
+;;; The direction of an MTEXT, measured 2026-12-24 (probe-mtext-direction.lsp, and
+;;; probe-ucs-command-4.lsp): AutoCAD 2022, BricsCAD V25.2 and V27.1. Of the 11 and the 50 given,
+;;; the last one counts; ENTMOD does not look at an 11 alone. On AutoCAD the 50 is from the x axis
+;;; of the UCS when the text is parallel to it; on both the property Rotation is.
+
+(defun %mtext-ucs-turn (host normal property-p)
+  "The angle from which the 50, or with PROPERTY-P the Rotation, of an MTEXT of this NORMAL goes."
+  (destructuring-bind (origin x y) (funcall '%ucs-frame host)
+    (declare (ignore origin))
+    (let ((bricscad (eq (%current-product) :bricscad))
+          (across (%world->plane (%plane-axes (%3d normal)) x)))
+      (if (or (and bricscad (not property-p))
+              (< (%vlen (%flat across)) 1d-9)
+              (and (not bricscad)
+                   (< 1d-9 (%vlen (%v- (%cross-product x y) (%vunit (%3d normal)))))))
+          0.0d0
+          (%num (atan (second across) (first across)))))))
+
+(defun %mtext-direction-at (normal angle)
+  "The direction of an MTEXT turned by ANGLE in its plane."
+  (%tidy (%plane->world (%plane-axes (%3d normal)) (%spatial (%direction angle)))))
+
+(defun %normalise-mtext-direction (host pure &optional modified)
+  "PURE, the groups of an MTEXT given to ENTMAKE, or to ENTMOD for the entity MODIFIED, with
+its direction in 11 only; other data unchanged."
+  (flet ((code-p (code) (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code)))))
+    (let ((given (find-if (lambda (pair) (or (funcall (code-p 11) pair) (funcall (code-p 50) pair)))
+                          pure :from-end t)))
+      (if (or (null given)
+              (not (equalp "MTEXT" (or (%data-type-string pure)
+                                       (and modified (%data-type-string (entity-handle-data modified)))))))
+          pure
+          (let ((normal (or (%pure-group pure 210)
+                            (and modified (%entity-group-value modified 210))
+                            '(0 0 1)))
+                (angle (and (funcall (code-p 50) given) (realp (cdr given)) (%num (cdr given)))))
+            (cond
+              (angle
+               (remove-if (code-p 50)
+                          (%pure-set-group (remove-if (code-p 11) pure) 11
+                                           (%mtext-direction-at
+                                            normal (+ angle (%mtext-ucs-turn host normal nil))))))
+              ((and modified (notany (code-p 50) pure)) (remove-if (code-p 11) pure))
+              (t
+               (let ((way (and (consp (cdr given)) (every #'realp (cdr given)) (%3d (cdr given)))))
+                 (remove-if (code-p 50)
+                            (if (and way (plusp (%vlen way)))
+                                (%pure-set-group pure 11 (%tidy (%vunit way)))
+                                pure))))))))))
+
+(defun %mtext-data-extents (data)
+  "The groups 42 and 43 of the MTEXT DATA, the size of its text, when we know it: only the
+metrics of the Standard style are measured."
+  (when (string-equal "Standard" (or (%com-string (%group data 7)) "Standard"))
+    (multiple-value-bind (width height)
+        (%mtext-extents (or (%com-string (%group data 1)) "") (%num (%group data 40 1.0d0))
+                        (%num (%group data 41 0.0d0))
+                        :exact (eql 2 (%group data 73 1)) :factor (%num (%group data 44 1.0d0)))
+      (and width (list (cons 42 width) (cons 43 height))))))
+
+(defun %mtext-extent-groups (entity) (%mtext-data-extents (entity-handle-data entity)))
+
+(defun %vendor-body-order (host entity rest)
+  "REST, the entget view after the header, as the products order it: the lines of an attribute come last."
+  (if (member (entity-handle-kind entity) '(:attrib :attdef))
+      (multiple-value-bind (own lines) (clautolisp.drawing:attribute-parts rest)
+        (append (%vendor-class-order host entity own) (and lines (%lines-in-order host entity lines))))
+      (%vendor-class-order host entity rest)))
+
+(defun %lines-in-order (host attribute lines)
+  "The LINES, groups for ENTGET, of ATTRIBUTE as the products order and complete them: like the groups of an MTEXT."
+  (let* ((marker (member 101 lines :key #'%view-code))
+         (shown (funcall '%lines-of-attribute attribute t))
+         ;; the size of the text is what it is now, whatever the groups 42 and 43 said
+         (all (%vendor-class-order host shown (if (%mtext-extent-groups shown)
+                                                  (remove-if (lambda (pair) (member (%view-code pair) '(42 43))) (rest marker))
+                                                  (rest marker)))))
+    (append (if (%bricscad-p)
+                '()
+                (subseq (nth-value 1 (clautolisp.drawing:attribute-parts
+                                      (clautolisp.drawing:joined-attribute (%own-groups attribute) (list (first marker)))))
+                        0 3))
+            (list (first marker))
+            (rest (member-if (lambda (pair) (and (eql 100 (%view-code pair)) (string-equal "AcDbMText" (%view-marker-name pair)))) all)))))
+
+(defun %vendor-class-order (host entity rest)
   "REST (the entget view after the header) laid out as the vendors do for a
 graphical ENTITY: (100 . \"AcDbEntity\"), the common groups, then each
 subclass marker followed by its groups; the measured defaults shown when
@@ -614,19 +870,48 @@ absent. Non-graphical objects and unknown types are left as they are."
   (let* ((type (%data-type-string (entity-handle-data entity)))
          (family (and type (clautolisp.drawing:find-entity-family type))))
     (if (not (and family (clautolisp.drawing:entity-family-graphical-p family)))
-        rest
-        (let* ((up (string-upcase type))
+        (if (member type *entget-types-as-stored* :test #'equalp)
+            (%stored-body-order entity rest)
+            rest)
+        (let* ((up (%entget-layout-type entity (string-upcase type)))
                ;; the non-vendor dialects follow AutoCAD
                (product (or (%current-product) :autocad))
                (layout (%entget-type-layout up product))
                (defaults (%entget-type-defaults up product))
+               ;; the angle of an MTEXT is that of its direction
+               (normal (or (%entity-group-value entity 210) '(0 0 1)))
+               (direction (and (string= up "MTEXT")
+                               (or (%entity-group-value entity 11)
+                                   (%mtext-direction-at
+                                    normal (%num (or (%entity-group-value entity 50) 0))))))
+               (defaults (if direction
+                             (list* (cons 50 (- (%mtext-angle entity direction)
+                                                (%mtext-ucs-turn host normal nil)))
+                                    (cons 11 direction)
+                                    defaults)
+                             defaults))
+               ;; a SPLINE that is not in a plane has no normal
+               (defaults (if (and (string= up "SPLINE")
+                                  (integerp (%entity-group-value entity 70))
+                                  (not (logtest 8 (%entity-group-value entity 70))))
+                             (remove 210 defaults :key #'car)
+                             defaults))
+               (defaults (if (string= up "MTEXT")
+                             (append (%mtext-extent-groups entity) defaults)
+                             defaults))
+               ;; the second point of a TEXT without one is at the height of the first
+               (first-point (and (member up '("TEXT" "ATTDEF" "ATTRIB") :test #'string=)
+                                 (%entity-group-value entity 10)))
+               (defaults (if (and (consp first-point) (third first-point))
+                             (acons 11 (list 0.0d0 0.0d0 (%num (third first-point))) defaults)
+                             defaults))
                (trailing (cdr (assoc up *entget-type-trailing* :test #'string=)))
                (markers (remove-if-not (lambda (pair) (eql 100 (%view-code pair))) rest))
-               (others (remove-if (lambda (pair) (eql 100 (%view-code pair))) rest))
-               (owner (entity-handle-block entity))
-               (space (cond ((or (null owner) (string-equal owner "*Model_Space")) :model)
-                            ((string-equal owner "*Paper_Space") :paper)
-                            (t nil)))
+               (others (remove-if (lambda (pair)
+                                    (or (member (%view-code pair) '(67 100 410))
+                                        (and direction (eql 50 (%view-code pair)))))
+                                  rest))
+               (space-groups (%entity-space-groups entity))
                (used '()))
           (labels ((take (code)
                      ;; the stored pair for CODE (not yet used), or NIL
@@ -642,12 +927,9 @@ absent. Non-graphical objects and unknown types are left as they are."
                    (marker (name)
                      (cons 100 (clautolisp.autolisp-runtime:make-autolisp-string name))))
             (let* ((common
-                     (loop for code in *entget-common-codes*
+                     (loop for code in (%entget-common-codes)
                            for pair = (or (take code)
-                                          (case code
-                                            (67 (and space (cons 67 (if (eq space :paper) 1 0))))
-                                            (410 (and (eq space :model)
-                                                      (%al-default-pair 410 "Model")))))
+                                          (assoc code space-groups))
                            when pair collect pair))
                    (segments
                      (loop for (name . codes) in layout
@@ -734,6 +1016,142 @@ such entity exists or it has been deleted."
        ;; object is entget-able on the vendors (%NON-ENTITY-VIEW).
        (%non-entity-view host handle ename applist)))))
 
+;;; --- where a justified TEXT's first point goes ---------------------------
+;;;
+;;; entmake-text-alignment-point: AutoCAD 2022 (accoreconsole) and BricsCAD
+;;; V25.2 / V27.1 (tj-probe / tj2-probe, 2026-12-16) agree to the last digit.
+;;; A TEXT, ATTDEF or ATTRIB is placed by its alignment point 11; ENTMAKE,
+;;; ENTMOD and the TEXT command recompute its first point 10 from it -- a
+;;; given 10 is ignored --:
+;;;   - left / baseline (72 0, 73 0): 10 kept, 11 stored as (0 0 Z), Z that
+;;;     of the 10 (probe-ucs-command-2.lsp);
+;;;   - Aligned (72 3) and Fit (72 5): 10 and 11 kept as given, the text goes from
+;;;     one to the other: 50 is that way, and the advance of the text fills it by
+;;;     its height 40 when Aligned -- BricsCAD puts the width factor back to 1 --,
+;;;     by its width factor 41 when Fit (probe-object-snaps.lsp);
+;;;   - otherwise 10 = 11 + the offset below, turned by the rotation 50 (the
+;;;     oblique angle 51 changes nothing). With L = min(0, ink left) and
+;;;     R = max(advance, ink right) -- the extent of the line --:
+;;;       x: center (72 1) and middle (72 4) -(L + R)/2, right (72 2) -R;
+;;;       y: bottom (73 1) +0.29604365620737 x height -- the Standard font's
+;;;          descent, the same for "ABC" and "Ag" --, middle (73 2, and 72 4
+;;;          whatever 73) -height/2, top (73 3) -height.
+;;;     The width factor 41 scales x, the height 40 both. No 11: (0 0 0).
+;;; An ATTDEF aligns its TAG (group 2), which is what it shows, and takes
+;;; its vertical justification from 74; an ATTRIB its value (group 1), 74
+;;; too (SPEC-UNCERTAIN: the ATTRIB was not measured). The extents are the
+;;; measured glyph metrics (TEXT-INK-BOX), which match the products' Standard
+;;; style (arial.ttf in the probed templates); other styles / fonts are not
+;;; known (SPEC-UNCERTAIN).
+
+(defparameter +text-standard-descent+ 0.29604365620737d0
+  "The Standard style font's descent below the baseline, per unit of text
+height: where a bottom-justified (73 1) TEXT's baseline sits above its
+alignment point. Measured, AutoCAD 2022 and BricsCAD V25 / V27.")
+
+(defun %pure-group (pure code)
+  "The value of group CODE in PURE: the LAST one when it is given twice, as
+the products take it ((40 . 1.0) then (40 . 2.0) aligns at height 2.0)."
+  (cdr (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code)))
+                pure :from-end t)))
+
+(defun %pure-set-group (pure code value)
+  "PURE with group CODE's value set to VALUE, in place of the first CODE pair,
+else appended."
+  (if (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code))) pure)
+      (let ((done nil))
+        (mapcar (lambda (pair)
+                  (if (and (not done) (consp pair) (group-code-equal-p (car pair) code))
+                      (progn (setf done t) (cons (car pair) value))
+                      pair))
+                pure))
+      (append pure (list (cons code value)))))
+
+(defun %text-first-point (kind-string hj vj string height width-factor rotation p11)
+  "The first point 10 of a justified text whose alignment point is P11 (see
+the section comment)."
+  (multiple-value-bind (x0 y0 x1 y1 advance)
+      (clautolisp.autolisp-runtime:text-ink-box
+       string height :width-factor width-factor :bricscad (eq (%current-product) :bricscad))
+    (declare (ignore y0 y1 kind-string))
+    (let* ((left (min 0d0 x0))
+           (right (max advance x1))
+           (dx (case hj ((1 4) (- (/ (+ left right) 2))) (2 (- right)) (t 0d0)))
+           (dy (if (eql hj 4)
+                   (- (/ height 2))
+                   (case vj
+                     (1 (* +text-standard-descent+ height))
+                     (2 (- (/ height 2)))
+                     (3 (- height))
+                     (t 0d0))))
+           (c (cos rotation)) (s (sin rotation)))
+      (list (+ (first p11) (- (* dx c) (* dy s)))
+            (+ (second p11) (+ (* dx s) (* dy c)))
+            (third p11)))))
+
+(defun %text-between-points (pure hj from to string height width-factor)
+  "PURE, a text aligned (HJ 3) or fit (5) between FROM and TO, with the rotation and the size that this gives it."
+  (let* ((bricscad (eq (%current-product) :bricscad))
+         (x (- (first to) (first from))) (y (- (second to) (second from))) (way (sqrt (+ (* x x) (* y y))))
+         (factor (if (and bricscad (eql hj 3)) 1d0 width-factor))
+         (advance (multiple-value-bind (x0 y0 x1 y1 advance)
+                      (clautolisp.autolisp-runtime:text-ink-box string 1d0 :width-factor (if (eql hj 3) factor 1d0) :bricscad bricscad)
+                    (declare (ignore x0 y0 y1))
+                    ;; as the command TEXT
+                    (if bricscad advance (max advance x1))))
+         (turned (%pure-set-group pure 50 (if (zerop way) 0d0 (mod (atan y x) (* 2 pi))))))
+    (cond ((or (not (plusp advance)) (not (plusp height)) (and (zerop way) (or bricscad (eql hj 5)))) turned)
+          ((eql hj 3) (%pure-set-group (%pure-set-group turned 40 (/ way advance)) 41 factor))
+          (t (%pure-set-group turned 41 (/ way (* height advance)))))))
+
+(defun %normalise-text-alignment (pure)
+  "PURE, a TEXT / ATTDEF / ATTRIB group list, with its 10 and 11 as the products store them."
+  (multiple-value-bind (own lines) (if (member (%data-type-string pure) '("ATTDEF" "ATTRIB") :test #'equalp) (clautolisp.drawing:attribute-parts pure) pure)
+    (clautolisp.drawing:joined-attribute (%normalise-text-line own (and lines t)) lines)))
+
+(defun %normalise-text-line (pure &optional value-p)
+  "PURE, a TEXT / ATTDEF / ATTRIB group list, with its 10 and 11 as the
+products store them (see the section comment); any other data unchanged. A definition shows its
+tag, or with VALUE-P its value."
+  (let ((type (%data-type-string pure)))
+    (if (not (member type '("TEXT" "ATTDEF" "ATTRIB") :test #'equalp))
+        pure
+        (flet ((num (code default)
+                 (let ((v (%pure-group pure code)))
+                   (if (realp v) (coerce v 'double-float) default)))
+               (int (code)
+                 (let ((v (%pure-group pure code))) (if (integerp v) v 0)))
+               (point (v)
+                 (if (and (consp v) (<= 2 (length v)) (every #'realp v))
+                     (list (coerce (first v) 'double-float)
+                           (coerce (second v) 'double-float)
+                           (coerce (or (third v) 0) 'double-float))
+                     (list 0d0 0d0 0d0)))
+               (text (code)
+                 (let ((v (%pure-group pure code)))
+                   (cond ((stringp v) v)
+                         ((typep v 'clautolisp.autolisp-runtime:autolisp-string)
+                          (clautolisp.autolisp-runtime:autolisp-string-value v))
+                         (t "")))))
+          (let ((hj (int 72))
+                (vj (int (if (equalp type "TEXT") 73 74))))
+            (cond
+              ((and (zerop hj) (zerop vj))
+               (if (%pure-group pure 11)
+                   (%pure-set-group pure 11 (list 0d0 0d0 (third (point (%pure-group pure 10)))))
+                   pure))
+              ((and (member hj '(3 5)) (%pure-group pure 11))
+               (%text-between-points pure hj (point (%pure-group pure 10)) (point (%pure-group pure 11))
+                             (text (if (and (equalp type "ATTDEF") (not value-p)) 2 1)) (num 40 1d0) (num 41 1d0)))
+              ((member hj '(3 5)) pure)
+              (t
+               (let ((p11 (point (%pure-group pure 11))))
+                 (%pure-set-group
+                  (%pure-set-group pure 11 p11)
+                  10 (%text-first-point
+                      type hj vj (text (if (and (equalp type "ATTDEF") (not value-p)) 2 1))
+                      (num 40 1d0) (num 41 1d0) (num 50 0d0) p11))))))))))
+
 (defun %normalise-entmade-arc-angles (pure operator-name)
   "AutoCAD stores an entmade ARC's 50/51 normalised into [0, 2pi) (measured
 by curve-geometry:probe:autocad:windows, 2026-10-08: (50 . -pi/4)
@@ -760,16 +1178,17 @@ So under every dialect but the BricsCAD ones ENTMAKE / ENTMAKEX normalise."
     (when (and (consp pair) (group-code-equal-p (car pair) 0) (stringp (cdr pair)))
       (return (cdr pair)))))
 
-(defun %xrecord-pairs-p (pairs)
-  "True when PAIRS -- pure data, an entmake list or an entget view, its
-strings CL or AutoLISP strings -- is an XRECORD's."
+(defun %own-pointers-p (pairs)
+  "True when a 330 after the first class marker of PAIRS -- pure data, an entmake list or an
+entget view, its strings CL or AutoLISP strings -- is no owner: those of an XRECORD, a HATCH, a
+multileader, a DIMASSOC, and the block of a LAYOUT."
   (let ((type (cdr (find-if (lambda (pair)
                               (and (consp pair) (group-code-equal-p (car pair) 0)))
                             pairs))))
-    (equalp "XRECORD"
-            (if (typep type 'clautolisp.autolisp-runtime:autolisp-string)
+    (member (if (typep type 'clautolisp.autolisp-runtime:autolisp-string)
                 (clautolisp.autolisp-runtime:autolisp-string-value type)
-                type))))
+                type)
+            '("XRECORD" "HATCH" "MULTILEADER" "LAYOUT" "DIMASSOC") :test #'equalp)))
 
 (defun %data-group-value (data code)
   "The value of the first CODE group in the pure group-code list DATA,
@@ -783,44 +1202,25 @@ or NIL when absent."
 block definition's contents. ssget's whole-database scan, entlast and
 the top-level entnext walk only main-space entities, as the vendors do;
 block contents are reached through their block (tblobjname + entnext,
-or the ActiveX block collection).
-
-An object READ FROM THE OBJECTS SECTION (a DICTIONARY, LAYOUT,
-VISUALSTYLE, SUN, ...) is NOT in any space, so it is never a main-space
-entity, even though it carries no block owner. A drawing seeded from a
-real template brings a hundred such objects (they must be kept, to be
-written back on a DWG round trip), and before this guard they leaked
-into entlast / ssget \"X\" / the pick walks -- the vendor never returns a
-dictionary from ssget. The render path already excludes them via
-GRAPHICAL-ENTITY-P (which also tests OBJECT-P); this makes the SPACE
-predicate agree, so the non-render walks exclude them too."
-  (and (not (clautolisp.drawing:entity-handle-object-p entity))
-       (let ((owner (entity-handle-block entity)))
-         (or (null owner)
-             (string-equal owner "*Model_Space")
-             (string-equal owner "*Paper_Space")))))
+or the ActiveX block collection)."
+  (let ((owner (entity-handle-block entity)))
+    (or (null owner)
+        (clautolisp.drawing:layout-block-name-p owner))))
 
 (defun %block-entity-handles (host name)
   "Hex handles of the live entities owned by block NAME, oldest first.
 Model-space entities are those with a NIL owner (plus any explicitly
 owned by *Model_Space); other blocks own by name. Subentities (ATTRIB /
 VERTEX / SEQEND runs) are not members — vendor space and block
-collections enumerate only their top-level entities.
-
-An object read from the OBJECTS section (DICTIONARY, LAYOUT, VISUALSTYLE,
-SCALE, SUN, ...) carries no block owner yet is in no space, so it is
-never a member here either -- exactly as the space predicate above and
-the render / ssget walks exclude it. A drawing seeded from a real
-template brings dozens of them; without this guard a template-built
-document's ModelSpace.Count reported them as entities (COM-DOCUMENTS-ADD:
-a new Documents.Add drawing reported 77 instead of 0)."
+collections enumerate only their top-level entities."
   (let ((model-p (string-equal name "*Model_Space")))
     (loop for handle in (reverse (cador-creation-order host))
           for entity = (cador-find-entity-by-handle host handle)
           when (and entity
-                    (not (clautolisp.drawing:entity-handle-object-p entity))
                     (not (member (entity-handle-kind entity)
                                  '(:attrib :vertex :seqend)))
+                    ;; nor the dictionaries, layouts, ..., which have no owner either
+                    (clautolisp.drawing:graphical-entity-p entity)
                     (let ((owner (entity-handle-block entity)))
                       (if owner
                           (string-equal owner name)
@@ -829,8 +1229,15 @@ a new Documents.Add drawing reported 77 instead of 0)."
 
 ;;; --- Shared entity utilities (property bridge + command engine) --
 
+(defun %own-groups (entity)
+  "The groups of ENTITY; of an attribute of several lines those that are its own, without those of its lines."
+  (let ((data (entity-handle-data entity)))
+    (if (and (member (entity-handle-kind entity) '(:attrib :attdef)) (member 101 data :key (lambda (pair) (and (consp pair) (car pair)))))
+        (values (clautolisp.drawing:attribute-parts data))
+        data)))
+
 (defun %entity-group-value (entity code)
-  (dolist (pair (entity-handle-data entity) nil)
+  (dolist (pair (%own-groups entity) nil)
     (when (and (consp pair) (group-code-equal-p (car pair) code))
       (return (cdr pair)))))
 
@@ -840,13 +1247,156 @@ group when absent (the entmod convention)."
   (let ((pair (find-if (lambda (pair)
                          (and (consp pair)
                               (group-code-equal-p (car pair) code)))
-                       (entity-handle-data entity))))
+                       (%own-groups entity))))
+    ;; BricsCAD: a property given the value it has is no change (VLA-PUT-COLOR 1,
+    ;; twice); AutoCAD notifies again.
+    (when (and pair (equal (cdr pair) value) (eq :bricscad (%current-product)))
+      (return-from %entity-set-group value))
     (if pair
         (setf (cdr pair) value)
-        (setf (entity-handle-data entity)
-              (append (entity-handle-data entity)
-                      (list (cons code value)))))
+        (multiple-value-bind (own lines) (if (member (entity-handle-kind entity) '(:attrib :attdef))
+                                             (clautolisp.drawing:attribute-parts (entity-handle-data entity))
+                                             (entity-handle-data entity))
+          (setf (entity-handle-data entity)
+                (clautolisp.drawing:joined-attribute (append own (list (cons code value))) lines))))
+    (when (eql code 8)
+      (let ((host (ignore-errors (clautolisp.autolisp-runtime:current-evaluation-host))))
+        (when host (%follow-layer host entity))))
+    (%note-entity-modified entity)
     value))
+
+(defun %follow-layer (host entity)
+  "What a dimension shows goes to its layer with it."
+  (when (member (%data-type-string (entity-handle-data entity))
+                '("DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION") :test #'equalp)
+    (%dimension-on-layer host (entity-handle-data entity))))
+
+(defvar *command-copies* '()
+  "The (ENTITY . COPY) the running command made, the last first (command-group.lisp).")
+
+(defvar *command-erased* :none "The entities the running command erased, the last first; :NONE outside a command.")
+(defvar *command-clones* :none "The copies the running command made, for whatever; :NONE outside a command.")
+(defvar *command-moved-hatches* :none "The hatches, dimensions and leaders the running command moved; :NONE outside a command.")
+
+(defvar *pending-modified-entities* :immediate
+  "While a command runs, the entities it changed (each signalled once when
+it ends); :IMMEDIATE outside a command, where a change is signalled at
+once.")
+
+;;; The events of an entity, as GUI AutoCAD 2022 and BricsCAD V25.2 / V27.1 give
+;;; them for ENTMOD, ENTDEL, the ActiveX methods and the commands alike
+;;; (probe-com-edit-reactors.lsp, 2026-12-23), O the object reactors, whose
+;;; callback gets (OWNER REACTOR ARGS), D the database reactors, whose callback gets
+;;; (REACTOR (DATABASE ENAME)):
+;;;   a change  O openedForModify, D objectOpenedForModify, O modifiedXData, O modified,
+;;;             D objectModified, O objectClosed;
+;;;   an erasure  the same with O erased before O modified, and D objectErased for
+;;;             D objectModified; O unerased and D objectUnErased when it comes back;
+;;;   a new entity  D objectAppended, D objectModified, after O copied (the new ENAME)
+;;;             for the owners it is a copy of.
+;;; Not modelled: the events of the owner (the BLOCK_RECORD), those that AutoCAD and
+;;; BricsCAD order differently around a new entity, and VLA-UPDATE's on AutoCAD.
+
+(defun %database-argument (host document &optional always-p)
+  "The first element of a database event's arguments, a VLA-object: the active
+document's, which answers for its database here. NIL when no database reactor is
+there to see it, unless ALWAYS-P."
+  (and (or always-p (some (lambda (reactor)
+               (eq :acdb (clautolisp.autolisp-runtime:reactor-kind reactor)))
+             (clautolisp.autolisp-runtime:all-document-reactors document)))
+       (ignore-errors
+        (host-vlax-get-property host (host-vlax-get-acad-object host) "ActiveDocument"))))
+
+(defun %call-with-entity-signallers (entity function)
+  "Call FUNCTION with two functions, OBJECT of (EVENT &REST ARGS) and DATABASE of
+(EVENT), that signal an event of ENTITY to the object and the database reactors.
+Nothing without a document."
+  (incf clautolisp.drawing:*drawing-modification-count*)
+  (let* ((host (ignore-errors (clautolisp.autolisp-runtime:current-evaluation-host)))
+         (document (ignore-errors (current-document)))
+         (ename (and host (ignore-errors (handle->ename host (entity-handle-id entity))))))
+    (when (and document ename)
+      (let ((database (%database-argument host document)))
+        (funcall function
+                 (lambda (event &rest args)
+                   (clautolisp.autolisp-runtime:signal-document-event
+                    document :object event (cons ename args)))
+                 (lambda (event)
+                   (clautolisp.autolisp-runtime:signal-document-event
+                    document :acdb event (list database ename)))))))
+  nil)
+
+(defun %signal-entity-changed (entity change &optional xdata-p)
+  "Notify the reactors that ENTITY changed. CHANGE is :MODIFIED, :ERASED or
+:UNERASED; XDATA-P: its extended data too. A viewport and its boundary follow each other, and a
+dimension follows what cuts it."
+  (funcall '%follow-boundary entity change)
+  (funcall '%follow-breaks entity)
+  (funcall '%note-source-changed entity change)
+  (%call-with-entity-signallers
+   entity
+   (lambda (object database)
+     (funcall object :vlr-openedformodify)
+     (funcall database :vlr-objectopenedformodify)
+     (when xdata-p (funcall object :vlr-modifiedxdata))
+     (case change
+       (:erased (funcall object :vlr-erased))
+       (:unerased (funcall object :vlr-unerased)))
+     (funcall object :vlr-modified)
+     (funcall database (ecase change
+                         (:modified :vlr-objectmodified)
+                         (:erased :vlr-objecterased)
+                         (:unerased :vlr-objectunerased)))
+     (funcall object :vlr-objectclosed))))
+
+(defun %signal-entity-appended (entity &optional original)
+  "Notify the reactors that ENTITY is new, a copy of ORIGINAL when given."
+  ;; an open command that goes on makes the same again
+  (when (member entity (symbol-value '*made-again*) :test #'eq) (return-from %signal-entity-appended nil))
+  (when original
+    (let ((ename (ignore-errors
+                  (handle->ename (clautolisp.autolisp-runtime:current-evaluation-host)
+                                 (entity-handle-id entity)))))
+      (%call-with-entity-signallers
+       original
+       (lambda (object database)
+         (declare (ignore database))
+         (funcall object :vlr-copied ename)))))
+  (%call-with-entity-signallers
+   entity
+   (lambda (object database)
+     (declare (ignore object))
+     (funcall database :vlr-objectappended)
+     (funcall database :vlr-objectmodified))))
+
+(defun %signal-entity-modified (entity)
+  "Notify the reactors that ENTITY changed, unless it is erased since."
+  (unless (entity-handle-deleted-p entity)
+    (%signal-entity-changed entity :modified)))
+
+(defun %call-signalling-changes-once (function)
+  "Call FUNCTION, then signal each entity it changed, once: several groups changed by
+one ActiveX call are one change. Inside a command, the command does it."
+  (if (listp *pending-modified-entities*)
+      (funcall function)
+      (let ((changed '()))
+        (multiple-value-prog1
+            (let ((*pending-modified-entities* '()))
+              (multiple-value-prog1 (funcall function)
+                (setf changed (reverse *pending-modified-entities*))))
+          (mapc #'%signal-entity-modified changed)))))
+
+(defun %set-entity-erased (entity erased-p)
+  "Erase ENTITY, or bring it back, and notify the reactors."
+  (setf (entity-handle-deleted-p entity) erased-p)
+  (when (and erased-p (listp *command-erased*)) (pushnew entity *command-erased*))
+  (when (eq :sectionobject (entity-handle-kind entity)) (funcall '%section-erased entity erased-p))
+  (%signal-entity-changed entity (if erased-p :erased :unerased)))
+
+(defun %note-entity-modified (entity)
+  (if (listp *pending-modified-entities*)
+      (pushnew entity *pending-modified-entities*)
+      (%signal-entity-modified entity)))
 
 (defun %entity-subentity-handles (host entity)
   "Handles of the live subentities owned (group 330) by ENTITY, oldest
@@ -856,6 +1406,8 @@ POLYLINE."
     (loop for handle in (reverse (cador-creation-order host))
           for sub = (cador-find-entity-by-handle host handle)
           when (and sub
+                    ;; what is no part can have ENTITY among its reactors
+                    (member (entity-handle-kind sub) '(:attrib :vertex :seqend))
                     (let ((owner (%entity-group-value sub 330)))
                       (and owner (string-equal owner id))))
             collect handle)))
@@ -870,55 +1422,59 @@ the geometry (the bas/haut discrimination bug, 1.8.19)."
     (when (and (consp pair)
                (member (car pair) codes :test #'group-code-equal-p)
                (consp (cdr pair)))
-      (setf (cdr pair) (funcall function (cdr pair))))))
+      (setf (cdr pair) (funcall function (cdr pair)))))
+  (%note-entity-modified entity))
 
-(defun %entity-translate (entity dx dy dz)
-  (%entity-map-point-groups
-   entity
-   (lambda (p)
-     (let ((x (+ (coerce (first p) 'double-float) dx))
-           (y (+ (coerce (second p) 'double-float) dy)))
-       ;; Preserve the point's arity: LWPOLYLINE vertices are 2D.
-       (if (cddr p)
-           (list x y (+ (coerce (third p) 'double-float) dz))
-           (list x y))))))
-
-(defun %entity-rotate-one (entity bx by angle)
-  (let ((c (cos angle)) (s (sin angle)))
-    (%entity-map-point-groups
-     entity
-     (lambda (p)
-       (let ((x (- (coerce (first p) 'double-float) bx))
-             (y (- (coerce (second p) 'double-float) by)))
-         (let ((rx (+ bx (- (* c x) (* s y))))
-               (ry (+ by (+ (* s x) (* c y)))))
-           (if (cddr p)
-               (list rx ry (coerce (third p) 'double-float))
-               (list rx ry))))))
-    (when (member (entity-handle-kind entity)
-                  '(:text :mtext :attrib :attdef :insert))
-      (%entity-set-group entity 50
-                         (+ (coerce (or (%entity-group-value entity 50) 0.0d0)
-                                    'double-float)
-                            angle)))))
-
-(defun %clone-entity-with-run (host entity)
-  "Duplicate ENTITY (and its subentity run, owners remapped) in the
-same container; returns the new ENTITY-HANDLE."
+(defun %clone-entity-with-run (host entity &key (signal t) (block (entity-handle-block entity)))
+  "Duplicate ENTITY (and its subentity run, owners remapped) in BLOCK, the
+same container by default; returns the new ENTITY-HANDLE. The reactors hear of it if SIGNAL.
+A dimension gets a block of its own, and each one with an extension dictionary, a copy of that."
   (let* ((drawing (cador-active-drawing host))
          (new (clautolisp.drawing:add-entity
-               drawing (copy-tree (entity-handle-data entity))
-               :block (entity-handle-block entity))))
+               drawing (funcall '%copied-data host (entity-handle-data entity)) :block block)))
     (dolist (handle (%entity-subentity-handles host entity))
       (let ((sub (cador-find-entity-by-handle host handle)))
         (when sub
-          (let ((data (copy-tree (entity-handle-data sub))))
+          (let ((data (funcall '%copied-data host (entity-handle-data sub))))
             (dolist (pair data)
               (when (and (consp pair) (group-code-equal-p (car pair) 330))
                 (setf (cdr pair) (entity-handle-id new))))
-            (clautolisp.drawing:add-entity drawing data
-                                           :block (entity-handle-block sub))))))
+            (funcall '%own-extension-dictionary host (clautolisp.drawing:add-entity drawing data :block block))))))
+    (funcall '%own-extension-dictionary host new)
+    ;; the copy of what HIDEOBJECTS hid shows
+    (when (%hidden-by-command-p host entity)
+      (setf (entity-handle-data new) (remove 60 (entity-handle-data new) :key (lambda (pair) (and (consp pair) (car pair))))))
+    (when (eq :image (entity-handle-kind new)) (funcall '%note-copied-image host new))
+    (when (eq :sectionobject (entity-handle-kind new)) (funcall '%section-copied host entity new))
+    (when (member (entity-handle-kind new) '(:dimension :arc_dimension :large_radial_dimension))
+      (%copy-dimension-block host new)
+      (funcall '%own-breaks host new))
+    (when (eq :acad_table (entity-handle-kind new)) (funcall '%own-table-block host new))
+    (when (and (eq :viewport (entity-handle-kind new)) (equalp block (entity-handle-block entity)))
+      (funcall '%number-copied-viewport host new))
+    (when (listp *command-clones*) (push new *command-clones*))
+    (when signal (%signal-entity-appended new entity))
     new))
+
+(defun %record-table-data (host record)
+  "The groups TBLSEARCH shows of RECORD: those it has; of a block whose record is its
+BLOCK_RECORD, as in a file, those of its BLOCK: 0, 2, 70, 10 and the path of an external
+reference."
+  (let* ((data (symbol-table-record-data record))
+         (name (symbol-table-record-name record))
+         (header (and (eq (symbol-table-record-kind record) :block-record)
+                      (equalp "BLOCK_RECORD" (%data-group-value data 0))
+                      (clautolisp.drawing:find-block (cador-active-drawing host) name))))
+    (if header
+        (let* ((flags (or (%data-group-value header 70) 0))
+               (path (and (integerp flags) (logtest 4 flags)
+                          (%data-group-value header 1))))
+          `((0 . "BLOCK") (2 . ,name) (70 . ,flags)
+            ,@(let ((comment (%data-group-value header 4)))
+                (and (stringp comment) (string/= "" comment) (list (cons 4 comment))))
+            (10 . ,(or (%data-group-value header 10) (list 0d0 0d0 0d0)))
+            ,@(and path (list (cons 1 path)))))
+        data)))
 
 (defun table-record-al-view+extras (host record)
   "The tblsearch / tblnext / entget view of a symbol-table RECORD: its
@@ -931,10 +1487,204 @@ products)."
                host
                ;; no XData: tblsearch / tblnext follow ENTGET without an
                ;; application list (dxf-import-xdata-not-folded-into-minus-3-cell)
-               (remove-if #'xdata-cell-p (symbol-table-record-data record)))))
+               (if (and (eq (symbol-table-record-kind record) :vport)
+                        (member (%current-product) '(:bricscad :autocad)))
+                   ;; both show a VPORT's whole set, the *Active's too
+                   ;; (BricsCAD tr2-probe 2026-12-14, AutoCAD 2022 tr2-probe
+                   ;; 2026-12-21)
+                   (list* (cons 0 "VPORT")
+                          (cons 2 (symbol-table-record-name record))
+                          (%vport-bricscad-groups
+                           (rest (%record-laid-out host record)) nil))
+                   (%tblsearch-view-groups
+                    (symbol-table-record-kind record)
+                    (remove-if #'xdata-cell-p (%record-table-data host record))
+                    host)))))
     (if (eq (symbol-table-record-kind record) :block-record)
         (append view (list (cons -2 (handle->ename host (%block-walk-start host record)))))
         view)))
+
+(defun %standard-text-style-handle (host)
+  "The handle of the text style a DIMSTYLE's 340 names on AutoCAD: DIMTXSTY's,
+Standard (trm2-probe, 2026-12-21), or NIL."
+  (let ((record (or (ignore-errors
+                     (cador-find-table-record
+                      host :style (let ((cell (ignore-errors (cador-sysvar host "DIMTXSTY"))))
+                                    (or (and cell (stringp (sysvar-cell-value cell))
+                                             (sysvar-cell-value cell))
+                                        "Standard"))))
+                    (ignore-errors (cador-find-table-record host :style "Standard")))))
+    (and record (symbol-table-record-id record))))
+
+(defun %autocad-dimstyle-entget-groups (host laid-out)
+  "LAID-OUT, a DIMSTYLE record's groups from its 2 on, as AutoCAD 2022's ENTGET
+shows them (trm2-probe, 2026-12-21): its 2 and 70, then only the groups that
+differ from a new record's defaults, by ascending code, then the 340 of its
+text style -- ((2 . \"Standard\") (70 . 0) (340 . <Standard>))."
+  (let* ((defaults (append (cdr (assoc :dimstyle (symbol-value '*entmake-table-record-defaults*)))
+                           (remove-if-not #'cdr (cdr (assoc :dimstyle (symbol-value '*record-layouts*))))))
+         (head (list (first laid-out)
+                     (or (find 70 laid-out :key #'%view-code) (cons 70 0))))
+         (own (remove-if (lambda (p)
+                           (let ((code (%view-code p)))
+                             (or (member code '(2 70 5 105 340))
+                                 (let ((d (find code defaults :key #'car)))
+                                   (and d (equalp (cdr d) (cdr p)))))))
+                         laid-out))
+         (style (%standard-text-style-handle host)))
+    (append head
+            (stable-sort (remove-duplicates own :key #'%view-code :from-end t)
+                         #'< :key #'%view-code)
+            (and style (list (cons 340 style))))))
+
+(defun %complete-dimstyle (data)
+  "The groups DATA of a DIMSTYLE record with those that it does not say, in the order of the products."
+  (let* ((defaults (cdr (assoc :dimstyle (symbol-value '*entmake-table-record-defaults*))))
+         (known (lambda (p) (and (consp p) (assoc (%group-code-integer (car p)) defaults))))
+         (at (position-if known data)))
+    (if (or (null at) (<= (length defaults) (count-if known data)))
+        data
+        (append (subseq data 0 at)
+                (loop for (code . value) in defaults
+                      collect (or (find code data :key (lambda (p) (and (consp p) (%group-code-integer (car p)))))
+                                  (cons code value)))
+                (remove-if known (nthcdr at data))))))
+
+(defun %tblsearch-view-groups (kind data &optional host)
+  "The groups TBLSEARCH / TBLNEXT show of a KIND record holding DATA
+(BricsCAD V25 / V27, tr-probe, 2026-12-14): an LTYPE without its 74 groups
+(ENTGET shows them); a UCS's integral 146 as an integer; a DIMSTYLE with (5 . \"\") after its 4 and (340)
+after its 274, which ENTGET does not show."
+  (case kind
+    (:ltype (remove-if (lambda (p) (and (consp p) (eql 74 (%group-code-integer (car p)))))
+                       data))
+    ;; a UCS's 146 (its elevation) as an integer -- BricsCAD; AutoCAD keeps
+    ;; the real (trm-probe, 2026-12-21)
+    (:ucs (if (eq (%current-product) :autocad)
+              data
+              (mapcar (lambda (p)
+                    (if (and (consp p) (eql 146 (%group-code-integer (car p)))
+                             (realp (cdr p)) (= (cdr p) (round (cdr p))))
+                        (cons (car p) (round (cdr p)))
+                        p))
+                  data)))
+    ;; AutoCAD's VIEW also shows the view's UCS, 110 111 112 79 146, after
+    ;; its 72 (trm-probe, trm2-probe, 2026-12-21)
+    (:view (if (eq (%current-product) :autocad)
+               (let ((at72 (position 72 data :key #'%view-code)))
+                 (if at72
+                     (append (subseq data 0 (1+ at72))
+                             (remove-if (lambda (d) (find (car d) data :key #'%view-code))
+                                        (remove 65 (symbol-value '+vport-standard-tail+) :key #'car))
+                             (subseq data (1+ at72)))
+                     data))
+               data))
+    (:dimstyle
+     (let ((style (and host (eq (%current-product) :autocad)
+                       (%standard-text-style-handle host)))
+           (own (find 340 data :key #'%view-code)))
+       (loop for p in (%complete-dimstyle data)
+             ;; the 278 is in ENTGET only (BricsCAD V25 to V27), the 340 has its place after the 274
+             unless (or (eql 340 (%view-code p)) (and (eql 278 (%view-code p)) (%bricscad-p)))
+               collect p
+             when (and (consp p) (eql 4 (%group-code-integer (car p))))
+               collect (cons 5 "")
+             when (and (consp p) (eql 274 (%group-code-integer (car p))))
+               ;; AutoCAD names its text style (trm2-probe), BricsCAD that of the record
+               collect (cond (style (cons 340 style)) (own) (t (list 340))))))
+    (t data)))
+
+(defparameter +vport-standard-tail+
+  '((65 . 1) (110 0d0 0d0 0d0) (111 1d0 0d0 0d0) (112 0d0 1d0 0d0) (79 . 0)
+    (146 . 0d0))
+  "The groups after 78 every BricsCAD VPORT record shows (its UCS).")
+
+(defparameter +vport-entget-extras+
+  '((60 . 3) (61 . 5) (292 . 0) (282 . 1) (141 . 0d0) (142 . 0d0) (63 . 256))
+  "The groups a BricsCAD VPORT's ENTGET shows after its 146 and its 348, before
+the *Active's 361 (see %VPORT-ENTGET-EXTRAS).")
+
+(defparameter +vport-autocad-entget-extras+
+  '((60 . 3) (61 . 5) (292 . 1) (282 . 1) (141 . 0d0) (142 . 0d0) (63 . 250)
+    (421 . 3355443))
+  "The groups an AutoCAD 2022 VPORT's ENTGET shows after its 146, the *Active
+and an ENTMAKE one alike, after its 348 (tr2-probe, trm-probe, 2026-12-21).")
+
+(defparameter +bricscad-active-vport-sun-data+
+  '((100 . "AcDbSun") (90 . 1) (290 . 0) (63 . 7) (421 . 16777215) (40 . 1d0)
+    (291 . 1) (91 . 2455826) (92 . 54000000) (292 . 0) (70 . 2) (71 . 256)
+    (280 . 1))
+  "The SUN object a BricsCAD V25 / V27 *Active VPORT's 361 names, owned by
+that VPORT (ee4-probe, 2026-12-21; not in the named object dictionary).")
+
+(defun %active-vport-sun-handle (host record)
+  "The handle of the SUN object of the *Active VPORT RECORD, made on first
+need, as BricsCAD shows one (+BRICSCAD-ACTIVE-VPORT-SUN-DATA+). Making it is
+no change of the drawing."
+  (let ((table (%cador-extension-dictionaries host)))
+    (or (gethash :active-vport-sun table)
+        (setf (gethash :active-vport-sun table)
+              (let* ((drawing (cador-active-drawing host))
+                     (dbmod (clautolisp.drawing:drawing-dbmod drawing))
+                     (entity (let ((clautolisp.drawing:*drawing-modification-hook* nil))
+                               (clautolisp.drawing:add-entity
+                                drawing
+                                (list* (cons 0 "SUN")
+                                       (cons 330 (symbol-table-record-id record))
+                                       +bricscad-active-vport-sun-data+)
+                                :object-p t))))
+                (setf (clautolisp.drawing:drawing-dbmod drawing) dbmod)
+                (clautolisp.drawing:entity-handle-id entity))))))
+
+(defun %vport-entget-extras (host &optional record)
+  "The groups a VPORT's ENTGET shows after its 146 under the current product:
+first its 348, the VISUALSTYLE \"2dWireframe\" of ACAD_VISUALSTYLE (AutoCAD
+2022 tr2-probe 2026-12-21, BricsCAD V25 / V27 tr2-probe 2026-12-14), when
+the drawing has it, then +VPORT-AUTOCAD-ENTGET-EXTRAS+ or
++VPORT-ENTGET-EXTRAS+; under BricsCAD the *Active RECORD's last, a 361
+naming its SUN (ee4-probe, 2026-12-21; AutoCAD 2022's *Active has none)."
+  (let* ((style (or (and record (%group (symbol-table-record-data record) 348))
+                    (%named-object-handle host "ACAD_VISUALSTYLE" "2dWireframe")))
+         (product (%current-product))
+         (extras (if (eq product :autocad)
+                     +vport-autocad-entget-extras+
+                     +vport-entget-extras+))
+         (extras (if (and record (eq product :bricscad)
+                          (string-equal "*Active" (symbol-table-record-name record)))
+                     (append extras (list (cons 361 (%active-vport-sun-handle host record))))
+                     extras)))
+    (if style (cons (cons 348 style) extras) extras)))
+
+(defun %vport-bricscad-groups (laid-out entget-p &optional (extras +vport-entget-extras+))
+  "LAID-OUT, a VPORT record's groups after its 2 in layout order, as BricsCAD
+V25 / V27 show them (tr2-probe, 2026-12-14): the 65 110 111 112 79 146 after
+78 (given, else their defaults); for ENTGET-P also 10 .. 15 in 3D, a 281 0
+after 78 and +VPORT-ENTGET-EXTRAS+ last."
+  (let* ((laid-out (if (find 348 extras :key #'%view-code)
+                       (remove 348 laid-out :key #'%view-code)
+                       laid-out))
+         (at78 (position 78 laid-out :key #'%view-code))
+         (head (if at78 (subseq laid-out 0 (1+ at78)) laid-out))
+         (rest (if at78 (subseq laid-out (1+ at78)) '()))
+         (tail (loop for default in +vport-standard-tail+
+                     for p = (find (car default) rest :key #'%view-code)
+                     do (when p (setf rest (remove p rest :test #'eq :count 1)))
+                     collect (or p default)))
+         (groups (append head
+                         (when (and entget-p (not (find 281 rest :key #'%view-code)))
+                           (list (cons 281 0)))
+                         tail rest)))
+    (if entget-p
+        (append (mapcar (lambda (p)
+                          (let ((code (%view-code p)))
+                            (if (and code (<= 10 code 15) (listp (cdr p))
+                                     (= 2 (length (cdr p))))
+                                (list* (car p) (append (cdr p) (list 0d0)))
+                                p)))
+                        groups)
+                (remove-if (lambda (d) (find (car d) groups :key #'%view-code))
+                           extras))
+        groups)))
 
 (defun %block-walk-start (host record)
   "The handle a block's -2 names: its first entity, else -- an empty block --
@@ -989,13 +1739,33 @@ its ENDBLK."
             (12 . (:sysvar "VIEWCTR")) (13 . (:sysvar "SNAPBASE"))
             (14 . (:sysvar "SNAPUNIT")) (15 . (:sysvar "GRIDUNIT"))
             (16 . (:sysvar "VIEWDIR")) (17 . (:sysvar "TARGET"))
-            (40 . (:sysvar "VIEWSIZE")) (42 . (:sysvar "LENSLENGTH"))
+            (40 . (:sysvar "VIEWSIZE")) (41 . :active-aspect)
+            (42 . (:sysvar "LENSLENGTH"))
             (43 . (:sysvar "FRONTZ")) (44 . (:sysvar "BACKZ"))
             (50 . (:sysvar "SNAPANG")) (51 . (:sysvar "VIEWTWIST"))
             (71 . (:sysvar "VIEWMODE")) (72 . :circle-zoom) (73 . 1)
             (74 . (:sysvar "UCSICON")) (75 . (:sysvar "SNAPMODE"))
             (76 . (:sysvar "GRIDMODE")) (77 . (:sysvar "SNAPSTYL"))
-            (78 . (:sysvar "SNAPISOPAIR")))))
+            (78 . (:sysvar "SNAPISOPAIR")))
+    ;; BricsCAD V25 / V27 (tr-probe, 2026-12-14): a 281 and a 73 beyond
+    ;; TBLSEARCH's groups
+    (:view (2) (70 . 0) (40) (10) (41) (11) (12) (42) (43) (44) (50) (71)
+           (281 . 0) (72) (73 . 0))
+    ;; BricsCAD V25 / V27 (tr-probe, 2026-12-14): ENTGET's order, its 49 50
+    ;; 69 90 290 79 148 179 276 .. 279 289 371 372 beyond TBLSEARCH's
+    ;; groups, a second 271 after 177; TBLSEARCH's 287 not shown
+    (:dimstyle (2) (70 . 0) (3) (4) (5 . :blank-unless-autocad) (6) (7) (40) (41) (42) (43) (44) (45) (46)
+               (47) (48) (49 . 1d0) (50 . 0.785398163397448d0) (69 . 0) (90 . 0)
+               (290 . 0) (71) (72) (73) (74) (75) (76) (77) (78) (79 . 0) (140)
+               (141) (142) (143) (144) (145) (146) (147) (148 . 0d0) (170) (171)
+               (172) (173) (174) (175) (176) (177) (271 . 4) (178) (179 . 0) (270)
+               (271 . 4) (272) (273) (274) (275) (276 . 0) (277 . 2) (278 . 46)
+               (279 . 0) (280) (281) (282) (283) (284) (285) (286) (288)
+               (289 . 3) (340) (371 . -2) (372 . -2))))
+
+(defparameter *record-entget-hidden-codes*
+  '((:dimstyle 287))
+  "KIND -> the codes a record holds that its ENTGET does not show.")
 
 (defun %table-object-view (host entry ename)
   "The entget view of the TABLE object of the symbol table ENTRY (a
@@ -1039,10 +1809,19 @@ subclass markers, 102 groups and -2 walk entry."
     ;; the "circle zoom percent" of a new drawing's *Active: 1000 on
     ;; AutoCAD 2022, 100 on BricsCAD V25 / V26 (dxf-angles DXF)
     (:circle-zoom (cons code (if (eq :bricscad (funcall '%viewport-product)) 100 1000)))
+    ;; the *Active's aspect ratio, its drawing window's: 1.76547842 in
+    ;; AutoCAD 2022's accoreconsole (SCREENSIZE 942 x 534), 1.97297297 in
+    ;; BricsCAD V27 (asp-probe, 2026-12-21) -- a headless cador has no window
+    (:active-aspect (cons code (if (eq :bricscad (funcall '%viewport-product))
+                                   1.97297297285033d0
+                                   1.76547842d0)))
     (:plot-style (let ((h (%named-object-handle host "ACAD_PLOTSTYLENAME" "Normal")))
                    (and h (cons code h))))
     (:material (let ((h (%named-object-handle host "ACAD_MATERIAL" "Global")))
                  (and h (cons code h))))
+    ;; a DIMSTYLE's (5 . "") on BricsCAD, whose handle is its 105
+    (:blank-unless-autocad (and (not (eq (%current-product) :autocad))
+                                (cons code "")))
     (:erased (and (%layer-348-dialect-p)
                   (cons code (%erased-placeholder-handle host))))
     (t (cons code default))))
@@ -1074,6 +1853,42 @@ change of the drawing."
                       (clautolisp.drawing:drawing-dbmod drawing) dbmod)
                 (clautolisp.drawing:entity-handle-id entity))))))
 
+(defun %dimstyle-default (code)
+  "The group CODE of a dimension style that does not say, as a DXF file means it; or NIL."
+  (let ((pair (assoc code (cdr (assoc :dimstyle (symbol-value '*entmake-table-record-defaults*))))))
+    (and pair (cons code (cdr pair)))))
+
+(defun %record-laid-out (host record)
+  "RECORD's groups from its 2 on, in its kind's layout (*RECORD-LAYOUTS*):
+the stored group, else the layout's default, then the other stored groups."
+  (let* ((kind (symbol-table-record-kind record))
+         (data (remove-if #'xdata-cell-p (symbol-table-record-data record)))
+         (layout (or (cdr (assoc kind *record-layouts*)) '((2) (70 . 0))))
+         ;; a block record made by entmake / a command holds the BLOCK header
+         ;; (0 . "BLOCK"): its 70 / 10 / 1 are the BLOCK entity's, not the
+         ;; BLOCK_RECORD's, which then shows its defaults only
+         (body (if (and (eq kind :block-record)
+                        (equalp "BLOCK" (%data-type-string data)))
+                   (remove-if-not (lambda (p) (eql 2 (%view-code p))) (%record-body data))
+                   (let ((hidden (cdr (assoc kind *record-entget-hidden-codes*))))
+                     (remove-if (lambda (p) (member (%view-code p) hidden))
+                                (%record-body data)))))
+         (used '()))
+    (append
+     (loop for (code . default) in layout
+           for pair = (or (let ((p (find-if (lambda (p)
+                                              (and (eql code (%view-code p))
+                                                   (not (member p used :test #'eq))))
+                                            body)))
+                            (when p (push p used))
+                            p)
+                          ;; BricsCAD shows the 271 of a DIMSTYLE twice
+                          (and (eq kind :dimstyle) (find code body :key #'%view-code))
+                          (and default (%record-default host code default))
+                          (and (eq kind :dimstyle) (%dimstyle-default code)))
+           when pair collect pair)
+     (remove-if (lambda (p) (member p used :test #'eq)) body))))
+
 (defun %table-record-entget-view (host record ename &optional applist)
   "The entget view of a table RECORD (a BLOCK record shows its BLOCK_RECORD).
 Its XData (a (-3 ...) cell, as read from a DXF / DWG file) is shown, as for
@@ -1086,27 +1901,32 @@ an entity, only for the applications APPLIST requests (ENTITY->AL-VIEW)."
          (names (%applist-names applist))
          (kept (and xdata-cell names
                     (%filter-xdata-groups (cdr xdata-cell) names)))
-         (layout (or (cdr (assoc kind *record-layouts*)) '((2) (70 . 0))))
-         ;; a block record made by entmake / a command holds the BLOCK header
-         ;; (0 . "BLOCK"): its 70 / 10 / 1 are the BLOCK entity's, not the
-         ;; BLOCK_RECORD's, which then shows its defaults only
-         (body (if (and (eq kind :block-record)
-                        (equalp "BLOCK" (%data-type-string data)))
-                   (remove-if-not (lambda (p) (eql 2 (%view-code p))) (%record-body data))
-                   (%record-body data)))
-         (used '())
+         (laid-out (%record-laid-out host record))
+         ;; BricsCAD's VPORT: the whole set, points in 3D (tr2-probe)
          (laid-out
-           (append
-            (loop for (code . default) in layout
-                  for pair = (or (let ((p (find-if (lambda (p)
-                                                     (and (eql code (%view-code p))
-                                                          (not (member p used :test #'eq))))
-                                                   body)))
-                                   (when p (push p used))
-                                   p)
-                                 (and default (%record-default host code default)))
-                  when pair collect pair)
-            (remove-if (lambda (p) (member p used :test #'eq)) body)))
+           (if (and (eq kind :vport) (member (%current-product) '(:bricscad :autocad))
+                    laid-out (eql 2 (%view-code (first laid-out))))
+               (list* (first laid-out)
+                      (%vport-bricscad-groups (rest laid-out) t
+                                              (%vport-entget-extras host record)))
+               laid-out))
+         ;; AutoCAD's DIMSTYLE: its 2 70, the groups that are not the
+         ;; defaults, by code, and its text style's 340 (trm2-probe)
+         (laid-out
+           (if (and (eq kind :dimstyle) (eq (%current-product) :autocad)
+                    laid-out (eql 2 (%view-code (first laid-out))))
+               (%autocad-dimstyle-entget-groups host laid-out)
+               laid-out))
+         ;; a VIEW's ENTGET shows its 10 in 3D (TBLSEARCH in 2D)
+         (laid-out
+           (if (eq kind :view)
+               (mapcar (lambda (p)
+                         (if (and (eql 10 (%view-code p)) (listp (cdr p))
+                                  (= 2 (length (cdr p))))
+                             (list* (car p) (append (cdr p) (list 0d0)))
+                             p))
+                       laid-out)
+               laid-out))
          (laid-out
            (if (and (eq kind :block-record) laid-out (eql 2 (car (first laid-out))))
                (list* (first laid-out)
@@ -1116,7 +1936,10 @@ an entity, only for the applications APPLIST requests (ENTITY->AL-VIEW)."
           (pure-data->al-view
            host
            (append (let ((zero (cons 0 (if entry (third entry) (%data-type-string data))))
-                         (five (cons 5 (symbol-table-record-id record)))
+                         ;; a DIMSTYLE's handle is its 105 (BricsCAD V25 /
+                         ;; V27, AutoCAD 2022: tr2-probe)
+                         (five (cons (if (eq kind :dimstyle) 105 5)
+                                     (symbol-table-record-id record)))
                          ;; the owner it was read with (a DXF's TABLE
                          ;; handle), else its TABLE object
                          (owner (let ((stored (%data-group-value data 330)))
@@ -1129,7 +1952,9 @@ an entity, only for the applications APPLIST requests (ENTITY->AL-VIEW)."
                      ;; dictionary (AutoCAD's layer 0: -1 0 5 102 360 102 330)
                      (let ((xdict (%extension-dictionary-group
                                    host (symbol-table-record-id record))))
-                       (if (or xdict (eq (%current-product) :bricscad))
+                       ;; a DIMSTYLE's 105 handle comes first on both
+                       ;; (AutoCAD -1 0 105 330 100 100, tr2-probe)
+                       (if (or xdict (eq (%current-product) :bricscad) (eq kind :dimstyle))
                            (list* zero five (append xdict owner))
                            (list* zero (append owner (list five))))))
                    (list (cons 100 "AcDbSymbolTableRecord"))
@@ -1190,7 +2015,7 @@ CREATE is false, then NIL."
          (walk (list (cons -2 (handle->ename host (or first (%endblk-handle host record))))))
          (layout (%space-layout-name host name))
          (common (append (list (cons 100 "AcDbEntity")
-                               (cons 67 (if (%paper-space-block-name-p name) 1 0)))
+                               (cons 67 (if (%paper-block-name-p name) 1 0)))
                          ;; a space's BLOCK names its layout (section 12)
                          (and layout (list (cons 410 layout)))
                          (list (cons 8 (or (%data-group-value header 8) "0"))
@@ -1218,14 +2043,8 @@ CREATE is false, then NIL."
                       (pure-data->al-view host (list (cons 2 name) path)))))))
 
 (defun %space-layout-name (host block-name)
-  "The layout a space's BLOCK names, from the drawing's layout table: Model for
-*Model_Space, the paper layout's name for a paper-space block; NIL for another block (and
-for a paper-space block with no layout record yet)."
-  (when (%layout-block-name-p block-name)
-    (let ((record (%layout-record-for-block host block-name)))
-      (cond (record (getf record :name))
-            ((string-equal block-name "*Model_Space") "Model")
-            ((string-equal block-name "*Paper_Space") "Layout1")))))
+  "The layout a space's BLOCK names; NIL for another block."
+  (%layout-name host block-name))
 
 (defun %block-record-extras (host record)
   "The groups a BLOCK_RECORD lists after its 2 (section 12, both products):
@@ -1284,7 +2103,7 @@ CREATE is false and it has none yet)."
                        (list zero five owner)
                        (list zero owner five))
                    (list (cons 100 "AcDbEntity")
-                         (cons 67 (if (%paper-space-block-name-p name) 1 0)))
+                         (cons 67 (if (%paper-block-name-p name) 1 0)))
                    (and layout (list (cons 410 layout)))
                    (list (cons 8 (or (%data-group-value header 8) "0"))
                          (cons 100 "AcDbBlockEnd")))))))
@@ -1318,33 +2137,22 @@ ENTGET's application list: a table record's XData is shown for it only."
 ;;;            (any divergence is unsafe to rely on); autocad, clautolisp
 ;;;            and lax are silent.
 
-(defun %resolved-divergence-policy (dialect-name)
-  "For a vendor divergence the autolisp-spec resolves in AutoCAD's favour
-(BricsCAD the non-condoned deviant), classify the active DIALECT-NAME and
-return two values:
-  ACTION -- :normative (perform AutoCAD's documented behaviour: reject /
-            no-op) or :deviant (perform BricsCAD's: accept / apply);
-  WARN-P -- T iff a portability warning is due.
-lax -> deviant, silent; bricscad -> deviant + warn; strict -> normative +
-warn (any divergence is unsafe); autocad / clautolisp / unknown ->
-normative, silent."
+(defun %resolved-divergence-action (dialect-name)
+  "For a vendor divergence the autolisp-spec resolves in AutoCAD's favour, what
+DIALECT-NAME does: :DEVIANT (accept or apply, as BricsCAD) under the BricsCAD
+dialects and lax, :NORMATIVE (reject or do nothing, as AutoCAD) elsewhere."
   (case (clautolisp.autolisp-reader:autolisp-dialect-template-name dialect-name)
-    ((:lax)                    (values :deviant   nil))
-    ((:bricscad-v26 :bricscad) (values :deviant   t))
-    ((:strict)                 (values :normative t))
-    (t                         (values :normative nil))))
+    ((:lax :bricscad-v26 :bricscad) :deviant)
+    (t                              :normative)))
 
-(defun emit-entmake-marker-divergence-warning (type missing)
-  "Advisory to *ERROR-OUTPUT*: TYPE's ENTMAKE data omits the R13+ subclass
-markers MISSING. The autolisp-spec (per AutoCAD) requires them; BricsCAD's
-acceptance of marker-less input is a recognised, non-condoned divergence."
-  (format *error-output*
-          "~&[entmake-subclass-marker] ~A is an R13+ entity; the ~
-autolisp-spec (per AutoCAD) requires the ~{(100 . ~S)~^, ~} subclass ~
-marker~P in the ENTMAKE / ENTMAKEX data. BricsCAD accepts them omitted, ~
-but that divergence is not portable and not condoned: the create returns ~
-nil under autocad, clautolisp and strict.~%"
-          type missing (length missing)))
+(defun emit-entmake-marker-divergence-warning (operator-name type missing action)
+  "Report `[entmake-subclass-marker]': the data of TYPE given to OPERATOR-NAME
+omits the R13+ subclass markers MISSING; ACTION is what the dialect does."
+  (clautolisp.autolisp-runtime:report-dialect-warning
+   "entmake-subclass-marker"
+   (list type missing (length missing)
+         (if (eq action :normative) "returns nil" "goes on without them"))
+   :operator (string operator-name)))
 
 ;;; --- Invalid INSERT (cador-entmakex-invalid-insert.issue) ---------
 ;;;
@@ -1369,26 +2177,18 @@ nil under autocad, clautolisp and strict.~%"
   (let ((name (and (symbolp dialect-name) (symbol-name dialect-name))))
     (and name (or (search "AUTOCAD" name) (search "BRICSCAD" name)) t)))
 
-(defun %invalid-insert-policy (dialect-name)
-  "For an INSERT whose group-2 block name is undefined, classify DIALECT-NAME.
-Returns (values ACTION WARN-P): ACTION is :reject (return nil, no entity — what
-AutoCAD and BricsCAD do) or :accept (cador's permissive construction mode).
-Vendor dialects reject; lax accepts silently; clautolisp and strict accept and
-warn (strict warns on any divergence)."
-  (cond
-    ((%vendor-dialect-p dialect-name) (values :reject nil))
-    ((eq dialect-name :lax)           (values :accept nil))
-    (t                                (values :accept t))))
+(defun %invalid-insert-action (dialect-name)
+  "For entity data both products refuse (an INSERT of an undefined block, a
+mistyped pointer group): :REJECT under the vendor dialects, :ACCEPT -- cador's
+permissive construction mode, which is reported -- elsewhere."
+  (if (%vendor-dialect-p dialect-name) :reject :accept))
 
-(defun emit-entmakex-invalid-insert-warning (block-name)
-  "Advisory to *ERROR-OUTPUT*: cador accepted an INSERT that AutoCAD and
-BricsCAD reject — its group-2 block BLOCK-NAME is undefined."
-  (format *error-output*
-          "~&[entmakex-invalid-insert] cador accepted an INSERT rejected by ~
-AutoCAD and BricsCAD: block ~A is undefined (its group-2 name resolves to no ~
-BLOCK_RECORD); the create returns nil under the autocad and bricscad ~
-dialects.~%"
-          (or block-name "(unnamed)")))
+(defun emit-entmakex-invalid-insert-warning (operator-name block-name)
+  "Report `[entmakex-invalid-insert]': cador accepts an INSERT that AutoCAD and
+BricsCAD reject, its group-2 block BLOCK-NAME being undefined."
+  (clautolisp.autolisp-runtime:report-dialect-warning
+   "entmakex-invalid-insert" (list (or block-name "(unnamed)"))
+   :operator (string operator-name)))
 
 (defun %invalid-insert-p (host pure)
   "True when PURE is an INSERT whose group-2 block name does not resolve to a
@@ -1399,6 +2199,263 @@ enforce at create time."
          (let ((block-name (%pure-group-string pure 2)))
            (or (null block-name)
                (not (cador-find-table-record host :block-record block-name)))))))
+
+(defun %group-refusal (host pure)
+  "The ERRNO the product leaves when it refuses the entity data PURE for the
+value of a common group or for what a LEADER or a HATCH lacks, else NIL. AutoCAD
+2022 refuses them all; BricsCAD V25 / V27, with ERRNO 0, only an invalid layer
+name and a LEADER without points; the other dialects none. Measured 2026-12-22 (probe-catalogue-gaps.lsp and -2.lsp)."
+  (flet ((value (code)
+           (cdr (find-if (lambda (pair)
+                           (and (consp pair) (group-code-equal-p (car pair) code)))
+                         pure)))
+         (has (code)
+           (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code)))
+                    pure))
+         (record-p (kind name) (cador-find-table-record host kind name))
+         (invalid-name-p (name)
+           (or (string= name "") (find-if (lambda (c) (find c "<>/\\\":;?*|,=`")) name))))
+    (let* ((bricscad
+             (and (or (let ((layer (value 8)))
+                        (and (stringp layer) (string/= layer "") (invalid-name-p layer)))
+                      (and (%marked-p pure "AcDbLeader") (not (has 10))))
+                  0))
+           (what nil)
+           (autocad
+             (let ((color (value 62)) (layer (value 8)) (linetype (value 6)) (style (value 7))
+                   (type (or (%data-type-string pure) "")))
+               (flet ((refusal (errno given) (setf what given) errno))
+                 (cond
+                   ((and (integerp color) (not (<= 0 color 256)))
+                    (refusal 27 "a colour outside 0 to 256"))
+                   ((and (stringp layer) (invalid-name-p layer))
+                    (refusal 25 "an invalid name of a layer"))
+                   ((and (stringp linetype)
+                         (not (member linetype '("ByLayer" "ByBlock" "Continuous")
+                                      :test #'string-equal))
+                         (not (record-p :ltype linetype)))
+                    (refusal 26 "a linetype that the drawing lacks"))
+                   ((and (string-equal type "TEXT") (stringp style)
+                         (not (record-p :style style)))
+                    (refusal 0 "a text style that the drawing lacks"))
+                   ((%marked-p pure "AcDbLeader")
+                    (and (string-equal type "LEADER") (not (has 10))
+                         (refusal 1003 "a LEADER without points")))
+                   ((%marked-p pure "AcDbHatch")
+                    (and (string-equal type "HATCH") (not (has 91))
+                         (refusal 1050 "a HATCH without its group 91"))))))))
+      (when (and autocad (not bricscad))
+        (clautolisp.autolisp-runtime:report-vendor-divergence
+         "entity-group" nil what "nil, nothing made" "accepted"))
+      (case (%current-product)
+        (:bricscad bricscad)
+        (:autocad autocad)))))
+
+(defun %ensure-entity-layer (host data)
+  "Add the layer DATA's group 8 names to the LAYER table when it is not there,
+white and Continuous, as AutoCAD 2022 and BricsCAD V25 / V27 do when an entity is
+entmade on it (2026-12-22)."
+  (let ((name (cdr (find-if (lambda (pair)
+                              (and (consp pair) (group-code-equal-p (car pair) 8)))
+                            data))))
+    (when (and (stringp name) (string/= name "")
+               (not (cador-find-table-record host :layer name)))
+      (cador-add-table-record
+       host (make-symbol-table-record
+             :kind :layer :name name
+             :data (%entmake-table-record-data
+                    host :layer (list (cons 0 "LAYER") (cons 2 name) (cons 70 0))))))))
+
+(defun %marked-p (pure marker)
+  "Whether PURE has the subclass marker (100 . MARKER)."
+  (find-if (lambda (pair)
+             (and (consp pair) (group-code-equal-p (car pair) 100) (equalp (cdr pair) marker)))
+           pure))
+
+;;; What ENTMAKE fills in when a group is not given: AutoCAD 2022, BricsCAD V25.2 and V27.1,
+;;; 2026-12-23 (probe-entmake-required.lsp).
+
+(defparameter *entmake-filled-in-groups*
+  '(("POLYLINE" (66 . 1) (10 0.0d0 0.0d0 0.0d0) (70 . 0))
+    ("LWPOLYLINE" (70 . 0))
+    ("MTEXT" (10 0.0d0 0.0d0 0.0d0) (40 . :text-size) (1 . ""))
+    ("ELLIPSE" (41 . 0.0d0) (42 . #.(* 2 pi))))
+  "(TYPE (CODE . VALUE) ...): in both products.")
+
+(defparameter *bricscad-filled-in-groups*
+  (let ((origin '(0.0d0 0.0d0 0.0d0)))
+    `(("POINT" (10 ,@origin))
+      ("INSERT" (10 ,@origin))
+      ("ELLIPSE" (10 ,@origin))
+      ("3DFACE" (10 ,@origin) (11 ,@origin) (12 ,@origin) (13 ,@origin))))
+  "The points BricsCAD fills in; AutoCAD makes no entity.")
+
+(defun %with-filled-in-groups (host data)
+  "The groups DATA of an ENTMAKE with those the product fills in."
+  (let ((type (%data-type-string data)))
+    (flet ((absent (table)
+             (loop for pair in (rest (assoc type table :test #'equalp))
+                   unless (%data-has-code-p data (car pair)) collect pair)))
+      (let ((filled (loop for (code . value) in (absent *entmake-filled-in-groups*)
+                          collect (cons code (if (eq value :text-size)
+                                                 (%num (%sysvar-value host "TEXTSIZE" 2.5d0))
+                                                 (if (consp value) (copy-list value) value)))))
+            (only-bricscad (absent *bricscad-filled-in-groups*)))
+        (when only-bricscad
+          (clautolisp.autolisp-runtime:report-vendor-divergence
+           "entity-group" nil (format nil "for ~A ~A without the point ~D"
+                                      (if (find (char type 0) "AEIO" :test #'char-equal) "an" "a")
+                                      type (car (first only-bricscad)))
+           "nil, nothing made" "the point is (0 0 0)")
+          (when (%bricscad-p)
+            (setf filled (append filled (loop for (code . value) in only-bricscad
+                                              collect (cons code (copy-list value)))))))
+        (if (equalp type "LWPOLYLINE")
+            ;; before the vertices, of which 90 is always the number
+            (let ((at (or (position 10 data :key #'car) (length data)))
+                  (count (count 10 data :key #'car)))
+              (flet ((of-all-p (pair) (member (car pair) '(38 39))))
+                (append (loop for pair in (subseq data 0 at)
+                              collect (if (eql 90 (car pair)) (cons 90 count) pair))
+                        filled
+                        ;; the elevation and the thickness can be given after the vertices
+                        (remove-if-not #'of-all-p (nthcdr at data))
+                        (remove-if #'of-all-p (nthcdr at data)))))
+            (append data filled))))))
+
+(defun %with-multiline-style (host data)
+  "The groups DATA of an ENTMAKE: those of an MLINESTYLE with its lines from the highest to the
+lowest, and its name in capitals on AutoCAD; those of an MLINE with its style (2, 340) as the
+product writes it. Other DATA as it is. (probe-multiline-styles*.lsp)"
+  (let ((type (%data-type-string data)) (name (cdr (assoc 2 data))))
+    (cond
+      ((equalp type "MLINESTYLE")
+       (when (and (stringp name) (string/= name (string-upcase name)))
+         (clautolisp.autolisp-runtime:report-vendor-divergence
+          "entity-group" nil "for an MLINESTYLE a name in small letters"
+          "the name is written in capitals" "the name stays as given")
+         (unless (%bricscad-p)
+           (setf data (substitute (cons 2 (string-upcase name)) (assoc 2 data) data :count 1))))
+       (let* ((at (position 49 data :key #'car))
+              (elements '()))
+         (loop for pair in (and at (nthcdr at data))
+               do (if (eql 49 (car pair)) (push (list pair) elements) (push pair (first elements))))
+         (if (null at)
+             data
+             (append (subseq data 0 at)
+                     (mapcan #'reverse
+                             (stable-sort (nreverse elements) #'>
+                                          :key (lambda (element) (cdr (car (last element))))))))))
+      ((and (equalp type "MLINE") (stringp name) (not (%data-has-code-p data 340)))
+       (multiple-value-bind (handle own-name) (funcall '%mline-style host name)
+         (if handle
+             (loop for pair in data
+                   if (eql 2 (car pair)) collect (cons 2 own-name) and collect (cons 340 handle)
+                   else collect pair)
+             data)))
+      (t data))))
+
+;;; For entmake-objects.lisp.
+(defparameter *object-groups*
+  '(("DICTIONARY" "AcDbDictionary" (280 0 :none) (281 1 1))
+    ("DICTIONARYVAR" "DictionaryVariables" (280 0 0) (1 :none ""))
+    ("GROUP" "AcDbGroup" (300 "" "") (70 0 0) (71 1 1))
+    ("SCALE" "AcDbScale" (70 :needed 0) (300 :needed "") (140 :needed 1.0d0) (141 :needed 1.0d0)
+     (290 :needed 0))
+    ("SORTENTSTABLE" "AcDbSortentsTable")
+    ("IDBUFFER" "AcDbIdBuffer")
+    ("LAYER_INDEX" "AcDbIndex" (40 :needed 0.0d0) "AcDbLayerIndex")
+    ("LAYER_FILTER" "AcDbFilter" "AcDbLayerFilter")
+    ("RASTERVARIABLES" "AcDbRasterVariables" (90 0 0) (70 1 1) (71 1 1) (72 1 0))
+    ("WIPEOUTVARIABLES" "AcDbWipeoutVariables" (70 1 1))
+    ("IMAGEDEF" "AcDbRasterImageDef" (90 0 0) (1 "" "") (10 (1.0d0 1.0d0 0.0d0) (1.0d0 1.0d0 0.0d0))
+     (11 (1.0d0 1.0d0 0.0d0) (0.0d0 0.0d0 0.0d0)) (280 0 1) (281 0 0))
+    ("SUN" "AcDbSun" (90 :unknown 1) (290 :unknown 0) (63 :unknown 7) (421 :unknown 16777215)
+     (40 :unknown 1.0d0) (291 :unknown 1) (91 :unknown 2455826) (92 :unknown 54000000)
+     (292 :unknown 0) (70 :unknown 2) (71 :unknown 256) (280 :unknown 1))
+    ("DATATABLE" "AcDbDataTable" (70 :unknown 2) (90 :unknown 1) (91 :unknown 0) (1 :unknown "")
+     (92 :unknown 0) (2 :unknown ""))
+    ("VBA_PROJECT" "AcDbVbaProject" (90 :unknown 0))
+    ("MLINESTYLE" "AcDbMlineStyle" (2 :unknown "") (70 :unknown 0) (3 :unknown "")))
+  "(TYPE PART...), in the order of the products. A PART is a marker, or (CODE AUTOCAD BRICSCAD): what
+each product writes when the group CODE is not given, :NEEDED when it makes nothing then, :NONE when it
+writes nothing, :UNKNOWN when that was not measured (nothing is written).")
+
+(defparameter *entity-groups*
+  '(("SHAPE" "AcDbShape" (10 :needed :needed) (40 :needed :needed) (2 :needed :needed) (50 0.0d0 0.0d0)
+     (41 1.0d0 1.0d0) (51 0.0d0 0.0d0) (210 (0.0d0 0.0d0 1.0d0) (0.0d0 0.0d0 1.0d0)))
+    ("LIGHT" "AcDbLight" (90 :unknown 1) (1 :unknown "") (70 :unknown 3) (290 :unknown 1)
+     (63 :unknown 7) (421 :unknown 16777215) (291 :unknown 0) (40 :unknown 1.0d0)
+     (10 :unknown (0.0d0 0.0d0 0.0d0)) (11 :unknown (1.0d0 1.0d0 1.0d0)) (72 :unknown 0)
+     (292 :unknown 0) (41 :unknown 1.0d0) (42 :unknown 10.0d0) (50 :unknown #.(/ pi 4))
+     (51 :unknown #.(* 50 (/ pi 180))) (293 :unknown 1) (73 :unknown 0) (91 :unknown 256)
+     (280 :unknown 1))
+    ("OLE2FRAME" "AcDbOle2Frame" (70 :unknown 2) (3 :unknown "") (10 :unknown (0.0d0 0.0d0 0.0d0))
+     (11 :unknown (0.0d0 0.0d0 0.0d0)) (71 :unknown 0) (72 :unknown 0) (73 :unknown 1))
+    ("VIEWPORT" "AcDbViewport" (10 :unknown (0.0d0 0.0d0 0.0d0)) (40 :unknown 0.0d0)
+     (41 :unknown 0.0d0) (68 :unknown 0) (69 :unknown -1) (12 :unknown (0.0d0 0.0d0 0.0d0))
+     (13 :unknown (0.0d0 0.0d0 0.0d0)) (14 :unknown (10.0d0 10.0d0 0.0d0))
+     (15 :unknown (10.0d0 10.0d0 0.0d0)) (16 :unknown (0.0d0 0.0d0 1.0d0))
+     (17 :unknown (0.0d0 0.0d0 0.0d0)) (42 :unknown 50.0d0) (43 :unknown 0.0d0) (44 :unknown 0.0d0)
+     (45 :unknown -1.0d0) (50 :unknown 0.0d0) (51 :unknown 0.0d0) (72 :unknown 100)
+     (90 :unknown 557152) (1 :unknown "") (281 :unknown 0) (71 :unknown 1) (74 :unknown 0)
+     (110 :unknown (0.0d0 0.0d0 0.0d0)) (111 :unknown (1.0d0 0.0d0 0.0d0))
+     (112 :unknown (0.0d0 1.0d0 0.0d0)) (79 :unknown 0) (146 :unknown 0.0d0) (170 :unknown 0)
+     (61 :unknown 5) (292 :unknown 0) (282 :unknown 1) (141 :unknown 0.0d0) (142 :unknown 0.0d0)
+     (63 :unknown 256)))
+  "As *OBJECT-GROUPS*, for entities.")
+
+(defun %object-data-p (data)
+  "Whether DATA are those of an object of the dictionaries, not of an entity."
+  (let* ((type (%data-type-string data)) (family (and type (clautolisp.drawing:find-entity-family type))))
+    (if family
+        (not (clautolisp.drawing:entity-family-graphical-p family))
+        (and (or (assoc type *object-groups* :test #'equalp)
+                 (member type clautolisp.drawing::*object-type-names* :test #'equalp))
+             t))))
+
+(defun %layered-type-p (type)
+  "Whether ENTMAKE puts an entity of the TYPE on the current layer when the data have no group 8."
+  (let ((family (and type (clautolisp.drawing:find-entity-family type))))
+    (if family
+        (and (clautolisp.drawing:entity-family-graphical-p family)
+             (not (clautolisp.drawing:entity-family-subentity-p family)))
+        (and (member type '("DIMENSION" "LEADER" "MULTILEADER" "TOLERANCE" "HATCH" "MLINE" "SHAPE" "ARC_DIMENSION" "ACAD_TABLE"
+                            "LARGE_RADIAL_DIMENSION" "WIPEOUT" "IMAGE" "MPOLYGON" "VIEWPORT" "LIGHT"
+                            "OLE2FRAME" "CAMERA" "SECTIONOBJECT" "HELIX" "MESH" "3DSOLID" "REGION"
+                            "BODY" "SURFACE" "PLANESURFACE" "EXTRUDEDSURFACE" "LOFTEDSURFACE"
+                            "REVOLVEDSURFACE" "SWEPTSURFACE" "NURBSURFACE")
+                     :test #'equalp)
+             t))))
+
+(defparameter *types-with-single-groups* '("LINE" "CIRCLE" "ARC" "POINT" "TEXT" "MTEXT")
+  "The types none of whose groups but 100, 102 and 330, and those of the contents and the columns of an MTEXT, is there
+more than once.")
+
+(defun %with-groups-once (pure)
+  "PURE, of one of these types, with each group once: where it is first, with the value given last, as the products make
+it (BricsCAD V26, 2026-12-25: probes/sunset/probe-line-spacing-and-groups-twice.lsp)."
+  (if (not (member (%data-type-string pure) *types-with-single-groups* :test #'equalp))
+      pure
+      (let ((seen '()) (depth 0)
+            (several (if (equalp "MTEXT" (%data-type-string pure)) '(1 3 48 49 50 75 76 78 79 100 102 330 360) '(100 102 330 360))))
+        (loop for pair in pure
+              for code = (and (consp pair) (car pair))
+              do (when (eql code 102) (setf depth (if (equal (cdr pair) "}") 0 1)))
+              if (or (not (integerp code)) (plusp depth) (member code several) (<= 1000 code)) collect pair
+              else unless (member code seen)
+                     collect (progn (push code seen) (cons code (%last-group code pure)))))))
+
+(defun %with-one-content (pure)
+  "PURE, of an MTEXT with several groups 1, with one that has all their strings, as the three products make it
+(2026-12-25: probes/sunset/probe-line-spacing-and-groups-twice.lsp)."
+  (flet ((content-p (pair) (and (consp pair) (eql 1 (car pair)) (stringp (cdr pair)))))
+    (if (and (equalp "MTEXT" (%data-type-string pure)) (< 1 (count-if #'content-p pure)))
+        (let ((whole (apply #'concatenate 'string (mapcar #'cdr (remove-if-not #'content-p pure)))) (done nil))
+          (loop for pair in pure
+                if (not (content-p pair)) collect pair
+                else unless done collect (progn (setf done t) (cons 1 whole))))
+        pure)))
 
 (defun %host-add-entity (host data operator-name &optional owner)
   "Shared worker for HOST-ENTMAKE / HOST-ENTMAKEX. Validate + normalise
@@ -1418,8 +2475,13 @@ and bricscad additionally warn."
   (when (member operator-name '(entmake entmakex))
     (%vet-pointer-groups data operator-name))
   (setf clautolisp.autolisp-runtime:*entmake-failure-reason* nil)
-  (let* ((pure (%normalise-entmade-arc-angles
-                (al-data->pure data operator-name host) operator-name))
+  (let* ((pure (%normalise-text-alignment
+                (%normalise-entmade-arc-angles
+                 (let ((pure (al-data->pure data operator-name host)))
+                   (cond ((not (member operator-name '(entmake entmakex))) pure)
+                         ((member (%data-type-string pure) '("ATTDEF" "ATTRIB") :test #'equalp) (funcall '%entmade-attribute pure))
+                         (t (%with-one-content (%with-groups-once pure)))))
+                 operator-name)))
          (drawing (cador-active-drawing host))
          (missing-markers (clautolisp.drawing:entity-dxf-missing-markers pure)))
     ;; An INSERT referencing an undefined block is rejected by both vendors
@@ -1427,52 +2489,100 @@ and bricscad additionally warn."
     ;; validated here — the command-engine INSERT stand-in stays permissive.
     (when (and (member operator-name '(entmake entmakex))
                (%invalid-insert-p host pure))
-      (multiple-value-bind (action warn-p)
-          (%invalid-insert-policy
-           (clautolisp.autolisp-runtime:current-evaluation-dialect-name))
-        (when warn-p
-          (emit-entmakex-invalid-insert-warning (%pure-group-string pure 2)))
-        (when (eq action :reject)
+      (when (eq :reject (%invalid-insert-action
+                         (clautolisp.autolisp-runtime:current-evaluation-dialect-name)))
+        (return-from %host-add-entity (values nil nil)))
+      (emit-entmakex-invalid-insert-warning operator-name (%pure-group-string pure 2)))
+    (when (member operator-name '(entmake entmakex))
+      (setf pure (%normalise-mtext-direction
+                  host (%with-multiline-style host (%with-filled-in-groups host pure))))
+      (setf pure (or (%with-polyline-run host pure)
+                     (return-from %host-add-entity (values nil nil))))
+      (when (equalp (%data-type-string pure) "SPLINE")
+        (setf pure (or (funcall '%as-made-spline pure)
+                       (return-from %host-add-entity (values nil nil)))))
+      ;; the groups of an object are not those all entities have
+      (let ((refusal (and (not (%object-data-p pure)) (%group-refusal host pure))))
+        (when refusal
+          (setf clautolisp.autolisp-runtime:*entmake-failure-reason* refusal)
           (return-from %host-add-entity (values nil nil)))))
+    ;; AutoCAD 2022 refuses an XRECORD whose data has an AcDbEntity marker;
+    ;; BricsCAD V25 / V27 take it (measured 2026-12-22).
+    (when (and (equalp (%data-type-string pure) "XRECORD")
+               (find-if (lambda (pair)
+                          (and (consp pair) (eql (car pair) 100)
+                               (equalp (cdr pair) "AcDbEntity")))
+                        pure)
+               (progn
+                 (clautolisp.autolisp-runtime:report-vendor-divergence
+                  "entity-group" nil "for an XRECORD the marker AcDbEntity"
+                  "nil, nothing made" "accepted")
+                 (eq (%current-product) :autocad)))
+      (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 1206)
+      (return-from %host-add-entity (values nil nil)))
     (when missing-markers
-      (multiple-value-bind (action warn-p)
-          (%resolved-divergence-policy
-           (clautolisp.autolisp-runtime:current-evaluation-dialect-name))
-        (when warn-p
-          (emit-entmake-marker-divergence-warning (%data-type-string pure)
-                                                  missing-markers))
+      (let ((action (%resolved-divergence-action
+                     (clautolisp.autolisp-runtime:current-evaluation-dialect-name))))
+        (emit-entmake-marker-divergence-warning operator-name (%data-type-string pure)
+                                                missing-markers action)
         (when (eq action :normative)
+          ;; ERRNO 1206, "no such class" (AutoCAD 2022, 2026-12-22)
+          (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 1206)
           (return-from %host-add-entity (values nil nil)))))
+    (when (and (member operator-name '(entmake entmakex)) (not (%data-has-code-p pure 8))
+               (%layered-type-p (%data-type-string pure)))
+      (setf pure (append pure (list (cons 8 (%current-layer-name host))))))
+    (let ((takes (funcall '%takes-current-properties host operator-name pure)))
+      (when takes
+        (setf pure (funcall '%with-current-properties host pure takes))))
+    (when (member operator-name '(entmake entmakex))
+      ;; both products: a DIMENSION needs its type, an MLINE its style
+      (let ((needed (cdr (assoc (%data-type-string pure) '(("DIMENSION" . 70) ("MLINE" . 2))
+                                :test #'equalp))))
+        (when (and needed (not (%data-has-code-p pure needed)))
+          (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :missing-group)
+          (return-from %host-add-entity (values nil nil))))
+      (setf pure (or (%with-annotation-groups host pure)
+                     (return-from %host-add-entity (values nil nil)))))
     (multiple-value-bind (normalised reason failure)
-        (clautolisp.drawing:validate-entity-dxf pure)
+        (clautolisp.drawing:validate-entity-dxf (%with-header-widths host pure))
       (declare (ignore reason))
       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* failure)
       (when (and normalised (eq (%current-product) :bricscad))
         (setf normalised (%bricscad-xrecord-drop-explicit-280 pure normalised)))
       (if (null normalised)
           (values nil nil)
-          (let* ((owned (%link-subentity-owner host normalised))
+          (let* ((owned (%link-subentity-owner
+                         host (if (%object-data-p normalised) normalised (%without-space-groups normalised))))
                  (entity (handler-case
                              (clautolisp.drawing:add-entity
                               drawing owned
-                              ;; OWNER (InsertBlock's target space), or the
-                              ;; block whose entmake definition run is open, or
-                              ;; the current space (a paper layout under PSPACE)
-                              ;; — NIL = model space.
+                              ;; OWNER (InsertBlock's target space), or
+                              ;; the block whose entmake definition run
+                              ;; is open — NIL = model space.
                               :block (or owner
                                          (car (cador-open-block-definition
                                                host))
-                                         (%current-space-block host)))
+                                         (%new-entity-block host normalised operator-name)))
                            (clautolisp.drawing:drawing-error () nil))))
             (if (null entity)
                 (values nil nil)
-                (let ((ename (handle->ename host (entity-handle-id entity)))
-                      (document (current-document)))
+                (let ((ename (handle->ename host (entity-handle-id entity))))
+                  (when (and (member operator-name '(entmake entmakex))
+                             (%current-product) (not (%object-data-p normalised)))
+                    (%ensure-entity-layer host normalised))
                   (%update-open-complex host entity normalised)
-                  (clautolisp.autolisp-runtime:signal-document-event
-                   document :acdb :vlr-objectappended (list ename))
-                  (clautolisp.autolisp-runtime:signal-document-event
-                   document :acdb :vlr-objectreappended (list ename))
+                  (when (and (member operator-name '(entmake entmakex)) (%bricscad-p)
+                             (equalp "IMAGE" (%data-type-string normalised)))
+                    (funcall '%note-copied-image host entity))
+                  ;; AutoCAD makes the settings with the first one, BricsCAD does not (probe-bare-objects.lsp)
+                  (when (and (member operator-name '(entmake entmakex)) (eq (%current-product) :autocad)
+                             (member (entity-handle-kind entity) '(:wipeout :image)))
+                    (funcall '%ensure-raster-variables host (entity-handle-kind entity)))
+                  (when (and (member operator-name '(entmake entmakex)) (not (%object-data-p normalised)))
+                    (%note-given-groups host entity data))
+                  (funcall '%take-new-text host entity operator-name)
+                  (%signal-entity-appended entity)
                   (values entity ename))))))))
 
 ;;; --- Complex-entity ownership (330 owner of subentities) --------
@@ -1503,6 +2613,19 @@ augmented data."
              (not (%data-has-code-p normalised 330)))
         (append normalised (list (cons 330 open)))
         normalised)))
+
+(defun %with-header-widths (host data)
+  "The groups DATA; AutoCAD gives a VERTEX without widths those of its 2D POLYLINE
+(probe-pedit-curves-2.lsp)."
+  (let* ((open (and (not (%bricscad-p)) (equalp "VERTEX" (%data-type-string data))
+                    (cador-open-complex-handle host)))
+         (header (and open (cador-find-entity-by-handle host open))))
+    (if (and header (not (logtest (+ 8 16 64) (or (%entity-group-value header 70) 0))))
+        (append data (loop for code in '(40 41)
+                           for width = (%entity-group-value header code)
+                           when (and width (/= 0 width) (not (%data-has-code-p data code)))
+                             collect (cons code width)))
+        data)))
 
 (defun %update-open-complex (host entity normalised)
   "Update the host's open-complex run state after ENTITY was created
@@ -1542,19 +2665,31 @@ value) when the header names no block. A definition left open by an
 interrupted factory (an error between BLOCK and ENDBLK, swallowed by
 the caller's *error*) is ABANDONED — its collected entities stay
 orphaned under the abandoned name, never registered — so one failed
-factory cannot silently break every later one. SPEC-UNCERTAIN: the
-vendors' recovery from an abandoned entmake block sequence is not
-probed (deferred-spec-research.issue)."
+factory cannot silently break every later one. Under the vendor dialects the
+new BLOCK is refused too, as on AutoCAD 2022 and BricsCAD V27: both
+definitions are lost, and the next entities go to the drawing. An invalid
+name is refused there. (probe-block-definition-errors.lsp, 2026-12-22;
+AutoCAD also opens a definition without a 2, which its ENDBLK then refuses,
+ERRNO 43: not done.)"
   (let ((name (%data-group-value pure 2))
         (flags (or (%data-group-value pure 70) 0)))
     (when (cador-open-block-definition host)
-      (setf (cador-open-block-definition host) nil))
+      (setf (cador-open-block-definition host) nil)
+      (when (%current-product)
+        (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :nested-block)
+        (return-from %entmake-open-block nil)))
     (cond
-      ((not (and (stringp name) (plusp (length name)))) nil)
+      ((not (and (stringp name) (plusp (length name))))
+       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :no-block-name)
+       nil)
+      ((and (%current-product) (%refused-record-name-p name))
+       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :invalid-block-name)
+       nil)
       (t
        (when (and (integerp flags) (logbitp 0 flags)
                   (string-equal name "*U"))
-         (setf name (%allocate-anonymous-block-name host)))
+         (setf name (%allocate-anonymous-block-name host)
+               pure (substitute-if (cons 2 name) (lambda (pair) (and (consp pair) (eql 2 (car pair)))) pure)))
        ;; Redefinition: the new run replaces the old definition — its
        ;; previous contents are erased now, so the entities entmade
        ;; before the ENDBLK are the whole new content.
@@ -1599,6 +2734,8 @@ Registers it in the :block-record table and the drawing's block
 registry, and returns the block's name (the vendor contract); NIL when
 no definition is open."
   (let ((open (cador-open-block-definition host)))
+    (unless open
+      (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :no-open-block))
     (and open
          (let ((name (first open))
                (header (second open)))
@@ -1608,86 +2745,340 @@ no definition is open."
            (setf (cador-open-block-definition host) nil)
            (clautolisp.autolisp-runtime:make-autolisp-string name)))))
 
-;;; --- Symbol-table record creation through ENTMAKE ----------------
-;;;
-;;; entmake-symbol-table-records: entmake of a group-0 type that names a
-;;; creatable symbol table (LAYER, LTYPE, STYLE, VIEW, UCS, VPORT,
-;;; DIMSTYLE) and carries the (100 . "AcDbSymbolTableRecord") subclass
-;;; marker adds a ROW to that table, keyed by its group-2 name -- exactly
-;;; as AutoCAD and BricsCAD do (both products add the row; a vendor-agreed
-;;; behaviour, chapter 25 case 0). TBLSEARCH / TBLNEXT / TBLOBJNAME then
-;;; find it and an entity created on it resolves. Before this, such a form
-;;; fell through to %HOST-ADD-ENTITY and was stored as an ordinary object,
-;;; so TBLSEARCH did not find it. BLOCK_RECORD rows are created through the
-;;; BLOCK / ENDBLK definition path above, and APPID rows through REGAPP;
-;;; neither is taken here. A re-entmade name overwrites its row, as
-;;; CADOR-ADD-TABLE-RECORD and block redefinition do.
+(defparameter *entmake-table-record-kinds*
+  ;; The symbol tables ENTMAKE / ENTMAKEX add a record to. BLOCK_RECORD is
+  ;; not one: a block is defined by the BLOCK ... ENDBLK run above.
+  '(("LAYER" . :layer) ("LTYPE" . :ltype) ("STYLE" . :style)
+    ("VPORT" . :vport) ("DIMSTYLE" . :dimstyle) ("UCS" . :ucs)
+    ("VIEW" . :view) ("APPID" . :appid)))
 
-(defun %pure-has-symbol-table-record-marker-p (pure)
-  "T when PURE carries a (100 . \"AcDbSymbolTableRecord\") subclass marker --
-the discriminator that a (0 . <table>) entmake means a table ROW, not an
-ordinary object."
-  (dolist (pair pure nil)
-    (when (and (consp pair)
-               (eql (%group-code-integer (car pair)) 100)
-               (stringp (cdr pair))
-               (string-equal (cdr pair) "AcDbSymbolTableRecord"))
-      (return t))))
+(defun %entmake-table-record-kind (pure)
+  "The table kind PURE adds a record to -- its type names a symbol table --
+or NIL (an ordinary entity). The subclass markers of the references'
+examples are not needed: BricsCAD V25 / V27 add ((0 . \"LAYER\") (2 . NAME)
+...) to the layer table without them (sr-probe.lsp section F, 2026-12-14)."
+  (cdr (assoc (%data-type-string pure) *entmake-table-record-kinds*
+              :test #'equalp)))
 
-(defun %entmake-table-record-kind (type pure)
-  "The symbol-table KIND an entmake of a (0 . TYPE) record targets -- when
-TYPE names a creatable symbol table and PURE carries the
-AcDbSymbolTableRecord marker -- or NIL. BLOCK_RECORD and APPID are owned by
-the BLOCK/ENDBLK and REGAPP paths and are not created here."
-  (and type
-       (%pure-has-symbol-table-record-marker-p pure)
-       (let ((entry (find type *symbol-tables* :key #'third :test #'string-equal)))
-         (and entry
-              (not (member (first entry) '(:block-record :appid)))
-              (first entry)))))
+(defparameter *entmake-table-record-defaults*
+  '((:layer (70 . 0) (62 . 7) (6 . "Continuous"))
+    (:ltype (70 . 0) (3 . "") (72 . 65) (73 . 0) (40 . 0d0))
+    (:style (70 . 0) (40 . 0.2d0) (41 . 1d0) (50 . 0d0) (71 . 0) (42 . 2.5d0)
+            (3 . "") (4 . ""))
+    (:ucs (70 . 0) (10 0d0 0d0 0d0) (11 1d0 0d0 0d0) (12 0d0 1d0 0d0) (79 . 0)
+          (146 . 0d0))
+    (:view (70 . 0) (40 . 1d0) (10 0d0 0d0) (41 . 1d0) (11 0d0 0d0 1d0)
+           (12 0d0 0d0 0d0) (42 . 50d0) (43 . 0d0) (44 . 0d0) (50 . 0d0) (71 . 0)
+           (72 . 0))
+    ;; not the *Active view: fixed values (tr2-probe, the *Active at 344,148
+    ;; / 297); :VPORT-ASPECT, the 41 that makes 40 x 41 = 17.7567...
+    (:vport (70 . 0) (10 0d0 0d0) (11 1d0 1d0) (12 10.4299065420561d0 4.5d0)
+            (13 0d0 0d0) (14 0.5d0 0.5d0) (15 0.5d0 0.5d0) (16 0d0 0d0 1d0)
+            (17 0d0 0d0 0d0) (40 . 9d0) (41 . :vport-aspect) (42 . 50d0) (43 . 0d0)
+            (44 . 0d0) (50 . 0d0) (51 . 0d0) (71 . 0) (72 . 100) (73 . 1) (74 . 3)
+            (75 . 0) (76 . 0) (77 . 0) (78 . 0) (65 . 1) (110 0d0 0d0 0d0)
+            (111 1d0 0d0 0d0) (112 0d0 1d0 0d0) (79 . 0) (146 . 0d0))
+    (:dimstyle (70 . 0) (3 . "") (4 . "") (6 . "") (7 . "")
+               (40 . 1d0) (41 . 0.18d0) (42 . 0.0625d0) (43 . 0.38d0)
+               (44 . 0.18d0) (45 . 0d0) (46 . 0d0) (47 . 0d0) (48 . 0d0)
+               (140 . 0.18d0) (141 . 0.09d0) (142 . 0d0) (143 . 25.4d0)
+               (144 . 1d0) (145 . 0d0) (146 . 1d0) (147 . 0.09d0)
+               (71 . 0) (72 . 0) (73 . 1) (74 . 1) (75 . 0) (76 . 0) (77 . 0)
+               (78 . 0) (170 . 0) (171 . 2) (172 . 0) (173 . 0) (174 . 0)
+               (175 . 0) (176 . 0) (177 . 0) (178 . 0) (270 . 2) (271 . 4)
+               (272 . 4) (273 . 2) (274 . 2) (275 . 0) (280 . 0) (281 . 0)
+               (282 . 0) (283 . 1) (284 . 0) (285 . 0) (286 . 0) (287 . 3)
+               (288 . 0))
+    (:appid (70 . 0)))
+  "The groups a new KIND record holds, in the products' order, each taken
+from the data when it has one: the TBLSEARCH view of a record ENTMAKE made
+of its name alone (BricsCAD V25.2 fr_FR == V27.1 en_US, Windows, tr-probe,
+2026-12-14; sr-probe.lsp section F for LAYER). The data's other groups
+follow. DIMSTYLE's TBLSEARCH also shows (5 . \"\") and (340), which are
+not stored (a 5 group is the record's handle): %TBLSEARCH-VIEW-GROUPS.")
 
-(defun %entmake-symbol-table-record (host pure kind)
-  "Add a KIND symbol-table record from entmake PURE data, keyed by its
-group-2 name, and return the stored record. NIL (a failed entmake) when the
-name group is absent or empty -- a row has no identity without it."
-  (let ((name (%pure-group-string pure 2)))
-    (if (or (null name) (zerop (length name)))
+(defparameter +autocad-table-record-markers+
+  '(("LAYER" . "AcDbLayerTableRecord") ("LTYPE" . "AcDbLinetypeTableRecord")
+    ("STYLE" . "AcDbTextStyleTableRecord") ("VPORT" . "AcDbViewportTableRecord")
+    ("DIMSTYLE" . "AcDbDimStyleTableRecord") ("UCS" . "AcDbUCSTableRecord")
+    ("VIEW" . "AcDbViewTableRecord") ("APPID" . "AcDbRegAppTableRecord")
+    ("BLOCK_RECORD" . "AcDbBlockTableRecord"))
+  "TYPE -> the subclass marker AutoCAD requires of a record ENTMAKE makes.")
+
+(defun %shape-style-p (pure)
+  "Whether the record PURE is the STYLE without a name that loads a shape file (70 has 1)."
+  (flet ((value (code) (cdr (assoc code pure :test #'group-code-equal-p))))
+    (and (equalp "STYLE" (%data-type-string pure)) (equal "" (value 2)) (stringp (value 3))
+         (logtest 1 (or (value 70) 0)))))
+
+(defun %refused-record-name-p (name)
+  "True when neither product's ENTMAKE takes NAME for a symbol-table record: it
+is empty, has one of <>/\\\":;?*|,=` or a space at either end. AutoCAD 2022
+takes a \"*\" in front, \"*A9\"; BricsCAD V25 / V27 do not -- but for a VPORT's
+\"*Active\". Measured 2026-12-22 (probe-catalogue-gaps-3.lsp and -4.lsp)."
+  (or (string= name "")
+      (char= #\Space (char name 0))
+      (char= #\Space (char name (1- (length name))))
+      (find-if (lambda (c) (find c "<>/\\\":;?*|,=`"))
+               name :start (if (char= #\* (char name 0)) 1 0))))
+
+(defun %autocad-table-record-refusal (host pure)
+  "Under the AutoCAD dialects: the ERRNO with which AutoCAD 2022 refuses the
+symbol-table record PURE describes, or NIL when it makes it (or PURE is no
+record, or the dialect not AutoCAD's). Measured 2026-12-21 (accoreconsole fr,
+trm-probe / trm2-probe / tr-probe), where BricsCAD takes far more:
+  - both subclass markers, AcDbSymbolTableRecord and the kind's, are
+    required: 1206 without either;
+  - its 2 and its 70 must follow them: 1052 otherwise (a name alone, a name
+    before the markers, no name);
+  - an empty name, one with a forbidden character or a space at either end:
+    1032 (1052 for a \"|\"); \"*A9\" is taken (2026-12-22);
+  - a name already in the table: 1095 -- but a VPORT may repeat one;
+  - a LAYER whose 6 names no linetype: 1173;
+  - a BLOCK_RECORD row is never made: 1047 (1052 without a name after the
+    markers)."
+  (let* ((type (%data-type-string pure))
+         (marker (and type (cdr (assoc type +autocad-table-record-markers+ :test #'equalp)))))
+    (when (and marker (eq (%current-product) :autocad))
+      (flet ((marker-at (name)
+               (position-if (lambda (p) (and (consp p) (eql 100 (%group-code-integer (car p)))
+                                             (equalp name (cdr p))))
+                            pure))
+             (after (code start)
+               (find-if (lambda (p) (and (consp p) (eql code (%group-code-integer (car p)))))
+                        pure :start (1+ start))))
+        (let ((generic (marker-at "AcDbSymbolTableRecord"))
+              (own (marker-at marker)))
+          (if (not (and generic own))
+              1206
+              (let* ((start (max generic own))
+                     (name-pair (after 2 start))
+                     (name (and name-pair (stringp (cdr name-pair)) (cdr name-pair)))
+                     (kind (cdr (assoc type *entmake-table-record-kinds* :test #'equalp))))
+                (cond
+                  ((and name (%refused-record-name-p name) (not (%shape-style-p pure)))
+                   (if (and (string/= name "") (not (%refused-record-name-p (remove #\| name))))
+                       1052
+                       1032))
+                  ((equalp type "BLOCK_RECORD") (if name 1047 1052))
+                  ((not (and name (after 70 start))) 1052)
+                  ((and (not (eq kind :vport)) (cador-find-table-record host kind name)) 1095)
+                  ((and (eq kind :layer)
+                        (let ((ltype (cdr (find-if (lambda (p) (and (consp p) (eql 6 (%group-code-integer (car p)))))
+                                                   pure))))
+                          (and (stringp ltype)
+                               (not (cador-find-table-record host :ltype ltype)))))
+                   1173)))))))))
+
+(defun %autocad-refuses-table-record-p (host pure)
+  "True -- the ENTMAKE refused, its ERRNO set as its reason -- when AutoCAD
+would refuse the record PURE describes (%AUTOCAD-TABLE-RECORD-REFUSAL)."
+  (let ((errno (%autocad-table-record-refusal host pure)))
+    (when errno
+      (setf clautolisp.autolisp-runtime:*entmake-failure-reason* errno)
+      t)))
+
+(defparameter +autocad-view-width+ 15.8893d0
+  "The 41 (width) of a VIEW record AutoCAD 2022 ENTMAKE makes, whatever its
+40: 9.0 x the *Active's 1.76548 aspect (trm-probe, trm2-probe, 2026-12-21).")
+
+(defun %autocad-table-record-defaults (host kind)
+  "KIND's defaults for a record AutoCAD 2022's ENTMAKE makes, where they are
+not BricsCAD's (trm-probe, 2026-12-21): a STYLE's 40 0.0; a VPORT's 12 the
+current VIEWCTR, 14 (1 1), 15 (0 0), 41 0.0, 74 1; a VIEW's 40 9.0, 10 the
+current VIEWCTR, 41 +AUTOCAD-VIEW-WIDTH+."
+  (let ((defaults (cdr (assoc kind *entmake-table-record-defaults*)))
+        (center (let ((pair (ignore-errors (vport-sysvar-pair host 12 "VIEWCTR"))))
+                  (if (and (consp pair) (consp (cdr pair)))
+                      (list (coerce (first (cdr pair)) 'double-float)
+                            (coerce (second (cdr pair)) 'double-float))
+                      (list 0d0 0d0)))))
+    (flet ((with (pairs)
+             (mapcar (lambda (d) (or (assoc (car d) pairs) d)) defaults)))
+      (case kind
+        (:style (with '((40 . 0d0))))
+        (:vport (with (list (cons 12 center) (list 14 1d0 1d0) (list 15 0d0 0d0)
+                            (cons 41 0d0) (cons 74 1))))
+        (:view (with (list (cons 40 9d0) (cons 10 center) (cons 41 +autocad-view-width+))))
+        (t defaults)))))
+
+(defparameter +vport-view-width+ 17.75675675565297d0
+  "The width (40 x 41) of a VPORT record ENTMAKE makes: 9.0 x 1.97297...,
+5.0 x 3.55135... (BricsCAD V25 / V27, tr2-probe, 2026-12-14).")
+
+(defun %entmake-table-record-data (host kind data)
+  "DATA ((0 . TYPE) (2 . NAME) GIVEN...) with the KIND record's defaults
+(*ENTMAKE-TABLE-RECORD-DEFAULTS*) in their order, a given group in place
+of its default, then the given groups that have no default."
+  (let ((head (subseq data 0 2))
+        (given (copy-list (nthcdr 2 data)))
+        (out '()))
+    (dolist (default (if (eq (%current-product) :autocad)
+                         (%autocad-table-record-defaults host kind)
+                         (cdr (assoc kind *entmake-table-record-defaults*))))
+      (let ((p (find-if (lambda (g) (and (consp g)
+                                          (group-code-equal-p (car g) (car default))))
+                        given)))
+        (cond (p (setf given (remove p given :test #'eq :count 1))
+                 (push p out))
+              ((eq (cdr default) :vport-aspect)
+               (let ((height (cdr (find 40 out :key (lambda (g) (and (consp g) (car g)))))))
+                 (push (cons 41 (if (and (realp height) (plusp height))
+                                    (/ +vport-view-width+ height)
+                                    1d0))
+                       out)))
+              (t (push (copy-tree default) out)))))
+    (append head (nreverse out) given)))
+(defun %entmake-table-record (host pure kind)
+  "Add the KIND record PURE describes to its symbol table, so TBLSEARCH,
+TBLNEXT and TBLOBJNAME find it (entmake-symbol-table-records.issue).
+Returns the new record, or NIL -- setting the ENTMAKE failure reason --
+when it has no name (group 2) or the table already has a record of that
+name. A table record is not an entity: ENTLAST does not move. The record
+keeps the groups given, without the subclass markers, handle, owner and
+102 groups, which the record's views rebuild."
+  (let ((name (cdr (find-if (lambda (pair)
+                              (and (consp pair) (group-code-equal-p (car pair) 2)))
+                            pure))))
+    (cond
+      ((%shape-style-p pure)
+       (let ((file (cdr (assoc 3 pure))))
+         (pushnew file (cador-shape-files host) :test #'equalp)
+         (let ((data (list* (cons 0 "STYLE") (cons 2 "")
+                            (remove-if (lambda (pair) (member (car pair) '(0 2 5 100 102 330))) pure))))
+           (cador-add-table-record
+            host (make-symbol-table-record
+                  :kind kind :name "" :data (%entmake-table-record-data host kind data))))))
+      ((or (not (and (stringp name) (plusp (length name))))
+           (and (eq (%current-product) :bricscad)
+                (or (%refused-record-name-p name)
+                    (and (char= #\* (char name 0)) (not (eq kind :vport))))))
+       ;; BricsCAD: ERRNO 1, but 0 for an APPID without its 2 (2026-12-22)
+       (setf clautolisp.autolisp-runtime:*entmake-failure-reason*
+             (if (and (eq kind :appid) (null name) (eq (%current-product) :bricscad))
+                 :missing-group
+                 :table-record-no-name))
+       nil)
+      ;; AutoCAD keeps a VPORT of a name already there; one record per name
+      ;; here: the first stays, as AutoCAD's TBLSEARCH finds it (trm2-probe)
+      ((and (eq kind :vport) (eq (%current-product) :autocad)
+            (cador-find-table-record host kind name)))
+      ((cador-find-table-record host kind name)
+       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :invalid-value)
+       nil)
+      ;; an APPID needs its flags: ((0 . "APPID") (2 . NAME)) is refused,
+      ;; ERRNO untouched (BricsCAD V25 / V27, tr-probe, 2026-12-14)
+      ((and (eq kind :appid)
+            (not (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) 70)))
+                          pure)))
+       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :missing-group)
+       nil)
+      (t
+       (let ((data (cons (cons 0 (string-upcase (%data-type-string pure)))
+                         (cons (cons 2 name)
+                               (remove-if (lambda (pair)
+                                            (or (not (consp pair))
+                                                (member (car pair) '(-1 0 2 5 100 102 330)
+                                                        :test #'group-code-equal-p)))
+                                          pure)))))
+         (cador-add-table-record
+          host (make-symbol-table-record
+                :kind kind :name name
+                :data (%entmake-table-record-data host kind data))))))))
+
+(defun %entmake-block-record-row-p (host pure)
+  "True -- the ENTMAKE refused, its reason set -- when PURE is a bare
+BLOCK_RECORD row: the products define a block by BLOCK ... ENDBLK only.
+BricsCAD V25 / V27 refuse ((0 . \"BLOCK_RECORD\") (2 . NAME) ...), ERRNO 510
+when it has a 70, untouched otherwise (tr-probe, 2026-12-14) or when it has
+its subclass markers (2026-12-22)."
+  (declare (ignore host))
+  (when (equalp "BLOCK_RECORD" (%data-type-string pure))
+    (setf clautolisp.autolisp-runtime:*entmake-failure-reason*
+          (if (and (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) 70)))
+                            pure)
+                   (not (%marked-p pure "AcDbBlockTableRecord")))
+              :block-record-row
+              :missing-group))
+    t))
+
+(defmethod host-entmake :around ((host cador) data)
+  "An entity refused inside a block definition loses the definition: ENDBLK is
+then nil, ERRNO 46, on AutoCAD 2022 and BricsCAD V27 (2026-12-22)."
+  (declare (ignore data))
+  (let ((open (cador-open-block-definition host)))
+    (or (call-next-method)
         (progn
-          (setf clautolisp.autolisp-runtime:*entmake-failure-reason*
-                :missing-table-record-name)
-          nil)
-        (cador-add-table-record
-         host (make-symbol-table-record :kind kind :name name
-                                        :data (copy-list pure))))))
-
-(defun %table-record-al-view (host record)
-  "The entget-style view of a freshly entmade symbol-table RECORD: the
-(-1 . ename) head over its wrapped data."
-  (cons (cons -1 (handle->ename host (symbol-table-record-id record)))
-        (table-record-al-view+extras host record)))
+          (when (and open (%current-product)
+                     (eq open (cador-open-block-definition host)))
+            (setf (cador-open-block-definition host) nil))
+          nil))))
 
 (defmethod host-entmake ((host cador) data)
   ;; ENTMAKE returns the entget-style view (the (-1 . ename) head +
   ;; wrapped data) on success, nil on failure. The AutoLISP builtin
   ;; layer decides what the user ultimately sees (see BUILTIN-ENTMAKE).
   ;; BLOCK / ENDBLK are the block-definition pseudo-entities, not
-  ;; database entities — see above. A symbol-table record (a (0 . <table>)
-  ;; type with the AcDbSymbolTableRecord marker) adds a table row.
+  ;; database entities — see above.
   (let* ((pure (al-data->pure data 'entmake host))
-         (type (%data-type-string pure))
-         (table-kind (%entmake-table-record-kind type pure)))
+         (type (%data-type-string pure)))
     (cond
       ((and type (string-equal type "BLOCK"))
        (%entmake-open-block host pure))
       ((and type (string-equal type "ENDBLK"))
        (%entmake-close-block host))
-      (table-kind
-       (let ((record (%entmake-symbol-table-record host pure table-kind)))
-         (and record (%table-record-al-view host record))))
+      ((%autocad-refuses-table-record-p host pure) nil)
+      ((%entmake-block-record-row-p host pure) nil)
+      ((%entmake-table-record-kind pure)
+       (let ((record (%entmake-table-record host pure (%entmake-table-record-kind pure))))
+         (and record (table-record-al-view+extras host record))))
       (t
        (multiple-value-bind (entity ename) (%host-add-entity host data 'entmake)
          (declare (ignore ename))
+         (when entity (%note-new-group host entity))
          (and entity (entity->al-view host entity)))))))
+
+(defun %note-given-groups (host entity data)
+  "ENTITY is made from DATA, that may list groups in its {ACAD_REACTORS: BricsCAD keeps them there, although the entity is
+in none of them, AutoCAD does not (probe-group-reactors.lsp)."
+  (let ((groups
+          (loop with inside = nil
+                for pair in data
+                until (%subclass-marker-p pair)
+                if (%reactor-group-start-p pair)
+                  do (setf inside (equalp "{ACAD_REACTORS" (al->pure-value (cdr pair))))
+                else if (%reactor-group-end-p pair)
+                  do (setf inside nil)
+                else if (and inside (consp pair) (group-code-equal-p (car pair) 330))
+                  append (let* ((handle (al->pure-value (cdr pair)))
+                                (group (and (stringp handle)
+                                            (safe-find-entity (cador-active-drawing host) handle))))
+                           (when (and group (eq :group (entity-handle-kind group))) (list handle))))))
+    (when groups
+      (funcall '%report-entity-group (%data-type-string (entity-handle-data entity)) "the groups of another entity as reactors"
+               "the new entity has no reactors" "it has them, without being in the groups")
+      (when (%bricscad-p) (funcall '%put-reactors entity groups)))))
+
+(defun %note-new-group (host entity)
+  "The entities of ENTITY, when it is a group, have it among their reactors."
+  (when (eq :group (entity-handle-kind entity))
+    (funcall '%note-group-members host (entity-handle-id entity) '() (funcall '%members-of-group (entity-handle-data entity))))
+  (when (eq :hatch (entity-handle-kind entity))
+    (funcall '%report-entity-group "HATCH" "an associative hatch" "it is not among the reactors of its objects"
+             "it is among them")
+    (when (%bricscad-p) (funcall '%associate host entity))))
+
+(defmethod host-entmakex :around ((host cador) data)
+  "An entity refused inside a block definition loses the definition: ENDBLK is
+then nil, ERRNO 46, on AutoCAD 2022 and BricsCAD V27 (2026-12-22)."
+  (declare (ignore data))
+  (let ((open (cador-open-block-definition host)))
+    (or (call-next-method)
+        (progn
+          (when (and open (%current-product)
+                     (eq open (cador-open-block-definition host)))
+            (setf (cador-open-block-definition host) nil))
+          nil))))
 
 (defmethod host-entmakex ((host cador) data)
   ;; ENTMAKEX's distinguishing contract: return the new entity's ENAME
@@ -1705,8 +3096,7 @@ name group is absent or empty -- a row has no identity without it."
   ;; This used to refuse both (nil), so no block was ever defined and the
   ;; members landed in model space.
   (let* ((pure (al-data->pure data 'entmakex host))
-         (type (%data-type-string pure))
-         (table-kind (%entmake-table-record-kind type pure)))
+         (type (%data-type-string pure)))
     (cond
       ((and type (string-equal type "BLOCK"))
        (and (%entmake-open-block host pure)
@@ -1714,14 +3104,14 @@ name group is absent or empty -- a row has no identity without it."
       ((and type (string-equal type "ENDBLK"))
        (let ((name (%entmake-close-block host)))
          (and name (%bricscad-dialect-for-entmakex-p) name)))
-      (table-kind
-       ;; ENTMAKEX returns the new record's ENAME (feedable to
-       ;; entget/tblobjname), as it does for ordinary entities.
-       (let ((record (%entmake-symbol-table-record host pure table-kind)))
-         (and record (handle->ename host (symbol-table-record-id record)))))
+      ((%autocad-refuses-table-record-p host pure) nil)
+      ((%entmake-block-record-row-p host pure) nil)
+      ((%entmake-table-record-kind pure)
+       (let ((record (%entmake-table-record host pure (%entmake-table-record-kind pure))))
+         (and record (table-record->ename host record))))
       (t
        (multiple-value-bind (entity ename) (%host-add-entity host data 'entmakex)
-         (declare (ignore entity))
+         (when entity (%note-new-group host entity))
          ename)))))
 
 (defun %bricscad-dialect-for-entmakex-p ()
@@ -1738,42 +3128,55 @@ name group is absent or empty -- a row has no identity without it."
 ;;; entmod"); BricsCAD documents and applies the opposite. The
 ;;; autolisp-spec resolves this divergence in AutoCAD's favour (no-op is
 ;;; normative; BricsCAD's application is not condoned), so it is gated
-;;; exactly like D1 via %RESOLVED-DIVERGENCE-POLICY: normative dialects
-;;; (autocad, clautolisp, strict) no-op; deviant/lenient (bricscad, lax)
-;;; apply; strict and bricscad warn.
+;;; exactly like D1 via %RESOLVED-DIVERGENCE-ACTION: normative dialects
+;;; (autocad, clautolisp) no-op; deviant/lenient (bricscad, lax) apply;
+;;; strict signals.
 
-(defun %entmod-target-viewport-p (host handle)
-  "True iff HANDLE names a live VIEWPORT entity. Autodesk documents that
-viewport entities cannot be modified with entmod (autolisp-spec ENTMOD
-Notes); clautolisp models the restriction as a no-op returning nil in every
-dialect (the restriction is longstanding and both products enforce it, so it
-is treated as common, not a divergence)."
-  (let* ((entity (safe-find-entity (cador-active-drawing host) handle))
-         (type   (and entity (%data-type-string (entity-handle-data entity)))))
-    (and type (string-equal type "VIEWPORT"))))
+(defun %entmod-object-groups (entity pure)
+  "The groups of the object ENTITY, no entity, once ENTMOD gave it PURE, but for its XData. What is before its first
+marker stays, its owner too. The data of an XRECORD come behind those it has on AutoCAD and in place of them on
+BricsCAD (probe-entmod-objects.lsp)."
+  (flet ((code-p (code) (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code)))))
+    (let* ((old (remove-if (code-p -3) (entity-handle-data entity)))
+           (new (remove-if (code-p -3) pure))
+           (body (member-if (code-p 100) old)) (given (member-if (code-p 100) new)))
+      (flet ((after-the-head (groups) (append (ldiff old body) groups)))
+        (cond
+          ((null body) (or new old))
+          ((not (equalp "XRECORD" (%data-type-string old)))
+           (if given
+               (after-the-head
+                ;; the entries of a dictionary that owns them are 360, on AutoCAD
+                (if (and (equalp "DICTIONARY" (%data-type-string old)) (eq :autocad (%current-product)))
+                    (let ((code (if (eql 1 (cdr (find-if (code-p 280) given))) 360 350)))
+                      (loop for pair in given
+                            collect (if (and (consp pair) (member (car pair) '(350 360))) (cons code (cdr pair)) pair)))
+                    given))
+               ;; without a marker: the groups that are there once
+               (after-the-head (loop for pair in body
+                                     for changed = (and (consp pair) (not (eql 100 (car pair)))
+                                                        (= 1 (count-if (code-p (car pair)) body))
+                                                        (find-if (code-p (car pair)) new :from-end t))
+                                     collect (or changed pair)))))
+          (t
+           ;; 280, the flag of the cloning, is before the data
+           (labels ((flag (groups) (and (funcall (code-p 280) (second groups)) (second groups)))
+                    (data (groups) (if (flag groups) (cddr groups) (rest groups))))
+             (let ((appends (eq :normative (%resolved-divergence-action
+                                            (clautolisp.autolisp-runtime:current-evaluation-dialect-name)))))
+               (when (data body)
+                 (clautolisp.autolisp-runtime:report-dialect-warning
+                  "entmod-nongraphical"
+                  (list (if appends "adds them" "puts them in place of those"))
+                  :operator "ENTMOD"))
+               (let ((flag (or (flag given) (and appends (flag body)) (cons 280 1))))
+                 (after-the-head
+                  (append (list (first body))
+                          ;; BricsCAD has no 0 there
+                          (unless (and (eql 0 (cdr flag)) (eq :bricscad (%current-product))) (list flag))
+                          (and appends (data body))
+                          (data given))))))))))))
 
-(defun %entmod-target-nongraphical-p (host handle)
-  "True iff HANDLE names a live NON-GRAPHICAL object (XRECORD /
-DICTIONARY — graphical-p nil in the entity-family registry). The D3
-gate predicate: entmod on these is the divergent case."
-  (let* ((entity (safe-find-entity (cador-active-drawing host) handle))
-         (type   (and entity (%data-type-string (entity-handle-data entity))))
-         (family (and type (clautolisp.drawing:find-entity-family type))))
-    (and family (not (clautolisp.drawing:entity-family-graphical-p family)))))
-
-(defun emit-entmod-object-divergence-warning (type)
-  "Advisory to *ERROR-OUTPUT*: ENTMOD on TYPE (a non-graphical object).
-The autolisp-spec (per AutoCAD) specifies entmod does not modify
-dictionary/xrecord entry contents — it is a no-op. BricsCAD applies it,
-a recognised, non-condoned divergence."
-  (format *error-output*
-          "~&[entmod-nongraphical] entmod on ~A: the autolisp-spec (per ~
-AutoCAD) specifies entmod does not modify a non-graphical object's ~
-contents (XRECORD, DICTIONARY) — it is a no-op; such objects are edited ~
-via the object protocol (vlax-put) or the dict* functions. BricsCAD ~
-applies the change, but that divergence is not portable and not ~
-condoned: it is a no-op under autocad, clautolisp and strict.~%"
-          type))
 
 (defun %xdata-pair-valid-p (host code value)
   "Whether one xdata pair names something that exists, as the vendors
@@ -1804,7 +3207,7 @@ application's xdata. Returns PURE (possibly with groups dropped), or
     (if (null cell)
         pure
         (let* ((bricscad (eq :deviant
-                             (%resolved-divergence-policy
+                             (%resolved-divergence-action
                               (clautolisp.autolisp-runtime:current-evaluation-dialect-name))))
                (kept '()))
           (dolist (group (cdr cell))
@@ -1831,16 +3234,17 @@ application's xdata. Returns PURE (possibly with groups dropped), or
 
 (defun %bricscad-xrecord-drop-explicit-280 (supplied normalised)
   "BricsCAD V25 / V26 (MEASURED 2026-10-08, probe-entget-pointers.lsp, jobs
-17026569912 / 17026569913): an XRECORD entmade with an explicit 280 right
+17026569912 / 17026569913): an XRECORD entmade with an explicit (280 . 0) right
 after (100 . \"AcDbXrecord\") reads back with NO 280 at all -- the pair
 is consumed as the cloning flag and not listed -- while one entmade without
 it reads back with (280 . 1). AutoCAD lists the supplied value. Returns
-NORMALISED without that 280 when SUPPLIED (the pure create data) had one."
+NORMALISED without that 280 when SUPPLIED (the pure create data) had it. An explicit
+(280 . 1) is listed (V25.2, V27.1, 2026-12-24, probe-entmake-objects.lsp)."
   (let ((type (%data-type-string supplied))
         (marker (%xrecord-marker-position supplied)))
     (if (and type (string-equal type "XRECORD") marker
              (let ((next (nth (1+ marker) supplied)))
-               (and (consp next) (group-code-equal-p (car next) 280))))
+               (and (consp next) (group-code-equal-p (car next) 280) (eql 0 (cdr next)))))
         (let ((at (%xrecord-marker-position normalised)))
           (if at
               (append (subseq normalised 0 (1+ at))
@@ -1856,15 +3260,24 @@ record's identity, type, name, ownership and subclass markers.")
 (defun %entmod-table-record (host record pure)
   "Apply the groups of PURE (ENTMOD's data, as pure values) to table RECORD:
 every group but the structural ones (*RECORD-STRUCTURAL-GROUP-CODES*) and
-the pointers (330-369, 390-399) replaces or adds the record's own. Returns
-RECORD."
-  (declare (ignore host))
+the pointers (330-369, 390-399), but for the material of a layer, replaces or
+adds the record's own. Returns RECORD."
+  ;; the colour of a layer with a true one is the nearest index (BricsCAD V26: probe-layer-states-2.lsp)
+  (let ((true (and (eq :layer (symbol-table-record-kind record)) (%bricscad-p) (%last-group 420 pure))))
+    (when (integerp true)
+      (let ((index (clautolisp.autolisp-runtime:aci-nearest-index
+                    (ldb (byte 8 16) true) (ldb (byte 8 8) true) (ldb (byte 8 0) true)))
+            (given (%last-group 62 pure)))
+        (setf pure (append pure (list (cons 62 (if (and (integerp given) (minusp given)) (- index) index))))))))
   (dolist (pair pure record)
     (when (consp pair)
       (let ((code (%group-code-integer (car pair))))
         (when (and (integerp code)
                    (not (member code *record-structural-group-codes*))
-                   (not (<= 330 code 369))
+                   ;; the material of a layer changes (BricsCAD V26: probe-more-commands-26.lsp)
+                   (or (not (<= 330 code 369))
+                       (and (= code 347) (eq :layer (symbol-table-record-kind record))
+                            (stringp (cdr pair)) (safe-find-entity (cador-active-drawing host) (cdr pair))))
                    (not (<= 390 code 399))
                    (< code 1000))
           (let* ((data (symbol-table-record-data record))
@@ -1876,6 +3289,217 @@ RECORD."
                 (setf (symbol-table-record-data record)
                       (append data (list (cons code (cdr pair))))))))))))
 
+;;; --- ENTMOD of some of an entity's groups ---------------------------------
+;;;
+;;; Measured 2026-12-23 on AutoCAD 2022, BricsCAD V25.2 and V27.1
+;;; (probe-catalogue-gaps-7.lsp, -8.lsp and -9.lsp):
+;;;   - a group the list lacks keeps its value, in a list ENTGET gave as in one of
+;;;     two groups; the last of two equal codes counts; an unknown layer is made;
+;;;   - AutoCAD takes the entity's own groups without a subclass marker, BricsCAD
+;;;     only those after it: without one, only the groups of AcDbEntity count;
+;;;   - AutoCAD changes nothing of an LWPOLYLINE without the marker AcDbPolyline
+;;;     (ENTMOD still returns the list; a 70 then adds two vertices at (0 0) each
+;;;     time, which is not reproduced), and refuses one without AcDbEntity, 1170;
+;;;   - refused, changing nothing: another type (ERRNO 24), an unknown linetype
+;;;     (26), a layer name that is not valid (25, -1 on BricsCAD), and, on AutoCAD, a
+;;;     40 for a LINE (30).
+;;; Not reproduced: after the marker, BricsCAD takes the groups the list lacks as
+;;; their defaults (a LINE's 11 becomes (0 0 0)); here they keep their values.
+
+(defparameter +entity-common-groups+ '(6 8 48 60 62 67 284 347 370 390 410 420 430 440)
+  "The groups of the AcDbEntity section, which every entity takes.")
+
+(defun %last-group (code pure)
+  (cdr (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code)))
+                pure :from-end t)))
+
+(defun %has-group-p (code pure)
+  (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code))) pure))
+
+(defun %last-common-groups (groups)
+  "GROUPS of an entity with each common group once: where it is first, with the value given last.
+A multileader has groups of its own with such codes."
+  (if (equalp "MULTILEADER" (%data-type-string groups))
+      groups
+      (let ((seen '()))
+        (loop for pair in groups
+              for code = (and (consp pair) (car pair))
+              if (not (member code +entity-common-groups+)) collect pair
+              else unless (member code seen)
+                     collect (progn (push code seen) (cons code (%last-group code groups)))))))
+
+(defun %class-marked-p (pure)
+  "Whether PURE has a subclass marker other than AcDbEntity's."
+  (find-if (lambda (pair)
+             (and (consp pair) (group-code-equal-p (car pair) 100)
+                  (not (equalp (cdr pair) "AcDbEntity"))))
+           pure))
+
+(defun %entmod-refusal (host entity pure)
+  "The ERRNO with which ENTMOD refuses PURE for ENTITY, or NIL (see above)."
+  (let ((bricscad (eq (%current-product) :bricscad))
+        (old-type (and entity (%data-type-string (entity-handle-data entity))))
+        (type (%data-type-string pure))
+        (layer (%last-group 8 pure))
+        (linetype (%last-group 6 pure)))
+    (cond
+      ((and (stringp layer)
+            (or (string= layer "") (find-if (lambda (c) (find c "<>/\\\":;?*|,=`")) layer)))
+       (if bricscad -1 25))
+      ((null old-type) nil)
+      ((and type (not (string-equal type old-type))) 24)
+      ((and (stringp linetype) (clautolisp.drawing:graphical-entity-p entity)
+            (not (member linetype '("ByLayer" "ByBlock" "Continuous") :test #'string-equal))
+            (not (cador-find-table-record host :ltype linetype)))
+       26)
+      ((and (string-equal old-type "LINE") (%has-group-p 40 pure))
+       (clautolisp.autolisp-runtime:report-vendor-divergence
+        "entity-group" "ENTMOD" "a group 40 for a LINE" "nil, nothing changed" "accepted")
+       (and (eq (%current-product) :autocad) 30))
+      ((and (string-equal old-type "LWPOLYLINE")
+            (%marked-p pure "AcDbPolyline") (not (%marked-p pure "AcDbEntity")))
+       (clautolisp.autolisp-runtime:report-vendor-divergence
+        "entity-group" "ENTMOD" "for an LWPOLYLINE the marker AcDbPolyline without AcDbEntity"
+        "nil, nothing changed" "accepted")
+       (and (eq (%current-product) :autocad) 1170)))))
+
+(defun %with-vertex-count (data)
+  "DATA with, for an LWPOLYLINE, the 90 its vertices make and a 70: BricsCAD counts
+them itself, whatever the 90 given (probe-catalogue-gaps-9.lsp)."
+  (if (not (equalp (%data-type-string data) "LWPOLYLINE"))
+      data
+      (let ((count (cons 90 (count-if (lambda (pair) (group-code-equal-p (car pair) 10)) data)))
+            (at (position-if (lambda (pair)
+                               (and (group-code-equal-p (car pair) 100)
+                                    (equalp (cdr pair) "AcDbPolyline")))
+                             data)))
+        (cond
+          ((%has-group-p 90 data)
+           (setf data (substitute-if count (lambda (pair) (group-code-equal-p (car pair) 90))
+                                     data)))
+          (at (setf data (append (subseq data 0 (1+ at)) (list count) (subseq data (1+ at))))))
+        (if (%has-group-p 70 data)
+            data
+            (let ((at (position-if (lambda (pair) (group-code-equal-p (car pair) 90)) data)))
+              (if at
+                  (append (subseq data 0 (1+ at)) (list (cons 70 0)) (subseq data (1+ at)))
+                  data))))))
+
+(defun %entmod-merged-groups (entity pure)
+  "All the ordinary groups of ENTITY once ENTMOD gave it PURE, followed by PURE's
+XData cell if any (see above)."
+  (let* ((product (%current-product))
+         (old (remove-if (lambda (pair)
+                           (and (consp pair)
+                                (member (car pair) '(-1 5 -3) :test #'group-code-equal-p)))
+                         (entity-handle-data entity)))
+         (xdata (remove-if-not (lambda (pair)
+                                 (and (consp pair) (group-code-equal-p (car pair) -3)))
+                               pure))
+         (new (remove-if (lambda (pair)
+                           (and (consp pair)
+                                (member (car pair) '(-1 5 -3) :test #'group-code-equal-p)))
+                         pure))
+         (marked (%class-marked-p new)))
+    ;; an index takes the true colour away (probe-express-drawing-3.lsp)
+    (when (and (%has-group-p 62 new) (not (%has-group-p 420 new)))
+      (setf old (remove-if (lambda (pair) (and (consp pair) (member (car pair) '(420 430)))) old)))
+    ;; the layers that are frozen in a viewport are VPLAYER's (probe-more-commands-5.lsp)
+    (when (equalp (%data-type-string old) "VIEWPORT")
+      (setf new (%with-frozen-layers new (loop for pair in old
+                                               when (and (consp pair) (eql 331 (car pair))) collect (cdr pair)))))
+    (when (and (not marked) (clautolisp.drawing:graphical-entity-p entity))
+      (cond ((equalp (%data-type-string old) "LWPOLYLINE")
+             (when (find-if (lambda (pair)
+                              (and (consp pair)
+                                   (not (member (car pair) '(0 100 330)
+                                                :test #'group-code-equal-p))))
+                            new)
+               (clautolisp.autolisp-runtime:report-vendor-divergence
+                "entity-group" "ENTMOD" "for an LWPOLYLINE groups without the marker AcDbPolyline"
+                "nothing changed" "the common groups changed")))
+            ((find-if (lambda (pair)
+                        (and (consp pair)
+                             (not (member (car pair) '(0 100 102 330)
+                                          :test #'group-code-equal-p))
+                             (not (member (car pair) +entity-common-groups+
+                                          :test #'group-code-equal-p))))
+                      new)
+             (clautolisp.autolisp-runtime:report-vendor-divergence
+              "entity-group" "ENTMOD" "groups of the entity's class without its subclass marker"
+              "the groups changed" "the groups ignored"))))
+    (labels ((common-p (pair)
+               (member (car pair) +entity-common-groups+ :test #'group-code-equal-p))
+             (ignored-p (pair) (member (car pair) '(100 330) :test #'group-code-equal-p))
+             (occurrences (code groups)
+               (count-if (lambda (pair)
+                           (and (consp pair) (group-code-equal-p (car pair) code)))
+                         groups))
+             (repeated-p (groups)
+               (find-if (lambda (pair)
+                          (or (group-code-equal-p (car pair) 102)
+                              (and (not (ignored-p pair)) (not (common-p pair))
+                                   (< 1 (occurrences (car pair) groups)))))
+                        groups))
+             (after-the-layer (groups added)
+               (let ((at (position-if (lambda (pair) (group-code-equal-p (car pair) 8)) groups)))
+                 (if at
+                     (append (subseq groups 0 (1+ at)) added (subseq groups (1+ at)))
+                     (append groups added))))
+             (substituted (wanted-p)
+               ;; OLD with the values of the groups of NEW that WANTED-P takes
+               (let* ((given (remove-if-not wanted-p new))
+                      (kept (mapcar (lambda (pair)
+                                      (if (%has-group-p (car pair) given)
+                                          (cons (car pair) (%last-group (car pair) given))
+                                          pair))
+                                    old))
+                      (added (remove-duplicates
+                              (remove-if (lambda (pair) (%has-group-p (car pair) old)) given)
+                              :key #'car :test #'group-code-equal-p)))
+                 (append (after-the-layer kept (remove-if-not #'common-p added))
+                         (remove-if #'common-p added)))))
+      (append
+       ;; A colour BYLAYER is no 62.
+       (remove-if
+        (lambda (pair)
+          (and (clautolisp.drawing:graphical-entity-p entity)
+               (funcall '%default-common-group-p pair)))
+        (cond
+         ((not (clautolisp.drawing:graphical-entity-p entity)) (%entmod-object-groups entity pure))
+         ((and (eq product :autocad) (not marked)
+               (equalp (%data-type-string old) "LWPOLYLINE"))
+          old)
+         ;; Repeated groups are one block, taken from NEW when it has the class
+         ;; marker; the common groups it lacks stay.
+         ((and marked (or (repeated-p old) (repeated-p new)))
+          (let ((missing (remove-if-not (lambda (pair)
+                                          (and (common-p pair)
+                                               (not (%has-group-p (car pair) new))))
+                                        old)))
+            (%with-vertex-count
+             (after-the-layer
+              (%last-common-groups (if (%has-group-p 0 new)
+                                       new
+                                       (cons (cons 0 (%data-type-string old)) new)))
+              missing))))
+         ((and (eq product :bricscad) (not marked))
+          (substituted #'common-p))
+         (t
+          (substituted (lambda (pair)
+                         (and (not (ignored-p pair))
+                              (>= 1 (occurrences (car pair) old))
+                              (or (common-p pair)
+                                  (group-code-equal-p (car pair) 0)
+                                  (= 1 (occurrences (car pair) new))
+                                  (not (repeated-p new)))))))))
+       xdata))))
+
+(defun %extension-dictionary-run (data)
+  "The three groups of the extension dictionary in DATA, or NIL."
+  (let ((from (member '(102 . "{ACAD_XDICTIONARY") data :test #'equal)))
+    (and from (subseq from 0 (min 3 (length from))))))
+
 (defmethod host-entmod ((host cador) data)
   (%vet-pointer-groups data 'entmod)
   (let* ((handle (extract-modified-handle data 'entmod host))
@@ -1883,144 +3507,107 @@ RECORD."
          (drawing (cador-active-drawing host)))
     (when (eq pure :reject)
       (return-from host-entmod nil))
-    ;; D3: entmod on a non-graphical object diverges — AutoCAD (normative)
-    ;; no-ops, BricsCAD (deviant) applies. Apply the resolved policy first.
-    (when (%entmod-target-nongraphical-p host handle)
-      (multiple-value-bind (action warn-p)
-          (%resolved-divergence-policy
-           (clautolisp.autolisp-runtime:current-evaluation-dialect-name))
-        (when warn-p
-          (emit-entmod-object-divergence-warning
-           (or (%data-type-string pure) "the object")))
-        ;; The no-op still RETURNS the data, as a successful ENTMOD does:
-        ;; AutoCAD 2022 answered non-nil for an XRECORD in the named-object
-        ;; dictionary and left it unchanged (sunset campaign B9, 2026-11-16).
-        (when (eq action :normative)
-          (return-from host-entmod data))))       ; no-op
-    ;; Autodesk documents that a VIEWPORT entity cannot be modified with
-    ;; entmod (autolisp-spec ENTMOD Notes). clautolisp models it as a no-op
-    ;; returning nil, in every dialect.
-    (when (%entmod-target-viewport-p host handle)
-      (return-from host-entmod nil))
+    (let ((refusal (%entmod-refusal host (safe-find-entity drawing handle) pure)))
+      (when refusal
+        (setf clautolisp.autolisp-runtime:*entmake-failure-reason* refusal)
+        (return-from host-entmod nil)))
+    ;; AutoCAD 2022: a colour out of range is refused, ERRNO 27, and so is an
+    ;; erased entity, 1080 (2026-12-22).
+    (let ((color (%last-group 62 pure)))
+      (when (and (integerp color) (not (<= 0 color 256)))
+        (clautolisp.autolisp-runtime:report-vendor-divergence
+         "entity-group" "ENTMOD" "a colour outside 0 to 256" "nil, nothing changed" "accepted")))
+    (when (eq (%current-product) :autocad)
+      (let ((color (cdr (find-if (lambda (pair)
+                                   (and (consp pair) (group-code-equal-p (car pair) 62)))
+                                 pure :from-end t))))
+        (when (and (integerp color) (not (<= 0 color 256)))
+          (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 27)
+          (return-from host-entmod nil)))
+      (when (and (not (safe-find-entity drawing handle))
+                 (safe-find-entity drawing handle :include-deleted t))
+        (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 1080)
+        (return-from host-entmod nil)))
+    ;; what HIDEOBJECTS hid stays hidden, though its list does not say it on AutoCAD
+    (let ((entity (safe-find-entity drawing handle)))
+      (when (and entity (eq (%current-product) :autocad) (%hidden-by-command-p host entity) (not (%last-group 60 pure)))
+        (setf pure (append pure (list (cons 60 1))))))
+    ;; A justified TEXT's 10 follows its 11 and its string, as on ENTMAKE.
+    (setf pure (%normalise-text-alignment pure))
+    (unless (%find-table-record-by-id host handle) (setf pure (funcall '%colors-in-order pure)))
     ;; A symbol-table record (an ename from TBLOBJNAME): its own groups
     ;; change, as AutoCAD 2022 does -- (entmod (subst '(70 . 4) ...)) locks
     ;; the layer (layer-record-entmod-and-layer-lock). It returned nil.
     (let ((record (%find-table-record-by-id host handle)))
       (when record
         (return-from host-entmod
-          (and (%entmod-table-record host record pure)
+          (and (case (symbol-table-record-kind record)
+                 (:layer (funcall '%call-noting-layers host (lambda () (%entmod-table-record host record pure))))
+                 ;; its dimensions follow (BricsCAD V26: probe-more-commands-19.lsp)
+                 (:dimstyle (prog1 (%entmod-table-record host record pure)
+                              (funcall '%redraw-dimensions host (symbol-table-record-name record))))
+                 (t (%entmod-table-record host record pure)))
                (%table-record-entget-view host record (handle->ename host handle))))))
-    ;; Defer associative-dimension recompute to a post-commit flush (item 1 of
-    ;; deferred-cadgui-dimension-associativity-followups): rebuilding a dimension's *D
-    ;; block while host-entmod is still mid-modification corrupts the drawing (the
-    ;; dimension is lost), so the modified handle is noted and the regen runs ONCE after
-    ;; modify-entity has fully committed and this region exits -- the same standalone
-    ;; operation DIMREGEN performs. Nested inside a (command ...) that already defers, this
-    ;; just accumulates into the outer region's box.
-    (with-deferred-object-modifications (host)
-      (let ((entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
-                      (clautolisp.drawing:drawing-error () nil))))
-        (when entity
-          (let ((document (current-document))
-                (ename (handle->ename host handle)))
-            (clautolisp.autolisp-runtime:signal-document-event
-             document :acdb :vlr-objectmodified (list ename))
-            (clautolisp.autolisp-runtime:signal-document-event
-             document :object :vlr-modified (list ename)))
-          (cador-notify-objects-modified host (list handle))
-          (entity->al-view host entity))))))
+    (let ((old (safe-find-entity drawing handle)))
+      (when old
+        (setf pure
+              (if (eq :hatch (entity-handle-kind old))
+                  (or (%entmodded-hatch host old pure) (return-from host-entmod nil))
+                  (%entmod-merged-groups old (%normalise-mtext-direction host pure old))))
+        (when (equalp "MULTILEADER" (%data-type-string pure))
+          (setf pure (funcall '%with-landing-at-text pure)))
+        (when (equalp "ACAD_TABLE" (%data-type-string pure))
+          (setf pure (funcall '%entmodded-table host pure)))
+        ;; the flags of a SPLINE are what its points are
+        (when (equalp "SPLINE" (%data-type-string pure))
+          (setf pure (or (funcall '%as-made-spline pure) pure)))
+        (when (equalp "DIMENSION" (%data-type-string pure))
+          (setf pure (or (%entmodded-dimension host old pure) (return-from host-entmod nil))))
+        (unless (%object-data-p pure) (%ensure-entity-layer host pure))))
+    (let* ((old (safe-find-entity drawing handle)) (text (and old (%com-string (%entity-group-value old 1))))
+           (reactors (and old (funcall '%reactors-of old)))
+           (groupp (and old (eq :group (entity-handle-kind old))))
+           (members (and groupp (funcall '%members-of-group (entity-handle-data old))))
+           (dictionary (and old (%extension-dictionary-run (entity-handle-data old))))
+           (entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
+                     (clautolisp.drawing:drawing-error () nil))))
+      (when entity
+        ;; its reactors and its extension dictionary stay, whatever the list says of them
+        (when (and dictionary (not (%extension-dictionary-run (entity-handle-data entity))))
+          (let ((data (entity-handle-data entity)))
+            (setf (entity-handle-data entity) (list* (first data) (append dictionary (rest data))))))
+        (when reactors (funcall '%put-reactors entity reactors))
+        (unless (equal text (%com-string (%entity-group-value entity 1))) (funcall '%take-text-fields host entity :entmod))
+        (when groupp
+          (funcall '%note-group-members host (entity-handle-id entity) members
+                   (funcall '%members-of-group (entity-handle-data entity))))
+        (%follow-layer host entity)
+        ;; BricsCAD says that the extended data changed on every ENTMOD, AutoCAD
+        ;; when the list has some.
+        (%signal-entity-changed entity :modified
+                                (or (eq :bricscad (%current-product))
+                                    (and (assoc -3 (remove-if-not #'consp pure)) t)))
+        (entity->al-view host entity)))))
 
-;;; --- Entity property protocol: GETPROPERTYVALUE / SETPROPERTYVALUE / ... ----
-;;;
-;;; A clautolisp SUBSET of the AutoCAD/BricsCAD property protocol: the common
-;;; entity properties every graphical entity carries, each mapped to its DXF
-;;; group, a value KIND, and the effective default the vendors report when the
-;;; group is absent (BYLAYER colour 256, ByLayer lineweight -1, BYLAYER linetype,
-;;; linetype scale 1, no thickness). Geometry / type-specific properties (Radius,
-;;; Center, ...) are deferred -- deferred-cadgui-app-shell-palettes. Values pass
-;;; through HOST-ENTGET / HOST-ENTMOD in the AutoLISP representation (strings as
-;;; autolisp-string, numbers plain), so a present value is returned verbatim and
-;;; a string default is wrapped the way entget wraps.
-
-(defparameter *entity-property-table*
-  '(("Layer"         8   :string "0"       nil)
-    ("Linetype"      6   :string "BYLAYER" nil)
-    ("LinetypeScale" 48  :real   1.0d0     nil)
-    ("Color"         62  :int    256       nil)
-    ("Lineweight"    370 :int    -1        nil)
-    ("Thickness"     39  :real   0.0d0     nil))
-  "NAME -> (DXF-GROUP KIND DEFAULT READONLY-P) for the common entity properties the
-property protocol exposes. Names compare case-insensitively (AutoCAD property names).
-READONLY-P marks a property GETPROPERTYVALUE reads but SETPROPERTYVALUE cannot change;
-every property here is read-write today, so all are NIL -- the column exists so the
-ISPROPERTYREADONLY predicate is table-driven rather than hard-wired.")
-
-(defun %entity-property-readonly-p (spec)
-  "True when the *entity-property-table* SPEC marks a read-only property."
-  (and (fifth spec) t))
-
-(defun %entity-property-spec (name)
-  "The *entity-property-table* row for property NAME (case-insensitive), or NIL."
-  (and (stringp name) (assoc name *entity-property-table* :test #'string-equal)))
-
-(defun %entity-property-default (spec)
-  "SPEC's default as an AutoLISP value (a string default wrapped like HOST-ENTGET)."
-  (if (eq (third spec) :string)
-      (clautolisp.autolisp-runtime:make-autolisp-string (fourth spec))
-      (fourth spec)))
-
-(defun %entity-property-coerce (spec value)
-  "VALUE coerced to SPEC's KIND: an integer-valued property rounds a number, a
-real-valued one coerces to double; a string property passes through."
-  (case (third spec)
-    (:int  (if (numberp value) (round value) value))
-    (:real (if (numberp value) (coerce value 'double-float) value))
-    (t     value)))
-
-(defmethod host-entity-property-value ((host cador) ename name)
-  (let ((spec (%entity-property-spec name))
-        (data (ignore-errors (host-entget host ename nil))))
-    (when (and spec data)
-      (let ((cell (assoc (second spec) data :test #'eql)))
-        (if cell (cdr cell) (%entity-property-default spec))))))
-
-(defmethod host-set-entity-property-value ((host cador) ename name value)
-  (let ((spec (%entity-property-spec name))
-        (data (ignore-errors (host-entget host ename nil))))
-    (when (and spec data (not (%entity-property-readonly-p spec)))
-      (let* ((group (second spec))
-             (others (remove-if (lambda (pair)
-                                  (and (consp pair) (eql (car pair) group)))
-                                data))
-             (modified (append others
-                               (list (cons group (%entity-property-coerce spec value))))))
-        (and (host-entmod host modified) value)))))
-
-(defmethod host-entity-property-names ((host cador) ename)
-  (when (ignore-errors (host-entget host ename nil))
-    (mapcar #'first *entity-property-table*)))
-
-(defmethod host-entity-property-readonly-p ((host cador) ename name)
-  (let ((spec (%entity-property-spec name)))
-    (and spec
-         (ignore-errors (host-entget host ename nil))
-         (%entity-property-readonly-p spec))))
+(defmethod clautolisp.autolisp-host:host-entity-erased-p ((host cador) ename)
+  (let ((entity (safe-find-entity (cador-active-drawing host)
+                                  (ename->handle ename 'entget host)
+                                  :include-deleted t)))
+    (and entity (entity-handle-deleted-p entity) t)))
 
 (defmethod host-entdel ((host cador) ename)
   (let* ((handle (ename->handle ename 'entdel host))
          (drawing (cador-active-drawing host))
          (entity (safe-find-entity drawing handle :include-deleted t)))
-    (when entity
+    ;; nil for the viewport of a sheet on both products
+    (when (and entity (not (funcall '%sheet-viewport-p entity)))
       ;; AutoLISP's entdel is a toggle: a second call undeletes.
       (let ((now (setf (clautolisp.drawing:entity-deleted-status drawing handle)
                        (not (clautolisp.drawing:entity-deleted-status
-                             drawing handle))))
-            (document (current-document)))
-        (let ((event (if now :vlr-objecterased :vlr-objectunerased)))
-          (clautolisp.autolisp-runtime:signal-document-event
-           document :acdb event (list ename))
-          (clautolisp.autolisp-runtime:signal-document-event
-           document :object event (list ename))))
+                             drawing handle)))))
+        (when now (funcall '%hatch-after-entdel host entity))
+        (funcall '%leaders-of-note host entity now t)
+        (%signal-entity-changed entity (if now :erased :unerased)))
       ename)))
 
 (defmethod host-entupd ((host cador) ename)
@@ -2083,9 +3670,16 @@ value from tblobjname), or NIL."
   ;;                    owned entity (deferred-spec-research.issue).
   (let* ((drawing (cador-active-drawing host))
          (order (reverse (clautolisp.drawing:drawing-creation-order drawing))))
-    (flet ((first-live-in (handles container)
-             (loop for handle in handles
-                   for entity = (clautolisp.drawing:find-entity drawing handle)
+    (flet ((first-live-in (handles container &optional before)
+             ;; BEFORE is the entity they come after. The vertices of an erased POLYLINE and the attributes of an erased
+             ;; INSERT are passed (probe-trim-extend-5.lsp, on the three products)
+             (loop with erased = (and before (entity-handle-deleted-p before)
+                                      (not (member (entity-handle-kind before) '(:attrib :vertex :seqend))))
+                   for handle in handles
+                   for any = (clautolisp.drawing:find-entity drawing handle :include-deleted t)
+                   for part = (and any (member (entity-handle-kind any) '(:attrib :vertex :seqend)))
+                   for entity = (and any (not (entity-handle-deleted-p any)) (not (and part erased)) any)
+                   when (and any (not part)) do (setf erased (entity-handle-deleted-p any))
                    when (and entity
                              ;; no dictionary, xrecord or other object: the
                              ;; vendors walk the drawable entities only
@@ -2104,7 +3698,7 @@ value from tblobjname), or NIL."
                                                 :include-deleted t))))
             (if entity
                 (first-live-in (rest (member needle order :test #'string=))
-                               (%entity-container-key entity))
+                               (%entity-container-key entity) entity)
                 (let ((record (or (%find-block-record-by-id host needle)
                                   ;; the BLOCK entity tblobjname gives
                                   (%find-block-record-by-entity-handle host needle))))

@@ -1,0 +1,43 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-trim-extend-leftovers -- what TRIM, EXTEND and BREAK leave out
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.117 TRIM, EXTEND and BREAK cut lines, rays, xlines, arcs, circles, ellipses and light polylines
+(=clautolisp/cador/source/command-trim.lisp=). Probes: =probes/sunset/probe-trim-extend.lsp=, =-2= and =-3=.
+
+Left:
+
+- Since 2.6.127 old polylines, splines and MLINEs are cut (=command-trim-curves.lisp=), and blocks, MLINEs, splines and,
+  under BricsCAD, SOLIDs are edges: =probes/sunset/probe-trim-extend-4.lsp= (AutoCAD 2022, BricsCAD V25 and V27).
+  Since 2.6.174 closed splines, splines with weights, MLINEs line by line and old polylines with a curve are cut and
+  extended as on the products (=probes/sunset/probe-trim-extend-5.lsp= to =-7=; -7 on AutoCAD only).
+  Left of them:
+  - the last control point of a spline that is extended is 0.006 off for one that is 5 longer: both products give the
+    end a parameter that is not quite that of the meeting point, and put the point itself there;
+  - AutoCAD writes a closed MLINE with another first vertex, and TRIM and BREAK leave it as it is; on BricsCAD TRIM ends
+    there. Here a closed MLINE is not cut;
+  - an edge that ends between the lines of an MLINE: BricsCAD V25 and V27 leave the line it does not meet without a
+    length; here it is cut as if the edge went on. AutoCAD ended the script of the probe there, so it is not known;
+  - an MLINE cut at both ends was not measured (the probe gave the picks badly);
+  - BREAK in V25 has the second point of a 3D polyline and of a spline elsewhere (it looks for it otherwise).
+- Since 2.6.129 hatches are cut (=command-trim-hatch.lisp=), and the frames of TEXT, MTEXT and, under BricsCAD, ATTDEF
+  are edges: =probes/sunset/probe-hatches-frames-overrides.lsp= and =-2.lsp=. Left of them:
+  - since 2.6.132 ellipses and splines cut a hatch, and Fence and Crossing take hatches
+    (=probes/sunset/probe-hatches-fence-xref-paths.lsp=). AutoCAD puts short lines in the place of the curve: 34 for
+    the ellipse and 43 for the spline that were measured; what the numbers depend on is not known. BricsCAD writes
+    edges that are ellipses and splines; here it gets a polyline close to the curve;
+  - hatches whose own edges are ellipses or splines are not cut (nor were they on the products, by a line);
+  - the group 47, the groups of a gradient, and the seed that BricsCAD gives an associative hatch are left as they were;
+  - AutoCAD writes the part of a circular loop as a chord in one case; here it stays an arc;
+  - the frame of a text with descenders differs: AutoCAD's own vertical measures of "gjg" and "xxx" are not ours
+    (-1.853 for -1.632, 2.717 for 2.923, of a text of height 3).
+- Project View (PROJMODE 2) looks along the axis Z, as Ucs does; and Ucs does it along that of the world.
+- The options Hatch edges and Shift. Fence and Crossing pass what lies wholly in the window.
+- TRIMEXTENDMODE 1, the quick mode. BricsCAD V27 asks a program for the edges all the same (measured), and the
+  BricsCAD dialects do so for a typed command too, where the product would not. The AutoCAD dialects take
+  every entity for an edge and erase what no edge meets, as its documentation has it for the user; what
+  AutoCAD does for a program in that mode is not measured (the one probed was in the standard mode).

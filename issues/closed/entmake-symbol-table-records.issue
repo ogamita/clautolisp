@@ -46,39 +46,143 @@ Fix sketch:
 Portable probe once implemented: entmake a LAYER, assert TBLSEARCH finds
 it, TBLNEXT enumerates it, and an entity created on that layer resolves.
 
+PARTIAL 2026-12-14 (clautolisp 2.4.90): ENTMAKE / ENTMAKEX of a LAYER,
+LTYPE, STYLE, VPORT, DIMSTYLE, UCS, VIEW or APPID record that carries the
+AcDbSymbolTableRecord marker add it to its table (cador entity-api:
+%entmake-table-record, routed before the entity path): TBLSEARCH, TBLNEXT,
+TBLOBJNAME and ENTGET find it, ENTMAKEX returns the record's ename,
+ENTLAST does not move; no name, or a name already in the table, is
+refused (nil; ERRNO 47 / 36 under the AutoCAD dialects, 0 under BricsCAD).
+Test: cador entity-api-tests entmake-adds-symbol-table-records.
+
+MEASURED 2026-12-14 on BricsCAD V25.2 fr_FR and V27.1 en_US / fr_FR
+Windows (sr-probe.lsp section F), implemented in clautolisp 2.4.97:
+- a duplicate name: nil, the record unchanged, ERRNO untouched;
+- a record WITHOUT the subclass markers, ((0 . "LAYER") (2 . NAME) ...):
+  accepted as a record, ENTLAST does not move -- the markers are not needed;
+- no name: nil, ERRNO 1 (clautolisp: 1 under BricsCAD; AutoCAD unmeasured,
+  kept at 47 as a missing group);
+- the record's view keeps the groups given, without the 100 markers, and a
+  LAYER made of its name alone gets (62 . 7) and (6 . "Continuous");
+- ENTMAKEX of an LTYPE returns an ename EQ to TBLOBJNAME's; APPID works.
+clautolisp's section F output now equals BricsCAD V27's. A finding on the
+way: BricsCAD never clears ERRNO on success (an ERRNO of 20 survived
+ENTMAKE, TBLSEARCH, OPEN and WRITE-LINE on V25); clautolisp 2.4.97 keeps it
+under the BricsCAD dialects. Test: entmake-table-record-without-markers-
+and-defaults.
+
+MEASURED 2026-12-14 on BricsCAD V25.2 fr_FR and V27.1 en_US, Windows
+(.vlf-scratch tr-probe: ENTMAKE of each kind from its name alone, with
+(70 . 0), and a few richer ones; ERRNO, TBLSEARCH and ENTGET of each),
+V25 == V27 but for the enames; implemented in clautolisp 2.4.101:
+- each kind's defaults, in the products' order, a given group in place of
+  its default, the data's others after (cador entity-api
+  *entmake-table-record-defaults*): LAYER 70 62 6; LTYPE 70 3 "" 72 65
+  73 0 40 0.0; STYLE 70 40 0.2 41 1.0 50 71 42 2.5 3 "" 4 ""; UCS 70 10
+  11 12 (world axes) 79 146; VIEW 70 40 1.0 10 41 1.0 11 (0 0 1) 12 42 50.0
+  43 44 50 71 72; VPORT 70, the current view's 10 .. 78 (12 = VIEWCTR,
+  40 = VIEWSIZE, 41 = screen aspect), 65 1 110 111 112 79 146; DIMSTYLE
+  the imperial set (41 0.18, 143 25.4, 287 3, ...);
+- the views: TBLSEARCH omits an LTYPE's 74 groups (ENTGET shows them),
+  shows a UCS's 146 as the integer 0 (ENTGET 0.0), and a DIMSTYLE's
+  (5 . "") and (340); ENTGET shows a VIEW's 10 in 3D plus 281 0 / 73 0,
+  a DIMSTYLE in another order with 105 <handle>, 49 50 69 90 290 79 148
+  179 276 277 278 279 289 371 372, a second 271 after 177, no 287;
+  a VPORT's points in 3D plus 281 348 60 61 292 282 141 142 63;
+- ((0 . "APPID") (2 . NAME)) without its 70: refused, ERRNO untouched;
+- a bare BLOCK_RECORD row: refused, ERRNO 510 with a 70, untouched
+  without; nothing in the BLOCK table;
+- ENTMAKE returns the data given (no defaults), as before.
+clautolisp's tr-probe output now equals V27's but for the enames, the
+current view's values (VIEWCTR, VIEWSIZE, GRIDMODE, the aspect), the
+error message texts (deferred-error-catalogue-strings-numbers) and the two
+ENTGET items still to do below.
+Tests: entmake-table-records-get-the-measured-defaults,
+entmake-refuses-appid-without-flags-and-block-record-rows.
+
+MEASURED 2026-12-14 on BricsCAD V27.1 en_US and V25.2 fr_FR (tr2-probe:
+unstripped views; tr3-probe: the DIMSTYLE list's codes), implemented in
+clautolisp 2.4.103:
+- a new VPORT does not take the *Active view (*Active at 344.19,148.5 /
+  297 in the metric template): 12 (10.4299065420561 4.5), 40 9.0, 14 / 15
+  (0.5 0.5), 76 0, and 41 = 17.7567567556530 / 40 (9.0 -> 1.97297...,
+  5.0 -> 3.55135...);
+- a VPORT's ENTGET, *Active included: 10 .. 15 in 3D, 281 0 after 78, then
+  65 110 111 112 79 146, 348 (VISUALSTYLE "2dWireframe"), 60 3, 61 5,
+  292 0, 282 1, 141 0.0, 142 0.0, 63 256 (*Active: 250, then a 361); its
+  TBLSEARCH the whole set in 2D, *Active's too (clautolisp showed only 70);
+- a DIMSTYLE's ENTGET: -1 0 105 330 100 100 2 70 3 4 5 6 7 40 ...: the
+  handle is (105 . h) (HANDENT of it gives the record), and (5 . "") after
+  4; (assoc 5 (entget e)) is (5 . ""), the list has 77 groups. But
+  (cdr (assoc 5 (entget e))) written as such inside a function returned the
+  handle "95" on V25 and V27 -- an error in that form names [vle-entget]:
+  BricsCAD's compiler turns the idiom into a direct group lookup. Not
+  modelled (clautolisp answers "" as the list does);
+- the metric template has no "Standard" DIMSTYLE (ISO-25 is current).
+clautolisp's tr2-probe output now equals V27's but for the enames, the
+session's view, the VPORT 348 and the *Active's 361 / 63 250. The AutoCAD
+dialects keep a DIMSTYLE's 5 (unmeasured). Test:
+bricscad-vport-and-dimstyle-record-views.
+
+MEASURED 2026-12-21 on AutoCAD 2022 fr (accoreconsole on pfenny; scratch
+probes tr / tr2 / trm / trm2, 309 + 27 answers), implemented in clautolisp
+2.6.25 under the AutoCAD dialects (cador entity-api
+%autocad-table-record-refusal, %autocad-table-record-defaults,
+%autocad-dimstyle-entget-groups); BricsCAD's behaviour above is unchanged:
+- AutoCAD makes a record only with BOTH subclass markers,
+  AcDbSymbolTableRecord and the kind's (AcDbLayerTableRecord, ...): without
+  them -- the BricsCAD-accepted ((0 . "LAYER") (2 . NAME) ...) -- or with
+  either alone, nil and ERRNO 1206, for every kind and for ENTMAKEX too;
+- its 2 AND its 70 must follow the markers: a name alone, no name, or the
+  name before the markers -- 1052;
+- a name already in the table: 1095, except a VPORT, which AutoCAD makes
+  again (two TM2VP records, TBLSEARCH finding the first; clautolisp keeps
+  the first and adds none: one record per name);
+- a LAYER whose 6 names no linetype: 1173;
+- a BLOCK_RECORD row: always 1047 (1052 without a name after the markers);
+- ENTLAST does not move; ENTMAKEX returns the record's ename, EQ to
+  TBLOBJNAME's; a success leaves ERRNO 0;
+- the defaults differ from BricsCAD's: a STYLE's 40 0.0 (BricsCAD 0.2); a
+  VPORT's 12 the current view centre, 14 (1 1), 15 (0 0), 41 0.0, 74 1; a
+  VIEW's 40 9.0, 10 the view centre, 41 15.8893 whatever its 40 (9 x the
+  *Active's 1.76548);
+- the views: a VPORT's ENTGET, *Active included, in 3D with 281 after 78,
+  the 65 .. 146 tail, then 348 60 3 61 5 292 1 282 1 141 142 63 250
+  421 3355443; a VIEW's TBLSEARCH adds 110 111 112 79 146 after its 72
+  (ENTGET does not); a UCS's 146 stays the real 0.0; a DIMSTYLE's handle is
+  its 105 on AutoCAD too (-1 0 105 330 100 100), its TBLSEARCH 340 names its
+  text style (DIMTXSTY, Standard), and its ENTGET shows only its 2 70, the
+  groups that differ from the defaults by ascending code, then that 340
+  (Standard: 2 70 340; ISO-25: 2 70 41 42 43 44 73 74 77 78 140 ...).
+Tests: cador autocad-table-record-defaults-and-views; builtins-core
+entmake-autocad-table-record-errno-as-measured.
+Found on the way: which successful calls clear ERRNO differs from AutoCAD
+(write-line, tblobjname, entget, findfile, open clear it in clautolisp;
+tblnext, regapp do not): autocad-errno-cleared-by-successful-calls.issue.
+
+Done in clautolisp 2.6.27: a VPORT's ENTGET shows its 348, the VISUALSTYLE
+"2dWireframe" of ACAD_VISUALSTYLE, after its 146 under both products
+(%vport-entget-extras; tests bricscad-vport-and-dimstyle-record-views,
+autocad-table-record-defaults-and-views).
+
+Done in clautolisp 2.6.28 (ee4-probe / asp-probe, 2026-12-21, pfenny):
+- BricsCAD V25 / V27's *Active VPORT ENTGET ends with a 361 naming a SUN
+  object it owns (-1 0 5 330 100 90 290 63 421 40 291 91 92 292 70 71 280,
+  not in the named object dictionary); AutoCAD 2022's has none. cador makes
+  that SUN on first need (%active-vport-sun-handle);
+- the *Active's 41 is its window's aspect ratio: 1.76547842 in AutoCAD's
+  accoreconsole (SCREENSIZE 942 x 534), 1.97297297 in BricsCAD V27; cador,
+  without a window, shows those (:active-aspect) -- it showed none;
+- AutoCAD's TBLSEARCH of the *Active shows its whole set, as BricsCAD's
+  (tr2-probe) -- cador showed only 0 2 70 under AutoCAD.
+Tests: bricscad-vport-and-dimstyle-record-views,
+autocad-table-record-defaults-and-views.
+
+CLOSED 2026-12-22 (2.6.39): every kind above is created under both products,
+checked again on 2.6.38. Not modelled, and to be reopened only if a program
+depends on it: BricsCAD's compiler turns (cdr (assoc 5 (entget e))) into a
+direct lookup of the handle, for a DIMSTYLE.
+
 Impact: SCHMS drives layer/linetype creation through the (command
 "._LAYER" ...) pipe, not entmake, so this is not on the SCHMS critical
 path — but full spec parity wants it.
-
-Resolved 2026-12-22 (clautolisp 2.5.212)
------------------------------------------
-
-DONE. HOST-ENTMAKE / HOST-ENTMAKEX (cador entity-api) now recognise a
-group-0 type that names a creatable symbol table AND carries the
-(100 . "AcDbSymbolTableRecord") subclass marker, and route it to
-CADOR-ADD-TABLE-RECORD keyed by group 2 (new helpers
-%ENTMAKE-TABLE-RECORD-KIND / %ENTMAKE-SYMBOL-TABLE-RECORD /
-%TABLE-RECORD-AL-VIEW / %PURE-HAS-SYMBOL-TABLE-RECORD-MARKER-P). The kinds
-handled are LAYER, LTYPE, STYLE, VIEW, UCS, VPORT and DIMSTYLE; ENTMAKE
-returns the entget-style view and ENTMAKEX the new record's ename.
-TBLSEARCH / TBLNEXT / TBLOBJNAME then find the record, and an entity
-created on an entmade layer resolves. A definition missing the marker
-still falls through to the ordinary-object path (unchanged), and one
-missing its group-2 name fails (nil). APPID stays with REGAPP and
-BLOCK_RECORD with the BLOCK / ENDBLK definition run, so the two kinds the
-original "what remains" list grouped apart are deliberately not taken
-here (the bare-BLOCK_RECORD-via-entmake path is unmeasured on the vendors
-and is not modelled speculatively; BLOCK/ENDBLK is the real block path).
-
-Tests: clautolisp/cador/tests/command-tests.lisp -- seven tests
-(entmake-layer-record-is-found-by-tblsearch-and-tblnext,
-entmakex-style-record-returns-a-resolvable-ename,
-entmake-table-record-without-a-name-group-fails,
-entmake-layer-without-the-marker-is-not-a-table-row,
-entmake-covers-every-creatable-symbol-table-kind,
-entity-created-on-an-entmade-layer-resolves). cador suite green
-(116082 checks, 0 failures).
-
-Docs: autolisp-spec TBLSEARCH + ENTMAKE clautolisp notes updated (doc
-version 0.14.23); RELEASE_NOTES.org 2.5.212 entry. Both version stamps
-bumped to 2.5.212.

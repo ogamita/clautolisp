@@ -1,0 +1,85 @@
+product BricsCAD 27.0 BricsCAD
+(setq ax-u (vla-get-utility ax-doc)) => (OBJECT "?" "?")
+(equal ax-u (vla-get-utility ax-doc)) => T
+(vlax-get ax-u 'ObjectName) => ERR Automation Error. Property [OBJECTNAME] not available
+(vla-polarpoint ax-u (vlax-3d-point 1 2 3) 0.5 10.0) => (VARIANT 8197 (SAFEARRAY 5 (9.77582561890373 6.79425538604203 3.0)))
+(vlax-invoke ax-u 'PolarPoint '(1.0 2.0 3.0) 0.5 10.0) => (9.77582561890373 6.79425538604203 3.0)
+(vla-polarpoint ax-u '(1.0 2.0 3.0) 0.5 10.0) => (VARIANT 8197 (SAFEARRAY 5 (9.77582561890373 6.79425538604203 3.0)))
+(vla-anglefromxaxis ax-u (vlax-3d-point 0 0 0) (vlax-3d-point 1 1 5)) => 0.785398163397448
+(vla-anglefromxaxis ax-u (vlax-3d-point 0 0 0) (vlax-3d-point 1 -1 0)) => 5.49778714378214
+(vla-anglefromxaxis ax-u (vlax-3d-point 0 0 0) (vlax-3d-point 0 0 0)) => 0.0
+(vla-angletoreal ax-u "45" acdegrees) => 0.785398163397448
+(vla-angletoreal ax-u "45d30'" acdegreeminuteseconds) => 0.79412480965742
+(vla-angletoreal ax-u "50g" acgrads) => 0.785398163397448
+(vla-angletoreal ax-u "1.5r" acradians) => 1.5
+(vla-angletoreal ax-u "N45dE" acdegreeminuteseconds) => 0.785398163397448
+(vla-angletoreal ax-u "abc" acdegrees) => ERR Automation Error E_FAIL; [IAcadUtility] function [ANGLETOREAL] unspecified error
+
+(vla-angletoreal ax-u "" acdegrees) => ERR Automation Error E_FAIL; [IAcadUtility] function [ANGLETOREAL] unspecified error
+
+(vla-angletoreal ax-u "45" 99) => 0.785398163397448
+(vla-angletoreal ax-u "400" acdegrees) => 0.698131700797732
+(vla-angletoreal ax-u "-45" acdegrees) => 5.49778714378214
+(vla-angletostring ax-u 0.785398 acdegrees 4) => "45"
+(vla-angletostring ax-u 0.785398 acdegreeminuteseconds 4) => "45d0'0\""
+(vla-angletostring ax-u 0.785398 acgrads 3) => "50g"
+(vla-angletostring ax-u 0.785398 acradians 3) => "0.785r"
+(vla-angletostring ax-u 0.785398 99 3) => "N 45d0'0\" E"
+(vla-angletostring ax-u 0.785398 acdegrees 99) => "44.99999063801583"
+(vla-angletostring ax-u 1 acdegrees 2) => "57.3"
+(vla-distancetoreal ax-u "17.5" acdecimal) => 17.5
+(vla-distancetoreal ax-u "1.75E+01" acscientific) => 17.5
+(vla-distancetoreal ax-u "1'-5.5\"" acengineering) => 17.5
+(vla-distancetoreal ax-u "1'-5 1/2\"" acarchitectural) => 17.5
+(vla-distancetoreal ax-u "17 1/2" acfractional) => 17.5
+(vla-distancetoreal ax-u "abc" acdecimal) => ERR Automation Error E_FAIL; [IAcadUtility] function [DISTANCETOREAL] unspecified error
+
+(vla-distancetoreal ax-u "" acdecimal) => ERR Automation Error E_FAIL; [IAcadUtility] function [DISTANCETOREAL] unspecified error
+
+(vla-distancetoreal ax-u "17.5" acdefaultunits) => 17.5
+(vla-distancetoreal ax-u "17.5" 99) => 17.5
+(vla-realtostring ax-u 17.5 acdecimal 3) => "17.5"
+(vla-realtostring ax-u 17.5 acscientific 3) => "1.750E+01"
+(vla-realtostring ax-u 17.5 acengineering 3) => "1'-5.5\""
+(vla-realtostring ax-u 17.5 acarchitectural 3) => "1'-5 1/2\""
+(vla-realtostring ax-u 17.5 acfractional 3) => "17 1/2"
+(vla-realtostring ax-u 17.5 acdefaultunits 3) => "17.5"
+(vla-realtostring ax-u 17.5 99 3) => "17 1/2"
+(vla-realtostring ax-u 17 acdecimal 3) => "17"
+(vla-realtostring ax-u "x" acdecimal 3) => ERR Automation Error DISP_E_TYPEMISMATCH; [IAcadUtility] Argument #2 cannot be coerced to parameter in [REALTOSTRING] method.
+
+(setvar "DIMZIN" 0) => 0
+(vla-realtostring ax-u 17.5 acdecimal 3) => "17.500"
+(progn (vla-put-activeucs ax-doc (vla-add (vla-get-usercoordinatesystems ax-doc) (vlax-3d-point 1 2 0) (vlax-3d-point 1 3 0) (vlax-3d-point 0 2 0) "AXU")) (getvar "UCSNAME")) => "AXU"
+(vla-translatecoordinates ax-u (vlax-3d-point 1 0 0) acworld acucs :vlax-false) => (VARIANT 8197 (SAFEARRAY 5 (-2.0 0.0 0.0)))
+(vla-translatecoordinates ax-u (vlax-3d-point 1 0 0) acucs acworld :vlax-false) => (VARIANT 8197 (SAFEARRAY 5 (1.0 3.0 0.0)))
+(vla-translatecoordinates ax-u (vlax-3d-point 1 0 0) acucs acworld :vlax-true) => (VARIANT 8197 (SAFEARRAY 5 (0.0 1.0 0.0)))
+(vla-translatecoordinates ax-u (vlax-3d-point 1 0 0) acworld acdisplaydcs :vlax-false) => (VARIANT 8197 (SAFEARRAY 5 (1.0 0.0 0.0)))
+(vla-translatecoordinates ax-u (vlax-3d-point 1 2 3) acocs acworld :vlax-false (vlax-3d-point 1 0 0)) => (VARIANT 8197 (SAFEARRAY 5 (3.0 1.0 2.0)))
+(vla-translatecoordinates ax-u (vlax-3d-point 1 2 3) acworld acocs :vlax-false (vlax-3d-point 1 0 0)) => (VARIANT 8197 (SAFEARRAY 5 (2.0 3.0 1.0)))
+(vla-translatecoordinates ax-u (vlax-3d-point 1 2 3) acocs acworld :vlax-false) => ERR Automation Error E_INVALIDARG; [IAcadUtility] invalid argument for [TRANSLATECOORDINATES] method.
+The parameter is incorrect.
+
+(vla-translatecoordinates ax-u (vlax-3d-point 1 0 0) 99 acworld :vlax-false) => ERR Automation Error 80200005; [IAcadUtility] Error accessing [TRANSLATECOORDINATES] method. ErrIndex=0;
+The parameter is incorrect.
+
+(vlax-invoke ax-u 'TranslateCoordinates '(1.0 0.0 0.0) acworld acucs 0) => (-2.0 0.0 0.0)
+(trans '(1.0 0.0 0.0) 0 1) => (-2.0 0.0 0.0)
+(progn (command "_.UCS" "_W") (getvar "WORLDUCS")) => 1
+(vla-prompt ax-u "\nhello") => nil
+(vla-prompt ax-u 1) => nil
+(vla-initializeuserinput ax-u 1 "Yes No") => nil
+(vla-initializeuserinput ax-u 1) => nil
+(vla-initializeuserinput ax-u 9999 "Yes") => nil
+(vla-initializeuserinput ax-u 0 "") => nil
+(vla-isurl ax-u "http://www.example.com") => :VLAX-TRUE
+(vla-isurl ax-u "c:/a.dwg") => :VLAX-FALSE
+(vlax-method-applicable-p ax-u 'GetPoint) => T
+(vlax-method-applicable-p ax-u 'GetEntity) => T
+(vlax-method-applicable-p ax-u 'GetInput) => T
+(vlax-method-applicable-p ax-u 'GetObjectIdString) => T
+(vlax-method-applicable-p ax-u 'GetSubEntity) => T
+(vlax-method-applicable-p ax-u 'GetRemoteFile) => T
+(vlax-method-applicable-p ax-u 'LaunchBrowserDialog) => T
+(vlax-method-applicable-p ax-u 'Nope) => nil
+(vla-getobjectidstring ax-u ax-ms :vlax-false) => "2816313184"

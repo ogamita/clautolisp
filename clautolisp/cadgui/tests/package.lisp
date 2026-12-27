@@ -6,7 +6,7 @@
   ;; otherwise rejects binding it as a COMMON-LISP package-lock violation.
   (:shadow #:step)
   (:import-from #:fiveam
-                #:def-suite #:in-suite #:test #:is #:signals #:run #:explain! #:results-status)
+                #:def-suite #:in-suite #:test #:is #:signals #:skip #:run #:explain! #:results-status)
   (:import-from #:clautolisp.cadgui
                 #:cadgui-start #:cadgui-session-host #:*cadgui-session*
                 #:cadgui-display-list #:cadgui-extents #:cadgui-entity-count

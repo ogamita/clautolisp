@@ -29,7 +29,7 @@ tables so tblsearch / tblnext have a sensible baseline."
     (destructuring-bind (kind . names) entry
       ;; Make the (possibly empty) table exist.
       (ensure-default-table-record host kind nil)
-      (dolist (name names)
+      (dolist (name (if (and (eq kind :dimstyle) *drawing-has-dimension-styles-p*) '() names))
         ;; FILL A GAP, never overwrite. A drawing created from the DXF
         ;; template already carries these records WITH their handles and
         ;; subclass markers, and replacing them with the bare pair below
@@ -54,6 +54,11 @@ tables so tblsearch / tblnext have a sensible baseline."
     ((:style "Standard") (70 . 0) (40 . 0.0d0) (41 . 1.0d0) (50 . 0.0d0) (71 . 0)
      (42 . 0.2d0) (3 . "txt") (4 . ""))
     ((:dimstyle "Standard") (70 . 0))
+    ;; what differs from the defaults of a DXF file, as AutoCAD 2022 and BricsCAD V26 write it
+    ;; (drawing/tests/fixtures/vendor-dxf); the entry 340, its text style, is not here
+    ((:dimstyle "ISO-25") (70 . 0) (41 . 2.5d0) (42 . 0.625d0) (43 . 3.75d0) (44 . 1.25d0) (73 . 0) (74 . 0) (77 . 1)
+     (78 . 8) (140 . 2.5d0) (141 . 2.5d0) (143 . 0.03937007874016d0) (147 . 0.625d0) (171 . 3) (172 . 1) (271 . 2)
+     (272 . 2) (274 . 3) (278 . 44) (283 . 0) (284 . 8))
     ((:vport "*Active") (70 . 0))
     ((:appid "ACAD") (70 . 0)))
   "The groups of the default symbol-table records, beyond their type and name.")
@@ -125,11 +130,10 @@ the groups a new drawing's record has (*DEFAULT-RECORD-GROUPS*)."
 ;;;   same name. Shared by cador and cadtui.
 ;;;
 ;;; A recognised destination extension or a drawing that already knows its own
-;;; format still wins over both. The VERSION axis is honoured: the DXF writer
-;;; emits the requested $ACADVER (R9..R2018, via *dxf-output-version* /
-;;; %dxf-acadver-string in drawing/dxf.lisp), and the DWG writer follows it
-;;; through the temp DXF (lossy on rich drawings, as DWG<->DXF conversion is).
-;;; See issues/closed/drawing-codec-version-output.issue (done in 2.2.120).
+;;; format still wins over both. The VERSION axis is currently RECORDED (in the
+;;; drawing and the DXF $ACADVER header) but the DXF/DWG writers still emit a
+;;; fixed version — see the STUB in drawing/dxf.lisp / drawing-dwg/codec.lisp
+;;; and issues/closed/drawing-codec-version-output.issue.
 
 (defparameter +default-drawing-format-sysvar+ "CLAUTOLISPDEFAULTDRAWINGFORMAT"
   "Name of the clautolisp default-drawing-format system / environment
@@ -383,10 +387,8 @@ HOST."
     (and text (plusp (length text)) text)))
 
 (defun cador-new-drawing-template (host)
-  "The USER's template choice for a NEW document, as a pathname, or NIL when none
-is set. NIL no longer means a bare empty shell: CADOR-MAKE-NEW-DRAWING then
-seeds the bundled standard template instead (clautolisp 2.5.141), so the default
-new document is still empty of entities yet DWG-faithful.
+  "The template a NEW document is created from, as a pathname, or NIL for an
+empty document (the default).
 
 Under a BricsCAD dialect BricsCAD's own BASEFILE names the drawing when it is
 set; otherwise -- and under every other dialect -- CLAUTOLISPNEWDRAWINGTEMPLATE
@@ -401,13 +403,8 @@ asked for. A silent empty document would be the worst of the three."
                         (%sysvar-string host +basefile-sysvar+)))
          (name (or basefile (%sysvar-string host +new-drawing-template-sysvar+))))
     ;; The clautolisp variable decided: say so, unless the dialect is ours.
-    ;; This is the document machinery's OWN read of the template sysvar, not a
-    ;; user source construct, so the notice stays advisory even under --strict
-    ;; (whose default portability-warning mode is :error since the section-7
-    ;; rework): it prints but can never abort creating the new document.
     (when (and name (not basefile))
-      (let ((clautolisp.autolisp-runtime:*portability-advisory-only* t))
-        (warn-clautolisp-sysvar-use +new-drawing-template-sysvar+)))
+      (warn-clautolisp-sysvar-use +new-drawing-template-sysvar+))
     (when name
       (let* ((folder (%sysvar-string host +templatepath-sysvar+))
              (candidates
@@ -432,28 +429,22 @@ asked for. A silent empty document would be the worst of the three."
 
 (defun cador-make-new-drawing (host &key (name "Drawing.dwg"))
   "A drawing for a NEW document of HOST: from CLAUTOLISPNEWDRAWINGTEMPLATE when
-that names a readable drawing, else from the bundled standard template. Either
-way MAKE-DRAWING-FROM-TEMPLATE is used, so the new document starts empty (no
-entities) yet carries a real drawing's structure -- the standard symbol tables
-and the model / paper space block definitions a DWG round trip needs
-(dwg-round-trip-loses-entities). The bare MAKE-DRAWING shell, which clautolisp
-historically started with, silently lost every entity on a DWG save; it remains
-only MAKE-DRAWING-FROM-TEMPLATE's own last-resort fallback when no template at
-all can be read. This is the one place the choice is made, so both creation
-sites agree."
+that names a readable drawing, else empty. This is the one place the choice is
+made, so both creation sites agree."
   (let ((template (ignore-errors (cador-new-drawing-template host))))
     (if template
         (clautolisp.drawing:make-drawing-from-template :name name
                                                        :template template)
-        (clautolisp.drawing:make-drawing-from-template :name name))))
+        (make-drawing :name name))))
 
-(defun cador-default-drawing-format (host)
+(defun cador-default-drawing-format (host &key quietly)
   "Return (values CONTAINER VERSION) — the clautolisp.drawing codec keyword and
 the DXF $ACADVER version keyword (or NIL for the codec's newest) HOST writes a
 drawing in when nothing else determines the format. The source is
 dialect-dependent: under a BricsCAD dialect the vendor SAVEFORMAT integer
 (default 1 = DWG 2018); otherwise the CLAUTOLISPDEFAULTDRAWINGFORMAT string
-(default \"DXF\", version unspecified = codec newest)."
+(default \"DXF\", version unspecified = codec newest). QUIETLY, when something else
+gives the format, says nothing of that variable."
   (let ((dialect (ignore-errors
                    (clautolisp.autolisp-runtime:current-evaluation-dialect-name))))
     (if (%bricscad-dialect-p dialect)
@@ -468,12 +459,8 @@ dialect-dependent: under a BricsCAD dialect the vendor SAVEFORMAT integer
              (let ((cell (cador-sysvar host +default-drawing-format-sysvar+)))
                (and cell (sysvar-cell-value cell))))
           ;; No vendor variable outside BricsCAD: the clautolisp one decides,
-          ;; with the notice (silent under clautolisp / lax). This is the save
-          ;; machinery's OWN read of the default, not a user source construct, so
-          ;; it stays advisory even under --strict (whose default mode is :error):
-          ;; the notice prints but can never abort the save.
-          (let ((clautolisp.autolisp-runtime:*portability-advisory-only* t))
-            (warn-clautolisp-sysvar-use +default-drawing-format-sysvar+))
+          ;; with the notice (silent under clautolisp / lax).
+          (unless quietly (warn-clautolisp-sysvar-use +default-drawing-format-sysvar+))
           (values (or container :dxf-ascii) version)))))
 
 (defun locale-measurement ()
@@ -517,22 +504,13 @@ with HOST-DERIVED-P defaulting to NIL for the :SEED list."
              (default     (third spec))
              (read-only-p (fourth spec))
              (host-derived-p (and (cdr (cdddr spec)) (fifth spec))))
-        ;; FILL A GAP, never overwrite. A drawing created from the DXF
-        ;; template already carries the ~251 header variables the file names,
-        ;; WITH their real structural values (HANDSEED, DWGCODEPAGE, the
-        ;; GUIDs, the extents); clobbering those with a catalogue stand-in is
-        ;; what would corrupt a DWG write. The catalogue's job here is to add
-        ;; the vars the template does NOT carry (USERS1..5 and the rest of the
-        ;; 1836), so the host offers the whole surface. For a bare drawing the
-        ;; header is empty, so this fills it wholesale, exactly as before.
-        (unless (gethash name table)
-          (setf (gethash name table)
-                (make-sysvar-cell :name name
-                                  :kind kind
-                                  :value default
-                                  :read-only-p read-only-p
-                                  :host-derived-p host-derived-p
-                                  :scope (sysvar-scope-tier name))))))
+        (setf (gethash name table)
+              (make-sysvar-cell :name name
+                                :kind kind
+                                :value default
+                                :read-only-p read-only-p
+                                :host-derived-p host-derived-p
+                                :scope (sysvar-scope-tier name)))))
     ;; The catalogue can only stand in (a zero of the right type) for the
     ;; drawing-dependent cells; a fresh drawing holds its template's
     ;; values, which the vendor documentation states for both templates
@@ -557,8 +535,28 @@ with HOST-DERIVED-P defaulting to NIL for the :SEED list."
         ;; The current dimension style names a record of the DIMSTYLE table
         ;; (when the host has tables at all).
         (let ((cell (gethash "DIMSTYLE" table)))
-          (when (and cell (gethash :dimstyle (cador-tables host)))
-            (ensure-default-table-record host :dimstyle (sysvar-cell-value cell)))))
+          (when (and cell (gethash :dimstyle (cador-tables host)) (not *drawing-has-dimension-styles-p*))
+            (ensure-default-table-record host :dimstyle (sysvar-cell-value cell))
+            ;; the record of ISO-25 names its text style (BricsCAD V26, 2026-12-25)
+            (let ((record (gethash "ISO-25" (gethash :dimstyle (cador-tables host))))
+                  (style (gethash "Standard" (or (gethash :style (cador-tables host)) (make-hash-table :test #'equalp)))))
+              (when (and record style (not (assoc 340 (symbol-table-record-data record))))
+                (setf (symbol-table-record-data record)
+                      (append (symbol-table-record-data record)
+                              (list (cons 340 (symbol-table-record-id style))))))
+              ;; the only one in a new metric drawing of BricsCAD; AutoCAD's has Standard too
+              ;; (probe-dimension-style-records.lsp)
+              (when (and record (funcall '%bricscad-p) (string-equal "ISO-25" (sysvar-cell-value cell)))
+                (remhash "Standard" (gethash :dimstyle (cador-tables host)))))))
+        ;; which the documentation rounds to 0.0394 (V26, and the DXF files of AutoCAD 2022)
+        (let ((cell (gethash "DIMALTF" table)))
+          (when (and cell (eql measurement 1)) (setf (sysvar-cell-value cell) 0.03937007874016d0)))
+        ;; the linetypes of the center marks (probe-center-marks.lsp)
+        (let ((name (gethash "CENTERLTYPE" table)) (file (gethash "CENTERLTYPEFILE" table)) (bricscad (funcall '%bricscad-p)))
+          (when (and name (eql measurement 1) (not bricscad)) (setf (sysvar-cell-value name) "Center2"))
+          (when file
+            (setf (sysvar-cell-value file)
+                  (cond ((eql measurement 1) (if bricscad "iso.lin" "acadiso.lin")) (bricscad "default.lin") (t "acad.lin"))))))
       ;; A fresh drawing is created now: TDCREATE = TDUPDATE = this instant
       ;; as a Julian date (measured on BricsCAD); a drawing read from a file
       ;; keeps its header's.
@@ -566,12 +564,6 @@ with HOST-DERIVED-P defaulting to NIL for the :SEED list."
         (dolist (name '("TDCREATE" "TDUPDATE"))
           (let ((cell (gethash name table)))
             (when cell (setf (sysvar-cell-value cell) now))))))
-    ;; Surface/storage split: bring the colour / char sysvars (and the
-    ;; purely numeric mismatches) to their catalogue surface kind, now that
-    ;; both the template header and the catalogue gap-fill have run
-    ;; (deferred-cador-colour-sysvar-string-surface). Called by symbol: it
-    ;; lives in sysvar-api.lisp, loaded after this file.
-    (funcall 'reconcile-sysvar-surface-kinds host)
     ;; The clautolisp extension sysvars sit on top of either catalogue.
     (install-clautolisp-extension-sysvars host)))
 
@@ -595,32 +587,6 @@ it on first reference."
      (gethash (symbol-table-record-name record) per-kind))
     (setf (gethash (symbol-table-record-name record) per-kind) record)
     record))
-
-(defun cador-rename-table-record (host kind old new)
-  "Rename the KIND symbol-table record named OLD to NEW: re-key the per-kind
-table and rewrite the record's own group-2 name. Returns the record on
-success, or NIL when OLD is absent or NEW is already taken (names are matched
-case-insensitively, as symbol-table keys are EQUALP). This re-keys the TABLE
-only; the RENAME command updates the drawing's references to the name."
-  (let ((table (cador-table host kind)))
-    (let ((record (gethash old table)))
-      (when (and record (not (gethash new table)))
-        (remhash old table)
-        (setf (symbol-table-record-name record) new)
-        (let ((pair (find-if (lambda (p) (and (consp p) (eql (car p) 2)))
-                             (symbol-table-record-data record))))
-          (when pair (setf (cdr pair) new)))
-        (setf (gethash new table) record)
-        record))))
-
-(defun cador-remove-table-record (host kind name)
-  "Remove the KIND symbol-table record named NAME. Returns T when one was
-removed, NIL when absent. Re-keys nothing else; the PURGE command decides
-which records are safe to remove."
-  (let ((table (cador-table host kind)))
-    (when (gethash name table)
-      (remhash name table)
-      t)))
 
 (defun cador-sysvar (host name)
   (gethash name (cador-sysvars host)))

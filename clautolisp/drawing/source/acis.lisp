@@ -1,0 +1,779 @@
+;;;; acis.lisp -- the ACIS data of solids and regions: as lines of text, as the groups 1 and 3 have it, and as bytes, as
+;;;; the section ACDSDATA of a DXF file of AC1027 (2013) or later has it.
+;;;;
+;;;; Measured in files written by AutoCAD 2022, BricsCAD V25.2 and V27 (probes/sunset/probe-regions-file.lsp).
+;;;;
+;;;; An entity of ours keeps the lines, not enciphered. The bytes say of each number whether it is an integer; the lines do
+;;;; not. So the lines of a body whose records are not all in *ACIS-RECORDS* can only go to such a file as the bytes that
+;;;; they came from, which the drawing keeps.
+
+(in-package #:clautolisp.drawing)
+
+(defparameter *acis-entities*
+  '("3DSOLID" "REGION" "BODY" "SURFACE" "PLANESURFACE" "EXTRUDEDSURFACE" "LOFTEDSURFACE" "REVOLVEDSURFACE" "SWEPTSURFACE"
+    "NURBSURFACE")
+  "The entities that have ACIS data.")
+
+(defun acis-entity-p (data) (and (member (cdr (assoc 0 data)) *acis-entities* :test #'equalp) t))
+
+;;; --- the cipher ---------------------------------------------------------------------------------------------------
+
+(defun acis-turned-line (line)
+  "LINE enciphered, or deciphered: it is its own inverse."
+  (map 'string (lambda (char) (if (< 32 (char-code char) 127) (code-char (- 159 (char-code char))) char)) line))
+
+(defun acis-plain-p (lines)
+  "Whether LINES are not enciphered: the first one is of numbers."
+  (every (lambda (char) (or (digit-char-p char) (char= char #\Space))) (or (first lines) "")))
+
+(defun acis-plain-lines (lines) (if (acis-plain-p lines) lines (mapcar #'acis-turned-line lines)))
+
+(defun %unfinished-acis-line-p (line)
+  "Whether LINE is full and has no end of record: what follows it in a group 3 goes on with it."
+  (and (<= 250 (length line)) (not (find (char (string-right-trim " " line) (1- (length (string-right-trim " " line)))) "#|"))))
+
+(defun acis-lines (data)
+  "The lines of the groups 1 and 3 of DATA. A line of more than 255 characters is in groups 3 with its end in a group 1, as
+AutoCAD writes it; a group 3 after a full group 1, as the DXF reference has it, goes on with that one."
+  (let ((lines '()) (begun nil) (last nil))
+    (loop for pair in data
+          when (and (consp pair) (stringp (cdr pair)))
+            do (case (car pair)
+                 (1 (push (if begun (concatenate 'string begun (cdr pair)) (cdr pair)) lines)
+                  (setf last (cdr pair) begun nil))
+                 (3 (if (and (null begun) last (plusp (length (string-trim " " last))) (%unfinished-acis-line-p last))
+                        (setf (first lines) (concatenate 'string (first lines) (cdr pair)) last (cdr pair))
+                        (setf begun (concatenate 'string (or begun "") (cdr pair)))))))
+    (when begun (push begun lines))
+    (nreverse lines)))
+
+(defun acis-groups (lines)
+  "The groups 1 of LINES; what is before the last 255 characters of a longer one is in groups 3 before it, as AutoCAD writes it."
+  (loop for line in lines
+        append (loop for start from 0 below (max 1 (length line)) by 255
+                     for end = (min (length line) (+ start 255))
+                     collect (cons (if (= end (length line)) 1 3) (subseq line start end)))))
+
+(defun with-acis-lines (data lines)
+  "DATA with LINES in the place of its groups 1 and 3, or after its group 70 or its class."
+  (let* ((lines (acis-groups lines))
+         (body (member-if (lambda (pair) (equal pair '(100 . "AcDbModelerGeometry"))) data))
+         (at (or (find-if (lambda (pair) (member (car pair) '(1 3))) body)
+                 (if (eql 70 (car (second body))) (third body) (second body))))
+         (place (if at (member at body :test #'eq) nil)))
+    (append (ldiff data place) lines
+            (remove-if (lambda (pair) (and (consp pair) (member (car pair) '(1 3)))) place))))
+
+;; Portable IEEE-754 double <-> 64-bit integer (no external deps;
+;; exact for finite normal/zero values, which is all DXF carries).
+
+(defun double->bits (x)
+  (let ((x (coerce x 'double-float)))
+    (if (zerop x)
+        (if (minusp (float-sign x)) #x8000000000000000 0)
+        (multiple-value-bind (m e s) (integer-decode-float (abs x))
+          (declare (ignore s))
+          (let ((sign (if (minusp x) 1 0))
+                (biased (+ e 1075)))
+            (cond
+              ((>= biased 2047) (logior (ash sign 63) (ash 2047 52)))
+              ((<= biased 0)
+               (logior (ash sign 63) (ldb (byte 52 0) (ash m (1- biased)))))
+              (t (logior (ash sign 63) (ash biased 52) (ldb (byte 52 0) m)))))))))
+
+(defun bits->double (bits)
+  (let ((sign (if (logbitp 63 bits) -1d0 1d0))
+        (exp (ldb (byte 11 52) bits))
+        (frac (ldb (byte 52 0) bits)))
+    (cond
+      ((= exp 2047) (if (zerop frac) (* sign most-positive-double-float) 0d0))
+      ((zerop exp) (* sign (scale-float (coerce frac 'double-float) -1074)))
+      (t (* sign (scale-float (coerce (logior frac (ash 1 52)) 'double-float)
+                              (- exp 1075)))))))
+
+
+;;; --- numbers ------------------------------------------------------------------------------------------------------
+
+(defun acis-number-text (value digits &optional (exponent-digits 2))
+  "VALUE as %.{DIGITS}g of C writes it."
+  (let ((value (coerce value 'double-float)))
+    (if (zerop value)
+        (if (minusp (float-sign value)) "-0" "0")
+        (let* ((exact (abs (rational value)))
+               (exponent (let ((guess (floor (log (abs value) 10d0))))
+                           (loop while (<= (expt 10 (1+ guess)) exact) do (incf guess))
+                           (loop while (< exact (expt 10 guess)) do (decf guess))
+                           guess))
+               (whole (round (* exact (expt 10 (- digits 1 exponent))))))
+          (when (= whole (expt 10 digits)) (setf whole (/ whole 10)) (incf exponent))
+          (let ((text (format nil "~D" whole)) (sign (if (minusp value) "-" "")))
+            (flet ((tidy (text) (if (find #\. text) (string-right-trim "." (string-right-trim "0" text)) text)))
+              (if (< -5 exponent digits)
+                  (concatenate 'string sign
+                               (tidy (if (minusp exponent)
+                                         (format nil "0.~A~A" (make-string (- -1 exponent) :initial-element #\0) text)
+                                         (format nil "~A.~A" (subseq text 0 (1+ exponent)) (subseq text (1+ exponent))))))
+                  (format nil "~A~Ae~A~V,'0D" sign (tidy (format nil "~A.~A" (subseq text 0 1) (subseq text 1)))
+                          (if (minusp exponent) "-" "+") exponent-digits (abs exponent)))))))))
+
+(defun acis-text-number (text)
+  "The number that TEXT, with a point and an exponent or without, is, as a double; NIL for anything else."
+  (let* ((at (position-if (lambda (char) (char-equal char #\e)) text)) (body (subseq text 0 at))
+         (negative (and (plusp (length body)) (char= #\- (char body 0))))
+         (digits (string-left-trim "+-" body)) (point (position #\. digits))
+         (exponent (if at (ignore-errors (parse-integer text :start (1+ at))) 0)))
+    (when (and exponent (plusp (length digits)) (every (lambda (char) (or (digit-char-p char) (char= char #\.))) digits)
+               (<= (count #\. digits) 1) (some #'digit-char-p digits))
+      (let* ((whole (parse-integer (remove #\. digits)))
+             (value (* whole (expt 10 (- exponent (if point (- (length digits) point 1) 0))))))
+        (cond ((zerop value) (if negative -0.0d0 0.0d0))
+              ;; COERCE may round twice below the normal numbers
+              ((< value (rational least-positive-normalized-double-float)) 0.0d0)
+              (t (coerce (if negative (- value) value) 'double-float)))))))
+
+;;; --- the records --------------------------------------------------------------------------------------------------
+
+(defparameter *acis-records*
+  '(("asmheader" :string)
+    ("body" :ref :ref :ref) ("lump" :ref :ref :ref) ("shell" :ref :ref :ref :ref :ref)
+    ("transform" :vector :vector :vector :vector :double :word :word :word)
+    ("face" :ref :ref :ref :ref :ref :word :sides) ("loop" :ref :ref :ref)
+    ("plane-surface" :point :vector :vector :word :range :range :range :range)
+    ("cone-surface" :point :vector :vector :double :range :range :double :double :double :word :range :range :range :range)
+    ("sphere-surface" :point :double :vector :vector :word :range :range :range :range)
+    ("torus-surface" :point :vector :double :double :vector :word :range :range :range :range)
+    ("coedge" :ref :ref :ref :ref :word :ref :new-integer :ref)
+    ("edge" :ref :double :ref :double :ref :ref :word :string)
+    ("vertex" :ref :new-integer :ref)
+    ("straight-curve" :point :vector :range :range)
+    ("ellipse-curve" :point :vector :vector :double :range :range)
+    ("point" :point))
+  "What is in a record after its first fields, a reference, an integer and, but for a header or a transform, a reference. A
+:NEW-INTEGER is not in the lines of version 7, nor that of a coedge in those of 215, but in those of 218; a :RANGE is I, or F and
+a number; :SIDES is single, or double and another word.")
+
+(defparameter *acis-words*
+  '(("forward" . nil) ("reversed" . t) ("forward_v" . nil) ("reverse_v" . t) ("double" . t) ("single" . nil) ("out" . nil)
+    ("in" . t) ("I" . nil) ("F" . t) ("no_rotate" . nil) ("rotate" . t) ("no_reflect" . nil) ("reflect" . t) ("no_shear" . nil)
+    ("shear" . t))
+  "The words that the bytes have as true or false.")
+
+(defun %acis-version (lines) (or (ignore-errors (parse-integer (first lines) :junk-allowed t)) 0))
+
+(defun %acis-split-string (line start)
+  "(values STRING END) of the string @N... at START of LINE."
+  (multiple-value-bind (length end) (parse-integer line :start (1+ start) :junk-allowed t)
+    (let ((from (min (length line) (1+ end))) (to (min (length line) (+ 1 end (or length 0)))))
+      (values (subseq line from (max from to)) (max from to)))))
+
+(defun acis-tokens (text)
+  "The fields of TEXT: strings are (:STRING text), the others strings."
+  (let ((at 0) (tokens '()))
+    (loop
+      (setf at (position #\Space text :start (min at (length text)) :test-not #'char=))
+      (unless at (return (nreverse tokens)))
+      (if (and (char= #\@ (char text at)) (< (1+ at) (length text)) (digit-char-p (char text (1+ at))))
+          (multiple-value-bind (string end) (%acis-split-string text at) (push (list :string string) tokens) (setf at end))
+          (let ((end (or (position #\Space text :start at) (length text)))) (push (subseq text at end) tokens) (setf at end))))))
+
+(defun %acis-reference (token)
+  (and (stringp token) (plusp (length token)) (char= #\$ (char token 0)) (parse-integer token :start 1 :junk-allowed t)))
+
+(defun %typed-record (tokens version)
+  "The record of TOKENS, the name first, as (NAME (TYPE . VALUE) ...), or NIL when it is not known. Before version 7 a record
+began with its attribute only, and an edge had no parameters, which are NIL here."
+  (let* ((name (first tokens)) (layout (rest (assoc name *acis-records* :test #'equal))) (rest (rest tokens)) (fields '()))
+    (labels ((next () (if rest (pop rest) (return-from %typed-record nil)))
+             (ref () (cons :ref (or (%acis-reference (next)) (return-from %typed-record nil))))
+             (int () (let ((token (next))) (cons :integer (or (and (stringp token) (parse-integer token :junk-allowed t))
+                                                              (return-from %typed-record nil)))))
+             (double () (let ((token (next))) (cons :double (or (and (stringp token) (acis-text-number token))
+                                                                (return-from %typed-record nil)))))
+             (triple () (list (cdr (double)) (cdr (double)) (cdr (double)))))
+      (unless layout (return-from %typed-record nil))
+      (push (ref) fields) (push (if (< version 700) (cons :integer -1) (int)) fields)
+      (unless (member name '("asmheader" "transform") :test #'equal) (push (if (< version 700) (cons :ref -1) (ref)) fields))
+      (dolist (type layout (cons name (nreverse fields)))
+        (ecase type
+          (:ref (push (ref) fields))
+          (:double (push (if (and (< version 700) (equal name "edge")) (cons :double nil) (double)) fields))
+          ;; what a file has there when the lines do not say it
+          (:new-integer (push (cond ((equal name "vertex") (if (< version 21200) (cons :integer 2) (int)))
+                                     ((%acis-reference (first rest)) (cons :integer 0))
+                                     (t (int)))
+                               fields))
+          (:string (let ((token (if (< version 700) '(:string "unknown") (next)))) (push (cons :string (if (consp token) (second token) "")) fields)))
+          (:word (push (cons :word (next)) fields))
+          (:sides (let ((word (next)))
+                    (push (cons :word word) fields)
+                    (when (equal word "double") (push (cons :word (next)) fields))))
+          (:point (push (cons :point (triple)) fields))
+          (:vector (push (cons :vector (triple)) fields))
+          (:range (let ((word (next)))
+                    (push (cons :word word) fields)
+                    (when (equal word "F") (push (double) fields)))))))))
+
+(defun %attribute-record-p (record)
+  "Whether RECORD, a list of tokens, is an attribute of a program, or one of the settings that only such attributes point to."
+  (or (search "-attrib" (first record)) (member (first record) '("eye_refinement" "vertex_template") :test #'equal)))
+
+(defun %without-attributes (records)
+  "The token lists RECORDS without the attributes of a program, and with the numbers of those that stay."
+  (if (notany #'%attribute-record-p records)
+      records
+      (let* ((next -1) (numbers (mapcar (lambda (record) (if (%attribute-record-p record) -1 (incf next))) records)))
+        (loop for record in records
+              unless (%attribute-record-p record)
+                collect (mapcar (lambda (token)
+                                  (let ((to (%acis-reference token)))
+                                    (if (and to (<= 0 to)) (format nil "$~D" (or (nth to numbers) -1)) token)))
+                                record)))))
+
+(defun acis-body-records (lines)
+  "The records of LINES as lists of their fields, the name first."
+  (let ((records '()) (record '()))
+    (dolist (line (nthcdr 3 lines) (nreverse records))
+      (when (eql 0 (search "End-of-" line)) (return (nreverse records)))
+      (dolist (token (acis-tokens line))
+        (if (equal token "#")
+            (progn (when record (push (nreverse record) records)) (setf record '()))
+            (push token record))))))
+
+;;; The parameters of the ends of an edge: along a line from its point, or the angle on an ellipse from its major axis; of an edge
+;;; that goes against its curve, the opposite numbers.
+
+(defun %curve-parameter (curve point)
+  "Where POINT is on the typed record CURVE, a line or an ellipse; NIL on another curve."
+  (flet ((dot (u v) (reduce #'+ (mapcar #'* u v))))
+    (let* ((values (mapcar #'cdr (nthcdr 4 curve))) (from (mapcar #'- point (first values))))
+      (cond ((equal "straight-curve" (first curve)) (/ (dot from (second values)) (dot (second values) (second values))))
+            ((equal "ellipse-curve" (first curve))
+             (destructuring-bind ((nx ny nz) (mx my mz) ratio &rest range) (rest values)
+               (declare (ignore range))
+               (let ((minor (list (- (* ny mz) (* nz my)) (- (* nz mx) (* nx mz)) (- (* nx my) (* ny mx)))))
+                 (atan (/ (dot from minor) ratio) (dot from (list mx my mz))))))))))
+
+(defun %with-edge-parameters (records)
+  "The typed RECORDS of a version before 7, whose edges have the parameters of their ends now; NIL when one cannot be known."
+  (let ((all (coerce records 'vector)) (turn (* 2 pi)))
+    (labels ((record (field name)
+               (let ((number (cdr field)))
+                 (when (< -1 number (length all)) (let ((found (aref all number))) (and (equal name (first found)) found)))))
+             (place (vertex)
+               (let ((point (and vertex (record (nth 6 vertex) "point")))) (and point (cdr (nth 4 point))))))
+      (loop for edge in records
+            collect (if (not (equal "edge" (first edge)))
+                        edge
+                        (destructuring-bind (name attribute number other start at-start end at-end coedge curve sense string) edge
+                          (declare (ignore at-start at-end))
+                          (let* ((against (equal "reversed" (cdr sense)))
+                                 (known (and (<= 0 (cdr curve)) (< (cdr curve) (length all)) (aref all (cdr curve))))
+                                 (first (place (record start "vertex"))) (last (place (record end "vertex")))
+                                 (from (and known first (%curve-parameter known first))) (to (and known last (%curve-parameter known last))))
+                            (cond ((minusp (cdr curve)) (setf from 0.0d0 to 1.0d0)) ; a point, like that of a cone
+                                  ((not (and from to)) (return nil))
+                                  (t (when against (setf from (- from) to (- to)))
+                                     (when (and (equal "ellipse-curve" (first known)) (<= to (+ from 1d-10))) (incf to turn))))
+                            (list name attribute number other start (cons :double (float from 1d0)) end (cons :double (float to 1d0))
+                                  coedge curve sense string))))))))
+
+(defun acis-typed-records (lines)
+  "The typed records of LINES as a file has them, with a header; NIL when one is not known."
+  (let* ((lines (acis-plain-lines lines)) (version (%acis-version lines)) (records (%without-attributes (acis-body-records lines)))
+         (typed (mapcar (lambda (record) (%typed-record record version)) records)))
+    (when (and (< version 700) (notany #'null typed)) (setf typed (%with-edge-parameters typed)))
+    (cond ((or (null typed) (member nil typed)) nil)
+          ((equal "asmheader" (first (first typed))) typed)
+          (t (cons '("asmheader" (:ref . -1) (:integer . -1) (:string . "208.0.4.7009"))
+                   (loop for (name . fields) in typed
+                         collect (cons name (loop for (type . value) in fields
+                                                  collect (cons type (if (and (eq type :ref) (<= 0 value)) (1+ value) value))))))))))
+
+;;; --- bytes --------------------------------------------------------------------------------------------------------
+
+(defparameter *acis-of-formats*
+  '(("AC1024" 21500 "2 4") ("AC1021" 21200 "2 26") ("AC1018" 20800 "2 0") ("AC1014" 400 "1 0"))
+  "The version of the text, and the end of its first line, in the DXF files of each format of AutoCAD, the newest first.")
+
+(defparameter +acis-bytes-mark+ "ASM BinaryFile4")
+(defparameter +old-acis-bytes-mark+ "ACIS BinaryFile" "Before 2013.")
+
+(defun %acis-bytes-mark (bytes)
+  "The mark at the beginning of BYTES, or NIL."
+  (find-if (lambda (mark)
+             (and (< (length mark) (length bytes)) (every (lambda (char byte) (= (char-code char) byte)) mark bytes)))
+           (list +acis-bytes-mark+ +old-acis-bytes-mark+)))
+
+(defun %header-of-lines (lines)
+  "The strings and the three numbers of the second and third line of LINES."
+  (let ((strings '()) (at 0) (line (or (second lines) "")))
+    ;; each is its length and its text, with an @ before in the lines of BricsCAD
+    (loop repeat 3
+          do (let ((start (position-if (lambda (char) (or (digit-char-p char) (char= char #\@))) line :start (min at (length line)))))
+               (if start
+                   (multiple-value-bind (string end)
+                       (%acis-split-string line (if (char= #\@ (char line start)) start (1- start)))
+                     (push string strings) (setf at end))
+                   (push "" strings))))
+    (values (nreverse strings)
+            (let ((numbers (mapcar #'acis-text-number (remove-if #'consp (acis-tokens (or (third lines) ""))))))
+              (loop for number in (append numbers (nthcdr (length numbers) '(1.0d0 1d-6 1d-10))) repeat 3
+                    collect (or number 1.0d0))))))
+
+(defun acis-bytes (lines)
+  "LINES as the bytes of a file, a vector, or NIL when a record is not known."
+  (let ((records (acis-typed-records lines)) (bytes (make-array 1024 :element-type '(unsigned-byte 8) :adjustable t :fill-pointer 0)))
+    (when records
+      (labels ((put (byte) (vector-push-extend byte bytes))
+               (uint (value count) (dotimes (i count) (put (ldb (byte 8 (* 8 i)) value))))
+               (int (value) (put 4) (uint value 4))
+               (double (value) (uint (double->bits value) 8))
+               (text (tag string)
+                 (let ((string (subseq string 0 (min 255 (length string)))))
+                   (put tag) (put (length string)) (loop for char across string do (put (logand 255 (char-code char)))))))
+        (loop for char across +acis-bytes-mark+ do (put (char-code char)))
+        (uint 22300 4) (uint 0 4) (uint 2 4) (uint 4 4)
+        (multiple-value-bind (strings numbers) (%header-of-lines (acis-plain-lines lines))
+          (dolist (string strings) (text 7 string))
+          (dolist (number numbers) (put 6) (double number)))
+        (loop for (name . fields) in records
+              do (let ((dash (position #\- name)))
+                   (when dash (text #x0e (subseq name 0 dash)))
+                   (text #x0d (if dash (subseq name (1+ dash)) name)))
+                 (loop for (type . value) in fields
+                       do (ecase type
+                            (:ref (put #x0c) (uint value 4))
+                            (:integer (int value))
+                            (:double (put 6) (double value))
+                            (:string (text 7 value))
+                            (:word (put (if (cdr (assoc value *acis-words* :test #'equal)) #x0a #x0b)))
+                            ((:point :vector) (put (if (eq type :point) #x13 #x14)) (mapc #'double value))))
+                 (put #x11))
+        (text #x0e "End") (text #x0e "of") (text #x0e "ASM") (text #x0d "data"))
+      bytes)))
+
+(defun %words-of-booleans (name values)
+  "The words of the booleans VALUES of a record NAME, in their order."
+  (let ((pairs (cond ((equal name "face") '(("forward" "reversed") ("single" "double") ("out" "in")))
+                     ((search "plane-surface" name) '(("forward_v" "reverse_v")))
+                     ((equal name "cone-surface") '(("I" "F") ("I" "F") ("forward" "reversed")))
+                     ((equal name "transform") '(("no_rotate" "rotate") ("no_reflect" "reflect") ("no_shear" "shear")))
+                     ((search "surface" name) '(("forward_v" "reverse_v")))
+                     ((member name '("coedge" "edge") :test #'equal) '(("forward" "reversed"))))))
+    (loop for value in values for pair = (or (pop pairs) '("I" "F")) collect (if value (second pair) (first pair)))))
+
+(defun acis-lines-of-bytes (bytes)
+  "The lines, as AutoCAD writes them, of the BYTES of a file, or NIL when they are none."
+  (let ((at (length (%acis-bytes-mark bytes))) (records '()) (fields '()) (name '()) (header '()))
+    (labels ((next () (if (< at (length bytes)) (prog1 (aref bytes at) (incf at)) (return-from acis-lines-of-bytes nil)))
+             (uint (count) (loop for i below count sum (ash (next) (* 8 i))))
+             (int () (let ((value (uint 4))) (if (logbitp 31 value) (- value (ash 1 32)) value)))
+             (double () (acis-number-text (bits->double (uint 8)) 19))
+             (text (length) (let ((string (make-string length))) (dotimes (i length string) (setf (char string i) (code-char (next)))))))
+      (unless (plusp at)
+        (return-from acis-lines-of-bytes nil))
+      (let ((version (uint 4)))
+        (uint 12)
+        (setf header (loop repeat 3 do (next) collect (text (next))))
+        (let ((numbers (loop repeat 3 do (next) collect (double))))
+          (loop while (< at (length bytes))
+                do (let ((tag (next)))
+                     (case tag
+                       ((#x0e #x0d) (let ((word (text (next))))
+                                      (if name (push word name) (setf name (list word)))
+                                      (when (= tag #x0d)
+                                        (let ((whole (format nil "~{~A~^-~}" (reverse name))))
+                                          (when (eql 0 (search "End-of-" whole)) (return))
+                                          (setf fields (list whole) name '())))))
+                       (#x11 (let* ((all (nreverse fields)) (type (first all))
+                                    (words (%words-of-booleans type (loop for field in all
+                                                                          when (consp field) collect (cdr field)))))
+                               (push (format nil "~{~A ~}#" (mapcar (lambda (field) (if (consp field) (pop words) field)) all))
+                                     records)
+                               (setf fields '())))
+                       (4 (push (format nil "~D" (int)) fields))
+                       (6 (push (double) fields))
+                       (7 (let ((string (text (next)))) (push (format nil "@~D ~A" (length string) string) fields)))
+                       (8 (let ((string (text (uint 2)))) (push (format nil "@~D ~A" (length string) string) fields)))
+                       (9 (let ((string (text (uint 4)))) (push (format nil "@~D ~A" (length string) string) fields)))
+                       (#x0a (push '(:boolean . t) fields))
+                       (#x0b (push '(:boolean) fields))
+                       (#x0c (push (format nil "$~D" (int)) fields))
+                       ;; the numbers and words of a transform as BricsCAD has them
+                       (#x12 (push (string-trim " " (text (uint 4))) fields))
+                       (#x0f (push "{" fields))
+                       (#x10 (push "}" fields))
+                       ((#x13 #x14) (push (format nil "~A ~A ~A" (double) (double) (double)) fields))
+                       (#x15 (push (format nil "~D" (int)) fields))
+                       (#x16 (push (format nil "~A ~A" (double) (double)) fields))
+                       (t (return-from acis-lines-of-bytes nil)))))
+          (append (list (format nil "~D ~D ~A          " version (length records)
+                                (or (third (find version *acis-of-formats* :key #'second)) "2 4"))
+                        (format nil "~{~D ~A ~}" (loop for string in header collect (length string) collect string))
+                        (format nil "~{~A ~}" numbers))
+                  (nreverse records)))))))
+
+(defvar *acis-bytes* #+sbcl (make-hash-table :test #'equal :synchronized t) #-sbcl (make-hash-table :test #'equal)
+  "From the lines of a body that came with a file to its bytes: the same wherever the entity goes.")
+
+(defun %acis-key (lines) (format nil "~{~A~%~}" lines))
+
+;;; --- moving a body ------------------------------------------------------------------------------------------------------
+;;;
+;;; What its transform says is changed and nothing else, so this does for a body with records that nobody here knows.
+
+(defun %acis-record-lines (lines)
+  "(values HEAD RECORDS TAIL) of LINES, each record in one line."
+  (let* ((lines (acis-plain-lines lines)) (end (member-if (lambda (line) (eql 0 (search "End-of-" line))) (nthcdr 3 lines)))
+         (records (ldiff (nthcdr 3 lines) end)))
+    (unless (every (lambda (line) (eql #\# (let ((at (position #\Space line :from-end t :test-not #'char=))) (and at (char line at)))))
+                   records)
+      (setf records (loop for record in (acis-body-records lines)
+                          collect (format nil "~{~A ~}#" (loop for field in record
+                                                              collect (if (consp field)
+                                                                          (format nil "@~D ~A" (length (second field)) (second field))
+                                                                          field))))))
+    (values (subseq lines 0 (min 3 (length lines))) records end)))
+
+(defun %movable-acis-lines (lines)
+  "LINES, in the newest version when they are of one before 7, whose records are shorter."
+  (if (< 0 (%acis-version (acis-plain-lines lines)) 700) (acis-lines-as-now lines) lines))
+
+(defun acis-transform (lines)
+  "(values ROWS PLACE SCALE) of the first body of LINES: the point P goes to SCALE times P of the axes ROWS, plus PLACE; and
+the numbers of the record of the body and of its transform, or NIL. No value when there is no body."
+  (let* ((records (nth-value 1 (%acis-record-lines (%movable-acis-lines lines))))
+         (body (position-if (lambda (line) (eql 0 (search "body " line))) records))
+         (number (and body (%acis-reference (nth 6 (acis-tokens (nth body records))))))
+         (tokens (and number (<= 0 number) (nth number records) (acis-tokens (nth number records))))
+         (numbers (and (equal "transform" (first tokens)) (<= 16 (length tokens))
+                       (mapcar (lambda (token) (and (stringp token) (acis-text-number token))) (subseq tokens 3 16)))))
+    ;; in old text that could not be made new the record is shorter
+    (cond ((or (null body) (/= 8 (length (acis-tokens (nth body records))))) (values))
+          ((and numbers (notany #'null numbers))
+           (values (list (subseq numbers 0 3) (subseq numbers 3 6) (subseq numbers 6 9)) (subseq numbers 9 12) (nth 12 numbers)
+                   body number))
+          (tokens (values))
+          (t (values '((1.0d0 0.0d0 0.0d0) (0.0d0 1.0d0 0.0d0) (0.0d0 0.0d0 1.0d0)) '(0.0d0 0.0d0 0.0d0) 1.0d0 body nil)))))
+
+(defun %transform-words (rows)
+  (let ((same (loop for row in rows for at from 0 always (loop for x in row for i from 0 always (= x (if (= i at) 1 0)))))
+        (volume (destructuring-bind ((a b c) (d e f) (g h i)) rows
+                  (+ (* a (- (* e i) (* f h))) (* b (- (* f g) (* d i))) (* c (- (* d h) (* e g)))))))
+    (list (if same "no_rotate" "rotate") (if (minusp volume) "reflect" "no_reflect") "no_shear")))
+
+(defun %bytes-with-transform (bytes body number rows place scale)
+  "BYTES with another transform: that of the record NUMBER, or a new one at the end for the record BODY."
+  (let ((at (+ 16 (length +acis-bytes-mark+))) (starts '()) (start nil) (total (length bytes)))
+    (flet ((uint (from count) (loop for i below count sum (ash (aref bytes (+ from i)) (* 8 i)))))
+      ;; the header: three strings and three numbers
+      (dotimes (i 3) (incf at (+ 2 (aref bytes (1+ at)))))
+      (incf at 27)
+      (setf start at)
+      (loop while (< at total)
+            do (let ((tag (aref bytes at)))
+                 (incf at (case tag
+                            ((7 #x0d #x0e) (+ 2 (aref bytes (1+ at)))) (8 (+ 3 (uint (1+ at) 2)))
+                            ((9 #x12) (+ 5 (uint (1+ at) 4))) ((4 #x0c) 5) ((6 #x15) 9) (#x16 17) ((#x13 #x14) 25) (t 1)))
+                 (when (= tag #x11) (push start starts) (setf start at)))))
+    (let* ((starts (nreverse starts))
+           (new (let* ((lines (list "22300 0 2 4" "" "" "asmheader $-1 -1 @1 0 #"
+                                    (format nil "transform $-1 -1 ~{~A ~}~{~A ~}#"
+                                            (mapcar (lambda (number) (acis-number-text number 19)) (append (reduce #'append rows) place (list scale)))
+                                            (%transform-words rows))))
+                       (whole (acis-bytes lines)) (mark (map 'vector #'char-code "transform"))
+                       (from (- (search mark whole) 2)))
+                  ;; its name, a reference, an integer, four vectors, a number, three words and the end
+                  (subseq whole from (+ from 11 5 5 100 9 3 1))))
+           (from (if number (nth number starts) start)) (to (if number (nth (1+ number) (append starts (list start))) start))
+           (made (concatenate '(vector (unsigned-byte 8)) (subseq bytes 0 from) new (subseq bytes to))))
+      (unless number
+        ;; after the name, two references and an integer between them, and two references more
+        (let ((field (+ (nth body starts) 6 25 1)))
+          (dotimes (i 4) (setf (aref made (+ field i)) (ldb (byte 8 (* 8 i)) (length starts))))))
+      made)))
+
+(defun acis-with-transform (lines rows place scale)
+  "LINES, whose first body has another transform, or NIL when it cannot be."
+  (multiple-value-bind (known old-place old-scale body number) (acis-transform (setf lines (%movable-acis-lines lines)))
+    (declare (ignore old-place old-scale))
+    (when known
+      (multiple-value-bind (head records tail) (%acis-record-lines lines)
+        (let* ((bricscad (eql 0 (search "700 " (first lines))))
+               (text (format nil "transform $-1 -1 ~{~A ~}~{~A ~}#"
+                             (mapcar (lambda (number) (if bricscad (acis-number-text number 17 3) (acis-number-text number 19)))
+                                     (append (reduce #'append rows) place (list scale)))
+                             (%transform-words rows)))
+               (records (copy-list records)))
+          (if number
+              (setf (nth number records) text)
+              (let ((tokens (acis-tokens (nth body records))))
+                (setf (nth 6 tokens) (format nil "$~D" (length records))
+                      (nth body records) (format nil "~{~A~^ ~}" tokens)
+                      records (append records (list text)))
+                ;; AutoCAD's first line has the number of the records
+                (let ((counts (acis-tokens (first head))))
+                  (unless (or bricscad (equal "0" (second counts)))
+                    (setf head (cons (format nil "~A ~D ~{~A ~}         " (first counts) (length records) (cddr counts)) (rest head)))))))
+          (let* ((new (append head records tail)) (raw (gethash (%acis-key lines) *acis-bytes*)))
+            (when (and raw (null (acis-typed-records new)))
+              (setf (gethash (%acis-key new) *acis-bytes*) (%bytes-with-transform raw body number rows place scale)))
+            new))))))
+
+;;; --- the lines in an older file -----------------------------------------------------------------------------------
+
+(defun acis-lines-for-format (lines format)
+  "LINES as AutoCAD writes them in a file of FORMAT, a string like AC1018, that has them as text; LINES themselves when a record is
+not known, or when they are of a version that is old enough."
+  (destructuring-bind (version end)
+      (rest (or (find-if (lambda (entry) (string<= (first entry) format)) *acis-of-formats*) (first (last *acis-of-formats*))))
+    (let ((lines (acis-plain-lines lines)))
+      (or (and (< version (%acis-version lines)) (%acis-lines-of-version lines version end (< version 700))) lines))))
+
+(defun %acis-lines-of-version (lines version end headless)
+  "LINES in VERSION, with END at the end of the first one, or NIL when a record is not known. Before version 20800 there was no header
+record: HEADLESS leaves it out; before version 7 a record began with its attribute only."
+  (let* ((lines (acis-plain-lines lines)) (records (acis-typed-records lines)))
+    (when records
+      (let ((records (if headless (rest records) records)))
+        (list* (format nil "~D ~D ~A          " version (length records) end)
+               (if headless
+                   (multiple-value-bind (strings) (%header-of-lines lines)
+                     (format nil "~{~D ~A ~}" (loop for string in strings collect (length string) collect string)))
+                   (second lines))
+               (third lines)
+               (loop for (name . fields) in records
+                     collect (format nil "~A ~{~A ~}#" name
+                                     (loop for (type . value) in (%fields-of-version name fields version)
+                                           append (ecase type
+                                                    (:ref (list (format nil "$~D" (if (and headless (plusp value)) (1- value) value))))
+                                                    (:integer (list value))
+                                                    (:double (list (acis-number-text value 19)))
+                                                    (:string (list (format nil "@~D ~A" (length value) value)))
+                                                    (:word (list value))
+                                                    ((:point :vector) (mapcar (lambda (number) (acis-number-text number 19)) value)))))))))))
+
+(defun %fields-of-version (name fields version)
+  "The FIELDS of a record NAME of the newest version without those that VERSION did not have."
+  (let* ((layout (rest (assoc name *acis-records* :test #'equal)))
+         ;; the three first are the attribute, an integer and a reference; a header and a transform have no reference
+         (head (if (member name '("asmheader" "transform") :test #'equal) 2 3))
+         (new (let ((at (position :new-integer layout))) (and at (< version (if (equal name "coedge") 21800 21200)) (+ head at)))))
+    (loop for field in fields for at from 0
+          unless (or (eql at new)
+                     (and (< version 700)
+                          (or (< 0 at head)
+                              ;; an edge had neither the parameters of its ends nor a word for how sure they are
+                              (and (equal name "edge") (member (car field) '(:double :string))))))
+            collect field)))
+
+;;; --- the section ACDSDATA -----------------------------------------------------------------------------------------
+
+(defparameter *acds-schemas*
+  '((0 . "ACDSSCHEMA") (90 . 0) (1 . "AcDb3DSolid_ASM_Data") (2 . "AcDbDs::ID") (280 . 10) (91 . 8) (2 . "ASM_Data") (280 . 15)
+    (91 . 0) (101 . "ACDSRECORD") (95 . 0) (90 . 1) (2 . "AcDbDs::TreatedAsObjectData") (280 . 1) (291 . 1)
+    (101 . "ACDSRECORD") (95 . 0) (90 . 2) (2 . "AcDbDs::Legacy") (280 . 1) (291 . 1)
+    (101 . "ACDSRECORD") (1 . "AcDbDs::ID") (90 . 3) (2 . "AcDs:Indexable") (280 . 1) (291 . 1)
+    (101 . "ACDSRECORD") (1 . "AcDbDs::ID") (90 . 4) (2 . "AcDbDs::HandleAttribute") (280 . 7) (282 . 1)
+    (0 . "ACDSSCHEMA") (90 . 1) (1 . "AcDbDs::TreatedAsObjectDataSchema") (2 . "AcDbDs::TreatedAsObjectData") (280 . 1) (91 . 0)
+    (0 . "ACDSSCHEMA") (90 . 2) (1 . "AcDbDs::LegacySchema") (2 . "AcDbDs::Legacy") (280 . 1) (91 . 0)
+    (0 . "ACDSSCHEMA") (90 . 3) (1 . "AcDbDs::IndexedPropertySchema") (2 . "AcDs:Indexable") (280 . 1) (91 . 0)
+    (0 . "ACDSSCHEMA") (90 . 4) (1 . "AcDbDs::HandleAttributeSchema") (2 . "AcDbDs::HandleAttribute") (280 . 7) (91 . 1)
+    (284 . 1))
+  "How the section says what its records are.")
+
+(defun %acis-file-bytes (data)
+  "The bytes of the ACIS data of the entity DATA for a file: those it came with, when it was not changed since."
+  (let ((lines (acis-lines data)))
+    (and lines (or (gethash (%acis-key lines) *acis-bytes*) (acis-bytes lines)))))
+
+(defun %hex-of-bytes (bytes) (with-output-to-string (out) (loop for byte across bytes do (format out "~2,'0X" byte))))
+
+(defun %bytes-of-hex (string)
+  (let ((bytes (make-array (floor (length string) 2) :element-type '(unsigned-byte 8))))
+    (dotimes (i (length bytes) bytes)
+      (setf (aref bytes i) (or (parse-integer string :start (* 2 i) :end (* 2 (1+ i)) :radix 16 :junk-allowed t) 0)))))
+
+(defun acds-records (bodies)
+  "The groups of the section for BODIES, ((HANDLE . BYTES) ...)."
+  (append (list (cons 70 2) (cons 71 8)) (copy-list *acds-schemas*)
+          (loop for (handle . bytes) in bodies
+                append (list* (cons 0 "ACDSRECORD") (cons 90 0) (cons 2 "AcDbDs::ID") (cons 280 10) (cons 320 handle)
+                              (cons 2 "ASM_Data") (cons 280 15) (cons 94 (length bytes))
+                              (loop for start from 0 below (length bytes) by 127
+                                    collect (cons 310 (%hex-of-bytes
+                                                       (subseq bytes start (min (length bytes) (+ start 127))))))))))
+
+(defun acds-bodies (groups)
+  "((HANDLE . BYTES) ...) of the GROUPS of the section."
+  (let ((bodies '()) (handle nil) (data '()) (inside nil))
+    (flet ((finish ()
+             (when (and handle data) (push (cons handle (%bytes-of-hex (format nil "~{~A~}" (reverse data)))) bodies))
+             (setf handle nil data '() inside nil)))
+      (loop for (code . value) in groups
+            do (case code
+                 (0 (finish))
+                 (320 (setf handle value))
+                 (2 (setf inside (equal value "ASM_Data")))
+                 (310 (when (and inside (stringp value)) (push value data)))))
+      (finish))
+    (nreverse bodies)))
+
+;;; --- reading and writing the entities -----------------------------------------------------------------------------
+
+(defun %without-carets (line)
+  "LINE of a file of libredwg, where a caret is written with a space after it; the reader did it in the others."
+  (if (eq *dxf-carets* :all)
+      line
+      (with-output-to-string (out)
+        (loop for at from 0 below (length line)
+              do (write-char (char line at) out)
+                 (when (and (char= #\^ (char line at)) (< (1+ at) (length line)) (char= #\Space (char line (1+ at)))) (incf at))))))
+
+(defun %with-carets (line)
+  "The contrary, for libredwg."
+  (if (eq *dxf-carets* :all)
+      line
+      (with-output-to-string (out)
+        (loop for char across line do (write-char char out) (when (char= char #\^) (write-char #\Space out))))))
+
+(defun %acis-lines-of-file (data)
+  "The lines of DATA from a file; the reader took away the spaces at the ends of each part."
+  (let ((whole (loop for (pair next) on data
+                     when (and (consp pair) (member (car pair) '(1 3)) (stringp (cdr pair)))
+                       collect (cons (car pair)
+                                     (if (and (consp next) (eql 3 (car next)) (< (length (cdr pair)) 255))
+                                         (format nil "~255A" (cdr pair))
+                                         (cdr pair))))))
+    (acis-plain-lines (mapcar #'%without-carets (acis-lines whole)))))
+
+(defun %load-acis-data (drawing section)
+  "Give the entities of DRAWING their ACIS data, from the groups SECTION or, in an old file, deciphered."
+  (let ((bodies (make-hash-table :test #'equalp)))
+    (loop for (handle . bytes) in (acds-bodies section) do (setf (gethash handle bodies) bytes))
+    (map-entities (lambda (entity)
+                    (let ((data (entity-handle-data entity)))
+                      (when (acis-entity-p data)
+                        (let* ((bytes (gethash (entity-handle-id entity) bodies))
+                               (lines (if bytes (acis-lines-of-bytes bytes) (%acis-lines-of-file data))))
+                          (when lines
+                            ;; the bytes of an older file are made anew, unless a record is not known
+                            (when (and bytes (or (equal +acis-bytes-mark+ (%acis-bytes-mark bytes)) (null (acis-typed-records lines))))
+                              (setf (gethash (%acis-key lines) *acis-bytes*) bytes))
+                            (setf (entity-handle-data entity)
+                                  (with-acis-lines (if (or (null bytes) (assoc 70 data))
+                                                       data
+                                                       (let ((at (member '(100 . "AcDbModelerGeometry") data :test #'equal)))
+                                                         (append (ldiff data (rest at)) (list (cons 70 1)) (rest at))))
+                                    lines)))))))
+                  drawing)))
+
+(defun %acis-in-section-p ()
+  "Whether the file that is written has the ACIS data in the section ACDSDATA."
+  (string<= "AC1027" (%dxf-acadver-string *dxf-output-version*)))
+
+(defun %with-solid-history (data end)
+  "END, the groups of the 3DSOLID of DATA after its lines, with the pointer 350 to its history, which AutoCAD wants there from the
+format of 2007 on, and not before; BricsCAD writes it too though its ENTGET doesn't show it."
+  (let ((class (member '(100 . "AcDb3dSolid") end :test #'equal)))
+    (cond ((null class) end)
+          ;; an older file has neither the class nor the pointer
+          ((string< (%dxf-acadver-string *dxf-output-version*) "AC1021")
+           (append (ldiff end class) (remove 350 (rest class) :key (lambda (pair) (and (consp pair) (car pair))))))
+          ((assoc 350 class) end)
+          (t (append (ldiff end (rest class)) (list (cons 350 "0")) (rest class))))))
+
+(defun %acis-for-file (data)
+  "The entity DATA as the file has it: a name for its bytes in the section, or its lines enciphered."
+  (if (not (and (acis-entity-p data) (acis-lines data)))
+      data
+      (let* ((body (member '(100 . "AcDbModelerGeometry") data :test #'equal))
+             (end (or (member-if-not (lambda (pair) (member (car pair) '(70 1 3 290 2))) (rest body)) nil))
+             (own (ldiff (rest body) end))
+             (end (%with-solid-history data end)))
+        (append (ldiff data (rest body))
+                (if (and (%acis-in-section-p) (%acis-file-bytes data))
+                    (list (or (assoc 290 own) (cons 290 1))
+                          (or (assoc 2 own)
+                              (cons 2 (format nil "{00000000-0000-4000-8000-~12,'0X}"
+                                              (or (ignore-errors (parse-integer (cdr (assoc 5 data)) :radix 16)) 0)))))
+                    (cons (or (assoc 70 own) (cons 70 1))
+                          (acis-groups (mapcar (lambda (line) (%with-carets (acis-turned-line line)))
+                                               (acis-lines-for-format
+                                                (acis-lines data)
+                                                ;; the text in a DWG file of any format is of ACIS 4
+                                                (if *dxf-defaults-written* "AC1014" (%dxf-acadver-string *dxf-output-version*)))))))
+                end))))
+
+(defun %acis-bodies-of (drawing)
+  "((HANDLE . BYTES) ...) of the entities of DRAWING."
+  (let ((bodies '()))
+    (map-entities (lambda (entity)
+                    (let ((data (entity-handle-data entity)))
+                      (when (acis-entity-p data)
+                        (let ((bytes (%acis-file-bytes data)))
+                          (when bytes (push (cons (entity-handle-id entity) bytes) bodies))))))
+                  drawing)
+    (nreverse bodies)))
+
+;;; --- SAT files ----------------------------------------------------------------------------------------------------
+;;;
+;;; Measured 2026-12-26: ACISOUT of AutoCAD 2022 (probes/sunset/solid-files-1.scr). The text is of version 7: first the records of
+;;; the bodies, then all the others; there is no line for the end.
+
+(defun %record-text (record)
+  (format nil "~{~A ~}#" (loop for field in record
+                               collect (if (consp field) (format nil "@~D ~A" (length (second field)) (second field)) field))))
+
+(defun %renumbered-record (record numbers)
+  "RECORD, a list of tokens, with the references that the function NUMBERS gives for its own."
+  (mapcar (lambda (token) (let ((to (and (stringp token) (%acis-reference token)))) (if (and to (<= 0 to)) (format nil "$~D" (funcall numbers to)) token)))
+          record))
+
+(defun acis-file-lines (bodies unit product date)
+  "The lines of a SAT file with the bodies of BODIES, each the lines of an entity, or NIL when one can't be read. UNIT is the size of a
+unit of the drawing in millimetres."
+  (let ((heads '()) (rests '()) (count (length bodies)) (next (length bodies)))
+    (loop for body in bodies for at from 0
+          do (let* ((records (nthcdr 3 (or (%acis-lines-of-version body 700 "1 0" t) (return-from acis-file-lines nil))))
+                    (records (acis-body-records (list* "" "" "" records)))
+                    (main (or (position "body" records :key #'first :test #'equal) (return-from acis-file-lines nil)))
+                    (start next))
+               (flet ((number (to) (cond ((= to main) at) ((< to main) (+ start to)) (t (+ start to -1)))))
+                 (loop for record in records for i from 0
+                       for text = (%record-text (%renumbered-record record #'number))
+                       do (if (= i main) (push text heads) (push text rests))))
+               (incf next (1- (length records)))))
+    (append (list (format nil "700 ~D ~D 0         " next count)
+                  (format nil "~{~D ~A ~}" (loop for string in (list product "ASM 227.7.10.65535 NT" date)
+                                                 collect (length string) collect string))
+                  (format nil "~A 9.999999999999999547e-07 1.000000000000000036e-10 " (acis-number-text (float unit 1d0) 19)))
+            (reverse heads) (reverse rests))))
+
+(defun acis-bodies-of-file (lines)
+  "The bodies of the LINES of a SAT file, each as the lines of an entity, or NIL when it is no such file."
+  (when (and (third lines) (plusp (%acis-version lines)))
+    (let* ((records (coerce (acis-body-records lines) 'vector)) (head (acis-tokens (first lines))))
+      (loop for record across records for at from 0
+            when (equal "body" (first record))
+              collect (let ((seen (make-hash-table)) (kept '()))
+                        ;; what hangs on this body, in the order of the file
+                        (let ((next (list at)))
+                          (setf (gethash at seen) t)
+                          (loop while next
+                                do (dolist (token (aref records (pop next)))
+                                     (let ((to (and (stringp token) (%acis-reference token))))
+                                       (when (and to (< -1 to (length records)) (not (gethash to seen)))
+                                         (setf (gethash to seen) t)
+                                         (push to next))))))
+                        (setf kept (sort (loop for number being the hash-keys of seen collect number) #'<))
+                        (let ((numbers (make-hash-table)))
+                          (loop for number in kept for new from 0 do (setf (gethash number numbers) new))
+                          (append (list (format nil "~A ~D 1 ~A          " (first head) (length kept) (or (fourth head) 0)) (second lines) (third lines))
+                                  (loop for number in kept
+                                        collect (%record-text (%renumbered-record (aref records number) (lambda (to) (gethash to numbers -1)))))
+                                  (list "End-of-ACIS-data "))))))))
+
+(defun acis-lines-as-now (lines)
+  "LINES in the newest version, or as they are when a record is not known."
+  (or (ignore-errors (and (acis-typed-records lines) (acis-lines-of-bytes (acis-bytes lines)))) lines))

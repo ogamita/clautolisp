@@ -1,0 +1,24 @@
+#+TITLE: DXF files of the formats 2000 to 2013: what is left
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+DATE: 2026-12-26
+
+Since 2.6.203 a DXF file of 2000 to 2013 lacks the groups that are newer than its format, and has table cells, fields and visual
+styles in the form of its time (=drawing/source/dxf-old-formats.lisp=). AutoCAD 2022 refused such files before.
+
+* Not done
+
+- What AutoCAD keeps in extension dictionaries (=ACAD_XREC_ROUNDTRIP=, =ACAD_ROUNDTRIP_...=) and in extended data
+  (=ACAD_MLEADERVER=, =AcDbSavedByObjectVersion=), to give it back when the file is saved in a newer format. Here a setting that the
+  format does not have is lost in the file.
+- The columns of an =MTEXT= in a file before 2018: the text stays, in one column. AutoCAD writes one =MTEXT= for each column, with
+  their handles in extended data.
+- The transparency and the true colour of a file of 2000: AutoCAD keeps some of them in extended data.
+- The fit points of a hatch edge that is a spline are lost in a file before 2010, its curve is not. What AutoCAD does with them was
+  not measured.
+- That the lines below and to the left of a cell are shown or hidden has bits beyond the 16 that a cell had before 2007: on reading
+  they are set with those of the colour and the width of these lines, as in the one file measured.
+- A body with a surface or a curve that is a spline keeps the text of its newer ACIS version in an older file (11 of the 59 bodies of
+  BricsCAD's sample drawings): AutoCAD opens the file and shows that solid empty ("ASM body missing").
+- A proxy whose strings take 32768 bits or more has the size of its strings, in a file before 2007, in the two words that a DWG file
+  has. No such file was measured. An =ACAD_PROXY_ENTITY= is treated as an =ACAD_PROXY_OBJECT=, which was.

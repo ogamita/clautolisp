@@ -1,0 +1,379 @@
+Aligned groups (2 . "*D1") (10 4.0 1.0 0.0) (11 2.0 2.875 0.0) (12 0.0 0.0 0.0) (70 . 33) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 4.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 0.0 0.0 0.0) (14 4.0 0.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0)
+Aligned Measurement 4.0
+Aligned DimLineInside :VLAX-FALSE
+Aligned SubUnitsFactor error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [SUBUNITSFACTOR] not implemented yet
+
+Aligned SubUnitsSuffix error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [SUBUNITSSUFFIX] not implemented yet
+
+Aligned AltSubUnitsFactor error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [ALTSUBUNITSFACTOR] not implemented yet
+
+Aligned AltSubUnitsSuffix error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [ALTSUBUNITSSUFFIX] not implemented yet
+
+Aligned DimTxtDirection :VLAX-FALSE
+Aligned DimConstrDesc error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRDESC] not implemented yet
+
+Aligned DimConstrExpression error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTREXPRESSION] not implemented yet
+
+Aligned DimConstrForm error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRFORM] not implemented yet
+
+Aligned DimConstrName error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRNAME] not implemented yet
+
+Aligned DimConstrReference error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRREFERENCE] not implemented yet
+
+Aligned DimConstrValue error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRVALUE] not implemented yet
+
+Aligned DimLineInside :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 1) (1002 . "}")))
+Aligned DimLineInside :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned SubUnitsFactor 12.0 -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [SUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [SUBUNITSFACTOR] not implemented yet
+ |
+Aligned SubUnitsFactor 0.0 -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [SUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [SUBUNITSFACTOR] not implemented yet
+ |
+Aligned SubUnitsFactor -1.0 -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [SUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [SUBUNITSFACTOR] not implemented yet
+ |
+Aligned SubUnitsSuffix "cm" -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [SUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [SUBUNITSSUFFIX] not implemented yet
+ |
+Aligned SubUnitsSuffix "" -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [SUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [SUBUNITSSUFFIX] not implemented yet
+ |
+Aligned AltSubUnitsFactor 12.0 -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [ALTSUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [ALTSUBUNITSFACTOR] not implemented yet
+ |
+Aligned AltSubUnitsFactor 0.0 -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [ALTSUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [ALTSUBUNITSFACTOR] not implemented yet
+ |
+Aligned AltSubUnitsSuffix "mm" -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [ALTSUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [ALTSUBUNITSSUFFIX] not implemented yet
+ |
+Aligned AltSubUnitsSuffix "" -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [ALTSUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [ALTSUBUNITSSUFFIX] not implemented yet
+ |
+Aligned DimTxtDirection :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned DimTxtDirection :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned DimConstrDesc "d" -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRDESC] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRDESC] not implemented yet
+ |
+Aligned DimConstrExpression "2" -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTREXPRESSION] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTREXPRESSION] not implemented yet
+ |
+Aligned DimConstrForm :VLAX-TRUE -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRFORM] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRFORM] not implemented yet
+ |
+Aligned DimConstrName "n" -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRNAME] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRNAME] not implemented yet
+ |
+Aligned DimConstrReference :VLAX-TRUE -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRREFERENCE] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRREFERENCE] not implemented yet
+ |
+Aligned DimConstrValue "3" -> error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRVALUE] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimAligned] function [DIMCONSTRVALUE] not implemented yet
+ |
+Aligned Measurement after 4.0
+Rotated groups (2 . "*D2") (10 4.0 1.0 0.0) (11 2.0 2.875 0.0) (12 0.0 0.0 0.0) (70 . 32) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 4.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 0.0 0.0 0.0) (14 4.0 0.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0)
+Rotated Measurement 4.0
+Rotated DimLineInside :VLAX-FALSE
+Rotated SubUnitsFactor error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [SUBUNITSFACTOR] not implemented yet
+
+Rotated SubUnitsSuffix error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [SUBUNITSSUFFIX] not implemented yet
+
+Rotated AltSubUnitsFactor error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [ALTSUBUNITSFACTOR] not implemented yet
+
+Rotated AltSubUnitsSuffix error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [ALTSUBUNITSSUFFIX] not implemented yet
+
+Rotated DimTxtDirection :VLAX-FALSE
+Rotated DimLineInside :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 1) (1002 . "}")))
+Rotated DimLineInside :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated SubUnitsFactor 12.0 -> error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [SUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [SUBUNITSFACTOR] not implemented yet
+ |
+Rotated SubUnitsFactor 0.0 -> error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [SUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [SUBUNITSFACTOR] not implemented yet
+ |
+Rotated SubUnitsFactor -1.0 -> error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [SUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [SUBUNITSFACTOR] not implemented yet
+ |
+Rotated SubUnitsSuffix "cm" -> error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [SUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [SUBUNITSSUFFIX] not implemented yet
+ |
+Rotated SubUnitsSuffix "" -> error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [SUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [SUBUNITSSUFFIX] not implemented yet
+ |
+Rotated AltSubUnitsFactor 12.0 -> error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [ALTSUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [ALTSUBUNITSFACTOR] not implemented yet
+ |
+Rotated AltSubUnitsFactor 0.0 -> error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [ALTSUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [ALTSUBUNITSFACTOR] not implemented yet
+ |
+Rotated AltSubUnitsSuffix "mm" -> error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [ALTSUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [ALTSUBUNITSSUFFIX] not implemented yet
+ |
+Rotated AltSubUnitsSuffix "" -> error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [ALTSUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimRotated] function [ALTSUBUNITSSUFFIX] not implemented yet
+ |
+Rotated DimTxtDirection :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated DimTxtDirection :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated Measurement after 4.0
+Radial groups (2 . "*D3") (10 0.0 0.0 0.0) (11 8.3993860845839 0.0 0.0) (12 0.0 0.0 0.0) (70 . 164) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 1.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 0.0 0.0 0.0) (14 0.0 0.0 0.0) (15 1.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0)
+Radial Measurement 1.0
+Radial DimensionLinetype ""
+Radial DimLineSuppress :VLAX-FALSE
+Radial DimTxtDirection :VLAX-FALSE
+Radial DimensionLinetype "Continuous" -> nil now "Continuous" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "16") (1002 . "}")))
+Radial DimensionLinetype "ByLayer" -> nil now "ByLayer" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "15") (1002 . "}")))
+Radial DimensionLinetype "ByBlock" -> nil now "ByBlock" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "14") (1002 . "}")))
+Radial DimensionLinetype "nothere" -> error: Automation Error 8020001a; [IAcadDimRadial] Error accessing [DIMENSIONLINETYPE] property. ErrIndex=0;
+Clé introuvable now "ByBlock" |
+Radial DimensionLinetype "" -> error: Automation Error 8020001a; [IAcadDimRadial] Error accessing [DIMENSIONLINETYPE] property. ErrIndex=0;
+Clé introuvable now "ByBlock" |
+Radial DimLineSuppress :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 282) (1070 . 1) (1070 . 345) (1005 . "14") (1002 . "}")))
+Radial DimLineSuppress :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 282) (1070 . 0) (1070 . 345) (1005 . "14") (1002 . "}")))
+Radial DimTxtDirection :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 282) (1070 . 0) (1070 . 345) (1005 . "14") (1002 . "}")))
+Radial DimTxtDirection :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 282) (1070 . 0) (1070 . 345) (1005 . "14") (1002 . "}")))
+Radial Measurement after 1.0
+Diametric groups (2 . "*D4") (10 1.0 0.0 0.0) (11 -7.5630968622101 0.0 0.0) (12 0.0 0.0 0.0) (70 . 163) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 1.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 0.0 0.0 0.0) (14 0.0 0.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (50 . 0.0) (40 . 0.0)
+Diametric Measurement 1.0
+Diametric DimensionLinetype ""
+Diametric DimLineSuppress error: Automation Error. Property [DIMLINESUPPRESS] not available
+Diametric DimTxtDirection :VLAX-FALSE
+Diametric DimensionLinetype "Continuous" -> nil now "Continuous" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "16") (1002 . "}")))
+Diametric DimensionLinetype "ByLayer" -> nil now "ByLayer" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "15") (1002 . "}")))
+Diametric DimensionLinetype "ByBlock" -> nil now "ByBlock" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "14") (1002 . "}")))
+Diametric DimensionLinetype "nothere" -> error: Automation Error 8020001a; [IAcadDimDiametric] Error accessing [DIMENSIONLINETYPE] property. ErrIndex=0;
+Clé introuvable now "ByBlock" |
+Diametric DimensionLinetype "" -> error: Automation Error 8020001a; [IAcadDimDiametric] Error accessing [DIMENSIONLINETYPE] property. ErrIndex=0;
+Clé introuvable now "ByBlock" |
+Diametric DimLineSuppress :VLAX-TRUE -> error: Automation Error. Property [DIMLINESUPPRESS] not available now error: Automation Error. Property [DIMLINESUPPRESS] not available |
+Diametric DimLineSuppress :VLAX-FALSE -> error: Automation Error. Property [DIMLINESUPPRESS] not available now error: Automation Error. Property [DIMLINESUPPRESS] not available |
+Diametric DimTxtDirection :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 345) (1005 . "14") (1002 . "}")))
+Diametric DimTxtDirection :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 345) (1005 . "14") (1002 . "}")))
+Diametric Measurement after 1.0
+RadialLarge groups (2 . "*D5") (10 0.0 0.0 0.0) (11 5.75 1.90143246930423 0.0) (12 0.0 0.0 0.0) (70 . 41) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 9.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 4.0 0.0 0.0) (14 5.0 0.0 0.0) (15 9.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 50) (1040 . 0.7) (1002 . "}")))
+RadialLarge Measurement 9.0
+RadialLarge Center (0.0 0.0 0.0)
+RadialLarge ChordPoint (9.0 0.0 0.0)
+RadialLarge JogAngle 0.7
+RadialLarge JogLocation (5.0 0.0 0.0)
+RadialLarge OverrideCenter (4.0 0.0 0.0)
+RadialLarge DimensionLinetype ""
+RadialLarge DimLineSuppress :VLAX-FALSE
+RadialLarge DimTxtDirection :VLAX-FALSE
+RadialLarge Center (1.0 0.0 0.0) -> nil now (1.0 0.0 0.0) | (10 1.0 0.0 0.0) (42 . 8.0)
+RadialLarge ChordPoint (8.0 0.0 0.0) -> nil now (8.0 0.0 0.0) | (11 5.25 1.875 0.0) (42 . 7.0) (15 8.0 0.0 0.0)
+RadialLarge JogAngle 0.9 -> nil now 0.9 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge JogAngle 0.01 -> error: Automation Error 80200005; [IAcadDimRadialLarge] Error accessing [JOGANGLE] property. ErrIndex=0;
+Paramètre incorrect.
+ now 0.9 |
+RadialLarge JogAngle 3.0 -> error: Automation Error 80200005; [IAcadDimRadialLarge] Error accessing [JOGANGLE] property. ErrIndex=0;
+Paramètre incorrect.
+ now 0.9 |
+RadialLarge JogLocation (6.0 1.0 0.0) -> nil now (6.0 1.0 0.0) | (11 5.35322442607884 1.875 0.0) (14 6.0 1.0 0.0)
+RadialLarge OverrideCenter (4.0 1.0 0.0) -> nil now (4.0 1.0 0.0) | (13 4.0 1.0 0.0)
+RadialLarge DimensionLinetype "Continuous" -> nil now "Continuous" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "16") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge DimensionLinetype "ByLayer" -> nil now "ByLayer" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "15") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge DimensionLinetype "ByBlock" -> nil now "ByBlock" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "14") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge DimensionLinetype "nothere" -> error: Automation Error 8020001a; [IAcadDimRadialLarge] Error accessing [DIMENSIONLINETYPE] property. ErrIndex=0;
+Clé introuvable now "ByBlock" |
+RadialLarge DimensionLinetype "" -> error: Automation Error 8020001a; [IAcadDimRadialLarge] Error accessing [DIMENSIONLINETYPE] property. ErrIndex=0;
+Clé introuvable now "ByBlock" |
+RadialLarge DimLineSuppress :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 282) (1070 . 1) (1070 . 345) (1005 . "14") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge DimLineSuppress :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 282) (1070 . 0) (1070 . 345) (1005 . "14") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge DimTxtDirection :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 282) (1070 . 0) (1070 . 345) (1005 . "14") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge DimTxtDirection :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 282) (1070 . 0) (1070 . 345) (1005 . "14") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge Measurement after 7.0
+Angular groups (2 . "*D6") (10 0.0 3.0 0.0) (11 -4.19073240326636 -3.7787309461488 0.0) (12 0.0 0.0 0.0) (70 . 34) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 1.5707963267949) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 0.0 0.0 0.0) (14 4.0 0.0 0.0) (15 0.0 0.0 0.0) (16 2.44948974278318 1.41421356237309 0.0) (40 . 0.0) (50 . 0.0)
+Angular Measurement 1.5707963267949
+Angular ExtLine1StartPoint (0.0 0.0 0.0)
+Angular ExtLine1EndPoint (4.0 0.0 0.0)
+Angular ExtLine2StartPoint (0.0 0.0 0.0)
+Angular ExtLine2EndPoint (0.0 3.0 0.0)
+Angular DimLineInside :VLAX-FALSE
+Angular DimTxtDirection :VLAX-FALSE
+Angular ExtLine1StartPoint (1.0 0.0 0.0) -> nil now (1.0 0.0 0.0) | (13 1.0 0.0 0.0)
+Angular ExtLine1EndPoint (5.0 1.0 0.0) -> nil now (5.0 1.0 0.0) | (11 -2.70563827280465 -5.32275096146038 0.0) (42 . 1.32581766366803) (14 5.0 1.0 0.0) (16 1.26655012461064 2.42683723133016 0.0)
+Angular ExtLine2StartPoint (0.0 1.0 0.0) -> nil now (0.0 1.0 0.0) | (15 0.0 1.0 0.0)
+Angular ExtLine2EndPoint (1.0 5.0 0.0) -> nil now (1.0 5.0 0.0) | (10 1.0 5.0 0.0) (11 -2.31415818781031 -5.94705055628055 0.0) (42 . 1.08083900054117) (16 1.48187990343639 2.29024619282812 0.0)
+Angular DimLineInside :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 1) (1002 . "}")))
+Angular DimLineInside :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 0) (1002 . "}")))
+Angular DimTxtDirection :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 175) (1070 . 0) (1002 . "}")))
+Angular DimTxtDirection :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Angular Measurement after 1.08083900054117
+AngularCrossed groups (2 . "*D7") (10 0.5 3.0 0.0) (11 4.14965871572063 5.06567571793024 0.0) (12 0.0 0.0 0.0) (70 . 34) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 1.98092366733639) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 1.0 1.0 0.0) (14 4.0 0.5 0.0) (15 1.0 1.0 0.0) (16 2.24435671032823 1.67199432844416 0.0) (40 . 0.0) (50 . 0.0)
+AngularCrossed Measurement 1.98092366733639
+AngularCrossed ExtLine1StartPoint (1.0 1.0 0.0)
+AngularCrossed ExtLine1EndPoint (4.0 0.5 0.0)
+AngularCrossed ExtLine2StartPoint (1.0 1.0 0.0)
+AngularCrossed ExtLine2EndPoint (0.5 3.0 0.0)
+AngularCrossed Measurement after 1.98092366733639
+ThreePoint groups (2 . "*D8") (10 2.44948974278318 1.41421356237309 0.0) (11 -4.19073240326636 -3.7787309461488 0.0) (12 0.0 0.0 0.0) (70 . 37) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 1.5707963267949) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 4.0 0.0 0.0) (14 0.0 3.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0)
+ThreePoint Measurement 1.5707963267949
+ThreePoint AngleVertex (0.0 0.0 0.0)
+ThreePoint ExtLine1EndPoint (4.0 0.0 0.0)
+ThreePoint ExtLine2EndPoint (0.0 3.0 0.0)
+ThreePoint DimLineInside :VLAX-FALSE
+ThreePoint DimTxtDirection :VLAX-FALSE
+ThreePoint AngleVertex (0.5 0.5 0.0) -> nil now (0.5 0.5 0.0) | (10 2.39495931960046 1.52246069455167 0.0) (11 -4.97484245627547 1.88459374960989 0.0) (42 . 1.91008894124894) (15 0.5 0.5 0.0)
+ThreePoint ExtLine1EndPoint (5.0 1.0 0.0) -> nil now (5.0 1.0 0.0) | (10 2.19682427897129 1.82555047476032 0.0) (11 -4.55009094920361 -0.137298628596547 0.0) (42 . 1.65753466547088) (13 5.0 1.0 0.0)
+ThreePoint ExtLine2EndPoint (1.0 5.0 0.0) -> nil now (1.0 5.0 0.0) | (10 2.323760528923 1.64463715997089 0.0) (11 -4.52404461907369 -0.126120239585982 0.0) (42 . 1.34948188444711) (14 1.0 5.0 0.0)
+ThreePoint DimLineInside :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 1) (1002 . "}")))
+ThreePoint DimLineInside :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 0) (1002 . "}")))
+ThreePoint DimTxtDirection :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 175) (1070 . 0) (1002 . "}")))
+ThreePoint DimTxtDirection :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 175) (1070 . 0) (1002 . "}")))
+ThreePoint Measurement after 1.34948188444711
+Ordinate groups (2 . "*D9") (10 0.0 0.0 0.0) (11 1.11988403819918 3.08543656207367 0.0) (12 0.0 0.0 0.0) (70 . 102) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 1.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0)
+Ordinate Measurement 1.0
+Ordinate ExtLineFixedLen 1.0
+Ordinate ExtLineFixedLenSuppress :VLAX-FALSE
+Ordinate SubUnitsFactor error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [SUBUNITSFACTOR] not implemented yet
+
+Ordinate SubUnitsSuffix error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [SUBUNITSSUFFIX] not implemented yet
+
+Ordinate AltSubUnitsFactor error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [ALTSUBUNITSFACTOR] not implemented yet
+
+Ordinate AltSubUnitsSuffix error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [ALTSUBUNITSSUFFIX] not implemented yet
+
+Ordinate DimTxtDirection :VLAX-FALSE
+Ordinate ExtLineFixedLen 2.0 -> nil now 2.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 49) (1040 . 2.0) (1002 . "}")))
+Ordinate ExtLineFixedLen 0.0 -> nil now 0.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 49) (1040 . 0.0) (1002 . "}")))
+Ordinate ExtLineFixedLen -1.0 -> nil now -1.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate ExtLineFixedLenSuppress :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 290) (1070 . 1) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate ExtLineFixedLenSuppress :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate SubUnitsFactor 12.0 -> error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [SUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [SUBUNITSFACTOR] not implemented yet
+ |
+Ordinate SubUnitsFactor 0.0 -> error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [SUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [SUBUNITSFACTOR] not implemented yet
+ |
+Ordinate SubUnitsFactor -1.0 -> error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [SUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [SUBUNITSFACTOR] not implemented yet
+ |
+Ordinate SubUnitsSuffix "cm" -> error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [SUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [SUBUNITSSUFFIX] not implemented yet
+ |
+Ordinate SubUnitsSuffix "" -> error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [SUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [SUBUNITSSUFFIX] not implemented yet
+ |
+Ordinate AltSubUnitsFactor 12.0 -> error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [ALTSUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [ALTSUBUNITSFACTOR] not implemented yet
+ |
+Ordinate AltSubUnitsFactor 0.0 -> error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [ALTSUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [ALTSUBUNITSFACTOR] not implemented yet
+ |
+Ordinate AltSubUnitsSuffix "mm" -> error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [ALTSUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [ALTSUBUNITSSUFFIX] not implemented yet
+ |
+Ordinate AltSubUnitsSuffix "" -> error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [ALTSUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimOrdinate] function [ALTSUBUNITSSUFFIX] not implemented yet
+ |
+Ordinate DimTxtDirection :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate DimTxtDirection :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate Measurement after 1.0
+Arc groups (2 . "*D10") (10 4.89897948556636 2.82842712474619 0.0) (11 5.50429009128618 5.50429009128618 0.0) (12 0.0 0.0 0.0) (70 . 40) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 6.28318530717959) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 4.0 0.0 0.0) (14 0.0 4.0 0.0) (15 0.0 0.0 0.0) (70 . 0) (40 . 0.0) (41 . 0.0) (71 . 0) (16 0.0 0.0 0.0) (17 0.0 0.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 90) (1070 . 1) (1002 . "}")))
+Arc Measurement 6.28318530717959
+Arc ArcStartParam 0.0
+Arc ArcEndParam 0.0
+Arc IsPartial :VLAX-FALSE
+Arc HasLeader :VLAX-FALSE
+Arc Leader1Point (0.0 0.0 0.0)
+Arc Leader2Point (0.0 0.0 0.0)
+Arc HasLeader :VLAX-FALSE
+Arc SymbolPosition 1
+Arc ArcPoint (4.89897948556636 2.82842712474619 0.0)
+Arc CenterPoint (0.0 0.0 0.0)
+Arc ExtLine1Point (4.0 0.0 0.0)
+Arc ExtLine2Point (0.0 4.0 0.0)
+Arc DimensionLineExtend 0.0
+Arc DimLineInside :VLAX-FALSE
+Arc SubUnitsFactor error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [SUBUNITSFACTOR] not implemented yet
+
+Arc SubUnitsSuffix error: Automation Error DISP_E_MEMBERNOTFOUND; [IAcadDimArcLength] property [SUBUNITSSUFFIX] not found, or read-only, or wrong number of arguments.
+
+Arc AltSubUnitsFactor error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [ALTSUBUNITSFACTOR] not implemented yet
+
+Arc AltSubUnitsSuffix error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [ALTSUBUNITSSUFFIX] not implemented yet
+
+Arc DimTxtDirection :VLAX-FALSE
+Arc ArcStartParam 0.5 -> nil now 0.5 | (40 . 0.5)
+Arc ArcStartParam 0.0 -> nil now 0.0 | (40 . 0.0)
+Arc ArcEndParam 1.0 -> nil now 1.0 |
+Arc ArcEndParam 0.0 -> nil now 0.0 | (41 . 0.0)
+Arc IsPartial :VLAX-TRUE -> nil now :VLAX-TRUE | (70 . 1)
+Arc IsPartial :VLAX-FALSE -> nil now :VLAX-FALSE | (70 . 0)
+Arc HasLeader :VLAX-TRUE -> nil now :VLAX-TRUE | (71 . 1)
+Arc HasLeader :VLAX-FALSE -> nil now :VLAX-FALSE | (71 . 0)
+Arc Leader1Point (1.0 1.0 0.0) -> nil now (1.0 1.0 0.0) | (16 1.0 1.0 0.0)
+Arc Leader2Point (2.0 2.0 0.0) -> nil now (2.0 2.0 0.0) | (17 2.0 2.0 0.0)
+Arc HasLeader :VLAX-TRUE -> nil now :VLAX-TRUE | (71 . 1)
+Arc SymbolPosition 1 -> nil now 1 |
+Arc SymbolPosition 2 -> nil now 2 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 90) (1070 . 2) (1002 . "}")))
+Arc SymbolPosition 0 -> nil now 0 | (10 2.82842712474619 4.89897948556636 0.0) (11 5.35115092623632 -6.85741696727388 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc SymbolPosition 3 -> error: Automation Error 80200005; [IAcadDimArcLength] Error accessing [SYMBOLPOSITION] property. ErrIndex=0;
+Paramètre incorrect.
+ now 0 |
+Arc SymbolPosition -1 -> error: Automation Error 80200005; [IAcadDimArcLength] Error accessing [SYMBOLPOSITION] property. ErrIndex=0;
+Paramètre incorrect.
+ now 0 |
+Arc ArcPoint (5.0 5.0 0.0) -> nil now (3.53553390593274 6.12372435695795 0.0) | (10 3.53553390593274 6.12372435695795 0.0) (11 7.27291319740872 -6.83965479293497 0.0)
+Arc CenterPoint (1.0 1.0 0.0) -> nil now (1.0 1.0 0.0) | (10 6.22839828385597 3.31199802326702 0.0) (11 6.36819354741161 6.36819354741161 0.0) (42 . 7.00222331352864) (15 1.0 1.0 0.0)
+Arc ExtLine1Point (5.0 1.0 0.0) -> nil now (5.0 1.0 0.0) | (10 2.73904147493383 6.44584412397919 0.0) (11 6.44158093767835 -5.83758121519789 0.0) (42 . 7.57018752476616) (13 5.0 1.0 0.0)
+Arc ExtLine2Point (1.0 5.0 0.0) -> nil now (1.0 5.0 0.0) | (10 3.85838606009662 5.95086988373397 0.0) (11 6.43783907289376 -5.85750030565983 0.0) (42 . 6.28318530717959) (14 1.0 5.0 0.0)
+Arc DimensionLineExtend 0.5 -> nil now 0.5 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 46) (1040 . 0.5) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc DimensionLineExtend 0.0 -> nil now 0.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc DimensionLineExtend -1.0 -> error: Automation Error 80200005; [IAcadDimArcLength] Error accessing [DIMENSIONLINEEXTEND] property. ErrIndex=0;
+Paramètre incorrect.
+ now 0.0 |
+Arc DimLineInside :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 1) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc DimLineInside :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc SubUnitsFactor 12.0 -> error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [SUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [SUBUNITSFACTOR] not implemented yet
+ |
+Arc SubUnitsFactor 0.0 -> error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [SUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [SUBUNITSFACTOR] not implemented yet
+ |
+Arc SubUnitsFactor -1.0 -> error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [SUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [SUBUNITSFACTOR] not implemented yet
+ |
+Arc SubUnitsSuffix "cm" -> error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [SUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error DISP_E_MEMBERNOTFOUND; [IAcadDimArcLength] property [SUBUNITSSUFFIX] not found, or read-only, or wrong number of arguments.
+ |
+Arc SubUnitsSuffix "" -> error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [SUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error DISP_E_MEMBERNOTFOUND; [IAcadDimArcLength] property [SUBUNITSSUFFIX] not found, or read-only, or wrong number of arguments.
+ |
+Arc AltSubUnitsFactor 12.0 -> error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [ALTSUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [ALTSUBUNITSFACTOR] not implemented yet
+ |
+Arc AltSubUnitsFactor 0.0 -> error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [ALTSUBUNITSFACTOR] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [ALTSUBUNITSFACTOR] not implemented yet
+ |
+Arc AltSubUnitsSuffix "mm" -> error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [ALTSUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [ALTSUBUNITSSUFFIX] not implemented yet
+ |
+Arc AltSubUnitsSuffix "" -> error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [ALTSUBUNITSSUFFIX] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadDimArcLength] function [ALTSUBUNITSSUFFIX] not implemented yet
+ |
+Arc DimTxtDirection :VLAX-TRUE -> nil now :VLAX-TRUE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc DimTxtDirection :VLAX-FALSE -> nil now :VLAX-FALSE | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc Measurement after 6.28318530717959
+ArcCw groups (2 . "*D11") (10 -5.65685424949238 0.0 0.0) (11 -2.49570990871382 -2.49570990871382 0.0) (12 0.0 0.0 0.0) (70 . 40) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 18.8495559215388) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 0.0 4.0 0.0) (14 4.0 0.0 0.0) (15 0.0 0.0 0.0) (70 . 0) (40 . 0.0) (41 . 0.0) (71 . 0) (16 0.0 0.0 0.0) (17 0.0 0.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 90) (1070 . 1) (1002 . "}")))
+ArcCw Measurement 18.8495559215388
+ArcCw ArcStartParam 0.0
+ArcCw ArcEndParam 0.0
+ArcCw IsPartial :VLAX-FALSE
+ArcCw HasLeader :VLAX-FALSE
+ArcCw SymbolPosition 1
+ArcCw ArcPoint (-5.65685424949238 0.0 0.0)
+ArcCw CenterPoint (0.0 0.0 0.0)
+ArcCw ExtLine1Point (0.0 4.0 0.0)
+ArcCw ExtLine2Point (4.0 0.0 0.0)
+ArcCw Leader1Point (0.0 0.0 0.0)
+ArcCw Leader2Point (0.0 0.0 0.0)
+ArcCw Measurement after 18.8495559215388
+Angular lacks AltUnits error: Automation Error. Property [ALTUNITS] not available put error: Automation Error. Property [ALTUNITS] not available
+Angular lacks LinearScaleFactor error: Automation Error. Property [LINEARSCALEFACTOR] not available put error: Automation Error. Property [LINEARSCALEFACTOR] not available
+Angular lacks RoundDistance error: Automation Error. Property [ROUNDDISTANCE] not available put error: Automation Error. Property [ROUNDDISTANCE] not available
+Angular lacks UnitsFormat error: Automation Error. Property [UNITSFORMAT] not available put error: Automation Error. Property [UNITSFORMAT] not available
+Angular lacks FractionFormat error: Automation Error. Property [FRACTIONFORMAT] not available put error: Automation Error. Property [FRACTIONFORMAT] not available
+vla-get-altunits error: Automation Error. Property [ALTUNITS] not available
+end

@@ -1,0 +1,54 @@
+product BricsCAD 26.0 BricsCAD
+? (vl-catch-all-apply 'command (list "_.POINT" '(1.0 1.0)))
+(vl-catch-all-apply 'command (list "_.POINT" '(1.0 1.0))) => ERR bad argument type <#<SPECIAL-FORM #x35 @40100be0b76>> ; expected <FUNCTION> at [apply]
+? (vl-catch-all-apply 'vl-cmdf (list "_.POINT" '(2.0 1.0)))
+(vl-catch-all-apply 'vl-cmdf (list "_.POINT" '(2.0 1.0))) => T ; made POINT
+? (vl-catch-all-apply (function (lambda () (command "_.POINT" '(3.0 1.0)))) nil)
+(vl-catch-all-apply (function (lambda () (command "_.POINT" '(3.0 1.0)))) nil) => nil ; made POINT
+? (apply 'command (list "_.POINT" '(4.0 1.0)))
+(apply 'command (list "_.POINT" '(4.0 1.0))) => nil ; made POINT
+? (mapcar 'command (list "_.POINT" '(5.0 1.0)))
+(mapcar 'command (list "_.POINT" '(5.0 1.0))) => nil ; made POINT
+? (vl-catch-all-apply 'or '(nil 1))
+(vl-catch-all-apply 'or '(nil 1)) => ERR bad argument type <#<SPECIAL-FORM #x1d @40100be0736>> ; expected <FUNCTION> at [apply]
+? (vl-catch-all-apply 'and nil)
+(vl-catch-all-apply 'and nil) => ERR bad argument type <#<SPECIAL-FORM #x1e @40100be0176>> ; expected <FUNCTION> at [apply]
+? (vl-every 'and '(1 nil))
+(vl-every 'and '(1 nil)) => nil
+? (vl-every 'and '(1 2))
+(vl-every 'and '(1 2)) => T
+? (vl-some 'or '(nil 2))
+(vl-some 'or '(nil 2)) => T
+? (vl-remove-if-not 'and '(1 nil 2))
+(vl-remove-if-not 'and '(1 nil 2)) => (1 2)
+? (vl-member-if 'or '(nil 2 3))
+(vl-member-if 'or '(nil 2 3)) => (2 3)
+? (vl-member-if-not 'or '(1 nil 3))
+(vl-member-if-not 'or '(1 nil 3)) => (NIL 3)
+? (vl-remove-if 'or '(1 nil 3))
+(vl-remove-if 'or '(1 nil 3)) => (NIL)
+? (vl-every 'if '(1))
+(vl-every 'if '(1)) => ERR bad argument type <IF> ; expected <FUNCTION> at [funcall]
+? (vl-some 'progn '(nil 4))
+(vl-some 'progn '(nil 4)) => ERR bad argument type <PROGN> ; expected <FUNCTION> at [funcall]
+? (apply and '(1 nil))
+(apply and '(1 nil)) => ERR bad argument type <NIL> ; expected <FUNCTION> at [apply]
+? (progn (setq f and) (f 1 2))
+(progn (setq f and) (f 1 2)) => ERR no function definition <F> ; expected FUNCTION at [eval]
+? (type and)
+(type and) => SUBR
+? (type or)
+(type or) => SUBR
+? (type command)
+(type command) => SUBR
+? (type if)
+(type if) => SUBR
+? (progn (setq f or) (apply 'f '(nil 1)))
+(progn (setq f or) (apply 'f '(nil 1))) => ERR bad argument type <SPECIAL-FORM> ; expected <FUNCTION> at [apply]
+? (apply (function and) '(1 2))
+(apply (function and) '(1 2)) => T
+? (apply (function or) '(nil nil))
+(apply (function or) '(nil nil)) => nil
+? (mapcar (function and) '(1 nil) '(2 3))
+(mapcar (function and) '(1 nil) '(2 3)) => (T NIL)
+DONE

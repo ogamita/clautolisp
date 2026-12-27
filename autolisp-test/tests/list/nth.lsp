@@ -20,7 +20,8 @@
   '(nth 10 '(a b c))
   nil)
 
-(deftest "nth-empty-list-returns-nil"
+;; An error on AutoCAD 2022 and on BricsCAD V25 / V27 (measured 2026-12-23).
+(deftest-error "nth-of-the-empty-list-signals-error"
   '((operator . "NTH") (area . "list") (profile . strict))
   '(nth 0 nil)
-  nil)
+  'argument)

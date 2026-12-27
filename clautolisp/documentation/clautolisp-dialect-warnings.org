@@ -16,18 +16,26 @@ The line is deliberately short. The tag is the stable name of the
 warning -- what to grep for, and what to look up here. The location
 is =FILE:LINE in FUNCTION=, with whichever parts are known.
 
-A warning fires *once per source occurrence per run*, so a construct
-inside a loop reports once, and a construct in a branch that is never
-reached never reports at all.
+The dialect decides what is done with it:
 
-Every warning is advisory: the program runs. Passing
-=--portability-warning-mode error= turns a fired warning into a runtime
-error instead (autolisp-spec ch.25); it is opt-in and never a dialect
-default, because it changes whether the program runs.
+- =--strict=: what is wrong with the *form* of the program -- an operator
+  or an argument shape the dialects do not share -- is an *error*,
+  =:non-portable-construct=, signalled after the line is printed, before the
+  operation does anything, at every evaluation. What concerns its data or its
+  environment is a warning. Each entry says which.
+- =--clautolisp= and the vendor dialects *warn* about every divergence, also
+  the ones the specification resolves, and stay silent about what they
+  provide themselves.
+- =--lax= is *silent*.
 
-The tags fall into five families. They share the bracketed shape
-and the once-per-run discipline, but not their mechanism, so the
-annex keeps them apart.
+A warning is printed *once per session for each caller, function and tag*;
+the caller is the innermost DEFUN, at top level the file being loaded or the
+REPL. =--portability-warning-mode warn= turns the errors of =--strict= into
+warnings, =--portability-warning-mode error= makes the other dialects signal
+them. =(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)= silences the warnings, never
+an error; the user manual describes it, under "The *AUTOLISP-WARN-OUT-OF-DIALECT* variable".
+
+The tags fall into five families.
 
 * Portability warnings --- a construct one engine has and another does not
 
@@ -40,6 +48,11 @@ annex keeps them apart.
 The part after the location is built from the template
 =~A `~A': rest parameter not portable to ~(~A~)=, whose arguments are: WHO ("DEFUN" / "LAMBDA"), the token as written, the dialect name.
 
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 Portable AutoLISP has NO rest parameter: a defun/lambda lambda list is
@@ -48,7 +61,7 @@ Portable AutoLISP has NO rest parameter: a defun/lambda lambda list is
 `&REST' is a real, undocumented BricsCAD extension (V25 and V26) --
 confirmed by harvest, EXTPROBE REST-BINDS=(2 3 4) -- and clautolisp
 provides it. Silent under every BricsCAD dialect (bricscad-v25 ... v27),
-clautolisp and lax; --strict and the AutoCAD dialects warn.
+clautolisp and lax; the AutoCAD dialects warn, --strict signals.
 
 A bare `&' is NOT a rest separator: it is an ordinary symbol, and in a
 lambda list an ordinary parameter name. It was clautolisp's own early
@@ -76,6 +89,11 @@ branch that is never reached never warns.
 The part after the location is built from the template
 =~A: BricsCAD extension, not portable to ~(~A~)=, whose arguments are: the construct as written ("LET"), the dialect name.
 
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 BricsCAD's AutoLISP quietly implements a few Common-Lisp constructs
@@ -95,7 +113,8 @@ established, construct by construct:
 
 Silent under every BricsCAD dialect (native),
 --dialect clautolisp (implemented as a blessed extension) and --lax.
-Warns under --strict and the AutoCAD dialects.
+Warns under the AutoCAD dialects. Under --strict LET is absent: TYPE gives nil,
+and using it prints this line, then the undefined-function error.
 
 *** Why it matters
 
@@ -120,6 +139,11 @@ error, and the note exists to explain that the omission is deliberate.
 The part after the location is built from the template
 =~A ~S: `..' resolves differently on POSIX and Windows=, whose arguments are: WHO (the builtin name, e.g. "OPEN"), the path as written.
 
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 This one does not vary by DIALECT so much as by the target's
@@ -134,9 +158,7 @@ OPERATING SYSTEM, which is why it warns almost everywhere:
   links entirely.
 
 Even when both resolve, the two disagree the moment a symbolic link
-precedes the `..'. Silent ONLY under --lax; every other dialect warns,
-including --clautolisp, because the hazard is real whichever engine's
-semantics you prefer.
+precedes the `..'.
 
 *** Why it matters
 
@@ -159,6 +181,11 @@ meaning changes when the program moves.
 The part after the location is built from the template
 =a carriage return alone inside a string literal is ~A here; AutoCAD keeps it, BricsCAD reads it as a line feed=, whose arguments are: what this dialect makes of it ("kept as CR (code 13)" or "read as LF (code 10)").
 
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 Only LOAD is concerned: a source file holding a CR (code 13) that is
@@ -172,8 +199,7 @@ reported, nor is a `\r' escape.
 No vendor document covers it, so the specification adopts neither
 (an unresolved divergence): --dialect autocad keeps the CR,
 --dialect bricscad turns it into an LF, and --dialect clautolisp and
---strict keep it, as READ does in every engine. All of them warn; only
---lax is silent (it keeps the CR).
+--strict keep it, as READ does in every engine; so does --lax.
 
 READ on a string holding a lone CR is NOT reported: every engine keeps
 the CR there.
@@ -201,6 +227,11 @@ one you mean.
 The part after the location is built from the template
 =~A ~S: `/...' needs the back-slash spelling on AutoCAD-Windows=, whose arguments are: WHO (the builtin name, e.g. "FINDFILE"), the path as written.
 
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 AutoCAD's support/trusted-path syntax has a `...' wildcard meaning
@@ -212,11 +243,8 @@ it is what is not portable:
   match, which is the worst failure mode.
 - clautolisp and AutoCAD on macOS accept `/...'.
 
-Gated on the dialect's PLATFORM facet, so it warns under the Windows
-vendor dialects (--autocad, --bricscad) and stays silent on
---dialect autocad-mac and on the platform-neutral profiles (--strict,
---clautolisp, --lax, whose platform is unset). This is the first
-consumer of the platform axis.
+The difference is between the platforms of one product, so every dialect
+but --lax reports it.
 
 *** Why it matters
 
@@ -238,10 +266,16 @@ works on every target.
 The part after the location is built from the template
 =~A ~S: found as ~S -- the case differs, and only a case-insensitive filesystem forgives it=, whose arguments are: WHO (the builtin name, e.g. "LOAD"), the path as written, the real name.
 
+*** What is done
+
+- Under =--strict=: a warning.
+- Printed under =--lax= too.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 This one is about the FILESYSTEM, not the dialect, so it warns
-wherever the fold actually happened. It is emitted only when
+wherever the fold actually happened, --lax included. It is emitted only when
 CLAUTOLISPCASEINSENSITIVEPATHS is 1 and a path was located under a name
 that differs from the one written -- never on an exact match, which is
 the common case and costs nothing.
@@ -275,6 +309,12 @@ merely sweep the problem under the carpet.
 The part after the location is built from the template
 =(setvar "ERRNO" ~A) is accepted by AutoCAD and BricsCAD although both document ERRNO as read-only; clautolisp writes the session errno=, whose arguments are: the value written.
 
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- Silent under: =--dialect clautolisp=.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 Both vendors document ERRNO as read-only, and both ACCEPT it: AutoCAD
@@ -283,11 +323,11 @@ the error-processing catalogue, which resets ERRNO with (setvar "ERRNO"
 0) before each of its cases; a refusal would have stopped it at the first.
 The next failing builtin sets ERRNO again, as usual.
 
-So every dialect writes the session errno and SETVAR returns the value.
+So every dialect but strict writes the session errno and SETVAR returns the
+value; clautolisp, which has it as its own behaviour, says nothing.
 Like [vl-catch-all-apply-arity], this is an UNDOCUMENTED tolerance that
-every engine has, and relying on it is flagged: the notice fires under
---dialect autocad, --dialect bricscad and --strict (pjb, 2026-11-03: "with
-warning"); --clautolisp and --lax are silent. Once per run.
+every engine has, and relying on it is reported (pjb, 2026-11-03: "with
+warning").
 
 *** Why it matters
 
@@ -312,6 +352,11 @@ notice only says that no vendor guarantees it.
 The part after the location is built from the template
 =(error ~S) reports only "error" on BricsCAD: VL-CATCH-ALL-ERROR-MESSAGE and *error* never see the message; AutoCAD has no ERROR function=, whose arguments are: the message given to ERROR.
 
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 BricsCAD has an undocumented ERROR function, but the message it is
@@ -322,9 +367,9 @@ V27 (Windows) and V26 (macOS), inside a command run from a script
 call is "no function definition: ERROR".
 
 Under --dialect bricscad clautolisp signals with the message "error",
-as BricsCAD does, and says so once per run. Everywhere else the message
-is kept (ERROR there is already flagged by [vendor-operator] under
---dialect autocad and --strict); --clautolisp and --lax are silent.
+as BricsCAD does, and reports it. Everywhere else the message is kept; ERROR
+itself is reported by [vendor-operator] under --dialect autocad, and is absent
+under --strict.
 
 *** Why it matters
 
@@ -348,6 +393,11 @@ portable spelling is a user function that prints the message and calls
 The part after the location is built from the template
 =(setvar "~A" ~A) is accepted by BricsCAD but reads back ~A: ~A holds ~D-bit integers; AutoCAD refuses the value=, whose arguments are: the variable, the value given, the value stored, the variable again, its width in bits.
 
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 BricsCAD's SETVAR returns the value given, but stores only what the
@@ -363,9 +413,8 @@ value given: (setvar "HPOBJWARNING" 4294967297) is 1 on V25 and V27
 Windows, an error on V26 macOS. WARNINGMESSAGES is 64-bit on macOS, 32-bit
 on Windows. Measured identically on V25 / V27 (Windows) and V26 (macOS)
 otherwise (probe-useri.lsp, 2026-12-10).
-AutoCAD refuses a value outside 16 bits for a 16-bit variable. The notice
-fires under the BricsCAD dialects, each time a stored value differs from
-the one given.
+AutoCAD refuses a value outside 16 bits for a 16-bit variable. Reported under
+the BricsCAD dialects, when a stored value differs from the one given.
 
 *** Why it matters
 
@@ -389,6 +438,11 @@ that trigger it easy to produce.
 The part after the location is built from the template
 =~A: U+~4,'0X has no representation in ~A; ~S written in its place, and each CAD writes something different=, whose arguments are: WHO (the builtin, e.g. "WRITE-LINE"), the character's code, the encoding, the text written instead.
 
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 A character the target encoding cannot hold -- (chr 300) written through a
@@ -401,6 +455,9 @@ something different with it (error-processing catalogue, cases 535-545,
   only follows.
 - BricsCAD V25 on Windows best-fits to the code page, the Windows
   WideCharToMultiByte default: U+012C becomes "I", U+4E2D becomes "?".
+- BricsCAD V27 on Windows does so in PRINC, PRIN1 and PRINT; its WRITE-LINE
+  writes the eight characters \U+012C. WRITE-CHAR writes the low byte on
+  V25 and V27 (2026-12-22).
 - BricsCAD V26 on macOS writes the eight characters \U+012C.
 
 The specification adopts none. Each dialect behaves as its product
@@ -413,9 +470,8 @@ as BricsCAD V26 does -- nothing is lost and it reads back unambiguously. The
 system / environment variable choose for every dialect, =error= included (an
 AutoLISP error vl-catch-all-apply catches, before anything is written).
 
-Every dialect but --lax warns, the first time a calling function makes a
-builtin substitute -- even when the user chose the policy: the text will not
-read back the same on another engine. Portable code wraps the write, or
+It is reported even when the user chose the policy: the text will not read
+back the same on another engine. Portable code wraps the write, or
 writes an explicit Unicode file.
 
 *** Why it matters
@@ -442,6 +498,11 @@ code page's characters.
 The part after the location is built from the template
 =~A: ~D byte~:P of ~A that ~A cannot decode read as ~A, as no CAD does=, whose arguments are: WHO ("LOAD" or "OPEN"), the number of bytes, the file, the encoding, what they were read as.
 
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 A read that meets bytes its encoding cannot decode signals by default, under
@@ -454,8 +515,8 @@ dialects' measured decodings (a source that is not UTF-8 reread as
 windows-1252, (open f "r" "utf8") ending at the first bad byte) are left
 as they are.
 
-Every dialect but --lax warns, once per builtin and file: the vendors do not
-substitute this way, so the program reads different text on a CAD.
+The vendors do not substitute this way, so the program reads different text on
+a CAD.
 
 *** Why it matters
 
@@ -476,6 +537,11 @@ files in the encoding they are read with, or names that encoding.
 The part after the location is built from the template
 =(~(~A~) X nil): an explicit NIL file argument is documented by AutoCAD and BricsCAD (output to the command line) but rejected by AutoCAD 2022 ("bad argument type: FILE nil"); ~A=, whose arguments are: the operator, and what clautolisp does under the dialect.
 
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 Both references allow an explicit NIL file: Autodesk types the argument
@@ -486,11 +552,9 @@ AutoCAD 2022 (accoreconsole, LISPSYS 0) rejects it for all three printers,
 product contradicts its own reference, so the specification keeps the
 documented behaviour as normative.
 
---dialect autocad (every version) reproduces AutoCAD's error and warns;
---strict prints to the command line and warns; --dialect bricscad,
---clautolisp and --lax print to the command line silently. The
-one-argument call (princ X) is the same everywhere and never warns. Once
-per run.
+--dialect autocad (every version) reproduces AutoCAD's error; the other
+dialects print to the command line. The one-argument call (princ X) is the
+same everywhere and is not reported.
 
 *** Why it matters
 
@@ -512,16 +576,19 @@ optional file, called without one -- works on BricsCAD and stops AutoCAD
 : [vendor-operator] in PARSE-CSV: VLE-STRING-SPLIT is a BricsCAD-only operator, not portable to strict
 
 The part after the location is built from the template
-=~A is a ~A-only operator, not portable to ~(~A~)=, whose arguments are: the operator's name, the vendor that owns it (AutoCAD or BricsCAD), the dialect name.
+=~A is ~A-only operator, not portable to ~(~A~)=, whose arguments are: the operator's name, the product that owns it (an AutoCAD, a BricsCAD or a clautolisp), the dialect name.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
 
 *** How the dialects diverge
 
 clautolisp implements operators of BOTH vendors -- BricsCAD's VLE-*
 family and its other extensions, AutoCAD's ACAD_* and Express Tools
-functions where it can -- and every one of them is callable whatever the
-dialect (clautolisp user manual, "Dialect selection": "all the
-operators are available; only those that are not specifically inside the
-set defined by the dialect produce warnings").
+functions where it can -- and every one of them is callable in every dialect
+but --strict.
 
 WHICH operators belong to one vendor only is the specification's call: the
 `*** Availability' section of each Function Entry, compiled into
@@ -532,23 +599,32 @@ except its owner's and lax):
 
 - under the OTHER vendor's dialects (a BricsCAD operator under
   --dialect autocad-*, and the reverse);
-- under --dialect strict (the portable subset) and --dialect clautolisp
-  (strict plus clautolisp's OWN extensions -- not the vendors');
+- under --dialect clautolisp (the portable subset plus clautolisp's OWN
+  extensions -- not the vendors');
 - never under its owner's dialects (any bricscad-* or autocad-*
   spelling, matched on the PRODUCT, so bricscad-mac is BricsCAD), and
   never under --lax.
+
+Under --strict (the portable subset) such an operator is ABSENT: TYPE of its
+name gives nil, so code guarded by (= (type vle-nth0) 'SUBR) takes its
+portable branch, and a call prints this line, then signals the ordinary
+undefined-function error. --portability-warning-mode warn makes it available
+again, with the warning.
 
 A few vendor-only operators are ADOPTED by clautolisp as its own extension
 as well (*CLAUTOLISP-ADOPTED-OPERATORS*, today only ERROR, which BricsCAD has
 and AutoCAD lacks): they keep their vendor owner, and are silent under
 --clautolisp too, so they warn only where they are missing -- the other
-vendor's dialects -- and under strict.
+vendor's dialects -- and are absent under strict.
 
-Once per operator per session, at its first CALL (interpreted or
-compiled), never at read time. (setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable)
--- or a bound nil, which means disable too -- silences it;
-portability-warning-mode :error makes it an error instead. (The disable mode
-replaced the retired *AUTOLISP-WARN-OUT-OF-DIALECT*.)
+A few operators that neither product has are clautolisp's own though their
+names lack the prefix CLAL- (*CLAUTOLISP-ONLY-OPERATORS*): LCM, LOGXOR,
+VL-CATCH-ALL-ERROR-STACK and VLR-DOCUMENT-REACTOR, and two slips of the
+vendors' documentation, VLR-REACTION-NAME (for VLR-REACTION-NAMES) and
+DOC_CLIPBOARD (for DOS_CLIPBOARD). They warn under the dialects of both
+vendors, and are absent under strict.
+
+Reported at the CALL (interpreted or compiled), never at read time.
 
 *** Why it matters
 
@@ -573,6 +649,11 @@ customer's AutoCAD.
 The part after the location is built from the template
 =~A is not in ~(~A~): ~A=, whose arguments are: the operator's name, the dialect name, when the vendor added or removed it.
 
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 A dialect may name a VERSION of its product (autocad-2022, bricscad-v25;
@@ -583,10 +664,6 @@ autolisp-runtime/source/operator-versions.lisp, each row citing its source
 dialect versions even where they cannot be tested yet). A call of such an
 operator under a dialect of that product whose version lacks it warns;
 dialects without a version (strict, clautolisp, lax) never do.
-
-Once per operator per session, at its first CALL. (setq
-*AUTOLISP-PORTABILITY-WARNING-MODE* 'disable) -- or a bound nil -- silences
-it; portability-warning-mode :error makes it an error instead.
 
 *** Why it matters
 
@@ -610,6 +687,11 @@ the notice says so at the first call.
 The part after the location is built from the template
 =(vl-catch-all-apply f) without an argument list works on AutoCAD and BricsCAD but is documented by neither; --dialect strict asks for the documented subset. Pass nil explicitly.=, whose arguments are: none.
 
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 Autodesk's documentation gives arg-list as REQUIRED, and this
@@ -630,9 +712,7 @@ treat the missing list as empty -- measured, not inferred:
 So this is NOT a vendor divergence -- there is nothing for one engine to
 do differently from the other. It is an UNDOCUMENTED tolerance, and that
 is a different hazard: --strict means the documented portable subset, so
-it warns; --autocad and --bricscad ask for a specific engine's measured
-behaviour and stay silent; --clautolisp and --lax silence it as they do
-everything of this kind.
+it alone reports it; every other dialect is silent, the products agreeing.
 
 *** Why it matters
 
@@ -661,7 +741,12 @@ measurement.
 : [entmakex-invalid-insert] cador accepted an INSERT rejected by AutoCAD and BricsCAD: block SCHME_TEST_C1 is undefined (its group-2 name resolves to no BLOCK_RECORD); the create returns nil under the autocad and bricscad dialects.
 
 The part after the location is built from the template
-=cador accepted an INSERT rejected by AutoCAD and BricsCAD: its group-2 block is undefined. The create returns nil under the autocad and bricscad dialects.=, whose arguments are: the group-2 block name.
+=cador accepted an INSERT rejected by AutoCAD and BricsCAD: block ~A is undefined (its group-2 name resolves to no BLOCK_RECORD); the create returns nil under the autocad and bricscad dialects.=, whose arguments are: the group-2 block name.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
 
 *** How the dialects diverge
 
@@ -680,15 +765,15 @@ CAD. The per-dialect resolution:
   vendor; silent.
 - --dialect clautolisp -- keep the permissive mode (return the ename), and
   WARN: the acceptance is a cador leniency, not portable.
-- --strict -- accept but WARN (a divergence of any kind is unsafe to rely on).
+- --strict -- signal.
 - --lax -- accept, silent.
 
 *** Why it matters
 
 A DXF fixture or production path that entmakes an INSERT to a block it never
 defined is broken everywhere except cador's permissive mode; catching it at
-create time -- by rejecting under the vendor dialects and warning under
-clautolisp/strict -- stops the error hiding until a real CAD job fails. The
+create time -- by rejecting under the vendor dialects, warning under
+clautolisp and signalling under strict -- stops the error hiding until a real CAD job fails. The
 immediately checkable invariant is that the group-2 name resolves to a
 BLOCK_RECORD; group 66 announcing an attribute sequence that no ATTRIB/SEQEND
 completes is the related, deferred check.
@@ -708,6 +793,11 @@ completes is the related, deferred check.
 The part after the location is built from the template
 =~A: ~A -- AutoCAD and BricsCAD refuse this group (a pointer code takes an ENAME, AutoCAD's 320-329 a handle string); clautolisp stores it as given, which is not portable.=, whose arguments are: the operator (ENTMAKE / ENTMAKEX / ENTMOD) and the offending pair.
 
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 MEASURED 2026-10-08 (probes/sources/probe-entget-pointers.lsp; AutoCAD
@@ -723,7 +813,7 @@ the handle string, and entget returned it as a string.
 - --dialect autocad-* / bricscad-* -- the vendor's error, worded as the
   vendor words it; silent otherwise.
 - --dialect clautolisp -- store the value as given, and WARN.
-- --strict -- store it, and WARN.
+- --strict -- signal.
 - --lax -- store it, silent.
 
 *** Why it matters
@@ -749,13 +839,19 @@ a real CAD job does.
 The part after the location is built from the template
 =`~A' is a clautolisp extension, not portable to ~(~A~)=, whose arguments are: the form as written, the dialect name.
 
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- Silent under: =--dialect clautolisp=.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 Setting a process exit status from AutoLISP is a clautolisp notion: on
 the CAD hosts there is no process of your own to give a status to. What
 alfe does there instead is record the status through its own injected
 =autolisp-set-status=, so the same program can report a result under
-both. Silent under --dialect clautolisp; flagged everywhere else.
+both.
 
 *** Why it matters
 
@@ -777,12 +873,17 @@ program is moved.
 The part after the location is built from the template
 =`(terpri <file>)' is a clautolisp extension, not portable to ~(~A~)=, whose arguments are: the dialect name.
 
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- Silent under: =--dialect clautolisp=.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 AutoCAD 2026 and BricsCAD V26 both have =terpri=, but command-line
 only: it takes no argument and writes a newline to the console. Passing
-a file descriptor is a clautolisp extension. Silent under --dialect
-clautolisp; flagged everywhere else.
+a file descriptor is a clautolisp extension.
 
 *** Why it matters
 
@@ -802,6 +903,12 @@ arguments error on the vendor engines.
 
 The part after the location is built from the template
 =~A is a clautolisp system variable, not portable to ~(~A~)~@[; ~A~]=, whose arguments are: the system variable's name, the dialect name, what the vendor uses instead (or NIL).
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- Silent under: =--dialect clautolisp=.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
 
 *** How the dialects diverge
 
@@ -823,8 +930,8 @@ notice.
   ones are used, with the notice.
 
 Also emitted when a program reads or sets one of them with
-GETVAR / SETVAR out of dialect. Once per variable per run. Silent under
---dialect clautolisp and --lax.
+GETVAR / SETVAR out of dialect; here the function of the once-per-caller rule
+is the variable.
 
 *** Why it matters
 
@@ -840,16 +947,21 @@ and names the vendor's own variable where there is one.
 - clautolisp: the decision: issues/closed/clal-drawing-sysvars-silent-out-of-dialect.issue
 - clautolisp: emitted by: clautolisp/cador/source/sysvars.lisp, sysvar-api.lisp
 
-* Vendor divergences --- clautolisp follows the spec where a vendor does not
+* Vendor divergences --- AutoCAD and BricsCAD answer the same form differently
 
 ** =[entmake-subclass-marker]= --- ENTMAKE data missing an R13+ subclass marker
 
 *** Message
 
-: [entmake-subclass-marker] in MAKE-LINE: LINE is an R13+ entity; the autolisp-spec (per AutoCAD) requires its (100 . "AcDbLine") subclass marker
+: [entmake-subclass-marker] in MAKE-LINE: LINE is an R13+ entity; the autolisp-spec (per AutoCAD) requires the (100 . "AcDbLine") subclass marker in the ENTMAKE / ENTMAKEX data; BricsCAD accepts them omitted. The create returns nil.
 
 The part after the location is built from the template
-=~A is an R13+ entity; the autolisp-spec (per AutoCAD) requires its (100 . …) subclass marker~P=, whose arguments are: the entity type, the number of missing markers (for the plural).
+=~A is an R13+ entity; the autolisp-spec (per AutoCAD) requires the ~{(100 . ~S)~^, ~} subclass marker~P in the ENTMAKE / ENTMAKEX data; BricsCAD accepts them omitted. The create ~A.=, whose arguments are: the entity type, the missing markers, their number (for the plural), what clautolisp does under the dialect.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
 
 *** How the dialects diverge
 
@@ -859,8 +971,7 @@ follows AutoCAD, requires them in the ENTMAKE / ENTMAKEX data.
 
 BricsCAD accepts the data with the markers omitted. That is a
 RECOGNISED divergence, and clautolisp does NOT condone it: the create
-returns nil under --autocad, --clautolisp and --strict, exactly as
-AutoCAD does. The warning explains the nil.
+returns nil under --autocad and --clautolisp, exactly as AutoCAD does.
 
 *** Why it matters
 
@@ -871,7 +982,7 @@ from ENTMAKE with no other sign. Adding the markers works on both.
 *** References
 
 - clautolisp: emitted by: clautolisp/cador/source/entity-api.lisp, EMIT-ENTMAKE-MARKER-DIVERGENCE-WARNING
-- clautolisp: divergence register: issues/open/vendor-probe-autocad-bricscad-divergences.issue
+- clautolisp: divergence register: issues/closed/vendor-probe-autocad-bricscad-divergences.issue
 
 ** =[real-format]= --- a real AutoCAD and BricsCAD print differently
 
@@ -881,6 +992,11 @@ from ENTMAKE with no other sign. Adding the markers works on both.
 
 The part after the location is built from the template
 =this real prints as ~A on AutoCAD and as ~A on BricsCAD (~A in clautolisp's own spelling)=, whose arguments are: the AutoCAD spelling, the BricsCAD spelling, clautolisp's.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
 
 *** How the dialects diverge
 
@@ -893,12 +1009,9 @@ clautolisp, strict and lax keep clautolisp's own spelling (pjb, 2026-10-25:
 "keep the 3 variants"). Neither vendor's choice follows from a format
 specifier, so a program whose output depends on it is not portable.
 
-The notice fires, under every dialect but lax, the first time a printed
-real is one the two products spell differently -- more than six significant
-digits, or outside the range where both print it plainly. Once per session.
-(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable) -- or a bound nil --
-silences it; portability-warning-mode :error makes it an error instead. RTOS
-and COMMAND tokens are not concerned: they keep the full value.
+Reported when a printed real is one the two products spell differently -- more
+than six significant digits, or outside the range where both print it plainly.
+RTOS and COMMAND tokens are not concerned: they keep the full value.
 
 *** Why it matters
 
@@ -913,45 +1026,50 @@ way to print a real.
 - clautolisp: the measurement: probes/sources/probe-versions.lsp
 - clautolisp: the ticket: issues/open/dialect-platform-version-axis.issue
 
-** =[entmod-nongraphical]= --- ENTMOD on a non-graphical object
+** =[entmod-nongraphical]= --- ENTMOD of an XRECORD that has data
 
 *** Message
 
-: [entmod-nongraphical] in UPDATE-XREC: entmod on XRECORD: a non-graphical object's contents are not modified by entmod -- it is a no-op
+: [entmod-nongraphical] in UPDATE-XREC: entmod on an XRECORD that has data: AutoCAD adds the data of the list to them, BricsCAD puts them in their place; clautolisp adds them here. Make a new XRECORD in its place.
 
 The part after the location is built from the template
-=entmod on ~A: a non-graphical object's contents are not modified by entmod -- it is a no-op=, whose arguments are: the object type (XRECORD, DICTIONARY, …).
+=entmod on an XRECORD that has data: AutoCAD adds the data of the list to them, BricsCAD puts them in their place; clautolisp ~A here. Make a new XRECORD in its place.=, whose arguments are: what clautolisp does under the dialect.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
 
 *** How the dialects diverge
 
-The autolisp-spec, following AutoCAD, specifies that ENTMOD does not
-modify the contents of a non-graphical object (XRECORD, DICTIONARY):
-the call is a no-op. Such objects are edited through the object protocol
- (=vlax-put=) or the =dict*= functions.
-
-BricsCAD applies the change. Again a recognised, non-condoned
-divergence: under --autocad, --clautolisp and --strict the call stays a
-no-op, and this note explains why nothing happened.
+The BricsCAD dialects and lax put the data in the place of those that are there, the others add them, as AutoCAD.
+Every dialect but lax warns.
 
 *** Why it matters
 
-Silently doing nothing is the worst outcome to debug, and it is what
-AutoCAD does. The note turns it into something you can see, and names
-the two APIs that do work.
+On AutoCAD (assoc 1 (entget x)) still finds the old value after such an ENTMOD, which looks as if nothing had
+happened, and to write a list back as ENTGET gave it doubles the data. What does the same on both products: entmakex a
+new XRECORD, dictremove the old one, dictadd the new one, entdel the old one. ENTMOD of a DICTIONARY, a GROUP, an
+MLINESTYLE or a LAYOUT changes it alike on both.
 
 *** References
 
-- clautolisp: emitted by: clautolisp/cador/source/entity-api.lisp, EMIT-ENTMOD-OBJECT-DIVERGENCE-WARNING
-- clautolisp: the D3 divergence: issues/open/vendor-probe-autocad-bricscad-divergences.issue
+- clautolisp: emitted by: clautolisp/cador/source/entity-api.lisp, %ENTMOD-OBJECT-GROUPS
+- probe: probes/sunset/probe-entmod-objects.lsp
 
 ** =[foreach-empty-body]= --- FOREACH with no body — return value
 
 *** Message
 
-: [foreach-empty-body] a FOREACH with no body returns nil under the specification and AutoCAD, but BricsCAD returns the list left in its accumulator. clautolisp returns the list under --dialect bricscad; the two answers are not portable.
+: [foreach-empty-body] in DRAIN: a FOREACH with no body returns nil under the specification and AutoCAD, but the list under BricsCAD; clautolisp returns the list under bricscad-v27
 
 The part after the location is built from the template
-=a FOREACH with no body returns nil under the spec and AutoCAD, but the list under BricsCAD=, whose arguments are: the active dialect and which value clautolisp is about to return.
+=a FOREACH with no body returns nil under the specification and AutoCAD, but the list under BricsCAD; clautolisp returns ~A under ~(~A~)=, whose arguments are: what clautolisp returns ("the list" / "nil"), the dialect name.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
 
 *** How the dialects diverge
 
@@ -961,10 +1079,8 @@ body-less FOREACH over a non-empty list. BricsCAD (V25 Windows, V26 macOS)
 returns the LIST instead -- the value its loop left in the accumulator,
 plausibly an implementation accident.
 
-clautolisp returns nil under --autocad, --clautolisp and --strict (the
-spec value), and reproduces BricsCAD's list under --dialect bricscad and
---lax. strict and bricscad additionally warn: the return is not portable
-either way.
+clautolisp returns nil under --autocad and --clautolisp (the spec value),
+and reproduces BricsCAD's list under --dialect bricscad and --lax.
 
 *** Why it matters
 
@@ -975,17 +1091,210 @@ BricsCAD-targeted code get BricsCAD's answer.
 
 *** References
 
-- clautolisp: emitted by: clautolisp/autolisp-runtime/source/api.lisp, EMIT-FOREACH-EMPTY-BODY-DIVERGENCE-WARNING
+- clautolisp: emitted by: clautolisp/autolisp-runtime/source/api.lisp, FOREACH-EMPTY-BODY-RESULT
 - clautolisp: the ticket: issues/closed/foreach-empty-body-return-diverges.issue
+
+** =[function-list-called]= --- A lambda list called directly
+
+*** Message
+
+: [function-list-called] in C:DEMO: F is called directly, but its value is the list made by '(LAMBDA (X) (* X 10)): AutoCAD refuses that ("bad function"), and so does BricsCAD for a quoted lambda. Call a function object -- a bare (lambda ...) or a DEFUN'd function.
+
+The part after the location is built from the template
+=~A is called directly, but its value is the list made by ~A: AutoCAD refuses that ("bad function"), and so does BricsCAD for a quoted lambda. Call a function object -- a bare (lambda ...) or a DEFUN'd function.=, whose arguments are: the name called; the form the value came from.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+Measured 2026-12-18 in loaded code on AutoCAD 2022 accoreconsole
+(LISPSYS 0) and BricsCAD V25.2 Windows. AutoCAD keeps FUNCTION OBJECTS
+(SUBR / USUBR: a bare (lambda ...), a DEFUN'd or built-in function's value)
+apart from DESIGNATORS (a symbol, a '(lambda ...) list, and the list
+(function (lambda ...)) returns there). Only a direct call (f x) accepts a
+function object; only the function argument of APPLY, MAPCAR,
+VL-CATCH-ALL-APPLY, VL-EVERY, VL-SOME, VL-MEMBER-IF(-NOT),
+VL-REMOVE-IF(-NOT), VL-SORT and VL-SORT-I accepts a designator -- even
+(mapcar (lambda (x) ...) l) and (apply + l) are "bad function" there.
+EVAL of a list whose operator is a function object works. BricsCAD accepts
+all of it except a '(lambda ...) list called directly ("improper DEFUN
+argument list") and EVAL of a function-object operator ("no function
+definition"); its (function (lambda ...)) is a function object.
+
+clautolisp follows each product under its dialects (the AutoCAD errors
+under the legacy engine: before 2021, or LISPSYS 0 -- the 2021+ engine is
+unmeasured, so the autocad dialects accept there); --clautolisp and --lax
+accept everything. What is outside the intersection is reported at the use.
+
+*** Why it matters
+
+The portable intersection is simple to follow: CALL function objects
+(a bare lambda, a DEFUN'd or built-in function), PASS designators
+('name, '(lambda ...), (function (lambda ...))) to the built-ins that take
+a function. Which kind a value is gets decided where it is MADE, but only
+matters where it is USED, often far away -- so the warning fires at the use
+and names the form the value came from.
+
+*** References
+
+- clautolisp: emitted by: clautolisp/autolisp-runtime/source/api.lisp, CHECK-DIRECT-CALL-VALUE / CHECK-FUNCTION-ARGUMENT-VALUE / CHECK-FUNCTION-OBJECT-OPERATOR
+- clautolisp: the probe that measured both engines: probes/sunset/probe-function-values.lsp
+- clautolisp: issue: issues/closed/deferred-autocad-function-lambda-variable-call.issue
+
+** =[function-object-argument]= --- A function object given to APPLY, MAPCAR and the like
+
+*** Message
+
+: [function-object-argument] in C:DEMO: MAPCAR is given (LAMBDA (X) (* X 10)), a function object: AutoCAD refuses one there ("bad function"); BricsCAD accepts it. Pass a designator -- 'name, '(lambda ...) or (function (lambda ...)).
+
+The part after the location is built from the template
+=~A is given ~A, a function object: AutoCAD refuses one there ("bad function"); BricsCAD accepts it. Pass a designator -- 'name, '(lambda ...) or (function (lambda ...)).=, whose arguments are: the built-in; the form the function object came from.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+Measured 2026-12-18 in loaded code on AutoCAD 2022 accoreconsole
+(LISPSYS 0) and BricsCAD V25.2 Windows. AutoCAD keeps FUNCTION OBJECTS
+(SUBR / USUBR: a bare (lambda ...), a DEFUN'd or built-in function's value)
+apart from DESIGNATORS (a symbol, a '(lambda ...) list, and the list
+(function (lambda ...)) returns there). Only a direct call (f x) accepts a
+function object; only the function argument of APPLY, MAPCAR,
+VL-CATCH-ALL-APPLY, VL-EVERY, VL-SOME, VL-MEMBER-IF(-NOT),
+VL-REMOVE-IF(-NOT), VL-SORT and VL-SORT-I accepts a designator -- even
+(mapcar (lambda (x) ...) l) and (apply + l) are "bad function" there.
+EVAL of a list whose operator is a function object works. BricsCAD accepts
+all of it except a '(lambda ...) list called directly ("improper DEFUN
+argument list") and EVAL of a function-object operator ("no function
+definition"); its (function (lambda ...)) is a function object.
+
+clautolisp follows each product under its dialects (the AutoCAD errors
+under the legacy engine: before 2021, or LISPSYS 0 -- the 2021+ engine is
+unmeasured, so the autocad dialects accept there); --clautolisp and --lax
+accept everything. What is outside the intersection is reported at the use.
+
+*** Why it matters
+
+The portable intersection is simple to follow: CALL function objects
+(a bare lambda, a DEFUN'd or built-in function), PASS designators
+('name, '(lambda ...), (function (lambda ...))) to the built-ins that take
+a function. Which kind a value is gets decided where it is MADE, but only
+matters where it is USED, often far away -- so the warning fires at the use
+and names the form the value came from.
+
+*** References
+
+- clautolisp: emitted by: clautolisp/autolisp-runtime/source/api.lisp, CHECK-DIRECT-CALL-VALUE / CHECK-FUNCTION-ARGUMENT-VALUE / CHECK-FUNCTION-OBJECT-OPERATOR
+- clautolisp: the probe that measured both engines: probes/sunset/probe-function-values.lsp
+- clautolisp: issue: issues/closed/deferred-autocad-function-lambda-variable-call.issue
+
+** =[function-object-operator]= --- EVAL of a form whose operator is a function object
+
+*** Message
+
+: [function-object-operator] in C:DEMO: a form is evaluated whose operator is (LAMBDA (X) (* X 10)), a function object: AutoCAD calls it, BricsCAD refuses it ("no function definition"). Put a symbol in the operator position.
+
+The part after the location is built from the template
+=a form is evaluated whose operator is ~A, a function object: AutoCAD calls it, BricsCAD refuses it ("no function definition"). Put a symbol in the operator position.=, whose arguments are: the form the function object came from.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+Measured 2026-12-18 in loaded code on AutoCAD 2022 accoreconsole
+(LISPSYS 0) and BricsCAD V25.2 Windows. AutoCAD keeps FUNCTION OBJECTS
+(SUBR / USUBR: a bare (lambda ...), a DEFUN'd or built-in function's value)
+apart from DESIGNATORS (a symbol, a '(lambda ...) list, and the list
+(function (lambda ...)) returns there). Only a direct call (f x) accepts a
+function object; only the function argument of APPLY, MAPCAR,
+VL-CATCH-ALL-APPLY, VL-EVERY, VL-SOME, VL-MEMBER-IF(-NOT),
+VL-REMOVE-IF(-NOT), VL-SORT and VL-SORT-I accepts a designator -- even
+(mapcar (lambda (x) ...) l) and (apply + l) are "bad function" there.
+EVAL of a list whose operator is a function object works. BricsCAD accepts
+all of it except a '(lambda ...) list called directly ("improper DEFUN
+argument list") and EVAL of a function-object operator ("no function
+definition"); its (function (lambda ...)) is a function object.
+
+clautolisp follows each product under its dialects (the AutoCAD errors
+under the legacy engine: before 2021, or LISPSYS 0 -- the 2021+ engine is
+unmeasured, so the autocad dialects accept there); --clautolisp and --lax
+accept everything. What is outside the intersection is reported at the use.
+
+*** Why it matters
+
+The portable intersection is simple to follow: CALL function objects
+(a bare lambda, a DEFUN'd or built-in function), PASS designators
+('name, '(lambda ...), (function (lambda ...))) to the built-ins that take
+a function. Which kind a value is gets decided where it is MADE, but only
+matters where it is USED, often far away -- so the warning fires at the use
+and names the form the value came from.
+
+*** References
+
+- clautolisp: emitted by: clautolisp/autolisp-runtime/source/api.lisp, CHECK-DIRECT-CALL-VALUE / CHECK-FUNCTION-ARGUMENT-VALUE / CHECK-FUNCTION-OBJECT-OPERATOR
+- clautolisp: the probe that measured both engines: probes/sunset/probe-function-values.lsp
+- clautolisp: issue: issues/closed/deferred-autocad-function-lambda-variable-call.issue
+
+** =[list-function-argument]= --- A DEFUN-Q list function given as a value to APPLY, MAPCAR and the like
+
+*** Message
+
+: [list-function-argument] in C:DEMO: APPLY is given the list function ((A / B) (SETQ B 1) (+ A B)) as a value: AutoCAD refuses that ("bad argument type: numberp: nil"); BricsCAD calls it. Pass its name -- (apply 'dq ...) -- which both call.
+
+The part after the location is built from the template
+=~A is given the list function ~A as a value: AutoCAD refuses that ("bad argument type: numberp: nil"); BricsCAD calls it. Pass its name -- (apply 'dq ...) -- which both call.=, whose arguments are: the built-in; the list function.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+Measured 2026-12-18 on AutoCAD 2022 accoreconsole (LISPSYS 0) with the
+DEFUN-Q part of autolisp-front-end/tests/scenarios/entities/
+defunq-alias-optkw-probe.lsp, and 2026-12-13 on BricsCAD V27. A list
+function -- a DEFUN-Q function's value, or any list whose car is a lambda
+list, '((x) (* x 2)) -- is called by both products when called directly,
+(dq 2), and when named, (apply 'dq ...), (mapcar 'dq ...). Given AS A VALUE
+to APPLY or MAPCAR, (apply dq '(5)), (apply '((x) ...) l), AutoCAD signals
+"bad argument type: numberp: nil"; BricsCAD calls it.
+
+clautolisp signals AutoCAD's error under the AutoCAD dialects at LISPSYS 0
+(or before 2021); every other dialect calls it.
+
+*** Why it matters
+
+A DEFUN-Q function is a list, so passing it around as a value looks
+natural, and BricsCAD lets it work. Its NAME works everywhere.
+
+*** References
+
+- clautolisp: emitted by: clautolisp/autolisp-runtime/source/api.lisp, CHECK-FUNCTION-ARGUMENT-VALUE
+- clautolisp: issue: issues/closed/defun-q-function-is-a-list.issue
 
 ** =[read-leading-comment]= --- READ on a string starting with a comment
 
 *** Message
 
-: [read-leading-comment] (read ...) on a string starting with a line comment returns NIL immediately, matching the real engine under --dialect bricscad.
+: [read-leading-comment] in PARSE: (read ...) of a string starting with a line comment returns NIL at once on BricsCAD V25 and V26, and the object after the comment on AutoCAD and BricsCAD V27; clautolisp returns NIL under bricscad-v26
 
-The wording varies: this code is emitted from several call sites,
-each writing its own message. What is stable is the tag.
+The part after the location is built from the template
+=(read ...) of a string starting with a ~A comment returns NIL at once on BricsCAD V25 and V26, and the object after the comment on AutoCAD and BricsCAD V27; clautolisp ~A under ~(~A~)=, whose arguments are: the comment kind ("line" / "block"), what this call does, the dialect name.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
 
 *** How the dialects diverge
 
@@ -1009,13 +1318,8 @@ OTHER -- confirmed live against real installs, not inferred:
 - clautolisp's own reader is uniform and lenient: it always skips a
   leading comment, of either kind, and returns the following object.
 
-So `--dialect bricscad-v25' / `bricscad-v26' reproduce BricsCAD's NIL
-for both kinds (and warn for both), `bricscad-v27' skips silently; `--dialect autocad' skips both kinds
-silently, as AutoCAD 2022 does (2.4.50); `--strict' KEEPS clautolisp's lenient skip-and-return behaviour
-for both kinds but WARNS for both, because strict names no vendor and
-at least one real engine disagrees either way; `--dialect clautolisp'
-and `--lax' stay silent for both -- the same deliberate convenience
-already granted to every other clautolisp-only leniency.
+So `--dialect bricscad-v25' / `bricscad-v26' reproduce BricsCAD's NIL for
+both kinds, and every other dialect skips the comment.
 
 *** Why it matters
 
@@ -1034,6 +1338,1411 @@ several calls later.
 - Autodesk: read (AutoLISP), 2026 CHS: https://help.autodesk.com/cloudhelp/2026/CHS/AutoCAD-MAC-AutoLISP-Reference/files/GUID-5B50BB3E-C244-46E8-85D8-6A2D48B1FE51.htm
 - Bricsys: read (DevRef V26): https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/read.htm
 
+** =[comparison-divergence]= --- < <= > >= on arguments the products order differently
+
+*** Message
+
+: [comparison-divergence] in IN-RANGE: (< ...) stops at the first false pair on AutoCAD, which also accepts (>= x nil) and (<= nil x) for any x; BricsCAD signals a type error for these arguments. clautolisp follows AutoCAD under clautolisp
+
+The part after the location is built from the template
+=(~A ...) stops at the first false pair on AutoCAD, which also accepts (>= x nil) and (<= nil x) for any x; BricsCAD signals a type error for these arguments. clautolisp ~A under ~(~A~)=, whose arguments are: the operator, what clautolisp does ("signals, as BricsCAD" / "follows AutoCAD"), the dialect name.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+AutoCAD compares the pairs from the left and stops at the first false one,
+so (< 2 1 'a) is nil there; it accepts nil on the right of >= and on the left
+of <= whatever the other argument. BricsCAD checks every pair and signals a
+type error for one it cannot compare. The BricsCAD dialects signal; the others
+follow AutoCAD. Arguments both products compare, or both refuse, are not
+reported.
+
+*** Why it matters
+
+A comparison with an unset variable, (>= x nil), silently answers T on
+AutoCAD and stops the program on BricsCAD.
+
+*** References
+
+- clautolisp: emitted by: clautolisp/autolisp-builtins-core/source/api.lisp, RELATIONAL-ORDER-P
+- clautolisp: the ticket: issues/closed/comparison-operators-vendor-semantics.issue
+
+** =[improper-list]= --- Dotted lists, and atoms, where a list is due
+
+*** Message
+
+: [improper-list] in C:DEMO: APPEND given a dotted list: an error on AutoCAD, its end ignored, but in the last place on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+AutoCAD 2022 signals for the end of a dotted list given to LAST, APPEND, APPLY,
+MAPCAR, SUBST and VL-LIST->STRING, for the end of the one FOREACH walks (after the body
+ran for each element), and for an atom given to SUBST or FOREACH; it refuses a
+list of GRVECS that ends before a second point. BricsCAD V25 / V27 ignore the end
+(APPEND keeps it in the last place) and answer the atom.
+The BricsCAD dialects do as BricsCAD, the AutoCAD ones as AutoCAD; clautolisp and
+lax signal, except for a dotted list in the last place of APPEND and for SUBST,
+which keep the end or the atom, and for GRVECS.
+
+*** Why it matters
+
+A dotted pair in the place of a list is mostly a mistake (cons for list),
+which BricsCAD hides.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-lists.issue
+
+** =[real-for-integer]= --- A real where an integer is due
+
+*** Message
+
+: [real-for-integer] in C:DEMO: NTH given the real 1.9 for an integer: an error on AutoCAD, the real truncated on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+AutoCAD 2022 signals. BricsCAD V25 / V27 truncate the real in CHR, NTH, SUBSTR,
+BOOLE, LSH, ALLOC, VL-STRING-ELT, the starts of the VL-STRING- searches, the modes
+and precisions of RTOS, ANGTOS, ANGTOF and DISTOF and the coordinate systems of
+TRANS, and accept one for an integer group of ENTMAKE. ITOA, LOGAND, ~, GCD and VL-LIST->STRING refuse a real
+on both, and are not reported. The BricsCAD dialects truncate, the others signal,
+but for TRANS (a real with an integral value) and ENTMAKE, where clautolisp and lax
+accept the real.
+
+*** Why it matters
+
+(/ n 2.0) used as an index works on BricsCAD and stops on AutoCAD. Use FIX.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-strings-numbers.issue
+
+** =[only-argument]= --- One argument that is not of the right type
+
+*** Message
+
+: [only-argument] in C:DEMO: + given one argument that is no number: an error on AutoCAD, the argument itself on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+BricsCAD V25 / V27 return the only argument of +, *, /, MAX, MIN and STRCAT without
+looking at its type: (+ nil) is nil, (strcat 1) is 1. AutoCAD 2022 signals. (- nil)
+is an error on both. (boole 0 5) is 0 on BricsCAD, 5 on AutoCAD, 0 being the operator
+whose value is always 0. (logand) is 0 on AutoCAD, -1 on BricsCAD; TEXTBOX of a list
+without a text is nil on AutoCAD, an empty box on BricsCAD. The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+(apply '+ l) and (apply 'strcat l) with a list of one wrong element do not
+stop on BricsCAD; the wrong value goes on.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-strings-numbers.issue
+
+** =[start-beyond-end]= --- A search that starts beyond the end of the string
+
+*** Message
+
+: [start-beyond-end] in C:DEMO: VL-STRING-SEARCH given a start beyond the end of the string: an error on AutoCAD, nothing found on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+VL-STRING-SEARCH, VL-STRING-POSITION and VL-STRING-SUBST with a start greater than
+the length of the string: an error on AutoCAD 2022; on BricsCAD V25 / V27 nothing is
+found (nil, or the string unchanged). A start equal to the length finds nothing on both.
+The AutoCAD dialects signal, the others do as BricsCAD.
+
+*** Why it matters
+
+A loop that searches on from the last hit stops with an error on AutoCAD only.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-strings-numbers.issue
+
+** =[non-string-argument]= --- A symbol, or anything else, where a string is due
+
+*** Message
+
+: [non-string-argument] in C:DEMO: VL-STRING-SEARCH given a symbol for a string: the name of the symbol on AutoCAD, an error on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+AutoCAD 2022 takes a symbol for its name in VL-STRING-SEARCH, VL-STRING-SUBST and
+GETVAR; BricsCAD V25 / V27 refuse it. BricsCAD looks at the new text of
+VL-STRING-SUBST only when there is something to replace, so (vl-string-subst nil
+"a" "b") is "b" there and an error on AutoCAD. Each product's dialects do as it
+does; the others signal in both cases.
+
+*** Why it matters
+
+Works on one product, stops the program on the other.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-strings-numbers.issue
+
+** =[repeated-character]= --- VL-STRING-TRANSLATE with a character twice in its first string
+
+*** Message
+
+: [repeated-character] in C:DEMO: VL-STRING-TRANSLATE given a character twice in its first string: the last one counts on AutoCAD, the first one counts on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+(vl-string-translate "aa" "xy" "a") is "y" on AutoCAD 2022, "x" on BricsCAD V25 /
+V27. The AutoCAD dialects take the last, the others the first. Reported when the
+result differs.
+
+*** Why it matters
+
+The same call gives two texts.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-strings-numbers.issue
+
+** =[unit-mode]= --- RTOS, ANGTOS and DISTOF: modes and texts one product refuses
+
+*** Message
+
+: [unit-mode] in C:DEMO: RTOS given a mode below the first one: an error on AutoCAD, the mode of the drawing on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+AutoCAD 2022 refuses a mode below the first (1 for RTOS, 0 for ANGTOS) and a negative
+precision; BricsCAD V25 / V27 take such a mode, and the precision -1, for the one of the
+system variable. ANGTOS refuses a precision above 32 on BricsCAD only. DISTOF
+refuses a mode outside 1 to 5 on AutoCAD; BricsCAD reads the text all the same, and
+reads feet and inches in every mode, where AutoCAD answers nil but in modes 3 and 4.
+Each product's dialects do as it does; clautolisp and lax accept the low modes and
+read texts as AutoCAD.
+
+*** Why it matters
+
+A mode computed, or read from a file, that one product refuses.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-strings-numbers.issue
+
+** =[nil-argument]= --- nil given to a function that takes a name
+
+*** Message
+
+: [nil-argument] in C:DEMO: GETVAR given nil: an error on AutoCAD, nil on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+(getvar nil), (vl-symbol-value nil), (vl-bb-ref nil), (vl-doc-ref nil), (startapp nil)
+and (setview nil) are nil on BricsCAD V25 / V27 and an error on AutoCAD 2022. The
+BricsCAD dialects answer nil, the others signal. The other way round, SSNAMEX with nil for
+its index tells of every entity on AutoCAD and is an error on BricsCAD.
+
+*** Why it matters
+
+An unset variable goes unnoticed on BricsCAD.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-system.issue
+
+** =[integer-overflow]= --- Integers beyond 32 bits
+
+*** Message
+
+: [integer-overflow] in C:DEMO: * given integers whose result needs more than 32 bits: the low 32 bits on AutoCAD, a 64-bit integer, or a real on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+AutoCAD 2022 keeps the low 32 bits: (* 65536 65536) is 0. BricsCAD V25 / V26 / V27
+compute with 64 bits, + going on with a real and * with the low bits beyond them, and
+(expt 2 31) is a real. Each product's dialects do as it does; clautolisp signals
+:integer-overflow, and lax too.
+
+*** Why it matters
+
+Neither product signals: AutoCAD's answer is wrong, and BricsCAD's integer has no
+equal on AutoCAD. Compute with reals.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/numeric-edges-vendor-divergences.issue
+
+** =[expt-domain]= --- EXPT outside its domain
+
+*** Message
+
+: [expt-domain] in C:DEMO: EXPT given 0 and a power that is not positive: an error on AutoCAD, inf.0 on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+AutoCAD 2022 signals for 0 to a power that is not positive, and for a negative base
+with a power that is no integer; BricsCAD V25 / V27 answer 1, inf.0 and a NaN.
+(expt 2 -1) is 0 on AutoCAD, 1 on BricsCAD. Each product's dialects do as it does;
+clautolisp and lax answer 1, inf.0 and 0.5, and signal for the NaN.
+
+*** Why it matters
+
+An infinity or a NaN goes on through a program that AutoCAD would have stopped.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-strings-numbers.issue
+
+** =[unknown-mode]= --- A string that names no mode, given to SSGET or OSNAP
+
+*** Message
+
+: [unknown-mode] in C:DEMO: SSGET given a string that is no mode: an error on AutoCAD, nil on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+(ssget "BOGUS") is an error on AutoCAD 2022, nil on BricsCAD V25 / V26 / V27; a word
+that starts with X, "XX", is the mode X on AutoCAD. (osnap p "_bogus") is nil on AutoCAD
+and the point on BricsCAD. Each product's dialects do as it does, the others as AutoCAD,
+but for "XX", an error.
+
+*** Why it matters
+
+A misspelled mode is silent on one of the products.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-geometry-entities.issue
+
+** =[command-alias]= --- COMMAND given a keyboard alias
+
+*** Message
+
+: [command-alias] in C:DEMO: COMMAND given REC, an alias of RECTANG: no command on AutoCAD, the command on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+On BricsCAD V27 COMMAND, COMMAND-S and VL-CMDF take a keyboard alias, "L", "_L" or
+"REC", for the name of its command. AutoCAD 2022 does not, in its window and with
+acad.pgp loaded: COMMAND draws nothing and COMMAND-S is an error. The AutoCAD dialects
+know no alias there, the others do as BricsCAD.
+
+*** Why it matters
+
+Aliases are for the keyboard, and each user changes them. Write the name,
+"_.LINE".
+
+*** References
+
+- clautolisp: the ticket: issues/open/deferred-aliases-more-locales.issue
+
+** =[command-refused]= --- COMMAND-S of a name that is no command
+
+*** Message
+
+: [command-refused] in C:DEMO: COMMAND-S given a name that is no command: an error on AutoCAD, nil on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+(command-s "_NOSUCHCMD") is an error on AutoCAD 2022 and nil, with ERRNO -2, on
+BricsCAD V25 / V26 / V27. The AutoCAD dialects signal, the others answer nil. COMMAND
+and VL-CMDF signal on neither. A command that AutoCAD has and cador has not is
+reported in another way, by the notice of cador.
+
+*** Why it matters
+
+On BricsCAD the program goes on without the command.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-command.issue
+
+** =[open-command]= --- What a program does while a command is open
+
+*** Message
+
+: [open-command] in C:DEMO: COMMAND given a current property that is set while PLINE is open: the polyline keeps the former one on AutoCAD, the polyline gets the new one on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+AutoCAD makes the polyline at the first point of PLINE and changes it with each other point. BricsCAD V25 and V27 make another
+one when the command ends, with the current layer, color and so on of that moment; the name that ENTLAST gave before is that of
+an erased entity then. Setting them before the command gives the same on both.
+
+*** References
+
+- probe: probes/sunset/probe-command-over-calls.lsp
+- probe: probes/sunset/probe-command-over-calls-2.lsp
+- probe: probes/sunset/probe-command-over-calls-3.lsp
+
+** =[field]= --- Fields in texts
+
+*** Message
+
+: [field] in C:DEMO: vla-addtext given a date without a format: the short date on AutoCAD, the long date and the time on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+Both products evaluate at once a text with %<...>% given through ActiveX or to a command.
+AutoCAD 2022 shows #### for one given to ENTMAKE or ENTMOD, until a regeneration, and in an
+MTEXT the code itself; BricsCAD V25 / V27 evaluate it. In an expression AutoCAD computes 2^3^2 from the left,
+gives six decimals, and takes a field without a value as 0; BricsCAD computes powers from the
+right, shows a real that comes from numbers written with a point in the units of the drawing, and gives
+no value. AutoCAD shows the number of a lineweight and small letters for a colour, and has the
+handle, the object number and the text style, which BricsCAD has not. A variable that is not
+there gives #### on AutoCAD, ---- on BricsCAD. A regeneration leaves a date as it is on AutoCAD, the field
+of a dimension on BricsCAD.
+
+*** Why it matters
+
+Everyone reads the text on the drawing: the value should be the same whichever product evaluates it.
+
+*** References
+
+- probe-fields.lsp: probes/sunset/probe-fields.lsp
+
+** =[table]= --- A table (ACAD_TABLE) through ActiveX
+
+*** Message
+
+: [table] in C:DEMO: vlax-invoke-method given MergeCells of cells with texts: the texts of all but the first go on AutoCAD, they stay, not shown on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+AutoCAD 2022 drops the texts of the cells that are merged into another, refuses an
+alignment that is none, gives 0 as the type of a cell that is not there, removes the
+columns there are when asked for more, tells the truth of a hidden line, keeps
+what SetGridColor and the like say without drawing the lines so, and gives the insertion
+point as the place of a text while nothing was put in the table. BricsCAD V25 / V27
+keep the texts, accept the alignment, signal an error for the cell and for the columns,
+call a hidden line visible, draw the lines so, and give the place of the text. A new style
+brings its margins on AutoCAD only. The height of the command -TABLE is in lines of text on AutoCAD, a multiple of
+the height of a row on BricsCAD; two near corners give a row of data at least on AutoCAD, one row in all on BricsCAD. In a
+cell, BricsCAD refuses a number where a text or a block is, shows integers in a format and
+reads a format of angles, and does not know GetCellDataType nor SetBlockTableRecordId2;
+AutoCAD puts the number, shows the integer as it is and has both functions. Of the methods for one cell and one cell style,
+BricsCAD has not implemented FormatValue, ResetCellValue, SetDataType, GetFormat, SetFormat, GetCustomData, SetCustomData,
+IsMergeAllEnabled, EnableMergeAll and TemplateId, and refuses the variables of GetDataType and GetDataType2; AutoCAD's
+GetGridVisibility2 tells the contrary, its GetGridDoubleLineSpacing the lineweight, its GetGridColor2 the color 0, and its
+GetCellStyles is an error. The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+The table has not the same texts, lines or sizes on the two products.
+
+*** References
+
+- clautolisp: the ticket: issues/open/deferred-table-leftovers.issue
+- probe: probes/sunset/probe-table-members.lsp
+- probe: probes/sunset/probe-table-members-2.lsp
+
+** =[group-command]= --- A command that makes or copies groups
+
+*** Message
+
+: [group-command] in C:DEMO: COMMAND given a name of group with a space: it is refused on AutoCAD, it is accepted on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+AutoCAD 2022 refuses a name of group with a space, writes the new name of a renamed
+group in capitals, gives a copy of a group no description, and explodes with UNGROUP
+the group of an entity given by its name. BricsCAD V25 / V26 / V27
+accept the space, keep the letters as given, copy the description, and find no group
+for UNGROUP there. The BricsCAD
+dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+The group has not the same name or description on the two products.
+
+*** References
+
+- clautolisp: the ticket: issues/open/deferred-commands-awaiting-models.issue
+
+** =[layout]= --- A layout that is made, copied, moved or deleted
+
+*** Message
+
+: [layout] in C:DEMO: COMMAND given the option New of -LAYOUT: the tab of the new layout is the last one on AutoCAD, it is the first one on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+AutoCAD 2022 puts the tab of a new layout last and that of a copy next to the original,
+goes to the next tab when the current layout is deleted, and makes a new Layout1 when the
+only one is deleted. Its property TabOrder moves the other tabs, and Layouts.Add of a name
+that is taken is an error. BricsCAD V27 puts a new tab first and a copy last, goes to the
+last tab, keeps the only layout, stores TabOrder as given and gives the layout there is.
+A viewport with a boundary (MVIEW Object and Polygonal, VPCLIP) takes only closed curves on
+AutoCAD, open ones too on BricsCAD, whose commands work on the boundary with the viewport.
+Plot settings through ActiveX: AutoCAD refuses the scales 1:5 and 1000:1, a scale of 0, an unknown
+view, CenterPlot for a plot of the layout, and CopyFrom between the model and a layout.
+PlotConfigurations.Add of a name that is taken gives the page setup there is on AutoCAD, and
+a new one in its place on BricsCAD.
+The BricsCAD dialects do as V27, the others as AutoCAD.
+
+*** Why it matters
+
+What is drawn next is in another layout, or a loop over the layouts sees another order.
+
+*** References
+
+- clautolisp: the ticket: issues/open/deferred-layout-leftovers.issue
+
+** =[last-point]= --- LASTPOINT where the products have another one
+
+*** Message
+
+: [last-point] in C:DEMO: COMMAND given LASTPOINT after LINE Close: the last point given on AutoCAD, the first point on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The point is that of the product of the dialect. The warning comes when the program uses it: with
+@ for the first point of a command, or with GETVAR.
+
+*** Why it matters
+
+BricsCAD takes the points of a selection for last points, and the first point of a LINE that is
+closed; AutoCAD does not, but it takes the centre of ZOOM Center. After -PAN, -VIEW Window, an
+aligned TEXT and a POLYGON whose radius is a point they differ too. Setting LASTPOINT, or giving
+the first point in full, works on both.
+
+*** References
+
+- clautolisp: the ticket: issues/open/deferred-ucs-command-leftovers.issue
+
+** =[inquiry-command]= --- AREA and DIST where the products differ
+
+*** Message
+
+: [inquiry-command] in C:DEMO: COMMAND given AREA of the ARC: it has none on AutoCAD, its area and its length on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+On BricsCAD a LINE and an ARC have an area, a 3D polyline is measured in space, and AREA has no
+Undo; points at different heights are refused, and an area of 0 between points leaves the variable
+AREA as it was. On AutoCAD a LINE and an ARC are refused and a 3D polyline measures 0.
+
+*** References
+
+- probe: probes/sunset/probe-inquiry-commands.lsp
+
+** =[drawing-option]= --- The options of the drawing commands that the products take otherwise
+
+*** Message
+
+: [drawing-option] in C:DEMO: COMMAND given ARC, End and _Center: it is refused: the centre is given alone on AutoCAD, the centre on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+The rectangle of RECTANG with Fillet or Chamfer looks the same, but its first vertex is another
+one; with a cut that is too large AutoCAD has each corner twice. After Undo in PLINE AutoCAD goes
+back to lines or arcs as before, BricsCAD stays with what it was asked last.
+The sizes and the area given to RECTANG count on AutoCAD only when a program gives them: here they
+do in every dialect.
+
+*** References
+
+- probe: probes/sunset/probe-drawing-options.lsp
+
+** =[external-reference]= --- What the products do otherwise with external references
+
+*** Message
+
+: [external-reference] in C:DEMO: COMMAND given a reference to a file that is not there: it is refused on AutoCAD, the reference is there, and not loaded on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+AttachExternalReference loads the reference on AutoCAD; on BricsCAD it is not loaded until Reload. The option Attach of
+-XREF with the name of a reference that is there inserts it once more on AutoCAD and is refused on BricsCAD. The records that
+a reference brought have the flags 0 once it is bound on AutoCAD, 32 on BricsCAD, and its layers 16 instead of 48 when
+it is unloaded on AutoCAD. Unload, Reload, Bind and Detach of a block that is no reference are errors on AutoCAD only.
+
+*** References
+
+- probe: probes/sunset/probe-xref-command.lsp
+- probe: probes/sunset/probe-xref-command-3.lsp
+
+** =[document-method]= --- What the products do otherwise with methods of the application and of a document
+
+*** Message
+
+: [document-method] in C:DEMO: vlax-invoke-method given Wblock and an empty selection set: nil, without a file on AutoCAD, an error on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+Wblock with an empty selection set, or into a directory that is not there, writes nothing on both, and only BricsCAD says
+so, with an error. Import adds a DXF file on BricsCAD; AutoCAD refuses a complete one when the drawing has something.
+LoadShapeFile wants the whole path on AutoCAD, and is an error there for a file that is not there or that is a font; BricsCAD
+refuses the file that is loaded. LoadArx, UnloadArx and DeleteProfile of what is not there, and GetProjectFilePath of an
+unknown project, are errors on AutoCAD only. Used of a layer is false on AutoCAD, and true on BricsCAD, until
+GenerateUsageData is called: call it first.
+
+*** References
+
+- probe: probes/sunset/probe-application-members.lsp
+- probe: probes/sunset/probe-application-members-2.lsp
+
+** =[typed-input]= --- What the products take otherwise at a prompt of GETPOINT, GETREAL, GETKWORD and the like
+
+*** Message
+
+: [typed-input] in C:DEMO: INITGET given feet and inches, LUNITS being neither 3 nor 4: refuses them on AutoCAD, takes them on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: INITGET, for the prompts; what was typed; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+AutoCAD takes feet and inches only when LUNITS has them, reads the number of N45E in the current units of angle, and
+takes @*x,y. BricsCAD takes feet and inches always, has that number in degrees, and refuses @*x,y.
+
+*** References
+
+- probe: probes/sunset/probe-typed-input.lsp
+- probe: probes/sunset/probe-typed-input-2.lsp
+
+** =[express-function]= --- What the functions of the Express Tools (ACET-...) give otherwise on the two products
+
+*** Message
+
+: [express-function] in C:DEMO: ACET-GEOM-MIDPOINT given (0.0 0.0) (2.0 4.0): gives (1.0 2.0) on AutoCAD, gives (1.0 2.0 0.0) on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; its arguments; what AutoCAD gives; what BricsCAD gives.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+Both products have the Express Tools, written anew by Bricsys. On AutoCAD points of two coordinates give two, angles are
+counted from above, counterclockwise, with a sign for arcs that turn clockwise, the ties of a sort are turned round, and
+what is not found in a list or a file name is an empty string, or stands first. The line is printed only when the two answers
+to the arguments differ.
+
+*** References
+
+- probe: probes/sunset/probe-express-pure.lsp
+- probe: probes/sunset/probe-express-pure-2.lsp
+- probe: probes/sunset/probe-express-measured.lsp
+
+** =[setvar-value]= --- SETVAR of a value that only BricsCAD takes
+
+*** Message
+
+: [setvar-value] in C:DEMO: SETVAR given CENTERCROSSSIZE "abc": it is an error on AutoCAD, it is taken on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; the variable and the value; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The variables of the center marks. AutoCAD 2022 takes for CENTERCROSSSIZE
+and CENTERCROSSGAP a positive decimal number, followed or not by x, and when
+both are followed by x, only sizes with which the cross and its gap fit in
+the circle; for CENTERLTYPE a linetype that there is. BricsCAD V25 and V27
+take every string. (probe-center-marks-2.lsp, 2026-12-26.)
+
+*** Why it matters
+
+The error comes at SETVAR in one product; in the other the mark has a
+cross of the size 0, or no linetype, later.
+
+*** References
+
+- clautolisp: the measurement: probes/sunset/probe-center-marks-2.lsp
+- clautolisp: emitted by: clautolisp/cador/source/center-marks.lisp
+
+** =[solid]= --- Solids that the products make otherwise
+
+*** Message
+
+: [solid] in C:DEMO: COMMAND given the radius of the PYRAMID to a corner: to the middle of a side on AutoCAD, to a corner on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+PYRAMID, SWEEP and POLYSOLID do as the product of the dialect. AddBox and the others refuse a size of 0 or less in every dialect.
+
+*** Why it matters
+
+PYRAMID measures the radius of its base to the middle of a side on AutoCAD and to a corner on BricsCAD unless it is told Inscribed
+or Circumscribed. AddBox, AddCylinder and the other methods refuse a size that is not positive on AutoCAD; BricsCAD makes a
+solid with nothing in it. SWEEP puts the outline on the path by its centroid on BricsCAD and by the mean of twenty points along it on
+AutoCAD, and the two turn it otherwise: the option Base point and an outline that is alike on all sides avoid that. POLYSOLID makes
+one solid on AutoCAD and one of each side on BricsCAD, which also asks for the height at the end.
+
+*** References
+
+- probe-solids.lsp: probes/sunset/probe-solids.lsp
+- probe-solids-along-paths-3.lsp: probes/sunset/probe-solids-along-paths-3.lsp
+
+** =[edit-option]= --- The options of the editing and the dimension commands that the products take otherwise
+
+*** Message
+
+: [edit-option] in C:DEMO: COMMAND given JOIN of a line or an arc and what only meets it: nothing is joined on AutoCAD, a polyline on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+JOIN makes a polyline of lines and arcs that meet on BricsCAD; on AutoCAD the first one has to be a polyline. TRIM and
+EXTEND keep an edge that they have cut themselves as it was on AutoCAD; on BricsCAD V27 it is no edge any more. QDIM puts the dimensions of Baseline and Staggered
+away from the entities on AutoCAD, towards them on BricsCAD. In a selection, a point on nothing starts a window on BricsCAD
+only. REDO takes a whole UNDO back on AutoCAD, one step after the other on BricsCAD. SCALETEXT, JUSTIFYTEXT, -LAYMRG,
+-LAYDEL, -IMAGE and -IMAGEADJUST are commands of AutoCAD only, -IMAGEATTACH is one of BricsCAD. An image without a
+resolution is one unit wide on AutoCAD and has 72 pixels per inch on BricsCAD; a boundary can be inverted on AutoCAD only. While MESHTYPE is 1, AutoCAD makes RULESURF, TABSURF, REVSURF and
+EDGESURF give MESH objects, BricsCAD polygon meshes. TXT2MTXT makes one paragraph as wide as the texts on AutoCAD, a line of each on
+BricsCAD. -ATTEXT wants the tag of an attribute in its template on AutoCAD. -ATTEDIT, -MLEDIT, BLEND, 3DALIGN and BSAVE are
+commands of AutoCAD only. REGION of curves that cross each other makes a region of each area that they bound on BricsCAD, none on
+AutoCAD. An associative hatch whose objects do not meet any more, or that is in an area which several of them bound, stops
+following on AutoCAD and goes on on BricsCAD; when the object of one of its loops is erased, it stops following on AutoCAD,
+and loses that loop on BricsCAD. Small gaps between the curves around an area are closed up to a pixel on AutoCAD, where the
+curves would meet, and up to an eighth of a pixel on BricsCAD, by an edge. -BOUNDARY makes a polyline around an MTEXT in the
+area on AutoCAD only. The offset of a closed spline that goes clockwise is inside for a positive distance on AutoCAD, outside on
+BricsCAD; Undo in OFFSET takes back all the objects of one offset on AutoCAD, the last one on BricsCAD.
+What FILLET and CHAMFER make of two entities has the scale and the weight of the second one on AutoCAD, and the current colour and
+linetype when they are on two layers; on BricsCAD it has what both share, and the current properties for the rest.
+On BricsCAD V25 and V27 MLEADERALIGN moves nothing when a program runs it, and MLEADER with Content first, or a leader added to a
+multileader with a block, stops the program: here they do in every dialect what they do on AutoCAD.
+TRIM and BREAK leave one spline of a closed one on AutoCAD, over its start, and do nothing to the part that holds the start; on
+BricsCAD it is cut at its start too. EXTEND of an old polyline with a spline curve lengthens its frame on AutoCAD, and does nothing
+on BricsCAD. An MLINE that is cut has its vertex where the longest line ends on AutoCAD, on the edge on BricsCAD.
+In -MTEXT a number for the line spacing is the distance of the lines on AutoCAD, where 2x is a factor; on BricsCAD it is the factor.
+A point for the Rotation is refused on BricsCAD, and after Columns None the text comes without the other corner. The sides of the
+area of a turned text are turned on AutoCAD only.
+-HYPERLINK has the choice of an area or of objects on AutoCAD only, where Insert replaces the link that an object has; BricsCAD asks
+first whether to overwrite it.
+
+*** References
+
+- probe: probes/sunset/probe-edit-options.lsp
+- probe: probes/sunset/probe-trim-extend.lsp
+- probe: probes/sunset/probe-dimension-commands-6.lsp
+- probe: probes/sunset/probe-more-commands.lsp
+- probe: probes/sunset/probe-more-commands-2.lsp
+- probe: probes/sunset/probe-image-and-clip.lsp
+- probe: probes/sunset/probe-image-and-clip-2.lsp
+- probe: probes/sunset/probe-more-commands-7.lsp
+- probe: probes/sunset/probe-txt2mtxt-autocad.lsp
+- probe: probes/sunset/probe-attedit.lsp
+- probe: probes/sunset/probe-align-and-blend-2.lsp
+- probe: probes/sunset/probe-bare-objects-2.lsp
+- probe: probes/sunset/probe-hatch-follows.lsp
+- probe: probes/sunset/probe-hatch-loops.lsp
+- probe: probes/sunset/probe-boundaries-2.lsp
+- probe: probes/sunset/probe-boundaries-3.lsp
+- probe: probes/sunset/probe-curves-offset.lsp
+- probe: probes/sunset/probe-curves-offset-2.lsp
+- probe: probes/sunset/probe-trim-extend-5.lsp
+- probe: probes/sunset/probe-trim-extend-6.lsp
+- probe: probes/sunset/probe-mtext-command.lsp
+- probe: probes/sunset/probe-mtext-command-2.lsp
+- probe: probes/sunset/probe-hyperlink-command.lsp
+- probe: probes/sunset/probe-regions.lsp
+
+** =[layer-state]= --- The functions of the layer states that the products take otherwise
+
+*** Message
+
+: [layer-state] in C:DEMO: LAYERSTATE-REMOVELAYERS given the layers as strings: they are taken out on AutoCAD, it is an error on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+LAYERSTATE-REMOVELAYERS takes the names of the layers one after the other on AutoCAD, in a list on BricsCAD.
+LAYERSTATE-SAVE with nil for the mask saves nothing on AutoCAD, everything on BricsCAD. LAYERSTATE-IMPORT of a file that is not there is nil on AutoCAD, an
+error on BricsCAD. What AutoCAD does is from its
+documentation, what BricsCAD does was measured on V26.
+
+*** References
+
+- probe: probes/sunset/probe-layer-states-2.lsp
+
+** =[null-extents]= --- GetBoundingBox of what has no box
+
+*** Message
+
+: [null-extents] in C:DEMO: GetBoundingBox given a RAY, an XLINE, an empty text or block: it signals an error on AutoCAD, it gives 1e80 for the least and -1e80 for the greatest coordinates on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+A RAY and an XLINE have no end, and there is nothing in an empty text or block. A block that holds one of the first
+has no box on AutoCAD; BricsCAD leaves them out. A program for both products has to catch
+the error and to test that the first corner is not greater than the second one.
+
+*** References
+
+- probe: probes/sunset/probe-bounding-boxes.lsp
+
+** =[zoom-option]= --- The options O, In, Out and Right of ZOOM
+
+*** Message
+
+: [zoom-option] in C:DEMO: COMMAND given the option O of ZOOM: Object: what is selected fills the view on AutoCAD, Out: the view is twice as high; OB is Object on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+ZOOM _O is Object on AutoCAD 2022 and Out on BricsCAD V25 and V27, which leaves the
+objects that follow for the next command. In, Out and Right are on BricsCAD only: AutoCAD
+refuses them. The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+The view is another one, and the selection starts a command that is not there. ZOOM
+_Object works on both.
+
+*** References
+
+- clautolisp: the ticket: issues/open/deferred-layout-leftovers.issue
+
+** =[special-form-function]= --- A special form given to APPLY, MAPCAR or a VL- function
+
+*** Message
+
+: [special-form-function] in C:DEMO: APPLY given the special form IF: it is called on AutoCAD, an error on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+(apply 'if '(nil 2 3)) is 3 and (mapcar 'progn '(1 2)) is (1 2) on AutoCAD 2022,
+errors on BricsCAD V25 / V26 / V27; so are 'QUOTE, 'REPEAT, 'WHILE and 'COND. The other way round,
+(vl-every 'or l) and the like of 'AND and 'OR are errors on AutoCAD only. The dialects of a product do
+as it does, the others answer. VL-CATCH-ALL-APPLY of 'AND, 'OR or 'COMMAND is an error everywhere.
+
+*** Why it matters
+
+The program stops on one of the products. A lambda works on both.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-special-forms-as-functions.issue
+
+** =[catch-all-function]= --- VL-CATCH-ALL-APPLY of something that cannot be called
+
+*** Message
+
+: [catch-all-function] in C:DEMO: VL-CATCH-ALL-APPLY given VLAX-SLEEP, which it cannot call: the error is not caught on AutoCAD, the error is caught on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The function does not exist, or is a special form such as COMMAND or AND. AutoCAD 2022 looks for it
+before it guards the call, so that the error ends the program; BricsCAD V25 / V26 / V27 return the error
+object. The AutoCAD dialects do as AutoCAD, the others catch it.
+
+*** Why it matters
+
+The program that tests whether a function is there in this way stops on AutoCAD. Ask ATOMS-FAMILY, or
+give a lambda that calls the function.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/autocad-runtime-vlax-sleep-and-rest.issue
+
+** =[sysvar-word]= --- SETVAR of CETRANSPARENCY with a word
+
+*** Message
+
+: [sysvar-word] in C:DEMO: SETVAR given the word ByLayer or ByBlock for CETRANSPARENCY: an error, the variable refuses it on AutoCAD, -1 or -2 on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+(setvar "CETRANSPARENCY" "ByLayer") is an error on AutoCAD 2022; on BricsCAD V25 / V26 /
+V27 it sets -1, and "ByBlock" -2. The AutoCAD dialects signal, the others take the word.
+
+*** Why it matters
+
+The variable keeps its value on AutoCAD. The numbers -1 and -2 are for both.
+
+*** References
+
+- clautolisp: the ticket: issues/open/deferred-current-properties-leftovers.issue
+
+** =[trans-space]= --- TRANS to or from what is no coordinate system
+
+*** Message
+
+: [trans-space] in C:DEMO: TRANS given the number of no coordinate system: the point on AutoCAD, nil on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+(trans p 0 99) is the point on AutoCAD 2022, nil on BricsCAD V25 / V27. For an erased
+entity AutoCAD answers nil and BricsCAD the point; for the vector (0 0 0), (0.0 0.0 0.0)
+and the point. (trans p 2 3) in the Model tab is nil on AutoCAD, the point on BricsCAD.
+On AutoCAD the sheet, 3, can be reached only from 2 and back, through the viewport: 3 is nil
+to come from, and like 2 to go to. On BricsCAD it is reached from everywhere.
+Each product's dialects do as it does; clautolisp and lax give the point.
+
+*** Why it matters
+
+A wrong coordinate system is silent, and differently, on both.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-geometry-entities.issue
+
+** =[entity-group]= --- Entity data that one product refuses or ignores
+
+*** Message
+
+: [entity-group] in C:DEMO: ENTMOD given groups of the entity's class without its subclass marker: the groups changed on AutoCAD, the groups ignored on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+ENTMAKE and ENTMAKEX: AutoCAD 2022 refuses, with nil, a colour outside 0 to 256, an
+unknown linetype, a TEXT of an unknown style, an invalid layer name, a HATCH without 91,
+an XRECORD with the marker AcDbEntity, and some orders of the groups of an ATTDEF, which
+BricsCAD V25 / V27 accept; BricsCAD refuses an ARC whose centre and radius follow the
+marker AcDbArc, and gives an entity made from the list of a member of groups the
+reactors of that list. ENTMOD: AutoCAD refuses such a colour, a 40 for a LINE and an
+LWPOLYLINE without the marker AcDbEntity; BricsCAD ignores the groups of the class
+(10, 11, 40, ...) that no subclass marker precedes, and AutoCAD every group of an
+LWPOLYLINE without the marker AcDbPolyline. Each product's dialects do as it does; the
+others accept. ENTMAKE of a
+SPLINE with weights (41) whose flags (70) lack 4: AutoCAD drops the weights. The text of an MTEXT is in
+groups 3 of 250 characters and a last group 1, but when it fills the last part, a group 3 too on BricsCAD;
+for a filter of SSGET the group 1 is the last part on AutoCAD, which finds no 3, and the whole text on BricsCAD.
+
+*** Why it matters
+
+The entity is not made, or not changed, on one of the products, and nothing says it.
+Pass the whole list of ENTGET with its markers.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-geometry-entities.issue
+
+** =[vl-exit-message]= --- VL-EXIT-WITH-ERROR and VL-EXIT-WITH-VALUE caught outside a VLX
+
+*** Message
+
+: [vl-exit-message] in C:DEMO: VL-CATCH-ALL-APPLY given a function that calls VL-EXIT-WITH-ERROR or VL-EXIT-WITH-VALUE outside a VLX: an error whose message is nil on AutoCAD, one whose message is "" on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+Outside a separate-namespace VLX both functions are an error without a message, and
+their argument is lost. (vl-catch-all-error-message e) is then nil on AutoCAD 2022, "" on
+BricsCAD V25 / V26. The BricsCAD dialects give "", the others nil. A warning under
+--strict too: the message differs, not the form of the program.
+
+*** Why it matters
+
+(strcat "Error: " (vl-catch-all-error-message e)) fails on AutoCAD.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/vl-exit-outside-vlx-caught-diverges.issue
+
+** =[result-order]= --- The order of a list the function returns
+
+*** Message
+
+: [result-order] in C:DEMO: LAYOUTLIST given nothing: the layouts in the order of their names on AutoCAD, in the order of their tabs on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+LAYOUTLIST gives the names sorted on AutoCAD 2022, in the order of the tabs on
+BricsCAD; (ssget "_X") puts the entities of model space first on BricsCAD. The BricsCAD
+dialects do as BricsCAD; clautolisp and lax give the layouts in the order of the tabs.
+Reported when the two orders differ. A warning under --strict too:
+it depends on the data.
+
+*** Why it matters
+
+Code that takes the first or the last element works with another one.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-system.issue
+
+** =[character-code]= --- Character codes outside 0 to 255
+
+*** Message
+
+: [character-code] in C:DEMO: CHR given the code 300 (LISPSYS 0, Windows): a character of code 44 on AutoCAD, a character of code 73 on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+On Windows at LISPSYS 0, (chr 300) on AutoCAD 2022 is the character of its low byte,
+","; VL-LIST->STRING refuses the code. BricsCAD V25 / V27 keep the low 16 bits: the string
+holds U+012C, but ASCII and VL-STRING->LIST give the code of its best fit in windows-1252,
+73, "I", or 300 itself for a character without one. Above 65535 both keep the low bits:
+(chr 65601) is "A". BricsCAD for macOS and AutoCAD at LISPSYS 1 or 2 use Unicode codes. Each
+product's dialects do as it does; clautolisp and lax use Unicode codes. A warning under
+--strict too: the code is data.
+
+*** Why it matters
+
+The same code names another character, without an error. For a character outside
+windows-1252, write \U+012C in a string: BricsCAD reads it as the character.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-dialect-warning-rules-section-7.issue
+
+** =[vendor-crash]= --- Calls that kill the CAD
+
+*** Message
+
+: [vendor-crash] in C:DEMO: REVERSE given a dotted list: BricsCAD crashes
+
+The part after the location is built from the template
+=~A given ~A: ~A=, whose arguments are: the function; what it was given; what the product does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+BricsCAD dies of (reverse '(1 . 2)), V25 and V26, and of a COMMAND whose tokens go on
+after a nil, V27; AutoCAD 2022 dies of a COMMAND-S whose command refuses its input: a word
+for a point of LINE, a layer that does not exist for LAYER Set, a negative radius for
+CIRCLE; and of an ObjectIdToObject given an id that no object has. Under the dialects of the
+product that dies, as under strict, the line is printed and an error is signalled; with
+--portability-warning-mode warn the program goes on. The other dialects print the line and go
+on. Under the BricsCAD dialects a LOAD that ends in a read error prints the line too, and
+signals its own error: BricsCAD V26 (macOS) then crashes when a document is opened later.
+
+*** Why it matters
+
+The user loses the session and the drawing; no handler of the program runs.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-vendor-crash-diagnostics.issue
+- clautolisp: the catalogue: probes/error-processing/results/catalogue-divergences.org
+
+** =[host-answer]= --- Functions of the program or of the system that answer differently
+
+*** Message
+
+: [host-answer] in C:DEMO: SETCFG given a path outside AppData/: nil, nothing stored on AutoCAD, the value, stored on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+VL-BB-REF of a symbol, SETCFG outside AppData/, CVUNIT of temperatures, the
+VL-REGISTRY- functions with a key without a root or a binary value, ARXLOAD and ARXUNLOAD
+that fail with a value for that case, VL-VBALOAD, VL-VBARUN, GRTEXT, VL-GET-RESOURCE,
+VL-BT, ALLOC of less than 1, (ssget "_L") when the newest entity does not show, and SSNAMEX
+of a set taken by a window, a polygon or a fence or as the implied one, and the methods
+GetBlockAttributeValue and SetBlockAttributeValue of a multileader, which work here in
+every dialect. For the others each product's dialects do as it does; clautolisp and lax
+do as AutoCAD, but for the registry and (ssget "_L"), where they do as BricsCAD. A warning under --strict too.
+
+*** Why it matters
+
+The program must accept both answers.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/deferred-error-catalogue-system.issue
+
+** =[intersectwith-order]= --- The order of the points IntersectWith returns
+
+*** Message
+
+: [intersectwith-order] in CROSSINGS: IntersectWith: AutoCAD and BricsCAD return these 2 points in different orders (measured; the reference does not say); this run follows AutoCAD. Do not rely on the order of the points.
+
+The part after the location is built from the template
+=IntersectWith: AutoCAD and BricsCAD return these ~D points in different orders (measured; the reference does not say); this run follows ~A. Do not rely on the order of the points.=, whose arguments are: the number of points, the vendor followed.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+Both products find the same points and return them in different orders. The
+BricsCAD dialects follow BricsCAD's order, the others AutoCAD's.
+
+*** Why it matters
+
+A program that takes the first point takes another one on the other product.
+The call itself is portable, only its result differs, so --strict warns and
+does not signal.
+
+*** References
+
+- clautolisp: emitted by: clautolisp/cador/source/vlax-api.lisp, the IntersectWith method
+
+** =[intersectwith-empty]= --- What IntersectWith returns when there is no point
+
+*** Message
+
+: [intersectwith-empty] in CROSSINGS: IntersectWith found no point: AutoCAD returns an empty array of doubles (vlax-variant-type 8197), as the reference says; BricsCAD an empty array of VARIANTs (8204). Test the upper bound, not the type.
+
+The part after the location is built from the template
+=IntersectWith found no point: AutoCAD returns an empty array of doubles (vlax-variant-type 8197), as the reference says; BricsCAD an empty array of VARIANTs (8204). Test the upper bound, not the type.=, whose arguments are: none.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects and --lax return BricsCAD's array, the others the
+documented one.
+
+*** Why it matters
+
+A program that recognises the empty result by its type recognises it on one
+product only. The call itself is portable, only its result differs, so --strict
+warns and does not signal.
+
+*** References
+
+- clautolisp: emitted by: clautolisp/cador/source/vlax-api.lisp, the IntersectWith method
+
 * Encoding diagnostics --- the closed =*ENC-DIAGNOSTIC-CODES*= set
 
 ** =[enc-foreign-dialect]= --- Encoding control belonging to another dialect
@@ -1044,6 +2753,11 @@ several calls later.
 
 The wording varies: this code is emitted from several call sites,
 each writing its own message. What is stable is the tag.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
 
 *** How the dialects diverge
 
@@ -1073,13 +2787,22 @@ the only sign.
 The wording varies: this code is emitted from several call sites,
 each writing its own message. What is stable is the tag.
 
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
 *** How the dialects diverge
 
 The --strict counterpart of enc-foreign-dialect: --strict reports EVERY
 encoding extension, whoever's it is, because strict means portable
 AutoLISP and portable AutoLISP has no encoding control at all. Only
---strict emits this; other dialects emit enc-foreign-dialect instead
-when the spelling is foreign to them.
+--strict emits this, and it is an error there: the encoding argument of OPEN,
+its ,ccs= suffix, the encoding argument of LOAD. Other dialects emit
+enc-foreign-dialect instead when the spelling is foreign to them. LISPSYS is
+simply absent under --strict: GETVAR gives nil, without a diagnostic, and SETVAR
+fails as for any unknown variable, so that code guarded by (getvar "LISPSYS")
+takes its portable branch.
 
 *** Why it matters
 
@@ -1099,6 +2822,11 @@ AutoLISP does not define.
 
 The wording varies: this code is emitted from several call sites,
 each writing its own message. What is stable is the tag.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil does not silence the warning.
 
 *** How the dialects diverge
 
@@ -1134,6 +2862,11 @@ no spelling that would express the request there.
 The wording varies: this code is emitted from several call sites,
 each writing its own message. What is stable is the tag.
 
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil does not silence the warning.
+
 *** How the dialects diverge
 
 The encoding name given is not one clautolisp can parse at all -- a
@@ -1163,6 +2896,11 @@ situation with a different remedy.
 
 The wording varies: this code is emitted from several call sites,
 each writing its own message. What is stable is the tag.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil does not silence the warning.
 
 *** How the dialects diverge
 
@@ -1196,6 +2934,11 @@ with no error. Two levels of silence stacked on each other.
 The wording varies: this code is emitted from several call sites,
 each writing its own message. What is stable is the tag.
 
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil does not silence the warning.
+
 *** How the dialects diverge
 
 The drawing declares the codepage its strings were authored in
@@ -1222,6 +2965,11 @@ which two codepages disagree is what makes it fixable.
 The wording varies: this code is emitted from several call sites,
 each writing its own message. What is stable is the tag.
 
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil does not silence the warning.
+
 *** How the dialects diverge
 
 A SYSCODEPAGE or DWGCODEPAGE string that clautolisp has no mapping
@@ -1246,6 +2994,11 @@ add the mapping, not to fix a typo.
 
 The wording varies: this code is emitted from several call sites,
 each writing its own message. What is stable is the tag.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil does not silence the warning.
 
 *** How the dialects diverge
 
@@ -1276,6 +3029,11 @@ fixes it.
 The wording varies: this code is emitted from several call sites,
 each writing its own message. What is stable is the tag.
 
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil does not silence the warning.
+
 *** How the dialects diverge
 
 The SECURELOAD trust model gates loading executable AutoLISP from
@@ -1284,7 +3042,7 @@ honoured and this diagnostic is emitted (warn-and-proceed); at the
 stricter setting it is refused instead. Silent under --lax.
 
 Listed in this register because it shares the bracketed-tag shape and
-the once-per-run, never-an-error discipline -- but note it is a TRUST
+the once-per-caller discipline, and is never an error -- but note it is a TRUST
 diagnostic, not a portability one: the same program on the same engine
 warns or not depending on where its files sit.
 
@@ -1307,6 +3065,11 @@ line is the whole of its output.
 
 The wording varies: this code is emitted from several call sites,
 each writing its own message. What is stable is the tag.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil does not silence the warning.
 
 *** How the dialects diverge
 

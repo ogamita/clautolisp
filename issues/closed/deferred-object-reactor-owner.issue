@@ -1,0 +1,62 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-object-reactor-owner -- an object reactor's callback gets (OWNER REACTOR ARGS), and fires for its owners only
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: object-reactor-owner
+#+DATE: 2026-12-18
+
+* State
+
+clautolisp 2.6.19 calls every callback (REACTOR ARGS), as AutoCAD does --
+except an OBJECT reactor's, which the products call (OWNER REACTOR ARGS),
+OWNER the VLA-object that changed. The runtime dispatch does not know the
+owner (cador signals :vlr-modified with the ENAME), and fires every object
+reactor for any modified entity, not only for its owners. Object reactors
+keep the old (REACTOR NAME ARGS) call until this is done.
+
+* Measured
+
+probes/sunset/probe-gui-b10-b11.lsp, GUI, 2026-12-18: an object reactor on a
+LINE, then (vla-put-color e 1) in the same Lisp call -- BricsCAD V25.2 fired
+:vlr-modified once, AutoCAD 2022 not at all (it may notify only when the
+command / Lisp call ends: to measure, with the change made by a command,
+and the callback's arguments).
+
+* To do
+
+1. Measure on AutoCAD and BricsCAD: when :vlr-modified fires, the callback's
+   three arguments, a reactor on two owners, VLR-OWNER-ADD / -REMOVE.
+2. Resolve the owner (host: ename -> VLA-object) in cador's dispatch; filter
+   by the reactor's owners; call (OWNER REACTOR ARGS).
+
+* Measured -- 2026-12-20 (probes/sunset/probe-object-reactor-{1,2,3}.lsp)
+
+GUI AutoCAD 2022 and GUI BricsCAD V25.2, the probe in three parts loaded by
+three script lines (three Lisp calls); results in
+=probes/sunset/results/object-reactor-*.txt=. Both products:
+- the callback is called (OWNER REACTOR PARAMETERS): OWNER the VLA-object
+  that changed (EQUAL to the owner given), PARAMETERS nil for :vlr-modified;
+- it fires AT ONCE, in the same Lisp call, for a VLA-PUT-COLOR, an ENTMOD and
+  a CHPROP; nothing is left pending for a later call;
+- for the reactor's owners only: changing another LINE fires nothing, until
+  VLR-OWNER-ADD makes it an owner;
+- the reactors are called in their creation order.
+They differ on a callback taking two parameters: AutoCAD drops it, BricsCAD
+calls it with the first two arguments, (OWNER REACTOR). (The 2026-12-18 "AutoCAD
+did not fire" was that: the probe's callback took two.)
+
+* Implemented -- clautolisp 2.6.21
+
+- runtime (ontology.lisp): *OBJECT-REACTOR-OWNER-RESOLVER*, installed by the
+  built-ins, finds the owner an event's ename is (a VLA-object through
+  vlax-vla-object->ename, or an ename); an object reactor without that
+  owner does not fire; the callback gets (OWNER REACTOR (rest ARGS)), cut to
+  the callback's required count under the BricsCAD dialects; dispatch in
+  creation order.
+- cador: %ENTITY-SET-GROUP -- the setter VLA-PUT-* and the editing commands
+  use -- signals the change: at once outside a command, once per entity
+  before :vlr-commandEnded inside one (CHPROP); ENTMOD did already.
+- The local run of the three parts reproduces both products' results
+  exactly. Test: object-reactors-as-measured.

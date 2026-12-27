@@ -1,0 +1,347 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: The OpenDCL wire protocol
+#+LANGUAGE: en
+
+What clautolisp and the program that shows OpenDCL dialogs, the renderer, say to
+each other. The reference is the two tables at the top of =source/wire.lisp=;
+this is version 1.
+
+* The messages in general
+
+The renderer is a separate program; clautolisp writes to its standard input and
+reads its standard output. Each message is one s-expression on one line, in the
+notation of the DCL protocol (=autolisp-dcl/source/sexp-wire.lisp=): lists,
+strings, numbers, keywords, =t= and =nil=. =nil= is also false and the empty list.
+
+Every message is checked when it is sent and when it is received: its name, which
+side may send it, and the kind of each argument. Anything else is an error.
+
+These identify things:
+
+- PROJECT is the key of a project, a string, as =dcl-Project-Load= returns it.
+- FID is the number of a shown form. clautolisp chooses it; the same form shown
+  twice has two.
+- CID is the number of a control in its form, its =:id= in the project. 0 is the
+  form itself.
+- Properties, events and functions have the names OpenDCL gives them: ="Caption"=,
+  ="Clicked"=, ="ListBox-GetTopIndex"=.
+
+* From clautolisp
+
+| Message                                | Meaning                                  |
+|----------------------------------------+------------------------------------------|
+| =(:opendcl-hello VERSION)=             | the first message                        |
+| =(:project-load PROJECT TREE)=         | here is a project                        |
+| =(:project-unload PROJECT)=            | forget it                                |
+| =(:picture-set PROJECT ID PICTURE)=    | the picture ID of PROJECT is now =(:picture ...)=, or none for =nil=; =:property-set= follows for what shows it |
+| =(:form-open FID PROJECT INDEX POSITION)= | make the form at INDEX in the =:forms= of the project, from 0, to be shown at =(X Y)=, or =nil= for no preference, but do not show it yet |
+| =(:form-show FID)=                     | show it; if it is shown, bring it to the front |
+| =(:property-set FID CID NAME VALUE)=   | give a property a value                  |
+| =(:draw FID CID DRAWINGS)=             | draw in a picture box, over what it shows |
+| =(:bye)=                               | the end                                  |
+
+TREE is the project as the reader gives it (project-file.org), except that
+properties and events are lists =(NAME VALUE)= and not pairs, and that images are
+=(:octets "...")=, in base 64. The type of the form says whether it is modal.
+
+* From the renderer
+
+| Message                              | Meaning                                    |
+|--------------------------------------+--------------------------------------------|
+| =(:opendcl-hello VERSION SHOWS)=     | the first message; SHOWS lists the types of forms and controls it can show, as in the project: =(:modal :label :text-button)= |
+| =(:event FID CID NAME ARGUMENTS)=    | an event, when nothing depends on what its handler returns |
+| =(:property-changed FID CID NAME VALUE)= | the user has changed this property: the text of a text box, the size of the form |
+| =(:form-closed FID STATUS POSITION)= | the user has closed the form: 1 for Enter, 2 for Esc; POSITION is where its upper left corner was |
+| =(:error MESSAGE)=                   | something is wrong in the renderer         |
+
+What is selected in a combo box or a list box is a property of the wire only,
+="Selection"=: the list of the indices, from 0, in order; =nil= for nothing. Both
+sides send it. =:property-set= of ="List"= leaves nothing selected; clautolisp sends
+="Selection"= after it when something is.
+
+The items of an image combo box have images: ="ItemImages"=, also of the wire only, is
+a list with =(IMAGE SELECTED-IMAGE INDENT)= for each item. An image is an index in the
+image list of the control, -1 for none. clautolisp sends it after ="List"=.
+
+A combo box of layers has their state: ="LayerStates"=, of the wire only and sent after
+="List"=, is a list with =(COLOUR OFF FROZEN)= for each item. COLOUR is a number of AutoCAD,
+or =(RED GREEN BLUE)=.
+
+A file explorer has a property of the wire only, ="Start"=, =(PATH EXTENSION)=, sent before
+=:form-show=. PATH ends in a slash when it is a folder; both may be =""=. When the form is
+closed with 1, the renderer first sends =:property-changed= with ="Files"=, the list of the
+files the user has taken, by their full names.
+
+A drawing list is a list box with two things more. ="Folder"=, of the wire only and sent
+before ="List"=, is the full name of the folder, where the renderer finds the previews. In
+="ItemData"= 0 is a folder and 1 a drawing. When the user opens a folder, the renderer
+sends =:property-changed= with ="Folder"=, then the events FolderChanged and DblClicked;
+clautolisp sends what is in it.
+
+What a list view shows is no property either. clautolisp sends, in this order:
+
+- ="Rows"=: for each row, the list of its cells, =(TEXT IMAGE)=. The renderer forgets
+  what is selected when it gets them.
+- ="Columns"=: for each, =(CAPTION JUSTIFICATION WIDTH IMAGE)=. JUSTIFICATION is 0 left,
+  1 centred, 2 right. WIDTH is =nil= for that of the caption, -1 for that of the cells.
+- ="Selection"=, as above, then ="SelectionMark"=, the row to show and to go on from,
+  -1 for none.
+
+The renderer sends ="Selection"= and ="SelectionMark"= when the user selects rows,
+="ColumnWidths"=, the width of each column, when the user changes one or when it has
+measured one, and ="ItemText"=, =(ROW TEXT)=, when the user has edited a label.
+
+A grid has "Columns" too, and these:
+
+- ="Rows"=: for each row, the list of its cells, one for each column. A cell is its text,
+  or =(TEXT STYLE [IMAGE [CHECKED [OTHER [LAYER]]]])=: STYLE is the one to use, that of the cell
+  or of its column; IMAGE is an index in the image list, -1 for none, or the number of
+  the colour or of the lineweight for the styles that show one. CHECKED is for the styles
+  1, 2 and 3, and OTHER, the image of the checked cell, for 3. LAYER is for the style 27,
+  the layers: =(COLOUR OFF FROZEN)=, as in ="LayerStates"=. clautolisp sends the rows
+  before the columns.
+- ="Cells"=: a list of =(ROW COLUMN CELL)=, the only ones to change.
+- ="CurrentCell"=: =(ROW COLUMN)=; COLUMN is -1 for the whole row, ROW is -1 for none.
+
+The renderer sends ="CurrentCell"= and ="ColumnWidths"=, ="CellText"=,
+=(ROW COLUMN TEXT)=, ="CellChecked"=, =(ROW COLUMN CHECKED)=, and ="CellColor"=,
+=(ROW COLUMN TEXT IMAGE)=, for a colour chosen in the dialog of the styles 30 and 31: IMAGE
+is its number, -1 for a true colour, whose text is ="R,G,B"=. It asks for the choices
+of a cell with a list, with =:cell-items=, when the user opens it.
+
+A tree begins empty when its form is opened. clautolisp then sends ="Changes"=, not a
+state but a list of what was done to it, to be done in this order. An item is a number
+that no other one has; 0 is none.
+
+| Change                                      | What it does                    |
+|---------------------------------------------+---------------------------------|
+| =(:add ITEM PARENT BEFORE TEXT IMAGE SELECTED OPEN)= | puts ITEM in PARENT, 0 for the top, at the end when BEFORE is 0; the images are those of an item as usual, selected, and open |
+| =(:remove ITEM)=, =(:clear)=                | with what is under it; all      |
+| =(:label ITEM TEXT)=, =(:images ITEM IMAGE SELECTED OPEN)= |                  |
+| =(:open ITEM OPEN)=                         | opens it, or closes it for =nil= |
+| =(:select ITEM)=                            | selects it and shows it         |
+| =(:order ITEM (ITEM...))=                   | the new order of all those in it |
+| =(:show ITEM)=, =(:top ITEM)=               | scrolls, to have it at the top for the latter |
+
+An item closes when it has nothing in it any more. The renderer sends
+="SelectedItem"=, ="ItemOpen"=, =(ITEM OPEN)=, and ="EditedLabel"=, =(ITEM TEXT)=, before
+the event. The arguments of the events of a tree are not those of the handler:
+=(ITEM)=, and =(TEXT ITEM)= for EndLabelEdit; clautolisp finds the text and the key.
+
+DRAWINGS is a list of these. C is a colour, a number of OpenDCL or =(R G B)=; X and Y
+are in pixels from the upper left corner of the box.
+
+| Drawing                                     | What it is                      |
+|---------------------------------------------+---------------------------------|
+| =(:line X1 Y1 X2 Y2 C)=                     |                                 |
+| =(:point X Y C)=                            | one pixel                       |
+| =(:arc X Y RADIUS SX SY EX EY C)=           | centre, then towards the start and the end |
+| =(:circle X Y WIDTH HEIGHT C)=              | an ellipse                      |
+| =(:rect X Y WIDTH HEIGHT C)=, =:solid-rect= | its edge; filled                |
+| =(:hatch X Y WIDTH HEIGHT C PATTERN)=       | 0 to 5, the patterns of Windows |
+| =(:edge X Y WIDTH HEIGHT KIND)=             | 1 to 8, see the user manual     |
+| =(:focus-rect X Y WIDTH HEIGHT)=            | dotted                          |
+| =(:text X Y C BACK TEXT PLACE DISABLED)=    | BACK is =nil= for white; PLACE says which point of the text is at X Y: ="TL"=, ="TC"=, ="TR"=, ="BL"=, ="BC"=, ="BR"= |
+| =(:wrapped-text X Y WIDTH C BACK TEXT SIDE)= | SIDE is ="L"=, ="C"= or ="R"=  |
+| =(:picture X Y ID ENABLED MASKED)=          | a picture of the project        |
+| =(:refresh)=                                | paint the box again: what was drawn goes |
+| =(:store)=                                  | keep what is drawn              |
+
+The renderer sends the event Paint each time the box has been painted again.
+clautolisp sends no drawing while the box cannot be seen.
+
+A slide view takes =:line=, =:solid-rect= and these. They stay until the slide, the size
+or the background changes, and can come before =:form-show=.
+
+| =(:slide X Y WIDTH HEIGHT FILE NAME)=       | the slide in FILE, called NAME when it is a library |
+| =(:highlight C)=                            | a border of this colour, none without C |
+
+A drawing preview takes =:highlight= only. Its ="DwgName"=, of the wire only, is the
+full name of the file, empty for none; a new one removes the highlight.
+
+A block view takes =:highlight= only. These properties are of the wire only:
+
+- ="Scene"=: what to show, =(CENTRE SIZE STEP ITEMS)=, or =nil=. CENTRE and SIZE are the
+  three coordinates of the middle and of the extents. The points in ITEMS are integers,
+  three for each point in a row: multiply them by STEP and add CENTRE. A colour is a
+  number of 1 to 255 or =(RED GREEN BLUE)=; 7 is black on a light background.
+  - =(:line COLOUR X Y Z...)=: a chain of points; a single one is a point;
+  - =(:fill COLOUR (X Y Z...)...)=: an area between these boundaries;
+  - =(:face COLOUR HIDDEN X Y Z...)=: a face; bit N of HIDDEN hides its edge N;
+  - =(:text COLOUR TEXT X Y Z ALONG... UP...)=: ALONG and UP are the vectors, three numbers
+    each, of the length and the height of the text.
+- ="View"=: =(X Y Z ZOOM TO-SCALE NEW)=, from where it is seen. X, Y and Z are the
+  direction to the eye; ZOOM is 0 for all of it, what enlarges it, or the units in a pixel
+  when TO-SCALE is true. NEW removes the highlight. A new Scene alone leaves the view as
+  the user has turned it.
+
+A block list has the properties of a list view, with one column, and ="BlockScenes"=: a list
+of scenes, or =nil= for those without a picture. The IMAGE of a row is an index in it.
+
+ARGUMENTS are those OpenDCL gives the handler, in their order. The renderer sends
+only the events the project names a handler for.
+
+What the user drags and drops has these events:
+
+- =DragnDropBegin ()=, a request: 0 refuses, 1, 2 or 4 allows only that, as below;
+- =DragOverFromControl (SOURCE-FID SOURCE-CID PLACE)=, a request: 0 refuses, 1 copies,
+  2 moves, 4 links;
+- =DragnDropFromControl (SOURCE-FID SOURCE-CID PLACE)=: a request for a tree, where -1
+  asks for what is done without a handler;
+- =DragnDropFromOther (PLACE)=.
+
+PLACE is =(X Y)=, in pixels of the control, or for a tree the number of an item, 0 for none.
+Two more are of the wire only, and sent without a handler:
+
+- =Dropped (WHERE TEXT ITEMS MOVE)=: the user drops TEXT on a list box, a list view or a
+  tree that has no handler for it. WHERE is the row before which it goes, or the item under
+  which it goes. ITEMS are the rows, or the item, it comes from when they are of the same
+  control, =nil= otherwise. MOVE is true when they must go from there.
+- =Taken (ITEMS)=: these rows, or this item, were moved to another control.
+
+A renderer that only knows DCL says nothing when it starts. clautolisp must
+therefore not wait for =:opendcl-hello= without a limit of time, which
+=wire-greet-renderer= takes as =:limit=, in seconds.
+
+* The life of a form
+
+clautolisp holds the values of all the properties: they exist before a form is
+shown and after it is closed. The renderer therefore says at once what the user
+changes, with =:property-changed=, before the event that goes with it, and
+clautolisp never has to ask.
+
+1. =:form-open=. The renderer makes the form with the values of the project, but
+   does not show it. A =:form-open= follows for each of its tab pages: they are
+   forms of the project whose =:parent= is the =:id= of the form, and which mostly
+   have that =:id= themselves, hence INDEX. They have a FID of their own, since the
+   numbers of their controls are not different from those of the form. The other messages about the life of the form name the form only, and
+   the pages follow it.
+2. =:property-set=, for each property a program has changed, and for those the
+   handler of Initialize changes. clautolisp calls that handler itself, and the
+   renderer does not send the event.
+3. =:form-show=.
+4. Events and changes, in the order they happen.
+5. When the user closes the form, the renderer asks what the handler of
+   CancelClose returns, if there is one, and gives up when it is true. Otherwise
+   it sends Ok or Cancel, then =:form-closed=, and forgets the form.
+   When clautolisp closes it, with the request =:form-close=, the renderer
+   forgets the form and answers where it was; it sends none of these.
+   In both cases clautolisp calls the handler of Close; the renderer does not send
+   that event either.
+
+If the user closes a form while =:form-close= is on its way, the renderer answers
+=:no-such-form=. The handlers of Ok and Cancel are always in that case, since
+=:form-closed= follows these events at once: the status that =dcl-Form-Close= gives
+there replaces that of =:form-closed=.
+
+* Requests and answers
+
+Each side can ask the other something:
+
+#+begin_example
+(:request 17 :form-close 1 5)
+(:reply 17 (:ok (100 200)))
+(:reply 17 (:error :no-such-form "Form 1 is closed."))
+#+end_example
+
+The number is chosen by the side that asks, and each side has its own sequence.
+Every request gets exactly one answer.
+
+| Request                             | Asked by   | Answer                        |
+|-------------------------------------+------------+-------------------------------|
+| =:form-close FID STATUS=            | clautolisp | where the form was, =(X Y)=   |
+| =:call FID CID FUNCTION ARGUMENTS=  | clautolisp | what the function returns     |
+| =:ask FUNCTION ARGUMENTS=           | clautolisp | the same, for what is asked of the user or of the screen and not of a form |
+| =:event FID CID NAME ARGUMENTS=     | renderer   | what the handler returns      |
+| =:cell-items FID CID ROW COLUMN=    | renderer   | the choices of a cell of a grid, a list of =(TEXT VALUE [LAYER])= |
+
+=:call= is for the functions that ask what clautolisp cannot know:
+=(:request 18 :call 1 3 "ListBox-GetTopIndex" nil)=. These are, for a list box,
+GetTopIndex, SetTopIndex, GetFocusIndex, SetFocusIndex, GetAnchorIndex,
+SetAnchorIndex and HitPointTest; for a combo box, GetTopIndex, SetTopIndex,
+GetDroppedWidth, SetDroppedWidth, GetEditSel, SetEditSel and ClearEdit (the same for
+an image combo box, with ="ImageComboBox-"=); for a picture box, GetTextExtent and
+LoadPictureFile, which gets the full name of the file; for a slide view, Load, which gets
+the file and the name of the slide, empty when it is not a library, and Clear; for a hatch
+pattern, SetPattern, =(SOLID LINES)=, where each of LINES is
+=(ANGLE X Y ALONG BESIDE DASH...)=: the direction in degrees, a point, the offset of the
+next line along it and beside it, then dashes, gaps (negative) and points (0), in pixels
+for a HatchScale of 1; for a list view,
+GetColumnWidth, CalcColumnWidth, HitPointTest, StartLabelEdit, CancelLabelEdit and
+Arrange; for a block list, Arrange; for a page, all
+its functions but GoHome and GoSearch; for an animation, all of them, Play with its three
+numbers; for a file explorer, all of them; for a block view, Zoom, =(FACTOR)=; for a grid, GetColumnWidth, CalcColumnWidth, HitPointTest, StartCellEdit and
+CancelCellEdit; for a tree, GetFirstVisibleItem, GetVisibleCount, StartLabelEdit and
+CancelLabelEdit; for a progress bar, Reset (the time it estimates begins now) and SetPos; for a calendar, all its functions, where a date is =(YEAR MONTH DAY)=; for
+an option list, GetTopIndex, SetTopIndex and SetButtonEnabled; for a tab strip,
+GetControlArea, GetCurSel, GetRowCount, SetCurSel, ShowTab and HideTab. The last two return
+the tab that has become current, -1 for none, or =nil= when it is the same as before.
+The renderer sends no Changed for these three: clautolisp calls the handler. For any
+form, whose CID is 0: Form-Center, Form-Resize, Form-Hide, Form-Enable, Form-IsEnabled,
+Form-IsVisible, Form-RecalcLayout and Form-StartTimer; for any form or control:
+Control-GetPos, SetPos, GetHWND, Redraw, SetFocus, ShowToolTip and ZOrder. Those that
+move or resize something send =:property-changed= for what has changed, but no Size.
+="Fonts"=,
+with CID 0, is not a function of OpenDCL: the names of the fonts. The others,
+such as ListBox-AddString, act on the items or on what is selected: clautolisp works
+out the result and sends it with =:property-set=, once for all the calls since it
+last waited for the renderer.
+
+=:ask= needs no form. The answer to a dialog comes once the user has closed it; the
+renderer goes on with the other messages meanwhile. The functions are:
+
+- ="MessageBox"=, =(TITLE TEXT BUTTONS DEFAULT ICON HELP)=: BUTTONS are the numbers of the
+  buttons, as =dcl-MessageBox= returns them, DEFAULT the index of the one Enter
+  presses, ICON 0 none, 1 warning, 2 information, 3 question, 4 error. The answer is
+  the number of the button; 2, Cancel, or the only one, for Esc.
+- ="SelectFiles"=, =(FILTER TITLE START)=, FILTER as the property of this name: the
+  list of the files.
+- ="SelectFolder"=, =(TITLE START)=: the folder.
+- ="SelectItem"=, =(TITLE ITEMS INDEX)=, where each item is a list of texts, and INDEX the
+  one selected first, -1 for none: the index of the one chosen.
+- ="OpenURL"=, =(URL)=: whether a program could be opened for it.
+- ="GetScreenSize"= and ="GetMouseCoords"=: =(X Y)=. ="GetFocus"=: =(FID CID)=, or =nil=.
+- ="GetFreeSpace"=, =(PATH)=: the octets free on this disk.
+- ="GetColor"=, =(COLOUR)=, a number as in a property: red + 256 green + 65536 blue.
+
+An empty title is that of the renderer. What the user cancels is =nil=.
+
+=:event= is a request for the events whose handler returns something OpenDCL
+uses. There are six: CancelClose, SelChanging, DragnDropBegin,
+DragOverFromControl, DragnDropToAutoCAD and GetDayState. All the others are
+plain messages, but BeginLabelEdit of a grid: the renderer opens the editor once
+the handler has returned, since it may change the cell; and ItemExpanding of a tree,
+which opens or closes the item after it, since it may fill it.
+
+** While waiting
+
+A side that waits for an answer must go on answering requests, because the other
+one may need it first: the handler of CancelClose can read a property before it
+returns. clautolisp keeps the other messages, events among them, and deals with
+them afterwards in the order they came.
+
+** Codes of refusal
+
+A refusal has a code and a message for the user. clautolisp answers with
+=:failed= (the function that computes the answer signalled an error), =:aborted=
+(it was left before it answered), =:bad-value= (the answer cannot be written) and
+=:unsupported=. A renderer uses the same ones, and =:no-such-form=,
+=:no-such-control= and =:no-such-property=.
+
+* In Lisp
+
+#+begin_src lisp
+(let ((channel (make-wire-channel input output
+                                  :answer-function (lambda (name &rest arguments) ...))))
+  (wire-greet-renderer channel)            ; => (:modal :label ...)
+  (wire-send channel '(:form-open 1 "Demo" 0 nil))
+  (wire-send channel '(:form-show 1))
+  (wire-request channel :form-close 1 5)   ; => (100 200)
+  (wire-next-message channel))             ; => (:event ...), or :eof
+#+end_src
+
+What goes wrong signals =opendcl-wire-error=, with a code: that of the refusal, or
+=:closed= (the renderer has ended), =:bad-message=, =:silent= (no first word in
+time) or =:version=. A channel has a
+=:side=, =:runtime= by default; =:renderer= makes the other end, for a renderer
+written in Lisp or for tests.

@@ -1,0 +1,26 @@
+diametric strlen 9
+diametric list (92 85 43 50 50 48 53 52 48)
+diametric prin1 "\U+220540"
+diametric princ \U+220540
+diametric first 92 "\\"
+diametric textstring "Ø40"
+angular strlen 9
+angular list (57 48 92 85 43 48 48 66 48)
+angular prin1 "90\U+00B0"
+angular princ 90\U+00B0
+angular first 57 "9"
+angular textstring "90\U+00B0"
+tolerance strlen 6
+tolerance list (54 48 177 48 44 49)
+tolerance prin1 "60±0,1"
+tolerance princ 60±0,1
+tolerance first 54 "6"
+tolerance textstring "60±0,1"
+chr 176 "°"
+chr 177 "±"
+chr 216 "Ø"
+chr 248 "ø"
+chr 8709 "\005"
+chr 1046 "\026"
+literal "\U+2205" 7 (92 85 43 50 50 48 53) "\U+00B0" (92 85 43 48 48 66 48)
+DONE

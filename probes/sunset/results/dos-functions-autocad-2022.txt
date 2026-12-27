@@ -1,0 +1,154 @@
+? (DOS_ACITORGB 1)
+= ERROR no function definition: DOS_ACITORGB
+? (DOS_ACITORGB 8)
+= ERROR no function definition: DOS_ACITORGB
+? (DOS_ACITORGB 256)
+= ERROR no function definition: DOS_ACITORGB
+? (DOS_ACITORGB 0)
+= ERROR no function definition: DOS_ACITORGB
+? (DOS_ACITORGB 300)
+= ERROR no function definition: DOS_ACITORGB
+? (DOS_RGBTOACI (QUOTE (255 0 0)))
+= ERROR no function definition: DOS_RGBTOACI
+? (DOS_RGBTOACI 0 255 0)
+= ERROR no function definition: DOS_RGBTOACI
+? (DOS_RGBTOACI 100 150 200)
+= ERROR no function definition: DOS_RGBTOACI
+? (DOS_RGBTOHLS 255 0 0)
+= ERROR no function definition: DOS_RGBTOHLS
+? (DOS_RGBTOHLS (QUOTE (255 0 0)))
+= ERROR no function definition: DOS_RGBTOHLS
+? (DOS_RGBTOHLS 0 255 0)
+= ERROR no function definition: DOS_RGBTOHLS
+? (DOS_RGBTOHLS 0 0 255)
+= ERROR no function definition: DOS_RGBTOHLS
+? (DOS_RGBTOHLS 100 150 200)
+= ERROR no function definition: DOS_RGBTOHLS
+? (DOS_RGBTOHLS 128 128 128)
+= ERROR no function definition: DOS_RGBTOHLS
+? (DOS_RGBTOHLS 255 255 255)
+= ERROR no function definition: DOS_RGBTOHLS
+? (DOS_RGBTOHLS 10 20 5)
+= ERROR no function definition: DOS_RGBTOHLS
+? (DOS_RGBTOHLS 200 30 90)
+= ERROR no function definition: DOS_RGBTOHLS
+? (DOS_HLSTORGB 0 120 240)
+= ERROR no function definition: DOS_HLSTORGB
+? (DOS_HLSTORGB 140 141 115)
+= ERROR no function definition: DOS_HLSTORGB
+? (DOS_HLSTORGB 80 120 240)
+= ERROR no function definition: DOS_HLSTORGB
+? (DOS_HLSTORGB 160 120 240)
+= ERROR no function definition: DOS_HLSTORGB
+? (DOS_HLSTORGB 40 60 120)
+= ERROR no function definition: DOS_HLSTORGB
+? (DOS_HLSTORGB 200 200 200)
+= ERROR no function definition: DOS_HLSTORGB
+? (DOS_HLSTORGB 0 0 0)
+= ERROR no function definition: DOS_HLSTORGB
+? (DOS_HLSTORGB 10 240 0)
+= ERROR no function definition: DOS_HLSTORGB
+? (DOS_STRTOKENS "a,b;c" ",;")
+= ERROR no function definition: DOS_STRTOKENS
+? (DOS_STRTOKENS "a,,b," ",")
+= ERROR no function definition: DOS_STRTOKENS
+? (DOS_STRTOKENS "a,,b," "," T)
+= ERROR no function definition: DOS_STRTOKENS
+? (DOS_STRTOKENS "abc" ",")
+= ERROR no function definition: DOS_STRTOKENS
+? (DOS_STRTOKENS "" ",")
+= ERROR no function definition: DOS_STRTOKENS
+? (DOS_STRTOKENS "a b" "")
+= ERROR no function definition: DOS_STRTOKENS
+? (DOS_STRTRIM "  a b \t\n")
+= ERROR no function definition: DOS_STRTRIM
+? (DOS_STRTRIM "xxaxbyx" "xy")
+= ERROR no function definition: DOS_STRTRIM
+? (DOS_STRTRIM "abc" "")
+= ERROR no function definition: DOS_STRTRIM
+? (DOS_STRTRIM "   ")
+= ERROR no function definition: DOS_STRTRIM
+? (DOS_STRTRIMLEFT "  a b  ")
+= ERROR no function definition: DOS_STRTRIMLEFT
+? (DOS_STRTRIMLEFT "xxaxb" "x")
+= ERROR no function definition: DOS_STRTRIMLEFT
+? (DOS_STRTRIMRIGHT "  a b  ")
+= ERROR no function definition: DOS_STRTRIMRIGHT
+? (DOS_STRTRIMRIGHT "xxaxb" "b")
+= ERROR no function definition: DOS_STRTRIMRIGHT
+? (STRLEN (DOS_GUIDGEN))
+= ERROR no function definition: DOS_GUIDGEN
+? (WCMATCH (DOS_GUIDGEN) "????????-????-????-????-????????????")
+= ERROR no function definition: DOS_GUIDGEN
+? (DOS_MKDIR (STRCAT XD "sub/deep"))
+= ERROR no function definition: DOS_MKDIR
+? (VL-FILE-DIRECTORY-P (STRCAT XD "sub/deep"))
+= nil
+? (DOS_MKDIR (STRCAT XD "sub"))
+= ERROR no function definition: DOS_MKDIR
+? (DOS_DIRP XD)
+= ERROR no function definition: DOS_DIRP
+? (DOS_DIRP (STRCAT XD "sub"))
+= ERROR no function definition: DOS_DIRP
+? (DOS_DIRP (STRCAT XD "none"))
+= ERROR no function definition: DOS_DIRP
+? (PROGN (PUT "b.txt" "b\n") (PUT "a.txt" "aa\n") (PUT "c.dat" "c\n") (PUT "sub/d.txt" "d\n") (PUT "sub/deep/e.txt" "e\n"))
+= ERROR type d'argument incorrect: FILE nil
+? (DOS_DIRP (STRCAT XD "a.txt"))
+= ERROR no function definition: DOS_DIRP
+? (DOS_DIR (STRCAT XD "*.txt"))
+= ERROR no function definition: DOS_DIR
+? (DOS_DIR (STRCAT XD "*.txt") 0)
+= ERROR no function definition: DOS_DIR
+? (DOS_DIR (STRCAT XD "*.txt") 1)
+= ERROR no function definition: DOS_DIR
+? (DOS_DIR (STRCAT XD "*.txt") 4)
+= ERROR no function definition: DOS_DIR
+? (DOS_DIR (STRCAT XD "*"))
+= ERROR no function definition: DOS_DIR
+? (DOS_DIR XD)
+= ERROR no function definition: DOS_DIR
+? (DOS_DIR (STRCAT XD "none*"))
+= ERROR no function definition: DOS_DIR
+? (DOS_DIRTREE XD)
+= ERROR no function definition: DOS_DIRTREE
+? (DOS_DIRTREE (STRCAT XD "sub"))
+= ERROR no function definition: DOS_DIRTREE
+? (DOS_DIRTREE (STRCAT XD "none"))
+= ERROR no function definition: DOS_DIRTREE
+? (DOS_COPY (STRCAT XD "a.txt") (STRCAT XD "z.txt"))
+= ERROR no function definition: DOS_COPY
+? (TXT "z.txt")
+= NONE
+? (DOS_COPY (STRCAT XD "b.txt") (STRCAT XD "z.txt"))
+= ERROR no function definition: DOS_COPY
+? (TXT "z.txt")
+= NONE
+? (DOS_COPY (STRCAT XD "*.txt") (STRCAT XD "sub/"))
+= ERROR no function definition: DOS_COPY
+? (VL-SORT (VL-DIRECTORY-FILES (STRCAT XD "sub") nil 1) (QUOTE <))
+= nil
+? (DOS_COPY (STRCAT XD "a.txt") (STRCAT XD "sub/deep"))
+= ERROR no function definition: DOS_COPY
+? (VL-SORT (VL-DIRECTORY-FILES (STRCAT XD "sub/deep") nil 1) (QUOTE <))
+= nil
+? (DOS_COPY (STRCAT XD "none.txt") (STRCAT XD "y.txt"))
+= ERROR no function definition: DOS_COPY
+? (MAPCAR (QUOTE TYPE) (DOS_FILEEX (STRCAT XD "a.txt")))
+= ERROR no function definition: DOS_FILEEX
+? (LIST (CAR (DOS_FILEEX (STRCAT XD "a.txt"))) (CADR (DOS_FILEEX (STRCAT XD "a.txt"))) (CADDR (DOS_FILEEX (STRCAT XD "a.txt"))))
+= ERROR no function definition: DOS_FILEEX
+? (CDDDR (DOS_FILEEX (STRCAT XD "a.txt")))
+= ERROR no function definition: DOS_FILEEX
+? (DOS_FILEEX (STRCAT XD "sub"))
+= ERROR no function definition: DOS_FILEEX
+? (DOS_FILEEX (STRCAT XD "none.txt"))
+= ERROR no function definition: DOS_FILEEX
+? (PROGN (VL-FILE-DELETE (STRCAT XD "sub/a.txt")) (VL-FILE-DELETE (STRCAT XD "sub/b.txt")) (DOS_DELTREE (STRCAT XD "sub/deep")))
+= ERROR no function definition: DOS_DELTREE
+? (VL-FILE-DIRECTORY-P (STRCAT XD "sub/deep"))
+= nil
+? (DOS_DELTREE (STRCAT XD "none"))
+= ERROR no function definition: DOS_DELTREE
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

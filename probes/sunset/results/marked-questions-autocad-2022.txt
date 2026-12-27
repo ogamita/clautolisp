@@ -1,0 +1,140 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+(REM) => 0
+(REM 5) => 5
+(REM 5.5) => 5.5
+(REM -7) => -7
+(REM 5 0) => ERR division par zéro
+(GCD) => ERR nombre d'arguments insuffisants
+(GCD 6) => ERR nombre d'arguments insuffisants
+(LCM 6) => ERR no function definition: LCM
+(MAX) => 0
+(MIN) => 0
+(MAX 3) => 3
+(+) => 0
+(-) => 0
+(*) => 0
+(/) => 0
+(- 3) => -3
+(/ 3) => 3
+(/ 3.0) => 3.0
+(* 3) => 3
+(LOGAND) => 0
+(LOGIOR) => 0
+(LSH 1 31) => -2147483648
+(LSH 1 32) => 1
+(LSH -1 -1) => 2147483647
+(ATOI "2147483647") => 2147483647
+(ATOI "2147483648") => 2147483647
+(ATOI "4294967296") => 2147483647
+(ATOI "99999999999999999999") => 2147483647
+(ATOI "-99999999999999999999") => -2147483647
+(ATOI "-2147483649") => -2147483647
+(ATOI " 12x") => 12
+(ATOI "+5") => 5
+(ATOI "") => 0
+(ATOI "0x10") => 0
+(RTOS 1.2e+15 2 2) => "1200000000000000"
+(RTOS 1.0e+15 2 6) => "1000000000000000"
+(RTOS 2.0e+15 2 2) => "2000000000000000"
+(RTOS 5.0e+15 2 2) => "5000000000000000"
+(RTOS 9.0e+15 2 2) => "9000000000000000"
+(RTOS 1.0e+16 2 2) => "1.00E+16"
+(RTOS 1.0e+16 2 2) => "1.00E+16"
+(RTOS 1.2e+16 2 0) => "1E+16"
+(RTOS 5.0e+16 2 2) => "5.00E+16"
+(RTOS 1.0e+17 2 2) => "1.00E+17"
+(RTOS 9.0e+17 2 2) => "9.00E+17"
+(RTOS 1.0e+18 2 2) => "1.00E+18"
+(RTOS 1.0e+19 2 2) => "1.00E+19"
+(RTOS 1.0e+20 2 2) => "1.00E+20"
+(RTOS 1.0e+16 3 2) => "1.00E+16"
+(RTOS 1.0e+16 4 2) => "1.00E+16"
+(RTOS 1.0e+16 5 2) => "1.00E+16"
+(RTOS -1.0e+16 2 2) => "-1.00E+16"
+(ACAD_STRLSORT (QUOTE ("a" "B" "A" "b" "_" "-" "1" "10" "2" "~" "[" "Z" "z" "!" "," ";" "(" "$" "%" "&" "+" "=" "<" "@" "#" "*" "'" "`" "{" "|" "}" "\\" "/" ":" "?" "." " " "]" "^" ")" ">" "\""))) => ("'" "-" " " "!" "\"" "#" "$" "%" "&" "(" ")" "*" "," "." "/" ":" ";" "?" "@" "[" "\\" "]" "^" "_" "`" "{" "|" "}" "~" "+" "<" "=" ">" "1" "10" "2" "a" "A" "b" "B" "z" "Z")
+(ACAD_STRLSORT (QUOTE ("co-op" "coop" "co_op" "co op" "CO-OP" "Coop" "co.op" "co-ops" "cop"))) => ("co-op" "CO-OP" "co-ops" "co op" "co.op" "co_op" "coop" "Coop" "cop")
+(ACAD_STRLSORT (QUOTE ("e" "é" "E" "É" "è" "ê" "ë" "f" "ea" "éa" "eb" "z"))) => ("e" "E" "é" "É" "è" "ê" "ë" "ea" "éa" "eb" "f" "z")
+(ACAD_STRLSORT (QUOTE ("a" "à" "á" "â" "ã" "ä" "å" "æ" "ae" "af" "b"))) => ("a" "á" "à" "â" "ä" "ã" "å" "ae" "æ" "af" "b")
+(ACAD_STRLSORT (QUOTE ("n" "ñ" "o" "ø" "œ" "oe" "of" "p" "s" "ß" "ss" "st" "u" "ü" "v" "y" "ÿ" "z" "c" "ç" "d"))) => ("c" "ç" "d" "n" "ñ" "o" "ø" "oe" "œ" "of" "p" "s" "ß" "ss" "st" "u" "ü" "v" "y" "ÿ" "z")
+(ACAD_STRLSORT (QUOTE ("a1" "a10" "a2" "A1" "a-1" "a 1" "a_1" "a.1"))) => ("a-1" "a 1" "a.1" "a_1" "a1" "A1" "a10" "a2")
+(TEXTBOX (QUOTE ((1 . "ABC") (40 . 1.0) (51 . 0.0)))) => ((-0.00204638 -0.0170532 0.0) (2.81719 1.01705 0.0))
+(TEXTBOX (QUOTE ((1 . "ABC") (40 . 1.0) (51 . 0.5)))) => ((-0.0113626 -0.0170532 0.0) (3.37281 1.01705 0.0))
+(TEXTBOX (QUOTE ((1 . "ABC") (40 . 1.0) (51 . -0.5)))) => ((-0.557665 -0.0170532 0.0) (2.82651 1.01705 0.0))
+(TEXTBOX (QUOTE ((1 . "ABC") (40 . 1.0) (51 . 0.25)))) => ((-0.00640078 -0.0170532 0.0) (3.07689 1.01705 0.0))
+(TEXTBOX (QUOTE ((1 . "gjg") (40 . 1.0)))) => ((0.0450205 -0.293997 0.0) (1.7708 1.0 0.0))
+(TEXTBOX (QUOTE ((1 . "gjg") (40 . 1.0) (51 . 0.5)))) => ((-0.115591 -0.293997 0.0) (2.31711 1.0 0.0))
+(TEXTBOX (QUOTE ((1 . "gjg") (40 . 1.0) (51 . -0.5)))) => ((-0.501282 -0.293997 0.0) (1.93142 1.0 0.0))
+(TEXTBOX (QUOTE ((1 . "ABC") (40 . 1.0) (50 . 1.0) (72 . 1) (73 . 2) (11 5.0 5.0 0.0)))) => ((-0.00204638 -0.0170532 0.0) (2.81719 1.01705 0.0))
+(TEXTBOX (QUOTE ((1 . "ABC")))) => ((-0.00511596 -0.042633 0.0) (7.04297 2.54263 0.0))
+(TEXTBOX (QUOTE ((40 . 1.0)))) => nil
+(GETVAR "QNEWTEMPLATE") => nil
+(TYPE (GETVAR "TEMPLATEPATH")) => nil
+(VL-ENABLE-USER-CANCEL T) => ERR no function definition: VL-ENABLE-USER-CANCEL
+(VL-ENABLE-USER-CANCEL nil) => ERR no function definition: VL-ENABLE-USER-CANCEL
+(LAST (VL-FILE-SYSTIME OKW-RESULT-FILE)) => 11
+(LENGTH (VL-FILE-SYSTIME OKW-RESULT-FILE)) => 8
+errno after (CAR 5) 0
+errno after (STRCAT 1) 0
+errno after (/ 1 0) 0
+errno after (NTH -1 (QUOTE (1))) 0
+errno after (MQ-NO-SUCH-FUNCTION) 0
+errno after (ENTGET 5) 0
+errno after (SQRT -1.0) 0
+errno after (OPEN "/no/such/dir/x" "r") 0
+errno after (FINDFILE "nosuchfile.xyz") 0
+errno after (TBLSEARCH "NOTABLE" "x") 19
+errno after (GETVAR "NOSUCHVAR") 0
+errno after (SETVAR "OSMODE" "x") 87
+errno after (SSNAME nil 0) 0
+errno after (ATOI nil) 0
+errno after (ENTDEL nil) 0
+errno after (HANDENT "FFFFFF") 13
+errno after (ENTMOD (QUOTE ((0 . "LINE")))) 47
+errno after (ENTMAKE (QUOTE ((0 . "NOSUCH")))) 36
+errno after (SSGET "_X" (QUOTE ((0 . 5)))) 0
+setvar AUPREC 32767 ERR reads 0
+setvar AUPREC 32768 ERR reads 0
+setvar AUPREC 65536 ERR reads 0
+setvar AUPREC 70000 ERR reads 0
+setvar LUPREC 32767 ERR reads 4
+setvar LUPREC 32768 ERR reads 4
+setvar LUPREC 65536 ERR reads 4
+setvar LUPREC 70000 ERR reads 4
+setvar SPLINESEGS 32767 32767 reads 32767
+setvar SPLINESEGS 32768 ERR reads 8
+setvar SPLINESEGS 65536 ERR reads 8
+setvar SPLINESEGS 70000 ERR reads 8
+setvar MAXACTVP 32767 ERR reads 64
+setvar MAXACTVP 32768 ERR reads 64
+setvar MAXACTVP 65536 ERR reads 64
+setvar MAXACTVP 70000 ERR reads 64
+setvar TREEDEPTH 32767 32767 reads 32767
+setvar TREEDEPTH 32768 ERR reads 3020
+setvar TREEDEPTH 65536 ERR reads 3020
+setvar TREEDEPTH 70000 ERR reads 3020
+setvar SURFTAB1 32767 ERR reads 6
+setvar SURFTAB1 32768 ERR reads 6
+setvar SURFTAB1 65536 ERR reads 6
+setvar SURFTAB1 70000 ERR reads 6
+setvar PDMODE 32767 ERR reads 0
+setvar PDMODE 32768 ERR reads 0
+setvar PDMODE 65536 ERR reads 0
+setvar PDMODE 70000 ERR reads 0
+setvar DIMADEC 32767 ERR reads 0
+setvar DIMADEC 32768 ERR reads 0
+setvar DIMADEC 65536 ERR reads 0
+setvar DIMADEC 70000 ERR reads 0
+setvar SKPOLY 32767 ERR reads 0
+setvar SKPOLY 32768 ERR reads 0
+setvar SKPOLY 65536 ERR reads 0
+setvar SKPOLY 70000 ERR reads 0
+setvar ISOLINES 32767 ERR reads 4
+setvar ISOLINES 32768 ERR reads 4
+setvar ISOLINES 65536 ERR reads 4
+setvar ISOLINES 70000 ERR reads 4
+setvar FACETRATIO 32767 ERR reads 0
+setvar FACETRATIO 32768 ERR reads 0
+setvar FACETRATIO 65536 ERR reads 0
+setvar FACETRATIO 70000 ERR reads 0
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

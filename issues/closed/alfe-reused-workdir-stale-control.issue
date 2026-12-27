@@ -1,0 +1,36 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: alfe-reused-workdir-stale-control -- a run in a work directory used before stops the CAD at once
+#+STATUS: DONE
+#+PRIORITY: P1
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: alfe-stale-control-file
+
+Found 2026-12-22 on pfenny with alfe 2.6.35, running cadaptor's suites through
+autolisp-test, which gives alfe the same --workdir at each run
+(tests/.autolisp-workdir/GROUP-CAD/alfe).
+
+* Symptom
+
+  alfe[warn]: backend BRICSCAD: READY timeout after 60.08 s; last status = "STOPPED"
+  alfe: alfe BRICSCAD backend error (phase BOOTSTRAP): BricsCAD did not reach
+  READY within 60 s (last status: "STOPPED"; launcher still running). [READY-TIMEOUT]
+
+in the run that follows a successful one in the same directory; the next one
+succeeds again.
+
+* Cause
+
+At the end of a run alfe publishes SHUTDOWN in protocol/control.txt; a CAD
+that ends by itself (-q) does not read it. INIT-SESSION, which prepares the
+directory of the next run, documented control.txt and stdin.txt as absent but
+did not delete them. The new CAD's server loop took SHUTDOWN as its first
+control and stopped before publishing READY. Having consumed the file, it left
+the way free for the run after.
+
+* Done (alfe 2.6.36)
+
+INIT-SESSION deletes stdin.txt, control.txt and results.txt, and empties
+stdout.txt and stderr.txt. It is only called to start a CAD, never on a
+detached session's directory. Test
+protocol-init-session-clears-a-used-workdir.

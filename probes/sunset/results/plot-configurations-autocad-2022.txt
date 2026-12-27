@@ -1,0 +1,99 @@
+product "24.1s (LMS Tech)"
+? collection
+collection => ("AcDbDictionary" 0 nil)
+? dictionary
+dictionary => nil
+? add
+add => ("PcOne" "AcDbPlotSettings" :vlax-false)
+? add model
+add model => ("PcModel" :vlax-true)
+? add paper
+add paper => ("PcPaper" :vlax-false)
+? add again
+add again => "PcOne"
+? add empty name
+add empty name => ERROR Erreur Automation Clé incorrecte
+? add strange name
+add strange name => ERROR Erreur Automation Clé incorrecte
+? names
+names => (("PcModel" :vlax-true) ("PcOne" :vlax-false) ("PcPaper" :vlax-false))
+? dictionary after
+dictionary after => ("PcModel" "PcOne" "PcPaper")
+? one props
+one props => (("ConfigName" "PDF24") ("CanonicalMediaName" "A4") ("PaperUnits" 1) ("PlotRotation" 1) ("PlotType" 5) ("StandardScale" 16) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (0.0 0.0)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? one size
+one size => (210.0 297.0)
+? one margins
+one margins => ((0.0 0.0) (0.111343 0.0))
+? one scale
+one scale => (1.0 1.0)
+? one window
+one window => ((0.0 0.0) (0.0 0.0))
+? model setup props
+model setup props => (("ConfigName" "PDF24") ("CanonicalMediaName" "A4") ("PaperUnits" 1) ("PlotRotation" 1) ("PlotType" 0) ("StandardScale" 0) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (0.0 0.0)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? model setup size
+model setup size => (210.0 297.0)
+? model setup margins
+model setup margins => ((0.0 0.0) (0.111343 0.0))
+? model setup scale
+model setup scale => (1.0 15.7795)
+? model setup window
+model setup window => ((0.0 0.0) (0.0 0.0))
+? raw one
+raw one => ((0 "PLOTSETTINGS") (5 "2AD") (102 "{ACAD_REACTORS") (102 "}") (100 "AcDbPlotSettings") (1 "PcOne") (2 "PDF24") (4 "A4") (40 0.0) (41 0.0) (42 0.111343) (43 0.0) (44 210.0) (45 297.0) (46 0.0) (47 0.0) (48 0.0) (49 0.0) (140 0.0) (141 0.0) (142 1.0) (143 1.0) (70 15024) (72 1) (73 1) (74 5) (7 "") (75 16) (147 1.0) (76 0) (77 2) (78 300) (148 0.0) (149 0.0))
+? raw model
+raw model => ((0 "PLOTSETTINGS") (5 "2AE") (102 "{ACAD_REACTORS") (102 "}") (100 "AcDbPlotSettings") (1 "PcModel") (2 "PDF24") (4 "A4") (40 0.0) (41 0.0) (42 0.111343) (43 0.0) (44 210.0) (45 297.0) (46 0.0) (47 0.0) (48 0.0) (49 0.0) (140 0.0) (141 0.0) (142 1.0) (143 15.7795) (70 11952) (72 1) (73 1) (74 0) (7 "") (75 0) (147 0.0633733) (76 0) (77 2) (78 300) (148 -286.79) (149 -440.812))
+? item
+item => ("PcModel" "PcModel")
+? item unknown
+item unknown => ERROR Erreur Automation Clé introuvable
+? device
+device => ("DWG To PDF.pc3" "ANSI_A_(11.00_x_8.50_Inches)" (279.4 215.9))
+? paper, scale
+paper, scale => (1.0 4.0)
+? type extents
+type extents => 1
+? type layout for the model
+type layout for the model => ERROR Erreur Automation Entrée incorrecte
+? type limits for a paper
+type limits for a paper => ERROR Erreur Automation Entrée incorrecte
+? copy to the model
+copy to the model => nil
+? model copied props
+model copied props => (("ConfigName" "DWG To PDF.pc3") ("CanonicalMediaName" "ISO_A3_(420.00_x_297.00_MM)") ("PaperUnits" 1) ("PlotRotation" 1) ("PlotType" 1) ("StandardScale" 18) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (0.0 0.0)) ("StyleSheet" "monochrome.ctb") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? model copied size
+model copied size => (420.0 297.0)
+? model copied margins
+model copied margins => ((5.0 17.0) (5.0 17.0))
+? model copied scale
+model copied scale => (1.0 4.0)
+? model copied window
+model copied window => ((0.0 0.0) (0.0 0.0))
+? model groups
+model groups => ((1 "PcModel") (2 "DWG To PDF.pc3") (4 "ISO_A3_(420.00_x_297.00_MM)") (40 5.0) (41 17.0) (42 5.0) (43 17.0) (44 420.0) (45 297.0) (46 0.0) (47 0.0) (48 0.0) (49 0.0) (140 0.0) (141 0.0) (142 1.0) (143 4.0) (70 11952) (72 1) (73 1) (74 1) (7 "monochrome.ctb") (75 18) (147 0.25) (76 0) (77 2) (78 300) (148 1.0e+20) (149 1.0e+20))
+? copy from the model
+copy from the model => nil
+? copy to the paper
+copy to the paper => ERROR Erreur Automation Type d'objet incorrect
+? copy of the paper
+copy of the paper => (nil "" ((0 "PLOTSETTINGS") (5 "2AF") (102 "{ACAD_REACTORS") (102 "}") (100 "AcDbPlotSettings") (1 "") (2 "C:\\Documents and Settings\\basas\\Application Data\\Autodesk\\AutoCAD 2005\\R16.1\\enu\\plotters\\Default Windows System Printer.pc3") (4 "") (40 0.0) (41 0.0) (42 0.0) (43 0.0) (44 0.0) (45 0.0) (46 0.0) (47 0.0) (48 0.0) (49 0.0) (140 0.0) (141 0.0) (142 1.0) (143 1.0) (70 688) (72 0) (73 0) (74 5) (7 "") (75 16) (147 1.0) (76 0) (77 2) (78 300) (148 0.0) (149 0.0)))
+? copy to a setup of the other kind
+copy to a setup of the other kind => ERROR Erreur Automation Type d'objet incorrect
+? rename
+rename => ("PcNew" ("PcModel" "PcNew" "PcPaper"))
+? rename to one there
+rename to one there => nil
+? model type put
+model type put => ERROR no function definition: VLA-PUT-MODELTYPE
+? methods
+methods => (T T T T T T T)
+? properties
+properties => (T T T nil nil T T T)
+? delete
+delete => (("PcModel" :vlax-true) ("" :vlax-false))
+? entity
+entity => ("PLOTSETTINGS" T)
+? names at the end
+names at the end => (("PcModel" :vlax-true) ("" :vlax-false))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

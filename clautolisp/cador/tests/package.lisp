@@ -1,6 +1,8 @@
 (defpackage #:clautolisp.cador.tests
   (:use #:cl)
   (:import-from #:fiveam
+                #:pass
+                #:skip
                 #:def-suite
                 #:in-suite
                 #:test
@@ -77,7 +79,6 @@
                 #:host-dictremove
                 #:host-dictrename
                 #:host-dictobjname
-                #:host-dictionary-entries
                 #:host-regapp
                 #:host-getvar
                 #:host-setvar
@@ -100,11 +101,6 @@
   (:import-from #:clautolisp.cador
                 #:cador
                 #:make-cador
-                #:cador-exit-requested
-                #:cador-exit-hook
-                #:*cador-exit-hook*
-                #:cador-scene-display-list
-                #:cador-scene-extents
                 #:entity-handle
                 #:make-entity-handle
                 #:pickset
@@ -153,7 +149,12 @@
                 #:cador-find-table-record
                 #:cador-add-table-record
                 #:cador-sysvar
-                #:cador-set-sysvar)
+                #:cador-set-sysvar
+                ;; cadgui port (qt6-gui epic): the scene-view peer the
+                ;; scene-view-tests suite exercises headless
+                #:cador-scene-display-list
+                #:cador-scene-extents
+                #:cador-scene-entity-kinds)
   (:export #:cador-suite
            #:run-all-tests))
 

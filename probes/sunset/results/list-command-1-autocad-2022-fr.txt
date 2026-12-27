@@ -1,0 +1,1221 @@
+Redirect stdout (file: C:\msys64\home\USER\clal-cp-li\accc231202).
+AcCoreConsole: StdOutConsoleMode: processed-output: disabled,auto
+AutoCAD Core Engine Console - Copyright 2021 Autodesk, Inc.  All rights reserved. (S.203.0.0)
+
+Execution Path:
+C:\Program Files\Autodesk\AutoCAD 2022\accoreconsole.exe
+Current Directory: C:\msys64\home\USER\clal-cp-li
+
+Version Number: S.203.0.0 (UNICODE)
+LogFilePath has been set to the working folder.
+CoreHeartBeat
+Régénération du modèle.
+
+**** Variable système modifiée ****
+2 des variables système gérées ont été modifiées par rapport à la valeur préférée. Utilisez la commande MONITEURVARSYS pour afficher les modifications.
+
+
+Utilitaires de menu AutoCAD chargés.
+Commande:
+Commande:
+
+Commande:
+Commande: (setq okw-result-file "C:/msys64/home/USER/clal-cp-li/results.txt")
+"C:/msys64/home/USER/clal-cp-li/results.txt"
+
+Commande: (setvar "CMDECHO" 0)
+0
+
+Commande: (setvar "QAFLAGS" 2)
+2
+
+Commande: (setvar "MEASUREMENT" 1)
+1
+
+Commande: (setvar "TEXTSIZE" 2.5)
+2.5
+
+Commande: (defun mk (l) (entmake (mapcar (function (lambda (g) g)) l)) (entlast))
+MK
+
+Commande: (defun li (n) (princ (strcat "\n@@@ " n "\n")) (command "_.LIST" (entlast) "") (princ "\n@@@ end\n") (princ))
+LI
+
+Commande: (entmake '((0 . "LINE") (10 1.0 2.0 0.0) (11 11.0 7.0 0.0)))
+((0 . "LINE") (10 1.0 2.0 0.0) (11 11.0 7.0 0.0))
+
+Commande: (li "line")
+
+@@@ line
+CoreHeartBeat
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f4
+                de point, X=   1.0000  Y=   2.0000  Z=   0.0000
+              vers point, X=  11.0000  Y=   7.0000  Z=   0.0000
+          Longueur =  11.1803,   Angle dans le plan XY =     27
+                  Delta X =  10.0000, Delta Y =    5.0000, Delta Z =   0.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "LINE") (10 1.0 2.0 0.0) (11 11.0 7.0 5.0) (39 . 3.0) (62 . 1) (48 . 2.0) (370 . 30)))
+((0 . "LINE") (10 1.0 2.0 0.0) (11 11.0 7.0 5.0) (39 . 3.0) (62 . 1) (48 . 2.0) (370 . 30))
+
+Commande: (li "line3d")
+
+@@@ line3d
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                   Couleur: 1 (rouge)    Type de ligne: "DUCALQUE"
+                   Epaisseur de ligne: 0.30 mm
+Echelle de type de ligne =    2.0000
+                   Hauteur  =    3.0000
+                   Maintien = f5
+                de point, X=   1.0000  Y=   2.0000  Z=   0.0000
+              vers point, X=  11.0000  Y=   7.0000  Z=   5.0000
+          Dans le SCU courant, Longueur =  11.1803,   Angle dans le plan XY =     27
+                  3D  Longueur  =  12.2474,  Angle avec le plan XY =     24
+                  Delta X =  10.0000, Delta Y =    5.0000, Delta Z =   5.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "LINE") (10 1.0 2.0 0.0) (11 -11.0 7.0 0.0) (62 . 30) (6 . "Continuous") (8 . "WALL")))
+((0 . "LINE") (10 1.0 2.0 0.0) (11 -11.0 7.0 0.0) (62 . 30) (6 . "Continuous") (8 . "WALL"))
+
+Commande: (li "line-col")
+
+@@@ line-col
+
+                  LIGNE     Calque: "WALL"
+                            Espace: Espace objet
+                   Couleur: 30    Type de ligne: "Continuous"
+                   Maintien = f7
+                de point, X=   1.0000  Y=   2.0000  Z=   0.0000
+              vers point, X= -11.0000  Y=   7.0000  Z=   0.0000
+          Longueur =  13.0000,   Angle dans le plan XY =    157
+                  Delta X = -12.0000, Delta Y =    5.0000, Delta Z =   0.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "LINE") (10 1.0 2.0 0.0) (11 1.0 -7.0 0.0) (62 . 30) (420 . 1193046) (440 . 33554559)))
+((0 . "LINE") (10 1.0 2.0 0.0) (11 1.0 -7.0 0.0) (62 . 30) (420 . 1193046) (440 . 33554559))
+
+Commande: (li "line-tc")
+
+@@@ line-tc
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                   Couleur: 18,52,86    Type de ligne: "DUCALQUE"
+                   Transparence: 50
+                   Maintien = f8
+                de point, X=   1.0000  Y=   2.0000  Z=   0.0000
+              vers point, X=   1.0000  Y=  -7.0000  Z=   0.0000
+          Longueur =   9.0000,   Angle dans le plan XY =    270
+                  Delta X =   0.0000, Delta Y =   -9.0000, Delta Z =   0.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "LINE") (10 1.0 2.0 0.0) (11 1.0 2.0 9.0) (62 . 0) (6 . "ByBlock") (370 . -2)))
+((0 . "LINE") (10 1.0 2.0 0.0) (11 1.0 2.0 9.0) (62 . 0) (6 . "ByBlock") (370 . -2))
+
+Commande: (li "line-byb")
+
+@@@ line-byb
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                   Couleur: DUBLOC    Type de ligne: "DUBLOC"
+                   Epaisseur de ligne: DUBLOC
+                   Maintien = f9
+                de point, X=   1.0000  Y=   2.0000  Z=   0.0000
+              vers point, X=   1.0000  Y=   2.0000  Z=   9.0000
+          Dans le SCU courant, Longueur =   0.0000
+                  3D  Longueur  =   9.0000,  Angle avec le plan XY =     90
+                  Delta X =   0.0000, Delta Y =    0.0000, Delta Z =   9.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "CIRCLE") (10 1.0 2.0 3.0) (40 . 4.0)))
+((0 . "CIRCLE") (10 1.0 2.0 3.0) (40 . 4.0))
+
+Commande: (li "circle")
+
+@@@ circle
+
+                  CERCLE    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = fa
+            centre point, X=   1.0000  Y=   2.0000  Z=   3.0000
+             rayon    4.0000
+     circonférence   25.1327
+              aire   50.2655
+
+@@@ end
+
+Commande: (entmake '((0 . "CIRCLE") (10 1.0 2.0 3.0) (40 . 4.0) (39 . 2.0) (210 0.0 1.0 0.0)))
+((0 . "CIRCLE") (10 1.0 2.0 3.0) (40 . 4.0) (39 . 2.0) (210 0.0 1.0 0.0))
+
+Commande: (li "circle-th")
+
+@@@ circle-th
+
+                  CERCLE    Calque: "0"
+                            Espace: Espace objet
+                   Hauteur  =    2.0000
+                   Maintien = fb
+            centre point, X=  -1.0000  Y=   3.0000  Z=   2.0000
+             rayon    4.0000
+Direction d'extrusion relative au SCU:
+                   X=   0.0000  Y=   1.0000  Z=   0.0000
+     circonférence   25.1327
+              aire   50.2655
+
+@@@ end
+
+Commande: (entmake '((0 . "ARC") (10 1.0 2.0 0.0) (40 . 4.0) (50 . 0.5) (51 . 2.0)))
+((0 . "ARC") (10 1.0 2.0 0.0) (40 . 4.0) (50 . 0.5) (51 . 2.0))
+
+Commande: (li "arc")
+
+@@@ arc
+
+                  ARC       Calque: "0"
+                            Espace: Espace objet
+                   Maintien = fc
+            centre point, X=   1.0000  Y=   2.0000  Z=   0.0000
+             rayon    4.0000
+            départ angle     29
+               fin angle    115
+            longueur    6.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "POINT") (10 1.0 2.0 3.0)))
+((0 . "POINT") (10 1.0 2.0 3.0))
+
+Commande: (li "point")
+
+@@@ point
+
+                  POINT     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = fd
+                au point, X=   1.0000  Y=   2.0000  Z=   3.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "Hello 1") (50 . 0.5) (41 . 0.8) (51 . 0.2)))
+((0 . "TEXT") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "Hello 1") (50 . 0.5) (41 . 0.8) (51 . 0.2))
+
+Commande: (li "text")
+
+@@@ text
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = fe
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+            départ point, X=   1.0000  Y=   2.0000  Z=   0.0000
+           hauteur    2.5000
+             texte Hello 1
+          rotation angle     29
+           largeur facteur d'échelle    0.8000
+       inclinaison angle     11
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 1) (73 . 2) (40 . 2.5) (1 . "Hello") (71 . 6)))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 1) (73 . 2) (40 . 2.5) (1 . "Hello") (71 . 6))
+
+Commande: (li "text-mc")
+
+@@@ text-mc
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = ff
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+            milieu point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    2.5000
+             texte Hello
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération symétrie horizontale  renversé
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 2) (73 . 3) (40 . 2.5) (1 . "Hello")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 2) (73 . 3) (40 . 2.5) (1 . "Hello"))
+
+Commande: (li "text-tr")
+
+@@@ text-tr
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 100
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+        haut/droit point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    2.5000
+             texte Hello
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 2) (73 . 0) (40 . 2.5) (1 . "Hello")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 2) (73 . 0) (40 . 2.5) (1 . "Hello"))
+
+Commande: (li "text-r")
+
+@@@ text-r
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 101
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+               fin point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    2.5000
+             texte Hello
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 3) (73 . 0) (40 . 2.5) (1 . "Hello")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 3) (73 . 0) (40 . 2.5) (1 . "Hello"))
+
+Commande: (li "text-al")
+
+@@@ text-al
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 102
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+      aligné entre point, X=   1.0000  Y=   2.0000  Z=   0.0000
+                et point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    1.5428
+             texte Hello
+          rotation angle     45
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 5) (72 . 5) (1 . "One\\PTwo {\\C1;red}") (50 . 0.5)))
+((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 5) (72 . 5) (1 . "One\\PTwo {\\C1;red}") (50 . 0.5))
+
+Commande: (li "mtext")
+
+@@@ mtext
+
+                  MTEXT     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 103
+             Style = "Standard"
+        Annotatif: Non
+Emplacement:                X=   1.0000  Y=   2.0000  Z=   0.0000
+Largeur:                   30.0000
+Normale:                    X=   0.0000  Y=   0.0000  Z=   1.0000
+Rotation:                 29
+Hauteur du texte:           2.5000
+Espacement:    Multiple (1x =    4.1667)
+Ancrage:                    Au milieu au centre
+Direction:                  DuStyle
+Contenu:                    One\PTwo {\C1;red}
+
+@@@ end
+
+Commande: (entmake '((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (10 0.0 0.0) (10 10.0 0.0) (10 10.0 5.0)))
+((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (10 0.0 0.0) (10 10.0 0.0) (10 10.0 5.0))
+
+Commande: (li "lw")
+
+@@@ lw
+
+                  LWPOLYLINE  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 104
+              Ouverte
+    Epaisseur constante    0.0000
+              aire   25.0000
+            longueur   15.0000
+
+          au niveau du point  X=   0.0000  Y=   0.0000  Z=   0.0000
+          au niveau du point  X=  10.0000  Y=   0.0000  Z=   0.0000
+          au niveau du point  X=  10.0000  Y=   5.0000  Z=   0.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 3) (70 . 1) (43 . 0.5) (38 . 2.0) (10 0.0 0.0) (10 10.0 0.0) (10 10.0 5.0)))
+((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 3) (70 . 1) (43 . 0.5) (38 . 2.0) (10 0.0 0.0) (10 10.0 0.0) (10 10.0 5.0))
+
+Commande: (li "lw-closed")
+
+@@@ lw-closed
+
+                  LWPOLYLINE  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 105
+            Fermée
+    Epaisseur constante    0.5000
+              aire   25.0000
+         périmètre   26.1803
+
+          au niveau du point  X=   0.0000  Y=   0.0000  Z=   2.0000
+          au niveau du point  X=  10.0000  Y=   0.0000  Z=   2.0000
+          au niveau du point  X=  10.0000  Y=   5.0000  Z=   2.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 3) (70 . 1) (39 . 2.0) (10 0.0 0.0) (40 . 0.5) (41 . 1.0) (42 . 0.5) (10 10.0 0.0) (42 . -1.0) (10 10.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0)))
+((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 3) (70 . 1) (39 . 2.0) (10 0.0 0.0) (40 . 0.5) (41 . 1.0) (42 . 0.5) (10 10.0 0.0) (42 . -1.0) (10 10.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+
+Commande: (li "lw-arc")
+
+@@@ lw-arc
+
+                  LWPOLYLINE  Calque: "0"
+                            Espace: Espace objet
+                   Hauteur  =    2.0000
+                   Maintien = 106
+            Fermée
+         Epaisseur    2.0000
+              aire   33.4506
+         périmètre   30.6255
+
+          au niveau du point  X=   0.0000  Y=   0.0000  Z=   0.0000
+    épaisseur de départ    0.5000
+      épaisseur de fin    1.0000
+             courbure    0.5000
+            centre  X=   5.0000  Y=   3.7500  Z=   0.0000
+            rayon    6.2500
+       angle de départ       217
+         angle final       323
+          au niveau du point  X=  10.0000  Y=   0.0000  Z=   0.0000
+    épaisseur de départ    0.0000
+      épaisseur de fin    0.0000
+             courbure   -1.0000
+            centre  X=  10.0000  Y=   2.5000  Z=   0.0000
+            rayon    2.5000
+       angle de départ       270
+         angle final        90
+          au niveau du point  X=  10.0000  Y=   5.0000  Z=   0.0000
+    épaisseur de départ    0.0000
+      épaisseur de fin    0.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "POLYLINE") (66 . 1) (70 . 1) (10 0.0 0.0 1.0)))
+((0 . "POLYLINE") (66 . 1) (70 . 1) (10 0.0 0.0 1.0))
+
+Commande: (entmake '((0 . "VERTEX") (10 0.0 0.0 1.0) (42 . 0.5)))
+((0 . "VERTEX") (10 0.0 0.0 1.0) (42 . 0.5))
+
+Commande: (entmake '((0 . "VERTEX") (10 10.0 0.0 1.0) (42 . 0.0)))
+((0 . "VERTEX") (10 10.0 0.0 1.0) (42 . 0.0))
+
+Commande: (entmake '((0 . "VERTEX") (10 10.0 5.0 1.0) (42 . 0.0)))
+((0 . "VERTEX") (10 10.0 5.0 1.0) (42 . 0.0))
+
+Commande: (entmake '((0 . "SEQEND")))
+((0 . "SEQEND"))
+
+Commande: (li "pl2d")
+
+@@@ pl2d
+
+                  POLYLIGNE  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 107
+          Fermé(e)
+  Largeur de départ    0.0000
+    Largeur de fin    0.0000
+              aire   42.4725
+         périmètre   27.7715
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 108
+      au niveau du point, X=   0.0000  Y=   0.0000  Z=   1.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+          courbure    0.5000
+            centre X=   5.0000  Y=   3.7500  Z=   1.0000
+             rayon    6.2500
+   angle de départ    217
+       angle final    323
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 109
+      au niveau du point, X=  10.0000  Y=   0.0000  Z=   1.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 10a
+      au niveau du point, X=  10.0000  Y=   5.0000  Z=   1.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SEQUENCE FIN  Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 10b
+
+
+@@@ end
+
+Commande: (entmake '((0 . "POLYLINE") (66 . 1) (70 . 8) (10 0.0 0.0 0.0)))
+((0 . "POLYLINE") (66 . 1) (70 . 8) (10 0.0 0.0 0.0))
+
+Commande: (entmake '((0 . "VERTEX") (10 0.0 0.0 1.0) (70 . 32)))
+((0 . "VERTEX") (10 0.0 0.0 1.0) (70 . 32))
+
+Commande: (entmake '((0 . "VERTEX") (10 10.0 0.0 2.0) (70 . 32)))
+((0 . "VERTEX") (10 10.0 0.0 2.0) (70 . 32))
+
+Commande: (entmake '((0 . "VERTEX") (10 10.0 5.0 3.0) (70 . 32)))
+((0 . "VERTEX") (10 10.0 5.0 3.0) (70 . 32))
+
+Commande: (entmake '((0 . "SEQEND")))
+((0 . "SEQEND"))
+
+Commande: (li "pl3d")
+
+@@@ pl3d
+
+                  POLYLIGNE  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 10c
+         Ouvert(e) espace
+              aire   25.6174
+            longueur   15.1489
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 10d
+            Espace
+                en point, X=   0.0000  Y=   0.0000  Z=   1.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 10e
+            Espace
+                en point, X=  10.0000  Y=   0.0000  Z=   2.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 10f
+            Espace
+                en point, X=  10.0000  Y=   5.0000  Z=   3.0000
+
+                  SEQUENCE FIN  Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 110
+
+@@@ end
+
+Commande: (entmake '((0 . "POLYLINE") (66 . 1) (70 . 16) (71 . 2) (72 . 2) (10 0.0 0.0 0.0)))
+((0 . "POLYLINE") (66 . 1) (70 . 16) (71 . 2) (72 . 2) (10 0.0 0.0 0.0))
+
+Commande: (entmake '((0 . "VERTEX") (10 0.0 0.0 1.0) (70 . 64)))
+((0 . "VERTEX") (10 0.0 0.0 1.0) (70 . 64))
+
+Commande: (entmake '((0 . "VERTEX") (10 10.0 0.0 2.0) (70 . 64)))
+((0 . "VERTEX") (10 10.0 0.0 2.0) (70 . 64))
+
+Commande: (entmake '((0 . "VERTEX") (10 0.0 5.0 3.0) (70 . 64)))
+((0 . "VERTEX") (10 0.0 5.0 3.0) (70 . 64))
+
+Commande: (entmake '((0 . "VERTEX") (10 10.0 5.0 3.0) (70 . 64)))
+((0 . "VERTEX") (10 10.0 5.0 3.0) (70 . 64))
+
+Commande: (entmake '((0 . "SEQEND")))
+((0 . "SEQEND"))
+
+Commande: (li "mesh")
+
+@@@ mesh
+
+                  POLYLIGNE  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 111
+                   maille 2x2
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 112
+            Maille
+      au niveau du point, X=   0.0000  Y=   0.0000  Z=   1.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 113
+            Maille
+      au niveau du point, X=  10.0000  Y=   0.0000  Z=   2.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 114
+            Maille
+      au niveau du point, X=   0.0000  Y=   5.0000  Z=   3.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 115
+            Maille
+      au niveau du point, X=  10.0000  Y=   5.0000  Z=   3.0000
+
+                  SEQUENCE FIN  Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 116
+
+
+@@@ end
+
+Commande: (entmake '((0 . "ELLIPSE") (100 . "AcDbEntity") (100 . "AcDbEllipse") (10 1.0 2.0 0.0) (11 5.0 0.0 0.0) (40 . 0.5) (41 . 0.0) (42 . 6.283185307179586)))
+((0 . "ELLIPSE") (100 . "AcDbEntity") (100 . "AcDbEllipse") (10 1.0 2.0 0.0) (11 5.0 0.0 0.0) (40 . 0.5) (41 . 0.0) (42 . 6.28319))
+
+Commande: (li "ellipse")
+
+@@@ ellipse
+
+                  ELLIPSE   Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 117
+                             Aire: 39.2699
+                    Circonférence: 24.2211
+                           Centre: X = 1.0000   , Y = 2.0000   , Z = 0.0000
+                        Grand axe: X = 5.0000   , Y = 0.0000   , Z = 0.0000
+                        Petit axe: X = 0.0000   , Y = 2.5000   , Z = 0.0000
+                  Rapport des rayons: 0.5000
+
+@@@ end
+
+Commande: (entmake '((0 . "ELLIPSE") (100 . "AcDbEntity") (100 . "AcDbEllipse") (10 1.0 2.0 0.0) (11 5.0 0.0 0.0) (40 . 0.5) (41 . 0.5) (42 . 2.0)))
+((0 . "ELLIPSE") (100 . "AcDbEntity") (100 . "AcDbEllipse") (10 1.0 2.0 0.0) (11 5.0 0.0 0.0) (40 . 0.5) (41 . 0.5) (42 . 2.0))
+
+Commande: (li "ell-arc")
+
+@@@ ell-arc
+
+                  ELLIPSE   Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 118
+                         Longueur: 6.7667
+                           Centre: X = 1.0000   , Y = 2.0000   , Z = 0.0000
+                        Grand axe: X = 5.0000   , Y = 0.0000   , Z = 0.0000
+                        Petit axe: X = 0.0000   , Y = 2.5000   , Z = 0.0000
+                  Point de départ: X = 5.3879   , Y = 3.1986   , Z = 0.0000
+                  Point d'arrivée: X = -1.0807  , Y = 4.2732   , Z = 0.0000
+                  Angle de départ: 15
+                  Angle d'arrivée: 132
+                  Rapport des rayons: 0.5000
+
+@@@ end
+
+Commande: (command "_.SPLINE" "_non" "0,0" "_non" "5,5" "_non" "10,0" "_non" "15,5" "" "" "")
+nil
+
+Commande: (li "spline-fit")
+
+@@@ spline-fit
+
+                  SPLINE    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 119
+                         Longueur: 22.1192
+                            Ordre: 4
+                       Propriétés: Plane, Non rationnelle, Non périodique
+                 Fourchette paramétrique: Début   0.0000
+                                     Fin  21.2132
+         Nombre de points de contrôle: 6
+                  Points de contrôle: X = 0.0000   , Y = 0.0000   , Z = 0.0000
+                                   X = 1.6667   , Y = 2.7778   , Z = 0.0000
+                                   X = 5.0000   , Y = 8.3333   , Z = 0.0000
+                                   X = 10.0000  , Y = -3.3333  , Z = 0.0000
+                                   X = 13.3333  , Y = 2.2222   , Z = 0.0000
+                                   X = 15.0000  , Y = 5.0000   , Z = 0.0000
+             Nombre de points de lissage: 4
+                  Données utilisateur: Points de lissage
+                                   X = 0.0000   , Y = 0.0000   , Z = 0.0000
+                                   X = 5.0000   , Y = 5.0000   , Z = 0.0000
+                                   X = 10.0000  , Y = 0.0000   , Z = 0.0000
+                                   X = 15.0000  , Y = 5.0000   , Z = 0.0000
+              Tolérance du point de lissage: 1.0000E-10
+
+@@@ end
+
+Commande: (entmake '((0 . "SPLINE") (100 . "AcDbEntity") (100 . "AcDbSpline") (70 . 8) (71 . 3) (72 . 8) (73 . 4) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 0.0 0.0 0.0) (10 1.0 5.0 0.0) (10 6.0 5.0 0.0) (10 9.0 0.0 0.0)))
+((0 . "SPLINE") (100 . "AcDbEntity") (100 . "AcDbSpline") (70 . 8) (71 . 3) (72 . 8) (73 . 4) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 0.0 0.0 0.0) (10 1.0 5.0 0.0) (10 6.0 5.0 0.0) (10 9.0 0.0 0.0))
+
+Commande: (li "spline-cv")
+
+@@@ spline-cv
+
+                  SPLINE    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 11a
+                         Longueur: 12.5144
+                            Ordre: 4
+                       Propriétés: Plane, Non rationnelle, Non périodique
+                 Fourchette paramétrique: Début   0.0000
+                                     Fin   1.0000
+         Nombre de points de contrôle: 4
+                  Points de contrôle: X = 0.0000   , Y = 0.0000   , Z = 0.0000
+                                   X = 1.0000   , Y = 5.0000   , Z = 0.0000
+                                   X = 6.0000   , Y = 5.0000   , Z = 0.0000
+                                   X = 9.0000   , Y = 0.0000   , Z = 0.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "RAY") (100 . "AcDbEntity") (100 . "AcDbRay") (10 1.0 2.0 0.0) (11 0.6 0.8 0.0)))
+((0 . "RAY") (100 . "AcDbEntity") (100 . "AcDbRay") (10 1.0 2.0 0.0) (11 0.6 0.8 0.0))
+
+Commande: (li "ray")
+
+@@@ ray
+
+                  RAY       Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 11b
+                   point de base, X=   1.0000  Y=   2.0000  Z=   0.0000
+                   direction unitaire, X=   0.6000  Y=   0.8000  Z=   0.0000
+                   angle dans le plan =        53
+
+
+@@@ end
+
+Commande: (entmake '((0 . "XLINE") (100 . "AcDbEntity") (100 . "AcDbXline") (10 1.0 2.0 0.0) (11 0.6 0.8 0.0)))
+((0 . "XLINE") (100 . "AcDbEntity") (100 . "AcDbXline") (10 1.0 2.0 0.0) (11 0.6 0.8 0.0))
+
+Commande: (li "xline")
+
+@@@ xline
+
+                  XLINE     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 11c
+                   point de base, X=   1.0000  Y=   2.0000  Z=   0.0000
+                   direction unitaire, X=   0.6000  Y=   0.8000  Z=   0.0000
+                   angle dans le plan XY =        53
+
+
+@@@ end
+
+Commande: (entmake '((0 . "SOLID") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0) (12 0.0 5.0 0.0) (13 5.0 5.0 0.0)))
+((0 . "SOLID") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0) (12 0.0 5.0 0.0) (13 5.0 5.0 0.0))
+
+Commande: (li "solid")
+
+@@@ solid
+
+                  SOLIDE    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 11d
+                de point, X=   0.0000  Y=   0.0000  Z=   0.0000
+                et point, X=   5.0000  Y=   0.0000  Z=   0.0000
+                 à point, X=   0.0000  Y=   5.0000  Z=   0.0000
+                et point, X=   5.0000  Y=   5.0000  Z=   0.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "TRACE") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0) (12 0.0 5.0 0.0) (13 5.0 5.0 0.0)))
+((0 . "TRACE") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0) (12 0.0 5.0 0.0) (13 5.0 5.0 0.0))
+
+Commande: (li "trace")
+
+@@@ trace
+
+                  TRACE     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 11e
+                de point, X=   0.0000  Y=   0.0000  Z=   0.0000
+                et point, X=   5.0000  Y=   0.0000  Z=   0.0000
+                 à point, X=   0.0000  Y=   5.0000  Z=   0.0000
+                et point, X=   5.0000  Y=   5.0000  Z=   0.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "3DFACE") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0) (12 5.0 5.0 0.0) (13 0.0 5.0 1.0) (70 . 5)))
+((0 . "3DFACE") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0) (12 5.0 5.0 0.0) (13 0.0 5.0 1.0) (70 . 5))
+
+Commande: (li "3dface")
+
+@@@ 3dface
+
+                  FACE3D    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 11f
+               1er point, X=   0.0000  Y=   0.0000  Z=   0.0000
+              2ème point, X=   5.0000  Y=   0.0000  Z=   0.0000
+              3ème point, X=   5.0000  Y=   5.0000  Z=   0.0000
+              4ème point, X=   0.0000  Y=   5.0000  Z=   1.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "BLOCK") (2 . "BB") (70 . 0) (10 0.0 0.0 0.0)))
+((0 . "BLOCK") (2 . "BB") (70 . 0) (10 0.0 0.0 0.0))
+
+Commande: (entmake '((0 . "LINE") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0)))
+((0 . "LINE") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0))
+
+Commande: (entmake '((0 . "ENDBLK")))
+"BB"
+
+Commande: (entmake '((0 . "INSERT") (2 . "BB") (10 1.0 2.0 0.0) (41 . 2.0) (42 . 3.0) (43 . 1.0) (50 . 0.5)))
+((0 . "INSERT") (2 . "BB") (10 1.0 2.0 0.0) (41 . 2.0) (42 . 3.0) (43 . 1.0) (50 . 0.5))
+
+Commande: (li "insert")
+
+@@@ insert
+
+                  REFERENCE DE BLOC  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 124
+      Nom du bloc: "BB"
+                en point, X=   1.0000  Y=   2.0000  Z=   0.0000
+Facteur d'échelle X:    2.0000
+Facteur d'échelle Y:    3.0000
+Angle de rotation:     29
+Facteur d'échelle Z:    1.0000
+Mettre à l'échelle uniformément: Non
+Autoriser la décomposition: Oui
+
+@@@ end
+
+Commande: (entmake '((0 . "INSERT") (100 . "AcDbEntity") (100 . "AcDbMInsertBlock") (2 . "BB") (10 1.0 2.0 0.0) (70 . 3) (71 . 2) (44 . 5.0) (45 . 6.0)))
+((0 . "INSERT") (100 . "AcDbEntity") (100 . "AcDbMInsertBlock") (2 . "BB") (10 1.0 2.0 0.0) (70 . 3) (71 . 2) (44 . 5.0) (45 . 6.0))
+
+Commande: (li "minsert")
+
+@@@ minsert
+
+                  REFERENCE DE BLOC  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 125
+      Nom du bloc: "BB"
+                en point, X=   1.0000  Y=   2.0000  Z=   0.0000
+Facteur d'échelle X:    1.0000
+Facteur d'échelle Y:    1.0000
+Angle de rotation:      0
+Facteur d'échelle Z:    1.0000
+Mettre à l'échelle uniformément: Non
+Autoriser la décomposition: Oui
+        # colonnes 3
+  distance entre les colonnes    5.0000
+         # rangées 2
+  distance entre les rangées    6.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "BLOCK") (2 . "BA") (70 . 2) (10 0.0 0.0 0.0)))
+((0 . "BLOCK") (2 . "BA") (70 . 2) (10 0.0 0.0 0.0))
+
+Commande: (entmake '((0 . "ATTDEF") (10 0.0 0.0 0.0) (40 . 1.0) (1 . "d") (2 . "TAG") (3 . "p") (70 . 0)))
+((0 . "ATTDEF") (10 0.0 0.0 0.0) (40 . 1.0) (1 . "d") (2 . "TAG") (3 . "p") (70 . 0))
+
+Commande: (entmake '((0 . "ENDBLK")))
+"BA"
+
+Commande: (entmake '((0 . "INSERT") (2 . "BA") (66 . 1) (10 1.0 2.0 0.0)))
+((0 . "INSERT") (2 . "BA") (66 . 1) (10 1.0 2.0 0.0))
+
+Commande: (entmake '((0 . "ATTRIB") (10 1.0 2.0 0.0) (40 . 1.0) (1 . "val") (2 . "TAG") (70 . 0)))
+((0 . "ATTRIB") (10 1.0 2.0 0.0) (40 . 1.0) (1 . "val") (2 . "TAG") (70 . 0))
+
+Commande: (entmake '((0 . "ATTRIB") (10 1.0 0.0 0.0) (40 . 1.0) (1 . "v2") (2 . "TAG2") (70 . 1)))
+((0 . "ATTRIB") (10 1.0 0.0 0.0) (40 . 1.0) (1 . "v2") (2 . "TAG2") (70 . 1))
+
+Commande: (entmake '((0 . "SEQEND")))
+((0 . "SEQEND"))
+
+Commande: (li "ins-att")
+
+@@@ ins-att
+
+                  REFERENCE DE BLOC  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 12a
+      Nom du bloc: "BA"
+                en point, X=   1.0000  Y=   2.0000  Z=   0.0000
+Facteur d'échelle X:    1.0000
+Facteur d'échelle Y:    1.0000
+Angle de rotation:      0
+Facteur d'échelle Z:    1.0000
+Mettre à l'échelle uniformément: Non
+Autoriser la décomposition: Oui
+
+                  ATTRIBUT  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 12b
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+            départ point, X=   1.0000  Y=   2.0000  Z=   0.0000
+           hauteur    1.0000
+            valeur val
+         étiquette TAG
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+       indicateurs normal(e)
+        génération normal(e)
+
+                  ATTRIBUT  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 12c
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+            départ point, X=   1.0000  Y=   0.0000  Z=   0.0000
+           hauteur    1.0000
+            valeur v2
+         étiquette TAG2
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+       indicateurs invisible(s)
+        génération normal(e)
+
+                  SEQUENCE FIN  Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 12d
+
+@@@ end
+
+Commande: (entmake '((0 . "ATTDEF") (10 0.0 0.0 0.0) (40 . 1.0) (1 . "def") (2 . "TAG") (3 . "prompt") (70 . 3)))
+((0 . "ATTDEF") (10 0.0 0.0 0.0) (40 . 1.0) (1 . "def") (2 . "TAG") (3 . "prompt") (70 . 3))
+
+Commande: (li "attdef")
+
+@@@ attdef
+
+                  DEFINITION DES ATTRIBUTS  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 12e
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+            départ point, X=   0.0000  Y=   0.0000  Z=   0.0000
+           hauteur    1.0000
+        par défaut def
+           message prompt
+         étiquette TAG
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+       indicateurs invisible(s)  constant
+        génération normal(e)
+
+@@@ end
+
+Commande: (command "_.DIMLINEAR" "_non" "0,0" "_non" "10,0" "_non" "5,8")
+nil
+
+Commande: (li "dimlin")
+
+@@@ dimlin
+
+                  COTE      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 12f
+associative: non
+type: horizontal
+1ère ligne d'attache point de définition: X=   0.0000  Y=   0.0000  Z=   0.0000
+2ème ligne d'attache point de définition: X=  10.0000  Y=   0.0000  Z=   0.0000
+ligne de cote point de définition: X=  10.0000  Y=   8.0000  Z=   0.0000
+défaut position du texte: X=   5.0000  Y=   8.0000  Z=   0.0000
+texte par défaut
+Style de cote: "Standard"
+Annotatif: Non
+
+
+@@@ end
+
+Commande: (command "_.DIMALIGNED" "_non" "0,0" "_non" "10,5" "_non" "5,8")
+nil
+
+Commande: (li "dimali")
+
+@@@ dimali
+
+                  COTE      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 13e
+associative: non
+type: alignée
+1ère ligne d'attache point de définition: X=   0.0000  Y=   0.0000  Z=   0.0000
+2ème ligne d'attache point de définition: X=  10.0000  Y=   5.0000  Z=   0.0000
+ligne de cote point de définition: X=   7.8000  Y=   9.4000  Z=   0.0000
+défaut position du texte: X=   2.8000  Y=   6.9000  Z=   0.0000
+texte par défaut
+Style de cote: "Standard"
+Annotatif: Non
+
+
+@@@ end
+
+Commande: (entmake '((0 . "CIRCLE") (10 1.0 2.0 0.0) (40 . 14.0)))
+((0 . "CIRCLE") (10 1.0 2.0 0.0) (40 . 14.0))
+
+Commande: (setq ci (entlast))
+<Nom d'entité: 203747adb40>
+
+Commande: (command "_.DIMRADIUS" (list ci '(15.0 2.0 0.0)) "_non" "10,10")
+nil
+
+Commande: (li "dimrad")
+
+@@@ dimrad
+
+                  COTE      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 14e
+associative: oui
+typa: radial
+point de définition du centre: X=   1.0000  Y=   2.0000  Z=   0.0000
+point de définition:        X=  11.4637  Y=  11.3011  Z=   0.0000
+spécifié par l'utilisateur position du texte: X=   9.1900  Y=  10.0000  Z=   0.0000
+texte par défaut
+Style de cote: "Standard"
+Modifications du style de cote:
+ DIMUPT      Actif
+Annotatif: Non
+
+
+@@@ end
+
+Commande: (command "_.DIMDIAMETER" (list ci '(15.0 2.0 0.0)) "_non" "10,10")
+nil
+
+Commande: (li "dimdia")
+
+@@@ dimdia
+
+                  COTE      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 160
+associative: oui
+type: diamètre
+       point de définition: X=  -9.4637  Y=  -7.3011  Z=   0.0000
+point de définition:        X=  11.4637  Y=  11.3011  Z=   0.0000
+spécifié par l'utilisateur position du texte: X=   9.1600  Y=  10.0000  Z=   0.0000
+texte par défaut
+Style de cote: "Standard"
+Modifications du style de cote:
+ DIMUPT      Actif
+Annotatif: Non
+
+
+@@@ end
+
+Commande: (command "_.DIMORDINATE" "_non" "3,4" "_non" "5,14")
+nil
+
+Commande: (li "dimord")
+
+@@@ dimord
+
+                  COTE      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 172
+associative: non
+type: coordonnée X
+fonction      point de définition: X=   3.0000  Y=   4.0000  Z=   0.0000
+premier      point de définition: X=   5.0000  Y=  14.0000  Z=   0.0000
+fonction SCU  point de définition: X=   0.0000  Y=   0.0000  Z=   0.0000
+défaut position du texte: X=   5.0000  Y=  14.4800  Z=   0.0000
+texte par défaut
+Style de cote: "Standard"
+Annotatif: Non
+
+
+@@@ end
+
+Commande: (command "_.LEADER" "_non" "0,0" "_non" "10,5" "" "note" "")
+nil
+
+Commande: (li "leader-text")
+
+@@@ leader-text
+
+                  MTEXT     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 17e
+             Style = "Standard"
+        Annotatif: Non
+Emplacement:                X=  10.0900  Y=   5.0000  Z=   0.0000
+Largeur:                    0.0000
+Normale:                    X=   0.0000  Y=   0.0000  Z=   1.0000
+Rotation:                  0
+Hauteur du texte:           0.1800
+Espacement:    Multiple (1x =    0.3000)
+Ancrage:                    Au milieu à gauche
+Direction:                  De gauche à droite
+Contenu:                    \A1;note
+
+@@@ end
+
+Commande: (setq le (ssget "_X" (quote ((0 . "LEADER")))))
+<Selection set: 2>
+
+Commande: (princ "\n@@@ leader\n")
+
+@@@ leader
+"\n@@@ leader\n"
+
+Commande: (command "_.LIST" le "")
+
+                  LEADER    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 17d
+associative: non
+Normal:               X=   0.0000  Y=   0.0000  Z=   1.0000
+Direction horizontale: X=   1.0000  Y=   0.0000  Z=   0.0000
+Sommet:        X=   0.0000  Y=   0.0000  Z=   0.0000
+Sommet:        X=  10.0000  Y=   5.0000  Z=   0.0000
+Attache de ligne de repère: Actif
+Flèche:    Actif
+Type de chemin: Droit
+Associé à:   MTEXT    Identificateur = 17E
+Style de cote: "Standard"
+        Annotatif: Non
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (command "_.MLINE" "_non" "0,0" "_non" "10,5" "_non" "20,0" "")
+nil
+
+Commande: (li "mline")
+
+@@@ mline
+
+                  MLINE     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 17f
+
+Justification = Nulle, Echelle = 2.00, Style = STANDARD
+Sommet 0: X=   0.0000  Y=   0.0000  Z=   0.0000
+
+Sommet 1: X=  10.0000  Y=   5.0000  Z=   0.0000
+
+Sommet 2: X=  20.0000  Y=   0.0000  Z=   0.0000
+
+@@@ end
+
+Commande: (command "_.-HATCH" "_P" "ANSI31" 1.0 0.0 "_W" "_N" "_non" "0,0" "_non" "10,0" "_non" "10,10" "_C" "" "")
+nil
+
+Commande: (li "hatch")
+
+@@@ hatch
+
+                  HATCH     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 183
+                 Motif de hachures ANSI31
+                 Annotatif: Non
+                 Echelle de hachures    1.0000
+                 Angle de hachures      0
+                 Non associatif
+                 Aire      50.0000
+                 Origine    X=   0.0000  Y=   0.0000  Z=   0.0000
+
+@@@ end
+
+Commande: (command "_.-HATCH" "_P" "_S" "_W" "_N" "_non" "0,0" "_non" "10,0" "_non" "10,10" "_C" "" "")
+nil
+
+Commande: (li "hatch-solid")
+
+@@@ hatch-solid
+
+                  HATCH     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 186
+                 Motif de hachures SOLID
+                 Non associatif
+                 Aire      50.0000
+                 Origine    X=   0.0000  Y=   0.0000  Z=   0.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "TOLERANCE") (100 . "AcDbEntity") (100 . "AcDbFcf") (3 . "ISO-25") (10 1.0 2.0 0.0) (1 . "{\\Fgdt;j}%%v0.1%%v%%vA") (11 1.0 0.0 0.0)))
+((0 . "TOLERANCE") (100 . "AcDbEntity") (100 . "AcDbFcf") (3 . "ISO-25") (10 1.0 2.0 0.0) (1 . "{\\Fgdt;j}%%v0.1%%v%%vA") (11 1.0 0.0 0.0))
+
+Commande: (li "tolerance")
+
+@@@ tolerance
+
+                  TOLERANCE  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 187
+                   emplacement  X=   1.0000  Y=   2.0000  Z=   0.0000
+                   texte {\Fgdt;j}%%v0.1%%v%%vA
+Style de cote: "Standard"
+                   Annotatif: Non
+
+@@@ end
+
+Commande: (command "_.-GROUP" "_C" "GG" "desc" ci "")
+nil
+
+Commande: (princ "\n@@@ group\n")
+
+@@@ group
+"\n@@@ group\n"
+
+Commande: (command "_.LIST" ci "")
+
+                  CERCLE    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 14c
+                   Groupe = GG
+            centre point, X=   1.0000  Y=   2.0000  Z=   0.0000
+             rayon   14.0000
+     circonférence   87.9646
+              aire  615.7522
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: _.QUIT
+_Y
+Voulez-vous vraiment ignorer les modifications du dessin? <N> _Y
+
+LogFilePath has been restored to ''.

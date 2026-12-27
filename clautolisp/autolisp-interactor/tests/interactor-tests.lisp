@@ -29,6 +29,18 @@
     (is (equal '(print x) form))                ; a `(' line reads as a sexp
     (is (eq :blank blank))))
 
+(test the-input-wait-function-comes-before-each-line
+  (with-input-from-string (stream (format nil "one~%two~%"))
+    (let* ((seen '())
+           (*input-wait-function* (lambda (stream)
+                                    (push (peek-char nil stream nil :end) seen)
+                                    (when (= (length seen) 3) :eof)))
+           (context (make-input-context :stream stream)))
+      (is (equal '("one" "two" :eof)
+                 (loop repeat 3
+                       collect (read-line-from-input-context context))))
+      (is (equal '(:end #\t #\o) seen)))))
+
 (test comma-command-read-takes-sexps-except-comma-lines
   (destructuring-bind (sexp cmd)
       (read-all #'comma-command-read (format nil "(setq x 1)~%,date~%"))

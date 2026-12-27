@@ -1,0 +1,65 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What is left of the layouts
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.110 the layouts of cador are the objects of the dictionary ACAD_LAYOUT (=cador/source/layouts.lisp=):
+LAYOUT / -LAYOUT, CTAB, group 410, Layouts.Add, Layout.Delete, Name, TabOrder, ActiveLayout. Measured on
+AutoCAD 2022, BricsCAD V25, V26 and V27 on 2026-12-24 (=probes/sunset/probe-layouts.lsp= and =-2=).
+
+Left:
+
+- *The viewports* are there since 2.6.111 (=cador/source/layout-viewports.lisp=; measured on 2026-12-24 with
+  =probes/sunset/probe-layout-viewports.lsp= and =-2=, AutoCAD 2022, BricsCAD V25 and V27): the two of a layout that
+  is first current, MVIEW, MSPACE, PSPACE, CHSPACE, CVPORT, MSpace, ActivePViewport, AddPViewport. Of them are left:
+  - ZOOM and -PAN are there since 2.6.112 (=probes/sunset/probe-zoom.lsp= and =-2=); the window has the shape 4:3
+    and no size (SCREENSIZE is 0 0), VIEWSIZE is 0 until the first view, and LASTPOINT stays. In a locked viewport
+    the products zoom the sheet; here nothing happens. The option Dynamic does nothing.
+  - The options of MVIEW and VPCLIP are there since 2.6.119 (=viewport-clip.lisp=; =probes/sunset/probe-mview-options.lsp=,
+    =-2= and =-3=). Restore takes the configurations of -VPORTS. Left of them: a new viewport on AutoCAD has the
+    shade plot (170) that was given last; the extents of a spline are a rough estimate on AutoCAD, and here exact;
+    68 is -1 there after a viewport was erased and brought back. That BricsCAD puts the view in the target when a
+    boundary is scaled was measured with SCALE; ENTMOD of the radius is taken to do the same. That AutoCAD
+    numbers the viewports of a copied or imported layout in their order when it is first shown was not measured.
+  - VisualStyle, ModelView and SheetView of a viewport are not there, nor CHSPACE through a viewport that is turned
+    (51) or has another direction (16).
+  - What depends on the window: the width of AutoCAD's sheet (40), VIEWSIZE of BricsCAD's, SCREENSIZE. A viewport
+    that is very small on the screen has 68 = -1 on AutoCAD, and is not in (vports).
+  - AutoCAD gives a layout made with -LAYOUT New a page without margins, cador that of Layout1. A layout that
+    was never set up gets A4 or Letter by MEASUREMENT; Letter was not measured.
+  - In a layout that is not current AutoCAD has 3 in 68 for every viewport but the first two.
+  - MVIEW in the model hangs BricsCAD V27, CHSPACE there AutoCAD 2022, COPY of a viewport all three. Here the first
+    two do nothing, and the copy of a viewport has the next number.
+- *BricsCAD V25 (French) and V26 (macOS).* There -LAYOUT New makes nothing that LAYOUTLIST shows, Copy stays
+  open, and Set does not find the layouts; LAYOUT New does make one. After Layouts.Add the new layout is in the
+  collection but not in LAYOUTLIST. The dialects bricscad-v25 and -v26 do as V27.
+- V27 stores a refused name of Layouts.Add as a block without layout, so that the next one has a higher number.
+- V27 gives Model third in the collection Layouts, where the drawing has it; cador gives it last, as V25 and V26.
+- V27 keeps the name in the object (group 1) when DICTRENAME gives the entry another key; cador takes the key.
+- Template and SAveas of -LAYOUT are there since 2.6.119 (=layout-files.lisp=; =probes/sunset/probe-layout-template.lsp=).
+  "SAveas Model" ends the command on AutoCAD; here, as on V27, it stays open. The option ? does nothing.
+- Deleting a layout does not free the settings of its pages elsewhere (ACAD_PLOTSETTINGS).
+
+* DVIEW (2.6.217)
+
+=DVIEW=, =PAN=, and =VIEWDIR=, =VIEWTWIST=, =TARGET=, =LENSLENGTH=, =FRONTZ=, =BACKZ= and =VIEWMODE= of the viewport of a layout
+(=cador/source/command-dview.lisp=; =probes/sunset/probe-dview.lsp= and =-2.lsp= on AutoCAD 2022, BricsCAD V25 and V27). Not
+followed:
+- the target is on AutoCAD as high as something in the middle of the screen (1.5, later 1.6875, for a line from 0 to 3); here it is
+  the middle of the drawing. =FRONTZ= and =BACKZ= go with it there;
+- after =DVIEW= with a distance BricsCAD keeps odd values: a target at the height 3, =FRONTZ= 1, a centre moved by 1.2;
+- =U= does not take a =DVIEW= back on BricsCAD; here it does, as on AutoCAD;
+
+* CHSPACE, VPMAX, VPMIN (2.6.219)
+
+=probes/sunset/probe-sheet-commands.lsp= and =-2.lsp= on AutoCAD 2022, BricsCAD V25 and V27. Not followed:
+- what AutoCAD moves with =CHSPACE= comes last in the drawing then, the first object that was picked at the end: =ENTLAST= gives
+  it there; here it keeps its place;
+- after =VPMAX= and =VPMIN= from the sheet AutoCAD has 0,0 for group 12, the target in the middle, and a direction as long as 26.6;
+  the viewport was the last in the order of 68, and =MSPACE= went to another one. Here all is as before;
+- while a viewport is maximized AutoCAD turns the others off (68 is 0, 90 has the bit 0x20000);
+- the window is 4 by 3 here; it had the shape of the window on the products;
+- =ENTMAKEX= of a =VIEWPORT= with 68 and 69 but without 12 and 45 is refused by AutoCAD; not looked into.

@@ -32,63 +32,6 @@ stream containing LINES (one per get* read)."
   (let ((mock (make-cador)))
     (is (null (clautolisp.autolisp-host:host-getstring mock nil)))))
 
-;;; --- Slice 4b: GUI dialog projection of the get-family -------------------
-;;; %cador-park-dialog-kind decides, from the publication specials and FILEDIA /
-;;; CMDDIA, whether a parked read is to be rendered by the GUI as a modal dialog.
-
-(defun %dialog-kind (mock &key kind prompt keywords file projection)
-  "Evaluate CLAUTOLISP.CADOR::%CADOR-PARK-DIALOG-KIND for MOCK with the read's
-publication specials bound as given."
-  (let ((clautolisp.cador::*cador-read-input-kind* (or kind :input))
-        (clautolisp.cador::*cador-read-prompt*     prompt)
-        (clautolisp.cador::*cador-read-keywords*   keywords)
-        (clautolisp.cador::*cador-read-file*       file)
-        (clautolisp.cador::*cador-ui-projection*   projection))
-    (clautolisp.cador::%cador-park-dialog-kind mock)))
-
-(test park-dialog-keyword-read-is-a-dialog-when-cmddia-on
-  (let ((mock (make-cador)))
-    (host-setvar mock "CMDDIA" 1)
-    (is (eq :keyword
-            (%dialog-kind mock :kind :keyword
-                               :keywords '("Yes" "No" "Cancel"))))))
-
-(test park-dialog-keyword-read-is-console-when-cmddia-off
-  (let ((mock (make-cador)))
-    (host-setvar mock "CMDDIA" 0)
-    (is (null (%dialog-kind mock :kind :keyword
-                                 :keywords '("Yes" "No" "Cancel"))))))
-
-(test park-dialog-keyword-read-is-console-under-dash-projection
-  (let ((mock (make-cador)))
-    (host-setvar mock "CMDDIA" 1)
-    ;; "-QUIT" binds the projection to :console: never a dialog, whatever CMDDIA.
-    (is (null (%dialog-kind mock :kind :keyword
-                                 :keywords '("Yes" "No" "Cancel")
-                                 :projection :console)))))
-
-(test park-dialog-keyword-read-without-keywords-is-console
-  (let ((mock (make-cador)))
-    (host-setvar mock "CMDDIA" 1)
-    (is (null (%dialog-kind mock :kind :keyword)))))
-
-(test park-dialog-file-read-is-a-filedialog-when-filedia-on
-  (let ((mock (make-cador)))
-    (host-setvar mock "FILEDIA" 1)
-    (is (eq :file (%dialog-kind mock :kind :string :file t)))))
-
-(test park-dialog-file-read-is-console-when-filedia-off
-  (let ((mock (make-cador)))
-    (host-setvar mock "FILEDIA" 0)
-    (is (null (%dialog-kind mock :kind :string :file t)))))
-
-(test park-dialog-plain-point-read-is-never-a-dialog
-  (let ((mock (make-cador)))
-    (host-setvar mock "CMDDIA" 1)
-    (host-setvar mock "FILEDIA" 1)
-    (is (null (%dialog-kind mock :kind :point)))
-    (is (null (%dialog-kind mock :kind :string)))))
-
 (test host-getint-parses-integer
   (let ((mock (cador-with-input '("42"))))
     (is (eql 42 (clautolisp.autolisp-host:host-getint mock nil)))))
@@ -114,113 +57,18 @@ publication specials bound as given."
     (let ((p (clautolisp.autolisp-host:host-getpoint mock nil)))
       (is (equalp '(1.0d0 2.0d0 3.0d0) p)))))
 
-;;; Slice 5: getpoint honours INITGET keywords (LINE's Close/Undo etc.) -- a
-;;; matching answer comes back as its keyword string, a point parses as before.
-
-(test host-getpoint-returns-an-initget-keyword
-  (let ((mock (cador-with-input '("Close"))))
-    (clautolisp.autolisp-host:host-initget mock 0 '("Close" "Undo"))
-    (let ((v (clautolisp.autolisp-host:host-getpoint mock nil)))
-      (is (typep v 'clautolisp.autolisp-runtime:autolisp-string))
-      (is (string= "Close" (clautolisp.autolisp-runtime:autolisp-string-value v))))))
-
-(test host-getpoint-accepts-a-keyword-abbreviation
-  (let ((mock (cador-with-input '("C"))))
-    (clautolisp.autolisp-host:host-initget mock 0 '("Close" "Undo"))
-    (let ((v (clautolisp.autolisp-host:host-getpoint mock nil)))
-      (is (string= "Close" (clautolisp.autolisp-runtime:autolisp-string-value v))))))
-
-(test host-getpoint-with-keywords-still-parses-a-point
-  (let ((mock (cador-with-input '("3,4"))))
-    (clautolisp.autolisp-host:host-initget mock 0 '("Close" "Undo"))
-    (let ((p (clautolisp.autolisp-host:host-getpoint mock nil)))
-      (is (listp p))
-      (is (= 3.0d0 (first p)))
-      (is (= 4.0d0 (second p))))))
-
-(test host-getpoint-empty-input-ends-even-with-keywords
-  ;; Enter (empty line) is not a keyword match -> nil, so a LINE chain ends.
-  (let ((mock (cador-with-input '(""))))
-    (clautolisp.autolisp-host:host-initget mock 0 '("Close"))
-    (is (null (clautolisp.autolisp-host:host-getpoint mock nil)))))
-
 (test host-getdist-parses-real
   (let ((mock (cador-with-input '("12.5"))))
     (is (= 12.5d0 (clautolisp.autolisp-host:host-getdist mock nil)))))
 
-;;; The numeric get* family honours INITGET keywords too (AutoCAD/BricsCAD
-;;; getdist/getreal/getint/getangle accept option keywords), so CIRCLE can offer
-;;; [Diameter] on a radius read. A matching answer -> the keyword string; a
-;;; number still parses; a non-matching, non-numeric answer -> nil.
-
-(test host-getdist-returns-an-initget-keyword
-  (let ((mock (cador-with-input '("Diameter"))))
-    (clautolisp.autolisp-host:host-initget mock 0 '("Diameter"))
-    (let ((v (clautolisp.autolisp-host:host-getdist mock nil)))
-      (is (typep v 'clautolisp.autolisp-runtime:autolisp-string))
-      (is (string= "Diameter" (clautolisp.autolisp-runtime:autolisp-string-value v))))))
-
-(test host-getdist-with-keywords-still-parses-a-magnitude
-  (let ((mock (cador-with-input '("10"))))
-    (clautolisp.autolisp-host:host-initget mock 0 '("Diameter"))
-    (is (= 10.0d0 (clautolisp.autolisp-host:host-getdist mock nil)))))
-
-(test host-getreal-returns-an-initget-keyword
-  (let ((mock (cador-with-input '("Diameter"))))
-    (clautolisp.autolisp-host:host-initget mock 0 '("Diameter"))
-    (let ((v (clautolisp.autolisp-host:host-getreal mock nil)))
-      (is (string= "Diameter" (clautolisp.autolisp-runtime:autolisp-string-value v))))))
-
-(test host-getint-returns-an-initget-keyword
-  (let ((mock (cador-with-input '("Undo"))))
-    (clautolisp.autolisp-host:host-initget mock 0 '("Undo"))
-    (let ((v (clautolisp.autolisp-host:host-getint mock nil)))
-      (is (string= "Undo" (clautolisp.autolisp-runtime:autolisp-string-value v))))))
-
-(test host-getangle-returns-an-initget-keyword
-  (let ((mock (cador-with-input '("Reference"))))
-    (clautolisp.autolisp-host:host-initget mock 0 '("Reference"))
-    (let ((v (clautolisp.autolisp-host:host-getangle mock nil)))
-      (is (string= "Reference" (clautolisp.autolisp-runtime:autolisp-string-value v))))))
-
-(test host-getdist-with-base-point-returns-distance
-  ;; A pick / coordinate answer with a BASE: distance(base, point), not
-  ;; the point's X (the cadgui CIRCLE-radius live bug).
-  (let ((mock (cador-with-input '("3,4"))))
-    (is (= 5.0d0 (clautolisp.autolisp-host:host-getdist
-                  mock nil :base '(0.0d0 0.0d0 0.0d0))))))
-
-(test host-getdist-with-base-point-3d
-  (let ((mock (cador-with-input '("4,6,3"))))
-    (is (= 5.0d0 (clautolisp.autolisp-host:host-getdist
-                  mock nil :base '(1.0d0 2.0d0 3.0d0))))))
-
-(test host-getdist-with-base-typed-number-passes-through
-  ;; With a base, a typed magnitude is still returned verbatim.
-  (let ((mock (cador-with-input '("7.5"))))
-    (is (= 7.5d0 (clautolisp.autolisp-host:host-getdist
-                  mock nil :base '(0.0d0 0.0d0 0.0d0))))))
-
-(test host-getdist-with-base-live-repro
-  ;; Exact numbers from the thalassa live session: base (0 0 0), pick at
-  ;; (22.46 5.328). Old code returned 22.459... (the X); fixed -> ~23.08.
-  (let* ((mock (cador-with-input '("22.46,5.328")))
-         (got  (clautolisp.autolisp-host:host-getdist
-                mock nil :base '(0.0d0 0.0d0 0.0d0))))
-    (is (< (abs (- got 23.0831d0)) 1d-3))
-    (is (> got 23.0d0))))                      ; definitely not the bare X 22.46
-
-(test host-getdist-no-base-reads-two-points
-  ;; (getdist) with no base: a first point then a second; the distance
-  ;; between them is the result.
-  (let ((mock (cador-with-input '("0,0" "3,4"))))
-    (is (= 5.0d0 (clautolisp.autolisp-host:host-getdist mock nil)))))
-
-(test host-getangle-parses-radian-real
-  ;; 0.5 round-trips losslessly through CL's reader; 1.5708 would
-  ;; lose precision in the single-float -> double-float coerce.
-  (let ((mock (cador-with-input '("0.5"))))
-    (is (= 0.5d0 (clautolisp.autolisp-host:host-getangle mock nil)))))
+(test host-getangle-without-unit-is-in-the-current-units
+  ;; probes/sunset/probe-typed-input.lsp: degrees, unless AUNITS is 2 (grads) or 3 (radians)
+  (let ((mock (cador-with-input '("45" "50" "0.5"))))
+    (flet ((next () (clautolisp.autolisp-host:host-getangle mock nil))
+           (units (n) (clautolisp.autolisp-host:host-set-derived-sysvar mock "AUNITS" n)))
+      (is (< (abs (- (/ pi 4) (next))) 1d-9))
+      (units 2) (is (< (abs (- (/ pi 4) (next))) 1d-9))
+      (units 3) (is (= 0.5d0 (next))))))
 
 (defun %angle= (mock expected)
   "Read an angle from MOCK's host-getangle and compare it to EXPECTED
@@ -250,16 +98,13 @@ degrees is not bit-exact)."
 
 (test host-getangle-radians-pi-expressions
   (is (%angle= (cador-with-input '("pi rd")) pi))
-  (is (%angle= (cador-with-input '("2pi rd")) (* 2 pi)))
-  (is (%angle= (cador-with-input '("2 pi rd")) (* 2 pi)))
+  (is (%angle= (cador-with-input '("2pi rd")) 0))
+  (is (%angle= (cador-with-input '("2 pi rd")) 0))
   (is (%angle= (cador-with-input '("4/3 pi rd")) (* 4/3 pi)))
-  (is (%angle= (cador-with-input '("-3/2 pi rd")) (* -3/2 pi)))
+  ;; an angle is given from 0 to 2 pi
+  (is (%angle= (cador-with-input '("-3/2 pi rd")) (* 1/2 pi)))
   ;; pi with no explicit rd is still radians.
   (is (%angle= (cador-with-input '("pi")) pi)))
-
-(test host-getangle-bare-number-is-radians
-  ;; Back-compat: an un-united number is taken as radians.
-  (is (%angle= (cador-with-input '("0.5")) 0.5d0)))
 
 (test host-getangle-rejects-garbage
   (is (null (clautolisp.autolisp-host:host-getangle
@@ -284,22 +129,26 @@ degrees is not bit-exact)."
     (clautolisp.autolisp-host:host-initget mock 0 '("Yes" "No"))
     (is (null (clautolisp.autolisp-host:host-getkword mock nil)))))
 
-(test host-getkword-without-initget-returns-line
-  (let ((mock (cador-with-input '("anything"))))
-    (let ((kw (clautolisp.autolisp-host:host-getkword mock nil)))
-      (is (string= "anything"
-                   (clautolisp.autolisp-runtime:autolisp-string-value kw))))))
+(test host-getkword-without-initget-takes-return-only
+  (let ((mock (cador-with-input '("anything" "" "left"))))
+    (is (null (clautolisp.autolisp-host:host-getkword mock nil)))
+    (is (string= "left" (read-line (clautolisp.cador::cador-prompt-stream mock) nil)))))
+
+(test a-refused-answer-is-asked-again
+  (let ((mock (cador-with-input '("abc" "1.5" "0" "12"))))
+    (clautolisp.autolisp-host:host-initget mock 2 '())
+    (is (= 12 (clautolisp.autolisp-host:host-getint mock nil)))
+    (is (search "Requires" (get-output-stream-string (cador-prompt-output mock)))))
+  ;; the Lisp reader has no part in it
+  (is (null (clautolisp.autolisp-host:host-getreal (cador-with-input '("#.(+ 1 2)")) nil))))
 
 (test initget-state-is-one-shot
-  (let ((mock (cador-with-input '("first" "second"))))
-    (clautolisp.autolisp-host:host-initget mock 0 '("OK" "Cancel"))
-    ;; First call sees the initget keywords (and rejects "first").
-    (is (null (clautolisp.autolisp-host:host-getkword mock nil)))
-    ;; Second call: initget state already consumed; falls through to
-    ;; "return whatever line".
-    (let ((kw (clautolisp.autolisp-host:host-getkword mock nil)))
-      (is (string= "second"
-                   (clautolisp.autolisp-runtime:autolisp-string-value kw))))))
+  (let ((mock (cador-with-input '("first" "ok" "ok" ""))))
+    (clautolisp.autolisp-host:host-initget mock 1 '("OK" "Cancel"))
+    (is (string= "OK" (clautolisp.autolisp-runtime:autolisp-string-value
+                       (clautolisp.autolisp-host:host-getkword mock nil))))
+    ;; without its keywords "ok" is refused, and RETURN taken
+    (is (null (clautolisp.autolisp-host:host-getkword mock nil)))))
 
 (test prompt-text-precedes-input-prompt
   (let ((mock (cador-with-input '("ok"))))

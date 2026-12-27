@@ -1,0 +1,122 @@
+product BricsCAD 25.0 BricsCAD
+fresh "" (0 0 0 ) (1 0 0 ) (0 1 0 ) 1
+  still active
+origin => "*NO NAME*" (10 0 0 ) (1 0 0 ) (0 1 0 ) 0
+  still active
+then z 90 => "*NO NAME*" (10 0 0 ) (0 1 0 ) (-1 0 0 ) 0
+  still active
+then origin in it => "*NO NAME*" (8 1 3 ) (0 1 0 ) (-1 0 0 ) 0
+  still active
+then x 90 => "*NO NAME*" (8 1 3 ) (0 1 0 ) (0 0 1 ) 0
+  still active
+then y 30 => "*NO NAME*" (8 1 3 ) (-0.5 0.86603 0 ) (0 0 1 ) 0
+  still active
+previous 1 => "*NO NAME*" (8 1 3 ) (0 1 0 ) (0 0 1 ) 0
+  still active
+previous 2 => "*NO NAME*" (8 1 3 ) (0 1 0 ) (-1 0 0 ) 0
+  still active
+world => "" (0 0 0 ) (1 0 0 ) (0 1 0 ) 1
+  still active
+previous after world => "*NO NAME*" (8 1 3 ) (0 1 0 ) (-1 0 0 ) 0
+  still active
+  still active
+bare origin => "*NO NAME*" (5 6 7 ) (1 0 0 ) (0 1 0 ) 0
+  still active
+  still active
+bare three => "*NO NAME*" (1 1 0 ) (0 1 0 ) (-1 0 0 ) 0
+  still active
+  still active
+bare two => "*NO NAME*" (1 1 0 ) (0.6 0.8 0 ) (-0.8 0.6 0 ) 0
+  still active
+  still active
+three point => "*NO NAME*" (1 1 0 ) (0 0 1 ) (0 1 0 ) 0
+  still active
+  still active
+zaxis => "*NO NAME*" (1 2 3 ) (1 0 0 ) (0 1 0 ) 0
+  still active
+  still active
+zaxis x => "*NO NAME*" (1 2 3 ) (0 1 0 ) (0 0 1 ) 0
+  still active
+  still active
+zaxis slanted => "*NO NAME*" (0 0 0 ) (-0.89443 0.44721 0 ) (-0.35857 -0.71714 0.59761 ) 0
+  still active
+  still active
+negative z => "*NO NAME*" (0 0 0 ) (0.70711 -0.70711 0 ) (0.70711 0.70711 0 ) 0
+  still active
+world by return => "" (0 0 0 ) (1 0 0 ) (0 1 0 ) 1
+  still active
+view => "" (0 0 0 ) (1 0 0 ) (0 1 0 ) 1
+  still active
+  still active
+z by two points => "*NO NAME*" (0 0 0 ) (0.6 0.8 0 ) (-0.8 0.6 0 ) 0
+  still active
+  still active
+ortho _T => "" (0 0 0 ) (1 0 0 ) (0 1 0 ) 1
+  still active
+  still active
+ortho _B => "*NO NAME*" (0 0 0 ) (-1 0 0 ) (0 1 0 ) 0
+  still active
+  still active
+ortho _F => "" (0 0 0 ) (1 0 0 ) (0 1 0 ) 1
+  still active
+  still active
+ortho _BA => "*NO NAME*" (0 0 0 ) (-1 0 0 ) (0 0 1 ) 0
+  still active
+  still active
+ortho _L => "*NO NAME*" (0 0 0 ) (0 -1 0 ) (0 0 1 ) 0
+  still active
+  still active
+ortho _R => "" (0 0 0 ) (1 0 0 ) (0 1 0 ) 1
+  still active
+  still active
+object line => "*NO NAME*" (1 2 0 ) (0.6 0.8 0 ) (-0.8 0.6 0 ) 0
+  still active
+  still active
+object line, far end => "*NO NAME*" (4 6 0 ) (-0.6 -0.8 0 ) (0.8 -0.6 0 ) 0
+  still active
+  still active
+object circle => "*NO NAME*" (1 3 3 ) (0 0 1 ) (0 -1 0 ) 0
+  still active
+  still active
+object text => "*NO NAME*" (3 3 0 ) (0.87758 0.47943 0 ) (-0.47943 0.87758 0 ) 0
+  still active
+  still active
+object arc => "*NO NAME*" (20 0 0 ) (0.87758 0.47943 0 ) (-0.47943 0.87758 0 ) 0
+  still active
+  still active
+  still active
+save => "alpha" (1 2 0 ) (1 0 0 ) (0 1 0 ) 0
+record ((0 . "UCS") (2 . "alpha") (70 . 0) (10 1 2 0 ) (11 1 0 0 ) (12 0 1 0 ) (79 . 0) (146 . 0) )
+  still active
+world after save => "" (0 0 0 ) (1 0 0 ) (0 1 0 ) 1
+  still active
+restore => "alpha" (1 2 0 ) (1 0 0 ) (0 1 0 ) 0
+  still active
+move after restore => "*NO NAME*" (2 2 0 ) (1 0 0 ) (0 1 0 ) 0
+  still active
+previous after restore => "alpha" (1 2 0 ) (1 0 0 ) (0 1 0 ) 0
+  still active
+  still active
+named save => "beta" (0 0 0 ) (1 0 0 ) (0 1 0 ) 1
+  still active
+named restore => "alpha" (1 2 0 ) (1 0 0 ) (0 1 0 ) 0
+  still active
+  still active
+delete => "" (0 0 0 ) (1 0 0 ) (0 1 0 ) 1
+record gone
+  still active
+delete current => "beta" (0 0 0 ) (1 0 0 ) (0 1 0 ) 1
+  still active
+delete current 2 => "" (0 0 0 ) (1 0 0 ) (0 1 0 ) 1
+  still active
+view world (0 0 1 )(0 0 0 )(344.18692 148.5 0 )0(2 2 0 )0(0 0 )(1 0.95885 0 )(21.75517 7.3794 5 )(0 0 )
+view turned (0 0 1 )(0 10 0 )(148.5 -334.18692 0 )0(0 0 0 )0(0 0 )(1 0.95885 0 )(21.75517 7.3794 5 )(0 0 )
+view tilted (0 1 0 )(0 0 -10 )(148.5 0 334.18692 )0(0 0 0 )0(0 0 )(1 0.95885 0 )(21.75517 7.3794 5 )(0 0 )
+  still active
+setvar UCSORG T
+elevation "*NO NAME*" (0 0 0 ) (0 1 0 ) (-1 0 0 ) 0 (0 1 0 )
+  still active
+  still active
+in one call (10 7 0 0 ) "*NO NAME*" (7 0 0 ) (1 0 0 ) (0 1 0 ) 0
+  still active
+DONE

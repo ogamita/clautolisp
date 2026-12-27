@@ -33,9 +33,8 @@ or a drawing that already knows its format still wins.")
 the drawing's own VERSION is given — a DXF $ACADVER keyword (e.g. :ac1032 for
 DWG 2018, :ac1027 for 2013), or NIL for the codec's newest. The companion of
 *DEFAULT-DRAWING-FORMAT*: clautolisp binds it from SAVEFORMAT /
-CLAUTOLISPDEFAULTDRAWINGFORMAT (see cador). The DXF writer emits the requested
-$ACADVER (R9..R2018); the DWG writer follows it through the temp DXF
-(issues/closed/drawing-codec-version-output.issue, 2.2.120).")
+CLAUTOLISPDEFAULTDRAWINGFORMAT (see cador). NOTE: the current DXF/DWG writers
+record this version but still emit a fixed one — see the STUB in the codecs.")
 
 (defun register-drawing-codec (format &key reader writer)
   "Register READER and/or WRITER for FORMAT (a keyword). Either may be
@@ -75,16 +74,8 @@ BLOCKS section. Both come from a real drawing's structure, which is what
 this template carries (it was produced from the bundled empty drawing).
 Hand-building a skeleton was tried first and is a maintenance trap: it
 must then track what libredwg and AutoCAD expect."
-  ;; A delivered image (the frozen cadgui shell, a standalone executable) carries
-  ;; the drawing CODE but may lack the ASDF system registry, so this lookup can
-  ;; signal MISSING-COMPONENT. Degrade to NIL rather than let it escape: an
-  ;; unresolved template makes MAKE-DRAWING-FROM-TEMPLATE fall back to an empty
-  ;; drawing instead of aborting the caller (e.g. cadgui-make-workspace, which
-  ;; otherwise never starts the MDI driver -- see the frozen-shell asd registration
-  ;; in cadgui/shell/cadgui-shell.cpp).
-  (ignore-errors
-   (asdf:system-relative-pathname :clautolisp/drawing
-                                  "drawing/template/empty-drawing.dxf")))
+  (asdf:system-relative-pathname :clautolisp/drawing
+                                 "drawing/template/empty-drawing.dxf"))
 
 (defun make-drawing-from-template (&key (name "Drawing.dwg") path format version
                                         (template (drawing-template-path)))

@@ -1,0 +1,40 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-dxf-variable-dictionary-sysvars -- system variables saved in the drawing that the DXF header has not
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: deferred-dxf-header-only-header-variables
+#+BRANCH: variables-of-the-drawing
+#+DATE: 2026-12-22
+
+Until 2.6.65 clautolisp wrote every system variable of a drawing in the header of its DXF
+file, which AutoCAD refuses. Since 2.6.66 only the header variables are there, so the others
+that are saved in the drawing (*DRAWING-SAVED-SYSVARS*: MSLTSCALE, CANNOSCALE, CTABLESTYLE,
+CMLEADERSTYLE, LAYEREVAL, WIPEOUTFRAME, ...) lose their value when it is saved and read
+again. The CADs keep most of them as DICTIONARYVAR objects in the dictionary
+AcDbVariableDictionary, and those of the view and snap in the VPORT *Active.
+
+To do: measure which variables AutoCAD and BricsCAD keep there and with what text (set each,
+save as DXF, look), write them on saving, and read them.
+
+* Done (2.6.67, 2026-12-22)
+
+Measured in AutoCAD 2022 (accoreconsole): 80 variables have a DICTIONARYVAR in the DXF file
+once they were set, with 280 0 and the value as text in 1: integers in decimal, reals with
+six decimals, points as "1.000000;2.000000". CETRANSPARENCY is 0 by layer, 16777216 by
+block, else 33554432 + the opacity of 255 (0: 33554687, 45: 33554572). They are written when
+the file is saved, not by SETVAR. The table is *DICTIONARY-VARIABLES*
+(cador/source/dictionary-variables.lisp). AutoCAD reads what clautolisp writes: GETVAR gives
+the same values for 13 variables of all these types, and AUDIT finds 0 errors. The BricsCAD
+V26 fixture has the same objects; BricsCAD itself was not tried.
+
+The variables of the snap, the grid and the view were written in the VPORT record but never
+read from it: they are now (CADOR-LOAD-ACTIVE-VPORT).
+
+Not in AutoCAD's file in either place: ISOLINES, FACETRES, PELLIPSE, TSTACKALIGN, TSTACKSIZE,
+PDFFRAME, UCSVP. WIPEOUTFRAME and IMAGEFRAME have objects of their own (WIPEOUTVARIABLES,
+RASTERVARIABLES), which clautolisp keeps but does not update; GEOMAPMODE and IBLENVIRONMENT
+have a DICTIONARYVAR in another dictionary, not looked at.
+
+Also seen: the inventory says TEXTJUSTIFY is read-only and "Left"; in AutoCAD 2022 it is "."
+at first and SETVAR takes "Center". See textjustify-can-be-set.

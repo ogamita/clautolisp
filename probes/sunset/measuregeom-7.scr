@@ -1,0 +1,7 @@
+(defun lg (k v / f) (setq f (open okw-result-file "a")) (princ k f) (princ " " f) (prin1 v f) (princ "\n" f) (close f) (princ))
+(defun st (n res / ) (setvar "FACETRES" res) (command "_.STLOUT" (entlast) "" "_N" (strcat "w-" n ".stl")) (command "_.ERASE" (entlast) "") (princ))
+(setvar "CMDECHO" 1)
+(progn (command "_.ARC" (list 50.0 50.0 0.0) (list 53.0 53.0 0.0) (list 56.0 50.0 0.0)) (setq ar (entlast)) (command "_.LINE" (list 0.0 0.0 0.0) (list 10.0 5.0 0.0) "") (setq li (entlast)) (command "_.ZOOM" "_E") (command "_.MEASUREGEOM" "_R" (list ar (list 53.0 53.0 0.0)) "_A" (list ar (list 53.0 53.0 0.0)) "_X") (lg "ra" (list (getvar "CMDACTIVE") (getvar "DISTANCE") (getvar "AREA") (getvar "PERIMETER") (getvar "LASTANGLE") (getvar "LASTPOINT"))) (command "_.MEASUREGEOM" "_A" "" (list 0.0 0.0 0.0) (list 5.0 0.0 0.0) (list 0.0 5.0 0.0) "_X") (lg "vertex" (list (getvar "CMDACTIVE") (getvar "DISTANCE") (getvar "AREA") (getvar "PERIMETER") (getvar "LASTANGLE") (getvar "LASTPOINT"))) (command "_.MEASUREGEOM" "_AR" "_O" li "_X") (lg "open" (list (getvar "CMDACTIVE") (getvar "DISTANCE") (getvar "AREA") (getvar "PERIMETER") (getvar "LASTANGLE") (getvar "LASTPOINT"))) (command "_.MEASUREGEOM" "_AR" "_O" ar "_X") (lg "arcarea" (list (getvar "CMDACTIVE") (getvar "DISTANCE") (getvar "AREA") (getvar "PERIMETER") (getvar "LASTANGLE") (getvar "LASTPOINT"))) (princ))
+(command)
+_.QUIT
+_Y

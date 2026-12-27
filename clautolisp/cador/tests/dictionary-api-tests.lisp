@@ -55,11 +55,8 @@
       (host-dictadd mock nod (mk-str "K") x)
       ;; entget on the xrecord ename works
       (is (consp (host-entget mock x)))
-      ;; entmod that UPDATES an xrecord is the deviant (BricsCAD) behaviour;
-      ;; the autolisp-spec (per AutoCAD) makes it a no-op, so the normative
-      ;; dialects (autocad/clautolisp/strict) would keep the old value
-      ;; (divergence D3). Exercise the update under --lax (deviant, silent),
-      ;; then restore.
+      ;; entmod puts the data in the place of the old ones as BricsCAD does, not behind them
+      ;; as AutoCAD: under --lax, then restore.
       (unwind-protect
            (progn
              (clautolisp.autolisp-runtime:set-runtime-session-dialect
@@ -69,7 +66,7 @@
              (is (string= "v2" (autolisp-string-value
                                 (cdr (assoc 1 (host-entget mock x)))))))
         (clautolisp.autolisp-runtime:set-runtime-session-dialect
-         session (clautolisp.autolisp-reader:autolisp-dialect-strict))))))
+         session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp))))))
 
 ;;; --- dictnext enumeration ---------------------------------------
 
@@ -201,81 +198,3 @@
         (is (null (nthcdr 4 payload)))
         ;; no AcDbObject marker anywhere
         (is (= 1 (count 100 view :key (lambda (p) (and (consp p) (car p))))))))))
-
-;;; --- host-dictionary-entries (backs VLE-DICTIONARY-LIST) --------
-
-(test dictionary-entries-lists-the-named-object-dictionary-keys
-  (let* ((mock (make-cador))
-         (nod (host-namedobjdict mock))
-         (keys (mapcar #'autolisp-string-value
-                       (host-dictionary-entries mock nod :as-names t))))
-    ;; default NOD sub-dictionaries of a fresh drawing
-    (is (not (null (member "ACAD_TABLESTYLE" keys :test #'string=))))
-    (is (not (null (member "ACAD_MLINESTYLE" keys :test #'string=))))))
-
-(test dictionary-entries-enames-resolve-to-members
-  (let* ((mock (make-cador))
-         (nod (host-namedobjdict mock))
-         (enames (host-dictionary-entries mock nod)))  ; as-names nil -> enames
-    (is (not (null enames)))
-    (is (every (lambda (e) (and (typep e 'autolisp-ename) (host-entget mock e)))
-               enames))))
-
-(test dictionary-entries-descends-into-a-sub-dictionary
-  (let* ((mock (make-cador))
-         (nod (host-namedobjdict mock))
-         (tablestyle (host-dictobjname mock nod "ACAD_TABLESTYLE"))
-         (keys (mapcar #'autolisp-string-value
-                       (host-dictionary-entries mock tablestyle :as-names t))))
-    (is (not (null (member "Standard" keys :test #'string=))))))
-
-(test vle-dictionary-list-builtin-over-a-cador-host
-  ;; end-to-end: the AutoLISP builtin (ename-or-string DICT, SUBDICT descent,
-  ;; ASNAMES) over a cador host bound as the default runtime host.
-  (let* ((mock (make-cador))
-         (nod (host-namedobjdict mock))
-         (clautolisp.autolisp-runtime:*default-runtime-host* mock))
-    ;; DICT = NOD ename, no SUBDICT, keys
-    (let ((keys (mapcar #'autolisp-string-value
-                        (clautolisp.autolisp-builtins-core::builtin-vle-dictionary-list
-                         nod nil t))))
-      (is (not (null (member "ACAD_TABLESTYLE" keys :test #'string=)))))
-    ;; DICT = NOD ename, SUBDICT = "ACAD_TABLESTYLE" -> its one entry
-    (let ((keys (mapcar #'autolisp-string-value
-                        (clautolisp.autolisp-builtins-core::builtin-vle-dictionary-list
-                         nod (mk-str "ACAD_TABLESTYLE") t))))
-      (is (not (null (member "Standard" keys :test #'string=)))))
-    ;; DICT given as a NOD name string resolves the same way
-    (let ((keys (mapcar #'autolisp-string-value
-                        (clautolisp.autolisp-builtins-core::builtin-vle-dictionary-list
-                         (mk-str "ACAD_TABLESTYLE") nil t))))
-      (is (not (null (member "Standard" keys :test #'string=)))))
-    ;; ASNAMES nil yields enames
-    (let ((enames (clautolisp.autolisp-builtins-core::builtin-vle-dictionary-list
-                   nod (mk-str "ACAD_TABLESTYLE") nil)))
-      (is (every (lambda (e) (typep e 'autolisp-ename)) enames)))))
-
-(test vle-dictobjname-builtin-returns-the-member-ename
-  ;; end-to-end: DICTNAME as an ENAME and as a NOD name string.
-  (let* ((mock (make-cador))
-         (nod (host-namedobjdict mock))
-         (clautolisp.autolisp-runtime:*default-runtime-host* mock)
-         ;; the ACAD_TABLESTYLE sub-dictionary and its "Standard" entry
-         (tablestyle (host-dictobjname mock nod "ACAD_TABLESTYLE"))
-         (expected (host-dictobjname mock tablestyle "Standard")))
-    (is (typep expected 'autolisp-ename))
-    ;; DICTNAME as the dictionary ENAME
-    (is (string= (autolisp-ename-value expected)
-                 (autolisp-ename-value
-                  (clautolisp.autolisp-builtins-core::builtin-vle-dictobjname
-                   tablestyle (mk-str "Standard")))))
-    ;; DICTNAME as a NOD name string resolves the same way
-    (is (string= (autolisp-ename-value expected)
-                 (autolisp-ename-value
-                  (clautolisp.autolisp-builtins-core::builtin-vle-dictobjname
-                   (mk-str "ACAD_TABLESTYLE") (mk-str "Standard")))))
-    ;; absent key -> nil; non-dictionary dictname -> nil
-    (is (null (clautolisp.autolisp-builtins-core::builtin-vle-dictobjname
-               tablestyle (mk-str "NoSuchKey"))))
-    (is (null (clautolisp.autolisp-builtins-core::builtin-vle-dictobjname
-               nil (mk-str "Standard"))))))

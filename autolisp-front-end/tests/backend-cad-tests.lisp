@@ -5875,7 +5875,7 @@ the CAD alone after the loop."
                           (alfe.protocol.file:emit-run-common-lsp
                            protocol :quit-after-session-p quit)))
              (text (uiop:read-file-string path)))
-        (is (search "(if *AUTOLISP_QUIT_AFTER_SESSION* (autolisp-host-quit))" text))
+        (is (search "(if (and *AUTOLISP_QUIT_AFTER_SESSION* (not *ALFE-DETACHED*)) (autolisp-host-quit))" text))
         (is (search (if quit "(setq *AUTOLISP_QUIT_AFTER_SESSION* T)"
                         "(setq *AUTOLISP_QUIT_AFTER_SESSION* nil)")
                     text))))))

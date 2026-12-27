@@ -24,18 +24,8 @@
 ;;;;   - Save NAME records the layout (a VPORT table record NAME); Restore NAME
 ;;;;     rebuilds it, the current viewport's number on the saved current piece
 ;;;;     and the smallest unused numbers on the rest; Delete NAME removes it;
-;;;;   - TILEMODE 0: CVPORT 1, and (vports) is the sheet, viewport 1, then the
-;;;;     layout's floating viewport 2 at (25.7 19.5) (231.3 175.5) on both;
-;;;;     viewport 1's corners are the products' own display extents, kept as
-;;;;     measured: AutoCAD (0.0 0.0) (15.8893 9.0), BricsCAD (-28.613 -13.59)
-;;;;     (285.613 208.59). MVIEW-created floating viewports are numbered from
-;;;;     3 (%layout-floating-viewports), each (id (cx-w/2 cy-h/2) (cx+w/2 cy+h/2))
-;;;;     from its entity center (10) and size (40/41) -- common to both vendors
-;;;;     (AutoCAD 2022 pfenny + BricsCAD V26 thalassa, 2026-12-23). The (vports)
-;;;;     ORDER diverges: after the sheet (1), BricsCAD lists the floating
-;;;;     viewports ASCENDING ((1)(2)(3)), AutoCAD newest-first / DESCENDING
-;;;;     ((1)(3)(2)). AutoCAD 2022 is normative, so clautolisp / strict descend.
-;;;;     The viewport entity's 68 / 90 groups diverge too (command-layout.lisp).
+;;;;   - TILEMODE 0: the viewports of the sheet, see layout-viewports.lisp. AutoCAD
+;;;;     gives (0.0 0.0) (15.8893 9.0) for the corners of the sheet, its window.
 ;;;; Join was not measured (it picks viewports) and changes nothing.
 
 (in-package #:clautolisp.cador)
@@ -59,11 +49,9 @@ current one first."
     (if (and cell (eql 0 (sysvar-cell-value cell))) 0 1)))
 
 (defun cador-current-viewport-id (host)
-  "CVPORT: in a layout (TILEMODE 0), 1 when paper space is active (PSPACE) and the floating
-viewport (2) when model space is active through it (MSPACE); on the Model tab, the current
-tiled viewport."
+  "CVPORT: in paper space 1 (the sheet) or the number of a viewport, else the current tiled viewport."
   (if (zerop (cador-tilemode host))
-      (if (cador-paper-space-active host) 1 2)
+      (funcall '%paper-viewport-id host)
       (first (first (cador-model-viewports host)))))
 
 (defun %paper-sheet-viewport ()
@@ -71,47 +59,9 @@ tiled viewport."
       (list 1 (list -28.613d0 -13.59d0) (list 285.613d0 208.59d0))
       (list 1 (list 0d0 0d0) (list 15.8893d0 9d0))))
 
-(defun %layout-floating-viewports (host)
-  "The MVIEW-created AcDbViewport entities in HOST's current paper-space block, each as
-(ID (LLX LLY) (URX URY)) with the corners derived from the entity's center (group 10) and
-size (groups 40 / 41) -- the box is CENTER +/- half the width / height, exactly as (vports)
-reports it (measured AutoCAD 2022 + BricsCAD V26, 2026-12-23). Unsorted; the caller orders.
-Empty on the Model tab or when the layout holds no MVIEW viewport."
-  (let ((block (ignore-errors (%current-paper-space-block host))))
-    (when block
-      (let ((vps '()))
-        (dolist (handle (%block-entity-handles host block))
-          (let ((entity (cador-find-entity-by-handle host handle)))
-            ;; A viewport turned OFF (MVIEW OFF: group-90 bit #x20000 set, group 68 = 0)
-            ;; drops out of (vports) -- measured identical on AutoCAD 2022 + BricsCAD V26,
-            ;; 2026-12-23.
-            (when (and entity (eq (entity-handle-kind entity) :viewport)
-                       (not (logtest (or (%entity-group-value entity 90) 0) #x20000)))
-              (let* ((center (%entity-group-value entity 10))
-                     (cx (float (or (first center) 0) 1d0))
-                     (cy (float (or (second center) 0) 1d0))
-                     (w (float (or (%entity-group-value entity 40) 0) 1d0))
-                     (h (float (or (%entity-group-value entity 41) 0) 1d0))
-                     (id (or (%entity-group-value entity 69) 0)))
-                (push (list id
-                            (list (- cx (/ w 2d0)) (- cy (/ h 2d0)))
-                            (list (+ cx (/ w 2d0)) (+ cy (/ h 2d0))))
-                      vps)))))
-        vps))))
-
 (defmethod host-viewports ((host cador))
   (if (zerop (cador-tilemode host))
-      ;; The paper sheet (viewport 1) always comes first. The floating viewports -- the
-      ;; layout's auto viewport (2) plus any MVIEW-created ones (3 ...) -- follow, ordered
-      ;; per the measured vendor: BricsCAD lists them ASCENDING by number ((1)(2)(3)...),
-      ;; AutoCAD newest-first, i.e. DESCENDING ((1)(3)(2), (1)(7)(6)(5)(4)(3)(2)). AutoCAD
-      ;; 2022 is the normative template, so clautolisp / strict follow it.
-      (let* ((floating (cons (list 2 (list 25.7d0 19.5d0) (list 231.3d0 175.5d0))
-                             (%layout-floating-viewports host)))
-             (ordered (if (eq (%viewport-product) :bricscad)
-                          (sort (copy-list floating) #'< :key #'first)
-                          (sort (copy-list floating) #'> :key #'first))))
-        (cons (%paper-sheet-viewport) ordered))
+      (funcall '%paper-viewports host)
       (mapcar (lambda (v)
                 (destructuring-bind (id llx lly urx ury) v
                   (list id (list llx lly) (list urx ury))))
@@ -265,13 +215,7 @@ absent: the default -- Vertical for 2, Right for 3)."
                (let ((name (pop tokens))) (when (stringp name) (%vports-delete host name))))))))
   tokens)
 
-;; VPORTS (no dash) is the dialog form in the vendors; clautolisp, being
-;; headless / TUI, maps it onto the same command-line grammar as -VPORTS (the
-;; convention used elsewhere, e.g. the get* family and DCL --dcl tui). The
-;; paper-space floating-viewport form of VPORTS is deferred with MVIEW (see
-;; deferred-cadgui-layouts-plotting.issue).
 (define-cador-command "-VPORTS" '%cmd-vports)
-(define-cador-command "VPORTS"  '%cmd-vports)
 
 ;;; --- The VPORT *Active record and the viewport sysvars ---------------
 ;;;
@@ -307,7 +251,9 @@ point for 16 / 17, else the value."
   "The *Active group CODE from the current value of the sysvar NAME, or NIL
 when HOST has no such sysvar."
   (let ((cell (ignore-errors (cador-sysvar host name))))
-    (and cell (%vport-group code (sysvar-cell-value cell)))))
+    (and cell (%vport-group code (if (eql code 12)
+                                     (funcall '%centre-of-active-view host (sysvar-cell-value cell))
+                                     (sysvar-cell-value cell))))))
 
 (defun %active-vport-record (host)
   (ignore-errors (cador-find-table-record host :vport "*Active")))
@@ -328,11 +274,36 @@ product does (see above)."
         (record (%active-vport-record host)))
     (when (and code record)
       (if (eq :bricscad (%viewport-product))
-          (%store-vport-group record (%vport-group code new-value))
+          (%store-vport-group record (%vport-group code (if (eql code 12) (funcall '%centre-of-active-view host new-value) new-value)))
           (unless (find code (symbol-table-record-data record)
                         :key (lambda (p) (and (consp p) (car p))))
             (let ((old (vport-sysvar-pair host code name)))
               (when old (%store-vport-group record old))))))))
+
+(defun cador-load-active-vport (host)
+  "Give the viewport sysvars the values of the *Active record of a drawing that was read:
+a file has them nowhere else."
+  (let* ((record (%active-vport-record host))
+         (data (and record (symbol-table-record-data record))))
+    (loop for (name . code) in *vport-sysvars*
+          for pair = (find code data :key (lambda (p) (and (consp p) (car p))))
+          for cell = (and pair (ignore-errors (cador-sysvar host name)))
+          for old = (and cell (sysvar-cell-value cell))
+          for new = (cdr pair)
+          do (cond ((or (and (integerp old) (integerp new))
+                        (and (floatp old) (realp new)))
+                    (setf (sysvar-cell-value cell)
+                          (if (floatp old) (coerce new 'double-float) new)))
+                   ;; a point keeps the number of coordinates of the sysvar
+                   ((and (consp old) (consp new) (every #'realp new))
+                    (setf (sysvar-cell-value cell)
+                          (loop for nil in old
+                                for i from 0
+                                collect (coerce (or (nth i new) 0) 'double-float))))))
+    ;; VIEWCTR is the point that is seen there
+    (let ((centre (find 12 data :key (lambda (p) (and (consp p) (car p))))) (cell (ignore-errors (cador-sysvar host "VIEWCTR"))))
+      (when (and centre cell)
+        (setf (sysvar-cell-value cell) (funcall '%point-of-active-view host (rest centre)))))))
 
 (defun cador-sync-active-vport (host)
   "Store every viewport sysvar's current value in the *Active record, as
@@ -343,6 +314,13 @@ layout's, in the vendors' order (*RECORD-LAYOUTS*), then any others."
       (loop for (name . code) in *vport-sysvars*
             for pair = (vport-sysvar-pair host code name)
             when pair do (%store-vport-group record pair))
+      ;; a view without a height, when nothing showed the drawing yet: AUDIT of AutoCAD 2022 takes it for an error
+      (let ((height (cdr (assoc 40 (symbol-table-record-data record)))))
+        (when (or (null height) (and (realp height) (<= height 0)))
+          (let ((low (%sysvar-value host "LIMMIN" '(0 0))) (high (%sysvar-value host "LIMMAX" '(12 9))))
+            (when (< (second low) (second high))
+              (%store-vport-group record (cons 40 (coerce (- (second high) (second low)) 'double-float)))
+              (%store-vport-group record (list 12 (/ (+ (first low) (first high)) 2d0) (/ (+ (second low) (second high)) 2d0)))))))
       (let* ((data (symbol-table-record-data record))
              (body (%record-body data))
              (header (remove-if (lambda (p) (member p body :test #'eq)) data))

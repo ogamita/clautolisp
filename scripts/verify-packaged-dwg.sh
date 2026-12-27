@@ -31,8 +31,11 @@
 # stayed one script instead of being reimplemented in PowerShell.
 #
 # Usage: scripts/verify-packaged-dwg.sh [workdir]
-# The workdir defaults to a fresh directory under TMPDIR. Exits non-zero
-# on the first failure, printing what it saw.
+# The workdir defaults to a fresh directory under TMPDIR, removed at the end,
+# also after a failure: the two installs in it take half a gigabyte, and the
+# runs of the CI left 70 GB of them on the Windows runner (2026-12-24). A
+# workdir given as argument is kept. Exits non-zero on the first failure,
+# printing what it saw.
 set -u
 
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -44,12 +47,33 @@ case $(uname -s 2>/dev/null) in
   Darwin)               host_os=macos;   exe= ;;
   *)                    host_os=linux;   exe= ;;
 esac
-work=${1:-$(mktemp -d "${TMPDIR:-/tmp}/clal-packaged-XXXXXX")}
+own_work=
+if [ $# -ge 1 ]; then
+  work=$1
+else
+  work=$(mktemp -d "${TMPDIR:-/tmp}/clal-packaged-XXXXXX") || exit 1
+  own_work=$work
+fi
 prefix="$work/a prefix with spaces"
 moved="$work/moved elsewhere"
 
 say() { printf '%s\n' "packaged-dwg: $*"; }
 fail() { printf '%s\n' "packaged-dwg: FAILED -- $*" >&2; exit 1; }
+
+devshim=
+restore_devshim() {
+  if [ -n "$devshim" ] && [ -f "$devshim.hidden-by-packaged-check" ]; then
+    mv "$devshim.hidden-by-packaged-check" "$devshim"
+    say "restored $devshim"
+  fi
+}
+cleanup() {
+  restore_devshim
+  [ -z "$own_work" ] || rm -rf "$own_work"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 say "prefix: $prefix"
 mkdir -p "$prefix" || fail "cannot create the prefix"
@@ -83,13 +107,6 @@ say "native:  $libs"
 devshim=$(find "$here/clautolisp/drawing-dwg" -maxdepth 2 \
                \( -name 'clal_dwg.so' -o -name 'clal_dwg.dylib' \
                   -o -name 'clal_dwg.dll' \) | head -1)
-restore_devshim() {
-  if [ -n "${devshim:-}" ] && [ -f "$devshim.hidden-by-packaged-check" ]; then
-    mv "$devshim.hidden-by-packaged-check" "$devshim"
-    say "restored $devshim"
-  fi
-}
-trap restore_devshim EXIT INT TERM
 if [ -n "$devshim" ]; then
   mv "$devshim" "$devshim.hidden-by-packaged-check" || fail "cannot hide the dev shim"
   say "hid the development tree's $(basename "$devshim") for the whole check"

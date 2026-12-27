@@ -20,26 +20,26 @@
   (format t "                         command script line: (EXPR), a C:NAME command, or a~%")
   (format t "                         host command line. An error calls *error*. Repeatable.~%")
   (format t "Dialect:~%")
-  (format t "  --dialect NAME         One of: strict (default), autocad[-mac][-YEAR], autocad-2022,~%")
-  (format t "                         autocad-2026, bricscad[-mac|-linux][-vNN], bricscad-v25,~%")
-  (format t "                         bricscad-v26, bricscad-v27, clautolisp, lax. An unversioned vendor~%")
+  (format t "  --dialect NAME         One of: clautolisp (default), strict, autocad[-mac][-YEAR],~%")
+  (format t "                         autocad-2022, autocad-2026, bricscad[-mac|-linux][-vNN],~%")
+  (format t "                         bricscad-v25, -v26, -v27, lax. An unversioned vendor~%")
   (format t "                         name maps to the last known version; an unqualified platform~%")
   (format t "                         means windows.~%")
   (format t "  --list-dialects        Print every --dialect name (strict first, lax last) and exit.~%")
   (format t "  --lax                  Shorthand for --dialect lax: every extension available, no~%")
   (format t "                         out-of-dialect diagnostic.~%")
-  (format t "  --strict               Shorthand for --dialect strict (portable AutoCAD ∩ BricsCAD).~%")
+  (format t "  --strict               Shorthand for --dialect strict (portable AutoCAD ∩ BricsCAD):~%")
+  (format t "                         what the products do not share is an error, and their own~%")
+  (format t "                         operators are absent.~%")
   (format t "  --autocad              Shorthand for --dialect autocad-2026.~%")
   (format t "  --bricscad             Shorthand for --dialect bricscad-v27.~%")
-  (format t "  --clautolisp           Shorthand for --dialect clautolisp. Enables clautolisp~%")
-  (format t "                         extensions (e.g. variadic functions). Out-of-dialect~%")
-  (format t "                         operators stay callable but emit a diagnostic at use.~%")
-  (format t "  --portability-warning-mode M  warn (emit the dialect portability warning and run),~%")
-  (format t "                         error (signal a non-portable-construct error; the divergent~%")
-  (format t "                         construct does not run), or disable (turn the diagnostics~%")
-  (format t "                         off). Overrides the dialect default: --strict defaults to~%")
-  (format t "                         error, every other dialect to warn. Also~%")
-  (format t "                         $AUTOLISP_PORTABILITY_WARNING_MODE.~%")
+  (format t "  --clautolisp           Shorthand for --dialect clautolisp (the default). Enables~%")
+  (format t "                         clautolisp extensions (e.g. variadic functions). The~%")
+  (format t "                         vendors' operators and differences emit a diagnostic at use.~%")
+  (format t "  --portability-warning-mode warn|error~%")
+  (format t "                         What is not portable to the dialect: warn (print the~%")
+  (format t "                         diagnostic, go on) or error (print it, then signal).~%")
+  (format t "                         Default: error under strict, warn elsewhere.~%")
   (format t "Host:~%")
   (format t "  --host NAME            Host backend: cador (default), cadtui, nihil.~%")
   (format t "                         cador = headless CAD core; cadtui = full textual UI-tree~%")
@@ -52,6 +52,7 @@
   (format t "  --mock-input PATH      Attach the file at PATH as the cador prompt-stream.~%")
   (format t "                         Lines are consumed by GETSTRING / GETPOINT / etc. in order.~%")
   (format t "  --gui CMD              DCL GUI driver: subprocess CMD speaking the sexp wire protocol.~%")
+  (format t "                         It shows the OpenDCL forms too, whatever --dcl says.~%")
   (format t "                         Also read from $CLAUTOLISP_GUI when --gui is omitted.~%")
   (format t "  --dcl MODE             DCL renderer selection: tui (force the line / command-line~%")
   (format t "                         form — clautolisp's spelling of AutoCAD's `-command' convention),~%")
@@ -191,7 +192,7 @@
     ((or (string-equal name "cador")
          (string-equal name "mock")      ; "mock" is the deprecated alias of cador
          (string-equal name "cadtui"))   ; cadtui runs on the cador core (UI layer atop)
-     (make-cador :seed-drawing-p t))     ; the seeded startup document; only nihil starts empty
+     (make-cador))
     (t
      (error "Unknown host backend ~S. Expected one of: cador, cadtui, nihil (mock=alias of cador, null/none=aliases of nihil)." name))))
 
@@ -212,7 +213,7 @@
 name resolving to the last known version) to clautolisp's dialect
 descriptor. Delegates to the reader's single-source-of-truth registry
 so adding a dialect only touches dialect.lisp."
-  (or (find-autolisp-dialect (or dialect-keyword :strict))
+  (or (find-autolisp-dialect (or dialect-keyword :clautolisp))
       ;; Should never happen: parse-dialect validates against the same
       ;; registry. Fall back to strict rather than crash the launcher.
       (autolisp-dialect-strict)))
@@ -220,14 +221,11 @@ so adding a dialect only touches dialect.lisp."
 (defun keyword->host (host-keyword)
   "Map a --host keyword to a HAL backend instance. Defaults to cador (the
 headless CAD core) when HOST-KEYWORD is nil (clautolisp omits --host). :mock is
-the deprecated alias of :cador. :cadtui and :cadgui both run on the SAME cador
-CAD core — they are UI-tree presentation layers over it (textual and graphical
-respectively, installed separately at startup, see MAYBE-INSTALL-CADTUI-HOST),
-so they map to the cador backend here too."
+the deprecated alias of :cador. :cadtui runs on the SAME cador CAD core — it is
+a UI-tree presentation layer over it (installed separately at startup, see
+MAYBE-INSTALL-CADTUI-HOST), so it maps to the cador backend here too."
   (case host-keyword
-    ;; cador/cadtui/cadgui open the SEEDED startup document (the standard
-    ;; skeleton a DWG round trip needs); only nihil starts empty.
-    ((nil :cador :mock :cadtui :cadgui)  (make-cador :seed-drawing-p t))
+    ((nil :cador :mock :cadtui)  (make-cador))
     ((:nihil :null)      *nihil*)))
 
 (defvar *active-host-label* nil
@@ -244,19 +242,13 @@ HOST-NAME would say \"cador\". NIL means use the backend's own HOST-NAME.")
     (evaluation-context-session (clautolisp.autolisp-runtime:current-evaluation-context)))))
 
 (defun maybe-install-cadtui-host (host-keyword)
-  "When --host cadtui OR --host cadgui is selected, build the full cadtui
-application tree and install the cadtui DCL renderer over it, so DCL dialogs
-(and CAD objects) are mirrored into an inspectable UI tree during the session —
-the UI-tree host layer over the shared cador core. Records the tree and the
-selected host's banner label (\"cadtui\"/\"cadgui\") so the session reports the
-selected host, not the underlying backend. A no-op for every other host.
-
-cadgui (the release-3.0 fourth host) is the GRAPHICAL peer of cadtui: it reuses
-this same cadtui tree and will render it with an embedded-ECL Qt6 canvas. That
-graphical renderer is phase-2 WIP; until it lands, --host cadgui installs the
-cadtui tree exactly as --host cadtui does, under the cadgui label. Returns the
-tree or NIL."
-  (when (member host-keyword '(:cadtui :cadgui))
+  "When --host cadtui is selected, build the full cadtui application tree and
+install the cadtui DCL renderer over it, so DCL dialogs (and CAD objects) are
+mirrored into an inspectable UI tree during the session — the cadtui host layer
+over the shared cador core. Records the tree and the \"cadtui\" banner label so
+the session reports the selected host, not the underlying backend. A no-op for
+every other host. Returns the tree or NIL."
+  (when (eq host-keyword :cadtui)
     (let ((root (clautolisp.cadtui:make-application-tree)))
       (clautolisp.cadtui:install-cadtui-dcl-renderer root)
       ;; NEW / OPEN / MENULOAD / CUILOAD run in the cador core; mirror them
@@ -268,8 +260,19 @@ tree or NIL."
             ;; Spec 5.6 rule 3 answers "Unknown command" for a name the
             ;; CAD core does not run or recognise.
             clautolisp.cadtui:*cad-command-known-p*
+            ;; A keyboard alias of a known command is known too: the
+            ;; command line resolves it (cad-command-line-source).
             (lambda (name)
-              (member name (clautolisp.cador:cador-command-names) :test #'string=))
+              (let ((names (clautolisp.cador:cador-command-names))
+                    (host (%session-host)))
+                (or (member name names :test #'string=)
+                    (let ((target (and host
+                                       (cdr (assoc name (ignore-errors
+                                                         (clautolisp.autolisp-host:host-command-aliases host))
+                                                   :test #'string-equal)))))
+                      (and (stringp target)
+                           (member (string-upcase (string-left-trim "._" target)) names
+                                   :test #'string=))))))
             ;; =activate / =close on a drawing node drive the host documents
             ;; (multi-document slice 7).
             clautolisp.cadtui:*cadtui-activate-document-function*
@@ -282,7 +285,7 @@ tree or NIL."
               (let ((host (%session-host)))
                 (when host (clautolisp.cador:cador-close-document host key)))))
       (setf *cadtui-root* root
-            *active-host-label* (string-downcase (symbol-name host-keyword)))
+            *active-host-label* "cadtui")
       root)))
 
 (defun pop-required-argument (option arguments)
@@ -688,7 +691,7 @@ other structured form. Used by the REPL to know whether to prompt
 for another continuation line."
   (let ((diagnostic (simple-error-diagnostic condition)))
     (and diagnostic
-         (eq :unexpected-eof (diagnostic-code diagnostic)))))
+         (member (diagnostic-code diagnostic) '(:unexpected-eof :unterminated-string)))))
 
 (defun read-balanced-source-from-stream (stream prompt continuation-prompt
                                                   dialect)
@@ -1118,6 +1121,9 @@ one, both listed)."
                ;; !shell, balanced AutoLISP — to the same REPL reader/eval below,
                ;; so ordinary evaluation is unchanged. The seam is the console
                ;; activation's PASS-READER / PASS-EVALUATOR (console-interactor).
+               ;; The forms of OpenDCL that are not modal stay on the screen
+               ;; while the user types: their events are dealt with then.
+               (*input-wait-function* 'wait-for-repl-input)
                (*interactor-stack*
                  (let* ((lisp (make-activation *autolisp*
                                                (make-repl-state
@@ -1155,6 +1161,14 @@ one, both listed)."
       ;; Leaving the REPL closes any active dribble (flushing a pending
       ;; partial output line).
       (dribble-stop))))
+
+(defun wait-for-repl-input (stream)
+  "Deal with the events of the OpenDCL forms until STREAM has something to read.
+(exit) in the handler of an event ends the REPL, as it does when it is typed."
+  (handler-case (clautolisp.autolisp-opendcl:opendcl-wait-for-input stream)
+    (autolisp-termination (condition)
+      (report-termination condition)
+      (interactor-return :terminated))))
 
 ;;; Install the tool's rich per-turn REPL behaviour into the relocated
 ;;; *AUTOLISP* interactor (clautolisp.repl): the library keeps a minimal default
@@ -1211,6 +1225,8 @@ Calls EXIT (a closure returning from the REPL loop) on AUTOLISP-TERMINATION."
           (unless (eq result :aborted)
             (format t "~A~%" (autolisp-value->string result nil))
             (%repl-rotate-history result context)))
+        ;; What SendCommand typed during the turn.
+        (clautolisp.autolisp-runtime:run-command-line-input context)
         ;; A turn that called (clal-nav-function 'NAME) etc. queued a
         ;; navigation request but never stopped; open the navigator now,
         ;; without faking a break (bug-aldo-nav-entry-and-breakpoint-flow).
@@ -1240,7 +1256,8 @@ by BUILD-CONTEXT below."
   (and encoding-string
        (clautolisp.autolisp-cli:encoding-keyword encoding-string "-Esource")))
 
-(defun build-context (dialect host mock-input &optional load-encoding)
+(defun build-context (dialect host mock-input
+                      &optional load-encoding portability-warning-mode)
   "Make a fresh runtime context, install builtins, attach the host
 and any mock-input stream. Computes an effective default source-file
 encoding via the precedence:
@@ -1252,8 +1269,11 @@ encoding via the precedence:
 
 When (1) or (2) yields an encoding it is installed on the session;
 subsequent loads (including nested (load ...) calls in init files)
-use it instead of the dialect default."
+use it instead of the dialect default. PORTABILITY-WARNING-MODE is that of
+the option, NIL for the dialect's own."
   (let ((context (make-default-runtime-context :dialect dialect)))
+    (clautolisp.autolisp-runtime:set-portability-warning-mode
+     context portability-warning-mode)
     (setup-context context host mock-input)
     (let ((effective
             (or (and load-encoding (encoding-keyword load-encoding))
@@ -2205,6 +2225,8 @@ machinery, not user intent)."
       (let* ((action-error-seen nil) ; an action's error reported, run went on
              (context (build-context dialect host mock-input
                                      (clautolisp.autolisp-cli:cli-options-load-encoding
+                                      cli-options)
+                                     (clautolisp.autolisp-cli:cli-options-portability-warning-mode
                                       cli-options)))
              ;; A driving front end (alfe --backend subprocess) hands over
              ;; the bindings IT resolved, so the child engine shows user code
@@ -2268,7 +2290,11 @@ machinery, not user intent)."
                             ;; boundaries (--front-end-action-boundaries).
                             (clautolisp.autolisp-cli:call-at-action-boundaries
                              boundaries (incf index) (car action) context
-                             (lambda () (eval-action-in-context context action dialect)))
+                             (lambda ()
+                               (multiple-value-prog1
+                                   (eval-action-in-context context action dialect)
+                                 ;; what SendCommand typed meanwhile
+                                 (clautolisp.autolisp-runtime:run-command-line-input context))))
                             (maybe-summarise-action (car action) (cdr action) start))))
                    (let ((batch (remove :interactive actions :key #'car)))
                      (if continue-p
@@ -2411,6 +2437,11 @@ renderer.~%")
       (format *error-output*
               "~&[dcl-debug] select-renderer mode=~S gui=~S tty=~S -> ~A~%"
               dcl-mode gui tty target))
+    ;; OpenDCL forms have no terminal version: they are shown by the driver
+    ;; whenever there is one.
+    (setf clautolisp.autolisp-opendcl:*opendcl-renderer-function*
+          (and gui
+               (clautolisp.autolisp-opendcl:make-opendcl-renderer-function gui)))
     (ecase target
       (:gui
        (clautolisp.autolisp-dcl:install-default-renderer
@@ -2573,6 +2604,7 @@ See issues/closed/clautolisp-boot-cwd-pwd-pathname-defaults.issue."
                     ;; during the load, so the navigator shows a form's
                     ;; ORIGINAL source text.
                     (with-debugger-settings (settings)
+                    (unwind-protect
                     (run-with-input dialect effective-actions options
                                     :quiet-p quiet-p
                                     :verbose-p verbose-p
@@ -2589,7 +2621,9 @@ See issues/closed/clautolisp-boot-cwd-pwd-pathname-defaults.issue."
                                     :debug-ui debug-ui
                                     :on-error-policy on-error
                                     :dribble dribble
-                                    :dribble-interactors dribble-interactors)))))
+                                    :dribble-interactors dribble-interactors)
+                      ;; the forms go with the program
+                      (clautolisp.autolisp-opendcl:disconnect-renderer))))))
               (finish-output)
               ;; RUN-WITH-INPUT returns the effective process exit status
               ;; (autolisp-set-status / (quit N) / runtime error → 1 /

@@ -1,0 +1,19 @@
+product "27.0 BricsCAD"
+model ((1 . "") (2 . "none_device") (4 . "ISO_A4_(210.00_x_297.00_MM)") (6 . "") (40 . 7.5) (41 . 20.0) (42 . 7.5) (43 . 20.0) (44 . 210.0) (45 . 297.0) (46 . 0.0) (47 . 0.0) (48 . 0.0) (49 . 0.0) (140 . 0.0) (141 . 0.0) (142 . 1.0) (143 . 3.00498960480231) (70 . 1712) (72 . 1) (73 . 0) (74 . 0) (7 . "") (75 . 0) (76 . 0) (77 . 2) (78 . 300) (147 . 0.33277985334854) (148 . -51.200429419625) (149 . 0.0) (1 . "Model") (70 . 1) (76 . 0))
+device took 4, left 0, open
+short took 8, left 3, ended
+short file took 8, left 3, ended
+paper ISO_A4_(210.00_x_297.00_MM) took 20, left 0, open
+paper, weights ISO_A4_(210.00_x_297.00_MM) took 21, left 0, open
+paper, weights, file ISO_A4_(210.00_x_297.00_MM) took 21, left 0, open
+paper A4 took 20, left 0, open
+paper, weights A4 took 18, left 3, ended
+paper, weights, file A4 took 18, left 3, ended
+paper ISO A4 (210.00 x 297.00 MM) took 20, left 0, open
+paper, weights ISO A4 (210.00 x 297.00 MM) took 18, left 3, ended
+paper, weights, file ISO A4 (210.00 x 297.00 MM) took 18, left 3, ended
+defaults took 18, left 2, ended
+model ((1 . "") (2 . "none_device") (4 . "ISO_A4_(210.00_x_297.00_MM)") (6 . "") (40 . 7.5) (41 . 20.0) (42 . 7.5) (43 . 20.0) (44 . 210.0) (45 . 297.0) (46 . 0.0) (47 . 0.0) (48 . 0.0) (49 . 0.0) (140 . 0.0) (141 . 0.0) (142 . 1.0) (143 . 3.00498960480231) (70 . 1712) (72 . 1) (73 . 0) (74 . 0) (7 . "") (75 . 0) (76 . 0) (77 . 2) (78 . 300) (147 . 0.33277985334854) (148 . -51.200429419625) (149 . 0.0) (1 . "Model") (70 . 1) (76 . 0))
+file not there
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

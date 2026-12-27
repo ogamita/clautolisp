@@ -1,0 +1,256 @@
+Groups (dv-whole dv-e) -> "((0 . \"SECTIONOBJECT\") (330 \"ename of \\\"BLOCK_RECORD\\\"\") (100 . \"AcDbEntity\") (67 . 0) (410 . \"Model\") (8 . \"0\") (100 . \"AcDbSection\") (90 . 1) (91 . 4) (1 . \"\") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 -20.0 0.0 0.0) (11 20.0 0.0 0.0) (93 . 0) (360 \"ename of \\\"SECTION_SETTINGS\\\"\"))"
+Groups (dv-whole (cdr (assoc 360 (entget dv-e)))) -> "((0 . \"SECTION_SETTINGS\") (330 \"ename of \\\"SECTIONOBJECT\\\"\") (100 . \"AcDbSectionSettings\") (90 . 2) (91 . 0))"
+Groups (mapcar 'cdr (vl-remove-if-not '(lambda (dq-g) (= (car dq-g) 3)) (entget (namedobjdict)))) -> ("ACAD_DETAILVIEWSTYLE" "ACAD_GROUP" "ACAD_IMAGE_DICT" "ACAD_IMAGE_VARS" "ACAD_LAYOUT" "ACAD_MATERIAL" "ACAD_MLEADERSTYLE" "ACAD_MLINESTYLE" "ACAD_PLOTSETTINGS" "ACAD_PLOTSTYLENAME" "ACAD_RENDER_ACTIVE_SETTINGS" "ACAD_SCALELIST" "ACAD_SECTION_MANAGER" "ACAD_SECTIONVIEWSTYLE" "ACAD_TABLESTYLE" "ACAD_VISUALSTYLE" "AcDbVariableDictionary")
+Groups (dv-whole (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_SECTION_MANAGER")))) -> "((0 . \"SECTION_MANAGER\") (102 . \"{ACAD_REACTORS\") (330 \"ename of \\\"DICTIONARY\\\"\") (102 . \"}\") (330 \"ename of \\\"DICTIONARY\\\"\") (100 . \"AcDbSectionManager\") (70 . 0) (90 . 1) (330 \"ename of \\\"SECTIONOBJECT\\\"\"))"
+Box nil (4 1 4 0 0)
+Box (("LINE" "0" "Continuous" NIL (5.0 0.0 -5.0) (-5.0 0.0 -5.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-5.0 0.0 -5.0) (-5.0 0.0 5.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-5.0 0.0 5.0) (5.0 0.0 5.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (5.0 0.0 5.0) (5.0 0.0 -5.0) (0.0 0.0 1.0) NIL) ("HATCH" "ANSI31" "0" 8 (0.0 0.0 0.0) 1 0 0 (0.0 1.0 0.0)) ("LINE" "0" "Continuous" NIL (-5.0 0.0 -5.0) (-5.0 0.0 5.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (5.0 0.0 -5.0) (-5.0 0.0 -5.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (5.0 0.0 5.0) (5.0 0.0 -5.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-5.0 0.0 5.0) (5.0 0.0 5.0) (0.0 0.0 1.0) NIL))
+Sphere nil (1 1 2 0 0)
+Sphere (("CIRCLE" "0" "Continuous" NIL (0.0 0.0 0.0) NIL (0.0 1.0 0.0) NIL) ("HATCH" "ANSI31" "0" 8 (0.0 0.0 0.0) 1 0 0 (0.0 1.0 0.0)) ("CIRCLE" "0" "Continuous" NIL (0.0 0.0 0.0) NIL (0.0 1.0 0.0) NIL) ("CIRCLE" "0" "Continuous" NIL (0.0 0.0 0.0) NIL (0.0 -1.0 0.0) NIL))
+Cylinder nil (4 1 12 0 0)
+Cylinder (("LINE" "0" "Continuous" NIL (-2.82842712474619 0.0 -4.0) (-2.82842712474619 0.0 4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-2.82842712474619 0.0 4.0) (2.82842712474619 0.0 4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (2.82842712474619 0.0 4.0) (2.82842712474619 0.0 -4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (2.82842712474619 0.0 -4.0) (-2.82842712474619 0.0 -4.0) (0.0 0.0 1.0) NIL) ("HATCH" "ANSI31" "0" 8 (0.0 0.0 0.0) 1 0 0 (0.0 1.0 0.0)) ("LINE" "0" "Continuous" NIL (-2.82842712474619 0.0 4.0) (2.82842712474619 0.0 4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-2.82842712474619 0.0 -4.0) (-2.82842712474619 0.0 4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (2.82842712474619 0.0 -4.0) (-2.82842712474619 0.0 -4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (2.82842712474619 0.0 4.0) (2.82842712474619 0.0 -4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-2.82842712474619 0.0 4.0) (-3.0 0.0 4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-3.0 0.0 -4.0) (-3.0 0.0 4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-3.0 0.0 -4.0) (-2.82842712474619 0.0 -4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (2.82842712474619 0.0 -4.0) (3.0 0.0 -4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (3.0 0.0 4.0) (3.0 0.0 -4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (3.0 0.0 4.0) (2.82842712474619 0.0 4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-3.0 0.0 -4.0) (3.0 0.0 -4.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (3.0 0.0 4.0) (-3.0 0.0 4.0) (0.0 0.0 1.0) NIL))
+Beyond nil (0 0 4 0 0)
+Beyond (("LINE" "0" "Continuous" NIL (2.5 0.0 2.5) (2.5 0.0 -2.5) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-2.5 0.0 2.5) (2.5 0.0 2.5) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-2.5 0.0 -2.5) (2.5 0.0 -2.5) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-2.5 0.0 2.5) (-2.5 0.0 -2.5) (0.0 0.0 1.0) NIL))
+Before nil (0 0 0 0 0)
+Before nil
+Line error: Automation Error 80200005; [IAcadSection] Error accessing [GENERATESECTIONGEOMETRY] method. ErrIndex=0;
+Paramètre incorrect.
+ ("nil" "nil" "nil" "nil" "nil")
+Line nil
+Hit (dv-hit '(5.0 0.0 0.0)) -> "error: Automation Error DISP_E_TYPEMISMATCH; [IAcadSection] Argument #0 can not be coerced to parameter in [HITTEST] method.\nParamètre incorrect.\r\n nil nil nil nil"
+Hit (dv-hit '(5.0 0.0 3.0)) -> "error: Automation Error DISP_E_TYPEMISMATCH; [IAcadSection] Argument #0 can not be coerced to parameter in [HITTEST] method.\nParamètre incorrect.\r\n nil nil nil nil"
+Hit (dv-hit '(5.0 7.0 0.0)) -> "error: Automation Error DISP_E_TYPEMISMATCH; [IAcadSection] Argument #0 can not be coerced to parameter in [HITTEST] method.\nParamètre incorrect.\r\n nil nil nil nil"
+Hit (dv-hit '(-20.0 0.0 0.0)) -> "error: Automation Error DISP_E_TYPEMISMATCH; [IAcadSection] Argument #0 can not be coerced to parameter in [HITTEST] method.\nParamètre incorrect.\r\n nil nil nil nil"
+Hit (dv-hit '(50.0 0.0 0.0)) -> "error: Automation Error DISP_E_TYPEMISMATCH; [IAcadSection] Argument #0 can not be coerced to parameter in [HITTEST] method.\nParamètre incorrect.\r\n nil nil nil nil"
+Jog (vla-createjog se (dv-p 5.0 0.0)) -> nil
+Jog   | "(NEW ((92 . 4) (11 5.0 0.0 0.0) (11 5.0 10.0 0.0) (11 20.0 10.0 0.0)) GONE ((92 . 2) (11 20.0 0.0 0.0)))"
+Jog (vla-get-vertices se) -> (-20.0 0.0 0.0 5.0 0.0 0.0 5.0 10.0 0.0 20.0 10.0 0.0)
+Jog (vla-get-state se) -> 1
+Jogged nil (4 1 4 0 0)
+Jogged (("LINE" "0" "Continuous" NIL (5.0 0.0 5.0) (-5.0 0.0 5.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-5.0 0.0 5.0) (-5.0 0.0 -5.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-5.0 0.0 -5.0) (5.0 0.0 -5.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (5.0 0.0 -5.0) (5.0 0.0 5.0) (0.0 0.0 1.0) NIL) ("HATCH" "ANSI31" "0" 8 (0.0 0.0 0.0) 1 0 0 (0.0 -1.0 0.0)) ("LINE" "0" "Continuous" NIL (-5.0 0.0 -5.0) (5.0 0.0 -5.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (5.0 0.0 -5.0) (5.0 0.0 5.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (5.0 0.0 5.0) (-5.0 0.0 5.0) (0.0 0.0 1.0) NIL) ("LINE" "0" "Continuous" NIL (-5.0 0.0 5.0) (-5.0 0.0 -5.0) (0.0 0.0 1.0) NIL))
+Jog (progn (vla-put-state s3 2) (vla-createjog s3 (dv-p 5.0 0.0))) -> nil
+Jog (vla-get-vertices s3) -> (-20.0 0.0 0.0 5.0 0.0 0.0 5.0 10.0 0.0 20.0 10.0 0.0 20.0 40.0 0.0 -20.0 40.0 0.0)
+Vertex (vla-addvertex s3 0 (dv-p -30.0 0.0)) -> nil
+Vertex (vla-addvertex s3 99 (dv-p 60.0 0.0)) -> nil
+Vertex (vla-put-vertices s3 (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble '(0 . 5)) '(0.0 0.0 0.0 9.0 9.0 0.0)))) -> nil
+Vertex (vla-get-vertices s3) -> (-30.0 0.0 0.0 -20.0 0.0 0.0 5.0 0.0 0.0 5.0 10.0 0.0 20.0 10.0 0.0 20.0 40.0 0.0 -20.0 40.0 0.0)
+Vertex (vla-get-coordinate s3 9) -> error: Automation Error 80200005; [IAcadSection] Error accessing [COORDINATE] property. ErrIndex=0;
+Paramètre incorrect.
+
+Vertex (vla-get-normal s3) -> (0.0 1.0 0.0)
+Kind (vla-put-currentsectiontype st 1) -> nil
+Kind (vla-get-currentsectiontype st) -> 1
+Kind 1 GenerationOptions 17
+Kind 1 DestinationFile ""
+Kind 1 BackgroundLinesColor colour 8 method 195 entity -1023410168
+Kind 1 BackgroundLinesHiddenLine :VLAX-FALSE
+Kind 1 BackgroundLinesLayer "0"
+Kind 1 BackgroundLinesLinetype "0"
+Kind 1 BackgroundLinesLinetypeScale 1.0
+Kind 1 BackgroundLinesLineweight -1
+Kind 1 BackgroundLinesPlotStyleName "0"
+Kind 1 BackgroundLinesVisible :VLAX-FALSE
+Kind 1 CurveTangencyLinesColor colour 8 method 195 entity -1023410168
+Kind 1 CurveTangencyLinesLayer "0"
+Kind 1 CurveTangencyLinesLinetype "0"
+Kind 1 CurveTangencyLinesLinetypeScale 1.0
+Kind 1 CurveTangencyLinesLineweight -1
+Kind 1 CurveTangencyLinesPlotStyleName "0"
+Kind 1 CurveTangencyLinesVisible :VLAX-FALSE
+Kind 1 ForegroundLinesColor colour 1 method 195 entity -1023410175
+Kind 1 ForegroundLinesEdgeTransparency 50
+Kind 1 ForegroundLinesFaceTransparency 50
+Kind 1 ForegroundLinesHiddenLine :VLAX-FALSE
+Kind 1 ForegroundLinesLayer ""
+Kind 1 ForegroundLinesLinetype ""
+Kind 1 ForegroundLinesLinetypeScale 1.0
+Kind 1 ForegroundLinesLineweight -3
+Kind 1 ForegroundLinesPlotStyleName ""
+Kind 1 ForegroundLinesVisible :VLAX-FALSE
+Kind 1 IntersectionBoundaryColor colour 8 method 195 entity -1023410168
+Kind 1 IntersectionBoundaryDivisionLines :VLAX-FALSE
+Kind 1 IntersectionBoundaryLayer ""
+Kind 1 IntersectionBoundaryLinetype ""
+Kind 1 IntersectionBoundaryLinetypeScale 1.0
+Kind 1 IntersectionBoundaryLineweight -3
+Kind 1 IntersectionBoundaryPlotStyleName ""
+Kind 1 IntersectionBoundaryVisible error: Automation Error. Property [INTERSECTIONBOUNDARYVISIBLE] not available
+Kind 1 IntersectionFillColor colour 8 method 195 entity -1023410168
+Kind 1 IntersectionFillFaceTransparency 0
+Kind 1 IntersectionFillHatchAngle 0.0
+Kind 1 IntersectionFillHatchPatternName "SOLID"
+Kind 1 IntersectionFillHatchPatternType 1
+Kind 1 IntersectionFillHatchScale 1.0
+Kind 1 IntersectionFillHatchSpacing 1.0
+Kind 1 IntersectionFillLayer ""
+Kind 1 IntersectionFillLinetype ""
+Kind 1 IntersectionFillLinetypeScale 1.0
+Kind 1 IntersectionFillLineweight -3
+Kind 1 IntersectionFillPlotStyleName ""
+Kind 1 IntersectionFillVisible :VLAX-TRUE
+Kind (vla-put-currentsectiontype st 2) -> nil
+Kind (vla-get-currentsectiontype st) -> 2
+Kind 2 GenerationOptions 17
+Kind 2 DestinationFile ""
+Kind 2 BackgroundLinesColor colour 256 method 192 entity -1073741824
+Kind 2 BackgroundLinesHiddenLine :VLAX-TRUE
+Kind 2 BackgroundLinesLayer "0"
+Kind 2 BackgroundLinesLinetype "0"
+Kind 2 BackgroundLinesLinetypeScale 1.0
+Kind 2 BackgroundLinesLineweight -1
+Kind 2 BackgroundLinesPlotStyleName "0"
+Kind 2 BackgroundLinesVisible :VLAX-TRUE
+Kind 2 CurveTangencyLinesColor colour 1 method 195 entity -1023410175
+Kind 2 CurveTangencyLinesLayer "0"
+Kind 2 CurveTangencyLinesLinetype "0"
+Kind 2 CurveTangencyLinesLinetypeScale 1.0
+Kind 2 CurveTangencyLinesLineweight -1
+Kind 2 CurveTangencyLinesPlotStyleName "0"
+Kind 2 CurveTangencyLinesVisible :VLAX-TRUE
+Kind 2 ForegroundLinesColor colour 1 method 195 entity -1023410175
+Kind 2 ForegroundLinesEdgeTransparency 0
+Kind 2 ForegroundLinesFaceTransparency 0
+Kind 2 ForegroundLinesHiddenLine :VLAX-TRUE
+Kind 2 ForegroundLinesLayer "0"
+Kind 2 ForegroundLinesLinetype "0"
+Kind 2 ForegroundLinesLinetypeScale 1.0
+Kind 2 ForegroundLinesLineweight -1
+Kind 2 ForegroundLinesPlotStyleName "0"
+Kind 2 ForegroundLinesVisible :VLAX-FALSE
+Kind 2 IntersectionBoundaryColor colour 256 method 192 entity -1073741824
+Kind 2 IntersectionBoundaryDivisionLines :VLAX-TRUE
+Kind 2 IntersectionBoundaryLayer "0"
+Kind 2 IntersectionBoundaryLinetype "0"
+Kind 2 IntersectionBoundaryLinetypeScale 1.0
+Kind 2 IntersectionBoundaryLineweight -1
+Kind 2 IntersectionBoundaryPlotStyleName "0"
+Kind 2 IntersectionBoundaryVisible error: Automation Error. Property [INTERSECTIONBOUNDARYVISIBLE] not available
+Kind 2 IntersectionFillColor colour 8 method 195 entity -1023410168
+Kind 2 IntersectionFillFaceTransparency 0
+Kind 2 IntersectionFillHatchAngle 0.0
+Kind 2 IntersectionFillHatchPatternName "ANSI31"
+Kind 2 IntersectionFillHatchPatternType 1
+Kind 2 IntersectionFillHatchScale 1.0
+Kind 2 IntersectionFillHatchSpacing 1.0
+Kind 2 IntersectionFillLayer "0"
+Kind 2 IntersectionFillLinetype "0"
+Kind 2 IntersectionFillLinetypeScale 1.0
+Kind 2 IntersectionFillLineweight -1
+Kind 2 IntersectionFillPlotStyleName "0"
+Kind 2 IntersectionFillVisible :VLAX-TRUE
+Kind (vla-put-currentsectiontype st 4) -> nil
+Kind (vla-get-currentsectiontype st) -> 4
+Kind 4 GenerationOptions 17
+Kind 4 DestinationFile ""
+Kind 4 BackgroundLinesColor colour 256 method 192 entity -1073741824
+Kind 4 BackgroundLinesHiddenLine :VLAX-FALSE
+Kind 4 BackgroundLinesLayer "0"
+Kind 4 BackgroundLinesLinetype "0"
+Kind 4 BackgroundLinesLinetypeScale 1.0
+Kind 4 BackgroundLinesLineweight -1
+Kind 4 BackgroundLinesPlotStyleName "0"
+Kind 4 BackgroundLinesVisible :VLAX-FALSE
+Kind 4 CurveTangencyLinesColor colour 256 method 192 entity -1073741824
+Kind 4 CurveTangencyLinesLayer "0"
+Kind 4 CurveTangencyLinesLinetype "0"
+Kind 4 CurveTangencyLinesLinetypeScale 1.0
+Kind 4 CurveTangencyLinesLineweight -1
+Kind 4 CurveTangencyLinesPlotStyleName "0"
+Kind 4 CurveTangencyLinesVisible :VLAX-FALSE
+Kind 4 ForegroundLinesColor colour 1 method 195 entity -1023410175
+Kind 4 ForegroundLinesEdgeTransparency 0
+Kind 4 ForegroundLinesFaceTransparency 0
+Kind 4 ForegroundLinesHiddenLine :VLAX-FALSE
+Kind 4 ForegroundLinesLayer "0"
+Kind 4 ForegroundLinesLinetype "0"
+Kind 4 ForegroundLinesLinetypeScale 1.0
+Kind 4 ForegroundLinesLineweight -1
+Kind 4 ForegroundLinesPlotStyleName "0"
+Kind 4 ForegroundLinesVisible :VLAX-FALSE
+Kind 4 IntersectionBoundaryColor colour 256 method 192 entity -1073741824
+Kind 4 IntersectionBoundaryDivisionLines :VLAX-FALSE
+Kind 4 IntersectionBoundaryLayer "0"
+Kind 4 IntersectionBoundaryLinetype "0"
+Kind 4 IntersectionBoundaryLinetypeScale 1.0
+Kind 4 IntersectionBoundaryLineweight -1
+Kind 4 IntersectionBoundaryPlotStyleName "0"
+Kind 4 IntersectionBoundaryVisible error: Automation Error. Property [INTERSECTIONBOUNDARYVISIBLE] not available
+Kind 4 IntersectionFillColor colour 8 method 195 entity -1023410168
+Kind 4 IntersectionFillFaceTransparency 0
+Kind 4 IntersectionFillHatchAngle 0.0
+Kind 4 IntersectionFillHatchPatternName "SOLID"
+Kind 4 IntersectionFillHatchPatternType 1
+Kind 4 IntersectionFillHatchScale 1.0
+Kind 4 IntersectionFillHatchSpacing 1.0
+Kind 4 IntersectionFillLayer "0"
+Kind 4 IntersectionFillLinetype "0"
+Kind 4 IntersectionFillLinetypeScale 1.0
+Kind 4 IntersectionFillLineweight -1
+Kind 4 IntersectionFillPlotStyleName "0"
+Kind 4 IntersectionFillVisible :VLAX-TRUE
+Kind (vla-put-currentsectiontype st 8) -> nil
+Kind (vla-get-currentsectiontype st) -> 8
+Kind 8 GenerationOptions 17
+Kind 8 DestinationFile ""
+Kind 8 BackgroundLinesColor colour 256 method 192 entity -1073741824
+Kind 8 BackgroundLinesHiddenLine :VLAX-FALSE
+Kind 8 BackgroundLinesLayer "0"
+Kind 8 BackgroundLinesLinetype "0"
+Kind 8 BackgroundLinesLinetypeScale 1.0
+Kind 8 BackgroundLinesLineweight -1
+Kind 8 BackgroundLinesPlotStyleName "0"
+Kind 8 BackgroundLinesVisible :VLAX-FALSE
+Kind 8 CurveTangencyLinesColor colour 256 method 192 entity -1073741824
+Kind 8 CurveTangencyLinesLayer "0"
+Kind 8 CurveTangencyLinesLinetype "0"
+Kind 8 CurveTangencyLinesLinetypeScale 1.0
+Kind 8 CurveTangencyLinesLineweight -1
+Kind 8 CurveTangencyLinesPlotStyleName "0"
+Kind 8 CurveTangencyLinesVisible :VLAX-FALSE
+Kind 8 ForegroundLinesColor colour 256 method 192 entity -1073741824
+Kind 8 ForegroundLinesEdgeTransparency 0
+Kind 8 ForegroundLinesFaceTransparency 0
+Kind 8 ForegroundLinesHiddenLine :VLAX-FALSE
+Kind 8 ForegroundLinesLayer "0"
+Kind 8 ForegroundLinesLinetype "0"
+Kind 8 ForegroundLinesLinetypeScale 1.0
+Kind 8 ForegroundLinesLineweight -1
+Kind 8 ForegroundLinesPlotStyleName "0"
+Kind 8 ForegroundLinesVisible :VLAX-FALSE
+Kind 8 IntersectionBoundaryColor colour 256 method 192 entity -1073741824
+Kind 8 IntersectionBoundaryDivisionLines :VLAX-TRUE
+Kind 8 IntersectionBoundaryLayer "0"
+Kind 8 IntersectionBoundaryLinetype "0"
+Kind 8 IntersectionBoundaryLinetypeScale 1.0
+Kind 8 IntersectionBoundaryLineweight -1
+Kind 8 IntersectionBoundaryPlotStyleName "0"
+Kind 8 IntersectionBoundaryVisible error: Automation Error. Property [INTERSECTIONBOUNDARYVISIBLE] not available
+Kind 8 IntersectionFillColor colour 256 method 192 entity -1073741824
+Kind 8 IntersectionFillFaceTransparency 0
+Kind 8 IntersectionFillHatchAngle 0.0
+Kind 8 IntersectionFillHatchPatternName ""
+Kind 8 IntersectionFillHatchPatternType 0
+Kind 8 IntersectionFillHatchScale 1.0
+Kind 8 IntersectionFillHatchSpacing 1.0
+Kind 8 IntersectionFillLayer "0"
+Kind 8 IntersectionFillLinetype "0"
+Kind 8 IntersectionFillLinetypeScale 1.0
+Kind 8 IntersectionFillLineweight -1
+Kind 8 IntersectionFillPlotStyleName "0"
+Kind 8 IntersectionFillVisible :VLAX-FALSE
+Put (vla-put-generationoptions ty 33) -> nil
+Put (vla-put-intersectionfillhatchpatternname ty "ANSI31") -> nil
+Put (vla-put-intersectionfillhatchscale ty 2.0) -> nil
+Put (vla-put-backgroundlineslayer ty "NOLAYER") -> nil
+Put (vla-get-backgroundlineslayer ty) -> "NOLAYER"
+Put (vla-put-backgroundlineslayer ty "0") -> nil
+Put (vla-put-backgroundlinescolor ty dv-col) -> nil
+Put (vla-get-backgroundlinescolor ty) -> object
+Put (dv-whole (cdr (assoc 360 (entget dv-e)))) -> "((0 . \"SECTION_SETTINGS\") (330 \"ename of \\\"SECTIONOBJECT\\\"\") (100 . \"AcDbSectionSettings\") (90 . 8) (91 . 1) (1 . \"SectionTypeSettings\") (90 . 8) (91 . 33) (92 . 0) (1 . \"\") (93 . 2) (2 . \"SectionGeometrySettings\") (90 . 8) (91 . 2) (92 . 8) (62 . 256) (8 . \"0\") (6 . \"Continuous\") (40 . 1.0) (1 . \"ByColor\") (370 . -1) (70 . 0) (71 . 0) (72 . 0) (2 . \"ANSI31\") (41 . 0.0) (42 . 1.0) (43 . 2.0) (3 . \"SectionGeometrySettingsEnd\") (2 . \"SectionGeometrySettings\") (90 . 8) (91 . 4) (92 . 8) (62 . 1) (8 . \"0\") (6 . \"Continuous\") (40 . 1.0) (1 . \"ByColor\") (370 . -1) (70 . 0) (71 . 0) (72 . 0) (2 . \"\") (41 . 0.0) (42 . 1.0) (43 . 1.0) (3 . \"SectionGeometrySettingsEnd\") (3 . \"SectionTypeSettingsEnd\"))"
+Put (vlax-dump-object st) -> T
+Copy (setq dv-cp (vla-copy se)) -> object
+Copy (vla-get-name dv-cp) -> " (3)"
+Copy (vla-move dv-cp (dv-p 0.0 0.0) (dv-p 0.0 5.0)) -> nil
+Copy (vla-get-vertices dv-cp) -> (-20.0 5.0 0.0 5.0 5.0 0.0 5.0 15.0 0.0 20.0 15.0 0.0)
+Copy (vla-put-name dv-cp (vla-get-name se)) -> nil
+Erase (progn (vla-delete se) (dv-whole (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_SECTION_MANAGER"))))) -> "((0 . \"SECTION_MANAGER\") (102 . \"{ACAD_REACTORS\") (330 \"ename of \\\"DICTIONARY\\\"\") (102 . \"}\") (330 \"ename of \\\"DICTIONARY\\\"\") (100 . \"AcDbSectionManager\") (70 . 0) (90 . 2) (330 \"ename of \\\"SECTIONOBJECT\\\"\") (330 \"ename of \\\"SECTIONOBJECT\\\"\"))"
+end

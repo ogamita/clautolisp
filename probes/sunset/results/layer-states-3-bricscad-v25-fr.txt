@@ -1,0 +1,84 @@
+product "BricsCAD" "25.0 BricsCAD"
+? Save, two states
+Save, two states inputs (9 OF 9 ENDED "") => (("P1" 2044 "" 0 "LA"))
+? Save, list
+Save, list inputs (8 OF 8 ENDED "") => (("P1" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA"))
+? Save, color
+Save, color inputs (8 OF 8 ENDED "") => (("P1" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA"))
+? Save, locked
+Save, locked inputs (8 OF 8 ENDED "") => (("P1" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA") ("P4" 2043 "" 0 "LA"))
+? Save, plot
+Save, plot inputs (8 OF 8 ENDED "") => (("P1" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA"))
+? Save again
+Save again inputs (8 OF 8 ENDED "") => (("P1" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA"))
+? Save, LT LW
+Save, LT LW inputs (9 OF 9 ENDED "") => (("P1" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA"))
+? Save, N T PS
+Save, N T PS inputs (9 OF 9 ENDED "") => (("P1" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA"))
+? Save, PS
+Save, PS inputs (8 OF 8 ENDED "") => (("P1" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA"))
+? Name
+Name inputs (7 OF 7 ENDED "") => (("a text" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA"))
+? Edit
+Edit inputs (8 OF 8 OPEN "-LAYER") => (("a text" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA"))
+? Edit 2
+Edit 2 inputs (7 OF 7 ENDED "") => (("a text" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA"))
+? ?
+? inputs (5 OF 5 ENDED "") => (("a text" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA"))
+? ? all
+? all inputs (5 OF 6 ENDED "") => (("a text" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA"))
+? Restore NONE
+Restore NONE inputs (6 OF 6 OPEN "-LAYER") => (("a text" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA"))
+? Restore P1
+Restore P1 inputs (6 OF 6 OPEN "-LAYER") => (("a text" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 2015 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA"))
+P1 restored layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LA" 4 6 "Continuous" 9 1 NIL NIL)
+   ("LB" 0 4 "Continuous" -3 1 NIL NIL)
+   ("LC" 0 5 "Continuous" 50 1 NIL NIL)
+0
+ls-restore P3 nil => T
+P3 restored layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LA" 0 6 "Continuous" 25 1 NIL NIL)
+   ("LB" 0 -4 "Continuous" -3 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+LA
+(("a text" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 67551 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA"))
+the mask after a restore => 67551
+vl-restore P3 1 => T
+LA
+vl-restore P3 1023 => T
+LA
+1023 layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LA" 0 1 "Continuous" 25 1 NIL NIL)
+   ("LB" 0 -3 "Continuous" -3 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+vl-restore P3 512 => T
+LA
+vl-restore P3 256 => T
+LA
+vl-restore P3 1024 => T
+LA
+save, mask with 65536 => T
+("P9" 2047 "" 0 "LA")
+set mask 40000 => T
+(("a text" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 67551 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA"))
+names => ("a text" "P2" "P3" "P4" "P5" "_Y" "P6" "P7" "P8")
+names T nil => ("a text" "P2" "P3" "P4" "P5" "_Y" "P6" "P7" "P8" "P9")
+vl-list => ("a text" "P2" "P3" "P4" "P5" "_Y" "P6" "P7" "P8")
+description too long, an empty one => T
+save as ls-save, there => T
+(("a text" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 67551 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA") ("P9" 3 "" 0 "LA"))
+? Delete
+Delete inputs (6 OF 6 OPEN "-LAYER") => (("a text" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P3" 67551 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA") ("P9" 3 "" 0 "LA"))
+? Delete 3
+Delete 3 inputs (6 OF 6 ENDED "") => (("a text" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA") ("P9" 3 "" 0 "LA"))
+? Delete all
+Delete all inputs (6 OF 6 OPEN "-LAYER") => (("a text" 2044 "" 0 "LA") ("P2" 2047 "" 0 "LA") ("P4" 2043 "" 0 "LA") ("P5" 2039 "" 0 "LA") ("_Y" 2047 "" 0 "LA") ("P6" 2047 "" 0 "LA") ("P7" 1967 "" 0 "LA") ("P8" 2047 "" 0 "LA") ("P9" 3 "" 0 "LA"))
+? Reconcile
+Reconcile inputs (4 OF 4 ENDED "")
+Reconcile => (("0" 0 7 "Continuous" -3 1 NIL NIL) ("LA" 4 6 "Continuous" 9 1 NIL NIL) ("LB" 0 4 "Continuous" -3 1 NIL NIL) ("LC" 0 5 "Continuous" 50 1 NIL NIL))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

@@ -43,6 +43,16 @@ def table(x):
     return t
 
 
+UNITS = 1466                    # the font counts in 1466ths of the height
+
+
+def units(x):
+    n = round(x * UNITS)
+    if abs(n / UNITS - x) > 5e-8:
+        raise SystemExit("%r is no whole number of %dths" % (x, UNITS))
+    return n
+
+
 def main(argv):
     brx, acad, out = argv[1], argv[2], argv[3]
     tb, ta = table(load(brx)), table(load(acad))
@@ -74,14 +84,14 @@ def main(argv):
     for code in range(32, 127):
         lsb, ink_r, adv, y0, y1 = tb[code]
         lines.append("            (%d %r %r %r %r %r)  ; %s"
-                     % (code, round(lsb, 9), round(ink_r, 9), round(adv, 9),
-                        round(y0, 9), round(y1, 9), repr(chr(code))))
+                     % (code, units(lsb), units(ink_r), units(adv),
+                        units(y0), units(y1), repr(chr(code))))
     lines += [
         "            )",
-        "          do (setf (aref table code) (map 'vector (lambda (x) (coerce x 'double-float)) metrics)))",
+        "          do (setf (aref table code) (map 'vector (lambda (x) (/ x %d.0d0)) metrics)))" % UNITS,
         "    table)",
         '  "Per ASCII code: #(LEFT-BEARING INK-RIGHT ADVANCE INK-BOTTOM INK-TOP) at',
-        'height 1. Generated; see the file header.")',
+        'height 1. Generated, from whole 1466ths; see the file header.")',
         "",
     ]
     with open(out, 'w', encoding='utf-8') as f:

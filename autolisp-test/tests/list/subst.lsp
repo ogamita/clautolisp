@@ -20,7 +20,9 @@
   '(subst 'X 'a nil)
   nil)
 
-(deftest "subst-substitutes-deeply"
+;; The elements of the list only, on AutoCAD 2022 and on BricsCAD V25 / V27
+;; (measured 2026-12-23).
+(deftest "subst-leaves-sublists-alone"
   '((operator . "SUBST") (area . "list") (profile . strict))
-  '(subst 'X 'b '(a (b) c))
-  '(a (X) c))
+  '(subst 'X 'b '(a (b) b))
+  '(a (b) X))

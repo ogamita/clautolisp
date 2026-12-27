@@ -137,12 +137,34 @@ EQUAL."
   (and (consp pair) (group-code-equal-p (car pair) -4)
        (cador-string-value (cdr pair))))
 
+(defun %long-text-values (entity code)
+  "What the groups CODE, 1 or 3, of an MTEXT with a long text are for a filter; NIL for others (probe-long-texts.lsp)."
+  (let* ((data (and (eq :mtext (entity-handle-kind entity)) (or (group-code-equal-p code 1) (group-code-equal-p code 3))
+                    (entity-handle-data entity)))
+         (text (cdr (assoc 1 data))))
+    (when (and (stringp text) (<= 250 (length text)))
+      (let ((parts (clautolisp.drawing:mtext-parts text)) (one-p (group-code-equal-p code 1)))
+        (%report-entity-group "SSGET" "the group 1 or 3 of an MTEXT with a long text" "1 is its last part, no 3 is found"
+                              "1 is the whole text, 3 each part of 250 characters")
+        (values (cond ((not (%bricscad-p)) (and one-p (last parts)))
+                      (one-p (list text))
+                      (t (remove 250 parts :key #'length :test-not #'eql)))
+                t)))))
+
 (defun %entity-values-for-code (entity code)
   "All values the entity carries under group CODE, in order (a code may
-repeat, e.g. multiple 10 vertices)."
-  (loop for pair in (entity-handle-data entity)
-        when (and (consp pair) (group-code-equal-p code (car pair)))
-          collect (cdr pair)))
+repeat, e.g. multiple 10 vertices). One without a group 60, which shows, has the
+value 0 for it on the three products (probe-meshes-and-hidden.lsp)."
+  (let ((layout (and (or (group-code-equal-p code 410) (group-code-equal-p code 67))
+                     (%entity-layout-name entity))))
+    (cond ((nth-value 1 (%long-text-values entity code)) (values (%long-text-values entity code)))
+          ((null layout)
+           (or (loop for pair in (entity-handle-data entity)
+                     when (and (consp pair) (group-code-equal-p code (car pair)))
+                       collect (cdr pair))
+               (and (group-code-equal-p code 60) (list 0))))
+          ((group-code-equal-p code 410) (list layout))
+          (t (list (if (string-equal layout "Model") 0 1))))))
 
 (defun %ss-numeric (x)
   (and (numberp x) x))
@@ -299,9 +321,10 @@ than signalling (the builtin layer validates gross filter shape)."
 ;;; rectangle P1-P2, (ssget "_C" P1 P2) those INSIDE OR CROSSING it -- an
 ;;; entity crossing a boundary with no vertex inside included
 ;;; (ssget-crossing-selection-unsupported). The rectangle is taken in the XY
-;;; plane of the WCS: cador has no view, and its UCS is the WCS.
+;;; plane of the WCS: cador has no view. The points are given in the current
+;;; UCS (probe-ucs-command-3.lsp, 2026-12-24).
 ;;; SPEC-UNCERTAIN: the vendors' view-dependent behaviour (an entity off
-;;; screen) and a non-world UCS are not modelled.
+;;; screen) is not modelled.
 ;;;
 ;;; Exact for LINE, LWPOLYLINE (straight segments; a bulge is taken as its
 ;;; chord), CIRCLE, ARC (sampled), POINT; the other kinds use the entity's
@@ -386,6 +409,7 @@ kind with no exact outline here (the bounding box is used for it)."
                                          (%ss-num a0) (%ss-num a1))
                          nil))))
     (:point (let ((p (%entity-group-value entity 10))) (and p (values (list (%ss-xy p)) nil))))
+    ((:ray :xline) (values (funcall '%long-segment entity) nil))
     (t nil)))
 
 (defun %ss-entity-box (host entity)
@@ -420,163 +444,255 @@ else from %ENTITY-BOUNDING-BOX; NIL when it has no geometry."
         (and c (realp r)
              (%ss-circle-meets-rect-p (%ss-num (first c)) (%ss-num (second c)) (%ss-num r) rect)))
       (multiple-value-bind (points closed) (%ss-entity-outline entity)
-        (if points
-            (if (rest points)
-                (%ss-polyline-meets-rect-p points closed rect)
-                (%ss-in-rect-p (first (first points)) (second (first points)) rect))
-            (let ((box (%ss-entity-box host entity)))
-              (and box
-                   (destructuring-bind (x0 y0 x1 y1) rect
-                     (destructuring-bind (bx0 by0 bx1 by1) box
-                       (and (<= bx0 x1) (<= x0 bx1) (<= by0 y1) (<= y0 by1))))))))))
+        (cond ((rest points) (%ss-polyline-meets-rect-p points closed rect))
+              (points (%ss-in-rect-p (first (first points)) (second (first points)) rect))
+              ((eq :multileader (entity-handle-kind entity))
+               (funcall '%multileader-meets-rect-p host entity rect))
+              ((member (entity-handle-kind entity) (symbol-value '*kinds-in-parts*))
+               (destructuring-bind (x0 y0 x1 y1) rect
+                 (funcall '%shown-in-window-p host entity (list x0 y0) (list x1 y1))))
+              (t (let ((box (%ss-entity-box host entity)))
+                   (and box
+                        (destructuring-bind (x0 y0 x1 y1) rect
+                          (destructuring-bind (bx0 by0 bx1 by1) box
+                            (and (<= bx0 x1) (<= x0 bx1) (<= by0 y1) (<= y0 by1)))))))))))
 
-;;; --- fence / polygon selection geometry (ssget F / WP / CP) -----------------
+(defun %ss-whole-entity-p (entity)
+  "Whether ENTITY is graphical and no part of another one: a selection never has a VERTEX, an ATTRIB or a SEQEND."
+  (and (clautolisp.drawing:graphical-entity-p entity)
+       (not (member (entity-handle-kind entity) '(:attrib :vertex :seqend)))))
 
-(defun %ss-poly (points)
-  "Normalise a list of POINTS (each an AutoLISP point) to a list of (X Y) doubles."
-  (loop for p in points
-        when (and (consp p) (realp (%ss-numeric (first p))) (realp (%ss-numeric (second p))))
-          collect (list (%ss-num (first p)) (%ss-num (second p)))))
+(defun %ss-with-groups (host filter entities)
+  "ENTITIES, with the others of their groups that FILTER takes."
+  (remove-if-not (lambda (entity)
+                   (or (null filter) (member entity entities) (entity-matches-filter-p entity filter)))
+                 (funcall '%with-groups host entities)))
 
-(defun %ss-point-in-polygon-p (x y poly)
-  "True when (X Y) is inside the closed polygon POLY (a list of (X Y)), by the
-even-odd ray-casting rule. A point on an edge may read either way (good enough
-for selection)."
-  (let ((inside nil) (n (length poly)))
-    (when (>= n 3)
-      (loop for i from 0 below n
-            for j = (mod (1- i) n)
-            for (xi yi) = (nth i poly)
-            for (xj yj) = (nth j poly)
-            do (when (and (not (eq (> yi y) (> yj y)))
-                          (< x (+ xi (/ (* (- xj xi) (- y yi)) (- yj yi)))))
-                 (setf inside (not inside)))))
-    inside))
+(defun %ss-picked (members method place)
+  "MEMBERS as PICKSET-PICKED has them: all taken by METHOD at the same PLACE."
+  (loop for entity in members collect (list* entity method place)))
 
-(defun %ss-segments-cross-p (ax ay bx by cx cy dx dy)
-  "True when segment A-B intersects segment C-D (proper or touching)."
-  (flet ((cross (ox oy px py qx qy)
-           (- (* (- px ox) (- qy oy)) (* (- py oy) (- qx ox)))))
-    (let ((d1 (cross cx cy dx dy ax ay))
-          (d2 (cross cx cy dx dy bx by))
-          (d3 (cross ax ay bx by cx cy))
-          (d4 (cross ax ay bx by dx dy)))
-      (or (and (not (eq (> d1 0) (> d2 0))) (not (eq (> d3 0) (> d4 0)))
-               (/= d1 d2) (/= d3 d4))
-          ;; collinear/touching endpoints
-          (and (zerop d1) (<= (min cx dx) ax (max cx dx)) (<= (min cy dy) ay (max cy dy)))
-          (and (zerop d2) (<= (min cx dx) bx (max cx dx)) (<= (min cy dy) by (max cy dy)))
-          (and (zerop d3) (<= (min ax bx) cx (max ax bx)) (<= (min ay by) cy (max ay by)))
-          (and (zerop d4) (<= (min ax bx) dx (max ax bx)) (<= (min ay by) dy (max ay by)))))))
-
-(defun %ss-entity-vertices (host entity)
-  "The entity's outline vertices as a list of (X Y): its exact outline, a sampled
-circle, else its bounding-box corners. NIL when it has no geometry."
-  (if (eq (entity-handle-kind entity) :circle)
-      (let ((c (%entity-group-value entity 10)) (r (%entity-group-value entity 40)))
-        (and c (realp r)
-             (%ss-arc-points (%ss-num (first c)) (%ss-num (second c)) (%ss-num r)
-                             0d0 (coerce (* 2 pi) 'double-float) 32)))
-      (multiple-value-bind (points closed) (%ss-entity-outline entity)
-        (declare (ignore closed))
-        (or points
-            (let ((box (%ss-entity-box host entity)))
-              (and box (destructuring-bind (x0 y0 x1 y1) box
-                         (list (list x0 y0) (list x1 y0) (list x1 y1) (list x0 y1)))))))))
-
-(defun %ss-entity-segments (host entity)
-  "The entity's outline as a list of (AX AY BX BY) segments (circle sampled,
-closed outlines and bbox wrapped). NIL when it has fewer than two vertices."
-  (let* ((kind (entity-handle-kind entity))
-         (verts (%ss-entity-vertices host entity)))
-    (when (and verts (rest verts))
-      (multiple-value-bind (pts closed) (%ss-entity-outline entity)
-        (declare (ignore pts))
-        (let ((wrap (or (eq kind :circle)              ; circle/bbox are closed loops
-                        (and (not (member kind '(:line :arc :point))) (null (%ss-entity-outline entity)))
-                        closed)))
-          (loop for (a b) on (if wrap (append verts (list (first verts))) verts)
-                while b collect (list (first a) (second a) (first b) (second b))))))))
-
-(defun %ss-entity-inside-polygon-p (host entity poly)
-  "Window-polygon (WP): every outline vertex of ENTITY lies inside POLY."
-  (let ((verts (%ss-entity-vertices host entity)))
-    (and verts
-         (every (lambda (v) (%ss-point-in-polygon-p (first v) (second v) poly)) verts))))
-
-(defun %ss-entity-meets-polygon-p (host entity poly)
-  "Crossing-polygon (CP): ENTITY has a vertex inside POLY, or one of its segments
-crosses a POLY edge."
-  (let ((verts (%ss-entity-vertices host entity))
-        (segs (%ss-entity-segments host entity))
-        (edges (loop for (a b) on (append poly (list (first poly)))
-                     while b collect (list (first a) (second a) (first b) (second b)))))
-    (or (and verts (some (lambda (v) (%ss-point-in-polygon-p (first v) (second v) poly)) verts))
-        (and segs (some (lambda (s)
-                          (destructuring-bind (ax ay bx by) s
-                            (some (lambda (e)
-                                    (destructuring-bind (cx cy dx dy) e
-                                      (%ss-segments-cross-p ax ay bx by cx cy dx dy)))
-                                  edges)))
-                        segs)))))
-
-(defun %ss-entity-meets-fence-p (host entity fence)
-  "Fence (F): one of ENTITY's segments crosses one of the open FENCE polyline's
-segments."
-  (let ((segs (%ss-entity-segments host entity))
-        (fsegs (loop for (a b) on fence while b
-                     collect (list (first a) (second a) (first b) (second b)))))
-    (and segs fsegs
-         (some (lambda (s)
-                 (destructuring-bind (ax ay bx by) s
-                   (some (lambda (f)
-                           (destructuring-bind (cx cy dx dy) f
-                             (%ss-segments-cross-p ax ay bx by cx cy dx dy)))
-                         fsegs)))
-               segs))))
-
-(defun %ss-finish (host set)
-  "Register SET as a live pickset, REMEMBER it as the previous selection set (the
-source of ssget \"_P\"), and return its AutoLISP pickset handle. SET is assumed
-non-empty; the shared finisher of every ssget mode that produces a set (window /
-crossing / fence / polygon / all / last / command-level), so \"Previous\" tracks
-whatever was last selected (ssget-previous-and-last)."
-  (cador-register-pickset host set)
-  (setf (cador-previous-pickset host) set)
-  (pickset->ap set))
-
-(defun %ss-select-by (host filter predicate)
-  "The pickset AP of the graphical main-space entities satisfying (PREDICATE HOST
-ENTITY), in creation order, or NIL when none does. The polygon/fence peer of
-%SS-SELECT-IN-RECT."
-  (let ((matches '()))
+(defun %ss-select-in-rect (host filter points method)
+  "The pickset AP of the graphical main-space entities inside the rectangle of
+the two POINTS (METHOD \"W\"), or meeting it, that FILTER takes, the newest first,
+or NIL when there are none."
+  (let ((matches '())
+        (rect (%ss-rect (first points) (second points)))
+        (predicate (if (equal method "W") #'%ss-entity-inside-rect-p #'%ss-entity-meets-rect-p)))
     (dolist (handle (reverse (cador-creation-order host)))
       (let ((entity (gethash handle (cador-entities host))))
         (when (and entity (not (entity-handle-deleted-p entity))
                    (main-space-entity-p entity)
-                   (clautolisp.drawing:graphical-entity-p entity)
-                   (or (null filter) (entity-matches-filter-p entity filter))
-                   (funcall predicate host entity))
-          (push entity matches))))
-    (and matches
-         (%ss-finish host (make-pickset :members (nreverse matches))))))
-
-(defun %ss-select-in-rect (host filter rect predicate)
-  "The pickset AP of the graphical main-space entities satisfying PREDICATE
-over RECT and FILTER, in creation order, or NIL when none does."
-  (let ((matches '()))
-    (dolist (handle (reverse (cador-creation-order host)))
-      (let ((entity (gethash handle (cador-entities host))))
-        (when (and entity (not (entity-handle-deleted-p entity))
-                   (main-space-entity-p entity)
-                   (clautolisp.drawing:graphical-entity-p entity)
+                   (%ss-whole-entity-p entity)
                    (or (null filter) (entity-matches-filter-p entity filter))
                    (funcall predicate host entity rect))
           (push entity matches))))
+    (setf matches (%ss-with-groups host filter matches))
     (and matches
-         (%ss-finish host (make-pickset :members (nreverse matches))))))
+         (let ((set (make-pickset :members matches
+                                  :picked (%ss-picked matches (if (equal method "W") 2 3)
+                                                      (cons :rectangle points)))))
+           (cador-register-pickset host set)
+           (pickset->ap set)))))
+
+;;; (ssget "_WP" POINTS), "_CP", "_F" and (ssget POINT): probe-ucs-command-3.lsp,
+;;; AutoCAD 2022, BricsCAD V25.2 and V27.1, 2026-12-24. The newest is first, but
+;;; along a fence on AutoCAD, where they come as the fence meets them.
+
+(defun %ss-in-polygon-p (point polygon)
+  "Whether the 2D POINT is in the closed chain of segments POLYGON."
+  (let ((in nil) (x (first point)) (y (second point)))
+    (loop for ((x0 y0) (x1 y1)) in polygon
+          when (and (not (eq (> y0 y) (> y1 y)))
+                    (< x (+ x0 (/ (* (- x1 x0) (- y y0)) (- y1 y0)))))
+            do (setf in (not in)))
+    in))
+
+(defun %ss-way-along (fence outline)
+  "How far along the segments FENCE is the first one that meets OUTLINE, and where on it."
+  (loop for (a b) in fence
+        for index from 0
+        for d = (%v- b a)
+        for ways = (loop for (p q) in outline
+                         when (funcall '%segments-intersect-p a b p q)
+                           collect (let* ((e (%v- q p))
+                                          (den (- (* (first d) (second e)) (* (second d) (first e))))
+                                          (w (%v- p a)))
+                                     (if (zerop den)
+                                         0
+                                         (/ (- (* (first w) (second e)) (* (second w) (first e)))
+                                            den))))
+        when ways return (+ index (reduce #'min ways))))
+
+(defun %ss-chain-members (host entities points method)
+  "Those of ENTITIES that METHOD -- \"WP\", \"CP\" or \"F\" -- takes with the POINTS."
+  (let ((chain (loop for (a b) on (if (equal method "F") points (append points (list (first points))))
+                     while b collect (list a b))))
+    (flet ((meets-p (outline)
+             (loop for (a b) in chain
+                   thereis (loop for (p q) in outline
+                                 thereis (funcall '%segments-intersect-p a b p q))))
+           (inside-p (outline every)
+             (funcall (if every #'every #'some)
+                      (lambda (segment) (%ss-in-polygon-p (first segment) chain)) outline)))
+      (remove-if-not (lambda (entity)
+                       (let ((outline (if (and (not (equal method "WP"))
+                                               (member (entity-handle-kind entity) (symbol-value '*kinds-in-parts*)))
+                                          (funcall '%shown-segments host entity)
+                                          (funcall '%entity-outline host entity))))
+                         (cond ((null outline) nil)
+                               ((equal method "WP") (and (inside-p outline t)
+                                                         (not (meets-p outline))))
+                               ((equal method "F") (meets-p outline))
+                               (t (or (inside-p outline nil) (meets-p outline))))))
+                     entities))))
+
+(defun %ss-select-by-chain (host filter points method)
+  "The pickset of METHOD -- \"WP\", \"CP\", \"F\", or NIL for a pick at the only point of POINTS."
+  (let* ((entities (remove-if-not (lambda (entity)
+                                    (or (null filter) (entity-matches-filter-p entity filter)))
+                                  (funcall '%selectable-entities host)))
+         (points (mapcar #'%ss-xy points))
+         (members
+           (if (null method)
+               (let ((picked (find-if (lambda (entity)
+                                        (<= (funcall '%entity-point-distance host entity (first points))
+                                            (symbol-value '*pick-tolerance*)))
+                                      entities)))
+                 (and picked (list picked)))
+               (%ss-chain-members host entities points method))))
+    (when (and (equal method "F") (rest members))
+      (let* ((chain (loop for (a b) on points while b collect (list a b)))
+             (along (stable-sort (reverse members) #'<
+                                 :key (lambda (entity)
+                                        (%ss-way-along chain (funcall '%entity-outline host entity))))))
+        (unless (equal along members)
+          (clautolisp.autolisp-runtime:report-vendor-divergence
+           "result-order" "SSGET" "a fence" "along the fence" "the newest first")
+          (unless (eq (ignore-errors (%current-product)) :bricscad)
+            (setf members along)))))
+    (setf members (%ss-with-groups host filter members))
+    (and members
+         (let ((set (make-pickset
+                     :members members
+                     :picked (cond ((null method) (%ss-picked members 1 (cons :point points)))
+                                   ((equal method "F") (%ss-picked members 4 (cons :fence points)))
+                                   (t (%ss-picked members (if (equal method "WP") 2 3)
+                                                  (cons :polygon points)))))))
+           (cador-register-pickset host set)
+           (pickset->ap set)))))
+
+(defun %ss-world-points (host points)
+  "The POINTS given to SSGET, in the UCS, in the world."
+  (let ((frame (funcall '%ucs-frame host)))
+    (if (funcall '%world-frame-p frame)
+        points
+        (let ((motion (funcall '%frame-motion frame)))
+          (mapcar (lambda (point) (funcall '%move-point motion (%3d point))) points)))))
 
 ;;; --- Method definitions ------------------------------------------
+
+;;; (ssget "_A"), "_L" and "_P", measured 2026-12-23 on AutoCAD 2022, BricsCAD
+;;; V25.2 and V27.1 (probe-catalogue-gaps-9.lsp):
+;;;   - "_X" and "_A" give the newest entity first, over both spaces on AutoCAD,
+;;;     model space then paper space on BricsCAD;
+;;;   - "_A" takes what "_X" does but the entities on frozen layers; those on
+;;;     layers that are off or locked, and in the other space, are taken;
+;;;   - "_L" takes the last entity of the current space, on AutoCAD the last whose
+;;;     layer is on and thawed; a filter that refuses it gives nil, not another;
+;;;   - "_P" takes the last selection SSGET made, less what was erased since: "_X",
+;;;     "_A", "_L" and "_P" itself make one, but not an SSGET that gave nil, and
+;;;     SSADD does not change it.
+
+(defun %ssget-method-p (string method)
+  (member string (list method (concatenate 'string "_" method)) :test #'string-equal))
+
+(defun %ss-layer-group (host entity code default)
+  (let ((layer (cdr (assoc 8 (entity-handle-data entity)))))
+    (or (and (stringp layer) (%layer-record-group host layer code)) default)))
+
+(defun %ss-frozen-p (host entity)
+  (logbitp 0 (%ss-layer-group host entity 70 0)))
+
+(defun %ss-select-if (host filter predicate &optional all)
+  "The pickset of the live graphical entities PREDICATE and FILTER take, NIL when
+there are none; with ALL, but those on frozen layers. The newest is first, on both
+products; BricsCAD puts those of paper space after those of model space."
+  (let ((matches '()))
+    (dolist (handle (reverse (cador-creation-order host)))
+      (let ((entity (gethash handle (cador-entities host))))
+        (when (and entity (not (entity-handle-deleted-p entity))
+                   (funcall predicate entity)
+                   (%ss-whole-entity-p entity)
+                   (not (and all (%ss-frozen-p host entity)))
+                   (or (null filter) (entity-matches-filter-p entity filter)))
+          (push entity matches))))
+    (let ((model-first (append (remove-if #'%ss-paper-space-entity-p matches)
+                               (remove-if-not #'%ss-paper-space-entity-p matches))))
+      (unless (equal model-first matches)
+        (clautolisp.autolisp-runtime:report-vendor-divergence
+         "result-order" "SSGET" "entities of both spaces"
+         "the newest first" "those of model space first"))
+      (when (eq (ignore-errors (%current-product)) :bricscad)
+        (setf matches model-first)))
+    (and matches
+         (let ((set (make-pickset :members matches)))
+           (cador-register-pickset host set)
+           (pickset->ap set)))))
+
+(defun %ss-paper-space-entity-p (entity)
+  (or (%paper-block-name-p (entity-handle-block entity))
+      (eql 1 (cdr (assoc 67 (entity-handle-data entity))))))
+
+(defun %ss-last-entity (host visible-p)
+  "The entity (ssget \"_L\") takes, or NIL (see above): with VISIBLE-P, AutoCAD's, the
+newest one whose layer is neither frozen nor off."
+  (flet ((value (name)
+           (let ((cell (cador-sysvar host name))) (and cell (sysvar-cell-value cell)))))
+    (progn
+      (dolist (handle (cador-creation-order host))
+        (let ((entity (gethash handle (cador-entities host))))
+          (when (and entity (not (entity-handle-deleted-p entity))
+                     (main-space-entity-p entity)
+                     (%ss-whole-entity-p entity)
+                     (%in-active-space-p host entity)
+                     (or (not visible-p)
+                         (not (or (%ss-frozen-p host entity)
+                                  (minusp (%ss-layer-group host entity 62 7))))))
+            (return entity)))))))
+
+(defmethod host-ssget :around ((host cador) filter &key &allow-other-keys)
+  (declare (ignore filter))
+  (let ((selection (call-next-method)))
+    (when selection
+      (let ((set (ap->pickset host selection 'ssget)))
+        (setf (cador-previous-selection host) (copy-list (pickset-members set))
+              (cador-previous-picked host) (copy-list (pickset-picked set)))))
+    selection))
+
+(defun %ssget-mode-string-p (string)
+  "True when STRING is a selection mode of SSGET, modelled here or not: a
+method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
+  (let* ((text (string-left-trim "_.+" string))
+         (colon (position #\: text))
+         (method (string-right-trim "+." (subseq text 0 colon)))
+         (options (and colon (uiop:split-string (subseq text (1+ colon)) :separator ":"))))
+    (and (or (string= method "")
+             (member method '("A" "B" "C" "CP" "F" "G" "I" "L" "M" "P" "W" "WP" "X")
+                     :test #'string-equal))
+         (every (lambda (option)
+                  (member (string-right-trim "+." option)
+                          '("A" "D" "E" "L" "N" "P" "R" "S" "T" "U" "V")
+                          :test #'string-equal))
+                options))))
+
+(defun %ssget-several-letters-p (string)
+  "Whether STRING is a word of several letters that starts with X, which AutoCAD
+2022 takes for the mode X."
+  (let ((word (string-left-trim "_" string)))
+    (and (< 1 (length word))
+         (char-equal #\X (char word 0))
+         (every #'alpha-char-p word))))
 
 (defmethod host-ssget ((host cador) filter &key mode points)
   ;; Phase-11 supported modes:
@@ -588,7 +704,25 @@ over RECT and FILTER, in creation order, or NIL when none does."
   ;; Other modes (window, crossing, fence, last, previous, etc.)
   ;; signal :unsupported-ssget-mode for now.
   (let ((mode-string (and mode (cador-string-value mode))))
+    (when (and mode-string
+               (or (string= mode-string "")
+                   (not (%ssget-mode-string-p mode-string))))
+      (if (%ssget-several-letters-p mode-string)
+          (clautolisp.autolisp-runtime:report-vendor-divergence
+           "unknown-mode" "SSGET" "a word that starts with X" "the mode X" "nil")
+          (clautolisp.autolisp-runtime:report-vendor-divergence
+           "unknown-mode" "SSGET" "a string that is no mode" "an error" "nil")))
+    (when points
+      (unless (every (lambda (p) (and (consp p) (realp (first p)) (consp (rest p)) (realp (second p))))
+                     points)
+        (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+         :invalid-ssget-arguments "SSGET ~@[~S ~]needs points, got ~S." mode-string points))
+      (setf points (%ss-world-points host points)))
     (cond
+      ((and points (null mode-string))
+       (%ss-select-by-chain host filter points nil))
+      ((and points (find-if (lambda (method) (%ssget-method-p mode-string method)) '("WP" "CP" "F")))
+       (%ss-select-by-chain host filter points (string-upcase (string-left-trim "_" mode-string))))
       ;; Inside a LISP command run by COMMAND, the selection comes from
       ;; COMMAND's remaining input, up to its RETURN (as on the vendors).
       ((and (null mode-string) (cador-pending-input host))
@@ -599,27 +733,20 @@ over RECT and FILTER, in creation order, or NIL when none does."
                                                        (entity-matches-filter-p e filter)))
                                        entities)))
            (and members
-                (%ss-finish host (make-pickset :members members))))))
+                (let ((set (make-pickset :members members)))
+                  (cador-register-pickset host set)
+                  (pickset->ap set))))))
       ((null mode-string)
        (signal-unavailable-in-headless host 'ssget))
       ((or (string-equal mode-string "X")
-           (string-equal mode-string "_X"))
-       (let* ((order (reverse (cador-creation-order host)))
-              (matches '()))
-         (dolist (handle order)
-           (let ((entity (gethash handle (cador-entities host))))
-             ;; The whole-database scan returns only graphical
-             ;; main-space entities, exactly like the vendor:
-             ;; dictionaries, xrecords and other non-graphical objects
-             ;; are never selected by ssget, and neither are the
-             ;; contents of block definitions.
-             (when (and entity (not (entity-handle-deleted-p entity))
-                        (main-space-entity-p entity)
-                        (clautolisp.drawing:graphical-entity-p entity)
-                        (or (null filter)
-                            (entity-matches-filter-p entity filter)))
-               (push entity matches))))
-         (and matches (%ss-finish host (make-pickset :members (nreverse matches))))))
+           (string-equal mode-string "_X")
+           ;; AutoCAD 2022 takes "XX" and "_XL" for "X"
+           (and (eq (ignore-errors (%current-product)) :autocad)
+                (%ssget-several-letters-p mode-string)))
+       ;; Only graphical entities of model and paper space, as on the vendors:
+       ;; no dictionary or xrecord, nor what a block definition holds.
+       (%ss-select-if host filter #'main-space-entity-p))
+      ;; What follows down to the modes that cador lacks: known modes.
       ((or (string-equal mode-string "I")
            (string-equal mode-string "_I"))
        ;; Implied (pickfirst) selection — the read side of sssetfirst's
@@ -639,13 +766,14 @@ over RECT and FILTER, in creation order, or NIL when none does."
             (let ((matches '()))
               (dolist (entity (pickset-members pf))
                 (when (and entity (not (entity-handle-deleted-p entity))
-                           (clautolisp.drawing:graphical-entity-p entity)
+                           (%ss-whole-entity-p entity)
                            (or (null filter)
                                (entity-matches-filter-p entity filter)))
                   (push entity matches)))
               ;; Consume-on-read: taking the implied set clears it.
               (setf (cador-pickfirst host) nil)
-              (let ((set (make-pickset :members (nreverse matches))))
+              (let ((set (make-pickset :picked (%ss-picked matches 6 '())
+                                       :members (nreverse matches))))
                 (and (pickset-members set)
                      (progn (cador-register-pickset host set)
                             (pickset->ap set)))))))))
@@ -657,67 +785,58 @@ over RECT and FILTER, in creation order, or NIL when none does."
          (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
           :invalid-ssget-arguments
           "SSGET ~S needs two corner points, got ~S." mode-string points))
-       (%ss-select-in-rect host filter (%ss-rect (first points) (second points))
-                           (if (string-equal (string-left-trim "_" mode-string) "W")
-                               #'%ss-entity-inside-rect-p
-                               #'%ss-entity-meets-rect-p)))
-      ((member mode-string '("F" "_F" "WP" "_WP" "CP" "_CP") :test #'string-equal)
-       ;; Fence (F): entities crossed by the open polyline POINTS.
-       ;; Window-polygon (WP): entities entirely inside the closed polygon.
-       ;; Crossing-polygon (CP): entities inside or crossing the polygon.
-       (let ((bare (string-left-trim "_" mode-string))
-             (poly (%ss-poly points)))
-         (unless (and poly (>= (length poly) (if (string-equal (string-left-trim "_" mode-string) "F") 2 3)))
-           (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-            :invalid-ssget-arguments
-            "SSGET ~S needs a point list (>= ~D points), got ~S."
-            mode-string (if (string-equal bare "F") 2 3) points))
-         (%ss-select-by
-          host filter
-          (cond
-            ((string-equal bare "F")  (lambda (h e) (%ss-entity-meets-fence-p h e poly)))
-            ((string-equal bare "WP") (lambda (h e) (%ss-entity-inside-polygon-p h e poly)))
-            (t                        (lambda (h e) (%ss-entity-meets-polygon-p h e poly)))))))
-      ((or (string-equal mode-string "L")
-           (string-equal mode-string "_L"))
-       ;; Last: the most recently created graphical main-space entity that is
-       ;; still present (and matches FILTER), as a one-member set -- the vendors'
-       ;; "Last" (the newest visible object). cador-creation-order is
-       ;; NEWEST-first, so the FIRST live match is the newest (mirrors
-       ;; host-entlast, which likewise skips attrib/vertex/seqend subentities).
-       (let ((last (dolist (handle (cador-creation-order host))
-                     (let ((entity (gethash handle (cador-entities host))))
-                       (when (and entity (not (entity-handle-deleted-p entity))
-                                  (main-space-entity-p entity)
-                                  (clautolisp.drawing:graphical-entity-p entity)
-                                  (not (member (entity-handle-kind entity)
-                                               '(:attrib :vertex :seqend)))
-                                  (or (null filter)
-                                      (entity-matches-filter-p entity filter)))
-                         (return entity))))))
-         (and last (%ss-finish host (make-pickset :members (list last))))))
-      ((or (string-equal mode-string "P")
-           (string-equal mode-string "_P"))
-       ;; Previous: the set the last selection built (cador-previous-pickset),
-       ;; re-filtered to the entities still present (and matching FILTER). NOT
-       ;; consumed, and NOT re-stored as previous (reading it does not change it).
-       (let ((prev (cador-previous-pickset host)))
-         (when prev
-           (let ((members '()))
-             (dolist (entity (pickset-members prev))
-               (when (and entity (not (entity-handle-deleted-p entity))
-                          (clautolisp.drawing:graphical-entity-p entity)
-                          (or (null filter) (entity-matches-filter-p entity filter)))
-                 (push entity members)))
-             (and members
-                  (let ((set (make-pickset :members (nreverse members))))
-                    (cador-register-pickset host set)
-                    (pickset->ap set)))))))
+       (%ss-select-in-rect host filter points (string-upcase (string-left-trim "_" mode-string))))
+      ((%ssget-method-p mode-string "A")
+       (%ss-select-if host filter #'main-space-entity-p :all))
+      ((%ssget-method-p mode-string "P")
+       (let ((members (remove-if-not (lambda (entity)
+                                       (and (not (entity-handle-deleted-p entity))
+                                            (or (null filter)
+                                                (entity-matches-filter-p entity filter))))
+                                     (cador-previous-selection host))))
+         (and members
+              (let ((set (make-pickset :members (copy-list members)
+                                       :picked (copy-list (cador-previous-picked host)))))
+                (cador-register-pickset host set)
+                (pickset->ap set)))))
+      ((%ssget-method-p mode-string "L")
+       (let* ((shown (%ss-last-entity host t))
+              (newest (%ss-last-entity host nil))
+              (entity (if (eq (ignore-errors (%current-product)) :autocad) shown newest)))
+         (flet ((matching (entity)
+                  (and entity
+                       (or (null filter) (entity-matches-filter-p entity filter))
+                       entity)))
+           (unless (eq (matching shown) (matching newest))
+             (clautolisp.autolisp-runtime:report-vendor-divergence
+              "host-answer" "SSGET"
+              "the mode L when the newest entity is on a layer frozen or off"
+              "the newest one that shows" "the newest one")))
+         (and entity
+              (or (null filter) (entity-matches-filter-p entity filter))
+              (let ((set (make-pickset :members (list entity))))
+                (cador-register-pickset host set)
+                (pickset->ap set)))))
+      ((and (eq (ignore-errors (%current-product)) :bricscad) (string= mode-string ""))
+       nil)
+      ((not (%ssget-mode-string-p mode-string))
+       ;; No mode of SSGET at all: nil on BricsCAD V25 / V26, an error leaving
+       ;; ERRNO 98 on AutoCAD 2022 (catalogue case 312).
+       (if (eq (ignore-errors (%current-product)) :bricscad)
+           nil
+           (clautolisp.autolisp-runtime:signal-autolisp-runtime-error-errno
+            98 :invalid-ssget-mode
+            "SSGET has no mode ~S." mode-string)))
       (t
        (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
         :unsupported-ssget-mode
-        "cador does not yet support ssget mode ~S; accepted modes are ~S, ~S, ~S, ~S, ~S, ~S, ~S, ~S, ~S and ~S."
-        mode-string "X" "_X" "_I" "_W" "_C" "_F" "_WP" "_CP" "_L" "_P")))))
+        "cador does not yet support ssget mode ~S; accepted modes are ~{~S~^, ~}."
+        mode-string '("_X" "_A" "_I" "_L" "_P" "_W" "_C" "_WP" "_CP" "_F"))))))
+
+(defun %entity-for-a-set (host handle)
+  "The entity of HANDLE, erased or not: a set takes both, and ENTDEL brings the erased ones back from it (AutoCAD 2022,
+BricsCAD V25, V26 and V27: probes/sunset/probe-express-drawing.lsp)."
+  (safe-find-entity (cador-active-drawing host) handle :include-deleted t))
 
 (defmethod host-ssadd ((host cador) ap ename)
   ;; (ssadd)        — create a new empty pickset (handled via the
@@ -734,27 +853,34 @@ over RECT and FILTER, in creation order, or NIL when none does."
        (pickset->ap set)))
     ((null ap)
      (let* ((handle (clautolisp.autolisp-runtime:autolisp-ename-value ename))
-            (entity (cador-find-entity-by-handle host handle))
+            (entity (%entity-for-a-set host handle))
             (set (make-pickset :members (and entity (list entity)))))
        (cador-register-pickset host set)
        (pickset->ap set)))
     (t
      (let* ((set (ap->pickset host ap 'ssadd))
             (handle (clautolisp.autolisp-runtime:autolisp-ename-value ename))
-            (entity (cador-find-entity-by-handle host handle)))
+            (entity (%entity-for-a-set host handle)))
        (when (and entity (not (member entity (pickset-members set))))
          (setf (pickset-members set)
                (append (pickset-members set) (list entity))))
        ap))))
 
+(defmethod host-forget-previous-selection ((host cador))
+  (setf (cador-previous-selection host) '() (cador-previous-picked host) '()))
+
+(defmethod host-set-dbmod ((host cador) value)
+  (let ((drawing (cador-active-drawing host)))
+    (when drawing (setf (clautolisp.drawing:drawing-dbmod drawing) value))))
+
 (defmethod host-ssdel ((host cador) ap ename)
   (let* ((set (ap->pickset host ap 'ssdel))
          (handle (clautolisp.autolisp-runtime:autolisp-ename-value ename))
-         (entity (cador-find-entity-by-handle host handle)))
+         (entity (%entity-for-a-set host handle)))
     (cond
       ((and entity (member entity (pickset-members set)))
-       (setf (pickset-members set)
-             (remove entity (pickset-members set)))
+       (setf (pickset-members set) (remove entity (pickset-members set))
+             (pickset-picked set) (remove entity (pickset-picked set) :key #'first))
        ap)
       (t nil))))
 
@@ -780,7 +906,7 @@ over RECT and FILTER, in creation order, or NIL when none does."
 (defmethod host-ssmemb ((host cador) ap ename)
   (let* ((set (ap->pickset host ap 'ssmemb))
          (handle (clautolisp.autolisp-runtime:autolisp-ename-value ename))
-         (entity (cador-find-entity-by-handle host handle)))
+         (entity (%entity-for-a-set host handle)))
     (and entity (member entity (pickset-members set)) ename)))
 
 (defmethod host-ssgetfirst ((host cador))

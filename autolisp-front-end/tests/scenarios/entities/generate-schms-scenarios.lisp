@@ -93,7 +93,7 @@
           ("table.tblnext-group2-str" "yes")))
        ;; Divergence D3 (entmod on an XRECORD entry): the autolisp-spec
        ;; adopts AutoCAD's NO-OP (readback "payload") as normative. The
-       ;; normative targets (clautolisp under the strict default, AutoCAD)
+       ;; normative targets (clautolisp under its default dialect, AutoCAD)
        ;; exhibit "payload" -> CONFORMS; BricsCAD mutates ("payload2") ->
        ;; KNOWN-DIVERGENCE (3rd token = the normative value).
        (dd-obs-normative
@@ -102,8 +102,8 @@
         (append dd-obs-portable
                 '(("dict.entmod-xrecord-entry" "payload2" "payload"))))
        ;; --- entity-lifecycle: portable checks default to "yes"; only the
-       ;; D1 marker policy is divergent. Normative (clautolisp under the
-       ;; strict default, AutoCAD) rejects marker-less R13+ data -> CONFORMS;
+       ;; D1 marker policy is divergent. Normative (clautolisp under its
+       ;; default dialect, AutoCAD) rejects marker-less R13+ data -> CONFORMS;
        ;; BricsCAD synthesises and creates -> KNOWN-DIVERGENCE.
        (el-obs-normative
         '(("d1.markerless-ellipse"    "rejected")
@@ -120,7 +120,7 @@
     :name "drawing-data-clautolisp"
     :description "Portable drawing-data-structures probe (drawing-data-probe.lsp) run under the clautolisp backend with the mock host: REGAPP; the full XData group-code set (1000/1002/1003/1005/1040/1070/1071) round-tripped through entget/entmod preserving order and multiplicity; multi-application xdata filtering; the named-object-dictionary tree with an XRECORD create/read/mutate/remove lifecycle; and tblsearch/tblnext over LAYER/LTYPE/STYLE/APPID. The identical .lsp runs unchanged on BricsCAD/AutoCAD via alfe."
     :classification :clautolisp-only
-    ;; Runs under the normative dialect (strict, the --clautolisp default),
+    ;; Runs under clautolisp's default dialect, which gives the normative answers,
     ;; so entmod on an XRECORD entry is a no-op -> "payload" -> CONFORMS.
     :argv '("--clautolisp" "--host" "cador" "-l" "drawing-data-probe.lsp")
     :lsp-file dd-lsp :lsp-text dd-text :observations dd-obs-normative

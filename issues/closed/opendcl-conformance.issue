@@ -1,0 +1,166 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: opendcl-conformance — scenario corpus, spec chapter, coverage tracker
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: opendcl.plan
+#+BRANCH: -
+
+opendcl-conformance — scenario corpus, spec chapter, coverage tracker
+=====================================================================
+
+See also: opendcl.plan, opendcl-runtime-core.issue,
+opendcl-controls.issue, opendcl-host-pickers.issue.
+
+Facts about upstream (checked 2026-12-22)
+-----------------------------------------
+
+From the reference in the upstream sources
+(https://github.com/opendcl/OpenDCL, `Studio/Localized/ENU/Content/Reference`):
+
+  - 386 functions `dcl-CLASS-NAME` have a page under `Method/`, and about 34
+    `dcl-NAME` one under `Function/`; events are under `Event/`, properties
+    under `Property/`. This is the list for the coverage tracker of item 4:
+    there is no Lisp file under `lsp/` that enumerates them;
+  - the samples are in `Studio/Localized/*/Content/Samples`. They are under the
+    GPL version 2: scenarios here use projects of our own.
+
+Context
+-------
+
+OpenDCL's surface is large (~300 AutoLISP functions, ~30 controls,
+synchronous + event paths). The DCL work showed that declarative
+scenarios (autolisp-file-compat style) are how you keep a vendor-
+sensitive surface honest. This issue captures the longitudinal
+*quality* work that runs alongside every implementation phase:
+
+  - a declarative conformance corpus that grows per scenario;
+  - an autolisp-spec chapter that documents the OpenDCL surface
+    clautolisp actually implements;
+  - a coverage tracker that maps upstream's ~300 builtins to
+    {implemented, stubbed, out-of-scope, unknown}.
+
+In scope
+--------
+
+  1. Corpus layout. Mirror `autolisp-file-compat/scenarios/`:
+
+         clautolisp/autolisp-opendcl/scenarios/
+             lifecycle/      load, show, close, multi-form
+             properties/    get / set per control class
+             events/        click, selection-changed, focus-lost
+             pickers/       entity / layer / block / colour
+             projects/      whole-project round-trips from upstream
+                            Samples/
+
+     Each scenario is a `.sexp` declaration: a `:name`,
+     `:classification` (:portable, :opendcl-only, :divergent), a
+     project to load, an event script to inject, an expected
+     wire-trace fragment, and expected AutoLISP-visible results.
+
+  2. Runner. Either:
+       (a) extend `autolisp-file-compat/tools/run-file-compat/` to
+           speak the OpenDCL `:kind :opendcl` scenario shape, or
+       (b) add a sibling
+           `clautolisp/autolisp-opendcl/tools/run-opendcl-compat/`.
+     Decision at ticket-pickup time; (a) reuses more
+     infrastructure but couples the file-compat surface to
+     OpenDCL semantics. Lean (b) by default.
+
+     The runner uses a *mock renderer* in CI (no GUI required);
+     a `--real-renderer` flag drives the actual
+     `clautolisp-gui-qt` under Xvfb for the smoke subset.
+
+  3. autolisp-spec chapter. Add
+     `autolisp-spec/documentation/opendcl-surface.org` with:
+       - per-control entries (properties, events, status);
+       - per-builtin entries (`dcl_*` functions, arguments,
+         return shape, status);
+       - the wire-protocol catalogue (cross-link to
+         `opendcl-wire-protocol.issue`);
+       - vendor parity notes when upstream OpenDCL on Windows
+         behaves differently from our implementation.
+
+  4. Coverage tracker. A small CL tool, sibling to
+     `clautolisp/tools/builtins-coverage`, that:
+       - reads upstream OpenDCL's exported `dcl_*` function list
+         (research up-front: it's enumerated in their LSP file
+         under `lsp/`);
+       - cross-checks against `clautolisp/autolisp-opendcl`'s
+         installed builtins;
+       - emits a status table (implemented / stubbed / missing).
+       - hooks into `make builtins-coverage` (or a sibling
+         `make opendcl-coverage`).
+
+  5. CI. Wire the corpus runner into `make test` (mock-renderer
+     mode) and add an optional GitLab-CI lane that runs the
+     real-renderer subset under Xvfb.
+
+Out of scope
+------------
+
+  - Snapshot-image comparison of rendered widgets. Too fragile
+    cross-platform; defer.
+  - Side-by-side execution against real AutoCAD / BricsCAD. The
+    runner *templates* should be designed to support it (the
+    file-compat runner already does this for filesystem
+    scenarios), but the actual cross-vendor capture lane is
+    follow-up work.
+
+Acceptance criteria
+-------------------
+
+  - At least one scenario per category in §1 above lands as the
+    other tickets ship their pieces.
+  - autolisp-spec opendcl-surface.org compiles cleanly and is
+    linked from the master spec TOC.
+  - Coverage tracker output committed under a known path so
+    progress is visible.
+  - `make opendcl-conformance` (or whatever target name is chosen)
+    runs the mock-renderer corpus from scratch and exits non-zero
+    on any regression.
+
+Notes
+-----
+
+Treat this issue as a *backbone* that the other tickets feed into
+— don't try to finish it standalone. Every other ticket in the
+OpenDCL plan should land at least one scenario and one spec entry
+as part of its acceptance criteria.
+
+Progress (2026-12-22, 2.6.68)
+-----------------------------
+
+Item 4 (coverage) is done:
+`clautolisp/autolisp-opendcl/documentation/opendcl-functions.sexp` lists the 585 names that
+OpenDCL 10.1.2.3 defines or documents, and the 161 properties that can be set, by what clautolisp does with them.
+The test THE-FUNCTIONS-OF-OPENDCL-AS-LISTED (tests/coverage-tests.lisp), in `make test`,
+compares it with the functions defined, so there is no report to generate:
+
+  - 541 implemented, 8 defined that always return nil;
+  - 36 not defined: 18 for ActiveX and OLE pictures, and 18 that are the functions of DCL
+    under another name (dcl_start_dialog...), undocumented, whose start_dialog calls a
+    function c:loadlisp that is not in OpenDCL.
+
+"Implemented" is what the user manual says of each: the list does not measure it, and
+nothing was compared with OpenDCL in a CAD.
+
+Items 1 and 2 (scenarios, runner): the tests of `autolisp-opendcl/tests` have this role.
+They write their own projects, script what the renderer or the user does, and check the
+messages and the AutoLISP results, with a renderer in Lisp, and with the Qt program when it
+is built. A second format for the same thing is not planned.
+
+Item 5 (CI): test:clautolisp:sbcl builds the Qt program before the tests (make
+gui-qt-if-possible), so that they drive it, without a screen, and are no longer skipped. It
+needs the CI image with Qt, which is published by the first pipeline of master after the
+merge; before that the job says that there is no Qt and the 23 tests are skipped as before.
+Measured in that image, with Qt 6.4: 1110 checks, none skipped. Two tests that depended on the speed of the
+machine were corrected.
+
+Item 3 (2.6.70): an annex of the user manual, not a chapter of autolisp-spec, which is about
+AutoLISP: `clautolisp/documentation/clautolisp-opendcl-functions.org`, generated from the list
+of names (`make -C clautolisp opendcl-annex`, checked by the documentation job). It gives the names, not the arguments:
+they are in OpenDCL's reference. Events, controls and differences are in the user manual,
+the protocol in `autolisp-opendcl/documentation/wire-protocol.org`.
+
+Closed. Nothing was compared with OpenDCL in a CAD.

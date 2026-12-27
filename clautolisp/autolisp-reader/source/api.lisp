@@ -14,7 +14,12 @@
   (multiple-value-bind (tokens diagnostics)
       (scan-tokens text options)
     (make-read-result
-     :objects (funcall parser tokens options)
+     ;; an open string swallows the rest: that is what to say, and not what is missing at the end
+     :objects (handler-bind ((syntax-error
+                               (lambda (condition)
+                                 (let ((open (find :unterminated-string diagnostics :key #'diagnostic-code)))
+                                   (when open (setf (first (simple-condition-format-arguments condition)) open))))))
+                (funcall parser tokens options))
      :diagnostics diagnostics)))
 
 (in-package #:clautolisp.autolisp-reader)
@@ -27,6 +32,17 @@
 
 (deftype diagnostic ()
   'clautolisp.autolisp-reader.internal::diagnostic)
+
+(deftype syntax-error ()
+  'clautolisp.autolisp-reader.internal::syntax-error)
+
+(defun syntax-error-objects-before (condition)
+  "The top-level forms that were read before the one that CONDITION is about."
+  (clautolisp.autolisp-reader.internal::syntax-error-objects-before condition))
+
+(defun call-reading-the-first-form-only (thunk)
+  "Call THUNK, in which a text is read up to the end of its first form: what follows is not looked at, whatever it is."
+  (let ((clautolisp.autolisp-reader.internal::*first-form-only* t)) (funcall thunk)))
 
 (deftype token ()
   'clautolisp.autolisp-reader.internal::token)

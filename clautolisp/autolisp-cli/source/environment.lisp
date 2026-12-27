@@ -45,6 +45,7 @@
     ;; every entry on one line, in this shape.
     (:host                              "HOST"                              :shared)
     (:dialect                           "DIALECT"                           :shared)
+    (:portability-warning-mode          "PORTABILITY_WARNING_MODE"          :shared)
     (:verbosity                         "VERBOSITY"                         :shared)
     (:dwg                               "DWG"                               :shared)
     (:dcl                               "DCL"                               :shared)
@@ -55,7 +56,6 @@
     (:on-quit                           "ON_QUIT"                           :shared)
     (:debugger-ui                       "DEBUGGER_UI"                       :shared)
     (:aldb-listen                       "ALDB_LISTEN"                       :shared)
-    (:portability-warning-mode          "PORTABILITY_WARNING_MODE"          :shared)
     (:encoding                          "ENCODING"                          :shared)
     (:source-encoding                   "SOURCE_ENCODING"                   :shared)
     (:file-encoding                     "FILE_ENCODING"                     :shared)

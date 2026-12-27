@@ -1,0 +1,92 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? 3DALIGN, one point
+3DALIGN, one point inputs (7 OF 7 ENDED "")
+3DALIGN, one point => 0
+   the line => ((10.0 10.0 5.0) (14.0 12.0 6.0))
+? 3DALIGN, one point, RETURN
+3DALIGN, one point, RETURN inputs (7 OF 7 ENDED "")
+3DALIGN, one point, RETURN => 0
+   the line => ((10.0 10.0 5.0) (14.0 12.0 6.0))
+? 3DALIGN, two points
+3DALIGN, two points inputs (9 OF 9 ENDED "")
+3DALIGN, two points => 0
+   the line => ((10.0 10.0 0.0) (8.0 14.0 1.0))
+? 3DALIGN, two points, one place
+3DALIGN, two points, one place inputs (8 OF 8 ENDED "")
+3DALIGN, two points, one place => 0
+   the line => ((10.0 10.0 0.0) (14.0 12.0 1.0))
+? 3DALIGN, three points
+3DALIGN, three points inputs (9 OF 9 ENDED "")
+3DALIGN, three points => 0
+   the line => ((10.0 10.0 0.0) (8.0 14.0 1.0))
+? 3DALIGN, three points, two places
+3DALIGN, three points, two places inputs (9 OF 9 ENDED "")
+3DALIGN, three points, two places => 0
+   the line => ((10.0 10.0 0.0) (8.0 14.0 1.0))
+? 3DALIGN, three points, up
+3DALIGN, three points, up inputs (9 OF 9 ENDED "")
+3DALIGN, three points, up => 0
+   the line => ((10.0 10.0 0.0) (14.0 9.0 2.0))
+? 3DALIGN, two points, up
+3DALIGN, two points, up inputs (9 OF 9 ENDED "")
+3DALIGN, two points, up => 0
+   the line => ((10.0 10.0 0.0) (9.0 12.0 4.0))
+? 3DALIGN, a copy
+3DALIGN, a copy inputs (8 OF 8 ENDED "")
+3DALIGN, a copy => 1
+   ((0 . "LINE") (8 . "0") (10 10.0 10.0 5.0) (11 14.0 12.0 6.0) (210 0.0 0.0 1.0))
+   the line => ((0.0 0.0 0.0) (4.0 2.0 1.0))
+? BLEND, set Smooth
+BLEND, set Smooth inputs (5 OF 5 ENDED "")
+BLEND, set Smooth => 1
+   ((0 . "SPLINE") (8 . "0") (210 0.0 0.0 1.0) (70 . 8) (71 . 5) (72 . 12) (73 . 6) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 5.0 90.0 0.0) (10 8.162 90.0 0.0) (10 11.444 90.0 0.0) (10 14.845 91.134 0.0) (10 17.47 93.103 0.0) (10 20.0 95.0 0.0))
+? BLEND, Smooth, a line and an arc
+BLEND, Smooth, a line and an arc inputs (3 OF 3 ENDED "")
+BLEND, Smooth, a line and an arc => 1
+   ((0 . "SPLINE") (8 . "0") (210 0.0 0.0 1.0) (70 . 8) (71 . 5) (72 . 12) (73 . 6) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 5.0 60.0 0.0) (10 6.4 60.0 0.0) (10 8.325 60.0 0.0) (10 10.775 58.6 0.0) (10 12.0 58.6 0.0) (10 12.0 60.0 0.0))
+? BLEND, Smooth, two arcs
+BLEND, Smooth, two arcs inputs (3 OF 3 ENDED "")
+BLEND, Smooth, two arcs => 1
+   ((0 . "SPLINE") (8 . "0") (210 0.0 0.0 1.0) (70 . 8) (71 . 5) (72 . 12) (73 . 6) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 3.0 60.0 0.0) (10 3.0 59.0 0.0) (10 2.583 58.5 0.0) (10 8.625 58.5 0.0) (10 8.0 59.0 0.0) (10 8.0 60.0 0.0))
+? BLEND, Smooth, the arc first
+BLEND, Smooth, the arc first inputs (3 OF 3 ENDED "")
+BLEND, Smooth, the arc first => 1
+   ((0 . "SPLINE") (8 . "0") (210 0.0 0.0 1.0) (70 . 8) (71 . 5) (72 . 12) (73 . 6) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 12.0 60.0 0.0) (10 12.0 58.6 0.0) (10 10.775 58.6 0.0) (10 8.325 60.0 0.0) (10 6.4 60.0 0.0) (10 5.0 60.0 0.0))
+? BLEND, Smooth, a polyline
+BLEND, Smooth, a polyline inputs (3 OF 3 ENDED "")
+BLEND, Smooth, a polyline => 1
+   ((0 . "SPLINE") (8 . "0") (210 0.0 0.0 1.0) (70 . 8) (71 . 5) (72 . 12) (73 . 6) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 5.0 62.0 0.0) (10 5.651 63.302 0.0) (10 5.612 63.224 0.0) (10 8.415 60.0 0.0) (10 10.544 60.0 0.0) (10 12.0 60.0 0.0))
+? BLEND, Smooth, a polyline with an arc
+BLEND, Smooth, a polyline with an arc inputs (3 OF 3 ENDED "")
+BLEND, Smooth, a polyline with an arc => 1
+   ((0 . "SPLINE") (8 . "0") (210 0.0 0.0 1.0) (70 . 8) (71 . 5) (72 . 12) (73 . 6) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 4.0 60.0 0.0) (10 4.0 61.6 0.0) (10 2.4 61.6 0.0) (10 7.2 60.0 0.0) (10 10.4 60.0 0.0) (10 12.0 60.0 0.0))
+? BLEND, Smooth, a spline
+BLEND, Smooth, a spline inputs (3 OF 3 ENDED "")
+BLEND, Smooth, a spline => 1
+   ((0 . "SPLINE") (8 . "0") (210 0.0 0.0 1.0) (70 . 8) (71 . 5) (72 . 12) (73 . 6) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 4.0 60.0 0.0) (10 4.716 58.569 0.0) (10 4.288 57.717 0.0) (10 7.829 60.0 0.0) (10 10.4 60.0 0.0) (10 12.0 60.0 0.0))
+? BLEND, Smooth, an ellipse
+BLEND, Smooth, an ellipse inputs (3 OF 3 ENDED "")
+BLEND, Smooth, an ellipse => 1
+   ((0 . "SPLINE") (8 . "0") (210 0.0 0.0 1.0) (70 . 8) (71 . 5) (72 . 12) (73 . 6) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 4.0 60.0 0.0) (10 4.0 58.113 0.0) (10 -0.45 59.78 0.0) (10 5.963 65.0 0.0) (10 10.113 65.0 0.0) (10 12.0 65.0 0.0))
+? BLEND, Smooth, in space
+BLEND, Smooth, in space inputs (3 OF 3 ENDED "")
+BLEND, Smooth, in space => 1
+   ((0 . "SPLINE") (8 . "0") (70 . 0) (71 . 5) (72 . 12) (73 . 6) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 5.0 60.0 2.0) (10 6.286 60.0 2.257) (10 7.559 60.0 2.512) (10 7.958 63.0 7.074) (10 7.349 63.0 8.139) (10 8.0 63.0 7.0))
+? BLEND, set Tangent
+BLEND, set Tangent inputs (5 OF 5 ENDED "")
+BLEND, set Tangent => 1
+   ((0 . "SPLINE") (8 . "0") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 8) (73 . 4) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 15.811) (40 . 15.811) (40 . 15.811) (40 . 15.811) (10 5.0 90.0 0.0) (10 10.27 90.0 0.0) (10 15.784 91.838 0.0) (10 20.0 95.0 0.0))
+? BLEND, a polyline with an arc
+BLEND, a polyline with an arc inputs (3 OF 3 ENDED "")
+BLEND, a polyline with an arc => 1
+   ((0 . "SPLINE") (8 . "0") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 8) (73 . 4) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 8.0) (40 . 8.0) (40 . 8.0) (40 . 8.0) (10 4.0 60.0 0.0) (10 4.0 62.667 0.0) (10 9.333 60.0 0.0) (10 12.0 60.0 0.0))
+? BLEND, ends that touch
+BLEND, ends that touch inputs (3 OF 3 ENDED "")
+BLEND, ends that touch => 1
+   ((0 . "SPLINE") (8 . "0") (210 0.0 0.0 1.0) (70 . 24) (71 . 3) (72 . 8) (73 . 4) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 0.0 0.0 0.0) (10 0.333 0.0 0.0) (10 0.667 0.0 0.0) (10 1.0 0.0 0.0))
+? BLEND, current colour and scale
+BLEND, current colour and scale inputs (3 OF 3 ENDED "")
+BLEND, current colour and scale => 1
+   ((0 . "SPLINE") (8 . "0") (62 . 4) (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 8) (73 . 4) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 4.243) (40 . 4.243) (40 . 4.243) (40 . 4.243) (10 5.0 60.0 0.0) (10 6.414 60.0 0.0) (10 6.586 63.0 0.0) (10 8.0 63.0 0.0))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

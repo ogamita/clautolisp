@@ -560,9 +560,17 @@ If app Is Nothing Then
     EmitFlags False, False
     WScript.Quit 4
   End If
-  VBSDebug \"CreateObject BricscadApp.AcadApplication ...\"
+  ' The selected BricsCAD's own ProgID (BricscadApp.AcadApplication.27.0):
+  ' the unversioned one starts whichever version registered last (its
+  ' CurVer), whatever --cad chose. Not registered: the unversioned one.
+  VBSDebug \"CreateObject ${PROGID} ...\"
   On Error Resume Next
-  Set app = CreateObject(\"BricscadApp.AcadApplication\")
+  Set app = CreateObject(\"${PROGID}\")
+  If Err.Number <> 0 And \"${PROGID}\" <> \"BricscadApp.AcadApplication\" Then
+    AppendLine errFile, \"WARNING COM bridge: ${PROGID} is not registered (\" & Err.Description & \"); starting the BricsCAD registered as BricscadApp.AcadApplication\"
+    Err.Clear
+    Set app = CreateObject(\"BricscadApp.AcadApplication\")
+  End If
   If Err.Number <> 0 Then
     AppendLine errFile, \"ERROR COM bridge: could not launch BricsCAD: \" & Err.Description
     VBSDebug \"CreateObject FAILED: \" & Err.Description & \"; quit 4\"
@@ -669,6 +677,18 @@ turned it into the un-runnable `do shell script \"\"open -a \"\" & ...'."
                         (funcall escape value))))
     out))
 
+(defun bricscad-com-progid (executable-path)
+  "The COM ProgID that starts the BricsCAD at EXECUTABLE-PATH: versioned
+(BricscadApp.AcadApplication.27.0) when its major version is known -- the
+unversioned ProgID starts whichever version registered last (measured on a
+host with V25 and V27: CurVer 25.0) -- else the unversioned one. Two
+languages of one version share it."
+  (let ((major (and executable-path
+                    (ignore-errors (bricscad-major-version executable-path)))))
+    (if (integerp major)
+        (format nil "BricscadApp.AcadApplication.~D.0" major)
+        "BricscadApp.AcadApplication")))
+
 (defun emit-bridge-vbs (path
                         &key runtime-load-path
                              drawing-path
@@ -676,6 +696,7 @@ turned it into the un-runnable `do shell script \"\"open -a \"\" & ...'."
                              error-path
                              debug-path
                              (com-mode "launch")
+                             (progid "BricscadApp.AcadApplication")
                              (ready-secs 300))
   "Write the BricsCAD VBScript bridge to PATH, with placeholders
 substituted from the provided session paths. READY-SECS is alfe's READY
@@ -696,6 +717,7 @@ timeout: the bridge's own waits end 10 s before it."
                    ("ALFE_PID"    . ,(format nil "~D" (or (ignore-errors (alfe.workdir::current-pid)) 0)))
                    ("READY_SECS"  . ,(format nil "~D" (max 1 (- (ceiling ready-secs) 10))))
                    ("COMMODE"     . ,com-mode)
+                   ("PROGID"      . ,progid)
                    ("DEBUGFILE"   . ,(if debug-path (namestring debug-path) ""))))
                 :automation)
                :kind :vbs :variant :automation :path path)))
@@ -2066,7 +2088,9 @@ own."
                    ;; piece when BricsCAD sits at BOOTING and never runs
                    ;; run-common.lsp.
                    :debug-path  (merge-pathnames "bridge-vbs.log" workdir)
-                   :com-mode    (cad-com-mode cli-options "BRICSCAD_COM_MODE"))
+                   :com-mode    (cad-com-mode cli-options "BRICSCAD_COM_MODE")
+                   :progid      (bricscad-com-progid
+                                 (bricscad-backend-executable-path backend)))
                   (log-debug "backend BRICSCAD: wrote bridge-bricscad.vbs -> ~A" vbs)))
                ((macos-p)
                 (let ((apl (merge-pathnames "launcher.applescript" workdir)))
@@ -2263,6 +2287,13 @@ own."
 (defmethod eval-plan ((session bricscad-session) plan)
   (session-state-set session :running)
   (let* ((explicit-timeout (session-request-timeout session))
+         ;; --detached (alfe-detached-mode): the COM bridge shows the window
+         ;; and runs ALFE-RESUME when the driver did not.
+         (com-p (and (windows-p) (eq (bricscad-session-variant session) :automation)))
+         (alfe.backend.cad-common:*detached-show-function*
+           (and com-p #'alfe.backend.cad-common:com-detached-show))
+         (alfe.backend.cad-common:*detached-resume-function*
+           (and com-p #'alfe.backend.cad-common:com-detached-resume))
          (result (drive-protocol-actions
                   (bricscad-session-protocol-session session)
                   plan
@@ -2275,6 +2306,10 @@ own."
                   :defer-shutdown-p (and (windows-p)
                                          (eq (bricscad-session-variant session)
                                              :automation))
+                  ;; --detached (alfe-detached-mode): in batch mode run.scr
+                  ;; quits as soon as the loop returns.
+                  :detach-refusal (unless (eq (bricscad-session-variant session) :automation)
+                                    "--detached needs the automation mode: in batch mode the CAD's script quits as soon as the protocol loop is left.")
                   :process-info (bricscad-session-process-info session)
                   ;; macOS AppleScript: the launcher has exited; watch the CAD
                   :alive-fn (when (%macos-automation-p session)

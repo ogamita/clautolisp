@@ -1,0 +1,30 @@
+product "BricsCAD" "27.0 BricsCAD"
+? spacing, at least, a number
+spacing, at least, a number => over 0 ((0 . "MTEXT") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbMText") (10 1.0 10.0 0.0) (40 . 2.0) (41 . 10.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "abc\\Pdef") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 4.378) (43 . 8.734) (50 . 0.0) (73 . 1) (44 . 2.0) (75 . 0))
+? after it
+after it => over 0 ((0 . "MTEXT") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbMText") (10 1.0 10.0 0.0) (40 . 2.0) (41 . 10.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "abc\\Pdef") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 4.378) (43 . 8.734) (50 . 0.0) (73 . 1) (44 . 2.0) (75 . 0))
+? spacing, exactly, a number
+spacing, exactly, a number => over 0 ((0 . "MTEXT") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbMText") (10 1.0 10.0 0.0) (40 . 2.0) (41 . 10.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "abc\\Pdef") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 4.378) (43 . 7.667) (50 . 0.0) (73 . 2) (44 . 1.5) (75 . 0))
+? after it, 2
+after it, 2 => over 0 ((0 . "MTEXT") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbMText") (10 1.0 10.0 0.0) (40 . 2.0) (41 . 10.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "abc\\Pdef") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 4.378) (43 . 7.667) (50 . 0.0) (73 . 2) (44 . 1.5) (75 . 0))
+? spacing, exactly, a larger number
+spacing, exactly, a larger number => over 0 NONE
+? spacing, a number at once
+spacing, a number at once => open 0 NONE
+? spacing, a multiple at once
+spacing, a multiple at once => open 0 NONE
+? spacing, at least, RETURN
+spacing, at least, RETURN => over 0 ((0 . "MTEXT") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbMText") (10 1.0 10.0 0.0) (40 . 2.0) (41 . 10.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "abc\\Pdef") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 4.378) (43 . 7.067) (50 . 0.0) (73 . 1) (44 . 1.5) (75 . 0))
+? spacing, exactly, a number, corner, no text
+spacing, exactly, a number, corner, no text => over 0 ((0 . "MTEXT") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbMText") (10 1.0 10.0 0.0) (40 . 2.0) (41 . 10.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.667) (50 . 0.0) (73 . 2) (44 . 2.0) (75 . 0))
+? justify, rotated, corners
+justify, rotated, corners => over 0 ((0 . "MTEXT") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbMText") (10 6.0 6.0 0.0) (40 . 2.0) (41 . 10.0) (46 . 0.0) (71 . 5) (72 . 1) (1 . "abc") (7 . "Standard") (210 0.0 0.0 1.0) (11 0.866 0.5 0.0) (42 . 4.378) (43 . 2.667) (50 . 0.524) (73 . 2) (44 . 2.0) (75 . 0))
+? rotation, back
+rotation, back => over 0 ((0 . "MTEXT") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbMText") (10 1.0 10.0 0.0) (40 . 2.0) (41 . 10.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "abc") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 4.378) (43 . 2.667) (50 . 0.0) (73 . 2) (44 . 2.0) (75 . 0))
+? cancelled after a line
+cancelled after a line => open 0 NONE
+height, cancelled 2.0
+? command nil
+command nil (5 0 NIL)
+END
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

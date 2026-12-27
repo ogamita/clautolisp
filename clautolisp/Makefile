@@ -157,7 +157,8 @@ MAN_FILES := $(wildcard documentation/man/*.1) \
              $(wildcard tools/*/documentation/man/*.1)
 
 .PHONY: text-metrics
-.PHONY: all test test-checkout-registry test-installed-libraries test-sbcl test-ccl test-ecl test-compiler-equivalence \
+.PHONY: autocad-symbol-names
+.PHONY: all test test-checkout-registry test-installed-libraries test-gui-qt test-sbcl test-ccl test-ecl test-compiler-equivalence \
         test-debug-compiled test-shipped-compiler test-shipped-compiler-ccl \
         test-shipped-interrupt test-shipped-interrupt-ccl \
         check-docstrings spec-symbols operator-availability check-operator-availability \
@@ -170,7 +171,7 @@ MAN_FILES := $(wildcard documentation/man/*.1) \
         audit-file-compat-autocad audit-file-compat-bricscad \
         documentation user-manual tutorial clean-pdf specifications builtins-coverage \
         run-file-compat-bricscad-macos run-file-compat-bricscad-windows \
-        run-file-compat-autocad-windows
+        run-file-compat-autocad-windows gui-qt-if-possible
 ifneq ($(HAVE_QT6_GUI),yes)
 GUI_TARGET :=
 else
@@ -251,7 +252,10 @@ test-libredwg-compiler-path:
 test-libredwg-relocated-build:  ## A libredwg build directory configured in another checkout location is discarded, not refused by cmake.
 	drawing-dwg/tests/relocated-build-test.sh
 
-test: test-checkout-registry test-sbcl test-installed-libraries
+test: test-checkout-registry test-sbcl test-installed-libraries test-gui-qt
+
+test-gui-qt:  ## Replay scripted OpenDCL forms through the Qt renderer, without a display. Skipped when it is not built.
+	tools/clautolisp-gui-qt/tests/replay-test.sh
 
 # make-test-loads-installed-clautolisp: every image below loads
 # tools/checkout-source-registry.lisp right after (require :asdf), so the
@@ -522,8 +526,17 @@ operator-availability: spec-symbols  ## Regenerate the vendor-only operator tabl
 check-operator-availability: spec-symbols  ## Fail if the vendor-only operator table is stale w.r.t. the spec.
 	python3 tools/generate-operator-availability.py --check "$(SPEC_SYMBOLS)" "$(OPERATOR_AVAILABILITY)"
 
+PROBE_RESULTS := ../probes/sunset/results
+.PHONY: activex-constants
+activex-constants:  ## Regenerate the constants of the type libraries (acRed, vlax-vbString ...) from the probe results.
+	python3 tools/generate-activex-constants.py $(PROBE_RESULTS)/constants-autocad-2022.txt \
+	    $(PROBE_RESULTS)/constants-bricscad-v27-en.txt autolisp-builtins-core/source/activex-constants-table.lisp
+
 TEXT_METRICS_BRICSCAD ?= ../probe-results/bricscad/macos/20261003T130100Z/results.sexp
 TEXT_METRICS_AUTOCAD  ?= ../probe-results/autocad/ms-windows/20261003T130228Z/results.sexp
+autocad-symbol-names:  ## Regenerate the names AutoCAD shows for its predefined symbols (vla-get-Name, acTopLeft ...) from tools/data.
+	python3 tools/generate-autocad-symbol-names.py tools/data/autocad-2022-shown-symbol-names.txt autolisp-runtime/source/autocad-symbol-names.lisp
+
 text-metrics:  ## Regenerate the Standard-font glyph metrics (TEXTBOX, TEXT bounding box) from the vendors' text-metrics probe runs.
 	python3 tools/generate-text-metrics.py "$(TEXT_METRICS_BRICSCAD)" "$(TEXT_METRICS_AUTOCAD)" autolisp-runtime/source/text-metrics.lisp
 
@@ -544,6 +557,14 @@ check-dialect-warnings-annex:  ## Fail if the tracked annex is stale w.r.t. the 
 	   echo "       Run: make -C clautolisp dialect-warnings-annex"; \
 	   exit 1; \
 	 fi
+
+# The annex of OpenDCL functions is GENERATED from the list of names that
+# autolisp-opendcl/tests/coverage-tests.lisp compares with what is defined.
+opendcl-annex:  ## Regenerate the manual's annex of OpenDCL functions.
+	python3 tools/generate-opendcl-annex.py
+
+check-opendcl-annex:  ## Fail if the annex of OpenDCL functions is stale.
+	python3 tools/generate-opendcl-annex.py --check
 
 # RELEASE_NOTES.org lives at the repo root (single source of truth)
 # but ships to $PREFIX/share/doc/clautolisp/ alongside the other
@@ -629,6 +650,17 @@ clean-pdf:
 builtins-coverage:
 	@tools/builtins-coverage/coverage.sh > documentation/builtins-coverage.md
 	@echo "wrote documentation/builtins-coverage.md"
+
+# The program that shows DCL and OpenDCL forms, for the tests that drive it. An image
+# without Qt 6 is no error: those tests are then skipped.
+gui-qt-if-possible:
+	@if command -v cmake >/dev/null && command -v c++ >/dev/null \
+	    && { command -v qmake6 || ls -d /usr/lib/*/cmake/Qt6; } >/dev/null 2>&1; then \
+	  cmake -S tools/clautolisp-gui-qt -B tools/clautolisp-gui-qt/build -DCMAKE_BUILD_TYPE=Release \
+	  && cmake --build tools/clautolisp-gui-qt/build --parallel 4; \
+	else \
+	  echo "gui-qt-if-possible: no Qt 6 here; the tests that drive clautolisp-gui-qt are skipped"; \
+	fi
 
 clautolisp/tools/clautolisp-gui-qt/build/clautolisp-gui-qt:
 	cd tools/clautolisp-gui-qt/ && cmake -B build && cmake --build build

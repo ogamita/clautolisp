@@ -68,7 +68,7 @@ list of merged comment nodes."
   ;; that stay on the header line; the rest are the body, indented two spaces.
   ;; AutoLISP's special-operator set is finite, so this fully determines layout.
   '(("DEFUN" . 2) ("DEFUN-Q" . 2) ("LAMBDA" . 1)
-    ("IF" . 1) ("WHILE" . 1) ("REPEAT" . 1) ("FOREACH" . 2)
+    ("IF" . 1) ("WHILE" . 1) ("UNTIL" . 1) ("REPEAT" . 1) ("FOREACH" . 2) ("LET" . 1) ("DO" . 2)
     ("COND" . 0) ("PROGN" . 0) ("AND" . 0) ("OR" . 0) ("SETQ" . 0))
   "Distinguished-argument counts for AutoLISP special operators (spec §5.2).")
 

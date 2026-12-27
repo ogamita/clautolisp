@@ -34,10 +34,43 @@ keep the workdir on test failure to ease debugging."
     (ensure-directories-exist path)
     path))
 
-(defun delete-workdir (workdir)
-  (when (uiop:directory-exists-p workdir)
-    (uiop:delete-directory-tree workdir :validate t
-                                        :if-does-not-exist :ignore)))
+(defun delete-workdir (workdir &key (tries 20) (delay 1/4)
+                                 (delete (lambda ()
+                                           (uiop:delete-directory-tree
+                                            workdir :validate t
+                                            :if-does-not-exist :ignore))))
+  "Delete WORKDIR. Windows refuses to delete a file that another process has
+open, as the log of a CAD that is just ending: call DELETE up to TRIES times,
+DELAY seconds apart, then leave WORKDIR there and say so. This is the cleanup
+of a test, not what it tests. Returns true when WORKDIR is gone."
+  (loop for try from 1
+        while (uiop:directory-exists-p workdir)
+        do (handler-case (funcall delete)
+             (error (condition)
+               (when (>= try tries)
+                 (format t "~&; ~A is left there: ~A~%" workdir condition)
+                 (return nil))
+               (sleep delay)))
+        finally (return t)))
+
+(test a-workdir-with-an-open-file-does-not-fail-its-test
+  (let ((workdir (make-test-workdir "open-file"))
+        (calls 0))
+    (flet ((delete-after (count)
+             "Deletes WORKDIR once it was refused COUNT times."
+             (lambda ()
+               (when (<= (incf calls) count) (error "in use"))
+               (uiop:delete-directory-tree workdir :validate t))))
+      (let ((said (with-output-to-string (*standard-output*)
+                    (is (null (delete-workdir workdir :tries 3 :delay 0
+                                                      :delete (delete-after 5)))))))
+        (is (= 3 calls))
+        (is (search "in use" said))
+        (is (uiop:directory-exists-p workdir)))
+      (is (eq t (delete-workdir workdir :tries 5 :delay 0 :delete (delete-after 5))))
+      (is (= 6 calls))
+      (is (not (uiop:directory-exists-p workdir)))
+      (is (eq t (delete-workdir workdir))))))
 
 ;;; --- session bring-up ----------------------------------------------
 
@@ -64,6 +97,28 @@ status.txt opens with `BOOTING`."
                     (alfe.protocol.file:protocol-session-control-path session))))
           (is (string= "BOOTING"
                        (alfe.protocol.file:read-current-status session))))
+      (delete-workdir workdir))))
+
+(test protocol-init-session-clears-a-used-workdir
+  "A workdir used before keeps nothing of its last session: its SHUTDOWN in
+control.txt made the next CAD stop before READY, every second run
+(alfe-reused-workdir-stale-control)."
+  (let ((workdir (make-test-workdir "reused")))
+    (unwind-protect
+        (let* ((old (alfe.protocol.file:init-session workdir))
+               (paths (list (alfe.protocol.file:protocol-session-control-path old)
+                            (alfe.protocol.file:protocol-session-stdin-path old)
+                            (merge-pathnames
+                             "results.txt"
+                             (alfe.protocol.file:protocol-session-protocol-dir old))))
+               (stdout (alfe.protocol.file:protocol-session-stdout-path old)))
+          (dolist (path (cons stdout paths))
+            (%write-lsp path (format nil "SHUTDOWN~%")))
+          (let ((new (alfe.protocol.file:init-session workdir)))
+            (dolist (path paths)
+              (is (not (probe-file path)) "~A is still there" path))
+            (is (zerop (with-open-file (in stdout) (file-length in))))
+            (is (string= "BOOTING" (alfe.protocol.file:read-current-status new)))))
       (delete-workdir workdir))))
 
 ;;; --- vendored runtime LSP integrity ---------------------------------
@@ -142,6 +197,27 @@ content visible; the temp file is renamed atomically each time."
           (alfe.protocol.file:write-atomic-file target "third")
           (is (string= (format nil "third~%")
                        (alfe.protocol.file:read-file-as-string target))))
+      (delete-workdir workdir))))
+
+(test protocol-write-atomic-file-to-a-reader-that-deletes-the-file-at-once
+  "The file can be gone as soon as it is renamed: the reader takes it and deletes
+it. It was written all the same, and that is no error."
+  (let* ((workdir (make-test-workdir "atomic-taken"))
+         (target (merge-pathnames "value.txt" workdir))
+         (stop nil)
+         (reader (bordeaux-threads:make-thread
+                  (lambda ()
+                    (loop until stop do (ignore-errors (delete-file target)))))))
+    (unwind-protect
+         (is (null (loop repeat 1000
+                         thereis (handler-case
+                                     (progn (alfe.protocol.file:write-atomic-file
+                                             target "taken")
+                                            nil)
+                                   (error (condition)
+                                     (princ-to-string condition))))))
+      (setf stop t)
+      (bordeaux-threads:join-thread reader)
       (delete-workdir workdir))))
 
 (test protocol-write-atomic-file-gives-up-loudly-and-cleans-its-temp
@@ -1118,88 +1194,72 @@ when the runtime has published one or more timestamps."
 
 ;;; --- end-to-end mock CAD -------------------------------------------
 
-(defun mock-cad-runtime (session
-                         &key (initial-ready-delay 0.05)
-                              (running-delay 0.3)
-                              (done-delay 0.3))
+(defun mock-cad-runtime (session seen-p)
   "A tiny CAD-side runtime emulator. Runs the documented state
 machine — BOOTING (already published by INIT-SESSION) → READY 0 →
-RUNNING 1 → DONE 1 OK → READY 1 → STOPPING → STOPPED — pausing the
-configured delay between transitions so the alfe side has time to
-observe each one.
+RUNNING 1 → DONE 1 OK → READY 1 → STOPPING → STOPPED.
 
-RUNNING-DELAY and DONE-DELAY are the windows during which those two
-TRANSIENT states are observable before status.txt is overwritten. They
-MUST exceed the alfe-side poll primitive's initial back-off
-(=*poll-initial-ms*= = 50 ms) with margin, for the same reason STOPPING
-is held 0.2 s below — otherwise WAIT-FOR-STATUS-PREFIX can poll once,
-land after the window, and then wait out its whole timeout for a state
-that has already been overwritten and will never return. At the old
-0.05 s (BELOW the 50 ms back-off) that was missable even unloaded, and
-routine under a full-suite load — the PROTOCOL-MOCK-CAD-FULL-LIFECYCLE
-half of timing-flakes-in-process-and-socket-tests. A real CAD holds
-RUNNING for as long as the eval runs, so a generous hold is also the
-more faithful emulation, not a test-only fudge.
+RUNNING, DONE and STOPPING are transient: each is held until SEEN-P, a
+function of its name, says that the alfe side has seen it (10 s at most).
+A fixed pause is no guarantee under a full-suite load: the poll that comes
+after it waits out its timeout for a state that never returns
+(timing-flakes-in-process-and-socket-tests, and again on 2026-12-24).
 
 When stdin.txt arrives between READY 0 and RUNNING 1, the runtime
 treats its content as the request body, writes the body verbatim
 to stdout.txt (so the test can verify the round-trip), and deletes
 stdin.txt (destructive consumption per the spec)."
-  (alfe.protocol.file:write-atomic-file
-   (alfe.protocol.file:protocol-session-status-path session)
-   "READY 0")
-  (sleep initial-ready-delay)
-  ;; Wait briefly for a request on stdin.txt
-  (let ((stdin-path (alfe.protocol.file:protocol-session-stdin-path session))
-        (request nil)
-        (deadline (+ (get-internal-real-time)
-                     (* 2 internal-time-units-per-second))))
-    (loop until (probe-file stdin-path)
-          when (> (get-internal-real-time) deadline)
-            do (return)
-          do (sleep 0.02))
-    (when (probe-file stdin-path)
-      (setf request (alfe.protocol.file:read-file-as-string stdin-path))
-      (delete-file stdin-path))
+  (flet ((hold (state)
+           (loop repeat 1000 until (funcall seen-p state) do (sleep 0.01))))
     (alfe.protocol.file:write-atomic-file
      (alfe.protocol.file:protocol-session-status-path session)
-     "RUNNING 1")
-    (sleep running-delay)
-    ;; Echo the request to stdout.
-    (when request
-      (with-open-file (out (alfe.protocol.file:protocol-session-stdout-path session)
-                           :direction :output :if-exists :append
-                           :external-format :utf-8)
-        (write-string request out)))
-    (alfe.protocol.file:write-atomic-file
-     (alfe.protocol.file:protocol-session-status-path session)
-     "DONE 1 OK")
-    (sleep done-delay)
-    (alfe.protocol.file:write-atomic-file
-     (alfe.protocol.file:protocol-session-status-path session)
-     "READY 1")
-    ;; Wait for SHUTDOWN.
-    (let ((control-path (alfe.protocol.file:protocol-session-control-path session))
+     "READY 0")
+    ;; Wait briefly for a request on stdin.txt
+    (let ((stdin-path (alfe.protocol.file:protocol-session-stdin-path session))
+          (request nil)
           (deadline (+ (get-internal-real-time)
-                       (* 2 internal-time-units-per-second))))
-      (loop until (let ((text (alfe.protocol.file:read-file-as-string control-path)))
-                    (search "SHUTDOWN" text))
+                       (* 20 internal-time-units-per-second))))
+      (loop until (probe-file stdin-path)
             when (> (get-internal-real-time) deadline)
               do (return)
             do (sleep 0.02))
-      (when (probe-file control-path) (delete-file control-path)))
-    (alfe.protocol.file:write-atomic-file
-     (alfe.protocol.file:protocol-session-status-path session)
-     "STOPPING")
-    ;; Hold STOPPING longer than the polling primitive's initial
-    ;; back-off (*poll-initial-ms* = 50 ms) so the alfe-side
-    ;; WAIT-FOR-STATUS has a window to observe it. A real CAD
-    ;; shutdown takes much longer than this; the inflated delay is
-    ;; only there for the test's sake.
-    (sleep 0.2)
-    (alfe.protocol.file:write-atomic-file
-     (alfe.protocol.file:protocol-session-status-path session)
-     "STOPPED")))
+      (when (probe-file stdin-path)
+        (setf request (alfe.protocol.file:read-file-as-string stdin-path))
+        (delete-file stdin-path))
+      (alfe.protocol.file:write-atomic-file
+       (alfe.protocol.file:protocol-session-status-path session)
+       "RUNNING 1")
+      (hold "RUNNING")
+      ;; Echo the request to stdout.
+      (when request
+        (with-open-file (out (alfe.protocol.file:protocol-session-stdout-path session)
+                             :direction :output :if-exists :append
+                             :external-format :utf-8)
+          (write-string request out)))
+      (alfe.protocol.file:write-atomic-file
+       (alfe.protocol.file:protocol-session-status-path session)
+       "DONE 1 OK")
+      (hold "DONE")
+      (alfe.protocol.file:write-atomic-file
+       (alfe.protocol.file:protocol-session-status-path session)
+       "READY 1")
+      ;; Wait for SHUTDOWN.
+      (let ((control-path (alfe.protocol.file:protocol-session-control-path session))
+            (deadline (+ (get-internal-real-time)
+                         (* 20 internal-time-units-per-second))))
+        (loop until (let ((text (alfe.protocol.file:read-file-as-string control-path)))
+                      (search "SHUTDOWN" text))
+              when (> (get-internal-real-time) deadline)
+                do (return)
+              do (sleep 0.02))
+        (when (probe-file control-path) (delete-file control-path)))
+      (alfe.protocol.file:write-atomic-file
+       (alfe.protocol.file:protocol-session-status-path session)
+       "STOPPING")
+      (hold "STOPPING")
+      (alfe.protocol.file:write-atomic-file
+       (alfe.protocol.file:protocol-session-status-path session)
+       "STOPPED"))))
 
 (test protocol-mock-cad-full-lifecycle
   "End-to-end: the mock CAD runs the documented state machine in a
@@ -1209,24 +1269,30 @@ transition must be observed within the timeout."
   (let ((workdir (make-test-workdir "mock-cad")))
     (unwind-protect
         (let* ((session (alfe.protocol.file:init-session workdir))
+               (seen '())
                (cad-thread
                  (bordeaux-threads:make-thread
-                  (lambda () (mock-cad-runtime session))
+                  (lambda ()
+                    (mock-cad-runtime session
+                                      (lambda (state)
+                                        (member state seen :test #'string=))))
                   :name "mock-cad-runtime")))
           ;; BOOTING is already published; first observable transition
           ;; is READY 0.
           (is (alfe.protocol.file:wait-for-status-prefix
-               session "READY" :timeout 2))
+               session "READY" :timeout 10))
           ;; Issue a request.
           (alfe.protocol.file:send-stdin session "(+ 1 2)")
           ;; Wait for the runtime to start, finish, and re-publish READY.
           (is (alfe.protocol.file:wait-for-status-prefix
-               session "RUNNING" :timeout 2))
+               session "RUNNING" :timeout 10))
+          (push "RUNNING" seen)
           (is (alfe.protocol.file:wait-for-status-prefix
-               session "DONE" :timeout 2))
+               session "DONE" :timeout 10))
+          (push "DONE" seen)
           (multiple-value-bind (ok elapsed last)
               (alfe.protocol.file:wait-for-status session "READY 1"
-                                                   :timeout 2)
+                                                   :timeout 10)
             (declare (ignore elapsed))
             (is (not (null ok)))
             (is (string= "READY 1" last)))
@@ -1237,9 +1303,10 @@ transition must be observed within the timeout."
           ;; the state machine.
           (alfe.protocol.file:send-control session :shutdown)
           (is (alfe.protocol.file:wait-for-status
-               session "STOPPING" :timeout 2))
+               session "STOPPING" :timeout 10))
+          (push "STOPPING" seen)
           (is (alfe.protocol.file:wait-for-status
-               session "STOPPED" :timeout 2))
+               session "STOPPED" :timeout 10))
           (bordeaux-threads:join-thread cad-thread))
       (delete-workdir workdir))))
 
@@ -1905,7 +1972,7 @@ function (alfe-runtime-raise-says-division-by-zero)."
                        (alfe.protocol.file:protocol-session-bootstrap-lsp-staged
                         session))))
             (is (search "(defun autolisp-raise (alfe--msg)" boot))
-            (is (search "(defun alfe-error (alfe--msg / *AUTOLISP-PORTABILITY-WARNING-MODE*)" boot))
+            (is (search "(defun alfe-error (alfe--msg / *AUTOLISP-WARN-OUT-OF-DIALECT*)" boot))
             ;; ... and its one ERROR call is the guarded one.
             (is (search "(if (and (= (type error) 'SUBR)
            (= (vl-catch-all-error-message
@@ -2156,7 +2223,15 @@ Strings, symbols, quotes and dotted pairs print as before. Skipped when
 clautolisp-sbcl is not on disk."
   (let ((binary (clautolisp-engine-binary))
         (literals '("1.2345678901234" "1.5707963267948966" "1.0e-300"
-                    "1.0e300" "-0.0" "3.0" "0.1" "-2.5e-7")))
+                    "1.0e300" "-0.0" "3.0" "0.1" "-2.5e-7"
+                    ;; Doubles that need 17 digits, rounded up and down at the
+                    ;; 16th, negative, and with a borrow through zeros.
+                    "0.30000000000000004" "-1.5707963267948966"
+                    "9007199254740993.0e-3" "1.0000000000000002"
+                    "0.99999999999999989" "123456789.12345679"
+                    ;; Exponents AutoCAD's rtos cannot show, and the limits.
+                    "3.1415926535897931e200" "-3.1415926535897931e-200"
+                    "1.7976931348623157e308" "2.2250738585072014e-308")))
     (if (not binary)
         (is (null (clautolisp-engine-binary))
             "clautolisp-sbcl not present; source printer test skipped.")
@@ -3085,16 +3160,14 @@ is not on disk."
 variable of alfe's CAD-side runtime must carry.")
 
 (defparameter *alfe-runtime-binding-allow-list*
-  '(;; alfe-error binds it nil around its own (error MSG); a bound nil is the
-    ;; :disable portability-warning mode (section-7 slice 3b, which retired
-    ;; *AUTOLISP-WARN-OUT-OF-DIALECT*), so the runtime's raise earns no
-    ;; [vendor-operator] notice on a clautolisp engine
-    ;; (clautolisp-error-silent-under-autocad). The NAME is the point: it is the
-    ;; variable clautolisp reads. No user code runs while it is bound: before the
-    ;; call only (type error) runs, and clautolisp unwinds the binding before a
-    ;; *error* handler or a vl-catch-all-apply caller gets control. The vendors
-    ;; do not read the variable at all.
-    "*AUTOLISP-PORTABILITY-WARNING-MODE*")
+  '(;; alfe-error binds it nil around its own (error MSG), so the
+    ;; runtime's raise earns no [vendor-operator] notice on a clautolisp
+    ;; engine (clautolisp-error-silent-under-autocad). The NAME is the point:
+    ;; it is the variable clautolisp reads. No user code runs while it is
+    ;; bound: before the call only (type error) runs, and clautolisp unwinds
+    ;; the binding before a *error* handler or a vl-catch-all-apply caller
+    ;; gets control. The vendors do not read the variable at all.
+    "*AUTOLISP-WARN-OUT-OF-DIALECT*")
   "Names alfe's CAD-side runtime may bind WITHOUT the alfe-- prefix, as
 case-insensitive strings. A name belongs here only with a comment saying
 why no user code can ever run while it is bound.")
@@ -3489,10 +3562,10 @@ fallback. Skipped when clautolisp-sbcl is not on disk."
                      (is (and (search "<" out) (search "[" out))
                          "~A: both handlers must run: ~S" label out)
                      ;; ERROR is a BricsCAD operator clautolisp adopts, and
-                     ;; warns under strict (clautolisp-error-silent-under-
+                     ;; warns under autocad (clautolisp-error-silent-under-
                      ;; autocad): the runtime's own raise must not earn the
-                     ;; user a [vendor-operator] notice from the engine, which
-                     ;; runs under its strict default.
+                     ;; user a [vendor-operator] notice from the engine,
+                     ;; whatever its dialect.
                      (is (not (search "[vendor-operator]" engine-diagnostics))
                          "~A: the runtime's raise must not warn: ~S"
                          label engine-diagnostics)
@@ -3506,14 +3579,15 @@ its message (clautolisp outside --dialect bricscad) the message a handler
 gets is MSG verbatim; where ERROR drops it (BricsCAD, and clautolisp
 --dialect bricscad) or is absent (AutoCAD, simulated by unbinding ERROR), it
 is quoted inside the host's bad-argument error. alfe defines no ERROR of its own: unbound before, it is
-still unbound after. And it warns nothing on the engine, whose dialect is
-the strict default. Skipped when clautolisp-sbcl is not on disk."
+still unbound after. And it warns nothing on the engine. Skipped when clautolisp-sbcl is not on disk."
   (let ((binary (clautolisp-engine-binary)))
     (if (not binary)
         (is (null (clautolisp-engine-binary))
             "clautolisp-sbcl not present; alfe-error test skipped.")
         (loop for (no-rest dialect unbind-error-p)
-                in '((t "autocad" nil) (nil "bricscad" nil) (t "autocad" t))
+                in '((t "autocad" nil) (nil "bricscad" nil) (t "autocad" t)
+                     ;; strict has no ERROR, whatever the user unbinds
+                     (t "strict" t))
               do (multiple-value-bind (statuses stdout stderr engine-diagnostics)
                      (drive-hosted-engine
                       binary
@@ -3688,6 +3762,96 @@ Skipped when clautolisp-sbcl is not on disk."
           (is (string= "beforeran" (without-returns stdout))
               "the forms before each failure ran: ~S" stdout)))))
 
+;;; --- no ; reaches the CAD's READ ---------------------------------------
+;;;
+;;; alfe-bricscad-v27-read-semicolon-in-string. BricsCAD V27's READ takes a
+;;; ; inside a string for a comment once a \" (27.1.05) or a \\ (27.1.07)
+;;; came before it. The engine hosted here has no such bug, so the tests
+;;; replace its READ by one that fails on ANY text holding a semicolon.
+
+(defparameter +semicolon-hostile-read+
+  '("(setq t--native-read read)"
+    "(defun read (text) (if (vl-string-search (chr 59) text) (/ 1 0) (t--native-read text)))")
+  "Forms that leave the hosted engine with a READ no ; may reach.")
+
+(defparameter +semicolon-strings-file+
+  (format nil "~{~A~%~}"
+          '("; a leading ; comment"
+            "(setq r1 (list \"a;b\"))"
+            "(setq r2 (list \"\\\"\" \"a;b\"))"
+            "(setq r3 (list \"a\\\"b\" \"a;b\"))"
+            "(setq r4 (list \"\\\";\"))"
+            "(setq r5 (list \"a;b\" \"\\\"\")) ; after \"a\" form"
+            "(setq r6 (list \"\\\\\" ; a \"line\" comment ("
+            "               \"a;b\"))"
+            "(setq r7 (list \"x\\;y\" ;| block ; comment |; \"a;12\"))"
+            "(defun ka (c) (cond ((= c \"\\\"\") \"&quot;\") (t c)))"
+            "(setq r8 (ka \"\\\"\"))"))
+  "The texts BricsCAD V27 misreads, and their neighbours.")
+
+(test protocol-no-semicolon-reaches-the-cad-read
+  "A loaded file and the request forms themselves read right whatever the
+CAD's READ makes of a semicolon: in a string, escaped or not, and in line and
+block comments. Skipped when clautolisp-sbcl is not on disk."
+  (let ((binary (clautolisp-engine-binary)))
+    (if (not binary)
+        (is (null (clautolisp-engine-binary))
+            "clautolisp-sbcl not present; semicolon test skipped.")
+        (multiple-value-bind (statuses stdout stderr)
+            (drive-hosted-engine
+             binary nil
+             :forms-fn
+             (lambda (workdir)
+               (let ((f (merge-pathnames "semicolons.lsp" workdir)))
+                 (%write-lsp f +semicolon-strings-file+)
+                 (append +semicolon-hostile-read+
+                         (list (format nil "(load ~S)" (namestring f))
+                               "(prin1 (list r1 r2 r3 r4 r5 r6 r7 r8))"
+                               "(prin1 (list \"\\\"\" \"c;d\" \"\\\\\" \";\")) ; done")))))
+          (is (every (lambda (status) (search " OK" status)) statuses)
+              "every request must succeed, got ~S -- ~S" statuses stderr)
+          (is (string= (concatenate
+                        'string
+                        "((\"a;b\") (\"\\\"\" \"a;b\") (\"a\\\"b\" \"a;b\") (\"\\\";\")"
+                        " (\"a;b\" \"\\\"\") (\"\\\\\" \"a;b\") (\"x;y\" \"a;12\") \"&quot;\")"
+                        "(\"\\\"\" \"c;d\" \"\\\\\" \";\")")
+                       (without-returns stdout))
+              "every string must keep its semicolon: ~S" stdout)
+          (is (string= "" stderr))))))
+
+(test protocol-text-for-read-has-no-semicolon
+  "The rewriting itself: what READ is given, character for character.
+Skipped when clautolisp-sbcl is not on disk."
+  (let ((binary (clautolisp-engine-binary)))
+    (if (not binary)
+        (is (null (clautolisp-engine-binary))
+            "clautolisp-sbcl not present; rewriting test skipped.")
+        (loop with cases = '(("(a \"b\")"               "(a \"b\")")
+                             ("\"a;b\""                 "\"a\\073b\"")
+                             ("(\"\\\"\" \"a;b\")"      "(\"\\\"\" \"a\\073b\")")
+                             ("(\"\\\\\" \";\")"        "(\"\\\\\" \"\\073\")")
+                             ("\"x\\;y\""               "\"x\\073y\"")
+                             ("\"x\\\\;y\""             "\"x\\\\\\073y\"")
+                             ("(a ; \"b\" (
+ c)"                                                    "(a 
+ c)")
+                             ("(a;| ; \" |;b \"c;d\")"  "(a b \"c\\073d\")")
+                             ("(a) ; end"               "(a) ")
+                             ("a ;| open"               "a  "))
+              with outputs = (multiple-value-bind (statuses stdout)
+                                 (drive-hosted-engine
+                                  binary
+                                  (mapcar (lambda (case)
+                                            (format nil "(progn (princ (autolisp-source-text-for-read ~S)) (princ \"@\"))"
+                                                    (first case)))
+                                          cases))
+                               (is (every (lambda (status) (search " OK" status)) statuses))
+                               (uiop:split-string stdout :separator "@"))
+              for (text expected) in cases
+              for output in outputs
+              do (is (string= expected (without-returns output))
+                     "~S must give ~S, got ~S" text expected output)))))
+
 ;;; --- a failure is reported ONCE --------------------------------------
 ;;;
 ;;; alfe-cad-error-reported-twice-on-stderr. The server loop wrote each
@@ -3737,17 +3901,10 @@ is passed through untouched. Skipped when clautolisp-sbcl is not on disk."
     (if (not binary)
         (is (null (clautolisp-engine-binary))
             "clautolisp-sbcl not present; vague-message test skipped.")
-        ;; `error' is a BricsCAD / clautolisp operator, foreign to --strict.
-        ;; Since the section-7 rework user forms run under *ALFE-USER-DIALECT*
-        ;; (the --dialect, default strict, whose warning mode is :error), so a
-        ;; bare `(error ...)' would be refused as non-portable before it could
-        ;; produce the vague engine message this test is about. Run the forms
-        ;; under the clautolisp dialect, which owns `error' and runs it.
         (multiple-value-bind (statuses stdout stderr)
             (drive-hosted-engine binary (list "(error \"\")"
                                               "(error \"error\")"
-                                              "(no_such_function 1)")
-                                 :dialect "clautolisp")
+                                              "(no_such_function 1)"))
           (declare (ignore stdout))
           (is (= 3 (length statuses)))
           (is (every (lambda (s) (search " FAIL" s)) statuses))
@@ -3813,3 +3970,221 @@ guarded by DBMOD."
             (is (search "(getvar \"DBMOD\")" boot))
             (is (search "(command \"_.QUIT\" \"_N\")" boot))))
       (delete-workdir workdir))))
+
+;;; --- alfe-detached-mode: DETACH, ALFE-SERVE, ALFE-RESUME, hosted ----------
+
+(defparameter *detached-test-driver-lsp*
+  "(defun drv-loop (/ f line go)
+  (setq go T)
+  (while go
+    (setq f (open drv-trigger \"r\"))
+    (if f
+      (progn
+        (setq line (read-line f))
+        (close f)
+        (cond
+          ((= line \"SERVE\") (c:alfe-serve))
+          ((= line \"RESUME\") (c:alfe-resume) (setq go nil))
+          ((= line \"PRINC\") (tf))
+          ((= line \"EXIT\") (setq go nil)))
+        (vl-file-delete drv-trigger))
+      (autolisp-protocol-yield))))
+(drv-loop)
+"
+  "A stand-in for the GUI driver: once the session is detached it waits for
+WORKDIR/trigger.txt and runs the command it names, as a driver launching
+ALFE-SERVE / ALFE-RESUME (or the application's own code) when the CAD is
+idle would. The trigger is deleted once the command returned.")
+
+(defun %detached-trigger (workdir word &key (timeout 30))
+  "Ask the stand-in driver to run WORD and wait until it has."
+  (let ((path (merge-pathnames "trigger.txt" workdir)))
+    (alfe.protocol.file:write-atomic-file path word)
+    (loop repeat (* 20 timeout)
+          while (clautolisp.pathname-mapping:present-file path)
+          do (sleep 0.05))
+    (not (clautolisp.pathname-mapping:present-file path))))
+
+(defun %run-detached-hosted-scenario (assume-no-rest-p)
+  (let ((binary (clautolisp-engine-binary)))
+    (if (not binary)
+        (is (null (clautolisp-engine-binary))
+            "clautolisp-sbcl not present; hosted detached test skipped.")
+        (let ((workdir (make-test-workdir "hosted-detached"))
+              (engine nil))
+          (unwind-protect
+               (multiple-value-bind (session path)
+                   (emit-run-common-with-real-runtime
+                    workdir :assume-no-rest-p assume-no-rest-p)
+                 (let ((driver (merge-pathnames "driver.lsp" workdir))
+                       (console (merge-pathnames "engine-console.txt" workdir))
+                       (stdout-path (alfe.protocol.file:protocol-session-stdout-path
+                                     session)))
+                   (alfe.protocol.file:write-atomic-file
+                    driver *detached-test-driver-lsp*)
+                   (set-environment-variable "TRUSTEDPATHS"
+                                             (trustedpaths-spec workdir))
+                   (setf engine (uiop:launch-program
+                                 (list binary "-norc" "-q"
+                                       "-l" (namestring path)
+                                       "-x" (format nil "(setq drv-trigger ~S)"
+                                                    (namestring
+                                                     (merge-pathnames "trigger.txt"
+                                                                      workdir)))
+                                       "-l" (namestring driver))
+                                 :output (namestring console)
+                                 :if-output-exists :supersede
+                                 :error-output nil))
+                   (is (alfe.protocol.file:wait-for-status-prefix
+                        session "READY" :timeout 60))
+                   ;; A start-up action defines a function that prints.
+                   (alfe.protocol.file:send-stdin
+                    session "(defun tf () (princ \"native-zz\") (terpri) (princ))")
+                   (is (alfe.protocol.file:wait-for-status-prefix
+                        session "DONE 1" :timeout 30))
+                   ;; DETACH: the loop ends, DETACHED 1.
+                   (alfe.protocol.file:send-control session :detach)
+                   (is (alfe.protocol.file:wait-for-status
+                        session "DETACHED 1" :timeout 30))
+                   ;; Called while detached, that function writes to the
+                   ;; CAD's console, not to the protocol.
+                   (is (%detached-trigger workdir "PRINC"))
+                   ;; ALFE-SERVE evaluates what waits in stdin.txt, numbered
+                   ;; on from 1, and detaches again.
+                   (alfe.protocol.file:send-stdin session "(princ (+ 40 2))")
+                   (is (%detached-trigger workdir "SERVE"))
+                   (is (string= "DETACHED 2"
+                                (alfe.protocol.file:read-current-status session)))
+                   (is (search "42" (alfe.protocol.file:read-file-as-string
+                                     stdout-path)))
+                   ;; Served cleanly, and recorded for `alfe --result 2'.
+                   (is (not (search "ERROR" (alfe.protocol.file:read-file-as-string
+                                             (alfe.protocol.file:protocol-session-stderr-path
+                                              session))))
+                       "the served request left an error")
+                   (let ((results (merge-pathnames "protocol/results.txt" workdir)))
+                     (is (probe-file results))
+                     (when (probe-file results)
+                       (is (uiop:string-prefix-p
+                            "2 OK " (alfe.protocol.file:read-file-as-string results)))))
+                   ;; ALFE-SERVE with nothing waiting returns at once.
+                   (is (%detached-trigger workdir "SERVE"))
+                   (is (string= "DETACHED 2"
+                                (alfe.protocol.file:read-current-status session)))
+                   ;; ALFE-RESUME: READY 2, then alfe drives it as before.
+                   (alfe.protocol.file:write-atomic-file
+                    (merge-pathnames "trigger.txt" workdir) "RESUME")
+                   (is (alfe.protocol.file:wait-for-status
+                        session "READY 2" :timeout 30))
+                   (alfe.protocol.file:send-stdin session "(princ (* 6 7 10))")
+                   (multiple-value-bind (ok elapsed last)
+                       (alfe.protocol.file:wait-for-status-prefix
+                        session "DONE 3" :timeout 30)
+                     (declare (ignore elapsed))
+                     (is (not (null ok)))
+                     (is (search "OK" last)))
+                   (is (alfe.protocol.file::prepare-cad-shutdown session :timeout 30))
+                   (let ((wire (alfe.protocol.file:read-file-as-string stdout-path)))
+                     (is (search "420" wire))
+                     (is (not (search "native-zz" wire))
+                         "a function called while detached wrote to the protocol: ~S"
+                         wire))
+                   (ignore-errors (uiop:wait-process engine))
+                   (setf engine nil)
+                   (is (search "native-zz"
+                               (alfe.protocol.file:read-file-as-string console)))))
+            (when engine
+              (ignore-errors (uiop:terminate-process engine :urgent t))
+              (ignore-errors (uiop:wait-process engine)))
+            (delete-workdir workdir))))))
+
+(test protocol-detach-serve-resume-hosted
+  "alfe-detached-mode, with a real AutoLISP engine (BricsCAD's shadow path):
+DETACH ends the loop on DETACHED N with the CAD's own output back;
+ALFE-SERVE evaluates the waiting requests and detaches again; with nothing
+waiting it returns at once; ALFE-RESUME re-enters for good (READY N) and the
+usual close contract ends it."
+  (%run-detached-hosted-scenario nil))
+
+(test protocol-detach-serve-resume-hosted-no-rest
+  "As protocol-detach-serve-resume-hosted, on AutoCAD's shadow path (no
+&rest): the normaliser rewrote the output calls of the function defined
+before detaching, and they still reach the CAD's console while detached."
+  (%run-detached-hosted-scenario t))
+
+(test protocol-detached-session-reaches-every-document
+  "alfe-detached-mode, section 7, with real AutoLISP engines: once the session
+detached, protocol/alfe-every-document.lsp loads run-common.lsp as a secondary
+load into a document without the runtime (here a second engine, sharing only
+the workdir, as two documents share only the files); there ALFE-SERVE serves a
+request numbered on from the shared status, and the first document's
+ALFE-RESUME then goes on from that number."
+  (let ((binary (clautolisp-engine-binary)))
+    (if (not binary)
+        (is (null (clautolisp-engine-binary))
+            "clautolisp-sbcl not present; hosted every-document test skipped.")
+        (let ((workdir (make-test-workdir "hosted-every-document"))
+              (engine1 nil)
+              (engine2 nil))
+          (unwind-protect
+               (multiple-value-bind (session path)
+                   (emit-run-common-with-real-runtime workdir)
+                 (let ((driver (merge-pathnames "driver.lsp" workdir))
+                       (stub (merge-pathnames "protocol/alfe-every-document.lsp" workdir))
+                       (console2 (merge-pathnames "engine2-console.txt" workdir))
+                       (trigger2 (merge-pathnames "trigger2.txt" workdir)))
+                   (alfe.protocol.file:write-atomic-file driver *detached-test-driver-lsp*)
+                   (set-environment-variable "TRUSTEDPATHS" (trustedpaths-spec workdir))
+                   (setf engine1 (uiop:launch-program
+                                  (list binary "-norc" "-q"
+                                        "-l" (namestring path)
+                                        "-x" (format nil "(setq drv-trigger ~S)"
+                                                     (namestring (merge-pathnames "trigger.txt" workdir)))
+                                        "-l" (namestring driver))
+                                  :output nil :error-output nil))
+                   (is (alfe.protocol.file:wait-for-status-prefix session "READY" :timeout 60))
+                   (alfe.protocol.file:send-stdin session "(setq x 10)")
+                   (is (alfe.protocol.file:wait-for-status-prefix session "DONE 1" :timeout 30))
+                   (alfe.protocol.file:send-control session :detach)
+                   (is (alfe.protocol.file:wait-for-status session "DETACHED 1" :timeout 30))
+                   ;; The every-document loader, written once detached.
+                   (loop repeat 50 until (probe-file stub) do (sleep 0.1))
+                   (is (probe-file stub))
+                   (when (probe-file stub)
+                     (is (search "(setq *ALFE-SECONDARY-LOAD* T)"
+                                 (alfe.protocol.file:read-file-as-string stub))))
+                   ;; "Another document": only the loader, then the driver.
+                   (setf engine2 (uiop:launch-program
+                                  (list binary "-norc" "-q"
+                                        "-l" (namestring stub)
+                                        "-x" (format nil "(setq drv-trigger ~S)"
+                                                     (namestring trigger2))
+                                        "-l" (namestring driver))
+                                  :output (namestring console2)
+                                  :if-output-exists :supersede
+                                  :error-output nil))
+                   (sleep 3)
+                   (alfe.protocol.file:send-stdin session "(princ (list \"doc2\" (boundp 'x)))")
+                   (alfe.protocol.file:write-atomic-file trigger2 "SERVE")
+                   (is (alfe.protocol.file:wait-for-status session "DETACHED 2" :timeout 60))
+                   (let ((wire (alfe.protocol.file:read-file-as-string
+                                (alfe.protocol.file:protocol-session-stdout-path session))))
+                     ;; Evaluated in the second document: X is the first one's.
+                     (is (search "(doc2 nil)" wire) "stdout: ~S" wire))
+                   (is (search "2 OK " (alfe.protocol.file:read-file-as-string
+                                        (merge-pathnames "protocol/results.txt" workdir))))
+                   (alfe.protocol.file:write-atomic-file trigger2 "EXIT")
+                   ;; The first document resumes, numbering on from 2.
+                   (alfe.protocol.file:write-atomic-file
+                    (merge-pathnames "trigger.txt" workdir) "RESUME")
+                   (is (alfe.protocol.file:wait-for-status session "READY 2" :timeout 30))
+                   (alfe.protocol.file:send-stdin session "(princ (* 6 7 x))")
+                   (is (alfe.protocol.file:wait-for-status-prefix session "DONE 3" :timeout 30))
+                   (is (alfe.protocol.file::prepare-cad-shutdown session :timeout 30))
+                   (is (search "420" (alfe.protocol.file:read-file-as-string
+                                      (alfe.protocol.file:protocol-session-stdout-path session))))))
+            (dolist (engine (list engine1 engine2))
+              (when engine
+                (ignore-errors (uiop:terminate-process engine :urgent t))
+                (ignore-errors (uiop:wait-process engine))))
+            (delete-workdir workdir))))))

@@ -7,11 +7,17 @@ SETVAR validates against (setvar-validation-as-measured):
                             when unbounded on that side), from
                             autolisp-spec/documentation/system-variables-inventory.sexp,
                             plus the ranges measured where the inventory has
-                            none (MEASURED_RANGES below);
+                            none (MEASURED_RANGES below, and the results of
+                            probe-integer-variables.lsp);
   *sysvar-range-overrides*  ("NAME" PRODUCT LO HI): a product whose
                             measured range is wider than the documented one
                             -- a boundary value it ACCEPTED in the sunset
-                            campaign's B5 capture (probe-sysvar-flags.lsp);
+                            campaign's B5 capture (probe-sysvar-flags.lsp) --
+                            or differs between the products;
+  *sysvar-switches*         ("NAME" PRODUCT KIND): a variable that takes any
+                            16-bit integer and keeps 0 or 1 of it. KIND is
+                            :any (every value but 0 is 1) or :one (every value
+                            but 1 is 0);
   *sysvar-2d-point-names*   the point variables the inventory types :point
                             (2D), as opposed to :point3d.
 
@@ -35,6 +41,18 @@ MEASURED_RANGES = {'CMDECHO': (0, 1),
                    # to 4464) and accept 2147483648 (wrapped to 0)
                    # (probe-useri.lsp, 2026-12-10).
                    'AUNITS': (0, 4)}
+# Integer variables saved in the drawing that have no documented range, tried
+# with the values of probe-integer-variables.lsp (2026-12-25).
+TRIED = {
+    'autocad': 'probes/sunset/results/integer-variables-autocad-2022.txt',
+    'bricscad': 'probes/sunset/results/integer-variables-bricscad-v27-en.txt',
+}
+# Values that B5 stored with another reading: the values given that read 1, by
+# the kind of switch.
+SWITCHES = [('BVMODE', 'autocad', 'any'), ('HPBOUNDRETAIN', 'autocad', 'any'),
+            ('MSLTSCALE', 'autocad', 'one'), ('PSLTSCALE', 'autocad', 'one'),
+            ('SNAPSTYL', 'autocad', 'any')]
+ANY = (-32768, 32767)
 
 
 def inventory():
@@ -69,6 +87,24 @@ def b5_accepted(path):
     return accepted
 
 
+def tried(path):
+    """{NAME: (LO, HI)} of the values the product took, and the names of those
+    that keep 1 for every value but 0."""
+    ranges, switches = {}, []
+    for line in open(os.path.join(ROOT, path), encoding='utf-8'):
+        m = re.match(r'(\w+) -?\d+ takes \(([-\d ]+)\)( reads .*)?$', line.strip())
+        if not m:
+            continue
+        values = [int(x) for x in m.group(2).split()]
+        ranges[m.group(1)] = (values[0], values[-1])
+        if m.group(3):
+            if '(32767 1)' in m.group(3):
+                switches.append(m.group(1))
+            else:
+                del ranges[m.group(1)]
+    return ranges, switches
+
+
 def main():
     ranges, points2d = {}, []
     for name, typ, rng in inventory():
@@ -80,12 +116,28 @@ def main():
             points2d.append(name)
     for name, r in MEASURED_RANGES.items():
         ranges.setdefault(name, r)
-    overrides = []
+    overrides, switches = [], list(SWITCHES)
+    found = {}
+    for product, path in TRIED.items():
+        found[product], names = tried(path)
+        switches += [(name, product, 'any') for name in names]
+    for name in sorted(set(found['autocad']) | set(found['bricscad'])):
+        a, b = found['autocad'].get(name), found['bricscad'].get(name)
+        ranges[name] = a or b
+        if a and b and a != b:
+            overrides.append((name, 'bricscad') + b)
     for product, path in B5.items():
         accepted = b5_accepted(path)
         for name, (lo, hi) in sorted(ranges.items()):
             new_lo = lo - 1 if lo is not None and (name, lo - 1) in accepted else lo
             new_hi = hi + 1 if hi is not None and (name, hi + 1) in accepted else hi
+            if (name, product, 'any') in switches or (name, product, 'one') in switches:
+                new_lo, new_hi = ANY
+            elif product == 'bricscad' and (lo, hi) == ANY:
+                # what is beyond 16 bits is wrapped, not taken
+                continue
+            if any(o[:2] == (name, product) for o in overrides):
+                continue
             if (new_lo, new_hi) != (lo, hi):
                 overrides.append((name, product, new_lo, new_hi))
 
@@ -99,8 +151,8 @@ def main():
 ;;;;
 ;;;; The data SETVAR validates against (setvar-validation-as-measured): the
 ;;;; integer ranges (documented, or measured where undocumented), the ranges a
-;;;; product measurably widens (sunset campaign B5, 2026-11-16), and the 2D
-;;;; point variables.
+;;;; product measurably widens (sunset campaign B5, 2026-11-16) or has of its
+;;;; own, the switches that take any integer, and the 2D point variables.
 
 (in-package #:clautolisp.cador)
 
@@ -114,6 +166,11 @@ def main():
   '(''')
         out.write('\n    '.join('("%s" :%s %s %s)' % (n, p, lisp(lo), lisp(hi))
                                 for n, p, lo, hi in overrides))
+        out.write('''))
+
+(defparameter *sysvar-switches*
+  '(''')
+        out.write('\n    '.join('("%s" :%s :%s)' % x for x in sorted(switches)))
         out.write('''))
 
 (defparameter *sysvar-2d-point-names*

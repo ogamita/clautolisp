@@ -1,0 +1,48 @@
+Slice (vla-put-state2 se 2) -> error: no function definition <VLA-PUT-STATE2> ; expected FUNCTION at [eval]
+Slice   | "(NEW NIL GONE NIL)"
+Slice (list (vla-get-state se) (vla-get-state2 se) (vla-get-slicedepth se) (vla-get-sectionplaneoffset se) (vla-get-numvertices se)) -> error: no function definition <VLA-GET-STATE2> ; expected FUNCTION at [eval]
+Slice (vla-put-slicedepth se 3.0) -> error: no function definition <VLA-PUT-SLICEDEPTH> ; expected FUNCTION at [eval]
+Slice   | "(NEW NIL GONE NIL)"
+Slice (list (vla-get-state se) (vla-get-state2 se) (vla-get-slicedepth se) (vla-get-sectionplaneoffset se) (vla-get-numvertices se)) -> error: no function definition <VLA-GET-STATE2> ; expected FUNCTION at [eval]
+Slice (vla-put-slicedepth se -3.0) -> error: no function definition <VLA-PUT-SLICEDEPTH> ; expected FUNCTION at [eval]
+Slice   | "(NEW NIL GONE NIL)"
+Slice (vla-put-state2 se 3) -> error: no function definition <VLA-PUT-STATE2> ; expected FUNCTION at [eval]
+Slice   | "(NEW NIL GONE NIL)"
+Slice (vla-put-state2 se 1) -> error: no function definition <VLA-PUT-STATE2> ; expected FUNCTION at [eval]
+Slice   | "(NEW NIL GONE NIL)"
+Slice (vla-put-state2 se 4) -> error: no function definition <VLA-PUT-STATE2> ; expected FUNCTION at [eval]
+Slice   | "(NEW NIL GONE NIL)"
+State (vla-put-state se 0) -> nil
+State   | "(NEW ((90 . 0) (93 . 2) (12 20.0 25.0 0.0) (12 0.0 25.0 0.0)) GONE ((90 . 1) (93 . 0)))"
+State (vla-put-state se 3) -> nil
+State   | "(NEW ((90 . 3)) GONE ((90 . 0)))"
+State (vla-put-state se 1) -> nil
+State   | "(NEW ((90 . 1)) GONE ((90 . 3)))"
+State (vla-put-viewingdirection se (vlax-3d-point '(1.0 0.0 0.0))) -> nil
+State   | "(NEW NIL GONE NIL)"
+State (vla-put-viewingdirection se (vlax-3d-point '(1.0 -0.1 0.0))) -> nil
+State   | "(NEW ((91 . 0)) GONE ((91 . 4)))"
+State (vla-put-state se 2) -> nil
+State   | "(NEW ((90 . 2) (12 20.0 -15.0 0.0) (12 0.0 -15.0 0.0)) GONE ((90 . 1) (12 20.0 25.0 0.0) (12 0.0 25.0 0.0)))"
+State (vla-put-verticaldirection se (vlax-3d-point '(1.0 0.0 0.0))) -> nil
+State   | "(NEW NIL GONE NIL)"
+State (vla-put-verticaldirection se (vlax-3d-point '(1.0 0.0 1.0))) -> nil
+State   | "(NEW ((10 0.707106781186547 0.0 0.707106781186547)) GONE ((10 0.0 0.0 1.0)))"
+State (dv-now se) -> ("(0.0 5.0 0.0 20.0 5.0 0.0 20.0 -15.0 0.0 0.0 -15.0 0.0)" "(0.0 -1.0 0.0)" "(0.707106781186547 0.0 0.707106781186547)" "(0.0 1.0 0.0)" "0.0" "(91 . 0)")
+Rotate (progn (vla-rotate s2 (dv-p 0.0 0.0) (/ pi 2.0)) (dv-now s2)) -> ("(-50.0 0.0 0.0 -50.0 20.0 0.0 -70.0 20.0 0.0 -70.0 0.0 0.0)" "(-1.0 0.0 0.0)" "(0.0 0.0 1.0)" "(-1.0 0.0 0.0)" "0.0" "(91 . 4)")
+Scale (progn (vla-scaleentity s2 (dv-p 0.0 0.0) 2.0) (dv-now s2)) -> ("(-100.0 0.0 0.0 -100.0 40.0 0.0 -140.0 40.0 0.0 -140.0 0.0 0.0)" "(-1.0 0.0 0.0)" "(0.0 0.0 2.0)" "(-1.0 0.0 0.0)" "0.0" "(91 . 4)")
+Scale (list (vla-get-topheight s2) (vla-get-bottomheight s2)) -> (5.0 5.0)
+Mirror (progn (setq s3 (vla-mirror (setq s5 (dv-s 20.0 70.0)) (dv-p 0.0 0.0) (dv-p 1.0 0.0))) (dv-now s3)) -> ("(0.0 -70.0 0.0 20.0 -70.0 0.0)" "(0.0 1.0 0.0)" "(0.0 0.0 1.0)" "(0.0 1.0 0.0)" "0.0" "(91 . 4)")
+Mirror (progn (setq s3 (vla-mirror s5 (dv-p 0.0 0.0) (dv-p 0.0 1.0))) (dv-now s3)) -> ("(0.0 70.0 0.0 -20.0 70.0 0.0)" "(0.0 -1.0 0.0)" "(0.0 0.0 1.0)" "(0.0 -1.0 0.0)" "0.0" "(91 . 4)")
+Rotate (progn (setq s4 (dv-s 20.0 90.0)) (vla-rotate3d s4 (dv-p 0.0 0.0) (dv-p 1.0 0.0) (/ pi 2.0)) (dv-now s4)) -> ("(0.0 0.0 90.0 20.0 0.0 90.0)" "(0.0 0.0 1.0)" "(0.0 -1.0 0.0)" "(0.0 0.0 1.0)" "90.0" "(91 . 4)")
+Unique Four -> "Four (3)"
+Unique Four (2) -> "Four (3)"
+Unique Five (7) -> "Five (8)"
+Unique FOUR -> "FOUR"
+Unique Five -> "Five"
+Names (progn (setq dv-r nil) (vlax-for dv-o sm (setq dv-r (cons (vla-get-name dv-o) dv-r))) (reverse dv-r)) -> ("Four" "Four (2)" " (3)" " (4)" "Five (7)" " (6)")
+Settings (progn (vla-put-currentsectiontype (vla-get-settings s1) 4) (setq dv-cp (vla-copy s1)) (vla-get-currentsectiontype (vla-get-settings dv-cp))) -> 4
+Paper (vla-get-name (vla-addsection (vla-get-paperspace dv-doc) (dv-p 0.0 0.0) (dv-p 1.0 0.0) (vlax-3d-point '(0.0 0.0 1.0)))) -> ""
+Paper (vla-get-count sm) -> 8
+Methods (vl-remove-if-not '(lambda (dq-n) (vlax-method-applicable-p s1 dq-n)) '("Explode" "Offset" "IntersectWith" "TransformBy" "ArrayPolar" "GetBoundingBox")) -> ("IntersectWith" "TransformBy" "ArrayPolar" "GetBoundingBox")
+end

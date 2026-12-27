@@ -1,0 +1,32 @@
+product "BricsCAD" "27.0 BricsCAD"
+before
+   (((50.0 0.0 0.0) 1.0 0.0 1) (("A" "vA" (50.0 0.0 0.0) 1.5 0.0 3 "0") ("C" "vC" (50.0 2.0 0.0) 1.5 0.0 3 "0")))
+   (((90.0 0.0 0.0) 2.0 0.5 1) (("A" "wA" (90.0 0.0 0.0) 3.0 0.0 3 "0") ("C" "wC" (90.0 4.0 0.0) 3.0 0.0 3 "0")))
+   block (("ATTDEF" "A" (0.0 0.0 0.0)) ("ATTDEF" "C" (0.0 2.0 0.0)))
+? ATTREDEF
+ATTREDEF inputs (7 OF 7 ENDED "")
+ATTREDEF => (NIL NIL NIL)
+after
+   (((50.0 0.0 0.0) 1.0 0.0 1) (("A" "vA" (50.0 1.0 0.0) 1.0 0.0 5 "0") ("B" "dB" (50.0 3.0 0.0) 1.0 0.0 NIL "0")))
+   (((90.0 0.0 0.0) 2.0 0.5 1) (("A" "wA" (89.041 1.755 0.0) 2.0 0.5 5 "0") ("B" "dB" (87.123 5.265 0.0) 2.0 0.5 NIL "0")))
+   block (("LINE" NIL (0.0 0.0 0.0)) ("ATTDEF" "A" (0.0 1.0 0.0)) ("ATTDEF" "B" (0.0 3.0 0.0)))
+? ATTREDEF unknown
+ATTREDEF unknown inputs (2 OF 2 OPEN "ATTREDEF")
+ATTREDEF unknown => 0
+? ATTREDEF without definitions
+ATTREDEF without definitions inputs (4 OF 5 ENDED "")
+ATTREDEF without definitions => ((-1 . "<LINE>") (0 . "LINE") (5 . "B6") (330 . "<BLOCK_RECORD>") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbLine") (10 70.0 0.0 0.0) (11 75.0 0.0 0.0) (210 0.0 0.0 1.0))
+after
+   (((50.0 0.0 0.0) 1.0 0.0 1) (("A" "vA" (50.0 1.0 0.0) 1.0 0.0 5 "0") ("B" "dB" (50.0 3.0 0.0) 1.0 0.0 NIL "0")))
+   (((90.0 0.0 0.0) 2.0 0.5 1) (("A" "wA" (89.041 1.755 0.0) 2.0 0.5 5 "0") ("B" "dB" (87.123 5.265 0.0) 2.0 0.5 NIL "0")))
+   block (("LINE" NIL (0.0 0.0 0.0)) ("ATTDEF" "A" (0.0 1.0 0.0)) ("ATTDEF" "B" (0.0 3.0 0.0)))
+style (140 . 2.5)
+text height, after ENTMOD of the style 1.0 DIMTXT 2.5
+? DIMREGEN
+DIMREGEN inputs (1 OF 1 ENDED "")
+DIMREGEN => 1.0
+? REGEN
+REGEN inputs (1 OF 1 ENDED "")
+REGEN => 1.0
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130))

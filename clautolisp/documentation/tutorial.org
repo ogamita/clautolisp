@@ -46,7 +46,7 @@ waits until all its parentheses are closed before evaluating it. Long lines of o
 page; clautolisp prints them on one line.
 
 All transcripts were produced by clautolisp 2.3 in its default dialect
-(=strict=, see [[*Dialects][Dialects]]).
+(=clautolisp=, see [[*Dialects][Dialects]]).
 
 ** Further information
 
@@ -1727,16 +1727,16 @@ functions. clautolisp can imitate either one; choose with an option:
 
 | option          | behaves like                                            |
 |-----------------+---------------------------------------------------------|
-| =--strict=      | the default: only what both AutoCAD and BricsCAD agree on, with a warning for anything else |
+| =--clautolisp=  | the default: clautolisp, with its own extensions        |
+| =--strict=      | only what both AutoCAD and BricsCAD agree on: anything else is an error |
 | =--autocad=     | AutoCAD 2026                                            |
-| =--bricscad=    | BricsCAD V26                                            |
-| =--clautolisp=  | clautolisp, with its own extensions                     |
+| =--bricscad=    | BricsCAD V27                                            |
 | =--lax=         | everything allowed, no warnings                         |
 
 When your code uses something that is not portable to the selected
-dialect, clautolisp prints a warning on the error output and goes on.
-Code that runs without warnings under =--strict= runs the same on both
-CAD programs. =clautolisp --list-dialects= lists every dialect name.
+dialect, clautolisp prints a warning on the error output and goes on; under
+=--strict= it signals an error. Code that runs under =--strict= without
+error runs the same on both CAD programs. =clautolisp --list-dialects= lists every dialect name.
 
 * What AutoLISP does not have
 

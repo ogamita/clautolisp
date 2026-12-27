@@ -30,6 +30,7 @@
                 #:entity-handle-block
                 #:entity-handle-layer
                 #:entity-handle-data
+                #:entity-handle-p
                 #:entity-handle-deleted-p
                 #:symbol-table-record
                 #:make-symbol-table-record
@@ -66,6 +67,8 @@
                 #:host-document-list
                 #:host-open-startup-drawing
                 #:host-viewports
+                #:host-sheet-view
+                #:view-variable-in-ucs
                 #:host-open-document-from-file
                 #:host-document-of
                 #:host-sysvar-scope
@@ -73,10 +76,6 @@
                 #:host-unlock-document
                 #:host-entget
                 #:host-entmod
-                #:host-entity-property-value
-                #:host-set-entity-property-value
-                #:host-entity-property-names
-                #:host-entity-property-readonly-p
                 #:host-entmake
                 #:host-entmakex
                 #:host-entdel
@@ -86,9 +85,12 @@
                 #:host-handent
                 #:host-ssget
                 #:host-entsel
+                #:host-nentsel
                 #:host-nentselp
                 #:host-ssadd
                 #:host-ssdel
+                #:host-forget-previous-selection
+                #:host-set-dbmod
                 #:host-ssname
                 #:host-sslength
                 #:host-ssmemb
@@ -97,7 +99,6 @@
                 #:host-tblsearch
                 #:host-tblnext
                 #:host-tblobjname
-                #:host-table-entries
                 #:host-namedobjdict
                 #:host-dictsearch
                 #:host-dictnext
@@ -105,11 +106,13 @@
                 #:host-dictremove
                 #:host-dictrename
                 #:host-dictobjname
-                #:host-dictionary-entries
                 #:host-regapp
                 #:host-getcname
                 #:host-command-aliases
                 #:host-option-keywords
+                #:*ucs-previous-stacks*
+                #:push-previous-ucs
+                #:pop-previous-ucs
                 #:host-getvar
                 #:host-setvar
                 #:host-set-derived-sysvar
@@ -121,6 +124,7 @@
                 #:host-sysvar-access
                 #:host-registry-read #:host-registry-write
                 #:host-registry-delete #:host-registry-descendents
+                #:host-cfg-read #:host-cfg-write
                 #:host-command
                 #:host-command-log
                 #:host-prompt
@@ -139,6 +143,8 @@
                 #:host-grvecs
                 #:host-grclear
                 #:host-grread
+                #:host-osnap
+                #:host-international-snaps
                 #:host-redraw
                 #:host-vlax-create-object
                 #:host-vlax-get-object
@@ -147,6 +153,7 @@
                 #:host-vlax-put-property
                 #:host-vlax-invoke-method
                 #:host-vlax-property-available-p
+                #:host-vlax-property-read-only-p
                 #:host-vlax-method-applicable-p
                 #:host-vlax-get-acad-object
                 #:host-vlax-ename->vla-object
@@ -165,13 +172,7 @@
    #:cador-close-document
    #:*cador-command-ui-hook*
    #:cador-command-names
-   #:cador-command-name
-   #:cador-known-command-p
-   ;; QUIT / EXIT termination-request plumbing
-   #:*cador-exit-hook*
-   #:cador-exit-hook
-   #:cador-exit-requested
-   #:*cador-ui-projection*
+   #:define-cador-command
    ;; Class hierarchy
    #:cador
    #:make-cador
@@ -206,9 +207,6 @@
    #:entity-handle-layer
    #:entity-handle-data
    #:entity-handle-deleted-p
-   #:entity-grip-points
-   #:grip-at-point
-   #:cador-pick-first-entity
    #:pickset
    #:make-pickset
    #:pickset-id
@@ -238,17 +236,18 @@
    #:cador-picksets
    #:cador-vla-objects
    #:cador-tables
+   ;; Blocks from drawing files (insert-file)
+   #:cador-find-drawing-file
+   #:cador-define-block-from-file
+   #:cador-define-external-reference
+   #:cador-insert-block
    #:cador-named-object-dictionary
    #:cador-sysvars
    #:cador-prompt-stream
-   #:read-prompt-line
    #:cador-prompt-output
    #:cador-command-log
    #:cador-display-log
    #:cador-pickfirst
-   #:cador-last-pick
-   #:cador-pick-tolerance
-   #:set-cador-pick-tolerance
    ;; Pre-population helpers
    #:populate-default-tables
    #:populate-default-sysvars
@@ -286,15 +285,6 @@
    #:cador-open-command-log
    #:cador-close-command-log
    #:*command-log-channel-active*
-   ;; Scene view -- the drawable display list of the model (cadgui, scene-view.lisp)
-   #:cador-scene-display-list
-   #:cador-scene-snap-points
-   #:cador-entity-snap-points
-   #:cador-scene-entity-kinds
-   #:cador-scene-entity-z-values
-   #:cador-scene-entity-hatch-patterns
-   #:cador-scene-extents
-   #:cador-entity-scene-item
    ;; Entity-allocation helpers (Phase 10)
    #:cador-creation-order
    #:cador-next-handle-counter
@@ -306,6 +296,10 @@
    #:initget-state
    #:initget-bits
    #:initget-keywords
+   ;; The pictures of the plots: a system with decoders sets them
+   #:*picture-reader*
+   #:*octets-packer*
+   #:*octets-unpacker*
    ;; COM bridge (Phase 13)
    #:cador-com-object
    #:make-cador-com-object
@@ -323,4 +317,24 @@
    #:cador-find-com-object
    #:*com-progids*
    #:register-com-progid
-   #:populate-default-com-progids))
+   #:populate-default-com-progids
+   ;; cadgui port (qt6-gui epic): the cador-side GUI support API consumed by
+   ;; the cadgui system -- command-name / known-command predicates, per-document
+   ;; pick state, pick-first selection, entity grip geometry, the prompt
+   ;; projection flag, the scene display list, and read-prompt-line.
+   #:cador-command-name
+   #:cador-known-command-p
+   #:cador-last-pick
+   #:cador-pick-first-entity
+   #:set-cador-pick-tolerance
+   #:entity-grip-points
+   #:grip-at-point
+   #:*cador-ui-projection*
+   #:read-prompt-line
+   #:cador-entity-scene-item
+   #:cador-scene-display-list
+   #:cador-scene-extents
+   #:cador-scene-snap-points
+   #:cador-scene-entity-kinds
+   #:cador-scene-entity-z-values
+   #:cador-scene-entity-hatch-patterns))

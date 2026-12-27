@@ -1,0 +1,947 @@
+Redirect stdout (file: C:\msys64\home\USER\clal-cp-li\accc137042).
+AcCoreConsole: StdOutConsoleMode: processed-output: disabled,auto
+AutoCAD Core Engine Console - Copyright 2021 Autodesk, Inc.  All rights reserved. (S.203.0.0)
+
+Execution Path:
+C:\Program Files\Autodesk\AutoCAD 2022\accoreconsole.exe
+Current Directory: C:\msys64\home\USER\clal-cp-li
+
+Version Number: S.203.0.0 (UNICODE)
+LogFilePath has been set to the working folder.
+CoreHeartBeat
+Régénération du modèle.
+
+**** Variable système modifiée ****
+2 des variables système gérées ont été modifiées par rapport à la valeur préférée. Utilisez la commande MONITEURVARSYS pour afficher les modifications.
+
+
+Utilitaires de menu AutoCAD chargés.
+Commande:
+Commande:
+
+Commande:
+Commande: (setq okw-result-file "C:/msys64/home/USER/clal-cp-li/results.txt")
+"C:/msys64/home/USER/clal-cp-li/results.txt"
+
+Commande: (setvar "CMDECHO" 0)
+0
+
+Commande: (setvar "QAFLAGS" 2)
+2
+
+Commande: (setvar "MEASUREMENT" 1)
+1
+
+Commande: (setvar "TEXTSIZE" 2.5)
+2.5
+
+Commande: (defun mk (l) (entmake (mapcar (function (lambda (g) g)) l)) (entlast))
+MK
+
+Commande: (defun li (n) (princ (strcat "\n@@@ " n "\n")) (command "_.LIST" (entlast) "") (princ "\n@@@ end\n") (princ))
+LI
+
+Commande: (princ "\n@@@ two\n")
+
+@@@ two
+"\n@@@ two\n"
+
+Commande: (entmake (quote ((0 . "POINT") (10 1.0 2.0 3.0))))
+((0 . "POINT") (10 1.0 2.0 3.0))
+
+Commande: (setq a (entlast))
+<Nom d'entité: 27fc6468840>
+
+Commande: (entmake (quote ((0 . "CIRCLE") (10 1.0 2.0 3.0) (40 . 1.0))))
+((0 . "CIRCLE") (10 1.0 2.0 3.0) (40 . 1.0))
+
+Commande: (command "_.LIST" a (entlast) "")
+CoreHeartBeat
+
+                  POINT     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f4
+                au point, X=   1.0000  Y=   2.0000  Z=   3.0000
+
+                  CERCLE    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f5
+            centre point, X=   1.0000  Y=   2.0000  Z=   3.0000
+             rayon    1.0000
+     circonférence    6.2832
+              aire    3.1416
+nil
+
+Commande: (princ "\n@@@ dblist\n")
+
+@@@ dblist
+"\n@@@ dblist\n"
+
+Commande: (command "_.DBLIST")
+
+                  SPLINE    Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 1a
+                         Longueur: 24.4443
+                            Ordre: 4
+                       Propriétés: Plane, Rationnelle, Non périodique
+                 Fourchette paramétrique: Début   0.0000
+                                     Fin   3.0000
+         Nombre de points de contrôle: 6
+                  Points de contrôle: X = 0.0000   , Y = 100.0000 , Z = 0.0000
+                                   Poids   1.0000
+
+                                   X = 3.0000   , Y = 106.0000 , Z = 0.0000
+                                   Poids   2.0000
+
+                                   X = 6.0000   , Y = 106.0000 , Z = 0.0000
+                                   Poids   1.0000
+
+                                   X = 9.0000   , Y = 96.0000  , Z = 0.0000
+                                   Poids   1.0000
+
+                                   X = 12.0000  , Y = 96.0000  , Z = 0.0000
+                                   Poids   3.0000
+
+                                   X = 15.0000  , Y = 100.0000 , Z = 0.0000
+                                   Poids   1.0000
+
+
+                  SPLINE    Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 1b
+                         Longueur: 11.8352
+                            Ordre: 4
+                       Propriétés: Plane, Rationnelle, Non périodique
+                 Fourchette paramétrique: Début   0.0000
+                                     Fin   1.3812
+         Nombre de points de contrôle: 5
+                  Points de contrôle: X = 0.0000   , Y = 0.0000   , Z = 0.0000
+                                   Poids   1.0000
+
+                                   X = 3.0000   , Y = 6.0000   , Z = 0.0000
+                                   Poids   2.0000
+
+                                   X = 4.5823   , Y = 6.0000   , Z = 0.0000
+                                   Poids   1.3094
+
+                                   X = 6.3465   , Y = 3.0980   , Z = 0.0000
+                                   Poids   1.0957
+
+                                   X = 7.0000   , Y = 1.9593   , Z = 0.0000
+                                   Poids   1.0869
+
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 1c
+                de point, X=   7.0000  Y=  -9.0000  Z=   0.0000
+              vers point, X=   7.0000  Y=   9.0000  Z=   0.0000
+          Longueur =  18.0000,   Angle dans le plan XY =     90
+                  Delta X =   0.0000, Delta Y =   18.0000, Delta Z =   0.0000
+
+                  SPLINE    Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 8d
+                         Longueur: 27.7914
+                            Ordre: 4
+                       Propriétés: Plane, Rationnelle, Non périodique
+                 Fourchette paramétrique: Début   0.0000
+                                     Fin   3.0535
+         Nombre de points de contrôle: 9
+                  Points de contrôle: X = 0.0000   , Y = 50.0000  , Z = 0.0000
+                                   Poids   1.0000
+
+                                   X = 3.0000   , Y = 56.0000  , Z = 0.0000
+                                   Poids   2.0000
+
+                                   X = 6.0000   , Y = 56.0000  , Z = 0.0000
+                                   Poids   1.0000
+
+                                   X = 9.0000   , Y = 46.0000  , Z = 0.0000
+                                   Poids   1.0000
+
+                                   X = 12.0000  , Y = 46.0000  , Z = 0.0000
+                                   Poids   3.0000
+
+                                   X = 15.0000  , Y = 50.0000  , Z = 0.0000
+                                   Poids   1.0000
+
+                                   X = 15.4818  , Y = 50.6424  , Z = 0.0000
+                                   Poids   1.0000
+
+                                   X = 16.1485  , Y = 51.5370  , Z = 0.0000
+                                   Poids   1.0000
+
+                                   X = 17.0000  , Y = 52.6839  , Z = 0.0000
+                                   Poids   1.0000
+
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 8e
+                de point, X=  17.0000  Y=  40.0000  Z=   0.0000
+              vers point, X=  17.0000  Y=  90.0000  Z=   0.0000
+          Longueur =  50.0000,   Angle dans le plan XY =     90
+                  Delta X =   0.0000, Delta Y =   50.0000, Delta Z =   0.0000
+
+                  SPLINE    Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 8f
+                         Longueur: 17.6388
+                            Ordre: 4
+                       Propriétés: Plane, Non rationnelle, Non périodique
+                 Fourchette paramétrique: Début  28.0592
+                                     Fin  44.2474
+         Nombre de points de contrôle: 7
+                  Points de contrôle: X = 105.0000 , Y = 9.0000   , Z = 0.0000
+                                   X = 101.2501 , Y = 7.9652   , Z = 0.0000
+                                   X = 98.5136  , Y = 3.0933   , Z = 0.0000
+                                   X = 100.0000 , Y = 0.0000   , Z = 0.0000
+                                   X = 100.8507 , Y = -1.7704  , Z = 0.0000
+                                   X = 102.8158 , Y = -2.9075  , Z = 0.0000
+                                   X = 105.0000 , Y = -3.1795  , Z = 0.0000
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 90
+                de point, X= 105.0000  Y= -19.0000  Z=   0.0000
+              vers point, X= 105.0000  Y=  19.0000  Z=   0.0000
+          Longueur =  38.0000,   Angle dans le plan XY =     90
+                  Delta X =   0.0000, Delta Y =   38.0000, Delta Z =   0.0000
+
+                  MLINE     Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 91
+
+Justification = Nulle, Echelle = 2.00, Style = STANDARD
+Sommet 0: X= 205.0000  Y=   0.0000  Z=   0.0000
+
+Sommet 1: X= 220.0000  Y=   0.0000  Z=   0.0000
+
+Sommet 2: X= 220.0000  Y=  19.2000  Z=   0.0000
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 92
+                de point, X= 203.0000  Y=  -5.0000  Z=   0.0000
+              vers point, X= 208.0000  Y=   5.0000  Z=   0.0000
+          Longueur =  11.1803,   Angle dans le plan XY =     63
+                  Delta X =   5.0000, Delta Y =   10.0000, Delta Z =   0.0000
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 93
+                de point, X= 215.0000  Y=  18.0000  Z=   0.0000
+              vers point, X= 225.0000  Y=  20.0000  Z=   0.0000
+          Longueur =  10.1980,   Angle dans le plan XY =     11
+                  Delta X =  10.0000, Delta Y =    2.0000, Delta Z =   0.0000
+
+                  POLYLIGNE  Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = 94
+         Ouvert(e)
+  Largeur de départ    0.0000
+    Largeur de fin    0.0000
+              aire   85.5009
+            longueur   24.3266
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = a3
+      au niveau du point, X= 305.0000  Y=  -2.8310  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+          courbure    0.2634
+            centre X= 305.0000  Y=   3.0000  Z=   0.0000
+             rayon    5.8310
+   angle de départ    270
+       angle final    329
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = a4
+      au niveau du point, X= 310.0000  Y=   0.0000  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+          courbure    0.1359
+            centre X= 305.0000  Y=   3.0000  Z=   0.0000
+             rayon    5.8310
+   angle de départ    329
+       angle final      0
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = a5
+      au niveau du point, X= 310.8310  Y=   3.0000  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+          courbure    0.1359
+            centre X= 305.0000  Y=   3.0000  Z=   0.0000
+             rayon    5.8310
+   angle de départ      0
+       angle final     31
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = a6
+      au niveau du point, X= 310.0000  Y=   6.0000  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+          courbure    0.2634
+            centre X= 305.0000  Y=   3.0000  Z=   0.0000
+             rayon    5.8310
+   angle de départ     31
+       angle final     90
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = a7
+      au niveau du point, X= 305.0000  Y=   8.8310  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+          courbure    0.2634
+            centre X= 305.0000  Y=   3.0000  Z=   0.0000
+             rayon    5.8310
+   angle de départ     90
+       angle final    149
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = a8
+      au niveau du point, X= 300.0000  Y=   6.0000  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SEQUENCE FIN  Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = a9
+
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = a1
+                de point, X= 296.0000  Y=  -9.0000  Z=   0.0000
+              vers point, X= 296.0000  Y=  20.0000  Z=   0.0000
+          Longueur =  29.0000,   Angle dans le plan XY =     90
+                  Delta X =   0.0000, Delta Y =   29.0000, Delta Z =   0.0000
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = a2
+                de point, X= 305.0000  Y=  -9.0000  Z=   0.0000
+              vers point, X= 305.0000  Y=   2.0000  Z=   0.0000
+          Longueur =  11.0000,   Angle dans le plan XY =     90
+                  Delta X =   0.0000, Delta Y =   11.0000, Delta Z =   0.0000
+
+                  POLYLIGNE  Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = aa
+         Ouvert(e)
+  Largeur de départ    0.0000
+    Largeur de fin    0.0000
+              aire   26.8354
+            longueur   14.8896
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = db
+      au niveau du point, X= 305.0000  Y=   0.5925  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = dc
+      au niveau du point, X= 305.2109  Y=   0.6328  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = dd
+      au niveau du point, X= 306.4521  Y=   1.0049  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = de
+      au niveau du point, X= 307.5000  Y=   1.5000  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = df
+      au niveau du point, X= 308.3057  Y=   2.1240  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = e0
+      au niveau du point, X= 308.7891  Y=   2.8359  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = e1
+      au niveau du point, X= 308.8623  Y=   3.5830  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = e2
+      au niveau du point, X= 308.4375  Y=   4.3125  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = e3
+      au niveau du point, X= 307.4268  Y=   4.9717  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = e4
+      au niveau du point, X= 305.7422  Y=   5.5078  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = e5
+      au niveau du point, X= 303.2959  Y=   5.8682  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SOMMET    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = e6
+      au niveau du point, X= 300.0000  Y=   6.0000  Z=   0.0000
+  Largeur de départ    0.0000
+    largeur de fin    0.0000
+
+                  SEQUENCE FIN  Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = e7
+
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = bd
+                de point, X= 296.0000  Y=  -9.0000  Z=   0.0000
+              vers point, X= 296.0000  Y=  20.0000  Z=   0.0000
+          Longueur =  29.0000,   Angle dans le plan XY =     90
+                  Delta X =   0.0000, Delta Y =   29.0000, Delta Z =   0.0000
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = da
+                de point, X= 305.0000  Y=  -9.0000  Z=   0.0000
+              vers point, X= 305.0000  Y=   2.0000  Z=   0.0000
+          Longueur =  11.0000,   Angle dans le plan XY =     90
+                  Delta X =   0.0000, Delta Y =   11.0000, Delta Z =   0.0000
+
+                  MTEXT     Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = e8
+             Style = "Standard"
+        Annotatif: Non
+Emplacement:                X= 405.0000  Y=   6.0000  Z=   0.0000
+Largeur:                    4.6603
+Normale:                    X=   0.0000  Y=   0.0000  Z=   1.0000
+Rotation:                 30
+Hauteur du texte:           2.0000
+Espacement:    Exactement (0.45x =    1.5000)
+Ancrage:                    Au milieu au centre
+Direction:                  DuStyle
+Contenu:                    abc\Pdef
+
+                  MTEXT     Calque: "0"
+                            Espace: Espace objet
+                    Matériau: ByLayer
+                   Maintien = e9
+             Style = "Standard"
+        Annotatif: Non
+Emplacement:                X= 400.0000  Y=  40.0000  Z=   0.0000
+Largeur:                   30.0000
+Normale:                    X=   0.0000  Y=   0.0000  Z=   1.0000
+Rotation:                  0
+Hauteur du texte:           2.0000
+Espacement:    Exactement (0.45x =    1.5000)
+Ancrage:                    En haut à gauche
+Direction:                  DuStyle
+Contenu:                    abc\Pdef
+
+                  POINT     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f4
+                au point, X=   1.0000  Y=   2.0000  Z=   3.0000
+
+                  CERCLE    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f5
+            centre point, X=   1.0000  Y=   2.0000  Z=   3.0000
+             rayon    1.0000
+     circonférence    6.2832
+              aire    3.1416
+nil
+
+Commande: (setvar "LUNITS" 4)
+4
+
+Commande: (setvar "LUPREC" 3)
+3
+
+Commande: (setvar "AUNITS" 1)
+1
+
+Commande: (setvar "AUPREC" 2)
+2
+
+Commande: (entmake '((0 . "LINE") (10 1.0 2.0 0.0) (11 11.0 7.0 0.0)))
+((0 . "LINE") (10 1.0 2.0 0.0) (11 11.0 7.0 0.0))
+
+Commande: (li "u-line")
+
+@@@ u-line
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f6
+                de point, X=    0'-1"  Y=    0'-2"  Z=    0'-0"
+              vers point, X=   0'-11"  Y=    0'-7"  Z=    0'-0"
+          Longueur =0'-11 1/8",   Angle dans le plan XY = 26d34'
+                  Delta X =   0'-10", Delta Y =     0'-5", Delta Z =    0'-0"
+
+@@@ end
+
+Commande: (entmake '((0 . "ARC") (10 1.0 2.0 0.0) (40 . 4.0) (50 . 0.5) (51 . 2.0)))
+((0 . "ARC") (10 1.0 2.0 0.0) (40 . 4.0) (50 . 0.5) (51 . 2.0))
+
+Commande: (li "u-arc")
+
+@@@ u-arc
+
+                  ARC       Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f7
+            centre point, X=    0'-1"  Y=    0'-2"  Z=    0'-0"
+             rayon     0'-4"
+            départ angle 28d39'
+               fin angle 114d35'
+            longueur     0'-6"
+
+@@@ end
+
+Commande: (setvar "LUNITS" 2)
+2
+
+Commande: (setvar "LUPREC" 4)
+4
+
+Commande: (setvar "AUNITS" 0)
+0
+
+Commande: (setvar "AUPREC" 0)
+0
+
+Commande: (command "_.UCS" "_O" "_non" "5,5")
+nil
+
+Commande: (entmake '((0 . "CIRCLE") (10 1.0 2.0 3.0) (40 . 4.0)))
+((0 . "CIRCLE") (10 1.0 2.0 3.0) (40 . 4.0))
+
+Commande: (li "ucs-circle")
+
+@@@ ucs-circle
+
+                  CERCLE    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f8
+            centre point, X=  -4.0000  Y=  -3.0000  Z=   3.0000
+             rayon    4.0000
+     circonférence   25.1327
+              aire   50.2655
+
+@@@ end
+
+Commande: (command "_.UCS" "_Z" 30.0)
+nil
+
+Commande: (entmake '((0 . "LINE") (10 1.0 2.0 0.0) (11 11.0 7.0 0.0)))
+((0 . "LINE") (10 1.0 2.0 0.0) (11 11.0 7.0 0.0))
+
+Commande: (li "ucsz-line")
+
+@@@ ucsz-line
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f9
+                de point, X=  -4.9641  Y=  -0.5981  Z=   0.0000
+              vers point, X=   6.1962  Y=  -1.2679  Z=   0.0000
+          Longueur =  11.1803,   Angle dans le plan XY =    357
+                  Delta X =  11.1603, Delta Y =   -0.6699, Delta Z =   0.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "Hello 1") (50 . 0.5)))
+((0 . "TEXT") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "Hello 1") (50 . 0.5))
+
+Commande: (li "ucsz-text")
+
+@@@ ucsz-text
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = fa
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+            départ point, X=  -4.9641  Y=  -0.5981  Z=   0.0000
+           hauteur    2.5000
+             texte Hello 1
+          rotation angle    359
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (command "_.UCS" "_W")
+nil
+
+Commande: (princ "\n@@@ id\n")
+
+@@@ id
+"\n@@@ id\n"
+
+Commande: (command "_.ID" "_non" "1,2,3")
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ dist\n")
+
+@@@ dist
+"\n@@@ dist\n"
+
+Commande: (command "_.DIST" "_non" "0,0" "_non" "3,4,5")
+
+Distance = 7.0711,  Angle dans le plan XY = 53,  Angle avec le plan XY = 45
+Delta X = 3.0000,  Delta Y = 4.0000,   Delta Z = 5.0000
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ dist-m\n")
+
+@@@ dist-m
+"\n@@@ dist-m\n"
+
+Commande: (command "_.DIST" "_non" "0,0" "_M" "_non" "3,4" "_non" "5,5" "")
+
+Distance = 7.2361
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ area\n")
+
+@@@ area
+"\n@@@ area\n"
+
+Commande: (command "_.AREA" "_non" "0,0" "_non" "3,4" "_non" "5,0" "")
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ area-o\n")
+
+@@@ area-o
+"\n@@@ area-o\n"
+
+Commande: (command "_.AREA" "_O" (ssname (ssget "_X" (quote ((0 . "CIRCLE")))) 0))
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ area-add\n")
+
+@@@ area-add
+"\n@@@ area-add\n"
+
+Commande: (command "_.AREA" "_A" "_non" "0,0" "_non" "3,4" "_non" "5,0" "" "_S" "_O" (ssname (ssget "_X" (quote ((0 . "CIRCLE")))) 0) "" "")
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ time\n")
+
+@@@ time
+"\n@@@ time\n"
+
+Commande: (command "_.TIME" "")
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ time-d\n")
+
+@@@ time-d
+"\n@@@ time-d\n"
+
+Commande: (command "_.TIME" "_D" "_OF" "_ON" "_R" "")
+
+Date et heure actuelles:  vendredi 25 décembre 2026  17:46:26:000
+Dates et durées d'édition pour ce dessin:
+  Créé:                   vendredi 25 décembre 2026  17:46:24:000
+  Dernière mise à jour:   vendredi 25 décembre 2026  17:46:24:000
+  Durée d'édition totale: 0 jour(s) 00:00:02:000
+  Temps écoulé (actif):   0 jour(s) 00:00:02:000
+  Prochain enregistrement automatique dans: 0 jour(s) 00:09:59:925
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ status\n")
+
+@@@ status
+"\n@@@ status\n"
+
+Commande: (command "_.STATUS")
+186 objets dans le dessin: C:\msys64\home\USER\clal-cp-li\lb.dxf
+Annuler la taille du fichier:       4453 octets
+Limites de l'Espace objet  X:    0.0000   Y:    0.0000  (Inactif)
+                           X:   12.0000   Y:    9.0000
+Espace objet utilisé       X:   -3.0000   Y:  -19.0000 **En dehors
+                       X:  407.2677   Y:  105.5332 **En dehors
+Situation de l'écran:      X:   -0.8827   Y:   -0.5000
+                       X:    0.8827   Y:    0.5000
+Point de base              X:    0.0000   Y:    0.0000   Z:    0.0000
+Pas de la RESOLUTION       X:    0.5000   Y:    0.5000
+Espacement de la GRILLE    X:    0.5000   Y:    0.5000
+
+Espace courant:              Espace objet
+Présentation courante:       Model
+Calque courant:              "0"
+Couleur courante:        DUCALQUE -- 7 (blanc)
+Type de ligne:     DUCALQUE -- "Continuous"
+Matériau courant:     DUCALQUE -- "Global"
+Epaisseur de ligne courante:   DUCALQUE
+Elévation courante:          0.0000  hauteur:    0.0000
+Remplir actif  Grille actif  Ortho inactif  Texterap inactif  Résol inactif  Tablette inactif
+Modes d'accrochage aux objets:    Aucun
+Espace disque dgw (C:) libre: 65837.2 Mo
+Espace disque temp (C:) libre: 65837.2 Mo
+Mémoire physique disponible: 1794.7 Mo (sur 13994.6M)
+Espace disponible dans le fichier d'échange: 4973.7 Mo (sur 33970.7M)
+
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ layer\n")
+
+@@@ layer
+"\n@@@ layer\n"
+
+Commande: (command "_.-LAYER" "?" "" "")
+
+    Nom du calque       Etat          Couleur     Type de ligne Ep. de ligne
+------------------ ----------- ------------------ ------------ ------------
+"0"                actif    -T   7 (blanc)        "Continuous"   Par défaut
+
+Calque courant: "0"
+
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ style\n")
+
+@@@ style
+"\n@@@ style\n"
+
+Commande: (command "_.-STYLE" "?" "*")
+
+Styles de texte:
+
+Nom du style: "Standard"    fichiers de polices: txt
+   Hauteur: 0.0000  Facteur de largeur: 1.0000
+   Angle d'inclinaison: 0   Génération: Normal
+
+
+Style de texte courant: Standard
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ setvar\n")
+
+@@@ setvar
+"\n@@@ setvar\n"
+
+Commande: (command "_.SETVAR" "?" "LU*")
+
+LUNITS            2
+LUPREC            4
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ linetype\n")
+
+@@@ linetype
+"\n@@@ linetype\n"
+
+Commande: (command "_.-LINETYPE" "?" "" "")
+
+Types de lignes définis dans le fichier C:\Users\USER\AppData\Roaming\Autodesk\AutoCAD 2022\R24.1\fra\support\acadiso.lin:
+
+      Nom           Description
+---------------- -------------------
+"BORDURE"        Bordure __ __ . __ __ . __ __ . __ __ . __ __ .
+"BORDURE2"       Bordure (x.5) __.__.__.__.__.__.__.__.__.__.__.
+"BORDUREX2"      Bordure (x2) ____  ____  .  ____  ____  .  ___
+"AXES"           Centre ____ _ ____ _ ____ _ ____ _ ____ _ ____
+"CENTER2"        Centre (x.5) ___ _ ___ _ ___ _ ___ _ ___ _ ___
+
+"AXESX2"         Centre (x2) ________  __  ________  __  _____
+"TIRETPT"        Tiret point __ . __ . __ . __ . __ . __ . __ .
+"TIRETPT2"       Tiret point (x.5) _._._._._._._._._._._._._._._
+"TIRETPTX2"      Tiret point (x2) ____  .  ____  .  ____  .  ___
+"INTERROMPU"     Interrompu __ __ __ __ __ __ __ __ __ __ __ __
+
+"INTERROMPU2"    Interrompu (x.5) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+"INTERROMPUX2"   Interrompu (x2) ____  ____  ____  ____  ____  _
+"DIVISE"         Divisé ____ . . ____ . . ____ . . ____ . . ____
+"DIVISE2"        Divisé (x.5) __..__..__..__..__..__..__..__.._
+"DIVISEX2"       Divisé (x2) ________  .  .  ________  .  .  _
+
+"POINTILLE"      Pointillé . . . . . . . . . . . . . . . . . . .
+"POINTILLE2"     Pointillé (x.5) ...............................
+"POINTILLEX2"    Pointillé (x2) .  .  .  .  .  .  .  .  .  .  .
+"CACHE"          Caché __ __ __ __ __ __ __ __ __ __ __ __ __ __
+"CACHE2"         Caché (x.5) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+"CACHEX2"        Caché (x2) ____ ____ ____ ____ ____ ____ ____
+"FANTOME"        Fantôme ______  __  __  ______  __  __  ______
+"FANTOME2"       Fantôme (x.5) ___ _ _ ___ _ _ ___ _ _ ___ _ _
+"FANTOMEX2"      Fantôme (x2) ____________    ____    ____   _
+"ACAD_ISO02W100"  ISO interrompu __ __ __ __ __ __ __ __ __ __ __
+
+"ACAD_ISO03W100"  ISO tiret espace __    __    __    __    __
+"ACAD_ISO04W100"  ISO tiret long point ____ . ____ . ____ . ____
+"ACAD_ISO05W100"  ISO tiret long deux points ____ .. ____ .. ____
+"ACAD_ISO06W100"  ISO tiret long trois points ____ ... ____ ... _
+"ACAD_ISO07W100"  ISO pointillé. . . . . . . . . . . . . . . . .
+
+"ACAD_ISO08W100"  ISO tiret long tiret court ____ __ ____ __ ____
+"ACAD_ISO09W100"  ISO tiret long deux tirets courts ____ __ __ __
+"ACAD_ISO10W100"  ISO tiret point __ . __ . __ . __ . __ . __ . _
+"ACAD_ISO11W100"  ISO deux tirets point __ __ . __ __ . __ __ . _
+"ACAD_ISO12W100"  ISO tiret deux points __ . . __ . . __ . . __ .
+
+"ACAD_ISO13W100"  ISO deux tirets deux points __ __ . . __ __ . .
+"ACAD_ISO14W100"  ISO tiret trois points __ . . . __ . . . __ . .
+"ACAD_ISO15W100"  ISO deux tirets trois points __ __ . . . __ __
+"LIMITE1"        Ligne-cercles ----0-----0----0-----0----0-----0
+"LIMITE2"        Ligne-carrés ----[]-----[]----[]-----[]----[]--
+
+"RAILS"          Rails -|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-
+"ISOLATION"      Isolation SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+"EAU_CHAUDE"     Eau chaude ---- HW ---- HW ---- HW ----
+"GAZ"            Gaz ----GAS----GAS----GAS----GAS----GAS----GAS-
+"ZIGZAG"         Zig zag /\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/
+
+"JIS_08_11"      1SASEN11 ___ _ ___ _ ___ _ ___ _ ___ _ ___
+"JIS_08_15"      1SASEN15 ____ _ ____ _ ____ _ ____ _ ____
+"JIS_08_25"      1SASEN25 ________  __  ________  __  _____
+"JIS_08_37"      1SASEN37 ________  __  ________  __  _____
+"JIS_08_50"      1SASEN50 _______________  __  ____________
+
+"JIS_02_0.7"     HIDDEN0.75 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+"JIS_02_1.0"     HIDDEN01 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+"JIS_02_1.2"     HIDDEN01.25  _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+"JIS_02_2.0"     HIDDEN02 __ __ __ __ __ __ __ __ __ __ __
+"JIS_02_4.0"     HIDDEN04 ____ ____ ____ ____ ____ ____ ____
+
+"JIS_09_08"      2SASEN8 __ _ _ __ _ _ __ _ _ __ _ _ __ _ _
+"JIS_09_15"      2SASEN15 ___ _ _ ___ _ _ ___ _ _ ___ _ _ ___
+"JIS_09_29"      2SASEN29 ______@__  __  ______@__  __  ___
+"JIS_09_50"      2SASEN50 ____________@__  __  _____________
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: _.QUIT
+_Y
+Voulez-vous vraiment ignorer les modifications du dessin? <N> _Y
+
+LogFilePath has been restored to ''.

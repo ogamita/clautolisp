@@ -1,0 +1,29 @@
+product "BricsCAD" "27.0 BricsCAD"
+LAYOFF current N => 0 ("0" (("0" 7 0) ("LA" 7 0) ("LB" 7 0) ("LC" 7 0)))
+LAYOFF current RETURN => 0 ("0" (("0" 7 0) ("LA" 7 0) ("LB" 7 0) ("LC" 7 0)))
+LAYOFF U => 0 ("0" (("0" 7 0) ("LA" -7 0) ("LB" 7 0) ("LC" 7 0)))
+LAYFRZ U => 0 ("0" (("0" 7 0) ("LA" 7 1) ("LB" 7 0) ("LC" 7 0)))
+LAYISO two => 0 ("LA" (("0" 7 4) ("LA" 7 0) ("LB" 7 0) ("LC" 7 4)))
+LAYOFF => 1 nil
+LAYUNISO => 0 ("0" (("0" 7 0) ("LA" 7 0) ("LB" 7 0) ("LC" 7 0)))
+LAYUNISO again => 0 ("0" (("0" 7 0) ("LA" 7 0) ("LB" 7 0) ("LC" 7 0)))
+LAYISO current => 0 ("0" (("0" 7 0) ("LA" 7 4) ("LB" 7 0) ("LC" 7 4)))
+LAYUNISO => 0 ("0" (("0" 7 0) ("LA" 7 0) ("LB" 7 0) ("LC" 7 0)))
+LAYCUR => 0 ("LB" "LB")
+MOVE => 0 (20.0 1.0)
+U => 0 (0.0 1.0)
+REDO after ENTMAKE => 0 (0.0 1.0)
+MOVE => 0 (20.0 1.0)
+U => 0 (0.0 1.0)
+REDO after SETVAR => 0 (0.0 1.0)
+MOVE => 0 (0.0 21.0)
+U => 0 (0.0 1.0)
+LINE => 0 nil
+REDO after LINE => 0 (0.0 1.0)
+ATTSYNC Select N => 1 ((("TA" "va" (30.0 0.0 0.0) 3.0 1 "LA")) (("TA" "va" (50.0 0.0 0.0) 3.0 1 "LA")))
+ATTSYNC Select Y => 0 ((("TA" "va" (30.0 2.0 0.0) 1.0 NIL "0")) (("TA" "va" (50.0 2.0 0.0) 1.0 NIL "0")))
+-WBLOCK = => 0 ((0.0 0.0 0.0) (((0 . "CIRCLE") (8 . "LA") (10 0.0 0.0 0.0)) ((0 . "INSERT") (8 . "0") (2 . "BA") (10 0.0 0.0 0.0))))
+-WBLOCK unknown => 1 nil
+-WBLOCK there, N => 0 nil
+END
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

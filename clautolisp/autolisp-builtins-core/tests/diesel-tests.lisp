@@ -90,8 +90,9 @@ case has its own test."
     (declare (ignore s m h d mo))
     (is (string= (format nil "~D" year) (%diesel "$(edtime,0,YYYY)")))))
 
-(test menucmd-other-areas-stay-empty
-  (is (string= "" (autolisp-string-value (%al "(menucmd \"P1=*\")")))))
+(test menucmd-other-areas-give-nil
+  ;; probe-catalogue-gaps-7.lsp: nil on AutoCAD 2022 and BricsCAD V25 / V27
+  (is (null (%al "(menucmd \"P1=*\")"))))
 
 (defun %diesel-in (dialect expression)
   "(menucmd \"M=EXPRESSION\") under DIALECT, English EDTIME names; NIL when
@@ -100,7 +101,7 @@ menucmd returns nil."
          (result (run-autolisp-string
                   (format nil "(menucmd ~S)" (concatenate 'string "M=" expression))
                   :setup-fn #'%install-cador-and-core
-                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect))))
+                  :dialect (%test-dialect dialect))))
     (and result (autolisp-string-value result))))
 
 (test diesel-follows-bricscad-under-a-bricscad-dialect

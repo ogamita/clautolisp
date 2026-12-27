@@ -1,0 +1,49 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? LINE goes on
+LINE goes on => (1 ("LINE" 1 ((0.0 0.0) (1.0 0.0))) T ("LINE" 2 ((1.0 0.0) (2.0 0.0))) (("LINE" nil ((0.0 0.0) (1.0 0.0))) ("LINE" nil ((1.0 0.0) (2.0 0.0))) ("LINE" nil ((2.0 0.0) (3.0 0.0)))))
+? PLINE goes on
+PLINE goes on => (1 ("LWPOLYLINE" 1 ((0.0 0.0) (1.0 0.0) (2.0 0.0))) (("LWPOLYLINE" nil ((0.0 0.0) (1.0 0.0) (2.0 0.0)))))
+? COPY goes on
+COPY goes on => (1 ("POINT" 2 ((6.0 5.0))) (("POINT" nil ((5.0 5.0))) ("POINT" nil ((6.0 5.0))) ("POINT" nil ((7.0 5.0)))))
+? LINE closed
+LINE closed => (("LINE" 2 ((1.0 0.0) (1.0 1.0))) (("LINE" nil ((0.0 0.0) (1.0 0.0))) ("LINE" nil ((1.0 0.0) (1.0 1.0))) ("LINE" nil ((1.0 1.0) (0.0 0.0)))))
+? LINE undone
+LINE undone => ("gone" (("LINE" nil ((0.0 0.0) (1.0 0.0))) ("LINE" nil ((1.0 0.0) (5.0 5.0)))))
+? LINE and ENTMAKE
+LINE and ENTMAKE => (1 ("LINE" 1 ((0.0 0.0) (1.0 0.0))) ("POINT" 2 ((9.0 9.0))) (("LINE" nil ((0.0 0.0) (1.0 0.0))) ("POINT" nil ((9.0 9.0))) ("LINE" nil ((1.0 0.0) (2.0 0.0)))))
+? PLINE and ENTMAKE
+PLINE and ENTMAKE => (1 ("LWPOLYLINE" 1 ((0.0 0.0) (1.0 0.0) (2.0 0.0))) ("POINT" 2 ((9.0 9.0))) (("LWPOLYLINE" nil ((0.0 0.0) (1.0 0.0) (2.0 0.0))) ("POINT" nil ((9.0 9.0)))))
+? PLINE without a segment and ENTMAKE
+PLINE without a segment and ENTMAKE => (1 ("POINT" 2 ((9.0 9.0))) (("LWPOLYLINE" nil ((0.0 0.0) (2.0 0.0))) ("POINT" nil ((9.0 9.0)))))
+? LINE and ENTMOD of another
+LINE and ENTMOD of another => (1 (("POINT" 3 ((9.0 9.0))) ("LINE" nil ((0.0 0.0) (1.0 0.0))) ("LINE" nil ((1.0 0.0) (2.0 0.0)))))
+? LINE and ENTDEL of another
+LINE and ENTDEL of another => (1 (("LINE" nil ((0.0 0.0) (1.0 0.0))) ("LINE" nil ((1.0 0.0) (2.0 0.0)))))
+? LINE and ENTMOD of its own
+LINE and ENTMOD of its own => (1 (("LINE" 3 ((0.0 0.0) (1.0 0.0))) ("LINE" nil ((1.0 0.0) (2.0 0.0)))))
+? LINE and a new layer
+LINE and a new layer => (1 1 (("LINE" nil ((0.0 0.0) (1.0 0.0))) ("LINE" nil ((1.0 0.0) (2.0 0.0)))))
+? LINE and the current layer
+LINE and the current layer => ("0" "OCA")
+? LINE and an ActiveX line
+LINE and an ActiveX line => (1 (("LINE" nil ((0.0 0.0) (1.0 0.0))) ("LINE" nil ((7.0 7.0) (8.0 8.0))) ("LINE" nil ((1.0 0.0) (2.0 0.0)))))
+? MOVE and ENTMAKE
+MOVE and ENTMAKE => (0 (("POINT" nil ((10.0 10.0))) ("POINT" nil ((3.0 3.0)))))
+? CIRCLE and ENTMAKE
+CIRCLE and ENTMAKE => (0 (("POINT" nil ((3.0 3.0))) ("CIRCLE" nil ((0.0 0.0)))))
+? a selection and what it gets
+a selection and what it gets => (0 (("POINT" nil ((10.0 10.0))) ("POINT" nil ((4.0 4.0)))))
+? a dictionary between
+a dictionary between => (1 5 (("LINE" nil ((0.0 0.0) (1.0 0.0))) ("LINE" nil ((1.0 0.0) (2.0 0.0)))))
+? UNDO after it
+UNDO after it => (4 (("POINT" nil ((9.0 9.0)))))
+? events of LINE
+events of LINE => (((:VLR-commandWillStart "LINE") (:VLR-objectAppended "LINE")) ((:VLR-objectAppended "LINE")) ((:VLR-commandEnded "LINE")))
+? events of PLINE
+events of PLINE => (((:VLR-commandWillStart "PLINE") (:VLR-objectAppended "LWPOLYLINE")) nil ((:VLR-commandEnded "PLINE")))
+? events of MOVE
+events of MOVE => (((:VLR-commandWillStart "MOVE")) nil ((:VLR-commandEnded "MOVE")))
+? events of LINE cancelled
+events of LINE cancelled => (((:VLR-commandWillStart "LINE") (:VLR-objectAppended "LINE")) ((:VLR-commandCancelled "LINE")))
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

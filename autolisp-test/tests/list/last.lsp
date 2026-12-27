@@ -20,7 +20,13 @@
   '(last nil)
   nil)
 
-(deftest "last-of-dotted-pair-tail"
-  '((operator . "LAST") (area . "list") (profile . strict))
+;; Measured on AutoCAD 2022 and on BricsCAD V25 / V27, 2026-12-23.
+(deftest-error "autocad-last-of-a-dotted-list-signals-error"
+  '((operator . "LAST") (area . "list") (profile . autocad))
   '(last '(a b . c))
-  'c)
+  'any)
+
+(deftest "bricscad-last-of-a-dotted-list-is-before-the-tail"
+  '((operator . "LAST") (area . "list") (profile . bricscad))
+  '(last '(a b . c))
+  'b)

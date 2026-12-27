@@ -1,0 +1,132 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: bricscad-shutdown-after-docs-new-probe -- probe:suite:bricscad:{macos,windows} end in SHUTDOWN-TIMEOUT (macOS: a BricsCAD crash) after the docs-new suite
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-21
+
+* Symptom
+
+probe:suite:bricscad:macos (thalassa) and probe:suite:bricscad:windows
+(PF5S26B) both fail -- allow_failure, so nothing is blocked -- with
+
+: alfe: warning: the CAD shutdown failed: alfe BRICSCAD backend error
+:   (phase SHUTDOWN): The CAD did not acknowledge the shutdown within 15 s.
+:   [SHUTDOWN-TIMEOUT]
+: make: *** [Makefile:257: probe-bricscad] Error 75
+
+e.g. child pipeline 3227760002 (MR !626): macOS job 19177132029, Windows
+job 19177132030. Every run of the macOS job since 2026-12-20 23:04 failed
+so (19164590708 ... 19177132029; it runs when the probes/ suite family
+changes). pjb reports a BricsCAD CRASH on thalassa for 3227760002: crash
+log ~/bricscad-crash*.txt on thalassa (not yet read: the thalassa tunnel
+was down).
+
+* What the results show
+
+The probes themselves complete. The run's results.sexp (artifact,
+probe-results/bricscad/macos/20261221T131435Z) holds 3674 records, ending
+with the last suite of the manifest's normal part, docs-new:
+
+: (SUITE . "docs-new") (CASE . "(command \"_.NEW\" \"\") then, in the same
+:   routine: DWGNAME / marker / CMDACTIVE") ... ("Dessin1.dwg" "Dessin2.dwg" ...)
+: (SUITE . "docs-new") (CASE . "after the NEW step: still running, DWGNAME")
+:   ("RUNNING" "Dessin2.dwg")
+
+-- the same last suite as the 2026-11-16 macOS runs (3547 / 3490 records).
+So it is the END of the session that fails: after docs-new has made a
+SECOND document current (Dessin2.dwg), BricsCAD does not acknowledge
+alfe's shutdown -- and on macOS crashes.
+
+* The crash log (read 2026-12-21)
+
+thalassa ~/bricscad-crash-20261221-1415.txt is job 19177132029's BricsCAD
+(parent alfe-sbcl, coalition com.informatimago.gitlab-runner; BricsCAD V26
+26.2.7, x86-64 under Rosetta; launched 13:14:40Z, died 13:15:03.93Z):
+
+: Exception Type:    EXC_BAD_ACCESS (SIGSEGV)
+: Exception Subtype: KERN_INVALID_ADDRESS at 0x0000000000000010
+: Thread 0 Crashed::  Dispatch queue: com.apple.main-thread
+: 0   <translation info unavailable>
+: 2   liblispex.dylib   olinternalapply + 6258
+: -------- RECURSION LEVEL 18
+: ...   olinternalapply + 6882 / 2339 / 5062 ...
+
+So it is NOT the shutdown: BricsCAD's Lisp engine (LispEx) dereferences a
+null object (field at offset 0x10) while still APPLYING Lisp, 18 levels
+deep, on the main thread -- 0.3 s before the job log's last flush
+(13:15:04.25Z) and 15 s before alfe's SHUTDOWN-TIMEOUT (13:15:19.68Z),
+which only reports the dead process. The last records written are the two
+docs-new ones; what follows them in run-probes.lsp is
+(cad-probe-end-run), whose "run-end" record never reached results.sexp.
+So the crash is in the routine that is still running after
+(command "_.NEW" "") made Dessin2.dwg current -- its next calls, in a
+Lisp namespace whose document has changed under it.
+
+~/bricscad-crash-20261215-1625.txt has the same signature
+(olinternalapply + 6258, recursion level 16; parent alfe-sbcl): the same
+crash, on 2026-12-15. ~/bricscad-crash-20261213-*.txt are another one
+(_optimizer_process / ac_prepare_defun: the 395c / defun crashes of
+deferred-vendor-crash-diagnostics).
+
+The 2026-11-16 macOS runs, on the same LispEx 26.0, wrote their run-end
+record after docs-new. Since then the manifest gained one suite,
+language-parity (2.4.50, 2026-12-10), run before the documents suite: a
+candidate for state that the post-NEW calls trip over.
+
+* Bisected on thalassa (2026-12-21, pjb's go; BricsCAD V26 26.2.7 macOS)
+
+A driver loading probe-core.lsp and the suites directly, one BricsCAD per
+run, each stopped by its own pid afterwards (results kept in the job's
+scratch; crash logs ~/bricscad-crash-20261221-1511 / -1515 / -1520):
+
+| run | suites                                           | outcome                       |
+|-----+--------------------------------------------------+-------------------------------|
+| A   | documents alone                                  | completed, run-end written    |
+| B   | language-parity, then documents                  | SIGSEGV at Documents.Add      |
+| C   | language-parity astral-chr part, then documents  | completed                     |
+| E   | language-parity rem / equal part, then documents | completed                     |
+| D   | language-parity load-lexical part, then docs     | SIGSEGV                       |
+| F1  | load-lexical nul / u0041 / bcomment              | completed                     |
+| F2  | load-lexical's seven number / dot cases          | SIGSEGV                       |
+| G2  | '1.5.2, 'a.b, '(a.b)                             | completed                     |
+| G1  | .5, +.5, -.5, 42.                                | SIGSEGV                       |
+| H1  | .5 alone                                         | SIGSEGV                       |
+| H2-4| +.5 / -.5 / 42. alone                            | completed                     |
+
+The trigger is ONE case: (cad-probe--lp-load "dot5" "(setq cad-probe-lp-v
+.5)"), a LOAD of a file whose reader fails -- BricsCAD answers
+syntax-error <".5"> at [read], caught by VL-CATCH-ALL-APPLY. The session
+goes on, but LispEx is left corrupted: a later COM document call
+(Documents.Add in B / D / H1; in CI, where Add returned an Automation
+error, the calls after (command "_.NEW")) segfaults in olinternalapply.
+Not a shutdown problem, not docs-new's: alfe's SHUTDOWN-TIMEOUT only
+reports the process that died. It appeared with language-parity
+(2.4.50, 2026-12-10), the first probe to LOAD an unreadable file on
+BricsCAD.
+
+Fix (this MR): the dot5 case is skipped on BricsCAD, like the zero-divisor
+REM cases; its BricsCAD answer is already recorded. The vendor crash itself
+goes to deferred-vendor-crash-diagnostics (case LOAD-READ-ERROR). To
+close once probe:suite:bricscad:macos and :windows pass on this MR.
+
+* To do
+
+0. (done 2026-12-21, above) Bisect on thalassa.
+1. (done 2026-12-21, above) Read the crash log.
+2. Reproduce outside CI: the docs-new suite alone, then alfe's shutdown,
+   on BricsCAD macOS and Windows.
+3. Fix on the alfe side so a probe run that leaves another document current
+   still shuts down cleanly (e.g. the suite closing the document it opened,
+   or the shutdown going back to the first document first) -- without
+   killing a CAD alfe did not start.
+
+* Closed 2026-12-21
+
+MR !629's pipeline 3228773839: probe:suite:bricscad:macos (job
+19184912347) and probe:suite:bricscad:windows (job 19184912348) pass --
+the first green BricsCAD probe runs since 2026-12-20 -- and
+probe:suite:autocad:windows too. The BricsCAD crash itself (a LOAD read
+error corrupting LispEx) stays in deferred-vendor-crash-diagnostics.

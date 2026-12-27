@@ -28,6 +28,7 @@
 
 (defpackage #:alfe.protocol.file
   (:use #:cl)
+  (:import-from #:clautolisp.pathname-mapping #:present-file)
   (:import-from #:alfe.error
                 #:backend-protocol-error)
   (:import-from #:alfe.workdir
@@ -83,6 +84,8 @@
            ;; status polling
            #:+status-booting+
            #:+status-ready-prefix+
+           #:+status-detached-prefix+
+           #:+status-resumed+
            #:+status-running-prefix+
            #:+status-done-prefix+
            #:+status-stopping+
@@ -127,6 +130,11 @@
 (defparameter +status-stopping+        "STOPPING")
 (defparameter +status-stopped+         "STOPPED")
 (defparameter +status-failed-prefix+   "FAILED")
+;; alfe-detached-mode: the runtime left its loop for a GUI driver
+;; ("DETACHED N", N the last request processed), and came back for good
+;; (RESUMED, then "READY N").
+(defparameter +status-detached-prefix+ "DETACHED")
+(defparameter +status-resumed+         "RESUMED")
 
 (defparameter +protocol-files+
   '((:status         . "status.txt")
@@ -239,13 +247,24 @@ bootstrap helper file (autolisp-bootstrap.lsp)."
                    :bootstrap-lsp-source bootstrap-lsp-source
                    :debug-log-path debug-log-path)))
     (ensure-directories-exist protocol-dir)
+    ;; A WORKDIR used before (--workdir, $AUTOLISP_WORKDIR) still has the
+    ;; last session's slots. Its control.txt usually says SHUTDOWN: the new
+    ;; CAD read it as its first control, stopped before publishing READY, and
+    ;; the start failed at the time-out -- every second run
+    ;; (alfe-reused-workdir-stale-control.issue). Nothing of a past session
+    ;; may reach the new one.
+    (dolist (path (list (protocol-session-stdin-path session)
+                        (protocol-session-control-path session)
+                        (merge-pathnames "results.txt" protocol-dir)))
+      (when (present-file path)
+        (delete-file path)))
     ;; Pre-create the empty output streams so the CAD-side runtime's
     ;; first append doesn't have to race a missing file. The
     ;; non-output slots (stdin, control) are intentionally absent
     ;; until something is published into them — the runtime side
     ;; detects pending input by PROBE-FILE.
-    (touch-file (protocol-session-stdout-path session))
-    (touch-file (protocol-session-stderr-path session))
+    (touch-file (protocol-session-stdout-path session) :truncate t)
+    (touch-file (protocol-session-stderr-path session) :truncate t)
     ;; Publish BOOTING. Use the atomic publisher so the runtime
     ;; never reads a partial banner if it happens to be polling
     ;; this exact moment.
@@ -260,9 +279,9 @@ back-to-back runs against the same WORKDIR (rare; useful for
 soak-tests)."
   (touch-file (protocol-session-stdout-path session) :truncate t)
   (touch-file (protocol-session-stderr-path session) :truncate t)
-  (when (probe-file (protocol-session-stdin-path session))
+  (when (present-file (protocol-session-stdin-path session))
     (ignore-errors (delete-file (protocol-session-stdin-path session))))
-  (when (probe-file (protocol-session-control-path session))
+  (when (present-file (protocol-session-control-path session))
     (ignore-errors (delete-file (protocol-session-control-path session))))
   (setf (protocol-session-stdout-offset session) 0
         (protocol-session-stderr-offset session) 0)
@@ -385,11 +404,18 @@ inputs. Pass :newline-p nil for binary-ish writes (rare)."
     ;; (measured: protocol-write-atomic-file-gives-up-loudly-and-cleans-its-temp
     ;; failed under CCL only). The call does nothing but the rename, so any
     ;; error it signals is the rename failing.
+    ;;
+    ;; UNLESS THE TEMP FILE IS GONE: then the rename was done. Nobody else knows
+    ;; that name. SBCL looks for the TRUENAME of the target once it has renamed,
+    ;; and signals an error when the reader has already taken the file and deleted
+    ;; it, as the CAD does with stdin.txt and control.txt.
     (loop for attempt from 1
           do (handler-case
                  (progn (uiop:rename-file-overwriting-target temp target)
                         (return))
                (error (condition)
+                 (unless (probe-file temp)
+                   (return))
                  (when (>= attempt +write-atomic-file-rename-attempts+)
                    (ignore-errors (delete-file temp))
                    (error condition))
@@ -779,7 +805,7 @@ writes UTF-16LE — so a hard character reader crashed bootstrap
 (alfe-accoreconsole-encoding.issue). Only DRAIN-CHANNEL reads the offset,
 so switching its basis to bytes is self-consistent."
   (cond
-    ((not (probe-file path)) "")
+    ((not (present-file path)) "")
     (t
      (with-open-file (in path :direction :input
                               :element-type '(unsigned-byte 8))
@@ -867,7 +893,7 @@ to ask the line-source for another continuation."
   (let* ((arguments (simple-condition-format-arguments condition))
          (first (and arguments (first arguments))))
     (and (typep first 'diagnostic)
-         (eq :unexpected-eof (diagnostic-code first)))))
+         (member (diagnostic-code first) '(:unexpected-eof :unterminated-string)))))
 
 (defun read-balanced-form-from-lines (line-source
                                       &key (dialect (autolisp-dialect-strict))
@@ -910,7 +936,7 @@ reassembles identically on both sides."
 
 ;;; --- control sender ------------------------------------------------
 
-(defparameter +control-commands+ '("PING" "PREPARE-SHUTDOWN" "SHUTDOWN" "INTERRUPT")
+(defparameter +control-commands+ '("PING" "PREPARE-SHUTDOWN" "SHUTDOWN" "INTERRUPT" "DETACH")
   "The full set of out-of-band commands the spec defines for
 control.txt. Listed here so SEND-CONTROL can refuse anything
 unrecognised before it reaches the wire.")
@@ -922,7 +948,7 @@ slot was found free within the budget."
   (let ((start (universal-time-now))
         (interval-ms *poll-initial-ms*))
     (loop
-      (unless (probe-file path)
+      (unless (present-file path)
         (return t))
       (when (>= (seconds-elapsed-since start) timeout)
         (return nil))
@@ -955,6 +981,7 @@ BACKEND-PROTOCOL-ERROR."
                 (:prepare-shutdown "PREPARE-SHUTDOWN")
                 (:shutdown  "SHUTDOWN")
                 (:interrupt "INTERRUPT")
+                (:detach    "DETACH")
                 (otherwise
                  (error 'backend-protocol-error
                         :backend :file-protocol
@@ -1043,7 +1070,7 @@ emitted source still parses."
 file. The protocol slots may not exist at emit time; the runtime
 will create them. We prefer TRUENAME for the parent directory to
 canonicalise but accept the merged path otherwise."
-  (or (probe-file path)
+  (or (present-file path)
       (handler-case
           (merge-pathnames (file-namestring path)
                            (truename (make-pathname
@@ -1142,7 +1169,7 @@ install.
 TWO signals, because neither alone covers every call. BACKEND-NAME is
 what a real run carries (\"AUTOCAD\" / \"BRICSCAD\"): START-ENGINE on a
 CAD backend IGNORES the :dialect argument, so CLI-OPTIONS still holds
-the raw --dialect, which is :strict whenever the user gave none. The
+the raw --dialect, which is :clautolisp whenever the user gave none. The
 dialect is what a clautolisp-hosted session carries, where the backend
 name says nothing about the CAD being emulated. NIL for BricsCAD and
 for the vendor-neutral profiles, which keep probing the host.
@@ -1258,29 +1285,6 @@ Returns the path of the emitted file."
             (flet ((emit-var (hyphen underscore value-form)
                      (format out "(setq ~A ~A)~%" hyphen value-form)
                      (format out "(setq ~A ~A)~%" underscore value-form)))
-              ;; --- Dialect vs backend (clautolisp engine only) ---------
-              ;; The clautolisp engine runs alfe's OWN emitted runtime under the
-              ;; clautolisp dialect: that dialect owns &rest and the clautolisp
-              ;; extensions, so the variadic output shadows and the error-based
-              ;; control flow are silent and run. The USER's code is evaluated
-              ;; under *ALFE-USER-DIALECT*, the --dialect the user chose (default
-              ;; strict), whose portability-warning mode (:error under --strict
-              ;; since the section-7 rework) is the portability gate. Setting the
-              ;; dynamic *AUTOLISP-DIALECT* here overrides the engine's launch
-              ;; --dialect for the runtime; the per-request binding restores the
-              ;; user's dialect for user forms (see autolisp-eval-request-form).
-              ;; Emitted only for the clautolisp backend: a real AutoCAD /
-              ;; BricsCAD runs its own dialect natively and has no such variable.
-              (when (and backend-name (string-equal "CLAUTOLISP" backend-name))
-                (let ((user-dialect
-                        (string-downcase
-                         (symbol-name
-                          (or (and cli-options
-                                   (alfe.cli:cli-options-dialect cli-options))
-                              :strict)))))
-                  (emit-var "*AUTOLISP-DIALECT*" "*AUTOLISP_DIALECT*" "'clautolisp")
-                  (emit-var "*ALFE-USER-DIALECT*" "*ALFE_USER_DIALECT*"
-                            (format nil "'~A" user-dialect))))
               ;; --- CLI-derived globals (transmit-options.issue) ---
               ;; Emitted *first* so the CAD-side init code sees the
               ;; alfe-invocation metadata before any protocol wiring.
@@ -1408,12 +1412,23 @@ Returns the path of the emitted file."
             ;; code calls the alfe-owned autolisp-princ-to & co. instead -- so
             ;; the restore below only re-assigns their own values there.
             (format out "~%(setq *ALFE-NATIVE-OUTPUT* (list princ print prin1))~%")
+            ;; alfe-detached-mode: the CAD's own output primitives, put back
+            ;; while the session is detached (alfe-io-detach) and replaced by
+            ;; the protocol's again on ALFE-SERVE / ALFE-RESUME.
+            (format out "(setq *ALFE-IO-NATIVES* (list (cons 'princ princ) (cons 'print print) (cons 'prin1 prin1) (cons 'prompt prompt) (cons 'terpri terpri)))~%")
+            ;; alfe-detached-mode, section 7: this file is loaded again, as a
+            ;; SECONDARY load (*ALFE-SECONDARY-LOAD*), into every other
+            ;; document once the session has detached (vl-load-all): the
+            ;; runtime's functions there, no server loop, the session adopted
+            ;; as detached.
+            (format out "(setq *ALFE-RUN-COMMON-FILE* ~S)~%" (namestring path))
             ;; --- Plug-in text, before anything is bootstrapped ---
             ;; Hook :run-common-prelude — AutoLISP source a plug-in wants the
             ;; engine to run first (alfe.plugin; nothing when none is active).
+            ;; Not on a secondary load (see *ALFE-RUN-COMMON-FILE*).
             (dolist (text (alfe.plugin:run-hook :run-common-prelude nil
                                                 :variant variant))
-              (format out "~%~A~%" text))
+              (format out "~%(if (not *ALFE-SECONDARY-LOAD*) (progn~%~A~%))~%" text))
             ;; --- Source the CAD-side bootstrap helpers FIRST ---
             ;; autolisp-bootstrap.lsp defines the ~67 autolisp-* helper
             ;; functions (autolisp-eval-request-form, autolisp-log-err,
@@ -1474,22 +1489,34 @@ Returns the path of the emitted file."
                (format out "~%~
 ;;; --- alfe: bridge bootstrap I/O channels onto the file-IPC ---~%~
 (defun autolisp-emit-user-line (alfe--text)~%~
-  (autolisp-write-line *AUTOLISP_PROTOCOL_STDOUTFILE* alfe--text)~%~
+  (if *ALFE-IO-DETACHED*~%~
+    (alfe-native-princ (strcat alfe--text \"\\n\"))~%~
+    (autolisp-write-line *AUTOLISP_PROTOCOL_STDOUTFILE* alfe--text))~%~
   alfe--text)~%~
 (defun autolisp-emit-user-out (alfe--obj)~%~
-  (autolisp-write-line *AUTOLISP_PROTOCOL_STDOUTFILE*~%~
-                       (autolisp-stdout-text alfe--obj))~%~
+  (if *ALFE-IO-DETACHED*~%~
+    (alfe-native-princ (strcat (autolisp-stdout-text alfe--obj) \"\\n\"))~%~
+    (autolisp-write-line *AUTOLISP_PROTOCOL_STDOUTFILE*~%~
+                         (autolisp-stdout-text alfe--obj)))~%~
   alfe--obj)~%~
 ;; alfe-princ-prin1-spurious-newlines: princ/prin1 must NOT terminate a~%~
 ;; line -- only terpri / print's framing / an explicit \\n breaks it. This~%~
 ;; RAW emitter appends TEXT to the byte-drained protocol stdout with no~%~
 ;; trailing newline (autolisp-write-string-to-file is char-wise, no \\n).~%~
 (defun autolisp-emit-user-str (alfe--text / alfe--f)~%~
-  (setq alfe--f (open *AUTOLISP_PROTOCOL_STDOUTFILE* \"a\"))~%~
-  (if alfe--f (progn (autolisp-write-string-to-file alfe--text alfe--f) (close alfe--f)))~%~
+  (if *ALFE-IO-DETACHED*~%~
+    (alfe-native-princ alfe--text)~%~
+    (progn~%~
+      (setq alfe--f (open *AUTOLISP_PROTOCOL_STDOUTFILE* \"a\"))~%~
+      (if alfe--f (progn (autolisp-write-string-to-file alfe--text alfe--f) (close alfe--f)))))~%~
   alfe--text)~%~
+;; While detached (alfe-detached-mode) the funnels above write to the CAD's~%~
+;; console, so code defined before detaching (an -l file's functions, whose~%~
+;; output calls the normaliser rewrote) behaves natively.~%~
 (defun autolisp-log-err (alfe--text)~%~
-  (autolisp-write-line *AUTOLISP_PROTOCOL_STDERRFILE* alfe--text))~%~
+  (if *ALFE-IO-DETACHED*~%~
+    (alfe-native-princ (strcat \"\\n\" alfe--text))~%~
+    (autolisp-write-line *AUTOLISP_PROTOCOL_STDERRFILE* alfe--text)))~%~
 (setq *AUTOLISP_CAPTURE_STDOUT* T)~%~
 ;;; --- alfe: publish current verbosity flags after every eval ---~%~
 ;; alfe-publish-runtime-flags rewrites protocol/runtime-flags.txt in~%~
@@ -1554,7 +1581,7 @@ Returns the path of the emitted file."
 ;; alfe-normalised-form-reals-autocad.~%~
 (defun autolisp-eval-request-form (alfe--form)~%~
   (autolisp-eval-request-source alfe--form nil))~%~
-(defun autolisp-eval-request-source (alfe--form alfe--source / alfe--r alfe--err alfe--path alfe--text alfe--f alfe--normalized alfe--saved-dialect)~%~
+(defun autolisp-eval-request-source (alfe--form alfe--source / alfe--r alfe--err alfe--path alfe--text alfe--f alfe--normalized)~%~
   (setq alfe--normalized (autolisp-normalize-princ-call alfe--form))~%~
   (cond~%~
     ((autolisp-load-form-p alfe--normalized)~%~
@@ -1573,21 +1600,6 @@ Returns the path of the emitted file."
             (strcat \"(setq *AUTOLISP-EVAL-RESULT* \" alfe--text \")\") alfe--f)~%~
           (close alfe--f)~%~
           (setq *AUTOLISP-EVAL-RESULT* nil)~%~
-          ;; USER code runs under the user-selected --dialect~%~
-          ;; (*ALFE-USER-DIALECT*, default strict -- the portability gate,~%~
-          ;; whose warning mode is :error under --strict since the~%~
-          ;; section-7 rework); alfe's OWN runtime around it stays on the~%~
-          ;; clautolisp dialect set at the top of this file, so its &rest~%~
-          ;; output shadows and error-based control flow are silent and~%~
-          ;; run. The save is in an alfe-- local and the restore runs~%~
-          ;; after vl-catch-all-apply (which absorbs a failing form), so~%~
-          ;; the clautolisp dialect is back for the next request whether~%~
-          ;; the user form returned or signalled. On a CAD there is no~%~
-          ;; *ALFE-USER-DIALECT* (emitted for the clautolisp backend only)~%~
-          ;; and the variable is unused, so nothing switches.~%~
-          (setq alfe--saved-dialect *AUTOLISP-DIALECT*)~%~
-          (if (and (boundp (quote *ALFE-USER-DIALECT*)) *ALFE-USER-DIALECT*)~%~
-            (setq *AUTOLISP-DIALECT* *ALFE-USER-DIALECT*))~%~
           ;; The load's outcome must NOT be discarded. This override~%~
           ;; runs INSIDE the protocol server loop's own guard, and~%~
           ;; that loop reports `DONE N FAIL' + an `ERROR protocol~%~
@@ -1606,7 +1618,6 @@ Returns the path of the emitted file."
           ;; for some errors, and a NIL alfe--err reported the failed~%~
           ;; request as DONE OK (alfe-cad-nil-catch-all-message).~%~
           (setq alfe--err (vl-catch-all-apply 'load (list alfe--path)))~%~
-          (setq *AUTOLISP-DIALECT* alfe--saved-dialect)~%~
           (if (vl-catch-all-error-p alfe--err)~%~
             (setq alfe--err (alfe-catch-all-message alfe--err))~%~
             (progn~%~
@@ -1826,7 +1837,10 @@ Returns the path of the emitted file."
                ;; server loop takes over the session.
                (dolist (text (alfe.plugin:run-hook :run-common-epilogue nil
                                                    :variant variant))
-                 (format out "~%~A~%" text))
+                 (format out "~%(if (not *ALFE-SECONDARY-LOAD*) (progn~%~A~%))~%" text))
+               ;; A secondary load (another document, the session detached)
+               ;; adopts the detached session instead of running the loop.
+               (format out "~%(if *ALFE-SECONDARY-LOAD*~%  (alfe-adopt-detached)~%  (progn~%")
                (format out
                        "~%(alfe-debug-log \"entering autolisp-protocol-server-loop\")~%~
 (setq *AUTOLISP-PROTOCOL-LOOP-RESULT*~%  ~
@@ -1845,7 +1859,8 @@ Returns the path of the emitted file."
       print (cadr *ALFE-NATIVE-OUTPUT*)~%  ~
       prin1 (caddr *ALFE-NATIVE-OUTPUT*))~%~
 (princ)~%~
-(if *AUTOLISP_QUIT_AFTER_SESSION* (autolisp-host-quit))~%"))
+(if (and *AUTOLISP_QUIT_AFTER_SESSION* (not *ALFE-DETACHED*)) (autolisp-host-quit))~%")
+               (format out "))~%"))
               (t
                (format out
                        "~%(alfe-debug-log \"WARNING: runtime LSP was not staged; no server loop will run\")~%"))))))
@@ -1899,6 +1914,11 @@ exactly as-checked-in."
   "Require restoration acknowledgement before closing a live CAD transport."
   (when (string= (or (read-current-status session) "") "STOPPED")
     ;; The runtime's legacy stop path also restores before publishing STOPPED.
+    (return-from prepare-cad-shutdown t))
+  (when (uiop:string-prefix-p +status-detached-prefix+
+                              (or (read-current-status session) ""))
+    ;; A session left detached (alfe-detached-mode) restored itself when it
+    ;; detached; no loop is there to acknowledge PREPARE-SHUTDOWN.
     (return-from prepare-cad-shutdown t))
   (send-control session :prepare-shutdown)
   (unless (wait-for-status session "RESTORED" :timeout timeout)

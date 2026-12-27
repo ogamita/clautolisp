@@ -104,6 +104,9 @@
    #:read-forms-from-string
    #:read-forms-from-stream
    #:read-forms-from-file
+   #:syntax-error
+   #:syntax-error-objects-before
+   #:call-reading-the-first-form-only
    #:read-concrete-from-string
    #:read-concrete-from-stream
    #:read-concrete-from-file
@@ -213,6 +216,12 @@
    #:external-format-available-p
    #:external-format-base
    #:external-format-newline
+   #:external-format-without-newline
+   #:wrap-line-ending-stream
+   #:*cr-lf-output-token*
+   #:line-ending-stream
+   #:line-ending-stream-inner
+   #:line-ending-stream-newline
    #:host-external-format-supported-p
    #:single-octet-tables
    #:unencodable-character-error

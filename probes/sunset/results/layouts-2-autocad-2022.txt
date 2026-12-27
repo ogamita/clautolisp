@@ -1,0 +1,47 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+tabs => ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0"))
+nothing before it was current => (nil nil)
+new A => 0 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0") (3 "AA" "*Paper_Space1"))
+new B => 0 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0") (3 "AA" "*Paper_Space1") (4 "BB" "*Paper_Space2"))
+new, name taken => 0 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0") (3 "AA" "*Paper_Space1") (4 "BB" "*Paper_Space2"))
+new, name taken, other case => 0 ("AA" "BB" "Présentation1" "Présentation2")
+new, name taken, then another => 0 ("AA" "BB" "Présentation1" "Présentation2")
+rename to a name taken => 0 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0") (3 "AA" "*Paper_Space1") (4 "BB" "*Paper_Space2"))
+rename to a name taken, then another => 0 ("AA" "BB" "Présentation1" "Présentation2")
+copy to a name taken => 0 ("AA" "BB" "Présentation1" "Présentation2")
+copy, other case => 0 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0") (3 "AA" "*Paper_Space1") (4 "BB" "*Paper_Space2") (5 "EE" "*Paper_Space3"))
+delete, other case => 0 ("AA" "BB" "Présentation1" "Présentation2")
+new, bad name, then another => 0 ("AA" "BB" "Présentation1" "Présentation2")
+vla Add, bad name => (ERROR "Erreur Automation Entrée incorrecte")
+vla put Name taken => "bb"
+vla put Name taken by another => (ERROR "Erreur Automation La présentation existe déjà")
+vla put Name of Model => (ERROR "Erreur Automation Impossible de renommer la présentation Objet")
+vla put TabOrder 2 => ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "bb" "*Paper_Space2") (3 "Présentation2" "*Paper_Space0") (4 "AA" "*Paper_Space1"))
+vla put TabOrder 99 => (ERROR "Erreur Automation Valeur de la propriété TabOrder non valable")
+vla put TabOrder 0 => (ERROR "Erreur Automation Valeur de la propriété TabOrder non valable")
+vla put TabOrder of Model => (ERROR "Erreur Automation Valeur de la propriété TabOrder non valable")
+delete while in Model => 0 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "bb" "*Paper_Space2") (3 "AA" "*Paper_Space1"))
+copy from Model => 0 ((0 "Model" "*Model_Space") (1 "GG" "*Paper_Space4") (2 "Présentation1" "*Paper_Space") (3 "bb" "*Paper_Space2") (4 "AA" "*Paper_Space1"))
+delete, return, in Model => 0 ("AA" "bb" "GG")
+set, return => 0 "bb"
+rename, return => 0 ("AA" "GG" "HH")
+set BB => 0 nil
+vports => ((1 (0.0 0.0) (21.0772 9.0)) (2 (29.7 20.9889) (267.3 188.9)))
+default option => 0 "HH"
+list => 0 "HH"
+entities in paper => (((67 . 1) (410 . "HH") "*Paper_Space") "LINE" 1 T)
+entities of another layout => (ERROR "paramètre de la variable AutoCAD rejeté: \"CTAB\" \"Layout1\"")
+block of BB while the first is current => (("*Paper_Space4" nil) ("*Paper_Space" ("AcDbLine" "AcDbViewport" "AcDbViewport")) ("*Paper_Space1" nil))
+vla Blocks => (("*Model_Space" :vlax-true) ("*Paper_Space" :vlax-true) ("*Paper_Space1" :vlax-true) ("*Paper_Space4" :vlax-true))
+vla PaperSpace add => (ERROR "Erreur Automation. Aucune description n'a été entrée.")
+vla Layout AddLine to another => (ERROR "Erreur Automation Clé introuvable")
+insert LX as a layout object rename => (ERROR "type d'argument incorrect: lentityp nil")
+delete the paper one => 0 ((0 "Model" "*Model_Space") (1 "GG" "*Paper_Space4") (2 "HH" "*Paper_Space") (3 "AA" "*Paper_Space1"))
+tilemode and other => (((0 "Model" "*Model_Space") (1 "GG" "*Paper_Space4") (2 "HH" "*Paper_Space") (3 "AA" "*Paper_Space1")) "HH")
+del AA => 0 ("HH" 0 1 ("GG" "HH") (("GG" "*Paper_Space4" 1) ("HH" "*Paper_Space" 2) ("Model" "*Model_Space" 0)))
+del GG => 0 ("HH" 0 1 ("HH") (("HH" "*Paper_Space" 1) ("Model" "*Model_Space" 0)))
+del HH => 0 ("Présentation1" 0 1 ("Présentation1") (("Model" "*Model_Space" 0) ("Présentation1" nil nil)))
+vla Delete the last => ("Présentation1" 0 1 ("Présentation1") (("Model" "*Model_Space" 0) ("Présentation1" nil nil)))
+back => "Model"
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

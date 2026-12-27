@@ -83,4 +83,5 @@
    #:write-sexp-message
    #:tile->sexp
    #:make-subprocess-renderer
+   #:launch-gui-driver
    #:make-ncurses-renderer))

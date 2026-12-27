@@ -1,0 +1,70 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? TABSURF, closed polyline
+TABSURF, closed polyline => ((3 OF 3 ENDED "") ("MESH" nil 2 0) nil)
+? TABSURF, polyline with an arc
+TABSURF, polyline with an arc => ((3 OF 3 ENDED "") ("MESH" nil 2 0) nil)
+? TABSURF, polyline, other end
+TABSURF, polyline, other end => ((3 OF 3 ENDED "") ("MESH" nil 2 0) nil)
+? TABSURF, arc
+TABSURF, arc => ((3 OF 3 ENDED "") ("MESH" nil 2 0) nil)
+? TABSURF, arc, other end
+TABSURF, arc, other end => ((3 OF 3 ENDED "") ("MESH" nil 2 0) nil)
+? TABSURF, ellipse
+TABSURF, ellipse => ((3 OF 3 ENDED "") ("MESH" nil 2 0) nil)
+? REVSURF, polyline with an arc
+REVSURF, polyline with an arc => ((5 OF 5 ENDED "") ("MESH" nil 2 0) nil)
+? REVSURF, arc
+REVSURF, arc => ((5 OF 5 ENDED "") ("MESH" nil 2 0) nil)
+? REVSURF, circle
+REVSURF, circle => ((5 OF 5 ENDED "") ("MESH" nil 2 0) nil)
+? REVSURF, closed polyline
+REVSURF, closed polyline => ((5 OF 5 ENDED "") ("MESH" nil 2 0) nil)
+? REVSURF, less than none
+REVSURF, less than none => ((5 OF 5 ENDED "") ("MESH" nil 2 0) nil)
+? REVSURF, all by default
+REVSURF, all by default => ((5 OF 5 ENDED "") ("MESH" nil 2 0) nil)
+? RULESURF, line and polyline
+RULESURF, line and polyline => ((3 OF 3 ENDED "") ("MESH" nil 2 0) nil)
+? RULESURF, arc and line
+RULESURF, arc and line => ((3 OF 3 ENDED "") ("MESH" nil 2 0) nil)
+? RULESURF, closed polyline and circle
+RULESURF, closed polyline and circle => ((3 OF 3 ENDED "") ("MESH" nil 2 0) nil)
+? RULESURF, circle and line
+RULESURF, circle and line => ((3 OF 3 ENDED "") (nil nil nil nil) nil)
+? RULESURF, line and point
+RULESURF, line and point => ((3 OF 3 ENDED "") ("MESH" nil 2 0) nil)
+? EDGESURF, an arc
+EDGESURF, an arc => ((5 OF 5 ENDED "") ("MESH" nil 2 0) nil)
+? EDGESURF, the other end
+EDGESURF, the other end => ((5 OF 5 ENDED "") ("MESH" nil 2 0) nil)
+? EDGESURF, another order
+EDGESURF, another order => ((5 OF 5 ENDED "") ("MESH" nil 2 0) nil)
+? EDGESURF, not touching
+EDGESURF, not touching => ((5 OF 5 ENDED "") (nil nil nil nil) nil)
+? HIDEOBJECTS
+HIDEOBJECTS => ((4 OF 4 ENDED "") (nil nil nil nil) 0)
+? HIDEOBJECTS, one more
+HIDEOBJECTS, one more => ((3 OF 3 ENDED "") (nil nil nil nil) 0)
+? UNISOLATEOBJECTS
+UNISOLATEOBJECTS => ((1 OF 1 ENDED "") (nil nil nil nil) 0)
+? ISOLATEOBJECTS
+ISOLATEOBJECTS => ((3 OF 3 ENDED "") (nil nil nil nil) 0)
+? UNISOLATEOBJECTS again
+UNISOLATEOBJECTS again => ((1 OF 1 ENDED "") (nil nil nil nil) 0)
+? hidden before
+hidden before => ((1 OF 1 ENDED "") (1 nil nil nil) 0)
+? TXT2MTXT
+TXT2MTXT inputs (4 OF 4 ENDED "")
+TXT2MTXT => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.013 81.0 0.0) (40 . 1.0) (41 . 4.527) (46 . 0.0) (71 . 1) (72 . 5) (1 . "first \\C1;second") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 4.361) (43 . 3.037) (50 . 0.0) (73 . 1) (44 . 1.2))
+the texts => (GONE GONE)
+? -ATTEDIT, all, the text
+-ATTEDIT, all, the text => ((8 OF 8 ENDED "") (((10 1.0 2.0 0.0) (40 . 1.0) (1 . "uno") (50 . 0.0) (2 . "TAGA")) ((10 1.0 4.0 0.0) (40 . 1.0) (1 . "two") (50 . 0.0) (2 . "TAGB"))))
+? -ATTEDIT, in the view
+-ATTEDIT, in the view => ((11 OF 12 ENDED "") (((10 1.0 2.0 0.0) (40 . 1.0) (1 . "ouno") (50 . 0.0) (2 . "TAGA")) ((10 1.0 4.0 0.0) (40 . 1.0) (1 . "otwo") (50 . 0.0) (2 . "TAGB"))))
+? -ATTEDIT, one by one
+-ATTEDIT, one by one => ((9 OF 13 ENDED "") (((10 1.0 2.0 0.0) (40 . 1.0) (1 . "ouno") (50 . 0.0) (2 . "TAGA")) ((10 1.0 4.0 0.0) (40 . 1.0) (1 . "otwo") (50 . 0.0) (2 . "TAGB"))))
+? -ATTEDIT, height and colour
+-ATTEDIT, height and colour => ((9 OF 14 ENDED "") (((10 1.0 2.0 0.0) (40 . 1.0) (1 . "ouno") (50 . 0.0) (2 . "TAGA")) ((10 1.0 4.0 0.0) (40 . 1.0) (1 . "otwo") (50 . 0.0) (2 . "TAGB"))))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

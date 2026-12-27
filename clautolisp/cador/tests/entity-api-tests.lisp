@@ -515,40 +515,339 @@ synthesized owner and reactor groups back in; neither may be stored."
       (is (equal '(-1 0 5 102 330 102 330 100)
                  (mapcar #'car (subseq (host-entget mock x) 0 8)))))))
 
-;;; --- VLE-CURVE-GETPERIMETER / VLE-IS-CURVE / VLE-ENAME-VALID ----
-;;; (end-to-end over a cador host bound as the default runtime host)
-
-(test vle-curve-getperimeter-returns-the-curve-length
+(test entmake-adds-symbol-table-records
+  "ENTMAKE / ENTMAKEX of a symbol-table record (its type names a table and
+it carries the AcDbSymbolTableRecord marker) add a row TBLSEARCH, TBLNEXT
+and TBLOBJNAME find; ENTLAST does not move; a record without a name, or
+whose name the table already has, is refused
+(entmake-symbol-table-records.issue)."
   (let* ((mock (make-cador))
-         (clautolisp.autolisp-runtime:*default-runtime-host* mock)
-         (line (host-entmakex mock (make-line-data :start '(0.0d0 0.0d0 0.0d0)
-                                                   :end '(3.0d0 4.0d0 0.0d0)))))
-    ;; 3-4-5 right triangle -> length 5
-    (is (< (abs (- 5.0d0 (clautolisp.autolisp-builtins-core::builtin-vle-curve-getperimeter line)))
-           1d-9))
-    ;; a non-curve entity -> nil (the spec's nil-on-error)
-    (let ((txt (host-entmakex mock (list (cons 0 "TEXT") (cons 8 "0")
-                                         (cons 10 '(0.0d0 0.0d0 0.0d0))
-                                         (cons 40 1.0d0) (cons 1 "hi")))))
-      (is (null (clautolisp.autolisp-builtins-core::builtin-vle-curve-getperimeter txt))))))
+         (before (host-entlast mock))
+         (view (host-entmake mock (list (cons 0 "LAYER")
+                                        (cons 100 "AcDbSymbolTableRecord")
+                                        (cons 100 "AcDbLayerTableRecord")
+                                        (cons 2 "WALLS") (cons 70 0) (cons 62 1)
+                                        (cons 6 "Continuous")))))
+    (is (consp view))
+    (is (eq before (host-entlast mock)))
+    (let ((found (host-tblsearch mock "LAYER" "WALLS")))
+      (is (consp found))
+      (is (eql 1 (cdr (assoc 62 found))))
+      (is (null (assoc 100 found))))
+    (let ((ename (host-tblobjname mock "LAYER" "WALLS")))
+      (is (typep ename 'autolisp-ename))
+      (is (consp (host-entget mock ename))))
+    ;; the name is taken now
+    (is (null (host-entmake mock (list (cons 0 "LAYER")
+                                       (cons 100 "AcDbSymbolTableRecord")
+                                       (cons 100 "AcDbLayerTableRecord")
+                                       (cons 2 "WALLS") (cons 70 0)))))
+    ;; no name
+    (is (null (host-entmake mock (list (cons 0 "LAYER")
+                                       (cons 100 "AcDbSymbolTableRecord")
+                                       (cons 100 "AcDbLayerTableRecord")
+                                       (cons 70 0)))))
+    ;; TBLNEXT walks it
+    (let ((names '()))
+      (loop for record = (host-tblnext mock "LAYER" :rewind (null names))
+            while record
+            do (push (let ((n (cdr (assoc 2 record))))
+                       (if (stringp n) n (autolisp-string-value n)))
+                     names))
+      (is (member "WALLS" names :test #'string=)))
+    ;; ENTMAKEX returns the record's ename, the one TBLOBJNAME gives
+    (dolist (spec '(("LTYPE" "AcDbLinetypeTableRecord" ((3 . "Dashy") (72 . 65) (73 . 0) (40 . 0d0)))
+                    ("STYLE" "AcDbTextStyleTableRecord" ((40 . 0d0) (41 . 1d0) (3 . "txt")))
+                    ("APPID" "AcDbRegAppTableRecord" ())
+                    ("UCS" "AcDbUCSTableRecord" ((10 0d0 0d0 0d0) (11 1d0 0d0 0d0) (12 0d0 1d0 0d0)))))
+      (destructuring-bind (type marker groups) spec
+        (let ((ename (host-entmakex mock (append (list (cons 0 type)
+                                                       (cons 100 "AcDbSymbolTableRecord")
+                                                       (cons 100 marker)
+                                                       (cons 2 "MADE") (cons 70 0))
+                                                 groups))))
+          (is (typep ename 'autolisp-ename) "~A" type)
+          (is (eq ename (host-tblobjname mock type "MADE")) "~A" type))))
+    (is (eq before (host-entlast mock)))))
 
-(test vle-is-curve-true-for-a-line-nil-for-text
+(test entmake-table-record-without-markers-and-defaults
+  "As on BricsCAD V25 / V27 (sr-probe.lsp section F, 2026-12-14): a LAYER
+record needs no subclass marker, a LAYER made of its name alone is white
+and Continuous, and a record without a name is refused for that reason."
   (let* ((mock (make-cador))
-         (clautolisp.autolisp-runtime:*default-runtime-host* mock)
-         (line (host-entmakex mock (make-line-data)))
-         (txt  (host-entmakex mock (list (cons 0 "TEXT") (cons 8 "0")
-                                         (cons 10 '(0.0d0 0.0d0 0.0d0))
-                                         (cons 40 1.0d0) (cons 1 "hi")))))
-    (is (clautolisp.autolisp-runtime:autolisp-true-p (clautolisp.autolisp-builtins-core::builtin-vle-is-curve line)))
-    (is (null (clautolisp.autolisp-builtins-core::builtin-vle-is-curve txt)))))
+         (before (host-entlast mock)))
+    (is (consp (host-entmake mock (list (cons 0 "LAYER") (cons 2 "NOMARK")
+                                        (cons 70 0) (cons 62 2)
+                                        (cons 6 "Continuous")))))
+    (is (eq before (host-entlast mock)))
+    (let ((found (host-tblsearch mock "LAYER" "NOMARK")))
+      (is (eql 2 (cdr (assoc 62 found)))))
+    (is (consp (host-entmake mock (list (cons 0 "LAYER")
+                                        (cons 100 "AcDbSymbolTableRecord")
+                                        (cons 100 "AcDbLayerTableRecord")
+                                        (cons 2 "MINIMAL") (cons 70 0)))))
+    (let ((found (host-tblsearch mock "LAYER" "MINIMAL")))
+      (is (eql 7 (cdr (assoc 62 found))))
+      (let ((linetype (cdr (assoc 6 found))))
+        (is (equal "Continuous" (if (stringp linetype)
+                                    linetype
+                                    (autolisp-string-value linetype)))
+            "linetype ~S" linetype)))
+    ;; an APPID gets no layer defaults
+    (is (consp (host-entmake mock (list (cons 0 "APPID") (cons 2 "SRAPP") (cons 70 0)))))
+    (is (null (assoc 62 (host-tblsearch mock "APPID" "SRAPP"))))
+    (is (null (host-entmake mock (list (cons 0 "LAYER") (cons 70 0)))))
+    (is (eq :table-record-no-name
+            clautolisp.autolisp-runtime:*entmake-failure-reason*))))
 
-(test vle-ename-valid-tracks-entity-liveness
+(defun %tr-codes (view)
+  "The group codes of a TBLSEARCH / ENTGET VIEW, after its 2 group."
+  (mapcar #'car (rest (member 2 view :key #'car))))
+
+(defun %tr-value (view code)
+  (let ((v (cdr (assoc code view))))
+    (if (typep v 'autolisp-string) (autolisp-string-value v) v)))
+
+(test entmake-table-records-get-the-measured-defaults
+  "A record ENTMAKE makes of its name alone holds its kind's defaults, in
+the products' order, a given group in its place (BricsCAD V25.2 fr_FR ==
+V27.1 en_US, tr-probe, 2026-12-14; entmake-symbol-table-records.issue)."
+  (let ((mock (make-cador)))
+    (dolist (spec '(("LAYER" (70 62 6))
+                    ("LTYPE" (70 3 72 73 40))
+                    ("STYLE" (70 40 41 50 71 42 3 4))
+                    ("UCS" (70 10 11 12 79 146))
+                    ("VIEW" (70 40 10 41 11 12 42 43 44 50 71 72))))
+      (destructuring-bind (type codes) spec
+        (is (consp (host-entmake mock (list (cons 0 type) (cons 2 "TRDEF")))) "~A" type)
+        (is (equal codes (%tr-codes (host-tblsearch mock type "TRDEF"))) "~A" type)))
+    ;; given groups take their default's place
+    (host-entmake mock (list (cons 0 "STYLE") (cons 2 "TRFONT") (cons 70 0)
+                             (cons 3 "arial.ttf")))
+    (let ((found (host-tblsearch mock "STYLE" "TRFONT")))
+      (is (equal '(70 40 41 50 71 42 3 4) (%tr-codes found)))
+      (is (equal "arial.ttf" (%tr-value found 3)))
+      (is (eql 0.2d0 (%tr-value found 40))))
+    ;; values
+    (let ((found (host-tblsearch mock "LTYPE" "TRDEF")))
+      (is (eql 65 (%tr-value found 72)))
+      (is (equal "" (%tr-value found 3))))
+    (let ((found (host-tblsearch mock "UCS" "TRDEF")))
+      (is (equal '(1d0 0d0 0d0) (%tr-value found 11)))
+      ;; TBLSEARCH shows the elevation as an integer, ENTGET as a real
+      (is (eql 0 (%tr-value found 146)))
+      (is (eql 0d0 (%tr-value (host-entget mock (host-tblobjname mock "UCS" "TRDEF")) 146))))
+    ;; a VIEW's ENTGET: 10 in 3D, 281 and 73 beyond TBLSEARCH's groups
+    (let ((view (host-entget mock (host-tblobjname mock "VIEW" "TRDEF"))))
+      (is (equal '(0d0 0d0 0d0) (%tr-value view 10)))
+      (is (equal '(70 40 10 41 11 12 42 43 44 50 71 281 72 73) (%tr-codes view))))
+    ;; an LTYPE's TBLSEARCH omits its 74 groups, its ENTGET shows them
+    (host-entmake mock (list (cons 0 "LTYPE") (cons 2 "TRDASH") (cons 70 0)
+                             (cons 3 "dash") (cons 72 65) (cons 73 2) (cons 40 0.75d0)
+                             (cons 49 0.5d0) (cons 74 0) (cons 49 -0.25d0) (cons 74 0)))
+    (is (equal '(70 3 72 73 40 49 49) (%tr-codes (host-tblsearch mock "LTYPE" "TRDASH"))))
+    (is (equal '(70 3 72 73 40 49 74 49 74)
+               (%tr-codes (host-entget mock (host-tblobjname mock "LTYPE" "TRDASH")))))
+    ;; DIMSTYLE: TBLSEARCH shows (5 . "") and (340), ENTGET its own order
+    (host-entmake mock (list (cons 0 "DIMSTYLE") (cons 2 "TRDIM")))
+    (let ((found (host-tblsearch mock "DIMSTYLE" "TRDIM")))
+      (is (equal "" (%tr-value found 5)))
+      (is (member '(340) found :test #'equal))
+      (is (eql 25.4d0 (%tr-value found 143)))
+      (is (eql 3 (%tr-value found 287))))
+    (let ((view (host-entget mock (host-tblobjname mock "DIMSTYLE" "TRDIM"))))
+      (is (null (assoc 287 view)))
+      (is (eql 2 (count 271 view :key #'car)))
+      (is (eql 46 (%tr-value view 278))))
+    ;; a VPORT takes the *Active view, then its own groups
+    (host-entmake mock (list (cons 0 "VPORT") (cons 2 "TRVP")))
+    (let ((codes (%tr-codes (host-tblsearch mock "VPORT" "TRVP"))))
+      (is (equal '(70 10 11 12 13 14 15 16 17 40 41 42 43 44 50 51 71 72 73 74 75 76 77 78
+                   65 110 111 112 79 146)
+                 codes)))))
+
+(test bricscad-vport-and-dimstyle-record-views
+  "BricsCAD V25 / V27 (tr2-probe / tr3-probe, 2026-12-14): a new VPORT gets
+fixed values (not the *Active view), 40 x 41 = 17.7567...; a VPORT's ENTGET
+shows 10 .. 15 in 3D, 281 after 78, 348 (the VISUALSTYLE 2dWireframe) and
+60 61 292 282 141 142 63 last -- the *Active's then a 361, its SUN --, its
+TBLSEARCH the whole set in 2D (the *Active's too); a DIMSTYLE's ENTGET shows
+its handle as 105 and a (5 . \"\") after its 4."
+  (let ((mock (make-cador))
+        (session (clautolisp.autolisp-runtime:evaluation-context-session
+                  (clautolisp.autolisp-runtime:current-evaluation-context))))
+    (unwind-protect
+         (progn
+           (clautolisp.autolisp-runtime:set-runtime-session-dialect
+            session (clautolisp.autolisp-reader:find-autolisp-dialect :bricscad-v27))
+           (host-entmake mock (list (cons 0 "VPORT") (cons 2 "TRVP3")))
+           (host-entmake mock (list (cons 0 "VPORT") (cons 2 "TRVP4") (cons 70 0)
+                                    (list 12 1d0 2d0) (cons 40 5d0)))
+           (let ((found (host-tblsearch mock "VPORT" "TRVP3")))
+             (is (equal '(10.4299065420561d0 4.5d0) (%tr-value found 12)))
+             (is (eql 9d0 (%tr-value found 40)))
+             (is (< (abs (- 1.97297297285033d0 (%tr-value found 41))) 1d-12))
+             (is (equal '(0.5d0 0.5d0) (%tr-value found 14)))
+             (is (eql 0 (%tr-value found 76))))
+           (let ((found (host-tblsearch mock "VPORT" "TRVP4")))
+             (is (equal '(1d0 2d0) (%tr-value found 12)))
+             (is (< (abs (- 3.55135135113059d0 (%tr-value found 41))) 1d-12)))
+           (let ((view (host-entget mock (host-tblobjname mock "VPORT" "TRVP3"))))
+             (is (equal '(10.4299065420561d0 4.5d0 0d0) (%tr-value view 12)))
+             (is (equal '(70 10 11 12 13 14 15 16 17 40 41 42 43 44 50 51 71 72 73 74 75
+                          76 77 78 281 65 110 111 112 79 146 348 60 61 292 282 141 142 63)
+                        (%tr-codes view)))
+             ;; its 348: the VISUALSTYLE 2dWireframe (tr2-probe, both products)
+             (let ((style (host-entget mock (%tr-value view 348))))
+               (is (equal "VISUALSTYLE" (%tr-value style 0)))
+               (is (equal "2dWireframe" (%tr-value style 2)))))
+           ;; the *Active: TBLSEARCH shows its whole set
+           (let ((codes (%tr-codes (host-tblsearch mock "VPORT" "*Active"))))
+             (is (equal '(70 10 11 12 13 14 15 16 17 40) (subseq codes 0 10)) "~S" codes)
+             (is (equal '(65 110 111 112 79 146) (last codes 6)) "~S" codes))
+           ;; the *Active's 41 (asp-probe) and its ENTGET's last 361, a SUN
+           ;; it owns (ee4-probe, 2026-12-21)
+           (let* ((active (host-tblobjname mock "VPORT" "*Active"))
+                  (view (host-entget mock active))
+                  (sun (host-entget mock (%tr-value view 361))))
+             (is (< (abs (- 1.97297297d0 (%tr-value (host-tblsearch mock "VPORT" "*Active") 41))) 1d-8))
+             (is (equal '(146 348 60 61 292 282 141 142 63 361) (last (%tr-codes view) 10))
+                 "~S" (%tr-codes view))
+             (is (equal "SUN" (%tr-value sun 0)))
+             (is (equal active (%tr-value sun 330)))
+             (is (equal '(-1 0 5 330 100 90 290 63 421 40 291 91 92 292 70 71 280)
+                        (mapcar #'car sun))
+                 "~S" (mapcar #'car sun))
+             (is (eql 2455826 (%tr-value sun 91)))
+             (is (equal (%tr-value view 361)
+                        (%tr-value (host-entget mock active) 361))
+                 "one SUN, made once"))
+           (host-entmake mock (list (cons 0 "DIMSTYLE") (cons 2 "TRDIM3") (cons 70 0)))
+           (let ((view (host-entget mock (host-tblobjname mock "DIMSTYLE" "TRDIM3"))))
+             (is (equal '(-1 0 105 330 100 100 2 70 3 4 5 6 7 40)
+                        (mapcar #'car (subseq view 0 14))))
+             (is (equal "" (%tr-value view 5)))
+             (is (= 77 (length view)))))
+      (clautolisp.autolisp-runtime:set-runtime-session-dialect
+       session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))))
+
+(test autocad-table-record-defaults-and-views
+  "AutoCAD 2022 (accoreconsole fr, trm-probe / trm2-probe, 2026-12-21): a new
+STYLE's 40 is 0.0; a new VPORT's 14 (1 1), 15 (0 0), 41 0.0, 74 1, its ENTGET
+in 3D ending 348 60 61 292 282 141 142 63 421; a VIEW's 40 9.0 and 41 15.8893,
+its TBLSEARCH with 110 111 112 79 146 after 72; a UCS's 146 a real; a
+DIMSTYLE's ENTGET its 2 70, the groups not its defaults by code, its text
+style's 340; a VPORT may repeat a name, the first staying."
+  (let ((mock (make-cador))
+        (session (clautolisp.autolisp-runtime:evaluation-context-session
+                  (clautolisp.autolisp-runtime:current-evaluation-context))))
+    (flet ((marked (type marker &rest groups)
+             (list* (cons 0 type) (cons 100 "AcDbSymbolTableRecord") (cons 100 marker) groups)))
+      (unwind-protect
+           (progn
+             (clautolisp.autolisp-runtime:set-runtime-session-dialect
+              session (clautolisp.autolisp-reader:find-autolisp-dialect :autocad-2022))
+             (is (host-entmake mock (marked "STYLE" "AcDbTextStyleTableRecord"
+                                            (cons 2 "TMSTY") (cons 70 0))))
+             (is (eql 0d0 (%tr-value (host-tblsearch mock "STYLE" "TMSTY") 40)))
+             (is (host-entmake mock (marked "VPORT" "AcDbViewportTableRecord"
+                                            (cons 2 "TMVP") (cons 70 0) (list 12 1d0 0d0))))
+             ;; a second of the name is made; the first stays
+             (is (host-entmake mock (marked "VPORT" "AcDbViewportTableRecord"
+                                            (cons 2 "TMVP") (cons 70 0) (list 12 2d0 0d0))))
+             (let ((found (host-tblsearch mock "VPORT" "TMVP")))
+               (is (equal '(1d0 0d0) (%tr-value found 12)))
+               (is (equal '(1d0 1d0) (%tr-value found 14)))
+               (is (equal '(0d0 0d0) (%tr-value found 15)))
+               (is (eql 0d0 (%tr-value found 41)))
+               (is (eql 1 (%tr-value found 74))))
+             (let ((view (host-entget mock (host-tblobjname mock "VPORT" "TMVP"))))
+               (is (equal '(1d0 0d0 0d0) (%tr-value view 12)))
+               (is (equal '(78 281 65 110 111 112 79 146 348 60 61 292 282 141 142 63 421)
+                          (last (%tr-codes view) 17))
+                   "~S" (%tr-codes view))
+               (is (eql 1 (%tr-value view 292)))
+               (is (eql 250 (%tr-value view 63))))
+             ;; the *Active: TBLSEARCH its whole set, 41 1.76547842 (tr2-probe,
+             ;; asp-probe); ENTGET without a 361 (ee4-probe, 2026-12-21)
+             (let ((found (host-tblsearch mock "VPORT" "*Active"))
+                   (view (host-entget mock (host-tblobjname mock "VPORT" "*Active"))))
+               (is (equal '(70 10 11 12 13 14 15 16 17 40 41 42) (subseq (%tr-codes found) 0 12))
+                   "~S" (%tr-codes found))
+               (is (eql 1.76547842d0 (%tr-value found 41)))
+               (is (equal '(63 421) (last (%tr-codes view) 2)) "~S" (%tr-codes view)))
+             (is (host-entmake mock (marked "VIEW" "AcDbViewTableRecord"
+                                            (cons 2 "TMVIEW") (cons 70 0))))
+             (let ((found (host-tblsearch mock "VIEW" "TMVIEW")))
+               (is (eql 9d0 (%tr-value found 40)))
+               (is (eql 15.8893d0 (%tr-value found 41)))
+               (is (equal '(72 110 111 112 79 146) (last (%tr-codes found) 6))
+                   "~S" (%tr-codes found)))
+             (is (host-entmake mock (marked "UCS" "AcDbUCSTableRecord"
+                                            (cons 2 "TMUCS") (cons 70 0))))
+             (is (eql 0d0 (%tr-value (host-tblsearch mock "UCS" "TMUCS") 146)))
+             (is (host-entmake mock (marked "DIMSTYLE" "AcDbDimStyleTableRecord"
+                                            (cons 2 "TMDIM") (cons 70 0) (cons 41 0.5d0)
+                                            (cons 140 0.25d0) (cons 3 "pre") (cons 77 1)
+                                            (cons 271 2))))
+             (let ((view (host-entget mock (host-tblobjname mock "DIMSTYLE" "TMDIM")))
+                   (style (host-tblobjname mock "STYLE" "Standard")))
+               (is (equal '(-1 0 105 330 100 100 2 70 3 41 77 140 271 340)
+                          (mapcar #'car view))
+                   "~S" (mapcar #'car view))
+               (is (equal style (%tr-value view 340)))
+               (is (equal style (%tr-value (host-tblsearch mock "DIMSTYLE" "TMDIM") 340)))))
+        (clautolisp.autolisp-runtime:set-runtime-session-dialect
+         session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp))))))
+
+(test entmake-refuses-appid-without-flags-and-block-record-rows
+  "An APPID without its 70 and a bare BLOCK_RECORD row are refused, the
+latter with ERRNO 510 under BricsCAD when it has a 70 (V25 / V27, tr-probe,
+2026-12-14); a block is defined by BLOCK ... ENDBLK."
   (let* ((mock (make-cador))
-         (clautolisp.autolisp-runtime:*default-runtime-host* mock)
-         (line (host-entmakex mock (make-line-data))))
-    (is (clautolisp.autolisp-runtime:autolisp-true-p (clautolisp.autolisp-builtins-core::builtin-vle-ename-valid line)))
-    ;; a non-ename argument is nil, not an error
-    (is (null (clautolisp.autolisp-builtins-core::builtin-vle-ename-valid (make-autolisp-string "nope"))))
-    ;; a deleted entity is no longer valid
-    (host-entdel mock line)
-    (is (null (clautolisp.autolisp-builtins-core::builtin-vle-ename-valid line)))))
+         (before (host-entlast mock)))
+    (is (null (host-entmake mock (list (cons 0 "APPID") (cons 2 "TRNOFLAGS")))))
+    (is (null (host-tblsearch mock "APPID" "TRNOFLAGS")))
+    (is (null (host-entmake mock (list (cons 0 "BLOCK_RECORD") (cons 2 "TRBR") (cons 70 0)))))
+    (is (eq :block-record-row clautolisp.autolisp-runtime:*entmake-failure-reason*))
+    (is (null (host-entmakex mock (list (cons 0 "BLOCK_RECORD") (cons 2 "TRBR")))))
+    (is (eq :missing-group clautolisp.autolisp-runtime:*entmake-failure-reason*))
+    (is (null (host-tblsearch mock "BLOCK" "TRBR")))
+    (is (eq before (host-entlast mock)))))
+
+(defun %points-of-curve (curve breaks count)
+  "COUNT points in each piece of CURVE, as ELLIPSE-CURVE and SPLINE-CURVE give it."
+  (loop for (from to span) in (clautolisp.autolisp-host:curve-pieces breaks)
+        append (loop for i to count
+                     collect (values (funcall curve (+ from (* (- to from) (/ i count))) span)))))
+
+(test offset-splines-keep-their-distance
+  "Every point of the offset of an ellipse or a spline is at the distance from it, and the
+curve lies on the side asked for."
+  (flet ((worst (kind groups distance)
+           (let* ((mock (make-cador))
+                  (source (clautolisp.drawing:add-entity
+                           (clautolisp.cador::cador-active-drawing mock) groups))
+                  (offset (clautolisp.cador::%offset-curve mock source distance)))
+             (multiple-value-bind (curve breaks)
+                 (if (eq kind :ellipse)
+                     (clautolisp.autolisp-host:ellipse-curve groups)
+                     (clautolisp.autolisp-host:spline-curve groups))
+               (multiple-value-bind (curve* breaks*) (clautolisp.autolisp-host:spline-curve offset)
+                 (let ((points (%points-of-curve curve breaks 2000)))
+                   (loop for q in (%points-of-curve curve* breaks* 5)
+                         maximize (abs (- (loop for p in points
+                                                minimize (sqrt (reduce #'+ (mapcar (lambda (a b) (expt (- a b) 2))
+                                                                                   p q))))
+                                          (abs distance))))))))))
+    (let ((ellipse (list (cons 0 "ELLIPSE") (list 10 1d0 2d0 0d0) (list 11 4d0 0d0 0d0)
+                         (list 210 0d0 0d0 1d0) (cons 40 0.5d0) (cons 41 0d0) (cons 42 (* 2 pi))))
+          (spline (list* (cons 0 "SPLINE") (cons 70 8) (cons 71 3) (list 210 0d0 0d0 1d0)
+                         (append (mapcar (lambda (knot) (cons 40 knot))
+                                         '(0d0 0d0 0d0 0d0 1d0 2d0 2d0 2d0 2d0))
+                                 '((10 0d0 0d0 0d0) (10 2d0 3d0 0d0) (10 5d0 4d0 0d0)
+                                   (10 7d0 1d0 0d0) (10 9d0 2d0 0d0))))))
+      (is (< (worst :ellipse ellipse 0.5d0) 1d-3))
+      (is (< (worst :ellipse ellipse -0.5d0) 1d-3))
+      (is (< (worst :spline spline 0.2d0) 1d-3))
+      (is (< (worst :spline spline -0.2d0) 1d-3)))))

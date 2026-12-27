@@ -1,0 +1,13 @@
+product "BricsCAD" "26.0 BricsCAD"
+before SCRIPT
+after SCRIPT, CMDACTIVE 4
+end
+  8 (5 6)
+  10 before
+  10 second on the line
+nested
+second script, run 1
+second script, run 2
+second script, run 3
+second script, end 3
+second script, end 3

@@ -1,0 +1,21 @@
+;;;; probe-multileader-file.lsp -- multileaders in a DXF file: it saves some, two with annotation scales, and then opens
+;;;; ml-ours.dxf, the same drawing made by clautolisp, when that is beside the results, and saves it again. (2026-12-25)
+(vl-load-com)
+(close (open okw-result-file "w"))
+(defun ml-out (s / o) (setq o (open okw-result-file "a")) (write-line s o) (close o))
+(defun ml-try (n f / r) (setq r (vl-catch-all-apply f)) (ml-out (strcat n " => " (if (vl-catch-all-error-p r) (strcat "ERR " (vl-catch-all-error-message r)) (vl-prin1-to-string r)))))
+(ml-out (getvar "ACADVER"))
+(if (not (member "1:2" (vl-annotative-scalelist))) (vl-annotative-addscale "1:2" 1 2))
+(setq ml-doc (vla-get-activedocument (vlax-get-acad-object)) ml-ms (vla-get-modelspace ml-doc) ml-dir (vl-filename-directory okw-result-file))
+(defun ml-make (l s / a v) (setq a (vlax-make-safearray vlax-vbdouble (cons 0 (1- (length l))))) (vlax-safearray-fill a l) (setq v (vla-addmleader ml-ms a 0)) (vla-put-textstring v s) (vlax-vla-object->ename v))
+(setq ml-a (ml-make '(1.0 1.0 0.0 5.0 5.0 0.0) "abc") ml-b (ml-make '(1.0 1.0 0.0 -5.0 5.0 0.0) "abc\\Pdefx") ml-c (ml-make '(1.0 11.0 0.0 5.0 15.0 0.0 9.0 14.0 0.0) "abc"))
+(foreach e (list ml-a ml-c) (ml-try "scales" (function (lambda () (list (vl-annotative-set e "1:2") (vl-annotative-getscales e))))))
+(ml-try "dxf" (function (lambda () (vla-saveas ml-doc (strcat ml-dir "/multileader.dxf") 65))))
+(setq ml-docs (vla-get-documents (vlax-get-acad-object)) ml-f (strcat ml-dir "/ml-ours.dxf") ml-d nil)
+(if (findfile ml-f) (progn
+  (ml-try "open the file of clautolisp" (function (lambda () (setq ml-d (vla-open ml-docs ml-f)) T)))
+  (if ml-d (progn
+    (vlax-for o (vla-get-modelspace ml-d) (ml-try (vla-get-objectname o) (function (lambda (/ p q) (vla-getboundingbox o 'p 'q) (list (vla-get-textstring o) (vla-get-stylename o) (vl-annotative-getscales o) (vlax-safearray->list p) (vlax-safearray->list q))))))
+    (ml-try "save" (function (lambda () (vla-saveas ml-d (strcat ml-dir "/ml-back.dxf") 65))))
+    (ml-try "close" (function (lambda () (vla-close ml-d :vlax-false))))))))
+(ml-out "end")

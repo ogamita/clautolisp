@@ -1,0 +1,80 @@
+? (PROGN (VL-MKDIR XD) (VL-MKDIR (STRCAT XD "sub")) (PUT "t.ini" "; note\n[S1]\nk1=v1\n\n[S2]\nk1 = w\n") (PUT "a.txt" "a\n") (PUT "b.txt" "b\n"))
+= "b.txt"
+? (acet-ini-set (STRCAT XD "t.ini") "S1" "k1" "new")
+= T
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "" "[S2]" "k1 = w")
+? (acet-ini-set (STRCAT XD "t.ini") "S1" "k2" "v 2")
+= T
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "k2=v 2" "" "[S2]" "k1 = w")
+? (acet-ini-set (STRCAT XD "t.ini") "s2" "K1" "x")
+= T
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "k2=v 2" "" "[S2]" "k1 =x")
+? (acet-ini-set (STRCAT XD "t.ini") "S3" "k" "z")
+= T
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "k2=v 2" "" "[S2]" "k1 =x" "[S3]" "k=z")
+? (acet-ini-get (STRCAT XD "t.ini") "s1" "K1")
+= "new"
+? (acet-ini-get (STRCAT XD "t.ini") "S1" "none" "def")
+= "def"
+? (acet-ini-get (STRCAT XD "t.ini") "S9" "k1" "def")
+= "def"
+? (acet-ini-get (STRCAT XD "t.ini") "S9")
+= nil
+? (acet-ini-set (STRCAT XD "t.ini") "S1" "k1" nil)
+= ERROR Demande ADS erronée
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "k2=v 2" "" "[S2]" "k1 =x" "[S3]" "k=z")
+? (acet-ini-set (STRCAT XD "t.ini") "S1" "k2")
+= T
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "" "[S2]" "k1 =x" "[S3]" "k=z")
+? (acet-ini-set (STRCAT XD "t.ini") "S2")
+= T
+? (TXT "t.ini")
+= ("; note" "[S1]" "k1=new" "" "[S3]" "k=z")
+? (PROGN (PUT "e.ini" "") (acet-ini-set (STRCAT XD "e.ini") "A" "b" "c"))
+= T
+? (TXT "e.ini")
+= ("[A]" "b=c")
+? (PROGN (SETQ CWD0 (acet-file-cwd)) (acet-file-chdir XD))
+= "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452"
+? (= CWD0 (acet-file-cwd))
+= nil
+? (acet-file-cwd)
+= "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452"
+? (acet-file-dir "*.txt")
+= ("C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\a.txt" "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\b.txt")
+? (acet-file-dir "a.txt")
+= ("C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\a.txt")
+? (acet-file-dir "*")
+= ("C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\a.txt" "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\b.txt" "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\e.ini" "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\sub" "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\t.ini")
+? (acet-file-dir "*" 16)
+= ("C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\sub")
+? (acet-file-dir "*" 0)
+= ("C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\a.txt" "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\b.txt" "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\e.ini" "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\sub" "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\t.ini")
+? (acet-file-dir "*.txt" 0 XD)
+= ("C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\a.txt" "C:\\Users\\USER\\AppData\\Local\\Temp\\xet09452\\b.txt")
+? (VL-SORT (VL-DIRECTORY-FILES XD nil 1) (QUOTE <))
+= ("a.txt" "b.txt" "e.ini" "t.ini")
+? (acet-file-chdir (STRCAT XD "nosuch"))
+= nil
+? (acet-file-chdir CWD0)
+= "C:\\msys64\\home\\USER\\clal-geo-pevt22"
+? (= CWD0 (acet-file-cwd))
+= T
+? (acet-file-attr (STRCAT XD "a.txt") 292)
+= 36
+? (acet-file-attr (STRCAT XD "a.txt"))
+= 36
+? (acet-file-remove (STRCAT XD "a.txt"))
+= 1
+? (acet-file-attr (STRCAT XD "a.txt") 128)
+= nil
+? (acet-file-attr (STRCAT XD "a.txt"))
+= -1
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

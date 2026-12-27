@@ -1,0 +1,91 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+VL-LAYERSTATES-SAVE nil
+VL-LAYERSTATES-RESTORE nil
+VL-LAYERSTATES-LIST nil
+VL-LAYERSTATES-HAS nil
+VL-LAYERSTATES-DELETE nil
+VL-LAYERSTATES-RENAME nil
+VL-LAYERSTATES-GETPROPERTYMASK nil
+VL-LAYERSTATES-SETPROPERTYMASK nil
+VL-LAYERSTATES-GETDESCRIPTION nil
+VL-LAYERSTATES-SETDESCRIPTION nil
+layerstate-save EXRXSUBR
+layerstate-restore EXRXSUBR
+layerstate-getnames EXRXSUBR
+layerstate-has EXRXSUBR
+layerstate-delete EXRXSUBR
+layerstate-rename EXRXSUBR
+layerstate-getlayers EXRXSUBR
+layerstate-addlayers EXRXSUBR
+layerstate-removelayers EXRXSUBR
+layerstate-compare EXRXSUBR
+layerstate-export EXRXSUBR
+layerstate-import EXRXSUBR
+layerstate-importfromdb EXRXSUBR
+layerstate-getlastrestored EXRXSUBR
+at first layers
+   ("0" 0 7 "Continuous" -3 1 nil nil)
+   ("LA" 0 1 "Continuous" 25 1 nil nil)
+   ("LB" 0 -3 "Continuous" -3 1 nil nil)
+   ("LC" 5 5 "Continuous" 50 1 nil nil)
+(TABLE ((-1 . "<TABLE>") (0 . "TABLE") (2 . "LAYER") (5 . "2") (102 . "{ACAD_XDICTIONARY") (360 . "<DICTIONARY>") (102 . "}") (330 . "<?>") (100 . "AcDbSymbolTable") (70 . 4)))
+? Material
+Material inputs (5 OF 5 ENDED "")
+Material => (("0" 0 7 "Continuous" -3 1 nil nil) ("LA" 0 1 "Continuous" 25 1 nil nil) ("LB" 0 -3 "Continuous" -3 1 nil nil) ("LC" 5 5 "Continuous" 50 1 nil nil))
+((-1 . "<LAYER>") (0 . "LAYER") (330 . "<TABLE>") (5 . "2AD") (100 . "AcDbSymbolTableRecord") (100 . "AcDbLayerTableRecord") (2 . "LA") (70 . 0) (62 . 1) (6 . "Continuous") (290 . 1) (370 . 25) (390 . "<ACDBPLACEHOLDER>") (347 . "<MATERIAL>") (348 . "<?>"))
+? State Save
+State Save inputs (7 OF 8 ENDED "")
+State Save => ("LS9")
+stored LS9
+   (-1 . "<XRECORD>")
+   (0 . "XRECORD")
+   (5 . "2B2")
+   (102 . "{ACAD_XDICTIONARY")
+   (360 . "<DICTIONARY>")
+   (102 . "}")
+   (102 . "{ACAD_REACTORS")
+   (330 . "<DICTIONARY>")
+   (102 . "}")
+   (330 . "<DICTIONARY>")
+   (100 . "AcDbXrecord")
+   (280 . 1)
+   (91 . 2047)
+   (301 . "")
+   (290 . 0)
+   (302 . "0")
+   (330 . "<LAYER>")
+   (90 . 14)
+   (62 . 5)
+   (370 . 50)
+   (331 . "<LTYPE>")
+   (1 . "Color_5")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 9)
+   (62 . 3)
+   (370 . -3)
+   (331 . "<LTYPE>")
+   (1 . "Color_3")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 8)
+   (62 . 1)
+   (370 . 25)
+   (331 . "<LTYPE>")
+   (1 . "Color_1")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 8)
+   (62 . 7)
+   (370 . -3)
+   (331 . "<LTYPE>")
+   (1 . "Color_7")
+   (440 . 0)
+? State Restore
+State Restore inputs (6 OF 6 ENDED "")
+State Restore => (("0" 0 7 "Continuous" -3 1 nil nil) ("LA" 0 1 "Continuous" 25 1 nil nil) ("LB" 0 -3 "Continuous" -3 1 nil nil) ("LC" 5 5 "Continuous" 50 1 nil nil))
+? State Delete
+State Delete inputs (6 OF 6 ENDED "")
+State Delete => nil
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

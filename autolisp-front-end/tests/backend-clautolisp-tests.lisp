@@ -803,6 +803,7 @@ name it."
                    :dwg "/d/a.dwg" :load-encoding "utf-8"
                    :file-read-encoding "iso-8859-1" :log-encoding "utf-8"
                    :dribble "/tmp/d.log" :dribble-interactors :all
+                   :portability-warning-mode :error
                    :dcl :tui))
          (argv (alfe.backend.clautolisp::build-subprocess-argv
                 session (list (alfe.backend:action-eval "(princ)")))))
@@ -812,6 +813,7 @@ name it."
              (count option argv :test #'equal)))
       (is (equal "/x/clautolisp-sbcl" (first argv)))
       (is (equal "lax" (after "--dialect")))
+      (is (equal "error" (after "--portability-warning-mode")))
       (is (equal "nihil" (after "--host")))
       (is (equal "/d/a.dwg" (after "--dwg")))
       (is (equal "utf-8" (after "-Esource")))
@@ -832,56 +834,9 @@ name it."
                   :backend backend :dialect nil :dcl :auto)
                  nil)))
       (is (equal '("/x/clautolisp-sbcl" "--quiet" "--no-init"
-                   "--dialect" "strict" "--host" "cador" "-x" " ")
+                   "--dialect" "clautolisp" "--host" "cador" "-x" " ")
                  argv)
           "~S" argv))))
-
-(test clautolisp-subprocess-argv-carries-the-portability-warning-mode
-  "When --portability-warning-mode was given, the child's argv carries it once
-before the actions; with none given it is absent (section-7 slice 2b)."
-  (let ((backend (alfe.backend.clautolisp:make-clautolisp-backend
-                  :variant :subprocess :executable-path "/x/clautolisp-sbcl")))
-    (flet ((argv-for (mode-arguments)
-             (alfe.backend.clautolisp::build-subprocess-argv
-              (alfe.backend.clautolisp::%make-subprocess-session
-               :backend backend :dialect :lax :dcl :auto
-               :portability-warning-mode-arguments mode-arguments)
-              (list (alfe.backend:action-eval "(princ)")))))
-      (let ((argv (argv-for '("--portability-warning-mode" "error"))))
-        (is (equal "error" (second (member "--portability-warning-mode"
-                                           argv :test #'equal))))
-        (is (= 1 (count "--portability-warning-mode" argv :test #'equal))))
-      (is (not (member "--portability-warning-mode" (argv-for nil)
-                       :test #'equal))))))
-
-(test clautolisp-subprocess-plain-launch-still-warns-disable-silences
-  "section-7 slice 3b regression guard. A plain subprocess launch (no
---portability-warning-mode) must STILL emit the [vendor-operator] portability
-warning: the engine leaves *AUTOLISP-PORTABILITY-WARNING-MODE* UNBOUND when the
-option is unset, so the dialect default (autocad => warn) stands. Binding it to
-nil now means :disable, so the engine must not bind it on a plain launch -- else
-every diagnostic would be silenced. --portability-warning-mode disable turns the
-warning off. Needs a built clautolisp-sbcl (the subprocess variant)."
-  (if (not (subprocess-binary-available-p))
-      (is (not (clautolisp-binary-required-p))
-          "clautolisp-sbcl not present; subprocess disable-mode guard skipped.")
-      (let ((plain (%run-alfe-variant
-                    :subprocess
-                    '("--dialect" "autocad"
-                      "-x" "(princ (vle-nth0 (list 10 20)))")))
-            (disabled (%run-alfe-variant
-                       :subprocess
-                       '("--dialect" "autocad"
-                         "--portability-warning-mode" "disable"
-                         "-x" "(princ (vle-nth0 (list 10 20)))"))))
-        ;; plain launch: warning fires, program still runs
-        (is (search "[vendor-operator]" (getf plain :stderr))
-            "plain launch must still warn; stderr was ~S" (getf plain :stderr))
-        (is (search "10" (getf plain :stdout)))
-        ;; disable: no portability notice, program still runs
-        (is (not (search "[vendor-operator]" (getf disabled :stderr)))
-            "disable must silence the notice; stderr was ~S" (getf disabled :stderr))
-        (is (search "10" (getf disabled :stdout))))))
 
 (test clautolisp-subprocess-argv-stops-at-quit-and-forwards-the-boundaries
   "The child is handed the actions before the plan's first :QUIT only (the
@@ -893,7 +848,7 @@ actions, when alfe calls per-action hooks."
          (session (alfe.backend.clautolisp::%make-subprocess-session
                    :backend backend :dialect nil :dcl :auto))
          (prefix '("/x/clautolisp-sbcl" "--quiet" "--no-init"
-                   "--dialect" "strict" "--host" "cador")))
+                   "--dialect" "clautolisp" "--host" "cador")))
     (flet ((argv (plan &rest keys)
              (apply #'alfe.backend.clautolisp::build-subprocess-argv
                     session plan keys)))
@@ -928,6 +883,31 @@ with no bound, and ON-TIMEOUT's when THUNK runs past the deadline
     (funcall call 0.2 (lambda () 1) (lambda () :late))
     (sleep 0.5)
     (is (eq :still-here :still-here))))
+
+(test clautolisp-action-deadline-survives-a-lost-interruption
+  "The deadline timer interrupts the evaluating thread again until the late
+action has unwound: losing the first interruption (as CCL can, under load)
+only delays the timeout, and the action is unwound once."
+  (let* ((sent 0)
+         (unwound 0)
+         (alfe.backend.clautolisp::*action-deadline-reinterrupt-interval* 0.1)
+         (alfe.backend.clautolisp::*action-deadline-interrupt*
+           (lambda (thread function)
+             (when (> (incf sent) 1)     ; the first one is lost
+               (bt:interrupt-thread thread function))))
+         (begin (get-internal-real-time)))
+    (is (eq :late (alfe.backend.clautolisp::%call-with-action-deadline
+                   0.2
+                   (lambda ()
+                     (unwind-protect (loop (sleep 0.01))
+                       (incf unwound)))
+                   (lambda () :late))))
+    (is (< (/ (- (get-internal-real-time) begin) internal-time-units-per-second) 5))
+    (is (<= 2 sent))
+    (is (= 1 unwound))
+    ;; later interruptions, if any still arrive, unwind nothing
+    (sleep 0.4)
+    (is (= 1 unwound))))
 
 (defun %parity-fixture (name content &key (external-format :utf-8))
   "Write CONTENT to a fresh temporary file named after NAME; return its
@@ -1071,7 +1051,9 @@ names the native library candidates, which may legitimately differ."
        ("-Efile-write" "iso-8859-1"
         "-x" ,(format nil "(setq f (open ~S \"w\")) (write-line ~S f) (close f)"
                       written e-acute))
-       :side-effect ,written :expect-file (233 10))
+       ;; WRITE-LINE ends a line with CR LF on MS-Windows, as the CADs do.
+       :side-effect ,written
+       :expect-file ,(if (uiop:os-windows-p) '(233 13 10) '(233 10)))
       ("drawing dxf"
        ("--host" "cador" "--dwg" ,dxf "-x" "(princ (getvar \"DWGNAME\"))")
        :expect-stdout "empty-drawing.dxf")

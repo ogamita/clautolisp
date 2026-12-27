@@ -1,0 +1,222 @@
+product "24.1s (LMS Tech)"
+? types size
+types size => ERROR fonction incorrecte: #<SUBR @00000237be9f2958 vla-GetPaperSize>
+? types margins
+types margins => ERROR fonction incorrecte: #<SUBR @00000237be9f2980 vla-GetPaperMargins>
+? types scale
+types scale => ERROR fonction incorrecte: #<SUBR @00000237be9f3188 vla-GetCustomScale>
+? types window
+types window => ERROR fonction incorrecte: #<SUBR @00000237be9f2430 vla-GetWindowToPlot>
+? types lists
+types lists => (variant variant variant variant)
+? invoke lists
+invoke lists => (LIST LIST)
+? invoke size
+invoke size => (nil nil nil)
+? invoke margins
+invoke margins => (nil nil nil)
+? window set
+window set => nil
+? window reversed
+window reversed => ((41.0 32.0) (1.0 2.0))
+units 0 => ok 0
+? size, units 0
+size, units 0 => (210.0 297.0)
+? scale, units 0
+scale, units 0 => (1.0 24.0334)
+units 2 => ERROR 1
+? size, units 2
+size, units 2 => (210.0 297.0)
+? scale, units 2
+scale, units 2 => (1.0 24.0334)
+units 3 => ERROR 1
+? size, units 3
+size, units 3 => (210.0 297.0)
+? scale, units 3
+scale, units 3 => (1.0 24.0334)
+units -1 => ERROR 1
+? size, units -1
+size, units -1 => (210.0 297.0)
+? scale, units -1
+scale, units -1 => (1.0 24.0334)
+units 1 => ok 1
+? size, units 1
+size, units 1 => (210.0 297.0)
+? scale, units 1
+scale, units 1 => (1.0 24.0334)
+rotation 1 => ok 1
+rotation 2 => ok 2
+rotation 3 => ok 3
+rotation 4 => ERROR 3
+rotation -1 => ERROR 3
+rotation 0 => ok 0
+standard 1 => ok 1
+? scale, standard 1
+scale, standard 1 => (1.0 1536.0)
+standard 5 => ok 5
+? scale, standard 5
+scale, standard 5 => (1.0 128.0)
+standard 16 => ok 16
+? scale, standard 16
+scale, standard 16 => (1.0 1.0)
+standard 17 => ok 17
+? scale, standard 17
+scale, standard 17 => (1.0 2.0)
+standard 27 => ok 27
+? scale, standard 27
+scale, standard 27 => (1.0 100.0)
+standard 32 => ok 32
+? scale, standard 32
+scale, standard 32 => (1.0 0.01)
+standard 33 => ERROR 32
+? scale, standard 33
+scale, standard 33 => (1.0 0.01)
+standard -1 => ERROR 32
+? scale, standard -1
+scale, standard -1 => (1.0 0.01)
+standard 0 => ok 0
+? scale, standard 0
+scale, standard 0 => (1.0 24.0334)
+? custom (-1.0 2.0)
+custom (-1.0 2.0) => ERROR Erreur Automation Entrée incorrecte
+? custom gives
+custom gives => ((1.0 24.0334) :vlax-false 0)
+? custom (1.0 -2.0)
+custom (1.0 -2.0) => ERROR Erreur Automation Entrée incorrecte
+? custom gives
+custom gives => ((1.0 24.0334) :vlax-false 0)
+? custom (0.5 0.25)
+custom (0.5 0.25) => nil
+? custom gives
+custom gives => ((0.5 0.25) :vlax-false 0)
+device pdf => ok "DWG To PDF.pc3"
+device pdf, small letters => ok "dwg to pdf.pc3"
+paper ISO_A4_(210.00_x_297.00_MM) => ok "ISO_A4_(210.00_x_297.00_MM)"
+? size ISO_A4_(210.00_x_297.00_MM)
+size ISO_A4_(210.00_x_297.00_MM) => (210.0 297.0)
+? margins ISO_A4_(210.00_x_297.00_MM)
+margins ISO_A4_(210.00_x_297.00_MM) => ((5.0 17.0) (5.0 17.0))
+? units ISO_A4_(210.00_x_297.00_MM)
+units ISO_A4_(210.00_x_297.00_MM) => 1
+? local ISO_A4_(210.00_x_297.00_MM)
+local ISO_A4_(210.00_x_297.00_MM) => "ISO A4 (210.00 x 297.00 mm)"
+paper iso_a4_(210.00_x_297.00_mm) => ok "iso_a4_(210.00_x_297.00_mm)"
+? size iso_a4_(210.00_x_297.00_mm)
+size iso_a4_(210.00_x_297.00_mm) => (210.0 297.0)
+? margins iso_a4_(210.00_x_297.00_mm)
+margins iso_a4_(210.00_x_297.00_mm) => ((5.0 17.0) (5.0 17.0))
+? units iso_a4_(210.00_x_297.00_mm)
+units iso_a4_(210.00_x_297.00_mm) => 1
+? local iso_a4_(210.00_x_297.00_mm)
+local iso_a4_(210.00_x_297.00_mm) => "ISO A4 (210.00 x 297.00 mm)"
+paper ISO A4 (210.00 x 297.00 MM) => ERROR "iso_a4_(210.00_x_297.00_mm)"
+? size ISO A4 (210.00 x 297.00 MM)
+size ISO A4 (210.00 x 297.00 MM) => (210.0 297.0)
+? margins ISO A4 (210.00 x 297.00 MM)
+margins ISO A4 (210.00 x 297.00 MM) => ((5.0 17.0) (5.0 17.0))
+? units ISO A4 (210.00 x 297.00 MM)
+units ISO A4 (210.00 x 297.00 MM) => 1
+? local ISO A4 (210.00 x 297.00 MM)
+local ISO A4 (210.00 x 297.00 MM) => ERROR Erreur Automation Entrée incorrecte
+paper A4 => ERROR "iso_a4_(210.00_x_297.00_mm)"
+? size A4
+size A4 => (210.0 297.0)
+? margins A4
+margins A4 => ((5.0 17.0) (5.0 17.0))
+? units A4
+units A4 => 1
+? local A4
+local A4 => ERROR Erreur Automation Entrée incorrecte
+paper ANSI_A_(11.00_x_8.50_Inches) => ok "ANSI_A_(11.00_x_8.50_Inches)"
+? size ANSI_A_(11.00_x_8.50_Inches)
+size ANSI_A_(11.00_x_8.50_Inches) => (279.4 215.9)
+? margins ANSI_A_(11.00_x_8.50_Inches)
+margins ANSI_A_(11.00_x_8.50_Inches) => ((5.0 17.0) (5.0 17.0))
+? units ANSI_A_(11.00_x_8.50_Inches)
+units ANSI_A_(11.00_x_8.50_Inches) => 1
+? local ANSI_A_(11.00_x_8.50_Inches)
+local ANSI_A_(11.00_x_8.50_Inches) => "ANSI A (11.00 x 8.50 pouces)"
+paper ISO_expand_A4_(210.00_x_297.00_MM) => ok "ISO_expand_A4_(210.00_x_297.00_MM)"
+? size ISO_expand_A4_(210.00_x_297.00_MM)
+size ISO_expand_A4_(210.00_x_297.00_MM) => (210.0 297.0)
+? margins ISO_expand_A4_(210.00_x_297.00_MM)
+margins ISO_expand_A4_(210.00_x_297.00_MM) => ((5.0 10.0) (5.0 10.0))
+? units ISO_expand_A4_(210.00_x_297.00_MM)
+units ISO_expand_A4_(210.00_x_297.00_MM) => 1
+? local ISO_expand_A4_(210.00_x_297.00_MM)
+local ISO_expand_A4_(210.00_x_297.00_MM) => "ISO expand A4 (210.00 x 297.00 mm)"
+? local unknown
+local unknown => ERROR Erreur Automation Entrée incorrecte
+? origin of three
+origin of three => ERROR AutoCAD.Application: Le nombre d'éléments dans SafeArray est incorrect
+? origin of two
+origin of two => (1.0 2.0)
+view unknown => ERROR ""
+view known => ok "PAV"
+type view => ok 3
+sheet stb => ERROR ""
+sheet capitals => ok "MONOCHROME.CTB"
+device none => ERROR "dwg to pdf.pc3"
+? back to none props
+back to none props => (("ConfigName" "dwg to pdf.pc3") ("CanonicalMediaName" "ISO_expand_A4_(210.00_x_297.00_MM)") ("PaperUnits" 1) ("PlotRotation" 0) ("PlotType" 3) ("StandardScale" 0) ("UseStandardScale" :vlax-false) ("CenterPlot" :vlax-false) ("PlotOrigin" (1.0 2.0)) ("StyleSheet" "MONOCHROME.CTB") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" "PAV"))
+? back to none size
+back to none size => (210.0 297.0)
+? back to none margins
+back to none margins => ((5.0 10.0) (5.0 10.0))
+? back to none scale
+back to none scale => (0.5 0.25)
+? back to none window
+back to none window => ((41.0 32.0) (1.0 2.0))
+? new layout props
+new layout props => (("ConfigName" "PDF24") ("CanonicalMediaName" "A4") ("PaperUnits" 1) ("PlotRotation" 1) ("PlotType" 5) ("StandardScale" 16) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (0.0 0.0)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? new layout size
+new layout size => (210.0 297.0)
+? new layout margins
+new layout margins => ((0.0 0.0) (0.111343 0.0))
+? new layout scale
+new layout scale => (1.0 1.0)
+? new layout window
+new layout window => ((0.0 0.0) (0.0 0.0))
+device pdf again => ok "DWG To PDF.pc3"
+? copy the model
+copy the model => ERROR Erreur Automation Type d'objet incorrect
+? model props
+model props => (("ConfigName" "DWG To PDF.pc3") ("CanonicalMediaName" "ANSI_A_(11.00_x_8.50_Inches)") ("PaperUnits" 1) ("PlotRotation" 0) ("PlotType" 3) ("StandardScale" 0) ("UseStandardScale" :vlax-false) ("CenterPlot" :vlax-false) ("PlotOrigin" (1.0 2.0)) ("StyleSheet" "MONOCHROME.CTB") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" "PAV"))
+? model size
+model size => (279.4 215.9)
+? model margins
+model margins => ((5.0 17.0) (5.0 17.0))
+? model scale
+model scale => (0.5 0.25)
+? model window
+model window => ((41.0 32.0) (1.0 2.0))
+? copied from the model props
+copied from the model props => (("ConfigName" "PDF24") ("CanonicalMediaName" "A4") ("PaperUnits" 1) ("PlotRotation" 1) ("PlotType" 5) ("StandardScale" 16) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (0.0 0.0)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? copied from the model size
+copied from the model size => (210.0 297.0)
+? copied from the model margins
+copied from the model margins => ((0.0 0.0) (0.111343 0.0))
+? copied from the model scale
+copied from the model scale => (1.0 1.0)
+? copied from the model window
+copied from the model window => ((0.0 0.0) (0.0 0.0))
+? copy the paper
+copy the paper => nil
+? copied from the new props
+copied from the new props => (("ConfigName" "PDF24") ("CanonicalMediaName" "A4") ("PaperUnits" 1) ("PlotRotation" 1) ("PlotType" 5) ("StandardScale" 16) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (0.0 0.0)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? copied from the new size
+copied from the new size => (210.0 297.0)
+? copied from the new margins
+copied from the new margins => ((0.0 0.0) (0.111343 0.0))
+? copied from the new scale
+copied from the new scale => (1.0 1.0)
+? copied from the new window
+copied from the new window => ((0.0 0.0) (0.0 0.0))
+? methods
+methods => (T T T T T T T T T T T T)
+? copies types
+copies types => (T T)
+? batch
+batch => :vlax-false
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

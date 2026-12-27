@@ -29,6 +29,9 @@
 ;;;;
 ;;;; Provenance of *BRICSCAD-ABSENT-SYSVARS*
 ;;;; ---------------------------------------
+;;;; 2026-12-26: TABLELAYER too: V27 has it, V26 (macOS) and V25 do not
+;;;; (probe-table-command); *BRICSCAD-V26-ABSENT-SYSVARS*.
+;;;;
 ;;;; The 382 names below are the INTERSECTION of two independent sources:
 ;;;;   (a) the inventory's per-variable  :versions (… :bricscad nil)
 ;;;;       marker (autolisp-spec/.../system-variables-inventory.sexp);
@@ -149,7 +152,7 @@
     "STUDENTDRAWING" "STYLUSFORCETHRESHOLD" "SUBOBJSELECTIONMODE"
     "SUNPROPERTIESSTATE" "SURFACEASSOCIATIVITY" "SURFACEASSOCIATIVITYDRAG"
     "SURFACEAUTOTRIM" "SURFACEMODELINGMODE" "SYSFLOATING"
-    "SYSMON" "TABLEINDICATOR" "TABLELAYER"
+    "SYSMON" "TABLEINDICATOR"
     "TABLETOOLBAR" "TBCUSTOMIZE" "TBSHOWSHORTCUTS"
     "TEMPOVERRIDES" "TEXTALIGNMODE" "TEXTALIGNSPACING"
     "TEXTALLCAPS" "TEXTAUTOCORRECTCAPS" "TEXTGAPSELECTION"
@@ -207,7 +210,7 @@ returns nil. See the file header for provenance.")
 ;;;; classified and human-vetted for locale/template rows.
 
 (defparameter *bricscad-version-factory-defaults*
-  '((27 ("INETLOCATION" . "https://bricscad.octave.com")))
+  '((27 ("INETLOCATION" . "https://bricscad.octave.com") ("TABLELAYER" . ".")))
   "(SINCE (NAME . VALUE) ...): factory defaults that changed in BricsCAD
 version SINCE, laid over *BRICSCAD-FACTORY-DEFAULTS*. V27.1.05 and 27.1.07
 (Windows) give INETLOCATION https://bricscad.octave.com, V25 / V26
@@ -219,6 +222,10 @@ http://www.bricsys.com (probe-sysvar-flags, 2026-12-10).")
   "Sysvars BricsCAD V26 defines and V25 does not (V26 macOS harvest job
 16913315157 vs V25 Windows harvest job 16921381045): dropped under a BricsCAD
 dialect of version 25 or older, kept from V26.")
+
+(defparameter *bricscad-v26-absent-sysvars*
+  '("TABLELAYER")
+  "Sysvars BricsCAD V27 defines and V26 does not: dropped under a BricsCAD dialect of version 26 or older.")
 
 (defparameter *bricscad-factory-defaults*
   ;; ADOPTED 2026-10-03 from harvest:sysvars:bricscad:macos (job
@@ -253,6 +260,9 @@ dialect of version 25 or older, kept from V26.")
     ("GRIPHOT" . 240)
     ("GRIPHOVER" . 150)
     ("GRIPSIZE" . 4)
+    ("GFCLR2" . "7")
+    ("HPBACKGROUNDCOLOR" . "NONE")
+    ("HPISLANDDETECTION" . 0)
     ("HPMAXAREAS" . 0)
     ("HPOBJWARNING" . 10000)
     ("INSUNITSDEFSOURCE" . 0)
@@ -277,6 +287,7 @@ dialect of version 25 or older, kept from V26.")
     ("SMOOTHMESHCONVERT" . 2)
     ("SNAPTYPE" . 2)
     ("SSMPOLLTIME" . 15)
+    ("UCSBASE" . ".")
     ("UCSORTHO" . 0)
     ("WHIPARC" . 1)
     ("WHIPTHREAD" . 0)
@@ -374,48 +385,31 @@ bricscad-dialect only, never touching autocad/clautolisp:
 
 cador only; no-ops on hosts without a sysvar table. Returns HOST."
   (when host
-    (flet ((apply-factory-default (name value)
-             ;; HOST-SET-DERIVED-SYSVAR coerces VALUE to the cell's kind,
-             ;; bypasses the read-only flag (these are host-populated
-             ;; defaults), and silently no-ops when the name is
-             ;; absent/unknown -- so an unknown or just-dropped name is
-             ;; skipped. A value that does not fit the cell's current kind
-             ;; is the SAME best-effort case and must likewise be skipped,
-             ;; NOT raised: this overlay runs during host start-up, and an
-             ;; uncaught INVALID-SYSVAR-VALUE here aborts the whole overlay
-             ;; and the host init with it, so the engine never reaches its
-             ;; protocol server loop -- every `--dialect bricscad'
-             ;; hosted-engine request then hangs at "never reached READY".
-             ;; This once bit the string-colour sysvars INTERFERECOLOR and
-             ;; CECOLOR and the char sysvar DIMDSEP: the seeded template
-             ;; header carried them as integers (DXF groups 62 / 70) while the
-             ;; catalogue types them :STRING, so BricsCAD's "BYLAYER" default
-             ;; would not coerce. Since clautolisp 2.5.213 those cells carry
-             ;; the :COLOUR / :CHAR-CODE surface (integer storage, string
-             ;; surface -- deferred-cador-colour-sysvar-string-surface), so
-             ;; "BYLAYER" now coerces and the default APPLIES. The per-row
-             ;; resilience stays as a guard for any other uncoercible default:
-             ;; the engine must start regardless.
-             (handler-case
-                 (clautolisp.autolisp-host:host-set-derived-sysvar
-                  host name value)
-               (clautolisp.autolisp-runtime:autolisp-runtime-error () nil))))
-      (dolist (name *bricscad-absent-sysvars*)
-        (clautolisp.autolisp-host:host-undefine-sysvar host name))
-      (let ((version (%current-dialect-version)))
-        (when (and (integerp version) (<= version 25))
-          (dolist (name *bricscad-v25-absent-sysvars*)
-            (clautolisp.autolisp-host:host-undefine-sysvar host name))))
-      (dolist (row *bricscad-factory-defaults*)
-        (apply-factory-default (car row) (cdr row)))
-      (dolist (row (rest (assoc (%current-dialect-platform) *bricscad-platform-factory-defaults*)))
-        (apply-factory-default (car row) (cdr row)))
-      (let ((version (%current-dialect-version)))
-        (loop for (since . rows) in *bricscad-version-factory-defaults*
-              when (and (integerp version) (>= version since))
-                do (dolist (row rows)
-                     (apply-factory-default (car row) (cdr row)))))
-      (dolist (name *bricscad-writable-sysvars*)
-        (let ((cell (ignore-errors (cador-sysvar host name))))
-          (when cell (setf (sysvar-cell-read-only-p cell) nil))))))
+    (dolist (name *bricscad-absent-sysvars*)
+      (clautolisp.autolisp-host:host-undefine-sysvar host name))
+    (let ((version (%current-dialect-version)))
+      (when (and (integerp version) (<= version 25))
+        (dolist (name *bricscad-v25-absent-sysvars*)
+          (clautolisp.autolisp-host:host-undefine-sysvar host name)))
+      (when (and (integerp version) (<= version 26))
+        (dolist (name *bricscad-v26-absent-sysvars*)
+          (clautolisp.autolisp-host:host-undefine-sysvar host name))))
+    (dolist (row *bricscad-factory-defaults*)
+      ;; HOST-SET-DERIVED-SYSVAR coerces to the cell's kind, bypasses the
+      ;; read-only flag (these are host-populated defaults), and silently
+      ;; no-ops when the name is absent/unknown — so an unknown or
+      ;; just-dropped name is skipped without error.
+      (clautolisp.autolisp-host:host-set-derived-sysvar
+       host (car row) (cdr row)))
+    (dolist (row (rest (assoc (%current-dialect-platform) *bricscad-platform-factory-defaults*)))
+      (clautolisp.autolisp-host:host-set-derived-sysvar host (car row) (cdr row)))
+    (let ((version (%current-dialect-version)))
+      (loop for (since . rows) in *bricscad-version-factory-defaults*
+            when (and (integerp version) (>= version since))
+              do (dolist (row rows)
+                   (clautolisp.autolisp-host:host-set-derived-sysvar
+                    host (car row) (cdr row)))))
+    (dolist (name *bricscad-writable-sysvars*)
+      (let ((cell (ignore-errors (cador-sysvar host name))))
+        (when cell (setf (sysvar-cell-read-only-p cell) nil)))))
   host)

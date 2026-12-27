@@ -1,0 +1,62 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: entity-family-annotation — validate/default the annotation entity families
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: entity-mutation-parity
+#+BRANCH: -
+
+entity-family-annotation — validate/default the annotation entity families
+==========================================================================
+
+Status: DONE (clautolisp 2.6.100, 2026-12-24; opened as schms-parity 1.6.6). Parent: entity-mutation-parity.
+
+The schms-parity pass registered and validated the 21 core entity
+families (LINE .. XLINE, XRECORD) in
+clautolisp/drawing/source/entity-families.lisp. The following
+annotation families are NOT yet in the registry and are therefore
+accepted PERMISSIVELY (pass-through, no required-code validation, no
+subclass-marker / default stamping) by ENTMAKE / ENTMAKEX:
+
+  - DIMENSION (all subtypes: rotated/aligned/angular/diametric/radial/
+    ordinate; the anonymous *D block reference it owns)
+  - LEADER, MLEADER, MULTILEADER (+ MLEADERSTYLE object)
+  - TOLERANCE
+  - MLINE (+ the MLINESTYLE object)
+  - MTEXT advanced fields (the family IS registered with the minimal
+    10/40/1 required set, but the column/inline-format/attachment codes
+    — 71/72/73/44/45/46/48/49/50/63/90/101 — are neither validated nor
+    defaulted)
+
+Do
+--
+
+Add EntityFamily descriptors with the DXF-reference required codes and
+subclass markers (AcDbDimension + per-subtype, AcDbLeader, AcDbMLeader,
+AcDbFcf, AcDbMline), plus the associated *STYLE symbol-table / object
+records where creation requires them. Add family + host lifecycle tests
+and extend the portable probe (DIMENSION/MLINE need style + block
+prerequisites — mirror the INSERT approach once entity-family-insert-
+block-sequence lands).
+
+Reference: AutoCAD DXF reference, ENTITIES section (DIMENSION, LEADER,
+MLEADER, TOLERANCE, MLINE) and OBJECTS section (MLEADERSTYLE,
+MLINESTYLE).
+
+Done (2026-12-24, clautolisp 2.6.100)
+-------------------------------------
+
+Measured in AutoCAD 2022, BricsCAD V25.2 and V27.1 (probes/sunset/probe-entmake-annotation.lsp, which makes
+each entity without each of its groups in turn, and -2.lsp, results in probes/sunset/results/).
+
+- cador/source/entmake-annotation.lisp: DIMENSION, LEADER, TOLERANCE, MLINE, RAY and XLINE get the groups
+  the products fill in, in their order; a dimension is laid out again from its points in its style, with
+  its block; ENTMOD of a dimension draws it again. drawing/source/entity-families.lisp: the markers of
+  each class of dimension, by its group 70.
+- The dimension lines between two lines that cross anywhere, oblique extension lines (52), other normals.
+- ENTMAKE without a layer: the current one, not 0.
+- Found on the way: an ordinate text between two level points was on the wrong side; the third point of
+  the arc is at two thirds when the text is outside; Explode moved the parts of a block from the layer 0
+  to that of the insert.
+
+What is left: deferred-entmake-annotation-leftovers.issue.

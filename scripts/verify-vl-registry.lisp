@@ -9,6 +9,10 @@
 (require :asdf)
 (let ((ql (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname))))
   (when (probe-file ql) (load ql)))
+;; cl-ppcre (the builtins' patterns, deferred-acet-regex): quickloaded, so
+;; a Quicklisp without it fetches it
+(when (find-package "QL")
+  (funcall (find-symbol "QUICKLOAD" "QL") "cl-ppcre" :silent t))
 ;; cador reaches the registry through CFFI (registry-native.lisp): ASDF does
 ;; not install a missing quicklisp dependency, so fetch them here.
 (when (find-package :ql)

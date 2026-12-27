@@ -1,0 +1,338 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+---- values
+(vla-getcellvalue ta 0 0) => V8:"Parts"
+(vla-getcellvalue ta 3 0) => V0:nil
+(vla-setcellvalue ta 3 0 (vlax-make-variant 12.5)) => nil
+(vla-getcellvalue ta 3 0) => V5:12.5
+(vla-gettext ta 3 0) => "12.500000"
+(vla-setcellvalue ta 3 1 (vlax-make-variant 7 vlax-vblong)) => nil
+(vla-gettext ta 3 1) => "7"
+(vla-setcellvalue ta 3 2 (vlax-make-variant "xy")) => nil
+(vla-gettext ta 3 2) => "xy"
+(vla-gettextstring ta 2 1 0) => "abc"
+(vla-settextstring ta 2 1 0 "new") => nil
+(vla-gettext ta 2 1) => "new"
+(vla-settext ta 2 1 "{\\C1;red}\\Pline") => nil
+(vla-gettext ta 2 1) => "{\\C1;red}\\Pline"
+(vla-getrowheight ta 2) => 15.0737
+(vla-settext ta 2 2 5) => nil
+(vla-gettext ta 2 2) => "5"
+(vla-settext ta 2 2 "") => nil
+(vla-gettext ta 2 2) => ""
+(vla-getcellextents ta 2 1 :vlax-true) => V8197:(130.0 30.0 0.0 160.0 30.0 0.0 130.0 14.9263 0.0 160.0 14.9263 0.0)
+(vla-getcellextents ta 0 0 :vlax-false) => V8197:(101.5 48.5 0.0 188.5 48.5 0.0 101.5 40.5 0.0 188.5 40.5 0.0)
+(vla-getattachmentpoint ta 2 1) => V8197:(145.0 28.5 0.0)
+(vla-gettextrotation ta 2 1) => 0
+(vla-settextrotation ta 2 1 acdegrees090) => nil
+(vla-gettextrotation ta 2 1) => 1
+(vla-getrowheight ta 2) => 15.0737
+(vla-gethasformula ta 2 1 0) => :vlax-false
+(vla-hittest ta (vlax-3d-point 115.0 45.0 0.0) (vlax-3d-point 0 0 1) 'r 'c) => :vlax-true
+(list r c) => (0 0)
+(vla-clearsubselection ta) => nil
+(vla-iscontenteditable ta 2 1) => :vlax-true
+(vla-isempty ta 2 2) => :vlax-true
+(vla-isempty ta 2 1) => :vlax-false
+values groups
+  -1: (280 . 0) (342 . "TABLESTYLE") (343 . "BLOCK_RECORD") (11 1.0 0.0 0.0) (90 . 22) (91 . 4) (92 . 3) (93 . 0) (94 . 0) (95 . 0) (96 . 0) (141 . 11.0) (141 . 9.0) (141 . 15.0737) (141 . 15.1136) (142 . 30.0) (142 . 30.0) (142 . 30.0)
+  0: (175 . 3) (91 . 262144) (1 . "Parts") (302 . "Parts")
+  1: (173 . 1)
+  2: (173 . 1)
+  3: (91 . 262144) (1 . "No") (302 . "No")
+  7: (91 . 262144) (145 . 1.5708) (1 . "{\\C1;red}\\Pline") (302 . "{\\C1;red}\\Pline")
+  9: (91 . 262144) (90 . 2) (140 . 12.5) (302 . "12.500000")
+  10: (91 . 262144) (90 . 1) (91 . 7) (302 . "7")
+  11: (91 . 262144) (1 . "xy") (302 . "xy")
+values block "*T1"
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 -5.5 0.0) (40 . 6.0) (41 . 87.0) (71 . 5) (1 . "Parts") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 15.0 -15.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 5) (1 . "No") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 38.9632 -26.1114 0.0) (40 . 4.5) (41 . 12.0737) (71 . 2) (1 . "{\\C1;red}\\Pline") (7 . "Standard") (11 0.0 1.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 1.5708))
+  ((1000 . "MTEXT") (62 . 0) (10 15.0 -36.5737 0.0) (40 . 4.5) (41 . 27.0) (71 . 2) (1 . "12.500000") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 -36.5737 0.0) (40 . 4.5) (41 . 27.0) (71 . 2) (1 . "7") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 75.0 -36.5737 0.0) (40 . 4.5) (41 . 27.0) (71 . 2) (1 . "xy") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 0.0 0.0) (11 90.0 0.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 -11.0 0.0) (11 90.0 -11.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 -20.0 0.0) (11 90.0 -20.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 -35.0737 0.0) (11 90.0 -35.0737 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 -50.1872 0.0) (11 90.0 -50.1872 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 0.0 0.0) (11 0.0 -50.1872 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 30.0 -11.0 0.0) (11 30.0 -50.1872 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 60.0 -11.0 0.0) (11 60.0 -50.1872 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 90.0 0.0 0.0) (11 90.0 -50.1872 0.0))
+  ((1000 . "LINE") (62 . 8) (60 . 1) (370 . 0) (10 0.0 0.0 0.0) (11 0.0 0.0 0.0))
+---- looks
+colour OBJECT
+(vla-put-colorindex tb-col 1) => nil
+(vla-setcellcontentcolor ta 1 0 tb-col) => nil
+(vla-get-colorindex (vla-getcellcontentcolor ta 1 0)) => 1
+(vla-get-colorindex (vla-getcellcontentcolor ta 1 1)) => 0
+(vla-setcellbackgroundcolor ta 1 1 tb-col) => nil
+(vla-get-colorindex (vla-getcellbackgroundcolor ta 1 1)) => 1
+(vla-getcellbackgroundcolornone ta 1 1) => :vlax-false
+(vla-setcellbackgroundcolornone ta 1 1 :vlax-true) => nil
+(vla-setcellbackgroundcolor ta 2 0 tb-col) => nil
+(vla-setcellgridcolor ta 2 1 acbottommask tb-col) => nil
+(vla-get-colorindex (vla-getcellgridcolor ta 2 1 acbottommask)) => 1
+(vla-setcellgridlineweight ta 2 1 actopmask aclnwt050) => nil
+(vla-getcellgridlineweight ta 2 1 actopmask) => 50
+(vla-setcellgridvisibility ta 2 2 acrightmask :vlax-false) => nil
+(vla-getcellgridvisibility ta 2 2 acrightmask) => :vlax-false
+(vla-setcelltextstyle ta 2 0 "Standard") => nil
+(vla-setcelltextstyle ta 2 0 "NOSUCH") => ERR
+(vla-setcellalignment ta 2 0 99) => ERR
+(vla-setcelltextheight ta 2 0 0.0) => ERR
+(vla-setgridcolor ta achorzinside acdatarow tb-col) => nil
+(vla-setgridvisibility ta acvertinside acdatarow :vlax-false) => nil
+(vla-setbackgroundcolor ta actitlerow tb-col) => nil
+(vla-setcontentcolor ta acheaderrow tb-col) => nil
+(vla-settextstyle ta acdatarow "Standard") => nil
+looks groups
+  -1: (280 . 0) (342 . "TABLESTYLE") (343 . "BLOCK_RECORD") (11 1.0 0.0 0.0) (90 . 22) (91 . 4) (92 . 3) (93 . 2368) (94 . 8192) (95 . 0) (96 . 65536) (63 . 1) (64 . 1) (65 . 1) (288 . 1) (283 . 0) (141 . 11.0) (141 . 9.0) (141 . 9.0) (141 . 9.0) (142 . 30.0) (142 . 30.0) (142 . 30.0)
+  0: (175 . 3) (91 . 262150) (63 . 1) (283 . 0) (1 . "Parts") (302 . "Parts")
+  1: (173 . 1) (91 . 6) (63 . 1) (283 . 0)
+  2: (173 . 1) (91 . 6) (63 . 1) (283 . 0)
+  3: (91 . 262152) (64 . 1) (1 . "No") (302 . "No")
+  4: (91 . 8) (64 . 1)
+  5: (91 . 8) (64 . 1)
+  6: (91 . 6) (63 . 1) (283 . 0)
+  7: (172 . 1) (91 . 279616) (279 . 50) (69 . 0) (1 . "abc") (302 . "abc")
+  8: (172 . 2) (91 . 34944) (275 . -2) (285 . 1) (65 . 0)
+  10: (172 . 1) (91 . 17472) (279 . -2) (69 . 1)
+  11:
+looks block "*T2"
+  ((1000 . "SOLID") (62 . 1) (10 0.0 0.0 0.0) (11 0.0 -11.0 0.0) (12 90.0 0.0 0.0) (13 90.0 -11.0 0.0) (39 . 0.0))
+  ((1000 . "SOLID") (62 . 1) (10 0.0 -20.0 0.0) (11 0.0 -29.0 0.0) (12 30.0 -20.0 0.0) (13 30.0 -29.0 0.0) (39 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 -5.5 0.0) (40 . 6.0) (41 . 87.0) (71 . 5) (1 . "Parts") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 1) (10 15.0 -15.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 5) (1 . "No") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 -21.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 2) (1 . "abc") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 0.0 0.0) (11 90.0 0.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 -11.0 0.0) (11 90.0 -11.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 -20.0 0.0) (11 30.0 -20.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . 50) (10 30.0 -20.0 0.0) (11 60.0 -20.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 60.0 -20.0 0.0) (11 90.0 -20.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 -29.0 0.0) (11 30.0 -29.0 0.0))
+  ((1000 . "LINE") (62 . 1) (6 . "ByBlock") (370 . -2) (10 30.0 -29.0 0.0) (11 60.0 -29.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 60.0 -29.0 0.0) (11 90.0 -29.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 -38.0 0.0) (11 90.0 -38.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 0.0 0.0) (11 0.0 -38.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 30.0 -11.0 0.0) (11 30.0 -38.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 60.0 -11.0 0.0) (11 60.0 -38.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 90.0 0.0 0.0) (11 90.0 -20.0 0.0))
+  ((1000 . "LINE") (62 . 8) (6 . "ByBlock") (370 . 0) (10 90.0 -20.0 0.0) (11 90.0 -29.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 90.0 -29.0 0.0) (11 90.0 -38.0 0.0))
+  ((1000 . "LINE") (62 . 8) (60 . 1) (370 . 0) (10 0.0 0.0 0.0) (11 0.0 0.0 0.0))
+---- alignments
+alignments groups
+  -1: (280 . 0) (342 . "TABLESTYLE") (343 . "BLOCK_RECORD") (11 1.0 0.0 0.0) (90 . 22) (91 . 4) (92 . 3) (93 . 0) (94 . 0) (95 . 0) (96 . 0) (141 . 11.0) (141 . 9.0) (141 . 20.0) (141 . 9.0) (142 . 30.0) (142 . 30.0) (142 . 30.0)
+  0: (175 . 3) (91 . 262144) (1 . "Parts") (302 . "Parts")
+  1: (173 . 1)
+  2: (173 . 1)
+  3: (91 . 262145) (170 . 1) (1 . "1") (302 . "1")
+  4: (91 . 262145) (170 . 2) (1 . "2") (302 . "2")
+  5: (91 . 262145) (170 . 3) (1 . "3") (302 . "3")
+  6: (91 . 262145) (170 . 4) (1 . "4") (302 . "4")
+  7: (91 . 262145) (170 . 5) (1 . "5") (302 . "5")
+  8: (91 . 262145) (170 . 6) (1 . "6") (302 . "6")
+  9: (91 . 262145) (170 . 7) (1 . "7") (302 . "7")
+  10: (91 . 262145) (170 . 8) (1 . "8") (302 . "8")
+  11: (91 . 262145) (170 . 9) (1 . "9") (302 . "9")
+alignments block "*T3"
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 -5.5 0.0) (40 . 6.0) (41 . 87.0) (71 . 5) (1 . "Parts") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 1.5 -12.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 1) (1 . "1") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 -12.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 2) (1 . "2") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 88.5 -12.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 3) (1 . "3") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 1.5 -30.0 0.0) (40 . 4.5) (41 . 27.0) (71 . 4) (1 . "4") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 -30.0 0.0) (40 . 4.5) (41 . 27.0) (71 . 5) (1 . "5") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 88.5 -30.0 0.0) (40 . 4.5) (41 . 27.0) (71 . 6) (1 . "6") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 1.5 -47.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 7) (1 . "7") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 -47.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 8) (1 . "8") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 88.5 -47.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 9) (1 . "9") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 0.0 0.0) (11 90.0 0.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 -11.0 0.0) (11 90.0 -11.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 -20.0 0.0) (11 90.0 -20.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 -40.0 0.0) (11 90.0 -40.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 -49.0 0.0) (11 90.0 -49.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 0.0 0.0) (11 0.0 -49.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 30.0 -11.0 0.0) (11 30.0 -49.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 60.0 -11.0 0.0) (11 60.0 -49.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 90.0 0.0 0.0) (11 90.0 -49.0 0.0))
+  ((1000 . "LINE") (62 . 8) (60 . 1) (370 . 0) (10 0.0 0.0 0.0) (11 0.0 0.0 0.0))
+---- title
+(vla-put-titlesuppressed ta :vlax-true) => nil
+(vla-get-rows ta) => 4
+(vla-gettext ta 0 0) => "Parts"
+(vla-getrowtype ta 0) => 4
+(vla-getrowtype ta 1) => 1
+(vla-ismergedcell ta 0 0 'a 'b 'c 'd) => :vlax-true
+(vla-getcelltextheight ta 0 0) => 4.5
+(vla-getrowheight ta 0) => 11.0
+(vla-unmergecells ta 0 0 0 2) => nil
+(vla-put-headersuppressed ta :vlax-true) => nil
+(vla-getrowtype ta 0) => 1
+(vla-getcellalignment ta 0 0) => 2
+(vla-put-titlesuppressed ta :vlax-false) => nil
+(vla-getrowtype ta 0) => 2
+(vla-getrowtype ta 1) => 1
+(vla-deleterows ta 0 1) => nil
+(vla-get-rows ta) => 3
+(vla-gettext ta 0 0) => "No"
+(vla-getrowtype ta 0) => 1
+(vla-get-titlesuppressed ta) => :vlax-true
+(vla-insertrows ta 0 12.0 1) => nil
+(vla-getrowheight ta 0) => 12.0
+(vla-getrowtype ta 0) => 1
+(vla-getrowtype ta 1) => 1
+(vla-insertrowsandinherit ta 2 1 1) => nil
+(vla-get-rows ta) => 5
+(vla-insertcolumnsandinherit ta 1 0 1) => nil
+(vla-get-columns ta) => 4
+(vla-getcolumnwidth ta 1) => 30.0
+(vla-insertrows ta 99 5.0 1) => nil
+(vla-deleterows ta 99 1) => ERR
+(vla-deletecolumns ta 0 9) => nil
+(vla-get-columns ta) => 0
+title groups
+  -1: (280 . 0) (342 . "TABLESTYLE") (343 . "BLOCK_RECORD") (11 1.0 0.0 0.0) (90 . 22) (91 . 6) (92 . 0) (93 . 3) (94 . 0) (95 . 0) (96 . 0) (280 . 1) (281 . 1) (141 . 12.0) (141 . 9.0) (141 . 9.0) (141 . 9.0) (141 . 9.0) (141 . 9.0)
+---- upward
+(vla-put-flowdirection ta actablebottomtotop) => nil
+(vla-get-insertionpoint ta) => V8197:(900.0 12.0 0.0)
+(vla-getcellextents ta 0 0 :vlax-true) => V8197:(900.0 23.0 0.0 990.0 23.0 0.0 900.0 12.0 0.0 990.0 12.0 0.0)
+(vla-getcellextents ta 3 0 :vlax-true) => V8197:(900.0 50.0 0.0 930.0 50.0 0.0 900.0 41.0 0.0 930.0 41.0 0.0)
+upward groups
+  -1: (280 . 0) (342 . "TABLESTYLE") (343 . "BLOCK_RECORD") (11 1.0 0.0 0.0) (90 . 6) (91 . 4) (92 . 3) (93 . 4) (94 . 0) (95 . 0) (96 . 0) (70 . 1) (141 . 11.0) (141 . 9.0) (141 . 9.0) (141 . 9.0) (142 . 30.0) (142 . 30.0) (142 . 30.0)
+  0: (175 . 3) (91 . 262144) (1 . "Parts") (302 . "Parts")
+  1: (173 . 1)
+  2: (173 . 1)
+  3: (91 . 262144) (1 . "No") (302 . "No")
+  7: (91 . 262144) (1 . "abc") (302 . "abc")
+  11:
+upward block "*T5"
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 5.5 0.0) (40 . 6.0) (41 . 87.0) (71 . 5) (1 . "Parts") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 15.0 15.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 5) (1 . "No") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 27.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 2) (1 . "abc") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (50 . 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 0.0 0.0) (11 90.0 0.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 11.0 0.0) (11 90.0 11.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 20.0 0.0) (11 90.0 20.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 29.0 0.0) (11 90.0 29.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 38.0 0.0) (11 90.0 38.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 0.0 0.0 0.0) (11 0.0 38.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 30.0 11.0 0.0) (11 30.0 38.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 60.0 11.0 0.0) (11 60.0 38.0 0.0))
+  ((1000 . "LINE") (62 . 0) (6 . "ByBlock") (370 . -2) (10 90.0 0.0 0.0) (11 90.0 38.0 0.0))
+  ((1000 . "LINE") (62 . 8) (60 . 1) (370 . 0) (10 0.0 0.0 0.0) (11 0.0 0.0 0.0))
+---- sizes
+(vla-setrowheight ta 2 20.0) => nil
+(vla-settext ta 2 0 "a a a a a a a a a a a a a a") => nil
+(vla-getrowheight ta 2) => 22.5737
+(vla-settext ta 2 0 "") => nil
+(vla-getrowheight ta 2) => 22.5737
+(vla-setcolumnwidth ta 0 1.0) => nil
+(vla-getcolumnwidth ta 0) => 7.5
+(vla-setcolumnwidth ta 9 1.0) => ERR
+(vla-put-columnwidth ta 25.0) => nil
+(vla-get-width ta) => 75.0
+(vla-put-rowheight ta 14.0) => nil
+(vla-get-height ta) => 56.0
+(vla-put-width ta 5.0) => nil
+(vla-get-width ta) => 22.5
+(vla-put-height ta 5.0) => nil
+(vla-get-height ta) => 57.6473
+(vla-put-rows ta 6) => nil
+(vla-get-rows ta) => 6
+(vla-put-columns ta 4) => nil
+(vla-get-columns ta) => 4
+(vla-put-stylename ta "NOSUCH") => ERR
+(vla-put-direction ta (vlax-3d-point 0.0 2.0 0.0)) => nil
+(vla-get-direction ta) => V8197:(0.0 1.0 0.0)
+(vla-scaleentity ta (vlax-3d-point 1100.0 50.0 0.0) 2.0) => nil
+(vla-get-height ta) => 151.295
+(vla-getcelltextheight ta 1 0) => 9.0
+(vla-get-horzcellmargin ta) => 3.0
+sizes groups
+  -1: (280 . 0) (342 . "TABLESTYLE") (343 . "BLOCK_RECORD") (11 0.0 1.0 0.0) (90 . 22) (91 . 6) (92 . 4) (93 . 7340056) (94 . 0) (95 . 0) (96 . 0) (40 . 3.0) (41 . 3.0) (140 . 9.0) (140 . 12.0) (140 . 9.0) (141 . 22.0) (141 . 30.1473) (141 . 45.1473) (141 . 18.0) (141 . 18.0) (141 . 18.0) (142 . 15.0) (142 . 15.0) (142 . 15.0) (142 . 15.0)
+  0: (175 . 4) (91 . 262176) (140 . 12.0) (1 . "Parts") (302 . "Parts")
+  1: (173 . 1) (91 . 32) (140 . 12.0)
+  2: (173 . 1) (91 . 32) (140 . 12.0)
+  3: (173 . 1) (91 . 32) (140 . 12.0)
+  4: (91 . 262176) (140 . 9.0) (1 . "No") (302 . "No")
+  5: (91 . 32) (140 . 9.0)
+  6: (91 . 32) (140 . 9.0)
+  7: (91 . 32) (140 . 9.0)
+  8: (91 . 32) (140 . 9.0)
+  9: (91 . 262176) (140 . 9.0) (1 . "abc") (302 . "abc")
+  10: (91 . 32) (140 . 9.0)
+  11: (91 . 32) (140 . 9.0)
+  12: (91 . 32) (140 . 9.0)
+  13: (91 . 32) (140 . 9.0)
+  14: (91 . 32) (140 . 9.0)
+  15: (91 . 32) (140 . 9.0)
+  16: (91 . 32) (140 . 9.0)
+  17: (91 . 32) (140 . 9.0)
+  18: (91 . 32) (140 . 9.0)
+  19: (91 . 32) (140 . 9.0)
+  20: (91 . 32) (140 . 9.0)
+  21: (91 . 32) (140 . 9.0)
+  22: (91 . 32) (140 . 9.0)
+  23: (91 . 32) (140 . 9.0)
+---- other ways
+(setq tc (vla-copy ta)) => AcDbTable
+(cdr (assoc 2 (entget (vlax-vla-object->ename tc)))) => "*T8"
+(vla-settext tc 0 0 "copy") => nil
+(vla-gettext ta 0 0) => "Parts"
+(setq m (entmod (subst '(1 . "Changed") '(1 . "Parts") (subst '(302 . "Changed") '(302 . "Parts") (entget te))))) => ((-1 . "ACAD_TABLE") (0 . "ACAD_TABLE") (330 . "BLOCK_RECORD") (5 . "331") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "*T7") (10 1300.0 50.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0) (100 . "AcDbTable") (280 . 0) (342 . "TABLESTYLE") (343 . "BLOCK_RECORD") (11 1.0 0.0 0.0) (90 . 22) (91 . 4) (92 . 3) (93 . 0) (94 . 0) (95 . 0) (96 . 0) (141 . 11.0) (141 . 9.0) (141 . 9.0) (141 . 9.0) (142 . 30.0) (142 . 30.0) (142 . 30.0) (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 3) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "Changed") (94 . 0) (300 . "") (302 . "Changed") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 1) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 7) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 1) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 7) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "No") (94 . 0) (300 . "") (302 . "No") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 7) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 7) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 7) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "abc") (94 . 0) (300 . "") (302 . "abc") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 7) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 7) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 7) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 7) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END"))
+(vla-gettext ta 0 0) => "Changed"
+(entupd te) => "ACAD_TABLE"
+(vla-recomputetableblock ta :vlax-true) => nil
+(type (entmakex (vl-remove-if '(lambda (g) (member (car g) '(-1 5 330))) (entget te)))) => ENAME
+(vla-gettext (vlax-ename->vla-object (entlast)) 1 0) => "No"
+(cdr (assoc 2 (entget (entlast)))) => "*T7"
+(length (vlax-invoke ta 'Explode)) => ERR
+(cdr (assoc 0 (entget (entlast)))) => "ACAD_TABLE"
+(vla-delete tc) => nil
+(vla-get-name (vla-item (vla-get-blocks tb-doc) (cdr (assoc 2 (entget te))))) => "*T7"
+(progn (command "_.EXPLODE" te "") (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (command)) (cdr (assoc 0 (entget (entlast))))) => "LINE"
+(entget te) => nil
+(sslength (ssget "_X" '((0 . "ACAD_TABLE")))) => 7
+---- style
+ts => AcDbTableStyle
+(vla-get-name ts) => "Standard"
+(vla-get-description ts) => "Standard"
+(vla-get-flowdirection ts) => 0
+(vla-get-horzcellmargin ts) => 1.5
+(vla-get-vertcellmargin ts) => 1.5
+(vla-get-titlesuppressed ts) => :vlax-false
+(vla-get-headersuppressed ts) => :vlax-false
+(vla-gettextheight ts acdatarow) => 4.5
+(vla-gettextheight ts actitlerow) => 6.0
+(vla-gettextstyle ts acdatarow) => "Standard"
+(vla-getalignment ts actitlerow) => 5
+(vla-getbackgroundcolornone ts actitlerow) => :vlax-true
+(setq tn (vla-addobject (vla-item (vla-get-dictionaries tb-doc) "ACAD_TABLESTYLE") "MINE" "AcDbTableStyle")) => AcDbTableStyle
+(vla-settextheight tn acdatarow 2.0) => nil
+(vla-settextheight tn (+ actitlerow acheaderrow) 3.0) => nil
+(vla-gettextheight tn acdatarow) => 2.0
+(vla-gettextheight tn acheaderrow) => 3.0
+(vla-setalignment tn acdatarow acmiddleleft) => nil
+(vla-put-horzcellmargin tn 0.5) => nil
+(vla-put-vertcellmargin tn 0.5) => nil
+(vla-put-titlesuppressed tn :vlax-true) => nil
+(tb-new 1500.0) => "ACAD_TABLE"
+(vla-put-stylename ta "MINE") => nil
+(vla-get-stylename ta) => "MINE"
+(vla-getcelltextheight ta 2 0) => 2.0
+(vla-getcellalignment ta 2 0) => 4
+(vla-get-titlesuppressed ta) => :vlax-false
+(vla-getrowheight ta 2) => 9.0
+(vla-setrowheight ta 2 1.0) => nil
+(vla-getrowheight ta 2) => 3.66667
+(vla-getrowheight ta 0) => 11.0
+style groups
+  -1: (280 . 0) (342 . "TABLESTYLE") (343 . "BLOCK_RECORD") (11 1.0 0.0 0.0) (90 . 22) (91 . 4) (92 . 3) (93 . 1) (94 . 0) (95 . 0) (96 . 0) (280 . 0) (141 . 11.0) (141 . 9.0) (141 . 3.66667) (141 . 9.0) (142 . 30.0) (142 . 30.0) (142 . 30.0)
+  0: (175 . 3) (91 . 262144) (1 . "Parts") (302 . "Parts")
+  1: (173 . 1)
+  2: (173 . 1)
+  3: (91 . 262144) (1 . "No") (302 . "No")
+  7: (91 . 262144) (1 . "abc") (302 . "abc")
+  11:
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

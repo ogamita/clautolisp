@@ -1,0 +1,29 @@
+; table-command-1.scr: -TABLE, the prompts and the options.
+; Run on 2026-12-26 in the core console of AutoCAD 2022, each case in a new drawing, with (setq okw-result-file "DIR/results.txt")
+; put before it. AutoCAD keeps the columns, the rows, the width and the height in the profile: the last cases put them back
+; (2, 2, 63.5 and 1 line there). Results in DIR/results.txt: -TABLE asks for nothing after the point.
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(defun say (s / f) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun sho (n / e d) (setq e (entlast) d (if e (entget e))) (say (strcat n " " (vl-prin1-to-string (list (getvar "CMDACTIVE") (if (= "ACAD_TABLE" (cdr (assoc 0 d))) (vl-remove-if-not (function (lambda (g) (member (car g) (list 0 10 91 92 141 142 1 8)))) d) (cdr (assoc 0 d))))))))
+; case qa
+(progn (command "_.-TABLE") (foreach k (list 3 2 (list 10.0 100.0) "" "" "" "" "") (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "qa"))
+; case qb
+(progn (command "_.-TABLE") (foreach k (list "" "" (list 10.0 100.0) "" "") (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "qb"))
+; case qc
+(progn (command "_.-TABLE") (foreach k (list 4 3 "_W" 100.0 "_H" 60.0 (list 10.0 100.0) "" "") (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "qc"))
+; case qd
+(progn (command "_.-TABLE") (foreach k (list "_A" "_A" (list 10.0 100.0) (list 110.0 40.0) "" "") (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "qd"))
+; case qe
+(progn (command "_.-TABLE") (foreach k (list 3 "_A" (list 10.0 100.0) (list 110.0 40.0) "" "") (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "qe"))
+; case qf
+(progn (command "_.-TABLE") (foreach k (list "_S" "" "" "" "") (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "qf"))
+; case qg
+(progn (command "_.-TABLE") (foreach k (list 2 2 "_S" "Standard" (list 10.0 100.0) "" "") (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "qg"))
+; case qh
+(progn (command "_.-TABLE") (foreach k (list 2 2 (list 10.0 100.0) "abc" "def" "" "") (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "qh"))
+; case restore
+(progn (command "_.-TABLE") (foreach k (list 2 2 "_H" 1 "_W" 63.5 (list 10.0 100.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "rx"))
+(command)
+_.QUIT
+_Y

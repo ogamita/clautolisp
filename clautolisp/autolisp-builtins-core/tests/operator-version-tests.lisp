@@ -12,10 +12,10 @@
     (unwind-protect
          (progn
            (clautolisp.autolisp-runtime:set-runtime-session-dialect
-            session (clautolisp.autolisp-reader:find-autolisp-dialect spelling))
+            session (%test-dialect spelling))
            (funcall thunk))
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
-       session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
+       session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))))
 
 (defun %version-notice (spelling text)
   "What evaluating TEXT under dialect SPELLING writes to *ERROR-OUTPUT*."

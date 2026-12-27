@@ -1,0 +1,375 @@
+Redirect stdout (file: C:\msys64\home\USER\clal-cp-li4\accc237442).
+AcCoreConsole: StdOutConsoleMode: processed-output: disabled,auto
+AutoCAD Core Engine Console - Copyright 2021 Autodesk, Inc.  All rights reserved. (S.203.0.0)
+
+Execution Path:
+C:\Program Files\Autodesk\AutoCAD 2022\accoreconsole.exe
+Current Directory: C:\msys64\home\USER\clal-cp-li4
+
+Version Number: S.203.0.0 (UNICODE)
+LogFilePath has been set to the working folder.
+CoreHeartBeat
+Régénération du modèle.
+
+**** Variable système modifiée ****
+2 des variables système gérées ont été modifiées par rapport à la valeur préférée. Utilisez la commande MONITEURVARSYS pour afficher les modifications.
+
+
+Utilitaires de menu AutoCAD chargés.
+Commande:
+Commande:
+
+Commande:
+Commande: (setq okw-result-file "C:/msys64/home/USER/clal-cp-li4/results.txt")
+"C:/msys64/home/USER/clal-cp-li4/results.txt"
+
+Commande: (setvar "CMDECHO" 0)
+0
+
+Commande: (setvar "QAFLAGS" 2)
+2
+
+Commande: (setvar "MEASUREMENT" 1)
+1
+
+Commande: (setvar "TEXTSIZE" 2.5)
+2.5
+
+Commande: (defun mk (l) (entmake (mapcar (function (lambda (g) g)) l)) (entlast))
+MK
+
+Commande: (defun li (n) (princ (strcat "\n@@@ " n "\n")) (command "_.LIST" (entlast) "") (princ "\n@@@ end\n") (princ))
+LI
+
+Commande: (defun eg (n) (prompt (strcat "\n@@@ " n "\n")) (foreach g (entget (entlast) (quote ("*"))) (if (not (member (car g) (quote (-1 0 5 330 100 102 360 410 67 8)))) (progn (prin1 g) (princ "\n")))) (prompt "\n@@@ end\n") (princ))
+EG
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 3) (73 . 0) (40 . 2.5) (1 . "Hello")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 3) (73 . 0) (40 . 2.5) (1 . "Hello"))
+
+Commande: (eg "al")
+
+@@@ al
+(10 1.0 2.0 0.0)
+(40 . 1.54278)
+(1 . "Hello")
+(50 . 0.785398)
+(41 . 1.0)
+(51 . 0.0)
+(7 . "Standard")
+(71 . 0)
+(72 . 3)
+(11 5.0 6.0 0.0)
+(210 0.0 0.0 1.0)
+(73 . 0)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 5) (73 . 0) (40 . 2.5) (1 . "H")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 5) (73 . 0) (40 . 2.5) (1 . "H"))
+
+Commande: (eg "fit")
+
+@@@ fit
+(10 1.0 2.0 0.0)
+(40 . 2.5)
+(1 . "H")
+(50 . 0.785398)
+(41 . 3.39411)
+(51 . 0.0)
+(7 . "Standard")
+(71 . 0)
+(72 . 5)
+(11 5.0 6.0 0.0)
+(210 0.0 0.0 1.0)
+(73 . 0)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 21.0 2.0 0.0) (72 . 3) (73 . 0) (40 . 2.5) (41 . 0.8) (1 . "Hello 1")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 21.0 2.0 0.0) (72 . 3) (73 . 0) (40 . 2.5) (41 . 0.8) (1 . "Hello 1"))
+
+Commande: (eg "al2")
+
+@@@ al2
+(10 1.0 2.0 0.0)
+(40 . 4.6875)
+(1 . "Hello 1")
+(50 . 0.0)
+(41 . 0.8)
+(51 . 0.0)
+(7 . "Standard")
+(71 . 0)
+(72 . 3)
+(11 21.0 2.0 0.0)
+(210 0.0 0.0 1.0)
+(73 . 0)
+
+@@@ end
+
+Commande: (entmake '((0 . "CIRCLE") (10 1.0 2.0 0.0) (40 . 14.0)))
+((0 . "CIRCLE") (10 1.0 2.0 0.0) (40 . 14.0))
+
+Commande: (setq ci (entlast))
+<Nom d'entité: 1f02659e070>
+
+Commande: (command "_.DIMRADIUS" (list ci '(15.0 2.0 0.0)) "_non" "10,10")
+nil
+
+Commande: (eg "dimrad")
+
+@@@ dimrad
+(280 . 0)
+(2 . "*D1")
+(10 1.0 2.0 0.0)
+(11 9.19 10.0 0.0)
+(12 0.0 0.0 0.0)
+(70 . 164)
+(1 . "")
+(71 . 5)
+(72 . 1)
+(41 . 1.0)
+(42 . 14.0)
+(73 . 0)
+(74 . 0)
+(75 . 0)
+(52 . 0.0)
+(53 . 0.0)
+(54 . 0.0)
+(51 . 0.0)
+(210 0.0 0.0 1.0)
+(3 . "Standard")
+(13 0.0 0.0 0.0)
+(14 0.0 0.0 0.0)
+(15 11.4637 11.3011 0.0)
+(16 0.0 0.0 0.0)
+(40 . 0.0)
+(50 . 0.0)
+(-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 288) (1070 . 1) (1002 . "}")) ("ACAD_DSTYLE_DIMRADIAL_EXTENSION" (1070 . 387) (1070 . 1) (1070 . 388) (1040 . 0.0) (1070 . 390) (1040 . 0.0)))
+
+@@@ end
+
+Commande: (command "_.DIMDIAMETER" (list ci '(15.0 2.0 0.0)) "_non" "10,10")
+nil
+
+Commande: (eg "dimdia")
+
+@@@ dimdia
+(280 . 0)
+(2 . "*D2")
+(10 -9.46373 -7.30109 0.0)
+(11 9.16 10.0 0.0)
+(12 0.0 0.0 0.0)
+(70 . 163)
+(1 . "")
+(71 . 5)
+(72 . 1)
+(41 . 1.0)
+(42 . 28.0)
+(73 . 0)
+(74 . 0)
+(75 . 0)
+(52 . 0.0)
+(53 . 0.0)
+(54 . 0.0)
+(51 . 0.0)
+(210 0.0 0.0 1.0)
+(3 . "Standard")
+(13 0.0 0.0 0.0)
+(14 0.0 0.0 0.0)
+(15 11.4637 11.3011 0.0)
+(16 0.0 0.0 0.0)
+(40 . 0.0)
+(50 . 0.0)
+(-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 288) (1070 . 1) (1002 . "}")) ("ACAD_DSTYLE_DIMRADIAL_EXTENSION" (1070 . 387) (1070 . 1) (1070 . 388) (1040 . 0.0) (1070 . 390) (1040 . 0.0)))
+
+@@@ end
+
+Commande: (command "_.DIMRADIUS" (list ci '(15.0 2.0 0.0)) "_non" "30,30")
+nil
+
+Commande: (eg "dimrad2")
+
+@@@ dimrad2
+(280 . 0)
+(2 . "*D3")
+(10 1.0 2.0 0.0)
+(11 30.81 30.0 0.0)
+(12 0.0 0.0 0.0)
+(70 . 164)
+(1 . "")
+(71 . 5)
+(72 . 1)
+(41 . 1.0)
+(42 . 14.0)
+(73 . 0)
+(74 . 0)
+(75 . 0)
+(52 . 0.0)
+(53 . 0.0)
+(54 . 0.0)
+(51 . 0.0)
+(210 0.0 0.0 1.0)
+(3 . "Standard")
+(13 0.0 0.0 0.0)
+(14 0.0 0.0 0.0)
+(15 11.0716 11.7243 0.0)
+(16 0.0 0.0 0.0)
+(40 . 0.0)
+(50 . 0.0)
+(-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 288) (1070 . 1) (1002 . "}")) ("ACAD_DSTYLE_DIMRADIAL_EXTENSION" (1070 . 387) (1070 . 1) (1070 . 388) (1040 . 0.0) (1070 . 390) (1040 . 0.0)))
+
+@@@ end
+
+Commande: (command "_.DIMORDINATE" "_non" "3,4" "_non" "5,14")
+nil
+
+Commande: (eg "dimord")
+
+@@@ dimord
+(280 . 0)
+(2 . "*D4")
+(10 0.0 0.0 0.0)
+(11 5.0 14.48 0.0)
+(12 0.0 0.0 0.0)
+(70 . 102)
+(1 . "")
+(71 . 5)
+(72 . 1)
+(41 . 1.0)
+(42 . 3.0)
+(73 . 0)
+(74 . 0)
+(75 . 0)
+(52 . 0.0)
+(53 . 0.0)
+(54 . 0.0)
+(51 . 0.0)
+(210 0.0 0.0 1.0)
+(3 . "Standard")
+(13 3.0 4.0 0.0)
+(14 5.0 14.0 0.0)
+(15 0.0 0.0 0.0)
+(16 0.0 0.0 0.0)
+(40 . 0.0)
+(50 . 0.0)
+
+@@@ end
+
+Commande: (command "_.LEADER" "_non" "0,0" "_non" "10,5" "" "note" "")
+nil
+
+Commande: (command "_.ERASE" (entlast) "")
+nil
+
+Commande: (eg "leader")
+
+@@@ leader
+(3 . "Standard")
+(71 . 1)
+(72 . 0)
+(73 . 3)
+(74 . 0)
+(75 . 0)
+(40 . 0.0)
+(41 . 0.0)
+(76 . 2)
+(10 0.0 0.0 0.0)
+(10 10.0 5.0 0.0)
+(340 . <Nom d'entité: 0>)
+(211 1.0 0.0 0.0)
+(210 0.0 0.0 1.0)
+(212 0.0 0.0 0.0)
+(213 0.0 0.0 0.0)
+
+@@@ end
+
+Commande: (command "_.LIST" (entlast) "")
+CoreHeartBeat
+
+                  LEADER    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 13f
+associative: non
+Normal:               X=   0.0000  Y=   0.0000  Z=   1.0000
+Direction horizontale: X=   1.0000  Y=   0.0000  Z=   0.0000
+Sommet:        X=   0.0000  Y=   0.0000  Z=   0.0000
+Sommet:        X=  10.0000  Y=   5.0000  Z=   0.0000
+Attache de ligne de repère: Inactif
+Flèche:    Actif
+Type de chemin: Droit
+Style de cote: "Standard"
+        Annotatif: Non
+nil
+
+Commande: (command "_.LEADER" "_non" "0,0" "_non" "10,5" "" "" "_N")
+nil
+
+Commande: (eg "leader0")
+
+@@@ leader0
+(3 . "Standard")
+(71 . 1)
+(72 . 0)
+(73 . 3)
+(74 . 1)
+(75 . 0)
+(40 . 0.0)
+(41 . 0.0)
+(76 . 2)
+(10 0.0 0.0 0.0)
+(10 10.0 5.0 0.0)
+(340 . <Nom d'entité: 0>)
+(211 1.0 0.0 0.0)
+(210 0.0 0.0 1.0)
+(212 0.0 0.0 0.0)
+(213 0.0 0.0 0.0)
+
+@@@ end
+
+Commande: (command "_.LIST" (entlast) "")
+
+                  LEADER    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 141
+associative: non
+Normal:               X=   0.0000  Y=   0.0000  Z=   1.0000
+Direction horizontale: X=   1.0000  Y=   0.0000  Z=   0.0000
+Sommet:        X=   0.0000  Y=   0.0000  Z=   0.0000
+Sommet:        X=  10.0000  Y=   5.0000  Z=   0.0000
+Attache de ligne de repère: Inactif
+Flèche:    Actif
+Type de chemin: Droit
+Style de cote: "Standard"
+        Annotatif: Non
+nil
+
+Commande: (command "_.SPLINE" "_non" "0,0" "_non" "5,5" "_non" "10,0" "_non" "15,5" "")
+nil
+
+Spécifiez la tangente de départ: (eg "spl")
+
+@@@ spl
+(3 . "Standard")
+(71 . 1)
+(72 . 0)
+(73 . 3)
+(74 . 1)
+(75 . 0)
+(40 . 0.0)
+(41 . 0.0)
+(76 . 2)
+(10 0.0 0.0 0.0)
+(10 10.0 5.0 0.0)
+(340 . <Nom d'entité: 0>)
+(211 1.0 0.0 0.0)
+(210 0.0 0.0 1.0)
+(212 0.0 0.0 0.0)
+(213 0.0 0.0 0.0)
+
+@@@ end
+
+Spécifiez la tangente de départ: _.QUIT
+
+Point incorrect.
+

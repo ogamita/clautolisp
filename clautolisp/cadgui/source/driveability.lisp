@@ -24,6 +24,17 @@
 
 (in-package #:clautolisp.cadgui)
 
+(defmacro %drive-guarded (&body body)
+  "Run BODY as part of a headless self-drive, swallowing whatever a driven
+action raises -- any ERROR, and also an AutoLISP termination (QUIT / EXIT),
+which is a SERIOUS-CONDITION and so escapes IGNORE-ERRORS. The guard cares
+only that the action was DISPATCHED (reachable), not how these sample args
+make it end; coverage is recorded before the fn runs, so a terminating action
+still counts. Returns BODY's value on normal completion, NIL otherwise."
+  `(handler-case (progn ,@body)
+     (error () nil)
+     (clautolisp.autolisp-runtime:autolisp-termination () nil)))
+
 ;;; --- (b) the GUI binding registry: the enumerable set of GUI entry points ---
 
 (defvar *cadgui-gui-bindings* (make-hash-table :test 'equal)
@@ -478,7 +489,7 @@ result."
     (dolist (id (cadgui-list-actions))
       (multiple-value-bind (args present) (gethash id *cadgui-action-sample-args*)
         (when present
-          (ignore-errors (apply #'cadgui-invoke-action id args)))))
+          (%drive-guarded (apply #'cadgui-invoke-action id args)))))
     *cadgui-action-coverage*))
 
 (defun cadgui-drive-all-actions-through-workspace ()
@@ -500,7 +511,7 @@ action whose GUI-COMMAND renderer breaks shows up :workspace-untested."
                (when (action-gui-command a)
                  (multiple-value-bind (args present) (gethash id *cadgui-action-sample-args*)
                    (when (and present
-                              (ignore-errors
+                              (%drive-guarded
                                (apply #'cadgui-workspace-invoke-action ws doc id args) t))
                      (setf (gethash id cov) t)))))))
       (cadgui-workspace-shutdown ws))
@@ -516,7 +527,7 @@ field/arg mismatch against its action) is NOT recorded -- it shows :dialog-untes
   (let ((cov (make-hash-table :test 'eq)))
     (dolist (id (cadgui-list-dialogs))
       (multiple-value-bind (vals present) (gethash id *cadgui-dialog-sample-values*)
-        (when (and present (ignore-errors (cadgui-submit-dialog id vals) t))
+        (when (and present (%drive-guarded (cadgui-submit-dialog id vals) t))
           (setf (gethash id cov) t))))
     cov))
 

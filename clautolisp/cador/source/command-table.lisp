@@ -1,392 +1,121 @@
+;;;; command-table.lisp -- the command -TABLE.
+;;;;
+;;;; Measured 2026-12-26 in AutoCAD 2022 (probes/sunset/table-command-1.scr and -2.scr, in the core console) and in BricsCAD V25
+;;;; and V27 (probes/sunset/probe-table-command.lsp and -2.lsp). It asks for the columns, the rows, and a point, or two corners
+;;;; when one of the numbers is Auto. The title and the header come on top of the rows; for BricsCAD V25 they are among them,
+;;;; the dialects of BricsCAD do as V27.
+
 (in-package #:clautolisp.cador)
 
-;;;; ACAD_TABLE entities -- a headless foundation (deferred-acad-table-and-field).
-;;;;
-;;;; As the vendors do since 2007, a table is a block reference: the ACAD_TABLE
-;;;; entity carries the grid dimensions and the cell contents, and a backing
-;;;; anonymous block ("*U<n>") holds the grid LINEs and a TEXT per non-empty cell
-;;;; -- so the grid and text round-trip through DXF and render through the block
-;;;; path, reusing the existing machinery. The authoritative state lives on the
-;;;; entity; %TABLE-REGENERATE derives the block from it.
-;;;;
-;;;; SCOPE (this increment): headless creation (the TABLE command), the cell grid,
-;;;; cell text get/set, merged cells (CLAL-TABLEMERGE / CLAL-TABLEUNMERGE), and DXF
-;;;; round-trip. Deferred to the cadgui / vlax layers (deferred-acad-table-and-field):
-;;;; TABLESTYLE cell formatting (fonts, alignment, colours, borders), the vla table
-;;;; cell API, canvas rendering of the grid, and the entire FIELD / FIELDEVAL
-;;;; subsystem.
-;;;;
-;;;; Cells are stored on the entity under a clautolisp-reserved group 300 as a
-;;;; length-prefixed row-major encoding ("<len>:<text>" per cell) -- unambiguous
-;;;; for any text content and a plain string on disk; it is NOT the vendors'
-;;;; structured AcDbTable cell encoding (that faithful form is deferred). Merged cell
-;;;; ranges live on a clautolisp-reserved group 301 as "r1,c1,r2,c2;..." -- again a
-;;;; stand-in for the vendors' structured merge encoding.
+(defstruct (table-answers (:conc-name ta-))
+  "What -TABLE was told last. HEIGHT is in lines of text. A width of NIL is that of the product."
+  (columns 5) (rows nil) (width nil) (height 1))
 
-(defun %table-encode-cells (cells)
-  "Encode CELLS (a row-major list of strings) as \"<len>:<text>\"..., which
-round-trips as one DXF string and parses back unambiguously."
-  (with-output-to-string (s)
-    (dolist (c cells)
-      (let ((text (or c "")))
-        (format s "~D:~A" (length text) text)))))
+(defun %whole-answer (token)
+  (let ((number (%command-token-number token)))
+    (when (and number (= number (round number)) (plusp number)) (round number))))
 
-(defun %table-decode-cells (string n)
-  "Decode N row-major cell strings from STRING (the %TABLE-ENCODE-CELLS form).
-Missing / short data yields empty cells, so a truncated string never errors."
-  (let ((pos 0) (out '()) (len (length string)))
-    (dotimes (i n (nreverse out))
-      (declare (ignore i))
-      (let ((colon (and (< pos len) (position #\: string :start pos))))
-        (if (null colon)
-            (progn (push "" out) (setf pos len))
-            (let* ((clen (or (ignore-errors (parse-integer string :start pos :end colon)) 0))
-                   (start (1+ colon))
-                   (end (min len (+ start clen))))
-              (push (subseq string start end) out)
-              (setf pos end)))))))
+(defun %first-table-width (host)
+  "The width of the columns before any was given."
+  (let ((metric (eql 1 (%sysvar-value host "MEASUREMENT" 0))))
+    (cond ((%command-bricscad-p) (if metric 152.0d0 6.0d0)) (metric 63.5d0) (t 2.5d0))))
 
-(defun %table-group (data code default)
-  (let ((cell (assoc code data :test #'group-code-equal-p)))
-    (if cell (cdr cell) default)))
+(defun %table-layer-name (host)
+  "The layer of new tables, made when it is not there: TABLELAYER, or the current one."
+  (let ((name (%com-string (%sysvar-value host "TABLELAYER" "."))))
+    (if (or (null name) (member (string-trim "\"" name) '("" "." "use current") :test #'string-equal))
+        (%current-layer-name host)
+        (progn (%ensure-layer host name) name))))
 
-(defun %table-nrows (data) (truncate (%table-group data 91 0)))
-(defun %table-ncols (data) (truncate (%table-group data 92 0)))
-(defun %table-rowheight (data) (%num (%table-group data 141 10d0)))
-(defun %table-colwidth (data) (%num (%table-group data 142 40d0)))
-(defun %table-blockname (data) (%table-group data 2 nil))
-
-(defun %table-cells (data)
-  "The row-major cell strings of a table ENTITY's DATA."
-  (%table-decode-cells (or (%table-group data 300 "") "")
-                       (* (%table-nrows data) (%table-ncols data))))
-
-(defun %table-put-cells (entity cells)
-  "Store CELLS (row-major strings) back on ENTITY under group 300."
-  (let* ((data (entity-handle-data entity))
-         (encoded (%table-encode-cells cells))
-         (cell (assoc 300 data :test #'group-code-equal-p)))
-    (if cell
-        (setf (cdr cell) encoded)
-        (setf (entity-handle-data entity) (append data (list (cons 300 encoded)))))
-    cells))
-
-;;; --- merged cells -----------------------------------------------------------
-;;; A merge is a 0-based inclusive rectangle (R1 C1 R2 C2). The grid LINEs that
-;;; fall INSIDE a merged region are not drawn, so the merged cells read as one; the
-;;; merged cell's text is the top-left (anchor) cell's.
-
-(defun %table-encode-merges (merges)
-  "Encode MERGES (a list of (R1 C1 R2 C2)) as \"r1,c1,r2,c2;...\"."
-  (with-output-to-string (s)
-    (loop for m in merges for first = t then nil
-          do (unless first (write-char #\; s))
-             (format s "~D,~D,~D,~D" (first m) (second m) (third m) (fourth m)))))
-
-(defun %table-decode-merges (string)
-  "Decode the %TABLE-ENCODE-MERGES form back to a list of (R1 C1 R2 C2); malformed
-parts are dropped, so a truncated / empty string yields what it can without error."
-  (let ((out '()) (len (length (or string ""))) (pos 0))
-    (when (and (stringp string) (plusp len))
-      (loop while (< pos len) do
-        (let* ((semi (or (position #\; string :start pos) len))
-               (part (subseq string pos semi))
-               (plen (length part)) (ppos 0) (nums '()))
-          (dotimes (k 4)
-            (declare (ignore k))
-            (let* ((comma (or (position #\, part :start ppos) plen))
-                   (n (ignore-errors (parse-integer part :start ppos :end comma))))
-              (push n nums)
-              (setf ppos (min plen (1+ comma)))))
-          (setf nums (nreverse nums))
-          (when (and (= 4 (length nums)) (every #'integerp nums))
-            (push nums out))
-          (setf pos (1+ semi)))))
-    (nreverse out)))
-
-(defun %table-merges (data)
-  "The merged cell ranges (R1 C1 R2 C2) of a table ENTITY's DATA (group 301)."
-  (%table-decode-merges (or (%table-group data 301 "") "")))
-
-(defun %table-put-merges (entity merges)
-  "Store MERGES back on ENTITY under group 301 (removed when empty)."
-  (let* ((data (entity-handle-data entity))
-         (cell (assoc 301 data :test #'group-code-equal-p)))
-    (cond ((null merges)
-           (when cell (setf (entity-handle-data entity) (remove cell data))))
-          (cell (setf (cdr cell) (%table-encode-merges merges)))
-          (t (setf (entity-handle-data entity)
-                   (append data (list (cons 301 (%table-encode-merges merges)))))))
-    merges))
-
-(defun %cell-covering-merge (r c merges)
-  "The merge (R1 C1 R2 C2) covering the 0-based cell (R C), or NIL."
-  (find-if (lambda (m) (destructuring-bind (r1 c1 r2 c2) m
-                         (and (<= r1 r r2) (<= c1 c c2))))
-           merges))
-
-(defun %h-edge-interior-p (i c merges)
-  "True when the horizontal grid edge at row-boundary I, over cell column C, is
-interior to a merged region (a boundary strictly between two merged rows, within the
-merge's columns), so it must not be drawn."
-  (some (lambda (m) (destructuring-bind (r1 c1 r2 c2) m
-                      (and (< r1 i) (<= i r2) (<= c1 c) (<= c c2))))
-        merges))
-
-(defun %v-edge-interior-p (j r merges)
-  "True when the vertical grid edge at column-boundary J, over cell row R, is interior
-to a merged region, so it must not be drawn."
-  (some (lambda (m) (destructuring-bind (r1 c1 r2 c2) m
-                      (and (< c1 j) (<= j c2) (<= r1 r) (<= r r2))))
-        merges))
-
-(defun %table-emit-hruns (drawing blk layer merges i ncols cw y)
-  "Emit boundary I's horizontal grid as maximal runs, skipping columns whose edge is
-interior to a merge. With no merge the boundary is one full-width LINE (so a table
-without merges draws exactly as before)."
-  (let ((start nil))
-    (flet ((emit (a b) (clautolisp.drawing:add-entity
-                        drawing (list (cons 0 "LINE") (cons 8 layer)
-                                      (cons 10 (list (* a cw) y 0d0))
-                                      (cons 11 (list (* b cw) y 0d0)))
-                        :block blk)))
-      (dotimes (c ncols)
-        (if (%h-edge-interior-p i c merges)
-            (when start (emit start c) (setf start nil))
-            (unless start (setf start c))))
-      (when start (emit start ncols)))))
-
-(defun %table-emit-vruns (drawing blk layer merges j nrows rh x)
-  "Emit boundary J's vertical grid as maximal runs, skipping rows whose edge is
-interior to a merge (one full-height LINE when no merge touches it)."
-  (let ((start nil))
-    (flet ((emit (a b) (clautolisp.drawing:add-entity
-                        drawing (list (cons 0 "LINE") (cons 8 layer)
-                                      (cons 10 (list x (- (* a rh)) 0d0))
-                                      (cons 11 (list x (- (* b rh)) 0d0)))
-                        :block blk)))
-      (dotimes (r nrows)
-        (if (%v-edge-interior-p j r merges)
-            (when start (emit start r) (setf start nil))
-            (unless start (setf start r))))
-      (when start (emit start nrows)))))
-
-(defun %table-regenerate (host entity)
-  "Rebuild ENTITY's backing block from its grid dimensions, cell texts and merged
-ranges: the horizontal / vertical grid LINEs (grid edges interior to a merge are
-dropped) plus a TEXT per non-empty cell (a merged region draws only its anchor
-cell's text), in block-local coordinates (origin at the table's top-left corner,
-rows descending in -Y)."
-  (let* ((data (entity-handle-data entity))
-         (blk (%table-blockname data)))
-    (when blk
-      (let* ((nrows (%table-nrows data)) (ncols (%table-ncols data))
-             (rh (%table-rowheight data)) (cw (%table-colwidth data))
-             (layer (or (%table-group data 8 nil) (%current-layer-name host)))
-             (cells (%table-cells data))
-             (merges (%table-merges data))
-             (drawing (cador-active-drawing host)))
-        ;; clear the block's current members
-        (dolist (e (%block-member-entities host blk))
-          (%erase-entity-and-run host e))
-        ;; horizontal / vertical grid lines, split around merge interiors
-        (loop for i from 0 to nrows
-              do (%table-emit-hruns drawing blk layer merges i ncols cw (- (* i rh))))
-        (loop for j from 0 to ncols
-              do (%table-emit-vruns drawing blk layer merges j nrows rh (* j cw)))
-        ;; a TEXT per non-empty cell (merged region: its anchor cell only), inset
-        (loop for r from 0 below nrows do
-          (loop for c from 0 below ncols
-                for mg = (%cell-covering-merge r c merges)
-                for text = (nth (+ (* r ncols) c) cells)
-                when (and (stringp text) (plusp (length text))
-                          (or (null mg) (and (= r (first mg)) (= c (second mg)))))
-                  do (clautolisp.drawing:add-entity
-                      drawing (list (cons 0 "TEXT") (cons 8 layer)
-                                    (cons 10 (list (+ (* c cw) (* cw 0.1d0))
-                                                   (- (- (* r rh)) (* rh 0.75d0))
-                                                   0d0))
-                                    (cons 40 (* rh 0.6d0)) (cons 1 text))
-                      :block blk)))))))
-
-(defun %table-set-cell (host entity row col text)
-  "Set the 0-based (ROW COL) cell of table ENTITY to TEXT and regenerate the
-backing block. Returns TEXT, or NIL when the cell is out of range."
-  (let* ((data (entity-handle-data entity))
-         (nrows (%table-nrows data)) (ncols (%table-ncols data)))
-    (when (and (<= 0 row) (< row nrows) (<= 0 col) (< col ncols))
-      (let ((cells (%table-cells data)))
-        (setf (nth (+ (* row ncols) col) cells) (or text ""))
-        (%table-put-cells entity cells)
-        (%table-regenerate host entity)
-        text))))
-
-(defun %table-get-cell (entity row col)
-  "The text of the 0-based (ROW COL) cell of table ENTITY, or NIL out of range."
-  (let* ((data (entity-handle-data entity))
-         (nrows (%table-nrows data)) (ncols (%table-ncols data)))
-    (when (and (<= 0 row) (< row nrows) (<= 0 col) (< col ncols))
-      (nth (+ (* row ncols) col) (%table-cells data)))))
+(defun %table-of-command (host at along style rows columns width lines size)
+  "The groups of a new table at the point AT, whose rows go ALONG. ROWS, without the title and the header, or COLUMNS are NIL when
+SIZE, the width and the height between the two corners, says how many there are. WIDTH is that of a column, LINES the least height
+of a cell in lines of text."
+  (let* ((bricscad (%command-bricscad-p)) (tiny 1d-9)
+         (table (%table-of (%add-table host nil at 3 2 tiny tiny style)))
+         (least-width (with-table-facts (%minimum-width host table 0)))
+         (heads (loop for r below 3 count (not (eq :data (%row-type host table r)))))
+         (heights (loop for r below 3
+                        for least = (with-table-facts (%minimum-height host table r))
+                        for line = (* 4/3 (%num (with-table-facts (%type-value host table (%row-type host table r) :text-height))))
+                        ;; AutoCAD counts the lines of text between the margins, BricsCAD takes whole rows
+                        collect (if bricscad (* lines least) (+ least (* (1- lines) line)))))
+         (data-height nil) (stretch 0.0d0))
+    ;; all the rows of BricsCAD are as high as the highest
+    (when bricscad (setf heights (make-list 3 :initial-element (reduce #'max heights))))
+    (setf data-height (nth heads (append heights (last heights))))
+    (when (/= 1 lines)
+      (%table-divergence "a cell height of several lines in -TABLE" "the lines and the margins once"
+                         "that many times the height of a row"))
+    (flet ((height (row) (if (< row heads) (nth row heights) data-height)))
+      (let* ((drawn-columns (null columns)) (drawn-rows (null rows))
+             (columns (or columns (max 1 (floor (+ 1d-9 (/ (first size) (max width least-width)))))))
+             (width (cond ((or (null size) drawn-columns) width)
+                          ;; the columns that were asked for, in the width that was drawn
+                          ((< (/ (first size) columns) least-width) (if bricscad width least-width))
+                          (t (/ (first size) columns))))
+             (count (cond (rows (+ rows heads))
+                          (t (let ((fit (loop with sum = 0 for r from 0 do (incf sum (height r)) while (<= sum (+ 1d-9 (second size))) count t)))
+                               (when (<= fit heads)
+                                 (%table-divergence "a table drawn too small for one row of data in -TABLE" "it has one"
+                                                    "only the rows that fit, at least one"))
+                               (max fit (if bricscad 1 (1+ heads))))))))
+        ;; the rows that were asked for, in the height that was drawn
+        (when (and size (not drawn-rows))
+          (setf stretch (max 0 (/ (- (second size) (loop for r below count sum (height r))) count))))
+        (let ((table (%table-of (%add-table host nil at count columns tiny width style))))
+          (setf (table-heights table) (loop for r below count collect (+ 0.0d0 (height r) stretch))
+                (table-head table) (%put-group (%put-group (table-head table) 11 along) 8 (%table-layer-name host)))
+          (%table-groups (%draw-table host table)))))))
 
 (defun %cmd-table (host tokens)
-  "TABLE <columns> <rows> [<colwidth> <rowheight> [<x> <y>]] [Data <cell>...].
-Creates an ACAD_TABLE of COLUMNS x ROWS at (X Y) (default 0,0), each column
-COLWIDTH wide (default 40) and each row ROWHEIGHT tall (default 10), optionally
-filling the cells row-major from the Data tokens. The vendors' TABLE opens a
-dialog; clautolisp is headless and takes this positional prompt sequence."
-  (let ((ncols (%command-token-number (first tokens))))
-    (when ncols (pop tokens))
-    (let ((nrows (%command-token-number (first tokens))))
-      (when nrows (pop tokens))
-      (when (and ncols nrows (plusp ncols) (plusp nrows))
-        (let ((cw 40d0) (rh 10d0) (x 0d0) (y 0d0) (cells '()))
-          ;; optional column width + row height
-          (when (%command-token-number (first tokens))
-            (setf cw (%num (%command-token-number (pop tokens))))
-            (when (%command-token-number (first tokens))
-              (setf rh (%num (%command-token-number (pop tokens))))))
-          ;; optional insertion point
-          (when (%command-token-number (first tokens))
-            (setf x (%num (%command-token-number (pop tokens))))
-            (when (%command-token-number (first tokens))
-              (setf y (%num (%command-token-number (pop tokens))))))
-          ;; optional Data <cell>...
-          (when (%command-option-p (first tokens) "Data" "D")
-            (pop tokens)
-            (loop for tk = (first tokens)
-                  while (and (stringp tk) (plusp (length tk)))
-                  do (push (pop tokens) cells)))
-          (setf cells (nreverse cells))
-          (let* ((ncells (* (truncate ncols) (truncate nrows)))
-                 (cells (subseq (append cells (make-list ncells :initial-element ""))
-                                0 ncells))
-                 (blk (%allocate-anonymous-block-name host)))
-            (%ensure-block-record host blk)
-            (multiple-value-bind (entity ename)
-                (%command-entity
-                 host
-                 (list (cons 0 "ACAD_TABLE") (cons 100 "AcDbEntity")
-                       (cons 8 (%current-layer-name host))
-                       (cons 100 "AcDbBlockReference") (cons 2 blk)
-                       (cons 10 (list x y 0d0))
-                       (cons 100 "AcDbTable")
-                       (cons 91 (truncate nrows)) (cons 92 (truncate ncols))
-                       (cons 141 rh) (cons 142 cw)
-                       (cons 7 (or (ignore-errors
-                                     (let ((c (cador-sysvar host "CTABLESTYLE")))
-                                       (and c (sysvar-cell-value c))))
-                                   "Standard"))
-                       (cons 300 (%table-encode-cells cells))))
-              (declare (ignore ename))
-              (when entity (%table-regenerate host entity))))))))
+  "-TABLE: the number of columns or Auto, the number of rows or Auto, the options Style, Width and Height, and the insertion point,
+or two corners. What it is told is kept for the next table."
+  (let* ((kept (or (cador-table-answers host) (make-table-answers))) (new (copy-table-answers kept))
+         (style nil) (columns nil) (rows nil) (first nil))
+    (when (%command-option-p (first tokens) "s" "from style" "l" "data link" "link")
+      (%command-notice host "-TABLE: no table style has a table to start from, and data links are not there")
+      (return-from %cmd-table (rest tokens)))
+    (with-answers (tokens)
+      (flet ((number-or-auto (default)
+               (or (answer (lambda (token) (if (%command-option-p token "a" "auto") :auto (%whole-answer token)))) default)))
+        (setf columns (number-or-auto (ta-columns kept)))
+        (when (%input-ended-early-p) (return-from %cmd-table tokens))
+        (setf rows (number-or-auto (or (ta-rows kept) (if (%command-bricscad-p) 3 1))))
+        (when (%input-ended-early-p) (return-from %cmd-table tokens))
+        (unless (eq :auto columns) (setf (ta-columns new) columns))
+        (unless (eq :auto rows) (setf (ta-rows new) rows))
+        (loop
+          (let ((token (first tokens)))
+            (cond ((or (null tokens) (%note-input-end token)) (return-from %cmd-table tokens))
+                  ((%command-option-p token "s" "style")
+                   (pop tokens)
+                   (setf style (or (answer (lambda (token)
+                                             (let ((name (%plain-string-token token)))
+                                               (and name (%table-style-handle host token) token))))
+                                   style)))
+                  ((and (eq :auto rows) (eq :auto columns) (not (%command-token-point token)) (not (%command-bricscad-p)))
+                   ;; AutoCAD has no options then
+                   (%note-refused-input "~A, the first corner of -TABLE" token) (pop tokens))
+                  ((and (not (and (numberp columns) (eq :auto rows))) (%command-option-p token "w" "width"))
+                   (pop tokens)
+                   (let ((width (answer #'%positive-answer))) (when width (setf (ta-width new) (%num width)))))
+                  ((and (not (and (numberp rows) (eq :auto columns))) (%command-option-p token "h" "height"))
+                   (pop tokens)
+                   (let ((height (answer #'%whole-answer))) (when height (setf (ta-height new) height))))
+                  ((%command-token-point token) (pop tokens) (setf first (%command-token-point token)) (return))
+                  (t (%note-refused-input "~A, the place of -TABLE" token) (pop tokens)))))
+        (let ((size nil) (x (if *command-ucs* (second *command-ucs*) (list 1.0d0 0.0d0 0.0d0)))
+              (y (if *command-ucs* (third *command-ucs*) (list 0.0d0 1.0d0 0.0d0))))
+          (when (or (eq :auto rows) (eq :auto columns))
+            (let ((other (answer #'%command-token-point)))
+              (unless other (return-from %cmd-table tokens))
+              (let ((way (%v- other first))) (setf size (list (abs (%dot-product way x)) (abs (%dot-product way y)))))))
+          (%command-entity host (%table-of-command host first (copy-list x) style (and (numberp rows) rows) (and (numberp columns) columns)
+                                                   (or (ta-width new) (%first-table-width host)) (ta-height new) size))
+          ;; BricsCAD forgets the height
+          (when (%command-bricscad-p) (setf (ta-height new) 1))
+          (setf (cador-table-answers host) new)))))
   tokens)
 
-(define-cador-command '("TABLE" "-TABLE") '%cmd-table)
-
-(defun %table-entity-at (host point)
-  "The ACAD_TABLE entity selected by POINT -- the entity %pick-entity hits there,
-else the current pick (cador-last-pick) -- or NIL when neither is an ACAD_TABLE."
-  (let ((e (and point (or (%pick-entity host point) (cador-last-pick host)))))
-    (when e
-      (let ((ty (cdr (assoc 0 (entity-handle-data e) :test #'eql))))
-        (and (stringp ty) (string-equal ty "ACAD_TABLE") e)))))
-
-(defun %cmd-tabledit (host tokens)
-  "TABLEDIT / -TABLEDIT <point> <row> <col> <text>: set the 0-based (ROW COL) cell of the
-ACAD_TABLE at <point> to TEXT and regenerate its backing block (the backing grid + cell
-TEXT are rebuilt). The vendors' TABLEDIT opens an in-place cell editor on the picked cell;
-clautolisp is headless, so the cell address and new text are given positionally and <point>
-only selects the table (the canvas click sets the current pick; a headless caller relies on
-that pick / cador-last-pick). A point that selects no table, or an out-of-range cell, is a
-no-op. Returns the unconsumed tokens."
-  (let ((p (%command-token-point (first tokens))))
-    (when p
-      (pop tokens)
-      (let ((entity (%table-entity-at host p))
-            (row (%command-token-number (first tokens))))
-        (when (and entity row)
-          (pop tokens)
-          (let ((col (%command-token-number (first tokens))))
-            (when col
-              (pop tokens)
-              (let ((text (first tokens)))
-                (when (stringp text)
-                  (pop tokens)
-                  (%table-set-cell host entity (truncate row) (truncate col) text)))))))))
-  tokens)
-
-(define-cador-command '("TABLEDIT" "-TABLEDIT") '%cmd-tabledit)
-
-(defun %table-merge-cells (host entity r1 c1 r2 c2)
-  "Merge the 0-based inclusive cell range (R1 C1)-(R2 C2) of table ENTITY into one
-cell and regenerate. The range is normalised (min/max); it must be in range and cover
-at least two cells. Any existing merge that intersects it is dropped first. The merged
-cell shows the top-left (anchor) cell's text. Returns the normalised range, else NIL."
-  (let* ((data (entity-handle-data entity))
-         (nrows (%table-nrows data)) (ncols (%table-ncols data))
-         (lr1 (min r1 r2)) (lr2 (max r1 r2))
-         (lc1 (min c1 c2)) (lc2 (max c1 c2)))
-    (when (and (<= 0 lr1) (< lr2 nrows) (<= 0 lc1) (< lc2 ncols)
-               (or (< lr1 lr2) (< lc1 lc2)))              ; >= 2 cells
-      (let* ((merges (%table-merges data))
-             (kept (remove-if (lambda (m)
-                                (destructuring-bind (mr1 mc1 mr2 mc2) m
-                                  (and (<= lr1 mr2) (<= mr1 lr2)   ; row overlap
-                                       (<= lc1 mc2) (<= mc1 lc2)))) ; col overlap
-                              merges)))
-        (%table-put-merges entity (append kept (list (list lr1 lc1 lr2 lc2))))
-        (%table-regenerate host entity)
-        (list lr1 lc1 lr2 lc2)))))
-
-(defun %table-unmerge-cell (host entity row col)
-  "Remove the merge covering the 0-based cell (ROW COL) of table ENTITY and
-regenerate. Returns the removed range, or NIL when the cell is in no merge."
-  (let* ((data (entity-handle-data entity))
-         (merges (%table-merges data))
-         (mg (%cell-covering-merge row col merges)))
-    (when mg
-      (%table-put-merges entity (remove mg merges :test #'equal))
-      (%table-regenerate host entity)
-      mg)))
-
-(defun %cmd-clal-tablemerge (host tokens)
-  "CLAL-TABLEMERGE <point> <r1> <c1> <r2> <c2>: merge the 0-based inclusive cell range
-(R1 C1)-(R2 C2) of the ACAD_TABLE at <point> into one cell. This is a clautolisp
-extension -- AutoCAD and BricsCAD merge cells only through the in-place cell editor (a
-GUI action with no command), so the capability is exposed here as an explicit command.
-<point> selects the table (canvas pick / cador-last-pick). An out-of-range or
-single-cell range, or a point that selects no table, is a no-op. Returns the
-unconsumed tokens."
-  (let ((p (%command-token-point (first tokens))))
-    (when p
-      (pop tokens)
-      (let ((entity (%table-entity-at host p)))
-        (when entity
-          (let ((nums (loop repeat 4
-                            for n = (%command-token-number (first tokens))
-                            while n collect (progn (pop tokens) (truncate n)))))
-            (when (= 4 (length nums))
-              (apply #'%table-merge-cells host entity nums)))))))
-  tokens)
-
-(define-cador-command "CLAL-TABLEMERGE" '%cmd-clal-tablemerge)
-
-(defun %cmd-clal-tableunmerge (host tokens)
-  "CLAL-TABLEUNMERGE <point> <row> <col>: remove the merge covering the 0-based cell
-(ROW COL) of the ACAD_TABLE at <point> (clautolisp extension, the inverse of
-CLAL-TABLEMERGE). A cell in no merge, or a point that selects no table, is a no-op.
-Returns the unconsumed tokens."
-  (let ((p (%command-token-point (first tokens))))
-    (when p
-      (pop tokens)
-      (let ((entity (%table-entity-at host p))
-            (row (%command-token-number (first tokens))))
-        (when (and entity row)
-          (pop tokens)
-          (let ((col (%command-token-number (first tokens))))
-            (when col
-              (pop tokens)
-              (%table-unmerge-cell host entity (truncate row) (truncate col))))))))
-  tokens)
-
-(define-cador-command "CLAL-TABLEUNMERGE" '%cmd-clal-tableunmerge)
+(define-cador-command "-TABLE" '%cmd-table)

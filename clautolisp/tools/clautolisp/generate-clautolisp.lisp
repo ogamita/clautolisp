@@ -46,7 +46,10 @@
       (let ((setup (merge-pathnames #P"quicklisp/setup.lisp" (user-homedir-pathname))))
         (when (probe-file setup) (load setup)))
       (when (find-package '#:ql)
-        (funcall (find-symbol (symbol-name '#:quickload) '#:ql) "cffi" :silent t))
+        (funcall (find-symbol (symbol-name '#:quickload) '#:ql) "cffi" :silent t)
+        ;; the builtins' regular expressions (deferred-acet-regex): fetched
+        ;; here, as cffi is, where the host's Quicklisp lacks it
+        (funcall (find-symbol (symbol-name '#:quickload) '#:ql) "cl-ppcre" :silent t))
       ;; make-test-loads-installed-clautolisp: the registry GENERATE-PROGRAM
       ;; sets up below, BEFORE the first LOAD-ASD -- otherwise tui-core and
       ;; clautolisp-tui-curses resolve to an installed copy, and that is the

@@ -1,0 +1,8 @@
+(defun lg (k v / f) (setq f (open okw-result-file "a")) (princ k f) (princ " " f) (prin1 v f) (princ "\n" f) (close f) (princ))
+(defun dmp (k e / d b s) (setq d (entget e (list "*"))) (lg k (list (assoc 10 d) (assoc 11 d) (assoc 70 d) (assoc 1 d) (vl-remove-if (function (lambda (g) (or (= (car g) "ACAD_DSTYLE_DIMRADIAL_EXTENSION") (= (car g) "ACAD")))) (cdr (assoc -3 d))))) (setq b (cdr (assoc 2 d))) (setq s (tblobjname "BLOCK" b)) (while (setq s (entnext s)) (if (not (member (cdr (assoc 0 (entget s))) (list "POINT" "SOLID"))) (lg (strcat k ".b") (vl-remove-if-not (function (lambda (g) (member (car g) (list 0 1 10 11 40 41 42 50 51 62 71 90 70 43 72 7 8 6 62 370)))) (entget s))))))
+(setvar "CMDECHO" 1)
+(progn (setvar "DIMTXT" 2.5) (setvar "DIMASZ" 2.5) (setvar "DIMEXO" 0.625) (setvar "DIMEXE" 1.25) (setvar "DIMGAP" 0.625) (setvar "DIMTAD" 1) (setvar "DIMTIH" 0) (setvar "DIMTOH" 0) (setvar "DIMLUNIT" 2) (setvar "DIMDEC" 2) (setvar "DIMZIN" 0) (setvar "DIMSCALE" 1.0) (setvar "DIMTIX" 0) (setvar "DIMTOFL" 1) (setvar "DIMASSOC" 2) (setvar "OSMODE" 0) (lg "jogang" (list (getvar "DIMJOGANG") (getvar "DIMTXT") (getvar "DIMSCALE") (getvar "MEASUREMENT"))))
+(progn (command "_.LINE" (list 0.0 0.0) (list 40.0 0.0) "") (setq l1 (entlast)) (command "_.DIMLINEAR" (list 0.0 0.0 0.0) (list 40.0 0.0 0.0) (list 10.0 10.0 0.0)) (setq e1 (entlast)) (command "_.-DIMINSPECT" "_A" l1 e1 "" "_R" "LAB" "50%") (dmp "mixed" e1) (command "_.-DIMINSPECT" "_A" e1 "" "_X" "_R" "LAB" "50%") (dmp "badopt" e1))
+(command)
+_.QUIT
+_Y

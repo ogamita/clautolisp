@@ -38,7 +38,17 @@ decision 2026-12-09); strict / clautolisp / lax keep clautolisp's."
              (clautolisp.autolisp-cli::apply-dialect-sysvar-defaults context dialect)
              (mapcar (lambda (name) (mock-getvar context name))
                      '("PLATFORM" "ACADVER" "PROGRAM" "PRODUCT"
-                       "SYSCODEPAGE" "DWGCODEPAGE")))))
+                       "SYSCODEPAGE" "DWGCODEPAGE"))))
+         (vendorname-after (dialect)
+           (let ((context (setup-mock-evaluation-context)))
+             (clautolisp.autolisp-cli::apply-dialect-sysvar-defaults context dialect)
+             (clautolisp.cador::cador-sysvar
+              (clautolisp.autolisp-runtime:current-evaluation-host context)
+              "VENDORNAME"))))
+    ;; AutoCAD has no VENDORNAME (measured 2026-12-22).
+    (is (null (vendorname-after :autocad-2022)))
+    (is (null (vendorname-after :autocad-mac-2027)))
+    (is (not (null (vendorname-after :bricscad-v27))))
     (is (equal '("Mac OS X Version 26.5 (x86_64)" "27.0 BricsCAD" "BRICSCAD" "BricsCAD"
                  "MAC_ROMAN" "ANSI_1252")
                (identity-after :bricscad-mac)))
@@ -152,10 +162,9 @@ sexp file (UNIX backend), so registry reads/writes stay hermetic."
 
 ;;; --- Option value parsers ---------------------------------------
 
-(test parse-host-accepts-cador-cadtui-cadgui-nihil-and-aliases
+(test parse-host-accepts-cador-cadtui-nihil-and-aliases
   (is (eql :cador (parse-host "cador" "--host")))
   (is (eql :cadtui (parse-host "cadtui" "--host")))
-  (is (eql :cadgui (parse-host "cadgui" "--host")))  ; the fourth host (release-3.0)
   (is (eql :nihil (parse-host "nihil" "--host")))
   ;; deprecated aliases: mock->cador, null/none->nihil
   (is (eql :cador (parse-host "mock" "--host")))
@@ -187,7 +196,6 @@ sexp file (UNIX backend), so registry reads/writes stay hermetic."
                 (clautolisp.autolisp-cli:print-hosts :stream s))))
     (is (search "cador" text))
     (is (search "cadtui" text))
-    (is (search "cadgui" text))
     (is (search "nihil" text))
     ;; the deprecated aliases are noted, not silently dropped.
     (is (search "mock" text))))
@@ -214,43 +222,6 @@ sexp file (UNIX backend), so registry reads/writes stay hermetic."
   (signals cli-usage-error (parse-dialect "klingon" "--dialect"))
   ;; a product with an unparseable suffix is still rejected
   (signals cli-usage-error (parse-dialect "autocad-nonsense" "--dialect")))
-
-(test parse-portability-warning-mode-accepts-warn-error-disable-only
-  ;; section-7 slice 2b + 3b: --portability-warning-mode warn|error|disable.
-  (is (eq :warn  (clautolisp.autolisp-cli:parse-portability-warning-mode
-                  "warn" "--portability-warning-mode")))
-  (is (eq :error (clautolisp.autolisp-cli:parse-portability-warning-mode
-                  "error" "--portability-warning-mode")))
-  (is (eq :disable (clautolisp.autolisp-cli:parse-portability-warning-mode
-                    "disable" "--portability-warning-mode")))
-  ;; case-insensitive, like the other event-policy parsers
-  (is (eq :error (clautolisp.autolisp-cli:parse-portability-warning-mode
-                  "ERROR" "--portability-warning-mode")))
-  (signals cli-usage-error
-    (clautolisp.autolisp-cli:parse-portability-warning-mode
-     "loud" "--portability-warning-mode"))
-  ;; default: the slot is unset so the dialect's own default stands.
-  (is (null (clautolisp.autolisp-cli:cli-options-portability-warning-mode
-             (clautolisp.autolisp-cli:make-cli-options)))))
-
-(test portability-warning-mode-transmits-as-the-autolisp-global
-  "The parsed mode reaches the engine as the lowercase *AUTOLISP-PORTABILITY-WARNING-MODE*
-string the runtime's %parse-portability-warning-mode reads; unset => nil (no override,
-dialect default stands)."
-  (flet ((mode-binding (opts)
-           (second (assoc "*AUTOLISP-PORTABILITY-WARNING-MODE*"
-                          (clautolisp.autolisp-cli:cli-options->transmit-bindings opts)
-                          :test #'string=))))
-    (let ((opts (clautolisp.autolisp-cli:make-cli-options)))
-      (setf (clautolisp.autolisp-cli:cli-options-portability-warning-mode opts) :error)
-      (is (string= "error" (clautolisp.autolisp-runtime:autolisp-string-value
-                            (mode-binding opts)))))
-    (let ((opts (clautolisp.autolisp-cli:make-cli-options)))
-      (setf (clautolisp.autolisp-cli:cli-options-portability-warning-mode opts) :warn)
-      (is (string= "warn" (clautolisp.autolisp-runtime:autolisp-string-value
-                           (mode-binding opts)))))
-    ;; unset => nil binding (the override reader then defers to the dialect)
-    (is (null (mode-binding (clautolisp.autolisp-cli:make-cli-options))))))
 
 (test parse-timeout-positive-integer-only
   (is (= 30 (parse-timeout "30" "--timeout")))
@@ -400,6 +371,23 @@ alongside tui/gui/auto; a typo is a usage error (dcl-ncurses-renderer.issue)."
                       (clautolisp.autolisp-cli:read-action-boundary marker)))
            (is (not (search "#A" (uiop:read-file-string marker)))))
       (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
+
+(test action-boundary-files-are-tried-again-when-they-are-busy
+  (flet ((busy (times)
+           (let ((calls 0))
+             (values (handler-case
+                         (clautolisp.autolisp-cli::call-until-free
+                          (lambda ()
+                            (if (<= (incf calls) times)
+                                (error 'file-error :pathname "busy")
+                                :done))
+                          :attempts 3 :interval 0)
+                       (file-error () :busy))
+                     calls))))
+    (is (equal '(:done 1) (multiple-value-list (busy 0))))
+    (is (equal '(:done 3) (multiple-value-list (busy 2))))
+    ;; but not for ever
+    (is (equal '(:busy 3) (multiple-value-list (busy 9))))))
 
 (test action-boundary-report-waits-for-the-reply
   (let ((directory (%fresh-boundary-directory)))

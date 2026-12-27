@@ -11,6 +11,12 @@
   (when (probe-file setup)
     (load setup)))
 
+;; cl-ppcre (the builtins' ACET-STR-FIND / -REPLACE patterns,
+;; deferred-acet-regex) is quickloaded, i.e. fetched where the host's
+;; Quicklisp lacks it -- a CI image built before it was a dependency.
+(when (find-package "QL")
+  (funcall (find-symbol "QUICKLOAD" "QL") "cl-ppcre" :silent t))
+
 (let* ((getenv (symbol-function (find-symbol "GETENV" "UIOP/OS")))
        (load-asd (symbol-function (find-symbol "LOAD-ASD" "ASDF")))
        (load-system (symbol-function (find-symbol "LOAD-SYSTEM" "ASDF")))

@@ -1,0 +1,11 @@
+;;; after a LOAD that fails on the token .5, though caught, Documents.Add crashes the LISP engine.
+(vl-load-com)
+(princ "\nbefore")
+(setq n (strcat (getvar "TEMPPREFIX") "report-dot5.lsp"))
+(setq f (open n "w"))
+(write-line "(setq v .5)" f)
+(close f)
+(vl-catch-all-apply 'load (list n))
+(vla-add (vla-get-documents (vlax-get-acad-object)))
+(princ "\nafter")
+(princ)

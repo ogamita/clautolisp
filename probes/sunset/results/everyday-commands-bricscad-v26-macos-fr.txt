@@ -1,0 +1,112 @@
+product "BricsCAD" "26.0 BricsCAD"
+? 3DFACE four
+3DFACE four => 0 (((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0) (12 1.0 1.0 0.0) (13 0.0 1.0 0.0) (70 . 0)))
+? 3DFACE three
+3DFACE three => 0 (((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0) (12 1.0 1.0 0.0) (13 1.0 1.0 0.0) (70 . 0)))
+? 3DFACE six
+3DFACE six => 0 (((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0) (12 1.0 1.0 0.0) (13 0.0 1.0 0.0) (70 . 0)) ((0 . "3DFACE") (8 . "0") (10 1.0 1.0 0.0) (11 0.0 1.0 0.0) (12 0.0 2.0 0.0) (13 1.0 2.0 0.0) (70 . 0)))
+? 3DFACE five
+3DFACE five => 0 (((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0) (12 1.0 1.0 0.0) (13 0.0 1.0 0.0) (70 . 0)) ((0 . "3DFACE") (8 . "0") (10 1.0 1.0 0.0) (11 0.0 1.0 0.0) (12 0.0 2.0 0.0) (13 0.0 2.0 0.0) (70 . 0)))
+? 3DFACE invisible
+3DFACE invisible => 0 (((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0) (12 1.0 1.0 0.0) (13 0.0 1.0 0.0) (70 . 5)))
+? SOLID six
+SOLID six => 0 (((0 . "SOLID") (8 . "0") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0) (12 0.0 1.0 0.0) (13 1.0 1.0 0.0) (210 0.0 0.0 1.0)) ((0 . "SOLID") (8 . "0") (10 0.0 1.0 0.0) (11 1.0 1.0 0.0) (12 0.0 2.0 0.0) (13 1.0 2.0 0.0) (210 0.0 0.0 1.0)))
+? _.-COLOR 3
+_.-COLOR 3 => 0 "3"
+? _.COLOR 3
+_.COLOR 3 => 0 "3"
+? -COLOR red
+-COLOR red => 0 "1"
+? -COLOR true
+-COLOR true => 0 "RGB:10,20,30"
+? -COLOR bylayer
+-COLOR bylayer => 0 "BYLAYER"
+? LTSCALE
+LTSCALE => 0 2.0
+? -LINETYPE set
+-LINETYPE set => 0 "ByBlock"
+? PDMODE
+PDMODE => 0 3
+? PDMODE no dot
+PDMODE no dot => 0 0
+? PDMODE bad
+PDMODE bad => 1 0
+? SETVAR
+SETVAR => 0 2.0
+? SETVAR return
+SETVAR return => 0 2.0
+? SETVAR unknown
+SETVAR unknown => 0 2.0
+? ELEV
+ELEV => 0 (3.0 2.0)
+? ELEV return
+ELEV return => 0 (3.0 0.0)
+? LIMITS
+LIMITS => 0 ((1.0 2.0) (30.0 40.0))
+? LIMITS return
+LIMITS return => 0 ((1.0 2.0) (31.0 41.0))
+? LIMITS on
+LIMITS on => 0 1
+? LIMITS off
+LIMITS off => 0 0
+? BASE
+BASE => 0 (1.0 2.0 3.0)
+? _.REGEN
+_.REGEN => 0 ""
+? _.REGENALL
+_.REGENALL => 0 ""
+? _.REDRAW
+_.REDRAW => 0 ""
+? _.REDRAWALL
+_.REDRAWALL => 0 ""
+? _.GRAPHSCR
+_.GRAPHSCR => 0 ""
+? _.TEXTSCR
+_.TEXTSCR => 0 ""
+? SNAP
+SNAP => 0 (1 (5.0 5.0))
+? SNAP off
+SNAP off => 0 0
+? GRID
+GRID => 0 0
+? ORTHO
+ORTHO => 0 1
+? ORTHO off
+ORTHO off => 0 0
+? -OSNAP
+-OSNAP => 0 3
+? -OSNAP none
+-OSNAP none => 0 0
+? -STYLE
+-STYLE => 0 ("S1" ((0 . "STYLE") (2 . "S1") (70 . 0) (40 . 0.0) (41 . 0.8) (50 . 0.174532925199433) (71 . 0) (42 . 2.5) (3 . "simplex.shx") (4 . "")))
+? -STYLE again
+-STYLE again => 0 ("S1" ((0 . "STYLE") (2 . "S1") (70 . 0) (40 . 2.5) (41 . 0.8) (50 . 0.174532925199433) (71 . 0) (42 . 2.5) (3 . "simplex.shx") (4 . "")))
+? -STYLE ttf
+-STYLE ttf => 0 ("S2" ((0 . "STYLE") (2 . "S2") (70 . 0) (40 . 0.0) (41 . 1.0) (50 . 0.0) (71 . 0) (42 . 2.5) (3 . "") (4 . "")))
+? -RENAME layer
+-RENAME layer => 0 ("0" "L2" "L3")
+? -RENAME style
+-RENAME style => 0 ("S2" "S3" "Standard")
+? -RENAME linetype
+-RENAME linetype => 0 ("Continuous" "DD")
+? -RENAME unknown
+-RENAME unknown => 1 ("0" "L2" "L3")
+? -RENAME taken
+-RENAME taken => 0 ("0" "L2" "L3")
+? -RENAME block
+-RENAME block => 0 ("B2")
+? -PURGE one
+-PURGE one => 0 ("0" "L2")
+? -PURGE verify
+-PURGE verify => 0 ("B2")
+? -PURGE all
+-PURGE all => 0 (("0") ("Continuous") ("Standard") NIL)
+? -ATTDEF
+-ATTDEF => 0 (((0 . "ATTDEF") (8 . "0") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "val") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (3 . "the prompt") (2 . "TAG") (70 . 0) (73 . 0) (74 . 0) (280 . 1)))
+? -ATTDEF modes
+-ATTDEF modes => 0 (((0 . "ATTDEF") (8 . "0") (10 2.25 -2.56087994542974 0.0) (40 . 2.5) (1 . "p") (50 . 1.5707963267949) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 4) (11 1.0 2.0 0.0) (210 0.0 0.0 1.0) (3 . "") (2 . "TAG2") (70 . 3) (73 . 0) (74 . 0) (280 . 1)))
+? -ATTDEF again
+-ATTDEF again => 0 (((0 . "ATTDEF") (8 . "0") (10 6.41581233969986 -2.56087994542974 0.0) (40 . 2.5) (1 . "p") (50 . 1.5707963267949) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 4) (11 5.166665 2.0 0.0) (210 0.0 0.0 1.0) (3 . "") (2 . "TAG3") (70 . 3) (73 . 0) (74 . 0) (280 . 1)))
+? -TEXT
+-TEXT => 0 (((0 . "TEXT") (8 . "0") (10 0.0 0.0 0.0) (40 . 1.0) (1 . "words") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (73 . 0)))
+DONE

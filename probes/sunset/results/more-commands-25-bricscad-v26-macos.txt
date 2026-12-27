@@ -1,0 +1,142 @@
+product "BricsCAD" "26.0 BricsCAD"
+? fields C
+fields C inputs (4 OF 4 ENDED "")
+fields C => 0
+? fields S
+fields S inputs (4 OF 4 ENDED "")
+fields S => 0
+? numbers C
+numbers C inputs (4 OF 4 ENDED "")
+numbers C => 0
+  |'bolt', 0|
+  |'12345678',-1234567|
+  |' z ', 0|
+? numbers S
+numbers S inputs (4 OF 4 ENDED "")
+numbers S => 0
+  |bolt           0|
+  |12345678-1234567|
+  | z             0|
+? overflow S
+overflow S inputs (4 OF 4 ENDED "")
+overflow S => 0
+  |    0         0|
+  |-12341234567890|
+  |    0         0|
+? overflow C
+overflow C inputs (4 OF 4 ENDED "")
+overflow C => 0
+  | 0, 0|
+  |-1234, 1234567890|
+  | 0, 0|
+? small letters
+small letters inputs (4 OF 4 ENDED "")
+small letters => 0
+  |'bolt','ATX'|
+  |'12345678','ATX'|
+  |' z ','ATZ'|
+? level
+level inputs (4 OF 4 ENDED "")
+level => 0
+? Objects
+Objects inputs (7 OF 7 ENDED "")
+Objects => 0
+  |'12345678',-1234567|
+? over a file that is there
+over a file that is there inputs (4 OF 4 ENDED "")
+over a file that is there => 0
+  |'bolt', 0|
+  |'12345678',-1234567|
+  |' z ', 0|
+class ("BREAKDATA" "AcDbBreakData" "ObjectDBX Classes" " 90" "     1024" " 91" "        3" "280" "     0" "281" "     0")
+object
+ |BREAKDATA
+ |  2
+ |AcDbBreakData
+ |  3
+ |ObjectDBX Classes
+ | 90
+ |     1024
+ | 91
+ |        3
+ |280
+ |     0
+ |281
+ |     0
+ |  0
+ |ENDSEC
+ |  0
+ |SECTION
+ |  2
+ |TABLES
+ |  0
+ |TABLE
+ |  2
+ |VPORT
+ |  5
+ |8
+ |330
+ |0
+ |100
+ |AcDbSymbolTable
+ | 70
+ |     1
+ |  0
+ |VPORT
+ |  5
+ |22
+ |330
+ |8
+ |100
+ |AcDbSymbolTableRecord
+ |100
+ |AcDbViewportTableRecord
+ |  2
+ |*Active
+ | 70
+object
+ |BREAKDATA
+ |  5
+ |CE
+ |102
+ |{ACAD_REACTORS
+ |330
+ |CD
+ |102
+ |}
+ |330
+ |CD
+ |100
+ |AcDbBreakData
+ | 70
+ |     0
+ |330
+ |BF
+ | 90
+ |        1
+ |100
+ |AcDbBreakPointRef
+ | 71
+ |     0
+ | 72
+ |     0
+ | 91
+ |       -1
+ | 10
+ |0.0
+ | 20
+ |0.0
+ | 30
+ |0.0
+ | 11
+ |0.0
+ | 21
+ |0.0
+ | 31
+ |0.0
+ |331
+ |CC
+ | 73
+ |     2
+ | 92
+end

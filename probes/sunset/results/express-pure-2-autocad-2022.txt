@@ -1,0 +1,229 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? (ACET-ANGLE-EQUAL 1.0 1.0 1.0e-06)
+= T
+? (ACET-ANGLE-EQUAL 1.0 1.0)
+= ERROR nombre d'arguments insuffisants
+? (ACET-ANGLE-EQUAL 1.0 1.0 1.0e-06 nil)
+= ERROR nombre d'arguments trop important
+? (ACET-GEOM-IS-ARC (QUOTE (1.0 0.0 0.0)) (QUOTE (0.0 1.0 0.0)) (QUOTE (-1.0 0.0 0.0)) (QUOTE (0.0 -1.0 0.0)) 1.0e-06)
+= T
+? (ACET-GEOM-IS-ARC (QUOTE (1.0 0.0 0.0)) (QUOTE (0.0 1.0 0.0)) (QUOTE (-1.0 0.0 0.0)) (QUOTE (0.0 -1.0 0.0)))
+= ERROR nombre d'arguments insuffisants
+? (ACET-GEOM-IS-ARC (LIST (QUOTE (1.0 0.0 0.0)) (QUOTE (0.0 1.0 0.0)) (QUOTE (-1.0 0.0 0.0)) (QUOTE (0.0 -1.0 0.0))) 1.0e-06)
+= ERROR nombre d'arguments insuffisants
+? (ACET-GEOM-POINT-INSIDE (QUOTE (1.0 0.5 0.0)) (QUOTE ((0.0 0.0 0.0) (4.0 0.0 0.0))) 1.0)
+= T
+? (ACET-GEOM-POINT-INSIDE (QUOTE (1.0 0.5 0.0)) (QUOTE ((0.0 0.0 0.0) (4.0 0.0 0.0) (4.0 4.0 0.0))) 1)
+= T
+? (ACET-GEOM-POINT-INSIDE (QUOTE (1.0 0.0)) (QUOTE ((0.0 0.0) (4.0 0.0))) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE (QUOTE (2.0 1.0)) (QUOTE ((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0))) 5.0)
+= T
+? (ACET-GEOM-POINT-INSIDE (QUOTE (2.0 1.0)) (QUOTE ((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0))) 0.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE (QUOTE (2.0 1.0)) (QUOTE ((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0))) nil)
+= ERROR type d'argument incorrect: numberp: nil
+? (ACET-GEOM-POINT-INSIDE (QUOTE ((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0))) (QUOTE (2.0 1.0)) 1.0)
+= ERROR type d'argument incorrect: point 2D/3D: ((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0))
+? (ACET-GEOM-PLINE-ARC-INFO (QUOTE (0.0 0.0)) (QUOTE (6.0 0.0)) 0.5)
+= ((3.0 2.25) 3.75 1.85459 6.95471 1.5)
+? (ACET-GEOM-PLINE-ARC-INFO (QUOTE (1.0 1.0)) (QUOTE (1.0 5.0)) -0.25)
+= ((4.75 3.0) 4.25 -0.97991 4.16464 0.5)
+? (ACET-GEOM-PLINE-ARC-INFO (QUOTE (1 1)) (QUOTE (1 5)) 1)
+= ((1.0 3.0) 2.0 3.14159 6.28319 2.0)
+? (ACET-GEOM-ARC-3P-D-ANGLE (QUOTE (1.0 0.0)) (QUOTE (0.0 1.0)) (QUOTE (0.0 -1.0)))
+= 4.71239
+? (ACET-GEOM-ARC-3P-D-ANGLE (QUOTE (1.0 0.0)) (QUOTE (0.0 -1.0)) (QUOTE (0.0 1.0)))
+= -4.71239
+? (ACET-GEOM-ARC-3P-D-ANGLE (QUOTE (0.0 1.0)) (QUOTE (0.707107 0.707107)) (QUOTE (1.0 0.0)))
+= -1.5708
+? (ACET-GEOM-ARC-D-ANGLE (QUOTE (0.0 0.0)) (QUOTE (1.0 0.0)) (QUOTE (0.707107 -0.707107)))
+= 5.49779
+? (ACET-GEOM-ARC-D-ANGLE (QUOTE (0.0 0.0 5.0)) (QUOTE (1.0 0.0)) (QUOTE (-1.0 -1.0 2.0)))
+= 3.92699
+? (ACET-GEOM-CALC-ARC-ERROR 0.0)
+= 2.44939
+? (* 1.0e+06 (ACET-GEOM-CALC-ARC-ERROR 1.0))
+= 127.273
+? (* 1.0e+06 (ACET-GEOM-CALC-ARC-ERROR 10.0))
+= 1272.73
+? (* 1.0e+06 (ACET-GEOM-CALC-ARC-ERROR 1000.0))
+= 127273.0
+? (* 1.0e+06 (ACET-GEOM-CALC-ARC-ERROR 2))
+= 254.545
+? (* 1.0e+06 (ACET-GEOM-CALC-ARC-ERROR -3.0))
+= 381.818
+? (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0)) (QUOTE (0.0 1.0 0.0)) 1.5708 T)
+= ERROR no function definition: ACET::ARC-POINT-LIST
+? (LENGTH (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0 0.0)) (QUOTE (10.0 0.0 0.0)) (QUOTE (0.0 10.0 0.0)) 1.5708 T))
+= ERROR no function definition: ACET::ARC-POINT-LIST
+? (LENGTH (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0 0.0)) (QUOTE (100.0 0.0 0.0)) (QUOTE (0.0 100.0 0.0)) 1.5708 T))
+= ERROR no function definition: ACET::ARC-POINT-LIST
+? (LENGTH (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0 0.0)) (QUOTE (1000.0 0.0 0.0)) (QUOTE (0.0 1000.0 0.0)) 1.5708 T))
+= ERROR no function definition: ACET::ARC-POINT-LIST
+? (LENGTH (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0 0.0)) (QUOTE (0.1 0.0 0.0)) (QUOTE (0.0 0.1 0.0)) 1.5708 T))
+= ERROR no function definition: ACET::ARC-POINT-LIST
+? (LENGTH (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0)) 6.28319 T))
+= ERROR no function definition: ACET::ARC-POINT-LIST
+? (LENGTH (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0 0.0)) (QUOTE (10.0 0.0 0.0)) (QUOTE (10.0 0.0 0.0)) 6.28319 T))
+= ERROR no function definition: ACET::ARC-POINT-LIST
+? (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0)) 6.28319 nil)
+= ERROR no function definition: ACET::ARC-POINT-LIST
+? (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0)) (QUOTE (0.0 1.0 0.0)) 0.5 nil)
+= ERROR no function definition: ACET::ARC-POINT-LIST
+? (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0)) (QUOTE (0.0 1.0 0.0)) 3.0 nil)
+= ERROR no function definition: ACET::ARC-POINT-LIST
+? (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0)) (QUOTE (1.0 0.0)) (QUOTE (0.0 -1.0)) 6.0 nil)
+= ERROR no function definition: ACET::ARC-POINT-LIST
+? (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0 0.0)) (QUOTE (0.0 1.0 0.0)) (QUOTE (1.0 0.0 0.0)) -1.5708 nil)
+= ERROR no function definition: ACET::ARC-POINT-LIST
+? (ACET::ARC-POINT-LIST (QUOTE (1.0 1.0 3.0)) (QUOTE (3.0 1.0 3.0)) (QUOTE (1.0 3.0 3.0)) 1 nil)
+= ERROR no function definition: ACET::ARC-POINT-LIST
+? (ACET-ANGLE-FORMAT -20)
+= 5.13274
+? (ACET-ANGLE-FORMAT -7)
+= 5.56637
+? (ACET-ANGLE-FORMAT -1)
+= 5.28319
+? (ACET-ANGLE-FORMAT 7)
+= 0.71681
+? (ACET-ANGLE-FORMAT 12.5664)
+= 0.0
+? (ACET-ANGLE-FORMAT -6.28319)
+= 0.0
+? (ACET-CALC-BITLIST 65536)
+= (65536)
+? (ACET-CALC-BITLIST 70001)
+= (1 16 32 64 256 4096 65536)
+? (ACET-CALC-ROUND nil 1.0)
+= ERROR type d'argument incorrect: numberp: nil
+? (ACET-CALC-ROUND 7.4 -0.5)
+= 7.5
+? (ACET-LIST-ISORT (QUOTE ((1 "b") (2 3) (3 "a") (4 1.5) (5 nil))) 1)
+= ERROR type d'argument de comparaison incorrect: "b" 3
+? (ACET-LIST-ISORT (QUOTE ((1 "b") (2 "B") (3 "a") (4 "A"))) 1)
+= ((4 "A") (2 "B") (3 "a") (1 "b"))
+? (ACET-LIST-ISORT (QUOTE ((1 B) (2 A))) 1)
+= ERROR type d'argument de comparaison incorrect: B A
+? (ACET-LIST-GROUP-BY-ASSOC (QUOTE ((3 "x") (1 "y") (3 "z") (2))))
+= ((2) (1 "y") (3 "x" "z"))
+? (ACET-LIST-GROUP-BY-ASSOC (QUOTE (("B" 1) ("a" 2) ("b" 3) ("A" 4))))
+= (("A" 4) ("b" 3) ("a" 2) ("B" 1))
+? (ACET-LIST-GROUP-BY-ASSOC (QUOTE ((8 1) (nil 2) (8 3))))
+= ((nil 2) (8 1 3))
+? (ACET-GEOM-LIST-EXTENTS (QUOTE ((3.0 2.0 7.0) (1.0 5.0))))
+= ((1.0 2.0) (3.0 5.0))
+? (ACET-GEOM-LIST-EXTENTS (QUOTE ((1 5) (2.5 3))))
+= ((1.0 3) (2.5 5))
+? (ACET-GEOM-SELF-INTERSECT (QUOTE ((0.0 0.0) (4.0 0.0) (2.0 0.0) (2.0 3.0))) nil)
+= (2.0 0.0)
+? (ACET-GEOM-SELF-INTERSECT (QUOTE ((0.0 0.0) (4.0 0.0) (4.0 4.0) (2.0 4.0) (2.0 0.0))) nil)
+= (2.0 0.0)
+? (ACET-GEOM-SELF-INTERSECT (QUOTE ((0.0 0.0) (4.0 0.0) (4.0 4.0) (2.0 4.0) (2.0 -1.0) (3.0 -1.0) (3.0 5.0))) nil)
+= (2.0 0.0)
+? (ACET-GEOM-SELF-INTERSECT (QUOTE ((0.0 0.0) (4.0 0.0) (4.0 4.0) (4.0 0.0) (8.0 0.0))) nil)
+= (4.0 0.0)
+? (ACET-GEOM-SELF-INTERSECT (QUOTE ((0.0 0.0 0.0) (4.0 4.0 0.0) (4.0 0.0 2.0) (0.0 4.0 2.0))) nil)
+= nil
+? (ACET-GEOM-POINT-ROTATE (QUOTE (2.0 1.0)) (QUOTE (1.0 1.0 3.0)) 1.5708)
+= (1.0 2.0 3.0)
+? (ACET-GEOM-POINT-ROTATE (QUOTE (2.0 1.0 3.0)) (QUOTE (1.0 1.0)) 1.5708)
+= (1.0 2.0 3.0)
+? (ACET-GEOM-POINT-ROTATE (QUOTE (2 1)) (QUOTE (1 1)) 0)
+= (2.0 1.0)
+? (ACET-GEOM-POINT-SCALE (QUOTE (2.0 4.0 5.0)) (QUOTE (0.0 0.0)) 0.5)
+= (1.0 2.0)
+? (ACET-GEOM-VECTOR-PARALLEL (QUOTE (1.0 0.0 0.0)) (QUOTE (1.0 1.0e-09 0.0)))
+= T
+? (ACET-GEOM-VECTOR-PARALLEL (QUOTE (1.0 0.0 0.0)) (QUOTE (1.0 1.0e-11 0.0)))
+= T
+? (ACET-GEOM-VECTOR-PARALLEL (QUOTE (0.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0)))
+= T
+? (ACET-GEOM-VECTOR-PARALLEL (QUOTE (1000.0 0.0 0.0)) (QUOTE (1000.0 1.0e-06 0.0)))
+= T
+? (ACET-GEOM-VECTOR-SIDE (QUOTE (1.0 1.0e-09)) (QUOTE (0.0 0.0)) (QUOTE (2.0 0.0)))
+= 1.0
+? (ACET-GEOM-VECTOR-SIDE (QUOTE (1.0 1.0e-13)) (QUOTE (0.0 0.0)) (QUOTE (2.0 0.0)))
+= 1.0
+? (ACET-GEOM-VECTOR-SIDE (QUOTE (1 1)) (QUOTE (0 0)) (QUOTE (0 0)))
+= 0.0
+? (ACET-GEOM-ARC-CENTER (QUOTE (1 0)) (QUOTE (0 1)) (QUOTE (-1 0)))
+= (0.0 0.0)
+? (ACET-GEOM-ARBITRARY-X (QUOTE (0.0 0.0 5.0)))
+= (5.0 0.0 0.0)
+? (ACET-GEOM-ARBITRARY-X (QUOTE (0.015625 0.0 0.999878)))
+= (0.0 0.01563 0.0)
+? (ACET-GEOM-ARBITRARY-X (QUOTE (0.0 0.0 0.0)))
+= (0.0 0.0 0.0)
+? (ACET-FILENAME-VALID "/nowhere/")
+= nil
+? (ACET-FILENAME-VALID "a>b")
+= nil
+? (ACET-FILENAME-VALID "a\"b")
+= T
+? (ACET-FILENAME-VALID "a\\b")
+= nil
+? (ACET-FILENAME-VALID " ")
+= T
+? (ACET-FILENAME-VALID "a;b,c=d`e")
+= T
+? (ACET-FILENAME-SUPPORTPATH-REMOVE (FINDFILE "default.lin"))
+= nil
+? (ACET-FILENAME-SUPPORTPATH-REMOVE (FINDFILE "iso.lin"))
+= nil
+? (ACET::EXPANDFN "default.lin" T)
+= ERROR no function definition: ACET::EXPANDFN
+? (ACET::EXPANDFN "a.lsp" nil)
+= ERROR no function definition: ACET::EXPANDFN
+? (ACET::EXPANDFN "~/zz" nil)
+= ERROR no function definition: ACET::EXPANDFN
+? (ACET::FILETYPE "/a.b/c")
+= ERROR no function definition: ACET::FILETYPE
+? (ACET-STR-ESC-WILDCARDS "`a")
+= "`a"
+? (ACET-LIST-IS-DOTTED-PAIR (QUOTE (1)))
+= nil
+? (ACET-LIST-IS-DOTTED-PAIR (QUOTE ((1 2) . 3)))
+= T
+? (ACET-LIST-PUT-NTH (QUOTE X) (QUOTE (A B C)) 1.0)
+= ERROR type d'argument incorrect: fixnump: 1.0
+? (ACET-LIST-REMOVE-NTH nil (QUOTE (A B)))
+= ERROR type d'argument incorrect: fixnump: nil
+? (ACET-LIST-REMOVE-DUPLICATES (QUOTE ((1.0 2.0) (1.01 2.0))) 0.1)
+= ((1.0 2.0))
+? (ACET-DXF 1 (QUOTE ((2 . 3) 5)))
+= ERROR liste d'associations incorrecte: (5)
+? (PROGN (COMMAND "_.UCS" "_O" "10,20,0") (COMMAND "_.UCS" "_Z" "30") (ACET-GEOM-Z-AXIS))
+= (0.0 0.0 1.0)
+? (ACET-GEOM-ANGLE-TRANS 1.0 0 1)
+= 0.4764
+? (ACET-GEOM-ANGLE-TRANS 1.0 1 0)
+= 1.5236
+? (ACET-GEOM-ANGLE-TRANS 0.1 0 1)
+= 5.85959
+? (ACET-GEOM-M-TRANS (QUOTE ((1.0 2.0) (3.0 4.0 5.0))) 0 1)
+= ((-16.7942 -11.0885 0.0) (-14.0622 -10.3564 5.0))
+? (ACET-POINT-FLAT (QUOTE (1.0 2.0 3.0)) 0 1)
+= (-16.7942 -11.0885 0.0)
+? (ACET-POINT-FLAT (QUOTE (1.0 2.0 3.0)) 1 0)
+= (9.86603 22.2321 0.0)
+? (ACET-GEOM-VECTOR-SIDE (QUOTE (1.0 1.0)) (QUOTE (0.0 0.0)) (QUOTE (2.0 0.0)))
+= 1.0
+? (ACET-GEOM-POINT-ROTATE (QUOTE (2.0 1.0)) (QUOTE (1.0 1.0)) 1.5708)
+= (1.0 2.0)
+? (PROGN (COMMAND "_.UCS" "_X" "90") (ACET-GEOM-Z-AXIS))
+= (0.5 -0.86603 0.0)
+? (ACET-GEOM-ANGLE-TRANS 1.0 0 1)
+= 0.0
+? (ACET-GEOM-ANGLE-TRANS 1.0 1 0)
+= 0.5236
+? (ACET-POINT-FLAT (QUOTE (1.0 2.0 3.0)) 0 1)
+= (-16.7942 3.0 0.0)
+? (ACET-POINT-FLAT (QUOTE (1.0 2.0 3.0)) 1 0)
+= (10.866 20.5 2.0)
+? (PROGN (COMMAND "_.UCS" "_W") (SETVAR "TILEMODE" 0) (ACET-SS-FLT-CSPACE))
+= ((410 . "Présentation1") (67 . 1))
+? (PROGN (SETVAR "TILEMODE" 1) (ACET-SS-FLT-CSPACE))
+= ((410 . "Model") (67 . 0))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

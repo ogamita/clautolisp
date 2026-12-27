@@ -684,11 +684,28 @@
     (:json
      (emit-json-value (report->plist report) stream))))
 
+(defun %host-text (text)
+  "TEXT, read raw from a file this host's text mode wrote, with each CR LF
+as LF on Windows, whose text files end their lines with CR LF (clautolisp's
+DEFAULT-LINE-ENDING, deferred-windows-text-files-crlf): the decoded text a
+scenario states is line-ending neutral; the bytes check sees the raw file."
+  (if (and text (uiop:os-windows-p))
+      (with-output-to-string (out)
+        (loop with length = (length text)
+              for index from 0 below length
+              for character = (char text index)
+              unless (and (char= character #\Return)
+                          (< (1+ index) length)
+                          (char= #\Linefeed (char text (1+ index))))
+                do (write-char character out)))
+      text))
+
 (defun capture-file-artifact (path &key (external-format :default))
-  (let ((text (handler-case
-                  (read-file-text path :external-format external-format)
-                (error ()
-                  nil))))
+  (let ((text (%host-text
+               (handler-case
+                   (read-file-text path :external-format external-format)
+                 (error ()
+                   nil)))))
     (make-file-compat-artifact
      :path path
      :bytes (read-file-bytes path)

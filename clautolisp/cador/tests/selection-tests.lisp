@@ -169,74 +169,6 @@ square polyline around it excluded (their ink never enters it)."
                  (clautolisp.autolisp-runtime:autolisp-runtime-error (c) c))
                'clautolisp.autolisp-runtime:autolisp-runtime-error))))
 
-;;; ssget "_F" / "_WP" / "_CP" -- fence and polygon selection.  The
-;;; rectangle fixture SEED-WINDOW-CROSSING doubles as the polygon fixture:
-;;; a polygon tracing the rectangle must agree with "_W"/"_C", and a
-;;; polygon with a diagonal edge must differ from any bounding box.
-
-(test ssget-window-polygon-matches-the-rectangle-of-window
-  "A WP polygon tracing the rectangle (0,0)-(10,10) selects exactly what
-ssget _W does: the entities lying entirely inside it."
-  (let* ((mock (make-cador))
-         (seeded (seed-window-crossing mock))
-         (set (host-ssget mock nil :mode (al-mode "_WP")
-                          :points '((0.0d0 0.0d0) (10.0d0 0.0d0)
-                                    (10.0d0 10.0d0) (0.0d0 10.0d0)))))
-    (is (equal '(:circle-inside :line-inside) (selected-names mock set seeded)))))
-
-(test ssget-crossing-polygon-matches-the-rectangle-of-crossing
-  "A CP polygon tracing the rectangle agrees with ssget _C: inside or
-crossing, so the enclosing circle and surrounding square stay excluded."
-  (let* ((mock (make-cador))
-         (seeded (seed-window-crossing mock))
-         (set (host-ssget mock nil :mode (al-mode "_CP")
-                          :points '((0.0d0 0.0d0) (10.0d0 0.0d0)
-                                    (10.0d0 10.0d0) (0.0d0 10.0d0)))))
-    (is (equal '(:arc-partly :circle-crossing :circle-inside :line-inside :line-through)
-               (selected-names mock set seeded)))))
-
-(test ssget-crossing-polygon-respects-a-diagonal-edge
-  "A triangle (0,0)-(12,0)-(0,12) has a diagonal hypotenuse no bounding box
-has: the crossing circle at (10,5) r2, selected by the rectangle, now lies
-beyond the hypotenuse and is excluded, while the lines through the area
-stay selected.  This proves genuine point-in-polygon geometry, not a bbox."
-  (let* ((mock (make-cador))
-         (seeded (seed-window-crossing mock))
-         (names (selected-names mock
-                 (host-ssget mock nil :mode (al-mode "_CP")
-                             :points '((0.0d0 0.0d0) (12.0d0 0.0d0) (0.0d0 12.0d0)))
-                 seeded)))
-    (is (null (member :circle-crossing names)))
-    (is (member :line-inside names))
-    (is (member :line-through names))))
-
-(test ssget-fence-selects-entities-its-line-crosses
-  "A vertical fence x=5 crosses the line spanning the area and the small
-circle centred on it, but not the line wholly off to the side (x in 1..2)
-nor the crossing circle at x=10."
-  (let* ((mock (make-cador))
-         (seeded (seed-window-crossing mock))
-         (names (selected-names mock
-                 (host-ssget mock nil :mode (al-mode "_F")
-                             :points '((5.0d0 -5.0d0) (5.0d0 15.0d0)))
-                 seeded)))
-    (is (member :line-through names))
-    (is (member :circle-inside names))
-    (is (null (member :line-inside names)))
-    (is (null (member :circle-crossing names)))))
-
-(test ssget-polygon-without-enough-points-signals
-  "WP/CP need at least three points; two is a runtime error, as _W/_C need
-exactly two."
-  (let ((mock (make-cador)))
-    (seed-window-crossing mock)
-    (is (typep (handler-case
-                   (progn (host-ssget mock nil :mode (al-mode "_WP")
-                                      :points '((0.0d0 0.0d0) (10.0d0 10.0d0)))
-                          nil)
-                 (clautolisp.autolisp-runtime:autolisp-runtime-error (c) c))
-               'clautolisp.autolisp-runtime:autolisp-runtime-error))))
-
 (test ssget-x-with-comma-alternation-matches-any
   (let ((mock (make-cador)))
     (seed-three-lines mock)
@@ -272,37 +204,11 @@ exactly two."
     (is (eq t signalled))))
 
 (test ssget-with-unsupported-mode-signals
-  ;; "ZZ" is not a mode cador implements (it was "L" before Last/Previous landed).
   (let ((mock (make-cador)))
-    (handler-case (host-ssget mock nil :mode (clautolisp.autolisp-runtime:make-autolisp-string "ZZ"))
+    (handler-case (host-ssget mock nil :mode (clautolisp.autolisp-runtime:make-autolisp-string "L"))
       (autolisp-runtime-error (condition)
         (is (eq :unsupported-ssget-mode
                 (autolisp-runtime-error-code condition)))))))
-
-;;; ssget "_L" (Last) and "_P" (Previous) -- ssget-previous-and-last (slice 3f)
-
-(test ssget-last-selects-the-newest-entity
-  (let ((mock (make-cador)))
-    (seed-three-lines mock)
-    (let ((set (host-ssget mock nil :mode (al-mode "_L"))))
-      (is (eql 1 (host-sslength mock set)))
-      (is (host-ssmemb mock set (host-entlast mock))))))
-
-(test ssget-previous-returns-the-last-selection-set
-  ;; seed-three-lines makes two LINEs and one CIRCLE (three entities).
-  (let ((mock (make-cador)))
-    (seed-three-lines mock)
-    ;; nothing selected yet -> Previous is nil
-    (is (null (host-ssget mock nil :mode (al-mode "_P"))))
-    ;; select all three; that becomes the previous set
-    (host-ssget mock nil :mode (al-mode "X"))
-    (is (eql 3 (host-sslength mock (host-ssget mock nil :mode (al-mode "_P")))))
-    ;; reading Previous does not consume it -- a second read returns it again
-    (is (eql 3 (host-sslength mock (host-ssget mock nil :mode (al-mode "_P")))))
-    ;; a filter narrows the returned set (two of the three are LINEs) without
-    ;; changing the stored previous
-    (is (eql 2 (host-sslength mock (host-ssget mock '((0 . "LINE")) :mode (al-mode "_P")))))
-    (is (eql 3 (host-sslength mock (host-ssget mock nil :mode (al-mode "_P")))))))
 
 ;;; ssget filter grammar: -4 relational / logical, -3 xdata ---------
 
@@ -511,11 +417,11 @@ CIRCLE with xdata under application MYAPP."
     (is (eql 0 (host-getvar mock "CMDECHO")))
     (host-setvar mock "ANGBASE" 1.5)
     (is (= 1.5d0 (host-getvar mock "ANGBASE")))
-    (host-setvar mock "CLAYER"
+    (host-setvar mock "USERS1"
                  (clautolisp.autolisp-runtime:make-autolisp-string "Drafting"))
     (is (string= "Drafting"
                  (clautolisp.autolisp-runtime:autolisp-string-value
-                  (host-getvar mock "CLAYER"))))))
+                  (host-getvar mock "USERS1"))))))
 
 (test setvar-rejects-read-only-and-unknown
   (let ((mock (make-cador)))
@@ -612,19 +518,3 @@ CIRCLE with xdata under application MYAPP."
         (is (string= "TESTAPP" (autolisp-string-value (first group))))
         (is (string= "layer-note"
                      (autolisp-string-value (cdr (assoc 1000 (rest group))))))))))
-
-;;; --- VLE-SELECTIONSET->LIST (end-to-end over a cador host) ------
-
-(test vle-selectionset->list-returns-the-picked-enames
-  (let ((mock (make-cador)))
-    (seed-three-lines mock)
-    (let* ((set (host-ssget mock nil :mode (al-mode "X")))
-           (clautolisp.autolisp-runtime:*default-runtime-host* mock)
-           (lst (clautolisp.autolisp-builtins-core::builtin-vle-selectionset->list set)))
-      (is (eql 3 (length lst)))
-      (is (every (lambda (e) (typep e 'clautolisp.autolisp-runtime:autolisp-ename)) lst))
-      ;; same enames, same order, as walking the set with host-ssname
-      (is (equal (mapcar #'clautolisp.autolisp-runtime:autolisp-ename-value lst)
-                 (loop for i from 0 below 3
-                       collect (clautolisp.autolisp-runtime:autolisp-ename-value
-                                (host-ssname mock set i))))))))

@@ -24,6 +24,8 @@
    #:host-document-list
    #:host-open-startup-drawing
    #:host-viewports
+   #:host-sheet-view
+   #:view-variable-in-ucs
    #:host-open-document-from-file
    #:host-document-of
    #:host-sysvar-scope
@@ -32,14 +34,17 @@
    ;; --- Entity API (autolisp-spec ch.16) -------------------------
    #:host-entget
    #:host-entmod
-   ;; Entity property protocol (GETPROPERTYVALUE / SETPROPERTYVALUE / ...)
-   #:host-entity-property-value
-   #:host-set-entity-property-value
-   #:host-entity-property-names
-   #:host-entity-property-readonly-p
    #:host-entmake
    #:host-entmakex
    #:host-entdel
+   #:host-entity-erased-p
+   #:host-object-properties
+   #:host-object-property
+   #:host-put-object-property
+   #:host-layout-viewport
+   #:host-viewport-layer-property
+   #:host-layer-state
+   #:host-put-viewport-layer-property
    #:host-entupd
    #:host-entlast
    #:host-entnext
@@ -47,10 +52,14 @@
    ;; --- Selection-set API ----------------------------------------
    #:host-ssget
    #:host-entsel
+   #:host-nentsel
    #:host-nentselp
    #:host-ssadd
    #:host-ssdel
+   #:host-forget-previous-selection
+   #:host-set-dbmod
    #:host-ssname
+   #:host-ssnamex
    #:host-sslength
    #:host-ssmemb
    #:host-ssgetfirst
@@ -59,7 +68,18 @@
    #:host-tblsearch
    #:host-tblnext
    #:host-tblobjname
-   #:host-table-entries
+   #:host-table-records
+   #:host-local-undo
+   #:host-annotation-scales
+   #:host-add-annotation-scale
+   #:host-remove-annotation-scale
+   #:host-object-annotation-scales
+   #:host-annotate-object
+   #:host-deannotate-object
+   #:host-reset-annotations
+   #:host-project-to-entity
+   #:host-boundary-polyline
+   #:host-subentities-at
    ;; --- Dictionaries ---------------------------------------------
    #:host-namedobjdict
    #:host-dictsearch
@@ -68,12 +88,14 @@
    #:host-dictremove
    #:host-dictrename
    #:host-dictobjname
-   #:host-dictionary-entries
    #:host-regapp
    ;; --- System variables -----------------------------------------
    #:host-getcname
    #:host-command-aliases
    #:host-option-keywords
+   #:*ucs-previous-stacks*
+   #:push-previous-ucs
+   #:pop-previous-ucs
    #:host-getvar
    #:host-setvar
    #:host-set-derived-sysvar
@@ -89,14 +111,17 @@
    #:note-host-document-closed
    #:host-registry-read #:host-registry-write
    #:host-registry-delete #:host-registry-descendents
+   #:host-cfg-read #:host-cfg-write #:*session-cfg*
    ;; --- Command dispatch -----------------------------------------
    #:host-command
    #:host-command-log
-   #:host-request-exit
    ;; --- Interactive prompts (autolisp-spec ch.18) ---------------
    #:host-prompt
    #:host-initget
    #:host-getstring
+   #:host-open-prompt
+   #:host-typed-input-ended
+   #:host-command-input-kind
    #:host-getint
    #:host-getreal
    #:host-getpoint
@@ -112,6 +137,7 @@
    #:host-grclear
    #:host-grread
    #:host-osnap
+   #:host-international-snaps
    #:host-redraw
    ;; --- COM / Visual LISP COM bridge (Phase 13) -----------------
    #:host-vlax-create-object
@@ -121,6 +147,7 @@
    #:host-vlax-put-property
    #:host-vlax-invoke-method
    #:host-vlax-property-available-p
+   #:host-vlax-property-read-only-p
    #:host-vlax-method-applicable-p
    #:host-vlax-get-acad-object
    #:host-vlax-ename->vla-object
@@ -160,4 +187,16 @@
    #:curve-second-deriv
    #:curve-closed-p
    #:curve-periodic-p
+   #:curve-planar-p
+   #:curve-closest-point-seen
+   ;; smooth-curves.lisp
+   #:de-boor
+   #:ellipse-curve
+   #:spline-curve
+   #:curve-pieces
+   #:*linear-text-function*
+   #:*angular-text-function*
+   #:linear-text
+   #:angular-text
+   #:curve-area-of-sides
    #:curve-area))

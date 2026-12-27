@@ -1,0 +1,95 @@
+product BricsCAD 26.0 BricsCAD
+? PLINE point by point
+  "_.PLINE" -> 1 "PLINE" nil
+  (EVAL (COMMAND '(0.0 0.0))) -> 1 "PLINE" nil
+  (EVAL (COMMAND '(1.0 0.0))) -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (COMMAND '(1.0 1.0))) -> 1 "PLINE" ("LWPOLYLINE")
+  "" -> 0 "" ("LWPOLYLINE")
+PLINE point by point => ("LWPOLYLINE")
+? PLINE with points and an option
+  ("_.PLINE" (0.0 0.0) (1.0 0.0)) -> 1 "PLINE" ("LWPOLYLINE")
+  ((1.0 1.0) "_C") -> 0 "" ("LWPOLYLINE")
+PLINE with points and an option => ("LWPOLYLINE")
+? PLINE cancelled
+  ("_.PLINE" (0.0 0.0) (1.0 0.0)) -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (COMMAND)) -> 0 "" ("LWPOLYLINE")
+PLINE cancelled => ("LWPOLYLINE")
+? LINE
+  ("_.LINE" (0.0 0.0) (1.0 0.0)) -> 1 "LINE" ("LINE")
+  (EVAL (COMMAND '(1.0 1.0))) -> 1 "LINE" ("LINE" "LINE")
+  "_C" -> 0 "" ("LINE" "LINE" "LINE")
+LINE => ("LINE" "LINE" "LINE")
+? LINE cancelled
+  ("_.LINE" (0.0 0.0) (1.0 0.0)) -> 1 "LINE" ("LINE")
+  (EVAL (COMMAND)) -> 0 "" ("LINE")
+LINE cancelled => ("LINE")
+? CIRCLE
+  "_.CIRCLE" -> 1 "CIRCLE" nil
+  (EVAL (COMMAND '(0.0 0.0))) -> 1 "CIRCLE" nil
+  2.0 -> 0 "" ("CIRCLE")
+CIRCLE => ("CIRCLE")
+? a command name in another command
+  ("_.LINE" (0.0 0.0) (1.0 0.0)) -> 1 "LINE" ("LINE")
+  ("_.CIRCLE" (0.0 0.0) 2.0) -> 1 "LINE" ("LINE" "LINE" "LINE")
+  cancelled
+a command name in another command => ("LINE" "LINE" "LINE")
+? a bad token
+  ("_.LINE" (0.0 0.0) (1.0 0.0)) -> 1 "LINE" ("LINE")
+  "foo" -> 1 "LINE" ("LINE")
+  (EVAL (COMMAND '(1.0 1.0))) -> 1 "LINE" ("LINE" "LINE")
+  "" -> 0 "" ("LINE" "LINE")
+a bad token => ("LINE" "LINE")
+? ENTMAKE between
+  ("_.PLINE" (0.0 0.0) (1.0 0.0)) -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (ENTMAKE '((0 . "POINT") (10 0.0 0.0 0.0)))) -> 1 "PLINE" ("LWPOLYLINE" "POINT")
+  (EVAL (COMMAND '(1.0 1.0))) -> 1 "PLINE" ("LWPOLYLINE" "POINT")
+  "" -> 0 "" ("POINT" "LWPOLYLINE")
+ENTMAKE between => ("POINT" "LWPOLYLINE")
+? SETVAR between
+  ("_.PLINE" (0.0 0.0) (1.0 0.0)) -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (SETVAR "CECOLOR" "3")) -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (COMMAND '(1.0 1.0))) -> 1 "PLINE" ("LWPOLYLINE")
+  "" -> 0 "" ("LWPOLYLINE")
+SETVAR between => ("LWPOLYLINE")
+colour (62 . 3) 3
+? -LAYER
+  "_.-LAYER" -> 1 "-LAYER" nil
+  ("_M" "OC1") -> 1 "-LAYER" nil
+  ("_C" "3") -> 1 "-LAYER" nil
+  "" -> 1 "-LAYER" nil
+  "" -> 0 "" nil
+-LAYER => nil
+layer (62 . 3) OC1
+? TEXT
+  ("_.TEXT" (0.0 0.0)) -> 1 "TEXT" nil
+  (2.5 0.0) -> 1 "TEXT" nil
+  "words" -> 0 "" ("TEXT")
+TEXT => ("TEXT")
+? MOVE
+  ("_.MOVE" <Entity name: 6000014e98f0> "") -> 1 "MOVE" nil
+  (EVAL (COMMAND '(0.0 0.0))) -> 1 "MOVE" nil
+  (EVAL (COMMAND '(5.0 5.0))) -> 0 "" nil
+MOVE => nil
+? ERASE
+  "_.ERASE" -> 1 "ERASE" nil
+  (<Entity name: 6000014e98f0>) -> 1 "ERASE" nil
+  "" -> 0 "" nil
+ERASE => nil
+? a loop until it ends
+  ("_.PLINE" (0.0 0.0) (1.0 0.0)) -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (WHILE (= 1 (LOGAND 1 (GETVAR "CMDACTIVE"))) (COMMAND ""))) -> 0 "" ("LWPOLYLINE")
+a loop until it ends => ("LWPOLYLINE")
+? ENTLAST in the middle
+  ("_.LINE" (0.0 0.0) (1.0 0.0) (1.0 1.0)) -> 1 "LINE" ("LINE" "LINE")
+  last "LINE"
+  (EVAL (OC-OUT (STRCAT "  last " (VL-PRIN1-TO-STRING (CDR (ASSOC 0 (ENTGET (ENTLAST)))))))) -> 1 "LINE" ("LINE" "LINE")
+  "" -> 0 "" ("LINE" "LINE")
+ENTLAST in the middle => ("LINE" "LINE")
+? U in PLINE
+  ("_.PLINE" (0.0 0.0) (1.0 0.0) (2.0 0.0)) -> 1 "PLINE" ("LWPOLYLINE")
+  "_U" -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (COMMAND '(1.0 1.0))) -> 1 "PLINE" ("LWPOLYLINE")
+  "" -> 0 "" ("LWPOLYLINE")
+U in PLINE => ("LWPOLYLINE")
+corners ((0.0 0.0) (1.0 0.0) (1.0 1.0))
+DONE

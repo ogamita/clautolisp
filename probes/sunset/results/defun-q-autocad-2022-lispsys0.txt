@@ -1,0 +1,50 @@
+ENGINE	acad	24.1	S.203.0.0 (UNICODE)	FR
+PART	defun-q
+CASE	(type dq)	VALUE LIST
+CASE	(vl-prin1-to-string dq)	VALUE "((A / B) (SETQ B 1) (+ A B))"
+CASE	(vl-prin1-to-string dq0)	VALUE "(nil 1)"
+CASE	(car dq)	VALUE (A / B)
+CASE	(cdr dq)	VALUE ((SETQ B 1) (+ A B))
+CASE	(length dq)	VALUE 3
+CASE	(dq 2)	VALUE 3
+CASE	(dq0)	VALUE 1
+CASE	(apply dq '(5))	ERROR "type d'argument incorrect: numberp: nil"
+CASE	(apply 'dq '(5))	VALUE 6
+CASE	(mapcar 'dq '(1 2))	VALUE (2 3)
+CASE	(mapcar dq '(1 2))	ERROR "type d'argument incorrect: numberp: nil"
+CASE	(defun-q-list-ref 'dq)	VALUE ((A / B) (SETQ B 1) (+ A B))
+CASE	(eq (defun-q-list-ref 'dq) dq)	VALUE T
+CASE	(equal (defun-q-list-ref 'dq) dq)	VALUE T
+CASE	(defun-q-list-ref 'dn)	VALUE nil
+CASE	(defun-q-list-ref 'car)	VALUE nil
+CASE	(defun-q-list-ref 'undefined-okw)	VALUE nil
+CASE	(defun-q-list-set 'dq2 '((x) (* x 2)))	VALUE DQ2
+CASE	(type dq2)	VALUE LIST
+CASE	(vl-prin1-to-string dq2)	VALUE "((X) (* X 2))"
+CASE	(dq2 3)	VALUE 6
+CASE	(defun-q-list-set 'dq3 '((/ v) (setq v 7) v))	VALUE DQ3
+CASE	(dq3)	VALUE 7
+CASE	(setq dl '((x) (* x 3)))	VALUE ((X) (* X 3))
+CASE	(dl 4)	VALUE 12
+CASE	(setq l2 (list '(y) '(+ y 100)))	VALUE ((Y) (+ Y 100))
+CASE	(l2 1)	VALUE 101
+CASE	(eval '(l2 1))	VALUE 101
+CASE	(apply '((x) (* x 10)) '(2))	ERROR "type d'argument incorrect: numberp: nil"
+CASE	(eval (read "(((x) (* x 2)) 3)"))	ERROR "type d'argument incorrect: numberp: nil"
+CASE	(eval (read "((quote ((x) (* x 2))) 3)"))	VALUE 6
+CASE	(setq dq4 '((a b) (list b a)))	VALUE ((A B) (LIST B A))
+CASE	(dq4 1 2)	VALUE (2 1)
+CASE	(dq4 1)	ERROR "nombre d'arguments insuffisants"
+CASE	(setq dq5 '(nil 42))	VALUE (nil 42)
+CASE	(dq5)	VALUE 42
+CASE	(setq dq6 '(5 6))	VALUE (5 6)
+CASE	(dq6)	ERROR "fonction incorrecte: (5 6)"
+CASE	(setq dq (append dq '((* 100 a))))	VALUE ((A / B) (SETQ B 1) (+ A B) (* 100 A))
+CASE	(dq 2) after append	VALUE 200
+CASE	(type (defun-q-list-ref 'dq))	VALUE LIST
+CASE	(vl-symbol-value 'dq)	VALUE ((A / B) (SETQ B 1) (+ A B) (* 100 A))
+CASE	(defun-q dq7 (x) x)	VALUE DQ7
+CASE	(type (defun-q dq8 () 1))	VALUE SYM
+CASE	(dq 1 2) too many	ERROR "nombre d'arguments trop important"
+CASE	(dq) too few	ERROR "nombre d'arguments insuffisants"
+DONE

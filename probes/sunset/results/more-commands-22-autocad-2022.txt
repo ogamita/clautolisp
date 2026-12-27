@@ -1,0 +1,197 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? ATTEXT C at1
+ATTEXT C at1 inputs (4 OF 4 ENDED "")
+ATTEXT C at1 => 0
+file
+  |'ATX', 10.00, 1.50,'LX','2B7', 1, 1, 28.648, 2.00,'bolt', 12.0|
+  |'ATX', 20.00, 1.50,'LX','2BB', 2, 1, 28.648, 2.00,'it's a, "l', 3.8|
+? ATTEXT S at1
+ATTEXT S at1 inputs (4 OF 4 ENDED "")
+ATTEXT S at1 => 0
+file
+  |ATX          10.00      1.50LX    2B7      1  1  28.648  2.00bolt        12.0|
+  |ATX          20.00      1.50LX    2BB      2  1  28.648  2.00it's a, "l   3.8|
+? ATTEXT C at2
+ATTEXT C at2 inputs (4 OF 4 ENDED "")
+ATTEXT C at2 => 0
+file
+  |"bolt"; 12|
+  |"it's a,"lon"; 4|
+? ATTEXT S at2
+ATTEXT S at2 inputs (4 OF 4 ENDED "")
+ATTEXT S at2 => 0
+file
+  |bolt            12|
+  |it's a, "lon     4|
+? ATTEXT C at3
+ATTEXT C at3 inputs (4 OF 4 ENDED "")
+ATTEXT C at3 => 0
+file
+  |'12','','ATX'|
+  |'3.75','','ATX'|
+? ATTEXT S at3
+ATTEXT S at3 inputs (4 OF 4 ENDED "")
+ATTEXT S at3 => 0
+file
+  |12     ATX |
+  |3.75   ATX |
+? ATTEXT D
+ATTEXT D inputs (3 OF 3 ENDED "")
+ATTEXT D => 0
+file
+  |  0|
+  |INSERT|
+  |  5|
+  |2B7|
+  |100|
+  |AcDbEntity|
+  |  8|
+  |LX|
+  | 66|
+  |     1|
+  |100|
+  |AcDbBlockReference|
+  |  2|
+  |ATX|
+  | 10|
+  |10.0|
+  | 20|
+  |1.5|
+  | 30|
+  |0.0|
+  | 41|
+  |2.0|
+  | 50|
+  |28.64789|
+  |  0|
+  |ATTRIB|
+  |  5|
+  |2B8|
+  |100|
+  |AcDbEntity|
+  |  8|
+  |0|
+  |100|
+  |AcDbAttribute|
+  |  1|
+  |bolt|
+  |  2|
+  |NAME|
+  | 70|
+  |     0|
+  |  0|
+  |ATTRIB|
+  |  5|
+  |2B9|
+  |100|
+  |AcDbEntity|
+  |  8|
+  |0|
+  |100|
+  |AcDbAttribute|
+  |  1|
+  |12|
+  |  2|
+  |QTY|
+  | 70|
+  |     0|
+  |  0|
+  |SEQEND|
+  |  5|
+  |2BA|
+  |100|
+  |AcDbEntity|
+  |  8|
+  |0|
+  |100|
+  |AcDbSequenceEnd|
+  |  0|
+  |INSERT|
+  |  5|
+  |2BB|
+  |100|
+  |AcDbEntity|
+  |  8|
+  |LX|
+  | 66|
+  |     1|
+  |100|
+  |AcDbBlockReference|
+  |  2|
+  |ATX|
+  | 10|
+  |20.0|
+  | 20|
+  |1.5|
+  | 30|
+  |0.0|
+  | 41|
+  |2.0|
+  | 50|
+  |28.64789|
+  |  0|
+  |ATTRIB|
+  |  5|
+  |2BC|
+  |100|
+  |AcDbEntity|
+  |  8|
+  |0|
+  |100|
+  |AcDbAttribute|
+  |  1|
+  |it's a, "long" nut|
+  |  2|
+  |NAME|
+  | 70|
+  |     0|
+  |  0|
+  |ATTRIB|
+  |  5|
+  |2BD|
+  |100|
+  |AcDbEntity|
+  |  8|
+  |0|
+  |100|
+  |AcDbAttribute|
+  |  1|
+  |3.75|
+  |  2|
+  |QTY|
+  | 70|
+  |     0|
+  |  0|
+  |SEQEND|
+  |  5|
+  |2BE|
+  |100|
+  |AcDbEntity|
+  |  8|
+  |0|
+  |100|
+  |AcDbSequenceEnd|
+  |  0|
+  |EOF|
+leaders (((10 13.0 205.0 0.0) (12 15.0 207.033 0.0) (10 5.0 205.0 0.0) (10 0.0 200.0 0.0) (10 1.0 1.0 1.0)) ((10 15.0 214.0 0.0) (12 17.0 216.033 0.0) (10 7.0 214.0 0.0) (10 0.0 210.0 0.0) (10 1.0 1.0 1.0)) ((10 17.0 226.0 0.0) (12 19.0 228.033 0.0) (10 9.0 226.0 0.0) (10 0.0 220.0 0.0) (10 1.0 1.0 1.0)))
+? MLEADERALIGN
+MLEADERALIGN inputs (6 OF 6 OPEN "MLEADERALIGN")
+MLEADERALIGN => (((10 13.0 205.0 0.0) (12 15.0 207.033 0.0) (10 5.0 205.0 0.0) (10 0.0 200.0 0.0) (10 1.0 1.0 1.0)) ((10 15.0 214.0 0.0) (12 17.0 216.033 0.0) (10 7.0 214.0 0.0) (10 0.0 210.0 0.0) (10 1.0 1.0 1.0)) ((10 17.0 226.0 0.0) (12 19.0 228.033 0.0) (10 9.0 226.0 0.0) (10 0.0 220.0 0.0) (10 1.0 1.0 1.0)))
+? MLEADERALIGN, RETURN
+MLEADERALIGN, RETURN inputs (7 OF 7 OPEN "MLEADERALIGN")
+MLEADERALIGN, RETURN => (((10 13.0 205.0 0.0) (12 15.0 207.033 0.0) (10 5.0 205.0 0.0) (10 0.0 200.0 0.0) (10 1.0 1.0 1.0)) ((10 15.0 214.0 0.0) (12 17.0 216.033 0.0) (10 7.0 214.0 0.0) (10 0.0 210.0 0.0) (10 1.0 1.0 1.0)) ((10 17.0 226.0 0.0) (12 19.0 228.033 0.0) (10 9.0 226.0 0.0) (10 0.0 220.0 0.0) (10 1.0 1.0 1.0)))
+? MLEADERALIGN, sloping
+MLEADERALIGN, sloping inputs (7 OF 7 OPEN "MLEADERALIGN")
+MLEADERALIGN, sloping => (((10 13.0 205.0 0.0) (12 15.0 207.033 0.0) (10 5.0 205.0 0.0) (10 0.0 200.0 0.0) (10 1.0 1.0 1.0)) ((10 15.0 214.0 0.0) (12 17.0 216.033 0.0) (10 7.0 214.0 0.0) (10 0.0 210.0 0.0) (10 1.0 1.0 1.0)) ((10 17.0 226.0 0.0) (12 19.0 228.033 0.0) (10 9.0 226.0 0.0) (10 0.0 220.0 0.0) (10 1.0 1.0 1.0)))
+dimension (("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0)) ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0)) ("LINE" (2.5 -10.0 0.0) (17.5 -10.0 0.0)) ("SOLID" (2.5 -9.583 0.0) (2.5 -10.417 0.0)) ("SOLID" (17.5 -9.583 0.0) (17.5 -10.417 0.0)) ("MTEXT" (10.0 -8.099 0.0) (1.0 0.0 0.0)) ("POINT" (0.0 -20.0 0.0) nil) ("POINT" (20.0 -20.0 0.0) nil) ("POINT" (20.0 -10.0 0.0) nil))
+? DIMBREAK
+DIMBREAK inputs (3 OF 3 ENDED "")
+DIMBREAK => ((("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0)) ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0)) ("LINE" (2.5 -10.0 0.0) (17.5 -10.0 0.0)) ("SOLID" (2.5 -9.583 0.0) (2.5 -10.417 0.0)) ("SOLID" (17.5 -9.583 0.0) (17.5 -10.417 0.0)) ("MTEXT" (10.0 -8.099 0.0) (1.0 0.0 0.0)) ("POINT" (0.0 -20.0 0.0) nil) ("POINT" (20.0 -20.0 0.0) nil) ("POINT" (20.0 -10.0 0.0) nil)) nil nil)
+? DIMBREAK, Remove
+DIMBREAK, Remove inputs (3 OF 3 ENDED "")
+DIMBREAK, Remove => (("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0)) ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0)) ("LINE" (2.5 -10.0 0.0) (17.5 -10.0 0.0)) ("SOLID" (2.5 -9.583 0.0) (2.5 -10.417 0.0)) ("SOLID" (17.5 -9.583 0.0) (17.5 -10.417 0.0)) ("MTEXT" (10.0 -8.099 0.0) (1.0 0.0 0.0)) ("POINT" (0.0 -20.0 0.0) nil) ("POINT" (20.0 -20.0 0.0) nil) ("POINT" (20.0 -10.0 0.0) nil))
+? DIMBREAK, Auto
+DIMBREAK, Auto inputs (3 OF 3 ENDED "")
+DIMBREAK, Auto => (("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0)) ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0)) ("LINE" (2.5 -10.0 0.0) (17.5 -10.0 0.0)) ("SOLID" (2.5 -9.583 0.0) (2.5 -10.417 0.0)) ("SOLID" (17.5 -9.583 0.0) (17.5 -10.417 0.0)) ("MTEXT" (10.0 -8.099 0.0) (1.0 0.0 0.0)) ("POINT" (0.0 -20.0 0.0) nil) ("POINT" (20.0 -20.0 0.0) nil) ("POINT" (20.0 -10.0 0.0) nil))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

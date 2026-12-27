@@ -1,0 +1,44 @@
+? (PUT "aq.lsp" "(setq aqhit (cons 'loaded aqhit))\n(defun c:aqa () (setq aqhit (cons 'aqa aqhit)) \"a\")\n(defun c:aqb () \"b\")\n(defun aqd (x) (* 2 x))\n")
+= "aq.lsp"
+? (AUTOLOAD (STRCAT XD "aq.lsp") '("aqa" "AQB" "c:aqc"))
+= #<UNBOUND-VALUE>
+? (LIST (TYPE C:AQA) (TYPE C:AQB) (TYPE C:AQC) (TYPE AQA) (TYPE AQB) (TYPE C:C:AQC))
+= (SUBR SUBR NIL NIL NIL SUBR)
+? AQHIT
+= nil
+? (C:AQA)
+= "a"
+? AQHIT
+= (AQA LOADED)
+? (C:AQA)
+= "a"
+? (C:AQB)
+= "b"
+? (PROGN (SETQ AQHIT NIL) (AUTOLOAD (STRCAT XD "aq") '("aqa")))
+= #<UNBOUND-VALUE>
+? (C:AQA)
+= "a"
+? AQHIT
+= (AQA)
+? (AUTOLOAD (STRCAT XD "nofile") '("aqe"))
+= #<UNBOUND-VALUE>
+? (TYPE C:AQE)
+= SUBR
+? (C:AQE)
+= nil
+? (AUTOLOAD (STRCAT XD "aq") '("aqf"))
+= #<UNBOUND-VALUE>
+? (C:AQF)
+= nil
+? (TYPE C:AQF)
+= nil
+? (AUTOLOAD (STRCAT XD "aq") NIL)
+= #<UNBOUND-VALUE>
+? (AUTOLOAD (STRCAT XD "aq") "aqa")
+= #<UNBOUND-VALUE>
+? (AUTOLOAD (STRCAT XD "aq") '(AQG))
+= ERROR bad argument type <AQG> ; expected <STRING> at [strcat]
+? (AUTOLOAD NIL '("aqa"))
+= ERROR bad argument type <NIL> ; expected <STRING> at [vl-string-trim]
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

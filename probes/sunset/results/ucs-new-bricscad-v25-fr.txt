@@ -1,0 +1,10 @@
+new origin => (ENDED (100.0 170.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0))
+new z => (ENDED (0.0 0.0 0.0) (0.866025403784439 0.5 0.0) (-0.5 0.866025403784439 0.0))
+new za => (ENDED (1.0 2.0 3.0) (-1.0 0.0 0.0) (0.0 0.0 1.0))
+new 3 => (ENDED (1.0 2.0 3.0) (0.0 1.0 0.0) (-1.0 0.0 0.0))
+new return => (ENDED (0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0))
+entmod => nil
+same => T
+xdata => (-3 ("PLOTTRANSPARENCY" (1071 . 1)))
+layout => "Model"
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

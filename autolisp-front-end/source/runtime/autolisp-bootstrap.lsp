@@ -75,9 +75,14 @@
   (if *AUTOLISP_QUIT_ON_FINISH*
     (progn
       (vl-catch-all-apply 'setvar (list "FILEDIA" 0))
-      (if (= 0 (getvar "DBMOD"))
-        (vl-catch-all-apply 'command (list "_.QUIT"))
-        (vl-catch-all-apply 'command (list "_.QUIT" "_N")))))
+      ;; A lambda: (vl-catch-all-apply 'command ...) is an error on BricsCAD,
+      ;; and one that is not even caught on AutoCAD.
+      (vl-catch-all-apply
+        '(lambda ()
+           (if (= 0 (getvar "DBMOD"))
+             (command "_.QUIT")
+             (command "_.QUIT" "_N")))
+        nil)))
   1)
 
 (defun autolisp-write-line (alfe--path alfe--text / alfe--f)
@@ -228,9 +233,13 @@
 ;; itself by reading it back -- the CAD's reader is the one that will read the
 ;; file, so its verdict is the one that counts:
 ;;   1. the plain princ text (3.0, 0.5: kept as the user would write them);
-;;   2. (rtos x 1 16): scientific, 17 significant digits -- enough for any
-;;      double -- and any magnitude (1.0e-300, 1.0e300);
-;;   3. (rtos x 2 16): decimal, for a CAD whose reader would not take 2.
+;;   2. (rtos x 1 16): scientific. Every CAD stops at 16 significant digits
+;;      here, whatever the precision asked (measured on AutoCAD 2022,
+;;      BricsCAD V25 and V27), and many doubles need 17. AutoCAD's is also
+;;      off by a few units of the 16th digit, and stops at the exponent 99;
+;;   3. (rtos x 2 16): decimal, for a CAD whose reader would not take 2;
+;;   4. 17 digits computed from the value and corrected with what the reader
+;;      makes of them (autolisp-real-17-digits-text): any magnitude.
 ;; RTOS output depends on DIMZIN (its zero-suppression bits can drop the
 ;; leading zero, ".5", or the trailing ones, "3" for 3.0), so it is normalised
 ;; to always carry a digit before and after the point; a REAL stays a REAL.
@@ -275,6 +284,64 @@
     nil
     (autolisp-real-text-normalize alfe--s)))
 
+;; N, a non-negative integer, in WIDTH digits.
+(defun autolisp-zero-padded (alfe--n alfe--width / alfe--s)
+  (setq alfe--s (itoa alfe--n))
+  (while (< (strlen alfe--s) alfe--width)
+    (setq alfe--s (strcat "0" alfe--s)))
+  alfe--s)
+
+;; Scientific text with 17 significant digits that reads back to the REAL X
+;; (not zero), or NIL when none is found. The digits are held as two integers,
+;; HI (8 digits) and LO (9 digits), since AutoLISP integers have 32 bits. The
+;; first ones come from dividing X by its power of ten, which may be off by a
+;; few units; the difference between X and what the text reads as then tells
+;; by how many, and the next text is right.
+(defun autolisp-real-17-digits-text (alfe--x / alfe--abs alfe--e alfe--m alfe--hi alfe--lo
+                                     alfe--k alfe--text alfe--y alfe--try alfe--res)
+  (setq alfe--abs (abs alfe--x))
+  (setq alfe--e (fix (/ (log alfe--abs) (log 10.0))))
+  (setq alfe--m (/ alfe--abs (expt 10.0 alfe--e)))
+  (cond
+    ((< alfe--m 1.0) (setq alfe--e (- alfe--e 1)) (setq alfe--m (* alfe--m 10.0)))
+    ((>= alfe--m 10.0) (setq alfe--e (+ alfe--e 1)) (setq alfe--m (/ alfe--m 10.0))))
+  (setq alfe--hi (fix (* alfe--m 1.0e7)))
+  (setq alfe--lo (fix (* (- (* alfe--m 1.0e7) alfe--hi) 1.0e9)))
+  (setq alfe--try 0)
+  (while (and (null alfe--res) (< alfe--try 6))
+    (cond
+      ((< alfe--lo 0) (setq alfe--lo (+ alfe--lo 1000000000)) (setq alfe--hi (- alfe--hi 1)))
+      ((>= alfe--lo 1000000000) (setq alfe--lo (- alfe--lo 1000000000)) (setq alfe--hi (+ alfe--hi 1))))
+    (cond
+      ((>= alfe--hi 100000000)
+       ;; 9.99... rounded up to 10: the digits after the first are zeros.
+       (setq alfe--hi 10000000)
+       (setq alfe--lo 0)
+       (setq alfe--e (+ alfe--e 1)))
+      ((< alfe--hi 10000000)
+       (setq alfe--hi 99999999)
+       (setq alfe--lo 999999999)
+       (setq alfe--e (- alfe--e 1))))
+    (setq alfe--text (strcat (if (minusp alfe--x) "-" "")
+                             (substr (itoa alfe--hi) 1 1) "." (substr (itoa alfe--hi) 2)
+                             (autolisp-zero-padded alfe--lo 9)
+                             "E" (if (minusp alfe--e) "-" "+")
+                             (autolisp-zero-padded (abs alfe--e) 2)))
+    (setq alfe--y (autolisp-real-text-value alfe--text))
+    (cond
+      ((null alfe--y) (setq alfe--try 6))
+      ((= alfe--y alfe--x) (setq alfe--res alfe--text))
+      (T
+       ;; In units of the 17th digit.
+       (setq alfe--k (* (/ (- (abs alfe--x) (abs alfe--y)) alfe--abs) alfe--m 1.0e16))
+       (cond
+         ((> (abs alfe--k) 9.0e8) (setq alfe--try 6))
+         ((< (abs alfe--k) 1.0) (setq alfe--k (if (minusp alfe--k) -1 1)))
+         (T (setq alfe--k (fix alfe--k))))
+       (if (< alfe--try 6) (setq alfe--lo (+ alfe--lo alfe--k)))))
+    (setq alfe--try (+ alfe--try 1)))
+  alfe--res)
+
 ;; T when the REAL X is a negative zero. = cannot tell -0.0 from 0.0, but
 ;; ATAN (atan2) can: (atan -0.0 -1.0) is -pi, (atan 0.0 -1.0) is +pi.
 (defun autolisp-real-negative-zero-p (alfe--x / alfe--r)
@@ -284,7 +351,7 @@
          (and (not (vl-catch-all-error-p alfe--r)) (minusp alfe--r)))))
 
 ;; Source text for the REAL X that reads back to X itself.
-(defun autolisp-real-source-text (alfe--x / alfe--plain alfe--sci alfe--dec)
+(defun autolisp-real-source-text (alfe--x / alfe--plain alfe--sci alfe--dec alfe--fine)
   (setq alfe--plain (autolisp-render alfe--x))
   (cond
     ;; Zero: every candidate reads back = to it whatever its sign, so the
@@ -297,6 +364,10 @@
     ((and (setq alfe--dec (autolisp-real-rtos-text alfe--x 2))
           (autolisp-real-text-reads-back-p alfe--dec alfe--x))
      alfe--dec)
+    ((progn
+       (setq alfe--fine (vl-catch-all-apply 'autolisp-real-17-digits-text (list alfe--x)))
+       (= (type alfe--fine) 'STR))
+     alfe--fine)
     ((and alfe--sci (autolisp-real-text-value alfe--sci)) alfe--sci)
     ((and alfe--dec (autolisp-real-text-value alfe--dec)) alfe--dec)
     (T alfe--plain)))
@@ -403,28 +474,35 @@
   (and (= (substr alfe--text alfe--idx 1) "|")
        (= (substr alfe--text (+ alfe--idx 1) 1) ";")))
 
-;; TEXT without its block comments, each replaced by one space, for the
-;; loader's own READ: what the CAD's READ makes of a block comment inside
-;; a form is not something the loader needs to depend on. TEXT is
-;; returned as is when it holds no ;| at all.
-(defun autolisp-source-strip-block-comments (alfe--text / alfe--idx alfe--len alfe--ch alfe--in-string alfe--escape alfe--in-line alfe--acc alfe--seg)
-  (if (not (vl-string-search ";|" alfe--text))
+;; TEXT as it is given to the CAD's READ: the same forms, with no
+;; semicolon left in it. A block comment becomes one space, a line comment
+;; goes up to its newline, and a ; inside a string becomes the octal escape
+;; \073, which reads back as the same character. BricsCAD V27's READ takes a
+;; ; inside a string for a comment once a \" (27.1.05) or a \\ (27.1.07) has
+;; occurred before it, and then drops the rest of the line
+;; (alfe-bricscad-v27-read-semicolon-in-string). An escaped semicolon, \; ,
+;; reads as ; everywhere: its backslash already there takes the 073. TEXT is
+;; returned as is when it holds no ; at all.
+(defun autolisp-source-text-for-read (alfe--text / alfe--idx alfe--len alfe--ch alfe--in-string alfe--escape alfe--acc alfe--seg)
+  (if (not (vl-string-search ";" alfe--text))
     alfe--text
     (progn
       (setq alfe--idx 1)
       (setq alfe--len (strlen alfe--text))
       (setq alfe--in-string nil)
       (setq alfe--escape nil)
-      (setq alfe--in-line nil)
       (setq alfe--acc '())
       (setq alfe--seg 1)
       (while (<= alfe--idx alfe--len)
         (setq alfe--ch (substr alfe--text alfe--idx 1))
         (cond
-          (alfe--in-line
-           (if (= alfe--ch "\n") (setq alfe--in-line nil)))
           (alfe--in-string
            (cond
+             ((= alfe--ch ";")
+              (setq alfe--acc (cons (if alfe--escape "073" "\\073")
+                                    (cons (substr alfe--text alfe--seg (- alfe--idx alfe--seg)) alfe--acc)))
+              (setq alfe--seg (+ alfe--idx 1))
+              (setq alfe--escape nil))
              (alfe--escape (setq alfe--escape nil))
              ((= alfe--ch "\\") (setq alfe--escape T))
              ((= alfe--ch "\"") (setq alfe--in-string nil))))
@@ -437,12 +515,23 @@
              (setq alfe--idx (+ alfe--idx 1)))
            ;; idx is on the | of |; (or past the end): skip that |, the
            ;; loop step skips the ;.
-           (setq alfe--seg (+ alfe--idx 2)))
-          ((= alfe--ch ";") (setq alfe--in-line T)))
+           (setq alfe--idx (+ alfe--idx 1))
+           (setq alfe--seg (+ alfe--idx 1)))
+          ((= alfe--ch ";")
+           (setq alfe--acc (cons (substr alfe--text alfe--seg (- alfe--idx alfe--seg)) alfe--acc))
+           (while (and (<= alfe--idx alfe--len)
+                       (/= (substr alfe--text alfe--idx 1) "\n"))
+             (setq alfe--idx (+ alfe--idx 1)))
+           ;; idx is on the newline (or past the end), which is kept.
+           (setq alfe--seg alfe--idx)))
         (setq alfe--idx (+ alfe--idx 1)))
       (if (<= alfe--seg alfe--len)
         (setq alfe--acc (cons (substr alfe--text alfe--seg) alfe--acc)))
       (apply 'strcat (reverse alfe--acc)))))
+
+;; READ for text a user wrote: every READ of such text goes through here.
+(defun autolisp-read-source-text (alfe--text)
+  (read (autolisp-source-text-for-read alfe--text)))
 
 (defun autolisp-source-scan-text (alfe--text / alfe--idx alfe--len alfe--depth alfe--in-string alfe--escape alfe--in-comment alfe--ch alfe--line alfe--col alfe--open-stack alfe--started alfe--top alfe--block-line alfe--block-col)
   (setq *AUTOLISP_SOURCE_SCAN_STATE* 'empty)
@@ -694,20 +783,18 @@
 ;;;   and quotes the string in the message is expected, not yet measured on
 ;;;   AutoCAD (issues/open/deferred-spec-research.issue, ITOA).
 ;;;
-;;; Under --dialect autocad (or strict) a clautolisp engine gives a
-;;; [vendor-operator] notice for ERROR. alfe-error's call is the RUNTIME's
+;;; Under --strict a clautolisp engine has no ERROR, as AutoCAD; under
+;;; --dialect autocad it gives a [vendor-operator] notice for it. alfe-error's call is the RUNTIME's
 ;;; portable raise, not a use of ERROR by the user, so it must not earn that
-;;; notice: the local *AUTOLISP-PORTABILITY-WARNING-MODE* (nil, dynamically
-;;; bound) is the :disable mode -- a bound nil turns every portability
-;;; diagnostic off for this call only (clautolisp-error-silent-under-autocad;
-;;; it replaced the retired *AUTOLISP-WARN-OUT-OF-DIALECT* in section-7 slice 3b).
+;;; notice: the local *AUTOLISP-WARN-OUT-OF-DIALECT* (nil, dynamically
+;;; bound) silences it for this call only (clautolisp-error-silent-under-autocad).
 ;;; Elsewhere it is an ordinary unused local.
 ;;;
 ;;; The statements after make the abort certain even on a host that would
 ;;; tolerate all of the above: the last is an undefined function, which no
 ;;; host survives. They are unreachable on every host we know. alfe-error
 ;;; never returns.
-(defun alfe-error (alfe--msg / *AUTOLISP-PORTABILITY-WARNING-MODE*)
+(defun alfe-error (alfe--msg / *AUTOLISP-WARN-OUT-OF-DIALECT*)
   (setq alfe--msg (autolisp-str alfe--msg))
   (if (and (= (type error) 'SUBR)
            (= (vl-catch-all-error-message
@@ -1014,9 +1101,8 @@
            (setq alfe--form-text (substr alfe--form-text (+ alfe--piece-end 1)))
            (setq alfe--defun-name (autolisp-source-leading-defun-name alfe--piece))
            (setq alfe--form-read
-                 (vl-catch-all-apply 'read
-                                     (list (autolisp-source-strip-block-comments
-                                             (autolisp-source-trim-leading-junk alfe--piece)))))
+                 (vl-catch-all-apply 'autolisp-read-source-text
+                                     (list (autolisp-source-trim-leading-junk alfe--piece))))
            (if (vl-catch-all-error-p alfe--form-read)
              (progn
                (close alfe--f)
@@ -1718,7 +1804,7 @@
   (cond
     ((/= (type alfe--source) 'STR) nil)
     ((eq alfe--normalized alfe--form)
-     (setq alfe--back (vl-catch-all-apply 'read (list alfe--source)))
+     (setq alfe--back (vl-catch-all-apply 'autolisp-read-source-text (list alfe--source)))
      (if (and (not (vl-catch-all-error-p alfe--back)) (equal alfe--back alfe--form))
        alfe--source
        nil))
@@ -1727,7 +1813,7 @@
      (if (vl-catch-all-error-p alfe--text)
        (setq alfe--text nil))
      (if alfe--text
-       (setq alfe--back (vl-catch-all-apply 'read (list alfe--text))))
+       (setq alfe--back (vl-catch-all-apply 'autolisp-read-source-text (list alfe--text))))
      (if (and alfe--text (not (vl-catch-all-error-p alfe--back)) (equal alfe--back alfe--normalized))
        alfe--text
        nil))))
@@ -1750,7 +1836,7 @@
       (if (vl-catch-all-error-p alfe--text)
         (setq alfe--text nil))
       (if alfe--text
-        (setq alfe--back (vl-catch-all-apply 'read (list alfe--text))))
+        (setq alfe--back (vl-catch-all-apply 'autolisp-read-source-text (list alfe--text))))
       (if (and alfe--text (not (vl-catch-all-error-p alfe--back)) (equal alfe--back alfe--rewritten))
         alfe--text
         (autolisp-form-source-text alfe--rewritten)))
@@ -2008,7 +2094,7 @@
       (setq *AUTOLISP_ERROR_MSG* nil)
       (setq alfe--olderr *error*)
       (setq *error* autolisp-trap-error)
-      (setq alfe--form-read (read alfe--form-text))
+      (setq alfe--form-read (autolisp-read-source-text alfe--form-text))
       (setq *error* alfe--olderr)
       (if *AUTOLISP_QUIT_REQUESTED*
         (autolisp-raise *AUTOLISP_QUIT_SIGNAL*)
@@ -2391,7 +2477,7 @@
           (autolisp-set-status-text (strcat "READY " alfe--req-id))
           T)
         (progn
-          (setq alfe--form-read (vl-catch-all-apply 'read (list alfe--form-text)))
+          (setq alfe--form-read (vl-catch-all-apply 'autolisp-read-source-text (list alfe--form-text)))
           (vl-file-delete *AUTOLISP_INPFILE*)
           (if (vl-catch-all-error-p alfe--form-read)
             (progn

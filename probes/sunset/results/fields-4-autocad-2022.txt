@@ -1,0 +1,218 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+FIELDEVAL 31 FIELDDISPLAY 1
+---- arithmetic
+%<\AcExpr (6/2)>% => "3.000000"
+%<\AcExpr (4.0/2)>% => "2.000000"
+%<\AcExpr (7/2*2)>% => "7.000000"
+%<\AcExpr (2*3.5)>% => "7.000000"
+%<\AcExpr (-(3))>% => "-3"
+%<\AcExpr (5--2)>% => "7"
+%<\AcExpr (5*-2)>% => "-10"
+%<\AcExpr (+3)>% => "3"
+%<\AcExpr (1e3)>% => "1000.000000"
+%<\AcExpr (.5+1)>% => "1.500000"
+%<\AcExpr (5.)>% => "5.000000"
+%<\AcExpr (2*pi)>% => "6.283185"
+%<\AcExpr (tan(45))>% => "####"
+%<\AcExpr (cos(60))>% => "0.500000"
+%<\AcExpr (asin(1))>% => "90.000000"
+%<\AcExpr (acos(0))>% => "90.000000"
+%<\AcExpr (atan(1))>% => "45.000000"
+%<\AcExpr (ln(10))>% => "2.302585"
+%<\AcExpr (log(100))>% => "2.000000"
+%<\AcExpr (exp(1))>% => "2.718282"
+%<\AcExpr (round(2.6))>% => "3"
+%<\AcExpr (trunc(2.6))>% => "2"
+%<\AcExpr (int(2.6))>% => "####"
+%<\AcExpr (r2d(1))>% => "57.295780"
+%<\AcExpr (d2r(180))>% => "3.141593"
+%<\AcExpr (sqr(3))>% => "9.000000"
+%<\AcExpr (cur)>% => "####"
+%<\AcExpr ((1+2)>% => "####"
+%<\AcExpr (1+2))>% => "####"
+%<\AcExpr (2147483647+1)>% => "####"
+%<\AcExpr (65536*65536)>% => "####"
+%<\AcExpr (1.5+1)>% => "2.500000"
+%<\AcExpr (2*1.25*3)>% => "7.500000"
+%<\AcExpr (1/2+0.5)>% => "1.000000"
+%<\AcExpr (2^-1)>% => "0.500000"
+%<\AcExpr (2^0.5)>% => "1.414214"
+%<\AcExpr (ABS(-2))>% => "2.000000"
+%<\AcExpr (1+2) \f "%lu6">% => "3.0000"
+%<\AcExpr (1+2) \f "%pr3">% => "3"
+%<\AcExpr (1/3) \f "%lu2%pr12">% => "0.333333333333"
+%<\AcExpr (3) \f "%lu2%pr2%zs8">% => "3"
+%<\AcExpr (1234567.891) \f "%lu2%pr2%th44">% => "1,234,567.89"
+%<\AcExpr (1/2) \f "%au0%pr2">% => "28.65"
+%<\AcExpr (0.5) \f "%lu5%pr3">% => "1/2"
+%<\AcExpr (0.5) \f "%lu1%pr3">% => "5.000E-01"
+%<\AcExpr (0.5) \f "%lu3%pr3">% => "0'-0.500\""
+%<\AcExpr (3) \f "%tc1">% => "3"
+%<\AcExpr (3) \f "abc">% => "abc"
+%<\AcExpr (3) \f "%ps[a,b]">% => "a3b"
+---- texts as numbers
+%<\AcExpr (%<\AcObjProp Object(%<\_ObjId #>%).Layer>%+1)>% => "####"
+%<\AcExpr (%<\AcObjProp Object(%<\_ObjId #>%).Layer>%+1)>% => "####"
+%<\AcExpr (%<\AcObjProp Object(%<\_ObjId #>%).Layer>%+1)>% => "2.500000"
+%<\AcExpr (%<\AcObjProp Object(%<\_ObjId #>%).Layer>%+1)>% => "####"
+---- properties
+%<\AcObjProp Object(%<\_ObjId #>%).Color>% => "rouge"
+%<\AcObjProp Object(%<\_ObjId #>%).TrueColor>% => "rouge"
+%<\AcObjProp Object(%<\_ObjId #>%).Color>% => "blanc"
+%<\AcObjProp Object(%<\_ObjId #>%).TrueColor>% => "blanc"
+%<\AcObjProp Object(%<\_ObjId #>%).Color>% => "30"
+%<\AcObjProp Object(%<\_ObjId #>%).TrueColor>% => "30"
+%<\AcObjProp Object(%<\_ObjId #>%).Color>% => "DUBLOC"
+%<\AcObjProp Object(%<\_ObjId #>%).TrueColor>% => "DUBLOC"
+%<\AcObjProp Object(%<\_ObjId #>%).Color>% => "DUCALQUE"
+%<\AcObjProp Object(%<\_ObjId #>%).TrueColor>% => "DUCALQUE"
+%<\AcObjProp Object(%<\_ObjId #>%).Lineweight>% => "25"
+%<\AcObjProp Object(%<\_ObjId #>%).Linetype>% => "Continuous"
+%<\AcObjProp Object(%<\_ObjId #>%).Lineweight>% => "-2"
+%<\AcObjProp Object(%<\_ObjId #>%).Length>% => "7.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).Area>% => "6.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).Closed>% => "0"
+%<\AcObjProp Object(%<\_ObjId #>%).Coordinates>% => "----"
+%<\AcObjProp Object(%<\_ObjId #>%).ConstantWidth>% => "0.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).Elevation>% => "0.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).LinetypeGeneration>% => "0"
+%<\AcObjProp Object(%<\_ObjId #>%).TextString>% => "other text"
+%<\AcObjProp Object(%<\_ObjId #>%).Alignment>% => "0"
+%<\AcObjProp Object(%<\_ObjId #>%).Height>% => "1.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).StyleName>% => "Standard"
+%<\AcObjProp Object(%<\_ObjId #>%).Rotation>% => "0.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).ObliqueAngle>% => "0.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).InsertionPoint>% => "0.000000, 0.000000, 0.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).TextString \f "%tc4">% => "Other Text"
+%<\AcObjProp Object(%<\_ObjId #>%).Angle \f "%lu2%pr2">% => "0.93"
+---- groups of the values
+%<\AcObjProp Object(%<\_ObjId #>%).Center>% objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 18824.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcObjProp") (2 . "\\AcObjProp Object(%<\\_ObjIdx 0>%).Center") (90 . 0) (97 . 1) (331 . "CIRCLE") (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 2) (6 . "ObjectPropertyId") (93 . 2) (90 . 64) (330 . "CIRCLE") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (6 . "ObjectPropertyName") (93 . 2) (90 . 4) (1 . "Center") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 32) (11 0.0 0.0 0.0) (94 . 0) (300 . "") (302 . "0.000000, 0.000000, 0.000000") (304 . "ACVALUE_END") (301 . "0.000000, 0.000000, 0.000000") (98 . 28)
+%<\AcObjProp Object(%<\_ObjId #>%).Center \f "%lu2%pr1">% objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 4034.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcObjProp") (2 . "\\AcObjProp Object(%<\\_ObjIdx 0>%).Center \\f \"%lu2%pr1\"") (90 . 0) (97 . 1) (331 . "CIRCLE") (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 2) (6 . "ObjectPropertyId") (93 . 2) (90 . 64) (330 . "CIRCLE") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (6 . "ObjectPropertyName") (93 . 2) (90 . 4) (1 . "Center") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 32) (11 0.0 0.0 0.0) (94 . 0) (300 . "%lu2%pr1") (302 . "0.0, 0.0, 0.0") (304 . "ACVALUE_END") (301 . "0.0, 0.0, 0.0") (98 . 13)
+%<\AcExpr (1+1)>% objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 50.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcExpr") (2 . "\\AcExpr (1+1)") (90 . 0) (97 . 0) (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 0) (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 1) (91 . 2) (94 . 0) (300 . "") (302 . "2") (304 . "ACVALUE_END") (301 . "2") (98 . 1)
+%<\AcObjProp Object(%<\_ObjId #>%).Layer>% objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 723.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcObjProp") (2 . "\\AcObjProp Object(%<\\_ObjIdx 0>%).Layer") (90 . 0) (97 . 1) (331 . "CIRCLE") (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 2) (6 . "ObjectPropertyId") (93 . 2) (90 . 64) (330 . "CIRCLE") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (6 . "ObjectPropertyName") (93 . 2) (90 . 4) (1 . "Layer") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 4) (1 . "-3 x") (94 . 0) (300 . "") (302 . "-3 x") (304 . "ACVALUE_END") (301 . "-3 x") (98 . 4)
+%<\AcObjProp Object(%<\_ObjId #>%).Nothing>% objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 350.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcObjProp") (2 . "\\AcObjProp Object(%<\\_ObjIdx 0>%).Nothing") (90 . 0) (97 . 1) (331 . "CIRCLE") (91 . 63) (92 . 0) (94 . 43) (95 . 64) (96 . 3) (300 . "") (93 . 2) (6 . "ObjectPropertyId") (93 . 2) (90 . 64) (330 . "CIRCLE") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (6 . "ObjectPropertyName") (93 . 2) (90 . 4) (1 . "Nothing") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 1) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "####") (98 . 4)
+%<\AcVar Date \f "yyyy">% objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 512.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcVar") (2 . "\\AcVar Date \\f \"yyyy\"") (90 . 0) (97 . 0) (91 . 32) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "Variable") (93 . 2) (90 . 4) (1 . "Date") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 8) (92 . 16) (310 . "EA070C0006001A000300020029000000") (94 . 0) (300 . "yyyy") (302 . "2026") (304 . "ACVALUE_END") (301 . "2026") (98 . 4)
+%<\AcVar ctab>% objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 1543.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcVar") (2 . "\\AcVar ctab") (90 . 0) (97 . 0) (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "Variable") (93 . 2) (90 . 4) (1 . "ctab") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 4) (1 . "Model") (94 . 0) (300 . "") (302 . "Model") (304 . "ACVALUE_END") (301 . "Model") (98 . 5)
+%<\AcVar textsize>% objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 1741.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcVar") (2 . "\\AcVar textsize") (90 . 0) (97 . 0) (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "Variable") (93 . 2) (90 . 4) (1 . "textsize") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 2) (140 . 2.5) (94 . 0) (300 . "") (302 . "2.500000") (304 . "ACVALUE_END") (301 . "2.500000") (98 . 8)
+%<\AcDiesel $(+,1,2)>% objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 51.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcDiesel") (2 . "\\AcDiesel $(+,1,2)") (90 . 0) (97 . 0) (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "DieselExpression") (93 . 2) (90 . 4) (1 . "$(+,1,2)") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 4) (1 . "3") (94 . 0) (300 . "") (302 . "3") (304 . "ACVALUE_END") (301 . "3") (98 . 1)
+%<\AcVar Title>% objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 450.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcVar") (2 . "\\AcVar Title") (90 . 0) (97 . 0) (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "Variable") (93 . 2) (90 . 4) (1 . "Title") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 4) (1 . "") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "----") (98 . 4)
+---- regenerations
+mtext of entmake 1 "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%" TextString "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+after a regen 1 "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%" TextString "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+mtext of entmake objects
+mtext by entmod 1 "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%" TextString "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+after a regen 1 "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%" TextString "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+fieldeval 0 1 "12.57" TextString "12.57" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+after a regen 1 "12.57" TextString "12.57" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+after REGEN 1 "12.57" TextString "12.57" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+updated 1 "28.27" TextString "28.27" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+REGEN 1 "50.27" TextString "50.27" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+another field 1 "x 50.27" TextString "x 50.27" FieldCode "x %<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+---- dimension and attribute
+dimension objects
+   (0 . "DICTIONARY") (330 . "DIMENSION") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "D %<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 1398.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcObjProp") (2 . "\\AcObjProp Object(%<\\_ObjIdx 0>%).Area \\f \"%lu2%pr2\"") (90 . 0) (97 . 1) (331 . "CIRCLE") (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 2) (6 . "ObjectPropertyId") (93 . 2) (90 . 64) (330 . "CIRCLE") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (6 . "ObjectPropertyName") (93 . 2) (90 . 4) (1 . "Area") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 2) (140 . 50.2655) (94 . 0) (300 . "%lu2%pr2") (302 . "50.27") (304 . "ACVALUE_END") (301 . "50.27") (98 . 5)
+dimension after a regen "D 3.14"
+---- dates
+%<\AcVar Date \f "dddd d MMMM yyyy">% => "samedi 26 décembre 2026"
+%<\AcVar Date \f "ddd MMM dd yy">% => "sam. déc. 26 26"
+%<\AcVar Date \f "h:mm tt">% => "3:02"
+%<\AcVar Date \f "H:m:s">% => "3:2:43"
+%<\AcVar Date \f "d/M">% => "26/12"
+%<\AcVar Date \f "%#c">% => "samedi 26 décembre 2026 03:02:43"
+%<\AcVar Date \f "%c">% => "26/12/2026 03:02:43"
+%<\AcVar Date \f "%x">% => "26/12/2026"
+%<\AcVar Date \f "%X">% => "03:02:43"
+%<\AcVar Date \f "%#x">% => "samedi 26 décembre 2026"
+%<\AcVar Date \f "'day' d">% => "day 26"
+%<\AcVar Date \f "MMMMM">% => "décembre"
+%<\AcVar Date \f "QQ">% => "QQ"
+---- tables
+(SETFORMULA 2 1 0 "=A3+A4") => nil
+cell 2 1 text "3.5000" formula "(A3+A4)" has :vlax-true
+(SETFORMULA 2 1 0 "=Sum(A3:A5)") => nil
+cell 2 1 text "7.5000" formula "(Sum(A3:A5))" has :vlax-true
+(SETFORMULA 2 1 0 "=Average(A3:A5)") => nil
+cell 2 1 text "2.5000" formula "(Average(A3:A5))" has :vlax-true
+(SETFORMULA 2 1 0 "=Count(A3:A5)") => nil
+cell 2 1 text "3.0000" formula "(Count(A3:A5))" has :vlax-true
+(SETFORMULA 2 1 0 "=A3") => nil
+cell 2 1 text "1.0000" formula "(A3)" has :vlax-true
+(SETFORMULA 2 1 0 "=sum(A3:A4)*2") => nil
+cell 2 1 text "7.0000" formula "(sum(A3:A4)*2)" has :vlax-true
+(SETFORMULA 2 1 0 "=A3+C9") => nil
+cell 2 1 text "######" formula "(A3+C9)" has :vlax-true
+(SETFORMULA 2 1 0 "=B4+1") => nil
+cell 2 1 text "1.0000" formula "(B4+1)" has :vlax-true
+(SETFORMULA 2 1 0 "=1+1") => nil
+cell 2 1 text "2.0000" formula "(1+1)" has :vlax-true
+(SETFORMULA 2 1 0 "=Sum(A3:A4,A5)") => nil
+cell 2 1 text "7.5000" formula "(Sum(A3:A4,A5))" has :vlax-true
+(SETFORMULA 2 1 0 "=(A3") => nil
+cell 2 1 text "######" formula "((A3)" has :vlax-true
+(SETFORMULA 2 1 0 "A3+1") => nil
+cell 2 1 text "A3+1" formula "" has :vlax-false
+(SETFORMULA 2 1 0 "=A3*2") => nil
+cell 2 1 text "10.000000" formula "(A3*2)" has :vlax-true
+cell 2 1 text "10.000000" formula "(A3*2)" has :vlax-true
+cell 2 1 text "10.000000" formula "(A3*2)" has :vlax-true
+(SETTEXT 3 1 "=A3*3") => nil
+cell 3 1 text "15.0000" formula "(A3*3)" has :vlax-true
+(SETTEXT 3 1 "r %<\\AcObjProp Object(%<\\_ObjId 2221986743376>%).Area \\f \"%lu2%pr2\">%") => nil
+cell 3 1 text "r 3.14" formula "" has :vlax-false
+(SETTEXT 3 1 "plain") => nil
+cell 3 1 text "plain" formula "" has :vlax-false
+(SETTEXT 4 1 "%<\\AcExpr (A3*3) \\f \"%lu2%pr1\">%") => nil
+cell 4 1 text "15.0" formula "(A3*3)" has :vlax-true
+(SETTEXT 4 2 "%<\\AcExpr (Sum(A3:A5))>%") => nil
+cell 4 2 text "11.500000" formula "(Sum(A3:A5))" has :vlax-true
+   (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 13) (95 . 2) (96 . 0) (300 . "") (93 . 0) (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+     (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcExpr") (2 . "\\AcExpr (A3*2)") (90 . 0) (97 . 0) (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 0) (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 2) (140 . 10.0) (94 . 0) (300 . "") (302 . "10.000000") (304 . "ACVALUE_END") (301 . "10.000000") (98 . 9)
+   (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 13) (95 . 2) (96 . 0) (300 . "") (93 . 0) (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+     (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcExpr") (2 . "\\AcExpr (A3*3) \\f \"%lu2%pr1\"") (90 . 0) (97 . 0) (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 0) (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 2) (140 . 15.0) (94 . 0) (300 . "%lu2%pr1") (302 . "15.0") (304 . "ACVALUE_END") (301 . "15.0") (98 . 4)
+   (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 13) (95 . 2) (96 . 0) (300 . "") (93 . 0) (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+     (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcExpr") (2 . "\\AcExpr (Sum(A3:A5))") (90 . 0) (97 . 0) (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 0) (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 2) (140 . 11.5) (94 . 0) (300 . "") (302 . "11.500000") (304 . "ACVALUE_END") (301 . "11.500000") (98 . 9)
+table objects
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

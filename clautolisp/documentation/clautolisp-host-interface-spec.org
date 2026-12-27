@@ -382,6 +382,22 @@ macOS defaults; =cador= emulates them with a *per-user persistent store* at
 is the concrete home of the *Registry* scope tier for =cador= (D2 §I.6). =nihil=
 signals not-supported.
 
+** 5.2 Configuration data (=getcfg= / =setcfg=)
+
+| Generic          | AutoLISP | Arguments       | Returns                |
+|------------------+----------+-----------------+------------------------|
+| =host-cfg-read=  | =getcfg= | host path       | the string, or =nil=   |
+| =host-cfg-write= | =setcfg= | host path value | value                  |
+
+PATH is the whole ="AppData/app/.../name"= string; =setcfg= has already
+refused, under the AutoCAD dialects, a path outside =AppData=. The default
+methods (=nihil= included) keep the values in =*session-cfg*=, for the running
+process. =cador= keeps them in a per-user file, as the products keep them in
+their =.cfg= file: =$CLAUTOLISP_CFG_FILE=; else, when =$CLAUTOLISP_REGISTRY_FILE=
+sandboxes the registry, =<registry-name>-cfg.sexp= beside it; else
+=$XDG_CONFIG_HOME/clautolisp/cfg.sexp=. [S: =cador/source/registry-api.lisp=,
+GETCFG / SETCFG section]
+
 * 6. Group 4 — Interaction and the console device
   :PROPERTIES:
   :CUSTOM_ID: g-interaction
@@ -407,7 +423,7 @@ The device has two channels, an *output sink* (prompts, =princ= echo) and an
 *input source* (the get-family and a bare =read-line=). On =cador= these are
 the =prompt-output= and =prompt-stream= slots; the input source may be a
 non-tty scripted source and *EOF returns =nil=* (AutoLISP's cancellation
-convention). [S: =cador/source/prompt-api.lisp:42–59, 201–209=] D2 §I.10
+convention). [S: =cador/source/prompt-api.lisp=] D2 §I.10
 specifies the headless console fully, including the scripted, non-interactive
 mode CI depends on.
 
@@ -426,12 +442,17 @@ mode CI depends on.
 | =host-getangle= | =getangle=   | host prompt &key base controls | an angle in radians, or =nil=           | as =getpoint=                                  |
 | =host-getorient= | =getorient= | host prompt &key base controls | an oriented angle in radians, or =nil=  | as =getpoint=                                  |
 | =host-getkword= | =getkword=   | host prompt &key controls     | a keyword string, or =nil=              | —                                              |
+| =host-entsel=   | =entsel=     | host prompt                   | =(ename point)=, a keyword, or =nil=    | —                                              |
+| =host-nentsel=  | =nentsel=    | host prompt                   | =(ename point [matrix inserts])=, a keyword, or =nil= | —                                |
+| =host-nentselp= | =nentselp=   | host prompt point             | as =nentsel=, with a matrix of 4 by 4   | —                                              |
 
-[S: protocol.lisp:123–134; cador/source/prompt-api.lisp] =initget= arms the
-next get-call and is consumed one-shot. [S: prompt-api.lisp:33–40] On =nihil=,
-every one signals not-supported. On =cador=, each reads one logical line from
-the input source and parses it to the target type; a genuinely *interactive
-pointing gesture* (rubber-band, drag) is =unavailable-in-headless=.
+[S: autolisp-host/source/protocol.lisp; cador/source/prompt-api.lisp and
+typed-input.lisp] =initget= arms the next get-call and is consumed one-shot.
+On =nihil=, every one signals not-supported. On =cador=, each reads one
+logical line from the input source and parses it as the products do; an answer
+the prompt does not take is asked again, and the end of the input returns
+=nil=. A pick is the point typed for it. A genuinely *interactive pointing
+gesture* (rubber-band, drag) is =unavailable-in-headless=.
 
 ** 6.3 Transient graphics
 
@@ -459,6 +480,9 @@ On =nihil=, all signal not-supported.
 |---------------------+-------------------+----------------+----------------------+---------------------------------|
 | =host-command=      | =command=, =command-s= | host arguments | =nil= on success | =backend-error= from a real backend |
 | =host-command-log=  | =clal-command-log= | host          | list of token-string lists, oldest first | =host-not-supported= if the host keeps no log |
+| =host-open-prompt=  | SendCommand, SCRIPT | host         | =:words=, =:word=, =:line= or =nil=: how much of the typed text the open command takes at once | none; =nil= by default |
+| =host-command-input-kind= | SendCommand, SCRIPT | host name | =:one= (it asks for a text), =:script= or =nil= | none; =nil= by default |
+| =host-typed-input-ended= | SendCommand, SCRIPT | host    | ignored: all that was typed has run | none; does nothing by default |
 
 [S: protocol.lisp:119–121; cador/source/command-api.lisp] =arguments= is the
 normalised token-string list the runtime's =command= special form produces:
@@ -479,28 +503,53 @@ each element is command-line input text; ="" = is the RETURN token and ="\\"=
   per-locale data (=clautolisp/cadtui/data/locale/<locale>/=, command names,
   option keywords, aliases), shared with =getcname=.
 
-*As built* (clautolisp 2.2.200) [S: =cador/source/command-*.lisp=,
-=define-cador-command=; =viewports.lisp=]: the engine runs 85 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
--ARRAY, -BLOCK, -BOUNDARY, -HATCH, -HATCHEDIT, -INSERT, -LAYER, -LINETYPE,
--OVERKILL, -VPORTS, 3DARRAY, 3DPOLY, 3DROTATE, ADDSELECTED, ALIGN, ARC, ARRAY,
-ARRAYPATH, ARRAYPOLAR, ARRAYRECT, BLOCK, BOUNDARY, BREAK, CHAMFER, CHANGE,
-CHPROP, CIRCLE, CLOSE, CLOSEALL, CONVERTPOLY, COPY, CUILOAD, DIVIDE, DONUT,
-ELLIPSE, ERASE, EXPLODE, EXTEND, FILLET, FLATTEN, HATCH, HATCHEDIT,
-HATCHGENERATEBOUNDARY, INSERT, JOIN, LAYER, LENGTHEN, LINE, LINETYPE,
-MATCHPROP, MEASURE, MENULOAD, MIRROR, MLINE, MOVE, MTEXT, NEW, OFFSET, OPEN,
-OVERKILL, PEDIT, PLINE, POINT, POLYGON, QSAVE, RAY, RECTANG, ROTATE, ROTATE3D,
-SAVE, SAVEAS, SCALE, SETBYLAYER, SOLID, SPLINE, SPLINEDIT, STRETCH, TEXT,
-TRACE, TRIM, WIPEOUT, XLINE, XPLODE -- and accepts 24 as recognised no-ops (no effect
-headless) -- -PDFIMPORT, ARRAYCLASSIC, BROWSER, CDORDER, CLIPIT, DRAWORDER, GEOMAPIMAGE,
-GEOMAPIMAGEUPDATE, GRADIENT, HATCHTOBACK, IMAGEADJUST, IMAGECLIP, IMAGEEDIT,
-MLSTYLE, PDFCLIP, POINTCLOUDCROP, PROPERTIES, SHELL, SKETCH, SUPERHATCH,
-TEXTTOFRONT, TRANSPARENCY, UCS, ZOOM. It strips the =.= and =_= prefixes
+*As built* (clautolisp 2.6.234) [S: =cador/source/command-*.lisp=,
+=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=, =viewport-clip.lisp=, =layout-files.lisp=, =external-references.lisp=]: the engine runs 316 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
+-ARRAY, -ATTDEF, -ATTEDIT, -ATTEXT, -BEDIT, -BLOCK, -BOUNDARY, -COLOR, -COPYTOLAYER, -DIMINSPECT,
+-DIMSTYLE, -GROUP, -HATCH, -HATCHEDIT, -HYPERLINK, -IMAGE, -IMAGEADJUST, -IMAGEATTACH, -INSERT,
+-INTERFERE, -LAYDEL, -LAYER, -LAYMRG, -LAYOUT, -LINETYPE, -LWEIGHT, -MLEDIT, -MTEXT, -OBJECTSCALE,
+-OSNAP, -OVERKILL, -PAN, -PLOT, -PURGE, -REFEDIT, -RENAME, -SCALELISTEDIT, -SETBYLAYER, -SHADEMODE,
+-STYLE, -TABLE, -TEXT, -UNITS, -VIEW, -VPOINT, -VPORTS, -WBLOCK, -XBIND, -XREF, 3DALIGN, 3DARRAY,
+3DFACE, 3DMESH, 3DPOLY, 3DROTATE, ACISIN, ACISOUT, ADDSELECTED, AIMLEADEREDITADD, AIMLEADEREDITREMOVE,
+ALIGN, ANNORESET, ANNOUPDATE, ARC, AREA, ARRAY, ARRAYPATH, ARRAYPOLAR, ARRAYRECT, ATTDEF, ATTDISP,
+ATTREDEF, ATTSYNC, AUDIT, BASE, BCLOSE, BLEND, BLOCK, BOUNDARY, BOX, BREAK, BSAVE, CENTERDISASSOCIATE,
+CENTERLINE, CENTERMARK, CENTERREASSOCIATE, CENTERRESET, CHAMFER, CHANGE, CHPROP, CHSPACE, CIRCLE, CLOSE,
+CLOSEALL, COLOR, CONE, CONVERTPOLY, COPY, COPYBASE, COPYCLIP, COPYTOLAYER, CUILOAD, CUIUNLOAD, CUTCLIP,
+CYLINDER, DBLIST, DELAY, DIM, DIM1, DIMALIGNED, DIMANGULAR, DIMARC, DIMBASELINE, DIMBREAK, DIMCENTER,
+DIMCONTINUE, DIMDIAMETER, DIMDISASSOCIATE, DIMEDIT, DIMJOGGED, DIMJOGLINE, DIMLINEAR, DIMORDINATE,
+DIMOVERRIDE, DIMRADIUS, DIMREASSOCIATE, DIMREGEN, DIMSPACE, DIMTEDIT, DIST, DIVIDE, DONUT, DRAGMODE,
+DRAWORDER, DTEXT, DVIEW, DXFIN, DXFOUT, EDGESURF, ELEV, ELLIPSE, ERASE, EXIT, EXPLODE, EXTEND, EXTRUDE,
+FILL, FILLET, FLATTEN, GRAPHSCR, GRID, GROUP, HATCH, HATCHEDIT, HATCHGENERATEBOUNDARY, HATCHTOBACK,
+HELIX, HIDEOBJECTS, ID, IMAGECLIP, INSERT, INTERSECT, ISOLATEOBJECTS, ISOPLANE, JOIN, JUSTIFYTEXT,
+LAYCUR, LAYER, LAYERP, LAYFRZ, LAYISO, LAYLCK, LAYMCH, LAYMCUR, LAYOFF, LAYON, LAYOUT, LAYTHW, LAYULK,
+LAYUNISO, LAYVPI, LEADER, LENGTHEN, LIMITS, LINE, LINETYPE, LIST, LOAD, LOGFILEOFF, LOGFILEON, MASSPROP,
+MATCHPROP, MEASURE, MEASUREGEOM, MENULOAD, MENUUNLOAD, MINSERT, MIRROR, MIRROR3D, MLEADER, MLEADERALIGN,
+MLEADERCOLLECT, MLEADEREDIT, MLINE, MOVE, MSPACE, MTEXT, MVIEW, NETLOAD, NEW, OFFSET, OOPS, OPEN, ORTHO,
+OSNAP, OVERKILL, PAN, PASTEBLOCK, PASTECLIP, PASTEORIG, PEDIT, PFACE, PLAN, PLINE, POINT, POLYGON,
+POLYSOLID, PSPACE, PURGE, PYRAMID, QDIM, QLEADER, QSAVE, QTEXT, QUIT, RAY, RECTANG, REDEFINE, REDO,
+REDRAW, REDRAWALL, REFCLOSE, REFSET, REGEN, REGENALL, REGENAUTO, REGION, RENAME, REVCLOUD, REVERSE,
+REVOLVE, REVSURF, ROTATE, ROTATE3D, RSCRIPT, RULESURF, SAVE, SAVEAS, SCALE, SCALETEXT, SCRIPT, SECTION,
+SELECT, SELECTSIMILAR, SETBYLAYER, SETVAR, SHADEMODE, SHAPE, SLICE, SNAP, SOLID, SPHERE, SPLINE,
+SPLINEDIT, STATUS, STLOUT, STRETCH, STYLE, SUBTRACT, SWEEP, TABSURF, TEXT, TEXTSCR, TEXTTOFRONT, TIME,
+TORUS, TRACE, TRANSPARENCY, TRIM, TXT2MTXT, U, UCS, UCSICON, UNDEFINE, UNDO, UNGROUP, UNION,
+UNISOLATEOBJECTS, UNITS, UPDATEFIELD, VIEWRES, VPCLIP, VPLAYER, VPMAX, VPMIN, VPOINT, VSCURRENT, VSLIDE,
+WBLOCK, WCLOSE, WEDGE, WIPEOUT, XCLIP, XLINE, XPLODE, ZOOM (and the name of any
+writable
+system variable) -- and accepts 33 as recognised no-ops (no effect headless) -- -PDFIMPORT, ARRAYCLASSIC, BROWSER, CDORDER, CLEANSCREENOFF, CLEANSCREENON, CLIPIT, COMMANDLINE,
+COMMANDLINEHIDE, DRAWINGRECOVERYHIDE, GEOMAPIMAGE, GEOMAPIMAGEUPDATE, GOTOSTART, GRADIENT, HIDE,
+IMAGEADJUST, IMAGEEDIT, MATBROWSERCLOSE, MATBROWSEROPEN, MLSTYLE, PDFCLIP, POINTCLOUDCROP, PROPERTIES,
+PROPERTIESCLOSE, QCCLOSE, RIBBON, RIBBONCLOSE, SHEETSETHIDE, SHELL, SKETCH, SUPERHATCH, TOOLPALETTES,
+TOOLPALETTESCLOSE. It strips the =.= and =_= prefixes
 and keeps =-=. An *unknown* command, or an engine command that fails, stops the
 interpretation of the remaining tokens without signalling -- a program that
 drives many commands still runs where only some exist -- and leaves a
 =; cador: … -- the rest of the command sequence is ignored.= notice on the
 console (cador-4 slice 4; silenced by =CMDECHO= 0 like the echo). Every call is
 also recorded in the command log and echoed as ="Command: …"=.
+A command that ends its tokens while it still wants input stays *open* (=CMDACTIVE= 1, =CMDNAMES=):
+the tokens of the next call go to it. The host puts the drawing back as it was before the command and runs
+it again with all its input. A call without tokens ends it, as do a command name after a =.= and a change
+of the drawing in between.
 *Not yet built:* matching localised names and aliases (only English names are
 recognised; =_LINE= works because the =_= is stripped, =LIGNE= does not), and
 =getcname= (a =nil= stub in the builtins). The entity API
@@ -793,9 +842,8 @@ Notes on the matrix:
 6. =cadtui='s =activate= meta-command switches the console's runtime
    namespace (=console-runtime.lisp:160-171=); the host document it selects is
    =cador='s.
-7. =entsel= / =nentsel= / =nentselp= are =nil= stubs in the builtins today
-   (=autolisp-builtins-core=); =head= is the *contract* for =cador= (a picked
-   entity needs a pointer), not what the stub does.
+7. =entsel= / =nentsel= / =nentselp= on =cador= take the point of the pick
+   from the typed input (2.6.128); a pointer needs a graphical host.
 8. =cadtui='s cad-view selection is not yet the pickfirst set (=prop=, cadtui
    spec "Selection").
 9. =grread= on =cador= returns keyboard events =(2 code)= and has no pointer:

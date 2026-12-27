@@ -1,0 +1,108 @@
+product "25.0 BricsCAD"
+? collection
+collection => ("AcDbDictionary" 0 NIL)
+? dictionary
+dictionary => nil
+? add
+add => ("PcOne" "AcDbPlotSettings" :VLAX-TRUE)
+? add model
+add model => ("PcModel" :VLAX-TRUE)
+? add paper
+add paper => ("PcPaper" :VLAX-FALSE)
+? add again
+add again => "pcone"
+? add empty name
+add empty name => ""
+? add strange name
+add strange name => "a/b*c"
+? names
+names => (("pcone" :VLAX-TRUE) ("PcModel" :VLAX-TRUE) ("PcPaper" :VLAX-FALSE) ("" :VLAX-TRUE) ("a/b*c" :VLAX-TRUE))
+? dictionary after
+dictionary after => ("*A1" "a/b*c" "PcModel" "PcOne" "PcPaper")
+? one props
+one props => (("ConfigName" ERROR) ("CanonicalMediaName" ERROR) ("PaperUnits" ERROR) ("PlotRotation" ERROR) ("PlotType" ERROR) ("StandardScale" ERROR) ("UseStandardScale" ERROR) ("CenterPlot" ERROR) ("PlotOrigin" ERROR) ("StyleSheet" ERROR) ("PlotWithLineweights" ERROR) ("PlotWithPlotStyles" ERROR) ("ScaleLineweights" ERROR) ("PlotHidden" ERROR) ("PlotViewportBorders" ERROR) ("PlotViewportsFirst" ERROR) ("ShowPlotStyles" ERROR) ("ViewToPlot" ERROR))
+? one size
+one size => ERROR Automation Error 80200058; [IAcadPlotConfiguration] Error accessing [GETPAPERSIZE] method. ErrIndex=0;
+L'objet a été effacé: <object> (95)
+? one margins
+one margins => ERROR Automation Error 80200058; [IAcadPlotConfiguration] Error accessing [GETPAPERMARGINS] method. ErrIndex=0;
+L'objet a été effacé: <object> (95)
+? one scale
+one scale => ERROR Automation Error 80200058; [IAcadPlotConfiguration] Error accessing [GETCUSTOMSCALE] method. ErrIndex=0;
+L'objet a été effacé: <object> (95)
+? one window
+one window => ERROR Automation Error 80200058; [IAcadPlotConfiguration] Error accessing [GETWINDOWTOPLOT] method. ErrIndex=0;
+L'objet a été effacé: <object> (95)
+? model setup props
+model setup props => (("ConfigName" "None") ("CanonicalMediaName" "") ("PaperUnits" 0) ("PlotRotation" 0) ("PlotType" 5) ("StandardScale" 16) ("UseStandardScale" :VLAX-TRUE) ("CenterPlot" :VLAX-FALSE) ("PlotOrigin" (0.0 0.0)) ("StyleSheet" "") ("PlotWithLineweights" :VLAX-TRUE) ("PlotWithPlotStyles" :VLAX-TRUE) ("ScaleLineweights" :VLAX-FALSE) ("PlotHidden" :VLAX-FALSE) ("PlotViewportBorders" :VLAX-FALSE) ("PlotViewportsFirst" :VLAX-TRUE) ("ShowPlotStyles" :VLAX-FALSE) ("ViewToPlot" ""))
+? model setup size
+model setup size => (0.0 0.0)
+? model setup margins
+model setup margins => ((0.0 0.0) (0.0 0.0))
+? model setup scale
+model setup scale => (1.0 1.0)
+? model setup window
+model setup window => ((0.0 0.0) (0.0 0.0))
+? raw one
+raw one => ERROR bad argument type <NIL> ; expected ENTITYNAME at [entget]
+? raw model
+raw model => ((0 "PLOTSETTINGS") (5 "96") (102 "{ACAD_REACTORS") (102 "}") (100 "AcDbPlotSettings") (1 "PcModel") (2 "none_device") (4 "") (6 "") (40 0.0) (41 0.0) (42 0.0) (43 0.0) (44 0.0) (45 0.0) (46 0.0) (47 0.0) (48 0.0) (49 0.0) (140 0.0) (141 0.0) (142 1.0) (143 1.0) (70 1712) (72 0) (73 0) (74 5) (7 "") (75 16) (76 0) (77 2) (78 300) (147 1.0) (148 0.0) (149 0.0))
+? item
+item => ("PcModel" "pcone")
+? item unknown
+item unknown => ERROR Automation Error 8020001a; [IAcadPlotConfigurations] Error accessing [ITEM] method. ErrIndex=0;
+Clé introuvable
+? device
+device => ("Print As PDF.pc3" "A0" (841.0 1189.0))
+? paper, scale
+paper, scale => (1.0 4.0)
+? type extents
+type extents => 1
+? type layout for the model
+type layout for the model => ERROR Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [PLOTTYPE] property.
+
+? type limits for a paper
+type limits for a paper => ERROR Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [PLOTTYPE] property.
+
+? copy to the model
+copy to the model => nil
+? model copied props
+model copied props => (("ConfigName" "Print As PDF.pc3") ("CanonicalMediaName" "ISO_A3_(420.00_x_297.00_MM)") ("PaperUnits" 0) ("PlotRotation" 0) ("PlotType" 1) ("StandardScale" 18) ("UseStandardScale" :VLAX-TRUE) ("CenterPlot" :VLAX-FALSE) ("PlotOrigin" (0.0 0.0)) ("StyleSheet" "monochrome.ctb") ("PlotWithLineweights" :VLAX-TRUE) ("PlotWithPlotStyles" :VLAX-TRUE) ("ScaleLineweights" :VLAX-FALSE) ("PlotHidden" :VLAX-FALSE) ("PlotViewportBorders" :VLAX-FALSE) ("PlotViewportsFirst" :VLAX-TRUE) ("ShowPlotStyles" :VLAX-FALSE) ("ViewToPlot" ""))
+? model copied size
+model copied size => (420.0 297.0)
+? model copied margins
+model copied margins => ((5.79374980926514 17.7937507629394) (5.79376220703125 17.7937622070312))
+? model copied scale
+model copied scale => (1.0 4.0)
+? model copied window
+model copied window => ((0.0 0.0) (0.0 0.0))
+? model groups
+model groups => ((1 "PcModel") (2 "Print As PDF.pc3") (4 "ISO_A3_(420.00_x_297.00_MM)") (6 "") (40 5.79374980926514) (41 17.7937507629394) (42 5.79376220703125) (43 17.7937622070312) (44 420.0) (45 297.0) (46 0.0) (47 0.0) (48 0.0) (49 0.0) (140 0.0) (141 0.0) (142 1.0) (143 4.0) (70 1712) (72 0) (73 0) (74 1) (7 "monochrome.ctb") (75 18) (76 0) (77 2) (78 300) (147 0.25) (148 0.0) (149 0.0))
+? copy from the model
+copy from the model => nil
+? copy to the paper
+copy to the paper => nil
+? copy of the paper
+copy of the paper => (NIL "PcModel" ((0 "PLOTSETTINGS") (5 "97") (102 "{ACAD_REACTORS") (102 "}") (100 "AcDbPlotSettings") (1 "PcModel") (2 "Print As PDF.pc3") (4 "ISO_A3_(420.00_x_297.00_MM)") (6 "") (40 5.79374980926514) (41 17.7937507629394) (42 5.79376220703125) (43 17.7937622070312) (44 420.0) (45 297.0) (46 0.0) (47 0.0) (48 0.0) (49 0.0) (140 0.0) (141 0.0) (142 1.0) (143 4.0) (70 688) (72 0) (73 0) (74 1) (7 "monochrome.ctb") (75 18) (76 0) (77 2) (78 300) (147 0.25) (148 0.0) (149 0.0)))
+? copy to a setup of the other kind
+copy to a setup of the other kind => (NIL :VLAX-TRUE)
+? rename
+rename => ERROR Automation Error 80200058; [IAcadPlotConfiguration] Error accessing [NAME] property. ErrIndex=0;
+L'objet a été effacé: <object> (95)
+? rename to one there
+rename to one there => ERROR Automation Error 80200058; [IAcadPlotConfiguration] Error accessing [NAME] property. ErrIndex=0;
+L'objet a été effacé: <object> (95)
+? model type put
+model type put => ERROR no function definition <VLA-PUT-MODELTYPE> ; expected FUNCTION at [eval]
+? methods
+methods => (T T T T T T T)
+? properties
+properties => (T T T NIL NIL T T T)
+? delete
+delete => (("pcone" :VLAX-TRUE) ("PcModel" :VLAX-TRUE) ("PcModel" :VLAX-TRUE) ("" :VLAX-TRUE) ("a/b*c" :VLAX-TRUE))
+? entity
+entity => ("PLOTSETTINGS" T)
+? names at the end
+names at the end => (("pcone" :VLAX-TRUE) ("PcModel" :VLAX-TRUE) ("PcModel" :VLAX-TRUE) ("" :VLAX-TRUE) ("a/b*c" :VLAX-TRUE))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

@@ -1,0 +1,18 @@
+product AutoCAD 24.1s (LMS Tech)
+DASHED is not there
+color of the current => 0 x1 ((2 . "X1") (70 . 0) (62 . 3) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y1") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3))
+color as a number => 0 x1 ((2 . "X2") (70 . 0) (62 . 3) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y2") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3))
+color of a name => 0 x1 ((2 . "X3") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y3") (70 . 0) (62 . 3) (6 . "Continuous") (290 . 1) (370 . -3))
+color of two => 0 x1 ((2 . "X4") (70 . 0) (62 . 3) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y4") (70 . 0) (62 . 3) (6 . "Continuous") (290 . 1) (370 . -3))
+color of none there => 0 x1 ((2 . "X5") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y5") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3))
+color by its name => 0 x1 ((2 . "X6") (70 . 0) (62 . 1) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y6") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3))
+color by a capital => 1 x1 ((2 . "X7") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y7") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3))
+product AutoCAD 24.1s (LMS Tech)
+DASHED is not there
+color of the current => 0 x1 ((2 . "X1") (70 . 0) (62 . 3) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y1") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3))
+color as a number => 0 x1 ((2 . "X2") (70 . 0) (62 . 3) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y2") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3))
+color of a name => 0 x1 ((2 . "X3") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y3") (70 . 0) (62 . 3) (6 . "Continuous") (290 . 1) (370 . -3))
+color of two => 0 x1 ((2 . "X4") (70 . 0) (62 . 3) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y4") (70 . 0) (62 . 3) (6 . "Continuous") (290 . 1) (370 . -3))
+color of none there => 0 x1 ((2 . "X5") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y5") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3))
+color by its name => 0 x1 ((2 . "X6") (70 . 0) (62 . 1) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y6") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3))
+color by a capital => 1 x1 ((2 . "X7") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3)) ((2 . "Y7") (70 . 0) (62 . 7) (6 . "Continuous") (290 . 1) (370 . -3))

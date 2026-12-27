@@ -1,0 +1,6 @@
+(defun lg (k v / f) (setq f (open okw-result-file "a")) (princ k f) (princ " " f) (prin1 v f) (princ "\n" f) (close f) (princ))
+(setvar "CMDECHO" 1)
+(progn (command "_.BOX" (list 1.0 1.0 1.0) (list 3.0 4.0 5.0)) (command "_.COPY" (entlast) "" (list 0.0 0.0 0.0) (list 10.0 0.0 0.0) "") (command "_.CIRCLE" (list 50.0 50.0 0.0) 3.0) (command "_.REGION" (entlast) "") (command "_.ACISOUT" "_ALL" "" "w-ac2.sat") (setq n0 (sslength (ssget "_X"))) (command "_.ACISIN" "w-ac2.sat") (lg "n" (list n0 (sslength (ssget "_X")))) (lg "last" (cdr (assoc 0 (entget (entlast))))) (princ))
+(command)
+_.QUIT
+_Y

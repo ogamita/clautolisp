@@ -1,0 +1,55 @@
+;;;; probe-undo-annotative.lsp -- VL-LOCAL-UNDO-..., VL-ANNOTATIVE-... and VL-VECTOR-PROJECT-POINTTOENTITY of BricsCAD
+;;;; (AutoCAD has none of them)
+(vl-load-com)
+(close (open okw-result-file "w"))
+(defun vq-out (s / o) (setq o (open okw-result-file "a")) (write-line s o) (close o))
+(defun vq-str (x) (vl-prin1-to-string x))
+(vq-out (strcat "product " (vq-str (getvar "PRODUCT")) " " (vq-str (getvar "ACADVER"))))
+(setvar "CMDECHO" 0) (setvar "OSMODE" 0)
+(defun vq-name (x / d) (setq d (entget x)) (list 'ename (cdr (assoc 0 d)) (cdr (assoc (if (= "DICTIONARY" (cdr (assoc 0 d))) 0 (if (assoc 2 d) 2 8)) d))))
+(defun vq-names (x) (cond ((= 'ENAME (type x)) (vq-name x)) ((and (listp x) x) (cons (vq-names (car x)) (vq-names (cdr x)))) (t x)))
+(defun vq-try (vq-x / vq-r) (setq vq-r (vl-catch-all-apply 'eval (list vq-x))) (if (vl-catch-all-error-p vq-r) (list 'error (vl-catch-all-error-message vq-r)) (vq-names vq-r)))
+(defun vq (vq-x) (vq-out (strcat "? " (vq-str vq-x))) (vq-out (strcat "= " (vq-str (vq-try vq-x)))))
+;; an object with its xdata, and what is in its extension dictionary, down to the leaves
+(defun vq-dump (e n / d r) (setq d (entget e '("*"))) (setq r (mapcar '(lambda (g) (if (= 'ENAME (type (cdr g))) (cons (car g) (cdr (assoc 0 (entget (cdr g))))) g)) (vl-remove-if '(lambda (g) (member (car g) '(-1 5 330 410 67))) d)))
+  (if (and (< n 5) (= "DICTIONARY" (cdr (assoc 0 d)))) (setq r (append r (mapcar '(lambda (g) (vq-dump (cdr g) (1+ n))) (vl-remove-if-not '(lambda (g) (member (car g) '(350 360))) d))))
+    (if (and (= n 0) (assoc 360 d) (= "DICTIONARY" (cdr (assoc 0 (entget (cdr (assoc 360 d))))))) (setq r (append r (list (vq-dump (cdr (assoc 360 d)) 1))))))
+  r)
+(defun vq-mk (k) (cond ((= k "TEXT") (entmakex '((0 . "TEXT") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "ABC")))) ((= k "MTEXT") (entmakex '((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 20.0) (71 . 1) (1 . "ABC"))))
+  ((= k "INSERT") (entmakex '((0 . "INSERT") (2 . "VQB") (10 0.0 0.0 0.0)))) ((= k "LINE") (entmakex '((0 . "LINE") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)))) ((= k "ATTDEF") (entmakex '((0 . "ATTDEF") (10 0.0 0.0 0.0) (40 . 2.5) (1 . "D") (2 . "T") (3 . "P") (70 . 0))))
+  ((= k "HATCH") (entmakex '((0 . "HATCH") (100 . "AcDbEntity") (100 . "AcDbHatch") (10 0.0 0.0 0.0) (210 0.0 0.0 1.0) (2 . "SOLID") (70 . 1) (71 . 0) (91 . 1) (92 . 3) (72 . 0) (73 . 1) (93 . 3) (10 0.0 0.0) (10 5.0 0.0) (10 5.0 5.0) (97 . 0) (75 . 1) (76 . 1) (98 . 0))))
+  ((= k "DIMENSION") (command "_.DIMLINEAR" '(0.0 0.0) '(10.0 0.0) '(5.0 5.0)) (entlast)) ((= k "CIRCLE") (entmakex '((0 . "CIRCLE") (10 0.0 0.0 5.0) (40 . 2.0)))) ((= k "TOLERANCE") (entmakex '((0 . "TOLERANCE") (100 . "AcDbEntity") (100 . "AcDbFcf") (3 . "Standard") (10 0.0 0.0 0.0) (1 . "A") (11 1.0 0.0 0.0))))))
+(if (= "BricsCAD" (getvar "PRODUCT")) (progn
+(entmake '((0 . "BLOCK") (2 . "VQB") (70 . 0) (10 0.0 0.0 0.0))) (entmake '((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0))) (entmake '((0 . "ENDBLK")))
+(foreach k '("TEXT" "MTEXT" "INSERT" "LINE" "ATTDEF" "HATCH" "DIMENSION" "CIRCLE" "TOLERANCE") (set (read (strcat "e-" (substr k 1 3))) (vq-mk k)))
+(defun li-c () (cdr (assoc 62 (entget e-lin)))) (defun co (n) (vle-entmod 62 e-lin n))
+(foreach vq-x '(
+ (list e-tex e-mte e-ins e-lin e-att e-hat e-dim e-cir e-tol)
+ ;; undo: the whole drawing, nested
+ (progn (vl-local-undo-push) (co 1) (vl-local-undo-push) (co 2) (list (li-c) (vl-local-undo-steps) (vl-local-undo-pop) (li-c) (vl-local-undo-steps) (vl-local-undo-pop) (li-c) (vl-local-undo-steps)))
+ (progn (vl-local-undo-push) (co 1) (vl-local-undo-push) (co 2) (list (vl-local-undo-reset) (li-c) (vl-local-undo-steps)))
+ (progn (vl-local-undo-push) (co 1) (vl-local-undo-push) (co 2) (list (vl-local-undo-clear) (li-c) (vl-local-undo-steps) (vl-local-undo-pop) (li-c) (co 256)))
+ (list (vl-local-undo-reset) (vl-local-undo-clear))
+ ;; what is made, what is erased, a layer, a variable of the drawing
+ (progn (vl-local-undo-push) (setq e-new (vq-mk "CIRCLE")) (entdel e-att) (entmake '((0 . "LAYER") (100 . "AcDbSymbolTableRecord") (100 . "AcDbLayerTableRecord") (2 . "VQL") (70 . 0) (62 . 7) (6 . "Continuous"))) (setvar "LTSCALE" 3.0) (list (vl-local-undo-pop) (null (entget e-new)) (null (entget e-att)) (tblobjname "LAYER" "VQL") (getvar "LTSCALE")))
+ (progn (setvar "LTSCALE" 1.0) (equal (entlast) e-tol))
+ ;; one entity only
+ (progn (list (vl-local-undo-push e-lin) (co 1) (vle-entmod 62 e-cir 1) (vl-local-undo-steps) (vl-local-undo-pop) (li-c) (vle-entget 62 e-cir) (vl-local-undo-steps)))
+ (progn (list (vl-local-undo-push e-lin) (entdel e-lin) (vl-local-undo-pop) (null (entget e-lin))))
+ (vl-local-undo-push nil) (vl-local-undo-steps) (vl-local-undo-clear) (vl-local-undo-push 1) (vl-local-undo-push (vlax-ename->vla-object e-lin)) (vl-local-undo-steps) (vl-local-undo-clear)
+ ;; a command in it
+ (progn (vl-local-undo-push) (command "_.MOVE" e-lin "" '(0.0 0.0) '(0.0 7.0)) (list (cdr (assoc 10 (entget e-lin))) (vl-local-undo-steps) (vl-local-undo-pop) (cdr (assoc 10 (entget e-lin)))))
+ ;; annotative scales
+ (mapcar 'vl-annotative-supported (list e-tex e-mte e-ins e-lin e-att e-hat e-dim e-cir e-tol)) (vl-annotative-supported (vlax-ename->vla-object e-tex)) (vl-annotative-supported nil) (vl-annotative-supported 1)
+ (vq-dump e-tex 0) (vl-annotative-set e-tex) (vq-dump e-tex 0) (vl-annotative-set e-tex "1:2") (vl-annotative-getscales e-tex) (vq-dump e-tex 0) (vl-annotative-set e-tex "NOSUCH") (vl-annotative-get e-tex) (vl-annotative-get e-tex "1:2") (vl-annotative-get e-tex "1:5") (vl-annotative-get e-tex "NOSUCH") (vl-annotative-get e-lin "1:2") (getvar "ANNOTATIVEDWG")
+ (vl-annotative-remove e-tex) (vl-annotative-getscales e-tex) (vq-dump e-tex 0) (vl-annotative-remove e-tex "1:2") (vl-annotative-getscales e-tex) (vq-dump e-tex 0) (vl-annotative-remove e-tex) (vl-annotative-remove e-lin) (vl-annotative-reset e-lin)
+ (vl-annotative-setscales e-tex '("1:5" "1:10")) (vl-annotative-getscales e-tex) (vl-annotative-setscales e-tex '("1:20")) (vl-annotative-getscales e-tex) (vl-annotative-setscales e-tex) (vl-annotative-getscales e-tex) (vl-annotative-setscales e-tex '("NOSUCH" "1:2")) (vl-annotative-getscales e-tex) (vl-annotative-setscales e-lin '("1:2")) (vl-annotative-reset e-tex) (vl-annotative-getscales e-tex) (vq-dump e-tex 0)
+ (vl-annotative-set e-mte "1:2") (vq-dump e-mte 0) (vl-annotative-set e-ins "1:2") (vq-dump e-ins 0) (vl-annotative-set e-hat "1:2") (vq-dump e-hat 0) (vl-annotative-set e-dim "1:2") (vl-annotative-getscales e-dim) (vq-dump e-dim 0) (vl-annotative-set e-att "1:2") (vq-dump e-att 0) (vl-annotative-set e-tol "1:2") (vq-dump e-tol 0) (vl-annotative-set e-lin) (vl-annotative-set nil)
+ (vl-annotative-scalelist) (vl-annotative-addscale "1:3" 1 3) (vl-annotative-addscale "1:3" 1 3) (vl-annotative-addscale "7:2" 7.0 2.0) (vl-annotative-scalelist) (vq-dump (dictobjname (namedobjdict) "ACAD_SCALELIST") 3) (vl-annotative-addscale "BAD" 0 1) (vl-annotative-addscale 1 1 1) (vl-annotative-removescale "1:3") (vl-annotative-removescale "NOSUCH") (vl-annotative-removescale "1:1") (vl-annotative-removescale "1:2") (vl-annotative-scalelist) (vl-annotative-getscales e-mte)
+ (mapcar '(lambda (g) (if (= 'ENAME (type (cdr g))) (vq-dump (cdr g) 5) g)) (vl-remove-if '(lambda (g) (member (car g) '(-1 5 330))) (dictsearch (namedobjdict) "ACAD_SCALELIST")))
+ ;; projection
+ (vl-vector-project-pointtoentity '(1.0 1.0 0.0) '(0.0 0.0 1.0) e-cir) (vl-vector-project-pointtoentity '(1.0 1.0 9.0) '(0.0 0.0 1.0) e-cir) (vl-vector-project-pointtoentity '(3.0 1.0 0.0) '(0.0 0.0 1.0) e-cir) (vl-vector-project-pointtoentity '(0.0 0.0 0.0) '(1.0 0.0 5.0) e-cir) (vl-vector-project-pointtoentity '(0.0 0.0 0.0) '(1.0 0.0 0.0) e-cir) (vl-vector-project-pointtoentity '(0.0 0.0 0.0) '(0.0 0.0 0.0) e-cir) (vl-vector-project-pointtoentity '(0.0 0.0) '(0.0 0.0 1.0) e-cir) (vl-vector-project-pointtoentity '(0.0 0.0 0.0) '(0.0 0.0 1.0) nil)
+ (progn (setq e-fac (entmakex '((0 . "3DFACE") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (12 10.0 10.0 10.0) (13 0.0 10.0 10.0)))) (list (vl-vector-project-pointtoentity '(5.0 5.0 0.0) '(0.0 0.0 1.0) e-fac) (vl-vector-project-pointtoentity '(5.0 15.0 0.0) '(0.0 0.0 1.0) e-fac)))
+ (progn (setq e-pol (entmakex '((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 3) (70 . 1) (38 . 2.0) (10 0.0 0.0) (10 10.0 0.0) (42 . 1.0) (10 10.0 10.0)))) (list (vl-vector-project-pointtoentity '(8.0 2.0 0.0) '(0.0 0.0 1.0) e-pol) (vl-vector-project-pointtoentity '(13.0 5.0 0.0) '(0.0 0.0 1.0) e-pol) (vl-vector-project-pointtoentity '(1.0 9.0 0.0) '(0.0 0.0 1.0) e-pol)))
+ ) (vq vq-x))))
+(vq-out "END")

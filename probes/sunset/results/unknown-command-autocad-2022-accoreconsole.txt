@@ -1,0 +1,13 @@
+command NOSUCHCMD	VALUE nil	CMDACTIVE 0
+command _NOSUCHCMD	VALUE nil	CMDACTIVE 0
+command-s NOSUCHCMD	ERROR Erreur inconnue de (command-s).	CMDACTIVE 0
+command-s _NOSUCHCMD 0,0	ERROR Erreur inconnue de (command-s).	CMDACTIVE 0
+vl-cmdf NOSUCHCMD	VALUE T	CMDACTIVE 0
+vl-cmdf _NOSUCHCMD pts	VALUE T	CMDACTIVE 0
+command LINE (bare en)	VALUE nil	CMDACTIVE 0
+command-s LINE (bare en)	ERROR Erreur inconnue de (command-s).	CMDACTIVE 0
+vl-cmdf LINE (bare en)	VALUE T	CMDACTIVE 0
+command-s _LINE	VALUE nil	CMDACTIVE 0
+vl-cmdf _LINE	VALUE T	CMDACTIVE 0
+command _LINE	VALUE nil	CMDACTIVE 0
+DONE

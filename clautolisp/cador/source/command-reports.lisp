@@ -1,0 +1,225 @@
+;;;; command-reports.lisp -- the commands TIME and STATUS, and the lists that the option ? of others writes.
+;;;; Lines and columns are those of AutoCAD 2022 (probes/sunset/list-command-2.scr to -4.scr); see command-list.lisp.
+
+(in-package #:clautolisp.cador)
+
+;;; --- TIME -------------------------------------------------------------------------------------------------------------
+
+(defparameter *day-names* #("Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday" "Sunday"))
+(defparameter *month-names*
+  #("January" "February" "March" "April" "May" "June" "July" "August" "September" "October" "November" "December"))
+
+(defun %split-day (part)
+  "(values HOURS MINUTES SECONDS MILLISECONDS) of a PART of a day."
+  (let ((ticks (min 86399999 (floor (+ 1/2 (* 86400000 (rational part)))))))
+    (multiple-value-bind (seconds milliseconds) (floor ticks 1000)
+      (values (floor seconds 3600) (mod (floor seconds 60) 60) (mod seconds 60) milliseconds))))
+
+(defun %date-text (date)
+  "The DATE, days since the Julian epoch with the hour of the day after the point, as Friday, December 25, 2026  5:46:26:000 PM."
+  (multiple-value-bind (day part) (floor (rational date))
+    (let* ((a (+ day 32044)) (b (floor (+ (* 4 a) 3) 146097)) (c (- a (floor (* 146097 b) 4)))
+           (d (floor (+ (* 4 c) 3) 1461)) (e (- c (floor (* 1461 d) 4))) (m (floor (+ (* 5 e) 2) 153)))
+      (multiple-value-bind (hours minutes seconds milliseconds) (%split-day part)
+        (format nil "~A, ~A ~D, ~D  ~D:~2,'0D:~2,'0D:~3,'0D ~:[AM~;PM~]" (aref *day-names* (mod day 7))
+                (aref *month-names* (+ m 2 (* -12 (floor m 10))))
+                (+ e 1 (- (floor (+ (* 153 m) 2) 5))) (+ (* 100 b) d -4800 (floor m 10))
+                (1+ (mod (1- hours) 12)) minutes seconds milliseconds (<= 12 hours))))))
+
+(defun %duration-text (days)
+  (multiple-value-bind (whole part) (floor (rational (max 0 days)))
+    (multiple-value-bind (hours minutes seconds milliseconds) (%split-day part)
+      (format nil "~D days ~2,'0D:~2,'0D:~2,'0D:~3,'0D" whole hours minutes seconds milliseconds))))
+
+(defun %say-times (host)
+  (flet ((value (name) (%num (or (host-getvar host name) 0))))
+    (%say "Current time:             ~A" (%date-text (value "DATE")))
+    (%say "Times for this drawing:")
+    (%say "  Created:                ~A" (%date-text (value "TDCREATE")))
+    (%say "  Last updated:           ~A" (%date-text (value "TDUPDATE")))
+    (%say "  Total editing time:     ~A" (%duration-text (value "TDINDWG")))
+    (%say "  Elapsed timer (on):     ~A" (%duration-text (value "TDUSRTIMER")))
+    (%say "  Next automatic save in: <no modifications yet>")))
+
+(defun %reset-elapsed-timer (host)
+  "TDUSRTIMER counts from now."
+  (let ((stored (%num (or (sysvar-cell-value (cador-sysvar host "TDUSRTIMER")) 0))))
+    (host-set-derived-sysvar host "TDUSRTIMER" (- stored (%num (host-getvar host "TDUSRTIMER"))))))
+
+(defun %cmd-time (host tokens)
+  "TIME: the times of the drawing, then Display, ON, OFF and Reset, until RETURN. The timer always runs here."
+  (when (%cador-cmdecho-on-p host) (%say-times host))
+  (loop
+    (let ((token (first tokens)))
+      (cond ((%command-option-p token "d" "display") (pop tokens) (%say-times host))
+            ((%command-option-p token "on" "of" "off") (pop tokens))
+            ((%command-option-p token "r" "reset") (pop tokens)
+             (unless (%input-ended-early-p) (%reset-elapsed-timer host)))
+            (t (return)))))
+  (if (equal (first tokens) "") (rest tokens) tokens))
+
+;;; --- STATUS -----------------------------------------------------------------------------------------------------------
+
+(defun %cmd-status (host tokens)
+  "STATUS: the number of objects, the limits and the settings of the drawing. What the machine has free is not written."
+  (let* ((*report-host* host) (drawing (cador-active-drawing host)) (count 0)
+         (model (%in-model-space-p host)) (space (if model "Model" "Paper")))
+    (labels ((value (name &optional (default 0)) (or (host-getvar host name) default))
+             (on-p (name) (not (eql 0 (value name))))
+             (point (label point &optional note)
+               (%say "~23AX:~A   Y:~A~@[   Z:~A~]~@[ ~A~]" label (%length-field (%num (first point)) 10)
+                     (%length-field (%num (second point)) 10)
+                     (and (eq note :height) (%length-field (%num (or (third point) 0)) 10))
+                     (and (stringp note) note)))
+             (setting (label value) (%say "~23A~A" label value)))
+      (clautolisp.drawing:map-entities (lambda (entity) (declare (ignore entity)) (incf count)) drawing)
+      (%say "~D objects in ~A" count
+            (concatenate 'string (%com-string (value "DWGPREFIX" "")) (%com-string (value "DWGNAME" "Drawing1.dwg"))))
+      (let* ((low (value "LIMMIN" '(0 0))) (high (value "LIMMAX" '(0 0))) (least (value "EXTMIN")) (most (value "EXTMAX"))
+             (empty (> (first least) (first most))))
+        (flet ((over (point) (unless (and (<= (first low) (first point) (first high)) (<= (second low) (second point) (second high)))
+                               "**Over")))
+          (point (format nil "~A space limits are" space) low (if (on-p "LIMCHECK") "(On)" "(Off)"))
+          (point "" high)
+          (if empty
+              (setting (format nil "~A space uses" space) "*Nothing*")
+              (progn (point (format nil "~A space uses" space) least (over least))
+                     (point "" most (over most))))))
+      (multiple-value-bind (centre height) (%view host)
+        (let ((half (list (* height (%window-aspect host) 1/2) (/ height 2))))
+          (point "Display shows" (mapcar #'- centre half))
+          (point "" (mapcar #'+ centre half))))
+      (point "Insertion base is" (value "INSBASE" '(0 0 0)) :height)
+      (point "Snap resolution is" (value "SNAPUNIT" '(0 0)))
+      (point "Grid spacing is" (value "GRIDUNIT" '(0 0)))
+      (setting "Current space:" (format nil "~A space" space))
+      (setting "Current layout:" (%com-string (value "CTAB" "Model")))
+      (let* ((layer (%com-string (value "CLAYER" "0"))) (record (cador-find-table-record host :layer layer))
+             (groups (and record (symbol-table-record-data record))))
+        (flet ((with-layer (name current shown)
+                 (setting name (format nil "~A~@[ -- ~A~]" current (and (string-equal current "BYLAYER") shown)))))
+          (setting "Current layer:" (format nil "\"~A\"" layer))
+          (with-layer "Current color:" (%com-string (value "CECOLOR" "BYLAYER")) (%listed-color (abs (or (cdr (assoc 62 groups)) 7))))
+          (with-layer "Current linetype:" (%com-string (value "CELTYPE" "ByLayer"))
+            (format nil "\"~A\"" (or (%com-string (cdr (assoc 6 groups))) "Continuous")))
+          (setting "Current lineweight:" (%listed-lineweight (value "CELWEIGHT" -1)))))
+      (setting "Current elevation:" (format nil "~A  thickness: ~A" (%length-field (%num (value "ELEVATION")))
+                                            (%length-field (%num (value "THICKNESS")))))
+      (%say "~{~A ~:[off~;on~]~^  ~}" (loop for (label name) in '(("Fill" "FILLMODE") ("Grid" "GRIDMODE") ("Ortho" "ORTHOMODE")
+                                                                  ("Qtext" "QTEXTMODE") ("Snap" "SNAPMODE") ("Tablet" "TABMODE"))
+                                            collect label collect (on-p name)))
+      (setting "Object snap modes:"
+               (let ((modes (value "OSMODE")))
+                 (if (or (zerop modes) (logtest 16384 modes))
+                     "None"
+                     (format nil "~{~A~^, ~}"
+                             (loop for name in '("Endpoint" "Midpoint" "Center" "Node" "Quadrant" "Intersection" "Insertion"
+                                                 "Perpendicular" "Tangent" "Nearest" nil "Apparent intersection" "Extension"
+                                                 "Parallel")
+                                   for bit from 0 when (and name (logbitp bit modes)) collect name)))))
+      tokens)))
+
+;;; --- The lists --------------------------------------------------------------------------------------------------------
+
+(defun %names-that-match (names patterns)
+  "The NAMES that the list of PATTERNS takes, sorted; RETURN takes them all."
+  (let ((patterns (if (member patterns '(nil "") :test #'equal) '("*") (%split-string-on #\, (princ-to-string patterns)))))
+    (sort (remove-if-not (lambda (name) (some (lambda (pattern) (simple-wildcard-match-p (string-upcase name) (string-upcase pattern)))
+                                              patterns))
+                         names)
+          #'string-lessp)))
+
+(defun %list-layers (host patterns)
+  (%say "    Layer name       State          Color           Linetype  Lineweight")
+  (%say "------------------ ----------- ------------------ ------------ ------------")
+  (dolist (name (%names-that-match (%table-names (cador-active-drawing host) :layer) patterns))
+    (let* ((groups (symbol-table-record-data (cador-find-table-record host :layer name)))
+           (flags (or (cdr (assoc 70 groups)) 0)) (color (or (cdr (assoc 62 groups)) 7)) (true (cdr (assoc 420 groups)))
+           (weight (or (cdr (assoc 370 groups)) -3)))
+      (%say "~18A ~7A~:[  ~;-L~]~:[-P~;  ~]  ~18A~15A~A"
+            (format nil "\"~A\"" name) (cond ((logtest 1 flags) "Frozen") ((minusp color) "off") (t "on"))
+            (logtest 4 flags) (eql 0 (cdr (assoc 290 groups)))
+            (if true (%listed-color 0 true) (format nil "~3D~@[ ~A~]" (abs color)
+                                                    (let ((text (%listed-color (abs color))))
+                                                      (and (find #\( text) (subseq text (position #\( text))))))
+            (format nil "\"~A\"" (or (%com-string (cdr (assoc 6 groups))) "Continuous"))
+            (if (minusp weight) (%listed-lineweight weight) (format nil "~A mm" (%fixed-text (/ weight 100) 3))))))
+  (%say "")
+  (%say "Current layer: \"~A\"" (%com-string (host-getvar host "CLAYER"))))
+
+(defun %list-text-styles (host patterns)
+  (%say "Text styles:")
+  (dolist (name (%names-that-match (remove "" (%table-names (cador-active-drawing host) :style) :test #'string=) patterns))
+    (let ((groups (symbol-table-record-data (cador-find-table-record host :style name))) (*report-host* host))
+      (flet ((value (code default) (or (cdr (assoc code groups)) default)))
+        (%say "")
+        (%say "Style name: \"~A\"    Font files: ~A~@[,~A~]" name (%com-string (value 3 ""))
+              (let ((big (%com-string (value 4 "")))) (and (string/= big "") big)))
+        (%say "   Height: ~A  Width factor: ~A" (%length-text (%num (value 40 0))) (%length-text (%num (value 41 1))))
+        (%say "   Obliquing angle: ~A   Generation: ~{~A~^  ~}" (%listed-angle (%num (value 50 0)))
+              (%flag-words (logior (value 71 0) (if (logtest 4 (value 70 0)) 1 0))
+                           '((1 . "Vertical") (2 . "Backwards") (4 . "Upside-down")) "Normal")))))
+  (%say "")
+  (%say "Current text style:  \"~A\"" (%current-text-style host)))
+
+(defun %list-variables (host patterns)
+  (dolist (name (%names-that-match (loop for name being the hash-keys of (cador-sysvars host) collect name) patterns))
+    (let ((value (ignore-errors (host-getvar host name))) (cell (cador-sysvar host name)) (*report-host* host))
+      (%say "~18A~A~:[~;    (read only)~]" name
+            (cond ((null value) "")
+                  ((consp value) (format nil "~{~A~^,~}" (mapcar (lambda (number) (%fixed-text (%num number) 4)) value)))
+                  ((floatp value) (%fixed-text value 4))
+                  ((integerp value) (princ-to-string value))
+                  (t (format nil "\"~A\"" (or (%com-string value) value))))
+            (sysvar-cell-read-only-p cell)))))
+
+(defun %list-groups (host patterns)
+  (%say "Defined groups.                  Selectable")
+  (dolist (name (%names-that-match (mapcar #'car (%groups host)) patterns))
+    (let ((handle (cdr (assoc name (%groups host) :test #'string=))))
+      (%say "  ~31A ~:[No~;Yes~]" name (%group-selectable-p host handle)))))
+
+(defun %list-views (host patterns)
+  (%say "Saved views:")
+  (%say "View name                        Space")
+  (dolist (name (%names-that-match (%table-names (cador-active-drawing host) :view) patterns))
+    (let ((flags (or (cdr (assoc 70 (symbol-table-record-data (cador-find-table-record host :view name)))) 0)))
+      (%say "~35A~:[M~;P~]" (format nil "\"~A\"" name) (logtest 1 flags)))))
+
+(defun %list-coordinate-systems (host patterns)
+  (let ((*report-host* host) (current (%getvar-string host "UCSNAME" "")))
+    (%say "Current UCS name:  ~A" (cond ((string/= current "") current)
+                                        ((eql 1 (host-getvar host "WORLDUCS")) "*WORLD*")
+                                        (t "*NO NAME*")))
+    (%say "Saved coordinate systems:")
+    (dolist (name (%names-that-match (%table-names (cador-active-drawing host) :ucs) patterns))
+      (multiple-value-bind (origin x y) (%ucs-axes host name)
+        (flet ((point (vector) (format nil "<~{~A~^,~}>" (mapcar #'%length-text (%3d vector)))))
+          (%say "\"~A\"" name)
+          (%say "     Origin = ~A, X Axis = ~A" (point origin) (point x))
+          (%say "     Y Axis = ~A, Z Axis = ~A" (point y) (point (%cross-product (%3d x) (%3d y)))))))))
+
+(defun %list-blocks (host patterns)
+  (let* ((names (%table-names (cador-active-drawing host) :block-record))
+         (user (remove-if (lambda (name) (or (find (char name 0) "*") (find #\| name) (%external-reference-p host name))) names)))
+    (%say "Defined blocks.")
+    (dolist (name (%names-that-match user patterns)) (%say "  \"~A\"" name))
+    (%say "")
+    (%say "User     External      Dependent  Unnamed")
+    (%say "Blocks   References    Blocks     Blocks")
+    (%say "~5D~11D~11D~12D" (length user) (count-if (lambda (name) (%external-reference-p host name)) names)
+          (count #\| names :test #'find)
+          (count-if (lambda (name) (and (char= #\* (char name 0)) (not (%layout-block-name-p name)))) names))))
+
+(defun %list-references (host patterns)
+  (let ((names (%names-that-match (%reference-names host) patterns)))
+    (%say "Xref name                         Xref type    Path")
+    (%say "----------------------            ------------ ----------")
+    (dolist (name names)
+      (%say "~34A~13A~A" (format nil "\"~A\"" name) (if (logtest 8 (%block-flags host name)) "Overlay" "Attach")
+            (or (%com-string (%block-header-group host name 1)) "")))
+    (%say "")
+    (%say "Total Xref(s): ~D" (length names))))
+
+(define-cador-command "TIME" '%cmd-time)
+(define-cador-command "STATUS" '%cmd-status)

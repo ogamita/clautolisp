@@ -93,11 +93,7 @@ NIL when VALUE is not string-like."
     (t nil)))
 
 (defun %layout-block-name-p (name)
-  "True when NAME is a layout (space) block record: the model space *Model_Space, or a
-paper-space block *Paper_Space / *Paper_Space<n> (a LAYOUT command allocates the suffixed
-names). Name-pattern based, so it needs no host."
-  (or (string-equal name "*Model_Space")
-      (%paper-space-block-name-p name)))
+  (clautolisp.drawing:layout-block-name-p name))
 
 (defun %live-com-object (host key constructor)
   "Return the identity-stable live COM object registered under KEY,
@@ -111,33 +107,6 @@ registering it on first reference."
         (let ((object (%register-cador-com-object host (funcall constructor))))
           (setf (gethash key ids) (cador-com-object-id object))
           object))))
-
-(defun %block-record-xref-p (host name)
-  "True iff the block record NAME is an external reference -- BLOCK group-70 bit 4 set
-(an xref block definition, written by XATTACH / XREF). Reads the live block header, else
-the block-record's stored data."
-  (let* ((header (or (clautolisp.drawing:find-block (cador-active-drawing host) name)
-                     (let ((r (cador-find-table-record host :block-record name)))
-                       (and r (symbol-table-record-data r)))))
-         (flags (and header (%data-group-value header 70))))
-    (and (integerp flags) (logtest flags 4))))
-
-(defun %dynamic-block-descriptor (host name)
-  "The dynamic-block descriptor stored for block NAME, or NIL. See
-command-dynamic-block.lisp."
-  (and name (gethash name (cador-dynamic-blocks host))))
-
-(defun %block-record-dynamic-p (host name)
-  "True iff block NAME is a dynamic block -- it (or the anonymous *U representation it
-is) carries a dynamic-block descriptor. vlax IsDynamicBlock."
-  (and (%dynamic-block-descriptor host name) t))
-
-(defun %block-effective-name (host name)
-  "The effective (dynamic parent) name of block NAME: for an anonymous *U
-representation of a dynamic block, the parent's name; otherwise NAME itself. vlax
-EffectiveName of a block reference."
-  (let ((descriptor (%dynamic-block-descriptor host name)))
-    (or (and descriptor (getf descriptor :effective-name)) name)))
 
 (defun %block-object (host name)
   "The identity-stable AutoCAD.Block COM object for block NAME —
@@ -153,9 +122,7 @@ itself a live collection of the entities the block owns."
        (setf (gethash "Name" props)       (%al-string name)
              (gethash "ObjectName" props) (%al-string "AcDbBlockTableRecord")
              (gethash "IsLayout" props)   (%layout-block-name-p name)
-             (gethash "IsXRef" props)     (%block-record-xref-p host name)
-             (gethash "IsDynamicBlock" props) (%block-record-dynamic-p host name)
-             (gethash "Explodable" props) t)
+             (gethash "IsDynamicBlock" props) nil)
        object))))
 
 (defun %layer-object (host name)
@@ -182,35 +149,6 @@ itself a live collection of the entities the block owns."
   (clautolisp.autolisp-runtime:intern-autolisp-symbol
    (if generalized-boolean ":VLAX-TRUE" ":VLAX-FALSE")))
 
-(defun %layout-name (host block-name)
-  "The layout name of layout block BLOCK-NAME, from the drawing's layout table (defaulting
-to Model for *Model_Space, else Layout1)."
-  (let ((record (%layout-record-for-block host block-name)))
-    (cond (record (getf record :name))
-          ((string-equal block-name "*Model_Space") "Model")
-          (t "Layout1"))))
-
-(defun %layout-object (host block-name)
-  "The identity-stable AutoCAD.Layout COM object of layout block BLOCK-NAME."
-  (%live-com-object
-   host (concatenate 'string "LAYOUT:" (string-upcase block-name))
-   (lambda ()
-     (let* ((object (make-cador-com-object :progid "AutoCAD.Layout"))
-            (props (cador-com-object-properties object))
-            (model-p (string-equal block-name "*Model_Space"))
-            (record (%layout-record-for-block host block-name)))
-       (setf (gethash "Name" props)       (%al-string (%layout-name host block-name))
-             (gethash "ObjectName" props) (%al-string "AcDbLayout")
-             (gethash "ModelType" props)  (%vlax-boolean model-p)
-             (gethash "TabOrder" props)   (if record (getf record :tab-order) (if model-p 0 1))
-             (gethash "Block" props)      (com-object->vla (%block-object host block-name)))
-       object))))
-
-(defmethod clautolisp.autolisp-host:host-layout-names ((host cador))
-  "The paper layouts of the drawing, in tab order: the layout table's paper records (every
-layout but Model), by name."
-  (mapcar (lambda (r) (getf r :name)) (%layout-paper-records host)))
-
 (defun %layouts-collection (host)
   "Document.Layouts: a live collection of the drawing's layouts."
   (%live-com-object host "LAYOUTS"
@@ -218,18 +156,15 @@ layout but Model), by name."
                                     :collection-p t :collection-kind :layouts))))
 
 (defun %preferences-object (host)
-  "Application.Preferences, with its Files and Profiles objects."
+  "Application.Preferences, with its objects."
   (%live-com-object host "PREFERENCES"
    (lambda ()
      (let ((object (make-cador-com-object :progid "AutoCAD.Preferences")))
-       (setf (gethash "Files" (cador-com-object-properties object))
-             (com-object->vla
-              (%live-com-object host "PREFERENCES-FILES"
-               (lambda () (make-cador-com-object :progid "AutoCAD.PreferencesFiles"))))
-             (gethash "Profiles" (cador-com-object-properties object))
-             (com-object->vla
-              (%live-com-object host "PREFERENCES-PROFILES"
-               (lambda () (make-cador-com-object :progid "AutoCAD.PreferencesProfiles")))))
+       (dolist (name '("Display" "Drafting" "Files" "OpenSave" "Output" "Profiles" "Selection" "System" "User"))
+         (setf (gethash name (cador-com-object-properties object))
+               (com-object->vla
+                (%live-com-object host (concatenate 'string "PREFERENCES-" (string-upcase name))
+                 (lambda () (make-cador-com-object :progid (concatenate 'string "AutoCAD.Preferences" name)))))))
        object))))
 
 (defun %layers-collection (host)
@@ -284,7 +219,8 @@ case-insensitively."
                (pushnew name names :test #'string-equal))
              (drawing-blocks (cador-active-drawing host)))
     (append (list "*Model_Space" "*Paper_Space")
-            (sort (remove-if #'%layout-block-name-p names)
+            (sort (remove-if (lambda (name) (member name '("*Model_Space" "*Paper_Space") :test #'string-equal))
+                             names)
                   #'string-lessp))))
 
 (defun live-collection-members (host object)
@@ -292,22 +228,28 @@ case-insensitively."
 the drawing for a live collection, the stored list for a static one."
   (let ((kind (cador-com-object-collection-kind object)))
     (cond
+      ((nth-value 1 (%live-members host object)) (values (%live-members host object)))
       ((eq kind :blocks)
        (mapcar (lambda (name) (com-object->vla (%block-object host name)))
                (%block-names host)))
       ((eq kind :documents)
        (mapcar (lambda (key) (com-object->vla (%document-object host key)))
                (host-document-list host)))
-      ;; Paper layouts first (in tab order), then Model: the order vlax-for
-      ;; walks them in on BricsCAD (V26 macOS, V25 Windows). Driven by the
-      ;; drawing's layout table.
       ((eq kind :layouts)
-       (mapcar (lambda (block) (com-object->vla (%layout-object host block)))
-               (append (mapcar (lambda (r) (getf r :block)) (%layout-paper-records host))
-                       (list "*Model_Space"))))
+       (mapcar (lambda (name) (com-object->vla (%layout-object host name)))
+               (%layouts-in-collection host)))
       ((eq kind :layers)
        (mapcar (lambda (name) (com-object->vla (%layer-object host name)))
                (%table-names-sorted host :layer)))
+      ((eq kind :textstyles)
+       (mapcar (lambda (name) (com-object->vla (%textstyle-object host name)))
+               (%table-names-sorted host :style)))
+      ((eq kind :linetypes)
+       (mapcar (lambda (name) (com-object->vla (%linetype-object host name)))
+               (%table-names-sorted host :ltype)))
+      ((eq kind :dimstyles)
+       (mapcar (lambda (name) (com-object->vla (%dimstyle-object host name)))
+               (%table-names-sorted host :dimstyle)))
       ((eq kind :views)
        (mapcar (lambda (name) (com-object->vla (%view-object host name)))
                (%table-names-sorted host :view)))
@@ -365,21 +307,33 @@ covers both."
        "~A expects a name string argument, got ~S."
        operator-name args)))
 
+(defun %require-record-name (name operation)
+  "NAME, or an error when no symbol-table record can have it: both products'
+Add method refuses an empty one (catalogue case 438)."
+  (when (%refused-record-name-p name)
+    (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+     :invalid-com-argument
+     "~A: ~S is not a valid name." operation name))
+  name)
+
 (defun %blocks-add (host args)
   "Blocks.Add(Origin, Name): register a block-definition record and
 return its (live, initially empty) AutoCAD.Block object."
-  (let ((name (%require-com-string-argument args "Blocks.Add")))
+  (let ((name (%require-record-name
+               (%require-com-string-argument args "Blocks.Add") "Blocks.Add")))
     (unless (cador-find-table-record host :block-record name)
       (cador-add-table-record
        host (make-symbol-table-record
              :kind :block-record :name name
-             :data (list (cons 0 "BLOCK") (cons 2 name) (cons 70 0)))))
+             :data (list (cons 0 "BLOCK") (cons 2 name) (cons 70 0)
+                         (cons 10 (append (%maybe-com-point (first args)) '()))))))
     (com-object->vla (%block-object host name))))
 
 (defun %layers-add (host args)
   "Layers.Add(Name): register a layer record and return its
 AutoCAD.Layer object."
-  (let ((name (%require-com-string-argument args "Layers.Add")))
+  (let ((name (%require-record-name
+               (%require-com-string-argument args "Layers.Add") "Layers.Add")))
     (unless (cador-find-table-record host :layer name)
       (cador-add-table-record
        host (make-symbol-table-record
@@ -391,13 +345,15 @@ AutoCAD.Layer object."
 (defun %block-delete (host object)
   "Block.Delete: erase the block definition OBJECT wraps — its owned
 entities, its table records, and the COM object itself. The layout
-blocks *Model_Space / *Paper_Space cannot be deleted, as in vendor
+blocks *Model_Space / *Paper_Space... cannot be deleted, as in vendor
 ActiveX."
   (let ((name (cdr (cador-com-object-collection-kind object))))
     (when (%layout-block-name-p name)
       (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
        :com-cannot-delete-layout-block
        "Delete: block ~A is a layout block and cannot be deleted." name))
+    (when (%external-reference-p host name)
+      (%automation-error "Automation Error. ~A is an external reference" name))
     (dolist (handle (%block-entity-handles host name))
       (let ((entity (cador-find-entity-by-handle host handle)))
         (when entity (setf (entity-handle-deleted-p entity) t))))
@@ -465,11 +421,15 @@ order. Returns (values IP NAME XS YS ZS ROT)."
               (coerce (or (third numbers) 1) 'double-float)
               (coerce (or (fourth numbers) 0) 'double-float)))))
 
-(defun %attrib-from-attdef (attdef ip xs ys zs rot)
+(defun %attrib-from-attdef (attdef ip xs ys zs rot &optional base)
   "The ATTRIB group-code list instantiating ATTDEF at the
-block-reference placement (IP XS YS ZS ROT)."
-  (flet ((g (code) (%entity-group-value attdef code)))
-    (let ((p10 (g 10)) (p11 (g 11)))
+block-reference placement (IP XS YS ZS ROT); BASE is the base point of
+the block, when it is not the origin."
+  (labels ((g (code) (%entity-group-value attdef code))
+           (point (code)
+             (let ((p (g code)))
+               (if (and p base) (mapcar #'- p base) p))))
+    (let ((p10 (point 10)) (p11 (point 11)))
       (remove nil
               (list (cons 0 "ATTRIB")
                     (cons 8 (or (g 8) "0"))
@@ -489,8 +449,8 @@ block-reference placement (IP XS YS ZS ROT)."
 (defun %block-attdefs (host name)
   "The non-constant ATTDEF entities of block definition NAME, oldest
 first (constant attributes — 70 bit 1 — are not instantiated, as in
-the vendors)."
-  (loop for handle in (%block-entity-handles host name)
+the vendors). An external reference has none for its inserts."
+  (loop for handle in (and (not (%external-reference-p host name)) (%block-entity-handles host name))
         for entity = (cador-find-entity-by-handle host handle)
         when (and entity
                   (eq (entity-handle-kind entity) :attdef)
@@ -505,37 +465,50 @@ and a closing SEQEND) owned by the collection's space, and return the
 new block reference's VLA-object."
   (multiple-value-bind (ip name xs ys zs rot)
       (%parse-insert-block-args args "InsertBlock")
-    (unless (or (cador-find-table-record host :block-record name)
-                (find-block-definition-p host name))
-      (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-       :unknown-block-definition
-       "InsertBlock: no block definition named ~A." name))
-    (let* ((owner (%space-owner-name collection-kind))
-           (attdefs (%block-attdefs host name))
-           (insert-data
-             (append (list (cons 0 "INSERT") (cons 8 "0") (cons 2 name)
-                           (cons 10 (copy-list ip))
-                           (cons 41 xs) (cons 42 ys) (cons 43 zs)
-                           (cons 50 rot))
-                     (and attdefs (list (cons 66 1))))))
-      (multiple-value-bind (entity ename)
-          (%host-add-entity host insert-data 'insert-block owner)
-        (unless entity
-          (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-           :insert-block-failed
-           "InsertBlock: could not create an INSERT for block ~A." name))
-        (if attdefs
-            (progn
-              (dolist (attdef attdefs)
-                (%host-add-entity host
-                                  (%attrib-from-attdef attdef ip xs ys zs rot)
-                                  'insert-block owner))
-              (%host-add-entity host (list (cons 0 "SEQEND") (cons 8 "0"))
-                                'insert-block owner))
-            ;; No attribute run: the INSERT's complex run has nothing
-            ;; to own — close it so later entmakes are unaffected.
-            (setf (cador-open-complex-handle host) nil))
-        (host-vlax-ename->vla-object host ename)))))
+    ;; the path of a drawing: the block of its name, made from it if need be
+    (let ((file name))
+      (when (%file-name-p file) (setf name (%file-block-name file)))
+      (unless (or (cador-find-table-record host :block-record name)
+                  (find-block-definition-p host name)
+                  (progn (setf name (%file-block-name file))
+                         (cador-define-block-from-file host file name)))
+        (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+         :unknown-block-definition
+         "InsertBlock: no block definition named ~A." file)))
+    (let ((ename (%place-block host name ip xs ys zs rot
+                               :owner (%space-owner-name collection-kind))))
+      (unless ename
+        (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+         :insert-block-failed
+         "InsertBlock: could not create an INSERT for block ~A." name))
+      (host-vlax-ename->vla-object host ename))))
+
+(defun %attach-external-reference (host collection-kind args)
+  "AttachExternalReference(PathName, Name, InsertionPoint, Xscale, Yscale, Zscale,
+Rotation, bOverlay): make the block Name a reference to a drawing file, and insert it. On
+BricsCAD it is not loaded yet."
+  (let* ((path (%com-string (first args)))
+         (name (or (%com-string (second args)) ""))
+         (overlay (eighth args)))
+    (unless path (%require-com-string-argument args "AttachExternalReference"))
+    (when (string= name "") (setf name (%file-block-name path)))
+    (multiple-value-bind (donep reason)
+        (cador-define-external-reference
+         host path name
+         (and overlay (not (eql overlay 0))
+              (not (%com-symbol-named-p overlay ":VLAX-FALSE"))))
+      (unless donep
+        (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+         :attach-external-reference-failed "AttachExternalReference: ~A." reason)))
+    (when (%loaded-reference-p host name)
+      (%report-reference "vlax-invoke-method" "AttachExternalReference" "the reference is loaded" "it is loaded by Reload only")
+      (when (%command-bricscad-p) (%unload-reference host name :layers t)))
+    (multiple-value-bind (ip block-name xs ys zs rot)
+        (%parse-insert-block-args (list* name (subseq args 2 (min 7 (length args))))
+                                  "AttachExternalReference")
+      (host-vlax-ename->vla-object
+       host (%place-block host block-name ip xs ys zs rot
+                          :owner (%space-owner-name collection-kind))))))
 
 (defun find-block-definition-p (host name)
   (nth-value 1 (gethash name (drawing-blocks (cador-active-drawing host)))))
@@ -552,7 +525,8 @@ new block reference's VLA-object."
   (dolist (handle (%entity-subentity-handles host entity))
     (let ((sub (cador-find-entity-by-handle host handle)))
       (when sub (setf (entity-handle-deleted-p sub) t))))
-  (setf (entity-handle-deleted-p entity) t)
+  (funcall '%leaders-of-note host entity t)
+  (%set-entity-erased entity t)
   nil)
 
 (defun %entity-move (host entity args)
@@ -563,10 +537,7 @@ the displacement between the two points."
          (dx (- (first to) (first from)))
          (dy (- (second to) (second from)))
          (dz (- (or (third to) 0.0d0) (or (third from) 0.0d0))))
-    (%entity-translate entity dx dy dz)
-    (dolist (handle (%entity-subentity-handles host entity))
-      (let ((sub (cador-find-entity-by-handle host handle)))
-        (when sub (%entity-translate sub dx dy dz))))
+    (%entity-translate host entity dx dy dz)
     nil))
 
 (defun %entity-rotate (host entity args)
@@ -581,279 +552,34 @@ subentities) about the base point, in radians about +Z."
                   (coerce a 'double-float)))
          (bx (first base))
          (by (second base)))
-    (%entity-rotate-one entity bx by angle)
-    (dolist (handle (%entity-subentity-handles host entity))
-      (let ((sub (cador-find-entity-by-handle host handle)))
-        (when sub (%entity-rotate-one sub bx by angle))))
+    (%entity-rotate-one host entity bx by angle)
     nil))
 
 (defun %entity-copy (host entity)
   "Copy(): duplicate ENTITY (and its subentity run) in place; return
 the new VLA-object."
   (let ((new (%clone-entity-with-run host entity)))
+    (funcall '%hatch-copied-alone host entity new)
     (host-vlax-ename->vla-object host (handle->ename host
                                                      (entity-handle-id new)))))
 
-;;; Exact boxes of the curved kinds, as BricsCAD's GetBoundingBox /
-;;; vle-getboundingbox / vle-getgeomextents give them (probe-vle-entget.lsp,
-;;; V27.1.07, 2026-12-10): an ARC reaches only the axis extremes its sweep
-;;; crosses, an ELLIPSE its own extremes, and an LWPOLYLINE's bulged segment
-;;; the extremes of its arc. SPEC-UNCERTAIN: an ARC or LWPOLYLINE off the
-;;; world-Z plane is boxed as if its OCS were the WCS.
-
-(defun %angle-in-ccw-sweep-p (angle start end)
-  "True when ANGLE lies on the counter-clockwise sweep from START to END."
-  (let ((two-pi (* 2 pi)))
-    (flet ((norm (a) (mod a two-pi)))
-      (<= (norm (- angle start)) (+ (norm (- end start)) 1d-12)))))
-
-(defun %arc-extreme-points (cx cy cz r start end)
-  "The end points of the counter-clockwise arc START..END (radians) of
-centre (CX CY CZ) and radius R, plus each axis extreme it passes."
-  (let ((points (list (list (+ cx (* r (cos start))) (+ cy (* r (sin start))) cz)
-                      (list (+ cx (* r (cos end))) (+ cy (* r (sin end))) cz))))
-    (dolist (k '(0 1 2 3) points)
-      (let ((a (* k (/ pi 2))))
-        (when (%angle-in-ccw-sweep-p a start end)
-          (push (list (+ cx (* r (cos a))) (+ cy (* r (sin a))) cz) points))))))
-
-(defun %real-or (value default)
-  (if (realp value) (coerce value 'double-float) default))
-
-(defun %arc-box-points (e)
-  (let ((centre (%entity-group-value e 10))
-        (r (%entity-group-value e 40)))
-    (when (and (consp centre) (realp r))
-      (%arc-extreme-points (%real-or (first centre) 0d0) (%real-or (second centre) 0d0)
-                           (%real-or (third centre) 0d0) (coerce r 'double-float)
-                           (%real-or (%entity-group-value e 50) 0d0)
-                           (%real-or (%entity-group-value e 51) (* 2 pi))))))
-
-(defun %ellipse-box-points (e)
-  "An ELLIPSE's extreme points: P(t) = C + M cos t + V sin t, V = ratio * (N x M),
-over the parameter range 41..42; on each axis the extremes are at
-t = atan(V_i, M_i) and t + pi, when the range holds them."
-  (let ((c (%entity-group-value e 10))
-        (m (%entity-group-value e 11))
-        (n (or (%entity-group-value e 210) '(0d0 0d0 1d0)))
-        (ratio (%real-or (%entity-group-value e 40) 1d0))
-        (t0 (%real-or (%entity-group-value e 41) 0d0))
-        (t1 (%real-or (%entity-group-value e 42) (* 2 pi))))
-    (when (and (consp c) (consp m))
-      (flet ((v3 (p) (list (%real-or (first p) 0d0) (%real-or (second p) 0d0)
-                           (%real-or (third p) 0d0))))
-        (let* ((c (v3 c)) (m (v3 m)) (n (v3 n))
-               (len (sqrt (reduce #'+ (mapcar (lambda (x) (* x x)) n))))
-               (n (if (plusp len) (mapcar (lambda (x) (/ x len)) n) '(0d0 0d0 1d0)))
-               (v (mapcar (lambda (x) (* ratio x))
-                          (list (- (* (second n) (third m)) (* (third n) (second m)))
-                                (- (* (third n) (first m)) (* (first n) (third m)))
-                                (- (* (first n) (second m)) (* (second n) (first m))))))
-               (full (>= (- t1 t0) (- (* 2 pi) 1d-12))))
-          (flet ((at (s) (mapcar (lambda (ci mi vi) (+ ci (* mi (cos s)) (* vi (sin s)))) c m v)))
-            (let ((points (list (at t0) (at t1))))
-              (loop for mi in m for vi in v
-                    for a = (atan vi mi)
-                    do (dolist (s (list a (+ a pi)))
-                         (when (or full (%angle-in-ccw-sweep-p s t0 t1))
-                           (push (at s) points))))
-              points)))))))
-
-(defun %lwpolyline-bulge-extreme-points (e)
-  "The axis extremes of every bulged segment of the LWPOLYLINE E (bulge 42
-after a vertex 10; closed when 70 has bit 1)."
-  (let ((vertices '()) (elevation (%real-or (%entity-group-value e 38) 0d0)))
-    (dolist (pair (entity-handle-data e))
-      (when (consp pair)
-        (cond ((and (group-code-equal-p (car pair) 10) (consp (cdr pair)))
-               (push (list (%real-or (second pair) 0d0) (%real-or (third pair) 0d0) 0d0)
-                     vertices))
-              ((and (group-code-equal-p (car pair) 42) vertices (realp (cdr pair)))
-               (setf (third (first vertices)) (coerce (cdr pair) 'double-float))))))
-    (setf vertices (nreverse vertices))
-    (let* ((closed (logbitp 0 (or (%entity-group-value e 70) 0)))
-           (segments (loop for (a b) on (if closed (append vertices (list (first vertices))) vertices)
-                           while b collect (list a b)))
-           (points '()))
-      (dolist (segment segments points)
-        (destructuring-bind ((x1 y1 bulge) (x2 y2 ignore)) segment
-          (declare (ignore ignore))
-          (unless (zerop bulge)
-            (let* ((dx (- x2 x1)) (dy (- y2 y1)) (l (sqrt (+ (* dx dx) (* dy dy)))))
-              (when (plusp l)
-                ;; RIGHT is the chord direction turned clockwise; a positive
-                ;; bulge (counter-clockwise arc) bulges to the right.
-                (let* ((rx (/ dy l)) (ry (/ (- dx) l))
-                       (s (* bulge l 0.5d0))
-                       (radius (/ (+ (* l l 0.25d0) (* s s)) (* 2 s)))
-                       (cx (- (+ (/ (+ x1 x2) 2) (* s rx)) (* radius rx)))
-                       (cy (- (+ (/ (+ y1 y2) 2) (* s ry)) (* radius ry)))
-                       (a1 (atan (- y1 cy) (- x1 cx)))
-                       (a2 (atan (- y2 cy) (- x2 cx))))
-                  (setf points
-                        (append (if (plusp bulge)
-                                    (%arc-extreme-points cx cy elevation (abs radius) a1 a2)
-                                    (%arc-extreme-points cx cy elevation (abs radius) a2 a1))
-                                points)))))))))))
-
-(defun %entity-bounding-box (host entity)
-  "A conservative ((minx miny minz) (maxx maxy maxz)) box over ENTITY's
-own point groups, its subentities', and — for an INSERT — the
-definition's transformed points. Text-bearing kinds extend max-y by the
-text height. SPEC-UNCERTAIN: vendor boxes account for glyph metrics;
-cador approximates from the stored groups (deferred-spec-research)."
-  (let ((points '()))
-    (labels ((entity-points (e)
-               ;; EVERY point-group occurrence — a LWPOLYLINE has one
-               ;; 10 group per vertex.
-               (loop for pair in (entity-handle-data e)
-                     when (and (consp pair)
-                               (member (car pair) '(10 11 12 13)
-                                       :test #'group-code-equal-p)
-                               (consp (cdr pair)))
-                       collect (cdr pair)))
-             (text-box (e kind)
-               ;; TEXT / ATTRIB / ATTDEF: the MEASURED ink box (TEXT-INK-BOX,
-               ;; as TEXTBOX gives it) placed at the insertion point -- the
-               ;; alignment point 11 when justified -- shifted by the
-               ;; justification, turned by the rotation 50. BricsCAD's
-               ;; GetBoundingBox equals TEXTBOX for text at the origin
-               ;; (probe-block-walk.lsp, 2026-10-03). This replaced a box
-               ;; with NO width: only the height was ever added.
-               (let* ((string (let ((s (%entity-group-value e 1)))
-                                (cond ((stringp s) s)
-                                      ((typep s 'clautolisp.autolisp-runtime:autolisp-string)
-                                       (clautolisp.autolisp-runtime:autolisp-string-value s))
-                                      (t ""))))
-                      (h (let ((v (%entity-group-value e 40))) (if (realp v) v 1.0d0)))
-                      (wf (let ((v (%entity-group-value e 41))) (if (realp v) v 1.0d0)))
-                      (rot (let ((v (%entity-group-value e 50))) (if (realp v) v 0.0d0)))
-                      (hj (or (%entity-group-value e 72) 0))
-                      (vj (or (%entity-group-value e (if (eq kind :text) 73 74)) 0))
-                      (justified (or (and (integerp hj) (/= hj 0))
-                                     (and (integerp vj) (/= vj 0))))
-                      (anchor (or (and justified (%entity-group-value e 11))
-                                  (%entity-group-value e 10)
-                                  '(0.0d0 0.0d0 0.0d0)))
-                      (dialect (ignore-errors
-                                (clautolisp.autolisp-runtime:current-evaluation-dialect)))
-                      (bricscad (and dialect
-                                     (eq :bricscad
-                                         (clautolisp.autolisp-reader:autolisp-dialect-product
-                                          dialect)))))
-                 (multiple-value-bind (x0 y0 x1 y1 advance)
-                     (clautolisp.autolisp-runtime:text-ink-box
-                      string h :width-factor wf :bricscad bricscad)
-                   (let* ((dx (case hj ((1 4) (- (/ advance 2))) (2 (- advance)) (t 0d0)))
-                          (dy (cond ((eql hj 4) (- (/ h 2)))
-                                    (t (case vj (3 (- h)) (2 (- (/ h 2))) (1 (- y0)) (t 0d0)))))
-                          (c (cos rot)) (s (sin rot))
-                          (ax (first anchor)) (ay (second anchor))
-                          (az (or (third anchor) 0.0d0)))
-                     (dolist (corner (list (list x0 y0) (list x1 y0) (list x0 y1) (list x1 y1)))
-                       (let ((lx (+ (first corner) dx)) (ly (+ (second corner) dy)))
-                         (push (list (+ ax (- (* lx c) (* ly s)))
-                                     (+ ay (+ (* lx s) (* ly c)))
-                                     az)
-                               points)))))))
-             (circle-box (e)
-               ;; A CIRCLE is its centre +/- r * sqrt(1 - n_i^2) on each
-               ;; axis i of its unit normal n: ((3 3 0) (7 7 0)) for r 2 at
-               ;; (5 5 0), as BricsCAD's vle-getboundingbox gives it
-               ;; (probe-vle-more.lsp, V27.1.07). The centre is taken as
-               ;; WCS, exact for the usual world-Z normal (SPEC-UNCERTAIN
-               ;; for a tilted circle, whose 10 group is in OCS).
-               (let ((centre (%entity-group-value e 10))
-                     (r (%entity-group-value e 40))
-                     (n (or (%entity-group-value e 210) '(0.0d0 0.0d0 1.0d0))))
-                 (when (and (consp centre) (realp r))
-                   (let* ((len (sqrt (reduce #'+ (mapcar (lambda (c) (* c c)) n))))
-                          (extents (mapcar (lambda (c)
-                                             (let ((u (if (plusp len) (/ c len) 0)))
-                                               (* r (sqrt (max 0 (- 1 (* u u)))))))
-                                           n))
-                          (centre (list (first centre) (second centre)
-                                        (or (third centre) 0.0d0))))
-                     (push (mapcar #'- centre extents) points)
-                     (push (mapcar #'+ centre extents) points)))))
-             (collect-entity (e)
-               (case (entity-handle-kind e)
-                 ((:text :attrib :attdef) (text-box e (entity-handle-kind e)))
-                 (:circle (circle-box e))
-                 (:arc (dolist (p (%arc-box-points e)) (push p points)))
-                 (:ellipse (dolist (p (%ellipse-box-points e)) (push p points)))
-                 (:lwpolyline
-                  (dolist (p (entity-points e)) (push p points))
-                  (dolist (p (%lwpolyline-bulge-extreme-points e)) (push p points)))
-                 (t (dolist (p (entity-points e)) (push p points))))
-               ;; MTEXT (TEXT / ATTRIB / ATTDEF have their measured box
-               ;; above): extend the box by the text height in the
-               ;; direction the VERTICAL JUSTIFICATION dictates -- a
-               ;; top-anchored text grows DOWNWARD from its anchor, a
-               ;; baseline/bottom one upward, a middle one both ways.
-               ;; Getting this wrong flips topological above/below readings
-               ;; of justified labels (the SCHMS côté BAS bug, 1.8.20).
-               (let ((kind (entity-handle-kind e)))
-                 (when (member kind '(:mtext))
-                   (let* ((anchor (or (and (not (eq kind :mtext))
-                                           (%entity-group-value e 11))
-                                      (%entity-group-value e 10)))
-                          (h (%entity-group-value e 40))
-                          (v (cond
-                               ;; MTEXT's default attachment is top-left.
-                               ((eq kind :mtext) 3)
-                               ((eq kind :text)
-                                (or (%entity-group-value e 73) 0))
-                               (t (or (%entity-group-value e 74) 0)))))
-                     (when (and (consp anchor) (realp h))
-                       (let ((x (first anchor))
-                             (y (second anchor))
-                             (z (or (third anchor) 0.0d0)))
-                         (case v
-                           (3 (push (list x (- y h) z) points))
-                           (2 (push (list x (- y (/ h 2)) z) points)
-                              (push (list x (+ y (/ h 2)) z) points))
-                           (t (push (list x (+ y h) z) points))))))))))
-      (collect-entity entity)
-      (dolist (handle (%entity-subentity-handles host entity))
-        (let ((sub (cador-find-entity-by-handle host handle)))
-          (when sub (collect-entity sub))))
-      (when (eq (entity-handle-kind entity) :insert)
-        (let ((name (%entity-group-value entity 2))
-              (ip (or (%entity-group-value entity 10) '(0.0d0 0.0d0 0.0d0)))
-              (xs (or (%entity-group-value entity 41) 1.0d0))
-              (ys (or (%entity-group-value entity 42) 1.0d0))
-              (zs (or (%entity-group-value entity 43) 1.0d0))
-              (rot (or (%entity-group-value entity 50) 0.0d0)))
-          (when name
-            (dolist (handle (%block-entity-handles host name))
-              (let ((member (cador-find-entity-by-handle host handle)))
-                (when member
-                  (dolist (p (entity-points member))
-                    (push (%transform-block-point
-                           p ip
-                           (coerce xs 'double-float)
-                           (coerce ys 'double-float)
-                           (coerce zs 'double-float)
-                           (coerce rot 'double-float))
-                          points)))))))))
-    (if (null points)
-        nil
-        (list (list (reduce #'min points :key #'first)
-                    (reduce #'min points :key #'second)
-                    (reduce #'min points :key (lambda (p)
-                                                (or (third p) 0.0d0))))
-              (list (reduce #'max points :key #'first)
-                    (reduce #'max points :key #'second)
-                    (reduce #'max points :key (lambda (p)
-                                                (or (third p) 0.0d0))))))))
+(defun %method-of-entity-p (entity name)
+  "False for a graphical method NAME when ENTITY is an object of a dictionary."
+  (or (funcall '%graphical-object-p entity)
+      (not (member name '("Update" "Move" "Rotate" "Copy" "GetBoundingBox" "IntersectWith" "Mirror" "Mirror3D" "Rotate3D"
+                          "ScaleEntity" "TransformBy" "ArrayPolar" "ArrayRectangular" "Highlight")
+                   :test #'string-equal))))
 
 (defun %entity-fallback-method (host object name args)
   "The entity-backed method surface. Returns (values RESULT T) when
 handled, (values NIL NIL) otherwise."
   (let ((entity (%resolve-backing-entity host object)))
-    (if (null entity)
-        (values nil nil)
+    (cond
+      ((%extension-dictionary-method-p host object name)
+       (values (%get-extension-dictionary host object) t))
+      ((null entity) (funcall '%call-record-method host object name args))
+      ((not (%method-of-entity-p entity name)) (values nil nil))
+      (t
         (cond
           ((and (string-equal name "GetAttributes")
                 (eq (entity-handle-kind entity) :insert))
@@ -872,7 +598,7 @@ handled, (values NIL NIL) otherwise."
            ;; Returns the plain (min max) box; the builtins layer
            ;; assigns the caller's two output symbols (the vendor
            ;; by-reference contract) and wraps the points.
-           (values (%entity-bounding-box host entity) t))
+           (values (%required-bounding-box host entity) t))
           ((and (string-equal name "GetBulge")
                 (eq (entity-handle-kind entity) :lwpolyline))
            (values (%lwpolyline-bulge entity (first args)) t))
@@ -881,7 +607,9 @@ handled, (values NIL NIL) otherwise."
            (values (%lwpolyline-set-bulge entity (first args) (second args)) t))
           ((string-equal name "IntersectWith")
            (values (%entity-intersect-with host entity args) t))
-          (t (values nil nil))))))
+          ((%entity-method entity name)
+           (values (%call-entity-method host entity (%entity-method entity name) args) t))
+          (t (values nil nil)))))))
 
 (defun %lwpolyline-vertex-tail (entity index operator-name)
   "The data tail starting at the INDEX-th 10 group of an LWPOLYLINE."
@@ -917,6 +645,7 @@ handled, (values NIL NIL) otherwise."
     (if cell
         (setf (cdr cell) (coerce bulge 'double-float))
         (setf (cdr tail) (cons (cons 42 (coerce bulge 'double-float)) (cdr tail))))
+    (%note-entity-modified entity)
     nil))
 
 (defun %entity-intersect-with (host entity args)
@@ -962,37 +691,46 @@ returns (X1 Y1 Z1 X2 ...) -- an EMPTY one when they do not meet
             ;; The empty result: AutoCAD returns an empty array of doubles
             ;; (8197), as the reference says; BricsCAD an empty array of
             ;; VARIANTs (8204) -- a divergence resolved for AutoCAD.
-            (multiple-value-bind (action warn-p) (%resolved-divergence-policy dialect)
-              (when warn-p
-                (emit-intersectwith-empty-divergence-warning))
+            (let ((action (%resolved-divergence-action dialect)))
+              (emit-intersectwith-empty-divergence-warning)
               (%wrap-com-point '() (if (and bricscad (eq action :deviant)) :variant :double)))
             (%wrap-com-point points))))))
 
 (defun emit-intersectwith-order-divergence-warning (count vendor)
-  (format *error-output*
-          "~&[intersectwith-order] IntersectWith: AutoCAD and BricsCAD return ~
-these ~D points in different orders (measured; the reference does not say) -- ~
-this run follows ~A. Do not rely on the order of the points.~%"
-          (floor count 3) vendor))
+  "Report `[intersectwith-order]': COUNT coordinates, in the order of VENDOR."
+  (clautolisp.autolisp-runtime:report-dialect-warning
+   "intersectwith-order" (list (floor count 3) vendor) :operator "IntersectWith"))
 
 (defun emit-intersectwith-empty-divergence-warning ()
-  (format *error-output*
-          "~&[intersectwith-empty] IntersectWith found no point: AutoCAD returns ~
-an empty array of doubles (vlax-variant-type 8197), as the reference says; ~
-BricsCAD an empty array of VARIANTs (8204). Test the upper bound, not the ~
-type.~%"))
+  "Report `[intersectwith-empty]'."
+  (clautolisp.autolisp-runtime:report-dialect-warning
+   "intersectwith-empty" '() :operator "IntersectWith"))
 
 (defun %entity-fallback-method-p (host object name)
   (let ((entity (%resolve-backing-entity host object)))
-    (and entity
+    (if (or (null entity) (string-equal name "GetExtensionDictionary"))
+        (or (%extension-dictionary-method-p host object name) (funcall '%record-method-p object name))
+        (and
+         (%method-of-entity-p entity name)
          (or (and (string-equal name "GetAttributes")
                   (eq (entity-handle-kind entity) :insert))
              (and (member name '("GetBulge" "SetBulge") :test #'string-equal)
                   (eq (entity-handle-kind entity) :lwpolyline))
              (member name '("Delete" "Erase" "Update" "Move" "Rotate"
                             "Copy" "GetBoundingBox" "IntersectWith")
-                     :test #'string-equal))
-         t)))
+                     :test #'string-equal)
+             (%entity-method entity name))
+         t))))
+
+(defun %of-current-material (host vla)
+  "VLA, a new entity: CMATERIAL is its material."
+  (let* ((name (%getvar-string host "CMATERIAL" "ByLayer"))
+         (material (and (string-not-equal name "ByLayer")
+                        (cdr (assoc name (%materials host) :test #'string-equal))))
+         (entity (and material (cador-find-entity-by-handle host (%vla-handle host vla)))))
+    (when entity
+      (setf (entity-handle-data entity) (%put-group (entity-handle-data entity) 347 material)))
+    vla))
 
 (defun %collection-fallback-method (host object name args)
   "Handle the generic collection methods (Item, Add, Delete) that live
@@ -1000,33 +738,52 @@ collections support without a per-object handler. Returns (values
 RESULT T) when NAME was handled, (values NIL NIL) otherwise."
   (let ((kind (cador-com-object-collection-kind object)))
     (cond
+      ((%service-method object name) (%invoke-service-method host object name args))
+      ((%creation-method host object name)
+       (values (funcall (%creation-method host object name) host object args) t))
+      ((%collection-method object name)
+       (values (funcall (%collection-method object name) host object args) t))
+      ((and (string-equal name "Item")
+            (nth-value 1 (%collection-keyed-item host object args)))
+       (%collection-keyed-item host object args))
       ((and (cador-com-object-collection-p object) (string-equal name "Item"))
        (values (%collection-item host object args "Item") t))
+      ((and (eq kind :dimstyles) (string-equal name "Add"))
+       (values (%dimstyles-add host args) t))
       ((and (eq kind :blocks) (string-equal name "Add"))
        (values (%blocks-add host args) t))
       ((and (eq kind :layers) (string-equal name "Add"))
        (values (%layers-add host args) t))
+      ((and (eq kind :textstyles) (string-equal name "Add"))
+       (values (%textstyles-add host args) t))
+      ((and (%textstyle-object-p object) (string-equal name "Delete"))
+       (values (%textstyle-delete host object) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "InsertBlock"))
-       (values (%insert-block host kind args) t))
+       (values (%of-current-material host (%insert-block host kind args)) t))
+      ((and (consp kind) (eq (car kind) :block-entities)
+            (string-equal name "AttachExternalReference"))
+       (values (%attach-external-reference host kind args) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "Delete"))
        (values (%block-delete host object) t))
+      ((and (consp kind) (eq (car kind) :block-entities) (%reference-method-p name))
+       (values (%reference-method host (cdr kind) name args) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "AddLine"))
-       (values (%model-add-line host kind args) t))
+       (values (%of-current-material host (%model-add-line host kind args)) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "AddAttribute"))
-       (values (%block-add-attribute host kind args) t))
+       (values (%of-current-material host (%block-add-attribute host kind args)) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "AddArc"))
-       (values (%model-add-arc host kind args) t))
+       (values (%of-current-material host (%model-add-arc host kind args)) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "AddCircle"))
-       (values (%model-add-circle host kind args) t))
+       (values (%of-current-material host (%model-add-circle host kind args)) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "AddLightWeightPolyline"))
-       (values (%model-add-lwpolyline host kind args) t))
+       (values (%of-current-material host (%model-add-lwpolyline host kind args)) t))
       ((and (eq kind :documents) (string-equal name "Add"))
        (values (%documents-add host) t))
       ((and (eq kind :documents) (string-equal name "Open"))
@@ -1038,6 +795,9 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
        (values nil t))
       ((and (eq kind :linetypes) (string-equal name "Load"))
        (values (%linetypes-load host args) t))
+      ((and (eq kind :linetypes) (string-equal name "Add"))
+       (%linetypes-load host args)
+       (values (com-object->vla (%linetype-object host (%require-com-string-argument args "Add"))) t))
       ((and (%layer-object-p object) (string-equal name "Delete"))
        (values (%layer-delete host object) t))
       (t (%entity-fallback-method host object name args)))))
@@ -1045,13 +805,18 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
 (defun %collection-fallback-method-p (host object name)
   "Whether %COLLECTION-FALLBACK-METHOD would handle NAME on OBJECT."
   (let ((kind (cador-com-object-collection-kind object)))
-    (or (and (cador-com-object-collection-p object) (string-equal name "Item"))
-        (and (member kind '(:blocks :layers)) (string-equal name "Add") t)
+    (or (and (%service-method object name) t)
+        (and (%creation-method host object name) t)
+        (and (%collection-method object name) t)
+        (and (cador-com-object-collection-p object) (string-equal name "Item"))
+        (and (member kind '(:blocks :layers :textstyles :dimstyles)) (string-equal name "Add") t)
+        (and (%textstyle-object-p object) (string-equal name "Delete") t)
         (and (eq kind :documents)
              (member name '("Add" "Open" "Close") :test #'string-equal) t)
-        (and (eq kind :linetypes) (string-equal name "Load") t)
+        (and (eq kind :linetypes) (member name '("Load" "Add") :test #'string-equal) t)
         (and (consp kind) (eq (car kind) :block-entities)
-             (member name '("Delete" "InsertBlock" "AddLine" "AddAttribute"
+             (member name '("Delete" "InsertBlock" "AttachExternalReference" "Unload" "Reload" "Detach" "Bind"
+                            "AddLine" "AddAttribute"
                             "AddArc" "AddCircle" "AddLightWeightPolyline")
                      :test #'string-equal)
              t)
@@ -1074,7 +839,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
 ;;; pass as plain lists.
 
 (defparameter *entity-com-object-names*
-  '((:line . "AcDbLine") (:point . "AcDbPoint") (:circle . "AcDbCircle")
+  '((:line . "AcDbLine") (:sortentstable . "AcDbSortentsTable") (:mleaderstyle . "AcDbMLeaderStyle") (:sectionobject . "AcDbSection") (:section_settings . "AcDbSectionSettings") (:point . "AcDbPoint") (:circle . "AcDbCircle") (:3dsolid . "AcDb3dSolid")
     (:arc . "AcDbArc") (:ellipse . "AcDbEllipse") (:ray . "AcDbRay")
     (:xline . "AcDbXline") (:lwpolyline . "AcDbPolyline")
     (:polyline . "AcDb2dPolyline") (:vertex . "AcDb2dVertex")
@@ -1082,8 +847,8 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
     (:text . "AcDbText") (:mtext . "AcDbMText")
     (:attdef . "AcDbAttributeDefinition") (:attrib . "AcDbAttribute")
     (:insert . "AcDbBlockReference") (:3dface . "AcDbFace")
-    (:solid . "AcDbSolid") (:trace . "AcDbTrace")
-    (:xrecord . "AcDbXrecord") (:dictionary . "AcDbDictionary"))
+    (:solid . "AcDbSolid") (:trace . "AcDbTrace") (:tolerance . "AcDbFcf") (:image . "AcDbRasterImage")
+    (:group . "AcDbGroup") (:acad_table . "AcDbTable") (:tablestyle . "AcDbTableStyle") (:plotsettings . "AcDbPlotSettings") (:xrecord . "AcDbXrecord") (:dictionary . "AcDbDictionary"))
   "Entity kind -> the ActiveX ObjectName class string.")
 
 (defparameter *entity-com-properties*
@@ -1092,53 +857,35 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
   ;; :default value when the group is absent, :read-only t.
   '(("Handle"             :group 5   :type :string  :read-only t)
     ("Layer"              :group 8   :type :string  :default "0")
-    ("Linetype"           :group 6   :type :string  :default "BYLAYER")
-    ("Color"              :group 62  :type :integer :default 256)
-    ("Lineweight"         :group 370 :type :integer :default -1)
-    ("Thickness"          :group 39  :type :real    :default 0.0d0)
+    ("Linetype"           :group 6   :type :string  :default "ByLayer")
+    ("Thickness"          :group 39  :type :real    :default 0.0d0
+                          :kinds (:line :circle :arc :lwpolyline :polyline :text :attrib
+                                  :attdef :point :solid :trace :shape))
     ("TextString"         :group 1   :type :string  :default ""
-                          :kinds (:text :mtext :attrib :attdef))
+                          :kinds (:text :attrib :attdef))
     ("TagString"          :group 2   :type :string  :default ""
                           :kinds (:attrib :attdef))
     ("PromptString"       :group 3   :type :string  :default ""
                           :kinds (:attdef))
-    ("StyleName"          :group 7   :type :string  :default "Standard"
-                          :kinds (:text :mtext :attrib :attdef))
-    ("Height"             :group 40  :type :real    :default 0.0d0
-                          :kinds (:text :mtext :attrib :attdef))
-    ("Rotation"           :group 50  :type :real    :default 0.0d0
-                          :kinds (:text :attrib :attdef :insert))
     ("Mode"               :group 70  :type :integer :default 0
-                          :kinds (:attrib :attdef))
+                          :kinds (:attdef))
+    ("NumberOfLoops"      :group 91  :type :integer :read-only t
+                          :kinds (:hatch))
     ("Elevation"          :group 38  :type :real    :default 0.0d0
                           :kinds (:lwpolyline))
-    ("Name"               :group 2   :type :string  :default ""
-                          :kinds (:insert))
     ("EffectiveName"      :group 2   :type :string  :read-only t
                           :kinds (:insert))
-    ("XScaleFactor"       :group 41  :type :real    :default 1.0d0
-                          :kinds (:insert))
-    ("YScaleFactor"       :group 42  :type :real    :default 1.0d0
-                          :kinds (:insert))
-    ("ZScaleFactor"       :group 43  :type :real    :default 1.0d0
-                          :kinds (:insert))
     ("InsertionPoint"     :group 10  :type :point
-                          :kinds (:text :mtext :attrib :attdef :insert :point))
-    ("TextAlignmentPoint" :group 11  :type :point
-                          :kinds (:text :attrib :attdef))
+                          :kinds (:mtext))
     ;; curve geometry stored in groups (cador-curve-length-and-sampling);
     ;; angles are radians, as in entget and ActiveX.
-    ("Center"             :group 10  :type :point   :kinds (:circle :arc))
-    ("Radius"             :group 40  :type :real    :kinds (:circle :arc))
-    ("StartAngle"         :group 50  :type :real    :kinds (:arc))
-    ("EndAngle"           :group 51  :type :real    :kinds (:arc))
     ("StartPoint"         :group 10  :type :point   :kinds (:line))
     ("EndPoint"           :group 11  :type :point   :kinds (:line)))
-  "Scalar / point entity COM properties bridged onto DXF groups.
-EffectiveName is bridged to group 2 only for a plain block reference; for an INSERT
-of an anonymous *U dynamic-block representation it is computed (the dynamic parent) in
-%entity-com-property-get via %block-effective-name. ObjectName and Alignment are
-computed outside this table.")
+  "Scalar / point entity COM properties bridged onto DXF groups; most are in
+entity-properties.lisp and dimension-properties.lisp.
+EffectiveName = Name headless — the host has no dynamic blocks
+(SPEC-UNCERTAIN; vla-entity-property-bridge.issue). ObjectName and
+Alignment are computed outside this table.")
 
 (defun %resolve-backing-entity (host object)
   "The live ENTITY-HANDLE behind an entity-backed COM object, or NIL."
@@ -1150,6 +897,9 @@ computed outside this table.")
 NAME, or NIL."
   (let ((entry (assoc name *entity-com-properties* :test #'string-equal)))
     (and entry
+         (not (%member-not-there-p entity name))
+         (or (funcall '%graphical-object-p entity)
+             (not (member name '("Layer" "Linetype") :test #'string-equal)))
          (let ((kinds (getf (cdr entry) :kinds)))
            (or (null kinds)
                (member (entity-handle-kind entity) kinds)))
@@ -1225,6 +975,29 @@ ATTRIB / ATTDEF."
   (and (string-equal name "HasAttributes")
        (eq (entity-handle-kind entity) :insert)))
 
+(defun %entity-variant-object-name (entity)
+  "The ObjectName of an entity whose type has several classes, or NIL."
+  (flet ((last-marker ()
+           (let ((marker (find 100 (entity-handle-data entity) :from-end t
+                               :key (lambda (pair) (and (consp pair) (car pair))))))
+             (cdr marker))))
+    (case (entity-handle-kind entity)
+      ((:dimension :arc_dimension :large_radial_dimension) (last-marker))
+      (:multileader "AcDbMLeader")
+      (:insert (and (equal (last-marker) "AcDbMInsertBlock") "AcDbMInsertBlock"))
+      (:polyline (let ((flags (or (%entity-group-value entity 70) 0)))
+                   (cond ((logtest 8 flags) "AcDb3dPolyline")
+                         ((logtest 16 flags) "AcDbPolygonMesh")
+                         ((logtest 64 flags) "AcDbPolyFaceMesh"))))
+      (:vertex (and (logtest 32 (or (%entity-group-value entity 70) 0))
+                    "AcDb3dPolylineVertex")))))
+
+(defun %entity-object-name (entity)
+  (let ((kind (entity-handle-kind entity)))
+    (or (%entity-variant-object-name entity)
+        (cdr (assoc kind *entity-com-object-names*))
+        (concatenate 'string "AcDb" (string-capitalize (symbol-name kind))))))
+
 (defun %entity-com-property-get (host object name)
   "Read entity-backed COM property NAME. Returns (values VALUE T) when
 bridged, (values NIL NIL) otherwise."
@@ -1232,12 +1005,9 @@ bridged, (values NIL NIL) otherwise."
     (cond
       ((null entity) (values nil nil))
       ((string-equal name "ObjectName")
-       (let ((kind (entity-handle-kind entity)))
-         (values (%al-string
-                  (or (cdr (assoc kind *entity-com-object-names*))
-                      (concatenate 'string "AcDb"
-                                   (string-capitalize (symbol-name kind)))))
-                 t)))
+       (values (%al-string (%entity-object-name entity)) t))
+      ((%entity-property entity name)
+       (values (%get-entity-property host entity (%entity-property entity name)) t))
       ((%alignment-property-p entity name)
        (values (%entity-alignment entity) t))
       ((%hasattributes-property-p entity name)
@@ -1247,12 +1017,6 @@ bridged, (values NIL NIL) otherwise."
       ;; Visible: group 60, 0 (or absent) visible, 1 invisible.
       ((string-equal name "Visible")
        (values (not (eql 1 (%entity-group-value entity 60))) t))
-      ;; EffectiveName of an INSERT: the dynamic parent when the referenced block
-      ;; is an anonymous *U representation, else the block name (group 2).
-      ((and (string-equal name "EffectiveName")
-            (eq (entity-handle-kind entity) :insert))
-       (values (%al-string (%block-effective-name host (%entity-group-value entity 2)))
-               t))
       (t
        (let ((descriptor (%entity-property-descriptor entity name)))
          (if (null descriptor)
@@ -1271,6 +1035,19 @@ bridged, (values NIL NIL) otherwise."
                                    (or value '(0.0d0 0.0d0 0.0d0))))))
                 t))))))))
 
+(defun %check-common-property (host group name value)
+  "An error when both products refuse VALUE for the entity property NAME of
+group code GROUP: a Layer or a Linetype the drawing lacks, a Color outside 0-256
+(catalogue cases 431 and 432)."
+  (when (or (and (eql group 8) (not (cador-find-table-record host :layer value)))
+            (and (eql group 6)
+                 (not (member value '("BYLAYER" "BYBLOCK" "CONTINUOUS") :test #'string-equal))
+                 (not (cador-find-table-record host :ltype value)))
+            (and (eql group 62) (not (<= 0 value 256))))
+    (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+     :invalid-com-property-value
+     "Property ~A does not take ~S." name value)))
+
 (defun %entity-com-property-put (host object name value)
   "Write entity-backed COM property NAME. Returns (values VALUE T) when
 bridged, (values NIL NIL) when unknown; a read-only property signals
@@ -1278,6 +1055,8 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
   (let ((entity (%resolve-backing-entity host object)))
     (cond
       ((null entity) (values nil nil))
+      ((%entity-property entity name)
+       (values (%put-entity-property host entity (%entity-property entity name) name value) t))
       ((or (string-equal name "ObjectName")
            (%hasattributes-property-p entity name)
            (and (%entity-property-descriptor entity name)
@@ -1286,7 +1065,9 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
         :com-read-only-property
         "VLA-OBJECT property ~A is read-only." name))
       ((%alignment-property-p entity name)
-       (values (setf (%entity-alignment entity) value) t))
+       (setf (%entity-alignment entity) value)
+       (%realign-text entity)
+       (values value t))
       ((%curve-com-property-p entity name)
        (values (%curve-com-property-put entity name value) t))
       ((string-equal name "Visible")
@@ -1304,6 +1085,7 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
                       (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
                        :invalid-com-property-value
                        "Property ~A expects a string, got ~S." name value))
+                    (%check-common-property host group name string)
                     (%entity-set-group entity group string)))
                  (:real
                   (unless (realp value)
@@ -1316,22 +1098,39 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
                     (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
                      :invalid-com-property-value
                      "Property ~A expects an integer, got ~S." name value))
+                  (%check-common-property host group name value)
                   (%entity-set-group entity group value))
                  (:point
                   (%entity-set-group entity group
                                      (%unwrap-com-point value name))))
+               (unless (string-equal name "InsertionPoint") (%realign-text entity))
                (values value t))))))))
+
+(defun %realign-text (entity)
+  "The first point of a justified text follows from its alignment point."
+  (when (member (entity-handle-kind entity) '(:text :attrib :attdef))
+    (setf (entity-handle-data entity) (%normalise-text-alignment (entity-handle-data entity)))))
 
 (defun %entity-com-property-known-p (host object name)
   (let ((entity (%resolve-backing-entity host object)))
     (and entity
          (or (string-equal name "ObjectName")
-             (string-equal name "Visible")
+             (and (string-equal name "Visible") (funcall '%graphical-object-p entity))
+             (%entity-property entity name)
+             (and (string-equal name "Coordinate") (%entity-part-method entity name))
              (%alignment-property-p entity name)
              (%hasattributes-property-p entity name)
              (%curve-com-property-p entity name)
              (%entity-property-descriptor entity name))
          t)))
+
+(defun %entity-com-property-read-only-p (entity name)
+  (let ((row (%entity-property entity name)))
+    (cond (row (null (third row)))
+          ((%alignment-property-p entity name) nil)
+          ((%hasattributes-property-p entity name) t)
+          ((%curve-com-property-p entity name) (not (third (%curve-com-property-entry entity name))))
+          (t (getf (%entity-property-descriptor entity name) :read-only)))))
 
 ;;; --- Computed curve properties ------------------------------------------
 ;;;
@@ -1348,24 +1147,17 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
   '(("ArcLength"     (:arc)                           nil)
     ("TotalAngle"    (:arc)                           nil)
     ("Length"        (:line :lwpolyline :polyline)    nil)
-    ("Area"          (:circle :arc :lwpolyline :polyline) nil)
+    ("Area"          (:arc :lwpolyline :polyline) nil)
     ("Circumference" (:circle)                        t)
     ("Diameter"      (:circle)                        t)
-    ("StartPoint"    (:arc)                           nil)
-    ("EndPoint"      (:arc)                           nil)
     ("Angle"         (:line)                          nil)
     ("Delta"         (:line)                          nil)
-    ("Closed"        (:lwpolyline :polyline)          t)
-    ;; measured on AutoCAD and BricsCAD: (vlax-get pl 'Coordinates) of the
-    ;; LWPOLYLINE (0,0) (10,0) (10,10) => (0 0 10 0 10 10); of a 2D POLYLINE
-    ;; (0,0) (10,0) => (0 0 0 10 0 0), x y z per vertex (BricsCAD V26,
-    ;; probe curve-geometry second round). Writable on the LWPOLYLINE only.
-    ("Coordinates"   (:lwpolyline :polyline)          t))
+    ("Closed"        (:lwpolyline :polyline)          t))
   "Computed (geometry-derived) entity COM properties.")
 
 (defun %curve-com-property-entry (entity name)
   (let ((entry (assoc name *curve-com-properties* :test #'string-equal)))
-    (and entry (member (entity-handle-kind entity) (second entry)) entry)))
+    (and entry (member (entity-handle-kind entity) (second entry)) (not (%member-not-there-p entity name)) entry)))
 
 (defun %curve-com-property-p (entity name)
   (and (%curve-com-property-entry entity name) t))
@@ -1385,8 +1177,6 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
         ((is "TotalAngle") (and curve (clautolisp.autolisp-host:curve-total-angle curve)))
         ((is "Area") (and curve (clautolisp.autolisp-host:curve-area curve)))
         ((is "Diameter") (* 2.0d0 (coerce (or (%entity-group-value entity 40) 0) 'double-float)))
-        ((is "StartPoint") (pt (and curve (clautolisp.autolisp-host:curve-start-point curve))))
-        ((is "EndPoint") (pt (and curve (clautolisp.autolisp-host:curve-end-point curve))))
         ((or (is "Angle") (is "Delta"))
          (let* ((a (%entity-group-value entity 10)) (b (%entity-group-value entity 11))
                 (d (mapcar (lambda (u v) (coerce (- v u) 'double-float))
@@ -1397,26 +1187,7 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
                (let ((ang (atan (second d) (first d))))
                  (if (minusp ang) (+ ang (* 2 pi)) ang)))))
         ((is "Closed")
-         (logbitp 0 (let ((f (%entity-group-value entity 70))) (if (integerp f) f 0))))
-        ((and (is "Coordinates") (eq (entity-handle-kind entity) :polyline))
-         ;; The header carries no vertex: they come from the VERTEX entities,
-         ;; through the curve descriptor -- each segment's start, and the last
-         ;; one's end unless the polyline is closed.
-         (and curve
-              (let* ((segs (getf curve :segments))
-                     (points (append (mapcar (lambda (seg) (getf seg :a)) segs)
-                                     (unless (getf curve :closed)
-                                       (list (getf (car (last segs)) :b))))))
-                (%wrap-com-point
-                 (loop for point in points
-                       append (mapcar (lambda (x) (coerce x 'double-float))
-                                      (subseq (append point (list 0 0 0)) 0 3)))))))
-        ((is "Coordinates")
-         (%wrap-com-point
-          (loop for pair in (entity-handle-data entity)
-                when (and (consp pair) (eql (car pair) 10))
-                  append (list (coerce (first (cdr pair)) 'double-float)
-                               (coerce (second (cdr pair)) 'double-float)))))))))
+         (logbitp 0 (let ((f (%entity-group-value entity 70))) (if (integerp f) f 0))))))))
 
 (defun %curve-com-property-put (entity name value)
   (let ((entry (%curve-com-property-entry entity name)))
@@ -1434,22 +1205,6 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
         ((string-equal name "Diameter") (%entity-set-group entity 40 (/ (real-value) 2)))
         ((string-equal name "Circumference")
          (%entity-set-group entity 40 (/ (real-value) (* 2 pi))))
-        ((and (string-equal name "Coordinates")
-              (eq (entity-handle-kind entity) :polyline))
-         (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-          :com-read-only-property
-          "VLA-OBJECT property Coordinates of a 2D POLYLINE is read-only in cador."))
-        ((string-equal name "Coordinates")
-         (let* ((xs (%unwrap-com-point value name))
-                (cells (remove-if-not (lambda (pair) (and (consp pair) (eql (car pair) 10)))
-                                      (entity-handle-data entity))))
-           (unless (= (length xs) (* 2 (length cells)))
-             (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-              :invalid-com-property-value
-              "Coordinates expects ~D numbers (x y per vertex), got ~D."
-              (* 2 (length cells)) (length xs)))
-           (loop for cell in cells for (x y) on xs by #'cddr
-                 do (setf (cdr cell) (list x y)))))
         ((string-equal name "Closed")
          (let ((f (%entity-group-value entity 70)))
            (%entity-set-group entity 70
@@ -1485,15 +1240,23 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
                                     :collection-p t
                                     :collection-kind :linetypes))))
 
-(defun %layer-record-group (host name code)
-  "The value of DXF group CODE in layer NAME's :layer table record, or NIL."
-  (let ((record (cador-find-table-record host :layer name)))
+(defun %table-record-group (host kind name code)
+  "The value of DXF group CODE in the KIND table's record NAME, or NIL."
+  (let ((record (cador-find-table-record host kind name)))
     (and record (cdr (assoc code (symbol-table-record-data record))))))
 
+(defun %layer-record-group (host name code)
+  "The value of DXF group CODE in layer NAME's :layer table record, or NIL."
+  (%table-record-group host :layer name code))
+
 (defun %set-layer-record-group (host name code value)
-  "Set DXF group CODE of layer NAME's :layer table record to VALUE, so
-tblsearch \"LAYER\" and ActiveX read back the same value."
-  (let ((record (cador-find-table-record host :layer name)))
+  "Set DXF group CODE of layer NAME's :layer table record to VALUE."
+  (%set-table-record-group host :layer name code value))
+
+(defun %set-table-record-group (host kind name code value)
+  "Set DXF group CODE of the KIND table's record NAME to VALUE, so TBLSEARCH
+and ActiveX read back the same value. Returns VALUE."
+  (let ((record (cador-find-table-record host kind name)))
     (when record
       (let* ((data (symbol-table-record-data record))
              (pair (assoc code data)))
@@ -1510,9 +1273,30 @@ tblsearch \"LAYER\" and ActiveX read back the same value."
   (%com-string (gethash "Name" (cador-com-object-properties object))))
 
 (defparameter *com-boolean-properties*
-  '("Visible" "Saved" "ReadOnly" "IsLayout" "IsXRef" "IsDynamicBlock"
+  '("Visible" "TranslateIDs" "SnapOn" "GridOn" "OrthoOn" "UCSIconOn" "Saved" "ReadOnly" "IsQuiescent" "MSpace" "ObjectSnapMode" "IsLayout" "IsXRef" "IsDynamicBlock"
+    "Doglegged" "TextFrameDisplay" "TextBackgroundFill"
     "Explodable" "HasAttributes" "LayerOn" "Freeze" "Lock" "Plottable"
-    "Active" "ModelType" "Closed")
+    "Active" "ModelType" "Closed" "IsPrimary" "IsCloned" "IsOwnerXlated"
+    "Backward" "UpsideDown" "BackgroundFill" "LinetypeGeneration" "IsPeriodic" "IsPlanar"
+    "IsRational" "AssociativeHatch" "GradientCentered" "PatternDouble" "VisibilityEdge1"
+    "VisibilityEdge2" "VisibilityEdge3" "VisibilityEdge4"
+    "SuppressLeadingZeros" "SuppressTrailingZeros" "SuppressZeroFeet" "SuppressZeroInches"
+    "AltSuppressLeadingZeros" "AltSuppressTrailingZeros" "AltSuppressZeroFeet"
+    "AltSuppressZeroInches" "ToleranceSuppressLeadingZeros" "ToleranceSuppressTrailingZeros"
+    "ToleranceSuppressZeroFeet" "ToleranceSuppressZeroInches"
+    "AltToleranceSuppressLeadingZeros" "AltToleranceSuppressTrailingZeros"
+    "AltToleranceSuppressZeroFeet" "AltToleranceSuppressZeroInches"
+    "AltUnits" "DimLine1Suppress" "DimLine2Suppress" "ExtLine1Suppress" "ExtLine2Suppress"
+    "ExtLineFixedLenSuppress" "ForceLineInside" "TextFill" "TextInside" "TextInsideAlign"
+    "TextOutsideAlign" "MClose" "NClose" "Used" "ViewportDefault" "CenterPlot" "PlotHidden" "PlotWithLineweights" "QuietErrorMode" "BatchPlotProgress"
+    "PlotViewportBorders" "PlotViewportsFirst" "PlotWithPlotStyles" "ScaleLineweights"
+    "ShowPlotStyles" "UseStandardScale" "Constant" "Invisible" "Verify" "Preset"
+    "LockPosition" "MTextAttribute" "Closed2" "History" "ShowHistory" "ImageVisibility" "ShowRotation" "ClippingEnabled" "Transparency"
+    "TitleSuppressed" "HeaderSuppressed" "RegenerateTableSuppressed" "HasSubSelection" "AllowManualHeights"
+    "AllowManualPositions" "BreaksEnabled" "RepeatTopLabels" "RepeatBottomLabels"
+    "Annotative" "EnableBlockRotation" "EnableBlockScale" "EnableDogleg" "EnableFrameText" "EnableLanding" "OverwritePropChanged"
+    "DimLineInside" "DimLineSuppress" "DimTxtDirection" "DimConstrForm" "DimConstrReference" "IsPartial" "HasLeader"
+    "UCSIconAtOrigin" "HasVpAssociation" "IsDependent" "IsFromOverlayReference" "IsResolved" "IsUnloaded")
   "ActiveX properties of type Boolean (VARIANT_BOOL): read as :VLAX-TRUE /
 :VLAX-FALSE, written as those, T / nil, or -1 / 0 (probe-triage3, BricsCAD
 V26 macOS job 16931597044 and V25 Windows job 16931597047).")
@@ -1579,7 +1363,8 @@ Anything else is an invalid argument, as on the vendors."
   (let* ((props (cador-com-object-properties object))
          (low (if (= method +color-method-by-rgb+)
                   (logior (ash r 16) (ash g 8) b)
-                  (logand index #xffffff)))
+                  ;; ByLayer is in the method alone
+                  (if (eql index 256) 0 (logand index #xffffff))))
          (entity (logior (ash method 24) low)))
     (setf (gethash "ColorMethod" props) method
           (gethash "ColorIndex" props)  index
@@ -1621,7 +1406,20 @@ Anything else is an invalid argument, as on the vendors."
             (declare (ignore host))
             (destructuring-bind (&optional r g b) args
               (%accmcolor-set-rgb object r g b))
-            nil))
+            nil)
+          (gethash "SetNames" (cador-com-object-methods object))
+          (lambda (host object args)
+            (declare (ignore host))
+            (destructuring-bind (&optional shade book) args
+              (setf (gethash "ColorName" (cador-com-object-properties object)) (%al-string (%string-value shade "SetNames"))
+                    (gethash "BookName" (cador-com-object-properties object)) (%al-string (%string-value book "SetNames"))))
+            nil)
+          ;; the colour books are files of the products
+          (gethash "SetColorBookColor" (cador-com-object-methods object))
+          (lambda (host object args)
+            (declare (ignore host object args))
+            (%automation-error "Automation Error. SetColorBookColor: no such color book"))
+          (gethash "Delete" (cador-com-object-methods object)) (constantly nil))
     (%accmcolor-set-index object 7)
     (%register-cador-com-object host object)))
 
@@ -1796,6 +1594,8 @@ VALUE T) when handled."
     ((not (%document-object-p object)) (values nil nil))
     ((string-equal name "ActiveLayer")
      (values (com-object->vla (%layer-object host (%current-layer-name host))) t))
+    ((string-equal name "ActiveTextStyle")
+     (values (com-object->vla (%textstyle-object host (%current-textstyle-name host))) t))
     ((string-equal name "Active")
      (values (%vlax-boolean (equal (cador-com-object-document-key object)
                                    (cador-current-document-key host)))
@@ -1828,11 +1628,10 @@ profile, CPROFILE. Returns (values VALUE T) when handled."
       ((and (string-equal progid "AutoCAD.PreferencesProfiles")
             (string-equal name "ActiveProfile"))
        (values (host-getvar host "CPROFILE") t))
-      (t (values nil nil)))))
+      (t (funcall '%preference-get host object name)))))
 
 (defun %preferences-com-property-put (host object name value)
   "Setting Preferences.Files.SupportPath sets the support path."
-  (declare (ignore host))
   (if (and (string-equal (cador-com-object-progid object) "AutoCAD.PreferencesFiles")
            (string-equal name "SupportPath"))
       (let ((string (%com-string value)))
@@ -1842,22 +1641,30 @@ profile, CPROFILE. Returns (values VALUE T) when handled."
            "SupportPath expects a string, got ~S." value))
         (clautolisp.autolisp-runtime:set-autolisp-support-path-string string)
         (values value t))
-      (values nil nil)))
+      (funcall '%preference-put host object name value)))
 
 (defun %document-com-property-put (host object name value)
-  "Setting Document.ActiveLayer makes VALUE's layer current (CLAYER)."
-  (if (and (%document-object-p object) (string-equal name "ActiveLayer"))
-      (let* ((layer (resolve-vla-object host value 'vlax-put-property))
-             (layer-name (%table-object-name layer)))
-        (when layer-name (cador-set-sysvar host "CLAYER" layer-name))
-        (values value t))
-      (values nil nil)))
+  "Setting Document.ActiveLayer makes VALUE's layer current (CLAYER), setting
+ActiveTextStyle its text style (TEXTSTYLE)."
+  (let ((sysvar (and (%document-object-p object)
+                     (cdr (assoc name '(("ActiveLayer" . "CLAYER")
+                                        ("ActiveTextStyle" . "TEXTSTYLE"))
+                                 :test #'string-equal)))))
+    (if sysvar
+        (let ((record-name (%table-object-name
+                            (resolve-vla-object host value 'vlax-put-property))))
+          (when record-name (cador-set-sysvar host sysvar record-name))
+          (values value t))
+        (values nil nil))))
 
 ;;; The object-property dispatch: entity-backed, then the Layer table record,
 ;;; then the Document's dynamic properties.
 
 (defun %object-com-property-get (host object name)
-  (multiple-value-bind (value0 handled0) (%application-com-property-get host object name)
+  (multiple-value-bind (value0 handled0)
+      (if (%service-property-p object name)
+          (%service-property-get host object name)
+          (%application-com-property-get host object name))
     (if handled0
         (values value0 handled0)
         (%object-com-property-get-1 host object name))))
@@ -1870,12 +1677,16 @@ profile, CPROFILE. Returns (values VALUE T) when handled."
           (if handled2
               (values value2 handled2)
               (multiple-value-bind (value3 handled3) (%document-com-property-get host object name)
-                (if handled3
-                    (values value3 handled3)
-                    (%preferences-com-property-get host object name))))))))
+                (cond (handled3 (values value3 handled3))
+                      ((%textstyle-object-p object)
+                       (%textstyle-com-property-get host object name))
+                      (t (%preferences-com-property-get host object name)))))))))
 
 (defun %object-com-property-put (host object name value)
-  (multiple-value-bind (result0 handled0) (%application-com-property-put host object name value)
+  (multiple-value-bind (result0 handled0)
+      (if (%service-property-p object name)
+          (%service-property-put host object name value)
+          (%application-com-property-put host object name value))
     (if handled0
         (values result0 handled0)
         (%object-com-property-put-1 host object name value))))
@@ -1889,19 +1700,24 @@ profile, CPROFILE. Returns (values VALUE T) when handled."
               (values result2 handled2)
               (multiple-value-bind (result3 handled3)
                   (%document-com-property-put host object name value)
-                (if handled3
-                    (values result3 handled3)
-                    (%preferences-com-property-put host object name value))))))))
+                (cond (handled3 (values result3 handled3))
+                      ((%textstyle-object-p object)
+                       (%textstyle-com-property-put host object name value))
+                      (t (%preferences-com-property-put host object name value)))))))))
 
 (defun %object-com-property-known-p (host object name)
-  (or (%entity-com-property-known-p host object name)
+  (or (%service-property-p object name)
+      (%entity-com-property-known-p host object name)
       (and (%layer-object-p object)
            (member name '("Color" "TrueColor" "Linetype" "LayerOn" "Freeze" "Lock"
                           "Plottable")
                    :test #'string-equal)
            t)
+      (and (%textstyle-object-p object)
+           (or (string-equal name "Handle") (%textstyle-com-property name))
+           t)
       (and (%document-object-p object)
-           (member name '("ActiveLayer" "Active" "Name" "FullName" "Path" "Saved" "ReadOnly")
+           (member name '("ActiveLayer" "ActiveTextStyle" "Active" "Name" "FullName" "Path" "Saved" "ReadOnly")
                    :test #'string-equal)
            t)
       (and (string-equal (cador-com-object-progid object) "AutoCAD.Application")
@@ -1909,20 +1725,37 @@ profile, CPROFILE. Returns (values VALUE T) when handled."
       (and (string-equal (cador-com-object-progid object) "AutoCAD.PreferencesFiles")
            (string-equal name "SupportPath"))
       (and (string-equal (cador-com-object-progid object) "AutoCAD.PreferencesProfiles")
-           (string-equal name "ActiveProfile"))))
+           (string-equal name "ActiveProfile"))
+      (and (funcall '%preference-source object name) t)))
 
 ;;; --- Layer.Delete / Document lifecycle / AddLine / AddAttribute / Load ---
 
 (defun %layer-delete (host object)
-  "Layer.Delete: drop the layer's :layer table record. Layer 0 and the current
-layer (CLAYER) cannot be deleted, as in vendor ActiveX. Returns nil."
+  "Layer.Delete: drop the layer's :layer table record. Layer 0, the current layer (CLAYER) and one that something is on
+cannot be deleted."
   (let ((name (%table-object-name object)))
-    (when (and name
-               (not (string-equal name "0"))
-               (not (string-equal name (%current-layer-name host))))
-      (remhash name (cador-table host :layer))
-      (setf (cador-com-object-released-p object) t))
+    (when (gethash (cons :layer (string-upcase name)) (%names-in-use host))
+      (%automation-error "Automation Error. Object is referenced by other object(s): ~A" name))
+    (remhash name (cador-table host :layer))
+    (setf (cador-com-object-released-p object) t)
     nil))
+
+(defparameter *save-as-types*
+  '((1 . :ac1009) (4 . :ac1012) (8 . :ac1014) (12 . :ac1015) (24 . :ac1018) (36 . :ac1021) (48 . :ac1024) (60 . :ac1027)
+    (64 . :ac1032))
+  "The first of the constants AcSaveAsType of each version: a drawing, then a DXF file, then a template. Release 12 has only
+its DXF file.")
+
+(defun %save-as-type (args path)
+  "The FORMAT and the VERSION, for CADOR-SAVE-DRAWING, that the type among ARGS, those of SaveAs, says; NIL without one. A
+name that ends in .dwg is that of a drawing whatever the type."
+  (let* ((type (%com-plain (second args)))
+         (entry (and (integerp type) (find-if (lambda (entry) (<= (car entry) type (+ 2 (car entry)))) *save-as-types* :from-end t))))
+    (when entry
+      (list :version (cdr entry)
+            :format (and (or (= 1 type) (= 1 (- type (car entry))))
+                         (not (string-equal "dwg" (or (pathname-type path) "")))
+                         :dxf-ascii)))))
 
 (defun %install-document-persistence (host doc)
   "Override DOC's SaveAs / Save method closures so they reach the live
@@ -1938,7 +1771,7 @@ actually persist. Returns DOC."
               ;; path extension determines one: SAVEFORMAT (BricsCAD dialect)
               ;; or CLAUTOLISPDEFAULTDRAWINGFORMAT (default DXF).
               (handler-case
-                  (cador-save-drawing host (cador-active-drawing host) path)
+                  (apply #'cador-save-drawing host (cador-active-drawing host) path (%save-as-type args path))
                 (error (condition)
                   (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
                    :com-save-failed
@@ -2027,7 +1860,11 @@ radians, stored normalised into [0, 2pi) as entget reports them."
    host collection-kind
    (list (cons 0 "CIRCLE") (cons 8 (%current-layer-name host))
          (cons 10 (copy-list (%unwrap-com-point (first args) "AddCircle")))
-         (cons 40 (%com-real-argument (second args) "AddCircle")))
+         (cons 40 (let ((radius (%com-real-argument (second args) "AddCircle")))
+                    ;; AutoCAD 2022: degenerate geometry; BricsCAD takes any
+                    (unless (or (plusp radius) (eq :bricscad (%current-product)))
+                      (%automation-error "Automation Error. AddCircle: the radius is ~A" radius))
+                    radius)))
    'add-circle))
 
 (defun %model-add-lwpolyline (host collection-kind args)
@@ -2043,6 +1880,13 @@ x1 y1 x2 y2 ...; bulges are set afterwards with SetBulge."
      (append (list (cons 0 "LWPOLYLINE") (cons 100 "AcDbEntity")
                    (cons 100 "AcDbPolyline") (cons 8 (%current-layer-name host))
                    (cons 90 (/ (length xs) 2)) (cons 70 0))
+             (let ((elevation (%num (%sysvar-value host "ELEVATION" 0.0d0))))
+               ;; probe-current-properties-2.lsp, 2026-12-24
+               (unless (zerop elevation)
+                 (clautolisp.autolisp-runtime:report-vendor-divergence
+                  "entity-group" "AddLightWeightPolyline" "points while ELEVATION is not 0"
+                  "it is at this elevation" "it is at 0")
+                 (when (eq (%current-product) :autocad) (list (cons 38 elevation)))))
              (loop for (x y) on xs by #'cddr collect (list 10 x y)))
      'add-lwpolyline)))
 
@@ -2165,12 +2009,35 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
                     value)))
     (if (nth-value 1 (gethash string (cador-com-object-properties object)))
         (progn
+          (when (%table-property-read-only-p object string)
+            (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+             :com-read-only-property "VLA-OBJECT property ~A is read-only." string))
+          (when (and (string-equal string "Name")
+                     (or (%layer-object-p object) (%textstyle-object-p object)))
+            (%rename-table-object host object value))
+          (when (and (string-equal string "Name") (equal "AutoCAD.Layout" (cador-com-object-progid object)))
+            (%rename-layout-object host object value))
+          (when (and (string-equal string "Name") (%record-table object))
+            (%rename-record host object value))
+          (when (and (string-equal string "Name") (funcall '%followed-record-kind object))
+            (funcall '%rename-followed-record host (funcall '%followed-record-kind object) object value))
           (setf (gethash string (cador-com-object-properties object)) value)
-          (%accmcolor-after-put object string value))
+          (%accmcolor-after-put object string value)
+          (%hyperlink-after-put host object))
         ;; Entity-backed objects write their properties into the
         ;; entity's DXF groups.
         (multiple-value-bind (result handled-p)
-            (%object-com-property-put host object string value)
+            (%call-signalling-changes-once
+             (lambda ()
+               (flet ((put ()
+                        (multiple-value-prog1 (%object-com-property-put host object string value)
+                          (when (member string '("TextString" "TextOverride") :test #'string-equal)
+                            (let ((entity (%resolve-backing-entity host object)))
+                              (when entity (funcall '%take-text-fields host entity :put)))))))
+                 ;; LAYERP takes the change of a layer back
+                 (if (%layer-object-p object)
+                     (funcall '%call-noting-layers host #'put)
+                     (put)))))
           (declare (ignore result))
           (unless handled-p
             (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
@@ -2186,7 +2053,8 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
     (if handler
         (funcall handler host object args)
         (multiple-value-bind (result handled-p)
-            (%collection-fallback-method host object string args)
+            (%call-signalling-changes-once
+             (lambda () (%collection-fallback-method host object string args)))
           (if handled-p
               result
               (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
@@ -2201,6 +2069,15 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
         (and (cador-com-object-collection-p object)
              (string-equal string "Count"))
         (%object-com-property-known-p host object string))))
+
+(defmethod host-vlax-property-read-only-p ((host cador) vla name)
+  (let* ((object (resolve-vla-object host vla 'vlax-property-available-p))
+         (entity (%resolve-backing-entity host object)))
+    (cond ((or (%identity-property-p object name) (funcall '%preference-read-only-p object name)) t)
+          ;; BricsCAD says so too, and sets it
+          ((and (%textstyle-object-p object) (string-equal name "Name")) t)
+          (entity (%entity-com-property-read-only-p entity name))
+          (t (%table-property-read-only-p object name)))))
 
 (defmethod host-vlax-method-applicable-p ((host cador) vla name)
   (let* ((object (resolve-vla-object host vla 'vlax-method-applicable-p))
@@ -2243,7 +2120,9 @@ or :APPLICATION. A closed document's object signals :document-closed."
   (if (or (null key) (eq key :application)
           (equal key (cador-active-document-key host)))
       (funcall thunk)
-      (let ((cell (assoc key (cador-documents host) :test #'equal))
+      (let ((cell (or (assoc key (cador-documents host) :test #'equal)
+                      ;; an ObjectDBX side document (objectdbx.lisp)
+                      (assoc key (cador-side-documents host) :test #'equal)))
             (drawing (cador-active-drawing host))
             (active-key (cador-active-document-key host)))
         (unless cell
@@ -2279,6 +2158,7 @@ or :APPLICATION. A closed document's object signals :document-closed."
 (%define-document-bound-com-method host-vlax-invoke-method (name args))
 (%define-document-bound-com-method host-vlax-collection-items ())
 (%define-document-bound-com-method host-vlax-property-available-p (name))
+(%define-document-bound-com-method host-vlax-property-read-only-p (name))
 (%define-document-bound-com-method host-vlax-method-applicable-p (name))
 
 ;;; --- Documents: one AutoCAD.Document per open document ----------------------
@@ -2312,9 +2192,9 @@ built against that document's drawing."
                (setf (gethash "Blocks" props) (com-object->vla (%blocks-collection host))
                      (gethash "Layers" props) (com-object->vla (%layers-collection host))
                      (gethash "Linetypes" props) (com-object->vla (%linetypes-collection host))
+                     (gethash "TextStyles" props) (com-object->vla (%textstyles-collection host))
                      (gethash "Views" props) (com-object->vla (%views-collection host))
                      (gethash "ModelSpace" props) (com-object->vla (%block-object host "*Model_Space"))
-                     (gethash "PaperSpace" props) (com-object->vla (%block-object host "*Paper_Space"))
                      (gethash "Layouts" props) (com-object->vla (%layouts-collection host))))))
           ;; undo.lisp: the document's undo groups.
           (setf (gethash "StartUndoMark" (cador-com-object-methods doc))
@@ -2322,14 +2202,20 @@ built against that document's drawing."
                   (declare (ignore args))
                   (call-with-cador-document
                    host (cador-com-object-document-key object)
-                   (lambda () (cador-undo-begin host)))
+                   (lambda ()
+                     (unless (eq :bricscad (%current-product))
+                       (%signal-undo-event :vlr-undosubcommandbegin))
+                     (cador-undo-begin host)))
                   nil)
                 (gethash "EndUndoMark" (cador-com-object-methods doc))
                 (lambda (host object args)
                   (declare (ignore args))
                   (call-with-cador-document
                    host (cador-com-object-document-key object)
-                   (lambda () (cador-undo-end host)))
+                   (lambda ()
+                     (unless (eq :bricscad (%current-product))
+                       (%signal-undo-event :vlr-undosubcommandend))
+                     (cador-undo-end host)))
                   nil))
           (setf (gethash "Activate" (cador-com-object-methods doc))
                 (lambda (host object args)
@@ -2404,19 +2290,29 @@ document. Repeated calls return the same application object."
 round-trips and vlax-curve-* can recover the entity."
   (let* ((handle (ename->handle ename 'vlax-ename->vla-object host))
          (cached-id (gethash handle (cador-entity-vla-map host)))
-         (cached (and cached-id (cador-find-com-object host cached-id))))
-    (if (and cached (not (cador-com-object-released-p cached)))
-        (com-object->vla cached)
+         (cached (and cached-id (cador-find-com-object host cached-id)))
+         (entity (safe-find-entity (cador-active-drawing host) handle))
+         (layout (and entity (equal "LAYOUT" (%entity-type entity))
+                      (find entity (funcall '%layouts host) :key 'layout-entity))))
+    (cond
+      (layout (com-object->vla (%layout-object host (funcall 'layout-name layout))))
+      ((and cached (not (cador-com-object-released-p cached)))
+       (com-object->vla cached))
+      (t
         (let ((obj (%register-cador-com-object
                     host (make-cador-com-object :progid "AutoCAD.Entity"
-                                               :backing-ename handle))))
+                                               :backing-ename handle)))
+              (kind (%object-collection-kind host handle)))
+          (setf (cador-com-object-collection-kind obj) kind
+                (cador-com-object-collection-p obj) (consp kind))
           (setf (gethash handle (cador-entity-vla-map host))
                 (cador-com-object-id obj))
-          (com-object->vla obj)))))
+          (com-object->vla obj))))))
 
 (defmethod host-vlax-vla-object->ename ((host cador) vla)
   (let* ((obj (resolve-vla-object host vla 'vlax-vla-object->ename))
-         (handle (cador-com-object-backing-ename obj)))
+         (handle (or (cador-com-object-backing-ename obj)
+                     (%object-handle host obj))))
     (if handle
         (handle->ename host handle)
         (clautolisp.autolisp-runtime:signal-autolisp-runtime-error

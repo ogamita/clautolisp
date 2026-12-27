@@ -14,14 +14,14 @@ and returns the value of the last form."
   (let ((result (run-autolisp-string "(setq x 7) (setq y 5) (if 1 x y)")))
     (is (eql 7 result))))
 
-(test run-autolisp-string-defaults-to-strict-dialect
-  "When no dialect is given, run-autolisp-string installs the strict
+(test run-autolisp-string-defaults-to-clautolisp-dialect
+  "When no dialect is given, run-autolisp-string installs the clautolisp
 profile in the active session."
   (reset-autolisp-symbol-table)
   (run-autolisp-string "(setq x 1)")
   (let* ((session (evaluation-context-session (default-evaluation-context)))
          (dialect (runtime-session-dialect session)))
-    (is (eq :strict
+    (is (eq :clautolisp
             (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))))
 
 (test run-autolisp-string-honours-bricscad-dialect
@@ -36,21 +36,21 @@ profile in the active session."
       (is (eq :bricscad-v26
               (clautolisp.autolisp-reader:autolisp-dialect-name dialect))))))
 
-(test current-evaluation-dialect-falls-back-to-strict
-  "current-evaluation-dialect returns the strict descriptor when no
+(test current-evaluation-dialect-falls-back-to-clautolisp
+  "current-evaluation-dialect returns the clautolisp descriptor when no
 session has been installed."
   (reset-autolisp-symbol-table)
   (let ((dialect (current-evaluation-dialect)))
-    (is (eq :strict
+    (is (eq :clautolisp
             (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))))
 
 (test read-current-source-honours-the-live-dialect-variable
   "READ-CURRENT-SOURCE (the one interactive reader entry,
 interactor-design-revision.issue D2) consults the dialect in force at each
-call: after (setq *AUTOLISP-DIALECT* 'bricscad-v26) in a STRICT session, the
+call: after (setq *AUTOLISP-DIALECT* 'bricscad-v26) in a CLAUTOLISP session, the
 BricsCAD =\\U+XXXX= string escape reads as the code point."
   (reset-autolisp-symbol-table)
-  (run-autolisp-string "(setq x 1)")          ; installs a strict session
+  (run-autolisp-string "(setq x 1)")          ; installs a clautolisp session
   (let ((context (default-evaluation-context)))
     (flet ((first-string (text)
              (clautolisp.autolisp-runtime:autolisp-string-value
@@ -249,17 +249,6 @@ than (EXPECTED …)."
 ;;; The separator was first the bare `&REST'; since pjb's 2026-10-23 ruling it is
 ;;; `&REST' only, and `&REST' is an ordinary parameter name (tests below).
 
-(defun %run-rest (source)
-  "Run SOURCE under :clautolisp, where `&REST' is a native, silent extension, so the
-&REST MECHANICS below can be exercised on their own. Since the section-7 rework
-(clautolisp 2.5.324) --strict (the default run-autolisp-string dialect) defaults its
-portability-warning mode to :error, so `&REST' under --strict now SIGNALS
-:non-portable-construct rather than warning-and-running; the mechanics tests therefore
-run under the dialect that owns the extension. The strict error itself is asserted by
-`variadic-warning-strict-errors-for-rest'."
-  (run-autolisp-string
-   source :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :clautolisp)))
-
 (test defun-ampersand-rest-binds-list-of-extra-args
   "(defun foo (a &rest rest) ...) binds REST to the list of arguments
 beyond the required formals. The test uses bare references (no
@@ -269,12 +258,12 @@ call site."
   (reset-autolisp-symbol-table)
   ;; REST captures (2 3 4) when there is one required formal.
   (is (equal '(2 3 4)
-             (%run-rest
+             (run-autolisp-string
               "(defun foo (a &rest rest) rest) (foo 1 2 3 4)")))
   (reset-autolisp-symbol-table)
   ;; Zero-required case: REST collects everything.
   (is (equal '(10 20 30 40)
-             (%run-rest
+             (run-autolisp-string
               "(defun zero (&rest args) args) (zero 10 20 30 40)"))))
 
 (test defun-ampersand-rest-exact-arity-rest-is-nil
@@ -282,7 +271,7 @@ call site."
 REST binds to NIL (the empty list) — mirrors the (princ) /
 (princ x) shape the extension was designed to support."
   (reset-autolisp-symbol-table)
-  (is (null (%run-rest
+  (is (null (run-autolisp-string
              "(defun bar (a &rest rest) rest) (bar 1)"))))
 
 (test defun-ampersand-rest-combined-with-slash-locals
@@ -292,7 +281,7 @@ local then returns REST so we can verify both slots survived
 binding."
   (reset-autolisp-symbol-table)
   (is (equal '(3 4 5)
-             (%run-rest
+             (run-autolisp-string
               "(defun bar (a b &rest rest / x) (setq x rest) x) (bar 1 2 3 4 5)"))))
 
 (test defun-ampersand-arity-shortfall-signals
@@ -302,7 +291,7 @@ isn't inspected here — only the error code is part of the contract."
   (reset-autolisp-symbol-table)
   (let (signalled-code)
     (handler-case
-        (%run-rest "(defun foo (a b &rest rest) a) (foo 1)")
+        (run-autolisp-string "(defun foo (a b &rest rest) a) (foo 1)")
       (autolisp-runtime-error (condition)
         (setf signalled-code (autolisp-runtime-error-code condition))))
     (is (eq :wrong-number-of-arguments signalled-code))))
@@ -313,7 +302,7 @@ The diagnostic surfaces the first time FOO is called."
   (reset-autolisp-symbol-table)
   (let (signalled-code)
     (handler-case
-        (%run-rest "(defun foo (a &rest ) a) (foo 1)")
+        (run-autolisp-string "(defun foo (a &rest ) a) (foo 1)")
       (autolisp-runtime-error (condition)
         (setf signalled-code (autolisp-runtime-error-code condition))))
     (is (eq :invalid-rest-parameter signalled-code))))
@@ -325,7 +314,7 @@ extension is deliberately a single-symbol slot)."
   (reset-autolisp-symbol-table)
   (let (signalled-code)
     (handler-case
-        (%run-rest "(defun foo (a &rest x y) a) (foo 1 2 3)")
+        (run-autolisp-string "(defun foo (a &rest x y) a) (foo 1 2 3)")
       (autolisp-runtime-error (condition)
         (setf signalled-code (autolisp-runtime-error-code condition))))
     (is (eq :invalid-rest-parameter signalled-code))))
@@ -336,7 +325,7 @@ it would be naming a local). The check fires when FOO is called."
   (reset-autolisp-symbol-table)
   (let (signalled-code)
     (handler-case
-        (%run-rest "(defun foo (a / locals &rest x) a) (foo 1)")
+        (run-autolisp-string "(defun foo (a / locals &rest x) a) (foo 1)")
       (autolisp-runtime-error (condition)
         (setf signalled-code (autolisp-runtime-error-code condition))))
     (is (eq :invalid-rest-parameter signalled-code))))
@@ -346,16 +335,18 @@ it would be naming a local). The check fires when FOO is called."
 the defun path through the shared usubr machinery."
   (reset-autolisp-symbol-table)
   (is (equal '(2 3 4)
-             (%run-rest
-              "((lambda (a &rest rest) rest) 1 2 3 4)"))))
+             (let ((*error-output* (make-string-output-stream)))
+               (run-autolisp-string
+                "((lambda (a &rest rest) rest) 1 2 3 4)")))))
 
 (test defun-and-rest-spelling-is-case-insensitive
   "BricsCAD V26 uses `&REST' (the Common Lisp spelling); clautolisp
 recognises it in any case."
   (reset-autolisp-symbol-table)
   (is (equal '(2 3 4)
-             (%run-rest
-              "(defun foo (a &rest args) args) (foo 1 2 3 4)")))
+             (let ((*error-output* (make-string-output-stream)))
+               (run-autolisp-string
+                "(defun foo (a &rest args) args) (foo 1 2 3 4)"))))
   (reset-autolisp-symbol-table)
   ;; Case-insensitive: `&REST', `&Rest', `&rest' all match. We use
   ;; integers in the trailing args because EQUAL of AutoLISP-symbol
@@ -363,8 +354,9 @@ recognises it in any case."
   ;; printed names line up — integers compare numerically and let
   ;; this test stay focused on the lambda-list-parser behavior.
   (is (equal '(10 20 30)
-             (%run-rest
-              "(defun foo (a &Rest tail) tail) (foo 7 10 20 30)"))))
+             (let ((*error-output* (make-string-output-stream)))
+               (run-autolisp-string
+                "(defun foo (a &Rest tail) tail) (foo 7 10 20 30)")))))
 
 ;;; --- A bare `&' is an ordinary symbol (pjb, 2026-10-23) ---
 
@@ -404,11 +396,18 @@ under any dialect."
 RUN-AUTOLISP-STRING ignores the default context and builds a
 fresh session from its `:dialect' keyword, so we pass the
 descriptor through that path rather than mutating an existing
-session."
+session. :STRICT-WARN is the strict dialect in the warn mode (--strict
+--portability-warning-mode warn). An AutoLISP error gives (:ERROR CODE) as
+RESULT."
   (let ((*error-output* (make-string-output-stream))
-        (dialect (clautolisp.autolisp-reader:find-autolisp-dialect
-                  dialect-name)))
-    (values (run-autolisp-string source :dialect dialect)
+        (dialect (if (eq dialect-name :strict-warn)
+                     (clautolisp.autolisp-reader:make-autolisp-dialect
+                      :name :strict :portability-warning-mode :warn)
+                     (clautolisp.autolisp-reader:find-autolisp-dialect
+                      dialect-name))))
+    (values (handler-case (run-autolisp-string source :dialect dialect)
+              (autolisp-runtime-error (condition)
+                (list :error (autolisp-runtime-error-code condition))))
             (get-output-stream-string *error-output*))))
 
 (test variadic-warning-silent-under-clautolisp-dialect
@@ -434,23 +433,15 @@ undocumented spelling)."
     (is (null (search "lambda-list-extension" diag))
         "&REST should be silent under :bricscad-v26; got: ~S" diag)))
 
-(test variadic-warning-strict-errors-for-rest
-  "Under --dialect strict, `&REST' is now an ERROR, not a warning: portable AutoLISP
-has no rest parameter, and --strict's default portability-warning mode is :error since
-the section-7 rework (pjb 2026-12-26) -- a divergent/foreign construct signals
-:non-portable-construct and does not run, so code that runs clean under --strict is
-portable. (The warning rendering is covered by the --autocad sibling below.)"
+(test variadic-warning-strict-signals-for-rest
+  "Under --dialect strict, `&REST' is an error, after its line: portable
+AutoLISP has no rest parameter."
   (reset-autolisp-symbol-table)
-  (let ((signalled-code nil)
-        (*error-output* (make-string-output-stream)))
-    (handler-case
-        (run-autolisp-string "(defun g (a &rest r) r)"
-                             :dialect (clautolisp.autolisp-reader:find-autolisp-dialect
-                                       :strict))
-      (autolisp-runtime-error (condition)
-        (setf signalled-code (autolisp-runtime-error-code condition))))
-    (is (eq :non-portable-construct signalled-code)
-        "Expected :non-portable-construct under --strict; got: ~S" signalled-code)))
+  (multiple-value-bind (result diag)
+      (%run-under-dialect :strict
+                          "(defun g (a &rest r) r)")
+    (is (equal '(:error :non-portable-construct) result))
+    (is (search "`&REST'" diag) "Expected `&REST' warning; got: ~S" diag)))
 
 (test variadic-warning-silent-under-lax-dialect
   "Under --dialect lax, NOTHING warns — `--lax' is the catch-all
@@ -499,13 +490,10 @@ AutoLISP reference."
 (test portability-warning-loop-warns-once-per-occurrence
   "autolisp-spec ch.25 once-per-occurrence: the SAME defun re-evaluated
 in a loop warns exactly once, not once per iteration — the dedup key is
-the source occurrence (the lambda-list cons identity). Run under :autocad
-(a :warn dialect where &rest is a foreign extension that warns-and-runs):
---strict now defaults to :error (section-7 rework) and would signal on the
-first occurrence, which the dedup test cannot observe."
+the caller, the function and the tag."
   (reset-autolisp-symbol-table)
   (multiple-value-bind (result diag)
-      (%run-under-dialect :autocad
+      (%run-under-dialect :strict-warn
                           "(repeat 3 (defun loopf (a &rest r) r))")
     (declare (ignore result))
     (is (= 1 (%count-substrings "[lambda-list-extension]" diag))
@@ -513,11 +501,10 @@ first occurrence, which the dedup test cannot observe."
 
 (test portability-warning-distinct-occurrences-warn-separately
   "autolisp-spec ch.25: two DIFFERENT defuns each using &rest warn
-independently — the dedup key is the occurrence, not the construct class.
-Under :autocad (a :warn dialect); see the loop test for why not :strict."
+independently — the function is part of the dedup key."
   (reset-autolisp-symbol-table)
   (multiple-value-bind (result diag)
-      (%run-under-dialect :autocad
+      (%run-under-dialect :strict-warn
                           "(defun occa (a &rest r) r)
                            (defun occb (a &rest r) r)")
     (declare (ignore result))
@@ -538,7 +525,8 @@ branch is never evaluated and therefore never warns."
 (test portability-warning-escalation-signals-error
   "autolisp-spec ch.25 escalation knob: with :portability-warning-mode
 :error the advisory becomes an AutoLISP runtime error
-(:non-portable-construct), changing program outcome. Off by default."
+(:non-portable-construct), changing program outcome. The default under
+strict only."
   (reset-autolisp-symbol-table)
   (let* ((escalating
           (clautolisp.autolisp-reader:make-autolisp-dialect
@@ -555,78 +543,16 @@ branch is never evaluated and therefore never warns."
         "Expected :non-portable-construct under escalation; got: ~S"
         signalled-code)))
 
-(test portability-warning-default-mode-does-not-error
-  "A dialect whose default portability-warning mode is :warn (every dialect but
---strict since the section-7 rework) keeps &rest advisory — the defun still defines
-and the program runs (no error signalled), only a warning is printed. --autocad is
-such a dialect; --strict now defaults to :error (see
-`variadic-warning-strict-errors-for-rest')."
+(test portability-warning-warn-mode-does-not-error
+  "The :warn mode under strict keeps &rest advisory — the defun still defines
+and the program runs (no error signalled), only a warning is printed."
   (reset-autolisp-symbol-table)
   (let ((*error-output* (make-string-output-stream)))
     (is (equal '(2 3)
                (run-autolisp-string
                 "(defun okf (a &rest r) r) (okf 1 2 3)"
-                :dialect (clautolisp.autolisp-reader:find-autolisp-dialect
-                          :autocad))))))
-
-(test portability-warning-mode-override-via-autolisp-variable
-  "section 7 / pjb 2026-12-26: the AutoLISP variable
-*AUTOLISP-PORTABILITY-WARNING-MODE* OVERRIDES the dialect's own mode slot, so a
-program can turn the advisory into an error dynamically, over any dialect default.
-Here strict still defaults to :warn (the error-default flip is a later slice), so the
-override is what escalates &rest to an error."
-  (reset-autolisp-symbol-table)
-  ;; with no override the resolver returns the dialect's own slot (:warn for autocad)
-  (is (eq :warn (clautolisp.autolisp-runtime::current-portability-warning-mode
-                 (clautolisp.autolisp-reader:find-autolisp-dialect :autocad))))
-  (let ((signalled-code nil)
-        (*error-output* (make-string-output-stream)))
-    (handler-case
-        (run-autolisp-string
-         "(setq *AUTOLISP-PORTABILITY-WARNING-MODE* \"error\")
-          (defun ovf (a &rest r) r)"
-         :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :strict))
-      (autolisp-runtime-error (condition)
-        (setf signalled-code (autolisp-runtime-error-code condition))))
-    (is (eq :non-portable-construct signalled-code)
-        "Expected the override to escalate &rest to an error; got: ~S"
-        signalled-code)))
-
-(test portability-warning-mode-override-bound-nil-is-disable
-  "section-7 slice 3b / pjb 2026-12-26: a BOUND nil value of
-*AUTOLISP-PORTABILITY-WARNING-MODE* means :disable -- it turns the portability
-diagnostics off, the replacement for the retired *AUTOLISP-WARN-OUT-OF-DIALECT*. So
-under --strict (whose default mode is :error) a bound nil keeps &rest from escalating
-AND from warning: the program runs and nothing is printed."
-  (reset-autolisp-symbol-table)
-  (let ((*error-output* (make-string-output-stream)))
-    (let ((result (run-autolisp-string
-                   "(setq *AUTOLISP-PORTABILITY-WARNING-MODE* nil)
-                    (defun okov (a &rest r) r) (okov 1 2 3)"
-                   :dialect (clautolisp.autolisp-reader:find-autolisp-dialect
-                             :strict)))
-          (printed (get-output-stream-string *error-output*)))
-      (is (equal '(2 3) result))
-      (is (not (search "lambda-list-extension" printed))
-          "bound nil (:disable) must silence the notice; got: ~S" printed))))
-
-(test portability-warning-mode-override-disable-value-silences-under-strict
-  "The explicit \"disable\" value does the same as a bound nil: under --strict the
-&rest extension neither errors nor warns."
-  (reset-autolisp-symbol-table)
-  ;; unset baseline: no override, so strict's own slot (:error) stands
-  (is (eq :error (clautolisp.autolisp-runtime::current-portability-warning-mode
-                  (clautolisp.autolisp-reader:find-autolisp-dialect :strict))))
-  (let ((*error-output* (make-string-output-stream)))
-    (let ((result (run-autolisp-string
-                   "(setq *AUTOLISP-PORTABILITY-WARNING-MODE* \"disable\")
-                    (defun okov2 (a &rest r) r) (okov2 1 2 3)"
-                   :dialect (clautolisp.autolisp-reader:find-autolisp-dialect
-                             :strict)))
-          (printed (get-output-stream-string *error-output*)))
-      (is (equal '(2 3) result))
-      (is (not (search "lambda-list-extension" printed))
-          "\"disable\" must silence the notice; got: ~S" printed))))
+                :dialect (clautolisp.autolisp-reader:make-autolisp-dialect
+                          :name :strict :portability-warning-mode :warn))))))
 
 (test eval-set-form-with-quoted-symbol
   "(set 'foo 99) binds FOO to 99 and returns 99 — the canonical
@@ -890,12 +816,11 @@ engine is already synchronous) and returns nil."
     (is (equal '(("._REGEN")) calls))))
 
 (test command-rejects-values-without-command-input-reading
-  "A non-point nested list has no command-line spelling —
-:invalid-command-argument. (A NIL argument is NOT rejected: since the
-2026-12-14 re-measurement it is the \"\" RETURN token — see
-COMMAND-TRAILING-NIL-ARGUMENT-IS-THE-RETURN-TOKEN below.)"
+  "nil and non-point lists have no command-line spelling —
+:invalid-command-argument."
   (reset-autolisp-symbol-table)
-  (dolist (source '("(command '(\"a\" \"b\"))"))
+  (dolist (source '("(command \"._LINE\" nil)"
+                    "(command '(\"a\" \"b\"))"))
     (let ((signalled-code nil))
       (handler-case
           (call-with-command-recorder
@@ -905,22 +830,6 @@ COMMAND-TRAILING-NIL-ARGUMENT-IS-THE-RETURN-TOKEN below.)"
       (is (eq :invalid-command-argument signalled-code)
           "~A should signal :invalid-command-argument, got ~S"
           source signalled-code))))
-
-(test command-trailing-nil-argument-is-the-return-token
-  "A NIL COMMAND argument normalizes to the empty-string RETURN token,
-not an error. Re-measured on BricsCAD V25.2.05 and AutoCAD 2022 en_US
-(pjb, 2026-12-14): (command \"._LINE\" p1 p2 nil) behaves exactly like
-(command \"._LINE\" p1 p2 \"\") — a plain Enter — uniform across dialects
-(see COMMAND-TOKEN-FROM-VALUE)."
-  (reset-autolisp-symbol-table)
-  (multiple-value-bind (result calls)
-      (call-with-command-recorder
-       (lambda ()
-         (run-autolisp-string
-          "(command \"._LINE\" '(0.0 0.0 0.0) '(10.0 10.0 0.0) nil)")))
-    (is (null result))
-    (is (equal '(("._LINE" "0.0,0.0,0.0" "10.0,10.0,0.0" ""))
-               calls))))
 
 (test command-without-host-signals-host-not-supported
   "With no HAL backend attached (and no routing hook installed),
@@ -1061,24 +970,6 @@ silent."
     (declare (ignore result))
     (is (null (search "ext-bricscad-undocumented" diag))
         "LET must be silent under :lax; got: ~S" diag)))
-
-(test let-errors-under-strict-dialect
-  "Under --dialect strict, LET is now an ERROR, not a warning -- portable AutoLISP has
-no LET, and --strict's default portability-warning mode is :error since the section-7
-rework (pjb 2026-12-26): a foreign extension signals :non-portable-construct and does
-not run. (The warning rendering under a :warn dialect is covered by
-`let-warning-fires-under-autocad-dialect'.)"
-  (reset-autolisp-symbol-table)
-  (let ((signalled-code nil)
-        (*error-output* (make-string-output-stream)))
-    (handler-case
-        (run-autolisp-string "(let ((x 1)) x)"
-                             :dialect (clautolisp.autolisp-reader:find-autolisp-dialect
-                                       :strict))
-      (autolisp-runtime-error (condition)
-        (setf signalled-code (autolisp-runtime-error-code condition))))
-    (is (eq :non-portable-construct signalled-code)
-        "Expected :non-portable-construct under --strict; got: ~S" signalled-code)))
 
 (test let-warning-fires-under-autocad-dialect
   "Under --dialect autocad-2026, LET warns the same way — AutoCAD has
@@ -1245,34 +1136,30 @@ errors: a name the catalogue does not know produces the error alone."
 
 (test let-warning-once-per-occurrence
   "autolisp-spec ch.25 once-per-occurrence: the SAME LET re-evaluated in
-a loop warns exactly once (dedup key is the binding-list cons identity).
-Under :autocad-2026 (a :warn dialect where LET warns-and-runs); --strict now
-defaults to :error and would signal on the first occurrence."
+a loop warns exactly once (the dedup key is the caller, the function and
+the tag)."
   (reset-autolisp-symbol-table)
   (multiple-value-bind (result diag)
-      (%run-under-dialect :autocad-2026 "(repeat 3 (let ((x 1)) x))")
+      (%run-under-dialect :strict-warn "(repeat 3 (let ((x 1)) x))")
     (declare (ignore result))
     (is (= 1 (%count-substrings "[ext-bricscad-undocumented]" diag))
         "Expected exactly one LET warning across 3 iterations; got: ~S" diag)))
 
-(test let-warning-escalation-signals-error
-  "autolisp-spec ch.25 escalation knob: with :portability-warning-mode
-:error a strict-dialect LET becomes a :non-portable-construct runtime
-error instead of an advisory."
+(test let-is-absent-under-strict
+  "LET is an operator of one vendor: --strict does not have it. The line
+explains, then the call is that of an undefined function; the warn mode
+keeps LET and warns."
   (reset-autolisp-symbol-table)
-  (let ((escalating
-          (clautolisp.autolisp-reader:make-autolisp-dialect
-           :name :strict
-           :portability-warning-mode :error))
-        (signalled-code nil)
-        (*error-output* (make-string-output-stream)))
-    (handler-case
-        (run-autolisp-string "(let ((x 1)) x)" :dialect escalating)
-      (autolisp-runtime-error (condition)
-        (setf signalled-code (autolisp-runtime-error-code condition))))
-    (is (eq :non-portable-construct signalled-code)
-        "Expected :non-portable-construct under escalation; got: ~S"
-        signalled-code)))
+  (multiple-value-bind (result diag)
+      (%run-under-dialect :strict "(let ((x 1)) x)")
+    (is (equal '(:error :undefined-function) result))
+    (is (= 1 (%count-substrings "[ext-bricscad-undocumented]" diag))
+        "LET should explain itself under :strict; got: ~S" diag))
+  (reset-autolisp-symbol-table)
+  (multiple-value-bind (result diag)
+      (%run-under-dialect :strict-warn "(let ((x 1)) x)")
+    (is (eql 1 result))
+    (is (search "[ext-bricscad-undocumented]" diag))))
 
 (test let-star-is-not-a-bricscad-extension
   "The harvest refuted LET* on BricsCAD V26 (\"no function definition
@@ -1352,17 +1239,15 @@ empty explanation is worse than no entry: it looks documented."
 the wording in one place changes both the diagnostic and the annex.
 Checked on the real emission path rather than on the formatter."
   (reset-autolisp-symbol-table)
-  ;; Under :autocad (a :warn dialect where &rest warns-and-runs); --strict now
-  ;; defaults to :error and would signal before the diagnostic can be read back.
   (multiple-value-bind (result diag)
-      (%run-under-dialect :autocad "(defun compute-area (a &rest r) r)")
+      (%run-under-dialect :strict-warn "(defun compute-area (a &rest r) r)")
     (declare (ignore result))
     ;; the tag, the function concerned, and the register's own wording
     (is (search "[lambda-list-extension]" diag)
         "Expected the tag; got: ~S" diag)
     (is (search "in COMPUTE-AREA" diag)
         "Expected the function name (pjb's point 2); got: ~S" diag)
-    (is (search "rest parameter not portable to autocad" diag)
+    (is (search "rest parameter not portable to strict" diag)
         "Expected the register's wording; got: ~S" diag)
     ;; one line, per pjb's point 3
     (is (zerop (count #\Newline (string-trim '(#\Newline #\Space) diag)))
@@ -1377,9 +1262,8 @@ silently falls back to the enclosing frame."
   ;; A nested DEFUN, so there IS an enclosing frame to be confused with:
   ;; OUTER is on the call stack when INNER's lambda list is checked.
   ;; DEFUN is a special operator, so this needs no builtins.
-  ;; Under :autocad (a :warn dialect); --strict now defaults to :error.
   (multiple-value-bind (result diag)
-      (%run-under-dialect :autocad
+      (%run-under-dialect :strict-warn
                           "(defun outer () (defun inner (a &rest r) r))
                            (outer)")
     (declare (ignore result))
@@ -1854,8 +1738,8 @@ already (issues/closed/compiled-loop-with-empty-body.issue)."
   "The body-less FOREACH return is now DISCRIMINATED BY DIALECT, following
 every other :vendor-divergence: the spec value nil under autocad,
 clautolisp and strict; BricsCAD's list under --dialect bricscad and --lax.
-strict and bricscad WARN -- the two answers are not portable, which is
-what the warning says. An EMPTY list is nil for every engine (they agree
+All warn but lax -- the two answers are not portable, which is what the
+warning says -- and strict signals. An EMPTY list is nil for every engine (they agree
 there), so it neither diverges nor warns.
 (foreach-empty-body-return-diverges.issue)"
   (flet ((val (dialect)
@@ -1866,12 +1750,12 @@ there), so it neither diverges nor warns.
            (multiple-value-bind (r d) (%run-under-dialect dialect source)
              (declare (ignore r))
              (and (search "[foreach-empty-body]" d) t))))
-    ;; The spec value, nil, silent, under the normative dialects.
+    ;; The spec value, nil, and the warning, under the normative dialects.
     (is (null (val :autocad-2022)))
     (is (null (val :autocad-2026)))
     (is (null (val :clautolisp)))
-    (is (not (warned :clautolisp   "(foreach e '(1 2 3))")))
-    (is (not (warned :autocad-2026 "(foreach e '(1 2 3))")))
+    (is (warned :clautolisp   "(foreach e '(1 2 3))"))
+    (is (warned :autocad-2026 "(foreach e '(1 2 3))"))
     ;; BricsCAD's list, and a portability warning, under the vendor dialect.
     (is (equal '(1 2 3) (val :bricscad-v26)))
     (is (equal '(1 2 3) (val :bricscad-v25)))
@@ -1879,8 +1763,9 @@ there), so it neither diverges nor warns.
     ;; lax: the list too, but silent.
     (is (equal '(1 2 3) (val :lax)))
     (is (not (warned :lax "(foreach e '(1 2 3))")))
-    ;; strict: the spec value nil, but WARNED (any divergence is unsafe).
-    (is (null (val :strict)))
+    ;; strict: the line, then an error; the spec value nil in warn mode.
+    (is (equal '(:error :non-portable-construct) (val :strict)))
+    (is (null (val :strict-warn)))
     (is (warned :strict "(foreach e '(1 2 3))"))
     ;; An empty list: nil everywhere, no divergence, no warning.
     (reset-autolisp-symbol-table)
@@ -1968,37 +1853,3 @@ in the namespace, an accident rather than a rule."
           (loud-text  (get-output-stream-string loud)))
       (is (string= "" quiet-text))
       (is (plusp (length loud-text))))))
-
-(test portability-warning-form-dedup-is-unified-and-per-session
-  "section-7 slice 2c: every portability diagnostic deduplicates through the one
-helper %portability-warning-form-seen-p, once per source form per LAUNCH (session),
-not per process. The key is (TAG EXTRA) without an occurrence -- a nil EXTRA means
-once-per-launch-per-tag -- and distinct tags / extras are independent."
-  (reset-autolisp-symbol-table)
-  (let ((seen #'clautolisp.autolisp-runtime::%portability-warning-form-seen-p))
-    ;; once per launch per tag (no occurrence, no extra)
-    (is (not (funcall seen "t2c-a")) "first hit of a tag is not seen")
-    (is (funcall seen "t2c-a")       "second hit of the same tag is seen")
-    ;; a distinct tag is independent
-    (is (not (funcall seen "t2c-b")))
-    ;; distinct EXTRA values under one tag are independent, and dedup each
-    (is (not (funcall seen "t2c-c" :extra "x")))
-    (is (not (funcall seen "t2c-c" :extra "y")))
-    (is (funcall seen "t2c-c" :extra "x"))
-    (is (funcall seen "t2c-c" :extra "y"))
-    ;; a fresh session resets the dedup -- per launch, not per process
-    (reset-autolisp-symbol-table)
-    (is (not (funcall seen "t2c-a")) "a fresh session warns again")))
-
-(test portability-warning-form-dedup-occurrence-identity
-  "With an OCCURRENCE but no tracked source position, dedup is by the occurrence's
-object identity (EQ): the same cons re-evaluated warns once, a distinct cons of
-equal structure warns on its own."
-  (reset-autolisp-symbol-table)
-  (let ((seen #'clautolisp.autolisp-runtime::%portability-warning-form-seen-p)
-        (occ-1 (list 'a 'b))
-        (occ-2 (list 'a 'b)))            ; EQUAL to occ-1 but not EQ
-    (is (not (funcall seen "t2c-occ" :occurrence occ-1)))
-    (is (funcall seen "t2c-occ" :occurrence occ-1) "same cons: seen")
-    (is (not (funcall seen "t2c-occ" :occurrence occ-2))
-        "a different cons of equal structure warns on its own (EQ identity)")))

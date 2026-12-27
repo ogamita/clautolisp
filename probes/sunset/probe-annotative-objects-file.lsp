@@ -1,0 +1,27 @@
+;;;; probe-annotative-objects-file.lsp -- BricsCAD: a drawing with one object of each kind that has the annotation scales
+;;;; 1:1 and 1:2, saved as DXF, to see how a file has them (probe-annotative-objects.lsp shows what ENTGET gives).
+;;;; The DXF goes beside the results; annotative-objects-file-*.txt has its CLASSes and context objects.
+(vl-load-com)
+(close (open okw-result-file "w"))
+(defun ao-out (s / o) (setq o (open okw-result-file "a")) (write-line s o) (close o))
+(defun ao-try (n f / r) (setq r (vl-catch-all-apply f)) (ao-out (strcat n " => " (if (vl-catch-all-error-p r) (strcat "ERR " (vl-catch-all-error-message r)) (vl-prin1-to-string r)))))
+(setvar "CMDECHO" 0)
+(ao-out (getvar "ACADVER"))
+(if (not (member "1:2" (vl-annotative-scalelist))) (vl-annotative-addscale "1:2" 1 2))
+(setq ao-osm (getvar "OSMODE")) (setvar "OSMODE" 0)
+(entmake '((0 . "BLOCK") (2 . "AOB") (70 . 0) (10 0.0 0.0 0.0))) (entmake '((0 . "LINE") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0))) (entmake '((0 . "ENDBLK")))
+(setq ao-l (list
+ (entmakex '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 3.0 0.0) (40 . 2.5) (50 . 0.5) (72 . 1) (73 . 2) (1 . "ABC")))
+ (entmakex '((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 20.0) (71 . 5) (50 . 0.5) (1 . "ABC def")))
+ (entmakex '((0 . "INSERT") (2 . "AOB") (10 3.0 4.0 0.0) (41 . 2.0) (42 . 3.0) (43 . 4.0) (50 . 0.5)))
+ (entmakex '((0 . "TOLERANCE") (100 . "AcDbEntity") (100 . "AcDbFcf") (3 . "Standard") (10 3.0 4.0 0.0) (1 . "A") (11 1.0 0.0 0.0)))
+ (entmakex '((0 . "ATTDEF") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "D") (3 . "P") (2 . "T") (70 . 0)))
+ (progn (command "_.CIRCLE" '(5.0 5.0) 3.0) (command "_.-HATCH" "_P" "ANSI31" 2.0 0.0 "_S" (entlast) "" "") (entlast))
+ (progn (command "_.DIMALIGNED" '(0.0 0.0) '(10.0 0.0) '(5.0 5.0)) (entlast))
+ (progn (command "_.CIRCLE" '(5.0 5.0) 3.0) (command "_.DIMRADIUS" (list (entlast) '(8.0 5.0 0.0)) '(12.0 9.0)) (entlast))))
+(setvar "OSMODE" ao-osm)
+(foreach e ao-l (ao-try (cdr (assoc 0 (entget e))) (function (lambda () (list (vl-annotative-set e "1:2") (vl-annotative-getscales e))))))
+(setq ao-doc (vla-get-activedocument (vlax-get-acad-object)))
+(ao-try "dxf" (function (lambda () (vla-saveas ao-doc (strcat (vl-filename-directory okw-result-file) "/annotative-objects.dxf") 65))))
+(ao-out "END")
+(princ)

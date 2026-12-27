@@ -74,6 +74,7 @@
            #:action-main
            #:action-interactive
            #:action-quit
+           #:action-detach
            #:action-script-line
            ;; structured result returned by EVAL-PLAN
            #:eval-result
@@ -416,13 +417,16 @@ include SESSION inherit a single canonical check."
   :script-line — the line's text (--script-line): run at the engine's TOP
                  LEVEL after the other actions -- by a CAD from its command
                  script once the session has ended
+  :detach      — a plist (:then COMMAND :timeout SECS): --detached, after
+                 the start-up actions -- the CAD's server loop is left for a
+                 GUI driver until the session is resumed (alfe-detached-mode)
   :quit        — NIL"
   (kind     :eval  :type keyword)
   (payload  nil))
 
 (defun make-action (kind &optional payload)
   "Constructor exported to alfe.cli. Validates KIND."
-  (unless (member kind '(:load :eval :main :interactive :script-line :quit))
+  (unless (member kind '(:load :eval :main :interactive :script-line :detach :quit))
     (error "Unknown action kind ~S." kind))
   (%make-action :kind kind :payload payload))
 
@@ -440,6 +444,9 @@ include SESSION inherit a single canonical check."
 
 (defun action-quit ()
   (make-action :quit nil))
+
+(defun action-detach (&key then timeout)
+  (make-action :detach (list :then then :timeout timeout)))
 
 (defun action-script-line (text)
   (make-action :script-line text))

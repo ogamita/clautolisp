@@ -226,7 +226,7 @@
           (strcat "UNKNOWN-COMMAND " cad-probe--unknown)
           (cons n (reverse out)))))))
 
-(defun cad-probe-run-command-probes ( / osmode cmdecho)
+(defun cad-probe-run-command-probes ( / osmode cmdecho trimmode)
   (setq osmode (getvar "OSMODE") cmdecho (getvar "CMDECHO"))
   (setvar "OSMODE" 0)
   (setvar "CMDECHO" 0)
@@ -297,6 +297,7 @@
 
   ;; S5 geometry: picks as (ename point); classic TRIM / EXTEND (edges
   ;; first, then the object), when the sysvar exists.
+  (setq trimmode (getvar "TRIMEXTENDMODE")) ; a setting of the user, put back at the end
   (vl-catch-all-apply 'setvar (list "TRIMEXTENDMODE" 0))
   (cad-probe--cmd-case "TRIM a line at a cutting edge"
     (function (lambda ( / a)
@@ -520,26 +521,6 @@
     (function (lambda ()
       (cad-probe--cmd-args (list "_.RECTANG" "1,1" "5,3"))
       (cad-probe--cmd-args (list "_.-HATCH" "_P" "ANSI37" "2" "30" "_S" (entlast) "" "")))))
-  ;; deferred-cadgui-text-hatch-rendering: confirm the ANSI32..ANSI38 geometry
-  ;; (43/44 base, 45/46 offset, 78 family count, 79/49 dashes) clautolisp transcribed
-  ;; from acad.pat / acadiso.pat, and the dash PHASE of the dashed families
-  ;; (ANSI33 / ANSI35 / ANSI38) and the dots of ANSI35 / ANSI36.
-  (cad-probe--cmd-case "-HATCH ANSI32 scale 1 angle 0 a rectangle (two continuous families)"
-    (function (lambda ()
-      (cad-probe--cmd-args (list "_.RECTANG" "0,0" "4,2"))
-      (cad-probe--cmd-args (list "_.-HATCH" "_P" "ANSI32" "1" "0" "_S" (entlast) "" "")))))
-  (cad-probe--cmd-case "-HATCH ANSI33 scale 1 angle 0 a rectangle (dashed second family)"
-    (function (lambda ()
-      (cad-probe--cmd-args (list "_.RECTANG" "0,0" "4,2"))
-      (cad-probe--cmd-args (list "_.-HATCH" "_P" "ANSI33" "1" "0" "_S" (entlast) "" "")))))
-  (cad-probe--cmd-case "-HATCH ANSI35 scale 1 angle 0 a rectangle (dash-dot second family)"
-    (function (lambda ()
-      (cad-probe--cmd-args (list "_.RECTANG" "0,0" "4,2"))
-      (cad-probe--cmd-args (list "_.-HATCH" "_P" "ANSI35" "1" "0" "_S" (entlast) "" "")))))
-  (cad-probe--cmd-case "-HATCH ANSI38 scale 1 angle 0 a rectangle (dashed cross family)"
-    (function (lambda ()
-      (cad-probe--cmd-args (list "_.RECTANG" "0,0" "4,2"))
-      (cad-probe--cmd-args (list "_.-HATCH" "_P" "ANSI38" "1" "0" "_S" (entlast) "" "")))))
   (cad-probe--cmd-case "-HATCH ANSI31 under MEASUREMENT 0 (imperial patterns)"
     (function (lambda ( / old)
       (setq old (getvar "MEASUREMENT"))
@@ -680,4 +661,5 @@
 
   (setvar "CMDECHO" cmdecho)
   (setvar "OSMODE" osmode)
+  (if trimmode (setvar "TRIMEXTENDMODE" trimmode))
   (princ))

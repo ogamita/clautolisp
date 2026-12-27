@@ -537,5 +537,55 @@ REMAINS (the ticket stays open)
    available again. Its "?"-less selection prompts and deeper prompts too.
 2. Deeper prompts (the options after the first point) on BricsCAD, and
    other BricsCAD locales (needs those installs).
-3. The AutoCAD years 2025..2021 (harvest still running): re-run the
-   extractor with them in --versions, copy to clautolisp/cador/data/.
+3. DONE 2.6.30 (2026-12-21): the harvest of the AutoCAD years 2021..2025
+   had completed (7014..7140 pages per year); the table is regenerated with
+     python3 -I scripts/docscan-extract.py build/docscan \
+       autolisp-spec/documentation/option-keywords.sexp \
+       --versions=2021,2022,2023,2024,2025,2026,2027,25,26,27
+   (re-running the old --versions reproduces the committed table byte for
+   byte). 2021 is now each AutoCAD command's first row (4073 rows), 2022
+   (1410), 2023 (1424), 2024 (16) and 2025 (76) are listed where the
+   keywords change. At the dialect versions (2022, 2026, 2027; BricsCAD
+   25..27) every entry resolves as before except four :DOCUMENTED ones at
+   2022 that the 2022 reference lacks (zh_TW / ja_JP / zh_CN
+   _-COPYTOLAYER "?", pt_BR _-TOOLBAR "Show"): they used to fall back to
+   the first row (2026's) and now take the nearest older one (2021's),
+   per the table's rule.
+
+## Deeper prompts, and AutoCAD's own (2026-12-22, clautolisp 2.6.37)
+
+autolisp-front-end/tests/scenarios/entities/optkw-deeper-prompts-probe.lsp types
+65 beginnings of commands and logs the prompts that follow.
+- BricsCAD V27.1.07 en_US and V27.1.05 fr_FR: 40 commands, 277 pairs, none
+  unpaired (scripts/optkw-deeper-pair.py bricscad).
+- AutoCAD 2022 fr, first prompts (63 commands) and deeper ones: 310 options.
+  Without an English install, each is matched, case and accents apart, with the
+  French keyword Autodesk documents for that command: 96 pairs; the 212 others
+  are listed in the header of autocad-2022-windows-prompts-paired.sexp (most are
+  the same word in both languages, or are not documented).
+Measured entries of the table: 400 -> 642; a measurement of AutoCAD 2022 also holds
+at the later years whose reference writes the option the same way.
+Fixed in scripts/docscan-extract.py: of two options of a command with the same
+local word (PEDIT Decurve / Straighten, "Redresser"), the second replaced the
+first.
+
+REMAINS: an English AutoCAD for the 212; other locales (need those installs).
+
+## The options themselves given to AutoCAD, and COMMAND in the session's language (2026-12-25, clautolisp 2.6.177)
+
+An English AutoCAD is not needed: scripts/optkw-console-pair.py gives each option read off a French prompt twice in
+accoreconsole, by the French word and by the international one after a _, and compares the prompt that follows.
+probes/optkw-autocad-fr-pairs.txt has the pairs (71 prompts), 315 are confirmed. Colours, ByLayer, ByBlock and the object
+snaps are in autocad-2022-console-values-paired.sexp and bricscad-v25-windows-values-paired.sexp.
+
+cador reads them: =(command "_.-LAYER" "CO" "ROUGE" "X" "")= under fr_FR; English words without a _ are refused where the
+prompt was measured. So does the function OSNAP. PROMPTOPTIONTRANSLATEKEYWORDS 0 is obeyed under the BricsCAD dialects.
+
+Known differences
+- BricsCAD wants the accents (DERNIER is refused for DErniere); cador takes the word without them, as AutoCAD.
+- A command of BricsCAD V25 whose prompt was not measured takes the words of V27's; one that has only the words of the
+  documentation takes these in full, and the English ones.
+- -LAYER M is still Make under fr_FR on BricsCAD V25, which refuses it: its prompt shows another word.
+- The word of ELLIPSE's Rotation is not known: the prompt shows rOtation and refuses O.
+
+REMAINS: other locales (need those installs); the prompts of the commands that are not in the pairs.

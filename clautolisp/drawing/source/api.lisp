@@ -107,7 +107,9 @@ does not affect the original."
           (%copy-dictionary-tree (drawing-named-object-dictionary drawing)))
     (setf (drawing-root-dictionary-handle new)
           (drawing-root-dictionary-handle drawing))
-    (setf (drawing-classes new) (copy-tree (drawing-classes drawing)))
+    (setf (drawing-classes new) (copy-tree (drawing-classes drawing))
+          (drawing-properties new) (copy-tree (drawing-properties drawing))
+          (drawing-custom-properties new) (copy-tree (drawing-custom-properties drawing)))
     (maphash (lambda (name header)
                (setf (gethash name (drawing-blocks new)) (copy-tree header)))
              (drawing-blocks drawing))
@@ -315,10 +317,27 @@ is a host-layer concern."
 
 ;;; --- Handle allocation ------------------------------------------
 
-(defun allocate-handle (drawing)
-  "Return the next integer handle for DRAWING and bump its seed."
+(defvar *handle-source* nil
+  "NIL, or a function that gives a handle to what is made, for a command that runs again and makes the
+same things: of the groups of an entity, or NIL for something else, it returns NIL for a new handle,
+or (values INTEGER ENTITY-HANDLE), the second one being the object to use again or NIL.")
+
+(defvar *handle-log* nil
+  "NIL, or a cons whose CDR collects, last one first, (INTEGER . ENTITY-P) for each handle given.")
+
+(defun %note-handle (integer entity-p)
+  (when *handle-log* (push (cons integer entity-p) (cdr *handle-log*)))
+  integer)
+
+(defun %next-handle (drawing)
   (prog1 (drawing-handle-seed drawing)
     (incf (drawing-handle-seed drawing))))
+
+(defun allocate-handle (drawing)
+  "Return the next integer handle for DRAWING and bump its seed."
+  (%note-handle (or (and *handle-source* (values (funcall *handle-source* nil)))
+                    (%next-handle drawing))
+                nil))
 
 ;;; --- Entity mutation --------------------------------------------
 
@@ -331,6 +350,15 @@ is a host-layer concern."
                (and (consp pair)
                     (member (car pair) codes :test #'%group-code=)))
              data))
+
+(defun %strip-own-handle (data &optional object-p)
+  "DATA without its -1 and its 5. The groups 5 among the data of an object -- OBJECT-P, or a SORTENTSTABLE, where they
+are the handles that say the order in which its entities are drawn, or an XRECORD -- are not its handle: they stay."
+  (let ((own (member-if (lambda (pair)
+                          (and (consp pair) (eql 100 (car pair))
+                               (or object-p (member (cdr pair) '("AcDbSortentsTable" "AcDbXrecord") :test #'equalp))))
+                        data)))
+    (append (%strip-codes (ldiff data own) '(-1 5)) (%strip-codes own '(-1)))))
 
 (defun %entity-kind-from-data (data)
   "The kind keyword from the (0 . \"TYPE\") marker in DATA, or signal."
@@ -347,12 +375,17 @@ is a host-layer concern."
 NOTE-DRAWING-MODIFIED records -- a host's chance to refuse it (cador binds it
 to check document locking, D1 §10).")
 
+(defvar *drawing-modification-count* 0
+  "How many changes of the drawings there were: the same value at two times means that nothing
+changed between them.")
+
 (defun note-drawing-modified (drawing &optional (bit 1))
   "Record in DRAWING's DBMOD that its database changed (BIT 1 by default)."
+  (incf *drawing-modification-count*)
   (when *drawing-modification-hook*
     (funcall *drawing-modification-hook* drawing))
   (setf (drawing-dbmod drawing) (logior (drawing-dbmod drawing) bit))
-  (incf (drawing-dbtick drawing))        ; monotonic: changes on EVERY change
+  (incf (drawing-dbtick drawing))       ; monotonic change tick (cadgui port)
   drawing)
 
 (defun add-entity (drawing dxf &key handle block object-p)
@@ -364,12 +397,16 @@ carry a (0 . \"TYPE\") marker. Any caller-supplied -1 / 5 pairs are
 stripped; (5 . hex) is injected. The drawing's seed is kept strictly
 greater than every used handle. OBJECT-P marks an object read from an
 OBJECTS section. Returns the new ENTITY-HANDLE."
-  (let* ((kind (%entity-kind-from-data dxf))
-         (int  (if handle (handle->integer handle) (allocate-handle drawing)))
+  (let* ((kind (%entity-kind-from-data dxf)) (again nil)
+         (int  (cond (handle (handle->integer handle))
+                     (t (multiple-value-bind (integer object) (and *handle-source* (funcall *handle-source* dxf))
+                          (setf again object)
+                          (%note-handle (or integer (%next-handle drawing)) t)))))
          (key  (format nil "~X" int))
-         (data (cons (cons 5 key) (%strip-codes dxf '(-1 5))))
+         (data (cons (cons 5 key) (%strip-own-handle dxf object-p)))
          (entity (make-entity-handle :id key :kind kind :data data :block block
                                      :object-p object-p)))
+    (when again (%assign-entity again entity) (setf entity again))
     (when (>= int (drawing-handle-seed drawing))
       (setf (drawing-handle-seed drawing) (1+ int)))
     (setf (gethash key (drawing-entities drawing)) entity)
@@ -405,28 +442,6 @@ Returns NIL."
                       (push e result)))
                   drawing)
     (nreverse result)))
-
-(defun rename-block (drawing old new)
-  "Rename block definition OLD to NEW: re-key the block header under NEW (rewriting its own
-group-2 name) and re-own every member entity (entity-handle-block OLD -> NEW). Returns NEW on
-success, or NIL when OLD is absent or NEW already names a block (names matched
-case-insensitively via the block table's EQUALP keys). The caller rewrites INSERT references
-to the name; this moves only the definition."
-  (let ((blocks (drawing-blocks drawing)))
-    (let ((header (gethash old blocks)))
-      (when (and header (not (gethash new blocks)))
-        (remhash old blocks)
-        (let ((h (copy-tree header)))
-          (let ((pair (find-if (lambda (p) (and (consp p) (eql (car p) 2))) h)))
-            (when pair (setf (cdr pair) new)))
-          (setf (gethash new blocks) h))
-        (map-entities (lambda (e)
-                        (when (and (entity-handle-block e)
-                                   (string-equal (entity-handle-block e) old))
-                          (setf (entity-handle-block e) new)))
-                      drawing)
-        (note-drawing-modified drawing)
-        new))))
 
 ;;; --- Non-graphical objects (xrecords etc.) ----------------------
 
@@ -488,7 +503,7 @@ ENTITY-HANDLE."
       (let* ((old-data      (entity-handle-data entity))
              (old-xdata     (%xdata-cell old-data))
              (new-xdata     (%xdata-cell dxf))
-             (new-ordinary  (%strip-codes (remove-if #'%xdata-cell-p dxf) '(-1 5)))
+             (new-ordinary  (%strip-own-handle (remove-if #'%xdata-cell-p dxf) (entity-handle-object-p entity)))
              (merged-groups (if new-xdata
                                 (%merge-xdata (and old-xdata (cdr old-xdata))
                                               (cdr new-xdata))
@@ -583,96 +598,6 @@ The record gets its handle (ENSURE-RECORD-HANDLE)."
   "Remove the KIND record named NAME; T iff it was present."
   (let ((tbl (gethash kind (drawing-tables drawing))))
     (and tbl (remhash name tbl))))
-
-;;; --- Drawing merge (DXFIN) --------------------------------------
-
-(defun %merge-record (target kind record)
-  "Add a fresh copy of symbol-table RECORD (of KIND) to TARGET unless TARGET
-already has a record of that kind and name -- an existing record of the target
-wins, as the vendors' DXFIN does. The source handle (5) and owner (330) are
-stripped so TARGET allocates its own and no handle collides. Returns T if a
-record was added."
-  (let ((name (symbol-table-record-name record)))
-    (unless (find-table-record target kind name)
-      (add-table-record target
-                        (make-symbol-table-record
-                         :kind kind :name name
-                         :data (%strip-codes (table-record-dxf record) '(5 330))))
-      t)))
-
-(defun %merge-entity (target entity)
-  "Add a fresh copy of graphical ENTITY to TARGET, preserving its block
-membership by owner name and allocating a fresh handle. The stale owner (330)
-is stripped so TARGET regenerates it from the block owner on write. Returns the
-new ENTITY-HANDLE."
-  (add-entity target
-              (%strip-codes (entity-handle-data entity) '(330))
-              :block (entity-handle-block entity)))
-
-(defun merge-drawing-into (target source)
-  "Merge SOURCE into TARGET the way the vendors' DXFIN merges a file into the
-current drawing. Reconcile the named symbol tables and block definitions by
-NAME: a TARGET record of a given kind and name wins, and a name TARGET lacks is
-added with a fresh handle. Then copy SOURCE's model-space entities -- and the
-entities owned by each newly added block definition -- into TARGET with fresh
-handles, preserving block membership by owner name. Paper-space / layout
-entities, OBJECTS-section objects, and purely handle-based cross-references
-(dictionaries, reactors) are NOT reconciled. Returns the number of graphical
-entities added to TARGET."
-  (check-type target drawing)
-  (check-type source drawing)
-  ;; 1. Reconcile every symbol table; same-named records of the target win.
-  (maphash (lambda (kind tbl)
-             (maphash (lambda (name record)
-                        (declare (ignore name))
-                        (%merge-record target kind record))
-                      tbl))
-           (drawing-tables source))
-  ;; 2. Reconcile block definitions by name; a newly added block brings its
-  ;; owned entities along in step 3.
-  (let ((new-blocks '()))
-    (map-blocks (lambda (name header)
-                  (unless (find-block target name)
-                    (add-block target name (%strip-codes header '(5 330)))
-                    (push name new-blocks)))
-                source)
-    ;; 3. Copy model-space entities plus the entities of each new block.
-    (let ((added 0))
-      (map-entities
-       (lambda (entity)
-         (let ((owner (entity-handle-block entity)))
-           (when (and (not (entity-handle-object-p entity))
-                      (or (null owner)
-                          (string-equal owner "*Model_Space")
-                          (member owner new-blocks :test #'string-equal)))
-             (%merge-entity target entity)
-             (incf added))))
-       source)
-      added)))
-
-(defun block-to-drawing (source block-name)
-  "A new drawing (from the template) whose MODEL SPACE is the entities of
-SOURCE's block BLOCK-NAME -- the block is exploded into model space, as the
-vendors' WBLOCK \"Block\" source does -- with SOURCE's symbol-table records
-copied in so the entities' layer / linetype / style references resolve. The
-block definition itself is not carried. Signals DRAWING-ERROR when SOURCE has
-no block named BLOCK-NAME. This is the drawing the WBLOCK command writes to a
-standalone file."
-  (check-type source drawing)
-  (unless (find-block source block-name)
-    (error 'drawing-error
-           :format-control "no block named ~S to write"
-           :format-arguments (list block-name)))
-  (let ((out (make-drawing-from-template :name block-name)))
-    (maphash (lambda (kind tbl)
-               (maphash (lambda (name record)
-                          (declare (ignore name))
-                          (%merge-record out kind record))
-                        tbl))
-             (drawing-tables source))
-    (dolist (entity (block-entities source block-name) out)
-      (unless (entity-handle-object-p entity)
-        (add-entity out (%strip-codes (entity-handle-data entity) '(330)) :block nil)))))
 
 ;;; --- Header-variable mutation -----------------------------------
 

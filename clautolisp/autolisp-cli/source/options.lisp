@@ -22,8 +22,9 @@
   (cad              nil)              ; A   --cad DENOTATION (alfe backend selection)
   (attach-pid       nil)              ; A   --attach-pid PID: attach to that running CAD
   ;; Dialect + host
-  (dialect          :strict)          ; AC  :strict / :autocad-2026 / :bricscad-v26 / :clautolisp
-  (host             :cador)           ; AC  :cador / :cadtui / :cadgui / :nihil (default :cador)
+  (dialect          :clautolisp)      ; AC  :strict / :autocad-2026 / :bricscad-v26 / :clautolisp
+  (portability-warning-mode nil)      ; AC  --portability-warning-mode: :warn / :error, NIL = the dialect's default
+  (host             :cador)           ; AC  :cador / :cadtui / :nihil (default :cador)
   ;; Encoding
   (load-encoding    nil)              ; AC  = the `source' situation (-Esource); mirrored for downstream
   (io-encoding      nil)              ; AC  = the `terminal' situation (-Eterminal); mirrored for downstream
@@ -69,6 +70,18 @@
                                       ;     (READY), apart from --timeout
   (cad-exit         :quit)            ; A   --cad-exit {quit,kill}: how a CAD alfe
                                       ;     started ends after the run
+  ;; alfe --detached (alfe-detached-mode): free the CAD's GUI for a driver
+  (detached-p       nil)              ; A   --detached
+  (detached-then    nil)              ; A   --then COMMAND: the driver alfe starts
+  (detached-timeout nil)              ; A   --detached-timeout SECS
+  (at-resume        nil)              ; A   --at-resume FORM (repeatable): end
+                                      ;     actions, run once resumed
+  ;; alfe --session WORKDIR --post / --result N: a driver's client of a
+  ;; detached session's protocol
+  (session-dir      nil)              ; A   --session WORKDIR
+  (post-p           nil)              ; A   --post (the -x forms are posted)
+  (result-request   nil)              ; A   --result N
+  (result-wait      nil)              ; A   --wait SECS (with --result)
   (verbosity        :info)            ; AC  :debug / :verbose / :info / :warn
   (help-p           nil)              ; AC
   (version-p        nil)              ; AC
@@ -121,10 +134,6 @@
   (on-error         nil)              ; C   --on-error quit|debug|ignore     → :quit/:debug/:ignore
   (on-interrupt     nil)              ; C   --on-interrupt debug|ignore|quit → :debug/:ignore/:quit
   (on-quit          nil)              ; C   --on-quit debug|quit             → :debug/:quit
-  ;; Portability-warning mode (shared): overrides the active dialect's default
-  ;; (strict => error, every other dialect => warn). Surfaced to the engine as
-  ;; the *AUTOLISP-PORTABILITY-WARNING-MODE* global (section-7 rework, slice 2b).
-  (portability-warning-mode nil)      ; AC  --portability-warning-mode warn|error → :warn/:error
   (user-interface   nil)              ; C   --debugger-ui dumb|ncurses|aldb  → :dumb/:ncurses/:aldb (terminal/tui alias dumb; emacs aliases aldb)
   (aldb-address     nil)              ; C   --aldb-listen [HOST:]PORT — the HOST part (string)
   (aldb-port        nil)              ; C   --aldb-listen [HOST:]PORT — the PORT part (integer or service-name string)
@@ -196,12 +205,6 @@ debug) or of the level itself (warn, info)."
   ;; cadtui = the full textual UI-tree host layered on the cador core (menus,
   ;;          drawings, cad-view, DCL dialogs mirrored into the tree); cador is
   ;;          its degenerate /application/console configuration.
-  ;; cadgui = the GRAPHICAL UI-tree host: the fourth host, the Qt6 peer of
-  ;;          cadtui on the same cador core (release-3.0 CAD epic). It reuses the
-  ;;          cadtui UI tree and renders it with an embedded-ECL Qt6 canvas; the
-  ;;          graphical renderer is being built (phase 2), so today --host cadgui
-  ;;          installs the cadtui tree under the cadgui label. ("cadgui" is the
-  ;;          working name; a marketing name comes later.)
   ;; nihil  = the trivial backend; null/none are deprecated aliases of nihil.
   ;; An alias yields the keyword of the host it stands for, so
   ;; *AUTOLISP-HOST* names the host, never the spelling
@@ -209,21 +212,18 @@ debug) or of the level itself (warn, info)."
   (cond ((string-equal value "cador") :cador)
         ((string-equal value "mock") :cador)
         ((string-equal value "cadtui") :cadtui)
-        ((string-equal value "cadgui") :cadgui)
         ((string-equal value "nihil") :nihil)
         ((string-equal value "null") :nihil)
         ((string-equal value "none") :nihil)
         (t (error 'cli-usage-error
                   :option option
                   :message
-                  (format nil "Unknown --host ~S (expected cador/cadtui/cadgui/nihil; mock=alias of cador, null/none=aliases of nihil; see --list-hosts)" value)))))
+                  (format nil "Unknown --host ~S (expected cador/cadtui/nihil; mock=alias of cador, null/none=aliases of nihil; see --list-hosts)" value)))))
 
 (defparameter *host-descriptions*
   '(("cador"  . "Headless CAD core: the /application/console tree (default).")
     ("cadtui" . "Full textual UI-tree host on the cador core: menus, drawings,")
     (""       . "          CAD view, and DCL dialogs mirrored into an inspectable tree.")
-    ("cadgui" . "Graphical UI-tree host: the Qt6 peer of cadtui on the cador core")
-    (""       . "          (embedded-ECL canvas; renderer WIP -- installs the cadtui tree).")
     ("nihil"  . "Trivial backend: no CAD host at all.")
     (";aliases" . "mock = cador; null, none = nihil."))
   "Host name -> one-line summary, for --list-hosts (spec: cador is a degenerate
@@ -320,15 +320,6 @@ debugger is entered from QUIT before unwinding). The QUIT event cannot be
 ignored (debugger-public-interface-and-on-error.issue Part B)."
   (%parse-event-policy value option '(:quit :debug)))
 
-(defun parse-portability-warning-mode (value option)
-  "The --portability-warning-mode policy: warn (emit a dialect portability
-warning and execute the selected behaviour), error (signal a
-:non-portable-construct error so the divergent construct does not run), or
-disable (turn every portability diagnostic off -- it replaced the retired
-*AUTOLISP-WARN-OUT-OF-DIALECT*). It overrides the active dialect's default
-(strict => error, every other dialect => warn). Section-7 rework."
-  (%parse-event-policy value option '(:warn :error :disable)))
-
 (defun parse-aldb-listen (value option)
   "Parse the --aldb-listen [HOST:]PORT value into (values HOST PORT): a bare
 PORT leaves HOST nil (the 127.0.0.1 default applies downstream); HOST:PORT
@@ -386,6 +377,17 @@ names/aliases, yielding the list of name strings."
                       :message
                       (format nil "~A got no interactor names in ~S" option value)))
              (nreverse names)))))
+
+(defun parse-portability-warning-mode (value option)
+  "The --portability-warning-mode: warn (a construct that is not portable to the
+dialect is reported, and the program goes on) or error (it is reported, then
+signals)."
+  (cond ((string-equal value "warn")  :warn)
+        ((string-equal value "error") :error)
+        (t (error 'cli-usage-error
+                  :option option
+                  :message (format nil "Unknown ~A ~S (expected warn or error)"
+                                   option value)))))
 
 (defun parse-dcl-mode (value option)
   "The --dcl DCL-renderer selection: tui (force the line / command-line form —

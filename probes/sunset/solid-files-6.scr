@@ -1,0 +1,7 @@
+(defun lg (k v / f) (setq f (open okw-result-file "a")) (princ k f) (princ " " f) (prin1 v f) (princ "\n" f) (close f) (princ))
+(defun st (n res / ) (setvar "FACETRES" res) (command "_.STLOUT" (entlast) "" "_N" (strcat "w-" n ".stl")) (command "_.ERASE" (entlast) "") (princ))
+(setvar "CMDECHO" 0)
+(progn (command "_.TORUS" (list 500.0 500.0 200.0) 8.0 2.0) (st "to0" 1.0) (command "_.TORUS" (list 500.0 500.0 200.0) 8.0 1.0) (st "to1" 0.5) (command "_.TORUS" (list 500.0 500.0 200.0) 20.0 2.0) (st "to2" 0.5) (command "_.TORUS" (list 500.0 500.0 200.0) 8.0 4.0) (st "to3" 0.5) (command "_.TORUS" (list 500.0 500.0 200.0) 80.0 20.0) (st "to4" 0.5) (command "_.CONE" (list 500.0 500.0 1.0) 3.0 "_T" 1.0 6.0) (st "fr0" 0.5) (command "_.CONE" (list 500.0 500.0 1.0) 1.0 "_T" 3.0 6.0) (st "fr1" 0.5) (command "_.CONE" (list 500.0 500.0 1.0) 30.0 "_T" 10.0 6.0) (st "fr2" 0.5) (command "_.CYLINDER" "_E" (list 490.0 500.0 1.0) (list 510.0 500.0 1.0) (list 500.0 505.0 1.0) 6.0) (st "el0" 0.5) (command "_.PLINE" (list 130.0 100.0) (list 140.0 100.0) "_A" (list 140.0 120.0) "_L" (list 130.0 120.0) "_C") (command "_.EXTRUDE" (entlast) "" 5.0) (st "ex0" 0.5) (princ))
+(command)
+_.QUIT
+_Y

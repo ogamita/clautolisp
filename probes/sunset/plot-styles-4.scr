@@ -1,0 +1,24 @@
+; plot-styles-4.scr: the policies of colours, the ends and joins of lines, the fill patterns, with m.ctb.
+; The tables are made by plot-styles.py, in the directory of okw-result-file; see there.
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(command "_.ERASE" "_ALL" "")
+(defun lin (c x y l) (entmake (list (cons 0 "LINE") (cons 62 c) (list 10 x y 0.0) (list 11 (+ x l) y 0.0))))
+(defun sol (c x y w h) (entmake (list (cons 0 "SOLID") (cons 62 c) (list 10 x y 0.0) (list 11 (+ x w) y 0.0) (list 12 x (+ y h) 0.0) (list 13 (+ x w) (+ y h) 0.0))))
+(setq i 0)
+(repeat 16 (setq i (1+ i)) (sol i (* i 9.0) 5.0 6.0 4.0))
+(repeat 4 (setq i (1+ i)) (lin i 10.0 (* 6.0 (- i 14)) 30.0))
+(repeat 4 (setq i (1+ i)) (entmake (list (cons 0 "LWPOLYLINE") (cons 100 "AcDbEntity") (cons 62 i) (cons 100 "AcDbPolyline") (cons 90 3) (cons 70 0) (list 10 50.0 (* 6.0 (- i 18))) (list 10 80.0 (* 6.0 (- i 18))) (list 10 60.0 (+ 4.0 (* 6.0 (- i 18)))))))
+(setq i 29)
+(repeat 9 (setq i (1+ i)) (sol i (- (* 40.0 (rem (- i 30) 4)) -10.0) (+ 60.0 (* 40.0 (/ (- i 30) 4))) 30.0 30.0))
+(lin 40 10.0 180.0 150.0) (lin 41 10.0 186.0 150.0) (lin 43 10.0 192.0 150.0)
+(foreach l '(1.0 2.0 5.0 7.0 9.0 11.0 13.0 17.0 23.0 31.0) (lin 42 10.0 (+ 196.0 l) l))
+(sol 44 60.0 200.0 30.0 30.0) (lin 45 10.0 240.0 150.0)
+(entmake (list (cons 0 "CIRCLE") (cons 62 42) (list 10 130.0 215.0 0.0) (cons 40 12.0)))
+(entmake (list (cons 0 "LWPOLYLINE") (cons 100 "AcDbEntity") (cons 62 42) (cons 100 "AcDbPolyline") (cons 90 3) (cons 70 0) (list 10 100.0 235.0) (list 10 123.0 235.0) (list 10 123.0 245.0)))
+(progn (command "_.-PLOT" "_Y" "Model" "DWG To PDF.pc3" "ISO full bleed A4 (210.00 x 297.00 MM)" "_M" "_P" "_N" "_W" "0,0" "200,280" "1:1" "0,0" "_Y" (strcat pd "m.ctb") "_Y" "_A" (strcat pd "plot-styles-4.pdf") "_N" "_Y") (say (strcat "plot-styles-4 " (vl-prin1-to-string (findfile (strcat pd "plot-styles-4.pdf"))))))
+(command)
+_.QUIT
+_Y

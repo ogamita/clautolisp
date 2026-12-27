@@ -1,0 +1,123 @@
+Section (setq se (vla-addsection dv-ms (dv-p -20.0 0.0) (dv-p 20.0 0.0) (vlax-3d-point '(0.0 0.0 1.0)))) -> object
+Section (dv-groups (entget (vlax-vla-object->ename se))) -> "((90 . 1) (91 . 4) (1 . \"Plan de coupe (1)\") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 -20.0 0.0 0.0) (11 20.0 0.0 0.0) (93 . 0) (360 \"ename of \\\"SECTION_SETTINGS\\\"\"))"
+Section (mapcar 'cdr (vl-remove-if-not '(lambda (dq-g) (member (car dq-g) '(0 100 8))) (entget (vlax-vla-object->ename se)))) -> ("SECTIONOBJECT" "AcDbEntity" "0" "AcDbSection")
+Section (dv-groups (entget (cdr (assoc 360 (entget (vlax-vla-object->ename se)))))) -> "((90 . 2) (91 . 0))"
+Section (vla-get-objectname se) -> "AcDbSection"
+Section (vla-get-name se) -> "Plan de coupe (1)"
+Section (vla-get-state se) -> 1
+Section (vla-get-state2 se) -> 1
+Section (vla-get-color se) -> 256
+Section (vla-get-layer se) -> "0"
+Section (vla-get-linetype se) -> "ByLayer"
+Section (vla-get-lineweight se) -> -1
+Section (vla-get-topheight se) -> 5.0
+Section (vla-get-bottomheight se) -> 5.0
+Section (vla-get-elevation se) -> 0.0
+Section (vla-get-indicatorfillcolor se) -> object
+Section (vla-get-indicatortransparency se) -> 70
+Section (vla-get-livesectionenabled se) -> :vlax-false
+Section (vla-get-normal se) -> (0.0 1.0 0.0)
+Section (vla-get-numvertices se) -> 2
+Section (vla-get-sectionplaneoffset se) -> 0.0
+Section (vla-get-slicedepth se) -> 0.0
+Section (vla-get-verticaldirection se) -> (0.0 0.0 1.0)
+Section (vla-get-viewingdirection se) -> (0.0 1.0 0.0)
+Section (vla-get-vertices se) -> (-20.0 0.0 0.0 20.0 0.0 0.0)
+Section (vla-get-visible se) -> :vlax-true
+Section (vla-get-settings se) -> object
+Section (vla-get-coordinate se 0) -> (-20.0 0.0 0.0)
+Section (progn (vla-getboundingbox se 'dv-a 'dv-b) (list (dv-text dv-a) (dv-text dv-b))) -> ("(-20.0 0.0 0.0)" "(20.0 0.0 0.0)")
+Section (vla-put-name se "Cut") -> nil
+Section   | "(NEW ((1 . \"Cut\")) GONE ((1 . \"Plan de coupe (1)\")))"
+Section (vla-get-name se) -> "Cut"
+Section (vla-put-topheight se 12.0) -> nil
+Section   | "(NEW ((40 . 12.0)) GONE ((40 . 5.0)))"
+Section (vla-get-topheight se) -> 12.0
+Section (vla-put-bottomheight se -3.0) -> error: Erreur Automation Entrée incorrecte
+Section   | "(NEW nil GONE nil)"
+Section (vla-get-bottomheight se) -> 5.0
+Section (vla-put-elevation se 2.0) -> nil
+Section   | "(NEW ((11 -20.0 0.0 2.0) (11 20.0 0.0 2.0)) GONE ((11 -20.0 0.0 0.0) (11 20.0 0.0 0.0)))"
+Section (vla-get-elevation se) -> 2.0
+Section (vla-put-indicatortransparency se 40) -> nil
+Section   | "(NEW ((70 . 40)) GONE ((70 . 70)))"
+Section (vla-get-indicatortransparency se) -> 40
+Section (vla-put-indicatortransparency se 200) -> error: Erreur Automation Entrée incorrecte
+Section   | "(NEW nil GONE nil)"
+Section (vla-get-indicatortransparency se) -> 40
+Section (vla-put-livesectionenabled se :vlax-true) -> nil
+Section   | "(NEW ((91 . 5)) GONE ((91 . 4)))"
+Section (vla-get-livesectionenabled se) -> :vlax-true
+Section (vla-put-livesectionenabled se :vlax-false) -> nil
+Section   | "(NEW ((91 . 4)) GONE ((91 . 5)))"
+Section (vla-get-livesectionenabled se) -> :vlax-false
+Section (vla-put-state se acSectionStateBoundary) -> nil
+Section   | "(NEW ((90 . 2) (93 . 2) (12 20.0 40.0 2.0) (12 -20.0 40.0 2.0)) GONE ((90 . 1) (93 . 0)))"
+Section (vla-get-state se) -> 2
+Section (vla-put-state se acSectionStateVolume) -> nil
+Section   | "(NEW ((90 . 4)) GONE ((90 . 2)))"
+Section (vla-get-state se) -> 4
+Section (vla-put-state se acSectionStatePlane) -> nil
+Section   | "(NEW ((90 . 1)) GONE ((90 . 4)))"
+Section (vla-get-state se) -> 1
+Section (vla-put-viewingdirection se (vlax-3d-point '(0.0 -1.0 0.0))) -> nil
+Section   | "(NEW ((91 . 0)) GONE ((91 . 4)))"
+Section (vla-get-viewingdirection se) -> (0.0 -1.0 0.0)
+Section (vla-put-verticaldirection se (vlax-3d-point '(0.0 1.0 1.0))) -> nil
+Section   | "(NEW ((10 0.0 0.707107 0.707107)) GONE ((10 0.0 0.0 1.0)))"
+Section (vla-get-verticaldirection se) -> (0.0 0.707107 0.707107)
+Section (vla-put-state se 9) -> nil
+Section   | "(NEW ((90 . 9)) GONE ((90 . 1)))"
+Section (vla-get-state se) -> 9
+Section (vla-put-topheight se -20.0) -> error: Erreur Automation Entrée incorrecte
+Section   | "(NEW nil GONE nil)"
+Section (vla-get-topheight se) -> 12.0
+Section (vla-hittest se (dv-p 5.0 0.0) 'dv-a 'dv-b 'dv-c1 'dv-d) -> nil
+Section (vla-createjog se (dv-p 5.0 0.0)) -> error: Erreur Automation Entrée incorrecte
+Section   | "(NEW nil GONE nil)"
+Section (list (vla-get-numvertices se) (dv-text (vla-get-vertices se))) -> (2 "(-20.0 0.0 2.0 20.0 0.0 2.0)")
+Section (vla-addvertex se 1 (dv-p -5.0 3.0)) -> nil
+Section   | "(NEW ((92 . 3) (11 -5.0 3.0 0.0)) GONE ((92 . 2)))"
+Section (list (vla-get-numvertices se) (dv-text (vla-get-vertices se))) -> (3 "(-20.0 0.0 2.0 -5.0 3.0 0.0 20.0 0.0 2.0)")
+Section (vla-put-coordinate se 0 (dv-p -30.0 0.0)) -> nil
+Section   | "(NEW ((11 -30.0 0.0 0.0) (11 -15.0 3.0 -2.0) (11 10.0 0.0 0.0) (12 10.0 40.0 0.0) (12 -30.0 40.0 0.0)) GONE ((11 -20.0 0.0 2.0) (11 -5.0 3.0 0.0) (11 20.0 0.0 2.0) (12 20.0 40.0 2.0) (12 -20.0 40.0 2.0)))"
+Section (setq s2 (vla-addsection dv-ms (dv-p -20.0 1.0) (dv-p 20.0 1.0) (vlax-3d-point '(0.0 0.0 1.0)))) -> object
+Section (vla-get-name s2) -> "Plan de coupe (1)"
+Section (progn (setq dv-a nil dv-b nil dv-c1 nil dv-d nil dv-r nil) (vla-generatesectiongeometry s2 bo 'dv-a 'dv-b 'dv-c1 'dv-d 'dv-r) (list (dv-text dv-a) (dv-text dv-b) (dv-text dv-c1) (dv-text dv-d) (dv-text dv-r))) -> ("(#<VLA-OBJECT IAcadLine 000001c0836e3e38> #<VLA-OBJECT IAcadLine 000001c0836e3fb8> #<VLA-OBJECT IAcadLine 000001c0836e5038> #<VLA-OBJECT IAcadLine 000001c0836e3478>)" "(#<VLA-OBJECT IAcadHatch 000001c0836e42b8>)" "(#<VLA-OBJECT IAcadLine 000001c0836e41f8> #<VLA-OBJECT IAcadLine 000001c0836e4eb8> #<VLA-OBJECT IAcadLine 000001c0836e27b8> #<VLA-OBJECT IAcadLine 000001c0836e33b8>)" "array that has no list, -1" "array that has no list, -1")
+Section (dv-new (vlax-vla-object->ename s2)) -> " LINE LINE LINE LINE HATCH LINE LINE LINE LINE"
+Manager (setq sm (vla-get-sectionmanager dv-doc)) -> object
+Manager (vla-get-count sm) -> 2
+Manager (vla-get-objectname sm) -> "AcDbSectionManager"
+Manager (vla-item sm 0) -> object
+Manager (vla-get-name (vla-item sm 0)) -> "Cut"
+Manager (vla-getlivesection sm) -> error: Erreur Automation. Aucune description n'a été entrée.
+Manager (vla-getuniquesectionname sm "Cut") -> "Cut (2)"
+Manager (vla-getuniquesectionname sm "Other") -> "Other"
+Manager (progn (vla-put-livesectionenabled s2 :vlax-true) (vla-get-name (vla-getlivesection sm))) -> "Plan de coupe (1)"
+Manager (progn (vla-put-livesectionenabled s2 :vlax-false) (vla-getlivesection sm)) -> error: Erreur Automation. Aucune description n'a été entrée.
+Settings (setq st (vla-get-settings se)) -> object
+Settings (list (vla-get-currentsectiontype st)) -> (2)
+Settings (vla-put-currentsectiontype st acSectionType2dSection) -> nil
+Settings (vla-get-currentsectiontype st) -> 2
+Settings (setq ty (vla-getsectiontypesettings st acSectionTypeLiveSection)) -> object
+Settings (vla-get-sourceobjects ty) -> error: Erreur Automation Entrée incorrecte
+Settings (vla-get-destinationblock ty) -> variant 0 
+Settings (vla-get-destinationfile ty) -> ""
+Settings (vla-get-generationoptions ty) -> 17
+Settings (vla-get-intersectionfillvisible ty) -> :vlax-true
+Settings (vla-get-intersectionfillhatchpatternname ty) -> "SOLID"
+Settings (vla-get-intersectionfillhatchangle ty) -> 0.0
+Settings (vla-get-intersectionfillhatchscale ty) -> 1.0
+Settings (vla-get-intersectionfillfacetransparency ty) -> 0
+Settings (vla-get-intersectionboundaryvisible ty) -> :vlax-false
+Settings (vla-get-backgroundlinesvisible ty) -> :vlax-false
+Settings (vla-get-foregroundlinesvisible ty) -> :vlax-false
+Settings (vla-get-curvetangencylinesvisible ty) -> :vlax-false
+Settings (vla-get-intersectionboundarylayer ty) -> ""
+Settings (vla-get-intersectionboundarylinetype ty) -> "Continuous"
+Settings (vla-get-backgroundlineslayer ty) -> ""
+Section (vla-erase s2) -> nil
+Manager (vla-get-count sm) -> 1
+Section (vla-addsection dv-ms (dv-p 1.0 1.0) (dv-p 1.0 1.0) (vlax-3d-point '(0.0 0.0 1.0))) -> error: Erreur Automation Entrée incorrecte
+Section (vla-addsection dv-ms (dv-p 1.0 1.0) (dv-p 5.0 1.0) (vlax-3d-point '(1.0 0.0 0.0))) -> error: Erreur Automation Entrée incorrecte
+end

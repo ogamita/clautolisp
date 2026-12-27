@@ -49,6 +49,7 @@ implementations, not here.")
    ;; input contexts and readers
    #:input-context #:make-input-context #:input-context-p
    #:input-context-stream
+   #:*input-wait-function*
    #:read-line-from-input-context #:read-sexp-from-input-context
    #:unread-line-from-input-context
    #:comma-command-read #:command-read

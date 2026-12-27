@@ -431,7 +431,7 @@ block, so a nested open-coded call binds and returns from its own."
          (block-name '%open-coded)
          (variables (subseq '(%open-coded-arg-1 %open-coded-arg-2 %open-coded-arg-3)
                             0 (length arguments))))
-    `(let ((,function-var (resolve-autolisp-function-designator
+    `(let ((,function-var (resolve-call-operator-function
                            ',(first form) ,context-var))
            ,@(mapcar (lambda (variable argument)
                        (list variable (transpile-form argument context-var)))
@@ -530,9 +530,9 @@ Never fails: an unhandled form becomes an interpreter call on itself."
 
          ((string= name "SETQ")
           ;; Pairs, left to right, yielding the LAST value assigned.
-          ;; An odd argument count is the interpreter's error to signal,
+          ;; No or an odd argument count is the interpreter's error to signal,
           ;; not ours -- fall back rather than invent a second diagnostic.
-          (if (oddp (length arguments))
+          (if (or (null arguments) (oddp (length arguments)))
               (%fallback form context-var)
               `(let ((%value nil))
                  (declare (ignorable %value))
@@ -644,30 +644,32 @@ Never fails: an unhandled form becomes an interpreter call on itself."
                        (typep (first arguments) 'autolisp-symbol)))
              (%fallback form context-var))
             ((cddr arguments)
-             `(let ((%foreach-result nil))
+             ;; The list form is evaluated outside the loop's frame, as the
+             ;; interpreter does.
+             `(let* ((%foreach-sequence
+                      ,(transpile-form (second arguments) context-var))
+                     (%foreach-result (foreach-initial-result %foreach-sequence)))
                 (unwind-protect
                      (progn
                        (push-dynamic-frame ,context-var)
-                       (dolist (%foreach-element
-                                (check-foreach-sequence
-                                 ,(transpile-form (second arguments) context-var))
-                                %foreach-result)
+                       (do-foreach-elements (%foreach-element %foreach-sequence)
                          (bind-foreach-variable ',(first arguments)
                                                 %foreach-element
                                                 ,context-var)
                          (setf %foreach-result
                                ,(transpile-body (cddr arguments) context-var))))
-                  (pop-dynamic-frame ,context-var))))
+                  (pop-dynamic-frame ,context-var))
+                %foreach-result))
             (t
              ;; No body: run the loop for its (discarded) bindings, then
              ;; return the dialect-resolved body-less value.
              `(let ((%foreach-sequence
-                     (check-foreach-sequence
-                      ,(transpile-form (second arguments) context-var))))
+                     ,(transpile-form (second arguments) context-var)))
+                (foreach-initial-result %foreach-sequence)
                 (unwind-protect
                      (progn
                        (push-dynamic-frame ,context-var)
-                       (dolist (%foreach-element %foreach-sequence)
+                       (do-foreach-elements (%foreach-element %foreach-sequence)
                          (bind-foreach-variable ',(first arguments)
                                                 %foreach-element
                                                 ,context-var)))
@@ -710,7 +712,7 @@ Never fails: an unhandled form becomes an interpreter call on itself."
                   `(progn
                      ;; after the shape checks, before any init runs --
                      ;; the interpreter's order, kept
-                     (emit-bricscad-undocumented-warning "LET" ',binding-list)
+                     (check-let-available ',binding-list)
                      (let ((%let-values
                              (list ,@(mapcar (lambda (b)
                                                (transpile-form (second b) context-var))
@@ -975,14 +977,14 @@ Never fails: an unhandled form becomes an interpreter call on itself."
                             collect (intern (format nil "%LEXICAL-ARG-~D" i)
                                             :clautolisp.autolisp-compiler))))
                 `(let ((%lexical-function
-                         (resolve-autolisp-function-designator ',(first form) ,context-var))
+                         (resolve-call-operator-function ',(first form) ,context-var))
                        ,@(mapcar (lambda (variable argument)
                                    (list variable (transpile-form argument context-var)))
                                  argument-vars arguments))
                    ,(%lexical-guarded-call (first form) '%lexical-function
                                            context-var argument-vars)))
               `(call-autolisp-function-in-context
-                (resolve-autolisp-function-designator ',(first form) ,context-var)
+                (resolve-call-operator-function ',(first form) ,context-var)
                 ,context-var
                 ,@(mapcar (lambda (argument) (transpile-form argument context-var))
                           arguments)))))))))

@@ -37,7 +37,6 @@ probe-vl-catch-all-apply.lsp  cad-probe-run-vl-catch-all-apply-probes
 probe-error-function.lsp      cad-probe-run-error-function-probes
 probe-foreach-scope.lsp       cad-probe-run-foreach-scope-probes
 probe-vlax-for-scope.lsp      cad-probe-run-vlax-for-scope-probes
-probe-activex-reactors.lsp    cad-probe-run-activex-reactors-probes
 probe-block-walk.lsp          cad-probe-run-block-walk-probes
 probe-xdata.lsp               cad-probe-run-xdata-probes
 probe-entget-pointers.lsp     cad-probe-run-entget-pointer-probes
@@ -69,43 +68,6 @@ probe-load-encoding.lsp       cad-probe-run-load-encoding-probes
 # ARXUNLOAD of a loaded module is tried (ONFAILURE only, reloaded at once):
 # after every suite that needs the session's modules, before the end.
 probe-arx-vba.lsp             cad-probe-run-arx-vba-probes
-probe-express-tools.lsp       cad-probe-run-express-tools-probes
-# Creates a circle and dimensions it (DIMRADIUS/DIMDIAMETER) to read the
-# vendor-composed radial text from the dimension's anonymous block -- settles
-# where DIMPOST sits relative to the automatic R / diameter prefix.
-probe-dimpost-radial.lsp      cad-probe-run-dimpost-radial-probes
-# DIMARC arc-length dimension: the DIMARCSYM arc-length symbol glyph + placement.
-probe-dimarc.lsp              cad-probe-run-dimarc-probes
-# Dimension definition points per type (entget groups 10/13/14/15/16/50/52) +
-# the angular DIMCONTINUE/DIMBASELINE continued segment.
-probe-dimdefpoints.lsp        cad-probe-run-dimdefpoints-probes
-# DIMTEDIT's effect on a dimension's entget (group 11 text midpoint, group-70
-# user-placed-text flag bit 128, which group / unit holds the Angle text rotation).
-probe-dimtedit.lsp            cad-probe-run-dimtedit-probes
-# DIMEDIT's effect on a dimension's entget (New -> group 1 override; Rotate -> text
-# rotation group / unit; Oblique -> group 52 obliquing angle value / unit).
-probe-dimedit.lsp             cad-probe-run-dimedit-probes
-# DIMSPACE's effect on a stack of parallel linear dimensions: the group-10 Y
-# (dimension-line offset) of each after value / 0 / Auto spacing.
-probe-dimspace.lsp            cad-probe-run-dimspace-probes
-# DIMJOGLINE: diff a linear dimension's entget + block member count across a jog
-# Add, to learn how the "not to scale" jog is stored.
-probe-dimjogline.lsp          cad-probe-run-dimjogline-probes
-# DIMEDIT Oblique: group 52 + the slanted extension-line geometry.
-probe-dimoblique.lsp          cad-probe-run-dimoblique-probes
-# DIMBREAK: entget diff + the gap a break cuts into the dimension's LINE members.
-probe-dimbreak.lsp            cad-probe-run-dimbreak-probes
-# DIMINSPECT: whether the inspection-frame dialog command runs headless at all.
-probe-diminspect.lsp          cad-probe-run-diminspect-probes
-# QDIM Continuous: how a selection set becomes a chain of continuous dimensions.
-probe-qdim.lsp                cad-probe-run-qdim-probes
-# DIM: the general dimensioning command's per-object sub-keyword flow (line
-# orientation; circle / arc Radius / Diameter / Jogged / arc Length).
-probe-dim.lsp                 cad-probe-run-dim-probes
-# DIMOVERRIDE auto-capture: does drawing a dimension whose DIM* vars differ from
-# its current saved style record the diff as ACAD DSTYLE XData, and with what
-# structure? Settles the premise of clautolisp 2.5.272 (deferred-dimstyle-command).
-probe-dimoverride-capture.lsp cad-probe-run-dimoverride-capture-probes
 # Drives real commands (LINE/CIRCLE/...) to capture LASTPROMPT; keep near the
 # end, before the documents suite.
 probe-command-prompts.lsp     cad-probe-run-command-prompts-probes
@@ -118,7 +80,6 @@ probe-error-handler-cancel.script-lines -                       quarantine
 # QUARANTINED -- run alone and split, never as part of a normal run:
 #     PROBE_SUITES=load-refusal PROBE_SPLIT_SUITES=load-refusal
 probe-load-refusal.lsp        cad-probe-run-load-refusal-probes    quarantine
-probe-div-zero.lsp            cad-probe-run-div-zero-probes        quarantine
 
 # QUARANTINED -- it SETS the CAD's LISPSYS (persisted): only through
 # scripts/run-lispsys1-probe.sh, which sets it back to 0.

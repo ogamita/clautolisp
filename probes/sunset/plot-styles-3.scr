@@ -1,0 +1,12 @@
+; plot-styles-3.scr: the 255 colours on paper, with no table.
+; The tables are made by plot-styles.py, in the directory of okw-result-file; see there.
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(command "_.ERASE" "_ALL" "")
+(setq i 0)
+(repeat 255 (setq i (1+ i) x (* 10.0 (rem i 16)) y (* 10.0 (/ i 16))) (entmake (list (cons 0 "SOLID") (cons 62 i) (list 10 x y 0.0) (list 11 (+ x 8.0) y 0.0) (list 12 x (+ y 8.0) 0.0) (list 13 (+ x 8.0) (+ y 8.0) 0.0))))
+(command "_.-PLOT" "_Y" "Model" "DWG To PDF.pc3" "ISO full bleed A4 (210.00 x 297.00 MM)" "_M" "_P" "_N" "_W" "0,0" "200,280" "1:1" "0,0" "_Y" "." "_Y" "_A" (strcat pd "plot-styles-3.pdf") "_N" "_Y")
+(command)
+_.QUIT
+_Y

@@ -1,0 +1,7 @@
+("print" "#<VLR-Command-Reactor>")
+("princ" "#<VLR-Command-Reactor>")
+("type" VLR-Command-Reactor)
+("callbacks-2-args" ((:VLR-commandWillStart ("LINE") VLR-Command-Reactor) (:VLR-commandEnded ("LINE") VLR-Command-Reactor)))
+("current-outside" nil)
+("callback-3-args" nil)
+("DONE" T)

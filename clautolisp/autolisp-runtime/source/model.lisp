@@ -217,6 +217,9 @@ clautolisp-secureload-trust-model spec.")
   ;; the running form finishes in the document it started in
   ;; (deferred-document-lifecycle-command-semantics, option A).
   (pending-document-key nil)
+  ;; Text SendCommand typed on the command line, not run yet: it runs at the next
+  ;; top level (RUN-COMMAND-LINE-INPUT).
+  (command-line-input "" :type string)
   ;; The symbols bound in the startup document before any user code ran --
   ;; builtins, T / PI / PAUSE, :VLAX-TRUE, the CLI-transmitted variables:
   ;; what every document's namespace starts with (each AutoCAD drawing has
@@ -264,28 +267,12 @@ clautolisp-secureload-trust-model spec.")
   ;; couldn't see the CLI's encoding because it ran far below the
   ;; CLI layer).
   (default-source-encoding nil)
-  ;; Dialect portability warnings (autolisp-spec ch.25): the per-run
-  ;; once-per-occurrence dedup table. Keyed by the *source occurrence*
-  ;; (the lambda-list cons of a defun/lambda, i.e. object identity),
-  ;; NOT by construct class -- so `foo' and `bar' each warn on their own
-  ;; first evaluation, a loop around one `foo' warns only once, and a
-  ;; guarded/never-evaluated occurrence never warns. A fresh table is
-  ;; consed per session, so a new run (fresh process / fresh
-  ;; make-runtime-session) starts with a clean slate. See
-  ;; emit-lambda-list-extension-warning.
-  (portability-warnings-seen (make-hash-table :test #'eq))
-  ;; section-7 slice 2c: the general once-per-source-form-per-launch dedup
-  ;; table for every portability diagnostic whose key is a VALUE rather than a
-  ;; live source-object identity -- the preferred (file,line) source location
-  ;; when one is tracked, else the emitter's distinguishing value (operator
-  ;; name, `..'-path, encoding tuple, ...) or NIL for a once-per-launch notice.
-  ;; Keyed EQUAL (the keys are lists), consed per session like
-  ;; PORTABILITY-WARNINGS-SEEN above, so a fresh make-runtime-session starts
-  ;; clean -- dedup is per LAUNCH, not per process (it replaced the former
-  ;; process-global flags and tables that never reset). Both tables are read
-  ;; through %portability-warning-form-seen-p. (Was dotdot-path-warnings-seen,
-  ;; which already served every value-keyed notice under prefixed keys.)
-  (portability-warnings-by-key (make-hash-table :test #'equal))
+  ;; Dialect warnings (autolisp-spec ch.25): the (CALLER FUNCTION TAG)
+  ;; triples already reported in this session; see REPORT-DIALECT-WARNING.
+  (dialect-warnings-seen (make-hash-table :test #'equal))
+  ;; --portability-warning-mode: :WARN, :ERROR, or NIL for the dialect's own
+  ;; default (:ERROR under strict, :WARN elsewhere).
+  (portability-warning-mode nil)
   ;; cador-2 slice 2a: the cooperative single-runner scheduler, or NIL. A
   ;; single-document session leaves this NIL and behaves exactly as before;
   ;; a multi-document session (cador-2) installs a DOCUMENT-SCHEDULER holding
@@ -331,7 +318,9 @@ clautolisp-secureload-trust-model spec.")
   document)
 
 (defstruct autolisp-pickset
-  value)
+  value
+  ;; what VL-SUBENT-SSADD put in: ((TYPE INDEX ENAME) ...)
+  (subentities '()))
 
 (defstruct autolisp-subr
   (name "" :type string)

@@ -1,0 +1,32 @@
+;;;; probe-annotative-objects-file-2.lsp -- BricsCAD: as probe-annotative-objects-file.lsp, for the other dimensions and
+;;;; a leader; then it opens ao-ours.dxf, the same drawing made by clautolisp, when that is beside the results.
+(vl-load-com)
+(close (open okw-result-file "w"))
+(defun ao-out (s / o) (setq o (open okw-result-file "a")) (write-line s o) (close o))
+(defun ao-try (n f / r) (setq r (vl-catch-all-apply f)) (ao-out (strcat n " => " (if (vl-catch-all-error-p r) (strcat "ERR " (vl-catch-all-error-message r)) (vl-prin1-to-string r)))))
+(setvar "CMDECHO" 0)
+(ao-out (getvar "ACADVER"))
+(if (not (member "1:2" (vl-annotative-scalelist))) (vl-annotative-addscale "1:2" 1 2))
+(setq ao-osm (getvar "OSMODE")) (setvar "OSMODE" 0)
+(command "_.LINE" '(0.0 0.0) '(10.0 0.0) "") (setq ao-l1 (entlast)) (command "_.LINE" '(0.0 0.0) '(0.0 10.0) "") (setq ao-l2 (entlast))
+(command "_.CIRCLE" '(25.0 5.0) 3.0) (setq ao-ci (entlast)) (command "_.ARC" "_C" '(45.0 5.0) '(49.0 5.0) '(45.0 9.0)) (setq ao-ar (entlast))
+(setq ao-l (list
+ (progn (command "_.DIMANGULAR" (list ao-l1 '(6.0 0.0 0.0)) (list ao-l2 '(0.0 6.0 0.0)) '(5.0 5.0)) (entlast))
+ (progn (command "_.DIMORDINATE" '(3.0 2.0) "_X" '(3.0 8.0)) (entlast))
+ (progn (command "_.DIMDIAMETER" (list ao-ci '(28.0 5.0 0.0)) '(32.0 9.0)) (entlast))
+ (progn (command "_.DIMJOGGED" (list ao-ci '(28.0 5.0 0.0)) '(22.0 2.0) '(32.0 9.0) '(30.0 7.0)) (entlast))
+ (progn (command "_.DIMARC" (list ao-ar '(47.828 7.828 0.0)) '(50.0 10.0)) (entlast))
+ (entmakex '((0 . "LEADER") (100 . "AcDbEntity") (100 . "AcDbLeader") (3 . "Standard") (71 . 1) (72 . 0) (73 . 3) (74 . 0) (75 . 0) (76 . 3) (10 61.0 1.0 0.0) (10 63.0 4.0 0.0) (10 66.0 4.0 0.0)))))
+(setvar "OSMODE" ao-osm)
+(foreach e ao-l (ao-try (cdr (assoc 0 (entget e))) (function (lambda () (list (vl-annotative-set e "1:2") (vl-annotative-getscales e))))))
+(setq ao-doc (vla-get-activedocument (vlax-get-acad-object)))
+(ao-try "dxf" (function (lambda () (vla-saveas ao-doc (strcat (vl-filename-directory okw-result-file) "/annotative-objects-2.dxf") 65))))
+(setq ao-docs (vla-get-documents (vlax-get-acad-object)) ao-f (strcat (vl-filename-directory okw-result-file) "/ao-ours.dxf") ao-d nil)
+(if (findfile ao-f) (progn
+  (ao-try "open the file of clautolisp" (function (lambda () (setq ao-d (vla-open ao-docs ao-f)) T)))
+  (if ao-d (progn
+    (vlax-for ao-e (vla-get-modelspace ao-d) (ao-try (vla-get-objectname ao-e) (function (lambda () (vl-annotative-getscales ao-e)))))
+    (ao-try "save" (function (lambda () (vla-saveas ao-d (strcat ao-f "-back.dxf") 65))))
+    (ao-try "close" (function (lambda () (vla-close ao-d :vlax-false))))))))
+(ao-out "END")
+(princ)

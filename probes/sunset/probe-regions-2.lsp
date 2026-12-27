@@ -1,0 +1,80 @@
+;;; probe-regions-2.lsp -- UNION, SUBTRACT, INTERSECT and Boolean of regions, and EXPLODE of them.
+(setq okw-file (open okw-result-file "w"))
+(close okw-file)
+(vl-load-com)
+(setvar "CMDECHO" 0)
+(setvar "OSMODE" 0)
+(defun say (x / f) (setq f (open okw-result-file "a")) (write-line (vl-prin1-to-string x) f) (close f))
+(defun opn () (/= 0 (logand 3 (getvar "CMDACTIVE"))))
+(defun feed (l / n) (setq n 1) (command (car l)) (setq l (cdr l)) (while (and l (opn)) (command (car l)) (setq l (cdr l) n (1+ n))) (say (list 'took n 'open (opn) 'left (length l))) (if (opn) (command)))
+(defun knd (e / d) (if (and e (setq d (entget e))) (cdr (assoc 0 d)) 'gone))
+(defun cln (p) (cond ((atom p) p) ((and (atom (cdr p)) (= 'ENAME (type (cdr p)))) (cons (car p) (knd (cdr p)))) ((= 5 (car p)) (cons 5 "H")) (T p)))
+(defun cir (x y r) (entmakex (list '(0 . "CIRCLE") (list 10 x y 0.0) (cons 40 r))))
+(defun lin (a b) (entmakex (list '(0 . "LINE") (cons 10 a) (cons 11 b))))
+(defun arc (x y r a b) (entmakex (list '(0 . "ARC") (list 10 x y 0.0) (cons 40 r) (cons 50 a) (cons 51 b))))
+(defun plr (cl l) (entmakex (append (list '(0 . "LWPOLYLINE") '(100 . "AcDbEntity") '(100 . "AcDbPolyline") (cons 90 (length l)) (cons 70 cl)) (apply 'append (mapcar (function (lambda (q) (list (list 10 (car q) (cadr q)) (cons 42 (caddr q))))) l)))))
+(command "_.ZOOM" "_W" '(-50.0 -50.0) '(500.0 400.0))
+(defun try (n f / r) (setq r (vl-catch-all-apply f)) (say (list n (cond ((vl-catch-all-error-p r) (list 'err (vl-catch-all-error-message r))) ((= 'VARIANT (type r)) (setq r (vlax-variant-value r)) (if (= 'SAFEARRAY (type r)) (vlax-safearray->list r) r)) ((= 'SAFEARRAY (type r)) (vlax-safearray->list r)) (T r)))))
+;; all of an entity
+(defun full (n e) (if (and e (entget e)) (foreach g (entget e) (say (list n (cln g)))) (say (list n 'gone))))
+;; its numbers
+(defun nums (n e / o)
+  (if (and e (= "REGION" (knd e))) (progn (setq o (vlax-ename->vla-object e))
+    (try (list n 'area) (function (lambda () (vla-get-area o))))
+    (try (list n 'perimeter) (function (lambda () (vla-get-perimeter o))))
+    (try (list n 'centroid) (function (lambda () (vla-get-centroid o))))
+    (try (list n 'inertia) (function (lambda () (vla-get-momentofinertia o))))
+    (try (list n 'product) (function (lambda () (vla-get-productofinertia o))))
+    (try (list n 'moments) (function (lambda () (vla-get-principalmoments o))))
+    (try (list n 'directions) (function (lambda () (vla-get-principaldirections o))))
+    (try (list n 'gyration) (function (lambda () (vla-get-radiiofgyration o))))
+    (try (list n 'normal) (function (lambda () (vla-get-normal o))))
+    (try (list n 'box) (function (lambda () (setq bx-a nil bx-b nil) (vla-getboundingbox o 'bx-a 'bx-b) (append (vlax-safearray->list bx-a) (vlax-safearray->list bx-b))))))
+    (say (list n (if e (knd e) nil)))))
+;; what a command makes
+(defun new (n l / m r) (setq m (entlast)) (feed l) (setq r nil) (while (setq m (entnext m)) (setq r (cons m r))) (say (list n (mapcar 'knd r))) (reverse r))
+(defun reg (e / m) (setq m (entlast)) (command "_.REGION" e "") (setq m (entlast)) (if (= "REGION" (knd m)) m nil))
+(defun rect (x y w h) (plr 1 (list (list x y 0.0) (list (+ x w) y 0.0) (list (+ x w) (+ y h) 0.0) (list x (+ y h) 0.0))))
+(defun area (e) (if (and e (= "REGION" (knd e))) (vla-get-area (vlax-ename->vla-object e)) (if e (knd e) nil)))
+(defun part (e / d) (setq d (if e (entget e))) (cons (cdr (assoc 0 d)) (mapcar (function (lambda (k) (assoc k d))) '(8 62 10 11 40 41 42 50 51 210))))
+;; UNION
+(setq a (reg (rect 0.0 0.0 20.0 20.0)) b (reg (cir 20.0 10.0 5.0)) m (entlast))
+(feed (list "_.UNION" a b "")) (say (list 'union (area a) (area b) (equal m (entlast)))) (if (= "REGION" (knd a)) (progn (full 'union a) (nums 'union a)))
+;; SUBTRACT, a hole
+(setq a (reg (rect 50.0 0.0 20.0 20.0)) b (reg (cir 60.0 10.0 5.0)))
+(feed (list "_.SUBTRACT" a "" b "")) (say (list 'subtract (area a) (area b))) (if (= "REGION" (knd a)) (progn (full 'subtract a) (nums 'subtract a)))
+(setq m (entlast)) (new 'exploded-with-hole (list "_.EXPLODE" a)) (while (setq m (entnext m)) (say (list 'piece (part m))))
+;; INTERSECT
+(setq a (reg (rect 100.0 0.0 20.0 20.0)) b (reg (cir 120.0 10.0 5.0)))
+(feed (list "_.INTERSECT" a b "")) (say (list 'intersect (area a) (area b))) (if (= "REGION" (knd a)) (progn (full 'intersect a) (nums 'intersect a)))
+(setq m (entlast)) (new 'exploded-intersection (list "_.EXPLODE" (if (= "REGION" (knd a)) a b))) (while (setq m (entnext m)) (say (list 'piece (part m))))
+;; apart: a union of two lumps, exploded in two regions
+(setq a (reg (rect 150.0 0.0 10.0 10.0)) b (reg (rect 170.0 0.0 10.0 10.0)))
+(feed (list "_.UNION" a b "")) (say (list 'union-apart (area a) (area b))) (if (= "REGION" (knd a)) (progn (full 'union-apart a) (nums 'union-apart a)))
+(setq m (entlast)) (new 'exploded-apart (list "_.EXPLODE" a)) (while (setq m (entnext m)) (say (list 'piece (knd m) (area m))))
+;; three, and with something else among them
+(setq a (reg (rect 200.0 0.0 10.0 10.0)) b (reg (rect 205.0 0.0 10.0 10.0)) c (reg (rect 212.0 0.0 10.0 10.0)))
+(feed (list "_.UNION" a (lin '(200.0 50.0 0.0) '(210.0 50.0 0.0)) b c "")) (say (list 'union-three (area a) (area b) (area c)))
+(if (= "REGION" (knd a)) (nums 'union-three a))
+(setq m (entlast)) (new 'exploded-three (list "_.EXPLODE" a)) (while (setq m (entnext m)) (say (list 'piece (part m))))
+;; one alone
+(setq a (reg (rect 240.0 0.0 10.0 10.0))) (feed (list "_.UNION" a "")) (say (list 'union-alone (area a)))
+;; the difference in two parts, and the other way
+(setq a (reg (rect 260.0 0.0 30.0 10.0)) b (reg (rect 270.0 -5.0 10.0 20.0)))
+(feed (list "_.SUBTRACT" a "" b "")) (say (list 'cut-in-two (area a) (area b)))
+;; Boolean: 0 union, 1 intersection, 2 subtraction
+(foreach op '(0 1 2)
+  (setq a (reg (rect (+ 300.0 (* 40.0 op)) 0.0 20.0 20.0)) b (reg (cir (+ 320.0 (* 40.0 op)) 10.0 5.0)))
+  (try (list 'boolean op) (function (lambda () (vla-boolean (vlax-ename->vla-object a) op (vlax-ename->vla-object b))))) (say (list 'boolean op (area a) (area b))))
+;; vla-explode, vla-copy, IntersectWith
+(setq a (reg (rect 450.0 0.0 20.0 20.0)))
+(try 'vla-explode (function (lambda () (mapcar 'vla-get-objectname (vlax-safearray->list (vlax-variant-value (vla-explode (vlax-ename->vla-object a))))))))
+(try 'vla-copy (function (lambda () (vla-get-area (vla-copy (vlax-ename->vla-object a))))))
+(try 'intersect-with (function (lambda () (vlax-invoke (vlax-ename->vla-object a) 'IntersectWith (vlax-ename->vla-object (lin '(440.0 10.0 0.0) '(480.0 12.0 0.0))) 0))))
+;; in another plane, and another layer and colour
+(setvar "CECOLOR" "3") (command "_.-LAYER" "_M" "REG" "") (command "_.UCS" "_X" 90.0)
+(setq e (progn (command "_.CIRCLE" '(0.0 100.0 0.0) 10.0) (entlast))) (setvar "CLAYER" "0")
+(setq a (reg e)) (command "_.UCS" "_W") (setvar "CECOLOR" "BYLAYER") (if a (progn (full 'standing a) (nums 'standing a)))
+;; the entity that the region is made from keeps when DELOBJ is 0
+(setq dl (getvar "DELOBJ")) (setvar "DELOBJ" 0) (setq e (cir 0.0 -50.0 5.0)) (setq a (reg e)) (say (list 'kept (knd e) (area a))) (setvar "DELOBJ" dl)
+(say 'end)

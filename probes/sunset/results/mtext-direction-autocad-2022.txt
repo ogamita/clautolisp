@@ -1,0 +1,35 @@
+product AutoCAD 24.1s (LMS Tech)
+world none 50 0 11 (1 0 0) Rotation 0
+world 50 50 0.5 11 (0.87758 0.47943 0) Rotation 0.5
+world 11 50 1.5708 11 (0 1 0) Rotation 1.5708
+world 11 50 50 0.5 11 (0.87758 0.47943 0) Rotation 0.5
+world 50 11 50 1.5708 11 (0 1 0) Rotation 1.5708
+world entmod as it is 50 1.5708 11 (0 1 0) Rotation 1.5708
+world entmod 11 50 1.5708 11 (0 1 0) Rotation 1.5708
+world entmod 50 50 0.25 11 (0.96891 0.2474 0) Rotation 0.25
+world entmod both 50 0.75 11 (0.73169 0.68164 0) Rotation 0.75
+world entmod 11 alone 50 0.75 11 (0.73169 0.68164 0) Rotation 0.75
+world Rotation 1.0 50 1 11 (0.5403 0.84147 0) Rotation 1
+turned none 50 -0.7854 11 (1 0 0) Rotation -0.7854
+turned 50 50 0.5 11 (0.28154 0.95955 0) Rotation 0.5
+turned 11 50 0.7854 11 (0 1 0) Rotation 0.7854
+turned 11 50 50 0.5 11 (0.28154 0.95955 0) Rotation 0.5
+turned 50 11 50 0.7854 11 (0 1 0) Rotation 0.7854
+turned entmod as it is 50 0.7854 11 (0 1 0) Rotation 0.7854
+turned entmod 11 50 0.7854 11 (0 1 0) Rotation 0.7854
+turned entmod 50 50 0.25 11 (0.51018 0.86007 0) Rotation 0.25
+turned entmod both 50 0.75 11 (0.03539 0.99937 0) Rotation 0.75
+turned entmod 11 alone 50 0.75 11 (0.03539 0.99937 0) Rotation 0.75
+turned Rotation 1.0 50 1 11 (-0.21296 0.97706 0) Rotation 1
+tilted none 50 0 11 (1 0 0) Rotation 0
+tilted 50 50 0.5 11 (0.87758 0.47943 0) Rotation 0.5
+tilted 11 50 1.5708 11 (0 1 0) Rotation 1.5708
+tilted 11 50 50 0.5 11 (0.87758 0.47943 0) Rotation 0.5
+tilted 50 11 50 1.5708 11 (0 1 0) Rotation 1.5708
+tilted entmod as it is 50 1.5708 11 (0 1 0) Rotation 1.5708
+tilted entmod 11 50 1.5708 11 (0 1 0) Rotation 1.5708
+tilted entmod 50 50 0.25 11 (0.96891 0.2474 0) Rotation 0.25
+tilted entmod both 50 0.75 11 (0.73169 0.68164 0) Rotation 0.75
+tilted entmod 11 alone 50 0.75 11 (0.73169 0.68164 0) Rotation 0.75
+tilted Rotation 1.0 50 1 11 (0.5403 0.84147 0) Rotation 1
+DONE

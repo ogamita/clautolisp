@@ -419,6 +419,30 @@ When aldb is selected and Emacs is not yet connected, aldo prints the
 =M-x aldb-connect= line to the terminal and waits — you may instead pick
 the TUI or ncurses there.
 
+** The ncurses stack window
+
+Each frame is a line showing the call, ~(NAME ARGUMENT ...)~, and the line of
+source it has reached. The arguments are printed short (3 elements, 2 levels)
+and are the parameters' /current/ values: one that the function has set shows
+its new value. Keys of the window:
+
+| Key                | Action                                                            |
+|--------------------+-------------------------------------------------------------------|
+| =Up= / =Down=      | the previous / next row, locals of the open frames included       |
+| =n= / =p=          | the next / previous frame                                         |
+| =M-n= / =M-p=      | the same, closing the frame you leave and opening the other       |
+| =<= / =>=          | the first / last row                                              |
+| =RET= or =t=       | open or close the frame: show its local variables                 |
+| =e=                | evaluate an expression in the frame                               |
+| =d=                | the same, its value printed in full on several lines              |
+| =i=                | inspect the value of the local under the cursor                   |
+| =v=                | go to the source window, which follows the frame                  |
+
+The debugger's other keys work there too (=c= continue, =a= abort, =s= step ...),
+except =n=: use =s= to step over. A deep recursion shows its first 50 frames
+(the ~stack-frames-max~ setting) and a last line such as =... 950 more frames of
+1000 (RET)=: =RET= on it shows the next ones.
+
 ** ncurses windows and interactor instances
 
 The four panes are only the ncurses debugger's /default/ layout. Every
@@ -521,6 +545,12 @@ that runs from a sub-expression out to the file system:
 Browsing never changes what executes; ~print~, ~setq~ and friends always
 act in the current frame.
 
+To *evaluate* the selected form, ~eval~ (=e=) prints its value after
+=NAV>= — at a stop in the stopped frame, as ~print~ evaluates; browsing
+without a stop, at the toplevel — and =e FORM= evaluates FORM instead. An
+error is reported (=NAV> eval error: …=) and the navigator stays. The
+sedit editor's =e= does the same for its selection.
+
 To *edit* the selected form, ~edit~ (also spelled ~sedit~) opens the sedit
 structural editor on it, at a =SEDIT>= prompt, returning to the navigator
 on quit; the other §1.3 editing words (~insert~, ~replace~, ~wrap~, …) open
@@ -566,6 +596,7 @@ The complete set of aldo settings, with their types:
 | ~directory-listing~              | =long= \vert{} =column= \vert{} =short=                           |
 | ~directory-window~               | integer — context lines around the selection                      |
 | ~navigation-history-max~         | integer (1000) — how many previous browse stacks the navigation history keeps; the oldest are dropped past this |
+| ~stack-frames-max~               | integer (50) — how many frames the ncurses stack window shows at first, and adds each time you ask for more |
 | ~sedit-on-quit~                  | =auto-save= \vert{} =do-not-save= \vert{} =ask=                   |
 | ~break-on-caught~                | boolean                                                           |
 | ~atom-poll-points~               | boolean (off) — give every evaluated atom (a variable reference or a literal) its own poll point, so the debugger can stop before =a= is read in =(+ a b)=; applies to functions instrumented from then on. Off by default because stepping then stops on every variable and the poll points renumber |
@@ -877,7 +908,9 @@ parser.
 ** Dialect selection
 The dialect descriptor controls reader strictness, host-specific
 permissive parsing, and the runtime knobs documented in
-~autolisp-spec~. The default is the conservative ~strict~ profile.
+~autolisp-spec~. The default is ~clautolisp~: both vendors' common
+language and clautolisp's own extensions, with a warning for what the
+vendors do not share. (Until 2.6.80 the default was ~strict~.)
 
 - ~--dialect NAME~       :: Select the named dialect. NAME is one of
                             ~strict~, ~autocad-2026~, ~bricscad-v26~,
@@ -893,31 +926,25 @@ permissive parsing, and the runtime knobs documented in
                             multiple vendors. The runtime still
                             honours each form; only the diagnostic
                             is suppressed.
-- ~--portability-warning-mode M~ :: Override the active dialect's
-                            portability-warning mode: ~warn~ (emit the
-                            dialect portability warning and run the
-                            selected behaviour), ~error~ (signal a
-                            ~:non-portable-construct~ error so the
-                            divergent construct does not run), or ~disable~
-                            (turn the portability diagnostics off
-                            entirely). ~--strict~ defaults to ~error~,
-                            every other dialect to ~warn~; this option
-                            overrides either. Also
-                            ~$AUTOLISP_PORTABILITY_WARNING_MODE~ (and the
-                            program override ~$CLAUTOLISP_PORTABILITY_WARNING_MODE~).
-                            Surfaced as ~*AUTOLISP-PORTABILITY-WARNING-MODE*~,
-                            which a running program may rebind -- to
-                            ~disable~, or to a bound ~nil~ which means
-                            ~disable~ too; it replaces the retired
-                            ~*AUTOLISP-WARN-OUT-OF-DIALECT*~. See /Turning
-                            them into errors/.
 
 The ~clautolisp~ dialect includes `clautolisp extensions`
 (eg. variadic functions).
 
-Whatever the dialect selected, all the operators are available. Only
-those that are not specifically inside the set defined by the dialect
-produce warnings when compiled and when used.
+Under every dialect but ~strict~, all the operators are available; those
+that are not inside the set defined by the dialect produce warnings when
+used. Under ~strict~ the operators only one vendor provides are absent:
+~(type vle-nth0)~ is ~nil~, and calling one is an undefined-function error,
+so that a program testing for an operator takes its portable branch.
+~--portability-warning-mode~ (below) changes that.
+
+- ~--portability-warning-mode warn|error~ :: What becomes of a construct
+  that is not portable to the dialect: ~warn~ prints a line and goes on,
+  ~error~ prints the line and signals an AutoLISP error. The default is
+  ~error~ under ~strict~ and ~warn~ under every other dialect (but for
+  ~[vendor-crash]~, an error under the dialects of the CAD that dies). Also
+  ~$AUTOLISP_PORTABILITY_WARNING_MODE~ and
+  ~$CLAUTOLISP_PORTABILITY_WARNING_MODE~. See /Dialect-portability
+  diagnostics/.
 
 For the operators only one vendor provides, that warning is
 =[vendor-operator]=. BricsCAD's =vle-*= family and its other extensions
@@ -929,33 +956,29 @@ in the CAD interface. Initial MAXSORT values are 1000 for AutoCAD,
 clautolisp and lax, and 200 for BricsCAD. Set it to match the size of GUI
 listings when needed; an explicit user value survives dialect switches.
 
-The first call of such an operator prints one notice for the session,
+The first call of such an operator by a function prints one notice,
 interpreted or compiled:
 
 #+begin_example
-[vendor-operator] VLE-NTH0 is a BricsCAD-only operator, not portable to strict
+[vendor-operator] in SORT-LAYERS: VLE-NTH0 is a BricsCAD-only operator, not portable to clautolisp
 #+end_example
 
 - It is silent under that vendor's own dialects (any =bricscad-…= or
   =autocad-…= spelling) and under =lax=.
-- It warns under the other vendor's dialects, and under =strict= and
-  =clautolisp=: =clautolisp= is the portable subset plus clautolisp's
-  /own/ extensions, not the vendors'.
-- =(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable)= silences it -- as does a
-  bound =nil= value (=(setq *AUTOLISP-PORTABILITY-WARNING-MODE* nil)=), the
-  replacement for the retired =*AUTOLISP-WARN-OUT-OF-DIALECT*=. Leaving the
-  variable unset keeps the dialect's default.
-- A dialect whose portability-warning mode is =error= makes it an error.
+- It warns under the other vendor's dialects, and under =clautolisp=:
+  =clautolisp= is the portable subset plus clautolisp's /own/ extensions,
+  not the vendors'. Under =strict= the line precedes the
+  undefined-function error.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= silences it: see
+  [[*The ~*AUTOLISP-WARN-OUT-OF-DIALECT*~ variable][the variable]].
+- =--portability-warning-mode error= makes it an error.
 
 =error= is a BricsCAD operator (undocumented, present in V26) that
-clautolisp provides too, and AutoCAD has none. It is a BricsCAD extension,
-foreign to clautolisp -- clautolisp owns only its =CLAL-= operators -- so it
-follows the same rule as any other foreign vendor operator above: the
-=ERROR is a BricsCAD-only operator= notice warns under =strict=, the AutoCAD
-dialects AND =clautolisp=, and is silent only under =bricscad= and =lax=.
-clautolisp is a dialect on the same footing as the vendor dialects, not a
-privileged "adopted vendor". Code that must also run on AutoCAD raises an
-error with an operation that fails on every host instead.
+clautolisp provides as its own too, and AutoCAD has none. It reads
+=ERROR is a BricsCAD-only operator=, warns under the AutoCAD dialects, is
+absent under =strict=, and is silent under =bricscad=, =clautolisp= and =lax=. Code
+that must also run on AutoCAD raises an error with an operation that
+fails on every host instead.
 
 Unknown dialect names produce a diagnostic on standard error and exit
 code 1.
@@ -983,7 +1006,8 @@ operator under its ~*** clautolisp~ note.
   ~bricscad-mac~ answers ~"Mac OS X Version 26.5 (x86_64)"~, ~"26.0 BricsCAD"~,
   ~"BRICSCAD"~, ~"BricsCAD"~, ~"MAC_ROMAN"~ / ~"ANSI_1252"~; ~autocad-2022~
   answers ~"Microsoft Windows NT Version 10.0 (x64)"~, ~"24.1s (LMS Tech)"~,
-  ~"acad"~, ~"AutoCAD"~, ~"ANSI_1252"~. Vendor programs that check them (AutoCAD's
+  ~"acad"~, ~"AutoCAD"~, ~"ANSI_1252"~, and has no ~VENDORNAME~ (~nil~), as
+  AutoCAD. Vendor programs that check them (AutoCAD's
   ~3d.lsp~, ~mvsetup.lsp~ ...) then run. ~strict~, ~clautolisp~ and ~lax~ keep
   clautolisp's identity (~"clautolisp"~, its version). To know that you run on
   clautolisp whatever the dialect, test ~*AUTOLISP-BACKEND*~ (~CLAUTOLISP~) or
@@ -1028,15 +1052,14 @@ operator under its ~*** clautolisp~ note.
   (~0.333333333333333~, ~1000000.0~, ~1e-05~); ~clautolisp~, ~strict~ and
   ~lax~ in clautolisp's own spelling (~0.3333333333333333~, ~1.0e-5~). The
   first time a printed real is one the two products spell differently, a
-  ~[real-format]~ notice says so (once per session; not under ~lax~;
-  ~(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable)~ silences it). ~rtos~ and
+  ~[real-format]~ notice says so (once per calling function; not under
+  ~lax~). ~rtos~ and
   ~command~ keep the full value.
 - *An explicit ~nil~ file.* ~(princ x nil)~, ~(print x nil)~ and ~(prin1 x
   nil)~ print to the console, as both vendors document -- except under the
   ~autocad-*~ dialects, where they are a bad-argument error, as AutoCAD 2022
-  makes them (measured, 2.3.88). A ~[printer-nil-file]~ notice says so once
-  per run under ~autocad-*~ and ~strict~; ~bricscad*~, ~clautolisp~ and
-  ~lax~ are silent. Leave the argument out to print to the console
+  makes them (measured, 2.3.88). A ~[printer-nil-file]~ notice says so under
+  every dialect but ~lax~, and ~strict~ signals. Leave the argument out to print to the console
   portably: ~(if f (princ x f) (princ x))~.
 - ~(layoutlist)~ -- the paper layouts, never ~"Model"~: sorted by name under
   the ~autocad-*~ dialects, as AutoCAD 2022 returns them, in tab order
@@ -1057,9 +1080,10 @@ operator under its ~*** clautolisp~ note.
   8364))~ is 128. A macOS dialect (~bricscad-macos-v26~), ~LISPSYS~ 1 / 2
   and ~clautolisp~ use Unicode code points. Measured on the vendors.
 - ~open~'s third (encoding) argument and its ~",ccs=ENC"~ mode suffix are
-  always honoured, under every dialect (lenient, pjb 2026-10-06); where the
+  honoured under every dialect but ~strict~ (lenient, pjb 2026-10-06), where
+  they are an error, the file not opened; where the
   dialect's vendor would not do the same, ~open~ prints an out-of-dialect
-  warning (~[enc-foreign-dialect]~, or ~[enc-extension-used]~ under
+  line (~[enc-foreign-dialect]~, or ~[enc-extension-used]~ under
   ~strict~) saying what the vendor does, as measured by
   ~probe-open-encoding~ (AutoCAD 2022 at ~LISPSYS~ 0, BricsCAD V25 Windows,
   BricsCAD V26 macOS):
@@ -1070,14 +1094,13 @@ operator under its ~*** clautolisp~ note.
   | ~autocad-*~ (2021+) at ~LISPSYS~ 1 / 2 | silent (documented)       | warn: not documented      | warn: suffix ignored     |
   | ~bricscad~ / ~-v25~ / ~-v26~ (Windows) | warn: accepted, no effect | warn: bad argument type   | silent (honoured)        |
   | ~bricscad-mac~ / ~-linux~              | warn: accepted, no effect | warn: bad argument type   | warn: suffix ignored     |
-  | ~strict~                               | warn: not portable        | warn: not portable        | warn: not portable       |
+  | ~strict~                               | error: not portable       | error: not portable       | error: not portable      |
   | ~clautolisp~, ~lax~                    | silent                    | silent                    | silent                   |
 
   Under the Windows BricsCAD dialects only ~,ccs=UTF-8~ and ~,ccs=UTF-16LE~
   (measured) are silent; another ~ccs~ name warns as unmeasured. The
-  warning is printed at each call (the ~clal-lint-encoding-extensions~
-  lint reports the same); ~(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable)~
-  silences it. The file clautolisp writes is the same under every dialect,
+  warning is printed once per calling function; the
+  ~clal-lint-encoding-extensions~ lint reports each place. The file clautolisp writes is the same under every dialect,
   except that the AutoCAD dialects do what AutoCAD 2022 was measured to do
   (E1, 2026-10-06; clautolisp 2.2.222): ~(open f "w" "utf8-bom")~ writes a
   byte-order mark, ~(open f "r" "utf8")~ returns a BOM as the character
@@ -1338,7 +1361,7 @@ token sequence through the selected backend's command channel. cador
 *executes* the commands it implements (~LINE~, ~CIRCLE~, ~TRIM~,
 ~HATCH~, ~-VPORTS~, ~NEW~ / ~OPEN~ / ~SAVE~ ...: the command chapter of
 the AutoLISP Spec), accepts a few that have no effect headless (~ZOOM~,
-~UCS~ ...) as no-ops, and stops interpreting the tokens, without an
+~SHELL~ ...) as no-ops, and stops interpreting the tokens, without an
 error, at a command it does not know or one that fails -- leaving a
 ~; cador: ... -- the rest of the command sequence is ignored.~ line on the
 console (silenced by ~CMDECHO~ 0). Every normalized token sequence
@@ -1350,6 +1373,17 @@ a per-session log; ~command~ returns ~nil~. Read the log back with
 ~--host nihil~ every ~command~ call
 signals ~:host-not-supported~ (~vl-cmdf~ instead returns ~nil~, per
 its T / nil success contract).
+
+A point given to a command is in the current UCS, as in AutoCAD and
+BricsCAD: ~"X,Y"~ without a Z is at ~ELEVATION~, ~"*X,Y,Z"~ is in the
+world, ~"@X,Y"~ and ~"@D<A"~ go from the last point of the command. The
+command ~UCS~ has the options World, Origin, X, Y, Z, 3point, ZAxis,
+OBject, View, orthoGraphic, Previous, New, and NAmed with Save, Restore and
+Delete, or takes the points alone; ~vl-ucs-previous~ and ~Previous~ go
+back through the same UCSs. The names ~*TOP*~ ... that orthoGraphic
+gives on AutoCAD are the English ones. ~ssget~ reads its points in the
+UCS too, with the modes ~_W~, ~_C~, ~_WP~, ~_CP~ and ~_F~ or a point
+alone; the sides of a window are parallel to those of the plan view.
 
 *** Angles in DXF files
 
@@ -1365,8 +1399,8 @@ records ~tblsearch~ and ~tblnext~ return are converted too: VPORT 50/51
 (snap rotation, view twist), VIEW 50 (twist) and STYLE 50 (oblique
 angle). ELLIPSE 41/42 (parameters), a polyline 42 (bulge) and the HATCH
 gradient angle 460 (radians in the file) are not degree angles and are
-copied as they are. The header variables (~$ANGBASE~, ~$SNAPANG~, ...)
-are not converted: cador's ~getvar~ does not read them from the file.
+copied as they are. In the header only ~$ANGBASE~ is in degrees, and is
+converted too (~$NORTHDIRECTION~ is in radians in the file).
 Up to 2.3.30 the entity angles, and up to 2.3.32 the HATCH,
 VIEWPORT and table-record ones, the
 file values were copied unconverted, so an ARC of 0..90 degrees from a
@@ -1391,30 +1425,6 @@ a drawing opened with ~--dwg~ or ~vla-open~, and XData attached with
 entity's list: ~entget~ showed them without being asked, the ~-3~ filter
 matched nothing, and a ~-3~ cell attached at run time was saved as an
 invalid group ~-3~.
-
-*** Associative dimensions
-
-A dimension created on model geometry remembers the object it measures, so
-the dimension follows that object when it changes. With ~DIMASSOC~ at its
-default value 2, modifying a measured object -- a transform command (~MOVE~,
-~ROTATE~, ~SCALE~, ~STRETCH~, ~ALIGN~, ~CHANGE~, ~LENGTHEN~) or an ~entmod~ /
-grip edit -- recomputes every dimension on that object automatically; no
-explicit ~DIMREGEN~ is needed. Scale a dimensioned circle by two and its
-radius dimension reads the new radius on its own. This holds for every
-dimension family -- linear / aligned / ordinate / angular, radius /
-diameter / arc, and jogged (foreshortened) radius.
-~DIMREGEN~ still forces a regeneration of all dimensions, and remains the
-way to update the cases the CAD vendors also require it for. ~DIMASSOC~ 1
-keeps dimensions non-associative (drawn, but not tracked); ~DIMASSOC~ 0
-turns associativity off and makes ~DIMREGEN~ a no-op.
-
-The association is stored on the dimension as XData under the application id
-~CLAL_DIMASSOC~ (a clautolisp-only key -- see the ~CLAL_~ namespace note),
-so it survives a DXF / DWG save and reopen and is visible through
-~(entget <dim> '("CLAL_DIMASSOC"))~. This is clautolisp's own
-representation, not AutoCAD's binary persistent-reactor form; the observable
-behaviour matches, the bytes on disk do not. The language-level reference
-for ~DIMASSOC~ and ~DIMREGEN~ is in the AutoLISP / Visual LISP specification.
 
 *** DXF pointer group codes under cador
 
@@ -1456,6 +1466,67 @@ ENAME~.
 
 Measured on AutoCAD 2022 and BricsCAD V25 / V26 by
 ~probes/sources/probe-entget-pointers.lsp~ (2026-10-08).
+
+*** What entmake fills in
+
+An entity made without a layer (8) goes on the current one. Of the annotation entities:
+
+- a ~DIMENSION~ needs its type, 70; the points that are not given are the origin. It is laid out
+  again: the measure (42), the place of the text (11, unless 70 has 128) and the end of the line (10)
+  come from the points and the style (3), whatever the data say. The picture is drawn in the block the
+  data name (2), so a copy made with the list ~entget~ gave shares the block of the original, as in the
+  products; without a 2 a new ~*D~ block is made. A block or a style that is not there: ~nil~ on
+  AutoCAD, a new block and the current style on BricsCAD. ~entmod~ draws the dimension again.
+- a ~LEADER~ needs a point, an ~MLINE~ its style (2); ~TOLERANCE~, ~RAY~ and ~XLINE~ need nothing.
+  AutoCAD makes the directions one unit long, BricsCAD keeps them.
+- all of them need their subclass markers on AutoCAD (~entmake~ gives ~nil~), not on BricsCAD.
+
+Measured on AutoCAD 2022 and BricsCAD V25 / V27 by ~probes/sunset/probe-entmake-annotation.lsp~ and ~-2~
+(2026-12-24).
+
+Of the hatches, the images and the objects:
+
+- a ~HATCH~ needs all its groups, in order, on AutoCAD (~entmake~ gives ~nil~); on BricsCAD the missing
+  ones are filled in. The lines of a known pattern are computed again from its name (2), angle (52) and
+  scale (41). ~entmod~ does the same.
+- a ~WIPEOUT~ or an ~IMAGE~ needs its markers on AutoCAD, which refuses a polygonal frame that is not
+  closed. A ~SHAPE~ needs, on AutoCAD, a style that loads a shape file. A ~VIEWPORT~ is made on
+  BricsCAD only.
+- the objects of the dictionaries (~DICTIONARY~, ~DICTIONARYVAR~, ~XRECORD~, ~LAYER_INDEX~...) need the
+  markers of their class on AutoCAD, and get the groups that are not given. Types whose defaults were not
+  measured are kept as given.
+
+- the vertices of a 3D polyline or a mesh need the flags (70) of its kind; with others the polyline is
+  lost on AutoCAD, and ends there on BricsCAD. No other entity can be made before the ~SEQEND~.
+- a ~MESH~ gets its edges from its faces. A ~HELIX~ keeps the spline it is given on AutoCAD; BricsCAD
+  draws it from the axis, the radii and the turns.
+- a ~3DSOLID~, a ~REGION~ or a surface needs its ACIS data (1), which are kept as given: clautolisp does
+  not read them.
+
+The command ~HELIX~ draws the spline each product draws. On AutoCAD the knots of a helix whose two radii
+differ are not those of the product; the curve is.
+
+Measured on the same versions by ~probe-entmake-hatch~, ~probe-entmake-raster~, ~probe-entmake-objects~
+and ~probe-entmake-solids~ in ~probes/sunset/~ (2026-12-24).
+
+*** Groups of entities
+
+~-GROUP~ makes and changes groups: Order, Add, Remove, Explode, REName, Selectable and Create, which RETURN
+means too; the name ~*~ makes a group without a name (~*A1~, ~*A2~...; a number is not used again). ~UNGROUP~
+takes ~_Name~ and a name, or an entity.
+
+- With the variable ~PICKSTYLE~ at 1 or 3, whatever selects an entity in a command -- its name, a selection
+  set, a point, a window -- selects the selectable groups it is in, whole. So do ~ssget~ at a point and in a
+  window; ~(ssget "_X")~ does not. In a selection, ~_G~ and a name take a group, ~_R~ removes (whole groups too),
+  ~_A~ adds again.
+- ~COPY~, ~MIRROR~ and the arrays put the copies in a new group without a name, with the same description, when
+  all the entities of a selectable group are copied.
+- An erased entity is not listed in its group, and is again when ~entdel~ brings it back.
+- ~GROUP~ takes entities, with ~_Name~ and ~_Description~ before them, on AutoCAD; on BricsCAD it has the
+  prompts of ~-GROUP~. BricsCAD's ~UNGROUP~ finds no group for an entity given by its name.
+
+Measured on BricsCAD V26 by ~probe-group-commands~ and ~probe-group-commands-2~ in ~probes/sunset/~
+(2026-12-24). AutoCAD's part follows its documentation and is not measured yet.
 
 *** cadtui localisation dictionaries
 
@@ -1548,6 +1619,255 @@ provides that surface through the host backend:
   registers a linetype table record by name (the mock does not parse a
   ~.lin~ definition file — it registers the name so the linetype
   resolves).
+- ~(vla-get-textstyles doc)~ is a live collection of the text styles, with ~Add~, ~Item~ and
+  ~Count~; a ~TextStyle~ has ~Name~, ~FontFile~, ~BigFontFile~, ~Height~, ~Width~,
+  ~ObliqueAngle~ (radians), ~TextGenerationFlag~ and ~Delete~, over the groups ~tblsearch
+  "STYLE"~ shows. ~(vla-get-activetextstyle doc)~ is the style of ~TEXTSTYLE~. ~Standard~ and
+  the current style cannot be deleted; nor, but on BricsCAD, one in use. Setting ~Name~
+  renames a layer with its entities, and a style under the BricsCAD dialects (it is
+  read-only on AutoCAD). A font file that is not there is accepted, where AutoCAD refuses it.
+- ~(vla-getinterfaceobject acad "AutoCAD.AcCmColor.24")~ makes a colour object, ByLayer at
+  first. Under an AutoCAD dialect the number must be that of the release; under a BricsCAD
+  one any number, or none, does.
+- ~vlax-put-property~, ~vlax-put~ and ~vla-put-...~ return ~nil~.
+- *Services of the document.* ~vla-getvariable~ returns a VARIANT and ~vla-setvariable~ ~nil~.
+  What they refuse, such as an unknown variable or a layer that is not there, is an error on
+  AutoCAD; on BricsCAD ~vla-getvariable~ returns ~nil~ and ~vla-setvariable~ changes nothing.
+  ~vla-handletoobject~ and ~vla-objectidtoobject~ find entities, layers, linetypes, styles,
+  views and blocks; an ~ObjectID~ is the number its handle is, and valid in its drawing
+  only. AutoCAD 2022 crashes when ~vla-objectidtoobject~ gets an id it does not know:
+  clautolisp reports ~[vendor-crash]~. ~vla-purgeall~ drops the blocks, layers, linetypes, text
+  and dimension styles nothing uses, nested ones too.
+- ~vla-put-activespace~ and ~vla-put-activelayout~ switch between ~Model~ and ~Layout1~, and set
+  ~TILEMODE~ and ~CTAB~. ~vla-get-mspace~ is an error in model space on AutoCAD.
+- *~vla-sendcommand~* (and ~vla-postcommand~) types its text on the command line. It runs when
+  the running code has ended: after the file, the ~-x~ expression or the line of the REPL. A
+  space or a newline ends an answer, two in a row are an empty one, and an AutoLISP
+  expression can be an input or an answer. Text without a final space or newline waits for
+  more, as on the CADs. Errors are printed and the next input runs. In the windows of cadtui
+  and of the GUI nothing runs it yet.
+- *Zoom.* ~vla-zoomwindow~, ~vla-zoomcenter~, ~vla-zoomscaled~, ~vla-zoomextents~, ~vla-zoomall~
+  and ~vla-zoomprevious~ set ~VIEWCTR~ and ~VIEWSIZE~ and draw nothing. clautolisp supposes a
+  window 4 wide for 3 high. ~vla-zoomall~ and an absolute ~vla-zoomscaled~ use the limits on
+  AutoCAD, not on BricsCAD.
+- The window properties (~HWND~, ~Width~, ~WindowState~...) are not there: asking for one is an
+  error.
+- *Dictionaries and groups.* ~vla-get-dictionaries~ is the named object dictionary, with ~Add~,
+  ~Item~ and ~Count~. A dictionary has ~AddXRecord~, ~AddObject~ (~"AcDbDictionary"~ and
+  ~"AcDbXrecord"~), ~GetObject~, ~GetName~, ~Remove~, ~Rename~ and ~Delete~; an XRecord
+  ~GetXRecordData~ and ~SetXRecordData~. ~vla-get-groups~ holds groups, with ~AppendItems~,
+  ~RemoveItems~, ~Item~ and ~Delete~; the ~Layer~, ~Color~, ~Linetype~, ~Lineweight~ or ~Visible~
+  given to a group goes to its entities. They are the objects ~dictsearch~ shows, and are saved
+  in the drawing.
+- *Tables.* ~vla-get-registeredapplications~, ~vla-get-usercoordinatesystems~, ~vla-get-views~ and
+  ~vla-get-viewports~ show the records ~tblsearch~ does, with ~Add~, ~Item~ and ~Count~; a record
+  has ~Name~, ~Delete~ and its own properties. ~vla-put-activeucs~ sets ~UCSNAME~, ~UCSORG~,
+  ~UCSXDIR~ and ~UCSYDIR~, as the command ~UCS~ does; the points given to commands are then in
+  that UCS, those of ~entmake~, ~entget~ and the properties stay in world coordinates.
+  AutoCAD refuses a UCS whose axes are not perpendicular, BricsCAD does not.
+  What is set on the active viewport takes effect at once.
+- *Selection sets.* ~vla-get-selectionsets~ has ~Add~, ~Item~ and ~Count~; a set has ~Select~
+  (window, crossing, previous, last, all), ~SelectByPolygon~, ~SelectAtPoint~, ~AddItems~,
+  ~RemoveItems~, ~Clear~, ~Erase~ and ~Delete~. ~SelectOnScreen~ needs a pointer: it is an error.
+  The filter must be two arrays, a list is refused by AutoCAD and selects nothing on
+  BricsCAD. ~vla-get-activeselectionset~ is what ~ssget~ selected last; it and
+  ~vla-get-pickfirstselectionset~ always count on BricsCAD. AutoCAD gives the newest entity
+  first, and minds the case of the name of a set.
+- *~vla-get-summaryinfo~* has the title, author... and the custom properties of the drawing. They
+  last as long as the session: they are not saved in the file yet.
+- *Utility.* ~vla-get-utility~ converts angles and distances (~AngleToReal~, ~AngleToString~,
+  ~DistanceToReal~, ~RealToString~) and coordinates (~TranslateCoordinates~), computes
+  (~PolarPoint~, ~AngleFromXAxis~) and prompts: ~InitializeUserInput~, then ~GetPoint~,
+  ~GetCorner~, ~GetDistance~, ~GetAngle~, ~GetOrientation~, ~GetInteger~, ~GetReal~, ~GetKeyword~,
+  ~GetString~ or ~GetEntity~, which read the command line as ~getpoint~... do. ~GetEntity~ and
+  ~CreateTypedArray~ set the quoted symbols they are given: ~(vla-getentity u 'obj 'pt "Select: ")~.
+  A unit out of range is an error on AutoCAD; BricsCAD takes the nearest one. ~GetInput~,
+  ~GetSubEntity~, ~GetRemoteFile~, ~PutRemoteFile~ and ~LaunchBrowserDialog~ are not there: an error.
+- *Making entities.* The model space, the paper space and a block have ~AddText~, ~AddMText~,
+  ~AddPoint~, ~AddPolyline~, ~Add3DPoly~, ~AddRay~, ~AddXline~, ~AddEllipse~, ~AddSpline~,
+  ~AddSolid~, ~AddTrace~, ~Add3DFace~, ~AddShape~, ~AddMInsertBlock~, ~AddHatch~, ~AddLeader~ and
+  the dimensions ~AddDimAligned~, ~AddDimRotated~, ~AddDimRadial~, ~AddDimDiametric~,
+  ~AddDimOrdinate~, ~AddDimAngular~, ~AddDim3PointAngular~, ~AddDimArc~ and ~AddDimRadialLarge~
+  (the radius with a jog), and ~AddMLine~, besides ~AddLine~, ~AddCircle~, ~AddArc~ and ~AddLightWeightPolyline~. A dimension gets its block (~*D1~...) with
+  its lines, arrows, text and points (on the layer ~Defpoints~), drawn with the dimension variables. A hatch is filled in three
+  steps: ~AddHatch~, ~AppendOuterLoop~ (and ~AppendInnerLoop~) with an array of objects, then
+  ~Evaluate~. AutoCAD refuses a ray without direction, a circle of radius 0, an array of 0 rows,
+  a leader of one point and an unknown shape; BricsCAD makes them. A leader without annotation
+  (~nil~) is an error here in every dialect.
+- *Changing entities.* Every entity has ~Mirror~, ~Mirror3D~, ~Rotate3D~, ~ScaleEntity~,
+  ~TransformBy~ (with a matrix of ~vlax-tmatrix~), ~ArrayPolar~, ~ArrayRectangular~,
+  ~GetXData~, ~SetXData~, ~GetExtensionDictionary~, ~HasExtensionDictionary~ and ~Highlight~,
+  besides ~Move~, ~Rotate~ and ~Copy~. ~Mirror~ and ~Mirror3D~ give the copy and leave the
+  original; the arrays give the copies only. A mirrored text stays readable unless ~MIRRTEXT~
+  is 1; a dimension is drawn again, its text keeps its size. ~Offset~ is for lines, circles,
+  arcs and flat polylines, ~Explode~ for polylines and block references; ~Explode~ leaves the
+  original. AutoCAD refuses a scale of 0, a mirror line without length and a ~TransformBy~ that
+  does not scale uniformly; BricsCAD does not. ~(vla-getxdata obj "APP" 'types 'values)~ sets
+  the two symbols, to ~nil~ when there is no such data; ~""~ stands for every application.
+  The ~Offset~ of an ellipse or of a flat spline is a spline, within 0.001 % of its size; it is
+  an error where the curve is too tight for the distance. Its knots are not those of the products.
+- *Curves of a polyline.* ~Type~ of a 2D polyline fits arcs to it (1) or makes it a quadratic (2) or
+  cubic (3) B-spline, and 0 gives the vertices back; a 3D polyline has the two B-splines, as 1
+  and 2. ~SPLINESEGS~ is the number of segments for each vertex; a negative one makes arcs. The
+  curve follows when ~Coordinates~ or ~Closed~ change. The command ~PEDIT~ has the
+  same curves (Fit, Spline, Decurve), and Join, Reverse, Ltype gen, Width, Close and Open. AutoCAD
+  makes a 2D polyline without a curve light again (~PLINETYPE~ 1 or 2); BricsCAD leaves it. The
+  options Edit vertex, Undo and Multiple are not there.
+- *Multilines.* ~AddMLine~ takes the scale and the justification from ~CMLSCALE~ and ~CMLJUST~ on
+  BricsCAD; on AutoCAD they are 1 and centered. The lines are those of the style
+  ~CMLSTYLE~ names, an ~MLINESTYLE~ in the dictionary ~ACAD_MLINESTYLE~, as for the command ~MLINE~.
+  After a change of ~MLineScale~ or ~Justification~ AutoCAD moves the lines only when the
+  ~Coordinates~ change too; BricsCAD moves them at once.
+- *Gradients.* ~(vla-addhatch space 0 "LINEAR" :vlax-false 1)~ makes a gradient; ~GradientName~,
+  ~GradientAngle~, ~GradientCentered~, ~GradientColor1~ and ~GradientColor2~ change it, and
+  ~HatchObjectType~ turns a hatch into one.
+- *Properties of the entities.* Lines, arcs, circles, ellipses, polylines, splines, solids, faces,
+  rays, points, texts, multiline texts, block references, hatches, leaders and dimensions have
+  their ActiveX properties: ~MajorAxis~, ~Coordinates~, ~ControlPoints~, ~AttachmentPoint~,
+  ~XScaleFactor~, ~PatternScale~, ~TextOverride~... and all have ~TrueColor~, ~EntityTransparency~,
+  ~LinetypeScale~, ~Material~ and ~Hyperlinks~. ~(vlax-property-available-p obj "Length" t)~ is ~nil~
+  for a property that can only be read; to set it is an error, and so is a value out of range.
+  Center and insertion points are in world coordinates, the ~Coordinates~ of a flat polyline in
+  its plane. A spline is fitted again when its tangents or fit points change.
+- *Properties of a dimension.* ~TextPrefix~, ~ArrowheadSize~, ~ExtensionLineColor~,
+  ~PrimaryUnitsPrecision~, ~ToleranceDisplay~... are the dimension variables of that dimension
+  alone. They are kept in its extended data (~ACAD~, ~DSTYLE~), as the products do, and win over
+  its style. The dimension is drawn again: the text, its place, the colours, the arrowheads and
+  the lines that are left out follow. In ~TextOverride~, ~<>~ stands for the measure. A leader
+  has the same properties for its line, its arrowhead and its gap.
+- *Parts of an entity.* ~(vla-get-coordinate obj 1)~ and ~(vla-put-coordinate obj 1 point)~ are one
+  vertex of a polyline, a solid, a face, a leader or a mesh. Polylines have ~GetWidth~,
+  ~SetWidth~, ~GetBulge~ and ~SetBulge~; a lightweight one ~AddVertex~, the others ~AppendVertex~.
+  ~(vla-getwidth obj 0 'start 'end)~ sets the two symbols. A spline has ~GetControlPoint~,
+  ~SetControlPoint~, ~GetFitPoint~, ~SetFitPoint~, ~AddFitPoint~, ~DeleteFitPoint~, ~GetWeight~,
+  ~SetWeight~ (an error on BricsCAD), ~PurgeFitData~ and ~Reverse~; a hatch ~SetPattern~ and
+  ~InsertLoopAt~; a reference ~GetConstantAttributes~. AutoCAD's ~GetInvisibleEdge~ is true for an
+  edge that shows.
+- *Meshes, tolerances and copies.* ~Add3DMesh~, ~AddPolyfaceMesh~ and ~AddTolerance~ make these
+  entities. ~(vla-copyobjects doc objects block)~ copies an array of objects to a block, or beside
+  the originals without ~block~. A last argument, a quoted symbol, gets the ID pairs (~Key~, ~Value~).
+- *Multileaders.* ~(vlax-invoke space 'AddMLeader points 0)~ gives a multileader without a text;
+  ~vla-put-TextString~ gives it one, placed at the end of the landing. ~ScaleFactor~, ~TextHeight~,
+  ~ArrowheadSize~, ~LandingGap~ and ~DoglegLength~ place it again. The command ~MLEADER~ takes the point
+  of the arrowhead, that of the landing and the text.
+- *Tables.* ~(vla-addtable space point rows columns height width)~ makes a table in the style ~CTABLESTYLE~, drawn in its
+  own block ~*T~N. Its cells have ~SetText~, ~SetCellValue~, ~SetCellAlignment~, ~SetCellTextHeight~, ~SetCellTextStyle~,
+  ~SetCellContentColor~, ~SetCellBackgroundColor~, ~SetTextRotation~, ~SetCellGridColor~, ~SetCellGridLineWeight~,
+  ~SetCellGridVisibility~ and the ~Get~ of each; its rows and columns ~InsertRows~, ~DeleteRows~, ~SetRowHeight~, ~InsertColumns~,
+  ~DeleteColumns~, ~SetColumnWidth~, ~MergeCells~, ~UnmergeCells~; the title, header and data rows ~SetTextHeight~,
+  ~SetAlignment~... (1 data, 2 title, 4 header, or their sum). A row grows with its texts. While ~RegenerateTableSuppressed~ is true
+  nothing is drawn again: a large table is filled faster. Not there: blocks, fields and formats in cells, breaks and cell
+  styles, and the command ~TABLE~. The command ~-TABLE~ is there:
+  #+BEGIN_SRC lisp
+  (command "_.-TABLE" 3 5 "_W" 40.0 (list 10.0 100.0))        ; 3 columns, 5 rows under the title and the header
+  (command "_.-TABLE" 3 "_A" (list 10.0 100.0) (list 130.0 20.0)) ; as many rows as there is room for
+  #+END_SRC
+  The option Height wants a whole number: of lines of text under the AutoCAD dialects, of times the height of a row under those
+  of BricsCAD. The numbers are kept for the next table. ~TABLELAYER~ (BricsCAD V27) names the layer of new tables.
+  A cell can show a block (~SetBlockTableRecordId~, fitted or with ~SetBlockScale~, ~SetBlockRotation~, ~SetBlockAttributeValue~), and a
+  number has a format in the codes of fields (~SetCellFormat~: ~"%lu2%pr2%ps[$, EUR]%th44"~ shows 1234.5 as ~$1,234.50 EUR~) and a type
+  (~SetCellDataType~). Formulas are not computed.
+- *Editing a block in place.* ~-REFEDIT~ opens the block of the insert that is picked, ~REFCLOSE~ saves it or drops the changes:
+  #+BEGIN_SRC lisp
+  (command "_.-REFEDIT" (list insert '(12.0 10.0 0.0)) "_O" "_A" "_N") ; the insert itself, all its objects, no attributes
+  (command "_.CIRCLE" '(30.0 10.0) 2.0)                                ; drawn where the insert is, goes into the block
+  (command "_.REFSET" "_R" (entlast) "")                               ; ... or not; _A adds objects of the drawing
+  (command "_.REFCLOSE" "_S")                                          ; _S saves, _D discards
+  #+END_SRC
+  ~_N~ instead of ~_O~ goes to the block nested at the point. ~REFEDITNAME~ is the name of the open block, or empty. An insert with
+  unequal scales, or of an external reference, is refused.
+- *Editing a block alone.* ~(command "_.-BEDIT" "NAME")~ shows the entities of a block, or nothing for a new name, in the place of the
+  drawing: ~entnext~, ~ssget~ and the commands see those only. ~(command "_.BCLOSE" "_S")~ saves the block and comes back, ~"_D"~
+  drops the changes. ~BSAVE~ (AutoCAD dialects) saves and goes on; after it ~BCLOSE~ asks nothing there, but always does under the
+  BricsCAD dialects. ~BLOCKEDITOR~ is 1 while a block is open.
+- *Mirrors in space.* ~(command "_.MIRROR3D" objects "" "_YZ" '(5.0 0.0 0.0) "_N")~; the other planes are ~_XY~, ~_ZX~, ~_V~ (the view),
+  ~_Z~ (a point and the direction of the normal), ~_O~ (that of an object), ~_L~ (the last one), or three points.
+- *Annotations.* ~ANNOUPDATE~ gives the chosen texts the height of their style, and scales or none as it is annotative or not;
+  ~ANNORESET~ forgets the places that objects have at the other scales.
+- *Center marks.* ~(command "_.CENTERMARK" (list CIRCLE POINT) "")~ and ~(command "_.CENTERLINE" (list LINE1 POINT1) (list LINE2 POINT2))~
+  make an insert of a block of lines that follows its objects at the end of each command. The variables ~CENTEREXE~ (how far the
+  lines go beyond), ~CENTERCROSSSIZE~, ~CENTERCROSSGAP~, ~CENTERLAYER~, ~CENTERLTYPE~, ~CENTERLTSCALE~ and ~CENTERMARKEXE~ are read when
+  it is made; ~CENTERRESET~ gives it the present ~CENTEREXE~. One that is moved alone stays there and follows no more under the
+  AutoCAD dialects; under the BricsCAD dialects it goes back.
+- *Links.* ~(command "_.-HYPERLINK" "_I" "_O" objects "" address place description)~ gives objects a link; ~"_A"~ and two corners
+  instead of ~"_O"~ make an area that is a link. The BricsCAD dialects have neither ~_O~ nor ~_A~: the objects come at once.
+  ~"_R"~ removes links; the AutoCAD dialects then want the number of the link, or ~"*"~.
+- *Visual styles.* ~VSCURRENT~, ~SHADEMODE~ and ~-SHADEMODE~ set the visual style of the viewport of the model, which is written to
+  the file. What clautolisp draws stays wireframe.
+- *Plotting.* The command ~-PLOT~ writes a layout, or the model, in a PDF file, with the questions of AutoCAD:
+  #+BEGIN_SRC lisp
+  (command "_.-PLOT" "_Y" "Model" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_N"
+           "_E" "_F" "_C" "_Y" "." "_Y" "_A" "/tmp/plan.pdf" "_N" "_Y")
+  #+END_SRC
+  (detailed, layout, plotter, paper, millimetres, landscape, not upside down, extents, to fit, centred, plot styles, no table, line
+  weights, as displayed, file, keep the settings, go on). For a paper layout the questions after the line weights are: scale them, paper
+  space first, hide its objects. Answers from the settings of the layout: ~(command "_.-PLOT" "_N" "Layout1" "" "DWG To PDF.pc3"
+  file "_N" "_Y")~. The plotter is ~"Print As PDF.pc3"~ under the BricsCAD dialects. The plot style tables
+  (~.ctb~ and ~.stb~ files) are read: colours, grey, screening, lineweights, line patterns, ends and joins of lines, fill
+  patterns. A table is looked for under the name given, then in the support directories; ~"monochrome.ctb"~, ~"grayscale.ctb"~,
+  ~"Screening N%.ctb"~, ~"Fill Patterns.ctb"~ and ~"monochrome.stb"~ need no file, and one that is not found changes nothing. The texts are in Helvetica. The
+  pictures of images are in the file, with their brightness, contrast, fade, transparency and boundary: PNG, JPEG, BMP, GIF, and TIFF
+  files but those with the codes of fax machines, tiles or JPEG inside. Hatches show their gradients, and inserts only what the
+  boundary of ~XCLIP~ leaves. What is transparent is plotted so when ~PLOTTRANSPARENCYOVERRIDE~ is 2, or when it is 1 and the
+  layout has the extended data ~(-3 ("PLOTTRANSPARENCY" (1071 . 1)))~, which AutoCAD reads there too. A picture that cannot be read shows its frame only, if
+  ~IMAGEFRAME~ is 1, as with the others.
+  Through ActiveX the settings are properties of the layout, and the object ~Plot~ writes the file:
+  #+BEGIN_SRC lisp
+  (setq doc (vla-get-activedocument (vlax-get-acad-object)) layout (vla-get-activelayout doc))
+  (vla-put-configname layout "DWG To PDF.pc3")
+  (vla-put-canonicalmedianame layout "ISO_A4_(210.00_x_297.00_MM)")
+  (vla-put-plottype layout acextents) (vla-put-standardscale layout acscaletofit)
+  (vla-put-centerplot layout :vlax-true)
+  (vla-plottofile (vla-get-plot doc) "/tmp/plan.pdf")
+  #+END_SRC
+  ~SetLayoutsToPlot~ names the layouts of the next plot; each then has a file of its own, with the names of the drawing and of the
+  layout. ~GetPlotDeviceNames~ gives only ~"None"~ and the plotters of PDF files.
+- *Materials.* ~vla-get-materials~ has ~Add~, ~Item~ and ~Count~; ~ActiveMaterial~ is ~CMATERIAL~, the
+  material of the new entities made through ActiveX.
+- *Layers, linetypes, blocks and layouts.* A layer has ~Description~, ~Lineweight~, ~Material~,
+  ~Used~ and ~ViewportDefault~; a linetype ~Description~; a block ~Origin~, ~Units~, ~BlockScaling~,
+  ~Explodable~ and ~Comments~; a layout its plot settings (~CanonicalMediaName~, ~PlotRotation~,
+  ~CenterPlot~, ~StyleSheet~...), which ~-PLOT~ uses.
+- The named page setups of the drawing are in ~PlotConfigurations~: ~(vla-add setups "A4 upright" :vlax-false)~ makes one for the
+  layouts, ~:vlax-true~ one for the model. A page setup has the plot settings of a layout; ~(vla-copyfrom layout setup)~ gives them
+  to a layout.
+- Not there: solids, regions and menus.
+  ~SplineFrame~, ~SplineMethod~, ~KnotParameterization~
+  and ~EntityType~ exist on AutoCAD only. The names of units and linetypes are the English ones.
+- *Helper servers.* ~vlax-create-object~ makes the three objects of Windows scripting, on Linux and
+  macOS as well as on Windows, where clautolisp uses its own ones too, not those of the system:
+  - ~WScript.Shell~: ~Run~, ~Exec~ (with ~StdOut~, ~StdErr~, ~StdIn~, ~Status~, ~ExitCode~),
+    ~ExpandEnvironmentStrings~, ~Environment~, ~CurrentDirectory~, ~Popup~ (an alert with OK), and
+    ~RegRead~, ~RegWrite~ (strings only) and ~RegDelete~ on the registry that ~vl-registry-read~ uses.
+    ~Run~ and ~Exec~ give the command to the system's shell as it is: one written for ~cmd~ runs
+    only on Windows. ~SendKeys~, ~AppActivate~, ~CreateShortcut~ and ~LogEvent~ are errors.
+  - ~Scripting.FileSystemObject~: the methods on paths, files, folders and text files, the ~File~,
+    ~Folder~ and ~TextStream~ objects, and the ~Files~ and ~SubFolders~ collections. There are drives
+    only on Windows, without their size, type or label. A file has one date, that of its last
+    change, and constant ~Attributes~; the ~Force~ argument of the deletions is ignored.
+  - ~Scripting.Dictionary~, complete; its entries stay in the order they were added.
+  A property with an argument is read with ~(vlax-get-property d 'Item "key")~: as in the
+  products, ~vlax-invoke~ and ~vlax-get~ refuse it. Any other server gives ~nil~, and so do these
+  three under a macOS dialect, as measured on BricsCAD V26 for macOS, and under a Linux one.
+- ~(vlax-import-type-library :tlb-filename "acax24enu.tlb" :methods-prefix "axm-"
+  :properties-prefix "axp-" :constants-prefix "axc-")~ makes ~axm-addline~, ~axp-get-color~ and
+  ~axc-acRed~ work. The file must be there, but is not read: clautolisp knows the libraries
+  of AutoCAD and BricsCAD by name (~acax...~, ~acad...~, ~axdb...~, ~bricscad...~), and answers
+  ~nil~ for another. A file that is not there is an error on AutoCAD, ~nil~ on BricsCAD.
+- *Reactor events.* Besides the changes of entities, reactors get ~:vlr-beginSave~ and
+  ~:vlr-saveComplete~, ~:vlr-beginInsert~, ~:vlr-otherInsert~ and ~:vlr-endInsert~ when a drawing
+  file is inserted, and the ~:vlr-undoSubcommand...~ events of ~UNDO~. No Lisp reactor event
+  is emitted: the products gave none when measured.
+- *Lists.* ~vle-collection->list~ (or ~vla-collection->list~) and ~vle-safearray->list~ give
+  the members of a collection and of a safearray.
+- *Generic properties.* ~getpropertyvalue~, ~setpropertyvalue~, ~ispropertyreadonly~ (0 or 1)
+  and ~dumpallproperties~, with ~ispropertyvalid~ and ~listallproperties~ of BricsCAD, take an
+  entity name and property names that are not all the ActiveX ones: ~LayerId~ is an entity
+  name, ~Color~ a string, an INSERT has a ~Position~. AutoCAD alone knows ~"StartPoint/X"~. The
+  names, what is read-only and the values follow the product of the dialect. LINE, CIRCLE,
+  ARC, LWPOLYLINE, TEXT, MTEXT, INSERT and POINT are covered; another entity has only the
+  common properties. Shadows, materials, hyperlinks, annotative scales and the measured
+  width of a text are not there: such a name is an error.
 - The document's ~Layouts~ collection lists the drawing's layouts -- the
   paper layout ~Layout1~, then ~Model~, the order ~vlax-for~ walks them in
   on BricsCAD -- with ~Item~ by name; each ~Layout~ has ~Name~, ~ModelType~,
@@ -1602,6 +1922,14 @@ provides that surface through the host backend:
   LISP namespace goes with it. A session always keeps one drawing: closing
   the last opens a fresh untitled one (AutoCAD is left with none). Saving
   names the drawing after its file (~DWGNAME~), as ~vla-saveas~ does too.
+  A DXF file has what AutoCAD needs to open it: the header variables of the
+  format, a handle and an owner for each table and record, a ~BLOCK~ for each
+  block record, and the objects of a new drawing (layouts, plot styles, ...).
+  Of the system variables saved in the drawing, those that the DXF header
+  has not are where AutoCAD keeps them: some 80, as ~MSLTSCALE~, in the
+  dictionary ~AcDbVariableDictionary~, and those of the snap, the grid and the
+  view in the ~VPORT~ record ~*Active~. A few others, as ~ISOLINES~, are not in
+  the file, nor in AutoCAD's.
   *Startup files, per drawing.* After clautolisp's own init file, the
   product's startup files found on the support path run as the product runs
   them: under the AutoCAD dialects ~acad.lsp~ once and ~acaddoc.lsp~ for
@@ -1637,8 +1965,17 @@ provides that surface through the host backend:
   other-doc) ...)~ adds to the other drawing. ~Name~, ~FullName~, ~Path~,
   ~Saved~ (~:vlax-true~ when ~DBMOD~ is 0) and ~ReadOnly~ are the drawing's;
   ~(vla-saveas doc "path.dwg")~ writes that document's drawing (the format
-  follows the extension) and names it after the file; ~Save~ refuses a
-  read-only document. When the path carries
+  follows the extension) and names it after the file; a second argument,
+  as ~ac2010_dxf~ or 1, ~acR12_dxf~, says the version of the file and that
+  it is a DXF file (unless its name ends in ~.dwg~); ~Save~ refuses a
+  read-only document. The texts of a DXF file before release 2007 are read
+  in the code page that it names (~ANSI_874~, ~ANSI_932~, ~ANSI_936~,
+  ~ANSI_949~, ~ANSI_950~, ~ANSI_1250~ to ~ANSI_1258~, ~ANSI_1361~, ~DOS437~,
+  ~DOS850~, ~DOS852~ ...; but under the AutoCAD dialects also ~ISO8859-1~ to
+  ~ISO8859-9~ and ~MAC-ROMAN~; ~ANSI_1252~ when it names none or another). Such a
+  file is written in ~ANSI_1252~ under the AutoCAD dialects, in the page
+  that the drawing came in under the others, with ~\U+XXXX~ for what the
+  page lacks; files of 2007 and later are in UTF-8. When the path carries
   no recognised drawing extension, the format (and version) falls back to
   the ~CLAUTOLISPDEFAULTDRAWINGFORMAT~ system variable — ~DXF~ by default,
   seedable from the environment (see /Environment variables/) — or, under
@@ -1653,38 +1990,32 @@ provides that surface through the host backend:
   ~--dialect clautolisp~ and ~--lax~, a ~[clautolisp-sysvar]~ notice says
   so, once per variable per run: on the vendor's product the variable does
   not exist, and the program would get another drawing or format there.
-- *A new drawing carries a real drawing's structure by default.* Since
-  clautolisp 2.5.141 a new or startup document under the ~cador~, ~cadtui~
-  and ~cadgui~ hosts is created from a *template*: it starts with no
-  entities, but it carries a real drawing's *structure* — the header,
-  symbol table records and ~*Model_Space~ / ~*Paper_Space~ block
-  definitions. Only the ~nihil~ host (~--host nihil~) starts with a
-  genuinely empty document. By default the template is the one clautolisp
-  ships (installed as
-  ~share/common-lisp/…/clautolisp/drawing/template/empty-drawing.dxf~); set
-  the ~CLAUTOLISPNEWDRAWINGTEMPLATE~ system variable to a ~.dxf~ / ~.dwg~ /
-  ~.dwt~ file to use your own instead. A relative name is resolved against
-  BricsCAD's ~TEMPLATEPATH~ (the Templates folder) when that is set. Under
-  a ~--bricscad~ dialect BricsCAD's own ~BASEFILE~ takes precedence when it
-  is set.
-
-  #+begin_example
-  (setvar "CLAUTOLISPNEWDRAWINGTEMPLATE" "…/my-office-template.dwt")
-  #+end_example
+- *A new drawing can be created from a TEMPLATE.* By default a new
+  document is EMPTY, as it always has been. Set the
+  ~CLAUTOLISPNEWDRAWINGTEMPLATE~ system variable to a ~.dxf~ / ~.dwg~ /
+  ~.dwt~ file and a document opened afterwards is created from that
+  drawing's *structure* — its header, symbol table records and
+  ~*Model_Space~ / ~*Paper_Space~ block definitions — with its own name.
+  A relative name is resolved against BricsCAD's ~TEMPLATEPATH~ (the
+  Templates folder) when that is set. Under a ~--bricscad~ dialect
+  BricsCAD's own ~BASEFILE~ takes precedence when it is set.
 
   This matters for *DWG*: libredwg needs an entity's owner record and a
-  properly formed BLOCKS section, so a drawing assembled from nothing loses
-  its entities through a DWG round trip, while one created from a template
-  keeps them — which is why the structured document is now the default
-  rather than an opt-in. The previous default (a bare empty document)
-  silently lost every entity on a DWG save.
+  properly formed BLOCKS section, so a drawing assembled from nothing
+  loses its entities through a DWG round trip, while one created from a
+  template keeps them. clautolisp ships such a template (installed as
+  ~share/common-lisp/…/clautolisp/drawing/template/empty-drawing.dxf~);
+  pointing the variable at it is enough:
+
+  #+begin_example
+  (setvar "CLAUTOLISPNEWDRAWINGTEMPLATE" "…/drawing/template/empty-drawing.dxf")
+  #+end_example
 
   The *startup* document is created before any AutoLISP runs, so for that
   one the *environment variable* of the same name is the knob (see
-  /Environment variables/); when it is unset the bundled template is used.
-  A value that cannot be read is reported on ~*error-output*~ and the
-  bundled template is used instead — a typo in a variable does not end the
-  session, and does not pass unnoticed either.
+  /Environment variables/). A value that cannot be read is reported on
+  ~*error-output*~ and the document is created empty — a typo in a
+  variable does not end the session, and does not pass unnoticed either.
 - *~command~ runs LISP commands.* A ~C:~ function registered with
   ~vlax-add-cmd~ is a command ~command~ can run -- an unregistered one is
   not, as on the vendors. The rest of the ~command~ arguments are its
@@ -1727,6 +2058,20 @@ provides that surface through the host backend:
   ~entmake~. (Up to 2.2.96 clautolisp read the fourth argument as the tag
   and the fifth as the point, and ignored ~value~; a call written for
   AutoCAD failed with "AddAttribute expects a point".)
+- Drawing files become blocks. ~INSERT~ and ~-INSERT~ take a block, a file, or
+  ~BLOCK=FILE~, which reads the file again when the drawing has the block already; so does
+  ~BLOCK=~ alone, with the file of that name. A file without extension is a ~.dwg~. It is
+  sought where its path says, then in the support path. Its base point (~INSBASE~) becomes
+  the origin of the block. Its layers, linetypes, text and dimension styles and blocks come
+  too, used or not; where the drawing has one of the same name, the drawing's stays. The
+  scale is converted from the units of the file to those of the drawing (~INSUNITS~), and
+  each attribute takes an answer when ~ATTREQ~ is 1. This is what AutoCAD 2022 does.
+  ~InsertBlock~ of the object model takes the path of a file too. It converts no units
+  (not compared with AutoCAD).
+- ~(vla-attachexternalreference space path name point x y z rotation overlay)~ makes a
+  block that refers to a drawing file, and inserts it. clautolisp does not load the
+  contents: it shows nothing of them, but a CAD finds the reference in the saved drawing.
+  The command ~XREF~ does nothing yet.
 - Block definitions are also created the AutoLISP way: ~entmake~ of a
   ~(0 . "BLOCK")~ header opens a definition run, the entities entmade
   next belong to it, and the closing ~(0 . "ENDBLK")~ registers the
@@ -1745,6 +2090,25 @@ provides that surface through the host backend:
   headless. Every call is still recorded on the command log
   (~clal-command-log~) and echoed per ~CMDECHO~; commands outside the
   engine's subset remain record-only.
+- New entities take the *current properties*: ~CECOLOR~, ~CELTYPE~,
+  ~CELTSCALE~, ~CELWEIGHT~, ~CETRANSPARENCY~ and, but for ActiveX,
+  ~THICKNESS~. With ~entmake~ it is so for each group the data do not
+  have; ~(62 . 256)~ or ~(6 . "ByLayer")~ asks for by layer.
+- The small commands work too: ~-COLOR~, ~-STYLE~, ~-RENAME~, ~-PURGE~,
+  ~-ATTDEF~, ~3DFACE~, ~ELEV~, ~LIMITS~, ~BASE~, ~SETVAR~, and any
+  writable system variable by its name, ~(command "_.LTSCALE" 2.0)~.
+- Dimensions are made by ~DIMLINEAR~, ~DIMALIGNED~, ~DIMRADIUS~,
+  ~DIMANGULAR~, ~DIMCONTINUE~ and the like, and by ~LEADER~, and changed by
+  ~DIMEDIT~, ~DIMTEDIT~ and ~DIMOVERRIDE~. ~-DIMSTYLE~ saves, restores and
+  applies styles. Dimension variables that differ from the current style
+  become overrides of the new dimension.
+- A command may be given over several calls:
+  ~(command "_.PLINE") (foreach p points (command p)) (command "")~. In
+  between it is open: ~CMDACTIVE~ is 1, ~CMDNAMES~ has its name, and the
+  drawing has what the command made so far. ~(command)~ ends it, and so
+  does a command whose name comes after a dot, as in ~"_.LINE"~. When the
+  program changes the drawing in between, with ~entmake~ for instance, the
+  open command ends with what it has.
 - A ~(command ...)~ argument may be a *selection set* (the vendor
   contract for object-selection prompts): ~(command "._erase" ss "")~
   erases the set's members (and their subentity runs); ~MOVE~ and
@@ -1760,8 +2124,9 @@ provides that surface through the host backend:
   history:
   - ~(vla-startundomark doc)~ / ~(vla-endundomark doc)~ and
     ~(command "._undo" "_begin")~ / ~"_end"~ open and close a group.
-    Groups nest by count: only the outermost pair counts, and ~UNDOCTL~
-    bit 8 is set while one is open.
+    Groups do not nest: a second ~_Begin~ ends the group that is open and
+    begins another, and an ~_End~ too many does nothing, as in AutoCAD and
+    BricsCAD. ~UNDOCTL~ bit 8 is set while one is open.
   - ~(command "._undo" "_mark")~ places a mark; ~UNDOMARKS~ counts them.
   - ~(command "._u")~ (or ~"._undo" "1"~, ~"._undo" n~) undoes the last
     step: a closed group, or else the last top-level command (the
@@ -1781,11 +2146,10 @@ provides that surface through the host backend:
 
   Each step holds a copy of the drawing, so a document keeps its last 50
   command or group steps. Marks and the open group are always kept.
-  SPEC-UNCERTAIN (not yet measured on the vendors): nested ~UNDO _Begin~
-  counts, where AutoCAD documents it as closing the open group and
-  opening a new one. Also unmeasured: what ~U~ does at a mark (cador steps
-  over it), and LISP changes made outside any command or group, which
-  belong to the previous command's step.
+  LISP changes made outside any command or group belong to the previous
+  command's step, as in both products.
+  SPEC-UNCERTAIN (not yet measured on the vendors): what ~U~ does at a mark
+  (cador steps over it).
 - Entity ActiveX *properties* read and write the entity's DXF groups:
   on an entity-backed VLA-object, ~TextString~ / ~TagString~ /
   ~Layer~ / ~Color~ / ~Height~ / ~Rotation~ (radians, the entget
@@ -1798,7 +2162,8 @@ provides that surface through the host backend:
   ~vlax-3d-point~ results (or plain lists) on writes.
 - *Curve geometry* (since 2.3.8): ~vlax-curve-*~ and the geometric
   ActiveX properties share one analytic model of LINE, RAY, XLINE,
-  CIRCLE, ARC, LWPOLYLINE and 2D/3D POLYLINE, with the vendor parameter
+  CIRCLE, ARC, LWPOLYLINE, 2D/3D POLYLINE and, since 2.6.95, ELLIPSE and
+  SPLINE, with the vendor parameter
   conventions: a LINE's parameter is the distance, a CIRCLE's or an
   ARC's is the *angle in radians* (an ARC runs from its start angle to
   its end angle, the latter raised by 2pi when it is not above the
@@ -1829,13 +2194,23 @@ provides that surface through the host backend:
   length), and AutoCAD's 2D POLYLINE refuses a distance at its length. A
   point counts as on the curve within 1e-10 (AutoCAD's LWPOLYLINE ignores
   the point's Z; a 2D point is in the curve's plane on AutoCAD, at Z 0 on
-  BricsCAD), and BricsCAD answers 0 rather than ~nil~ for a point off a
-  LINE or a polyline lying at Z 0. A LINE's first derivative is END -
+  BricsCAD). For a point that is not on the curve BricsCAD answers the
+  parameter of the curve's start or end when that one is at (0 0 0), and
+  ~nil~ otherwise, whatever the curve. A LINE's first derivative is END -
   START; on a bulge segment the derivative has length R. ~getArea~ of a
   LINE is 0, and a closed polyline is periodic. ~entmake~ normalises an
   ARC's angles into [0, 2pi) except under a BricsCAD dialect, which keeps
   them and measures from the stored start angle. LWPOLYLINE
   ~Coordinates~ reads and writes the flat x y list.
+
+  An ELLIPSE's parameter is its angle (group 41 to 42), a SPLINE's that of
+  its knots. Points and derivatives go on past the ends, distances stop
+  there. ~getParamAtDist~ of a distance past an end goes round an ellipse,
+  and goes on along a spline on BricsCAD; on AutoCAD it answers 0 for a
+  spline. A point is on them within 1e-6 (1e-10 for an ellipse on
+  BricsCAD). ~getClosestPointToProjection~ takes any direction for them.
+  The lengths of splines are exact here; those of the products are up to
+  1e-4 of the length off. A HELIX or a LEADER still answers ~nil~.
 - Block references work end-to-end: ~(vla-insertblock space pt name
   xs ys zs rot)~ creates the INSERT with an ATTRIB per non-constant
   ATTDEF of the definition (transformed to the placement);
@@ -1845,9 +2220,10 @@ provides that surface through the host backend:
   plain-LISP-data contract. Entity methods ~Move~ / ~Rotate~ /
   ~Copy~ / ~Delete~ / ~Erase~ / ~Update~ mutate the drawing, and
   ~(vla-getboundingbox obj 'll 'ur)~ assigns the two quoted output
-  symbols, as the vendors do. The box of a TEXT / ATTRIB / ATTDEF is
-  its glyph ink, the same box ~textbox~ returns, placed at the
-  alignment point and rotated. Both use the Standard font's metrics
+  symbols, as the vendors do; it counts the curves and the texts of the
+  block of an insert. The box of a TEXT / ATTRIB / ATTDEF is its glyph
+  ink, the same box ~textbox~ returns, placed at the alignment point and
+  rotated; under the AutoCAD dialects it is as wide as its advance. Both use the Standard font's metrics
   measured on AutoCAD and BricsCAD: under the default dialects, spaces
   carry no ink and a box that does not straddle the baseline is
   reported touching it (AutoCAD); under a BricsCAD dialect the true
@@ -1879,8 +2255,11 @@ provides that surface through the host backend:
     lines and concentric circles give no point.
   - Their *order* is the vendor's, which the reference does not specify
     and AutoCAD and BricsCAD do not share; clautolisp follows BricsCAD
-    under a BricsCAD dialect and AutoCAD otherwise. On both, a line
-    against a circle gives the point farther from the line's start first;
+    under a BricsCAD dialect and AutoCAD otherwise. A line against a
+    circle gives the point farther from the line's start first -- on
+    BricsCAD (V25 / V27), for a ~LINE~ or ~RAY~ against a ~CIRCLE~, the
+    point farther along the line's direction, which differs when the line
+    starts inside or beyond the circle;
     a line against an arc, the points by decreasing offset from the arc's
     start; two circles or arcs, the point left of the line joining the
     centres first. AutoCAD computes ~acExtendOtherEntity~ /
@@ -2022,344 +2401,293 @@ printf 'name=Claude\nshout=1\naccept\n' | clautolisp -norc -q --dcl tui -l greet
    => Hello, CLAUDE!
 #+end_example
 
-** The cadgui GUI host: a commands-first command line
-The cadgui GUI host (the Qt window shipped by the release-3.0 effort) drives
-each open drawing from a *command line* that works like AutoCAD's and
-BricsCAD's, not like the AutoLISP REPL. This section documents what a user
-sees there; the AutoLISP operators themselves are in the AutoLISP Spec.
+** OpenDCL projects
 
-*Commands come first.* What you type at the cadgui command line is read as a
-*command* when it names one — ~LINE~, ~CIRCLE~, ~QUIT~ — exactly as in
-AutoCAD/BricsCAD, where a bare word is never a symbol to evaluate. A command
-word runs the command (its interactive form, reading its points and distances
-from the canvas or the command line); an unknown command word is *shown back
-on the document* rather than silently evaluated. Only a line that is clearly
-AutoLISP — one that starts with ~(~ — is evaluated as an expression, and a
-leading ~!~ forces AutoLISP evaluation of whatever follows. A bare data token
-(a number) is evaluated, not treated as a command. The non-localised ~_~
-prefix (~_LINE~) and AutoCAD's leading-dot forms are accepted and strip to the
-same command.
+clautolisp reads OpenDCL projects (~.odcl~), shows their forms and has the basic
+~dcl-*~ functions.
+As in a CAD, they exist once the command OPENDCL has run:
 
-*Draw-command prompts.* The interactive draw commands prompt in the
-BricsCAD/AutoCAD shape, in English: ~LINE~ asks “Specify first point:” then
-“Specify next point:”, ~CIRCLE~ asks “Specify center point:” then
-“Specify radius:”, ~RECTANG~ asks for the two corners, and so on. The prompt
-appears on the document's own command line while the read is open; a canvas
-click answers it just as a typed coordinate does. An option is typed by its name
-or its abbreviation (the capitalised letters), with or without a leading ~_~.
+#+begin_src lisp
+(command "_OPENDCL")
+(dcl-Project-Load "demo")               ; demo.odcl, found as LOAD finds a file
+(dcl-Control-SetCaption "Demo" "Main" "Ok" "Go")
+(dcl-Form-Show Demo/Main)
+#+end_src
 
-The ~LINE~ chain prompt is “Specify next point or [Close/Undo/Angle/Length]:”
-(Close/Undo appear once at least two points exist):
+The forms are shown by the program ~clautolisp-gui-qt~
+(~tools/clautolisp-gui-qt~, which needs Qt 6), given with ~--gui CMD~ or
+~$CLAUTOLISP_GUI~:
 
-- *Close* draws a final segment back to the first point and ends the chain;
-- *Undo* removes the last segment and steps back one point;
-- *Angle* reads an angle then a length and places the next point in that
-  direction;
-- *Length* reads a length and continues in the same direction as the previous
-  segment.
+#+begin_src sh
+clautolisp --gui clautolisp-gui-qt -i -l my-program.lsp
+#+end_src
 
-Pressing Enter on an empty line ends the chain without closing it.
+~--dcl~ changes nothing for them: there is no terminal version of an OpenDCL form.
+Without that program ~dcl-Form-Show~ says so and returns ~nil~. Everything else
+works, so a program can be loaded and its forms and properties inspected and
+changed.
 
-A command typed with coordinates on the line — ~LINE 0,0 10,10~ — runs those
-points and then /keeps prompting/ for the next one, exactly as AutoCAD and
-BricsCAD do: supplying points does not end the command, Enter (an empty line)
-does. The same holds for a scripted ~(command "_LINE" p1 p2 ...)~: it draws
-the segments given and stays active for more points unless the argument list
-ends with a RETURN, written either ~""~ or ~nil~ (the two are equivalent —
-~(command "_LINE" p1 p2 "")~ and ~(command "_LINE" p1 p2 nil)~ both draw the
-one segment and stop). This is the ~command~ operator's behaviour and is
-documented in full in the AutoLISP Spec; it is noted here because it governs
-what the cadgui command line does when you feed a draw command points.
+- Shown: modal and modeless dialogs, palettes and control bars (as windows of
+  their own), tab pages, file dialogs. Not yet: options tabs.
+- Controls: labels, text buttons, text boxes, check boxes, option buttons, frames,
+  tab strips, combo boxes (with images too), list boxes, list views, grids, trees,
+  graphic buttons, picture boxes, splitters, rectangles, sliders, scroll bars, spin
+  buttons, angle sliders, progress bars, hyperlinks, calendars, option lists, slide
+  views, hatch patterns, drawing previews, drawing lists, block views, block lists, pages of
+  HTML, animations, file explorers. *ActiveX controls are drawn as a grey box with the name of their type*, and do nothing. Windows metafiles are not shown.
+- Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
+  ~KillFocus~, ~Changed~ (tab strip), ~SelChanged~, ~DropDown~ (combo box),
+  ~DblClicked~ and ~RightClick~ (list box), ~SplitterMoved~, ~MouseMove~; ~KeyDown~
+  and ~KeyUp~ (text box); for picture boxes ~Paint~, ~KeyDown~,
+  ~KeyUp~ and those of the mouse; for list views ~KeyDown~, ~KeyUp~,
+  ~MouseDown~, ~MouseUp~, ~ColumnClick~, ~BeginLabelEdit~, ~EndLabelEdit~ and ~RightDblClick~; for grids
+  the same and ~ButtonClicked~; for trees ~ItemExpanding~, ~ItemExpanded~,
+  ~DeleteItem~, those of the labels, of the keys and of the clicks; ~Scroll~,
+  ~Scrolled~, ~ReleasedCapture~ and ~Changed~ of the controls with a value;
+  ~SelChanging~ (tab strip); ~SelChanged~ and ~Select~ (calendar); the same as a picture
+  box for slide views, without the keys and ~Paint~ for hatch patterns; ~Clicked~, ~DblClicked~ and
+  ~MouseMove~ of drawing previews; those of a list box and ~FolderChanged~ for drawing
+  lists; ~Clicked~, ~DblClicked~, ~RightClick~, ~MouseDown~, ~MouseUp~ and ~MouseMove~
+  for block views; those of a list view, without the
+  column, for block lists; ~NavigationComplete~ and ~DocumentComplete~ of pages;
+  ~SelChanged~, ~TypeChanged~ and ~FolderChanged~ of file explorers; those of drag and
+  drop, below; ~Initialize~,
+  ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~, ~Timer~ and ~Help~ (F1) of
+  the forms, and ~MouseEntered~ and ~MouseMovedOff~ of those that are not modal.
+- ~EventInvoke~ :: when it is 1, in a form that is not modal, the handlers are called once
+  clautolisp waits for a command, not while another handler or a modal form is busy.
+  Those whose value counts, as ~CancelClose~, and ~Initialize~ are called at once.
 
-The fixed-arity draw commands stay active the same way for their own missing
-input: ~CIRCLE~ prompts for the centre and then the radius (the radius may be
-typed as a number or picked as a point on the circle), and the three-point
-~ARC~ prompts for whichever of its points you did not supply, so
-~(command "_CIRCLE")~, ~(command "_CIRCLE" c)~ and ~(command "_ARC" p1)~ all
-keep asking for the rest. Unlike ~LINE~ they read a fixed count rather than
-until Enter.
+~dcl-Form-Show~ returns at once for a form that is not modal. The form stays while
+the REPL waits for a line, and its handlers run then; it disappears with
+clautolisp. So a script that shows such a form needs ~-i~, as above.
 
-The ~CIRCLE~ centre prompt is “Specify center point or [2P/3P]:” and the radius
-prompt is “Specify radius or [Diameter]:”:
+- Projects :: ~dcl-Project-Load~, ~dcl-Project-Unload~, ~dcl-Project-GetForms~,
+  ~dcl-GetProjects~, ~dcl-Project-Import~, ~dcl-Project-Export~,
+  ~dcl-Project-GetPictures~, ~dcl-Project-GetPictureSize~,
+  ~dcl-Project-ExportPicture~, ~dcl-Project-SetPicture~, ~dcl-Project-SaveAs~ and
+  ~dcl-Project-Dump~. ~dcl-Project-SaveAs~ and ~dcl-Project-Export~ give the project with
+  the present values of the properties. A name that ends in ~.lsp~ gives a Lisp file.
+  Pictures can be bitmaps, GIF, JPEG, PNG, icons and metafiles; those
+  last ones are kept but not shown. Of an icon file, the image nearest to 32 by 32 is
+  taken. When the file cannot be read, ~dcl-Project-SetPicture~ returns ~nil~ and keeps
+  the old picture; OpenDCL returns ~T~ and loses it. What ~dcl-Project-Dump~
+  prints is not laid out as in OpenDCL.
+- Forms :: ~dcl-Form-Show~, ~dcl-Form-Close~, ~dcl-Form-IsActive~,
+  ~dcl-Form-GetControls~, ~dcl-Form-GetUUID~, ~dcl-Form-Center~, ~dcl-Form-CloseAll~,
+  ~dcl-Form-Enable~, ~dcl-Form-GetControlArea~, ~dcl-Form-Hide~, ~dcl-Form-IsEnabled~,
+  ~dcl-Form-IsFloating~, ~dcl-Form-IsVisible~, ~dcl-Form-RecalcLayout~,
+  ~dcl-Form-Resize~, ~dcl-Form-SetMinMaxSizes~, ~dcl-Form-StartTimer~,
+  ~dcl-Form-Dump~. ~dcl-Form-IsApplyEnabled~ and ~dcl-Form-SetApplyEnabled~ return
+  ~nil~: they are for options tabs.
+- Forms and controls :: ~dcl-Control-SetFocus~, ~dcl-Control-GetPos~,
+  ~dcl-Control-SetPos~, ~dcl-Control-ZOrder~, ~dcl-Control-Redraw~,
+  ~dcl-Control-ShowToolTip~, ~dcl-Control-GetHWND~ and ~dcl-Control-Dump~. The place of a
+  form is on the screen, with its frame. ~dcl-Control-GetHWND~ of a control gives the
+  number of the window of its form.
+- Properties :: ~dcl-Control-GetProperty~, ~dcl-Control-SetProperty~,
+  ~dcl-Control-GetProperties~, ~dcl-Control-GetName~,
+  ~dcl-Control-GetControlType~, and a ~dcl-Control-Get...~ and a
+  ~dcl-Control-Set...~ for each property, as ~dcl-Control-GetCaption~.
+- Text boxes :: all the functions ~dcl-TextBox-...~. A filter of ~dcl-TextBox-SetFilter~
+  takes the place of that of ~FilterStyle~. The user can undo several changes, not only
+  the last one as in Windows.
+- Binary files :: ~dcl-BinFile-Open~, ~dcl-BinFile-Write~, ~dcl-BinFile-Read~,
+  ~dcl-BinFile-Check~ and ~dcl-BinFile-Close~, with the format of OpenDCL. Numbers, strings,
+  ~T~, ~nil~, lists and dotted pairs can be written; *not entity names*. A list of two or
+  three reals is a point, as in a CAD.
+- Image lists :: ~dcl-ImageList-GetCount~, ~dcl-ImageList-GetSize~ and
+  ~dcl-ImageList-SetAt~, for the property ~ImageList~ of grids, list views, tab strips and
+  trees, which can be set to the image list of another control. The images are bitmaps, PNG,
+  GIF, JPEG (not in CMYK) and icons, *not metafiles*. Light grey (192 192 192) is
+  transparent. A list that has been emptied takes the size of the next image.
+- Combo boxes and list boxes :: all the functions ~dcl-ComboBox-...~ and
+  ~dcl-ListBox-...~ of OpenDCL. The form must be active, as in a CAD.
+- Combo boxes with images :: all the functions ~dcl-ImageComboBox-...~.
+- List views :: all the functions ~dcl-ListView-...~. The rows and columns go when the
+  form is closed.
+- Grids :: all the functions ~dcl-Grid-...~. The rows go when the form is closed; the
+  columns of ~dcl-Grid-AddColumns~ stay, since they are properties. The cells whose
+  style is a colour (30, and 31 for the true colours) open a dialog, which knows no color
+  books. Those of plot styles and plotters have an empty list, those of arrow heads
+  and fonts no picture. An angle or a distance is kept as it was typed, not converted
+  to the units of the drawing.
+- Trees :: all the functions ~dcl-Tree-...~. The items go when the form is closed,
+  without ~DeleteItem~. A handler of ~ItemExpanding~ can fill the item: it opens
+  afterwards.
+- Calendars :: all the functions ~dcl-Calendar-...~. A date is a list, ~(2026 12 22)~.
+- Option lists :: all the functions ~dcl-OptionList-...~. The buttons are all enabled
+  again when their captions change.
+- Tab strips :: all the functions ~dcl-TabStrip-...~. With ~MultiRow~, the tabs that do not
+  fit go to other rows, and the row of the current tab comes next to the page; when
+  ~TabStyle~ is 1 they look like buttons, whose rows stay in place.
+- Progress bars :: ~dcl-ProgressBar-Reset~, and ~dcl-ProgressBar-SetPos~, which OpenDCL
+  has but does not document: it moves the bar and leaves the property ~Value~ alone.
+  Otherwise set ~Value~.
+- Hyperlinks :: a click opens the page or the file with the program the system has for
+  it, without calling a handler.
+- Picture boxes :: all the functions ~dcl-PictureBox-...~.
+- Slide views :: all the functions ~dcl-SlideView-...~. ~dcl-SlideView-Load~ finds a
+  file ~.sld~ or ~.slb~ (then with the name of the slide) as ~LOAD~ finds a file. The
+  slides of AutoCAD before release 9 cannot be read. What is drawn stays until the slide,
+  the size or the background changes, also when it is drawn in the handler of
+  ~Initialize~.
+- Drawing previews :: all the functions ~dcl-DwgPreview-...~. They show the small picture
+  that the CAD has saved in the ~.dwg~ file, and nothing when there is none, as in the
+  drawings that clautolisp writes.
+- Drawing lists :: all the functions ~dcl-DwgList-...~. The list shows the current folder
+  when the form opens. A double click opens a folder. The first combo box of folders of the
+  form and the list follow each other.
+- Block views :: all the functions ~dcl-BlockView-...~. They show a block of the current
+  drawing or of a file, or the model space of a file. With the mouse, the user zooms, moves
+  and turns what is shown, as ~InterfaceMode~ allows. *This is clautolisp's own drawing, simpler
+  than that of a CAD*: lines are continuous and thin; thicknesses, shapes, solids and
+  regions (ACIS), infinite lines, viewports and images are not shown; texts are in a font
+  of the machine. What comes after 400000 points is left out, and clautolisp says so.
+- Block lists :: all the functions ~dcl-BlockList-...~. The list has the blocks of the
+  current drawing, without the anonymous ones and the external references, when the form
+  opens. *It does not follow the drawing*: call ~dcl-BlockList-Reset~ after a change.
+- Pages :: all the functions ~dcl-Html-...~. *This is no web browser*: it shows simple pages,
+  files or of the network, with images and some style sheets (~type="text/css"~), without
+  scripts, forms or frames. ~GoHome~ and ~GoSearch~ show an empty page. ~GetFullName~
+  gives the file that is shown, and ~GetHtmlDocument~ what is in the body as it was
+  written. ~dcl-Html-UpdateHtmlCode~ calls no handler.
+- Animations :: all the functions ~dcl-Animation-...~. They play the files ~.avi~ that the
+  control of Windows can play, not compressed or run-length encoded, without the sound.
+- File dialogs :: ~dcl-Form-Show~ takes, after the form, the folder to start in, a file
+  and the extension given to a name typed without one; each can be left out. It returns
+  the file, or the list of files when ~FileExplorerStyle~ is 1 (open) and
+  ~MultipleSelection~ is true, or a number when the user cancels (2) or a handler closes
+  the form. The functions are ~dcl-FileExplorer-...~, all of them. The dialog is that
+  of Qt, not that of the system, and *has no read-only check box*. ~MultipleSelection~,
+  ~FileMustExist~ and ~CreationPrompt~ count only for a file to open, ~OverWritePrompt~
+  only for one to save.
+- Drag and drop :: ~DragnDropAllowBegin~ lets the user drag from a control,
+  ~DragnDropAllowDrop~ drop on it. The events are ~DragnDropBegin~, ~DragOverFromControl~,
+  ~DragnDropFromControl~ and ~DragnDropFromOther~ (from another program). Without a
+  handler for what is dropped, text goes into text boxes, list boxes, list views and
+  trees, where the user drops it; the ~Ctrl~ key copies, otherwise what was dragged is
+  removed from the control it comes from. The user can so put the items of a list or of a
+  tree in another order. Where the documentation of OpenDCL and its code differ, clautolisp
+  follows the code:
+  - when ~DragOverFromControl~ returns ~nil~, the user cannot drop there, except on a tree;
+  - *what was moved is removed even when a handler takes what is dropped*; that of a tree
+    can return ~-1~, and then clautolisp does what it does without a handler;
+  - the data of the items (~ItemData~) does not go with them;
+  - of several files dropped on a list view, only the first one is added.
+  ~DragnDropToAutoCAD~ is never called: the forms are in a program that has no drawing.
+  Nothing can be dropped on block lists and drawing lists.
+- Hatch patterns :: ~dcl-Hatch-SetPattern~ and ~dcl-Hatch-Clear~. The pattern is sought in
+  ~NAME.pat~, then in ~acad.pat~ or BricsCAD's ~default.pat~ (~acadiso.pat~ or ~iso.pat~
+  when ~MEASUREMENT~ is 1): *put the folder of these files of your CAD on the support
+  path*, since clautolisp does not have them. Without them there are only ANSI31, ANSI37
+  and SOLID. A pattern that is not found shows nothing, and clautolisp says so; the
+  function returns ~T~ all the same, as OpenDCL does.
+- Messages :: ~dcl-MessageBox~, with all its buttons and icons; its language is ignored, and
+  its Help button does nothing. Without a program to show windows, the message is written
+  in the terminal, and the function returns 1 when there is only the button OK, ~nil~
+  otherwise. ~dcl-SuppressMessages~ is for the messages of OpenDCL (~; OpenDCL: ...~),
+  not for the errors of AutoLISP.
+- Questions :: ~dcl-SelectFiles~, ~dcl-SelectFolder~, ~dcl-SelectLineType~ and
+  ~dcl-SelectLineWeight~. When the user cancels they return ~nil~. The third argument of
+  ~dcl-SelectFolder~, the root, is only where the dialog begins when the second one is
+  missing, and the fourth one is ignored. ~dcl-SelectLineType~ has no button to load
+  other linetypes.
+- Later :: ~dcl-DelayedInvoke~ calls a function after some milliseconds: while a modal form
+  is shown, or once clautolisp waits for a line in the REPL, *not while a program runs or
+  a message box is shown*. ~dcl-SendString~ writes on the command line what clautolisp does
+  when it waits for the next line: expressions, and commands whose words are separated by
+  blanks or ends of line. As in a CAD, the last word needs a blank or an end of line
+  after it.
+- The screen :: ~dcl-GetScreenSize~, ~dcl-GetMouseCoords~, ~dcl-GetFocus~,
+  ~dcl-ForceDwgRedraw~, ~dcl-GetOLEColorValue~, ~dcl-GetBlockSize~, and
+  ~dcl-XPixelsToTwips~, ~dcl-YPixelsToTwips~, ~dcl-XTwipsToPixels~ and
+  ~dcl-YTwipsToPixels~, always with 96 pixels in an inch. ~dcl-GetDwgMouseCoords~ and
+  ~dcl-SetCmdBarFocus~ return ~nil~: clautolisp has no window for the drawing nor for
+  the command line.
+- The system :: ~dcl-NavigateToURL~ and ~dcl-ActivateEmail~ open the program the system has for
+  that. ~dcl-DirFiles~ gives the folders too, and ~dcl-GetHardDriveSize~ the *free* space:
+  this is what the code of OpenDCL does. ~dcl-RegisterActiveXCtrl~ returns ~nil~.
+- OpenDCL itself :: ~dcl-Invoke~, ~dcl-UpdateVarNames~, ~dcl-GetVersion~ and
+  ~dcl-GetVersionEx~, which give 10.1 and ~"10.1.2.3"~, the version these functions are
+  those of. clautolisp never looks for a new version: ~dcl-UpdateCheck~ returns ~nil~, and
+  ~dcl-SetAutoUpdateCheck~ ~T~ only when it is to be disabled.
+- Drawings :: ~dcl-InsertBlock~ inserts a drawing file in the current drawing, and
+  ~dcl-AttachXref~ attaches it as an external reference, in an event handler too, where
+  commands are not possible. Without a name for the block, it is that of the file up to
+  its *first* point: ~part~ for ~part.v1.dwg~, where ~INSERT~ has ~part.v1~.
+  ~dcl-InsertBlock~ replaces a block of that name, does not convert the units, and gives
+  the attributes an empty text. Both return ~nil~ when the file cannot be used.
 
-- *2P* takes two points on the diameter (centre at their midpoint);
-- *3P* takes three points on the circle (its circumcircle);
-- *Diameter* reads a diameter instead of a radius.
+What is drawn in a picture box disappears when the box is painted again, unless
+~dcl-PictureBox-StoreImage~ keeps it: draw in the handler of ~Paint~. While the box
+cannot be seen, as in the handler of ~Initialize~, the functions that draw do nothing
+and return ~nil~.
 
-~CIRCLE~ Ttr (tangent-tangent-radius) and Ttt geometry need object selection and
-tangency solving and are not wired yet; typing them is not faked — they are a
-planned parity step (deferred to a follow-up).
+The combo boxes that show things of the CAD (~ComboBoxStyle~ 3 and above) are filled
+when their form is opened: arrow heads, colours, lineweights, the layers and
+linetypes of the drawing, the fonts of the machine, and folders: those that lead to
+the one selected, then those in it, where OpenDCL shows a tree. The names are in
+English. Those of plot styles, plotters and paper sizes are empty. "Select Color..." opens
+the dialog of the colours, and the one chosen becomes an item; *the program does not see
+"Select Color..." in the list*. Beside a layer are its colour, a lamp, dark when the layer
+is off, and a sun, or a snowflake when it is frozen. ~dcl-ComboBox-Clear~ looks up the layers, linetypes and
+fonts again.
 
-*The "-" command-line projection.* As with DCL dialogs above, prefixing a
-command with ~-~ forces its *command-line* form instead of a modal GUI dialog
-for that one invocation — the same convention AutoCAD spells ~-command~.
-Under cadgui this governs the commands whose steps would otherwise pop a
-dialog: ~-QUIT~ runs the quit prompts at the command line rather than in a
-message box. The system variables ~CMDDIA~ and ~FILEDIA~ set the session
-default (non-zero = dialogs on): with ~CMDDIA~ on, a keyword prompt such as the
-save-on-quit question is a modal dialog; with ~FILEDIA~ on, a file prompt is a
-file chooser; a ~-~ prefix overrides both to the command line for that command.
+Where OpenDCL does not do what its documentation says, clautolisp does what OpenDCL
+does: ~FindStringExact~ ignores the case; ~dcl-ComboBox-GetEditSel~ and
+~dcl-TextBox-GetSel~ return the end before the start; ~dcl-TextBox-LineScroll~ scrolls by a
+number of lines, not to a line; ~dcl-ComboBox-ClearEdit~ removes only what is selected in the edit
+box; ~dcl-ListBox-GetSelectedNths~ returns ~nil~ for a list box where only one item
+can be selected; ~AddString~ returns the number of items less one, even when the
+list is sorted; adding to a list box forgets what was selected;
+~dcl-ImageComboBox-AddString~ does not change the property ~List~;
+the kinds of ~dcl-PictureBox-DrawEdge~ are 1 raised and 2 sunken (outer edge), 3 and 4
+the same (inner edge), 5 raised, 6 sunken, 7 etched and 8 bump; the patterns of
+~DrawHatchRect~ go from 0 to 5; text is drawn on white unless a colour is given;
+~MouseWheel~ gives the place on the screen; a picture box whose ~MouseDown~ or
+~MouseUp~ has a handler sends no ~Clicked~; the columns of ~dcl-ListView-AddColumns~
+are centred unless a justification is given; an item of ~dcl-ListView-AddString~ gets
+the first image, and a delimiter at the very beginning does not count;
+~SortTextItems~ and ~SortNumericItems~ of a list view leave the data of ~SetItemData~
+where they are; ~SetCurSel~ adds to what is selected when several items can be;
+~dcl-Grid-SetCurCell~, ~dcl-Grid-DeleteRow~ and ~dcl-Grid-Clear~ call the handler of
+~SelChanged~; ~dcl-Grid-CancelCellEdit~ keeps what was typed, while the Escape key does
+not; checking the option button of a cell does not clear the others of its column;
+~dcl-Grid-HitPointTest~ returns ~(-1 -1)~ where there is no cell;
+~dcl-Tree-GetRootItem~ returns the first item; an item added without a third image has
+none while it is open; ~dcl-Tree-AddChild~ returns 0 when the key is taken, and
+~dcl-Tree-AddParent~ ~nil~; ~dcl-Tree-IsItemExpanded~ is true of the last item when it has
+nothing under it; ~dcl-Tree-SelectSetFirstVisible~ scrolls but selects nothing;
+~dcl-Tree-SelectItem~ with an item that is not there selects nothing any more; the
+functions that select, open or delete items of a tree call its handlers (~ItemExpanding~
+only the first time an item opens); ~Clicked~ comes before ~SelChanged~; a tree that gets
+the focus selects its first item; ~Changed~ of a spin button is also called at the end of
+its range, where the value stays; a calendar does not call the handler of ~GetDayState~,
+and lets the user select up to 7 days in a row as soon as ~MaxSelectCount~ is more than
+1; ~GetCurSel~ and ~SetCurSel~ of such a calendar return ~nil~, as ~GetSelRangeStart~ and
+the like do for one where only one day can be selected; ~dcl-OptionList-SetCurSel~ always
+returns ~T~; ~dcl-TabStrip-SetCurSel~, ~HideTab~ and ~ShowTab~ call the handler of
+~Changed~ when they change the tab, the first one always, and the last two always return
+~T~; ~dcl-DwgList-DeleteItem~ always returns ~T~, and ~dcl-DwgPreview-LoadDwg~ also
+removes the highlight; the functions that display a block or a drawing take three reals as X, Y
+and the zoom; ~dcl-BlockView-DisplayBlock~ with a block that is not there leaves what was
+shown; ~dcl-Form-Enable~ returns ~T~ only when the form was disabled; ~dcl-Form-CloseAll~
+returns ~nil~ and closes the forms with -1; ~dcl-Control-ZOrder~ changes the order of the
+Tab key too; a form that a program resizes does not call the handler of ~Size~. Three
+differences: ~PaintPicture~ with a mask draws a bitmap as documented, where OpenDCL draws
+nothing; ~dcl-Form-Center~ with a size gives the form this size, as documented;
+~dcl-SlideView-SlideImage~ draws a slide with the width that is given, where OpenDCL adds
+the place to it.
 
-*QUIT and EXIT, and saving on the way out.* ~QUIT~ (or ~EXIT~) ends the whole
-cadgui session. It never exits from a drawing's own thread — the request is
-routed to the GUI's main thread — so it cannot crash the window. Before it
-exits it accounts for every *modified* drawing:
+All the functions and properties, with their old names, are listed in the annex
+/Functions and properties of OpenDCL/ (~clautolisp-opendcl-functions.org~, shipped with
+the manual).
 
-- ~QUIT~ with no argument *asks*, once per modified drawing:
-  “Save changes to NAME? [Yes/No/Cancel]”. *Yes* saves that drawing, *No*
-  discards its changes, and *Cancel* aborts the quit entirely (nothing is
-  saved beyond what Yes already wrote, and the session stays open). A drawing
-  that has a filename is written to it; an untitled one first asks
-  “Save drawing as:” for a path.
-- ~QUIT~ ~Yes~ (or ~_Y~) saves *every* modified drawing, then exits.
-- ~QUIT~ ~No~ (or ~_N~) discards every change and exits at once.
-
-A session with nothing modified exits immediately.
-
-*Dimensioning with the general ~DIM~ command.* Typing ~DIM~ (or ~DIMENSION~)
-starts the general dimensioning command, the same one AutoCAD (2016 and later)
-and BricsCAD offer: instead of choosing a dimension type up front you *pick an
-object and the type is inferred*. Picking a *line* makes a linear dimension on
-its two endpoints, a *circle* a diameter dimension, an *arc* a radius
-dimension. While you are choosing the object, the entity under the cursor is
-highlighted and a short label beside the cursor names the type ~DIM~ will
-infer for it (~LINEAR~, ~DIAMETER~ or ~RADIUS~), so you can see which one
-~DIM~ will dimension, and what kind, before you click. The
-pending dimension previews as you move the cursor to place the
-dimension line; click to set it, and the command *loops* so one ~DIM~
-invocation can dimension object after object. If instead you *click in empty
-space* -- where there is no object to dimension -- that point becomes the
-*first extension-line origin* of a linear dimension: ~DIM~ then asks for the
-second extension-line origin and the dimension-line location, drawing a linear
-dimension between the two points you pick (the two-point start, as the vendors
-do). Press Enter or Escape at the first prompt to end.
-
-After you pick an object, before you place the dimension line, you can type a
-*type-override keyword* to change what ~DIM~ makes for that object. For a
-*line*: ~Aligned~ (a dimension parallel to the line instead of horizontal or
-vertical), ~Horizontal~, ~Vertical~, or ~Rotated~ (then an angle in degrees for
-the dimension line). For a *circle* or *arc*: ~Radius~ or ~Diameter~ (overriding
-the default); for an *arc* also ~Length~ (an arc-length dimension). For any
-object, ~Text~ (then a replacement dimension text) or ~Angle~ (then an angle in
-degrees for the dimension text). A circle or arc also offers ~Jogged~ (a
-foreshortened radius dimension): after the keyword you pick the centre-override
-point, then the dimension-line location and the jog point. Type the keyword (or
-its highlighted letters) at the "Specify dimension line location or option:"
-prompt; you can give more than one before placing the dimension.
-
-The individual ~DIMLINEAR~,
-~DIMALIGNED~, ~DIMRADIUS~, ~DIMDIAMETER~, ~DIMANGULAR~, ~DIMORDINATE~ and
-~DIMCENTER~ commands remain available when you want a specific type, and the
-full ~DIM~ / ~QDIM~ option set (the per-object overrides above plus layer and
-the housekeeping options) is available by typing the command with its keywords;
-those operators are documented in the AutoLISP Spec.
-
-*Quick dimensioning with the ~QDIM~ command.* Typing ~QDIM~ starts the Quick
-Dimension command: the object-selection loop builds a selection set (click
-objects, or use window / crossing / ~ALL~), and after you end the selection you
-specify the dimension-line position -- optionally choosing a mode first from
-~Continuous~ (the default) / ~Staggered~ / ~Baseline~ / ~Ordinate~ / ~Radius~ /
-~Diameter~. The whole set is dimensioned at once. ~Continuous~ chains a linear
-dimension between each consecutive station; ~Baseline~ stacks dimensions from
-the first station; ~Staggered~ nests them -- pairing the stations from the
-centre outward (the innermost pair spans the central gap, the outermost the full
-extent) and stepping each dimension line one ~DIMDLI~ further from the geometry;
-~Ordinate~ marks each station's coordinate; ~Radius~ and ~Diameter~ make one
-radial dimension per circle or arc. Type the mode keyword (or its highlighted
-letters) at the position prompt, or pick a point directly to use ~Continuous~.
-
-The ~Edit~ keyword opens an add / remove sub-loop over the candidate dimension
-points before dimensioning, as AutoCAD and BricsCAD do. In the default ~Remove~
-sub-mode, each pick drops the dimension point nearest it; ~Add~ switches to
-inserting the points you pick; ~Remove~ switches back; and ~eXit~ (or Enter)
-ends the sub-loop. After ~eXit~ you choose a series mode (~Continuous~ the
-default) and the dimension-line position, and only the surviving points are
-dimensioned -- so you can prune the points QDIM would otherwise use, or add
-ones it missed.
-
-*Selecting and editing with grips.* With no command running, the cadgui
-canvas supports noun-first (pick-first) selection and hot-grip editing, as
-AutoCAD and BricsCAD do:
-
-- *Click an object* to select it: its grips appear as small blue handles --
-  a square at each line/polyline vertex and at a move point (a midpoint, a
-  circle or text insertion), a diamond at each circle/arc quadrant (a radius
-  grip), a triangle at each polyline edge midpoint. Clicking empty space
-  clears the selection.
-- *Hover* over a grip and it turns warm orange (the "hot" grip under the
-  cursor).
-- *Drag a grip* -- press on it, move, release -- to stretch the object: a
-  vertex grip relocates that point, a move grip translates the whole object,
-  a radius grip resets a circle/arc radius, a polyline edge grip shifts that
-  segment. A dashed line rubber-bands from the grabbed grip to the cursor
-  while you drag; press /Escape/ to abandon the drag (the grip snaps back).
-
-A centre move grip (a circle's centre, a text insertion) does not lie on the
-object's outline, so it is still editable because the object is already the
-current selection -- the drag uses it directly. Under the hood the gesture
-runs two clautolisp commands, so the same edits are scriptable:
-~(command "CLAL-PICK" PT)~ makes the object at ~PT~ the current selection (a
-point hitting nothing clears it), and
-~(command "CLAL-GRIPEDIT" GRIP-PT DEST)~ stretches the grip nearest ~GRIP-PT~
-to ~DEST~ (falling back to the current selection when ~GRIP-PT~ is not on any
-object's outline). These are clautolisp extensions with no vendor counterpart.
-
-*Object snaps.* While a command is asking for a point, the cursor snaps to
-nearby geometry (running object snaps), governed by the ~OSMODE~ system
-variable. A green marker names the active snap and its shape tells the type --
-a square for an endpoint, a triangle for a midpoint, a circle for a centre, a
-diamond for a quadrant, a crossed square for a node (an insertion point also
-shows a square); clicking then picks that exact point rather than the raw
-cursor position. ~OSMODE~ uses AutoCAD's bit encoding (1 endpoint, 2 midpoint,
-4 centre, 8 node, 16 quadrant, 64 insertion; the 16384 bit disables snapping),
-so ~(setvar "OSMODE" 5)~ turns on endpoint + centre, for example. The snap
-aperture is a fixed screen distance. Not yet wired (a planned parity step):
-intersection / perpendicular / tangent / nearest snaps, object-snap tracking,
-and the ortho / polar cursor constraints.
-
-*Dynamic input.* While a command is asking for a point, a prompt box floats
-next to the cursor and echoes whatever you type on the command line, so your
-attention stays at the drawing rather than at the bottom of the window. This is
-governed by the ~DYNMODE~ system variable: its bit 1 (pointer input) turns the
-floating box on -- the default (~DYNMODE~ 3) has it on -- and ~(setvar "DYNMODE"
-0)~ turns dynamic input off, so the prompt shows only at the top-left of the
-canvas. The command line stays the source of truth: the box mirrors it. Not yet
-wired (planned parity steps): the box currently shows a generic prompt (the
-command-specific prompt text does not yet reach the canvas); dimensional input
-(the live distance / angle fields of ~DYNMODE~ bit 2); editing a coordinate
-directly in the box; and the per-field ~DYNPICOORDS~ / ~DYNPIFORMAT~ formatting
-controls.
-
-*Selecting objects.* When an editing command (MOVE, ERASE, COPY, ...) asks you
-to select objects, you can click an object, drag a box (left-to-right = window,
-taking objects wholly inside; right-to-left = crossing, taking objects inside or
-crossed), or draw a lasso (hold Ctrl for a fence, Shift for a polygon). You can
-also type a selection keyword at the prompt: ~ALL~ selects every object in the
-drawing, ~L~ the last (newest) object, ~P~ / ~Previous~ the previous selection
-set, and the sub-mode keywords ~Remove~ / ~Add~ switch between removing objects
-from and adding them to the working set, with ~Undo~ reversing the last
-selection step. These mirror the ~ssget~ selection methods, which AutoLISP code
-can use directly too -- ~(ssget "_W" p1 p2)~ / ~(ssget "_C" p1 p2)~ (window /
-crossing over a rectangle), ~(ssget "_F" ptlist)~ (fence), ~(ssget "_WP" ptlist)~
-/ ~(ssget "_CP" ptlist)~ (window- / crossing-polygon), ~(ssget "_L")~ (last),
-~(ssget "_P")~ (the previous selection set) and ~(ssget "_X" [filter])~ (the
-whole-drawing scan).
-
-The ~QSELECT~ command builds a selection set by property filter. Where the
-vendors open a dialog, clautolisp takes a positional prompt sequence:
-~QSELECT <type> [<property> <value>] [Exclude] [Append]~. ~<type>~ is an entity
-type (~LINE~, ~CIRCLE~, ...) or ~*~ for any; ~<property>~ is ~Layer~, ~Color~,
-~LType~ or ~Name~ (a block or style name); ~Exclude~ selects every object that
-does *not* match (the complement) instead of the matches; ~Append~ adds the
-result to the current selection instead of replacing it. The matched set becomes
-the implied (pickfirst) selection, so the next command operates on it. Not yet
-wired in the canvas (planned parity steps): grip-based selection and the
-graphical Quick Select dialog with its full property list.
-
-*Display fidelity.* The canvas renders each object in its real colour: an
-explicit ACI index through the authoritative AutoCAD colour palette, a true
-colour (24-bit RGB) directly, and a BYLAYER object in its layer's colour.
-Lineweights are drawn when ~LWDISPLAY~ is on (as in AutoCAD, model-space
-lineweight display is off by default), at a fixed screen scale independent of
-zoom. Linetypes draw with their dash pattern -- the standard acad.lin patterns
-(DASHED, HIDDEN, CENTER, DOT, DASHDOT, PHANTOM, BORDER, DIVIDE and their
-~2~/~X2~ variants), scaled by the per-object linetype scale and the global
-~LTSCALE~; a pattern that would be finer than a few pixels at the current zoom
-is drawn solid rather than as an unreadable shimmer. Not yet rendered (a
-planned fidelity step): TEXT and MTEXT draw as a bounding-box placeholder
-rather than glyphs, and a hatch draws as its boundary outline rather than its
-fill pattern -- see the cadgui text-and-hatch rendering backlog.
-
-*Tables.* The ~TABLE~ command creates an ACAD_TABLE object. Where the vendors
-open the Insert Table dialog, clautolisp is headless and takes a positional
-prompt sequence: ~TABLE <columns> <rows> [<colwidth> <rowheight> [<x> <y>]]
-[Data <cell>...]~. ~<columns>~ and ~<rows>~ are required; the column width and
-row height default to 40 and 10, the insertion point (the table's top-left
-corner) to ~0,0~; the optional ~Data~ keyword fills the cells row-major from the
-tokens that follow. As AutoCAD does, the table is a block reference: the grid
-lines and cell text live in a backing block, so the table round-trips through DXF
-and draws through the normal block path. ~TABLEDIT~ (and the dash alias
-~-TABLEDIT~) edits a cell's text headlessly: ~TABLEDIT <point> <row> <col> <text>~
-selects the table at ~<point>~ (the canvas click sets the current pick), sets its
-0-based ~(row col)~ cell to the given text and regenerates the grid and cell text.
-Cells are merged with ~CLAL-TABLEMERGE <point> <r1> <c1> <r2> <c2>~ and unmerged with
-~CLAL-TABLEUNMERGE <point> <row> <col>~ -- clautolisp extensions (the ~CLAL-~ prefix
-marks a command with no AutoCAD / BricsCAD counterpart; the vendors merge cells only
-through the in-place cell editor, a GUI action with no command). ~CLAL-TABLEMERGE~
-merges the rectangular 0-based cell range ~(r1 c1)~--~(r2 c2)~ of the table at
-~<point>~ into one cell: the grid lines interior to the merged region are dropped and
-the merged cell shows the top-left (anchor) cell's text. The range is normalised and
-must cover at least two cells; a single-cell range, an out-of-range range, or a point
-that selects no table is a no-op. ~CLAL-TABLEUNMERGE~ removes the merge covering the
-given cell. The merge ranges round-trip through DXF with the table.
-Deferred: cell formatting (fonts, alignment, colours, borders) from the table style,
-the in-place MTEXT cell editor and the vla table-cell API, FIELD content inside cells,
-and the graphical Insert Table dialog.
-
-*Block editor.* ~BEDIT <name>~ (and the dash alias ~-BEDIT~) opens a block
-definition for editing: the subsequent draw commands append to that block instead of
-model space, creating an empty block when ~<name>~ is new. ~BCLOSE [Save|Discard]~
-closes the editor -- ~Save~ (the default) keeps the geometry drawn during the session,
-~Discard~ reverts the block to what it held when ~BEDIT~ opened -- and ~BSAVE~ marks a
-save point without leaving. Because a reference renders the block's *current* members
-by name, a redefinition propagates to every ~INSERT~ of the block with no further step.
-~REFEDIT~ picks a block reference and edits its block in place; ~REFCLOSE~ is its
-~BCLOSE~. Attribute definitions are authored the same way: an ~ATTDEF~ entered while a
-block is open lands in that block, and a later ~INSERT~ of the block then materialises
-one ~ATTRIB~ per non-constant attribute (when ~ATTREQ~ is on), with the value taken
-from the insert line. ~REFSET [Add|Remove] <object>~ is the working-set bookkeeping of
-in-place editing: the working set is the edited block's current members, so ~Add~ (the
-default) moves a model-space object into the set -- it becomes part of every reference
--- and ~Remove~ moves one of the set's members back out to model space; ~Discard~ on
-close abandons the whole session's edits. Deferred: the graphical in-canvas block-editor
-space and its authoring tiles, moving or stretching an *existing* member in place
-during a session, and nested ~REFEDIT~.
-
-*Dynamic blocks (authoring).* clautolisp models dynamic-block parameters and
-actions (linear / point / polar / rotation / flip / linear-scale / visibility /
-lookup parameters; move / stretch / rotate / flip / scale / array / visibility
-actions). Where the vendors author these in the graphical block editor, clautolisp
-exposes a scriptable path through two clautolisp-only commands with no vendor
-counterpart: ~(command "CLAL-DYNBLOCK" NAME PARAMETERS ACTIONS)~ marks the block
-~NAME~ (whose geometry you define first with ~BEDIT~ / ~BLOCK~) a dynamic block,
-~PARAMETERS~ and ~ACTIONS~ being descriptor lists passed as strings -- for example
-~"((:name \"D\" :type :linear :base 0.0 :value 0.0 :direction (1.0 0.0)))"~ and
-~"((:type :move :parameter \"D\" :selection (0)))"~ for a linear parameter driving
-a move of member 0. ~(command "CLAL-DYNINSERT" NAME PROPERTY-VALUES [X Y])~
-instantiates the block with a property alist (~"((\"D\" . 5.0))"~), producing an
-anonymous ~*U~ representation with the actions applied and inserting it at ~X,Y~
-(default ~0,0~). ~vla-getdynamicblockproperties~ and ~IsDynamicBlock~ report the
-model. Deferred: grips that edit parameter values, the ~:alignment~ parameter, DWG
-~AcDbEvalGraph~ persistence, and the graphical block editor.
-
-*Page setup.* Each layout owns a page setup -- the plot device, paper size, units,
-orientation and scale, stored as the layout's ~AcDbPlotSettings~ data. Where the vendors
-use the Page Setup Manager dialog (no-dash ~PAGESETUP~) and a fixed command-line prompt
-sequence (~-PAGESETUP~), clautolisp is headless and both resolve to one keyword editor of
-the layout's live settings: ~PAGESETUP <layout> [field value ...]~. ~<layout>~ is a layout
-name, or ~.~ for the current layout (~CTAB~). The fields, each writing the corresponding
-standard setting: ~Device <name>~ (the plot device or configuration), ~Paper <name>~ (the
-paper size), ~Units Inches|Millimeters|Pixels~, ~Rotation 0|90|180|270~, ~Scale <num>
-<den>~ (the custom print scale), and ~Name <setup-name>~. The edits write the layout's live
-model, so ~entget~ of the layout's ~ACAD_LAYOUT~ object and ~LAYOUT Copy~ observe them.
-Deferred (the rest of the plot pipeline): the plot-area / offset / plot-style-table /
-lineweight / shade-plot settings, the named-page-setup manager, and ~PLOT~ / ~EXPORTPDF~ /
-~PREVIEW~ with a real vector output backend.
-
-*Text rendering: stroke fonts versus TrueType.* The canvas paints ~TEXT~ and ~MTEXT~
-according to the font of the entity's text style (the ~STYLE~ record's font file). A
-*stroke font* -- a shape font whose file name ends ~.shx~, or a bare font name with no
-extension such as ~txt~, ~romans~ or ~simplex~ -- is drawn as single-stroke glyph
-polylines with clautolisp's built-in vector font. A *TrueType* font (a name ending ~.ttf~,
-~.ttc~ or ~.otf~) is drawn as filled glyphs. This matches AutoCAD and BricsCAD, where a
-bare font name denotes a shape font (~txt~ means ~txt.shx~). In particular the default
-~Standard~ style ships with font ~txt~, so *text drawn in the default style strokes*, as it
-does in the vendors -- not as filled TrueType glyphs. ~MTEXT~ under a stroke style lays out
-each paragraph line's runs honouring their per-run height, colour, width (~\W~), oblique
-(~\Q~) and weight (bold ~\f~), and renders a stacked fraction (~\S~) stacked -- numerator
-over denominator with a horizontal bar (~/~), a diagonal slash (~#~) or no separator (~^~).
-To render filled glyphs instead, give the text a style whose font is an explicit TrueType
-file.
+The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
+control is given by its handle, the value of the variable ~Demo/Main~ or
+~Demo/Main/Ok~, or by the names of its project, its form and itself. The
+functions of ActiveX controls (~dcl-AxControl-...~) are not there. A project saved as ~.odcl.lsp~ can be loaded; one in the old text form cannot be read.
 
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
@@ -2373,10 +2701,11 @@ cador (the default host) each ~get*~ call writes its prompt to standard
 output and reads one line of text from standard input — a TUI
 interaction. In the interactive REPL that line is what you type at the
 terminal after the calling form; with ~--mock-input PATH~ the lines are
-read from PATH instead, so scripted runs stay deterministic. Invalid
-input returns ~nil~ rather than triggering the GUI host's retry prompt,
-and end-of-input (EOF) also returns ~nil~ (AutoLISP's cancellation
-convention). A future ~live~ host will restore the native GUI behavior.
+read from PATH instead, so scripted runs stay deterministic. What is typed
+is read as AutoCAD and BricsCAD read it, with the constraints and the
+keywords of ~initget~; an answer the prompt does not take is asked again.
+End-of-input (EOF) returns ~nil~ (AutoLISP's cancellation convention). A
+future ~live~ host will restore the native GUI behavior.
 
 This is a clautolisp implementation deviation; it does not change the
 language-level contract of these functions. The per-function pages of the
@@ -2385,22 +2714,28 @@ AutoLISP specification carry the same note in their ~clautolisp~ section.
 Input formats read on the TUI:
 - ~getstring~ :: the whole line; the ~cr~ flag applies as specified (a
                  blank ends the input when ~cr~ is nil).
-- ~getint~ :: an integer.
-- ~getreal~ / ~getdist~ :: a real number (~getdist~ does not support
-                 two-point picking on the TUI).
-- ~getpoint~ / ~getcorner~ :: whitespace-separated coordinates, ~X Y~ or
-                 ~X Y Z~; a 2D entry gets Z = 0.0. No crosshair,
-                 rubber-band, or direct-distance entry.
-- ~getangle~ / ~getorient~ :: an angle, returned in radians. Accepted
-                 forms: a bare number (radians, e.g. ~0.5~); degrees
-                 (~45 deg~, ~45.3321 degree~); degrees-minutes-seconds
-                 (~43 deg 23' 15"~, where ~'~ = minutes and ~"~ =
-                 seconds, summed in any order); and radians (~2.34 rd~,
-                 ~pi rd~, ~2pi rd~, ~4/3 pi rd~, ~-3/2 pi rd~ — an
-                 integer, decimal or rational magnitude, optionally
-                 multiplied by ~pi~).
-- ~getkword~ :: matched against the keywords set by the preceding
-                 ~initget~; a non-matching line returns ~nil~.
+- ~getint~ :: an integer from -32768 to 32767.
+- ~getreal~ :: a number, also a fraction (~1/2~).
+- ~getdist~ :: a number, or a point: the distance from the base point, or
+                 from a second point that is asked for.
+- ~getpoint~ / ~getcorner~ :: ~x,y~ or ~x,y,z~ in the current UCS; ~d<a~,
+                 ~d<a,z~ and ~d<a<b~ with angles; ~@~ first for a point
+                 relative to the base point or LASTPOINT; ~*~ before the
+                 numbers for a point in the world.
+- ~getangle~ / ~getorient~ :: an angle, returned in radians. A bare number
+                 is in the units of AUNITS: degrees, unless the drawing
+                 says otherwise. ~45d~, ~50g~ and ~0.5r~ are degrees,
+                 grads and radians; ~45d30'15"~ and ~N45d30'E~ are read.
+                 ~getorient~ adds ANGBASE. clautolisp also reads forms of
+                 its own: ~45 deg~, ~43 deg 23' 15"~, ~2.34 rd~, ~pi rd~,
+                 ~4/3 pi rd~.
+- ~getkword~ :: a keyword of the preceding ~initget~, or its abbreviation.
+- ~entsel~ / ~nentsel~ / ~nentselp~ :: the point of the pick, typed as for
+                 ~getpoint~, or a keyword.
+
+Feet and inches (~1'6"~) are read under the BricsCAD dialects always, under
+the others when LUNITS is 3 or 4, and there not by ~getreal~. Where the products differ, the dialect
+decides, with the warning =[typed-input]=.
 
 ** Colour output
 ~clautolisp~ accents AutoLISP-symbol names in error messages,
@@ -2511,6 +2846,38 @@ no probing:
                              encoding cannot decode/ below. Surfaced as
                              ~*AUTOLISP-ENCODING-REPLACEMENT-IN*~.
 
+*** Line endings
+
+The line ending of a text file goes with its encoding. An encoding name may
+end with a suffix that forces one -- ~"UTF-8-dos"~, ~"cp1252-unix"~ -- as the
+third argument of ~open~, in ~,ccs=~, in ~*AUTOLISP-FILE-ENCODING*~ or in
+~-E~:
+
+| suffix           | a line ends at | read as an ordinary character | ~\n~ written as |
+|------------------+----------------+-------------------------------+-----------------|
+| ~-unix~, ~-lf~   | LF             | CR (13)                       | LF              |
+| ~-dos~, ~-crlf~  | CR LF          | a lone CR (13), a lone LF (10) | CR LF           |
+| ~-mac~, ~-cr~    | CR             | LF (10)                       | CR              |
+
+~read-line~ splits at line ends only; ~read-char~ gives 10 for a line end,
+whatever its bytes, and its own code for any other CR or LF; ~write-char 13~
+writes a CR. The binary modes (~"rb"~, ~"wb"~, ~"ab"~) translate nothing.
+
+With no suffix the dialect decides, doing what its CAD does on its platform:
+
+- ~--dialect autocad~ and the Windows BricsCAD dialects read and write
+  through the C runtime's text mode, as those CADs do: CR LF and a lone LF
+  both end a line, a lone CR is an ordinary character, and a newline is
+  written CR LF. BricsCAD's ~read-line~ also cuts its line at the first CR:
+  a file holding ~a~ CR ~b~ CR reads as the one line ~"a"~ (BricsCAD V25.2 and
+  V27.1, measured 2026-12-14; AutoCAD unmeasured).
+- ~bricscad-mac~ / ~bricscad-linux~: LF.
+- ~--dialect clautolisp~, ~--strict~ and ~--lax~ follow the system they run
+  on: CR LF on Windows (~-dos~), LF on Linux and macOS (~-unix~).
+
+So under ~--dialect bricscad~ on Linux, ~(write-line "x" f)~ writes ~x~ CR LF,
+as BricsCAD on Windows would; ~(open f "w" "UTF-8-unix")~ writes LF there.
+
 *** Characters the encoding cannot hold
 A file written in windows-1252 -- the vendors' default write -- cannot hold
 ~(chr 300)~ (Ĭ) or U+4E2D (a CJK ideograph). No CAD signals; each writes something else in its
@@ -2520,6 +2887,7 @@ place (measured 2026-11-03, catalogue cases 535-545):
 |------------------------+----------------------------+-------------------------|
 | AutoCAD 2022           | ~,~ (the low byte, 44)     | ~a-b~                   |
 | BricsCAD V25 Windows   | ~I~ (best fit)             | ~a?b~                   |
+| BricsCAD V27 Windows   | ~\U+012C~                  | ~a\U+4E2Db~             |
 | BricsCAD V26 macOS     | ~\U+012C~                  | ~a\U+4E2Db~             |
 
 clautolisp decides with a /replacement policy/, the value R of
@@ -2530,18 +2898,29 @@ clautolisp decides with a /replacement policy/, the value R of
 | one char    | that character, e.g. ~?~                                             |
 | ~error~     | nothing: an AutoLISP error, before any of the text is written        |
 | ~low-byte~  | the character whose code is the low byte of the code point (AutoCAD) |
-| ~best-fit~  | the unaccented letter when the encoding has it, else ~?~ (BricsCAD on Windows) |
+| ~best-fit~  | the closest character of Windows' table, ~ā~ -> ~a~, else ~?~ (BricsCAD on Windows) |
 | ~escape~    | the characters ~\U+XXXX~ (BricsCAD on macOS)                         |
 
 Without the option, the clautolisp system variable
 ~CLAUTOLISPENCODINGREPLACEMENTOUT~ decides -- its initial value is the
 environment variable of the same name, ~""~ (the default) leaving it to the
 dialect -- and then the dialect: each vendor dialect does what its CAD does
-(~--dialect autocad~ keeps the low byte, ~--dialect bricscad~ best-fits on
-Windows and escapes on macOS and Linux -- ~bricscad-mac~, ~bricscad-linux~),
+(~--dialect autocad~ keeps the low byte, ~--dialect bricscad-v25~ /
+~bricscad-v26~ best-fit on Windows, ~--dialect bricscad~ / ~bricscad-v27~
+and macOS and Linux -- ~bricscad-mac~, ~bricscad-linux~ -- escape; on Windows
+that is ~write-line~: ~princ~, ~prin1~ and ~print~ best-fit in every BricsCAD
+version, and ~write-char~ writes the low byte),
 and ~--dialect clautolisp~ writes the escape, as BricsCAD V26 does: nothing is
 lost and it reads back unambiguously. ~--strict~ and ~--lax~ do as
 ~--dialect clautolisp~.
+
+Under the AutoCAD dialects, and the BricsCAD ones on Windows (V25 / V27
+measured, 2026-12-14), ~(open f "w")~ with no encoding asked for writes
+windows-1252, as those CADs do; the BricsCAD dialects still follow
+~*AUTOLISP-FILE-ENCODING*~ / ~-e~ when given. There, too, a character
+windows-1252 lacks gets, from ~vl-string->list~, ~ascii~ and ~read-char~,
+the code of its best fit when it has one (~(vl-string->list (chr 257))~ is
+~(97)~), and its Unicode code otherwise.
 
 A substitution prints the ~[encoding-replacement]~ warning the first time a
 calling function makes a builtin substitute, under every dialect but ~--lax~
@@ -3042,8 +3421,8 @@ Options that are actions, one-shot queries or per-run files (=-l=, =-x=,
 export of one would change what a run *does*.
 
 ** Knobs
-- ~$CLAUTOLISP_GUI~ :: DCL GUI driver command, used when ~--gui~ is
-  omitted. See /DCL dialogs/ above.
+- ~$CLAUTOLISP_GUI~ :: DCL and OpenDCL GUI driver command, used when ~--gui~ is
+  omitted. See /DCL dialogs/ and /OpenDCL projects/ above.
 - ~$CLAUTOLISP_DCL_DEBUG~ :: when set and non-empty, trace the DCL
   subprocess renderer on standard error, each line prefixed
   ~[dcl-debug]~. The first thing to set when a dialog does not appear
@@ -3096,16 +3475,14 @@ export of one would change what a run *does*.
   the CAD emulation dialects included.
 - ~$CLAUTOLISPNEWDRAWINGTEMPLATE~ :: initial value of the system
   variable of the same name — the drawing a *new* document is created
-  from (its header, symbol tables and block definitions). When it is unset
-  (the default) the bundled standard template is used, so a new document is
-  still structured, not bare; set this to your own ~.dxf~ / ~.dwg~ / ~.dwt~
-  to override it. A relative name is resolved against ~$TEMPLATEPATH~,
-  BricsCAD's Templates folder. This variable, not the sysvar, is what
-  governs the *startup* document, which exists before any AutoLISP can run;
-  the sysvar governs documents opened later in the session. A drawing
-  created from a template keeps its entities through a DWG round trip — see
-  /The ActiveX / COM object model/ above for why. Only the ~nihil~ host
-  starts with a genuinely empty document.
+  from (its header, symbol tables and block definitions), or empty (the
+  default) for the empty document clautolisp has always started with. A
+  relative name is resolved against ~$TEMPLATEPATH~, BricsCAD's Templates
+  folder. This variable, not the sysvar, is what governs the *startup*
+  document, which exists before any AutoLISP can run; the sysvar governs
+  documents opened later in the session. A drawing created from a template
+  keeps its entities through a DWG round trip — see /The ActiveX / COM
+  object model/ above for why.
 - ~$CLAUTOLISPENCODINGREPLACEMENTOUT~ :: initial value of the system variable
   of the same name: what a write puts in place of a character its encoding
   cannot hold -- one character, ~error~, ~low-byte~, ~best-fit~ or ~escape~
@@ -3123,6 +3500,11 @@ export of one would change what a run *does*.
   ~LISPSYS~ and ~TEMPPREFIX~ then read and write that file. The test suites
   set it, so they never touch a real registry; use it the same way to try
   a ~LISPSYS~ setting without changing your machine's.
+- ~$CLAUTOLISP_CFG_FILE~ :: the file where ~setcfg~ stores its values and
+  ~getcfg~ reads them, in place of ~$XDG_CONFIG_HOME/clautolisp/cfg.sexp~.
+  When it is not set but ~$CLAUTOLISP_REGISTRY_FILE~ is, the values go to
+  a ~-cfg.sexp~ file beside the registry file, so a run that sandboxes the
+  registry does not change your configuration either.
 - ~$CLAUTOLISPDEFAULTDRAWINGFORMAT~ :: initial value of the system
   variable of the same name — the file format a drawing is *written* in
   when neither the destination extension nor the drawing itself selects
@@ -3197,6 +3579,9 @@ the alfe-side counterpart.
                                    inspector's form reads, which
                                    consult the variable at each
                                    read.
+- ~*AUTOLISP-WARN-OUT-OF-DIALECT*~ :: Not bound at launch; set it to ~nil~
+                                   to silence the dialect warnings. See
+                                   [[*The ~*AUTOLISP-WARN-OUT-OF-DIALECT*~ variable][below]].
 - ~*AUTOLISP-HOST*~             :: The selected host as a symbol:
                                    ~CADOR~ (the default), ~CADTUI~ or
                                    ~NIHIL~. A deprecated spelling names
@@ -3292,6 +3677,33 @@ This works however the outermost file was named: ~-l main.lsp~ from
 its own directory binds the absolute path too. Only the innermost load
 is visible:
 there is no access yet to the stack of the loads in progress.
+
+** The ~*AUTOLISP-WARN-OUT-OF-DIALECT*~ variable
+Whether the dialect warnings are printed
+([[*Dialect-portability diagnostics (~lambda-list-extension~, ~ext-bricscad-undocumented~)][Dialect-portability diagnostics]]). It is an ordinary AutoLISP variable,
+read each time a warning is due.
+
+- Values :: ~nil~, explicitly assigned, silences the warnings. Any other
+  value, or leaving the variable unset, prints them.
+- Default :: unset, hence on.
+- Scope :: every warning about a divergence between the products or a
+  construct outside the dialect, ~[enc-foreign-dialect]~ and
+  ~[enc-extension-used]~ included. Not the other ~[enc-*]~ codes, a bad
+  value or a machine setting (~clal-suppress-enc-diagnostic~ has them), nor
+  ~[sec-*]~: a program must not hide that it loads untrusted files. The
+  notes that explain an error (~setf~, ~let*~, an operator absent under
+  ~--strict~) are not warnings and stay.
+- Relation to the mode :: it silences warnings, never errors. Under
+  ~--strict~, or ~--portability-warning-mode error~, a non-portable
+  construct still prints its line and signals.
+
+It can be bound for the duration of a function, to silence what that
+function does knowingly:
+
+#+begin_src lisp
+(defun first-of (l / *AUTOLISP-WARN-OUT-OF-DIALECT*)   ; bound to nil here
+  (if vle-nth0 (vle-nth0 l) (car l)))
+#+end_src
 
 * Banner
 In REPL mode (and only in REPL mode) ~clautolisp~ prints a one-line
@@ -3632,22 +4044,30 @@ The exact set of error codes lives in the runtime; see
 ** Dialect-portability diagnostics (~lambda-list-extension~, ~ext-bricscad-undocumented~)
 Separate from the encoding diagnostics below, and following the same
 advisory principle: a construct that is not portable across CAD
-vendors still *runs*, but says so on standard error when the active
-dialect targets a host that lacks it.
+vendors still *runs*, but says so on standard error. Under ~--strict~ it
+is an *error* instead, after the same line.
 
 *How to see them.* Nothing to enable — they print to *standard error*
-during a normal ~clautolisp~ or ~alfe~ run, and no quiet/verbosity
-knob suppresses them. If you have never seen one, that is the
-expected outcome of running under ~--dialect clautolisp~ or ~--lax~,
-which are deliberately quiet; run the same file under ~--strict~ (the
-default) or ~--autocad~ to surface them. Each site reports at most
-once per run, so a loop around a non-portable form warns once, and a
-form that is never reached never warns at all.
+during a normal ~clautolisp~ or ~alfe~ run. What each dialect reports:
+
+| Dialect                  | Another vendor's operator     | What the two products do differently  | clautolisp's own extensions |
+|--------------------------+-------------------------------+---------------------------------------+-----------------------------|
+| ~clautolisp~ (default)   | warning                       | warning                               | silent                      |
+| ~autocad-*~, ~bricscad*~ | warning; its own: silent      | warning; it does as its product does  | warning                     |
+| ~strict~                 | absent: undefined function    | error                                 | error                       |
+| ~lax~                    | silent                        | silent                                | silent                      |
+
+An error is signalled every time, before the operation does anything. A
+warning is printed once per session for each *calling function* (the
+innermost ~defun~ running; outside any, the file being loaded or the
+REPL), function reported on and tag: a loop around a non-portable form
+warns once, two functions with the same problem warn twice, and a form
+that is never reached never warns at all.
 
 *What a diagnostic looks like.* Every one is a single line carrying a
 bracketed *tag*, the place, and what is wrong:
 
-: [lambda-list-extension] drawing.lsp:12 in COMPUTE-AREA: DEFUN `&REST': rest parameter not portable to strict
+: [lambda-list-extension] drawing.lsp:12 in COMPUTE-AREA: DEFUN `&REST': rest parameter not portable to autocad-2026
 
 The *tag* is the stable identifier: it is what to grep for, and what to
 look up. The location is ~FILE:LINE in FUNCTION~ with whichever parts
@@ -3669,49 +4089,33 @@ The tags fall into five families:
 |--------------------+---------------------------------------------------------------|
 | portability        | a construct one engine has and another does not               |
 | extension notice   | a clautolisp extension used outside ~--dialect clautolisp~     |
-| vendor divergence  | clautolisp follows the spec where a vendor does not           |
+| vendor divergence  | AutoCAD and BricsCAD do not do the same                       |
 | encoding           | the ~enc-*~ codes — encoding controls and codepages            |
 | trust              | the ~sec-*~ codes — SECURELOAD's warn-and-proceed path         |
 
-*Turning them into errors.* The dialect descriptor carries
-~:portability-warning-mode~. It defaults to ~:warn~ under every dialect
-*except* ~--strict~, which defaults it to ~:error~: that is precisely
-what makes ~--strict~ a portability gate -- the first divergent, foreign,
-or extension construct actually reached aborts the run with a
-~:non-portable-construct~ error instead of printing, so code that runs
-clean under ~--strict~ carries no non-portable source form. Under any
-other dialect the construct warns once and then runs the selected
-behaviour. It is the portability-audit counterpart of ~:unbound-variable-mode
-:strict-error~. (clautolisp's own internal reads of its extension system
-variables -- the default drawing format, the new-document template -- stay
-advisory and never abort an operation under ~--strict~; and ~(setvar
-"ERRNO" 0)~, which both vendors accept, keeps its courtesy notice without
-ever erroring.)
+*Turning them into errors, or back.* ~--portability-warning-mode error~
+makes the first non-portable construct actually reached signal a
+~:non-portable-construct~ error, under any dialect: for a portability
+audit of a vendor's program, say. It is what ~--strict~ does by default;
+~--strict --portability-warning-mode warn~ makes it print its warnings and
+go on instead, with the vendors' operators present, as ~--strict~ did until
+2.6.80. The error is an ordinary AutoLISP error: ~vl-catch-all-apply~
+catches it, ~*error*~ gets it.
 
-A program may also set the mode dynamically with the AutoLISP variable
-~*AUTOLISP-PORTABILITY-WARNING-MODE*~ — a string or symbol, ~"warn"~,
-~"error"~ or ~"disable"~ — which *overrides* the active dialect's own mode
-for as long as it is bound (re-read at each decision, so ~(setq
-*AUTOLISP-PORTABILITY-WARNING-MODE* "error")~ takes effect at once). The
-~disable~ value turns every portability diagnostic off, and *a bound ~nil~
-value means ~disable~ too*: ~(setq *AUTOLISP-PORTABILITY-WARNING-MODE* nil)~
-is the single off-switch, the replacement for the retired
-~*AUTOLISP-WARN-OUT-OF-DIALECT*~. Only an *unset* variable hands the
-decision back to the dialect (the variable consults boundp, so it can tell
-a bound ~nil~ from one never set). This is the portable, in-program way to
-run a portability audit without changing the dialect, and the ~error~
-setting is what ~--strict~ aims at: a divergent or foreign construct signals
-rather than runs, so code that runs clean under it is portable.
+Some lines are never errors, because they report a *result* and not the
+form of the program: ~[real-format]~, ~[path-dotdot]~ and the other
+~[path-*]~, ~[encoding-replacement]~, ~[encoding-replacement-in]~,
+~[sec-*]~, ~[intersectwith-order]~, ~[intersectwith-empty]~,
+~[vl-exit-message]~, ~[result-order]~, ~[host-answer]~, ~[character-code]~,
+and the ~[enc-*]~ codes but ~[enc-extension-used]~. The annex says it for each tag.
 
-From outside the program the same override comes from the command line
-and the environment: ~--portability-warning-mode warn~, ~error~ or
-~disable~, or the environment variable
-~$AUTOLISP_PORTABILITY_WARNING_MODE~ (with the program-specific override
-~$CLAUTOLISP_PORTABILITY_WARNING_MODE~). clautolisp seeds
-~*AUTOLISP-PORTABILITY-WARNING-MODE*~ from whichever is given, so the CLI,
-the environment, and an in-program ~(setq …)~ are three spellings of the
-one override; a later binding wins. Left unset, the active dialect's own
-default stands (~error~ under ~--strict~, ~warn~ elsewhere).
+One line is an error under more than ~--strict~: ~[vendor-crash]~, for a call
+that kills a CAD, such as ~(reverse '(1 . 2))~ on BricsCAD. Under the
+dialects of that CAD it signals too, unless ~--portability-warning-mode warn~
+is given.
+
+To silence the warnings, use
+[[*The ~*AUTOLISP-WARN-OUT-OF-DIALECT*~ variable][~*AUTOLISP-WARN-OUT-OF-DIALECT*~]]; it never cancels an error.
 
 *Constructs clautolisp declines to implement.* A few BricsCAD
 constructs are deliberately absent rather than merely unimplemented,
@@ -3728,6 +4132,35 @@ the refusal before the usual undefined-function error:
 That note is *not* dialect-gated, because the error fires under every
 dialect and a ~--dialect bricscad~ user is the likeliest to be
 surprised — on the real engine, ~setf~ does exist.
+
+*Function values: call function objects, pass designators.* AutoCAD and
+BricsCAD do not accept the same function values in the same places
+(measured in loaded code on AutoCAD 2022 at LISPSYS 0 and BricsCAD V25).
+What works on both:
+
+- *Call* a function object directly: the value of a bare ~(lambda ...)~,
+  of a ~defun~'d function, of a built-in.
+  #+begin_src lisp
+  (setq f (lambda (x) (* x 10)))   (f 2)
+  #+end_src
+- *Pass* a designator to ~apply~, ~mapcar~, ~vl-catch-all-apply~,
+  ~vl-every~, ~vl-some~, ~vl-member-if~ (~-not~), ~vl-remove-if~ (~-not~),
+  ~vl-sort~ and ~vl-sort-i~: a quoted name, ~'(lambda ...)~ or
+  ~(function (lambda ...))~.
+  #+begin_src lisp
+  (mapcar (function (lambda (x) (* x 10))) l)   (apply '+ l)
+  #+end_src
+
+AutoCAD refuses the other combinations -- ~(mapcar (lambda (x) ...) l)~,
+~(apply + l)~, and a ~(function (lambda ...))~ or ~'(lambda ...)~ value
+called directly are "bad function" there; BricsCAD refuses a
+~'(lambda ...)~ value called directly. The AutoCAD and BricsCAD dialects
+reproduce their product's errors (the AutoCAD ones at LISPSYS 0 or before
+2021); ~--dialect strict~, and the AutoCAD dialects at LISPSYS 1, run them
+and warn where the value is used -- ~[function-list-called]~,
+~[function-object-argument]~, ~[function-object-operator]~ -- naming the
+form the value was made by, which may be far from the use;
+~--dialect clautolisp~ and ~--lax~ accept them silently.
 
 The decisions behind all of this live in one table,
 ~clautolisp/autolisp-runtime/source/portability.lisp~, which records
@@ -4079,6 +4512,12 @@ the products' REINIT; ~(clal-load-pgp)~ puts the specified table back.
 Both find a bare name on the support path as ~findfile~ does, assume
 ~.pgp~, and return ~nil~ when there is no such file.
 
+~command~, ~command-s~ and ~vl-cmdf~ take an alias as the command name
+under the BricsCAD dialects, as BricsCAD does, and not under the
+AutoCAD ones: AutoCAD expands aliases only at its typed command line.
+The cadtui command line, being typed input, expands them under every
+dialect.
+
 *** ~CLAL-OPTION-KEYWORDS~ / ~CLAL-OPTION-KEYWORD~ / ~CLAL-INTERNATIONAL-OPTION-KEYWORD~ -- command option keywords
 The words a command's prompt offers (OFFSET's ~Through~, ~Erase~,
 ~Layer~) have a local form per locale: ~Par~, ~Effacer~, ~Calque~ in
@@ -4104,6 +4543,11 @@ form. ~clal-international-option-keyword~ accepts a whole local keyword,
 ~_~ followed by an international one, or the abbreviation of a measured
 keyword; the references do not show abbreviations, so a documented
 keyword must be typed whole.
+
+~command~ and ~osnap~ read the same words. Under a French locale
+~(command "_.ERASE" "TOUT" "")~ erases everything and ~"ALL"~ is
+refused, as on a French AutoCAD or BricsCAD. A program that has to run
+in every language writes ~"_ALL"~.
 
 *** ~CLAL-SYSVAR-LIST~ -- list every sysvar known to the host
 ~(clal-sysvar-list)~ returns a list of strings: the sysvar names
@@ -4163,7 +4607,8 @@ LC_ALL=en_US.UTF-8 clautolisp -x "(clal-system-codepage)"
 ~(clal-drawing-codepage)~ is the same canonicalisation applied to
 ~(getvar "DWGCODEPAGE")~. At launch ~DWGCODEPAGE~ defaults to
 ~SYSCODEPAGE~; loading a drawing that carries its own codepage
-overrides it.
+overrides it, but under the AutoCAD dialects, where it is always the one
+of the system.
 
 *** ~CLAL-CODEPAGE-MISMATCH-P~ -- defensive comparison
 ~(clal-codepage-mismatch-p)~ returns ~T~ when the canonical
@@ -4263,18 +4708,46 @@ leaving a vdt frame's 2D mode as needed — and returns FRAME.
 another if it was current, and returns ~nil~. ~(clal-frame-name FRAME)~
 returns FRAME's name as a string.
 
+~(clal-set-frame-name FRAME STRING)~ renames FRAME and returns STRING.
+~(clal-frame-width FRAME)~ and ~(clal-frame-height FRAME)~ return its size in
+characters; ~(clal-set-frame-width FRAME N)~ and
+~(clal-set-frame-height FRAME N)~ set it, N from 1 to 32767, and return N.
+~(clal-frame-device FRAME)~ is ~TTY~ or ~VDT~, and
+~(clal-frame-minibuffer FRAME)~ the frame's minibuffer window, or ~nil~.
+~(clal-terminal-device-supports-vdt-p)~ is ~T~ when a vdt frame can be used:
+the standard output is a terminal and the curses library loads.
+
+The keys of an option list are symbols or strings: ~'((name . "x"))~ or
+~'(("name" . "x"))~.
+
+*** ~CLAL-INSPECT~ -- the object inspector
+~(clal-inspect OBJECT)~ opens the interactive object inspector on OBJECT,
+whatever its type, and returns OBJECT once you leave the inspector (~q~, an
+empty line or the end of the input). It is the inspector of the debugger and
+of the REPL's ~,inspect FORM~, callable from a program: it lists the object's
+components, ~d N~ goes down into component N, ~p~ prints the expression that
+reaches the current one. It needs no debugger, reads the standard input and
+writes the standard output.
+
+#+BEGIN_SRC autolisp
+(setq layer (clal-inspect (tblsearch "LAYER" "0")))
+#+END_SRC
+
 *** ~CLAL-MAKE-WINDOW~ / ~CLAL-*-WINDOW~ -- debugger-UI windows
 ~(clal-make-window [OPTIONS])~ creates a window in the *selected*
 frame, appending it to that frame's window list (the first window
 becomes the frame's selected window), and returns the window handle;
 OPTIONS is an alist of ~(name . STRING)~ and ~(role . :minibuffer)~.
-~(clal-window-list [FRAME])~ returns the windows of FRAME, or of every
-frame when FRAME is omitted, excluding minibuffer windows.
+~(clal-window-list [FRAME MINIBUFP])~ returns the windows of FRAME, or of every
+frame when FRAME is omitted; minibuffer windows are left out, unless
+MINIBUFP is true (~(clal-window-list FRAME T)~).
 ~(clal-selected-window)~ returns the active window of the selected
 frame (or ~nil~); ~(clal-select-window WINDOW)~ makes WINDOW's frame
 current and WINDOW its selected window, returning WINDOW.
-~(clal-delete-window WINDOW)~ removes WINDOW from its frame and returns
-~nil~. ~(clal-window-name WINDOW)~ returns WINDOW's name as a string.
+~(clal-delete-window WINDOW)~ removes WINDOW from its frame, its neighbour
+taking its space, and returns ~nil~. ~(clal-window-name WINDOW)~ returns
+WINDOW's name as a string; ~(clal-set-window-name WINDOW STRING)~ changes it
+and returns STRING.
 ~(clal-call-with-temp-window OPTIONS FUNCTION)~ creates a temporary
 window (OPTIONS as for ~clal-make-window~), applies FUNCTION to its
 handle, and deletes the window afterwards even on a non-local exit,

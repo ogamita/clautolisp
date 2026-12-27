@@ -1,0 +1,29 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-common-lisp-of-bricscad -- DEFMACRO, FORMAT, AREF and CHAR, which BricsCAD has without saying so
+#+STATUS: OPEN
+#+PRIORITY: P4
+#+TYPE: enhancement
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-27
+
+BricsCAD V25, V26 and V27 have some functions of Common Lisp that Bricsys does not document. clautolisp 2.6.216 has those that
+work: =let=, =do=, =until= (this one is documented), =acons=, =atan2=, =consp=, =nconc=, =symbolp=, =symbol-name=,
+=symbol-function=, =gensym=, =funcall=. Measured by =probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=, results in
+=probes/sunset/results/=.
+
+* Left out
+
+| function | what it does on BricsCAD |
+|---+---|
+| =defmacro= | =(defmacro mm (x) (list '+ x 1))=, then =(mm 4)= is 5; no =&rest= ("invalid-identifier") |
+| =format= | =(format nil "~a and ~s" "x" "y")= is ="\"x\" and \"y\""=: =~a= puts quotes too; the first argument is nil or a stream |
+| =aref=, =char= | present; =aref= wants an array, which nothing known makes |
+| =setf=, =symbol-value= | they do not work (a constant; always nil): declined for good, see =portability.lisp= |
+
+No program is known that uses them. =defmacro= would need a place in the compiler: a program may define a macro after the
+functions that use it.
+
+* Also seen
+
+- =(defun let (a b) ...)= ends BricsCAD V25, V26 and V27. For =do= and =until= the program's function is called, as in clautolisp.

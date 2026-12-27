@@ -1,0 +1,42 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-libraries-switch-native-shared-com -- choose what implements the vendor APIs: emulation, shared libraries or COM
+#+STATUS: DEFERRED (very; a sketch, nothing to do now)
+#+PRIORITY: P4
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-23
+
+* Decision (pjb, 2026-12-23)
+
+For now the vendor APIs that AutoLISP programs reach (the ActiveX object model, the
+helper servers such as WScript.Shell) are only emulated, in Common Lisp, inside
+clautolisp, and behave the same on all targets. This settles the decision left open in
+[[file:../closed/activex-emulation.issue][activex-emulation]]: no real COM on Windows for now.
+
+Later there may be real implementations: COM / ActiveX and the ARX / BRX APIs on
+Windows, and a similar API over shared libraries on macOS and Linux.
+
+* Sketch
+
+A switch beside =--host= then selects the implementation. The names are provisional:
+
+| =--libraries native= | the emulation in Common Lisp; every system; the default |
+| =--libraries shared= | shared libraries (=.so=, =.dylib=, =.dll=) with an API like ARX / BRX |
+| =--libraries com=    | the system's COM servers; Windows only |
+
+- =--host= says which drawing the CAD functions work on; =--libraries= says who
+  implements the objects and the applications' libraries. Which pairs make sense is to
+  be decided: a real =AutoCAD.Application= does not have the drawing of cador.
+- An implementation the system lacks is an error at the start, never a silent return to
+  the emulation.
+- The place for it exists: =%vla-host= (=autolisp-builtins-core/source/api.lisp=) chooses,
+  for each VLA object, the object that answers the =host-vlax-*= functions, and
+  =vlax-create-object= chooses the server. A COM or shared implementation is one more
+  such object.
+- The tests of the emulation (=com-server-tests.lisp=, the ActiveX tests of
+  =vendor-operator-tests.lisp=) can then run on each implementation, and compare them.
+
+* Related
+
+- [[file:native-and-dotnet-plugins.issue][native-and-dotnet-plugins]]: loading applications' DLLs, which need the same C API.

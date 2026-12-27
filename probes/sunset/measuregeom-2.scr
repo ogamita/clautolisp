@@ -1,0 +1,6 @@
+(defun lg (k v / f) (setq f (open okw-result-file "a")) (princ k f) (princ " " f) (prin1 v f) (princ "\n" f) (close f) (princ))
+(setvar "CMDECHO" 1)
+(progn (command "_.CIRCLE" (list 50.0 50.0 0.0) 3.0) (setq ci (entlast)) (command "_.ZOOM" "_E") (command "_.MEASUREGEOM" "_R" (list ci (list 53.0 50.0 0.0)) "_X") (lg "rad" (list (getvar "CMDACTIVE") (getvar "DISTANCE") (getvar "AREA") (getvar "PERIMETER") (getvar "LASTANGLE") (getvar "LASTPOINT"))) (princ))
+(command)
+_.QUIT
+_Y

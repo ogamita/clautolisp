@@ -130,16 +130,16 @@
         (is (eq :unknown-sysvar (autolisp-runtime-error-code c)))))))
 
 (test bricscad-overlay-removes-the-expected-count
-  ;; All 374 absent names (382 until the 8 V26 additions moved to *bricscad-v25-absent-sysvars*, 2026-10-05) are present in the AutoCAD-derived catalogue,
+  ;; All 373 absent names (382 until the 8 V26 additions and one of V27 moved to lists of their own) are present in the AutoCAD-derived catalogue,
   ;; and exactly that many cells disappear after the overlay.
   (let* ((mock (make-cador))
          (before (hash-table-count (cador-sysvars mock))))
-    (is (= 374 (length clautolisp.cador:*bricscad-absent-sysvars*)))
+    (is (= 373 (length clautolisp.cador:*bricscad-absent-sysvars*)))
     (dolist (name clautolisp.cador:*bricscad-absent-sysvars*)
       (is (typep (cador-sysvar mock name) 'sysvar-cell)
           "absent-list name ~A must exist in the base catalogue" name))
     (clautolisp.cador:apply-bricscad-dialect-sysvars mock)
-    (is (= (- before 374) (hash-table-count (cador-sysvars mock))))))
+    (is (= (- before 373) (hash-table-count (cador-sysvars mock))))))
 
 ;;; --- BricsCAD-dialect factory-default value overlay (Phase 2) ----
 ;;;
@@ -206,33 +206,6 @@
     (is (eql 200 (host-getvar mock "MAXSORT")))
     (is (eql 1000 (host-getvar plain "MAXSORT")))))
 
-(test bricscad-overlay-applies-the-colour-default-on-a-seeded-host
-  ;; Regression + resolution. The --dialect bricscad hosted engine once hung
-  ;; at "never reached READY" (the alfe protocol-* tests). On a SEEDED product
-  ;; host (:seed-drawing-p t, as cador / cadtui / cadgui open), the startup
-  ;; template header carried INTERFERECOLOR through DXF group 62 as an
-  ;; :INTEGER cell, while the catalogue types it :STRING, so the shipped
-  ;; BricsCAD factory default INTERFERECOLOR = "BYLAYER" could not coerce and
-  ;; the overlay (made per-row resilient) SKIPPED it. Since the colour-sysvar
-  ;; string surface landed (deferred-cador-colour-sysvar-string-surface), the
-  ;; seeded cell now carries the :COLOUR surface (integer ACI storage, colour
-  ;; string surface), so "BYLAYER" coerces and the default APPLIES.
-  (let ((seeded (make-cador :seed-drawing-p t)))
-    ;; The seeded cell now carries the colour surface kind, not the mistyped
-    ;; :integer one.
-    (is (eq :colour (sysvar-cell-kind (cador-sysvar seeded "INTERFERECOLOR"))))
-    ;; The overlay completes and returns the host; no error escapes.
-    (is (eq seeded (clautolisp.cador:apply-bricscad-dialect-sysvars seeded)))
-    ;; The colour default is now applied: stored as the BYLAYER ACI (256),
-    ;; presented as the "BYLAYER" string surface.
-    (is (eql 256 (sysvar-cell-value (cador-sysvar seeded "INTERFERECOLOR"))))
-    (is (cl:equal "BYLAYER"
-                  (clautolisp.autolisp-runtime:autolisp-string-value
-                   (host-getvar seeded "INTERFERECOLOR"))))
-    ;; The overlay still applied its other (coercible) defaults on the
-    ;; seeded host: PICKBOX is BricsCAD's 4, not AutoCAD's 3.
-    (is (eql 4 (host-getvar seeded "PICKBOX")))))
-
 ;;; --- ERRNO bridge -------------------------------------------------
 ;;;
 ;;; (getvar "ERRNO") must reflect the live runtime errno, not the
@@ -254,7 +227,6 @@ fresh session. Returns (RESULT ERRNO-AFTER WARNING-TEXT)."
   (let* ((mock (make-cador))
          (session (clautolisp.autolisp-runtime:evaluation-context-session
                    (clautolisp.autolisp-runtime:current-evaluation-context))))
-    (clautolisp.autolisp-runtime:reset-portability-warnings-seen)
     (unwind-protect
          (progn
            (clautolisp.autolisp-runtime:set-runtime-session-dialect
@@ -262,28 +234,36 @@ fresh session. Returns (RESULT ERRNO-AFTER WARNING-TEXT)."
            (clautolisp.autolisp-runtime:set-autolisp-errno 7)
            (let* (result
                   (warning (with-output-to-string (*error-output*)
-                             (setf result (host-setvar mock "ERRNO" value)))))
+                             (setf result
+                                   (handler-case (host-setvar mock "ERRNO" value)
+                                     (clautolisp.autolisp-runtime:autolisp-runtime-error (c)
+                                       (clautolisp.autolisp-runtime:autolisp-runtime-error-code c)))))))
              (list result (clautolisp.autolisp-runtime:autolisp-errno) warning)))
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
-       session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
+       session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))))
 
 (test host-setvar-on-errno-writes-the-session-errno
   ;; ERRNO is documented read-only on both vendors, yet AutoCAD 2022,
   ;; BricsCAD V25 and V26 all ACCEPT (setvar "ERRNO" 0) -- the
   ;; error-processing catalogue resets it that way before each of its ~505
-  ;; cases (errno-setvar-accepted-by-vendors). So every dialect writes the
-  ;; session errno and returns the value; getvar reads it back.
-  (dolist (dialect '(:autocad :autocad-2022 :bricscad :bricscad-v25 :strict
+  ;; cases (errno-setvar-accepted-by-vendors). So every dialect but strict
+  ;; writes the session errno and returns the value; getvar reads it back.
+  (dolist (dialect '(:autocad :autocad-2022 :bricscad :bricscad-v25
                      :clautolisp :lax))
     (destructuring-bind (result errno warning) (%setvar-errno-under dialect 0)
       (declare (ignore warning))
       (is (eql 0 result) "~S: setvar ERRNO returned ~S" dialect result)
-      (is (eql 0 errno) "~S: errno after setvar is ~S" dialect errno))))
+      (is (eql 0 errno) "~S: errno after setvar is ~S" dialect errno)))
+  ;; strict: the line, then the error, and ERRNO is not written
+  (destructuring-bind (result errno warning) (%setvar-errno-under :strict 0)
+    (is (eq :non-portable-construct result))
+    (is (eql 7 errno))
+    (is (search "[errno-setvar]" warning))))
 
 (test host-setvar-on-errno-warns-once-except-clautolisp-and-lax
   ;; The tolerance is undocumented by both vendors: warn ([errno-setvar])
-  ;; under the vendor dialects and --strict (pjb, 2026-11-03: "with
-  ;; warning"), once per run; --clautolisp and --lax stay silent.
+  ;; under the vendor dialects (pjb, 2026-11-03: "with warning"), once per
+  ;; caller, and signal under --strict; --clautolisp and --lax stay silent.
   (dolist (dialect '(:autocad :bricscad-v26 :strict))
     (let ((warning (third (%setvar-errno-under dialect 0))))
       (is (search "[errno-setvar]" warning)
@@ -291,15 +271,20 @@ fresh session. Returns (RESULT ERRNO-AFTER WARNING-TEXT)."
   (dolist (dialect '(:clautolisp :lax))
     (let ((warning (third (%setvar-errno-under dialect 0))))
       (is (string= "" warning) "~S: expected silence, got ~S" dialect warning)))
-  ;; Once per run: a second setvar in the same run says nothing more.
+  ;; Once per caller: a second setvar in the same run says nothing more.
   (clautolisp.autolisp-runtime:reset-default-evaluation-context)
+  (clautolisp.autolisp-runtime:set-runtime-session-dialect
+   (clautolisp.autolisp-runtime:evaluation-context-session
+    (clautolisp.autolisp-runtime:current-evaluation-context))
+   (clautolisp.autolisp-reader:autolisp-dialect-autocad-2026))
   (let ((mock (make-cador)))
     (let ((first (with-output-to-string (*error-output*)
                    (host-setvar mock "ERRNO" 0)))
           (second (with-output-to-string (*error-output*)
                     (host-setvar mock "ERRNO" 0))))
       (is (search "[errno-setvar]" first))
-      (is (string= "" second)))))
+      (is (string= "" second))))
+  (clautolisp.autolisp-runtime:reset-default-evaluation-context))
 
 (test host-getvar-errno-tracks-internal-helper
   ;; Internal failing-builtin helpers set ERRNO via SET-AUTOLISP-ERRNO;
@@ -466,73 +451,3 @@ fresh session. Returns (RESULT ERRNO-AFTER WARNING-TEXT)."
             (length windows) windows)
     ;; The later (full-ms) windows should fit many cached reads.
     (is (> (apply #'max windows) 100))))
-
-;;; --- Colour / char sysvar string surface -------------------------
-;;; deferred-cador-colour-sysvar-string-surface: on a seeded product host
-;;; the colour sysvars (CECOLOR, INTERFERECOLOR) and the char sysvar
-;;; DIMDSEP present / parse the vendor STRING surface while keeping the
-;;; integer STORAGE the DXF header / writer use (groups 62 / 70).
-
-(defun %sv-str (v)
-  (if (typep v 'clautolisp.autolisp-runtime:autolisp-string)
-      (clautolisp.autolisp-runtime:autolisp-string-value v)
-      v))
-
-(defun %al (s) (clautolisp.autolisp-runtime:make-autolisp-string s))
-
-(test colour-sysvars-have-the-colour-surface-on-a-seeded-host
-  (let ((seeded (make-cador :seed-drawing-p t)))
-    (is (eq :colour (sysvar-cell-kind (cador-sysvar seeded "CECOLOR"))))
-    (is (eq :colour (sysvar-cell-kind (cador-sysvar seeded "INTERFERECOLOR"))))
-    ;; getvar returns the colour string surface: 256 -> "BYLAYER", 1 -> "1"
-    (is (cl:equal "BYLAYER" (%sv-str (host-getvar seeded "CECOLOR"))))
-    (is (cl:equal "1" (%sv-str (host-getvar seeded "INTERFERECOLOR"))))
-    ;; storage stays the integer ACI the DXF writer needs (group 62)
-    (is (cl:integerp (sysvar-cell-value (cador-sysvar seeded "CECOLOR"))))
-    (is (eql 256 (sysvar-cell-value (cador-sysvar seeded "CECOLOR"))))))
-
-(test setvar-colour-sysvar-accepts-name-and-number-strings
-  (let ((mock (make-cador :seed-drawing-p t)))
-    ;; (setvar "CECOLOR" "BYLAYER") -- valid on both vendors, used to fail
-    (host-setvar mock "CECOLOR" (%al "BYLAYER"))
-    (is (cl:equal "BYLAYER" (%sv-str (host-getvar mock "CECOLOR"))))
-    (is (eql 256 (sysvar-cell-value (cador-sysvar mock "CECOLOR"))))
-    (host-setvar mock "CECOLOR" (%al "BYBLOCK"))
-    (is (cl:equal "BYBLOCK" (%sv-str (host-getvar mock "CECOLOR"))))
-    (is (eql 0 (sysvar-cell-value (cador-sysvar mock "CECOLOR"))))
-    (host-setvar mock "CECOLOR" (%al "3"))
-    (is (cl:equal "3" (%sv-str (host-getvar mock "CECOLOR"))))
-    (is (eql 3 (sysvar-cell-value (cador-sysvar mock "CECOLOR"))))
-    ;; an out-of-range / unparseable colour is refused
-    (is (cl:null
-         (nth-value 0
-           (ignore-errors (host-setvar mock "CECOLOR" (%al "999"))))))))
-
-(test dimdsep-has-the-char-code-surface-on-a-seeded-host
-  (let ((mock (make-cador :seed-drawing-p t)))
-    (is (eq :char-code (sysvar-cell-kind (cador-sysvar mock "DIMDSEP"))))
-    ;; getvar is the one-character string; storage is its ASCII code
-    (is (eql 1 (cl:length (%sv-str (host-getvar mock "DIMDSEP")))))
-    (is (cl:integerp (sysvar-cell-value (cador-sysvar mock "DIMDSEP"))))
-    ;; setvar takes a one-character string and stores its code
-    (host-setvar mock "DIMDSEP" (%al ","))
-    (is (cl:equal "," (%sv-str (host-getvar mock "DIMDSEP"))))
-    (is (eql (cl:char-code #\,) (sysvar-cell-value (cador-sysvar mock "DIMDSEP"))))))
-
-(test numeric-sysvar-mismatches-adopt-the-catalogue-kind
-  (let ((seeded (make-cador :seed-drawing-p t)))
-    ;; the harmless :SHORT / :REAL vs :INTEGER mismatches are reconciled so
-    ;; the surface no longer lies about their type
-    (is (eq :short (sysvar-cell-kind (cador-sysvar seeded "SPLINETYPE"))))
-    (is (eq :short (sysvar-cell-kind (cador-sysvar seeded "SURFTAB2"))))
-    (is (eq :short (sysvar-cell-kind (cador-sysvar seeded "CMLJUST"))))
-    (is (eq :short (sysvar-cell-kind (cador-sysvar seeded "USERI1"))))
-    (is (eq :integer (sysvar-cell-kind (cador-sysvar seeded "3DDWFPREC"))))))
-
-(test colour-surface-is-consistent-on-a-bare-host
-  ;; a non-seeded host sources CECOLOR from the catalogue; it still gets the
-  ;; colour surface, so getvar is "BYLAYER" and storage is the ACI integer
-  (let ((bare (make-cador :seed-drawing-p nil)))
-    (is (eq :colour (sysvar-cell-kind (cador-sysvar bare "CECOLOR"))))
-    (is (cl:equal "BYLAYER" (%sv-str (host-getvar bare "CECOLOR"))))
-    (is (eql 256 (sysvar-cell-value (cador-sysvar bare "CECOLOR"))))))

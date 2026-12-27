@@ -1,0 +1,127 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+FIELDEVAL 31 FIELDDISPLAY 1
+---- nested
+%<\AcExpr (%<\AcObjProp Object(%<\_ObjId #>%).Area>%*2) \f "%lu2%pr1">% => "25.1"
+%<\AcExpr (%<\AcObjProp Object(%<\_ObjId #>%).Radius \f "%lu2%pr0">%+%<\AcObjProp Object(%<\_ObjId #>%).Length>%)>% => "7.000000"
+%<\AcExpr (%<\AcObjProp Object(%<\_ObjId #>%).Layer>%+1)>% => "1"
+%<\AcExpr (%<\AcObjProp Object(%<\_ObjId #>%).Nothing>%+1)>% => "1"
+nested objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 490.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 0)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcExpr") (2 . "\\AcExpr (%<\\_FldIdx 0>%*2) \\f \"%lu2%pr1\"") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 0) (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 2) (140 . 25.1327) (94 . 0) (300 . "%lu2%pr1") (302 . "25.1") (304 . "ACVALUE_END") (301 . "25.1") (98 . 4)
+           (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcObjProp") (2 . "\\AcObjProp Object(%<\\_ObjIdx 0>%).Area") (90 . 0) (97 . 1) (331 . "CIRCLE") (91 . 63) (92 . 0) (94 . 27) (95 . 2) (96 . 0) (300 . "") (93 . 2) (6 . "ObjectPropertyId") (93 . 2) (90 . 64) (330 . "CIRCLE") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (6 . "ObjectPropertyName") (93 . 2) (90 . 4) (1 . "Area") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 0) (90 . 2) (140 . 12.5664) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "") (98 . 4)
+nested 1 "25.1" TextString "25.1" FieldCode "%<\\AcExpr (%<\\AcObjProp Object(%<\\_ObjId #>%).Area>%*2) \\f \"%lu2%pr1\">%"
+---- arithmetic
+%<\AcExpr (2^3)>% => "8.000000"
+%<\AcExpr (-3+1)>% => "-2"
+%<\AcExpr (2*(3+4)-1)>% => "13"
+%<\AcExpr (7/2)>% => "3.500000"
+%<\AcExpr (7/2) \f "%lu2">% => "3.5000"
+%<\AcExpr (1.5e2+1)>% => "151.000000"
+%<\AcExpr (10-2-3)>% => "5"
+%<\AcExpr (2^3^2)>% => "64.000000"
+%<\AcExpr (-2^2)>% => "4.000000"
+%<\AcExpr 1+2>% => "3"
+%<\AcExpr (1 + 2)>% => "3"
+%<\AcExpr (sin(1))>% => "0.017452"
+%<\AcExpr (sqrt(4))>% => "2.000000"
+%<\AcExpr (abs(-2))>% => "2.000000"
+%<\AcExpr (1+)>% => "####"
+%<\AcExpr ()>% => "####"
+%<\AcExpr (1,5+1)>% => "####"
+%<\AcExpr (3 mod 2)>% => "####"
+%<\AcExpr (pi)>% => "3.141593"
+%<\AcExpr (1+2) \f "%lu4%pr2">% => "0'-3\""
+%<\AcExpr (0.000001)>% => "0.000001"
+%<\AcExpr (1/3)>% => "0.333333"
+%<\AcExpr (100000000000*10)>% => "####"
+%<\AcExpr (1.0)>% => "1.000000"
+%<\AcExpr (2.50)>% => "2.500000"
+---- formats of texts
+%<\AcObjProp Object(%<\_ObjId #>%).Layer \f "%tc1">% => "MY LAYER NAME"
+%<\AcObjProp Object(%<\_ObjId #>%).Layer \f "%tc2">% => "my layer name"
+%<\AcObjProp Object(%<\_ObjId #>%).Layer \f "%tc3">% => "My LAYER name"
+%<\AcObjProp Object(%<\_ObjId #>%).Layer \f "%tc4">% => "My LAYER Name"
+%<\AcObjProp Object(%<\_ObjId #>%).Layer \f "%tc9">% => "my LAYER name"
+%<\AcObjProp Object(%<\_ObjId #>%).Layer \f "%lu2">% => "my LAYER name"
+%<\AcObjProp Object(%<\_ObjId #>%).Layer \f "">% => "my LAYER name"
+%<\AcObjProp Object(%<\_ObjId #>%).Center \f "%lu2">% => "1.5000, 2.5000, 3.5000"
+%<\AcObjProp Object(%<\_ObjId #>%).Center \f "%lu2%pr1">% => "1.5, 2.5, 3.5"
+%<\AcObjProp Object(%<\_ObjId #>%).Center \f "%pt1">% => "1.500000"
+%<\AcObjProp Object(%<\_ObjId #>%).Center \f "%lu2%pt2">% => "2.5000"
+%<\AcObjProp Object(%<\_ObjId #>%).Center \f "%lu2%pt3">% => "1.5000, 2.5000"
+%<\AcObjProp Object(%<\_ObjId #>%).Center \f "%lu2%pt4%pr1">% => "3.5"
+%<\AcObjProp Object(%<\_ObjId #>%).Center \f "%lu2%pt7%pr1">% => "1.5, 2.5, 3.5"
+%<\AcObjProp Object(%<\_ObjId #>%).Center \f "%lu2%ls59%pr1">% => "1.5; 2.5; 3.5"
+%<\AcObjProp Object(%<\_ObjId #>%).Center \f "%lu2%pr1%ps[(,)]">% => "(1.5, 2.5, 3.5)"
+%<\AcObjProp Object(%<\_ObjId #>%).Handle>% => "2AD"
+%<\AcObjProp Object(%<\_ObjId #>%).Color>% => "DUCALQUE"
+%<\AcObjProp Object(%<\_ObjId #>%).color>% => "DUCALQUE"
+%<\AcObjProp Object(%<\_ObjId #>%).TrueColor>% => "DUCALQUE"
+%<\AcObjProp Object(%<\_ObjId #>%).Linetype>% => "DuCalque"
+%<\AcObjProp Object(%<\_ObjId #>%).Lineweight>% => "-1"
+%<\AcObjProp Object(%<\_ObjId #>%).LinetypeScale>% => "1.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).Visible>% => "0"
+%<\AcObjProp Object(%<\_ObjId #>%).Normal>% => "0.000000, 0.000000, 1.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).Diameter>% => "4.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).ObjectID>% => "2428765721680"
+%<\AcObjProp Object(%<\_ObjId #>%).Thickness>% => "0.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).EntityName>% => "AcDbCircle"
+%<\AcObjProp Object(%<\_ObjId #>%).Document>% => "----"
+%<\AcObjProp Object(%<\_ObjId #>%).Angle>% => "0.927295"
+%<\AcObjProp Object(%<\_ObjId #>%).Delta>% => "3.000000, 4.000000, 0.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).StartPoint>% => "0.000000, 0.000000, 0.000000"
+%<\AcObjProp Object(%<\_ObjId #>%).Angle \f "%au0%pr1">% => "53.1"
+%<\AcObjProp Object(%<\_ObjId #>%).Angle \f "%au0%pr1%ct8[57.295779513]">% => "164.1"
+---- variables
+%<\AcVar Lisp.fd-lisp-int>% => "7"
+%<\AcVar Lisp.fd-lisp-real>% => "2.500000"
+%<\AcVar Lisp.fd-lisp-str>% => "text"
+%<\AcVar Lisp.fd-lisp-nil>% => "####"
+%<\AcVar Lisp.fd-lisp-list>% => "1.000000, 2.000000"
+%<\AcVar Lisp.fd-lisp-real \f "%lu2%pr2">% => "2.50"
+%<\AcVar LISP.FD-LISP-INT>% => "7"
+%<\AcVar textsize>% => "2.500000"
+%<\AcVar TEXTSIZE \f "%lu2%pr3">% => "2.500"
+%<\AcVar clayer>% => "0"
+%<\AcVar Title>% => "----"
+%<\AcVar Subject>% => "----"
+%<\AcVar Keywords>% => "----"
+%<\AcVar Comments>% => "----"
+%<\AcVar LastSavedBy>% => "USER"
+%<\AcVar RevisionNumber>% => "####"
+%<\AcVar HyperlinkBase>% => "----"
+%<\AcVar nosuchvariable>% => "####"
+%<\AcVar limmax>% => "420.000000, 297.000000"
+%<\AcVar dimscale>% => "1.000000"
+%<\AcVar PlotScale>% => "0.114889"
+%<\AcVar PlotOrientation>% => "Portrait"
+%<\AcVar PaperSize>% => "ISO A4 (210.00 x 297.00 mm)"
+%<\AcVar DeviceName>% => "Aucun(e)"
+%<\AcVar PlotStyleTable>% => "----"
+%<\AcVar PageSetupName>% => "----"
+%<\AcVar SaveDate>% => "26/12/2026"
+%<\AcVar CreateDate>% => "26/12/2026"
+%<\AcVar CustomDP.Mine>% => "####"
+date => 99/99/9999
+date \f "yyyy-MM-dd" => 9999-99-99
+date \f "M/d/yy" => 99/99/99
+date \f "%#c" => aaaaaa 99 aaaaaaaa 9999 99:99:99
+date \f "HH:mm:ss" => 99:99:99
+---- a year
+the year
+---- words around
+%%d %<\AcExpr (1+1)>% => "%%d 2"
+%<\AcExpr (1+1)>%%<\AcExpr (2+2)>% => "24"
+%<\acexpr (1+1)>% => "2"
+%< \AcExpr (1+1)>% => "2"
+%<\AcExpr (1+1) \f "%lu2%pr2" \href "a">% => "2.00"
+%<>% => "####"
+a>%b => "a>%b"
+---- other objects
+dimension "7" "7"
+cell "12.57" 152
+attribute 1 "####" TextString "####" FieldCode ERR
+attribute after a regen 1 "3.14" TextString "3.14" FieldCode ERR
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

@@ -1,0 +1,74 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-windows-text-files-crlf — WRITE-LINE ends lines with CR LF under the Windows dialects
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: builtins
+#+DEPENDS: -
+#+BRANCH: -
+
+* Measured
+
+BricsCAD V25.2 fr_FR and V27.1 en_US / fr_FR on Windows (sr-probe.lsp
+section D, 2026-12-14): =(write-line "<x>" f)= on a file opened ="w"=
+writes =< x > CR LF=. The CR is invisible to the probe's own read-back:
+=read-char= gives ... 62 10, the CR dropped as in a text-mode read.
+
+clautolisp writes LF alone in every dialect, the host's convention, and
+its =read-line= already strips a trailing CR.
+
+* What is deferred
+
+Whether the Windows dialects (AutoCAD, BricsCAD -- not bricscad-mac)
+should write CR LF from =write-line= / =princ= of a newline to a file, and
+=read-char= drop the CR of a CR LF, as the products' text mode does.
+
+Before deciding:
+- measure AutoCAD 2022 (pfenny has none at present): does it write CR LF?
+  and =write-char 10=?
+- measure =read-char= of a file holding a lone CR, and CR CR LF;
+- weigh the cost: files clautolisp writes on Linux for a Linux tool would
+  gain CRs under =--dialect autocad= / =bricscad=, which users of those
+  dialects on Linux may not want (an option, as for the encodings?).
+
+Split out of the 2026-12-14 sr-probe campaign (deferred-spec-research,
+"Encoding replacement").
+
+* Decision (pjb, 2026-12-14)
+
+The line ending is clautolisp specification and goes with the encoding. The
+defaults are LF on the unix systems (Linux, macOS) and CR LF on Windows; an
+encoding name may carry a suffix forcing one -- -unix / -lf, -dos / -crlf,
+-mac / -cr. Reading under -lf splits lines on LF only, CR kept; -dos on CR
+LF only, a lone CR or LF kept; -mac on CR only, LF kept ("kept" = read as
+the character of that code). A vendor dialect does strictly as its product
+on its target platform.
+
+* Measured (errno-eol-probe.lsp sections I and J, 2026-12-14)
+
+BricsCAD V25.2 fr_FR and V27.1 en_US Windows, identical, with "r" as with
+"r,ccs=UTF-8": the C runtime's text mode. CR LF and a lone LF end a line; a
+lone CR is an ordinary character for read-char (a CR b CR -> 97 13 98 13),
+but read-line ends its line at the first CR (a CR b CR -> "a" alone; a LF b
+CR LF c CR d -> "a" "b" "c"). write-line, princ / print of a newline and
+write-char 10 write CR LF; write-char 13 a lone CR; the same on "a" and after
+the BOM of "w,ccs=UTF-8".
+
+* Done in clautolisp 2.4.99
+
+- A line-ending layer over the stream OPEN opens (WRAP-LINE-ENDING-STREAM in
+  autolisp-reader external-format.lisp): conventions :LF, :CRLF, :CR and
+  :MSVCRT (the vendors' text mode). Also applied by OPEN-WITH-EXTERNAL-FORMAT
+  to any designator carrying :NEWLINE, so LOAD under -E UTF-8-dos goes
+  through it too.
+- The suffixes are understood by the third argument of OPEN, ,ccs=,
+  *AUTOLISP-FILE-ENCODING* and the locale parser (SPLIT-LINE-ENDING-SUFFIX),
+  as they already were by -E.
+- DEFAULT-LINE-ENDING: :MSVCRT for AutoCAD and BricsCAD on Windows, LF for
+  bricscad-mac / -linux, the running system's for clautolisp / strict / lax.
+  The binary modes translate nothing.
+- Feature row :read-line-ends-at-cr for BricsCAD on Windows.
+- clautolisp --dialect bricscad-v27 now writes and reads every case of the
+  probe byte for byte as V27.
+
+Left open: AutoCAD is unmeasured -- its dialects take the C runtime's text
+mode (same runtime) without BricsCAD's first-CR cut of read-line.

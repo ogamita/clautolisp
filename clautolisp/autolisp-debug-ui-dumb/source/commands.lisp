@@ -357,6 +357,12 @@ ARG (the raw argument string or NIL); a body that changes the view sets
              (setf (navi-state-redraw state) t)
              nil)))
 
+(define-navi-command (e eval)
+    "e [FORM]: evaluate the selected form (or FORM) and print its value; at a stop, in the stopped frame."
+  ;; output only: the selection does not move, no re-render
+  (nav-eval-selection ui session hit loc arg)
+  nil)
+
 (define-navi-command (q quit)
     "Leave the navigator; at a stop, quitting aborts the debugged execution (asks first)."
   ;; At a stop, NAV> IS the debugger surface — leaving it means resolving

@@ -77,7 +77,7 @@ starts empty), a session carrying the cooperative scheduler, and the activation
 hook that switches the host's current document in lock-step with the scheduler."
   (let ((session (clautolisp.autolisp-runtime:make-runtime-session))
         (sched (clautolisp.autolisp-runtime:make-document-scheduler))
-        (host (clautolisp.cador:make-cador :seed-drawing-p t)))
+        (host (clautolisp.cador:make-cador)))    ; master's cador seeds a startup drawing by default
     (setf (clautolisp.autolisp-runtime:session-scheduler session) sched)
     (clautolisp.autolisp-runtime:set-runtime-session-host session host)   ; the one HAL host
     (let ((ws (%make-cadgui-workspace :host host :session session :scheduler sched))
@@ -654,17 +654,46 @@ this to know when a batch of driven work is quiescent."
              (or (null th) (not (bordeaux-threads:thread-alive-p th)))))
          (cadgui-workspace-docs workspace)))
 
-(defun %cadgui-end-document-thread (doc)
-  "End DOC's evaluation thread: close its input and resume it with :EXIT so its
-command loop unwinds, then join. Shared by close and shutdown."
-  (let* ((sc (cadgui-doc-context doc))
-         (th (clautolisp.autolisp-runtime:scheduled-context-thread sc)))
+(defun %cadgui-signal-document-thread (doc)
+  "Signal DOC's evaluation thread to unwind: push :EOF to its input channel (so a
+blocked read returns end-of-file) and :EXIT to its scheduler context mailbox (so
+a thread parked in the scheduler resumes into unwind). Does NOT join. Returns DOC."
+  (let ((sc (cadgui-doc-context doc)))
     (ignore-errors (clautolisp.autolisp-runtime:park-mailbox-push
                     (cadgui-doc-input doc) :eof))
     (ignore-errors (clautolisp.autolisp-runtime:park-mailbox-push
-                    (clautolisp.autolisp-runtime:scheduled-context-mailbox sc) :exit))
+                    (clautolisp.autolisp-runtime:scheduled-context-mailbox sc) :exit)))
+  doc)
+
+(defparameter *cadgui-shutdown-join-timeout* 5
+  "Seconds CADGUI-WORKSPACE-SHUTDOWN waits for a signalled document thread to
+unwind before it destroys the thread as a last resort.")
+
+(defun %cadgui-join-document-thread (doc &optional (timeout *cadgui-shutdown-join-timeout*))
+  "Join DOC's evaluation thread once it has been signalled, within TIMEOUT
+seconds. A correctly wired thread sees its :EOF / :EXIT signal and exits at
+once; a thread wedged by the cooperative-scheduler resume race (see
+deferred-cadgui-port-onto-master-cador) can be blocked on an input channel its
+signal did not reach, so after TIMEOUT the thread is DESTROYED rather than let
+shutdown hang forever. A parked read has made no partial mutation, so nothing
+half-written is lost. Returns DOC."
+  (let ((th (clautolisp.autolisp-runtime:scheduled-context-thread (cadgui-doc-context doc))))
     (when (and th (bordeaux-threads:thread-alive-p th))
-      (ignore-errors (bordeaux-threads:join-thread th))))
+      (handler-case
+          (bordeaux-threads:with-timeout (timeout)
+            (bordeaux-threads:join-thread th))
+        (bordeaux-threads:timeout ()
+          (ignore-errors (bordeaux-threads:destroy-thread th))
+          (ignore-errors
+            (bordeaux-threads:with-timeout (timeout)
+              (bordeaux-threads:join-thread th)))))))
+  doc)
+
+(defun %cadgui-end-document-thread (doc)
+  "End DOC's evaluation thread: close its input and resume it with :EXIT so its
+command loop unwinds, then join. Shared by close and shutdown."
+  (%cadgui-signal-document-thread doc)
+  (%cadgui-join-document-thread doc)
   doc)
 
 (defun cadgui-close-document (workspace doc &key save file)
@@ -788,7 +817,20 @@ order."
 
 (defun cadgui-workspace-shutdown (workspace)
   "Stop every document thread (end input, resume with :EXIT, join). Safe to call
-on a partially-run workspace."
+on a partially-run workspace.
+
+Signals ALL documents before joining ANY: a document thread resumed by the
+cooperative scheduler may be blocked reading a DIFFERENT document's input
+channel (the host prompt-stream is a single shared slot the activation hook
+swaps, and master's scheduler resumes a served context asynchronously, so a
+thread can still be resolving its read against the previously-active document's
+stream when the next document activates). Joining one document at a time would
+then deadlock -- the thread is waiting on a mailbox that only a later
+document's signal fills. Two passes -- signal every mailbox, then join -- make
+shutdown robust to that cross-wiring. (Reconciling the resume race itself is
+tracked in deferred-cadgui-port-onto-master-cador.)"
   (dolist (doc (cadgui-workspace-docs workspace))
-    (%cadgui-end-document-thread doc))
+    (%cadgui-signal-document-thread doc))
+  (dolist (doc (cadgui-workspace-docs workspace))
+    (%cadgui-join-document-thread doc))
   workspace)

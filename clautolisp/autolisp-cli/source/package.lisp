@@ -31,7 +31,8 @@
    #:cli-options-actions         ; AC — ordered action list ((:file . PATH)/(:expression . TEXT))
    #:cli-options-interactive-p   ; AC
    #:cli-options-quit-p          ; A
-   #:cli-options-host            ; AC — :cador / :cadtui / :cadgui / :nihil
+   #:cli-options-host            ; AC — :cador / :cadtui / :nihil
+   #:cli-options-portability-warning-mode ; AC — :warn / :error / NIL
    #:cli-options-dialect         ; AC — :strict / :autocad-2026 / :bricscad-v26 / :clautolisp
    #:cli-options-load-encoding   ; AC — the `source' situation (-Esource)
    #:cli-options-io-encoding     ; AC — the `terminal' situation (-Eterminal)
@@ -43,7 +44,6 @@
    #:cli-encoding-replacement-explicit ; AC — (opts "all" | "file/write" | "terminal/out")
    #:*encoding-replacement-options* ; AC — (KEY LONG SHORT) per replacement option
    #:encoding-replacement-option-arguments ; AC — argv fragment for a child clautolisp
-   #:portability-warning-mode-option-arguments ; AC — argv fragment for a child clautolisp
    #:cli-options-dwg             ; A
    #:cli-options-template        ; A — --template NAME|PATH (alfe)
    #:cli-options-plugin-options  ; A — alist (PLUGIN-NAME . plist of resolved option values)
@@ -70,6 +70,14 @@
    #:cli-options-cad-log         ; A — --cad-log FILE
    #:cli-options-ready-timeout   ; A — --ready-timeout SECS
    #:cli-options-cad-exit        ; A — --cad-exit {quit,kill}
+   #:cli-options-detached-p ; A — alfe-detached-mode
+   #:cli-options-detached-then ; A — alfe-detached-mode
+   #:cli-options-detached-timeout ; A — alfe-detached-mode
+   #:cli-options-at-resume ; A — alfe-detached-mode
+   #:cli-options-session-dir ; A — alfe-detached-mode
+   #:cli-options-post-p ; A — alfe-detached-mode
+   #:cli-options-result-request ; A — alfe-detached-mode
+   #:cli-options-result-wait ; A — alfe-detached-mode
    #:cli-options-result-files    ; A — --result-file FILE (repeatable)
    #:cli-options-cleanup-report  ; A — --cleanup-report FILE
    #:cli-options-main            ; A — symbol name (string)
@@ -81,7 +89,6 @@
    #:cli-options-on-error        ; C — clautolisp --on-error policy
    #:cli-options-on-interrupt    ; C — clautolisp --on-interrupt policy
    #:cli-options-on-quit         ; C — clautolisp --on-quit policy
-   #:cli-options-portability-warning-mode ; AC — --portability-warning-mode :warn/:error
    #:cli-options-user-interface  ; C — clautolisp --debugger-ui
    #:cli-options-aldb-address    ; C — clautolisp --aldb-listen HOST part
    #:cli-options-aldb-port       ; C — clautolisp --aldb-listen PORT part
@@ -104,9 +111,9 @@
    #:parse-on-error
    #:parse-on-interrupt
    #:parse-on-quit
-   #:parse-portability-warning-mode
    #:parse-user-interface
    #:parse-dcl-mode
+   #:parse-portability-warning-mode
    #:parse-optimize
    #:parse-aldb-listen
    #:parse-dribble-interactors

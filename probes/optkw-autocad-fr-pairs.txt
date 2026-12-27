@@ -1,0 +1,71 @@
+_ELLIPSE||Arc=Arc|Centre=Center
+_XLINE||Hor=Hor|Ver=Ver|Ang=Ang|Bissect=Bisect|Décalage=Offset
+_SPLINE||OBjet=Object
+_POLYGON|5|Côté=Edge
+_MLINE||Justification=Justification|Echelle=Scale|Style=STyle
+_MLINE|_J|Dessus=Top|Nulle=Zero|dEssous=Bottom
+_TEXT||Justifier=Justify|Style=Style
+_TEXT|_J|Aligner=Align|Fixé=Fit|HG=TL|HC=TC|HD=TR|MG=ML|MC=MC|MD=MR|BG=BL|BC=BC|BD=BR
+_PEDIT||Multiple=Multiple
+_UCS||Face=Face|NOMmé=NAmed|Vue=View|GÉnéral=World|X=X|Y=Y|Z=Z|axEZ=ZAxis
+_UNDO||Auto=Auto|Contrôle=Control|Début=BEgin|Fin=End|Marque=Mark|Retour=Back
+_SNAP||ACtif=ON|INactif=OFF|Aspect=Aspect|Hérité=Legacy|STyle=Style|Type=Type
+_GRID||Résol=Snap|aDaptatif=aDaptive|Aspect=Aspect
+_-LAYER||Etablir=Make|CHoisir=Set|Nouv=New|Renommer=Rename|ACtif=ON|INactif=OFF|COuleur=Color|TLigne=Ltype|EPaisseurl=LWeight|TRANsparence=TRansparency|MAtériau=MATerial|Tracé=Plot|Geler=Freeze|Libérer=Thaw|Verrouiller=LOck|Déverrouiller=Unlock|étAt=stAte|deScription=Description|RApprocher=rEconcile|Xréf=Xref
+_-LAYER|_C|coUleursvraies=Truecolor
+_-VIEW||Rappel=Restore|SAuver=Save
+_-PURGE||BLocs=Blocks|stylesvueDetail=DEtailviewstyles|COtstyles=Dimstyles|grouPes=Groups|CAlques=LAyers|TYpelignes=LTypes|MAtériaux=MAterials|stylesLignederepèremultiple=MUltileaderstyles|stylesTracé=Plotstyles|Formes=SHapes|Stylestexte=textSTyles|stylesMultilignes=Mlinestyles|stylesvuecoUpe=SEctionviewstyles|stylesTAbleau=Tablestyles|STylesvisuels=Visualstyles|appsenReg=Regapps|Géométriques longueur-nulle=Zero-length geometry|texte Vides=Empty text objects|données non référeNCées=Orphaned data|TOut=All
+_-LINETYPE||Actuel=Set
+_-DIMSTYLE||ANnotatif=ANnotative|Sauvegrd=Save|Restaurer=Restore|Etat=STatus|Variables=Variables|Appliquer=Apply
+_LAYOUT||EFfacer=Delete|Nouv=New|Etablir=Set
+_-HATCH||Propriétés=Properties|Sélectionner les objets=Select objects|dEssiner contour=draW boundary|supprimer Contours=remove Boundaries|Avancé=Advanced|ordre de Tracé=DRaw order|Origine=Origin|ANnotatif=ANnotative|COUleur de hachures=hatch COlor|CAlque=LAyer|TRANsparence=Transparency
+_-HATCH|_P|Solide=Solid|Utilisateur=User defined|Gradient=Gradient
+_LINE|0,0;1,0;1,1|annUler=Undo|Clore=Close
+_PLINE|0,0;1,0|Arc=Arc|Clore=Close
+_PLINE|0,0;1,0;_A|Angle=Angle|DIrection=Direction|Second-pt=Second pt
+_ARC|0,0|pt Final=End
+_XLINE|_O|Via=Through
+_RECTANG|0,0|rOtation=Rotation
+_OFFSET|_L|Courant=Current|Source=Source
+_LENGTHEN|_DE|Angle=Angle
+_AREA|0,0;1,0|Arc=Arc|Longueur=Length|annUler=Undo
+_DIMLINEAR|0,0;10,0|textMult=Mtext|TExte=Text|Angle=Angle|Horizontale=Horizontal|Verticale=Vertical|rOtation=Rotated
+_3DPOLY|0,0;1,0;1,1|Clore=Close
+_LEADER|0,0;1,1|Annotation=Annotation|Format=Format|annUler=Undo
+_-MTEXT|0,0|Espacement lignes=Line spacing|Rotation=Rotation|Style=Style
+_CHPROP|L!;|COuleur=Color|CAlque=LAyer|Tligne=LType|EChltl=ltScale|EPaisseurl=LWeight|Hauteur=Thickness|TRansparence=TRansparency|Matériau=Material|Annotatif=Annotative
+_CHANGE|L!;|Propriétés=Properties
+_CHANGE|L!;;_P|COuleur=Color|Elév=Elev|CAlque=LAyer|Tligne=LType|EChltl=ltScale|EPaisseurl=LWeight|Hauteur=Thickness|TRansparence=TRansparency|Matériau=Material|Annotatif=Annotative
+_COPY|L!;|Déplacement=Displacement|Multiple=Multiple
+_COPY|L!;;0,0|Réseau=Array
+_ROTATE|L!;;0,0|Copier=Copy|Référence=Reference
+_SCALE|L!;;0,0|Copier=Copy|Référence=Reference
+_-COLOR||coUleursvraies=Truecolor|CArnet de couleurs=COlorbook
+_-XREF||Lier=Bind|déTacher=Detach|Chemin=Path|TYpechemin=pathType|Décharger=Unload|Recharger=Reload|Superposer=Overlay|Attacher=Attach
+_-IMAGE||Détacher=Detach|Chemin=Path|Recharger=Reload|dEcharger=Unload|Attacher=Attach
+_DIMEDIT||Début=Home|Nouv=New|Rotation=Rotate|Oblique=Oblique
+_-LAYER|_A|Enregistrer=Save|Restaurer=Restore|Modifier=Edit|Nommer=Name|Supprimer=Delete|Importer=Import|EXporter=EXport
+_-LAYER|_P|Tracé=Plot|Aucun tracé=No plot
+_-HATCH|_A|jeu de Contours=Boundary set|conServer contour=Retain boundary|détection Ilots=Island detection|stYle=Style|Associativité=Associativity|Tolérance d'espaces=Gap tolerance|Hachures séparées=separate Hatches
+_-HATCH|_DR|Ne pas attribuer=do Not assign|placer En arrière-plan=send to Back|placer au Premier plan=bring to Front|Au-dessous du contour=send beHind boundary|aU-dessus du contour=bring in front of bounDary
+_WIPEOUT||Cadres=Frames|Polyligne=Polyline
+_WIPEOUT|_F|ACtif=ON|Inactif=OFF|Afficher mais pas tracer=Display but not plot
+_DRAWORDER|L!;|Dessus=Above objects|dEssous=Under objects|AVant=Front|ARrière=Back
+_ROTATE3D|L!;|Objet=Object|Dernier=Last|Vue=View|axeX=Xaxis|axeY=Yaxis|axeZ=Zaxis
+_MLEADER||Ligne de guidage de la ligne de repère en premier=leader Landing first|Contenu en premier=Content first|Options=Options
+_MLEADER|_O|Type de ligne de repère=Leader type|Ligne de guidage de la ligne de repère=leader lAnding|type de Contenu=Content type|Nombre maximal de points=Maxpoints|Premier angle=First angle|Second angle=Second angle|Options quitter=eXit options
+_LENGTHEN||DIfférence=DElta|Pourcentage=Percent|TOtal=Total|DYnamique=DYnamic
+_-ARRAY|L!;|Rectangulaire=Rectangular|Polaire=Polar
+_-VPORTS||ENregistrer=Save|Restaurer=Restore|Supprimer=Delete|Joindre=Join|UNique=SIngle|MOde=MOde
+_-VPORTS|2|HOrizontal=Horizontal|Vertical=Vertical
+_-GROUP||Trier=Order|Ajouter=Add|Supprimer=Remove|Décomposer=Explode|Renommer=REName|séLectionner=Selectable|Créer=Create
+_-ATTDEF||Invisible=Invisible|Constant=Constant|Vérifié=Verify|Prédéfini=Preset|veRrouiller la position=Lock position|Annotatif=Annotative|Multiligne=Multiple lines
+_-OVERKILL|L!;|Terminé=Done|Ignorer=Ignore|toléRance=tOlerance|Optimiser les polylignes=optimize Plines|combiner chevauchement Partiel=combine parTial overlap|combiner Extrémité-extrémité=combine Endtoend|Associativité=Associativity
+_-OBJECTSCALE|L!;|Ajouter=Add|Supprimer=Delete
+_HELIX|0,0|Diamètre=Diameter
+_HELIX|0,0;1;1|extrémité Axe=Axis endpoint|Tours=Turns|Hauteur des tours=turn Height|Basculement=tWist
+_UNDO|_C|Tout=All|Un=One|aSsocier=Combine|Calque=Layer
+_FILL||ACtif=ON|INactif=OFF
+_PLINE|0,0;1,0;_A|CEntre=CEnter|DEmi-larg=Halfwidth|LIgne=Line|Rayon=Radius|annUler=Undo|LArgeur=Width
+_LEADER|0,0;1,1;_F|SPline=Spline|Droite=STraight|Flèche=Arrow|Aucun(e)=None
+_SELECT||Fenêtre=Window|Dernier=Last|Capture=Crossing|BOîte=BOX|TOUT=ALL|TRajet=Fence|SPolygone=WPolygon|CPolygone=CPolygon|Groupe=Group|Ajouter=Add|Supprimer=Remove|Multiple=Multiple|Précédent=Previous|annUler=Undo|AUto=AUto|uniQue=SIngle|SOus-objet=SUbobject|Objet=Object

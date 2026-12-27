@@ -1,0 +1,13 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+before => 1
+polyline in the model => (2 0 0 1)
+attribute => (3 0 1)
+window => 2
+polyline on the sheet => (3 0)
+clipped => ((0 . "VIEWPORT") (102 . "{ACAD_XDICTIONARY") (102 . "}") (330 "->" "BLOCK_RECORD" "*Paper_Space") (410 . "Présentation1") (8 . "0") (10 50.0 50.0 0.0) (40 . 20.0) (41 . 20.0) (68 . 2) (69 . 3) (12 934.287 489.311 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 0.0 0.0 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 2022.16) (50 . 0.0) (51 . 0.0) (72 . 1000) (90 . 885312) (340 "->" "CIRCLE" nil) (281 . 0) (71 . 1) (74 . 0) (79 . 0) (170 . 0))
+MOVE the circle => 0 ((10 55.0 55.0 0.0) (40 . 20.0) (41 . 20.0) (12 934.287 489.311 0.0) (17 0.0 0.0 0.0) (45 . 2022.16))
+entmod the centre => ((10 70.0 60.0 0.0) (40 . 20.0) (41 . 20.0) (12 934.287 489.311 0.0) (17 0.0 0.0 0.0) (45 . 2022.16))
+SCALE the circle => 0 ((10 70.0 60.0 0.0) (40 . 40.0) (41 . 40.0) (12 934.287 489.311 0.0) (17 0.0 0.0 0.0) (45 . 4044.31))
+copy of the layout => 0 (((0 . "VIEWPORT") (102 . "{ACAD_XDICTIONARY") (102 . "}") (330 "->" "BLOCK_RECORD" "*Paper_Space2") (40 . 520.326) (68 . 0) (69 . 0) (90 . 819232)) ((0 . "VIEWPORT") (102 . "{ACAD_XDICTIONARY") (102 . "}") (330 "->" "BLOCK_RECORD" "*Paper_Space2") (40 . 205.6) (68 . 0) (69 . 0) (90 . 819808)) ((0 . "POLYLINE") (330 "->" "BLOCK_RECORD" "*Paper_Space2") (40 . 0.0)) ((0 . "CIRCLE") (102 . "{ACAD_REACTORS") (330 "->" "VIEWPORT" nil) (102 . "}") (330 "->" "BLOCK_RECORD" "*Paper_Space2") (40 . 20.0)) ((0 . "VIEWPORT") (102 . "{ACAD_XDICTIONARY") (102 . "}") (330 "->" "BLOCK_RECORD" "*Paper_Space2") (40 . 40.0) (68 . 0) (69 . 0) (90 . 885312) (340 "->" "CIRCLE" nil)))
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

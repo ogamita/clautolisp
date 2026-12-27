@@ -1,0 +1,288 @@
+Standard AlignSpace 4.0
+Standard Annotative :VLAX-FALSE
+Standard ArrowSize 4.0
+Standard ArrowSymbol ""
+Standard BitFlags 0
+Standard Block nil
+Standard BlockColor colour 0 method 193 entity -1056964608
+Standard BlockConnectionType 0
+Standard BlockRotation 0.0
+Standard BlockScale 1.0
+Standard BreakSize 3.75
+Standard ContentType 2
+Standard Description "Standard"
+Standard DoglegLength 8.0
+Standard DrawLeaderOrderType 0
+Standard DrawMLeaderOrderType 1
+Standard EnableBlockRotation :VLAX-TRUE
+Standard EnableBlockScale :VLAX-TRUE
+Standard EnableDogleg :VLAX-TRUE
+Standard EnableFrameText :VLAX-FALSE
+Standard EnableLanding :VLAX-TRUE
+Standard FirstSegmentAngleConstraint 0
+Standard LandingGap 2.0
+Standard LeaderLineColor colour 0 method 193 entity -1056964608
+Standard LeaderLineType 1
+Standard LeaderLineTypeId "ByBlock"
+Standard LeaderLineWeight -2
+Standard MaxLeaderSegmentsPoints 2
+Standard Name "Standard"
+Standard OverwritePropChanged :VLAX-FALSE
+Standard ScaleFactor 1.0
+Standard SecondSegmentAngleConstraint 0
+Standard TextAlignmentType 0
+Standard TextAngleType 1
+Standard TextAttachmentDirection error: Automation Error. Property [TEXTATTACHMENTDIRECTION] not available
+Standard TextBottomAttachmentType error: Automation Error. Property [TEXTBOTTOMATTACHMENTTYPE] not available
+Standard TextColor 0
+Standard TextHeight 4.0
+Standard TextLeftAttachmentType 1
+Standard TextRightAttachmentType 1
+Standard TextString ""
+Standard TextStyle "Standard"
+Standard TextTopAttachmentType error: Automation Error. Property [TEXTTOPATTACHMENTTYPE] not available
+Standard groups (0 . "MLEADERSTYLE") (100 . "AcDbMLeaderStyle") (179 . 2) (170 . 2) (171 . 1) (172 . 0) (90 . 2) (40 . 0.0) (41 . 0.0) (173 . 1) (91 . -1056964608) (340 . ename of "LTYPE") (92 . -2) (290 . 1) (42 . 2.0) (291 . 1) (43 . 8.0) (3 . "Standard") (44 . 4.0) (300 . "") (342 . ename of "STYLE") (174 . 1) (178 . 1) (175 . 1) (176 . 0) (93 . -1056964608) (45 . 4.0) (292 . 0) (297 . 0) (46 . 4.0) (94 . -1056964608) (47 . 1.0) (49 . 1.0) (140 . 1.0) (293 . 1) (141 . 0.0) (294 . 1) (177 . 0) (142 . 1.0) (295 . 0) (296 . 0) (143 . 3.75) (271 . 0) (272 . 9) (273 . 9) (298 . 0)
+AddObject colour #<catch-all-apply-error> method #<catch-all-apply-error> entity 204512760
+New AlignSpace 4.0
+New Annotative :VLAX-FALSE
+New ArrowSize 4.0
+New ArrowSymbol ""
+New BitFlags 0
+New Block nil
+New BlockColor colour 0 method 193 entity -1056964608
+New BlockConnectionType 0
+New BlockRotation 0.0
+New BlockScale 1.0
+New BreakSize 3.75
+New ContentType 2
+New Description ""
+New DoglegLength 8.0
+New DrawLeaderOrderType 0
+New DrawMLeaderOrderType 1
+New EnableBlockRotation :VLAX-TRUE
+New EnableBlockScale :VLAX-TRUE
+New EnableDogleg :VLAX-TRUE
+New EnableFrameText :VLAX-FALSE
+New EnableLanding :VLAX-TRUE
+New FirstSegmentAngleConstraint 0
+New LandingGap 2.0
+New LeaderLineColor colour 0 method 193 entity -1056964608
+New LeaderLineType 1
+New LeaderLineTypeId "ByBlock"
+New LeaderLineWeight -2
+New MaxLeaderSegmentsPoints 2
+New Name "DVS"
+New OverwritePropChanged :VLAX-FALSE
+New ScaleFactor 1.0
+New SecondSegmentAngleConstraint 0
+New TextAlignmentType 0
+New TextAngleType 1
+New TextAttachmentDirection error: Automation Error. Property [TEXTATTACHMENTDIRECTION] not available
+New TextBottomAttachmentType error: Automation Error. Property [TEXTBOTTOMATTACHMENTTYPE] not available
+New TextColor 0
+New TextHeight 4.0
+New TextLeftAttachmentType 1
+New TextRightAttachmentType 3
+New TextString ""
+New TextStyle "Standard"
+New TextTopAttachmentType error: Automation Error. Property [TEXTTOPATTACHMENTTYPE] not available
+New groups (0 . "MLEADERSTYLE") (100 . "AcDbMLeaderStyle") (179 . 2) (170 . 2) (171 . 1) (172 . 0) (90 . 2) (40 . 0.0) (41 . 0.0) (173 . 1) (91 . -1056964608) (340 . ename of "LTYPE") (92 . -2) (290 . 1) (42 . 2.0) (291 . 1) (43 . 8.0) (3 . "") (44 . 4.0) (300 . "") (342 . ename of "STYLE") (174 . 1) (178 . 6) (175 . 1) (176 . 0) (93 . -1056964608) (45 . 4.0) (292 . 0) (297 . 0) (46 . 4.0) (94 . -1056964608) (47 . 1.0) (49 . 1.0) (140 . 1.0) (293 . 1) (141 . 0.0) (294 . 1) (177 . 0) (142 . 1.0) (295 . 0) (296 . 0) (143 . 3.75) (271 . 0) (272 . 9) (273 . 9) (298 . 0)
+Put AlignSpace 2.5 -> nil now 2.5 | (46 . 2.5)
+Put AlignSpace 0.0 -> nil now 0.0 | (46 . 0.0)
+Put AlignSpace -1.0 -> nil now -1.0 | (46 . -1.0)
+Put ArrowSize 3.0 -> nil now 3.0 | (44 . 3.0)
+Put ArrowSize 0.0 -> nil now 0.0 | (44 . 0.0)
+Put ArrowSize -1.0 -> nil now -1.0 | (44 . -1.0)
+Put ArrowSymbol "_DOT" -> error: Automation Error E_INVALIDARG; [IAcadMLeaderStyle] invalid argument for [ARROWSYMBOL] property.
+ now "" |
+Put ArrowSymbol "_Oblique" -> error: Automation Error E_INVALIDARG; [IAcadMLeaderStyle] invalid argument for [ARROWSYMBOL] property.
+ now "" |
+Put ArrowSymbol "DVB" -> nil now "DVB" | (341 . ename of "BLOCK_RECORD")
+Put ArrowSymbol "nothere" -> error: Automation Error E_INVALIDARG; [IAcadMLeaderStyle] invalid argument for [ARROWSYMBOL] property.
+ now "DVB" |
+Put ArrowSymbol "" -> error: Automation Error E_INVALIDARG; [IAcadMLeaderStyle] invalid argument for [ARROWSYMBOL] property.
+ now "DVB" |
+Put BitFlags 1 -> nil now 1 |
+Put BitFlags 0 -> nil now 0 |
+Put Block "DVB" -> nil now "DVB" | (343 . ename of "BLOCK_RECORD")
+Put Block "_TagCircle" -> error: Automation Error E_INVALIDARG; [IAcadMLeaderStyle] invalid argument for [BLOCK] property.
+ now "DVB" |
+Put Block "_CIRCLE" -> error: Automation Error E_INVALIDARG; [IAcadMLeaderStyle] invalid argument for [BLOCK] property.
+ now "DVB" |
+Put Block "nothere" -> error: Automation Error E_INVALIDARG; [IAcadMLeaderStyle] invalid argument for [BLOCK] property.
+ now "DVB" |
+Put Block "" -> error: Automation Error E_INVALIDARG; [IAcadMLeaderStyle] invalid argument for [BLOCK] property.
+ now "DVB" |
+Put BlockConnectionType 1 -> nil now 1 | (177 . 1)
+Put BlockConnectionType 0 -> nil now 0 | (177 . 0)
+Put BlockConnectionType 2 -> nil now 2 | (177 . 2)
+Put BlockConnectionType -1 -> nil now 65535 | (177 . -1)
+Put BlockRotation 0.5 -> nil now 0.5 | (141 . 0.5)
+Put BlockRotation 7.0 -> nil now 7.0 | (141 . 7.0)
+Put BlockRotation 0.0 -> nil now 0.0 | (141 . 0.0)
+Put BlockScale 2.0 -> nil now 2.0 | (47 . 2.0) (49 . 2.0) (140 . 2.0)
+Put BlockScale 0.0 -> nil now 0.0 | (47 . 0.0) (49 . 0.0) (140 . 0.0)
+Put BlockScale -1.0 -> nil now -1.0 | (47 . -1.0) (49 . -1.0) (140 . -1.0)
+Put BlockScale 1.0 -> nil now 1.0 | (47 . 1.0) (49 . 1.0) (140 . 1.0)
+Put BreakSize 1.5 -> nil now 1.5 | (143 . 1.5)
+Put BreakSize 0.0 -> nil now 0.0 | (143 . 0.0)
+Put BreakSize -1.0 -> nil now -1.0 | (143 . -1.0)
+Put ContentType 0 -> nil now 0 | (170 . 0)
+Put ContentType 1 -> nil now 1 | (170 . 1)
+Put ContentType 2 -> nil now 2 | (170 . 2)
+Put ContentType 3 -> nil now 3 | (170 . 3)
+Put ContentType 4 -> nil now 4 | (170 . 4)
+Put ContentType -1 -> nil now 65535 | (170 . -1)
+Put Description "some words" -> nil now "some words" | (3 . "some words")
+Put Description "" -> nil now "" | (3 . "")
+Put DoglegLength 4.0 -> nil now 4.0 | (43 . 4.0)
+Put DoglegLength 0.0 -> nil now 0.0 | (43 . 0.0)
+Put DoglegLength -1.0 -> nil now -1.0 | (43 . -1.0)
+Put DrawLeaderOrderType 1 -> nil now 1 | (172 . 1)
+Put DrawLeaderOrderType 0 -> nil now 0 | (172 . 0)
+Put DrawLeaderOrderType 2 -> nil now 2 | (172 . 2)
+Put DrawMLeaderOrderType 0 -> nil now 0 | (171 . 0)
+Put DrawMLeaderOrderType 1 -> nil now 1 | (171 . 1)
+Put DrawMLeaderOrderType 2 -> nil now 2 | (171 . 2)
+Put LandingGap 0.5 -> nil now 0.5 | (42 . 0.5)
+Put LandingGap 0.0 -> nil now 0.0 | (42 . 0.0)
+Put LandingGap -1.0 -> nil now -1.0 | (42 . -1.0)
+Put LeaderLineType 0 -> nil now 0 | (173 . 0)
+Put LeaderLineType 2 -> nil now 2 | (173 . 2)
+Put LeaderLineType 1 -> nil now 1 | (173 . 1)
+Put LeaderLineType 3 -> nil now 3 | (173 . 3)
+Put LeaderLineType -1 -> nil now -1 | (173 . -1)
+Put LeaderLineTypeId "Continuous" -> nil now "Continuous" | (340 . ename of "LTYPE")
+Put LeaderLineTypeId "ByBlock" -> nil now "ByBlock" | (340 . ename of "LTYPE")
+Put LeaderLineTypeId "ByLayer" -> nil now "ByLayer" | (340 . ename of "LTYPE")
+Put LeaderLineTypeId "nothere" -> error: Automation Error E_INVALIDARG; [IAcadMLeaderStyle] invalid argument for [LEADERLINETYPEID] property.
+ now "ByLayer" |
+Put LeaderLineWeight 50 -> nil now 50 | (92 . 50)
+Put LeaderLineWeight -1 -> nil now -1 | (92 . -1)
+Put LeaderLineWeight -2 -> nil now -2 | (92 . -2)
+Put LeaderLineWeight -3 -> nil now -3 | (92 . -3)
+Put LeaderLineWeight 17 -> nil now 17 | (92 . 17)
+Put MaxLeaderSegmentsPoints 3 -> nil now 3 | (90 . 3)
+Put MaxLeaderSegmentsPoints 0 -> nil now 0 | (90 . 0)
+Put MaxLeaderSegmentsPoints 1 -> nil now 1 | (90 . 1)
+Put MaxLeaderSegmentsPoints -1 -> nil now -1 | (90 . -1)
+Put MaxLeaderSegmentsPoints 2 -> nil now 2 | (90 . 2)
+Put ScaleFactor 2.0 -> nil now 2.0 | (142 . 2.0)
+Put ScaleFactor -1.0 -> nil now -1.0 | (142 . -1.0)
+Put ScaleFactor 0.0 -> nil now 0.0 | (142 . 0.0)
+Put ScaleFactor 1.0 -> nil now 1.0 | (142 . 1.0)
+Put FirstSegmentAngleConstraint 1 -> nil now 1 | (40 . 0.261799387799149)
+Put FirstSegmentAngleConstraint 2 -> nil now 2 | (40 . 0.523598775598299)
+Put FirstSegmentAngleConstraint 6 -> nil now 6 | (40 . 1.5707963267949)
+Put FirstSegmentAngleConstraint 12 -> nil now 12 | (40 . 3.14159265358979)
+Put FirstSegmentAngleConstraint 13 -> nil now 0 | (40 . 0.0)
+Put FirstSegmentAngleConstraint 45 -> nil now 0 |
+Put FirstSegmentAngleConstraint 0 -> nil now 0 |
+Put SecondSegmentAngleConstraint 1 -> nil now 1 | (41 . 0.261799387799149)
+Put SecondSegmentAngleConstraint 2 -> nil now 2 | (41 . 0.523598775598299)
+Put SecondSegmentAngleConstraint 6 -> nil now 6 | (41 . 1.5707963267949)
+Put SecondSegmentAngleConstraint 12 -> nil now 12 | (41 . 3.14159265358979)
+Put SecondSegmentAngleConstraint 13 -> nil now 0 | (41 . 0.0)
+Put SecondSegmentAngleConstraint 0 -> nil now 0 |
+Put TextAlignmentType 1 -> nil now 1 | (176 . 1)
+Put TextAlignmentType 2 -> nil now 2 | (176 . 2)
+Put TextAlignmentType 0 -> nil now 0 | (176 . 0)
+Put TextAlignmentType 3 -> nil now 3 | (176 . 3)
+Put TextAngleType 0 -> nil now 0 | (175 . 0)
+Put TextAngleType 2 -> nil now 2 | (175 . 2)
+Put TextAngleType 1 -> nil now 1 | (175 . 1)
+Put TextAngleType 3 -> nil now 3 | (175 . 3)
+Put TextAttachmentDirection 1 -> error: Automation Error. Property [TEXTATTACHMENTDIRECTION] not available now error: Automation Error. Property [TEXTATTACHMENTDIRECTION] not available |
+Put TextAttachmentDirection 2 -> error: Automation Error. Property [TEXTATTACHMENTDIRECTION] not available now error: Automation Error. Property [TEXTATTACHMENTDIRECTION] not available |
+Put TextAttachmentDirection 0 -> error: Automation Error. Property [TEXTATTACHMENTDIRECTION] not available now error: Automation Error. Property [TEXTATTACHMENTDIRECTION] not available |
+Put TextBottomAttachmentType 10 -> error: Automation Error. Property [TEXTBOTTOMATTACHMENTTYPE] not available now error: Automation Error. Property [TEXTBOTTOMATTACHMENTTYPE] not available |
+Put TextBottomAttachmentType 9 -> error: Automation Error. Property [TEXTBOTTOMATTACHMENTTYPE] not available now error: Automation Error. Property [TEXTBOTTOMATTACHMENTTYPE] not available |
+Put TextBottomAttachmentType 8 -> error: Automation Error. Property [TEXTBOTTOMATTACHMENTTYPE] not available now error: Automation Error. Property [TEXTBOTTOMATTACHMENTTYPE] not available |
+Put TextBottomAttachmentType 0 -> error: Automation Error. Property [TEXTBOTTOMATTACHMENTTYPE] not available now error: Automation Error. Property [TEXTBOTTOMATTACHMENTTYPE] not available |
+Put TextTopAttachmentType 10 -> error: Automation Error. Property [TEXTTOPATTACHMENTTYPE] not available now error: Automation Error. Property [TEXTTOPATTACHMENTTYPE] not available |
+Put TextTopAttachmentType 9 -> error: Automation Error. Property [TEXTTOPATTACHMENTTYPE] not available now error: Automation Error. Property [TEXTTOPATTACHMENTTYPE] not available |
+Put TextTopAttachmentType 8 -> error: Automation Error. Property [TEXTTOPATTACHMENTTYPE] not available now error: Automation Error. Property [TEXTTOPATTACHMENTTYPE] not available |
+Put TextTopAttachmentType 0 -> error: Automation Error. Property [TEXTTOPATTACHMENTTYPE] not available now error: Automation Error. Property [TEXTTOPATTACHMENTTYPE] not available |
+Put TextHeight 5.0 -> nil now 5.0 | (45 . 5.0)
+Put TextHeight 0.0 -> nil now 0.0 | (45 . 0.0)
+Put TextHeight -1.0 -> nil now -1.0 | (45 . -1.0)
+Put TextLeftAttachmentType 0 -> nil now 0 | (174 . 0)
+Put TextLeftAttachmentType 3 -> nil now 3 | (174 . 6)
+Put TextLeftAttachmentType 8 -> nil now 8 | (174 . 8)
+Put TextLeftAttachmentType 9 -> nil now 0 | (174 . 0)
+Put TextLeftAttachmentType 11 -> nil now 0 |
+Put TextLeftAttachmentType -1 -> nil now 0 |
+Put TextLeftAttachmentType 1 -> nil now 1 | (174 . 1)
+Put TextRightAttachmentType 0 -> nil now 0 | (178 . 0)
+Put TextRightAttachmentType 4 -> nil now 4 | (178 . 2)
+Put TextRightAttachmentType 8 -> nil now 8 | (178 . 8)
+Put TextRightAttachmentType 9 -> nil now 0 | (178 . 0)
+Put TextRightAttachmentType 11 -> nil now 0 |
+Put TextRightAttachmentType 1 -> nil now 1 | (178 . 1)
+Put TextString "default words" -> error: Automation Error 80200005; [IAcadMLeaderStyle] Error accessing [TEXTSTRING] property. ErrIndex=0;
+The parameter is incorrect.
+ now error: Automation Error 80200005; [IAcadMLeaderStyle] Error accessing [TEXTSTRING] property. ErrIndex=0;
+The parameter is incorrect.
+ |
+Put TextString "" -> error: Automation Error 80200005; [IAcadMLeaderStyle] Error accessing [TEXTSTRING] property. ErrIndex=0;
+The parameter is incorrect.
+ now error: Automation Error 80200005; [IAcadMLeaderStyle] Error accessing [TEXTSTRING] property. ErrIndex=0;
+The parameter is incorrect.
+ |
+Put TextStyle "DVT" -> nil now "DVT" | (342 . ename of "STYLE")
+Put TextStyle "nothere" -> error: Automation Error E_INVALIDARG; [IAcadMLeaderStyle] invalid argument for [TEXTSTYLE] property.
+ now "DVT" |
+Put TextStyle "Standard" -> nil now "Standard" | (342 . ename of "STYLE")
+Put Name "DVS2" -> nil now "DVS2" |
+Put Name "Standard" -> error: Automation Error 80200005; [IAcadMLeaderStyle] Error accessing [NAME] property. ErrIndex=0;
+The parameter is incorrect.
+ now "DVS2" |
+Put Name "" -> error: Automation Error 80200005; [IAcadMLeaderStyle] Error accessing [NAME] property. ErrIndex=0;
+The parameter is incorrect.
+ now "DVS2" |
+Put Name "DVS" -> nil now "DVS" |
+Put EnableBlockRotation :VLAX-TRUE -> nil now :VLAX-TRUE |
+Put EnableBlockRotation :VLAX-FALSE -> nil now :VLAX-FALSE | (294 . 0)
+Put EnableBlockRotation :VLAX-TRUE -> nil now :VLAX-TRUE | (294 . 1)
+Put EnableBlockScale :VLAX-TRUE -> nil now :VLAX-TRUE |
+Put EnableBlockScale :VLAX-FALSE -> nil now :VLAX-FALSE | (293 . 0)
+Put EnableBlockScale :VLAX-TRUE -> nil now :VLAX-TRUE | (293 . 1)
+Put EnableDogleg :VLAX-TRUE -> nil now :VLAX-TRUE |
+Put EnableDogleg :VLAX-FALSE -> nil now :VLAX-FALSE | (291 . 0)
+Put EnableDogleg :VLAX-TRUE -> nil now :VLAX-TRUE | (291 . 1)
+Put EnableFrameText :VLAX-TRUE -> nil now :VLAX-TRUE | (292 . 1)
+Put EnableFrameText :VLAX-FALSE -> nil now :VLAX-FALSE | (292 . 0)
+Put EnableFrameText :VLAX-TRUE -> nil now :VLAX-TRUE | (292 . 1)
+Put EnableLanding :VLAX-TRUE -> nil now :VLAX-TRUE |
+Put EnableLanding :VLAX-FALSE -> nil now :VLAX-FALSE | (290 . 0)
+Put EnableLanding :VLAX-TRUE -> nil now :VLAX-TRUE | (290 . 1)
+Put Annotative :VLAX-TRUE -> nil now :VLAX-TRUE | (296 . 1)
+Put Annotative :VLAX-FALSE -> nil now :VLAX-FALSE | (296 . 0)
+Put Annotative :VLAX-TRUE -> nil now :VLAX-TRUE | (296 . 1)
+Put annotative ScaleFactor 3.0 -> nil now 3.0 | (142 . 3.0)
+Put Annotative :VLAX-FALSE -> nil now :VLAX-FALSE | (296 . 0)
+Put 1 BlockColor colour 1 method 195 entity -1023410175 -> nil now colour 1 method 195 entity -1023410175 | (94 . -1023410175)
+Put 0 BlockColor colour 0 method 193 entity -1056964608 -> nil now colour 0 method 193 entity -1056964608 | (94 . -1056964608)
+Put 256 BlockColor colour 256 method 192 entity -1073741824 -> nil now colour 256 method 192 entity -1073741824 | (94 . -1073741824)
+Put 7 BlockColor colour 7 method 195 entity -1023410169 -> nil now colour 7 method 195 entity -1023410169 | (94 . -1023410169)
+Put rgb BlockColor colour 168 method 194 entity -1039526882 -> nil now colour 168 method 194 entity -1039526882 | (94 . -1039526882)
+Put BlockColor 3 -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadMLeaderStyle] Argument #0 cannot be coerced to parameter in [BLOCKCOLOR] property.
+The parameter is incorrect.
+ now colour 168 method 194 entity -1039526882 |
+Put 1 LeaderLineColor colour 1 method 195 entity -1023410175 -> nil now colour 1 method 195 entity -1023410175 | (91 . -1023410175)
+Put 0 LeaderLineColor colour 0 method 193 entity -1056964608 -> nil now colour 0 method 193 entity -1056964608 | (91 . -1056964608)
+Put 256 LeaderLineColor colour 256 method 192 entity -1073741824 -> nil now colour 256 method 192 entity -1073741824 | (91 . -1073741824)
+Put 7 LeaderLineColor colour 7 method 195 entity -1023410169 -> nil now colour 7 method 195 entity -1023410169 | (91 . -1023410169)
+Put rgb LeaderLineColor colour 168 method 194 entity -1039526882 -> nil now colour 168 method 194 entity -1039526882 | (91 . -1039526882)
+Put LeaderLineColor 3 -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadMLeaderStyle] Argument #0 cannot be coerced to parameter in [LEADERLINECOLOR] property.
+The parameter is incorrect.
+ now colour 168 method 194 entity -1039526882 |
+Put TextColor 3 -> nil now 3 | (93 . -1023410173)
+Put OverwritePropChanged :VLAX-TRUE -> error: too few / too many arguments at [vlax-put-property] now :VLAX-FALSE |
+dictionary Count 2 GetName "DVS"
+Rename nil "DVR"
+all (0 . "MLEADERSTYLE") (100 . "AcDbMLeaderStyle") (179 . 2) (170 . -1) (171 . 2) (172 . 2) (90 . 2) (40 . 0.0) (41 . 0.0) (173 . -1) (91 . -1039526882) (340 . ename of "LTYPE") (92 . 17) (290 . 1) (42 . -1.0) (291 . 1) (43 . -1.0) (3 . "") (341 . ename of "BLOCK_RECORD") (44 . -1.0) (300 . "") (342 . ename of "STYLE") (174 . 1) (178 . 1) (175 . 3) (176 . 3) (93 . -1023410173) (45 . -1.0) (292 . 1) (297 . 0) (46 . -1.0) (343 . ename of "BLOCK_RECORD") (94 . -1039526882) (47 . 1.0) (49 . 1.0) (140 . 1.0) (293 . 1) (141 . 0.0) (294 . 1) (177 . -1) (142 . 3.0) (295 . 0) (296 . 0) (143 . -1.0) (271 . 0) (272 . 9) (273 . 9) (298 . 0)
+Delete nil 1
+Item gone error: Automation Error 8020001a; [IAcadDictionary] Error accessing [ITEM] method. ErrIndex=0;
+Key not found
+end

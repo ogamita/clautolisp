@@ -1,0 +1,78 @@
+product "BricsCAD" "26.0 BricsCAD"
+scales (("A0" "1:1" 0) ("A1" "1:2" 0) ("A2" "1:4" 0) ("A3" "1:5" 0) ("A4" "1:8" 0) ("A5" "1:10" 0) ("A6" "1:16" 0) ("A7" "1:20" 0) ("A8" "1:25" 0) ("A9" "1:30" 0) ("B0" "1:40" 0) ("B1" "1:50" 0) ("B2" "1:100" 0) ("B3" "1:500" 0) ("B4" "1:1000" 0) ("B5" "2:1" 0) ("B6" "4:1" 0) ("B7" "8:1" 0) ("B8" "10:1" 0) ("B9" "100:1" 0))
+? SCALE Add
+SCALE Add inputs (5 OF 5 ENDED "")
+SCALE Add => ("C0" "C3" 0)
+? SCALE Add, two
+SCALE Add, two inputs (8 OF 8 ENDED "")
+SCALE Add, two => (("A0" "1:1" 0) ("A1" "1:2" 0) ("A2" "1:4" 0) ("A3" "1:5" 0) ("A4" "1:8" 0) ("A5" "1:10" 0) ("A6" "1:16" 0) ("A7" "1:20" 0) ("A8" "1:25" 0) ("A9" "1:30" 0) ("B0" "1:40" 0) ("B1" "1:50" 0) ("B2" "1:100" 0) ("B3" "1:500" 0) ("B4" "1:1000" 0) ("B5" "2:1" 0) ("B6" "4:1" 0) ("B7" "8:1" 0) ("B8" "10:1" 0) ("B9" "100:1" 0) ("C0" "C3" 0) ("C1" "C4" 0) ("C2" "C5" 0))
+? SCALE Delete, two
+SCALE Delete, two inputs (4 OF 4 ENDED "")
+SCALE Delete, two => 23
+? SCALE Delete, wildcard
+SCALE Delete, wildcard inputs (4 OF 4 ENDED "")
+SCALE Delete, wildcard => 23
+? SCALE Delete, unknown
+SCALE Delete, unknown inputs (4 OF 4 ENDED "")
+SCALE Delete, unknown => 23
+? SCALE Delete, current
+SCALE Delete, current inputs (4 OF 4 ENDED "")
+SCALE Delete, current => ("1:2" 23)
+? SCALE Add, bad
+SCALE Add, bad inputs (4 OF 4 OPEN "-SCALELISTEDIT")
+SCALE Add, bad => 23
+? SCALE list
+SCALE list inputs (3 OF 3 ENDED "")
+SCALE list => 23
+? SCALE return
+SCALE return inputs (2 OF 2 OPEN "-SCALELISTEDIT")
+SCALE return => 23
+? SCALE Reset, No
+SCALE Reset, No inputs (4 OF 4 ENDED "")
+SCALE Reset, No => 23
+? SCALE Reset, Yes
+SCALE Reset, Yes inputs (4 OF 4 ENDED "")
+SCALE Reset, Yes => ((("A0" "1:1" 0) ("A1" "1:2" 0) ("A2" "1:4" 0) ("A3" "1:5" 0) ("A4" "1:8" 0) ("A5" "1:10" 0) ("A6" "1:16" 0) ("A7" "1:20" 0) ("A8" "1:30" 0) ("A9" "1:40" 0) ("B0" "1:50" 0) ("B1" "1:100" 0) ("B2" "2:1" 0) ("B3" "4:1" 0) ("B4" "8:1" 0) ("B5" "10:1" 0) ("B6" "100:1" 0)) "1:2")
+? UNDEFINE
+UNDEFINE inputs (2 OF 2 ENDED "")
+UNDEFINE => ("ANNEAU" NOTHING MADE)
+? REDEFINE
+REDEFINE inputs (2 OF 2 ENDED "")
+REDEFINE => ("ANNEAU" MADE)
+? UNDEFINE, unknown
+UNDEFINE, unknown inputs (2 OF 2 ENDED "")
+UNDEFINE, unknown => nil
+file made
+attached ((("XBA" 36 NIL) ("XBA|BI" 48 NIL)) (("XBA|LX" 48 3) ("XBA|LZ" 48 4)) (("XBA|SX" 48 NIL) ("XBA|Standard" 48 NIL)))
+? XBIND layer
+XBIND layer inputs (3 OF 3 ENDED "")
+XBIND layer => ((("XBA" 36 NIL) ("XBA|BI" 48 NIL)) (("XBA$0$LX" 0 3) ("XBA|LZ" 48 4)) (("XBA|SX" 48 NIL) ("XBA|Standard" 48 NIL)))
+? XBIND block
+XBIND block inputs (3 OF 3 ENDED "")
+XBIND block => ((("XBA" 36 NIL) ("XBA$0$BI" 0 NIL)) (("XBA$0$LX" 0 3) ("XBA|LZ" 48 4)) (("XBA|SX" 48 NIL) ("XBA|Standard" 48 NIL)))
+? XBIND style
+XBIND style inputs (3 OF 3 ENDED "")
+XBIND style => ((("XBA" 36 NIL) ("XBA$0$BI" 0 NIL)) (("XBA$0$LX" 0 3) ("XBA|LZ" 48 4)) (("XBA$0$SX" 0 NIL) ("XBA|Standard" 48 NIL)))
+? XBIND unknown
+XBIND unknown inputs (3 OF 3 ENDED "")
+XBIND unknown => ((("XBA" 36 NIL) ("XBA$0$BI" 0 NIL)) (("XBA$0$LX" 0 3) ("XBA|LZ" 48 4)) (("XBA$0$SX" 0 NIL) ("XBA|Standard" 48 NIL)))
+? XBIND wildcard
+XBIND wildcard inputs (3 OF 3 ENDED "")
+XBIND wildcard => ((("XBA" 36 NIL) ("XBA$0$BI" 0 NIL)) (("XBA$0$LX" 0 3) ("XBA|LZ" 48 4)) (("XBA$0$SX" 0 NIL) ("XBA|Standard" 48 NIL)))
+layers of what the reference shows ("0" "XBA$0$LX" "XBA|LZ" "XBA$0$LX")
+after Detach ((("XBA$0$BI" 0 NIL)) (("XBA$0$LX" 0 3)) (("XBA$0$SX" 0 NIL)))
+attributes ((("A" "va" (50.0 0.0 0.0))) (("ATTDEF" "A" (0.0 0.0 0.0))))
+? ATTREDEF
+ATTREDEF inputs (7 OF 7 ENDED "")
+ATTREDEF => (NIL (("LINE" NIL (0.0 0.0 0.0)) ("ATTDEF" "A" (0.0 1.0 0.0)) ("ATTDEF" "B" (0.0 3.0 0.0))))
+? DIMREGEN
+DIMREGEN inputs (1 OF 1 ENDED "")
+DIMREGEN => 0
+? UPDATEFIELD
+UPDATEFIELD inputs (3 OF 3 ENDED "")
+UPDATEFIELD => 0
+leaders (((10 13.0 205.0 0.0) (12 15.0 207.033 0.0) (10 5.0 205.0 0.0) (10 0.0 200.0 0.0) (10 1.0 1.0 1.0)) ((10 15.0 214.0 0.0) (12 17.0 216.033 0.0) (10 7.0 214.0 0.0) (10 0.0 210.0 0.0) (10 1.0 1.0 1.0)))
+? MLEADERALIGN
+MLEADERALIGN inputs (6 OF 6 OPEN "MLEADERALIGN")
+MLEADERALIGN => (((10 13.0 205.0 0.0) (12 15.0 207.033 0.0) (10 5.0 205.0 0.0) (10 0.0 200.0 0.0) (10 1.0 1.0 1.0)) ((10 15.0 214.0 0.0) (12 17.0 216.033 0.0) (10 7.0 214.0 0.0) (10 0.0 210.0 0.0) (10 1.0 1.0 1.0)))
+end

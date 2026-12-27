@@ -159,3 +159,10 @@ warning); AutoCAD is adopted for the three rows where they differ (case
   after.
 - Open follow-up: whether BricsCAD also rejects =(>= '(1) nil)=,
   =(>= T nil)= — SPEC-UNCERTAIN marker + deferred-spec-research entry.
+
+* Note 2026-12-23: the dialect warning rules (2.6.82)
+
+Read again after the decisions of deferred-dialect-warning-rules-section-7.issue
+(B.6). =[comparison-divergence]= is no longer silent under autocad and clautolisp: they
+answer as AutoCAD and warn; bricscad warns and signals its type error; --strict prints
+the line and signals =:non-portable-construct=; --lax is silent.

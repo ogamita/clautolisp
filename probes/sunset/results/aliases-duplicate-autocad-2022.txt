@@ -1,0 +1,19 @@
+AutoCAD 2022 fr GUI, 2026-12-22: aliases of acad.pgp sent as typed text with
+SendCommand; a command reactor logs what starts. In acad.pgp: CM COTDIA then
+MARQUECENTRE, MO MODEOMBRE then MODIFTEXTE, ALI ALIGN then CONNECTBD.
+product AutoCAD 24.1s (LMS Tech)
+SEND L
+START (LINE)
+SEND CM
+UNKNOWN (MARQUECENTRE)
+START (CENTERMARK)
+SEND MO
+START (TEXTEDIT)
+SEND ALI
+UNKNOWN (CONNECTBD)
+START (DBCONNECT)
+SEND L
+
+The same alias L as a line of a SCRIPT:
+product AutoCAD 24.1s (LMS Tech)
+UNKNOWN (L)

@@ -77,6 +77,14 @@ result is EQ to any other ename for the same record. (ename-eq-identity)"
     ;; entry, as on the vendors (see TABLE-RECORD-AL-VIEW+EXTRAS).
     (and record (table-record-al-view+extras host record))))
 
+;; Neither product's TBLNEXT gives the blocks of the spaces (probe-insert-file.lsp), nor BricsCAD V26
+;; ByLayer and ByBlock (probe-everyday-commands.lsp). TBLSEARCH finds them.
+(defun %record-tblnext-skips-p (kind name)
+  (flet ((prefix-p (prefix) (eql (length prefix) (or (mismatch prefix name :test #'char-equal) (length prefix)))))
+    (case kind
+      (:ltype (or (string-equal name "ByLayer") (string-equal name "ByBlock")))
+      (:block-record (or (prefix-p "*Model_Space") (prefix-p "*Paper_Space"))))))
+
 (defmethod host-tblnext ((host cador) kind &key rewind)
   (let* ((k (resolve-table-kind kind 'tblnext))
          (iterators (cador-tblnext-iterators host))
@@ -87,8 +95,7 @@ result is EQ to any other ename for the same record. (ename-eq-identity)"
       ;; present) further calls return nil until rewound.
       (let ((records '()))
         (maphash (lambda (name record)
-                   (declare (ignore name))
-                   (push record records))
+                   (unless (%record-tblnext-skips-p k name) (push record records)))
                  table)
         (setf (gethash k iterators)
               (sort records (lambda (a b)
@@ -102,6 +109,13 @@ result is EQ to any other ename for the same record. (ename-eq-identity)"
            (setf (gethash k iterators) (rest remaining))
            (table-record-al-view+extras host next)))))))
 
+(defmethod clautolisp.autolisp-host:host-table-records ((host cador) kind)
+  ;; the *Active of VPORT is several records of one name: once
+  (let ((kind (resolve-table-kind kind 'vle-table-list)))
+    (loop for name in (if (eq kind :block-record) (%block-names host) (%table-names-sorted host kind))
+          for record = (cador-find-table-record host kind name)
+          when record collect (cons (symbol-table-record-name record) (table-record->ename host record)))))
+
 (defmethod host-tblobjname ((host cador) kind name)
   ;; A BLOCK answers its BLOCK entity, not the BLOCK_RECORD (that is the
   ;; entity's 330, and the owner a LINE names): entget-pointers sections 10
@@ -113,30 +127,3 @@ result is EQ to any other ename for the same record. (ename-eq-identity)"
          (if (eq kind :block-record)
              (handle->ename host (%block-entity-handle host record))
              (table-record->ename host record)))))
-
-(defmethod host-table-entries ((host cador) kind &key include-anonymous as-names)
-  ;; Cursor-free enumeration (does NOT touch cador-tblnext-iterators): a
-  ;; snapshot of the table's records, name-sorted like HOST-TBLNEXT, with
-  ;; anonymous (#\* leading) entries dropped unless INCLUDE-ANONYMOUS. Each
-  ;; entry is its NAME string (AS-NAMES) or its ENAME, resolved exactly as
-  ;; HOST-TBLOBJNAME would (a BLOCK entry answers its block entity).
-  (let* ((k (resolve-table-kind kind 'vle-table-list))
-         (records '()))
-    (maphash (lambda (name record)
-               (declare (ignore name))
-               (push record records))
-             (cador-table host k))
-    (setf records (sort records
-                        (lambda (a b)
-                          (string< (symbol-table-record-name a)
-                                   (symbol-table-record-name b)))))
-    (loop for record in records
-          for name = (symbol-table-record-name record)
-          unless (and (not include-anonymous)
-                      (plusp (length name))
-                      (char= #\* (char name 0)))
-            collect (if as-names
-                        (clautolisp.autolisp-runtime:make-autolisp-string name)
-                        (if (eq k :block-record)
-                            (handle->ename host (%block-entity-handle host record))
-                            (table-record->ename host record))))))

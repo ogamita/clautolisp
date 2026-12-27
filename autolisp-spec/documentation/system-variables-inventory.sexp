@@ -2118,7 +2118,7 @@
 (
   :name "BOMTEMPLATE"
   :type :string
-  :default "\" \""
+  :default " "
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -2594,7 +2594,7 @@
 (
   :name "CENTERCROSSGAP"
   :type :string
-  :default "\"0.05x\""
+  :default "0.05x"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -2602,7 +2602,7 @@
   :saved-in :drawing
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD \"0.05x\", BricsCAD 0.05x"
+  :divergence NIL
   :summary "Determines the gap between the center mark and its centerlines."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-AA5B90C5-AD48-4032-BD7A-39044E26B395" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/c/centercrossgap-system-variable")
@@ -2611,7 +2611,7 @@
 (
   :name "CENTERCROSSSIZE"
   :type :string
-  :default "\"0.1x\""
+  :default "0.1x"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -2619,7 +2619,7 @@
   :saved-in :drawing
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD \"0.1x\", BricsCAD 0.1x"
+  :divergence NIL
   :summary "Determines the size of the associative center mark."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-AB005660-A8D7-41AC-85FE-CC5C39B2E61E" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/c/centercrosssize-system-variable")
@@ -2645,7 +2645,7 @@
 (
   :name "CENTERLAYER"
   :type :string
-  :default "\"use current\""
+  :default "."
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -2653,7 +2653,7 @@
   :saved-in :drawing
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD \"use current\", BricsCAD ."
+  :divergence NIL
   :summary "Specifies a default layer for new center marks or centerlines."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-BAD8055E-71F4-4377-9E31-9E0DDBBAE9ED" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/c/centerlayer-system-variable")
@@ -2679,7 +2679,7 @@
 (
   :name "CENTERLTYPE"
   :type :string
-  :default "\"CENTER2\""
+  :default "CENTER2"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -2687,7 +2687,7 @@
   :saved-in :drawing
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD \"CENTER2\", BricsCAD CENTER2"
+  :divergence "default AutoCAD 2022 Center2 (metric drawings), BricsCAD CENTER2"
   :summary "Specifies the linetype used by center marks and centerlines."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-D1BE48F5-2689-4C14-B7F8-917A3AA71246" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/c/centerltype-system-variable")
@@ -2696,7 +2696,7 @@
 (
   :name "CENTERLTYPEFILE"
   :type :string
-  :default "\"acad.lin\""
+  :default "acad.lin"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -2704,7 +2704,7 @@
   :saved-in :drawing
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD \"acad.lin\", BricsCAD Default in imperial unit drawings: default.lin . Default in metric unit drawings: iso.lin ."
+  :divergence "default AutoCAD acad.lin in imperial drawings, acadiso.lin in metric ones; BricsCAD default.lin and iso.lin"
   :summary "Specifies the loaded linetype library file used to create center marks and centerlines."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-2E0C4EC9-141B-4091-A7A2-05B9A01D1E98" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/c/centerltypefile-system-variable")
@@ -9190,7 +9190,7 @@
 (
   :name "DWGGUIDCLOUDAI"
   :type :string
-  :default "\" \""
+  :default " "
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -9700,7 +9700,7 @@
 (
   :name "ENTERPRISEMENU"
   :type :string
-  :default "\".\""
+  :default "."
   :read-only T
   :range NIL
   :bitcoded NIL
@@ -11230,7 +11230,7 @@
 (
   :name "GFCLR1"
   :type :string
-  :default "\"Blue\""
+  :default "5"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -11238,7 +11238,7 @@
   :saved-in :session
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD \"Blue\", BricsCAD 5"
+  :divergence NIL
   :summary "Specifies the color for a one-color gradient fill or the first color for a two-color gradient fill."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-1DB58F66-D25B-49B6-9A84-7992B19EB89A" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/g/gfclr1-system-variable")
@@ -11247,7 +11247,7 @@
 (
   :name "GFCLR2"
   :type :string
-  :default "\"Yellow\""
+  :default "2"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -11255,7 +11255,7 @@
   :saved-in :session
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD \"Yellow\", BricsCAD 7"
+  :divergence "default AutoCAD 2, BricsCAD 7"
   :summary "Specifies the second color for a two-color gradient fill."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-60D22A1A-EF08-41F0-B76A-5793B2D7EAC9" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/g/gfclr2-system-variable")
@@ -12267,7 +12267,7 @@
 (
   :name "HPBACKGROUNDCOLOR"
   :type :string
-  :default ""
+  :default "."
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -12275,7 +12275,7 @@
   :saved-in :drawing
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD None, BricsCAD ."
+  :divergence "default AutoCAD ., BricsCAD NONE"
   :summary "Sets the default background color for new hatch patterns in the current drawing."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-19FA19F4-A8FA-4F6C-BC09-CB0B34E7D571" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/h/hpbackgroundcolor-system-variable")
@@ -12318,7 +12318,7 @@
 (
   :name "HPCOLOR"
   :type :string
-  :default "use current"
+  :default "."
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -12326,7 +12326,7 @@
   :saved-in :drawing
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD use current, BricsCAD ."
+  :divergence NIL
   :summary "Sets the default color for new hatches in the current drawing."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-C5ACE97D-E19F-4F81-B3DA-0F86A688C414" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/h/hpcolor-system-variable")
@@ -12454,7 +12454,7 @@
 (
   :name "HPLAYER"
   :type :string
-  :default "use current"
+  :default "."
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -12462,7 +12462,7 @@
   :saved-in :drawing
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD use current, BricsCAD <Use Current>"
+  :divergence NIL
   :summary "Specifies a default layer for new hatches and fills in the current drawing."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-8B64F625-7DD2-4264-8E59-3936F0992070" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/h/hplayer-system-variable")
@@ -12743,7 +12743,7 @@
 (
   :name "HPTRANSPARENCY"
   :type :string
-  :default "use current"
+  :default "."
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -12751,7 +12751,7 @@
   :saved-in :drawing
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD use current, BricsCAD ."
+  :divergence NIL
   :summary "Sets the default transparency for new hatches and fills in the current drawing."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-C12451CF-470A-48B2-83A7-92BC0E873936" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/h/hptransparency-system-variable")
@@ -12828,7 +12828,7 @@
 (
   :name "IFCEXPORTAUTHOR"
   :type :string
-  :default "\" \""
+  :default " "
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -12845,7 +12845,7 @@
 (
   :name "IFCEXPORTAUTHORIZATION"
   :type :string
-  :default "\" \""
+  :default " "
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -12913,7 +12913,7 @@
 (
   :name "IFCEXPORTMAPPINGPATH"
   :type :string
-  :default "\" \""
+  :default " "
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -12947,7 +12947,7 @@
 (
   :name "IFCEXPORTORGANIZATION"
   :type :string
-  :default "\" \""
+  :default " "
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -13933,7 +13933,7 @@
 (
   :name "INTERFERELAYER"
   :type :string
-  :default "\"Interferences\""
+  :default "Interferences"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -14528,7 +14528,7 @@
 (
   :name "LENGTHUNITS"
   :type :string
-  :default "\"in ft mi µm mm cm m km\""
+  :default "in ft mi µm mm cm m km"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -16177,7 +16177,7 @@
 (
   :name "MTEXTED"
   :type :string
-  :default "\"Internal\""
+  :default "Internal"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -16262,7 +16262,7 @@
 (
   :name "MTJIGSTRING"
   :type :string
-  :default "\"abc\""
+  :default "abc"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -17367,7 +17367,7 @@
 (
   :name "PDFIMPORTIMAGEPATH"
   :type :string
-  :default "\"PDF Images\""
+  :default "PDF Images"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -17375,7 +17375,7 @@
   :saved-in :registry
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD \"PDF Images\", BricsCAD PDF Images"
+  :divergence NIL
   :summary "Specifies the folder where referenced image files are extracted and saved when importing PDF files."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-4DB80DEB-CDE2-430B-9D5E-7A3828BC7832" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/p/pdfimportimagepath-system-variable")
@@ -21651,7 +21651,7 @@
 (
   :name "REVCLOUDLAYER"
   :type :string
-  :default "\"use current\""
+  :default "use current"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -27295,15 +27295,15 @@
 (
   :name "TABLELAYER"
   :type :string
-  :default "\"use current\""
+  :default "use current"
   :read-only NIL
   :range NIL
   :bitcoded NIL
   :scope :drawing
   :saved-in :drawing
-  :versions (:autocad "all" :bricscad nil)
+  :versions (:autocad "all" :bricscad "V27 (measured; absent from V25 and V26)")
   :vendor :autocad
-  :divergence NIL
+  :divergence "default AutoCAD \"use current\", BricsCAD V27 \".\"; AutoCAD 2022 does not have it"
   :summary "Specifies a default layer for new tables."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-2AFAC9CE-AA64-4534-AA52-FB111828A463" :bricscad NIL)
@@ -27805,8 +27805,8 @@
 (
   :name "TEXTJUSTIFY"
   :type :string
-  :default "Left"
-  :read-only T
+  :default "."
+  :read-only NIL
   :range NIL
   :bitcoded NIL
   :scope :drawing
@@ -29590,7 +29590,7 @@
 (
   :name "VIEWPORTLAYER"
   :type :string
-  :default "\"use current\""
+  :default "use current"
   :read-only NIL
   :range NIL
   :bitcoded NIL

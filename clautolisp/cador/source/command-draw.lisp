@@ -41,7 +41,8 @@ a command-made R13+ entity needs."
                 (cons 100 "AcDbEntity") (cons 100 "AcDbPolyline")
                 (cons 8 (%current-layer-name host))
                 (cons 90 (length points))
-                (cons 70 (if closed 1 0)))
+                (cons 70 (if closed 1 0))
+                (cons 38 (or (third (first points)) *command-elevation*)))
           (mapcar (lambda (p) (cons 10 (%pt2 p))) points)))
 
 ;;; POINT: one point.
@@ -69,21 +70,8 @@ a command-made R13+ entity needs."
                                     (cons 11 (%vunit (%v- p base))))))
       rest)))
 
-;;; XLINE: a point, then through points until RETURN (the default
-;;; two-point form; Hor/Ver/Ang/Bisect/Offset are not modelled).
-(defun %cmd-xline (host tokens)
-  (let ((base (%command-token-point (first tokens))))
-    (unless base (return-from %cmd-xline tokens))
-    (pop tokens)
-    (multiple-value-bind (throughs rest) (%take-points tokens)
-      (dolist (p throughs)
-        (%command-entity host (list (cons 0 "XLINE")
-                                    (cons 100 "AcDbEntity") (cons 100 "AcDbXline")
-                                    (cons 8 (%current-layer-name host))
-                                    (cons 10 base)
-                                    (cons 11 (%vunit (%v- p base))))))
-      rest)))
-
+;;; XLINE: a point, then through points until RETURN; Hor or Ver and points,
+;;; Ang, the angle in degrees and points. Bisect and Offset are not modelled.
 ;;; ELLIPSE: axis endpoint, axis endpoint, distance to the other axis --
 ;;; or _Center: center, axis endpoint, distance. Measured: the center is
 ;;; the axis midpoint (or the given center), group 11 the vector from the
@@ -93,8 +81,9 @@ a command-made R13+ entity needs."
          (a (%vlen major)))
     (when (and (plusp a) (plusp distance))
       (when (> distance a)
-        ;; The other axis is the longer one: it becomes the major axis.
-        (let ((perp (%v* (/ distance a) (list (- (second major)) (first major) 0.0d0))))
+        ;; The other axis is the longer one: it becomes the major axis,
+        ;; a quarter turn to the left on AutoCAD, to the right on BricsCAD.
+        (let ((perp (%v* (/ (if (%command-bricscad-p) (- distance) distance) a) (list (- (second major)) (first major) 0.0d0))))
           (setf a distance major perp distance (%vlen (%v- axis-end center)))))
       (list (cons 0 "ELLIPSE")
             (cons 100 "AcDbEntity") (cons 100 "AcDbEllipse")
@@ -104,17 +93,25 @@ a command-made R13+ entity needs."
             (cons 41 0.0d0) (cons 42 (* 2 pi))))))
 
 (defun %cmd-ellipse (host tokens)
-  (let ((centered (%command-option-p (first tokens) "c" "center")))
+  (let* ((arc (and (%command-option-p (first tokens) "a" "arc") (pop tokens) t))
+         (centered (%command-option-p (first tokens) "c" "center")))
     (when centered (pop tokens))
-    (let ((p1 (%command-token-point (first tokens)))
-          (p2 (%command-token-point (second tokens)))
-          (d (%command-token-number (third tokens))))
+    (let* ((p1 (%command-token-point (first tokens)))
+           (p2 (%command-token-point (second tokens)))
+           (center (and p1 p2 (if centered p1 (%v* 0.5d0 (%v+ p1 p2)))))
+           (axis-end (if centered p2 p1))
+           (turned (and center (%command-option-p (third tokens) "r" "rotation") (%command-token-angle (fourth tokens))))
+           (d (cond ((null center) nil)
+                    (turned (* (abs (cos turned)) (%vlen (%v- axis-end center))))
+                    (t (%command-token-distance (third tokens) center)))))
       (unless (and p1 p2 d) (return-from %cmd-ellipse tokens))
-      (setf tokens (cdddr tokens))
-      (let* ((center (if centered p1 (%v* 0.5d0 (%v+ p1 p2))))
-             (axis-end (if centered p2 p1))
-             (data (%ellipse-data host center axis-end d)))
-        (when data (%command-entity host data)))
+      (setf tokens (if turned (cddddr tokens) (cdddr tokens)))
+      (let ((data (%ellipse-data host center axis-end d)))
+        (when (and arc data)
+          (setf (values data tokens) (%ellipse-arc data (%v- axis-end center) tokens)))
+        (when data
+          (%command-entity host data)
+          (setf *command-last-point* center)))
       tokens)))
 
 ;;; POLYGON: sides, then a center and Inscribed/Circumscribed with a
@@ -132,6 +129,14 @@ a command-made R13+ entity needs."
           for a = (+ start (* j step))
           collect (list (+ (first center) (* r (cos a)))
                         (+ (second center) (* r (sin a)))))))
+
+(defun %polygon-toward (center point n inscribed)
+  "The polygon with a vertex at POINT, or with the middle of a side there."
+  (let* ((step (/ (* 2 pi) n)) (angle (%point-angle center point)) (distance (%vlen (%v- (%pt2 point) (%pt2 center)))))
+    (unless inscribed (setf angle (+ angle (/ step 2)) distance (/ distance (cos (/ step 2)))))
+    (loop for j below n
+          collect (list (+ (first center) (* distance (cos (+ angle (* j step)))))
+                        (+ (second center) (* distance (sin (+ angle (* j step)))))))))
 
 (defun %polygon-edge-vertices (p1 p2 n)
   (let ((step (/ (* 2 pi) n))
@@ -168,28 +173,16 @@ a command-made R13+ entity needs."
              (cond ((%command-option-p (first tokens) "i" "inscribed") (pop tokens))
                    ((%command-option-p (first tokens) "c" "circumscribed")
                     (setf inscribed nil) (pop tokens)))
-             (let ((radius (%command-token-number (first tokens))))
-               (when radius
+             (let* ((radius (%command-token-number (first tokens)))
+                    (point (and (not radius) (%command-token-point (first tokens)))))
+               (when (or radius point)
                  (pop tokens)
                  (%command-entity host (%lwpolyline-data
-                                        host (%polygon-vertices center radius n inscribed)
+                                        host (if point
+                                                 (%polygon-toward center point n inscribed)
+                                                 (%polygon-vertices center radius n inscribed))
                                         :closed t)))))))))
     tokens))
-
-;;; RECTANG: two corners -> a closed 4-vertex LWPOLYLINE, measured order
-;;; c1, (c2.x c1.y), c2, (c1.x c2.y) -- whichever way the corners go.
-(defun %cmd-rectang (host tokens)
-  (let ((c1 (%command-token-point (first tokens)))
-        (c2 (%command-token-point (second tokens))))
-    (when (and c1 c2)
-      (setf tokens (cddr tokens))
-      (%command-entity host (%lwpolyline-data
-                             host (list (%pt2 c1)
-                                        (list (first c2) (second c1))
-                                        (%pt2 c2)
-                                        (list (first c1) (second c2)))
-                             :closed t))))
-  tokens)
 
 ;;; TRACE: width, then points until RETURN. One TRACE per segment, its
 ;;; corners start-left, start-right, end-left, end-right; consecutive
@@ -239,10 +232,10 @@ a command-made R13+ entity needs."
                          (%command-entity host
                                           (list (cons 0 "TRACE")
                                                 (cons 8 (%current-layer-name host))
-                                                (cons 10 (append sl '(0.0d0)))
-                                                (cons 11 (append sr '(0.0d0)))
-                                                (cons 12 (append el '(0.0d0)))
-                                                (cons 13 (append er '(0.0d0)))))
+                                                (cons 10 (append sl (list *command-elevation*)))
+                                                (cons 11 (append sr (list *command-elevation*)))
+                                                (cons 12 (append el (list *command-elevation*)))
+                                                (cons 13 (append er (list *command-elevation*)))))
                          (setf start-l el start-r er))))))
         rest))))
 
@@ -263,10 +256,8 @@ a command-made R13+ entity needs."
 
 (define-cador-command "POINT"   '%cmd-point)
 (define-cador-command "RAY"     '%cmd-ray)
-(define-cador-command "XLINE"   '%cmd-xline)
 (define-cador-command "ELLIPSE" '%cmd-ellipse)
 (define-cador-command "POLYGON" '%cmd-polygon)
-(define-cador-command "RECTANG" '%cmd-rectang)
 (define-cador-command "TRACE"   '%cmd-trace)
 (define-cador-command "3DPOLY"  '%cmd-3dpoly)
 
@@ -325,12 +316,20 @@ of the spline's second derivative."
               (dotimes (k (1+ n)) (decf (aref m r k) (* f (aref m c k)))))))))
     (loop for r below n collect (/ (aref m r n) (aref m r r)))))
 
-(defun %fit-spline (fit)
-  "Knots and control points of the natural cubic through the FIT points."
+(defun %end-tangent-row (n knots i scale-index)
+  "Coefficients of the derivative at an end: 3 (P_I+1 - P_I) over the end's knot span."
+  (let ((row (make-array n :initial-element 0.0d0))
+        (s (/ 3 (- (aref knots (+ scale-index 1)) (aref knots scale-index)))))
+    (setf (aref row (1+ i)) s (aref row i) (- s))
+    row))
+
+(defun %fit-spline (fit &key start-tangent end-tangent (power 1))
+  "Knots and control points of the cubic through the FIT points, natural at an end without
+a tangent (a unit vector). The knots are spaced by the POWER of the chords: 1, 1/2 or 0."
   (let* ((p 3)
          (params (let ((acc (list 0.0d0)))
                    (loop for (a b) on fit while b
-                         do (push (+ (first acc) (%vlen (%v- b a))) acc))
+                         do (push (+ (first acc) (%num (expt (%vlen (%v- b a)) power))) acc))
                    (nreverse acc)))
          (last-u (car (last params)))
          (knots (coerce (append (make-list 4 :initial-element 0.0d0)
@@ -343,20 +342,65 @@ of the spline's second derivative."
                                        (dotimes (i n)
                                          (setf (aref row i) (%bspline-basis i p u knots)))
                                        row))
-                       (list (%second-derivative-row n knots p 0)
-                             (%second-derivative-row n knots p (- n 3))))))
+                       (list (if start-tangent
+                                 (%end-tangent-row n knots 0 3)
+                                 (%second-derivative-row n knots p 0))
+                             (if end-tangent
+                                 (%end-tangent-row n knots (- n 2) (- n 1))
+                                 (%second-derivative-row n knots p (- n 3)))))))
     (values knots
             (let ((coords (loop for axis below 3
                                 collect (%solve-linear
                                          rows
                                          (append (mapcar (lambda (pt) (nth axis pt)) fit)
-                                                 (list 0.0d0 0.0d0))))))
+                                                 (list (nth axis (or start-tangent '(0.0d0 0.0d0 0.0d0)))
+                                                       (nth axis (or end-tangent '(0.0d0 0.0d0 0.0d0)))))))))
               (apply #'mapcar #'list coords)))))
 
+(defun %start-of-cubic (points)
+  "The derivative at the first of four POINTS of the cubic through them."
+  (let* ((at (let ((sum 0.0d0))
+               (cons 0.0d0 (loop for (a b) on points while b
+                                 collect (incf sum (sqrt (%vlen (%v- b a))))))))
+         (weights (loop for i from 1 to 3
+                        collect (let ((x (nth i at)))
+                                  ;; of Lagrange's polynomials; that of the first point is minus their sum
+                                  (/ (reduce #'* (loop for j from 1 to 3 unless (= i j) collect (- (nth j at))))
+                                     (* x (reduce #'* (loop for j from 1 to 3 unless (= i j) collect (- x (nth j at))))))))))
+    (reduce #'%v+ (loop for point in (rest points) for weight in weights
+                        collect (%v* weight (%v- (%3d point) (%3d (first points))))))))
+
+(defun %closed-fit-spline (host fit)
+  "The closed spline through FIT: it keeps the fit points, the first again at the end, and
+has the same unit tangent, 12 and 13, at both ends: that of the cubic polynomial through its first four
+points, whose parameters are spaced by the square roots of the chords. 70 has bit 2, periodic, on AutoCAD
+alone."
+  (let* ((points (append fit (list (first fit))))
+         (tangent (%vunit (%start-of-cubic (subseq points 0 4)))))
+    (multiple-value-bind (knots controls) (%fit-spline points :start-tangent tangent :end-tangent tangent)
+      (%command-entity
+       host
+       (append (list (cons 0 "SPLINE") (cons 100 "AcDbEntity") (cons 100 "AcDbSpline")
+                     (cons 8 (%current-layer-name host))
+                     (cons 70 (if (%command-bricscad-p) 1065 1067)) (cons 71 3) (cons 72 (length knots)) (cons 73 (length controls))
+                     (cons 74 (length points)) (cons 42 0.0d0) (cons 43 0.0d0) (cons 44 0.0d0)
+                     (cons 12 tangent) (cons 13 tangent))
+               (when *command-ucs* (list (cons 210 (list 0.0d0 0.0d0 1.0d0))))
+               (map 'list (lambda (k) (cons 40 k)) knots)
+               (mapcar (lambda (c) (cons 10 c)) controls)
+               (mapcar (lambda (f) (cons 11 f)) points))))))
+
 (defun %cmd-spline (host tokens)
-  (multiple-value-bind (fit rest) (%take-points tokens)
+  (multiple-value-bind (fit rest closed) (%take-points tokens)
+    (when (and (<= 3 (length fit)) (%command-option-p (first rest) "c" "close"))
+      (setf closed t)
+      (pop rest))
     ;; The start / end tangent prompts, answered by RETURN.
-    (loop repeat 2 while (equal (first rest) "") do (pop rest))
+    (loop repeat (if closed 1 2) while (equal (first rest) "") do (pop rest))
+    (when (and closed (>= (length fit) 3))
+      (%closed-fit-spline host fit)
+      (setf *command-last-point* (first fit))
+      (return-from %cmd-spline rest))
     (when (>= (length fit) 2)
       (multiple-value-bind (knots controls) (%fit-spline fit)
         (%command-entity
@@ -373,6 +417,7 @@ of the spline's second derivative."
                  (when (%command-bricscad-p)
                    (list (cons 12 (list 0.0d0 0.0d0 0.0d0))
                          (cons 13 (list 0.0d0 0.0d0 0.0d0))))
+                 (when *command-ucs* (list (cons 210 (list 0.0d0 0.0d0 1.0d0))))
                  (map 'list (lambda (k) (cons 40 k)) knots)
                  (mapcar (lambda (c) (cons 10 c)) controls)
                  (mapcar (lambda (f) (cons 11 f)) fit)))))
@@ -381,69 +426,123 @@ of the spline's second derivative."
 (define-cador-command "SPLINE" '%cmd-spline)
 
 ;;; MLINE: points until RETURN (or _Close), in the current multiline
-;;; style, scale and justification (CMLSTYLE, CMLSCALE, CMLJUST). Only the
-;;; STANDARD style's two elements (offsets +0.5 and -0.5) are modelled.
+;;; style, scale and justification (CMLSTYLE, CMLSCALE, CMLJUST), which its
+;;; options _STyle, _Scale and _Justification set; _Undo drops a point.
 ;;; Measured on BricsCAD (0,0) (4,0) (4,3), scale 20, Top: per vertex the
 ;;; vertex (11), the outgoing segment direction (12; the last segment's at
 ;;; the end), the miter (13: the normalised sum of the adjacent segments'
 ;;; left normals), then per element 74=2, the distance along the miter
 ;;; (offset x scale / (miter . left normal)), 0, 75=0.
+;;; Other styles: probes/sunset/probe-multiline-styles.lsp.
 
 (defun %sysvar-value (host name default)
   (let ((cell (ignore-errors (cador-sysvar host name))))
-    (if cell (sysvar-cell-value cell) default)))
+    (cond ((funcall '%ucs-variable host name))
+          (cell (sysvar-cell-value cell))
+          (t default))))
+
+(defun %mline-offsets (offsets scale justification)
+  "The distances from the points, on their left, of the lines at OFFSETS, the highest first; the
+JUSTIFICATION 0 puts the highest line on them, 1 the middle of the style, another one the lowest."
+  (let ((zero (case justification
+                (0 (first offsets)) (1 0.0d0) (t (car (last offsets))))))
+    (mapcar (lambda (offset) (* scale (- offset zero))) offsets)))
+
+(defun %mline-style-groups (host name)
+  "(values GROUPS OFFSETS ANGLES) of a multiline in the style NAME: its groups 2 and 340, and the angles of its ends."
+  (multiple-value-bind (handle own-name offsets) (%mline-style host name :own t)
+    (if (and handle offsets)
+        (values (list (cons 2 own-name) (cons 340 handle)) offsets
+                (let ((data (entity-handle-data (safe-find-entity (cador-active-drawing host) handle))))
+                  (list (%group data 51) (%group data 52))))
+        (values (list (cons 2 (if (stringp name) name "Standard"))) (list 0.5d0 -0.5d0)))))
+
+(defun %mline-directions (points closed bricscad)
+  "The direction of each segment of a multiline. Of one between two points at the same place,
+that of the next one on BricsCAD, up on AutoCAD."
+  (let ((vectors (loop for (a b) on (if closed (append points (list (first points))) points)
+                       while b collect (%v- b a))))
+    (loop for rest on vectors
+          for next = (and bricscad (find-if #'plusp rest :key #'%vlen))
+          collect (cond ((plusp (%vlen (first rest))) (%vunit (first rest)))
+                        (next (%vunit next))
+                        (bricscad (list 1.0d0 0.0d0 0.0d0))
+                        (t (list 0.0d0 1.0d0 0.0d0))))))
+
+(defun %mline-vertices (points offsets closed bricscad &optional angles)
+  "The groups of the vertices of a multiline through POINTS, whose lines are at OFFSETS; ANGLES are those of its first
+and its last end, from the direction of the lines."
+  (let* ((directions (or (%mline-directions points closed bricscad) (list (list 1.0d0 0.0d0 0.0d0))))
+         (last (car (last directions))))
+    (flet ((left (d) (list (- (second d)) (first d) 0.0d0))
+           (plain (v) (mapcar (lambda (x) (if (zerop x) 0.0d0 x)) v)))
+      (loop for point in points
+            for in = (and closed last) then out
+            for out = (or (pop directions) last)
+            for sum = (if in (%v+ (left in) (left out)) (left out))
+            ;; back on its steps: the lines go to a point far away
+            for back = (< (%vlen sum) 1d-9)
+            for angle = (and (not closed)
+                             (cond ((eq point (first points)) (first angles))
+                                   ((eq point (car (last points))) (second angles))))
+            ;; a right angle needs nothing
+            for slanted = (and (realp angle) (< 1d-4 (abs (cos angle))) (< 1d-4 (abs (sin angle))))
+            for miter = (cond (slanted (%v+ (%v* (cos angle) out) (%v* (sin angle) (left out))))
+                              ((not back) (%vunit sum)) (bricscad in) (t out))
+            for cosine = (cond (slanted (sin angle))
+                               ((not back) (%dot-product miter (left out))) (bricscad -1d-3) (t 1d-4))
+            append (list (cons 11 point) (cons 12 out) (cons 13 (plain miter)))
+            append (loop for offset in offsets
+                         append (list (cons 74 2)
+                                      (cons 41 (if (zerop offset) 0.0d0 (/ offset cosine)))
+                                      (cons 41 0.0d0) (cons 75 0)))))))
 
 (defun %cmd-mline (host tokens)
   (let ((closed nil) (points '()))
     (loop
       (let ((token (first tokens)))
+        ;; the options, before the first point
+        (loop while (and (null points) (rest tokens))
+              do (when (and (%command-option-p token "st" "style" "s" "scale" "j" "justification")
+                            (%note-input-end (second tokens)))
+                   (return-from %cmd-mline tokens))
+                 (cond ((%command-option-p token "st" "style")
+                        (host-setvar host "CMLSTYLE" (second tokens)))
+                       ((%command-option-p token "s" "scale")
+                        (let ((scale (%command-token-number (second tokens))))
+                          (when scale (host-setvar host "CMLSCALE" scale))))
+                       ((%command-option-p token "j" "justification")
+                        (let ((place (position-if (lambda (names)
+                                                    (apply #'%command-option-p (second tokens) names))
+                                                  '(("t" "top") ("z" "zero") ("b" "bottom")))))
+                          (when place (host-setvar host "CMLJUST" place))))
+                       (t (return)))
+                 (setf tokens (cddr tokens) token (first tokens)))
         (cond ((null tokens) (return))
               ((equal token "") (pop tokens) (return))
-              ((%command-option-p token "c" "close") (setf closed t) (pop tokens) (return))
+              ((and points (%command-option-p token "c" "close"))
+               (setf closed t) (pop tokens) (return))
+              ((and (rest points) (%command-option-p token "u" "undo")) (pop points) (pop tokens))
               ((%command-token-point token)
                (push (%command-token-point token) points) (pop tokens))
               (t (return)))))
     (setf points (nreverse points))
     (when (>= (length points) 2)
-      (let* ((scale (coerce (%sysvar-value host "CMLSCALE" 1.0d0) 'double-float))
-             (just (%sysvar-value host "CMLJUST" 0))
-             (style (%sysvar-value host "CMLSTYLE" "Standard"))
-             (offsets (let ((raw '(0.5d0 -0.5d0)))
-                        (case just
-                          (0 (mapcar (lambda (o) (- o (reduce #'max raw))) raw))
-                          (2 (mapcar (lambda (o) (- o (reduce #'min raw))) raw))
-                          (t raw))))
-             (n (length points))
-             (dirs (loop for (a b) on (if closed (append points (list (first points))) points)
-                         while b collect (%vunit (%v- b a))))
-             (data (list (cons 0 "MLINE")
+      (multiple-value-bind (style offsets angles)
+          (%mline-style-groups host (%sysvar-value host "CMLSTYLE" "Standard"))
+        (let* ((scale (coerce (%sysvar-value host "CMLSCALE" 1.0d0) 'double-float))
+               (just (%sysvar-value host "CMLJUST" 0))
+               (offsets (%mline-offsets offsets scale just)))
+          (%command-entity
+           host
+           (append (list (cons 0 "MLINE")
                          (cons 100 "AcDbEntity") (cons 100 "AcDbMline")
-                         (cons 8 (%current-layer-name host))
-                         ;; Measured: AutoCAD names the style "STANDARD",
-                         ;; BricsCAD "Standard".
-                         (cons 2 (let ((name (if (stringp style) style "Standard")))
-                                   (if (%command-bricscad-p) name (string-upcase name))))
-                         (cons 40 scale) (cons 70 just)
-                         (cons 71 (if closed 3 1))
-                         (cons 72 n) (cons 73 (length offsets))
-                         (cons 10 (first points)))))
-        (flet ((left (d) (list (- (second d)) (first d) 0.0d0)))
-          (loop for i below n
-                for p = (nth i points)
-                for in = (if (plusp i) (nth (1- i) dirs) (and closed (car (last dirs))))
-                for out = (or (nth i dirs) (car (last dirs)))
-                for miter = (if in (%vunit (%v+ (left in) (left out))) (left out))
-                for cosine = (reduce #'+ (mapcar #'* miter (left out)))
-                do (setf data (append data
-                                      (list (cons 11 p) (cons 12 out) (cons 13 miter))))
-                   (dolist (o offsets)
-                     (setf data (append data
-                                        (list (cons 74 2)
-                                              (cons 41 (if (zerop cosine) 0.0d0
-                                                           (/ (* o scale) cosine)))
-                                              (cons 41 0.0d0)
-                                              (cons 75 0)))))))
-        (%command-entity host data)))
+                         (cons 8 (%current-layer-name host)))
+                   style
+                   (list (cons 40 scale) (cons 70 just) (cons 71 (if closed 3 1))
+                         (cons 72 (length points)) (cons 73 (length offsets))
+                         (cons 10 (first points)) (cons 210 (list 0.0d0 0.0d0 1.0d0)))
+                   (%mline-vertices points offsets closed (%command-bricscad-p) angles))))))
     tokens))
 
 (define-cador-command "MLINE" '%cmd-mline)
@@ -458,16 +557,9 @@ of the spline's second derivative."
 ;;; accepted; with none loaded, SHAPE makes nothing.
 
 (defun %find-shape-file (name)
-  (let ((candidates (if (search "." (file-namestring name))
-                        (list name)
-                        (list (concatenate 'string name ".shx") name))))
-    (loop for candidate in candidates
-          thereis (or (probe-file candidate)
-                      (loop for dir in (ignore-errors
-                                        (clautolisp.autolisp-runtime:autolisp-support-paths))
-                            thereis (probe-file (merge-pathnames
-                                                 candidate
-                                                 (uiop:ensure-directory-pathname dir))))))))
+  (%find-support-file (if (search "." (file-namestring name))
+                          (list name)
+                          (list (concatenate 'string name ".shx") name))))
 
 (defun %cmd-load (host tokens)
   (let ((name (first tokens)))

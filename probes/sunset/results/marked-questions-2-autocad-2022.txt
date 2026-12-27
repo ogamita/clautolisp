@@ -1,0 +1,145 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+plan: VIEWDIR (0.0 0.0 1.0) VIEWTWIST 0.0 TARGET (0.0 0.0 0.0) UCSXDIR (1.0 0.0 0.0) UCSORG (0.0 0.0 0.0)
+plan (0 1) => (1.0 2.0 3.0)
+plan (0 1) vector => (1.0 2.0 3.0)
+plan (1 0) => (1.0 2.0 3.0)
+plan (1 0) vector => (1.0 2.0 3.0)
+plan (0 2) => (1.0 2.0 3.0)
+plan (0 2) vector => (1.0 2.0 3.0)
+plan (2 0) => (1.0 2.0 3.0)
+plan (2 0) vector => (1.0 2.0 3.0)
+plan (1 2) => (1.0 2.0 3.0)
+plan (1 2) vector => (1.0 2.0 3.0)
+plan (2 1) => (1.0 2.0 3.0)
+plan (2 1) vector => (1.0 2.0 3.0)
+plan (2 3) => nil
+plan (2 3) vector => nil
+zero vector => (0.0 0.0 0.0)
+real code => ERR type d'argument incorrect: spécification du système de coordonnées: 1.0
+code 4 => (1.0 2.0 3.0)
+code -1 => (1.0 2.0 3.0)
+string => ERR type d'argument incorrect: spécification du système de coordonnées: "x"
+nil point => ERR type d'argument incorrect: point 2D/3D: nil
+2D => (1.0 2.0 0.0)
+extrusion => (2.0 3.0 1.0)
+extrusion not unit => (-1.0 2.0 -3.0)
+extrusion 2D => (2.0 3.0 1.0)
+vpoint: VIEWDIR (1.0 -1.0 1.0) VIEWTWIST 0.0 TARGET (0.0 0.0 0.0) UCSXDIR (1.0 0.0 0.0) UCSORG (0.0 0.0 0.0)
+vpoint (0 1) => (1.0 2.0 3.0)
+vpoint (0 1) vector => (1.0 2.0 3.0)
+vpoint (1 0) => (1.0 2.0 3.0)
+vpoint (1 0) vector => (1.0 2.0 3.0)
+vpoint (0 2) => (2.12132 2.85774 1.1547)
+vpoint (0 2) vector => (2.12132 2.85774 1.1547)
+vpoint (2 0) => (1.62266 -0.208447 3.36504)
+vpoint (2 0) vector => (1.62266 -0.208447 3.36504)
+vpoint (1 2) => (2.12132 2.85774 1.1547)
+vpoint (1 2) vector => (2.12132 2.85774 1.1547)
+vpoint (2 1) => (1.62266 -0.208447 3.36504)
+vpoint (2 1) vector => (1.62266 -0.208447 3.36504)
+vpoint (2 3) => nil
+vpoint (2 3) vector => nil
+vpoint, ucs: VIEWDIR (-1.0 -1.0 1.0) VIEWTWIST 0.0 TARGET (0.0 10.0 0.0) UCSXDIR (0.0 1.0 0.0) UCSORG (10.0 0.0 0.0)
+vpoint, ucs (0 1) => (2.0 9.0 3.0)
+vpoint, ucs (0 1) vector => (2.0 -1.0 3.0)
+vpoint, ucs (1 0) => (8.0 1.0 3.0)
+vpoint, ucs (1 0) vector => (-2.0 1.0 3.0)
+vpoint, ucs (0 2) => (2.12132 2.85774 1.1547)
+vpoint, ucs (0 2) vector => (2.12132 2.85774 1.1547)
+vpoint, ucs (2 0) => (1.62266 -0.208447 3.36504)
+vpoint, ucs (2 0) vector => (1.62266 -0.208447 3.36504)
+vpoint, ucs (1 2) => (6.36396 -0.408248 5.7735)
+vpoint, ucs (1 2) vector => (-0.707107 3.67423 0.0)
+vpoint, ucs (2 1) => (-0.208447 8.37734 3.36504)
+vpoint, ucs (2 1) vector => (-0.208447 -1.62266 3.36504)
+vpoint, ucs (2 3) => nil
+vpoint, ucs (2 3) vector => nil
+plan, ucs: VIEWDIR (0.0 0.0 1.0) VIEWTWIST 0.0 TARGET (0.0 10.0 0.0) UCSXDIR (0.0 1.0 0.0) UCSORG (10.0 0.0 0.0)
+plan, ucs (0 1) => (2.0 9.0 3.0)
+plan, ucs (0 1) vector => (2.0 -1.0 3.0)
+plan, ucs (1 0) => (8.0 1.0 3.0)
+plan, ucs (1 0) vector => (-2.0 1.0 3.0)
+plan, ucs (0 2) => (1.0 2.0 3.0)
+plan, ucs (0 2) vector => (1.0 2.0 3.0)
+plan, ucs (2 0) => (1.0 2.0 3.0)
+plan, ucs (2 0) vector => (1.0 2.0 3.0)
+plan, ucs (1 2) => (8.0 1.0 3.0)
+plan, ucs (1 2) vector => (-2.0 1.0 3.0)
+plan, ucs (2 1) => (2.0 9.0 3.0)
+plan, ucs (2 1) vector => (2.0 -1.0 3.0)
+plan, ucs (2 3) => nil
+plan, ucs (2 3) vector => nil
+twist => 4.71239
+plan of the ucs: VIEWDIR (0.0 0.0 1.0) VIEWTWIST 4.71239 TARGET (0.0 10.0 0.0) UCSXDIR (0.0 1.0 0.0) UCSORG (10.0 0.0 0.0)
+plan of the ucs (0 1) => (2.0 9.0 3.0)
+plan of the ucs (0 1) vector => (2.0 -1.0 3.0)
+plan of the ucs (1 0) => (8.0 1.0 3.0)
+plan of the ucs (1 0) vector => (-2.0 1.0 3.0)
+plan of the ucs (0 2) => (2.0 -1.0 3.0)
+plan of the ucs (0 2) vector => (2.0 -1.0 3.0)
+plan of the ucs (2 0) => (-2.0 1.0 3.0)
+plan of the ucs (2 0) vector => (-2.0 1.0 3.0)
+plan of the ucs (1 2) => (1.0 -8.0 3.0)
+plan of the ucs (1 2) vector => (1.0 2.0 3.0)
+plan of the ucs (2 1) => (1.0 12.0 3.0)
+plan of the ucs (2 1) vector => (1.0 2.0 3.0)
+plan of the ucs (2 3) => nil
+plan of the ucs (2 3) vector => nil
+line command ((101.0 2.0 0.0) (0.6 0.8 0.0) (-0.8 0.6 0.0))
+arc command ((101.0 2.0 0.0) (0.877583 0.479426 0.0) (-0.479426 0.877583 0.0))
+text command ((101.0 2.0 0.0) (0.877583 0.479426 0.0) (-0.479426 0.877583 0.0))
+point command ((101.0 2.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0))
+lwpolyline command ((101.0 2.0 0.0) (0.868243 0.496139 0.0) (-0.496139 0.868243 0.0))
+solid command ((101.0 2.0 0.0) (0.948683 0.316228 0.0) (-0.316228 0.948683 0.0))
+3dface command ((101.0 2.0 0.0) (0.904534 0.301511 0.301511) (-0.286039 0.953463 -0.095346))
+turned circle command ((3.0 101.0 2.0) (0.0 1.0 0.0) (0.0 0.0 1.0))
+undo start: 0 UNDOCTL 53 UNDOMARKS 0
+after the inner end: 2 UNDOCTL 53 UNDOMARKS 0
+nested marks: 3 UNDOCTL 53 UNDOMARKS 0
+nested marks, U: 1 UNDOCTL 53 UNDOMARKS 0
+second Begin: 3 UNDOCTL 61 UNDOMARKS 0
+one End: 3 UNDOCTL 53 UNDOMARKS 0
+nested Begins: 4 UNDOCTL 53 UNDOMARKS 0
+nested Begins, U: 2 UNDOCTL 53 UNDOMARKS 0
+nested Begins, U again: 2 UNDOCTL 53 UNDOMARKS 0
+Mark: 1 UNDOCTL 53 UNDOMARKS 1
+U after the mark: 2 UNDOCTL 53 UNDOMARKS 1
+Back: 1 UNDOCTL 53 UNDOMARKS 0
+mark in a group: 3 UNDOCTL 53 UNDOMARKS 1
+mark in a group, Back: 1 UNDOCTL 53 UNDOMARKS 0
+LTSCALE after U 1.0
+end of undo: 0 UNDOCTL 53 UNDOMARKS 0
+line from inside 0 (510.0 0.0 0.0)
+line from inside 1 (510.0 0.0 0.0 500.0 0.0 0.0)
+line from inside 2 (510.0 0.0 0.0)
+line from inside 3 (510.0 0.0 0.0 500.0 0.0 0.0)
+line beyond 0 nil
+line beyond 1 (500.101 1.0 0.0 509.899 1.0 0.0)
+line beyond 2 nil
+line beyond 3 (500.101 1.0 0.0 509.899 1.0 0.0)
+line across 0 (500.101 1.0 0.0 509.899 1.0 0.0)
+line across 1 (500.101 1.0 0.0 509.899 1.0 0.0)
+line across 2 (500.101 1.0 0.0 509.899 1.0 0.0)
+line across 3 (500.101 1.0 0.0 509.899 1.0 0.0)
+circle line 0 (509.583 2.0 0.0)
+circle line 1 (509.583 2.0 0.0)
+circle line 2 (500.417 2.0 0.0 509.583 2.0 0.0)
+circle line 3 (500.417 2.0 0.0 509.583 2.0 0.0)
+ray 0 (509.899 1.0 0.0)
+ray 1 (500.101 1.0 0.0 509.899 1.0 0.0)
+ray 2 (509.899 1.0 0.0)
+ray 3 (500.101 1.0 0.0 509.899 1.0 0.0)
+xline 0 (501.0 3.0 0.0 509.0 3.0 0.0)
+xline 1 (501.0 3.0 0.0 509.0 3.0 0.0)
+xline 2 (501.0 3.0 0.0 509.0 3.0 0.0)
+xline 3 (501.0 3.0 0.0 509.0 3.0 0.0)
+clockwise arc 0 (508.0 4.0 0.0)
+clockwise arc 1 (508.0 4.0 0.0 508.0 -4.0 0.0)
+clockwise arc 2 (508.0 4.0 0.0)
+clockwise arc 3 (508.0 4.0 0.0 508.0 -4.0 0.0)
+ellipse 0 (509.123 2.82843 0.0 500.877 2.82843 0.0 500.877 -2.82843 0.0 509.123 -2.82843 0.0)
+ellipse 1 (509.123 2.82843 0.0 500.877 2.82843 0.0 500.877 -2.82843 0.0 509.123 -2.82843 0.0)
+ellipse 2 (509.123 2.82843 0.0 500.877 2.82843 0.0 500.877 -2.82843 0.0 509.123 -2.82843 0.0)
+ellipse 3 (509.123 2.82843 0.0 500.877 2.82843 0.0 500.877 -2.82843 0.0 509.123 -2.82843 0.0)
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

@@ -30,7 +30,9 @@
                 #:push-dynamic-frame
                 #:pop-dynamic-frame
                 #:check-repeat-count
-                #:check-foreach-sequence
+                #:foreach-initial-result
+                #:check-foreach-tail
+                #:do-foreach-elements
                 #:eval-lambda-form
                 #:lambda-source-site
                 #:eval-let-form
@@ -39,7 +41,7 @@
                 #:set-autolisp-place
                 #:make-usubr-site
                 #:parse-let-binding
-                #:emit-bricscad-undocumented-warning
+                #:check-let-available
                 #:bind-dynamic-variable
                 #:eval-function-form
                 #:lambda-form-p
@@ -48,6 +50,7 @@
                 #:known-special-operator-p
                 #:lookup-variable
                 #:resolve-autolisp-function-designator
+                #:resolve-call-operator-function
                 #:autolisp-open-code-tag
                 #:self-evaluating-runtime-value-p
                 #:set-variable

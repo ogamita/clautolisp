@@ -1,0 +1,46 @@
+product "BricsCAD" "25.0 BricsCAD"
+tabs => ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0"))
+nothing before it was current => (NIL NIL)
+new A => 0 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0"))
+new B => 0 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0"))
+new, name taken => 0 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0"))
+new, name taken, other case => 0 ("Présentation1" "Présentation2")
+new, name taken, then another => 0 ("Présentation1" "Présentation2")
+rename to a name taken => 0 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0"))
+rename to a name taken, then another => 0 ("Présentation1" "Présentation2")
+copy to a name taken => 1 ("Présentation1" "Présentation2")
+copy, other case => 1 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0"))
+delete, other case => 0 ("Présentation1" "Présentation2")
+new, bad name, then another => 0 ("Présentation1" "Présentation2")
+vla Add, bad name => (ERROR "Automation Error 802000ec; [IAcadLayouts] Error accessing [ADD] method. ErrIndex=0;\nNom de présentation incorrect")
+vla put Name taken => (ERROR "Automation Error 8020001a; [IAcadLayouts] Error accessing [ITEM] method. ErrIndex=0;\nClé introuvable")
+vla put Name taken by another => (ERROR "bad argument type <NIL> ; expected VLA-OBJECT at [vla-put-name]")
+vla put Name of Model => (ERROR "Automation Error 802000eb; [IAcadLayout] Error accessing [NAME] property. ErrIndex=0;\nLa présentation de l'espace modèle ne peut pas être renommée")
+vla put TabOrder 2 => (ERROR "bad argument type <NIL> ; expected VLA-OBJECT at [vla-put-taborder]")
+vla put TabOrder 99 => (ERROR "bad argument type <NIL> ; expected VLA-OBJECT at [vla-put-taborder]")
+vla put TabOrder 0 => (ERROR "bad argument type <NIL> ; expected VLA-OBJECT at [vla-put-taborder]")
+vla put TabOrder of Model => ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0"))
+delete while in Model => 0 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0"))
+copy from Model => 1 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0"))
+delete, return, in Model => 1 ("Présentation1" "Présentation2")
+set, return => 1 "Model"
+rename, return => 0 ("Présentation1" "Présentation2")
+set BB => 1 nil
+vports => ((2 (0.0 0.0) (1.0 1.0)))
+default option => 0 "Model"
+list => 0 "Model"
+entities in paper => (((67 . 0) (410 . "Model") "*Model_Space") "LINE" 1 T)
+entities of another layout => (NIL ("VIEWPORT" "VIEWPORT") T T <Selection set: 000000011545FB50> "VIEWPORT" "Présentation1")
+block of BB while the first is current => (("*Paper_Space" ("AcDbViewport" "AcDbViewport")) ("*Paper_Space0" NIL))
+vla Blocks => (("*Model_Space" :VLAX-TRUE) ("*Paper_Space" :VLAX-TRUE) ("*Paper_Space0" :VLAX-TRUE) ("*Paper_Space1" :VLAX-FALSE) ("*Paper_Space2" :VLAX-FALSE))
+vla PaperSpace add => "Présentation1"
+vla Layout AddLine to another => (ERROR "Automation Error 8020001a; [IAcadLayouts] Error accessing [ITEM] method. ErrIndex=0;\nClé introuvable")
+insert LX as a layout object rename => (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [entget]")
+delete the paper one => 0 ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0"))
+tilemode and other => (((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0")) "Présentation1")
+del Présentation1 => 0 ("Présentation1" 0 1 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+del Présentation2 => 0 ("Présentation1" 0 1 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+vla Delete the last => ("Présentation2" 0 1 ("Présentation2") (("Model" "*Model_Space" 0) ("Présentation2" "*Paper_Space" 1)))
+back => "Model"
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

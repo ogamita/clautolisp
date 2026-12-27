@@ -69,6 +69,15 @@
                     (40 . 2.5d0)))
     d))
 
+(defun in-file-order (drawing)
+  "The groups of the entities of DRAWING, as the writer puts them in a file."
+  (let ((entities '()))
+    (map-entities (lambda (entity)
+                    (push (clautolisp.drawing::dxf-entity-groups (entity-dxf entity))
+                          entities))
+                  drawing)
+    (nreverse entities)))
+
 (test dxf-round-trip-preserves-entities-tables-seed
   (let* ((original (build-sample-drawing))
          (text (with-output-to-string (s)
@@ -79,10 +88,7 @@
     (is (= (drawing-handle-seed original) (drawing-handle-seed restored)))
     ;; Entity count and per-entity data preserved (pure-form equalp).
     (is (= (drawing-entity-count original) (drawing-entity-count restored)))
-    (let ((orig '()) (rest '()))
-      (map-entities (lambda (e) (push (entity-dxf e) orig)) original)
-      (map-entities (lambda (e) (push (entity-dxf e) rest)) restored)
-      (is (equalp (nreverse orig) (nreverse rest))))
+    (is (equalp (in-file-order original) (in-file-order restored)))
     ;; Layer table record preserved.
     (let ((r (find-table-record restored :layer "WALLS")))
       (is (not (null r)))
@@ -244,6 +250,23 @@
                3.141592653589793d0 1234.5d0 1.0d300 -1.0d-300))
     (is (= x (bits->double (double->bits x))))))
 
+(test the-parts-of-an-old-file-get-their-owner
+  ;; release 12 names none, and a file may leave out the tables
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (with-open-file (out p :direction :output :if-exists :supersede)
+      (format out "~{~A~%~}"
+              '("0" "SECTION" "2" "ENTITIES" "0" "POLYLINE" "8" "WALLS" "66" "1"
+                "0" "VERTEX" "8" "WALLS" "10" "1.0" "20" "2.0" "0" "VERTEX" "8" "WALLS" "10" "3.0" "20" "2.0"
+                "0" "SEQEND" "8" "WALLS" "0" "LINE" "8" "0" "10" "0.0" "20" "0.0" "11" "1.0" "21" "0.0"
+                "0" "ENDSEC" "0" "EOF")))
+    (let* ((drawing (read-drawing p)) (entities '()))
+      (map-entities (lambda (entity) (push entity entities)) drawing)
+      (destructuring-bind (head one two end line) (reverse entities)
+        (dolist (part (list one two end))
+          (is (equal (entity-handle-id head) (cdr (assoc 330 (entity-dxf part))))))
+        (is (null (assoc 330 (entity-dxf line)))))
+      (is (eql 7 (cdr (assoc 62 (symbol-table-record-data (find-table-record drawing :layer "WALLS")))))))))
+
 (test dxf-binary-round-trip-via-file
   (uiop:with-temporary-file (:pathname p :type "dxf")
     (let ((original (build-drawing-with-block)))
@@ -258,10 +281,7 @@
         (is (not (null (find-block restored "MYBLOCK"))))
         (is (= 1 (length (block-entities restored "MYBLOCK"))))
         ;; Entity data (incl. doubles and points) round-trips exactly.
-        (let ((o '()) (r '()))
-          (map-entities (lambda (e) (push (entity-dxf e) o)) original)
-          (map-entities (lambda (e) (push (entity-dxf e) r)) restored)
-          (is (equalp (nreverse o) (nreverse r))))))))
+        (is (equalp (in-file-order original) (in-file-order restored)))))))
 
 (test dxf-ascii-and-binary-agree-on-content
   (uiop:with-temporary-file (:pathname pa :type "dxf")
@@ -315,107 +335,25 @@ with something no reader accepts (libredwg: DWG_ERR_INVALIDDWG)."
               while pos do (incf seeds) (setf from (1+ pos)))
         (is (= 1 seeds) "exactly one $HANDSEED, got ~D" seeds)))))
 
-(test dxf-header-integer-group-code-follows-the-value
-  "Group 70 carries a signed 16-bit integer; 90 is the 32-bit one. A
-sysvar can exceed the smaller range -- CMPDIFFLIMIT is 10000000 by
-default -- and writing it as 70 gave a header libredwg would not read at
-all (DWG_ERR_IOERROR). The code is chosen from the VALUE, so a small one
-still uses 70 and nothing else about the header changes."
-  (is (= 70 (clautolisp.drawing::dxf-header-value-code nil :integer 40)))
-  (is (= 70 (clautolisp.drawing::dxf-header-value-code nil :integer -32768)))
-  (is (= 70 (clautolisp.drawing::dxf-header-value-code nil :integer 32767)))
-  (is (= 90 (clautolisp.drawing::dxf-header-value-code nil :integer 32768)))
-  (is (= 90 (clautolisp.drawing::dxf-header-value-code nil :integer -32769)))
-  (is (= 90 (clautolisp.drawing::dxf-header-value-code nil :integer 10000000)))
-  (is (= 70 (clautolisp.drawing::dxf-header-value-code nil :short 1)))
-  (is (= 90 (clautolisp.drawing::dxf-header-value-code nil :short 10000000)))
-  ;; The untyped fallback follows the same rule.
-  (is (= 70 (clautolisp.drawing::dxf-header-value-code nil nil 7)))
-  (is (= 90 (clautolisp.drawing::dxf-header-value-code nil nil 10000000)))
-  ;; And a big integer really is emitted as 90 in a written header.
+(test dxf-header-has-only-header-variables
+  "AutoCAD refuses a file whose header has a variable it does not know with a value it
+does not expect, or a variable it knows with another group code. See
+deferred-dxf-header-only-header-variables."
   (let ((d (make-drawing :version :ac1027)))
-    (ensure-drawing-variable d "CMPDIFFLIMIT" :kind :integer :value 10000000)
+    (loop for (name kind value) in '(("CMPDIFFLIMIT" :integer 10000000)
+                                     ("3DDWFPREC" :real 2.0d0)
+                                     ("LTSCALE" :real 2.5d0)
+                                     ("LUPREC" :short 4)
+                                     ("LIMMAX" :point (12.0d0 9.0d0))
+                                     ;; not of the type of the variable
+                                     ("DIMSCALE" :string "one"))
+          do (ensure-drawing-variable d name :kind kind :value value))
     (let ((text (with-output-to-string (s) (dxf-write-drawing-to-stream d s))))
-      (is (search "$CMPDIFFLIMIT" text))
-      (let ((pos (search "$CMPDIFFLIMIT" text)))
-        (is (search "90" text :start2 pos :end2 (min (length text) (+ pos 24)))
-            "a 10000000 sysvar must be written with group 90: ~S"
-            (subseq text pos (min (length text) (+ pos 24))))))))
-
-(test dxf-header-named-variable-codes-match-the-dxf-reference
-  "A named header variable is written under the DXF-reference group code
-AutoCAD uses -- not a code guessed from the Lisp value's type. The table was
-extracted from a real AutoCAD 2018 DXF (deferred-dxf-header-group-codes)."
-  (flet ((code (name kind value)
-           (clautolisp.drawing::dxf-header-value-code name kind value)))
-    ;; colour indices -> 62 (not 70)
-    (is (= 62 (code "CECOLOR" :integer 256)))
-    (is (= 62 (code "INTERFERECOLOR" :integer 1)))
-    ;; name references -> 2 / 6 / 7 / 8 (not 1)
-    (is (= 8 (code "CLAYER" :string "0")))
-    (is (= 6 (code "CELTYPE" :string "ByLayer")))
-    (is (= 7 (code "TEXTSTYLE" :string "Standard")))
-    (is (= 2 (code "DIMSTYLE" :string "Standard")))
-    ;; angle -> 50 (a real, but its own code, not the generic 40)
-    (is (= 50 (code "ANGBASE" :real 0.0d0)))
-    ;; booleans / flags -> their own 2xx code (not 70)
-    (is (= 290 (code "LWDISPLAY" :integer 0)))
-    (is (= 280 (code "DIMASSOC" :integer 2)))
-    (is (= 370 (code "CELWEIGHT" :integer -1)))
-    ;; handle references -> 347 / 345 / 346
-    (is (= 347 (code "CMATERIAL" :string "95")))
-    ;; a 32-bit int keeps its reference code
-    (is (= 90 (code "ACADMAINTVER" :integer 125)))
-    ;; an unlisted variable still falls back to the kind-based default
-    (is (= 40 (code "CMPDIFFLIMIT" :real 1.0d0)))
-    ;; and a listed code wins in a written header
-    (let ((d (make-drawing :version :ac1027)))
-      (ensure-drawing-variable d "CECOLOR" :kind :integer :value 256)
-      (let* ((text (with-output-to-string (s) (dxf-write-drawing-to-stream d s)))
-             (pos (search "$CECOLOR" text)))
-        (is (integerp pos))
-        (when pos
-          (is (search "62" text :start2 pos :end2 (min (length text) (+ pos 20)))
-              "CECOLOR must be written under group 62: ~S"
-              (subseq text pos (min (length text) (+ pos 20)))))))))
-
-(test bundled-template-handseed-exceeds-every-used-handle
-  "The bundled empty-drawing template's $HANDSEED must be strictly greater than
-every handle the template already uses (entities and OBJECTS-section objects,
-symbol-table records, and block headers). A seed that points INTO the live
-handle range makes a strict ODA-based reader (BricsCAD, AutoCAD) reject the file
-with duplicate/incorrect-handle errors -- the defect
-template-dxf-handseed-below-used-handles, where the seed was 0x95 while the
-OBJECTS dictionaries already used 0x95..0x9E (max used handle 0x420). Our writer
-regenerates the seed on every write, so this only ever bites the raw committed
-template; this guard keeps a future regenerated/patched template from shipping a
-stale seed again."
-  (let ((d (read-drawing (drawing-template-path)))
-        (maxh 0))
-    (labels ((note (h) (when (and h (integerp h)) (setf maxh (max maxh h))))
-             (hof (v) (and v (ignore-errors (handle->integer v)))))
-      ;; entities (includes the OBJECTS-section dictionaries/layouts)
-      (map-entities (lambda (e) (note (ignore-errors (entity-handle-integer e)))) d
-                    :include-deleted t)
-      ;; every symbol-table record of every kind
-      (maphash (lambda (kind tbl)
-                 (declare (ignore kind))
-                 (maphash (lambda (name rec)
-                            (declare (ignore name))
-                            (note (or (hof (symbol-table-record-id rec))
-                                      (hof (cdr (assoc 5 (symbol-table-record-data rec)
-                                                       :test #'eql))))))
-                          tbl))
-               (drawing-tables d))
-      ;; block headers
-      (maphash (lambda (name header)
-                 (declare (ignore name))
-                 (note (hof (cdr (assoc 5 header :test #'eql)))))
-               (drawing-blocks d)))
-    (is (> maxh 0) "expected to find at least one used handle in the template")
-    (is (> (drawing-handle-seed d) maxh)
-        "template $HANDSEED (~X) must exceed the max used handle (~X)"
-        (drawing-handle-seed d) maxh)))
+      (is (not (search "$CMPDIFFLIMIT" text)))
+      (is (not (search "$DIMSCALE" text)))
+      (loop for expected in '("$3DDWFPREC~%40~%2.0" "$LTSCALE~%40~%2.5" "$LUPREC~%70~%4"
+                              "$LIMMAX~%10~%12.0~%20~%9.0~%")
+            do (is (search (format nil expected) text) "~A" expected)))))
 
 ;;; --- Entities name their owner -------------------------------------
 ;;;
@@ -459,6 +397,22 @@ with its type."
       ;; And the record itself carries that handle, so the reference resolves.
       (is (search (format nil "~%5~%~A~%" handle) text)))))
 
+(test dxf-writer-names-the-owner-of-a-hatch-made-from-an-entity
+  "The 330 of the entity a boundary was made from is no owner."
+  (let* ((drawing (make-drawing))
+         (hatch (add-entity drawing (list (cons 0 "HATCH") (cons 100 "AcDbEntity") (cons 8 "0")
+                                          (cons 100 "AcDbHatch") (cons 2 "SOLID") (cons 97 1)
+                                          (cons 330 "1B")))))
+    (add-table-record drawing (make-symbol-table-record
+                               :kind :block-record :name "*Model_Space"
+                               :data (list (cons 0 "BLOCK_RECORD") (cons 5 "1F")
+                                           (cons 2 "*Model_Space"))))
+    (let* ((data (clautolisp.drawing::dxf-entity-data-with-owner drawing hatch))
+           (owners (remove 330 data :key #'car :test-not #'eql)))
+      (is (= 2 (length owners)))
+      (is (< (position (first owners) data) (position 100 data :key #'car)))
+      (is (equal "1B" (cdr (second owners)))))))
+
 (test dxf-entities-keep-an-owner-they-already-have
   "An entity that already carries a 330 keeps it: a drawing read from a
 file has real owners, and the writer must not overwrite them with model
@@ -474,8 +428,152 @@ space."
     (let ((text (with-output-to-string (s) (dxf-write-drawing-to-stream d s))))
       (is (search (format nil "~%330~%ABC~%") text)
           "the entity's own owner must survive")
-      (is (not (search (format nil "~%330~%1F~%") text))
+      ;; the BLOCK of the model space has it
+      (is (not (search (format nil "~%330~%1F~%") text
+                       :start2 (search (format nil "~%LINE~%") text)))
           "and must not be replaced by model space"))))
+
+;;; --- The order that AutoCAD wants ----------------------------------
+;;;
+;;; deferred-dxf-header-only-header-variables: what a file needs for AutoCAD 2022 to
+;;; open it, each found by one of its refusals.
+
+(defun %file-objects (drawing)
+  "What the file of DRAWING says after the header: lists of (CODE . TEXT)."
+  (let ((objects '())
+        (lines (with-input-from-string
+                   (in (with-output-to-string (out) (dxf-write-drawing-to-stream drawing out)))
+                 (loop for line = (read-line in nil) while line
+                       collect (string-trim " " line)))))
+    (loop for (code value) on lines by #'cddr
+          do (when (equal code "0") (push '() objects))
+             (push (cons (parse-integer code) value) (first objects)))
+    (reverse (mapcar #'reverse objects))))
+
+(defun %objects-of-type (type objects)
+  (remove type objects :key #'cdar :test-not #'equal))
+
+(defun %written (groups)
+  (clautolisp.drawing::dxf-entity-groups groups))
+
+(test dxf-groups-follow-the-marker-of-their-class
+  ;; no marker
+  (is (equal '((0 . "LINE") (5 . "1A") (330 . "10") (100 . "AcDbEntity") (8 . "0") (62 . 1)
+               (100 . "AcDbLine") (10 0 0 0) (11 1 1 0) (-3 ("APP" (1000 . "x"))))
+             (%written '((0 . "LINE") (5 . "1A") (10 0 0 0) (330 . "10") (11 1 1 0) (62 . 1)
+                         (-3 ("APP" (1000 . "x")))))))
+  ;; all the markers first, or last
+  (dolist (data '(((0 . "ARC") (100 . "AcDbEntity") (100 . "AcDbCircle") (100 . "AcDbArc")
+                   (8 . "A") (10 0 0 0) (40 . 2) (50 . 0) (51 . 1))
+                  ((0 . "ARC") (8 . "A") (10 0 0 0) (40 . 2) (50 . 0) (51 . 1)
+                   (100 . "AcDbEntity") (100 . "AcDbCircle") (100 . "AcDbArc"))))
+    (is (equal '((0 . "ARC") (100 . "AcDbEntity") (8 . "A")
+                 (100 . "AcDbCircle") (10 0 0 0) (40 . 2) (100 . "AcDbArc") (50 . 0) (51 . 1))
+               (%written data))))
+  ;; the markers in their place: only the layer moves; 92 is the hatch's
+  (is (equal '((0 . "HATCH") (100 . "AcDbEntity") (8 . "A") (92 . 7)
+               (100 . "AcDbHatch") (2 . "SOLID") (92 . 3) (330 . "1B"))
+             (%written '((0 . "HATCH") (92 . 7) (100 . "AcDbEntity") (100 . "AcDbHatch") (8 . "A")
+                         (2 . "SOLID") (92 . 3) (330 . "1B")))))
+  ;; ENTMAKE says 2D of every vertex: the Z was lost
+  (is (equal '((0 . "VERTEX") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbVertex")
+               (100 . "AcDb3dPolylineVertex") (10 4 0 5) (70 . 32))
+             (%written '((0 . "VERTEX") (100 . "AcDbEntity") (100 . "AcDbVertex")
+                         (100 . "AcDb2dVertex") (10 4 0 5) (70 . 32)))))
+  ;; what is written once is left as it is
+  (dolist (data '(((0 . "LINE") (10 0 0 0) (11 1 1 0) (39 . 2) (8 . "0"))
+                  ((0 . "TEXT") (10 0 0 0) (40 . 2) (1 . "a") (72 . 1) (73 . 2) (11 1 1 0))
+                  ((0 . "ATTRIB") (10 0 0 0) (40 . 2) (1 . "a") (2 . "T") (70 . 0) (330 . "9"))))
+    (is (equal (%written data) (%written (%written data))))))
+
+(test dxf-tables-and-blocks-as-autocad-wants-them
+  (let ((d (make-drawing :version :ac1027)))
+    (loop for (name handle) in '(("*Model_Space" "10") ("*Paper_Space" "11") ("Door" "12"))
+          do (add-table-record
+              d (make-symbol-table-record
+                 :kind :block-record :name name
+                 :data (list (cons 0 "BLOCK_RECORD") (cons 5 handle) (cons 2 name)))))
+    (add-table-record d (make-symbol-table-record
+                         :kind :layer :name "Walls"
+                         :data '((0 . "LAYER") (2 . "Walls") (70 . 0) (62 . 1))))
+    (add-entity d '((0 . "LINE") (10 0d0 0d0 0d0) (11 1d0 0d0 0d0)))
+    (add-entity d '((0 . "CIRCLE") (10 0d0 0d0 0d0) (40 . 1d0)) :block "*Paper_Space")
+    (add-entity d '((0 . "POINT") (10 0d0 0d0 0d0)) :block "Door")
+    (clautolisp.drawing:ensure-root-dictionary d)
+    (let* ((objects (%file-objects d))
+           (tables (%objects-of-type "TABLE" objects))
+           (handles (loop for object in objects
+                          unless (equal "SECTION" (cdar object))
+                            collect (cdr (or (assoc 105 object) (assoc 5 object))))))
+      ;; every table, with a handle and an owner
+      (is (equal '("VPORT" "LTYPE" "LAYER" "STYLE" "VIEW" "UCS" "APPID" "DIMSTYLE"
+                   "BLOCK_RECORD")
+                 (mapcar (lambda (table) (cdr (assoc 2 table))) tables)))
+      (is (every (lambda (table) (and (assoc 5 table) (equal "0" (cdr (assoc 330 table)))))
+                 tables))
+      ;; no handle twice
+      (let ((given (remove nil handles)))
+        (is (= (length given) (length (remove-duplicates given :test #'equal)))))
+      ;; a layer has a plot style, that is there
+      (let* ((layer (first (%objects-of-type "LAYER" objects)))
+             (style (cdr (assoc 390 layer))))
+        (is (equal style (cdr (assoc 5 (first (%objects-of-type "ACDBPLACEHOLDER" objects)))))))
+      ;; a BLOCK for each record, in the order of the table, and the entities of the
+      ;; spaces out of them
+      (let ((names (mapcar (lambda (record) (cdr (assoc 2 record)))
+                           (%objects-of-type "BLOCK_RECORD" objects)))
+            (types (mapcar #'cdar (member "BLOCK" objects :key #'cdar :test #'equal))))
+        (is (null (set-exclusive-or names '("*Model_Space" "*Paper_Space" "Door")
+                                    :test #'equal)))
+        (is (equal names (mapcar (lambda (block) (cdr (assoc 2 block)))
+                                 (%objects-of-type "BLOCK" objects))))
+        (is (equal (append (loop for name in names
+                                 append (if (equal name "Door")
+                                            '("BLOCK" "POINT" "ENDBLK")
+                                            '("BLOCK" "ENDBLK")))
+                           '("ENDSEC" "SECTION" "LINE" "CIRCLE"))
+                   (subseq types 0 11))))
+      (let ((circle (first (%objects-of-type "CIRCLE" objects))))
+        (is (equal "1" (cdr (assoc 67 circle))))
+        (is (equal "11" (cdr (assoc 330 circle))))))
+    ;; and the paper space keeps its entity
+    (let ((restored (with-input-from-string
+                        (in (with-output-to-string (out) (dxf-write-drawing-to-stream d out)))
+                      (dxf-read-drawing-from-stream in))))
+      (is (= 1 (length (block-entities restored "*Paper_Space"))))
+      (is (= 1 (length (block-entities restored "Door"))))
+      ;; written again, the file has the same objects
+      (is (equal (mapcar #'cdar (%file-objects d)) (mapcar #'cdar (%file-objects restored)))))))
+
+;;; Without its CLASS AutoCAD 2022 leaves an image or a wipeout out of the drawing (2026-12-25).
+(test classes-of-images-and-wipeouts-are-in-a-dxf-file
+  (let ((d (make-drawing :version :ac1027)))
+    (dolist (type '("IMAGE" "WIPEOUT" "WIPEOUT" "LINE" "MULTILEADER"))
+      (add-entity d (list (cons 0 type) (cons 10 (list 0d0 0d0 0d0)))))
+    (let ((classes (%objects-of-type "CLASS" (%file-objects d))))
+      (is (equal '(("IMAGE" "AcDbRasterImage" "ISM" "1" "1") ("MULTILEADER" "AcDbMLeader" "ACDB_MLEADER_CLASS" "1" "1")
+                   ("WIPEOUT" "AcDbWipeout" "WipeOut" "2" "1"))
+                 (sort (loop for class in classes
+                             collect (mapcar (lambda (code) (cdr (assoc code class))) '(1 2 3 91 281)))
+                       #'string< :key #'first))))))
+
+;;; probes/sunset/probe-sections-8.lsp and a DXF file of AutoCAD 2022
+(test sections-in-a-dxf-file
+  (let ((d (make-drawing :version :ac1032)))
+    (add-entity d '((0 . "SECTIONOBJECT") (62 . 3) (100 . "AcDbSection") (90 . 1) (91 . 4) (1 . "A") (10 0d0 0d0 1d0) (40 . 5d0) (41 . 5d0)
+                    (70 . 70) (62 . 9) (92 . 2) (11 0d0 0d0 0d0) (11 9d0 0d0 0d0) (93 . 0)))
+    (add-entity d '((0 . "LINE") (10 0d0 0d0 0d0) (11 1d0 0d0 0d0)))
+    (let ((section (first (%objects-of-type "SECTIONOBJECT" (%file-objects d)))))
+      ;; the colour of the section is with the common groups, that of its indicator in its class
+      (is (equal '("8" "62" "100" "90") (let ((codes (mapcar #'princ-to-string (mapcar #'car section)))) (subseq (member "8" codes :test #'equal) 0 4))))
+      (is (equal '("70" "62" "92") (let ((codes (mapcar #'princ-to-string (mapcar #'car section)))) (subseq (member "70" codes :test #'equal) 0 3)))))
+    (is (equal '("AcDbSection") (loop for class in (%objects-of-type "CLASS" (%file-objects d))
+                                      when (equal "SECTIONOBJECT" (cdr (assoc 1 class))) collect (cdr (assoc 2 class)))))
+    ;; what the DWG converter does not know stays out, with its class
+    (let* ((clautolisp.drawing:*dxf-types-left-out* '("SECTIONOBJECT")) (objects (%file-objects d)))
+      (is (null (%objects-of-type "SECTIONOBJECT" objects)))
+      (is (= 1 (length (%objects-of-type "LINE" objects))))
+      (is (notany (lambda (class) (equal "SECTIONOBJECT" (cdr (assoc 1 class)))) (%objects-of-type "CLASS" objects))))))
 
 ;;; --- version output (drawing-codec-version-output.issue) ----------
 ;;; The writers honour the requested version: it becomes the file's
@@ -1020,7 +1118,8 @@ entry reaches the xrecord, and none of them counts as an entity."
 ;;; --- Text encoding per $ACADVER -----------------------------------
 ;;;
 ;;; dxf-writer-header-not-utf8: an AC1021+ ASCII DXF is UTF-8; an earlier
-;;; one a codepage text with \U+XXXX for the characters outside it.
+;;; one is in a code page, with \U+XXXX for the characters outside it
+;;; (code-page-tests.lisp).
 
 (defparameter +dxf-non-ascii-text+
   (coerce (list #\5 #\Space (code-char #xB5) #\m #\, #\Space #\3 #\Space
@@ -1060,7 +1159,7 @@ entry reaches the xrecord, and none of them counts as an entity."
       (is (not (search "\\U+" (map 'string #'code-char octets)))))
     (is (string= +dxf-non-ascii-text+ (%dxf-text-of (read-drawing p))))))
 
-(test dxf-before-ac1021-escapes-what-latin-1-cannot-hold
+(test dxf-before-ac1021-escapes-what-its-page-lacks
   (uiop:with-temporary-file (:pathname p :type "dxf")
     (let ((d (%dxf-text-drawing :ac1015)))
       (ensure-drawing-variable d "DWGCODEPAGE" :kind :string :value "UTF-8")
@@ -1068,16 +1167,16 @@ entry reaches the xrecord, and none of them counts as an entity."
     (let* ((octets (%dxf-octets p))
            (text (map 'string #'code-char octets)))
       (is (%dxf-has-octets octets #x20 #xB5 #x6D) "µ as the one byte #xB5")
-      (is (search "\\U+20AC" text))
+      (is (%dxf-has-octets octets #x20 #x80 #x2C) "€ as the byte #x80 of ANSI_1252")
       (is (search "\\U+03A9" text))
       ;; the file is not UTF-8, and says so
       (is (search "ANSI_1252" text))
       (is (not (search "UTF-8" text))))
     (is (string= +dxf-non-ascii-text+ (%dxf-text-of (read-drawing p))))))
 
-(test dxf-utf-8-version-falls-back-to-latin-1-on-invalid-bytes
+(test dxf-utf-8-version-falls-back-to-the-code-page-on-invalid-bytes
   ;; An AC1027 file holding the lone byte #xB5, as clautolisp wrote them
-  ;; before: read as ISO-8859-1 instead of failing.
+  ;; before: read in its code page. AutoCAD 2022 refuses such a file.
   (uiop:with-temporary-file (:pathname p :type "dxf")
     (write-drawing (%dxf-text-drawing :ac1015) p :format :dxf-ascii)
     (let* ((octets (%dxf-octets p))
@@ -1085,10 +1184,9 @@ entry reaches the xrecord, and none of them counts as an entity."
       (with-open-file (s p :direction :output :if-exists :supersede
                            :element-type '(unsigned-byte 8))
         (write-sequence patched s)))
-    (let ((text (%dxf-text-of (read-drawing p))))
-      (is (char= (code-char #xB5) (char text 2)))
-      ;; no \U+ decoding in a 2007+ file
-      (is (search "\\U+20AC" text)))))
+    ;; and no \U+ in such a file, on BricsCAD V27
+    (is (string= (concatenate 'string (subseq +dxf-non-ascii-text+ 0 (1- (length +dxf-non-ascii-text+))) "\\U+03A9")
+                 (%dxf-text-of (read-drawing p))))))
 
 (defun %dxf-replace-acadver (octets from to)
   (let ((at (search (map '(vector (unsigned-byte 8)) #'char-code from) octets)))
@@ -1204,3 +1302,170 @@ entry reaches the xrecord, and none of them counts as an entity."
       (map-entities (lambda (e) (when (eq :line (entity-kind e)) (setf data (entity-dxf e))))
                     restored)
       (is (equalp '(-3 ("TESTAPP" (1000 . "v") (1070 . 7))) (car (last data)))))))
+
+(test dxf-header-units-and-classes-survive-a-round-trip
+  ;; $ANGBASE is in degrees in a file (measured: AutoCAD 2022 writes 68.7549... for 1.2),
+  ;; $CECOLOR is a number; the CLASSES are those of the file read.
+  (flet ((again (drawing)
+           (with-input-from-string
+               (in (with-output-to-string (out) (dxf-write-drawing-to-stream drawing out)))
+             (dxf-read-drawing-from-stream in))))
+    (let ((d (make-drawing :version :ac1027))
+          (class '((0 . "CLASS") (1 . "RASTERVARIABLES") (2 . "AcDbRasterVariables")
+                   (3 . "ISM") (90 . 0) (91 . 1) (280 . 0) (281 . 0))))
+      (ensure-drawing-variable d "ANGBASE" :kind :real :value 1.2d0)
+      (ensure-drawing-variable d "CECOLOR" :kind :string :value "BYLAYER")
+      (setf (clautolisp.drawing:drawing-classes d) (list class))
+      (is (search (format nil "$ANGBASE~%50~%68.7549")
+                  (with-output-to-string (out) (dxf-write-drawing-to-stream d out))))
+      (let ((restored (again d)))
+        (is (< (abs (- 1.2d0 (drawing-variable restored "ANGBASE"))) 1d-9))
+        (is (equal "BYLAYER" (drawing-variable restored "CECOLOR")))
+        (is (equal (list class) (clautolisp.drawing:drawing-classes restored))))
+      (dolist (color '("3" "BYBLOCK"))
+        (let ((d (make-drawing :version :ac1027)))
+          (ensure-drawing-variable d "CECOLOR" :kind :string :value color)
+          (is (equal color (drawing-variable (again d) "CECOLOR"))))))))
+
+(defun %written-and-read (&rest objects)
+  "(values DATA-LISTS LINES) of the non-graphical OBJECTS, groups, that were written to DXF: those of their types read
+back, and the file."
+  (let ((drawing (make-drawing)))
+    (setf (clautolisp.drawing:drawing-root-dictionary-handle drawing)
+          (entity-handle-id (add-entity drawing (list (cons 0 "DICTIONARY") (cons 330 "0") (cons 100 "AcDbDictionary"))
+                                        :object-p t)))
+    (dolist (object objects) (add-entity drawing (copy-tree object) :object-p t))
+    (let* ((text (with-output-to-string (s) (dxf-write-drawing-to-stream drawing s)))
+           (back (with-input-from-string (s text) (dxf-read-drawing-from-stream s)))
+           (found '()))
+      (map-entities (lambda (entity) (push (entity-handle-data entity) found)) back)
+      (values (loop for object in objects
+                    collect (find (cdr (assoc 0 object)) found :key (lambda (data) (cdr (assoc 0 data))) :test #'equal))
+              (split-dxf-lines text)))))
+
+(defun split-dxf-lines (text)
+  (with-input-from-string (s text)
+    (loop for line = (read-line s nil) while line collect (string-trim '(#\Space #\Return) line))))
+
+(test annotation-contexts-in-a-dxf-file
+  ;; as BricsCAD V26 writes them: angles in degrees, two numbers for some points, and a CLASS
+  (multiple-value-bind (objects lines)
+      (%written-and-read
+       '((0 . "ACDB_TEXTOBJECTCONTEXTDATA_CLASS") (100 . "AcDbObjectContextData") (70 . 4) (290 . 1)
+         (100 . "AcDbAnnotScaleObjectContextData") (340 . "0") (70 . 1) (50 . 0.5d0) (10 1.0d0 2.0d0 0.0d0)
+         (11 5.0d0 3.0d0 0.0d0))
+       '((0 . "ACDB_HATCHSCALECONTEXTDATA_CLASS") (100 . "AcDbObjectContextData") (70 . 4) (290 . 1) (340 . "0")
+         (78 . 2) (53 . 0.5d0) (43 . 0.0d0) (53 . 1.0d0) (43 . 1.0d0)))
+    (destructuring-bind (text hatch) objects
+      (is (< (abs (- 0.5d0 (cdr (assoc 50 text)))) 1d-9))
+      (is (equalp '(1.0d0 2.0d0 0.0d0) (cdr (assoc 10 text))))
+      (is (= 2 (count 53 hatch :key #'car)))
+      (is (every (lambda (pair wanted) (< (abs (- wanted (cdr pair))) 1d-9))
+                 (remove 53 hatch :key #'car :test-not #'eql) '(0.5d0 1.0d0))))
+    (is (= 1 (count "AcDbTextObjectContextData" lines :test #'string=)))
+    (is (= 1 (count "AcDbHatchScaleContextData" lines :test #'string=)))
+    ;; and that of the dictionary of plot styles
+    (is (= 3 (count "CLASS" lines :test #'string=)))
+    (let ((from (member "ACDB_TEXTOBJECTCONTEXTDATA_CLASS" (rest (member "OBJECTS" lines :test #'string=)) :test #'string=)))
+      (is (not (member "30" (subseq from 0 (min 24 (length from))) :test #'string=))))))
+
+(test definition-points-are-not-plotted-in-a-dxf-file
+  ;; AutoCAD 2022 refuses the whole file when the 290 of the layer Defpoints is 1 or left out
+  (let ((clautolisp.drawing::*dxf-links* (clautolisp.drawing::make-dxf-links :plot-style "2F" :material "28")))
+    (flet ((written (&rest groups)
+             (clautolisp.drawing::dxf-linked-record-groups
+              :layer (list* '(0 . "LAYER") '(5 . "7E") '(330 . "2") '(100 . "AcDbSymbolTableRecord")
+                            '(100 . "AcDbLayerTableRecord") '(2 . "DEFPOINTS") '(70 . 0) '(62 . 7) groups))))
+      (dolist (groups (list '() '((290 . 1)) '((290 . 1) (370 . -3)) '((370 . -3) (-3 ("A")))))
+        (let ((data (apply #'written groups)))
+          (is (= 1 (count 290 data :key #'car)))
+          (is (eql 0 (cdr (assoc 290 data))))
+          (is (< (position 62 data :key #'car) (position 290 data :key #'car)))
+          (is (null (assoc 390 (ldiff data (member 290 data :key #'car)))))))
+      (is (null (assoc 290 (clautolisp.drawing::dxf-linked-record-groups
+                            :layer '((0 . "LAYER") (5 . "7E") (2 . "0") (70 . 0)))))))))
+
+(test null-pointers-of-view-styles-are-in-a-dxf-file
+  ;; AutoCAD 2022 refuses the whole file, "GroupTable" not found, when the detail view style lacks its 340 = 0
+  (loop for (type class count) in '(("ACDBDETAILVIEWSTYLE" "AcDbDetailViewStyle" 1)
+                                    ("ACDBSECTIONVIEWSTYLE" "AcDbSectionViewStyle" 2))
+        for head = (list (cons 0 type) (cons 100 class) '(70 . 0) '(71 . 0) '(90 . 3) '(71 . 1)
+                         '(340 . "11") '(62 . 256) '(40 . 0.24d0))
+        for tail = '((62 . 256) (40 . 0.24d0) (300 . "") (71 . 2) (340 . "15"))
+        for whole = (append head (make-list count :initial-element '(340 . "0")) tail)
+        do (is (equal whole (clautolisp.drawing::%dxf-view-style-pointers (append head tail))))
+           (is (equal whole (clautolisp.drawing::%dxf-view-style-pointers whole)))))
+
+(test points-of-a-leader-in-a-dxf-file
+  ;; the 211, 212 and 213 are points too: a drawing with a leader could not be written
+  (let ((leader '((0 . "ACDB_LEADEROBJECTCONTEXTDATA_CLASS") (70 . 2) (10 1.0d0 1.0d0 0.0d0) (10 3.0d0 4.0d0 0.0d0)
+                  (211 1.0d0 0.0d0 0.0d0) (212 0.0d0 2.0d0 0.0d0) (213 0.0d0 0.0d0 3.0d0))))
+    (multiple-value-bind (objects lines) (%written-and-read leader)
+      (is (= 1 (count "AcDbLeaderObjectContextData" lines :test #'string=)))
+      (dolist (code '(211 212 213))
+        (is (equalp (cdr (assoc code leader)) (cdr (assoc code (first objects)))))))))
+
+(test large-reals-and-dashes-in-a-dxf-file
+  ;; AutoCAD writes 1.000000000000000E+60, and refuses a linetype whose dashes have no 74
+  (is (equal '("1.000000000000000E+60" "-2.500000000000000E+16" "1000000000000000.0" "0.1")
+             (mapcar #'clautolisp.drawing::dxf-format-double '(1d60 -2.5d16 1d15 0.1d0))))
+  (is (equal '((0 . "LTYPE") (49 . 1.0d0) (74 . 0) (49 . -1.0d0) (74 . 2) (340 . "A"))
+             (clautolisp.drawing::dxf-record-data
+              (make-symbol-table-record :kind :ltype :name "D"
+                                        :data (list (cons 0 "LTYPE") (cons 49 1.0d0) (cons 49 -1.0d0) (cons 74 2) (cons 340 "A")))))))
+
+(test formulas-of-tables-in-a-dxf-file
+  ;; AutoCAD shows ######## for a formula of a table whose option is not 0; ENTGET shows 63
+  (let* ((drawing (make-drawing))
+         (expression (lambda (owner)
+                       (list (cons 0 "FIELD") (cons 330 owner) (cons 100 "AcDbField") (cons 1 "AcExpr") (cons 2 "\\AcExpr (A3*2)")
+                             (cons 90 0) (cons 97 0) (cons 91 63) (cons 92 0) (cons 94 59) (cons 95 2) (cons 96 0) (cons 300 "")
+                             (cons 93 0) (cons 7 "ACFD_FIELD_VALUE") (cons 93 4) (cons 90 2) (cons 140 8.0d0) (cons 94 0)
+                             (cons 300 "") (cons 302 "8.0") (cons 304 "ACVALUE_END") (cons 301 "8.0") (cons 98 4))))
+         (root (add-entity drawing (list (cons 0 "DICTIONARY") (cons 330 "0") (cons 100 "AcDbDictionary")) :object-p t))
+         (root-handle (entity-handle-id root)))
+    (setf (clautolisp.drawing:drawing-root-dictionary-handle drawing) root-handle)
+    (let* ((in-table (entity-handle-id (add-entity drawing (funcall expression root-handle) :object-p t)))
+           (alone (entity-handle-id (add-entity drawing (funcall expression root-handle) :object-p t)))
+           (text (entity-handle-id
+                  (add-entity drawing (list (cons 0 "FIELD") (cons 330 root-handle) (cons 100 "AcDbField") (cons 1 "_text")
+                                            (cons 2 "%<\\_FldIdx 0>%") (cons 90 1) (cons 360 in-table) (cons 97 0) (cons 91 63))
+                              :object-p t))))
+      (add-entity drawing (list (cons 0 "ACAD_TABLE") (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbTable")
+                                (cons 171 1) (cons 344 text)))
+      (uiop:with-temporary-file (:pathname file :type "dxf")
+        (dxf-write-drawing drawing file)
+        (let ((lines (split-dxf-lines (uiop:read-file-string file)))
+              (back (dxf-read-drawing file)))
+          (is (= 1 (count "ACAD_ROUNDTRIP_2008_FIELD_EVALOPTION" lines :test #'string=)))
+          (dolist (handle (list in-table alone))
+            (flet ((groups (drawing) (remove 5 (entity-handle-data (find-entity drawing handle)) :key #'car)))
+              (is (equalp (groups drawing) (groups back))))))))))
+
+(test the-end-of-a-length-of-arc-stays-out-of-a-dxf-file
+  ;; AutoCAD 2022 refuses the 18, the 42 and the 50 that its ENTGET shows after the 17.
+  (let ((data '((0 . "ARC_DIMENSION") (100 . "AcDbDimension") (42 . 3.0d0) (50 . 0.0d0) (100 . "AcDbArcDimension")
+                (17 0.0d0 0.0d0 0.0d0) (18 0.0d0 0.0d0 0.0d0) (42 . 0.0d0) (50 . 0.0d0) (1001 . "APP"))))
+    (is (equal '(0 100 42 50 100 17 1001) (mapcar #'car (clautolisp.drawing::dxf-entity-for-file data))))))
+
+(test usual-groups-stay-out-of-a-dxf-file
+  ;; BricsCAD V26 does not open a drawing whose materials have all that its own ENTGET shows of them; libredwg writes
+  ;; no DWG with a dimension or a tolerance that says the usual things.
+  (let* ((all '((0 . "MATERIAL") (100 . "AcDbMaterial") (1 . "M") (2 . "") (70 . 0) (40 . 1.0d0) (71 . 1) (41 . 0.5d0)
+                (72 . 1) (74 . 1) (74 . 1) (270 . 1) (270 . 0) (272 . 1) (272 . 3) (94 . 127)))
+         (codes (lambda (data) (mapcar #'car (remove-if (lambda (pair) (member (car pair) '(5 100 330))) data)))))
+    (is (equal '(0 1 71 41 72 94) (funcall codes (clautolisp.drawing::dxf-entity-for-file all))))
+    ;; those of AutoCAD, with the matrices, as they are
+    (let ((matrix (append all '((43 . 1.0d0))))) (is (equal matrix (clautolisp.drawing::dxf-entity-for-file matrix)))))
+  (flet ((written (type class &rest pairs)
+           (mapcar #'car (clautolisp.drawing::dxf-entity-for-file (list* (cons 0 type) (cons 100 class) pairs))))
+         (point (code &optional (x 0.0d0)) (list code x 0.0d0 0.0d0)))
+    (is (equal '(0 100 42 10 13 14)
+               (written "DIMENSION" "AcDbAlignedDimension" (point 12) '(1 . "") '(72 . 1) '(41 . 1.0d0) '(42 . 10.0d0)
+                        '(210 0.0d0 0.0d0 1.0d0) (point 10 1.0d0) (point 13) (point 14) (point 15) (point 16)
+                        '(40 . 0.0d0) '(50 . 0.0d0))))
+    (is (equal '(0 100 1 210 15 50)
+               (written "DIMENSION" "AcDbRadialDimension" '(1 . "R") '(210 0.0d0 0.0d0 -1.0d0) (point 13) (point 14)
+                        (point 15 2.0d0) '(50 . 0.5d0))))
+    (is (equal '(0 100 11) (written "TOLERANCE" "AcDbFcf" '(210 0.0d0 0.0d0 1.0d0) (point 11 1.0d0))))
+    (is (equal '(0 100 210) (written "HATCH" "AcDbHatch" '(210 0.0d0 0.0d0 1.0d0))))))

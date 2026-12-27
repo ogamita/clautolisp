@@ -1,0 +1,7 @@
+(ONE-OF-TWO (ERR "too few / too many arguments at [AR-TWO]"))
+(THREE-OF-TWO (ERR "too few / too many arguments at [AR-TWO]"))
+(LOCAL-GIVEN (ERR "too few / too many arguments at [AR-LOC]"))
+(APPLY-ONE (ERR "too few / too many arguments at [eval]"))
+(TYPE-ERROR SUBR)
+(ERROR (ERR "error"))
+END

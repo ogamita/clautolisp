@@ -1,0 +1,112 @@
+;;;; plot-command-1.scr -- -PLOT to a PDF file, in the core console of AutoCAD 2022. (2026-12-25)
+;;;; Every part below was run by itself, in a drawing of its own; okw-result-file is the file of the results.
+
+;;; --- pa ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(progn (tr "pa" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_N" "_E" "_F" "_C" "_Y" "." "_Y" "_A" (strcat pd "pa.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- pb ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(progn (tr "pb" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_P" "_N" "_W" "0,0" "40,30" "1=2" "10,20" "_Y" "monochrome.ctb" "_Y" "_A" (strcat pd "pb.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- pc ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(progn (tr "pc" (list "_.-PLOT" "_Y" "Layout1" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_N" "_L" "1:1" "0,0" "_Y" "." "_Y" "_N" "_N" "_N" (strcat pd "pc.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- pd ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(progn (tr "pd" (list "_.-PLOT" "_N" "" "" "DWG To PDF.pc3" (strcat pd "pd.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- pe ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(progn (tr "pe" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_I" "_L" "_N" "_D" "0.5" "_C" "_N" "" "_Y" "_A" (strcat pd "pe.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- pf ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(progn (tr "pf" (list "_.-PLOT" "_Y" "" "?" "")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- pg ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(progn (tr "pg" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "?" "")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- ph ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(progn (tr "ph" (list "_.-PLOT" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- pi ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(progn (tr "pi" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_N" "_L" "_F" "_C" "_Y" "." "_Y" "_A" (strcat pd "pi.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- pj ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(progn (tr "pj" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_N" "_E" "_F" "_C" "_Y" "." "_Y" "_A" (strcat pd "pj.pdf") "_Y" "_N")) (princ))
+(command)
+_.QUIT
+_Y

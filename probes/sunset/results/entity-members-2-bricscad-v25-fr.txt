@@ -1,0 +1,48 @@
+ByPoints Closed2 :VLAX-TRUE -> error: Automation Error. Property [CLOSED2] not available now error: Automation Error. Property [CLOSED2] not available |
+ByPoints closed (0 . "SPLINE") (100 . "AcDbEntity") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 10) (73 . 6) (74 . 0) (42 . 1e-09) (43 . 1e-10) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.23606797749979) (40 . 4.23606797749979) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (10 0.0 0.0 0.0) (10 0.52704627669473 -0.52704627669473 0.0) (10 0.415382788402218 2.8879067446813 0.0) (10 3.48451826889367 2.19333120240893 0.0) (10 3.82190544204767 0.757777293285867 0.0) (10 4.0 0.0 0.0)
+ByPoints closed Closed :VLAX-FALSE periodic :VLAX-FALSE controls 6
+ByPoints Closed2 :VLAX-FALSE -> error: Automation Error. Property [CLOSED2] not available now error: Automation Error. Property [CLOSED2] not available |
+ByPoints open (0 . "SPLINE") (100 . "AcDbEntity") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 10) (73 . 6) (74 . 0) (42 . 1e-09) (43 . 1e-10) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.23606797749979) (40 . 4.23606797749979) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (10 0.0 0.0 0.0) (10 0.52704627669473 -0.52704627669473 0.0) (10 0.415382788402218 2.8879067446813 0.0) (10 3.48451826889367 2.19333120240893 0.0) (10 3.82190544204767 0.757777293285867 0.0) (10 4.0 0.0 0.0)
+Method SplineMethod 1 -> error: Automation Error. Property [SPLINEMETHOD] not available now error: Automation Error. Property [SPLINEMETHOD] not available |
+Method SplineMethod 0 -> error: Automation Error. Property [SPLINEMETHOD] not available now error: Automation Error. Property [SPLINEMETHOD] not available |
+Method fit (0 . "SPLINE") (100 . "AcDbEntity") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 1064) (71 . 3) (72 . 10) (73 . 6) (74 . 4) (42 . 1e-09) (43 . 1e-10) (44 . 1e-10) (12 0.707106781186547 -0.707106781186547 0.0) (13 0.0 0.0 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.23606797749979) (40 . 4.23606797749979) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (10 0.0 0.0 0.0) (10 0.52704627669473 -0.52704627669473 0.0) (10 0.415382788402218 2.8879067446813 0.0) (10 3.48451826889367 2.19333120240893 0.0) (10 3.82190544204767 0.757777293285867 0.0) (10 4.0 0.0 0.0) (11 0.0 0.0 0.0) (11 1.0 2.0 0.0) (11 3.0 2.0 0.0) (11 4.0 0.0 0.0)
+Method fit points 4 knots error: Automation Error. Property [KNOTPARAMETERIZATION] not available (0.0 0.0 0.0 1.0 2.0 0.0 3.0 2.0 0.0 4.0 0.0 0.0)
+Weight SetWeight -> error: Automation Error 8020001c; [IOdaSpline] Error accessing [SETWEIGHT] method. ErrIndex=0;
+Index incorrect |
+Weight (0 . "SPLINE") (100 . "AcDbEntity") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 1064) (71 . 3) (72 . 10) (73 . 6) (74 . 4) (42 . 1e-09) (43 . 1e-10) (44 . 1e-10) (12 0.707106781186547 -0.707106781186547 0.0) (13 0.0 0.0 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.23606797749979) (40 . 4.23606797749979) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (10 0.0 0.0 0.0) (10 0.52704627669473 -0.52704627669473 0.0) (10 0.415382788402218 2.8879067446813 0.0) (10 3.48451826889367 2.19333120240893 0.0) (10 3.82190544204767 0.757777293285867 0.0) (10 4.0 0.0 0.0) (11 0.0 0.0 0.0) (11 1.0 2.0 0.0) (11 3.0 2.0 0.0) (11 4.0 0.0 0.0)
+Weight Weights (1.0 2.0 3.0) -> nil now array that has no list, -1 | (70 . 8) (74 . 0) -(44 . 1e-10) -(12 0.707106781186547 -0.707106781186547 0.0) -(13 0.0 0.0 0.0) -(11 0.0 0.0 0.0) -(11 1.0 2.0 0.0) -(11 3.0 2.0 0.0) -(11 4.0 0.0 0.0)
+Weight Weights (1.0 2.0 3.0 1.0 1.0 1.0) -> nil now array that has no list, -1 |
+Weight Weights (1.0 -2.0 3.0 1.0 1.0 1.0) -> nil now array that has no list, -1 |
+Weight Weights (1.0 1.0 1.0 1.0 1.0 1.0) -> nil now array that has no list, -1 |
+Weight Weights (1.0 2.0 3.0 1.0 1.0 1.0) -> nil now array that has no list, -1 |
+Weight ElevateOrder -> error: Automation Error E_NOTIMPL; [IOdaSpline] function [ELEVATEORDER] not implemented yet
+ |
+Weight Closed2 :VLAX-TRUE -> error: Automation Error. Property [CLOSED2] not available now error: Automation Error. Property [CLOSED2] not available |
+Closed Closed2 :VLAX-TRUE -> error: Automation Error. Property [CLOSED2] not available now error: Automation Error. Property [CLOSED2] not available |
+Closed fit points 4 (0.0 0.0 0.0 1.0 2.0 0.0 3.0 2.0 0.0 4.0 0.0 0.0) method error: Automation Error. Property [SPLINEMETHOD] not available
+Closed Degree2 5 -> error: Automation Error. Property [DEGREE2] not available now error: Automation Error. Property [DEGREE2] not available |
+Closed Closed2 :VLAX-FALSE -> error: Automation Error. Property [CLOSED2] not available now error: Automation Error. Property [CLOSED2] not available |
+Associative GetLoopAt 0 nil loop SAFEARRAY (("AcDbCircle" T NIL))
+Associative GetLoopAt 1 nil loop SAFEARRAY (("AcDbCircle" NIL T))
+Associative GetLoopAt 2 error: Automation Error E_INVALIDARG; [IAcadHatch2] invalid argument for [GETLOOPAT] method.
+ loop nil error: bad argument type <NIL> ; expected SAFEARRAY at [vlax-safearray->list]
+Associative GetLoopAt -1 error: Automation Error 8020001c; [IAcadHatch2] Error accessing [GETLOOPAT] method. ErrIndex=0;
+Index incorrect loop nil error: bad argument type <NIL> ; expected SAFEARRAY at [vlax-safearray->list]
+circles 7
+Free GetLoopAt 0 nil loop nil error: bad argument type <NIL> ; expected SAFEARRAY at [vlax-safearray->list]
+Free GetLoopAt 1 nil loop nil error: bad argument type <NIL> ; expected SAFEARRAY at [vlax-safearray->list]
+Free GetLoopAt 2 error: Automation Error E_INVALIDARG; [IAcadHatch2] invalid argument for [GETLOOPAT] method.
+ loop nil error: bad argument type <NIL> ; expected SAFEARRAY at [vlax-safearray->list]
+Free GetLoopAt -1 nil loop nil error: bad argument type <NIL> ; expected SAFEARRAY at [vlax-safearray->list]
+circles 8
+AttDef one line (0 . "ATTDEF") (100 . "AcDbEntity") (100 . "AcDbText") (10 3.0 4.0 0.0) (40 . 2.5) (1 . "val") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbAttributeDefinition") (3 . "Prompt") (2 . "TAG") (70 . 0) (73 . 0) (74 . 0) (280 . 0)
+AttDef lines (0 . "ATTDEF") (100 . "AcDbEntity") (100 . "AcDbText") (10 3.0 4.0 0.0) (40 . 2.5) (1 . "val") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 3.0 6.5 0.0) (210 0.0 0.0 1.0) (100 . "AcDbAttributeDefinition") (3 . "Prompt") (2 . "TAG") (70 . 0) (73 . 0) (74 . 3) (280 . 0) (101 . "Embedded Object") (10 3.0 6.5 0.0) (40 . 2.5) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "TAG") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 6.87926330150068) (43 . 2.58526603001364) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0)
+Attrib of one of lines (0 . "ATTRIB") (100 . "AcDbEntity") (100 . "AcDbText") (10 43.0 4.0 0.0) (40 . 2.5) (1 . "TAG") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 43.0 6.5 0.0) (210 0.0 0.0 1.0) (100 . "AcDbAttribute") (2 . "TAG") (70 . 0) (73 . 0) (74 . 3) (280 . 0) (101 . "Embedded Object") (10 43.0 6.5 0.0) (40 . 2.5) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "TAG") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 6.87926330150068) (43 . 2.58526603001364) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0)
+Attrib of one of lines :VLAX-TRUE
+AttDef one line again (0 . "ATTDEF") (100 . "AcDbEntity") (100 . "AcDbText") (10 3.0 4.0 0.0) (40 . 2.5) (1 . "TAG") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 3.0 6.5 0.0) (210 0.0 0.0 1.0) (100 . "AcDbAttributeDefinition") (3 . "Prompt") (2 . "TAG") (70 . 0) (73 . 0) (74 . 3) (280 . 0)
+AttDef middle lines (0 . "ATTDEF") (100 . "AcDbEntity") (100 . "AcDbText") (10 -0.589699863574352 2.75 0.0) (40 . 2.5) (1 . "TAG") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 -0.589699863574352 5.25 0.0) (210 0.0 0.0 1.0) (100 . "AcDbAttributeDefinition") (3 . "Prompt") (2 . "TAG") (70 . 0) (73 . 0) (74 . 3) (280 . 0) (101 . "Embedded Object") (10 -0.589699863574352 5.25 0.0) (40 . 2.5) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "TAG") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 6.87926330150068) (43 . 2.58526603001364) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0)
+FAILED (setq dv-in (vla-insertblock dv-ms (dv-p 40.0 0.0) "DVB2" 1.0 1.0 1.0 0.0)) error: Automation Error 80200030; [IAcadModelSpace] Error accessing [INSERTBLOCK] method. ErrIndex=0;
+Impossible d'ouvrir le fichier: 'DVB2'. 
+Copy History :VLAX-TRUE
+Moved History :VLAX-TRUE
+end

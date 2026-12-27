@@ -70,6 +70,7 @@ REVEAL it, and the first reveal applies the full precedence
 (setvar > env > default), so the environment's 1 is what shows: a reveal
 that ignored the environment would leave the reported trace wrong."
   (let ((context (%sdt-context)))
+    (%sdt-eval context "(setq *AUTOLISP-DIALECT* 'strict)")
     (is (null (%sdt-getvar context "CLAUTOLISPCASEINSENSITIVEPATHS")))
     (%sdt-eval context "(setq *AUTOLISP-DIALECT* 'bricscad-v26)")
     (is (eql 1 (%sdt-getvar context "CLAUTOLISPCASEINSENSITIVEPATHS")))))
@@ -117,6 +118,14 @@ the user-value memory this is exactly what a rebuild would throw away."
     (is (eql 42 (%sdt-getvar context "USERI1")))
     (%sdt-eval context "(setq *AUTOLISP-DIALECT* 'strict)")
     (is (eql 42 (%sdt-getvar context "USERI1")))))
+
+(test bricscad-v27-defines-tablelayer
+  "V27 has TABLELAYER, with \".\"; V26 and V25 do not (probe-table-command, 2026-12-26)."
+  (let ((context (%sdt-context)))
+    (%sdt-eval context "(setq *AUTOLISP-DIALECT* 'bricscad-v27)")
+    (is (equal "." (%sdt-getvar context "TABLELAYER")))
+    (%sdt-eval context "(setq *AUTOLISP-DIALECT* 'bricscad-v26)")
+    (is (null (%sdt-getvar context "TABLELAYER")))))
 
 (test bricscad-v26-defines-sysvars-v25-lacks
   "APPAUTOLOAD, CLAYOUT, PDFSHX*, SPLDEGREE / SPLKNOTS / SPLMETHOD: BricsCAD

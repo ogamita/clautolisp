@@ -1,0 +1,72 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What is left of the commands that make dimensions, and of -VIEW and REVERSE
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.108 cador has DIMLINEAR, DIMALIGNED, DIMRADIUS, DIMDIAMETER, DIMJOGGED, DIMARC, DIMCENTER, DIMANGULAR,
+DIMORDINATE, DIMCONTINUE, DIMBASELINE, LEADER, DIMEDIT, DIMTEDIT, DIMOVERRIDE, -DIMSTYLE, -VIEW and REVERSE. Measured on
+AutoCAD 2022, BricsCAD V25, V26 and V27 on 2026-12-24 (=probes/sunset/probe-dimension-commands.lsp=, =-2=, =-3= and, for
+AutoCAD, =-4=); 2.6.109 does what AutoCAD does where the difference is simple.
+
+Since 2.6.120 (=-5= and =-6=, AutoCAD 2022, BricsCAD V25 and V27): the place of turned texts and of texts in a
+dimension with little room, oblique dimensions, LEADER with a block or a copy, QLEADER, QDIM, DIMREGEN, and
+the pick of a segment of a polyline.
+
+Since 2.6.139 (=probes/sunset/probe-dimension-text-places.lsp=, BricsCAD V26): the text of DIMANGULAR and DIMARC when it
+has little room, and the text of DIMJOGGED, as BricsCAD does. V25 and V27 gave the same in the cases of =-3=.
+
+- a text and its arrowheads fit when the text fits in the chord between the arrowheads;
+- the symbol of a length of arc is a half circle before the text when DIMARC made it, and an arc over the text when
+  AddDimArc did. The entities have equal groups, so a dimension that is drawn again looks at its old block for it;
+- the text place (11) of a jogged dimension is on its line, and the text is over it;
+- a DIMJOGGED placed inside the circle has its text at that place on every product (=probe-dimension-associations-5.lsp=).
+
+Since 2.6.193 the dimensions follow their objects:
+[[file:deferred-dimension-association-leftovers.issue][deferred-dimension-association-leftovers]]. The segments of a polyline
+that DIMLINEAR did not take in =-5= and =-6= were outside the view; BricsCAD takes them.
+
+Left, on every product:
+
+- DIMTEDIT to a place just past the end of a dimension.
+- LEADER with a tolerance for its annotation makes nothing here (the CADs open a dialog).
+- QDIM Edit and seTtings; QLEADER Settings (a dialog).
+- since 2.6.146 a dimension that is there reads the record of its style, not the system variables; so does one made by AddDim...
+  on AutoCAD, which gets no overrides there (=probe-dimension-commands-2.lsp=; its picture was not looked at).
+- -VIEW: the aspect of the window (4/3 assumed); the UCS that goes with an orthographic view.
+
+Left, on BricsCAD: after QDIM made its dimensions, the command of V27 stays open, and its Radius of a polyline
+also measures the straight segments; on V25 QDIM Radius and Diameter take no place, and upright dimensions
+go from the top down; the order of the points 13 and 14 in the block of a DIMCONTINUE; V25 has no REVERSE as in V26.
+
+Left, on AutoCAD:
+
+- since 2.6.163 the texts of DIMJOGGED, DIMANGULAR and DIMARC are at AutoCAD's places (=probe-dimension-text-places.lsp=, run there
+  on 2026-12-25). Of one angular dimension the group 16 differs.
+- its metric template has a dimension style Annotative too; TBLSEARCH of ISO-25 lists no group 278 there, and a style saved by
+  -DIMSTYLE no group 50 (=probe-dimension-style-records.lsp=).
+- the block of a LEADER had the scale 1000 where 1 was given (probably a conversion of units); it is 1 here.
+- DIMCONTINUE of an aligned dimension, without room: the text goes over the line with a leader.
+- the group 52 of an oblique dimension is listed as 0.0; the overrides are listed by their codes.
+- a LEADER without a text lists =(340 . <Entity name: 0>)=.
+- -DIMSTYLE Save over a style that is there, -VIEW Orthographic and the standard views (it waits for more).
+- =prin1= of a string with =\\U+2205= writes one backslash.
+- DIMRADIUS and DIMDIAMETER with their text inside the circle in an imperial drawing: the text is at the point less the landing
+  and half the text (9.19 for 10), here at the point; and a dimension whose text the user placed gets DIMUPT (288 = 1) among its
+  overrides (=probes/sunset/list-command-1.scr=).
+- =DIMCENTER= while =DIMCEN= is 0 hangs AutoCAD 2022: not to be probed again.
+
+The dimensioning mode of DIM and DIM1 is done in 2.6.176 (=probes/sunset/probe-dim-mode.lsp= and =-2.lsp=: AutoCAD 2022,
+BricsCAD V25 and V27). Not done: the objects and points that DIM itself takes since AutoCAD 2016, its options (Angular, Baseline,
+Layer ...) apart from the old words, and LEADER, which was not probed; a RETURN for the length of the leader of RADIUS. After the
+place of a radius =_CEN= is taken for the snap. Undo takes back the last dimension, not the last edit.
+
+Not made: TOLERANCE. MLEADER: [[file:../closed/deferred-multileader-leftovers.issue][deferred-multileader-leftovers]].
+- DIMJOGLINE and -DIMINSPECT are done in 2.6.205 (=cador/source/dimension-marks.lisp=, =probes/sunset/dimension-marks-1.scr= to
+  =-26.scr=, in the core console of AutoCAD 2022; =probe-dimension-marks.lsp= on BricsCAD). Not done: a factor of the height of the
+  jog in the overrides of one dimension, which stopped DIMJOGLINE there; the user's own shapes of the dialog DIMINSPECT. Not
+  measured: a jog between two lines of which one is under the text, that of a line that is cut by DIMBREAK, a text of several
+  lines with inspection data. BricsCAD V25 and V27 draw the same jogs and frames in dimensions that have the data, but
+  the lines in another order, and the upper line of the frame 0.08 higher.

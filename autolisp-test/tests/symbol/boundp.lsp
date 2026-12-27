@@ -10,10 +10,11 @@
   '(boundp 'bp-completely-undefined-symbol-xyz)
   nil)
 
-(deftest "boundp-of-nil-symbol-T"
+;; nil on AutoCAD 2022 and on BricsCAD V25 / V26 (error catalogue, case 214).
+(deftest "boundp-of-nil"
   '((operator . "BOUNDP") (area . "symbol") (profile . strict))
   '(boundp 'nil)
-  T)
+  nil)
 
 (deftest "boundp-of-T"
   '((operator . "BOUNDP") (area . "symbol") (profile . strict))
