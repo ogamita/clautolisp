@@ -1,0 +1,90 @@
+product "BricsCAD" "25.0 BricsCAD"
+FILLETEDGE is nil
+CHAMFEREDGE is nil
+OFFSETEDGE is nil
+SOLIDEDIT is "EDITSOLIDE"
+IMPRINT is "GRAVER"
+PRESSPULL is nil
+? FILLET an upper edge
+FILLET an upper edge => 1110 of 4 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7166c047-5a05-4449-9b45-3832cb785d67}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 995.7082 CENTROID (10.0 5.0206 2.4902) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? FILLET two edges
+FILLET two edges => 1110 of 5 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{642887ad-68e2-4e26-b893-d0aeabd1f640}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 995.7082 CENTROID (10.0 5.0206 2.4902) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? FILLET an upright edge
+FILLET an upright edge => 1110 of 4 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{79a84bce-de62-4d33-8538-3c5d0a9c947a}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 995.7086 CENTROID (9.9588 5.0196 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? FILLET a chain
+FILLET a chain => 11110 of 6 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{52ef2291-186a-4eee-8b18-c8fe53360b5d}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 995.7082 CENTROID (10.0 5.0206 2.4902) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? FILLET the rim of a cylinder
+FILLET the rim of a cylinder => 1110 of 4 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{aeb438d1-1702-4f94-9da3-4e56fa31ff7c}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 621.8666 CENTROID (0.0 0.0 3.9609) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+? CHAMFER an upper edge
+CHAMFER an upper edge => 111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b01d68e8-cb80-49e7-9e63-85a19052f776}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER the rim of a cylinder
+CHAMFER the rim of a cylinder => 111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a5d31c30-fa57-4c5b-bfbc-afeca019c943}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 628.2996 CENTROID (0.0001 0.0 4.0) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+? SOLIDEDIT extrude
+SOLIDEDIT extrude => 11111110 of 9 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{42e75880-036c-400e-a44b-7ebbd74591f6}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT extrude with a taper
+SOLIDEDIT extrude with a taper => 11111110 of 9 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{79ae672a-4a44-4d59-b38f-c163a3b4c565}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT move
+SOLIDEDIT move => 11111110 of 9 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{361b3781-3b8a-4239-9188-0e9ac0f090d3}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT offset
+SOLIDEDIT offset => 1111110 of 8 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f5ee2068-349d-4109-ad43-d7ec2c3f54c0}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT offset inwards
+SOLIDEDIT offset inwards => 1111110 of 8 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{97530722-c949-428e-954d-a3121d138c93}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT copy
+SOLIDEDIT copy => 11111110 of 9 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{11dcb068-726e-4858-85da-4f5881763794}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT taper
+SOLIDEDIT taper => 111111110 of 10 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6d24d82f-579b-471f-a9ee-5c728bbcfa7d}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT offset the side of a cylinder
+SOLIDEDIT offset the side of a cylinder => 1111110 of 8 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{aae17239-e9f4-402b-a20b-21789ea1b844}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 628.2996 CENTROID (0.0001 0.0 4.0) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+? SOLIDEDIT copy an edge
+SOLIDEDIT copy an edge => 11111110 of 9 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c05c1305-012e-4943-9836-6bf58eb86429}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT shell
+SOLIDEDIT shell => 11111110 of 8 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{694d695f-dd08-48af-9b50-5a5e0100eec2}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 568.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT shell outwards
+SOLIDEDIT shell outwards => 11111110 of 8 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{95cfa5e2-3fb1-4301-857c-387f6ef822fa}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 848.0 CENTROID (10.0 5.0 2.5) box (-1.0 -1.0 -1.0)(21.0 11.0 6.0)
+? SOLIDEDIT check
+SOLIDEDIT check => 111110 of 6 last prompt " 8 sommets"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{bb765620-6cdf-456b-80fc-31371c662e5a}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT separate
+SOLIDEDIT separate => 111110 of 6 last prompt " 8 sommets"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a0f07ead-fe07-47b7-8622-597dcf69d9a7}") (100 . "AcDb3dSolid"))
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9ccba61e-879e-4c42-bbfc-34dc7a6646c1}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  3DSOLID layer 0 VOLUME 125.0 CENTROID (32.5 2.5 2.5) box (30.0 0.0 0.0)(35.0 5.0 5.0)
+END

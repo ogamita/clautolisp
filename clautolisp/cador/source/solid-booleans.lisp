@@ -630,7 +630,10 @@ nothing is left, NIL when it cannot be told."
             ;; a check on what comes before
             ((loop for edge in uses always (evenp (count-if (lambda (other) (and (< (%vlen (%v- (%redge-at edge 1/2) (%redge-at other 1/2))) (* 100 +region-gap+))
                                                                                   (%place-on-redge other (%redge-at edge 1/3)))) uses)))
-             (let ((faces (%joined-everywhere (nreverse made)))) (and (%closed-faces-p faces) faces)))
+             (let ((faces (%joined-everywhere (nreverse made))))
+               ;; in the order of the sides they come from
+               (and (%closed-faces-p faces)
+                    (stable-sort faces #'< :key (lambda (face) (or (position-if (lambda (old) (%same-surface-p old face)) all) (length all)))))))
             (t nil)))))
 
 ;;; --- lumps and shells ---------------------------------------------------------------------------------------------
