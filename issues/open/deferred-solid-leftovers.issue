@@ -38,7 +38,12 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
 - BricsCAD V25 and V27 move a point given by =COMMAND= to =POLYSOLID=, =3DPOLY= and the like to a near end, middle or centre even while
   OSMODE is 0: in probes zoom to each case and keep the cases apart. The results of =solids-along-paths= and =-2= on them hold some
   such points; =-3= does not, but for "EXTRUDE a leaning one" on V25.
-- =LOFT=, =PRESSPULL=, =IMPRINT=.
+- =LOFT= is done in 2.6.245 for flat sides and for circles on one axis (=probes/sunset/probe-loft.lsp=: AutoCAD 2022, BricsCAD V25 and
+  V27, which make the same solids). Not done, and left as it is with a message: sections with different numbers of sides, a circle
+  with a polygon, circles beside each other, a smooth way through three sections or more, a point (AutoCAD's option POint, rounded
+  sides), LOFTNORMALS above 1 but for upright sides, the options Guides and Settings, a curved path, and =LOFTEDSURFACE= of open
+  outlines or of the mode SUrface.
+- =PRESSPULL=, =IMPRINT=.
 - =SolidType= and =Position= of solids made by a command, and the sizes that =LIST= shows of them, under the AutoCAD dialects:
   AutoCAD keeps them in history objects (=ACSH_BOX_CLASS= ..., group 350). The dialects give what AutoCAD gives for a solid of
   =AddBox=, which has none.

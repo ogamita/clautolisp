@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.244 / alfe 2.6.244 /
-read-autolisp 2.6.244). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.245 / alfe 2.6.245 /
+read-autolisp 2.6.245). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1826,6 +1826,12 @@ the file. Under the dialects of BricsCAD, DELEDATA deletes the extended data of 
 them from an object to others, and MOVEEDATA moves them. Page setups, made with PlotConfigurations.Add for example, were lost when
 the drawing was saved as DWG; they are kept now. VL-FILENAME-MKTEMP gives another name at each call: two calls in the same second,
 or two programs, got the same one.
+
+*2.6.245*: *LOFT.* LOFT makes a solid through closed outlines one after the other: through outlines with as many lines whose sides
+stay flat, wherever each begins and whichever way it goes, and through circles on one axis; more than two are joined straight when
+LOFTNORMALS is 0, or when they lie on one straight way. The option Path takes a line on that way. For other sections (a circle
+beside or above a rectangle, smooth sides, surfaces of open outlines) it says so and leaves them as they are. An entity given in a
+COMMAND call of its own is no longer taken for a command when its handle is the name of one, such as 3D.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
