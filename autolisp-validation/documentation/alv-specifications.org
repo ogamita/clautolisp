@@ -426,3 +426,21 @@ project authorization when the relevant policy profile is chosen.
 The analyzer must not infer exact notification/bit modes from vague
 aggregate descriptions, infer exclusive access from WHOHAS, or infer
 signature validation from absence of a SIGWARN warning.
+
+* Civil, geographic, terrain and point-cloud analysis (revision 0.22)
+
+Track measured points separately from derived/interpolated vertices,
+Civil Point group filters, alignment PI/PVI and station equations,
+corridor baseline/region/element identities, surface source provenance,
+TIN overlap precedence, breakline and boundary topology, cut/fill ordering,
+associativity and refresh obligations. Distinguish geometry from graphical
+labels and displayed unit rounding. Resolve CRS/datum, grid north and
+coordinate frames with verified target transformation evidence; a marker
+or map is not proof of georeferencing accuracy. Track cache identity,
+format/receiver version, scan coverage and visible/cropped subsets,
+required source channels, structured normal calculation, background
+classification completion, user acceptance of fitted geometry and
+raster/section/vector output independently. A generated model or visual
+fit is not proof of survey accuracy. Require known effective state and
+explicit project precision/scope for related findings, leave ambiguous
+contracts inconclusive. No exact prompt automata are inferred from prose.

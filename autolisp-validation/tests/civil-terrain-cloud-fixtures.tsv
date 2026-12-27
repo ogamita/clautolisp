@@ -1,0 +1,79 @@
+case-id	rule-suffix	kind	status	source	context	expect
+CAD-396-POSITIVE-EXAMPLE	CAD-396	positive	scenario	"(progn (try-area-measurement ss) (getvar ""AREA""))"	Verified attempted measurement failed and AREA still holds earlier unrelated result.	finding
+CAD-396-NEGATIVE-EXAMPLE	CAD-396	negative	scenario	"(if (measure-area-and-confirm ss) (getvar ""AREA""))"	Verified helper succeeds only when intended area updates current register.	no-finding
+CAD-396-UNKNOWN-EXAMPLE	CAD-396	unknown	scenario	"(progn (try-area-measurement ss) (getvar ""AREA""))"	Measurement outcome and register origin unknown.	inconclusive
+CAD-398-POSITIVE-EXAMPLE	CAD-398	positive	scenario	"(progn (setvar ""CVALLOWBREAKLINECROSSINGS"" 0) (setvar ""CVELEVATIONATBREAKLINECROSSINGS"" mode) (build-crossing-tin))"	Verified no automatic crossing points and consumer requires them; mode confirmed otherwise valid.	finding
+CAD-398-NEGATIVE-EXAMPLE	CAD-398	negative	scenario	"(progn (setvar ""CVALLOWBREAKLINECROSSINGS"" 1) (setvar ""CVELEVATIONATBREAKLINECROSSINGS"" mode) (build-crossing-tin))"	Verified supported mode and intersection handling under target contract.	no-finding
+CAD-398-UNKNOWN-EXAMPLE	CAD-398	unknown	scenario	(build-crossing-tin)	Effective crossing settings and input geometry unknown.	inconclusive
+CAD-401-POSITIVE-EXAMPLE	CAD-401	positive	scenario	"(progn (setvar ""CVARCTESSELLATIONSURFACE"" 0.1) (build-tin-from-arcs))"	Verified drawing units, required chord bound 0.01 and no independent finer approximation.	finding
+CAD-401-NEGATIVE-EXAMPLE	CAD-401	negative	scenario	"(progn (setvar ""CVARCTESSELLATIONSURFACE"" 0.005) (build-tin-from-arcs))"	Verified effective surface setting and required bound 0.01.	no-finding
+CAD-401-UNKNOWN-EXAMPLE	CAD-401	unknown	scenario	"(progn (setvar ""CVARCTESSELLATIONSURFACE"" tol) (build-tin-from-arcs))"	Effective value or project tolerance unknown.	inconclusive
+CAD-408-POSITIVE-EXAMPLE	CAD-408	positive	scenario	(parse-station-fixed-delimiter (civil-station-label a))	Verified configured delimiter differs from parser assumption and label has ambiguous reconstructed numeric value.	finding
+CAD-408-NEGATIVE-EXAMPLE	CAD-408	negative	scenario	(civil-station-numeric a)	Verified helper retrieves underlying numeric station under target contract.	no-finding
+CAD-408-UNKNOWN-EXAMPLE	CAD-408	unknown	scenario	(parse-station-fixed-delimiter (civil-station-label a))	Effective format or parser mapping unknown.	inconclusive
+CAD-412-POSITIVE-EXAMPLE	CAD-412	positive	scenario	"(polar p (+ (/ pi 2) (getvar ""NORTHDIRECTION"")) 10.0)"	Verified rotated UCS and consumer intends grid-north vector in WCS; angular convention independently verified.	finding
+CAD-412-NEGATIVE-EXAMPLE	CAD-412	negative	scenario	"(north-vector-from-wcs-and-transform p (getvar ""NORTHDIRECTION"") 10.0)"	Verified helper maps WCS north into required coordinate frame.	no-finding
+CAD-412-UNKNOWN-EXAMPLE	CAD-412	unknown	scenario	"(polar p (+ (/ pi 2) (getvar ""NORTHDIRECTION"")) 10.0)"	Current UCS or intended coordinate frame unknown.	inconclusive
+CAD-416-POSITIVE-EXAMPLE	CAD-416	positive	scenario	(* area-mm2 0.001)	Verified area-mm2 in mm squared, expected result in m squared.	finding
+CAD-416-NEGATIVE-EXAMPLE	CAD-416	negative	scenario	(* area-mm2 0.000001)	Verified length factor squared for area.	no-finding
+CAD-416-UNKNOWN-EXAMPLE	CAD-416	unknown	scenario	(* area factor)	Input and output dimensions or unit factor unknown.	inconclusive
+CMD-297-POSITIVE-EXAMPLE	CMD-297	positive	scenario	(import-civil-points csv-file format-ne)	Verified target format expects north/east while provided file columns east/north, helper uses documented import branch.	finding
+CMD-297-NEGATIVE-EXAMPLE	CMD-297	negative	scenario	(import-civil-points csv-file format-en)	Verified matching file layout and target format mapping.	no-finding
+CMD-297-UNKNOWN-EXAMPLE	CMD-297	unknown	scenario	(import-civil-points csv-file format)	File schema or format mapping unknown.	inconclusive
+CMD-303-POSITIVE-EXAMPLE	CMD-303	positive	scenario	(export-civil-dwg path T)	Verified helper selects Flatten Yes and output required to preserve actual terrain Z.	finding
+CMD-303-NEGATIVE-EXAMPLE	CMD-303	negative	scenario	(export-civil-dwg path nil)	Verified helper selects Flatten No and output Z validated.	no-finding
+CMD-303-UNKNOWN-EXAMPLE	CMD-303	unknown	scenario	(export-civil-dwg path flatten)	Flatten choice and consumer dimensional requirement unknown.	inconclusive
+CMD-310-POSITIVE-EXAMPLE	CMD-310	positive	scenario	(- station2 station1)	Verified both are displayed chainages spanning a station equation; consumer requires physical distance.	finding
+CMD-310-NEGATIVE-EXAMPLE	CMD-310	negative	scenario	(distance-between-alignment-stations a station1 station2)	Verified helper resolves station equation and segment identities.	no-finding
+CMD-310-UNKNOWN-EXAMPLE	CMD-310	unknown	scenario	(- station2 station1)	No evidence about station equations or station semantics.	inconclusive
+CMD-319-POSITIVE-EXAMPLE	CMD-319	positive	scenario	(progn (create-tin-from-file path) (edit-source-file path) (read-tin-elevations))	Verified source type not live-linked under effective target contract and consumer requires updated terrain.	finding
+CMD-319-NEGATIVE-EXAMPLE	CMD-319	negative	scenario	(progn (edit-source-file path) (rebuild-tin-from-file path) (read-tin-elevations))	Verified rebuild completed for new source revision.	no-finding
+CMD-319-UNKNOWN-EXAMPLE	CMD-319	unknown	scenario	(progn (edit-source-file path) (read-tin-elevations))	Actual association and updated state unknown.	inconclusive
+CMD-321-POSITIVE-EXAMPLE	CMD-321	positive	scenario	(record-as-survey-measurements (densify-tin tin))	Verified returned newly interpolated vertices tagged as measured points.	finding
+CMD-321-NEGATIVE-EXAMPLE	CMD-321	negative	scenario	(record-as-derived-points (densify-tin tin))	Verified original measurements retained separately from derived vertices.	no-finding
+CMD-321-UNKNOWN-EXAMPLE	CMD-321	unknown	scenario	(record-points (densify-tin tin))	Provenance of new vertices or downstream annotation unknown.	inconclusive
+CMD-327-POSITIVE-EXAMPLE	CMD-327	positive	scenario	(progn (merge-tin a b T) (query-tin b))	Verified helper chooses remove originals and b is deleted when merge completes.	finding
+CMD-327-NEGATIVE-EXAMPLE	CMD-327	negative	scenario	(progn (merge-tin a b nil) (query-tin b))	Verified keep originals and b still live.	no-finding
+CMD-327-UNKNOWN-EXAMPLE	CMD-327	unknown	scenario	(progn (merge-tin a b remove) (query-tin b))	Removal option or effect unknown.	inconclusive
+CMD-330-POSITIVE-EXAMPLE	CMD-330	positive	scenario	(create-volume-surface design existing boundary)	Verified required convention base=existing, comparison=design and helper passes supplied order.	finding
+CMD-330-NEGATIVE-EXAMPLE	CMD-330	negative	scenario	(create-volume-surface existing design boundary)	Verified correct order and target cut/fill sign convention.	no-finding
+CMD-330-UNKNOWN-EXAMPLE	CMD-330	unknown	scenario	(create-volume-surface a b boundary)	Surface roles or sign convention unknown.	inconclusive
+CMD-335-POSITIVE-EXAMPLE	CMD-335	positive	scenario	"(progn (command ""_GRADINGBALANCE"") (assume-original-elevation))"	Verified accepted balancing changes protected input elevation and consumer assumes it unchanged.	finding
+CMD-335-NEGATIVE-EXAMPLE	CMD-335	negative	scenario	(balance-verified-copy grading)	Verified authorized copy and original elevation preserved.	no-finding
+CMD-335-UNKNOWN-EXAMPLE	CMD-335	unknown	scenario	"(command ""_GRADINGBALANCE"")"	Selected grading and original-elevation requirement unknown.	inconclusive
+CMD-338-POSITIVE-EXAMPLE	CMD-338	positive	scenario	(geo-import path)	Verified source lacks location, target geolocated and helper dispatches GEOIMPORT.	finding
+CMD-338-NEGATIVE-EXAMPLE	CMD-338	negative	scenario	(progn (verify-source-and-target-geolocation path) (geo-import path))	Verified helper only executes when both locations valid.	no-finding
+CMD-338-UNKNOWN-EXAMPLE	CMD-338	unknown	scenario	(geo-import path)	Source geographic state unknown.	inconclusive
+CMD-343-POSITIVE-EXAMPLE	CMD-343	positive	scenario	"(command ""_GEOMARKLATLONG"" 95.0 2.0)"	Verified decimal-degree target prompt and geolocated document; latitude 95.	finding
+CMD-343-NEGATIVE-EXAMPLE	CMD-343	negative	scenario	"(command ""_GEOMARKLATLONG"" 48.0 2.0)"	Verified valid degrees and geolocated drawing.	no-finding
+CMD-343-UNKNOWN-EXAMPLE	CMD-343	unknown	scenario	"(command ""_GEOMARKLATLONG"" latitude longitude)"	Latitude range unknown.	inconclusive
+CMD-357-POSITIVE-EXAMPLE	CMD-357	positive	scenario	(progn (compress-cache cache) (deliver-to-v21 cache))	Verified target V21 requires uncompressed PNT and delivered cache contains PNZ only.	finding
+CMD-357-NEGATIVE-EXAMPLE	CMD-357	negative	scenario	(progn (decompress-cache cache) (deliver-to-v21 cache))	Verified PNT output and complete compatible delivery.	no-finding
+CMD-357-UNKNOWN-EXAMPLE	CMD-357	unknown	scenario	(deliver-cache cache recipient)	Recipient version or actual format unknown.	inconclusive
+CMD-359-POSITIVE-EXAMPLE	CMD-359	positive	scenario	(delete-cache-entry idx)	Verified command helper deletes cache entry with required live insertions.	finding
+CMD-359-NEGATIVE-EXAMPLE	CMD-359	negative	scenario	(detach-one-authorized-cloud cloud)	Verified only selected insertion detached, other uses preserved.	no-finding
+CMD-359-UNKNOWN-EXAMPLE	CMD-359	unknown	scenario	(delete-cache-entry idx)	Cache-to-insertion relationship unknown.	inconclusive
+CMD-365-POSITIVE-EXAMPLE	CMD-365	positive	scenario	"(command ""_-POINTCLOUDREFERENCE"" ""_Cache"" 2 p 2.0 30.0)"	Verified target trace expects rotation then scale; intended rotation 30 and scale 2.	finding
+CMD-365-NEGATIVE-EXAMPLE	CMD-365	negative	scenario	"(command ""_-POINTCLOUDREFERENCE"" ""_Cache"" 2 p 30.0 2.0)"	Verified same target prompt trace, correct values.	no-finding
+CMD-365-UNKNOWN-EXAMPLE	CMD-365	unknown	scenario	"(command ""_-POINTCLOUDREFERENCE"" ""_Cache"" 2 p a b)"	Trace or role of numeric operands unknown.	inconclusive
+CMD-367-POSITIVE-EXAMPLE	CMD-367	positive	scenario	(progn (start-cloud-classification cloud) (read-final-classes cloud))	Verified classifier background activity not complete when result consumed.	finding
+CMD-367-NEGATIVE-EXAMPLE	CMD-367	negative	scenario	(progn (start-cloud-classification cloud) (await-verified-completion cloud) (read-final-classes cloud))	Verified wait checks successful completion for cloud.	no-finding
+CMD-367-UNKNOWN-EXAMPLE	CMD-367	unknown	scenario	(read-final-classes cloud)	Classification status unknown.	inconclusive
+CMD-373-POSITIVE-EXAMPLE	CMD-373	positive	scenario	(export-cloud-visible cloud path)	Verified crop excludes required source points and consumer needs complete scan.	finding
+CMD-373-NEGATIVE-EXAMPLE	CMD-373	negative	scenario	(export-complete-verified-cloud cloud path)	Verified helper exports all required source data after coverage check.	no-finding
+CMD-373-UNKNOWN-EXAMPLE	CMD-373	unknown	scenario	(export-cloud-visible cloud path)	Visible fraction or required extent unknown.	inconclusive
+CMD-377-POSITIVE-EXAMPLE	CMD-377	positive	scenario	(fit-detected-rooms cloud)	Verified selected source lacks usable normals required by target fitting command.	finding
+CMD-377-NEGATIVE-EXAMPLE	CMD-377	negative	scenario	(progn (ensure-and-check-cloud-normals cloud) (fit-detected-rooms cloud))	Verified usable normals on compatible source before fit.	no-finding
+CMD-377-UNKNOWN-EXAMPLE	CMD-377	unknown	scenario	(fit-detected-rooms cloud)	Normal availability unknown.	inconclusive
+CMD-386-POSITIVE-EXAMPLE	CMD-386	positive	scenario	"(command ""_POINTCLOUDNORMALS"")"	Verified compatible selected HSPC cache outside approved write root and normals saved there.	finding
+CMD-386-NEGATIVE-EXAMPLE	CMD-386	negative	scenario	(compute-normals-in-authorized-copy cloud)	Verified actual HSPC write only to permitted copy.	no-finding
+CMD-386-UNKNOWN-EXAMPLE	CMD-386	unknown	scenario	"(command ""_POINTCLOUDNORMALS"")"	Cache identity and write policy unknown.	inconclusive
+CMD-395-POSITIVE-EXAMPLE	CMD-395	positive	scenario	"(progn (setvar ""PDMODE"" 0) (extract-cloud-corner) (finish-job))"	Verified successful corner command changes PDMODE to 35 and policy requires entry state after helper.	finding
+CMD-395-NEGATIVE-EXAMPLE	CMD-395	negative	scenario	"(progn (setq pd (getvar ""PDMODE"")) (extract-cloud-corner) (setvar ""PDMODE"" pd))"	Verified successful path restores initial PDMODE, all relevant exits covered by context.	no-finding
+CMD-395-UNKNOWN-EXAMPLE	CMD-395	unknown	scenario	(extract-cloud-corner)	Initial PDMODE or restoration policy unknown.	inconclusive
+CMD-397-POSITIVE-EXAMPLE	CMD-397	positive	scenario	(extract-cloud-section cloud)	Verified associated section exists but live section disabled.	finding
+CMD-397-NEGATIVE-EXAMPLE	CMD-397	negative	scenario	(progn (enable-and-check-live-section section) (extract-cloud-section cloud))	Verified correct section active and operation supported.	no-finding
+CMD-397-UNKNOWN-EXAMPLE	CMD-397	unknown	scenario	(extract-cloud-section cloud)	Live section state unknown.	inconclusive
+CMD-399-POSITIVE-EXAMPLE	CMD-399	positive	scenario	(run-command-with-pcnearest)	Verified helper invokes PCNEAREST within active command and expects persistent running snap changed.	finding
+CMD-399-NEGATIVE-EXAMPLE	CMD-399	negative	scenario	(toggle-and-check-running-pcnearest)	Verified helper invokes at idle prompt and checks 3DOSMODE.	no-finding
+CMD-399-UNKNOWN-EXAMPLE	CMD-399	unknown	scenario	(run-command-with-pcnearest)	Command phase or persistence intent unknown.	inconclusive

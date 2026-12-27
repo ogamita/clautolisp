@@ -1067,6 +1067,45 @@ SIGVALIDATE variant entries with inconsistent cross-dialect evidence.
 30 tooling tests and deterministic regeneration checks pass. No vendor
 runtime or analyzer executed.
 
+* Semantic review pass 16 (registry revision 0.22)
+
+Review 42 previously pending system variables and 97 command entries,
+and revisit 9 earlier decisions from the pinned 0.14.87 source. Add 140
+candidate predicates / 420 scenario definitions (CAD-396–421,
+CMD-297–410), for 1,274 rules and 3,822 scenarios. Add 78 supplemental
+conditional source-level examples for 26 predicates. No native command
+trace or actual analyzer execution is claimed.
+
+| Status | Overall | System variables | Commands |
+|--------+---------+------------------+----------|
+| Candidate | 1106 | 332 | 426 |
+| Mapped | 1992 | 822 | 502 |
+| No new rule | 14 | 0 | 0 |
+| Unresolved | 179 | 110 | 13 |
+| Pending | 1436 | 576 | 680 |
+
+1,264 of 1,840 system variables and 941 of 1,621 commands have
+individual decisions. Generated sysvar, binary and command-effect
+triples remain unchanged. No pending entry remains within the selected
+civil/alignment/corridor/terrain/geographic/map/point-cloud name families
+and associated unit and precision settings. This does not imply complete
+native semantic coverage. NURBS control-vertex commands were also reviewed
+and classified independently of civil settings.
+
+New unresolved decisions (27: 26 new, one revisited) include precision
+and delimiter bit-code labels, incomplete associativity/curve/elevation/
+unit-mode tables, CSMAP priority string encoding and property unit
+vocabulary/dimensions; GEOMAP provider divergence; missing synopsis/effect
+for POINTCLOUDPOINTSIZE_PLUS/MINUS; a referenced but absent
+-POINTCLOUDEXPORT entry; aggregate scale/rotation order differences;
+deprecated preprocessing commands still measured present in V25.2.
+Exact target modes, effects and prompt traces must be verified before
+enabling confirmed findings. Reuse CMD-262 for visual compliance and
+specialize same-cause ownership where relevant.
+
+31 tooling tests and deterministic regeneration checks pass. No vendor
+runtime or analyzer executed.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

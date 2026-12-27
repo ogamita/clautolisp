@@ -1,5 +1,5 @@
 ;; ALV registry root; data only. Rule volumes and profiles are canonical.
-(:alv-registry :schema 1 :revision "0.21"
+(:alv-registry :schema 1 :revision "0.22"
  :default-profiles ("correctness")
  :command-alternatives "command-alternatives.sexp"
  :volumes ("language.sexp" "cad.sexp" "project.sexp")
@@ -178,4 +178,9 @@
   (:generic "ALV-CAD-001" :specific ("ALV-CAD-377") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical evidenced cause only; preserve independent restoration, localization and protocol defects.")
   (:generic "ALV-CMD-001" :specific ("ALV-CAD-385") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical evidenced cause only; preserve independent restoration, localization and protocol defects.")
   (:generic "ALV-CMD-008" :specific ("ALV-CAD-388") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical evidenced cause only; preserve independent restoration, localization and protocol defects.")
+  (:generic "ALV-CAD-363" :specific ("ALV-CMD-373") :relation :more-specific :when :same-cause :description "Specific predicate owns identical evidenced cause only; preserve independent geometry, lifetime, or policy findings.")
+  (:generic "ALV-CAD-001" :specific ("ALV-CMD-395") :relation :more-specific :when :same-cause :description "Specific predicate owns identical evidenced cause only; preserve independent geometry, lifetime, or policy findings.")
+  (:generic "ALV-CMD-007" :specific ("ALV-CMD-301" "ALV-CMD-333" "ALV-CMD-382" "ALV-CMD-406") :relation :more-specific :when :same-cause :description "Specific predicate owns identical evidenced cause only; preserve independent geometry, lifetime, or policy findings.")
+  (:generic "ALV-CMD-008" :specific ("ALV-CMD-311" "ALV-CMD-365" "ALV-CMD-409") :relation :more-specific :when :same-cause :description "Specific predicate owns identical evidenced cause only; preserve independent geometry, lifetime, or policy findings.")
+  (:generic "ALV-CAD-407" :specific ("ALV-CMD-401") :relation :more-specific :when :same-cause :description "Specific predicate owns identical evidenced cause only; preserve independent geometry, lifetime, or policy findings.")
  ))

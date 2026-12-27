@@ -210,3 +210,18 @@ standards checks, local versus published revisions and UI visibility.
 A report, UI change or command completion alone is not proof of the
 required downstream effect. Target-qualified trace and intent facts
 are prerequisites; unknown cases remain inconclusive.
+
+* Civil, geographic, TIN and point-cloud commands (revision 0.22)
+
+CMD-297–410 covers point file formats and group filters; Civil 3D import
+and flattening/native export; alignment, station, corridor, grading and
+TIN construction/editing/extraction; geographic import/marker/map/WMS
+preconditions; cache portability, source format and prompt order,
+read/write/deletion scope, background classification, cropping and
+visible-only export, floor/room classification and fitting, normals,
+section projection, extracted geometry and transient/persistent snaps.
+NURBS CVADD/CVREMOVE/CVSHOW/CVHIDE are control-vertex commands rather
+than civil features. Distinguish report/preview, acceptance, produced
+artifact and resulting persistent state. Conditional evidence only;
+never treat GETCNAME name presence as proof of effect. CMD-262 is reused
+for visual deviation analysis mistaken for quantitative compliance.

@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.21. The registry and documentation tooling exist; the ALV
+Revision 0.22. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.21).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.22).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -300,3 +300,15 @@ command aliases from native dispatch. Infer only verified target, host,
 path and declared intent/policy facts; unresolved option values are not
 invented. =tests/document-ui-fixtures.tsv= includes 45 conditional source
 examples. No analyzer or vendor runtime executed.
+
+* Revision 0.22 — civil, geographic, TIN and point clouds
+
+140 candidates (CAD-396–421, CMD-297–410; 1,274 total, 3,822 scenarios).
+Represent actual and displayed units separately (length, area, volume,
+grade, station and angular formats), coordinate frames, CRS/datum and
+transform provenance, terrain and point-cloud source versus derived
+geometry, and civil topology, association and edit lifecycle. Require
+project tolerances and scope for policy-dependent predicates; no default
+survey accuracy or inferred legal masks. The 78 conditional source-level
+examples in =tests/civil-terrain-cloud-fixtures.tsv= assume explicitly
+verified target traces and context. They are not vendor runtime tests.
