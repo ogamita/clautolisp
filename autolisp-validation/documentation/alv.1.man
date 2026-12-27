@@ -16,8 +16,9 @@ Identical findings appear once. UTF-8 errors include a zero-based byte offset.
 Use \-\-help to print usage.
 The calls-preview profile also checks direct calls to fixed-arity DEFUN
 definitions and selected strict dialect builtins. ALV-CALL-002 identifies
-a wrong argument count. The checker follows straight-line calls from
-top-level forms in file order. Dynamic shadowing can hide a global signature.
+a wrong argument count. The checker follows calls from top-level forms in file order.
+It checks possible IF and COND branches and retains a fixed arity
+after a branch when all paths agree. Dynamic shadowing can hide a global signature.
 .SH ENVIRONMENT
 The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
 then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.

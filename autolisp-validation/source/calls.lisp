@@ -6,15 +6,99 @@
   '(("1+" . 1) ("1-" . 1) ("ABS" . 1) ("ATOM" . 1)
     ("CAR" . 1) ("CDR" . 1) ("CONS" . 2) ("LENGTH" . 1)
     ("NULL" . 1) ("REVERSE" . 1) ("SQRT" . 1)
+    ("NOT" . 1) ("EQ" . 2) ("ZEROP" . 1) ("MINUSP" . 1)
+    ("NUMBERP" . 1) ("LISTP" . 1)
+    ("=" . :one-or-more) ("/=" . :one-or-more) ("<" . :one-or-more)
+    ("<=" . :one-or-more) (">" . :one-or-more) (">=" . :one-or-more)
     ("LIST" . :variadic) ("STRLEN" . :variadic)))
+
+(defstruct common-signature arity)
 
 (defun call-arity (target)
   (typecase target
     (definition (definition-arity target))
+    (common-signature (common-signature-arity target))
     (string (cdr (assoc target *strict-call-signatures* :test #'string=)))))
 
+;; :UNKNOWN is distinct from the known AutoLISP NIL. Other values are
+;; inert reader objects, callable descriptions, or :NON-NIL for truth only.
+(defun cell-result (cell)
+  (if (and cell (abstract-cell-value-known-p cell))
+      (abstract-cell-value cell)
+      :unknown))
+
+(defun store-result (cell result)
+  (write-abstract-cell-value cell result :known-p (not (eq result :unknown)))
+  result)
+
+(defun literal-result (object)
+  (if (or (named-p object "NIL")
+          (and (proper-form-p object) (null (form-items object))))
+      nil
+      object))
+
+(defun join-result (left right)
+  (cond ((eq left right) left)
+        ((or (eq left :unknown) (eq right :unknown) (null left) (null right)) :unknown)
+        (t :non-nil)))
+
+(defun builtin-result (name arguments)
+  (if (member name '("NULL" "NOT") :test #'string=)
+      (case (first arguments)
+        (:unknown :unknown)
+        ((nil) :non-nil)
+        (otherwise nil))
+      :unknown))
+
+;; Namespace writes replace cells. Frame writes mutate shared cells, so
+;; restore their contents in place to preserve caller/callee aliases.
+(defstruct branch-state namespace locals result)
+
+(defun save-branch (namespace frames result)
+  (let ((globals (make-hash-table :test 'equal))
+        (locals nil))
+    (maphash (lambda (name cell) (setf (gethash name globals) cell)) namespace)
+    (dolist (frame frames)
+      (loop for cell being the hash-values of (invocation-frame-cells frame)
+            do (push (cons cell (cell-result cell)) locals)))
+    (make-branch-state :namespace globals :locals locals :result result)))
+
+(defun restore-branch (state)
+  (loop for (cell . value) in (branch-state-locals state)
+        do (store-result cell value))
+  (branch-state-namespace state))
+
+(defun merge-branch (state namespace frames result)
+  ;; Destructively intersect an accumulated set of exits with one more.
+  (unless state
+    (return-from merge-branch (save-branch namespace frames result)))
+  (let ((globals (branch-state-namespace state)))
+    (maphash
+     (lambda (name old)
+       (let ((new (gethash name namespace)))
+         (unless (eq old new)
+           (let* ((left (cell-result old)) (right (cell-result new))
+                  (arity (call-arity left)))
+             (cond
+               ((null new) (remhash name globals))
+               ((eq left right) nil)
+               ((and (integerp arity) (eql arity (call-arity right)))
+                ;; The signature survives, but neither body is unique.
+                (setf (gethash name globals)
+                      (make-abstract-cell :value (make-common-signature :arity arity)
+                                          :value-known-p t)))
+               (t
+                (let ((cell (make-abstract-cell)))
+                  (store-result cell (join-result left right))
+                  (setf (gethash name globals) cell))))))))
+     globals))
+  (loop for entry in (branch-state-locals state)
+        do (setf (cdr entry) (join-result (cdr entry) (cell-result (car entry)))))
+  (setf (branch-state-result state) (join-result (branch-state-result state) result))
+  state)
+
 (defun resolve-calls (analysis)
-  ;; Follow only straight-line invocations rooted in the supplied files.
+  ;; Follow invocations rooted in the supplied files.
   ;; A declaration can correspond to many cells, one per invocation.
   (let ((namespace (make-hash-table :test 'equal))
         (objects (analysis-indexed-objects analysis))
@@ -25,7 +109,13 @@
             do (setf (gethash name namespace)
                      (make-abstract-cell :value name :value-known-p t))))
     (labels
-        ((lookup (object frames caller)
+        ((invalidate (frames)
+           (clrhash namespace)
+           (dolist (frame frames)
+             (loop for cell being the hash-values of (invocation-frame-cells frame)
+                   do (store-result cell :unknown)))
+           :unknown)
+         (lookup (object frames caller)
            (let ((occurrence (gethash object objects)))
              (when occurrence
                (multiple-value-bind (cell origin)
@@ -36,48 +126,95 @@
                    (push use (analysis-resolutions analysis))
                    use)))))
          (sequence-of (forms frames caller)
-           (dolist (form forms) (visit form frames caller)))
+           (let ((result nil))
+             (dolist (form forms result)
+               (setf result (visit form frames caller)))))
          (direct-call (form head args frames caller)
            (let* ((use (lookup head frames caller))
                   (cell (resolution-cell use))
                   (target (and cell (eq :namespace (resolution-origin use))
                                (abstract-cell-value cell)))
                   (arity (call-arity target)))
-             (setf (resolution-target use) target)
+             (when arity (setf (resolution-target use) target))
              (cond
                ;; Unknown operators may consume unevaluated operands and
                ;; change any global, including previously known functions.
-               ((null arity) (clrhash namespace))
-               ((and (integerp arity) (/= arity (length args)))
+               ((null arity) (invalidate frames))
+               ((or (and (integerp arity) (/= arity (length args)))
+                    (and (eq arity :one-or-more) (null args)))
                 (add-finding analysis "ALV-CALL-002"
-                             (format nil "~A expects ~D argument~:P, got ~D"
-                                     (name-of head) arity (length args))
+                             (if (eq arity :one-or-more)
+                                 (format nil "~A expects at least 1 argument, got 0" (name-of head))
+                                 (format nil "~A expects ~D argument~:P, got ~D"
+                                         (name-of head) arity (length args)))
                              :span (object-span form))
-                (when (some #'proper-form-p args) (clrhash namespace)))
+                (when (some #'proper-form-p args) (invalidate frames))
+                :unknown)
                (t
-                (sequence-of args frames caller)
-                (when (and (typep target 'definition)
-                           (eq cell (gethash (name-of head) namespace)))
-                  (if (or (find target frames :key #'invocation-frame-definition)
-                          (>= (length frames) 64))
-                      (clrhash namespace)
-                      (sequence-of (definition-body target)
-                                   (cons (make-frame-for-definition target) frames)
-                                   use)))))))
+                (let ((values (loop for arg in args collect (visit arg frames caller))))
+                  (cond
+                    ((stringp target) (builtin-result target values))
+                    ((or (typep target 'common-signature)
+                         (not (eq cell (gethash (name-of head) namespace)))
+                         (find target frames :key #'invocation-frame-definition)
+                         (>= (length frames) 64))
+                     (invalidate frames))
+                    (t
+                     (let ((frame (make-frame-for-definition target)))
+                       (loop for binding in (definition-bindings target)
+                             for value in values
+                             do (store-result (gethash (binding-name binding)
+                                                       (invocation-frame-cells frame))
+                                              value))
+                       (sequence-of (definition-body target) (cons frame frames) use)))))))))
          (assign (symbol value frames caller)
-           (visit value frames caller)
-           (let ((use (lookup symbol frames caller)))
+           (let ((result (visit value frames caller))
+                 (use (lookup symbol frames caller)))
              (cond
-               ((null use) (clrhash namespace))
+               ((null use) (invalidate frames))
                ((eq :frame (resolution-origin use))
-                (write-abstract-cell-value (resolution-cell use) nil
-                                           :known-p (named-p value "NIL")))
+                (store-result (resolution-cell use) result))
                (t
-                ;; A new reaching write invalidates any prior callable.
-                (let ((cell (make-abstract-cell :value-known-p (named-p value "NIL"))))
+                ;; SETQ does not prove dispatch through a function value.
+                (let ((cell (make-abstract-cell)))
                   (setf (gethash (name-of symbol) namespace) cell
                         (resolution-cell use) cell
-                        (resolution-origin use) :namespace))))))
+                        (resolution-origin use) :namespace)
+                  (store-result cell (if (call-arity result) :unknown result))
+                  result)))))
+         (conditional (clauses fallback frames caller)
+           ;; IF supplies one clause and an optional fallback. COND
+           ;; continues on the false path only, including test effects.
+           (let ((exits nil))
+             (dolist (clause clauses)
+               (unless clause
+                 (return-from conditional (invalidate frames)))
+               (let ((test (visit (first clause) frames caller)))
+                 (when test
+                   (let* ((pending (when (eq test :unknown)
+                                     (save-branch namespace frames nil)))
+                          ;; A bare dynamic variable is non-NIL on entry
+                          ;; to its arm and NIL on the fall-through path.
+                          (name (and pending (name-of (first clause))))
+                          (cell (and name (resolve-dynamic-cell name frames namespace))))
+                     (when cell (store-result cell :non-nil))
+                     (let ((result (cond ((rest clause)
+                                          (sequence-of (rest clause) frames caller))
+                                         (pending :non-nil)
+                                         (t test))))
+                       (when (and (null pending) (null exits))
+                         (return-from conditional result))
+                       (setf exits (merge-branch exits namespace frames result)))
+                     (unless pending
+                       (setf namespace (restore-branch exits))
+                       (return-from conditional (branch-state-result exits)))
+                     (setf namespace (restore-branch pending))
+                     (when cell (store-result cell nil))))))
+             (let ((result (sequence-of fallback frames caller)))
+               (unless exits (return-from conditional result))
+               (merge-branch exits namespace frames result)
+               (setf namespace (restore-branch exits))
+               (branch-state-result exits))))
          (visit (form frames caller)
            (when (minusp (decf remaining))
              (setf (analysis-incomplete-p analysis) t)
@@ -85,27 +222,43 @@
                           :span (object-span form))
              (return-from resolve-calls nil))
            (cond
-             ((name-of form) (lookup form frames caller))
+             ((or (named-p form "T") (named-p form "NIL")) (literal-result form))
+             ((name-of form)
+              (let ((use (lookup form frames caller)))
+                (cell-result (and use (resolution-cell use)))))
+             ((typep form 'clautolisp.autolisp-reader:quote-object)
+              (literal-result (clautolisp.autolisp-reader:quote-object-object form)))
              ((proper-form-p form)
               (let* ((items (form-items form)) (head (first items)) (args (rest items))
                      (definition (gethash form objects)))
                 (cond
                   ((null items) nil)
-                  ((null (name-of head)) (clrhash namespace))
+                  ((null (name-of head)) (invalidate frames))
                   ((gethash head objects) (direct-call form head args frames caller))
                   ;; A caller may also shadow a presumed core operator.
                   ((or (gethash (name-of head) namespace)
                        (resolve-dynamic-cell (name-of head) frames namespace))
-                   (clrhash namespace))
-                  ((named-p head "QUOTE") nil)
+                   (invalidate frames))
+                  ((named-p head "QUOTE") (literal-result (first args)))
+                  ((named-p head "IF")
+                   (conditional (list (list (first args) (second args))) (cddr args)
+                                frames caller))
+                  ((named-p head "COND")
+                   (conditional (loop for clause in args
+                                      collect (and (proper-form-p clause) (form-items clause)))
+                                nil frames caller))
                   ((named-p head "PROGN") (sequence-of args frames caller))
                   ((named-p head "SETQ")
                    (loop for (symbol value) on args by #'cddr
-                         do (assign symbol value frames caller)))
+                         for result = (assign symbol value frames caller)
+                         finally (return result)))
                   ((and definition (null frames) (eq :defun (definition-kind definition)))
                    (setf (gethash (definition-name definition) namespace)
-                         (make-abstract-cell :value definition :value-known-p t)))
-                  (t (clrhash namespace))))))))
+                         (make-abstract-cell :value definition :value-known-p t))
+                   :unknown)
+                  (t (invalidate frames)))))
+             ((typep form 'clautolisp.autolisp-reader:cons-object) (invalidate frames))
+             (t form))))
       (unless (or (analysis-incomplete-p analysis) (analysis-diagnostics analysis))
         (dolist (forms (reverse (analysis-unit-forms analysis)))
           (sequence-of forms nil nil))))

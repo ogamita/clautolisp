@@ -101,7 +101,53 @@
          (index (analyze-files paths)))
     (check (null (analysis-resolutions index)) "definitions alone do not invoke their bodies")))
 
+(defun test-branch-calls ()
+  (flet ((findings (source)
+           (mapcar #'finding-id (analysis-diagnostics (analyze-string source)))))
+    (dolist (text '("(if flag (sqrt) (sqrt 1))"
+                    "(if nil (car) (cons 1))"
+                    "(defun f (x) x) (if (> x 0) (f) (f 1))"
+                    "(if (not nil) (car) (sqrt))"
+                    "(if flag (setq x 0) (setq x 1)) (if x (car) (sqrt))"
+                    "(if flag (setq other 1)) (sqrt)"
+                    "(if flag (defun f (x) x) (defun f (y / tmp) y)) (f)"
+                    "(cond (nil (sqrt)) (flag (car)) (t (cons 1 nil)))"
+                    "(cond ((setq x nil) (car)) (t (setq y 1) (sqrt)))"
+                    "(cond (flag (defun f (x) x)) (t (defun f (y) y))) (f)"
+                    "(defun h () (if x (sqrt) (car))) (defun g (/ x) (h)) (g)"
+                    "(defun g (/ x) (if flag (setq x 1)) (if x (car))) (g)"
+                    "(defun g (/ x) (cond (flag (setq x 1)) (t (if x (sqrt)))) (car)) (g)"))
+      (check (equal (findings text) '("ALV-CALL-002")) text))
+    (dolist (text '("(if nil (sqrt)) (if 0 1 (car))"
+                    "(cond (nil (car)) (t) ((sqrt) (cons)))"
+                    "(if (null nil) 1 (sqrt))"
+                    "(if (cond (flag 0) (t 1)) 1 (car))"
+                    "(if (cond (flag) (t 1)) 1 (car))"
+                    "(defun g (x) (if x (if (not x) (car)) (if x (sqrt)))) (g flag)"
+                    "(defun g (x) (cond (x 1) (x (car)))) (g flag)"
+                    "(if (quote nil) (car)) (if '() (sqrt))"
+                    "(defun g (/ x) (if (not x) 1 (car))) (g)"
+                    "(if flag (defun f (x) x) (defun f () 1)) (f 1 2)"
+                    "(cond (flag (defun f (x) x))) (f)"
+                    "(defun f (x) x) (cond (flag (setq f nil))) (f)"
+                    "(defun h () (if x (sqrt))) (defun g (/ x) (h)) (g)"
+                    "(defun h () (cond (x (sqrt)))) (defun g (x) (h)) (g nil)"
+                    "(defun g (/ x) (if flag (setq x nil) (setq x nil)) (if x (car))) (g)"
+                    "(defun g (/ sqrt) (if flag (sqrt) (cond (t (sqrt))))) (g)"
+                    "(defun g (/ x) (if flag (setq x 1) (if x (car)))) (g)"
+                    "(if flag (unknown) 1) (sqrt)"))
+      (check (null (findings text)) text)))
+  (let* ((index (analyze-string
+                 "(defun h () (cond (flag (setq x nil)) (t x))) (defun g (/ x) (h) x) (g)"))
+         (cells (loop for use in (analysis-resolutions index)
+                      when (string= "X" (occurrence-name (resolution-occurrence use)))
+                        collect (resolution-cell use))))
+    (check (and (= 3 (length cells)) (first cells)
+                (every (lambda (cell) (eq cell (first cells))) cells))
+           "both branch paths and the caller retain the same dynamic cell")))
+
 (defun run-tests ()
+  (test-branch-calls)
   (test-direct-calls)
   (test-report-order)
   (test-source-decoding)

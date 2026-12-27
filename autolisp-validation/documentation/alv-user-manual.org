@@ -33,9 +33,20 @@ following call requires one argument. The slash local takes no argument.
 (double)
 #+end_src
 
-The checker follows straight-line calls from top-level forms. A caller
+The checker follows calls from top-level forms through =IF= and =COND=.
+It skips branches ruled out by known values. With an unknown test it
+checks each possible arm. After a branch, a call can still be checked
+when all paths supply the same fixed arity. For example, both definitions
+below require one argument, so the final call reports =ALV-CALL-002=.
+
+#+begin_src lisp
+(if flag (defun f (x) x) (defun f (y / tmp) y))
+(f)
+#+end_src
+
+A caller
 parameter or local can mask a global function even when its value is NIL.
-Calls through such bindings, unresolved operators, conditional paths
+Calls through such bindings, unresolved operators, conflicting signatures
 and rest signatures receive no arity verdict. The strict dialect also
 checks selected builtins such as SQRT and CONS. A clean preview means
 no error was detected in the covered subset. Arity errors return 1.

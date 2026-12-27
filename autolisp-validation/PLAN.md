@@ -66,7 +66,8 @@ See [initial implementation](documentation/alv-phase-1-implementation.org).
 - [x] Implement single Lisp-1 logical name index, parameter/slash-local declarations, read/write/definition/call/designator occurrences, unresolved dynamic/global references, and a separate abstract invocation-frame lookup primitive.
 - [x] Separate NIL value semantics from internal binding provenance; preserve NIL shadowing, model BOUNDP result without assuming symbol existence, and require explicit policy for undeclared-read findings.
 - [x] Resolve dynamic reads, writes and direct calls on straight-line invocation chains. Check fixed DEFUN signatures and selected strict builtins with ALV-CALL-002.
-- [ ] Extend coverage to branching, recursion summaries, declarative globals, target-specific dispatch, rest parameters and further verified builtin contracts. Verify all enabled rules.
+- [x] Follow IF and ordered COND paths, restore dynamic cells between alternatives and join known values and common direct-call arities.
+- [ ] Extend coverage to loops, recursion summaries, declarative globals, target-specific dispatch, rest parameters and further verified builtin contracts. Verify all enabled rules.
 - [ ] Integrate versioned rule registry, config validation, full Unix and JUnit XML reports, other structured reports, and coverage-aware exit status. Preview exit status is documented; full profile cannot report success.
 
 ## Phase 2 — project-aware analysis

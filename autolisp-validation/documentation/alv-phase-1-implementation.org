@@ -52,7 +52,7 @@ ALV-BIND-001 is opt-in and requires an explicit declaration obligation;
 actual NIL incompatibility belongs to a verified consumer contract.
 See [[https://help.autodesk.com/view/OARX/2026/ENU/?guid=GUID-F8491426-8505-4390-825F-CACE15EBB48F][Autodesk BOUNDP]] and [[file:../../issues/open/spec-nil-boundp-value-vs-symbol-existence.issue][specification inconsistency ticket]].
 This primitive is suitable for later CFG/abstract-state analysis; it
-does not execute function forms, prove a call graph, or model state joins.
+provides the storage identities used at branch joins.
 
 The target-specific distinction in AutoLISP Spec chapter 3 FUNCTION
 (especially direct calls through formal parameters) remains important:
@@ -73,13 +73,32 @@ A caller parameter or slash local takes precedence over a global. SETQ
 through a free name updates the nearest frame cell, including NIL writes.
 
 The strict profile seeds fixed signatures for 1+, 1-, ABS, ATOM, CAR,
-CDR, CONS, LENGTH, NULL, REVERSE and SQRT from the corresponding AutoLISP
-Spec 0.14.87 entries. LIST and STRLEN permit zero or more arguments.
+CDR, CONS, LENGTH, NULL, REVERSE, SQRT, NOT, EQ, ZEROP, MINUSP, NUMBERP
+and LISTP from the corresponding AutoLISP Spec 0.14.87 entries. LIST
+and STRLEN permit zero or more arguments. The six numeric and string
+comparison operators require at least one argument.
 Other dialects use source definitions only. A new global write replaces
 the reaching signature. Unresolved calls, unsupported control flow and
 recursive edges discard namespace facts. The traversal stops expanding
 at 64 frames and marks the analysis incomplete after 100000 visits.
 This pass assumes ordinary unmodified core syntax and a fresh namespace.
+
+** IF and COND
+
+Tests can use literal truth, propagated arguments, variable reads,
+SETQ results, known function results and strict NULL or NOT. Numeric
+zero is true. Other predicate results remain unknown. Unknown tests
+split the state after test effects. A bare dynamic variable is refined
+in each arm. COND passes only the failed-test state to later clauses.
+A successful test-only clause returns the test value.
+
+Namespace writes replace cells. Alternatives snapshot the namespace
+and restore frame contents in place to preserve dynamic aliases.
+Joins retain common values or known non-NIL truth. Different definitions
+with equal fixed arity yield a signature without a unique body. Entering
+such a call discards uncertain effects. Unsupported operators and
+recursive edges also invalidate mutable frame values. This analysis
+does not solve arbitrary predicate correlations or loop fixed points.
 
 * Preview scope
 

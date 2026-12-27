@@ -25,6 +25,13 @@ parameters before the slash. Preserve each invocation context separately
 when resolving a free reference. The default correctness profile includes
 these checks and keeps its incomplete coverage status.
 
+For IF and COND, evaluate test effects in source order. A known NIL
+test falls through, and a known non-NIL test selects the arm. For an
+unknown test, analyze both continuations with independent state. Include
+the implicit NIL path when no arm need succeed. Only a fixed arity
+shared by every incoming path justifies an arity error after the join.
+A shared arity alone does not identify a unique body to follow.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
