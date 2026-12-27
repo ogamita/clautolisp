@@ -5119,8 +5119,17 @@ open, so the block is still a dynamic block after a save/open round-trip,
 and an inserted ~*U~ representation keeps its =EffectiveName=. This is
 clautolisp's own round-trip; clautolisp does not write AutoCAD's native
 dynamic-block form, so another product does not read it back as a dynamic
-block. The graphical authoring surface and parameter grips are not yet
-implemented.
+block.
+
+A dynamic-block reference exposes a /parameter grip/ for each point
+parameter, at the parameter's current value. The command ~CLAL-DYNGRIP~
+drags the grip nearest the pick to a destination --
+~(command "CLAL-DYNGRIP" (entsel) (getpoint))~ -- which sets that
+parameter's value and re-instantiates the reference, so its moved geometry
+follows. A non-dynamic reference, or one with no point-parameter grip, is a
+no-op. Only /point/ parameters carry a grip for now; linear, rotation,
+polar, flip, visibility and lookup grips, and the graphical authoring
+surface, are not yet implemented.
 
 The full normative entries for these functions live in
 ~autolisp-spec~ §16 *clautolisp Extensions*; this section is a

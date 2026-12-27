@@ -106,6 +106,16 @@ the pick; this query is the matching read side (cador's entity-grip-points)."
          (entity (clautolisp.cador:cador-last-pick host)))
     (when entity (clautolisp.cador:entity-grip-points entity))))
 
+(defun cadgui-dynamic-grip-points ()
+  "The dynamic-block parameter grips of the current GUI selection, as a list of
+(PARAM-NAME X Y) in world coordinates -- one per point parameter of a dynamic-block
+reference -- for the shell to draw the parameter-grip handles, or NIL. The matching write
+side is the CLAL-DYNGRIP command, which the shell drives as
+(command \"CLAL-DYNGRIP\" (entsel) (getpoint)) to drag the grip nearest the pick."
+  (let* ((host (cadgui-session-host (cadgui-session-or-start)))
+         (entity (clautolisp.cador:cador-last-pick host)))
+    (when entity (clautolisp.cador:cador-dynamic-parameter-grips host entity))))
+
 ;;; --- draw preview / rubber-band (cadgui-interactive-ux-pass1 B1) -------
 ;;; While a draw command reads its next point (a getpoint is blocked on the
 ;;; canvas), the command publishes the PENDING element to the AutoLISP global

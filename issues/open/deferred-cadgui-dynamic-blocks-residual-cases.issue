@@ -25,8 +25,22 @@ were deferred there and are gathered here so the parent could close.
   grip property, so it has no headless model; deferred until the insertion / GUI
   surface exists.
 
-- *Parameter grips.* Grips that edit a parameter's value interactively (and so
-  re-instantiate the =*U= representation). This is cadgui / Action-Layer work.
+- *Parameter grips.* DONE for POINT parameters (clautolisp 2.7.22): a dynamic-block
+  reference exposes one grip per point parameter at the parameter's current value
+  (cador-dynamic-parameter-grips), and the CLAL-DYNGRIP command (%drag-dynamic-grip) drags
+  the grip nearest the pick to a destination -- it sets that parameter's value and
+  re-instantiates the reference (%instantiate-dynamic-block), swapping the insert's block to
+  the new =*U= representation, so the moved geometry follows. The GUI read side is
+  cadgui-dynamic-grip-points (cadgui protocol.lisp). Tests:
+  a-point-parameter-grip-re-instantiates-the-reference-on-drag and
+  clal-dyngrip-on-a-non-dynamic-reference-is-a-no-op (cador), and
+  cadgui-dynamic-grip-points-reports-a-selected-dynamic-reference-grip (cadgui).
+  STILL DEFERRED: grips for LINEAR / rotation / polar / flip / visibility / lookup
+  parameters. These need grip-anchor data the descriptor does not carry yet (a point
+  parameter's grip IS its value point, so it needs none; a linear grip sits at an anchor
+  plus direction*distance, a rotation grip at a radius-and-angle handle, etc.), plus the
+  drag-to-value inverse per parameter type. The re-instantiate-and-swap machinery is in
+  place and reused once the grip anchor and inverse exist for a type.
 
 - *Persistence.* DONE for clautolisp's own round-trip (clautolisp 2.7.21): the
   descriptor is flushed into the block's BLOCK_RECORD extension dictionary as an

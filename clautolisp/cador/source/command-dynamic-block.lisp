@@ -671,3 +671,108 @@ extension dictionaries (called at open with DRAWING active)."
     (dolist (name names)
       (let ((descriptor (%load-one-dynamic-block host name)))
         (when descriptor (setf (gethash name table) descriptor))))))
+
+;;;; Parameter grips (deferred-cadgui-dynamic-blocks-residual-cases). A dynamic-block
+;;;; reference exposes one grip per POINT parameter, at the parameter's current value in
+;;;; the insert's coordinates; dragging a grip sets that parameter's value and
+;;;; re-instantiates the reference -- a new *U representation, with the insert's block
+;;;; swapped to it. POINT parameters only in this increment: a point parameter's grip IS
+;;;; its value point, so no grip-anchor data beyond the descriptor is needed. Linear /
+;;;; rotation / polar / flip / visibility / lookup grips need grip-anchor coordinates the
+;;;; descriptor does not carry yet and stay deferred. Headless: the grip geometry is
+;;;; cador-dynamic-parameter-grips and the drag is the CLAL-DYNGRIP command, both driven by
+;;;; scripted points in tests; the GUI read side is cadgui-dynamic-grip-points.
+
+(defun %dynamic-reference-descriptor (host entity)
+  "For an INSERT ENTITY whose block is a dynamic block or its *U representation,
+(values PARENT PARAMETERS BLOCK BASE): the dynamic parent name, the parameters with their
+current values, the inserted block name, and the insert base point (X Y). NIL when ENTITY
+is not such an insert."
+  (when (and entity (eq (entity-handle-kind entity) :insert))
+    (let* ((block (%entity-group-value entity 2))
+           (descriptor (and (stringp block) (%dynamic-block-descriptor host block))))
+      (when descriptor
+        (let ((base (%entity-group-value entity 10)))
+          (values (or (getf descriptor :effective-name) block)
+                  (getf descriptor :parameters)
+                  block
+                  (if (consp base)
+                      (list (%num (first base)) (%num (second base)))
+                      (list 0.0d0 0.0d0))))))))
+
+(defun %point-parameter-value (parameter)
+  "The current 2D value point (X Y) of a :point PARAMETER (its :value, else :base), or NIL
+when PARAMETER is not a point parameter with a point value."
+  (when (eq (getf parameter :type) :point)
+    (let ((v (or (getf parameter :value) (getf parameter :base))))
+      (when (consp v) (list (%num (first v)) (%num (second v)))))))
+
+(defun cador-dynamic-parameter-grips (host entity)
+  "The parameter grips of the dynamic-block reference ENTITY as (PARAM-NAME X Y) in world
+coordinates: one per POINT parameter, at the insert base plus the parameter's value point.
+NIL when ENTITY is not a dynamic-block reference."
+  (multiple-value-bind (parent parameters block base)
+      (%dynamic-reference-descriptor host entity)
+    (declare (ignore parent block))
+    (when parameters
+      (loop for p in parameters
+            for pt = (%point-parameter-value p)
+            when pt
+              collect (list (getf p :name)
+                            (+ (first base) (first pt))
+                            (+ (second base) (second pt)))))))
+
+(defun %nearest-dynamic-grip (grips px py)
+  "The (PARAM-NAME X Y) grip of GRIPS nearest the point (PX PY), or NIL."
+  (let ((best nil) (bestd nil))
+    (dolist (g grips best)
+      (let ((d (+ (expt (- (second g) px) 2) (expt (- (third g) py) 2))))
+        (when (or (null bestd) (< d bestd)) (setf best g bestd d))))))
+
+(defun %drag-dynamic-grip (host entity pick dest)
+  "Set the POINT parameter whose grip is nearest PICK to the value DEST - insert-base, then
+re-instantiate the reference's dynamic parent and swap ENTITY's block to the new *U
+representation. Returns the new representation name, or NIL when there is no grip to drag."
+  (multiple-value-bind (parent parameters block base)
+      (%dynamic-reference-descriptor host entity)
+    (declare (ignore block))
+    (when (and parent parameters (consp pick))
+      (let* ((grips (cador-dynamic-parameter-grips host entity))
+             (grip (%nearest-dynamic-grip grips (%num (first pick)) (%num (second pick)))))
+        (when grip
+          (let* ((dp (%3d dest)) (dx (%num (first dp))) (dy (%num (second dp)))
+                 ;; a point parameter's grip is free in X and Y, so the new value is the
+                 ;; destination expressed in the insert's coordinates.
+                 (new-value (list (- dx (first base)) (- dy (second base))))
+                 (property-values
+                   (loop for p in parameters
+                         collect (cons (getf p :name)
+                                       (if (string-equal (getf p :name) (first grip))
+                                           new-value
+                                           (or (getf p :value) (getf p :base))))))
+                 (rep (%instantiate-dynamic-block host parent property-values)))
+            (when rep
+              (%entity-set-group entity 2 rep)
+              (%note-entity-modified entity)
+              rep)))))))
+
+(defun %cmd-dyngrip (host tokens)
+  "CLAL-DYNGRIP <reference> <destination>: drag the dynamic-block parameter grip nearest
+the pick on <reference> to <destination>, setting that (point) parameter's value and
+re-instantiating the reference. A clautolisp extension -- the parameter-grip edit the GUI
+drives as (command \"CLAL-DYNGRIP\" (entsel) (getpoint)). A non-dynamic reference, or one
+with no point-parameter grip, is a no-op. Returns the unconsumed tokens."
+  (multiple-value-bind (entity pick)
+      (if (%entsel-token-p (first tokens))
+          (%entsel-entity host (first tokens))
+          (let ((p (%command-token-point (first tokens))))
+            (values (and p (%pick-entity host p)) p)))
+    (when (and entity pick)
+      (pop tokens)
+      (let ((dest (%command-token-point (first tokens))))
+        (when dest
+          (pop tokens)
+          (%drag-dynamic-grip host entity pick dest))))
+    tokens))
+
+(define-cador-command "CLAL-DYNGRIP" '%cmd-dyngrip)

@@ -1823,6 +1823,14 @@ through DXF (and DWG via the same objects); it does not write AutoCAD's native
 AcDbEvalGraph form, so another product does not read it back as a dynamic block. See the
 clautolisp user manual, /The CLAL- namespace/.
 
+*2.7.22*: *Dynamic-block parameter grips.* A dynamic-block reference exposes one grip per
+point parameter, at the parameter's current value; the new command CLAL-DYNGRIP drags the
+grip nearest the pick to a destination, setting that parameter's value and re-instantiating
+the reference, so the moved geometry follows. The GUI reads the grips through
+=cadgui-dynamic-grip-points=. Point parameters only for now; linear, rotation, polar, flip,
+visibility and lookup grips stay deferred. See the clautolisp user manual, /The CLAL-
+namespace/.
+
 *2.7.19*: *External references -- the "Orphaned" status.* =-XREF ?= now reports a
 nested reference whose parent reference is itself Not Found (or Orphaned) with the
 vendors' "Orphaned" status, instead of dropping it. A nested reference's parent is

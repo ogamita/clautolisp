@@ -329,6 +329,7 @@
    #:cador-pick-first-entity
    #:set-cador-pick-tolerance
    #:entity-grip-points
+   #:cador-dynamic-parameter-grips
    #:grip-at-point
    #:*cador-ui-projection*
    #:read-prompt-line

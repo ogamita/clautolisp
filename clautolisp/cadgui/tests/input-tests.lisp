@@ -124,6 +124,35 @@
         (is (equal '(10d0 0d0) (rest (second grips))))  ; endpoint (10,0)
         (is (equal '(5d0 0d0)  (rest (third grips)))))))))  ; midpoint :move grip
 
+(test cadgui-dynamic-grip-points-reports-a-selected-dynamic-reference-grip
+  (progn
+  ;; A selected dynamic-block reference shows one parameter grip per point parameter,
+  ;; read back by cadgui-dynamic-grip-points (the GUI read side of CLAL-DYNGRIP). Author
+  ;; DG (a line) with a point parameter P driving a move, instantiate at P=(2,0) and insert
+  ;; at (10,10): the grip sits at base (10,10) + value (2,0) = (12,10).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((host (cadgui-session-host *cadgui-session*)))
+      (clautolisp.autolisp-host:host-command host '("_.-BEDIT" "DG"))
+      (clautolisp.autolisp-host:host-command host '("._line" "0,0" "1,0" ""))
+      (clautolisp.autolisp-host:host-command host '("_.BCLOSE" "_S"))
+      (clautolisp.cador::%define-dynamic-block
+       host "DG"
+       :parameters (list (list :name "P" :type :point :base '(0.0d0 0.0d0)
+                               :value '(2.0d0 0.0d0)))
+       :actions (list (list :type :move :parameter "P" :selection '(0))))
+      (clautolisp.autolisp-host:host-command
+       host (list "._clal-dyninsert" "DG" "((\"P\" 2.0 0.0))" "10" "10"))
+      (is (null (cadgui-dynamic-grip-points)))          ; nothing picked -> no grips
+      (let* ((clicks (list (cadgui-point-line 12 10)))
+             (*cadgui-input-hook* (lambda () (pop clicks))))
+        (host-entsel host nil))
+      (let ((grips (cadgui-dynamic-grip-points)))
+        (is (= 1 (length grips)))
+        (is (equal "P" (first (first grips))))
+        (is (< (abs (- (second (first grips)) 12d0)) 1d-6))
+        (is (< (abs (- (third (first grips)) 10d0)) 1d-6)))))))
+
 (test cadgui-grip-points-reports-a-selected-circles-grips
   (progn
   ;; A picked CIRCLE shows a :MOVE centre grip and four :RADIUS quadrant grips.

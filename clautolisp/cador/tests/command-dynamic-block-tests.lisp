@@ -356,3 +356,66 @@
                (is (equal "DYN" (clautolisp.cador::%block-effective-name mock rep))))))
       (uiop:delete-directory-tree (uiop:ensure-directory-pathname directory)
                                   :validate t :if-does-not-exist :ignore))))
+
+(defun %dynblock-rep-line (mock rep)
+  "The first LINE member entity of the *U representation block REP, or NIL."
+  (find :line (clautolisp.cador::%block-member-entities mock rep)
+        :key #'clautolisp.cador::entity-handle-kind))
+
+(test a-point-parameter-grip-re-instantiates-the-reference-on-drag
+  ;; deferred-cadgui-dynamic-blocks-residual-cases (parameter grips, point parameters):
+  ;; a point parameter's grip sits at the insert base plus the parameter value, and
+  ;; dragging it (the %drag-dynamic-grip behind CLAL-DYNGRIP) sets the value to the
+  ;; destination in the insert's coordinates and re-instantiates the reference, so the
+  ;; moved member follows.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "PT"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "PT"
+     :parameters (list (list :name "P" :type :point :base '(0.0d0 0.0d0)
+                             :value '(2.0d0 0.0d0)))
+     :actions (list (list :type :move :parameter "P" :selection '(0))))
+    ;; instantiate at P=(2,0) and insert at (10,10)
+    (clautolisp.autolisp-host:host-command
+     mock (list "._clal-dyninsert" "PT" "((\"P\" 2.0 0.0))" "10" "10"))
+    (let* ((ins (host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ins)))
+           (rep0 (clautolisp.cador::%entity-group-value entity 2)))
+      ;; one point grip, at base (10,10) + value (2,0) = (12,10)
+      (let ((grips (clautolisp.cador::cador-dynamic-parameter-grips mock entity)))
+        (is (= 1 (length grips)))
+        (is (equal "P" (first (first grips))))
+        (is (< (abs (- (second (first grips)) 12.0d0)) 1d-6))
+        (is (< (abs (- (third (first grips)) 10.0d0)) 1d-6)))
+      ;; drag the grip (pick near it) to (10,13): the new value is (0,3), so the member
+      ;; moves to (0,3)->(1,3) in the new representation, and the insert's block changes
+      (let ((newrep (clautolisp.cador::%drag-dynamic-grip
+                     mock entity '(12.0d0 10.0d0) '(10.0d0 13.0d0))))
+        (is (stringp newrep))
+        (is (not (equal rep0 newrep)))
+        (is (equal newrep (clautolisp.cador::%entity-group-value entity 2)))
+        (let* ((line (%dynblock-rep-line mock newrep))
+               (p1 (and line (clautolisp.cador::%entity-group-value line 10)))
+               (p2 (and line (clautolisp.cador::%entity-group-value line 11))))
+          (is (not (null line)))
+          (is (< (abs (- (first p1) 0.0d0)) 1d-6))
+          (is (< (abs (- (second p1) 3.0d0)) 1d-6))
+          (is (< (abs (- (first p2) 1.0d0)) 1d-6))
+          (is (< (abs (- (second p2) 3.0d0)) 1d-6)))))))
+
+(test clal-dyngrip-on-a-non-dynamic-reference-is-a-no-op
+  ;; CLAL-DYNGRIP on a plain block reference does nothing and signals no error.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "PLAIN"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.autolisp-host:host-command mock '("_.-INSERT" "PLAIN" "0,0" "1" "1" "0" ""))
+    (let* ((ins (host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ins))))
+      (is (null (clautolisp.cador::cador-dynamic-parameter-grips mock entity)))
+      (is (null (clautolisp.cador::%drag-dynamic-grip
+                 mock entity '(0.0d0 0.0d0) '(5.0d0 5.0d0)))))))
