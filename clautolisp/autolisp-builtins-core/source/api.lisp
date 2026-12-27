@@ -10415,7 +10415,7 @@ and BricsCAD V25 / V27 on Windows and V26 on macOS (probe-activex-step3a.lsp and
     (autolisp-symbol (autolisp-symbol-name name))
     (t name)))
 
-(defparameter *indexed-com-properties* '("Coordinate")
+(defparameter *indexed-com-properties* '("Coordinate" "StatusId")
   "The properties with an index: the host has them as methods, of the index and, to set the
 property, the value.")
 
@@ -10427,7 +10427,7 @@ property, the value.")
    :invalid-com-argument "VLAX-GET-PROPERTY" "Wrong number of arguments for the property ~A." name))
 
 (defun builtin-vlax-get-property (vla name &optional (index nil index-p))
-  "(vlax-get-property obj property [index]): only Coordinate has an index."
+  "(vlax-get-property obj property [index]): only Coordinate has an index, and StatusId a viewport."
   (let ((name (%com-member-name name)))
     (when (%com-server-vla-p vla)
       (return-from builtin-vlax-get-property
@@ -10458,7 +10458,8 @@ AutoCAD 2022 and BricsCAD V25 / V27 (probe-activex-step1.lsp)."
     ("IsMergedCell" . 4) ("HitTest" . 2) ("GetCellDataType" . 2)
     ("GetPaperSize" . 2) ("GetPaperMargins" . 2) ("GetCustomScale" . 2) ("GetWindowToPlot" . 2)
     ("CheckInterference" . 1) ("GetFullDrawOrder" . -1) ("GetRelativeDrawOrder" . -1)
-    ("GetLoopAt" . 1) ("GetFont" . 5) ("GetGridSpacing" . 2) ("GetSnapSpacing" . 2))
+    ("GetLoopAt" . 1) ("GetFont" . 5) ("GetGridSpacing" . 2) ("GetSnapSpacing" . 2)
+    ("GetAllProfileNames" . 1) ("IsRemoteFile" . 1))
   "Method -> how many of its last arguments are outputs, or of its first ones when the
 number is negative: quoted symbols it sets. The host is called without them and returns the
 list of their values; the method returns nil.")

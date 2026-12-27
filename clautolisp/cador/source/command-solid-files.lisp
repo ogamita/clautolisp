@@ -143,13 +143,30 @@
     (format nil "~A ~A ~2,'0D ~2,'0D:~2,'0D:~2,'0D ~D" (nth day '("Mon" "Tue" "Wed" "Thu" "Fri" "Sat" "Sun"))
             (nth (1- month) '("Jan" "Feb" "Mar" "Apr" "May" "Jun" "Jul" "Aug" "Sep" "Oct" "Nov" "Dec")) date hour minute second year)))
 
+(defun %bodies-of-entities (entities)
+  "The ACIS data, lists of lines, of those of ENTITIES that have some."
+  (loop for entity in entities
+        for data = (entity-handle-data entity)
+        when (and (clautolisp.drawing:acis-entity-p data) (clautolisp.drawing:acis-lines data))
+          collect (clautolisp.drawing:acis-lines data)))
+
+(defun %write-bodies (host bodies path)
+  "Write BODIES to the ACIS file PATH, but those with data that clautolisp does not know. NIL when none is left."
+  (let* ((known (remove-if-not (lambda (lines) (ignore-errors (clautolisp.drawing:acis-file-lines (list lines) 25.4d0 "" ""))) bodies))
+         (left-out (- (length bodies) (length known))))
+    (when (plusp left-out)
+      (%command-notice host "~D object~:P with data that clautolisp does not know left out of ~A." left-out path))
+    (when known
+      (%write-crlf-lines path (clautolisp.drawing:acis-file-lines known 25.4d0 (if (%bricscad-p) "BricsCAD" "Autodesk AutoCAD")
+                                                                  (%file-date)))
+      t)))
+
+(defun %write-acis-file (host entities path) (%write-bodies host (%bodies-of-entities entities) path))
+
 (defun %cmd-acisout (host tokens)
   "ACISOUT: solids, regions and bodies, and the name of the file. The unit is always written as 25.4 mm."
   (multiple-value-bind (entities rest) (%command-selection host tokens :groups :single)
-    (let ((bodies (loop for entity in entities
-                        for data = (entity-handle-data entity)
-                        when (and (clautolisp.drawing:acis-entity-p data) (clautolisp.drawing:acis-lines data))
-                          collect (clautolisp.drawing:acis-lines data)))
+    (let ((bodies (%bodies-of-entities entities))
           (name (first rest)))
       (cond ((%input-ended-early-p))
             ((null bodies) (%command-notice host "No solids, regions or ShapeManager bodies selected."))
@@ -157,15 +174,7 @@
             ((not (%file-answer-p name)) (%note-refused-input "~A, for the file of ACISOUT" name))
             (t (pop rest)
                (%report-edit-option "ACISOUT and the name of a file" "it writes the file" "it opens a dialog")
-               (unless (%input-ended-early-p)
-                 (let* ((known (remove-if-not (lambda (lines) (ignore-errors (clautolisp.drawing:acis-file-lines (list lines) 25.4d0 "" ""))) bodies))
-                        (left-out (- (length bodies) (length known))))
-                   (when (plusp left-out)
-                     (%command-notice host "ACISOUT: ~D object~:P with data that clautolisp does not know left out." left-out))
-                   (when known
-                     (%write-crlf-lines (%file-with-type name "sat")
-                                        (clautolisp.drawing:acis-file-lines known 25.4d0 (if (%bricscad-p) "BricsCAD" "Autodesk AutoCAD")
-                                                                            (%file-date))))))))
+               (unless (%input-ended-early-p) (%write-bodies host bodies (%file-with-type name "sat")))))
       rest)))
 
 (defun %type-of-body (lines)

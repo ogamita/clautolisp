@@ -1027,6 +1027,7 @@ SummaryInfo of this file, or NIL."
              (lambda (host object args) (declare (ignore args)) (%delete-record host object)))
             ((and (eq table :ucs) (string-equal name "GetUCSMatrix")) '%ucs-matrix)
             ((funcall '%record-method object name))
+            ((funcall '%extra-method object name))
             (t (in (cdr (assoc type *collection-methods*))))))))
 
 (defun %live-members (host object)

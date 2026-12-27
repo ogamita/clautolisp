@@ -72,13 +72,21 @@
 
 ;;; --- DXFOUT ------------------------------------------------------------------------------------------------------------
 
+;; the drawing keeps its name, and is no less modified than before
+(defun %write-dxf-copy (host path &optional version)
+  "Write the current drawing to the DXF file PATH."
+  (let* ((drawing (cador-active-drawing host)) (name (clautolisp.drawing:drawing-name drawing))
+         (own-path (clautolisp.drawing:drawing-path drawing)) (modified (clautolisp.drawing:drawing-dbmod drawing)))
+    (unwind-protect (cador-save-drawing host drawing path :format :dxf-ascii :version version)
+      (setf (clautolisp.drawing:drawing-name drawing) name
+            (clautolisp.drawing:drawing-path drawing) own-path
+            (clautolisp.drawing:drawing-dbmod drawing) modified))))
+
 (defun %cmd-dxfout (host tokens)
   "DXFOUT: a file; Version and a release, Binary, or the number of decimals, which has no effect here. The drawing keeps
 its name, and is no less modified than before."
   (when (or (%note-input-end (first tokens)) (not (%file-answer-p (first tokens)))) (return-from %cmd-dxfout tokens))
-  (let* ((drawing (cador-active-drawing host)) (path (pop tokens)) (version nil)
-         (name (clautolisp.drawing:drawing-name drawing)) (own-path (clautolisp.drawing:drawing-path drawing))
-         (modified (clautolisp.drawing:drawing-dbmod drawing)))
+  (let ((path (pop tokens)) (version nil))
     (loop
       (let ((token (first tokens)))
         (cond ((%note-input-end token) (return))
@@ -91,11 +99,7 @@ its name, and is no less modified than before."
               ((equal token "") (pop tokens) (return))
               (t (return)))))
     (unless (pathname-type (pathname path)) (setf path (concatenate 'string path ".dxf")))
-    (unless (%input-ended-early-p)
-      (unwind-protect (cador-save-drawing host drawing path :format :dxf-ascii :version version)
-        (setf (clautolisp.drawing:drawing-name drawing) name
-              (clautolisp.drawing:drawing-path drawing) own-path
-              (clautolisp.drawing:drawing-dbmod drawing) modified)))
+    (unless (%input-ended-early-p) (%write-dxf-copy host path version))
     tokens))
 
 (define-cador-command "HIDEOBJECTS" '%cmd-hideobjects)

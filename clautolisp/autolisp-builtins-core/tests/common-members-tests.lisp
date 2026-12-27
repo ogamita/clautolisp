@@ -235,3 +235,69 @@
     (let ((source "(setq l '((0 . \"ATTDEF\") (100 . \"AcDbEntity\") (100 . \"AcDbText\") (10 3.0 4.0 0.0) (40 . 2.5) (1 . \"u\") (72 . 0) (11 3.0 6.5 0.0) (100 . \"AcDbAttributeDefinition\") (3 . \"P\") (2 . \"MADE\") (70 . 0) (74 . 3) (101 . \"Embedded Object\") (10 3.0 6.5 0.0) (40 . 2.5) (71 . 1) (72 . 5) (1 . \"u\\\\Pv\") (7 . \"Standard\") (11 1.0 0.0 0.0))) (list (if (entmake l) T) (vla-get-mtextattribute (vlax-ename->vla-object (entlast))))"))
       (gives :autocad-2022 "(T :vlax-false)" source)
       (gives :bricscad-v27 "(T :vlax-true)" source))))
+
+(defparameter *members-prelude*
+  "(setq app (vlax-get-acad-object)) (defun bad (f a / r) (setq r (vl-catch-all-apply f a)) (if (vl-catch-all-error-p r) 'err (if r r 'ok))) ")
+
+(test the-windows-and-the-menus-of-the-application
+  ;; probes/sunset/probe-application-members.lsp
+  (flet ((gives (dialect expected source)
+           (is (string-equal expected (%activex-print dialect (concatenate 'string *members-prelude* source))) "~A: ~A" dialect source)))
+    (dolist (dialect '(:autocad-2022 :bricscad-v27))
+      (gives dialect "(INT INT INT INT INT 3)"
+             "(list (type (vla-get-height app)) (type (vla-get-windowleft app)) (type (vla-get-localeid app)) (type (vla-get-hwnd app)) (type (vla-get-width doc)) (vla-get-windowstate doc))")
+      (gives dialect "(20 err err 3)"
+             "(setq w (vla-get-width doc)) (vla-put-width doc (- w 20)) (list (- w (vla-get-width doc)) (bad 'vla-put-windowstate (list doc 7)) (bad 'vlax-put-property (list app 'HWND 5)) (vla-get-windowstate doc))")
+      (gives dialect "(T T nil nil)"
+             "(mapcar '(lambda (n) (vlax-property-available-p app n T)) '(\"Height\" \"WindowState\" \"LocaleId\" \"MenuBar\"))")
+      (gives dialect ":vlax-false" "(vla-get-statusid app (vla-get-activeviewport doc))")
+      (gives dialect "(0 0 0 err)"
+             "(setq g (vla-item (vla-get-menugroups app) 0)) (list (vla-get-type g) (vla-get-count (vla-get-menus g)) (vla-get-count (vla-get-menubar app)) (bad 'vla-item (list (vla-get-menugroups app) \"NOTHERE\")))")
+      (gives dialect "(\"\" :vlax-false \"\" nil)"
+             "(setq u (vla-get-utility doc)) (list (vla-getinput u) (vla-isremotefile u \"C:/a.dwg\" 'r) r (vla-sendmodelessoperationstart u \"A\"))")
+      (gives dialect "(safearray T \"C:/p\")"
+             "(setq p (vla-get-preferences app) f (vla-get-files p)) (vla-getallprofilenames (vla-get-profiles p) 'r) (vla-setprojectfilepath f \"One\" \"C:/p\") (list (type r) (= (car (vlax-safearray->list r)) (vla-get-activeprofile (vla-get-profiles p))) (vla-getprojectfilepath f \"ONE\"))"))
+    (let ((source "(list (bad 'vla-put-width (list doc -5)) (bad 'vla-loadarx (list app \"nothere.arx\")) (bad 'vla-deleteprofile (list (vla-get-profiles (vla-get-preferences app)) \"No\")) (bad 'vla-getprojectfilepath (list (vla-get-files (vla-get-preferences app)) \"No\")))"))
+      (gives :autocad-2022 "(err err err err)" source)
+      (gives :bricscad-v27 "(ok ok ok \"\")" source))))
+
+(test the-usage-of-layers
+  ;; Used stays what it was when GenerateUsageData was called
+  (let ((source "(setq ls (vla-get-layers doc) l (vla-add ls \"L\") c (vla-addcircle ms (vlax-3d-point '(0 0 0)) 1.0)) (defun u () (mapcar 'vla-get-used (list l (vla-item ls \"0\")))) (setq a (u)) (vla-put-layer c \"L\") (setq b (u)) (vla-generateusagedata ls) (setq d (u)) (vla-put-layer c \"0\") (list a b d (u) (progn (vla-generateusagedata ls) (u)))"))
+    (%members-give :autocad-2022 "((:vlax-false :vlax-true) (:vlax-false :vlax-true) (:vlax-true :vlax-true) (:vlax-true :vlax-true) (:vlax-false :vlax-true))" source)
+    (%members-give :bricscad-v27 "((:VLAX-TRUE :VLAX-TRUE) (:VLAX-TRUE :VLAX-TRUE) (:VLAX-TRUE :VLAX-TRUE) (:VLAX-TRUE :VLAX-TRUE) (:VLAX-FALSE :VLAX-TRUE))" source)))
+
+(defparameter *files-prelude*
+  "(setq base (vl-filename-mktemp \"dvm\") c (vla-addcircle ms (vlax-3d-point '(5 5 0)) 2.0) l (vla-addline ms (vlax-3d-point '(0 0 0)) (vlax-3d-point '(9 9 0))) s (vla-add (vla-get-selectionsets doc) \"S\") s0 (vla-add (vla-get-selectionsets doc) \"S0\") a (vlax-make-safearray vlax-vbobject '(0 . 0))) (vlax-safearray-put-element a 0 c) (vla-additems s a) (defun is (x) (if (findfile (strcat base x)) (progn (vl-file-delete (strcat base x)) T))) (defun kinds (e / r) (while (setq e (entnext e)) (setq r (cons (list (cdr (assoc 0 (entget e))) (cdr (assoc 10 (entget e))) (cdr (assoc 40 (entget e)))) r))) (reverse r)) ")
+
+(test the-files-of-a-document
+  ;; probes/sunset/probe-application-members-2.lsp
+  (flet ((gives (dialect expected source)
+           (is (string-equal expected (%activex-print dialect (concatenate 'string *members-prelude* *files-prelude* source))) "~A: ~A" dialect source)))
+    (dolist (dialect '(:autocad-2022 :bricscad-v27))
+      ;; Wblock takes the set, erases nothing, and writes again
+      (gives dialect "(ok ok 1 2 (\"CIRCLE\" (5.0 5.0 0.0)) T)"
+             "(setq f (strcat base \".dxf\") r (bad 'vla-wblock (list doc f s)) q (bad 'vla-wblock (list doc f s)) n (vla-get-count ms) i (vla-insertblock ms (vlax-3d-point '(0 0 0)) f 1.0 1.0 1.0 0.0) e (entget (cdr (assoc -2 (tblsearch \"BLOCK\" (vla-get-name i)))))) (list r q (vla-get-count s) n (list (cdr (assoc 0 e)) (cdr (assoc 10 e))) (is \".dxf\"))")
+      ;; Export: the name always gets the extension, and the drawing keeps its own
+      (gives dialect "(ok T T err err err nil)"
+             "(setq n (vla-get-name doc) r (bad 'vla-export (list doc base \"DXF\" s0))) (list r (= n (vla-get-name doc)) (is \".dxf\") (bad 'vla-export (list doc base \"XYZ\" s)) (bad 'vla-export (list doc base \"DWG\" s)) (bad 'vla-import (list doc (strcat base \".dxf\") (vlax-3d-point '(0 0 0)) 1.0)) (is \".dxf\"))"))
+    (let ((source "(setq e (entlast)) (vla-export doc base \"dxf\" s) (list (bad 'vla-import (list doc (strcat base \".dxf\") (vlax-3d-point '(7 0 0)) 3.0)) (kinds e) (is \".dxf\"))"))
+      (gives :autocad-2022 "(err nil T)" source)
+      (gives :bricscad-v27 "(ok ((\"CIRCLE\" (22.0 15.0 0.0) 6.0) (\"LINE\" (7.0 0.0 0.0) nil)) T)" source))
+    (let ((source "(list (bad 'vla-wblock (list doc (strcat base \".dxf\") s0)) (is \".dxf\") (bad 'vla-wblock (list doc (strcat base \"/no/a.dxf\") s)))"))
+      (gives :autocad-2022 "(ok nil ok)" source)
+      (gives :bricscad-v27 "(err nil err)" source))
+    ;; a shape file, then that of a font
+    (let ((source "(defun wr (x h / f) (setq f (open (strcat base x) \"w\")) (write-line h f) (close f) (strcat base x)) (setq one (wr \".shx\" \"AutoCAD-86 shapes V1.0\") two (wr \"f.shx\" \"AutoCAD-86 unifont 1.0\") r (list (bad 'vla-loadshapefile (list doc one)) (bad 'vla-loadshapefile (list doc one)) (bad 'vla-loadshapefile (list doc two)) (bad 'vla-loadshapefile (list doc \"nothere.shx\")) (vla-get-count tss))) (is \".shx\") (is \"f.shx\") (append r (list (cdr (assoc 70 (tblsearch \"STYLE\" \"\")))))"))
+      (gives :autocad-2022 "(ok ok err err 2 1)" source)
+      (gives :bricscad-v27 "(ok err ok ok 2 1)" source))))
+
+(test the-transactions-of-bricscad
+  (let ((source "(setq c (vla-addcircle ms (vlax-3d-point '(0 0 0)) 1.0)) (vla-starttransaction doc) (setq n (vla-get-numtransactions doc)) (vla-addpoint ms (vlax-3d-point '(1 1 0))) (vla-put-color c 1) (vla-aborttransaction doc) (setq a (list n (vla-get-count ms) (vla-get-color c))) (vla-starttransaction doc) (vla-addpoint ms (vlax-3d-point '(1 1 0))) (vla-endtransaction doc) (append a (list (vla-get-count ms) (vla-get-numtransactions doc) (vla-endtransaction doc) (vla-aborttransaction doc) (vla-get-count ms)))"))
+    (%members-give :bricscad-v27 "(1 1 256 2 0 NIL NIL 2)" source)
+    (is (search "ERR" (string-upcase (%activex-print :autocad-2022 source))))))
+
+(test the-references-of-a-block-on-bricscad
+  (let ((source "(setq b (vla-add (vla-get-blocks doc) (vlax-3d-point '(0 0 0)) \"B\")) (vla-insertblock ms (vlax-3d-point '(1 0 0)) \"B\" 1.0 1.0 1.0 0.0) (list (length (vla-getreferences b)) (vla-get-isdependent b) (vla-get-isresolved b) (vla-get-isunloaded b) (vla-get-isfromoverlayreference b))"))
+    (%members-give :bricscad-v27 "(1 :VLAX-FALSE :VLAX-FALSE :VLAX-FALSE :VLAX-FALSE)" source)
+    (is (search "ERR" (string-upcase (%activex-print :autocad-2022 source))))))

@@ -1,0 +1,62 @@
+Wblock (vla-wblock dv-doc (strcat dv-dir "/dxw0.dwg") dv-s0) -> error: Automation Error E_FAIL; [IAcadDocument] function [WBLOCK] unspecified error
+
+Wblock (vla-wblock dv-doc (strcat dv-dir "/dxw.dwg") dv-s) -> nil
+Wblock (mapcar 'dv-there '("dxw0.dwg" "dxw.dwg")) -> (NIL "dxw.dwg")
+Wblock (vla-wblock dv-doc (strcat dv-dir "/dxw2") dv-s) -> nil
+Wblock (vla-wblock dv-doc (strcat dv-dir "/dxw3.dxf") dv-s) -> nil
+Wblock (mapcar 'dv-there '("dxw2" "dxw2.dwg" "dxw3.dxf" "dxw3.dxf.dwg" "dxw3.dwg")) -> ("dxw2" NIL "dxw3.dxf" NIL NIL)
+Wblock (progn (setq dv-i (vla-insertblock dv-ms (dv-p 0.0 0.0) (strcat dv-dir "/dxw.dwg") 1.0 1.0 1.0 0.0)) (vla-get-name dv-i)) -> "dxw"
+Wblock (dv-blocks) -> "(\"*Model_Space\" \"*Paper_Space\" \"*Paper_Space0\" \"dxw\")"
+Wblock (mapcar '(lambda (dv-x) (list (car dv-x) (cdr dv-x))) (progn (setq dv-r nil dv-e (cdr (assoc -2 (tblsearch "BLOCK" "dxw")))) (while dv-e (setq dv-r (cons (cons (cdr (assoc 0 (entget dv-e))) (cdr (assoc 10 (entget dv-e)))) dv-r) dv-e (entnext dv-e))) dv-r)) -> (("CIRCLE" (5.0 5.0 0.0)))
+Wblock (vla-get-count dv-ms) -> 3
+Export (vla-export dv-doc (strcat dv-dir "/dxeDWG") "DWG" dv-s) -> error: Automation Error E_FAIL; [IAcadDocument] function [EXPORT] unspecified error
+
+Export (vla-export dv-doc (strcat dv-dir "/dxeWMF") "WMF" dv-s) -> nil
+Export (vla-export dv-doc (strcat dv-dir "/dxeSAT") "SAT" dv-s) -> error: Automation Error E_FAIL; [IAcadDocument] function [EXPORT] unspecified error
+
+Export (vla-export dv-doc (strcat dv-dir "/dxeEPS") "EPS" dv-s) -> error: Automation Error E_FAIL; [IAcadDocument] function [EXPORT] unspecified error
+
+Export (vla-export dv-doc (strcat dv-dir "/dxeBMP") "BMP" dv-s) -> nil
+Export (vla-export dv-doc (strcat dv-dir "/dxeDXX") "DXX" dv-s) -> error: Automation Error E_FAIL; [IAcadDocument] function [EXPORT] unspecified error
+
+Export (vla-export dv-doc (strcat dv-dir "/dxeSTL") "STL" dv-s) -> error: Automation Error E_FAIL; [IAcadDocument] function [EXPORT] unspecified error
+
+Export (vla-export dv-doc (strcat dv-dir "/dxenone") "" dv-s) -> error: Automation Error E_INVALIDARG; [IAcadDocument] invalid argument for [EXPORT] method.
+
+Export (mapcar 'dv-there '("dxeDWG.dwg" "dxeWMF.wmf" "dxeSAT.sat" "dxeEPS.eps" "dxeBMP.bmp" "dxeDXX.dxx" "dxeSTL.stl" "dxenone" "dxenone.")) -> (NIL "dxeWMF.wmf" NIL NIL "dxeBMP.bmp" NIL NIL NIL NIL)
+Export (vla-export dv-doc (strcat dv-dir "/dxf0") "DXF" dv-s0) -> nil
+Export (dv-count "dxf0.dxf" '("CIRCLE" "LINE" "INSERT")) -> 4
+Export (list (= (getvar "DWGNAME") (vla-get-name dv-doc)) (getvar "DWGTITLED")) -> (T 0)
+Import (progn (setq dv-e (entlast)) (vla-import dv-doc (strcat dv-dir "/dxeDWG.dwg") (dv-p 0.0 0.0) 1.0)) -> error: Automation Error E_INVALIDARG; [IAcadDocument] invalid argument for [IMPORT] method.
+
+Import (dv-new dv-e) -> ""
+Import (progn (setq dv-e (entlast)) (vla-import dv-doc (strcat dv-dir "/dxeSAT.sat") (dv-p 0.0 0.0) 1.0)) -> error: Automation Error E_INVALIDARG; [IAcadDocument] invalid argument for [IMPORT] method.
+
+Import (dv-new dv-e) -> ""
+Import (progn (setq dv-e (entlast)) (vla-import dv-doc (strcat dv-dir "/dxf0.dxf") (dv-p 7.0 0.0) 3.0)) -> nil
+Import (dv-new dv-e) -> " CIRCLE LINE INSERT"
+Import (progn (setq dv-r nil) (while (setq dv-e (entnext dv-e)) (setq dv-r (cons (list (cdr (assoc 0 (entget dv-e))) (cdr (assoc 10 (entget dv-e))) (cdr (assoc 40 (entget dv-e))) (cdr (assoc 41 (entget dv-e)))) dv-r))) (vl-prin1-to-string (reverse dv-r))) -> "((\"CIRCLE\" (22.0 15.0 0.0) 6.0 NIL) (\"LINE\" (7.0 0.0 0.0) NIL NIL) (\"INSERT\" (7.0 0.0 0.0) NIL 3.0))"
+Import (progn (setq dv-e (entlast)) (vla-import dv-doc (strcat dv-dir "/dxf0.dxf") (dv-p 0.0 0.0) 0.0)) -> error: Automation Error E_INVALIDARG; [IAcadDocument] invalid argument for [IMPORT] method.
+
+Import (dv-new dv-e) -> ""
+LoadShapeFile (vla-loadshapefile dv-doc (findfile "ltypeshp.shx")) -> nil
+LoadShapeFile (progn (setq dv-r nil dv-x (tblnext "STYLE" T)) (while dv-x (setq dv-r (cons (list (cdr (assoc 2 dv-x)) (dv-base (cdr (assoc 3 dv-x))) (cdr (assoc 70 dv-x)) (cdr (assoc 42 dv-x))) dv-r) dv-x (tblnext "STYLE"))) (vl-prin1-to-string dv-r)) -> "((\"\" \"ltypeshp.shx\" 1 2.5) (\"Standard\" \"arial.ttf\" 0 2.5))"
+LoadShapeFile (vla-loadshapefile dv-doc (findfile "ltypeshp.shx")) -> error: Automation Error 80200068; [IAcadDocument] Error accessing [LOADSHAPEFILE] method. ErrIndex=0;
+Duplicate Record name: <object> (10A)
+LoadShapeFile (vla-get-count (vla-get-textstyles dv-doc)) -> 2
+Layers (list (vla-get-used dv-y1) (vla-get-used dv-y2)) -> (:VLAX-TRUE :VLAX-TRUE)
+Layers (progn (vla-put-layer dv-c "DVL1") (list (vla-get-used dv-y1) (vla-get-used dv-y2))) -> (:VLAX-TRUE :VLAX-TRUE)
+Layers (progn (vla-generateusagedata dv-y) (list (vla-get-used dv-y1) (vla-get-used dv-y2))) -> (:VLAX-TRUE :VLAX-FALSE)
+Layers (progn (vla-put-layer dv-l "DVL2") (list (vla-get-used dv-y1) (vla-get-used dv-y2))) -> (:VLAX-TRUE :VLAX-FALSE)
+Layers (progn (vla-put-layer dv-c "0") (list (vla-get-used dv-y1) (vla-get-used dv-y2))) -> (:VLAX-TRUE :VLAX-FALSE)
+Layers (progn (vla-generateusagedata dv-y) (list (vla-get-used dv-y1) (vla-get-used dv-y2))) -> (:VLAX-FALSE :VLAX-TRUE)
+Layers (progn (setq dv-y3 (vla-add dv-y "DVL3")) (vla-get-used dv-y3)) -> :VLAX-TRUE
+Files (vla-getprojectfilepath (vla-get-files (vla-get-preferences dv-app)) "") -> ""
+Files (getvar "PROJECTNAME") -> ""
+Utility (vla-isremotefile (vla-get-utility dv-doc) "http://127.0.0.1/x.dwg" 'dv-r) -> :VLAX-FALSE
+Document (vlax-method-applicable-p dv-doc "ObjectIdToObject32") -> T
+Document (mapcar '(lambda (dv-n) (vlax-property-available-p dv-doc dv-n)) '("Height" "SectionManager" "NumTransactions" "FileDependencies")) -> (T T T T)
+Application (mapcar '(lambda (dv-n) (vlax-property-available-p dv-app dv-n T)) '("Height" "Width" "WindowLeft" "WindowTop" "WindowState" "LocaleId" "HWND" "MenuBar" "MenuGroups" "Visible")) -> (T T T T T NIL NIL NIL NIL T)
+Document (mapcar '(lambda (dv-n) (vlax-property-available-p dv-doc dv-n T)) '("Height" "Width" "WindowState" "HWND" "WindowTitle")) -> (T T T NIL NIL)
+Menus (progn (setq dv-g (vla-item (vla-get-menugroups dv-app) 0) dv-q (vla-item (vla-get-menus dv-g) 0)) (list (vlax-get-property dv-q "Name") (vlax-get-property dv-q "NameNoMnemonic") (type (vlax-get-property dv-q "TagString")) (vlax-get-property dv-q "ShortcutMenu") (vlax-get-property dv-q "OnMenuBar") (type (vla-get-count dv-q)))) -> ("&File" "File" STR :VLAX-FALSE :VLAX-TRUE INT)
+end

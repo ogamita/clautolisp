@@ -10,6 +10,8 @@
 ;; Defined with the collections, in the next file.
 (defvar *document-collection-properties*)
 (defvar *collection-object-names*)
+;; Defined in application-members.lisp.
+(defvar *bricscad-only-document-methods*)
 
 (defun %application-object-p (object)
   (string-equal (cador-com-object-progid object) "AutoCAD.Application"))
@@ -455,7 +457,11 @@ always here."
 
 (defun %service-method (object name)
   (cdr (assoc name (cond ((%application-object-p object) *application-methods*)
-                         ((%document-object-p object) *document-methods*)
+                         ((%document-object-p object)
+                          (if (and (eq :autocad (%current-product))
+                                   (member name *bricscad-only-document-methods* :test #'string-equal))
+                              '()
+                              *document-methods*))
                          ((%database-object-p object)
                           (remove-if-not (lambda (entry)
                                            (member (car entry) '("HandleToObject" "ObjectIdToObject"
@@ -512,9 +518,11 @@ always here."
 
 (defun %service-property-p (object name)
   (flet ((in (names) (and (member name names :test #'string-equal) t)))
-    (cond ((%application-object-p object) (in *application-service-properties*))
+    (cond ((%application-object-p object)
+           (or (in *application-service-properties*) (funcall '%extra-property-p object name)))
           ((%document-object-p object)
-           (or (in *document-service-properties*) (in *document-collection-properties*)))
+           (or (in *document-service-properties*) (in *document-collection-properties*)
+               (funcall '%extra-property-p object name)))
           ((%database-object-p object) (in *database-properties*))
           (t (or (%collection-property-p object name) (%identity-property-p object name))))))
 
@@ -585,6 +593,8 @@ on BricsCAD, where ElevationModelSpace does not change it."
 (defun %service-property-get (host object name)
   "(values VALUE T) when NAME is a service or identity property of OBJECT."
   (cond ((not (%service-property-p object name)) (values nil nil))
+        ((and (or (%application-object-p object) (%document-object-p object)) (funcall '%extra-property-p object name))
+         (values (funcall '%extra-property-get host object name) t))
         ((%application-object-p object) (values (%application-service-property host name) t))
         ((%document-object-p object) (values (%document-service-property host name) t))
         ((%database-object-p object)
@@ -656,6 +666,9 @@ on BricsCAD, where ElevationModelSpace does not change it."
 (defun %service-property-put (host object name value)
   "(values VALUE T) when NAME is a service or identity property of OBJECT."
   (cond ((not (%service-property-p object name)) (values nil nil))
+        ((and (or (%application-object-p object) (%document-object-p object)) (funcall '%extra-property-p object name))
+         (funcall '%extra-property-put host object name value)
+         (values value t))
         ((%document-object-p object)
          (%put-document-service-property host name value)
          (values value t))

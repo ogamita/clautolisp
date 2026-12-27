@@ -1,0 +1,51 @@
+Wblock (vla-wblock dv-doc (strcat dv-dir "/dxw0.dwg") dv-s0) -> nil
+Wblock (vla-wblock dv-doc (strcat dv-dir "/dxw.dwg") dv-s) -> nil
+Wblock (mapcar 'dv-there '("dxw0.dwg" "dxw.dwg")) -> (nil "dxw.dwg")
+Wblock (vla-wblock dv-doc (strcat dv-dir "/dxw2") dv-s) -> nil
+Wblock (vla-wblock dv-doc (strcat dv-dir "/dxw3.dxf") dv-s) -> nil
+Wblock (mapcar 'dv-there '("dxw2" "dxw2.dwg" "dxw3.dxf" "dxw3.dxf.dwg" "dxw3.dwg")) -> ("dxw2" nil "dxw3.dxf" nil nil)
+Wblock (progn (setq dv-i (vla-insertblock dv-ms (dv-p 0.0 0.0) (strcat dv-dir "/dxw.dwg") 1.0 1.0 1.0 0.0)) (vla-get-name dv-i)) -> error: Erreur Automation Clé introuvable
+Wblock (dv-blocks) -> "(\"*Model_Space\" \"*Paper_Space\" \"*Paper_Space0\" \"\")"
+Wblock (mapcar '(lambda (dv-x) (list (car dv-x) (cdr dv-x))) (progn (setq dv-r nil dv-e (cdr (assoc -2 (tblsearch "BLOCK" "dxw")))) (while dv-e (setq dv-r (cons (cons (cdr (assoc 0 (entget dv-e))) (cdr (assoc 10 (entget dv-e)))) dv-r) dv-e (entnext dv-e))) dv-r)) -> nil
+Wblock (vla-get-count dv-ms) -> 2
+Export (vla-export dv-doc (strcat dv-dir "/dxeDWG") "DWG" dv-s) -> error: Erreur Automation Argument incorrect
+Export (vla-export dv-doc (strcat dv-dir "/dxeWMF") "WMF" dv-s) -> nil
+Export (vla-export dv-doc (strcat dv-dir "/dxeSAT") "SAT" dv-s) -> nil
+Export (vla-export dv-doc (strcat dv-dir "/dxeEPS") "EPS" dv-s) -> nil
+Export (vla-export dv-doc (strcat dv-dir "/dxeBMP") "BMP" dv-s) -> nil
+Export (vla-export dv-doc (strcat dv-dir "/dxeDXX") "DXX" dv-s) -> error: Erreur Automation Argument incorrect
+Export (vla-export dv-doc (strcat dv-dir "/dxeSTL") "STL" dv-s) -> error: Erreur Automation Argument incorrect
+Export (vla-export dv-doc (strcat dv-dir "/dxenone") "" dv-s) -> error: Erreur Automation Argument incorrect
+Export (mapcar 'dv-there '("dxeDWG.dwg" "dxeWMF.wmf" "dxeSAT.sat" "dxeEPS.eps" "dxeBMP.bmp" "dxeDXX.dxx" "dxeSTL.stl" "dxenone" "dxenone.")) -> (nil "dxeWMF.wmf" nil "dxeEPS.eps" "dxeBMP.bmp" nil nil nil nil)
+Export (vla-export dv-doc (strcat dv-dir "/dxf0") "DXF" dv-s0) -> nil
+Export (dv-count "dxf0.dxf" '("CIRCLE" "LINE" "INSERT")) -> 3
+Export (list (= (getvar "DWGNAME") (vla-get-name dv-doc)) (getvar "DWGTITLED")) -> (T 1)
+Import (progn (setq dv-e (entlast)) (vla-import dv-doc (strcat dv-dir "/dxeDWG.dwg") (dv-p 0.0 0.0) 1.0)) -> error: Erreur Automation Argument incorrect
+Import (dv-new dv-e) -> ""
+Import (progn (setq dv-e (entlast)) (vla-import dv-doc (strcat dv-dir "/dxeSAT.sat") (dv-p 0.0 0.0) 1.0)) -> error: Erreur Automation Erreur de lecture du fichier ACIS
+Import (dv-new dv-e) -> ""
+Import (progn (setq dv-e (entlast)) (vla-import dv-doc (strcat dv-dir "/dxf0.dxf") (dv-p 7.0 0.0) 3.0)) -> error: Erreur Automation Fichier DXF incorrect
+Import (dv-new dv-e) -> ""
+Import (progn (setq dv-r nil) (while (setq dv-e (entnext dv-e)) (setq dv-r (cons (list (cdr (assoc 0 (entget dv-e))) (cdr (assoc 10 (entget dv-e))) (cdr (assoc 40 (entget dv-e))) (cdr (assoc 41 (entget dv-e)))) dv-r))) (vl-prin1-to-string (reverse dv-r))) -> "nil"
+Import (progn (setq dv-e (entlast)) (vla-import dv-doc (strcat dv-dir "/dxf0.dxf") (dv-p 0.0 0.0) 0.0)) -> error: Erreur Automation Fichier DXF incorrect
+Import (dv-new dv-e) -> ""
+LoadShapeFile (vla-loadshapefile dv-doc (findfile "ltypeshp.shx")) -> nil
+LoadShapeFile (progn (setq dv-r nil dv-x (tblnext "STYLE" T)) (while dv-x (setq dv-r (cons (list (cdr (assoc 2 dv-x)) (dv-base (cdr (assoc 3 dv-x))) (cdr (assoc 70 dv-x)) (cdr (assoc 42 dv-x))) dv-r) dv-x (tblnext "STYLE"))) (vl-prin1-to-string dv-r)) -> "((\"\" \"ltypeshp.shx\" 1 2.5) (\"Annotatif\" \"arial.ttf\" 0 2.5) (\"Standard\" \"arial.ttf\" 0 2.5))"
+LoadShapeFile (vla-loadshapefile dv-doc (findfile "ltypeshp.shx")) -> nil
+LoadShapeFile (vla-get-count (vla-get-textstyles dv-doc)) -> 3
+Layers (list (vla-get-used dv-y1) (vla-get-used dv-y2)) -> (:vlax-false :vlax-false)
+Layers (progn (vla-put-layer dv-c "DVL1") (list (vla-get-used dv-y1) (vla-get-used dv-y2))) -> (:vlax-false :vlax-false)
+Layers (progn (vla-generateusagedata dv-y) (list (vla-get-used dv-y1) (vla-get-used dv-y2))) -> (:vlax-true :vlax-false)
+Layers (progn (vla-put-layer dv-l "DVL2") (list (vla-get-used dv-y1) (vla-get-used dv-y2))) -> (:vlax-true :vlax-false)
+Layers (progn (vla-put-layer dv-c "0") (list (vla-get-used dv-y1) (vla-get-used dv-y2))) -> (:vlax-true :vlax-false)
+Layers (progn (vla-generateusagedata dv-y) (list (vla-get-used dv-y1) (vla-get-used dv-y2))) -> (:vlax-false :vlax-true)
+Layers (progn (setq dv-y3 (vla-add dv-y "DVL3")) (vla-get-used dv-y3)) -> :vlax-false
+Files (vla-getprojectfilepath (vla-get-files (vla-get-preferences dv-app)) "") -> error: Erreur Automation Erreur lors de l'obtention des propriétés
+Files (getvar "PROJECTNAME") -> ""
+Utility (vla-isremotefile (vla-get-utility dv-doc) "http://127.0.0.1/x.dwg" 'dv-r) -> :vlax-false
+Document (vlax-method-applicable-p dv-doc "ObjectIdToObject32") -> nil
+Document (mapcar '(lambda (dv-n) (vlax-property-available-p dv-doc dv-n)) '("Height" "SectionManager" "NumTransactions" "FileDependencies")) -> (T T nil nil)
+Application (mapcar '(lambda (dv-n) (vlax-property-available-p dv-app dv-n T)) '("Height" "Width" "WindowLeft" "WindowTop" "WindowState" "LocaleId" "HWND" "MenuBar" "MenuGroups" "Visible")) -> (T T T T T nil nil nil nil T)
+Document (mapcar '(lambda (dv-n) (vlax-property-available-p dv-doc dv-n T)) '("Height" "Width" "WindowState" "HWND" "WindowTitle")) -> (T T T nil nil)
+Menus (progn (setq dv-g (vla-item (vla-get-menugroups dv-app) 0) dv-q (vla-item (vla-get-menus dv-g) 0)) (list (vlax-get-property dv-q "Name") (vlax-get-property dv-q "NameNoMnemonic") (type (vlax-get-property dv-q "TagString")) (vlax-get-property dv-q "ShortcutMenu") (vlax-get-property dv-q "OnMenuBar") (type (vla-get-count dv-q)))) -> ("Menu des objets bloc d'attribut" "Menu des objets bloc d'attribut" STR :vlax-false :vlax-false INT)
+end

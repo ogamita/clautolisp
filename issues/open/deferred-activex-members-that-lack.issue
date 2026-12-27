@@ -11,22 +11,20 @@ entities, which they do not have. clautolisp 2.6.222 got =MLeaderStyle=, the mem
 dimension styles, views and viewports (probes =mleaderstyle=, =dimension-members=, =record-members=).
 clautolisp 2.6.223 got those of splines, hatches, inserts, meshes, solids, leaders, multileaders and colours (probes =entity-members=
 and =entity-members-2=).
+clautolisp 2.6.225 got those of the application, the documents, the utility, the blocks and the layers (probes =application-members=
+and =application-members-2=).
 
 * What lacks
 
-- =Application=: the window (=Height=, =Width=, =WindowLeft=, =WindowTop=, =WindowState=, =HWND=), =LocaleId=, =MenuBar=, =MenuGroups=,
-  =StatusId=, =VBE=, =Eval=, =LoadArx=, =LoadDVB=, =RunMacro=, =UnloadArx=, =UnloadDVB=, =ZoomPickWindow=; BricsCAD's =StatusBar=.
-- =Document=: the window, =SectionManager=, =Export=, =Import=, =LoadShapeFile=, =New=, =Open=, =Wblock=; on BricsCAD also
-  =FileDependencies=, =NumTransactions=, =StartTransaction=, =EndTransaction=, =AbortTransaction=, =ObjectIdToObject32=.
-- =PreferencesFiles=: =GetProjectFilePath=, =SetProjectFilePath=. =PreferencesProfiles=: =CopyProfile=, =DeleteProfile=,
-  =ExportProfile=, =GetAllProfileNames=, =ImportProfile=, =RenameProfile=, =ResetProfile=. The preferences that no system variable holds
-  are kept for the session only.
-- =Utility=: =GetInput=, =GetSubEntity=, =GetRemoteFile=, =PutRemoteFile=, =IsRemoteFile=, =LaunchBrowserDialog=, the two methods of modeless
-  operations.
-- Blocks: =AddSection=, =AddCustomObject=; BricsCAD's =IsDependent=, =IsFromOverlayReference=, =IsResolved=, =IsUnloaded=, =GetReferences=.
-  =AddPViewport= belongs to =PaperSpace= only.
-- Records: =Layers.GenerateUsageData=; =Split= of a =Viewport=, which AutoCAD does and BricsCAD does not implement: the table of the
-  viewports here has one record for each name.
+- =Application=: =VBE=, =Eval=, =LoadDVB=, =RunMacro=, =UnloadDVB=, =ZoomPickWindow=; BricsCAD's =StatusBar=. =MenuGroups= has the main group
+  only, without menus, and =MenuBar= is empty: clautolisp reads no menu file.
+- =Document=: =New=, =Open=; an object for =SectionManager=; BricsCAD's =FileDependencies=. =Export= of WMF, BMP and EPS files.
+- =PreferencesProfiles=: =CopyProfile=, =ExportProfile=, =ImportProfile=, =RenameProfile=, =ResetProfile=. The preferences that no
+  system variable holds are kept for the session only, and so are the paths of projects.
+- =Utility=: =GetSubEntity=, =GetRemoteFile=, =PutRemoteFile=, =LaunchBrowserDialog=.
+- Blocks: =AddSection=, =AddCustomObject=. =AddPViewport= belongs to =PaperSpace= only.
+- Records: =Split= of a =Viewport=, which AutoCAD does and BricsCAD does not implement: the table of the viewports here has one
+  record for each name.
 - =TableStyle= and =Table=: the methods of cell styles, data types, formats, grids and overrides (the names that end in =2=, among
   others), =BitFlags=, =NumCellStyles=, =TemplateId=.
 - =AcCmColor.SetColorBookColor=: the colour books are files of the products.
@@ -34,6 +32,11 @@ and =entity-members-2=).
 
 * Smaller differences
 
+- The size, the place and the state of a window are kept for the session: no window moves, also in the graphical program.
+- =InsertBlock= of a file that =Wblock= wrote a moment before is an error in AutoCAD 2022 (key not found; a block without a name
+  stays), with a path with slashes; the reason is not known. Here, as in BricsCAD, the block is inserted.
+- What AutoCAD's =Import= does with a DXF file in an empty drawing, and with one that has only entities, was not measured: here an
+  empty drawing takes it. What the products write when the name for =Wblock= ends in =.dxf= was not looked at: here it is a DXF file.
 - The extended data that =SetXData= gives to a symbol table are kept for the session: the drawing database of clautolisp has no
   object for the tables themselves, and a file loses them.
 - The =SortentsTable= of AutoCAD loses the pair of an entity that is erased; here, as in BricsCAD, it stays.
