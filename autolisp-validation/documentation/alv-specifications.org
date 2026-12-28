@@ -1232,6 +1232,10 @@ ALV-CMD-243 checks BricsCAD V25 PLACEVIEW under --advanced. Provide :space "pape
 
 ALV-CMD-244 checks BricsCAD V25 POINTCLOUDGEOGRAPHICLOCATION under --advanced. Specify :cloud-formats (("cloud" "E57")) with verified formats of the selected cloud bindings. Check Geolocation, Transform and Relative against LAS and LAZ. Omit unknown formats.
 
+** Check plot device availability before preview
+
+ALV-CMD-245 checks Native PREVIEW under --advanced. Specify :plot-device "none" for a verified None printer or "configured" for a selected device. An unobserved device remains unresolved, including after a change to the plot configuration.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

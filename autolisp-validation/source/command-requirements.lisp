@@ -264,6 +264,7 @@
                     :user-light-use ("display" "create")
                     :material-write-scope ("project" "library")
                     :library-location ("appdata" "isolated")
+                    :plot-device ("none" "configured")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

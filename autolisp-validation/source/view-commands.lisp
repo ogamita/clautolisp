@@ -271,5 +271,9 @@
            (funcall issue "ALV-CMD-244" item
                     (format nil "Geographic positioning supports LAS and LAZ. Select a supported cloud instead of ~A" kind)
                     :warning)))))
+    ((and (equal name "PREVIEW") (equal "none" (getf facts :plot-device)))
+     (funcall issue "ALV-CMD-245" (first args)
+              "PREVIEW cannot use the None printer. Select a plot device for the current layout"
+              :warning))
     ;; End of view checks.
     ))
