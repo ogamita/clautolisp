@@ -30,6 +30,7 @@
                (:file "source/file-commands")
                (:file "source/reference-commands")
                (:file "source/point-cloud-commands")
+               (:file "source/geometry-commands")
                (:file "source/geographic-commands")
                (:file "source/civil-commands")
                (:file "source/bim-commands")

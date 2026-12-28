@@ -12624,14 +12624,14 @@
     (:id "ALV-CMD-407-NEG" :kind :negative :status :scenario :fixture "Observe actual scan metadata independently of bubble display" :expect :no-finding)
     (:id "ALV-CMD-407-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-408" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-408" :revision 2 :category :cmd :volume :cad
    :title "NURBS control vertex removal leaves fewer than two in a direction"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "NURBS control vertex removal leaves fewer than two in a direction" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: CVREMOVE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CVREMOVE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-408-POS" :kind :positive :status :scenario :fixture "Verified selected removal leaves one or zero control vertices in affected U or V direction under target contract" :expect :finding)
     (:id "ALV-CMD-408-NEG" :kind :negative :status :scenario :fixture "Retain at least documented minimum and verify actual knot and control structure" :expect :no-finding)

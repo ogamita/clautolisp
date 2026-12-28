@@ -1913,6 +1913,10 @@ ALV-CMD-406 checks BricsCAD V25 POINTCLOUDREFERENCE under --advanced. Identify c
 
 ALV-CMD-407 checks BricsCAD V25 POINTCLOUDSHOWBUBBLES under --advanced. List position IDs present in scan metadata in :scan-positions and those expected to be removed in :scan-deletions. Only No with overlapping IDs raises a warning. A missing or dynamic response leaves visibility unresolved.
 
+** Check remaining control vertices along the selected NURBS direction
+
+ALV-CMD-408 checks AutoCAD CVREMOVE under --advanced. Supply :cv-removals rows (entity-binding axis initial-count removal-count) for the actual point selection, axis "u", "v" or "curve". ALV checks the explicit Direction when supplied and warns below two remaining vertices. Omit unverified selections.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

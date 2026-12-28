@@ -446,6 +446,7 @@
       (when (and (eq target :bricscad-v25) (equal "persistent" (getf facts :point-snap-use)))
         (check-cloud-snap analysis driver name args facts state issue))
       (check-point-cloud-command analysis target name args values facts state issue)
+      (check-geometry-command analysis target name args facts issue)
       (check-geographic-command analysis target name args values facts state issue)
       (check-native-management analysis target driver args values facts state issue)
       (check-view-command analysis target name args values facts state issue)

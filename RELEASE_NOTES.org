@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check remaining control vertices along the selected NURBS direction. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check scan positions retained when point cloud bubbles are hidden. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check cached scan attachments after the point cloud reference dialog. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
