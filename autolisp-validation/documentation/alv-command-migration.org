@@ -1829,6 +1829,10 @@ ALV-CMD-405 checks BricsCAD V25 GEOMAPMODE under --advanced. Specify :map-mode-u
 
 ALV-CMD-406 checks BricsCAD V25 POINTCLOUDREFERENCE under --advanced. Identify cached scans by the second column of :cloud-cache. List scan IDs consumed as new attachments in :expected-scan-inserts and all scans actually inserted by the completed dialog in :dialog-scan-inserts. An explicit empty list means no insertions. Omit the latter if the outcome is unknown.
 
+** Check scan positions retained when point cloud bubbles are hidden
+
+ALV-CMD-407 checks BricsCAD V25 POINTCLOUDSHOWBUBBLES under --advanced. List position IDs present in scan metadata in :scan-positions and those expected to be removed in :scan-deletions. Only No with overlapping IDs raises a warning. A missing or dynamic response leaves visibility unresolved.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

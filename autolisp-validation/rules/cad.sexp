@@ -12611,14 +12611,14 @@
     (:id "ALV-CMD-406-NEG" :kind :negative :status :scenario :fixture "Complete supported attachment and resolve resulting cloud entity" :expect :no-finding)
     (:id "ALV-CMD-406-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-407" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-407" :revision 2 :category :cmd :volume :cad
    :title "Hidden scan bubbles mistaken for removed scan positions"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Hidden scan bubbles mistaken for removed scan positions" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDSHOWBUBBLES")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDSHOWBUBBLES" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-407-POS" :kind :positive :status :scenario :fixture "Verified visibility disabled while scan locations remain available" :expect :finding)
     (:id "ALV-CMD-407-NEG" :kind :negative :status :scenario :fixture "Observe actual scan metadata independently of bubble display" :expect :no-finding)

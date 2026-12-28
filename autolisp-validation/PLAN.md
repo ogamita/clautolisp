@@ -545,3 +545,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-404 Compare map image providers when source provenance must be preserved.
 - [x] ALV-CMD-405 Distinguish the map style inquiry from a style change.
 - [x] ALV-CMD-406 Check cached scan attachments after the point cloud reference dialog.
+- [x] ALV-CMD-407 Check scan positions retained when point cloud bubbles are hidden.

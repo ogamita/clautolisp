@@ -562,5 +562,14 @@
              (funcall issue "ALV-CMD-406" (first args)
                       (format nil "Reference manager did not attach cached scans ~{~A~^, ~}. Use Insert and verify the resulting cloud entities" missing)
                       :warning))))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDSHOWBUBBLES")
+          (equal "NO" (reference-choice analysis name (second args)
+                                        '(("YES" "_Y" "_YES") ("NO" "_N" "_NO")))))
+     (let ((retained (intersection (getf facts :scan-positions) (getf facts :scan-deletions)
+                                   :test #'equal)))
+       (when retained
+         (funcall issue "ALV-CMD-407" (second args)
+                  (format nil "Hiding bubbles preserves scan positions ~{~A~^, ~}. Check scan metadata before reporting deletion" retained)
+                  :warning))))
     ;; End of point cloud checks.
     ))

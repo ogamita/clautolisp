@@ -927,6 +927,8 @@ ALV-CMD-404 checks BricsCAD V25 GEOMAPIMAGETYPE under --advanced. Set :map-provi
 ALV-CMD-405 checks BricsCAD V25 GEOMAPMODE under --advanced. Specify :map-mode-use "change" if the caller relies on a change, or "inspect" for a query. An explicit integer mode from 0 to 8 following this no-input command also indicates a setting attempt. The AutoCAD system variable is outside this command check.
 .PP
 ALV-CMD-406 checks BricsCAD V25 POINTCLOUDREFERENCE under --advanced. Identify cached scans by the second column of :cloud-cache. List scan IDs consumed as new attachments in :expected-scan-inserts and all scans actually inserted by the completed dialog in :dialog-scan-inserts. An explicit empty list means no insertions. Omit the latter if the outcome is unknown.
+.PP
+ALV-CMD-407 checks BricsCAD V25 POINTCLOUDSHOWBUBBLES under --advanced. List position IDs present in scan metadata in :scan-positions and those expected to be removed in :scan-deletions. Only No with overlapping IDs raises a warning. A missing or dynamic response leaves visibility unresolved.
 .SH EXIT STATUS
 .TP
 .B 0
