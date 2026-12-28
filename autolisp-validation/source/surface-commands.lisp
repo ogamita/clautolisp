@@ -126,6 +126,23 @@
          (let ((parts (export-components destination)))
            (and parts (member parts (getf facts :protected-files) :key #'export-components :test #'equalp))))))
 
+(defun check-fillet-chains (analysis inputs facts issue)
+  (loop while inputs
+        do (let* ((arg (pop inputs))
+                  (mode (reference-choice analysis "FILLETEDGE" arg
+                                          '(("CHAIN" "_C" "_CHAIN") ("LOOP" "_L" "_LOOP")
+                                            ("RADIUS" "_R" "_RADIUS")))))
+             (cond ((equal mode "CHAIN")
+                    (let* ((seed (pop inputs))
+                           (added (rest (mesh-row seed facts :tangent-chains)))
+                           (outside (intersection added (getf facts :protected-edges) :test #'equal)))
+                      (when outside
+                        (funcall issue "ALV-CMD-464" seed
+                                 (format nil "Chain includes protected tangent edges ~{~A~^, ~}. Select permitted edges individually" outside)
+                                 :warning))))
+                   ((equal mode "RADIUS") (pop inputs))
+                   ((not (edge-input-p arg)) (return))))))
+
 (defun check-surface-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :autocad)
              (member name '("PLANESURF" "THICKEN") :test #'equal))
@@ -231,5 +248,7 @@
              (funcall issue "ALV-CMD-462" (second args)
                       (format nil "Include all entities adds ~{~A~^, ~} outside the section scope. Select authorized geometry explicitly" outside)
                       :warning))))))
+    ((and (target-matches-p target :autocad) (equal name "FILLETEDGE"))
+     (check-fillet-chains analysis (rest args) facts issue))
     ;; End of surface checks.
     ))
