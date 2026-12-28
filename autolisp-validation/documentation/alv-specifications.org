@@ -1276,6 +1276,10 @@ ALV-CMD-254 checks Native VIEWRES under --advanced. Specify :viewres 100 as the 
 
 ALV-CMD-255 checks AutoCAD VIEWSETPROJ under --advanced. Identify open drawings in :open-drawings and drawings containing Inventor views in :inventor-drawings. Specify :project-change "changed" or "unchanged" and :project-resolution "immediate" or "after-restart". A changed project is deferred when the two drawing inventories overlap.
 
+** Check drafting defaults mistaken for updates to existing views
+
+ALV-CMD-256 checks AutoCAD VIEWSTD under --advanced. Set :standard-change "changed" for verified new defaults and list existing views in :layout-views and those expected to adopt the new standard via this command in :standard-targets. New base views can use the changed defaults.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

@@ -361,5 +361,12 @@
      (funcall issue "ALV-CMD-255" (first args)
               "An open drawing contains Inventor views. Restart AutoCAD and verify the project file before resolving references"
               :warning))
+    ((and (target-matches-p target :autocad) (equal name "VIEWSTD")
+          (equal "changed" (getf facts :standard-change)))
+     (let ((old (intersection (getf facts :layout-views) (getf facts :standard-targets) :test #'string-equal)))
+       (when old
+         (funcall issue "ALV-CMD-256" (first args)
+                  (format nil "VIEWSTD changes defaults for new base views. Edit or recreate existing view ~A" (first old))
+                  :warning))))
     ;; End of view checks.
     ))

@@ -277,6 +277,7 @@
                     :curve-use ("geometry" "display")
                     :project-change ("changed" "unchanged")
                     :project-resolution ("immediate" "after-restart")
+                    :standard-change ("changed" "unchanged")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
