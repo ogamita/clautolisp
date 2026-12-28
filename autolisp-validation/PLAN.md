@@ -268,3 +268,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-127 Check XOPEN editing against authorized xref sources.
 - [x] ALV-CMD-128 Check embedded OLE objects for required source updates.
 - [x] ALV-CMD-129 Track edits made in a separate mechanical component copy.
+- [x] ALV-CMD-130 Compare mechanical block types before replacement.

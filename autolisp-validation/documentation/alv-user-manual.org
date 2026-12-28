@@ -798,6 +798,10 @@ ALV-CMD-128 checks native INSERTOBJ under --advanced with :platform "windows". S
 
 ALV-CMD-129 checks BricsCAD V25 BMOPENCOPY under --advanced with :external-components ("part"), :copy-open-result "success" and :component-update "original". Declare :copy-edits "modified" for verified work confined to the copy. ALV also recognizes a successful POINT edit with :copy-edit-result "success". Saving the copy does not replace the original. A verified :copy-replacement "success" via BMREPLACE discharges the obligation.
 
+** Compare mechanical block types before replacement
+
+ALV-CMD-130 checks BricsCAD V25 BMREPLACE under --advanced. Supply :mechanical-block-type and :replacement-block-type as canonical type identifiers of the selected mechanical block and its proposed replacement from the dialog. Compare the effective types after any explicit conversion. Missing dialog information stays unknown.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

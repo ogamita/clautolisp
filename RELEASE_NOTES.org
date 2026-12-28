@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Compare mechanical block types before replacement. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Track edits made in a separate mechanical component copy. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check embedded OLE objects for required source updates. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

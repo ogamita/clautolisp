@@ -154,6 +154,8 @@
     (:document-handles ("doc"))
     (:cut-entities ("edge"))
     (:attribute-block "BA") (:attribute-value "va") (:attribute-default "new")
+    (:mechanical-block-type "type-a")
+    (:replacement-block-type "type-b")
     (:xref-source "parts/a.dwg")
     (:attribute-xdata ("APP"))
     (:restricted-blocks ("Door"))

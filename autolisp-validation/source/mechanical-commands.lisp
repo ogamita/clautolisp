@@ -6,7 +6,12 @@
              "BMOPENCOPY edits a separate drawing. Replace the intended component to apply the changes" :warning)))
 
 (defun check-mechanical-command (name args facts state issue)
-  (declare (ignorable issue))
+  (when (equal name "BMREPLACE")
+    (let ((old (getf facts :mechanical-block-type)) (new (getf facts :replacement-block-type)))
+      (when (and old new (not (string-equal old new)))
+        (funcall issue "ALV-CMD-130" (first args)
+                 (format nil "BMREPLACE requires the same mechanical block type. Expected ~A, got ~A" old new)
+                 :warning))))
   (cond
     ((and (equal name "BMOPENCOPY") (selected-entity-p (second args) facts :external-components)
           (equal "success" (getf facts :copy-open-result))
