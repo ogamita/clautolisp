@@ -123,6 +123,7 @@
                                 ("PEDITACCEPT" . :peditaccept)
                                 ("SURFACEASSOCIATIVITY" . :surfaceassociativity)
                                 ("SELECTSIMILARMODE" . :selectsimilarmode)
+                                ("DGNIMPORTMODE" . :dgnimportmode)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))

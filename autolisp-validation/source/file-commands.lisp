@@ -68,5 +68,13 @@
          (funcall issue "ALV-CMD-085" (first args)
                   (format nil "BricsCAD exports the parent drawing only. Convert the reference ~A separately" pending)
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "DGNIMPORT"))
+     (let* ((mode (getf facts :dgnimportmode))
+            (actual (case mode (0 "new") ((1 2) "current")))
+            (expected (getf facts :import-destination)))
+       (when (and actual (member expected '("current" "new") :test #'equal) (not (equal actual expected)))
+         (funcall issue "ALV-CMD-086" (first args)
+                  (format nil "DGNIMPORTMODE ~D selects the ~A drawing. Obtain the destination document explicitly"
+                          mode actual) :warning))))
     ;; End of file command checks.
     ))

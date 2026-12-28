@@ -285,6 +285,8 @@ ALV-CMD-083 checks BricsCAD ACISIN under --advanced with :command-facts (:acis-f
 ALV-CMD-084 checks native ACISOUT under --advanced with :command-facts (:line-entities ("edge") :acis-export "all"). It reports named lines, arcs, MTEXT and polylines before the selection terminator. Solids, surfaces, regions and legacy bodies are exportable. Use "eligible-only" when omitted objects are acceptable. See probes/sunset/probe-solid-files.lsp.
 .PP
 ALV-CMD-085 checks BricsCAD -DGNEXPORT under --advanced with :command-facts (:nested-xrefs ("a.dwg" "b.dwg") :converted-xrefs ("a.dwg") :dgn-delivery "references"). List source paths converted separately, using () for none. Omission means unknown. DGNEXPXREFMODE governs references in the parent and cannot convert the dependent files themselves.
+.PP
+ALV-CMD-086 checks AutoCAD DGNIMPORT under --advanced with :command-facts (:dgnimportmode 0 :import-destination "current"). Mode 0 opens a new drawing. Modes 1 and 2 use the current drawing. SETVAR overrides the initial mode. Choose "acquired" when subsequent code explicitly obtains the actual document.
 .SH EXIT STATUS
 .TP
 .B 0
