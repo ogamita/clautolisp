@@ -536,6 +536,10 @@ ALV-CMD-069 checks AutoCAD SURFBLEND edge pairs and SURFTRIM selection sets unde
 
 ALV-CMD-070 checks BricsCAD EXTRUDE and REVOLVE under --profile portability. Supply verified effective settings at the command site with :command-facts (:extrusion-mode "auto" :parent-contact "intersects" :extrudeinside 1 :parent-use "unchanged"). For "touches" use :extrudeoutside. Values 1 and 2 subtract or unite, while 0 preserves the parent. See the Bricsys system variable references for EXTRUDEINSIDE and EXTRUDEOUTSIDE.
 
+** Check SELECTSIMILAR property masks
+
+ALV-CMD-071 checks SELECTSIMILAR under --advanced with :command-facts (:selectsimilarmode 130 :similar-match "color"). Supply an integer mask from 0 to 255. SETVAR overrides the configured mask. The property bits follow Cador command-spacing-similar.lisp. The color bit was measured using modes 130 and 131 in probes/sunset/probe-more-commands-16.lsp. Select "filtered" for independent filtering.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

@@ -122,6 +122,7 @@
                                 ("OFFSETERASE" . :offseterase)
                                 ("PEDITACCEPT" . :peditaccept)
                                 ("SURFACEASSOCIATIVITY" . :surfaceassociativity)
+                                ("SELECTSIMILARMODE" . :selectsimilarmode)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))

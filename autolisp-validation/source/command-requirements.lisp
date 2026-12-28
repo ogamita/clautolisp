@@ -94,6 +94,7 @@
                     :parent-contact ("intersects" "touches" "none")
                     :parent-use ("unchanged" "modify")
                     :extrudeinside (0 1 2) :extrudeoutside (0 1 2)
+                    :similar-match ("color" "layer" "linetype" "linetype-scale" "lineweight" "plot-style" "style" "name" "filtered")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

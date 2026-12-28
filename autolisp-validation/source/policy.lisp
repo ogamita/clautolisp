@@ -142,6 +142,7 @@
     (:gapped-enclosure ("top" "side" "base"))
     (:auto-trimmed ("edge" "sheet"))
     (:edited-edges ("edge"))
+    (:selectsimilarmode 130)
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
@@ -165,6 +166,7 @@
                       (and (listp value) (rest value)
                            (every (lambda (item) (and (stringp item) (plusp (length item)))) value)
                            (= (length value) (length (remove-duplicates value :test #'string-equal)))))
+                     ((eq key :selectsimilarmode) (typep value '(integer 0 255)))
                      ((eq key :line-segment)
                       (and (listp value) (= 5 (length value))
                            (stringp (first value)) (plusp (length (first value)))

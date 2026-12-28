@@ -237,6 +237,15 @@
                       (protocol-point-p (nth (1+ next) tail)))
              (named-selection (subseq tail 0 (1+ next))))))))
 
+(defun missing-similar-property (facts)
+  ;; Same mask order as Cador *similar-groups*, including group 62/420 for color.
+  (let* ((mask (getf facts :selectsimilarmode))
+         (property (getf facts :similar-match))
+         (bit (position property '("color" "layer" "linetype" "linetype-scale"
+                                   "lineweight" "plot-style" "style" "name") :test #'equal)))
+    (when (and bit (typep mask '(integer 0 255)) (not (logbitp bit mask)))
+      property)))
+
 (defun check-drawing-command (analysis state driver args values issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -455,6 +464,13 @@
          (when edge
            (funcall issue "ALV-CMD-069" edge
                     "SURFACEASSOCIATIVITY is off. Enable it before creation or rebuild the surface after editing the edge" :warning))))
+      ((and (or (native-cad-p target) (eq target :clautolisp))
+            (equal name "SELECTSIMILAR") (named-selection (rest args)))
+       (let ((property (missing-similar-property facts)))
+         (when property
+           (funcall issue "ALV-CMD-071" (first args)
+                    (format nil "SELECTSIMILARMODE ~D ignores ~A. Enable matching or filter the results"
+                            (getf facts :selectsimilarmode) property) :warning))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))
