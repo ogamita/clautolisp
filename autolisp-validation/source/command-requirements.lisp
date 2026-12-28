@@ -31,6 +31,10 @@
      ((:text-container "block" "direct")
       (:ordering-scope "external" "internal"))
      "TEXTTOFRONT cannot move nested text independently of its block. Reorder the container for external draw order" :warning)
+    ("ALV-CMD-041" :advanced :native ("HATCHGENERATEBOUNDARY") :selection
+     ((:hatch-edit "planned" "none")
+      (:boundary-update "automatic" "recompute" "static"))
+     "HATCHGENERATEBOUNDARY creates a non-associative polyline. Regenerate it after modifying the hatch" :warning)
     ;; End of command requirements.
     ))
 

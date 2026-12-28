@@ -442,6 +442,10 @@ ALV-CMD-039 uses --advanced with :command-facts (:textfit "single-line" :mtext-e
 
 ALV-CMD-040 checks TEXTTOFRONT for native targets under --advanced with :command-facts (:text-container "block" :ordering-scope "external"). TEXTTOFRONT cannot move nested text independently of its block. Reorder the container for external draw order.
 
+** Check hatch boundary update requirements
+
+ALV-CMD-041 checks HATCHGENERATEBOUNDARY for native targets under --advanced with :command-facts (:hatch-edit "planned" :boundary-update "automatic"). HATCHGENERATEBOUNDARY creates a non-associative polyline. Regenerate it after modifying the hatch.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

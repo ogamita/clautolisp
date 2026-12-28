@@ -179,3 +179,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-038 Check SOLID presentation with FILLMODE off.
 - [x] ALV-CMD-039 Check TEXTFIT selections against entity bindings.
 - [x] ALV-CMD-040 Check nested text ordering.
+- [x] ALV-CMD-041 Check hatch boundary update requirements.

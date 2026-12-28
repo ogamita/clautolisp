@@ -680,4 +680,6 @@
                                 facts "autocad-2022")))))
   (check-command-requirement "ALV-CMD-040" "(command \"_.TEXTTOFRONT\" \"_Text\")"
                              '(:text-container "block" :ordering-scope "external") "autocad-2022" :advanced)
+  (check-command-requirement "ALV-CMD-041" "(command \"_.HATCHGENERATEBOUNDARY\" e \"\")"
+                             '(:hatch-edit "planned" :boundary-update "automatic") "autocad-2022" :advanced)
   :done)
