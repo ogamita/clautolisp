@@ -261,5 +261,16 @@
                             (first item) (second item))
                     :warning)
            (return)))))
+    ((and (member name '("TINEDIT" "-TINEDIT") :test #'equal) (edge-input-p (second args)))
+     (let* ((operation (reference-choice analysis name (third args)
+                                        '(("REMOVE POINTS" "_REMOVEPOINTS" "_REMOVE POINTS")
+                                          ("DELETE LINE" "_DELETELINE" "_DELETE LINE")
+                                          ("REMOVE OUTER EDGES" "_REMOVEOUTEREDGES" "_REMOVE OUTER EDGES"))))
+            (protected (if (equal operation "REMOVE POINTS") :survey-controls :protected-edges))
+            (lost (and operation (intersection (getf facts protected) (getf facts :tin-edit-targets) :test #'equal))))
+       (when lost
+         (funcall issue "ALV-CMD-322" (third args)
+                  (format nil "~A removes protected survey geometry ~{~A~^, ~}. Narrow the selection or verify authorization" operation lost)
+                  :warning))))
     ;; End of Civil checks.
     ))

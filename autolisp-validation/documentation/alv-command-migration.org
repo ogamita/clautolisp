@@ -1489,6 +1489,10 @@ ALV-CMD-320 checks BricsCAD V25 TIN and -TIN under --advanced. Set :survey-contr
 
 ALV-CMD-321 checks BricsCAD V25 TIN and -TIN under --advanced. List only newly interpolated vertex IDs in :densified-vertices and IDs reported as independent field measurements in :measured-samples. Use the same case-sensitive identifier space for both lists.
 
+** Check TIN point and edge removals against protected survey geometry
+
+ALV-CMD-322 checks BricsCAD V25 TINEDIT and -TINEDIT under --advanced. After a surface pick, resolve Remove Points, Delete Line or Remove Outer Edges. Give resolved target IDs in :tin-edit-targets and protected point IDs in :survey-controls or protected breakline edge IDs in :protected-edges. Exclude authorized removals from the protected sets.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
