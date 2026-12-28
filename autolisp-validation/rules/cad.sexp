@@ -13599,14 +13599,14 @@
     (:id "ALV-CMD-439-NEG" :kind :negative :status :scenario :fixture "Refine only required faces or adapt resolution" :expect :no-finding)
     (:id "ALV-CMD-439-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-440" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-440" :revision 2 :category :cmd :volume :cad
    :title "Mesh smoothing conversion assumed to preserve original exact solid representation"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Mesh smoothing conversion assumed to preserve original exact solid representation" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHSMOOTH" "AutoLISP Spec 0.14.87 / Command Entry: CONVTOMESH")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHSMOOTH" "AutoLISP Spec 0.14.87 / Command Entry: CONVTOMESH" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-440-POS" :kind :positive :status :scenario :fixture "Verified eligible solid converted to tessellated mesh and downstream expects original analytic geometry" :expect :finding)
     (:id "ALV-CMD-440-NEG" :kind :negative :status :scenario :fixture "Preserve original or validate conversion accuracy and resulting type" :expect :no-finding)

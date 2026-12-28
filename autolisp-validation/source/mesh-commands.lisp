@@ -90,6 +90,15 @@
                               :warning)
                      (return-from check-mesh-budget)))))))
 
+(defun check-mesh-conversion (args facts issue)
+  (dolist (pick (named-selection (rest args)))
+    (when (and (selected-entity-p pick facts :mesh-conversions)
+               (selected-entity-p pick facts :solid-entities)
+               (selected-entity-p pick facts :analytic-mesh-reads))
+      (funcall issue "ALV-CMD-440" pick
+               "The tessellated mesh cannot preserve the exact solid representation. Retain the analytic source or validate approximation accuracy"
+               :warning))))
+
 (defun check-mesh-command (analysis name args values facts issue)
   (cond
     ((equal name "MESHCAP")

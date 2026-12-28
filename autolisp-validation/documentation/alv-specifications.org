@@ -2012,6 +2012,10 @@ ALV-CMD-438 checks AutoCAD MESHREFINE under --advanced. Identify whole object bi
 
 ALV-CMD-439 checks AutoCAD MESHREFINE under --advanced. Identify whole objects in :whole-meshes. Use :refined-faces and :refined-bytes rows (binding count) for verified post-refinement estimates or measurements of distinct objects. Set :mesh-face-limit and/or :mesh-byte-limit for the selection. ALV sums known costs once per binding. Even a lower bound above a limit is sufficient.
 
+** Check tessellated solids against exact geometry consumers
+
+ALV-CMD-440 checks AutoCAD MESHSMOOTH and AutoCAD or BricsCAD CONVTOMESH under --advanced. Identify original solids in :solid-entities, verified conversions in :mesh-conversions and converted results consumed as exact analytic geometry in :analytic-mesh-reads. Exclude consumers using a retained solid or accepting tessellation.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
