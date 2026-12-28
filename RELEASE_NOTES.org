@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.271 / alfe 2.6.271 /
-read-autolisp 2.6.271). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.272 / alfe 2.6.272 /
+read-autolisp 2.6.272). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2015,6 +2015,8 @@ goes up from the current plane; BricsCAD dialects go to the left of the curve an
 warns of the difference. Repaired: AutoCAD refused solids with splines in DXF files of 2010; the numbers of solids with splines in
 2018 files of AutoCAD were wrong when their edges had a tolerance; and SLICE and the solid commands could take two faces with
 splines for apart when they met.
+
+*2.6.272*: *Builds with SBCL 2.6.10 on macOS arm64.* A compiler error of that SBCL release stopped the build of clautolisp and alfe.
 
 *2.6.271*: *LOFT makes surfaces.* With the option MOde SUrface, and for open curves in any mode, LOFT makes a LOFTEDSURFACE between
 two lines, arcs, polylines, splines or closed outlines, with the groups that AutoCAD and BricsCAD give it. AREA, EXPLODE, SLICE,

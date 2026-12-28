@@ -1,0 +1,98 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: sbcl-2610-registry-native-compiler-error -- clautolisp does not build with SBCL 2.6.10 on macOS arm64
+#+STATUS: DONE
+#+PRIORITY: P1
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: fix-sbcl-2610-registry-native
+
+* Context
+
+Found 2026-12-28, when MacPorts upgraded SBCL from 2.6.9 to 2.6.10 on the Mac
+that also hosts the macOS CI runner. Compiling =%expand-environment-strings=
+in =clautolisp/cador/source/registry-native.lisp= stopped the build:
+
+#+begin_example
+#<SB-C:TN t1[NL0] :NORMAL> is wired to location 0 in SC UNSIGNED-REG
+of kind :NORMAL that it conflicts with.
+#+end_example
+
+SBCL 2.6.9 compiles it.
+
+* Cause
+
+A bug of SBCL on arm64, not of clautolisp. It needs a foreign call that
+returns an unsigned integer narrower than 64 bits, whose result is both the
+second or a later argument of another foreign call in the same function and
+used after that call. The smallest form, without CFFI:
+
+#+begin_src lisp
+(compile nil
+ '(lambda (a)
+   (let ((n (sb-alien:alien-funcall
+             (sb-alien:extern-alien "f" (function (sb-alien:unsigned 32))))))
+     (sb-alien:alien-funcall
+      (sb-alien:extern-alien "g" (function sb-alien:void
+                                           (sb-alien:unsigned 32)
+                                           (sb-alien:unsigned 32)))
+      a n)
+     n)))
+#+end_src
+
+Measured on 2.6.10, macOS arm64: it fails with (unsigned 32) and
+(unsigned 16) results; it compiles with (unsigned 64) or (signed 32), with N
+as the first argument, with N not used after the call, and with
+(optimize debug). Every variant compiles with 2.6.9.
+
+SBCL commit 1528431bfa (2026-11-28, "arm64: correctly truncate values from
+alien-funcall", lp#2178331, in 2.6.11) most likely repairs it: the same change
+of the integer :ALIEN-REP method, applied in memory to 2.6.10, makes every
+failing variant compile. 2.6.11 itself was not run.
+
+* Resolved 2026-12-28 (clautolisp 2.6.272)
+
+The foreign call is in a function of its own,
+=%expand-environment-strings-into=, called twice, so that the count passes
+through a full call. The calls to ExpandEnvironmentStringsW and their
+arguments are the same as before. =registry-native.lisp= compiles with 2.6.9
+and 2.6.10. The test =environment-strings-expand-in-two-calls= checks the
+protocol on every host with the foreign call replaced. The real call runs on
+Windows only (verify:vl-registry:windows reads a REG_EXPAND_SZ value).
+
+* Draft for SBCL (NOT SENT)
+
+As the bug seems to be repaired already, a comment on lp#2178331 rather than a
+new bug:
+
+#+begin_example
+On arm64, SBCL 2.6.10 also fails with an internal compiler error on code
+affected by this bug (2.6.9 compiles it):
+
+(compile nil
+ '(lambda (a)
+   (let ((n (sb-alien:alien-funcall
+             (sb-alien:extern-alien "f" (function (sb-alien:unsigned 32))))))
+     (sb-alien:alien-funcall
+      (sb-alien:extern-alien "g" (function sb-alien:void
+                                           (sb-alien:unsigned 32)
+                                           (sb-alien:unsigned 32)))
+      a n)
+     n)))
+
+#<SB-C:TN t1[NL0] :NORMAL> is wired to location 0 in SC UNSIGNED-REG of kind
+:NORMAL that it conflicts with.
+  (SB-REGALLOC::PACK-WIRED-TN ...)
+  (SB-REGALLOC::PACK-WIRED-TNS ...)
+  (SB-REGALLOC::PACK-ITERATIVE ...)
+
+It needs a narrow unsigned result that is the second or a later argument of
+another alien call and is used after it. (unsigned 64) and (signed 32) results
+compile, and so does (optimize debug).
+
+Applying the :ALIEN-REP change of commit 1528431bfa in memory to 2.6.10 makes
+it compile, so 2.6.11 should be right; I have not run 2.6.11. The form may be
+useful as a regression test. "f" and "g" need not exist to see the error.
+
+SBCL 2.6.10 (MacPorts), Darwin 25.5.0, ARM64, started with
+--no-sysinit --no-userinit.
+#+end_example
