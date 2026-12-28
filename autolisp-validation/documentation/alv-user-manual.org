@@ -1801,6 +1801,10 @@ ALV-CMD-378 checks BricsCAD V25 POINTCLOUDFITROOMS under --advanced. Specify :ro
 
 ALV-CMD-379 checks BricsCAD V25 POINTCLOUDDEVIATION Entire drawing under --advanced. Specify :reference-distances rows (sample-ID nearest-intended-distance nearest-other-distance) in common nonnegative integer units. ALV checks for a strictly nearer out-of-scope reference. Equal distances do not establish which reference was used.
 
+** Check cropped deviation samples against required survey coverage
+
+ALV-CMD-380 checks BricsCAD V25 POINTCLOUDDEVIATION under --advanced. Specify :deviation-filter as "crops", "thickness" or "none" for the actual panel setting, :scan-coverage as the required survey groups and :deviation-sample as the complete included set. Omit an unresolved sample. Use the actual reporting scope when only a subset is required.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
