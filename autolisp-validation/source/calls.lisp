@@ -153,7 +153,7 @@
         (objects (analysis-indexed-objects analysis))
         (reported (make-hash-table :test 'eq))
         (generated 0)
-        (remaining 100000))
+        (remaining (advanced-option analysis :max-visits 100000)))
     (loop for (name . arity) in (append (dialect-signatures (analysis-dialect analysis))
                                          (when (analysis-advanced analysis)
                                            '(("+" . :variadic) ("-" . :variadic) ("/" . :variadic)
@@ -539,7 +539,7 @@
              (unless (or (gethash definition reached) (member definition (analysis-replaced analysis)))
                (coverage-gap analysis "Function body without an invocation context"))))))
   (when check-calls (build-flow analysis) (summarize-program analysis))
-  (when (analysis-advanced analysis) (advanced-checks analysis) (measure-program analysis))
+  (when (analysis-advanced analysis) (advanced-checks analysis) (measure-program analysis) (run-checks analysis))
   (setf (analysis-gaps analysis) (nreverse (analysis-gaps analysis)))
   (setf (analysis-resolutions analysis) (nreverse (analysis-resolutions analysis))
         (analysis-unit-forms analysis) nil

@@ -95,12 +95,13 @@
 (defun parse-policy (text)
   (let* ((data (read-data text)) (policy (rest data)))
     (unless (eq (first data) :alv-policy) (error "Expected alv-policy"))
-    (validate-fields policy '(:max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
+    (validate-fields policy '(:checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
                               :forbidden-edges :schema :extends :inline-rules :baseline :waivers :targets :profiles :rules :globals :require-declarations))
     (unless (eql 1 (getf policy :schema)) (error "Unsupported policy schema"))
     (loop for (k v) on policy by #'cddr
-          when (member k '(:max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms))
+          when (member k '(:max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms))
             do (check-type v (integer 1)))
+    (validate-checks (getf policy :checks))
     (dolist (edge (getf policy :forbidden-edges))
       (unless (and (listp edge) (= 2 (length edge)) (every #'stringp edge))
         (error "Expected a pair of source names")))

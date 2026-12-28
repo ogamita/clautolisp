@@ -5,6 +5,10 @@
 Revision 0.5. Draft CLI policy; rule registry schema, proposed defaults and IDs are
 now defined in [[file:alv-registry-specification.org][registry specification]].
 
+* Run bounded project checks
+
+Pass --advanced and a schema 1 policy with :checks (("PROJECT-CAR" :warning (:all (:call "car") (:resolved)) "Review CAR")). Combine :all, :any and :not with :call, :caller, :file (basename) or :resolved. Only visited calls match. Limit checks to 128 and expression depth to 12. Positive :max-visits, :max-effect-steps and :max-check-steps default to 100000, 10000 per body and 100000. Exhaustion prevents success. Lisp clients can pass a shared :cache from make-parse-cache to analyze-files or analyze-string. It reuses unchanged reader results by source path, dialect and decoded content within one process. Analysis and policy run afresh.
+
 * Measure functions and infer dependencies
 
 With --advanced, JSON and S-expression reports include function metrics. Policy limits :max-forms, :max-cyclomatic, :max-depth and :max-traversals default to 60 calls or special forms, 10 paths, 4 levels and 1 nested FOREACH level. Complexity starts at one and counts IF, non-default COND tests and loops. Exact body clones require :min-clone-forms (10 by default). Use :forbidden-edges (("ui.lsp" "db.lsp")) to restrict direct file dependencies by basename. Add --infer-dependencies to list resolved cross-file calls for ALPM review. No descriptors are changed.

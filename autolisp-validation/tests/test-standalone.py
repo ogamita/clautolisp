@@ -120,6 +120,10 @@ def test_program(source, *, installed=False):
         project = json.loads(report.read_text())
         assert len(project["metrics"]) == 2 and project["dependencies"][0]["via"] == "HELPER"
         assert "ALV-PROJ-005" in {f["id"] for f in project["findings"]}
+        policy.write_text('(alv-policy :schema 1 :checks (("PROJECT-X" :error (:call "setq") "no")))')
+        check(["--config", policy.name, "math.lsp"], 2, "require --advanced")
+        policy.write_text('(alv-policy :schema 1 :checks (("PROJECT-X" :error (:call "/") "review")))')
+        check(["--advanced", "--config", policy.name, "math.lsp"], 1, "PROJECT-X")
         check(["--help"], 0, output="Usage: alv")
         check([], 2, "No input files")
         check(["--unknown"], 2, "Unknown option")

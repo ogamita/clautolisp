@@ -26,7 +26,7 @@
                         (or (uiop:string-prefix-p "ALV-BIND-" id)
                             (uiop:string-prefix-p "ALV-CALL-" id)))
                    (member id (analysis-disabled analysis) :test #'equal)))
-             (append *phase-rules* (when (analysis-advanced analysis) (append *advanced-rules* *metric-rules*)))))
+             (append *phase-rules* (when (analysis-advanced analysis) (append *advanced-rules* *metric-rules* (mapcar #'first (advanced-option analysis :checks)))))))
 
 (defun report-data (analysis profile)
   (list :schema 1 :scope (if (analysis-advanced analysis) "phase-3" "phase-2") :registry (registry-revision) :profile profile

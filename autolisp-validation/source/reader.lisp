@@ -67,11 +67,12 @@
 
 (defun parse-source (analysis path text)
   (let ((dialect (analysis-dialect analysis)))
-    (let ((result (clautolisp.autolisp-reader:read-forms-from-string
+    (let ((result (cached-read analysis path text
+                   (lambda () (clautolisp.autolisp-reader:read-forms-from-string
      text :source-name path :options (reader-options analysis path)
      :token-mode (clautolisp.autolisp-reader:autolisp-dialect-token-mode dialect)
      :warn-on-integer-overflow-p (clautolisp.autolisp-reader:autolisp-dialect-warn-on-integer-overflow-p dialect)
-     :extended-string-escapes-p (clautolisp.autolisp-reader:autolisp-dialect-extended-string-escapes-p dialect))))
+     :extended-string-escapes-p (clautolisp.autolisp-reader:autolisp-dialect-extended-string-escapes-p dialect))))))
       (when (search "alv-" text :test #'char-equal)
         (push (list path text (clautolisp.autolisp-reader:read-result-objects result))
               (analysis-comments analysis)))
@@ -99,19 +100,19 @@
           (setf (gethash path (analysis-byte-maps analysis)) (byte-map text encoding start))
           (parse-source analysis path text))))))
 
-(defun analyze-string (text &key (path "<string>") (dialect "strict") (check-calls t) globals require-declarations advanced)
-  (let ((analysis (make-analysis :advanced advanced :globals (mapcar #'string-upcase globals)
+(defun analyze-string (text &key (path "<string>") (dialect "strict") (check-calls t) globals require-declarations advanced cache)
+  (let ((analysis (make-analysis :cache cache :advanced advanced :globals (mapcar #'string-upcase globals)
                                  :require-declarations require-declarations
                                  :dialect (resolve-reader-dialect dialect)
                                  :units (list path))))
     (index-forms analysis (read-source analysis path (lambda () (parse-source analysis path text))))
     (complete-index analysis check-calls)))
 
-(defun analyze-loose-files (paths &key (dialect "strict") external-format encodings (check-calls t) globals require-declarations advanced)
+(defun analyze-loose-files (paths &key (dialect "strict") external-format encodings (check-calls t) globals require-declarations advanced cache)
   (let* ((paths (mapcar (lambda (path) (etypecase path
                                          (string path)
                                          (pathname (namestring path)))) paths))
-         (analysis (make-analysis :advanced advanced :globals (mapcar #'string-upcase globals)
+         (analysis (make-analysis :cache cache :advanced advanced :globals (mapcar #'string-upcase globals)
                                  :require-declarations require-declarations
                                  :dialect (resolve-reader-dialect dialect)
                                   :units (copy-list paths))))

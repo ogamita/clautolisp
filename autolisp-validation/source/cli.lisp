@@ -66,6 +66,8 @@
         (unless (or (null encoding) (member (canonical-encoding encoding) '(:utf-16le :utf-16be :cp1252))
                     (clautolisp.autolisp-reader:external-format-available-p encoding))
           (error "Unsupported encoding: ~A" encoding))
+        (when (and (not advanced) (getf policy :checks))
+          (error "Project checks require --advanced"))
         (when (and advanced (not (equal profile "correctness")))
           (error "--advanced requires correctness"))
         (setf paths (nreverse paths))
