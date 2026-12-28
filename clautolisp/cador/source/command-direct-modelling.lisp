@@ -116,7 +116,7 @@
     (cond (flat (loop for face in flat
                       for way = (%v* by (rface-normal face))
                       append (%extruded-faces (if both (%moved-face face (%v* -1/2 way)) face) way)))
-          ((%surface-p entity) (and (not both) (%thickened (%solid-faces (entity-handle-data entity)) by)))
+          ((%surface-p entity) (and (not both) (%thickened (%solid-faces (entity-handle-data entity) t) by)))
           (t (multiple-value-bind (edges normal closed) (%path-edges host entity)
                (declare (ignore normal))
                (and edges (%pipe host edges closed (abs by))))))))

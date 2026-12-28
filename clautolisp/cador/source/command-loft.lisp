@@ -109,6 +109,22 @@
                           (setf top high all (append all sides))))
                (append (list top bottom) all))))))
 
+(defun %same-outline-moved (faces)
+  "How far the last one of the regions FACES is from the first one when every one is the same outline with a spline in it, and those between are
+on the way; or NIL."
+  (flet ((edges (face) (reduce #'append (rface-loops face)))
+         (middle (face) (let ((points (loop for loop in (rface-loops face) append (loop for edge in loop append (list (redge-from edge) (%redge-at edge 1/2)))))) (%v* (/ (length points)) (reduce #'%v+ points)))))
+    (let* ((first (first faces)) (way (%v- (middle (first (last faces))) (middle first))))
+      (and (some #'redge-curve (edges first)) (< 1d-9 (%vlen way))
+           (loop for (one face) on faces while face
+                 always (let ((move (%v- (middle face) (middle one))))
+                          (and (= (length (edges face)) (length (edges first))) (plusp (%dot-product move way)) (< (%vlen (%cross-product move (%vunit way))) 1d-7)
+                               (loop for edge in (edges one)
+                                     always (loop for part in '(0 0.2d0 0.5d0 0.7d0)
+                                                  always (let ((point (%v+ move (%redge-at edge part))))
+                                                           (some (lambda (other) (< (nth-value 1 (%nearest-part other point)) 1d-6)) (edges face))))))))
+           way))))
+
 (defun %why-no-loft (why)
   (ecase why
     (:ruled "clautolisp lofts only outlines with as many lines whose sides stay flat, and circles on one axis")
@@ -156,7 +172,11 @@
              (setf *answers* rest path entity)
              (unless entity (throw 'no-more-answers t))
              (unless (and (notany #'null sections) (%straight-path-p edges sections)) (setf why :path)))))
-        (multiple-value-bind (faces reason) (if why (values nil why) (%lofted-faces sections normals))
+        (multiple-value-bind (faces reason)
+            (let* ((regions (mapcar #'second outlines)) (way (and (null path) (%same-outline-moved regions))))
+              (cond (why (values nil why))
+                    ((and way (or (< normals 2) (< (%vlen (%cross-product (%vunit way) (rface-normal (first regions)))) 1d-7))) (%extruded-faces (first regions) way))
+                    (t (%lofted-faces sections normals))))
           (cond ((null faces) (%command-notice host "LOFT: ~A" (%why-no-loft reason)))
                 (t (unless (eql 0 keep) (loop for (entity) in outlines do (%erase-entity-and-run host entity)))
                    (when (and path (integerp keep) (<= 2 (abs keep))) (%erase-entity-and-run host path))

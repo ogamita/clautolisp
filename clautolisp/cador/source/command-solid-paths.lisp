@@ -432,21 +432,31 @@ begins there."
 (defun %left-side-of (edge part up) (%vunit (%cross-product up (%redge-direction edge part))))
 
 (defun %offset-redge (edge by up)
-  "EDGE moved BY to its left, or NIL for an arc that has no such one."
+  "EDGE moved BY to its left, or NIL for an arc or a spline that has no such one."
+  (when (redge-curve edge) (return-from %offset-redge (let ((curve (%scurve-offset (redge-curve edge) by up))) (and curve (%curve-redge curve)))))
   (if (null (redge-centre edge))
       (let ((by (%v* by (%left-side-of edge 0 up)))) (%line-redge (%v+ (redge-from edge) by) (%v+ (redge-to edge) by)))
       (let* ((radius (%vlen (redge-major edge))) (new (if (plusp (%dot-product up (redge-axis edge))) (- radius by) (+ radius by))))
         (when (< 1d-9 new)
           (%conic-redge (redge-centre edge) (%v* (/ new radius) (redge-major edge)) 1 (redge-axis edge) (redge-start edge) (redge-sweep edge))))))
 
+(defun %signed-area-of (edge normal)
+  "What the closed EDGE goes round, plus when it does so to the left seen against NORMAL."
+  (if (redge-centre edge)
+      (* pi (%dot-product (redge-major edge) (redge-major edge)) (redge-ratio edge) (signum (%dot-product normal (redge-axis edge))))
+      (let ((points (scurve-points (redge-curve edge))))
+        (/ (loop for i from 1 below (length points)
+                 sum (%dot-product normal (%cross-product (%v- (svref points (1- i)) (svref points 0)) (%v- (svref points i) (svref points 0)))))
+           2))))
+
 (defun %strip-face (left right normal)
   "The region between the edges LEFT and RIGHT, both going the same way."
   (make-region-face
    :normal normal
    :loops (if (%whole-redge-p left)
-              (let ((outside (if (< (%vlen (redge-major left)) (%vlen (redge-major right))) right left)) (inside nil))
-                (setf inside (if (eq outside left) right left))
-                (flet ((going (edge way) (if (plusp (* way (%dot-product normal (redge-axis edge)))) edge (%reversed-redge edge))))
+              (let* ((left-area (%signed-area-of left normal)) (right-area (%signed-area-of right normal))
+                     (outside (if (< (abs left-area) (abs right-area)) right left)) (inside (if (eq outside left) right left)))
+                (flet ((going (edge way) (if (plusp (* way (if (eq edge left) left-area right-area))) edge (%reversed-redge edge))))
                   (list (list (going inside -1)) (list (going outside 1)))))
               (list (list right (%line-redge (redge-to right) (redge-to left)) (%reversed-redge left)
                           (%line-redge (redge-from left) (redge-from right)))))))

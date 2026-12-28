@@ -373,6 +373,7 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
   "The surface of FACE that is BY farther out."
   (let ((new (copy-solid-face face)))
     (ecase (sface-kind face)
+      ((:swept :turned) (setf (sface-profile new) (or (%profile-farther face by) (%no-edge :size))))
       (:plane (setf (sface-centre new) (%v+ (sface-centre face) (%v* by (sface-axis face)))))
       (:cone (unless (%circular-p face) (%no-edge :ellipse))
        (let* ((radius (%vlen (sface-major face))) (wide (+ radius (/ by (sface-cosine face))))
@@ -394,6 +395,8 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
     (setf (sface-centre new) (%move-point motion (sface-centre face)) (sface-axis new)
           (%vunit (%move-vector motion (sface-axis face)))
           (sface-major new) (%move-vector motion (sface-major face)))
+    (when (sface-profile face)
+      (setf (sface-profile new) (%scurve-mapped (sface-profile face) (lambda (point) (%move-point motion point)) (lambda (way) (%move-vector motion way)))))
     new))
 
 (defun %tapered-surface (face base way angle)
@@ -413,14 +416,32 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
              (sface-axis new) way
              (sface-cosine new) (* sign (cos angle)) (sface-sine new) (- (sin angle)))
        new))
-    (:round (%no-edge :taper))))
+    ((:round :swept :turned) (%no-edge :taper))))
 
 (defun %curve-as (edge curve)
   "CURVE, whole, the way round that EDGE goes."
-  (if (and (redge-centre edge) (minusp (%dot-product (redge-axis curve) (redge-axis edge)))) (%reversed-redge curve) curve))
+  (if (if (redge-curve edge)
+          (and (%whole-redge-p edge) (minusp (%dot-product (%redge-way edge 0) (%redge-way curve (%nearest-part curve (redge-from edge))))))
+          (and (redge-centre edge) (minusp (%dot-product (redge-axis curve) (redge-axis edge)))))
+      (%reversed-redge curve)
+      curve))
+
+(defun %curve-between (edge curve from to)
+  "What EDGE is when it goes on CURVE, one with the shape of a spline, FROM one point TO another one."
+  (let ((low (%nearest-part curve from)) (high (%nearest-part curve to)))
+    (when (or (< 1d-5 (%vlen (%v- from (%redge-at curve low)))) (< 1d-5 (%vlen (%v- to (%redge-at curve high))))) (%no-edge :size))
+    (when (%whole-redge-p curve)
+      ;; which of the two ways round
+      (let ((middle (%nearest-part curve (%redge-at edge 1/2))))
+        (when (eq (< low middle high) (< high middle low)) (%no-edge :curve))))
+    (when (< (abs (- high low)) 1d-9) (%no-edge :size))
+    (let ((new (if (< low high) (%redge-part curve low high) (%reversed-redge (%redge-part curve high low)))))
+      (unless (plusp (%dot-product (%redge-way new 1/2) (%redge-way edge 1/2))) (%no-edge :size))
+      new)))
 
 (defun %edge-between (edge curve from to)
   "What EDGE is when it goes on CURVE, as of %CURVE-AS, FROM one point TO another one."
+  (when (redge-curve edge) (return-from %edge-between (%curve-between edge curve from to)))
   (if (null (redge-centre edge))
       (let ((new (%line-redge from to)))
         (unless (< 1d-9 (%dot-product (%redge-way new 0) (%redge-direction edge 0))) (%no-edge :size))
@@ -449,7 +470,7 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
 
 (defun %tweaked-solid (faces changes)
   "The solid FACES with the surfaces of CHANGES, ((FACE . SURFACE) ...); the sides around them stay on theirs."
-  (let ((corners '()) (*solid-size* (* 4 (%extent-of faces))) (made '()))
+  (let ((corners '()) (*solid-size* (* 4 (%extent-of faces))) (*follow-meetings* t) (made '()))
     (labels ((new-of (face) (or (cdr (assoc face changes :test #'eq)) face))
              (changed-p (face) (and (assoc face changes :test #'eq) t))
              (curves (a b) (handler-case (%surfaces-meet (new-of a) (new-of b)) (unknown-meeting () (%no-edge :curve))))
@@ -458,7 +479,8 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
                ;; the line or circle nearest to where the edge was
                (let ((middle (%redge-at (sedge-edge sedge) 1/2)))
                  (or (nearest (remove-if-not (lambda (curve)
-                                               (eq (null (redge-centre curve)) (null (redge-centre (sedge-edge sedge)))))
+                                               (and (eq (null (redge-centre curve)) (null (redge-centre (sedge-edge sedge))))
+                                                    (eq (null (redge-curve curve)) (null (redge-curve (sedge-edge sedge))))))
                                              (curves (sedge-one sedge) (sedge-two sedge)))
                               (lambda (curve) (nth-value 1 (%nearest-part curve middle))))
                      (%no-edge :size))))

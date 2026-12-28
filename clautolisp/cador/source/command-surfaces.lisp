@@ -194,7 +194,7 @@ need, which is not counted, all full of CC; on BricsCAD a line and an arc have 8
   "(values EDGES WAY CAPPED): the edges that FACES stand on and their way up, when all stand on a chain of edges and are of one height;
 CAPPED when they have a floor and a ceiling too. NIL for others. UP is the way up when it is known."
   (flet ((along-p (a b) (< (- 1 (abs (%dot-product a b))) 1d-9)))
-    (dolist (up (if up (list up) (let ((cone (find :cone faces :key #'sface-kind)))
+    (dolist (up (if up (list up) (let ((cone (or (find :cone faces :key #'sface-kind) (find :swept faces :key #'sface-kind))))
                   (if cone
                       (list (sface-axis cone))
                       (let ((normals (mapcar #'sface-axis faces)))
@@ -207,7 +207,7 @@ CAPPED when they have a floor and a ceiling too. NIL for others. UP is the way u
         (when (and sides (member caps '(0 2))
                    (every (lambda (face) (if (eq :plane (sface-kind face))
                                              (< (abs (%dot-product up (sface-axis face))) 1d-9)
-                                             (and (eq :cone (sface-kind face)) (< (abs (sface-sine face)) 1d-9)
+                                             (and (or (eq :swept (sface-kind face)) (and (eq :cone (sface-kind face)) (< (abs (sface-sine face)) 1d-9)))
                                                   (along-p up (sface-axis face)))))
                           sides))
           (dolist (face sides)
@@ -410,7 +410,7 @@ distances are those of its parameter, and one that closes without a corner has i
     (flet ((plane (faces) (and faces (%surface-data host "PLANESURFACE" (%faces-of-region faces) nil))))
       (case (entity-handle-kind entity)
         (:region (plane (%region-faces data t)))
-        (:3dsolid (let ((faces (%solid-faces data)))
+        (:3dsolid (let ((faces (%solid-faces data t)))
                     (if faces (%surface-data host "SURFACE" faces nil)
                         (values nil "the faces of this solid are not known to clautolisp"))))
         (:3dface (multiple-value-bind (points flat) (%flat-corners entity)
@@ -430,7 +430,7 @@ distances are those of its parameter, and one that closes without a corner has i
 (defun %solid-of (host entity)
   "The data of the solid that CONVTOSOLID makes of ENTITY, or NIL."
   (if (%surface-p entity)
-      (let ((faces (%solid-faces (entity-handle-data entity)))) (and (%closed-faces-p faces) (%solid-data host faces)))
+      (let ((faces (%solid-faces (entity-handle-data entity) t))) (and (%closed-faces-p faces) (%solid-data host faces)))
       (let ((outline (and (member (entity-handle-kind entity) '(:circle :ellipse :lwpolyline :polyline :solid :trace))
                           (%outline-of host entity))))
         (when (and outline (outline-way outline))
@@ -538,7 +538,7 @@ distances are those of its parameter, and one that closes without a corner has i
               (setf (getf choices :thickness) by (cador-rectangle-choices host) choices)
               (unless (zerop by)
                 (dolist (surface surfaces)
-                  (let* ((sheet (%solid-faces (entity-handle-data surface))) (faces (or (%thickened sheet by) (%sheet-made-thick sheet by))))
+                  (let* ((sheet (%solid-faces (entity-handle-data surface) t)) (faces (or (%thickened sheet by) (%sheet-made-thick sheet by))))
                     (if faces
                         (%put-converted host surface (%solid-data host faces))
                         (%command-notice host "THICKEN: clautolisp cannot do it with this surface and this thickness")))))))))))

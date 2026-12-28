@@ -143,3 +143,45 @@
            (loop for format in '("AC1015" "AC1018" "AC1021" "AC1024") collect (parse-integer (first (clautolisp.drawing::acis-lines-for-format lines format)) :junk-allowed t))))
     (is (equal '(400 20800 21200 21500) (versions (%last-body-lines "(ex (sp leaf nil) 5.0)"))))
     (is (equal '(400 700 700 700) (versions (%last-body-lines "(cube '(0.0 0.0 0.0) '(1.0 2.0 3.0))"))))))
+
+;;; The numbers are those of probes/sunset/probe-spline-solids-edited.lsp, -2 and -3.
+(defparameter *spline-edit-prelude*
+  "(defun solid (e) (run (list \"_.EXTRUDE\" \"_MO\" \"_SO\" e \"\" 5.0)))
+   (defun hills () (surf (list \"_.EXTRUDE\" (sp hill nil) \"\" 5.0)))
+   (defun lifted (l k) (sp (mapcar '(lambda (p) (list (* k (car p)) (* k (cadr p)) 5.0)) l) nil))
+   (defun flat () (bx -5.0 -5.0 15.0 15.0) (rg (list (entlast))) (run (list \"_.CONVTOSURFACE\" (entlast) \"\"))) ")
+
+(defun %spline-edits-give (dialects &rest cases)
+  (apply #'%spline-solids-give dialects (loop for (source expected) in cases collect (list (concatenate 'string *spline-edit-prelude* source) expected))))
+
+(test solids-of-splines-with-other-sides
+  (%spline-edits-give '(:autocad-2022)
+   '("(solid (sp leaf nil)) (run (list \"_.SOLIDEDIT\" \"_F\" \"_E\" '(5.0 3.0 5.0) \"\" 2.0 0.0 \"\" \"\")) (solids)" (("3DSOLID" 403.365d0 307.837d0)))
+   '("(solid (sp leaf nil)) (run (list \"_.SOLIDEDIT\" \"_F\" \"_O\" '(5.0 3.0 5.0) \"\" 2.0 \"\" \"\")) (solids)" (("3DSOLID" 403.371d0 307.839d0)))
+   '("(run (list \"_.SOLIDEDIT\" \"_B\" \"_S\" (solid (sp smooth nil)) \"\" 0.5 \"\" \"\")) (solids)" (("3DSOLID" 123.73d0 496.45d0)))
+   ;; both leave it as it is
+   '("(run (list \"_.FILLETEDGE\" \"_R\" 0.5 (list (solid (sp smooth nil)) '(5.0 0.0 5.0)) \"\" \"\")) (solids)" (("3DSOLID" 336.028d0 283.556d0)))
+   '("(run (list \"_.LOFT\" \"_MO\" \"_SO\" (sp leaf nil) (lifted leaf 1.0) \"\" \"\")) (solids)" (("3DSOLID" 288.118d0 252.811d0)))
+   ;; clautolisp makes none between splines of another size
+   '("(run (list \"_.LOFT\" \"_MO\" \"_SO\" (sp leaf nil) (lifted leaf 0.5) \"\" \"\")) (solids)" ()))
+  (%spline-edits-give '(:bricscad-v25)
+   '("(solid (sp leaf nil)) (run (list \"_.SOLIDEDIT\" \"_F\" \"_O\" '(5.0 3.0 5.0) \"\" 2.0 \"\" \"\")) (solids)" (("3DSOLID" 403.3673d0 307.8759d0)))
+   ;; the offset of an outline with a corner is cut where it crosses itself
+   '("(run (list \"_.SOLIDEDIT\" \"_B\" \"_S\" (solid (sp leaf nil)) \"\" 0.5 \"\" \"\")) (solids)" (("3DSOLID" 109.4179d0 439.4141d0)))
+   '("(setq s (cube '(-2.0 -2.0 -3.0) '(11.0 9.0 0.0))) (run (list \"_.IMPRINT\" s (sp leaf nil) \"_Y\" \"\")) (apart)"
+     (("REGION" 143d0 48d0) ("REGION" 33d0 28d0) ("REGION" 33d0 28d0) ("REGION" 39d0 32d0) ("REGION" 39d0 32d0) ("REGION" 57.6474d0 27.5128d0) ("REGION" 85.3526d0 75.5128d0)))
+   '("(run (list \"_.LOFT\" \"_MO\" \"_SO\" (sp leaf nil) (lifted leaf 1.0) \"\" \"\")) (solids)" (("3DSOLID" 288.1191d0 252.8527d0)))))
+
+(test surfaces-of-splines-changed
+  (%spline-edits-give '(:autocad-2022)
+   '("(run (list \"_.CONVTOSURFACE\" (solid (sp leaf nil)) \"\")) (solids)" (("SURFACE" 252.811d0 55.0256d0)))
+   '("(run (list \"_.THICKEN\" (hills) \"\" 1.0)) (solids)" (("3DSOLID" 72.2394d0 183.375d0)))
+   '("(run (list \"_.SURFOFFSET\" (hills) \"\" 1.0)) (solids)" (("EXTRUDEDSURFACE" 78.5296d0 41.4119d0) ("SURFACE" 65.9491d0 36.3803d0)))
+   '("(run (list \"_.SURFOFFSET\" (hills) \"\" -1.0)) (solids)" (("EXTRUDEDSURFACE" 78.5296d0 41.4119d0) ("SURFACE" 91.1102d0 46.4434d0)))
+   '("(setq f (flat)) (run (list \"_.SURFTRIM\" f \"\" (sp leaf nil) \"\" '(5.0 3.0 0.0) \"\")) (solids)" (("PLANESURFACE" 342.369d0 107.513d0)))
+   '("(setq f (flat)) (run (list \"_.SURFTRIM\" f \"\" (sp leaf nil) \"\" '(-3.0 -3.0 0.0) \"\")) (solids)" (("PLANESURFACE" 57.6255d0 27.513d0)))
+   ;; an open one goes on straight at its ends
+   '("(setq f (flat)) (run (list \"_.SURFTRIM\" f \"\" (sp '((3.0 0.0 0.0) (8.0 2.0 0.0) (2.0 4.0 0.0) (4.0 9.0 0.0)) nil) \"\" '(-3.0 3.0 0.0) \"\")) (solids)"
+     (("PLANESURFACE" 243.65d0 75.8455d0)))
+   '("(run (list \"_.THICKEN\" (surf (list \"_.REVOLVE\" (sp hill nil) \"\" '(-15.0 0.0 0.0) '(-15.0 5.0 0.0) 90.0)) \"\" 1.0)) (solids)"
+     (("3DSOLID" 536.978d0 1170.82d0)))))

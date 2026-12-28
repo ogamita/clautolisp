@@ -68,7 +68,7 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   - =SURFEXTEND=, and =SURFPATCH= of the edges of surfaces: AutoCAD refuses in a script every way to give an edge, so that nothing could be
     measured; the options Guides and Expression; the bulge and the continuity of a patch change nothing here;
   - =SURFOFFSET= with Connect of several surfaces (AutoCAD made nothing of a flat one and an angle; here a message);
-  - =SURFTRIM= by splines, and by arcs, circles and ellipses that do not go along their axis.
+  - =SURFTRIM= by arcs, circles and ellipses that do not go along their axis.
   Not followed: a trimmed plane surface gives a PLANESURFACE at =EXPLODE= on AutoCAD, one that is whole a region; here always a region.
   =SURFOFFSET= of a solid keeps asking for objects on AutoCAD; here the command ends.
 - The numbers of mass of a solid are in the world on AutoCAD 2022 and BricsCAD V25 whatever the UCS is
@@ -82,15 +82,23 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
 - Solids and surfaces whose sides are splines are done in 2.6.268 (=probes/sunset/probe-spline-solids.lsp=, =probe-spline-surfaces.lsp=,
   =probe-spline-seams.lsp=, =probe-spline-solids-files.lsp= and =probe-spline-solids-text.lsp=: AutoCAD 2022 and BricsCAD V25; V27 did
   not start that day). The solids and their faces, edges and numbers are those of AutoCAD. Not done, and left with a message or as it is:
-  - =EXTRUDE= with a taper (AutoCAD, the hill and a line, 3 high with 3 degrees: volume 105.582, area 144.71); =LOFT=, =THICKEN=,
-    =SURFOFFSET=, =SURFPATCH= and =SURFTRIM=; =CONVTOSURFACE= and =IMPRINT= of a solid with such sides; splines that are not in a plane;
-  - =FILLETEDGE=, =CHAMFEREDGE= and =SOLIDEDIT= on such solids were not measured;
+  - =EXTRUDE= with a taper (AutoCAD, the hill and a line, 3 high with 3 degrees: volume 109.462, area 148.332; the leaf 166.462 and
+    192.139); splines that are not in a plane;
+  - =LOFT= between different outlines (AutoCAD, the leaf to one half as large 5 higher: 168.069 and 188.71) or open ones, which give a
+    LOFTEDSURFACE (the hill to one half as large: 68.6683 and 35.63): both need a side that is ruled between two splines;
+  - offsets outwards of a closed spline with a corner where it begins, and of a spline whose side meets a flat one at an angle and would
+    have to go on past its end;
   - =STLOUT= of a solid turned on its axis and halved through both ends has no mesh.
   Differences that stay: the text of such a surface lists on AutoCAD where a derivative jumps, here not; group 10 of a REVOLVEDSURFACE of
   an open spline has 2.9407 on AutoCAD where it has 3.0 here; =SWEEP= of a region leaves the line of the path there; the order of the
   principal moments of a leaning solid. BricsCAD V25 refuses the option Direction for a region with a spline, gives the profile of
   a closed swept one as a region (90 37), and its areas are coarser (by up to 0.0005 of them). AutoCAD 2022 does not come back from the
-  third =EXPLODE= of such solids in a session: not to be probed again.
+  third =EXPLODE= of such solids in a session, the second =SURFOFFSET= of such surfaces, nor a second =THICKEN= of them:
+  not to be probed again.
+  In 2.6.269 =THICKEN=, =SURFOFFSET=, =SURFTRIM=, =SOLIDEDIT= Offset and Shell, =IMPRINT=, =CONVTOSURFACE= and =LOFT= of equal outlines
+  work with them (=probes/sunset/probe-spline-solids-edited.lsp=, =-2= and =-3=); =FILLETEDGE= and =CHAMFEREDGE= by =COMMAND= leave such
+  a rim as it is on both products, and here. =SURFTRIM= of a standing spline surface by a polyline across it, seen from above, changes
+  nothing on AutoCAD, and nothing here; an open spline that trims goes on straight at its ends.
   Our files open in AutoCAD 2022 without errors (DXF of 2000, 2004 and 2018, DWG of 2004 and 2018), and =AREA= gives there what it gives
   for its own solids; for a turned solid cut beside its axis, in the format of 2018, up to 0.005 of it more or less.
 - Surfaces of =EXTRUDE=, =REVOLVE= and =SWEEP= are done in 2.6.252, and RETURN for a size (=cador/source/command-swept-surfaces.lisp=;

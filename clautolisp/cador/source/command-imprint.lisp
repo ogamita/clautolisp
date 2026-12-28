@@ -94,9 +94,9 @@
 
 (defun %edges-to-imprint (host entity faces)
   "The edges that ENTITY draws on the solid of FACES, or NIL for what cannot be read."
-  (cond ((%region-p entity) (loop for face in (%region-faces (entity-handle-data entity)) append (reduce #'append (rface-loops face))))
+  (cond ((%region-p entity) (loop for face in (%region-faces (entity-handle-data entity) t) append (reduce #'append (rface-loops face))))
         ((or (%solid-p entity) (%surface-p entity))
-         (let* ((sides (%solid-faces (entity-handle-data entity))) (*solid-size* (%reach-of (append sides faces) '())))
+         (let* ((sides (%solid-faces (entity-handle-data entity) t)) (*solid-size* (%reach-of (append sides faces) '())))
            (append
             (loop for side in sides append (loop for loop in (sface-loops side) unless (%point-loop-p loop) append loop))
             ;; where its sides go through those of the solid
@@ -107,8 +107,8 @@
                                  append (loop for curve in (%surfaces-meet side face)
                                               append (remove-if-not (lambda (piece) (%in-face-p side (%redge-at piece 1/2)))
                                                                     (%redge-pieces curve (loop for edge in border append (%redges-cross curve edge))))))))))
-        ((eq :polyline (entity-handle-kind entity)) (or (values (%path-edges host entity)) (values (%redges-of-curve host entity))))
-        (t (values (%redges-of-curve host entity)))))
+        ((eq :polyline (entity-handle-kind entity)) (or (values (%path-edges host entity)) (values (%redges-of-curve host entity :splines t))))
+        (t (values (%redges-of-curve host entity :splines t)))))
 
 (defun %imprint-objects (host name solid change)
   "Objects drawn on SOLID, until RETURN; each one goes away when the answer after it says so. CHANGE puts the new faces."
@@ -121,7 +121,7 @@
           (cond ((equal "" token) (return))
                 ((null entity))
                 ((eq entity solid) (%region-notice host "A different object must be selected for the imprint."))
-                (t (let* ((faces (%solid-faces (entity-handle-data solid))) (edges (with-solid-sides (host name) (%edges-to-imprint host entity faces))))
+                (t (let* ((faces (%solid-faces (entity-handle-data solid) t)) (edges (with-solid-sides (host name) (%edges-to-imprint host entity faces))))
                      (cond ((null edges) (%region-notice host "~A: clautolisp makes no imprint of this object." name))
                            ((notany (lambda (edge) (some (lambda (face) (%touches-face-p edge face)) faces)) edges)
                             (%region-notice host "The selected object must intersect the faces of the solid.")
@@ -144,7 +144,7 @@
                              (throw 'no-more-answers t))
                            (pop *answers*)
                            (let ((solid (%picked-solid host token))) (when solid (return solid)))))))
-        (unless (%solid-faces (entity-handle-data solid))
+        (unless (%solid-faces (entity-handle-data solid) t)
           (%region-notice host "IMPRINT: clautolisp cannot read this solid.")
           (throw 'no-more-answers t))
         (%imprint-objects host "IMPRINT" solid (lambda (faces) (%change-solid solid faces)))))

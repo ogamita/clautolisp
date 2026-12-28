@@ -77,21 +77,24 @@ direction, Both sides, Solid and Connect."
           (setf pieces left))))))
 
 (defun %curve-lengthened (edges)
-  "EDGES of an open curve with its ends going on: a line there is as long as *SOLID-SIZE*, a single arc is its circle."
-  (flet ((longer (edge at-start at-end)
-           (if (redge-centre edge)
-               edge
-               (let ((way (%v* (* 4 *solid-size*) (%redge-direction edge 0))))
-                 (%line-redge (if at-start (%v- (redge-from edge) way) (redge-from edge)) (if at-end (%v+ (redge-to edge) way) (redge-to edge)))))))
-    (cond ((rest edges) (append (list (longer (first edges) t nil)) (butlast (rest edges)) (last (list (longer (first (last edges)) nil t)))))
-          ((and (redge-centre (first edges)) (not (redge-curve (first edges))))
-           (let ((edge (first edges))) (list (%conic-redge (redge-centre edge) (redge-major edge) (redge-ratio edge) (redge-axis edge) 0.0d0 +turn+))))
-          (t (list (longer (first edges) t t))))))
+  "EDGES of an open curve with its ends going on: a line there is as long as *SOLID-SIZE*, a single arc is its circle; a spline goes on
+straight (measured)."
+  (let ((first (first edges)) (last (first (last edges))) (far (* 4 *solid-size*)))
+    (if (and (null (rest edges)) (redge-centre first))
+        (list (%conic-redge (redge-centre first) (redge-major first) (redge-ratio first) (redge-axis first) 0.0d0 +turn+))
+        (flet ((before (edge) (%v- (redge-from edge) (%v* far (%redge-direction edge 0))))
+               (after (edge) (%v+ (redge-to edge) (%v* far (%redge-direction edge 1)))))
+          (append (when (redge-curve first) (list (%line-redge (before first) (redge-from first))))
+                  (loop for edge in edges
+                        collect (if (%straight-p edge)
+                                    (%line-redge (if (eq edge first) (before edge) (redge-from edge)) (if (eq edge last) (after edge) (redge-to edge)))
+                                    edge))
+                  (when (redge-curve last) (list (%line-redge (redge-to last) (after last)))))))))
 
 (defun %wall-of-curve (host entity way middle extend)
   "The faces that the curve ENTITY makes when it goes along WAY, on both sides of MIDDLE; WAY is a unit vector, or NIL for what goes with
 the view. NIL when it is no curve that clautolisp can take so."
-  (multiple-value-bind (edges normal) (%redges-of-curve host entity)
+  (multiple-value-bind (edges normal) (%redges-of-curve host entity :splines t)
     (when edges
       (let* ((closed (or (%whole-redge-p (first edges)) (%closed-chain-p edges)))
              (view (%vunit (%view-way host)))
@@ -102,7 +105,7 @@ the view. NIL when it is no curve that clautolisp can take so."
         (loop for edge in edges
               collect (let* ((off (- (%dot-product way (%v- middle (redge-from edge))) far))
                              (foot (%mapped-redge edge (lambda (point) (%v+ point (%v* off way))) #'identity)))
-                        (cond ((redge-curve edge) (return nil))
+                        (cond ((redge-curve edge) (%standing-face foot (%v* (* 2 far) way)))
                               ((redge-centre edge)
                                (unless (< (%vlen (%cross-product way (redge-axis edge))) 1d-9) (return nil))
                                (%standing-face foot (%v* (* 2 far) way)))
