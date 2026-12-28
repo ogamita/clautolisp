@@ -143,6 +143,15 @@
                    ((equal mode "RADIUS") (pop inputs))
                    ((not (edge-input-p arg)) (return))))))
 
+(defun incompatible-chamfer-edge (inputs facts)
+  (let ((common nil))
+    (loop for pick in inputs
+          while (and (name-of pick) (edge-input-p pick))
+          do (let ((faces (rest (mesh-row pick facts :edge-faces))))
+               (when faces
+                 (setf common (if common (intersection common faces :test #'equal) faces))
+                 (unless common (return pick)))))))
+
 (defun check-surface-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :autocad)
              (member name '("PLANESURF" "THICKEN") :test #'equal))
@@ -250,5 +259,11 @@
                       :warning))))))
     ((and (target-matches-p target :autocad) (equal name "FILLETEDGE"))
      (check-fillet-chains analysis (rest args) facts issue))
+    ((and (target-matches-p target :autocad) (equal name "CHAMFEREDGE"))
+     (let ((edge (incompatible-chamfer-edge (rest args) facts)))
+       (when edge
+         (funcall issue "ALV-CMD-465" edge
+                  "No single face contains all selected edges. Group the chamfer operations by face"
+                  :warning))))
     ;; End of surface checks.
     ))

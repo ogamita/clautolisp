@@ -1043,6 +1043,8 @@ ALV-CMD-462 checks BricsCAD V25 SECTIONPLANETOBLOCK under --advanced. Specify :s
 ALV-CMD-463 checks BricsCAD V25 SECTIONPLANETOBLOCK under --advanced. Supply :section-outputs rows (plane-binding mode destination) for confirmed dialog choices "replace", "export" or "insert". List existing blocks and DWGs without replacement authorization in :protected-blocks and :protected-files. Use resolved Windows paths. ALV normalizes drive and UNC paths without filesystem access.
 .PP
 ALV-CMD-464 checks AutoCAD FILLETEDGE under --advanced. Provide :tangent-chains rows (seed-binding additional-edge-ID ...) for verified tangent propagation, excluding the picked edge itself. ALV checks the added IDs against :protected-edges only when Chain is selected. Explicit edge and Loop selections use separate prompts.
+.PP
+ALV-CMD-465 checks AutoCAD CHAMFEREDGE under --advanced. Provide :edge-faces rows (edge-binding face-ID ...) with all incident faces and unique IDs across solids. ALV intersects the face sets for explicit edge picks until Enter or a different prompt. Pairwise adjacency is insufficient. Missing rows cannot establish a conflict by themselves.
 .SH EXIT STATUS
 .TP
 .B 0

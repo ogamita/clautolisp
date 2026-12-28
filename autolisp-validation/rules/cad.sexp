@@ -13924,14 +13924,14 @@
     (:id "ALV-CMD-464-NEG" :kind :negative :status :scenario :fixture "Select allowed edges explicitly or verify complete chain" :expect :no-finding)
     (:id "ALV-CMD-464-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-465" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-465" :revision 2 :category :cmd :volume :cad
    :title "Multiple chamfer edges supplied across incompatible faces"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Multiple chamfer edges supplied across incompatible faces" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: CHAMFEREDGE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CHAMFEREDGE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-465-POS" :kind :positive :status :scenario :fixture "Verified selection violates documented same-face prerequisite" :expect :finding)
     (:id "ALV-CMD-465-NEG" :kind :negative :status :scenario :fixture "Split selections by valid face" :expect :no-finding)
