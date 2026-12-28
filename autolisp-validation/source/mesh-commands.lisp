@@ -99,6 +99,28 @@
                "The tessellated mesh cannot preserve the exact solid representation. Retain the analytic source or validate approximation accuracy"
                :warning))))
 
+(defun point-on-mesh-edge-p (point a b)
+  ;; Recover a common segment parameter from one nonconstant coordinate.
+  (let* ((delta (mapcar #'- b a))
+         (i (position-if-not #'zerop delta))
+         (u (and i (/ (- (nth i point) (nth i a)) (nth i delta)))))
+    (and u (<= 0 u 1)
+         (every (lambda (x start step) (= x (+ start (* u step)))) point a delta))))
+
+(defun check-mesh-split (analysis args values facts issue)
+  (let ((vertices (rest (mesh-row (second args) facts :mesh-boundaries))))
+    (when (and vertices
+               (not (reference-choice analysis "MESHSPLIT" (third args) '(("VERTEX" "_V" "_VERTEX")))))
+      (loop for arg in (cddr args) for value in (cddr values) for i below 2
+            for point = (construction-point analysis arg value)
+            while (and point (= (length point) (length (first vertices))))
+            unless (loop for (a b) on vertices
+                         thereis (point-on-mesh-edge-p point a (or b (first vertices))))
+              do (funcall issue "ALV-CMD-443" arg
+                          "Split point lies outside the selected face edges. Pick a point on a bounded edge or use Vertex"
+                          :warning)
+                 (return)))))
+
 (defun check-mesh-command (analysis name args values facts state issue)
   (cond
     ((equal name "MESHCAP")
@@ -180,5 +202,7 @@
                 (funcall issue "ALV-CMD-442" (third args)
                          "Select two different triangular faces sharing exactly one edge"
                          :warning))))))
+    ((equal name "MESHSPLIT")
+     (check-mesh-split analysis args values facts issue))
     ;; End of mesh checks.
     ))
