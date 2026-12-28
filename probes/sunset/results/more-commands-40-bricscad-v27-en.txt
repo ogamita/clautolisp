@@ -1,0 +1,288 @@
+product "BricsCAD" "27.0 BricsCAD"
+files (NIL NIL)
+== _.DMSTRETCH (E "" (1.0 0.0 0.0) (3.0 0.0 0.0) 2.0 "")
+ 1 : _.DMSTRETCH
+ 1 Entities in set: 1
+ 1 Select entities to stretch [selection options (?)]: 
+ 1 Enter start point of stretching axis: 
+ 1 Enter end point of stretching axis: 
+ 0 Specify stretch length or [set Continuity/Swap fixed side]: 2
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== _.DMSTRETCH (E "" (1.0 0.0 0.0) (3.0 0.0 0.0) (5.0 0.0 0.0) "")
+ 1 : _.DMSTRETCH
+ 1 Entities in set: 1
+ 1 Select entities to stretch [selection options (?)]: 
+ 1 Enter start point of stretching axis: 
+ 1 Enter end point of stretching axis: 
+ 0 Specify stretch length or [set Continuity/Swap fixed side]: 
+  3DSOLID layer 0 VOLUME 36.0 CENTROID (3.0 1.5 1.0) box (0.0 0.0 0.0)(6.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 18.0 CENTROID (3.0 1.5) box (0.0 0.0 2.0)(6.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (3.0 3.0) box (0.0 3.0 0.0)(6.0 3.0 2.0)
+  REGION layer 0 AREA 18.0 CENTROID (3.0 1.5) box (0.0 0.0 0.0)(6.0 3.0 0.0)
+  REGION layer 0 AREA 12.0 CENTROID (3.0 0.0) box (0.0 0.0 0.0)(6.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (6.0 1.5) box (6.0 0.0 0.0)(6.0 3.0 2.0)
+== _.DMSTRETCH (E "" (1.0 0.0 0.0) (3.0 0.0 0.0) "_S" 2.0 "")
+ 1 : _.DMSTRETCH
+ 1 Entities in set: 1
+ 1 Select entities to stretch [selection options (?)]: 
+ 1 Enter start point of stretching axis: 
+ 1 Enter end point of stretching axis: 
+ 1 Specify stretch length or [set Continuity/Swap fixed side]: _S
+ 0 Specify stretch length or [set Continuity/Swap fixed side]: 2
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== _.DMSTRETCH (E "" (1.0 0.0 0.0) (3.0 0.0 0.0) -1.0 "")
+ 1 : _.DMSTRETCH
+ 1 Entities in set: 1
+ 1 Select entities to stretch [selection options (?)]: 
+ 1 Enter start point of stretching axis: 
+ 1 Enter end point of stretching axis: 
+ 0 Specify stretch length or [set Continuity/Swap fixed side]: -1
+  3DSOLID layer 0 VOLUME 18.0 CENTROID (1.5 1.5 1.0) box (0.0 0.0 0.0)(3.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 9.0 CENTROID (1.5 1.5) box (0.0 0.0 2.0)(3.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (1.5 3.0) box (0.0 3.0 0.0)(3.0 3.0 2.0)
+  REGION layer 0 AREA 9.0 CENTROID (1.5 1.5) box (0.0 0.0 0.0)(3.0 3.0 0.0)
+  REGION layer 0 AREA 6.0 CENTROID (1.5 0.0) box (0.0 0.0 0.0)(3.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (3.0 1.5) box (3.0 0.0 0.0)(3.0 3.0 2.0)
+== _.DMSTRETCH (E "" (0.0 0.0 0.0) (4.0 3.0 0.0) 2.0 "")
+ 1 : _.DMSTRETCH
+ 1 Entities in set: 1
+ 1 Select entities to stretch [selection options (?)]: 
+ 1 Enter start point of stretching axis: 
+ 1 Enter end point of stretching axis: 
+ 0 Specify stretch length or [set Continuity/Swap fixed side]: 2
+  3DSOLID layer 0 VOLUME 9.6 CENTROID (0.8 0.6 1.0) box (-0.864 -1.152 0.0)(2.464 2.352 2.0)
+  exploded:
+  REGION layer 0 AREA 4.8 CENTROID (0.8 0.6) box (-0.864 -1.152 2.0)(2.464 2.352 2.0)
+  REGION layer 0 AREA 4.8 CENTROID (0.8 0.6) box (-0.864 -1.152 0.0)(2.464 2.352 0.0)
+  REGION layer 0 AREA 5.44 CENTROID (1.232 -0.576) box (0.0 -1.152 0.0)(2.464 0.0 2.0)
+  REGION layer 0 AREA 5.0113 CENTROID (-0.432 1.176) box (-0.864 0.0 0.0)(0.0 2.352 2.0)
+  REGION layer 0 AREA 5.44 CENTROID (0.368 1.776) box (-0.864 1.2 0.0)(1.6 2.352 2.0)
+  REGION layer 0 AREA 5.0113 CENTROID (2.032 0.024) box (1.6 -1.152 0.0)(2.464 1.2 2.0)
+== _.DMSTRETCH (E "" "_C" "_G1" (1.0 0.0 0.0) (3.0 0.0 0.0) 2.0 "")
+ 1 : _.DMSTRETCH
+ 1 Entities in set: 1
+ 1 Select entities to stretch [selection options (?)]: 
+ 1 Unable to recognize entry. Please try again.
+ 1 Unable to recognize entry. Please try again.
+ 1 Enter start point of stretching axis: 
+ 1 Enter end point of stretching axis: 
+ 0 Specify stretch length or [set Continuity/Swap fixed side]: 2
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== _.DMSTRETCH (E "" (0.0 0.0 1.0) (0.0 0.0 2.0) 4.0 "")
+ 1 : _.DMSTRETCH
+ 1 Entities in set: 1
+ 1 Select entities to stretch [selection options (?)]: 
+ 1 Enter start point of stretching axis: 
+ 1 Enter end point of stretching axis: 
+ 0 Specify stretch length or [set Continuity/Swap fixed side]: 4
+  3DSOLID layer 0 VOLUME 75.3952 CENTROID (0.0 0.0 3.0) box (-2.0 -2.0 0.0)(2.0 2.0 6.0)
+  exploded:
+  SURFACE layer 0 box (-2.0 -2.0 0.0)(2.0 2.0 6.0)
+  REGION layer 0 AREA 12.5664 CENTROID (0.0 0.0) box (-2.0 -2.0 0.0)(2.0 2.0 0.0)
+  REGION layer 0 AREA 12.5664 CENTROID (0.0 0.0) box (-2.0 -2.0 6.0)(2.0 2.0 6.0)
+== _.DMSTRETCH (E "" (-1.0 0.0 0.0) (1.0 0.0 0.0) 3.0 "")
+ 1 : _.DMSTRETCH
+ 1 Entities in set: 1
+ 1 Select entities to stretch [selection options (?)]: 
+ 1 Enter start point of stretching axis: 
+ 1 Enter end point of stretching axis: 
+ 0 Specify stretch length or [set Continuity/Swap fixed side]: 3
+  3DSOLID layer 0 VOLUME 49.1783 CENTROID (0.5 0.0 1.5) box (-2.0 -2.0 0.0)(3.0 2.0 3.0)
+  exploded:
+  SURFACE layer 0 box (2.0 -1.7321 0.0)(3.0 1.7321 3.0)
+  SURFACE layer 0 box (-1.0 -2.0 0.0)(2.0 -1.7321 3.0)
+  REGION layer 0 AREA 16.3928 CENTROID (0.5 0.0) box (-2.0 -2.0 0.0)(3.0 2.0 0.0)
+  SURFACE layer 0 box (-2.0 -1.7321 0.0)(-1.0 1.7321 3.0)
+  SURFACE layer 0 box (-1.0 1.7321 0.0)(2.0 2.0 3.0)
+  REGION layer 0 AREA 16.3928 CENTROID (0.5 0.0) box (-2.0 -2.0 3.0)(3.0 2.0 3.0)
+== _.DMSTRETCH (E "" (1.0 0.0 0.0) (3.0 0.0 0.0) 2.0 "")
+ 1 : _.DMSTRETCH
+ 1 Entities in set: 1
+ 1 Select entities to stretch [selection options (?)]: 
+ 1 Enter start point of stretching axis: 
+ 1 Enter end point of stretching axis: 
+ 0 Specify stretch length or [set Continuity/Swap fixed side]: 2
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (1.3333 1.5 0.6667) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 13.4164 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 4.0 CENTROID (1.3333 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 4.0 CENTROID (1.3333 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+== _.DMTWIST (E "" (2.0 1.5 0.0) (2.0 1.5 2.0) (3.0 1.5 0.0) 90.0 "")
+ 1 : _.DMTWIST
+ 1 Entities in set: 1
+ 1 Select entity to twist [selection options (?)]: 
+ 1 Enter start point of twisting axis: 
+ 1 Enter end point of twisting axis: 
+ 1 Pick start point of twisting: 
+ 0 Pick start point of twisting: 
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (-0.5 -1.0 0.0)(4.5 4.0 2.0)
+== _.SELECTALIGNEDSOLIDS ((3.0 2.5 2.0) "")
+ 1 : _.SELECTALIGNEDSOLIDS
+ 0 : _.SELECTALIGNEDSOLIDS
+  _I (2 3 5 1)
+  _P (2 3 5 1)
+== _.SELECTALIGNEDSOLIDS ((9.0 1.0 2.0))
+ 1 : _.SELECTALIGNEDSOLIDS
+ 0 : _.SELECTALIGNEDSOLIDS
+  _I (1 2 5 3)
+  _P (1 2 5 3)
+== _.SELECTALIGNEDSOLIDS ((3.0 0.0 1.0) "")
+ 1 : _.SELECTALIGNEDSOLIDS
+ 0 : _.SELECTALIGNEDSOLIDS
+  _I (1 4 2)
+  _P (1 4 2)
+== _.SELECTALIGNEDFACES ((3.0 2.5 2.0) "")
+ 1 : _.SELECTALIGNEDFACES
+ 0 : _.SELECTALIGNEDFACES
+  _I (2 3 5 1)
+  _P (2 3 5 1)
+== _.SELECTALIGNEDFACES ((9.0 1.0 2.0))
+ 1 : _.SELECTALIGNEDFACES
+ 0 : _.SELECTALIGNEDFACES
+  _I (1 2 5 3)
+  _P (1 2 5 3)
+== _.SELECTALIGNEDFACES ((3.0 0.0 1.0) "")
+ 1 : _.SELECTALIGNEDFACES
+ 0 : _.SELECTALIGNEDFACES
+  _I (1 4 2)
+  _P (1 4 2)
+== _.SELECTCONNECTEDSOLIDS ((3.0 2.5 2.0) "")
+ 1 : _.SELECTCONNECTEDSOLIDS
+ 0 : _.SELECTCONNECTEDSOLIDS
+  _I (5 1)
+  _P (5 1)
+== _.SELECTCONNECTEDSOLIDS ((9.0 1.0 2.0))
+ 1 : _.SELECTCONNECTEDSOLIDS
+ 0 : _.SELECTCONNECTEDSOLIDS
+  _I nil
+  _P nil
+== _.SELECTCONNECTEDSOLIDS ((3.0 0.0 1.0) "")
+ 1 : _.SELECTCONNECTEDSOLIDS
+ 0 : _.SELECTCONNECTEDSOLIDS
+  _I (1 2)
+  _P (1 2)
+== _.SELECTCONNECTEDFACES ((3.0 2.5 2.0) "")
+ 1 : _.SELECTCONNECTEDFACES
+ 0 : _.SELECTCONNECTEDFACES
+  _I (5 1)
+  _P (5 1)
+== _.SELECTCONNECTEDFACES ((9.0 1.0 2.0))
+ 1 : _.SELECTCONNECTEDFACES
+ 0 : _.SELECTCONNECTEDFACES
+  _I nil
+  _P nil
+== _.SELECTCONNECTEDFACES ((3.0 0.0 1.0) "")
+ 1 : _.SELECTCONNECTEDFACES
+ 0 : _.SELECTCONNECTEDFACES
+  _I (1 2)
+  _P (1 2)
+== _.DMSELECTEDGES ((3.0 2.5 2.0) "")
+ 1 : _.DMSELECTEDGES
+ 1 Select faces or solids [selection options (?)]: 
+ 1 Invalid window specified.
+  _I nil
+  _P nil
+== _.DMSELECTEDGES ((9.0 1.0 2.0))
+ 1 : _.DMSELECTEDGES
+ 1 Select faces or solids [selection options (?)]: 
+  _I nil
+  _P nil
+== _.DMSELECTEDGES ((3.0 0.0 1.0) "")
+ 1 : _.DMSELECTEDGES
+ 1 Entities in set: 1
+ 0 Entities in set: 1
+  _I (2)
+  _P (2)
+== _.TCONNECT (E "" "")
+ 1 : _.TCONNECT
+ 1 Entities in set: 1
+ 0 Too few entities selected.
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.0 0.5 1.0) box (0.0 0.0 0.0)(4.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 14.0 CENTROID (6.5 1.5 1.0) box (6.0 -2.0 0.0)(7.0 5.0 2.0)
+== _.TCONNECT (E "" "_N" "")
+ 1 : _.TCONNECT
+ 1 Entities in set: 1
+ 0 Too few entities selected.
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.0 0.5 1.0) box (0.0 0.0 0.0)(4.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 14.0 CENTROID (6.5 1.5 1.0) box (6.0 -2.0 0.0)(7.0 5.0 2.0)
+== _.TCONNECT ((4.0 0.5 1.0) "" "")
+ 1 : _.TCONNECT
+ 1 Select entities to connect:  [selection options (?)]: 
+ 1 Invalid window specified.
+ 1 Invalid window specified.
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.0 0.5 1.0) box (0.0 0.0 0.0)(4.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 14.0 CENTROID (6.5 1.5 1.0) box (6.0 -2.0 0.0)(7.0 5.0 2.0)
+== _.TCONNECT ("_N" E "")
+ 1 : _.TCONNECT
+ 1 A point is needed. Please try again.
+ 1 Entities in set: 1
+ 0 Too few entities selected.
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.0 0.5 1.0) box (0.0 0.0 0.0)(4.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 14.0 CENTROID (6.5 1.5 1.0) box (6.0 -2.0 0.0)(7.0 5.0 2.0)
+== _.TCONNECT ("_C" E "" E "")
+ 1 : _.TCONNECT
+ 1 Select entities to connect:  [selection options (?)]: _C
+ 1 Entities in set: 1
+ 0 Too few entities selected.
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.0 0.5 1.0) box (0.0 0.0 0.0)(4.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 14.0 CENTROID (6.5 1.5 1.0) box (6.0 -2.0 0.0)(7.0 5.0 2.0)
+== _.TCONNECT ((4.0 0.5 1.0) "" "")
+ 1 : _.TCONNECT
+ 1 Select entities to connect:  [selection options (?)]: 
+ 1 Invalid window specified.
+ 1 Invalid window specified.
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.0 0.5 1.0) box (0.0 0.0 0.0)(4.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 14.0 CENTROID (6.5 1.5 1.0) box (6.0 -2.0 0.0)(7.0 5.0 2.0)
+== _.TCONNECT ((4.0 0.5 1.0) "" "_N" "")
+ 1 : _.TCONNECT
+ 1 Select entities to connect:  [selection options (?)]: 
+ 1 Invalid window specified.
+ 1 Unable to recognize entry. Please try again.
+ 1 Invalid window specified.
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.0 0.5 1.0) box (0.0 0.0 0.0)(4.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 14.0 CENTROID (6.5 1.5 1.0) box (6.0 -2.0 0.0)(7.0 5.0 2.0)
+== _.TCONNECT ((4.0 0.5 1.0) "" E "")
+ 1 : _.TCONNECT
+ 1 Select entities to connect:  [selection options (?)]: 
+ 1 Invalid window specified.
+ 1 Unable to recognize entry. Please try again.
+ 1 Invalid window specified.
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.0 0.5 1.0) box (0.0 0.0 0.0)(4.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 14.0 CENTROID (6.5 1.5 1.0) box (6.0 -2.0 0.0)(7.0 5.0 2.0)
+== _.TCONNECT ((4.0 0.5 1.0) "" "_C" E "")
+ 1 : _.TCONNECT
+ 1 Select entities to connect:  [selection options (?)]: 
+ 1 Invalid window specified.
+ 1 Unable to recognize entry. Please try again.
+ 1 Unable to recognize entry. Please try again.
+ 1 Invalid window specified.
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.0 0.5 1.0) box (0.0 0.0 0.0)(4.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 14.0 CENTROID (6.5 1.5 1.0) box (6.0 -2.0 0.0)(7.0 5.0 2.0)
+END

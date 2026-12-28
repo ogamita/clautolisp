@@ -1,0 +1,33 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+files (nil nil)
+== _.REVCLOUD ("_A" 1.0 "_O" E "_N")
+ 1 Longueur minimale de l'arc: 0.5   Longueur maximale de l'arc: 0.5   Style: Normal   Type: à main levée
+ 1 Spécifiez le point de départ ou [Longueur de l'arc/Objet/Style] <Objet>: _A
+ 1 Spécifiez la longueur minimale de l'arc <0.5>: 1
+ 1 Nécessite une distance numérique ou deux points.
+ 1 Nécessite une distance numérique ou deux points.
+ 1 Nécessite une distance numérique ou deux points.
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 1) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 0.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+== _.REVCLOUDPROPERTIES (E 2.0)
+ 1 Commande: _.REVCLOUDPROPERTIES
+ 1 Sélectionner des objets:   1 trouvé(s)
+ 1 Sélectionner des objets:   1 trouvé(s)
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 1) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 0.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+== _.REVCLOUDPROPERTIES (E "")
+ 1 Commande: _.REVCLOUDPROPERTIES
+ 1 Sélectionner des objets:   1 trouvé(s)
+ 1 Sélectionner des objets:
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 1) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 0.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+== _.REVCLOUDPROPERTIES (E 0.0 -1.0 0.5)
+ 1 Commande: _.REVCLOUDPROPERTIES
+ 1 Sélectionner des objets:   1 trouvé(s)
+ 1 Sélectionner des objets:   1 trouvé(s)
+ 1 Sélectionner des objets: 0 1 trouvé(s) (1 dupliqué(s)), 1 au total
+ 1 Sélectionner des objets: -1 0 trouvé(s)
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 1) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 0.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+== _.REVCLOUDPROPERTIES (E "" "")
+ 1 Commande: _.REVCLOUDPROPERTIES
+ 1 Sélectionner des objets:   0 trouvé(s)
+ 0 Sélectionner des objets:
+  ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0))
+END
