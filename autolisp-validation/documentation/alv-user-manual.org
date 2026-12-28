@@ -1546,6 +1546,10 @@ ALV-CMD-315 checks BricsCAD V25 CORRIDOREXTRACT under --advanced. Specify :extra
 
 ALV-CMD-316 checks BricsCAD V25 CORRIDOREXTRACT under --advanced. Specify :shape-codes for the template codes present in the selected regions and :extraction-scope for approved codes. ALV checks the explicit All Shapes option directly after corridor selection or after Mesh or Solid. Code-specific selection is excluded.
 
+** Check template orientation in the resolved baseline frame
+
+ALV-CMD-317 checks BricsCAD V25 CORRIDORTEMPLATEELEMENT under --advanced. Specify :template-side "left" or "right" in the project direction and :baseline-direction "same" or "reversed" for the actual baseline relative to that direction. Resolve the side after a completed selection and base point. None and unresolved orientations are inconclusive.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

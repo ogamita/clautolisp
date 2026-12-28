@@ -212,5 +212,17 @@
              (funcall issue "ALV-CMD-315" (first args)
                       (format nil "Extracted objects ~{~A~^, ~} lack dynamic links. Establish links or regenerate after edits" static)
                       :warning))))))
+    ((equal name "CORRIDORTEMPLATEELEMENT")
+     (let* ((end (position "" args :key #'string-literal :test #'equal))
+            (side (getf facts :template-side)) (direction (getf facts :baseline-direction))
+            (choice (and end (nth (+ end 2) args)))
+            (actual (and choice (reference-choice analysis name choice
+                                                  '(("LEFT" "_L" "_LEFT") ("RIGHT" "_R" "_RIGHT"))))))
+       (when (and side direction actual (named-selection (subseq args 1 (1+ end)))
+                  (protocol-point-p (nth (1+ end) args))
+                  (if (equal direction "same") (not (string-equal side actual)) (string-equal side actual)))
+         (funcall issue "ALV-CMD-317" choice
+                  "The template falls on the opposite side of the baseline. Verify the direction and switch orientation"
+                  :warning))))
     ;; End of Civil checks.
     ))

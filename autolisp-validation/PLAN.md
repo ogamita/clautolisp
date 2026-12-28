@@ -455,3 +455,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-314 Check stale region indices after corridor edits.
 - [x] ALV-CMD-315 Check refresh requirements for extracted corridor geometry.
 - [x] ALV-CMD-316 Check All Shapes extraction against permitted corridor codes.
+- [x] ALV-CMD-317 Check template orientation in the resolved baseline frame.

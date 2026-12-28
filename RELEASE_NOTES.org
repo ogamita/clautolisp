@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check template orientation in the resolved baseline frame. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check All Shapes extraction against permitted corridor codes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check refresh requirements for extracted corridor geometry. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

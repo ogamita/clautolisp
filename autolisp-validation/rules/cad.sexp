@@ -11402,14 +11402,14 @@
     (:id "ALV-CMD-316-NEG" :kind :negative :status :scenario :fixture "Select verified code-specific scope and validate output" :expect :no-finding)
     (:id "ALV-CMD-316-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-317" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-317" :revision 2 :category :cmd :volume :cad
    :title "Corridor template orientation conflicts with required side of baseline"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Corridor template orientation conflicts with required side of baseline" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: CORRIDORTEMPLATEELEMENT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CORRIDORTEMPLATEELEMENT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-317-POS" :kind :positive :status :scenario :fixture "Verified Left or Right choice opposite declared orientation in resolved baseline frame" :expect :finding)
     (:id "ALV-CMD-317-NEG" :kind :negative :status :scenario :fixture "Use correct element orientation and verify instantiated side" :expect :no-finding)
