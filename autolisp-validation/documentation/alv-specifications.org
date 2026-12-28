@@ -368,6 +368,10 @@ ALV-CMD-028 checks BricsCAD V25 to V27 with :selection-scope "subset" in :comman
 
 ALV-CMD-029 checks ARRAYCLASSIC when :array-result "associative" is required in :command-facts. Legacy arrays contain independent copies. The alternative value is "copies".
 
+** Check multi-segment LINE results
+
+ALV-CMD-030 checks :line-result "polyline" in :command-facts. Three or more literal points terminated with Enter produce separate LINE segments. Use PLINE for a single polyline or "segments" to accept separate entities.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

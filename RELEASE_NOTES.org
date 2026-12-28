@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check multi-segment LINE results. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check array associativity requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check BIMCLASSIFY selection scope. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

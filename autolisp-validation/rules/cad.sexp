@@ -4928,14 +4928,14 @@
     (:id "ALV-CMD-029-NEG" :kind :negative :status :scenario :fixture "Use verified associative ARRAY mode, or independent-copy intent" :expect :no-finding)
     (:id "ALV-CMD-029-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-030" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-030" :revision 2 :category :cmd :volume :cad
    :title "LINE chain assumed to be a single polyline entity"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "LINE chain assumed to be a single polyline entity" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: LINE" "AutoLISP Spec 0.14.87 / Command Entry: PLINE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: LINE" "AutoLISP Spec 0.14.87 / Command Entry: PLINE" "probes/sunset/probe-command-over-calls-2.lsp")
    :tests (
     (:id "ALV-CMD-030-POS" :kind :positive :status :scenario :fixture "Three-point LINE trace produces separate line objects; consumer expects one polyline encompassing entire chain" :expect :finding)
     (:id "ALV-CMD-030-NEG" :kind :negative :status :scenario :fixture "Use verified PLINE trace or collect each LINE segment independently" :expect :no-finding)
