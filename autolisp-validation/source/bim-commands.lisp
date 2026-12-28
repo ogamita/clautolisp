@@ -64,7 +64,7 @@
   (funcall issue "ALV-CMD-147" item
            "BIMDECOMPOSE groups the plies in a block. Traverse the plies or retain the original solid" :warning))
 
-(defun noncoplanar-flow-p (axes)
+(defun noncoplanar-axes-p (axes)
   (when (rest axes)
     (let* ((origin (subseq (first axes) 0 3))
            (direction (mapcar #'- (nthcdr 3 (first axes)) origin))
@@ -79,7 +79,7 @@
 
 (defun check-flow-connection (token facts issue)
   (when (and (equal "fixed" (getf facts :connector-count))
-             (noncoplanar-flow-p (getf facts :flow-axes)))
+             (noncoplanar-axes-p (getf facts :flow-axes)))
     (funcall issue "ALV-CMD-149" token
              "Noncoplanar segments introduce extra connectors. Account for them in the assembly count" :warning))
   (let ((sections (getf facts :flow-sections)))
@@ -263,5 +263,14 @@
           (zero-stair-rise (rest args) facts))
      (funcall issue "ALV-CMD-161" (car (last args))
               "BIMSTAIR uses the elevation difference. Equal Z coordinates give zero rise" :warning))
+    ((equal name "BIMSTRUCTURALCONNECT")
+     (let* ((selection (bim-selection (rest args)))
+            (axes (loop for pick in selection
+                        for axis = (assoc (name-of pick) (getf facts :structural-axes) :test #'string-equal)
+                        when axis collect (rest axis))))
+       (when (noncoplanar-axes-p axes)
+         (funcall issue "ALV-CMD-162" (first args)
+                  "BIMSTRUCTURALCONNECT requires coplanar axes. Realign the profiles or change the connection"
+                  :warning))))
     ;; End of BIM checks.
     ))

@@ -437,6 +437,8 @@ ALV-CMD-159 checks BricsCAD V25 under --advanced. For successful BIMSECTIONUPDAT
 ALV-CMD-160 checks BricsCAD V25 under --advanced. For BIMSPACE creation use :gapped-enclosure ("top" "side" "base") and :unenclosed-points ((2 4) (3 5 0)) for verified picks affected by the gap. Coordinates are exact integer locations in the current drawing frame. A gap alone does not establish that the picked area is open. Edit mode is excluded.
 .PP
 ALV-CMD-161 checks BricsCAD V25 under --advanced. Set :stair-rise "positive" for a required positive rise. ALV compares explicit 3D BIMSTAIR start and end points in the same frame, including a leading face selection. For a verified panel placement without points use :stair-levels (0 3000). Missing Z coordinates remain unknown.
+.PP
+ALV-CMD-162 checks BricsCAD V25 under --advanced. For BIMSTRUCTURALCONNECT supply :structural-axes (("beam" 0 0 0 5 0 0) ("column" 0 2 0 0 2 3)). Rows identify each solid and the two endpoints of its axis in a common integer coordinate frame. ALV checks the selected axes using the same exact plane test as BIMFLOWCONNECT.
 .SH EXIT STATUS
 .TP
 .B 0

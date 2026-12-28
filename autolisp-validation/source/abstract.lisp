@@ -202,7 +202,7 @@
                                                           (member (name-of target) pair :test #'string-equal))
                                                         parents)
                                              (effect-state-facts s)))))
-                         do (dolist (key '(:path-z-ranges :external-instances :section-files :xref-edit-files :data-link-files))
+                         do (dolist (key '(:structural-axes :path-z-ranges :external-instances :section-files :xref-edit-files :data-link-files))
                               (let ((links (getf (effect-state-facts s) key)))
                                 (when (assoc (name-of target) links :test #'string-equal)
                                   (setf (effect-state-facts s)
