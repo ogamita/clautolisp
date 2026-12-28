@@ -29,7 +29,7 @@ used about 45 % of a core. All were engines of alfe's hosted tests
 - The engine is in a process group of its own, so the signal does not reach it,
   and its request loop never asked whether its launcher was alive.
 
-* Resolved (2026-12-28, clautolisp / alfe 2.6.272)
+* Resolved (2026-12-28, clautolisp / alfe 2.6.273)
 
 - =clautolisp --exit-with-parent PID= ends the program once its parent is not
   PID (=autolisp-cli/source/parent-watch.lisp=): a thread that compares

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.272 / alfe 2.6.272 /
-read-autolisp 2.6.272). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.273 / alfe 2.6.273 /
+read-autolisp 2.6.273). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2016,6 +2016,8 @@ warns of the difference. Repaired: AutoCAD refused solids with splines in DXF fi
 2018 files of AutoCAD were wrong when their edges had a tolerance; and SLICE and the solid commands could take two faces with
 splines for apart when they met.
 
+*2.6.272*: *Builds with SBCL 2.6.10 on macOS arm64.* A compiler error of that SBCL release stopped the build of clautolisp and alfe.
+
 *2.6.271*: *LOFT makes surfaces.* With the option MOde SUrface, and for open curves in any mode, LOFT makes a LOFTEDSURFACE between
 two lines, arcs, polylines, splines or closed outlines, with the groups that AutoCAD and BricsCAD give it. AREA, EXPLODE, SLICE,
 THICKEN, MOVE and the other commands for surfaces take it, and it has its ActiveX properties, such as NumCrossSections and
@@ -2027,7 +2029,7 @@ the same areas; in DWG files such a surface is written as a body of the same sha
 it (before, such a surface of an opened DXF file got lost there, and AutoCAD refused the DWG file). The ActiveX properties
 UIsolineDensity and VIsolineDensity of all surfaces can be written.
 
-*2.6.272*: *An engine that ends with its launcher.* ~clautolisp --exit-with-parent PID~ ends the program as soon as its parent process,
+*2.6.273*: *An engine that ends with its launcher.* ~clautolisp --exit-with-parent PID~ ends the program as soon as its parent process,
 PID, is gone, even while an evaluation never returns. It is for a program that launches clautolisp as an engine and may be killed
 before it can end it. No effect on MS-Windows.
 

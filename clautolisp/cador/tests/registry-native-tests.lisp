@@ -69,3 +69,42 @@
       (is (equal '("a" "b")
                  (mapcar #'clautolisp.autolisp-runtime:autolisp-string-value (rest multi)))))))
 
+(defun call-with-fake-expansion (expansion thunk &key fail-second)
+  "Call THUNK with ExpandEnvironmentStringsW replaced by a function that
+writes EXPANSION (NIL: the call fails). Returns THUNK's value and the calls,
+oldest first, as (SOURCE-TEXT BUFFER-IS-NULL SIZE)."
+  (let ((original #'clautolisp.cador::%expand-environment-strings-into)
+        (calls '()))
+    (unwind-protect
+         (progn
+           (setf (fdefinition 'clautolisp.cador::%expand-environment-strings-into)
+                 (lambda (source buffer size)
+                   (push (list (clautolisp.cador::%wide-to-string source 10)
+                               (cffi:null-pointer-p buffer) size)
+                         calls)
+                   (cond ((or (null expansion) (and fail-second (plusp size))) 0)
+                         (t (when (plusp size)
+                              (dotimes (i (length expansion))
+                                (setf (cffi:mem-aref buffer :uint16 i)
+                                      (char-code (char expansion i)))))
+                            (1+ (length expansion))))))
+           (let ((value (funcall thunk)))
+             (values value (reverse calls))))
+      (setf (fdefinition 'clautolisp.cador::%expand-environment-strings-into) original))))
+
+(test environment-strings-expand-in-two-calls
+  ;; The size first (no buffer), then the text into a buffer of that size.
+  ;; The function did not compile with SBCL 2.6.10 on arm64
+  ;; (sbcl-2610-registry-native-compiler-error).
+  (flet ((expand () (clautolisp.cador::%expand-environment-strings "%AB%")))
+    (multiple-value-bind (value calls) (call-with-fake-expansion "C:\\Temp" #'expand)
+      (is (string= "C:\\Temp" value))
+      (is (equal '(("%AB%" t 0) ("%AB%" nil 8)) calls)))
+    ;; A failure of either call leaves the string as it is.
+    (multiple-value-bind (value calls) (call-with-fake-expansion nil #'expand)
+      (is (string= "%AB%" value))
+      (is (= 1 (length calls))))
+    (multiple-value-bind (value calls)
+        (call-with-fake-expansion "C:\\Temp" #'expand :fail-second t)
+      (is (string= "%AB%" value))
+      (is (= 2 (length calls))))))
