@@ -124,6 +124,14 @@
             (funcall issue "ALV-CMD-054" point
                      "The break point projects onto the line. Use its projected coordinates for the split" :warning)))))))
 
+(defun stretch-displacement-p (args)
+  (when (= 2 (length args))
+    (let ((a (literal-point-2d (first args))) (b (literal-point-2d (second args))))
+      (cond ((and a b) (not (equal a b)))
+            ((and a (equal "" (string-literal (second args)))) (not (every #'zerop a)))
+            ((and b (member (string-literal (first args)) '("_D" "_DISPLACEMENT") :test #'equalp))
+             (not (every #'zerop b)))))))
+
 (defun check-drawing-command (analysis state args issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -254,6 +262,12 @@
             (selected-entity-p (second args) facts :closed-entities))
        (funcall issue "ALV-CMD-053" (second args)
                 "BREAKATPOINT requires an open 2D object. A closed curve cannot be split at one point" :warning))
+      ((and (native-cad-p target) (equal name "STRETCH")
+            (equal "fixed-endpoint" (getf facts :stretch-intent))
+            (selected-entity-p (second args) facts :line-entities)
+            (equal "" (string-literal (third args))) (stretch-displacement-p (cdddr args)))
+       (funcall issue "ALV-CMD-055" (second args)
+                "STRETCH moves the entire selected line. Use a crossing selection around the endpoint to move" :warning))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

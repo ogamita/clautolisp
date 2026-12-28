@@ -193,3 +193,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-052 Check CHAMFER picks on distinct polylines.
 - [x] ALV-CMD-053 Reject closed BREAKATPOINT selections on AutoCAD.
 - [x] ALV-CMD-054 Check projected BREAK points against line geometry.
+- [x] ALV-CMD-055 Check individual STRETCH picks requiring a fixed endpoint.

@@ -5539,14 +5539,14 @@
     (:id "ALV-CMD-054-NEG" :kind :negative :status :scenario :fixture "Project point explicitly or prove point lies on object" :expect :no-finding)
     (:id "ALV-CMD-054-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-055" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-055" :revision 2 :category :cmd :volume :cad
    :title "Individual entity selection assumed to stretch only some vertices"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :selection-contracts :geometry-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Individual entity selection assumed to stretch only some vertices" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: STRETCH")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: STRETCH" "../probes/sunset/probe-edit-options-3.lsp")
    :tests (
     (:id "ALV-CMD-055-POS" :kind :positive :status :scenario :fixture "Verified entity individually selected by STRETCH; code requires one endpoint stationary but whole object moves" :expect :finding)
     (:id "ALV-CMD-055-NEG" :kind :negative :status :scenario :fixture "Verified crossing selection including only intended vertices of stretchable entity" :expect :no-finding)
