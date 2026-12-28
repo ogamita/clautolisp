@@ -1189,6 +1189,8 @@ ALV-CMD-535 checks BricsCAD V25 2D and 3D snap commands under --advanced. Specif
 ALV-CMD-536 checks Under --advanced set :export-use "model" when the consumer requires a complete independent editable CAD drawing, or "representation" for a preview. Set :export-scope "visible" or "selected" only for verified view or selection output. Raster, slide, metafile and VML representations do not preserve a native model. Unknown scope or intent is inconclusive.
 .PP
 ALV-CMD-537 checks Under --advanced set :resource-use to "import", "attach" or "browse" for the expected operation. Set :resource-action to "browse" only when navigation alone is verified, or "transfer" after an actual import or attachment. Opening a manager does not establish a transfer. Without evidence of the action or intent the check is inconclusive.
+.PP
+ALV-CMD-538 checks Under --advanced set :helper-effect "selection" only for verified selection-only behavior, or "edit" for an actual edit such as dragging grips. Use :selection-use "edit" when mutation is expected. For :selection-use "selection", supply :required-selection and :effective-selection as lists of canonical entity IDs in the same active space after filtering. An empty list means no entities. Omit unknown sets to leave coverage inconclusive.
 .SH EXIT STATUS
 .TP
 .B 0

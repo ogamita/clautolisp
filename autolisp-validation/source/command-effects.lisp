@@ -32,6 +32,10 @@
     (:resource :autocad "ADCNAVIGATE" "APPSTORE" "DOWNLOADMANAGER")
     (:resource :bricscad-v25 "FILES" "SUPPORTFOLDER" "TEMPLATEFOLDER" "EXPLORER" "EXPFOLDERS"
       "EXPIMAGES" "EXPPDFS")
+    (:selection :bricscad-v25 "AI_DESELECT" "AI_SELALL" "DDSELECT" "FASTSEL" "SELGRIPS"
+      "TSPACEINVADERS")
+    (:selection :autocad "FILTER")
+    (:selection :native "FS" "GETSEL" "QSELECT" "SSX")
     ))
 
 (defun command-effect-p (target name group)
@@ -100,5 +104,20 @@
               (format nil "~A only opens a resource browser here. Resolve the file, ~A it explicitly and verify the result"
                       name (getf facts :resource-use))
               :warning))
+    ((and (equal "selection" (getf facts :helper-effect))
+          (command-effect-p target name :selection))
+     (let ((use (getf facts :selection-use))
+           (required (getf facts :required-selection))
+           (effective (getf facts :effective-selection :unknown)))
+       (cond
+         ((equal use "edit")
+          (funcall issue "ALV-CMD-538" (first args)
+                   (format nil "~A only affects selection here. Apply an explicit edit to the intended entities" name)
+                   :warning))
+         ((and (equal use "selection") (listp effective)
+               (not (subsetp required effective :test #'equal)))
+          (funcall issue "ALV-CMD-538" (first args)
+                   (format nil "~A omits required entities. Verify the active space and selection filter" name)
+                   :warning)))))
     ;; End of command effect checks.
     ))

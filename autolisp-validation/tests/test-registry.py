@@ -877,7 +877,7 @@ class RegistryTests(unittest.TestCase):
         ids = {f"CAD-{n}" for n in range(492, 517)} | {f"CMD-{n}" for n in range(503, 539)}
         for suffix in ids:
             rule = known["ALV-" + suffix]
-            if suffix.startswith("CMD-") and int(suffix[4:]) <= 537:
+            if suffix.startswith("CMD-"):
                 self.assertEqual(rule["status"], "verified")
                 self.assertEqual(rule["implementation"], "available")
             else:

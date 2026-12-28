@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check selection helpers for missing entities and assumed edits. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Distinguish browsing resources from importing or attaching them. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check representation exports against editable model requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

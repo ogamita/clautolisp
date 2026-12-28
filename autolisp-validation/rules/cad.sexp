@@ -15551,14 +15551,14 @@
     (:id "ALV-CMD-537-NEG" :kind :negative :status :scenario :fixture "Resolve selected resource and import through verified operation" :expect :no-finding)
     (:id "ALV-CMD-537-UNKNOWN" :kind :unknown :status :scenario :fixture "Whether actual import or only navigation occurred unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-538" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-538" :revision 2 :category :cmd :volume :cad
    :title "Selection helper assumed to mutate entities or select beyond effective filter"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :selection-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Selection helper assumed to mutate entities or select beyond effective filter" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: AI_DESELECT" "AutoLISP Spec 0.14.87 / Command Entry: AI_SELALL" "AutoLISP Spec 0.14.87 / Command Entry: DDSELECT" "AutoLISP Spec 0.14.87 / Command Entry: FASTSEL" "AutoLISP Spec 0.14.87 / Command Entry: FILTER" "AutoLISP Spec 0.14.87 / Command Entry: FS" "AutoLISP Spec 0.14.87 / Command Entry: GETSEL" "AutoLISP Spec 0.14.87 / Command Entry: QSELECT" "AutoLISP Spec 0.14.87 / Command Entry: SELGRIPS" "AutoLISP Spec 0.14.87 / Command Entry: SSX" "AutoLISP Spec 0.14.87 / Command Entry: TSPACEINVADERS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: AI_DESELECT" "AutoLISP Spec 0.14.87 / Command Entry: AI_SELALL" "AutoLISP Spec 0.14.87 / Command Entry: DDSELECT" "AutoLISP Spec 0.14.87 / Command Entry: FASTSEL" "AutoLISP Spec 0.14.87 / Command Entry: FILTER" "AutoLISP Spec 0.14.87 / Command Entry: FS" "AutoLISP Spec 0.14.87 / Command Entry: GETSEL" "AutoLISP Spec 0.14.87 / Command Entry: QSELECT" "AutoLISP Spec 0.14.87 / Command Entry: SELGRIPS" "AutoLISP Spec 0.14.87 / Command Entry: SSX" "AutoLISP Spec 0.14.87 / Command Entry: TSPACEINVADERS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-538-POS" :kind :positive :status :scenario :fixture "Verified helper only changes or filters selection while code assumes mutation or broader selection" :expect :finding)
     (:id "ALV-CMD-538-NEG" :kind :negative :status :scenario :fixture "Resolve selected entities against required predicate and use explicit mutation if intended" :expect :no-finding)

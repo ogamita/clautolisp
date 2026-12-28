@@ -466,6 +466,8 @@
                     :export-scope ("visible" "selected")
                     :resource-use ("import" "attach" "browse")
                     :resource-action ("browse" "transfer")
+                    :helper-effect ("selection" "edit")
+                    :selection-use ("selection" "edit")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
