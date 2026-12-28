@@ -264,3 +264,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-123 Check for open drawings after FILETABCLOSE.
 - [x] ALV-CMD-124 Check whole-drawing SSGET inventories after a partial open.
 - [x] ALV-CMD-125 Trace bound xref names into symbol table lookups.
+- [x] ALV-CMD-126 Check unloaded xrefs against delivery dependencies.

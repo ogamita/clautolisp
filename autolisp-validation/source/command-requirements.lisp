@@ -160,6 +160,7 @@
                     :fullopen (0 1)
                     :xbind-result ("success" "cancelled")
                     :xbind-table ("LAYER" "BLOCK" "DIMSTYLE" "LTYPE" "STYLE")
+                    :xref-result ("success" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

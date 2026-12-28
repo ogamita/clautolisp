@@ -36,6 +36,28 @@
       (funcall issue "ALV-CMD-125" (second args)
                "XBIND replaces the pipe with a numbered dollar suffix. Resolve the bound local name" :warning))))
 
+(defun record-xref-delivery (analysis args facts state)
+  (let* ((choice (reference-choice analysis "-XREF" (second args)
+                                   '(("UNLOAD" "_U" "_UNLOAD") ("DETACH" "_D" "_DETACH"))))
+         (text (string-literal (third args)))
+         (omitted (getf facts :omitted-xrefs))
+         (pending (getf facts :unloaded-omissions)))
+    (when (and choice text omitted (equal "success" (getf facts :xref-result)))
+      (dolist (name (if (equal text "*") omitted (uiop:split-string text :separator ",")))
+        (when (member name omitted :test #'string-equal)
+          (if (equal choice "UNLOAD")
+              (pushnew (cons name (third args)) pending :key #'car :test #'string-equal)
+              (setf pending (remove name pending :key #'car :test #'string-equal)
+                    omitted (remove name omitted :test #'string-equal)))))
+      (setf (effect-state-facts state)
+            (list :unloaded-omissions pending :omitted-xrefs omitted :xref-result "success")))))
+
+(defun check-xref-delivery (facts issue)
+  (loop for (name . token) in (getf facts :unloaded-omissions)
+        do (funcall issue "ALV-CMD-126" token
+                    (format nil "Unloading ~A keeps its attachment. Deliver the source or detach it" name)
+                    :warning)))
+
 (defun reference-facts (facts session)
   ;; Carry only reference edit facts across these commands.
   (let ((missing (gensym)))

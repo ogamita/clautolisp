@@ -6943,14 +6943,14 @@
     (:id "ALV-CMD-125-NEG" :kind :negative :status :scenario :fixture "Resolve newly bound local name using verified naming contract" :expect :no-finding)
     (:id "ALV-CMD-125-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-126" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-126" :revision 2 :category :cmd :volume :cad
    :title "Unloaded reference assumed detached from dependency graph"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :file-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Unloaded reference assumed detached from dependency graph" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -XREF")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -XREF" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-126-POS" :kind :positive :status :scenario :fixture "Verified Unload branch and delivery logic excludes xref path as if Detach performed" :expect :finding)
     (:id "ALV-CMD-126-NEG" :kind :negative :status :scenario :fixture "Distinguish unloaded attachment from detached dependency" :expect :no-finding)

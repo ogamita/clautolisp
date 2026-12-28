@@ -378,6 +378,8 @@
     (when (or (and (native-cad-p target) (equal name "-XBIND"))
               (and (target-matches-p target :autocad) (equal name "XBIND")))
       (record-bound-symbols analysis name args facts state))
+    (when (and (native-cad-p target) (equal name "-XREF"))
+      (record-xref-delivery analysis args facts state))
     (document-postconditions target name (first args) facts state)
     (when (eq target :bricscad-v25)
       (check-layout-reference name args values facts state issue))
