@@ -2140,6 +2140,10 @@ ALV-CMD-470 checks AutoCAD and BricsCAD FLATTEN under --advanced. Specify :persp
 
 ALV-CMD-471 checks BricsCAD V25 SIMPLIFY under --advanced. Provide :vertices-before and :vertices-after rows (binding vertex-ID ...) for the completed operation, with globally unique IDs. List geometry or provenance anchors in :required-vertices. ALV checks selected inputs or Entire drawing. An explicit empty result row confirms no surviving vertices. Omit unverified results.
 
+** Check BricsCAD elevation edits against default-only intent
+
+ALV-CMD-472 checks BricsCAD ELEV under the portability profile. Set :elev-intent "defaults" or "edit". Supply :elev-selection rows (entity-ID old-elevation old-thickness new-elevation new-thickness) for verified selected objects in common scaled integer units. Changes to existing geometry conflict with defaults-only use. AutoCAD uses the default-setting branch.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

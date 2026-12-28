@@ -402,6 +402,7 @@
                     :snap-proof ("spatial" "projected")
                     :fit-collection ("entlast" "enumerated" "last")
                     :flatten-plane ("world-xy" "view")
+                    :elev-intent ("defaults" "edit")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

@@ -610,3 +610,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-469 Check flatten projection against the world XY plane.
 - [x] ALV-CMD-470 Check the effective perspective mode before flattening.
 - [x] ALV-CMD-471 Check required vertex identities across simplification.
+- [x] ALV-CMD-472 Check BricsCAD elevation edits against default-only intent.

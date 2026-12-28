@@ -14080,14 +14080,14 @@
     (:id "ALV-CMD-471-NEG" :kind :negative :status :scenario :fixture "Protect required vertices or validate permitted approximation" :expect :no-finding)
     (:id "ALV-CMD-471-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-472" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-472" :revision 2 :category :cmd :volume :cad
    :title "ELEV treated as default-only operation on BricsCAD selection-edit branch"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
    :parameters ()
    :message "ELEV treated as default-only operation on BricsCAD selection-edit branch" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ELEV" "AutoLISP Spec 0.14.87 / System Variable Entry: ELEVATION" "AutoLISP Spec 0.14.87 / System Variable Entry: THICKNESS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ELEV" "AutoLISP Spec 0.14.87 / System Variable Entry: ELEVATION" "AutoLISP Spec 0.14.87 / System Variable Entry: THICKNESS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-472-POS" :kind :positive :status :scenario :fixture "Verified dialect changes selected existing objects when consumer intends only defaults" :expect :finding)
     (:id "ALV-CMD-472-NEG" :kind :negative :status :scenario :fixture "Use verified sysvar/default workflow and preserve existing geometry" :expect :no-finding)
