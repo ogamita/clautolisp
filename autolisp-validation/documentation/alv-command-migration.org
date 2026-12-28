@@ -741,6 +741,10 @@ ALV-CMD-133 checks BricsCAD V25 BMUNLINK under --advanced with :unlink-result "s
 
 ALV-CMD-134 checks successful BricsCAD V25 BMUNMECH under --advanced with :unmech-result "success". ALV detects a subsequent hierarchical BMBOM request. Declare :hierarchy-use "required" if a downstream consumer needs the original hierarchy at return. A negative answer or unconfirmed conversion cannot prove removal.
 
+** Check default mechanical block creation against legacy consumers
+
+ALV-CMD-135 checks BricsCAD V25 BMNEW and BMFORM with :component-consumer "legacy" under --advanced. Set :mechanicalblocks 1 or use a literal SETVAR. For BMFORM, set :bmform-mode "default" for a verified default choice. Explicit component or block options are excluded. The catalog default alone does not establish a registry setting.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

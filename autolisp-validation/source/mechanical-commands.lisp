@@ -48,6 +48,15 @@
              "BMUNMECH removes the mechanical hierarchy. Traverse before conversion or handle blocks and xrefs"
              :warning)))
 
+(defun default-component-creation-p (analysis name inputs facts)
+  (or (and (equal name "BMNEW") (null inputs))
+      (and (equal name "BMFORM") (equal "default" (getf facts :bmform-mode))
+           (notany (lambda (item)
+                     (reference-choice analysis name item
+                                       '(("MECHANICAL COMPONENT" "_C" "_COMPONENT" "_MECHANICAL COMPONENT")
+                                         ("MECHANICAL BLOCK" "_B" "_BLOCK" "_MECHANICAL BLOCK"))))
+                   inputs))))
+
 (defun check-mechanical-command (analysis name args facts state issue)
   (when (equal name "BMREPLACE")
     (let ((old (getf facts :mechanical-block-type)) (new (getf facts :replacement-block-type)))
@@ -74,6 +83,12 @@
      (check-removed-hierarchy facts issue
                               (reference-choice analysis name (second args)
                                                 '(("HIERARCHICAL" "_H" "_HIERARCHICAL")))))
+    ((and (eql 1 (getf facts :mechanicalblocks))
+          (equal "legacy" (getf facts :component-consumer))
+          (default-component-creation-p analysis name (rest args) facts))
+     (funcall issue "ALV-CMD-135" (first args)
+              "MECHANICALBLOCKS enables block creation by default. Choose a legacy component or adapt the consumer"
+              :warning))
     ((equal name "BMDISSOLVE") (dissolve-components (rest args) facts state issue))
     ((and (equal name "BMOPENCOPY") (selected-entity-p (second args) facts :external-components)
           (equal "success" (getf facts :copy-open-result))

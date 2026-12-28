@@ -131,6 +131,7 @@
                                 ("SELECTSIMILARMODE" . :selectsimilarmode)
                                 ("DGNIMPORTMODE" . :dgnimportmode)
                                 ("BACTIONBARMODE" . :bactionbarmode)
+                                ("MECHANICALBLOCKS" . :mechanicalblocks)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))

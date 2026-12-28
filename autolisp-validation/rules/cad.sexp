@@ -7060,14 +7060,14 @@
     (:id "ALV-CMD-134-NEG" :kind :negative :status :scenario :fixture "Retain mechanical drawing or explicitly handle ordinary blocks and xrefs" :expect :no-finding)
     (:id "ALV-CMD-134-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-135" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-135" :revision 2 :category :cmd :volume :cad
    :title "Mechanical command result assumed legacy component while mechanical blocks enabled"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :sysvar-contracts :host-state :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Mechanical command result assumed legacy component while mechanical blocks enabled" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BMNEW" "AutoLISP Spec 0.14.87 / Command Entry: BMFORM" "AutoLISP Spec 0.14.87 / System Variable Entry: MECHANICALBLOCKS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BMNEW" "AutoLISP Spec 0.14.87 / Command Entry: BMFORM" "AutoLISP Spec 0.14.87 / System Variable Entry: MECHANICALBLOCKS" "rules/spec-sysvar-contracts-0.14.87.tsv" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-135-POS" :kind :positive :status :scenario :fixture "Verified enabled setting and default BMNEW or BMFORM; consumer requires legacy component" :expect :finding)
     (:id "ALV-CMD-135-NEG" :kind :negative :status :scenario :fixture "Select supported explicit legacy mode where available or handle mechanical block result" :expect :no-finding)
