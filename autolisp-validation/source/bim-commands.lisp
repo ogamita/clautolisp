@@ -279,5 +279,12 @@
        (when (selected-entity-p viewport facts :ordinary-viewports)
          (funcall issue "ALV-CMD-163" viewport
                   "Select a BIM section viewport. An ordinary viewport lacks the section associations" :warning))))
+    ((equal name "BIMUPDATESPACE")
+     (dolist (item (bim-selection (rest args)))
+       (when (every (lambda (key) (selected-entity-p item facts key))
+                    '(:manual-spaces :changed-space-boundaries :fresh-quantity-use))
+         (funcall issue "ALV-CMD-164" item
+                  "BIMUPDATESPACE skips manual spaces. Recalculate this space before reading its quantities"
+                  :warning))))
     ;; End of BIM checks.
     ))

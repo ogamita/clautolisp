@@ -218,6 +218,9 @@
     (:eccentric-axes ("beam"))
     (:axis-required ("beam"))
     (:ordinary-viewports ("vp"))
+    (:manual-spaces ("room"))
+    (:changed-space-boundaries ("room"))
+    (:fresh-quantity-use ("room"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

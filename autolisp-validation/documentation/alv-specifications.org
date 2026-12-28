@@ -908,6 +908,10 @@ ALV-CMD-162 checks BricsCAD V25 under --advanced. For BIMSTRUCTURALCONNECT suppl
 
 ALV-CMD-163 checks BricsCAD V25 under --advanced. Identify ordinary viewports in :ordinary-viewports ("vp"). BIMREASSOCIATE and BIMTAG need a BIM section viewport. ALV checks the direct viewport operand and recognizes the BIMTAG Manual selection option. An unclassified element is inconclusive.
 
+** Check quantities for manual BIM spaces after boundary changes
+
+ALV-CMD-164 checks BricsCAD V25 under --advanced. For BIMUPDATESPACE, list :manual-spaces ("room"), :changed-space-boundaries ("room") and :fresh-quantity-use ("room") for consumers relying on this update. ALV intersects the three sets with the actual selection. Omit separately recalculated spaces from the dependency list.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
