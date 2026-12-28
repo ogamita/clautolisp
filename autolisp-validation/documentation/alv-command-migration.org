@@ -969,6 +969,10 @@ ALV-CMD-190 checks BricsCAD V25 DMSTITCH under --advanced. Provide :stitch-bound
 
 ALV-CMD-191 checks BricsCAD V25 DMSTITCH under --advanced. Record :stitch-validation as "free", "nonmanifold" or "clean" and :stitch-acceptance as "completion" or "validated". Completion alone cannot certify validity when the validator reports defective edges.
 
+** Check wire sweep radius against the intended diameter
+
+ALV-CMD-192 checks BricsCAD V25 DMTHICKEN under --advanced. Specify :wire-diameters (("rail" 5 2)) for a wire requiring a diameter of 2.5 drawing units, as numerator and denominator. Report a supplied radius equal to the full required diameter. Surfaces and unknown measurements are excluded.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

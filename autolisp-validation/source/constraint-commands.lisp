@@ -348,5 +348,22 @@
          (funcall issue "ALV-CMD-190" (first picks)
                   "DMSTITCH can leave a surface at this open boundary. Check watertightness and result type before relying on volume"
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "DMTHICKEN"))
+     (let* ((picks (bim-selection (rest args)))
+            (start (if picks (+ 2 (length picks)) 2))
+            (items (or picks (when (edge-input-p (second args)) (list (second args)))))
+            (side (reference-choice analysis name (nth start args)
+                                    '(("SINGLE SIDE" "_SI" "_SINGLE SIDE")
+                                      ("BOTH SIDES" "_B" "_BOTH SIDES"))))
+            (index (if side (1+ start) start))
+            (radius (dm-length (nth index values))))
+       (when radius
+         (dolist (item items)
+           (let ((wire (and (name-of item)
+                            (assoc (name-of item) (getf facts :wire-diameters) :test #'string-equal))))
+             (when (and wire (= radius (/ (second wire) (third wire))))
+               (funcall issue "ALV-CMD-192" (nth index args)
+                        "DMTHICKEN sweeps a circle along the wire. Pass half the required diameter as its radius"
+                        :warning)))))))
     ;; End of constraint checks.
     ))

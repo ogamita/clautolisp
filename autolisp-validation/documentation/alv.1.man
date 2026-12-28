@@ -497,6 +497,8 @@ ALV-CMD-189 checks BricsCAD V25 and V26 DMSIMPLIFY and DMSIMPLIFYALL under --adv
 ALV-CMD-190 checks BricsCAD V25 DMSTITCH under --advanced. Provide :stitch-boundary "open" or "watertight" for the combined selection and :stitch-use "solid" or "inspect". The explicit Mode option takes precedence over :stitch-mode "auto", "solid" or "surface". Open boundaries in Auto or Surface mode cannot guarantee volume.
 .PP
 ALV-CMD-191 checks BricsCAD V25 DMSTITCH under --advanced. Record :stitch-validation as "free", "nonmanifold" or "clean" and :stitch-acceptance as "completion" or "validated". Completion alone cannot certify validity when the validator reports defective edges.
+.PP
+ALV-CMD-192 checks BricsCAD V25 DMTHICKEN under --advanced. Specify :wire-diameters (("rail" 5 2)) for a wire requiring a diameter of 2.5 drawing units, as numerator and denominator. Report a supplied radius equal to the full required diameter. Surfaces and unknown measurements are excluded.
 .SH EXIT STATUS
 .TP
 .B 0
