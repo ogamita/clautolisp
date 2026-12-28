@@ -847,6 +847,8 @@ ALV-CMD-364 checks AutoCAD POINTCLOUDATTACH and -POINTCLOUDATTACH in the portabi
 ALV-CMD-365 checks -POINTCLOUDATTACH and BricsCAD V25 -POINTCLOUDREFERENCE under --advanced. Specify :cloud-transform as (scale rotation divisor) in the prompt units. For example (15 900 10) expects scale 1.5 and rotation 90. Attach takes scale first, Reference takes rotation first. ALV requires distinct expected values, a resolved source and two numeric operands. Dialog choices are excluded.
 .PP
 ALV-CMD-366 checks BricsCAD V25 POINTCLOUDALIGN under --advanced. Specify :rotation-required-clouds as the selected entity variables whose geometry must rotate. Resolve affirmative UCS creation after the two corners. Rotate, a declined UCS and an unresolved response do not establish this conflict.
+.PP
+ALV-CMD-367 checks BricsCAD V25 POINTCLOUDCLASSIFY under --advanced. Specify :classification-status at the time of downstream use as "running" or "complete" and :classification-use as "final" or "preview". ALV resolves the six classification models and Speed or Quality. The command returning alone does not establish completion.
 .SH EXIT STATUS
 .TP
 .B 0

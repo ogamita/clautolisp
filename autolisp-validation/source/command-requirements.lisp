@@ -349,6 +349,8 @@
                     :cache-receiver ("v21" "v22")
                     :delivered-cache-format ("pnz" "pnt")
                     :filedia (0 1)
+                    :classification-status ("running" "complete")
+                    :classification-use ("final" "preview")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

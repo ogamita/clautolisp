@@ -96,6 +96,17 @@
                          "Point cloud reference expects rotation followed by scale")
                      :warning)))))))
 
+(defun cloud-classification-model (analysis args)
+  (when (reference-choice analysis "POINTCLOUDCLASSIFY" (third args)
+                          '(("SPEED" "_SPEED" "_S") ("QUALITY" "_QUALITY" "_Q")))
+    (reference-choice analysis "POINTCLOUDCLASSIFY" (second args)
+                      '(("INDOORBASIC" "_INDOORBASIC" "_B")
+                        ("INDOORFULL" "_INDOORFULL" "_F")
+                        ("INDOORSIMPLIFIED" "_INDOORSIMPLIFIED" "_S")
+                        ("OUTDOOR" "_OUTDOOR" "_O")
+                        ("ROADS" "_ROADS" "_R")
+                        ("CONSTRUCTION" "_CONSTRUCTION" "_C")))))
+
 (defun check-point-cloud-command (analysis target name args values facts issue)
   (when (getf facts :cloud-transform)
     (check-cloud-transform analysis target name args values facts issue))
@@ -153,6 +164,13 @@
        (when (reference-choice analysis name answer '(("YES" "_YES" "_Y")))
          (funcall issue "ALV-CMD-366" answer
                   "An aligned UCS leaves the scan geometry unchanged. Select Rotate and verify the resulting transform"
+                  :warning))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDCLASSIFY"))
+     (let ((model (cloud-classification-model analysis args)))
+       (when (and model (equal "running" (getf facts :classification-status))
+                  (equal "final" (getf facts :classification-use)))
+         (funcall issue "ALV-CMD-367" (first args)
+                  (format nil "~A classification is still running. Confirm completion before reading final classes" model)
                   :warning))))
     ;; End of point cloud checks.
     ))
