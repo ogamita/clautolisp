@@ -2233,6 +2233,10 @@ ALV-CMD-486 checks AutoCAD SPACETRANS under --advanced. Specify :distance-space 
 
 ALV-CMD-487 checks AutoCAD and BricsCAD EXTRIM under --advanced. Provide :extrim-crossings rows (cutter-binding (x y [z]) (crossing-object-ids...)) for a verified side pick in integer drawing coordinates. Compare the affected objects with :extrim-scope, the complete list of authorized IDs. Other cutters, other points and missing scope remain inconclusive.
 
+** Check MPEDIT conversion and editing of protected members
+
+ALV-CMD-488 checks AutoCAD and BricsCAD MPEDIT under --advanced. List protected bindings in :mpedit-protected. Identify selected lines, arcs and polylines with :line-entities, :arc-entities and :distinct-polylines. Check explicit conversion separately from edit options. Declining conversion still permits editing selected polylines.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

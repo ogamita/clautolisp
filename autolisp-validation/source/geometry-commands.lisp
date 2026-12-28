@@ -383,6 +383,31 @@
              (not (nonparallel-faces-p (list direction (mapcar #'- point origin)))))
            (rest other))))
 
+(defun mpedit-convertible-p (pick facts)
+  (or (selected-entity-p pick facts :line-entities)
+      (selected-entity-p pick facts :arc-entities)))
+
+(defun check-mpedit (analysis args facts issue)
+  (multiple-value-bind (picks answers) (mesh-selection (rest args))
+    (let* ((convertible (some (lambda (pick) (mpedit-convertible-p pick facts)) picks))
+           (reply (and convertible answers
+                       (reference-choice analysis "MPEDIT" (first answers)
+                                         '(("YES" "_Y" "_YES") ("NO" "_N" "_NO")))))
+           (option (if convertible (and reply (second answers)) (first answers)))
+           (edit (and option
+                      (reference-choice analysis "MPEDIT" option
+                                        '(("OPEN" "_O" "_OPEN") ("CLOSE" "_C" "_CLOSE")
+                                          ("JOIN" "_J" "_JOIN") ("WIDTH" "_W" "_WIDTH")
+                                          ("FIT" "_F" "_FIT") ("SPLINE" "_S" "_SPLINE")
+                                          ("DECURVE" "_D" "_DECURVE") ("LTYPE GEN" "_L" "_LTYPE"))))))
+      (dolist (pick picks)
+        (when (and (selected-entity-p pick facts :mpedit-protected)
+                   (or (and (equal reply "YES") (mpedit-convertible-p pick facts))
+                       (and edit (selected-entity-p pick facts :distinct-polylines))))
+          (funcall issue "ALV-CMD-488" pick
+                   "MPEDIT targets this protected object. Filter the selection before converting or editing polylines"
+                   :warning))))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -529,6 +554,8 @@
         (funcall issue "ALV-CMD-487" (third args)
                  (format nil "EXTRIM also trims ~A on this side. Select only authorized crossing objects with TRIM" outside)
                  :warning))))
+  (when (equal name "MPEDIT")
+    (check-mpedit analysis args facts issue))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond
