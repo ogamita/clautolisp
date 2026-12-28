@@ -378,5 +378,16 @@
      (funcall issue "ALV-CMD-384" (first args)
               "POINTCLOUDIMPORT expects a cache folder. Select the cache directory or attach a supported raw scan with POINTCLOUDATTACH"
               :warning))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDNORMALS"))
+     (dolist (key '(:hspc-caches :structured-caches))
+       (let ((inventory (getf facts key :unknown)))
+         (unless (eq inventory :unknown)
+           (let ((invalid (set-difference (getf facts :pending-normals) inventory :test #'equal)))
+             (when invalid
+               (funcall issue "ALV-CMD-385" (first args)
+                        (format nil "Normal calculation requires structured HSPC data. Check ~A for ~{~A~^, ~}"
+                                (if (eq key :hspc-caches) "cache format" "scan structure") invalid)
+                        :warning)
+               (return)))))))
     ;; End of point cloud checks.
     ))

@@ -523,3 +523,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-382 Check entity acquisition after unaccepted point cloud fits.
 - [x] ALV-CMD-383 Check accepted planar fit modes against volume requirements.
 - [x] ALV-CMD-384 Check raw scan files selected for point cloud cache import.
+- [x] ALV-CMD-385 Check pending normal calculations for structured HSPC data.
