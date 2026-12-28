@@ -116,5 +116,13 @@
      (funcall issue "ALV-CMD-307" (second args)
               "ALIGNMENT3D requires a vertical alignment. Select the profile or drape the horizontal alignment on a TIN"
               :warning))
+    ((equal name "ALIGNMENTVERTICAL")
+     (let ((selected (getf facts :profile-selection :unknown)) (views (getf facts :profile-views :unknown)))
+       (when (and (not (eq selected :unknown))
+                  (or (null selected)
+                      (and (not (eq views :unknown)) (not (intersection selected views :test #'equal)))))
+         (funcall issue "ALV-CMD-308" (first args)
+                  "Select a vertical alignment view before constructing the profile"
+                  :warning))))
     ;; End of Civil checks.
     ))
