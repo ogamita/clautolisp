@@ -12468,14 +12468,14 @@
     (:id "ALV-CMD-398-NEG" :kind :negative :status :scenario :fixture "Use appropriate section extent and verify output coverage" :expect :no-finding)
     (:id "ALV-CMD-398-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-399" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-399" :revision 2 :category :cmd :volume :cad
    :title "PCNEAREST assumed to have same persistent effect inside and outside command"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :sysvar-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "PCNEAREST assumed to have same persistent effect inside and outside command" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: PCNEAREST")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PCNEAREST" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-399-POS" :kind :positive :status :scenario :fixture "Verified invoked inside command where it disables snap for one operation, consumer expects persistent 3DOSMODE change" :expect :finding)
     (:id "ALV-CMD-399-NEG" :kind :negative :status :scenario :fixture "Use target-supported running snap setting or confirm intended transient behavior" :expect :no-finding)

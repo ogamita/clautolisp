@@ -1797,6 +1797,10 @@ ALV-CMD-397 checks AutoCAD PCEXTRACTSECTION under --advanced. Provide :cloud-sec
 
 ALV-CMD-398 checks AutoCAD PCEXTRACTSECTION under --advanced. Specify :scan-coverage as required group IDs and :section-coverage rows (cloud-variable group-ID ...) for the complete groups inside each section boundary. A row with only the variable means no included groups. Omit unknown boundaries. Known disabled sections are handled by ALV-CMD-397.
 
+** Distinguish temporary PCNEAREST overrides from running snap changes
+
+ALV-CMD-399 checks BricsCAD V25 PCNEAREST under --advanced. Specify :point-snap-use as "persistent" or "temporary" and :snap-context as "active" or "prompt" when known. ALV also recognizes a snap at a LINE or PLINE point prompt including an unfinished COMMAND call. The command contract describes a temporary override. The system variable table does not confirm 3DOSMODE on BricsCAD, so ALV infers no specific variable write.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

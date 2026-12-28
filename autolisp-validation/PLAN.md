@@ -537,3 +537,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-396 Check segment adjacency and parallel planes before edge extraction.
 - [x] ALV-CMD-397 Check live section status for the selected point cloud.
 - [x] ALV-CMD-398 Check point cloud section boundaries against required scan coverage.
+- [x] ALV-CMD-399 Distinguish temporary PCNEAREST overrides from running snap changes.

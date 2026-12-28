@@ -370,6 +370,8 @@
                     :corner-result ("created" "failed")
                     :point-display ("preserve" "change")
                     :segment-contact ("adjacent" "separate")
+                    :point-snap-use ("persistent" "temporary")
+                    :snap-context ("active" "prompt")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

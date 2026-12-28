@@ -443,6 +443,8 @@
       (check-sheet-metal-command analysis name args values facts state issue)
       (check-mechanical-command analysis name args facts state issue))
     (when (native-cad-p target)
+      (when (and (eq target :bricscad-v25) (equal "persistent" (getf facts :point-snap-use)))
+        (check-cloud-snap analysis driver name args facts state issue))
       (check-point-cloud-command analysis target name args values facts state issue)
       (check-geographic-command analysis target name args values facts state issue)
       (check-native-management analysis target driver args values facts state issue)

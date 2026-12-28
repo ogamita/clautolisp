@@ -241,6 +241,19 @@
                 (* b (- (* f g) (* d i)))
                 (* c (- (* d h) (* e g))))))))
 
+(defun check-cloud-snap (analysis driver name args facts state issue)
+  (let* ((drawing (member name '("LINE" "PLINE") :test #'equal))
+         (active (equal "active" (getf facts :snap-context)))
+         (inputs (if drawing (rest args) args)))
+    (when (or drawing active)
+      (let ((token (find-if-not #'protocol-point-p inputs)))
+        (cond ((and token (equal "PCNEAREST" (protocol-command analysis token)))
+               (funcall issue "ALV-CMD-399" token
+                        "PCNEAREST inside a command affects only this operation. Verify a running snap change at the command prompt"
+                        :warning))
+              ((and (null token) args (equal driver "COMMAND"))
+               (setf (effect-state-facts state) (list :point-snap-use "persistent" :snap-context "active"))))))))
+
 (defun check-point-cloud-command (analysis target name args values facts state issue)
   (when (and (eq target :bricscad-v25)
              (member name '("POINTCLOUDFITCYLINDER" "POINTCLOUDFITPLANAR") :test #'equal)
