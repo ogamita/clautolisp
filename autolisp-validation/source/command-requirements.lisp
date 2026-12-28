@@ -291,6 +291,7 @@
                     :web-save ("copied" "cancelled")
                     :web-save-use ("local" "online")
                     :reference-palette ("display" "managed")
+                    :cui-transfer ("opened" "unapplied" "applied")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

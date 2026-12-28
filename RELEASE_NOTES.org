@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check unapplied customization transfers against the receiving file. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check unloaded references after displaying the reference palette. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check edits targeting read-only references in web copies. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

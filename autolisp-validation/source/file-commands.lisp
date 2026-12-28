@@ -390,5 +390,13 @@
          (funcall issue "ALV-CMD-272" (first args)
                   (format nil "Displaying the palette leaves ~{~A~^, ~} unloaded. Reload and verify the required references" missing)
                   :warning))))
+    ((and (target-matches-p target :autocad)
+          (member name '("CUIIMPORT" "CUIEXPORT") :test #'equal)
+          (member (getf facts :cui-transfer) '("opened" "unapplied") :test #'equal))
+     (let ((destination (getf facts (if (equal name "CUIIMPORT") :cui-main :cui-partial))))
+       (when (and destination (equal destination (getf facts :cui-required-update)))
+         (funcall issue "ALV-CMD-273" (first args)
+                  (format nil "Opening the Transfer tab leaves ~A unchanged. Complete the transfer and verify the file" destination)
+                  :warning))))
     ;; End of file command checks.
     ))

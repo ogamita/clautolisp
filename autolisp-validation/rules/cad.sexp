@@ -10401,14 +10401,14 @@
     (:id "ALV-CMD-272-NEG" :kind :negative :status :scenario :fixture "Perform explicit target-supported reference load and verify state" :expect :no-finding)
     (:id "ALV-CMD-272-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-273" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-273" :revision 2 :category :cmd :volume :cad
    :title "Opening customization transfer tab mistaken for completed transfer"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :file-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Opening customization transfer tab mistaken for completed transfer" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: CUIEXPORT" "AutoLISP Spec 0.14.87 / Command Entry: CUIIMPORT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CUIEXPORT" "AutoLISP Spec 0.14.87 / Command Entry: CUIIMPORT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-273-POS" :kind :positive :status :scenario :fixture "Verified dialog opened without transfer/apply and consumer relies on changed file" :expect :finding)
     (:id "ALV-CMD-273-NEG" :kind :negative :status :scenario :fixture "Complete authorized transfer and verify receiving customization contents" :expect :no-finding)

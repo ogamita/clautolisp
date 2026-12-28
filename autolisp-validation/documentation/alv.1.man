@@ -659,6 +659,8 @@ ALV-CMD-270 checks AutoCAD SAVETOWEBMOBILE with --profile security or assurance.
 ALV-CMD-271 checks AutoCAD SAVETOWEBMOBILE under --advanced. With :web-save "copied", list images and xrefs packaged read-only in :web-references and paths targeted for revision in the online copy in :web-revisions. Use identical canonical paths. Edits to the original local files are outside this check.
 .PP
 ALV-CMD-272 checks AutoCAD EXTERNALREFERENCES under --advanced. Specify :reference-palette "display" for display alone or "managed" for subsequent actions. List unloaded references in :unloaded-xrefs and references relied on as loaded after the command in :required-xrefs. Use drawing reference names.
+.PP
+ALV-CMD-273 checks AutoCAD CUIEXPORT and CUIIMPORT under --advanced. Specify :cui-transfer "opened", "unapplied" or "applied", :cui-main and :cui-partial for the main and enterprise or partial file paths. Set :cui-required-update to the file expected to change. Export targets the partial file and import targets the main file.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -411,3 +411,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-270 Check disclosure of packaged drawing references in online copies.
 - [x] ALV-CMD-271 Check edits targeting read-only references in web copies.
 - [x] ALV-CMD-272 Check unloaded references after displaying the reference palette.
+- [x] ALV-CMD-273 Check unapplied customization transfers against the receiving file.
