@@ -220,6 +220,10 @@ For BricsCAD 26.2.7 on macOS, _.ERASE of one live standalone POINT followed by t
 
 For the fr_FR build select =bricscad-v25= and =:host "bricscad" :version "25.2.05" :platform "windows"=. ALV-CMD-015 covers ORTHO, GRID, SNAP, LIMITS and a single live POINT for ERASE under the same assumptions as V26 on macOS.
 
+** Support BricsCAD 27.1.05 on Windows
+
+For the fr_FR build select =bricscad-v27= and =:host "bricscad" :version "27.1.05" :platform "windows"=. ALV-CMD-015 excludes ORTHO because its state diverges from SETVAR. It covers GRID, SNAP, LIMITS and a single live POINT for ERASE under the same assumptions as V26 on macOS.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

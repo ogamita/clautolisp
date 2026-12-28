@@ -44,6 +44,7 @@
 (defparameter *migration-targets*
   '(("clautolisp" "cador" "2.6.218" "macos" "tests/migration-probe.lsp")
     ("bricscad-v25" "bricscad" "25.2.05" "windows" "tests/bricscad-v25-25.2.05-windows.txt")
+    ("bricscad-v27" "bricscad" "27.1.05" "windows" "tests/bricscad-v27-27.1.05-windows.txt" nil ("_.ORTHO"))
     ("bricscad-v26" "bricscad" "26.2.7" "macos" "tests/bricscad-migration.txt"
      "tests/bricscad-erase.txt")))
 
@@ -65,7 +66,8 @@
       (flet ((reject (why) (return-from migration-proof (values nil why))))
         (unless target
           (reject "Unverified CAD target"))
-        (unless (and command (member driver (getf entry :drivers))
+        (unless (and command (not (member command (seventh target) :test #'equal))
+                     (member driver (getf entry :drivers))
                      (or (not brics)
                          (member driver (cdr (assoc command *bricscad-traces* :test #'equal)))))
           (reject "Unverified driver or command"))

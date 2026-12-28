@@ -222,19 +222,33 @@ def test_program(source, *, installed=False):
             assert not json.loads(report.read_text())["findings"]
         windows_builds = []
         windows_builds.append(("bricscad-v25", "25.2.05"))
+        windows_builds.append(("bricscad-v27", "27.1.05"))
         for dialect, version in windows_builds:
             fixture = f"{dialect}-{version}-windows.txt"
             observed = Path(__file__).with_name(fixture).read_text().splitlines()
             assert version in observed[0] and observed[0] == observed[len(archive)]
-            assert observed[1:len(archive)] == archive[1:]
+            exclude_ortho = version in ("27.1.05",)
+            if exclude_ortho:
+                assert observed[1] != archive[1] and observed[5] == archive[5]
+                assert observed[21:len(archive)] == archive[21:]
+            else:
+                assert observed[1:len(archive)] == archive[1:]
             assert observed[len(archive)+1:] == erase_rows[1:]
             windows = erase_policy.replace("bricscad-v26", dialect).replace(
                 "26.2.7", version).replace("macos", "windows")
             migration.write_text(windows)
             commands = ['(command "_.ORTHO") (command "_ON")']
             expected = ['(setvar "ORTHOMODE" 1)']
+            if exclude_ortho:
+                for invocation in [commands[0], '(command "_.ORTHO" "_OFF")']:
+                    cad.write_text(invocation + " nil")
+                    check([*opts, "--format", "json", "--output", report.name, cad.name], 2)
+                    assert not json.loads(report.read_text())["findings"]
+                commands, expected = [], []
             for driver in ("command", "command-s", "vl-cmdf"):
                 for command, var in modes.items():
+                    if exclude_ortho and command == "ORTHO":
+                        continue
                     for bit, opt in enumerate(("_OFF", "_ON")):
                         commands.append(f'({driver} "_.{command}" "{opt}")')
                         expected.append(f'(setvar "{var}" {bit})')
