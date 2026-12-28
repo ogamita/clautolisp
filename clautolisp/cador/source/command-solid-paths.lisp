@@ -125,6 +125,72 @@
                    (unless other (return))))
         (push face made)))))
 
+(defun %corner-at-arc-p (edges closed)
+  "Whether the path EDGES has a corner where an arc begins or ends."
+  (loop for (one other) on edges
+        thereis (let ((other (or other (and closed (rest edges) (first edges))))) (and other (or (redge-centre one) (redge-centre other)) (not (%smooth-p one other))))))
+
+(defun %faces-along-in-pieces (loops edges closed)
+  "The faces of the solid that LOOPS, square to the path EDGES at its beginning, make along it, where an arc has a corner. At the
+inside of the corner the two pieces go into each other; at its outside each goes straight on, along its tangent, as far as the plane
+between the two directions. Or NIL and why not."
+  (let* ((whole '()) (section loops) (split nil)
+         (wide (loop for loop in loops maximize (loop for edge in loop maximize (loop for point in (%redge-box-points edge) maximize (%vlen (%v- point (redge-from (first edges)))))))))
+    (labels ((bad (why) (return-from %faces-along-in-pieces (values nil why)))
+             (together (one other touch) (let ((*parts-only-touch* touch)) (or (handler-case (%combined-solids one other :union) (unknown-meeting () nil)) (bad :corner))))
+             (region (section way) (make-region-face :normal way :loops section))
+             (moved (section by) (%moved-loops section (apply #'%translation by)))
+             (corner (one other)
+               ;; (values NORMAL REACH): the plane between them, and how far it goes along the pieces; nothing when they go on smoothly
+               (unless (or (null one) (null other) (%smooth-p one other))
+                 (let* ((from (%redge-direction one 1)) (to (%redge-direction other 0)) (between (%v+ from to)))
+                   (when (< (%vlen between) 1d-6) (bad :back))
+                   (values (%vunit between) (* wide (tan (/ (atan (%vlen (%cross-product from to)) (%dot-product from to)) 2)))))))
+             (piece (edge section)
+               (if (redge-centre edge)
+                   (multiple-value-bind (faces why) (%revolved-faces (region section (%redge-direction edge 0)) (redge-centre edge) (redge-axis edge) (redge-sweep edge))
+                     (or faces (bad why)))
+                   (%extruded-faces (region section (%redge-direction edge 0)) (%v- (redge-to edge) (redge-from edge)))))
+             (after (edge section)
+               (if (redge-centre edge)
+                   (%moved-loops section (%rotation (redge-centre edge) (redge-axis edge) (redge-sweep edge)))
+                   (moved section (%v- (redge-to edge) (redge-from edge)))))
+             (wedge (section way at normal)
+               ;; what goes on from SECTION along WAY as far as the plane, from which NORMAL goes back
+               (%solid-beside-plane (%extruded-faces (region section way) (%v* (+ wide wide (* 4 wide (/ 1 (max 1d-3 (abs (%dot-product way normal)))))) way)) at normal)))
+      (loop for edge in edges for i from 0
+            for before = (if (plusp i) (nth (1- i) edges) (and closed (first (last edges)))) for next = (or (nth (1+ i) edges) (and closed (first edges)))
+            do (multiple-value-bind (first-normal first-reach) (corner before edge)
+                 (multiple-value-bind (last-normal last-reach) (corner edge next)
+                   (when (< (%redge-length edge) (+ (or first-reach 0) (or last-reach 0))) (bad :short))
+                   (let ((faces (piece edge section)) (end (after edge section)))
+                     (when first-normal
+                       (let* ((way (%v* -1 (%redge-direction edge 0))) (more (wedge (mapcar #'%reversed-loop section) way (redge-from edge) first-normal)))
+                         (when more (setf faces (together faces more t)))))
+                     (when last-normal
+                       (let ((more (wedge end (%redge-direction edge 1) (redge-to edge) (%v* -1 last-normal))))
+                         (when more (setf faces (together faces more t))))
+                       ;; a curve between a cylinder and a ring, or two rings that turn otherwise, has a corner in the middle
+                       (unless (and (redge-centre edge) (redge-centre next) (< (abs (- (%vlen (redge-major edge)) (%vlen (redge-major next)))) 1d-9)
+                                    (< (%vlen (%v- (redge-axis edge) (redge-axis next))) 1d-9))
+                         (push (redge-to edge) split)))
+                     (setf whole (if whole (together whole faces (not first-normal)) faces) section end))
+                   (when next (setf section (%turned-loops section (redge-to edge) (%redge-direction edge 1) (%redge-direction next 0)))))))
+      (if (and closed (loop for one in loops for other in section
+                            thereis (loop for a in one for b in other thereis (< 1d-6 (%vlen (%v- (redge-from a) (redge-from b)))))))
+          (values nil :twisted)
+          (progn
+            (when split
+              (dolist (face whole)
+                (setf (sface-loops face)
+                      (loop for loop in (sface-loops face)
+                            collect (loop for edge in loop
+                                          append (if (and (redge-curve edge) (not (%whole-redge-p edge))
+                                                          (some (lambda (corner) (< (%vlen (%v- (%v* 1/2 (%v+ (redge-from edge) (redge-to edge))) corner)) 1d-6)) split))
+                                                     (list (%redge-part edge 0 1/2) (%redge-part edge 1/2 1))
+                                                     (list edge)))))))
+            whole)))))
+
 (defun %faces-along (face edges closed)
   "The faces of the solid that FACE of a region, which lies at the beginning of the path EDGES, makes along it; or NIL and why not."
   (let* ((way (%redge-direction (first edges) 0)) (start (redge-from (first edges)))
@@ -134,11 +200,12 @@
     (when (< (abs (%dot-product way front)) 1d-9) (return-from %faces-along (values nil :flat)))
     (when (%whole-redge-p (first edges))
       (return-from %faces-along (%revolved-faces face (redge-centre (first edges)) (redge-axis (first edges)) +turn+)))
+    (when (%corner-at-arc-p edges closed)
+      (return-from %faces-along (if (< (- 1 (%dot-product way front)) 1d-13) (%faces-along-in-pieces loops edges closed) (values nil :corner))))
     (labels ((joint (i)
                ;; the normal of the plane between the edges I and I + 1
                (let ((one (nth i edges)) (other (nth (mod (1+ i) count) edges)))
                  (cond ((%smooth-p one other) (%redge-direction one 1))
-                       ((or (redge-centre one) (redge-centre other)) (return-from %faces-along (values nil :corner)))
                        (t (let ((between (%v+ (%redge-direction one 1) (%redge-direction other 0))))
                             (when (< (%vlen between) 1d-6) (return-from %faces-along (values nil :back)))
                             (%vunit between)))))))
@@ -260,7 +327,7 @@ begins there."
 
 (defun %why-not-along (why)
   (case why
-    (:corner "clautolisp makes no corner between a line and an arc, nor between two arcs")
+    (:corner "clautolisp cannot make the corner of the path at this arc")
     (:back "the path turns back on itself")
     (:leaning "clautolisp takes an arc only where it starts square to the outline")
     (:short "the outline is too wide for a side of the path")

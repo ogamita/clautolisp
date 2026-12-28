@@ -90,11 +90,12 @@
       (both (concatenate 'string mixed "(command \"_.INTERSECT\" (s 1) (s 2) (s 3) (s 4) \"\") (all)") "((1 \"125.000\") (3 \"16.500\"))"
             "((1 \"1000.000\") (2 \"1000.000\") (3 \"28.274\") (4 \"28.274\"))"))))
 
-(test solids-that-meet-in-an-unknown-curve-stay
-  (let ((source "(cy 0 0 -5 2 10) (cx -5 0 0 1 10) (su) "))
-    (is (equal "((1 \"125.664\") (2 \"31.416\"))" (%booleans :autocad-2022 (concatenate 'string source "(all)"))))
+(test solids-that-only-touch-stay
+  ;; a ball that touches the side of a cylinder from the inside
+  (let ((source "(cy 0 0 -5 2 10) (command \"_.SPHERE\" '(1.0 0.0 0.0) 1.0) (en) (su) "))
+    (is (equal "((1 \"125.664\") (2 \"4.189\"))" (%booleans :autocad-2022 (concatenate 'string source "(all)"))))
     (let ((text (%console-lines :autocad-2022 (concatenate 'string "(vl-load-com) " *boolean-prelude* source))))
-      (is (search "clautolisp does not make it yet" (format nil "~{~A~%~}" (if (listp text) text (list text))))))))
+      (is (search "clautolisp cannot follow" (format nil "~{~A~%~}" (if (listp text) text (list text))))))))
 
 (test slice-cuts-solids
   (flet ((cuts (input autocad)

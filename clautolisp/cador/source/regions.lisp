@@ -4,14 +4,16 @@
 ;;;;
 ;;;; A region is faces in one plane; a face has loops, the material at their left. An edge is a line, or a part of an
 ;;;; ellipse, a circle being one, that goes counterclockwise about its axis. The text is read when something is asked and
-;;;; written when something is made, as the product writes it. A region with a spline is not read: it keeps its text.
+;;;; written when something is made, as the product writes it. An edge that is a spline (space-curves.lisp) is given only to those that
+;;;; ask for such ones; to the others a region with it is one that cannot be read.
 
 (in-package #:clautolisp.cador)
 
 (defstruct (region-edge (:conc-name redge-))
   "FROM and TO are points of the world. A part of an ellipse has also CENTRE, MAJOR, RATIO and AXIS, and goes from the
-parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
-  from to centre major (ratio 1.0d0) axis (start 0.0d0) sweep turned)
+parameter START on for SWEEP. TURNED: the edge of the text goes the other way. CURVE: the whole curve of space-curves.lisp that an
+edge is which is neither a line nor an ellipse."
+  from to centre major (ratio 1.0d0) axis (start 0.0d0) sweep turned curve)
 
 (defstruct (region-face (:conc-name rface-)) normal loops)
 
@@ -27,18 +29,27 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
 
 (defun %redge-at (edge part)
   "The point of EDGE at PART of its way, from 0 to 1."
-  (if (redge-centre edge)
-      (%redge-on edge (+ (redge-start edge) (* part (redge-sweep edge))))
-      (%v+ (redge-from edge) (%v* part (%v- (redge-to edge) (redge-from edge))))))
+  (cond ((redge-centre edge) (%redge-on edge (+ (redge-start edge) (* part (redge-sweep edge)))))
+        ((redge-curve edge) (values (%scurve-values (redge-curve edge) (* part (%scurve-total (redge-curve edge))))))
+        (t (%v+ (redge-from edge) (%v* part (%v- (redge-to edge) (redge-from edge)))))))
 
 (defun %redge-way (edge part)
   "The derivative of %REDGE-AT."
-  (if (redge-centre edge)
-      (let ((angle (+ (redge-start edge) (* part (redge-sweep edge)))))
-        (%v* (redge-sweep edge) (%v- (%v* (cos angle) (%redge-minor edge)) (%v* (sin angle) (redge-major edge)))))
-      (%v- (redge-to edge) (redge-from edge))))
+  (cond ((redge-centre edge)
+         (let ((angle (+ (redge-start edge) (* part (redge-sweep edge)))))
+           (%v* (redge-sweep edge) (%v- (%v* (cos angle) (%redge-minor edge)) (%v* (sin angle) (redge-major edge))))))
+        ((redge-curve edge)
+         (let ((total (%scurve-total (redge-curve edge)))) (%v* total (nth-value 1 (%scurve-values (redge-curve edge) (* part total))))))
+        (t (%v- (redge-to edge) (redge-from edge)))))
 
-(defun %whole-redge-p (edge) (and (redge-centre edge) (< (- +turn+ 1d-9) (redge-sweep edge))))
+(defun %straight-p (edge) (not (or (redge-centre edge) (redge-curve edge))))
+
+(defun %whole-redge-p (edge)
+  (if (redge-curve edge) (scurve-closed (redge-curve edge)) (and (redge-centre edge) (< (- +turn+ 1d-9) (redge-sweep edge)))))
+
+(defun %curve-redge (curve)
+  (let* ((points (scurve-points curve)) (from (svref points 0)))
+    (make-region-edge :curve curve :from from :to (if (scurve-closed curve) from (svref points (1- (length points)))))))
 
 (defun %line-redge (from to) (make-region-edge :from (%3d from) :to (%3d to)))
 
@@ -51,14 +62,16 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
 
 (defun %redge-part (edge from to)
   "The part of EDGE between FROM and TO, parts of its way."
-  (if (redge-centre edge)
-      (%conic-redge (redge-centre edge) (redge-major edge) (redge-ratio edge) (redge-axis edge)
-                    (+ (redge-start edge) (* from (redge-sweep edge))) (* (- to from) (redge-sweep edge)))
-      (%line-redge (%redge-at edge from) (%redge-at edge to))))
+  (cond ((redge-centre edge)
+         (%conic-redge (redge-centre edge) (redge-major edge) (redge-ratio edge) (redge-axis edge)
+                       (+ (redge-start edge) (* from (redge-sweep edge))) (* (- to from) (redge-sweep edge))))
+        ((redge-curve edge) (let ((total (%scurve-total (redge-curve edge)))) (%curve-redge (%scurve-part (redge-curve edge) (* from total) (* to total)))))
+        (t (%line-redge (%redge-at edge from) (%redge-at edge to)))))
 
 (defun %reversed-redge (edge)
   (let ((new (copy-region-edge edge)))
     (setf (redge-from new) (redge-to edge) (redge-to new) (redge-from edge) (redge-turned new) (not (redge-turned edge)))
+    (when (redge-curve edge) (setf (redge-curve new) (%scurve-reversed (redge-curve edge))))
     (when (redge-centre edge)
       (setf (redge-axis new) (%v* -1 (redge-axis edge)) (redge-start new) (- (+ (redge-start edge) (redge-sweep edge)))))
     new))
@@ -69,6 +82,7 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
   "EDGE after the similarity whose functions of points and of vectors are POINT and VECTOR."
   (let ((new (copy-region-edge edge)))
     (setf (redge-from new) (funcall point (redge-from edge)) (redge-to new) (funcall point (redge-to edge)))
+    (when (redge-curve edge) (setf (redge-curve new) (%scurve-mapped (redge-curve edge) point vector)))
     (when (redge-centre edge)
       (let ((major (funcall vector (redge-major edge))) (minor (funcall vector (%redge-minor edge))))
         (setf (redge-centre new) (funcall point (redge-centre edge)) (redge-major new) major
@@ -85,8 +99,9 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
 
 ;;; --- reading the text ---------------------------------------------------------------------------------------------
 
-(defun %faces-of-records (records older)
-  "The faces of the typed RECORDS, or NIL when there is something else in them. In OLDER text the last edge comes first."
+(defun %faces-of-records (records older &optional curves)
+  "The faces of the typed RECORDS, or NIL when there is something else in them. In OLDER text the last edge comes first. CURVES: those
+with edges that are splines too."
   (let ((records (coerce records 'vector)))
     (labels ((record (number) (if (< -1 number (length records)) (aref records number) (return-from %faces-of-records nil)))
              (field (record at) (cdr (nth (+ 3 at) (rest record))))
@@ -97,12 +112,15 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
                (is coedge "coedge")
                (let* ((edge (record (field coedge 3))) (curve (record (field edge 5)))
                       (backwards (equal "reversed" (field edge 6))) (start (field edge 1)) (end (field edge 3))
-                      (made (if (equal "straight-curve" (first curve))
-                                (%line-redge (vertex (field edge 0)) (vertex (field edge 2)))
+                      (made (cond
+                              ((equal "straight-curve" (first curve)) (%line-redge (vertex (field edge 0)) (vertex (field edge 2))))
+                              ((equal "intcurve-curve" (first curve))
+                               (%curve-redge (or (and curves (%curve-of-record curve start end backwards)) (return-from %faces-of-records nil))))
+                              (t
                                 (progn (is curve "ellipse-curve")
                                        (when backwards (rotatef start end) (setf start (- start) end (- end)))
                                        (%conic-redge (field curve 0) (field curve 2) (field curve 3) (field curve 1)
-                                                     start (- end start))))))
+                                                     start (- end start)))))))
                  (when (and backwards (redge-centre made)) (setf made (%reversed-redge made) (redge-turned made) nil))
                  (if (equal "reversed" (field coedge 4)) (%reversed-redge made) made)))
              (coedges (first)
@@ -119,11 +137,11 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
                         (make-region-face :normal (if (equal "reversed" (field record 5)) (%v* -1 normal) normal)
                                           :loops (loops (field record 1))))))))
 
-(defun %region-faces (data)
-  "The faces of the region of the groups DATA, or NIL when its text cannot be read."
+(defun %region-faces (data &optional curves)
+  "The faces of the region of the groups DATA, or NIL when its text cannot be read, or has a spline and CURVES is not true."
   (let* ((lines (clautolisp.drawing:acis-plain-lines (clautolisp.drawing:acis-lines data)))
          (records (ignore-errors (clautolisp.drawing:acis-typed-records lines))))
-    (and records (ignore-errors (%faces-of-records records (eql 0 (search "700 " (first lines))))))))
+    (and records (ignore-errors (%faces-of-records records (eql 0 (search "700 " (first lines))) curves)))))
 
 (defun %region-p (entity) (eq :region (entity-handle-kind entity)))
 
@@ -167,7 +185,7 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
 (defun %middle-of-sides (face)
   "The centre of gravity of the edges of FACE, where the text has the origin of the plane."
   (let ((sum '(0.0d0 0.0d0 0.0d0)) (length 0.0d0) (only (first (first (rface-loops face)))))
-    (when (and (null (rest (rface-loops face))) (%whole-redge-p only)) (return-from %middle-of-sides (redge-centre only)))
+    (when (and (null (rest (rface-loops face))) (redge-centre only) (%whole-redge-p only)) (return-from %middle-of-sides (redge-centre only)))
     (dolist (loop (rface-loops face) (%v* (/ length) sum))
       (dolist (edge loop)
         (%map-redge-places (lambda (point way weight)
@@ -219,17 +237,20 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
                                    (to (of vertices (if (redge-turned edge) at (1+ at))))
                                    (own (if (redge-centre own) (%edge-for-text own normal bricscad) own))
                                    (length (%vlen (%v- (redge-to own) (redge-from own))))
-                                   (curve (if (redge-centre own)
+                                   (total (and (redge-curve own) (%scurve-total (redge-curve own))))
+                                   (curve (cond
+                                            ((redge-curve own) (apply #'node "intcurve-curve" (%curve-fields (redge-curve own) #'text)))
+                                            ((redge-centre own)
                                               (apply #'node "ellipse-curve" (triple (redge-centre own)) (triple (redge-axis own))
                                                      (triple (redge-major own)) (text (redge-ratio own))
                                                      (if (or bricscad (%whole-redge-p own))
                                                          (range nil nil)
-                                                         (range (redge-start own) (+ (redge-start own) (redge-sweep own)))))
-                                              (apply #'node "straight-curve" (triple (redge-from own))
+                                                         (range (redge-start own) (+ (redge-start own) (redge-sweep own))))))
+                                            (t (apply #'node "straight-curve" (triple (redge-from own))
                                                      (triple (%v* (/ length) (%v- (redge-to own) (redge-from own))))
-                                                     (if bricscad (range nil nil) (range 0 length)))))
+                                                     (if bricscad (range nil nil) (range 0 length))))))
                                    (made (node "edge" from (text (if (redge-centre own) (redge-start own) 0))
-                                               to (text (if (redge-centre own) (+ (redge-start own) (redge-sweep own)) length))
+                                               to (text (cond (total total) ((redge-centre own) (+ (redge-start own) (redge-sweep own))) (t length)))
                                                coedge curve "forward" "@7 unknown")))
                               (loop for vertex in (if (eq from to) (list from) (list from to)) for end from 0
                                     unless (first (node-fields vertex))
@@ -282,7 +303,7 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
 (defun %put-region-faces (data faces) (clautolisp.drawing:with-acis-lines data (%region-lines faces)))
 
 (defun %moved-region (data motion)
-  (let ((faces (%region-faces data)))
+  (let ((faces (%region-faces data t)))
     (if faces
         (%put-region-faces data (mapcar (lambda (face)
                                           (%mapped-face face (lambda (point) (%move-point motion point))
@@ -296,6 +317,7 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
 (defun %redge-box-points (edge)
   "Points whose box is that of EDGE."
   (append (list (redge-from edge) (redge-to edge))
+          (when (redge-curve edge) (%scurve-box-points (redge-curve edge)))
           (when (redge-centre edge)
             (let ((major (redge-major edge)) (minor (%redge-minor edge)))
               (loop for axis from 0 below 3
@@ -306,7 +328,7 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
 
 (defun %face-box-points (face) (mapcan (lambda (loop) (mapcan #'%redge-box-points loop)) (copy-list (rface-loops face))))
 
-(defun %region-box-points (entity) (mapcan #'%face-box-points (%region-faces (entity-handle-data entity))))
+(defun %region-box-points (entity) (mapcan #'%face-box-points (%region-faces (entity-handle-data entity) t)))
 
 (defparameter *gauss-places*
   '((0.1834346424956498d0 . 0.3626837833783620d0) (0.5255324099163290d0 . 0.3137066458778873d0)
@@ -315,15 +337,25 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
 
 (defun %map-redge-places (function edge)
   "Call FUNCTION with a point of EDGE, the derivative there, and a weight, for an integral over it."
-  (let ((panels (if (redge-centre edge) (max 1 (ceiling (redge-sweep edge) (/ +turn+ 16))) 1)))
-    (dotimes (panel panels)
-      (loop for (place . weight) in *gauss-places*
-            do (dolist (side '(-1 1))
-                 (let ((part (/ (+ panel 1/2 (/ (* side place) 2)) panels)))
-                   (funcall function (%redge-at edge part) (%redge-way edge part) (/ weight 2 panels))))))))
+  (flet ((panel (from size)
+           (loop for (place . weight) in *gauss-places*
+                 do (dolist (side '(-1 1))
+                      (let ((part (+ from (* size (+ 1/2 (/ (* side place) 2))))))
+                        (funcall function (%redge-at edge part) (%redge-way edge part) (* weight size 1/2)))))))
+    (if (redge-curve edge)
+        ;; from node to node, several at a time where they are near to each other
+        (let* ((places (scurve-places (redge-curve edge))) (total (%scurve-total (redge-curve edge))) (from 0.0d0))
+          (loop for at across places for last from (1- (length places)) downto 0
+                do (when (or (zerop last) (< (/ total 48) (- at from))) (when (< from at) (panel (/ from total) (/ (- at from) total))) (setf from at))))
+        (let ((panels (if (redge-centre edge) (max 1 (ceiling (redge-sweep edge) (/ +turn+ 16))) 1)))
+          (dotimes (panel panels) (panel (/ panel panels) (/ 1 panels)))))))
 
 (defun %redge-length (edge)
-  (cond ((null (redge-centre edge)) (%vlen (%v- (redge-to edge) (redge-from edge))))
+  (cond ((redge-curve edge)
+         (or (scurve-length (redge-curve edge))
+             (setf (scurve-length (redge-curve edge))
+                   (let ((sum 0.0d0)) (%map-redge-places (lambda (point way weight) (declare (ignore point)) (incf sum (* weight (%vlen way)))) edge) sum))))
+        ((null (redge-centre edge)) (%vlen (%v- (redge-to edge) (redge-from edge))))
         ((< (abs (- 1 (redge-ratio edge))) 1d-12) (* (%vlen (redge-major edge)) (redge-sweep edge)))
         (t (let ((sum 0.0d0))
              (loop for at below 8
@@ -374,7 +406,7 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
 
 (defun %region-numbers (host entity &key (in-plane nil))
   "The numbers of the region ENTITY, in the UCS on AutoCAD; NIL IN-PLANE and it not in the plane of the UCS there."
-  (let ((faces (or (%region-faces (entity-handle-data entity))
+  (let ((faces (or (%region-faces (entity-handle-data entity) t)
                    (%automation-error "Automation Error. The ACIS data of this region has something that clautolisp does not know."))))
     (if (%bricscad-p)
         (%numbers-of-faces faces)
@@ -414,11 +446,11 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
          (%number-variant x y)))
 
 (define-entity-property "Normal" (:region)
-  :get (apply #'%number-variant (rface-normal (or (first (%region-faces data)) (make-region-face :normal '(0 0 1))))))
+  :get (apply #'%number-variant (rface-normal (or (first (%region-faces data t)) (make-region-face :normal '(0 0 1))))))
 
 (define-entity-property "MomentOfInertia" (:region)
   :get (multiple-value-bind (ix iy) (%inertia-of-numbers (%region-numbers host entity :in-plane t))
-         (when (and (%bricscad-p) (< (abs (third (rface-normal (first (%region-faces data))))) (- 1 1d-9)))
+         (when (and (%bricscad-p) (< (abs (third (rface-normal (first (%region-faces data t))))) (- 1 1d-9)))
            (%automation-error "Automation Error 80200092; [IAcadRegion] Error accessing [MOMENTOFINERTIA] property. ErrIndex=0;~%Non coplanar geometry"))
          (%number-variant ix iy)))
 
@@ -446,6 +478,7 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
 
 (defun %redge-place (edge point)
   "Which part of the way of EDGE is nearest to POINT, for one near it; less than 0 or more than 1 outside."
+  (when (redge-curve edge) (return-from %redge-place (values (funcall '%nearest-part edge point))))
   (if (redge-centre edge)
       (let* ((out (%v- point (redge-centre edge))) (major (redge-major edge)) (minor (%redge-minor edge))
              (angle (atan (/ (%dot-product out minor) (%dot-product minor minor))
@@ -476,6 +509,8 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
   "The points where the edges A and B meet; when they lie on each other, their ends."
   (let ((ends (append (loop for end in (list (redge-from a) (redge-to a)) when (%place-on-redge b end) collect end)
                       (loop for end in (list (redge-from b) (redge-to b)) when (%place-on-redge a end) collect end))))
+    (when (or (redge-curve a) (redge-curve b))
+      (return-from %redges-meet (append ends (unless (%same-carrier-p a b) (if (redge-curve a) (funcall '%bows-cross a b) (funcall '%bows-cross b a))))))
     (if (%same-carrier-p a b)
         ends
         (append ends (loop for point in (%iw-pair-points (%redge-curve a) (%redge-curve b) :autocad)
@@ -485,7 +520,9 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
 (defun %same-carrier-p (a b)
   "Whether the edges A and B are parts of one line or ellipse."
   (flet ((near (p q) (< (%vlen (%v- p q)) +region-gap+)))
-    (cond ((and (redge-centre a) (redge-centre b))
+    (cond ((or (redge-curve a) (redge-curve b))
+           (and (redge-curve a) (redge-curve b) (eq (scurve-carrier (redge-curve a)) (scurve-carrier (redge-curve b)))))
+          ((and (redge-centre a) (redge-centre b))
            (and (near (redge-centre a) (redge-centre b)) (< (abs (- (redge-ratio a) (redge-ratio b))) 1d-9)
                 (if (< (abs (- 1 (redge-ratio a))) 1d-9)
                     (< (abs (- (%vlen (redge-major a)) (%vlen (redge-major b)))) +region-gap+)
@@ -515,6 +552,10 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
   (flet ((angle (from to)
            (let ((a (%v- from point)) (b (%v- to point)))
              (atan (- (* (first a) (second b)) (* (second a) (first b))) (+ (* (first a) (first b)) (* (second a) (second b)))))))
+    (when (redge-curve edge)
+      (return-from %angle-seen
+        (loop with count = (* 4 (%scurve-count (redge-curve edge))) with last = (redge-from edge)
+              for i from 1 to count for next = (%redge-at edge (/ i count)) sum (angle last next) do (setf last next))))
     (if (null (redge-centre edge))
         (angle (redge-from edge) (redge-to edge))
         (let* ((parts (max 1 (ceiling (redge-sweep edge) (/ +turn+ 4)))) (sign (signum (third (redge-axis edge))))
@@ -567,7 +608,14 @@ on. A piece that leads nowhere is left out."
 
 (defun %joined-redges (a b)
   "The edge that A and B, which starts where it ends, are together, or NIL."
-  (cond ((not (%same-carrier-p a b)) nil)
+  (cond ((not (or (%same-carrier-p a b)
+                  ;; followed between two pairs of surfaces that are the same ones beside it
+                  (and (redge-curve a) (redge-curve b) (eq :meeting (first (scurve-carrier (redge-curve a)))) (eq :meeting (first (scurve-carrier (redge-curve b))))
+                       (< (%vlen (%cross-product (%vunit (%redge-way a 1)) (%vunit (%redge-way b 0)))) 1d-5))))
+         nil)
+        ((redge-curve a)
+         (when (and (< (%vlen (%v- (redge-to a) (redge-from b))) 1d-5) (plusp (%dot-product (%redge-way a 1) (%redge-way b 0))))
+           (%curve-redge (%scurves-joined (redge-curve a) (redge-curve b)))))
         ((redge-centre a)
          (when (plusp (%dot-product (redge-axis a) (redge-axis b)))
            (%conic-redge (redge-centre a) (redge-major a) (redge-ratio a) (redge-axis a) (redge-start a)
@@ -587,7 +635,7 @@ on. A piece that leads nowhere is left out."
     (when (and (null (rest edges)) (%whole-redge-p (first edges)))
       ;; a whole circle starts at its right
       (let ((edge (first edges)))
-        (when (< (abs (- 1 (redge-ratio edge))) 1d-12)
+        (when (and (redge-centre edge) (< (abs (- 1 (redge-ratio edge))) 1d-12))
           (setf edges (list (%conic-redge (redge-centre edge) (list (%vlen (redge-major edge)) 0 0) 1 (redge-axis edge) 0 +turn+))))))
     edges))
 
@@ -857,7 +905,7 @@ BricsCAD writes the last edge first."
 (defun %regions-in (entities)
   "((ENTITY . FACES) ...) of those of ENTITIES that are regions that can be read."
   (loop for entity in entities
-        for faces = (and (%region-p entity) (%region-faces (entity-handle-data entity)))
+        for faces = (and (%region-p entity) (%region-faces (entity-handle-data entity) t))
         when faces collect (cons entity faces)))
 
 (defun %without-own-colour (data)
@@ -911,7 +959,7 @@ BricsCAD writes the last edge first."
   (multiple-value-bind (entities rest) (%command-selection host tokens :groups :single)
     (let* ((regions (%regions-in entities)) (plane (rest (first regions)))
            (faces (loop for (nil . faces) in regions when (%coplanar-p plane faces) append faces))
-           (solids (loop for entity in entities when (funcall '%solid-p entity) append (funcall '%solid-faces (entity-handle-data entity)))))
+           (solids (loop for entity in entities when (funcall '%solid-p entity) append (funcall '%solid-faces (entity-handle-data entity) t))))
       (cond ((%input-ended-early-p))
             ((not (or faces solids)) (%region-notice host "No solids or regions selected."))
             (t (let ((lines (append (and solids (funcall '%solid-massprop-lines host solids)) (and faces (%massprop-lines host faces)))))
@@ -936,7 +984,8 @@ BricsCAD writes the last edge first."
   (flet ((entity (type class &rest groups)
            (list* (cons 0 type) (cons 100 class) groups)))
     (let ((edge (if (redge-turned edge) (%reversed-redge edge) edge)) (up '((210 0.0d0 0.0d0 1.0d0))))
-      (cond ((null (redge-centre edge)) (append (entity "LINE" "AcDbLine" (cons 10 (redge-from edge)) (cons 11 (redge-to edge))) up))
+      (cond ((redge-curve edge) (%curve-spline-groups (redge-curve edge)))
+            ((null (redge-centre edge)) (append (entity "LINE" "AcDbLine" (cons 10 (redge-from edge)) (cons 11 (redge-to edge))) up))
             ((< (abs (- 1 (redge-ratio edge))) 1d-12)
              (let* ((whole (%whole-redge-p edge))
                     ;; a circle of BricsCAD keeps its own axis
@@ -960,13 +1009,13 @@ BricsCAD writes the last edge first."
 
 (defun %region-curves (data)
   "The groups of the curves around all the faces of the region of DATA."
-  (loop for face in (%region-faces data)
+  (loop for face in (%region-faces data t)
         append (loop for loop in (rface-loops face)
                      append (loop for edge in (%loop-as-written loop) collect (%redge-groups edge (rface-normal face))))))
 
 (defun %region-parts (host data)
   "The groups of what a region explodes into: regions when it has several faces, else its curves."
-  (let ((faces (%region-faces data)))
+  (let ((faces (%region-faces data t)))
     (if (rest faces)
         (loop for face in faces
               collect (remove-if (lambda (pair) (or (equal pair '(100 . "AcDbEntity")) (eql 8 (car pair)))) (%region-data host (list face))))
@@ -1007,7 +1056,7 @@ BricsCAD writes the last edge first."
 ;;; --- what the inquiries say ---------------------------------------------------------------------------------------
 
 (define-lister ("REGION") (entity data)
-  (let ((faces (%region-faces data)))
+  (let ((faces (%region-faces data t)))
     (when faces
       (let ((numbers (%numbers-of-faces faces)) (box (%box-of-points (mapcar #'%in-ucs (mapcan #'%face-box-points (copy-list faces))))))
         (%say-item "Area" (%length-text (rnumbers-area numbers)))

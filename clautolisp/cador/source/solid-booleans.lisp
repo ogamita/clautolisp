@@ -3,7 +3,7 @@
 ;;;; All edges of the solids and all curves where a surface of the one meets one of the other are cut where they meet each
 ;;;; other. A piece of them stays when, on a surface it lies on, what is above and below that surface is not the same at
 ;;;; its left and at its right. So sides in one plane become one side, and nothing depends on the kinds of the surfaces
-;;;; but where they meet: lines, circles and ellipses are known. Two surfaces that meet otherwise are told to the caller.
+;;;; but where they meet: lines, circles and ellipses are known, and other curves are followed (solid-meetings.lisp).
 
 (in-package #:clautolisp.cador)
 
@@ -11,6 +11,12 @@
 
 (defvar *parts-only-touch* nil
   "True where the two solids that are put together have only parts of flat sides in common, so that no other surfaces meet inside them.")
+
+(defvar *follow-meetings* nil "True where edges along other curves (solid-meetings.lisp) are known to what asks for the meeting of two surfaces.")
+
+(defvar *corners* nil
+  "(POINTS . TABLE): the ends of all edges that are cut with each other, and which of them each edge goes through. Where two edges go along
+each other for a while beside such a point, that is where they meet.")
 
 (define-condition unknown-meeting (error) () (:documentation "Two surfaces meet in a curve that is not known here."))
 
@@ -76,21 +82,24 @@ only near the surface."
   "(values PART DISTANCE): where EDGE comes nearest to POINT, or seems to, seen along the unit vector SIGHT."
   (labels ((seen (v) (if sight (%v- v (%v* (%dot-product v sight) sight)) v))
            (far (part) (%vlen (seen (%v- (%redge-at edge part) point)))))
-    (if (null (redge-centre edge))
+    (if (%straight-p edge)
         (let* ((way (seen (%v- (redge-to edge) (redge-from edge)))) (square (%dot-product way way))
                (part (if (zerop square) 0 (max 0 (min 1 (/ (%dot-product (%v- point (redge-from edge)) way) square))))))
           (values part (far part)))
-        (let* ((count (max 4 (ceiling (redge-sweep edge) 0.2d0))) (best 0) (least (far 0)))
-          (loop for i from 1 to count for distance = (far (/ i count)) when (< distance least) do (setf least distance best i))
-          (let ((low (float (max 0 (/ (1- best) count)) 1.0d0)) (high (float (min 1 (/ (1+ best) count)) 1.0d0)))
-            ;; the way is square to the line to POINT where it is nearest
-            (flet ((slope (part) (%dot-product (%redge-way edge part) (seen (%v- (%redge-at edge part) point)))))
-              (cond ((plusp (slope low)) (setf high low))
-                    ((minusp (slope high)) (setf low high))
-                    (t (loop repeat 60 for middle = (/ (+ low high) 2)
-                             while (< 1d-16 (- high low))
-                             do (if (plusp (slope middle)) (setf high middle) (setf low middle))))))
-            (let ((part (/ (+ low high) 2))) (if (< (far part) least) (values part (far part)) (values (/ best count) least))))))))
+        (let* ((curve (let ((curve (redge-curve edge))) (when (and curve (< 7 (%scurve-count curve))) curve)))
+               (count (cond (curve (%scurve-count curve)) ((redge-curve edge) 16) (t (max 4 (ceiling (redge-sweep edge) 0.2d0))))) (best 0) (least (far 0)))
+          (flet ((part (i) (cond ((<= i 0) 0.0d0) ((<= count i) 1.0d0) (curve (/ (svref (scurve-places curve) i) (%scurve-total curve))) (t (/ i count)))))
+            (loop for i from 1 to count for distance = (if (and curve (< i (length (scurve-points curve)))) (%vlen (seen (%v- (svref (scurve-points curve) i) point))) (far (part i)))
+                  when (< distance least) do (setf least distance best i))
+            (let ((low (float (part (1- best)) 1.0d0)) (high (float (part (1+ best)) 1.0d0)))
+              ;; the way is square to the line to POINT where it is nearest
+              (flet ((slope (part) (%dot-product (%redge-way edge part) (seen (%v- (%redge-at edge part) point)))))
+                (cond ((plusp (slope low)) (setf high low))
+                      ((minusp (slope high)) (setf low high))
+                      (t (loop repeat 60 for middle = (/ (+ low high) 2)
+                               while (< 1d-16 (- high low))
+                               do (if (plusp (slope middle)) (setf high middle) (setf low middle))))))
+              (let ((part (/ (+ low high) 2))) (if (< (far part) least) (values part (far part)) (values (part best) least)))))))))
 
 (defun %turned-by (from to normal)
   "The angle from FROM to TO around NORMAL, from 0 to a whole turn."
@@ -238,7 +247,7 @@ function that gives the normal to the outside at a point."
                         collect (let ((way (%vunit (ray (+ phi (* sign angle)))))) (%line-redge apex (%v+ apex (%v* (* 6 *solid-size*) way))))))))
              ((< (abs n0) (* r (+ 1 1d-9)))
               ;; a parabola or one branch of a hyperbola
-              (error 'unknown-meeting))
+              (let ((edges (%traced-meetings plane cone))) (dolist (edge edges edges) (setf (scurve-conic (redge-curve edge)) t))))
              ((minusp (* deep n0)) '())
              (t (flet ((at (u) (%v+ apex (%v* (/ deep (+ n0 (* r (cos (- u phi))))) (ray u)))))
                   (let* ((one (at phi)) (two (at (+ phi +half-turn+))) (centre (%v* 1/2 (%v+ one two))) (half (%v- one centre))
@@ -265,7 +274,7 @@ function that gives the normal to the outside at a point."
                (loop for sign in '(1 -1) collect (%circle-of (%v+ centre (%v* (* sign ring) out)) normal radius))))
             ;; away from it: the torus reaches as far as this along the normal
             ((< (+ radius (* ring (sqrt (max 0 (- 1 (* along along)))))) (abs up)) '())
-            (t (error 'unknown-meeting))))))
+            (t (%traced-meetings plane round))))))
 
 (defun %meridian (face axis base)
   "The line (:LINE RADIUS SLOPE) or the circle (:CIRCLE HEIGHT RING RADIUS) whose turning around AXIS from BASE on makes FACE, or NIL."
@@ -347,8 +356,8 @@ function that gives the normal to the outside at a point."
                            append (%plane-meets-cone (%plane-face at (%vunit way) '()) one))))
                   ;; past each other
                   ((< (+ r1 r2) (abs (%dot-product (%vunit across) (%v- centre-2 centre-1)))) '())
-                  (t (error 'unknown-meeting)))))
-             (t (error 'unknown-meeting)))))))))
+                  (t (%traced-meetings one other)))))
+             (t (%traced-meetings one other)))))))))
 
 (defun %near-size (point way to)
   "The point of the line through POINT along WAY that is nearest to TO."
@@ -397,6 +406,11 @@ and a part goes when it is farther from the other surface, or from one of the bo
 
 (defun %redges-cross (a b)
   "The points of space where the edges A and B meet, and the ends of those that lie on each other."
+  (when (or (redge-curve a) (redge-curve b))
+    (return-from %redges-cross
+      (append (loop for end in (list (redge-from a) (redge-to a)) when (%place-on-redge b end) collect end)
+              (loop for end in (list (redge-from b) (redge-to b)) when (%place-on-redge a end) collect end)
+              (if (redge-curve a) (%bows-cross a b) (%bows-cross b a)))))
   (let ((ends (append (loop for end in (list (redge-from a) (redge-to a)) when (%place-on-redge b end) collect end)
                       (loop for end in (list (redge-from b) (redge-to b)) when (%place-on-redge a end) collect end))))
     (flet ((line-in-plane (line conic)
@@ -501,6 +515,12 @@ and a part goes when it is farther from the other surface, or from one of the bo
                        (unless plane
                          (setf u1 (%past u1 (- u0 +half-turn+)))
                          (when (eq :round (sface-kind surface)) (when (plusp (sface-ring surface)) (setf v1 (%past v1 (- v0 +half-turn+))))))
+                       ;; the shorter way first, and where it leads across a gap the other ways round
+                       (loop for (du dv) in (cond (plane '((0 0)))
+                                                  ((and (eq :round (sface-kind surface)) (plusp (sface-ring surface))) '((0 0) (1 0) (0 1) (1 1)))
+                                                  (t '((0 0) (1 0))))
+                             until (every (lambda (loop) (eq (group-of loop) (group-of (first loops)))) loops)
+                             do (let ((u1 (if (zerop du) u1 (if (< u0 u1) (- u1 +turn+) (+ u1 +turn+)))) (v1 (if (zerop dv) v1 (if (< v0 v1) (- v1 +turn+) (+ v1 +turn+)))))
                        (flet ((at (part) (if plane (%v+ from (%v* part (%v- to from)))
                                              (values (%face-point surface (+ u0 (* part (- u1 u0))) (+ v0 (* part (- v1 v0))))))))
                          ;; as far at a time as no edge can be reached; at an edge the way is cut
@@ -511,7 +531,7 @@ and a part goes when it is farther from the other surface, or from one of the bo
                                (cond ((or (not inside) (< (* 0.9d0 distance) (* 1d-5 speed))) (setf last nil))
                                      (t (when (and last (not (eq last near))) (together last near)) (setf last near)))
                                (when (>= part 1) (return))
-                               (setf part (min 1.0d0 (+ part (max 1d-5 (/ (* 0.9d0 distance) (max speed 1d-300)))))))))))))))
+                               (setf part (min 1.0d0 (+ part (max 1d-5 (/ (* 0.9d0 distance) (max speed 1d-300)))))))))))))))))
       (loop for group in groups
             collect (let ((face (copy-solid-face surface)) (apex (%cone-apex surface)))
                       (setf (sface-loops face)
@@ -532,6 +552,9 @@ and a part goes when it is farther from the other surface, or from one of the bo
 
 (defun %whole-from-its-place (edge)
   "The whole circle or ellipse EDGE from a point on that depends on where it is alone: the faces on its two sides have the same."
+  (when (redge-curve edge)
+    (let* ((curve (redge-curve edge)) (points (butlast (coerce (scurve-points curve) 'list))))
+      (return-from %whole-from-its-place (%curve-redge (%scurve-from-node curve (position (%first-in-order points) points :test #'eq))))))
   (let* ((minor (%redge-minor edge)) (major (redge-major edge))
          (point (%v+ (redge-centre edge)
                      (if (< (abs (- 1 (redge-ratio edge))) 1d-9)
@@ -578,9 +601,10 @@ and a part goes when it is farther from the other surface, or from one of the bo
 (defun %combined-solids (one other operation)
   "The faces of the solids ONE and OTHER, lists of faces, together by OPERATION, :UNION, :INTERSECT or :SUBTRACT; (values NIL T) when
 nothing is left, NIL when it cannot be told."
-  (let* ((all (append one other)) (points (mapcan #'%sface-box-points (copy-list all)))
+  (let* ((points (mapcan #'%sface-box-points (append one other)))
          (middle (loop for at below 3 collect (/ (+ (reduce #'min points :key (lambda (p) (nth at p))) (reduce #'max points :key (lambda (p) (nth at p)))) 2)))
-         (*solid-size* (loop for point in points maximize (%vlen (%v- point middle))))
+         (*solid-size* (loop for point in points maximize (%vlen (%v- point middle)))) (*follow-meetings* t)
+         (one (funcall '%with-exact-curves one)) (other (funcall '%with-exact-curves other)) (all (append one other))
          (surfaces '()) (curves '()) (uses '()) (made '()))
     (flet ((state (point)
              (let ((in-one (%in-solid-p one point)) (in-other (%in-solid-p other point)))
@@ -592,13 +616,14 @@ nothing is left, NIL when it cannot be told."
       (setf curves (%distinct-pieces curves))
       (dolist (a one)
         (dolist (b other)
-          (unless (or (%same-surface-p a b) (%apart-p a b)) (setf curves (append (handler-case (%surfaces-meet a b)
-                                                                                              (unknown-meeting ()
-                                                                                                (if (or *parts-only-touch* (if (eq :plane (sface-kind a)) (%really-apart-p b a) (%really-apart-p a b))) '() (error 'unknown-meeting))))
-                                                                                            curves)))))
+          (unless (or *parts-only-touch* (%same-surface-p a b) (%apart-p a b))
+            (setf curves (append (handler-case (%surfaces-meet a b)
+                                   (unknown-meeting () (if (if (eq :plane (sface-kind a)) (%really-apart-p b a) (%really-apart-p a b)) '() (error 'unknown-meeting))))
+                                 curves)))))
       (setf curves (%distinct-pieces curves))
       ;; cut
-      (let ((pieces (%distinct-pieces
+      (let* ((*corners* (when (some #'redge-curve curves) (%corners-of curves)))
+             (pieces (%distinct-pieces
                      (loop for curve in curves
                            append (%redge-pieces curve (loop for other in curves unless (eq curve other) append (%redges-cross curve other)))))))
         (loop for (surface . faces) in surfaces

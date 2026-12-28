@@ -12,11 +12,11 @@
 (defun %solids-in (entities)
   "((ENTITY . FACES) ...) of those of ENTITIES that are solids that can be read."
   (loop for entity in entities
-        for faces = (and (%solid-p entity) (%solid-faces (entity-handle-data entity)))
+        for faces = (and (%solid-p entity) (%solid-faces (entity-handle-data entity) t))
         when faces collect (cons entity faces)))
 
 (defun %say-unknown-meeting (name)
-  (%say "~A: these solids meet in a curve that is no line, circle or ellipse. clautolisp does not make it yet: nothing is changed." name))
+  (%say "~A: the sides of these solids touch or meet in a way that clautolisp cannot follow: nothing is changed." name))
 
 (defmacro with-known-meetings ((name) &body body)
   "The value of BODY; when it stops because two surfaces meet in a curve that is not known, the command NAME says so: NIL."
@@ -264,10 +264,10 @@ through them along the z axis, SECTION three."
 
 (defmacro with-known-meetings-in-method ((method) &body body)
   `(handler-case (progn ,@body)
-     (unknown-meeting () (%automation-error "Automation Error. ~A: these solids meet in a curve that clautolisp does not make yet" ,method))))
+     (unknown-meeting () (%automation-error "Automation Error. ~A: the sides of these solids touch or meet in a way that clautolisp cannot follow" ,method))))
 
 (defun %faces-of-solid-or-error (entity method)
-  (or (%solid-faces (entity-handle-data entity)) (%automation-error "Automation Error. ~A: the ACIS data of a solid has something that clautolisp does not know" method)))
+  (or (%solid-faces (entity-handle-data entity) t) (%automation-error "Automation Error. ~A: the ACIS data of a solid has something that clautolisp does not know" method)))
 
 (defun %other-entity (host object method)
   (let ((handle (ignore-errors (%vla-handle host object))))

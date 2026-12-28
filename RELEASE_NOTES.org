@@ -1947,6 +1947,16 @@ and EXPLODE of a region there gives lines with the normal of the region. Objects
 and -HATCH any more under the AutoCAD dialects; under those of BricsCAD a polyline of straight sides counts as it is seen from
 above.
 
+*2.6.263*: *Solids whose round sides cross.* UNION, SUBTRACT, INTERSECT, INTERFERE, SLICE, SECTION and the Boolean and SliceSolid
+methods now work where the sides of the solids meet in another curve than a line, a circle or an ellipse: two cylinders of different
+radius, a ball or a cylinder in the side of a cone, a ring cut anywhere, a cone cut along a parabola or a hyperbola. Before, such
+solids were left unchanged with a message. SWEEP and EXTRUDE along a path make the corner between a line and an arc, or between two
+arcs. The solids can be edited further, EXPLODE and XEDGES give the curves as splines, and DXF and DWG files of all versions hold
+them: AutoCAD 2022 finds the solids in them valid. Such solids of files that AutoCAD and BricsCAD wrote are read and can be cut too.
+Volumes, and the numbers of faces and edges, are those of AutoCAD 2022; BricsCAD makes the sides of such a sweep as spline surfaces,
+so that its EXPLODE gives other parts. Solids whose round sides only touch each other inside are still left as they are, with a
+message.
+
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

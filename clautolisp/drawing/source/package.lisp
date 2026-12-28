@@ -162,6 +162,7 @@ from the cador package before the Phase-17a extraction.")
    #:with-text-parts
    #:acis-number-text
    #:acis-typed-records
+   #:acis-spline-function
    #:acis-transform
    #:acis-with-transform
    #:acis-bytes

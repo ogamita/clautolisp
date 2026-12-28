@@ -16,12 +16,14 @@ of the lengths, MIRRORED whether left becomes right."
 (defparameter *identity-rows*
   '((1.0d0 0.0d0 0.0d0) (0.0d0 1.0d0 0.0d0) (0.0d0 0.0d0 1.0d0)))
 
-(defun %dot-product (a b) (reduce #'+ (mapcar #'* a b)))
+(defun %dot-product (a b) (%with-triples ((a ax ay az) (b bx by bz)) (+ (+ (* ax bx) (* ay by)) (* az bz)) (reduce #'+ (mapcar #'* a b))))
 
 (defun %cross-product (a b)
-  (destructuring-bind (ax ay az) a
-    (destructuring-bind (bx by bz) b
-      (list (- (* ay bz) (* az by)) (- (* az bx) (* ax bz)) (- (* ax by) (* ay bx))))))
+  (%with-triples ((a ax ay az) (b bx by bz))
+    (list (- (* ay bz) (* az by)) (- (* az bx) (* ax bz)) (- (* ax by) (* ay bx)))
+    (destructuring-bind (ax ay az) a
+      (destructuring-bind (bx by bz) b
+        (list (- (* ay bz) (* az by)) (- (* az bx) (* ax bz)) (- (* ax by) (* ay bx)))))))
 
 (defun %3d (point)
   (list (%num (first point)) (%num (second point)) (%num (or (third point) 0.0d0))))

@@ -174,7 +174,10 @@ of a seam, or the top of a cone."
       (let ((parts (%mesh-parts (* (%vlen (redge-major edge)) (max 1 (redge-ratio edge))) (redge-sweep edge))))
         ;; no edge is one side, or two of them would be one
         (loop with parts = (max 2 parts) for i below parts collect (%redge-at edge (/ i parts))))
-      (list (redge-from edge))))
+      (if (redge-curve edge)
+          (let* ((turning (%scurve-turning (redge-curve edge))) (parts (max 2 (%mesh-parts (/ (%redge-length edge) (max turning 1d-6)) turning))))
+            (loop for i below parts collect (%redge-at edge (/ i parts))))
+          (list (redge-from edge)))))
 
 (defun %flat-mesh-loops (face)
   "The loops of a plane FACE as points, the outer one first."
