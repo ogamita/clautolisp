@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check planar face availability on imprint targets. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check presspull face offsets against independent solid requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check presspull selection scope and per-object solid requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

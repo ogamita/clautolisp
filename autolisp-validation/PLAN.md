@@ -595,3 +595,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-454 Compare unchanged blend source lengths with required edits.
 - [x] ALV-CMD-455 Check presspull selection scope and per-object solid requirements.
 - [x] ALV-CMD-456 Check presspull face offsets against independent solid requirements.
+- [x] ALV-CMD-457 Check planar face availability on imprint targets.

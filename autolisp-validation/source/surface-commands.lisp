@@ -154,5 +154,10 @@
                   :warning))))
     ((and (target-matches-p target :autocad) (equal name "PRESSPULL"))
      (check-presspull analysis (rest args) (rest values) facts issue))
+    ((and (eq target :bricscad-v25) (equal name "IMPRINT"))
+     (when (eql 0 (second (mesh-row (second args) facts :planar-face-counts)))
+       (funcall issue "ALV-CMD-457" (second args)
+                "The imprint target has no planar face. Select a flat face or use a compatible projection operation"
+                :warning)))
     ;; End of surface checks.
     ))

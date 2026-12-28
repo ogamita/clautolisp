@@ -1027,6 +1027,8 @@ ALV-CMD-454 checks AutoCAD BLEND under --advanced. Specify original :entity-size
 ALV-CMD-455 checks AutoCAD PRESSPULL under --advanced. Map bindings to object IDs with :presspull-targets rows (binding ID) and list authorized IDs in :presspull-scope for Multiple. For single or multiple input use :open-profiles with :presspull-solids for individual picks requiring solid output. ALV-CMD-066 covers the general :profile-result policy. Unresolved heights are excluded.
 .PP
 ALV-CMD-456 checks AutoCAD PRESSPULL under --advanced. Identify face picks on existing solids in :solid-face-picks and bindings requiring a new independent solid in :independent-solids. Both single and Multiple selections are checked for a known nonzero offset. Closed profiles are a separate creation branch.
+.PP
+ALV-CMD-457 checks BricsCAD V25 IMPRINT under --advanced. Supply :planar-face-counts rows (target-binding count) for verified solids or surfaces. A zero count on the first pick rules out a planar imprint. Positive counts do not guarantee a suitable intersection and missing counts remain unknown.
 .SH EXIT STATUS
 .TP
 .B 0
