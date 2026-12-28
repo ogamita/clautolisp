@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check net grading volume against required residual limits. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check grading balance against protected input elevations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Compare entire grading length with the authorized station interval. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

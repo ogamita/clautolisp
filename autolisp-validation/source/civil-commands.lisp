@@ -384,6 +384,14 @@
                       (format nil "Entire length ~S exceeds grading scope ~S. Specify the authorized start and end" full scope)
                       :warning))))))
     ((equal name "GRADINGBALANCE")
+     (let* ((limit (getf facts :volume-limit))
+            (measured (getf facts :net-volume))
+            (bound (if measured (abs measured) (getf facts :balance-tolerance))))
+       (when (and limit bound (> bound limit))
+         (funcall issue "ALV-CMD-336" (first args)
+                  (format nil "~A ~D exceeds the required net volume limit ~D. Verify the residual before accepting the balance"
+                          (if measured "Absolute residual" "Balance tolerance") bound limit)
+                  :warning)))
      (let ((changed (first-height-change (getf facts :balanced-heights) (getf facts :fixed-heights))))
        (when changed
          (funcall issue "ALV-CMD-335" (first args)

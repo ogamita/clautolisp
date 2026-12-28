@@ -474,3 +474,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-333 Check water drop previews before acquiring a permanent polyline.
 - [x] ALV-CMD-334 Compare entire grading length with the authorized station interval.
 - [x] ALV-CMD-335 Check grading balance against protected input elevations.
+- [x] ALV-CMD-336 Check net grading volume against required residual limits.
