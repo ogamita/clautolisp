@@ -1245,6 +1245,10 @@ ALV-CMD-259 checks BricsCAD V25 VIEWHORIZONTAL under --advanced. Specify :ucs-ax
 
 ALV-CMD-260 checks native VIEWPROJ under --advanced. Supply :parent-views (("base" 1 2 "visible")) for the selected binding, scale numerator and denominator, and display style. Set :projection-scale (1 4) and/or :projection-display "hidden" for required inherited settings. Equivalent ratios compare equal. Omit overridden requirements.
 
+** Flag direct calls to the internal view label service
+
+ALV-CMD-261 checks BricsCAD V25 VIEWLABEL under --advanced. The documented entry point is a context menu. Literal command invocations call the internal service directly. Other versions and unresolved command names remain inconclusive.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

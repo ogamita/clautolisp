@@ -406,5 +406,9 @@
          (funcall issue "ALV-CMD-260" (second args)
                   "VIEWPROJ inherits the parent scale and display. Choose a matching parent or verify an explicit override"
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "VIEWLABEL"))
+     (funcall issue "ALV-CMD-261" (first args)
+              "VIEWLABEL is an internal service. Use the supported view label context menu"
+              :warning))
     ;; End of view checks.
     ))

@@ -635,6 +635,8 @@ ALV-CMD-258 checks native WEBLIGHT under --advanced. Specify :light-distribution
 ALV-CMD-259 checks BricsCAD V25 VIEWHORIZONTAL under --advanced. Specify :ucs-axes "rotated" and :ucs-normal "tilted" when the UCS Z axis is not parallel to world Z. A :horizontal-frame "world" requirement cannot be guaranteed in that UCS. A rotation about world Z alone preserves the horizontal plane.
 .PP
 ALV-CMD-260 checks native VIEWPROJ under --advanced. Supply :parent-views (("base" 1 2 "visible")) for the selected binding, scale numerator and denominator, and display style. Set :projection-scale (1 4) and/or :projection-display "hidden" for required inherited settings. Equivalent ratios compare equal. Omit overridden requirements.
+.PP
+ALV-CMD-261 checks BricsCAD V25 VIEWLABEL under --advanced. The documented entry point is a context menu. Literal command invocations call the internal service directly. Other versions and unresolved command names remain inconclusive.
 .SH EXIT STATUS
 .TP
 .B 0
