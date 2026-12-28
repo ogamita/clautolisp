@@ -1478,6 +1478,10 @@ ALV-CMD-298 checks BricsCAD V25 CIVILPOINT and -CIVILPOINT under --advanced. Spe
 
 ALV-CMD-299 checks BricsCAD V25 CIVILPOINTGROUP and -CIVILPOINTGROUP under --advanced. Specify :survey-group and the resolved point IDs matching inclusion and exclusion criteria in :included-points and :excluded-points. Compare the remaining IDs with the complete :point-source-set. Use empty lists for confirmed empty sets. An unknown exclusion list is inconclusive.
 
+** Check Civil Point attribute removal against active group filters
+
+ALV-CMD-300 checks BricsCAD V25 CIVILPOINTATTRIBUTES under --advanced. Specify :point-filter-keys (("pt" ("Zone" "Class"))) for present attribute keys on each point binding still used by mandatory group filters after approved migrations. Match explicit Remove attribute selections and key names. Rebinding a point invalidates its evidence.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

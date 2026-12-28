@@ -49,5 +49,22 @@
                       (format nil "Group ~A includes points outside its source set ~{~A~^, ~}. Review the filters"
                               (getf facts :survey-group) outside)
                       :warning))))))
+    ((equal name "CIVILPOINTATTRIBUTES")
+     (let* ((end (position "" args :key #'string-literal :test #'equal))
+            (points (and end (named-selection (subseq args 1 (1+ end))))))
+       (when (and points
+                  (reference-choice analysis name (nth (1+ end) args)
+                                    '(("REMOVE ATTRIBUTE" "_R" "_REMOVE" "_REMOVE ATTRIBUTE"))))
+         (loop for arg in (nthcdr (+ end 2) args)
+               for key in (nthcdr (+ end 2) values)
+               while (and (stringp key) (plusp (length key)))
+               when (some (lambda (point)
+                            (let ((row (assoc (name-of point) (getf facts :point-filter-keys)
+                                              :test #'string-equal)))
+                              (member key (second row) :test #'equal)))
+                          points)
+                 do (funcall issue "ALV-CMD-300" arg
+                             (format nil "Required group filters use ~A. Migrate those filters before removing the attribute" key)
+                             :warning)))))
     ;; End of Civil checks.
     ))

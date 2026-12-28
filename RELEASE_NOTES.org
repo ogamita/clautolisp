@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check Civil Point attribute removal against active group filters. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check Civil Point Group membership after applying exclusions. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Compare Civil Point graphics with the survey coordinates used. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
