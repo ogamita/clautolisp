@@ -223,12 +223,12 @@ build: build-programs build-libraries  ## Build the program binaries + native li
 build-sbcl:  ## Strictly build SBCL images across subprojects (errors if sbcl is missing).
 	"$(MAKE)" -C clautolisp         build-sbcl
 	"$(MAKE)" -C autolisp-front-end build-sbcl
-	"$(MAKE)" -C autolisp-validation build-alv-sbcl
+	"$(MAKE)" -C autolisp-validation build-alva-sbcl
 
 build-ccl:  ## Strictly build CCL images across subprojects (errors if ccl is missing).
 	"$(MAKE)" -C clautolisp         build-ccl
 	"$(MAKE)" -C autolisp-front-end build-ccl
-	"$(MAKE)" -C autolisp-validation build-alv-ccl
+	"$(MAKE)" -C autolisp-validation build-alva-ccl
 
 test:  ## Run the clautolisp test suite plus the autolisp-test conformance corpus.
 	"$(MAKE)" -C clautolisp test
@@ -928,7 +928,7 @@ endef
 define dispatch-layout
 bindir="$(1)/libexec/clautolisp/binaries/$(REL_OS)/$(REL_ARCH)" ; \
 mkdir -p "$$bindir" ; \
-for stem in clautolisp read-autolisp alfe alv ; do \
+for stem in clautolisp read-autolisp alfe alva ; do \
   for lisp in sbcl ccl ; do \
     for ext in "" .exe ; do \
       img="$(1)/bin/$$stem-$$lisp$$ext" ; \
@@ -995,7 +995,7 @@ install: install-programs install-libraries install-documentation  ## Install ev
 # slow documentation phase entirely — as must any host that lacks the
 # documentation toolchain (Emacs + TeX/xelatex + makeinfo), since the
 # global `install' target now covers all three phases.
-install-programs:  ## Install only the program binaries (clautolisp/alfe/read-autolisp/alv + the test harness) + the alref reference libs + alfe's plug-ins — no docs. The CI fast path.
+install-programs:  ## Install only the program binaries (clautolisp/alfe/read-autolisp/alva + the test harness) + the alref reference libs + alfe's plug-ins — no docs. The CI fast path.
 	@$(call stage-as-user,stage-programs)
 	@$(call copy-stage,$(STAGE_PROGRAMS))
 

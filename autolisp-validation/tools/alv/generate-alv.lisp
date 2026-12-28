@@ -34,7 +34,7 @@
     (uiop:quit status)))
 
 (generate-program
- :program-name #+sbcl "alv-sbcl" #+ccl "alv-ccl"
+ :program-name #+sbcl "alva-sbcl" #+ccl "alva-ccl"
  :main-function "CL-USER::ALV-TOPLEVEL"
  :system-name "autolisp-validation"
  :asdf-directories (list *alv-root* *reader-root*)

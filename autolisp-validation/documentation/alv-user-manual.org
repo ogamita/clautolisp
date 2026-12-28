@@ -2,12 +2,12 @@
 #+language: en
 #+texinfo_filename: alv-user-manual.info
 #+texinfo_dir_category: AutoLISP
-#+texinfo_dir_title: alv: (alv-user-manual).
+#+texinfo_dir_title: alva: (alv-user-manual).
 #+texinfo_dir_desc: Validate AutoLISP programs.
 
 * Choosing a check
 
-Run =alv --help= for the command summary and =alv --version= to identify
+Run =alva --help= for the command summary and =alva --version= to identify
 the image. Supply one project descriptor or a list of source files.
 The default =--profile correctness= checks syntax and follows calls.
 Add =--advanced= for value, effect and metric checks. Use
@@ -16,15 +16,36 @@ Select =--dialect NAME= and =--encoding NAME= explicitly when needed.
 The defaults are strict and UTF-8 for ordinary source files.
 
 #+begin_src sh
-alv --advanced --format json --output review.json job.alpm
-alv --infer-dependencies --format sexp job.alpm
+alva --advanced --format json --output review.json job.alpm
+alva --infer-dependencies --format sexp job.alpm
 #+end_src
+
+** Running several profiles
+
+Each run uses one profile. Repeating =--profile= selects the last value.
+A policy accepts one name in =:profiles=. There is no =all= profile.
+For a group, keep only the names you need in this shell loop. It runs
+all eight profiles separately and returns the highest exit status.
+
+#+begin_src sh
+status=0
+for profile in correctness assurance security portability refactoring architecture syntax-preview calls-preview
+do
+    rc=0
+    alva --profile "$profile" --format json --output "$profile.json" job.alpm || rc=$?
+    if [ "$rc" -gt "$status" ]; then status=$rc; fi
+done
+exit "$status"
+#+end_src
+
+The last two profiles are partial checks. Omit them for the six regular
+profiles. Profiles can overlap, so a finding may occur in multiple reports.
 
 * Project reports
 
 #+begin_src sh
-alv --format sarif --output report.sarif --junit report.xml project.alpm
-alv --config policy.sexp --exceptions alv-exceptions.sexp app.prv
+alva --format sarif --output report.sarif --junit report.xml project.alpm
+alva --config policy.sexp --exceptions alv-exceptions.sexp app.prv
 #+end_src
 
 The JSON
@@ -40,11 +61,11 @@ build the SBCL executable and run a syntax check.
 
 #+begin_src sh
 make build-programs
-tools/alv/bin/alv --profile syntax-preview tests/phase1-a.lsp tests/phase1-b.lsp
+tools/alv/bin/alva --profile syntax-preview tests/phase1-a.lsp tests/phase1-b.lsp
 #+end_src
 
 Use =make build-programs ALV_IMPL=ccl= to select CCL. Each build writes
-=tools/alv/bin/alv= and retains the corresponding =alv-sbcl= or =alv-ccl=
+=tools/alv/bin/alva= and retains the corresponding =alva-sbcl= or =alva-ccl=
 image beside it. Copy the executable to a compatible host or directory
 and invoke it directly. Run =make test-standalone= to check both builds.
 
@@ -57,7 +78,7 @@ syntax errors and 2 for input or option failures. The default correctness profil
 
 * Check direct calls
 
-Run =alv --profile calls-preview definitions.lsp caller.lsp= in load
+Run =alva --profile calls-preview definitions.lsp caller.lsp= in load
 order. This profile includes the syntax checks and reports =ALV-CALL-002=
 at a resolved call with the wrong argument count. For example, the
 following call requires one argument. The slash local takes no argument.
@@ -207,7 +228,7 @@ Run make benchmark ALV_IMPL=sbcl or ALV_IMPL=ccl. The harness compares rule, pro
 
 ** Build and install ALV integrations
 
-Use alv --version to identify the installed program. The program stage includes Bash completion, the Emacs command M-x alv-compile and the manual page. Load alv-compile.el from share/emacs/site-lisp and use next-error to visit findings. The documentation stage renders PDF and Info with Emacs and XeLaTeX. Run make ci-sbcl or make ci-ccl in autolisp-validation for the common validation lanes.
+Use alva --version to identify the installed program. The program stage includes Bash completion, the Emacs command M-x alv-compile and the manual page. Load alv-compile.el from share/emacs/site-lisp and use next-error to visit findings. The documentation stage renders PDF and Info with Emacs and XeLaTeX. Run make ci-sbcl or make ci-ccl in autolisp-validation for the common validation lanes.
 
 ** Verify the published command interface
 
@@ -223,7 +244,7 @@ The =:migration= policy describes Cador 2.6.218 on macOS with dialect clautolisp
 
 ** Report conditional command alternatives
 
-Use =alv --profile refactoring --config project.sexp drawing.lsp= for ALV-CMD-015. The architecture profile also runs advanced checks. Warnings include conditional advice in Unix and JUnit and structured suggestions in JSON, S-expressions and SARIF. No source is modified. Unverified command traces leave coverage incomplete (exit 2).
+Use =alva --profile refactoring --config project.sexp drawing.lsp= for ALV-CMD-015. The architecture profile also runs advanced checks. Warnings include conditional advice in Unix and JUnit and structured suggestions in JSON, S-expressions and SARIF. No source is modified. Unverified command traces leave coverage incomplete (exit 2).
 
 ** Check BricsCAD V26 ORTHO against SETVAR
 
@@ -263,7 +284,7 @@ Select =autocad-2022= with =:host "accoreconsole" :version "S.203.0.0" :platform
 
 ** Recommend international command names
 
-Use =alv --profile portability drawing.lsp= for ALV-CMD-001. A call such as =(command "LIGNE")= gets the advice =(command "_LINE")=. Refactoring and architecture also include this warning. Select a vendor dialect to resolve conflicting French names. No migration contract is needed for this check.
+Use =alva --profile portability drawing.lsp= for ALV-CMD-001. A call such as =(command "LIGNE")= gets the advice =(command "_LINE")=. Refactoring and architecture also include this warning. Select a vendor dialect to resolve conflicting French names. No migration contract is needed for this check.
 
 ** Select command option dictionaries
 
@@ -271,7 +292,7 @@ The policy field =:option-locale "fr_FR"= sets the language of command options. 
 
 ** Recommend international command options
 
-ALV-CMD-002 runs with portability, refactoring and architecture. For example, =alv --profile portability --dialect autocad-2022 drawing.lsp= recommends "_EXTENTS" for "ET" in =(command "_ZOOM" "ET")=. A command name and an option have separate locations and waivers. French is the default option locale.
+ALV-CMD-002 runs with portability, refactoring and architecture. For example, =alva --profile portability --dialect autocad-2022 drawing.lsp= recommends "_EXTENTS" for "ET" in =(command "_ZOOM" "ET")=. A command name and an option have separate locations and waivers. French is the default option locale.
 
 ** Track later option prompts
 
@@ -431,7 +452,7 @@ ALV-CMD-037 checks REGEN for native targets under --advanced with :command-facts
 
 ** Generate an editable default ALV policy
 
-Run alv --generate-config alv.sexp to create a new UTF-8 policy without overwriting an existing file. With no filename or with - the template goes to standard output. The equivalent --output FILE form is supported. Use alv --advanced --config alv.sexp drawing.lsp after editing. Set :max-depth at the top level to adjust ALV-MET-003. The default is 4. Uncomment individual rule levels and project facts only as needed.
+Run alva --generate-config alv.sexp to create a new UTF-8 policy without overwriting an existing file. With no filename or with - the template goes to standard output. The equivalent --output FILE form is supported. Use alva --advanced --config alv.sexp drawing.lsp after editing. Set :max-depth at the top level to adjust ALV-MET-003. The default is 4. Uncomment individual rule levels and project facts only as needed.
 
 ** Check SOLID presentation with FILLMODE off
 
@@ -2446,11 +2467,11 @@ prepares the program tree under =dist/stage/programs/=. The root
 
 #+begin_src sh
 make install-programs RELEASE_LISPS="sbcl ccl" PREFIX="$PWD/build/local"
-ALV_LISP=ccl build/local/bin/alv --profile syntax-preview autolisp-validation/tests/phase1-a.lsp
+ALV_LISP=ccl build/local/bin/alva --profile syntax-preview autolisp-validation/tests/phase1-a.lsp
 make -C autolisp-validation test-installed INSTALL_LISPS="sbcl ccl" PREFIX="$PWD/build/local"
 #+end_src
 
-The installed launcher =bin/alv= looks up its images relative to the
+The installed launcher =bin/alva= looks up its images relative to the
 prefix. Set =ALV_LISP= to =sbcl= or =ccl= to select an installed image
 for ALV. Otherwise it uses =CLAUTOLISP_LISP=, then SBCL if available,
 then CCL. An explicit request for a missing image fails. The default
@@ -2474,7 +2495,7 @@ original finding and the reason for the waiver.
 #+end_src
 
 #+begin_src sh
-alv --config policy.sexp --format json negative-test.lsp
+alva --config policy.sexp --format json negative-test.lsp
 #+end_src
 
 Use =--exceptions FILE= for external approvals. A waiver does not

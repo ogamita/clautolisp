@@ -1,4 +1,4 @@
-# autolisp-validation / alv — plan
+# autolisp-validation / alva — plan
 
 Status: discovery and specification, revision 0.29. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence and runnable fixture/baseline work stay open. Phase 3 adds optional bounded analyses, architecture and performance checks, project benchmarks and integration checks. See the manual for coverage limits.
 
@@ -53,9 +53,9 @@ See [Phase 0 study](documentation/alv-phase-0-study.org) for design decisions, p
 
 See [initial implementation](documentation/alv-phase-1-implementation.org).
 
-- [x] Add initial portable ASDF library, reader adapter and development alv CLI.
+- [x] Add initial portable ASDF library, reader adapter and development alva CLI.
 - [x] Run phase 1 runtime tests on thalassa under SBCL 2.6.9 and CCL 1.12.1.
-- [x] Build standalone alv with SBCL and CCL and test relocated executables on thalassa.
+- [x] Build standalone alva with SBCL and CCL and test relocated executables on thalassa.
 - [x] Integrate ALV into stage-programs and install-programs and verify both installed Lisp images on thalassa.
 - [x] Initial reader acquisition, source spans, structural checks for a restricted syntax preview and Unix diagnostics.
 - [x] Map reader and structural diagnostics, operational errors and byte spans for the phase 1 input surface.

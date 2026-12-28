@@ -47,24 +47,24 @@ test-alv-ccl: ## Run the ALV Lisp tests under CCL with existing ASDF dependencie
 ALV_BIN := tools/alv/bin
 ALV_IMPL ?= sbcl
 EXE := $(if $(filter Windows_NT,$(OS)),.exe,)
-.PHONY: build build-programs build-alv-sbcl build-alv-ccl
+.PHONY: build build-programs build-alva-sbcl build-alva-ccl
 build: build-programs
-build-programs: build-alv-$(ALV_IMPL) ## Build alv with ALV_IMPL=sbcl (default) or ccl
-	cp "$(ALV_BIN)/alv-$(ALV_IMPL)$(EXE)" "$(ALV_BIN)/alv$(EXE).tmp"
-	mv -f "$(ALV_BIN)/alv$(EXE).tmp" "$(ALV_BIN)/alv$(EXE)"
+build-programs: build-alva-$(ALV_IMPL) ## Build alva with ALV_IMPL=sbcl (default) or ccl
+	cp "$(ALV_BIN)/alva-$(ALV_IMPL)$(EXE)" "$(ALV_BIN)/alva$(EXE).tmp"
+	mv -f "$(ALV_BIN)/alva$(EXE).tmp" "$(ALV_BIN)/alva$(EXE)"
 
-build-alv-sbcl: ## Build the standalone SBCL image
+build-alva-sbcl: ## Build the standalone SBCL image
 	"$(SBCL)" --noinform --no-userinit --non-interactive --load tools/alv/generate-alv.lisp
 
-build-alv-ccl: ## Build the standalone CCL image
+build-alva-ccl: ## Build the standalone CCL image
 	"$(CCL)" --no-init --quiet --batch --load tools/alv/generate-alv.lisp
 
 .PHONY: test-standalone-sbcl test-standalone-ccl test-standalone
 test-standalone: test-standalone-sbcl test-standalone-ccl
-test-standalone-sbcl: build-alv-sbcl
-	$(PYTHON) tests/test-standalone.py "$(ALV_BIN)/alv-sbcl$(EXE)"
-test-standalone-ccl: build-alv-ccl
-	$(PYTHON) tests/test-standalone.py "$(ALV_BIN)/alv-ccl$(EXE)"
+test-standalone-sbcl: build-alva-sbcl
+	$(PYTHON) tests/test-standalone.py "$(ALV_BIN)/alva-sbcl$(EXE)"
+test-standalone-ccl: build-alva-ccl
+	$(PYTHON) tests/test-standalone.py "$(ALV_BIN)/alva-ccl$(EXE)"
 
 # The repository stage supplies an empty PREFIX and an absolute DESTDIR.
 PREFIX ?= /opt/local
@@ -75,42 +75,42 @@ BIN_INSTALL_DIR := $(DESTDIR)$(PREFIX)/bin
 .PHONY: install-programs uninstall
 install-programs: ## Copy the selected prebuilt images into the program tree
 	install -d "$(DESTDIR)$(PREFIX)/share/bash-completion/completions" "$(DESTDIR)$(PREFIX)/share/emacs/site-lisp" "$(DESTDIR)$(PREFIX)/share/man/man1"
-	install -m 644 integrations/alv.bash "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/alv"
+	install -m 644 integrations/alva.bash "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/alva"
 	install -m 644 integrations/alv-compile.el "$(DESTDIR)$(PREFIX)/share/emacs/site-lisp/"
-	install -m 644 documentation/alv.1.man "$(DESTDIR)$(PREFIX)/share/man/man1/alv.1"
+	install -m 644 documentation/alva.1.man "$(DESTDIR)$(PREFIX)/share/man/man1/alva.1"
 	install -d "$(BIN_INSTALL_DIR)"
 	@set -e; for impl in $(INSTALL_LISPS); do \
-	  install -m 0755 "$(ALV_BIN)/alv-$$impl$(EXE)" "$(BIN_INSTALL_DIR)/"; \
+	  install -m 0755 "$(ALV_BIN)/alva-$$impl$(EXE)" "$(BIN_INSTALL_DIR)/"; \
 	done
 ifneq ($(filter $(DEFAULT_LISP),$(INSTALL_LISPS)),)
 ifeq ($(EXE),)
-	ln -sfn "alv-$(DEFAULT_LISP)" "$(BIN_INSTALL_DIR)/alv"
+	ln -sfn "alva-$(DEFAULT_LISP)" "$(BIN_INSTALL_DIR)/alva"
 else
-	install -m 0755 "$(ALV_BIN)/alv-$(DEFAULT_LISP)$(EXE)" "$(BIN_INSTALL_DIR)/alv$(EXE)"
+	install -m 0755 "$(ALV_BIN)/alva-$(DEFAULT_LISP)$(EXE)" "$(BIN_INSTALL_DIR)/alva$(EXE)"
 endif
 endif
 
 uninstall:
 	@if test -f "$(INFO_INSTALL)/alv-user-manual.info"; then install-info --delete --info-dir="$(INFO_INSTALL)" "$(INFO_INSTALL)/alv-user-manual.info"; fi
 	rm -f "$(INFO_INSTALL)/alv-user-manual.info" "$(INFO_INSTALL)/alv-specifications.info"
-	rm -f "$(DESTDIR)$(PREFIX)/share/man/man1/alv.1" "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/alv" "$(DESTDIR)$(PREFIX)/share/emacs/site-lisp/alv-compile.el"
+	rm -f "$(DESTDIR)$(PREFIX)/share/man/man1/alva.1" "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/alva" "$(DESTDIR)$(PREFIX)/share/emacs/site-lisp/alv-compile.el"
 	@for src in documentation/*.org; do rm -f "$(DOC_INSTALL)/$$(basename "$$src")"; done
 	rm -f "$(DOC_INSTALL)/alv-user-manual.pdf" "$(DOC_INSTALL)/alv-specifications.pdf"
-	rm -f "$(BIN_INSTALL_DIR)/alv" "$(BIN_INSTALL_DIR)/alv.cmd" "$(BIN_INSTALL_DIR)/alv.exe" \
-	  "$(BIN_INSTALL_DIR)/alv-sbcl$(EXE)" "$(BIN_INSTALL_DIR)/alv-ccl$(EXE)"
-	rm -f "$(DESTDIR)$(PREFIX)"/libexec/clautolisp/binaries/*/*/alv-sbcl$(EXE) \
-	  "$(DESTDIR)$(PREFIX)"/libexec/clautolisp/binaries/*/*/alv-ccl$(EXE)
+	rm -f "$(BIN_INSTALL_DIR)/alva" "$(BIN_INSTALL_DIR)/alva.cmd" "$(BIN_INSTALL_DIR)/alva.exe" \
+	  "$(BIN_INSTALL_DIR)/alva-sbcl$(EXE)" "$(BIN_INSTALL_DIR)/alva-ccl$(EXE)"
+	rm -f "$(DESTDIR)$(PREFIX)"/libexec/clautolisp/binaries/*/*/alva-sbcl$(EXE) \
+	  "$(DESTDIR)$(PREFIX)"/libexec/clautolisp/binaries/*/*/alva-ccl$(EXE)
 
 .PHONY: test-installed
 test-installed: ## Test the installed launcher with each requested Lisp
 	@set -e; for impl in $(INSTALL_LISPS); do \
-	  echo "Testing installed alv with $$impl"; \
-	  ALV_LISP=$$impl $(PYTHON) tests/test-standalone.py --installed "$(BIN_INSTALL_DIR)/alv"; \
+	  echo "Testing installed alva with $$impl"; \
+	  ALV_LISP=$$impl $(PYTHON) tests/test-standalone.py --installed "$(BIN_INSTALL_DIR)/alva"; \
 	done
 
 .PHONY: benchmark
-benchmark: build-alv-$(ALV_IMPL) ## Score the annotated projects with a fresh image
-	$(PYTHON) scripts/benchmark.py "$(ALV_BIN)/alv-$(ALV_IMPL)$(EXE)"
+benchmark: build-alva-$(ALV_IMPL) ## Score the annotated projects with a fresh image
+	$(PYTHON) scripts/benchmark.py "$(ALV_BIN)/alva-$(ALV_IMPL)$(EXE)"
 
 EMACS ?= $(shell sh ../scripts/resolve-emacs.sh)
 MAKEINFO ?= makeinfo
@@ -132,7 +132,7 @@ $(DOC_BUILD)/%.info: $(DOC_BUILD)/%.tex
 install-documentation:
 	install -d "$(DOC_INSTALL)" "$(INFO_INSTALL)" "$(DESTDIR)$(PREFIX)/share/man/man1"
 	install -m 644 documentation/*.org "$(DOC_INSTALL)/"
-	install -m 644 documentation/alv.1.man "$(DESTDIR)$(PREFIX)/share/man/man1/alv.1"
+	install -m 644 documentation/alva.1.man "$(DESTDIR)$(PREFIX)/share/man/man1/alva.1"
 	@set -e; for name in $(DOC_NAMES); do \
 	  install -m 644 "$(DOC_BUILD)/$$name.pdf" "$(DOC_INSTALL)/"; \
 	  install -m 644 "$(DOC_BUILD)/$$name.info" "$(INFO_INSTALL)/"; \
@@ -141,11 +141,11 @@ install-documentation:
 clean-pdf:
 	rm -rf "$(DOC_BUILD)"
 integration-check:
-	bash -n integrations/alv.bash
-	bash -c '. integrations/alv.bash; COMP_WORDS=(alv --format sar); COMP_CWORD=2; _alv_complete; test "$${COMPREPLY[0]}" = sarif'
+	bash -n integrations/alva.bash
+	bash -c '. integrations/alva.bash; complete -p alva >/dev/null || exit 1; COMP_WORDS=(alva --format sar); COMP_CWORD=2; _alv_complete; test "$${COMPREPLY[0]}" = sarif'
 ci-sbcl: test-alv-sbcl test-standalone-sbcl integration-check
-	$(PYTHON) scripts/check-interface.py "$(ALV_BIN)/alv-sbcl$(EXE)"
-	$(PYTHON) scripts/benchmark.py "$(ALV_BIN)/alv-sbcl$(EXE)" --runs 1
+	$(PYTHON) scripts/check-interface.py "$(ALV_BIN)/alva-sbcl$(EXE)"
+	$(PYTHON) scripts/benchmark.py "$(ALV_BIN)/alva-sbcl$(EXE)" --runs 1
 ci-ccl: test-alv-ccl test-standalone-ccl integration-check
-	$(PYTHON) scripts/check-interface.py "$(ALV_BIN)/alv-ccl$(EXE)"
-	$(PYTHON) scripts/benchmark.py "$(ALV_BIN)/alv-ccl$(EXE)" --runs 1
+	$(PYTHON) scripts/check-interface.py "$(ALV_BIN)/alva-ccl$(EXE)"
+	$(PYTHON) scripts/benchmark.py "$(ALV_BIN)/alva-ccl$(EXE)" --runs 1

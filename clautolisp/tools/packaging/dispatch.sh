@@ -8,7 +8,7 @@
 # relocatable (no absolute paths baked in).
 #
 # Lisp implementation selection (downcased): the per-program override
-# (ALFE_LISP for alfe, ALV_LISP for alv), else CLAUTOLISP_LISP, else sbcl.
+# (ALFE_LISP for alfe, ALV_LISP for alva), else CLAUTOLISP_LISP, else sbcl.
 set -eu
 
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -25,9 +25,9 @@ ext=""
 lisp=${CLAUTOLISP_LISP:-}
 case "$prog" in
   alfe) lisp=${ALFE_LISP:-$lisp} ;;
-  alv)
+  alva)
     lisp=${ALV_LISP:-$lisp}
-    if [ -z "$lisp" ] && [ ! -x "$images/alv-sbcl$ext" ] && [ -x "$images/alv-ccl$ext" ]; then
+    if [ -z "$lisp" ] && [ ! -x "$images/alva-sbcl$ext" ] && [ -x "$images/alva-ccl$ext" ]; then
       lisp=ccl
     fi ;;
 esac

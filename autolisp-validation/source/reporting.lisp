@@ -11,7 +11,7 @@
 (defun diagnostic-path (finding)
   (or (and (finding-span finding)
            (clautolisp.autolisp-reader:source-span-source-name (finding-span finding)))
-      (finding-path finding) "alv"))
+      (finding-path finding) "alva"))
 
 (defun diagnostic-key (finding)
   (let ((span (finding-span finding)))

@@ -18,7 +18,7 @@ v() {   # <program-name> <version.lisp>
 
 {
     v clautolisp    clautolisp/tools/clautolisp/source/version.lisp
-    v alv           autolisp-validation/tools/alv/source/version.lisp
+    v alva          autolisp-validation/tools/alv/source/version.lisp
     v alfe          autolisp-front-end/tools/alfe/source/version.lisp
     v read-autolisp clautolisp/autolisp-reader/tools/read-autolisp/source/version.lisp
 } | sed 's/, $//'

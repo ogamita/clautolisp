@@ -14,7 +14,7 @@ The =:migration= policy describes Cador 2.6.218 on macOS with dialect clautolisp
 
 * Report conditional command alternatives
 
-Use =alv --profile refactoring --config project.sexp drawing.lsp= for ALV-CMD-015. The architecture profile also runs advanced checks. Warnings include conditional advice in Unix and JUnit and structured suggestions in JSON, S-expressions and SARIF. No source is modified. Unverified command traces leave coverage incomplete (exit 2).
+Use =alva --profile refactoring --config project.sexp drawing.lsp= for ALV-CMD-015. The architecture profile also runs advanced checks. Warnings include conditional advice in Unix and JUnit and structured suggestions in JSON, S-expressions and SARIF. No source is modified. Unverified command traces leave coverage incomplete (exit 2).
 
 ** Check BricsCAD V26 ORTHO against SETVAR
 
@@ -132,7 +132,7 @@ For both initial states the command and API transitions matched.
 
 ** Recommend international command names
 
-Use =alv --profile portability drawing.lsp= for ALV-CMD-001. A call such as =(command "LIGNE")= gets the advice =(command "_LINE")=. Refactoring and architecture also include this warning. Select a vendor dialect to resolve conflicting French names. No migration contract is needed for this check.
+Use =alva --profile portability drawing.lsp= for ALV-CMD-001. A call such as =(command "LIGNE")= gets the advice =(command "_LINE")=. Refactoring and architecture also include this warning. Select a vendor dialect to resolve conflicting French names. No migration contract is needed for this check.
 
 The portability check uses the French product dictionaries embedded
 from clautolisp/cador/data/getcname at image build time. The measurements
@@ -155,7 +155,7 @@ The policy field =:option-locale "fr_FR"= sets the language of command options. 
 
 ** Recommend international command options
 
-ALV-CMD-002 runs with portability, refactoring and architecture. For example, =alv --profile portability --dialect autocad-2022 drawing.lsp= recommends "_EXTENTS" for "ET" in =(command "_ZOOM" "ET")=. A command name and an option have separate locations and waivers. French is the default option locale.
+ALV-CMD-002 runs with portability, refactoring and architecture. For example, =alva --profile portability --dialect autocad-2022 drawing.lsp= recommends "_EXTENTS" for "ET" in =(command "_ZOOM" "ET")=. A command name and an option have separate locations and waivers. French is the default option locale.
 
 ** Track later option prompts
 

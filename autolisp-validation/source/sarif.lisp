@@ -31,7 +31,7 @@
 
 (defun write-sarif (analysis profile stream)
   (write-json (list :version "2.1.0"
-                    :runs (list (list :tool '(:driver (:name "alv"))
+                    :runs (list (list :tool '(:driver (:name "alva"))
                                       :column-kind "unicodeCodePoints"
                                       :properties (list :exit (exit-status analysis :profile profile)
                                                         :gaps (coverage-reasons analysis))

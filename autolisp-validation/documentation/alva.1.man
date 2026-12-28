@@ -1,17 +1,17 @@
-.TH ALV 1 "2026-12-28" "clautolisp" "User Commands"
+.TH ALVA 1 "2026-12-28" "clautolisp" "User Commands"
 .SH NAME
-alv \- validate AutoLISP files and projects without executing source
+alva \- validate AutoLISP files and projects without executing source
 .SH SYNOPSIS
-.B alv
+.B alva
 .RI [ options ]
 .RB [ \-\- ]
 .I file.lsp ...
 .br
-.B alv
+.B alva
 .RI [ options ]
 .I project
 .br
-.B alv --generate-config
+.B alva --generate-config
 .RI [ file ]
 .SH DESCRIPTION
 Read sources in argument order, or expand a single PRJ, PRV or ALPM v1
@@ -21,6 +21,7 @@ can leave coverage incomplete. The default dialect is strict.
 .TP
 .BI "\-\-profile " NAME
 Use correctness (default), assurance, security, portability, refactoring, architecture, syntax-preview or calls-preview.
+Only the last profile is used. Run once per profile with separate output files to check a group.
 The previews do not require complete call coverage.
 .TP
 .BI "\-\-dialect " NAME
@@ -74,9 +75,9 @@ Display usage.
 Print the executable version.
 .SH EXAMPLES
 .nf
-alv --profile syntax-preview first.lsp second.lsp
-alv --advanced --junit tests.xml app.prv
-alv --infer-dependencies --format json job.alpm
+alva --profile syntax-preview first.lsp second.lsp
+alva --advanced --junit tests.xml app.prv
+alva --infer-dependencies --format json job.alpm
 .fi
 .SH COMMAND MIGRATION
 .PP
@@ -84,7 +85,7 @@ The generated command alternatives catalogue lists ordered argument patterns for
 .PP
 The :migration policy describes Cador 2.6.218 on macOS with dialect clautolisp. Only explicit ORTHO, SNAP, GRID and LIMITS switches and single live POINT erasure have contracts. Missing assumptions, observed results and other targets prevent suggestions. See alv-command-migration.org for probe evidence and policy syntax.
 .PP
-Use alv --profile refactoring --config project.sexp drawing.lsp for ALV-CMD-015. The architecture profile also runs advanced checks. Warnings include conditional advice in Unix and JUnit and structured suggestions in JSON, S-expressions and SARIF. No source is modified. Unverified command traces leave coverage incomplete (exit 2).
+Use alva --profile refactoring --config project.sexp drawing.lsp for ALV-CMD-015. The architecture profile also runs advanced checks. Warnings include conditional advice in Unix and JUnit and structured suggestions in JSON, S-expressions and SARIF. No source is modified. Unverified command traces leave coverage incomplete (exit 2).
 .PP
 For ALV-CMD-015 select bricscad-v26 with :host "bricscad" :version "26.2.7" :platform "macos" in the migration policy. ORTHO accepts explicit _ON and _OFF, including two adjacent COMMAND calls. Both ORTHO and SETVAR clear the polar tracking bit when enabling orthogonal mode.
 .PP
@@ -104,11 +105,11 @@ For the en_US build select bricscad-v27 and :host "bricscad" :version "27.1.07" 
 .PP
 Select autocad-2022 with :host "accoreconsole" :version "S.203.0.0" :platform "windows" for ALV-CMD-015. The four mode switches and single POINT erasure use the same assumptions as BricsCAD V26, including no preselection. This evidence covers Core Console only.
 .PP
-Use alv --profile portability drawing.lsp for ALV-CMD-001. A call such as (command "LIGNE") gets the advice (command "_LINE"). Refactoring and architecture also include this warning. Select a vendor dialect to resolve conflicting French names. No migration contract is needed for this check.
+Use alva --profile portability drawing.lsp for ALV-CMD-001. A call such as (command "LIGNE") gets the advice (command "_LINE"). Refactoring and architecture also include this warning. Select a vendor dialect to resolve conflicting French names. No migration contract is needed for this check.
 .PP
 The policy field :option-locale "fr_FR" sets the language of command options. ALV embeds Cador option-keywords.sexp with the executable. The dialect determines product and version. Only measured prompt labels supply abbreviated spellings. Unavailable locales are configuration errors.
 .PP
-ALV-CMD-002 runs with portability, refactoring and architecture. For example, alv --profile portability --dialect autocad-2022 drawing.lsp recommends "_EXTENTS" for "ET" in (command "_ZOOM" "ET"). A command name and an option have separate locations and waivers. French is the default option locale.
+ALV-CMD-002 runs with portability, refactoring and architecture. For example, alva --profile portability --dialect autocad-2022 drawing.lsp recommends "_EXTENTS" for "ET" in (command "_ZOOM" "ET"). A command name and an option have separate locations and waivers. French is the default option locale.
 .PP
 ALV-CMD-002 follows supported point, selection, layer, text justification, offset and undo prompts. It also checks an international command name followed immediately by its answers in another top-level COMMAND call. Unknown inputs stop the trace. Layer names, text and values outside option positions receive no replacement.
 .PP
@@ -188,7 +189,7 @@ ALV-CMD-036 checks REGENAUTO for autocad-2026 targets under portability with :co
 .PP
 ALV-CMD-037 checks REGEN for native targets under --advanced with :command-facts (:viewport-count "multiple" :regeneration-scope "all"). REGEN updates the active viewport. Use REGENALL for every viewport.
 .PP
-Run alv --generate-config alv.sexp to create a new UTF-8 policy without overwriting an existing file. With no filename or with - the template goes to standard output. The equivalent --output FILE form is supported. Use alv --advanced --config alv.sexp drawing.lsp after editing. Set :max-depth at the top level to adjust ALV-MET-003. The default is 4. Uncomment individual rule levels and project facts only as needed.
+Run alva --generate-config alv.sexp to create a new UTF-8 policy without overwriting an existing file. With no filename or with - the template goes to standard output. The equivalent --output FILE form is supported. Use alva --advanced --config alv.sexp drawing.lsp after editing. Set :max-depth at the top level to adjust ALV-MET-003. The default is 4. Uncomment individual rule levels and project facts only as needed.
 .PP
 ALV-CMD-038 checks completed literal SOLID traces against :command-facts (:fillmode 0 :solid-display "filled") on native CAD targets. A SETVAR assignment updates FILLMODE. Choose "geometry" when a filled display is not required.
 .PP

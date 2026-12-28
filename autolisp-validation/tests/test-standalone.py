@@ -10,13 +10,13 @@ import tempfile
 
 
 def test_program(source, *, installed=False):
-    with tempfile.TemporaryDirectory(prefix="alv test ") as directory:
+    with tempfile.TemporaryDirectory(prefix="alva test ") as directory:
         root = Path(directory)
         env = dict(os.environ, HOME=directory)
         if installed:
             program = source.absolute()
             if program.is_symlink():
-                program = program.with_name("alv-" + env["ALV_LISP"])
+                program = program.with_name("alva-" + env["ALV_LISP"])
             # A per-program selection must override the shared setting.
             env["CLAUTOLISP_LISP"] = "unavailable"
         else:
@@ -114,11 +114,14 @@ def test_program(source, *, installed=False):
         policy.write_text(f'(alv-policy :schema 1 :baseline ({fp}) :waivers (("W" {fp} "reviewed")))')
         (root / "child.sexp").write_text('(alv-policy :schema 1 :extends "policy.sexp")')
         check([*calls, "--config", "child.sexp", "--format", "sarif", "--output", "a.sarif", "a&b.lsp"], 1)
-        results = json.loads((root / "a.sarif").read_text())["runs"][0]["results"]
+        run = json.loads((root / "a.sarif").read_text())["runs"][0]
+        assert run["tool"]["driver"]["name"] == "alva"
+        results = run["results"]
         assert results[0]["baselineState"] == "unchanged" and results[0]["suppressions"]
         assert results[1]["baselineState"] == "new" and "suppressions" not in results[1]
         assert results[0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] == "a%26b.lsp"
         suite = ET.parse(xml).getroot()
+        assert suite.find("testsuite").get("name") == "alva"
         assert suite.get("failures") == "1"
         assert suite.find(".//failure").text.count("a&b.lsp") == 2
         check([*calls, "--format", "sexp", "--output", "report.sexp", "a&b.lsp"], 1)
@@ -381,7 +384,7 @@ def test_program(source, *, installed=False):
         cad.write_text("\n".join(examples), encoding="utf-8")
         # Exercise process shutdown after a large report. Rosetta could
         # abort a translated CCL process even after all findings were written.
-        repetitions = 3 if sys.platform == "darwin" and program.name == "alv-ccl" else 1
+        repetitions = 3 if sys.platform == "darwin" and program.name == "alva-ccl" else 1
         for _ in range(repetitions):
             check([*portable, "--dialect", "bricscad-v27", "--encoding", "utf-8",
                    "--format", "json", "--output", report.name, cad.name], 0)
@@ -467,8 +470,8 @@ def test_program(source, *, installed=False):
         check(["--config", policy.name, "math.lsp"], 2, "require --advanced")
         policy.write_text('(alv-policy :schema 1 :checks (("PROJECT-X" :error (:call "/") "review")))')
         check(["--advanced", "--config", policy.name, "math.lsp"], 1, "PROJECT-X")
-        check(["--version"], 0, output="alv 2.6.")
-        check(["--help"], 0, output="Usage: alv")
+        check(["--version"], 0, output="alva 2.6.")
+        check(["--help"], 0, output="Usage: alva")
         check([], 2, "No input files")
         check(["--unknown"], 2, "Unknown option")
         check(["entrée test.lsp"], 0, "phase 2 correctness, 26 selected rules")

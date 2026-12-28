@@ -1,16 +1,16 @@
-#+title: autolisp-validation (alv)
+#+title: autolisp-validation (alva)
 #+language: en
 
 * Purpose
 
-=alv= is an experimental standalone static validator for AutoLISP and Visual
+=alva= is an experimental standalone static validator for AutoLISP and Visual
 LISP programs. It complements =read-autolisp= (reader), =clautolisp=
 (execution), =alfe= (engine frontend), and =autolisp-test= (conformance).
 It reports source-located errors, warnings and other diagnostics according
 to a selected target dialect and project-specific policy.
 
 Build the validator from this directory with =make build-programs=.
-Run =tools/alv/bin/alv --profile syntax-preview tests/phase1-a.lsp=.
+Run =tools/alv/bin/alva --profile syntax-preview tests/phase1-a.lsp=.
 See the [[file:documentation/alv-user-manual.org][user manual]] for the CCL build and exit statuses.
 
 * Documents
@@ -32,7 +32,7 @@ See the [[file:documentation/alv-user-manual.org][user manual]] for the CCL buil
 - [[file:documentation/alv-cad-rule-families.org][CAD operator and command contracts]]
 - [[file:documentation/alv-test-inventory.org][Cross-cutting acceptance test inventory]]
 - [[file:documentation/alv-user-manual.org][User manual]]
-- [[file:documentation/alv.1.man][Manual page]]
+- [[file:documentation/alva.1.man][Manual page]]
 
 * Organisation
 

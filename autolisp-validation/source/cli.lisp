@@ -1,10 +1,10 @@
 (in-package #:clautolisp.alv)
 
 (defun usage (stream)
-  (format stream "Usage: alv [OPTIONS] [--] FILE ...~%~
-                  alv --generate-config [FILE]   Write a new policy or print it to stdout (also --output FILE).~%~
+  (format stream "Usage: alva [OPTIONS] [--] FILE ...~%~
+                  alva --generate-config [FILE]   Write a new policy or print it to stdout (also --output FILE).~%~
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
-                  --profile correctness|assurance|security|portability|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
+                  --profile correctness|assurance|security|portability|refactoring|architecture|syntax-preview|calls-preview   (one profile per run, default correctness)~%~
                   ALV-CMD-025 checks SAVE with :edition and :save-intent in the portability profile.~%~
                   ALV-CMD-022 checks AutoCAD 2026 INSERT under portability with :insert-interface in :command-facts.~%~
                   ALV-CMD-003 checks native versus redefined dispatch using :command-identity-contract with :name, :locale and :commands in --config.~%~
@@ -54,7 +54,7 @@
                     (setf generate t))
                    ((and generate (equal argument "-")) (push argument paths))
                    ((and options-p (equal argument "--version"))
-                    (format t "alv ~A~%" *version*) (return-from main 0))
+                    (format t "alva ~A~%" *version*) (return-from main 0))
                    ((and options-p (member argument '("-h" "--help") :test #'string=))
                     (usage *standard-output*) (return-from main 0))
                    ((and options-p (string= argument "--")) (setf options-p nil))
@@ -143,12 +143,12 @@
           (when junit (emit-report analysis profile "junit" junit))
           (if (not (search "-preview" profile))
               (if (= 2 (exit-status analysis))
-                  (format *error-output* "alv: error: required correctness coverage incomplete: ~{~A~^, ~}~%"
+                  (format *error-output* "alva: error: required correctness coverage incomplete: ~{~A~^, ~}~%"
                           (mapcar #'printable (coverage-reasons analysis)))
-                  (format *error-output* "alv: phase ~D ~A, ~D selected rules~%" (if advanced 3 2) profile
+                  (format *error-output* "alva: phase ~D ~A, ~D selected rules~%" (if advanced 3 2) profile
                           (length (selected-rules analysis profile))))
-              (format *error-output* "alv: note: ~A only; full correctness not evaluated~%" profile))
+              (format *error-output* "alva: note: ~A only; full correctness not evaluated~%" profile))
           (exit-status analysis :profile profile)))
     (error (condition)
-      (format *error-output* "alv: error: ~A~%" (printable (princ-to-string condition)))
+      (format *error-output* "alva: error: ~A~%" (printable (princ-to-string condition)))
       2)))

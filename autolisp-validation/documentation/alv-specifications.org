@@ -1,4 +1,4 @@
-#+title: AutoLISP Validation (alv) — Preliminary Specifications
+#+title: AutoLISP Validation (alva) — Preliminary Specifications
 #+language: en
 #+texinfo_filename: alv-specifications.info
 #+options: toc:t num:t ^:nil
@@ -13,7 +13,8 @@ including future work. The current CLI accepts one project descriptor
 or ordered loose sources. Use --dialect NAME and --encoding NAME to
 override defaults. The default --profile correctness requires complete
 analysis within the selected scope. The syntax-preview and calls-preview
-profiles are partial. The --advanced option extends correctness only.
+profiles are partial. Each run uses a single profile. The last --profile overrides the policy.
+The --advanced option is incompatible with the preview profiles.
 The --infer-dependencies option implies --advanced. No descriptor,
 policy or analyzed AutoLISP expression is loaded as host code.
 
@@ -24,7 +25,7 @@ returns 0 for a completed run without errors, 1 for syntax errors and 2
 for operational failures or incomplete required coverage.
 
 The repository stages only the requested =RELEASE_LISPS= images beneath
-=libexec/clautolisp/binaries/<os>/<arch>/=. The installed =bin/alv=
+=libexec/clautolisp/binaries/<os>/<arch>/=. The installed =bin/alva=
 launcher resolves the prefix at runtime. =ALV_LISP= takes precedence over
 =CLAUTOLISP_LISP=. Explicit selections must resolve to an installed image.
 
@@ -151,7 +152,7 @@ Run make benchmark ALV_IMPL=sbcl or ALV_IMPL=ccl. The harness compares rule, pro
 
 ** Build and install ALV integrations
 
-Use alv --version to identify the installed program. The program stage includes Bash completion, the Emacs command M-x alv-compile and the manual page. Load alv-compile.el from share/emacs/site-lisp and use next-error to visit findings. The documentation stage renders PDF and Info with Emacs and XeLaTeX. Run make ci-sbcl or make ci-ccl in autolisp-validation for the common validation lanes.
+Use alva --version to identify the installed program. The program stage includes Bash completion, the Emacs command M-x alv-compile and the manual page. Load alv-compile.el from share/emacs/site-lisp and use next-error to visit findings. The documentation stage renders PDF and Info with Emacs and XeLaTeX. Run make ci-sbcl or make ci-ccl in autolisp-validation for the common validation lanes.
 
 ** Verify the published command interface
 
@@ -194,7 +195,7 @@ The =:migration= policy describes Cador 2.6.218 on macOS with dialect clautolisp
 
 ** Report conditional command alternatives
 
-Use =alv --profile refactoring --config project.sexp drawing.lsp= for ALV-CMD-015. The architecture profile also runs advanced checks. Warnings include conditional advice in Unix and JUnit and structured suggestions in JSON, S-expressions and SARIF. No source is modified. Unverified command traces leave coverage incomplete (exit 2).
+Use =alva --profile refactoring --config project.sexp drawing.lsp= for ALV-CMD-015. The architecture profile also runs advanced checks. Warnings include conditional advice in Unix and JUnit and structured suggestions in JSON, S-expressions and SARIF. No source is modified. Unverified command traces leave coverage incomplete (exit 2).
 
 ** Check BricsCAD V26 ORTHO against SETVAR
 
@@ -234,7 +235,7 @@ Select =autocad-2022= with =:host "accoreconsole" :version "S.203.0.0" :platform
 
 ** Recommend international command names
 
-Use =alv --profile portability drawing.lsp= for ALV-CMD-001. A call such as =(command "LIGNE")= gets the advice =(command "_LINE")=. Refactoring and architecture also include this warning. Select a vendor dialect to resolve conflicting French names. No migration contract is needed for this check.
+Use =alva --profile portability drawing.lsp= for ALV-CMD-001. A call such as =(command "LIGNE")= gets the advice =(command "_LINE")=. Refactoring and architecture also include this warning. Select a vendor dialect to resolve conflicting French names. No migration contract is needed for this check.
 
 ** Select command option dictionaries
 
@@ -242,7 +243,7 @@ The policy field =:option-locale "fr_FR"= sets the language of command options. 
 
 ** Recommend international command options
 
-ALV-CMD-002 runs with portability, refactoring and architecture. For example, =alv --profile portability --dialect autocad-2022 drawing.lsp= recommends "_EXTENTS" for "ET" in =(command "_ZOOM" "ET")=. A command name and an option have separate locations and waivers. French is the default option locale.
+ALV-CMD-002 runs with portability, refactoring and architecture. For example, =alva --profile portability --dialect autocad-2022 drawing.lsp= recommends "_EXTENTS" for "ET" in =(command "_ZOOM" "ET")=. A command name and an option have separate locations and waivers. French is the default option locale.
 
 ** Track later option prompts
 
@@ -402,7 +403,7 @@ ALV-CMD-037 checks REGEN for native targets under --advanced with :command-facts
 
 ** Generate an editable default ALV policy
 
-Run alv --generate-config alv.sexp to create a new UTF-8 policy without overwriting an existing file. With no filename or with - the template goes to standard output. The equivalent --output FILE form is supported. Use alv --advanced --config alv.sexp drawing.lsp after editing. Set :max-depth at the top level to adjust ALV-MET-003. The default is 4. Uncomment individual rule levels and project facts only as needed.
+Run alva --generate-config alv.sexp to create a new UTF-8 policy without overwriting an existing file. With no filename or with - the template goes to standard output. The equivalent --output FILE form is supported. Use alva --advanced --config alv.sexp drawing.lsp after editing. Set :max-depth at the top level to adjust ALV-MET-003. The default is 4. Uncomment individual rule levels and project facts only as needed.
 
 ** Check SOLID presentation with FILLMODE off
 
@@ -2694,7 +2695,7 @@ case folding, dynamic scope, file order, namespace, encoding, malformed
 source recovery, dialect matrix and recursive/higher-order cases.
 Golden text and machine-readable reports test deterministic ordering;
 unit tests test facts independently of rendering. Vendor probe results
-can validate assumptions but are never run on normal alv inputs.
+can validate assumptions but are never run on normal alva inputs.
 Run both SBCL and CCL. Record real-project precision and cost before
 promoting speculative rules into default profiles.
 

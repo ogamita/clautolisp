@@ -3,10 +3,10 @@
 
 ;;;###autoload
 (defun alv-compile (file)
-  "Check FILE with alv and navigate diagnostics with next-error."
+  "Check FILE with alva and navigate diagnostics with next-error."
   (interactive (list (read-file-name "Validate source or project: "
                                     nil buffer-file-name t)))
-  (compile (concat "alv --advanced -- " (shell-quote-argument (expand-file-name file)))))
+  (compile (concat "alva --advanced -- " (shell-quote-argument (expand-file-name file)))))
 
 (provide 'alv-compile)
 ;;; alv-compile.el ends here

@@ -140,7 +140,7 @@
                  (write-line "</testcase>" out))))))
     (let ((counts (format nil "tests=\"~D\" failures=\"~D\" errors=\"~D\" skipped=\"~D\""
                           (length ids) failures errors skips)))
-      (format stream "<?xml version=\"1.0\" encoding=\"UTF-8\"?>~%<testsuites ~A>~%  <testsuite name=\"alv\" ~A>~%" counts counts)
+      (format stream "<?xml version=\"1.0\" encoding=\"UTF-8\"?>~%<testsuites ~A>~%  <testsuite name=\"alva\" ~A>~%" counts counts)
       (format stream "    <properties><property name=\"scope\" value=\"~A\"/><property name=\"registry\" value=\"~A\"/><property name=\"profile\" value=\"~A\"/></properties>~%"
               (if (analysis-advanced analysis) "phase-3" "phase-2") (registry-revision) (xml-text profile))
       (write-string body stream)

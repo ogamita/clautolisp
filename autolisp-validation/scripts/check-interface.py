@@ -17,10 +17,10 @@ parsed = set(re.findall(r'"(--[a-z-]+)"', cli))
 help_text = subprocess.check_output([binary, "--help"], text=True)
 version = subprocess.check_output([binary, "--version"], text=True).strip()
 stamp = (root / "tools/alv/source/version.lisp").read_text(encoding="utf-8")
-if version != "alv " + re.search(r'\*version\* "([0-9.]+)"', stamp)[1]:
+if version != "alva " + re.search(r'\*version\* "([0-9.]+)"', stamp)[1]:
     raise SystemExit("Executable version does not match source")
 tracks = {"--help": help_text}
-for name in ("alv-user-manual.org", "alv-specifications.org", "alv.1.man"):
+for name in ("alv-user-manual.org", "alv-specifications.org", "alva.1.man"):
     text = (root / "documentation" / name).read_text(encoding="utf-8")
     tracks[name] = text.replace(r"\-", "-").split("* Scope and terminology")[0]
 for name, text in tracks.items():

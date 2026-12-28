@@ -21,9 +21,9 @@ if /I "%_A%"=="ARM64" set "_A=arm64"
 set "_ROOT=%~dp0..\libexec\clautolisp\binaries\windows"
 set "_L=%CLAUTOLISP_LISP%"
 if /I "%~n0"=="alfe" if not "%ALFE_LISP%"=="" set "_L=%ALFE_LISP%"
-if /I "%~n0"=="alv" if not "%ALV_LISP%"=="" set "_L=%ALV_LISP%"
-if /I "%~n0"=="alv" if "%_L%"=="" if not exist "%_ROOT%\%_A%\alv-sbcl.exe" (
-  if exist "%_ROOT%\%_A%\alv-ccl.exe" set "_L=ccl"
+if /I "%~n0"=="alva" if not "%ALV_LISP%"=="" set "_L=%ALV_LISP%"
+if /I "%~n0"=="alva" if "%_L%"=="" if not exist "%_ROOT%\%_A%\alva-sbcl.exe" (
+  if exist "%_ROOT%\%_A%\alva-ccl.exe" set "_L=ccl"
 )
 if "%_L%"=="" set "_L=sbcl"
 

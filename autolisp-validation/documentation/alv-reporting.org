@@ -27,7 +27,7 @@ with project-relative paths where possible and normalize separators
 for machine interchange. Keep original byte span in structured formats.
 Related locations use note, and the same location grammar. A project
 diagnostic without a span uses path: level: message [rule-id];
-no fabricated line/column. Non-source failures use alv: error: message.
+no fabricated line/column. Non-source failures use alva: error: message.
 Windows drive colons are part of the path; parse the numeric
 line/column from the right of location prefix. Newline/control
 characters in paths and messages are escaped, never new diagnostic
@@ -49,8 +49,8 @@ or conflicting simultaneous JUnit selections. Do not mix XML with
 human messages or progress. Example:
 
 #+begin_example
-alv --profile correctness --junit junit.xml project.alpm
-alv --format junit --output junit.xml project.alpm
+alva --profile correctness --junit junit.xml project.alpm
+alva --format junit --output junit.xml project.alpm
 #+end_example
 
 JUnit is a de facto common interchange convention; use conservative
@@ -86,7 +86,7 @@ The stable tuple is unique even for same-named source files.
 #+begin_example
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites tests="3" failures="1" errors="0" skipped="1">
-  <testsuite name="alv" tests="3" failures="1" errors="0" skipped="1">
+  <testsuite name="alva" tests="3" failures="1" errors="0" skipped="1">
     <testcase classname="geometry.lsp@autocad-2026" name="ALV-TYPE-003">
       <failure type="ALV-TYPE-003" message="1 finding">geometry.lsp:22:5: error: Divisor can be zero on feasible path [ALV-TYPE-003]</failure>
     </testcase>
@@ -115,7 +115,7 @@ Example GitLab CI job (once ALV is available):
 validate-autolisp:
   script:
     - rm -f junit.xml
-    - alv --profile correctness --junit junit.xml project.alpm
+    - alva --profile correctness --junit junit.xml project.alpm
   artifacts:
     when: always
     reports:

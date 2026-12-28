@@ -13,4 +13,4 @@ _alv_complete() {
     esac
     COMPREPLY=( $(compgen -W "$choices" -- "$word") )
 }
-complete -o default -F _alv_complete alv
+complete -o default -F _alv_complete alva
