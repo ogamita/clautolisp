@@ -356,11 +356,11 @@ begins there."
 
 (defun %solids-along (host name profiles path closed solid surface)
   "Add what the functions SOLID and SURFACE make of each of PROFILES, %MAKE-SOLIDS; the PATH goes as DELOBJ says."
-  (let ((keep (%sysvar-value host "DELOBJ" 3)) (solids (some #'consp profiles)))
+  (let ((sheets (notany #'consp profiles)))
     (when (and (%make-solids host name profiles solid surface #'%why-not-along
                              ;; BricsCAD keeps an outline that goes around a closed polyline
                              (and closed (%command-bricscad-p) (not (eq :circle (entity-handle-kind path)))))
-               solids (integerp keep) (<= 2 (abs keep)))
+               (nth-value 1 (%curves-that-go host sheets name)))
       (%erase-entity-and-run host path))))
 
 (defun %extrude-by-path (host tokens profiles)

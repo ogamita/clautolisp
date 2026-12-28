@@ -627,10 +627,7 @@ and why not."
               ((some #'null profiles) (%command-notice host "LOFT: an object that is no curve"))
               (t (multiple-value-bind (data why) (%lofted-surface host profiles normals)
                    (cond ((null data) (%command-notice host "LOFT: ~A" (%why-no-loft why)))
-                         (t (unless (%input-ended-early-p)
-                              (clautolisp.autolisp-runtime:report-vendor-divergence
-                               "solid" "COMMAND" "the curves of the surface of LOFT" "they stay" "they go, unless DELOBJ is 0"))
-                            (when (and (%command-bricscad-p) (not (eql 0 (%sysvar-value host "DELOBJ" 3))))
+                         (t (when (%curves-that-go host t "LOFT")
                               (dolist (entity entities) (%erase-entity-and-run host entity)))
                             (%host-add-entity host data 'command))))))))
     *answers*))

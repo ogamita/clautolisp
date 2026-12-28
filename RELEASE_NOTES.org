@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.276 / alfe 2.6.276 /
-read-autolisp 2.6.276). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.277 / alfe 2.6.277 /
+read-autolisp 2.6.277). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2056,6 +2056,13 @@ measured on AutoCAD 2022 areas and volumes agree to 2 in 10000; as there, SURFOF
 corner. Near the corner of such an outline, and for a line that crosses a ruled side twice close together, clautolisp could take a
 wrong place on the side, which made volumes slightly wrong and let SLICE refuse such solids; this is corrected. Large solids with
 bent sides are read about three times faster.
+
+*2.6.277*: *PROJECTGEOMETRY and IMPRINT take splines, helices and bent sides.* PROJECTGEOMETRY draws lines, circles and splines on
+cylinders, balls, cones, tori, and the sides of splines and of LOFT, where a message said before that it is not done, or nothing was
+drawn. The curves are cut where AutoCAD and BricsCAD cut them: at the borders, at the tip of a cone, at the seam of a side with a
+closed spline as its outline, and in AutoCAD dialects at the poles of a ball. IMPRINT takes solids and surfaces whose sides are
+bent. In AutoCAD dialects, with SURFACEASSOCIATIVITY 0, DELOBJ now tells whether the curves of EXTRUDE, REVOLVE, SWEEP and LOFT to a
+surface go away; before, they always stayed. In BricsCAD dialects, DELOBJ 2 takes the path of a surface too.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

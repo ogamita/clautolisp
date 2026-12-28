@@ -1639,7 +1639,7 @@ or Circumscribed. AddBox, AddCylinder and the other methods refuse a size that i
 solid with nothing in it. SWEEP puts the outline on the path by its centroid on BricsCAD and by the mean of twenty points along it on
 AutoCAD, and the two turn it otherwise: the option Base point and an outline that is alike on all sides avoid that. POLYSOLID makes
 one solid on AutoCAD and one of each side on BricsCAD, which also asks for the height at the end. EXTRUDE, REVOLVE and SWEEP make
-surfaces of open curves: AutoCAD keeps the curves, BricsCAD erases them unless DELOBJ is 0, and makes nothing after MOde SOlid; the
+surfaces of open curves: AutoCAD keeps the curves while SURFACEASSOCIATIVITY is 1, BricsCAD erases them unless DELOBJ is 0, and makes nothing after MOde SOlid; the
 MOde is kept for the next commands on AutoCAD only. A curve drawn upside down in a plane parallel to the current one is extruded by a
 height up from it on AutoCAD, and along its own normal on BricsCAD; with a taper an open curve goes to the side that it bends to on
 AutoCAD, and always to its left on BricsCAD. RETURN for a size takes that of the last solid of any command on AutoCAD, and that
@@ -1651,6 +1651,7 @@ AutoCAD refuses open curves then, and BricsCAD makes the surface of LOFTNORMALS 
  :references '(("probe-solids.lsp" . "probes/sunset/probe-solids.lsp")
                ("probe-swept-surfaces.lsp" . "probes/sunset/probe-swept-surfaces.lsp")
                ("probe-extrude-which-way.lsp" . "probes/sunset/probe-extrude-which-way.lsp")
+               ("probe-delobj-2.lsp" . "probes/sunset/probe-delobj-2.lsp")
                ("probe-taper-of-open-curves.lsp" . "probes/sunset/probe-taper-of-open-curves.lsp")
                ("probe-lofted-surfaces.lsp" . "probes/sunset/probe-lofted-surfaces.lsp")
                ("probe-smooth-lofts.lsp" . "probes/sunset/probe-smooth-lofts.lsp")
@@ -1728,7 +1729,8 @@ thickness on AutoCAD, a flat one on BricsCAD, and only on AutoCAD one of a 3DFAC
 are commands of AutoCAD only. A pick of an edge or of a flat face of a solid is a point: a pair of an
 entity and a point finds none on AutoCAD, and only an edge as the first pick of FILLET or CHAMFER on
 BricsCAD, whose FILLET has no Loop and rounds the neighbours of a bow with it, and whose SOLIDEDIT turns faces
-around two points only."
+around two points only. A curve that PROJECTGEOMETRY
+draws through the pole of a ball is cut there on AutoCAD, and goes on on BricsCAD."
  :references
  '(("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-array-commands-2.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
    ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")
@@ -1865,7 +1867,8 @@ V27 it sets -1, and \"ByBlock\" -2. The AutoCAD dialects signal, the others take
  "Most real variables have the same limits on both products: a scale is above 0, a length is not negative. DIMLFAC and DONUTOD take 0,
 PSOLHEIGHT any number and TEXTSIZE no negative one on BricsCAD only; AutoCAD keeps a negative TEXTSIZE as a positive one and lets SKETCHINC be
 negative. LENSLENGTH is read-only on BricsCAD."
- :references '(("probe-real-variables.lsp" . "probes/sunset/probe-real-variables.lsp")
+ :references '(("probe-project-splines-2.lsp" . "probes/sunset/probe-project-splines-2.lsp")
+               ("probe-real-variables.lsp" . "probes/sunset/probe-real-variables.lsp")
                ("probe-real-variables-2.lsp" . "probes/sunset/probe-real-variables-2.lsp")))
 
 (register-dialect-warning
