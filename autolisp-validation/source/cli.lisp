@@ -10,6 +10,7 @@
                   ALV-CMD-001 checks localized command names against GETCNAME tables.~%~
                   ALV-CMD-015 requires a target-specific :migration contract in --config.~%~
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
+                  --advanced checks ALV-CMD-006 (Detect premature entity queries).~%~
                   --advanced checks ALV-CMD-005 (Check LINE completion in COMMAND-S).~%~
                   --advanced checks ALV-CMD-004 (Detect forbidden PAUSE tokens).~%~
                   --advanced   --infer-dependencies   --config FILE   --exceptions FILE~%~

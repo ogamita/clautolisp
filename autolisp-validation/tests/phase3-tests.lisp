@@ -340,4 +340,13 @@
                   "(command-s \"_LINE\" '(a b))" "(command-s \"_LINE\" p)"
                   "(command \"_LINE\" '(0 0))" "(command-s \"__LINE\")"))
     (assert (not (command-hit "ALV-CMD-005" text))))
+  (dolist (driver '("command-s" "vl-cmdf"))
+    (assert (command-hit "ALV-CMD-006"
+                         (format nil "(~A \"_LINE\" '(0 0) '(1 1) \"\" \"_ERASE\" (entlast) \"\")" driver))))
+  (dolist (text '("(command \"_POINT\" '(0 0) (entlast))"
+                  "(vl-cmdf \"_POINT\" '(0 0)) (entlast)"
+                  "(vl-cmdf \"_POINT\" (entlast))"
+                  "(vl-cmdf cmd '(0 0) (entlast))"
+                  "(defun f (entlast) (vl-cmdf \"_POINT\" '(0 0) (entlast)))"))
+    (assert (not (command-hit "ALV-CMD-006" text))))
   :done)

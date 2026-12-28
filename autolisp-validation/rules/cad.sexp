@@ -741,14 +741,14 @@
     (:id "ALV-CMD-005-NEG" :kind :negative :status :scenario :fixture "known complete trace under same contract" :expect :no-finding)
     (:id "ALV-CMD-005-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-006" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-006" :revision 2 :category :cmd :volume :cad
    :title "Argument reads effect unavailable before driver's eager evaluation"
    :class :f :scope :command-token :requires (:code-flow :source-spans :cfg :abstract-values :command-contracts :command-traces)
-   :applicability (:source-available :reachable-or-project-obligation) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Argument reads effect unavailable before driver's eager evaluation" :anchor "Offending token and related prompt state"
-   :references ("catalogue@c0be72cd:ALV-CMD-006")
+   :references ("catalogue@c0be72cd:ALV-CMD-006" "clautolisp/autolisp-builtins-core/source/api.lisp" "clautolisp/autolisp-runtime/source/api.lisp")
    :tests (
     (:id "ALV-CMD-006-POS" :kind :positive :status :scenario :fixture "argument queries entity intended to be created by same call" :expect :finding)
     (:id "ALV-CMD-006-NEG" :kind :negative :status :scenario :fixture "query after completed call" :expect :no-finding)

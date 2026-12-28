@@ -5,7 +5,7 @@
 
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
-    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-005"))
+    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-005"))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)
@@ -65,6 +65,16 @@
   (let ((token (option-argument arg nil)))
     (or (eq token :point) (and (stringp token) (coordinate-text-p token)))))
 
+(defun after-creation-inputs (analysis args)
+  ;; Only examine the suffix after the first complete construction.
+  (let ((name (protocol-command analysis (first args))) (data (rest args)))
+    (when (protocol-point-p (first data))
+      (cond ((equal name "POINT") (rest data))
+            ((and (equal name "CIRCLE") (option-number-p (second data))) (cddr data))
+            ((and (equal name "LINE") (protocol-point-p (second data)))
+             (let ((end (member-if-not #'protocol-point-p data)))
+               (when (equal "" (string-literal (first end))) (rest end))))))))
+
 (defun inspect-body (analysis body owner callbacks)
   ;; Persistent alists allow forked states to share their unchanged tails.
   (let ((remaining (advanced-option analysis :max-effect-steps 10000)) (reported (make-hash-table)))
@@ -95,7 +105,7 @@
               (let* ((op (operator-name x)) (args (rest (form-items x)))
                      (key (and (string-literal (first args)) (string-upcase (string-literal (first args))))))
                 (when (and (member op '("SETQ" "+" "-" "/" "GETINT" "STRLEN" "SQRT" "OPEN"
-                                        "CLOSE" "GETVAR" "SETVAR" "COMMAND" "COMMAND-S"
+                                        "CLOSE" "GETVAR" "SETVAR" "COMMAND" "COMMAND-S" "VL-CMDF"
                                         "GETPOINT" "GETSTRING") :test #'equal)
                            (not (unshadowed-name-p analysis owner op)))
                   (return-from evaluate (gap "Potentially shadowed operator")))
@@ -120,6 +130,15 @@
                    (gap "Unmodeled effect control path"))
                   (t
                    (let* ((values (loop for a in args collect (evaluate a s))) (v (first values)))
+                     (when (and (member op '("COMMAND-S" "VL-CMDF") :test #'equal)
+                                (member (command-target analysis) '(:autocad-2022 :autocad-2026 :clautolisp))
+                                (unshadowed-name-p analysis owner "ENTLAST"))
+                       (dolist (arg (after-creation-inputs analysis args))
+                         (when (and (equal "ENTLAST" (operator-name arg))
+                                    (null (rest (form-items arg))))
+                           (issue "ALV-CMD-006" arg
+                                  "ENTLAST runs before creation. Query the entity after the driver returns"
+                                  :warning))))
                      (when (and owner (member (definition-name owner) callbacks :test #'equal)
                                 (member op '("COMMAND" "GETPOINT" "GETSTRING" "GETINT") :test #'equal))
                        (issue "ALV-CAD-007" x "Interactive call in command reactor"))

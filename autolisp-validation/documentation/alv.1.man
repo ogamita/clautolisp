@@ -120,6 +120,8 @@ ALV-CMD-003 follows native UNDEFINE and REDEFINE across ordered files and PROGN,
 ALV-CMD-004 flags a PAUSE value in COMMAND-S for AutoCAD 2022 and 2026 with --advanced. Capture input before calling COMMAND-S. A literal backslash has the same value as the predefined variable. Other hosts have no inferred prohibition.
 .PP
 ALV-CMD-005 requires a terminating input after literal LINE points. The check accepts quoted numeric pairs and triples or decimal coordinate strings. It does not combine separate COMMAND-S calls or treat arbitrary quoted data as points.
+.PP
+ALV-CMD-006 warns when ENTLAST follows a literal LINE, POINT or CIRCLE creation sequence inside the same eager COMMAND-S or VL-CMDF argument list on AutoCAD 2022, AutoCAD 2026 or clautolisp. Read the new entity in a separate expression. A prior snapshot or a later query is allowed.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -144,3 +144,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 
 - [x] ALV-CMD-004 Detect forbidden PAUSE tokens.
 - [x] ALV-CMD-005 Check LINE completion in COMMAND-S.
+- [x] ALV-CMD-006 Detect premature entity queries.

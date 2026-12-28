@@ -298,6 +298,10 @@ ALV-CMD-004 flags a PAUSE value in COMMAND-S for AutoCAD 2022 and 2026 with --ad
 
 ALV-CMD-005 requires a terminating input after literal LINE points. The check accepts quoted numeric pairs and triples or decimal coordinate strings. It does not combine separate COMMAND-S calls or treat arbitrary quoted data as points.
 
+** Detect premature entity queries
+
+ALV-CMD-006 warns when ENTLAST follows a literal LINE, POINT or CIRCLE creation sequence inside the same eager COMMAND-S or VL-CMDF argument list on AutoCAD 2022, AutoCAD 2026 or clautolisp. Read the new entity in a separate expression. A prior snapshot or a later query is allowed.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
