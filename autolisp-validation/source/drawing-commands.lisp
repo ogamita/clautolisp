@@ -465,6 +465,11 @@
                      "MESH creates mesh geometry. Construct a solid or verify conversion before ACIS operations"
                      :warning)
             (setf (effect-state-facts state) (list :last-mesh t))))
+      (when (and (eq target :bricscad-v25) (equal name "XFACES")
+                 (equal "created" (getf facts :extracted-face-result))
+                 (equal "source" (getf facts :face-edit-target))
+                 (mesh-selection (rest args)))
+        (setf (effect-state-facts state) (list :last-face-copy t)))
       (when (and (eq target :bricscad-v25) (equal name "FITPOLYLINE")
                  (equal "entlast" (getf facts :fit-collection)))
         (let ((ids (remove-duplicates (getf facts :fitted-polylines) :test #'equal)))

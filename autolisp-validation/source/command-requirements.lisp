@@ -405,6 +405,8 @@
                     :elev-intent ("defaults" "edit")
                     :marker-orientation ("tangent" "ucs")
                     :mass-report-use ("mpr" "display")
+                    :extracted-face-result ("created" "absent")
+                    :face-edit-target ("source" "copy")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

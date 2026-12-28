@@ -2137,6 +2137,10 @@ ALV-CMD-482 checks AutoCAD EDGE under --advanced. Provide :face-edge-segments ro
 
 ALV-CMD-483 checks AutoCAD and BricsCAD XEDGES under --advanced. Supply :entity-layers rows (source-binding "layer") for eligible extraction sources and :preserve-edge-layers for those whose extracted edges must retain the original layer. Compare with :current-layer or a tracked CLAYER assignment ignoring case.
 
+** Track edits to extracted XFACES copies intended for the source
+
+ALV-CMD-484 checks BricsCAD V25 XFACES under --advanced. When :extracted-face-result is "created" and :face-edit-target is "source", follow ENTLAST through aliases and object conversions into deletion, movement or property writes. Use "absent" for failed extractions and "copy" for intentional edits of independent geometry.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
