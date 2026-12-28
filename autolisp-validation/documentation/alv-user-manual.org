@@ -1857,6 +1857,10 @@ ALV-CMD-392 checks AutoCAD POINTCLOUDSTYLIZE and native POINTCLOUDCOLORMAP under
 
 ALV-CMD-393 checks AutoCAD PCEXTRACTCENTERLINE under --advanced. Supply :scan-segments rows (variable kind) for verified "cylindrical", "planar" or "other" segments. Omit unclassified picks. Rebinding the variable invalidates its segment evidence.
 
+** Check independence of the three selected corner planes
+
+ALV-CMD-394 checks AutoCAD PCEXTRACTCORNER under --advanced. Specify :segment-normals rows (variable nx ny nz) with nonzero integer vectors in a shared frame. ALV evaluates the scalar triple product exactly. Zero means no unique corner, including coincident planes. Missing or rebound picks leave the intersection unresolved.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

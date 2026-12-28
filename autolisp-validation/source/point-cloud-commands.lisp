@@ -227,6 +227,20 @@
                                            ("CLASSIFICATION" "_CLASSIFICATION")))))
            (when style (values (if (equal style "NORMALS") "normal" (string-downcase style)) token))))))
 
+(defun selected-plane-normals (picks facts)
+  (loop for pick in picks
+        for normal = (and (name-of pick) (edge-input-p pick)
+                          (rest (assoc (name-of pick) (getf facts :segment-normals) :test #'string-equal)))
+        unless normal return nil
+        collect normal))
+
+(defun dependent-corner-planes-p (normals)
+  (when normals
+    (destructuring-bind ((a b c) (d e f) (g h i)) normals
+      (zerop (+ (* a (- (* e i) (* f h)))
+                (* b (- (* f g) (* d i)))
+                (* c (- (* d h) (* e g))))))))
+
 (defun check-point-cloud-command (analysis target name args values facts state issue)
   (when (and (eq target :bricscad-v25)
              (member name '("POINTCLOUDFITCYLINDER" "POINTCLOUDFITPLANAR") :test #'equal)
@@ -491,5 +505,10 @@
          (funcall issue "ALV-CMD-393" (second args)
                   "Centerline extraction requires a cylindrical segment. Select a verified cylinder and check its fitted axis"
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "PCEXTRACTCORNER") (= 4 (length args)))
+     (when (dependent-corner-planes-p (selected-plane-normals (rest args) facts))
+       (funcall issue "ALV-CMD-394" (fourth args)
+                "The three plane normals are linearly dependent. Select planes with a unique intersection"
+                :warning)))
     ;; End of point cloud checks.
     ))

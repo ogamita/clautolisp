@@ -901,6 +901,8 @@ ALV-CMD-391 checks BricsCAD V25 POINTCLOUDREGION under --advanced. Specify :regi
 ALV-CMD-392 checks AutoCAD POINTCLOUDSTYLIZE and native POINTCLOUDCOLORMAP under --advanced. Specify :scan-channels as the complete available subset of "normal", "intensity" and "classification" for the selected scan. Set :cloud-style for the dialog selection. BricsCAD also accepts explicit style choices. Omit unknown inventories. RGB fallback and elevation do not imply a missing channel.
 .PP
 ALV-CMD-393 checks AutoCAD PCEXTRACTCENTERLINE under --advanced. Supply :scan-segments rows (variable kind) for verified "cylindrical", "planar" or "other" segments. Omit unclassified picks. Rebinding the variable invalidates its segment evidence.
+.PP
+ALV-CMD-394 checks AutoCAD PCEXTRACTCORNER under --advanced. Specify :segment-normals rows (variable nx ny nz) with nonzero integer vectors in a shared frame. ALV evaluates the scalar triple product exactly. Zero means no unique corner, including coincident planes. Missing or rebound picks leave the intersection unresolved.
 .SH EXIT STATUS
 .TP
 .B 0

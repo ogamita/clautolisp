@@ -532,3 +532,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-391 Check standalone scan delivery after point cloud region creation.
 - [x] ALV-CMD-392 Check scan channels required by point cloud stylization.
 - [x] ALV-CMD-393 Check cylindrical segment identity before centerline extraction.
+- [x] ALV-CMD-394 Check independence of the three selected corner planes.
