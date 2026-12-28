@@ -59,6 +59,35 @@
     (when (and (edge-input-p (first inputs)) (edge-input-p (second inputs)))
       (values (subseq inputs 0 2) mode token))))
 
+(defun check-presspull-pick (pick multiple facts issue)
+  (let* ((id (second (mesh-row pick facts :presspull-targets)))
+         (scope (getf facts :presspull-scope :unknown)))
+    (cond ((and multiple id (not (eq scope :unknown)) (not (member id scope :test #'equal)))
+           (funcall issue "ALV-CMD-455" pick
+                    (format nil "PRESSPULL Multiple includes ~A outside the authorized set. Narrow the selection" id)
+                    :warning))
+          ((and (selected-entity-p pick facts :open-profiles)
+                (selected-entity-p pick facts :presspull-solids))
+           (funcall issue "ALV-CMD-455" pick
+                    "This open profile extrudes to a surface. Select a bounded area or closed profile for the required solid"
+                    :warning)))))
+
+(defun check-presspull (analysis inputs values facts issue)
+  (loop while inputs
+        do (let ((multiple (reference-choice analysis "PRESSPULL" (first inputs)
+                                             '(("MULTIPLE" "_M" "_MULTIPLE")))))
+             (multiple-value-bind (picks tail)
+                 (if multiple (mesh-selection (rest inputs))
+                     (values (and (name-of (first inputs)) (edge-input-p (first inputs))
+                                  (list (first inputs)))
+                             (rest inputs)))
+               (unless (and picks tail) (return))
+               (setf values (nthcdr (- (length inputs) (length tail)) values))
+               (when (zerop (or (command-number (first values)) 0)) (return))
+               (dolist (pick picks)
+                 (check-presspull-pick pick multiple facts issue))
+               (setf inputs (rest tail) values (rest values))))))
+
 (defun check-surface-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :autocad)
              (member name '("PLANESURF" "THICKEN") :test #'equal))
@@ -118,5 +147,7 @@
          (funcall issue "ALV-CMD-453" (or token (first args))
                   "Tangent does not ensure the required smooth continuity. Choose Smooth and verify the resulting spline"
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "PRESSPULL"))
+     (check-presspull analysis (rest args) (rest values) facts issue))
     ;; End of surface checks.
     ))

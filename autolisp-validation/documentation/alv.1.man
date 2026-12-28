@@ -1023,6 +1023,8 @@ ALV-CMD-452 checks AutoCAD and BricsCAD TABSURF under --advanced. Identify close
 ALV-CMD-453 checks AutoCAD BLEND under --advanced. Specify :blend-required "smooth" or "tangent" and optionally :blend-continuity for the current "smooth" or "tangent" mode. ALV resolves repeated Continuity choices before the two picks. The last explicit choice wins and Enter retains the previous mode.
 .PP
 ALV-CMD-454 checks AutoCAD BLEND under --advanced. Specify original :entity-sizes rows (binding "length" value) and :blend-lengths rows (binding required-length) in the same integer units. ALV checks both selected sources. The connecting spline neither trims nor extends them.
+.PP
+ALV-CMD-455 checks AutoCAD PRESSPULL under --advanced. Map bindings to object IDs with :presspull-targets rows (binding ID) and list authorized IDs in :presspull-scope for Multiple. For single or multiple input use :open-profiles with :presspull-solids for individual picks requiring solid output. ALV-CMD-066 covers the general :profile-result policy. Unresolved heights are excluded.
 .SH EXIT STATUS
 .TP
 .B 0
