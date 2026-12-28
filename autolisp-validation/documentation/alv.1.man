@@ -791,6 +791,8 @@ ALV-CMD-336 checks BricsCAD V25 GRADINGBALANCE under --advanced. Specify :volume
 ALV-CMD-337 checks BricsCAD V25 GRADINGEDIT Merge under --advanced. Provide :transition-samples rows (station-ID required-height merged-height) for matched control stations of the automatically recalculated transition. Heights use common signed integer units. Split and Switch operations are excluded.
 .PP
 ALV-CMD-338 checks BricsCAD V25 GEOIMPORT under --advanced. Set :source-location for the drawing chosen in the dialog and :drawing-location for the destination to "assigned" or "missing". A confirmed missing location on either side is sufficient. Omit unknown states.
+.PP
+ALV-CMD-339 checks BricsCAD V25 GEOIMPORT under --advanced. Supply canonical :source-datum and :drawing-datum IDs without aliases. Set :datum-transform to "absent", "unverified" or "verified" and :datum-use to "equivalent" or "review". Only explicit reliance across distinct datums with an absent or unverified transformation triggers the warning. Omitted transformation evidence remains unknown.
 .SH EXIT STATUS
 .TP
 .B 0

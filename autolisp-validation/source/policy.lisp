@@ -159,6 +159,7 @@
     (:template-removals (("point" "P1")))
     (:template-dependencies (("point" "P1")))
     (:survey-file "points.csv")
+    (:source-datum "datum-A") (:drawing-datum "datum-B")
     (:survey-format "PNEZ")
     (:survey-columns (2 3 4))
     (:format-columns (3 2 4))

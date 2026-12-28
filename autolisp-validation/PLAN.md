@@ -477,3 +477,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-336 Check net grading volume against required residual limits.
 - [x] ALV-CMD-337 Compare merged grading transitions with required profile samples.
 - [x] ALV-CMD-338 Check both drawing locations before geographic import.
+- [x] ALV-CMD-339 Check geographic import across different datums before coordinate reuse.

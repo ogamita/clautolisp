@@ -330,6 +330,8 @@
                     :water-drop-use ("polyline" "inspection")
                     :source-location ("assigned" "missing")
                     :drawing-location ("assigned" "missing")
+                    :datum-transform ("absent" "unverified" "verified")
+                    :datum-use ("equivalent" "review")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
