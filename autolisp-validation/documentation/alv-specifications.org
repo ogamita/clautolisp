@@ -2152,6 +2152,10 @@ ALV-CMD-473 checks AutoCAD and BricsCAD DIVIDE under --advanced. ALV checks a kn
 
 ALV-CMD-474 checks AutoCAD and BricsCAD DIVIDE and MEASURE under --advanced. List source bindings expected to become separate segments in :required-splits. ALV checks valid segment counts or positive measured spacings in both point and block placement modes. Neither command splits the source curve.
 
+** Check nonaligned block placement against curve tangents
+
+ALV-CMD-475 checks AutoCAD and BricsCAD DIVIDE and MEASURE under --advanced. Specify :marker-orientation "tangent" or "ucs" and :marker-tangents rows (curve-binding (x y) ...) for verified placement tangents in the UCS XY plane using nonzero integer vectors. An explicit No keeps the UCS orientation. ALV checks for any directed tangent differing from positive UCS X.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
