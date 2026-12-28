@@ -114,6 +114,12 @@
                           (not (minusp (clautolisp.autolisp-reader:real-object-value arg)))))
                        facts))))
     (return-from record-drawing-variable t))
+  (when (equal name "TILEMODE")
+    ;; TILEMODE 0 alone cannot distinguish paper from an active viewport.
+    (let ((model (and (typep arg 'clautolisp.autolisp-reader:integer-object)
+                      (eql 1 (clautolisp.autolisp-reader:integer-object-value arg)))))
+      (setf (effect-state-facts state) (list* :space (when model "model") (effect-state-facts state))))
+    (return-from record-drawing-variable t))
   (let ((key (cdr (assoc name '(("CLAYER" . :current-layer)
                                 ("CANNOSCALE" . :current-scale)
                                 ("CHAMMODE" . :chammode)
