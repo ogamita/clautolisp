@@ -329,5 +329,12 @@
                       :warning))))))
     ((and (equal name "QSAVE") (getf facts :unlocked-inquiry))
      (check-inquired-write facts (getf facts :active-drawing) (first args) issue))
+    ((and (equal name "REVERT") (equal "reopened" (getf facts :revert-result)))
+     (let ((active (getf facts :active-drawing)))
+       (when (and active (member active (getf facts :modified-drawings) :test #'equal)
+                  (member active (getf facts :save-required-drawings) :test #'equal))
+         (funcall issue "ALV-CMD-265" (first args)
+                  (format nil "REVERT discards required edits to ~A. Preserve them before confirming" active)
+                  :warning))))
     ;; End of file command checks.
     ))

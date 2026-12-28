@@ -1312,6 +1312,10 @@ ALV-CMD-263 checks native ETRANSMIT under --advanced. List actual packaged depen
 
 ALV-CMD-264 checks native WHOHAS followed by QSAVE of :active-drawing or OPEN in write or append mode under --advanced. Specify :inquiry-file "a.dwg" for the completed inquiry, :inquiry-owner "other" and :write-lock "absent" for a verified conflict without exclusive access. Compare canonical paths exactly. A report alone never proves a write.
 
+** Check required unsaved changes before confirmed drawing revert
+
+ALV-CMD-265 checks native REVERT under --advanced. Specify :revert-result "reopened" for a completed revert or "cancelled" for cancellation. The active drawing must occur in both :modified-drawings and :save-required-drawings. Omit the result when confirmation is unknown.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

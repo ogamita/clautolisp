@@ -285,6 +285,7 @@
                     :horizontal-frame ("world" "current")
                     :inquiry-owner ("other" "self" "none")
                     :write-lock ("absent" "acquired")
+                    :revert-result ("reopened" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
