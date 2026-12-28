@@ -10,9 +10,9 @@
       (multiple-value-bind (point along-u along-v) (%lofted-values face u v)
         (values (%dot-product way (%v- point from)) (%dot-product way along-u) (%dot-product way along-v) point along-u along-v)))))
 
-(defun %level-chains (face height)
+(defun %level-chains (face height &optional (grid-of-face (%lofted-grid face)))
   "The lines on the :LOFTED FACE where HEIGHT is 0, each a list of places (U V) on the lines of its grid, one after the other, and whether it is closed."
-  (destructuring-bind (columns rows grid) (%lofted-grid face)
+  (destructuring-bind (columns rows grid) grid-of-face
     (let ((ring (%ring-profile-p face)) (levels (make-array (list columns rows))) (crossings (make-hash-table :test #'equal)) (beside (make-hash-table :test #'equal)) (chains '()))
       (labels ((u (i) (first (svref grid i))) (v (j) (second (svref grid (* j columns))))
                (above-p (i j) (<= 0 (aref levels i j)))
@@ -105,3 +105,19 @@
                       (%curve-redge (%scurve-of-nodes (loop for one = nil then other for other in all
                                                             collect (list (if one (incf gone (size one other)) 0.0d0) (second other) (third other)))
                                                       :closed closed :carrier (list :meeting))))))))
+
+(defun %side-outlines (face toward)
+  "The curves on the surface of the :LOFTED or :RULED FACE where the sight along TOWARD touches it."
+  (let* ((lofted (eq :lofted (sface-kind face))) (columns 65) (rows 17) (turn (if (%ring-profile-p face) +turn+ +half-turn+))
+         (grid (if lofted
+                   (%lofted-grid face)
+                   (list columns rows (coerce (loop for j below rows append (loop for i below columns collect (list (* turn (/ i (1- columns))) (/ j 1.0d0 (1- rows))))) 'vector)))))
+    (loop for (places) in (%level-chains face
+                                         (lambda (u v) (multiple-value-bind (point du dv) (%face-point face u v)
+                                                         (declare (ignore point))
+                                                         (let* ((up (%cross-product du dv)) (size (%vlen up)))
+                                                           (if (< size 1d-12) 0.0d0 (* *solid-size* (/ (%dot-product toward up) size))))))
+                                         grid)
+          for points = (loop with last = nil for (u v) in places for point = (values (%face-point face u v))
+                             unless (and last (< (%vlen (%v- point last)) (* 1d-7 *solid-size*))) collect (setf last point))
+          when (rest points) collect (funcall '%curve-through points))))

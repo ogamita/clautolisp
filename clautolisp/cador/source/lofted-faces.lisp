@@ -246,33 +246,6 @@ way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID wit
                                 (look (/ (+ u0 u1) 2) (/ (+ v0 v1) 2) (/ (- u1 u0) 2) (/ (- v1 v0) 2))))))
           found)))))
 
-(defun %lofted-outlines (face toward)
-  "The curves on the surface of the :LOFTED FACE where the sight along TOWARD touches it: from height to height the places nearest to each other."
-  (let ((open '()) (done '()) (count (* 16 (1- (length (sface-over face))))))
-    (flet ((places (v)
-             (%profile-roots face (lambda (at) (multiple-value-bind (point du dv) (%lofted-values face at v) (declare (ignore point)) (%dot-product toward (%cross-product du dv)))) t))
-           (gap (a b) (let ((gap (abs (- a b)))) (if (%ring-profile-p face) (min gap (abs (- +turn+ gap))) gap))))
-      (loop for i to count for v = (/ i 1.0d0 count)
-            do (let ((roots (places v)) (next '()))
-                 (dolist (chain open)
-                   (let ((near (when roots (reduce (lambda (a b) (if (< (gap b (caar chain)) (gap a (caar chain))) b a)) roots))))
-                     (if (and near (< (gap near (caar chain)) 0.3d0))
-                         (progn (setf roots (remove near roots)) (push (cons (cons near v) chain) next))
-                         (push chain done))))
-                 (setf open (append next (mapcar (lambda (root) (list (cons root v))) roots)))))
-      (loop for chain in (append open done)
-            when (rest chain)
-              collect (let* ((points (loop for (u . v) in (reverse chain) collect (values (%lofted-values face u v)))) (count (length points)))
-                        (flet ((point (i) (nth i points)))
-                          (%curve-redge
-                           (%scurve-of-nodes
-                            (loop for i below count
-                                  collect (list (float i 1.0d0) (point i)
-                                                (cond ((= count 2) (%v- (point 1) (point 0)))
-                                                      ((= i 0) (%v- (%v* 2 (%v- (point 1) (point 0))) (%v* 1/2 (%v- (point 2) (point 0)))))
-                                                      ((= i (1- count)) (%v- (%v* 2 (%v- (point i) (point (1- i)))) (%v* 1/2 (%v- (point i) (point (- i 2))))))
-                                                      (t (%v* 1/2 (%v- (point (1+ i)) (point (1- i))))))))))))))))
-
 (defun %lofted-far-points (face)
   "The points of the :LOFTED FACE where it is farthest along each axis, but for its edges."
   (destructuring-bind (columns rows grid) (%lofted-grid face)

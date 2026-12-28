@@ -2223,6 +2223,7 @@ AutoCAD refuses open curves then, and BricsCAD makes the surface of LOFTNORMALS 
 - probe-lofted-surfaces.lsp: probes/sunset/probe-lofted-surfaces.lsp
 - probe-smooth-lofts.lsp: probes/sunset/probe-smooth-lofts.lsp
 - probe-smooth-lofts-2.lsp: probes/sunset/probe-smooth-lofts-2.lsp
+- probe-spline-profiles.lsp: probes/sunset/probe-spline-profiles.lsp
 - probe-solid-profiles.lsp: probes/sunset/probe-solid-profiles.lsp
 - probe-solids-along-paths-3.lsp: probes/sunset/probe-solids-along-paths-3.lsp
 

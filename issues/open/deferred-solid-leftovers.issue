@@ -64,7 +64,14 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
     that the measurements do not tell.
   - V25 makes other solids of rounded rectangles (three of them reach below the first and above the last section: 0.281), which look like
     faults; here they are as on AutoCAD.
-  - =THICKEN= and =SURFOFFSET= of a bent side, and -FLATSHOT and SOLPROF of solids whose sides go between splines, are not done.
+  - =THICKEN= and =SURFOFFSET= of a bent side are not done.
+- SOLPROF and -FLATSHOT of solids whose sides are splines, turned curves, ruled or lofted are done in 2.6.275
+  (=cador/source/solid-profiles.lisp=; =probes/sunset/probe-spline-profiles.lsp= on AutoCAD 2022 and BricsCAD V25, and 51 views in AutoCAD's
+  console). AutoCAD cuts a closed ellipse or outline where the curve begins, which is not followed. V25 took the view from above for most
+  of the other ones in the probe, so only those from above compare: the lengths agree. Of the 21
+  views in AutoCAD's window 20 agree; of a loft of circles seen leaning it ends the pieces of the lower circle away from the outlines, which its
+  own console does not. V27 crashed at its start that day: its -FLATSHOT
+  of such solids is not measured.
 - Surfaces of =LOFT= are done in 2.6.271 (=LOFTEDSURFACE=; =probes/sunset/probe-lofted-surfaces.lsp=: AutoCAD 2022, in its console too, and
   BricsCAD V25; V27 did not start that day). Left: Path, Guides and Settings for surfaces. On AutoCAD the sheet stays tied to its curves (SURFACEASSOCIATIVITY 1), so that =MOVE=, =ROTATE= and =SCALE= of the sheet alone do
   not move it, only its matrix changes; here it moves, as on BricsCAD. V25 gives splines for the straight sides of a flat sheet in

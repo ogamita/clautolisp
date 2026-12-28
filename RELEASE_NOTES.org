@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.274 / alfe 2.6.274 /
-read-autolisp 2.6.274). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.275 / alfe 2.6.275 /
+read-autolisp 2.6.275). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2016,8 +2016,6 @@ warns of the difference. Repaired: AutoCAD refused solids with splines in DXF fi
 2018 files of AutoCAD were wrong when their edges had a tolerance; and SLICE and the solid commands could take two faces with
 splines for apart when they met.
 
-*2.6.272*: *Builds with SBCL 2.6.10 on macOS arm64.* A compiler error of that SBCL release stopped the build of clautolisp and alfe.
-
 *2.6.271*: *LOFT makes surfaces.* With the option MOde SUrface, and for open curves in any mode, LOFT makes a LOFTEDSURFACE between
 two lines, arcs, polylines, splines or closed outlines, with the groups that AutoCAD and BricsCAD give it. AREA, EXPLODE, SLICE,
 THICKEN, MOVE and the other commands for surfaces take it, and it has its ActiveX properties, such as NumCrossSections and
@@ -2028,6 +2026,8 @@ with LOFTNORMALS 0 they go straight from each to the next. AutoCAD 2022 opens th
 the same areas; in DWG files such a surface is written as a body of the same shape, with a warning, because LibreDWG does not know
 it (before, such a surface of an opened DXF file got lost there, and AutoCAD refused the DWG file). The ActiveX properties
 UIsolineDensity and VIsolineDensity of all surfaces can be written.
+
+*2.6.272*: *Builds with SBCL 2.6.10 on macOS arm64.* A compiler error of that SBCL release stopped the build of clautolisp and alfe.
 
 *2.6.273*: *An engine that ends with its launcher.* ~clautolisp --exit-with-parent PID~ ends the program as soon as its parent process,
 PID, is gone, even while an evaluation never returns. It is for a program that launches clautolisp as an engine and may be killed
@@ -2042,6 +2042,12 @@ EXPLODE, SECTION and STLOUT work with the bent sides, and AutoCAD 2022 opens the
 STLOUT now also writes solids whose sides are ruled between open curves; it left them out. Not done: what AutoCAD does with
 LOFTNORMALS 2 and 3, and with 4 through three or more sections (AutoCAD dialects refuse these with a message); THICKEN and
 SURFOFFSET of a bent side; -FLATSHOT and SOLPROF of solids with such sides.
+
+*2.6.275*: *SOLPROF and -FLATSHOT draw solids with bent sides.* SOLPROF, and -FLATSHOT under BricsCAD V27 dialects, now draw solids
+whose sides are splines, turned splines, tapered, ruled or lofted; they left such solids out. Each stretch that is seen or hidden is
+one spline, line or arc. The outlines of a torus from a leaning view are splines too, no longer 96 short lines each. In 51 views
+that AutoCAD 2022 measured the lengths of the seen and of the hidden lines agree to 2 in 1000, but for one: a loft of rounded
+rectangles seen where its outline has sharp turns, which differs by 1 in 100.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
