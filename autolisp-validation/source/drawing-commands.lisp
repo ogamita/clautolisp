@@ -474,6 +474,13 @@
          (selected-entity-p item facts :solid-entities)
          (not (selected-entity-p item facts :region-entities)))))
 
+(defun auto-parent-setting (facts)
+  ;; Bricsys EXTRUDEINSIDE and EXTRUDEOUTSIDE use 0 for no modification,
+  ;; 1 for subtraction and 2 for union. Workspace defaults vary.
+  (let ((contact (getf facts :parent-contact)))
+    (cond ((equal contact "intersects") :extrudeinside)
+          ((equal contact "touches") :extrudeoutside))))
+
 (defun check-portable-drawing-command (analysis target args facts)
   (let ((name (protocol-command analysis (first args))))
     (flet ((warn-at (id arg message)
@@ -486,6 +493,16 @@
             (add-finding analysis "ALV-CMD-059"
                          (format nil "BricsCAD Lite restricts ~A to regions. A 3D solid was selected" name)
                          :severity :error :span (object-span solid)))))
+      (when (and (target-matches-p target :bricscad)
+                 (member name '("EXTRUDE" "REVOLVE") :test #'equal)
+                 (equal "unchanged" (getf facts :parent-use))
+                 (equal "auto" (getf facts :extrusion-mode))
+                 (selected-profiles name (rest args) target))
+        (let* ((key (auto-parent-setting facts)) (mode (and key (getf facts key))))
+          (when (member mode '(1 2))
+            (warn-at "ALV-CMD-070" (first args)
+                     (format nil "~A ~D modifies the parent in Auto mode. Choose independent geometry to preserve it"
+                             (symbol-name key) mode)))))
       (check-command-requirements
        :portability target name args facts
        (lambda (id arg message severity)

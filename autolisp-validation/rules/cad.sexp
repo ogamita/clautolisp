@@ -5734,14 +5734,14 @@
     (:id "ALV-CMD-069-NEG" :kind :negative :status :scenario :fixture "Enable verified association for supported operation or rebuild surface" :expect :no-finding)
     (:id "ALV-CMD-069-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-070" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-070" :revision 2 :category :cmd :volume :cad
    :title "BricsCAD Auto extrusion/revolution assumes independent new geometry despite parent modification mode"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :sysvar-contracts :object-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
    :parameters ()
    :message "BricsCAD Auto extrusion/revolution assumes independent new geometry despite parent modification mode" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: REVOLVE" "AutoLISP Spec 0.14.87 / Command Entry: EXTRUDE" "AutoLISP Spec 0.14.87 / System Variable Entry: EXTRUDEINSIDE" "AutoLISP Spec 0.14.87 / System Variable Entry: EXTRUDEOUTSIDE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: REVOLVE" "AutoLISP Spec 0.14.87 / Command Entry: EXTRUDE" "AutoLISP Spec 0.14.87 / System Variable Entry: EXTRUDEINSIDE" "AutoLISP Spec 0.14.87 / System Variable Entry: EXTRUDEOUTSIDE" "rules/spec-sysvar-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-070-POS" :kind :positive :status :scenario :fixture "Verified BricsCAD Auto option and setting that modifies touching/intersecting parent; project requires parent unchanged" :expect :finding)
     (:id "ALV-CMD-070-NEG" :kind :negative :status :scenario :fixture "Select verified independent-new-entity mode or approve parent modification" :expect :no-finding)

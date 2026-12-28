@@ -532,6 +532,10 @@ ALV-CMD-068 checks AutoCAD SURFUNTRIM under --advanced with :command-facts (:aut
 
 ALV-CMD-069 checks AutoCAD SURFBLEND edge pairs and SURFTRIM selection sets under --advanced with :command-facts (:surfaceassociativity 0 :surface-update "automatic" :edited-edges ("edge")). The edited edge must be a blend input or a trimming boundary. A literal SETVAR overrides the initial mode.
 
+** Check parent changes in BricsCAD Auto mode
+
+ALV-CMD-070 checks BricsCAD EXTRUDE and REVOLVE under --profile portability. Supply verified effective settings at the command site with :command-facts (:extrusion-mode "auto" :parent-contact "intersects" :extrudeinside 1 :parent-use "unchanged"). For "touches" use :extrudeoutside. Values 1 and 2 subtract or unite, while 0 preserves the parent. See the Bricsys system variable references for EXTRUDEINSIDE and EXTRUDEOUTSIDE.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

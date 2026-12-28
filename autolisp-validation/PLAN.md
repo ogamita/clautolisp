@@ -208,3 +208,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-067 Check SURFSCULPT selections for known gaps.
 - [x] ALV-CMD-068 Check SURFUNTRIM against trim provenance.
 - [x] ALV-CMD-069 Check propagation of surface edge changes.
+- [x] ALV-CMD-070 Check parent changes in BricsCAD Auto mode.
