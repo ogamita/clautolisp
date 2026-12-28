@@ -67,5 +67,11 @@
      (funcall issue "ALV-CMD-411" (fourth args)
               "Repeated or collinear points cannot define a unique arc. Use three distinct noncollinear points"
               :warning))
+    ((and (equal name "CIRCLE")
+          (reference-choice analysis name (second args) '(("3P" "_3P" "3P")))
+          (degenerate-three-points-p analysis (cddr args) (cddr values)))
+     (funcall issue "ALV-CMD-412" (fifth args)
+              "Repeated or collinear points cannot define a unique circle. Use three distinct noncollinear points"
+              :warning))
     ;; End of geometry checks.
     ))
