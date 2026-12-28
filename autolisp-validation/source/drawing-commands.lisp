@@ -443,7 +443,7 @@
       (check-sheet-metal-command analysis name args values facts state issue)
       (check-mechanical-command analysis name args facts state issue))
     (when (native-cad-p target)
-      (check-point-cloud-command target name args values facts issue)
+      (check-point-cloud-command analysis target name args values facts issue)
       (check-geographic-command analysis target name args values facts state issue)
       (check-native-management analysis target driver args values facts state issue)
       (check-view-command analysis target name args values facts state issue)

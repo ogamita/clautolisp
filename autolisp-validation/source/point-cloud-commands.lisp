@@ -1,6 +1,26 @@
 (in-package #:clautolisp.alv)
 
-(defun check-point-cloud-command (target name args values facts issue)
+(defun cloud-indices (value)
+  (cond ((and (consp value) (eq :range (first value)) (typep (second value) '(integer 0 *))
+              (= (second value) (third value)))
+         (list (second value)))
+        ((stringp value)
+         (loop for item in (uiop:split-string value :separator ",")
+               for number = (string-trim " " item)
+               unless (and (<= 1 (length number) 10) (every #'digit-char-p number)) return nil
+               collect (parse-integer number)))))
+
+(defun deleted-cloud-rows (analysis name args values facts)
+  (let ((cache (getf facts :cloud-cache)))
+    (cond ((equal name "POINTCLOUDDELETEITEM")
+           (when (null (rest args))
+             (loop for row in cache when (member (second row) (getf facts :deleted-cache-entries) :test #'equal)
+                   collect row)))
+          ((reference-choice analysis name (second args) '(("ALL" "_ALL" "_A"))) cache)
+          (t (let ((indices (cloud-indices (second values))))
+               (loop for row in cache when (member (first row) indices) collect row))))))
+
+(defun check-point-cloud-command (analysis target name args values facts issue)
   (when (and (eq target :bricscad-v25)
              (member name '("POINTCLOUDCOMPRESS" "POINTCLOUDDECOMPRESS") :test #'equal))
     (let* ((roots (getf facts :cache-write-roots :unknown))
@@ -19,5 +39,14 @@
      (funcall issue "ALV-CMD-357" (first args)
               "BricsCAD V21 requires uncompressed PNT cache files. Decompress the PNZ files before delivery"
               :warning))
+    ((and (eq target :bricscad-v25)
+          (member name '("POINTCLOUDDELETEITEM" "-POINTCLOUDDELETEITEM") :test #'equal))
+     (let* ((rows (deleted-cloud-rows analysis name args values facts))
+            (lost (intersection (loop for row in rows append (cddr row))
+                                (getf facts :required-insertions) :test #'equal)))
+       (when lost
+         (funcall issue "ALV-CMD-359" (or (second args) (first args))
+                  (format nil "Cache deletion removes required insertions ~{~A~^, ~}. Detach only the intended instances" lost)
+                  :warning))))
     ;; End of point cloud checks.
     ))

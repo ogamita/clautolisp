@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Resolve point cloud cache deletions to required drawing insertions. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check point cloud compression writes against approved cache directories. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check compressed point cloud delivery to BricsCAD V21. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
