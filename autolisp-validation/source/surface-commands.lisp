@@ -26,6 +26,16 @@
                    (format nil "DELOBJ ~D removes this required source. Preserve it or migrate dependent references" setting)
                    :warning))))))
 
+(defun surface-edge-rows (args facts)
+  (when (fifth args)
+    (let* ((picks (subseq args 1 5))
+           (edges (mapcar (lambda (item) (mesh-row item facts :mesh-edges)) picks)))
+      (if (every #'identity edges) edges
+          (let ((profiles (mapcar (lambda (item) (mesh-row item facts :profile-vertices)) picks)))
+            (when (every #'identity profiles)
+              (loop for profile in profiles
+                    collect (list (first profile) (second profile) (car (last profile))))))))))
+
 (defun check-surface-command (analysis target name args facts issue)
   (when (and (target-matches-p target :autocad)
              (member name '("PLANESURF" "THICKEN") :test #'equal))
@@ -38,5 +48,11 @@
            (funcall issue "ALV-CMD-446" pick
                     "PLANESURF Object requires a closed planar boundary. Close the contour and check coplanarity"
                     :warning)))))
+    ((equal name "EDGESURF")
+     (let ((edges (surface-edge-rows args facts)))
+       (when (and edges (not (mesh-cycle-p edges)))
+         (funcall issue "ALV-CMD-448" (first args)
+                  "The four edge curves do not form one closed loop. Check endpoint connectivity before EDGESURF"
+                  :warning))))
     ;; End of surface checks.
     ))

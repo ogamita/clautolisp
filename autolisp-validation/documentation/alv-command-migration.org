@@ -1993,6 +1993,10 @@ ALV-CMD-446 checks AutoCAD PLANESURF Object under --advanced. Identify open sing
 
 ALV-CMD-447 checks AutoCAD PLANESURF Object and THICKEN under --advanced. Specify :delobj or use a literal SETVAR, :delobj-deletions rows (binding setting) for confirmed deletions at that setting including any prompts and associativity effects, and :retained-entities for required originals. A different or unknown setting invalidates the deletion evidence.
 
+** Check connectivity of the four edge surface curves
+
+ALV-CMD-448 checks AutoCAD and BricsCAD EDGESURF under --advanced. Provide four :mesh-edges rows (curve-binding start-ID end-ID) using common IDs for coincident endpoints, or :profile-vertices for all four curves in one frame. ALV checks for one closed cycle independently of pick order and curve orientation. Partial endpoint data is inconclusive.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
