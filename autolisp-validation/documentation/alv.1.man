@@ -86,6 +86,8 @@ Use alv --profile refactoring --config project.sexp drawing.lsp for ALV-CMD-015.
 For ALV-CMD-015 select bricscad-v26 with :host "bricscad" :version "26.2.7" :platform "macos" in the migration policy. ORTHO accepts explicit _ON and _OFF, including two adjacent COMMAND calls. Both ORTHO and SETVAR clear the polar tracking bit when enabling orthogonal mode.
 .PP
 ALV-CMD-015 accepts _.GRID with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. The probe preserved GRIDUNIT and SNAPUNIT. Numeric grid spacing remains outside this rule.
+.PP
+ALV-CMD-015 accepts _.SNAP with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. Both switch positions preserved SNAPUNIT and GRIDUNIT. Spacing, style changes and split SNAP calls have no approved trace.
 .SH EXIT STATUS
 .TP
 .B 0

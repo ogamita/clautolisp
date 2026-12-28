@@ -44,6 +44,10 @@ suites compare the recorded driver states with SETVAR before checking advice.
 
 ALV-CMD-015 accepts _.GRID with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. The probe preserved GRIDUNIT and SNAPUNIT. Numeric grid spacing remains outside this rule.
 
+** Check BricsCAD V26 SNAP against SNAPMODE
+
+ALV-CMD-015 accepts _.SNAP with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. Both switch positions preserved SNAPUNIT and GRIDUNIT. Spacing, style changes and split SNAP calls have no approved trace.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

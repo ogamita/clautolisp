@@ -230,6 +230,10 @@ For ALV-CMD-015 select =bricscad-v26= with =:host "bricscad" :version "26.2.7" :
 
 ALV-CMD-015 accepts _.GRID with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. The probe preserved GRIDUNIT and SNAPUNIT. Numeric grid spacing remains outside this rule.
 
+** Check BricsCAD V26 SNAP against SNAPMODE
+
+ALV-CMD-015 accepts _.SNAP with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. Both switch positions preserved SNAPUNIT and GRIDUNIT. Spacing, style changes and split SNAP calls have no approved trace.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

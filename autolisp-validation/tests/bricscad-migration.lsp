@@ -26,5 +26,6 @@
 (alv-observe (list (getvar "ACADVER") (getvar "_VERNUM") (getvar "CMDACTIVE")))
 (alv-mode "_.ORTHO" "ORTHOMODE")
 (alv-mode "_.GRID" "GRIDMODE")
+(alv-mode "_.SNAP" "SNAPMODE")
 (princ "\n")
 (princ)
