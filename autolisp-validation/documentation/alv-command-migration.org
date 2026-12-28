@@ -1561,6 +1561,10 @@ ALV-CMD-338 checks BricsCAD V25 GEOIMPORT under --advanced. Set :source-location
 
 ALV-CMD-339 checks BricsCAD V25 GEOIMPORT under --advanced. Supply canonical :source-datum and :drawing-datum IDs without aliases. Set :datum-transform to "absent", "unverified" or "verified" and :datum-use to "equivalent" or "review". Only explicit reliance across distinct datums with an absent or unverified transformation triggers the warning. Omitted transformation evidence remains unknown.
 
+** Check geographic marker reorientation against latitude and longitude updates
+
+ALV-CMD-340 checks AutoCAD GEOREORIENTMARKER under --advanced. Set :marker-update to "coordinates" for consumers requiring updated latitude or longitude, or "placement" for a model-space change only. Recognize a new marker point followed by an angle or two direction points.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

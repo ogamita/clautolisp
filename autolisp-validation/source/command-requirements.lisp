@@ -332,6 +332,7 @@
                     :drawing-location ("assigned" "missing")
                     :datum-transform ("absent" "unverified" "verified")
                     :datum-use ("equivalent" "review")
+                    :marker-update ("coordinates" "placement")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

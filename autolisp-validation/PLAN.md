@@ -478,3 +478,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-337 Compare merged grading transitions with required profile samples.
 - [x] ALV-CMD-338 Check both drawing locations before geographic import.
 - [x] ALV-CMD-339 Check geographic import across different datums before coordinate reuse.
+- [x] ALV-CMD-340 Check geographic marker reorientation against latitude and longitude updates.

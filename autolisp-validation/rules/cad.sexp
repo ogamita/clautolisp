@@ -11701,14 +11701,14 @@
     (:id "ALV-CMD-339-NEG" :kind :negative :status :scenario :fixture "Verify target transformation and control points before reliance" :expect :no-finding)
     (:id "ALV-CMD-339-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-340" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-340" :revision 2 :category :cmd :volume :cad
    :title "Reorientation of geographic marker mistaken for change in latitude or longitude"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Reorientation of geographic marker mistaken for change in latitude or longitude" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOREORIENTMARKER")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOREORIENTMARKER" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-340-POS" :kind :positive :status :scenario :fixture "Verified command changes marker position or north direction without changing lat/long and consumer expects geographic coordinates updated" :expect :finding)
     (:id "ALV-CMD-340-NEG" :kind :negative :status :scenario :fixture "Use verified geographic location change and check resulting coordinates" :expect :no-finding)

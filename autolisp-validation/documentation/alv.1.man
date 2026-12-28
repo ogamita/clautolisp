@@ -793,6 +793,8 @@ ALV-CMD-337 checks BricsCAD V25 GRADINGEDIT Merge under --advanced. Provide :tra
 ALV-CMD-338 checks BricsCAD V25 GEOIMPORT under --advanced. Set :source-location for the drawing chosen in the dialog and :drawing-location for the destination to "assigned" or "missing". A confirmed missing location on either side is sufficient. Omit unknown states.
 .PP
 ALV-CMD-339 checks BricsCAD V25 GEOIMPORT under --advanced. Supply canonical :source-datum and :drawing-datum IDs without aliases. Set :datum-transform to "absent", "unverified" or "verified" and :datum-use to "equivalent" or "review". Only explicit reliance across distinct datums with an absent or unverified transformation triggers the warning. Omitted transformation evidence remains unknown.
+.PP
+ALV-CMD-340 checks AutoCAD GEOREORIENTMARKER under --advanced. Set :marker-update to "coordinates" for consumers requiring updated latitude or longitude, or "placement" for a model-space change only. Recognize a new marker point followed by an angle or two direction points.
 .SH EXIT STATUS
 .TP
 .B 0

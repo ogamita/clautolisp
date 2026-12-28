@@ -1,6 +1,13 @@
 (in-package #:clautolisp.alv)
 
-(defun check-geographic-command (target name args facts issue)
+(defun geographic-point-p (analysis arg)
+  (or (edge-input-p arg)
+      (and (proper-form-p arg) (equal "LIST" (operator-name arg))
+           (unshadowed-name-p analysis nil "LIST")
+           (<= 3 (length (form-items arg)) 4)
+           (every #'option-number-p (rest (form-items arg))))))
+
+(defun check-geographic-command (analysis target name args values facts issue)
   (cond
     ((and (eq target :bricscad-v25) (equal name "GEOIMPORT"))
      (let ((from (getf facts :source-datum)) (to (getf facts :drawing-datum)))
@@ -21,5 +28,13 @@
                                 (source "the source drawing")
                                 (t "the destination drawing")))
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "GEOREORIENTMARKER")
+          (equal "coordinates" (getf facts :marker-update))
+          (geographic-point-p analysis (second args))
+          (or (and (consp (third values)) (eq :range (first (third values))))
+              (and (geographic-point-p analysis (third args)) (geographic-point-p analysis (fourth args)))))
+     (funcall issue "ALV-CMD-340" (first args)
+              "Reorienting a marker preserves latitude and longitude. Set the geographic location to change those coordinates"
+              :warning))
     ;; End of geographic checks.
     ))
