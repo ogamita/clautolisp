@@ -2392,6 +2392,10 @@ ALV-CMD-533 checks documented interactive commands under --advanced. Specify :in
 
 ALV-CMD-534 checks the documented inquiry commands under --advanced. Specify :inquiry-use "typed" for a caller relying on the command return as report data, "model" for a required drawing mutation, or "report" for an independently consumed report. TIME is checked on its default or Display path only. Reading LASTPOINT separately after ID is distinct from relying on the return value.
 
+** Check entity snap commands used as geometry constructors
+
+ALV-CMD-535 checks BricsCAD V25 2D and 3D snap commands under --advanced. Specify :snap-result "geometry" for a required new entity or "snap" for point acquisition. Set :snap-context "prompt" for a running toggle or "active" for a temporary override. A snap inside an explicit construction command is not itself a construction request.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

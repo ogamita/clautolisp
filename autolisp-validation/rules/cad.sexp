@@ -15512,14 +15512,14 @@
     (:id "ALV-CMD-534-NEG" :kind :negative :status :scenario :fixture "Use typed target API or independently validate report and requested state" :expect :no-finding)
     (:id "ALV-CMD-534-UNKNOWN" :kind :unknown :status :scenario :fixture "Report format, result channel or intent unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-535" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-535" :revision 2 :category :cmd :volume :cad
    :title "Object snap keyword treated as standalone geometry construction"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :geometry-contracts :command-traces)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Object snap keyword treated as standalone geometry construction" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ENDPOINT" "AutoLISP Spec 0.14.87 / Command Entry: MIDPOINT" "AutoLISP Spec 0.14.87 / Command Entry: NEAREST" "AutoLISP Spec 0.14.87 / Command Entry: NODE" "AutoLISP Spec 0.14.87 / Command Entry: PARALLEL" "AutoLISP Spec 0.14.87 / Command Entry: PERPENDICULAR" "AutoLISP Spec 0.14.87 / Command Entry: TANGENT" "AutoLISP Spec 0.14.87 / Command Entry: ZCENTER" "AutoLISP Spec 0.14.87 / Command Entry: ZINTERSECTION" "AutoLISP Spec 0.14.87 / Command Entry: ZKNOT" "AutoLISP Spec 0.14.87 / Command Entry: ZMIDPOINT" "AutoLISP Spec 0.14.87 / Command Entry: ZNEAREST" "AutoLISP Spec 0.14.87 / Command Entry: ZPERPENDICULAR" "AutoLISP Spec 0.14.87 / Command Entry: ZVERTEX")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ENDPOINT" "AutoLISP Spec 0.14.87 / Command Entry: MIDPOINT" "AutoLISP Spec 0.14.87 / Command Entry: NEAREST" "AutoLISP Spec 0.14.87 / Command Entry: NODE" "AutoLISP Spec 0.14.87 / Command Entry: PARALLEL" "AutoLISP Spec 0.14.87 / Command Entry: PERPENDICULAR" "AutoLISP Spec 0.14.87 / Command Entry: TANGENT" "AutoLISP Spec 0.14.87 / Command Entry: ZCENTER" "AutoLISP Spec 0.14.87 / Command Entry: ZINTERSECTION" "AutoLISP Spec 0.14.87 / Command Entry: ZKNOT" "AutoLISP Spec 0.14.87 / Command Entry: ZMIDPOINT" "AutoLISP Spec 0.14.87 / Command Entry: ZNEAREST" "AutoLISP Spec 0.14.87 / Command Entry: ZPERPENDICULAR" "AutoLISP Spec 0.14.87 / Command Entry: ZVERTEX" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-535-POS" :kind :positive :status :scenario :fixture "Verified snap modifier only alters running or prompt-specific snap state but program requires actual geometry creation" :expect :finding)
     (:id "ALV-CMD-535-NEG" :kind :negative :status :scenario :fixture "Use valid snap within required point acquisition and explicit geometry construction" :expect :no-finding)

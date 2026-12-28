@@ -461,6 +461,7 @@
                     :view-use ("geometry" "presentation")
                     :dialog-interface ("dialog" "prompts")
                     :inquiry-use ("typed" "model" "report")
+                    :snap-result ("geometry" "snap")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

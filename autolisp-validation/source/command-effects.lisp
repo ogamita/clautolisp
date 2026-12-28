@@ -24,6 +24,8 @@
     (:inquiry :autocad "ACADINFO" "TREESTAT")
     (:inquiry :bricscad-v25 "COMMANDS" "DATE" "REDSDKINFO" "-XLIST")
     (:inquiry :native "ID" "QUICKCALC" "STATUS" "TIME" "XLIST" "VPSCALE")
+    (:snap :bricscad-v25 "ENDPOINT" "MIDPOINT" "NEAREST" "NODE" "PARALLEL" "PERPENDICULAR" "TANGENT"
+      "ZCENTER" "ZINTERSECTION" "ZKNOT" "ZMIDPOINT" "ZNEAREST" "ZPERPENDICULAR" "ZVERTEX")
     ))
 
 (defun command-effect-p (target name group)
@@ -69,6 +71,14 @@
               (if (equal "typed" (getf facts :inquiry-use))
                   "The command return does not contain typed report data. Read the value through a verified API"
                   "This inquiry does not edit model geometry. Invoke the required edit and check its result")
+              :warning))
+    ((and (equal "geometry" (getf facts :snap-result))
+          (getf facts :snap-context) (command-effect-p target name :snap))
+     (funcall issue "ALV-CMD-535" (first args)
+              (format nil "~A ~A. Use the acquired point in an explicit construction command"
+                      name (if (equal "active" (getf facts :snap-context))
+                               "overrides snapping for the current operation"
+                               "changes the running snap setting"))
               :warning))
     ;; End of command effect checks.
     ))
