@@ -168,6 +168,18 @@
                  (and (= 4 (length args)) (command-point-input-p analysis (third args)))))
     (reference-choice analysis name (car (last args)) '(("ACCEPT" "_ACCEPT") ("DECLINE" "_DECLINE")))))
 
+(defun planar-surface-fit-p (analysis name args facts)
+  (let* ((decision (fit-decision analysis name args))
+         (mode (and (command-point-input-p analysis (second args))
+                    (reference-choice analysis name (third args) '(("MODE" "_MODE"))))))
+    (and (if decision (equal decision "ACCEPT") (equal "accepted" (getf facts :fit-outcome)))
+         (if mode
+             (and (or (= 4 (length args)) (and (= 5 (length args)) decision))
+                  (reference-choice analysis name (fourth args)
+                                    '(("RECTANGLE" "_RECTANGLE") ("CONTOUR" "_CONTOUR"))))
+             (and (<= (length args) 2)
+                  (member (getf facts :planar-mode) '("rectangle" "contour") :test #'equal))))))
+
 (defun check-point-cloud-command (analysis target name args values facts state issue)
   (when (and (eq target :bricscad-v25)
              (member name '("POINTCLOUDFITCYLINDER" "POINTCLOUDFITPLANAR") :test #'equal)
@@ -352,6 +364,12 @@
           (equal "model" (getf facts :cloud-view)))
      (funcall issue "ALV-CMD-381" (first args)
               "Cylinder fitting requires Bubble Viewer. Open the viewer and verify the current scan before selecting the axis"
+              :warning))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDFITPLANAR")
+          (equal "volume" (getf facts :planar-output))
+          (planar-surface-fit-p analysis name args facts))
+     (funcall issue "ALV-CMD-383" (or (fourth args) (first args))
+              "Rectangle and contour modes produce surfaces. Select solid mode and verify the volume before use"
               :warning))
     ;; End of point cloud checks.
     ))

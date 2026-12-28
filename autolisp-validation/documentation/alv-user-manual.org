@@ -1813,6 +1813,10 @@ ALV-CMD-381 checks BricsCAD V25 POINTCLOUDFITCYLINDER under --advanced. Specify 
 
 ALV-CMD-382 checks BricsCAD V25 POINTCLOUDFITCYLINDER and POINTCLOUDFITPLANAR under --advanced. Set :fit-use to "inserted" if ENTLAST is used to retrieve the proposed geometry, or "inspection" for unrelated reads. Resolve explicit Accept or Decline after axis picks or a planar seed. Supply :fit-outcome "preview", "declined" or "accepted" for verified interactive outcomes. Missing evidence alone does not establish a preview.
 
+** Check accepted planar fit modes against volume requirements
+
+ALV-CMD-383 checks BricsCAD V25 POINTCLOUDFITPLANAR under --advanced. Specify :planar-output as "volume" or "surface". ALV checks a seed followed by Mode, Rectangle or Contour and Accept. For an interactive invocation provide :planar-mode ("rectangle", "contour" or "solid") and :fit-outcome "accepted". A declined proposal produces no surface to classify.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

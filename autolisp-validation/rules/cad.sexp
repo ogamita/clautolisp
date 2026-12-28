@@ -12260,14 +12260,14 @@
     (:id "ALV-CMD-382-NEG" :kind :negative :status :scenario :fixture "Confirm accepted result and query generated object" :expect :no-finding)
     (:id "ALV-CMD-382-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-383" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-383" :revision 2 :category :cmd :volume :cad
    :title "Planar fit surface consumed as solid despite mode choice"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :geometry-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Planar fit surface consumed as solid despite mode choice" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDFITPLANAR")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDFITPLANAR" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-383-POS" :kind :positive :status :scenario :fixture "Verified rectangle or contour surface mode not solid and consumer requires volume" :expect :finding)
     (:id "ALV-CMD-383-NEG" :kind :negative :status :scenario :fixture "Select verified solid mode and validate resulting entity type" :expect :no-finding)

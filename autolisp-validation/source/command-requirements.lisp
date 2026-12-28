@@ -359,6 +359,8 @@
                     :cloud-view ("model" "bubble")
                     :fit-use ("inserted" "inspection")
                     :fit-outcome ("preview" "declined" "accepted")
+                    :planar-output ("volume" "surface")
+                    :planar-mode ("rectangle" "contour" "solid")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
