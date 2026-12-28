@@ -89,6 +89,12 @@
                "Different flow cross-sections require a reducer. Match the sections or include the extra part"
                :warning))))
 
+(defun short-reference-selection (inputs facts minimum)
+  (let ((picks (bim-selection inputs)))
+    (when (and picks (every (lambda (item) (selected-entity-p item facts :planar-references)) picks)
+               (< (length (remove-duplicates picks :key #'name-of :test #'string-equal)) minimum))
+      (first picks))))
+
 (defun check-bim-command (analysis name args facts state issue)
   (declare (ignorable analysis state))
   (cond
@@ -156,5 +162,10 @@
          (funcall issue "ALV-CMD-150" (or (second args) (first args))
                   (format nil "Entire drawing includes ~A. Select approved inputs for space inversion" outside)
                   :warning))))
+    ((equal name "BIMPROPAGATECORNER")
+     (let ((short (short-reference-selection (rest args) facts 3)))
+       (when short
+         (funcall issue "ALV-CMD-152" short
+                  "Select at least three planar reference solids forming a 3D corner" :warning))))
     ;; End of BIM checks.
     ))

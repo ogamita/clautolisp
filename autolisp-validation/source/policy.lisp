@@ -208,6 +208,7 @@
     (:single-solid-use ("wall"))
     (:inversion-inputs ("a" "b"))
     (:inversion-scope ("a"))
+    (:planar-references ("wall" "slab"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
