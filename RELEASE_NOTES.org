@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.277 / alfe 2.6.277 /
-read-autolisp 2.6.277). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.278 / alfe 2.6.278 /
+read-autolisp 2.6.278). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2063,6 +2063,19 @@ drawn. The curves are cut where AutoCAD and BricsCAD cut them: at the borders, a
 closed spline as its outline, and in AutoCAD dialects at the poles of a ball. IMPRINT takes solids and surfaces whose sides are
 bent. In AutoCAD dialects, with SURFACEASSOCIATIVITY 0, DELOBJ now tells whether the curves of EXTRUDE, REVOLVE, SWEEP and LOFT to a
 surface go away; before, they always stayed. In BricsCAD dialects, DELOBJ 2 takes the path of a surface too.
+
+*2.6.278*: *SWEEP and EXTRUDE along splines, helices and ellipses, with Scale and Twist.* SWEEP, the option Path of EXTRUDE and
+AddExtrudedSolidAlongPath take a spline, a helix or an ellipse as the path, open or closed, in a plane or not (the method takes only
+one in a plane under AutoCAD dialects, as AutoCAD does), and make solids and surfaces with the volumes, areas and boxes of AutoCAD
+2022 and BricsCAD V25; before, a message said that it is not done. The options Scale and Twist of SWEEP work along lines, arcs and
+curves, and along polylines whose joints are smooth. As on the products, Scale is an option of AutoCAD only (BricsCAD's =S= is
+Subtract), AutoCAD makes nothing with Scale along a closed path or over a corner, and a closed path takes a Twist only when the
+outline comes back to itself. SWEEP now puts the outline where the products do in more cases: an outline in whose box the path
+begins stays on that point; AutoCAD begins at the end of the path that is nearer to where it was picked, which is 0,0 when the path
+is given as an entity name alone, and turns the outline by the real way of the path. A swept surface has its Scale and Twist as
+properties and in its DXF groups 48 and 45; LinetypeScale and CHPROP no longer change that Scale, and it comes back from a DXF file.
+Writing, reading and measuring solids with many nodes no longer takes minutes. Not done: the options Bank, Reference and Expression,
+and paths that join splines with other pieces.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

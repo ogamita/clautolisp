@@ -255,8 +255,11 @@ are missing are added. The XDATA cell (-3 ...) stays last."
                            for position from 0
                            for code = (%dxf-code pair)
                            when (or (and (member code *dxf-common-codes*)
-                                         ;; after its marker a section has the colour of its indicator
-                                         (not (and (eql code 62) (<= start position) (equalp type "SECTIONOBJECT"))))
+                                         ;; after its marker a section has the colour of its indicator, and a surface how much its profile grows
+                                         (not (and (<= start position)
+                                                   (case code
+                                                     (62 (equalp type "SECTIONOBJECT"))
+                                                     (48 (member type '("SWEPTSURFACE" "EXTRUDEDSURFACE") :test #'equalp))))))
                                     (and (< position start) (member code *dxf-shared-codes*)))
                              collect pair))
              (own (remove-if (lambda (pair)

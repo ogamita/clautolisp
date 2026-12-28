@@ -193,8 +193,8 @@ ObjectName."
 ;;; --- Every entity ------------------------------------------------------------------------
 
 (define-entity-property "LinetypeScale" (:graphical)
-  :get (%num (%group data 48 1.0d0))
-  :put (%put-group data 48 (%real-value value name :from (if (%bricscad-p) nil 0))))
+  :get (%num (%group (%without-sweep-scale data) 48 1.0d0))
+  :put (%with-linetype-scale data (%real-value value name :from (if (%bricscad-p) nil 0))))
 
 (defparameter *line-weights*
   '(-3 -2 -1 0 5 9 13 15 18 20 25 30 35 40 50 53 60 70 80 90 100 106 120 140 158 200 211))

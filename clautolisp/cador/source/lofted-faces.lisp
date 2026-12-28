@@ -131,7 +131,7 @@ way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID wit
                                append (loop with from = (svref (scurve-places curve) i) with to = (svref (scurve-places curve) (1+ i))
                                             for part below parts collect (* scale (+ from (* part (/ parts) (- to from))))))
                          (list (ltable-turn table))))
-             (steps (max 2 (ceiling 6 (1- (length rails)))))
+             (steps (max (if (< 32 (length rails)) 1 2) (ceiling 6 (1- (length rails)))))
              (vs (append (loop for i below (1- (length rails))
                                append (loop with from = (first (svref rails i)) with to = (first (svref rails (1+ i))) for part below steps collect (+ from (* part (/ steps) (- to from)))))
                          (list 1.0d0)))
@@ -196,6 +196,27 @@ way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID wit
   "(values U V) of the place on a :LOFTED FACE, which may go on beyond its ends, that is nearest to POINT."
   (%lofted-grid face)
   (destructuring-bind (x y z) point (%lofted-nearest (%lofted-table face) (float x 1.0d0) (float y 1.0d0) (float z 1.0d0))))
+
+(defun %on-lofted-p (face point)
+  "Whether the place on the surface of the :LOFTED FACE nearest to POINT is between its ends."
+  (let ((v (nth-value 1 (%lofted-place face point)))) (<= -1d-9 v (+ 1 1d-9))))
+
+(defun %whole-lofted-p (face)
+  "Whether the loops of the :LOFTED FACE go along the ends of its surface only."
+  (let ((loops (sface-loops face)) (last (if (%ring-profile-p face) nil +half-turn+)))
+    (unless (and (sface-border face) (eq loops (car (sface-border face))))
+      (setf (sface-border face)
+            (cons loops
+                  (and loops
+                       (loop for loop in loops
+                             always (loop for edge in loop
+                                          always (or (%point-loop-p (list edge))
+                                                     (flet ((places (part) (multiple-value-list (%lofted-place face (%redge-at edge part)))))
+                                                       (let ((here (list (places 0.13d0) (places 0.5d0) (places 0.87d0))))
+                                                         (or (every (lambda (place) (< (abs (second place)) 1d-6)) here) (every (lambda (place) (< (abs (- 1 (second place))) 1d-6)) here)
+                                                             (and last (or (every (lambda (place) (< (abs (first place)) 1d-6)) here)
+                                                                           (every (lambda (place) (< (abs (- last (first place))) 1d-6)) here)))))))))))))
+    (cdr (sface-border face))))
 
 (defun %lofted-speeds (face)
   "(values ALONG-U ALONG-V): how fast a point of the :LOFTED FACE goes at most along its two coordinates."

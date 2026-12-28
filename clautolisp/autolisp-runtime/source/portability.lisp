@@ -1637,7 +1637,10 @@ cross of the size 0, or no linetype, later."
  "PYRAMID measures the radius of its base to the middle of a side on AutoCAD and to a corner on BricsCAD unless it is told Inscribed
 or Circumscribed. AddBox, AddCylinder and the other methods refuse a size that is not positive on AutoCAD; BricsCAD makes a
 solid with nothing in it. SWEEP puts the outline on the path by its centroid on BricsCAD and by the mean of twenty points along it on
-AutoCAD, and the two turn it otherwise: the option Base point and an outline that is alike on all sides avoid that. POLYSOLID makes
+AutoCAD, and the two turn it otherwise: the option Base point and an outline that is alike on all sides avoid that. An outline in
+whose box the path begins stays there on both. AutoCAD begins at the end of the path that is nearer to the point of the pick (0,0 for
+an entity name alone), BricsCAD at its beginning. The option Scale of SWEEP is AutoCAD's; BricsCAD takes S for Subtract. AddExtrudedSolidAlongPath
+refuses a path that is in no plane on AutoCAD, and BricsCAD goes along it. POLYSOLID makes
 one solid on AutoCAD and one of each side on BricsCAD, which also asks for the height at the end. EXTRUDE, REVOLVE and SWEEP make
 surfaces of open curves: AutoCAD keeps the curves while SURFACEASSOCIATIVITY is 1, BricsCAD erases them unless DELOBJ is 0, and makes nothing after MOde SOlid; the
 MOde is kept for the next commands on AutoCAD only. A curve drawn upside down in a plane parallel to the current one is extruded by a
@@ -1659,7 +1662,10 @@ AutoCAD refuses open curves then, and BricsCAD makes the surface of LOFTNORMALS 
                ("probe-spline-profiles.lsp" . "probes/sunset/probe-spline-profiles.lsp")
                ("thicken-of-lofts-autocad-2022-console.txt" . "probes/sunset/results/thicken-of-lofts-autocad-2022-console.txt")
                ("probe-solid-profiles.lsp" . "probes/sunset/probe-solid-profiles.lsp")
-               ("probe-solids-along-paths-3.lsp" . "probes/sunset/probe-solids-along-paths-3.lsp")))
+               ("probe-solids-along-paths-3.lsp" . "probes/sunset/probe-solids-along-paths-3.lsp")
+               ("probe-sweep-along-curves.lsp" . "probes/sunset/probe-sweep-along-curves.lsp")
+               ("probe-sweep-places.lsp" . "probes/sunset/probe-sweep-places.lsp")
+               ("probe-solids-along-splines.lsp" . "probes/sunset/probe-solids-along-splines.lsp")))
 
 (register-dialect-warning
  :tag "command-version"

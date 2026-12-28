@@ -94,7 +94,7 @@
   (%along-paths "(sw (ci '(50 0 0) 1) (po 0 '((0 0 0) (10 0 0) (10 10 0)))) (vols)" (format nil "(\"~,3F\")" (* 20 pi)))
   (%along-paths "(sw (ci '(50 0 0) 1) (ci '(0 0 0) 10)) (vols)" (format nil "(\"~,3F\")" (* 20 pi pi)))
   ;; what is not supported leaves all as it is
-  (%along-paths "(command \"_.SWEEP\" (ci '(50 0 0) 1) \"\" \"_T\" 30.0 (li '(0 0 0) '(10 0 0))) (command) (kinds)" "(\"CIRCLE\" \"LINE\")"))
+  (%along-paths "(command \"_.SWEEP\" (ci '(50 0 0) 1) \"\" \"_T\" \"_B\" (li '(0 0 0) '(10 0 0))) (command) (kinds)" "(\"CIRCLE\" \"LINE\")"))
 
 (test solids-along-paths-are-closed
   (uiop:with-temporary-file (:pathname file :type "stl")

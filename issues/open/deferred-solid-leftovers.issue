@@ -46,8 +46,16 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
 
 - Paths: a corner between a line and an arc, or between two arcs, of an outline that is not square to the path (one that is, is done in
   2.6.263); an arc that does not
-  start square to an outline that is not turned; splines, ellipses and helices; the options Scale and Twist of =SWEEP=. All these are
-  left as they are, with a message.
+  start square to an outline that is not turned. All these are left as they are, with a message.
+- Splines, ellipses and helices as paths, and the options Scale and Twist of =SWEEP=, are done in 2.6.278
+  (=cador/source/swept-along-curves.lisp=; =probes/sunset/probe-sweep-along-curves.lsp= and =probe-sweep-places.lsp=,
+  =probe-solids-along-splines.lsp=, AutoCAD 2022 and BricsCAD V25; V27 did not start that day; some 170 cases more in AutoCAD's core console). Not done: the options Bank (Courbes in a
+  French BricsCAD) and Expression, Reference of Scale, Scale and Twist along polylines that are not in a plane, and chains of splines
+  with other curves. What differs: with Scale AutoCAD's volume is up to 0.4 % off the exact one, which is given here; =EXPLODE= of a round
+  outline on a closed path gives two circles and two splines on both products, here two surfaces; BricsCAD V25's volume
+  with Twist along a helix is 5e-3 greater. AutoCAD writes the path of a swept surface along a
+  helix as class 501, here it is a spline.
+- Not to be probed again: Scale 0 and a wrong keyword at the prompt for the path of =SWEEP= in AutoCAD 2022, which does not come back.
 - =POLYSOLID=: the option Separate Off of BricsCAD (one solid); a 3D polyline as the object, of which BricsCAD makes a wall in a strange
   plane; after an object that crosses itself the products ask for another, here the command ends.
 - BricsCAD V25 and V27 move a point given by =COMMAND= to =POLYSOLID=, =3DPOLY= and the like to a near end, middle or centre even while
@@ -134,7 +142,6 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   for its own solids; for a turned solid cut beside its axis, in the format of 2018, up to 0.005 of it more or less.
 - Surfaces of =EXTRUDE=, =REVOLVE= and =SWEEP= are done in 2.6.252, and RETURN for a size (=cador/source/command-swept-surfaces.lisp=;
   =probes/sunset/probe-swept-surfaces.lsp=, =-2=, =-3=, AutoCAD 2022, BricsCAD V25 and V27). What differs still:
-  - =SWEEP= of a polyline along a path in its plane that goes back along x: AutoCAD puts its middle on the other side.
   - AutoCAD gives a wrong box for a moved or scaled REVOLVEDSURFACE or SWEPTSURFACE (that of before, or half of it); here it is the
     right one. The group 10 of such a revolved one and the profile of such a swept one after =SCALE= differ too.
   - =SWEEP= of a closed outline to a surface on BricsCAD writes 90 37 and 70 1 for the profile, a region without its body. LibreDWG

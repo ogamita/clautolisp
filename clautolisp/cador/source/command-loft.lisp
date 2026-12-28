@@ -601,7 +601,7 @@ and why not."
 
 (defun %straight-path-p (edges sections)
   (let ((way (%v- (%loft-middle (first (last sections))) (%loft-middle (first sections)))))
-    (and edges (null (rest edges)) (null (redge-centre (first edges)))
+    (and edges (null (rest edges)) (%straight-p (first edges))
          (< (%vlen (%cross-product (%vunit way) (%redge-direction (first edges) 0))) 1d-7)
          (%straight-loft-p sections))))
 

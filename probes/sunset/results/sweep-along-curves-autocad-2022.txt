@@ -1,0 +1,146 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+SWEEP rectangle, line
+  3DSOLID (3.0 (0.0 0.0 3.0) (9.0625 9.25 0.3125))
+  box ((-0.5 -0.25 0.0) (0.5 0.25 6.0))
+  parts ("REGION" "REGION" "REGION" "REGION" "REGION" "REGION") 6
+SWEEP circle, flat spline
+  3DSOLID (10.5793 (4.2074 0.0 3.9378) (6.8404 128.767 123.249))
+  box ((-0.5 -0.5 0.0) (8.5 0.5 8.0))
+  parts ("REGION" "REGION" "SURFACE") 3
+SWEEP rectangle, flat spline
+  3DSOLID (6.7351 (4.2074 0.0 3.9377) (4.2045 82.2295 78.3057))
+  box ((-0.5 -0.25 0.0) (8.5 0.25 8.0))
+  parts ("REGION" "REGION" "REGION" "REGION" "SURFACE" "SURFACE") 6
+SWEEP circle, flat spline in the plane
+  3DSOLID (10.5793 (4.2074 3.9378 0.0) (6.8404 123.249 128.767))
+  box ((-0.5 0.0 -0.5) (8.5 8.0 0.5))
+  parts ("REGION" "REGION" "SURFACE") 3
+SWEEP rectangle, flat spline in the plane
+  3DSOLID (6.7351 (4.2408 3.9285 -0.0132) (4.2165 78.2871 82.223))
+  box ((-0.4737 0.0 -0.2632) (8.5263 8.0 0.2368))
+  parts ("REGION" "REGION" "REGION" "REGION" "SURFACE" "SURFACE") 6
+SWEEP circle, spline in space
+  3DSOLID (14.3737 (4.4923 4.1663 4.6415) (14.3359 328.618 317.036))
+  box ((-0.5 -0.5 0.0) (10.416 8.5 9.2774))
+  parts ("REGION" "REGION" "SURFACE") 3
+SWEEP rectangle, spline in space
+  3DSOLID (9.1508 (4.4918 4.1664 4.6416) (8.9418 208.882 201.726))
+  box ((-0.5 -0.25 0.0) (10.4361 8.3027 9.2907))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+SWEEP circle, helix
+  3DSOLID (44.6625 (0.0 0.0 3.0) (341.901 321.205 431.002))
+  box ((-3.5 -3.5 -0.4972) (3.5 3.5 6.4972))
+  parts ("REGION" "REGION" "SURFACE") 3
+SWEEP rectangle, helix
+  3DSOLID (28.6797 (0.0 0.0 2.9869) (221.524 208.786 282.527))
+  box ((-3.5264 -3.5264 -0.2617) (3.5264 3.5264 6.2355))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+SWEEP circle, conical helix
+  3DSOLID (44.7009 (0.0075 0.2109 2.6709) (335.186 364.179 470.692))
+  box ((-4.1682 -4.0016 -0.4984) (4.4998 4.3348 6.4938))
+  parts ("REGION" "REGION" "SURFACE") 3
+SWEEP rectangle, conical helix
+  3DSOLID (28.7038 (0.0074 0.2109 2.6868) (217.496 236.024 308.206))
+  box ((-4.1946 -4.028 -0.2361) (4.5267 4.3612 6.2599))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+SWEEP circle, part of an ellipse
+  3DSOLID (7.6837 (2.2231 0.0 2.3289) (2.3788 58.5958 57.1775))
+  box ((-2.6084 -0.5 0.0) (6.5 0.5 3.5))
+  parts ("REGION" "REGION" "SURFACE") 3
+SWEEP rectangle, part of an ellipse
+  3DSOLID (4.9034 (2.2266 0.0263 2.3335) (1.4612 37.2359 36.5919))
+  box ((-2.5556 -0.4737 0.0) (6.2632 0.5263 3.2632))
+  parts ("REGION" "REGION" "REGION" "REGION" "SURFACE" "SURFACE") 6
+SWEEP circle, ellipse
+  3DSOLID (22.8279 (0.0 0.0 0.0) (122.371 349.129 468.646))
+  box ((-6.5 -3.5 -0.5) (6.5 3.5 0.5))
+  parts ("CIRCLE" "CIRCLE" "SPLINE" "SPLINE") 4
+SWEEP rectangle, ellipse
+  3DSOLID (14.6153 (0.0 0.0 -0.0132) (79.4404 225.686 304.517))
+  box ((-6.5263 -3.5263 -0.2632) (6.5263 3.5263 0.2368))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE") 4
+SWEEP circle, closed spline
+  3DSOLID (23.9212 (-0.2142 1.6032 0.0) (297.384 269.683 564.077))
+  box ((-5.4193 -3.9641 -0.5) (5.1534 6.8844 0.5))
+  parts ("CIRCLE" "CIRCLE" "SPLINE" "SPLINE") 4
+SWEEP rectangle, closed spline
+  3DSOLID (15.3131 (-0.2139 1.6027 0.0132) (192.223 174.384 365.969))
+  box ((-5.4456 -3.9904 -0.2368) (5.1798 6.9107 0.2632))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE") 4
+SWEEP line, flat spline
+  SWEPTSURFACE (13.4702 28.9405)
+  box ((-0.5 0.0 0.0) (8.5 0.0 8.0))
+  parts ("LINE" "LINE" "SPLINE" "SPLINE") 4
+SWEEP line, spline in space
+  SWEPTSURFACE (18.3012 38.6023)
+  box ((-0.5 0.0 0.0) (10.4136 8.0541 9.2757))
+  parts ("LINE" "LINE" "SPLINE" "SPLINE") 4
+SWEEP line, helix
+  SWEPTSURFACE (56.869 115.75)
+  box ((-3.5 -3.5 0.0) (3.5 3.5 6.0))
+  parts ("LINE" "LINE" "SPLINE" "SPLINE") 4
+SWEEP rectangle not aligned, flat spline
+  3DSOLID (6.7351 (4.2074 0.0 3.9377) (4.2045 82.2295 78.3057))
+  box ((-0.5 -0.25 0.0) (8.5 0.25 8.0))
+  parts ("REGION" "REGION" "REGION" "REGION" "SURFACE" "SURFACE") 6
+SWEEP rectangle twisted, line
+  3DSOLID (3.0 (0.0 0.0 3.0) (9.2159 9.0966 0.3125))
+  box ((-0.559 -0.559 0.0) (0.559 0.559 6.0))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+SWEEP rectangle scaled, line
+  3DSOLID (1.75 (0.0 0.0 2.3571) (4.701 4.7737 0.1211))
+  box ((-0.5 -0.25 0.0) (0.5 0.25 6.0))
+  parts ("REGION" "REGION" "REGION" "REGION" "REGION" "REGION") 6
+SWEEP rectangle twisted, arc
+  3DSOLID (5.0084 (2.2943 3.5459 -0.0291) (2.8825 34.7127 37.0835))
+  box ((-2.1793 0.0 -0.5884) (5.5293 5.4071 0.5296))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+SWEEP rectangle scaled, arc
+  3DSOLID (2.9411 (3.0988 3.0157 -0.0106) (1.4557 18.2778 19.6517))
+  box ((-2.1902 0.0 -0.2632) (5.5263 5.3213 0.2368))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+SWEEP rectangle twisted, flat spline
+  3DSOLID (6.735 (4.2035 -0.0002 3.9407) (4.2141 81.8394 78.3391))
+  box ((-0.5015 -0.559 0.0) (8.2563 0.559 8.0))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+SWEEP rectangle scaled, flat spline
+  3DSOLID (3.8293 (2.9897 0.0 3.2527) (2.0598 41.307 39.3533))
+  box ((-0.5 -0.25 0.0) (8.2506 0.25 8.0))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+SWEEP rectangle twisted, spline in space
+  3DSOLID (9.1506 (4.49 4.1687 4.6417) (8.9506 209.33 201.632))
+  box ((-0.5012 -0.2579 0.0) (10.2518 8.5249 9.1679))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+SWEEP rectangle scaled, spline in space
+  3DSOLID (5.0918 (3.1805 2.9067 3.9105) (4.8164 102.234 98.0335))
+  box ((-0.5 -0.25 0.0) (10.208 8.1251 9.1387))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+SWEEP rectangle twisted, helix
+  3DSOLID (28.5116 (0.0 0.0053 2.9618) (217.79 204.88 275.495))
+  box ((-3.5697 -3.5769 -0.2617) (3.5742 3.5618 6.471))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+SWEEP rectangle scaled, helix
+  3DSOLID (16.7016 (0.0076 0.2097 2.3447) (115.027 123.326 160.445))
+  box ((-3.4827 -3.4607 -0.2617) (3.5263 3.5046 6.1178))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+SWEEP circle scaled, line
+  3DSOLID (2.7489 (0.0 0.0 2.3571) (7.4604 7.4604 0.2283))
+  box ((-0.5 -0.5 0.0) (0.5 0.5 6.0))
+  parts ("REGION" "REGION" "SURFACE") 3
+SWEEP rectangle scaled and twisted, line
+  3DSOLID (1.7466 (0.0 0.0 2.3577) (4.707 4.7613 0.1206))
+  box ((-0.5061 -0.3979 0.0) (0.5061 0.3979 6.0))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+SWEEP circle scaled, arc
+  3DSOLID (4.6014 (3.0809 3.0039 0.0) (2.3414 28.4552 30.413))
+  box ((-2.1848 0.0 -0.5) (5.5 5.3052 0.5))
+  parts ("REGION" "REGION" "SURFACE") 3
+SWEEP EXTRUDE of a rectangle, flat spline
+  3DSOLID (6.7351 (4.2074 0.0 3.9377) (4.2045 82.2295 78.3057))
+  box ((-0.5 -0.25 0.0) (8.5 0.25 8.0))
+  parts ("REGION" "REGION" "REGION" "REGION" "SURFACE" "SURFACE") 6
+SWEEP EXTRUDE of a rectangle, spline in space
+  3DSOLID (9.1508 (4.4918 4.1664 4.6416) (8.9418 208.882 201.726))
+  box ((-0.5 -0.25 0.0) (10.4361 8.3027 9.2907))
+  parts ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE") 6
+END

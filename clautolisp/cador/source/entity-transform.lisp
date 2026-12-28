@@ -165,6 +165,19 @@ the sense of their curves."
         (substitute (cons code value) pair data :test #'eq)
         (append data (list (cons code value))))))
 
+(defun %sweep-part (data)
+  "The groups of DATA from the class of an extruded or a swept surface on, where 48 is how much the profile grows; else NIL."
+  (member-if (lambda (pair) (and (consp pair) (eql 100 (car pair)) (member (%com-string (cdr pair)) '("AcDbExtrudedSurface" "AcDbSweptSurface") :test #'equal))) data))
+
+(defun %without-sweep-scale (data) (let ((own (%sweep-part data))) (if own (ldiff data own) data)))
+
+(defun %with-linetype-scale (data value)
+  "DATA with VALUE as the scale of the linetype."
+  (let* ((own (%sweep-part data)) (common (%without-sweep-scale data)) (layer (find 8 common :key (lambda (pair) (and (consp pair) (car pair))))))
+    (if (or (null own) (null layer) (assoc 48 (remove-if-not #'consp common)))
+        (append (%put-group common 48 value) own)
+        (append (loop for pair in common collect pair when (eq pair layer) collect (cons 48 value)) own))))
+
 (defun %put-normal (data normal)
   (if (or (assoc 210 (remove-if-not #'consp data)) (not (equal normal '(0.0d0 0.0d0 1.0d0))))
       (%put-group data 210 normal)

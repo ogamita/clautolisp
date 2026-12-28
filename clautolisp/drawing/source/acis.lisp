@@ -35,17 +35,28 @@
 (defun acis-lines (data)
   "The lines of the groups 1 and 3 of DATA. A line of more than 255 characters is in groups 3 with its end in a group 1, as
 AutoCAD writes it; a group 3 after a full group 1, as the DXF reference has it, goes on with that one."
-  (let ((lines '()) (begun nil) (last nil))
+  ;; the pieces of each line, the last one first, are put together at the end: a line can have thousands
+  (let ((lines '()) (begun '()) (last nil))
     (loop for pair in data
           when (and (consp pair) (stringp (cdr pair)))
             do (case (car pair)
-                 (1 (push (if begun (concatenate 'string begun (cdr pair)) (cdr pair)) lines)
-                  (setf last (cdr pair) begun nil))
-                 (3 (if (and (null begun) last (plusp (length (string-trim " " last))) (%unfinished-acis-line-p last))
-                        (setf (first lines) (concatenate 'string (first lines) (cdr pair)) last (cdr pair))
-                        (setf begun (concatenate 'string (or begun "") (cdr pair)))))))
+                 (1 (push (cons (cdr pair) begun) lines)
+                  (setf last (cdr pair) begun '()))
+                 (3 (cond ((and (null begun) last (plusp (length (string-trim " " last))) (%unfinished-acis-line-p last))
+                           (push (cdr pair) (first lines))
+                           (setf last (cdr pair)))
+                          (t (push (cdr pair) begun))))))
     (when begun (push begun lines))
-    (nreverse lines)))
+    (nreverse (mapcar #'%joined-pieces lines))))
+
+(defun %joined-pieces (pieces)
+  "The strings PIECES, the last one first, as one."
+  (if (null (rest pieces))
+      (first pieces)
+      (let* ((whole (make-string (loop for piece in pieces sum (length piece)))) (end (length whole)))
+        (dolist (piece pieces whole)
+          (decf end (length piece))
+          (replace whole piece :start1 end)))))
 
 (defun acis-groups (lines)
   "The groups 1 of LINES; what is before the last 255 characters of a longer one is in groups 3 before it, as AutoCAD writes it."
@@ -634,6 +645,18 @@ WEIGHTS or NIL; NIL when their numbers do not fit."
 
 (defun %record-field (record number) (cdr (nth number (rest record))))
 
+(defun %cubic-in-span (steps span controls at)
+  "(values POINT DERIVATIVE) at AT of the cubic spline of the knots STEPS, a vector, in its span SPAN, where the four CONTROLS are what counts."
+  (let ((row (coerce controls 'simple-vector)) (slope nil) (at (float at 1.0d0)) (first (- span 3)))
+    (flet ((between (part a b) (declare (type double-float part)) (mapcar (lambda (x y) (+ (* (- 1.0d0 part) x) (* part y))) a b)))
+      (loop for r from 1 to 3
+            do (when (= r 3)
+                 (let ((rate (/ 3 (- (svref steps (1+ span)) (svref steps span))))) (setf slope (mapcar (lambda (a b) (* rate (- b a))) (svref row 0) (svref row 1)))))
+               (loop for j from 0 to (- 3 r) for i from (+ first r)
+                     do (let ((from (svref steps i)))
+                          (setf (svref row j) (between (/ (- at from) (- (svref steps (+ i 4 (- r))) from)) (svref row j) (svref row (1+ j))))))))
+    (values (svref row 0) slope)))
+
 (defun %sheet-places (sheet)
   "A function of a point near the surface SHEET and the place (U V) of a point beside, or NIL, that gives (values U V POLE), and one of a
 place that gives (values ACROSS-U ACROSS-V), the directions in which the parameters grow. U is the parameter on the spline, V the way along
@@ -665,14 +688,20 @@ or the angle. POLE: the point is on the axis, where V is as before."
                  (guess (beside) (and beside (* sign (first beside)))))
           (when (member kind '(:ruled :lofted))
             (let ((other (when (eq kind :ruled) (acis-spline-function degree knots way nil))) (size (- high low))
-                  (rows (when (eq kind :lofted) (cons function (mapcar (lambda (row) (acis-spline-function degree knots row nil)) way)))))
+                  (rows (when (eq kind :lofted) (map 'simple-vector #'identity (cons function (mapcar (lambda (row) (acis-spline-function degree knots row nil)) way)))))
+                  (steps (when (eq kind :lofted)
+                           (coerce (loop for (at times) in place for i from 1 append (make-list (if (< 1 i (length place)) times 4) :initial-element (float at 1.0d0))) 'simple-vector)))
+                  (known nil))
               (labels ((on (u v)
                          (if rows (on-rows u v) (on-lines u v)))
                        (on-rows (u v)
-                         (let* ((beyond (cond ((< v 0) v) ((< 1 v) (- v 1)) (t 0))) (at (+ low (* size (- v beyond)))) (points '()) (ways '()))
-                           (dolist (row rows) (multiple-value-bind (point slope) (funcall row u) (push point points) (push slope ways)))
-                           (multiple-value-bind (point up) (funcall (acis-spline-function 3 place (reverse points) nil) at)
-                             (values (plus point (times (* beyond size) up)) (funcall (acis-spline-function 3 place (reverse ways) nil) at) (times size up)))))
+                         ;; only four of the rows count there
+                         (let* ((beyond (cond ((< v 0) v) ((< 1 v) (- v 1)) (t 0))) (at (+ low (* size (- v beyond)))) (points '()) (ways '()) (from 3) (to (1- (length rows))))
+                           (loop while (< from to) do (let ((middle (floor (+ from to) 2))) (if (< at (svref steps (1+ middle))) (setf to middle) (setf from (1+ middle)))))
+                           (loop for i from from downto (- from 3)
+                                 do (multiple-value-bind (point slope) (funcall (svref rows i) u) (push point points) (push slope ways)))
+                           (multiple-value-bind (point up) (%cubic-in-span steps from points at)
+                             (values (plus point (times (* beyond size) up)) (%cubic-in-span steps from ways at) (times size up)))))
                        (on-lines (u v)
                          ;; the point, and the directions of the two parameters
                          (multiple-value-bind (a along-a) (funcall function u)
@@ -692,8 +721,19 @@ or the angle. POLE: the point is on the axis, where V is as before."
                        (searched (point)
                          (let ((best nil))
                            (when rows
-                             (loop with count = (* 4 (length knots)) for i from 0 to count for u = (+ from (* period (/ i count)))
-                                   do (loop for j to 12 for v = (/ j 12.0d0) do (push (list (size (minus point (on u v))) u v) best))))
+                             (unless known
+                               (setf known
+                                     (loop with high = (max 12 (length place)) with count = (* (if (< 32 high) 1 4) (length knots))
+                                           for i from 0 to count for u = (+ from (* period (/ i count)))
+                                           nconc (loop for j to high for v = (/ j (float high 1.0d0)) collect (list (values (on u v)) u v)))))
+                             ;; the six that are nearest
+                             (loop with worst = nil
+                                   for (there u v) in known
+                                   do (let ((far (size (minus point there))))
+                                        (when (or (null (nthcdr 5 best)) (< far worst))
+                                          (setf best (merge 'list (list (list far u v)) best #'< :key #'first))
+                                          (when (nthcdr 6 best) (setf best (subseq best 0 6)))
+                                          (setf worst (first (first (last best))))))))
                            (loop with count = (if rows -1 (* 4 (length knots))) for i from 0 to count for u = (+ from (* period (/ i count)))
                                  do (multiple-value-bind (there across up) (on u 0.0d0)
                                       (declare (ignore across))

@@ -171,7 +171,9 @@ function that gives the normal to the outside at a point."
 
 (defun %in-face-p (face point)
   "(values INSIDE DISTANCE): whether POINT on the surface of FACE is in FACE, and how far its edge is."
-  (%in-loops-p (sface-loops face) point (lambda (place) (%surface-normal face place))))
+  (multiple-value-bind (inside far loop) (%in-loops-p (sface-loops face) point (lambda (place) (%surface-normal face place)))
+    ;; the nearest edge can be that of another turn, when the side goes along a helix
+    (values (if (and (eq :lofted (sface-kind face)) (funcall '%whole-lofted-p face)) (funcall '%on-lofted-p face point) inside) far loop)))
 
 (defun %quadratic-roots (a b c)
   (if (< (abs a) 1d-14)
