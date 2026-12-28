@@ -339,9 +339,11 @@ of SHEET; NIL when it does not cut it through."
   "The faces of the solid that the surface of FACES is when it is BY thick, to its front, or to its back when BY is negative, and those
 of them that are the surface at that distance; NIL when flat or round faces meet at an angle or a side would be no plane, cylinder or cone."
   (let* ((faces (%merged-sheet faces)) (all (loop for face in faces append (%sheet-edges face))) (there '()) (sides '()))
+    (when (rest faces)
+      (let ((corners (%corners-of-bent-sheet faces))) (when corners (return-from %sheet-made-thick (%sheet-with-corners-made-thick faces by corners)))))
     (dolist (face faces)
       (let* ((bent (member (sface-kind face) '(:ruled :lofted)))
-             (new (or (if bent (%bent-face-farther face by faces) (%face-farther face by)) (return-from %sheet-made-thick nil))))
+             (new (or (%face-farther face by) (return-from %sheet-made-thick nil))))
         (setf (sface-loops new)
               (loop for loop in (sface-loops face)
                     collect (loop for edge in loop
