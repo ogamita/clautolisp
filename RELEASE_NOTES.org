@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check BricsCAD V26 single POINT erasure. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check BricsCAD V26 LIMITS against LIMCHECK. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check BricsCAD V26 SNAP against SNAPMODE. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

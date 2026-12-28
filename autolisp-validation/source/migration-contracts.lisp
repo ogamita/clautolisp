@@ -35,7 +35,8 @@
 ;; Each BricsCAD row requires a matching observation for each driver.
 ;; No fallback to Cador, a different platform or another product release.
 (defparameter *bricscad-traces*
-  '(("_.GRID" :command :command-s :vl-cmdf)
+  '(("_.ERASE" :command :command-s :vl-cmdf)
+    ("_.GRID" :command :command-s :vl-cmdf)
     ("_.SNAP" :command :command-s :vl-cmdf)
     ("_.LIMITS" :command :command-s :vl-cmdf)
     ("_.ORTHO" :command :command-s :vl-cmdf)))
@@ -53,7 +54,9 @@
       (assoc (first tokens) *migration-recipes* :test #'equal)
     (let* ((host (migration-host policy dialect))
            (brics (eq host :bricscad))
-           (facts (if variable *command-assumptions* (append *command-assumptions* *erase-assumptions*)))
+           (facts (if variable *command-assumptions*
+                      (append *command-assumptions* *erase-assumptions*
+                              (when brics '("no-preselection")))))
            (arg (second tokens))
            (bit (cond ((equal arg "_ON") 1) ((equal arg "_OFF") 0))))
       (flet ((reject (why) (return-from migration-proof (values nil why))))
@@ -79,7 +82,9 @@
                           "clautolisp/cador/2.6.218/macos")
               :family "autolisp" :apis (getf entry :apis) :proof "conditional"
               :assumptions (if variable facts (cons (format nil "live-point ~A" (second arg)) facts))
-              :evidence (list (if brics "tests/bricscad-migration.txt" "tests/migration-probe.lsp")
+              :evidence (list (cond ((not brics) "tests/migration-probe.lsp")
+                                    (variable "tests/bricscad-migration.txt")
+                                    (t "tests/bricscad-erase.txt"))
                               "discarded result" command
                               (if variable arg "single POINT and empty terminator"))
               :unmet nil :expression (if variable (format nil "(setvar ~S ~D)" variable bit)
@@ -92,6 +97,18 @@
         :end-line (clautolisp.autolisp-reader:source-span-end-line end)
         :end-column (clautolisp.autolisp-reader:source-span-end-column end)))
 
+(defun erase-observer-p (analysis commands)
+  ;; Check the whole input, even across files. The policy cannot dismiss
+  ;; direct evidence that the program observes selection or erase history.
+  (or (loop for use in (analysis-occurrences analysis)
+            thereis (and (eq (occurrence-kind use) :call)
+                         (member (occurrence-name use) '("SSGET" "SSGETFIRST" "SSSETFIRST")
+                                 :test #'equal)))
+      (loop for record being the hash-values of commands
+            thereis (loop for value in (second record)
+                          for token = (string-literal value)
+                          thereis (and token (string-equal "OOPS" (string-left-trim "._'" token)))))))
+
 (defun check-command-migrations (analysis commands)
   ;; Restrict advice to straight-line statements. A body can be reached
   ;; with multiple dynamic environments and inconsistent traces.
@@ -99,6 +116,7 @@
          (dialect (string-downcase (clautolisp.autolisp-reader:autolisp-dialect-name
                                     (analysis-dialect analysis))))
          (live (getf policy :live-points))
+         (observer (and live (erase-observer-p analysis commands)))
          (idle t))
     (labels
         ((unknown (reason)
@@ -131,6 +149,8 @@
                  (cond
                    ((not idle) (unknown "Command entry state unknown"))
                    (reason (unknown reason))
+                   ((and observer (equal (first tokens) "_.ERASE"))
+                    (unknown "Erase history or selection may be observed"))
                    ((not (if (equal (first tokens) "_.ERASE") entdel setvar))
                     (unknown "Replacement API binding unavailable"))
                    (t

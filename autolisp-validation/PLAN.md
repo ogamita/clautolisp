@@ -112,4 +112,4 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 - [x] Compare GRID with GRIDMODE.
 - [x] Compare SNAP with SNAPMODE.
 - [x] Compare LIMITS with LIMCHECK.
-- [ ] Compare single POINT erasure with ENTDEL, including OOPS and selection.
+- [x] Compare single POINT erasure with ENTDEL, including OOPS and selection.

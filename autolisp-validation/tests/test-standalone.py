@@ -187,6 +187,39 @@ def test_program(source, *, installed=False):
             migration.write_text(invalid)
             check([*opts, "--format", "json", "--output", report.name, cad.name], 2)
             assert not json.loads(report.read_text())["findings"]
+        erase_rows = Path(__file__).with_name("bricscad-erase.txt").read_text().splitlines()
+        assert '26.2.07' in erase_rows[0] and erase_rows[-1] == 'OBSERVE ("ENTDEL" 0 1)'
+        assert len(erase_rows) == 10
+        erase_policy = brics.replace('"unlocked"', '"unlocked" "no-preselection"')
+        migration.write_text(erase_policy)
+        for driver in ("COMMAND", "COMMAND-S", "VL-CMDF", "ENTDEL"):
+            api = driver == "ENTDEL"
+            for picked in (0, 1):
+                before = f"(0 1 1 {picked} 4)"
+                after = f"(0 0 1 {picked if api else 0} 4)"
+                oops = "(1 0 1 0 4)" if api else "(0 1 1 1 4)"
+                assert f'OBSERVE ("_.ERASE" {driver} {before} {after} {oops})' in erase_rows
+            if not api:
+                cad.write_text(f'({driver} "_.ERASE" e "") nil')
+                check([*opts, "--format", "json", "--output", report.name, cad.name], 0)
+                hit, = json.loads(report.read_text())["findings"]
+                advice, = hit["suggestions"]
+                assert advice["expression"] == "(entdel E)"
+                assert "no-preselection" in advice["assumptions"]
+                assert "tests/bricscad-erase.txt" in advice["evidence"]
+        erase = '(command "_.ERASE" e "") '
+        for source_text in [erase + '(command "_.OOPS")', erase + '(ssget "_P")',
+                            '(setq x "._oops") ' + erase + '(command x)',
+                            '(entdel e) ' + erase + 'nil', '(setq e nil) ' + erase + 'nil',
+                            '(command "_.ERASE" e other "") nil', '(command "_.ERASE" e) nil']:
+            cad.write_text(source_text)
+            check([*opts, "--format", "json", "--output", report.name, cad.name], 2)
+            assert not json.loads(report.read_text())["findings"]
+        cad.write_text(erase + "nil")
+        for missing in ("no-preselection", "no-oops", "unlocked", "no-selection-observers", "E"):
+            migration.write_text(erase_policy.replace(f'"{missing}"', ''))
+            check([*opts, "--format", "json", "--output", report.name, cad.name], 2)
+            assert not json.loads(report.read_text())["findings"]
         (root / "math.lsp").write_text("(setq n (- 2 2)) (/ 1 n)")
         check(["--advanced", "math.lsp"], 1, "ALV-TYPE-003")
         check(["--advanced", *preview, "math.lsp"], 2, "requires correctness")

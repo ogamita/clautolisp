@@ -212,6 +212,10 @@ ALV-CMD-015 accepts _.SNAP with _ON or _OFF in a single COMMAND, COMMAND-S or VL
 
 ALV-CMD-015 accepts _.LIMITS with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. The switch preserved both corners of the drawing limits. A pair of new corners has no replacement.
 
+** Check BricsCAD V26 single POINT erasure
+
+For BricsCAD 26.2.7 on macOS, _.ERASE of one live standalone POINT followed by the empty terminator may suggest ENTDEL. Add "no-preselection" to the erasure assumptions. OOPS can restore a different point and ENTDEL preserves an unrelated implied selection. Visible OOPS or selection queries suppress advice.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

@@ -22,8 +22,8 @@ For ALV-CMD-015 select =bricscad-v26= with =:host "bricscad" :version "26.2.7" :
 
 * BricsCAD evidence
 
-Use the Cador example below with =:targets ("bricscad-v26")= and the
-BricsCAD host, version and platform above. The same assumptions apply.
+Use the Cador example at the end with =:targets ("bricscad-v26")= and the
+BricsCAD host, version and platform above. Erasure also requires no preselection.
 Only explicitly listed traces qualify. The target is a project assertion,
 never inferred from the machine running ALV.
 
@@ -51,6 +51,36 @@ ALV-CMD-015 accepts _.SNAP with _ON or _OFF in a single COMMAND, COMMAND-S or VL
 ** Check BricsCAD V26 LIMITS against LIMCHECK
 
 ALV-CMD-015 accepts _.LIMITS with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. The switch preserved both corners of the drawing limits. A pair of new corners has no replacement.
+
+** Check BricsCAD V26 single POINT erasure
+
+For BricsCAD 26.2.7 on macOS, _.ERASE of one live standalone POINT followed by the empty terminator may suggest ENTDEL. Add "no-preselection" to the erasure assumptions. OOPS can restore a different point and ENTDEL preserves an unrelated implied selection. Visible OOPS or selection queries suppress advice.
+
+*** Erasure evidence
+
+Run the same batch command with =tests/bricscad-erase.lsp= in a new
+drawing. The [[file:../tests/bricscad-erase.txt][erasure observations]] use a previously erased seed,
+the target and an unrelated point. Each row gives the driver and three
+snapshots. The first three bits are point liveness in that order. The
+fourth is implied selection of the unrelated point before and after the
+operation, then previous selection of the target after OOPS. The last
+field is CMDACTIVE. The probe clears implied selection before OOPS.
+
+All three drivers remove only the target. ENTDEL also removes it but
+preserves the unrelated implied selection. OOPS restores the target
+after ERASE and the seed after ENTDEL. A second ENTDEL restores the
+target. Never assert a point is live on the basis of its name alone.
+The rule rejects direct selection calls and resolved OOPS tokens across
+the input. The policy still covers indirect observers and external code.
+
+#+begin_example
+(alv-policy :schema 1 :targets ("bricscad-v26") :profiles ("refactoring")
+ :migration (:host "bricscad" :version "26.2.7" :platform "macos"
+  :assume ("idle" "same-document" "unmodified-apis" "writable" "success"
+           "no-reactors" "no-undo-observers" "no-command-observers"
+           "no-oops" "no-selection-observers" "unlocked" "no-preselection")
+  :live-points ("E")))
+#+end_example
 
 * Rule and policy
 
@@ -184,7 +214,7 @@ probes, never execute analyzed source. Prefer generic verified
 alternatives to bespoke adapters; explicitly record operations for
 which no direct replacement exists.
 
-* Evidence and trust boundary
+* Cador evidence and trust boundary
 
 Run clautolisp with --no-init --host cador -l tests/migration-probe.lsp
 on a fresh disposable drawing. On macOS, 2.6.218 SBCL and CCL agreed
