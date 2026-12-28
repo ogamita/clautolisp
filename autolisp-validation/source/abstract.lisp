@@ -419,14 +419,24 @@
                           (when command
                             (issue "ALV-CMD-057" command
                                    "REGION creates one region per loop. ENTLAST returns only the last one" :warning)))
-                        (cond ((getf (effect-state-facts s) :last-unbounded) :unbounded-entity)
+                        (cond ((getf (effect-state-facts s) :last-mesh) :mesh-entity)
+                              ((getf (effect-state-facts s) :last-unbounded) :unbounded-entity)
                               ((getf (effect-state-facts s) :last-minsert) :minsert-array)
                               ((getf (effect-state-facts s) :last-layout-renamed) :renamed-layout)
                               (t :unknown)))
-                       ((and (eq v :unbounded-entity) (= 1 (length args))
+                       ((and (member v '(:mesh-entity :unbounded-entity)) (= 1 (length args))
                              (member op '("VLAX-ENAME->VLA-OBJECT" "VLAX-VLA-OBJECT->ENAME") :test #'equal)
                              (unshadowed-name-p analysis owner op))
-                        :unbounded-entity)
+                        v)
+                       ((and (eq v :mesh-entity)
+                             (or (and (equal op "VLA-GET-SOLIDTYPE") (= 1 (length args)))
+                                 (and (equal op "VLAX-GET-PROPERTY") (= 2 (length args))
+                                      (equalp (second values) "SolidType")))
+                             (unshadowed-name-p analysis owner op))
+                        (issue "ALV-CMD-430" (first args)
+                               "SolidType requires a solid. Verify conversion of the mesh before querying it"
+                               :warning)
+                        :unknown)
                        ((and (eq v :unbounded-entity)
                              (or (and (= 1 (length args))
                                       (member op '("VLAX-CURVE-GETENDPOINT" "VLAX-CURVE-GETENDPARAM"

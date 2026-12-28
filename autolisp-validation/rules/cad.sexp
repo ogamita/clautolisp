@@ -13469,14 +13469,14 @@
     (:id "ALV-CMD-429-NEG" :kind :negative :status :scenario :fixture "Use absolute index and decode edge visibility separately" :expect :no-finding)
     (:id "ALV-CMD-429-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-430" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-430" :revision 2 :category :cmd :volume :cad
    :title "Mesh primitive assumed to be analytic 3D solid"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Mesh primitive assumed to be analytic 3D solid" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESH")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESH" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-430-POS" :kind :positive :status :scenario :fixture "Verified MESH primitive created and downstream requires ACIS solid" :expect :finding)
     (:id "ALV-CMD-430-NEG" :kind :negative :status :scenario :fixture "Construct solid or verify supported conversion" :expect :no-finding)

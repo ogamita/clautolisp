@@ -2001,6 +2001,10 @@ ALV-CMD-428 checks AutoCAD and BricsCAD PFACE under --advanced. ALV counts known
 
 ALV-CMD-429 checks AutoCAD and BricsCAD PFACE under --advanced. Specify :polyface-indexing "signed" if the face consumer indexes the vertex table directly or "absolute" if it strips the visibility sign. Only negative references within the supplied table are diagnosed here. Out-of-range references are handled by ALV-CMD-428.
 
+** Check AutoCAD mesh primitives passed to solid consumers
+
+ALV-CMD-430 checks AutoCAD MESH under --advanced. Specify :mesh-result "created" for a verified mesh available through ENTLAST, "converted" after verified solid conversion or "absent". ALV checks the seven primitive options against :primitive-use "acis" or "mesh" and follows ENTLAST into SolidType queries when the consumer is unspecified. Settings is excluded.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

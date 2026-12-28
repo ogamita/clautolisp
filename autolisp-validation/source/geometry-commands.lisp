@@ -308,6 +308,12 @@
                         (pop args) (pop values))
                        (t (return))))))))
 
+(defun mesh-primitive (analysis token)
+  (reference-choice analysis "MESH" token
+                    '(("BOX" "_BOX") ("CONE" "_CONE") ("CYLINDER" "_CYLINDER")
+                      ("PYRAMID" "_PYRAMID") ("SPHERE" "_SPHERE")
+                      ("WEDGE" "_WEDGE") ("TORUS" "_TORUS"))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)

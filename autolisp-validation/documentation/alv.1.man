@@ -973,6 +973,8 @@ ALV-CMD-427 checks AutoCAD and BricsCAD XLINE and RAY under --advanced. Set :con
 ALV-CMD-428 checks AutoCAD and BricsCAD PFACE under --advanced. ALV counts known vertices up to Enter, checks absolute integer references across successive faces and skips Color and Layer arguments. A second Enter ends the faces. Unknown vertices or an ambiguous prompt stop the check.
 .PP
 ALV-CMD-429 checks AutoCAD and BricsCAD PFACE under --advanced. Specify :polyface-indexing "signed" if the face consumer indexes the vertex table directly or "absolute" if it strips the visibility sign. Only negative references within the supplied table are diagnosed here. Out-of-range references are handled by ALV-CMD-428.
+.PP
+ALV-CMD-430 checks AutoCAD MESH under --advanced. Specify :mesh-result "created" for a verified mesh available through ENTLAST, "converted" after verified solid conversion or "absent". ALV checks the seven primitive options against :primitive-use "acis" or "mesh" and follows ENTLAST into SolidType queries when the consumer is unspecified. Settings is excluded.
 .SH EXIT STATUS
 .TP
 .B 0

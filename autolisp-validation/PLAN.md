@@ -568,3 +568,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-427 Track unbounded construction entities into finite segment queries.
 - [x] ALV-CMD-428 Validate signed polyface references against the vertex table.
 - [x] ALV-CMD-429 Check polyface visibility signs against vertex lookup semantics.
+- [x] ALV-CMD-430 Check AutoCAD mesh primitives passed to solid consumers.
