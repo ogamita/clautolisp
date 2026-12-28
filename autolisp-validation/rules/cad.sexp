@@ -6735,14 +6735,14 @@
     (:id "ALV-CMD-109-NEG" :kind :negative :status :scenario :fixture "Traverse nested definitions and reference multiplicity explicitly" :expect :no-finding)
     (:id "ALV-CMD-109-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-110" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-110" :revision 2 :category :cmd :volume :cad
    :title "Block count assumed to include associative-array instances"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Block count assumed to include associative-array instances" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BCOUNT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BCOUNT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-110-POS" :kind :positive :status :scenario :fixture "Verified AutoCAD BCOUNT with required blocks in associative arrays" :expect :finding)
     (:id "ALV-CMD-110-NEG" :kind :negative :status :scenario :fixture "Account for array multiplicity by separately verified enumeration" :expect :no-finding)

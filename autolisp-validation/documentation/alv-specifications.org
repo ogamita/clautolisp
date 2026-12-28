@@ -692,6 +692,10 @@ ALV-CMD-108 checks AutoCAD BCONSTRUCTION Convert under --advanced with :command-
 
 ALV-CMD-109 checks AutoCAD BCOUNT under --advanced with :command-facts (:express-bcount "installed" :nested-count "required"). This Express Tool skips nested references even for an entire drawing. Choose "enumerated" when counting nested instances separately. The availability fact is required because the archived GETCNAME sweep did not find the tool.
 
+** Check BCOUNT coverage of associative arrays
+
+ALV-CMD-110 checks AutoCAD BCOUNT under --advanced with :command-facts (:express-bcount "installed" :array-count "required"). Declare "enumerated" when separately accounting for associative array multiplicity. A count may omit both nested and array instances.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
