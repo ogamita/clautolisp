@@ -1097,6 +1097,10 @@ ALV-CMD-222 checks Native -RENDER and BricsCAD V25 RENDER under --advanced. Set 
 
 ALV-CMD-223 checks BricsCAD -RENDER under --advanced. Set :dwgprefix "C:/drawings/" and :render-read-folder "C:/work" to compare the actual drawing directory with the one used by the consumer. Check explicit BMP saves and File destinations with a BMP filename. Only absolute Windows drive or UNC paths are compared, ignoring case and resolving dot segments.
 
+** Check render crop coverage against the required image
+
+ALV-CMD-224 checks AutoCAD RENDERCROP under --advanced. Specify :render-region (0 0 640 480) for the rectangle that must be fresh, as minimum and maximum coordinates in the same frame as the two literal corners. A crop can be specified in either direction. A degenerate window is inconclusive.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

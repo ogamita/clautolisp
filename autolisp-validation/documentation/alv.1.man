@@ -561,6 +561,8 @@ ALV-CMD-221 checks AutoCAD -PAN under --advanced. Recognize BricsCAD direction a
 ALV-CMD-222 checks Native -RENDER and BricsCAD V25 RENDER under --advanced. Set :render-use "file" if a disk image is required. Check explicit Viewport or Render Window and No at the save prompt. For dialog or omitted settings supply verified :render-destination "viewport", "window" or "file" and :render-save "yes" or "no". Unknown prompt answers remain unresolved.
 .PP
 ALV-CMD-223 checks BricsCAD -RENDER under --advanced. Set :dwgprefix "C:/drawings/" and :render-read-folder "C:/work" to compare the actual drawing directory with the one used by the consumer. Check explicit BMP saves and File destinations with a BMP filename. Only absolute Windows drive or UNC paths are compared, ignoring case and resolving dot segments.
+.PP
+ALV-CMD-224 checks AutoCAD RENDERCROP under --advanced. Specify :render-region (0 0 640 480) for the rectangle that must be fresh, as minimum and maximum coordinates in the same frame as the two literal corners. A crop can be specified in either direction. A degenerate window is inconclusive.
 .SH EXIT STATUS
 .TP
 .B 0

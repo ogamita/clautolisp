@@ -27,6 +27,12 @@
                       (getf facts :render-save))
                   (rest tail))))))
 
+(defun render-crop-bounds (inputs)
+  (when (= 2 (length inputs))
+    (let ((a (literal-point-2d (first inputs))) (b (literal-point-2d (second inputs))))
+      (when (and a b (every #'/= a b))
+        (append (mapcar #'min a b) (mapcar #'max a b))))))
+
 (defun check-view-command (analysis target name args values facts state issue)
   (declare (ignorable state))
   (cond
@@ -92,6 +98,14 @@
                   (equalp "no" save))
          (funcall issue "ALV-CMD-222" (or (third args) (first args))
                   "This render only updates the display. Choose a file destination or explicitly save the image"
+                  :warning))))
+    ((and (target-matches-p target :autocad) (equal name "RENDERCROP"))
+     (let ((crop (render-crop-bounds (rest args))) (required (getf facts :render-region)))
+       (when (and crop required
+                  (or (> (first crop) (first required)) (> (second crop) (second required))
+                      (< (third crop) (third required)) (< (fourth crop) (fourth required))))
+         (funcall issue "ALV-CMD-224" (first args)
+                  "RENDERCROP leaves part of the required image unchanged. Render the entire required rectangle"
                   :warning))))
     ;; End of view checks.
     ))
