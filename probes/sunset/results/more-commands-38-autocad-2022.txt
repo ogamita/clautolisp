@@ -1,0 +1,52 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+files (nil nil)
+  (("SNAPSTYL" . 0) ("SNAPISOPAIR" . 0) ("ORTHOMODE" . 0) ("GRIDMODE" . 1) ("SNAPMODE" . 0) ("SNAPANG" . 0.0))
+== _.ISODRAFT ("_L")
+ 1 Commande: (load "driver.lsp")
+ 0 _.ISODRAFT Entrez une option [Orthographique/plan isométrique Gauche/plan isométrique Supérieur/plan isométrique Droit] <Orthographique>:_L
+  (("SNAPSTYL" . 1) ("SNAPISOPAIR" . 0) ("ORTHOMODE" . 0) ("GRIDMODE" . 1) ("SNAPMODE" . 0) ("SNAPANG" . 0.0))
+== _.ISODRAFT ("_T")
+ 1 _.ISODRAFT Entrez une option [Orthographique/plan isométrique Gauche/plan isométrique Supérieur/plan isométrique Droit] <Orthographique>:_L
+ 0 Commande: _.ISODRAFT Entrez une option [Orthographique/plan isométrique Gauche/plan isométrique Supérieur/plan isométrique Droit] <plan isométrique Gauche>:_T
+  (("SNAPSTYL" . 1) ("SNAPISOPAIR" . 1) ("ORTHOMODE" . 0) ("GRIDMODE" . 1) ("SNAPMODE" . 0) ("SNAPANG" . 0.0))
+== _.ISODRAFT ("_R")
+ 1 Commande: _.ISODRAFT Entrez une option [Orthographique/plan isométrique Gauche/plan isométrique Supérieur/plan isométrique Droit] <plan isométrique Gauche>:_T
+ 0 Commande: _.ISODRAFT Entrez une option [Orthographique/plan isométrique Gauche/plan isométrique Supérieur/plan isométrique Droit] <plan isométrique Supérieur>:_R
+  (("SNAPSTYL" . 1) ("SNAPISOPAIR" . 2) ("ORTHOMODE" . 0) ("GRIDMODE" . 1) ("SNAPMODE" . 0) ("SNAPANG" . 0.0))
+== _.ISODRAFT ("_O")
+ 1 Commande: _.ISODRAFT Entrez une option [Orthographique/plan isométrique Gauche/plan isométrique Supérieur/plan isométrique Droit] <plan isométrique Supérieur>:_R
+ 0 Commande: _.ISODRAFT Entrez une option [Orthographique/plan isométrique Gauche/plan isométrique Supérieur/plan isométrique Droit] <plan isométrique Droit>:_O
+  (("SNAPSTYL" . 0) ("SNAPISOPAIR" . 2) ("ORTHOMODE" . 0) ("GRIDMODE" . 1) ("SNAPMODE" . 0) ("SNAPANG" . 0.0))
+== _.ISODRAFT ("")
+ 1 Commande: _.ISODRAFT Entrez une option [Orthographique/plan isométrique Gauche/plan isométrique Supérieur/plan isométrique Droit] <plan isométrique Droit>:_O
+ 0 Commande: _.ISODRAFT Entrez une option [Orthographique/plan isométrique Gauche/plan isométrique Supérieur/plan isométrique Droit] <Orthographique>:
+  (("SNAPSTYL" . 0) ("SNAPISOPAIR" . 2) ("ORTHOMODE" . 0) ("GRIDMODE" . 1) ("SNAPMODE" . 0) ("SNAPANG" . 0.0))
+== _.CVADD (E (4.0 3.0 0.0) "")
+ 1 Commande: _.CVADD
+ 1 Sélectionnez une courbe ou une surface NURBS pour ajouter des sommets de contrôle:
+ 0 Sélectionnez un point sur la spline ou [insérer un point de Modification]:
+  ((0 . "SPLINE") (8 . "0") (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.5) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 0.0 0.0 0.0) (10 2.0 4.0 0.0) (10 4.0 4.0 0.0) (10 6.0 4.0 0.0) (10 8.0 0.0 0.0))
+== _.CVADD ((4.0 3.0 0.0) (4.0 3.0 0.0) "")
+ 1 Commande: _.CVADD
+ 1 Sélectionnez une courbe ou une surface NURBS pour ajouter des sommets de contrôle:
+ 0 Sélectionnez un point sur la spline ou [insérer un point de Modification]:
+  ((0 . "SPLINE") (8 . "0") (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.5) (40 . 1.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 0.0 0.0 0.0) (10 2.0 4.0 0.0) (10 4.0 4.0 0.0) (10 6.0 4.0 0.0) (10 8.0 0.0 0.0))
+== _.CVREMOVE (E (2.0 4.0 0.0) "")
+ 1 Commande: _.CVREMOVE
+ 1 Sélectionnez une courbe ou une surface NURBS pour supprimer les sommets de contrôle:
+ 0 Sélectionnez un point sur la courbe:
+  ((0 . "SPLINE") (8 . "0") (70 . 8) (71 . 2) (72 . 6) (73 . 3) (74 . 0) (42 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 1.0) (40 . 1.0) (10 0.0 0.0 0.0) (10 6.0 4.0 0.0) (10 8.0 0.0 0.0))
+== _.CVADD (E "")
+ 1 Commande: _.CVADD
+ 1 Sélectionnez une courbe ou une surface NURBS pour ajouter des sommets de contrôle:
+ 1 Sélectionnez un point sur la spline ou [insérer un point de Modification]:
+== _.LTSCALE (2.0)
+ 1 Sélectionnez un point sur la spline ou [insérer un point de Modification]:
+ 0 Commande: _.LTSCALE Entrez le nouveau facteur d'échelle du type de ligne <1.0000>: 2 Régénération du modèle.
+  (("LTSCALE" . 2.0))
+== _.LTSCALE (0.0 1.0)
+ 1 Commande: _.LTSCALE Entrez le nouveau facteur d'échelle du type de ligne <1.0000>: 2 Régénération du modèle.
+ 1 La valeur doit être positive et non nulle.
+ 0 Entrez le nouveau facteur d'échelle du type de ligne <2.0000>: 1 Régénération du modèle.
+  (("LTSCALE" . 1.0))
+END

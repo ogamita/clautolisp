@@ -323,3 +323,10 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
 - Measured and not followed: SIMPLIFY of BricsCAD (=probes/sunset/probe-simplify.lsp= and =-2.lsp=, V25 and V27) fits a polyline again
   within about one unit by settings that it does not show; it moves the corners and the end points, and a half circle becomes three
   points. FITPOLYLINE meets fitted lines with each other.
+- CONNECT and LCONNECT (BricsCAD), ISODRAFT, CVADD and CVREMOVE (AutoCAD) are done in 2.6.256 (=probes/sunset/probe-more-commands-38.lsp=
+  and =-39.lsp=: AutoCAD 2022, BricsCAD V25 and V27). LCONNECT is done for upright walls of one height with a rectangle for their plan;
+  other solids stay as they are. Not followed: the corners of LCONNECT in V25, which leaves parts that overlap or a wall that ends in the
+  middle of the other. V25 also leaves two arcs of one circle as they are, V27 makes one arc of them.
+- Measured and not followed: OPTIMIZE of BricsCAD (=probes/sunset/probe-more-commands-38.lsp=, V25 and V27) makes lines level that are
+  0.01 off and closes the gaps between them, by settings that it does not show. CLIPDISPLAY changed nothing in the data of the insert, and
+  LTSCALE of AutoCAD asks again at its prompt when 0 is given.

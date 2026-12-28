@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.255 / alfe 2.6.255 /
-read-autolisp 2.6.255). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.256 / alfe 2.6.256 /
+read-autolisp 2.6.256). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1895,6 +1895,12 @@ block insert XCLIP asks for its objects again on AutoCAD, as there. -ATTACH take
 attached or overlaid as an external reference, a picture as an image. From BricsCAD: INSERTALIGNED, which turns a block along the
 curve under its insertion point and mirrors it towards a second point, for one block or for several; and DMREVOLVE, which is REVOLVE
 with a picked line or side for the axis.
+
+*2.6.256*: *CONNECT and LCONNECT, ISODRAFT, CVADD and CVREMOVE.* CONNECT of BricsCAD runs the free ends of lines, arcs and open
+polylines to where they meet, each with its nearest one, and makes one polyline of every chain; lines on one line become one line,
+arcs of one circle one arc. LCONNECT makes the corner of two upright walls, as a mitre or with one of them going through. ISODRAFT
+sets the isometric planes of the snap. CVADD and CVREMOVE add a control vertex or an edit point to a spline and take one away, as
+AutoCAD does.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
