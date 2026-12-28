@@ -309,6 +309,7 @@
                     :standards-evidence ("invocation" "reviewed")
                     :standards-decision ("accepted" "pending")
                     :revision-use ("shared" "local")
+                    :clean-screen ("active" "inactive")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

@@ -436,5 +436,16 @@
          (funcall issue "ALV-CMD-293" (second args)
                   (format nil "All also changes visibility of ~{~A~^, ~}. Name only authorized toolbars" extra)
                   :warning))))
+    ((equal name "CLEANSCREENON")
+     (setf (effect-state-facts state)
+           (list :clean-screen "active" :hidden-before-clean (getf facts :hidden-before-clean)
+                 :required-after-clean (getf facts :required-after-clean))))
+    ((and (equal name "CLEANSCREENOFF") (equal "active" (getf facts :clean-screen)))
+     (let ((hidden (intersection (getf facts :hidden-before-clean) (getf facts :required-after-clean)
+                                 :test #'string-equal)))
+       (when hidden
+         (funcall issue "ALV-CMD-294" (first args)
+                  (format nil "CLEANSCREENOFF restores the prior state. Explicitly show ~{~A~^, ~}" hidden)
+                  :warning))))
     ;; End of view checks.
     ))

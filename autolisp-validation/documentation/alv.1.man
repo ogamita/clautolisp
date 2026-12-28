@@ -701,6 +701,8 @@ ALV-CMD-291 checks BricsCAD V25 VERSIONCONTROL Revert under --advanced. Specify 
 ALV-CMD-292 checks BricsCAD V25 VERSIONCONTROL Create Local under --advanced. Specify :local-revision for the confirmed local project revision and :shared-revisions for the complete set of revision IDs available to collaborators in that project. An explicit empty list means no revision is published. Set :revision-use "shared" or "local".
 .PP
 ALV-CMD-293 checks native -TOOLBAR All under --advanced. Specify :visible-toolbars before Hide or :hidden-toolbars before Show. Supply :toolbar-scope as the complete set of toolbars whose visibility may change. Names compare without regard to case. Omitted scope is unknown.
+.PP
+ALV-CMD-294 checks native CLEANSCREENOFF under --advanced. Specify :hidden-before-clean for elements hidden before entry and :required-after-clean for elements expected visible immediately on exit. Use :clean-screen "active" when starting inside clean screen mode or establish it with CLEANSCREENON. Previously hidden elements remain hidden regardless of CLEANSCREENOPTIONS.
 .SH EXIT STATUS
 .TP
 .B 0
