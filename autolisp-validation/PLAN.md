@@ -343,3 +343,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-202 Check flange deletion against protected adjacent geometry.
 - [x] ALV-CMD-203 Track dissolved sheet metal features across later edits.
 - [x] ALV-CMD-204 Check reuse of decomposed sheet metal feature identities.
+- [x] ALV-CMD-205 Compare OSM export units with the drawing unit contract.

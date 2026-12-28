@@ -137,5 +137,13 @@
        (when ids
          (setf (effect-state-facts state)
                (list :sheet-features (getf facts :sheet-features) :removed-composites ids)))))
+    ((and (equal name "SMEXPORTOSM") (equal "drawing" (getf facts :osm-use)))
+     (let ((unit (getf facts :insunits))
+           (export (case (getf facts :measurement) (0 1) (1 4))))
+       (when (and export (typep unit '(integer 1 24)) (/= unit export))
+         (funcall issue "ALV-CMD-205" (first args)
+                  (format nil "SMEXPORTOSM scales the drawing to ~A. Convert the OSM lengths before using them as drawing units"
+                          (if (= 1 export) "inches" "millimetres"))
+                  :warning))))
     ;; End of sheet metal checks.
     ))

@@ -137,6 +137,8 @@
                                 ("DGNIMPORTMODE" . :dgnimportmode)
                                 ("BACTIONBARMODE" . :bactionbarmode)
                                 ("MECHANICALBLOCKS" . :mechanicalblocks)
+                                ("MEASUREMENT" . :measurement)
+                                ("INSUNITS" . :insunits)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))
