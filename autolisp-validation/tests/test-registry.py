@@ -57,6 +57,9 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(len(entries), len({a["id"] for a in entries}))
         self.assertTrue(any(a["status"] == "no-direct-alternative" for a in entries))
         self.assertTrue(all(a["status"] != "verified" for a in entries))
+        self.assertEqual(len(entries), 34)
+        self.assertEqual({tuple(a["trace"]) for a in entries if a["command"] == "ERASE"},
+                         {("ENTITY", "END"), ("ALL", "END")})
         path = ROOT / "documentation" / "alv-command-alternatives.org"
         self.assertEqual(path.read_bytes(), doc.render_alternatives(registry).encode("utf-8"))
 
@@ -67,7 +70,9 @@ class RegistryTests(unittest.TestCase):
             shutil.copytree(ROOT / "rules", root)
             p = root / "command-alternatives.sexp"
             original = p.read_text()
-            for modified in (original.replace('"LINE-SEGMENT"', '"ERASE-SINGLE"', 1),
+            for modified in (original.replace(':trace ("ENTITY" "END")', ':trace ()', 1),
+                             original.replace(':trace ("ENTITY" "END")', ':trace ("NONE" "END")', 1),
+                             original.replace('"LINE-SEGMENT"', '"ERASE-SINGLE"', 1),
                              original.replace(":status :candidate", ":status :verified", 1)):
                 with self.subTest(modified=modified[:80]), self.assertRaises(doc.RegistryError):
                     p.write_text(modified)

@@ -210,6 +210,10 @@ Use alv --version to identify the installed program. The program stage includes 
 
 Both CI targets compare --help and --version with the executable source, specification, user manual and man page. Keep report formats, profiles and option names synchronized. The installed launcher uses ALV_LISP before CLAUTOLISP_LISP.
 
+** Index command alternatives by prompt trace
+
+The generated command alternatives catalogue lists ordered argument patterns for each operation. A trace describes the responses after the command name. END means an empty string. These entries are candidates until a separate target contract authorizes the operation.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

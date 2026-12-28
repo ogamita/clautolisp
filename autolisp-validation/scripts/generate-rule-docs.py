@@ -161,17 +161,21 @@ def load_registry(root):
     unique_strings(registry["default-profiles"], "default profiles")
     require(set(registry["default-profiles"]) <= pg.keys(), "unknown default profile")
     alternatives = tagged(load(registry["command-alternatives"]), "alv-command-alternatives", ["schema", "entries"])
-    require(type(alternatives["schema"]) is int and alternatives["schema"] == 1, "alternative schema")
+    require(type(alternatives["schema"]) is int and alternatives["schema"] == 2, "alternative schema")
     require(isinstance(alternatives["entries"], list), "alternative entries")
     entries, ids = [], set()
     for raw in alternatives["entries"]:
-        a = plist(raw, "id command drivers family apis status match obligations suggestion references".split(), "alternative")
+        a = plist(raw, "id command drivers family trace apis status match obligations suggestion references".split(), "alternative")
         ident = a["id"]
         require(type(ident) is str and re.fullmatch(r"[A-Z0-9]+(?:-[A-Z0-9]+)*", ident)
                 and ident not in ids, "invalid or duplicate alternative ID")
         ids.add(ident)
         for key in ("command", "match", "obligations", "suggestion"):
             require(type(a[key]) is str and a[key], ident + ": missing " + key)
+        trace = a["trace"]
+        require(isinstance(trace, list) and 0 < len(trace) <= 32
+                and all(type(x) is str and re.fullmatch(r"[A-Z][A-Z0-9-]*", x) for x in trace)
+                and ("NONE" not in trace or trace == ["NONE"]), ident + ": invalid prompt trace")
         for key in ("apis", "references"):
             unique_strings(a[key], ident + ": " + key)
         require(a["references"], ident + ": missing references")
@@ -370,6 +374,7 @@ def render_alternatives(registry):
     for a in registry["alternatives-data"]:
         lines += ["* " + a["id"], "",
                   "- Command: =" + a["command"] + "=; drivers: " + ", ".join(a["drivers"]),
+                  "- Prompt trace: " + " → ".join(a["trace"]),
                   "- Status: " + a["status"] + "; family: " + a["family"],
                   "- APIs: " + (", ".join(a["apis"]) or "none"),
                   "- Match: " + a["match"],

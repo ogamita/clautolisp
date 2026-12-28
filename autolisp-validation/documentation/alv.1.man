@@ -85,6 +85,8 @@ Source error or failing policy check.
 .TP
 .B 2
 Operational failure, invalid configuration or incomplete required analysis.
+.PP
+The generated command alternatives catalogue lists ordered argument patterns for each operation. A trace describes the responses after the command name. END means an empty string. These entries are candidates until a separate target contract authorizes the operation.
 .SH ENVIRONMENT
 The installed launcher uses ALV_LISP, then CLAUTOLISP_LISP.
 Without a selection it prefers SBCL, then CCL.

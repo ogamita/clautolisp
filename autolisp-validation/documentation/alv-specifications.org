@@ -184,6 +184,10 @@ The file analysis follows successful acquisition. Unknown control
 effects and path limits can give incomplete coverage. Cost is a
 syntactic heuristic. Dependency inference uses witnessed calls only.
 
+** Index command alternatives by prompt trace
+
+The generated command alternatives catalogue lists ordered argument patterns for each operation. A trace describes the responses after the command name. END means an empty string. These entries are candidates until a separate target contract authorizes the operation.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

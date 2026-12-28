@@ -8,6 +8,7 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * ERASE-SINGLE
 
 - Command: =ERASE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: ENTITY → END
 - Status: candidate; family: autolisp
 - APIs: entdel
 - Match: Single known live deletable main entity, completed noninteractive selection trace
@@ -18,6 +19,7 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * LINE-SEGMENT
 
 - Command: =LINE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: POINT → POINT → END
 - Status: candidate; family: autolisp
 - APIs: entmake
 - Match: Exactly one line segment with known endpoints and terminal trace
@@ -28,6 +30,7 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * CIRCLE-CENTER-RADIUS
 
 - Command: =CIRCLE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: CENTER → RADIUS
 - Status: candidate; family: autolisp
 - APIs: entmake
 - Match: Known center/radius form, not diameter or tangent prompt
@@ -38,6 +41,7 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * ORTHO-EXPLICIT
 
 - Command: =ORTHO=; drivers: command, command-s, vl-cmdf
+- Prompt trace: ON-OFF
 - Status: candidate; family: autolisp
 - APIs: setvar
 - Match: Explicit on or off state rather than toggle
@@ -48,6 +52,7 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * LAYER-SET-CURRENT
 
 - Command: =LAYER=; drivers: command, command-s, vl-cmdf
+- Prompt trace: SET → LAYER → END
 - Status: candidate; family: autolisp
 - APIs: setvar
 - Match: Only set-current operation on an existing eligible layer
@@ -58,6 +63,7 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * REDRAW-CURRENT
 
 - Command: =REDRAW=; drivers: command, command-s, vl-cmdf
+- Prompt trace: NONE
 - Status: candidate; family: autolisp
 - APIs: redraw
 - Match: Refresh current viewport only
@@ -68,6 +74,7 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * SETVAR-EXPLICIT
 
 - Command: =SETVAR=; drivers: command, command-s, vl-cmdf
+- Prompt trace: SYSVAR → VALUE
 - Status: candidate; family: autolisp
 - APIs: setvar
 - Match: Known variable and explicit value, no query or interactive path
@@ -78,6 +85,7 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * LINE-SEGMENT-ACTIVEX
 
 - Command: =LINE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: POINT → POINT → END
 - Status: candidate; family: activex
 - APIs: vla-AddLine
 - Match: Exactly one known segment in a known document/space
@@ -88,6 +96,7 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * CIRCLE-ACTIVEX
 
 - Command: =CIRCLE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: CENTER → RADIUS
 - Status: candidate; family: activex
 - APIs: vla-AddCircle
 - Match: Known center/radius form in compatible plane
@@ -98,6 +107,7 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * ZOOM-EXTENTS
 
 - Command: =ZOOM=; drivers: command, command-s, vl-cmdf
+- Prompt trace: EXTENTS
 - Status: candidate; family: activex
 - APIs: vla-ZoomExtents
 - Match: Known extents option and visible active document
@@ -108,6 +118,7 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * QSAVE-CURRENT
 
 - Command: =QSAVE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: NONE
 - Status: candidate; family: activex
 - APIs: vla-Save
 - Match: Known already named current document, no prompts
@@ -118,6 +129,7 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * EXPLODE-OBJECT
 
 - Command: =EXPLODE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: ENTITY → END
 - Status: candidate; family: activex
 - APIs: vla-Explode, vla-Delete
 - Match: Known explodable object and intended removal of source
@@ -128,6 +140,7 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * UNDO-ACTUAL
 
 - Command: =UNDO=; drivers: command, command-s, vl-cmdf
+- Prompt trace: COUNT
 - Status: no-direct-alternative; family: none
 - APIs: none
 - Match: Undo an earlier drawing change
@@ -138,10 +151,231 @@ See [[file:alv-command-migration.org][migration design]]; no runtime validation 
 * STRETCH-SELECTION
 
 - Command: =STRETCH=; drivers: command, command-s, vl-cmdf
+- Prompt trace: CROSSING → END → BASE → POINT
 - Status: no-direct-alternative; family: none
 - APIs: none
 - Match: Crossing-selection stretch with dependent geometry
 - Proof obligations: No general simple equivalent established; requires geometry-specific reconstruction
 - Suggestion: Retain command or design and test a geometry algorithm; no direct-API warning.
 - References: AutoLISP Spec / Command Entry: STRETCH
+
+* GRID-EXPLICIT
+
+- Command: =GRID=; drivers: command, command-s, vl-cmdf
+- Prompt trace: ON-OFF
+- Status: candidate; family: autolisp
+- APIs: setvar
+- Match: Switch the grid display without changing spacing
+- Proof obligations: GRIDMODE writable in the active viewport
+- Suggestion: Review setvar only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: GRID
+
+* SNAP-EXPLICIT
+
+- Command: =SNAP=; drivers: command, command-s, vl-cmdf
+- Prompt trace: ON-OFF
+- Status: candidate; family: autolisp
+- APIs: setvar
+- Match: Toggle snapping with an explicit state
+- Proof obligations: SNAPMODE writable and no SNAPUNIT change
+- Suggestion: Review setvar only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: SNAP
+
+* LIMITS-CHECK
+
+- Command: =LIMITS=; drivers: command, command-s, vl-cmdf
+- Prompt trace: ON-OFF
+- Status: candidate; family: autolisp
+- APIs: setvar
+- Match: Change limit checking only
+- Proof obligations: LIMCHECK writable and bounds unchanged
+- Suggestion: Review setvar only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: LIMITS
+
+* LIMITS-BOUNDS
+
+- Command: =LIMITS=; drivers: command, command-s, vl-cmdf
+- Prompt trace: POINT → POINT
+- Status: candidate; family: autolisp
+- APIs: setvar
+- Match: Supply both limit corners
+- Proof obligations: LIMMIN and LIMMAX frame, ordering and partial failure
+- Suggestion: Review setvar only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: LIMITS
+
+* SETVAR-ORTHOMODE
+
+- Command: =SETVAR=; drivers: command, command-s, vl-cmdf
+- Prompt trace: ORTHOMODE → BIT
+- Status: candidate; family: autolisp
+- APIs: setvar
+- Match: Write an explicit integer zero or one
+- Proof obligations: Writable ORTHOMODE and unchanged drawing identity
+- Suggestion: Review setvar only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: SETVAR
+
+* SETVAR-ANGLE
+
+- Command: =SETVAR=; drivers: command, command-s, vl-cmdf
+- Prompt trace: ANGBASE → ANGLE
+- Status: no-direct-alternative; family: none
+- APIs: none
+- Match: Set angle base through a command prompt
+- Proof obligations: Command and API angle units may differ
+- Suggestion: Keep the command for this trace.
+- References: AutoLISP Spec / Command Entry: SETVAR
+
+* LAYER-MAKE
+
+- Command: =LAYER=; drivers: command, command-s, vl-cmdf
+- Prompt trace: MAKE → LAYER → END
+- Status: no-direct-alternative; family: none
+- APIs: none
+- Match: Create and select a layer
+- Proof obligations: CLAYER alone cannot create a missing layer
+- Suggestion: Keep the command for this trace.
+- References: AutoLISP Spec / Command Entry: LAYER
+
+* LAYER-COLOR
+
+- Command: =LAYER=; drivers: command, command-s, vl-cmdf
+- Prompt trace: COLOR → COLOR-NUMBER → LAYER → END
+- Status: candidate; family: activex
+- APIs: vla-put-Color
+- Match: Change one layer color
+- Proof obligations: Resolve layer identity, ACI encoding and property events
+- Suggestion: Review vla-put-Color only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: LAYER
+
+* CIRCLE-DIAMETER
+
+- Command: =CIRCLE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: CENTER → DIAMETER → LENGTH
+- Status: candidate; family: autolisp
+- APIs: entmake
+- Match: Circle specified by diameter
+- Proof obligations: Convert positive diameter to radius and preserve plane and snaps
+- Suggestion: Review entmake only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: CIRCLE
+
+* CIRCLE-TANGENT
+
+- Command: =CIRCLE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: TTR → PICK → PICK → RADIUS
+- Status: no-direct-alternative; family: none
+- APIs: none
+- Match: Construct a tangent circle
+- Proof obligations: Tangency solution depends on pick points and geometry
+- Suggestion: Keep the command for this trace.
+- References: AutoLISP Spec / Command Entry: CIRCLE
+
+* LINE-CHAIN
+
+- Command: =LINE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: POINT → POINT → POINT → END
+- Status: no-direct-alternative; family: none
+- APIs: none
+- Match: Several connected line segments
+- Proof obligations: One LINE entity cannot represent the whole chain
+- Suggestion: Keep the command for this trace.
+- References: AutoLISP Spec / Command Entry: LINE
+
+* ERASE-ALL
+
+- Command: =ERASE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: ALL → END
+- Status: no-direct-alternative; family: none
+- APIs: none
+- Match: Select every eligible entity
+- Proof obligations: ENTDEL alone does not reproduce selection filters
+- Suggestion: Keep the command for this trace.
+- References: AutoLISP Spec / Command Entry: ERASE
+
+* ZOOM-WINDOW
+
+- Command: =ZOOM=; drivers: command, command-s, vl-cmdf
+- Prompt trace: WINDOW → POINT → POINT
+- Status: candidate; family: activex
+- APIs: vla-ZoomWindow
+- Match: Zoom to an explicit window
+- Proof obligations: Active viewport and WCS conversion on a COM host
+- Suggestion: Review vla-ZoomWindow only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: ZOOM
+
+* ZOOM-PREVIOUS
+
+- Command: =ZOOM=; drivers: command, command-s, vl-cmdf
+- Prompt trace: PREVIOUS
+- Status: candidate; family: activex
+- APIs: vla-ZoomPrevious
+- Match: Restore previous view
+- Proof obligations: Known view stack and active document
+- Suggestion: Review vla-ZoomPrevious only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: ZOOM
+
+* MOVE-SINGLE
+
+- Command: =MOVE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: ENTITY → END → POINT → POINT
+- Status: candidate; family: activex
+- APIs: vla-Move
+- Match: Translate a single object
+- Proof obligations: Transform base and destination to WCS and preserve dependencies
+- Suggestion: Review vla-Move only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: MOVE
+
+* COPY-SINGLE
+
+- Command: =COPY=; drivers: command, command-s, vl-cmdf
+- Prompt trace: ENTITY → END → POINT → POINT → END
+- Status: candidate; family: activex
+- APIs: vla-Copy, vla-Move
+- Match: Copy then displace one entity
+- Proof obligations: Single copy mode, ownership, undo grouping and displacement
+- Suggestion: Review vla-Copy vla-Move only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: COPY
+
+* ROTATE-SINGLE
+
+- Command: =ROTATE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: ENTITY → END → POINT → ANGLE
+- Status: candidate; family: activex
+- APIs: vla-Rotate
+- Match: Rotate one object by a supplied angle
+- Proof obligations: Plane, base point, angular units and direction
+- Suggestion: Review vla-Rotate only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: ROTATE
+
+* POINT-SINGLE
+
+- Command: =POINT=; drivers: command, command-s, vl-cmdf
+- Prompt trace: POINT
+- Status: candidate; family: autolisp
+- APIs: entmake
+- Match: Create one point
+- Proof obligations: Current entity defaults, coordinate system and snap state
+- Suggestion: Review entmake only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: POINT
+
+* REGEN-ACTIVE
+
+- Command: =REGEN=; drivers: command, command-s, vl-cmdf
+- Prompt trace: NONE
+- Status: candidate; family: activex
+- APIs: vla-Regen
+- Match: Regenerate the current viewport
+- Proof obligations: Active document, viewport scope and COM availability
+- Suggestion: Review vla-Regen only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: REGEN
+
+* PURGE-ALL
+
+- Command: =PURGE=; drivers: command, command-s, vl-cmdf
+- Prompt trace: ALL → WILDCARD → NO
+- Status: candidate; family: activex
+- APIs: vla-PurgeAll
+- Match: Purge unused definitions
+- Proof obligations: Nested purge passes, confirmation and exclusions
+- Suggestion: Review vla-PurgeAll only after target and effect checks.
+- References: AutoLISP Spec / Command Entry: PURGE
 

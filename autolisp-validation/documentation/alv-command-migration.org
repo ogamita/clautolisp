@@ -4,6 +4,10 @@
 
 Revision 0.1. Specification, not an implemented refactoring engine.
 
+* Index command alternatives by prompt trace
+
+The generated command alternatives catalogue lists ordered argument patterns for each operation. A trace describes the responses after the command name. END means an empty string. These entries are candidates until a separate target contract authorizes the operation.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
