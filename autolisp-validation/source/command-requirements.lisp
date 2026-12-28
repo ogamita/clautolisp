@@ -116,6 +116,8 @@
                     :dgn-delivery ("references" "parent")
                     :dgnimportmode (0 1 2)
                     :import-destination ("current" "new" "acquired")
+                    :transmittal-use ("zip" "report")
+                    :transmittal-default ("report" "package")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

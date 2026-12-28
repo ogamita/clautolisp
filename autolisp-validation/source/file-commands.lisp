@@ -11,7 +11,16 @@
     (and dot (plusp dot) (not (find (char file (1- dot)) "/\\"))
          (string-equal file extension :start1 (1+ dot)))))
 
-(defun check-file-command (target name args facts issue)
+(defun report-only-choice-p (analysis input facts)
+  (let ((token (string-literal input)))
+    (or (member token '("_R" "_REPORT" "_REPORT ONLY") :test #'equalp)
+        (and (equal token "") (equal "report" (getf facts :transmittal-default)))
+        (equal "REPORT ONLY"
+               (resolve-option (analysis-dialect analysis) (advanced-option analysis :option-locale "fr_FR")
+                               "_-ETRANSMIT" token '("REPORT ONLY" "CREATE TRANSMITTAL PACKAGE"
+                                                      "CURRENT SETUP" "SHEET SET"))))))
+
+(defun check-file-command (analysis target name args facts issue)
   (when (and (target-matches-p target :autocad) (equal name "ACISIN"))
     (let* ((declared (getf facts :acis-file))
            (path (command-file (rest args) declared))
@@ -76,5 +85,10 @@
          (funcall issue "ALV-CMD-086" (first args)
                   (format nil "DGNIMPORTMODE ~D selects the ~A drawing. Obtain the destination document explicitly"
                           mode actual) :warning))))
+    ((and (target-matches-p target :autocad) (equal name "-ETRANSMIT")
+          (equal "zip" (getf facts :transmittal-use))
+          (report-only-choice-p analysis (second args) facts))
+     (funcall issue "ALV-CMD-087" (second args)
+              "Report Only produces a text report. Create the transmittal package and verify the ZIP file" :warning))
     ;; End of file command checks.
     ))

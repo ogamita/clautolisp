@@ -549,6 +549,10 @@ ALV-CMD-085 checks BricsCAD -DGNEXPORT under --advanced with :command-facts (:ne
 
 ALV-CMD-086 checks AutoCAD DGNIMPORT under --advanced with :command-facts (:dgnimportmode 0 :import-destination "current"). Mode 0 opens a new drawing. Modes 1 and 2 use the current drawing. SETVAR overrides the initial mode. Choose "acquired" when subsequent code explicitly obtains the actual document.
 
+** Check report-only transmittals against ZIP delivery
+
+ALV-CMD-087 checks AutoCAD -ETRANSMIT under --advanced with :command-facts (:transmittal-use "zip"). The first prompt accepts a report-only choice. Localized labels are resolved with :option-locale. A verified report-only default can be supplied as :transmittal-default "report" when Enter accepts the setup.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
