@@ -1178,6 +1178,10 @@ ALV-CMD-223 checks BricsCAD -RENDER under --advanced. Set :dwgprefix "C:/drawing
 
 ALV-CMD-224 checks AutoCAD RENDERCROP under --advanced. Specify :render-region (0 0 640 480) for the rectangle that must be fresh, as minimum and maximum coordinates in the same frame as the two literal corners. A crop can be specified in either direction. A degenerate window is inconclusive.
 
+** Check crop renders that rely on the configured file destination
+
+ALV-CMD-225 checks AutoCAD RENDERCROP under --advanced. With :render-destination "file" and :render-use "file", the workflow relies on a configured disk destination that this command ignores. An explicit image export or a display-only consumer avoids the assumption.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

@@ -101,6 +101,11 @@
                   :warning))))
     ((and (target-matches-p target :autocad) (equal name "RENDERCROP"))
      (let ((crop (render-crop-bounds (rest args))) (required (getf facts :render-region)))
+       (when (and crop (equal "file" (getf facts :render-destination))
+                  (equal "file" (getf facts :render-use)))
+         (funcall issue "ALV-CMD-225" (first args)
+                  "RENDERCROP ignores the configured file destination. Render or export the region explicitly"
+                  :warning))
        (when (and crop required
                   (or (> (first crop) (first required)) (> (second crop) (second required))
                       (< (third crop) (third required)) (< (fourth crop) (fourth required))))
