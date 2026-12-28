@@ -379,3 +379,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-238 Check the number of perspective matching point pairs.
 - [x] ALV-CMD-239 Check default lighting before relying on user lights.
 - [x] ALV-CMD-240 Check current material against the selected object requirements.
+- [x] ALV-CMD-241 Check layer material attachment against allowed appearance changes.

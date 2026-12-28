@@ -233,5 +233,16 @@
                       (format nil "MATERIALASSIGN uses CMATERIAL ~A. Set the required material ~A before assignment"
                               material required)
                       :warning))))))
+    ((and (target-matches-p target :autocad) (equal name "MATERIALATTACH"))
+     (let ((allowed (getf facts :appearance-scope :unknown)))
+       (unless (eq allowed :unknown)
+         (loop for (layer affected) in (getf facts :material-layers)
+               for outside = (set-difference affected allowed :test #'equal)
+               when outside
+                 do (funcall issue "ALV-CMD-241" (first args)
+                             (format nil "Attaching material to layer ~A also affects ~A. Assign the material to the permitted objects"
+                                     layer (first outside))
+                             :warning)
+                    (return)))))
     ;; End of view checks.
     ))

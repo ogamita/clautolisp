@@ -1216,6 +1216,10 @@ ALV-CMD-239 checks BricsCAD LIGHT under --advanced. Specify :defaultlighting 1 f
 
 ALV-CMD-240 checks Native MATERIALASSIGN under --advanced. Specify :cmaterial "BYLAYER" and required material names per binding in :required-materials (("panel" "Steel")). Compare names without regard to case. Literal SETVAR updates the current material. Unknown writes and Undo are inconclusive.
 
+** Check layer material attachment against allowed appearance changes
+
+ALV-CMD-241 checks AutoCAD MATERIALATTACH under --advanced. Supply :material-layers (("Walls" ("wall1" "wall2"))) with layer names and affected entity IDs for the confirmed attachments. Compare each layer with :appearance-scope ("wall1"). An explicitly empty scope authorizes none. Omission gives no scope information.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
