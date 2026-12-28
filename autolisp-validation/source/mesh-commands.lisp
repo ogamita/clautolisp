@@ -76,6 +76,20 @@
   (remove-if-not (lambda (pick) (selected-entity-p pick facts :whole-meshes))
                  (named-selection inputs)))
 
+(defun check-mesh-budget (meshes facts issue)
+  (dolist (cost '((:refined-faces :mesh-face-limit "faces") (:refined-bytes :mesh-byte-limit "bytes")))
+    (destructuring-bind (key limit-key units) cost
+      (let ((limit (getf facts limit-key)))
+        (when limit
+          (loop for mesh in (remove-duplicates meshes :key #'name-of :test #'string-equal)
+                sum (or (second (mesh-row mesh facts key)) 0) into total
+                when (> total limit)
+                  do (funcall issue "ALV-CMD-439" mesh
+                              (format nil "Whole mesh refinement requires at least ~D ~A, exceeding the limit of ~D. Reduce resolution or refine fewer faces"
+                                      total units limit)
+                              :warning)
+                     (return-from check-mesh-budget)))))))
+
 (defun check-mesh-command (analysis name args values facts issue)
   (cond
     ((equal name "MESHCAP")
@@ -126,6 +140,7 @@
                              "The merge crosses a corner. Verify watertightness before relying on a closed mesh")
                          :warning))))))
     ((equal name "MESHREFINE")
+     (check-mesh-budget (selected-whole-meshes (rest args) facts) facts issue)
      (dolist (mesh (selected-whole-meshes (rest args) facts))
        (let ((level (second (mesh-row mesh facts :mesh-smoothness))))
          (when (and (equal "preserve" (getf facts :mesh-baseline)) level (plusp level))

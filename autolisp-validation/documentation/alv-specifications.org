@@ -2008,6 +2008,10 @@ ALV-CMD-437 checks AutoCAD MESHMERGE under --advanced. Supply :mesh-faces and :m
 
 ALV-CMD-438 checks AutoCAD MESHREFINE under --advanced. Identify whole object bindings in :whole-meshes and initial levels in :mesh-smoothness. Use :mesh-baseline "preserve" for consumers relying on that level or "recompute" when recalculated. Only a selected whole mesh with a known positive level loses its prior level.
 
+** Check aggregate refinement face and memory budgets
+
+ALV-CMD-439 checks AutoCAD MESHREFINE under --advanced. Identify whole objects in :whole-meshes. Use :refined-faces and :refined-bytes rows (binding count) for verified post-refinement estimates or measurements of distinct objects. Set :mesh-face-limit and/or :mesh-byte-limit for the selection. ALV sums known costs once per binding. Even a lower bound above a limit is sufficient.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
