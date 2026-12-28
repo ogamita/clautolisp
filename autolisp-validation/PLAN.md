@@ -297,3 +297,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-156 Track BIM axis eccentricity lost during recalculation.
 - [x] ALV-CMD-157 Check selected BIM roof and slab contours for closure.
 - [x] ALV-CMD-158 Check BIM section placement against World axes.
+- [x] ALV-CMD-159 Check BIM section result files against write permissions.

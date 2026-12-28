@@ -837,6 +837,10 @@ ALV-CMD-157 checks BricsCAD V25 under --advanced. For BIMROOF or BIMSLAB Select 
 
 ALV-CMD-158 checks BricsCAD V25 under --advanced. For BIMSECTION with a placement point and distance or second point, :ucs-axes "rotated" conflicts with :section-axes "world" when the consumer needs the complete World frame. Use "transformed" when accounting for the current UCS. UCS World before placement removes the conflict.
 
+** Check BIM section result files against write permissions
+
+ALV-CMD-159 checks BricsCAD V25 under --advanced. For successful BIMSECTIONUPDATE use :section-update "success" and map selected section or viewport bindings to their existing drawings in :section-files (("view" "sheets/A.dwg")). ALV compares the resolved paths with :writable-drawings. An empty list forbids all writes. Missing scope or ambiguous paths are unknown.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

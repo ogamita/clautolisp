@@ -233,5 +233,16 @@
      (funcall issue "ALV-CMD-158" (second args)
               "BIMSECTION uses the current UCS XY plane and negative Z view. Set UCS World or transform the frame"
               :warning))
+    ((and (equal name "BIMSECTIONUPDATE") (equal "success" (getf facts :section-update)))
+     (let ((allowed (getf facts :writable-drawings :unknown)))
+       (unless (eq allowed :unknown)
+         (dolist (item (if (= 2 (length args)) (rest args) (bim-selection (rest args))))
+           (when (and (name-of item) (edge-input-p item))
+             (let ((paths (loop for (binding path) in (getf facts :section-files)
+                                when (string-equal binding (name-of item)) collect path)))
+               (when (and paths (null (rest paths)) (not (member (first paths) allowed :test #'equal)))
+                 (funcall issue "ALV-CMD-159" item
+                          (format nil "BIMSECTIONUPDATE writes ~A outside the authorized drawings" (first paths))
+                          :warning))))))))
     ;; End of BIM checks.
     ))

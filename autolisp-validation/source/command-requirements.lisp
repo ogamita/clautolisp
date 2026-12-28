@@ -196,6 +196,7 @@
                     :axis-restoration ("original" "different" "cancelled")
                     :boundary-mode ("select" "rectangle" "polyline")
                     :section-axes ("world" "transformed" "current")
+                    :section-update ("success" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
