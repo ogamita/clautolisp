@@ -200,6 +200,8 @@
                     :stair-rise ("positive" "unrestricted")
                     :opening-read ("current" "inspect")
                     :opening-update ("success" "failed")
+                    :analytical-proposal ("automatic" "customized")
+                    :axis-use ("exact" "approximate")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

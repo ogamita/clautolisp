@@ -142,6 +142,7 @@
     (:disjoint-solids ("a" "b"))
     (:loft-sections ("profile"))
     (:open-profiles ("edge"))
+    (:axis-deviations ((5 2) (3 0)))
     (:stair-levels (0 3000))
     (:unenclosed-points ((2 4) (3 5 0)))
     (:gapped-enclosure ("top" "side" "base"))
@@ -242,6 +243,11 @@
       (loop for (key value) on facts by #'cddr
             unless (cond
                      ((member key '(:attribute-value :attribute-default)) (stringp value))
+                     ((eq key :axis-deviations)
+                      (and (listp value)
+                           (every (lambda (pair)
+                                    (and (listp pair) (= 2 (length pair))
+                                         (every (lambda (n) (typep n '(integer 0 *))) pair))) value)))
                      ((eq key :stair-levels)
                       (and (listp value) (= 2 (length value)) (every #'integerp value)))
                      ((eq key :unenclosed-points)

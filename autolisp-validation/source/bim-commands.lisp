@@ -303,5 +303,13 @@
                     (list :failed-openings (remove (second pick) (getf facts :failed-openings)
                                                    :test #'string-equal)
                           :opening-update result :opening-read (getf facts :opening-read)))))))
+    ((and (equal name "BIMANALYTICALMODEL")
+          (equal "automatic" (getf facts :analytical-proposal))
+          (equal "exact" (getf facts :axis-use))
+          (loop for (limit movement) in (getf facts :axis-deviations)
+                thereis (and (plusp movement) (<= movement limit))))
+     (funcall issue "ALV-CMD-167" (first args)
+              "The analytical proposal moves physical axes. Adjust deviations and verify exported positions"
+              :warning))
     ;; End of BIM checks.
     ))
