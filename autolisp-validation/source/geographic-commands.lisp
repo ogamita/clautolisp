@@ -245,5 +245,12 @@
          (funcall issue "ALV-CMD-404" (second args)
                   (format nil "Image provider changes from ~A to ~A. Pin the authorized provider and record the actual source" old new)
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "GEOMAPMODE"))
+     (let ((mode (cloud-number (second values))))
+       (when (or (equal "change" (getf facts :map-mode-use))
+                 (and (integerp mode) (<= 0 mode 8)))
+         (funcall issue "ALV-CMD-405" (or (second args) (first args))
+                  "GEOMAPMODE reports the current map style without changing it. Select a style with GEOMAP"
+                  :warning))))
     ;; End of geographic checks.
     ))

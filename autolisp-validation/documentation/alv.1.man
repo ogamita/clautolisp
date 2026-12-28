@@ -923,6 +923,8 @@ ALV-CMD-402 checks BricsCAD V25 CORRIDORTEMPLATE under --advanced. Specify :temp
 ALV-CMD-403 checks BricsCAD V25 GEOMAPIMAGERESOLUTION under --advanced. Specify :image-resolution before the change, :image-position-use "survey" or "display", and :position-control "unverified" or "verified" for independent validation against the required tolerance. ALV compares Coarse, Optimal, Fine and VeryFine in order. Missing evidence is inconclusive.
 .PP
 ALV-CMD-404 checks BricsCAD V25 GEOMAPIMAGETYPE under --advanced. Set :map-provider to the current image provider (bing, esri or openstreetmap) and :image-provenance to "preserve" or "change". Only a known provider switch conflicts with preservation. A style change within one provider does not certify identical imagery.
+.PP
+ALV-CMD-405 checks BricsCAD V25 GEOMAPMODE under --advanced. Specify :map-mode-use "change" if the caller relies on a change, or "inspect" for a query. An explicit integer mode from 0 to 8 following this no-input command also indicates a setting attempt. The AutoCAD system variable is outside this command check.
 .SH EXIT STATUS
 .TP
 .B 0

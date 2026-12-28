@@ -1821,6 +1821,10 @@ ALV-CMD-403 checks BricsCAD V25 GEOMAPIMAGERESOLUTION under --advanced. Specify 
 
 ALV-CMD-404 checks BricsCAD V25 GEOMAPIMAGETYPE under --advanced. Set :map-provider to the current image provider (bing, esri or openstreetmap) and :image-provenance to "preserve" or "change". Only a known provider switch conflicts with preservation. A style change within one provider does not certify identical imagery.
 
+** Distinguish the map style inquiry from a style change
+
+ALV-CMD-405 checks BricsCAD V25 GEOMAPMODE under --advanced. Specify :map-mode-use "change" if the caller relies on a change, or "inspect" for a query. An explicit integer mode from 0 to 8 following this no-input command also indicates a setting attempt. The AutoCAD system variable is outside this command check.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

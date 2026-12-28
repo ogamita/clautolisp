@@ -377,6 +377,7 @@
                     :image-position-use ("survey" "display")
                     :position-control ("unverified" "verified")
                     :image-provenance ("preserve" "change")
+                    :map-mode-use ("change" "inspect")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
