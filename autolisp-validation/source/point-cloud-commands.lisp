@@ -431,6 +431,13 @@
            (funcall issue "ALV-CMD-388" token
                     (format nil "Overwrite replaces protected section results ~{~A~^, ~}. Select a distinct destination" lost)
                     :warning))))
+     (multiple-value-bind (remove-old token) (section-switch analysis name args "REMOVE OLD" (getf facts :section-remove-old))
+       (let ((lost (and remove-old (intersection (getf facts :previous-section-results)
+                                                 (getf facts :protected-section-results) :test #'equal))))
+         (when lost
+           (funcall issue "ALV-CMD-389" token
+                    (format nil "Remove old discards referenced projections ~{~A~^, ~}. Keep them or migrate their consumers" lost)
+                    :warning))))
      (multiple-value-bind (actual token) (section-attachment-plane analysis name args facts)
        (let ((required (getf facts :required-projection-plane)))
          (when (and required actual (not (equal actual required)))

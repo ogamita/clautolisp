@@ -1837,6 +1837,10 @@ ALV-CMD-387 checks BricsCAD V25 POINTCLOUDPROJECTSECTION under --advanced. Speci
 
 ALV-CMD-388 checks BricsCAD V25 POINTCLOUDPROJECTSECTION under --advanced. Specify :section-destinations as the resolved output IDs and :protected-section-results as existing results to preserve. Use exact drawing-qualified IDs. Set :section-overwrite to "yes" or "no" for a verified panel setting. An explicit Overwrite response overrides it.
 
+** Check removal of previous section projections against retained references
+
+ALV-CMD-389 checks BricsCAD V25 POINTCLOUDPROJECTSECTION under --advanced. Specify :previous-section-results for the prior projection IDs targeted by Remove old and :protected-section-results for IDs still needed downstream. Set :section-remove-old to "yes" or "no" for the panel. Remove old operates independently of Overwrite.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

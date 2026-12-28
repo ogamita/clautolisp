@@ -365,6 +365,7 @@
                     :attachment-plane ("section" "xy" "back")
                     :required-projection-plane ("section" "xy" "back")
                     :section-overwrite ("yes" "no")
+                    :section-remove-old ("yes" "no")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
