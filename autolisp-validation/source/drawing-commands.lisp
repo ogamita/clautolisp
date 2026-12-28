@@ -705,7 +705,7 @@
            (funcall issue "ALV-CMD-071" (first args)
                     (format nil "SELECTSIMILARMODE ~D ignores ~A. Enable matching or filter the results"
                             (getf facts :selectsimilarmode) property) :warning))))
-      ((and (eq target :autocad-2026) (equal name "COUNTCLOSE") (null (rest args))
+      ((and (target-matches-p target :autocad) (equal name "COUNTCLOSE") (null (rest args))
             (equal "active" (getf facts :count-state)))
        (setf (effect-state-facts state) (list :count-state "inactive")))
       ((and (eq target :autocad-2026) (equal name "SELECTCOUNT")

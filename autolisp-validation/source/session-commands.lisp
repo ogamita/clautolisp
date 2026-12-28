@@ -184,5 +184,15 @@
          (funcall issue "ALV-CMD-513" pick
                   "COUNTAREA needs a closed polyline with straight, nonintersecting segments. Repair the boundary or choose another area method"
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "COUNT"))
+     (let ((start (getf facts :count-start)))
+       (when start
+         (setf (effect-state-facts state)
+               (list :count-state (if (equal start "started") "active" (getf facts :count-state)))))))
+    ((and (target-matches-p target :autocad) (equal name "COUNTFIELD")
+          (equal "inactive" (getf facts :count-state)))
+     (funcall issue "ALV-CMD-514" (first args)
+              "COUNTFIELD requires an active count. Start COUNT and verify the selected objects before inserting the field"
+              :warning))
     ;; End of session checks.
     ))
