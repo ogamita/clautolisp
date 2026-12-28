@@ -58,6 +58,9 @@
     ("ALV-CMD-151" :advanced :bricscad-v25 ("BIMPARAMETRIZEDETAIL") :command
      ((:bim-document "project" "detail"))
      "BIMPARAMETRIZEDETAIL needs a detail file. Open the intended detail from DETAILSPATH before parametrizing" :warning)
+    ("ALV-CMD-274" :portability :autocad ("CUSTOMIZE") :command
+     ((:customize-scope "menu" "palettes"))
+     "AutoCAD CUSTOMIZE manages tool palettes and groups. Use CUI to customize menus" :warning)
     ;; End of command requirements.
     ))
 

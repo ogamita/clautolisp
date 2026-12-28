@@ -1297,6 +1297,10 @@ ALV-CMD-272 checks AutoCAD EXTERNALREFERENCES under --advanced. Specify :referen
 
 ALV-CMD-273 checks AutoCAD CUIEXPORT and CUIIMPORT under --advanced. Specify :cui-transfer "opened", "unapplied" or "applied", :cui-main and :cui-partial for the main and enterprise or partial file paths. Set :cui-required-update to the file expected to change. Export targets the partial file and import targets the main file.
 
+** Distinguish menu customization from AutoCAD palette settings
+
+ALV-CMD-274 checks CUSTOMIZE for autocad targets under portability with :command-facts (:customize-scope "menu"). AutoCAD CUSTOMIZE manages tool palettes and groups. Use CUI to customize menus.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

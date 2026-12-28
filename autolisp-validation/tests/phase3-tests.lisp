@@ -3210,4 +3210,11 @@
       (assert (not (hit source (list* :cui-transfer "applied" facts))))
       (assert (not (hit source (butlast facts 2))))
       (assert (not (hit source facts "bricscad-v25")))))
+  (let ((facts '(:customize-scope "menu")))
+    (assert (portable-hit "ALV-CMD-274" "(command \"PERSONNALISER\")" facts "autocad-2022"))
+    (assert (not (portable-hit "ALV-CMD-274" "(command \"_.CUSTOMIZE\")" facts "bricscad-v25")))
+    (assert (not (portable-hit "ALV-CMD-274" "(command \"_.CUI\")" facts "autocad-2022")))
+    (assert (not (drawing-hit "ALV-CMD-274" "(command \"_.CUSTOMIZE\")" facts "autocad-2022"))))
+  (check-command-requirement "ALV-CMD-274" "(command \"_.CUSTOMIZE\")"
+                             '(:customize-scope "menu") "autocad-2026" :portability)
   :done)
