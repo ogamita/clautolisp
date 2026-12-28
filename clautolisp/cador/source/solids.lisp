@@ -641,7 +641,11 @@ curve than those of the surface."
            (unless (or base encloses) (ring +turn+ 0.0d0 (- outward)))))
         (t
          (let* ((slope (if cone (%cone-slope face) 0.0d0))
-                (start (cond ((and cone (< 1d-12 (abs slope))) (/ -1 slope)) (low low) (high high) (t 0.0d0))) (pole-seen nil))
+                (start (cond ((and cone (< 1d-12 (abs slope))) (/ -1 slope)) (low low) (high high)
+                             ;; no edge is at the tip of sides that go to a point, which counts nothing from there
+                             ((and (eq :lofted (sface-kind face)) (funcall '%tip-p face t)) 1.0d0)
+                             (t 0.0d0)))
+                (pole-seen nil))
            (dolist (loop loops)
              (progn
                ;; at the upper pole the loop turns on the spot, with the face at its left
@@ -1212,12 +1216,12 @@ to go on straight to a corner. NIL when that cannot be."
     (nreverse sides)))
 
 (defun %swept-side (edge other one two surface)
-  "The face SURFACE that EDGE, or a point when that is NIL, goes over to OTHER, ONE and TWO being the ways of its ends, or NIL for none."
+  "The face SURFACE that EDGE goes over to OTHER, either of them NIL for a point, ONE and TWO being the ways of its ends, or NIL for none."
   (setf (sface-loops surface)
-        (if (and edge (%whole-redge-p edge))
+        (if (%whole-redge-p (or edge other))
             ;; the seam comes with the text
-            (list (list edge) (list (%reversed-redge other)))
-            (list (append (and edge (list edge)) (and two (list two)) (list (%reversed-redge other)) (and one (list (%reversed-redge one)))))))
+            (append (and edge (list (list edge))) (and other (list (list (%reversed-redge other)))))
+            (list (append (and edge (list edge)) (and two (list two)) (and other (list (%reversed-redge other))) (and one (list (%reversed-redge one)))))))
   surface)
 
 (defun %extruded-faces (face way &optional (taper 0.0d0) open)

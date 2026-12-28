@@ -1,0 +1,75 @@
+product "BricsCAD" "25.0 BricsCAD"
+LOFT ga
+  3DSOLID (18.849 (0.475 0.0 3.0))
+  box ((-1.0 -1.0 0.0) (1.75 1.0 6.0))
+LOFT gb
+  3DSOLID (26.2972 (-0.0066 0.0 2.9383))
+  box ((-1.75 -1.0 0.0) (1.75 1.0 6.0))
+LOFT gd
+  3DSOLID (36.0074 (0.0 0.0 3.0))
+  box ((-1.75 -1.75 0.0) (1.75 1.75 6.0))
+LOFT ge
+  3DSOLID (24.1601 (0.4967 0.0 3.0))
+  box ((-1.0 -1.0 0.0) (1.7806 1.0 6.0))
+LOFT gx
+  3DSOLID (36.0837 (0.0 0.0 3.0))
+  box ((-1.7806 -1.0 0.0) (1.7806 1.0 6.0))
+LOFT gf
+  3DSOLID (18.849 (0.6813 0.0 3.0))
+  box ((-1.0 -1.0 0.0) (2.0 1.0 6.0))
+LOFT gg
+  3DSOLID (21.5204 (0.5189 0.0 3.0))
+  box ((-1.0 -1.0 0.0) (2.0 1.0 6.0))
+LOFT gh
+  3DSOLID (23.9424 (0.2872 0.2872 3.0))
+  box ((-1.0 -1.0 0.0) (1.75 1.75 6.0))
+LOFT gi
+  3DSOLID (44.4542 (0.6991 0.0 3.7246))
+  box ((-2.0 -2.0 0.0) (2.6569 2.0 6.0))
+LOFT gj
+  3DSOLID (61.1007 (0.0 0.0 3.5125))
+  box ((-2.6569 -2.0 0.0) (2.6569 2.0 6.0))
+LOFT gk
+  3DSOLID (21.6041 (0.5641 0.5641 2.8977))
+  box ((-1.0 -1.0 0.0) (1.8636 1.8636 6.0))
+LOFT gl
+  3DSOLID (40.684 (0.1024 0.0 3.0))
+  box ((-1.75 -1.75 0.0) (1.75 1.75 6.0))
+LOFT gm
+  3DSOLID (12.566 (0.0 0.0 3.0))
+  box ((-1.0 -1.0 1.0) (1.0 1.0 5.0))
+LOFT gn
+  3DSOLID (18.849 (0.5 0.0 3.0))
+  box ((-1.0 -1.0 0.0) (1.75 1.0 6.0))
+LOFT ha
+  3DSOLID (104.7837 (0.0 0.0 4.2547))
+  box ((-4.0 -4.0 0.0) (4.0 4.0 6.0))
+LOFT hb
+  3DSOLID (86.4048 (0.0 0.0 3.6083))
+  box ((-2.5 -2.5 0.0) (2.5 2.5 6.0))
+LOFT hc
+  3DSOLID (65.3126 (0.0 0.0 3.4903))
+  box ((-3.0 -3.0 0.0) (3.0 3.0 6.0))
+LOFT hd
+  3DSOLID (18.849 (0.625 0.0 3.0))
+  box ((-1.0 -1.0 0.0) (2.0 1.0 6.0))
+LOFT he
+  3DSOLID (39.0 (0.0 0.0 3.0))
+  box ((-2.0 -1.0 0.0) (2.0 1.0 6.0))
+LOFT hf
+  3DSOLID (117.5964 (0.0 0.0 3.3246))
+  box ((-3.0289 -3.0289 0.0) (3.0289 3.0289 6.0))
+LOFT hg
+  3DSOLID (102.4323 (0.0 0.0 4.2472))
+  box ((-4.0 -4.0 0.0) (4.0 4.0 6.0))
+LOFT hh
+  nothing
+  said La trajectoire de la peau n'intersecte pas un plan de profil
+LOFT hi
+  nothing
+  said La trajectoire de la peau n'intersecte pas un plan de profil
+prompt 1 : _.LOFT
+prompt 2 1 trouvé(s).
+prompt 3 2 coupes transversales sélectionnées
+after PO Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _PO
+LOFT db

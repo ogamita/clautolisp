@@ -86,24 +86,32 @@ helix, and does not tilt it where that gets steeper."
                 (flet ((seen (a b c) (lambda (v) (%v+ (%v+ (%v* (%dot-product v out0) a) (%v* (%dot-product v side0) b)) (%v* (%dot-product v ahead0) c)))))
                   (values (%redge-at edge part) way (seen x y ahead) (seen x-turn y-turn turn)))))))))))
 
+(defun %places-between (knots node near)
+  "KNOTS, the first of them 0 or where the way begins, with as many places between them as it takes for cubics to be as NEAR to it. NODE gives for a place
+the (POINT WAY) of each of the points that are looked at."
+  (labels ((node (part) (cons part (funcall node part)))
+           (near-p (low high middle)
+             (let ((step (- (first high) (first low))))
+               (loop for (p v) in (rest low) for (q w) in (rest high) for (true) in (rest middle)
+                     always (< (%vlen (%v- (%v+ (%v* 1/2 (%v+ p q)) (%v* (/ step 8) (%v- v w))) true)) near))))
+           (between (low high depth)
+             ;; without LOW
+             (let ((middle (node (/ (+ (first low) (first high)) 2))))
+               (if (or (zerop depth) (near-p low high middle)) (list (first high)) (append (between low middle (1- depth)) (between middle high (1- depth)))))))
+    (let ((nodes (mapcar #'node knots)))
+      (cons (first knots) (loop for (low high) on nodes while high append (between low high 8))))))
+
 (defun %places-on-path (edge motion vectors)
   "The parts of the path EDGE between which cubics are near to where MOTION takes each of VECTORS."
-  (let* ((size (loop for i to 16 maximize (%vlen (%v- (%redge-at edge (/ i 16)) (redge-from edge))))) (near (* 4d-6 (+ size (loop for vector in vectors maximize (%vlen vector))))))
-    (labels ((node (part)
-               (multiple-value-bind (point way turned turning) (funcall motion part)
-                 (cons part (loop for vector in vectors collect (list (%v+ point (funcall turned vector)) (%v+ way (funcall turning vector)))))))
-             (near-p (low high middle)
-               (let ((step (- (first high) (first low))))
-                 (loop for (p v) in (rest low) for (q w) in (rest high) for (true) in (rest middle)
-                       always (< (%vlen (%v- (%v+ (%v* 1/2 (%v+ p q)) (%v* (/ step 8) (%v- v w))) true)) near))))
-             (between (low high depth)
-               ;; without LOW
-               (let ((middle (node (/ (+ (first low) (first high)) 2))))
-                 (if (or (zerop depth) (near-p low high middle)) (list (first high)) (append (between low middle (1- depth)) (between middle high (1- depth)))))))
-      (let* ((curve (redge-curve edge)) (knots (if curve (map 'list (lambda (place) (float (/ place (%scurve-total curve)) 1.0d0)) (scurve-places curve)) (loop for i to 8 collect (/ i 8.0d0))))
-             ;; a curve that was not a cubic has many
-             (knots (if (< 64 (length knots)) (loop for i to 32 collect (/ i 32.0d0)) knots)) (nodes (mapcar #'node knots)))
-        (cons 0.0d0 (loop for (low high) on nodes while high append (between low high 8)))))))
+  (let* ((size (loop for i to 16 maximize (%vlen (%v- (%redge-at edge (/ i 16)) (redge-from edge)))))
+         (curve (redge-curve edge)) (knots (if curve (map 'list (lambda (place) (float (/ place (%scurve-total curve)) 1.0d0)) (scurve-places curve)) (loop for i to 8 collect (/ i 8.0d0)))))
+    (%places-between
+     ;; a curve that was not a cubic has many
+     (if (< 64 (length knots)) (loop for i to 32 collect (/ i 32.0d0)) knots)
+     (lambda (part)
+       (multiple-value-bind (point way turned turning) (funcall motion part)
+         (loop for vector in vectors collect (list (%v+ point (funcall turned vector)) (%v+ way (funcall turning vector))))))
+     (* 4d-6 (+ size (loop for vector in vectors maximize (%vlen vector)))))))
 
 (defun %rail (motion places vector &key closed speeds)
   "The curve that the end of VECTOR goes along with MOTION, through PLACES; SPEEDS: that of the vector itself, how the rails beside it change."

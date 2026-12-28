@@ -1,0 +1,11 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+LOFT ma
+  nothing
+  said Commande: (load "C:/msys64/home/USER/clal-geo-ap460/driver.lsp")
+  left ("CIRCLE" "CIRCLE")
+LOFT mb
+  nothing
+  said  2 coupes transversales sélectionnées
+  left ("CIRCLE" "CIRCLE")
+at the end (3 1)
+END

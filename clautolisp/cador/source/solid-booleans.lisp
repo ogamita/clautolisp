@@ -813,6 +813,9 @@ nothing is left, NIL when it cannot be told."
                                    (rise (/ (* step step) 100 *solid-size*))
                                    (beside (%v+ place (%v* (* sign step) left))) (point (%on-surface surface beside)) (up (%surface-normal surface point))
                                    (above (state (%v+ point (%v* rise up)))) (below (state (%v- point (%v* rise up)))))
+                              ;; so near to a bent surface may be too near to tell
+                              (when (and (eq above below) (eq :lofted (sface-kind surface)))
+                                (setf above (state (%v+ point (%v* (* 10 rise) up))) below (state (%v- point (%v* (* 10 rise) up)))))
                               (cond ((and (sface-profile surface) (not (%ring-profile-p surface)) (< (/ step 2) (%vlen (%v- point beside))))
                                      ;; beyond the end of its profile, where another surface may go on
                                      0)

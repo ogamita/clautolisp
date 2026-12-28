@@ -1650,13 +1650,18 @@ of the last like command on BricsCAD, which refuses it for a sphere, a torus and
 that AutoCAD freezes in new viewports, and always makes the block of the hidden lines; BricsCAD makes none that is empty and gives
 that layer the linetype HIDDEN. Asked for no separate layer, AutoCAD leaves the hidden lines out and BricsCAD draws them with the others. With
 LOFTNORMALS above 1 the sides of a LOFT leave a section on AutoCAD by twice the way to the next one, on BricsCAD by the whole way;
-AutoCAD refuses open curves then, and BricsCAD makes the surface of LOFTNORMALS 1."
+AutoCAD refuses open curves then, and BricsCAD makes the surface of LOFTNORMALS 1. LOFT has the option POint on AutoCAD only, and makes
+nothing there after the option Guides without a guide, where BricsCAD goes on. Along a
+path through more than two sections, along a line beside the middles of two, and with several guides the sides bend otherwise on the two."
  :references '(("probe-solids.lsp" . "probes/sunset/probe-solids.lsp")
                ("probe-swept-surfaces.lsp" . "probes/sunset/probe-swept-surfaces.lsp")
                ("probe-extrude-which-way.lsp" . "probes/sunset/probe-extrude-which-way.lsp")
                ("probe-delobj-2.lsp" . "probes/sunset/probe-delobj-2.lsp")
                ("probe-taper-of-open-curves.lsp" . "probes/sunset/probe-taper-of-open-curves.lsp")
                ("probe-lofted-surfaces.lsp" . "probes/sunset/probe-lofted-surfaces.lsp")
+               ("probe-loft-along-and-to-points.lsp" . "probes/sunset/probe-loft-along-and-to-points.lsp")
+               ("probe-loft-along-and-to-points-4.lsp" . "probes/sunset/probe-loft-along-and-to-points-4.lsp")
+               ("probe-loft-without-guides.lsp" . "probes/sunset/probe-loft-without-guides.lsp")
                ("probe-smooth-lofts.lsp" . "probes/sunset/probe-smooth-lofts.lsp")
                ("probe-smooth-lofts-2.lsp" . "probes/sunset/probe-smooth-lofts-2.lsp")
                ("probe-spline-profiles.lsp" . "probes/sunset/probe-spline-profiles.lsp")

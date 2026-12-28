@@ -1,0 +1,11 @@
+product "BricsCAD" "25.0 BricsCAD"
+LOFT ma
+  3DSOLID (256.5634 (0.0 0.0 2.0918))
+  box ((-5.0 -5.0 0.0) (5.0 5.0 5.0))
+  left ("CIRCLE" "CIRCLE" "3DSOLID")
+LOFT mb
+  LOFTEDSURFACE 135.344
+  box ((-5.0 -5.0 0.0) (5.0 5.0 5.0))
+  left ("CIRCLE" "CIRCLE" "LOFTEDSURFACE")
+at the end (1 NIL)
+END
