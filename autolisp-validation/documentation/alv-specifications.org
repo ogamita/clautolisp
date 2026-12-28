@@ -1328,6 +1328,10 @@ ALV-CMD-267 checks AutoCAD PARTIALOAD under --advanced. Specify :fullopen 1 for 
 
 ALV-CMD-268 checks AutoCAD PARTIALOAD under --advanced. Specify :fullopen 0 and :partial-load "added" for confirmed additional geometry, and :partial-undo "unload" if U or UNDO is meant to remove it. A cancelled load or an undo mark alone is excluded.
 
+** Distinguish a web copy from a local drawing update
+
+ALV-CMD-269 checks AutoCAD SAVETOWEBMOBILE under --advanced. Specify :web-save "copied" or "cancelled" for the actual outcome. Set :web-save-use "local" for consumers relying on that operation to save required local edits or "online" for consumers of the copy. Match :active-drawing against :modified-drawings.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

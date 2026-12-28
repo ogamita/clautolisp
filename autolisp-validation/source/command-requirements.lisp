@@ -288,6 +288,8 @@
                     :revert-result ("reopened" "cancelled")
                     :partial-load ("added" "cancelled" "unchanged")
                     :partial-undo ("unload" "edits")
+                    :web-save ("copied" "cancelled")
+                    :web-save-use ("local" "online")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

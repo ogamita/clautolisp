@@ -10349,14 +10349,14 @@
     (:id "ALV-CMD-268-NEG" :kind :negative :status :scenario :fixture "Use supported reopen workflow or avoid irreversible load" :expect :no-finding)
     (:id "ALV-CMD-268-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-269" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-269" :revision 2 :category :cmd :volume :cad
    :title "Cloud save copy mistaken for in-place local save"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :project-contracts :file-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Cloud save copy mistaken for in-place local save" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SAVETOWEBMOBILE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SAVETOWEBMOBILE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-269-POS" :kind :positive :status :scenario :fixture "Verified online copy operation and consumer assumes original local file updated" :expect :finding)
     (:id "ALV-CMD-269-NEG" :kind :negative :status :scenario :fixture "Perform verified local save when local artifact required" :expect :no-finding)

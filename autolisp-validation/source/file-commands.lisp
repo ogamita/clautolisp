@@ -361,5 +361,12 @@
      (funcall issue "ALV-CMD-268" (first args)
               "Undo cannot unload geometry added by PARTIALOAD. Reopen with the intended partial selection"
               :warning))
+    ((and (target-matches-p target :autocad) (equal name "SAVETOWEBMOBILE")
+          (equal "copied" (getf facts :web-save)))
+     (when (and (equal "local" (getf facts :web-save-use))
+                (member (getf facts :active-drawing) (getf facts :modified-drawings) :test #'equal))
+       (funcall issue "ALV-CMD-269" (first args)
+                "SAVETOWEBMOBILE creates an online copy. Save the original drawing locally before using its edits"
+                :warning)))
     ;; End of file command checks.
     ))
