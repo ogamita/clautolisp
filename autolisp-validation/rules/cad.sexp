@@ -13261,14 +13261,14 @@
     (:id "ALV-CMD-413-NEG" :kind :negative :status :scenario :fixture "Use radius branch or double intended radius" :expect :no-finding)
     (:id "ALV-CMD-413-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-414" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-414" :revision 2 :category :cmd :volume :cad
    :title "Ellipse second semiaxis distance mistaken for full axis length"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Ellipse second semiaxis distance mistaken for full axis length" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ELLIPSE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ELLIPSE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-414-POS" :kind :positive :status :scenario :fixture "Verified distance prompt and supplied full intended axis length" :expect :finding)
     (:id "ALV-CMD-414-NEG" :kind :negative :status :scenario :fixture "Use half intended full axis length" :expect :no-finding)

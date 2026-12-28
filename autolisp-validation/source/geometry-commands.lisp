@@ -56,6 +56,24 @@
       (check-diameter-value (nth (+ index 2) args) (nth (+ index 2) values)
                             (getf facts :tube-radius) issue))))
 
+(defun ellipse-distance-index (analysis args)
+  (let* ((arc (reference-choice analysis "ELLIPSE" (second args) '(("ARC" "_A" "_ARC"))))
+         (start (if arc 2 1))
+         (center (reference-choice analysis "ELLIPSE" (nth start args) '(("CENTER" "_C" "_CENTER"))))
+         (base (if center (1+ start) start)))
+    (when (and (command-point-input-p analysis (nth base args))
+               (command-point-input-p analysis (nth (1+ base) args)))
+      (values (+ base 2) arc center))))
+
+(defun check-ellipse-command (analysis args values facts issue)
+  (let* ((index (ellipse-distance-index analysis args))
+         (distance (and index (command-number (nth index values))))
+         (axis (getf facts :ellipse-second-axis)))
+    (when (and distance axis (= distance (/ (first axis) (second axis))))
+      (funcall issue "ALV-CMD-414" (nth index args)
+               "The ellipse distance equals the full second axis. Supply half that length"
+               :warning))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (cond
     ((and (target-matches-p target :autocad)
@@ -96,5 +114,7 @@
     ((and (member name '("CIRCLE" "SPHERE" "CONE" "CYLINDER" "TORUS") :test #'equal)
           (command-point-input-p analysis (second args)))
      (check-construction-diameters analysis name args values facts issue))
+    ((equal name "ELLIPSE")
+     (check-ellipse-command analysis args values facts issue))
     ;; End of geometry checks.
     ))

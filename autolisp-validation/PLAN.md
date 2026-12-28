@@ -552,3 +552,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-411 Detect repeated or collinear points in three-point arcs.
 - [x] ALV-CMD-412 Check three-point circles for repeated or collinear inputs.
 - [x] ALV-CMD-413 Compare explicit diameters to intended construction radii.
+- [x] ALV-CMD-414 Check the ellipse distance prompt against the full second axis.

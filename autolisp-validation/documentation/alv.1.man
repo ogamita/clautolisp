@@ -941,6 +941,8 @@ ALV-CMD-411 checks AutoCAD and BricsCAD ARC under --advanced. Three supplied poi
 ALV-CMD-412 checks AutoCAD and BricsCAD CIRCLE under --advanced. Resolve the 3P branch before testing equal-dimension coordinates as for ARC. ALV skips unknown points, two-point diameters and center-based constructions.
 .PP
 ALV-CMD-413 checks AutoCAD and BricsCAD center-based CIRCLE, SPHERE, CONE, CYLINDER and TORUS under --advanced. Specify :construction-radius (numerator denominator) for the intended circle, sphere, base or torus major radius. Use :tube-radius separately for the torus tube. Both use positive integers in drawing units. Only an explicit Diameter followed by the intended radius triggers this check.
+.PP
+ALV-CMD-414 checks AutoCAD and BricsCAD ELLIPSE under --advanced. Set :ellipse-second-axis (numerator denominator) to the required full axis length using positive integers in drawing units. ALV checks numeric distances after endpoint or center input, including Arc, and ignores Rotation.
 .SH EXIT STATUS
 .TP
 .B 0
