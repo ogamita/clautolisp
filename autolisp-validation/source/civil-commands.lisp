@@ -415,5 +415,14 @@
          (funcall issue "ALV-CMD-401" (second args)
                   (format nil "Label ~A loses precision. Query the underlying surface value and verify units" label)
                   :warning))))
+    ((and (equal name "CORRIDORTEMPLATE") (command-point-input-p analysis (second args)))
+     (let ((present (getf facts :template-elements :unknown)))
+       (unless (eq present :unknown)
+         (let ((missing (first (set-difference (getf facts :template-dependencies) present :test #'equal))))
+           (when missing
+             (funcall issue "ALV-CMD-402" (first args)
+                      (format nil "Template lacks required ~A ~A. Add and verify the element before generating the corridor"
+                              (first missing) (second missing))
+                      :warning))))))
     ;; End of Civil checks.
     ))

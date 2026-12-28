@@ -1809,6 +1809,10 @@ ALV-CMD-400 checks BricsCAD V25 POINTCLOUDGEOGRAPHICLOCATION under --advanced. S
 
 ALV-CMD-401 checks BricsCAD V25 ADDSURFACELABELS under --advanced. Provide :terrain-labels rows (label-ID underlying-value displayed-value) for the selected slope or spot elevation labels in the same scaled integer units. List in :exact-label-reads only labels read as exact terrain values. A difference requires querying the source surface.
 
+** Check corridor template contents before dependent corridor generation
+
+ALV-CMD-402 checks BricsCAD V25 CORRIDORTEMPLATE under --advanced. Specify :template-dependencies as required (kind ID) pairs and :template-elements as the complete set present before use, including later additions. Kinds are "point", "link", "shape" or "target". An empty set confirms creation alone. Omit an unknown inventory.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
