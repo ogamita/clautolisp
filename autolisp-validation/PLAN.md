@@ -570,3 +570,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-429 Check polyface visibility signs against vertex lookup semantics.
 - [x] ALV-CMD-430 Check AutoCAD mesh primitives passed to solid consumers.
 - [x] ALV-CMD-431 Check that mesh cap edges form a single closed boundary.
+- [x] ALV-CMD-432 Check mesh collapse effects against protected vertices and faces.

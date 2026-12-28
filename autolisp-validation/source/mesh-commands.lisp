@@ -41,5 +41,12 @@
                (funcall issue "ALV-CMD-431" (first picks)
                         "Selected mesh edges do not form one closed loop. Resolve the gap boundary before capping"
                         :warning)))))))
+    ((equal name "MESHCOLLAPSE")
+     (let* ((affected (rest (mesh-row (second args) facts :mesh-collapse-effects)))
+            (protected (intersection affected (getf facts :protected-mesh-features) :test #'equal)))
+       (when protected
+         (funcall issue "ALV-CMD-432" (second args)
+                  (format nil "Collapse changes protected mesh features ~{~A~^, ~}. Select another edge or face" protected)
+                  :warning))))
     ;; End of mesh checks.
     ))
