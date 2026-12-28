@@ -2280,6 +2280,10 @@ ALV-CMD-505 checks AutoCAD action macros under --advanced. Specify :interaction 
 
 ALV-CMD-506 checks SCRIPT and SHELL on AutoCAD and BricsCAD, SCRIPTCALL and WEBLOAD on AutoCAD under --profile security or assurance. Set :script-origin "untrusted" for the verified input. Resolve a literal, :code-inputs rows (binding "exact value"), or :selected-script for FILEDIA 1. FILEDIA 0 uses the supplied script argument. Approval requires the exact value and :script-identity including dependencies in :approved-scripts. Unresolved input or trust is inconclusive.
 
+** Check repeating scripts for unattended termination
+
+ALV-CMD-507 checks AutoCAD and BricsCAD RSCRIPT including transparent invocations under --advanced. Specify :script-repeat "recursive" when the repeated script reaches RSCRIPT again or "once" otherwise. With :interaction "batch", set :script-stop "none" for no permitted termination, "bounded" for a verified bound or "cancel" for authorized cancellation.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

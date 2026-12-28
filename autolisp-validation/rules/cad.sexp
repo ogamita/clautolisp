@@ -15082,14 +15082,14 @@
     (:id "ALV-CMD-506-NEG" :kind :negative :status :scenario :fixture "Validate exact script or executable identity and dependencies within explicit trust policy" :expect :no-finding)
     (:id "ALV-CMD-506-UNKNOWN" :kind :unknown :status :scenario :fixture "Source integrity or trust unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-507" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-507" :revision 2 :category :cmd :volume :cad
    :title "Repeating script has no permitted termination in unattended workflow"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :effects)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Repeating script has no permitted termination in unattended workflow" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: RSCRIPT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: RSCRIPT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-507-POS" :kind :positive :status :scenario :fixture "Verified script repeats indefinitely with no allowed cancellation or stopping condition" :expect :finding)
     (:id "ALV-CMD-507-NEG" :kind :negative :status :scenario :fixture "Bound execution or require explicitly interactive cancellation policy" :expect :no-finding)

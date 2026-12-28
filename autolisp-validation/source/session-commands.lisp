@@ -65,5 +65,15 @@
          (funcall issue "ALV-CMD-506" token
                   "Untrusted input reaches an execution command. Verify the exact input, identity and dependencies before use"
                   :warning))))
+    ((and (equal "batch" (getf facts :interaction))
+          (equal "recursive" (getf facts :script-repeat))
+          (equal "none" (getf facts :script-stop))
+          (or (equal name "RSCRIPT")
+              (let ((token (string-literal (first args))))
+                (and token (uiop:string-prefix-p "'" token)
+                     (equal "RSCRIPT" (command-identity (subseq token 1) target "en_US"))))))
+     (funcall issue "ALV-CMD-507" (first args)
+              "RSCRIPT re-enters this script without a permitted stop. Bound the repetitions or arrange authorized cancellation"
+              :warning))
     ;; End of session checks.
     ))

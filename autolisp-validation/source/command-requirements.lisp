@@ -427,6 +427,8 @@
                     :macro-step ("inserted" "cancelled")
                     :recorder-phase ("recording" "idle" "playback")
                     :macro-save-ui ("dialog" "suppressed")
+                    :script-repeat ("recursive" "once")
+                    :script-stop ("none" "bounded" "cancel")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

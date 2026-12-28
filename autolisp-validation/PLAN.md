@@ -645,3 +645,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-504 Check discarded array edits against dependent source use.
 - [x] ALV-CMD-505 Check action macro pauses and recorder dialogs in batch workflows.
 - [x] ALV-CMD-506 Check script URLs and process arguments against trusted identities.
+- [x] ALV-CMD-507 Check repeating scripts for unattended termination.
