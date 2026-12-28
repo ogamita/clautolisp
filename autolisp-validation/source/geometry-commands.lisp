@@ -35,5 +35,13 @@
              (funcall issue "ALV-CMD-408" point
                       (format nil "Removal leaves ~D control vertices along ~A. Retain at least two" remaining (second row))
                       :warning))))))
+    ((equal name "CVHIDE")
+     (let ((scope (getf facts :cv-hide-scope :unknown)))
+       (unless (eq scope :unknown)
+         (let ((outside (set-difference (getf facts :visible-cv-frames) scope :test #'equal)))
+           (when outside
+             (funcall issue "ALV-CMD-410" (first args)
+                      (format nil "CVHIDE also hides control frames ~{~A~^, ~}. Preserve visibility outside the authorized set" outside)
+                      :warning))))))
     ;; End of geometry checks.
     ))

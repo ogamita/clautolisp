@@ -548,3 +548,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-407 Check scan positions retained when point cloud bubbles are hidden.
 - [x] ALV-CMD-408 Check remaining control vertices along the selected NURBS direction.
 - [x] ALV-CMD-409 Reject surface direction prompts on spline control vertex edits.
+- [x] ALV-CMD-410 Check global control frame hiding against the authorized subset.

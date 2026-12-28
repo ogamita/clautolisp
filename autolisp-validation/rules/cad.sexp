@@ -12650,14 +12650,14 @@
     (:id "ALV-CMD-409-NEG" :kind :negative :status :scenario :fixture "Use verified entity-specific prompt branch" :expect :no-finding)
     (:id "ALV-CMD-409-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-410" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-410" :revision 2 :category :cmd :volume :cad
    :title "Global control vertex hide exceeds requested subset"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Global control vertex hide exceeds requested subset" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: CVHIDE" "AutoLISP Spec 0.14.87 / Command Entry: CVSHOW")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CVHIDE" "AutoLISP Spec 0.14.87 / Command Entry: CVSHOW" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-410-POS" :kind :positive :status :scenario :fixture "Verified CVHIDE hides frames of all NURBS curves and surfaces when only one authorized" :expect :finding)
     (:id "ALV-CMD-410-NEG" :kind :negative :status :scenario :fixture "Use supported scoped display operation or preserve unrelated visibility" :expect :no-finding)
