@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check projection overwrite against protected existing outputs. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check point cloud section attachment against the required plane. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check persisted normal vectors against permitted HSPC write roots. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

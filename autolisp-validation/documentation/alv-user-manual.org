@@ -1833,6 +1833,10 @@ ALV-CMD-386 checks BricsCAD V25 POINTCLOUDNORMALS under --advanced. Specify :nor
 
 ALV-CMD-387 checks BricsCAD V25 POINTCLOUDPROJECTSECTION under --advanced. Specify :required-projection-plane and the verified panel :attachment-plane as "section", "xy" or "back". An explicit Attachment point choice immediately after section selection takes precedence. An unresolved reply cannot establish a mismatch.
 
+** Check projection overwrite against protected existing outputs
+
+ALV-CMD-388 checks BricsCAD V25 POINTCLOUDPROJECTSECTION under --advanced. Specify :section-destinations as the resolved output IDs and :protected-section-results as existing results to preserve. Use exact drawing-qualified IDs. Set :section-overwrite to "yes" or "no" for a verified panel setting. An explicit Overwrite response overrides it.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

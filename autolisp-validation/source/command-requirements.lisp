@@ -364,6 +364,7 @@
                     :cache-import-kind ("file" "folder")
                     :attachment-plane ("section" "xy" "back")
                     :required-projection-plane ("section" "xy" "back")
+                    :section-overwrite ("yes" "no")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

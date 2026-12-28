@@ -198,6 +198,21 @@
               (fourth args))
       (values (getf facts :attachment-plane) (first args))))
 
+(defun section-switch (analysis name args option fallback)
+  (let ((enabled (equal "yes" fallback)) (anchor (first args)))
+    (when (edge-input-p (second args))
+      (loop for (key reply) on (cddr args) by #'cddr
+            for choice = (reference-choice analysis name key
+                                           '(("OVERWRITE" "_OVERWRITE")
+                                             ("REMOVE OLD" "_REMOVEOLD" "_REMOVE OLD")
+                                             ("DETECT WALLS" "_DETECTWALLS" "_DETECT WALLS")
+                                             ("ATTACHMENT POINT" "_ATTACHMENTPOINT" "_ATTACHMENT POINT")))
+            while choice
+            when (equal choice option)
+              do (setf enabled (reference-choice analysis name reply '(("YES" "_YES" "_Y")))
+                       anchor reply)))
+    (values enabled anchor)))
+
 (defun check-point-cloud-command (analysis target name args values facts state issue)
   (when (and (eq target :bricscad-v25)
              (member name '("POINTCLOUDFITCYLINDER" "POINTCLOUDFITPLANAR") :test #'equal)
@@ -409,6 +424,13 @@
                         :warning)
                (return)))))))
     ((and (eq target :bricscad-v25) (equal name "POINTCLOUDPROJECTSECTION"))
+     (multiple-value-bind (overwrite token) (section-switch analysis name args "OVERWRITE" (getf facts :section-overwrite))
+       (let ((lost (and overwrite (intersection (getf facts :section-destinations)
+                                                (getf facts :protected-section-results) :test #'equal))))
+         (when lost
+           (funcall issue "ALV-CMD-388" token
+                    (format nil "Overwrite replaces protected section results ~{~A~^, ~}. Select a distinct destination" lost)
+                    :warning))))
      (multiple-value-bind (actual token) (section-attachment-plane analysis name args facts)
        (let ((required (getf facts :required-projection-plane)))
          (when (and required actual (not (equal actual required)))
