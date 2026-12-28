@@ -350,6 +350,17 @@
                             (format nil "Simplifying ~A removes required vertices ~{~A~^, ~}. Preserve these anchors or exclude the object" binding lost)
                             :warning))))))
 
+(defun marker-input (analysis name args values)
+  (when (edge-input-p (second args))
+    (if (reference-choice analysis name (third args) '(("BLOCK" "_B" "_BLOCK")))
+        (let ((block (fourth values))
+              (alignment (if (equal "" (fifth values)) "YES"
+                             (reference-choice analysis name (fifth args)
+                                               '(("YES" "_Y" "_YES") ("NO" "_N" "_NO"))))))
+          (when (and (stringp block) (plusp (length block)) alignment)
+            (values (sixth args) (sixth values) alignment)))
+        (values (third args) (third values)))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -477,5 +488,12 @@
                    (format nil "Reference ~D exceeds the ~D supplied vertices in magnitude. Use an absolute index from 1 through ~D"
                            index count count)
                    :warning)))))
+    ((equal name "DIVIDE")
+     (multiple-value-bind (token value) (marker-input analysis name args values)
+       (let ((count (command-integer-value value)))
+         (when (and count (not (<= 2 count 32767)))
+           (funcall issue "ALV-CMD-473" token
+                    (format nil "DIVIDE received ~D segments. Specify an integer from 2 through 32767" count)
+                    :warning)))))
     ;; End of geometry checks.
     ))

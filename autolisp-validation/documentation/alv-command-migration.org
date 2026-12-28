@@ -2093,6 +2093,10 @@ ALV-CMD-471 checks BricsCAD V25 SIMPLIFY under --advanced. Provide :vertices-bef
 
 ALV-CMD-472 checks BricsCAD ELEV under the portability profile. Set :elev-intent "defaults" or "edit". Supply :elev-selection rows (entity-ID old-elevation old-thickness new-elevation new-thickness) for verified selected objects in common scaled integer units. Changes to existing geometry conflict with defaults-only use. AutoCAD uses the default-setting branch.
 
+** Check direct and block placement counts for divide
+
+ALV-CMD-473 checks AutoCAD and BricsCAD DIVIDE under --advanced. ALV checks a known integer count or signed decimal integer string from 2 through 32767 inclusive, directly after the curve or following Block, name and alignment. Unresolved block names, alignment choices and counts are skipped. MEASURE uses a length instead.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
