@@ -317,6 +317,13 @@
      (let* ((key (restored-view-name analysis name args values))
             (saved (and key (second (assoc key (getf facts :view-frames) :test #'string-equal))))
             (current (getf facts :current-ucs)))
+       (let ((layers (and key (assoc key (getf facts :view-layers) :test #'string-equal)))
+             (visible (getf facts :visible-layers :unknown)))
+         (when (and layers (not (eq visible :unknown)) (equal "preserve" (getf facts :visibility-use))
+                    (set-exclusive-or visible (second layers) :test #'string-equal))
+           (funcall issue "ALV-CMD-251" (if (equal name "VIEWGO") (second args) (third args))
+                    "The saved view restores different layer visibility. Verify the layer state before using the view"
+                    :warning)))
        (when (and current saved (not (string-equal current saved))
                   (equal "prior" (getf facts :coordinate-use)))
          (setf (effect-state-facts state) (list :restored-view-frame key)))))

@@ -1282,6 +1282,10 @@ ALV-CMD-249 checks AutoCAD VIEWBACK under --advanced. Specify :model-edit "pendi
 
 ALV-CMD-250 checks AutoCAD VIEWGO and -VIEW Restore under --advanced. Specify :current-ucs "World" and :view-frames (("Front" "Fixture")) using frame IDs in one common inventory. With :coordinate-use "prior", check that a subsequent literal placement still uses the expected frame. Restoration of the previous UCS or transformed input avoids the warning.
 
+** Check layer visibility restored with a named view
+
+ALV-CMD-251 checks AutoCAD VIEWGO and -VIEW Restore under --advanced. Specify :visible-layers ("Walls") for the complete current set and :view-layers (("Front" ("Doors"))) for saved visible layer sets restored with named views. Set :visibility-use "preserve" for consumers relying on unchanged visibility. An absent set is unknown and an empty set is meaningful.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

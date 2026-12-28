@@ -389,3 +389,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-248 Check restricted property inclusion in shared views.
 - [x] ALV-CMD-249 Separate view navigation from undoing model edits.
 - [x] ALV-CMD-250 Check coordinate frame changes on named view restoration.
+- [x] ALV-CMD-251 Check layer visibility restored with a named view.
