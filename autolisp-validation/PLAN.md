@@ -632,3 +632,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-491 Check ALIGNSPACE layout and viewport eligibility.
 - [x] ALV-CMD-492 Check LIMITS point enforcement against LIMCHECK and explicit toggles.
 - [x] ALV-CMD-493 Distinguish INTERSECTION snapping from Boolean INTERSECT.
+- [x] ALV-CMD-494 Distinguish CONVERTCTB table creation from drawing mode conversion.

@@ -800,7 +800,11 @@ class RegistryTests(unittest.TestCase):
                 self.assertIn("target", r["requires"])
                 self.assertIn("code-flow", r["requires"])
                 self.assertIn("verified-target-contract", r["applicability"])
-                self.assertEqual(r["status"], "candidate")
+                if prefix == "CMD" and n <= 494:
+                    self.assertEqual(r["status"], "verified")
+                    self.assertEqual(r["implementation"], "available")
+                else:
+                    self.assertEqual(r["status"], "candidate")
                 self.assertEqual(set(r["test-map"]), {"positive", "negative", "unknown"})
         for suffix, fact, sample in (
             ("CAD-473", "effects", "completion"),

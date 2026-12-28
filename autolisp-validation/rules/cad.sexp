@@ -14652,14 +14652,14 @@
     (:id "ALV-CAD-491-NEG" :kind :negative :status :scenario :fixture "Use SVG geometry scale or fit mode independently of lineweight" :expect :no-finding)
     (:id "ALV-CAD-491-UNKNOWN" :kind :unknown :status :scenario :fixture "Intended geometry scale or effective target contract unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-494" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-494" :revision 2 :category :cmd :volume :cad
    :title "Plot table conversion assumed to convert current drawing mode"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Plot table conversion assumed to convert current drawing mode" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: CONVERTCTB")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CONVERTCTB" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-494-POS" :kind :positive :status :scenario :fixture "Verified CONVERTCTB creates separate named-style table but code assumes current drawing uses named styles" :expect :finding)
     (:id "ALV-CMD-494-NEG" :kind :negative :status :scenario :fixture "Convert table and separately establish desired drawing mode" :expect :no-finding)

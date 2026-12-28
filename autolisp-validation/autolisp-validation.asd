@@ -39,6 +39,7 @@
                (:file "source/constraint-commands")
                (:file "source/mechanical-commands")
                (:file "source/sheet-metal-commands")
+               (:file "source/plot-commands")
                (:file "source/view-commands")
                (:file "source/block-commands")
                (:file "source/reporting")

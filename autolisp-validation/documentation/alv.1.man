@@ -1101,6 +1101,8 @@ ALV-CMD-491 checks AutoCAD and BricsCAD ALIGNSPACE under --advanced. Set :space 
 ALV-CMD-492 checks AutoCAD and BricsCAD LIMITS under --advanced. Set :limit-use "enforce" for reliance on point rejection or "grid" for display only. Corner input retains :limcheck (0 off, 1 on), including a preceding SETVAR. Explicit On or Off overrides the prior setting. Unknown modes and incomplete rectangles are inconclusive.
 .PP
 ALV-CMD-493 checks BricsCAD V25 INTERSECTION under --advanced. Set :intersection-use "common-solid" when a consumer expects a Boolean solid, or "snap" for intentional snapping. Do not infer a solid from generic result use. The standalone command changes entity snapping, while INTERSECT operates on selected geometry.
+.PP
+ALV-CMD-494 checks AutoCAD and BricsCAD CONVERTCTB under --advanced. Specify :pstylemode 1 for color-dependent or 0 for named styles, :ctb-result "created" or "cancelled", and :required-plot-mode "named" or "color" for the mode required immediately after this command. Omit the requirement when a later operation establishes the mode before use.
 .SH EXIT STATUS
 .TP
 .B 0

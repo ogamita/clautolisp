@@ -2177,6 +2177,10 @@ ALV-CMD-492 checks AutoCAD and BricsCAD LIMITS under --advanced. Set :limit-use 
 
 ALV-CMD-493 checks BricsCAD V25 INTERSECTION under --advanced. Set :intersection-use "common-solid" when a consumer expects a Boolean solid, or "snap" for intentional snapping. Do not infer a solid from generic result use. The standalone command changes entity snapping, while INTERSECT operates on selected geometry.
 
+** Distinguish CONVERTCTB table creation from drawing mode conversion
+
+ALV-CMD-494 checks AutoCAD and BricsCAD CONVERTCTB under --advanced. Specify :pstylemode 1 for color-dependent or 0 for named styles, :ctb-result "created" or "cancelled", and :required-plot-mode "named" or "color" for the mode required immediately after this command. Omit the requirement when a later operation establishes the mode before use.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
