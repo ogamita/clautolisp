@@ -118,5 +118,5 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 
 - [x] BricsCAD V25 fr_FR
 - [x] BricsCAD V27 fr_FR
-- [ ] BricsCAD V27 en_US
+- [x] BricsCAD V27 en_US
 - [ ] AutoCAD 2022 Core Console

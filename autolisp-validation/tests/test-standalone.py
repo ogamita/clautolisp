@@ -223,11 +223,12 @@ def test_program(source, *, installed=False):
         windows_builds = []
         windows_builds.append(("bricscad-v25", "25.2.05"))
         windows_builds.append(("bricscad-v27", "27.1.05"))
+        windows_builds.append(("bricscad-v27", "27.1.07"))
         for dialect, version in windows_builds:
             fixture = f"{dialect}-{version}-windows.txt"
             observed = Path(__file__).with_name(fixture).read_text().splitlines()
             assert version in observed[0] and observed[0] == observed[len(archive)]
-            exclude_ortho = version in ("27.1.05",)
+            exclude_ortho = version in ("27.1.05", "27.1.07")
             if exclude_ortho:
                 assert observed[1] != archive[1] and observed[5] == archive[5]
                 assert observed[21:len(archive)] == archive[21:]
