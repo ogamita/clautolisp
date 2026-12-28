@@ -1198,6 +1198,10 @@ ALV-CMD-228 checks BricsCAD V25 ACTIVATESECTIONVIEW under --advanced. Set :secti
 
 ALV-CMD-229 checks BricsCAD V25 ACTIVATESECTIONVIEW under --advanced. With :section-activation "success" and prior :perspective 1, check a subsequent MATCHPERSPECTIVE that relies on the old setting. A literal SETVAR restoring PERSPECTIVE 1 satisfies the prerequisite. Uncertain writes invalidate the known value.
 
+** Check horizontal alignment sources for vertical views
+
+ALV-CMD-230 checks BricsCAD V25 ALIGNMENTVIEW under --advanced. Identify objects verified not to be horizontal alignments with :nonalignment-sources ("curve"). Check the selected source independently of the placement point. Unknown entity types remain unresolved.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

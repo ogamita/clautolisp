@@ -9205,14 +9205,14 @@
     (:id "ALV-CMD-229-NEG" :kind :negative :status :scenario :fixture "Reestablish required verified perspective or use compatible view" :expect :no-finding)
     (:id "ALV-CMD-229-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-230" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-230" :revision 2 :category :cmd :volume :cad
    :title "Vertical alignment view requested without horizontal alignment source"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Vertical alignment view requested without horizontal alignment source" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ALIGNMENTVIEW")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ALIGNMENTVIEW" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-230-POS" :kind :positive :status :scenario :fixture "Known selected object not horizontal alignment required by command" :expect :finding)
     (:id "ALV-CMD-230-NEG" :kind :negative :status :scenario :fixture "Select verified existing horizontal alignment" :expect :no-finding)

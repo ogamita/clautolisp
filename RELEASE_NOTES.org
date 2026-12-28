@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check horizontal alignment sources for vertical views. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Track perspective loss after activating section views. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check coordinate use after section view UCS changes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

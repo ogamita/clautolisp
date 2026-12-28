@@ -140,5 +140,10 @@
      (funcall issue "ALV-CMD-229" (first args)
               "ACTIVATESECTIONVIEW disabled perspective. Restore perspective before matching the view"
               :warning))
+    ((and (eq target :bricscad-v25) (equal name "ALIGNMENTVIEW")
+          (selected-entity-p (second args) facts :nonalignment-sources))
+     (funcall issue "ALV-CMD-230" (second args)
+              "ALIGNMENTVIEW requires an existing horizontal alignment. Select one created with ALIGNMENT"
+              :warning))
     ;; End of view checks.
     ))
