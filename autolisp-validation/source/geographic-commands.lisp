@@ -55,6 +55,11 @@
   (and range (or (> (second range) limit) (< (third range) (- limit)))))
 
 (defun check-geographic-command (analysis target name args values facts state issue)
+  (when (and (target-matches-p target :autocad)
+             (member name '("GEOMARKLATLONG" "GEOMARKME" "GEOMARKPOINT") :test #'equal)
+             (equal "missing" (getf facts :drawing-location)))
+    (funcall issue "ALV-CMD-345" (first args)
+             "Assign a geographic location to the drawing before placing a position marker" :warning))
   (cond
     ((and (eq target :bricscad-v25) (equal name "GEOIMPORT"))
      (let ((from (getf facts :source-datum)) (to (getf facts :drawing-datum)))

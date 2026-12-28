@@ -1632,6 +1632,10 @@ ALV-CMD-343 checks AutoCAD GEOMARKLATLONG under --advanced. Latitude must lie wi
 
 ALV-CMD-344 checks AutoCAD GEOMARKLATLONG under --advanced. After a latitude within its documented range, ALV checks longitude against the inclusive interval from -180 to +180 degrees. Numeric ranges and signed decimal or DMS strings are supported. An unresolved latitude leaves the next prompt uncertain.
 
+** Check drawing geolocation before placing position markers
+
+ALV-CMD-345 checks AutoCAD GEOMARKLATLONG, GEOMARKME and GEOMARKPOINT under --advanced. Set :drawing-location to "assigned" or "missing". A confirmed GEOREMOVE also establishes missing location for the next operation. Unknown drawing state is inconclusive.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
