@@ -72,6 +72,13 @@
   (let ((token (option-argument arg nil)))
     (or (eq token :point) (and (stringp token) (coordinate-text-p token)))))
 
+(defun command-point-input-p (analysis arg)
+  (or (edge-input-p arg)
+      (and (proper-form-p arg) (equal "LIST" (operator-name arg))
+           (unshadowed-name-p analysis nil "LIST")
+           (<= 3 (length (form-items arg)) 4)
+           (every #'option-number-p (rest (form-items arg))))))
+
 (defun after-creation-inputs (analysis args)
   ;; Only examine the suffix after the first complete construction.
   (let ((name (protocol-command analysis (first args))) (data (rest args)))

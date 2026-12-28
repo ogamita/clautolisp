@@ -1712,6 +1712,10 @@ ALV-CMD-363 checks BricsCAD V25 -POINTCLOUDREFERENCE under --advanced. Cache exp
 
 ALV-CMD-364 checks AutoCAD POINTCLOUDATTACH and -POINTCLOUDATTACH in the portability profile. ALV checks a literal or resolved top-level source path, or :cloud-attachment for the dialog. E57, LAS, LAZ, PTS, PTX and BricsCAD BPT require conversion to RCS or RCP. Unknown extensions remain inconclusive.
 
+** Check scale and rotation order in point cloud insertion prompts
+
+ALV-CMD-365 checks -POINTCLOUDATTACH and BricsCAD V25 -POINTCLOUDREFERENCE under --advanced. Specify :cloud-transform as (scale rotation divisor) in the prompt units. For example (15 900 10) expects scale 1.5 and rotation 90. Attach takes scale first, Reference takes rotation first. ALV requires distinct expected values, a resolved source and two numeric operands. Dialog choices are excluded.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

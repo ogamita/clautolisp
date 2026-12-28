@@ -67,7 +67,38 @@
                        "AutoCAD requires RCS or RCP point clouds. Convert the source and verify the resulting attachment"
                        :severity :warning :span (object-span (or (second args) (first args)))))))))
 
+(defun cloud-insertion-position (analysis target name args values facts)
+  (cond ((and (equal name "-POINTCLOUDATTACH") (cloud-link-p (second values) facts)) 2)
+        ((and (eq target :bricscad-v25) (equal name "-POINTCLOUDREFERENCE"))
+         (let* ((method (cloud-reference-method analysis (second args)))
+                (offset (cloud-reference-offset analysis args method))
+                (value (nth offset values)))
+           (when (or (and (equal method "CACHE") (= 1 (length (cloud-indices value))))
+                     (and (equal method "NEW") (cloud-link-p value facts)))
+             (1+ offset))))))
+
+(defun cloud-number (value)
+  (when (and (consp value) (eq :range (first value)) (= (second value) (third value)))
+    (rationalize (second value))))
+
+(defun check-cloud-transform (analysis target name args values facts issue)
+  (let ((position (cloud-insertion-position analysis target name args values facts)))
+    (when (and position (command-point-input-p analysis (nth position args)))
+      (destructuring-bind (scale rotation divisor) (getf facts :cloud-transform)
+        (let ((a (cloud-number (nth (1+ position) values)))
+              (b (cloud-number (nth (+ position 2) values)))
+              (attach (equal name "-POINTCLOUDATTACH")))
+          (when (and a b (/= scale rotation)
+                     (= (* a divisor) (if attach rotation scale))
+                     (= (* b divisor) (if attach scale rotation)))
+            (funcall issue "ALV-CMD-365" (nth (1+ position) args)
+                     (if attach "Point cloud attachment expects scale followed by rotation"
+                         "Point cloud reference expects rotation followed by scale")
+                     :warning)))))))
+
 (defun check-point-cloud-command (analysis target name args values facts issue)
+  (when (getf facts :cloud-transform)
+    (check-cloud-transform analysis target name args values facts issue))
   (when (and (eq target :bricscad-v25) (getf facts :captured-cloud-indices))
     (check-cloud-indices analysis name args values facts issue))
   (when (and (eq target :bricscad-v25)

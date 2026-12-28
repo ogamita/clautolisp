@@ -12026,14 +12026,14 @@
     (:id "ALV-CMD-364-NEG" :kind :negative :status :scenario :fixture "Use verified compatible source or authorized conversion" :expect :no-finding)
     (:id "ALV-CMD-364-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-365" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-365" :revision 2 :category :cmd :volume :cad
    :title "Point cloud insertion rotation and scale tokens interpreted in wrong order"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :command-traces)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Point cloud insertion rotation and scale tokens interpreted in wrong order" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -POINTCLOUDATTACH" "AutoLISP Spec 0.14.87 / Command Entry: -POINTCLOUDREFERENCE" "AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDATTACH")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -POINTCLOUDATTACH" "AutoLISP Spec 0.14.87 / Command Entry: -POINTCLOUDREFERENCE" "AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDATTACH" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-365-POS" :kind :positive :status :scenario :fixture "Verified divergent prompt contracts and distinct scale and rotation values supplied in other command order" :expect :finding)
     (:id "ALV-CMD-365-NEG" :kind :negative :status :scenario :fixture "Resolve exact target prompt sequence before generating tokens" :expect :no-finding)
