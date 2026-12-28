@@ -34,6 +34,10 @@
                      :warning)
             (return)))))))
 
+(defun first-height-change (rows protected)
+  (loop for (id old new) in rows
+        when (and (/= old new) (member id protected :test #'equal)) return id))
+
 (defun check-civil-command (analysis name args values facts issue)
   (when (member name '("CORRIDOR" "CORRIDOREDIT") :test #'equal)
     (check-region-stations facts (first args) issue))
@@ -262,6 +266,12 @@
                     :warning)
            (return)))))
     ((and (member name '("TINEDIT" "-TINEDIT") :test #'equal) (edge-input-p (second args)))
+     (when (reference-choice analysis name (third args) '(("SMOOTHING" "_SM" "_SMOOTHING")))
+       (let ((changed (first-height-change (getf facts :smoothed-heights) (getf facts :fixed-heights))))
+         (when changed
+           (funcall issue "ALV-CMD-323" (third args)
+                    (format nil "Smoothing changes the required survey height at ~A. Preserve the measured elevation" changed)
+                    :warning))))
      (let* ((operation (reference-choice analysis name (third args)
                                         '(("REMOVE POINTS" "_REMOVEPOINTS" "_REMOVE POINTS")
                                           ("DELETE LINE" "_DELETELINE" "_DELETE LINE")

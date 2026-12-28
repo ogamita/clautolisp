@@ -1573,6 +1573,10 @@ ALV-CMD-321 checks BricsCAD V25 TIN and -TIN under --advanced. List only newly i
 
 ALV-CMD-322 checks BricsCAD V25 TINEDIT and -TINEDIT under --advanced. After a surface pick, resolve Remove Points, Delete Line or Remove Outer Edges. Give resolved target IDs in :tin-edit-targets and protected point IDs in :survey-controls or protected breakline edge IDs in :protected-edges. Exclude authorized removals from the protected sets.
 
+** Compare smoothed TIN heights with protected survey elevations
+
+ALV-CMD-323 checks BricsCAD V25 TINEDIT and -TINEDIT Smoothing under --advanced. Provide :smoothed-heights rows (ID original-height resulting-height) in common signed integer units. Use :fixed-heights for IDs whose original elevations must be preserved exactly.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Compare smoothed TIN heights with protected survey elevations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check TIN point and edge removals against protected survey geometry. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Distinguish densified TIN vertices from measured survey samples. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
