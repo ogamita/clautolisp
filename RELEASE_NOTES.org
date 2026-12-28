@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check for open drawings after FILETABCLOSE. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Track the active drawing retained by USAVE-CLOSEALL. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check loss of modified inactive drawings on USAVE-CLOSEALL. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

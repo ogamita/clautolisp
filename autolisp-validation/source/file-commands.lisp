@@ -95,8 +95,22 @@
       (funcall issue "ALV-CMD-122" token
                "USAVE-CLOSEALL keeps the active drawing open. Close it before exclusive file access" :warning))))
 
+(defun check-hidden-tabs (facts issue)
+  (when (getf facts :hidden-tabs)
+    (funcall issue "ALV-CMD-123" (getf facts :hidden-tabs)
+             "FILETABCLOSE hides tabs but leaves drawings open. Close the drawings and verify the result" :warning)))
+
 (defun document-postconditions (target name token facts state)
-  (cond ((unsaved-close-p target name facts)
+  (cond ((and (target-matches-p target :autocad) (equal name "FILETABCLOSE")
+              (getf facts :open-drawings) (equal "empty" (getf facts :document-exit)))
+         (setf (effect-state-facts state) (list* :hidden-tabs token facts)))
+        ((and (getf facts :hidden-tabs) (member name '("CLOSE" "CLOSEALL" "CLOSEALLOTHER") :test #'equal)
+              (or (equal "cancelled" (getf facts :close-result))
+                  (and (equal name "CLOSEALLOTHER") (getf facts :active-drawing))
+                  (and (equal name "CLOSE")
+                       (rest (remove-duplicates (getf facts :open-drawings) :test #'equal)))))
+         (setf (effect-state-facts state) (list :hidden-tabs (getf facts :hidden-tabs))))
+        ((unsaved-close-p target name facts)
          (setf (effect-state-facts state)
                (list :retained-active token :active-drawing (getf facts :active-drawing)
                      :active-close-use (getf facts :active-close-use)

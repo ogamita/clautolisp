@@ -6904,14 +6904,14 @@
     (:id "ALV-CMD-122-NEG" :kind :negative :status :scenario :fixture "Explicitly close active drawing with verified save/discard intent" :expect :no-finding)
     (:id "ALV-CMD-122-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-123" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-123" :revision 2 :category :cmd :volume :cad
    :title "Hidden file tabs treated as closed documents"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Hidden file tabs treated as closed documents" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: FILETABCLOSE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: FILETABCLOSE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-123-POS" :kind :positive :status :scenario :fixture "FILETABCLOSE followed by operation requiring no open drawings" :expect :finding)
     (:id "ALV-CMD-123-NEG" :kind :negative :status :scenario :fixture "Use a verified actual document-close operation and check remaining documents" :expect :no-finding)

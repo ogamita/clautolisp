@@ -770,6 +770,10 @@ ALV-CMD-121 checks BricsCAD V25 USAVE-CLOSEALL under --advanced with :usave-clos
 
 ALV-CMD-122 checks BricsCAD V25 under --advanced with :usave-closeall "available" and :close-result "success". Set :active-close-use "required" if the caller needs the active drawing closed at return. With :active-drawing "a.dwg" ALV also checks a direct VL-FILE-RENAME or VL-FILE-DELETE on this file. A subsequent CLOSE with :active-close-result "success" discharges the obligation.
 
+** Check for open drawings after FILETABCLOSE
+
+ALV-CMD-123 checks AutoCAD FILETABCLOSE under --advanced when :open-drawings ("a.dwg") is nonempty and :document-exit "empty" requires no open documents on return. A successful CLOSEALL discharges the obligation. A cancelled close, or CLOSEALLOTHER with a known active drawing, leaves documents open.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

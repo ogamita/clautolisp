@@ -463,6 +463,7 @@
                  (t (dolist (s states) (evaluate form s))))))))
       (dolist (s (paths body (list (make-effect-state :facts (unless owner (advanced-option analysis :command-facts))))))
         (check-construction-items (effect-state-facts s) #'issue)
+        (check-hidden-tabs (effect-state-facts s) #'issue)
         (check-retained-drawing (effect-state-facts s) #'issue)
         (check-pending-action (effect-state-facts s) #'issue)
         (let ((purge (getf (effect-state-facts s) :single-purge)))

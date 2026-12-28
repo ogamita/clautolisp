@@ -154,6 +154,7 @@
                     :usave-closeall ("available" "unavailable")
                     :active-close-use ("required" "optional")
                     :active-close-result ("success" "cancelled")
+                    :document-exit ("empty" "unrestricted")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
