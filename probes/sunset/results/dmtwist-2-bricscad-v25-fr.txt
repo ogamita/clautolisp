@@ -1,0 +1,283 @@
+product "BricsCAD" "25.0 BricsCAD"
+TWIST 400 degrees
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) 400.0)
+ :"_.DMTWIST" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :E 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(0.0 0.0 0.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(0.0 0.0 6.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(10.0 0.0 0.0) 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :400.0 0 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (0.2762 0.1005 3.0) box (-4.0311 -4.0311 0.0)(4.0311 4.0311 6.0)
+  turns ((0.5 33.3333 3.0 2.0) (1.5 100.0 3.0 2.0) (3.0 -160.0 3.0 2.0) (4.5 -60.0 3.0 2.0) (5.5 6.6667 3.0 2.0))
+TWIST 0 degrees
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) 0.0)
+ :"_.DMTWIST" 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :E 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :"" 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :(0.0 0.0 0.0) 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :(0.0 0.0 6.0) 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :(10.0 0.0 0.0) 1 ""
+ :0.0 0 ""
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (3.0 0.0 3.0) box (2.0 -0.5 0.0)(4.0 0.5 6.0)
+  turns ((0.5 0.0 3.0 2.0) (1.5 0.0 3.0 2.0) (3.0 0.0 3.0 2.0) (4.5 0.0 3.0 2.0) (5.5 0.0 3.0 2.0))
+TWIST a point clockwise
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) (0.0 -10.0 0.0))
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(0.0 0.0 6.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :(0.0 -10.0 0.0) 0 ""
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (1.9099 -1.9099 3.0) box (-0.5 -4.0311 0.0)(4.0311 0.5 6.0)
+  turns ((0.5 -7.5 3.0 2.0) (1.5 -22.5 3.0 2.0) (3.0 -45.0 3.0 2.0) (4.5 -67.5 3.0 2.0) (5.5 -82.5 3.0 2.0))
+TWIST a point from elsewhere
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (0.0 10.0 0.0) (-10.0 0.0 0.0))
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(0.0 0.0 6.0) 1 ""
+ :(0.0 10.0 0.0) 1 ""
+ :(-10.0 0.0 0.0) 0 ""
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (0.0 1.9098 3.0) box (-4.0311 -0.5 0.0)(4.0311 4.0311 6.0)
+  turns ((0.5 15.0 3.0 2.0) (1.5 NONE) (3.0 NONE) (4.5 NONE) (5.5 165.0 3.0 2.0))
+TWIST a point above
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) (7.0 7.0 5.0))
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(0.0 0.0 6.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :(7.0 7.0 5.0) 0 ""
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (2.7009 1.1188 3.0) box (1.0607 -0.5 0.0)(4.0311 3.182 6.0)
+  turns ((0.5 3.75 3.0 2.0) (1.5 11.25 3.0 2.0) (3.0 22.5 3.0 2.0) (4.5 33.75 3.0 2.0) (5.5 41.25 3.0 2.0))
+TWIST return for the angle
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) "")
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(0.0 0.0 6.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :"" 0 ""
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (3.0 0.0 3.0) box (2.0 -0.5 0.0)(4.0 0.5 6.0)
+  turns ((0.5 0.0 3.0 2.0) (1.5 0.0 3.0 2.0) (3.0 0.0 3.0 2.0) (4.5 0.0 3.0 2.0) (5.5 0.0 3.0 2.0))
+TWIST one point twice
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 0.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :60.0 0 ""
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (3.0 0.0 3.0) box (2.0 -0.5 0.0)(4.0 0.5 6.0)
+  turns ((0.5 0.0 3.0 2.0) (1.5 0.0 3.0 2.0) (3.0 0.0 3.0 2.0) (4.5 0.0 3.0 2.0) (5.5 0.0 3.0 2.0))
+TWIST continuity, a number
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) "_C" "1" 60.0)
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(0.0 0.0 6.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :"_C" 1 ""
+ :"1" 1 ""
+ :60.0 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (3.0 0.0 3.0) box (2.0 -0.5 0.0)(4.0 0.5 6.0)
+  turns ((0.5 0.0 3.0 2.0) (1.5 0.0 3.0 2.0) (3.0 0.0 3.0 2.0) (4.5 0.0 3.0 2.0) (5.5 0.0 3.0 2.0))
+TWIST steps
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(0.0 0.0 0.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(0.0 0.0 6.0) 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (3.0 0.0 3.0) box (2.0 -0.5 0.0)(4.0 0.5 6.0)
+  3DSOLID layer 0 VOLUME 6.0 CENTROID (1.0 -0.25 3.0) box (0.0 -0.5 0.0)(2.0 0.0 6.0)
+  turns ((0.5 0.0 3.0 2.0) (1.5 0.0 3.0 2.0) (3.0 0.0 3.0 2.0) (4.5 0.0 3.0 2.0) (5.5 0.0 3.0 2.0))
+TWIST a hole
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(0.0 0.0 0.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(0.0 0.0 6.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(10.0 0.0 0.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :60.0 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  3DSOLID layer 0 VOLUME 19.2876 CENTROID (2.481 1.4324 3.0) box (0.134 -1.0 0.0)(4.1231 3.9641 6.0)
+  turns ((0.5 5.0 3.0 3.2146) (1.5 15.0 3.0 3.2146) (3.0 30.0 3.0 3.2146) (4.5 45.0 3.0 3.2146) (5.5 55.0 3.0 3.2146))
+TWIST a hole across
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(0.0 0.0 0.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(0.0 0.0 6.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(10.0 0.0 0.0) 1 ""
+ :60.0 0 ""
+  3DSOLID layer 0 VOLUME 20.0 CENTROID (2.4602 1.4204 3.0) box (0.134 -1.0 0.0)(4.1231 3.9641 6.0)
+  turns ((0.5 5.0 3.0 4.0) (1.5 15.0 3.0 4.0) (3.0 30.0 3.0 2.0) (4.5 45.0 3.0 4.0) (5.5 55.0 3.0 4.0))
+TWIST a pyramid
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(0.0 0.0 6.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :60.0 0 ""
+  3DSOLID layer 0 VOLUME 4.0 CENTROID (2.84 0.7568 1.4996) box (1.5 -1.0 0.0)(4.0 2.5981 6.0)
+  turns ((0.5 5.0 3.0 1.6806) (1.5 15.0 3.0 1.125) (3.0 30.0 3.0 0.5) (4.5 45.0 3.0 0.125) (5.5 55.0 3.0 0.0139))
+TWIST a wedge
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(0.0 0.0 6.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :60.0 0 ""
+  3DSOLID layer 0 VOLUME 6.0 CENTROID (2.4548 0.8291 2.0) box (0.567 -0.5 0.0)(4.0 2.1217 6.0)
+  turns ((0.5 5.0 2.9167 1.8333) (1.5 15.0 2.75 1.5) (3.0 30.0 2.5 1.0) (4.5 45.0 2.25 0.5) (5.5 55.0 2.0833 0.1667))
+TWIST a cone to its tip
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(0.0 0.0 6.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :60.0 0 ""
+  3DSOLID layer 0 VOLUME 6.2832 CENTROID (2.8398 0.7572 1.5) box (1.5 -1.0 0.0)(4.0 2.5981 6.0)
+  turns ((0.5 5.0 3.0 2.6398) (1.5 15.0 3.0 1.7671) (3.0 30.0 3.0 0.7854) (4.5 45.0 3.0 0.1963) (5.5 55.0 3.0 0.0218))
+TWIST round about the axis
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(0.0 0.0 6.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :60.0 0 ""
+  3DSOLID layer 0 VOLUME 18.849 CENTROID (0.0 0.0 3.0) box (-1.0 -1.0 0.0)(1.0 1.0 6.0)
+  turns ((0.5 0.0 0.0 3.1416) (1.5 0.0 0.0 3.1416) (3.0 0.0 0.0 3.1416) (4.5 0.0 0.0 3.1416) (5.5 0.0 0.0 3.1416))
+TWIST smooth cone
+== "_.DMTWIST" (E "" (0.0 0.0 1.0) (0.0 0.0 5.0) (10.0 0.0 0.0) "_C" "_G1" 60.0)
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 1.0) 1 ""
+ :(0.0 0.0 5.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :"_C" 1 ""
+ :"_G1" 1 ""
+ :60.0 0 ""
+  3DSOLID layer 0 VOLUME 10.9954 CENTROID (2.5858 0.9835 2.3572) box (0.9132 -1.0 0.0)(4.0 3.1874 6.0)
+  turns ((0.5 0.0 3.0 2.8852) (1.5 2.5781 3.0 2.4053) (3.0 30.0 3.0 1.7671) (4.5 57.4219 3.0 1.2272) (5.5 60.0 3.0 0.9218))
+TWIST a leaning axis
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (3.0 0.0 6.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(3.0 0.0 6.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :60.0 0 ""
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (3.0 -2.4423 1.7093) box (2.0 -5.4462 -0.433)(4.0 0.383 4.9177)
+  turns ((0.5 -13.8936 3.1658 3.5872) (1.5 -36.5786 3.827 3.5871) (3.0 -54.383 4.9927 2.4751) (4.5 -60.2536 4.2476 0.1376) (5.5 NONE))
+TWIST two solids
+== "_.DMTWIST" (<Selection set: 0000000116FDD950> "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 ""
+ :<Selection set: 0000000116FDD950> 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(0.0 0.0 6.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :60.0 0 ""
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (-2.481 -1.4324 3.0) box (-4.0311 -3.7141 0.0)(-0.567 0.5 6.0)
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (2.481 1.4324 3.0) box (0.567 -0.5 0.0)(4.0311 3.7141 6.0)
+  turns ((0.5 -175.0 3.0 2.0) (1.5 -165.0 3.0 2.0) (3.0 -150.0 3.0 2.0) (4.5 -135.0 3.0 2.0) (5.5 -125.0 3.0 2.0))
+TWIST an axis along x
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (3.0 0.0 0.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(3.0 0.0 0.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :60.0 0 ""
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (3.0 -2.4423 1.7093) box (2.0 -5.4462 -0.433)(4.0 0.383 4.9177)
+  turns ((0.5 -13.8936 3.1658 3.5872) (1.5 -36.5786 3.827 3.5871) (3.0 -54.383 4.9927 2.4751) (4.5 -60.2536 4.2476 0.1376) (5.5 NONE))
+TWIST whole in pieces
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 0.0) 1 ""
+ :(0.0 0.0 6.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :60.0 0 ""
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (2.481 1.4324 3.0) box (0.567 -0.5 0.0)(4.0311 3.7141 6.0)
+  pieces ("REGION" "REGION" "SURFACE" "SURFACE" "SURFACE" "SURFACE")
+TWIST a part in pieces
+== "_.DMTWIST" (E "" (0.0 0.0 2.0) (0.0 0.0 4.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 2.0) 1 ""
+ :(0.0 0.0 4.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :60.0 0 ""
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (2.327 1.3435 3.0) box (0.567 -0.5 0.0)(4.0311 3.7141 6.0)
+  pieces ("SURFACE" "REGION" "SURFACE" "REGION" "REGION" "SURFACE" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "SURFACE" "REGION")
+TWIST a smooth part in pieces
+== "_.DMTWIST" (E "" (0.0 0.0 2.0) (0.0 0.0 4.0) (10.0 0.0 0.0) "_C" "_G1" 60.0)
+ :"_.DMTWIST" 1 ""
+ :E 1 ""
+ :"" 1 ""
+ :(0.0 0.0 2.0) 1 ""
+ :(0.0 0.0 4.0) 1 ""
+ :(10.0 0.0 0.0) 1 ""
+ :"_C" 1 ""
+ :"_G1" 1 ""
+ :60.0 0 ""
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (2.3093 1.3333 3.0) box (0.567 -0.5 0.0)(4.0311 3.7141 6.0)
+  pieces ("SURFACE" "REGION" "SURFACE" "REGION" "REGION" "SURFACE" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "SURFACE" "REGION")
+TWIST a region across
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 "1 entité a été utilisée en totalité pour construire la région."
+ :E 1 "1 entité a été utilisée en totalité pour construire la région."
+ :"" 1 "1 entité a été utilisée en totalité pour construire la région."
+ :(0.0 0.0 0.0) 1 "1 entité a été utilisée en totalité pour construire la région."
+ :(0.0 0.0 6.0) 1 "1 entité a été utilisée en totalité pour construire la région."
+ :(10.0 0.0 0.0) 1 "0 entités qui n'ont pas complètement participé à la constitution du contour ont été conservées."
+ :60.0 0 "0 entités qui n'ont pas complètement participé à la constitution du contour ont été conservées."
+  SURFACE layer 0 box (2.0 -0.5 0.0)(4.0 0.5 0.0)
+  pieces nil
+TWIST a region along
+== "_.DMTWIST" (E "" (2.0 0.0 0.0) (4.0 0.0 0.0) (3.0 5.0 0.0) 60.0)
+ :"_.DMTWIST" 1 "1 entité a été utilisée en totalité pour construire la région."
+ :E 1 "1 entité a été utilisée en totalité pour construire la région."
+ :"" 1 "1 entité a été utilisée en totalité pour construire la région."
+ :(2.0 0.0 0.0) 1 "1 entité a été utilisée en totalité pour construire la région."
+ :(4.0 0.0 0.0) 1 "1 entité a été utilisée en totalité pour construire la région."
+ :(3.0 5.0 0.0) 1 "0 entités qui n'ont pas complètement participé à la constitution du contour ont été conservées."
+ :60.0 0 "0 entités qui n'ont pas complètement participé à la constitution du contour ont été conservées."
+  SURFACE layer 0 box (2.0 -0.5 -0.866)(4.0 0.5 0.0)
+  pieces nil
+TWIST a surface
+== "_.DMTWIST" (E "" (0.0 0.0 0.0) (0.0 0.0 6.0) (10.0 0.0 0.0) 60.0)
+ :"_.DMTWIST" 1 "Aucune entité sélectionnée."
+ :E 1 "Aucune entité sélectionnée."
+ :"" 1 "Aucune entité sélectionnée."
+ :(0.0 0.0 0.0) 1 "Aucune entité sélectionnée."
+ :(0.0 0.0 6.0) 1 "Aucune entité sélectionnée."
+ :(10.0 0.0 0.0) 1 ""
+ :60.0 0 ""
+  EXTRUDEDSURFACE layer 0 box (1.0 0.0 0.0)(4.0 3.4641 6.0)
+  pieces ("LINE" "SPLINE" "LINE" "SPLINE")
+END

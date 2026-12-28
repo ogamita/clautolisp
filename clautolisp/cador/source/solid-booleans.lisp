@@ -779,7 +779,7 @@ nothing is left, NIL when it cannot be told."
          (middle (loop for at below 3 collect (/ (+ (reduce #'min points :key (lambda (p) (nth at p))) (reduce #'max points :key (lambda (p) (nth at p)))) 2)))
          (*solid-size* (loop for point in points maximize (%vlen (%v- point middle)))) (*follow-meetings* t)
          (one (funcall '%with-exact-curves one)) (other (funcall '%with-exact-curves other)) (all (append one other))
-         (surfaces '()) (curves '()) (uses '()) (made '()))
+         (surfaces '()) (curves '()) (uses '()) (made '()) (bent (some (lambda (face) (eq :lofted (sface-kind face))) all)))
     (flet ((state (point)
              (let ((in-one (%in-solid-p one point)) (in-other (%in-solid-p other point)))
                (ecase operation (:union (or in-one in-other)) (:intersect (and in-one in-other)) (:subtract (and in-one (not in-other)))))))
@@ -803,14 +803,16 @@ nothing is left, NIL when it cannot be told."
         (loop for (surface . faces) in surfaces
               do (let* ((here (remove-if-not (lambda (piece) (loop for part in '(0.0d0 0.29d0 0.5d0 0.83d0) always (< (abs (%surface-distance surface (%redge-at piece part))) 1d-6)))
                                              pieces))
-                        (kept (list '() '())))
-                   (flet ((side (piece sign)
+                        (kept (list '() '()))
+                        ;; a lofted one that no face goes on with beyond its ends
+                        (between (and (eq :lofted (sface-kind surface)) (every (lambda (face) (funcall '%between-its-ends-p face)) faces))))
+                   (flet ((side (piece sign &optional (nearer 1))
                             ;; 1 when the solid is under the surface at that side of PIECE, -1 when it is above it, 0 when both or neither
                             (let* ((place (%redge-at piece 0.47d0)) (up (%surface-normal surface place)) (left (%vunit (%cross-product up (%redge-way piece 0.47d0))))
                                    (free (loop for other in here unless (eq other piece) minimize (nth-value 1 (%nearest-part other place))))
                                    (step (min (* 1d-2 *solid-size*) (/ (%redge-length piece) 20) (if (plusp free) (/ free 3) 1d99)))
                                    ;; beside a line where another surface touches this one the gap grows with the square
-                                   (rise (/ (* step step) 100 *solid-size*))
+                                   (rise (/ (* step step) 100 nearer *solid-size*))
                                    (beside (%v+ place (%v* (* sign step) left))) (point (%on-surface surface beside)) (up (%surface-normal surface point))
                                    (above (state (%v+ point (%v* rise up)))) (below (state (%v- point (%v* rise up)))))
                               ;; so near to a bent surface may be too near to tell
@@ -819,9 +821,12 @@ nothing is left, NIL when it cannot be told."
                               (cond ((and (sface-profile surface) (not (%ring-profile-p surface)) (< (/ step 2) (%vlen (%v- point beside))))
                                      ;; beyond the end of its profile, where another surface may go on
                                      0)
+                                    ((and between (not (< -1d-7 (nth-value 1 (funcall '%lofted-place surface point)) (+ 1 1d-7)))) 0)
                                     ((eq above below) 0) (below 1) (t -1)))))
                      (dolist (piece here)
                        (let ((left (side piece 1)) (right (side piece -1)))
+                         ;; the side of a body that goes on beyond PIECE as good as along SURFACE: it is told apart from it nearer to that
+                         (when (and bent (= left right) (/= 0 left)) (setf left (side piece 1 100) right (side piece -1 100)))
                          (unless (= left right)
                            (flet ((keep (which edge) (push edge (nth which kept)) (push edge uses)))
                              (case left (1 (keep 0 piece)) (-1 (keep 1 (%reversed-redge piece))))

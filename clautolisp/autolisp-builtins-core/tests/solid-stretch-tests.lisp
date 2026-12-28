@@ -60,3 +60,71 @@
      ("(tc '((7.5 0.0 1.5)))" "(14.0 12.0)")
      ("(setvar \"KEEPCONNECTIONS\" 0) (tc '((7.5 0.0 1.5)))" "(14.0 14.0)")
      ("(setq a (wal 0.0 0.0 0.0 4.0 1.0 2.0) b (wal 6.0 -2.0 0.0 7.0 5.0 2.0)) (command \"_.TCONNECT\" a \"\") (list (logand 3 (getvar \"CMDACTIVE\")) (vo a) (vo b))" "(0 8.0 14.0)"))))
+
+(defun %twists-give (&rest cases)
+  "Each case: the solid, the two points of the axis and the options of DMTWIST before the angle of 60 degrees; its volume, its centroid, and the largest corner of its box."
+  (loop for (solid axis options . expected) in cases
+        do (let* ((*read-default-float-format* 'double-float)
+                  (text (%dialect-print
+                         :bricscad-v25
+                         (format nil "(vl-load-com) (setvar \"DIMZIN\" 0)
+ (defun box (x0 y0 x1 y1 h) (command \"_.BOX\" (list x0 y0 0.0) (list x1 y1 h)) (entlast))
+ (setq e ~A) (apply 'command (append (list \"_.DMTWIST\" e \"\") '~A (list '(10.0 0.0 0.0)) '~A (list 60.0)))
+ (setq o (vlax-ename->vla-object (entlast))) (vla-getboundingbox o 'p 'q)
+ (mapcar '(lambda (x) (rtos x 2 6)) (append (if (= \"3DSOLID\" (cdr (assoc 0 (entget (entlast))))) (cons (vla-get-volume o) (vlax-get o 'Centroid))) (vlax-safearray->list q)))"
+                                 solid axis options)))
+                  (got (mapcar #'read-from-string (read-from-string text))))
+             (is (and (= (length got) (length expected)) (every (lambda (one other) (< (abs (- one other)) 6d-4)) got expected)) "~A ~A ~A: ~A" solid axis options text))))
+
+(test solids-that-are-twisted
+  ;; probe-dmtwist.lsp and -2.lsp, BricsCAD V25
+  (%twists-give
+   '("(box 2.0 -0.5 4.0 0.5 6.0)" "((0.0 0.0 0.0) (0.0 0.0 6.0))" "nil" 12d0 2.481d0 1.4324d0 3d0 4.0311d0 3.7141d0 6d0)
+   '("(box 2.0 -0.5 4.0 0.5 6.0)" "((0.0 0.0 6.0) (0.0 0.0 0.0))" "nil" 12d0 2.481d0 -1.4324d0 3d0 4.0311d0 0.5d0 6d0)
+   '("(box 2.0 -0.5 4.0 0.5 6.0)" "((0.0 0.0 2.0) (0.0 0.0 4.0))" "nil" 12d0 2.327d0 1.3435d0 3d0 4.0311d0 3.7141d0 6d0)
+   '("(box 2.0 -0.5 4.0 0.5 6.0)" "((0.0 0.0 1.0) (0.0 0.0 5.0))" "(\"_C\" \"_G0\")" 12d0 2.404d0 1.3879d0 3d0 4.0311d0 3.7141d0 6d0)
+   '("(box 2.0 -0.5 4.0 0.5 6.0)" "((0.0 0.0 1.0) (0.0 0.0 5.0))" "(\"_C\" \"_G1\")" 12d0 2.3687d0 1.3676d0 3d0 4.0311d0 3.7141d0 6d0)
+   '("(box 2.0 -0.5 4.0 0.5 6.0)" "((0.0 0.0 1.0) (0.0 0.0 5.0))" "(\"_C\" \"_G2\")" 12d0 2.3499d0 1.3567d0 3d0 4.0311d0 3.7141d0 6d0)
+   '("(box 2.0 -0.5 4.0 0.5 6.0)" "((0.0 0.0 0.0) (3.0 0.0 0.0))" "nil" 12d0 3d0 -2.4423d0 1.7093d0 4d0 0.383d0 4.9177d0)
+   '("(progn (command \"_.CONE\" '(3.0 0.0 0.0) 1.0 6.0) (entlast))" "((0.0 0.0 0.0) (0.0 0.0 6.0))" "nil" 6.2832d0 2.8398d0 0.7572d0 1.5d0 4d0 2.5981d0 6d0)
+   '("(progn (setq a (box 2.0 -1.0 4.0 1.0 6.0) b (box 2.5 -3.0 3.5 3.0 2.0)) (command \"_.MOVE\" b \"\" '(0.0 0.0 0.0) '(0.0 0.0 2.0)) (command \"_.SUBTRACT\" a \"\" b \"\") a)"
+     "((0.0 0.0 0.0) (0.0 0.0 6.0))" "nil" 20d0 2.4602d0 1.4204d0 3d0 4.1231d0 3.9641d0 6d0)
+   ;; a surface
+   '("(progn (command \"_.EXTRUDE\" \"_MO\" \"_SU\" (entmakex '((0 . \"LINE\") (10 2.0 0.0 0.0) (11 4.0 0.0 0.0))) \"\" 6.0) (entlast))" "((0.0 0.0 0.0) (0.0 0.0 6.0))" "nil"
+     4d0 3.4641d0 6d0)
+   ;; not done: V25 turns a ball too, to (2.5902 1.4954 3.0)
+   '("(progn (command \"_.SPHERE\" '(3.0 0.0 3.0) 1.0) (entlast))" "((0.0 0.0 0.0) (0.0 0.0 6.0))" "nil" 4.1888d0 3d0 0d0 3d0 4d0 1d0 4d0)))
+
+(test how-far-a-smooth-twist-goes
+  ;; the middle of a section tells the angle: probe-dmtwist.lsp
+  (loop for (word . angles) in '(("_G1" 0.0d0 2.5781d0 30.0d0 57.4219d0) ("_G2" 0.0d0 0.9631d0 30.0d0 59.0369d0))
+        do (let* ((*read-default-float-format* 'double-float)
+                  (text (%dialect-print
+                         :bricscad-v25
+                         (format nil "(vl-load-com) (setvar \"DIMZIN\" 0) (command \"_.BOX\" '(2.0 -0.5 0.0) '(4.0 0.5 6.0)) (setq e (entlast))
+ (command \"_.DMTWIST\" e \"\" '(0.0 0.0 1.0) '(0.0 0.0 5.0) '(10.0 0.0 0.0) \"_C\" ~S 60.0)
+ (mapcar '(lambda (z / c) (command \"_.SECTION\" e \"\" \"_XY\" (list 30.0 30.0 z)) (setq c (vlax-get (vlax-ename->vla-object (entlast)) 'Centroid)) (rtos (/ (* 180.0 (atan (cadr c) (car c))) pi) 2 6))
+         '(0.5 1.5 3.0 4.5))" word))))
+             (is (every (lambda (one other) (< (abs (- (read-from-string one) other)) 2d-3)) (read-from-string text) angles) "~A ~A" word text))))
+
+(test which-way-the-base-of-a-pyramid-is
+  ;; probe-pyramid-turned.lsp and -2.lsp: the volume, and the largest corner of the box
+  (loop for (dialect . cases) in '((:autocad-2022
+                                    ("(list \"_S\" \"5\" c 2.0 3.0)" 14.5309d0 5.0d0 3.3511d0 3d0)
+                                    ("(list c \"_I\" 2.0 3.0)" 9.5106d0 5d0 2.9021d0 3d0)
+                                    ("(list c 2.0 3.0)" 9.5106d0 5d0 2.9021d0 3d0)
+                                    ("(list c \"_I\" 2.0 -3.0)" 9.5106d0 5d0 2.9021d0 0d0)
+                                    ("(list \"_S\" \"4\" c \"_I\" 2.0 3.0)" 8d0 5d0 3d0 3d0))
+                                   (:bricscad-v25
+                                    ("(list \"_S\" \"5\" '(5.0 5.0 2.0) 2.0 3.0)" 8.8061d0 6.9008d0 6.9008d0 5d0)
+                                    ("(list c 2.0 3.0)" 9.5106d0 4.9067d0 2.6269d0 3d0)
+                                    ("(list c \"_C\" 2.0 \"_T\" 1.0 3.0)" 27.5987d0 5.3453d0 3.4721d0 3d0)
+                                    ("(list c 2.0 -3.0)" 9.5106d0 4.9067d0 2.6269d0 0d0)
+                                    ("(list \"_S\" \"4\" c \"_C\" 2.0 3.0)" 16d0 5.5298d0 3.5298d0 3d0)))
+        do (let* ((*read-default-float-format* 'double-float)
+                  (text (%dialect-print dialect (format nil "(vl-load-com) (setvar \"DIMZIN\" 0) (setq c '(3.0 1.0 0.0))
+ (defun py (toks) (apply 'command (cons \"_.PYRAMID\" toks)) (setq o (vlax-ename->vla-object (entlast))) (vla-getboundingbox o 'p 'q)
+   (mapcar '(lambda (x) (rtos x 2 6)) (cons (vla-get-volume o) (vlax-safearray->list q))))
+ (list ~{(py ~A)~})" (mapcar #'first cases)))))
+             (loop for got in (read-from-string text) for (source . expected) in cases
+                   do (is (every (lambda (one other) (< (abs (- (read-from-string one) other)) 2d-4)) got expected) "~A ~A: ~A" dialect source got)))))

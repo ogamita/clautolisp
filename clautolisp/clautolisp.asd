@@ -439,6 +439,7 @@
    (:file "cador/source/command-clip-attach")
    (:file "cador/source/command-connect")
    (:file "cador/source/command-solid-stretch")
+   (:file "cador/source/command-solid-twist")
    (:file "cador/source/solid-picks")
    (:file "cador/source/view-picks")
    (:file "cador/source/command-planes")
