@@ -547,6 +547,7 @@
     (:identity-free-meshes ("wall"))
     (:open-entities ("path"))
     (:surface-m-edges ("a"))
+    (:spatial-entities ("path"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

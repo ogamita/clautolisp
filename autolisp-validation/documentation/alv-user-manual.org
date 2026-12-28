@@ -2085,6 +2085,10 @@ ALV-CMD-449 checks AutoCAD and BricsCAD EDGESURF under --advanced. Specify :surf
 
 ALV-CMD-450 checks AutoCAD and BricsCAD REVSURF under --advanced. Specify :revolution-end-degrees (signed-numerator positive-denominator) for the desired absolute end under degree input. ALV checks for that value in the included-angle slot when the start differs from zero modulo a turn. Converted sweeps and unknown angles are excluded.
 
+** Check ruled surface boundaries against the BricsCAD V25 contract
+
+ALV-CMD-451 checks BricsCAD V25 RULESURF under --advanced. List closed boundaries in :closed-entities and 3D entities in :spatial-entities. ALV checks each boundary and can also establish nonplanarity from :profile-vertices. The AutoCAD GETCNAME observation confirms command presence only.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

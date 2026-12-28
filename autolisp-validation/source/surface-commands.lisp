@@ -77,5 +77,13 @@
          (funcall issue "ALV-CMD-450" (fifth args)
                   (format nil "REVSURF takes an included sweep from ~A degrees. Subtract the start from the intended end and choose the required direction" start)
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "RULESURF"))
+     (dolist (pick (list (second args) (third args)))
+       (when (and pick (or (selected-entity-p pick facts :closed-entities)
+                           (selected-entity-p pick facts :spatial-entities)
+                           (noncoplanar-axes-p (profile-segments pick facts))))
+         (funcall issue "ALV-CMD-451" pick
+                  "RULESURF requires open 2D boundary entities on BricsCAD V25. Select a supported open curve"
+                  :warning))))
     ;; End of surface checks.
     ))

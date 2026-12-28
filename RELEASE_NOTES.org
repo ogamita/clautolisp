@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check ruled surface boundaries against the BricsCAD V25 contract. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check revolved mesh sweeps against absolute end angles. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check edge surface density axes against the first selected curve. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

@@ -589,3 +589,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-448 Check connectivity of the four edge surface curves.
 - [x] ALV-CMD-449 Check edge surface density axes against the first selected curve.
 - [x] ALV-CMD-450 Check revolved mesh sweeps against absolute end angles.
+- [x] ALV-CMD-451 Check ruled surface boundaries against the BricsCAD V25 contract.
