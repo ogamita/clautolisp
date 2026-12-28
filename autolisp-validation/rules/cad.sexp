@@ -4915,14 +4915,14 @@
     (:id "ALV-CMD-028-NEG" :kind :negative :status :scenario :fixture "Explicit nonempty permitted entity set or approved entire-drawing intent" :expect :no-finding)
     (:id "ALV-CMD-028-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-029" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-029" :revision 2 :category :cmd :volume :cad
    :title "Legacy array creation assumed to produce associative array"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Legacy array creation assumed to produce associative array" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ARRAYCLASSIC" "AutoLISP Spec 0.14.87 / Command Entry: ARRAY" "AutoLISP Spec 0.14.87 / System Variable Entry: ARRAYASSOCIATIVITY")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ARRAYCLASSIC" "AutoLISP Spec 0.14.87 / Command Entry: ARRAY" "AutoLISP Spec 0.14.87 / System Variable Entry: ARRAYASSOCIATIVITY" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-029-POS" :kind :positive :status :scenario :fixture "Verified native ARRAYCLASSIC creates non-associative copies; later code requires associative array editing" :expect :finding)
     (:id "ALV-CMD-029-NEG" :kind :negative :status :scenario :fixture "Use verified associative ARRAY mode, or independent-copy intent" :expect :no-finding)
