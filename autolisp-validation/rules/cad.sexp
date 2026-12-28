@@ -12169,14 +12169,14 @@
     (:id "ALV-CMD-375-NEG" :kind :negative :status :scenario :fixture "Use verified Selection mode and validate scope" :expect :no-finding)
     (:id "ALV-CMD-375-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-376" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-376" :revision 2 :category :cmd :volume :cad
    :title "Detected room classification mistaken for generated room solids"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Detected room classification mistaken for generated room solids" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDDETECTROOMS" "AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDFITROOMS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDDETECTROOMS" "AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDFITROOMS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-376-POS" :kind :positive :status :scenario :fixture "Verified detection only, no fitting step and downstream needs solids" :expect :finding)
     (:id "ALV-CMD-376-NEG" :kind :negative :status :scenario :fixture "Perform authorized fitting and verify generated room solids" :expect :no-finding)

@@ -1705,6 +1705,10 @@ ALV-CMD-374 checks BricsCAD V25 POINTCLOUDDETECTFLOORS under --advanced. Specify
 
 ALV-CMD-375 checks BricsCAD V25 POINTCLOUDDETECTFLOORS under --advanced. Specify :floor-groups for point groups processed by Full and :floor-scope for the complete authorized set in the same scan. Omit an unknown scope. Selection mode does not imply full processing.
 
+** Check detected room assignments against fitted solid requirements
+
+ALV-CMD-376 checks BricsCAD V25 POINTCLOUDDETECTROOMS under --advanced. Specify :detected-rooms for rooms classified by this invocation and :solid-room-scope for room IDs whose consumers need solid geometry. Give the complete :fitted-rooms inventory verified before use. An empty inventory confirms detection alone. Omit unknown fitting results.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

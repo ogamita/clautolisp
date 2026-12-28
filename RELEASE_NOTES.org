@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check detected room assignments against fitted solid requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Compare Full floor detection with authorized point groups. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check spatial creation replies in point cloud floor detection. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

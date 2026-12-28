@@ -279,5 +279,14 @@
          (funcall issue "ALV-CMD-374" reply
                   "Floor detection will assign points without creating the required spatial elements. Enable authorized BIM creation"
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDDETECTROOMS"))
+     (let ((fitted (getf facts :fitted-rooms :unknown)))
+       (unless (eq fitted :unknown)
+         (let* ((needed (intersection (getf facts :detected-rooms) (getf facts :solid-room-scope) :test #'equal))
+                (missing (set-difference needed fitted :test #'equal)))
+           (when missing
+             (funcall issue "ALV-CMD-376" (first args)
+                      (format nil "Detection classified rooms ~{~A~^, ~} without the required solids. Fit them with POINTCLOUDFITROOMS and verify the geometry" missing)
+                      :warning))))))
     ;; End of point cloud checks.
     ))
