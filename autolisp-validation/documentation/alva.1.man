@@ -21,7 +21,9 @@ can leave coverage incomplete. The default dialect is strict.
 .TP
 .BI "\-\-profile " NAME
 Use correctness (default), assurance, security, portability, refactoring, architecture, syntax-preview or calls-preview.
-Only the last profile is used. Run once per profile with separate output files to check a group.
+Separate names with commas or use all alone. The last option replaces the policy selection.
+Shared checks run once. Identical diagnostics appear once.
+Any regular profile retains its coverage requirements when combined with previews.
 The previews do not require complete call coverage.
 .TP
 .BI "\-\-dialect " NAME
@@ -75,6 +77,8 @@ Display usage.
 Print the executable version.
 .SH EXAMPLES
 .nf
+alva --profile security,portability app.prv
+alva --profile all app.prv
 alva --profile syntax-preview first.lsp second.lsp
 alva --advanced --junit tests.xml app.prv
 alva --infer-dependencies --format json job.alpm

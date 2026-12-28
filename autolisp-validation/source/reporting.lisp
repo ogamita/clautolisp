@@ -71,13 +71,13 @@
         (t (analysis-gaps analysis))))
 
 (defun exit-status (analysis &key (profile "correctness"))
-  (let ((failed (some #'active-error-p (analysis-diagnostics analysis))))
+  (let ((profiles (parse-profile-selection profile))
+        (failed (some #'active-error-p (analysis-diagnostics analysis))))
     (cond ((analysis-incomplete-p analysis) 2)
-          ((not (member profile '("correctness" "assurance" "security" "portability" "refactoring" "architecture" "syntax-preview" "calls-preview")
-                        :test #'equal)) 2)
+          ((null profiles) 2)
           ;; Syntax errors are definitive. Hiding them cannot make the
           ;; skipped invocation pass successful.
-          ((and (not (search "-preview" profile))
+          ((and (not (preview-only-p profiles))
                 (or (analysis-gaps analysis)
                     (and (analysis-calls-blocked-p analysis) (not failed)))) 2)
           (failed 1)

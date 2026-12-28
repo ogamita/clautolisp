@@ -637,6 +637,24 @@
 (defun configurable-rules ()
   (append '("ALV-CMD-001" "ALV-CMD-002" "ALV-CMD-003" "ALV-CMD-022" "ALV-CMD-025" "ALV-CMD-015") *phase-rules* *advanced-rules* *security-command-rules* *portable-command-rules* *metric-rules*))
 
+(defparameter *profile-names*
+  '("correctness" "assurance" "security" "portability" "refactoring"
+    "architecture" "syntax-preview" "calls-preview"))
+
+(defun parse-profile-selection (value)
+  ;; NIL also lets EXIT-STATUS handle invalid or unconfigured reports.
+  (when (stringp value)
+    (if (equal value "all")
+        *profile-names*
+        (let ((names (mapcar (lambda (s) (string-trim '(#\Space #\Tab) s))
+                             (uiop:split-string value :separator '(#\,)))))
+          (when (every (lambda (name) (member name *profile-names* :test #'equal)) names)
+            (remove-duplicates names :from-end t :test #'equal))))))
+
+(defun preview-only-p (profiles)
+  (every (lambda (name) (member name '("syntax-preview" "calls-preview") :test #'equal))
+         profiles))
+
 (defun parse-policy (text)
   (let* ((data (read-data text)) (policy (rest data)))
     (unless (eq (first data) :alv-policy) (error "Expected alv-policy"))
@@ -1349,11 +1367,16 @@
                      (not (member (first w) ids :test #'equal)))
           (error "Invalid waiver"))
         (push (first w) ids)))
-    (dolist (key '(:targets :profiles))
-      (when (member key policy)
-        (let ((values (getf policy key)))
-          (unless (and (listp values) (= 1 (length values)) (stringp (first values)))
-            (error "Expected one string for ~A" key)))))
+    (when (member :targets policy)
+      (let ((targets (getf policy :targets)))
+        (unless (and (listp targets) (= 1 (length targets)) (stringp (first targets)))
+          (error "Expected one string for :targets"))))
+    (when (member :profiles policy)
+      (let ((names (getf policy :profiles)))
+        (unless (and (consp names) (every #'stringp names)
+                     (or (equal names '("all"))
+                         (every (lambda (name) (member name *profile-names* :test #'equal)) names)))
+          (error "Expected a list of profile names or the single profile all"))))
     (unless (member (getf policy :require-declarations) '(nil t)) (error "Expected boolean"))
     (dolist (name (getf policy :globals))
       (unless (and (stringp name) (plusp (length name))) (error "Invalid global name")))

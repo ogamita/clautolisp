@@ -39,17 +39,18 @@
                      (when (member :migration (analysis-migration analysis)) '("ALV-CMD-015")) (when (analysis-advanced analysis) (append *advanced-rules* *metric-rules* (mapcar #'first (advanced-option analysis :checks)))))))
 
 (defun report-data (analysis profile)
-  (list :schema 1 :scope (if (analysis-advanced analysis) "phase-3" "phase-2") :registry (registry-revision) :profile profile
-        :target (string-downcase (clautolisp.autolisp-reader:autolisp-dialect-name
-                                  (analysis-dialect analysis)))
-        :metrics (analysis-metrics analysis) :dependencies (analysis-dependencies analysis)
-        :sources (analysis-units analysis) :audit (analysis-audit analysis)
-        :raw-count (length (analysis-diagnostics analysis))
-        :waived-count (count-if #'finding-waivers (analysis-diagnostics analysis))
-        :active-count (count-if-not #'finding-waivers (analysis-diagnostics analysis))
-        :rules (selected-rules analysis profile) :gaps (coverage-reasons analysis)
-        :exit (exit-status analysis :profile profile)
-        :findings (mapcar #'finding-data (ordered-report-findings analysis))))
+  (let ((findings (ordered-report-findings analysis)))
+    (list :schema 1 :scope (if (analysis-advanced analysis) "phase-3" "phase-2") :registry (registry-revision) :profile profile
+          :target (string-downcase (clautolisp.autolisp-reader:autolisp-dialect-name
+                                    (analysis-dialect analysis)))
+          :metrics (analysis-metrics analysis) :dependencies (analysis-dependencies analysis)
+          :sources (analysis-units analysis) :audit (analysis-audit analysis)
+          :raw-count (length findings)
+          :waived-count (count-if #'finding-waivers findings)
+          :active-count (count-if-not #'finding-waivers findings)
+          :rules (selected-rules analysis profile) :gaps (coverage-reasons analysis)
+          :exit (exit-status analysis :profile profile)
+          :findings (mapcar #'finding-data findings))))
 
 (defun json-string (text stream)
   (write-char #\" stream)

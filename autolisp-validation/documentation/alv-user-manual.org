@@ -22,24 +22,29 @@ alva --infer-dependencies --format sexp job.alpm
 
 ** Running several profiles
 
-Each run uses one profile. Repeating =--profile= selects the last value.
-A policy accepts one name in =:profiles=. There is no =all= profile.
-For a group, keep only the names you need in this shell loop. It runs
-all eight profiles separately and returns the highest exit status.
+Use a comma-separated list or =all= to combine profiles in one analysis.
 
 #+begin_src sh
-status=0
-for profile in correctness assurance security portability refactoring architecture syntax-preview calls-preview
-do
-    rc=0
-    alva --profile "$profile" --format json --output "$profile.json" job.alpm || rc=$?
-    if [ "$rc" -gt "$status" ]; then status=$rc; fi
-done
-exit "$status"
+alva --profile security,portability --format json --output review.json job.alpm
+alva --profile all --junit tests.xml job.alpm
 #+end_src
 
-The last two profiles are partial checks. Omit them for the six regular
-profiles. Profiles can overlap, so a finding may occur in multiple reports.
+The available names are =correctness= (the default), =assurance=,
+=security=, =portability=, =refactoring=, =architecture=, =syntax-preview=
+and =calls-preview=. Use =all= alone to select all eight. Rules still
+depend on the dialect, contracts and policy. For instance, migration
+checks can report incomplete coverage (exit 2) without a verified contract.
+
+Each rule runs once for the combined selection. The report counts each
+distinct diagnostic once and keeps findings at different source positions.
+Repeated names are ignored. Reports retain the first occurrence of each
+name in order, or =all=. Empty and unknown names are errors.
+
+Use =:profiles ("security" "portability")= or =:profiles ("all")= in a
+policy. The last =--profile= option replaces the entire policy selection.
+Combining the two previews checks calls. Adding any regular profile
+requires full coverage for that selection. Only a selection consisting
+entirely of previews is incompatible with =--advanced=.
 
 * Project reports
 
@@ -167,7 +172,7 @@ Use --config FILE with a UTF-8 policy. For example,
  :globals ("settings") :require-declarations t
  :rules (("ALV-CALL-002" :level :warning))).
 Levels are :off, :info, :warning and :error. Explicit command line profile
-and dialect options override policy defaults. Each run selects one profile
+and dialect options override policy defaults. Each run selects one or more profiles
 and one target. Unknown keys, duplicates and unavailable rule IDs fail with exit 2.
 
 ** Render Unix, JSON, S-expression and JUnit reports

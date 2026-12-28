@@ -4,7 +4,8 @@
   (format stream "Usage: alva [OPTIONS] [--] FILE ...~%~
                   alva --generate-config [FILE]   Write a new policy or print it to stdout (also --output FILE).~%~
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
-                  --profile correctness|assurance|security|portability|refactoring|architecture|syntax-preview|calls-preview   (one profile per run, default correctness)~%~
+                  --profile NAME[,NAME...] | all   Union of checks, default correctness.~%~
+                  Profiles: correctness assurance security portability refactoring architecture syntax-preview calls-preview~%~
                   ALV-CMD-025 checks SAVE with :edition and :save-intent in the portability profile.~%~
                   ALV-CMD-022 checks AutoCAD 2026 INSERT under portability with :insert-interface in :command-facts.~%~
                   ALV-CMD-003 checks native versus redefined dispatch using :command-identity-contract with :name, :locale and :commands in --config.~%~
@@ -25,8 +26,9 @@
 (defun profile-migration (profile policy)
   (flet ((enabled (id)
            (not (eq :off (getf (cdr (assoc id (getf policy :rules) :test #'equal)) :level)))))
-    (let ((refactor (member profile '("refactoring" "architecture") :test #'equal)))
-      (append (when (or refactor (equal profile "portability"))
+    (let* ((names (parse-profile-selection profile))
+           (refactor (intersection names '("refactoring" "architecture") :test #'equal)))
+      (append (when (or refactor (member "portability" names :test #'equal))
                 (list :portability t :skip-names (not (enabled "ALV-CMD-001"))
                       :command-facts (getf policy :command-facts)
                       :save-switch (and (enabled "ALV-CMD-025")
@@ -44,7 +46,7 @@
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
       (let ((generate nil) (original arguments)
-            (advanced nil) (infer nil) (dialect nil) (profile nil) (policy nil) (encoding nil)
+            (advanced nil) (infer nil) (dialect nil) (profile nil) (profiles nil) (policy nil) (encoding nil)
             (format "unix") (output nil) (junit nil) (config nil) (exceptions nil)
             (globals nil) (require-declarations nil) (paths nil) (options-p t))
         (loop while arguments
@@ -108,25 +110,27 @@
                   (emit-report failure "unconfigured" "junit" (or junit output))))
               (error condition))))
         (setf dialect (or dialect (first (getf policy :targets)) "strict")
-              profile (or profile (first (getf policy :profiles)) "correctness")
+              profile (or profile (format nil "~{~A~^,~}" (getf policy :profiles '("correctness"))))
+              profiles (parse-profile-selection profile)
               globals (append globals (getf policy :globals))
               require-declarations (or require-declarations (getf policy :require-declarations)))
         (unless paths (error "No input files supplied"))
-        (unless (member profile '("correctness" "assurance" "security" "portability" "refactoring" "architecture" "syntax-preview" "calls-preview") :test #'string=)
-          (error "Unsupported profile: ~A" profile))
+        (unless profiles (error "Unsupported profile: ~A" profile))
+        (unless (equal profile "all")
+          (setf profile (format nil "~{~A~^,~}" profiles)))
         (unless (or (null encoding) (member (canonical-encoding encoding) '(:utf-16le :utf-16be :cp1252))
                     (clautolisp.autolisp-reader:external-format-available-p encoding))
           (error "Unsupported encoding: ~A" encoding))
-        (when (member profile '("architecture" "assurance" "security") :test #'equal) (setf advanced t))
+        (when (intersection profiles '("architecture" "assurance" "security") :test #'equal) (setf advanced t))
         (when (and (not advanced) (getf policy :checks))
           (error "Project checks require --advanced"))
-        (when (and advanced (search "-preview" profile))
+        (when (and advanced (preview-only-p profiles))
           (error "--advanced requires correctness or another non-preview profile"))
         (setf paths (nreverse paths))
         (let ((analysis (analyze-files paths :dialect dialect
                                        :migration (profile-migration profile policy)
-                                       :advanced (when advanced (list* :assurance (equal profile "assurance")
-                                                                       :security (equal profile "security")
+                                       :advanced (when advanced (list* :assurance (not (null (member "assurance" profiles :test #'equal)))
+                                                                       :security (not (null (member "security" profiles :test #'equal)))
                                                                        :infer-dependencies infer policy))
                                        :globals globals :require-declarations require-declarations
                                        :check-calls (not (string= profile "syntax-preview"))
@@ -141,7 +145,7 @@
                                 (truename (uiop:getcwd))))
           (emit-report analysis profile format output)
           (when junit (emit-report analysis profile "junit" junit))
-          (if (not (search "-preview" profile))
+          (if (not (preview-only-p profiles))
               (if (= 2 (exit-status analysis))
                   (format *error-output* "alva: error: required correctness coverage incomplete: ~{~A~^, ~}~%"
                           (mapcar #'printable (coverage-reasons analysis)))

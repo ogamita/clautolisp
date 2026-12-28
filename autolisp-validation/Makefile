@@ -143,6 +143,7 @@ clean-pdf:
 integration-check:
 	bash -n integrations/alva.bash
 	bash -c '. integrations/alva.bash; complete -p alva >/dev/null || exit 1; COMP_WORDS=(alva --format sar); COMP_CWORD=2; _alv_complete; test "$${COMPREPLY[0]}" = sarif'
+	bash -c '. integrations/alva.bash; COMP_WORDS=(alva --profile security,por); COMP_CWORD=2; _alv_complete; test "$${COMPREPLY[0]}" = security,portability'
 ci-sbcl: test-alv-sbcl test-standalone-sbcl integration-check
 	$(PYTHON) scripts/check-interface.py "$(ALV_BIN)/alva-sbcl$(EXE)"
 	$(PYTHON) scripts/benchmark.py "$(ALV_BIN)/alva-sbcl$(EXE)" --runs 1

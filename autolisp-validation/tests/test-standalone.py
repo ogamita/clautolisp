@@ -316,6 +316,46 @@ def test_program(source, *, installed=False):
         assert hit["id"] == "ALV-CMD-001" and hit["column"] == 10
         assert hit["suggestions"][0]["expression"] == '"_LINE"'
         check(["--profile", "refactoring", cad.name], 2, "ALV-CMD-001")
+
+        # One analysis for the union. Identical calls on different lines survive.
+        cad.write_text('(command "LIGNE")\n(command "LIGNE")\n(command cmd)\n')
+        def combined(args, status=0):
+            check([*args, "--format", "json", "--output", report.name,
+                   "--junit", xml.name, cad.name], status)
+            result = json.loads(report.read_text())
+            assert result["exit"] == status
+            assert len(result["rules"]) == len(set(result["rules"]))
+            assert result["rawCount"] == len(result["findings"])
+            assert result["activeCount"] + result["waivedCount"] == result["rawCount"]
+            assert ET.parse(xml).find(".//property[@name='profile']").get("value") == result["profile"]
+            return result
+
+        group = combined(["--profile", "portability, assurance,security,portability"])
+        assert group["profile"] == "portability,assurance,security"
+        assert [(f["id"], f["line"]) for f in group["findings"]] == [
+            ("ALV-CMD-001", 1), ("ALV-CMD-001", 2), ("ALV-CMD-013", 3)]
+        assert "ALV-CMD-169" in group["rules"] and "ALV-CMD-015" not in group["rules"]
+        all_profiles = combined(["--profile", "all"], 2)
+        assert all_profiles["profile"] == "all" and "ALV-CMD-015" in all_profiles["rules"]
+        assert all_profiles["findings"] == group["findings"]
+        explicit = combined(["--profile", "correctness,assurance,security,portability,refactoring,"
+                             "architecture,syntax-preview,calls-preview"], 2)
+        assert explicit == dict(all_profiles, profile=explicit["profile"])
+        check(["--profile", "syntax-preview,refactoring", cad.name], 2, "coverage incomplete")
+        check(["--profile", "syntax-preview,calls-preview", "provider.lsp", "caller.lsp"],
+              1, "ALV-CALL-002")
+        check(["--advanced", "--profile", "syntax-preview,calls-preview", cad.name],
+              2, "requires correctness")
+        for bad in ("", "all,security", "security,unknown", "security,", ",security", "security,,assurance"):
+            check(["--profile", bad, cad.name], 2, "Unsupported profile")
+        policy.write_text('(alv-policy :schema 1 :profiles ("portability" "assurance" "security"))')
+        assert combined(["--config", policy.name]) == group
+        policy.write_text('(alv-policy :schema 1 :profiles ("all"))')
+        assert combined(["--config", policy.name], 2) == all_profiles
+        assert combined(["--config", policy.name, "--profile", "all",
+                         "--profile", group["profile"]]) == group
+        policy.write_text('(alv-policy :schema 1 :profiles ("all" "security"))')
+        check(["--config", policy.name, cad.name], 2, "Expected a list of profile names")
         cad.write_text('(command "_LINE" p q "")')
         check([*portable, cad.name], 0, "portability")
         cad.write_text('(command "LIGNE") ; alv-disable-line ALV-CMD-001 -- local install')
@@ -490,6 +530,12 @@ def test_program(source, *, installed=False):
         check([*preview, "entrée test.lsp"], 0, "syntax-preview")
         check([*preview, "entrée test.lsp", "--", "-bad.lsp"], 1, "ALV-SYN-003")
         check([*preview, "missing.lsp"], 2, "ALV-INPUT")
+        check(["--profile", "all", "--format", "json", "--output", report.name,
+               "missing.lsp", "missing.lsp"], 2)
+        repeated = json.loads(report.read_text())
+        assert len(repeated["sources"]) == 2
+        assert repeated["rawCount"] == repeated["activeCount"] == len(repeated["findings"]) == 1
+        assert repeated["findings"][0]["id"] == "ALV-INPUT"
         check([*preview, "invalid.lsp"], 2, "byte offset 1 [ALV-READ-001]")
         check([*preview, "--encoding", "cp1252", "invalid.lsp"], 0, "syntax-preview")
         if installed and os.name == "posix" and not source.is_symlink():

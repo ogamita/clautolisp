@@ -12,6 +12,7 @@
   :schema 1
   ;; :extends \"base.sexp\"
   :targets (\"strict\")
+  ;; Select several names together, or use (\"all\") for every profile.
   :profiles (\"correctness\")
   :globals ()
   :require-declarations nil

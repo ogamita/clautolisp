@@ -13,8 +13,13 @@ including future work. The current CLI accepts one project descriptor
 or ordered loose sources. Use --dialect NAME and --encoding NAME to
 override defaults. The default --profile correctness requires complete
 analysis within the selected scope. The syntax-preview and calls-preview
-profiles are partial. Each run uses a single profile. The last --profile overrides the policy.
-The --advanced option is incompatible with the preview profiles.
+profiles are partial. The last --profile accepts comma-separated names or all
+and overrides the policy. The union runs once. Duplicate names are
+removed in first-seen order. Empty, unknown and mixed all selections
+fail with exit 2. Reports use the normalized profile string and count
+distinct diagnostics by the same key used to order Unix output.
+Any regular profile requires coverage even when combined with previews.
+The --advanced option is incompatible with preview-only selections.
 The --infer-dependencies option implies --advanced. No descriptor,
 policy or analyzed AutoLISP expression is loaded as host code.
 
@@ -91,7 +96,7 @@ Use --config FILE with a UTF-8 policy. For example,
  :globals ("settings") :require-declarations t
  :rules (("ALV-CALL-002" :level :warning))).
 Levels are :off, :info, :warning and :error. Explicit command line profile
-and dialect options override policy defaults. Each run selects one profile
+and dialect options override policy defaults. Each run selects one or more profiles
 and one target. Unknown keys, duplicates and unavailable rule IDs fail with exit 2.
 
 ** Render Unix, JSON, S-expression and JUnit reports
