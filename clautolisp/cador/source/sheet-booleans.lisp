@@ -196,7 +196,7 @@ does not cut it through."
 (defun %surface-side (face point)
   "More than 0 when POINT is before the surface of FACE."
   (let ((far (%surface-distance face point)))
-    (if (or (and (eq :cone (sface-kind face)) (minusp (sface-cosine face))) (and (eq :round (sface-kind face)) (minusp (sface-radius face)))) (- far) far)))
+    (* (%face-outward face) far)))
 
 (defun %solid-by-sheet (solid sheet)
   "(values BEHIND BEFORE): the faces of the two solids into which the surface of the faces SHEET cuts the one of SOLID, the first at the back
@@ -261,7 +261,8 @@ of SHEET; NIL when it does not cut it through."
       (:cone (let* ((radius (%vlen (sface-major face))) (wider (+ radius (/ by (sface-cosine face)))))
                (when (and (%circular-p face) (< 1d-9 wider)) (setf (sface-major new) (%v* (/ wider radius) (sface-major face))) new)))
       (:round (let ((radius (+ (sface-radius face) by)))
-                (when (and (plusp (* radius (sface-radius face))) (< 1d-9 (abs radius))) (setf (sface-radius new) radius) new))))))
+                (when (and (plusp (* radius (sface-radius face))) (< 1d-9 (abs radius))) (setf (sface-radius new) radius) new)))
+      ((:swept :turned) nil))))
 
 (defun %edge-farther (edge face by)
   "EDGE of FACE, BY farther to its front, or NIL."

@@ -61,7 +61,7 @@
   (let ((way (%view-way host)) (off (< 1d-6 (%vlen (%v- point place)))))
     (loop for entity in (%selectable-entities host)
           thereis (and (%solid-p entity)
-                       (let ((faces (%solid-faces (entity-handle-data entity))))
+                       (let ((faces (%solid-faces (entity-handle-data entity) t)))
                          (or (and off (%faces-picked host faces point) t)
                              (loop for face in faces
                                    for slope = (if (eq :plane (sface-kind face)) (%dot-product way (sface-axis face)) 0)
@@ -78,7 +78,7 @@ when there is none, and when a side of a solid is seen there; :SPLINE when a spl
              (*area-entities* (unless (%behind-a-solid-p host (%3d point) (%move-point (%frame-motion frame) place))
                                 (reverse (%curves-in-plane host down))))
              (loops (and *area-entities* (%area-loops host (%xy place))))
-             (edges (mapcar (lambda (loop) (%redges-of-area-loop host loop)) loops)))
+             (edges (mapcar (lambda (loop) (%redges-of-area-loop host loop :splines t)) loops)))
         (cond ((null loops) nil)
               ((member nil edges) :spline)
               (t (let ((up (%frame-motion frame)))

@@ -193,7 +193,7 @@ of a seam, or the top of a cone."
 
 (defun %curved-mesh-loop (face loop)
   "(values SAMPLES TURNS RISES): the points (U V PLACE) of LOOP on FACE, each near to the one before, and how often it goes around."
-  (let* ((round (eq :round (sface-kind face))) (points (loop for edge in loop append (%redge-places edge))) (samples '())
+  (let* ((round (or (eq :round (sface-kind face)) (%ring-face-p face))) (points (loop for edge in loop append (%redge-places edge))) (samples '())
          (start (position-if (lambda (point) (< 1d-9 (nth-value 4 (%face-place face point)))) points)))
     (unless start (return-from %curved-mesh-loop (values nil 0 0)))
     (setf points (append (nthcdr start points) (subseq points 0 start) (list (nth start points))))
@@ -216,7 +216,7 @@ of a seam, or the top of a cone."
 
 (defun %whole-mesh (face sphere columns rows)
   "The triangles of a whole sphere or ring, FACE, between COLUMNS around its axis and ROWS upwards."
-  (let ((points (make-array (list columns (1+ rows)))) (from (if sphere (/ +turn+ -4) 0.0d0)) (height (if sphere (/ +turn+ 2) +turn+)))
+  (let* ((points (make-array (list columns (1+ rows)))) (from (if sphere (%face-limits face) 0.0d0)) (height (if sphere (- (nth-value 1 (%face-limits face)) from) +turn+)))
     (dotimes (i columns)
       (dotimes (j (1+ rows))
         (let ((x (/ (* i +turn+) columns)) (y (+ from (/ (* j height) rows))))
@@ -228,11 +228,15 @@ of a seam, or the top of a cone."
 
 (defun %curved-mesh (face)
   "The triangles of a FACE that is not flat, or :UNKNOWN. The gap is half as wide on a sphere of BricsCAD (probe-solid-files.lsp)."
-  (let* ((cone (eq :cone (sface-kind face))) (sphere (and (not cone) (zerop (sface-ring face))))
-         (outward (if (minusp (if cone (sface-cosine face) (sface-radius face))) -1 1))
-         (tube (abs (sface-radius face))) (slope (if cone (%cone-slope face) 0.0d0))
+  (let* ((cone (member (sface-kind face) '(:cone :swept))) (sphere (and (not cone) (not (%ring-face-p face))))
+         (outward (%face-outward face))
+         ;; of a profile, half its size
+         (wide (if (sface-profile face) (/ (%vlen (apply #'%v- (%box-of-points (coerce (scurve-points (sface-profile face)) 'list)))) 2) 0.0d0))
+         (tube (if (sface-profile face) wide (abs (sface-radius face)))) (slope (if (eq :cone (sface-kind face)) (%cone-slope face) 0.0d0))
          (finer (if (%bricscad-p) 2 1))
-         (around (funcall *mesh-turn-count* (if cone (%vlen (sface-major face)) (* finer (+ (sface-ring face) tube)))))
+         (around (funcall *mesh-turn-count* (if cone (if (sface-profile face) wide (%vlen (sface-major face))) (* finer (if (sface-profile face)
+                                                                  (loop for point across (scurve-points (sface-profile face)) maximize (%dot-product (sface-major face) (%v- point (sface-centre face))))
+                                                                  (+ (sface-ring face) tube))))))
          (up (if cone 1 (funcall *mesh-turn-count* (* finer tube))))
          (loops (loop for loop in (remove-if #'%point-loop-p (sface-loops face))
                       collect (multiple-value-list (%curved-mesh-loop face loop))))
@@ -279,7 +283,8 @@ of a seam, or the top of a cone."
                    (append low (seam (first (last low)) (first (last high))) (reverse high) (seam (first high) (first low))))
                  (whole (from)
                    ;; the whole surface, cut open at FROM
-                   (cond (sphere (closed (straight (/ +turn+ -4) from) (straight (/ +turn+ 4) from)))
+                   (cond (sphere (multiple-value-bind (low high) (%face-limits face)
+                                 (if (and low high) (closed (straight low from) (straight high from)) (return-from %curved-mesh :unknown))))
                          (cone nil)
                          (t (closed (straight from from) (straight (+ from +turn+) from)))))
                  (loop-of (samples) (mapcar (lambda (p) (%mesh-point (first p) (second p) (third p))) samples))
@@ -310,7 +315,7 @@ of a seam, or the top of a cone."
                                    collect (let ((start start)) (lambda () (let ((low (turned-belt low start))) (closed low (nearest high (first (first low))))))))))))
             ((= 1 (length belts))
              (let* ((belt (belt (first belts))) (below (plusp (* way (+ (second (first belts)) (third (first belts))))))
-                    (end (cond ((and sphere (not swapped)) (if below (/ +turn+ 4) (/ +turn+ -4)))
+                    (end (cond ((and sphere (not swapped)) (multiple-value-bind (low high) (%face-limits face) (if below high low)))
                                ((and cone (< 1d-12 (abs slope))) (/ -1 slope)))))
                (unless (and end (if below (< (second (first belt)) end) (< end (second (first belt))))) (return-from %curved-mesh :unknown))
                (setf seams (loop for start below (1- (length belt))

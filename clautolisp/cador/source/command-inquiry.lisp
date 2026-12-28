@@ -80,7 +80,8 @@ the perimeter leaves out. A line, an arc and a polyline in space have an area on
                     ;; of a surface it is the length of all its edges
                     (if (string= type "3DSOLID")
                         0.0d0
-                        (loop for edge in (remove-duplicates (loop for face in faces append (funcall '%sheet-edges face)) :test '%same-redge-p)
+                        ;; and on BricsCAD of the line where a side of a spline begins
+                        (loop for edge in (remove-duplicates (loop for face in (if (%command-bricscad-p) (funcall '%faces-with-seams faces) faces) append (funcall '%sheet-edges face)) :test '%same-redge-p)
                               sum (%num (%redge-length edge)))))))))
     (when (string= type "REGION")
       (return-from %area-of-entity

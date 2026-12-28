@@ -23,7 +23,7 @@
   (let ((kept '()))
     (dolist (edge edges (nreverse kept))
       (let ((last (first kept)))
-        (if (and last (null (redge-centre last)) (null (redge-centre edge))
+        (if (and last (%straight-p last) (%straight-p edge)
                  (< (%vlen (%v- (%redge-direction last 1) (%redge-direction edge 0))) 1d-9))
             (setf (first kept) (%line-redge (redge-from last) (redge-to edge)))
             (push edge kept))))))
@@ -40,7 +40,9 @@
     (flet ((point (p) (%v+ p (%v* (/ (%dot-product (%v- place p) normal) across) way)))
            (slid (v) (%v- v (%v* (/ (%dot-product v normal) across) way))))
       (if (null (redge-centre edge))
-          (%line-redge (point (redge-from edge)) (point (redge-to edge)))
+          (if (redge-curve edge)
+              (%mapped-redge edge #'point #'slid)
+              (%line-redge (point (redge-from edge)) (point (redge-to edge))))
           ;; two half diameters that are conjugate; the axes are where the distance is greatest and least
           (let* ((a (slid (redge-major edge))) (b (slid (%redge-minor edge)))
                  (turn (/ (atan (* 2 (%dot-product a b)) (- (%dot-product a a) (%dot-product b b))) 2)))
@@ -79,18 +81,22 @@
                               do (return-from %straight-sides nil))
                       (push (%swept-side
                              from to (%line-redge (redge-from from) (redge-from to)) (%line-redge (redge-to from) (redge-to to))
-                             (if (null (redge-centre edge))
+                             (cond
+                               ((redge-curve edge)
+                                (make-solid-face :kind :swept :centre (redge-from edge) :axis way :major (%plane-u way) :profile (redge-curve edge) :front 1))
+                               ((null (redge-centre edge))
                                  (make-solid-face :kind :plane :centre (redge-from edge) :major (%redge-direction edge 0)
-                                                  :axis (%vunit (%cross-product (%redge-direction edge 0) way)))
+                                                  :axis (%vunit (%cross-product (%redge-direction edge 0) way))))
+                               (t
                                  (make-solid-face :kind :cone :centre (redge-centre edge) :axis way :major (redge-major edge)
                                                   :ratio (redge-ratio edge) :sine 0.0d0
-                                                  :cosine (if (plusp (%dot-product way (redge-axis edge))) 1.0d0 -1.0d0))))
+                                                  :cosine (if (plusp (%dot-product way (redge-axis edge))) 1.0d0 -1.0d0)))))
                             sides)))
     ;; the sides that end in a point at a corner go
     (loop for side in (nreverse sides)
           do (setf (sface-loops side)
                    (loop for loop in (sface-loops side)
-                         collect (remove-if (lambda (edge) (and (null (redge-centre edge)) (< (%vlen (%v- (redge-to edge) (redge-from edge))) 1d-7))) loop)))
+                         collect (remove-if (lambda (edge) (and (%straight-p edge) (< (%vlen (%v- (redge-to edge) (redge-from edge))) 1d-7))) loop)))
           when (every (lambda (loop) (or (rest loop) (%whole-redge-p (first loop)))) (sface-loops side))
             collect side)))
 
@@ -369,7 +375,7 @@ begins there."
   "Warn where the other product puts the outline elsewhere on the path."
   (flet ((apart (a b) (some (lambda (a b) (< 1d-6 (%vlen (%v- a b)))) a b)))
     (when (or (and (null base) (apart (list (%profile-centre entity face :bricscad nil)) (list (%profile-centre entity face :bricscad t))))
-              (and aligned (null (redge-centre (first (first (rface-loops face)))))
+              (and aligned (%straight-p (first (first (rface-loops face))))
                    (let ((way (%redge-direction (first edges) 0))) (apart (%profile-axes way nil) (%profile-axes way t)))))
       (clautolisp.autolisp-runtime:report-vendor-divergence
        "solid" "COMMAND" "the place of an outline on the path of SWEEP" "the mean of twenty points along it, turned by the line of the path"
