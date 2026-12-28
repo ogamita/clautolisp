@@ -805,6 +805,8 @@ ALV-CMD-343 checks AutoCAD GEOMARKLATLONG under --advanced. Latitude must lie wi
 ALV-CMD-344 checks AutoCAD GEOMARKLATLONG under --advanced. After a latitude within its documented range, ALV checks longitude against the inclusive interval from -180 to +180 degrees. Numeric ranges and signed decimal or DMS strings are supported. An unresolved latitude leaves the next prompt uncertain.
 .PP
 ALV-CMD-345 checks AutoCAD GEOMARKLATLONG, GEOMARKME and GEOMARKPOINT under --advanced. Set :drawing-location to "assigned" or "missing". A confirmed GEOREMOVE also establishes missing location for the next operation. Unknown drawing state is inconclusive.
+.PP
+ALV-CMD-346 checks GEOMAP activation under --advanced. Specify :map-network as "online" or "offline", :autodesk-session as "signed-in" or "signed-out" for AutoCAD and :map-api-key as "configured" or "missing" for BricsCAD. Only availability states are accepted. GEOMAPKEY setup, Off and unresolved style choices do not establish online use.
 .SH EXIT STATUS
 .TP
 .B 0

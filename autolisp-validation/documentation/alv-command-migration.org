@@ -1585,6 +1585,10 @@ ALV-CMD-344 checks AutoCAD GEOMARKLATLONG under --advanced. After a latitude wit
 
 ALV-CMD-345 checks AutoCAD GEOMARKLATLONG, GEOMARKME and GEOMARKPOINT under --advanced. Set :drawing-location to "assigned" or "missing". A confirmed GEOREMOVE also establishes missing location for the next operation. Unknown drawing state is inconclusive.
 
+** Check connectivity and host-specific access for online map styles
+
+ALV-CMD-346 checks GEOMAP activation under --advanced. Specify :map-network as "online" or "offline", :autodesk-session as "signed-in" or "signed-out" for AutoCAD and :map-api-key as "configured" or "missing" for BricsCAD. Only availability states are accepted. GEOMAPKEY setup, Off and unresolved style choices do not establish online use.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
