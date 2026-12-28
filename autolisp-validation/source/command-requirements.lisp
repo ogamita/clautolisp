@@ -212,6 +212,7 @@
                     :pose-use ("fixed" "mobile")
                     :dimension-use-after-hide ("absent" "free-move" "display")
                     :constraint-axes ("world" "current" "transformed")
+                    :intersection-need ("shared" "direction")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

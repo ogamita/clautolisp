@@ -913,6 +913,10 @@ ALV-CMD-176 checks native GCEQUAL under --advanced with :constraint-result "succ
 
 ALV-CMD-177 checks native parallel, perpendicular, concentric, symmetric and tangent object constraints, plus GCCOLINEAR on BricsCAD V25 under --advanced. List bindings requiring movement for the verified relation in :constraint-adjustments ("b") and those protected in :protected-positions ("b"). ALV excludes the fixed first pick, the symmetry line and point-only symmetry.
 
+** Check finite intersection after perpendicular constraints
+
+ALV-CMD-178 checks native GCPERPENDICULAR under --advanced with :intersection-need "shared" and :constraint-result "success". Supply post-constraint :result-segments (("a" 0 0 5 0) ("b" 7 0 7 3)) as integer endpoints in a common plane. ALV checks orthogonality and both finite extents. Endpoint contact counts as intersection.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

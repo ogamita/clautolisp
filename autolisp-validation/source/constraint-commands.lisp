@@ -86,6 +86,23 @@
                    (format nil "~A holds the first object fixed. This later selection moves a protected reference" name)
                    :warning))))))
 
+(defun result-segment (pick facts)
+  (when (and (name-of pick) (edge-input-p pick))
+    (rest (assoc (name-of pick) (getf facts :result-segments) :test #'string-equal))))
+
+(defun outside-segment-p (segment x y)
+  (destructuring-bind (a b c d) segment
+    (let ((dx (- c a)) (dy (- d b)))
+      (not (<= 0 (+ (* dx (- x a)) (* dy (- y b))) (+ (* dx dx) (* dy dy)))))))
+
+(defun disjoint-perpendicular-p (left right)
+  ;; For perpendicular lines each projection is the same intersection.
+  (when (and left right)
+    (destructuring-bind (a b c d) left
+      (destructuring-bind (x y u v) right
+        (and (zerop (+ (* (- c a) (- u x)) (* (- d b) (- v y))))
+             (or (outside-segment-p left x y) (outside-segment-p right a b)))))))
+
 (defun check-constraint-command (analysis target name args facts state issue)
   (when (getf facts :protected-positions)
     (check-constraint-order analysis target name (rest args) facts issue))
@@ -140,5 +157,13 @@
               :warning))
     ((and (equal name "GCEQUAL") (equal "success" (getf facts :constraint-result)))
      (check-equal-constraint analysis (rest args) facts issue))
+    ((and (equal name "GCPERPENDICULAR") (edge-pair-p (rest args))
+          (equal "success" (getf facts :constraint-result))
+          (equal "shared" (getf facts :intersection-need))
+          (disjoint-perpendicular-p (result-segment (second args) facts)
+                                    (result-segment (third args) facts)))
+     (funcall issue "ALV-CMD-178" (first args)
+              "The perpendicular segments do not meet. Verify finite intersection or constrain coincidence"
+              :warning))
     ;; End of constraint checks.
     ))
