@@ -6813,14 +6813,14 @@
     (:id "ALV-CMD-115-NEG" :kind :negative :status :scenario :fixture "Preserve original source name or recreate reference from new source" :expect :no-finding)
     (:id "ALV-CMD-115-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-116" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-116" :revision 2 :category :cmd :volume :cad
    :title "Layout merge removes empty source layouts still required downstream"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Layout merge removes empty source layouts still required downstream" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: LAYOUTMERGE" "AutoLISP Spec 0.14.87 / Command Entry: -LAYOUTMERGE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: LAYOUTMERGE" "AutoLISP Spec 0.14.87 / Command Entry: -LAYOUTMERGE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-116-POS" :kind :positive :status :scenario :fixture "Verified Remove empty layouts option and later dependency on removed layout" :expect :finding)
     (:id "ALV-CMD-116-NEG" :kind :negative :status :scenario :fixture "Preserve source layouts or update dependent sheet and layout references" :expect :no-finding)

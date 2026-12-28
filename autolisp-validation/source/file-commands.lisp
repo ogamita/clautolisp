@@ -28,6 +28,20 @@
       (and (equal name "SAVE-CLOSEALL") (eq target :bricscad-v25)
            (equal "available" (getf facts :save-closeall)))))
 
+(defun removed-layout (inputs facts)
+  (let ((sources (string-literal (first inputs)))
+        (destination (string-literal (second inputs))))
+    (flet ((yes (arg) (member (string-literal arg) '("_Y" "_YES") :test #'equalp)))
+      (when (and sources destination (plusp (length destination))
+                 (equal "success" (getf facts :layout-merge-result))
+                 (or (and (= 3 (length inputs)) (yes (third inputs)))
+                     (and (= 4 (length inputs)) (yes (third inputs)) (yes (fourth inputs)))))
+        (loop for raw in (uiop:split-string sources :separator ",")
+              for layout = (string-trim '(#\Space #\Tab) raw)
+              when (and (not (string-equal layout destination))
+                        (member layout (getf facts :required-layouts) :test #'string-equal))
+                return layout)))))
+
 (defun check-file-command (analysis target name args facts issue)
   (when (and (target-matches-p target :autocad) (equal name "ACISIN"))
     (let* ((declared (getf facts :acis-file))
@@ -130,5 +144,12 @@
      (funcall issue "ALV-CMD-096" (first args)
               "PDF SHX recognition does not support Asian big fonts. Obtain editable text from the source drawing"
               :warning))
+    ((or (equal name "LAYOUTMERGE")
+              (and (eq target :bricscad-v25) (equal name "-LAYOUTMERGE")))
+      (let ((layout (removed-layout (rest args) facts)))
+        (when layout
+          (funcall issue "ALV-CMD-116" (car (last args))
+                   (format nil "Keep source layout ~A or update its dependent sheets before removal" layout)
+                   :warning))))
     ;; End of file command checks.
     ))
