@@ -105,6 +105,8 @@
                     :ucs-axes ("rotated" "world")
                     :export-axes ("original" "transformed")
                     :clip-use ("source-removal" "display")
+                    :protected-difference ("color" "layer" "linetype" "scale" "weight" "thickness" "transparency" "plot-style" "material")
+                    :overkill-ignore ("none" "all" "color" "layer" "linetype" "scale" "weight" "thickness" "transparency" "plot-style" "material")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

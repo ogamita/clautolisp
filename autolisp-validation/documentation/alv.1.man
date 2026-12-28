@@ -269,6 +269,8 @@ ALV-CMD-075 checks ordinary native -PURGE All and Blocks with wildcard names and
 ALV-CMD-076 checks native -WBLOCK under --advanced with :command-facts (:ucs-axes "rotated" :export-axes "original"). Use "transformed" when the consumer accounts for the exported coordinate frame. UCS World resets the axes. Moving the origin alone does not establish rotation. See probes/sunset/probe-hatches-fence-xref-paths.lsp.
 .PP
 ALV-CMD-077 checks native XCLIP under --advanced with :command-facts (:xref-entities ("ref") :clip-use "source-removal"). A new boundary or enabling clipping changes display only. Choose "display" when the referenced file should remain intact. See probes/sunset/probe-image-and-clip.lsp.
+.PP
+ALV-CMD-078 checks native -OVERKILL and OVERKILL under --advanced with :command-facts (:overlap-entities ("a" "b") :protected-difference "layer"). Name coincident objects differing only by the protected property. For a dialog or retained settings also supply :overkill-ignore. Explicit Ignore choices take precedence. Keywords follow Cador command-overkill.lisp and probes/sunset/overkill-options.scr.
 .SH EXIT STATUS
 .TP
 .B 0

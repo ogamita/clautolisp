@@ -295,6 +295,36 @@
                     ((member shape '("_S" "_SELECT") :test #'equalp)
                      (and (name-of (first tail)) (edge-input-p (first tail)))))))))))
 
+(defparameter *ignored-properties*
+  ;; The same short and long forms as Cador *overkill-properties*.
+  '(("color" "_C" "_COLOR") ("layer" "_LA" "_LAYER") ("linetype" "_L" "_LTYPE")
+    ("scale" "_S" "_LTSCALE") ("weight" "_LW" "_LWEIGHT") ("thickness" "_T" "_THICKNESS")
+    ("transparency" "_TR" "_TRANSPARENCY") ("plot-style" "_ST" "_PLOTSTYLE")
+    ("material" "_M" "_MATERIAL") ("none" "_N" "_NONE") ("all" "_A" "_ALL")))
+
+(defun overkill-conflict (name args facts)
+  (let* ((end (position "" args :key #'string-literal :test #'equal))
+         (selection (and end (named-selection (subseq args 1 (1+ end)))))
+         (protected (getf facts :protected-difference))
+         (ignored (getf facts :overkill-ignore))
+         (anchor (first args)))
+    (when (and protected
+               (distinct-picks-p (remove-if-not
+                                  (lambda (item) (selected-entity-p item facts :overlap-entities))
+                                  selection)))
+      (when (equal name "-OVERKILL")
+        (loop for tail on (nthcdr (1+ end) args) by #'cddr
+              for option = (string-literal (first tail))
+              do (cond ((member option '("" "_DONE" "_D") :test #'equalp) (return))
+                       ((member option '("_I" "_IGNORE") :test #'equalp)
+                        (setf anchor (second tail)
+                              ignored (first (find-if
+                                              (lambda (row) (member (string-literal anchor) (rest row) :test #'equalp))
+                                              *ignored-properties*))))
+                       (t (return-from overkill-conflict nil)))
+              finally (return-from overkill-conflict nil)))
+      (when (or (equal ignored protected) (equal ignored "all")) anchor))))
+
 (defun check-drawing-command (analysis state driver args values issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -561,6 +591,12 @@
                     (xclip-boundary-p (nthcdr (1+ end) args)))
            (funcall issue "ALV-CMD-077" (nth (1+ end) args)
                     "XCLIP changes visibility only. Clipped geometry remains in the referenced drawing" :warning))))
+      ((and (native-cad-p target) (member name '("OVERKILL" "-OVERKILL") :test #'equal))
+       (let ((token (overkill-conflict name args facts)))
+         (when token
+           (funcall issue "ALV-CMD-078" token
+                    (format nil "Ignoring ~A can merge protected objects. Compare this property when removing duplicates"
+                            (getf facts :protected-difference)) :warning))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

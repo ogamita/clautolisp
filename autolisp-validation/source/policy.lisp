@@ -144,6 +144,7 @@
     (:edited-edges ("edge"))
     (:selectsimilarmode 130)
     (:xref-entities ("ref"))
+    (:overlap-entities ("a" "b"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
