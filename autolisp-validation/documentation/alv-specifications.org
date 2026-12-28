@@ -624,6 +624,10 @@ ALV-CMD-091 checks native PASTEORIG under --advanced with :command-facts (:clipb
 
 ALV-CMD-092 checks INSERTLAYOUT, -INSERTLAYOUT and -INSERTMULTIPLELAYOUT under --advanced with :command-facts (:space "model"). The verified BricsCAD V25 contract requires paper space. An active model viewport is also excluded. PSPACE from a viewport restores paper space. TILEMODE 1 establishes model space.
 
+** Check OLEOPEN source links on BricsCAD for Windows
+
+ALV-CMD-093 checks BricsCAD OLEOPEN under --advanced with :command-facts (:platform "windows" :broken-ole-links ("sheet")). Name linked objects whose source is unavailable. Rebinding the selection invalidates the fact. Embedded objects and non-Windows availability are outside this link check.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

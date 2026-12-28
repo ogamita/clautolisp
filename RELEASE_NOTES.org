@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check OLEOPEN source links on BricsCAD for Windows. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check paper space for BricsCAD layout insertion. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check PASTEORIG clipboard type and source drawing. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

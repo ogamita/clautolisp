@@ -299,6 +299,8 @@ ALV-CMD-090 checks native CUTCLIP followed by ENTGET under --advanced with :comm
 ALV-CMD-091 checks native PASTEORIG under --advanced with :command-facts (:clipboard "current"). Plain text, an empty clipboard or CAD objects from the active drawing cannot be pasted at original coordinates. Use "other" for objects from another drawing. A completed COPYCLIP, COPYBASE or CUTCLIP with :clipboard-write "successful" establishes current provenance.
 .PP
 ALV-CMD-092 checks INSERTLAYOUT, -INSERTLAYOUT and -INSERTMULTIPLELAYOUT under --advanced with :command-facts (:space "model"). The verified BricsCAD V25 contract requires paper space. An active model viewport is also excluded. PSPACE from a viewport restores paper space. TILEMODE 1 establishes model space.
+.PP
+ALV-CMD-093 checks BricsCAD OLEOPEN under --advanced with :command-facts (:platform "windows" :broken-ole-links ("sheet")). Name linked objects whose source is unavailable. Rebinding the selection invalidates the fact. Embedded objects and non-Windows availability are outside this link check.
 .SH EXIT STATUS
 .TP
 .B 0
