@@ -638,4 +638,6 @@
                              '(:center-update "automatic") "autocad-2022" :advanced)
   (check-command-requirement "ALV-CMD-034" "(command \"_.DIMDISASSOCIATE\" e \"\")"
                              '(:dimension-selection "contains-locked" :disassociation "all") "autocad-2022" :advanced)
+  (check-command-requirement "ALV-CMD-035" "(command \"_.DIMREASSOC\" e \"\")"
+                             '(:dimension-result "geometry-link") "bricscad-v25" :advanced)
   :done)

@@ -5188,14 +5188,14 @@
     (:id "ALV-CMD-034-NEG" :kind :negative :status :scenario :fixture "Filter and prove dimensions eligible or verify each resulting association state" :expect :no-finding)
     (:id "ALV-CMD-034-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-035" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-035" :revision 2 :category :cmd :volume :cad
    :title "Text override reset mistaken for geometry reassociation"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :object-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Text override reset mistaken for geometry reassociation" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIMREASSOC" "AutoLISP Spec 0.14.87 / Command Entry: DIMREASSOCIATE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIMREASSOC" "AutoLISP Spec 0.14.87 / Command Entry: DIMREASSOCIATE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-035-POS" :kind :positive :status :scenario :fixture "Verified DIMREASSOC restores original text value; program relies on geometric association to source entity" :expect :finding)
     (:id "ALV-CMD-035-NEG" :kind :negative :status :scenario :fixture "Use verified DIMREASSOCIATE and provide association points then verify link" :expect :no-finding)

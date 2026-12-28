@@ -17,6 +17,9 @@
      ((:dimension-selection "contains-locked" "unlocked")
       (:disassociation "all" "eligible"))
      "Locked dimensions remain associated. Verify every selected dimension" :warning)
+    ("ALV-CMD-035" :advanced :bricscad-v25 ("DIMREASSOC") :selection
+     ((:dimension-result "geometry-link" "original-text"))
+     "DIMREASSOC restores text values. Use DIMREASSOCIATE to link dimensions to geometry" :warning)
     ;; End of command requirements.
     ))
 
