@@ -117,3 +117,47 @@
   (%direct-gives
    '(("(command \"_.LINE\") (command \"_none\") (command '(1.0 1.0 0.0)) (command \"_none\") (command '(2.0 2.0 0.0)) (command \"\") (ln)" "((1.0 1.0 0.0) (2.0 2.0 0.0))"))
    '(:autocad-2022 :bricscad-v27)))
+
+(test presspull-makes-solids-of-areas
+  ;; probe-presspull.lsp, AutoCAD 2022; LV: the kind, the volume and the box of the last entity, and how many there are
+  (let ((setup "(defun fo () (li 0.0 0.0 20.0 0.0) (li 20.0 0.0 20.0 10.0) (li 20.0 10.0 0.0 10.0) (li 0.0 10.0 0.0 0.0))
+(defun ca (x y z r) (entmakex (list '(0 . \"CIRCLE\") (list 10 x y z) (cons 40 r))))
+(defun po (c) (entmakex (list '(0 . \"LWPOLYLINE\") '(100 . \"AcDbEntity\") '(100 . \"AcDbPolyline\") '(90 . 4) (cons 70 c) '(10 0.0 0.0) '(10 20.0 0.0) '(10 20.0 10.0) '(10 0.0 10.0))))
+(defun lv () (append (list (cdr (assoc 0 (entget (entlast)))) (sslength (ssget \"_X\"))) (if (= \"3DSOLID\" (cdr (assoc 0 (entget (entlast))))) (vb))))
+(defun tp () (command \"_.BOX\" '(0.0 0.0 0.0) '(20.0 10.0 5.0)) (command \"_.UCS\" \"_O\" '(0.0 0.0 5.0)))
+"))
+    (%direct-gives
+     (loop for (source value) in
+           '(("(fo) (command \"_.PRESSPULL\" '(7.0 4.0 0.0) -5.0 \"\") (lv)" "(\"3DSOLID\" 5 1000.0 (0.0 0.0 -5.0) (20.0 10.0 0.0))")
+             ("(fo) (command \"_.PRESSPULL\" '(7.0 4.0 0.0) '(7.0 4.0 6.0) \"\") (lv)" "(\"3DSOLID\" 5 1200.0 (0.0 0.0 0.0) (20.0 10.0 6.0))")
+             ;; islands stay out
+             ("(fo) (ca 14.0 5.0 0.0 2.0) (command \"_.PRESSPULL\" '(7.0 4.0 0.0) 5.0 \"\") (lv)" "(\"3DSOLID\" 6 937.17 (0.0 0.0 0.0) (20.0 10.0 5.0))")
+             ("(fo) (ca 14.0 5.0 0.0 2.0) (command \"_.PRESSPULL\" '(14.0 5.0 0.0) 5.0 \"\") (lv)" "(\"3DSOLID\" 6 62.83 (12.0 3.0 0.0) (16.0 7.0 5.0))")
+             ("(fo) (li 9.0 -3.0 9.0 13.0) (command \"_.PRESSPULL\" '(4.0 4.0 0.0) 5.0 \"\") (lv)" "(\"3DSOLID\" 6 450.0 (0.0 0.0 0.0) (9.0 10.0 5.0))")
+             ;; on a curve
+             ("(po 1) (command \"_.PRESSPULL\" '(7.0 0.0 0.0) 5.0 \"\") (lv)" "(\"3DSOLID\" 2 1000.0 (0.0 0.0 0.0) (20.0 10.0 5.0))")
+             ("(po 0) (command \"_.PRESSPULL\" '(7.0 0.0 0.0) 5.0 \"\") (lv)" "(\"EXTRUDEDSURFACE\" 2)")
+             ;; the height 0, then RETURN for the last one, and Multiple
+             ("(ca 5.0 5.0 0.0 3.0) (command \"_.PRESSPULL\" '(5.0 5.0 0.0) 4.0 '(5.0 5.0 0.0) 0.0 \"\" \"\") (lv)" "(\"3DSOLID\" 3 113.1 (2.0 2.0 0.0) (8.0 8.0 4.0))")
+             ("(ca 5.0 5.0 0.0 3.0) (command \"_.PRESSPULL\" '(5.0 5.0 0.0) \"_M\" \"\" 4.0 \"\") (lv)" "(\"3DSOLID\" 2 113.1 (2.0 2.0 0.0) (8.0 8.0 4.0))")
+             ("(ca 5.0 5.0 0.0 3.0) (command \"_.PRESSPULL\" '(50.0 5.0 0.0) 4.0 \"\") (lv)" "(\"CIRCLE\" 1)")
+             ;; the edges of a solid bound areas in the plane of the UCS, and it stays as it is
+             ("(tp) (ca 7.0 5.0 5.0 2.0) (command \"_.PRESSPULL\" '(7.0 5.0 0.0) -3.0 \"\") (lv)" "(\"3DSOLID\" 3 37.7 (5.0 3.0 2.0) (9.0 7.0 5.0))")
+             ("(tp) (ca 7.0 5.0 5.0 2.0) (command \"_.PRESSPULL\" '(14.0 5.0 0.0) 3.0 \"\") (lv)" "(\"3DSOLID\" 3 562.3 (0.0 0.0 5.0) (20.0 10.0 8.0))")
+             ("(tp) (ca 20.0 5.0 5.0 2.0) (command \"_.PRESSPULL\" '(21.0 5.0 0.0) 3.0 \"\") (lv)" "(\"3DSOLID\" 3 18.85 (20.0 3.0 5.0) (22.0 7.0 8.0))")
+             ("(tp) (command \"_.PRESSPULL\" '(4.0 5.0 0.0) -8.0 \"\") (lv)" "(\"3DSOLID\" 2 1600.0 (0.0 0.0 -3.0) (20.0 10.0 5.0))")
+             ;; a side of a solid is no area
+             ("(command \"_.BOX\" o '(20.0 10.0 5.0)) (command \"_.PRESSPULL\" '(7.0 4.0 5.0) 3.0 \"\") (lv)" "(\"3DSOLID\" 1 1000.0 (0.0 0.0 0.0) (20.0 10.0 5.0))"))
+           collect (list (concatenate 'string setup "(command \"_.VPOINT\" '(1.0 -2.0 1.5)) " source) value))
+     '("autocad-2022")))
+  ;; the name is an alias on BricsCAD
+  (%direct-gives '(("(bx) (command \"_.PRESSPULL\" '(2.0 1.0 2.0) \"\" 3.0) (vb)" "(60.0 (0.0 0.0 0.0) (4.0 3.0 5.0))"))
+                 '("bricscad-v25" "bricscad-v27")))
+
+(test numbers-of-a-solid-are-in-the-world
+  ;; probe-mass-properties-in-ucs.lsp
+  (%direct-gives
+   '(("(command \"_.WEDGE\" '(2.0 1.0 0.0) '(12.0 7.0 0.0) 4.0) (command \"_.UCS\" \"_O\" '(1.0 2.0 3.0)) (command \"_.UCS\" \"_X\" 90.0)
+(setq w (vlax-ename->vla-object (entlast))) (mapcar '(lambda (n) (ro (vlax-safearray->list (vlax-variant-value (vlax-get-property w n))))) '(\"Centroid\" \"MomentOfInertia\" \"RadiiOfGyration\"))"
+      "((5.33 4.0 1.33) (2600.0 4400.0 6360.0) (4.65 6.06 7.28))"))
+   '("autocad-2022" "bricscad-v27")))

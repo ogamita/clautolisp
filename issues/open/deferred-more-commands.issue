@@ -339,3 +339,5 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   measured); solids that are wholly past the second point of DMSTRETCH (here they move along).
 - Measured and not done: DMTWIST of BricsCAD, whose sides are twisted surfaces that cador does not have. REVCLOUDPROPERTIES of AutoCAD 2022
   takes a revision cloud in a script and changes nothing (=probes/sunset/probe-more-commands-41.lsp=).
+- PRESSPULL (AutoCAD) is done in 2.6.265 (=probes/sunset/probe-presspull.lsp=: AutoCAD 2022); what is left is in
+  =deferred-solid-leftovers=.

@@ -802,12 +802,9 @@ why not. The last two are its ends. With OPEN its loops are chains that do not c
   (or (%solid-faces data t)
       (%automation-error "Automation Error. The ACIS data of this solid has something that clautolisp does not know.")))
 
-(defun %solid-numbers (host data)
-  "Its numbers, in the UCS on AutoCAD."
-  (let ((faces (%faces-or-error data)))
-    (if (%bricscad-p)
-        (%numbers-of-solid faces)
-        (let ((*command-ucs* (%ucs-frame host))) (%numbers-of-solid faces :point #'%into-ucs :vector #'%vector-into-ucs)))))
+(defun %solid-numbers (data)
+  "Its numbers in the world, whatever the UCS is: probe-mass-properties-in-ucs.lsp. Those of a region are in the UCS on AutoCAD."
+  (%numbers-of-solid (%faces-or-error data)))
 
 (defun %six-digits (number)
   "NUMBER as the properties of a solid have it: AutoCAD's have six digits."
@@ -818,7 +815,7 @@ why not. The last two are its ends. With OPEN its loops are chains that do not c
 
 (defmacro define-solid-number (name form)
   "A property of a solid; FORM sees its NUMBERS."
-  `(define-entity-property ,name (:3dsolid) :get (let ((numbers (%solid-numbers host data))) entity ,form)))
+  `(define-entity-property ,name (:3dsolid) :get (let ((numbers (%solid-numbers data))) entity ,form)))
 
 (defun %solid-variant (numbers) (apply #'%number-variant (mapcar #'%six-digits numbers)))
 

@@ -307,7 +307,7 @@ entities go away unless DELOBJ is 0 or KEEP. The value is whether there is somet
                                          (t (%solid-data host made)))))))
         (when (and made (notany #'null made))
           (setf any t)
-          (when surface-p
+          (when (and surface-p (not keep))
             (clautolisp.autolisp-runtime:report-vendor-divergence
              "solid" "COMMAND" (format nil "the curve of the surface of ~A" name) "it stays" "it goes, unless DELOBJ is 0"))
           (unless (or keep (eql 0 (%sysvar-value host "DELOBJ" 3)) (and surface-p (not (%command-bricscad-p))))

@@ -424,6 +424,7 @@
    (:file "cador/source/command-fit")
    (:file "cador/source/command-map-trim")
    (:file "cador/source/command-direct-modelling")
+   (:file "cador/source/command-presspull")
    (:file "cador/source/command-imprint")
    (:file "cador/source/command-project-geometry")
    (:file "cador/source/solid-profiles")

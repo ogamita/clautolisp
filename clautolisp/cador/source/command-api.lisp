@@ -1856,7 +1856,7 @@ tokens it did not consume.")
 (defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST" "-LWEIGHT" "-ATTEDIT" "BLEND" "3DALIGN" "-MLEDIT" "BSAVE" "MEASUREGEOM" "DIMJOGLINE" "-DIMINSPECT" "SECTIONPLANEJOG"
     "HATCHSETBOUNDARY" "HATCHSETORIGIN" "BREAKATPOINT" "PLANESURF" "THICKEN" "FILLETEDGE"
     "CHAMFEREDGE" "OFFSETEDGE" "NCOPY" "VIEWGO" "BREP" "3DMOVE" "3DSCALE" "MREDO" "GROUPEDIT" "BLIPMODE"
-    "ISODRAFT" "CVADD" "CVREMOVE")
+    "ISODRAFT" "CVADD" "CVREMOVE" "PRESSPULL")
   "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp, probe-image-and-clip.lsp).")
 
 (defparameter *bricscad-commands* '("-IMAGEATTACH" "CONNECT" "LCONNECT" "INSERTALIGNED"
@@ -2234,7 +2234,10 @@ itself, CAD-COMMAND-LINE-SOURCE)."
                   (> (length other) 1)
                   (char= #\_ (char other 0))
                   (string-upcase (subseq other 1))))))
-    (if (or (null name) (known-p name))
+    (if (or (null name)
+            (and (known-p name)
+                 ;; PRESSPULL, a command of AutoCAD, is an alias on BricsCAD
+                 (not (and (eq (%current-product) :bricscad) (member name *autocad-commands* :test #'string-equal)))))
         name
         (let* ((autocad (eq (%current-product) :autocad))
                (aliased (cdr (assoc name (ignore-errors (host-command-aliases host))
@@ -2248,7 +2251,7 @@ itself, CAD-COMMAND-LINE-SOURCE)."
              "command-alias"
              (if clautolisp.autolisp-runtime:*command-synchronous-p* "COMMAND-S" "COMMAND")
              (format nil "~A, an alias of ~A" name target)
-             "no command" "the command"))
+             (if (known-p name) "a command of its own" "no command") "the command"))
           (when autocad
             (setf target nil
                   local name
