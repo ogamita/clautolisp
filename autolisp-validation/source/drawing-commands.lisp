@@ -225,6 +225,18 @@
            (when (and end (nthcdr (1+ end) data))
              (named-selection (subseq data 0 (1+ end))))))))
 
+(defun surface-source-edges (name inputs)
+  (cond ((equal name "SURFBLEND")
+         (when (and (edge-input-p (first inputs)) (edge-input-p (second inputs)))
+           (list (first inputs) (second inputs))))
+        ((equal name "SURFTRIM")
+         (let* ((end (position "" inputs :key #'string-literal :test #'equal))
+                (tail (and end (nthcdr (1+ end) inputs)))
+                (next (position "" tail :key #'string-literal :test #'equal)))
+           (when (and next (named-selection (subseq inputs 0 (1+ end)))
+                      (protocol-point-p (nth (1+ next) tail)))
+             (named-selection (subseq tail 0 (1+ next))))))))
+
 (defun check-drawing-command (analysis state driver args values issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -435,6 +447,14 @@
          (when cut
            (funcall issue "ALV-CMD-068" cut
                     "SURFUNTRIM cannot restore cuts made by automatic projection trimming. Retain the original surface" :warning))))
+      ((and (target-matches-p target :autocad) (eql 0 (getf facts :surfaceassociativity))
+            (equal "automatic" (getf facts :surface-update))
+            (member name '("SURFTRIM" "SURFBLEND") :test #'equal))
+       (let ((edge (find-if (lambda (item) (selected-entity-p item facts :edited-edges))
+                            (surface-source-edges name (rest args)))))
+         (when edge
+           (funcall issue "ALV-CMD-069" edge
+                    "SURFACEASSOCIATIVITY is off. Enable it before creation or rebuild the surface after editing the edge" :warning))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

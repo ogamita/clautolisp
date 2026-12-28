@@ -88,6 +88,8 @@
                     :interference-creation ("disabled" "enabled")
                     :profile-result ("solid" "surface")
                     :untrim-use ("restore" "inspect")
+                    :surfaceassociativity (0 1)
+                    :surface-update ("automatic" "rebuild")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

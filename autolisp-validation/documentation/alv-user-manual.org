@@ -554,6 +554,10 @@ ALV-CMD-067 checks AutoCAD SURFSCULPT under --advanced. Specify all named member
 
 ALV-CMD-068 checks AutoCAD SURFUNTRIM under --advanced with :command-facts (:auto-trimmed ("edge" "sheet") :untrim-use "restore"). Name edges or surfaces with cuts known to come from SURFACEAUTOTRIM or PROJECTGEOMETRY. Changing the current setting does not change the origin of an old cut.
 
+** Check propagation of surface edge changes
+
+ALV-CMD-069 checks AutoCAD SURFBLEND edge pairs and SURFTRIM selection sets under --advanced with :command-facts (:surfaceassociativity 0 :surface-update "automatic" :edited-edges ("edge")). The edited edge must be a blend input or a trimming boundary. A literal SETVAR overrides the initial mode.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

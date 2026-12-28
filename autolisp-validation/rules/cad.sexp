@@ -5721,14 +5721,14 @@
     (:id "ALV-CMD-068-NEG" :kind :negative :status :scenario :fixture "Retain original surface copy or restore from an operation with verified recoverability" :expect :no-finding)
     (:id "ALV-CMD-068-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-069" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-069" :revision 2 :category :cmd :volume :cad
    :title "Surface update relied on despite disabled associativity"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :sysvar-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Surface update relied on despite disabled associativity" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SURFBLEND" "AutoLISP Spec 0.14.87 / Command Entry: SURFTRIM" "AutoLISP Spec 0.14.87 / System Variable Entry: SURFACEASSOCIATIVITY")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SURFBLEND" "AutoLISP Spec 0.14.87 / Command Entry: SURFTRIM" "AutoLISP Spec 0.14.87 / System Variable Entry: SURFACEASSOCIATIVITY" "rules/spec-sysvar-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-069-POS" :kind :positive :status :scenario :fixture "Verified native AutoCAD SURFACEASSOCIATIVITY off when creating trimmed/blend surface; later source edge edit assumed to propagate" :expect :finding)
     (:id "ALV-CMD-069-NEG" :kind :negative :status :scenario :fixture "Enable verified association for supported operation or rebuild surface" :expect :no-finding)
