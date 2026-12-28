@@ -1458,6 +1458,10 @@ ALV-CMD-293 checks native -TOOLBAR All under --advanced. Specify :visible-toolba
 
 ALV-CMD-294 checks native CLEANSCREENOFF under --advanced. Specify :hidden-before-clean for elements hidden before entry and :required-after-clean for elements expected visible immediately on exit. Use :clean-screen "active" when starting inside clean screen mode or establish it with CLEANSCREENON. Previously hidden elements remain hidden regardless of CLEANSCREENOPTIONS.
 
+** Check closed palettes after restoring hidden palettes
+
+ALV-CMD-295 checks AutoCAD HIDEPALETTES then SHOWPALETTES under --advanced. Specify :closed-palettes for palettes already closed before hiding and :required-palettes for those expected open immediately after restoration. Use :palettes-hidden "yes" when the initial state already follows HIDEPALETTES.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

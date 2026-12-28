@@ -10687,14 +10687,14 @@
     (:id "ALV-CMD-294-NEG" :kind :negative :status :scenario :fixture "Explicitly establish required element visibility after exiting" :expect :no-finding)
     (:id "ALV-CMD-294-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-295" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-295" :revision 2 :category :cmd :volume :cad
    :title "Show palettes assumed to open previously closed palette"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Show palettes assumed to open previously closed palette" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: HIDEPALETTES" "AutoLISP Spec 0.14.87 / Command Entry: SHOWPALETTES")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: HIDEPALETTES" "AutoLISP Spec 0.14.87 / Command Entry: SHOWPALETTES" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-295-POS" :kind :positive :status :scenario :fixture "Verified palette was closed before HIDEPALETTES and SHOWPALETTES only restores those hidden by it" :expect :finding)
     (:id "ALV-CMD-295-NEG" :kind :negative :status :scenario :fixture "Open required palette explicitly and verify visibility" :expect :no-finding)

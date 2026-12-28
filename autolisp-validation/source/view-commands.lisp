@@ -447,5 +447,17 @@
          (funcall issue "ALV-CMD-294" (first args)
                   (format nil "CLEANSCREENOFF restores the prior state. Explicitly show ~{~A~^, ~}" hidden)
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "HIDEPALETTES"))
+     (setf (effect-state-facts state)
+           (list :palettes-hidden "yes" :closed-palettes (getf facts :closed-palettes)
+                 :required-palettes (getf facts :required-palettes))))
+    ((and (target-matches-p target :autocad) (equal name "SHOWPALETTES")
+          (equal "yes" (getf facts :palettes-hidden)))
+     (let ((closed (intersection (getf facts :closed-palettes) (getf facts :required-palettes)
+                                 :test #'string-equal)))
+       (when closed
+         (funcall issue "ALV-CMD-295" (first args)
+                  (format nil "SHOWPALETTES restores only previously displayed palettes. Open ~{~A~^, ~} explicitly" closed)
+                  :warning))))
     ;; End of view checks.
     ))
