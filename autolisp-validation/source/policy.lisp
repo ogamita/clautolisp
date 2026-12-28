@@ -216,6 +216,7 @@
     (:failed-openings ("win"))
     (:feature-groups ("PartA"))
     (:required-dxf-parts ("plate"))
+    (:artifact-root "C:/artifacts")
     (:assembly-write-root "C:/exports")
     (:assembly-report (("plate" "unprocessed")))
     (:bend-candidates ("edge1" "edge2"))

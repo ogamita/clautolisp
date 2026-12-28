@@ -27,5 +27,13 @@
        (setf (effect-state-facts state)
              (list :animation-panel panel :platform (getf facts :platform)
                    :panel-change result :camera-operation (getf facts :camera-operation)))))
+    ((and (eq target :bricscad-v25) (equal name "ANIMATIONEDITORRECORD")
+          (reference-choice analysis name (second args)
+                            '(("ZIP-FILE" "_Z" "_ZIP-FILE") ("FOLDER" "_F" "_FOLDER")))
+          (outside-output-root-p (export-components (getf facts :artifact-root))
+                                 (export-components (third values))))
+     (funcall issue "ALV-CMD-219" (third args)
+              "ANIMATIONEDITORRECORD writes outside the authorized artifact tree. Select a permitted archive or folder"
+              :warning))
     ;; End of view checks.
     ))

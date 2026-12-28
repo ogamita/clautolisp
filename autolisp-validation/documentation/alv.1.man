@@ -551,6 +551,8 @@ ALV-CMD-216 checks BricsCAD V25 BIMROOM under --advanced. Set :room-operation "c
 ALV-CMD-217 checks BricsCAD V25 -ANIMATIONEDITORPLAYBACK under --advanced. Set :animation-panel "closed" and :camera-operation "modify" for a verified camera effect adjustment during playback, or "play" for preconfigured effects. Check the archive or directory operand and the playback option. Cancel alone starts no playback.
 .PP
 ALV-CMD-218 checks BricsCAD V25 ANIMATIONEDITORPLAYBACK under --advanced. Provide :animation-panel "open" or "closed" for the current workspace. Track successful ANIMATIONEDITOROPEN or ANIMATIONEDITORCLOSE via :panel-change "success" or "failed". Opening the editor is unavailable on macOS and Linux. The command-line playback variant does not require the panel.
+.PP
+ALV-CMD-219 checks BricsCAD V25 ANIMATIONEDITORRECORD under --advanced. Set :artifact-root "C:/artifacts" for permitted recording destinations. Compare explicit Zip-file and Folder destinations using absolute Windows drive or UNC path components. The lexical comparison assumes no filesystem aliases. Unknown or relative paths are unresolved.
 .SH EXIT STATUS
 .TP
 .B 0

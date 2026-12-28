@@ -357,3 +357,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-216 Check legacy BIMROOM creation and geometry edits.
 - [x] ALV-CMD-217 Check camera editing during command line animation playback.
 - [x] ALV-CMD-218 Track animation editor availability before panel playback.
+- [x] ALV-CMD-219 Check animation recording destinations against the artifact root.

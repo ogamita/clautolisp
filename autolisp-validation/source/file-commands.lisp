@@ -140,6 +140,31 @@
           (funcall issue "ALV-CMD-120" token
                    (format nil "~A closes ~A outside the authorized drawing set" name path) :warning))))))
 
+(defun export-components (path)
+  ;; Interpret Windows paths without consulting the analyzer host filesystem.
+  (when (and (stringp path) (> (length path) 2))
+    (let* ((text (substitute #\/ #\\ path))
+           (drive (and (alpha-char-p (char text 0)) (string= ":/" text :end2 3 :start2 1)))
+           (unc (uiop:string-prefix-p "//" text))
+           (parts (uiop:split-string (subseq text (if drive 3 2)) :separator "/"))
+           (root (cond (drive (list (subseq text 0 2)))
+                       ((and unc (rest parts) (not (member (first parts) '("" "." "?") :test #'equal))
+                             (plusp (length (second parts))))
+                        (list "//" (pop parts) (pop parts)))))
+           (stack nil))
+      (when root
+        (dolist (part parts (append root (nreverse stack)))
+          (cond ((member part '("" ".") :test #'equal))
+                ((equal part "..") (pop stack))
+                ((or (some (lambda (c) (find c "%*?:<>|")) part)
+                     (find (char part (1- (length part))) " ."))
+                 (return nil))
+                (t (push part stack))))))))
+
+(defun outside-output-root-p (root target)
+  (and root target (or (< (length target) (length root))
+                       (not (every #'string-equal root target)))))
+
 (defun check-file-command (analysis target name args facts issue)
   (when (and (target-matches-p target :autocad) (equal name "ACISIN"))
     (let* ((declared (getf facts :acis-file))
