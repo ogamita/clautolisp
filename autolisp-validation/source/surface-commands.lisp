@@ -209,5 +209,14 @@
          (funcall issue "ALV-CMD-461" (third args)
                   "The jog point is outside the current section line. Pick a point on one of its segments"
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "SECTIONPLANETOBLOCK"))
+     (let ((scope (getf facts :section-source-scope :unknown))
+           (items (rest (mesh-row (second args) facts :section-candidates))))
+       (when (and (equal "all" (getf facts :section-source-mode)) (not (eq scope :unknown)))
+         (let ((outside (set-difference items scope :test #'equal)))
+           (when outside
+             (funcall issue "ALV-CMD-462" (second args)
+                      (format nil "Include all entities adds ~{~A~^, ~} outside the section scope. Select authorized geometry explicitly" outside)
+                      :warning))))))
     ;; End of surface checks.
     ))

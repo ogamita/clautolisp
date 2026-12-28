@@ -2100,6 +2100,10 @@ ALV-CMD-460 checks AutoCAD and BricsCAD SECTION and LIVESECTION under --advanced
 
 ALV-CMD-461 checks AutoCAD SECTIONPLANEJOG under --advanced. Supply :section-lines rows (binding point point ...) in traversal order with 2D or 3D integer coordinates in the same frame and units as the pick. ALV checks each bounded segment, including prior jogs, without closing the polyline. Missing points and dimension mismatches are inconclusive.
 
+** Check section block source expansion against authorized geometry
+
+ALV-CMD-462 checks BricsCAD V25 SECTIONPLANETOBLOCK under --advanced. Specify :section-source-mode "all" or "selected" for the confirmed dialog choice. Provide :section-candidates rows (plane-binding entity-ID ...) for geometry included by Include all entities. List permitted IDs in :section-source-scope. An empty scope authorizes none. Omit unknown or cancelled dialog choices.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

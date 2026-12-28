@@ -398,6 +398,7 @@
                     :blend-required ("smooth" "tangent")
                     :blend-continuity ("smooth" "tangent")
                     :section-result ("region" "absent")
+                    :section-source-mode ("all" "selected")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
