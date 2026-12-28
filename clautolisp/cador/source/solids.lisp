@@ -21,8 +21,8 @@ direction where the angle around AXIS begins. A loop that is one point, the top 
 :RULED: from each place on PROFILE a line goes to the same place on the curve OVER, whose places are the same numbers; AXIS is about the way
 of them.
 :LOFTED: a smooth surface through several curves, the first one being PROFILE; OVER has them all (lofted-faces.lisp). Of these four, FRONT is 1 when the normal to the outside is the first of the ways of %FACE-POINT times the second, -1 when it is against it, and
-SEEN keeps places on the profile."
-  kind centre axis major (ratio 1.0d0) (sine 0.0d0) (cosine 1.0d0) (ring 0.0d0) (radius 0.0d0) loops profile (front 1) seen over)
+SEEN keeps places on the profile, BORDER whether the loops of a :LOFTED one are the ends of its surface."
+  kind centre axis major (ratio 1.0d0) (sine 0.0d0) (cosine 1.0d0) (ring 0.0d0) (radius 0.0d0) loops profile (front 1) seen over border)
 
 (defconstant +half-turn+ (coerce pi 'double-float))
 
@@ -910,7 +910,7 @@ the face goes all around, else as many as belong to its part of the turn, at equ
                      (push (cons point made) vertices)
                      made)))
              (curve (edge)
-               (cond ((redge-curve edge) (apply #'node "intcurve-curve" (%curve-fields (redge-curve edge) #'text)))
+               (cond ((redge-curve edge) (make-acis-node :name "intcurve-curve" :fields (%curve-fields (redge-curve edge) #'text)))
                      ((redge-centre edge)
                       (node "ellipse-curve" (triple (redge-centre edge)) (triple (redge-axis edge)) (triple (redge-major edge))
                             (text (redge-ratio edge)) "I" "I"))
@@ -1006,7 +1006,10 @@ the face goes all around, else as many as belong to its part of the turn, at equ
                             (if bricscad 700 22300) (if bricscad 17 19) (if bricscad 3 2))
                            (list "I" "I" "I" "I")))))
              (surface (face)
-               (when (sface-profile face) (return-from surface (apply #'node (if (eq :lofted (sface-kind face)) (lofted-sheet face) (sheet face)))))
+               (when (sface-profile face)
+                 ;; thousands of fields: too many for APPLY
+                 (destructuring-bind (name . fields) (if (eq :lofted (sface-kind face)) (lofted-sheet face) (sheet face))
+                   (return-from surface (make-acis-node :name name :fields fields))))
                (let ((centre (triple (sface-centre face))) (axis (triple (sface-axis face))) (major (triple (sface-major face))))
                  (ecase (sface-kind face)
                    (:plane (node "plane-surface" centre axis major "forward_v" "I" "I" "I" "I"))

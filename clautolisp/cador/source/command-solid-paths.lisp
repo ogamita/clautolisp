@@ -199,6 +199,7 @@ between the two directions. Or NIL and why not."
 
 (defun %faces-along (face edges closed)
   "The faces of the solid that FACE of a region, which lies at the beginning of the path EDGES, makes along it; or NIL and why not."
+  (when (%along-a-curve-p edges) (return-from %faces-along (%faces-along-curve face edges closed)))
   (let* ((way (%redge-direction (first edges) 0)) (start (redge-from (first edges)))
          (front (if (plusp (%dot-product way (rface-normal face))) (rface-normal face) (%v* -1 (rface-normal face))))
          (loops (if (eq front (rface-normal face)) (rface-loops face) (mapcar #'%reversed-loop (rface-loops face))))
@@ -286,17 +287,22 @@ does."
   "The directions that the x and y of a profile get where a path goes along WAY: (U V)."
   (destructuring-bind (x y z) way
     (cond ((< (sqrt (+ (* x x) (* y y))) 1d-9) '((1.0d0 0.0d0 0.0d0) (0.0d0 1.0d0 0.0d0)))
-          ;; AutoCAD looks at the line and not where it goes
-          ((not bricscad) (let ((u (%onwards (%vunit (list (- y) x 0.0d0))))) (list u (%cross-product (%onwards way) u))))
+          ((not bricscad)
+           ;; measured: the other way round when the path goes on in y; one along x is taken as it is, also when it goes back
+           (let ((u (%vunit (if (< 1d-9 y) (list y (- x) 0.0d0) (list (- y) x 0.0d0))))) (list u (%cross-product way u))))
           ;; as for the way back when it goes down
           ((< z -1d-9) (%profile-axes (%v* -1 way) t))
           (t (let ((u (%vunit (if (and (< (abs x) 1/64) (< (abs y) 1/64)) (%cross-product '(0 1 0) way) (list (- y) x 0)))))
                (list u (%cross-product way u)))))))
 
-(defun %placed-profile (face centre edges)
+(defun %closed-curve-p (edges)
+  "Whether the path EDGES is a closed spline: AutoCAD puts an outline on it as if it went the other way."
+  (and (redge-curve (first edges)) (null (rest edges)) (%whole-redge-p (first edges))))
+
+(defun %placed-profile (face centre edges &optional (bricscad (%command-bricscad-p)))
   "FACE square to the path EDGES at its beginning, with CENTRE on it."
   (let* ((way (%redge-direction (first edges) 0)) (start (redge-from (first edges))) (axes (%plane-axes (rface-normal face))))
-    (destructuring-bind (u v) (%profile-axes way)
+    (destructuring-bind (u v) (%profile-axes (if (and (not bricscad) (%closed-curve-p edges)) (%v* -1 way) way) bricscad)
       (flet ((turned (way) (let ((at (%world->plane axes way))) (%v+ (%v* (first at) u) (%v* (second at) v)))))
         (let ((loops (mapcar (lambda (loop) (mapcar (lambda (edge) (%mapped-redge edge (lambda (p) (%v+ start (turned (%v- p centre)))) #'turned)) loop))
                              (rface-loops face))))
@@ -305,12 +311,14 @@ does."
 (defun %moved-face (face by) (%mapped-face face (lambda (p) (%v+ p by)) #'identity))
 
 (defun %path-from (edges closed point)
-  "EDGES from the end nearer to POINT on; a circle from its nearest point."
+  "EDGES from the end nearer to POINT on; a circle from its nearest point; a closed curve from its own beginning."
+  (when (and (%whole-redge-p (first edges)) (or (redge-curve (first edges)) (< 1d-9 (abs (- 1 (redge-ratio (first edges)))))))
+    (return-from %path-from edges))
   (when (%whole-redge-p (first edges))
     (let* ((circle (first edges)) (out (%v- point (redge-centre circle))) (x (%dot-product out (redge-major circle))) (y (%dot-product out (%redge-minor circle))))
       (return-from %path-from
         (list (%conic-redge (redge-centre circle) (redge-major circle) 1 (redge-axis circle) (if (= 0 x y) (redge-start circle) (atan y x)) +turn+)))))
-  (if (and (not closed) (< (%vlen (%v- (redge-to (first (last edges))) point)) (%vlen (%v- (redge-from (first edges)) point))))
+  (if (and (not closed) (< (+ 1d-9 (%vlen (%v- (redge-to (first (last edges))) point))) (%vlen (%v- (redge-from (first edges)) point))))
       (%reversed-path edges)
       edges))
 
@@ -333,26 +341,45 @@ begins there."
 
 (defun %why-not-along (why)
   (case why
-    (:corner "clautolisp cannot make the corner of the path at this arc")
+    (:corner "clautolisp cannot make this corner of the path")
     (:back "the path turns back on itself")
     (:leaning "clautolisp takes an arc only where it starts square to the outline")
     (:short "the outline is too wide for a side of the path")
     (:twisted "the outline does not come back as it started")
     (:flat "the path is in the plane of the outline")
+    (:changing "clautolisp takes Scale and Twist along one curve or a flat path only")
+    (:unsmooth "Scale and Twist want a path without corners")
     (t (%why-no-solid why))))
 
 ;;; --- EXTRUDE along a path, and SWEEP ------------------------------------------------------------------------------
 
 (defun %take-path (host tokens name)
-  "(values ENTITY EDGES CLOSED REST): the path that a pick selects; EDGES is NIL, with a notice, for one that cannot be."
+  "(values ENTITY EDGES CLOSED REST POINT): the path that a pick selects, at POINT if it has one; EDGES is NIL, with a notice, for one that cannot
+be."
   (multiple-value-bind (entity point rest) (%take-pick host tokens)
-    (declare (ignore point))
     (if (null entity)
         (values nil nil nil tokens)
-        (multiple-value-bind (edges normal closed) (%path-edges host entity)
-          (declare (ignore normal))
-          (unless edges (%command-notice host "~A: the path can be of lines and arcs of circles only" name))
-          (values entity (%without-flat-joints edges) closed rest)))))
+        (multiple-value-bind (edges closed) (%edges-of-path host entity)
+          (unless edges (%command-notice host "~A: the path can be a line, a polyline, an arc, a circle, an ellipse, a spline or a helix only" name))
+          (values entity edges closed rest point)))))
+
+(defun %edges-of-path (host entity)
+  "(values EDGES CLOSED) of the path ENTITY, or NIL; sets *PATH-AXIS*."
+  (setf *path-axis* nil)
+  (multiple-value-bind (edges normal closed) (%path-edges host entity)
+    (declare (ignore normal))
+    (when edges (return-from %edges-of-path (values (%without-flat-joints edges) closed))))
+  (case (entity-handle-kind entity)
+    (:helix (let ((curve (%helix-as-curve (%helix-of-groups (rest (member '(100 . "AcDbHelix") (entity-handle-data entity) :test #'equalp)))))) (values (list (%curve-redge curve)) nil)))
+    ((:spline :ellipse) (let ((edges (funcall '%edges-of-curve-in-space host entity))) (values edges (and edges (funcall '%closed-chain-p edges)))))))
+
+(defun %helix-as-curve (helix)
+  "The curve that HELIX is, whose parameter is the angle. Sets *PATH-AXIS*."
+  (setf *path-axis* (helix-axis helix))
+  (let* ((turn (%helix-angle helix)) (count (max 8 (ceiling turn (/ pi 36)))) (h 1d-4))
+    (flet ((at (angle) (%helix-at helix angle)))
+      (%scurve-of-nodes (loop for i to count for angle = (* turn (/ i (float count 1.0d0)))
+                              collect (list angle (at angle) (%v* (/ 2/3 h) (%v- (%v- (at (+ angle h)) (at (- angle h))) (%v* 1/8 (%v- (at (+ angle (* 2 h))) (at (- angle (* 2 h)))))))))))))
 
 (defun %solids-along (host name profiles path closed solid surface)
   "Add what the functions SOLID and SURFACE make of each of PROFILES, %MAKE-SOLIDS; the PATH goes as DELOBJ says."
@@ -364,62 +391,120 @@ begins there."
       (%erase-entity-and-run host path))))
 
 (defun %extrude-by-path (host tokens profiles)
-  (multiple-value-bind (path edges closed rest) (%take-path host tokens "EXTRUDE")
-    (when edges
-      (%solids-along host "EXTRUDE" profiles path nil
-                     (lambda (entity face) (%extrude-along-path entity face edges closed))
-                     (lambda (profile) (funcall '%surface-along host profile path edges closed :extrude t))))
-    rest))
+  (let ((*path-axis* nil))
+    (multiple-value-bind (path edges closed rest) (%take-path host tokens "EXTRUDE")
+      (when edges
+        (%solids-along host "EXTRUDE" profiles path nil
+                       (lambda (entity face) (%extrude-along-path entity face edges closed))
+                       (lambda (profile) (funcall '%surface-along host profile path edges closed :extrude t))))
+      rest)))
 
-(defun %report-sweep (entity face edges base aligned)
+;;; Measured on 2026-12-28 (probes/sunset/probe-sweep-places.lsp): where the path begins in the box of the outline, in its plane, and leaves
+;;; that plane, that point of the outline is on it. BricsCAD then turns the outline only as far as it must.
+(defun %begins-inside-p (face edges)
+  "Whether the path EDGES begins in the box of FACE and leaves its plane there."
+  (and (%in-outline-box-p face (redge-from (first edges))) (< 1d-9 (abs (%dot-product (rface-normal face) (%redge-direction (first edges) 0))))))
+
+(defun %least-turned-face (face start way)
+  "FACE turned around START until it is square to WAY, and no farther."
+  (let* ((normal (rface-normal face)) (normal (if (minusp (%dot-product normal way)) (%v* -1 normal) normal)) (axis (%cross-product normal way)))
+    (if (< (%vlen axis) 1d-9)
+        face
+        (let ((turn (%rotation start axis (atan (%vlen axis) (%dot-product normal way)))))
+          (%mapped-face face (lambda (point) (%move-point turn point)) (lambda (vector) (%move-vector turn vector)))))))
+
+(defun %path-from-pick (edges closed point)
+  "EDGES of a path of SWEEP from the end that AutoCAD begins at: the one nearer to where the path was picked at POINT, seen from above. What was
+selected without a point is picked at 0,0."
+  (flet ((far (end) (%vlen (%xyz (%v- end (or point '(0.0d0 0.0d0 0.0d0)))))))
+    (if (and (not closed) (< (+ 1d-9 (far (redge-to (first (last edges))))) (far (redge-from (first edges)))))
+        (%reversed-path edges)
+        edges)))
+
+(defun %outline-on-path (entity face edges closed picked base aligned &optional (bricscad (%command-bricscad-p)))
+  "(values FACE EDGES): where SWEEP puts the outline ENTITY, whose region is FACE, and the path EDGES from where it goes. BASE is the point of the
+outline that goes on it, if one was given, and PICKED the one where the path was picked."
+  (let* ((edges (if bricscad edges (%path-from-pick edges closed picked)))
+         (start (redge-from (first edges))) (on (and (null base) (%begins-inside-p face edges)))
+         (centre (cond (base) (on start) (t (%profile-centre entity face :bricscad bricscad)))))
+    (values (cond ((and aligned on bricscad) (%least-turned-face face start (%redge-direction (first edges) 0)))
+                  (aligned (%placed-profile face centre edges bricscad))
+                  ((and (null base) (%in-outline-box-p face start)) face)
+                  (t (%moved-face face (%v- start centre))))
+            edges)))
+
+(defun %report-sweep (entity face edges closed picked base aligned)
   "Warn where the other product puts the outline elsewhere on the path."
-  (flet ((apart (a b) (some (lambda (a b) (< 1d-6 (%vlen (%v- a b)))) a b)))
-    (when (or (and (null base) (apart (list (%profile-centre entity face :bricscad nil)) (list (%profile-centre entity face :bricscad t))))
-              (and aligned (%straight-p (first (first (rface-loops face))))
-                   (let ((way (%redge-direction (first edges) 0))) (apart (%profile-axes way nil) (%profile-axes way t)))))
-      (clautolisp.autolisp-runtime:report-vendor-divergence
-       "solid" "COMMAND" "the place of an outline on the path of SWEEP" "the mean of twenty points along it, turned by the line of the path"
-       "its centroid, turned by where the path goes"))))
+  (flet ((points (bricscad)
+           (loop for loop in (rface-loops (%outline-on-path entity face edges closed picked base aligned bricscad)) append (mapcar #'redge-from loop)))
+         (known-p (point points) (some (lambda (other) (< (%vlen (%v- point other)) 1d-6)) points)))
+    (let ((one (points nil)) (two (points t)))
+      ;; the beginning of a circle does not matter
+      (unless (if (and (%whole-redge-p (first (first (rface-loops face)))) (null (rest (rface-loops face))))
+                  (flet ((centre (bricscad) (redge-centre (first (first (rface-loops (%outline-on-path entity face edges closed picked base aligned bricscad)))))))
+                    (let ((a (centre nil)) (b (centre t))) (or (null a) (< (%vlen (%v- a b)) 1d-6))))
+                  (every (lambda (point) (known-p point two)) one))
+        (clautolisp.autolisp-runtime:report-vendor-divergence
+         "solid" "COMMAND" "the place of an outline on the path of SWEEP"
+         "the mean of twenty points along it, or the point where the path begins inside it, on the end nearer to the pick"
+         "its centroid, on the beginning, turned as little as it can when the path begins inside it")))))
 
 (defun %cmd-sweep (host tokens)
   "SWEEP: outlines and open curves, after MOde; then the path, after Alignment and Yes or No, and Base point and a point."
   (multiple-value-bind (profiles tokens) (%take-solid-profiles host tokens "SWEEP")
     (if (null profiles)
         tokens
-        (let ((aligned t) (base nil) (path nil) (edges nil) (closed nil))
+        (let ((aligned t) (base nil) (path nil) (edges nil) (closed nil) (picked nil) (*sweep-scale* 1.0d0) (*sweep-twist* 0.0d0) (*path-axis* nil))
           (with-solid-input (tokens)
             (loop
               (cond ((option "a" "alignment")
                      (cond ((option "n" "no") (setf aligned nil)) ((or (option "y" "yes") (option "")) (setf aligned t)) (t (stop))))
                     ((option "b" "base") (setf base (point)))
-                    ((or (%command-option-p (first tokens) "s" "scale") (%command-option-p (first tokens) "t" "twist"))
-                     (%command-notice host "SWEEP: the options Scale and Twist are not supported")
+                    ((and (%command-bricscad-p) (option "s" "subtract"))
+                     (%command-notice host "SWEEP: the option Subtract is not supported")
                      (stop))
+                    ((option "s" "sc" "scale")
+                     (clautolisp.autolisp-runtime:report-vendor-divergence
+                      "solid" "COMMAND" "the option Scale of SWEEP" "lets the outline grow on its way along the path" "has no such option, and asks for the path again")
+                     (when (or (%command-option-p (first tokens) "r" "reference") (%command-option-p (first tokens) "e" "expression"))
+                       (%command-notice host "SWEEP: the options Reference and Expression of Scale are not supported")
+                       (stop))
+                     (unless (option "")
+                       (let ((scale (number)))
+                         (cond ((%command-bricscad-p))
+                               ((plusp scale) (setf *sweep-scale* (float scale 1.0d0)))
+                               (t (stop))))))
+                    ((option "t" "twist")
+                     (when (or (%command-option-p (first tokens) "b" "bank") (%command-option-p (first tokens) "e" "expression"))
+                       (%command-notice host "SWEEP: the options Bank and Expression of Twist are not supported")
+                       (stop))
+                     (unless (option "") (setf *sweep-twist* (* (number) (/ pi 180)))))
                     (t (return))))
-            (multiple-value-setq (path edges closed tokens) (%take-path host tokens "SWEEP"))
+            (multiple-value-setq (path edges closed tokens picked) (%take-path host tokens "SWEEP"))
+            (when (and closed (/= 1 *sweep-scale*))
+              (%command-notice host "SWEEP: Scale cannot be used with a closed path")
+              (stop))
             (when edges
               (%solids-along host "SWEEP" profiles path closed
                              (lambda (entity face)
-                               (let* ((centre (or base (%profile-centre entity face)))
-                                      (edges (if (or closed (%command-bricscad-p)) edges (%path-from edges closed centre))))
-                                 (%report-sweep entity face edges base aligned)
-                                 (%faces-along (cond (aligned (%placed-profile face centre edges))
-                                                     ((and (null base) (%in-outline-box-p face (redge-from (first edges)))) face)
-                                                     (t (%moved-face face (%v- (redge-from (first edges)) centre))))
-                                               edges closed)))
+                               (%report-sweep entity face edges closed picked base aligned)
+                               (multiple-value-bind (face edges) (%outline-on-path entity face edges closed picked base aligned) (%faces-along face edges closed)))
                              (lambda (profile)
-                               (funcall '%surface-along host profile path edges closed :base base :aligned aligned)))))))))
+                               (funcall '%surface-along host profile path edges closed :base base :aligned aligned :picked picked)))))))))
 
 (define-cador-command "SWEEP" '%cmd-sweep)
 
 (defun %add-extruded-solid-along-path (host owner profile path)
-  (let* ((method "AddExtrudedSolidAlongPath") (faces (%profile-argument host profile method))
+  (let* ((*path-axis* nil) (method "AddExtrudedSolidAlongPath") (faces (%profile-argument host profile method))
          (region (cador-find-entity-by-handle host (%vla-handle host profile)))
          (handle (ignore-errors (%vla-handle host path))) (entity (and handle (cador-find-entity-by-handle host handle))))
-    (multiple-value-bind (edges normal closed) (and entity (%path-edges host entity))
-      (declare (ignore normal))
+    (multiple-value-bind (edges closed) (and entity (%edges-of-path host entity))
       (unless edges (%invalid-argument method "path"))
-      (multiple-value-bind (made why) (%extrude-along-path region (first faces) (%without-flat-joints edges) closed)
+      ;; measured on 2026-12-28 (probes/sunset/probe-solids-along-splines.lsp)
+      (when (or *path-axis* (and (null (rest edges)) (redge-curve (first edges)) (null (funcall '%plane-of-path (first edges)))))
+        (clautolisp.autolisp-runtime:report-vendor-divergence "solid" method "a path that is in no plane" "an error" "a solid along it")
+        (when (eq :autocad (%current-product)) (%automation-error "Automation Error. Invalid input")))
+      (multiple-value-bind (made why) (%extrude-along-path region (first faces) edges closed)
         (unless made (%automation-error "Automation Error. ~A: ~A" method (%why-not-along why)))
         (%create-solid host owner method made)))))
 

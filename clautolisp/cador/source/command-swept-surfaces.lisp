@@ -194,9 +194,9 @@ turns round."
       (when (< (%vlen (%v- along *x-axis*)) 1d-9) (setf u (%v* -1 u) v (%v* -1 v)))
       (values (list x *z-axis* (%cross-product x *z-axis*)) (list u v (%cross-product u v))))))
 
-(defun %sweep-frames (profile way &key on aligned)
+(defun %sweep-frames (profile way &key on aligned back)
   "(values OWN THERE): three directions of PROFILE, and where the path goes along WAY those that they become. ON says that the path begins on
-the profile: BricsCAD then turns a flat one only as far as it must."
+the profile: BricsCAD then turns a flat one only as far as it must. BACK: AutoCAD looks from the other side."
   (let ((line (%one-line profile)))
     (cond ((and line (or on (not aligned))) (%autocad-line-frames (%redge-direction line 0) way))
           ((and on (null line))
@@ -207,7 +207,7 @@ the profile: BricsCAD then turns a flat one only as far as it must."
                              (let ((turn (%rotation '(0.0d0 0.0d0 0.0d0) axis (atan (%vlen axis) (%dot-product normal way)))))
                                (mapcar (lambda (vector) (%move-vector turn vector)) own))))))
           ((null line)
-           (destructuring-bind (u v) (%profile-axes way)
+           (destructuring-bind (u v) (%profile-axes (if back (%v* -1 way) way))
              (values (%plane-axes (%surface-profile-normal profile)) (list u v (%cross-product u v)))))
           ((%command-bricscad-p) (%bricscad-line-frames (%redge-direction line 0) way))
           (t (%autocad-line-frames (%redge-direction line 0) way)))))
@@ -222,7 +222,7 @@ the profile: BricsCAD then turns a flat one only as far as it must."
   "The groups of the path ENTITY; EDGES are given when it is elsewhere than the entity."
   (let ((groups (if edges
                     (%profile-of-chain edges closed '(0.0d0 0.0d0 0.0d0) *z-axis*)
-                    (%curve-profile-groups entity (%path-edges host entity) closed *z-axis*))))
+                    (%curve-profile-groups entity (or (%path-edges host entity) (funcall '%edges-of-curve-in-space host entity)) closed *z-axis*))))
     (cons (cons 91 (cdr (first groups))) (rest groups))))
 
 (defun %swept-groups (groups path middle own start there &key extrude at-path aligned)
@@ -230,28 +230,28 @@ the profile: BricsCAD then turns a flat one only as far as it must."
 MIDDLE and its axes OWN, and goes to START and the axes THERE."
   (let ((bricscad (%bricscad-p)))
     (append (list (cons 100 "AcDbSweptSurface")) groups path (%surface-matrix 40) (%surface-matrix 41)
-            (list (cons 42 0.0d0) (cons 43 0.0d0) (cons 44 0.0d0) (cons 45 0.0d0)) (unless bricscad (list (cons 48 1.0d0)))
+            (list (cons 42 0.0d0) (cons 43 0.0d0) (cons 44 0.0d0) (cons 45 *sweep-twist*)) (if (and bricscad (= 1 *sweep-scale*)) '() (list (cons 48 *sweep-scale*)))
             (list (cons 49 0.0d0)) (%surface-matrix 46 middle own) (%surface-matrix 47 start there)
             (list (cons 290 0) (cons 70 (cond (bricscad 0) (extrude 3) (aligned 1) (t 2))) (cons 71 (if (and bricscad extrude) 1 2))
-                  (cons 292 1) (cons 293 0) (cons 294 (if (if bricscad (not extrude) at-path) 1 0)) (cons 295 1) (cons 296 1)
+                  (cons 292 (if (and *path-axis* (not bricscad)) 0 1)) (cons 293 0) (cons 294 (if (if bricscad (not extrude) at-path) 1 0)) (cons 295 1) (cons 296 1)
                   (cons 11 (list 0.0d0 0.0d0 0.0d0))))))
 
-(defun %surface-along (host profile path edges closed &key extrude base (aligned t))
+(defun %surface-along (host profile path edges closed &key extrude base picked (aligned t))
   "The data of the SWEPTSURFACE of PROFILE along EDGES, those of the entity PATH, or NIL and why not. EXTRUDE leaves the profile where it is;
-BASE is the point of it that goes on the path, and ALIGNED whether it turns to it."
+BASE is the point of it that goes on the path, ALIGNED whether it turns to it, and PICKED where the path was picked."
   (let* ((*profile-keeps-thickness* nil) (loops (%surface-profile-loops profile)) (first (first loops)) (open (not (%surface-profile-closed profile))) (bricscad (%command-bricscad-p))
          (face (make-region-face :normal (%surface-profile-normal profile) :loops loops))
          (middle (cond (base) ((not open) (%profile-centre (%surface-profile-entity profile) face :along extrude))
                        ((and bricscad (not extrude)) (%middle-by-count first)) (t (%middle-of-edges first nil))))
-         (edges (if (and (not extrude) (or closed bricscad)) edges (%path-from edges closed middle)))
+         (edges (cond (extrude (%path-from edges closed middle)) (bricscad edges) (t (%path-from-pick edges closed picked))))
          (start (redge-from (first edges))) (way (%redge-direction (first edges) 0)) (line (%one-line profile))
          ;; BricsCAD does that for a line only when it is square to a path that is not upright, and turns the others
-         (on-bricscad (and bricscad (not extrude) aligned (null base) open (%on-edges-p start first)
+         (on-bricscad (and bricscad (not extrude) aligned (null base) (if open (%on-edges-p start first) (%in-outline-box-p face start))
                            (if line
                                (and (< (abs (%dot-product way (%redge-direction line 0))) 1d-9) (< 1d-9 (%vlen (%cross-product way *z-axis*))))
                                (< 1d-9 (abs (%dot-product way (%surface-profile-normal profile)))))))
          ;; AutoCAD leaves a profile where it is when the path begins on it
-         (on (and (not bricscad) (null base) (%on-edges-p start first)
+         (on (and (not bricscad) (null base) (if open (%on-edges-p start first) (%in-outline-box-p face start))
                    ;; but for one that goes in its plane
                    (< 1d-9 (if (%one-line profile)
                                (%vlen (%cross-product way (%redge-direction (first first) 0)))
@@ -262,7 +262,7 @@ BASE is the point of it that goes on the path, and ALIGNED whether it turns to i
       (clautolisp.autolisp-runtime:report-vendor-divergence
        "solid" "COMMAND" "the place of an open curve on the path of SWEEP" "its middle, or where it is when the path begins on it"
        "its middle by the count of its edges, turned by where the path goes"))
-    (multiple-value-bind (own there) (%sweep-frames profile way :on on-bricscad :aligned aligned)
+    (multiple-value-bind (own there) (%sweep-frames profile way :on on-bricscad :aligned aligned :back (and (not bricscad) (%closed-curve-p edges)))
       (cond (extrude
              (unless (%in-outline-box-p face start)
                (setf shift (%v- start middle)
@@ -423,8 +423,8 @@ does that when the motion mirrors, and else writes only the matrix 42 or 40, the
 (define-entity-property "AxisPosition" (:revolvedsurface) :get (%wrap-com-point (%3d (%own-group data "AcDbRevolvedSurface" 10 '(0 0 0)))))
 (define-entity-property "AxisDirection" (:revolvedsurface) :get (%wrap-com-point (%3d (%own-group data "AcDbRevolvedSurface" 11 '(0 0 1)))))
 (define-entity-property "ProfileRotation" (:sweptsurface) :get 0.0d0)
-(define-entity-property "Twist" (:sweptsurface) :get 0.0d0)
-(define-entity-property "Scale" (:sweptsurface) :get 1.0d0)
+(define-entity-property "Twist" (:sweptsurface) :get (%num (%own-group data "AcDbSweptSurface" 45 0.0d0)))
+(define-entity-property "Scale" (:sweptsurface) :get (%num (%own-group data "AcDbSweptSurface" 48 1.0d0)))
 (define-entity-property "Bank" (:sweptsurface) :get (%com-boolean-out nil))
 (define-entity-property "Length" (:sweptsurface)
   :get (let* ((own (member 91 data :key #'car))

@@ -1,0 +1,45 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+ALONG re P1
+  (6.7351 (4.2074 0.0 3.9377))
+  box ((-0.5 -0.25 0.0) (8.5 0.25 8.0))
+ALONG ci P1
+  (10.5793 (4.2074 0.0 3.9378))
+  box ((-0.5 -0.5 0.0) (8.5 0.5 8.0))
+ALONG re P3
+  error Erreur Automation Entrée incorrecte
+ALONG ci P3
+  error Erreur Automation Entrée incorrecte
+ALONG re P4
+  error Erreur Automation Entrée incorrecte
+ALONG ci P4
+  error Erreur Automation Entrée incorrecte
+ALONG re P5
+  error Erreur Automation Entrée incorrecte
+ALONG ci P5
+  error Erreur Automation Entrée incorrecte
+ALONG re P6
+  (1.0921 (4.6798 0.0 -0.3624))
+  box ((-0.5 -0.25 -2.9066) (8.6084 0.25 0.3935))
+ALONG ci P6
+  (1.7147 (4.6873 0.0 -0.3728))
+  box ((-0.5 -0.5 -3.0541) (8.6084 0.5 0.3935))
+ALONG re P7
+  error Erreur Automation Echec de modélisation général
+ALONG ci P7
+  error Erreur Automation Echec de modélisation général
+ALONG re P8
+  error Erreur Automation Echec de modélisation général
+ALONG ci P8
+  error Erreur Automation Echec de modélisation général
+ALONG re P9
+  (3.0 (0.0 0.0 3.0))
+  box ((-0.5 -0.25 0.0) (0.5 0.25 6.0))
+ALONG ci P9
+  (4.7124 (0.0 0.0 3.0))
+  box ((-0.5 -0.5 0.0) (0.5 0.5 6.0))
+ALONG re PA
+  error Erreur Automation Echec de modélisation général
+ALONG ci PA
+  error Erreur Automation Echec de modélisation général
+at the end (3 1)
+END
