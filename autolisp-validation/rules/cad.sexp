@@ -10635,14 +10635,14 @@
     (:id "ALV-CMD-290-NEG" :kind :negative :status :scenario :fixture "Distinguish ignored and corrected issues; verify compliance or approved waiver" :expect :no-finding)
     (:id "ALV-CMD-290-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-291" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-291" :revision 2 :category :cmd :volume :cad
    :title "Version control revert discards required local changes"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Version control revert discards required local changes" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: VERSIONCONTROL")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: VERSIONCONTROL" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-291-POS" :kind :positive :status :scenario :fixture "Verified selected Revert operation discards required local changes under target contract" :expect :finding)
     (:id "ALV-CMD-291-NEG" :kind :negative :status :scenario :fixture "Preserve required local edits and obtain authorized revert scope" :expect :no-finding)

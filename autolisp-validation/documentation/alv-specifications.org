@@ -1416,6 +1416,10 @@ ALV-CMD-289 checks native STANDARDS and CHECKSTANDARDS under --advanced. Specify
 
 ALV-CMD-290 checks native CHECKSTANDARDS under --advanced. Specify :ignored-violations for IDs marked ignored and :mandatory-fixes for IDs still requiring correction after approved waivers. Set :standards-decision "accepted" for a claimed pass or "pending" during review. Ignoring an issue does not correct it.
 
+** Check required local edits in a version control revert
+
+ALV-CMD-291 checks BricsCAD V25 VERSIONCONTROL Revert under --advanced. Specify :revert-files for confirmed files selected for restoration. Compare canonical paths with :modified-drawings and :save-required-drawings. Omit cancelled or unknown selections. A project name precedes the option when supplied explicitly.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

@@ -199,6 +199,19 @@
               collect (/ (parse-integer (remove #\. part))
                          (if dot (expt 10 (- (length part) dot 1)) 1))))))
 
+(defun version-control-action (analysis args)
+  (flet ((choice (arg)
+           (reference-choice analysis "VERSIONCONTROL" arg
+                             '(("INIT" "_I" "_INIT") ("CREATE LOCAL" "_CR" "_CREATE LOCAL" "_CREATELOCAL")
+                               ("CHECK OUT" "_O" "_CHECK OUT") ("CHECK IN" "_CH" "_CHECK IN")
+                               ("COMMIT" "_C" "_COMMIT") ("UPDATE" "_U" "_UPDATE")
+                               ("REVERT" "_R" "_REVERT") ("HISTORY" "_H" "_HISTORY")
+                               ("RENAME" "_RE" "_RENAME")))))
+    (let ((project (string-literal (second args))))
+      (or (choice (second args))
+          (and project (plusp (length project)) (not (char= #\_ (char project 0)))
+               (choice (third args)))))))
+
 (defun check-file-command (analysis target name args values facts issue)
   (let ((alias (first values)))
     (when (and (equal "pending" (getf facts :pgp-state))
@@ -535,5 +548,15 @@
              (funcall issue "ALV-CMD-289" (first args)
                       (format nil "Required standards ~{~A~^, ~} are not associated. Attach them and verify compliance" missing)
                       :warning))))))
+    ((and (eq target :bricscad-v25) (equal name "VERSIONCONTROL")
+          (equal "REVERT" (version-control-action analysis args)))
+     (let ((lost (intersection (getf facts :revert-files)
+                               (intersection (getf facts :modified-drawings)
+                                             (getf facts :save-required-drawings) :test #'equal)
+                               :test #'equal)))
+       (when lost
+         (funcall issue "ALV-CMD-291" (first args)
+                  (format nil "Revert discards required local changes in ~{~A~^, ~}. Preserve them before restoring" lost)
+                  :warning))))
     ;; End of file command checks.
     ))
