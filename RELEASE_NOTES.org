@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Compare survey file coordinate columns with the selected point format. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check dynamic command entry when hiding the command line. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check closed palettes after restoring hidden palettes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

@@ -435,3 +435,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-294 Check visibility restored on leaving clean screen mode.
 - [x] ALV-CMD-295 Check closed palettes after restoring hidden palettes.
 - [x] ALV-CMD-296 Check dynamic command entry when hiding the command line.
+- [x] ALV-CMD-297 Compare survey file coordinate columns with the selected point format.
