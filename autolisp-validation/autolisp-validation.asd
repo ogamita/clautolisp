@@ -29,6 +29,7 @@
                (:file "source/drawing-commands")
                (:file "source/file-commands")
                (:file "source/reference-commands")
+               (:file "source/geographic-commands")
                (:file "source/civil-commands")
                (:file "source/bim-commands")
                (:file "source/constraint-commands")

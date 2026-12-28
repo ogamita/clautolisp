@@ -11675,14 +11675,14 @@
     (:id "ALV-CMD-337-NEG" :kind :negative :status :scenario :fixture "Verify merged transition against specified geometry or preserve separate gradings" :expect :no-finding)
     (:id "ALV-CMD-337-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-338" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-338" :revision 2 :category :cmd :volume :cad
    :title "Geographic import used without geolocation in both drawings"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :geometry-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Geographic import used without geolocation in both drawings" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOIMPORT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOIMPORT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-338-POS" :kind :positive :status :scenario :fixture "Verified source or target lacks assigned geographic location" :expect :finding)
     (:id "ALV-CMD-338-NEG" :kind :negative :status :scenario :fixture "Establish and verify both source and target geolocation before import" :expect :no-finding)

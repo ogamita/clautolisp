@@ -789,6 +789,8 @@ ALV-CMD-335 checks BricsCAD V25 GRADINGBALANCE under --advanced. Supply :balance
 ALV-CMD-336 checks BricsCAD V25 GRADINGBALANCE under --advanced. Specify :volume-limit (zero for exact balance) and :balance-tolerance in common nonnegative integer volume units. A verified signed :net-volume after balancing takes precedence over the tolerance. With no measurement, ALV checks whether the tolerance alone guarantees the required bound.
 .PP
 ALV-CMD-337 checks BricsCAD V25 GRADINGEDIT Merge under --advanced. Provide :transition-samples rows (station-ID required-height merged-height) for matched control stations of the automatically recalculated transition. Heights use common signed integer units. Split and Switch operations are excluded.
+.PP
+ALV-CMD-338 checks BricsCAD V25 GEOIMPORT under --advanced. Set :source-location for the drawing chosen in the dialog and :drawing-location for the destination to "assigned" or "missing". A confirmed missing location on either side is sufficient. Omit unknown states.
 .SH EXIT STATUS
 .TP
 .B 0

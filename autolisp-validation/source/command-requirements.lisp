@@ -328,6 +328,8 @@
                     :volume-update ("manual" "live")
                     :water-drop-result ("preview" "created")
                     :water-drop-use ("polyline" "inspection")
+                    :source-location ("assigned" "missing")
+                    :drawing-location ("assigned" "missing")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
