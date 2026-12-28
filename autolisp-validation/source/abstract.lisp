@@ -5,7 +5,7 @@
 
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
-    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-005"))
+    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-005"))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)
@@ -196,9 +196,29 @@
                        ((and (equal op "COMMAND") owner (equal "*ERROR*" (definition-name owner)))
                         (issue "ALV-CAD-003" x "COMMAND in default error handler") :unknown)
                        (t :unknown)))))))))
+         (check-condition (test)
+           (let ((driver (operator-name test)))
+             (cond
+               ((and (member driver '("NOT" "NULL") :test #'equal)
+                     (unshadowed-name-p analysis owner driver))
+                (check-condition (second (form-items test))))
+               ((and (member driver '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal)
+                     (rest (form-items test))
+                     (member (command-target analysis) '(:autocad-2022 :bricscad-v25))
+                     (unshadowed-name-p analysis owner driver))
+                (issue "ALV-CMD-007" test
+                       (format nil "~A returns ~A normally. Check the drawing effect directly"
+                               driver (if (equal driver "VL-CMDF") "T" "nil"))
+                       :warning)))))
          (paths (forms states)
            (dolist (form forms states)
              (let ((op (operator-name form)))
+               (when (and states (member op '("IF" "WHILE" "COND") :test #'equal)
+                          (unshadowed-name-p analysis owner op))
+                 (let ((test (second (form-items form))))
+                   (check-condition (if (equal op "COND")
+                                        (and (proper-form-p test) (first (form-items test)))
+                                        test))))
                (cond
                  ((equal op "PROGN") (setf states (paths (rest (form-items form)) states)))
                  ((and (equal op "COND") (proper-form-p (second (form-items form)))

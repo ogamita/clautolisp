@@ -349,4 +349,21 @@
                   "(vl-cmdf cmd '(0 0) (entlast))"
                   "(defun f (entlast) (vl-cmdf \"_POINT\" '(0 0) (entlast)))"))
     (assert (not (command-hit "ALV-CMD-006" text))))
+  (loop for dialect in '("autocad-2022" "bricscad-v25")
+        for host in '("autocad-2022-accoreconsole" "bricscad-v25.2-windows")
+        for archive = (uiop:read-file-string
+                       (asdf:system-relative-pathname
+                        "autolisp-validation"
+                        (format nil "../probes/sunset/results/unknown-command-~A.txt" host))
+                       :external-format :utf-8)
+        do (assert (search (format nil "vl-cmdf NOSUCHCMD~CVALUE T" #\Tab) archive))
+           (assert (search (format nil "command-s _LINE~CVALUE nil" #\Tab) archive))
+           (dolist (text '("(if (vl-cmdf \"NOSUCHCMD\") 1)"
+                           "(while (not (command \"_POINT\" '(0 0))) 1)"
+                           "(cond ((command-s \"_LINE\" '(0 0) '(1 1) \"\") 1))"))
+             (assert (command-hit "ALV-CMD-007" text dialect)))
+           (dolist (text '("(vl-cmdf \"_POINT\" '(0 0)) (if (entlast) 1)"
+                           "(defun f (command) (if (command \"_LINE\") 1))"
+                           "(if (quote (command \"_LINE\")) 1)"))
+             (assert (not (command-hit "ALV-CMD-007" text dialect)))))
   :done)

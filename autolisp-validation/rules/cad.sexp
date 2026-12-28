@@ -754,14 +754,14 @@
     (:id "ALV-CMD-006-NEG" :kind :negative :status :scenario :fixture "query after completed call" :expect :no-finding)
     (:id "ALV-CMD-006-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-007" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-007" :revision 2 :category :cmd :volume :cad
    :title "Driver return used as proof of effect without appropriate contract"
    :class :f :scope :command-token :requires (:code-flow :source-spans :cfg :abstract-values :command-contracts :command-traces)
-   :applicability (:source-available :reachable-or-project-obligation) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Driver return used as proof of effect without appropriate contract" :anchor "Offending token and related prompt state"
-   :references ("catalogue@c0be72cd:ALV-CMD-007")
+   :references ("catalogue@c0be72cd:ALV-CMD-007" "probes/sunset/results/unknown-command-autocad-2022-accoreconsole.txt" "probes/sunset/results/unknown-command-bricscad-v25.2-windows.txt")
    :tests (
     (:id "ALV-CMD-007-POS" :kind :positive :status :scenario :fixture "boolean test of constant return assumed creation success" :expect :finding)
     (:id "ALV-CMD-007-NEG" :kind :negative :status :scenario :fixture "verify intended entity or postcondition" :expect :no-finding)
