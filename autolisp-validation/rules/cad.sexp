@@ -12104,14 +12104,14 @@
     (:id "ALV-CMD-370-NEG" :kind :negative :status :scenario :fixture "Recompute and verify required world-space crop after transform" :expect :no-finding)
     (:id "ALV-CMD-370-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-371" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-371" :revision 2 :category :cmd :volume :cad
    :title "Inside versus outside crop selection contradicts intended retention region"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Inside versus outside crop selection contradicts intended retention region" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDCROP")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDCROP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-371-POS" :kind :positive :status :scenario :fixture "Verified selected inside/outside or inversion excludes required region" :expect :finding)
     (:id "ALV-CMD-371-NEG" :kind :negative :status :scenario :fixture "Choose correct verified crop semantics and validate visible region" :expect :no-finding)

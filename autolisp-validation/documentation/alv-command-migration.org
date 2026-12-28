@@ -1685,6 +1685,10 @@ ALV-CMD-369 checks POINTCLOUDCROP under --advanced. List source point or group I
 
 ALV-CMD-370 checks POINTCLOUDCROP under --advanced. Specify :fixed-crop-anchors as IDs of boundary points required to remain fixed in WCS. Supply :crop-positions rows (ID before-XYZ after-XYZ) with three integer coordinates per vector in common units, after cloud motion and any corrective recrop. A stationary rotation pivot alone proves no displacement.
 
+** Check retained point cloud regions after crop and inversion
+
+ALV-CMD-371 checks POINTCLOUDCROP under --advanced. Specify :required-crop-side as "inside" or "outside" for the region that must remain visible. ALV resolves explicit side choices following rectangular, circular and terminated polygonal boundaries. Invert needs the verified :prior-crop-side. Unresolved geometry or prior state is inconclusive.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

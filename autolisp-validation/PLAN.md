@@ -509,3 +509,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-368 Check survey class acceptance independently of classification mode.
 - [x] ALV-CMD-369 Distinguish cropped display points from deleted scan data.
 - [x] ALV-CMD-370 Check world-space crop anchors after cloud transformations.
+- [x] ALV-CMD-371 Check retained point cloud regions after crop and inversion.

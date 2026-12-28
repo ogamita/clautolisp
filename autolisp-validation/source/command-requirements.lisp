@@ -351,6 +351,8 @@
                     :filedia (0 1)
                     :classification-status ("running" "complete")
                     :classification-use ("final" "preview")
+                    :required-crop-side ("inside" "outside")
+                    :prior-crop-side ("inside" "outside")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
