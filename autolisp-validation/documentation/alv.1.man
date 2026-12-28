@@ -1091,6 +1091,8 @@ ALV-CMD-486 checks AutoCAD SPACETRANS under --advanced. Specify :distance-space 
 ALV-CMD-487 checks AutoCAD and BricsCAD EXTRIM under --advanced. Provide :extrim-crossings rows (cutter-binding (x y [z]) (crossing-object-ids...)) for a verified side pick in integer drawing coordinates. Compare the affected objects with :extrim-scope, the complete list of authorized IDs. Other cutters, other points and missing scope remain inconclusive.
 .PP
 ALV-CMD-488 checks AutoCAD and BricsCAD MPEDIT under --advanced. List protected bindings in :mpedit-protected. Identify selected lines, arcs and polylines with :line-entities, :arc-entities and :distinct-polylines. Check explicit conversion separately from edit options. Declining conversion still permits editing selected polylines.
+.PP
+ALV-CMD-489 checks AutoCAD and BricsCAD MLINE under --advanced. Supply :mline-styles rows ("style" offset...) and :required-mline-offsets as signed integers in the same fixed units. Set :cmlstyle, :cmlscale (integer) and :cmljust (0 top, 1 zero, 2 bottom) or use literal SETVAR and initial command options. Compare scaled positions as multisets, including mirrored styles. Unresolved options and missing styles are inconclusive.
 .SH EXIT STATUS
 .TP
 .B 0

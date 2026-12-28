@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Compare effective MLINE offsets with required parallel geometry. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check MPEDIT conversion and editing of protected members. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Compare EXTRIM side crossings with authorized trim scope. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

@@ -627,3 +627,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-486 Check SPACETRANS distance direction in layout viewports.
 - [x] ALV-CMD-487 Compare EXTRIM side crossings with authorized trim scope.
 - [x] ALV-CMD-488 Check MPEDIT conversion and editing of protected members.
+- [x] ALV-CMD-489 Compare effective MLINE offsets with required parallel geometry.

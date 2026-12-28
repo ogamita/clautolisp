@@ -408,6 +408,38 @@
                    "MPEDIT targets this protected object. Filter the selection before converting or editing polylines"
                    :warning))))))
 
+;; Cador %mline-offsets and probes/sunset/probe-multiline-styles.lsp.
+(defun check-mline-offsets (analysis inputs values facts issue)
+  (let ((style (getf facts :cmlstyle)) (scale (getf facts :cmlscale))
+        (just (getf facts :cmljust)) (required (getf facts :required-mline-offsets)))
+    (loop for option = (reference-choice analysis "MLINE" (first inputs)
+                                         '(("STYLE" "_ST" "_STYLE") ("SCALE" "_S" "_SCALE")
+                                           ("JUSTIFICATION" "_J" "_JUSTIFICATION")))
+          while (and (rest inputs) (not (command-point-input-p analysis (first inputs))))
+          do (cond ((equal option "STYLE") (setf style (second values)))
+                   ((equal option "SCALE") (let ((value (second values)))
+                     (setf scale (or (command-number value)
+                                     (and (stringp value) (<= 1 (length value) 128)
+                                          (unsigned-decimal-value value))))))
+                   ((equal option "JUSTIFICATION")
+                    (setf just (position (reference-choice analysis "MLINE" (second inputs)
+                                                          '(("TOP" "_T" "_TOP") ("ZERO" "_Z" "_ZERO")
+                                                            ("BOTTOM" "_B" "_BOTTOM")))
+                                        '("TOP" "ZERO" "BOTTOM") :test #'equal)))
+                   (t (return-from check-mline-offsets)))
+             (setf inputs (cddr inputs) values (cddr values)))
+    (when (and required (stringp style) scale (member just '(0 1 2))
+               (command-point-input-p analysis (first inputs))
+               (command-point-input-p analysis (second inputs)))
+      (let ((offsets (rest (assoc style (getf facts :mline-styles) :test #'string-equal))))
+        (when offsets
+          (let* ((base (case just (0 (reduce #'max offsets)) (1 0) (2 (reduce #'min offsets))))
+                 (actual (mapcar (lambda (x) (* scale (- x base))) offsets)))
+            (unless (equal (sort actual #'<) (sort (copy-list required) #'<))
+              (funcall issue "ALV-CMD-489" (first inputs)
+                       "MLINE offsets differ from the required geometry. Specify style, justification and scale before the first point"
+                       :warning))))))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -556,6 +588,8 @@
                  :warning))))
   (when (equal name "MPEDIT")
     (check-mpedit analysis args facts issue))
+  (when (equal name "MLINE")
+    (check-mline-offsets analysis (rest args) (rest values) facts issue))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond
