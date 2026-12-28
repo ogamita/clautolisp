@@ -1501,6 +1501,10 @@ ALV-CMD-323 checks BricsCAD V25 TINEDIT and -TINEDIT Smoothing under --advanced.
 
 ALV-CMD-324 checks BricsCAD V25 TINASSIGNIMAGE under --advanced. List surface variables whose consumers require new height data from this call in :height-update-surfaces and verified attached raster variables in :attached-rasters. Both named picks must match in order. Rebinding either invalidates its evidence.
 
+** Check extracted contour outputs against editable TIN requirements
+
+ALV-CMD-325 checks BricsCAD V25 TINEXTRACT under --advanced. No command-line option sequence is documented for the dialog. Supply verified major or minor contour output IDs in :extracted-contours and IDs requiring an editable triangulation in :editable-tins. Use distinct IDs for the retained source and recreated surfaces.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

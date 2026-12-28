@@ -288,5 +288,11 @@
      (funcall issue "ALV-CMD-324" (third args)
               "TINASSIGNIMAGE assigns a material. Import height data before relying on updated terrain elevations"
               :warning))
+    ((and (equal name "TINEXTRACT") (null (rest args)))
+     (let ((used (intersection (getf facts :extracted-contours) (getf facts :editable-tins) :test #'equal)))
+       (when used
+         (funcall issue "ALV-CMD-325" (first args)
+                  (format nil "Contours ~{~A~^, ~} lack editable TIN topology and source links. Keep the original surface" used)
+                  :warning))))
     ;; End of Civil checks.
     ))
