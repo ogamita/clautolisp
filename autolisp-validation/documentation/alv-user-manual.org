@@ -179,6 +179,10 @@ With --advanced, JSON and S-expression reports include function metrics. Policy 
 
 Pass --advanced and a schema 1 policy with :checks (("PROJECT-CAR" :warning (:all (:call "car") (:resolved)) "Review CAR")). Combine :all, :any and :not with :call, :caller, :file (basename) or :resolved. Only visited calls match. Limit checks to 128 and expression depth to 12. Positive :max-visits, :max-effect-steps and :max-check-steps default to 100000, 10000 per body and 100000. Exhaustion prevents success. Lisp clients can pass a shared :cache from make-parse-cache to analyze-files or analyze-string. It reuses unchanged reader results by source path, dialect and decoded content within one process. Analysis and policy run afresh.
 
+** Measure annotated projects
+
+Run make benchmark ALV_IMPL=sbcl or ALV_IMPL=ccl. The harness compares rule, project, file and line against reviewed expectations for two multi-file ALPM projects. Additional descriptors passed to scripts/benchmark.py after the binary are timed without guessing labels. See documentation/alv-benchmarks.org. File-level ALPM pathname now names an explicit source under the system root.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

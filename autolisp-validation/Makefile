@@ -98,3 +98,7 @@ test-installed: ## Test the installed launcher with each requested Lisp
 	  echo "Testing installed alv with $$impl"; \
 	  ALV_LISP=$$impl $(PYTHON) tests/test-standalone.py --installed "$(BIN_INSTALL_DIR)/alv"; \
 	done
+
+.PHONY: benchmark
+benchmark: build-alv-$(ALV_IMPL) ## Score the annotated projects with a fresh image
+	$(PYTHON) scripts/benchmark.py "$(ALV_BIN)/alv-$(ALV_IMPL)$(EXE)"

@@ -94,7 +94,7 @@ See [phase 2 vendor evidence and replay limits](documentation/alv-vendor-evidenc
 - [x] Abstract interpretation (types, ranges, nilability), effects, resource lifecycles, CAD command sequences, sysvar restoration and callback restrictions.
 - [x] Architecture rules, complexity, cost and duplication metrics; optional dependency inference report for ALPM.
 - [x] Safe declarative rule language, trusted plugin API if needed, performance budgets and incremental cache.
-- [ ] Benchmark full projects and measure false positives/negatives per rule.
+- [x] Benchmark full projects and measure false positives/negatives per rule.
 - [ ] Integrate with make/build/install/release conventions, CI (GitLab and common GitHub lanes), documentation rendering, shell/editor integration; versioning and release notes.
 - [ ] Review all four documentation tracks on every user-visible change.
 

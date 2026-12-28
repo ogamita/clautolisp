@@ -105,8 +105,10 @@
               (lambda (name attrs x)
                 (let ((ext (field-of attrs "EXTENSION")))
                   (when (named-p (field-of attrs "GENERATED-EXPORTS") "T") (push name assumptions))
-                  (source owner (folder base attrs)
-                          (if ext (format nil "~A.~A" name (project-text ext)) name) x
+                  (source owner base
+                          (cond ((field-of attrs "PATHNAME") (project-text (field-of attrs "PATHNAME")))
+                                (ext (format nil "~A.~A" name (project-text ext)))
+                                (t name)) x
                           (or (field-of attrs "ENCODING") (field-of fields "ENCODING")))))
               #'dependency)))
          (descriptor (file)

@@ -38,6 +38,15 @@
           (list :range (- (second a) (third b)) (- (third a) (second b))))
       :unknown))
 
+(defun may-rebind-handle (x name)
+  (when (proper-form-p x)
+    (let ((op (operator-name x)) (args (rest (form-items x))))
+      (or (member op '("SET" "EVAL" "APPLY" "LOAD" "CLOSE") :test #'equal)
+          (and (equal op "SETQ")
+               (loop for (lhs) on args by #'cddr thereis (named-p lhs name)))
+          (and (not (equal op "QUOTE"))
+               (some (lambda (item) (may-rebind-handle item name)) (form-items x)))))))
+
 (defun inspect-body (analysis body owner callbacks)
   ;; Persistent alists allow forked states to share their unchanged tails.
   (let ((remaining (advanced-option analysis :max-effect-steps 10000)) (reported (make-hash-table)))
@@ -78,6 +87,16 @@
                    (loop for (target expr) on args by #'cddr for v = (evaluate expr s)
                          do (push (cons (name-of target) v) (effect-state-vars s))
                          finally (return v)))
+                  ((equal op "WHILE")
+                   ;; Widen loop values, retaining only open handles that
+                   ;; the loop neither rebinds nor consumes directly.
+                   (setf (effect-state-vars s)
+                         (loop for (name . value) in (effect-state-vars s)
+                               when (and (member value (effect-state-open s))
+                                         (eq value (lookup s name))
+                                         (not (may-rebind-handle x name)))
+                                 collect (cons name value)))
+                   (gap "Loop effects approximated"))
                   ((member op '("COND" "WHILE" "REPEAT" "FOREACH" "IF") :test #'equal)
                    (setf (effect-state-vars s) nil)
                    (gap "Unmodeled effect control path"))
@@ -136,6 +155,19 @@
              (let ((op (operator-name form)))
                (cond
                  ((equal op "PROGN") (setf states (paths (rest (form-items form)) states)))
+                 ((and (equal op "COND") (proper-form-p (second (form-items form)))
+                       (name-of (first (form-items (second (form-items form))))))
+                  (let* ((clause (form-items (second (form-items form))))
+                         (guard (name-of (first clause))))
+                    ;; File ownership starts on the successful OPEN edge.
+                    (setf states
+                          (loop for s in states
+                                append (if (member (lookup s guard) (effect-state-open s))
+                                           (progn
+                                             (when (cddr (form-items form))
+                                               (gap "Other COND alternatives not modeled"))
+                                             (paths (rest clause) (list s)))
+                                           (progn (evaluate form s) (list s)))))))
                  ((equal op "IF")
                   (let ((args (rest (form-items form))))
                     (setf states

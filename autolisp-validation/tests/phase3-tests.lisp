@@ -65,5 +65,12 @@
   (dolist (bad '("(alv-policy :schema 1 :max-visits 0)"
                  "(alv-policy :schema 1 :checks ((\"PROJECT-X\" :info (:eval \"test\") \"unsafe\")))"))
     (assert (handler-case (progn (parse-policy bad) nil) (error () t))))
+  (let* ((file (asdf:system-relative-pathname "autolisp-validation" "tests/bench/good/app.alpm"))
+         (a (analyze-files (list file) :advanced t)))
+    (assert (equal '("core.lsp" "app.lsp") (mapcar #'file-namestring (analysis-units a)))))
+  (dolist (body '("(cond (f (while line (setq line (read-line f))) (close f)) (t nil))"
+                  "(while (setq line (read-line f)) (setq text line)) (close f)"))
+    (let ((a (analyze-string (concatenate 'string "(setq f (open \"x\" \"r\")) " body) :advanced t)))
+      (assert (not (find "ALV-RES-001" (analysis-diagnostics a) :key #'finding-id :test #'equal)))))
   (format t "ALV phase 3 tests passed.~%")
   :done)

@@ -1,0 +1,58 @@
+#+title: ALV phase 3 benchmark on thalassa
+
+* Method
+
+Run =make benchmark ALV_IMPL=sbcl= and repeat with CCL. To add other
+projects, pass their descriptor paths after the binary when running
+=scripts/benchmark.py=. Timings include process startup, decoding,
+analysis and JSON output. Each row gives the median of three fresh
+processes in seconds. The harness requires repeatable reports.
+
+| ALPM input | Sources | Functions | Findings | SBCL | CCL |
+|------------+---------+-----------+----------+------+-----|
+| annotated bad | 2 | 5 | 19 | 0.083 | 0.224 |
+| annotated good | 2 | 4 | 0 | 0.073 | 0.212 |
+| autolisp-misc | 7 | 99 | 33 | 0.421 | 1.859 |
+| autolisp-geometry | 1 | 31 | 12 | 0.271 | 1.123 |
+| autolisp-vector | 1 | 57 | 9 | 0.118 | 0.456 |
+| autolisp-json | 1 | 50 | 16 | 0.135 | 0.506 |
+
+All runs returned 2. Uncalled bodies, unresolved operators and partial
+loop effects still limit coverage. A successful benchmark means the
+expected findings were reproduced, not that these projects passed validation.
+
+* Reviewed sites
+
+The two fixtures under =tests/bench/= exercise all 15 advanced predicates.
+The oracle in =labels.json= uses the multiset of project, rule, file and
+line. Both implementations produced the following counts. These small
+regression examples do not estimate population precision or recall.
+
+| Rule | TP | FP | FN |
+|------+----+----+----|
+| ALV-CAD-001 | 1 | 0 | 0 |
+| ALV-CAD-003 | 1 | 0 | 0 |
+| ALV-CAD-007 | 1 | 0 | 0 |
+| ALV-CMD-005 | 1 | 0 | 0 |
+| ALV-MET-001 | 2 | 0 | 0 |
+| ALV-MET-002 | 2 | 0 | 0 |
+| ALV-MET-003 | 2 | 0 | 0 |
+| ALV-MET-004 | 1 | 0 | 0 |
+| ALV-MET-111 | 2 | 0 | 0 |
+| ALV-PROJ-005 | 1 | 0 | 0 |
+| ALV-RES-001 | 1 | 0 | 0 |
+| ALV-RES-102 | 1 | 0 | 0 |
+| ALV-TYPE-001 | 1 | 0 | 0 |
+| ALV-TYPE-002 | 1 | 0 | 0 |
+| ALV-TYPE-003 | 1 | 0 | 0 |
+
+* External projects
+
+The four full descriptors come from outils-autolisp at d8c02ce73.
+Before correction, ALV-RES-001 flagged two normal paths where a reader
+closes its handle after a loop (browser.lsp line 246 and autolisp-json.lsp
+line 500). After preserving the successful OPEN path and unchanged
+handles, neither site is flagged. Exceptional exits are outside this
+check. The remaining 70 findings concern metrics. These projects have
+no complete reviewed oracle, so the benchmark excludes them from
+false-positive and false-negative counts.

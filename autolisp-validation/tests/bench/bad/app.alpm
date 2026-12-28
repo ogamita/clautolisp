@@ -1,0 +1,1 @@
+(alpm-define-system 1 '(name "job" serial t files ((file "driver" pathname "core.lsp") "app")))
