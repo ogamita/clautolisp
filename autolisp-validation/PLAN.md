@@ -191,3 +191,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-050 Track erased OFFSET sources through ENTGET.
 - [x] ALV-CMD-051 Check PEDIT confirmation after automatic conversion.
 - [x] ALV-CMD-052 Check CHAMFER picks on distinct polylines.
+- [x] ALV-CMD-053 Reject closed BREAKATPOINT selections on AutoCAD.

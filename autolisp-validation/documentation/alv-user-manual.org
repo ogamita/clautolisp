@@ -490,6 +490,10 @@ ALV-CMD-051 checks native PEDIT commands with --advanced and :command-facts (:pe
 
 ALV-CMD-052 checks two named CHAMFER selections under --advanced on native CAD. Declare only mutually distinct polylines in :command-facts (:distinct-polylines ("p" "q")). Picking two segments of one polyline and the _Polyline option are separate supported cases. See probes/sunset/probe-edit-options-2.lsp.
 
+** Reject closed BREAKATPOINT selections on AutoCAD
+
+ALV-CMD-053 checks the AutoCAD BREAKATPOINT selection under --advanced with :command-facts (:closed-entities ("ring")). Declare circles and other verified closed objects. The command accepts open 2D curves. BricsCAD has no documented contract in this snapshot.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

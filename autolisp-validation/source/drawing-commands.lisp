@@ -209,6 +209,10 @@
          (when reply
            (funcall issue "ALV-CMD-051" reply
                     "PEDITACCEPT 1 skips conversion confirmation. Omit the Yes response" :warning))))
+      ((and (target-matches-p target :autocad) (equal name "BREAKATPOINT")
+            (selected-entity-p (second args) facts :closed-entities))
+       (funcall issue "ALV-CMD-053" (second args)
+                "BREAKATPOINT requires an open 2D object. A closed curve cannot be split at one point" :warning))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))
