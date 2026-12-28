@@ -1284,6 +1284,10 @@ ALV-CMD-256 checks AutoCAD VIEWSTD under --advanced. Set :standard-change "chang
 
 ALV-CMD-257 checks AutoCAD VIEWSKETCHCLOSE under --advanced. Specify :sketch-close "discard", "save" or "cancelled" for the verified prompt response. Identify added construction objects or constraints via :sketch-additions and the IDs needed after closing via :required-sketch-items.
 
+** Check manufacturer photometry resources selected by WEBLIGHT
+
+ALV-CMD-258 checks native WEBLIGHT under --advanced. Specify :light-distribution "manufacturer" for an IES requirement and :lightingunits 1 or 2 for photometric lighting. List confirmed :missing-ies and :invalid-ies paths exactly as supplied to Web then File after the two points. No filesystem access is performed.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

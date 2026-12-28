@@ -396,3 +396,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-255 Check Inventor project changes requiring an AutoCAD restart.
 - [x] ALV-CMD-256 Check drafting defaults mistaken for updates to existing views.
 - [x] ALV-CMD-257 Check discarded construction geometry on sketch close.
+- [x] ALV-CMD-258 Check manufacturer photometry resources selected by WEBLIGHT.

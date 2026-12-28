@@ -377,5 +377,17 @@
                   (format nil "Discarding sketch changes removes ~A. Save authorized changes and verify the resulting sketch"
                           (first lost))
                   :warning))))
+    ((and (equal name "WEBLIGHT") (member (getf facts :lightingunits) '(1 2))
+          (equal "manufacturer" (getf facts :light-distribution))
+          (protocol-point-p (second args)) (protocol-point-p (third args))
+          (reference-choice analysis name (fourth args) '(("WEB" "_B" "_WEB")))
+          (reference-choice analysis name (fifth args) '(("FILE" "_F" "_FILE"))))
+     (let ((path (sixth values)))
+       (when (and (stringp path) (plusp (length path))
+                  (or (member path (getf facts :missing-ies) :test #'equal)
+                      (member path (getf facts :invalid-ies) :test #'equal)))
+         (funcall issue "ALV-CMD-258" (sixth args)
+                  "The selected IES file is missing or invalid. Validate the manufacturer distribution before using this light"
+                  :warning))))
     ;; End of view checks.
     ))

@@ -144,6 +144,7 @@
                                 ("DEFAULTLIGHTING" . :defaultlighting)
                                 ("SHAREVIEWTYPE" . :shareviewtype)
                                 ("SHAREVIEWPROPERTIES" . :shareviewproperties)
+                                ("LIGHTINGUNITS" . :lightingunits)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))
