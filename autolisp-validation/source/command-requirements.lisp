@@ -74,6 +74,7 @@
                     :offset-use ("live" "test-erasure")
                     :offset-operation ("successful" "failed")
                     :peditaccept (0 1)
+                    :break-position ("literal" "projected")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt")

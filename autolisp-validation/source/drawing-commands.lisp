@@ -84,6 +84,46 @@
                      selection))
       reply)))
 
+(defun literal-point-2d (input)
+  (when (and (typep input 'clautolisp.autolisp-reader:quote-object)
+             (protocol-point-p input))
+    (let ((items (form-items (clautolisp.autolisp-reader:quote-object-object input))))
+      (when (= 2 (length items))
+        (loop for x in items collect
+              (etypecase x
+                (clautolisp.autolisp-reader:integer-object
+                 (clautolisp.autolisp-reader:integer-object-value x))
+                (clautolisp.autolisp-reader:real-object
+                 (rational (clautolisp.autolisp-reader:real-object-value x)))))))))
+
+(defun projected-break-point-p (input endpoints)
+  (let ((p (literal-point-2d input)))
+    (when p
+      (destructuring-bind (x y end-x end-y) endpoints
+        (let* ((dx (- end-x x)) (dy (- end-y y))
+               (u (- (first p) x)) (v (- (second p) y))
+               (norm (+ (* dx dx) (* dy dy))) (cross (- (* dx v) (* dy u))))
+          ;; Avoid extrapolating past either end or reporting roundoff.
+          (and (< 0 (+ (* dx u) (* dy v)) norm)
+               (> (* cross cross) (* norm 1/1000000000000))))))))
+
+(defun check-break-projection (name target args facts issue)
+  (let ((segment (getf facts :line-segment)))
+    (when (and segment (equal "literal" (getf facts :break-position))
+               (name-of (first args)) (string-equal (name-of (first args)) (first segment)))
+      (let ((points (cond
+                      ((and (equal name "BREAKATPOINT") (target-matches-p target :autocad)
+                            (= 2 (length args))) (rest args))
+                      ((and (equal name "BREAK") (native-cad-p target))
+                       (cond ((and (= 4 (length args))
+                                   (member (string-literal (second args)) '("_F" "_FIRST") :test #'equalp))
+                              (cddr args))
+                             ((<= 2 (length args) 3) (rest args)))))))
+        (dolist (point points)
+          (when (projected-break-point-p point (rest segment))
+            (funcall issue "ALV-CMD-054" point
+                     "The break point projects onto the line. Use its projected coordinates for the split" :warning)))))))
+
 (defun check-drawing-command (analysis state args issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -102,6 +142,7 @@
                (not (string-equal (name-of (second args)) (name-of (third args)))))
       (funcall issue "ALV-CMD-052" (third args)
                "CHAMFER cannot bevel two separate polylines. Pick a line and a polyline or use one polyline" :warning))
+    (check-break-projection name target (rest args) facts issue)
     (setf (effect-state-facts state) nil)
     (when (and (member name '("TEXT" "-TEXT") :test #'equal)
                (member target '(:autocad-2022 :autocad-2026 :bricscad-v25 :bricscad-v26 :bricscad-v27))

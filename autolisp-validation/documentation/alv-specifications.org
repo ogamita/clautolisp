@@ -468,6 +468,10 @@ ALV-CMD-052 checks two named CHAMFER selections under --advanced on native CAD. 
 
 ALV-CMD-053 checks the AutoCAD BREAKATPOINT selection under --advanced with :command-facts (:closed-entities ("ring")). Declare circles and other verified closed objects. The command accepts open 2D curves. BricsCAD has no documented contract in this snapshot.
 
+** Check projected BREAK points against line geometry
+
+ALV-CMD-054 checks BREAK on native CAD and BREAKATPOINT on AutoCAD under --advanced. Supply :command-facts (:line-segment ("edge" 0 0 10 0) :break-position "literal") with integer endpoints in the input coordinate system. For quoted 2D points the checker compares the perpendicular displacement against the segment and requires an interior projection. Unknown geometry or a projected-position requirement suppresses this check.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

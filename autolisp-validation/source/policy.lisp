@@ -129,6 +129,7 @@
     (:arc-entities ("curve"))
     (:distinct-polylines ("p" "q"))
     (:closed-entities ("ring"))
+    (:line-segment ("edge" 0 0 10 0))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
@@ -148,6 +149,11 @@
                                      (mapcar #'first *fact-examples*)))
       (loop for (key value) on facts by #'cddr
             unless (cond
+                     ((eq key :line-segment)
+                      (and (listp value) (= 5 (length value))
+                           (stringp (first value)) (plusp (length (first value)))
+                           (every #'integerp (rest value))
+                           (not (equal (subseq value 1 3) (nthcdr 3 value)))))
                      ((getf *command-fact-domains* key)
                       (member value (getf *command-fact-domains* key) :test #'equal))
                      ((or (member key *entity-binding-keys*) (member key '(:required-effects :referenced-scales)))
