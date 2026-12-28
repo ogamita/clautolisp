@@ -2265,6 +2265,10 @@ ALV-CMD-514 checks AutoCAD COUNTFIELD under --advanced. Reuse :count-state "acti
 
 ALV-CMD-515 checks AutoCAD -LAYDEL and -LAYMRG under --advanced. Specify :layer-removal "confirmed" or "cancelled" for the completed branch and :protected-layers for required source identities. Resolve Name entries and object picks via :entity-layers. Separate merge targets from sources and honor Undo and No. Unknown source identities and listing queries remain inconclusive.
 
+** Check LAYERP rollback against tracking and irreversible layer changes
+
+ALV-CMD-516 checks AutoCAD and BricsCAD LAYERP under --advanced. Specify :layer-restore "original" and :previous-layer-change "property", "deleted", "purged", "added" or "renamed". LAYERP cannot restore structural changes or work with :layerpmode 0. Track literal SETVAR, AutoCAD LAYERPMODE On or Off, and confirmed source layer removals.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

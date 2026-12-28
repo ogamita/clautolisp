@@ -15199,14 +15199,14 @@
     (:id "ALV-CMD-515-NEG" :kind :negative :status :scenario :fixture "Authorize deletion/merge and verify affected objects and dependent layers" :expect :no-finding)
     (:id "ALV-CMD-515-UNKNOWN" :kind :unknown :status :scenario :fixture "Source layer identity, protected status or branch unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-516" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-516" :revision 2 :category :cmd :volume :cad
    :title "Layer previous relied on as full transaction rollback"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :effects :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Layer previous relied on as full transaction rollback" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: LAYERP" "AutoLISP Spec 0.14.87 / Command Entry: LAYERPMODE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: LAYERP" "AutoLISP Spec 0.14.87 / Command Entry: LAYERPMODE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-516-POS" :kind :positive :status :scenario :fixture "Verified code expects LAYERP to restore deleted/renamed layers or tracking disabled" :expect :finding)
     (:id "ALV-CMD-516-NEG" :kind :negative :status :scenario :fixture "Use applicable undo transaction or verified recorded reversible layer property change" :expect :no-finding)

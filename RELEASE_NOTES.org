@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check LAYERP rollback against tracking and irreversible layer changes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check protected source layers in deletion and merge operations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check COUNTFIELD against the active AutoCAD count. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

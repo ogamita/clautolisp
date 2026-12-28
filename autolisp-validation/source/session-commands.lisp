@@ -222,11 +222,28 @@
      (let ((reply (reference-choice analysis name (car (last args))
                                     '(("YES" "_Y" "_YES") ("NO" "_N" "_NO")))))
        (unless (equal reply "NO")
+         (setf (effect-state-facts state)
+               (list :previous-layer-change "deleted" :layer-restore (getf facts :layer-restore)))
          (loop for (token . layer) in (removal-layers analysis name
                                                       (if reply (butlast (rest args)) (rest args)) facts)
                when (and layer (member layer (getf facts :protected-layers) :test #'string-equal))
                  do (funcall issue "ALV-CMD-515" token
                              "This operation removes a protected source layer. Exclude it and verify affected objects"
                              :warning)))))
+    ((and (target-matches-p target :autocad) (equal name "LAYERPMODE"))
+     (let ((mode (reference-choice analysis name (second args) '(("ON" "_ON") ("OFF" "_OFF")))))
+       (when mode
+         (setf (effect-state-facts state)
+               (list :layerpmode (if (equal mode "ON") 1 0)
+                     :layer-restore (getf facts :layer-restore)
+                     :previous-layer-change (getf facts :previous-layer-change))))))
+    ((and (equal name "LAYERP") (equal "original" (getf facts :layer-restore)))
+     (cond ((eql 0 (getf facts :layerpmode))
+            (funcall issue "ALV-CMD-516" (first args)
+                     "Layer tracking is disabled. Restore a verified snapshot or undo the change explicitly" :warning))
+           ((member (getf facts :previous-layer-change) '("deleted" "purged" "renamed" "added") :test #'equal)
+            (funcall issue "ALV-CMD-516" (first args)
+                     "LAYERP restores layer settings only. Use a verified undo transaction to restore layer identities"
+                     :warning))))
     ;; End of session checks.
     ))

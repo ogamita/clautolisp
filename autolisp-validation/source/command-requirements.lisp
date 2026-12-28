@@ -439,6 +439,8 @@
                     :count-boundary ("object" "other")
                     :count-start ("started" "cancelled")
                     :layer-removal ("confirmed" "cancelled")
+                    :layerpmode (0 1)
+                    :previous-layer-change ("property" "deleted" "purged" "added" "renamed")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
