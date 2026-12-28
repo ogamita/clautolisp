@@ -275,6 +275,7 @@
     (:artifact-root "C:/artifacts")
     (:captured-cloud-indices ((1 "old-cloud")))
     (:cloud-cache ((1 "cloud1" "scan-a" "scan-b") (2 "cloud2")))
+    (:cloud-attachment "site.e57")
     (:cache-folder "C:/cache/site")
     (:drawing-folder "C:/drawings")
     (:assembly-write-root "C:/exports")

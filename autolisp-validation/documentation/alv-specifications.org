@@ -1708,6 +1708,10 @@ ALV-CMD-362 checks POINTCLOUDPREPROCESS and -POINTCLOUDPREPROCESS in the portabi
 
 ALV-CMD-363 checks BricsCAD V25 -POINTCLOUDREFERENCE under --advanced. Cache expects a single numeric index, New an external link. ALV checks numeric indices, paths with documented point cloud extensions and explicit :cloud-links for other verified sources. Unknown text is inconclusive. The optional Inputdata keyword is recognized after New.
 
+** Check AutoCAD point cloud attachments for BricsCAD source formats
+
+ALV-CMD-364 checks AutoCAD POINTCLOUDATTACH and -POINTCLOUDATTACH in the portability profile. ALV checks a literal or resolved top-level source path, or :cloud-attachment for the dialog. E57, LAS, LAZ, PTS, PTX and BricsCAD BPT require conversion to RCS or RCP. Unknown extensions remain inconclusive.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

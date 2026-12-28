@@ -502,3 +502,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-361 Check cached point cloud indices against current entry identities.
 - [x] ALV-CMD-362 Check required legacy point cloud preprocessing on BricsCAD.
 - [x] ALV-CMD-363 Check Cache and New operands in point cloud references.
+- [x] ALV-CMD-364 Check AutoCAD point cloud attachments for BricsCAD source formats.

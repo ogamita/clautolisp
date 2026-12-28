@@ -55,6 +55,18 @@
            (reference-choice analysis "-POINTCLOUDREFERENCE" (third args) '(("INPUTDATA" "_INPUTDATA"))))
       3 2))
 
+(defun check-cloud-attachment (analysis args values facts)
+  (let ((name (protocol-command analysis (first args))))
+    (when (member name '("POINTCLOUDATTACH" "-POINTCLOUDATTACH") :test #'equal)
+      (let ((file (or (string-literal (second args))
+                      (and (name-of (second args)) (string-literal (second values)))
+                      (and (equal name "POINTCLOUDATTACH") (null (rest args))
+                           (getf facts :cloud-attachment)))))
+        (when (or (raw-cloud-file-p file) (file-extension-p file "bpt"))
+          (add-finding analysis "ALV-CMD-364"
+                       "AutoCAD requires RCS or RCP point clouds. Convert the source and verify the resulting attachment"
+                       :severity :warning :span (object-span (or (second args) (first args)))))))))
+
 (defun check-point-cloud-command (analysis target name args values facts issue)
   (when (and (eq target :bricscad-v25) (getf facts :captured-cloud-indices))
     (check-cloud-indices analysis name args values facts issue))
