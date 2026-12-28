@@ -379,6 +379,8 @@ ALV-CMD-130 checks BricsCAD V25 BMREPLACE under --advanced. Supply :mechanical-b
 ALV-CMD-131 checks BricsCAD V25 BMDISSOLVE under --advanced with :component-parents (("insert" "assembly") ("assembly" "root")). Specify direct child and parent bindings. A successful first-level dissolution (:dissolve-result "success") promotes children by one level. A cancelled operation preserves the hierarchy.
 .PP
 ALV-CMD-132 checks BricsCAD V25 BMLOCALIZE under --advanced. Map external insert bindings to canonical component identities in :external-instances (("a" "gear") ("b" "gear")). List authorized bindings in :localization-set ("a"). Manual selection expands to all instances of that component. Entire model includes every mapped external component.
+.PP
+ALV-CMD-133 checks BricsCAD V25 BMUNLINK under --advanced with :unlink-result "success". Identify inserts that cut openings in :opening-inserts ("window") and those whose openings must close in :closure-required ("window"). Declare verified separate repairs in :healed-openings ("window"). An unspecified repair list is unknown.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -50,6 +50,14 @@
                  :warning))))
   (cond
     ((equal name "BMLOCALIZE") (check-localization analysis (rest args) facts issue))
+    ((and (equal name "BMUNLINK") (equal "success" (getf facts :unlink-result))
+          (not (eq :unknown (getf facts :healed-openings :unknown))))
+     (dolist (item (named-selection (rest args)))
+       (when (and (selected-entity-p item facts :opening-inserts)
+                  (selected-entity-p item facts :closure-required)
+                  (not (selected-entity-p item facts :healed-openings)))
+         (funcall issue "ALV-CMD-133" item
+                  "BMUNLINK leaves the opening in the host solid. Repair the opening separately" :warning))))
     ((equal name "BMDISSOLVE") (dissolve-components (rest args) facts state issue))
     ((and (equal name "BMOPENCOPY") (selected-entity-p (second args) facts :external-components)
           (equal "success" (getf facts :copy-open-result))

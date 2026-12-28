@@ -733,6 +733,10 @@ ALV-CMD-131 checks BricsCAD V25 BMDISSOLVE under --advanced with :component-pare
 
 ALV-CMD-132 checks BricsCAD V25 BMLOCALIZE under --advanced. Map external insert bindings to canonical component identities in :external-instances (("a" "gear") ("b" "gear")). List authorized bindings in :localization-set ("a"). Manual selection expands to all instances of that component. Entire model includes every mapped external component.
 
+** Check wall openings retained by component unlinking
+
+ALV-CMD-133 checks BricsCAD V25 BMUNLINK under --advanced with :unlink-result "success". Identify inserts that cut openings in :opening-inserts ("window") and those whose openings must close in :closure-required ("window"). Declare verified separate repairs in :healed-openings ("window"). An unspecified repair list is unknown.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

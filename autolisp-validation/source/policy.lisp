@@ -188,6 +188,9 @@
     (:renamed-layout-blocks ("sheet"))
     (:external-components ("part"))
     (:localization-set ("a"))
+    (:opening-inserts ("window"))
+    (:closure-required ("window"))
+    (:healed-openings ("window"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
