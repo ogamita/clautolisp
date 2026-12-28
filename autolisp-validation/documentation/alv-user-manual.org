@@ -1470,6 +1470,10 @@ ALV-CMD-296 checks native COMMANDLINEHIDE under --advanced. Specify :dynamic-ent
 
 ALV-CMD-297 checks BricsCAD V25 CIVILPOINT, -CIVILPOINT, TIN and -TIN under --advanced. Specify :survey-file and :survey-format for a verified import. Supply :survey-columns and :format-columns as triples of distinct positive column numbers for X, Y and elevation in that order. Use :survey-source "file" for confirmed dialog imports. Explicit paths and format names must match the declarations.
 
+** Compare Civil Point graphics with the survey coordinates used
+
+ALV-CMD-298 checks BricsCAD V25 CIVILPOINT and -CIVILPOINT under --advanced. Specify :survey-xyz and :graphic-xyz for the same point and its symbol or label, as integer triples in a common unit and frame. Set :point-reading to "graphic-xyz", "graphic-xy", "graphic-z" or "survey". Compare only the components consumed.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

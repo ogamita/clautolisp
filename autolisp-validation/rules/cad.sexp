@@ -11155,14 +11155,14 @@
     (:id "ALV-CMD-297-NEG" :kind :negative :status :scenario :fixture "Select matching verified point format and validate sample coordinates" :expect :no-finding)
     (:id "ALV-CMD-297-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-298" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-298" :revision 2 :category :cmd :volume :cad
    :title "Civil point graphics mistaken for raw survey coordinate or elevation"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Civil point graphics mistaken for raw survey coordinate or elevation" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -CIVILPOINT" "AutoLISP Spec 0.14.87 / Command Entry: CIVILPOINT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -CIVILPOINT" "AutoLISP Spec 0.14.87 / Command Entry: CIVILPOINT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-298-POS" :kind :positive :status :scenario :fixture "Verified graphical symbol or label position differs from underlying survey point and downstream computation uses graphics" :expect :finding)
     (:id "ALV-CMD-298-NEG" :kind :negative :status :scenario :fixture "Query actual Civil Point XYZ and elevation" :expect :no-finding)

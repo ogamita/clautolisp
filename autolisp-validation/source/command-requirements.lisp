@@ -314,6 +314,7 @@
                     :dynamic-entry ("available" "unavailable")
                     :entry-policy ("block" "display")
                     :survey-source ("file" "points" "entities")
+                    :point-reading ("graphic-xyz" "graphic-xy" "graphic-z" "survey")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

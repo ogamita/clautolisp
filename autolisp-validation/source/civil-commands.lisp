@@ -13,6 +13,17 @@
              (equal "file" (getf facts :survey-source))))))
 
 (defun check-civil-command (analysis name args values facts issue)
+  (when (member name '("CIVILPOINT" "-CIVILPOINT") :test #'equal)
+    (let ((point (getf facts :survey-xyz)) (graphic (getf facts :graphic-xyz))
+          (reading (getf facts :point-reading)))
+      (when (and point graphic
+                 (cond ((equal reading "graphic-xyz") (not (equal point graphic)))
+                       ((equal reading "graphic-xy") (or (/= (first point) (first graphic))
+                                                         (/= (second point) (second graphic))))
+                       ((equal reading "graphic-z") (/= (third point) (third graphic)))))
+        (funcall issue "ALV-CMD-298" (first args)
+                 "The graphic position differs from the survey data. Query the Civil Point coordinates and elevation"
+                 :warning))))
   (cond
     ((and (member name '("CIVILPOINT" "-CIVILPOINT" "TIN" "-TIN") :test #'equal)
           (survey-file-import-p analysis name args values facts))
