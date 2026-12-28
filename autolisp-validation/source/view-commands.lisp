@@ -244,5 +244,12 @@
                                      layer (first outside))
                              :warning)
                     (return)))))
+    ((and (target-matches-p target :autocad) (equal name "MIGRATEMATERIALS")
+          (getf facts :palette-migrations)
+          (equal "project" (getf facts :material-write-scope))
+          (equal "appdata" (getf facts :library-location)))
+     (funcall issue "ALV-CMD-242" (first args)
+              "MIGRATEMATERIALS adds materials to the user library in Application Data. Verify authorization or isolate the library"
+              :warning))
     ;; End of view checks.
     ))

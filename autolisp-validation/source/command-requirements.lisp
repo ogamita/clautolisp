@@ -262,6 +262,8 @@
                     :match-input ("complete" "pending")
                     :defaultlighting (0 1)
                     :user-light-use ("display" "create")
+                    :material-write-scope ("project" "library")
+                    :library-location ("appdata" "isolated")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

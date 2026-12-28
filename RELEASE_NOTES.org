@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check material library migration against project write scope. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check layer material attachment against allowed appearance changes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check current material against the selected object requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

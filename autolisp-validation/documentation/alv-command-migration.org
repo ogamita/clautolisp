@@ -1169,6 +1169,10 @@ ALV-CMD-240 checks Native MATERIALASSIGN under --advanced. Specify :cmaterial "B
 
 ALV-CMD-241 checks AutoCAD MATERIALATTACH under --advanced. Supply :material-layers (("Walls" ("wall1" "wall2"))) with layer names and affected entity IDs for the confirmed attachments. Compare each layer with :appearance-scope ("wall1"). An explicitly empty scope authorizes none. Omission gives no scope information.
 
+** Check material library migration against project write scope
+
+ALV-CMD-242 checks AutoCAD MIGRATEMATERIALS under --advanced. Supply :palette-migrations ("old-paint") for the legacy palette materials actually converted. Specify :material-write-scope "project" or "library" for permitted destinations and :library-location "appdata" or "isolated" for the verified library location.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

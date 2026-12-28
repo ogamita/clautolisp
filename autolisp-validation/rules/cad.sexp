@@ -9361,14 +9361,14 @@
     (:id "ALV-CMD-241-NEG" :kind :negative :status :scenario :fixture "Assign material at object level or authorize layer-wide effect" :expect :no-finding)
     (:id "ALV-CMD-241-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-242" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-242" :revision 2 :category :cmd :volume :cad
    :title "Material migration writes user library outside permitted project scope"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :file-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Material migration writes user library outside permitted project scope" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: MIGRATEMATERIALS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MIGRATEMATERIALS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-242-POS" :kind :positive :status :scenario :fixture "Verified migration creates generic materials in Application Data library and policy permits project-only writes" :expect :finding)
     (:id "ALV-CMD-242-NEG" :kind :negative :status :scenario :fixture "Authorize library changes or use verified isolated environment" :expect :no-finding)
