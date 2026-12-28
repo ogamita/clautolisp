@@ -66,5 +66,16 @@
                  do (funcall issue "ALV-CMD-300" arg
                              (format nil "Required group filters use ~A. Migrate those filters before removing the attribute" key)
                              :warning)))))
+    ((equal name "CIVILPOINTEDIT")
+     (let ((applied (getf facts :applied-cells :unknown)))
+       (unless (eq applied :unknown)
+         (loop for cell in (getf facts :required-cells)
+               when (and (member (first cell) (getf facts :editor-points) :test #'equal)
+                         (not (member cell applied :test #'equal)))
+                 do (funcall issue "ALV-CMD-301" (first args)
+                             (format nil "Opening the editor did not update ~A on point ~A. Apply and verify the edit"
+                                     (second cell) (first cell))
+                             :warning)
+                    (return)))))
     ;; End of Civil checks.
     ))

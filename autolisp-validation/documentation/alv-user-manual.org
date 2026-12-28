@@ -1482,6 +1482,10 @@ ALV-CMD-299 checks BricsCAD V25 CIVILPOINTGROUP and -CIVILPOINTGROUP under --adv
 
 ALV-CMD-300 checks BricsCAD V25 CIVILPOINTATTRIBUTES under --advanced. Specify :point-filter-keys (("pt" ("Zone" "Class"))) for present attribute keys on each point binding still used by mandatory group filters after approved migrations. Match explicit Remove attribute selections and key names. Rebinding a point invalidates its evidence.
 
+** Check unapplied edits in the modeless Civil Point Editor
+
+ALV-CMD-301 checks BricsCAD V25 CIVILPOINTEDIT under --advanced. Specify :editor-points for the selected point IDs and :required-cells and :applied-cells as pairs of point ID and property name. Required cells are consumed as updated after invocation. An explicit empty applied list means no edits were committed. Omit unknown outcomes.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
