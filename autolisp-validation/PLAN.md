@@ -333,3 +333,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-192 Check wire sweep radius against the intended diameter.
 - [x] ALV-CMD-193 Compare twist transition continuity with the required order.
 - [x] ALV-CMD-194 Check weld symbol properties before retrieval.
+- [x] ALV-CMD-195 Check exploded view directions against part coordinates.

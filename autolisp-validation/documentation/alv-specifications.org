@@ -1032,6 +1032,10 @@ ALV-CMD-193 checks BricsCAD V25 DMTWIST under --advanced. Specify :minimum-conti
 
 ALV-CMD-194 checks BricsCAD V25 BMWELDSYMRETRIEVE in :space "paper" under --advanced. Identify weld bodies lacking Add weld symbol properties via :unannotated-welds ("seam") and the bodies requiring retrieved symbols via :required-weld-symbols ("seam"). For Auto, :visible-welds ("seam") lists bodies in the selected viewports.
 
+** Check exploded view directions against part coordinates
+
+ALV-CMD-195 checks BricsCAD V25 BMEXPLODECONFIG under --advanced. Supply :part-directions (("part" 1 0 0 0 1 0)) as the required direction in local coordinates followed by its verified WCS equivalent. For Set selections compare axis or 2Points input with both directions, independent of positive scale. A rotation preserving the requested direction is safe.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

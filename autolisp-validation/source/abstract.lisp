@@ -223,7 +223,7 @@
                                       (list* :removed-subentities
                                              (remove (name-of target) rows :key #'second :test #'string-equal)
                                              (effect-state-facts s)))))
-                         do (dolist (key '(:result-segments :selected-edge-counts :removed-subentities :wire-diameters :entity-sizes :structural-axes :path-z-ranges :external-instances :section-files :xref-edit-files :data-link-files))
+                         do (dolist (key '(:result-segments :selected-edge-counts :removed-subentities :wire-diameters :part-directions :entity-sizes :structural-axes :path-z-ranges :external-instances :section-files :xref-edit-files :data-link-files))
                               (let ((links (getf (effect-state-facts s) key)))
                                 (when (assoc (name-of target) links :test #'string-equal)
                                   (setf (effect-state-facts s)
