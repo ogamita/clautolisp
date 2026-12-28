@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check cached scan attachments after the point cloud reference dialog. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Distinguish the map style inquiry from a style change. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Compare map image providers when source provenance must be preserved. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

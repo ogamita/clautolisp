@@ -552,5 +552,15 @@
          (funcall issue "ALV-CMD-397" (second args)
                   "The selected cloud has a disabled section. Enable and verify live sectioning before extracting geometry"
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDREFERENCE"))
+     (let ((inserted (getf facts :dialog-scan-inserts :unknown)))
+       (unless (eq inserted :unknown)
+         (let* ((cached (mapcar #'second (getf facts :cloud-cache)))
+                (needed (intersection cached (getf facts :expected-scan-inserts) :test #'equal))
+                (missing (set-difference needed inserted :test #'equal)))
+           (when missing
+             (funcall issue "ALV-CMD-406" (first args)
+                      (format nil "Reference manager did not attach cached scans ~{~A~^, ~}. Use Insert and verify the resulting cloud entities" missing)
+                      :warning))))))
     ;; End of point cloud checks.
     ))
