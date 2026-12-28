@@ -372,5 +372,16 @@
           (equal "preview" (getf facts :water-drop-result))
           (equal "polyline" (getf facts :water-drop-use)))
      (setf (effect-state-facts state) (list :water-drop-preview (first args))))
+    ((and (equal name "GRADING") (edge-input-p (second args)))
+     (let ((full (getf facts :baseline-stations)) (scope (getf facts :region-scope)))
+       (when (and full scope (not (<= (first scope) (first full) (second full) (second scope))))
+         (let ((option (find-if (lambda (item)
+                                  (reference-choice analysis name item
+                                                    '(("ENTIRE LENGTH" "_E" "_ENTIRELENGTH" "_ENTIRE LENGTH"))))
+                                (cddr args))))
+           (when option
+             (funcall issue "ALV-CMD-334" option
+                      (format nil "Entire length ~S exceeds grading scope ~S. Specify the authorized start and end" full scope)
+                      :warning))))))
     ;; End of Civil checks.
     ))

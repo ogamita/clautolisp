@@ -1588,6 +1588,10 @@ ALV-CMD-332 checks BricsCAD V25 TINVOLUME under --advanced. Supply :volume-revis
 
 ALV-CMD-333 checks BricsCAD V25 TINWATERDROP under --advanced. Specify :water-drop-result as "preview" or "created" and :water-drop-use as "polyline" when ENTLAST is expected to yield the new flow path. A preview followed by ENTLAST triggers the warning. Use "inspection" for unrelated database checks.
 
+** Compare entire grading length with the authorized station interval
+
+ALV-CMD-334 checks BricsCAD V25 GRADING under --advanced. Set :baseline-stations to the full input interval and :region-scope to the authorized interval, both ordered integer pairs in common station units. The Entire length option after input selection must fit within that scope.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

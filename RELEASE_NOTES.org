@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Compare entire grading length with the authorized station interval. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check water drop previews before acquiring a permanent polyline. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check nonassociative volume statistics against source revisions at use. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
