@@ -35,6 +35,9 @@
                  "SMASSEMBLYEXPORT writes DXF files and an HTML report outside the permitted tree. Choose an authorized folder"
                  :warning)))))
 
+(defun sheet-entire-model-p (analysis name token)
+  (reference-choice analysis name token '(("ENTIRE MODEL" "_E" "_ENTIRE" "_ENTIRE MODEL"))))
+
 (defun check-sheet-metal-command (analysis name args values facts state issue)
   (declare (ignorable analysis values state))
   (cond
@@ -67,6 +70,13 @@
                              (and factor (/= 1 factor))))))
          (funcall issue "ALV-CMD-199" item
                   "Editing this profile updates its associative bead. Preserve the profile or use the updated bead geometry"
+                  :warning))))
+    ((and (equal name "SMBEND") (sheet-entire-model-p analysis name (second args)))
+     (let ((outside (bim-outside-scope facts :bend-candidates :bend-scope)))
+       (when outside
+         (funcall issue "ALV-CMD-200" (second args)
+                  (format nil "Entire Model includes ~A outside the authorized bend scope. Select the permitted edges explicitly"
+                          outside)
                   :warning))))
     ;; End of sheet metal checks.
     ))
