@@ -283,3 +283,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-142 Check profile paths against the current UCS plane.
 - [x] ALV-CMD-143 Check automatically created BIM locations against project structure.
 - [x] ALV-CMD-144 Track BIM location removal until verified reattachment.
+- [x] ALV-CMD-145 Check bulk BIM property matching against edit permissions.

@@ -7450,14 +7450,14 @@
     (:id "ALV-CMD-144-NEG" :kind :negative :status :scenario :fixture "Reattach verified intended location before use or preserve assignment" :expect :no-finding)
     (:id "ALV-CMD-144-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-145" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-145" :revision 2 :category :cmd :volume :cad
    :title "Bulk BIM property matching exceeds selected entity scope"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :project-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Bulk BIM property matching exceeds selected entity scope" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMAUTOMATCH")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMAUTOMATCH" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-145-POS" :kind :positive :status :scenario :fixture "Verified matching branch applies to similar entities outside permitted property edit set" :expect :finding)
     (:id "ALV-CMD-145-NEG" :kind :negative :status :scenario :fixture "Restrict matching scope and review resulting set or authorize bulk changes" :expect :no-finding)

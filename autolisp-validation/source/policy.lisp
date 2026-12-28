@@ -201,6 +201,8 @@
     (:parameter-edits ("part"))
     (:nonstructural-solids ("duct"))
     (:location-required ("wall"))
+    (:matched-entities ("wall" "roof"))
+    (:property-edit-set ("wall"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

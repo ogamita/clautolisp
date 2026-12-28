@@ -858,6 +858,10 @@ ALV-CMD-143 checks BricsCAD V25 under --advanced. For BIMATTACHSPATIALLOCATION A
 
 ALV-CMD-144 checks BricsCAD V25 under --advanced. With :unattach-result "success", list previously assigned entities whose locations must survive in :location-required ("wall"). A subsequent Select space or Auto action on the same selection with :reattach-result "original" restores the assignment. A different location or cancelled reattachment leaves the original assignment missing.
 
+** Check bulk BIM property matching against edit permissions
+
+ALV-CMD-145 checks BricsCAD V25 under --advanced. For BIMAUTOMATCH provide the resolved entities affected by matching in :matched-entities ("wall" "roof") and permitted property edits in :property-edit-set ("wall"). The dialog result determines the affected set for All and Building. An explicit empty permission set authorizes no edits.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

@@ -40,6 +40,11 @@
     (funcall issue "ALV-CMD-144" item
              "Unattach removes the required spatial location. Restore it before using the assignment" :warning)))
 
+(defun bim-outside-scope (facts affected scope)
+  (let ((allowed (getf facts scope :unknown)))
+    (unless (eq allowed :unknown)
+      (find-if-not (lambda (item) (member item allowed :test #'string-equal)) (getf facts affected)))))
+
 (defun check-bim-command (analysis name args facts state issue)
   (declare (ignorable analysis state))
   (cond
@@ -71,5 +76,11 @@
                  (funcall issue "ALV-CMD-143" token
                           (format nil "Auto attach creates ~A outside the project structure. Select an approved space"
                                   location) :warning))))))))
+    ((equal name "BIMAUTOMATCH")
+     (let ((outside (bim-outside-scope facts :matched-entities :property-edit-set)))
+       (when outside
+         (funcall issue "ALV-CMD-145" (first args)
+                  (format nil "Auto Match changes properties on ~A outside the edit scope. Restrict the matches"
+                          outside) :warning))))
     ;; End of BIM checks.
     ))

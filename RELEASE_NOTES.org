@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check bulk BIM property matching against edit permissions. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Track BIM location removal until verified reattachment. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check automatically created BIM locations against project structure. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
