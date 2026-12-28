@@ -450,6 +450,8 @@
     (:projection-entities ("path"))
     (:volume-bases ("existing"))
     (:volume-comparisons ("design"))
+    (:untrimmable-entities ("label"))
+    (:retained-entities ("label"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

@@ -74,6 +74,22 @@
                          (decf vertices))
                         (t (return nil)))))))
 
+(defun check-map-trim-deletion (analysis inputs automatic facts issue)
+  (let* ((end (unless automatic (position "" inputs :key #'string-literal :test #'equal)))
+         (manual (when end (named-selection (subseq inputs 0 (1+ end)))))
+         (choices (cond (automatic (rest inputs)) (manual (nthcdr (1+ end) inputs)))))
+    (when (and (reference-choice analysis "MAPTRIM" (first choices)
+                                 '(("INSIDE" "_INSIDE" "_I") ("OUTSIDE" "_OUTSIDE" "_O")))
+               (reference-choice analysis "MAPTRIM" (second choices) '(("DELETE" "_DELETE" "_D"))))
+      (let* ((targets (if automatic (getf facts :map-trim-targets) (mapcar #'name-of manual)))
+             (protected (intersection (getf facts :untrimmable-entities) (getf facts :retained-entities)
+                                      :test #'string-equal))
+             (lost (intersection targets protected :test #'string-equal)))
+        (when lost
+          (funcall issue "ALV-CMD-356" (second choices)
+                   (format nil "Delete removes required untrimmable entities ~{~A~^, ~}. Select Ignore or exclude them" lost)
+                   :warning))))))
+
 (defun check-geographic-command (analysis target name args values facts state issue)
   (when (and (target-matches-p target :bricscad)
              (or (eq target :bricscad-v25) (equal "unavailable" (getf facts :bing-service)))
@@ -207,6 +223,7 @@
      (let* ((inputs (map-trim-inputs analysis (rest args)))
             (automatic (reference-choice analysis name (first inputs) '(("AUTOMATIC" "_A" "_AUTOMATIC"))))
             (scope (getf facts :map-trim-scope :unknown)))
+       (check-map-trim-deletion analysis inputs automatic facts issue)
        (when (and automatic (not (eq scope :unknown)))
          (let ((outside (set-difference (getf facts :map-trim-targets) scope :test #'equal)))
            (when outside

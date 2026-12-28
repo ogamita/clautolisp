@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check deletion of required untrimmable map entities. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check automatic map trimming against the permitted entity set. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check WMS tile downloads against the authorized artifact root. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

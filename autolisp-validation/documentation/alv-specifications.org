@@ -1676,6 +1676,10 @@ ALV-CMD-354 checks BricsCAD V25 MAPCONNECT under --advanced with the security pr
 
 ALV-CMD-355 checks BricsCAD V25 MAPTRIM under --advanced. Specify :map-trim-targets as the resolved entity IDs affected by Automatic and :map-trim-scope as the complete authorized set. ALV resolves the option after a boundary pick or a terminated Define polygon, accounting for Undo. Explicit entity selection is excluded.
 
+** Check deletion of required untrimmable map entities
+
+ALV-CMD-356 checks BricsCAD V25 MAPTRIM under --advanced. Specify :untrimmable-entities and :retained-entities as variable names for manual picks or matching IDs from :map-trim-targets for Automatic. The Delete choice must follow a resolved selection and Inside or Outside. Ignore leaves the protected entities intact.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
