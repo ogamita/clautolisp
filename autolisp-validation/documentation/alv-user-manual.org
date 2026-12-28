@@ -1969,6 +1969,10 @@ ALV-CMD-420 checks AutoCAD and BricsCAD BOX, CYLINDER and WEDGE under --advanced
 
 ALV-CMD-421 checks AutoCAD and BricsCAD CONE and PYRAMID under --advanced. Set :primitive-top "face" for a required planar top or "apex" for a point. ALV checks the final Top radius before a known height, Axis endpoint or 2Point height. An unresolved top radius or incomplete prompt sequence is inconclusive.
 
+** Compare the wedge taper axis with the required slope axis
+
+ALV-CMD-422 checks AutoCAD and BricsCAD WEDGE under --advanced. Provide :wedge-axes ((x y z) (dx dy dz)) as two nonzero integer vectors in a common frame, the active X axis after any planned transformation and the required slope axis. ALV checks parallelism independently of height sign, vector scale or sense.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

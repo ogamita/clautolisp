@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Compare the wedge taper axis with the required slope axis. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check cone and pyramid top radii for required frusta. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check primitive alignment against the active workplane. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

@@ -237,6 +237,10 @@
         (funcall issue "ALV-CMD-421" token
                  "A zero or omitted top radius creates an apex. Specify a positive Top radius before the height for a frustum"
                  :warning))))
+  (when (and (equal name "WEDGE") (nonparallel-faces-p (getf facts :wedge-axes)))
+    (funcall issue "ALV-CMD-422" (first args)
+             "WEDGE tapers along the current X axis. Align that axis with the required slope or transform the result"
+             :warning))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond
