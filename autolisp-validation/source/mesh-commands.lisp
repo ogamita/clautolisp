@@ -99,7 +99,7 @@
                "The tessellated mesh cannot preserve the exact solid representation. Retain the analytic source or validate approximation accuracy"
                :warning))))
 
-(defun check-mesh-command (analysis name args values facts issue)
+(defun check-mesh-command (analysis name args values facts state issue)
   (cond
     ((equal name "MESHCAP")
      (let ((mode (reference-choice analysis name (second args)
@@ -149,6 +149,12 @@
                              "The merge crosses a corner. Verify watertightness before relying on a closed mesh")
                          :warning))))))
     ((equal name "MESHREFINE")
+     (let ((refined (loop for mesh in (selected-whole-meshes (rest args) facts)
+                          when (selected-entity-p mesh facts :refined-meshes) collect (name-of mesh))))
+       (when refined
+         (setf (effect-state-facts state)
+               (list :whole-meshes refined
+                     :mesh-smoothness (loop for id in refined collect (list id 0))))))
      (check-mesh-budget (selected-whole-meshes (rest args) facts) facts issue)
      (dolist (mesh (selected-whole-meshes (rest args) facts))
        (let ((level (second (mesh-row mesh facts :mesh-smoothness))))
@@ -156,5 +162,11 @@
            (funcall issue "ALV-CMD-438" mesh
                     (format nil "Whole mesh refinement resets smoothing from ~D to zero. Refine faces or recompute the baseline" level)
                     :warning)))))
+    ((equal name "MESHSMOOTHLESS")
+     (dolist (mesh (selected-whole-meshes (rest args) facts))
+       (when (eql 0 (second (mesh-row mesh facts :mesh-smoothness)))
+         (funcall issue "ALV-CMD-441" mesh
+                  "The mesh is at smoothing level zero. Decrease only levels of one or more"
+                  :warning))))
     ;; End of mesh checks.
     ))

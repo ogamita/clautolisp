@@ -579,3 +579,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-438 Check whole mesh refinement against prior smoothing levels.
 - [x] ALV-CMD-439 Check aggregate refinement face and memory budgets.
 - [x] ALV-CMD-440 Check tessellated solids against exact geometry consumers.
+- [x] ALV-CMD-441 Check smoothing decreases against zero and refined baselines.

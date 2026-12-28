@@ -2045,6 +2045,10 @@ ALV-CMD-439 checks AutoCAD MESHREFINE under --advanced. Identify whole objects i
 
 ALV-CMD-440 checks AutoCAD MESHSMOOTH and AutoCAD or BricsCAD CONVTOMESH under --advanced. Identify original solids in :solid-entities, verified conversions in :mesh-conversions and converted results consumed as exact analytic geometry in :analytic-mesh-reads. Exclude consumers using a retained solid or accepting tessellation.
 
+** Check smoothing decreases against zero and refined baselines
+
+ALV-CMD-441 checks AutoCAD MESHSMOOTHLESS under --advanced. Provide :whole-meshes and :mesh-smoothness rows (binding level). For a preceding MESHREFINE list successful refinements in :refined-meshes. ALV propagates zero only for selected, confirmed whole mesh refinements and checks each subsequent selected mesh independently.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
