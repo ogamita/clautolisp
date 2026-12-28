@@ -1847,6 +1847,15 @@ That completes every continuous-drag grip -- point, linear, rotation, polar. The
 discrete-state grips (flip, visibility, lookup) are a click-to-cycle interaction and stay
 deferred. See the clautolisp user manual, /The CLAL- namespace/.
 
+*2.7.25*: *Dynamic-block discrete-state grips -- flip, visibility, lookup.* The new command
+CLAL-DYNSTATE sets a discrete-state parameter to one of its choices and re-instantiates: a
+flip toggles 0/1 (mirroring its members), a visibility parameter selects one of its states
+(showing/hiding members), a lookup parameter selects a table key (which drives other
+parameters). The GUI reads these through =cadgui-dynamic-discrete-grips= (name, type,
+current value, choices, position) to draw a flip arrow or a state dropdown. With this every
+dynamic-block parameter kind now has a working grip. See the clautolisp user manual, /The
+CLAL- namespace/.
+
 *2.7.19*: *External references -- the "Orphaned" status.* =-XREF ?= now reports a
 nested reference whose parent reference is itself Not Found (or Orphaned) with the
 vendors' "Orphaned" status, instead of dropping it. A nested reference's parent is

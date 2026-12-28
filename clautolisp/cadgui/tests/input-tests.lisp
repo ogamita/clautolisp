@@ -153,6 +153,37 @@
         (is (< (abs (- (second (first grips)) 12d0)) 1d-6))
         (is (< (abs (- (third (first grips)) 10d0)) 1d-6)))))))
 
+(test cadgui-dynamic-discrete-grips-reports-a-selected-dynamic-references-flip-grip
+  (progn
+  ;; A selected dynamic-block reference with a flip parameter reports a discrete-state grip,
+  ;; read back by cadgui-dynamic-discrete-grips (the GUI read side of CLAL-DYNSTATE): the
+  ;; parameter name, its :flip type, the current value, the choices, and the grip position.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((host (cadgui-session-host *cadgui-session*)))
+      (clautolisp.autolisp-host:host-command host '("_.-BEDIT" "FG"))
+      (clautolisp.autolisp-host:host-command host '("._line" "0,0" "1,0" ""))
+      (clautolisp.autolisp-host:host-command host '("_.BCLOSE" "_S"))
+      (clautolisp.cador::%define-dynamic-block
+       host "FG"
+       :parameters (list (list :name "F" :type :flip :base 0 :value 0
+                               :axis-point '(10.0d0 10.0d0) :axis-direction '(0.0d0 1.0d0)))
+       :actions (list (list :type :flip :parameter "F" :selection '(0))))
+      (clautolisp.autolisp-host:host-command
+       host (list "._clal-dyninsert" "FG" "((\"F\" . 0))" "10" "10"))
+      (is (null (cadgui-dynamic-discrete-grips)))        ; nothing picked -> no grips
+      (let* ((clicks (list (cadgui-point-line 11 10)))
+             (*cadgui-input-hook* (lambda () (pop clicks))))
+        (host-entsel host nil))
+      (let ((grips (cadgui-dynamic-discrete-grips)))
+        (is (= 1 (length grips)))
+        (destructuring-bind (name type current choices x y) (first grips)
+          (declare (ignore x y))
+          (is (equal "F" name))
+          (is (eq :flip type))
+          (is (eql 0 current))
+          (is (equal '(0 1) choices))))))))
+
 (test cadgui-grip-points-reports-a-selected-circles-grips
   (progn
   ;; A picked CIRCLE shows a :MOVE centre grip and four :RADIUS quadrant grips.

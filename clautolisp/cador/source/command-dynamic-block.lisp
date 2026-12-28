@@ -824,12 +824,55 @@ reference."
       (let ((d (+ (expt (- (second g) px) 2) (expt (- (third g) py) 2))))
         (when (or (null bestd) (< d bestd)) (setf best g bestd d))))))
 
+(defun %lookup-governed-parameter-names (parameters property-values)
+  "The names of parameters driven by a :lookup table in PARAMETERS, given PROPERTY-VALUES (so
+each lookup's selected row is known). Such a parameter is omitted from an explicit
+property-value list so the lookup can set it (%apply-lookup-tables skips a target already
+supplied)."
+  (let ((names '()))
+    (dolist (p parameters names)
+      (when (eq (getf p :type) :lookup)
+        (let* ((val (%dynamic-lookup-value p property-values))
+               (row (and val (assoc val (getf p :table)
+                                    :test (lambda (a b)
+                                            (if (and (stringp a) (stringp b))
+                                                (string-equal a b) (eql a b)))))))
+          (dolist (entry (rest row))
+            (pushnew (car entry) names :test #'string-equal)))))))
+
+(defun %reinstantiate-reference-with (host entity param-name new-value)
+  "Re-instantiate the dynamic-block reference ENTITY with PARAM-NAME set to NEW-VALUE (every
+other parameter keeping its current value) and swap ENTITY's block (group 2) to the new *U
+representation. Returns the new representation name, or NIL when ENTITY is not a dynamic
+reference. The shared commit step behind both the parameter-grip drag and the discrete-state
+set. A parameter driven by a lookup table (for the lookup's current/new row) is NOT passed
+explicitly -- unless it is itself the changed parameter -- so the lookup drives it."
+  (multiple-value-bind (parent parameters block base)
+      (%dynamic-reference-descriptor host entity)
+    (declare (ignore block base))
+    (when (and parent parameters)
+      (let* ((current (loop for p in parameters
+                            collect (cons (getf p :name)
+                                          (if (string-equal (getf p :name) param-name)
+                                              new-value
+                                              (or (getf p :value) (getf p :base))))))
+             (governed (%lookup-governed-parameter-names parameters current))
+             (property-values
+               (remove-if (lambda (cell)
+                            (and (member (car cell) governed :test #'string-equal)
+                                 (not (string-equal (car cell) param-name))))
+                          current))
+             (rep (%instantiate-dynamic-block host parent property-values)))
+        (when rep
+          (%entity-set-group entity 2 rep)
+          (%note-entity-modified entity)
+          rep)))))
+
 (defun %drag-dynamic-grip (host entity pick dest)
   "Set the parameter whose grip is nearest PICK to the value DEST implies for it (see
-%dynamic-grip-new-value -- a point parameter takes the destination in insert coordinates, a
-linear parameter the drag projected onto its direction), then re-instantiate the reference's
-dynamic parent and swap ENTITY's block to the new *U representation. Returns the new
-representation name, or NIL when there is no grip to drag."
+%dynamic-grip-new-value), then re-instantiate the reference and swap ENTITY's block to the
+new *U representation. Returns the new representation name, or NIL when there is no grip to
+drag."
   (multiple-value-bind (parent parameters block base)
       (%dynamic-reference-descriptor host entity)
     (declare (ignore block))
@@ -840,18 +883,8 @@ representation name, or NIL when there is no grip to drag."
           (let* ((dp (%3d dest)) (dx (%num (first dp))) (dy (%num (second dp)))
                  (dragged (find (first grip) parameters
                                 :key (lambda (p) (getf p :name)) :test #'string-equal))
-                 (new-value (%dynamic-grip-new-value dragged base dx dy))
-                 (property-values
-                   (loop for p in parameters
-                         collect (cons (getf p :name)
-                                       (if (string-equal (getf p :name) (first grip))
-                                           new-value
-                                           (or (getf p :value) (getf p :base))))))
-                 (rep (%instantiate-dynamic-block host parent property-values)))
-            (when rep
-              (%entity-set-group entity 2 rep)
-              (%note-entity-modified entity)
-              rep)))))))
+                 (new-value (%dynamic-grip-new-value dragged base dx dy)))
+            (%reinstantiate-reference-with host entity (first grip) new-value)))))))
 
 (defun %cmd-dyngrip (host tokens)
   "CLAL-DYNGRIP <reference> <destination>: drag the dynamic-block parameter grip nearest
@@ -874,3 +907,124 @@ draggable parameter grip, is a no-op. Returns the unconsumed tokens."
     tokens))
 
 (define-cador-command "CLAL-DYNGRIP" '%cmd-dyngrip)
+
+;;;; Discrete-state grips (deferred-cadgui-dynamic-blocks-residual-cases). Flip, visibility
+;;;; and lookup parameters are not dragged to a point: they pick a value from a fixed set (a
+;;;; flip toggles 0/1, a visibility parameter selects one of its :states, a lookup parameter
+;;;; selects one of its :table keys -- which in turn drives other parameters). The read side
+;;;; cador-dynamic-discrete-grips lists them with their current value, their choices and a
+;;;; grip position, so the GUI can draw a flip arrow or a state dropdown; the write side is the
+;;;; CLAL-DYNSTATE command, which sets a named discrete parameter's value and re-instantiates
+;;;; (%reinstantiate-reference-with, shared with the parameter-grip drag). The GUI read side
+;;;; is cadgui-dynamic-discrete-grips.
+
+(defun %discrete-parameter-p (parameter)
+  "True when PARAMETER is a discrete-state parameter -- :flip, :visibility or :lookup."
+  (member (getf parameter :type) '(:flip :visibility :lookup)))
+
+(defun %discrete-parameter-choices (parameter)
+  "The list of values a discrete PARAMETER can take: a :flip parameter its two states (its
+:base and the other of 0/1), a :visibility parameter its :states, a :lookup parameter its
+:table keys. NIL when PARAMETER is not discrete."
+  (case (getf parameter :type)
+    (:flip (let ((base (or (getf parameter :base) 0)))
+             (list base (if (eql base 0) 1 0))))
+    (:visibility (copy-list (getf parameter :states)))
+    (:lookup (mapcar #'first (getf parameter :table)))
+    (t nil)))
+
+(defun %discrete-parameter-current-value (parameter)
+  "The current value of a discrete PARAMETER (what a grip would show as selected)."
+  (case (getf parameter :type)
+    (:flip (or (getf parameter :value) (getf parameter :base) 0))
+    (:visibility (%dynamic-visibility-state parameter nil))
+    (:lookup (or (getf parameter :value) (first (%discrete-parameter-choices parameter))))
+    (t nil)))
+
+(defun %discrete-parameter-grip-offset (parameter)
+  "The block-coordinate grip offset (DX DY) of a discrete PARAMETER from the insert base: a
+:flip parameter's :axis-point (the reflection-line point, default (0 0)); a :visibility or
+:lookup parameter's :grip-base (default (0 0))."
+  (let ((p (case (getf parameter :type)
+             (:flip (or (getf parameter :axis-point) '(0.0d0 0.0d0)))
+             ((:visibility :lookup) (or (getf parameter :grip-base) '(0.0d0 0.0d0)))
+             (t nil))))
+    (when p (list (%num (first p)) (%num (second p))))))
+
+(defun cador-dynamic-discrete-grips (host entity)
+  "The discrete-state grips of the dynamic-block reference ENTITY as
+(PARAM-NAME TYPE CURRENT-VALUE CHOICES X Y): one per flip / visibility / lookup parameter,
+with its current value, the list of values it may take, and the grip position in world
+coordinates. The GUI draws a flip arrow or a state dropdown from these; CLAL-DYNSTATE is the
+write side. NIL when ENTITY is not a dynamic-block reference."
+  (multiple-value-bind (parent parameters block base)
+      (%dynamic-reference-descriptor host entity)
+    (declare (ignore parent block))
+    (when parameters
+      (loop for p in parameters
+            when (%discrete-parameter-p p)
+              collect (let ((off (%discrete-parameter-grip-offset p)))
+                        (list (getf p :name)
+                              (getf p :type)
+                              (%discrete-parameter-current-value p)
+                              (%discrete-parameter-choices p)
+                              (+ (first base) (first off))
+                              (+ (second base) (second off))))))))
+
+(defun %coerce-discrete-value (parameter raw)
+  "RAW (a command token string) interpreted as a value of the discrete PARAMETER: a number
+for :flip, the string itself for :visibility / :lookup. NIL when PARAMETER is not discrete."
+  (case (getf parameter :type)
+    (:flip (let ((n (%command-token-number raw))) (and n (%num n))))
+    ((:visibility :lookup) raw)
+    (t nil)))
+
+(defun %set-dynamic-parameter (host entity param-name value)
+  "Set the discrete parameter PARAM-NAME of the dynamic-block reference ENTITY to VALUE and
+re-instantiate the reference. VALUE must be one of the parameter's choices (string-equal for
+a visibility/lookup state, eql for a flip value). Returns the new representation name, or NIL
+when PARAM-NAME is not a discrete parameter of ENTITY or VALUE is not one of its choices."
+  (multiple-value-bind (parent parameters block base)
+      (%dynamic-reference-descriptor host entity)
+    (declare (ignore parent block base))
+    (when parameters
+      (let ((param (find param-name parameters
+                         :key (lambda (p) (getf p :name)) :test #'string-equal)))
+        (when (and param (%discrete-parameter-p param))
+          (let ((choices (%discrete-parameter-choices param)))
+            (when (member value choices
+                          :test (if (eq (getf param :type) :flip) #'eql #'equal))
+              (%reinstantiate-reference-with host entity param-name value))))))))
+
+(defun %cmd-dynstate (host tokens)
+  "CLAL-DYNSTATE <reference> <parameter> <value>: set the discrete-state parameter <parameter>
+of <reference> to <value> (a flip 0/1, a visibility state, or a lookup key) and re-instantiate
+the reference, swapping its block to the new *U representation. A clautolisp extension -- the
+discrete-grip edit the GUI drives from a flip arrow or a state dropdown. A non-dynamic
+reference, an unknown or non-discrete parameter, or a value outside the parameter's choices is
+a no-op. Returns the unconsumed tokens."
+  (multiple-value-bind (entity pick)
+      (if (%entsel-token-p (first tokens))
+          (%entsel-entity host (first tokens))
+          (let ((p (%command-token-point (first tokens))))
+            (values (and p (%pick-entity host p)) p)))
+    (declare (ignore pick))
+    (when entity
+      (pop tokens)
+      (let ((param-name (first tokens)))
+        (when (and (stringp param-name) (plusp (length param-name)))
+          (pop tokens)
+          (let ((raw (first tokens)))
+            (when raw
+              (pop tokens)
+              (multiple-value-bind (parent parameters) (%dynamic-reference-descriptor host entity)
+                (declare (ignore parent))
+                (let ((param (and parameters
+                                  (find param-name parameters
+                                        :key (lambda (p) (getf p :name)) :test #'string-equal))))
+                  (when param
+                    (%set-dynamic-parameter host entity param-name
+                                            (%coerce-discrete-value param raw)))))))))))
+  tokens)
+
+(define-cador-command "CLAL-DYNSTATE" '%cmd-dynstate)

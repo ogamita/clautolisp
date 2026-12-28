@@ -548,3 +548,143 @@
           (is (< (abs (- (second p1) 3.0d0)) 1d-6))
           (is (< (abs (- (first p2) 1.0d0)) 1d-6))
           (is (< (abs (- (second p2) 3.0d0)) 1d-6)))))))
+
+(defun %dynblock-rep-line-count (mock rep)
+  "How many LINE members the *U representation block REP has."
+  (count :line (clautolisp.cador::%block-member-entities mock rep)
+         :key #'clautolisp.cador::entity-handle-kind))
+
+(test a-flip-discrete-grip-toggles-and-re-instantiates-the-reference
+  ;; deferred-cadgui-dynamic-blocks-residual-cases (discrete-state grips, flip): a flip
+  ;; parameter's discrete grip reports choices (0 1); setting it to 1 (CLAL-DYNSTATE) mirrors
+  ;; the selected member about the reflection line and re-instantiates.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "FP"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "FP"
+     :parameters (list (list :name "F" :type :flip :base 0 :value 0
+                             :axis-point '(0.0d0 0.0d0) :axis-direction '(0.0d0 1.0d0)))
+     :actions (list (list :type :flip :parameter "F" :selection '(0))))
+    (clautolisp.autolisp-host:host-command
+     mock (list "._clal-dyninsert" "FP" "((\"F\" . 0))" "10" "10"))
+    (let* ((ins (host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ins))))
+      ;; the discrete grip: name F, type :flip, current 0, choices (0 1), at axis-point world
+      (let ((grips (clautolisp.cador::cador-dynamic-discrete-grips mock entity)))
+        (is (= 1 (length grips)))
+        (destructuring-bind (name type current choices x y) (first grips)
+          (is (equal "F" name))
+          (is (eq :flip type))
+          (is (eql 0 current))
+          (is (equal '(0 1) choices))
+          (is (< (abs (- x 10.0d0)) 1d-6))
+          (is (< (abs (- y 10.0d0)) 1d-6))))
+      ;; set F=1: the member mirrors about the y-axis through the origin -> (0,0)->(-1,0)
+      (let ((newrep (clautolisp.cador::%set-dynamic-parameter mock entity "F" 1)))
+        (is (stringp newrep))
+        (let* ((line (%dynblock-rep-line mock newrep))
+               (p1 (and line (clautolisp.cador::%entity-group-value line 10)))
+               (p2 (and line (clautolisp.cador::%entity-group-value line 11))))
+          (is (not (null line)))
+          (is (< (abs (- (first p1) 0.0d0)) 1d-6))
+          (is (< (abs (- (first p2) -1.0d0)) 1d-6))
+          (is (< (abs (- (second p2) 0.0d0)) 1d-6)))))))
+
+(test a-visibility-discrete-grip-switches-state-and-re-instantiates
+  ;; discrete-state grips, visibility: a visibility parameter's grip reports its :states;
+  ;; switching to a state that hides a member (CLAL-DYNSTATE) drops it from the representation.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "VB"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "0,1" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "VB"
+     :parameters (list (list :name "V" :type :visibility
+                             :states '("all" "just-a") :value "all"
+                             :grip-base '(0.0d0 0.0d0)))
+     :actions (list (list :type :visibility :parameter "V"
+                          :hidden '(("just-a" . (1))))))
+    (clautolisp.autolisp-host:host-command
+     mock (list "._clal-dyninsert" "VB" "((\"V\" . \"all\"))" "5" "5"))
+    (let* ((ins (host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ins)))
+           (rep0 (clautolisp.cador::%entity-group-value entity 2)))
+      (is (= 2 (%dynblock-rep-line-count mock rep0)))     ; "all" -> both lines
+      (let ((grips (clautolisp.cador::cador-dynamic-discrete-grips mock entity)))
+        (is (= 1 (length grips)))
+        (destructuring-bind (name type current choices x y) (first grips)
+          (declare (ignore x y))
+          (is (equal "V" name))
+          (is (eq :visibility type))
+          (is (equal "all" current))
+          (is (equal '("all" "just-a") choices))))
+      ;; switch to "just-a": member index 1 (the second line) is hidden -> one line left
+      (let ((newrep (clautolisp.cador::%set-dynamic-parameter mock entity "V" "just-a")))
+        (is (stringp newrep))
+        (is (= 1 (%dynblock-rep-line-count mock newrep)))))))
+
+(test a-lookup-discrete-grip-drives-another-parameter-and-re-instantiates
+  ;; discrete-state grips, lookup: a lookup parameter's grip reports its :table keys; picking
+  ;; a key (CLAL-DYNSTATE) drives the OTHER parameters from that row and re-instantiates.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "LK"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "LK"
+     :parameters (list (list :name "D" :type :linear :base 0.0d0 :value 0.0d0
+                             :direction '(1.0d0 0.0d0))
+                       (list :name "L" :type :lookup :value "small"
+                             :grip-base '(0.0d0 0.0d0)
+                             :table '(("small" ("D" . 0.0)) ("big" ("D" . 5.0)))))
+     :actions (list (list :type :move :parameter "D" :selection '(0))))
+    (clautolisp.autolisp-host:host-command
+     mock (list "._clal-dyninsert" "LK" "((\"L\" . \"small\"))" "0" "0"))
+    (let* ((ins (host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ins))))
+      ;; the lookup is a discrete grip; the linear D is a continuous (drag) grip, not discrete
+      (let ((grips (clautolisp.cador::cador-dynamic-discrete-grips mock entity)))
+        (is (= 1 (length grips)))
+        (destructuring-bind (name type current choices x y) (first grips)
+          (declare (ignore x y))
+          (is (equal "L" name))
+          (is (eq :lookup type))
+          (is (equal "small" current))
+          (is (equal '("small" "big") choices))))
+      ;; pick "big": the row sets D=5, so the member moves by (5,0) -> line (5,0)->(6,0)
+      (let ((newrep (clautolisp.cador::%set-dynamic-parameter mock entity "L" "big")))
+        (is (stringp newrep))
+        (let* ((line (%dynblock-rep-line mock newrep))
+               (p1 (and line (clautolisp.cador::%entity-group-value line 10)))
+               (p2 (and line (clautolisp.cador::%entity-group-value line 11))))
+          (is (not (null line)))
+          (is (< (abs (- (first p1) 5.0d0)) 1d-6))
+          (is (< (abs (- (first p2) 6.0d0)) 1d-6)))))))
+
+(test clal-dynstate-rejects-an-unknown-value-and-a-continuous-parameter
+  ;; CLAL-DYNSTATE / %set-dynamic-parameter only acts on a discrete parameter and only for a
+  ;; value among its choices; anything else is a no-op (NIL).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "FP2"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "FP2"
+     :parameters (list (list :name "F" :type :flip :base 0 :value 0
+                             :axis-point '(0.0d0 0.0d0) :axis-direction '(0.0d0 1.0d0))
+                       (list :name "P" :type :point :base '(0.0d0 0.0d0) :value '(0.0d0 0.0d0)))
+     :actions (list (list :type :flip :parameter "F" :selection '(0))))
+    (clautolisp.autolisp-host:host-command
+     mock (list "._clal-dyninsert" "FP2" "((\"F\" . 0))" "0" "0"))
+    (let* ((ins (host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ins))))
+      (is (null (clautolisp.cador::%set-dynamic-parameter mock entity "F" 7)))    ; not a choice
+      (is (null (clautolisp.cador::%set-dynamic-parameter mock entity "P" 1)))    ; not discrete
+      (is (null (clautolisp.cador::%set-dynamic-parameter mock entity "Z" 1)))))) ; unknown

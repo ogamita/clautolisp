@@ -116,6 +116,16 @@ side is the CLAL-DYNGRIP command, which the shell drives as
          (entity (clautolisp.cador:cador-last-pick host)))
     (when entity (clautolisp.cador:cador-dynamic-parameter-grips host entity))))
 
+(defun cadgui-dynamic-discrete-grips ()
+  "The discrete-state grips of the current GUI selection, as a list of
+(PARAM-NAME TYPE CURRENT-VALUE CHOICES X Y) -- one per flip / visibility / lookup parameter of
+a dynamic-block reference -- for the shell to draw a flip arrow or a state dropdown, or NIL.
+The matching write side is the CLAL-DYNSTATE command, which the shell drives as
+(command \"CLAL-DYNSTATE\" (entsel) \"<param>\" \"<value>\") to pick a state."
+  (let* ((host (cadgui-session-host (cadgui-session-or-start)))
+         (entity (clautolisp.cador:cador-last-pick host)))
+    (when entity (clautolisp.cador:cador-dynamic-discrete-grips host entity))))
+
 ;;; --- draw preview / rubber-band (cadgui-interactive-ux-pass1 B1) -------
 ;;; While a draw command reads its next point (a getpoint is blocked on the
 ;;; canvas), the command publishes the PENDING element to the AutoLISP global

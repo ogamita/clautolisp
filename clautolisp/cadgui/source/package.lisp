@@ -30,6 +30,7 @@
    #:cadgui-selection-geometry
    #:cadgui-grip-points
    #:cadgui-dynamic-grip-points
+   #:cadgui-dynamic-discrete-grips
    #:cadgui-preview
    #:cadgui-hover-infer
    #:cadgui-doc-hover-infer

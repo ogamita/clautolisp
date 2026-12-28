@@ -42,12 +42,24 @@ were deferred there and are gathered here so the parent could close.
   parameter-grip-re-instantiates-the-reference-on-drag and
   clal-dyngrip-on-a-non-dynamic-reference-is-a-no-op (cador), and
   cadgui-dynamic-grip-points-reports-a-selected-dynamic-reference-grip (cadgui).
-  STILL DEFERRED: the DISCRETE-STATE grips -- FLIP, VISIBILITY and LOOKUP. These are not a
-  drag to a point but a click that cycles a value (flip toggles 0/1; visibility and lookup
-  pick from a named set of states/keys), so they need a different command shape (a cycle /
-  pick, not CLAL-DYNGRIP's (entsel)+(getpoint)) and a GUI affordance (a flip arrow, a
-  state dropdown). The transform side already exists (%dynamic-flipped-p,
-  %dynamic-visibility-state, the lookup table), so only the grip interaction is missing.
+  DONE for the DISCRETE-STATE grips too -- FLIP, VISIBILITY and LOOKUP (clautolisp 2.7.25).
+  These pick a value from a fixed set rather than drag to a point: the read side
+  cador-dynamic-discrete-grips lists each as (name type current-value choices x y) -- flip
+  choices (0 1) at :axis-point, visibility choices :states at :grip-base, lookup choices the
+  :table keys at :grip-base -- so the GUI can draw a flip arrow or a state dropdown; the write
+  side is the CLAL-DYNSTATE command (%set-dynamic-parameter), which sets a named discrete
+  parameter to one of its choices and re-instantiates via the shared
+  %reinstantiate-reference-with (a flip mirrors, a visibility state shows/hides members, a
+  lookup key drives the other parameters -- the lookup-governed parameters are left out of the
+  explicit property-values so the table sets them, %lookup-governed-parameter-names). GUI read
+  side cadgui-dynamic-discrete-grips. Tests: a-flip-discrete-grip-toggles-and-re-instantiates-
+  the-reference, a-visibility-discrete-grip-switches-state-and-re-instantiates,
+  a-lookup-discrete-grip-drives-another-parameter-and-re-instantiates,
+  clal-dynstate-rejects-an-unknown-value-and-a-continuous-parameter (cador), and
+  cadgui-dynamic-discrete-grips-reports-a-selected-dynamic-references-flip-grip (cadgui).
+  So EVERY dynamic-block parameter kind now has a working grip. What is NOT done is the GUI
+  CHROME itself (drawing the handles/arrows/dropdowns on the canvas and routing clicks to
+  these commands) -- that is live-GUI work, tracked with the Qt6 shell, not here.
 
 - *Persistence.* DONE for clautolisp's own round-trip (clautolisp 2.7.21): the
   descriptor is flushed into the block's BLOCK_RECORD extension dictionary as an

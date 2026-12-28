@@ -5141,9 +5141,20 @@ destination; a linear parameter the destination projected onto its
 direction; a rotation parameter the angle to the destination; a polar
 parameter the destination's distance and angle) and re-instantiates the
 reference, so its moved geometry follows. A non-dynamic reference, or one
-with no draggable parameter grip, is a no-op. The discrete-state grips
-(flip, visibility, lookup -- which cycle a value rather than drag to a
-point), and the graphical authoring surface, are not yet implemented.
+with no draggable parameter grip, is a no-op.
+
+The /discrete-state/ parameters -- flip, visibility and lookup -- do not
+drag to a point but pick a value from a fixed set. The command
+~CLAL-DYNSTATE~ sets one of them --
+~(command "CLAL-DYNSTATE" (entsel) "<parameter>" "<value>")~ -- where a
+flip value is ~0~ or ~1~ (which mirrors its members), a visibility value is
+one of the parameter's states (which shows or hides members), and a lookup
+value is one of the table's keys (which drives the other parameters from
+that row). A value outside the parameter's choices, a non-discrete or
+unknown parameter, or a non-dynamic reference is a no-op. The GUI reads a
+reference's discrete grips (each parameter's current value, its choices and
+the grip position) to draw a flip arrow or a state dropdown. The graphical
+authoring surface is not yet implemented.
 
 The full normative entries for these functions live in
 ~autolisp-spec~ §16 *clautolisp Extensions*; this section is a
