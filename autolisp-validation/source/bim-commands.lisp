@@ -178,5 +178,10 @@
        (when short
          (funcall issue "ALV-CMD-153" short
                   "Select at least two connected planar reference solids before selecting details" :warning))))
+    ((and (equal name "BIMQUICKBUILDING")
+          (equal "success" (getf facts :quickbuilding-result))
+          (equal "generated" (getf facts :building-query)))
+     (setf (effect-state-facts state)
+           (list :building-created t :document-handles (getf facts :document-handles))))
     ;; End of BIM checks.
     ))

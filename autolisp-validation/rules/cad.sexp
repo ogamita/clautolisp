@@ -7580,14 +7580,14 @@
     (:id "ALV-CMD-154-NEG" :kind :negative :status :scenario :fixture "Select approved search space and reject excluded suggestions; accept only authorized locations" :expect :no-finding)
     (:id "ALV-CMD-154-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-155" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-155" :revision 2 :category :cmd :volume :cad
    :title "Generated building assumed placed in original active document"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :file-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Generated building assumed placed in original active document" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMQUICKBUILDING")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMQUICKBUILDING" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-155-POS" :kind :positive :status :scenario :fixture "Successful BIMQUICKBUILDING creates separate drawing; consumer queries original document for generated walls" :expect :finding)
     (:id "ALV-CMD-155-NEG" :kind :negative :status :scenario :fixture "Resolve actual new document and perform intended query there" :expect :no-finding)

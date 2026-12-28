@@ -190,6 +190,8 @@
                     :reducer-use ("forbidden" "allowed")
                     :connector-count ("fixed" "flexible")
                     :inversion-mode ("entire" "manual")
+                    :quickbuilding-result ("success" "cancelled")
+                    :building-query ("generated" "original")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
