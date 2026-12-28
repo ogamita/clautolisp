@@ -541,3 +541,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-400 Check point cloud geolocation against required alignment operations.
 - [x] ALV-CMD-401 Compare formatted terrain labels with exact survey values.
 - [x] ALV-CMD-402 Check corridor template contents before dependent corridor generation.
+- [x] ALV-CMD-403 Check map resolution increases against independent survey accuracy evidence.

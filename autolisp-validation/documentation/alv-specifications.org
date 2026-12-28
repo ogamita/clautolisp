@@ -1864,6 +1864,10 @@ ALV-CMD-401 checks BricsCAD V25 ADDSURFACELABELS under --advanced. Provide :terr
 
 ALV-CMD-402 checks BricsCAD V25 CORRIDORTEMPLATE under --advanced. Specify :template-dependencies as required (kind ID) pairs and :template-elements as the complete set present before use, including later additions. Kinds are "point", "link", "shape" or "target". An empty set confirms creation alone. Omit an unknown inventory.
 
+** Check map resolution increases against independent survey accuracy evidence
+
+ALV-CMD-403 checks BricsCAD V25 GEOMAPIMAGERESOLUTION under --advanced. Specify :image-resolution before the change, :image-position-use "survey" or "display", and :position-control "unverified" or "verified" for independent validation against the required tolerance. ALV compares Coarse, Optimal, Fine and VeryFine in order. Missing evidence is inconclusive.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

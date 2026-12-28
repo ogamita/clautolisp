@@ -223,5 +223,16 @@
              (funcall issue "ALV-CMD-355" (first inputs)
                       (format nil "Automatic trimming includes ~{~A~^, ~} outside the allowed set. Select authorized entities explicitly" outside)
                       :warning))))))
+    ((and (eq target :bricscad-v25) (equal name "GEOMAPIMAGERESOLUTION")
+          (equal "survey" (getf facts :image-position-use))
+          (equal "unverified" (getf facts :position-control)))
+     (let* ((levels '(("COARSE" "_COARSE") ("OPTIMAL" "_OPTIMAL") ("FINE" "_FINE") ("VERYFINE" "_VERYFINE")))
+            (choice (reference-choice analysis name (second args) levels))
+            (old (position (getf facts :image-resolution) levels :key #'first :test #'equalp))
+            (new (position choice levels :key #'first :test #'equal)))
+       (when (and old new (< old new))
+         (funcall issue "ALV-CMD-403" (second args)
+                  "Higher image resolution does not establish survey accuracy. Verify positions against independent control points"
+                  :warning))))
     ;; End of geographic checks.
     ))

@@ -12559,14 +12559,14 @@
     (:id "ALV-CMD-402-NEG" :kind :negative :status :scenario :fixture "Add and verify necessary template elements before corridor generation" :expect :no-finding)
     (:id "ALV-CMD-402-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-403" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-403" :revision 2 :category :cmd :volume :cad
    :title "Imagery resolution increase treated as proof of survey positional accuracy"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Imagery resolution increase treated as proof of survey positional accuracy" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOMAPIMAGERESOLUTION")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOMAPIMAGERESOLUTION" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-403-POS" :kind :positive :status :scenario :fixture "Verified visual resolution change without certified geospatial accuracy and consumer asserts tolerance met" :expect :finding)
     (:id "ALV-CMD-403-NEG" :kind :negative :status :scenario :fixture "Validate position using independent control data" :expect :no-finding)

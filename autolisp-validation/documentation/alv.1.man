@@ -919,6 +919,8 @@ ALV-CMD-400 checks BricsCAD V25 POINTCLOUDGEOGRAPHICLOCATION under --advanced. S
 ALV-CMD-401 checks BricsCAD V25 ADDSURFACELABELS under --advanced. Provide :terrain-labels rows (label-ID underlying-value displayed-value) for the selected slope or spot elevation labels in the same scaled integer units. List in :exact-label-reads only labels read as exact terrain values. A difference requires querying the source surface.
 .PP
 ALV-CMD-402 checks BricsCAD V25 CORRIDORTEMPLATE under --advanced. Specify :template-dependencies as required (kind ID) pairs and :template-elements as the complete set present before use, including later additions. Kinds are "point", "link", "shape" or "target". An empty set confirms creation alone. Omit an unknown inventory.
+.PP
+ALV-CMD-403 checks BricsCAD V25 GEOMAPIMAGERESOLUTION under --advanced. Specify :image-resolution before the change, :image-position-use "survey" or "display", and :position-control "unverified" or "verified" for independent validation against the required tolerance. ALV compares Coarse, Optimal, Fine and VeryFine in order. Missing evidence is inconclusive.
 .SH EXIT STATUS
 .TP
 .B 0
