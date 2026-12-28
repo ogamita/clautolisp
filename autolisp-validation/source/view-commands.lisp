@@ -396,5 +396,15 @@
      (funcall issue "ALV-CMD-259" (first args)
               "VIEWHORIZONTAL zeroes the viewpoint Z in the tilted UCS. Use the world frame or verify the transformed direction"
               :warning))
+    ((and (equal name "VIEWPROJ") (edge-input-p (second args)) (name-of (second args))
+          (protocol-point-p (third args)))
+     (let ((parent (assoc (name-of (second args)) (getf facts :parent-views) :test #'string-equal))
+           (scale (getf facts :projection-scale)) (display (getf facts :projection-display)))
+       (when (and parent
+                  (or (and scale (/= (* (second parent) (second scale)) (* (third parent) (first scale))))
+                      (and display (not (string-equal display (fourth parent))))))
+         (funcall issue "ALV-CMD-260" (second args)
+                  "VIEWPROJ inherits the parent scale and display. Choose a matching parent or verify an explicit override"
+                  :warning))))
     ;; End of view checks.
     ))

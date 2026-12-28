@@ -1292,6 +1292,10 @@ ALV-CMD-258 checks native WEBLIGHT under --advanced. Specify :light-distribution
 
 ALV-CMD-259 checks BricsCAD V25 VIEWHORIZONTAL under --advanced. Specify :ucs-axes "rotated" and :ucs-normal "tilted" when the UCS Z axis is not parallel to world Z. A :horizontal-frame "world" requirement cannot be guaranteed in that UCS. A rotation about world Z alone preserves the horizontal plane.
 
+** Compare inherited projected view settings with drawing requirements
+
+ALV-CMD-260 checks native VIEWPROJ under --advanced. Supply :parent-views (("base" 1 2 "visible")) for the selected binding, scale numerator and denominator, and display style. Set :projection-scale (1 4) and/or :projection-display "hidden" for required inherited settings. Equivalent ratios compare equal. Omit overridden requirements.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
