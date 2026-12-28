@@ -1122,6 +1122,10 @@ ALV-CMD-209 checks BricsCAD V25 SMFLIP under --advanced. Identify the flanges mo
 
 ALV-CMD-210 checks BricsCAD V25 SMLOFT under --advanced. Use :profile-vertices to provide both complete polylines in one integer 3D coordinate frame. A single plane containing both curves violates the loft contract. Each curve must have at least one nonzero segment before issuing this finding.
 
+** Check missing sheet metal features and generated constraints
+
+ALV-CMD-211 checks BricsCAD V25 SMPARAMETRIZE under --advanced. Pair :solid-features with :part-constraints (("body" ("width") ("offset"))) listing required and actual IDs for each part. Set :parametrization-use "complete" when relying on automatic completion or "inspect" for a checked result. Missing features alone cannot establish missing constraints.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

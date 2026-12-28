@@ -68,6 +68,11 @@
     (when (and (edge-pair-p picks) (every #'name-of picks) (distinct-picks-p picks))
       picks)))
 
+(defun missing-part-ids (item facts key)
+  (when (and (name-of item) (edge-input-p item))
+    (let ((row (assoc (name-of item) (getf facts key) :test #'string-equal)))
+      (set-difference (second row) (third row) :test #'equal))))
+
 (defun check-sheet-metal-command (analysis name args values facts state issue)
   (declare (ignorable analysis values state))
   (check-removed-sheet-features name (rest args) facts issue)
@@ -202,5 +207,14 @@
          (funcall issue "ALV-CMD-210" (second picks)
                   "SMLOFT requires noncoplanar curves. Select a profile outside the common plane"
                   :warning))))
+    ((and (equal name "SMPARAMETRIZE") (equal "complete" (getf facts :parametrization-use)))
+     (dolist (item (or (named-selection (rest args)) (list (second args))))
+       (let ((features (missing-part-ids item facts :solid-features))
+             (constraints (missing-part-ids item facts :part-constraints)))
+         (when (and features constraints)
+           (funcall issue "ALV-CMD-211" item
+                    (format nil "Feature ~A is absent and SMPARAMETRIZE left constraint ~A missing. Verify the generated constraint set"
+                            (first features) (first constraints))
+                    :warning)))))
     ;; End of sheet metal checks.
     ))
