@@ -243,7 +243,7 @@ endpoint or Top radius. BricsCAD measures the first radius to a corner, AutoCAD 
 (defun %why-no-solid (why)
   (ecase why
     (:flat "the height is 0 along the normal of the outline")
-    (:taper "the outline cannot get smaller by this angle, or clautolisp cannot do it with these corners or with a spline")
+    (:taper "the outline cannot get smaller or larger by this angle, or clautolisp cannot do it with these corners")
     (:ellipse "clautolisp does not do this with a part of an ellipse")
     (:plane "the axis is not in the plane of the outline")
     (:crossed "the outline is on both sides of the axis")))
@@ -314,6 +314,21 @@ entities go away unless DELOBJ is 0 or KEEP. The value is whether there is somet
             (%erase-entity-and-run host entity))
           (dolist (data made) (%host-add-entity host data 'command)))))))
 
+;;; Measured 2026-12-28 (probe-extrude-which-way): BricsCAD goes along the normal of the curve. On AutoCAD a curve in a plane parallel to that
+;;; of the UCS goes up from it, also when it was drawn upside down; a region goes along its own normal.
+(defun %way-of-height (host entity normal height)
+  "By what EXTRUDE moves ENTITY, in a plane with NORMAL, for a HEIGHT."
+  (let ((way (%v* height normal)))
+    (if (%region-p entity)
+        way
+        (destructuring-bind (x y) (rest (%ucs-frame host))
+          (let ((up (%vunit (%cross-product x y))))
+            (cond ((< (- 1d-9 1) (%dot-product normal up)) way)
+                  (t (unless (or (zerop height) (%input-ended-early-p))
+                       (clautolisp.autolisp-runtime:report-vendor-divergence
+                        "solid" "COMMAND" "EXTRUDE by a height of a curve drawn upside down" "up from the current plane" "along the normal of the curve"))
+                     (if (%command-bricscad-p) way (%v* height up)))))))))
+
 (defun %cmd-extrude (host tokens)
   "EXTRUDE: outlines and open curves, after MOde; then the height or RETURN for that of the last time, or Direction and two points, or
 Path, after Taper angle and its value."
@@ -334,9 +349,11 @@ Path, after Taper angle and its value."
               (unless (zerop size) (%keep-size host :height "EXTRUDE" size)))
             (%make-solids host "EXTRUDE" profiles
                           (lambda (entity face)
-                            (declare (ignore entity))
-                            (%extruded-faces face (or way (%v* height (rface-normal face))) taper))
-                          (lambda (profile) (funcall '%extruded-surface host profile way height taper))))))))
+                            (%extruded-faces face (or way (%way-of-height host entity (rface-normal face) height)) taper))
+                          (lambda (profile)
+                            (funcall '%extruded-surface host profile
+                                     (or way (%way-of-height host (funcall '%surface-profile-entity profile) (funcall '%surface-profile-normal profile) height))
+                                     height taper))))))))
 
 (defvar *axis-is-picked* nil "Whether a point for the axis of REVOLVE picks an object: DMREVOLVE.")
 

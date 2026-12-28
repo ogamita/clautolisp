@@ -255,6 +255,7 @@ of SHEET; NIL when it does not cut it through."
 (defun %profile-farther (face by)
   "The profile of the surface that is BY farther to the front of FACE, one with the shape of a spline; NIL when there is none like that."
   (let ((axis (sface-axis face)) (curve (sface-profile face)))
+    (when (eq :ruled (sface-kind face)) (return-from %profile-farther nil))
     (if (eq :swept (sface-kind face))
         (and (every (lambda (point) (< (abs (%dot-product axis (%v- point (svref (scurve-points curve) 0)))) 1d-7)) (scurve-points curve))
              (%scurve-offset curve (- (* (sface-front face) by)) axis))
@@ -284,7 +285,7 @@ of SHEET; NIL when it does not cut it through."
                (when (and (%circular-p face) (< 1d-9 wider)) (setf (sface-major new) (%v* (/ wider radius) (sface-major face))) new)))
       (:round (let ((radius (+ (sface-radius face) by)))
                 (when (and (plusp (* radius (sface-radius face))) (< 1d-9 (abs radius))) (setf (sface-radius new) radius) new)))
-      ((:swept :turned) (let ((profile (%profile-farther face by))) (when profile (setf (sface-profile new) profile) new))))))
+      ((:swept :turned :ruled) (let ((profile (%profile-farther face by))) (when profile (setf (sface-profile new) profile) new))))))
 
 (defun %edge-farther (edge face by)
   "EDGE of FACE, BY farther to its front, or NIL."

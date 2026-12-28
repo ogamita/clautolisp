@@ -18,9 +18,10 @@ times the one away from the axis less SINE times AXIS; both are negative around 
 direction where the angle around AXIS begins. A loop that is one point, the top of a cone, has one line of no length.
 :SWEPT: PROFILE, a SPACE-CURVE, moved along AXIS, a unit vector that need not stand on it.
 :TURNED: PROFILE turned around AXIS, which goes through CENTRE; it lies in the plane of AXIS and MAJOR, on the side of MAJOR.
-Of both, FRONT is 1 when the normal to the outside is the first of the ways of %FACE-POINT times the second, -1 when it is against it, and
+:RULED: from each place on PROFILE a line goes to the same place on the curve OVER, whose places are the same numbers; AXIS is about the way
+of them. Of these three, FRONT is 1 when the normal to the outside is the first of the ways of %FACE-POINT times the second, -1 when it is against it, and
 SEEN keeps places on the profile."
-  kind centre axis major (ratio 1.0d0) (sine 0.0d0) (cosine 1.0d0) (ring 0.0d0) (radius 0.0d0) loops profile (front 1) seen)
+  kind centre axis major (ratio 1.0d0) (sine 0.0d0) (cosine 1.0d0) (ring 0.0d0) (radius 0.0d0) loops profile (front 1) seen over)
 
 (defconstant +half-turn+ (coerce pi 'double-float))
 
@@ -34,7 +35,7 @@ SEEN keeps places on the profile."
 
 (defun %face-outward (face)
   "1, or -1 when the normal to the outside goes to the axis."
-  (if (minusp (ecase (sface-kind face) (:plane 1) (:cone (sface-cosine face)) (:round (sface-radius face)) ((:swept :turned) (sface-front face)))) -1 1))
+  (if (minusp (ecase (sface-kind face) (:plane 1) (:cone (sface-cosine face)) (:round (sface-radius face)) ((:swept :turned :ruled) (sface-front face)))) -1 1))
 
 (defun %ring-face-p (face)
   "Whether both coordinates of FACE go around."
@@ -47,6 +48,63 @@ SEEN keeps places on the profile."
   (let ((scale (%profile-scale face)))
     (multiple-value-bind (point way) (%scurve-values (sface-profile face) (/ (if (%ring-profile-p face) (mod at +turn+) at) scale))
       (values point (%v* (/ scale) way)))))
+
+;;; A :RULED face: V is 0 on the profile and 1 on the other curve.
+
+(defun %ruled-values (face at)
+  "(values POINT WAY POINT WAY) of the two curves of a :RULED face at the place AT, an angle."
+  (let* ((scale (%profile-scale face)) (place (/ (if (%ring-profile-p face) (mod at +turn+) at) scale)))
+    (multiple-value-bind (a a-way) (%scurve-values (sface-profile face) place)
+      (multiple-value-bind (b b-way) (%scurve-values (sface-over face) place) (values a (%v* (/ scale) a-way) b (%v* (/ scale) b-way))))))
+
+(defun %ruled-place (face point)
+  "(values U V) of the place on a :RULED FACE, which may go on beyond its curves, that is nearest to POINT."
+  (let* ((curve (sface-profile face)) (scale (%profile-scale face)) (closed (%ring-profile-p face)) (high (if closed +turn+ +half-turn+)))
+    (flet ((on-line (a b) (let* ((way (%v- b a)) (square (%dot-product way way))) (if (< square 1d-24) 0.0d0 (/ (%dot-product way (%v- point a)) square)))))
+      (unless (sface-seen face)
+        (setf (sface-seen face)
+              (coerce (append (loop for i below (%scurve-count curve)
+                                    append (loop for part below 4
+                                                 collect (let* ((from (svref (scurve-places curve) i)) (at (* scale (+ from (* part 1/4 (- (svref (scurve-places curve) (1+ i)) from))))))
+                                                           (multiple-value-bind (a a-way b) (%ruled-values face at) (declare (ignore a-way)) (list at a b)))))
+                              (list (multiple-value-bind (a a-way b) (%ruled-values face (if closed 0.0d0 high)) (declare (ignore a-way)) (list high a b))))
+                      'simple-vector)))
+      (let* ((seen (sface-seen face)) (last (1- (length seen))) (best 0) (least nil) (up 0.0d0))
+        (loop for (nil a b) across seen for i from 0
+              do (let* ((v (max -0.25d0 (min 1.25d0 (on-line a b)))) (far (%vlen (%v- point (%v+ a (%v* v (%v- b a))))))) (when (or (null least) (< far least)) (setf least far best i up v))))
+        (let* ((low (cond ((plusp best) (car (svref seen (1- best)))) (closed (- (car (svref seen (1- last))) +turn+)) (t 0.0d0)))
+               (top (cond ((< best last) (car (svref seen (1+ best)))) (closed (+ +turn+ (car (svref seen 1)))) (t high)))
+               (at (car (svref seen best))))
+          (loop repeat 40
+                do (multiple-value-bind (there along-u along-v) (%face-point face at up)
+                     (let* ((out (%v- point there)) (uu (%dot-product along-u along-u)) (vv (%dot-product along-v along-v)) (uv (%dot-product along-u along-v))
+                            (wu (%dot-product out along-u)) (wv (%dot-product out along-v)) (size (- (* uu vv) (* uv uv))))
+                       (when (< size (* 1d-18 (max 1d-300 (* uu vv)))) (return))
+                       (let* ((next (max low (min top (+ at (/ (- (* wu vv) (* wv uv)) size))))) (step (abs (- next at))))
+                         (setf at next)
+                         (multiple-value-bind (a a-way b) (%ruled-values face at)
+                           (declare (ignore a-way))
+                           (let ((new (on-line a b))) (when (and (< step 1d-14) (< (abs (- new up)) 1d-14)) (setf up new) (return)) (setf up new)))))))
+          (values (if closed (mod at +turn+) at) up))))))
+
+(defun %curves-in-step (one other)
+  "The curves ONE and OTHER with nodes at the same places, those of ONE; the places on OTHER are made longer or shorter for that."
+  (let* ((total (%scurve-total one)) (rate (/ (%scurve-total other) total))
+         (places (sort (append (coerce (scurve-places one) 'list) (loop for at across (scurve-places other) collect (/ at rate))) #'<)) (kept '()))
+    (dolist (at places) (unless (and kept (< (- at (first kept)) (* 1d-9 total))) (push at kept)))
+    ;; the last one is the end
+    (setf kept (nreverse (cons total (rest kept))))
+    (flet ((again (curve rate)
+             (%scurve-of-nodes (loop for at in kept
+                                     collect (multiple-value-bind (point way) (%scurve-values curve (min (%scurve-total curve) (* rate at))) (list at point (%v* rate way))))
+                               :closed (and (scurve-closed one) (scurve-closed other)))))
+      (values (again one 1) (again other rate)))))
+
+(defun %ruled-face (one other front)
+  "The :RULED surface, without loops, from the curve ONE to OTHER, both closed or both open."
+  (multiple-value-bind (profile over) (%curves-in-step one other)
+    (let* ((way (%v- (%scurve-values over 0.0d0) (%scurve-values profile 0.0d0))) (axis (if (< (%vlen way) 1d-12) '(0.0d0 0.0d0 1.0d0) (%vunit way))))
+      (make-solid-face :kind :ruled :centre (svref (scurve-points profile) 0) :axis axis :major (%plane-u axis) :profile profile :over over :front front))))
 
 (defun %profile-seen (face point way)
   "(values POINT WAY) of a place on the profile seen along the axis of a :SWEPT, or as (FAR HEIGHT 0) of a :TURNED one."
@@ -233,9 +291,12 @@ that is a spline and CURVES is not true."
                    (declare (ignore low high))
                    (destructuring-bind (degree closure knots controls weights fit) (rest spline)
                      (declare (ignore fit))
-                     (let* ((curve (or (and curves (%scurve-of-spline degree knots controls weights :closed (plusp closure))) (bad)))
+                     (let* ((over (when (eq kind :ruled)
+                                    (or (and curves (%scurve-of-spline degree knots way nil :closed (plusp closure))) (bad))))
+                            (curve (or (and curves (%scurve-of-spline degree knots controls weights :closed (plusp closure))) (bad)))
                             (curve (%scurve-mapped (if reversed (%scurve-reversed curve) curve) #'point #'direction))
-                            (axis (%vunit (direction way))) (front (if (eq kind :swept) outward (- outward))) (front (if mirrored (- front) front)))
+                            (axis (if over nil (%vunit (direction way)))) (front (if (eq kind :turned) (- outward) outward)) (front (if mirrored (- front) front)))
+                       (when over (return-from profile-face (%ruled-face curve (%scurve-mapped over #'point #'direction) front)))
                        (if (eq kind :swept)
                            (make-solid-face :kind :swept :centre (svref (scurve-points curve) 0) :axis axis :major (%plane-u axis) :profile curve :front front)
                            (or (%turned-face curve (point place) axis front) (bad)))))))
@@ -319,6 +380,7 @@ or, on a round one, the angle on its tube."
   (case (sface-kind face)
     (:swept (let* ((at (%place-on-profile face (%profile-seen face point '(0.0d0 0.0d0 0.0d0)))) (height (%dot-product (sface-axis face) (%v- point (%profile-values face at)))))
               (return-from %face-place (values at height 0.0d0 0.0d0 1.0d0 height))))
+    (:ruled (multiple-value-bind (u v) (%ruled-place face point) (return-from %face-place (values u v 0.0d0 0.0d0 1.0d0 v))))
     (:turned (let* ((out (%v- point (sface-centre face))) (axis (sface-axis face)) (height (%dot-product out axis))
                     (a (%dot-product out (sface-major face))) (b (%dot-product out (%sface-across face))) (across (sqrt (+ (* a a) (* b b)))))
                (return-from %face-place
@@ -362,6 +424,9 @@ or, on a round one, the angle on its tube."
   (case (sface-kind face)
     (:swept (return-from %face-point
               (multiple-value-bind (point way) (%profile-values face u) (values (%v+ point (%v* v (sface-axis face))) way (sface-axis face)))))
+    (:ruled (return-from %face-point
+              (multiple-value-bind (a a-way b b-way) (%ruled-values face u)
+                (let ((up (%v- b a))) (values (%v+ a (%v* v up)) (%v+ (%v* (- 1 v) a-way) (%v* v b-way)) up)))))
     (:turned (return-from %face-point
                (destructuring-bind ((far height none) (far-way height-way zero))
                    (multiple-value-list (multiple-value-call #'%profile-seen face (%profile-values face v)))
@@ -434,11 +499,39 @@ or, on a round one, the angle on its tube."
             ;; one that is good enough stays
             (when (< (* 1.2d0 most) free) (setf most free best way)))))))
 
+(defun %edge-in-step (face edge)
+  "EDGE of a :RULED FACE in parts, cut where the profile has its nodes: between them alone the surface is smooth, and the edge may be another
+curve than those of the surface."
+  (let* ((scale (%profile-scale face)) (closed (%ring-profile-p face))
+         (nodes (loop for place across (scurve-places (sface-profile face)) collect (* scale place)))
+         (places (if (redge-curve edge)
+                     (let ((curve (redge-curve edge)))
+                       (loop with total = (%scurve-total curve) for (a b) on (coerce (scurve-places curve) 'list)
+                             collect (/ a total) when b collect (/ (+ a b) 2 total)))
+                     (loop for i to 16 collect (/ i 16.0d0))))
+         (cuts '()))
+    (flet ((place (at beside) (let ((u (values (%face-place face (%redge-at edge at))))) (if (and closed beside) (%past u (- beside +half-turn+)) u))))
+      (loop with last-at = (first places) with last = (place last-at nil) for at in (rest places)
+            do (let ((u (place at last)))
+                 (dolist (turn (if closed '(-1 0 1) '(0)))
+                   (dolist (node nodes)
+                     (let ((goal (+ node (* turn +turn+))))
+                       (when (and (< (abs (- u last)) 1) (< (+ (min u last) 1d-9) goal (- (max u last) 1d-9)))
+                         (let ((low last-at) (high at) (up (< last u)))
+                           (loop repeat 45 do (let ((middle (/ (+ low high) 2))) (if (eq up (< (place middle last) goal)) (setf low middle) (setf high middle))))
+                           (push (/ (+ low high) 2) cuts))))))
+                 (setf last-at at last u))))
+    (setf cuts (remove-if-not (lambda (at) (< 1d-7 at (- 1 1d-7))) (sort cuts #'<)))
+    (if cuts
+        (loop for (a b) on (append (list 0.0d0) cuts (list 1.0d0)) while b when (< (+ a 1d-9) b) collect (%redge-part edge a b))
+        (list edge))))
+
 (defvar *only-area* nil "True where %CURVED-FACE-INTEGRALS goes over the face itself: the first of its sums is the area then.")
 
 (defun %curved-face-integrals (face origin)
   "The integrals of %TERMS over a FACE that is not a plane, times the distance of the plane that touches it."
-  (let* ((face (if (and (eq :round (sface-kind face)) (zerop (sface-ring face))) (%ball-with-free-poles face) face)) (loops (remove-if #'%point-loop-p (sface-loops face))) (cone (eq :cone (sface-kind face)))
+  (let* ((face (if (and (eq :round (sface-kind face)) (zerop (sface-ring face))) (%ball-with-free-poles face) face)) (loops (remove-if #'%point-loop-p (sface-loops face)))
+         (loops (if (eq :ruled (sface-kind face)) (loop for loop in loops collect (loop for edge in loop append (%edge-in-step face edge))) loops)) (cone (eq :cone (sface-kind face)))
          (ring-p (%ring-face-p face)) (sums *no-terms*) (turned (eq :turned (sface-kind face)))
          (low nil) (high nil) (sphere (progn (multiple-value-setq (low high) (%face-limits face)) (and (not cone) low high)))
          (outward (%face-outward face))
@@ -632,7 +725,7 @@ or whole turns from it; WAY is 1 where that one grows."
          ;; what is in the face is above a line that goes to the right, and left of one that goes up
          (enters (if (= part 0) outward (- outward)))
          (found (loop for loop in loops append (%sample-crossings (%face-samples face loop) at part)))
-         (circular (if (= part 1) (or (not (eq :swept (sface-kind face))) (%ring-profile-p face)) ring)))
+         (circular (if (= part 1) (or (not (member (sface-kind face) '(:swept :ruled))) (%ring-profile-p face)) ring)))
     (when circular (setf found (mapcar (lambda (crossing) (cons (mod (car crossing) +turn+) (cdr crossing))) found)))
     (setf found (sort (remove-duplicates found :test (lambda (a b) (and (eql (cdr a) (cdr b)) (< (abs (- (car a) (car b))) 1d-9)))) #'<
                       :key #'car))
@@ -727,7 +820,7 @@ the face goes all around, else as many as belong to its part of the turn, at equ
                    (progn
                      (loop for (from to) in (%face-spans face u 0)
                            do (add (%line-redge (%face-point face u from) (%face-point face u to)))))))
-          (:swept (dolist (u (%isoline-places face 0 count))
+          ((:swept :ruled) (dolist (u (%isoline-places face 0 count))
                     (loop for (from to) in (%face-spans face u 0) do (add (%line-redge (%face-point face u from) (%face-point face u to))))))
           (:turned
            (dolist (u (%isoline-places face 0 count))
@@ -833,7 +926,7 @@ the face goes all around, else as many as belong to its part of the turn, at equ
                  loop))
              (sheet (face)
                ;; the normal of the surface goes to the outside when the profile goes the right way
-               (let* ((swept (eq :swept (sface-kind face))) (loops (remove-if #'%point-loop-p (sface-loops face)))
+               (let* ((swept (not (eq :turned (sface-kind face)))) (loops (remove-if #'%point-loop-p (sface-loops face)))
                       (curve (if (plusp (if swept (sface-front face) (- (sface-front face)))) (sface-profile face) (%scurve-reversed (sface-profile face))))
                       (places (loop for loop in loops append (mapcar (if swept #'second #'first) (%face-samples face loop))))
                       (low (if places (reduce #'min places) 0.0d0)) (high (if places (reduce #'max places) 0.0d0)))
@@ -848,12 +941,17 @@ the face goes all around, else as many as belong to its part of the turn, at equ
                                                                                      (near (%redge-at edge 1/2) (%redge-at other 1/2))))
                                                                               more))))))
                    (setf low 0.0d0 high +turn+))
+                 (when (eq :ruled (sface-kind face)) (setf low 0.0d0 high 1.0d0))
                  (multiple-value-bind (degree knots controls weights) (%curve-spline curve)
                    (append (list "spline-surface" "forward")
                            (clautolisp.drawing:acis-sheet-tokens
                             (list (sface-kind face) nil
                                   (list t degree (cond ((not (scurve-closed curve)) 0) ((%smooth-end-p curve) 2) (t 1)) knots controls weights 0.0d0)
-                                  (if swept (first controls) (sface-centre face)) (sface-axis face) low high)
+                                  (if swept (first controls) (sface-centre face))
+                                  (if (eq :ruled (sface-kind face))
+                                      (nth-value 2 (%curve-spline (if (plusp (sface-front face)) (sface-over face) (%scurve-reversed (sface-over face)))))
+                                      (sface-axis face))
+                                  low high)
                             (if bricscad 700 22300) (if bricscad 17 19) (if bricscad 3 2))
                            (list "I" "I" "I" "I")))))
              (surface (face)
@@ -977,13 +1075,95 @@ the face goes all around, else as many as belong to its part of the turn, at equ
                   do (return nil)
                 collect made))))))
 
+(defun %corner-going-up (one other normal inset height)
+  "(values EDGE A B): the way that the corner between the edges ONE and OTHER goes while both move INSET to their left and HEIGHT along
+NORMAL, and where it ends on the one and on the other, parts of their ways; NIL when they part. EDGE is straight between straight ones.
+Beyond its ends a spline goes on straight, a line and an arc as they are."
+  (destructuring-bind (u v w) (%plane-axes normal)
+    (declare (ignore w))
+    (let ((known (list (list 0.0d0 1.0d0 0.0d0))))
+      (labels ((inside (edge at) (if (redge-curve edge) (max 0.0d0 (min 1.0d0 at)) at))
+               (side (edge at) (%v* inset (%vunit (%cross-product normal (%redge-way edge (inside edge at))))))
+               (on (edge at by)
+                 (let ((near (inside edge at))) (%v+ (%v+ (%redge-at edge near) (if (= near at) '(0.0d0 0.0d0 0.0d0) (%v* (- at near) (%redge-way edge near)))) (%v* by (side edge at)))))
+               (along (edge at by)
+                 ;; to the side of an end that AT is on
+                 (let ((low (if (= at 0) 0.0d0 (- at 1d-5))) (high (if (= at 1) 1.0d0 (+ at 1d-5)))) (%v* (/ (- high low)) (%v- (on edge high by) (on edge low by)))))
+               (solved (p q goal)
+                 ;; (values A B) with A P - B Q = GOAL in the plane
+                 (let* ((pu (%dot-product p u)) (pv (%dot-product p v)) (qu (%dot-product q u)) (qv (%dot-product q v)) (gu (%dot-product goal u)) (gv (%dot-product goal v))
+                        (size (- (* qu pv) (* pu qv))))
+                   (when (< (abs size) (* 1d-9 (%vlen p) (%vlen q))) (return-from %corner-going-up nil))
+                   (values (/ (- (* qu gv) (* qv gu)) size) (/ (- (* pu gv) (* pv gu)) size))))
+               (corner (at)
+                 (destructuring-bind (a b) (rest (loop with best = nil for entry in known when (or (null best) (< (abs (- at (first entry))) (abs (- at (first best))))) do (setf best entry)
+                                                       finally (return best)))
+                   (loop repeat 40
+                         do (multiple-value-bind (da db) (solved (along one a at) (along other b at) (%v- (on other b at) (on one a at)))
+                              (let ((next-a (+ a da)) (next-b (+ b db)))
+                                (when (and (< (abs (- next-a a)) 1d-14) (< (abs (- next-b b)) 1d-14)) (return))
+                                (setf a next-a b next-b))))
+                   (when (< (* 1d-7 (max 1.0d0 (abs inset))) (%vlen (%v- (on other b at) (on one a at)))) (return-from %corner-going-up nil))
+                   (push (list at a b) known)
+                   (multiple-value-bind (da) (solved (along one a at) (along other b at) (%v- (side other b) (side one a)))
+                     (values (%v+ (on one a at) (%v* (* at height) normal)) (%v+ (%v* da (along one a at)) (%v+ (side one a) (%v* height normal))) a b)))))
+        (let ((straight nil) (nodes nil))
+          (multiple-value-bind (point way a b) (corner 1.0d0)
+            (declare (ignore way))
+            (setf straight (and (or (%straight-p one) (and (redge-curve one) (< 1 a))) (or (%straight-p other) (and (redge-curve other) (< b 0)))) known (last known))
+            (unless straight (setf nodes (%nodes-along #'corner (loop for i to 8 collect (/ i 8.0d0)))))
+            (values (if straight (%line-redge (redge-to one) point) (%curve-redge (%scurve-of-nodes nodes))) a b)))))))
+
+(defun %without-corner-at-its-end (loop)
+  "LOOP, cut in two at the middle of its parameter when it is one spline that has a corner where it ends."
+  (let ((curve (redge-curve (first loop))))
+    (if (and curve (null (rest loop)) (scurve-closed curve) (not (%smooth-end-p curve)))
+        (list (%redge-part (first loop) 0.0d0 0.5d0) (%redge-part (first loop) 0.5d0 1.0d0))
+        loop)))
+
+(defun %tapered-sides (loop normal inset height &optional open)
+  "The sides that LOOP makes while it moves INSET to its left and HEIGHT along NORMAL, each a list (EDGE TOP ONE TWO WHOLE): EDGE goes over to
+TOP, ONE and TWO are what its ends go along, and WHOLE is TOP before it was cut at these; EDGE is NIL for the triangle beside a spline that had
+to go on straight to a corner. NIL when that cannot be."
+  (let* ((count (length loop)) (up (%v* height normal))
+         ;; the products are content with 0.0003
+         (*nearness-of-nodes* 1d-6)
+         (wholes (loop for edge in loop
+                       collect (%mapped-redge (or (and (or (null (redge-centre edge)) (< (abs (- 1 (redge-ratio edge))) 1d-9)) (funcall '%offset-redge edge inset normal)) (return-from %tapered-sides nil))
+                                              (lambda (point) (%v+ point up)) #'identity)))
+         ;; what goes up at the end of each edge: (EDGE END-ON-THIS START-ON-THE-NEXT)
+         (corners (loop for one in loop for i from 0 for next = (mod (1+ i) count) for other = (nth next loop)
+                        collect (if (or (and open (= next 0)) (< (%vlen (%v- (%redge-direction one 1) (%redge-direction other 0))) 1d-7))
+                                    (list (%line-redge (redge-to one) (redge-to (nth i wholes))) 1.0d0 0.0d0)
+                                    (multiple-value-bind (edge a b) (%corner-going-up one other normal inset height)
+                                      (unless edge (return-from %tapered-sides nil))
+                                      (list edge a b)))))
+         (sides '()))
+    (loop for edge in loop for whole in wholes for i from 0
+          for (two to) = (nth i corners) for (one nil from) = (if (and open (= i 0)) (list (%line-redge (redge-from edge) (redge-from whole)) nil 0.0d0) (nth (mod (1- i) count) corners))
+          for before = (and (redge-curve edge) (< from -1d-12)) for after = (and (redge-curve edge) (< (+ 1 1d-12) to))
+          do ;; an edge that turned round: there is no such top
+             (unless (< from to) (return-from %tapered-sides nil))
+             (when before
+               (let ((line (%line-redge (redge-from edge) (redge-from whole)))) (push (list nil (%line-redge (redge-to one) (redge-from whole)) one line nil) sides) (setf one line)))
+             (let ((last (if after (%line-redge (redge-to edge) (redge-to whole)) two)))
+               (push (list edge
+                           (cond ((%whole-redge-p edge) whole)
+                                 ((%straight-p edge) (%line-redge (redge-to one) (redge-to two)))
+                                 ((and (or before (< (abs from) 1d-12)) (or after (< (abs (- 1 to)) 1d-12))) whole)
+                                 (t (%redge-part whole (if before 0.0d0 from) (if after 1.0d0 to))))
+                           one last whole)
+                     sides)
+               (when after (push (list nil (%line-redge (redge-to whole) (redge-to two)) last two nil) sides))))
+    (nreverse sides)))
+
 (defun %swept-side (edge other one two surface)
-  "The face SURFACE that EDGE goes over to OTHER, ONE and TWO being the ways of its ends, or NIL for none."
+  "The face SURFACE that EDGE, or a point when that is NIL, goes over to OTHER, ONE and TWO being the ways of its ends, or NIL for none."
   (setf (sface-loops surface)
-        (if (%whole-redge-p edge)
+        (if (and edge (%whole-redge-p edge))
             ;; the seam comes with the text
             (list (list edge) (list (%reversed-redge other)))
-            (list (append (list edge) (and two (list two)) (list (%reversed-redge other)) (and one (list (%reversed-redge one)))))))
+            (list (append (and edge (list edge)) (and two (list two)) (list (%reversed-redge other)) (and one (list (%reversed-redge one)))))))
   surface)
 
 (defun %extruded-faces (face way &optional (taper 0.0d0) open)
@@ -993,16 +1173,26 @@ why not. The last two are its ends. With OPEN its loops are chains that do not c
     (when (< (abs height) 1d-9) (return-from %extruded-faces (values nil :flat)))
     (when (minusp height) (setf normal (%v* -1 normal) loops (mapcar #'%reversed-loop loops) height (- height)))
     (let* ((along (%vunit way)) (upright (< (- 1 (%dot-product along normal)) 1d-14)) (inset (* height (tan taper)))
-           (tops (loop for loop in loops
-                       collect (let ((loop (if (zerop taper) loop (or (%tapered-loop loop normal inset open) (return-from %extruded-faces (values nil :taper))))))
-                                 (mapcar (lambda (edge) (%mapped-redge edge (lambda (point) (%v+ point way)) #'identity)) loop))))
+           (loops (if (zerop taper) loops (mapcar #'%without-corner-at-its-end loops)))
+           ;; for each loop its sides: (EDGE TOP ONE TWO WHOLE)
+           (ways (loop for loop in loops
+                       collect (if (zerop taper)
+                                   (loop for edge in loop
+                                         collect (let ((top (%mapped-redge edge (lambda (point) (%v+ point way)) #'identity)))
+                                                   (list edge top (%line-redge (redge-from edge) (redge-from top)) (%line-redge (redge-to edge) (redge-to top)) nil)))
+                                   (or (%tapered-sides loop normal inset height open) (return-from %extruded-faces (values nil :taper))))))
+           (tops (loop for sides in ways collect (mapcar #'second sides)))
            (sides '()))
-      (loop for loop in loops for top in tops
-            do (loop for edge in loop for other in top
+      (loop for loop-sides in ways
+            do (loop for (edge other one two whole) in loop-sides
                      do (push
                          (%swept-side
-                          edge other (%line-redge (redge-from edge) (redge-from other)) (%line-redge (redge-to edge) (redge-to other))
+                          edge other one two
                           (cond
+                            ((null edge)
+                             (make-solid-face :kind :plane :centre (redge-from one) :major (%redge-direction other 0)
+                                              :axis (%vunit (%cross-product (%redge-direction other 0) (%v- (redge-to one) (redge-from one))))))
+                            ((and whole (redge-curve edge)) (%ruled-face (redge-curve edge) (redge-curve whole) 1))
                             ((redge-curve edge)
                              ;; the outside is at the right of the edge
                              (make-solid-face :kind :swept :centre (redge-from edge) :axis along :major (%plane-u along) :profile (redge-curve edge) :front 1))

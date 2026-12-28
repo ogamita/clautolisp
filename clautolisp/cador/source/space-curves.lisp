@@ -162,6 +162,8 @@ WHOLE: (CURVE FROM TO BACKWARDS), of what curve that has a form it is a part, so
                   collect (%v+ (svref points i) (%v* third (svref ways i))) collect (%v- (svref points (1+ i)) (%v* third (svref ways (1+ i)))))
             (list (svref points last)))))
 
+(defvar *nearness-of-nodes* 1d-8 "How far a curve that is made of nodes may be from the true one.")
+
 (defun %nodes-along (function places)
   "The nodes, for %SCURVE-OF-NODES, of the curve whose point and derivative FUNCTION gives, at PLACES and as many between them as it takes."
   (flet ((node (at) (multiple-value-bind (point way) (funcall function at) (list at point way))))
@@ -171,7 +173,7 @@ WHOLE: (CURVE FROM TO BACKWARDS), of what curve that has a form it is a part, so
                           ;; a cubic is one already; others are cut until the middles agree
                           (let* ((middle (/ (+ (first low) (first high)) 2)) (true (node middle))
                                  (seen (%scurve-values (%scurve-of-nodes (list low high)) (- middle (first low)))))
-                            (cond ((or (zerop depth) (< (%vlen (%v- seen (second true))) 1d-8)) (push high nodes))
+                            (cond ((or (zerop depth) (< (%vlen (%v- seen (second true))) *nearness-of-nodes*)) (push high nodes))
                                   (t (add low true (1- depth)) (add true high (1- depth)))))))
                  (add (first nodes) (node to) 10)))
       (nreverse nodes))))
@@ -179,8 +181,12 @@ WHOLE: (CURVE FROM TO BACKWARDS), of what curve that has a form it is a part, so
 (defun %scurve-of-spline (degree knots controls weights &key closed (carrier (list :curve)))
   "The spline of DEGREE, KNOTS ((PLACE COUNT) ...), CONTROLS and WEIGHTS, lists, as a curve; NIL when it has a corner. At its ends DEGREE
 knots count, one less than in an entity."
-  (when (loop for (nil count) in (rest (butlast knots)) thereis (>= count degree)) (return-from %scurve-of-spline nil))
   (let* ((places (mapcar #'first knots)) (last (length places)) (function (or (clautolisp.drawing:acis-spline-function degree knots controls weights) (return-from %scurve-of-spline nil))))
+    (loop for ((before nil) (at count)) on knots while at
+          do (when (and (< at (first (first (last knots)))) (>= count degree))
+               ;; the text of a body has such knots where the curve goes on smoothly too
+               (let ((to (nth-value 1 (funcall function at))) (from (nth-value 1 (funcall function (- at (* 1d-7 (- at before)))))))
+                 (when (or (> count degree) (< (* 1d-4 (%vlen to)) (%vlen (%v- to from)))) (return-from %scurve-of-spline nil)))))
     (let ((curve (%scurve-of-nodes (%nodes-along function places) :closed closed :carrier carrier :conic (and (= 2 degree) (= 2 last))))
           (knots (loop for (place count) in knots for i from 1 append (make-list (if (< 1 i last) count (1+ degree)) :initial-element place))))
       (setf (scurve-form curve)

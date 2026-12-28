@@ -1,4 +1,4 @@
-;;;; command-loft.lisp -- LOFT through outlines whose sides stay flat, and through circles on one axis.
+;;;; command-loft.lisp -- LOFT through outlines whose sides stay flat, through circles on one axis, and from one outline to another.
 ;;;; Measured on 2026-12-27 on AutoCAD 2022, BricsCAD V25.2 and V27.1: probes/sunset/probe-loft.lsp.
 
 (in-package #:clautolisp.cador)
@@ -125,9 +125,118 @@ on the way; or NIL."
                                                            (some (lambda (other) (< (nth-value 1 (%nearest-part other point)) 1d-6)) (edges face))))))))
            way))))
 
+;;; Two outlines with as many edges: each edge goes over to its other along lines. Measured in probes/sunset/probe-spline-ruled.lsp and -2.
+
+(defun %middle-of-curve (curve &optional (steps 10))
+  "The middle of points at even parameters on CURVE, both of its ends among them: from there the products look where a closed one begins."
+  (let ((total (%scurve-total curve)))
+    (%v* (/ (1+ steps)) (reduce #'%v+ (loop for i to steps collect (values (%scurve-values curve (if (and (= i steps) (scurve-closed curve)) 0.0d0 (* total i (/ steps))))))))))
+
+(defun %curve-begun-towards (curve middle way normal)
+  "The smooth closed CURVE begun where it is in the direction WAY from MIDDLE, seen along NORMAL."
+  (let* ((total (%scurve-total curve)) (u (%vunit way)) (v (%cross-product normal u)))
+    (labels ((on (at) (%v- (values (%scurve-values curve (mod at total))) middle))
+             (off (at) (%dot-product v (on at)))
+             (ahead-p (at) (plusp (%dot-product u (on at)))))
+      (let ((step (/ total 400)))
+        (loop for i below 400
+              do (let ((low (* i step)) (high (* (1+ i) step)))
+                   (when (and (ahead-p low) (ahead-p high) (<= (off low) 0) (< 0 (off high)))
+                     (loop repeat 60 do (let ((at (/ (+ low high) 2))) (if (<= (off at) 0) (setf low at) (setf high at))))
+                     (return (if (or (< low (* 1d-9 total)) (< (- total (* 1d-9 total)) low))
+                                 curve
+                                 (let ((part (%scurve-part curve low (+ low total)))) (setf (scurve-closed part) t) part)))))
+              finally (return curve))))))
+
+(defun %curve-by-length (curve)
+  "CURVE with other parameters, from 0 to 1, as AutoCAD pairs the places of two curves when one has a corner: at each eighth an eighth more of its
+length is behind, and between these the parameter goes along a cubic whose slope at each eighth is the smaller one of those of the chords beside."
+  (let* ((*nearness-of-nodes* 1d-6) (edge (%curve-redge curve)) (length (%redge-length edge)) (total (%scurve-total curve))
+         (places (append (list 0.0d0)
+                         (loop with low = 0.0d0 for i from 1 below 8
+                               collect (let ((from low) (high 1.0d0) (goal (* length i 1/8)))
+                                         (loop repeat 44 do (let ((at (/ (+ from high) 2))) (if (< (%redge-length (%redge-part edge 0.0d0 at)) goal) (setf from at) (setf high at))))
+                                         (setf low from)))
+                         (list 1.0d0)))
+         (chords (loop for (a b) on places while b collect (* 8 (- b a))))
+         (round (and (scurve-closed curve) (%smooth-end-p curve))) (ends (min (first chords) (first (last chords))))
+         (slopes (append (list (if round ends (first chords))) (loop for (a b) on chords while b collect (min a b)) (list (if round ends (first (last chords)))))))
+    (flet ((node (at)
+             ;; the point and the derivative by the new parameter
+             (let* ((i (min 7 (floor (* 8 at)))) (h 1/8) (x (* 8 (- at (* i h)))) (p (nth i places)) (q (nth (1+ i) places)) (m (* h (nth i slopes))) (n (* h (nth (1+ i) slopes)))
+                    (place (+ p (* x m) (* x x (- (* 3 (- q p)) (* 2 m) n)) (* x x x (+ m n (* 2 (- p q))))))
+                    (rate (* 8 (+ m (* 2 x (- (* 3 (- q p)) (* 2 m) n)) (* 3 x x (+ m n (* 2 (- p q))))))))
+               (multiple-value-bind (point way) (%scurve-values curve (min total (* total place))) (values point (%v* (* total rate) way))))))
+      (%scurve-of-nodes (%nodes-along #'node (loop for i to 64 collect (/ i 64.0d0))) :closed (scurve-closed curve)))))
+
+(defun %curve-of-edge (edge)
+  "The curve that EDGE is, for a :RULED side; the parameter of an arc is its angle."
+  (or (redge-curve edge)
+      (%scurve-of-nodes (%nodes-along (lambda (at) (values (%redge-at edge at) (%redge-way edge at))) (if (redge-centre edge) (loop for i to 8 collect (/ i 8.0d0)) (list 0.0d0 1.0d0)))
+                        :closed (%whole-redge-p edge))))
+
+(defun %edges-in-step (edges before way)
+  "The EDGES of an outline begun elsewhere so that its corners are the least turned from those of the edges BEFORE."
+  (declare (ignore way))
+  (let* ((corners (%corners-in-step (mapcar #'redge-from edges) (mapcar #'redge-from before))) (at (position (first corners) edges :key #'redge-from :test #'equal)))
+    ;; both go to the left, so they are not turned over
+    (append (nthcdr at edges) (subseq edges 0 at))))
+
+(defun %same-arc-p (one other)
+  "Whether the arcs ONE and OTHER are on one cone, or cylinder, from the same angle on."
+  (and (redge-centre one) (redge-centre other)
+       (every (lambda (edge) (< (abs (- 1 (redge-ratio edge))) 1d-9)) (list one other))
+       (< (%vlen (%cross-product (redge-axis one) (%v- (redge-centre other) (redge-centre one)))) 1d-7)
+       (< (abs (- (redge-sweep one) (redge-sweep other))) 1d-9)
+       (loop for at in '(0 1/3 1)
+             always (< (%vlen (%v- (%vunit (%v- (%redge-at one at) (redge-centre one))) (%vunit (%v- (%redge-at other at) (redge-centre other))))) 1d-7))))
+
+(defun %faces-between-outlines (faces)
+  "The faces of the solid between the two regions FACES, whose sides are made of lines; NIL when they have holes, or not as many edges."
+  (destructuring-bind (one other) faces
+    (when (and (null (rest (rface-loops one))) (null (rest (rface-loops other))) (= (length (first (rface-loops one))) (length (first (rface-loops other)))))
+      (let* ((low (first (rface-loops one))) (high (first (rface-loops other)))
+             (way (flet ((middle (loop) (%v* (/ 1 (length loop) 4) (reduce #'%v+ (loop for edge in loop append (loop for i below 4 collect (%redge-at edge (/ i 4))))))))
+                    (%v- (middle high) (middle low))))
+             (low-up (rface-normal one)) (high-up (rface-normal other)) (closed (%whole-redge-p (first low))))
+        (when (or (< (abs (%dot-product way low-up)) 1d-9) (< (abs (%dot-product way high-up)) 1d-9) (not (eq (and closed t) (and (%whole-redge-p (first high)) t))))
+          (return-from %faces-between-outlines nil))
+        (when (minusp (%dot-product way low-up)) (setf low-up (%v* -1 low-up) low (%reversed-loop low)))
+        (when (minusp (%dot-product way high-up)) (setf high-up (%v* -1 high-up) high (%reversed-loop high)))
+        (cond
+          ((and closed (%same-arc-p (first low) (first high))))
+          (closed
+           (let* ((a (%curve-of-edge (first low))) (b (%curve-of-edge (first high))) (a-smooth (%smooth-end-p a)) (b-smooth (%smooth-end-p b)))
+             ;; measured: a circle has its centre when it comes first, else it goes in 16 steps, and a spline in 10
+             (let ((a-middle (or (redge-centre (first low)) (%middle-of-curve a))) (b-middle (%middle-of-curve b (if (redge-centre (first high)) 16 10))))
+               (cond (a-smooth (setf a (%curve-begun-towards a a-middle (%v- (svref (scurve-points b) 0) (or (redge-centre (first high)) b-middle)) low-up)))
+                     (b-smooth (setf b (%curve-begun-towards b b-middle (%v- (svref (scurve-points a) 0) a-middle) high-up)))))
+             ;; measured: but for a circle that comes first, which goes by its angle on both
+             (unless (or (eq (and a-smooth t) (and b-smooth t)) (redge-centre (first low)))
+               (clautolisp.autolisp-runtime:report-vendor-divergence
+                "solid" "COMMAND" "LOFT between a closed curve with a corner and one without" "lines between places with as much of the length behind them" "lines between places with the same parameter")
+               (unless (%command-bricscad-p) (setf a (%curve-by-length a) b (%curve-by-length b))))
+             (setf low (list (%curve-redge a)) high (list (%curve-redge b)))))
+          (t (setf high (%edges-in-step high low way))))
+        (append
+         (list (%plane-face (redge-from (first high)) high-up (list high)) (%plane-face (redge-from (first low)) (%v* -1 low-up) (list (%reversed-loop low))))
+         (loop for edge in low for top in high
+               collect (let ((straight (and (%straight-p edge) (%straight-p top))))
+                         (%swept-side
+                          edge top (%line-redge (redge-from edge) (redge-from top)) (%line-redge (redge-to edge) (redge-to top))
+                          (cond ((and straight (%flat-corners-p (list (redge-from edge) (redge-to edge) (redge-to top) (redge-from top))))
+                                 (make-solid-face :kind :plane :centre (redge-from edge) :major (%redge-direction edge 0)
+                                                  :axis (%vunit (%cross-product (%redge-direction edge 0) (%v- (redge-from top) (redge-from edge))))))
+                                ((%same-arc-p edge top)
+                                 (let* ((outward (if (plusp (%dot-product low-up (redge-axis edge))) 1 -1)) (radius (%vlen (redge-major edge))) (axis (%v- (redge-centre top) (redge-centre edge)))
+                                        (height (%vlen axis)) (grown (- (%vlen (redge-major top)) radius)) (slant (sqrt (+ (* grown grown) (* height height)))))
+                                   (make-solid-face :kind :cone :centre (redge-centre edge) :axis (%vunit axis) :major (redge-major edge) :ratio 1.0d0
+                                                    :sine (/ (* outward grown) slant) :cosine (/ (* outward height) slant))))
+                                (t (%ruled-face (%curve-of-edge edge) (%curve-of-edge top) 1)))))))))))
+
 (defun %why-no-loft (why)
   (ecase why
-    (:ruled "clautolisp lofts only outlines with as many lines whose sides stay flat, and circles on one axis")
+    (:ruled "clautolisp lofts only two outlines with as many edges and no holes, or more of them when they have lines whose sides stay flat, or are circles on one axis")
     (:smooth "clautolisp goes smoothly only through sections on one straight way; LOFTNORMALS 0 goes straight from each to the next")
     (:normals "clautolisp does not bend the sides towards the sections, as LOFTNORMALS says")
     (:path "clautolisp lofts only along a line on the way from the first section to the last one")))
@@ -173,9 +282,12 @@ on the way; or NIL."
              (unless entity (throw 'no-more-answers t))
              (unless (and (notany #'null sections) (%straight-path-p edges sections)) (setf why :path)))))
         (multiple-value-bind (faces reason)
-            (let* ((regions (mapcar #'second outlines)) (way (and (null path) (%same-outline-moved regions))))
+            (let* ((regions (mapcar #'second outlines)) (two (and (null why) (null path) (null (rest (rest regions))) (< normals 2))) (way (and (null path) (%same-outline-moved regions))))
               (cond (why (values nil why))
                     ((and way (or (< normals 2) (< (%vlen (%cross-product (%vunit way) (rface-normal (first regions)))) 1d-7))) (%extruded-faces (first regions) way))
+                    ((and (notany #'null sections) (%lofted-faces sections normals)))
+                    ((and two (%faces-between-outlines regions)))
+                    ((some #'null sections) (values nil (if (and (null (rest (rest regions))) (<= 2 normals)) :normals :ruled)))
                     (t (%lofted-faces sections normals))))
           (cond ((null faces) (%command-notice host "LOFT: ~A" (%why-no-loft reason)))
                 (t (unless (eql 0 keep) (loop for (entity) in outlines do (%erase-entity-and-run host entity)))

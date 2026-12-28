@@ -26,7 +26,7 @@ each other for a while beside such a point, that is where they meet.")
   "The normal to the outside of the surface of FACE at POINT on it."
   (ecase (sface-kind face)
     (:plane (sface-axis face))
-    ((:swept :turned)
+    ((:swept :turned :ruled)
      (multiple-value-bind (u v) (%face-place face point)
        (flet ((normal (v) (multiple-value-bind (at along-u along-v) (%face-point face u v)
                             (declare (ignore at))
@@ -51,7 +51,7 @@ each other for a while beside such a point, that is where they meet.")
 only near the surface."
   (ecase (sface-kind face)
     (:plane (%dot-product (sface-axis face) (%v- point (sface-centre face))))
-    ((:swept :turned) (let* ((near (%on-surface face point)) (out (%v- point near)) (above (%dot-product out (%v* (sface-front face) (%surface-normal face near)))))
+    ((:swept :turned :ruled) (let* ((near (%on-surface face point)) (out (%v- point near)) (above (%dot-product out (%v* (sface-front face) (%surface-normal face near)))))
                         ;; beside an end or a corner of the profile it is not square to the surface
                         (if (minusp above) (- (%vlen out)) (%vlen out))))
     (:cone (multiple-value-bind (u v a b across height) (%face-place face point)
@@ -76,6 +76,9 @@ only near the surface."
                        (loop for i below 8
                              always (loop for v in '(0.0d0 1.0d0)
                                           always (< (abs (%surface-distance one (%face-point other (* i 0.8d0) v))) (* 10 +region-gap+))))))
+           (:ruled (loop for i to 8
+                         always (loop for v in '(0.0d0 1.0d0)
+                                      always (let ((point (values (%face-point other (* i 1/8 (if (%ring-profile-p other) +turn+ +half-turn+)) v)))) (near point (%on-surface one point))))))
            ((:swept :turned) (and (along (sface-axis one) (sface-axis other))
                                   (loop for i to 8
                                         always (let ((point (values (%scurve-values (sface-profile other) (* i 1/8 (%scurve-total (sface-profile other)))))))
@@ -92,7 +95,7 @@ only near the surface."
       (:plane (setf (sface-axis new) (%v* -1 (sface-axis face))))
       (:cone (setf (sface-sine new) (- (sface-sine face)) (sface-cosine new) (- (sface-cosine face))))
       (:round (setf (sface-radius new) (- (sface-radius face))))
-      ((:swept :turned) (setf (sface-front new) (- (sface-front face)))))
+      ((:swept :turned :ruled) (setf (sface-front new) (- (sface-front face)))))
     new))
 
 ;;; --- where a point is ---------------------------------------------------------------------------------------------
@@ -175,10 +178,11 @@ function that gives the normal to the outside at a point."
       (let ((square (- (* b b) (* 4 a c))))
         (when (plusp square) (list (/ (- (- b) (sqrt square)) 2 a) (/ (+ (- b) (sqrt square)) 2 a))))))
 
-(defun %profile-roots (face function)
-  "The places on the profile of FACE, angles, where FUNCTION of a point of it and the way there changes its sign."
+(defun %profile-roots (face function &optional of-places)
+  "The places on the profile of FACE, angles, where FUNCTION of a point of it and the way there, or with OF-PLACES of the place, changes its
+sign."
   (let* ((curve (sface-profile face)) (scale (%profile-scale face)) (roots '()) (last nil) (value nil))
-    (flet ((at (place) (multiple-value-call function (%profile-values face (if (%ring-profile-p face) place (min place +half-turn+))))))
+    (flet ((at (place) (let ((place (if (%ring-profile-p face) place (min place +half-turn+)))) (if of-places (funcall function place) (multiple-value-call function (%profile-values face place))))))
       (loop for i below (%scurve-count curve) for low = (svref (scurve-places curve) i) for high = (svref (scurve-places curve) (1+ i))
             do (loop for part from (if (zerop i) 0 1) to 8
                      do (let* ((place (* scale (+ low (* part 1/8 (- high low))))) (new (at place)))
@@ -199,6 +203,16 @@ function that gives the normal to the outside at a point."
            (let ((across (%cross-product axis flat)))
              (loop for place in (%profile-roots face (lambda (point way) (declare (ignore way)) (%dot-product across (%v- point from))))
                    collect (/ (%dot-product flat (%v- (values (%profile-values face place)) from)) square))))))
+      (:ruled
+       ;; where a line of it and the line of WAY meet
+       (loop for place in (%profile-roots face (lambda (at) (multiple-value-bind (a a-way b) (%ruled-values face at)
+                                                              (declare (ignore a-way))
+                                                              (%dot-product (%v- a from) (%cross-product way (%v- b a)))))
+                                          t)
+             append (multiple-value-bind (a a-way b) (%ruled-values face place)
+                      (declare (ignore a-way))
+                      (let* ((up (%v- b a)) (across (%cross-product way up)) (square (%dot-product across across)))
+                        (unless (< square (* 1d-18 (%dot-product up up))) (list (/ (%dot-product (%cross-product (%v- a from) up) across) square)))))))
       (:turned
        (let* ((rise (%dot-product way axis)) (height (%dot-product out axis)) (flat (%v- way (%v* rise axis))) (away (%v- out (%v* height axis))))
          (flet ((seen (point way) (multiple-value-bind (point) (%profile-seen face point way) (values (first point) (second point)))))
@@ -371,6 +385,37 @@ function that gives the normal to the outside at a point."
               ((plusp square)
                (let ((h (/ (sqrt square) d))) (list (list (- x (* h dy)) (+ y (* h dx))) (list (+ x (* h dy)) (- y (* h dx)))))))))))
 
+(defun %ruled-in-plane (face plane)
+  "The edges where the :RULED FACE meets the PLANE: each line of FACE goes through it at one place, or is in it."
+  (let* ((ring (%ring-profile-p face)) (high (if ring +turn+ +half-turn+)) (way (sface-axis plane)) (scale (%profile-scale face)) (gap (* 1d-10 *solid-size*)) (found '()))
+    (labels ((off (point) (%dot-product way (%v- point (sface-centre plane))))
+             (offs (at) (multiple-value-bind (a a-way b) (%ruled-values face at) (declare (ignore a-way)) (values (off a) (off b))))
+             (never-p (which) (loop for i to 64 always (< (abs (nth which (multiple-value-list (offs (* i 1/64 high))))) gap)))
+             (roots (which)
+               (loop for at in (%profile-roots face (lambda (at) (nth which (multiple-value-list (offs at)))) t)
+                     collect (list (if (and ring (< (- high at) 1d-7)) (- at high) at) which)))
+             (node (at)
+               (multiple-value-bind (a a-way b b-way) (%ruled-values face at)
+                 (let* ((low (off a)) (top (off b)) (between (- low top)) (v (/ low between)) (faster (/ (- (* low (%dot-product way b-way)) (* top (%dot-product way a-way))) (* between between))))
+                   (values (%v+ a (%v* v (%v- b a))) (%v+ (%v+ (%v* (- 1 v) a-way) (%v* v b-way)) (%v* faster (%v- b a)))))))
+             (curve (from to closed)
+               (let* ((knots (loop for turn in (if ring (list 0 +turn+) '(0))
+                                   append (loop for place across (scurve-places (sface-profile face)) for at = (+ turn (* scale place)) when (< (+ from 1d-9) at (- to 1d-9)) collect at)))
+                      (places (remove-duplicates (append (list from) knots (list to)) :test (lambda (a b) (< (abs (- a b)) 1d-9)))))
+                 (push (%curve-redge (%scurve-of-nodes (%nodes-along #'node places) :closed closed :carrier (list :meeting))) found)))
+             (crossed-p (at) (multiple-value-bind (low top) (offs at) (minusp (* low top)))))
+      ;; one of its curves is in the plane: an edge that is known
+      (unless (or (never-p 0) (never-p 1))
+        (let* ((roots (sort (append (roots 0) (roots 1)) #'< :key #'first))
+               (stops (cond ((not ring) (append (list (list 0.0d0 nil)) roots (list (list high nil))))
+                            (roots (append roots (list (list (+ high (first (first roots))) (second (first roots)))))))))
+          (cond (stops (loop for ((from one) (to other)) on stops while to
+                             do (cond ((< 1d-7 (- to from)) (when (crossed-p (/ (+ from to) 2)) (curve from to nil)))
+                                      ((and one other (/= one other))
+                                       (multiple-value-bind (a a-way b) (%ruled-values face (/ (+ from to) 2)) (declare (ignore a-way)) (push (%line-redge a b) found))))))
+                ((crossed-p 0.0d0) (curve 0.0d0 high t)))))
+      found)))
+
 (defun %profile-meets (face other)
   "Where the surface of FACE, which has a profile, meets that of OTHER, not the same one: straight lines, circles, the profile elsewhere,
 or what is found by following it."
@@ -382,6 +427,7 @@ or what is found by following it."
              (places () (remove-if-not (lambda (place) (there-p (values (%profile-values face place)))) (%profile-roots face (lambda (point way) (declare (ignore way)) (off point)))))
              (curves (&rest curves) (if *follow-meetings* (mapcar #'%curve-redge curves) (error 'unknown-meeting))))
       (cond
+        ((and (eq :ruled (sface-kind face)) plane) (if *follow-meetings* (%ruled-in-plane face other) (error 'unknown-meeting)))
         ((and (eq :swept (sface-kind face)) (if plane (< along 1d-9) (and parallel (or (eq :swept (sface-kind other)) (and (eq :cone (sface-kind other)) (< (abs (%cone-slope other)) 1d-12))))))
          (loop for place in (places) collect (%long-line (%near-size (values (%profile-values face place)) axis (sface-centre other)) axis)))
         ((and (eq :swept (sface-kind face)) plane)
@@ -465,14 +511,30 @@ or what is found by following it."
 (defun %really-apart-p (one other)
   "Whether the surfaces of ONE and OTHER surely do not meet where both faces are: ONE, not a plane, is cut into ever smaller parts,
 and a part goes when it is farther from the other surface, or from one of the boxes, than it is large. They may touch at their edges."
-  (let* ((boxes (list (%face-box one) (%face-box other))) (cone (eq :cone (sface-kind one))) (budget 20000)
-         (heights (when cone (loop for loop in (sface-loops one) append (loop for edge in loop append (mapcar (lambda (point) (nth-value 1 (%face-place one point))) (%redge-box-points edge))))))
-         (low (if cone (reduce #'min heights) (/ +turn+ -2))) (high (if cone (reduce #'max heights) (/ +turn+ 2)))
+  (let* ((boxes (list (%face-box one) (%face-box other))) (kind (sface-kind one)) (cone (eq :cone kind)) (budget 20000)
+         (around (if (and (sface-profile one) (not (%ring-profile-p one))) +half-turn+ +turn+))
+         ;; how fast its profile goes, and how long its lines are
+         (fastest (if (sface-profile one)
+                      (loop for i to 64 for place = (* i 1/64 around)
+                            maximize (max (%vlen (nth-value 1 (%profile-values one place))) (if (eq :ruled kind) (%vlen (nth-value 3 (%ruled-values one place))) 0)))
+                      0))
+         (lines (if (eq :ruled kind) (loop for i to 64 maximize (%vlen (nth-value 2 (%face-point one (* i 1/64 around) 0.0d0)))) 1))
+         (heights (when (or cone (member kind '(:swept :ruled)))
+                    (loop for loop in (sface-loops one) append (loop for edge in loop append (mapcar (lambda (point) (nth-value 1 (%face-place one point))) (%redge-box-points edge))))))
+         (low (cond (heights (reduce #'min heights)) ((eq kind :turned) 0.0d0) (t (/ +turn+ -2))))
+         (high (cond (heights (reduce #'max heights)) ((eq kind :turned) around) (t (/ +turn+ 2))))
+         (from (if (member kind '(:swept :ruled)) 0.0d0 (/ +turn+ -2))) (to (if (member kind '(:swept :ruled)) around (/ +turn+ 2)))
          ;; how fast a point goes along the two coordinates at most
-         (along-u (if cone
-                      (* (%vlen (sface-major one)) (max 1 (sface-ratio one)) (loop for v in (list low high) maximize (abs (+ 1 (* v (%cone-slope one))))))
-                      (+ (sface-ring one) (abs (sface-radius one)))))
-         (along-v (if cone (+ 1 (abs (* (%cone-slope one) (%vlen (sface-major one))))) (abs (sface-radius one)))))
+         (along-u (case kind
+                    (:cone (* (%vlen (sface-major one)) (max 1 (sface-ratio one)) (loop for v in (list low high) maximize (abs (+ 1 (* v (%cone-slope one)))))))
+                    ((:swept :ruled) (* 1.1d0 fastest))
+                    (:turned (loop for point across (scurve-points (sface-profile one)) maximize (* 1.1d0 (abs (%dot-product (sface-major one) (%v- point (sface-centre one)))))))
+                    (t (+ (sface-ring one) (abs (sface-radius one))))))
+         (along-v (case kind
+                    (:cone (+ 1 (abs (* (%cone-slope one) (%vlen (sface-major one))))))
+                    ((:swept :ruled) lines)
+                    (:turned (* 1.1d0 fastest))
+                    (t (abs (sface-radius one))))))
     (labels ((far-p (point reach)
                (or (< reach (abs (%surface-distance other point)))
                    (loop for box in boxes thereis (loop for x in point for (a b) in box thereis (or (< (+ x reach) a) (< (+ b reach) x))))))
@@ -489,7 +551,7 @@ and a part goes when it is farther from the other surface, or from one of the bo
                        ((> (* du along-u) (* dv along-v))
                         (let ((du (/ du 2))) (and (free-p (- u du) v du dv) (free-p (+ u du) v du dv))))
                        (t (let ((dv (/ dv 2))) (and (free-p u (- v dv) du dv) (free-p u (+ v dv) du dv))))))))
-      (free-p 0.0d0 (/ (+ low high) 2) (/ +turn+ 2) (/ (- high low) 2)))))
+      (free-p (/ (+ from to) 2) (/ (+ low high) 2) (/ (- to from) 2) (/ (- high low) 2)))))
 
 ;;; --- where two edges meet -----------------------------------------------------------------------------------------
 
@@ -607,7 +669,7 @@ and a part goes when it is farther from the other surface, or from one of the bo
                        ;; the shorter way first, and where it leads across a gap the other ways round
                        (loop for (du dv) in (cond (plane '((0 0)))
                                                   ((%ring-face-p surface) '((0 0) (1 0) (0 1) (1 1)))
-                                                  ((and (eq :swept (sface-kind surface)) (not (%ring-profile-p surface))) '((0 0)))
+                                                  ((and (member (sface-kind surface) '(:swept :ruled)) (not (%ring-profile-p surface))) '((0 0)))
                                                   (t '((0 0) (1 0))))
                              until (every (lambda (loop) (eq (group-of loop) (group-of (first loops)))) loops)
                              do (let ((u1 (if (zerop du) u1 (if (< u0 u1) (- u1 +turn+) (+ u1 +turn+)))) (v1 (if (zerop dv) v1 (if (< v0 v1) (- v1 +turn+) (+ v1 +turn+)))))
@@ -729,9 +791,12 @@ nothing is left, NIL when it cannot be told."
                                    (step (min (* 1d-2 *solid-size*) (/ (%redge-length piece) 20) (if (plusp free) (/ free 3) 1d99)))
                                    ;; beside a line where another surface touches this one the gap grows with the square
                                    (rise (/ (* step step) 100 *solid-size*))
-                                   (point (%on-surface surface (%v+ place (%v* (* sign step) left)))) (up (%surface-normal surface point))
+                                   (beside (%v+ place (%v* (* sign step) left))) (point (%on-surface surface beside)) (up (%surface-normal surface point))
                                    (above (state (%v+ point (%v* rise up)))) (below (state (%v- point (%v* rise up)))))
-                              (cond ((eq above below) 0) (below 1) (t -1)))))
+                              (cond ((and (sface-profile surface) (not (%ring-profile-p surface)) (< (/ step 2) (%vlen (%v- point beside))))
+                                     ;; beyond the end of its profile, where another surface may go on
+                                     0)
+                                    ((eq above below) 0) (below 1) (t -1)))))
                      (dolist (piece here)
                        (let ((left (side piece 1)) (right (side piece -1)))
                          (unless (= left right)

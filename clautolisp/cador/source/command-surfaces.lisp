@@ -230,7 +230,7 @@ CAPPED when they have a floor and a ceiling too. NIL for others. UP is the way u
       (:plane (setf (sface-axis new) (%v* -1 (sface-axis face))))
       (:cone (setf (sface-sine new) (- (sface-sine face)) (sface-cosine new) (- (sface-cosine face))))
       (:round (setf (sface-radius new) (- (sface-radius face))))
-      ((:swept :turned) (setf (sface-front new) (- (sface-front face)))))
+      ((:swept :turned :ruled) (setf (sface-front new) (- (sface-front face)))))
     new))
 
 ;;; Measured: a motion goes before the matrices 40 and, on AutoCAD, 46, and moves the profile.

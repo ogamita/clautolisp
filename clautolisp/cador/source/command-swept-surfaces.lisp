@@ -61,6 +61,18 @@ that the surface keeps of it."
 
 ;;; --- EXTRUDE ------------------------------------------------------------------------------------------------------------
 
+;;; Measured (probe-taper-of-open-curves, probe-extrude-which-way): BricsCAD moves an open curve to its left. AutoCAD moves it to the side where
+;;; the area between it and the line from its end to its beginning is, but a spline that crosses that line to its left.
+(defun %area-at-the-right-p (edges normal)
+  "Whether AutoCAD moves the open curve of EDGES to its right for a taper, seen from NORMAL."
+  (let* ((from (redge-from (first edges))) (chord (%v- (redge-to (first (last edges))) from))
+         (points (loop for edge in edges
+                       append (loop with count = (if (%straight-p edge) 1 64) for i from 1 to count collect (%v- (%redge-at edge (/ i count)) from))))
+         (area (loop for (one other) on points while other sum (%dot-product normal (%cross-product one other))))
+         (sides (loop for point in points collect (%dot-product normal (%cross-product chord point)))) (small (* 1d-9 (+ 1 (abs area)))))
+    (and (< area (- small))
+         (not (and (null (rest edges)) (redge-curve (first edges)) (some (lambda (side) (< small side)) sides) (some (lambda (side) (< side (- small))) sides))))))
+
 (defun %extruded-surface (host profile way height taper)
   "The data of the EXTRUDEDSURFACE of PROFILE along WAY, or by HEIGHT when there is none, or NIL and why not."
   (let* ((normal (%surface-profile-normal profile)) (way (or way (%v* height normal))) (line (%one-line profile))
@@ -75,7 +87,14 @@ that the surface keeps of it."
            "solid" "COMMAND" "EXTRUDE of a line with a direction in its plane" "nothing" "a surface")
           (unless (%command-bricscad-p) (return-from %extruded-surface (values nil :flat)))
           (setf normal (%vunit across)))))
-    (multiple-value-bind (faces why) (%extruded-faces (make-region-face :normal normal :loops loops) way taper (not closed))
+    (multiple-value-bind (faces why)
+        (%extruded-faces (make-region-face :normal normal :loops loops) way
+                         (cond ((or closed line (zerop taper) (not (%area-at-the-right-p (first loops) normal))) taper)
+                               (t (unless (%input-ended-early-p)
+                                    (clautolisp.autolisp-runtime:report-vendor-divergence
+                                     "solid" "COMMAND" "EXTRUDE with a taper of an open curve that turns to the right" "to its right" "to its left"))
+                                  (if (%command-bricscad-p) taper (- taper))))
+                         (not closed))
       (if (null faces)
           (values nil why)
           (%surface-data host "EXTRUDEDSURFACE" (let ((sides (reverse (cond (closed (butlast faces 2))

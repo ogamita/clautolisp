@@ -55,7 +55,7 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   such points; =-3= does not, but for "EXTRUDE a leaning one" on V25.
 - =LOFT= is done in 2.6.245 for flat sides and for circles on one axis (=probes/sunset/probe-loft.lsp=: AutoCAD 2022, BricsCAD V25 and
   V27, which make the same solids). Not done, and left as it is with a message: sections with different numbers of sides, a circle
-  with a polygon, circles beside each other, a smooth way through three sections or more, a point (AutoCAD's option POint, rounded
+  with a polygon, a smooth way through three sections or more, a point (AutoCAD's option POint, rounded
   sides), LOFTNORMALS above 1 but for upright sides, the options Guides and Settings, a curved path, and =LOFTEDSURFACE= of open
   outlines or of the mode SUrface.
 - =PRESSPULL= is done in 2.6.265 for areas and curves (=cador/source/command-presspull.lisp=, =probes/sunset/probe-presspull.lsp=, AutoCAD
@@ -77,15 +77,14 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
 - =SolidType= and =Position= of solids made by a command, and the sizes that =LIST= shows of them, under the AutoCAD dialects:
   AutoCAD keeps them in history objects (=ACSH_BOX_CLASS= ..., group 350). The dialects give what AutoCAD gives for a solid of
   =AddBox=, which has none.
-- =EXTRUDE=, =REVOLVE= and =SWEEP= of leaning, tapered or revolved parts of ellipses, and a taper of an outline with an arc that does not go on smoothly into the next side; the option
+- =EXTRUDE=, =REVOLVE= and =SWEEP= of leaning, tapered or revolved parts of ellipses; the option
   Expression; =CYLINDER= and =CONE= with 3P work, with Ttr not.
 - Solids and surfaces whose sides are splines are done in 2.6.268 (=probes/sunset/probe-spline-solids.lsp=, =probe-spline-surfaces.lsp=,
   =probe-spline-seams.lsp=, =probe-spline-solids-files.lsp= and =probe-spline-solids-text.lsp=: AutoCAD 2022 and BricsCAD V25; V27 did
   not start that day). The solids and their faces, edges and numbers are those of AutoCAD. Not done, and left with a message or as it is:
-  - =EXTRUDE= with a taper (AutoCAD, the hill and a line, 3 high with 3 degrees: volume 109.462, area 148.332; the leaf 166.462 and
-    192.139); splines that are not in a plane;
-  - =LOFT= between different outlines (AutoCAD, the leaf to one half as large 5 higher: 168.069 and 188.71) or open ones, which give a
-    LOFTEDSURFACE (the hill to one half as large: 68.6683 and 35.63): both need a side that is ruled between two splines;
+  - splines that are not in a plane;
+  - =LOFT= of open outlines, or to a surface, which gives a LOFTEDSURFACE (AutoCAD, the hill to one half as large 5 higher: 68.6683 and
+    35.63); of outlines with other numbers of edges, with holes, or of more than two of them with splines;
   - offsets outwards of a closed spline with a corner where it begins, and of a spline whose side meets a flat one at an angle and would
     have to go on past its end;
   - =STLOUT= of a solid turned on its axis and halved through both ends has no mesh.
@@ -99,7 +98,15 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   work with them (=probes/sunset/probe-spline-solids-edited.lsp=, =-2= and =-3=); =FILLETEDGE= and =CHAMFEREDGE= by =COMMAND= leave such
   a rim as it is on both products, and here. =SURFTRIM= of a standing spline surface by a polyline across it, seen from above, changes
   nothing on AutoCAD, and nothing here; an open spline that trims goes on straight at its ends.
-  Our files open in AutoCAD 2022 without errors (DXF of 2000, 2004 and 2018, DWG of 2004 and 2018), and =AREA= gives there what it gives
+  In 2.6.270 =EXTRUDE= with a taper and =LOFT= between two different outlines work with splines: a side is ruled between two splines
+  (=probes/sunset/probe-spline-ruled.lsp=, =-2=, =probe-spline-ruled-cut.lsp=, =probe-taper-of-open-curves.lsp= and
+  =probe-extrude-which-way.lsp=). What differs: the lines of a =LOFT= between a closed spline with a corner and one without pair other
+  places on AutoCAD, which cuts a side where the other outline begins (the leaf to the smooth one 311.57, here 312.027; the smooth one to
+  a pear 252.431, here 252.04; the leaf to a circle 210.73, here 210.627), and BricsCAD V25 has 305.5629 for the first, here 303.508.
+  =SOLIDEDIT= Offset and Taper of such a side are left with a message. AutoCAD 2022 does not come back from the second =SLICE= of such solids in a session (each in
+  a core console of its own works, and all 54 cuts and unions there agree). It gives a torn surface for a polyline that
+  crosses its chord with its area at the right and a taper outwards.
+  Our files open in AutoCAD 2022 without errors (DXF of 2000 to 2018, DWG of 2004, 2010 and 2018), and =AREA= gives there what it gives
   for its own solids; for a turned solid cut beside its axis, in the format of 2018, up to 0.005 of it more or less.
 - Surfaces of =EXTRUDE=, =REVOLVE= and =SWEEP= are done in 2.6.252, and RETURN for a size (=cador/source/command-swept-surfaces.lisp=;
   =probes/sunset/probe-swept-surfaces.lsp=, =-2=, =-3=, AutoCAD 2022, BricsCAD V25 and V27). What differs still:
