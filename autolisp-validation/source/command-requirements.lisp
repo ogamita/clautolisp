@@ -82,6 +82,8 @@
                     :region-operation ("successful" "failed")
                     :region-use ("entire-result" "enumerate")
                     :union-use ("single-solid" "separate-results")
+                    :intersection-operation ("successful" "failed")
+                    :intersection-use ("originals" "copies" "result")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

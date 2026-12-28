@@ -522,6 +522,10 @@ ALV-CMD-059 reports an error under --profile portability on BricsCAD with :comma
 
 ALV-CMD-060 checks native SUBTRACT under --advanced with :command-facts (:minuends ("a") :subtrahends ("b")). A complete pair of selection sets is required. Each first-set object must be a known cutter and each second-set object a known base to confirm reversal. See probes/sunset/probe-solid-booleans.lsp.
 
+** Check INTERSECT preservation of disjoint inputs
+
+ALV-CMD-061 checks native INTERSECT under --advanced with :command-facts (:disjoint-solids ("a" "b") :intersection-operation "successful" :intersection-use "originals"). Declare mutually disjoint solid bindings only. Choose "copies" for independently retained geometry. See probes/sunset/probe-solid-booleans.lsp, INTERSECT apart.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

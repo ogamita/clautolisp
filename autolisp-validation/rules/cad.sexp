@@ -5617,14 +5617,14 @@
     (:id "ALV-CMD-060-NEG" :kind :negative :status :scenario :fixture "Use A in first selection and B in second" :expect :no-finding)
     (:id "ALV-CMD-060-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-061" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-061" :revision 2 :category :cmd :volume :cad
    :title "Intersection assumed to preserve disjoint input solids"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts :lifetimes)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Intersection assumed to preserve disjoint input solids" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: INTERSECT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: INTERSECT" "../probes/sunset/probe-solid-booleans.lsp")
    :tests (
     (:id "ALV-CMD-061-POS" :kind :positive :status :scenario :fixture "Known disjoint selected solids; successful INTERSECT erases nonintersecting objects, program requires originals" :expect :finding)
     (:id "ALV-CMD-061-NEG" :kind :negative :status :scenario :fixture "Use separately retained copies or non-destructive interference query" :expect :no-finding)

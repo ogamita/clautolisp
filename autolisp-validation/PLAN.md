@@ -199,3 +199,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-058 Check mixed UNION selections against single-solid intent.
 - [x] ALV-CMD-059 Check BricsCAD Lite Boolean operations on solids.
 - [x] ALV-CMD-060 Check SUBTRACT selection order against intended operands.
+- [x] ALV-CMD-061 Check INTERSECT preservation of disjoint inputs.
