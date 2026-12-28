@@ -719,6 +719,8 @@ ALV-CMD-300 checks BricsCAD V25 CIVILPOINTATTRIBUTES under --advanced. Specify :
 ALV-CMD-301 checks BricsCAD V25 CIVILPOINTEDIT under --advanced. Specify :editor-points for the selected point IDs and :required-cells and :applied-cells as pairs of point ID and property name. Required cells are consumed as updated after invocation. An explicit empty applied list means no edits were committed. Omit unknown outcomes.
 .PP
 ALV-CMD-302 checks BricsCAD V25 CIVIL3DIMPORT under --advanced. Specify :block-labels for Civil 3D label IDs imported as ordinary blocks, and :live-labels for labels whose downstream use requires Civil behavior. Compare stable IDs within the imported drawing. Omit unknown dialog choices.
+.PP
+ALV-CMD-303 checks BricsCAD V25 CIVILDWGEXPORT under --advanced. Specify :civil-export "saved" or "cancelled" and :terrain-use "3d" or "plan". Supply :flatten-entities "yes" or "no" for a verified dialog response. A direct international Yes or No response after the save dialog takes precedence. Visible elevation labels do not establish 3D geometry.
 .SH EXIT STATUS
 .TP
 .B 0

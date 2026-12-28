@@ -83,5 +83,14 @@
          (funcall issue "ALV-CMD-302" (first args)
                   (format nil "Labels ~{~A~^, ~} become ordinary blocks. Use a supported Civil conversion or rebuild the labels" lost)
                   :warning))))
+    ((and (equal name "CIVILDWGEXPORT") (equal "saved" (getf facts :civil-export)))
+     (when (and (equal "3d" (getf facts :terrain-use))
+                (if (rest args)
+                    (and (= 2 (length args))
+                         (reference-choice analysis name (second args) '(("YES" "_Y" "_YES"))))
+                    (equal "yes" (getf facts :flatten-entities))))
+       (funcall issue "ALV-CMD-303" (or (second args) (first args))
+                "Flattening sets geometry elevations to zero even when labels show heights. Export without flattening and verify Z"
+                :warning)))
     ;; End of Civil checks.
     ))

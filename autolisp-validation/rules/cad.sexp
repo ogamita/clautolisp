@@ -11220,14 +11220,14 @@
     (:id "ALV-CMD-302-NEG" :kind :negative :status :scenario :fixture "Choose verified native conversion where available or rebuild labels and verify behavior" :expect :no-finding)
     (:id "ALV-CMD-302-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-303" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-303" :revision 2 :category :cmd :volume :cad
    :title "Flattened civil export expected to retain terrain elevations"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Flattened civil export expected to retain terrain elevations" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: CIVILDWGEXPORT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CIVILDWGEXPORT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-303-POS" :kind :positive :status :scenario :fixture "Verified Flatten entities Yes exports zero-elevation geometry despite required 3D coordinates" :expect :finding)
     (:id "ALV-CMD-303-NEG" :kind :negative :status :scenario :fixture "Export without flattening and verify target 3D geometry" :expect :no-finding)
