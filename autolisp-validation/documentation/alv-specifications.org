@@ -1660,6 +1660,10 @@ ALV-CMD-350 checks GEOMAP under --advanced. List view IDs relying on this map di
 
 ALV-CMD-351 checks GEOMAPIMAGEUPDATE under --advanced. An explicit Reload after image selection requires online access. For the default operation set :map-image-use to "refresh" or "cached". Optimize alone does not establish a refresh. ALV checks :map-network and the target-specific :autodesk-session or :map-api-key availability.
 
+** Check converted GIS attributes against downstream Object Data reads
+
+ALV-CMD-352 checks BricsCAD V25 GISCONVERT under --advanced. List attributes actually converted to a GIS layer in :gis-attributes and those queried exclusively through Autodesk Object Data after conversion in :object-data-reads. Use matching case-sensitive layer-qualified IDs to distinguish identically named fields.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

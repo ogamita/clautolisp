@@ -172,5 +172,11 @@
          (funcall issue "ALV-CMD-351" (or reply (first args))
                   (format nil "Refreshing the map image requires ~A. Verify access or retain the documented cached image" missing)
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "GISCONVERT"))
+     (let ((fields (intersection (getf facts :gis-attributes) (getf facts :object-data-reads) :test #'equal)))
+       (when fields
+         (funcall issue "ALV-CMD-352" (first args)
+                  (format nil "Query ~{~A~^, ~} through the converted GIS layer. Object Data reads alone miss the new representation" fields)
+                  :warning))))
     ;; End of geographic checks.
     ))
