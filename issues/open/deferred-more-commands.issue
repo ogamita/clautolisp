@@ -337,7 +337,11 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
 - DMSTRETCH, TCONNECT, SELECTALIGNEDSOLIDS, SELECTALIGNEDFACES, SELECTCONNECTEDSOLIDS, SELECTCONNECTEDFACES and DMSELECTEDGES (BricsCAD)
   are done in 2.6.257 (=probes/sunset/probe-more-commands-40.lsp= and =-41.lsp=: BricsCAD V25 and V27). Not followed: the lengths of
   DMSTRETCH in V25, which also go by the view; the second one of two solids, that DMSTRETCH leaves twice in the drawing; a point that is
-  on a side itself in a view that leans, where V27 takes the side behind it. Not done: DMSTRETCH of balls, rings and leaning cones, and its
+  on a side itself in a view that leans, where V27 takes the side behind it. DMSTRETCH of solids with sides of splines,
+  lofted, twisted and revolved ones, balls, cones across their axis and rings along it is done in 2.6.281
+  (=probes/sunset/probe-dmstretch-bent.lsp= and =-2= to =-5=: V25; after one that it refuses V25 refuses all others of the session, so
+  that each needs one of its own). V25 leaves balls, rings, lying cones and twisted solids as they are along Z; here they are stretched as
+  along the other ways. Not done: revolved solids and rings across their axis (V25 does it), cones along a way that leans, and its
   continuity G1 where a side leans (here G0); Disconnect of TCONNECT, and TCONNECT to surfaces and regions. Not measured:
   SELECTALIGNEDSOLIDS where no other solid has a side in the plane (here nothing is selected, as in SELECTCONNECTEDSOLIDS, where this is
   measured); solids that are wholly past the second point of DMSTRETCH (here they move along).

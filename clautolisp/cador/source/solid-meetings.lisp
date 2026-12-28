@@ -451,6 +451,28 @@ it is so, or cannot be made so."
                          (push p points)))))))
       (append ends points))))
 
+(defun %place-of-touch (edge other point)
+  "Where EDGE touches OTHER near POINT: how near they are says little about it, where they go the same way says it well. POINT when
+they do not touch, or go along each other."
+  (let* ((at (%nearest-part edge point)) (reach (min 0.1d0 (/ (* 1d-3 *solid-size*) (max 1d-300 (%redge-length edge))))) (whole (%whole-redge-p edge))
+         (low (- at reach)) (high (+ at reach)) (across nil))
+    (flet ((place (part) (%redge-at edge (if whole (mod part 1) part)))
+           (away (part)
+             ;; the way of EDGE less what of it is along OTHER
+             (let* ((part (if whole (mod part 1) part)) (a (%vunit (%redge-way edge part))) (b (%vunit (%redge-way other (%nearest-part other (%redge-at edge part))))))
+               (%v- a (%v* (%dot-product a b) b)))))
+      (unless whole (setf low (max low 0.0d0) high (min high 1.0d0)))
+      (when (some (lambda (part) (< (nth-value 1 (%nearest-part other (place part))) (* 3d-7 (max 1 *solid-size*)))) (list low high))
+        (return-from %place-of-touch point))
+      (setf across (%v- (away high) (away low)))
+      (flet ((side (part) (%dot-product across (away part))))
+        (if (and (< low high) (< 1d-9 (%vlen across)) (<= (side low) 0 (side high)))
+            (progn
+              (loop repeat 40 do (let ((middle (/ (+ low high) 2))) (if (minusp (side middle)) (setf low middle) (setf high middle))))
+              (let ((touch (place low)))
+                (if (< (nth-value 1 (%nearest-part other touch)) (* 1d-7 (max 1 *solid-size*))) touch point)))
+            point)))))
+
 (defun %where-crossed (edge others)
   "The points where EDGE meets OTHERS. A curve that only touches another edge says little about where: when both are crossed at a clear
 angle close by, that is the place, the same one for all that go through it."
@@ -462,7 +484,7 @@ angle close by, that is the place, the same one for all that go through it."
         (let ((clear '()) (vague '()))
           (dolist (other others)
             (dolist (point (%redges-cross edge other))
-              (if (and (or (redge-curve edge) (redge-curve other)) (touching-p other point)) (push (cons point other) vague) (push point clear))))
+              (if (and (or (redge-curve edge) (redge-curve other)) (touching-p other point)) (push (cons (%place-of-touch edge other point) other) vague) (push point clear))))
           (append (loop for (point . other) in vague
                         unless (some (lambda (known) (and (< 0 (%vlen (%v- known point)) (* 1d-3 *solid-size*)) (%place-on-redge other known))) clear)
                           collect point)

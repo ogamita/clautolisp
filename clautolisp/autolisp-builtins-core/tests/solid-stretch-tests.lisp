@@ -128,3 +128,46 @@
  (list ~{(py ~A)~})" (mapcar #'first cases)))))
              (loop for got in (read-from-string text) for (source . expected) in cases
                    do (is (every (lambda (one other) (< (abs (- (read-from-string one) other)) 2d-4)) got expected) "~A ~A: ~A" dialect source got)))))
+
+(defun %bent-solids-give (dialect prelude &rest cases)
+  "Each case (SOURCE VOLUME X Y Z . BOX): what makes a solid, its volume, its centroid and the largest corner of its box."
+  (let* ((*read-default-float-format* 'double-float)
+         (text (%dialect-print dialect (format nil "(vl-load-com) (setvar \"DIMZIN\" 0) (setvar \"DELOBJ\" 1) (setq pi2 (* 2.0 pi) y0 '(0.0 0.0 0.0) y1 '(0.0 5.0 0.0)) ~A
+ (defun now ( / o r) (setq o (vlax-ename->vla-object (entlast)) r (list 0.0)) (if (= \"3DSOLID\" (cdr (assoc 0 (entget (entlast)))))
+   (progn (vla-getboundingbox o 'p 'q) (setq r (append (list (vla-get-volume o)) (vlax-get o 'Centroid) (vlax-safearray->list q))))) (mapcar '(lambda (x) (rtos x 2 6)) r))
+ (list ~{(progn ~A (now))~})" prelude (mapcar #'first cases)))))
+    (loop for got in (read-from-string text) for (source . expected) in cases
+          do (is (and (= (length got) (length expected)) (every (lambda (one other) (< (abs (- (read-from-string one) other)) (* 1d-4 (max 1 (abs other))))) got expected))
+                 "~A: ~A" source got))))
+
+(defparameter *ellipse-prelude*
+  "(defun ell (c m r from to) (entmakex (list '(0 . \"ELLIPSE\") '(100 . \"AcDbEntity\") '(100 . \"AcDbEllipse\") (cons 10 c) (cons 11 m) '(210 0.0 0.0 1.0) (cons 40 r) (cons 41 from) (cons 42 to))))
+ (defun lin (a b) (entmakex (list '(0 . \"LINE\") (cons 10 a) (cons 11 b))))
+ (defun part (from to / e) (setq e (ell '(3.0 0.0 0.0) '(0.0 2.0 0.0) 0.5 from to)) (command \"_.REGION\" e (lin (vlax-curve-getstartpoint e) (vlax-curve-getendpoint e)) \"\") (entlast))
+ (defun go (e cmd toks) (apply 'command (append (list cmd \"_MO\" \"_SO\" e \"\") toks))) (defun e1 () (ell '(3.0 0.0 0.0) '(0.0 2.0 0.0) 0.5 0.0 pi2))")
+
+(test solids-of-ellipses
+  ;; probe-solids-of-ellipses.lsp, AutoCAD 2022
+  (%bent-solids-give
+   :autocad-2022 *ellipse-prelude*
+   '("(go (e1) \"_.REVOLVE\" (list y0 y1 360.0))" 118.435d0 0d0 0d0 0d0 4d0 2d0 4d0)
+   '("(go (e1) \"_.REVOLVE\" (list y0 y1 90.0))" 29.6088d0 1.9629d0 0d0 -1.9629d0 4d0 2d0 0d0)
+   '("(go (ell '(3.0 0.0 0.0) '(1.0 1.0 0.0) 0.5 0.0 pi2) \"_.REVOLVE\" (list y0 y1 360.0))" 59.2176d0 0d0 0.0625d0 0d0 4.118d0 1.118d0 4.118d0)
+   '("(go (part 0.5 2.0) \"_.REVOLVE\" (list y0 y1 200.0))" 3.8634d0 -0.2164d0 0.5548d0 -1.2274d0 2.5206d0 1.7552d0 0.8621d0)
+   '("(go (part 0.0 pi) \"_.REVOLVE\" (list '(3.0 0.0 0.0) '(3.0 5.0 0.0) 360.0))" 8.3776d0 3d0 0d0 0d0 4d0 2d0 1d0)
+   '("(go (e1) \"_.EXTRUDE\" (list \"_D\" '(0.0 0.0 0.0) '(2.0 1.0 4.0)))" 25.1327d0 4d0 0.5d0 2d0 6d0 3d0 4d0)
+   '("(go (part 0.5 2.0) \"_.EXTRUDE\" (list \"_D\" '(0.0 0.0 0.0) '(2.0 1.0 4.0)))" 2.01d0 3.2025d0 1.03d0 2d0 4.5206d0 2.7552d0 4d0)
+   '("(go (e1) \"_.EXTRUDE\" (list \"_T\" 5.0 4.0))" 18.8647d0 3d0 0d0 1.7876d0 4d0 2d0 4d0)))
+
+(test dmstretch-of-solids-with-bent-sides
+  ;; probe-dmstretch-bent.lsp to -5.lsp, BricsCAD V25; the ball upward, which V25 leaves, is 7/4 of itself
+  (%bent-solids-give
+   :bricscad-v25 "(defun ds (a b l) (command \"_.DMSTRETCH\" (entlast) \"\" a b l \"\")) (defun cone () (command \"_.CONE\" '(3.0 1.0 0.0) 1.0 \"_T\" 0.5 4.0))"
+   '("(command \"_.SPLINE\" '(2.0 0.0 0.0) '(4.0 -1.0 0.0) '(6.0 1.0 0.0) '(4.0 3.0 0.0) \"_C\") (command \"_.EXTRUDE\" \"_MO\" \"_SO\" (entlast) \"\" 4.0) (ds '(0.0 0.0 1.5) '(0.0 0.0 2.5) 3.0)"
+     75.143d0 3.948d0 0.929d0 3d0 6.0004d0 3.0009d0 6d0)
+   ;; the planes touch the smaller circle
+   '("(cone) (ds '(2.5 -9.0 0.0) '(3.5 -9.0 0.0) 3.0)" 18.303d0 4d0 1d0 1.6665d0 6d0 2d0 4d0)
+   '("(command \"_.SPHERE\" '(3.0 1.0 2.0) 1.5) (ds '(2.5 -9.0 0.0) '(3.5 -9.0 0.0) 3.0)" 27.7507d0 4d0 1d0 2d0 6.5d0 2.5d0 3.5d0)
+   '("(command \"_.SPHERE\" '(3.0 1.0 2.0) 1.5) (ds '(0.0 0.0 0.0) '(0.0 0.0 4.0) 7.0)" 24.7401d0 3d0 1d0 3.5d0 4.5d0 2.5d0 6.125d0)
+   ;; the parts by integration
+   '("(cone) (command \"_.SLICE\" (entlast) \"\" \"_YZ\" '(2.5 0.0 0.0) '(0.0 0.0 0.0))" 0.9221117d0 2.3518871d0 1d0 1.0996906d0 2.5d0 1.8660254d0 4d0)))

@@ -1,0 +1,44 @@
+product "BricsCAD" "25.0 BricsCAD"
+STRETCH ring along x
+  3DSOLID layer 0 VOLUME 9.8696 CENTROID (3.0 1.0 2.0) box (0.5 -1.5 1.5)(5.5 3.5 2.5)
+== "_.DMSTRETCH" (E "" (2.5 -9.0 0.0) (3.5 -9.0 0.0) 3.0 "")
+ :"_.DMSTRETCH" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :E 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(2.5 -9.0 0.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(3.5 -9.0 0.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :3.0 0 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID layer 0 VOLUME 13.0583 CENTROID (4.0 1.0 2.0) box (0.5 -1.5 1.5)(7.5 3.5 2.5)
+  areas ((0.5 NONE) (1.0 NONE) (1.5 20.4822) (2.0 16.6137) (2.5 20.4822) (3.0 NONE) (4.0 NONE) (5.0 NONE) (7.0 NONE))
+STRETCH ring up, all
+  3DSOLID layer 0 VOLUME 9.8696 CENTROID (3.0 1.0 2.0) box (0.5 -1.5 1.5)(5.5 3.5 2.5)
+== "_.DMSTRETCH" (E "" (0.0 0.0 0.0) (0.0 0.0 4.0) 7.0 "")
+ :"_.DMSTRETCH" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :E 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(0.0 0.0 0.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(0.0 0.0 4.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :7.0 0 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID layer 0 VOLUME 9.8696 CENTROID (3.0 1.0 2.0) box (0.5 -1.5 1.5)(5.5 3.5 2.5)
+  areas ((0.5 NONE) (1.0 NONE) (1.5 12.5664) (2.0 12.5664) (2.5 12.5664) (3.0 NONE) (4.0 NONE) (5.0 NONE) (7.0 NONE))
+STRETCH ring up, a part
+  3DSOLID layer 0 VOLUME 9.8696 CENTROID (3.0 1.0 2.0) box (0.5 -1.5 1.5)(5.5 3.5 2.5)
+== "_.DMSTRETCH" (E "" (0.0 0.0 1.5) (0.0 0.0 2.5) 3.0 "")
+ :"_.DMSTRETCH" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :E 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(0.0 0.0 1.5) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(0.0 0.0 2.5) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 9.8696 CENTROID (3.0 1.0 2.0) box (0.5 -1.5 1.5)(5.5 3.5 2.5)
+  areas ((0.5 NONE) (1.0 NONE) (1.5 12.5664) (2.0 12.5664) (2.5 12.5664) (3.0 NONE) (4.0 NONE) (5.0 NONE) (7.0 NONE))
+STRETCH ring along x
+  3DSOLID layer 0 VOLUME 9.8696 CENTROID (3.0 1.0 2.0) box (0.5 -1.5 1.5)(5.5 3.5 2.5)
+== "_.DMSTRETCH" (E "" (2.5 -9.0 0.0) (3.5 -9.0 0.0) 3.0 "")
+ :"_.DMSTRETCH" 1 "Saisie invalide"
+ :E 1 "Saisie invalide"
+ :"" 1 "Saisie invalide"
+ :(2.5 -9.0 0.0) 1 "Saisie invalide"
+ :(3.5 -9.0 0.0) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 9.8696 CENTROID (3.0 1.0 2.0) box (0.5 -1.5 1.5)(5.5 3.5 2.5)
+  areas ((0.5 NONE) (1.0 NONE) (1.5 12.5664) (2.0 12.5664) (2.5 12.5664) (3.0 NONE) (4.0 NONE) (5.0 NONE) (7.0 NONE))
+END

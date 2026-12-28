@@ -251,7 +251,6 @@ middle of a side. That one is along X when the radius is a number; on BricsCAD i
   (ecase why
     (:flat "the height is 0 along the normal of the outline")
     (:taper "the outline cannot get smaller or larger by this angle, or clautolisp cannot do it with these corners")
-    (:ellipse "clautolisp does not do this with a part of an ellipse")
     (:plane "the axis is not in the plane of the outline")
     (:crossed "the outline is on both sides of the axis")))
 

@@ -1,0 +1,250 @@
+product "BricsCAD" "25.0 BricsCAD"
+STRETCH twisted up, all
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.481 1.4324 2.0) box (0.567 -0.5 0.0)(4.0311 3.7141 4.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 0.0) (0.0 0.0 4.0) 7.0 "")
+ :"_.DMSTRETCH" 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :E 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :"" 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :(0.0 0.0 0.0) 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :(0.0 0.0 4.0) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.481 1.4324 2.0) box (0.567 -0.5 0.0)(4.0311 3.7141 4.0)
+  areas ((0.5 2.0) (1.0 2.0) (1.5 2.0) (2.0 2.0) (2.5 2.0) (3.0 2.0) (4.0 2.0) (5.0 NONE) (7.0 NONE))
+STRETCH twisted up, a part
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.481 1.4324 2.0) box (0.567 -0.5 0.0)(4.0311 3.7141 4.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 1.5) (0.0 0.0 2.5) 3.0 "")
+ :"_.DMSTRETCH" 1 "Erreur survenue dans la commande manipulateur."
+ :E 1 "Erreur survenue dans la commande manipulateur."
+ :"" 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 1.5) 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 2.5) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.481 1.4324 2.0) box (0.567 -0.5 0.0)(4.0311 3.7141 4.0)
+  areas ((0.5 2.0) (1.0 2.0) (1.5 2.0) (2.0 2.0) (2.5 2.0) (3.0 2.0) (4.0 2.0) (5.0 NONE) (7.0 NONE))
+STRETCH twisted along x
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.481 1.4324 2.0) box (0.567 -0.5 0.0)(4.0311 3.7141 4.0)
+== "_.DMSTRETCH" (E "" (2.5 -9.0 0.0) (3.5 -9.0 0.0) 3.0 "")
+ :"_.DMSTRETCH" 1 "Erreur survenue dans la commande manipulateur."
+ :E 1 "Erreur survenue dans la commande manipulateur."
+ :"" 1 "Erreur survenue dans la commande manipulateur."
+ :(2.5 -9.0 0.0) 1 "Erreur survenue dans la commande manipulateur."
+ :(3.5 -9.0 0.0) 1 "Erreur survenue dans la commande manipulateur."
+ :3.0 0 "Erreur survenue dans la commande manipulateur."
+  3DSOLID layer 0 VOLUME 14.1136 CENTROID (3.3591 1.3531 1.788) box (0.567 -0.5 0.0)(6.0311 3.7141 4.0)
+  areas ((0.5 4.0173) (1.0 4.0706) (1.5 4.1648) (2.0 4.1206) (2.5 3.6976) (3.0 2.9302) (4.0 2.0) (5.0 NONE) (7.0 NONE))
+STRETCH cone up, all
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (3.0 1.0 1.5714) box (2.0 0.0 0.0)(4.0 2.0 4.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 0.0) (0.0 0.0 4.0) 7.0 "")
+ :"_.DMSTRETCH" 1 "Erreur survenue dans la commande manipulateur."
+ :E 1 "Erreur survenue dans la commande manipulateur."
+ :"" 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 0.0) 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 4.0) 1 "Erreur survenue dans la commande manipulateur."
+ :7.0 0 "Erreur survenue dans la commande manipulateur."
+  3DSOLID layer 0 VOLUME 12.8281 CENTROID (3.0 1.0 2.75) box (2.0 0.0 0.0)(4.0 2.0 7.0)
+  areas ((0.5 2.9212) (1.0 2.7088) (1.5 2.5045) (2.0 2.3081) (2.5 2.1198) (3.0 1.9395) (4.0 1.6029) (5.0 1.2983) (7.0 0.7854))
+STRETCH cone up, a part
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (3.0 1.0 1.5714) box (2.0 0.0 0.0)(4.0 2.0 4.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 1.5) (0.0 0.0 2.5) 3.0 "")
+ :"_.DMSTRETCH" 1 "Erreur survenue dans la commande manipulateur."
+ :E 1 "Erreur survenue dans la commande manipulateur."
+ :"" 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 1.5) 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 2.5) 1 "Erreur survenue dans la commande manipulateur."
+ :3.0 0 "Erreur survenue dans la commande manipulateur."
+  3DSOLID layer 0 VOLUME 10.8728 CENTROID (3.0 1.0 2.4718) box (2.0 0.0 0.0)(4.0 2.0 6.0)
+  areas ((0.5 2.7612) (1.0 2.4053) (1.5 2.0739) (2.0 1.9689) (2.5 1.8667) (3.0 1.7671) (4.0 1.5763) (5.0 1.2272) (7.0 NONE))
+STRETCH cone along x
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (3.0 1.0 1.5714) box (2.0 0.0 0.0)(4.0 2.0 4.0)
+== "_.DMSTRETCH" (E "" (2.5 -9.0 0.0) (3.5 -9.0 0.0) 3.0 "")
+ :"_.DMSTRETCH" 1 "Erreur survenue dans la commande manipulateur."
+ :E 1 "Erreur survenue dans la commande manipulateur."
+ :"" 1 "Erreur survenue dans la commande manipulateur."
+ :(2.5 -9.0 0.0) 1 "Erreur survenue dans la commande manipulateur."
+ :(3.5 -9.0 0.0) 1 "Erreur survenue dans la commande manipulateur."
+ :3.0 0 "Erreur survenue dans la commande manipulateur."
+  3DSOLID layer 0 VOLUME 18.303 CENTROID (4.0 1.0 1.6665) box (2.0 0.0 0.0)(6.0 2.0 4.0)
+  areas ((0.5 6.325) (1.0 5.7043) (1.5 5.1053) (2.0 4.5272) (2.5 3.9685) (3.0 3.4264) (4.0 2.3562) (5.0 NONE) (7.0 NONE))
+STRETCH urn up, all
+  3DSOLID layer 0 VOLUME 29.609 CENTROID (0.0 0.0 2.0) box (-3.5 -3.5 1.0)(3.5 3.5 3.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 0.0) (0.0 0.0 4.0) 7.0 "")
+ :"_.DMSTRETCH" 1 "Erreur survenue dans la commande manipulateur."
+ :E 1 "Erreur survenue dans la commande manipulateur."
+ :"" 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 0.0) 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 4.0) 1 "Erreur survenue dans la commande manipulateur."
+ :7.0 0 "Erreur survenue dans la commande manipulateur."
+  3DSOLID layer 0 VOLUME 51.8139 CENTROID (0.0 0.0 3.5) box (-3.5 -3.5 1.75)(3.5 3.5 5.25)
+  areas ((0.5 NONE) (1.0 NONE) (1.5 NONE) (2.0 9.709) (2.5 15.4689) (3.0 18.0638) (4.0 18.0638) (5.0 9.709) (7.0 NONE))
+STRETCH urn up, a part
+  3DSOLID layer 0 VOLUME 29.609 CENTROID (0.0 0.0 2.0) box (-3.5 -3.5 1.0)(3.5 3.5 3.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 1.5) (0.0 0.0 2.5) 3.0 "")
+ :"_.DMSTRETCH" 1 "Erreur survenue dans la commande manipulateur."
+ :E 1 "Erreur survenue dans la commande manipulateur."
+ :"" 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 1.5) 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 2.5) 1 "Erreur survenue dans la commande manipulateur."
+ :3.0 0 "Erreur survenue dans la commande manipulateur."
+  3DSOLID layer 0 VOLUME 65.6718 CENTROID (0.0 0.0 3.0) box (-3.5 -3.5 1.0)(3.5 3.5 5.0)
+  areas ((0.5 NONE) (1.0 28.2909) (1.5 16.3242) (2.0 17.7715) (2.5 18.5859) (3.0 18.8496) (4.0 17.7715) (5.0 28.2909) (7.0 NONE))
+STRETCH urn along x
+  3DSOLID layer 0 VOLUME 29.609 CENTROID (0.0 0.0 2.0) box (-3.5 -3.5 1.0)(3.5 3.5 3.0)
+== "_.DMSTRETCH" (E "" (2.5 -9.0 0.0) (3.5 -9.0 0.0) 3.0 "")
+ :"_.DMSTRETCH" 1 "Erreur survenue dans la commande manipulateur."
+ :E 1 "Erreur survenue dans la commande manipulateur."
+ :"" 1 "Erreur survenue dans la commande manipulateur."
+ :(2.5 -9.0 0.0) 1 "Erreur survenue dans la commande manipulateur."
+ :(3.5 -9.0 0.0) 1 "Erreur survenue dans la commande manipulateur."
+ :3.0 0 "Erreur survenue dans la commande manipulateur."
+  3DSOLID layer 0 VOLUME 40.3399 CENTROID (1.0747 -0.0001 2.0) box (-3.5 -3.5 1.0)(5.5 3.5 3.0)
+  areas ((0.5 NONE) (1.0 30.5295) (1.5 22.2537) (2.0 25.5942) (2.5 22.2537) (3.0 30.5295) (4.0 NONE) (5.0 NONE) (7.0 NONE))
+STRETCH ball up, all
+  3DSOLID layer 0 VOLUME 14.1372 CENTROID (3.0 1.0 2.0) box (1.5 -0.5 0.5)(4.5 2.5 3.5)
+== "_.DMSTRETCH" (E "" (0.0 0.0 0.0) (0.0 0.0 4.0) 7.0 "")
+ :"_.DMSTRETCH" 1 "Erreur survenue dans la commande manipulateur."
+ :E 1 "Erreur survenue dans la commande manipulateur."
+ :"" 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 0.0) 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 4.0) 1 "Erreur survenue dans la commande manipulateur."
+ :7.0 0 "Erreur survenue dans la commande manipulateur."
+  3DSOLID layer 0 VOLUME 14.1372 CENTROID (3.0 1.0 2.0) box (1.5 -0.5 0.5)(4.5 2.5 3.5)
+  areas ((0.5 0.0) (1.0 3.927) (1.5 6.2832) (2.0 7.0686) (2.5 6.2832) (3.0 3.927) (4.0 NONE) (5.0 NONE) (7.0 NONE))
+STRETCH ball up, a part
+  3DSOLID layer 0 VOLUME 14.1372 CENTROID (3.0 1.0 2.0) box (1.5 -0.5 0.5)(4.5 2.5 3.5)
+== "_.DMSTRETCH" (E "" (0.0 0.0 1.5) (0.0 0.0 2.5) 3.0 "")
+ :"_.DMSTRETCH" 1 "Erreur survenue dans la commande manipulateur."
+ :E 1 "Erreur survenue dans la commande manipulateur."
+ :"" 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 1.5) 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 2.5) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 14.1372 CENTROID (3.0 1.0 2.0) box (1.5 -0.5 0.5)(4.5 2.5 3.5)
+  areas ((0.5 0.0) (1.0 3.927) (1.5 6.2832) (2.0 7.0686) (2.5 6.2832) (3.0 3.927) (4.0 NONE) (5.0 NONE) (7.0 NONE))
+STRETCH ball along x
+  3DSOLID layer 0 VOLUME 14.1372 CENTROID (3.0 1.0 2.0) box (1.5 -0.5 0.5)(4.5 2.5 3.5)
+== "_.DMSTRETCH" (E "" (2.5 -9.0 0.0) (3.5 -9.0 0.0) 3.0 "")
+ :"_.DMSTRETCH" 1 "Saisie invalide"
+ :E 1 "Saisie invalide"
+ :"" 1 "Saisie invalide"
+ :(2.5 -9.0 0.0) 1 "Saisie invalide"
+ :(3.5 -9.0 0.0) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 14.1372 CENTROID (3.0 1.0 2.0) box (1.5 -0.5 0.5)(4.5 2.5 3.5)
+  areas ((0.5 0.0) (1.0 3.927) (1.5 6.2832) (2.0 7.0686) (2.5 6.2832) (3.0 3.927) (4.0 NONE) (5.0 NONE) (7.0 NONE))
+STRETCH cone after the ball up, all
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (3.0 1.0 1.5714) box (2.0 0.0 0.0)(4.0 2.0 4.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 0.0) (0.0 0.0 4.0) 7.0 "")
+ :"_.DMSTRETCH" 1 "Saisie invalide"
+ :E 1 "Saisie invalide"
+ :"" 1 "Saisie invalide"
+ :(0.0 0.0 0.0) 1 "Saisie invalide"
+ :(0.0 0.0 4.0) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (3.0 1.0 1.5714) box (2.0 0.0 0.0)(4.0 2.0 4.0)
+  areas ((0.5 2.7612) (1.0 2.4053) (1.5 2.0739) (2.0 1.7671) (2.5 1.4849) (3.0 1.2272) (4.0 0.7854) (5.0 NONE) (7.0 NONE))
+STRETCH cone after the ball up, a part
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (3.0 1.0 1.5714) box (2.0 0.0 0.0)(4.0 2.0 4.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 1.5) (0.0 0.0 2.5) 3.0 "")
+ :"_.DMSTRETCH" 1 "Saisie invalide"
+ :E 1 "Saisie invalide"
+ :"" 1 "Saisie invalide"
+ :(0.0 0.0 1.5) 1 "Saisie invalide"
+ :(0.0 0.0 2.5) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (3.0 1.0 1.5714) box (2.0 0.0 0.0)(4.0 2.0 4.0)
+  areas ((0.5 2.7612) (1.0 2.4053) (1.5 2.0739) (2.0 1.7671) (2.5 1.4849) (3.0 1.2272) (4.0 0.7854) (5.0 NONE) (7.0 NONE))
+STRETCH cone after the ball along x
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (3.0 1.0 1.5714) box (2.0 0.0 0.0)(4.0 2.0 4.0)
+== "_.DMSTRETCH" (E "" (2.5 -9.0 0.0) (3.5 -9.0 0.0) 3.0 "")
+ :"_.DMSTRETCH" 1 "Saisie invalide"
+ :E 1 "Saisie invalide"
+ :"" 1 "Saisie invalide"
+ :(2.5 -9.0 0.0) 1 "Saisie invalide"
+ :(3.5 -9.0 0.0) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (3.0 1.0 1.5714) box (2.0 0.0 0.0)(4.0 2.0 4.0)
+  areas ((0.5 2.7612) (1.0 2.4053) (1.5 2.0739) (2.0 1.7671) (2.5 1.4849) (3.0 1.2272) (4.0 0.7854) (5.0 NONE) (7.0 NONE))
+STRETCH vase after the ball up, all
+  3DSOLID layer 0 VOLUME 9.4294 CENTROID (3.0 1.0 2.0574) box (1.8 -0.2 0.0)(4.2 2.2 4.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 0.0) (0.0 0.0 4.0) 7.0 "")
+ :"_.DMSTRETCH" 1 "Erreur survenue dans la commande manipulateur."
+ :E 1 "Erreur survenue dans la commande manipulateur."
+ :"" 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 0.0) 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 4.0) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 9.4294 CENTROID (3.0 1.0 2.0574) box (1.8 -0.2 0.0)(4.2 2.2 4.0)
+  areas ((0.5 2.7574) (1.0 2.0182) (1.5 1.639) (2.0 1.5394) (2.5 1.7014) (3.0 2.1701) (4.0 4.5239) (5.0 NONE) (7.0 NONE))
+STRETCH vase after the ball up, a part
+  3DSOLID layer 0 VOLUME 9.4294 CENTROID (3.0 1.0 2.0574) box (1.8 -0.2 0.0)(4.2 2.2 4.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 1.5) (0.0 0.0 2.5) 3.0 "")
+ :"_.DMSTRETCH" 1 "Erreur survenue dans la commande manipulateur."
+ :E 1 "Erreur survenue dans la commande manipulateur."
+ :"" 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 1.5) 1 "Erreur survenue dans la commande manipulateur."
+ :(0.0 0.0 2.5) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 9.4294 CENTROID (3.0 1.0 2.0574) box (1.8 -0.2 0.0)(4.2 2.2 4.0)
+  areas ((0.5 2.7574) (1.0 2.0182) (1.5 1.639) (2.0 1.5394) (2.5 1.7014) (3.0 2.1701) (4.0 4.5239) (5.0 NONE) (7.0 NONE))
+STRETCH vase after the ball along x
+  3DSOLID layer 0 VOLUME 9.4294 CENTROID (3.0 1.0 2.0574) box (1.8 -0.2 0.0)(4.2 2.2 4.0)
+== "_.DMSTRETCH" (E "" (2.5 -9.0 0.0) (3.5 -9.0 0.0) 3.0 "")
+ :"_.DMSTRETCH" 1 "Erreur survenue dans la commande manipulateur."
+ :E 1 "Erreur survenue dans la commande manipulateur."
+ :"" 1 "Erreur survenue dans la commande manipulateur."
+ :(2.5 -9.0 0.0) 1 "Erreur survenue dans la commande manipulateur."
+ :(3.5 -9.0 0.0) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 9.4294 CENTROID (3.0 1.0 2.0574) box (1.8 -0.2 0.0)(4.2 2.2 4.0)
+  areas ((0.5 2.7574) (1.0 2.0182) (1.5 1.639) (2.0 1.5394) (2.5 1.7014) (3.0 2.1701) (4.0 4.5239) (5.0 NONE) (7.0 NONE))
+STRETCH lying cone up, all
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (2.5714 1.0 2.0) box (1.0 0.0 1.0)(5.0 2.0 3.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 0.0) (0.0 0.0 4.0) 7.0 "")
+ :"_.DMSTRETCH" 1 "Saisie invalide"
+ :E 1 "Saisie invalide"
+ :"" 1 "Saisie invalide"
+ :(0.0 0.0 0.0) 1 "Saisie invalide"
+ :(0.0 0.0 4.0) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (2.5714 1.0 2.0) box (1.0 0.0 1.0)(5.0 2.0 3.0)
+  areas ((0.5 NONE) (1.0 0.0) (1.5 4.2959) (2.0 6.0) (2.5 4.2959) (3.0 0.0) (4.0 NONE) (5.0 NONE) (7.0 NONE))
+STRETCH lying cone up, a part
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (2.5714 1.0 2.0) box (1.0 0.0 1.0)(5.0 2.0 3.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 1.5) (0.0 0.0 2.5) 3.0 "")
+ :"_.DMSTRETCH" 1 "Saisie invalide"
+ :E 1 "Saisie invalide"
+ :"" 1 "Saisie invalide"
+ :(0.0 0.0 1.5) 1 "Saisie invalide"
+ :(0.0 0.0 2.5) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (2.5714 1.0 2.0) box (1.0 0.0 1.0)(5.0 2.0 3.0)
+  areas ((0.5 NONE) (1.0 0.0) (1.5 4.2959) (2.0 6.0) (2.5 4.2959) (3.0 0.0) (4.0 NONE) (5.0 NONE) (7.0 NONE))
+STRETCH lying cone along x
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (2.5714 1.0 2.0) box (1.0 0.0 1.0)(5.0 2.0 3.0)
+== "_.DMSTRETCH" (E "" (2.5 -9.0 0.0) (3.5 -9.0 0.0) 3.0 "")
+ :"_.DMSTRETCH" 1 "Saisie invalide"
+ :E 1 "Saisie invalide"
+ :"" 1 "Saisie invalide"
+ :(2.5 -9.0 0.0) 1 "Saisie invalide"
+ :(3.5 -9.0 0.0) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 7.3303 CENTROID (2.5714 1.0 2.0) box (1.0 0.0 1.0)(5.0 2.0 3.0)
+  areas ((0.5 NONE) (1.0 0.0) (1.5 4.2959) (2.0 6.0) (2.5 4.2959) (3.0 0.0) (4.0 NONE) (5.0 NONE) (7.0 NONE))
+STRETCH prism after it up, all
+  3DSOLID layer 0 VOLUME 50.0959 CENTROID (3.948 0.929 2.0) box (1.9177 -1.014 0.0)(6.0004 3.0009 4.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 0.0) (0.0 0.0 4.0) 7.0 "")
+ :"_.DMSTRETCH" 1 "Saisie invalide"
+ :E 1 "Saisie invalide"
+ :"" 1 "Saisie invalide"
+ :(0.0 0.0 0.0) 1 "Saisie invalide"
+ :(0.0 0.0 4.0) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 50.0959 CENTROID (3.948 0.929 2.0) box (1.9177 -1.014 0.0)(6.0004 3.0009 4.0)
+  areas ((0.5 12.7266) (1.0 12.7854) (1.5 12.5236) (2.0 12.5235) (2.5 12.5288) (3.0 12.5115) (4.0 12.5276) (5.0 NONE) (7.0 NONE))
+STRETCH prism after it up, a part
+  3DSOLID layer 0 VOLUME 50.0959 CENTROID (3.948 0.929 2.0) box (1.9177 -1.014 0.0)(6.0004 3.0009 4.0)
+== "_.DMSTRETCH" (E "" (0.0 0.0 1.5) (0.0 0.0 2.5) 3.0 "")
+ :"_.DMSTRETCH" 1 "Saisie invalide"
+ :E 1 "Saisie invalide"
+ :"" 1 "Saisie invalide"
+ :(0.0 0.0 1.5) 1 "Saisie invalide"
+ :(0.0 0.0 2.5) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 50.0959 CENTROID (3.948 0.929 2.0) box (1.9177 -1.014 0.0)(6.0004 3.0009 4.0)
+  areas ((0.5 12.7266) (1.0 12.7854) (1.5 12.5236) (2.0 12.5235) (2.5 12.5288) (3.0 12.5115) (4.0 12.5276) (5.0 NONE) (7.0 NONE))
+STRETCH prism after it along x
+  3DSOLID layer 0 VOLUME 50.0959 CENTROID (3.948 0.929 2.0) box (1.9177 -1.014 0.0)(6.0004 3.0009 4.0)
+== "_.DMSTRETCH" (E "" (2.5 -9.0 0.0) (3.5 -9.0 0.0) 3.0 "")
+ :"_.DMSTRETCH" 1 "Saisie invalide"
+ :E 1 "Saisie invalide"
+ :"" 1 "Saisie invalide"
+ :(2.5 -9.0 0.0) 1 "Saisie invalide"
+ :(3.5 -9.0 0.0) 0 "Saisie invalide"
+  3DSOLID layer 0 VOLUME 50.0959 CENTROID (3.948 0.929 2.0) box (1.9177 -1.014 0.0)(6.0004 3.0009 4.0)
+  areas ((0.5 12.7266) (1.0 12.7854) (1.5 12.5236) (2.0 12.5235) (2.5 12.5288) (3.0 12.5115) (4.0 12.5276) (5.0 NONE) (7.0 NONE))
+END
