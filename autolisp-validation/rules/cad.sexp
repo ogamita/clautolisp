@@ -4811,14 +4811,14 @@
     (:id "ALV-CMD-020-NEG" :kind :negative :status :scenario :fixture "Verified native BricsCAD target implementing BIMCLASSIFY, or cador probe explicitly requiring logging only" :expect :no-finding)
     (:id "ALV-CMD-020-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-021" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-021" :revision 2 :category :cmd :volume :cad
    :title "Cador model-only no-op relied on for a required effect"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :availability :project-contracts :effects)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :error :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Cador model-only no-op relied on for a required effect" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -PDFIMPORT" "AutoLISP Spec 0.14.87 / Command Entry: ARRAYCLASSIC")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -PDFIMPORT" "AutoLISP Spec 0.14.87 / Command Entry: ARRAYCLASSIC" "rules/cador-effects-2.6.279.txt")
    :tests (
     (:id "ALV-CMD-021-POS" :kind :positive :status :scenario :fixture "Pinned cador target lists -PDFIMPORT as recognized model-only no-op; subsequent code requires imported geometry" :expect :finding)
     (:id "ALV-CMD-021-NEG" :kind :negative :status :scenario :fixture "On a verified target that imports geometry, or explicit permitted no-effect test" :expect :no-finding)

@@ -159,3 +159,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-018 Verify drawing space requirements.
 - [x] ALV-CMD-019 Reject EXPLODE of a known MINSERT.
 - [x] ALV-CMD-020 Check required effects against Cador dispatch.
+- [x] ALV-CMD-021 Check required effects of Cador no-ops.

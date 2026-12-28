@@ -358,6 +358,10 @@ ALV-CMD-019 checks a single EXPLODE operand on AutoCAD 2022 and 2026. Supply :mi
 
 ALV-CMD-020 uses the clautolisp dialect and :command-facts (:cador-build "2.6.279" :required-effects ("BIMCLASSIFY")). Require the bundled standard Cador namespace and international command names. A required operation with no handler is an error. Logging alone and unverified builds are excluded.
 
+** Check required effects of Cador no-ops
+
+ALV-CMD-021 uses the same pinned :cador-build and :required-effects policy as ALV-CMD-020. The 17 measured no-op handlers accept command tokens but cannot supply requested effects such as imported PDF geometry. A log-only test requires no modeled effect.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

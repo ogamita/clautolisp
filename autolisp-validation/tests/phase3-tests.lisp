@@ -518,4 +518,17 @@
     (assert (not (drawing-hit "ALV-CMD-020" "(command \"_LINE\")" facts "clautolisp")))
     (assert (= 1271 (loop for kind being the hash-values of *cador-effects*
                           count (equal kind "not-implemented")))))
+  (let ((count 0))
+    (maphash
+     (lambda (name kind)
+       (when (equal kind "model-no-op")
+         (incf count)
+         (let ((text (format nil "(command ~S)" (concatenate 'string "_." name)))
+               (facts (list :cador-build "2.6.279" :required-effects (list name))))
+           (assert (drawing-hit "ALV-CMD-021" text facts "clautolisp"))
+           (assert (not (drawing-hit "ALV-CMD-020" text facts "clautolisp")))
+           (assert (not (drawing-hit "ALV-CMD-021" text facts "autocad-2022")))
+           (assert (not (drawing-hit "ALV-CMD-021" text nil "clautolisp"))))))
+     *cador-effects*)
+    (assert (= count 17)))
   :done)
