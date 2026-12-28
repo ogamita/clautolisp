@@ -6566,14 +6566,14 @@
     (:id "ALV-CAD-266-NEG" :kind :negative :status :scenario :fixture "Preserve appropriate parametric representation or explicitly validate downstream editability" :expect :no-finding)
     (:id "ALV-CAD-266-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-097" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-097" :revision 2 :category :cmd :volume :cad
    :title "Second in-place reference edit started before ending active session"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :command-traces)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Second in-place reference edit started before ending active session" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: REFEDIT" "AutoLISP Spec 0.14.87 / Command Entry: -REFEDIT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: REFEDIT" "AutoLISP Spec 0.14.87 / Command Entry: -REFEDIT" "../probes/sunset/probe-refedit.lsp")
    :tests (
     (:id "ALV-CMD-097-POS" :kind :positive :status :scenario :fixture "Verified existing active REFEDIT session; attempt another reference edit without REFCLOSE" :expect :finding)
     (:id "ALV-CMD-097-NEG" :kind :negative :status :scenario :fixture "End first session successfully before editing another reference" :expect :no-finding)

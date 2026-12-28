@@ -666,6 +666,10 @@ ALV-CMD-095 checks the BricsCAD V25 -IMPORT filename prompt under --advanced wit
 
 ALV-CMD-096 checks AutoCAD PDFSHXTEXT and -PDFSHXTEXT under --advanced with :command-facts (:shx-font "asian-big" :pdf-text-use "editable"). Apply these facts to verified imported SHX geometry. Settings-only traces do not attempt recognition. Use "geometry" for workflows that keep the imported outlines.
 
+** Track active in-place reference edits
+
+ALV-CMD-097 checks native REFEDIT and -REFEDIT under --advanced with :command-facts (:reference-session "active"). A second edit requires closing the current one. Use :refedit-result "success" or :refclose-result "success" for confirmed transitions. Failed closure retains the active session. See probes/sunset/probe-refedit.lsp.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
