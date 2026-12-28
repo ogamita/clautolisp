@@ -257,3 +257,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-116 Check layout merge removal against downstream sheet dependencies.
 - [x] ALV-CMD-117 Check LAYOUT creation at the drawing capacity limit.
 - [x] ALV-CMD-118 Check DATALINKUPDATE writeback against authorized source files.
+- [x] ALV-CMD-119 Check all-links synchronization against the intended link set.

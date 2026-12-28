@@ -728,6 +728,10 @@ ALV-CMD-117 checks native LAYOUT New, Copy and Template requests with :layout-co
 
 ALV-CMD-118 checks native DATALINKUPDATE Write under --advanced. Map table bindings to external sources with :data-link-files (("costs" "budget.xlsx")) and enumerate authorized paths in :writable-link-files (). Omission means unknown. Paths are matched exactly, without accessing files. Rebinding a table invalidates its selection mapping.
 
+** Check all-links synchronization against the intended link set
+
+ALV-CMD-119 checks native DATALINKUPDATE in either direction under --advanced. List known link names in :drawing-links ("Costs" "Rates") and permitted links in :sync-links ("Costs"). The All Data Links branch is checked independently of external file permissions. An omitted authorization is unknown.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
