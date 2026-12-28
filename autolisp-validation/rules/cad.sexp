@@ -11961,14 +11961,14 @@
     (:id "ALV-CMD-359-NEG" :kind :negative :status :scenario :fixture "Detach intended instance without cache deletion or preserve required references" :expect :no-finding)
     (:id "ALV-CMD-359-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-360" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-360" :revision 2 :category :cmd :volume :cad
    :title "All-cache deletion exceeds authorized point cloud cleanup"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :file-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "All-cache deletion exceeds authorized point cloud cleanup" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -POINTCLOUDDELETEITEM")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -POINTCLOUDDELETEITEM" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-360-POS" :kind :positive :status :scenario :fixture "Verified All includes unrelated cache entries" :expect :finding)
     (:id "ALV-CMD-360-NEG" :kind :negative :status :scenario :fixture "Select verified intended indices only" :expect :no-finding)

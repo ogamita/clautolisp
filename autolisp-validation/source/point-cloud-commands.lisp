@@ -44,6 +44,14 @@
      (let* ((rows (deleted-cloud-rows analysis name args values facts))
             (lost (intersection (loop for row in rows append (cddr row))
                                 (getf facts :required-insertions) :test #'equal)))
+       (let ((scope (getf facts :cache-cleanup-scope :unknown)))
+         (when (and (equal name "-POINTCLOUDDELETEITEM") (not (eq scope :unknown))
+                    (reference-choice analysis name (second args) '(("ALL" "_ALL" "_A"))))
+           (let ((outside (set-difference (mapcar #'second rows) scope :test #'equal)))
+             (when outside
+               (funcall issue "ALV-CMD-360" (second args)
+                        (format nil "All includes cache entries ~{~A~^, ~} outside cleanup scope. Verify and select individual indices" outside)
+                        :warning)))))
        (when lost
          (funcall issue "ALV-CMD-359" (or (second args) (first args))
                   (format nil "Cache deletion removes required insertions ~{~A~^, ~}. Detach only the intended instances" lost)

@@ -833,6 +833,8 @@ ALV-CMD-357 checks BricsCAD V25 POINTCLOUDCOMPRESS under --advanced. Set :cache-
 ALV-CMD-358 checks BricsCAD V25 POINTCLOUDCOMPRESS and POINTCLOUDDECOMPRESS under --advanced. Specify :cache-write-roots as the complete list of approved Windows directory trees. Set :cache-folder for a verified dialog selection or use an explicit directory argument with :filedia 0. Literal SETVAR changes to FILEDIA are tracked. Unresolved paths remain inconclusive.
 .PP
 ALV-CMD-359 checks BricsCAD V25 POINTCLOUDDELETEITEM and -POINTCLOUDDELETEITEM under --advanced. Provide current :cloud-cache rows (index entry-ID insertion-ID ...) and :required-insertions for this drawing. For the dialog list verified :deleted-cache-entries by entry ID. The command line accepts an integer index, a comma-separated list or All. Malformed input remains unresolved.
+.PP
+ALV-CMD-360 checks BricsCAD V25 -POINTCLOUDDELETEITEM All under --advanced. Specify :cache-cleanup-scope as the complete set of approved entry IDs from :cloud-cache. An empty set authorizes no deletion. A missing scope leaves the authorization unknown. Individual index selections are excluded.
 .SH EXIT STATUS
 .TP
 .B 0
