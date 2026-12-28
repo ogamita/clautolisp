@@ -13482,14 +13482,14 @@
     (:id "ALV-CMD-430-NEG" :kind :negative :status :scenario :fixture "Construct solid or verify supported conversion" :expect :no-finding)
     (:id "ALV-CMD-430-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-431" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-431" :revision 2 :category :cmd :volume :cad
    :title "Mesh cap attempted on edges not forming required closed gap"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Mesh cap attempted on edges not forming required closed gap" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHCAP")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHCAP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-431-POS" :kind :positive :status :scenario :fixture "Verified selected edges do not bound intended closed loop" :expect :finding)
     (:id "ALV-CMD-431-NEG" :kind :negative :status :scenario :fixture "Resolve valid closed boundary and verify cap" :expect :no-finding)
