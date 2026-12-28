@@ -191,6 +191,14 @@
   (and root target (or (< (length target) (length root))
                        (not (every #'string-equal root target)))))
 
+(defun hyperlink-corner (arg value)
+  (or (literal-point-coordinates arg '(2 3))
+      (when (and (stringp value) (<= (length value) 128) (coordinate-text-p value))
+        (loop for part in (uiop:split-string value :separator ",")
+              for dot = (position #\. part)
+              collect (/ (parse-integer (remove #\. part))
+                         (if dot (expt 10 (- (length part) dot 1)) 1))))))
+
 (defun check-file-command (analysis target name args values facts issue)
   (let ((alias (first values)))
     (when (and (equal "pending" (getf facts :pgp-state))
@@ -473,5 +481,15 @@
      (funcall issue "ALV-CMD-284" (first args)
               "SIGWARN controls warning display. Check signature status for the drawing and required references"
               :warning))
+    ((and (target-matches-p target :autocad) (equal name "ATTACHURL")
+          (equal "forbidden" (getf facts :new-geometry))
+          (reference-choice analysis name (second args) '(("AREA" "_A" "_AREA")))
+          (stringp (fifth values)) (plusp (length (fifth values))))
+     (let ((a (hyperlink-corner (third args) (third values)))
+           (b (hyperlink-corner (fourth args) (fourth values))))
+       (when (and a b (/= (first a) (first b)) (/= (second a) (second b)))
+         (funcall issue "ALV-CMD-285" (second args)
+                  "ATTACHURL Area creates a polyline on URLLAYER. Attach to an authorized existing object instead"
+                  :warning))))
     ;; End of file command checks.
     ))

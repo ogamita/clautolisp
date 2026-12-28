@@ -423,3 +423,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-282 Trace native command requirements across overrides and restoration.
 - [x] ALV-CMD-283 Check signing assumptions for edits after reopening a drawing.
 - [x] ALV-CMD-284 Separate signature warning visibility from verification results.
+- [x] ALV-CMD-285 Check area hyperlink creation against geometry restrictions.

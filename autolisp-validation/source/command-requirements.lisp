@@ -305,6 +305,7 @@
                     :sigwarn (0 1)
                     :signature-warning ("absent" "shown")
                     :signature-evidence ("warning" "status")
+                    :new-geometry ("forbidden" "allowed")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
