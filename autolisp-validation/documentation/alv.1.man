@@ -215,6 +215,8 @@ ALV-CMD-048 checks successful two-edge operations under --advanced with :command
 ALV-CMD-049 checks --advanced native CAD traces with :command-facts (:trimextendmode 1 :first-selection "boundaries"). Supply "objects" for direct Quick picks. The check requires a boundary selection terminated by Enter and respects explicit mode and cutting-edge options. See probes/sunset/probe-trim-extend.lsp.
 .PP
 ALV-CMD-050 tracks a named source across successful native OFFSET and subsequent ENTGET with --advanced and :command-facts (:offset-operation "successful" :offseterase 1 :offset-use "live"). Explicit Erase Yes or No overrides OFFSETERASE. Rebinding and intervening unknown effects invalidate the proof. See probes/sunset/probe-edit-options.lsp.
+.PP
+ALV-CMD-051 checks native PEDIT commands with --advanced and :command-facts (:peditaccept 1 :line-entities ("edge") :arc-entities ("curve")). A redundant _Yes or _Y after the selected line or arc, or after a Multiple selection, is flagged at the answer token. See probes/sunset/probe-pedit-curves.lsp and probe-pedit-options.lsp.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -67,6 +67,23 @@
              (equal "" (string-literal (fourth inputs))))
     (name-of (second inputs))))
 
+(defun selected-entity-p (arg facts key)
+  (and (name-of arg) (edge-input-p arg)
+       (member (name-of arg) (getf facts key) :test #'string-equal)))
+
+(defun pedit-confirmation (inputs facts)
+  (let* ((multiple (member (string-literal (first inputs)) '("_M" "_MULTIPLE") :test #'equalp))
+         (end (and multiple (position "" (rest inputs) :key #'string-literal :test #'equal)))
+         (selection (if multiple (and end (subseq (rest inputs) 0 end)) (list (first inputs))))
+         (reply (if multiple (and end (nth (+ 2 end) inputs)) (second inputs))))
+    (when (and (member (string-literal reply) '("_Y" "_YES") :test #'equalp)
+               (every #'edge-input-p selection)
+               (some (lambda (item)
+                       (or (selected-entity-p item facts :line-entities)
+                           (selected-entity-p item facts :arc-entities)))
+                     selection))
+      reply)))
+
 (defun check-drawing-command (analysis state args issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -181,6 +198,11 @@
            (let ((marker (list :erased-offset)))
              (push (cons source marker) (effect-state-vars state))
              (setf (effect-state-facts state) (list :erased-offset marker))))))
+      ((and (native-cad-p target) (equal name "PEDIT") (eql 1 (getf facts :peditaccept)))
+       (let ((reply (pedit-confirmation (rest args) facts)))
+         (when reply
+           (funcall issue "ALV-CMD-051" reply
+                    "PEDITACCEPT 1 skips conversion confirmation. Omit the Yes response" :warning))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

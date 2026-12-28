@@ -125,6 +125,8 @@
 
 (defparameter *fact-examples*
   '((:current-layer "Layer1") (:current-scale "1:2") (:referenced-scales ("1:5"))
+    (:line-entities ("edge"))
+    (:arc-entities ("curve"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
@@ -146,7 +148,7 @@
             unless (cond
                      ((getf *command-fact-domains* key)
                       (member value (getf *command-fact-domains* key) :test #'equal))
-                     ((member key '(:required-effects :mtext-entities :minsert-entities :referenced-scales))
+                     ((or (member key *entity-binding-keys*) (member key '(:required-effects :referenced-scales)))
                        (and (listp value) (every (lambda (x) (and (stringp x) (plusp (length x)))) value)))
                      (t (and (stringp value) (plusp (length value)))))
               do (error "Invalid drawing fact ~A" key)))

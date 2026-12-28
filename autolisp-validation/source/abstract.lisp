@@ -97,6 +97,8 @@
   (or (string-literal arg) (option-number-p arg) (protocol-point-p arg)
       (named-p arg "NIL") (named-p arg "T")))
 
+(defparameter *entity-binding-keys* '(:line-entities :arc-entities :minsert-entities :mtext-entities))
+
 (defun record-drawing-variable (state name arg)
   ;; The last pair of distance writes must still be relevant at selection.
   (when (member name '("CHAMFERA" "CHAMFERB" "CHAMFERC" "CHAMFERD") :test #'equal)
@@ -118,6 +120,7 @@
                                 ("TRIMMODE" . :trimmode)
                                 ("TRIMEXTENDMODE" . :trimextendmode)
                                 ("OFFSETERASE" . :offseterase)
+                                ("PEDITACCEPT" . :peditaccept)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))
@@ -168,7 +171,7 @@
                   ((member op '("DEFUN" "DEFUN-Q" "LAMBDA" "QUOTE") :test #'equal) :unknown)
                   ((equal op "SETQ")
                    (loop for (target expr) on args by #'cddr for v = (evaluate expr s)
-                         do (dolist (key '(:minsert-entities :mtext-entities))
+                         do (dolist (key *entity-binding-keys*)
                               (let ((names (getf (effect-state-facts s) key)))
                                 (when (member (name-of target) names :test #'string-equal)
                                   (setf (effect-state-facts s)
