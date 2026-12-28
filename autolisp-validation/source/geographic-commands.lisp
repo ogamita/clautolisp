@@ -61,6 +61,19 @@
         ((and (target-matches-p target :bricscad) (equal "missing" (getf facts :map-api-key)))
          "a configured map API key")))
 
+(defun map-trim-inputs (analysis inputs)
+  ;; Return the prompt after the boundary. Do not scan past unknown inputs.
+  (cond ((edge-input-p (first inputs)) (rest inputs))
+        ((reference-choice analysis "MAPTRIM" (first inputs) '(("DEFINE" "_DEFINE" "_D")))
+         (loop with vertices = 0
+               for (token . tail) on (rest inputs)
+               do (cond ((equal "" (string-literal token)) (return (and (>= vertices 3) tail)))
+                        ((geographic-point-p analysis token) (incf vertices))
+                        ((and (plusp vertices)
+                              (reference-choice analysis "MAPTRIM" token '(("UNDO" "_UNDO" "_U"))))
+                         (decf vertices))
+                        (t (return nil)))))))
+
 (defun check-geographic-command (analysis target name args values facts state issue)
   (when (and (target-matches-p target :bricscad)
              (or (eq target :bricscad-v25) (equal "unavailable" (getf facts :bing-service)))
@@ -190,5 +203,15 @@
        (funcall issue "ALV-CMD-353" (first args)
                 "Set and verify the drawing location with GEOGRAPHICLOCATION before connecting to a WMS service"
                 :warning)))
+    ((and (eq target :bricscad-v25) (equal name "MAPTRIM"))
+     (let* ((inputs (map-trim-inputs analysis (rest args)))
+            (automatic (reference-choice analysis name (first inputs) '(("AUTOMATIC" "_A" "_AUTOMATIC"))))
+            (scope (getf facts :map-trim-scope :unknown)))
+       (when (and automatic (not (eq scope :unknown)))
+         (let ((outside (set-difference (getf facts :map-trim-targets) scope :test #'equal)))
+           (when outside
+             (funcall issue "ALV-CMD-355" (first inputs)
+                      (format nil "Automatic trimming includes ~{~A~^, ~} outside the allowed set. Select authorized entities explicitly" outside)
+                      :warning))))))
     ;; End of geographic checks.
     ))
