@@ -590,6 +590,16 @@
     (check-mpedit analysis args facts issue))
   (when (equal name "MLINE")
     (check-mline-offsets analysis (rest args) (rest values) facts issue))
+  (when (and (equal name "ALIGNSPACE") (equal "paper" (getf facts :space))
+             (or (target-matches-p target :autocad) (eql 0 (getf facts :perspective)))
+             (equal "zoom" (getf facts :alignment-goal))
+             (command-point-input-p analysis (second args))
+             (equal "" (third values))
+             (command-point-input-p analysis (fourth args))
+             (every (lambda (item) (equal "" (string-literal item))) (cddddr args)))
+    (funcall issue "ALV-CMD-490" (third args)
+             "One point pair changes position only. Supply two corresponding pairs to adjust viewport zoom"
+             :warning))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond

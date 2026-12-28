@@ -1093,6 +1093,8 @@ ALV-CMD-487 checks AutoCAD and BricsCAD EXTRIM under --advanced. Provide :extrim
 ALV-CMD-488 checks AutoCAD and BricsCAD MPEDIT under --advanced. List protected bindings in :mpedit-protected. Identify selected lines, arcs and polylines with :line-entities, :arc-entities and :distinct-polylines. Check explicit conversion separately from edit options. Declining conversion still permits editing selected polylines.
 .PP
 ALV-CMD-489 checks AutoCAD and BricsCAD MLINE under --advanced. Supply :mline-styles rows ("style" offset...) and :required-mline-offsets as signed integers in the same fixed units. Set :cmlstyle, :cmlscale (integer) and :cmljust (0 top, 1 zero, 2 bottom) or use literal SETVAR and initial command options. Compare scaled positions as multisets, including mirrored styles. Unresolved options and missing styles are inconclusive.
+.PP
+ALV-CMD-490 checks AutoCAD and BricsCAD ALIGNSPACE under --advanced. Set :alignment-goal "zoom" when the viewport scale must change, or "position" for pan only. Check one model point, Enter skipping the second, and one paper point in :space "paper". BricsCAD requires verified :perspective 0 for the target viewport.
 .SH EXIT STATUS
 .TP
 .B 0

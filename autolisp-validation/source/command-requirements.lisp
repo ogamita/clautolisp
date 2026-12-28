@@ -409,6 +409,7 @@
                     :face-edit-target ("source" "copy")
                     :distance-space ("model" "paper")
                     :cmljust (0 1 2)
+                    :alignment-goal ("zoom" "position")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
