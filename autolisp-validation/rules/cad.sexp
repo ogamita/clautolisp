@@ -13677,14 +13677,14 @@
     (:id "ALV-CMD-445-NEG" :kind :negative :status :scenario :fixture "Preserve analytic source and validate tessellation for consumer" :expect :no-finding)
     (:id "ALV-CMD-445-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-446" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-446" :revision 2 :category :cmd :volume :cad
    :title "Planar surface Object branch supplied open or nonplanar boundary"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Planar surface Object branch supplied open or nonplanar boundary" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: PLANESURF")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PLANESURF" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-446-POS" :kind :positive :status :scenario :fixture "Verified selection not closed planar boundary under target contract" :expect :finding)
     (:id "ALV-CMD-446-NEG" :kind :negative :status :scenario :fixture "Construct valid closed coplanar boundary" :expect :no-finding)

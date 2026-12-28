@@ -1985,6 +1985,10 @@ ALV-CMD-444 checks AutoCAD MESHUNCREASE under --advanced. ALV checks completed s
 
 ALV-CMD-445 checks BricsCAD CONVTOMESH under --advanced. Identify successful conversions in :mesh-conversions. For the BIM identity check, list bindings with source BIM data or GUID in :bim-identified and those whose consumers require identity removal in :identity-free-meshes. For the surface scenario use :surface-entities and :analytic-mesh-reads. Preserved identity does not imply preservation of analytic geometry. Exact solid consumers remain covered by ALV-CMD-440.
 
+** Check closure and planarity of planar surface object boundaries
+
+ALV-CMD-446 checks AutoCAD PLANESURF Object under --advanced. Identify open single boundaries in :open-entities or supply complete ordered :profile-vertices rows (binding (x y z) ...), repeating the start at closure. ALV checks a single profile for gaps and each profile for noncoplanarity. Multiple open curves may form a closed contour together. The rectangular branch is excluded.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
