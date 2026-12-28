@@ -1465,6 +1465,10 @@ ALV-CMD-314 checks BricsCAD V25 CORRIDOREDIT Remove Region by Index under --adva
 
 ALV-CMD-315 checks BricsCAD V25 CORRIDOREXTRACT under --advanced. Specify :extracted-geometry for emitted entity IDs, :dynamic-extractions for the complete subset linked to the source corridor, and :refresh-required for entities expected to follow subsequent edits automatically. A missing link inventory leaves linkage unknown.
 
+** Check All Shapes extraction against permitted corridor codes
+
+ALV-CMD-316 checks BricsCAD V25 CORRIDOREXTRACT under --advanced. Specify :shape-codes for the template codes present in the selected regions and :extraction-scope for approved codes. ALV checks the explicit All Shapes option directly after corridor selection or after Mesh or Solid. Code-specific selection is excluded.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

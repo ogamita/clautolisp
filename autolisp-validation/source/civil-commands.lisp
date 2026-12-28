@@ -193,6 +193,16 @@
                           index (nth offset after) intended)
                   :warning))))
     ((equal name "CORRIDOREXTRACT")
+     (let* ((kind (reference-choice analysis name (third args) '(("MESH" "_MESH" "_M") ("SOLID" "_SOLID" "_S"))))
+            (choice (if kind (fourth args) (third args)))
+            (scope (getf facts :extraction-scope :unknown)))
+       (when (and (not (eq scope :unknown))
+                  (reference-choice analysis name choice '(("ALL SHAPES" "_ALLSHAPES" "_ALL SHAPES" "_A"))))
+         (let ((extra (set-difference (getf facts :shape-codes) scope :test #'equal)))
+           (when extra
+             (funcall issue "ALV-CMD-316" choice
+                      (format nil "All Shapes includes codes ~{~A~^, ~} outside the requested set. Extract by code" extra)
+                      :warning)))))
      (let ((linked (getf facts :dynamic-extractions :unknown)))
        (unless (eq linked :unknown)
          (let* ((needed (intersection (getf facts :extracted-geometry) (getf facts :refresh-required)
