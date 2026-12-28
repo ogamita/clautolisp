@@ -39,9 +39,17 @@
                    (pushnew item items :key #'name-of :test #'equal)
                    (setf items (remove (name-of item) items :key #'name-of :test #'equal)))))))))
 
+(defun check-block-count (args facts issue)
+  (when (and (equal "installed" (getf facts :express-bcount))
+             (or (equal "" (string-literal (second args))) (named-selection (rest args))))
+    (when (equal "required" (getf facts :nested-count))
+      (funcall issue "ALV-CMD-109" (first args)
+               "BCOUNT skips nested blocks. Traverse definitions and account for each reference instance" :warning))))
+
 (defun check-block-command (target name args facts state issue)
   (let ((editor (getf facts :blockeditor)))
     (when (target-matches-p target :autocad)
+      (when (equal name "BCOUNT") (check-block-count args facts issue))
       (when (and (eql editor 1)
                  (or (equal name "BSAVE")
                      (and (equal name "BCLOSE") (equal "success" (getf facts :bclose-result))

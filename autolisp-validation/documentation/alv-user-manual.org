@@ -714,6 +714,10 @@ ALV-CMD-107 checks AutoCAD BACTIONSET, BASSOCIATE and BLOOKUPTABLE under --advan
 
 ALV-CMD-108 checks AutoCAD BCONSTRUCTION Convert under --advanced with :command-facts (:blockeditor 1 :instance-geometry ("edge")). List objects required in inserted references. Revert cancels the corresponding pending conversion. Showing construction objects in the editor does not make them visible in instances.
 
+** Check BCOUNT coverage of nested references
+
+ALV-CMD-109 checks AutoCAD BCOUNT under --advanced with :command-facts (:express-bcount "installed" :nested-count "required"). This Express Tool skips nested references even for an entire drawing. Choose "enumerated" when counting nested instances separately. The availability fact is required because the archived GETCNAME sweep did not find the tool.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

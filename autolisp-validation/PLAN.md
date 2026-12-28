@@ -247,3 +247,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-106 Check movement parameters for missing block actions.
 - [x] ALV-CMD-107 Check commands disabled by BACTIONBARMODE.
 - [x] ALV-CMD-108 Check construction geometry required in block instances.
+- [x] ALV-CMD-109 Check BCOUNT coverage of nested references.

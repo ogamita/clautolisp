@@ -142,6 +142,8 @@
                     :parameter-action ("none" "associated")
                     :parameter-use ("movement" "metadata")
                     :bactionbarmode (0 1)
+                    :express-bcount ("installed" "absent")
+                    :nested-count ("required" "enumerated" "absent")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
