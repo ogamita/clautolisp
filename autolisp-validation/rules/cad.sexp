@@ -9257,14 +9257,14 @@
     (:id "ALV-CMD-233-NEG" :kind :negative :status :scenario :fixture "Check converted light intensities against intended values and adjust" :expect :no-finding)
     (:id "ALV-CMD-233-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-234" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-234" :revision 2 :category :cmd :volume :cad
    :title "Legacy material conversion assumed to preserve exact texture mapping"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Legacy material conversion assumed to preserve exact texture mapping" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: CONVERTOLDMATERIALS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CONVERTOLDMATERIALS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-234-POS" :kind :positive :status :scenario :fixture "Verified legacy material conversion may alter mapping and project requires verified original appearance" :expect :finding)
     (:id "ALV-CMD-234-NEG" :kind :negative :status :scenario :fixture "Validate converted mappings and correct required texture transforms" :expect :no-finding)

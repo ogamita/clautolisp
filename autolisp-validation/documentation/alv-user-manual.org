@@ -1214,6 +1214,10 @@ ALV-CMD-232 checks BricsCAD V25 BACKGROUND under --advanced. With :background-us
 
 ALV-CMD-233 checks AutoCAD CONVERTOLDLIGHTS under --advanced. Identify converted lights with :converted-lights ("key"), those requiring unchanged intensity with :fixed-intensities ("key") and the complete set whose intensities were verified with :checked-intensities (). An omitted inventory is inconclusive.
 
+** Check texture mapping verification after material conversion
+
+ALV-CMD-234 checks AutoCAD CONVERTOLDMATERIALS under --advanced. Identify the converted legacy materials in :converted-materials ("wood"), those requiring the original texture mapping in :fixed-mappings ("wood") and the complete set of validated mappings in :checked-mappings (). Omit the latter if validation status is unknown.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

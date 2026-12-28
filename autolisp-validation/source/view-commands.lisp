@@ -178,5 +178,11 @@
          (funcall issue "ALV-CMD-233" (first args)
                   (format nil "Legacy light conversion may change intensity. Verify and adjust light ~A" (first missing))
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "CONVERTOLDMATERIALS"))
+     (let ((missing (unchecked-conversions facts :converted-materials :fixed-mappings :checked-mappings)))
+       (when missing
+         (funcall issue "ALV-CMD-234" (first args)
+                  (format nil "Legacy material conversion may change texture mapping. Verify the mapping for ~A" (first missing))
+                  :warning))))
     ;; End of view checks.
     ))
