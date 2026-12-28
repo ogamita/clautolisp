@@ -34,7 +34,7 @@ never inferred from the machine running ALV.
 Run only in a fresh disposable drawing. The [[file:../tests/bricscad-migration.txt][observations]] record
 ACADVER, _VERNUM and initial CMDACTIVE. Each mode row gives the command,
 requested bit, driver and before/after lists of the mode, CMDACTIVE,
-AUTOSNAP, SNAPUNIT and GRIDUNIT. CMDACTIVE remains 4 for the batch script.
+AUTOSNAP, SNAPUNIT and GRIDUNIT. LIMITS rows also include LIMMIN and LIMMAX. CMDACTIVE remains 4 for the batch script.
 AUTOSNAP 127 becomes 119 on enabling ORTHO by either route. Restoring
 127 itself disables ORTHO, so that OFF case starts at zero. The 119
 case tests an actual transition in each direction. Both executable test
@@ -47,6 +47,10 @@ ALV-CMD-015 accepts _.GRID with _ON or _OFF in a single COMMAND, COMMAND-S or VL
 ** Check BricsCAD V26 SNAP against SNAPMODE
 
 ALV-CMD-015 accepts _.SNAP with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. Both switch positions preserved SNAPUNIT and GRIDUNIT. Spacing, style changes and split SNAP calls have no approved trace.
+
+** Check BricsCAD V26 LIMITS against LIMCHECK
+
+ALV-CMD-015 accepts _.LIMITS with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. The switch preserved both corners of the drawing limits. A pair of new corners has no replacement.
 
 * Rule and policy
 

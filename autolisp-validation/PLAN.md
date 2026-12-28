@@ -111,5 +111,5 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 - [x] Probe and gate ORTHO on BricsCAD V26 for macOS.
 - [x] Compare GRID with GRIDMODE.
 - [x] Compare SNAP with SNAPMODE.
-- [ ] Compare LIMITS with LIMCHECK.
+- [x] Compare LIMITS with LIMCHECK.
 - [ ] Compare single POINT erasure with ENTDEL, including OOPS and selection.

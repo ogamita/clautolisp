@@ -37,6 +37,7 @@
 (defparameter *bricscad-traces*
   '(("_.GRID" :command :command-s :vl-cmdf)
     ("_.SNAP" :command :command-s :vl-cmdf)
+    ("_.LIMITS" :command :command-s :vl-cmdf)
     ("_.ORTHO" :command :command-s :vl-cmdf)))
 
 (defun migration-host (policy dialect)

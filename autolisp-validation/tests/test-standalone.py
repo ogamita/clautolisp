@@ -150,7 +150,7 @@ def test_program(source, *, installed=False):
         migration.write_text(brics)
         archive = Path(__file__).with_name("bricscad-migration.txt").read_text().splitlines()
         assert '26.2.07' in archive[0]
-        modes = {"ORTHO": "ORTHOMODE", "SNAP": "SNAPMODE", "GRID": "GRIDMODE"}
+        modes = {"ORTHO": "ORTHOMODE", "LIMITS": "LIMCHECK", "SNAP": "SNAPMODE", "GRID": "GRIDMODE"}
         for command, var in modes.items():
             for bit, opt in enumerate(("_OFF", "_ON")):
                 drivers = ["COMMAND", "COMMAND-S", "VL-CMDF"]
@@ -161,6 +161,8 @@ def test_program(source, *, installed=False):
                 direct = [r.split(" ", 1)[1] for r in rows if r.startswith("SETVAR ")]
                 assert direct and len(rows) == len(direct) * (1 + len(drivers))
                 assert all(f") ({bit} 4 " in row for row in direct)
+                if command == "LIMITS":
+                    assert all(row.count("(0.0 0.0) (420.0 297.0)") == 2 for row in direct)
                 for driver in drivers:
                     assert [r.split(" ", 1)[1] for r in rows if r.startswith(driver + " ")] == direct
                     source_text = (f'(command "_.{command}") (command "{opt}") nil'

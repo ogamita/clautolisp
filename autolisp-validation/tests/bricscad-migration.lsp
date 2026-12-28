@@ -1,8 +1,9 @@
 ;; Disposable BricsCAD V26 batch drawing only. CMDACTIVE includes the script.
 (defun alv-observe (row) (princ "\nOBSERVE ") (prin1 row))
 (defun alv-state (var)
-  (list (getvar var) (getvar "CMDACTIVE") (getvar "AUTOSNAP")
-        (getvar "SNAPUNIT") (getvar "GRIDUNIT")))
+  (append (list (getvar var) (getvar "CMDACTIVE") (getvar "AUTOSNAP")
+                (getvar "SNAPUNIT") (getvar "GRIDUNIT"))
+          (if (= var "LIMCHECK") (list (getvar "LIMMIN") (getvar "LIMMAX")))))
 (defun alv-mode (cmd var / old bit opt driver polar saved before result)
   (setq old (getvar var) saved (getvar "AUTOSNAP"))
   (foreach polar (if (= cmd "_.ORTHO") '(119 127) (list saved))
@@ -27,5 +28,6 @@
 (alv-mode "_.ORTHO" "ORTHOMODE")
 (alv-mode "_.GRID" "GRIDMODE")
 (alv-mode "_.SNAP" "SNAPMODE")
+(alv-mode "_.LIMITS" "LIMCHECK")
 (princ "\n")
 (princ)

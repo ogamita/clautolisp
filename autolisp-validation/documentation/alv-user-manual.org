@@ -234,6 +234,10 @@ ALV-CMD-015 accepts _.GRID with _ON or _OFF in a single COMMAND, COMMAND-S or VL
 
 ALV-CMD-015 accepts _.SNAP with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. Both switch positions preserved SNAPUNIT and GRIDUNIT. Spacing, style changes and split SNAP calls have no approved trace.
 
+** Check BricsCAD V26 LIMITS against LIMCHECK
+
+ALV-CMD-015 accepts _.LIMITS with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. The switch preserved both corners of the drawing limits. A pair of new corners has no replacement.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
