@@ -180,6 +180,12 @@
              (and (<= (length args) 2)
                   (member (getf facts :planar-mode) '("rectangle" "contour") :test #'equal))))))
 
+(defun outside-cache-roots-p (path facts)
+  (let ((roots (getf facts :cache-write-roots :unknown))
+        (target-path (export-components path)))
+    (and target-path (not (eq roots :unknown))
+         (every (lambda (root) (outside-output-root-p (export-components root) target-path)) roots))))
+
 (defun check-point-cloud-command (analysis target name args values facts state issue)
   (when (and (eq target :bricscad-v25)
              (member name '("POINTCLOUDFITCYLINDER" "POINTCLOUDFITPLANAR") :test #'equal)
@@ -194,12 +200,9 @@
     (check-cloud-indices analysis name args values facts issue))
   (when (and (eq target :bricscad-v25)
              (member name '("POINTCLOUDCOMPRESS" "POINTCLOUDDECOMPRESS") :test #'equal))
-    (let* ((roots (getf facts :cache-write-roots :unknown))
-           (directory (cond ((null (rest args)) (getf facts :cache-folder))
-                            ((eql 0 (getf facts :filedia)) (second values))))
-           (target-path (export-components directory)))
-      (when (and target-path (not (eq roots :unknown))
-                 (every (lambda (root) (outside-output-root-p (export-components root) target-path)) roots))
+    (let ((directory (cond ((null (rest args)) (getf facts :cache-folder))
+                           ((eql 0 (getf facts :filedia)) (second values)))))
+      (when (outside-cache-roots-p directory facts)
         (funcall issue "ALV-CMD-358" (or (second args) (first args))
                  "This cache directory is outside the permitted write roots. Use a separate authorized cache"
                  :warning))))
@@ -379,6 +382,10 @@
               "POINTCLOUDIMPORT expects a cache folder. Select the cache directory or attach a supported raw scan with POINTCLOUDATTACH"
               :warning))
     ((and (eq target :bricscad-v25) (equal name "POINTCLOUDNORMALS"))
+     (when (some (lambda (file) (outside-cache-roots-p file facts)) (getf facts :normal-write-files))
+       (funcall issue "ALV-CMD-386" (first args)
+                "Saving computed normals changes an HSPC file outside the permitted cache roots. Use an authorized copy"
+                :warning))
      (dolist (key '(:hspc-caches :structured-caches))
        (let ((inventory (getf facts key :unknown)))
          (unless (eq inventory :unknown)

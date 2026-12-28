@@ -1745,6 +1745,10 @@ ALV-CMD-384 checks BricsCAD V25 POINTCLOUDIMPORT under --advanced. Set :cache-im
 
 ALV-CMD-385 checks BricsCAD V25 POINTCLOUDNORMALS under --advanced. Specify :pending-normals as cache entry IDs awaiting computation, :hspc-caches as the complete HSPC subset and :structured-caches as the complete subset with scan structure. Omit an unknown inventory. The current preprocessing preference cannot establish either property.
 
+** Check persisted normal vectors against permitted HSPC write roots
+
+ALV-CMD-386 checks BricsCAD V25 POINTCLOUDNORMALS under --advanced. Specify :normal-write-files as resolved Windows HSPC paths receiving the computed normals and :cache-write-roots as the complete authorized directory trees. Unresolved paths or unknown write outcomes are inconclusive. An empty root list permits no writes.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
