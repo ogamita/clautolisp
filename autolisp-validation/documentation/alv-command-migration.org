@@ -1653,6 +1653,10 @@ ALV-CMD-361 checks BricsCAD V25 -POINTCLOUDREFERENCE Cache and -POINTCLOUDDELETE
 
 ALV-CMD-362 checks POINTCLOUDPREPROCESS and -POINTCLOUDPREPROCESS in the portability profile for BricsCAD. Use :preprocess-use "required" or "optional" and :preprocess-dispatch "unavailable" or "supported" from verified command traces. The V20 deprecation alone does not establish removal. Verify equivalent POINTCLOUDATTACH behavior before migrating.
 
+** Check Cache and New operands in point cloud references
+
+ALV-CMD-363 checks BricsCAD V25 -POINTCLOUDREFERENCE under --advanced. Cache expects a single numeric index, New an external link. ALV checks numeric indices, paths with documented point cloud extensions and explicit :cloud-links for other verified sources. Unknown text is inconclusive. The optional Inputdata keyword is recognized after New.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

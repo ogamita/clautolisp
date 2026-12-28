@@ -40,6 +40,21 @@
                      :warning)
             (return)))))))
 
+(defun raw-cloud-file-p (file)
+  (and (stringp file)
+       (some (lambda (extension) (file-extension-p file extension)) '("e57" "las" "laz" "pts" "ptx"))))
+
+(defun cloud-link-p (value facts)
+  (and (stringp value)
+       (or (raw-cloud-file-p value)
+           (some (lambda (extension) (file-extension-p value extension)) '("bpt" "rcs" "rcp"))
+           (member value (getf facts :cloud-links) :test #'equal))))
+
+(defun cloud-reference-offset (analysis args method)
+  (if (and (equal method "NEW")
+           (reference-choice analysis "-POINTCLOUDREFERENCE" (third args) '(("INPUTDATA" "_INPUTDATA"))))
+      3 2))
+
 (defun check-point-cloud-command (analysis target name args values facts issue)
   (when (and (eq target :bricscad-v25) (getf facts :captured-cloud-indices))
     (check-cloud-indices analysis name args values facts issue))
@@ -77,6 +92,15 @@
        (when lost
          (funcall issue "ALV-CMD-359" (or (second args) (first args))
                   (format nil "Cache deletion removes required insertions ~{~A~^, ~}. Detach only the intended instances" lost)
+                  :warning))))
+    ((and (eq target :bricscad-v25) (equal name "-POINTCLOUDREFERENCE"))
+     (let* ((method (cloud-reference-method analysis (second args)))
+            (offset (cloud-reference-offset analysis args method))
+            (value (nth offset values)))
+       (when (or (and (equal method "CACHE") (cloud-link-p value facts))
+                 (and (equal method "NEW") (= 1 (length (cloud-indices value)))))
+         (funcall issue "ALV-CMD-363" (nth offset args)
+                  "Cache requires a point cloud index and New requires an external link. Match the operand to the selected method"
                   :warning))))
     ;; End of point cloud checks.
     ))

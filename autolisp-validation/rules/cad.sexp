@@ -12000,14 +12000,14 @@
     (:id "ALV-CMD-362-NEG" :kind :negative :status :scenario :fixture "Use verified attachment replacement with equivalent effects" :expect :no-finding)
     (:id "ALV-CMD-362-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-363" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-363" :revision 2 :category :cmd :volume :cad
    :title "Cache index supplied to new point cloud link branch or vice versa"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :file-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Cache index supplied to new point cloud link branch or vice versa" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -POINTCLOUDREFERENCE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -POINTCLOUDREFERENCE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-363-POS" :kind :positive :status :scenario :fixture "Verified Cache requires index and New requires external link; wrong branch argument supplied" :expect :finding)
     (:id "ALV-CMD-363-NEG" :kind :negative :status :scenario :fixture "Select intended method and verified argument type" :expect :no-finding)
