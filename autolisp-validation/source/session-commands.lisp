@@ -16,6 +16,29 @@
           ((and file (not (eql 0 (getf facts :filedia)))) nil)
           ((and input (plusp (length input))) (values input (second args))))))
 
+(defun track-script-recording (name token facts state issue)
+  (let ((phase (getf facts :script-recording))
+        (required (getf facts :capture-commands)))
+    (cond ((equal name "RECSCRIPT")
+           (setf phase (cond ((equal "saved" (getf facts :record-start)) "active")
+                             ((equal "cancelled" (getf facts :record-start)) phase))))
+          ((equal name "STOPSCRIPT")
+           (when (equal phase "idle")
+             (funcall issue "ALV-CMD-508" token
+                      "No script recording is active. Start RECSCRIPT and save the script file before stopping"
+                      :warning))
+           (when phase (setf phase "idle")))
+          ((and name (equal phase "idle") (member name required :test #'string-equal))
+           (funcall issue "ALV-CMD-508" token
+                    "This required command is outside the recording interval. Capture it between RECSCRIPT and STOPSCRIPT"
+                    :warning)))
+    (when (and phase
+               (or (member name '("RECSCRIPT" "STOPSCRIPT" "LINE" "PLINE" "ARC" "CIRCLE" "TEXT"
+                                  "MOVE" "COPY" "ERASE" "ROTATE" "RECTANG" "TRIM" "ZOOM") :test #'equal)
+                   (and name (member name required :test #'string-equal))))
+      (setf (effect-state-facts state)
+            (list* :script-recording phase :capture-commands required (effect-state-facts state))))))
+
 (defun check-session-command (analysis target name args values facts state issue)
   (cond
     ((and (equal name "ARRAYEDIT") (edge-input-p (second args))

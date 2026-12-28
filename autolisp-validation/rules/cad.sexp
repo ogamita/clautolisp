@@ -15095,14 +15095,14 @@
     (:id "ALV-CMD-507-NEG" :kind :negative :status :scenario :fixture "Bound execution or require explicitly interactive cancellation policy" :expect :no-finding)
     (:id "ALV-CMD-507-UNKNOWN" :kind :unknown :status :scenario :fixture "Actual repeat branch or stop condition unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-508" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-508" :revision 2 :category :cmd :volume :cad
    :title "Script recording assumed to capture input outside active session"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :effects :file-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Script recording assumed to capture input outside active session" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: RECSCRIPT" "AutoLISP Spec 0.14.87 / Command Entry: STOPSCRIPT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: RECSCRIPT" "AutoLISP Spec 0.14.87 / Command Entry: STOPSCRIPT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-508-POS" :kind :positive :status :scenario :fixture "Verified STOPSCRIPT used without recording or required input occurs outside active recording interval" :expect :finding)
     (:id "ALV-CMD-508-NEG" :kind :negative :status :scenario :fixture "Verify start and stop lifecycle and produced artifact" :expect :no-finding)

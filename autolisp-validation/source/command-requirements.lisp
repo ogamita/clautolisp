@@ -429,6 +429,8 @@
                     :macro-save-ui ("dialog" "suppressed")
                     :script-repeat ("recursive" "once")
                     :script-stop ("none" "bounded" "cancel")
+                    :script-recording ("active" "idle")
+                    :record-start ("saved" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

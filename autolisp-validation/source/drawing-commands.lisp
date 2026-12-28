@@ -498,6 +498,8 @@
       (check-block-command target name args facts state issue))
     (when (native-cad-p target)
       (layer-isolation-effects name (rest args) facts state issue (first args)))
+    (when (eq target :bricscad-v25)
+      (track-script-recording name (first args) facts state issue))
     (when (and (member name '("TEXT" "-TEXT") :test #'equal)
                (member target '(:autocad-2022 :autocad-2026 :bricscad-v25 :bricscad-v26 :bricscad-v27))
                (eq (advanced-option analysis :text-style-height) :fixed)
