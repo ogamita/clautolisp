@@ -2164,6 +2164,10 @@ ALV-CMD-476 checks AutoCAD and BricsCAD MASSPROP under --advanced. List bindings
 
 ALV-CMD-477 checks AutoCAD and BricsCAD MASSPROP under --advanced. Set :mass-report-use to "mpr" when a downstream consumer reads the report from this invocation, or "display" for console only. Requires a selected :region-entities or :solid-entities binding and an explicit No after Enter. Unknown answers and defaults remain inconclusive.
 
+** Check BREP against edits to original solid components
+
+ALV-CMD-478 checks AutoCAD BREP under --advanced. Supply :solid-history-edits rows (solid-binding (original-component-ids...) (later-edit-ids...)). Report only a completed selection whose construction history contains a component needed for later edits. Exclude edits already migrated to independent geometry.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

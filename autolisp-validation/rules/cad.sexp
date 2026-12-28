@@ -14158,14 +14158,14 @@
     (:id "ALV-CMD-477-NEG" :kind :negative :status :scenario :fixture "Select authorized file output and verify file" :expect :no-finding)
     (:id "ALV-CMD-477-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-478" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-478" :revision 2 :category :cmd :volume :cad
    :title "Removing solid history invalidates required editable original components"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Removing solid history invalidates required editable original components" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BREP")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BREP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-478-POS" :kind :positive :status :scenario :fixture "Verified BREP discards solid construction history needed later" :expect :finding)
     (:id "ALV-CMD-478-NEG" :kind :negative :status :scenario :fixture "Preserve history or explicitly migrate workflow" :expect :no-finding)

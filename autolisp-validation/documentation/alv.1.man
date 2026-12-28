@@ -1069,6 +1069,8 @@ ALV-CMD-475 checks AutoCAD and BricsCAD DIVIDE and MEASURE under --advanced. Spe
 ALV-CMD-476 checks AutoCAD and BricsCAD MASSPROP under --advanced. List bindings required in this report in :mass-total-inputs. A completed selection containing a required :whole-meshes, :line-entities, :arc-entities, :spline-entities or :surface-entities binding is flagged. Omit geometry accounted for separately. Unknown types and conflicting solid or region evidence are inconclusive.
 .PP
 ALV-CMD-477 checks AutoCAD and BricsCAD MASSPROP under --advanced. Set :mass-report-use to "mpr" when a downstream consumer reads the report from this invocation, or "display" for console only. Requires a selected :region-entities or :solid-entities binding and an explicit No after Enter. Unknown answers and defaults remain inconclusive.
+.PP
+ALV-CMD-478 checks AutoCAD BREP under --advanced. Supply :solid-history-edits rows (solid-binding (original-component-ids...) (later-edit-ids...)). Report only a completed selection whose construction history contains a component needed for later edits. Exclude edits already migrated to independent geometry.
 .SH EXIT STATUS
 .TP
 .B 0

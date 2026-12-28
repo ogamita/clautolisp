@@ -372,6 +372,10 @@
   (or (selected-entity-p pick facts :solid-entities)
       (selected-entity-p pick facts :region-entities)))
 
+(defun brep-dependency (pick facts key)
+  (let ((row (mesh-row pick facts key)))
+    (find-if (lambda (id) (member id (third row) :test #'equal)) (second row))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -434,6 +438,13 @@
                          '(:whole-meshes :line-entities :arc-entities :spline-entities :surface-entities)))
           (funcall issue "ALV-CMD-476" pick
                    "MASSPROP ignores this required object. Select a region or 3D solid or measure it separately"
+                   :warning)))))
+  (when (and (equal name "BREP") (target-matches-p target :autocad))
+    (dolist (pick (named-selection (rest args)))
+      (let ((component (brep-dependency pick facts :solid-history-edits)))
+        (when component
+          (funcall issue "ALV-CMD-478" pick
+                   (format nil "BREP removes access to component ~A. Preserve the solid history until its edits are complete" component)
                    :warning)))))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
