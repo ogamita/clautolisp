@@ -58,5 +58,18 @@
               (funcall issue "ALV-CMD-498" (fourth args)
                        "These units are unavailable for this plotter and paper size. Verify the device media settings"
                        :warning)))))
+    ((and (equal name "-PLOTSTAMP") (target-matches-p target :autocad)
+          (security-checks-p analysis) (equal "enabled" (getf facts :stamp-logging))
+          (not (reference-choice analysis name (second args) '(("OFF" "_OFF")))))
+     (let ((roots (getf facts :stamp-log-roots :unknown))
+           (path (export-components (getf facts :stamp-log-path)))
+           (field (bim-outside-scope facts :stamp-fields :allowed-stamp-fields)))
+       (cond ((and path (not (eq roots :unknown))
+                   (every (lambda (root) (outside-output-root-p (export-components root) path)) roots))
+              (funcall issue "ALV-CMD-499" (first args)
+                       "The plot stamp log is outside approved directories. Redirect it or disable logging" :warning))
+             (field
+              (funcall issue "ALV-CMD-499" (first args)
+                       "A plot stamp field is unauthorized for logging. Remove it or disable logging" :warning)))))
     ;; End of plot checks.
     ))

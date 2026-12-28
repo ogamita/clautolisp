@@ -2197,6 +2197,10 @@ ALV-CMD-497 checks BricsCAD -PSETUPIN under --advanced. With :filedia 0 or a lit
 
 ALV-CMD-498 checks AutoCAD -PAGESETUP under --advanced. Set :plot-interface "prompts" and give :plot-media rows ("device" "paper" "MILLIMETERS" or "INCHES"), one per supported combination in the complete inventory of each listed device. Check the first three answers. Unlisted devices, defaults and unresolved units are inconclusive.
 
+** Check plot stamp logging paths and disclosed drawing fields
+
+ALV-CMD-499 checks AutoCAD -PLOTSTAMP under --profile security or assurance. Set :stamp-logging "enabled" or "disabled" for the effective log branch including PSS defaults. Compare :stamp-log-path with :stamp-log-roots using absolute Windows paths, and :stamp-fields with :allowed-stamp-fields using field names. Missing authorization is inconclusive. Explicit Off suppresses the check.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

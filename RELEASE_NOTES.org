@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check plot stamp logging paths and disclosed drawing fields. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Validate page setup media and units on the selected plotter. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check AutoCAD page setup import tokens on BricsCAD dialog paths. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

@@ -14717,14 +14717,14 @@
     (:id "ALV-CMD-498-NEG" :kind :negative :status :scenario :fixture "Resolve media against selected device and validate plot units before configuring" :expect :no-finding)
     (:id "ALV-CMD-498-UNKNOWN" :kind :unknown :status :scenario :fixture "Selected device media capabilities or exact prompt branch unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-499" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-499" :revision 2 :category :cmd :volume :cad
    :title "Plot stamp log writes outside approved artifact scope"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :effects)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
    :parameters ()
    :message "Plot stamp log writes outside approved artifact scope" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -PLOTSTAMP")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -PLOTSTAMP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-499-POS" :kind :positive :status :scenario :fixture "Verified selected log-file branch writes outside approved directory or exposes unauthorized drawing information" :expect :finding)
     (:id "ALV-CMD-499-NEG" :kind :negative :status :scenario :fixture "Authorize destination and included fields or disable logging" :expect :no-finding)

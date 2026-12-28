@@ -418,6 +418,7 @@
                     :plot-mode-result ("converted" "cancelled")
                     :plot-interface ("dialog" "prompts")
                     :plot-completion ("required" "optional")
+                    :stamp-logging ("enabled" "disabled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

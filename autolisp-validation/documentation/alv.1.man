@@ -1111,6 +1111,8 @@ ALV-CMD-496 checks PAGESETUP and PLOTSTAMP on AutoCAD and BricsCAD, PSOUT on Aut
 ALV-CMD-497 checks BricsCAD -PSETUPIN under --advanced. With :filedia 0 or a literal FILEDIA assignment and :plot-interface "dialog" confirmed on this target, flag a file and setup pair from the AutoCAD prompt sequence. A verified "prompts" branch, a dialog request, and the setup listing query are excluded.
 .PP
 ALV-CMD-498 checks AutoCAD -PAGESETUP under --advanced. Set :plot-interface "prompts" and give :plot-media rows ("device" "paper" "MILLIMETERS" or "INCHES"), one per supported combination in the complete inventory of each listed device. Check the first three answers. Unlisted devices, defaults and unresolved units are inconclusive.
+.PP
+ALV-CMD-499 checks AutoCAD -PLOTSTAMP under --profile security or assurance. Set :stamp-logging "enabled" or "disabled" for the effective log branch including PSS defaults. Compare :stamp-log-path with :stamp-log-roots using absolute Windows paths, and :stamp-fields with :allowed-stamp-fields using field names. Missing authorization is inconclusive. Explicit Off suppresses the check.
 .SH EXIT STATUS
 .TP
 .B 0
