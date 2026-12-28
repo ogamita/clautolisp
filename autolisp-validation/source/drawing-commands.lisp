@@ -132,6 +132,17 @@
             ((and b (member (string-literal (first args)) '("_D" "_DISPLACEMENT") :test #'equalp))
              (not (every #'zerop b)))))))
 
+(defun named-selection (inputs)
+  ;; A completed selection of individual names, excluding option tokens.
+  (when (and (rest inputs) (equal "" (string-literal (car (last inputs)))))
+    (let ((picks (butlast inputs)))
+      (when (every (lambda (item) (and (name-of item) (edge-input-p item))) picks)
+        picks))))
+
+(defun distinct-picks-p (picks)
+  (some (lambda (pick) (not (string-equal (name-of pick) (name-of (first picks)))))
+        (rest picks)))
+
 (defun check-drawing-command (analysis state args issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -268,6 +279,14 @@
             (equal "" (string-literal (third args))) (stretch-displacement-p (cdddr args)))
        (funcall issue "ALV-CMD-055" (second args)
                 "STRETCH moves the entire selected line. Use a crossing selection around the endpoint to move" :warning))
+      ((and (native-cad-p target) (equal name "JOIN")
+            (distinct-picks-p (named-selection (rest args)))
+            (equal "successful" (getf facts :join-operation))
+            (member (getf facts :join-geometry)
+                    '("noncoplanar" "overlapping-lines" "concentric-arc-chain") :test #'equal)
+            (equal "lwpolyline" (getf facts :join-consumer)))
+       (funcall issue "ALV-CMD-056" (first args)
+                "This JOIN geometry does not yield an LWPOLYLINE. Inspect the result type before reading vertices" :warning))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

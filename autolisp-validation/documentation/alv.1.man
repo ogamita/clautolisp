@@ -225,6 +225,8 @@ ALV-CMD-053 checks the AutoCAD BREAKATPOINT selection under --advanced with :com
 ALV-CMD-054 checks BREAK on native CAD and BREAKATPOINT on AutoCAD under --advanced. Supply :command-facts (:line-segment ("edge" 0 0 10 0) :break-position "literal") with integer endpoints in the input coordinate system. For quoted 2D points the checker compares the perpendicular displacement against the segment and requires an interior projection. Unknown geometry or a projected-position requirement suppresses this check.
 .PP
 ALV-CMD-055 checks individual native STRETCH selections under --advanced with :command-facts (:line-entities ("edge") :stretch-intent "fixed-endpoint"). Two distinct quoted 2D points or a nonzero displacement are required. Crossing selections and whole-object moves are excluded. See probes/sunset/probe-edit-options-3.lsp.
+.PP
+ALV-CMD-056 checks native JOIN with --advanced and :command-facts (:join-geometry "noncoplanar" :join-operation "successful" :join-consumer "lwpolyline"). A noncoplanar chain cannot fit a planar lightweight polyline. Also checks overlapping collinear lines and open concentric arc chains as measured in probes/sunset/probe-edit-options-3.lsp. Mixed coplanar inputs alone do not prove a result type.
 .SH EXIT STATUS
 .TP
 .B 0
