@@ -145,5 +145,14 @@
          (funcall issue "ALV-CMD-363" (nth offset args)
                   "Cache requires a point cloud index and New requires an external link. Match the operand to the selected method"
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDALIGN")
+          (selected-entity-p (second args) facts :rotation-required-clouds)
+          (command-point-input-p analysis (third args)) (command-point-input-p analysis (fourth args)))
+     (let ((answer (if (reference-choice analysis name (fifth args) '(("UCS" "_UCS" "_U")))
+                       (sixth args) (fifth args))))
+       (when (reference-choice analysis name answer '(("YES" "_YES" "_Y")))
+         (funcall issue "ALV-CMD-366" answer
+                  "An aligned UCS leaves the scan geometry unchanged. Select Rotate and verify the resulting transform"
+                  :warning))))
     ;; End of point cloud checks.
     ))

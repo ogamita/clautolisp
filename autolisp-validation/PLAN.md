@@ -504,3 +504,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-363 Check Cache and New operands in point cloud references.
 - [x] ALV-CMD-364 Check AutoCAD point cloud attachments for BricsCAD source formats.
 - [x] ALV-CMD-365 Check scale and rotation order in point cloud insertion prompts.
+- [x] ALV-CMD-366 Distinguish aligned UCS creation from point cloud rotation.

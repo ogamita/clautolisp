@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Distinguish aligned UCS creation from point cloud rotation. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check scale and rotation order in point cloud insertion prompts. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check AutoCAD point cloud attachments for BricsCAD source formats. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
