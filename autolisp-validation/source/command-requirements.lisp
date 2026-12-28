@@ -135,6 +135,7 @@
                     :attsync-result ("success" "failed")
                     :attribute-format ("overridden" "definition")
                     :format-use ("preserve" "restore" "reset")
+                    :xdata-use ("preserve" "restore" "discard")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

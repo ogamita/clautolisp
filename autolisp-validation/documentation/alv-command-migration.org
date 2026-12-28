@@ -617,6 +617,10 @@ ALV-CMD-102 checks native ATTSYNC under --advanced with :command-facts (:attribu
 
 ALV-CMD-103 checks successful native ATTSYNC under --advanced with :command-facts (:attribute-block "BA" :attsync-result "success" :attribute-format "overridden" :format-use "preserve"). Select mode uses :attribute-inserts. Choose "restore" when capturing formatting and reapplying it after synchronization. See probes/sunset/probe-more-commands-3.lsp.
 
+** Check ATTSYNC preservation of attribute extended data
+
+ALV-CMD-104 checks successful native ATTSYNC under --advanced with :command-facts (:attribute-block "BA" :attsync-result "success" :attribute-xdata ("APP") :xdata-use "preserve"). List application names with required attribute data. Choose "restore" for explicit capture and restoration. Formatting and value requirements remain independent.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

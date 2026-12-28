@@ -242,3 +242,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-101 Track restricted host objects through reference saves.
 - [x] ALV-CMD-102 Compare ATTSYNC defaults with existing attribute values.
 - [x] ALV-CMD-103 Check ATTSYNC preservation of per-insert formatting.
+- [x] ALV-CMD-104 Check ATTSYNC preservation of attribute extended data.

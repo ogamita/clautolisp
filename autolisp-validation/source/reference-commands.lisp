@@ -96,6 +96,11 @@
                  (equal "preserve" (getf facts :format-use)))
         (funcall issue "ALV-CMD-103" block
                  "ATTSYNC removes per-insert formatting. Capture and restore required ATTEDIT overrides" :warning))
+      (when (and (equal "success" (getf facts :attsync-result))
+                 (getf facts :attribute-xdata) (equal "preserve" (getf facts :xdata-use)))
+        (funcall issue "ALV-CMD-104" block
+                 (format nil "ATTSYNC removes attribute XData. Capture and restore the data for ~{~A~^, ~}"
+                         (getf facts :attribute-xdata)) :warning))
       (when (and (equal "new-default" (getf facts :attribute-use))
                  (stringp (getf facts :attribute-value)) (stringp (getf facts :attribute-default))
                  (not (equal (getf facts :attribute-value) (getf facts :attribute-default))))
