@@ -47,5 +47,13 @@
      (funcall issue "ALV-CMD-083" (or (second args) (first args))
               (format nil "BricsCAD reads ACIS coordinates as drawing units. Convert explicitly from ~A to ~A"
                       (getf facts :acis-units) (getf facts :drawing-units)) :warning))
+    ((and (equal name "ACISOUT") (equal "all" (getf facts :acis-export)))
+     (let ((end (position "" args :key #'string-literal :test #'equal)))
+       (dolist (item (and end (named-selection (subseq args 1 (1+ end)))))
+         (when (some (lambda (key) (selected-entity-p item facts key))
+                     '(:line-entities :arc-entities :mtext-entities :distinct-polylines))
+           (funcall issue "ALV-CMD-084" item
+                    "ACISOUT skips this object. Export only solids, surfaces, regions or bodies, or use another format"
+                    :warning)))))
     ;; End of file command checks.
     ))

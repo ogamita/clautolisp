@@ -112,6 +112,7 @@
                     :acis-units ("mm" "cm" "m" "km" "inch" "foot" "yard" "mile" "micron")
                     :drawing-units ("mm" "cm" "m" "km" "inch" "foot" "yard" "mile" "micron")
                     :acis-scale ("automatic" "explicit" "raw")
+                    :acis-export ("all" "eligible-only")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

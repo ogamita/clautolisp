@@ -281,6 +281,8 @@ ALV-CMD-081 checks RECOVERALL under --advanced for native CAD. Supply :command-f
 ALV-CMD-082 checks AutoCAD ACISIN under --advanced. Specify :command-facts (:acis-file "part.sat" :sat-version (7 1)) for SAT 7.1. The major and minor integers apply only to that path. A .sab input selects the unsupported binary format. For a dialog use the verified selected file. No model is read.
 .PP
 ALV-CMD-083 checks BricsCAD ACISIN under --advanced with :command-facts (:acis-file "part.sat" :acis-units "inch" :drawing-units "mm" :acis-scale "automatic"). Supply verified units for SAT or SAB input and the receiving drawing. Use "explicit" when applying an independent conversion. INSUNITS alone does not prove a conversion.
+.PP
+ALV-CMD-084 checks native ACISOUT under --advanced with :command-facts (:line-entities ("edge") :acis-export "all"). It reports named lines, arcs, MTEXT and polylines before the selection terminator. Solids, surfaces, regions and legacy bodies are exportable. Use "eligible-only" when omitted objects are acceptable. See probes/sunset/probe-solid-files.lsp.
 .SH EXIT STATUS
 .TP
 .B 0
