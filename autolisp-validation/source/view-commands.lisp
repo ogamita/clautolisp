@@ -260,5 +260,16 @@
          (funcall issue "ALV-CMD-243" (second args)
                   "PLACEVIEW cannot place a named view in its source drawing. Choose a different destination layout drawing"
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDGEOGRAPHICLOCATION")
+          (reference-choice analysis name (second args)
+                            '(("GEOLOCATION" "_G" "_GEOLOCATION") ("TRANSFORM" "_T" "_TRANSFORM")
+                              ("RELATIVE" "_R" "_RELATIVE"))))
+     (dolist (item (or (named-selection (cddr args)) (list (third args))))
+       (let ((kind (and (name-of item) (edge-input-p item)
+                        (second (assoc (name-of item) (getf facts :cloud-formats) :test #'string-equal)))))
+         (when (and kind (not (member kind '("LAS" "LAZ") :test #'string-equal)))
+           (funcall issue "ALV-CMD-244" item
+                    (format nil "Geographic positioning supports LAS and LAZ. Select a supported cloud instead of ~A" kind)
+                    :warning)))))
     ;; End of view checks.
     ))

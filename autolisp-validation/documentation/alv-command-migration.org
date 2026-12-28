@@ -1177,6 +1177,10 @@ ALV-CMD-242 checks AutoCAD MIGRATEMATERIALS under --advanced. Supply :palette-mi
 
 ALV-CMD-243 checks BricsCAD V25 PLACEVIEW under --advanced. Provide :space "paper" and :active-drawing "C:/jobs/main.dwg" for the destination. Compare an absolute drive or UNC source path with the active drawing after lexical normalization. Relative names, filesystem aliases and view listing are inconclusive.
 
+** Check point cloud formats before geographic positioning
+
+ALV-CMD-244 checks BricsCAD V25 POINTCLOUDGEOGRAPHICLOCATION under --advanced. Specify :cloud-formats (("cloud" "E57")) with verified formats of the selected cloud bindings. Check Geolocation, Transform and Relative against LAS and LAZ. Omit unknown formats.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

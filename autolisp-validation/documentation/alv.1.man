@@ -601,6 +601,8 @@ ALV-CMD-241 checks AutoCAD MATERIALATTACH under --advanced. Supply :material-lay
 ALV-CMD-242 checks AutoCAD MIGRATEMATERIALS under --advanced. Supply :palette-migrations ("old-paint") for the legacy palette materials actually converted. Specify :material-write-scope "project" or "library" for permitted destinations and :library-location "appdata" or "isolated" for the verified library location.
 .PP
 ALV-CMD-243 checks BricsCAD V25 PLACEVIEW under --advanced. Provide :space "paper" and :active-drawing "C:/jobs/main.dwg" for the destination. Compare an absolute drive or UNC source path with the active drawing after lexical normalization. Relative names, filesystem aliases and view listing are inconclusive.
+.PP
+ALV-CMD-244 checks BricsCAD V25 POINTCLOUDGEOGRAPHICLOCATION under --advanced. Specify :cloud-formats (("cloud" "E57")) with verified formats of the selected cloud bindings. Check Geolocation, Transform and Relative against LAS and LAZ. Omit unknown formats.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -9387,14 +9387,14 @@
     (:id "ALV-CMD-243-NEG" :kind :negative :status :scenario :fixture "Use distinct supported destination drawing and paper-space layout" :expect :no-finding)
     (:id "ALV-CMD-243-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-244" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-244" :revision 2 :category :cmd :volume :cad
    :title "Point-cloud geolocation invoked with unsupported source format"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :file-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Point-cloud geolocation invoked with unsupported source format" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDGEOGRAPHICLOCATION")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDGEOGRAPHICLOCATION" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-244-POS" :kind :positive :status :scenario :fixture "Known non-LAS/LAZ format selected for verified geographic-positioning contract" :expect :finding)
     (:id "ALV-CMD-244-NEG" :kind :negative :status :scenario :fixture "Use supported LAS or LAZ source or appropriate alternative georeferencing" :expect :no-finding)

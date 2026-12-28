@@ -382,3 +382,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-241 Check layer material attachment against allowed appearance changes.
 - [x] ALV-CMD-242 Check material library migration against project write scope.
 - [x] ALV-CMD-243 Check named view placement in its source drawing.
+- [x] ALV-CMD-244 Check point cloud formats before geographic positioning.
