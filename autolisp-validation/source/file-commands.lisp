@@ -191,7 +191,7 @@
   (and root target (or (< (length target) (length root))
                        (not (every #'string-equal root target)))))
 
-(defun hyperlink-corner (arg value)
+(defun command-point-coordinates (arg value)
   (or (literal-point-coordinates arg '(2 3))
       (when (and (stringp value) (<= (length value) 128) (coordinate-text-p value))
         (loop for part in (uiop:split-string value :separator ",")
@@ -498,8 +498,8 @@
           (equal "forbidden" (getf facts :new-geometry))
           (reference-choice analysis name (second args) '(("AREA" "_A" "_AREA")))
           (stringp (fifth values)) (plusp (length (fifth values))))
-     (let ((a (hyperlink-corner (third args) (third values)))
-           (b (hyperlink-corner (fourth args) (fourth values))))
+     (let ((a (command-point-coordinates (third args) (third values)))
+           (b (command-point-coordinates (fourth args) (fourth values))))
        (when (and a b (/= (first a) (first b)) (/= (second a) (second b)))
          (funcall issue "ALV-CMD-285" (second args)
                   "ATTACHURL Area creates a polyline on URLLAYER. Attach to an authorized existing object instead"

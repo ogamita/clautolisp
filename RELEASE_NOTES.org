@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Detect repeated or collinear points in three-point arcs. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check global control frame hiding against the authorized subset. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Reject surface direction prompts on spline control vertex edits. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

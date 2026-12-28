@@ -16,7 +16,27 @@
                       ((null choice) (third args)))))
     (and point (command-point-input-p analysis point) point)))
 
-(defun check-geometry-command (analysis target name args facts issue)
+(defun construction-point (analysis arg value)
+  (or (command-point-coordinates arg value)
+      (and (proper-form-p arg) (equal "LIST" (operator-name arg))
+           (command-point-input-p analysis arg)
+           (loop for x in (rest (form-items arg))
+                 collect (if (typep x 'clautolisp.autolisp-reader:integer-object)
+                             (clautolisp.autolisp-reader:integer-object-value x)
+                             (rational (clautolisp.autolisp-reader:real-object-value x)))))))
+
+(defun degenerate-three-points-p (analysis inputs values)
+  (when (third inputs)
+    (let ((a (construction-point analysis (first inputs) (first values)))
+          (b (construction-point analysis (second inputs) (second values)))
+          (c (construction-point analysis (third inputs) (third values))))
+      (when (and a (= (length a) (length b) (length c)))
+        (flet ((offset (p)
+                 (let ((delta (mapcar #'- p a)))
+                   (if (third delta) delta (append delta '(0))))))
+          (not (nonparallel-faces-p (list (offset b) (offset c)))))))))
+
+(defun check-geometry-command (analysis target name args values facts issue)
   (cond
     ((and (target-matches-p target :autocad)
           (member name '("CVADD" "CVREMOVE") :test #'equal)
@@ -43,5 +63,9 @@
              (funcall issue "ALV-CMD-410" (first args)
                       (format nil "CVHIDE also hides control frames ~{~A~^, ~}. Preserve visibility outside the authorized set" outside)
                       :warning))))))
+    ((and (equal name "ARC") (degenerate-three-points-p analysis (rest args) (rest values)))
+     (funcall issue "ALV-CMD-411" (fourth args)
+              "Repeated or collinear points cannot define a unique arc. Use three distinct noncollinear points"
+              :warning))
     ;; End of geometry checks.
     ))

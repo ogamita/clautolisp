@@ -935,6 +935,8 @@ ALV-CMD-408 checks AutoCAD CVREMOVE under --advanced. Supply :cv-removals rows (
 ALV-CMD-409 checks AutoCAD CVADD and CVREMOVE under --advanced. Identify selected spline bindings in :spline-entities. The surface-only Direction prompt is diagnosed immediately after a known spline selection. Point and edit-point inputs follow the curve branch.
 .PP
 ALV-CMD-410 checks AutoCAD and BricsCAD CVHIDE under --advanced. Provide visible NURBS frame IDs in :visible-cv-frames and the authorized set in :cv-hide-scope. An empty scope protects all frames. An unspecified scope is unknown. CVSHOW uses a separate selection prompt.
+.PP
+ALV-CMD-411 checks AutoCAD and BricsCAD ARC under --advanced. Three supplied points of equal dimension (2D or 3D) must define a unique arc. ALV uses an exact cross product on quoted coordinates, literal LIST calls and fixed decimal coordinate strings. Alternate construction branches and unresolved points are skipped.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -1845,6 +1845,10 @@ ALV-CMD-409 checks AutoCAD CVADD and CVREMOVE under --advanced. Identify selecte
 
 ALV-CMD-410 checks AutoCAD and BricsCAD CVHIDE under --advanced. Provide visible NURBS frame IDs in :visible-cv-frames and the authorized set in :cv-hide-scope. An empty scope protects all frames. An unspecified scope is unknown. CVSHOW uses a separate selection prompt.
 
+** Detect repeated or collinear points in three-point arcs
+
+ALV-CMD-411 checks AutoCAD and BricsCAD ARC under --advanced. Three supplied points of equal dimension (2D or 3D) must define a unique arc. ALV uses an exact cross product on quoted coordinates, literal LIST calls and fixed decimal coordinate strings. Alternate construction branches and unresolved points are skipped.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
