@@ -281,3 +281,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-140 Check mechanical externalization output paths against write scope.
 - [x] ALV-CMD-141 Check structural classification before adding BIM eccentricity.
 - [x] ALV-CMD-142 Check profile paths against the current UCS plane.
+- [x] ALV-CMD-143 Check automatically created BIM locations against project structure.

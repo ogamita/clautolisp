@@ -7424,14 +7424,14 @@
     (:id "ALV-CMD-142-NEG" :kind :negative :status :scenario :fixture "Transform path or choose UCS so path lies in verified required plane" :expect :no-finding)
     (:id "ALV-CMD-142-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-143" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-143" :revision 2 :category :cmd :volume :cad
    :title "Automatic spatial attachment introduces unintended building or story"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :project-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Automatic spatial attachment introduces unintended building or story" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMATTACHSPATIALLOCATION")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMATTACHSPATIALLOCATION" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-143-POS" :kind :positive :status :scenario :fixture "Verified automatic branch creates new building or story outside declared project spatial structure" :expect :finding)
     (:id "ALV-CMD-143-NEG" :kind :negative :status :scenario :fixture "Attach to existing approved space or authorize creation" :expect :no-finding)

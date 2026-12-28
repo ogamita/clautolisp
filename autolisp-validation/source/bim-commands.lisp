@@ -4,6 +4,15 @@
   (let ((end (position "" inputs :key #'string-literal :test #'equal)))
     (when end (named-selection (subseq inputs 0 (1+ end))))))
 
+(defun spatial-action (analysis inputs)
+  (let* ((selection (bim-selection inputs))
+         (token (if selection (nth (1+ (length selection)) inputs) (first inputs))))
+    (values (reference-choice analysis "BIMATTACHSPATIALLOCATION" token
+                              '(("AUTO ATTACH LOCATIONS" "_A" "_AUTO" "_AUTO ATTACH LOCATIONS")
+                                ("UNATTACH CURRENT LOCATION" "_U" "_UNATTACH" "_UNATTACH CURRENT LOCATION")
+                                ("SELECT SPACE" "_S" "_SELECT" "_SELECT SPACE")))
+            token selection)))
+
 (defun check-bim-command (analysis name args facts state issue)
   (declare (ignorable analysis state))
   (cond
@@ -24,5 +33,16 @@
            (funcall issue "ALV-CMD-142" item
                     "The profile path leaves the current UCS XY plane. Align the UCS or transform the path"
                     :warning)))))
+    ((equal name "BIMATTACHSPATIALLOCATION")
+     (multiple-value-bind (choice token selection) (spatial-action analysis (rest args))
+       (declare (ignorable selection))
+       (when (equal choice "AUTO ATTACH LOCATIONS")
+         (let ((allowed (getf facts :project-locations :unknown)))
+           (unless (eq allowed :unknown)
+             (dolist (location (getf facts :created-locations))
+               (unless (member location allowed :test #'equal)
+                 (funcall issue "ALV-CMD-143" token
+                          (format nil "Auto attach creates ~A outside the project structure. Select an approved space"
+                                  location) :warning))))))))
     ;; End of BIM checks.
     ))
