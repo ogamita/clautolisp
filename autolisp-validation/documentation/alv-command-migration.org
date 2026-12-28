@@ -1709,6 +1709,10 @@ ALV-CMD-375 checks BricsCAD V25 POINTCLOUDDETECTFLOORS under --advanced. Specify
 
 ALV-CMD-376 checks BricsCAD V25 POINTCLOUDDETECTROOMS under --advanced. Specify :detected-rooms for rooms classified by this invocation and :solid-room-scope for room IDs whose consumers need solid geometry. Give the complete :fitted-rooms inventory verified before use. An empty inventory confirms detection alone. Omit unknown fitting results.
 
+** Check usable source normals for selected room fits
+
+ALV-CMD-377 checks BricsCAD V25 POINTCLOUDFITROOMS under --advanced. Specify :rooms-without-normals as IDs in the current scan whose source data lacks usable normals. All covers this inventory and Id selects one room. POINTCLOUDNORMALS affects preprocessing and does not prove that cached or imported data has usable vectors.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

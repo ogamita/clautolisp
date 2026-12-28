@@ -150,6 +150,18 @@
                           '(("CREATE SPATIAL ELEMENTS" "_CREATESPATIALELEMENTS" "_CREATE SPATIAL ELEMENTS")))
         (second answers) (first answers))))
 
+(defun room-fit-selection (analysis name args values)
+  (let ((mode (reference-choice analysis name (second args) '(("ALL" "_ALL" "_A") ("ID" "_ID")))))
+    (cond ((equal mode "ALL") (values :all (third args)))
+          ((equal mode "ID")
+           (let* ((value (third values)) (number (cloud-number value)))
+             (values (cond ((and (stringp value) (plusp (length value))) value)
+                           ((and (integerp number) (not (minusp number))) (format nil "~D" number)))
+                     (fourth args)))))))
+
+(defun selected-room-p (selection id)
+  (or (eq selection :all) (equal selection id)))
+
 (defun check-point-cloud-command (analysis target name args values facts issue)
   (when (getf facts :cloud-transform)
     (check-cloud-transform analysis target name args values facts issue))
@@ -288,5 +300,13 @@
              (funcall issue "ALV-CMD-376" (first args)
                       (format nil "Detection classified rooms ~{~A~^, ~} without the required solids. Fit them with POINTCLOUDFITROOMS and verify the geometry" missing)
                       :warning))))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDFITROOMS"))
+     (let* ((selection (room-fit-selection analysis name args values))
+            (missing (find-if (lambda (id) (selected-room-p selection id))
+                              (getf facts :rooms-without-normals))))
+       (when missing
+         (funcall issue "ALV-CMD-377" (if (eq selection :all) (second args) (third args))
+                  (format nil "Room ~A lacks usable normals. Compute or import normal vectors and verify the source before fitting" missing)
+                  :warning))))
     ;; End of point cloud checks.
     ))
