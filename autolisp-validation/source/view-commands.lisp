@@ -298,5 +298,13 @@
          (funcall issue "ALV-CMD-247" (first args)
                   "SHAREVIEW would include model space and all layouts. Share only the approved current layout"
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "VIEWBACK")
+          (equal "pending" (getf facts :model-edit))
+          (equal "restored" (getf facts :viewback-result))
+          (equal "undo" (getf facts :viewback-use)))
+     (setf (effect-state-facts state) (list* :pending-viewback (first args) facts)))
+    ((and (getf facts :pending-viewback) (member name '("U" "UNDO") :test #'equal)
+          (equal "failed" (getf facts :model-undo)))
+     (setf (effect-state-facts state) facts))
     ;; End of view checks.
     ))

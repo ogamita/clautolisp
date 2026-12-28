@@ -9452,14 +9452,14 @@
     (:id "ALV-CMD-248-NEG" :kind :negative :status :scenario :fixture "Disable property inclusion or explicitly authorize transmitted metadata" :expect :no-finding)
     (:id "ALV-CMD-248-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-249" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-249" :revision 2 :category :cmd :volume :cad
    :title "View history restoration mistaken for undoing model modification"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "View history restoration mistaken for undoing model modification" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: VIEWBACK")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: VIEWBACK" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-249-POS" :kind :positive :status :scenario :fixture "Verified VIEWBACK restores prior view without affecting undo list; downstream expects entity edit undone" :expect :finding)
     (:id "ALV-CMD-249-NEG" :kind :negative :status :scenario :fixture "Use authorized verified model undo operation separately" :expect :no-finding)

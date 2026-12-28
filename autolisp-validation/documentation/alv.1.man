@@ -611,6 +611,8 @@ ALV-CMD-246 checks BricsCAD V25 RESETASSOCVIEWS under --advanced. Identify links
 ALV-CMD-247 checks AutoCAD SHAREVIEW under --advanced. Specify :share-scope "layout" or "drawing" for the authorized scope. Record the verified dialog choice in :share-selection as "current", "drawing", "cancelled" or "configured". Only the last choice relies on :shareviewtype (0 current space, 1 whole drawing) or its latest literal SETVAR value.
 .PP
 ALV-CMD-248 checks AutoCAD SHAREVIEW under --advanced. List present properties forbidden for delivery in :restricted-properties ("Client"). Set :share-properties "include", "exclude" or "configured" for the verified dialog choice. Configured uses :shareviewproperties (0 exclude, 1 include) or its latest literal SETVAR value. Cancellation suppresses the warning.
+.PP
+ALV-CMD-249 checks AutoCAD VIEWBACK under --advanced. Specify :model-edit "pending" for a verified outstanding edit, :viewback-result "restored" and :viewback-use "undo" if the edit must be undone at exit. Track a separate U or UNDO with :model-undo "failed" or "success". View navigation alone cannot undo a model change.
 .SH EXIT STATUS
 .TP
 .B 0

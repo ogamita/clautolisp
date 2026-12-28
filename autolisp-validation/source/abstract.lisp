@@ -570,6 +570,11 @@
         (hidden-dimension-use (effect-state-facts s) #'issue)
         (check-reset-axes (effect-state-facts s) #'issue)
         (check-removed-locations (effect-state-facts s) #'issue)
+        (let ((navigation (getf (effect-state-facts s) :pending-viewback)))
+          (when navigation
+            (issue "ALV-CMD-249" navigation
+                   "VIEWBACK only restores the previous view. Undo and verify the model edit separately"
+                   :warning)))
         (let ((window (getf (effect-state-facts s) :pending-render-window)))
           (when window
             (issue "ALV-CMD-226" window

@@ -1197,6 +1197,10 @@ ALV-CMD-247 checks AutoCAD SHAREVIEW under --advanced. Specify :share-scope "lay
 
 ALV-CMD-248 checks AutoCAD SHAREVIEW under --advanced. List present properties forbidden for delivery in :restricted-properties ("Client"). Set :share-properties "include", "exclude" or "configured" for the verified dialog choice. Configured uses :shareviewproperties (0 exclude, 1 include) or its latest literal SETVAR value. Cancellation suppresses the warning.
 
+** Separate view navigation from undoing model edits
+
+ALV-CMD-249 checks AutoCAD VIEWBACK under --advanced. Specify :model-edit "pending" for a verified outstanding edit, :viewback-result "restored" and :viewback-use "undo" if the edit must be undone at exit. Track a separate U or UNDO with :model-undo "failed" or "success". View navigation alone cannot undo a model change.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
