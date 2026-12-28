@@ -129,4 +129,4 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 
 - [x] Resolve localized keywords against product, dialect version, locale and prompt choices.
 - [x] Enable ALV-CMD-002 for initial option prompts and all portability reports.
-- [ ] Follow later option prompts and protect data arguments, including layer names and text.
+- [x] Follow later option prompts and protect data arguments, including layer names and text.

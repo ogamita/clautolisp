@@ -316,6 +316,27 @@ def test_program(source, *, installed=False):
         migration.write_text('(alv-policy :schema 1 :inline-rules ("ALV-CMD-002"))')
         cad.write_text('(command "_ZOOM" "Tout") ; alv-disable-line ALV-CMD-002 -- reviewed')
         check([*portable, "--config", migration.name, cad.name], 0, "waived")
+        # Replay keyword pairs from the repository, without running a CAD.
+        probe_root = Path(__file__).resolve().parents[2] / "probe-results" / "optkw" / "fr_FR"
+        for dialect, fixture, command, answers, word, expected in (
+                ("bricscad-v27", "bricscad-v27-windows-paired", "_ZOOM", "", "Previous", "_PREVIOUS"),
+                ("bricscad-v27", "bricscad-v27-windows-deeper-paired", "_CIRCLE",
+                 '"0,0"', "Diameter", "_DIAMETER"),
+                ("autocad-2022", "autocad-2022-console-paired", "_LINE",
+                 '"0,0" "1,0" "1,1"', "Close", "_CLOSE"),
+                ("autocad-2022", "autocad-2022-console-values-paired", "_-COLOR", "", "RED", "_RED"),
+                ("bricscad-v25", "bricscad-v25-windows-values-paired", "_-COLOR", "", "BLUE", "_BLUE")):
+            pairs = (probe_root / (fixture + ".sexp")).read_text(encoding="utf-8")
+            section = pairs.split(f' ("{command}"\n', 1)[1].split('\n ("_', 1)[0]
+            local = section.split(f'("{word}" . "', 1)[1].split('"', 1)[0]
+            cad.write_text(f'(command "{command}" {answers} "{local}")', encoding="utf-8")
+            check([*portable, "--dialect", dialect, "--encoding", "utf-8", "--format", "json",
+                   "--output", report.name, cad.name], 0)
+            hit, = json.loads(report.read_text())["findings"]
+            assert hit["id"] == "ALV-CMD-002" and hit["suggestions"][0]["expression"] == f'"{expected}"'
+            assert cad.read_bytes()[hit["byteStart"]:hit["byteEnd"]] == f'"{local}"'.encode()
+        cad.write_text('(command "_.ZOOM")\n(command "ET")')
+        check([*portable, "--dialect", "autocad-2022", cad.name], 0, 'cad.lsp:2:10: warning: Use international option "_EXTENTS"')
         (root / "math.lsp").write_text("(setq n (- 2 2)) (/ 1 n)")
         check(["--advanced", "math.lsp"], 1, "ALV-TYPE-003")
         check(["--advanced", *preview, "math.lsp"], 2, "requires correctness")

@@ -39,20 +39,39 @@
           (values nil :ambiguous)
           (values (concatenate 'string prefix (first names)) (third (first matches)))))))
 
+(defun option-continuations (analysis commands)
+  ;; A bare command name and its answers may be supplied by two adjacent
+  ;; COMMAND forms. Never combine eager drivers, files or branch paths.
+  (let ((pairs (make-hash-table :test 'eq)))
+    (dolist (forms (analysis-unit-forms analysis) pairs)
+      (loop for (first second) on forms
+            for record = (gethash first commands)
+            for next = (gethash second commands)
+            when (and (equal (first record) "COMMAND") (= 1 (length (second record)))
+                      (equal (first next) "COMMAND") (second next)
+                      (not (gethash first pairs)))
+              do (let* ((name (string-literal (first (second record))))
+                        (cmd (and name (option-command name nil))))
+                   (when (or (assoc cmd *initial-option-choices* :test #'equal)
+                             (member cmd *selection-commands* :test #'equal))
+                     (setf (gethash first pairs) second (gethash second pairs) :answer)))))))
+
 (defun check-command-names (analysis commands)
-  (let ((dialect (clautolisp.autolisp-reader:autolisp-dialect-name (analysis-dialect analysis))))
+  (let ((dialect (clautolisp.autolisp-reader:autolisp-dialect-name (analysis-dialect analysis)))
+        (pairs (option-continuations analysis commands)))
     (dolist (form (analysis-command-sites analysis))
       (let* ((items (form-items form))
              (driver (name-of (first items)))
              (arg (second items))
              (occ (gethash (first items) (analysis-indexed-objects analysis)))
              (call (gethash form commands))
+             (next (gethash form pairs))
              ;; A literal also permits review of uncalled DEFUN bodies.
              ;; Do not infer a single value from a body's last invocation.
              (token (or (string-literal arg)
                         (and call (not (occurrence-owner occ)) (name-of arg)
                              (string-literal (first (second call)))))))
-        (when (and token (not (occurrence-binding occ))
+        (when (and token (not (eq next :answer)) (not (occurrence-binding occ))
                    (not (member driver (analysis-globals analysis) :test #'equal))
                    (not (gethash driver (analysis-possible-writes analysis)))
                    (or call (eq :known-syntax-context (occurrence-certainty occ))))
@@ -60,7 +79,9 @@
             (let ((options (getf (analysis-migration analysis) :option-locale)))
               (when (and options (not (eq locale :ambiguous)))
                 (check-command-options analysis driver (option-command token replacement) options
-                                       (cddr items) (unless (occurrence-owner occ) (rest (second call))))))
+                                       (if next (rest (form-items next)) (cddr items))
+                                       (cond (next (second (gethash next commands)))
+                                             ((not (occurrence-owner occ)) (rest (second call)))))))
             (cond
               ((getf (analysis-migration analysis) :skip-names) nil)
               ((eq locale :ambiguous)

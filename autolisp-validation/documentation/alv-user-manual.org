@@ -270,6 +270,10 @@ The policy field =:option-locale "fr_FR"= sets the language of command options. 
 
 ALV-CMD-002 runs with portability, refactoring and architecture. For example, =alv --profile portability --dialect autocad-2022 drawing.lsp= recommends "_EXTENTS" for "ET" in =(command "_ZOOM" "ET")=. A command name and an option have separate locations and waivers. French is the default option locale.
 
+** Track later option prompts
+
+ALV-CMD-002 follows supported point, selection, layer, text justification, offset and undo prompts. It also checks an international command name followed immediately by its answers in another top-level COMMAND call. Unknown inputs stop the trace. Layer names, text and values outside option positions receive no replacement.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

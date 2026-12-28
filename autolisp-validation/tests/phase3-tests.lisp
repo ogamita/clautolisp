@@ -201,4 +201,37 @@
                   "(defun command (x y) nil) (command \"_ZOOM\" \"Tout\")"))
     (assert (null (option-advice text))))
 
+  (assert (equal (option-advice "(command \"_CIRCLE\" '(1 2) \"Diamètre\" 10)")
+                 '("\"_DIAMETER\"")))
+  (assert (equal (option-advice "(command \"_LINE\" \"0,0\" \"1,0\" \"1,1\" \"Fermer\")"
+                                "bricscad-v27") '("\"_CLOSE\"")))
+  (assert (equal (option-advice "(command \"_PLINE\" '(0 0) \"_A\" \"Centre\")"
+                                "bricscad-v27") '("\"_CENTER\"")))
+  (assert (equal (option-advice "(command \"_TEXT\" \"_J\" \"HG\" p 2 0 \"Centre\")")
+                 '("\"_TL\"")))
+  (assert (equal (option-advice "(command-s \"_UNDO\" \"Contrôle\" \"Tout\")")
+                 '("\"_CONTROL\"" "\"_ALL\"")))
+  (assert (equal (option-advice "(command \"_OFFSET\" \"Calque\" \"Courant\")")
+                 '("\"_LAYER\"" "\"_CURRENT\"")))
+  (assert (equal (option-advice "(vl-cmdf \"_-LAYER\" \"_New\" \"Couleur\" \"CO\" 1 \"Geler\" \"Verrouiller\" \"CO\" \"\")")
+                 '("\"_COLOR\"" "\"_LOCK\"")))
+  (assert (equal (option-advice "(command \"_-LAYER\" \"CO\" \"Rouge\" \"Rouge\" \"\")"
+                                "bricscad-v27") '("\"_COLOR\"" "\"_RED\"")))
+  (assert (equal (option-advice "(command \"_CHPROP\" \"TOUT\" \"\" \"CO\" 1 \"\")")
+                 '("\"_ALL\"" "\"_COLOR\"")))
+  (assert (equal (option-advice "(command \"_ROTATE\" \"_ALL\" \"\" '(0 0) \"Copier\")")
+                 '("\"_COPY\"")))
+  (dolist (text '("(command \"_CIRCLE\" pause \"Diamètre\")"
+                  "(command \"_CIRCLE\" pt \"Diamètre\")"
+                  "(command \"_LINE\" \"0,0\" \"Clore\")"
+                  "(command \"_TEXT\" \"_Style\" \"Centre\" \"HG\")"
+                  "(command \"_-LAYER\" \"_Rename\" \"CO\" \"Geler\" \"\")"
+                  "(command \"_-LAYER\" \"_New\" name \"CO\" 1 \"abc\" \"\")"
+                  "(command \"_CHPROP\" pause \"\" \"CO\" 1 \"\")"
+                  "(command \"_ZOOM\" \"_Window\" \"Tout\" \"ET\")"))
+    (assert (null (option-advice text))))
+
+  (assert (equal (option-advice "(command \"_ZOOM\") (command \"ET\")") '("\"_EXTENTS\"")))
+  (assert (null (option-advice "(command-s \"_ZOOM\") (command-s \"ET\")")))
+  (assert (null (option-advice "(vl-cmdf \"_ZOOM\") (vl-cmdf \"ET\")")))
   :done)

@@ -52,9 +52,9 @@
     (when (uiop:string-prefix-p "_" name)
       (concatenate 'string "_" (string-upcase (string-left-trim "." (subseq name 1)))))))
 
-(defun check-option-token (analysis driver command locale arg token choices)
+(defun check-option-token (analysis driver command locale arg token choices &optional (dictionary command))
   (let ((dialect (analysis-dialect analysis)))
-    (multiple-value-bind (choice source) (resolve-option dialect locale command token choices)
+    (multiple-value-bind (choice source) (resolve-option dialect locale dictionary token choices)
       (cond ((eq source :ambiguous)
              (coverage-gap analysis "Ambiguous localized option at command prompt"))
             (choice
@@ -74,11 +74,114 @@
                        (migration-location span span)))))))
       choice)))
 
+(defun option-number-p (x)
+  (typep x '(or clautolisp.autolisp-reader:integer-object
+                clautolisp.autolisp-reader:real-object)))
+
+(defun coordinate-text-p (text)
+  ;; Restrict string coordinates to the fixed decimal syntax in the probes.
+  (let ((parts (uiop:split-string text :separator ",")))
+    (and (<= 2 (length parts) 3)
+         (every (lambda (s)
+                  (let ((start (if (and (plusp (length s)) (find (char s 0) "+-")) 1 0)))
+                    (and (some #'digit-char-p s) (<= (count #\. s) 1)
+                         (loop for i from start below (length s)
+                               always (or (digit-char-p (char s i)) (char= #\. (char s i)))))))
+                parts))))
+
+(defun option-argument (arg value)
+  (let* ((x (if (name-of arg) value arg))
+         (data (if (typep x 'clautolisp.autolisp-reader:quote-object)
+                   (clautolisp.autolisp-reader:quote-object-object x) x)))
+    (cond ((string-literal x))
+          ((option-number-p x) :number)
+          ((and (proper-form-p data) (or (not (eq x data)) (name-of arg))
+                (<= 2 (length (form-items data)) 3)
+                (every #'option-number-p (form-items data))) :point))))
+
+(defparameter *selection-commands*
+  '("_SELECT" "_ERASE" "_MOVE" "_COPY" "_ROTATE" "_SCALE" "_CHPROP" "_MIRROR" "_EXPLODE"))
+
 (defun check-command-options (analysis driver command locale args values)
-  (let ((choices (cdr (assoc command *initial-option-choices* :test #'equal)))
-        (arg (first args)))
-    (when (and choices arg)
-      (check-option-token analysis driver command locale arg
-                          (or (string-literal arg)
-                              (and (name-of arg) (string-literal (first values))))
-                          choices))))
+  ;; Consume a known prompt at a time. Never search ahead for a plausible
+  ;; keyword after an unknown argument, interactive selection or branch.
+  (let ((initial (cdr (assoc command *initial-option-choices* :test #'equal)))
+        (words (loop for arg in args for tail = values then (rest tail)
+                     collect (option-argument arg (first tail)))))
+    (labels ((take ()
+               (pop args)
+               (pop words))
+             (point-p ()
+               (or (eq (first words) :point)
+                   (and (stringp (first words)) (coordinate-text-p (first words)))))
+             (data-p ()
+               (and (stringp (first words)) (plusp (length (first words)))))
+             (keyword-at (choices &optional (dictionary command) abbreviations)
+               (let ((arg (first args)) (token (take)))
+                 (when (stringp token)
+                   (if (uiop:string-prefix-p "_" token)
+                       (let ((key (string-upcase (subseq token 1))))
+                         (or (find key choices :test #'equal)
+                             (cdr (assoc key abbreviations :test #'equal))))
+                       (check-option-token analysis driver command locale arg token choices dictionary)))))
+             (layers ()
+               (loop while words
+                     for option = (keyword-at initial command
+                                              '(("M" . "MAKE") ("S" . "SET") ("N" . "NEW")
+                                                ("R" . "RENAME") ("C" . "COLOR")))
+                     do (cond
+                          ((equal option "COLOR")
+                           (cond ((or (eq (first words) :number)
+                                      (and (data-p) (every #'digit-char-p (first words)))) (take))
+                                 ((not (keyword-at '("RED" "YELLOW" "GREEN" "CYAN" "BLUE"
+                                                     "MAGENTA" "WHITE"))) (return))))
+                          ((equal option "RENAME") (unless (data-p) (return)) (take))
+                          ((not (member option '("MAKE" "SET" "NEW" "ON" "OFF" "FREEZE"
+                                                 "THAW" "LOCK" "UNLOCK") :test #'equal)) (return)))
+                        ;; One layer name or pattern, even if it spells a keyword.
+                        (unless (data-p) (return))
+                        (take)))
+             (vertices ()
+               (loop with count = 0 while words
+                     do (cond ((point-p) (take) (incf count))
+                              ((zerop count) (keyword-at initial) (return))
+                              (t
+                               (let* ((pline (equal command "_PLINE"))
+                                      (choices (append '("UNDO") (when (>= count 2) '("CLOSE"))
+                                                       (when pline '("ARC" "HALFWIDTH" "WIDTH" "LENGTH"))))
+                                      (choice (keyword-at choices command '(("A" . "ARC")))))
+                                 (when (and pline (equal choice "ARC"))
+                                   (keyword-at (append '("ANGLE" "CENTER" "DIRECTION" "LINE"
+                                                         "RADIUS" "UNDO" "WIDTH" "HALFWIDTH")
+                                                       (when (>= count 2) '("CLOSE")))))
+                                 (return))))))
+             (selection ()
+               (let ((choice (keyword-at '("ALL" "LAST" "PREVIOUS" "WINDOW" "CROSSING"
+                                           "BOX" "FENCE" "WPOLYGON" "CPOLYGON" "GROUP" "ADD"
+                                           "REMOVE" "UNDO" "SINGLE" "MULTIPLE" "AUTO")
+                                         "_SELECT" '(("L" . "LAST") ("P" . "PREVIOUS")))))
+                 (when (and (member choice '("ALL" "LAST" "PREVIOUS") :test #'equal)
+                            (equal (take) ""))
+                   (cond
+                     ((equal command "_CHPROP")
+                      (keyword-at '("COLOR" "LAYER" "LTYPE" "LTSCALE" "LWEIGHT"
+                                    "THICKNESS" "TRANSPARENCY" "MATERIAL" "ANNOTATIVE")))
+                     ((and (member command '("_ROTATE" "_SCALE") :test #'equal) (point-p))
+                      (take) (keyword-at '("COPY" "REFERENCE")))
+                     ((equal command "_COPY") (keyword-at '("DISPLACEMENT" "MODE"))))))))
+      (cond ((null args) nil)
+            ((member command *selection-commands* :test #'equal) (selection))
+            ((equal command "_-LAYER") (layers))
+            ((member command '("_LINE" "_PLINE") :test #'equal) (vertices))
+            ((and (equal command "_CIRCLE") (point-p)) (take) (keyword-at '("DIAMETER")))
+            ((equal command "_OFFSET")
+             (when (equal "LAYER" (keyword-at initial command '(("L" . "LAYER"))))
+               (keyword-at '("CURRENT" "SOURCE"))))
+            ((equal command "_UNDO")
+             (when (equal "CONTROL" (keyword-at initial command '(("C" . "CONTROL"))))
+               (keyword-at '("ALL" "NONE" "ONE" "COMBINE" "LAYER"))))
+            ((equal command "_TEXT")
+             (when (equal "JUSTIFY" (keyword-at initial command '(("J" . "JUSTIFY"))))
+               (keyword-at '("LEFT" "CENTER" "RIGHT" "ALIGN" "MIDDLE" "FIT" "TL" "TC" "TR"
+                             "ML" "MC" "MR" "BL" "BC" "BR"))))
+            (initial (keyword-at initial))))))

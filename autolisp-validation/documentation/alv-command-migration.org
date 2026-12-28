@@ -157,6 +157,44 @@ The policy field =:option-locale "fr_FR"= sets the language of command options. 
 
 ALV-CMD-002 runs with portability, refactoring and architecture. For example, =alv --profile portability --dialect autocad-2022 drawing.lsp= recommends "_EXTENTS" for "ET" in =(command "_ZOOM" "ET")=. A command name and an option have separate locations and waivers. French is the default option locale.
 
+** Track later option prompts
+
+ALV-CMD-002 follows supported point, selection, layer, text justification, offset and undo prompts. It also checks an international command name followed immediately by its answers in another top-level COMMAND call. Unknown inputs stop the trace. Layer names, text and values outside option positions receive no replacement.
+
+* Option portability and limits
+
+Use =--profile portability= for command and option names without API
+migration checks. For example, with =--dialect autocad-2022= and French
+option input, these are independent warnings on command arguments.
+
+#+begin_src lisp
+(command "ZOOM" "ET")                    ; "_ZOOM" and "_EXTENTS"
+(command "_ZOOM" "E")                    ; "_SCALE"
+(command "_CIRCLE" '(0 0) "Diamètre" 5)  ; "_DIAMETER"
+(command "_-LAYER" "_New" "Couleur" "CO" 1 "Couleur" "") ; only "CO" gives "_COLOR"
+#+end_src
+
+The policy =(alv-policy :schema 1 :option-locale "de_DE")= selects German
+option labels. Command names still use GETCNAME independently. The 13
+locales in Cador have different coverage. A vendor dialect selects the
+latest table version at or before that release. A generic dialect checks
+AutoCAD 2022 and BricsCAD V27 and withholds conflicting translations.
+
+The paired prompt results in =probe-results/optkw/fr_FR/= supply
+measurements for initial prompts, later prompts and values. The test
+suite replays examples from AutoCAD 2022 and BricsCAD V25 and V27.
+Only measured rows permit capitalization-based abbreviations. Label
+matches ignore case and common accents. A heading from the documentation
+can match a whole word but does not define a shortcut.
+
+The command-specific states in =source/command-options.lisp= restrict
+which table rows apply. A table alone cannot distinguish an option from
+a layer name. The interpreter accepts literal coordinates and known
+strings, follows a bounded subset of prompts and stops at unresolved
+arguments. It does not reconstruct arbitrary interactive sessions or
+infer translations for unsupported prompts. Use =:rules (("ALV-CMD-002"
+:level :off))= to disable option advice independently of ALV-CMD-001.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

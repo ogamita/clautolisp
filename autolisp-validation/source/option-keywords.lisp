@@ -51,7 +51,12 @@
 ;; Prompt captions can include explanatory text. Only these known
 ;; captions have a corresponding input token in the supported grammars.
 (defparameter *option-labels*
-  '(("GRID ON" . "ON") ("GRID OFF" . "OFF") ("SNAP ON" . "ON") ("SNAP OFF" . "OFF")
+  '(("SELECT ALL ENTITIES" . "ALL") ("PREVIOUS SELECTION" . "PREVIOUS")
+    ("LAST ENTITY IN DRAWING" . "LAST") ("INSIDE WINDOW" . "WINDOW")
+    ("CROSSING WINDOW" . "CROSSING") ("WINDOW POLYGON" . "WPOLYGON")
+    ("CROSSING POLYGON" . "CPOLYGON") ("DRAW ARCS" . "ARC") ("DRAW LINES" . "LINE")
+    ("USE DEFINED STYLE" . "STYLE") ("JUSTIFICATION OPTIONS" . "JUSTIFY")
+    ("GRID ON" . "ON") ("GRID OFF" . "OFF") ("SNAP ON" . "ON") ("SNAP OFF" . "OFF")
     ("TURN LIMITS ON" . "ON") ("TURN LIMITS OFF" . "OFF")
     ("TURN LAYER ON" . "ON") ("TURN LAYER OFF" . "OFF")
     ("NEW LAYER" . "NEW") ("MAKE NEW CURRENT LAYER" . "MAKE")
