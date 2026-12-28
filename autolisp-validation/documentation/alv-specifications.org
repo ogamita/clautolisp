@@ -1380,6 +1380,10 @@ ALV-CMD-280 checks native commands under --advanced. Specify :edited-aliases for
 
 ALV-CMD-281 checks native UNDEFINE under --advanced. Specify :prohibited-commands ("DONUT") using international identifiers and :command-enforcement "undefine" or "independent". Use period-qualified management commands or confirm their native implementation in :native-management. The selected :option-locale resolves localized names. Sunset 17 and 18 distinguish DONUT and _DONUT in French.
 
+** Trace native command requirements across overrides and restoration
+
+ALV-CMD-282 checks native commands under --advanced. Specify :required-native for commands requiring the built-in implementation, :replacement-commands for verified replacements available upon UNDEFINE and :overridden-commands for active overrides at entry. Use international identifiers. REDEFINE restores normal dispatch. A period forces native dispatch while an underscore only selects the international name.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

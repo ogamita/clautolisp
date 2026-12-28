@@ -10518,14 +10518,14 @@
     (:id "ALV-CMD-281-NEG" :kind :negative :status :scenario :fixture "Use independently enforced policy rather than command-name rebinding" :expect :no-finding)
     (:id "ALV-CMD-281-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-282" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-282" :revision 2 :category :cmd :volume :cad
    :title "Unqualified command name assumed to reach built-in after override"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Unqualified command name assumed to reach built-in after override" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: UNDEFINE" "AutoLISP Spec 0.14.87 / Command Entry: REDEFINE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: UNDEFINE" "AutoLISP Spec 0.14.87 / Command Entry: REDEFINE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-282-POS" :kind :positive :status :scenario :fixture "Verified UNDEFINE and replacement exist; routine needs native command but supplies unqualified name" :expect :finding)
     (:id "ALV-CMD-282-NEG" :kind :negative :status :scenario :fixture "Use verified period-prefixed native command or restore intended binding" :expect :no-finding)

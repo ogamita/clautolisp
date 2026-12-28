@@ -677,6 +677,8 @@ ALV-CMD-279 checks native CAD LOAD under --advanced. Specify :load-intent "lisp"
 ALV-CMD-280 checks native commands under --advanced. Specify :edited-aliases for externally changed PGP names and :required-aliases for consumers requiring the new mappings. Set :pgp-state "pending" or "current" before use. After REINIT specify :pgp-reload "loaded", "skipped" or "cancelled". Omit unknown outcomes. International and period-prefixed commands are not alias uses.
 .PP
 ALV-CMD-281 checks native UNDEFINE under --advanced. Specify :prohibited-commands ("DONUT") using international identifiers and :command-enforcement "undefine" or "independent". Use period-qualified management commands or confirm their native implementation in :native-management. The selected :option-locale resolves localized names. Sunset 17 and 18 distinguish DONUT and _DONUT in French.
+.PP
+ALV-CMD-282 checks native commands under --advanced. Specify :required-native for commands requiring the built-in implementation, :replacement-commands for verified replacements available upon UNDEFINE and :overridden-commands for active overrides at entry. Use international identifiers. REDEFINE restores normal dispatch. A period forces native dispatch while an underscore only selects the international name.
 .SH EXIT STATUS
 .TP
 .B 0
