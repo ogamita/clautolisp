@@ -371,3 +371,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-230 Check horizontal alignment sources for vertical views.
 - [x] ALV-CMD-231 Check background visibility in the active visual style.
 - [x] ALV-CMD-232 Check background display in the 2D wireframe style.
+- [x] ALV-CMD-233 Check intensity validation after legacy light conversion.

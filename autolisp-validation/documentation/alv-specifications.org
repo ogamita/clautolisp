@@ -1184,6 +1184,10 @@ ALV-CMD-231 checks BricsCAD V25 BACKGROUND under --advanced. Supply :style-backg
 
 ALV-CMD-232 checks BricsCAD V25 BACKGROUND under --advanced. With :background-use "visible", identify :visual-style "2dwireframe" or "supported". Track a verified :style-change "success" through VSCURRENT or SHADEMODE. A cancelled operation leaves the previous style in effect.
 
+** Check intensity validation after legacy light conversion
+
+ALV-CMD-233 checks AutoCAD CONVERTOLDLIGHTS under --advanced. Identify converted lights with :converted-lights ("key"), those requiring unchanged intensity with :fixed-intensities ("key") and the complete set whose intensities were verified with :checked-intensities (). An omitted inventory is inconclusive.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

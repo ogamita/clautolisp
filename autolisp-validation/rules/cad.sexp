@@ -9244,14 +9244,14 @@
     (:id "ALV-CMD-232-NEG" :kind :negative :status :scenario :fixture "Switch to verified style supporting background display" :expect :no-finding)
     (:id "ALV-CMD-232-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-233" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-233" :revision 2 :category :cmd :volume :cad
    :title "Legacy light conversion assumed to preserve exact intensity"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Legacy light conversion assumed to preserve exact intensity" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: CONVERTOLDLIGHTS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CONVERTOLDLIGHTS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-233-POS" :kind :positive :status :scenario :fixture "Verified previous light format conversion and output requires original lighting intensity without validation" :expect :finding)
     (:id "ALV-CMD-233-NEG" :kind :negative :status :scenario :fixture "Check converted light intensities against intended values and adjust" :expect :no-finding)

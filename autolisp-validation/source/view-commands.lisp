@@ -33,6 +33,12 @@
       (when (and a b (every #'/= a b))
         (append (mapcar #'min a b) (mapcar #'max a b))))))
 
+(defun unchecked-conversions (facts converted protected checked)
+  (let ((verified (getf facts checked :unknown)))
+    (unless (eq verified :unknown)
+      (set-difference (intersection (getf facts converted) (getf facts protected) :test #'equal)
+                      verified :test #'equal))))
+
 (defun check-view-command (analysis target name args values facts state issue)
   (declare (ignorable state))
   (cond
@@ -166,5 +172,11 @@
               (setf (effect-state-facts state)
                     (list :visual-style (if (equal style "2DWIREFRAME") "2dwireframe" "supported")
                           :style-change "success" :background-use (getf facts :background-use)))))))
+    ((and (target-matches-p target :autocad) (equal name "CONVERTOLDLIGHTS"))
+     (let ((missing (unchecked-conversions facts :converted-lights :fixed-intensities :checked-intensities)))
+       (when missing
+         (funcall issue "ALV-CMD-233" (first args)
+                  (format nil "Legacy light conversion may change intensity. Verify and adjust light ~A" (first missing))
+                  :warning))))
     ;; End of view checks.
     ))
