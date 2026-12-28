@@ -9166,14 +9166,14 @@
     (:id "ALV-CMD-226-NEG" :kind :negative :status :scenario :fixture "Invoke verified RENDER operation and wait for actual output" :expect :no-finding)
     (:id "ALV-CMD-226-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-227" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-227" :revision 2 :category :cmd :volume :cad
    :title "Section view activation used without section plane"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :geometry-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Section view activation used without section plane" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ACTIVATESECTIONVIEW")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ACTIVATESECTIONVIEW" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-227-POS" :kind :positive :status :scenario :fixture "Verified no section plane in drawing and command has required selection" :expect :finding)
     (:id "ALV-CMD-227-NEG" :kind :negative :status :scenario :fixture "Create or select verified section plane" :expect :no-finding)

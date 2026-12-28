@@ -116,5 +116,10 @@
           (equal "new" (getf facts :render-freshness)))
      (setf (effect-state-facts state)
            (list :pending-render-window (first args) :render-freshness "new")))
+    ((and (eq target :bricscad-v25) (equal name "ACTIVATESECTIONVIEW"))
+     (when (equal "none" (getf facts :section-planes))
+       (funcall issue "ALV-CMD-227" (first args)
+                "ACTIVATESECTIONVIEW needs a section plane. Create one with SECTIONPLANE before activation"
+                :warning)))
     ;; End of view checks.
     ))

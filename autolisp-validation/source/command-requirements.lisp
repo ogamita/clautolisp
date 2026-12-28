@@ -248,6 +248,7 @@
                     :render-destination ("viewport" "window" "file")
                     :render-save ("yes" "no")
                     :render-freshness ("new" "existing")
+                    :section-planes ("none" "present")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

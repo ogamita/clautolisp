@@ -1109,6 +1109,10 @@ ALV-CMD-225 checks AutoCAD RENDERCROP under --advanced. With :render-destination
 
 ALV-CMD-226 checks AutoCAD RENDERWINDOW under --advanced. Set :render-freshness "new" for consumers requiring a newly rendered image on return or "existing" to review previous output. Track paths ending with the window open and no render requested. Starting RENDER separately clears this check without implying rendering succeeded.
 
+** Check section plane availability before view activation
+
+ALV-CMD-227 checks BricsCAD V25 ACTIVATESECTIONVIEW under --advanced. Specify :section-planes "none" for a verified empty drawing inventory or "present" when a section plane exists. The command needs a section plane even if a pick was supplied.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

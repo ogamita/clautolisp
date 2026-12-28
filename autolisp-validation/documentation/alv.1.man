@@ -567,6 +567,8 @@ ALV-CMD-224 checks AutoCAD RENDERCROP under --advanced. Specify :render-region (
 ALV-CMD-225 checks AutoCAD RENDERCROP under --advanced. With :render-destination "file" and :render-use "file", the workflow relies on a configured disk destination that this command ignores. An explicit image export or a display-only consumer avoids the assumption.
 .PP
 ALV-CMD-226 checks AutoCAD RENDERWINDOW under --advanced. Set :render-freshness "new" for consumers requiring a newly rendered image on return or "existing" to review previous output. Track paths ending with the window open and no render requested. Starting RENDER separately clears this check without implying rendering succeeded.
+.PP
+ALV-CMD-227 checks BricsCAD V25 ACTIVATESECTIONVIEW under --advanced. Specify :section-planes "none" for a verified empty drawing inventory or "present" when a section plane exists. The command needs a section plane even if a pick was supplied.
 .SH EXIT STATUS
 .TP
 .B 0
