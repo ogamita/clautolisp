@@ -343,6 +343,8 @@ ALV-CMD-112 checks successful RESETBLOCK selections under --advanced. Declare :r
 ALV-CMD-113 checks EXPLODE under --advanced on native targets. With :minsert-result "success", ALV recognizes the positional MINSERT form with literal positive row and column counts and tracks its ENTLAST result through assignments. Use separate inserts when decomposition is required.
 .PP
 ALV-CMD-114 checks literal MINSERT names against :annotative-blocks ("Door") under --advanced on native targets. Use a compatible definition or insert instances individually. Dynamic names and the listing prompt are inconclusive.
+.PP
+ALV-CMD-115 checks BricsCAD V25 UPDATELAYOUTBLOCK under --advanced. Declare :renamed-layout-blocks ("sheet") for existing INSERTLAYOUT references whose source was renamed and is unavailable under its original name. For a successful paper-space insertion set :layout-insert-result "success" and :renamed-layout-sources ("old.dwg") for paths renamed between insertion and update. ALV tracks the resulting ENTLAST value through assignments.
 .SH EXIT STATUS
 .TP
 .B 0

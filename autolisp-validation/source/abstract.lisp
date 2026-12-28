@@ -97,7 +97,7 @@
   (or (string-literal arg) (option-number-p arg) (protocol-point-p arg)
       (named-p arg "NIL") (named-p arg "T")))
 
-(defparameter *entity-binding-keys* '(:line-entities :arc-entities :distinct-polylines :closed-entities :separate-loops :solid-entities :region-entities :surface-entities :minuends :subtrahends :disjoint-solids :loft-sections :open-profiles :auto-trimmed :edited-edges :xref-entities :overlap-entities :locked-entities :frozen-entities :broken-ole-links :open-meshes :host-only :attribute-inserts :instance-geometry :customized-references :minsert-entities :mtext-entities))
+(defparameter *entity-binding-keys* '(:line-entities :arc-entities :distinct-polylines :closed-entities :separate-loops :solid-entities :region-entities :surface-entities :minuends :subtrahends :disjoint-solids :loft-sections :open-profiles :auto-trimmed :edited-edges :xref-entities :overlap-entities :locked-entities :frozen-entities :broken-ole-links :open-meshes :host-only :attribute-inserts :instance-geometry :customized-references :renamed-layout-blocks :minsert-entities :mtext-entities))
 
 (defun record-drawing-variable (state name arg)
   ;; The last pair of distance writes must still be relevant at selection.
@@ -316,7 +316,9 @@
                           (when command
                             (issue "ALV-CMD-057" command
                                    "REGION creates one region per loop. ENTLAST returns only the last one" :warning)))
-                        (if (getf (effect-state-facts s) :last-minsert) :minsert-array :unknown))
+                        (cond ((getf (effect-state-facts s) :last-minsert) :minsert-array)
+                              ((getf (effect-state-facts s) :last-layout-renamed) :renamed-layout)
+                              (t :unknown)))
                        ((and (eq v :entry-document) (getf (effect-state-facts s) :closed-documents)
                              (stringp op) (unshadowed-name-p analysis owner op)
                              (or (uiop:string-prefix-p "VLA-GET-" op)

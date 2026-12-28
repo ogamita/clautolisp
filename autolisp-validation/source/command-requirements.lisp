@@ -149,6 +149,7 @@
                     :resetblock-result ("success" "cancelled")
                     :custom-value-use ("required" "restored" "discarded")
                     :minsert-result ("success" "cancelled")
+                    :layout-insert-result ("success" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
