@@ -7489,14 +7489,14 @@
     (:id "ALV-CMD-147-NEG" :kind :negative :status :scenario :fixture "Traverse resulting block and plies or retain original solid when required" :expect :no-finding)
     (:id "ALV-CMD-147-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-148" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-148" :revision 2 :category :cmd :volume :cad
    :title "Different flow cross-sections assumed connected without reducer"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Different flow cross-sections assumed connected without reducer" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMFLOWCONNECT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMFLOWCONNECT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-148-POS" :kind :positive :status :scenario :fixture "Verified differing cross-sections and automatic flow-connection branch inserts reducer; project requires no extra part" :expect :finding)
     (:id "ALV-CMD-148-NEG" :kind :negative :status :scenario :fixture "Select compatible cross-sections or explicitly accept reducer and inventory it" :expect :no-finding)

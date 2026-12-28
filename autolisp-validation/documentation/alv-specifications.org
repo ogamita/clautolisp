@@ -844,6 +844,10 @@ ALV-CMD-146 checks BricsCAD V25 under --advanced. BIMBEAM Single beam restricts 
 
 ALV-CMD-147 checks BricsCAD V25 under --advanced. Use :decompose-result "success" and :solid-entities ("wall") for a verified BIMDECOMPOSE selection. ALV checks reuse in MASSPROP and explicit downstream single-solid requirements in :single-solid-use ("wall"). Rebinding the variable invalidates the association.
 
+** Check automatic flow connections for unplanned reducers
+
+ALV-CMD-148 checks BricsCAD V25 under --advanced. BIMFLOWCONNECT uses preselected segments. Set :flow-connection "automatic", :flow-sections ("round-80" "round-100") with one canonical section identifier per selected segment and :reducer-use "forbidden" when no reducer is allowed. Explicit Switch choices are excluded.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

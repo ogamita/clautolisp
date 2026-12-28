@@ -64,6 +64,14 @@
   (funcall issue "ALV-CMD-147" item
            "BIMDECOMPOSE groups the plies in a block. Traverse the plies or retain the original solid" :warning))
 
+(defun check-flow-connection (token facts issue)
+  (let ((sections (getf facts :flow-sections)))
+    (when (and (equal "forbidden" (getf facts :reducer-use))
+               (some (lambda (section) (not (equal section (first sections)))) (rest sections)))
+      (funcall issue "ALV-CMD-148" token
+               "Different flow cross-sections require a reducer. Match the sections or include the extra part"
+               :warning))))
+
 (defun check-bim-command (analysis name args facts state issue)
   (declare (ignorable analysis state))
   (cond
@@ -119,5 +127,8 @@
      (dolist (item (bim-selection (rest args)))
        (when (selected-entity-p item facts :decomposed-solids)
          (report-decomposed-solid item issue))))
+    ((and (equal name "BIMFLOWCONNECT") (equal "automatic" (getf facts :flow-connection))
+          (or (null (rest args)) (and (null (cddr args)) (equal "" (string-literal (second args))))))
+     (check-flow-connection (first args) facts issue))
     ;; End of BIM checks.
     ))

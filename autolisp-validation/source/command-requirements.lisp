@@ -183,6 +183,8 @@
                     :wall-snap ("axes" "free")
                     :placement-mode ("single" "poly" "entities")
                     :decompose-result ("success" "cancelled")
+                    :flow-connection ("automatic" "manual")
+                    :reducer-use ("forbidden" "allowed")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

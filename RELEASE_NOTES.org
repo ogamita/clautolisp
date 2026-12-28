@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check automatic flow connections for unplanned reducers. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Track BIM composition solids replaced by blocks of plies. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check oblique BIM beam and wall placement against axis constraints. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
