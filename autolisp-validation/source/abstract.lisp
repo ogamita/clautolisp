@@ -540,6 +540,7 @@
         (hidden-dimension-use (effect-state-facts s) #'issue)
         (check-reset-axes (effect-state-facts s) #'issue)
         (check-removed-locations (effect-state-facts s) #'issue)
+        (check-unsaved-steps (effect-state-facts s) #'issue)
         (check-component-copy (effect-state-facts s) #'issue)
         (check-xref-delivery (effect-state-facts s) #'issue)
         (check-hidden-tabs (effect-state-facts s) #'issue)

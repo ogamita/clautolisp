@@ -1062,6 +1062,10 @@ ALV-CMD-194 checks BricsCAD V25 BMWELDSYMRETRIEVE in :space "paper" under --adva
 
 ALV-CMD-195 checks BricsCAD V25 BMEXPLODECONFIG under --advanced. Supply :part-directions (("part" 1 0 0 0 1 0)) as the required direction in local coordinates followed by its verified WCS equivalent. For Set selections compare axis or 2Points input with both directions, independent of positive scale. A rotation preserving the requested direction is safe.
 
+** Track unsaved exploded view steps through editor close
+
+ALV-CMD-196 checks BricsCAD V25 BMEXPLODESTEPEDIT under --advanced. Confirm :step-changes "modified" and :step-use "persisted" when the new steps are required on disk at exit. A successful BCLOSE Save persists edits. Discard, cancellation or ending the path without closing leaves the requirement unmet. An unknown close outcome is inconclusive.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

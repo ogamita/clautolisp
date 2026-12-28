@@ -94,6 +94,12 @@
                  (b (literal-point-coordinates (third inputs) '(3))))
              (when (and a b) (mapcar #'- b a)))))))
 
+(defun check-unsaved-steps (facts issue)
+  (when (getf facts :pending-steps)
+    (funcall issue "ALV-CMD-196" (getf facts :pending-steps)
+             "The edited exploded view steps are not persisted. Save the current step and use BCLOSE Save for authorized changes"
+             :warning)))
+
 (defun check-mechanical-command (analysis name args facts state issue)
   (when (equal name "BMREPLACE")
     (let ((old (getf facts :mechanical-block-type)) (new (getf facts :replacement-block-type)))
@@ -127,6 +133,19 @@
                         (format nil "BMEXPLODECONFIG converts WCS directions to local coordinates. Supply the WCS direction for ~A"
                                 (first row))
                         :warning)))))))
+    ((and (equal name "BMEXPLODESTEPEDIT")
+          (equal "modified" (getf facts :step-changes))
+          (equal "persisted" (getf facts :step-use)))
+     (setf (effect-state-facts state)
+           (list :pending-steps (first args) :step-changes "modified" :step-use "persisted"
+                 :bclose-result (getf facts :bclose-result))))
+    ((and (equal name "BCLOSE") (getf facts :pending-steps))
+     (let ((result (getf facts :bclose-result))
+           (choice (reference-choice analysis name (second args)
+                                     '(("SAVE" "_S" "_SAVE") ("DISCARD" "_D" "_DISCARD")))))
+       (cond ((equal result "cancelled") (setf (effect-state-facts state) facts))
+             ((and (equal result "success") (equal choice "DISCARD"))
+              (check-unsaved-steps facts issue)))))
     ((equal name "BMLOCALIZE") (check-localization analysis (rest args) facts issue))
     ((and (equal name "BMUNLINK") (equal "success" (getf facts :unlink-result))
           (not (eq :unknown (getf facts :healed-openings :unknown))))

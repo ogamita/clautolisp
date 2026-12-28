@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Track unsaved exploded view steps through editor close. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check exploded view directions against part coordinates. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check weld symbol properties before retrieval. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

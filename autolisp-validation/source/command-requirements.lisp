@@ -224,6 +224,8 @@
                     :stitch-validation ("free" "nonmanifold" "clean")
                     :stitch-acceptance ("completion" "validated")
                     :minimum-continuity ("G0" "G1" "G2")
+                    :step-changes ("modified" "unchanged")
+                    :step-use ("persisted" "transient")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
