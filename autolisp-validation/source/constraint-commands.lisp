@@ -123,6 +123,12 @@
                         '(("WORLD" "_WO" "_WORLD") ("BLOCK" "_BL" "_BLOCK")))
       (rest inputs) inputs))
 
+(defun nonzero-move-p (points)
+  (when (= 2 (length points))
+    (let ((a (literal-point-coordinates (first points) '(2 3)))
+          (b (literal-point-coordinates (second points) '(2 3))))
+      (and a b (= (length a) (length b)) (not (equal a b))))))
+
 (defun check-constraint-command (analysis target name args facts state issue)
   (when (getf facts :protected-positions)
     (check-constraint-order analysis target name (rest args) facts issue))
@@ -244,5 +250,23 @@
                   (format nil "DMRADIUS3D selects the ~A. The design requires the ~A radius of this torus"
                           (string-downcase choice) required)
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "DMRIGIDSET3D")
+          (equal "success" (getf facts :constraint-result)))
+     (let ((items (named-selection (dm-reference-inputs analysis name (rest args)))))
+       (when (distinct-picks-p items)
+         (setf (effect-state-facts state)
+               (list :rigid-members (mapcar #'name-of items)
+                     :relative-moves (getf facts :relative-moves))))))
+    ((and (eq target :bricscad-v25) (equal name "MOVE") (getf facts :rigid-members))
+     (let ((items (bim-selection (rest args))))
+       (when (and items (nonzero-move-p (nthcdr (+ 2 (length items)) args))
+                  (set-difference (getf facts :rigid-members) (mapcar #'name-of items)
+                                  :test #'string-equal))
+         (dolist (item items)
+           (when (and (selected-entity-p item facts :rigid-members)
+                      (selected-entity-p item facts :relative-moves))
+             (funcall issue "ALV-CMD-185" item
+                      "DMRIGIDSET3D preserves relative positions. Change membership before moving this member independently"
+                      :warning))))))
     ;; End of constraint checks.
     ))

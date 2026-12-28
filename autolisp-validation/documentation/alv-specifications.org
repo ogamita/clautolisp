@@ -992,6 +992,10 @@ ALV-CMD-183 checks BricsCAD V25 DMPATH3D under --advanced. Identify paths whose 
 
 ALV-CMD-184 checks BricsCAD V25 DMRADIUS3D under --advanced. Identify torus surfaces in :torus-surfaces ("ring") and set :required-torus-radius to "tube" or "rotation" according to the intended TORUS dimension. Compare the explicit radius option after the pick, including localized labels. No inference from numeric sizes alone.
 
+** Check relative moves of retained rigid set members
+
+ALV-CMD-185 checks BricsCAD V25 DMRIGIDSET3D followed by MOVE under --advanced. Set :constraint-result "success" and list members requiring relative motion in :relative-moves ("pin"). A nonzero literal displacement of a proper subset conflicts with the retained set. Moving all members together is allowed.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

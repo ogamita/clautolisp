@@ -323,3 +323,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-182 Check adjacent face rotation after fixing a 3D edge.
 - [x] ALV-CMD-183 Check distance inputs to 3D path parameters.
 - [x] ALV-CMD-184 Distinguish rotation and tube radius constraints on tori.
+- [x] ALV-CMD-185 Check relative moves of retained rigid set members.
