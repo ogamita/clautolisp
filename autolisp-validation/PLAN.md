@@ -513,3 +513,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-372 Check crop solid conversion against ordinary solid requirements.
 - [x] ALV-CMD-373 Compare point cloud export visibility with required scan coverage.
 - [x] ALV-CMD-374 Check spatial creation replies in point cloud floor detection.
+- [x] ALV-CMD-375 Compare Full floor detection with authorized point groups.

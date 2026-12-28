@@ -267,6 +267,13 @@
      (let* ((mode (reference-choice analysis name (second args)
                                     '(("FULL" "_FULL" "_F") ("SELECTION" "_SELECTION" "_S"))))
             (reply (and mode (floor-creation-reply analysis name mode (cddr args)))))
+       (let ((scope (getf facts :floor-scope :unknown)))
+         (when (and (equal mode "FULL") (not (eq scope :unknown)))
+           (let ((extra (set-difference (getf facts :floor-groups) scope :test #'equal)))
+             (when extra
+               (funcall issue "ALV-CMD-375" (second args)
+                        (format nil "Full floor detection includes unauthorized point groups ~{~A~^, ~}. Use Selection and verify scope" extra)
+                        :warning)))))
        (when (and (equal "spatial" (getf facts :floor-output))
                   (reference-choice analysis name reply '(("NO" "_NO" "_N"))))
          (funcall issue "ALV-CMD-374" reply

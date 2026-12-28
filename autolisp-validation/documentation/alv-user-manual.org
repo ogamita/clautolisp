@@ -1781,6 +1781,10 @@ ALV-CMD-373 checks BricsCAD V25 POINTCLOUDEXPORT under --advanced. List required
 
 ALV-CMD-374 checks BricsCAD V25 POINTCLOUDDETECTFLOORS under --advanced. Specify :floor-output as "spatial" for BIM objects or "assignments" for point classifications. Resolve the Create spatial elements reply after Full or Selection. A negative reply conflicts only with required spatial objects.
 
+** Compare Full floor detection with authorized point groups
+
+ALV-CMD-375 checks BricsCAD V25 POINTCLOUDDETECTFLOORS under --advanced. Specify :floor-groups for point groups processed by Full and :floor-scope for the complete authorized set in the same scan. Omit an unknown scope. Selection mode does not imply full processing.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
