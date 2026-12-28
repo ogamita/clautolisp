@@ -1713,6 +1713,10 @@ ALV-CMD-376 checks BricsCAD V25 POINTCLOUDDETECTROOMS under --advanced. Specify 
 
 ALV-CMD-377 checks BricsCAD V25 POINTCLOUDFITROOMS under --advanced. Specify :rooms-without-normals as IDs in the current scan whose source data lacks usable normals. All covers this inventory and Id selects one room. POINTCLOUDNORMALS affects preprocessing and does not prove that cached or imported data has usable vectors.
 
+** Check perpendicular room fitting against required wall directions
+
+ALV-CMD-378 checks BricsCAD V25 POINTCLOUDFITROOMS under --advanced. Specify :room-corners rows (room-ID dx1 dy1 dx2 dy2) for required adjacent wall directions in common integer units. Use :wall-fit "perpendicular" or "free" for the verified setting when no reply is scripted. ALV checks the selected room or All and excludes parallel pairs and right angles.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
