@@ -300,6 +300,8 @@
                     :pgp-state ("pending" "current")
                     :pgp-reload ("loaded" "skipped" "cancelled")
                     :command-enforcement ("undefine" "independent")
+                    :signature-result ("attached" "cancelled" "disabled")
+                    :signature-use ("automatic" "verified")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

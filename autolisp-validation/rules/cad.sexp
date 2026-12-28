@@ -10531,14 +10531,14 @@
     (:id "ALV-CMD-282-NEG" :kind :negative :status :scenario :fixture "Use verified period-prefixed native command or restore intended binding" :expect :no-finding)
     (:id "ALV-CMD-282-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-283" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-283" :revision 2 :category :cmd :volume :cad
    :title "BricsCAD drawing signature assumed to persist across close and reopen edits"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "BricsCAD drawing signature assumed to persist across close and reopen edits" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIGITALSIGN" "AutoLISP Spec 0.14.87 / Command Entry: -DIGITALSIGN")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIGITALSIGN" "AutoLISP Spec 0.14.87 / Command Entry: -DIGITALSIGN" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-283-POS" :kind :positive :status :scenario :fixture "Verified signed drawing closed reopened then modified; consumer assumes automatic reattachment still active" :expect :finding)
     (:id "ALV-CMD-283-NEG" :kind :negative :status :scenario :fixture "Verify signature of final saved artifact and re-sign if authorized" :expect :no-finding)

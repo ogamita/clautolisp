@@ -455,5 +455,15 @@
          (funcall issue "ALV-CMD-279" (or (second args) (first args))
                   "The CAD LOAD command expects compiled SHX shapes. Use the AutoLISP LOAD function with a verified Lisp path"
                   :warning))))
+    ((and (target-matches-p target :bricscad)
+          (or (equal name "DIGITALSIGN")
+              (and (eq target :bricscad-v25) (equal name "-DIGITALSIGN")
+                   (reference-choice analysis name (second args) '(("YES" "_Y" "_YES")))))
+          (equal "attached" (getf facts :signature-result))
+          (equal "automatic" (getf facts :signature-use))
+          (member (getf facts :active-drawing) (getf facts :reopened-edits) :test #'equal))
+     (funcall issue "ALV-CMD-283" (first args)
+              "Closing the drawing ends automatic signing. Verify the final edited file and sign again if authorized"
+              :warning))
     ;; End of file command checks.
     ))
