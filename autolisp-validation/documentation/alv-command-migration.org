@@ -1441,6 +1441,10 @@ ALV-CMD-308 checks BricsCAD V25 ALIGNMENTVERTICAL under --advanced. Specify :pro
 
 ALV-CMD-309 checks BricsCAD V25 ALIGNMENTLINE and ALIGNMENTCURVE under --advanced. Specify :alignment-joins as rows (ID dx1 dy1 dx2 dy2) with exact nonzero integer tangent vectors oriented along travel at each shared endpoint. Specify :tangent-joins for IDs requiring exact directional continuity. ALIGNMENTELEMENTFROM and ALIGNMENTELEMENTBETWEEN provide tangential attachment.
 
+** Account for station equations in alignment distances
+
+ALV-CMD-310 checks BricsCAD V25 ALIGNMENTEDIT under --advanced. Specify :station-span (start end) in integer project units and :crossed-equations as verified (back ahead) station pairs crossed in the direction of increasing chainage. Include only crossings between the selected endpoints. Set :distance-method "subtract" for raw subtraction or "mapped" for corrected distances.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

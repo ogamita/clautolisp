@@ -448,3 +448,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-307 Check the selected alignment type for 3D construction.
 - [x] ALV-CMD-308 Check the selected view before vertical alignment creation.
 - [x] ALV-CMD-309 Check tangent continuity at horizontal alignment joins.
+- [x] ALV-CMD-310 Account for station equations in alignment distances.

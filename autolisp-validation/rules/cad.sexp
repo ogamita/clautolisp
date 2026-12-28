@@ -11311,14 +11311,14 @@
     (:id "ALV-CMD-309-NEG" :kind :negative :status :scenario :fixture "Use verified tangential attachment command or validate tangent continuity" :expect :no-finding)
     (:id "ALV-CMD-309-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-310" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-310" :revision 2 :category :cmd :volume :cad
    :title "Station equation ignored when mapping alignment chainage"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Station equation ignored when mapping alignment chainage" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ALIGNMENTEDIT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ALIGNMENTEDIT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-310-POS" :kind :positive :status :scenario :fixture "Verified explicit station equation yields mapping different from continuous distance and consumer uses direct subtraction" :expect :finding)
     (:id "ALV-CMD-310-NEG" :kind :negative :status :scenario :fixture "Resolve actual station equation mapping for relevant segment" :expect :no-finding)

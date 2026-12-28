@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Account for station equations in alignment distances. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check tangent continuity at horizontal alignment joins. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check the selected view before vertical alignment creation. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
