@@ -1524,6 +1524,10 @@ ALV-CMD-316 checks BricsCAD V25 CORRIDOREXTRACT under --advanced. Specify :shape
 
 ALV-CMD-317 checks BricsCAD V25 CORRIDORTEMPLATEELEMENT under --advanced. Specify :template-side "left" or "right" in the project direction and :baseline-direction "same" or "reversed" for the actual baseline relative to that direction. Resolve the side after a completed selection and base point. None and unresolved orientations are inconclusive.
 
+** Check removed corridor template components against downstream dependencies
+
+ALV-CMD-318 checks BricsCAD V25 CORRIDORTEMPLATEELEMENTEDIT under --advanced. Specify :template-removals and :template-dependencies as lists of (kind ID) pairs in the selected template. Use point, link, shape or target and stable IDs. Include only completed removals and dependencies still required after migration.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

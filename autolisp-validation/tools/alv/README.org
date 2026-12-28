@@ -5,3 +5,9 @@ It removes the program name from the host argument list and exits with
 the status returned by =clautolisp.alv:main=. From the ALV directory,
 =make build-programs= selects SBCL and =make build-programs ALV_IMPL=ccl=
 selects CCL. =make test-standalone= builds and exercises both images.
+
+On macOS, the x86-64 CCL image checks =sysctl.proc_translated= at run
+time. Under Rosetta it uses =_exit= after the main function has unwound
+and flushed output, avoiding a thread-state assertion during CCL shutdown.
+Keep resource cleanup inside the main function because this path skips
+process exit hooks. Other runtimes use =uiop:quit=.

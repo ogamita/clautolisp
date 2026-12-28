@@ -224,5 +224,21 @@
          (funcall issue "ALV-CMD-317" choice
                   "The template falls on the opposite side of the baseline. Verify the direction and switch orientation"
                   :warning))))
+    ((equal name "CORRIDORTEMPLATEELEMENTEDIT")
+     (let* ((arg (if (name-of (second args)) (third args) (second args)))
+            (action (reference-choice analysis name arg
+                                      '(("REMOVE POINT" "_REMOVEPOINT" "_REMOVE POINT")
+                                        ("REMOVE LINK" "_REMOVELINK" "_REMOVE LINK")
+                                        ("REMOVE SHAPE" "_REMOVESHAPE" "_REMOVE SHAPE")
+                                        ("REMOVE TARGET" "_REMOVETARGET" "_REMOVE TARGET")))))
+       (dolist (item (intersection (getf facts :template-removals) (getf facts :template-dependencies)
+                                   :test #'equal))
+         (when (or (null (rest args))
+                   (and action (string-equal action (concatenate 'string "REMOVE " (first item)))))
+           (funcall issue "ALV-CMD-318" (or arg (first args))
+                    (format nil "The ~A ~A is still required. Migrate dependent corridors or extraction codes before removal"
+                            (first item) (second item))
+                    :warning)
+           (return)))))
     ;; End of Civil checks.
     ))

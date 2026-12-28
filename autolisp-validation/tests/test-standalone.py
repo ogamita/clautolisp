@@ -379,11 +379,15 @@ def test_program(source, *, installed=False):
                     expected_lines.append(len(examples))
         assert len(examples) == 281 and len(expected_lines) == 253
         cad.write_text("\n".join(examples), encoding="utf-8")
-        check([*portable, "--dialect", "bricscad-v27", "--encoding", "utf-8",
-               "--format", "json", "--output", report.name, cad.name], 0)
-        hits = json.loads(report.read_text())["findings"]
-        assert [f["line"] for f in hits if f["id"] == "ALV-CMD-002"] == expected_lines
-        assert all(f["suggestions"][0]["expression"].startswith('"_') for f in hits)
+        # Exercise process shutdown after a large report. Rosetta could
+        # abort a translated CCL process even after all findings were written.
+        repetitions = 3 if sys.platform == "darwin" and program.name == "alv-ccl" else 1
+        for _ in range(repetitions):
+            check([*portable, "--dialect", "bricscad-v27", "--encoding", "utf-8",
+                   "--format", "json", "--output", report.name, cad.name], 0)
+            hits = json.loads(report.read_text())["findings"]
+            assert [f["line"] for f in hits if f["id"] == "ALV-CMD-002"] == expected_lines
+            assert all(f["suggestions"][0]["expression"].startswith('"_') for f in hits)
         contract = (':command-identity-contract (:name "office" :locale "fr_FR"'
                     ' :commands (("LINE" :native :redefined) ("ZOOM" :redefined :redefined)'
                     ' ("DONUT" :native :unknown) ("CIRCLE" :redefined :native)))')

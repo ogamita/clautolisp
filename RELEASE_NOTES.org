@@ -4849,6 +4849,10 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Avoid a CCL shutdown failure after large ALV reports under Rosetta.
+
+Check removed corridor template components against downstream dependencies. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check template orientation in the resolved baseline frame. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check All Shapes extraction against permitted corridor codes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
