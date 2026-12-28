@@ -313,3 +313,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-172 Check remaining mobility after dimensional constraints.
 - [x] ALV-CMD-173 Track hidden dimensional constraints through downstream edits.
 - [x] ALV-CMD-174 Check dimensional and geometric axes against the current UCS.
+- [x] ALV-CMD-175 Check remaining rotation after a point-only fixed constraint.

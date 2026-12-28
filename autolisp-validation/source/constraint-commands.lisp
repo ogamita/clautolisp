@@ -83,5 +83,11 @@
               (format nil "~A uses the current UCS ~A axis. Set UCS World or transform the expected direction"
                       name (if (search "HORIZONTAL" name) "X" "Y"))
               :warning))
+    ((and (equal name "GCFIX") (equal "success" (getf facts :constraint-result))
+          (equal "none" (getf facts :other-locks)) (equal "fixed" (getf facts :pose-use))
+          (or (protocol-point-p (second args)) (selected-entity-p (second args) facts :constraint-points)))
+     (funcall issue "ALV-CMD-175" (second args)
+              "Fixing one point allows rotation about it. Fix the whole entity or constrain its orientation"
+              :warning))
     ;; End of constraint checks.
     ))

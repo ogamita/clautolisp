@@ -901,6 +901,10 @@ ALV-CMD-173 checks native DCDISPLAY Hide under --advanced with :constraint-resul
 
 ALV-CMD-174 checks native DCHORIZONTAL, DCVERTICAL, GCHORIZONTAL and GCVERTICAL under --advanced with :ucs-axes "rotated" and :constraint-axes "world". Declare rotation when the required constraint axis differs from the World axis. Use "transformed" for expectations already mapped into the current frame.
 
+** Check remaining rotation after a point-only fixed constraint
+
+ALV-CMD-175 checks native GCFIX under --advanced with :constraint-result "success", :other-locks "none" and :pose-use "fixed". A literal point or a binding in :constraint-points ("node") fixes only a node. Object and Entity choices are excluded.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
