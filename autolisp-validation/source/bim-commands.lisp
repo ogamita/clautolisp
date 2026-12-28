@@ -45,6 +45,21 @@
     (unless (eq allowed :unknown)
       (find-if-not (lambda (item) (member item allowed :test #'string-equal)) (getf facts affected)))))
 
+(defun oblique-bim-end (analysis name inputs facts)
+  (let* ((beam (equal name "BIMBEAM"))
+         (data (if (reference-choice analysis name (first inputs)
+                                     '(("CREATION MODE" "_CREATION" "_CREATION MODE")))
+                   (rest inputs) inputs))
+         (single (reference-choice analysis name (first data)
+                                   (if beam '(("SINGLE BEAM" "_SINGLE" "_SINGLE BEAM"))
+                                       '(("SINGLE WALL" "_SINGLE" "_SINGLE WALL")))))
+         (points (if single (rest data) data))
+         (a (literal-point-2d (first points))) (b (literal-point-2d (second points))))
+    (when (and (or single (equal "single" (getf facts :placement-mode)))
+               (or beam (equal "axes" (getf facts :wall-snap)))
+               a b (/= (first a) (first b)) (/= (second a) (second b)))
+      (second points))))
+
 (defun check-bim-command (analysis name args facts state issue)
   (declare (ignorable analysis state))
   (cond
@@ -82,5 +97,10 @@
          (funcall issue "ALV-CMD-145" (first args)
                   (format nil "Auto Match changes properties on ~A outside the edit scope. Restrict the matches"
                           outside) :warning))))
+    ((member name '("BIMBEAM" "BIMWALL") :test #'equal)
+     (let ((end (oblique-bim-end analysis name (rest args) facts)))
+       (when end
+         (funcall issue "ALV-CMD-146" end
+                  "The requested segment is oblique to both UCS axes. Use unconstrained placement" :warning))))
     ;; End of BIM checks.
     ))

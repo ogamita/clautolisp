@@ -7463,14 +7463,14 @@
     (:id "ALV-CMD-145-NEG" :kind :negative :status :scenario :fixture "Restrict matching scope and review resulting set or authorize bulk changes" :expect :no-finding)
     (:id "ALV-CMD-145-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-146" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-146" :revision 2 :category :cmd :volume :cad
    :title "Axis-constrained single placement used for required oblique path"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state :command-traces)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Axis-constrained single placement used for required oblique path" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMBEAM" "AutoLISP Spec 0.14.87 / Command Entry: BIMWALL")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMBEAM" "AutoLISP Spec 0.14.87 / Command Entry: BIMWALL" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-146-POS" :kind :positive :status :scenario :fixture "Verified single-beam or axis-constrained single-wall branch; requested segment oblique to current UCS axes" :expect :finding)
     (:id "ALV-CMD-146-NEG" :kind :negative :status :scenario :fixture "Choose verified unconstrained polyline or placement mode" :expect :no-finding)

@@ -405,6 +405,8 @@ ALV-CMD-143 checks BricsCAD V25 under --advanced. For BIMATTACHSPATIALLOCATION A
 ALV-CMD-144 checks BricsCAD V25 under --advanced. With :unattach-result "success", list previously assigned entities whose locations must survive in :location-required ("wall"). A subsequent Select space or Auto action on the same selection with :reattach-result "original" restores the assignment. A different location or cancelled reattachment leaves the original assignment missing.
 .PP
 ALV-CMD-145 checks BricsCAD V25 under --advanced. For BIMAUTOMATCH provide the resolved entities affected by matching in :matched-entities ("wall" "roof") and permitted property edits in :property-edit-set ("wall"). The dialog result determines the affected set for All and Building. An explicit empty permission set authorizes no edits.
+.PP
+ALV-CMD-146 checks BricsCAD V25 under --advanced. BIMBEAM Single beam restricts placement to UCS axes. BIMWALL Single wall additionally requires :wall-snap "axes". ALV compares two quoted 2D endpoints in UCS coordinates and resolves literal creation options, including localized labels. Use :placement-mode "single" for a verified panel choice.
 .SH EXIT STATUS
 .TP
 .B 0

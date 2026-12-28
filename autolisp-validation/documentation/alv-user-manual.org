@@ -862,6 +862,10 @@ ALV-CMD-144 checks BricsCAD V25 under --advanced. With :unattach-result "success
 
 ALV-CMD-145 checks BricsCAD V25 under --advanced. For BIMAUTOMATCH provide the resolved entities affected by matching in :matched-entities ("wall" "roof") and permitted property edits in :property-edit-set ("wall"). The dialog result determines the affected set for All and Building. An explicit empty permission set authorizes no edits.
 
+** Check oblique BIM beam and wall placement against axis constraints
+
+ALV-CMD-146 checks BricsCAD V25 under --advanced. BIMBEAM Single beam restricts placement to UCS axes. BIMWALL Single wall additionally requires :wall-snap "axes". ALV compares two quoted 2D endpoints in UCS coordinates and resolves literal creation options, including localized labels. Use :placement-mode "single" for a verified panel choice.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

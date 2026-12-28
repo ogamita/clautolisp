@@ -180,6 +180,8 @@
                     :externalize-naming ("prompted" "resolved" "cancelled")
                     :unattach-result ("success" "cancelled")
                     :reattach-result ("original" "different" "cancelled")
+                    :wall-snap ("axes" "free")
+                    :placement-mode ("single" "poly" "entities")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
