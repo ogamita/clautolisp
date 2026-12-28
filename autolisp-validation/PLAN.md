@@ -252,3 +252,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-111 Check global block replacement against authorized references.
 - [x] ALV-CMD-112 Check RESETBLOCK for loss of customized reference values.
 - [x] ALV-CMD-113 Trace MINSERT arrays from ENTLAST to EXPLODE.
+- [x] ALV-CMD-114 Check annotative block names passed to MINSERT.

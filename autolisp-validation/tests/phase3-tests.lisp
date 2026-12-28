@@ -1415,4 +1415,12 @@
     (assert (not (drawing-hit "ALV-CMD-113" use facts)))
     (assert (not (drawing-hit "ALV-CMD-113" (concatenate 'string make "(command \"_.POINT\" '(0 0))" use) facts)))
     (assert (not (drawing-hit "ALV-CMD-113" (concatenate 'string make "(setq a (entlast) a other)(command \"_.EXPLODE\" a)") facts))))
+  (let ((facts '(:annotative-blocks ("Door")))
+        (source "(command \"_.MINSERT\" \"DOOR\" '(0 0) 1 1 0 2 3 10 5)"))
+    (assert (drawing-hit "ALV-CMD-114" source facts "autocad-2022"))
+    (assert (drawing-hit "ALV-CMD-114" source facts "bricscad-v25"))
+    (assert (not (drawing-hit "ALV-CMD-114" source nil)))
+    (dolist (code '("(command \"_.MINSERT\" name)" "(command \"_.MINSERT\" \"Frame\")"
+                    "(command \"_.INSERT\" \"Door\")"))
+      (assert (not (drawing-hit "ALV-CMD-114" code facts)))))
   :done)

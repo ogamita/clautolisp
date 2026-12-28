@@ -79,6 +79,12 @@
         (when (selected-entity-p item facts :customized-references)
           (funcall issue "ALV-CMD-112" item
                    "RESETBLOCK restores default properties. Save and restore required custom values" :warning))))
+    (when (equal name "MINSERT")
+      (let ((block (string-literal (second args))))
+        (when (and block (not (member block '("" "?") :test #'equal))
+                   (member block (getf facts :annotative-blocks) :test #'string-equal))
+          (funcall issue "ALV-CMD-114" (second args)
+                   "MINSERT does not accept annotative blocks. Insert instances individually" :warning))))
     (when (and (equal name "MINSERT") (equal "success" (getf facts :minsert-result))
                (minsert-array-p (rest args)))
       (setf (effect-state-facts state) (list :last-minsert t)))

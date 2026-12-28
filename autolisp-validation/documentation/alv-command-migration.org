@@ -657,6 +657,10 @@ ALV-CMD-112 checks successful RESETBLOCK selections under --advanced. Declare :r
 
 ALV-CMD-113 checks EXPLODE under --advanced on native targets. With :minsert-result "success", ALV recognizes the positional MINSERT form with literal positive row and column counts and tracks its ENTLAST result through assignments. Use separate inserts when decomposition is required.
 
+** Check annotative block names passed to MINSERT
+
+ALV-CMD-114 checks literal MINSERT names against :annotative-blocks ("Door") under --advanced on native targets. Use a compatible definition or insert instances individually. Dynamic names and the listing prompt are inconclusive.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
