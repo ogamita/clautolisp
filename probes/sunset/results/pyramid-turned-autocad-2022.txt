@@ -1,0 +1,181 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+PYRAMID at (3.0 0.0 0.0)
+== "_.PYRAMID" ("_S" "5" (3.0 0.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"_S" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"5" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :(3.0 0.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :2.0 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :3.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 14.5309 CENTROID (3.0 0.0 0.75) box (0.5279 -2.3511 0.0)(5.0 2.3511 3.0)
+  corners ((36.0 2.4721) (108.0 2.4721) (180.0 2.4721) (252.0 2.4721) (324.0 2.4721))
+PYRAMID at (3.0 1.0 0.0)
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"_S" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"5" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :(3.0 1.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :2.0 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :3.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 14.5309 CENTROID (3.0 1.0 0.75) box (0.5279 -1.3511 0.0)(5.0 3.3511 3.0)
+  corners ((36.0 2.4721) (108.0 2.4721) (180.0 2.4721) (252.0 2.4721) (324.0 2.4721))
+PYRAMID at (-3.0 1.0 0.0)
+== "_.PYRAMID" ("_S" "5" (-3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"_S" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"5" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :(-3.0 1.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :2.0 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :3.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 14.5309 CENTROID (-3.0 1.0 0.75) box (-5.4721 -1.3511 0.0)(-1.0 3.3511 3.0)
+  corners ((36.0 2.4721) (108.0 2.4721) (180.0 2.4721) (252.0 2.4721) (324.0 2.4721))
+PYRAMID at (0.0 5.0 0.0)
+== "_.PYRAMID" ("_S" "5" (0.0 5.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"_S" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"5" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :(0.0 5.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :2.0 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :3.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 14.5309 CENTROID (0.0 5.0 0.75) box (-2.4721 2.6489 0.0)(2.0 7.3511 3.0)
+  corners ((36.0 2.4721) (108.0 2.4721) (180.0 2.4721) (252.0 2.4721) (324.0 2.4721))
+PYRAMID at (5.0 5.0 2.0)
+== "_.PYRAMID" ("_S" "5" (5.0 5.0 2.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"_S" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"5" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :(5.0 5.0 2.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :2.0 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :3.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 14.5309 CENTROID (5.0 5.0 2.75) box (2.5279 2.6489 2.0)(7.0 7.3511 5.0)
+  corners ((36.0 2.4721) (108.0 2.4721) (180.0 2.4721) (252.0 2.4721) (324.0 2.4721))
+PYRAMID after the last point (1.0 0.0 0.0)
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"_S" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"5" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :(3.0 1.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :2.0 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :3.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 14.5309 CENTROID (3.0 1.0 0.75) box (0.5279 -1.3511 0.0)(5.0 3.3511 3.0)
+  corners ((36.0 2.4721) (108.0 2.4721) (180.0 2.4721) (252.0 2.4721) (324.0 2.4721))
+PYRAMID after the last point (3.0 -4.0 0.0)
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"_S" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"5" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :(3.0 1.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :2.0 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :3.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 14.5309 CENTROID (3.0 1.0 0.75) box (0.5279 -1.3511 0.0)(5.0 3.3511 3.0)
+  corners ((36.0 2.4721) (108.0 2.4721) (180.0 2.4721) (252.0 2.4721) (324.0 2.4721))
+PYRAMID after the last point (9.0 1.0 0.0)
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"_S" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"5" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :(3.0 1.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :2.0 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :3.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 14.5309 CENTROID (3.0 1.0 0.75) box (0.5279 -1.3511 0.0)(5.0 3.3511 3.0)
+  corners ((36.0 2.4721) (108.0 2.4721) (180.0 2.4721) (252.0 2.4721) (324.0 2.4721))
+PYRAMID circumscribed
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) "_C" 2.0 3.0)
+ :"_.PYRAMID" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"_S" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"5" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :(3.0 1.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap463/driver.lsp\")"
+ :"_C" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 14.5309 CENTROID (3.0 1.0 0.75) box (0.5279 -1.3511 0.0)(5.0 3.3511 3.0)
+  corners ((36.0 2.4721) (108.0 2.4721) (180.0 2.4721) (252.0 2.4721) (324.0 2.4721))
+PYRAMID inscribed
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) "_I" 2.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_S" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"5" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_I" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (3.0 1.0 0.75) box (1.382 -0.9021 0.0)(5.0 2.9021 3.0)
+  corners ((72.0 2.0) (144.0 2.0) (216.0 2.0) (288.0 2.0) (360.0 2.0))
+PYRAMID at the origin
+== "_.PYRAMID" ("_S" "5" (0.0 0.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_S" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"5" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(0.0 0.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (0.0 0.0 0.75) box (-1.618 -1.9021 0.0)(2.0 1.9021 3.0)
+  corners ((72.0 2.0) (144.0 2.0) (216.0 2.0) (288.0 2.0) (360.0 2.0))
+PYRAMID four sides
+== "_.PYRAMID" ("_S" "4" (3.0 1.0 0.0) "_I" 2.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_S" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"4" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_I" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (3.0 1.0 0.75) box (1.0 -1.0 0.0)(5.0 3.0 3.0)
+  corners ((0.0 2.0) (90.0 2.0) (180.0 2.0) (270.0 2.0))
+PYRAMID four sides, circumscribed
+== "_.PYRAMID" ("_S" "4" (3.0 1.0 0.0) "_C" 2.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_S" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"4" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_C" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 16.0 CENTROID (3.0 1.0 0.75) box (1.0 -1.0 0.0)(5.0 3.0 3.0)
+  corners ((45.0 2.8284) (135.0 2.8284) (225.0 2.8284) (315.0 2.8284))
+PYRAMID radius by a point
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) "_I" (4.0 3.0 0.0) 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_S" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"5" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_I" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(4.0 3.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 11.8882 CENTROID (3.0 1.0 0.75) box (1.0154 -1.2058 0.0)(5.2111 3.0 3.0)
+  corners ((63.4349 2.2361) (135.435 2.2361) (207.435 2.2361) (279.435 2.2361) (351.435 2.2361))
+PYRAMID in another view
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_S" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"5" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (3.0 1.0 0.75) box (1.382 -0.9021 0.0)(5.0 2.9021 3.0)
+  corners ((72.0 2.0) (144.0 2.0) (216.0 2.0) (288.0 2.0) (360.0 2.0))
+PYRAMID in a moved UCS
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_S" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"5" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (13.0 1.0 0.75) box (11.382 -0.9021 0.0)(15.0 2.9021 3.0)
+  corners ((7.9837 8.464) (10.1562 10.7871) (349.844 10.7871) (352.016 8.464) (360.0 12.0))
+_.CONE
+== "_.CONE" ((3.0 1.0 0.0) 2.0 3.0)
+ :"_.CONE" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 12.5664 CENTROID (3.0 1.0 0.75) box (1.0 -1.0 0.0)(5.0 3.0 3.0)
+_.CYLINDER
+== "_.CYLINDER" ((3.0 1.0 0.0) 2.0 3.0)
+ :"_.CYLINDER" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 37.6991 CENTROID (3.0 1.0 1.5) box (1.0 -1.0 0.0)(5.0 3.0 3.0)
+END

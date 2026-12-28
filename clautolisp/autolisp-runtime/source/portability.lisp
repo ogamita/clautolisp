@@ -1634,7 +1634,8 @@ cross of the size 0, or no linetype, later."
  :dialects
  "PYRAMID, SWEEP and POLYSOLID do as the product of the dialect. AddBox and the others refuse a size of 0 or less in every dialect."
  :rationale
- "PYRAMID measures the radius of its base to the middle of a side on AutoCAD and to a corner on BricsCAD unless it is told Inscribed
+ "PYRAMID takes a number as the radius of its base along X on AutoCAD, on the way to the origin on BricsCAD; it
+measures it to the middle of a side on AutoCAD, at first, and to a corner on BricsCAD unless it is told Inscribed
 or Circumscribed. AddBox, AddCylinder and the other methods refuse a size that is not positive on AutoCAD; BricsCAD makes a
 solid with nothing in it. SWEEP puts the outline on the path by its centroid on BricsCAD and by the mean of twenty points along it on
 AutoCAD, and the two turn it otherwise: the option Base point and an outline that is alike on all sides avoid that. An outline in
@@ -1658,6 +1659,8 @@ path through more than two sections, along a line beside the middles of two, and
                ("probe-extrude-which-way.lsp" . "probes/sunset/probe-extrude-which-way.lsp")
                ("probe-delobj-2.lsp" . "probes/sunset/probe-delobj-2.lsp")
                ("probe-taper-of-open-curves.lsp" . "probes/sunset/probe-taper-of-open-curves.lsp")
+               ("probe-pyramid-turned.lsp" . "probes/sunset/probe-pyramid-turned.lsp")
+               ("probe-pyramid-turned-2.lsp" . "probes/sunset/probe-pyramid-turned-2.lsp")
                ("probe-lofted-surfaces.lsp" . "probes/sunset/probe-lofted-surfaces.lsp")
                ("probe-loft-along-and-to-points.lsp" . "probes/sunset/probe-loft-along-and-to-points.lsp")
                ("probe-loft-along-and-to-points-4.lsp" . "probes/sunset/probe-loft-along-and-to-points-4.lsp")

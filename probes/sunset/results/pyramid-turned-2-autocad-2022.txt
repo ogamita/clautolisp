@@ -1,0 +1,150 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+PYRAMID as it is
+== "_.PYRAMID" ((3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+ :(3.0 1.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+ :2.0 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+ :3.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 16.0 CENTROID (3.0 1.0 0.75) box (1.0 -1.0 0.0)(5.0 3.0 3.0)
+  corners ((45.0 2.8284) (135.0 2.8284) (225.0 2.8284) (315.0 2.8284))
+PYRAMID six sides
+== "_.PYRAMID" ("_S" "6" (3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+ :"_S" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+ :"6" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+ :(3.0 1.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+ :2.0 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+ :3.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 13.8564 CENTROID (3.0 1.0 0.75) box (1.0 -1.3094 0.0)(5.0 3.3094 3.0)
+  corners ((30.0 2.3094) (90.0 2.3094) (150.0 2.3094) (210.0 2.3094) (270.0 2.3094) (330.0 2.3094))
+PYRAMID after six sides
+== "_.PYRAMID" ((3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+ :(3.0 1.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+ :2.0 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+ :3.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 13.8564 CENTROID (3.0 1.0 0.75) box (1.0 -1.3094 0.0)(5.0 3.3094 3.0)
+  corners ((30.0 2.3094) (90.0 2.3094) (150.0 2.3094) (210.0 2.3094) (270.0 2.3094) (330.0 2.3094))
+PYRAMID circumscribed
+== "_.PYRAMID" ((3.0 1.0 0.0) "_C" 2.0 3.0)
+ :"_.PYRAMID" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+ :(3.0 1.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap464/driver.lsp\")"
+ :"_C" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 13.8564 CENTROID (3.0 1.0 0.75) box (1.0 -1.3094 0.0)(5.0 3.3094 3.0)
+  corners ((30.0 2.3094) (90.0 2.3094) (150.0 2.3094) (210.0 2.3094) (270.0 2.3094) (330.0 2.3094))
+PYRAMID after circumscribed
+== "_.PYRAMID" ((3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 13.8564 CENTROID (3.0 1.0 0.75) box (1.0 -1.3094 0.0)(5.0 3.3094 3.0)
+  corners ((30.0 2.3094) (90.0 2.3094) (150.0 2.3094) (210.0 2.3094) (270.0 2.3094) (330.0 2.3094))
+PYRAMID inscribed
+== "_.PYRAMID" ((3.0 1.0 0.0) "_I" 2.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_I" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 10.3923 CENTROID (3.0 1.0 0.75) box (1.0 -0.7321 0.0)(5.0 2.7321 3.0)
+  corners ((0.0 2.0) (60.0 2.0) (120.0 2.0) (180.0 2.0) (240.0 2.0) (300.0 2.0))
+PYRAMID after inscribed
+== "_.PYRAMID" ((3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 10.3923 CENTROID (3.0 1.0 0.75) box (1.0 -0.7321 0.0)(5.0 2.7321 3.0)
+  corners ((0.0 2.0) (60.0 2.0) (120.0 2.0) (180.0 2.0) (240.0 2.0) (300.0 2.0))
+PYRAMID by an edge
+== "_.PYRAMID" ("_E" (3.0 1.0 0.0) (5.0 2.0 0.0) 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_E" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(5.0 2.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 12.9904 CENTROID (3.134 3.2321 0.75) box (1.134 1.0 0.0)(5.134 5.4641 3.0)
+  corners ((18.4349 3.1623) (21.8014 5.3852) (39.4995 6.6534) (59.1174 6.3668) (63.0675 2.5036) (74.1437 4.6407))
+PYRAMID after an edge
+== "_.PYRAMID" ((3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 10.3923 CENTROID (3.0 1.0 0.75) box (1.0 -0.7321 0.0)(5.0 2.7321 3.0)
+  corners ((0.0 2.0) (60.0 2.0) (120.0 2.0) (180.0 2.0) (240.0 2.0) (300.0 2.0))
+PYRAMID circumscribed, by a point
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) "_C" (4.0 3.0 0.0) 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_S" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"5" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_C" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(4.0 3.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 18.1636 CENTROID (3.0 1.0 0.75) box (0.2669 -1.4721 0.0)(5.4531 3.7265 3.0)
+  corners ((27.4349 2.7639) (99.4349 2.7639) (171.435 2.7639) (243.435 2.7639) (315.435 2.7639))
+PYRAMID with a top
+== "_.PYRAMID" ((3.0 1.0 0.0) "_C" 2.0 "_T" 1.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_C" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_T" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :1.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 25.429 CENTROID (3.0 1.0 1.1786) box (0.5279 -1.3511 0.0)(5.0 3.3511 3.0)
+  corners ((36.0 2.4721) (108.0 2.4721) (180.0 2.4721) (252.0 2.4721) (324.0 2.4721))
+PYRAMID inscribed, with a top
+== "_.PYRAMID" ((3.0 1.0 0.0) "_I" 2.0 "_T" 1.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_I" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_T" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :1.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 16.6435 CENTROID (3.0 1.0 1.1786) box (1.382 -0.9021 0.0)(5.0 2.9021 3.0)
+  corners ((72.0 2.0) (144.0 2.0) (216.0 2.0) (288.0 2.0) (360.0 2.0))
+PYRAMID down
+== "_.PYRAMID" ((3.0 1.0 0.0) "_I" 2.0 -3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_I" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :-3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (3.0 1.0 -0.75) box (1.382 -0.9021 -3.0)(5.0 2.9021 0.0)
+  corners ((0.0 2.0) (72.0 2.0) (144.0 2.0) (216.0 2.0) (288.0 2.0))
+PYRAMID in a turned UCS
+== "_.PYRAMID" ((3.0 1.0 0.0) "_I" 2.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_I" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (2.0981 2.366 0.75) box (0.109 0.5389 0.0)(3.8301 4.3223 3.0)
+  corners ((30.0 2.0) (102.0 2.0) (174.0 2.0) (246.0 2.0) (318.0 2.0))
+PYRAMID in a leaning UCS
+== "_.PYRAMID" ((3.0 1.0 0.0) "_I" 2.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_I" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (10.75 3.0 1.0) box (10.0 1.382 -0.9021)(13.0 5.0 2.9021)
+  corners ((0.0 3.0) (90.0 2.0))
+PYRAMID as at first
+== "_.PYRAMID" ("_S" "4" (3.0 1.0 0.0) "_C" 2.0 3.0)
+ :"_.PYRAMID" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_S" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"4" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :(3.0 1.0 0.0) 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :"_C" 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :2.0 1 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+ :3.0 0 "Nécessite une distance numérique, 2ème point, ou une entrée au clavier."
+  3DSOLID layer 0 VOLUME 16.0 CENTROID (3.0 1.0 0.75) box (1.0 -1.0 0.0)(5.0 3.0 3.0)
+  corners ((45.0 2.8284) (135.0 2.8284) (225.0 2.8284) (315.0 2.8284))
+END

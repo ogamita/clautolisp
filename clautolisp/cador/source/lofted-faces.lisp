@@ -210,6 +210,12 @@ way of that, 12 numbers; TURN, U at the end; LOW and HIGH, the V that a place is
   "Whether the place on the surface of the :LOFTED FACE nearest to POINT is between its ends."
   (let ((v (nth-value 1 (%lofted-place face point)))) (<= -1d-9 v (+ 1 1d-9))))
 
+(defun %between-its-ends-p (face)
+  "Whether no edge of the :LOFTED FACE is beyond the ends of its surface."
+  (loop for loop in (sface-loops face)
+        always (loop for edge in loop
+                     always (loop for part in '(0.0d0 0.37d0 0.74d0) always (< -1d-7 (nth-value 1 (%lofted-place face (%redge-at edge part))) (+ 1 1d-7))))))
+
 (defun %whole-lofted-p (face)
   "Whether the loops of the :LOFTED FACE go along the ends of its surface only."
   (let ((loops (sface-loops face)) (last (if (%ring-profile-p face) nil +half-turn+)))

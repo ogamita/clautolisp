@@ -186,10 +186,13 @@ TOKENS then."
 
 (defun %cmd-pyramid (host tokens)
   "PYRAMID: Sides, Edge or the center and the radius of the base, Inscribed or Circumscribed; then the height, 2Point, Axis
-endpoint or Top radius. BricsCAD measures the first radius to a corner, AutoCAD to the middle of a side."
-  (let ((sides 4) (inscribed (%command-bricscad-p)) (chosen nil) (centre nil) (radius nil) (turn (/ +turn+ -4)) (top 0.0d0) (axis *z-axis*))
+endpoint or Top radius. BricsCAD measures the radius to a corner unless it is told Circumscribed, AutoCAD as the last time, at first to the
+middle of a side. That one is along X when the radius is a number; on BricsCAD it is on the way to the origin."
+  (let* ((choices (cador-edit-choices host)) (sides (getf choices :pyramid-sides 4)) (inscribed (or (%command-bricscad-p) (getf choices :pyramid-inscribed)))
+         (chosen nil) (centre nil) (radius nil) (turn 0.0d0) (top 0.0d0) (axis *z-axis*))
     (with-solid-input (tokens)
-      (loop while (option "s" "sides") do (let ((number (number))) (if (<= 3 number 32) (setf sides (round number)) (stop))))
+      (loop while (option "s" "sides")
+            do (let ((number (number))) (if (<= 3 number 32) (setf sides (round number) (getf (cador-edit-choices host) :pyramid-sides) sides) (stop))))
       (let ((half (/ +turn+ 2 sides)))
         ;; RADIUS becomes that of a corner, TURN the direction of the middle of a side
         (if (option "e" "edge")
@@ -200,6 +203,7 @@ endpoint or Top radius. BricsCAD measures the first radius to a corner, AutoCAD 
             (progn
               (setf centre (point))
               (loop (cond ((option "i" "inscribed") (setf inscribed t chosen t)) ((option "c" "circumscribed") (setf inscribed nil chosen t)) (t (return))))
+              (when chosen (setf (getf (cador-edit-choices host) :pyramid-inscribed) inscribed))
               (let* ((toward (and (not (%command-token-number (first tokens))) (%command-token-point (first tokens))))
                      ;; what is kept is the distance to a corner
                      (last (again (%last-size host :radius "PYRAMID")))
@@ -209,21 +213,24 @@ endpoint or Top radius. BricsCAD measures the first radius to a corner, AutoCAD 
                   (clautolisp.autolisp-runtime:report-vendor-divergence
                    "solid" "COMMAND" (if inscribed "the radius of the PYRAMID to a corner" "the radius of the PYRAMID to the middle of a side")
                    "to the middle of a side" "to a corner"))
-                (when toward
-                  (setf turn (+ (atan (- (second toward) (second centre)) (- (first toward) (first centre))) (if inscribed half 0))))
+                (let* ((way (cond (toward (%v- toward centre)) ((%command-bricscad-p) (%v* -1 centre)) (t (list 1.0d0 0.0d0 0.0d0))))
+                       (flat (sqrt (+ (expt (first way) 2) (expt (second way) 2)))))
+                  (if (< flat 1d-9) (setf way (list 1.0d0 0.0d0 0.0d0)) (unless toward (setf length (* length (/ flat (%vlen way))))))
+                  (setf turn (+ (atan (second way) (first way)) (if inscribed half 0))))
                 (setf radius (if inscribed length (/ length (cos half)))))))
         (%keep-size host :radius "PYRAMID" radius)
         (when (option "t" "top")
-          (setf top (/ (distance centre) (if inscribed 1 (cos half)))))
+          ;; BricsCAD does as if there were four sides
+          (setf top (/ (distance centre) (cond (inscribed 1) ((%command-bricscad-p) (cos (/ +turn+ 8))) (t (cos half))))))
         (let ((height (if (option "a" "axis")
                           (let* ((way (%v- (point) centre))) (when (plusp (%vlen way)) (setf axis (%vunit way))) (%vlen way))
                           (height centre (%last-size host :height "PYRAMID")))))
           (when (zerop height) (%refuse-solid host "PYRAMID" 0) (stop))
           (%keep-size host :height "PYRAMID" height)
-          (when (minusp height) (setf axis (%v* -1 axis) height (- height)))
           (let* ((axes (if (equal axis *z-axis*) *identity-rows* (%plane-axes axis))) (end (%v+ centre (%v* height axis))))
             (flet ((corners (at radius)
-                     (loop for i below sides
+                     (loop for k below sides
+                           for i = (if (minusp height) (- k) k)
                            for angle = (+ turn half (* i 2 half))
                            collect (%v+ at (%plane->world axes (list (* radius (cos angle)) (* radius (sin angle)) 0.0d0))))))
               (%draw-solid host (%between-polygons (corners centre radius) (if (< top 1d-9) (list end) (corners end top)))))))))))

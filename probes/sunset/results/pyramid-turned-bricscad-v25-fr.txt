@@ -1,0 +1,181 @@
+product "BricsCAD" "25.0 BricsCAD"
+PYRAMID at (3.0 0.0 0.0)
+== "_.PYRAMID" ("_S" "5" (3.0 0.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"_S" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"5" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(3.0 0.0 0.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :2.0 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :3.0 0 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (3.0 0.0 0.75) box (1.0 -1.9021 0.0)(4.618 1.9021 3.0)
+  corners ((36.0 2.0) (108.0 2.0) (180.0 2.0) (252.0 2.0) (324.0 2.0))
+PYRAMID at (3.0 1.0 0.0)
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"_S" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"5" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(3.0 1.0 0.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :2.0 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :3.0 0 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (3.0 1.0 0.75) box (1.1026 -0.9999 0.0)(4.9067 2.6269 3.0)
+  corners ((54.4349 2.0) (126.4349 2.0) (198.4349 2.0) (270.4349 2.0) (342.4349 2.0))
+PYRAMID at (-3.0 1.0 0.0)
+== "_.PYRAMID" ("_S" "5" (-3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"_S" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"5" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(-3.0 1.0 0.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :2.0 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :3.0 0 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (-3.0 1.0 0.75) box (-4.9067 -0.9999 0.0)(-1.1026 2.6269 3.0)
+  corners ((53.5651 2.0) (125.5651 2.0) (197.5651 2.0) (269.5651 2.0) (341.5651 2.0))
+PYRAMID at (0.0 5.0 0.0)
+== "_.PYRAMID" ("_S" "5" (0.0 5.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"_S" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"5" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(0.0 5.0 0.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :2.0 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :3.0 0 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (0.0 5.0 0.75) box (-1.9021 3.0 0.0)(1.9021 6.618 3.0)
+  corners ((54.0 2.0) (126.0 2.0) (198.0 2.0) (270.0 2.0) (342.0 2.0))
+PYRAMID at (5.0 5.0 2.0)
+== "_.PYRAMID" ("_S" "5" (5.0 5.0 2.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"_S" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"5" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(5.0 5.0 2.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :2.0 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :3.0 0 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID layer 0 VOLUME 8.8061 CENTROID (5.0 5.0 2.75) box (3.2853 3.2853 2.0)(6.9008 6.9008 5.0)
+  corners ((9.0 1.9245) (81.0 1.9245) (153.0 1.9245) (225.0 1.9245) (297.0 1.9245))
+PYRAMID after the last point (1.0 0.0 0.0)
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"_S" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"5" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(3.0 1.0 0.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :2.0 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :3.0 0 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (3.0 1.0 0.75) box (1.1026 -0.9999 0.0)(4.9067 2.6269 3.0)
+  corners ((54.4349 2.0) (126.4349 2.0) (198.4349 2.0) (270.4349 2.0) (342.4349 2.0))
+PYRAMID after the last point (3.0 -4.0 0.0)
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"_S" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"5" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(3.0 1.0 0.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :2.0 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :3.0 0 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (3.0 1.0 0.75) box (1.1026 -0.9999 0.0)(4.9067 2.6269 3.0)
+  corners ((54.4349 2.0) (126.4349 2.0) (198.4349 2.0) (270.4349 2.0) (342.4349 2.0))
+PYRAMID after the last point (9.0 1.0 0.0)
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"_S" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"5" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(3.0 1.0 0.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :2.0 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :3.0 0 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (3.0 1.0 0.75) box (1.1026 -0.9999 0.0)(4.9067 2.6269 3.0)
+  corners ((54.4349 2.0) (126.4349 2.0) (198.4349 2.0) (270.4349 2.0) (342.4349 2.0))
+PYRAMID circumscribed
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) "_C" 2.0 3.0)
+ :"_.PYRAMID" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"_S" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"5" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(3.0 1.0 0.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"_C" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :2.0 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :3.0 0 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID layer 0 VOLUME 14.5309 CENTROID (3.0 1.0 0.75) box (0.6431 -1.011 0.0)(5.3453 3.4721 3.0)
+  corners ((18.4349 2.4721) (90.4349 2.4721) (162.4349 2.4721) (234.4349 2.4721) (306.4349 2.4721))
+PYRAMID inscribed
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) "_I" 2.0 3.0)
+ :"_.PYRAMID" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"_S" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"5" 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :(3.0 1.0 0.0) 1 "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+ :"_I" 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :2.0 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :3.0 0 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (3.0 1.0 0.75) box (1.1026 -0.9999 0.0)(4.9067 2.6269 3.0)
+  corners ((54.4349 2.0) (126.4349 2.0) (198.4349 2.0) (270.4349 2.0) (342.4349 2.0))
+PYRAMID at the origin
+== "_.PYRAMID" ("_S" "5" (0.0 0.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :"_S" 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :"5" 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :(0.0 0.0 0.0) 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :2.0 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :3.0 0 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (0.0 0.0 0.75) box (-1.685 -1.9354 0.0)(1.9965 1.8621 3.0)
+  corners ((68.5967 2.0) (140.5967 2.0) (212.5967 2.0) (284.5967 2.0) (356.5967 2.0))
+PYRAMID four sides
+== "_.PYRAMID" ("_S" "4" (3.0 1.0 0.0) "_I" 2.0 3.0)
+ :"_.PYRAMID" 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :"_S" 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :"4" 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :(3.0 1.0 0.0) 1 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+ :"_I" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :2.0 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :3.0 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (3.0 1.0 0.75) box (1.1026 -0.8974 0.0)(4.8974 2.8974 3.0)
+  corners ((18.4349 2.0) (108.4349 2.0) (198.4349 2.0) (288.4349 2.0))
+PYRAMID four sides, circumscribed
+== "_.PYRAMID" ("_S" "4" (3.0 1.0 0.0) "_C" 2.0 3.0)
+ :"_.PYRAMID" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_S" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"4" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(3.0 1.0 0.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_C" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :2.0 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :3.0 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  3DSOLID layer 0 VOLUME 16.0 CENTROID (3.0 1.0 0.75) box (0.4702 -1.5298 0.0)(5.5298 3.5298 3.0)
+  corners ((63.4349 2.8284) (153.4349 2.8284) (243.4349 2.8284) (333.4349 2.8284))
+PYRAMID radius by a point
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) "_I" (4.0 3.0 0.0) 3.0)
+ :"_.PYRAMID" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_S" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"5" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(3.0 1.0 0.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_I" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(4.0 3.0 0.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :3.0 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  3DSOLID layer 0 VOLUME 11.8882 CENTROID (3.0 1.0 0.75) box (1.0154 -1.2058 0.0)(5.2111 3.0 3.0)
+  corners ((63.4349 2.2361) (135.4349 2.2361) (207.4349 2.2361) (279.4349 2.2361) (351.4349 2.2361))
+PYRAMID in another view
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_S" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"5" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(3.0 1.0 0.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :2.0 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :3.0 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (3.0 1.0 0.75) box (1.1026 -0.9999 0.0)(4.9067 2.6269 3.0)
+  corners ((54.4349 2.0) (126.4349 2.0) (198.4349 2.0) (270.4349 2.0) (342.4349 2.0))
+PYRAMID in a moved UCS
+== "_.PYRAMID" ("_S" "5" (3.0 1.0 0.0) 2.0 3.0)
+ :"_.PYRAMID" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_S" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"5" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(3.0 1.0 0.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :2.0 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :3.0 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  3DSOLID layer 0 VOLUME 9.5106 CENTROID (13.0 1.0 0.75) box (11.1026 -0.9999 0.0)(14.9067 2.6269 3.0)
+  corners ((8.2918 11.2812) (10.3479 8.9579) (348.7071 10.2129) (355.5368 8.1273) (357.098 11.922))
+_.CONE
+== "_.CONE" ((3.0 1.0 0.0) 2.0 3.0)
+ :"_.CONE" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(3.0 1.0 0.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :2.0 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :3.0 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  3DSOLID layer 0 VOLUME 12.5658 CENTROID (3.0 1.0 0.75) box (1.0 -1.0 0.0)(5.0 3.0 3.0)
+_.CYLINDER
+== "_.CYLINDER" ((3.0 1.0 0.0) 2.0 3.0)
+ :"_.CYLINDER" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(3.0 1.0 0.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :2.0 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :3.0 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  3DSOLID layer 0 VOLUME 37.698 CENTROID (3.0 1.0 1.5) box (1.0 -1.0 0.0)(5.0 3.0 3.0)
+END

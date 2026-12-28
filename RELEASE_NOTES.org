@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.279 / alfe 2.6.279 /
-read-autolisp 2.6.279). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.280 / alfe 2.6.280 /
+read-autolisp 2.6.280). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2084,6 +2084,13 @@ of BricsCAD V25, which bends the sides otherwise; the dialects follow the one or
 exported with STLOUT and saved like the others. What is not done says so: a helix or a polyline with corners as the path, guides
 between an outline of lines and a round one, several guides in the middle of sides, and outlines with holes. NumGuidePaths of a
 surface tells how many guides it has.
+
+*2.6.280*: *DMTWIST.* From BricsCAD: DMTWIST turns the sections of solids, regions and surfaces about an axis, evenly between two
+points of it, or with the option Continuity smoothly at one or both of its steps (G1, G2); before the first point nothing is turned,
+after the second one the whole angle. A region becomes a surface. Volumes, centroids and boxes are those of BricsCAD V25. SLICE,
+SECTION, UNION and SUBTRACT of solids with bent sides that join smoothly no longer fail at the joints. The base of PYRAMID is turned
+as in the products when its radius is a number: along X on AutoCAD, to the origin on BricsCAD; the number of its sides is
+remembered, and on AutoCAD Inscribed or Circumscribed.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

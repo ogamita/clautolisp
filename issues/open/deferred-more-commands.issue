@@ -341,7 +341,14 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   continuity G1 where a side leans (here G0); Disconnect of TCONNECT, and TCONNECT to surfaces and regions. Not measured:
   SELECTALIGNEDSOLIDS where no other solid has a side in the plane (here nothing is selected, as in SELECTCONNECTEDSOLIDS, where this is
   measured); solids that are wholly past the second point of DMSTRETCH (here they move along).
-- Measured and not done: DMTWIST of BricsCAD, whose sides are twisted surfaces that cador does not have. REVCLOUDPROPERTIES of AutoCAD 2022
+- DMTWIST (BricsCAD) is done in 2.6.280 (=cador/source/command-solid-twist.lisp=; =probes/sunset/probe-dmtwist.lsp= and =-2.lsp=: BricsCAD
+  V25; V27 did not start that day). The section at the share t of the way is turned by t of the angle (G0), 3t^2 - 2t^3 (G1) or
+  6t^5 - 15t^4 + 10t^3 (G2). Not done: balls, rings and sides that are bent already are left as they are, with a message (V25 turns them); a
+  =SECTION= exactly at the step of a G2 twist draws nothing. V25's own numbers are good to about 1e-4.
+- The way of the base of =PYRAMID=, and what it remembers, is as measured since 2.6.280 (=probes/sunset/probe-pyramid-turned.lsp= and =-2.lsp=:
+  AutoCAD 2022, BricsCAD V25). Not followed: with its centre at the origin V25 turns the base by an angle that the measurement does not explain
+  (here along X), and in a UCS on edge it makes an empty solid.
+- Measured and not done: REVCLOUDPROPERTIES of AutoCAD 2022
   takes a revision cloud in a script and changes nothing (=probes/sunset/probe-more-commands-41.lsp=).
 - PRESSPULL (AutoCAD) is done in 2.6.265 (=probes/sunset/probe-presspull.lsp=: AutoCAD 2022); what is left is in
   =deferred-solid-leftovers=.
