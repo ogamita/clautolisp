@@ -39,6 +39,13 @@
       (set-difference (intersection (getf facts converted) (getf facts protected) :test #'equal)
                       verified :test #'equal))))
 
+(defun restored-view-name (analysis name args values)
+  (let ((key (cond ((equal name "VIEWGO") (second values))
+                   ((and (equal name "-VIEW")
+                         (reference-choice analysis name (second args) '(("RESTORE" "_R" "_RESTORE"))))
+                    (third values)))))
+    (when (and (stringp key) (plusp (length key))) key)))
+
 (defun check-view-command (analysis target name args values facts state issue)
   (declare (ignorable state))
   (when (and (eq target :bricscad-v25) (equal name "MATCHPERSPECTIVE"))
@@ -306,5 +313,18 @@
     ((and (getf facts :pending-viewback) (member name '("U" "UNDO") :test #'equal)
           (equal "failed" (getf facts :model-undo)))
      (setf (effect-state-facts state) facts))
+    ((and (target-matches-p target :autocad) (member name '("VIEWGO" "-VIEW") :test #'equal))
+     (let* ((key (restored-view-name analysis name args values))
+            (saved (and key (second (assoc key (getf facts :view-frames) :test #'string-equal))))
+            (current (getf facts :current-ucs)))
+       (when (and current saved (not (string-equal current saved))
+                  (equal "prior" (getf facts :coordinate-use)))
+         (setf (effect-state-facts state) (list :restored-view-frame key)))))
+    ((and (getf facts :restored-view-frame)
+          (member name '("POINT" "LINE" "PLINE" "CIRCLE" "ARC" "RECTANG") :test #'equal)
+          (protocol-point-p (second args)))
+     (funcall issue "ALV-CMD-250" (second args)
+              "Restoring the named view changed the UCS. Transform the coordinates or restore the intended frame"
+              :warning))
     ;; End of view checks.
     ))

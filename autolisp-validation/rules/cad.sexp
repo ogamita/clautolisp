@@ -9465,14 +9465,14 @@
     (:id "ALV-CMD-249-NEG" :kind :negative :status :scenario :fixture "Use authorized verified model undo operation separately" :expect :no-finding)
     (:id "ALV-CMD-249-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-250" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-250" :revision 2 :category :cmd :volume :cad
    :title "Restored named view unexpectedly changes active UCS"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :geometry-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Restored named view unexpectedly changes active UCS" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: VIEWGO" "AutoLISP Spec 0.14.87 / Command Entry: -VIEW")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: VIEWGO" "AutoLISP Spec 0.14.87 / Command Entry: -VIEW" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-250-POS" :kind :positive :status :scenario :fixture "Verified named view includes saved UCS restored by view command; consumer assumes old UCS" :expect :finding)
     (:id "ALV-CMD-250-NEG" :kind :negative :status :scenario :fixture "Inspect saved view settings and restore or transform to expected UCS" :expect :no-finding)

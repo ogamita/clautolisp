@@ -1252,6 +1252,10 @@ ALV-CMD-248 checks AutoCAD SHAREVIEW under --advanced. List present properties f
 
 ALV-CMD-249 checks AutoCAD VIEWBACK under --advanced. Specify :model-edit "pending" for a verified outstanding edit, :viewback-result "restored" and :viewback-use "undo" if the edit must be undone at exit. Track a separate U or UNDO with :model-undo "failed" or "success". View navigation alone cannot undo a model change.
 
+** Check coordinate frame changes on named view restoration
+
+ALV-CMD-250 checks AutoCAD VIEWGO and -VIEW Restore under --advanced. Specify :current-ucs "World" and :view-frames (("Front" "Fixture")) using frame IDs in one common inventory. With :coordinate-use "prior", check that a subsequent literal placement still uses the expected frame. Restoration of the previous UCS or transformed input avoids the warning.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
