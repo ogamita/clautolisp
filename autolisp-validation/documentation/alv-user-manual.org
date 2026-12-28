@@ -406,6 +406,10 @@ ALV-CMD-031 runs with portability. For BricsCAD V25 to V27 with :platform "macos
 
 ALV-CMD-032 checks DIMCONTINUE DIMBASELINE for native targets under --advanced with :command-facts (:dimension-mode "inherit" :starting-style "different" :dimension-requirement "current"). Continued dimensions inherit a different style or layer from the starting dimension.
 
+** Check center mark update requirements
+
+ALV-CMD-033 checks DIMCENTER for native targets under --advanced with :command-facts (:center-update "automatic"). DIMCENTER creates a non-associative mark. Use CENTERMARK for automatic updates.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

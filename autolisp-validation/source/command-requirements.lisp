@@ -10,6 +10,9 @@
       (:starting-style "different" "same")
       (:dimension-requirement "current" "inherited"))
      "Continued dimensions inherit a different style or layer from the starting dimension" :warning)
+    ("ALV-CMD-033" :advanced :native ("DIMCENTER") :operand
+     ((:center-update "automatic" "manual"))
+     "DIMCENTER creates a non-associative mark. Use CENTERMARK for automatic updates" :warning)
     ;; End of command requirements.
     ))
 

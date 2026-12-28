@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check center mark update requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check continued dimension settings. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check direct plotting on PDF-only platforms. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

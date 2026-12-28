@@ -171,3 +171,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-030 Check multi-segment LINE results.
 - [x] ALV-CMD-031 Check direct plotting on PDF-only platforms.
 - [x] ALV-CMD-032 Check continued dimension settings.
+- [x] ALV-CMD-033 Check center mark update requirements.
