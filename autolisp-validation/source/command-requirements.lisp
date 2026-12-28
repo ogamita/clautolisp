@@ -290,6 +290,7 @@
                     :partial-undo ("unload" "edits")
                     :web-save ("copied" "cancelled")
                     :web-save-use ("local" "online")
+                    :reference-palette ("display" "managed")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

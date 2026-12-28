@@ -382,5 +382,13 @@
        (funcall issue "ALV-CMD-269" (first args)
                 "SAVETOWEBMOBILE creates an online copy. Save the original drawing locally before using its edits"
                 :warning)))
+    ((and (target-matches-p target :autocad) (equal name "EXTERNALREFERENCES")
+          (equal "display" (getf facts :reference-palette)))
+     (let ((missing (intersection (getf facts :unloaded-xrefs) (getf facts :required-xrefs)
+                                  :test #'string-equal)))
+       (when missing
+         (funcall issue "ALV-CMD-272" (first args)
+                  (format nil "Displaying the palette leaves ~{~A~^, ~} unloaded. Reload and verify the required references" missing)
+                  :warning))))
     ;; End of file command checks.
     ))
