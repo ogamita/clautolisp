@@ -103,5 +103,5 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 ## Command-to-API migration
 
 - [x] Expand independent candidate inventory by command and option trace.
-- [ ] Establish dialect/version/platform contracts and machine-checkable proof obligations.
+- [x] Establish dialect/version/platform contracts and machine-checkable proof obligations.
 - [ ] Implement and test ALV-CMD-015 and structured suggestions (see documentation/alv-command-migration.org).

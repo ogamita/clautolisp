@@ -20,6 +20,7 @@
                (:file "source/reader")
                (:file "source/project")
                (:file "source/policy")
+               (:file "source/migration-contracts")
                (:file "source/reporting")
                (:file "source/review")
                (:file "source/exceptions")

@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Verify Cador command contracts. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Index command alternatives by prompt trace. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Verify the published command interface. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

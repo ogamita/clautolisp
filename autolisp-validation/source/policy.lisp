@@ -95,12 +95,20 @@
 (defun parse-policy (text)
   (let* ((data (read-data text)) (policy (rest data)))
     (unless (eq (first data) :alv-policy) (error "Expected alv-policy"))
-    (validate-fields policy '(:checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
+    (validate-fields policy '(:migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
                               :forbidden-edges :schema :extends :inline-rules :baseline :waivers :targets :profiles :rules :globals :require-declarations))
     (unless (eql 1 (getf policy :schema)) (error "Unsupported policy schema"))
     (loop for (k v) on policy by #'cddr
           when (member k '(:max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms))
             do (check-type v (integer 1)))
+    (let ((m (getf policy :migration)))
+      (validate-fields m '(:host :version :platform :assume :live-points :preferred-apis))
+      (loop for (key value) on m by #'cddr
+            unless (if (member key '(:host :version :platform))
+                       (stringp value)
+                       (and (listp value) (every #'stringp value)
+                            (= (length value) (length (remove-duplicates value :test #'equal)))))
+              do (error "Invalid migration field ~A" key)))
     (validate-checks (getf policy :checks))
     (dolist (edge (getf policy :forbidden-edges))
       (unless (and (listp edge) (= 2 (length edge)) (every #'stringp edge))

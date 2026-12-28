@@ -75,6 +75,11 @@ alv --profile syntax-preview first.lsp second.lsp
 alv --advanced --junit tests.xml app.prv
 alv --infer-dependencies --format json job.alpm
 .fi
+.SH COMMAND MIGRATION
+.PP
+The generated command alternatives catalogue lists ordered argument patterns for each operation. A trace describes the responses after the command name. END means an empty string. These entries are candidates until a separate target contract authorizes the operation.
+.PP
+The :migration policy describes Cador 2.6.218 on macOS with dialect clautolisp. Only explicit ORTHO, SNAP, GRID and LIMITS switches and single live POINT erasure have contracts. Missing assumptions, observed results and other targets prevent suggestions. See alv-command-migration.org for probe evidence and policy syntax.
 .SH EXIT STATUS
 .TP
 .B 0
@@ -85,8 +90,6 @@ Source error or failing policy check.
 .TP
 .B 2
 Operational failure, invalid configuration or incomplete required analysis.
-.PP
-The generated command alternatives catalogue lists ordered argument patterns for each operation. A trace describes the responses after the command name. END means an empty string. These entries are candidates until a separate target contract authorizes the operation.
 .SH ENVIRONMENT
 The installed launcher uses ALV_LISP, then CLAUTOLISP_LISP.
 Without a selection it prefers SBCL, then CCL.

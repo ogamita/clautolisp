@@ -8,6 +8,10 @@ Revision 0.1. Specification, not an implemented refactoring engine.
 
 The generated command alternatives catalogue lists ordered argument patterns for each operation. A trace describes the responses after the command name. END means an empty string. These entries are candidates until a separate target contract authorizes the operation.
 
+* Verify Cador command contracts
+
+The =:migration= policy describes Cador 2.6.218 on macOS with dialect clautolisp. Only explicit ORTHO, SNAP, GRID and LIMITS switches and single live POINT erasure have contracts. Missing assumptions, observed results and other targets prevent suggestions. See alv-command-migration.org for probe evidence and policy syntax.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
@@ -109,3 +113,31 @@ differences. Use isolated synthetic drawings for future conformance
 probes, never execute analyzed source. Prefer generic verified
 alternatives to bespoke adapters; explicitly record operations for
 which no direct replacement exists.
+
+* Evidence and trust boundary
+
+Run clautolisp with --no-init --host cador -l tests/migration-probe.lsp
+on a fresh disposable drawing. On macOS, 2.6.218 SBCL and CCL agreed
+for COMMAND, COMMAND-S and VL-CMDF on both transitions for all four
+mode variables, and ENTGET returned nil after each erase and ENTDEL.
+A separate COMMAND pair switched ORTHO on. These observations cover
+only the measured state. They do not establish native vendor behavior.
+
+#+begin_example
+(alv-policy :schema 1 :targets ("clautolisp")
+ :migration (:host "cador" :version "2.6.218" :platform "macos"
+  :preferred-apis ("autolisp")
+  :assume ("idle" "same-document" "unmodified-apis" "writable" "success"
+           "no-reactors" "no-undo-observers" "no-command-observers"
+           "no-oops" "no-selection-observers" "unlocked")
+  :live-points ("E")))
+#+end_example
+
+These assertions apply at every matched site. Assert an idle command
+processor on entry, stable document and space, standard builtins, valid
+writable mode bits, successful execution without cancellation or reactors,
+and permission to disregard prompt, command history and undo differences.
+For ERASE also require the last three assumptions and an uppercase global
+naming a distinct live standalone editable POINT in the current space.
+ENTDEL can restore deleted entities and need not reproduce selection
+changes or the OOPS record. Omit these assertions if in doubt.

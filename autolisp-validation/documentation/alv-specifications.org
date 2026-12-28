@@ -188,6 +188,10 @@ syntactic heuristic. Dependency inference uses witnessed calls only.
 
 The generated command alternatives catalogue lists ordered argument patterns for each operation. A trace describes the responses after the command name. END means an empty string. These entries are candidates until a separate target contract authorizes the operation.
 
+** Verify Cador command contracts
+
+The =:migration= policy describes Cador 2.6.218 on macOS with dialect clautolisp. Only explicit ORTHO, SNAP, GRID and LIMITS switches and single live POINT erasure have contracts. Missing assumptions, observed results and other targets prevent suggestions. See alv-command-migration.org for probe evidence and policy syntax.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
