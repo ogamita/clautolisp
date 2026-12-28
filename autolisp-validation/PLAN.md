@@ -565,3 +565,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-424 Check the order of donut diameters.
 - [x] ALV-CMD-425 Check zero inside diameter against a required donut opening.
 - [x] ALV-CMD-426 Check construction line through points against their common origin.
+- [x] ALV-CMD-427 Track unbounded construction entities into finite segment queries.

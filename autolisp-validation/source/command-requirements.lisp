@@ -385,6 +385,7 @@
                     :primitive-frame ("world" "current" "transformed")
                     :primitive-top ("face" "apex")
                     :donut-interior ("hole" "filled")
+                    :construction-result ("created" "absent")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

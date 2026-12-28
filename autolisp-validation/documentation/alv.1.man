@@ -967,6 +967,8 @@ ALV-CMD-424 checks AutoCAD and BricsCAD DONUT under --advanced. ALV compares the
 ALV-CMD-425 checks AutoCAD and BricsCAD DONUT under --advanced. Set :donut-interior "hole" or "filled" according to the required geometry. A known zero inside diameter and positive outside diameter define a filled circle. Missing intent or unresolved diameters do not trigger this check.
 .PP
 ALV-CMD-426 checks AutoCAD and BricsCAD XLINE and RAY under --advanced. ALV compares each known through point with the original base, stopping at Enter or unresolved input. Equal coordinates must have matching dimension. Alternate direction options use different prompts.
+.PP
+ALV-CMD-427 checks AutoCAD and BricsCAD XLINE and RAY under --advanced. Set :construction-result "created" only when ENTLAST identifies the new construction entity, or "absent" otherwise. ALV follows aliases and object conversions into endpoint, end parameter and length queries. Reassignment and intervening drawing operations prevent stale ENTLAST attribution.
 .SH EXIT STATUS
 .TP
 .B 0

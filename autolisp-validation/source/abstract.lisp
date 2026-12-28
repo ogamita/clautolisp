@@ -419,9 +419,25 @@
                           (when command
                             (issue "ALV-CMD-057" command
                                    "REGION creates one region per loop. ENTLAST returns only the last one" :warning)))
-                        (cond ((getf (effect-state-facts s) :last-minsert) :minsert-array)
+                        (cond ((getf (effect-state-facts s) :last-unbounded) :unbounded-entity)
+                              ((getf (effect-state-facts s) :last-minsert) :minsert-array)
                               ((getf (effect-state-facts s) :last-layout-renamed) :renamed-layout)
                               (t :unknown)))
+                       ((and (eq v :unbounded-entity) (= 1 (length args))
+                             (member op '("VLAX-ENAME->VLA-OBJECT" "VLAX-VLA-OBJECT->ENAME") :test #'equal)
+                             (unshadowed-name-p analysis owner op))
+                        :unbounded-entity)
+                       ((and (eq v :unbounded-entity)
+                             (or (and (= 1 (length args))
+                                      (member op '("VLAX-CURVE-GETENDPOINT" "VLAX-CURVE-GETENDPARAM"
+                                                   "VLA-GET-ENDPOINT" "VLA-GET-LENGTH") :test #'equal))
+                                 (and (equal op "VLAX-GET-PROPERTY") (= 2 (length args))
+                                      (member (second values) '("EndPoint" "Length") :test #'equalp)))
+                             (unshadowed-name-p analysis owner op))
+                        (issue "ALV-CMD-427" (first args)
+                               "An XLINE or RAY has no finite end. Use a bounded LINE or an unbounded geometry operation"
+                               :warning)
+                        :unknown)
                        ((and (eq v :drawing-reference) (getf (effect-state-facts s) :reopened-document)
                              (stringp op) (unshadowed-name-p analysis owner op)
                              (or (and (equal op "ENTGET") (<= 1 (length args) 2))

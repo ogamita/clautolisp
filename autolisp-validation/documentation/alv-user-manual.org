@@ -1989,6 +1989,10 @@ ALV-CMD-425 checks AutoCAD and BricsCAD DONUT under --advanced. Set :donut-inter
 
 ALV-CMD-426 checks AutoCAD and BricsCAD XLINE and RAY under --advanced. ALV compares each known through point with the original base, stopping at Enter or unresolved input. Equal coordinates must have matching dimension. Alternate direction options use different prompts.
 
+** Track unbounded construction entities into finite segment queries
+
+ALV-CMD-427 checks AutoCAD and BricsCAD XLINE and RAY under --advanced. Set :construction-result "created" only when ENTLAST identifies the new construction entity, or "absent" otherwise. ALV follows aliases and object conversions into endpoint, end parameter and length queries. Reassignment and intervening drawing operations prevent stale ENTLAST attribution.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
