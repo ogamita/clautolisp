@@ -60,11 +60,17 @@
 ;;;;   action    (:type :move :parameter N :selection (member-index ...))  [reused]
 ;;;; -- a polar parameter's grip is a point given by (distance angle), angle in DEGREES;
 ;;;;    it drives a :move (or :stretch) action by polar(D1,A1) - polar(D0,A0).
+;;;;   parameter (:name N :type :alignment :base (BX BY) :base-angle A0 :value A1
+;;;;              [:grip-radius R])
+;;;; -- an alignment parameter rotates the WHOLE block (every member, no :selection) about
+;;;;    its :base by (value - base-angle) DEGREES: the outermost orientation, applied after
+;;;;    the per-selection actions. Its grip is a handle at :grip-radius and the :value angle
+;;;;    about :base; dragging it points the block's alignment direction at the destination.
+;;;;    (The vendor's insertion-time auto-align to the geometry under the cursor is a GUI
+;;;;    gesture; the whole-block rotation it produces is this transform.)
 ;;;;
-;;;; Deferred (see the issue): the :alignment parameter (an insertion-time auto-rotate /
-;;;; auto-flip with no grip property, so it has no headless model), grips that edit
-;;;; parameter values, the DWG AcDbEvalGraph read/write, and the GUI authoring surface
-;;;; (BPARAMETER / BACTION in the block editor).
+;;;; Deferred (see the issue): the DWG AcDbEvalGraph read/write (vendor-native dynamic-block
+;;;; persistence), and the GUI authoring surface (BPARAMETER / BACTION in the block editor).
 ;;;; Authoring here is the programmatic model API below, exercised by tests; the
 ;;;; user-facing authoring is the (deferred) editor.
 
@@ -145,6 +151,17 @@ for :linear). An unhandled type contributes no displacement -- (0 0)."
          (base (or (getf parameter :base) 0.0d0))
          (cell (assoc name property-values :test #'string-equal))
          (value (if cell (cdr cell) (or (getf parameter :value) base))))
+    (* (- value base) (/ pi 180.0d0))))
+
+(defun %dynamic-alignment-angle (parameter property-values)
+  "The rotation ANGLE (radians) an :alignment PARAMETER contributes for PROPERTY-VALUES:
+(value - base-angle), where base-angle and value are angles in DEGREES. An alignment
+parameter rotates the WHOLE block to its alignment angle about :base. PROPERTY-VALUES is an
+alist (name . value)."
+  (let* ((name (getf parameter :name))
+         (base (%num (or (getf parameter :base-angle) 0.0d0)))
+         (cell (assoc name property-values :test #'string-equal))
+         (value (%num (if cell (cdr cell) (or (getf parameter :value) base)))))
     (* (- value base) (/ pi 180.0d0))))
 
 (defun %rotate-member-data (data angle center)
@@ -459,6 +476,17 @@ block name. Returns NIL when NAME is not a dynamic block."
                   (when (and (integerp i) (< -1 i (length members)))
                     (setf (aref members i)
                           (%stretch-member-data (aref members i) vec frame))))))))
+        ;; Alignment: an :alignment parameter rotates the WHOLE block (every member, no
+        ;; :selection and no action) about its :base by (value - base-angle). It is the
+        ;; outermost orientation, applied after the per-selection actions above.
+        (dolist (param parameters)
+          (when (eq (getf param :type) :alignment)
+            (let ((angle (%dynamic-alignment-angle param property-values))
+                  (center (or (getf param :base) '(0.0d0 0.0d0))))
+              (when (and angle (not (zerop angle)))
+                (dotimes (i (length members))
+                  (setf (aref members i)
+                        (%rotate-member-data (aref members i) angle center)))))))
         (let ((header (list (cons 0 "BLOCK") (cons 2 anon)
                             (cons 70 1)   ; bit 0 = anonymous block
                             (cons 10 (list 0.0d0 0.0d0 0.0d0)))))
@@ -752,17 +780,33 @@ parameter."
       (list (+ (%num (first gb)) (* d (cos rad)))
             (+ (%num (second gb)) (* d (sin rad)))))))
 
+(defun %alignment-parameter-grip-offset (parameter)
+  "The block-coordinate grip offset (DX DY) of an :alignment PARAMETER from the insert base:
+its :base (the alignment point, default (0 0)) plus a handle at radius :grip-radius (default
+1) and the current alignment :value angle (degrees, default :base-angle). NIL when PARAMETER
+is not an alignment parameter."
+  (when (eq (getf parameter :type) :alignment)
+    (let* ((base (or (getf parameter :base) '(0.0d0 0.0d0)))
+           (r (%num (or (getf parameter :grip-radius) 1.0d0)))
+           (base-angle (%num (or (getf parameter :base-angle) 0.0d0)))
+           (value (%num (or (getf parameter :value) base-angle)))
+           (rad (* value (/ pi 180.0d0))))
+      (list (+ (%num (first base)) (* r (cos rad)))
+            (+ (%num (second base)) (* r (sin rad)))))))
+
 (defun %parameter-grip-offset (parameter)
   "The block-coordinate grip offset (DX DY) of PARAMETER from the insert base, or NIL when
 PARAMETER carries no draggable grip. A :point parameter's grip is its value point; a :linear
 parameter's grip is :grip-base + :direction * :value; a :rotation parameter's grip is a handle
 at :grip-radius and the :value angle about :location; a :polar parameter's grip is :grip-base
-plus the :value (distance, angle) resolved to a vector."
+plus the :value (distance, angle) resolved to a vector; an :alignment parameter's grip is a
+handle at :grip-radius and the :value angle about :base."
   (case (getf parameter :type)
     (:point (%point-parameter-value parameter))
     (:linear (%linear-parameter-grip-offset parameter))
     (:rotation (%rotation-parameter-grip-offset parameter))
     (:polar (%polar-parameter-grip-offset parameter))
+    (:alignment (%alignment-parameter-grip-offset parameter))
     (t nil)))
 
 (defun %dynamic-grip-new-value (parameter base dx dy)
@@ -773,7 +817,9 @@ the insert BASE (X Y):
                (a scalar, the drag projected onto the direction).
   :rotation -- the angle (degrees, 0..360) from :location to the destination: the grip
                points its handle at the destination.
-  :polar    -- the (distance angle-degrees) of the destination relative to :grip-base."
+  :polar    -- the (distance angle-degrees) of the destination relative to :grip-base.
+  :alignment -- the angle (degrees, 0..360) from :base to the destination: the grip points
+               the block's alignment direction at the destination."
   (case (getf parameter :type)
     (:point (list (- dx (first base)) (- dy (second base))))
     (:linear
@@ -799,13 +845,20 @@ the insert BASE (X Y):
             (a (if (and (zerop rx) (zerop ry)) 0.0d0
                    (mod (* (atan ry rx) (/ 180.0d0 pi)) 360.0d0))))
        (list d a)))
+    (:alignment
+     (let* ((al (or (getf parameter :base) '(0.0d0 0.0d0)))
+            (rx (- dx (first base) (%num (first al))))
+            (ry (- dy (second base) (%num (second al)))))
+       (if (and (zerop rx) (zerop ry))
+           (%num (or (getf parameter :value) (getf parameter :base-angle) 0.0d0))
+           (mod (* (atan ry rx) (/ 180.0d0 pi)) 360.0d0))))
     (t (or (getf parameter :value) (getf parameter :base)))))
 
 (defun cador-dynamic-parameter-grips (host entity)
   "The parameter grips of the dynamic-block reference ENTITY as (PARAM-NAME X Y) in world
-coordinates: one per POINT, LINEAR, ROTATION or POLAR parameter, at the insert base plus the
-parameter's grip offset (see %parameter-grip-offset). NIL when ENTITY is not a dynamic-block
-reference."
+coordinates: one per POINT, LINEAR, ROTATION, POLAR or ALIGNMENT parameter, at the insert base
+plus the parameter's grip offset (see %parameter-grip-offset). NIL when ENTITY is not a
+dynamic-block reference."
   (multiple-value-bind (parent parameters block base)
       (%dynamic-reference-descriptor host entity)
     (declare (ignore parent block))

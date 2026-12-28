@@ -1856,6 +1856,15 @@ current value, choices, position) to draw a flip arrow or a state dropdown. With
 dynamic-block parameter kind now has a working grip. See the clautolisp user manual, /The
 CLAL- namespace/.
 
+*2.7.27*: *Dynamic blocks -- the alignment parameter.* A dynamic block can now carry an
+=:alignment= parameter: it rotates the WHOLE block (every member, no selection) about its
+base point by (value - base-angle) degrees, the outermost orientation applied after the
+per-selection actions. Its grip is a handle at the alignment angle about the base; dragging
+it (CLAL-DYNGRIP) points the block's alignment direction at the destination and rotates the
+whole block. The vendor's insertion-time auto-align to the geometry under the cursor is a GUI
+gesture; the whole-block rotation it produces is this transform. See the clautolisp user
+manual, /The CLAL- namespace/.
+
 *2.7.26*: *Dynamic-block grips -- GUI chrome (action layer).* The dynamic-block parameter
 grips are now reachable through the cadgui action layer and its menus/ribbons: the
 =:dynamic-grip= action routes an entsel + getpoint gesture into CLAL-DYNGRIP (drag a

@@ -21,9 +21,23 @@ were deferred there and are gathered here so the parent could close.
 
 * Scope (what is left)
 
-- *The =:alignment= parameter.* An insertion-time auto-rotate / auto-flip with no
-  grip property, so it has no headless model; deferred until the insertion / GUI
-  surface exists.
+- *The =:alignment= parameter.* DONE (clautolisp 2.7.27). Modelled headlessly as a
+  whole-block rotation: an =:alignment= parameter =(:name N :type :alignment :base (BX BY)
+  :base-angle A0 :value A1 [:grip-radius R])= rotates EVERY member (no =:selection=, no
+  action) about its =:base= by =(value - base-angle)= degrees, the outermost orientation
+  applied after the per-selection actions in =%instantiate-dynamic-block= (via
+  =%dynamic-alignment-angle=). It is a continuous-drag grip like rotation but about =:base=
+  and over the whole block: the read side =%alignment-parameter-grip-offset= (a =:alignment=
+  case in =%parameter-grip-offset=, so =cador-dynamic-parameter-grips= / the GUI
+  =cadgui-dynamic-grip-points= list it), and the write side the =:alignment= case in
+  =%dynamic-grip-new-value= (the angle from =:base= to the destination), committed through
+  the shared =CLAL-DYNGRIP= / =%drag-dynamic-grip= path. The vendor's insertion-time
+  auto-align to the geometry under the cursor is the GUI gesture that CHOOSES the angle; the
+  whole-block rotation it produces is this transform. Tests:
+  an-alignment-parameter-rotates-the-whole-block-to-its-value (two members, both rotate) and
+  an-alignment-parameter-grip-re-instantiates-the-reference-on-drag (cador
+  command-dynamic-block-tests). STILL GUI: the insertion-time auto-detect of the alignment
+  angle from nearby geometry (it rides on the Qt6 canvas, like the other grips' rendering).
 
 - *Parameter grips.* DONE for every CONTINUOUS-DRAG parameter -- POINT (clautolisp 2.7.22),
   LINEAR (2.7.23), ROTATION and POLAR (2.7.24). A dynamic-block reference exposes one grip

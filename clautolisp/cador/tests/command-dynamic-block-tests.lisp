@@ -549,6 +549,82 @@
           (is (< (abs (- (first p2) 1.0d0)) 1d-6))
           (is (< (abs (- (second p2) 3.0d0)) 1d-6)))))))
 
+(test an-alignment-parameter-rotates-the-whole-block-to-its-value
+  ;; deferred-cadgui-dynamic-blocks-residual-cases (:alignment parameter): an alignment
+  ;; parameter rotates the WHOLE block (every member, no :selection and no action) about its
+  ;; :base by (value - base-angle) degrees. With value 90 and base-angle 0 about (0,0) BOTH
+  ;; lines rotate 90 degrees -- unlike a :rotate action, which moves only its selected member.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "AL"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "1,0" "2,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,1" "0,2" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "AL"
+     :parameters (list (list :name "A" :type :alignment :base '(0.0d0 0.0d0)
+                             :base-angle 0.0d0 :value 90.0d0 :grip-radius 1.0d0))
+     :actions '())
+    (let ((rep (clautolisp.cador::%instantiate-dynamic-block mock "AL" '(("A" . 90.0d0)))))
+      (is (stringp rep))
+      (let* ((lines (loop for e in (clautolisp.cador::%block-member-entities mock rep)
+                          when (eq (clautolisp.cador::entity-handle-kind e) :line)
+                            collect (list (clautolisp.cador::%entity-group-value e 10)
+                                          (clautolisp.cador::%entity-group-value e 11))))
+             (match (lambda (p1 p2)
+                      (some (lambda (ln)
+                              (and (< (abs (- (first (first ln)) (first p1))) 1d-6)
+                                   (< (abs (- (second (first ln)) (second p1))) 1d-6)
+                                   (< (abs (- (first (second ln)) (first p2))) 1d-6)
+                                   (< (abs (- (second (second ln)) (second p2))) 1d-6)))
+                            lines))))
+        (is (= 2 (length lines)))
+        ;; line (1,0)->(2,0) rotates to (0,1)->(0,2)
+        (is (funcall match '(0.0d0 1.0d0) '(0.0d0 2.0d0)))
+        ;; line (0,1)->(0,2) rotates to (-1,0)->(-2,0)
+        (is (funcall match '(-1.0d0 0.0d0) '(-2.0d0 0.0d0)))))))
+
+(test an-alignment-parameter-grip-re-instantiates-the-reference-on-drag
+  ;; deferred-cadgui-dynamic-blocks-residual-cases (:alignment parameter grip): the alignment
+  ;; grip is a handle at :grip-radius and the current angle about :base; dragging it points
+  ;; the block's alignment direction at the destination and rotates the whole block about
+  ;; :base, re-instantiating the reference.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "AL"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "1,0" "2,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "AL"
+     :parameters (list (list :name "A" :type :alignment :base '(0.0d0 0.0d0)
+                             :base-angle 0.0d0 :value 0.0d0 :grip-radius 1.0d0))
+     :actions '())
+    ;; instantiate at alignment 0 (no rotation) and insert at (10,10)
+    (clautolisp.autolisp-host:host-command
+     mock (list "._clal-dyninsert" "AL" "((\"A\" . 0.0))" "10" "10"))
+    (let* ((ins (host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ins)))
+           (rep0 (clautolisp.cador::%entity-group-value entity 2)))
+      ;; grip at base(10,10) + alignment base(0,0) + grip-radius 1 at angle 0 = (11,10)
+      (let ((grips (clautolisp.cador::cador-dynamic-parameter-grips mock entity)))
+        (is (= 1 (length grips)))
+        (is (equal "A" (first (first grips))))
+        (is (< (abs (- (second (first grips)) 11.0d0)) 1d-6))
+        (is (< (abs (- (third (first grips)) 10.0d0)) 1d-6)))
+      ;; drag up to (10,11): the angle from base (10,10) is 90 degrees, so the whole block
+      ;; rotates 90 degrees about (0,0): line (1,0)->(2,0) becomes (0,1)->(0,2)
+      (let ((newrep (clautolisp.cador::%drag-dynamic-grip
+                     mock entity '(11.0d0 10.0d0) '(10.0d0 11.0d0))))
+        (is (stringp newrep))
+        (is (not (equal rep0 newrep)))
+        (let* ((line (%dynblock-rep-line mock newrep))
+               (p1 (and line (clautolisp.cador::%entity-group-value line 10)))
+               (p2 (and line (clautolisp.cador::%entity-group-value line 11))))
+          (is (not (null line)))
+          (is (< (abs (- (first p1) 0.0d0)) 1d-6))
+          (is (< (abs (- (second p1) 1.0d0)) 1d-6))
+          (is (< (abs (- (first p2) 0.0d0)) 1d-6))
+          (is (< (abs (- (second p2) 2.0d0)) 1d-6)))))))
+
 (defun %dynblock-rep-line-count (mock rep)
   "How many LINE members the *U representation block REP has."
   (count :line (clautolisp.cador::%block-member-entities mock rep)

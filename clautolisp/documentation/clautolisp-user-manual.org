@@ -5122,8 +5122,8 @@ dynamic-block form, so another product does not read it back as a dynamic
 block.
 
 A dynamic-block reference exposes a /parameter grip/ for each
-continuous-drag parameter -- point, linear, rotation and polar. The grip's
-place depends on the parameter kind:
+continuous-drag parameter -- point, linear, rotation, polar and alignment.
+The grip's place depends on the parameter kind:
 
 - a /point/ parameter's grip is at its current value point;
 - a /linear/ parameter's grip is at the moving end of the distance, its
@@ -5132,16 +5132,28 @@ place depends on the parameter kind:
 - a /rotation/ parameter's grip is a handle at ~:grip-radius~ (default 1)
   and the current angle about the parameter's ~:location~;
 - a /polar/ parameter's grip is ~:grip-base~ plus the current
-  ~(distance angle)~ resolved to a vector.
+  ~(distance angle)~ resolved to a vector;
+- an /alignment/ parameter's grip is a handle at ~:grip-radius~ (default 1)
+  and the current alignment angle about the parameter's ~:base~.
+
+An /alignment/ parameter is special: it has no ~:selection~ and drives no
+action. Instead it rotates the WHOLE block (every member) about its ~:base~
+by ~(value - base-angle)~ degrees, the outermost orientation applied after
+the per-selection actions. In AutoCAD and BricsCAD an alignment parameter
+auto-rotates the reference to the geometry under the cursor when you insert
+or move it; that auto-detect is a GUI gesture, but the whole-block rotation
+it produces is exactly this transform, and dragging the alignment grip
+produces it directly.
 
 The command ~CLAL-DYNGRIP~ drags the grip nearest the pick to a destination
 -- ~(command "CLAL-DYNGRIP" (entsel) (getpoint))~ -- which sets that
 parameter's value from the destination (a point parameter takes the
 destination; a linear parameter the destination projected onto its
 direction; a rotation parameter the angle to the destination; a polar
-parameter the destination's distance and angle) and re-instantiates the
-reference, so its moved geometry follows. A non-dynamic reference, or one
-with no draggable parameter grip, is a no-op.
+parameter the destination's distance and angle; an alignment parameter the
+angle from its base to the destination) and re-instantiates the reference,
+so its moved geometry follows. A non-dynamic reference, or one with no
+draggable parameter grip, is a no-op.
 
 The /discrete-state/ parameters -- flip, visibility and lookup -- do not
 drag to a point but pick a value from a fixed set. The command
