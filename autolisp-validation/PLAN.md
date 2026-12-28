@@ -366,3 +366,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-225 Check crop renders that rely on the configured file destination.
 - [x] ALV-CMD-226 Check render windows opened without starting a fresh render.
 - [x] ALV-CMD-227 Check section plane availability before view activation.
+- [x] ALV-CMD-228 Check coordinate use after section view UCS changes.

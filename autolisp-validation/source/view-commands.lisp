@@ -117,9 +117,21 @@
      (setf (effect-state-facts state)
            (list :pending-render-window (first args) :render-freshness "new")))
     ((and (eq target :bricscad-v25) (equal name "ACTIVATESECTIONVIEW"))
+     (when (and (equal "success" (getf facts :section-activation))
+                (not (equal "none" (getf facts :section-planes))))
+       (setf (effect-state-facts state)
+             (list :new-section-frame (equal "changed" (getf facts :section-frame))
+                   :coordinate-use (getf facts :coordinate-use))))
      (when (equal "none" (getf facts :section-planes))
        (funcall issue "ALV-CMD-227" (first args)
                 "ACTIVATESECTIONVIEW needs a section plane. Create one with SECTIONPLANE before activation"
                 :warning)))
+    ((and (eq target :bricscad-v25) (getf facts :new-section-frame)
+          (equal "prior" (getf facts :coordinate-use))
+          (member name '("POINT" "LINE" "PLINE" "CIRCLE" "ARC" "RECTANG") :test #'equal)
+          (protocol-point-p (second args)))
+     (funcall issue "ALV-CMD-228" (second args)
+              "ACTIVATESECTIONVIEW created a section UCS. Restore the original UCS or transform these coordinates"
+              :warning))
     ;; End of view checks.
     ))

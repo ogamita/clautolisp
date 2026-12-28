@@ -1190,6 +1190,10 @@ ALV-CMD-226 checks AutoCAD RENDERWINDOW under --advanced. Set :render-freshness 
 
 ALV-CMD-227 checks BricsCAD V25 ACTIVATESECTIONVIEW under --advanced. Specify :section-planes "none" for a verified empty drawing inventory or "present" when a section plane exists. The command needs a section plane even if a pick was supplied.
 
+** Check coordinate use after section view UCS changes
+
+ALV-CMD-228 checks BricsCAD V25 ACTIVATESECTIONVIEW under --advanced. Set :section-activation "success" and :section-frame "changed" for a verified UCS change. Set :coordinate-use "prior" for unchanged coordinates in the former UCS or "current" for transformed input. Check literal placement in POINT, LINE, PLINE, CIRCLE, ARC and RECTANG after activation.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
