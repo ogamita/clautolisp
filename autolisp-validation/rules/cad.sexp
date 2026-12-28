@@ -10310,14 +10310,14 @@
     (:id "ALV-CMD-265-NEG" :kind :negative :status :scenario :fixture "Save or preserve required edits before authorized revert" :expect :no-finding)
     (:id "ALV-CMD-265-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-266" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-266" :revision 2 :category :cmd :volume :cad
    :title "Pre-revert entity reference reused after drawing reopened"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :lifetimes :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Pre-revert entity reference reused after drawing reopened" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: REVERT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: REVERT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-266-POS" :kind :positive :status :scenario :fixture "Verified revert closes and reopens document; old live entity or object reference used without reacquisition" :expect :finding)
     (:id "ALV-CMD-266-NEG" :kind :negative :status :scenario :fixture "Reacquire reference from reopened document using verified identity" :expect :no-finding)

@@ -114,6 +114,10 @@
              :warning)))
 
 (defun document-postconditions (target name token facts state)
+  (when (and (native-cad-p target) (equal name "REVERT")
+             (equal "reopened" (getf facts :revert-result)) (getf facts :drawing-references))
+    (setf (effect-state-facts state)
+          (list :drawing-references (getf facts :drawing-references) :reopened-document t)))
   (when (and (native-cad-p target) (equal name "WHOHAS")
              (equal "other" (getf facts :inquiry-owner))
              (equal "absent" (getf facts :write-lock)) (getf facts :inquiry-file))

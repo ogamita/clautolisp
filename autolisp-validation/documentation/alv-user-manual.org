@@ -1342,6 +1342,10 @@ ALV-CMD-264 checks native WHOHAS followed by QSAVE of :active-drawing or OPEN in
 
 ALV-CMD-265 checks native REVERT under --advanced. Specify :revert-result "reopened" for a completed revert or "cancelled" for cancellation. The active drawing must occur in both :modified-drawings and :save-required-drawings. Omit the result when confirmation is unknown.
 
+** Trace stale entity and object references across drawing revert
+
+ALV-CMD-266 checks native REVERT under --advanced. List live entity names or object bindings from the active drawing in :drawing-references ("ent" "obj"). After :revert-result "reopened", ALV tracks these bindings and aliases into entity reads, edits and ActiveX property or method access. Reacquire references from the reopened drawing.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
