@@ -60,6 +60,10 @@
                a b (/= (first a) (first b)) (/= (second a) (second b)))
       (second points))))
 
+(defun report-decomposed-solid (item issue)
+  (funcall issue "ALV-CMD-147" item
+           "BIMDECOMPOSE groups the plies in a block. Traverse the plies or retain the original solid" :warning))
+
 (defun check-bim-command (analysis name args facts state issue)
   (declare (ignorable analysis state))
   (cond
@@ -102,5 +106,18 @@
        (when end
          (funcall issue "ALV-CMD-146" end
                   "The requested segment is oblique to both UCS axes. Use unconstrained placement" :warning))))
+    ((and (equal name "BIMDECOMPOSE") (equal "success" (getf facts :decompose-result)))
+     (let ((changed nil))
+       (dolist (item (bim-selection (rest args)))
+         (when (selected-entity-p item facts :solid-entities)
+           (if (selected-entity-p item facts :single-solid-use)
+               (report-decomposed-solid item issue)
+               (push (name-of item) changed))))
+       (when changed
+         (setf (effect-state-facts state) (list :decomposed-solids changed)))))
+    ((and (equal name "MASSPROP") (getf facts :decomposed-solids))
+     (dolist (item (bim-selection (rest args)))
+       (when (selected-entity-p item facts :decomposed-solids)
+         (report-decomposed-solid item issue))))
     ;; End of BIM checks.
     ))

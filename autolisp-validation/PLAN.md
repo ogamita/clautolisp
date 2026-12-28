@@ -285,3 +285,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-144 Track BIM location removal until verified reattachment.
 - [x] ALV-CMD-145 Check bulk BIM property matching against edit permissions.
 - [x] ALV-CMD-146 Check oblique BIM beam and wall placement against axis constraints.
+- [x] ALV-CMD-147 Track BIM composition solids replaced by blocks of plies.

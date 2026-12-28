@@ -7476,14 +7476,14 @@
     (:id "ALV-CMD-146-NEG" :kind :negative :status :scenario :fixture "Choose verified unconstrained polyline or placement mode" :expect :no-finding)
     (:id "ALV-CMD-146-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-147" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-147" :revision 2 :category :cmd :volume :cad
    :title "Decomposed BIM composition consumed as original single solid"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Decomposed BIM composition consumed as original single solid" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMDECOMPOSE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMDECOMPOSE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-147-POS" :kind :positive :status :scenario :fixture "Successful BIMDECOMPOSE groups separate plies into block; downstream expects original solid representation" :expect :finding)
     (:id "ALV-CMD-147-NEG" :kind :negative :status :scenario :fixture "Traverse resulting block and plies or retain original solid when required" :expect :no-finding)

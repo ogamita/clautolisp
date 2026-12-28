@@ -182,6 +182,7 @@
                     :reattach-result ("original" "different" "cancelled")
                     :wall-snap ("axes" "free")
                     :placement-mode ("single" "poly" "entities")
+                    :decompose-result ("success" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
