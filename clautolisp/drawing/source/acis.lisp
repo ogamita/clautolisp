@@ -513,25 +513,43 @@ degree 1 when it is :SWEPT or :RULED, else 2. POLES: which ends of the spline ar
 (defun %middle-of-controls (controls)
   (mapcar (lambda (sum) (/ sum (length controls))) (reduce (lambda (a b) (mapcar #'+ a b)) controls)))
 
+;; A body read again has thousands of nodes, and each of its sides is asked for its places many times: hence the floats side by side
+;; and the search by halves.
 (defun acis-spline-function (degree knots controls weights)
   "A function of a parameter with the values POINT and DERIVATIVE of the spline of DEGREE, KNOTS as in %SPLINE-OF-TOKENS, CONTROLS and
 WEIGHTS or NIL; NIL when their numbers do not fit."
-  (let* ((controls (coerce controls 'simple-vector)) (weights (and weights (coerce weights 'simple-vector))) (count (length controls)) (last (length knots))
-         (knots (coerce (loop for (place count) in knots for i from 1 append (make-list (if (< 1 i last) count (1+ degree)) :initial-element place)) 'simple-vector)))
-    (when (= (length knots) (+ count degree 1))
+  (declare (type (integer 0 100) degree))
+  (let* ((count (length controls)) (last (length knots)) (all (loop for (nil count) in knots for i from 1 sum (if (< 1 i last) count (1+ degree))))
+         (steps (make-array all :element-type 'double-float)) (rows (make-array (* 4 count) :element-type 'double-float)))
+    (declare (type fixnum count last all))
+    (when (= all (+ count degree 1))
+      (loop with at of-type fixnum = 0
+            for (place times) in knots for i from 1
+            do (loop repeat (if (< 1 i last) times (1+ degree)) do (setf (aref steps at) (float place 1.0d0)) (incf at)))
+      (loop for control in controls for at of-type fixnum from 0 by 4 for more = weights then (rest more)
+            do (let ((weight (if weights (float (first more) 1.0d0) 1.0d0)))
+                 (loop for x in control for k of-type fixnum below 3 do (setf (aref rows (+ at k)) (* weight (float x 1.0d0))))
+                 (setf (aref rows (+ at 3)) weight)))
       (lambda (at)
-        (let* ((span (loop for i from degree below count when (or (= i (1- count)) (< at (svref knots (1+ i)))) return i)) (before nil)
-               (row (loop for i from (- span degree) to span
-                          collect (let ((weight (if weights (svref weights i) 1.0d0))) (append (mapcar (lambda (x) (* weight x)) (svref controls i)) (list weight))))))
-          (loop for r from 1 to degree
-                do (setf before row
-                         row (loop for (a b) on row while b for i from (+ (- span degree) r)
-                                   collect (let* ((low (svref knots i)) (high (svref knots (+ i (- degree r) 1))) (part (/ (- at low) (- high low))))
-                                             (mapcar (lambda (a b) (+ (* (- 1 part) a) (* part b))) a b)))))
-          (let* ((value (first row)) (size (- (svref knots (1+ span)) (svref knots span)))
-                 (slope (mapcar (lambda (a b) (* degree (/ (- b a) size))) (first before) (second before)))
-                 (weight (fourth value)) (point (mapcar (lambda (x) (/ x weight)) (subseq value 0 3))))
-            (values point (mapcar (lambda (dx x) (/ (- dx (* x (fourth slope))) weight)) (subseq slope 0 3) point))))))))
+        (let ((at (float at 1.0d0)) (row (make-array (* 4 (1+ degree)) :element-type 'double-float)) (slope (make-array 4 :element-type 'double-float :initial-element 0.0d0))
+              (low degree) (high (1- count)))
+          (declare (type double-float at) (type fixnum low high))
+          ;; the first span that ends after AT, or the last one
+          (loop while (< low high) do (let ((middle (floor (+ low high) 2))) (if (< at (aref steps (1+ middle))) (setf high middle) (setf low (1+ middle)))))
+          (let* ((span low) (first (- span degree)))
+            (declare (type fixnum span first))
+            (replace row rows :start2 (* 4 first) :end2 (* 4 (1+ span)))
+            (loop for r of-type fixnum from 1 to degree
+                  do (when (= r degree)
+                       (let ((size (- (aref steps (1+ span)) (aref steps span))))
+                         (dotimes (k 4) (setf (aref slope k) (* degree (/ (- (aref row (+ 4 k)) (aref row k)) size))))))
+                     (loop for j of-type fixnum from 0 to (- degree r) for i of-type fixnum from (+ first r)
+                           do (let* ((from (aref steps i)) (part (/ (- at from) (- (aref steps (+ i (- degree r) 1)) from))) (rest (- 1.0d0 part)))
+                                (declare (type double-float from part rest))
+                                (loop for k of-type fixnum from (* 4 j) repeat 4 do (setf (aref row k) (+ (* rest (aref row k)) (* part (aref row (+ k 4)))))))))
+            (let* ((weight (aref row 3)) (x (/ (aref row 0) weight)) (y (/ (aref row 1) weight)) (z (/ (aref row 2) weight)) (grown (aref slope 3)))
+              (values (list x y z)
+                      (list (/ (- (aref slope 0) (* x grown)) weight) (/ (- (aref slope 1) (* y grown)) weight) (/ (- (aref slope 2) (* z grown)) weight))))))))))
 
 (defun %place-on-spline (spline point)
   "The parameter where SPLINE is nearest to POINT."

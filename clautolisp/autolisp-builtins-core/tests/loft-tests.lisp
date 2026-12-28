@@ -297,3 +297,53 @@ counts once in the length, as AutoCAD has it for the sides of a polyline."
                                       (clautolisp.drawing::acis-typed-records (%last-body-lines (concatenate 'string *lofted-sheet-prelude* *smooth-loft-prelude* *three-rectangles*))))
                        when (equal "pcurve" (first record)) collect (first (last (seventh record))))))
     (is (equal '(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3) (sort numbers #'<)) "~A" numbers)))
+
+;;; --- THICKEN and SURFOFFSET ----------------------------------------------------------------------------------------------
+
+(defparameter *thick-loft-prelude*
+  "(defun leaf (z k) (sp (mapcar '(lambda (p) (list (* k (car p)) (* k (cadr p)) z)) '((0.0 0.0) (4.0 -2.0) (9.0 0.0) (10.0 5.0) (5.0 8.0) (0.0 5.0) (0.0 0.0))) nil))
+   (setq lines '(list (ln '(0.0 0.0 0.0) '(4.0 0.0 0.0)) (ln '(0.0 2.0 2.0) '(4.0 3.0 2.5)) (ln '(0.0 0.0 5.0) '(5.0 0.0 5.5)))
+         twisted '(list (ln '(0.0 0.0 0.0) '(6.0 0.0 0.0)) (ln '(0.0 0.0 5.0) '(5.0 3.0 5.0)))
+         hills '(list (small 1.0 0.0) (small 0.6 4.0) (small 1.0 9.0))
+         arcs '(list (ar 0.0 5.0 0.0 2.0) (ar 4.0 3.0 0.0 2.0) (ar 9.0 5.0 0.5 2.5))
+         angles '(list (pz '((0.0 0.0) (6.0 0.0) (6.0 5.0)) 0.0 0) (pz '((0.0 0.0) (5.0 1.0) (5.0 6.0)) 4.0 0) (pz '((0.0 0.0) (6.0 0.0) (6.0 5.0)) 9.0 0))
+         boxes '(list (pz '((0.0 0.0) (10.0 0.0) (10.0 6.0) (0.0 6.0)) 0.0 1) (pz '((2.0 1.0) (7.0 1.0) (7.0 4.0) (2.0 4.0)) 4.0 1) (pz '((1.0 0.0) (9.0 0.0) (9.0 6.0) (1.0 6.0)) 10.0 1))
+         leaves '(list (leaf 0.0 1.0) (leaf 6.0 0.5)))
+   (defun farther (name l by / s) (setq s (smooth \"_SU\" 1 (eval l))) (run (list name s \"\" by)) (entdel s))
+   (defun volume (e) (vla-get-volume (vlax-ename->vla-object e)))
+   (defun halves (plane p) (slice (entlast) plane p) (setq s (vl-remove-if-not 'is-form (all))) (list (itoa (length s)) (rtos (apply '+ (mapcar 'volume s)) 2 4) 1.0)) ")
+
+(defun %thick-lofts-give (&rest cases)
+  (apply #'%smooth-lofts-give '(:autocad-2022) (loop for (source expected) in cases collect (list (concatenate 'string *thick-loft-prelude* source) expected))))
+
+(test thick-lofts
+  "Volumes and areas of AutoCAD 2022 (thicken-of-lofts-autocad-2022-console.txt)."
+  (%thick-lofts-give
+   '("(farther \"_.THICKEN\" lines 0.4) (solids)" (("3DSOLID" 12.309d0 70.9611d0)))
+   '("(farther \"_.THICKEN\" lines -0.4) (solids)" (("3DSOLID" 13.7661d0 78.9279d0)))
+   '("(farther \"_.THICKEN\" twisted 0.4) (solids)" (("3DSOLID" 12.2567d0 70.369d0)))
+   '("(farther \"_.THICKEN\" hills 0.4) (solids)" (("3DSOLID" 47.9725d0 260.7858d0)))
+   '("(farther \"_.THICKEN\" arcs 0.4) (solids)" (("3DSOLID" 30.4492d0 168.4787d0)))
+   ;; with corners, that open or close
+   '("(farther \"_.THICKEN\" angles 0.4) (solids)" (("3DSOLID" 38.9349d0 211.077d0)))
+   '("(farther \"_.THICKEN\" angles -0.4) (solids)" (("3DSOLID" 37.4098d0 202.9588d0)))
+   '("(farther \"_.THICKEN\" boxes -0.4) (solids)" (("3DSOLID" 84.2534d0 443.7441d0)))
+   ;; closed on itself with a corner
+   '("(farther \"_.THICKEN\" leaves -0.4) (solids)" (("3DSOLID" 50.8448d0 269.7852d0)))))
+
+(test surfaces-at-a-distance-from-lofts
+  (%thick-lofts-give
+   '("(farther \"_.SURFOFFSET\" lines 0.4) (solids)" (("SURFACE" 28.9459d0 22.7034d0)))
+   '("(farther \"_.SURFOFFSET\" twisted 0.4) (solids)" (("SURFACE" 30.6287d0 22.7627d0)))
+   '("(farther \"_.SURFOFFSET\" hills -0.4) (solids)" (("SURFACE" 127.097d0 53.6851d0)))
+   '("(farther \"_.SURFOFFSET\" angles 0.4) (solids)" (("SURFACE" 99.1051d0 50.947d0)))
+   '("(farther \"_.SURFOFFSET\" boxes -0.4) (solids)" (("SURFACE" 197.9799d0 103.1924d0)))
+   ;; none where the corner of a closed one opens
+   '("(farther \"_.SURFOFFSET\" leaves 0.4) (solids)" ())))
+
+(test thick-lofts-cut-by-a-plane
+  "The two halves are as large as the whole is on AutoCAD."
+  (%thick-lofts-give
+   '("(farther \"_.THICKEN\" angles 0.4) (list (halves \"_XY\" '(50.0 50.0 3.3)))" (("2" 38.9349d0 1d0)))
+   '("(farther \"_.THICKEN\" boxes -0.4) (list (halves \"_XY\" '(50.0 50.0 3.3)))" (("2" 84.2534d0 1d0)))
+   '("(farther \"_.THICKEN\" leaves -0.4) (list (halves \"_XY\" '(50.0 50.0 3.3)))" (("2" 50.8448d0 1d0)))))

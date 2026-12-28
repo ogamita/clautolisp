@@ -138,15 +138,16 @@ CORNER a closed one does not go on smoothly where it begins."
                                    (every (lambda (a b) (plusp (%dot-product a b))) (ways face) (ways new)))))))
 
 (defun %bent-face-farther (face by &optional given)
-  "The surface BY before FACE, a :LOFTED or :RULED one, without loops; NIL when there is none. It ends where the functions GIVEN say."
-  (let* ((curve (sface-profile face)) (size (max 1d-6 (funcall '%reach-of (list face) '()))) (corner (and (%ring-profile-p face) (not (%smooth-end-p curve)))))
+  "The surface BY before FACE, a :LOFTED or :RULED one, without loops; NIL when there is none. It ends where the functions GIVEN say, and
+is then more exact, because it shares its ends with other surfaces."
+  (let* ((limit (if given 3d-8 1d-6)) (curve (sface-profile face)) (size (max 1d-6 (funcall '%reach-of (list face) '()))) (corner (and (%ring-profile-p face) (not (%smooth-end-p curve)))))
       ;; measured: a side that is closed with a corner has none where the corner opens
       (catch 'no-farther-face
         (when (and corner (%corner-that-opens-p face by)) (throw 'no-farther-face nil))
         (let* ((ends (if corner (%ends-at-own-corner face by) given)) (place (%farther-places face by ends)) (scale (%profile-scale face)) (knots (map 'list (lambda (at) (* scale at)) (scurve-places curve)))
                (heights (if (eq :lofted (sface-kind face)) (map 'list #'first (sface-over face)) (list 0.0d0 1.0d0)))
                (columns (max 1 (ceiling 8 (length knots)))) (rows (max 2 (ceiling 6 (length heights)))))
-          (loop for close = 0.01d0 then (/ close 4) repeat 5
+          (loop for close = 0.01d0 then (/ close 4) repeat 7
                 do (let* ((us (%parted knots columns))
                           ;; the sides bend in jumps where a section is: a rail close to it on both sides
                           (vs (sort (append (%parted heights rows) (loop for (before at after) on heights while after collect (- at (* close (- at before))) collect (+ at (* close (- after at))))) #'<))
@@ -155,10 +156,10 @@ CORNER a closed one does not go on smoothly where it begins."
                        (loop for (v next) on vs while next
                              do (loop for (u after) on us while after
                                       do (setf off-u (max off-u (off (/ (+ u after) 2) v)) off-v (max off-v (off u (/ (+ v next) 2)))))))
-                     (when (< (max off-u off-v) (* 1d-6 size))
+                     (when (< (max off-u off-v) (* limit size))
                        (return (and (%without-turning-back-p face new) new)))
-                     (when (<= (* 0.5d-6 size) off-u) (setf columns (* 2 columns)))
-                     (when (<= (* 0.5d-6 size) off-v) (setf rows (* 2 rows)))))))))
+                     (when (<= (* 1/2 limit size) off-u) (setf columns (* 2 columns)))
+                     (when (<= (* 1/2 limit size) off-v) (setf rows (* 2 rows)))))))))
 
 (defun %places-on-face (edge face)
   "((U V) ...) on FACE along EDGE at its ends and 7 places between, the angles going on from each other."
@@ -177,7 +178,10 @@ CORNER a closed one does not go on smoothly where it begins."
 (defun %bent-edge-farther (edge face new)
   "(values OTHER ONE): the edge on NEW, the surface at a distance from FACE, that EDGE of FACE goes over to, and two curves in step along the two, as
 (ONE OTHER)."
-  (let* ((places (%places-on-face edge face)) (first (first places)) (last (first (last places))) (ring (%ring-profile-p face)))
+  (let* ((places (%places-on-face edge face)) (ring (%ring-profile-p face))
+         ;; the angles from 0 on: at a corner where the face is closed the end is not the beginning
+         (shift (if ring (* -1 +turn+ (floor (+ 1d-6 (reduce #'min places :key #'first)) +turn+)) 0.0d0))
+         (places (if ring (loop for (u v) in places collect (list (+ u shift) v)) places)) (first (first places)) (last (first (last places))))
     (flet ((same (of) (loop for place in places always (< (abs (- (funcall of place) (funcall of first))) 1d-6)))
            (rail (face v us)
              (let ((scale (%profile-scale new)))
@@ -253,9 +257,10 @@ on OTHER there."
         (let ((at (%root-near #'off (+ u (/ (* by (- 1 cosine)) slope))))) (off at) (values at (point at) vb))))))
 
 (defun %rim-corner (one u other w v by)
-  "What there is at the end V, 0 or 1, of the corner of ONE and OTHER: (FIRST UPRIGHT PIECE RIM-U RIM-W END-V): FIRST is the face whose rim goes to END,
+  "What there is at the end V, 0 or 1, of the corner of ONE and OTHER: (FIRST UPRIGHT PIECE RIM-U RIM-W END-V TIP-U): FIRST is the face whose rim goes to END,
 the end of the edge where the surfaces meet, that of the other one ending at a TIP before it; NIL when both end there. UPRIGHT is the edge from the
-corner of the sheet to TIP, PIECE that from TIP to END, RIM-U the angle on ONE and RIM-W that on OTHER where their rims end, END-V the height of END on ONE."
+corner of the sheet to TIP, PIECE that from TIP to END, RIM-U the angle on ONE and RIM-W that on OTHER where their rims end, END-V the height of END on ONE, TIP-U the angle
+of TIP on FIRST."
   (multiple-value-bind (ua pa height) (%mitre-place one u other w v by)
     (declare (ignore pa))
     (let* ((there (if (< (abs height) (abs (- height 1))) 0.0d0 1.0d0)) (over (if (zerop there) (- height) (- height 1))))
@@ -283,10 +288,10 @@ corner of the sheet to TIP, PIECE that from TIP to END, RIM-U the angle on ONE a
                  (multiple-value-bind (ub pb height) (%mitre-place other w one u there by)
                    (declare (ignore pb))
                    (let* ((all (line one v other there by (list u w (/ by 12)))) (last (second (first (last all)))))
-                     (list other (edge all) (piece other there one u (second last) v (third last)) (first last) ub height))))
+                     (list other (edge all) (piece other there one u (second last) v (third last)) (first last) ub height (second last)))))
                 (t
                  (let* ((all (line other there one v by (list w u (/ by 12)))) (last (second (first (last all)))))
-                   (list one (edge all) (piece one v other w (second last) there (third last)) ua (first last) v)))))))))
+                   (list one (edge all) (piece one v other w (second last) there (third last)) ua (first last) v (second last))))))))))
 
 (defun %corners-of-bent-sheet (faces)
   "The SHEET-CORNERs of the bent FACES; NIL as second value when a side of them is cut or another one, so that the ends are not known."
@@ -369,24 +374,24 @@ corner of the sheet to TIP, PIECE that from TIP to END, RIM-U the angle on ONE a
                       (along-p (edge v) (every (lambda (place) (< (abs (- (second place) v)) 1d-6)) (%places-on-face edge face))))
                  (let ((loop-edges '()) (first nil))
                    (dolist (v '(0.0d0 1.0d0))
-                     (let ((edge (or (find-if (lambda (edge) (along-p edge v)) (first (sface-loops face))) (throw 'no-farther-face nil))) (reached '()) (uprights '()))
+                     (let ((edge (or (find-if (lambda (edge) (along-p edge v)) (first (sface-loops face))) (throw 'no-farther-face nil))) (reached '()) (tips '()) (uprights '()))
                        (dolist (u angles)
                          (multiple-value-bind (corner first-p) (%corner-of corners face u)
                            (if (null corner)
                                (let ((from (values (%face-point face u v))))
                                  (push u reached) (push (%line-redge from (%v+ from (%v* by (%normal-at face u v)))) uprights))
-                               (destructuring-bind (longer upright piece rim-u rim-w end-v) (%rim-at corner first-p v)
+                               (destructuring-bind (longer upright piece rim-u rim-w end-v &optional tip-u) (%rim-at corner first-p v)
                                  (declare (ignore end-v))
                                  (push (if first-p rim-u rim-w) reached)
                                  (push upright uprights)
-                                 (when piece (if (eq longer face) (push piece uprights) (push piece loop-edges)))))))
+                                 (when piece (if (eq longer face) (progn (push piece uprights) (push tip-u tips)) (push piece loop-edges)))))))
                        (destructuring-bind (to from) reached
                          (let ((a (angle v from)) (b (angle v to)))
                            (let ((rim (%straightened (%curve-on-face new (lambda (part) (list (+ (* (- 1 part) a) (* part b)) v)) 64))))
                              (if (zerop v)
                                  (let ((places (%places-on-face edge face))) (setf first (if (< (first (first places)) (first (first (last places)))) rim (%reversed-redge rim))))
                                  (push rim loop-edges))
-                             (push (%side-under-rim face edge v reached rim uprights by) sides))))))
+                             (push (%side-under-rim face edge v (append tips reached) rim uprights by) sides))))))
                    (dolist (u angles)
                      (let ((corner (%corner-of corners face u))
                            (edge (find-if (lambda (edge) (every (lambda (place) (< (abs (- (first place) u)) 1d-5)) (%places-on-face edge face))) (first (sface-loops face)))))

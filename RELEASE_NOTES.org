@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.275 / alfe 2.6.275 /
-read-autolisp 2.6.275). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.276 / alfe 2.6.276 /
+read-autolisp 2.6.276). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2048,6 +2048,14 @@ whose sides are splines, turned splines, tapered, ruled or lofted; they left suc
 one spline, line or arc. The outlines of a torus from a leaning view are splines too, no longer 96 short lines each. In 51 views
 that AutoCAD 2022 measured the lengths of the seen and of the hidden lines agree to 2 in 1000, but for one: a loft of rounded
 rectangles seen where its outline has sharp turns, which differs by 1 in 100.
+
+*2.6.276*: *THICKEN and SURFOFFSET take the bent surfaces of LOFT.* Under AutoCAD dialects THICKEN makes a solid of a surface of
+LOFT through two or more sections, and SURFOFFSET the surface at a distance from it, where a message said before that it is not
+done. Where such a surface has corners, the sides at the distance go on until they meet, or end where they cross. In 36 cases
+measured on AutoCAD 2022 areas and volumes agree to 2 in 10000; as there, SURFOFFSET makes nothing outside a closed outline with one
+corner. Near the corner of such an outline, and for a line that crosses a ruled side twice close together, clautolisp could take a
+wrong place on the side, which made volumes slightly wrong and let SLICE refuse such solids; this is corrected. Large solids with
+bent sides are read about three times faster.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

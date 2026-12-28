@@ -64,7 +64,10 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
     that the measurements do not tell.
   - V25 makes other solids of rounded rectangles (three of them reach below the first and above the last section: 0.281), which look like
     faults; here they are as on AutoCAD.
-  - =THICKEN= and =SURFOFFSET= of a bent side are not done.
+  - =THICKEN= and =SURFOFFSET= of a bent side are done in 2.6.276 (=cador/source/farther-faces.lisp=;
+    =probes/sunset/results/thicken-of-lofts-autocad-2022-console.txt=, 36 cases in AutoCAD's console). Refused with a message: a surface
+    with corners whose sides are cut otherwise than along their sections. AutoCAD counts the line at the corner of a closed outline twice in
+    the perimeter of the surface that SURFOFFSET makes; here it counts not at all.
 - SOLPROF and -FLATSHOT of solids whose sides are splines, turned curves, ruled or lofted are done in 2.6.275
   (=cador/source/solid-profiles.lisp=; =probes/sunset/probe-spline-profiles.lsp= on AutoCAD 2022 and BricsCAD V25, and 51 views in AutoCAD's
   console). AutoCAD cuts a closed ellipse or outline where the curve begins, which is not followed. V25 took the view from above for most

@@ -61,9 +61,27 @@
         (loop for key being the hash-keys of crossings do (when (gethash key beside) (keep (walk key) t))))
       chains)))
 
+(defun %chains-to-the-corner (chains)
+  "CHAINS, as %LEVEL-CHAINS gives them, on a face closed on itself with a corner where it ends: cut there, each with the angle of the side of
+the corner that it is on."
+  (flet ((there-p (place) (< (abs (- (mod (+ (first place) +half-turn+) +turn+) +half-turn+)) 1d-9))
+         (at-end (place beside) (list (if (< +half-turn+ (first beside)) +turn+ 0.0d0) (second place))))
+    (loop for chain in chains for (places closed) = chain for first = (position-if #'there-p places)
+          append (if (null first)
+                     (list chain)
+                     (let ((parts '()) (part '()))
+                       (dolist (place (if closed (append (nthcdr first places) (rest (subseq places 0 (1+ first)))) places))
+                         (push place part)
+                         (when (and (rest part) (there-p place)) (push (nreverse part) parts) (setf part (list place))))
+                       (when (rest part) (push (nreverse part) parts))
+                       (loop for part in parts for (one two) = part for (before other) = (last part 2)
+                             collect (list (append (list (if (there-p one) (at-end one two) one)) (butlast (rest part)) (list (if (there-p other) (at-end other before) other)))
+                                           (and closed (null (rest parts))))))))))
+
 (defun %lofted-in-plane (face plane)
   "The edges where the :LOFTED FACE meets the PLANE."
-  (let* ((height (%lofted-heights face plane)) (ring (%ring-profile-p face)) (gap (* 1/4 +curve-gap+)))
+  (let* ((height (%lofted-heights face plane)) (ring (%ring-profile-p face)) (gap (* 1/4 +curve-gap+))
+         (corner (and ring (not (%smooth-end-p (sface-profile face))))))
     (labels ((node (place toward)
                ;; (PLACE POINT WAY), WAY the unit vector along the curve, towards the place TOWARD
                (multiple-value-bind (level by-u by-v point along-u along-v) (apply height place)
@@ -97,11 +115,11 @@
                      (when (> depth 14) (error 'unknown-meeting))
                      (let ((middle (node (onto (+ u (/ (%nearer-turn (- x u)) 2)) (/ (+ v y) 2)) (list x y))))
                        (append (between one middle (1+ depth)) (between middle other (1+ depth))))))))
-      (loop for (places closed) in (%level-chains face height)
+      (loop for (places closed) in (if corner (%chains-to-the-corner (%level-chains face height)) (%level-chains face height))
             collect (let* ((nodes (loop for (place next) on places for before = nil then here for here = place
                                         collect (if next (node place next) (let ((last (node place before))) (list (first last) (second last) (%v* -1 (third last)))))))
                            (all (cons (first nodes) (loop for (one other) on nodes while other append (between one other 0)))) (gone 0.0d0))
-                      (when closed (setf all (append (butlast all) (list (first all)))))
+                      (when (and closed (not corner)) (setf all (append (butlast all) (list (first all)))))
                       (%curve-redge (%scurve-of-nodes (loop for one = nil then other for other in all
                                                             collect (list (if one (incf gone (size one other)) 0.0d0) (second other) (third other)))
                                                       :closed closed :carrier (list :meeting))))))))

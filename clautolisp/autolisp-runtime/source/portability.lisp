@@ -1656,6 +1656,7 @@ AutoCAD refuses open curves then, and BricsCAD makes the surface of LOFTNORMALS 
                ("probe-smooth-lofts.lsp" . "probes/sunset/probe-smooth-lofts.lsp")
                ("probe-smooth-lofts-2.lsp" . "probes/sunset/probe-smooth-lofts-2.lsp")
                ("probe-spline-profiles.lsp" . "probes/sunset/probe-spline-profiles.lsp")
+               ("thicken-of-lofts-autocad-2022-console.txt" . "probes/sunset/results/thicken-of-lofts-autocad-2022-console.txt")
                ("probe-solid-profiles.lsp" . "probes/sunset/probe-solid-profiles.lsp")
                ("probe-solids-along-paths-3.lsp" . "probes/sunset/probe-solids-along-paths-3.lsp")))
 
