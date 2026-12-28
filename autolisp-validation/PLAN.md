@@ -598,3 +598,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-457 Check planar face availability on imprint targets.
 - [x] ALV-CMD-458 Check imprint deletion decisions against retained source references.
 - [x] ALV-CMD-459 Compare view projection with the required geometry direction.
+- [x] ALV-CMD-460 Track static section regions into live section operations.

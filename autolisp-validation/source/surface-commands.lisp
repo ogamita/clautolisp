@@ -195,5 +195,11 @@
          (funcall issue "ALV-CMD-459" view
                   "The view direction differs from the required projection axis. Choose UCS or define the vector with Points"
                   :warning))))
+    ((and (equal name "LIVESECTION")
+          (or (eq (second values) :static-section)
+              (selected-entity-p (second args) facts :static-sections)))
+     (funcall issue "ALV-CMD-460" (second args)
+              "SECTION creates a static 2D region. Use SECTIONPLANE for live sectioning or regenerate the region"
+              :warning))
     ;; End of surface checks.
     ))

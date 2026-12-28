@@ -1033,6 +1033,8 @@ ALV-CMD-457 checks BricsCAD V25 IMPRINT under --advanced. Supply :planar-face-co
 ALV-CMD-458 checks BricsCAD V25 IMPRINT under --advanced. List required original source bindings in :retained-entities. ALV checks each source and its delete response, excluding the target. For Enter or a dynamic response use :imprint-deletions only for verified deletions. A known target with no planar face precludes the deletion prompt.
 .PP
 ALV-CMD-459 checks AutoCAD and BricsCAD PROJECTGEOMETRY under --advanced. Specify :projection-vectors ((vx vy vz) (dx dy dz)) as current view direction and required UCS Z or explicit direction in one coordinate system. ALV checks nonparallel axes at an explicit View prompt after geometry and target selection. UCS and Points are separate modes.
+.PP
+ALV-CMD-460 checks AutoCAD and BricsCAD SECTION and LIVESECTION under --advanced. Specify :section-result "region" when ENTLAST is verified to return the newly created static region or "absent" if no region was created. ALV tracks aliases and object conversions into LIVESECTION. Existing static bindings can be listed in :static-sections. Create a SECTIONPLANE for live cutting.
 .SH EXIT STATUS
 .TP
 .B 0

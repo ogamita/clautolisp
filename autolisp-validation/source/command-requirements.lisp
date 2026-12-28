@@ -397,6 +397,7 @@
                     :delobj (-3 -2 -1 0 1 2 3)
                     :blend-required ("smooth" "tangent")
                     :blend-continuity ("smooth" "tangent")
+                    :section-result ("region" "absent")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

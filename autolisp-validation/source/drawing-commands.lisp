@@ -463,6 +463,8 @@
         (check-mesh-conversion target args facts issue))
       (when (target-matches-p target :autocad)
         (check-mesh-command analysis name args values facts state issue))
+      (when (and (equal name "SECTION") (equal "region" (getf facts :section-result)))
+        (setf (effect-state-facts state) (list :last-static-section t)))
       (check-surface-command analysis target name args values facts issue)
       (check-geographic-command analysis target name args values facts state issue)
       (check-native-management analysis target driver args values facts state issue)

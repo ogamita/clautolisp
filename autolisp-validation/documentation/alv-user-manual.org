@@ -2121,6 +2121,10 @@ ALV-CMD-458 checks BricsCAD V25 IMPRINT under --advanced. List required original
 
 ALV-CMD-459 checks AutoCAD and BricsCAD PROJECTGEOMETRY under --advanced. Specify :projection-vectors ((vx vy vz) (dx dy dz)) as current view direction and required UCS Z or explicit direction in one coordinate system. ALV checks nonparallel axes at an explicit View prompt after geometry and target selection. UCS and Points are separate modes.
 
+** Track static section regions into live section operations
+
+ALV-CMD-460 checks AutoCAD and BricsCAD SECTION and LIVESECTION under --advanced. Specify :section-result "region" when ENTLAST is verified to return the newly created static region or "absent" if no region was created. ALV tracks aliases and object conversions into LIVESECTION. Existing static bindings can be listed in :static-sections. Create a SECTIONPLANE for live cutting.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
