@@ -697,4 +697,11 @@
                                 facts "autocad-2022")))))
   (check-command-requirement "ALV-CMD-045" "(command \"_.DIMJOGLINE\" dim \"\")"
                              '(:dimension-length "different" :dimension-use "drawing-distance") "autocad-2026" :advanced)
+  (let ((facts '(:solid-result "3d" :solid-display "filled" :fillmode 0))
+        (quad "(command \"_SOLID\" '(0 0) '(2 0) '(0 2) '(2 2) \"\")"))
+    (assert (drawing-hit "ALV-CMD-046" quad facts))
+    (assert (drawing-hit "ALV-CMD-038" quad facts))
+    (assert (not (drawing-hit "ALV-CMD-046" "(command \"_SOLID\" '(0 0) '(2 0) p \"\" \"\")" facts))))
+  (check-command-requirement "ALV-CMD-046" "(command \"_.SOLID\" '(0 0) '(1 0) '(0 1) \"\" \"\")"
+                             '(:solid-result "3d") "autocad-2022" :advanced)
   :done)

@@ -205,6 +205,8 @@ ALV-CMD-043 checks ANNORESET for native targets under --advanced with :command-f
 ALV-CMD-044 checks ANNOUPDATE for native targets under --advanced with :command-facts (:annotation-style "non-annotative" :alternate-scales "present" :scale-intent "preserve"). ANNOUPDATE removes alternate representations when the new style is non-annotative. Keep an annotative style to preserve them.
 .PP
 ALV-CMD-045 checks DIMJOGLINE for autocad targets under --advanced with :command-facts (:dimension-length "different" :dimension-use "drawing-distance"). A jogged dimension gives the actual size. Measure the drawing geometry directly for drawing distance.
+.PP
+ALV-CMD-046 checks SOLID for native targets under --advanced with :command-facts (:solid-result "3d"). SOLID creates a planar filled polygon. Use a 3D solid construction for a consumer requiring 3DSOLID.
 .SH EXIT STATUS
 .TP
 .B 0

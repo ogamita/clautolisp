@@ -34,14 +34,6 @@
         ((and (equal name "PLACEVIEW") (eq target :bricscad-v25)) '("paper"))
         ((and (equal name "DMTHREAD") (eq target :bricscad-v25)) '("model" "viewport"))))
 
-(defun solid-trace-p (points)
-  ;; Enter after three vertices repeats the third. The final Enter
-  ;; terminates the strip in both the triangular and quadrilateral cases.
-  (and (= 5 (length points))
-       (every #'protocol-point-p (subseq points 0 3))
-       (or (protocol-point-p (fourth points)) (equal "" (string-literal (fourth points))))
-       (equal "" (string-literal (fifth points)))))
-
 (defun check-drawing-command (analysis state args issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))

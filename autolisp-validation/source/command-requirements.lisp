@@ -52,6 +52,9 @@
      ((:dimension-length "different" "equal")
       (:dimension-use "drawing-distance" "actual-size"))
      "A jogged dimension gives the actual size. Measure the drawing geometry directly for drawing distance" :warning)
+    ("ALV-CMD-046" :advanced :native ("SOLID") :solid-strip
+     ((:solid-result "3d" "planar"))
+     "SOLID creates a planar filled polygon. Use a 3D solid construction for a consumer requiring 3DSOLID" :warning)
     ;; End of command requirements.
     ))
 
@@ -90,11 +93,20 @@
     (:bricscad (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27)))
     (otherwise (eq target family))))
 
+(defun solid-trace-p (points)
+  ;; Enter after three vertices repeats the third. The final Enter
+  ;; terminates the strip in both the triangular and quadrilateral cases.
+  (and (= 5 (length points))
+       (every #'protocol-point-p (subseq points 0 3))
+       (or (protocol-point-p (fourth points)) (equal "" (string-literal (fourth points))))
+       (equal "" (string-literal (fifth points)))))
+
 (defun required-inputs-p (inputs args)
   (case inputs
     (:front-text (member (string-literal (first args)) '("_Text" "_All") :test #'equalp))
     (:add-jog (and (= 2 (length args)) (required-inputs-p :selection args)
                    (or (equal "" (string-literal (second args))) (protocol-point-p (second args)))))
+    (:solid-strip (solid-trace-p args))
     (:command t)
     (:operand (and args (not (named-p (first args) "NIL"))
                    (not (equal "" (string-literal (first args))))))

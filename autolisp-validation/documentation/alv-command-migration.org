@@ -385,6 +385,10 @@ ALV-CMD-044 checks ANNOUPDATE for native targets under --advanced with :command-
 
 ALV-CMD-045 checks DIMJOGLINE for autocad targets under --advanced with :command-facts (:dimension-length "different" :dimension-use "drawing-distance"). A jogged dimension gives the actual size. Measure the drawing geometry directly for drawing distance.
 
+** Check planar SOLID result requirements
+
+ALV-CMD-046 checks SOLID for native targets under --advanced with :command-facts (:solid-result "3d"). SOLID creates a planar filled polygon. Use a 3D solid construction for a consumer requiring 3DSOLID.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
