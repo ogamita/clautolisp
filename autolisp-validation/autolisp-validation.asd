@@ -11,6 +11,7 @@
                (:file "source/code-values")
                (:file "source/calls")
                (:file "source/summaries")
+               (:file "source/abstract")
                (:file "source/input")
                (:file "source/reader")
                (:file "source/project")
@@ -25,8 +26,9 @@
 
 (asdf:defsystem "autolisp-validation/tests"
   :depends-on ("autolisp-validation")
-  :components ((:file "tests/phase1-tests") (:file "tests/vendor-tests") (:file "tests/phase2-tests"))
+  :components ((:file "tests/phase1-tests") (:file "tests/vendor-tests") (:file "tests/phase2-tests") (:file "tests/phase3-tests"))
   :perform (asdf:test-op (op system)
              (declare (ignore op system))
              (uiop:symbol-call :clautolisp.alv.tests :run-tests)
-             (uiop:symbol-call :clautolisp.alv :phase-two-tests)))
+             (uiop:symbol-call :clautolisp.alv :phase-two-tests)
+             (uiop:symbol-call :clautolisp.alv :phase-three-tests)))

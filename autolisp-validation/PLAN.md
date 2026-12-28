@@ -91,7 +91,7 @@ See [phase 2 vendor evidence and replay limits](documentation/alv-vendor-evidenc
 
 ## Phase 3 — advanced and integration
 
-- [ ] Abstract interpretation (types, ranges, nilability), effects, resource lifecycles, CAD command sequences, sysvar restoration and callback restrictions.
+- [x] Abstract interpretation (types, ranges, nilability), effects, resource lifecycles, CAD command sequences, sysvar restoration and callback restrictions.
 - [ ] Architecture rules, complexity, cost and duplication metrics; optional dependency inference report for ALPM.
 - [ ] Safe declarative rule language, trusted plugin API if needed, performance budgets and incremental cache.
 - [ ] Benchmark full projects and measure false positives/negatives per rule.

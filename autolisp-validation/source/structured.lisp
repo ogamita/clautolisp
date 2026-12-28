@@ -25,10 +25,10 @@
                         (or (uiop:string-prefix-p "ALV-BIND-" id)
                             (uiop:string-prefix-p "ALV-CALL-" id)))
                    (member id (analysis-disabled analysis) :test #'equal)))
-             *phase-rules*))
+             (append *phase-rules* (when (analysis-advanced analysis) *advanced-rules*))))
 
 (defun report-data (analysis profile)
-  (list :schema 1 :scope "phase-2" :registry (registry-revision) :profile profile
+  (list :schema 1 :scope (if (analysis-advanced analysis) "phase-3" "phase-2") :registry (registry-revision) :profile profile
         :target (string-downcase (clautolisp.autolisp-reader:autolisp-dialect-name
                                   (analysis-dialect analysis)))
         :sources (analysis-units analysis) :audit (analysis-audit analysis)
@@ -129,8 +129,8 @@
     (let ((counts (format nil "tests=\"~D\" failures=\"~D\" errors=\"~D\" skipped=\"~D\""
                           (length ids) failures errors skips)))
       (format stream "<?xml version=\"1.0\" encoding=\"UTF-8\"?>~%<testsuites ~A>~%  <testsuite name=\"alv\" ~A>~%" counts counts)
-      (format stream "    <properties><property name=\"scope\" value=\"phase-2\"/><property name=\"registry\" value=\"~A\"/><property name=\"profile\" value=\"~A\"/></properties>~%"
-              (registry-revision) (xml-text profile))
+      (format stream "    <properties><property name=\"scope\" value=\"~A\"/><property name=\"registry\" value=\"~A\"/><property name=\"profile\" value=\"~A\"/></properties>~%"
+              (if (analysis-advanced analysis) "phase-3" "phase-2") (registry-revision) (xml-text profile))
       (write-string body stream)
       (format stream "  </testsuite>~%</testsuites>~%"))))
 

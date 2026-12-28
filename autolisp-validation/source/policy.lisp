@@ -120,7 +120,7 @@
         (destructuring-bind (id &rest fields) entry
           (validate-fields fields '(:level))
           (unless (rule-revision id) (error "Unknown rule ~A" id))
-          (unless (member id *phase-rules* :test #'equal) (error "Unavailable rule ~A" id))
+          (unless (member id (append *phase-rules* *advanced-rules*) :test #'equal) (error "Unavailable rule ~A" id))
           (when (member id seen :test #'equal) (error "Duplicate rule ~A" id))
           (push id seen)
           (unless (member (getf fields :level) '(:off :info :warning :error))

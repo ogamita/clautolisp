@@ -5,6 +5,10 @@
 Revision 0.5. Draft CLI policy; rule registry schema, proposed defaults and IDs are
 now defined in [[file:alv-registry-specification.org][registry specification]].
 
+* Check values and CAD effects
+
+Use --advanced with correctness for bounded path analysis. It checks numeric and string operands, definite NIL and zero divisors, OPEN and CLOSE, temporary CMDECHO changes, literal COMMAND-S LINE termination, default *error* and directly registered command reactor callbacks. It assumes unmodified builtins. Other commands, indirect effects and unresolved paths can require additional coverage. Resource and restoration checks are advisory.
+
 * Registry and rule contract
 
 A registry entry exposes ID (stable, namespaced, never reused),

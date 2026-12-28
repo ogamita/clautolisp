@@ -1,12 +1,12 @@
 (in-package #:clautolisp.alv)
 
 (defun usage (stream)
-  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--format unix|json|sexp|junit|sarif] [--output FILE] [--junit FILE] [--config FILE] [--exceptions FILE] [--global NAME] [--require-declarations] [--] FILE ...~%~
+  (format stream "Usage: alv [--advanced] [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--format unix|json|sexp|junit|sarif] [--output FILE] [--junit FILE] [--config FILE] [--exceptions FILE] [--global NAME] [--require-declarations] [--] FILE ...~%~
                   Phase 2: 0 clean, 1 errors, 2 operational failure or incomplete required coverage.~%"))
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
-      (let ((dialect nil) (profile nil) (policy nil) (encoding nil)
+      (let ((advanced nil) (dialect nil) (profile nil) (policy nil) (encoding nil)
             (format "unix") (output nil) (junit nil) (config nil) (exceptions nil)
             (globals nil) (require-declarations nil) (paths nil) (options-p t))
         (loop while arguments
@@ -15,6 +15,7 @@
                    ((and options-p (member argument '("-h" "--help") :test #'string=))
                     (usage *standard-output*) (return-from main 0))
                    ((and options-p (string= argument "--")) (setf options-p nil))
+                   ((and options-p (string= argument "--advanced")) (setf advanced t))
                    ((and options-p (string= argument "--require-declarations"))
                     (setf require-declarations t))
                    ((and options-p (string= argument "--exceptions"))
@@ -63,8 +64,10 @@
         (unless (or (null encoding) (member (canonical-encoding encoding) '(:utf-16le :utf-16be :cp1252))
                     (clautolisp.autolisp-reader:external-format-available-p encoding))
           (error "Unsupported encoding: ~A" encoding))
+        (when (and advanced (not (equal profile "correctness")))
+          (error "--advanced requires correctness"))
         (setf paths (nreverse paths))
-        (let ((analysis (analyze-files paths :dialect dialect
+        (let ((analysis (analyze-files paths :dialect dialect :advanced advanced
                                        :globals globals :require-declarations require-declarations
                                        :check-calls (not (string= profile "syntax-preview"))
                                        :external-format encoding)))
@@ -82,7 +85,7 @@
               (if (= 2 (exit-status analysis))
                   (format *error-output* "alv: error: required correctness coverage incomplete: ~{~A~^, ~}~%"
                           (mapcar #'printable (coverage-reasons analysis)))
-                  (format *error-output* "alv: phase 2 correctness, ~D selected rules~%"
+                  (format *error-output* "alv: phase ~D correctness, ~D selected rules~%" (if advanced 3 2)
                           (length (selected-rules analysis profile))))
               (format *error-output* "alv: note: ~A only; full correctness not evaluated~%" profile))
           (exit-status analysis :profile profile)))

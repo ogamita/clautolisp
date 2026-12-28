@@ -73,6 +73,8 @@ Use --format sarif for SARIF 2.1.0. Project analysis checks cycles, missing sour
 Repeat --exceptions FILE for schema 1 alv-exceptions data. Use a project-relative file plus function, fingerprint or one-based line and column. Expiration uses inclusive UTC dates. Inline grants require :inline-rules ("ALV-CALL-002") or another explicitly eligible ID in the policy. Only arity, optional declaration and dialect warnings are eligible. Use alv-disable-next, alv-disable-line or nested alv-push, alv-exception and alv-pop with a double hyphen and reason on each grant. JSON audit entries count matches including zero. Invalid scopes and unauthorized directives fail the run.
 .PP
 The regression suite compares eight BricsCAD V26 batch observations with abstract outcomes and checks FOREACH against archived AutoCAD 2022 and BricsCAD results. BricsCAD V26 selects measured list operations and reports ALV-CALL-003 for a known NIL local masking a source function. Other target contracts remain conservative. See tests/vendor-probe.lsp and documentation/alv-vendor-evidence.org for replay instructions.
+.PP
+Use --advanced with correctness for bounded path analysis. It checks numeric and string operands, definite NIL and zero divisors, OPEN and CLOSE, temporary CMDECHO changes, literal COMMAND-S LINE termination, default *error* and directly registered command reactor callbacks. It assumes unmodified builtins. Other commands, indirect effects and unresolved paths can require additional coverage. Resource and restoration checks are advisory.
 .SH ENVIRONMENT
 The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
 then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.
