@@ -1013,6 +1013,10 @@ ALV-CMD-201 checks BricsCAD V25 SMCONVERT under --advanced. List required featur
 
 ALV-CMD-202 checks BricsCAD V25 SMDELETE under --advanced. Supply :flange-neighbors (("plate" ("bend1") ("side"))) as flange bindings with adjacent bend IDs removed and neighboring flange IDs extended by deletion. Compare both sets with :protected-features ("bend1") requiring preservation.
 
+** Track dissolved sheet metal features across later edits
+
+ALV-CMD-203 checks BricsCAD V25 SMDISSOLVE under --advanced. Map face and feature bindings to exact feature IDs in :sheet-features (("face" "F1") ("old" "F1")). With :dissolve-result "success", selected faces or the entire drawing lose those feature identities. Subsequent sheet metal edits using those features are invalid. Ordinary solid edits remain possible.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

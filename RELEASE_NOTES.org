@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Track dissolved sheet metal features across later edits. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check flange deletion against protected adjacent geometry. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check recognized sheet metal features against solid requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

@@ -341,3 +341,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-200 Check model wide bend conversion against permitted edges.
 - [x] ALV-CMD-201 Check recognized sheet metal features against solid requirements.
 - [x] ALV-CMD-202 Check flange deletion against protected adjacent geometry.
+- [x] ALV-CMD-203 Track dissolved sheet metal features across later edits.

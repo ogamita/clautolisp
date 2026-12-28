@@ -38,8 +38,24 @@
 (defun sheet-entire-model-p (analysis name token)
   (reference-choice analysis name token '(("ENTIRE MODEL" "_E" "_ENTIRE" "_ENTIRE MODEL"))))
 
+(defun selected-sheet-features (items facts)
+  (loop for item in items
+        for row = (and (name-of item) (edge-input-p item)
+                       (assoc (name-of item) (getf facts :sheet-features) :test #'string-equal))
+        when row collect (second row)))
+
+(defun check-removed-sheet-features (name inputs facts issue)
+  (when (member name '("SMDELETE" "SMEXPLODE" "SMFLANGEBEND" "SMFLIP" "SMREPLACE") :test #'equal)
+    (dolist (item (or (bim-selection inputs) (list (first inputs))))
+      (let ((id (first (selected-sheet-features (list item) facts))))
+        (when (and id (member id (getf facts :dissolved-features) :test #'equal))
+          (funcall issue "ALV-CMD-203" item
+                   "SMDISSOLVE removed the sheet metal feature. Recognize and verify a new feature before using it"
+                   :warning))))))
+
 (defun check-sheet-metal-command (analysis name args values facts state issue)
   (declare (ignorable analysis values state))
+  (check-removed-sheet-features name (rest args) facts issue)
   (cond
     ((equal name "SMASSEMBLYEXPORT")
      (check-export-folder analysis args values facts issue)
@@ -100,5 +116,15 @@
                     (format nil "Deleting the flange would ~A protected feature ~A. Preserve the adjacent geometry"
                             (if removed "remove" "extend") (first (or removed extended)))
                     :warning)))))
+    ((and (equal name "SMDISSOLVE") (equal "success" (getf facts :dissolve-result)))
+     (let* ((mode (reference-choice analysis name (second args)
+                                    '(("SELECT FACES ON MODEL" "_SELECT FACES ON MODEL")
+                                      ("REMOVE FROM THE ENTIRE DRAWING" "_REMOVE FROM THE ENTIRE DRAWING"))))
+            (rows (getf facts :sheet-features))
+            (ids (if (equal mode "REMOVE FROM THE ENTIRE DRAWING")
+                     (mapcar #'second rows)
+                     (selected-sheet-features (named-selection (if mode (cddr args) (rest args))) facts))))
+       (when ids
+         (setf (effect-state-facts state) (list :sheet-features rows :dissolved-features ids)))))
     ;; End of sheet metal checks.
     ))
