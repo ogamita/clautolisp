@@ -566,10 +566,12 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
             (:image (funcall '%plot-image sheet entity color width))
             (:point (lines (list (list (%3d (%group data 10)) (%3d (%group data 10))))))
             (:polyline (cond ((logtest (+ 16 64) (%group data 70 0)) (parts (%mesh-faces host entity)))
-                             ((logtest 8 (%group data 70 0)) (lines (%joined-segments (%entity-outline host entity))))
+                             ((logtest 8 (%group data 70 0)) (lines (%joined-segments (funcall '%lines-in-space host entity))))
                              (t (%plot-polyline sheet entity color width (dashes)))))
             (:lwpolyline (%plot-polyline sheet entity color width (dashes)))
-            ((:line :ray :xline :circle :arc :ellipse :spline :helix) (lines (%joined-segments (%entity-outline host entity))))))))))
+            ;; in space: a viewport can show them from a side
+            ((:line :ray :xline :circle :arc :ellipse :spline :helix)
+             (lines (%joined-segments (funcall '%lines-in-space host entity))))))))))
 
 ;;; --- The viewports of a sheet ---------------------------------------------------------------------------------------------------
 

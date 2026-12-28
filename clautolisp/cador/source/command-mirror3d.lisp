@@ -26,7 +26,7 @@
                    (:xy (through (%command-direction '(0.0d0 0.0d0 1.0d0))))
                    (:yz (through (%command-direction '(1.0d0 0.0d0 0.0d0))))
                    (:zx (through (%command-direction '(0.0d0 1.0d0 0.0d0))))
-                   (:view (through (%command-direction (%3d (host-getvar host "VIEWDIR")))))
+                   (:view (through (%3d (host-getvar host "VIEWDIR"))))
                    (:zaxis (let* ((at (point)) (toward (and at (point)))) (and toward (list at (%v- toward at)))))
                    (:last (or (doc-session-mirror-plane session)
                               (progn (%command-notice host "MIRROR3D: there is no last plane yet") nil)))

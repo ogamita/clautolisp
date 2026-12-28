@@ -62,7 +62,9 @@ world. ONLY: of this solid alone. AS is that of %PAIR-FINDS-P."
                        (setf least distance best (list entity faces)))))))
              (when best (values (first best) (second best) point)))))))
 
-(defun %view-way (host) (%vunit (%command-direction (%3d (host-getvar host "VIEWDIR")))))
+(defun %view-way (host)
+  "The direction of the view, in the world."
+  (%vunit (%3d (host-getvar host "VIEWDIR"))))
 
 (defun %distance-of-faces (faces point)
   "How far POINT is from the nearest side or edge."

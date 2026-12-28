@@ -430,8 +430,24 @@ else from %ENTITY-BOUNDING-BOX; NIL when it has no geometry."
                    (list (%ss-num (first (first box))) (%ss-num (second (first box)))
                          (%ss-num (first (second box))) (%ss-num (second (second box))))))))))
 
+(defun %ss-by-outline-p (entity)
+  "Whether ENTITY is a flat curve in a plane that is not the one of the drawing, or a polyline with arcs."
+  (and (member (entity-handle-kind entity) '(:circle :arc :lwpolyline))
+       (or (let ((normal (%entity-group-value entity 210)))
+             (and (consp normal) (not (and (zerop (first normal)) (zerop (second normal)) (plusp (third normal))))))
+           (and (eq :lwpolyline (entity-handle-kind entity))
+                (loop for pair in (entity-handle-data entity)
+                      thereis (and (consp pair) (group-code-equal-p (car pair) 42) (realp (cdr pair)) (not (zerop (cdr pair)))))))))
+
+(defun %ss-outline-test (function host entity rect)
+  "FUNCTION, of the outline of ENTITY seen from above, and RECT."
+  (destructuring-bind (x0 y0 x1 y1) rect
+    (funcall function (funcall '%entity-outline host entity) (list x0 y0) (list x1 y1))))
+
 (defun %ss-entity-inside-rect-p (host entity rect)
   "Window selection: ENTITY lies entirely inside RECT."
+  (when (%ss-by-outline-p entity)
+    (return-from %ss-entity-inside-rect-p (%ss-outline-test '%outline-in-window-p host entity rect)))
   (let ((box (%ss-entity-box host entity)))
     (and box
          (destructuring-bind (x0 y0 x1 y1) rect
@@ -440,6 +456,8 @@ else from %ENTITY-BOUNDING-BOX; NIL when it has no geometry."
 
 (defun %ss-entity-meets-rect-p (host entity rect)
   "Crossing selection: ENTITY has a point inside RECT or crosses its boundary."
+  (when (%ss-by-outline-p entity)
+    (return-from %ss-entity-meets-rect-p (%ss-outline-test '%outline-crosses-window-p host entity rect)))
   (if (eq (entity-handle-kind entity) :circle)
       (let ((c (%entity-group-value entity 10)) (r (%entity-group-value entity 40)))
         (and c (realp r)
@@ -479,7 +497,13 @@ the two POINTS (METHOD \"W\"), or meeting it, that FILTER takes, the newest firs
 or NIL when there are none."
   (let ((matches '())
         (rect (%ss-rect (first points) (second points)))
-        (predicate (if (equal method "W") #'%ss-entity-inside-rect-p #'%ss-entity-meets-rect-p)))
+        (predicate (if (equal method "W") #'%ss-entity-inside-rect-p #'%ss-entity-meets-rect-p))
+        (place (funcall '%screen-place host)))
+    (when place
+      (let ((from (funcall place (first points))) (to (funcall place (second points))))
+        (setf predicate (lambda (host entity rect)
+                          (declare (ignore rect))
+                          (funcall '%in-window-on-screen-p host entity from to place (not (equal method "W")))))))
     (dolist (handle (reverse (cador-creation-order host)))
       (let ((entity (gethash handle (cador-entities host))))
         (when (and entity (not (entity-handle-deleted-p entity))
@@ -509,6 +533,17 @@ or NIL when there are none."
             do (setf in (not in)))
     in))
 
+(defun %ss-segment-in-polygon-p (segment polygon)
+  "Whether the segment is in the closed chain POLYGON, or on it, all along."
+  (destructuring-bind (a b) segment
+    (flet ((in-p (point)
+             (or (%ss-in-polygon-p point polygon)
+                 (loop for (p q) in polygon thereis (< (funcall '%point-segment-distance point p q) 1d-9))))
+           (side (p q r) (- (* (- (first q) (first p)) (- (second r) (second p))) (* (- (second q) (second p)) (- (first r) (first p))))))
+      (and (in-p a) (in-p b) (in-p (list (/ (+ (first a) (first b)) 2) (/ (+ (second a) (second b)) 2)))
+           (loop for (p q) in polygon
+                 never (and (< (* (side p q a) (side p q b)) -1d-12) (< (* (side a b p) (side a b q)) -1d-12)))))))
+
 (defun %ss-way-along (fence outline)
   "How far along the segments FENCE is the first one that meets OUTLINE, and where on it."
   (loop for (a b) in fence
@@ -525,8 +560,19 @@ or NIL when there are none."
                                             den))))
         when ways return (+ index (reduce #'min ways))))
 
+(defun %ss-places (host points)
+  "The POINTS of the world as the screen has them."
+  (mapcar (or (funcall '%screen-place host) #'%ss-xy) points))
+
+(defun %ss-outline (host entity &optional letters)
+  "The segments that the screen has of ENTITY; with LETTERS, those of its parts and not of the box around them."
+  (let ((place (funcall '%screen-place host)))
+    (cond (place (funcall '%segments-on-screen host entity place :letters letters))
+          (letters (funcall '%shown-segments host entity))
+          (t (funcall '%entity-outline host entity)))))
+
 (defun %ss-chain-members (host entities points method)
-  "Those of ENTITIES that METHOD -- \"WP\", \"CP\" or \"F\" -- takes with the POINTS."
+  "Those of ENTITIES that METHOD -- \"WP\", \"CP\" or \"F\" -- takes with the POINTS, those of the screen."
   (let ((chain (loop for (a b) on (if (equal method "F") points (append points (list (first points))))
                      while b collect (list a b))))
     (flet ((meets-p (outline)
@@ -537,11 +583,13 @@ or NIL when there are none."
              (funcall (if every #'every #'some)
                       (lambda (segment) (%ss-in-polygon-p (first segment) chain)) outline)))
       (remove-if-not (lambda (entity)
-                       (let ((outline (if (and (not (equal method "WP"))
-                                               (member (entity-handle-kind entity) (symbol-value '*kinds-in-parts*)))
-                                          (funcall '%shown-segments host entity)
-                                          (funcall '%entity-outline host entity))))
+                       (let ((outline (%ss-outline host entity (and (not (equal method "WP"))
+                                                                    (member (entity-handle-kind entity)
+                                                                            (symbol-value '*kinds-in-parts*))))))
                          (cond ((null outline) nil)
+                               ;; a bow that touches the polygon from within is in it, a line that ends there is not
+                               ((and (equal method "WP") (member (entity-handle-kind entity) '(:circle :arc :ellipse)))
+                                (every (lambda (segment) (%ss-segment-in-polygon-p segment chain)) outline))
                                ((equal method "WP") (and (inside-p outline t)
                                                          (not (meets-p outline))))
                                ((equal method "F") (meets-p outline))
@@ -554,6 +602,7 @@ or NIL when there are none."
                                     (or (null filter) (entity-matches-filter-p entity filter)))
                                   (funcall '%selectable-entities host)))
          (given (first points))
+         (places (%ss-places host points))
          (points (mapcar #'%ss-xy points))
          (members
            (if (null method)
@@ -562,12 +611,12 @@ or NIL when there are none."
                                             (symbol-value '*pick-tolerance*)))
                                       entities)))
                  (and picked (list picked)))
-               (%ss-chain-members host entities points method))))
+               (%ss-chain-members host entities places method))))
     (when (and (equal method "F") (rest members))
-      (let* ((chain (loop for (a b) on points while b collect (list a b)))
+      (let* ((chain (loop for (a b) on places while b collect (list a b)))
              (along (stable-sort (reverse members) #'<
                                  :key (lambda (entity)
-                                        (%ss-way-along chain (funcall '%entity-outline host entity))))))
+                                        (%ss-way-along chain (%ss-outline host entity))))))
         (unless (equal along members)
           (clautolisp.autolisp-runtime:report-vendor-divergence
            "result-order" "SSGET" "a fence" "along the fence" "the newest first")
