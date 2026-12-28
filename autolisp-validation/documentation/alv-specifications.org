@@ -1556,6 +1556,10 @@ ALV-CMD-324 checks BricsCAD V25 TINASSIGNIMAGE under --advanced. List surface va
 
 ALV-CMD-325 checks BricsCAD V25 TINEXTRACT under --advanced. No command-line option sequence is documented for the dialog. Supply verified major or minor contour output IDs in :extracted-contours and IDs requiring an editable triangulation in :editable-tins. Use distinct IDs for the retained source and recreated surfaces.
 
+** Check TIN merge overlap elevations against protected base heights
+
+ALV-CMD-326 checks BricsCAD V25 TINMERGE under --advanced. Identify the base variable via :merge-base and supply :merge-overlap rows (location-ID base-height overlay-height) for the selected surfaces in their actual order. Use signed integers in common units and :fixed-heights for protected location IDs. The overlay height is the final value at each covered location.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

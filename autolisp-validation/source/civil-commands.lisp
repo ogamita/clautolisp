@@ -38,6 +38,12 @@
   (loop for (id old new) in rows
         when (and (/= old new) (member id protected :test #'equal)) return id))
 
+(defun tin-selection (args)
+  ;; First pick is the reference surface, followed by a terminated selection.
+  (let ((end (position "" args :start (min 2 (length args)) :key #'string-literal :test #'equal)))
+    (when (and end (edge-input-p (second args)))
+      (values (named-selection (subseq args 2 (1+ end))) (nth (1+ end) args)))))
+
 (defun check-civil-command (analysis name args values facts issue)
   (when (member name '("CORRIDOR" "CORRIDOREDIT") :test #'equal)
     (check-region-stations facts (first args) issue))
@@ -294,5 +300,14 @@
          (funcall issue "ALV-CMD-325" (first args)
                   (format nil "Contours ~{~A~^, ~} lack editable TIN topology and source links. Keep the original surface" used)
                   :warning))))
+    ((equal name "TINMERGE")
+     (let ((picks (tin-selection args)))
+       (when (and picks (selected-entity-p (second args) facts :merge-base)
+                  (not (find (name-of (second args)) picks :key #'name-of :test #'string-equal)))
+         (let ((changed (first-height-change (getf facts :merge-overlap) (getf facts :fixed-heights))))
+           (when changed
+             (funcall issue "ALV-CMD-326" (second args)
+                      (format nil "Merged coverage replaces the protected base height at ~A. Check the base and overlay boundaries" changed)
+                      :warning))))))
     ;; End of Civil checks.
     ))
