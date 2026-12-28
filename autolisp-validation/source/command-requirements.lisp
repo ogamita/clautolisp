@@ -34,6 +34,7 @@
   (let ((domains (copy-list
                   '(:fillmode (0 1) :blockeditlock (0 1) :copymode (0 1)
                     :solid-display ("filled" "geometry")
+                    :textfit ("single-line" "multiline")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt")

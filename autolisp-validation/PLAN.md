@@ -177,3 +177,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-036 Check obsolete automatic regeneration toggles.
 - [x] ALV-CMD-037 Check viewport regeneration scope.
 - [x] ALV-CMD-038 Check SOLID presentation with FILLMODE off.
+- [x] ALV-CMD-039 Check TEXTFIT selections against entity bindings.

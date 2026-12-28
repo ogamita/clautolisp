@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check TEXTFIT selections against entity bindings. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check SOLID presentation with FILLMODE off. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Generate an editable default ALV policy. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

@@ -660,4 +660,17 @@
     (assert (not (drawing-hit "ALV-CMD-038" (concatenate 'string "(setvar \"FILLMODE\" 1)" text) facts)))
     (assert (drawing-hit "ALV-CMD-038" (concatenate 'string "(setvar \"FILLMODE\" 0)" text)
                          '(:solid-display "filled"))))
+  (let ((text "(command \"_.TEXTFIT\" label '(1 2))")
+        (facts '(:textfit "single-line" :mtext-entities ("LABEL"))))
+    (let ((hit (drawing-hit "ALV-CMD-039" text facts)))
+      (assert (and hit (= 22 (getf (finding-data hit) :column)))))
+    (assert (not (drawing-hit "ALV-CMD-039" text facts "strict")))
+    (dolist (other '(nil (:textfit "single-line") (:mtext-entities ("label"))
+                     (:textfit "multiline" :mtext-entities ("label"))))
+      (assert (not (drawing-hit "ALV-CMD-039" text other))))
+    (dolist (source '("(command \"_TEXTFIT\" ordinary '(0 0))"
+                      "(setq label ordinary) (command \"_TEXTFIT\" label '(0 0))"
+                      "(command \"_TEXTFIT\" \"label\" '(0 0))"))
+      (assert (not (drawing-hit "ALV-CMD-039" source facts))))
+    (assert (parse-policy "(alv-policy :schema 1 :command-facts (:mtext-entities (\"label\") :textfit \"single-line\"))")))
   :done)

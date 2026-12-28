@@ -125,7 +125,7 @@
 
 (defparameter *fact-examples*
   '((:current-layer "Layer1") (:current-scale "1:2") (:referenced-scales ("1:5"))
-    (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
+    (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
   (append '("ALV-CMD-001" "ALV-CMD-002" "ALV-CMD-003" "ALV-CMD-022" "ALV-CMD-025" "ALV-CMD-015") *phase-rules* *advanced-rules* *portable-command-rules* *metric-rules*))
@@ -146,7 +146,7 @@
             unless (cond
                      ((getf *command-fact-domains* key)
                       (member value (getf *command-fact-domains* key) :test #'equal))
-                     ((member key '(:required-effects :minsert-entities :referenced-scales))
+                     ((member key '(:required-effects :mtext-entities :minsert-entities :referenced-scales))
                        (and (listp value) (every (lambda (x) (and (stringp x) (plusp (length x)))) value)))
                      (t (and (stringp value) (plusp (length value)))))
               do (error "Invalid drawing fact ~A" key)))
