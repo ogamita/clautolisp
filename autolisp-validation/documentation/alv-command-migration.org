@@ -1373,6 +1373,10 @@ ALV-CMD-291 checks BricsCAD V25 VERSIONCONTROL Revert under --advanced. Specify 
 
 ALV-CMD-292 checks BricsCAD V25 VERSIONCONTROL Create Local under --advanced. Specify :local-revision for the confirmed local project revision and :shared-revisions for the complete set of revision IDs available to collaborators in that project. An explicit empty list means no revision is published. Set :revision-use "shared" or "local".
 
+** Check toolbar visibility changes outside the authorized set
+
+ALV-CMD-293 checks native -TOOLBAR All under --advanced. Specify :visible-toolbars before Hide or :hidden-toolbars before Show. Supply :toolbar-scope as the complete set of toolbars whose visibility may change. Names compare without regard to case. Omitted scope is unknown.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

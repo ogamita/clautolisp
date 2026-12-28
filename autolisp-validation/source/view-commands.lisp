@@ -425,5 +425,16 @@
                       (format nil "~A visualizes ~A. Measure it and verify the specified threshold before acceptance"
                               name criterion)
                       :warning))))))
+    ((and (equal name "-TOOLBAR")
+          (reference-choice analysis name (second args) '(("ALL" "_ALL" "_A"))))
+     (let* ((action (reference-choice analysis name (third args) '(("SHOW" "_S" "_SHOW") ("HIDE" "_H" "_HIDE"))))
+            (changed (cond ((equal action "SHOW") (getf facts :hidden-toolbars))
+                           ((equal action "HIDE") (getf facts :visible-toolbars))))
+            (scope (getf facts :toolbar-scope :unknown))
+            (extra (unless (eq scope :unknown) (set-difference changed scope :test #'string-equal))))
+       (when extra
+         (funcall issue "ALV-CMD-293" (second args)
+                  (format nil "All also changes visibility of ~{~A~^, ~}. Name only authorized toolbars" extra)
+                  :warning))))
     ;; End of view checks.
     ))

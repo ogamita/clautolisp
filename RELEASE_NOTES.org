@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check toolbar visibility changes outside the authorized set. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check publication of locally created project revisions. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check required local edits in a version control revert. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

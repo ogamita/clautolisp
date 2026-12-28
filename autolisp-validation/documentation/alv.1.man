@@ -699,6 +699,8 @@ ALV-CMD-290 checks native CHECKSTANDARDS under --advanced. Specify :ignored-viol
 ALV-CMD-291 checks BricsCAD V25 VERSIONCONTROL Revert under --advanced. Specify :revert-files for confirmed files selected for restoration. Compare canonical paths with :modified-drawings and :save-required-drawings. Omit cancelled or unknown selections. A project name precedes the option when supplied explicitly.
 .PP
 ALV-CMD-292 checks BricsCAD V25 VERSIONCONTROL Create Local under --advanced. Specify :local-revision for the confirmed local project revision and :shared-revisions for the complete set of revision IDs available to collaborators in that project. An explicit empty list means no revision is published. Set :revision-use "shared" or "local".
+.PP
+ALV-CMD-293 checks native -TOOLBAR All under --advanced. Specify :visible-toolbars before Hide or :hidden-toolbars before Show. Supply :toolbar-scope as the complete set of toolbars whose visibility may change. Names compare without regard to case. Omitted scope is unknown.
 .SH EXIT STATUS
 .TP
 .B 0
