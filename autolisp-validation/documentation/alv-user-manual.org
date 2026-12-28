@@ -1402,6 +1402,10 @@ ALV-CMD-279 checks native CAD LOAD under --advanced. Specify :load-intent "lisp"
 
 ALV-CMD-280 checks native commands under --advanced. Specify :edited-aliases for externally changed PGP names and :required-aliases for consumers requiring the new mappings. Set :pgp-state "pending" or "current" before use. After REINIT specify :pgp-reload "loaded", "skipped" or "cancelled". Omit unknown outcomes. International and period-prefixed commands are not alias uses.
 
+** Check policies relying on UNDEFINE to prohibit native commands
+
+ALV-CMD-281 checks native UNDEFINE under --advanced. Specify :prohibited-commands ("DONUT") using international identifiers and :command-enforcement "undefine" or "independent". Use period-qualified management commands or confirm their native implementation in :native-management. The selected :option-locale resolves localized names. Sunset 17 and 18 distinguish DONUT and _DONUT in French.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

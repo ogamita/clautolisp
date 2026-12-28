@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check policies relying on UNDEFINE to prohibit native commands. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check use of edited aliases before PGP reload. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Distinguish shape loading from Lisp evaluation. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

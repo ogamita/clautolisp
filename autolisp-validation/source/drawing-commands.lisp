@@ -328,6 +328,38 @@
               finally (return-from overkill-conflict nil)))
       (when (or (equal ignored protected) (equal ignored "all")) anchor))))
 
+(defun management-context (facts prompt)
+  (list :management-prompt prompt
+        :native-management (getf facts :native-management)
+        :prohibited-commands (getf facts :prohibited-commands)
+        :command-enforcement (getf facts :command-enforcement)))
+
+(defun check-native-management (analysis target driver args values facts state issue)
+  ;; Sunset 17/18: the argument to UNDEFINE is itself locale-sensitive.
+  (let* ((locale (advanced-option analysis :option-locale "fr_FR"))
+         (pending (getf facts :management-prompt)))
+    (multiple-value-bind (name forced) (command-identity (first values) target locale)
+      (let ((management (if pending
+                            (and (equal driver "COMMAND") pending)
+                            (and (member name '("UNDEFINE" "REDEFINE") :test #'equal)
+                                 (or forced (member name (getf facts :native-management) :test #'string-equal))
+                                 name))))
+        (when management
+          (let ((inputs (if pending args (rest args))) (answers (if pending values (rest values))))
+            (cond
+              ((and (null inputs) (equal driver "COMMAND"))
+               (setf (effect-state-facts state)
+                     (management-context facts management)))
+              ((= 1 (length inputs))
+               (let ((key (command-identity (first answers) target locale)))
+                 (when key (setf (effect-state-facts state) (management-context facts nil)))
+                 (when (and key (equal management "UNDEFINE")
+                            (equal "undefine" (getf facts :command-enforcement))
+                            (member key (getf facts :prohibited-commands) :test #'string-equal))
+                   (funcall issue "ALV-CMD-281" (first inputs)
+                            (format nil "UNDEFINE leaves _.~A callable. Enforce the prohibition independently" key)
+                            :warning)))))))))))
+
 (defun check-drawing-command (analysis state driver args values issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -388,6 +420,7 @@
       (check-sheet-metal-command analysis name args values facts state issue)
       (check-mechanical-command analysis name args facts state issue))
     (when (native-cad-p target)
+      (check-native-management analysis target driver args values facts state issue)
       (check-view-command analysis target name args values facts state issue)
       (check-constraint-command analysis target name args values facts state issue))
     (document-postconditions target name (first args) facts state)

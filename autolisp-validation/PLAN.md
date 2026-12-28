@@ -419,3 +419,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-278 Check the full plugin inventory before application reload.
 - [x] ALV-CMD-279 Distinguish shape loading from Lisp evaluation.
 - [x] ALV-CMD-280 Check use of edited aliases before PGP reload.
+- [x] ALV-CMD-281 Check policies relying on UNDEFINE to prohibit native commands.

@@ -299,6 +299,7 @@
                     :load-intent ("lisp" "shape")
                     :pgp-state ("pending" "current")
                     :pgp-reload ("loaded" "skipped" "cancelled")
+                    :command-enforcement ("undefine" "independent")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
