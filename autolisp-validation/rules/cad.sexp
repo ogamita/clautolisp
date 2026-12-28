@@ -15043,14 +15043,14 @@
     (:id "ALV-CMD-503-NEG" :kind :negative :status :scenario :fixture "Start verified source editing and close within same array session" :expect :no-finding)
     (:id "ALV-CMD-503-UNKNOWN" :kind :unknown :status :scenario :fixture "Array editing state unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-504" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-504" :revision 2 :category :cmd :volume :cad
    :title "Array source edit discard relied upon as persisted change"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :effects :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Array source edit discard relied upon as persisted change" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: ARRAYEDITSTATE" "AutoLISP Spec 0.14.87 / Command Entry: -ARRAYCLOSE" "AutoLISP Spec 0.14.87 / Command Entry: ARRAYCLOSE")
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: ARRAYEDITSTATE" "AutoLISP Spec 0.14.87 / Command Entry: -ARRAYCLOSE" "AutoLISP Spec 0.14.87 / Command Entry: ARRAYCLOSE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-504-POS" :kind :positive :status :scenario :fixture "Verified discard branch followed by dependent use of changed array source" :expect :finding)
     (:id "ALV-CMD-504-NEG" :kind :negative :status :scenario :fixture "Commit changes or expect original source and verify" :expect :no-finding)

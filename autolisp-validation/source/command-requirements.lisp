@@ -423,6 +423,7 @@
                     :array-checkout ("started" "failed")
                     :array-dialog-answer ("yes" "no" "cancel")
                     :arrayeditstate (0 1)
+                    :array-source-use ("modified" "original")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
