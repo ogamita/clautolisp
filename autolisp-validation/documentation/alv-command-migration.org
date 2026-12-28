@@ -973,6 +973,10 @@ ALV-CMD-191 checks BricsCAD V25 DMSTITCH under --advanced. Record :stitch-valida
 
 ALV-CMD-192 checks BricsCAD V25 DMTHICKEN under --advanced. Specify :wire-diameters (("rail" 5 2)) for a wire requiring a diameter of 2.5 drawing units, as numerator and denominator. Report a supplied radius equal to the full required diameter. Surfaces and unknown measurements are excluded.
 
+** Compare twist transition continuity with the required order
+
+ALV-CMD-193 checks BricsCAD V25 DMTWIST under --advanced. Specify :minimum-continuity "G0", "G1" or "G2" at the transition. Compare the explicit continuity after axis points, twist origin and angle. An omitted or unrecognized method stays unresolved.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

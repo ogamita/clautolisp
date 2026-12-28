@@ -158,6 +158,16 @@
                       (when (or (null tail) (not picks)) (getf facts :stitch-mode)))))
     (values (or picks (when mode (named-selection (cddr tail)))) setting)))
 
+(defun twist-method (analysis inputs)
+  (let* ((selection (bim-selection inputs))
+         (data (if selection (nthcdr (1+ (length selection)) inputs) inputs)))
+    (when (and (<= 5 (length data) 6)
+               (every #'protocol-point-p (subseq data 0 3)) (option-number-p (fourth data))
+               (or (= 5 (length data))
+                   (reference-choice analysis "DMTWIST" (fifth data)
+                                     '(("CONTINUITY" "_C" "_CONTINUITY")))))
+      (car (last data)))))
+
 (defun check-constraint-command (analysis target name args values facts state issue)
   (when (and (member target '(:bricscad-v25 :bricscad-v26)) (getf facts :deviation-limit)
              (member name '("DMSIMPLIFY" "DMSIMPLIFYALL") :test #'equal))
@@ -365,5 +375,15 @@
                (funcall issue "ALV-CMD-192" (nth index args)
                         "DMTHICKEN sweeps a circle along the wire. Pass half the required diameter as its radius"
                         :warning)))))))
+    ((and (eq target :bricscad-v25) (equal name "DMTWIST") (getf facts :minimum-continuity))
+     (let* ((token (twist-method analysis (rest args)))
+            (choice (reference-choice analysis name token
+                                      '(("G0" "G0" "_G0") ("G1" "G1" "_G1") ("G2" "G2" "_G2"))))
+            (required (getf facts :minimum-continuity))
+            (levels '("G0" "G1" "G2")))
+       (when (and choice (< (position choice levels :test #'equal) (position required levels :test #'equal)))
+         (funcall issue "ALV-CMD-193" token
+                  (format nil "DMTWIST selects ~A continuity. The transition requires at least ~A" choice required)
+                  :warning))))
     ;; End of constraint checks.
     ))

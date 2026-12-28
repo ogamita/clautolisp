@@ -223,6 +223,7 @@
                     :stitch-mode ("auto" "solid" "surface")
                     :stitch-validation ("free" "nonmanifold" "clean")
                     :stitch-acceptance ("completion" "validated")
+                    :minimum-continuity ("G0" "G1" "G2")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
