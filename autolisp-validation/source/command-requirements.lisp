@@ -217,6 +217,7 @@
                     :path-input-kind ("distance" "parameter")
                     :required-torus-radius ("tube" "rotation")
                     :edge-edit-scope ("single" "all")
+                    :subentity-read ("current" "probe")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

@@ -8009,14 +8009,14 @@
     (:id "ALV-CMD-187-NEG" :kind :negative :status :scenario :fixture "Filter resulting edge selection or explicitly select intended edge" :expect :no-finding)
     (:id "ALV-CMD-187-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-188" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-188" :revision 2 :category :cmd :volume :cad
    :title "Topology simplification invalidates cached edge or vertex identity"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts :lifetimes :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Topology simplification invalidates cached edge or vertex identity" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: DMSIMPLIFY" "AutoLISP Spec 0.14.87 / Command Entry: DMSIMPLIFYALL")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DMSIMPLIFY" "AutoLISP Spec 0.14.87 / Command Entry: DMSIMPLIFYALL" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-188-POS" :kind :positive :status :scenario :fixture "Verified chosen simplification removes cached edge and subsequent reference used as still valid" :expect :finding)
     (:id "ALV-CMD-188-NEG" :kind :negative :status :scenario :fixture "Reacquire subentity after simplification and verify identity" :expect :no-finding)

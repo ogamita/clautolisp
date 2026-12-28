@@ -293,5 +293,13 @@
          (funcall issue "ALV-CMD-187" item
                   "DMSELECTEDGES retained multiple edges. Filter the selection before editing a single edge"
                   :warning))))
+    ((and (eq target :bricscad-v25) (member name '("DMSIMPLIFY" "DMSIMPLIFYALL") :test #'equal)
+          (equal "current" (getf facts :subentity-read)))
+     (let* ((all (equal name "DMSIMPLIFYALL"))
+            (owners (unless all (mapcar #'name-of (bim-selection (rest args)))))
+            (removed (loop for (item owner) in (getf facts :removed-subentities)
+                           when (or all (member owner owners :test #'string-equal)) collect item)))
+       (when removed
+         (setf (effect-state-facts state) (list :stale-subentities removed)))))
     ;; End of constraint checks.
     ))

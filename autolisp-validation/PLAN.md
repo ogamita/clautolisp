@@ -326,3 +326,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-185 Check relative moves of retained rigid set members.
 - [x] ALV-CMD-186 Check exact case of feature group lookups.
 - [x] ALV-CMD-187 Check expanded edge selections against single edge intent.
+- [x] ALV-CMD-188 Track cached subentities removed by topology simplification.
