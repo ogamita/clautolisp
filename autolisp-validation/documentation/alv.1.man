@@ -755,6 +755,8 @@ ALV-CMD-318 checks BricsCAD V25 CORRIDORTEMPLATEELEMENTEDIT under --advanced. Sp
 ALV-CMD-319 checks BricsCAD V25 TIN and -TIN under --advanced. List source IDs in :tin-inputs, the complete subset linked in the current mode in :tin-live-links and IDs requiring automatic updates in :tin-auto-refresh. Omit manually rebuilt inputs from the last list. Unknown links and writes to CVASSOCIATIVITY suppress the comparison. No bit masks are inferred.
 .PP
 ALV-CMD-320 checks BricsCAD V25 TIN and -TIN under --advanced. Set :survey-controls to required survey vertex IDs. Supply :simplified-vertices rows (ID absolute-deviation tolerance) for vertices removed by simplification, using nonnegative integers in the same project units. Equality is allowed.
+.PP
+ALV-CMD-321 checks BricsCAD V25 TIN and -TIN under --advanced. List only newly interpolated vertex IDs in :densified-vertices and IDs reported as independent field measurements in :measured-samples. Use the same case-sensitive identifier space for both lists.
 .SH EXIT STATUS
 .TP
 .B 0

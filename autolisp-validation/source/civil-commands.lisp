@@ -45,6 +45,11 @@
                                 id deviation tolerance)
                         :warning)
                (return))
+    (let ((derived (intersection (getf facts :densified-vertices) (getf facts :measured-samples) :test #'equal)))
+      (when derived
+        (funcall issue "ALV-CMD-321" (first args)
+                 (format nil "Densified TIN vertices ~{~A~^, ~} are recorded as measured samples. Preserve interpolation provenance" derived)
+                 :warning)))
     (let ((links (getf facts :tin-live-links :unknown)))
       (unless (eq links :unknown)
         (let* ((needed (intersection (getf facts :tin-inputs) (getf facts :tin-auto-refresh) :test #'equal))

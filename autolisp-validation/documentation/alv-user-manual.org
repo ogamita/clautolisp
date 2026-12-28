@@ -1565,6 +1565,10 @@ ALV-CMD-319 checks BricsCAD V25 TIN and -TIN under --advanced. List source IDs i
 
 ALV-CMD-320 checks BricsCAD V25 TIN and -TIN under --advanced. Set :survey-controls to required survey vertex IDs. Supply :simplified-vertices rows (ID absolute-deviation tolerance) for vertices removed by simplification, using nonnegative integers in the same project units. Equality is allowed.
 
+** Distinguish densified TIN vertices from measured survey samples
+
+ALV-CMD-321 checks BricsCAD V25 TIN and -TIN under --advanced. List only newly interpolated vertex IDs in :densified-vertices and IDs reported as independent field measurements in :measured-samples. Use the same case-sensitive identifier space for both lists.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

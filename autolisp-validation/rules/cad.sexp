@@ -11454,14 +11454,14 @@
     (:id "ALV-CMD-320-NEG" :kind :negative :status :scenario :fixture "Disable or constrain simplification and verify retained geometry" :expect :no-finding)
     (:id "ALV-CMD-320-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-321" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-321" :revision 2 :category :cmd :volume :cad
    :title "Densified TIN vertices mistaken for independently measured survey points"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Densified TIN vertices mistaken for independently measured survey points" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -TIN" "AutoLISP Spec 0.14.87 / Command Entry: TIN")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -TIN" "AutoLISP Spec 0.14.87 / Command Entry: TIN" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-321-POS" :kind :positive :status :scenario :fixture "Verified derived densification vertices recorded as measured survey samples" :expect :finding)
     (:id "ALV-CMD-321-NEG" :kind :negative :status :scenario :fixture "Preserve measured versus interpolated provenance" :expect :no-finding)

@@ -459,3 +459,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-318 Check removed corridor template components against downstream dependencies.
 - [x] ALV-CMD-319 Check TIN regeneration against verified live source links.
 - [x] ALV-CMD-320 Compare simplified survey vertex deviations with authorized tolerances.
+- [x] ALV-CMD-321 Distinguish densified TIN vertices from measured survey samples.
