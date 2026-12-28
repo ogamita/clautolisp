@@ -130,6 +130,7 @@
     (:distinct-polylines ("p" "q"))
     (:closed-entities ("ring"))
     (:line-segment ("edge" 0 0 10 0))
+    (:separate-loops ("outer" "other"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

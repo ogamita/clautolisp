@@ -97,7 +97,7 @@
   (or (string-literal arg) (option-number-p arg) (protocol-point-p arg)
       (named-p arg "NIL") (named-p arg "T")))
 
-(defparameter *entity-binding-keys* '(:line-entities :arc-entities :distinct-polylines :closed-entities :minsert-entities :mtext-entities))
+(defparameter *entity-binding-keys* '(:line-entities :arc-entities :distinct-polylines :closed-entities :separate-loops :minsert-entities :mtext-entities))
 
 (defun record-drawing-variable (state name arg)
   ;; The last pair of distance writes must still be relevant at selection.
@@ -291,6 +291,13 @@
                                (push v (effect-state-closed s))
                                (setf (effect-state-open s) (remove v (effect-state-open s)))))
                         nil)
+                       ((and (equal op "ENTLAST") (null args)
+                             (unshadowed-name-p analysis owner "ENTLAST"))
+                        (let ((command (getf (effect-state-facts s) :multiple-regions)))
+                          (when command
+                            (issue "ALV-CMD-057" command
+                                   "REGION creates one region per loop. ENTLAST returns only the last one" :warning)))
+                        :unknown)
                        ((equal op "ENTGET")
                         (when (and v (eq v (getf (effect-state-facts s) :erased-offset))
                                    (<= 1 (length args) 2))

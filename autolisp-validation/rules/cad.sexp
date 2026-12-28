@@ -5565,14 +5565,14 @@
     (:id "ALV-CMD-056-NEG" :kind :negative :status :scenario :fixture "Prove input and coplanarity establish desired output type or branch on result" :expect :no-finding)
     (:id "ALV-CMD-056-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-057" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-057" :revision 2 :category :cmd :volume :cad
    :title "Multiple closed loops assumed to produce a single region"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Multiple closed loops assumed to produce a single region" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: REGION" "AutoLISP Spec 0.14.87 / System Variable Entry: DELOBJ")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: REGION" "AutoLISP Spec 0.14.87 / System Variable Entry: DELOBJ" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-057-POS" :kind :positive :status :scenario :fixture "Known two separate closed loops selected; verified REGION creates one per loop, consumer handles last as entire result" :expect :finding)
     (:id "ALV-CMD-057-NEG" :kind :negative :status :scenario :fixture "One loop or enumerate all created regions before combining if needed" :expect :no-finding)

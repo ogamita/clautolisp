@@ -79,6 +79,8 @@
                     :join-geometry ("noncoplanar" "overlapping-lines" "concentric-arc-chain" "coplanar")
                     :join-operation ("successful" "failed")
                     :join-consumer ("lwpolyline" "inspect")
+                    :region-operation ("successful" "failed")
+                    :region-use ("entire-result" "enumerate")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt")

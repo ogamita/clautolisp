@@ -287,6 +287,13 @@
             (equal "lwpolyline" (getf facts :join-consumer)))
        (funcall issue "ALV-CMD-056" (first args)
                 "This JOIN geometry does not yield an LWPOLYLINE. Inspect the result type before reading vertices" :warning))
+      ((and (native-cad-p target) (equal name "REGION")
+            (equal "successful" (getf facts :region-operation))
+            (equal "entire-result" (getf facts :region-use))
+            (distinct-picks-p (remove-if-not
+                               (lambda (item) (selected-entity-p item facts :separate-loops))
+                               (named-selection (rest args)))))
+       (setf (effect-state-facts state) (list :multiple-regions (first args))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

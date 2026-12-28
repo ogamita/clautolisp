@@ -429,6 +429,10 @@ ALV-CMD-055 checks individual native STRETCH selections under --advanced with :c
 
 ALV-CMD-056 checks native JOIN with --advanced and :command-facts (:join-geometry "noncoplanar" :join-operation "successful" :join-consumer "lwpolyline"). A noncoplanar chain cannot fit a planar lightweight polyline. Also checks overlapping collinear lines and open concentric arc chains as measured in probes/sunset/probe-edit-options-3.lsp. Mixed coplanar inputs alone do not prove a result type.
 
+** Track multiple REGION outputs read through ENTLAST
+
+ALV-CMD-057 checks successful native REGION selections under --advanced with :command-facts (:separate-loops ("outer" "other") :region-operation "successful" :region-use "entire-result"). Declare independent closed loops. A subsequent ENTLAST cannot return all created regions. Select "enumerate" when processing results separately.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
