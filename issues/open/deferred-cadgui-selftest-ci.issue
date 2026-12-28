@@ -81,3 +81,47 @@ STILL OPEN (acceptance criteria 2 and 3):
   run-cadgui-live-screenshot.sh already exists for Linux/Xvfb+Window Maker).
 
 STATUS stays TODO (for the macOS/Windows lanes + the Xvfb-live experiment).
+
+* Update 2026-12-28 (clautolisp 2.7.30) -- Xvfb live experiment validated end to end; one blocker fixed (acceptance criterion 3)
+
+Ran the Xvfb live-screenshot experiment on poseidon ([linux, amd64]): Qt6 (qmake6),
+Xvfb, Window Maker, xdotool and ImageMagick are all present, so the real-display path
+is reproducible here. Built the frozen-lib + shell (build-cadgui-lib.sh ->
+CADGUI_USE_LIB=1 build.sh) and drove run-cadgui-live-screenshot.sh.
+
+The first run FAILED and surfaced a real blocker: the shell's MDI live-setup does
+=(setf (clautolisp.cador:cador-exit-hook (cadgui-doc-host ...)) (lambda (h s) (cadgui-request-exit s)))=,
+but cador on qt6-gui defined no =cador-exit-hook= at all, so the --mdi shell aborted
+at startup with "Cannot find the external symbol CADOR-EXIT-HOOK in CLAUTOLISP.CADOR".
+(The in-process cadgui suite and the offscreen SDI self-tests never run MDI_LIVE_SETUP,
+which is why they stayed green while the live MDI path was broken.) The C side was fine:
+=cadgui-request-exit= is a registered C function (cadgui-shell.cpp); only the cador slot
+the shell sets was missing.
+
+Fixed in 2.7.30: added an =exit-hook= slot + =cador-exit-hook= accessor to the CADOR
+class (model.lisp), exported it (package.lisp), and wired %CMD-QUIT (command-file.lisp)
+to resolve the save decisions and then, when a hook is installed, call it (HOST +
+save disposition) INSTEAD of the AutoLISP QUIT builtin -- so QUIT typed in the GUI
+canvas requests a Qt application quit rather than killing the embedded image. A
+headless / standalone host (no hook) ends the program exactly as before. Regression
+test cador-exit-hook-routes-quit-to-the-host-instead-of-quitting in command-tests.lisp.
+
+After the fix (shell rebuilt against the new cador) the live harness PASSES end to end:
+the Line is drawn through the on-screen UI (toolbar + two canvas clicks), committed and
+painted (painted fraction ~0.0094), and an idle hover over it fires the entity hover
+highlight (B3c) -- both captured as screenshots (cadgui-live-line.png, cadgui-live-hover.png),
+gated on the shell draw log AND the pixels actually painted. So the live rows (G/N/O)
+ARE captured as screenshots by an automated check, which is what criterion 3 asked for.
+
+STILL OPEN:
+- Criterion 2: macOS ([macos, arm64], thalassa) and Windows ([windows, amd64], pfenny)
+  lanes. Hardware-gated -- only those native runners can validate them.
+- Wiring the Xvfb live lane into CI: BLOCKED on a branch-sync gap, not on code. The base
+  Linux lane =test:cadgui:selftests= that 2.5.270 added is NOT present in qt6-gui's
+  .gitlab-ci.yml (nor the mirrored =cadgui-selftests= in .github/workflows/ci.yml) --
+  this long-lived epic branch does not carry the cadgui CI lanes that landed on master.
+  The macOS/Windows/Xvfb lanes have no foundation to extend here until that base lane is
+  brought onto qt6-gui (a merge/sync task). Writing the lanes now, on a branch missing the
+  prerequisite and unable to validate them from this box, would be untestable CI config.
+
+STATUS stays TODO (macOS/Windows native lanes + the CI-lane wiring, both gated as above).

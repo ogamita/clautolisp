@@ -198,6 +198,7 @@
    ;; Document registry (cador-2 slice 1)
    #:cador-documents
    #:cador-active-document-key
+   #:cador-exit-hook
    ;; Data structures
    #:entity-handle
    #:make-entity-handle

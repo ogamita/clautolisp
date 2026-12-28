@@ -994,3 +994,23 @@ aliases are ALIASES."
             (read-sequence head in)
             ;; a PDF file begins with the bytes "%PDF"
             (is (equalp head #(37 80 68 70)))))))))
+
+;;; --- CADOR-EXIT-HOOK (GUI host QUIT / EXIT interception) ----------
+;;;
+;;; A GUI host (the cadgui Qt shell) installs CADOR-EXIT-HOOK so QUIT /
+;;; EXIT routes to it instead of ending the process. Regression: the
+;;; shell sets this slot at MDI startup; before it existed the live
+;;; shell aborted with "Cannot find the external symbol CADOR-EXIT-HOOK
+;;; in CLAUTOLISP.CADOR".
+
+(test cador-exit-hook-routes-quit-to-the-host-instead-of-quitting
+  (let* ((mock (make-cador))
+         (calls '()))
+    (setf (clautolisp.cador:cador-exit-hook mock)
+          (lambda (host save) (push (list host save) calls)))
+    ;; A fresh host has no modified drawing, so QUIT resolves no save
+    ;; prompts and reaches the hook rather than the AutoLISP QUIT builtin.
+    (clautolisp.cador::%cmd-quit mock '())
+    (is (= 1 (length calls)))
+    (is (eq mock (first (first calls))))
+    (is (null (second (first calls))))))

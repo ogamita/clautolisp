@@ -229,8 +229,16 @@ the answers are there."
                 (setf path (pop tokens)))
               (push (cons drawing (namestring path)) savings))))))
     (loop for (drawing . path) in (reverse savings) do (cador-save-drawing host drawing path)))
-  (clautolisp.autolisp-runtime:call-autolisp-function
-   (clautolisp.autolisp-runtime:autolisp-symbol-function (clautolisp.autolisp-runtime:intern-autolisp-symbol "QUIT")))
+  ;; A GUI host (cadgui) installs CADOR-EXIT-HOOK so QUIT / EXIT routes to it rather
+  ;; than ending the process: once the save decisions are resolved, hand control to
+  ;; the hook (host + save disposition, NIL for now) INSTEAD of the AutoLISP QUIT
+  ;; builtin. A headless / standalone host (no hook) ends the program as before.
+  (let ((hook (cador-exit-hook host)))
+    (if hook
+        (funcall hook host nil)
+        (clautolisp.autolisp-runtime:call-autolisp-function
+         (clautolisp.autolisp-runtime:autolisp-symbol-function
+          (clautolisp.autolisp-runtime:intern-autolisp-symbol "QUIT")))))
   tokens)
 
 (defun %unavailable-file-command (what)

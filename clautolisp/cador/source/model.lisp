@@ -273,7 +273,18 @@ document list or activation; CALL-WITH-CADOR-DOCUMENT finds them here.")
                              :accessor cador-active-document-key
                              :documentation "The KEY (in DOCUMENTS) of the
 current document — the one ACTIVE-DRAWING points at. HOST-ACTIVATE-DOCUMENT
-swaps both together."))
+swaps both together.")
+   (exit-hook                :initform nil
+                             :accessor cador-exit-hook
+                             :documentation "NIL, or a function (HOST
+SAVE-DISPOSITION) a GUI host installs so QUIT / EXIT routes to it instead of
+ending the process. When set, %CMD-QUIT resolves the save decisions as usual
+and then calls the hook (with HOST and the save disposition, NIL for now)
+INSTEAD of the AutoLISP QUIT builtin, leaving termination to the host. NIL (a
+headless / standalone host) keeps the old behaviour: QUIT ends the program.
+The cadgui Qt shell sets this on its shared host to (lambda (h s) (cadgui-request-exit s)),
+so a QUIT typed in the canvas requests a Qt application quit rather than killing
+the embedded image."))
   (:default-initargs :name "cador")
   (:documentation "In-memory deterministic CAD-database substitute
 backend for clautolisp. Holds an active CLAUTOLISP.DRAWING:DRAWING
