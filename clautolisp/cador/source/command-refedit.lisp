@@ -87,7 +87,7 @@
 
 (defun %picked-path (host token)
   "The inserts, from the outermost in, that TOKEN, a pick of -REFEDIT, goes through, and the part it hits."
-  (multiple-value-bind (entity point) (%take-pick host (list token))
+  (multiple-value-bind (entity point) (%take-pick-as-given host (list token))
     (when (and entity (eq :insert (entity-handle-kind entity)))
       (if point
           (multiple-value-bind (distance part containers) (%nested-part host entity point)

@@ -132,3 +132,56 @@
     (dolist (edge (if edge (list edge) (loop for (a b) in (%lines-in-space host entity) collect (%line-redge a b))) best)
       (multiple-value-bind (part distance) (%nearest-part edge point (%view-way host))
         (when (or (null least) (< distance least)) (setf best (%redge-at edge part) least distance))))))
+
+;;; --- The points of commands --------------------------------------------------------------------------------------------------
+;;;
+;;; A point that picks an object, and one that breaks it, is carried along the view to the object, and the side of OFFSET to its
+;;; plane: probes/sunset/probe-edits-in-views.lsp, the same on the three products.
+
+(defun %place-as-seen (host entity point)
+  "The place (X Y) in the plan of the point of ENTITY that the view shows at POINT."
+  (%xy (or (and (%screen-place host) (%nearest-as-seen host entity (%3d point))) point)))
+
+(defun %on-the-plane-as-seen (host entity point)
+  "POINT carried along the view to the plane of ENTITY; POINT when the view is along that plane."
+  (let ((from (and (%screen-place host) (first (first (%lines-in-space host entity))))))
+    (if (null from)
+        point
+        (let* ((normal (%3d (%group (entity-handle-data entity) 210 '(0 0 1)))) (way (%view-way host)) (across (%dot-product way normal)))
+          (if (< (abs across) (* 1d-9 (%vlen way) (%vlen normal)))
+              point
+              (%v+ (%3d point) (%v* (/ (%dot-product (%v- from (%3d point)) normal) across) way)))))))
+
+(defun %leaf-distance-on-screen (host entity here seen)
+  "From the place HERE of the screen to what ENTITY shows, where the function SEEN puts its points; 0 in a text. NIL when it shows
+nothing."
+  (let ((segments (loop for (a b) in (%lines-in-space host entity) collect (list (funcall seen a) (funcall seen b)))))
+    (cond ((null segments) nil)
+          ((and (member (entity-handle-kind entity) '(:text :attrib :attdef :mtext)) (%point-inside-outline-p here segments)) 0.0d0)
+          (t (loop for (a b) in segments minimize (%point-segment-distance here a b))))))
+
+(defun %fence-meetings (host entity from to place)
+  "((ALONG . POINT) ...): where the fence between the places FROM and TO of the screen meets what ENTITY shows, as points of the
+world, and how far along the fence."
+  (flet ((cross (u v) (- (* (first u) (second v)) (* (second u) (first v)))))
+    (let ((way (%v- to from)) (met '()))
+      (loop for (a b) in (%lines-in-space host entity)
+            for start = (funcall place a) for side = (%v- (funcall place b) start) for turn = (cross way side)
+            unless (<= (abs turn) (* 1d-12 (%vlen way) (%vlen side)))
+              do (let* ((gap (%v- start from)) (along (/ (cross gap side) turn)) (part (/ (cross gap way) turn)))
+                   (when (and (<= -1d-9 along (+ 1 1d-9)) (<= -1d-9 part (+ 1 1d-9))
+                              ;; the corner between two segments counts once
+                              (not (find along met :key #'car :test (lambda (x y) (< (abs (- x y)) 1d-9)))))
+                     (push (cons along (%v+ a (%v* part (%v- b a)))) met))))
+      met)))
+
+(defun %fence-picks-on-screen (host points place)
+  "%FENCE-PICKS for a fence through POINTS, which are places of the screen."
+  (let ((picks '()) (entities (%selectable-entities host)))
+    (loop for (from to) on points while to
+          do (let ((met (loop for entity in entities
+                              append (loop for (along . point) in (%fence-meetings host entity from to place)
+                                           collect (list along entity (%xy point))))))
+               (loop for (nil entity point) in (stable-sort (reverse met) #'< :key #'first)
+                     do (push (cons entity point) picks))))
+    (nreverse picks)))

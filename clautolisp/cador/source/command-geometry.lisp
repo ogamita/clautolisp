@@ -262,15 +262,23 @@ exact for circles and arcs \(their outline is only a polygon), from the outline 
                                                                                   0.0d0))))))))
 
 (defun %nested-part (host entity p &optional (outer '(((1.0d0 0.0d0 0.0d0) (0.0d0 1.0d0 0.0d0) (0.0d0 0.0d0 1.0d0)) 0.0d0 0.0d0 0.0d0))
-                                    (depth 0))
-  "(values DISTANCE PART CONTAINERS AFFINE): what of ENTITY is nearest to the 2D point P: a part of its block, one of
+                                    (depth 0) (place (funcall '%screen-place host)))
+  "(values DISTANCE PART CONTAINERS AFFINE): what of ENTITY is nearest to the point P, on the screen where PLACE, that of
+%SCREEN-PLACE, puts the points of the world, or from above without one: a part of its block, one of
 its attributes, or the vertex where the segment of an old polyline begins. OUTER puts ENTITY in the world, AFFINE
 the PART, the CONTAINERS are the inserts around it, the innermost first. NIL when it shows nothing."
-  (let ((best nil) (data (entity-handle-data entity)) (here (%point-under outer p)))
+  (let ((best nil) (data (entity-handle-data entity)) (here (if place (funcall place p) (%point-under outer p))))
     (labels ((offer (distance part containers affine)
                (when (and distance (or (null best) (< distance (- (first best) 1d-12))))
                  (setf best (list distance part containers affine))))
              (scale (affine) (%vlen (mapcar #'first (first affine))))
+             (seen (point) (funcall place (%apply-affine outer point)))
+             (offer-leaf (leaf distance)
+               ;; DISTANCE, a function, gives the one from above
+               (if place
+                   (offer (funcall '%leaf-distance-on-screen host leaf here #'seen) leaf '() outer)
+                   (let ((distance (funcall distance)))
+                     (unless (= distance most-positive-double-float) (offer (* (scale outer) distance) leaf '() outer)))))
              (parts-of-block (name affines)
                (let ((parts (reverse (loop for handle in (and name (%block-entity-handles host name))
                                            for part = (cador-find-entity-by-handle host handle)
@@ -284,7 +292,7 @@ the PART, the CONTAINERS are the inserts around it, the innermost first. NIL whe
                          (first (%compose-affine outer (first affines))))
                      (dolist (part parts)
                        (multiple-value-bind (distance leaf containers inner)
-                           (%nested-part host part p affine (1+ depth))
+                           (%nested-part host part p affine (1+ depth) place)
                          (when distance
                            (offer distance leaf (append containers (list entity)) (if containers inner first))))))))))
       (cond
@@ -293,7 +301,7 @@ the PART, the CONTAINERS are the inserts around it, the innermost first. NIL whe
          (dolist (attribute (%entity-parts host entity))
            (unless (or (not (eq :attrib (entity-handle-kind attribute)))
                        (logtest 1 (or (%entity-group-value attribute 70) 0)))
-             (offer (* (scale outer) (%outline-distance host attribute here)) attribute '() outer)))
+             (offer-leaf attribute (lambda () (%outline-distance host attribute here)))))
          (parts-of-block (%com-string (%group data 2)) (%insert-affines host data)))
         ((%dimension-p entity)
          (parts-of-block (%com-string (%group data 2)) (list (%motion-affine (%translation 0 0 0)))))
@@ -311,12 +319,18 @@ the PART, the CONTAINERS are the inserts around it, the innermost first. NIL whe
                                                 (%num (or (%entity-group-value vertex 42) 0)))
                                           (cons (%xy (%entity-group-value to 10)) 0.0d0))
                                     nil)))
+                        (when place
+                          (setf chain
+                                (mapcar #'seen
+                                        (if (logtest 8 (or (%entity-group-value entity 70) 0))
+                                            (list (%3d (%entity-group-value vertex 10)) (%3d (%entity-group-value to 10)))
+                                            (let ((axes (%plane-axes (%vunit (%3d (%group data 210 '(0 0 1))))))
+                                                  (height (%num (or (third (%entity-group-value vertex 10)) 0))))
+                                              (loop for (x y) in chain collect (%plane->world axes (list x y height))))))))
                         (loop for (a b) on chain
                               while b
-                              do (offer (* (scale outer) (%point-segment-distance here a b)) vertex '() outer))))))
-        (t (let ((distance (%entity-point-distance host entity here)))
-             (unless (= distance most-positive-double-float)
-               (offer (* (scale outer) distance) entity '() outer))))))
+                              do (offer (* (if place 1 (scale outer)) (%point-segment-distance here a b)) vertex '() outer))))))
+        (t (offer-leaf entity (lambda () (%entity-point-distance host entity here))))))
     (values-list best)))
 
 (defun %selectable-entities (host)

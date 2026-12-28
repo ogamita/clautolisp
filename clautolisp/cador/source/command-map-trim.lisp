@@ -160,7 +160,7 @@ Outside, that goes; Ignore or Delete, for what crosses the boundary and cannot b
 
 (defun %nested-pick (host token)
   "(PART . INSERTS), the innermost first, that the point TOKEN hits; NIL when it hits nothing."
-  (multiple-value-bind (entity point) (%take-pick host (list token))
+  (multiple-value-bind (entity point) (%take-pick-as-given host (list token))
     (when (and entity point)
       (if (eq :insert (entity-handle-kind entity))
           (multiple-value-bind (distance part inserts) (%nested-part host entity point)
