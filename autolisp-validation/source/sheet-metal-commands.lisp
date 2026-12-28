@@ -78,5 +78,16 @@
                   (format nil "Entire Model includes ~A outside the authorized bend scope. Select the permitted edges explicitly"
                           outside)
                   :warning))))
+    ((and (equal name "SMCONVERT") (equal "complete" (getf facts :recognition-use)))
+     (let ((all (sheet-entire-model-p analysis name (second args)))
+           (picks (named-selection (rest args))))
+       (loop for (body required recognized) in (getf facts :solid-features)
+             for pick = (if all (second args) (find body picks :key #'name-of :test #'string-equal))
+             for missing = (set-difference required recognized :test #'equal)
+             when (and pick missing)
+               do (funcall issue "ALV-CMD-201" pick
+                           (format nil "SMCONVERT did not recognize ~A on ~A. Inspect and repair missing features before use"
+                                   (first missing) body)
+                           :warning))))
     ;; End of sheet metal checks.
     ))

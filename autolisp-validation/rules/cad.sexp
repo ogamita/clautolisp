@@ -8178,14 +8178,14 @@
     (:id "ALV-CMD-200-NEG" :kind :negative :status :scenario :fixture "Select authorized edges or permit model-wide conversion" :expect :no-finding)
     (:id "ALV-CMD-200-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-201" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-201" :revision 2 :category :cmd :volume :cad
    :title "Solid conversion assumed to recognize all sheet-metal features without checking"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Solid conversion assumed to recognize all sheet-metal features without checking" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMCONVERT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMCONVERT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-201-POS" :kind :positive :status :scenario :fixture "Verified SMCONVERT input includes unrecognized required feature and downstream assumes complete feature recognition" :expect :finding)
     (:id "ALV-CMD-201-NEG" :kind :negative :status :scenario :fixture "Inspect resulting feature set and explicitly recognize or repair missing feature" :expect :no-finding)

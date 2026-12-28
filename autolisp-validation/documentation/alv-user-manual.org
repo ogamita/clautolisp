@@ -1082,6 +1082,10 @@ ALV-CMD-199 checks BricsCAD V25 SMBEAD under --advanced. Identify defining profi
 
 ALV-CMD-200 checks BricsCAD V25 SMBEND Entire Model under --advanced. Provide identifiers of qualifying sharp edges and junctions in :bend-candidates ("edge1" "edge2") and the permitted subset in :bend-scope ("edge1"). An explicitly empty scope authorizes none. Omission gives no scope information.
 
+** Check recognized sheet metal features against solid requirements
+
+ALV-CMD-201 checks BricsCAD V25 SMCONVERT under --advanced. List required feature IDs and the complete verified recognition result per solid in :solid-features (("body" ("bend" "hole") ("hole"))). Set :recognition-use "complete" when relying on all features without inspection, or "inspect" for a checked result. Direct and Entire Model selections are supported.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

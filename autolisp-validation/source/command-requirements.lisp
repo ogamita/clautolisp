@@ -229,6 +229,7 @@
                     :export-proof ("report" "checked")
                     :bead-use ("original" "updated")
                     :profile-edit-result ("success" "cancelled")
+                    :recognition-use ("complete" "inspect")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

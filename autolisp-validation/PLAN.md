@@ -339,3 +339,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-198 Check assembly export folders against the permitted write root.
 - [x] ALV-CMD-199 Track associative bead changes after profile edits.
 - [x] ALV-CMD-200 Check model wide bend conversion against permitted edges.
+- [x] ALV-CMD-201 Check recognized sheet metal features against solid requirements.

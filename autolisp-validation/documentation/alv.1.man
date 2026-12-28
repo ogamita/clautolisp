@@ -515,6 +515,8 @@ ALV-CMD-198 checks BricsCAD V25 SMASSEMBLYEXPORT under --advanced. Set :assembly
 ALV-CMD-199 checks BricsCAD V25 SMBEAD under --advanced. Identify defining profiles of successfully created associative beads via :bead-profiles ("outline"). Set :bead-use "original" when consumers require the initial geometry and :profile-edit-result "success" for a verified edit. A subsequent nonzero MOVE or nonidentity SCALE of the profile updates the bead.
 .PP
 ALV-CMD-200 checks BricsCAD V25 SMBEND Entire Model under --advanced. Provide identifiers of qualifying sharp edges and junctions in :bend-candidates ("edge1" "edge2") and the permitted subset in :bend-scope ("edge1"). An explicitly empty scope authorizes none. Omission gives no scope information.
+.PP
+ALV-CMD-201 checks BricsCAD V25 SMCONVERT under --advanced. List required feature IDs and the complete verified recognition result per solid in :solid-features (("body" ("bend" "hole") ("hole"))). Set :recognition-use "complete" when relying on all features without inspection, or "inspect" for a checked result. Direct and Entire Model selections are supported.
 .SH EXIT STATUS
 .TP
 .B 0
