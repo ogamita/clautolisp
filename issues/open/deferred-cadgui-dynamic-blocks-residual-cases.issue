@@ -90,12 +90,18 @@ were deferred there and are gathered here so the parent could close.
   the layer-states.lisp seam. So a dynamic block authored with CLAL-DYNBLOCK is still
   a dynamic block after a save/open round-trip, and an inserted =*U= representation
   keeps its EffectiveName. Test: a-dynamic-block-descriptor-round-trips-through-dxf
-  (cador command-dynamic-block-tests). This works through DXF and, via the same OBJECTS
-  seam, DWG -- but it is NOT AutoCAD's native =AcDbEvalGraph= / =AcDbBlockRepresentation=
-  binary form, so another product does not read it back as a dynamic block.
-  STILL DEFERRED: writing/reading the vendor-native AcDbEvalGraph form (for
-  interoperability with AutoCAD / BricsCAD), and a dedicated DWG round-trip assertion
-  (the libredwg binding's coverage of arbitrary OBJECTS/XRECORDs is unverified for this).
+  (cador command-dynamic-block-tests). The DWG round-trip is now VERIFIED too (clautolisp
+  2.7.28): a dedicated assertion authors a dynamic block, saves the cador document as DWG
+  through the libredwg 0.15 codec, reopens it, and checks the block is dynamic again with its
+  parameter, and the =*U= representation keeps its EffectiveName -- so libredwg DOES round-trip
+  the extension-dictionary / XRECORD seam this persistence rides on (the earlier "same OBJECTS
+  seam" assumption is confirmed, not assumed). Test:
+  a-dynamic-block-descriptor-round-trips-through-dwg (clautolisp/drawing-dwg/tests, which loads
+  both the DWG codec and cador). It is still NOT AutoCAD's native =AcDbEvalGraph= /
+  =AcDbBlockRepresentation= binary form, so another product does not read it back as a dynamic
+  block.
+  STILL DEFERRED: writing/reading the vendor-native AcDbEvalGraph form (for interoperability
+  with AutoCAD / BricsCAD) -- that is the one remaining persistence item.
 
 - *The graphical authoring surface.* BPARAMETER / BACTION in the block editor --
   the vendor way to author parameters and actions by drawing them. The B*

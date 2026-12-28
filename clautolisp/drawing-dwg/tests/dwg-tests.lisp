@@ -974,3 +974,42 @@ that fills with one colour lost its point, a face its invisible edges, a field i
                      (let ((style (clautolisp.drawing:symbol-table-record-data (clautolisp.drawing:find-table-record back :dimstyle "ISO-25"))))
                        (is (equal '(1 256 30) (loop for code in '(176 177 178) collect (cdr (assoc code style)))) "~A: ~S" version style)))))
             (ignore-errors (delete-file out))))))))
+
+(test a-dynamic-block-descriptor-round-trips-through-dwg
+  ;; deferred-cadgui-dynamic-blocks-residual-cases (persistence, DWG assertion): the
+  ;; clautolisp-native descriptor persistence -- the descriptor flushed into the block's
+  ;; BLOCK_RECORD extension dictionary as an XRECORD on save, rebuilt on open -- survives a
+  ;; DWG round-trip through the libredwg codec, not only DXF. This is the dedicated DWG
+  ;; assertion the issue left open (libredwg's coverage of the OBJECTS/XRECORD seam was
+  ;; unverified for this). It is NOT AutoCAD's native AcDbEvalGraph form; it is clautolisp's
+  ;; own round-trip, so clautolisp reads back its own dynamic block from a .dwg.
+  (uiop:with-temporary-file (:pathname path :type "dwg")
+    (let ((mock (clautolisp.cador::make-cador)) (rep nil))
+      (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYN"))
+      (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+      (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+      (clautolisp.cador::%define-dynamic-block
+       mock "DYN"
+       :parameters (list (list :name "D" :type :linear :base 0.0d0 :value 0.0d0
+                               :direction '(1.0d0 0.0d0)))
+       :actions (list (list :type :move :parameter "D" :selection '(0))))
+      (setf rep (clautolisp.cador::%instantiate-dynamic-block mock "DYN" '(("D" . 5.0d0))))
+      (is (clautolisp.cador::%block-record-dynamic-p mock "DYN"))
+      (is (stringp rep))
+      (is (equal "DYN" (clautolisp.cador::%block-effective-name mock rep)))
+      (clautolisp.cador::cador-save-drawing
+       mock (clautolisp.cador::cador-active-drawing mock) (namestring path) :format :dwg)
+      ;; reopen as a fresh document in the same host
+      (let ((other (clautolisp.cador::cador-prepare-document-drawing
+                    mock (clautolisp.drawing:read-drawing (namestring path)))))
+        (setf (clautolisp.cador::cador-active-drawing mock) other)
+        (is (eq :dwg (clautolisp.drawing:drawing-format other)))
+        ;; the authored dynamic block is dynamic again, its parameter intact
+        (is (clautolisp.cador::%block-record-dynamic-p mock "DYN"))
+        (let* ((descriptor (clautolisp.cador::%dynamic-block-descriptor mock "DYN"))
+               (param (first (getf descriptor :parameters))))
+          (is (not (null descriptor)))
+          (is (equal "D" (getf param :name)))
+          (is (eq :linear (getf param :type))))
+        ;; the *U representation kept its EffectiveName = the dynamic parent
+        (is (equal "DYN" (clautolisp.cador::%block-effective-name mock rep)))))))
