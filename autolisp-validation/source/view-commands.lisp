@@ -223,5 +223,15 @@
      (funcall issue "ALV-CMD-239" (first args)
               "BricsCAD default lighting masks user lights. Disable DEFAULTLIGHTING to see the new light"
               :warning))
+    ((and (equal name "MATERIALASSIGN") (getf facts :cmaterial))
+     (let ((material (getf facts :cmaterial)))
+       (dolist (item (named-selection (rest args)))
+         (let ((required (second (assoc (name-of item) (getf facts :required-materials)
+                                        :test #'string-equal))))
+           (when (and required (plusp (length material)) (not (string-equal material required)))
+             (funcall issue "ALV-CMD-240" item
+                      (format nil "MATERIALASSIGN uses CMATERIAL ~A. Set the required material ~A before assignment"
+                              material required)
+                      :warning))))))
     ;; End of view checks.
     ))

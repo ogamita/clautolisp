@@ -1238,6 +1238,10 @@ ALV-CMD-238 checks BricsCAD V25 MATCHPERSPECTIVE under --advanced. Count model a
 
 ALV-CMD-239 checks BricsCAD LIGHT under --advanced. Specify :defaultlighting 1 for default lighting or 0 for user lights and :user-light-use "display" for required display effects or "create" for creation alone. Literal SETVAR takes precedence. No default is assumed across hosts.
 
+** Check current material against the selected object requirements
+
+ALV-CMD-240 checks Native MATERIALASSIGN under --advanced. Specify :cmaterial "BYLAYER" and required material names per binding in :required-materials (("panel" "Steel")). Compare names without regard to case. Literal SETVAR updates the current material. Unknown writes and Undo are inconclusive.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

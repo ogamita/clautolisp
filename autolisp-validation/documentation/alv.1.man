@@ -593,6 +593,8 @@ ALV-CMD-237 checks BricsCAD V25 MATCHPERSPECTIVE under --advanced. Specify :back
 ALV-CMD-238 checks BricsCAD V25 MATCHPERSPECTIVE under --advanced. Count model and image points in a completed sequence. An explicit empty string ends input. Without it, supply :match-input "complete" only for a verified complete trace. A pending prompt, an odd count or a dynamic point remains unresolved.
 .PP
 ALV-CMD-239 checks BricsCAD LIGHT under --advanced. Specify :defaultlighting 1 for default lighting or 0 for user lights and :user-light-use "display" for required display effects or "create" for creation alone. Literal SETVAR takes precedence. No default is assumed across hosts.
+.PP
+ALV-CMD-240 checks Native MATERIALASSIGN under --advanced. Specify :cmaterial "BYLAYER" and required material names per binding in :required-materials (("panel" "Steel")). Compare names without regard to case. Literal SETVAR updates the current material. Unknown writes and Undo are inconclusive.
 .SH EXIT STATUS
 .TP
 .B 0
