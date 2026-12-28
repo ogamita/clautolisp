@@ -849,6 +849,8 @@ ALV-CMD-365 checks -POINTCLOUDATTACH and BricsCAD V25 -POINTCLOUDREFERENCE under
 ALV-CMD-366 checks BricsCAD V25 POINTCLOUDALIGN under --advanced. Specify :rotation-required-clouds as the selected entity variables whose geometry must rotate. Resolve affirmative UCS creation after the two corners. Rotate, a declined UCS and an unresolved response do not establish this conflict.
 .PP
 ALV-CMD-367 checks BricsCAD V25 POINTCLOUDCLASSIFY under --advanced. Specify :classification-status at the time of downstream use as "running" or "complete" and :classification-use as "final" or "preview". ALV resolves the six classification models and Speed or Quality. The command returning alone does not establish completion.
+.PP
+ALV-CMD-368 checks BricsCAD V25 POINTCLOUDCLASSIFY under --advanced. List predicted class IDs relied on as surveyed data in :survey-classes. Supply :validated-classes as the complete independently accepted subset and :approved-classifiers as the approved international model names. An empty list means none. Omit unknown lists. Quality mode alone establishes neither approval nor validation.
 .SH EXIT STATUS
 .TP
 .B 0
