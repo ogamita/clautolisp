@@ -1445,6 +1445,10 @@ ALV-CMD-309 checks BricsCAD V25 ALIGNMENTLINE and ALIGNMENTCURVE under --advance
 
 ALV-CMD-310 checks BricsCAD V25 ALIGNMENTEDIT under --advanced. Specify :station-span (start end) in integer project units and :crossed-equations as verified (back ahead) station pairs crossed in the direction of increasing chainage. Include only crossings between the selected endpoints. Set :distance-method "subtract" for raw subtraction or "mapped" for corrected distances.
 
+** Match PI and PVI edits to the selected alignment type
+
+ALV-CMD-311 checks BricsCAD V25 ALIGNMENTEDIT under --advanced. Resolve the selected binding from :alignment-types. Continue with PI and Add or Remove PI apply to horizontal alignments. Add or Remove PVI apply to vertical alignments. Unknown options or types do not prove a mismatch.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
