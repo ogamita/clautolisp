@@ -491,6 +491,8 @@ ALV-CMD-186 checks BricsCAD V25 DMGROUP Edit and Dissolve under --advanced. Supp
 ALV-CMD-187 checks BricsCAD V25 DMSELECTEDGES followed by DMFILLET or DMCHAMFER under --advanced. Provide :selected-edge-counts (("face" 4)) as verified retained edge counts by face or solid after exclusions, :edge-selection-sets ("edges") as bindings to the unfiltered result and :edge-edit-scope "single" or "all". A direct individual edge pick bypasses the expanded selection.
 .PP
 ALV-CMD-188 checks BricsCAD V25 DMSIMPLIFY and DMSIMPLIFYALL under --advanced. Map cached edges or vertices to owning solids in :removed-subentities (("edge" "body")) only for confirmed removals by this operation. Set :subentity-read "current" for ENTGET consumers relying on identity or "probe" for deliberate validity checks. Reassigning the reference clears that binding.
+.PP
+ALV-CMD-189 checks BricsCAD V25 and V26 DMSIMPLIFY and DMSIMPLIFYALL under --advanced. French Personnaliser is documented in the V26 option table only. Specify :deviation-limit (1 100) for a maximum deviation of 0.01 drawing units as numerator and denominator. Compare the last explicit custom tolerance, including localized labels. Auto tolerance cancels an earlier custom choice.
 .SH EXIT STATUS
 .TP
 .B 0

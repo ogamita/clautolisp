@@ -129,7 +129,28 @@
           (b (literal-point-coordinates (second points) '(2 3))))
       (and a b (= (length a) (length b)) (not (equal a b))))))
 
+(defun dm-length (value)
+  (when (and (consp value) (eq :range (first value))
+             (= (second value) (third value)) (plusp (second value)))
+    (rationalize (second value))))
+
+(defun check-simplification-limit (analysis name args values limit issue)
+  (let ((token nil) (length nil))
+    (loop for tail on (rest args) for data on (rest values)
+          for mode = (reference-choice analysis name (first tail)
+                                       '(("USE CUSTOM" "_USE CUSTOM" "_CUSTOM")
+                                         ("USE AUTO TOLERANCE" "_USE AUTO TOLERANCE" "_AUTO")))
+          when mode do (setf token (second tail)
+                             length (when (equal mode "USE CUSTOM") (dm-length (second data)))))
+    (when (and length (> length (/ (first limit) (second limit))))
+      (funcall issue "ALV-CMD-189" token
+               "The custom simplification tolerance exceeds the permitted deviation. Reduce it and validate the geometry"
+               :warning))))
+
 (defun check-constraint-command (analysis target name args values facts state issue)
+  (when (and (member target '(:bricscad-v25 :bricscad-v26)) (getf facts :deviation-limit)
+             (member name '("DMSIMPLIFY" "DMSIMPLIFYALL") :test #'equal))
+    (check-simplification-limit analysis name args values (getf facts :deviation-limit) issue))
   (when (getf facts :protected-positions)
     (check-constraint-order analysis target name (rest args) facts issue))
   (cond
