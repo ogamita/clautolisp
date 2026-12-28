@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Use paired BricsCAD V27 prompt labels. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Track later option prompts. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 The reader counts opening quotes in string spans. This also corrects the columns and byte offsets of following tokens.

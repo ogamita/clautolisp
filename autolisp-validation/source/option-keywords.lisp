@@ -89,3 +89,44 @@
            (names (remove-duplicates (mapcar #'first hits) :test #'equal)))
       (cond ((rest names) (values nil :ambiguous))
             (names (values (first names) (if measured :measured :documented)))))))
+
+;; Unlike the merged dictionaries, these particular rows describe only
+;; the first prompt. Both sides preserve the capitals of the actual UI.
+(defparameter *first-prompt-file* "probe-results/optkw/fr_FR/bricscad-v27-windows-paired.sexp")
+
+(defparameter *first-prompts*
+  (with-open-file (in (merge-pathnames *first-prompt-file*
+                                      (uiop:pathname-parent-directory-pathname
+                                       (asdf:system-source-directory "autolisp-validation")))
+                      :external-format :utf-8)
+    (with-standard-io-syntax
+      (let* ((*read-eval* nil) (data (read in)))
+        (assert (equal (subseq data 0 3) '(:bricscad 27 "fr_FR")))
+        (cdddr data)))))
+
+(defun first-prompt-choice (command text)
+  ;; Descriptions of punctuation, numeric choices and help are not
+  ;; translatable keywords. For a phrase use only its measured key.
+  (let* ((word (option-fold text))
+         (matches
+           (loop for (english . local) in (cdr (assoc command *first-prompts* :test #'equal))
+                 for bare = (option-label english)
+                 for answer = (if (every #'alphanumericp bare)
+                                  (string-upcase bare) (option-short-form english))
+                 when (and answer (some #'alpha-char-p answer)
+                           (not (find #\? english))
+                           (or (equal word (option-fold local))
+                               (option-matches word local :measured)))
+                   collect answer))
+         (unique (remove-duplicates matches :test #'equal)))
+    (if (rest unique) (values nil :ambiguous)
+        (when unique (values (first unique) :paired)))))
+
+(defun prompt-choice (dialect locale command dictionary token choices first-p)
+  (multiple-value-bind (choice evidence) (resolve-option dialect locale dictionary token choices)
+    (if (and first-p (not evidence) (stringp token) (plusp (length token))
+             (not (uiop:string-prefix-p "_" token))
+             (eq :bricscad-v27 (clautolisp.autolisp-reader:autolisp-dialect-name dialect))
+             (equal locale "fr_FR"))
+        (first-prompt-choice command token)
+        (values choice evidence))))

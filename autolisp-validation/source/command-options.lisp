@@ -2,7 +2,7 @@
 
 ;; Only choices offered at the first prompt. In particular _LINE Close,
 ;; _CIRCLE Diameter, _UNDO All and _OFFSET Source belong to later prompts.
-;; See probes/optkw via probe-results/optkw/fr_FR/*-paired.sexp.
+;; See probe-results/optkw/fr_FR/*-paired.sexp.
 (defparameter *initial-option-choices*
   '(("_ZOOM" "ALL" "CENTER" "DYNAMIC" "EXTENTS" "PREVIOUS" "SCALE" "WINDOW" "OBJECT"
      "IN" "OUT" "LEFT" "RIGHT" "ENTITY")
@@ -52,9 +52,9 @@
     (when (uiop:string-prefix-p "_" name)
       (concatenate 'string "_" (string-upcase (string-left-trim "." (subseq name 1)))))))
 
-(defun check-option-token (analysis driver command locale arg token choices &optional (dictionary command))
+(defun check-option-token (analysis driver command locale arg token choices dictionary first-p)
   (let ((dialect (analysis-dialect analysis)))
-    (multiple-value-bind (choice source) (resolve-option dialect locale dictionary token choices)
+    (multiple-value-bind (choice source) (prompt-choice dialect locale command dictionary token choices first-p)
       (cond ((eq source :ambiguous)
              (coverage-gap analysis "Ambiguous localized option at command prompt"))
             (choice
@@ -69,7 +69,9 @@
                        (list :id "INTERNATIONAL-OPTION" :driver driver :command command
                              :expression (format nil "~S" replacement)
                              :target (string-downcase (clautolisp.autolisp-reader:autolisp-dialect-name dialect))
-                             :evidence (list "cador/data/option-keywords.sexp" locale (string-downcase source))
+                             :evidence (list (if (eq source :paired) *first-prompt-file*
+                                                 "cador/data/option-keywords.sexp")
+                                             locale (string-downcase source))
                              :assumptions (list "standard command" "option prompt"))
                        (migration-location span span)))))))
       choice)))
@@ -105,7 +107,8 @@
 (defun check-command-options (analysis driver command locale args values)
   ;; Consume a known prompt at a time. Never search ahead for a plausible
   ;; keyword after an unknown argument, interactive selection or branch.
-  (let ((initial (cdr (assoc command *initial-option-choices* :test #'equal)))
+  (let ((start args)
+        (initial (cdr (assoc command *initial-option-choices* :test #'equal)))
         (words (loop for arg in args for tail = values then (rest tail)
                      collect (option-argument arg (first tail)))))
     (labels ((take ()
@@ -117,13 +120,13 @@
              (data-p ()
                (and (stringp (first words)) (plusp (length (first words)))))
              (keyword-at (choices &optional (dictionary command) abbreviations)
-               (let ((arg (first args)) (token (take)))
+               (let ((first-p (eq start args)) (arg (first args)) (token (take)))
                  (when (stringp token)
                    (if (uiop:string-prefix-p "_" token)
                        (let ((key (string-upcase (subseq token 1))))
                          (or (find key choices :test #'equal)
                              (cdr (assoc key abbreviations :test #'equal))))
-                       (check-option-token analysis driver command locale arg token choices dictionary)))))
+                       (check-option-token analysis driver command locale arg token choices dictionary first-p)))))
              (layers ()
                (loop while words
                      for option = (keyword-at initial command
@@ -184,4 +187,4 @@
              (when (equal "JUSTIFY" (keyword-at initial command '(("J" . "JUSTIFY"))))
                (keyword-at '("LEFT" "CENTER" "RIGHT" "ALIGN" "MIDDLE" "FIT" "TL" "TC" "TR"
                              "ML" "MC" "MR" "BL" "BC" "BR"))))
-            (initial (keyword-at initial))))))
+            (t (keyword-at initial))))))

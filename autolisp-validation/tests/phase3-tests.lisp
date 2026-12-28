@@ -234,4 +234,11 @@
   (assert (equal (option-advice "(command \"_ZOOM\") (command \"ET\")") '("\"_EXTENTS\"")))
   (assert (null (option-advice "(command-s \"_ZOOM\") (command-s \"ET\")")))
   (assert (null (option-advice "(vl-cmdf \"_ZOOM\") (vl-cmdf \"ET\")")))
+  (assert (equal (option-advice "(command \"_-HATCH\" \"Propriétés des hachures\")"
+                                "bricscad-v27") '("\"_P\"")))
+  (assert (null (option-advice "(command \"_-HATCH\" \"Propriétés des hachures\")"
+                               "bricscad-v25")))
+  (assert (null (option-advice "(command \"_-LAYER\" \"_NEW\" \"Nouveau calque\" \"\")"
+                               "bricscad-v27")))
+  (assert (null (option-advice "(command \"_-VPORTS\" \"2\")" "bricscad-v27")))
   :done)

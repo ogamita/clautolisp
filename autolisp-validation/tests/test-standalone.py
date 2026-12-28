@@ -337,6 +337,26 @@ def test_program(source, *, installed=False):
             assert cad.read_bytes()[hit["byteStart"]:hit["byteEnd"]] == f'"{local}"'.encode()
         cad.write_text('(command "_.ZOOM")\n(command "ET")')
         check([*portable, "--dialect", "autocad-2022", cad.name], 0, 'cad.lsp:2:10: warning: Use international option "_EXTENTS"')
+        # Replay the complete paired V27 first-prompt capture. '?' help,
+        # numeric viewport counts and +/- have no language-specific key.
+        prompts = (probe_root / "bricscad-v27-windows-paired.sexp").read_text(encoding="utf-8")
+        examples, expected_lines = [], []
+        for row in prompts.splitlines():
+            if row.startswith(' ("_'):
+                command = row.split('"')[1]
+            elif row.startswith('  ("'):
+                english, local = row.split('"')[1:4:2]
+                examples.append(f'(command-s "{command}" "{local}")')
+                if ("?" not in english and not english.startswith("create ")
+                        and not english.endswith(("(+)", "(-)"))):
+                    expected_lines.append(len(examples))
+        assert len(examples) == 281 and len(expected_lines) == 253
+        cad.write_text("\n".join(examples), encoding="utf-8")
+        check([*portable, "--dialect", "bricscad-v27", "--encoding", "utf-8",
+               "--format", "json", "--output", report.name, cad.name], 0)
+        hits = json.loads(report.read_text())["findings"]
+        assert [f["line"] for f in hits if f["id"] == "ALV-CMD-002"] == expected_lines
+        assert all(f["suggestions"][0]["expression"].startswith('"_') for f in hits)
         (root / "math.lsp").write_text("(setq n (- 2 2)) (/ 1 n)")
         check(["--advanced", "math.lsp"], 1, "ALV-TYPE-003")
         check(["--advanced", *preview, "math.lsp"], 2, "requires correctness")

@@ -274,6 +274,10 @@ ALV-CMD-002 runs with portability, refactoring and architecture. For example, =a
 
 ALV-CMD-002 follows supported point, selection, layer, text justification, offset and undo prompts. It also checks an international command name followed immediately by its answers in another top-level COMMAND call. Unknown inputs stop the trace. Layer names, text and values outside option positions receive no replacement.
 
+** Use paired BricsCAD V27 prompt labels
+
+For bricscad-v27 with fr_FR, ALV-CMD-002 also recognizes the compound labels in the paired Windows probe. A measured shortcut can replace a label when no single English token is available. The rule leaves help, numeric choices and punctuation alone.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
