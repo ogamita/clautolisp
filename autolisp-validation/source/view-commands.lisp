@@ -10,6 +10,23 @@
                           (advanced-option analysis :option-locale "fr_FR")
                           "_-PAN" value directions)))))
 
+(defun render-output (analysis name args facts)
+  (if (or (equal name "RENDER") (null (cddr args)))
+      (values (getf facts :render-destination) (getf facts :render-save) nil)
+      (let* ((mode (reference-choice analysis name (third args)
+                                     '(("RENDER WINDOW" "_R" "_WINDOW" "_RENDER WINDOW")
+                                       ("VIEWPORT" "_V" "_VIEWPORT") ("FILE" "_F" "_FILE"))))
+             (window (equal mode "RENDER WINDOW"))
+             (tail (if window (nthcdr 5 args) (cdddr args))))
+        (when (and mode (or (not window) (and (option-number-p (fourth args))
+                                              (option-number-p (fifth args)))))
+          (values (if window "window" (string-downcase mode))
+                  (if tail
+                      (reference-choice analysis name (first tail)
+                                        '(("YES" "_Y" "_YES") ("NO" "_N" "_NO")))
+                      (getf facts :render-save))
+                  (rest tail))))))
+
 (defun check-view-command (analysis target name args values facts state issue)
   (declare (ignorable state))
   (cond
@@ -55,5 +72,13 @@
      (funcall issue "ALV-CMD-221" (second args)
               "AutoCAD -PAN expects point displacement. Replace the BricsCAD direction with the intended displacement"
               :warning))
+    ((or (equal name "-RENDER") (and (eq target :bricscad-v25) (equal name "RENDER")))
+     (multiple-value-bind (destination save) (render-output analysis name args facts)
+       (when (and (equal "file" (getf facts :render-use))
+                  (member destination '("window" "viewport") :test #'equal)
+                  (equalp "no" save))
+         (funcall issue "ALV-CMD-222" (or (third args) (first args))
+                  "This render only updates the display. Choose a file destination or explicitly save the image"
+                  :warning))))
     ;; End of view checks.
     ))
