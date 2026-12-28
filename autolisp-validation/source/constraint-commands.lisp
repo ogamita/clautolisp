@@ -147,6 +147,17 @@
                "The custom simplification tolerance exceeds the permitted deviation. Reduce it and validate the geometry"
                :warning))))
 
+(defun stitch-inputs (analysis inputs facts)
+  (let* ((picks (bim-selection inputs))
+         (tail (if picks (nthcdr (1+ (length picks)) inputs) inputs))
+         (mode (reference-choice analysis "DMSTITCH" (first tail) '(("MODE" "_MO" "_MODE"))))
+         (setting (if mode
+                      (reference-choice analysis "DMSTITCH" (second tail)
+                                        '(("SOLID" "_SO" "_SOLID") ("SURFACE" "_SU" "_SURFACE")
+                                          ("AUTO" "_A" "_AUTO")))
+                      (when (or (null tail) (not picks)) (getf facts :stitch-mode)))))
+    (values (or picks (when mode (named-selection (cddr tail)))) setting)))
+
 (defun check-constraint-command (analysis target name args values facts state issue)
   (when (and (member target '(:bricscad-v25 :bricscad-v26)) (getf facts :deviation-limit)
              (member name '("DMSIMPLIFY" "DMSIMPLIFYALL") :test #'equal))
@@ -322,5 +333,13 @@
                            when (or all (member owner owners :test #'string-equal)) collect item)))
        (when removed
          (setf (effect-state-facts state) (list :stale-subentities removed)))))
+    ((and (eq target :bricscad-v25) (equal name "DMSTITCH"))
+     (multiple-value-bind (picks mode) (stitch-inputs analysis (rest args) facts)
+       (when (and picks (member mode '("AUTO" "SURFACE") :test #'equalp)
+                  (equal "open" (getf facts :stitch-boundary))
+                  (equal "solid" (getf facts :stitch-use)))
+         (funcall issue "ALV-CMD-190" (first picks)
+                  "DMSTITCH can leave a surface at this open boundary. Check watertightness and result type before relying on volume"
+                  :warning))))
     ;; End of constraint checks.
     ))

@@ -493,6 +493,8 @@ ALV-CMD-187 checks BricsCAD V25 DMSELECTEDGES followed by DMFILLET or DMCHAMFER 
 ALV-CMD-188 checks BricsCAD V25 DMSIMPLIFY and DMSIMPLIFYALL under --advanced. Map cached edges or vertices to owning solids in :removed-subentities (("edge" "body")) only for confirmed removals by this operation. Set :subentity-read "current" for ENTGET consumers relying on identity or "probe" for deliberate validity checks. Reassigning the reference clears that binding.
 .PP
 ALV-CMD-189 checks BricsCAD V25 and V26 DMSIMPLIFY and DMSIMPLIFYALL under --advanced. French Personnaliser is documented in the V26 option table only. Specify :deviation-limit (1 100) for a maximum deviation of 0.01 drawing units as numerator and denominator. Compare the last explicit custom tolerance, including localized labels. Auto tolerance cancels an earlier custom choice.
+.PP
+ALV-CMD-190 checks BricsCAD V25 DMSTITCH under --advanced. Provide :stitch-boundary "open" or "watertight" for the combined selection and :stitch-use "solid" or "inspect". The explicit Mode option takes precedence over :stitch-mode "auto", "solid" or "surface". Open boundaries in Auto or Surface mode cannot guarantee volume.
 .SH EXIT STATUS
 .TP
 .B 0
