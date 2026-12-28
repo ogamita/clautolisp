@@ -60,6 +60,11 @@
       (values (subseq inputs 0 2) mode token))))
 
 (defun check-presspull-pick (pick multiple facts issue)
+  (when (and (selected-entity-p pick facts :solid-face-picks)
+             (selected-entity-p pick facts :independent-solids))
+    (funcall issue "ALV-CMD-456" pick
+             "PRESSPULL offsets a face on the existing solid. Extrude a separate profile to obtain an independent solid"
+             :warning))
   (let* ((id (second (mesh-row pick facts :presspull-targets)))
          (scope (getf facts :presspull-scope :unknown)))
     (cond ((and multiple id (not (eq scope :unknown)) (not (member id scope :test #'equal)))

@@ -13807,14 +13807,14 @@
     (:id "ALV-CMD-455-NEG" :kind :negative :status :scenario :fixture "Use closed/bounded profile or verify resulting solid" :expect :no-finding)
     (:id "ALV-CMD-455-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-456" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-456" :revision 2 :category :cmd :volume :cad
    :title "Presspull on existing solid face treated as creation of independent extruded object"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Presspull on existing solid face treated as creation of independent extruded object" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: PRESSPULL")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PRESSPULL" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-456-POS" :kind :positive :status :scenario :fixture "Verified face branch offsets existing solid and consumer expects new independent solid" :expect :finding)
     (:id "ALV-CMD-456-NEG" :kind :negative :status :scenario :fixture "Construct separate extrusion or validate intended offset effect" :expect :no-finding)
