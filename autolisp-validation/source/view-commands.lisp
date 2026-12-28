@@ -1,5 +1,15 @@
 (in-package #:clautolisp.alv)
 
+(defun pan-direction-p (analysis value)
+  (when (stringp value)
+    (let ((directions '("LEFT" "RIGHT" "UP" "DOWN" "PAGE LEFT" "PAGE RIGHT" "PAGE UP" "PAGE DOWN")))
+      (or (member (string-upcase value) directions :test #'equal)
+          (and (uiop:string-prefix-p "_" value)
+               (member (string-upcase (subseq value 1)) directions :test #'equal))
+          (resolve-option (resolve-reader-dialect "bricscad-v25")
+                          (advanced-option analysis :option-locale "fr_FR")
+                          "_-PAN" value directions)))))
+
 (defun check-view-command (analysis target name args values facts state issue)
   (declare (ignorable state))
   (cond
@@ -39,6 +49,11 @@
           (eql 1 (getf facts :perspective)))
      (funcall issue "ALV-CMD-220" (first args)
               "BricsCAD -PAN requires PERSPECTIVE 0. Use compatible navigation or switch to parallel projection"
+              :warning))
+    ((and (target-matches-p target :autocad) (equal name "-PAN")
+          (pan-direction-p analysis (second values)))
+     (funcall issue "ALV-CMD-221" (second args)
+              "AutoCAD -PAN expects point displacement. Replace the BricsCAD direction with the intended displacement"
               :warning))
     ;; End of view checks.
     ))

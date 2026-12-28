@@ -1136,6 +1136,10 @@ ALV-CMD-219 checks BricsCAD V25 ANIMATIONEDITORRECORD under --advanced. Set :art
 
 ALV-CMD-220 checks BricsCAD -PAN under --advanced. Set :perspective 1 for a perspective view or 0 for parallel projection. Literal SETVAR writes update the active setting. This restriction applies to both directional keywords and displacement points.
 
+** Check BricsCAD pan directions in AutoCAD calls
+
+ALV-CMD-221 checks AutoCAD -PAN under --advanced. Recognize BricsCAD direction and Page keywords at the first prompt, including localized labels from the BricsCAD V25 option table. AutoCAD expects point displacement. An unknown first input stays unresolved.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

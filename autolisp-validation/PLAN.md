@@ -359,3 +359,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-218 Track animation editor availability before panel playback.
 - [x] ALV-CMD-219 Check animation recording destinations against the artifact root.
 - [x] ALV-CMD-220 Check perspective mode before BricsCAD command line panning.
+- [x] ALV-CMD-221 Check BricsCAD pan directions in AutoCAD calls.

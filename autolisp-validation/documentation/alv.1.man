@@ -555,6 +555,8 @@ ALV-CMD-218 checks BricsCAD V25 ANIMATIONEDITORPLAYBACK under --advanced. Provid
 ALV-CMD-219 checks BricsCAD V25 ANIMATIONEDITORRECORD under --advanced. Set :artifact-root "C:/artifacts" for permitted recording destinations. Compare explicit Zip-file and Folder destinations using absolute Windows drive or UNC path components. The lexical comparison assumes no filesystem aliases. Unknown or relative paths are unresolved.
 .PP
 ALV-CMD-220 checks BricsCAD -PAN under --advanced. Set :perspective 1 for a perspective view or 0 for parallel projection. Literal SETVAR writes update the active setting. This restriction applies to both directional keywords and displacement points.
+.PP
+ALV-CMD-221 checks AutoCAD -PAN under --advanced. Recognize BricsCAD direction and Page keywords at the first prompt, including localized labels from the BricsCAD V25 option table. AutoCAD expects point displacement. An unknown first input stays unresolved.
 .SH EXIT STATUS
 .TP
 .B 0
