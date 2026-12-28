@@ -205,6 +205,7 @@
                     :ply-thickness ("variable" "uniform")
                     :opposite-use ("parallel" "measured")
                     :script-origin ("untrusted" "trusted")
+                    :constraint-kind ("geometric" "mixed")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

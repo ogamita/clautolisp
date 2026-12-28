@@ -30,6 +30,7 @@
                (:file "source/file-commands")
                (:file "source/reference-commands")
                (:file "source/bim-commands")
+               (:file "source/constraint-commands")
                (:file "source/mechanical-commands")
                (:file "source/block-commands")
                (:file "source/reporting")

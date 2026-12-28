@@ -881,6 +881,10 @@ ALV-CMD-168 checks BricsCAD V25 under --advanced. For BIMSETREFERENCEFACE, set :
 
 ALV-CMD-169 checks BricsCAD V25 BIMPYTHON with --profile security or --profile assurance. Both enable advanced analysis. For the actual script chosen in the dialog supply :script-origin "untrusted", :selected-script "jobs/check.py" and :script-identity "build-17". Use :approved-scripts (("jobs/check.py" "build-17")) for verified canonical path and identity pairs. An empty list authorizes none. Omitted approval evidence is unknown. ALV neither opens nor runs the script.
 
+** Check dimensional effects of automatic constraints on BricsCAD
+
+ALV-CMD-170 checks BricsCAD AUTOCONSTRAIN under --advanced. List entities known to acquire dimensions at the configured tolerances in :auto-dimensioned ("edge"). Set :constraint-kind "geometric" for a geometric-only requirement. Selection alone cannot establish dimensional effects.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
