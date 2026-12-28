@@ -375,6 +375,7 @@
     (when (and (native-cad-p target)
                (member name '("REFEDIT" "-REFEDIT" "REFCLOSE" "REFSET") :test #'equal))
       (check-reference-command analysis name args facts state issue))
+    (document-postconditions target name (first args) facts state)
     (when (eq target :bricscad-v25)
       (check-layout-reference name args values facts state issue))
     (when (native-cad-p target)

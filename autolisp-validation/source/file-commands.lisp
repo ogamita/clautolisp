@@ -88,6 +88,23 @@
        (equal "available" (getf facts :usave-closeall))
        (equal "success" (getf facts :close-result))))
 
+(defun check-retained-drawing (facts issue &optional path)
+  (let ((token (getf facts :retained-active)))
+    (when (and token (if path (equal path (getf facts :active-drawing))
+                         (equal "required" (getf facts :active-close-use))))
+      (funcall issue "ALV-CMD-122" token
+               "USAVE-CLOSEALL keeps the active drawing open. Close it before exclusive file access" :warning))))
+
+(defun document-postconditions (target name token facts state)
+  (cond ((unsaved-close-p target name facts)
+         (setf (effect-state-facts state)
+               (list :retained-active token :active-drawing (getf facts :active-drawing)
+                     :active-close-use (getf facts :active-close-use)
+                     :active-close-result (getf facts :active-close-result))))
+        ((and (equal name "CLOSE") (getf facts :retained-active)
+              (equal "cancelled" (getf facts :active-close-result)))
+         (setf (effect-state-facts state) facts))))
+
 (defun check-close-scope (name token facts issue)
   (let ((allowed (getf facts :closable-drawings :unknown))
         (active (getf facts :active-drawing))

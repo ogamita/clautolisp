@@ -357,6 +357,8 @@ ALV-CMD-119 checks native DATALINKUPDATE in either direction under --advanced. L
 ALV-CMD-120 checks successful AutoCAD CLOSEALL and CLOSEALLOTHER and BricsCAD V25 WCLOSEALL under --advanced. Declare :close-result "success", :open-drawings ("a.dwg" "b.dwg") and :closable-drawings ("b.dwg"). CLOSEALLOTHER also needs :active-drawing "a.dwg". Use consistent canonical drawing identifiers. An empty permission list forbids all closes.
 .PP
 ALV-CMD-121 checks BricsCAD V25 USAVE-CLOSEALL under --advanced with :usave-closeall "available" and :close-result "success". ALV intersects :modified-drawings with :save-required-drawings, excluding :active-drawing. Supply consistent canonical identifiers for open drawings. The Express Tool needs explicit availability because no positive GETCNAME result was recorded.
+.PP
+ALV-CMD-122 checks BricsCAD V25 under --advanced with :usave-closeall "available" and :close-result "success". Set :active-close-use "required" if the caller needs the active drawing closed at return. With :active-drawing "a.dwg" ALV also checks a direct VL-FILE-RENAME or VL-FILE-DELETE on this file. A subsequent CLOSE with :active-close-result "success" discharges the obligation.
 .SH EXIT STATUS
 .TP
 .B 0
