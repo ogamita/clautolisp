@@ -1856,6 +1856,13 @@ current value, choices, position) to draw a flip arrow or a state dropdown. With
 dynamic-block parameter kind now has a working grip. See the clautolisp user manual, /The
 CLAL- namespace/.
 
+*2.7.29*: *CIRCLE tangent -- two ellipses in Ttt.* The tangent-circle solver behind
+CLAL-CIRCLE-TTT now handles a tangent-tangent-tangent request naming two ellipses and one
+line, circle or arc: it scans each ellipse's sweep, solves the radius closed-form from the
+third target on the ellipse normal, and requires the other ellipse's nearest perpendicular
+foot to be at that radius. Previously such a request reported "no tangent circle". Three
+ellipses in Ttt remain unsolved (a two-parameter numerical case).
+
 *2.7.27*: *Dynamic blocks -- the alignment parameter.* A dynamic block can now carry an
 =:alignment= parameter: it rotates the WHOLE block (every member, no selection) about its
 base point by (value - base-angle) degrees, the outermost orientation applied after the

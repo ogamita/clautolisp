@@ -325,13 +325,31 @@ to the ellipse equals R (dense sampling)."
       (is (< (abs (second (car sol))) 1d-3))         ; centre y = 0
       (is (< (abs (- (cdr sol) 1d0)) 1d-3)))))        ; radius 1
 
-(test circle-ttt-two-ellipses-stays-deferred
-  ;; Two or three ellipse targets in Ttt are still NIL (the harder multi-parameter
-  ;; conic case); the command then reports "no tangent circle" rather than erroring.
+(test circle-ttt-two-ellipses-and-a-circle
+  ;; Two ellipses + one circle in Ttt, solved numerically
+  ;; (deferred-cadgui-circle-tangent-residual-cases). Two ratio-1 ellipses (circles) r3 at
+  ;; (4,0) and (-4,0) and a circle r2 at (0,3); the radius-1 circle externally tangent to all
+  ;; three is centred (0,0) -- distance to each ellipse 4 = 1+3, to the circle 3 = 1+2. Picks
+  ;; near the touch points (1,0)/(-1,0)/(0,1) choose it. Mirrors the single-ellipse Ttt test
+  ;; with the roles of the ellipse and the two circles swapped, so the answer stays analytic.
+  (let* ((e1 (list :ellipse 4d0 0d0 3d0 0d0 0d0 3d0 0d0 (* 2d0 pi) 1d0 0d0))
+         (e2 (list :ellipse -4d0 0d0 3d0 0d0 0d0 3d0 0d0 (* 2d0 pi) -1d0 0d0))
+         (c (list :circle 0d0 3d0 2d0 0d0 1d0))
+         (sol (clautolisp.cador::circle-ttt e1 e2 c)))
+    (is (not (null sol)))
+    (when sol
+      (is (< (abs (first (car sol))) 1d-3))          ; centre x = 0
+      (is (< (abs (second (car sol))) 1d-3))         ; centre y = 0
+      (is (< (abs (- (cdr sol) 1d0)) 1d-3)))))        ; radius 1
+
+(test circle-ttt-three-ellipses-stays-deferred
+  ;; THREE ellipse targets in Ttt are still NIL (the two-parameter numerical case, a nested
+  ;; solve over two ellipse feet and the radius); the command then reports "no tangent
+  ;; circle" rather than erroring. Two ellipses + a line/circle/arc are now solved.
   (let ((e1 (list :ellipse 0d0 0d0 20d0 0d0 0d0 10d0 0d0 (* 2d0 pi) 0d0 10d0))
         (e2 (list :ellipse 0d0 30d0 20d0 0d0 0d0 10d0 0d0 (* 2d0 pi) 0d0 20d0))
-        (l1 (list :line 0d0 0d0 10d0 0d0 5d0 -1d0)))
-    (is (null (clautolisp.cador::circle-ttt e1 e2 l1)))))
+        (e3 (list :ellipse 30d0 15d0 10d0 0d0 0d0 20d0 0d0 (* 2d0 pi) 20d0 15d0)))
+    (is (null (clautolisp.cador::circle-ttt e1 e2 e3)))))
 
 (test command-circle-ttr-tangent-to-an-ellipse
   ;; End to end: an ELLIPSE entity (centre origin, major (20,0), ratio 0.5) and the

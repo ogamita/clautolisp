@@ -22,12 +22,14 @@
 ;;;; standalone ARC), a straight span to a FINITE :LINE segment -- its tangent
 ;;;; contact point must lie within the span, exactly as a bulged span's must lie on
 ;;;; the drawn arc sweep (%candidate-valid-p enforces both). A standalone LINE stays
-;;;; its infinite line. An ELLIPSE is tangent in Ttr and (single ellipse) Ttt: its
-;;;; parallel offset is not a conic, so it is solved numerically over the ellipse
-;;;; parameter (circle-ttr-ellipse / circle-ttt-ellipse), the touch constrained to
-;;;; the drawn sweep. Still deferred (deferred-cadgui-circle-tangent-curved): two or
-;;;; more ellipses in Ttt and ellipse+ellipse Ttr, and pick-side refinement for
-;;;; near-symmetric configurations (needs a vendor probe).
+;;;; its infinite line. An ELLIPSE is tangent in Ttr (single: circle-ttr-ellipse;
+;;;; two ellipses: circle-ttr-ellipse-ellipse) and in Ttt (one ellipse:
+;;;; circle-ttt-ellipse; two ellipses + a line/circle/arc: circle-ttt-two-ellipses):
+;;;; its parallel offset is not a conic, so it is solved numerically over the ellipse
+;;;; parameter, the touch constrained to the drawn sweep. Still deferred
+;;;; (deferred-cadgui-circle-tangent-residual-cases): THREE ellipses in Ttt (a
+;;;; two-parameter numerical solve), true 3D / spline-fit polyline tracing, and
+;;;; pick-side refinement for near-symmetric configurations (needs a vendor probe).
 
 ;;; --- tangent targets: the selected object reduced to its tangency geometry ---
 
@@ -956,12 +958,67 @@ or NIL. Numerical over the ellipse parameter and radius
                (best (%tangent-choose (mapcar #'car cands) tts)))
           (when best (find best cands :key #'car :test #'equal)))))))
 
+(defun %two-ellipse-ttt-centers (te1 te2 o)
+  "Centre+radius conses ((x y) . r) of circles tangent to :ELLIPSE TE1 (scanned over its
+sweep, both normal sides), to O (:LINE / :CIRCLE / :ARC, radius solved closed-form on the
+TE1 normal by %TTT-RADIUS-ON-NORMAL) and to :ELLIPSE TE2 (its nearest perpendicular foot
+at that same radius). TE1's touch is on its sweep by construction; TE2's is validated as a
+genuine on-sweep perpendicular foot (%ELLIPSE-ELLIPSE-TOUCH-VALID-P) and O's by
+%CANDIDATE-VALID-P (arc sweep / segment)."
+  (destructuring-bind (k cx cy mjx mjy mnx mny s sw px py) te1
+    (declare (ignore k cx cy mjx mjy mnx mny px py))
+    (let ((out '()) (n *ellipse-tangent-samples*))
+      (dolist (sgn '(1d0 -1d0))
+        (dolist (ob (%ttt-branches o))
+          (flet ((resid (th)
+                   (let* ((p (%tangent-ellipse-point te1 th)) (nn (%ellipse-normal te1 th))
+                          (r (%ttt-radius-on-normal p nn sgn o ob)))
+                     (when r
+                       (let ((c (list (+ (first p) (* sgn r (first nn)))
+                                      (+ (second p) (* sgn r (second nn))))))
+                         (values (- (%ellipse-nearest-foot te2 c) r) c r))))))
+            (let ((prev-th s) (prev-f (nth-value 0 (resid s))))
+              (loop for i from 1 to n
+                    for th = (+ s (* sw (/ i (float n 1d0))))
+                    for f = (nth-value 0 (resid th))
+                    do (when (and (numberp prev-f) (numberp f)
+                                  (or (<= (abs f) 1d-12) (minusp (* prev-f f))))
+                         (let ((root (%ttt-ellipse-bisect #'resid prev-th th)))
+                           (when root
+                             (multiple-value-bind (rf c r) (resid root)
+                               (declare (ignore rf))
+                               (when (and c r (> r *tangent-eps*)
+                                          (%ellipse-ellipse-touch-valid-p te2 c r)
+                                          (%candidate-valid-p c r (list o)))
+                                 (push (cons c r) out))))))
+                       (setf prev-th th prev-f f))))))
+      out)))
+
+(defun circle-ttt-two-ellipses (t1 t2 t3)
+  "The centre+radius (cons (x y) . r) of a circle tangent to three targets, exactly TWO an
+:ELLIPSE and the third a :LINE / :CIRCLE / :ARC, chosen by the pick points, or NIL.
+Numerical (deferred-cadgui-circle-tangent-residual-cases): scan each ellipse's sweep (both
+normal sides) for a trial centre on its normal whose radius makes the circle tangent to the
+third target, requiring the OTHER ellipse's nearest perpendicular foot to be at that radius;
+both scan orderings are tried and the candidates deduped. Three ellipses stay deferred (a
+two-parameter numerical solve)."
+  (let* ((tts (list t1 t2 t3))
+         (es (remove-if-not (lambda (x) (eq (first x) :ellipse)) tts))
+         (o (find-if-not (lambda (x) (eq (first x) :ellipse)) tts)))
+    (when (and (= 2 (length es)) o (member (first o) '(:line :circle :arc)))
+      (destructuring-bind (e1 e2) es
+        (let* ((cands (%dedup-ttt (append (%two-ellipse-ttt-centers e1 e2 o)
+                                          (%two-ellipse-ttt-centers e2 e1 o))))
+               (best (%tangent-choose (mapcar #'car cands) tts)))
+          (when best (find best cands :key #'car :test #'equal)))))))
+
 (defun circle-ttt (t1 t2 t3)
   "The centre+radius (cons (x y) . r) of a circle tangent to three targets, chosen
 by the pick points: three LINEs via circle-ttt-lines, any line/circle/arc mix via the
 general Apollonius solver, exactly one ellipse (two others line/circle/arc) via the
-numerical ellipse solver. NIL when no (on-sweep) solution exists, and for two or three
-ellipse targets (still deferred -- deferred-cadgui-circle-tangent-curved)."
+numerical single-ellipse solver, exactly two ellipses (third line/circle/arc) via the
+numerical two-ellipse solver. NIL when no (on-sweep) solution exists, and for three ellipse
+targets (still deferred -- deferred-cadgui-circle-tangent-residual-cases)."
   (when (and t1 t2 t3)
     (let ((ne (count :ellipse (list t1 t2 t3) :key #'first)))
       (cond
@@ -970,6 +1027,7 @@ ellipse targets (still deferred -- deferred-cadgui-circle-tangent-curved)."
              (circle-ttt-lines t1 t2 t3)
              (circle-ttt-general t1 t2 t3)))
         ((= ne 1) (circle-ttt-ellipse t1 t2 t3))
+        ((= ne 2) (circle-ttt-two-ellipses t1 t2 t3))
         (t nil)))))
 
 ;;; --- the engine commands ----------------------------------------------------

@@ -1,5 +1,5 @@
 # -*- mode:org; coding:utf-8 -*-
-#+TITLE: cadgui CIRCLE tangent: residual cases (two-ellipse Ttt, true 3D polyline, pick-side refinement)
+#+TITLE: cadgui CIRCLE tangent: residual cases (three-ellipse Ttt, true 3D polyline, pick-side refinement)
 #+STATUS: TODO
 #+PRIORITY: P3
 #+TYPE: feature
@@ -20,13 +20,20 @@ there and are gathered here so the parent could close.
 
 * Scope (what is left)
 
-- *Two or more ellipses in Ttt.* An ellipse's parallel offset is not a conic, so
-  the Apollonius solver has no ellipse case; =circle-ttt= returns NIL on any
-  ellipse target (guarded, reports "no tangent circle" rather than erroring). The
-  general multi-ellipse Ttt case has no closed-form radius along the driver
-  normal -- it needs a numerical nearest-foot over several ellipse parameters
-  simultaneously. Single-ellipse Ttt and two-ellipse Ttr are already handled.
-  The regression =circle-ttt-two-ellipses-stays-deferred= pins the current NIL.
+- *Two ellipses in Ttt.* DONE (clautolisp 2.7.29). =circle-ttt-two-ellipses=
+  (=%two-ellipse-ttt-centers=) handles exactly two ellipses plus one line / circle / arc:
+  it scans one ellipse's sweep (both normal sides) for a trial centre on its normal, solves
+  the radius closed-form from the third target there (=%ttt-radius-on-normal=), and requires
+  the OTHER ellipse's nearest perpendicular foot (=%ellipse-nearest-foot=) to be at that
+  radius; both scan orderings are tried and deduped, and both ellipse touches are validated
+  on-sweep. =circle-ttt= dispatches =ne=2= here. Test:
+  =circle-ttt-two-ellipses-and-a-circle= (two ratio-1 ellipses r3 at (+/-4,0) and a circle
+  r2 at (0,3) -> the radius-1 circle at the origin). STILL DEFERRED: *three ellipses in Ttt*
+  -- no closed-form radius for any single driver normal, so it needs a nested two-parameter
+  numerical solve (scan one ellipse's parameter; for each, root the radius so a second
+  ellipse's foot matches, then root the first parameter so the third ellipse's foot matches).
+  =circle-ttt= still returns NIL there; the regression
+  =circle-ttt-three-ellipses-stays-deferred= pins it.
 
 - *True 3D polyline tracing.* The 2.5.278 increment reduces an old-style
   VERTEX-run POLYLINE in the XY plane (the solver is 2D) and skips spline / fit
