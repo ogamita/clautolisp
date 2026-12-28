@@ -384,7 +384,7 @@
     (when (and (native-cad-p target) (equal name "-XREF"))
       (record-xref-delivery analysis args facts state))
     (when (eq target :bricscad-v25)
-      (check-bim-command analysis name args facts state issue)
+      (check-bim-command analysis name args values facts state issue)
       (check-mechanical-command analysis name args facts state issue))
     (document-postconditions target name (first args) facts state)
     (when (eq target :bricscad-v25)

@@ -141,7 +141,7 @@
     (cond ((and a b (= (length points) 2)) (= (third a) (third b)))
           ((and (null inputs) levels) (= (first levels) (second levels))))))
 
-(defun check-bim-command (analysis name args facts state issue)
+(defun check-bim-command (analysis name args values facts state issue)
   (track-bim-axes name (rest args) facts state)
   (when (member name '("BIMPROPAGATE" "BIMPROPAGATEPATTERN" "BIMPROPAGATECORNER"
                        "BIMPROPAGATEEDGES" "BIMPROPAGATELINEAR" "BIMPROPAGATEPLANAR") :test #'equal)
@@ -294,5 +294,14 @@
          (funcall issue "ALV-CMD-165" profile
                   "BIMWINDOWCREATE requires a closed profile. Close the curve or select a closed boundary"
                   :warning))))
+    ((and (equal name "BIMWINDOWUPDATE") (getf facts :failed-openings))
+     (let ((pick (second values)) (result (getf facts :opening-update)))
+       (cond ((equal result "failed") (setf (effect-state-facts state) facts))
+             ((and (consp pick) (eq (first pick) :stale-opening))
+              ;; An unknown correction cannot prove continued failure on the selected object.
+              (setf (effect-state-facts state)
+                    (list :failed-openings (remove (second pick) (getf facts :failed-openings)
+                                                   :test #'string-equal)
+                          :opening-update result :opening-read (getf facts :opening-read)))))))
     ;; End of BIM checks.
     ))

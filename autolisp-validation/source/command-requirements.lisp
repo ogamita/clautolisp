@@ -198,6 +198,8 @@
                     :section-axes ("world" "transformed" "current")
                     :section-update ("success" "cancelled")
                     :stair-rise ("positive" "unrestricted")
+                    :opening-read ("current" "inspect")
+                    :opening-update ("success" "failed")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
