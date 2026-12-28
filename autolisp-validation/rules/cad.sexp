@@ -11740,14 +11740,14 @@
     (:id "ALV-CMD-342-NEG" :kind :negative :status :scenario :fixture "Reestablish verified geolocation and map prerequisites" :expect :no-finding)
     (:id "ALV-CMD-342-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-343" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-343" :revision 2 :category :cmd :volume :cad
    :title "Position marker latitude outside documented geographic range"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Position marker latitude outside documented geographic range" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOMARKLATLONG")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOMARKLATLONG" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-343-POS" :kind :positive :status :scenario :fixture "Verified supplied latitude outside -90 to +90 degrees" :expect :finding)
     (:id "ALV-CMD-343-NEG" :kind :negative :status :scenario :fixture "Supply valid latitude after verified angle/unit conversion" :expect :no-finding)

@@ -1573,6 +1573,10 @@ ALV-CMD-341 checks AutoCAD GEOREMOVE under --advanced. Supply existing position 
 
 ALV-CMD-342 checks AutoCAD GEOREMOVE under --advanced. Set :geo-remove-result to "removed" or "cancelled" for the actual operation. A confirmed removal invalidates the drawing location and prevents subsequent GEOMAP activation or GEOMAPIMAGE capture. Off and unknown styles are excluded. Changing the geographic location ends the inference.
 
+** Validate marker latitude in decimal degrees and DMS
+
+ALV-CMD-343 checks AutoCAD GEOMARKLATLONG under --advanced. Latitude must lie within the inclusive interval from -90 to +90 degrees. ALV checks numeric ranges and signed decimal or degrees/minutes/seconds strings up to 64 characters. Unknown values, malformed components and ranges crossing a limit remain inconclusive.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

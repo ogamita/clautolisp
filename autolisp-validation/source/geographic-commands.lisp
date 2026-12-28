@@ -19,6 +19,41 @@
                       ("ESRI LIGHT" "_ESRILIGHT" "_ESRILIGHTGRAY")
                       ("ESRI DARK" "_ESRIDARK" "_ESRIDARKGRAY"))))
 
+(defun unsigned-degree-component (text)
+  (let* ((dot (position #\. text)) (digits (remove #\. text)))
+    (when (and (plusp (length digits)) (every #'digit-char-p digits)
+               (or (null dot) (= 1 (count #\. text))))
+      (/ (parse-integer digits) (if dot (expt 10 (- (length text) dot 1)) 1)))))
+
+(defun geographic-degrees (text)
+  ;; Follow CADOR typed-input DMS notation. Keep exact fractions at the
+  ;; poles and antimeridian and decline malformed minute/second fields.
+  (when (and (stringp text) (<= 1 (length text) 64))
+    (let* ((sign (char text 0))
+           (body (if (find sign "+-") (subseq text 1) text))
+           (d (position-if (lambda (c) (find c "Dd°")) body))
+           (m (position #\' body))
+           (s (position #\" body))
+           (degrees (unsigned-degree-component (subseq body 0 d))))
+      (when degrees
+        (let ((magnitude
+                (cond ((or (null d) (= (1+ d) (length body))) degrees)
+                      ((and m (< d m) (not (find #\. body :end d))
+                            (if s (and (< m s) (= (1+ s) (length body))) (= (1+ m) (length body))))
+                       (let ((minutes (unsigned-degree-component (subseq body (1+ d) m)))
+                             (seconds (if s (unsigned-degree-component (subseq body (1+ m) s)) 0)))
+                         (when (and minutes seconds (< minutes 60) (< seconds 60)
+                                    (or (null s) (not (find #\. body :end m))))
+                           (+ degrees (/ minutes 60) (/ seconds 3600))))))))
+          (when magnitude (if (char= sign #\-) (- magnitude) magnitude)))))))
+
+(defun geographic-range (value)
+  (if (and (consp value) (eq :range (first value))) value
+      (let ((n (geographic-degrees value))) (when n (list :range n n)))))
+
+(defun outside-degree-limit-p (range limit)
+  (and range (or (> (second range) limit) (< (third range) (- limit)))))
+
 (defun check-geographic-command (analysis target name args values facts state issue)
   (cond
     ((and (eq target :bricscad-v25) (equal name "GEOIMPORT"))
@@ -62,5 +97,9 @@
      (funcall issue "ALV-CMD-342" (first args)
               "GEOREMOVE cleared the geographic reference. Set the location and map prerequisites again before using the map"
               :warning))
+    ((and (target-matches-p target :autocad) (equal name "GEOMARKLATLONG"))
+     (when (outside-degree-limit-p (geographic-range (second values)) 90)
+       (funcall issue "ALV-CMD-343" (second args)
+                "Latitude lies outside -90 to +90 degrees. Verify units and latitude/longitude order" :warning)))
     ;; End of geographic checks.
     ))
