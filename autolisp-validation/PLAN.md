@@ -276,3 +276,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-135 Check default mechanical block creation against legacy consumers.
 - [x] ALV-CMD-136 Check global constraint deletion against authorized entities.
 - [x] ALV-CMD-137 Check parametric editing requirements before conversion to static geometry.
+- [x] ALV-CMD-138 Check AutoCAD parameter commands inside the Block Editor.

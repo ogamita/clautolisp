@@ -111,6 +111,10 @@
         (check-construction-items facts issue)
         (check-pending-action facts issue))
       (cond
+        ((and (equal name "-PARAMETERS") (eql editor 1))
+         (funcall issue "ALV-CMD-138" (first args)
+                  "AutoCAD does not accept -PARAMETERS in the Block Editor. Close the editor first" :warning)
+         (setf (effect-state-facts state) facts))
         ((member name '("BEDIT" "BCLOSE") :test #'equal)
          (let* ((open (equal name "BEDIT"))
                 (outcome (getf facts (if open :bedit-result :bclose-result))))
