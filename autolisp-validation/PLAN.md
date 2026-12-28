@@ -585,3 +585,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-444 Check uncrease selections against protected sharp features.
 - [x] ALV-CMD-445 Check retained BricsCAD BIM identity and tessellated surfaces.
 - [x] ALV-CMD-446 Check closure and planarity of planar surface object boundaries.
+- [x] ALV-CMD-447 Check source retention under the effective DELOBJ setting.

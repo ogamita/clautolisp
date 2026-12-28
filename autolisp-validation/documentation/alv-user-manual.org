@@ -2069,6 +2069,10 @@ ALV-CMD-445 checks BricsCAD CONVTOMESH under --advanced. Identify successful con
 
 ALV-CMD-446 checks AutoCAD PLANESURF Object under --advanced. Identify open single boundaries in :open-entities or supply complete ordered :profile-vertices rows (binding (x y z) ...), repeating the start at closure. ALV checks a single profile for gaps and each profile for noncoplanarity. Multiple open curves may form a closed contour together. The rectangular branch is excluded.
 
+** Check source retention under the effective DELOBJ setting
+
+ALV-CMD-447 checks AutoCAD PLANESURF Object and THICKEN under --advanced. Specify :delobj or use a literal SETVAR, :delobj-deletions rows (binding setting) for confirmed deletions at that setting including any prompts and associativity effects, and :retained-entities for required originals. A different or unknown setting invalidates the deletion evidence.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

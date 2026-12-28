@@ -394,6 +394,7 @@
                     :watertight-use ("required" "optional")
                     :merge-seal ("open" "unchecked" "verified")
                     :mesh-baseline ("preserve" "recompute")
+                    :delobj (-3 -2 -1 0 1 2 3)
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

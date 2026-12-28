@@ -13,7 +13,23 @@
                       (not (equal (subseq (first segments) 0 3)
                                   (nthcdr 3 (car (last segments)))))))))))
 
+(defun check-surface-retention (analysis name args facts issue)
+  (let ((picks (if (equal name "PLANESURF")
+                   (plane-object-picks analysis args)
+                   (multiple-value-bind (selection tail) (mesh-selection (rest args))
+                     (and tail selection)))))
+    (dolist (pick picks)
+      (let ((setting (second (mesh-row pick facts :delobj-deletions))))
+        (when (and setting (eql setting (getf facts :delobj))
+                   (selected-entity-p pick facts :retained-entities))
+          (funcall issue "ALV-CMD-447" pick
+                   (format nil "DELOBJ ~D removes this required source. Preserve it or migrate dependent references" setting)
+                   :warning))))))
+
 (defun check-surface-command (analysis target name args facts issue)
+  (when (and (target-matches-p target :autocad)
+             (member name '("PLANESURF" "THICKEN") :test #'equal))
+    (check-surface-retention analysis name args facts issue))
   (cond
     ((and (target-matches-p target :autocad) (equal name "PLANESURF"))
      (let ((picks (plane-object-picks analysis args)))
