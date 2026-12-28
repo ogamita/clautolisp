@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Detect attempts to unload partial geometry with Undo. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check partial open state before loading additional geometry. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Trace stale entity and object references across drawing revert. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

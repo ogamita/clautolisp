@@ -1324,6 +1324,10 @@ ALV-CMD-266 checks native REVERT under --advanced. List live entity names or obj
 
 ALV-CMD-267 checks AutoCAD PARTIALOAD under --advanced. Specify :fullopen 1 for a fully opened drawing or 0 for partial access. After OPEN or PARTIALOPEN the verified :open-extent determines the new state. Cancelled opens retain the previous state.
 
+** Detect attempts to unload partial geometry with Undo
+
+ALV-CMD-268 checks AutoCAD PARTIALOAD under --advanced. Specify :fullopen 0 and :partial-load "added" for confirmed additional geometry, and :partial-undo "unload" if U or UNDO is meant to remove it. A cancelled load or an undo mark alone is excluded.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

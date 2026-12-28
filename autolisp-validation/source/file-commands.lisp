@@ -103,6 +103,7 @@
 (defun inventory-after-open (facts)
   (let ((extent (getf facts :open-extent)))
     (list :inventory-scope (getf facts :inventory-scope)
+          :partial-load (getf facts :partial-load) :partial-undo (getf facts :partial-undo)
           :fullopen (cond ((equal extent "partial") 0)
                           ((equal extent "full") 1)
                           ((equal extent "cancelled") (getf facts :fullopen))))))
@@ -114,6 +115,10 @@
              :warning)))
 
 (defun document-postconditions (target name token facts state)
+  (when (and (target-matches-p target :autocad) (equal name "PARTIALOAD")
+             (eql 0 (getf facts :fullopen)) (equal "added" (getf facts :partial-load))
+             (equal "unload" (getf facts :partial-undo)))
+    (setf (effect-state-facts state) (list :pending-unload token)))
   (when (and (native-cad-p target) (equal name "REVERT")
              (equal "reopened" (getf facts :revert-result)) (getf facts :drawing-references))
     (setf (effect-state-facts state)
@@ -344,6 +349,17 @@
           (eql 1 (getf facts :fullopen)))
      (funcall issue "ALV-CMD-267" (first args)
               "PARTIALOAD requires a partially open drawing. Skip it for a fully opened drawing"
+              :warning))
+    ((and (getf facts :pending-unload)
+          (or (equal name "U")
+              (and (equal name "UNDO")
+                   (let ((arg (second args)))
+                     (or (and (typep arg 'clautolisp.autolisp-reader:integer-object)
+                              (plusp (clautolisp.autolisp-reader:integer-object-value arg)))
+                         (equal "" (string-literal arg))
+                         (reference-choice analysis name arg '(("BACK" "_B" "_BACK"))))))))
+     (funcall issue "ALV-CMD-268" (first args)
+              "Undo cannot unload geometry added by PARTIALOAD. Reopen with the intended partial selection"
               :warning))
     ;; End of file command checks.
     ))

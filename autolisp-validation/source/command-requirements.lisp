@@ -286,6 +286,8 @@
                     :inquiry-owner ("other" "self" "none")
                     :write-lock ("absent" "acquired")
                     :revert-result ("reopened" "cancelled")
+                    :partial-load ("added" "cancelled" "unchanged")
+                    :partial-undo ("unload" "edits")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
