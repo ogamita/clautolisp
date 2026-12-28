@@ -617,6 +617,8 @@ ALV-CMD-249 checks AutoCAD VIEWBACK under --advanced. Specify :model-edit "pendi
 ALV-CMD-250 checks AutoCAD VIEWGO and -VIEW Restore under --advanced. Specify :current-ucs "World" and :view-frames (("Front" "Fixture")) using frame IDs in one common inventory. With :coordinate-use "prior", check that a subsequent literal placement still uses the expected frame. Restoration of the previous UCS or transformed input avoids the warning.
 .PP
 ALV-CMD-251 checks AutoCAD VIEWGO and -VIEW Restore under --advanced. Specify :visible-layers ("Walls") for the complete current set and :view-layers (("Front" ("Doors"))) for saved visible layer sets restored with named views. Set :visibility-use "preserve" for consumers relying on unchanged visibility. An absent set is unknown and an empty set is meaningful.
+.PP
+ALV-CMD-252 checks AutoCAD VIEWPLAY under --advanced. Specify :named-views ("Front" "Flyover") as the complete drawing inventory. An empty inventory confirms that no view exists. An omitted inventory or dynamic name is inconclusive. Names are compared without regard to case.
 .SH EXIT STATUS
 .TP
 .B 0

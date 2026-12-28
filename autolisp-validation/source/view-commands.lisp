@@ -333,5 +333,12 @@
      (funcall issue "ALV-CMD-250" (second args)
               "Restoring the named view changed the UCS. Transform the coordinates or restore the intended frame"
               :warning))
+    ((and (target-matches-p target :autocad) (equal name "VIEWPLAY")
+          (stringp (second values)) (plusp (length (second values))))
+     (let ((key (second values)) (views (getf facts :named-views :unknown)))
+       (unless (or (eq views :unknown) (member key views :test #'string-equal))
+         (funcall issue "ALV-CMD-252" (second args)
+                  "VIEWPLAY cannot find the requested view. Select an existing named view"
+                  :warning))))
     ;; End of view checks.
     ))
