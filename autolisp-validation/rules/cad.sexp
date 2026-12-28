@@ -15108,14 +15108,14 @@
     (:id "ALV-CMD-508-NEG" :kind :negative :status :scenario :fixture "Verify start and stop lifecycle and produced artifact" :expect :no-finding)
     (:id "ALV-CMD-508-UNKNOWN" :kind :unknown :status :scenario :fixture "Recording state unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-509" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-509" :revision 2 :category :cmd :volume :cad
    :title "Security options assumed equivalent between product dialects"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :effects)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
    :parameters ()
    :message "Security options assumed equivalent between product dialects" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SECURITY" "AutoLISP Spec 0.14.87 / Command Entry: SECURITYOPTIONS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SECURITY" "AutoLISP Spec 0.14.87 / Command Entry: SECURITYOPTIONS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-509-POS" :kind :positive :status :scenario :fixture "Verified BricsCAD encryption dialog treated as AutoCAD executable restriction configuration or reverse" :expect :finding)
     (:id "ALV-CMD-509-NEG" :kind :negative :status :scenario :fixture "Select verified dialect-specific security capability and check resulting state" :expect :no-finding)

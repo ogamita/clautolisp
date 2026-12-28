@@ -98,5 +98,17 @@
      (funcall issue "ALV-CMD-507" (first args)
               "RSCRIPT re-enters this script without a permitted stop. Bound the repetitions or arrange authorized cancellation"
               :warning))
+    ((and (security-checks-p analysis) (getf facts :security-purpose)
+          (member name '("SECURITY" "SECURITYOPTIONS") :test #'equal))
+     (let ((capability (cond ((equal name "SECURITY") (and (eq target :bricscad-v25) "vba"))
+                             ((target-matches-p target :autocad) "executables")
+                             ((target-matches-p target :bricscad) "drawing"))))
+       (when (and capability (not (equal capability (getf facts :security-purpose))))
+         (funcall issue "ALV-CMD-509" (first args)
+                  (format nil "~A controls ~A here. Select the dialog for the required protection and verify its settings"
+                          name (cond ((equal capability "vba") "VBA macro permissions")
+                                     ((equal capability "drawing") "drawing encryption")
+                                     (t "executable restrictions")))
+                  :warning))))
     ;; End of session checks.
     ))

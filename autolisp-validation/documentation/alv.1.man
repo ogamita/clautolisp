@@ -1131,6 +1131,8 @@ ALV-CMD-506 checks SCRIPT and SHELL on AutoCAD and BricsCAD, SCRIPTCALL and WEBL
 ALV-CMD-507 checks AutoCAD and BricsCAD RSCRIPT including transparent invocations under --advanced. Specify :script-repeat "recursive" when the repeated script reaches RSCRIPT again or "once" otherwise. With :interaction "batch", set :script-stop "none" for no permitted termination, "bounded" for a verified bound or "cancel" for authorized cancellation.
 .PP
 ALV-CMD-508 checks BricsCAD V25 RECSCRIPT and STOPSCRIPT under --advanced. Specify :script-recording "active" or "idle", :record-start "saved" or "cancelled" for the file dialog, and :capture-commands as the canonical names of commands required in the recording. Carry state through ordinary editor operations and end capture on STOPSCRIPT. Unresolved commands invalidate the interval.
+.PP
+ALV-CMD-509 checks AutoCAD and BricsCAD SECURITYOPTIONS and BricsCAD V25 SECURITY under --profile security or assurance. Set :security-purpose to "executables", "drawing" or "vba". Compare the required capability with executable restrictions on AutoCAD, drawing encryption on BricsCAD, and VBA macro policy for SECURITY. Dialog invocation alone does not establish a settings change.
 .SH EXIT STATUS
 .TP
 .B 0
