@@ -5656,14 +5656,14 @@
     (:id "ALV-CMD-063-NEG" :kind :negative :status :scenario :fixture "M=2,N=2 with four valid points" :expect :no-finding)
     (:id "ALV-CMD-063-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-064" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-064" :revision 2 :category :cmd :volume :cad
    :title "3DMESH point count contradicts M times N grid"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :abstract-values)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :error :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "3DMESH point count contradicts M times N grid" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: 3DMESH")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: 3DMESH" "../probes/sunset/probe-current-properties-2.lsp")
    :tests (
     (:id "ALV-CMD-064-POS" :kind :positive :status :scenario :fixture "Verified M=2,N=3 and only five vertex points before terminal expectation" :expect :finding)
     (:id "ALV-CMD-064-NEG" :kind :negative :status :scenario :fixture "Six valid row-major vertices for M=2,N=3" :expect :no-finding)

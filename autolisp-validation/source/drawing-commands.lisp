@@ -193,7 +193,17 @@
           do (funcall issue "ALV-CMD-063" arg
                       "3DMESH requires each grid dimension to be between 2 and 256 inclusive" :error)))
 
-(defun check-drawing-command (analysis state args values issue)
+(defun check-mesh-vertices (args values issue)
+  (let ((m (known-grid-size (first values))) (n (known-grid-size (second values)))
+        (points (cddr args)))
+    (when (and m n (<= 2 m 256) (<= 2 n 256)
+               (every (lambda (value) (eq :point value)) (cddr values))
+               (/= (* m n) (length points)))
+      (funcall issue "ALV-CMD-064" (or (nth (* m n) points) (second args))
+               (format nil "3DMESH needs ~D vertices for a ~D by ~D grid. Received ~D"
+                       (* m n) m n (length points)) :error))))
+
+(defun check-drawing-command (analysis state driver args values issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
         (target (command-target analysis))
@@ -373,7 +383,9 @@
            (funcall issue "ALV-CMD-062" token
                     "Highlighting leaves no interference solid. Enable creation and verify the resulting entity" :warning))))
       ((and (or (native-cad-p target) (eq target :clautolisp)) (equal name "3DMESH"))
-       (check-mesh-grid (rest args) (rest values) issue))
+       (check-mesh-grid (rest args) (rest values) issue)
+       (when (or (equal "COMMAND-S" driver) (equal "required" (getf facts :terminal)))
+         (check-mesh-vertices (rest args) (rest values) issue)))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))
