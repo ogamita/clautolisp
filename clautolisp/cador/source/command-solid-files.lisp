@@ -111,7 +111,7 @@
                (let ((triangles '()) (left-out 0))
                  (dolist (solid solids)
                    (let ((mesh (ignore-errors
-                                (let ((faces (%solid-faces (entity-handle-data solid)))) (and faces (%solid-mesh faces fineness))))))
+                                (let ((faces (%solid-faces (entity-handle-data solid) t))) (and faces (%solid-mesh faces fineness))))))
                      (if mesh (setf triangles (append triangles mesh)) (incf left-out))))
                  (when (plusp left-out)
                    (%command-notice host "STLOUT: ~D solid~:P with a surface that clautolisp does not know left out." left-out))

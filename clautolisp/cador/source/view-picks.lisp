@@ -75,8 +75,8 @@
                  (chain (%curve-points host entity))))
             ((:3dsolid :region :3dface :surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface)
              (loop for edge in (ignore-errors (%edges-to-pick host entity))
-                   append (if (redge-centre edge)
-                              (let ((count (max 2 (ceiling (* *outline-arc-steps* (/ (redge-sweep edge) +turn+))))))
+                   append (if (or (redge-centre edge) (redge-curve edge))
+                              (let ((count (if (redge-curve edge) *outline-arc-steps* (max 2 (ceiling (* *outline-arc-steps* (/ (redge-sweep edge) +turn+)))))))
                                 (chain (loop for i from 0 to count collect (%redge-at edge (/ i count)))))
                               (chain (list (redge-from edge) (redge-to edge))))))
             (:insert

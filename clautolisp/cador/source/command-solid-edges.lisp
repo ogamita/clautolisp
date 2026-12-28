@@ -684,7 +684,7 @@ again until RETURN. A closed polyline, or a circle, in the plane of the side."
       (case key
         ((nil :exit) (return))
         (:undo (when *solid-edits* (funcall (pop *solid-edits*))))
-        (t (let* ((solid (%next-pick host #'%solid-p)) (faces (%solid-faces (entity-handle-data solid))))
+        (t (let* ((solid (%next-pick host #'%solid-p)) (faces (%solid-faces (entity-handle-data solid) (member key '(:check :clean :separate)))))
              (unless faces (%region-notice host "SOLIDEDIT: clautolisp cannot read this solid.") (throw 'no-more-answers t))
              (ecase key
                (:check (%region-notice host "This object is a valid ShapeManager solid."))

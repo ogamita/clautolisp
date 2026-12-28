@@ -29,9 +29,9 @@
 
 (defun %segments-of-edge (edge)
   "EDGE seen from above, as lines."
-  (if (null (redge-centre edge))
+  (if (%straight-p edge)
       (list (list (%xy (redge-from edge)) (%xy (redge-to edge))))
-      (let ((count (max 2 (ceiling (* *outline-arc-steps* (/ (redge-sweep edge) +turn+))))))
+      (let ((count (if (redge-curve edge) *outline-arc-steps* (max 2 (ceiling (* *outline-arc-steps* (/ (redge-sweep edge) +turn+)))))))
         (%chain->segments (loop for i from 0 to count collect (%xy (%redge-at edge (/ i count))))))))
 
 (defun %outline-of-sides (host entity)
@@ -46,6 +46,8 @@
 
 (defun %foot-on-edge (edge from)
   "The point of the line or the circle of EDGE where the way from FROM meets it at a right angle."
+  (when (redge-curve edge)
+    (let ((part (%nearest-part edge from))) (return-from %foot-on-edge (when (< 1d-9 part (- 1 1d-9)) (%redge-at edge part)))))
   (if (null (redge-centre edge))
       (let* ((way (%v- (redge-to edge) (redge-from edge))) (square (%dot-product way way)))
         (when (plusp square) (%v+ (redge-from edge) (%v* (/ (%dot-product way (%v- from (redge-from edge))) square) way))))

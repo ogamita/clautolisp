@@ -147,10 +147,11 @@ AutoCAD writes it; a group 3 after a full group 1, as the DXF reference has it, 
     ("vertex" :ref :new-integer :ref)
     ("straight-curve" :point :vector :range :range)
     ("ellipse-curve" :point :vector :vector :double :range :range)
+    ("intcurve-curve" :word :spline :range :range)
     ("point" :point))
   "What is in a record after its first fields, a reference, an integer and, but for a header or a transform, a reference. A
 :NEW-INTEGER is not in the lines of version 7, nor that of a coedge in those of 215, but in those of 218; a :RANGE is I, or F and
-a number; :SIDES is single, or double and another word.")
+a number; :SIDES is single, or double and another word; :SPLINE is what %SPLINE-OF-TOKENS reads.")
 
 (defparameter *acis-words*
   '(("forward" . nil) ("reversed" . t) ("forward_v" . nil) ("reverse_v" . t) ("double" . t) ("single" . nil) ("out" . nil)
@@ -174,7 +175,8 @@ a number; :SIDES is single, or double and another word.")
       (unless at (return (nreverse tokens)))
       (if (and (char= #\@ (char text at)) (< (1+ at) (length text)) (digit-char-p (char text (1+ at))))
           (multiple-value-bind (string end) (%acis-split-string text at) (push (list :string string) tokens) (setf at end))
-          (let ((end (or (position #\Space text :start at) (length text)))) (push (subseq text at end) tokens) (setf at end))))))
+          ;; BricsCAD writes no space after a brace
+          (let ((end (if (find (char text at) "{}") (1+ at) (or (position #\Space text :start at) (length text))))) (push (subseq text at end) tokens) (setf at end))))))
 
 (defun %acis-reference (token)
   (and (stringp token) (plusp (length token)) (char= #\$ (char token 0)) (parse-integer token :start 1 :junk-allowed t)))
@@ -207,6 +209,7 @@ began with its attribute only, and an edge had no parameters, which are NIL here
           (:sides (let ((word (next)))
                     (push (cons :word word) fields)
                     (when (equal word "double") (push (cons :word (next)) fields))))
+          (:spline (push (cons :spline (or (%spline-of-tokens (lambda () (and rest (pop rest)))) (return-from %typed-record nil))) fields))
           (:point (push (cons :point (triple)) fields))
           (:vector (push (cons :vector (triple)) fields))
           (:range (let ((word (next)))
@@ -239,11 +242,97 @@ began with its attribute only, and an edge had no parameters, which are NIL here
             (progn (when record (push (nreverse record) records)) (setf record '()))
             (push token record))))))
 
+;;; The curve of an edge that is a spline: { exactcur full nubs 3 open 2 0 3 1 3 and the points. In bytes the word is another one, and
+;;; full, open, closed and periodic are numbers. In version 4 there is no full. (probes/sunset/probe-solid-curves-in-bytes.lsp and
+;;; probe-solid-curves-in-old-text.lsp.)
+
+(defparameter *acis-closures* '("open" "closed" "periodic"))
+
+(defun %spline-of-tokens (next)
+  "The spline of the tokens that the function NEXT gives, up to its closing brace: (EXACT DEGREE CLOSURE KNOTS CONTROLS WEIGHTS FIT), with
+KNOTS ((PLACE COUNT) ...), where the ends count DEGREE times; NIL when it is not known. EXACT: nothing is lost when only this is
+kept, since the curve has no surfaces of its own."
+  (labels ((next () (funcall next))
+           (whole (token) (or (and (stringp token) (ignore-errors (parse-integer token))) (return-from %spline-of-tokens nil)))
+           (number () (let ((token (next))) (or (and (stringp token) (acis-text-number token)) (return-from %spline-of-tokens nil)))))
+    (unless (equal "{" (next)) (return-from %spline-of-tokens nil))
+    (let ((exact (member (next) '("exactcur" "exact_int_cur") :test #'equal)) (word (next)))
+      (cond ((equal word "full") (setf word (next)))
+            ((and (stringp word) (every #'digit-char-p word)) (unless (member (next) '("0" "full") :test #'equal) (return-from %spline-of-tokens nil)) (setf word (next))))
+      (unless (member word '("nubs" "nurbs") :test #'equal) (return-from %spline-of-tokens nil))
+      (let* ((degree (whole (next))) (closure (let ((word (next))) (or (position word *acis-closures* :test #'equal) (whole word)))) (count (whole (next)))
+             (knots (loop repeat count collect (list (number) (whole (next)))))
+             (controls '()) (weights '()))
+        (loop repeat (- (reduce #'+ knots :key #'second) degree -1)
+              do (push (list (number) (number) (number)) controls)
+                 (when (equal word "nurbs") (push (number) weights)))
+        (let ((fit (number)) (depth 1))
+          (loop until (zerop depth)
+                do (let ((token (next))) (cond ((null token) (return-from %spline-of-tokens nil)) ((equal token "{") (incf depth)) ((equal token "}") (decf depth)))))
+          (list (and exact t) degree closure knots (nreverse controls) (nreverse weights) fit))))))
+
+(defun %spline-tokens (spline version)
+  "The tokens of SPLINE in the text of VERSION."
+  (destructuring-bind (exact degree closure knots controls weights fit) spline
+    (declare (ignore exact))
+    (flet ((text (number) (acis-number-text number 19)))
+      (append (list "{" (if (<= 21200 version) "exact_int_cur" "exactcur")) (when (<= 21500 version) (list "22601")) (when (<= 700 version) (list "full"))
+              (list (if weights "nurbs" "nubs") (format nil "~D" degree) (nth closure *acis-closures*) (format nil "~D" (length knots)))
+              (loop for (place count) in knots collect (text place) collect (format nil "~D" count))
+              (loop for point in controls for at from 0 append (mapcar #'text point) when weights collect (text (nth at weights)))
+              (list (text fit) "null_surface" "null_surface" "nullbs" "nullbs" "I" "I" "0" "0" "0")
+              (when (<= 21200 version) (list "0"))
+              (list "F" "1" "F" "0")
+              (when (<= 21500 version) (list "UNEXTENDED" "UNEXTENDED"))
+              (list "}")))))
+
+(defun acis-spline-function (degree knots controls weights)
+  "A function of a parameter with the values POINT and DERIVATIVE of the spline of DEGREE, KNOTS as in %SPLINE-OF-TOKENS, CONTROLS and
+WEIGHTS or NIL; NIL when their numbers do not fit."
+  (let* ((controls (coerce controls 'simple-vector)) (weights (and weights (coerce weights 'simple-vector))) (count (length controls)) (last (length knots))
+         (knots (coerce (loop for (place count) in knots for i from 1 append (make-list (if (< 1 i last) count (1+ degree)) :initial-element place)) 'simple-vector)))
+    (when (= (length knots) (+ count degree 1))
+      (lambda (at)
+        (let* ((span (loop for i from degree below count when (or (= i (1- count)) (< at (svref knots (1+ i)))) return i)) (before nil)
+               (row (loop for i from (- span degree) to span
+                          collect (let ((weight (if weights (svref weights i) 1.0d0))) (append (mapcar (lambda (x) (* weight x)) (svref controls i)) (list weight))))))
+          (loop for r from 1 to degree
+                do (setf before row
+                         row (loop for (a b) on row while b for i from (+ (- span degree) r)
+                                   collect (let* ((low (svref knots i)) (high (svref knots (+ i (- degree r) 1))) (part (/ (- at low) (- high low))))
+                                             (mapcar (lambda (a b) (+ (* (- 1 part) a) (* part b))) a b)))))
+          (let* ((value (first row)) (size (- (svref knots (1+ span)) (svref knots span)))
+                 (slope (mapcar (lambda (a b) (* degree (/ (- b a) size))) (first before) (second before)))
+                 (weight (fourth value)) (point (mapcar (lambda (x) (/ x weight)) (subseq value 0 3))))
+            (values point (mapcar (lambda (dx x) (/ (- dx (* x (fourth slope))) weight)) (subseq slope 0 3) point))))))))
+
+(defun %place-on-spline (spline point)
+  "The parameter where SPLINE is nearest to POINT."
+  (destructuring-bind (degree closure knots controls weights fit) (rest spline)
+    (declare (ignore closure fit))
+    (let ((function (acis-spline-function degree knots controls weights)) (from (first (first knots))) (to (first (first (last knots)))))
+      (when function
+        (flet ((far (at) (reduce #'+ (mapcar (lambda (a b) (expt (- a b) 2)) (funcall function at) point))))
+          (let* ((count (* 8 (length knots))) (size (/ (- to from) count)) (best (loop with best = 0 with least = nil for i to count
+                                                                                      do (let ((far (far (+ from (* i size))))) (when (or (null least) (< far least)) (setf best i least far)))
+                                                                                      finally (return best)))
+                 (low (max from (+ from (* (1- best) size)))) (high (min to (+ from (* (1+ best) size)))))
+            (loop repeat 80
+                  do (let ((a (+ low (/ (- high low) 3))) (b (- high (/ (- high low) 3)))) (if (< (far a) (far b)) (setf high b) (setf low a))))
+            (let ((at (/ (+ low high) 2))) (cond ((<= (far from) (far at)) from) ((<= (far to) (far at)) to) (t at)))))))))
+
+(defun %inexact-spline-p (records)
+  "Whether one of the typed RECORDS has a spline that needs its surfaces: it can be read, and not be written."
+  (loop for (nil . fields) in records thereis (loop for (type . value) in fields thereis (and (eq type :spline) (not (first value))))))
+
 ;;; The parameters of the ends of an edge: along a line from its point, or the angle on an ellipse from its major axis; of an edge
 ;;; that goes against its curve, the opposite numbers.
 
 (defun %curve-parameter (curve point)
-  "Where POINT is on the typed record CURVE, a line or an ellipse; NIL on another curve."
+  "Where POINT is on the typed record CURVE, a line, an ellipse or a spline; NIL on another curve."
+  (when (equal "intcurve-curve" (first curve))
+    (let ((at (%place-on-spline (cdr (nth 5 curve)) point)))
+      (return-from %curve-parameter (and at (if (equal "reversed" (cdr (nth 4 curve))) (- at) at)))))
   (flet ((dot (u v) (reduce #'+ (mapcar #'* u v))))
     (let* ((values (mapcar #'cdr (nthcdr 4 curve))) (from (mapcar #'- point (first values))))
       (cond ((equal "straight-curve" (first curve)) (/ (dot from (second values)) (dot (second values) (second values))))
@@ -273,7 +362,10 @@ began with its attribute only, and an edge had no parameters, which are NIL here
                             (cond ((minusp (cdr curve)) (setf from 0.0d0 to 1.0d0)) ; a point, like that of a cone
                                   ((not (and from to)) (return nil))
                                   (t (when against (setf from (- from) to (- to)))
-                                     (when (and (equal "ellipse-curve" (first known)) (<= to (+ from 1d-10))) (incf to turn))))
+                                     (when (<= to (+ from 1d-10))
+                                       (cond ((equal "ellipse-curve" (first known)) (incf to turn))
+                                             ((equal "intcurve-curve" (first known))
+                                              (let ((knots (fourth (cdr (nth 5 known))))) (incf to (- (first (first (last knots))) (first (first knots))))))))))
                             (list name attribute number other start (cons :double (float from 1d0)) end (cons :double (float to 1d0))
                                   coedge curve sense string))))))))
 
@@ -323,7 +415,7 @@ began with its attribute only, and an edge had no parameters, which are NIL here
 (defun acis-bytes (lines)
   "LINES as the bytes of a file, a vector, or NIL when a record is not known."
   (let ((records (acis-typed-records lines)) (bytes (make-array 1024 :element-type '(unsigned-byte 8) :adjustable t :fill-pointer 0)))
-    (when records
+    (when (and records (not (%inexact-spline-p records)))
       (labels ((put (byte) (vector-push-extend byte bytes))
                (uint (value count) (dotimes (i count) (put (ldb (byte 8 (* 8 i)) value))))
                (int (value) (put 4) (uint value 4))
@@ -347,7 +439,17 @@ began with its attribute only, and an edge had no parameters, which are NIL here
                             (:double (put 6) (double value))
                             (:string (text 7 value))
                             (:word (put (if (cdr (assoc value *acis-words* :test #'equal)) #x0a #x0b)))
-                            ((:point :vector) (put (if (eq type :point) #x13 #x14)) (mapc #'double value))))
+                            ((:point :vector) (put (if (eq type :point) #x13 #x14)) (mapc #'double value))
+                            (:spline
+                             (destructuring-bind (exact degree closure knots controls weights fit) value
+                               (declare (ignore exact))
+                               (flet ((real (value) (put 6) (double value)) (choice (value) (put #x15) (uint value 4)) (name (string) (text #x0d string)))
+                                 (put #x0f) (name "exact_int_cur") (int 22601) (choice 0) (name (if weights "nurbs" "nubs")) (int degree) (choice closure) (int (length knots))
+                                 (loop for (place count) in knots do (real place) (int count))
+                                 (loop for point in controls for at from 0 do (mapc #'real point) (when weights (real (nth at weights))))
+                                 (real fit) (name "null_surface") (name "null_surface") (name "nullbs") (name "nullbs") (put #x0b) (put #x0b)
+                                 (loop repeat 4 do (int 0))
+                                 (put #x0a) (real 1.0d0) (put #x0a) (real 0.0d0) (choice 0) (choice 0) (put #x10))))))
                  (put #x11))
         (text #x0e "End") (text #x0e "of") (text #x0e "ASM") (text #x0d "data"))
       bytes)))
@@ -358,6 +460,7 @@ began with its attribute only, and an edge had no parameters, which are NIL here
                      ((search "plane-surface" name) '(("forward_v" "reverse_v")))
                      ((equal name "cone-surface") '(("I" "F") ("I" "F") ("forward" "reversed")))
                      ((equal name "transform") '(("no_rotate" "rotate") ("no_reflect" "reflect") ("no_shear" "shear")))
+                     ((member name '("intcurve-curve" "spline-surface") :test #'equal) '(("forward" "reversed")))
                      ((search "surface" name) '(("forward_v" "reverse_v")))
                      ((member name '("coedge" "edge") :test #'equal) '(("forward" "reversed"))))))
     (loop for value in values for pair = (or (pop pairs) '("I" "F")) collect (if value (second pair) (first pair)))))
@@ -384,7 +487,9 @@ began with its attribute only, and an edge had no parameters, which are NIL here
                                       (when (= tag #x0d)
                                         (let ((whole (format nil "~{~A~^-~}" (reverse name))))
                                           (when (eql 0 (search "End-of-" whole)) (return))
-                                          (setf fields (list whole) name '())))))
+                                          ;; within a record it is a word of a spline or of a surface of one
+                                          (if fields (push whole fields) (setf fields (list whole)))
+                                          (setf name '())))))
                        (#x11 (let* ((all (nreverse fields)) (type (first all))
                                     (words (%words-of-booleans type (loop for field in all
                                                                           when (consp field) collect (cdr field)))))
@@ -534,7 +639,7 @@ not known, or when they are of a version that is old enough."
   "LINES in VERSION, with END at the end of the first one, or NIL when a record is not known. Before version 20800 there was no header
 record: HEADLESS leaves it out; before version 7 a record began with its attribute only."
   (let* ((lines (acis-plain-lines lines)) (records (acis-typed-records lines)))
-    (when records
+    (when (and records (not (%inexact-spline-p records)))
       (let ((records (if headless (rest records) records)))
         (list* (format nil "~D ~D ~A          " version (length records) end)
                (if headless
@@ -551,6 +656,7 @@ record: HEADLESS leaves it out; before version 7 a record began with its attribu
                                                     (:double (list (acis-number-text value 19)))
                                                     (:string (list (format nil "@~D ~A" (length value) value)))
                                                     (:word (list value))
+                                                    (:spline (%spline-tokens value version))
                                                     ((:point :vector) (mapcar (lambda (number) (acis-number-text number 19)) value)))))))))))
 
 (defun %fields-of-version (name fields version)

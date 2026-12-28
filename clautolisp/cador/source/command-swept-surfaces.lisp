@@ -47,6 +47,17 @@ that the surface keeps of it."
                   :normal (if (eq :line (entity-handle-kind entity)) (%line-profile-way (%redge-direction (first edges) 0)) (outline-normal outline))
                   :groups (%curve-profile-groups entity edges (outline-closed outline) (outline-normal outline)))))))))))
 
+;;; Measured: the front of a surface is at the outside of the first arc that it was made with; that of one of straight lines is where the
+;;; way along the profile crossed with the way that the profile goes points. That of a line along a path with arcs is to the path's front, or
+;;; at its right when the line stands on it.
+(defun %sheet-fronted (faces kinds &optional up)
+  "FACES, all turned around when the first of KINDS among them has its front inside, or, when there is none, the first has it against UP."
+  (let ((round (find-if (lambda (face) (member (sface-kind face) kinds)) faces)))
+    (if (cond (round (minusp (if (eq :cone (sface-kind round)) (sface-cosine round) (sface-radius round))))
+              ((and up faces (eq :plane (sface-kind (first faces)))) (< (%dot-product up (sface-axis (first faces))) -1d-9)))
+        (mapcar #'%face-from-behind faces)
+        faces)))
+
 ;;; --- EXTRUDE ------------------------------------------------------------------------------------------------------------
 
 (defun %extruded-surface (host profile way height taper)
@@ -66,7 +77,10 @@ that the surface keeps of it."
     (multiple-value-bind (faces why) (%extruded-faces (make-region-face :normal normal :loops loops) way taper (not closed))
       (if (null faces)
           (values nil why)
-          (%surface-data host "EXTRUDEDSURFACE" (let ((sides (reverse (butlast faces 2)))) (if (and closed (%bricscad-p)) (append (rest sides) (list (first sides))) sides))
+          (%surface-data host "EXTRUDEDSURFACE" (let ((sides (reverse (cond (closed (butlast faces 2))
+                                                                                       (line (%sheet-fronted (butlast faces 2) '() (%cross-product (%redge-direction line 0) way)))
+                                                                                       (t (%sheet-fronted (butlast faces 2) '(:cone)))))))
+                                                    (if (and closed (%bricscad-p)) (append (rest sides) (list (first sides))) sides))
                          (%extruded-groups (%surface-profile-groups profile) way (%middle-of-edges (first loops) closed) closed
                                            (%axes-of-profile (%surface-profile-entity profile) (first loops) normal)
                                            (if (and (%bricscad-p) (minusp (%dot-product way normal))) (- taper) taper)))))))
@@ -98,7 +112,10 @@ that the surface keeps of it."
          (normal (if line
                      (let ((across (%cross-product along (%redge-direction line 0))))
                        (if (< (%vlen across) 1d-9) (%cross-product along (%v- (redge-from line) base)) across))
-                     (%surface-profile-normal profile))))
+                     (%surface-profile-normal profile)))
+         (open (not (%surface-profile-closed profile))) (first (first (first loops)))
+         (way (%v* (if (minusp (if turned (- angle) angle)) -1 1) (%cross-product along (%v- (%redge-at first 1/2) base))))
+         (normal (if (and open (minusp (%dot-product way normal))) (%v* -1 normal) normal)))
     (when (< (%vlen normal) 1d-9) (return-from %revolved-surface (values nil :plane)))
     (multiple-value-bind (faces why)
         (%revolved-faces (make-region-face :normal (%vunit normal) :loops loops) base axis (if turned (- angle) angle) start)
@@ -109,7 +126,8 @@ that the surface keeps of it."
               ;; it is kept where it starts
               (let ((motion (%rotation base axis start)))
                 (setf loops (%moved-loops loops motion) groups (%moved-profile groups motion))))
-            (%surface-data host "REVOLVEDSURFACE" (if (< (- +turn+ 1d-9) (abs angle)) faces (butlast faces 2))
+            (%surface-data host "REVOLVEDSURFACE" (let ((sides (if (< (- +turn+ 1d-9) (abs angle)) faces (butlast faces 2))))
+                                                               (%joined-in-sheet (if open (%sheet-fronted sides '(:round)) sides)))
                            (%revolved-groups groups
                                              (if (%bricscad-p) end (%v+ base (%v* (%middle-along loops base along) along)))
                                              (if turned (%v* -1 along) along) angle (if turned (- start) start))))))))
@@ -238,7 +256,16 @@ BASE is the point of it that goes on the path, and ALIGNED whether it turns to i
             (if (null faces)
                 (values nil why)
                 (%surface-data
-                 host "SWEPTSURFACE" (reverse (if closed faces (butlast faces 2)))
+                 host "SWEPTSURFACE" (let ((sides (if closed faces (butlast faces 2))))
+                                       (reverse
+                                        (cond ((or closed extrude (not open)) sides)
+                                              ((and line (some #'redge-centre edges))
+                                               (let* ((up (%3d (%group (entity-handle-data path) 210 (list 0.0d0 0.0d0 1.0d0))))
+                                                      (front (%surface-normal (first sides) start)) (high (%dot-product front up)))
+                                                 (if (minusp (if (< (abs high) 1d-9) (%dot-product front (%cross-product way up)) high))
+                                                     (mapcar #'%face-from-behind sides)
+                                                     sides)))
+                                              (t (%sheet-fronted sides '(:cone :round))))))
                  (%swept-groups
                   (cond (extrude (%surface-profile-groups profile))
                         ;; BricsCAD writes 90 37, 70 1 for a closed one, a region without its body, which LibreDWG cannot write to a file

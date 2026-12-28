@@ -72,6 +72,9 @@ the perimeter leaves out. A line, an arc and a polyline in space have an area on
          (row (%entity-property entity "Area"))
          (open (member type '("ARC" "LINE") :test #'string=))
          (spatial (and (string= type "POLYLINE") (logtest 8 (%group data 70 0)))))
+    (when (member type '("3DSOLID" "SURFACE" "PLANESURFACE" "EXTRUDEDSURFACE" "REVOLVEDSURFACE" "SWEPTSURFACE") :test #'string=)
+      (let ((faces (funcall '%solid-faces data t)))
+        (return-from %area-of-entity (when faces (values (funcall '%area-of-faces faces) 0.0d0)))))
     (when (string= type "REGION")
       (return-from %area-of-entity
         (values (%get-entity-property host entity row) (%get-entity-property host entity (%entity-property entity "Perimeter")))))

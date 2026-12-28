@@ -19,18 +19,33 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
 
 * Not done
 
-- Solids whose sides meet in a curve other than lines, circles and ellipses (two cylinders of different radius that cross, a ball beside
-  the axis of a cylinder, a cone cut along a parabola or hyperbola) are left as they are, with a message; the products make the curve.
+- Solids whose sides meet in a curve other than lines, circles and ellipses are done in 2.6.263 (=cador/source/space-curves.lisp=,
+  =solid-meetings.lisp=; =probes/sunset/probe-solid-curved-meetings.lsp=, =probe-solid-curves-in-bytes.lsp=, =-in-old-text.lsp=,
+  =-as-splines.lsp=, AutoCAD 2022, BricsCAD V25 and V27): all 60 cases of the probe have the volume (within 0.2 %) and the numbers of
+  edges and parts of AutoCAD. What differs still:
+  - Sides that only touch each other inside, at a point or along a line, are left as they are, with a message (where two curves cross at
+    such a point, as with cylinders of one radius, it is done).
+  - BricsCAD makes the sides of a sweep with a corner at an arc as spline surfaces: other edges and parts, nearly the same volume; and
+    the edge of a cone that goes on around it has one part more there.
+  - The curves have more nodes than those of the products (some 250 where they have 32), as they are made exact to 1e-8.
+  - The solids that the products write with such edges (=int_int_cur=) are read, from text and from bytes, measured and cut: their curves
+    are up to 1e-5 beside the surfaces and are made exact before. But one that was not changed keeps the text of its own version in a file
+    of an older one, as before, since the surfaces in the edge are not rewritten.
+  - BricsCAD V25 and V27 read these solids from our files with the right volumes, but one, a sweep over a line, an arc and a line with a
+    corner, has Volume there in some files (103.6703) and the error 80200003 in others, for the same solid. AutoCAD's check finds it
+    valid in all of them. The cause is not known.
+  - FILLET, CHAMFER, OFFSETEDGE, the SOLIDEDIT options for faces, THICKEN and LOFT refuse solids with such edges, as before.
 - =INTERSECT= of a solid with a region makes a =SURFACE= in BricsCAD when they meet; here nothing is changed.
 - After a boolean the products keep the colours of the solids in their faces; here the solid only loses its own colour, as theirs does.
 - =Boolean= of two solids that have nothing in common leaves an object without data in AutoCAD and an empty solid in BricsCAD; here
   the object is erased.
-- The option Surface of =SLICE=; =INTERFERE= without the dash is a dialog. Under the BricsCAD dialects the layer of =-INTERFERE= is
+- =INTERFERE= without the dash is a dialog. Under the BricsCAD dialects the layer of =-INTERFERE= is
   "Interferences"; a French V25 calls it "Interférences".
 - Not to be probed again: =-INTERFERE= in the core console of AutoCAD, which it ends. BricsCAD V25 and V27 move a point given to
   =SLICE= or =SECTION= that lies on an edge to its end or middle, even while OSMODE is 0: give points away from the objects.
 
-- Paths: a corner between a line and an arc, or between two arcs, in =SWEEP= and =EXTRUDE= (the products mitre it); an arc that does not
+- Paths: a corner between a line and an arc, or between two arcs, of an outline that is not square to the path (one that is, is done in
+  2.6.263); an arc that does not
   start square to an outline that is not turned; splines, ellipses and helices; the options Scale and Twist of =SWEEP=. All these are
   left as they are, with a message.
 - =POLYSOLID=: the option Separate Off of BricsCAD (one solid); a 3D polyline as the object, of which BricsCAD makes a wall in a strange
@@ -58,7 +73,9 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
     0.15 cannot write that to a DWG file, so the outline is kept as it is on AutoCAD.
   - The corner where the profile of a REGION begins, the pieces of closed round surfaces in =EXPLODE= (AutoCAD draws the line where
     they close twice), and the order of the sides of an extruded solid there.
-  - =THICKEN= of a revolved or a swept surface: AutoCAD makes a solid of it, here nothing.
+  - Which side of a surface is its front (where =THICKEN= goes) is as on AutoCAD since 2.6.264 for the 104 cases of
+    =probe-surfaces-front.lsp=; not measured: a line that leans on a path with arcs, a profile of lines and arcs that turn both ways, and
+    BricsCAD (it takes no =THICKEN= in a script).
   - =PYRAMID= with RETURN for the height on BricsCAD makes a solid of the volume 0; here it is refused.
 - Solids of opened files with an edge or a surface other than planes, cylinders, cones, spheres and tori, lines, circles and
   ellipses: they are kept and moved, but have no numbers, no box and no picture.
@@ -84,8 +101,18 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   =probes/sunset/probe-surfaces-and-solids.lsp= to =-4.lsp=, AutoCAD 2022, BricsCAD V25 and V27). Not done:
   - the surface that AutoCAD makes of a 3DFACE whose corners are not in one plane (a spline surface; here a message, and the
     face stays, as it does on BricsCAD);
-  - =SLICE= and the booleans of surfaces, which make a =SURFACE=;
-  - THICKEN of round surfaces other than a cylinder or a part of one, of leaning ones, and of surfaces that stand on several ways;
+  - =SLICE= and the booleans of surfaces, and =THICKEN= of round surfaces, are done in 2.6.264 (=cador/source/sheet-booleans.lisp=,
+    =command-sheet-booleans.lisp=; =probe-surfaces-cut.lsp=, AutoCAD 2022, BricsCAD V25 and V27). What differs still:
+    - a surface turned all the way around has on the products a line where it begins, which stays as an edge between its pieces and ends;
+      here it has none, so there are fewer edges after a cut (areas and shapes are the same);
+    - =INTERSECT= of three or more surfaces that cross is refused with a message;
+    - =THICKEN= of a surface whose faces meet at an angle, other than one that stands upright, or whose sides would be no plane, cylinder
+      or cone;
+    - BricsCAD V25 and V27 hang in a script at =UNION= of surfaces, and at =SUBTRACT= with a surface among what is taken off; there we do
+      as AutoCAD;
+    - =SUBTRACT= of a solid that has all of a surface leaves both on AutoCAD, and so do we; BricsCAD V27 leaves an empty solid;
+    - AutoCAD wants the part of a cut surface that stays to be picked, and a point in a script leaves its command in a state where all
+      parts are there; here nothing is changed then;
   - in the group 310 of an EXTRUDEDSURFACE the outline of an old polyline, a wide one or a TRACE is kept as that of a light
     polyline (type 77), where the products have their own types (15, 37, 502); the point of the group 46 of a flat line that
     does not go along x is assumed;
@@ -102,8 +129,6 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
     Loop in FILLET, and in Rotate two points only. V25 has other edges and faces than the point picked in this script; its
     volumes are of no use here.
   - Known differences that stay:
-    - FILLET of a straight edge that ends at a bow, without Chain, makes a curve where two cylinders of different radii meet:
-      refused here, 991.67 on the CADs for the box of the probe. CHAMFER does it.
     - The side with the first distance: 1 of 6 edges of a step of two boxes differs, 1 of 12 of an extrusion on V27; and in
       a loop of CHAMFEREDGE one of the four edges has it the other way on AutoCAD (954.333, here 955.333). It comes from the
       direction of the edges in the body, which clautolisp does not keep.

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.262 / alfe 2.6.262 /
-read-autolisp 2.6.262). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.264 / alfe 2.6.264 /
+read-autolisp 2.6.264). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1946,6 +1946,27 @@ horizontal direction) of the products, DIMANGULAR under the AutoCAD dialects its
 and EXPLODE of a region there gives lines with the normal of the region. Objects that lean are no sides of the areas of -BOUNDARY
 and -HATCH any more under the AutoCAD dialects; under those of BricsCAD a polyline of straight sides counts as it is seen from
 above.
+
+*2.6.263*: *Solids whose round sides cross.* UNION, SUBTRACT, INTERSECT, INTERFERE, SLICE, SECTION and the Boolean and SliceSolid
+methods now work where the sides of the solids meet in another curve than a line, a circle or an ellipse: two cylinders of different
+radius, a ball or a cylinder in the side of a cone, a ring cut anywhere, a cone cut along a parabola or a hyperbola. Before, such
+solids were left unchanged with a message. SWEEP and EXTRUDE along a path make the corner between a line and an arc, or between two
+arcs. The solids can be edited further, EXPLODE and XEDGES give the curves as splines, and DXF and DWG files of all versions hold
+them: AutoCAD 2022 finds the solids in them valid. Such solids of files that AutoCAD and BricsCAD wrote are read and can be cut too.
+Volumes, and the numbers of faces and edges, are those of AutoCAD 2022; BricsCAD makes the sides of such a sweep as spline surfaces,
+so that its EXPLODE gives other parts. Solids whose round sides only touch each other inside are still left as they are, with a
+message.
+
+*2.6.264*: *Surfaces cut, joined and made thick.* SLICE cuts surfaces, by a plane or by another surface, and its option Surface cuts
+solids by a surface. SUBTRACT and INTERSECT of surfaces and solids give the part of the surfaces that is outside or inside of the
+solids; UNION of surfaces makes one of them, divided where they meet; INTERSECT of surfaces draws the lines and arcs where they
+meet. Before, these were left unchanged with a message. THICKEN works on round, revolved and swept surfaces, also after such a cut,
+and to the side that AutoCAD takes: some revolved and swept surfaces had their front at the other side. AREA with Object takes
+solids and surfaces. FILLET of an edge of a solid that runs into a rounded one works without the option Chain. What is left, areas
+and edges are those of AutoCAD 2022 and BricsCAD V27; BricsCAD hangs in a script when surfaces are joined with each other or
+subtracted, so there clautolisp does under its dialects what AutoCAD does. DXF and DWG files hold the new surfaces, and AutoCAD 2022
+finds them valid; in a DWG file a surface that is not one of EXTRUDE, REVOLVE or SWEEP is a body, as before. Three or more surfaces
+that cross are not intersected.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -8,13 +8,27 @@
 ;;;; selection, crossing selection and picking an object by a point on it
 ;;;; are all answered from the outline.
 
-(defun %v- (a b) (mapcar #'- a b))
+(defmacro %with-triples (triples fast slow)
+  "FAST where each of TRIPLES, (LIST X Y Z), is a list of three double floats, which X Y Z are then; SLOW otherwise. Points of solids are
+such ones, and there are millions of them."
+  (let ((tests '()) (bindings '()))
+    (loop for (list x y z) in triples
+          do (let ((rest (gensym)) (last (gensym)))
+               (setf bindings (append bindings `((,x (car ,list)) (,rest (cdr ,list)) (,y (car ,rest)) (,last (cdr ,rest)) (,z (car ,last))))
+                     tests (append tests `((typep ,x 'double-float) (typep ,y 'double-float) (typep ,z 'double-float) (null (cdr ,last)))))))
+    `(let* ,bindings (if (and ,@tests) ,fast ,slow))))
 
-(defun %v+ (a b) (mapcar #'+ a b))
+(defun %v- (a b) (%with-triples ((a ax ay az) (b bx by bz)) (list (- ax bx) (- ay by) (- az bz)) (mapcar #'- a b)))
 
-(defun %v* (k v) (mapcar (lambda (x) (* k x)) v))
+(defun %v+ (a b) (%with-triples ((a ax ay az) (b bx by bz)) (list (+ ax bx) (+ ay by) (+ az bz)) (mapcar #'+ a b)))
 
-(defun %vlen (v) (sqrt (reduce #'+ (mapcar (lambda (x) (* x x)) v))))
+(defun %v* (k v)
+  (if (typep k 'double-float)
+      (%with-triples ((v x y z)) (list (* k x) (* k y) (* k z)) (mapcar (lambda (x) (* k x)) v))
+      (mapcar (lambda (x) (* k x)) v)))
+
+(defun %vlen (v)
+  (%with-triples ((v x y z)) (sqrt (the (double-float 0.0d0) (+ (+ (* x x) (* y y)) (* z z)))) (sqrt (reduce #'+ (mapcar (lambda (x) (* x x)) v)))))
 
 (defun %vunit (v)
   (let ((l (%vlen v)))
