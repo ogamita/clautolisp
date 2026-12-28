@@ -228,3 +228,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-087 Check report-only transmittals against ZIP delivery.
 - [x] ALV-CMD-088 Check save-all commands against document write scope.
 - [x] ALV-CMD-089 Track stale drawing handles after SAVE-CLOSEALL.
+- [x] ALV-CMD-090 Track CUTCLIP erasure through entity reads.

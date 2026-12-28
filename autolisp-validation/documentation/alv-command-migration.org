@@ -561,6 +561,10 @@ ALV-CMD-088 checks SAVEALL under --advanced with :command-facts (:modified-drawi
 
 ALV-CMD-089 checks BricsCAD V25 under --advanced with :command-facts (:save-closeall "available" :close-result "success" :document-handles ("doc")). Name live document bindings at entry. The check tracks aliases across closure and flags subsequent ActiveX access. Reacquire a document after reopening. Cancellation or an unknown outcome is inconclusive.
 
+** Track CUTCLIP erasure through entity reads
+
+ALV-CMD-090 checks native CUTCLIP followed by ENTGET under --advanced with :command-facts (:cut-entities ("edge") :cut-use "live"). Declare individually selected entities confirmed erased. Aliases retain the original identity after rebinding. Use "test-erasure" when checking removal.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

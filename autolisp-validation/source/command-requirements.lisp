@@ -121,6 +121,7 @@
                     :express-saveall ("installed" "absent")
                     :save-closeall ("available" "absent")
                     :close-result ("success" "cancelled")
+                    :cut-use ("live" "test-erasure")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
