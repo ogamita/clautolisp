@@ -4850,14 +4850,14 @@
     (:id "ALV-CMD-023-NEG" :kind :negative :status :scenario :fixture "Verified variable-height style with height prompt, or omit height where prompt is skipped" :expect :no-finding)
     (:id "ALV-CMD-023-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-024" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-024" :revision 2 :category :cmd :volume :cad
    :title "QSAVE treated as noninteractive on unnamed or read-only drawing"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "QSAVE treated as noninteractive on unnamed or read-only drawing" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: QSAVE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: QSAVE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-024-POS" :kind :positive :status :scenario :fixture "Proof drawing unnamed and Save As prompt required; (command \"_QSAVE\") under noninteractive contract" :expect :finding)
     (:id "ALV-CMD-024-NEG" :kind :negative :status :scenario :fixture "Named writable drawing under verified prompt-free QSAVE contract" :expect :no-finding)

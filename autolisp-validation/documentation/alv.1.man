@@ -156,6 +156,8 @@ ALV-CMD-021 uses the same pinned :cador-build and :required-effects policy as AL
 ALV-CMD-022 runs with portability, refactoring or architecture for AutoCAD 2026 when :command-facts specifies :insert-interface "blocks-palette". Positional block name and point arguments require the console form -INSERT. Console and unverified hosts are excluded.
 .PP
 ALV-CMD-023 uses :text-style-height :fixed on AutoCAD 2022 and 2026 or BricsCAD V25 through V27. A TEXT or -TEXT insertion point followed by two numbers and text shifts rotation and content. Omit the height. Unknown styles, justification paths and variable styles are excluded.
+.PP
+ALV-CMD-024 checks a bare QSAVE when :command-facts declares :interaction "batch" and :drawing "unnamed" or "read-only". A named writable drawing, interactive operation or unknown state does not establish a prompt conflict.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -21,6 +21,9 @@
                (member name (getf facts :required-effects) :test #'string-equal))
       (gethash name *cador-effects*))))
 
+(defun native-cad-p (target)
+  (member target '(:autocad-2022 :autocad-2026 :bricscad-v25 :bricscad-v26 :bricscad-v27)))
+
 (defun required-space (name target)
   (cond ((and (equal name "SOLPROF")
               (member target '(:autocad-2022 :autocad-2026 :bricscad-v25 :bricscad-v26 :bricscad-v27)))
@@ -74,6 +77,12 @@
        (funcall issue "ALV-CMD-021" (first args)
                 (format nil "Cador 2.6.279 accepts ~A without modeling its required effect" name)
                 :error))
+      ((and (native-cad-p target) (equal name "QSAVE") (null (rest args))
+            (equal "batch" (getf facts :interaction))
+            (member (getf facts :drawing) '("unnamed" "read-only") :test #'equal))
+       (funcall issue "ALV-CMD-024" (first args)
+                "QSAVE requires a destination for this drawing. Supply one before batch saving"
+                :warning))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

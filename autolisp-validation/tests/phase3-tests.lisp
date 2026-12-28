@@ -554,4 +554,12 @@
         (assert (not (height text :variable dialect)))
         (assert (not (height text nil dialect)))
         (assert (not (height "(command \"_TEXT\" '(0 0) 0 \"label\")" :fixed dialect))))))
+  (let ((text "(command \"_.QSAVE\")"))
+    (dolist (drawing '("unnamed" "read-only"))
+      (assert (drawing-hit "ALV-CMD-024" text (list :drawing drawing :interaction "batch"))))
+    (dolist (facts '(nil (:drawing "unnamed") (:drawing "read-only" :interaction "interactive")
+                    (:drawing "writable" :interaction "batch")))
+      (assert (not (drawing-hit "ALV-CMD-024" text facts))))
+    (assert (not (ignore-errors
+                   (parse-policy "(alv-policy :schema 1 :command-facts (:drawing \"other\"))")))))
   :done)

@@ -162,3 +162,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-021 Check required effects of Cador no-ops.
 - [x] ALV-CMD-022 Check GUI INSERT arguments.
 - [x] ALV-CMD-023 Check fixed-height TEXT traces.
+- [x] ALV-CMD-024 Check noninteractive QSAVE.
