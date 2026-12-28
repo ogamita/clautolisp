@@ -1788,6 +1788,10 @@ ALV-CMD-382 checks BricsCAD V25 POINTCLOUDFITCYLINDER and POINTCLOUDFITPLANAR un
 
 ALV-CMD-383 checks BricsCAD V25 POINTCLOUDFITPLANAR under --advanced. Specify :planar-output as "volume" or "surface". ALV checks a seed followed by Mode, Rectangle or Contour and Accept. For an interactive invocation provide :planar-mode ("rectangle", "contour" or "solid") and :fit-outcome "accepted". A declined proposal produces no surface to classify.
 
+** Check raw scan files selected for point cloud cache import
+
+ALV-CMD-384 checks BricsCAD V25 POINTCLOUDIMPORT under --advanced. Set :cache-import-path to the resolved dialog selection and :cache-import-kind to "file" or "folder". A confirmed file with a raw E57, LAS, LAZ, PTS or PTX extension requires a different workflow. A folder may share that suffix. The command has no documented path argument and is unavailable in Lite.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

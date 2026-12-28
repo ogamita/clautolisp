@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check raw scan files selected for point cloud cache import. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check accepted planar fit modes against volume requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check entity acquisition after unaccepted point cloud fits. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

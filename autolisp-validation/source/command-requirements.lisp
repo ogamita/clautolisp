@@ -361,6 +361,7 @@
                     :fit-outcome ("preview" "declined" "accepted")
                     :planar-output ("volume" "surface")
                     :planar-mode ("rectangle" "contour" "solid")
+                    :cache-import-kind ("file" "folder")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

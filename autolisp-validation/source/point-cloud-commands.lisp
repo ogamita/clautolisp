@@ -371,5 +371,12 @@
      (funcall issue "ALV-CMD-383" (or (fourth args) (first args))
               "Rectangle and contour modes produce surfaces. Select solid mode and verify the volume before use"
               :warning))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDIMPORT") (null (rest args))
+          (not (equal "lite" (getf facts :edition)))
+          (equal "file" (getf facts :cache-import-kind))
+          (raw-cloud-file-p (getf facts :cache-import-path)))
+     (funcall issue "ALV-CMD-384" (first args)
+              "POINTCLOUDIMPORT expects a cache folder. Select the cache directory or attach a supported raw scan with POINTCLOUDATTACH"
+              :warning))
     ;; End of point cloud checks.
     ))

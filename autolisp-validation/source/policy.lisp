@@ -280,6 +280,7 @@
     (:crop-positions (("corner1" (10 0 0) (0 10 0))))
     (:cloud-transform (15 900 10))
     (:cloud-attachment "site.e57")
+    (:cache-import-path "site.las")
     (:cache-folder "C:/cache/site")
     (:drawing-folder "C:/drawings")
     (:assembly-write-root "C:/exports")

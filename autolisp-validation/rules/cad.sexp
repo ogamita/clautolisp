@@ -12273,14 +12273,14 @@
     (:id "ALV-CMD-383-NEG" :kind :negative :status :scenario :fixture "Select verified solid mode and validate resulting entity type" :expect :no-finding)
     (:id "ALV-CMD-383-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-384" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-384" :revision 2 :category :cmd :volume :cad
    :title "Point cloud cache import invoked using raw scan file instead of cache folder"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :file-contracts :availability)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Point cloud cache import invoked using raw scan file instead of cache folder" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDIMPORT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDIMPORT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-384-POS" :kind :positive :status :scenario :fixture "Verified command expects cache folder and supplied raw scan path is not a cache" :expect :finding)
     (:id "ALV-CMD-384-NEG" :kind :negative :status :scenario :fixture "Use verified cache folder or supported raw point cloud attach workflow" :expect :no-finding)
