@@ -1468,6 +1468,10 @@ ALV-CMD-302 checks BricsCAD V25 CIVIL3DIMPORT under --advanced. Specify :block-l
 
 ALV-CMD-303 checks BricsCAD V25 CIVILDWGEXPORT under --advanced. Specify :civil-export "saved" or "cancelled" and :terrain-use "3d" or "plan". Supply :flatten-entities "yes" or "no" for a verified dialog response. A direct international Yes or No response after the save dialog takes precedence. Visible elevation labels do not establish 3D geometry.
 
+** Check editable Civil object requirements in native CAD exports
+
+ALV-CMD-304 checks BricsCAD V25 CIVILDWGEXPORT under --advanced. Specify :civil-export "saved" for a completed export. List object IDs converted to native CAD geometry in :civil-conversions and IDs whose consumers need Civil behavior in :required-civil-objects. This loss of semantics is independent of flattening.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

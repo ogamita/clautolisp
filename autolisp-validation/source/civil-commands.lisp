@@ -84,6 +84,12 @@
                   (format nil "Labels ~{~A~^, ~} become ordinary blocks. Use a supported Civil conversion or rebuild the labels" lost)
                   :warning))))
     ((and (equal name "CIVILDWGEXPORT") (equal "saved" (getf facts :civil-export)))
+     (let ((lost (intersection (getf facts :civil-conversions) (getf facts :required-civil-objects)
+                               :test #'equal)))
+       (when lost
+         (funcall issue "ALV-CMD-304" (first args)
+                  (format nil "Native CAD geometry loses Civil behavior for ~{~A~^, ~}. Keep the Civil drawing or verify semantic exchange" lost)
+                  :warning)))
      (when (and (equal "3d" (getf facts :terrain-use))
                 (if (rest args)
                     (and (= 2 (length args))
