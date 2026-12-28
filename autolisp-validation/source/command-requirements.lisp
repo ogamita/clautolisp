@@ -434,6 +434,8 @@
                     :security-purpose ("executables" "drawing" "vba")
                     :comparison-state ("active" "idle")
                     :comparison-start ("started" "cancelled")
+                    :comparison-export ("created" "cancelled")
+                    :snapshot-use ("entities" "blocks")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

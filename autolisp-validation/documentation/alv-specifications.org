@@ -2300,6 +2300,10 @@ ALV-CMD-510 checks AutoCAD SHARE and BricsCAD V25 MAIL under --profile security 
 
 ALV-CMD-511 checks AutoCAD COMPAREEXPORT and COMPARECLOSE and BricsCAD V25 ENDCOMPARE under --advanced. Set :comparison-state "active" or "idle". For COMPARE or DWGCOMPARE specify :comparison-start "started" or "cancelled". Closing an active comparison ends the session. An unresolved start does not prove a comparison is active.
 
+** Check comparison snapshots consumed as original entities
+
+ALV-CMD-512 checks AutoCAD COMPAREEXPORT under --advanced. Specify :comparison-export "created" or "cancelled" for the export and :snapshot-use "entities" or "blocks" for the consumer. Successful exports contain two overlapping blocks. An inactive comparison is diagnosed separately by ALV-CMD-511.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

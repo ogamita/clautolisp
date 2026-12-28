@@ -134,11 +134,19 @@
      (let ((start (getf facts :comparison-start)))
        (when start
          (setf (effect-state-facts state)
-               (list :comparison-state (if (equal start "started") "active" (getf facts :comparison-state)))))))
+               (list :comparison-state (if (equal start "started") "active" (getf facts :comparison-state))
+                     :comparison-export (getf facts :comparison-export)
+                     :snapshot-use (getf facts :snapshot-use))))))
     ((or (and (target-matches-p target :autocad)
               (member name '("COMPARECLOSE" "COMPAREEXPORT") :test #'equal))
          (and (eq target :bricscad-v25) (equal name "ENDCOMPARE")))
      (let ((phase (getf facts :comparison-state)))
+       (when (and (equal name "COMPAREEXPORT") (not (equal phase "idle"))
+                  (equal "created" (getf facts :comparison-export))
+                  (equal "entities" (getf facts :snapshot-use)))
+         (funcall issue "ALV-CMD-512" (first args)
+                  "COMPAREEXPORT combines the drawings into overlapping blocks. Use the original drawing for entity-level edits"
+                  :warning))
        (when (equal phase "idle")
          (funcall issue "ALV-CMD-511" (first args)
                   "No comparison is active. Start a drawing comparison and verify its state before exporting or closing"

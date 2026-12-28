@@ -15147,14 +15147,14 @@
     (:id "ALV-CMD-511-NEG" :kind :negative :status :scenario :fixture "Establish active comparison session and verify mode" :expect :no-finding)
     (:id "ALV-CMD-511-UNKNOWN" :kind :unknown :status :scenario :fixture "Comparison lifecycle unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-512" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-512" :revision 2 :category :cmd :volume :cad
    :title "Comparison snapshot consumed as original editable drawing"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Comparison snapshot consumed as original editable drawing" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: COMPAREEXPORT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: COMPAREEXPORT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-512-POS" :kind :positive :status :scenario :fixture "Verified snapshot contains overlapping comparison blocks but consumer expects original entity structure" :expect :finding)
     (:id "ALV-CMD-512-NEG" :kind :negative :status :scenario :fixture "Use original drawing or explicitly interpret snapshot representation" :expect :no-finding)
