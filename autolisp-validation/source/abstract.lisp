@@ -142,6 +142,7 @@
                                 ("INSUNITS" . :insunits)
                                 ("PERSPECTIVE" . :perspective)
                                 ("DEFAULTLIGHTING" . :defaultlighting)
+                                ("SHAREVIEWTYPE" . :shareviewtype)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))

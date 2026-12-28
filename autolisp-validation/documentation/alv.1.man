@@ -607,6 +607,8 @@ ALV-CMD-244 checks BricsCAD V25 POINTCLOUDGEOGRAPHICLOCATION under --advanced. S
 ALV-CMD-245 checks Native PREVIEW under --advanced. Specify :plot-device "none" for a verified None printer or "configured" for a selected device. An unobserved device remains unresolved, including after a change to the plot configuration.
 .PP
 ALV-CMD-246 checks BricsCAD V25 RESETASSOCVIEWS under --advanced. Identify links actually removed via :reset-views ("front") and views requiring continued automatic updates via :live-views ("front"). Exclude verified regenerated views from the lost links. ENABLEASSOCVIEWS only prepares subsequent operations.
+.PP
+ALV-CMD-247 checks AutoCAD SHAREVIEW under --advanced. Specify :share-scope "layout" or "drawing" for the authorized scope. Record the verified dialog choice in :share-selection as "current", "drawing", "cancelled" or "configured". Only the last choice relies on :shareviewtype (0 current space, 1 whole drawing) or its latest literal SETVAR value.
 .SH EXIT STATUS
 .TP
 .B 0

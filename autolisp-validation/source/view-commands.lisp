@@ -282,5 +282,14 @@
                   (format nil "RESETASSOCVIEWS removes the live link for ~A. Retain the link or regenerate and verify the view"
                           (first lost))
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "SHAREVIEW")
+          (not (equal "cancelled" (getf facts :share-selection))))
+     (let ((selection (getf facts :share-selection)))
+       (when (and (equal "layout" (getf facts :share-scope))
+                  (or (equal "drawing" selection)
+                      (and (equal "configured" selection) (eql 1 (getf facts :shareviewtype)))))
+         (funcall issue "ALV-CMD-247" (first args)
+                  "SHAREVIEW would include model space and all layouts. Share only the approved current layout"
+                  :warning))))
     ;; End of view checks.
     ))
