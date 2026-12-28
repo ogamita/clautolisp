@@ -15225,14 +15225,14 @@
     (:id "ALV-CMD-517-NEG" :kind :negative :status :scenario :fixture "Select restore option or snapshot and verify original state" :expect :no-finding)
     (:id "ALV-CMD-517-UNKNOWN" :kind :unknown :status :scenario :fixture "Exit branch or prior layer state unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-518" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-518" :revision 2 :category :cmd :volume :cad
    :title "Attribute extraction template or external data dependency absent"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :file-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Attribute extraction template or external data dependency absent" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -ATTEXT" "AutoLISP Spec 0.14.87 / Command Entry: ATTEXT" "AutoLISP Spec 0.14.87 / Command Entry: -DATAEXTRACTION")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -ATTEXT" "AutoLISP Spec 0.14.87 / Command Entry: ATTEXT" "AutoLISP Spec 0.14.87 / Command Entry: -DATAEXTRACTION" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-518-POS" :kind :positive :status :scenario :fixture "Verified selected extraction mode requires existing valid template that is unavailable" :expect :finding)
     (:id "ALV-CMD-518-NEG" :kind :negative :status :scenario :fixture "Resolve and validate template for target format before invoking" :expect :no-finding)

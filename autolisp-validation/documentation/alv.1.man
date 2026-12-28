@@ -1149,6 +1149,8 @@ ALV-CMD-515 checks AutoCAD -LAYDEL and -LAYMRG under --advanced. Specify :layer-
 ALV-CMD-516 checks AutoCAD and BricsCAD LAYERP under --advanced. Specify :layer-restore "original" and :previous-layer-change "property", "deleted", "purged", "added" or "renamed". LAYERP cannot restore structural changes or work with :layerpmode 0. Track literal SETVAR, AutoCAD LAYERPMODE On or Off, and confirmed source layer removals.
 .PP
 ALV-CMD-517 checks AutoCAD and BricsCAD LAYWALK under --advanced. Specify :layer-restore "original", :walk-exit "retain" or "restore", and complete :visible-layers and :walk-visible lists before and after the walk. Include layer 0 when kept visible. Check both newly hidden and newly visible layers, ignoring order and case.
+.PP
+ALV-CMD-518 checks AutoCAD and BricsCAD ATTEXT, -ATTEXT and -DATAEXTRACTION under --advanced. Supply :unavailable-templates as exact missing or invalid paths and :template-inputs as (binding "path") rows. CDF and SDF require a template. For an implicit or format-dependent branch specify :template-prompt "required" or "skipped". Use :dialog-template for a verified ATTEXT dialog choice. Check explicit data extraction extensions against the target.
 .SH EXIT STATUS
 .TP
 .B 0
