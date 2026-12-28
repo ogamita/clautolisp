@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check TINVOLUME surface order against project cut and fill roles. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Trace projected originals through aliases to subsequent entity reads. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check in-place TIN deformation against original surface retention. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

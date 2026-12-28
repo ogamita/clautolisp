@@ -332,5 +332,13 @@
        (when sources
          (setf (effect-state-facts state)
                (list :projection-entities (getf facts :projection-entities) :removed-projections sources)))))
+    ((and (equal name "TINVOLUME") (edge-input-p (second args)) (edge-input-p (third args)))
+     (when (and (selected-entity-p (second args) facts :volume-comparisons)
+                (selected-entity-p (third args) facts :volume-bases)
+                (not (selected-entity-p (second args) facts :volume-bases))
+                (not (selected-entity-p (third args) facts :volume-comparisons)))
+       (funcall issue "ALV-CMD-330" (second args)
+                "TINVOLUME reverses the project base and comparison surfaces. Select the base first and verify cut and fill signs"
+                :warning)))
     ;; End of Civil checks.
     ))

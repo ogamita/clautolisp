@@ -1601,6 +1601,10 @@ ALV-CMD-328 checks BricsCAD V25 TINMODIFY Deform under --advanced. Set :tin-modi
 
 ALV-CMD-329 checks BricsCAD V25 TINPROJECT under --advanced. Set :projection-originals to "removed" or "retained" for the confirmed outcome and :projection-entities to the original entity variables. ALV tracks named selections through aliases to subsequent ENTGET reads. The contract supplies no literal reply spelling, so use a terminated selection without a scripted reply.
 
+** Check TINVOLUME surface order against project cut and fill roles
+
+ALV-CMD-330 checks BricsCAD V25 TINVOLUME under --advanced. Identify the intended base and comparison variables in :volume-bases and :volume-comparisons. ALV checks for a reversal only when the two roles are unambiguous. Elevation comparisons are excluded.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

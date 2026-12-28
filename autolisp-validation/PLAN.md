@@ -468,3 +468,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-327 Check TIN merge removal replies against later source uses.
 - [x] ALV-CMD-328 Check in-place TIN deformation against original surface retention.
 - [x] ALV-CMD-329 Trace projected originals through aliases to subsequent entity reads.
+- [x] ALV-CMD-330 Check TINVOLUME surface order against project cut and fill roles.
