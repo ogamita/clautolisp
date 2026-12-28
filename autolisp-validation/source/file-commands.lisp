@@ -20,6 +20,14 @@
                                "_-ETRANSMIT" token '("REPORT ONLY" "CREATE TRANSMITTAL PACKAGE"
                                                       "CURRENT SETUP" "SHEET SET"))))))
 
+(defun save-all-command-p (target name facts)
+  (or (and (equal name "SAVEALL")
+           (or (target-matches-p target :bricscad)
+               (and (target-matches-p target :autocad)
+                    (equal "installed" (getf facts :express-saveall)))))
+      (and (equal name "SAVE-CLOSEALL") (eq target :bricscad-v25)
+           (equal "available" (getf facts :save-closeall)))))
+
 (defun check-file-command (analysis target name args facts issue)
   (when (and (target-matches-p target :autocad) (equal name "ACISIN"))
     (let* ((declared (getf facts :acis-file))
@@ -90,5 +98,15 @@
           (report-only-choice-p analysis (second args) facts))
      (funcall issue "ALV-CMD-087" (second args)
               "Report Only produces a text report. Create the transmittal package and verify the ZIP file" :warning))
+    ((save-all-command-p target name facts)
+     (let* ((missing (gensym))
+            (allowed (getf facts :writable-drawings missing)))
+       (unless (eq missing allowed)
+         (dolist (path (getf facts :modified-drawings))
+           (unless (member path allowed :test #'equal)
+             (funcall issue "ALV-CMD-088" (first args)
+                      (format nil "~A can write ~A outside the authorized set. Save only approved drawings" name path)
+                      :warning)
+             (return))))))
     ;; End of file command checks.
     ))

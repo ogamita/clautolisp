@@ -6033,14 +6033,14 @@
     (:id "ALV-CMD-087-NEG" :kind :negative :status :scenario :fixture "Verify packaging setup and produced archive" :expect :no-finding)
     (:id "ALV-CMD-087-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-088" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-088" :revision 2 :category :cmd :volume :cad
    :title "All-drawing save exceeds declared document write scope"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "All-drawing save exceeds declared document write scope" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SAVEALL" "AutoLISP Spec 0.14.87 / Command Entry: SAVE-CLOSEALL")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SAVEALL" "AutoLISP Spec 0.14.87 / Command Entry: SAVE-CLOSEALL" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-088-POS" :kind :positive :status :scenario :fixture "Multiple modified documents including one outside permitted scope; SAVEALL invoked" :expect :finding)
     (:id "ALV-CMD-088-NEG" :kind :negative :status :scenario :fixture "Save only intended document or authorize all modified documents" :expect :no-finding)

@@ -289,6 +289,8 @@ ALV-CMD-085 checks BricsCAD -DGNEXPORT under --advanced with :command-facts (:ne
 ALV-CMD-086 checks AutoCAD DGNIMPORT under --advanced with :command-facts (:dgnimportmode 0 :import-destination "current"). Mode 0 opens a new drawing. Modes 1 and 2 use the current drawing. SETVAR overrides the initial mode. Choose "acquired" when subsequent code explicitly obtains the actual document.
 .PP
 ALV-CMD-087 checks AutoCAD -ETRANSMIT under --advanced with :command-facts (:transmittal-use "zip"). The first prompt accepts a report-only choice. Localized labels are resolved with :option-locale. A verified report-only default can be supplied as :transmittal-default "report" when Enter accepts the setup.
+.PP
+ALV-CMD-088 checks SAVEALL under --advanced with :command-facts (:modified-drawings ("a.dwg" "b.dwg") :writable-drawings ("a.dwg")). Use resolved names consistently. An empty write list prohibits any saves. For AutoCAD confirm :express-saveall "installed". For BricsCAD V25 SAVE-CLOSEALL confirm :save-closeall "available" because GETCNAME did not find it on the measured host.
 .SH EXIT STATUS
 .TP
 .B 0

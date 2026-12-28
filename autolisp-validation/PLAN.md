@@ -226,3 +226,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-085 Check DGN delivery against separately converted references.
 - [x] ALV-CMD-086 Check DGNIMPORT destination against DGNIMPORTMODE.
 - [x] ALV-CMD-087 Check report-only transmittals against ZIP delivery.
+- [x] ALV-CMD-088 Check save-all commands against document write scope.

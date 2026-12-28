@@ -118,6 +118,8 @@
                     :import-destination ("current" "new" "acquired")
                     :transmittal-use ("zip" "report")
                     :transmittal-default ("report" "package")
+                    :express-saveall ("installed" "absent")
+                    :save-closeall ("available" "absent")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
