@@ -4798,14 +4798,14 @@
     (:id "ALV-CAD-212-NEG" :kind :negative :status :scenario :fixture "Use supported documented operation or explicit approved exception for isolated test environment" :expect :no-finding)
     (:id "ALV-CAD-212-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-020" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-020" :revision 2 :category :cmd :volume :cad
    :title "Recognized cador command is unimplemented but its modeled effect is required"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :availability :project-contracts :effects)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :error :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Recognized cador command is unimplemented but its modeled effect is required" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMCLASSIFY" "AutoLISP Spec 0.14.87 / Command Entry: DMEXTRUDE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMCLASSIFY" "AutoLISP Spec 0.14.87 / Command Entry: DMEXTRUDE" "rules/cador-effects-2.6.279.txt")
    :tests (
     (:id "ALV-CMD-020-POS" :kind :positive :status :scenario :fixture "Pinned cador target lists BIMCLASSIFY as not implemented; reachable (command \"_BIMCLASSIFY\" ...) must classify an entity; console notice and log are not execution" :expect :finding)
     (:id "ALV-CMD-020-NEG" :kind :negative :status :scenario :fixture "Verified native BricsCAD target implementing BIMCLASSIFY, or cador probe explicitly requiring logging only" :expect :no-finding)

@@ -509,4 +509,13 @@
                     "(setq array ordinary) (command \"_EXPLODE\" array)"))
       (assert (not (drawing-hit "ALV-CMD-019" text facts "autocad-2022"))))
     (assert (not (drawing-hit "ALV-CMD-019" "(command \"_EXPLODE\" array)" nil "autocad-2022"))))
+  (let ((facts '(:cador-build "2.6.279" :required-effects ("BIMCLASSIFY" "LINE")))
+        (text "(command \"_BIMCLASSIFY\" e \"\")"))
+    (assert (eq :error (finding-severity (drawing-hit "ALV-CMD-020" text facts "clautolisp"))))
+    (assert (not (drawing-hit "ALV-CMD-020" text facts "bricscad-v26")))
+    (assert (not (drawing-hit "ALV-CMD-020" text '(:cador-build "2.6.279") "clautolisp")))
+    (assert (not (drawing-hit "ALV-CMD-020" text (list* :cador-build "other" facts) "clautolisp")))
+    (assert (not (drawing-hit "ALV-CMD-020" "(command \"_LINE\")" facts "clautolisp")))
+    (assert (= 1271 (loop for kind being the hash-values of *cador-effects*
+                          count (equal kind "not-implemented")))))
   :done)

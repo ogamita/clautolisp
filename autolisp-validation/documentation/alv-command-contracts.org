@@ -36,6 +36,16 @@ instantiate these two rules; independent prompt/effect predicates can still
 apply. They are scenario specifications, not runnable CAD scripts or
 completed prompt automata.
 
+* Cador 2.6.279 dispatch check
+
+The file =rules/cador-effects-2.6.279.txt= is the intersection of the
+specification snapshot with the live default dispatch table. Reproduce
+from this directory with =ALV_EFFECTS= set to a temporary output file and
+load =scripts/probe-cador-effects.lisp= under SBCL and CCL. Compare both
+outputs before updating the snapshot. The probe excludes aliases that
+resolve to another name and checks writable system variable handlers.
+It records 1,271 absent handlers and 17 recognized no-op handlers.
+
 * Prompt contracts and cross-variable dependencies
 
 A future target-qualified command automaton needs states, allowed token types,

@@ -328,6 +328,10 @@ ALV-CMD-018 accepts :space "model", "paper" or "viewport" in :command-facts. Vie
 
 ALV-CMD-019 checks a single EXPLODE operand on AutoCAD 2022 and 2026. Supply :minsert-entities as a list of variable names bound to MINSERT entities in :command-facts. An assignment invalidates that variable. Ordinary inserts and ambiguous selections are excluded.
 
+** Check required effects against Cador dispatch
+
+ALV-CMD-020 uses the clautolisp dialect and :command-facts (:cador-build "2.6.279" :required-effects ("BIMCLASSIFY")). Require the bundled standard Cador namespace and international command names. A required operation with no handler is an error. Logging alone and unverified builds are excluded.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
