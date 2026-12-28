@@ -5890,14 +5890,14 @@
     (:id "ALV-CAD-234-NEG" :kind :negative :status :scenario :fixture "Prove transient mode or restore visibility before save" :expect :no-finding)
     (:id "ALV-CAD-234-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-077" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-077" :revision 2 :category :cmd :volume :cad
    :title "Clipping an xref mistaken for deleting clipped geometry"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :geometry-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Clipping an xref mistaken for deleting clipped geometry" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: XCLIP" "AutoLISP Spec 0.14.87 / System Variable Entry: XCLIPFRAME")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: XCLIP" "AutoLISP Spec 0.14.87 / System Variable Entry: XCLIPFRAME" "../probes/sunset/probe-image-and-clip.lsp")
    :tests (
     (:id "ALV-CMD-077-POS" :kind :positive :status :scenario :fixture "Verified XCLIP hides geometry outside boundary without modifying source xref; consumer treats hidden geometry as absent from source file" :expect :finding)
     (:id "ALV-CMD-077-NEG" :kind :negative :status :scenario :fixture "Use verified geometric editing or explicitly rely on display scope only" :expect :no-finding)

@@ -586,6 +586,10 @@ ALV-CMD-075 checks ordinary native -PURGE All and Blocks with wildcard names and
 
 ALV-CMD-076 checks native -WBLOCK under --advanced with :command-facts (:ucs-axes "rotated" :export-axes "original"). Use "transformed" when the consumer accounts for the exported coordinate frame. UCS World resets the axes. Moving the origin alone does not establish rotation. See probes/sunset/probe-hatches-fence-xref-paths.lsp.
 
+** Check XCLIP intent against display-only clipping
+
+ALV-CMD-077 checks native XCLIP under --advanced with :command-facts (:xref-entities ("ref") :clip-use "source-removal"). A new boundary or enabling clipping changes display only. Choose "display" when the referenced file should remain intact. See probes/sunset/probe-image-and-clip.lsp.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

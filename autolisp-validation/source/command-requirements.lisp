@@ -104,6 +104,7 @@
                     :purge-use ("complete" "one-level")
                     :ucs-axes ("rotated" "world")
                     :export-axes ("original" "transformed")
+                    :clip-use ("source-removal" "display")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
