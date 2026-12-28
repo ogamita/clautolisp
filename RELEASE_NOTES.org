@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.264 / alfe 2.6.264 /
-read-autolisp 2.6.264). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.265 / alfe 2.6.265 /
+read-autolisp 2.6.265). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1967,6 +1967,13 @@ and edges are those of AutoCAD 2022 and BricsCAD V27; BricsCAD hangs in a script
 subtracted, so there clautolisp does under its dialects what AutoCAD does. DXF and DWG files hold the new surfaces, and AutoCAD 2022
 finds them valid; in a DWG file a surface that is not one of EXTRUDE, REVOLVE or SWEEP is a body, as before. Three or more surfaces
 that cross are not intersected.
+
+*2.6.265*: *PRESSPULL.* From AutoCAD: a point inside of a bounded area makes a solid of the area, by a height or by a point; islands
+are left out, and the edges of solids in the plane of the UCS bound areas too. A point on a closed curve makes a solid of it, one on
+an open curve a surface. The curves and the solids that are there stay as they are; RETURN takes the last height, and Multiple takes
+several areas at once. On BricsCAD the name stays the alias of DMPUSHPULL. The properties Centroid, MomentOfInertia,
+ProductOfInertia, RadiiOfGyration, PrincipalMoments and PrincipalDirections of a solid are in the world under the AutoCAD dialects
+too when another UCS is current.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

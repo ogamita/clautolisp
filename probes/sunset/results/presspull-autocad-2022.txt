@@ -1,0 +1,481 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+== inside four lines
+  "_.PRESSPULL" -> 1 "_.PRESSPULL"
+  (7.0 4.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LINE layer 0 box (0.0 0.0 0.0)(20.0 0.0 0.0)
+  LINE layer 0 box (20.0 0.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 10.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 10.0 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 10.0 0.0)(20.0 10.0 5.0)
+== inside four lines, down
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LINE layer 0 box (0.0 0.0 0.0)(20.0 0.0 0.0)
+  LINE layer 0 box (20.0 0.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 10.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 10.0 0.0)
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 -2.5) box (0.0 0.0 -5.0)(20.0 10.0 0.0)
+== inside four lines, RETURN for the height
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  "" -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LINE layer 0 box (0.0 0.0 0.0)(20.0 0.0 0.0)
+  LINE layer 0 box (20.0 0.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 10.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 10.0 0.0)
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 -2.5) box (0.0 0.0 -5.0)(20.0 10.0 0.0)
+== inside four lines, height by a point
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  (7.0 4.0 6.0) -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LINE layer 0 box (0.0 0.0 0.0)(20.0 0.0 0.0)
+  LINE layer 0 box (20.0 0.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 10.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 10.0 0.0)
+  3DSOLID layer 0 VOLUME 1200.0 CENTROID (10.0 5.0 3.0) box (0.0 0.0 0.0)(20.0 10.0 6.0)
+== beside a circle inside
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LINE layer 0 box (0.0 0.0 0.0)(20.0 0.0 0.0)
+  LINE layer 0 box (20.0 0.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 10.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 10.0 0.0)
+  CIRCLE layer 0 AREA 12.5664 box (12.0 3.0 0.0)(16.0 7.0 0.0)
+  3DSOLID layer 0 VOLUME 937.168 CENTROID (9.7318 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== in the circle inside
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (14.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LINE layer 0 box (0.0 0.0 0.0)(20.0 0.0 0.0)
+  LINE layer 0 box (20.0 0.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 10.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 10.0 0.0)
+  CIRCLE layer 0 AREA 12.5664 box (12.0 3.0 0.0)(16.0 7.0 0.0)
+  3DSOLID layer 0 VOLUME 62.8319 CENTROID (14.0 5.0 2.5) box (12.0 3.0 0.0)(16.0 7.0 5.0)
+== both, one after the other
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  (14.0 5.0 0.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  3.0 -> 1 "Point 2D ou une entrée clavier."
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LINE layer 0 box (0.0 0.0 0.0)(20.0 0.0 0.0)
+  LINE layer 0 box (20.0 0.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 10.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 10.0 0.0)
+  CIRCLE layer 0 AREA 12.5664 box (12.0 3.0 0.0)(16.0 7.0 0.0)
+  3DSOLID layer 0 VOLUME 937.168 CENTROID (9.7318 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== a part of it
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (4.0 4.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LINE layer 0 box (0.0 0.0 0.0)(20.0 0.0 0.0)
+  LINE layer 0 box (20.0 0.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 10.0 0.0)(20.0 10.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 10.0 0.0)
+  LINE layer 0 box (9.0 -3.0 0.0)(9.0 13.0 0.0)
+  3DSOLID layer 0 VOLUME 450.0 CENTROID (4.5 5.0 2.5) box (0.0 0.0 0.0)(9.0 10.0 5.0)
+== nothing there
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 0.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+== on a closed polyline
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 0.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LWPOLYLINE layer 0 AREA 200.0 box (0.0 0.0 0.0)(20.0 10.0 0.0)
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== inside a closed polyline
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LWPOLYLINE layer 0 AREA 200.0 box (0.0 0.0 0.0)(20.0 10.0 0.0)
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== a closed polyline as an object
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  object -> 1 "Point 2D ou une entrée clavier."
+  5.0 -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  "" -> 1 "1 extrusion(s) créée(s)"
+  LWPOLYLINE layer 0 AREA 200.0 box (0.0 0.0 0.0)(20.0 10.0 0.0)
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== on a circle
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (8.0 5.0 0.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  5.0 -> 1 "Point 2D ou une entrée clavier."
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  CIRCLE layer 0 AREA 28.2743 box (2.0 2.0 0.0)(8.0 8.0 0.0)
+== on a line
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 0.0 0.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  5.0 -> 1 "Point 2D ou une entrée clavier."
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LINE layer 0 box (0.0 0.0 0.0)(20.0 0.0 0.0)
+== on an open polyline
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 0.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LWPOLYLINE layer 0 AREA 100.0 box (0.0 0.0 0.0)(20.0 10.0 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== on a region
+  "_.PRESSPULL" -> 1 "_.PRESSPULL"
+  (7.0 0.0 0.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  5.0 -> 1 "Point 2D ou une entrée clavier."
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  REGION layer 0 AREA 200.0 CENTROID (10.0 5.0) box (0.0 0.0 0.0)(20.0 10.0 0.0)
+== inside a region
+  "_.PRESSPULL" -> 1 "_.PRESSPULL"
+  (7.0 4.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  REGION layer 0 AREA 200.0 CENTROID (10.0 5.0) box (0.0 0.0 0.0)(20.0 10.0 0.0)
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== DELOBJ 0 on it
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 0.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LWPOLYLINE layer 0 AREA 200.0 box (0.0 0.0 0.0)(20.0 10.0 0.0)
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== DELOBJ 0 inside
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LWPOLYLINE layer 0 AREA 200.0 box (0.0 0.0 0.0)(20.0 10.0 0.0)
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== DELOBJ 1 on it
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 0.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LWPOLYLINE layer 0 AREA 200.0 box (0.0 0.0 0.0)(20.0 10.0 0.0)
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== DELOBJ 1 inside
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LWPOLYLINE layer 0 AREA 200.0 box (0.0 0.0 0.0)(20.0 10.0 0.0)
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== DELOBJ 3 on it
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 0.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LWPOLYLINE layer 0 AREA 200.0 box (0.0 0.0 0.0)(20.0 10.0 0.0)
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== DELOBJ 3 inside
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  LWPOLYLINE layer 0 AREA 200.0 box (0.0 0.0 0.0)(20.0 10.0 0.0)
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== Multiple
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  "_M" -> 1 "Sélectionnez un objet ou une zone délimitée:_M"
+  (5.0 5.0 0.0) -> 1 "1 sélectionné(s), 1 au total"
+  (15.0 5.0 0.0) -> 1 "Sélectionnez une zone délimitée:"
+  "" -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  CIRCLE layer 0 AREA 28.2743 box (2.0 2.0 0.0)(8.0 8.0 0.0)
+  CIRCLE layer 0 AREA 12.5664 box (13.0 3.0 0.0)(17.0 7.0 0.0)
+  3DSOLID layer 0 VOLUME 141.372 CENTROID (5.0 5.0 2.5) box (2.0 2.0 0.0)(8.0 8.0 5.0)
+== layer, on it
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (8.0 5.0 0.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  5.0 -> 1 "Point 2D ou une entrée clavier."
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  CIRCLE layer A AREA 28.2743 box (2.0 2.0 0.0)(8.0 8.0 0.0)
+== layer, inside
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (5.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  CIRCLE layer A AREA 28.2743 box (2.0 2.0 0.0)(8.0 8.0 0.0)
+  3DSOLID layer 0 VOLUME 141.372 CENTROID (5.0 5.0 2.5) box (2.0 2.0 0.0)(8.0 8.0 5.0)
+== the top of a box
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 5.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  3.0 -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== the top of a box, down
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 5.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  -2.0 -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== the top of a box, through
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 5.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  -7.0 -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== the front of a box
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 0.0 2.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  3.0 -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== an edge of a box
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 0.0 5.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  3.0 -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== the top, then the front
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 4.0 5.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  3.0 -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  (7.0 0.0 2.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  2.0 -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== two sides by Multiple
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  "_M" -> 1 "Sélectionnez un objet ou une zone délimitée:_M"
+  (7.0 4.0 5.0) -> 1 "Sélectionnez un objet ou une zone délimitée:"
+  (7.0 0.0 2.0) -> 1 "Sélectionnez un objet ou une zone délimitée:"
+  "" -> 1 "Sélectionnez un objet ou une zone délimitée:"
+  2.0 -> 1 "Sélectionnez un objet ou une zone délimitée:2"
+  "" -> 1 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== the top of a cylinder
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (1.0 1.0 8.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  3.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 628.318 CENTROID (0.0 0.0 4.0) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+  3DSOLID layer 0 VOLUME 235.619 CENTROID (0.0 0.0 1.5) box (-5.0 -5.0 0.0)(5.0 5.0 3.0)
+== the side of a cylinder
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (2.2361 -4.4721 4.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  1.0 -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 628.318 CENTROID (0.0 0.0 4.0) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+== the leaning side of a wedge
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (10.0 5.0 2.5) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  2.0 -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 500.0 CENTROID (6.6667 5.0 1.6667) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== the front of a wedge
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (5.0 0.0 1.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  2.0 -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 500.0 CENTROID (6.6667 5.0 1.6667) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== a circle on the top 3
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  3.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  CIRCLE layer 0 AREA 12.5664 box (5.0 3.0 5.0)(9.0 7.0 5.0)
+  3DSOLID layer 0 VOLUME 37.6991 CENTROID (7.0 5.0 6.5) box (5.0 3.0 5.0)(9.0 7.0 8.0)
+== beside a circle on the top 3
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (14.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  3.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  CIRCLE layer 0 AREA 12.5664 box (5.0 3.0 5.0)(9.0 7.0 5.0)
+  3DSOLID layer 0 VOLUME 562.301 CENTROID (10.2011 5.0 6.5) box (0.0 0.0 5.0)(20.0 10.0 8.0)
+== half of the top 3
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (4.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  3.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  LINE layer 0 box (10.0 0.0 5.0)(10.0 10.0 5.0)
+  3DSOLID layer 0 VOLUME 300.0 CENTROID (5.0 5.0 6.5) box (0.0 0.0 5.0)(10.0 10.0 8.0)
+== the top itself 3
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (4.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  3.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  3DSOLID layer 0 VOLUME 600.0 CENTROID (10.0 5.0 6.5) box (0.0 0.0 5.0)(20.0 10.0 8.0)
+== a circle on the top -3
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -3.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  CIRCLE layer 0 AREA 12.5664 box (5.0 3.0 5.0)(9.0 7.0 5.0)
+  3DSOLID layer 0 VOLUME 37.6991 CENTROID (7.0 5.0 3.5) box (5.0 3.0 2.0)(9.0 7.0 5.0)
+== beside a circle on the top -3
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (14.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -3.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  CIRCLE layer 0 AREA 12.5664 box (5.0 3.0 5.0)(9.0 7.0 5.0)
+  3DSOLID layer 0 VOLUME 562.301 CENTROID (10.2011 5.0 3.5) box (0.0 0.0 2.0)(20.0 10.0 5.0)
+== half of the top -3
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (4.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -3.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  LINE layer 0 box (10.0 0.0 5.0)(10.0 10.0 5.0)
+  3DSOLID layer 0 VOLUME 300.0 CENTROID (5.0 5.0 3.5) box (0.0 0.0 2.0)(10.0 10.0 5.0)
+== the top itself -3
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (4.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -3.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  3DSOLID layer 0 VOLUME 600.0 CENTROID (10.0 5.0 3.5) box (0.0 0.0 2.0)(20.0 10.0 5.0)
+== a circle on the top -5
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  CIRCLE layer 0 AREA 12.5664 box (5.0 3.0 5.0)(9.0 7.0 5.0)
+  3DSOLID layer 0 VOLUME 62.8319 CENTROID (7.0 5.0 2.5) box (5.0 3.0 0.0)(9.0 7.0 5.0)
+== beside a circle on the top -5
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (14.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  CIRCLE layer 0 AREA 12.5664 box (5.0 3.0 5.0)(9.0 7.0 5.0)
+  3DSOLID layer 0 VOLUME 937.168 CENTROID (10.2011 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== half of the top -5
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (4.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  LINE layer 0 box (10.0 0.0 5.0)(10.0 10.0 5.0)
+  3DSOLID layer 0 VOLUME 500.0 CENTROID (5.0 5.0 2.5) box (0.0 0.0 0.0)(10.0 10.0 5.0)
+== the top itself -5
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (4.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -5.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+== a circle on the top -8
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -8.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  CIRCLE layer 0 AREA 12.5664 box (5.0 3.0 5.0)(9.0 7.0 5.0)
+  3DSOLID layer 0 VOLUME 100.531 CENTROID (7.0 5.0 1.0) box (5.0 3.0 -3.0)(9.0 7.0 5.0)
+== beside a circle on the top -8
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (14.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -8.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  CIRCLE layer 0 AREA 12.5664 box (5.0 3.0 5.0)(9.0 7.0 5.0)
+  3DSOLID layer 0 VOLUME 1499.47 CENTROID (10.2011 5.0 1.0) box (0.0 0.0 -3.0)(20.0 10.0 5.0)
+== half of the top -8
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (4.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -8.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  LINE layer 0 box (10.0 0.0 5.0)(10.0 10.0 5.0)
+  3DSOLID layer 0 VOLUME 800.0 CENTROID (5.0 5.0 1.0) box (0.0 0.0 -3.0)(10.0 10.0 5.0)
+== the top itself -8
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (4.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -8.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  3DSOLID layer 0 VOLUME 1600.0 CENTROID (10.0 5.0 1.0) box (0.0 0.0 -3.0)(20.0 10.0 5.0)
+== a circle over the border, outside
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (21.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  3.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  CIRCLE layer 0 AREA 12.5664 box (18.0 3.0 5.0)(22.0 7.0 5.0)
+  3DSOLID layer 0 VOLUME 18.8496 CENTROID (20.8488 5.0 6.5) box (20.0 3.0 5.0)(22.0 7.0 8.0)
+== a circle over the border, inside
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (19.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  -3.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  CIRCLE layer 0 AREA 12.5664 box (18.0 3.0 5.0)(22.0 7.0 5.0)
+  3DSOLID layer 0 VOLUME 18.8496 CENTROID (19.1512 5.0 3.5) box (18.0 3.0 2.0)(20.0 7.0 5.0)
+== an area apart from a box
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (30.0 5.0 0.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  3.0 -> 1 "Point 2D ou une entrée clavier."
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  CIRCLE layer 0 AREA 28.2743 box (27.0 2.0 0.0)(33.0 8.0 0.0)
+== an area at the foot of a box
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (22.0 5.0 0.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  3.0 -> 1 "Point 2D ou une entrée clavier."
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+  CIRCLE layer 0 AREA 28.2743 box (17.0 2.0 0.0)(23.0 8.0 0.0)
+== height by two points
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (5.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  (5.0 5.0 4.0) -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  CIRCLE layer 0 AREA 28.2743 box (2.0 2.0 0.0)(8.0 8.0 0.0)
+  3DSOLID layer 0 VOLUME 113.097 CENTROID (5.0 5.0 2.0) box (2.0 2.0 0.0)(8.0 8.0 4.0)
+== height 0
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (5.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  0.0 -> 1 "La valeur doit être non nulle."
+  "" -> 1 "1 extrusion(s) créée(s)"
+  CIRCLE layer 0 AREA 28.2743 box (2.0 2.0 0.0)(8.0 8.0 0.0)
+  3DSOLID layer 0 VOLUME 113.097 CENTROID (5.0 5.0 2.0) box (2.0 2.0 0.0)(8.0 8.0 4.0)
+== a ring
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.0 5.0 0.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  4.0 -> 1 "Point 2D ou une entrée clavier."
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  CIRCLE layer 0 AREA 28.2743 box (2.0 2.0 0.0)(8.0 8.0 0.0)
+  CIRCLE layer 0 AREA 3.1416 box (4.0 4.0 0.0)(6.0 6.0 0.0)
+== three circles, the outer ring
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (7.5 5.0 0.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  4.0 -> 1 "Point 2D ou une entrée clavier."
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  CIRCLE layer 0 AREA 28.2743 box (2.0 2.0 0.0)(8.0 8.0 0.0)
+  CIRCLE layer 0 AREA 12.5664 box (3.0 3.0 0.0)(7.0 7.0 0.0)
+  CIRCLE layer 0 AREA 3.1416 box (4.0 4.0 0.0)(6.0 6.0 0.0)
+== a circle above the plane, inside
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (5.0 5.0 2.0) -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  4.0 -> 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  CIRCLE layer 0 AREA 28.2743 box (2.0 2.0 2.0)(8.0 8.0 2.0)
+== Multiple within the height
+  "_.PRESSPULL" -> 1 "Commande: _.PRESSPULL"
+  (5.0 5.0 0.0) -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  "_M" -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:_M"
+  "" -> 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+  4.0 -> 1 "1 extrusion(s) créée(s)"
+  "" -> 0 "Sélectionnez un objet ou une zone délimitée:"
+  CIRCLE layer 0 AREA 28.2743 box (2.0 2.0 0.0)(8.0 8.0 0.0)
+  3DSOLID layer 0 VOLUME 113.097 CENTROID (5.0 5.0 2.0) box (2.0 2.0 0.0)(8.0 8.0 4.0)
+END

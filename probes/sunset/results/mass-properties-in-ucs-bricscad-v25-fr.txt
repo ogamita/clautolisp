@@ -1,0 +1,107 @@
+product "BricsCAD" "25.0 BricsCAD"
+== wedge, world
+  Volume 120.0
+  Centroid (5.3333 4.0 1.3333)
+  MomentOfInertia (2600.0 4400.0 6360.0)
+  ProductOfInertia (2560.0 640.0 720.0)
+  RadiiOfGyration (4.6547 6.0553 7.2801)
+  PrincipalMoments (436.5412 773.3333 1056.7921)
+  PrincipalDirections (0.9754 0.0 -0.2204 0.0 1.0 0.0 0.2204 0.0 0.9754)
+== wedge, UCS moved
+  Volume 120.0
+  Centroid (5.3333 4.0 1.3333)
+  MomentOfInertia (2600.0 4400.0 6360.0)
+  ProductOfInertia (2560.0 640.0 720.0)
+  RadiiOfGyration (4.6547 6.0553 7.2801)
+  PrincipalMoments (436.5412 773.3333 1056.7921)
+  PrincipalDirections (0.9754 0.0 -0.2204 0.0 1.0 0.0 0.2204 0.0 0.9754)
+== wedge, UCS turned about Z
+  Volume 120.0
+  Centroid (5.3333 4.0 1.3333)
+  MomentOfInertia (2600.0 4400.0 6360.0)
+  ProductOfInertia (2560.0 640.0 720.0)
+  RadiiOfGyration (4.6547 6.0553 7.2801)
+  PrincipalMoments (436.5412 773.3333 1056.7921)
+  PrincipalDirections (0.9754 0.0 -0.2204 0.0 1.0 0.0 0.2204 0.0 0.9754)
+== wedge, UCS turned about X
+  Volume 120.0
+  Centroid (5.3333 4.0 1.3333)
+  MomentOfInertia (2600.0 4400.0 6360.0)
+  ProductOfInertia (2560.0 640.0 720.0)
+  RadiiOfGyration (4.6547 6.0553 7.2801)
+  PrincipalMoments (436.5412 773.3333 1056.7921)
+  PrincipalDirections (0.9754 0.0 -0.2204 0.0 1.0 0.0 0.2204 0.0 0.9754)
+== wedge, UCS moved and turned
+  Volume 120.0
+  Centroid (5.3333 4.0 1.3333)
+  MomentOfInertia (2600.0 4400.0 6360.0)
+  ProductOfInertia (2560.0 640.0 720.0)
+  RadiiOfGyration (4.6547 6.0553 7.2801)
+  PrincipalMoments (436.5412 773.3333 1056.7921)
+  PrincipalDirections (0.9754 0.0 -0.2204 0.0 1.0 0.0 0.2204 0.0 0.9754)
+== region, world
+  Area 30.0
+  Normal (0.0 0.0 1.0)
+== region, UCS moved
+  Area 30.0
+  Normal (0.0 0.0 1.0)
+== region, UCS turned about Z
+  Area 30.0
+  Normal (0.0 0.0 1.0)
+== region, UCS turned about X
+  Area 30.0
+  Normal (0.0 0.0 1.0)
+== region, UCS moved and turned
+  Area 30.0
+  Normal (0.0 0.0 1.0)
+== standing region, world
+  Area 30.0
+  Perimeter 27.6619
+  Centroid (5.3333 0.0)
+  Normal (0.0 -1.0 0.0)
+  MomentOfInertia (ERROR "Automation Error 80200092; [IAcadRegion] Error accessing [MOMENTOFINERTIA] property. ErrIndex=0;\nGéométrie non coplanaire")
+  ProductOfInertia 0.0
+  RadiiOfGyration (3.3166 6.7082)
+  PrincipalMoments (40.2276 226.6667)
+  PrincipalDirections (0.9299 0.0 0.0 1.0)
+== standing region, UCS moved
+  Area 30.0
+  Perimeter 27.6619
+  Centroid (4.3333 -2.0)
+  Normal (0.0 -1.0 0.0)
+  MomentOfInertia (ERROR "Automation Error 80200092; [IAcadRegion] Error accessing [MOMENTOFINERTIA] property. ErrIndex=0;\nGéométrie non coplanaire")
+  ProductOfInertia 0.0
+  RadiiOfGyration (1.3166 5.7082)
+  PrincipalMoments (40.2276 226.6667)
+  PrincipalDirections (0.9299 0.0 0.0 1.0)
+== standing region, UCS turned about Z
+  Area 30.0
+  Perimeter 27.6619
+  Centroid (4.6188 -2.6667)
+  Normal (0.0 -1.0 0.0)
+  MomentOfInertia (ERROR "Automation Error 80200092; [IAcadRegion] Error accessing [MOMENTOFINERTIA] property. ErrIndex=0;\nGéométrie non coplanaire")
+  ProductOfInertia 0.0
+  RadiiOfGyration (3.3166 6.7082)
+  PrincipalMoments (40.2276 226.6667)
+  PrincipalDirections (0.9299 0.0 0.0 1.0)
+== standing region, UCS turned about X
+  Area 30.0
+  Perimeter 27.6619
+  Centroid (5.3333 3.0)
+  Normal (0.0 -1.0 0.0)
+  MomentOfInertia (330.0 1020.0)
+  ProductOfInertia 0.0
+  RadiiOfGyration (3.3166 6.7082)
+  PrincipalMoments (40.2276 226.6667)
+  PrincipalDirections (0.9299 0.0 0.0 1.0)
+== standing region, UCS moved and turned
+  Area 30.0
+  Perimeter 27.6619
+  Centroid (1.6499 0.0)
+  Normal (0.0 -1.0 0.0)
+  MomentOfInertia (ERROR "Automation Error 80200092; [IAcadRegion] Error accessing [MOMENTOFINERTIA] property. ErrIndex=0;\nGéométrie non coplanaire")
+  ProductOfInertia 0.0
+  RadiiOfGyration (1.3166 5.7082)
+  PrincipalMoments (40.2276 226.6667)
+  PrincipalDirections (0.9299 0.0 0.0 1.0)
+END

@@ -63,7 +63,7 @@ two points."
          (cond ((null entity) (stop (first tokens)))
                ((%solid-p entity)
                 (pop tokens)
-                (say (snumbers-volume (%solid-numbers host (entity-handle-data entity)))))
+                (say (snumbers-volume (%solid-numbers (entity-handle-data entity)))))
                (t (let ((area (%area-of-entity host entity)))
                     (unless area (stop (first tokens)))
                     (pop tokens)

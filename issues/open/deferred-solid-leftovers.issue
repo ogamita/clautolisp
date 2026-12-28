@@ -58,7 +58,13 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   with a polygon, circles beside each other, a smooth way through three sections or more, a point (AutoCAD's option POint, rounded
   sides), LOFTNORMALS above 1 but for upright sides, the options Guides and Settings, a curved path, and =LOFTEDSURFACE= of open
   outlines or of the mode SUrface.
-- =PRESSPULL= (=IMPRINT= is done in 2.6.250).
+- =PRESSPULL= is done in 2.6.265 for areas and curves (=cador/source/command-presspull.lisp=, =probes/sunset/probe-presspull.lsp=, AutoCAD
+  2022; =IMPRINT= in 2.6.250). Not done: sides of solids, which AutoCAD refuses too when the point comes from =COMMAND=, so that this could
+  not be measured; areas that a part of a spline bounds. Not followed: AutoCAD refuses by =COMMAND= every point in a plan view, and in one
+  that leans the points on circles and lines, in rings, and at some other places, by what is on the screen; here they are taken.
+- The numbers of mass of a solid are in the world on AutoCAD 2022 and BricsCAD V25 whatever the UCS is
+  (=probes/sunset/probe-mass-properties-in-ucs.lsp=; V27 did not start that day). Not followed: on V25 =vlax-property-available-p= says no
+  for Perimeter, Centroid and the moments of a region, which =vlax-get-property= gives.
 - =SolidType= and =Position= of solids made by a command, and the sizes that =LIST= shows of them, under the AutoCAD dialects:
   AutoCAD keeps them in history objects (=ACSH_BOX_CLASS= ..., group 350). The dialects give what AutoCAD gives for a solid of
   =AddBox=, which has none.
