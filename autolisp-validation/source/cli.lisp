@@ -4,6 +4,7 @@
   (format stream "Usage: alv [OPTIONS] [--] FILE ...~%~
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
                   --profile correctness|assurance|portability|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
+                  ALV-CMD-025 checks SAVE with :edition and :save-intent in the portability profile.~%~
                   ALV-CMD-022 checks AutoCAD 2026 INSERT under portability with :insert-interface in :command-facts.~%~
                   ALV-CMD-003 checks native versus redefined dispatch using :command-identity-contract with :name, :locale and :commands in --config.~%~
                   Native UNDEFINE and REDEFINE update command availability in source order.~%~
@@ -13,7 +14,7 @@
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
                   --profile assurance checks ALV-CMD-013 (Report unresolved command inputs).~%~
                   --advanced checks ALV-CMD-004 through 012 and 014. Use --profile assurance for ALV-CMD-013.~%~
-                  --advanced checks drawing facts from :command-facts in --config ALV-CMD-016 through 021 and 023 through 024.~%~
+                  --advanced checks drawing facts from :command-facts in --config ALV-CMD-016 through 021 and 023 through 025.~%~
                   --advanced   --infer-dependencies   --config FILE   --exceptions FILE~%~
                   --format unix|json|sexp|junit|sarif   --output FILE   --junit FILE~%~
                   -h, --help   --version~%~
@@ -25,6 +26,9 @@
     (let ((refactor (member profile '("refactoring" "architecture") :test #'equal)))
       (append (when (or refactor (equal profile "portability"))
                 (list :portability t :skip-names (not (enabled "ALV-CMD-001"))
+                      :save-switch (and (enabled "ALV-CMD-025")
+                                        (equal "full" (getf (getf policy :command-facts) :edition))
+                                        (equal "switch" (getf (getf policy :command-facts) :save-intent)))
                       :insert-interface (when (enabled "ALV-CMD-022")
                                           (getf (getf policy :command-facts) :insert-interface))
                       :command-identity-contract (when (enabled "ALV-CMD-003")

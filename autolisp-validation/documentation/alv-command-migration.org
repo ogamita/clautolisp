@@ -301,6 +301,10 @@ ALV-CMD-023 uses :text-style-height :fixed on AutoCAD 2022 and 2026 or BricsCAD 
 
 ALV-CMD-024 checks a bare QSAVE when :command-facts declares :interaction "batch" and :drawing "unnamed" or "read-only". A named writable drawing, interactive operation or unknown state does not establish a prompt conflict.
 
+** Check SAVE drawing identity
+
+ALV-CMD-025 runs with portability on AutoCAD 2022 and 2026. A literal SAVE destination cannot satisfy :command-facts (:edition "full" :save-intent "switch"). Use SAVEAS to change the current drawing identity. Copy intent, LT and unknown editions are excluded.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

@@ -562,4 +562,17 @@
       (assert (not (drawing-hit "ALV-CMD-024" text facts))))
     (assert (not (ignore-errors
                    (parse-policy "(alv-policy :schema 1 :command-facts (:drawing \"other\"))")))))
+  (flet ((switch (cmd edition intent)
+           (let ((policy (list :command-facts (list :edition edition :save-intent intent))))
+             (find "ALV-CMD-025"
+                   (analysis-diagnostics
+                    (analyze-string (format nil "(command ~S \"copy.dwg\")" cmd)
+                                    :dialect "autocad-2022"
+                                    :migration (profile-migration "portability" policy)))
+                   :key #'finding-id :test #'equal))))
+    (assert (switch "_.SAVE" "full" "switch"))
+    (assert (not (switch "_SAVEAS" "full" "switch")))
+    (assert (not (switch "_SAVE" "full" "copy")))
+    (assert (not (switch "_SAVE" nil "switch")))
+    (assert (not (switch "_SAVE" "lt" "switch"))))
   :done)

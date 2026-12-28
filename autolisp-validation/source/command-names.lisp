@@ -77,6 +77,13 @@
                    (not (member driver (analysis-globals analysis) :test #'equal))
                    (not (gethash driver (analysis-possible-writes analysis)))
                    (or call (eq :known-syntax-context (occurrence-certainty occ))))
+          (when (and call (member dialect '(:autocad-2022 :autocad-2026))
+                     (getf (analysis-migration analysis) :save-switch)
+                     (equal "SAVE" (protocol-command analysis arg))
+                     (plusp (length (string-literal (third items)))))
+            (add-finding analysis "ALV-CMD-025"
+                         "SAVE leaves the current drawing unchanged. Use SAVEAS to switch drawings"
+                         :severity :warning :span (object-span arg)))
           (when (and call (eq dialect :autocad-2026)
                      (equal (getf (analysis-migration analysis) :insert-interface) "blocks-palette")
                      (equal "INSERT" (protocol-command analysis arg))

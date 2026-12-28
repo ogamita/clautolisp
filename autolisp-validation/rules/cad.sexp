@@ -4863,14 +4863,14 @@
     (:id "ALV-CMD-024-NEG" :kind :negative :status :scenario :fixture "Named writable drawing under verified prompt-free QSAVE contract" :expect :no-finding)
     (:id "ALV-CMD-024-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-025" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-025" :revision 2 :category :cmd :volume :cad
    :title "SAVE assumed to switch current drawing identity on AutoCAD full edition"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :def-use :file-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
    :parameters ()
    :message "SAVE assumed to switch current drawing identity on AutoCAD full edition" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SAVE" "AutoLISP Spec 0.14.87 / Command Entry: SAVEAS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SAVE" "AutoLISP Spec 0.14.87 / Command Entry: SAVEAS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-025-POS" :kind :positive :status :scenario :fixture "Verified full AutoCAD SAVE under new name; following logic treats DWGNAME as new name without reopening or SAVEAS" :expect :finding)
     (:id "ALV-CMD-025-NEG" :kind :negative :status :scenario :fixture "Verified SAVEAS then use current drawing identity; distinguish AutoCAD LT separately" :expect :no-finding)
