@@ -48,6 +48,10 @@
   (when (member name '("SMDELETE" "SMEXPLODE" "SMFLANGEBEND" "SMFLIP" "SMREPLACE") :test #'equal)
     (dolist (item (or (bim-selection inputs) (list (first inputs))))
       (let ((id (first (selected-sheet-features (list item) facts))))
+        (when (and id (member id (getf facts :removed-composites) :test #'equal))
+          (funcall issue "ALV-CMD-204" item
+                   "SMEXPLODE removed the composite feature. Resolve the resulting flanges or bends before editing them"
+                   :warning))
         (when (and id (member id (getf facts :dissolved-features) :test #'equal))
           (funcall issue "ALV-CMD-203" item
                    "SMDISSOLVE removed the sheet metal feature. Recognize and verify a new feature before using it"
@@ -126,5 +130,12 @@
                      (selected-sheet-features (named-selection (if mode (cddr args) (rest args))) facts))))
        (when ids
          (setf (effect-state-facts state) (list :sheet-features rows :dissolved-features ids)))))
+    ((and (equal name "SMEXPLODE") (getf facts :exploded-features))
+     (let* ((picks (named-selection (rest args)))
+            (ids (intersection (selected-sheet-features picks facts)
+                               (getf facts :exploded-features) :test #'equal)))
+       (when ids
+         (setf (effect-state-facts state)
+               (list :sheet-features (getf facts :sheet-features) :removed-composites ids)))))
     ;; End of sheet metal checks.
     ))

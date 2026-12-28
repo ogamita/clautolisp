@@ -1094,6 +1094,10 @@ ALV-CMD-202 checks BricsCAD V25 SMDELETE under --advanced. Supply :flange-neighb
 
 ALV-CMD-203 checks BricsCAD V25 SMDISSOLVE under --advanced. Map face and feature bindings to exact feature IDs in :sheet-features (("face" "F1") ("old" "F1")). With :dissolve-result "success", selected faces or the entire drawing lose those feature identities. Subsequent sheet metal edits using those features are invalid. Ordinary solid edits remain possible.
 
+** Check reuse of decomposed sheet metal feature identities
+
+ALV-CMD-204 checks BricsCAD V25 SMEXPLODE under --advanced. Supply :sheet-features (("form" "F1") ("old" "F1") ("bend" "B1")) and the IDs actually decomposed in :exploded-features ("F1"). A later sheet metal operation may use the resulting primitives but cannot reuse the original composite ID.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
