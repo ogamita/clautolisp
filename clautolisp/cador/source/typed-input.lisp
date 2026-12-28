@@ -372,7 +372,7 @@ there is nothing at the point, and 52 for RETURN; or a keyword."
                 (t (pop (cador-pending-input host)) (%nothing-there))))
         (let ((point (%ask host prompt "one object" (lambda (text) (%typed-point host text)) :return-errno 52)))
           (if (consp point)
-              (let ((entity (%pick-entity host (%xy (%world-point host point)))))
+              (let ((entity (%pick-entity host (%world-point host point))))
                 (cond (entity (when (%bricscad-p) (host-set-derived-sysvar host "LASTPOINT" (copy-list point)))
                               (funcall answer entity point))
                       (t (%nothing-there))))
@@ -403,7 +403,7 @@ to the world and the inserts that hold it, the innermost first. ROWS: as four ro
 (defmethod host-nentselp ((host cador) prompt point)
   (if (null point)
       (%ask-pick host prompt (lambda (entity point) (%nested-answer host entity point t)))
-      (let* ((point (%3d point)) (entity (%pick-entity host (%xy (%world-point host point)))))
+      (let* ((point (%3d point)) (entity (%pick-entity host (%world-point host point))))
         (cond (entity (%nested-answer host entity point t))
               ;; BricsCAD leaves ERRNO
               ((not (%bricscad-p)) (%nothing-there))))))

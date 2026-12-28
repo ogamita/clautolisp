@@ -1,0 +1,907 @@
+product "BricsCAD" "27.0 BricsCAD"
+APERTURE 10 PICKBOX 4 SCREENSIZE (930.0 770.0)
+== CYLINDER ("3DSOLID")
+ _C (4.2 4.2 0.0)(4.9 4.9 0.0) none
+ _C (1.0 1.2 0.0)(2.0 1.7 0.0) none
+ _C (-0.4 -0.4 0.0)(0.4 0.4 0.0) none
+ _C (4.0 -1.0 0.0)(6.0 1.0 0.0) 1
+ _C (4.0 1.3 0.0)(6.0 1.8 0.0) 1
+ _W (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _W (-4.9 -6.0 0.0)(6.0 6.0 0.0) none
+ _C (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _C (-0.3 -4.5 0.0)(0.3 -3.0 0.0) none
+ _C (5.2 -1.0 0.0)(6.0 1.0 0.0) none
+ _F ((4.2 4.9 0.0) (4.9 4.2 0.0)) nil
+ _F ((1.0 1.2 0.0) (2.0 1.7 0.0)) nil
+ _F ((-8.0 1.3 0.0) (8.0 1.4 0.0)) 1
+ _CP ((4.2 4.2 0.0) (4.9 4.2 0.0) (4.9 4.9 0.0)) nil
+ _WP ((-6.0 -6.0 0.0) (6.0 -6.0 0.0) (6.0 6.0 0.0) (-6.0 6.0 0.0)) 1
+ point (5.0 0.0 0.0) 1
+ point (3.5355339 3.5355339 0.0) 1
+ point (5.0 5.0 0.0) nil
+ point (1.5 1.3 0.0) nil
+ point (0.0 0.0 0.0) nil
+ point (5.0 2.0 0.0) nil
+ osnap (4.9 0.1 0.0) _end nil
+ osnap (3.6 3.6 0.0) _end nil
+ osnap (4.95 4.95 0.0) _end nil
+ osnap (1.5 1.3 0.0) _end nil
+ osnap (4.9 0.1 0.0) _mid nil
+ osnap (3.6 3.6 0.0) _mid nil
+ osnap (4.95 4.95 0.0) _mid nil
+ osnap (1.5 1.3 0.0) _mid nil
+ osnap (4.9 0.1 0.0) _cen (0.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _cen (0.0 0.0 0.0)
+ osnap (4.95 4.95 0.0) _cen nil
+ osnap (1.5 1.3 0.0) _cen nil
+ osnap (4.9 0.1 0.0) _qua (5.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _qua (0.0 5.0 0.0)
+ osnap (4.95 4.95 0.0) _qua nil
+ osnap (1.5 1.3 0.0) _qua nil
+ osnap (4.9 0.1 0.0) _int nil
+ osnap (3.6 3.6 0.0) _int nil
+ osnap (4.95 4.95 0.0) _int nil
+ osnap (1.5 1.3 0.0) _int nil
+ osnap (4.9 0.1 0.0) _nea (4.999 0.102 0.0)
+ osnap (3.6 3.6 0.0) _nea (3.536 3.536 0.0)
+ osnap (4.95 4.95 0.0) _nea nil
+ osnap (1.5 1.3 0.0) _nea nil
+ osnap (4.9 0.1 0.0) _per nil
+ osnap (3.6 3.6 0.0) _per nil
+ osnap (4.95 4.95 0.0) _per nil
+ osnap (1.5 1.3 0.0) _per nil
+ osnap (4.9 0.1 0.0) _nod nil
+ osnap (3.6 3.6 0.0) _nod nil
+ osnap (4.95 4.95 0.0) _nod nil
+ osnap (1.5 1.3 0.0) _nod nil
+ osnap (4.9 0.1 0.0) _ins nil
+ osnap (3.6 3.6 0.0) _ins nil
+ osnap (4.95 4.95 0.0) _ins nil
+ osnap (1.5 1.3 0.0) _ins nil
+ osnap (4.9 0.1 0.0) _tan nil
+ osnap (3.6 3.6 0.0) _tan nil
+ osnap (4.95 4.95 0.0) _tan nil
+ osnap (1.5 1.3 0.0) _tan nil
+ osnap (4.9 0.1 0.0) _app nil
+ osnap (3.6 3.6 0.0) _app nil
+ osnap (4.95 4.95 0.0) _app nil
+ osnap (1.5 1.3 0.0) _app nil
+ osnap (4.9 0.1 0.0) _ext nil
+ osnap (3.6 3.6 0.0) _ext nil
+ osnap (4.95 4.95 0.0) _ext nil
+ osnap (1.5 1.3 0.0) _ext nil
+ osnap (4.9 0.1 0.0) _gcen (0.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _gcen (0.0 0.0 0.0)
+ osnap (4.95 4.95 0.0) _gcen nil
+ osnap (1.5 1.3 0.0) _gcen nil
+== BOX ("3DSOLID")
+ _C (4.2 4.2 0.0)(4.9 4.9 0.0) none
+ _C (1.0 1.2 0.0)(2.0 1.7 0.0) none
+ _C (-0.4 -0.4 0.0)(0.4 0.4 0.0) none
+ _C (4.0 -1.0 0.0)(6.0 1.0 0.0) 1
+ _C (4.0 1.3 0.0)(6.0 1.8 0.0) 1
+ _W (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _W (-4.9 -6.0 0.0)(6.0 6.0 0.0) none
+ _C (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _C (-0.3 -4.5 0.0)(0.3 -3.0 0.0) none
+ _C (5.2 -1.0 0.0)(6.0 1.0 0.0) none
+ _F ((4.2 4.9 0.0) (4.9 4.2 0.0)) nil
+ _F ((1.0 1.2 0.0) (2.0 1.7 0.0)) nil
+ _F ((-8.0 1.3 0.0) (8.0 1.4 0.0)) 1
+ _CP ((4.2 4.2 0.0) (4.9 4.2 0.0) (4.9 4.9 0.0)) nil
+ _WP ((-6.0 -6.0 0.0) (6.0 -6.0 0.0) (6.0 6.0 0.0) (-6.0 6.0 0.0)) 1
+ point (5.0 0.0 0.0) 1
+ point (3.5355339 3.5355339 0.0) nil
+ point (5.0 5.0 0.0) 1
+ point (1.5 1.3 0.0) nil
+ point (0.0 0.0 0.0) nil
+ point (5.0 2.0 0.0) 1
+ osnap (4.9 0.1 0.0) _end (5.0 5.0 4.0)
+ osnap (3.6 3.6 0.0) _end nil
+ osnap (4.95 4.95 0.0) _end (5.0 5.0 4.0)
+ osnap (1.5 1.3 0.0) _end nil
+ osnap (4.9 0.1 0.0) _mid (5.0 0.0 4.0)
+ osnap (3.6 3.6 0.0) _mid nil
+ osnap (4.95 4.95 0.0) _mid (5.0 5.0 2.0)
+ osnap (1.5 1.3 0.0) _mid nil
+ osnap (4.9 0.1 0.0) _cen nil
+ osnap (3.6 3.6 0.0) _cen nil
+ osnap (4.95 4.95 0.0) _cen nil
+ osnap (1.5 1.3 0.0) _cen nil
+ osnap (4.9 0.1 0.0) _qua nil
+ osnap (3.6 3.6 0.0) _qua nil
+ osnap (4.95 4.95 0.0) _qua nil
+ osnap (1.5 1.3 0.0) _qua nil
+ osnap (4.9 0.1 0.0) _int nil
+ osnap (3.6 3.6 0.0) _int nil
+ osnap (4.95 4.95 0.0) _int nil
+ osnap (1.5 1.3 0.0) _int nil
+ osnap (4.9 0.1 0.0) _nea (5.0 0.1 4.0)
+ osnap (3.6 3.6 0.0) _nea nil
+ osnap (4.95 4.95 0.0) _nea (5.0 4.95 4.0)
+ osnap (1.5 1.3 0.0) _nea nil
+ osnap (4.9 0.1 0.0) _per (5.0 5.0 4.0)
+ osnap (3.6 3.6 0.0) _per nil
+ osnap (4.95 4.95 0.0) _per (5.0 5.0 4.0)
+ osnap (1.5 1.3 0.0) _per nil
+ osnap (4.9 0.1 0.0) _nod nil
+ osnap (3.6 3.6 0.0) _nod nil
+ osnap (4.95 4.95 0.0) _nod nil
+ osnap (1.5 1.3 0.0) _nod nil
+ osnap (4.9 0.1 0.0) _ins nil
+ osnap (3.6 3.6 0.0) _ins nil
+ osnap (4.95 4.95 0.0) _ins nil
+ osnap (1.5 1.3 0.0) _ins nil
+ osnap (4.9 0.1 0.0) _tan nil
+ osnap (3.6 3.6 0.0) _tan nil
+ osnap (4.95 4.95 0.0) _tan nil
+ osnap (1.5 1.3 0.0) _tan nil
+ osnap (4.9 0.1 0.0) _app nil
+ osnap (3.6 3.6 0.0) _app nil
+ osnap (4.95 4.95 0.0) _app nil
+ osnap (1.5 1.3 0.0) _app nil
+ osnap (4.9 0.1 0.0) _ext nil
+ osnap (3.6 3.6 0.0) _ext nil
+ osnap (4.95 4.95 0.0) _ext nil
+ osnap (1.5 1.3 0.0) _ext nil
+ osnap (4.9 0.1 0.0) _gcen (5.0 0.0 2.0)
+ osnap (3.6 3.6 0.0) _gcen nil
+ osnap (4.95 4.95 0.0) _gcen (5.0 0.0 2.0)
+ osnap (1.5 1.3 0.0) _gcen nil
+== SPHERE ("3DSOLID")
+ _C (4.2 4.2 0.0)(4.9 4.9 0.0) none
+ _C (1.0 1.2 0.0)(2.0 1.7 0.0) none
+ _C (-0.4 -0.4 0.0)(0.4 0.4 0.0) 1
+ _C (4.0 -1.0 0.0)(6.0 1.0 0.0) 1
+ _C (4.0 1.3 0.0)(6.0 1.8 0.0) 1
+ _W (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _W (-4.9 -6.0 0.0)(6.0 6.0 0.0) none
+ _C (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _C (-0.3 -4.5 0.0)(0.3 -3.0 0.0) 1
+ _C (5.2 -1.0 0.0)(6.0 1.0 0.0) none
+ _F ((4.2 4.9 0.0) (4.9 4.2 0.0)) nil
+ _F ((1.0 1.2 0.0) (2.0 1.7 0.0)) nil
+ _F ((-8.0 1.3 0.0) (8.0 1.4 0.0)) 1
+ _CP ((4.2 4.2 0.0) (4.9 4.2 0.0) (4.9 4.9 0.0)) nil
+ _WP ((-6.0 -6.0 0.0) (6.0 -6.0 0.0) (6.0 6.0 0.0) (-6.0 6.0 0.0)) 1
+ point (5.0 0.0 0.0) 1
+ point (3.5355339 3.5355339 0.0) 1
+ point (5.0 5.0 0.0) nil
+ point (1.5 1.3 0.0) nil
+ point (0.0 0.0 0.0) 1
+ point (5.0 2.0 0.0) nil
+ osnap (4.9 0.1 0.0) _end nil
+ osnap (3.6 3.6 0.0) _end nil
+ osnap (4.95 4.95 0.0) _end nil
+ osnap (1.5 1.3 0.0) _end nil
+ osnap (4.9 0.1 0.0) _mid nil
+ osnap (3.6 3.6 0.0) _mid nil
+ osnap (4.95 4.95 0.0) _mid nil
+ osnap (1.5 1.3 0.0) _mid nil
+ osnap (4.9 0.1 0.0) _cen (0.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _cen (0.0 0.0 0.0)
+ osnap (4.95 4.95 0.0) _cen nil
+ osnap (1.5 1.3 0.0) _cen nil
+ osnap (4.9 0.1 0.0) _qua nil
+ osnap (3.6 3.6 0.0) _qua nil
+ osnap (4.95 4.95 0.0) _qua nil
+ osnap (1.5 1.3 0.0) _qua nil
+ osnap (4.9 0.1 0.0) _int nil
+ osnap (3.6 3.6 0.0) _int nil
+ osnap (4.95 4.95 0.0) _int nil
+ osnap (1.5 1.3 0.0) _int nil
+ osnap (4.9 0.1 0.0) _nea nil
+ osnap (3.6 3.6 0.0) _nea nil
+ osnap (4.95 4.95 0.0) _nea nil
+ osnap (1.5 1.3 0.0) _nea nil
+ osnap (4.9 0.1 0.0) _per nil
+ osnap (3.6 3.6 0.0) _per nil
+ osnap (4.95 4.95 0.0) _per nil
+ osnap (1.5 1.3 0.0) _per nil
+ osnap (4.9 0.1 0.0) _nod nil
+ osnap (3.6 3.6 0.0) _nod nil
+ osnap (4.95 4.95 0.0) _nod nil
+ osnap (1.5 1.3 0.0) _nod nil
+ osnap (4.9 0.1 0.0) _ins nil
+ osnap (3.6 3.6 0.0) _ins nil
+ osnap (4.95 4.95 0.0) _ins nil
+ osnap (1.5 1.3 0.0) _ins nil
+ osnap (4.9 0.1 0.0) _tan nil
+ osnap (3.6 3.6 0.0) _tan nil
+ osnap (4.95 4.95 0.0) _tan nil
+ osnap (1.5 1.3 0.0) _tan nil
+ osnap (4.9 0.1 0.0) _app nil
+ osnap (3.6 3.6 0.0) _app nil
+ osnap (4.95 4.95 0.0) _app nil
+ osnap (1.5 1.3 0.0) _app nil
+ osnap (4.9 0.1 0.0) _ext nil
+ osnap (3.6 3.6 0.0) _ext nil
+ osnap (4.95 4.95 0.0) _ext nil
+ osnap (1.5 1.3 0.0) _ext nil
+ osnap (4.9 0.1 0.0) _gcen nil
+ osnap (3.6 3.6 0.0) _gcen nil
+ osnap (4.95 4.95 0.0) _gcen nil
+ osnap (1.5 1.3 0.0) _gcen nil
+== CONE ("3DSOLID")
+ _C (4.2 4.2 0.0)(4.9 4.9 0.0) none
+ _C (1.0 1.2 0.0)(2.0 1.7 0.0) none
+ _C (-0.4 -0.4 0.0)(0.4 0.4 0.0) 1
+ _C (4.0 -1.0 0.0)(6.0 1.0 0.0) 1
+ _C (4.0 1.3 0.0)(6.0 1.8 0.0) 1
+ _W (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _W (-4.9 -6.0 0.0)(6.0 6.0 0.0) none
+ _C (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _C (-0.3 -4.5 0.0)(0.3 -3.0 0.0) 1
+ _C (5.2 -1.0 0.0)(6.0 1.0 0.0) none
+ _F ((4.2 4.9 0.0) (4.9 4.2 0.0)) nil
+ _F ((1.0 1.2 0.0) (2.0 1.7 0.0)) nil
+ _F ((-8.0 1.3 0.0) (8.0 1.4 0.0)) 1
+ _CP ((4.2 4.2 0.0) (4.9 4.2 0.0) (4.9 4.9 0.0)) nil
+ _WP ((-6.0 -6.0 0.0) (6.0 -6.0 0.0) (6.0 6.0 0.0) (-6.0 6.0 0.0)) 1
+ point (5.0 0.0 0.0) 1
+ point (3.5355339 3.5355339 0.0) 1
+ point (5.0 5.0 0.0) nil
+ point (1.5 1.3 0.0) nil
+ point (0.0 0.0 0.0) 1
+ point (5.0 2.0 0.0) nil
+ osnap (4.9 0.1 0.0) _end (0.0 0.0 4.0)
+ osnap (3.6 3.6 0.0) _end nil
+ osnap (4.95 4.95 0.0) _end nil
+ osnap (1.5 1.3 0.0) _end nil
+ osnap (4.9 0.1 0.0) _mid nil
+ osnap (3.6 3.6 0.0) _mid nil
+ osnap (4.95 4.95 0.0) _mid nil
+ osnap (1.5 1.3 0.0) _mid nil
+ osnap (4.9 0.1 0.0) _cen (0.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _cen (0.0 0.0 0.0)
+ osnap (4.95 4.95 0.0) _cen nil
+ osnap (1.5 1.3 0.0) _cen nil
+ osnap (4.9 0.1 0.0) _qua (5.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _qua (0.0 5.0 0.0)
+ osnap (4.95 4.95 0.0) _qua nil
+ osnap (1.5 1.3 0.0) _qua nil
+ osnap (4.9 0.1 0.0) _int nil
+ osnap (3.6 3.6 0.0) _int nil
+ osnap (4.95 4.95 0.0) _int nil
+ osnap (1.5 1.3 0.0) _int nil
+ osnap (4.9 0.1 0.0) _nea (4.999 0.102 0.0)
+ osnap (3.6 3.6 0.0) _nea (3.536 3.536 0.0)
+ osnap (4.95 4.95 0.0) _nea nil
+ osnap (1.5 1.3 0.0) _nea nil
+ osnap (4.9 0.1 0.0) _per nil
+ osnap (3.6 3.6 0.0) _per nil
+ osnap (4.95 4.95 0.0) _per nil
+ osnap (1.5 1.3 0.0) _per nil
+ osnap (4.9 0.1 0.0) _nod nil
+ osnap (3.6 3.6 0.0) _nod nil
+ osnap (4.95 4.95 0.0) _nod nil
+ osnap (1.5 1.3 0.0) _nod nil
+ osnap (4.9 0.1 0.0) _ins nil
+ osnap (3.6 3.6 0.0) _ins nil
+ osnap (4.95 4.95 0.0) _ins nil
+ osnap (1.5 1.3 0.0) _ins nil
+ osnap (4.9 0.1 0.0) _tan nil
+ osnap (3.6 3.6 0.0) _tan nil
+ osnap (4.95 4.95 0.0) _tan nil
+ osnap (1.5 1.3 0.0) _tan nil
+ osnap (4.9 0.1 0.0) _app nil
+ osnap (3.6 3.6 0.0) _app nil
+ osnap (4.95 4.95 0.0) _app nil
+ osnap (1.5 1.3 0.0) _app nil
+ osnap (4.9 0.1 0.0) _ext nil
+ osnap (3.6 3.6 0.0) _ext nil
+ osnap (4.95 4.95 0.0) _ext nil
+ osnap (1.5 1.3 0.0) _ext nil
+ osnap (4.9 0.1 0.0) _gcen (0.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _gcen (0.0 0.0 0.0)
+ osnap (4.95 4.95 0.0) _gcen nil
+ osnap (1.5 1.3 0.0) _gcen nil
+== WEDGE ("3DSOLID")
+ _C (4.2 4.2 0.0)(4.9 4.9 0.0) none
+ _C (1.0 1.2 0.0)(2.0 1.7 0.0) none
+ _C (-0.4 -0.4 0.0)(0.4 0.4 0.0) none
+ _C (4.0 -1.0 0.0)(6.0 1.0 0.0) 1
+ _C (4.0 1.3 0.0)(6.0 1.8 0.0) 1
+ _W (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _W (-4.9 -6.0 0.0)(6.0 6.0 0.0) none
+ _C (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _C (-0.3 -4.5 0.0)(0.3 -3.0 0.0) none
+ _C (5.2 -1.0 0.0)(6.0 1.0 0.0) none
+ _F ((4.2 4.9 0.0) (4.9 4.2 0.0)) nil
+ _F ((1.0 1.2 0.0) (2.0 1.7 0.0)) nil
+ _F ((-8.0 1.3 0.0) (8.0 1.4 0.0)) 1
+ _CP ((4.2 4.2 0.0) (4.9 4.2 0.0) (4.9 4.9 0.0)) nil
+ _WP ((-6.0 -6.0 0.0) (6.0 -6.0 0.0) (6.0 6.0 0.0) (-6.0 6.0 0.0)) 1
+ point (5.0 0.0 0.0) 1
+ point (3.5355339 3.5355339 0.0) nil
+ point (5.0 5.0 0.0) 1
+ point (1.5 1.3 0.0) nil
+ point (0.0 0.0 0.0) nil
+ point (5.0 2.0 0.0) 1
+ osnap (4.9 0.1 0.0) _end (5.0 5.0 0.0)
+ osnap (3.6 3.6 0.0) _end nil
+ osnap (4.95 4.95 0.0) _end (5.0 5.0 0.0)
+ osnap (1.5 1.3 0.0) _end nil
+ osnap (4.9 0.1 0.0) _mid (5.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _mid nil
+ osnap (4.95 4.95 0.0) _mid (0.0 5.0 2.0)
+ osnap (1.5 1.3 0.0) _mid nil
+ osnap (4.9 0.1 0.0) _cen nil
+ osnap (3.6 3.6 0.0) _cen nil
+ osnap (4.95 4.95 0.0) _cen nil
+ osnap (1.5 1.3 0.0) _cen nil
+ osnap (4.9 0.1 0.0) _qua nil
+ osnap (3.6 3.6 0.0) _qua nil
+ osnap (4.95 4.95 0.0) _qua nil
+ osnap (1.5 1.3 0.0) _qua nil
+ osnap (4.9 0.1 0.0) _int nil
+ osnap (3.6 3.6 0.0) _int nil
+ osnap (4.95 4.95 0.0) _int nil
+ osnap (1.5 1.3 0.0) _int nil
+ osnap (4.9 0.1 0.0) _nea (5.0 0.1 0.0)
+ osnap (3.6 3.6 0.0) _nea nil
+ osnap (4.95 4.95 0.0) _nea (4.95 5.0 0.02)
+ osnap (1.5 1.3 0.0) _nea nil
+ osnap (4.9 0.1 0.0) _per (5.0 5.0 0.0)
+ osnap (3.6 3.6 0.0) _per nil
+ osnap (4.95 4.95 0.0) _per (5.0 5.0 0.0)
+ osnap (1.5 1.3 0.0) _per nil
+ osnap (4.9 0.1 0.0) _nod nil
+ osnap (3.6 3.6 0.0) _nod nil
+ osnap (4.95 4.95 0.0) _nod nil
+ osnap (1.5 1.3 0.0) _nod nil
+ osnap (4.9 0.1 0.0) _ins nil
+ osnap (3.6 3.6 0.0) _ins nil
+ osnap (4.95 4.95 0.0) _ins nil
+ osnap (1.5 1.3 0.0) _ins nil
+ osnap (4.9 0.1 0.0) _tan nil
+ osnap (3.6 3.6 0.0) _tan nil
+ osnap (4.95 4.95 0.0) _tan nil
+ osnap (1.5 1.3 0.0) _tan nil
+ osnap (4.9 0.1 0.0) _app nil
+ osnap (3.6 3.6 0.0) _app nil
+ osnap (4.95 4.95 0.0) _app nil
+ osnap (1.5 1.3 0.0) _app nil
+ osnap (4.9 0.1 0.0) _ext nil
+ osnap (3.6 3.6 0.0) _ext nil
+ osnap (4.95 4.95 0.0) _ext nil
+ osnap (1.5 1.3 0.0) _ext nil
+ osnap (4.9 0.1 0.0) _gcen (0.0 0.0 2.0)
+ osnap (3.6 3.6 0.0) _gcen nil
+ osnap (4.95 4.95 0.0) _gcen (-1.667 5.0 1.333)
+ osnap (1.5 1.3 0.0) _gcen nil
+== REGION ("REGION")
+ _C (4.2 4.2 0.0)(4.9 4.9 0.0) none
+ _C (1.0 1.2 0.0)(2.0 1.7 0.0) none
+ _C (-0.4 -0.4 0.0)(0.4 0.4 0.0) none
+ _C (4.0 -1.0 0.0)(6.0 1.0 0.0) 1
+ _C (4.0 1.3 0.0)(6.0 1.8 0.0) 1
+ _W (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _W (-4.9 -6.0 0.0)(6.0 6.0 0.0) none
+ _C (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _C (-0.3 -4.5 0.0)(0.3 -3.0 0.0) none
+ _C (5.2 -1.0 0.0)(6.0 1.0 0.0) none
+ _F ((4.2 4.9 0.0) (4.9 4.2 0.0)) nil
+ _F ((1.0 1.2 0.0) (2.0 1.7 0.0)) nil
+ _F ((-8.0 1.3 0.0) (8.0 1.4 0.0)) 1
+ _CP ((4.2 4.2 0.0) (4.9 4.2 0.0) (4.9 4.9 0.0)) nil
+ _WP ((-6.0 -6.0 0.0) (6.0 -6.0 0.0) (6.0 6.0 0.0) (-6.0 6.0 0.0)) 1
+ point (5.0 0.0 0.0) 1
+ point (3.5355339 3.5355339 0.0) 1
+ point (5.0 5.0 0.0) nil
+ point (1.5 1.3 0.0) nil
+ point (0.0 0.0 0.0) nil
+ point (5.0 2.0 0.0) nil
+ osnap (4.9 0.1 0.0) _end nil
+ osnap (3.6 3.6 0.0) _end nil
+ osnap (4.95 4.95 0.0) _end nil
+ osnap (1.5 1.3 0.0) _end nil
+ osnap (4.9 0.1 0.0) _mid nil
+ osnap (3.6 3.6 0.0) _mid nil
+ osnap (4.95 4.95 0.0) _mid nil
+ osnap (1.5 1.3 0.0) _mid nil
+ osnap (4.9 0.1 0.0) _cen (0.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _cen (0.0 0.0 0.0)
+ osnap (4.95 4.95 0.0) _cen nil
+ osnap (1.5 1.3 0.0) _cen nil
+ osnap (4.9 0.1 0.0) _qua (5.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _qua (5.0 0.0 0.0)
+ osnap (4.95 4.95 0.0) _qua nil
+ osnap (1.5 1.3 0.0) _qua nil
+ osnap (4.9 0.1 0.0) _int nil
+ osnap (3.6 3.6 0.0) _int nil
+ osnap (4.95 4.95 0.0) _int nil
+ osnap (1.5 1.3 0.0) _int nil
+ osnap (4.9 0.1 0.0) _nea (4.999 0.102 0.0)
+ osnap (3.6 3.6 0.0) _nea (3.536 3.536 0.0)
+ osnap (4.95 4.95 0.0) _nea nil
+ osnap (1.5 1.3 0.0) _nea nil
+ osnap (4.9 0.1 0.0) _per (3.536 3.536 0.0)
+ osnap (3.6 3.6 0.0) _per (3.536 3.536 0.0)
+ osnap (4.95 4.95 0.0) _per nil
+ osnap (1.5 1.3 0.0) _per nil
+ osnap (4.9 0.1 0.0) _nod nil
+ osnap (3.6 3.6 0.0) _nod nil
+ osnap (4.95 4.95 0.0) _nod nil
+ osnap (1.5 1.3 0.0) _nod nil
+ osnap (4.9 0.1 0.0) _ins nil
+ osnap (3.6 3.6 0.0) _ins nil
+ osnap (4.95 4.95 0.0) _ins nil
+ osnap (1.5 1.3 0.0) _ins nil
+ osnap (4.9 0.1 0.0) _tan (5.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _tan (0.0 5.0 0.0)
+ osnap (4.95 4.95 0.0) _tan nil
+ osnap (1.5 1.3 0.0) _tan nil
+ osnap (4.9 0.1 0.0) _app nil
+ osnap (3.6 3.6 0.0) _app nil
+ osnap (4.95 4.95 0.0) _app nil
+ osnap (1.5 1.3 0.0) _app nil
+ osnap (4.9 0.1 0.0) _ext nil
+ osnap (3.6 3.6 0.0) _ext nil
+ osnap (4.95 4.95 0.0) _ext nil
+ osnap (1.5 1.3 0.0) _ext nil
+ osnap (4.9 0.1 0.0) _gcen (0.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _gcen (0.0 0.0 0.0)
+ osnap (4.95 4.95 0.0) _gcen nil
+ osnap (1.5 1.3 0.0) _gcen nil
+== SURFACE ("CIRCLE")
+ _C (4.2 4.2 0.0)(4.9 4.9 0.0) none
+ _C (1.0 1.2 0.0)(2.0 1.7 0.0) none
+ _C (-0.4 -0.4 0.0)(0.4 0.4 0.0) none
+ _C (4.0 -1.0 0.0)(6.0 1.0 0.0) 1
+ _C (4.0 1.3 0.0)(6.0 1.8 0.0) 1
+ _W (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _W (-4.9 -6.0 0.0)(6.0 6.0 0.0) none
+ _C (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _C (-0.3 -4.5 0.0)(0.3 -3.0 0.0) none
+ _C (5.2 -1.0 0.0)(6.0 1.0 0.0) none
+ _F ((4.2 4.9 0.0) (4.9 4.2 0.0)) nil
+ _F ((1.0 1.2 0.0) (2.0 1.7 0.0)) nil
+ _F ((-8.0 1.3 0.0) (8.0 1.4 0.0)) 1
+ _CP ((4.2 4.2 0.0) (4.9 4.2 0.0) (4.9 4.9 0.0)) nil
+ _WP ((-6.0 -6.0 0.0) (6.0 -6.0 0.0) (6.0 6.0 0.0) (-6.0 6.0 0.0)) 1
+ point (5.0 0.0 0.0) 1
+ point (3.5355339 3.5355339 0.0) 1
+ point (5.0 5.0 0.0) nil
+ point (1.5 1.3 0.0) nil
+ point (0.0 0.0 0.0) nil
+ point (5.0 2.0 0.0) nil
+ osnap (4.9 0.1 0.0) _end nil
+ osnap (3.6 3.6 0.0) _end nil
+ osnap (4.95 4.95 0.0) _end nil
+ osnap (1.5 1.3 0.0) _end nil
+ osnap (4.9 0.1 0.0) _mid nil
+ osnap (3.6 3.6 0.0) _mid nil
+ osnap (4.95 4.95 0.0) _mid nil
+ osnap (1.5 1.3 0.0) _mid nil
+ osnap (4.9 0.1 0.0) _cen (0.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _cen (0.0 0.0 0.0)
+ osnap (4.95 4.95 0.0) _cen nil
+ osnap (1.5 1.3 0.0) _cen nil
+ osnap (4.9 0.1 0.0) _qua (5.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _qua (5.0 0.0 0.0)
+ osnap (4.95 4.95 0.0) _qua nil
+ osnap (1.5 1.3 0.0) _qua nil
+ osnap (4.9 0.1 0.0) _int nil
+ osnap (3.6 3.6 0.0) _int nil
+ osnap (4.95 4.95 0.0) _int nil
+ osnap (1.5 1.3 0.0) _int nil
+ osnap (4.9 0.1 0.0) _nea (4.999 0.102 0.0)
+ osnap (3.6 3.6 0.0) _nea (3.536 3.536 0.0)
+ osnap (4.95 4.95 0.0) _nea nil
+ osnap (1.5 1.3 0.0) _nea nil
+ osnap (4.9 0.1 0.0) _per (3.536 3.536 0.0)
+ osnap (3.6 3.6 0.0) _per (3.536 3.536 0.0)
+ osnap (4.95 4.95 0.0) _per nil
+ osnap (1.5 1.3 0.0) _per nil
+ osnap (4.9 0.1 0.0) _nod nil
+ osnap (3.6 3.6 0.0) _nod nil
+ osnap (4.95 4.95 0.0) _nod nil
+ osnap (1.5 1.3 0.0) _nod nil
+ osnap (4.9 0.1 0.0) _ins nil
+ osnap (3.6 3.6 0.0) _ins nil
+ osnap (4.95 4.95 0.0) _ins nil
+ osnap (1.5 1.3 0.0) _ins nil
+ osnap (4.9 0.1 0.0) _tan (5.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _tan (0.0 5.0 0.0)
+ osnap (4.95 4.95 0.0) _tan nil
+ osnap (1.5 1.3 0.0) _tan nil
+ osnap (4.9 0.1 0.0) _app nil
+ osnap (3.6 3.6 0.0) _app nil
+ osnap (4.95 4.95 0.0) _app nil
+ osnap (1.5 1.3 0.0) _app nil
+ osnap (4.9 0.1 0.0) _ext nil
+ osnap (3.6 3.6 0.0) _ext nil
+ osnap (4.95 4.95 0.0) _ext nil
+ osnap (1.5 1.3 0.0) _ext nil
+ osnap (4.9 0.1 0.0) _gcen nil
+ osnap (3.6 3.6 0.0) _gcen nil
+ osnap (4.95 4.95 0.0) _gcen nil
+ osnap (1.5 1.3 0.0) _gcen nil
+== FACE ("3DFACE")
+ _C (4.2 4.2 0.0)(4.9 4.9 0.0) none
+ _C (1.0 1.2 0.0)(2.0 1.7 0.0) none
+ _C (-0.4 -0.4 0.0)(0.4 0.4 0.0) none
+ _C (4.0 -1.0 0.0)(6.0 1.0 0.0) 1
+ _C (4.0 1.3 0.0)(6.0 1.8 0.0) 1
+ _W (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _W (-4.9 -6.0 0.0)(6.0 6.0 0.0) none
+ _C (-6.0 -6.0 0.0)(6.0 6.0 0.0) 1
+ _C (-0.3 -4.5 0.0)(0.3 -3.0 0.0) none
+ _C (5.2 -1.0 0.0)(6.0 1.0 0.0) none
+ _F ((4.2 4.9 0.0) (4.9 4.2 0.0)) nil
+ _F ((1.0 1.2 0.0) (2.0 1.7 0.0)) nil
+ _F ((-8.0 1.3 0.0) (8.0 1.4 0.0)) 1
+ _CP ((4.2 4.2 0.0) (4.9 4.2 0.0) (4.9 4.9 0.0)) nil
+ _WP ((-6.0 -6.0 0.0) (6.0 -6.0 0.0) (6.0 6.0 0.0) (-6.0 6.0 0.0)) 1
+ point (5.0 0.0 0.0) 1
+ point (3.5355339 3.5355339 0.0) nil
+ point (5.0 5.0 0.0) 1
+ point (1.5 1.3 0.0) nil
+ point (0.0 0.0 0.0) nil
+ point (5.0 2.0 0.0) 1
+ osnap (4.9 0.1 0.0) _end (5.0 5.0 0.0)
+ osnap (3.6 3.6 0.0) _end nil
+ osnap (4.95 4.95 0.0) _end (5.0 5.0 0.0)
+ osnap (1.5 1.3 0.0) _end nil
+ osnap (4.9 0.1 0.0) _mid (5.0 0.0 0.0)
+ osnap (3.6 3.6 0.0) _mid nil
+ osnap (4.95 4.95 0.0) _mid (5.0 0.0 0.0)
+ osnap (1.5 1.3 0.0) _mid nil
+ osnap (4.9 0.1 0.0) _cen nil
+ osnap (3.6 3.6 0.0) _cen nil
+ osnap (4.95 4.95 0.0) _cen nil
+ osnap (1.5 1.3 0.0) _cen nil
+ osnap (4.9 0.1 0.0) _qua nil
+ osnap (3.6 3.6 0.0) _qua nil
+ osnap (4.95 4.95 0.0) _qua nil
+ osnap (1.5 1.3 0.0) _qua nil
+ osnap (4.9 0.1 0.0) _int (5.0 5.0 0.0)
+ osnap (3.6 3.6 0.0) _int nil
+ osnap (4.95 4.95 0.0) _int (5.0 5.0 0.0)
+ osnap (1.5 1.3 0.0) _int nil
+ osnap (4.9 0.1 0.0) _nea (5.0 0.1 0.0)
+ osnap (3.6 3.6 0.0) _nea nil
+ osnap (4.95 4.95 0.0) _nea (5.0 4.95 0.0)
+ osnap (1.5 1.3 0.0) _nea nil
+ osnap (4.9 0.1 0.0) _per (5.0 5.0 0.0)
+ osnap (3.6 3.6 0.0) _per nil
+ osnap (4.95 4.95 0.0) _per (5.0 5.0 0.0)
+ osnap (1.5 1.3 0.0) _per nil
+ osnap (4.9 0.1 0.0) _nod nil
+ osnap (3.6 3.6 0.0) _nod nil
+ osnap (4.95 4.95 0.0) _nod nil
+ osnap (1.5 1.3 0.0) _nod nil
+ osnap (4.9 0.1 0.0) _ins nil
+ osnap (3.6 3.6 0.0) _ins nil
+ osnap (4.95 4.95 0.0) _ins nil
+ osnap (1.5 1.3 0.0) _ins nil
+ osnap (4.9 0.1 0.0) _tan nil
+ osnap (3.6 3.6 0.0) _tan nil
+ osnap (4.95 4.95 0.0) _tan nil
+ osnap (1.5 1.3 0.0) _tan nil
+ osnap (4.9 0.1 0.0) _app (5.0 5.0 0.0)
+ osnap (3.6 3.6 0.0) _app nil
+ osnap (4.95 4.95 0.0) _app (5.0 5.0 0.0)
+ osnap (1.5 1.3 0.0) _app nil
+ osnap (4.9 0.1 0.0) _ext nil
+ osnap (3.6 3.6 0.0) _ext nil
+ osnap (4.95 4.95 0.0) _ext nil
+ osnap (1.5 1.3 0.0) _ext nil
+ osnap (4.9 0.1 0.0) _gcen nil
+ osnap (3.6 3.6 0.0) _gcen nil
+ osnap (4.95 4.95 0.0) _gcen nil
+ osnap (1.5 1.3 0.0) _gcen nil
+== CYLINDER ("3DSOLID")
+ point (5.0 -5.0 4.0) nil
+ osnap (5.0 -5.0 4.0) _end nil
+ osnap (5.0 -5.0 4.0) _mid nil
+ osnap (5.0 -5.0 4.0) _cen nil
+ osnap (5.0 -5.0 4.0) _qua nil
+ osnap (5.0 -5.0 4.0) _nea nil
+ osnap (5.0 -5.0 4.0) _int nil
+ point (5.0 -5.0 0.0) nil
+ osnap (5.0 -5.0 0.0) _end nil
+ osnap (5.0 -5.0 0.0) _mid nil
+ osnap (5.0 -5.0 0.0) _cen nil
+ osnap (5.0 -5.0 0.0) _qua nil
+ osnap (5.0 -5.0 0.0) _nea nil
+ osnap (5.0 -5.0 0.0) _int nil
+ point (5.0 0.0 4.0) 1
+ osnap (5.0 0.0 4.0) _end nil
+ osnap (5.0 0.0 4.0) _mid nil
+ osnap (5.0 0.0 4.0) _cen (0.0 0.0 0.0)
+ osnap (5.0 0.0 4.0) _qua (5.0 0.0 4.0)
+ osnap (5.0 0.0 4.0) _nea (5.0 0.0 4.0)
+ osnap (5.0 0.0 4.0) _int nil
+ point (5.0 5.0 4.0) nil
+ osnap (5.0 5.0 4.0) _end nil
+ osnap (5.0 5.0 4.0) _mid nil
+ osnap (5.0 5.0 4.0) _cen nil
+ osnap (5.0 5.0 4.0) _qua nil
+ osnap (5.0 5.0 4.0) _nea nil
+ osnap (5.0 5.0 4.0) _int nil
+ point (-5.0 5.0 0.0) nil
+ osnap (-5.0 5.0 0.0) _end nil
+ osnap (-5.0 5.0 0.0) _mid nil
+ osnap (-5.0 5.0 0.0) _cen nil
+ osnap (-5.0 5.0 0.0) _qua nil
+ osnap (-5.0 5.0 0.0) _nea nil
+ osnap (-5.0 5.0 0.0) _int nil
+ point (0.0 -5.0 4.0) 1
+ osnap (0.0 -5.0 4.0) _end nil
+ osnap (0.0 -5.0 4.0) _mid nil
+ osnap (0.0 -5.0 4.0) _cen (0.0 0.0 0.0)
+ osnap (0.0 -5.0 4.0) _qua (0.0 -5.0 4.0)
+ osnap (0.0 -5.0 4.0) _nea (0.0 -5.0 4.0)
+ osnap (0.0 -5.0 4.0) _int nil
+ point (0.0 0.0 4.0) nil
+ osnap (0.0 0.0 4.0) _end nil
+ osnap (0.0 0.0 4.0) _mid nil
+ osnap (0.0 0.0 4.0) _cen (0.0 0.0 0.0)
+ osnap (0.0 0.0 4.0) _qua (-5.0 0.0 0.0)
+ osnap (0.0 0.0 4.0) _nea (-3.536 3.536 0.0)
+ osnap (0.0 0.0 4.0) _int nil
+ point (3.5355339 3.5355339 2.0) nil
+ osnap (3.5355339 3.5355339 2.0) _end nil
+ osnap (3.5355339 3.5355339 2.0) _mid nil
+ osnap (3.5355339 3.5355339 2.0) _cen (0.0 0.0 0.0)
+ osnap (3.5355339 3.5355339 2.0) _qua (0.0 5.0 0.0)
+ osnap (3.5355339 3.5355339 2.0) _nea (1.68 4.709 0.0)
+ osnap (3.5355339 3.5355339 2.0) _int nil
+ point (3.5355339 -3.5355339 2.0) nil
+ osnap (3.5355339 -3.5355339 2.0) _end nil
+ osnap (3.5355339 -3.5355339 2.0) _mid nil
+ osnap (3.5355339 -3.5355339 2.0) _cen nil
+ osnap (3.5355339 -3.5355339 2.0) _qua nil
+ osnap (3.5355339 -3.5355339 2.0) _nea nil
+ osnap (3.5355339 -3.5355339 2.0) _int nil
+ point (5.0 -5.0 2.0) nil
+ osnap (5.0 -5.0 2.0) _end nil
+ osnap (5.0 -5.0 2.0) _mid nil
+ osnap (5.0 -5.0 2.0) _cen (0.0 0.0 0.0)
+ osnap (5.0 -5.0 2.0) _qua (5.0 0.0 0.0)
+ osnap (5.0 -5.0 2.0) _nea (3.536 -3.536 0.0)
+ osnap (5.0 -5.0 2.0) _int nil
+ point (5.0 1.0 2.0) nil
+ osnap (5.0 1.0 2.0) _end nil
+ osnap (5.0 1.0 2.0) _mid nil
+ osnap (5.0 1.0 2.0) _cen (0.0 0.0 0.0)
+ osnap (5.0 1.0 2.0) _qua (0.0 5.0 0.0)
+ osnap (5.0 1.0 2.0) _nea (3.536 3.536 0.0)
+ osnap (5.0 1.0 2.0) _int nil
+== BOX ("3DSOLID")
+ point (5.0 -5.0 4.0) 1
+ osnap (5.0 -5.0 4.0) _end (5.0 -5.0 4.0)
+ osnap (5.0 -5.0 4.0) _mid (5.0 -5.0 2.0)
+ osnap (5.0 -5.0 4.0) _cen nil
+ osnap (5.0 -5.0 4.0) _qua nil
+ osnap (5.0 -5.0 4.0) _nea (5.0 -5.0 4.0)
+ osnap (5.0 -5.0 4.0) _int nil
+ point (5.0 -5.0 0.0) 1
+ osnap (5.0 -5.0 0.0) _end (5.0 -5.0 0.0)
+ osnap (5.0 -5.0 0.0) _mid (5.0 -5.0 2.0)
+ osnap (5.0 -5.0 0.0) _cen nil
+ osnap (5.0 -5.0 0.0) _qua nil
+ osnap (5.0 -5.0 0.0) _nea (5.0 -5.0 0.0)
+ osnap (5.0 -5.0 0.0) _int nil
+ point (5.0 0.0 4.0) 1
+ osnap (5.0 0.0 4.0) _end (5.0 5.0 0.0)
+ osnap (5.0 0.0 4.0) _mid (5.0 0.0 4.0)
+ osnap (5.0 0.0 4.0) _cen nil
+ osnap (5.0 0.0 4.0) _qua nil
+ osnap (5.0 0.0 4.0) _nea (5.0 0.0 4.0)
+ osnap (5.0 0.0 4.0) _int nil
+ point (5.0 5.0 4.0) 1
+ osnap (5.0 5.0 4.0) _end (5.0 5.0 4.0)
+ osnap (5.0 5.0 4.0) _mid (5.0 5.0 2.0)
+ osnap (5.0 5.0 4.0) _cen nil
+ osnap (5.0 5.0 4.0) _qua nil
+ osnap (5.0 5.0 4.0) _nea (5.0 5.0 4.0)
+ osnap (5.0 5.0 4.0) _int nil
+ point (-5.0 5.0 0.0) 1
+ osnap (-5.0 5.0 0.0) _end (-5.0 5.0 0.0)
+ osnap (-5.0 5.0 0.0) _mid (-5.0 5.0 2.0)
+ osnap (-5.0 5.0 0.0) _cen nil
+ osnap (-5.0 5.0 0.0) _qua nil
+ osnap (-5.0 5.0 0.0) _nea (-5.0 5.0 0.0)
+ osnap (-5.0 5.0 0.0) _int nil
+ point (0.0 -5.0 4.0) 1
+ osnap (0.0 -5.0 4.0) _end (-5.0 -5.0 0.0)
+ osnap (0.0 -5.0 4.0) _mid (0.0 -5.0 4.0)
+ osnap (0.0 -5.0 4.0) _cen nil
+ osnap (0.0 -5.0 4.0) _qua nil
+ osnap (0.0 -5.0 4.0) _nea (0.0 -5.0 4.0)
+ osnap (0.0 -5.0 4.0) _int nil
+ point (0.0 0.0 4.0) nil
+ osnap (0.0 0.0 4.0) _end (-5.0 5.0 0.0)
+ osnap (0.0 0.0 4.0) _mid (-5.0 0.0 0.0)
+ osnap (0.0 0.0 4.0) _cen nil
+ osnap (0.0 0.0 4.0) _qua nil
+ osnap (0.0 0.0 4.0) _nea (-5.0 4.8 0.0)
+ osnap (0.0 0.0 4.0) _int nil
+ point (3.5355339 3.5355339 2.0) 1
+ osnap (3.5355339 3.5355339 2.0) _end (5.0 5.0 4.0)
+ osnap (3.5355339 3.5355339 2.0) _mid (5.0 0.0 4.0)
+ osnap (3.5355339 3.5355339 2.0) _cen nil
+ osnap (3.5355339 3.5355339 2.0) _qua nil
+ osnap (3.5355339 3.5355339 2.0) _nea (5.0 1.964 4.0)
+ osnap (3.5355339 3.5355339 2.0) _int nil
+ point (3.5355339 -3.5355339 2.0) 1
+ osnap (3.5355339 -3.5355339 2.0) _end (5.0 -5.0 4.0)
+ osnap (3.5355339 -3.5355339 2.0) _mid (5.0 -5.0 2.0)
+ osnap (3.5355339 -3.5355339 2.0) _cen nil
+ osnap (3.5355339 -3.5355339 2.0) _qua nil
+ osnap (3.5355339 -3.5355339 2.0) _nea (5.0 -5.0 3.464)
+ osnap (3.5355339 -3.5355339 2.0) _int nil
+ point (5.0 -5.0 2.0) 1
+ osnap (5.0 -5.0 2.0) _end (5.0 -5.0 4.0)
+ osnap (5.0 -5.0 2.0) _mid (5.0 -5.0 2.0)
+ osnap (5.0 -5.0 2.0) _cen nil
+ osnap (5.0 -5.0 2.0) _qua nil
+ osnap (5.0 -5.0 2.0) _nea (5.0 -5.0 2.0)
+ osnap (5.0 -5.0 2.0) _int nil
+ point (5.0 1.0 2.0) nil
+ osnap (5.0 1.0 2.0) _end nil
+ osnap (5.0 1.0 2.0) _mid nil
+ osnap (5.0 1.0 2.0) _cen nil
+ osnap (5.0 1.0 2.0) _qua nil
+ osnap (5.0 1.0 2.0) _nea nil
+ osnap (5.0 1.0 2.0) _int nil
+== CONE ("3DSOLID")
+ point (5.0 -5.0 4.0) nil
+ osnap (5.0 -5.0 4.0) _end nil
+ osnap (5.0 -5.0 4.0) _mid nil
+ osnap (5.0 -5.0 4.0) _cen nil
+ osnap (5.0 -5.0 4.0) _qua nil
+ osnap (5.0 -5.0 4.0) _nea nil
+ osnap (5.0 -5.0 4.0) _int nil
+ point (5.0 -5.0 0.0) nil
+ osnap (5.0 -5.0 0.0) _end nil
+ osnap (5.0 -5.0 0.0) _mid nil
+ osnap (5.0 -5.0 0.0) _cen nil
+ osnap (5.0 -5.0 0.0) _qua nil
+ osnap (5.0 -5.0 0.0) _nea nil
+ osnap (5.0 -5.0 0.0) _int nil
+ point (5.0 0.0 4.0) nil
+ osnap (5.0 0.0 4.0) _end nil
+ osnap (5.0 0.0 4.0) _mid nil
+ osnap (5.0 0.0 4.0) _cen (0.0 0.0 0.0)
+ osnap (5.0 0.0 4.0) _qua (0.0 5.0 0.0)
+ osnap (5.0 0.0 4.0) _nea (0.614 4.962 0.0)
+ osnap (5.0 0.0 4.0) _int nil
+ point (5.0 5.0 4.0) nil
+ osnap (5.0 5.0 4.0) _end nil
+ osnap (5.0 5.0 4.0) _mid nil
+ osnap (5.0 5.0 4.0) _cen nil
+ osnap (5.0 5.0 4.0) _qua nil
+ osnap (5.0 5.0 4.0) _nea nil
+ osnap (5.0 5.0 4.0) _int nil
+ point (-5.0 5.0 0.0) nil
+ osnap (-5.0 5.0 0.0) _end nil
+ osnap (-5.0 5.0 0.0) _mid nil
+ osnap (-5.0 5.0 0.0) _cen nil
+ osnap (-5.0 5.0 0.0) _qua nil
+ osnap (-5.0 5.0 0.0) _nea nil
+ osnap (-5.0 5.0 0.0) _int nil
+ point (0.0 -5.0 4.0) nil
+ osnap (0.0 -5.0 4.0) _end nil
+ osnap (0.0 -5.0 4.0) _mid nil
+ osnap (0.0 -5.0 4.0) _cen (0.0 0.0 0.0)
+ osnap (0.0 -5.0 4.0) _qua (-5.0 0.0 0.0)
+ osnap (0.0 -5.0 4.0) _nea (-4.962 -0.614 0.0)
+ osnap (0.0 -5.0 4.0) _int nil
+ point (0.0 0.0 4.0) 1
+ osnap (0.0 0.0 4.0) _end (0.0 0.0 4.0)
+ osnap (0.0 0.0 4.0) _mid nil
+ osnap (0.0 0.0 4.0) _cen (0.0 0.0 0.0)
+ osnap (0.0 0.0 4.0) _qua (-5.0 0.0 0.0)
+ osnap (0.0 0.0 4.0) _nea (-3.536 3.536 0.0)
+ osnap (0.0 0.0 4.0) _int nil
+ point (3.5355339 3.5355339 2.0) nil
+ osnap (3.5355339 3.5355339 2.0) _end nil
+ osnap (3.5355339 3.5355339 2.0) _mid nil
+ osnap (3.5355339 3.5355339 2.0) _cen (0.0 0.0 0.0)
+ osnap (3.5355339 3.5355339 2.0) _qua (0.0 5.0 0.0)
+ osnap (3.5355339 3.5355339 2.0) _nea (1.68 4.709 0.0)
+ osnap (3.5355339 3.5355339 2.0) _int nil
+ point (3.5355339 -3.5355339 2.0) nil
+ osnap (3.5355339 -3.5355339 2.0) _end nil
+ osnap (3.5355339 -3.5355339 2.0) _mid nil
+ osnap (3.5355339 -3.5355339 2.0) _cen nil
+ osnap (3.5355339 -3.5355339 2.0) _qua nil
+ osnap (3.5355339 -3.5355339 2.0) _nea nil
+ osnap (3.5355339 -3.5355339 2.0) _int nil
+ point (5.0 -5.0 2.0) nil
+ osnap (5.0 -5.0 2.0) _end nil
+ osnap (5.0 -5.0 2.0) _mid nil
+ osnap (5.0 -5.0 2.0) _cen (0.0 0.0 0.0)
+ osnap (5.0 -5.0 2.0) _qua (5.0 0.0 0.0)
+ osnap (5.0 -5.0 2.0) _nea (3.536 -3.536 0.0)
+ osnap (5.0 -5.0 2.0) _int nil
+ point (5.0 1.0 2.0) nil
+ osnap (5.0 1.0 2.0) _end nil
+ osnap (5.0 1.0 2.0) _mid nil
+ osnap (5.0 1.0 2.0) _cen (0.0 0.0 0.0)
+ osnap (5.0 1.0 2.0) _qua (0.0 5.0 0.0)
+ osnap (5.0 1.0 2.0) _nea (3.536 3.536 0.0)
+ osnap (5.0 1.0 2.0) _int nil
+== SPHERE ("3DSOLID")
+ point (5.0 -5.0 4.0) 1
+ osnap (5.0 -5.0 4.0) _end nil
+ osnap (5.0 -5.0 4.0) _mid nil
+ osnap (5.0 -5.0 4.0) _cen (0.0 0.0 0.0)
+ osnap (5.0 -5.0 4.0) _qua nil
+ osnap (5.0 -5.0 4.0) _nea nil
+ osnap (5.0 -5.0 4.0) _int nil
+ point (5.0 -5.0 0.0) 1
+ osnap (5.0 -5.0 0.0) _end nil
+ osnap (5.0 -5.0 0.0) _mid nil
+ osnap (5.0 -5.0 0.0) _cen (0.0 0.0 0.0)
+ osnap (5.0 -5.0 0.0) _qua nil
+ osnap (5.0 -5.0 0.0) _nea nil
+ osnap (5.0 -5.0 0.0) _int nil
+ point (5.0 0.0 4.0) 1
+ osnap (5.0 0.0 4.0) _end nil
+ osnap (5.0 0.0 4.0) _mid nil
+ osnap (5.0 0.0 4.0) _cen (0.0 0.0 0.0)
+ osnap (5.0 0.0 4.0) _qua nil
+ osnap (5.0 0.0 4.0) _nea nil
+ osnap (5.0 0.0 4.0) _int nil
+ point (5.0 5.0 4.0) nil
+ osnap (5.0 5.0 4.0) _end nil
+ osnap (5.0 5.0 4.0) _mid nil
+ osnap (5.0 5.0 4.0) _cen nil
+ osnap (5.0 5.0 4.0) _qua nil
+ osnap (5.0 5.0 4.0) _nea nil
+ osnap (5.0 5.0 4.0) _int nil
+ point (-5.0 5.0 0.0) 1
+ osnap (-5.0 5.0 0.0) _end nil
+ osnap (-5.0 5.0 0.0) _mid nil
+ osnap (-5.0 5.0 0.0) _cen (0.0 0.0 0.0)
+ osnap (-5.0 5.0 0.0) _qua nil
+ osnap (-5.0 5.0 0.0) _nea nil
+ osnap (-5.0 5.0 0.0) _int nil
+ point (0.0 -5.0 4.0) 1
+ osnap (0.0 -5.0 4.0) _end nil
+ osnap (0.0 -5.0 4.0) _mid nil
+ osnap (0.0 -5.0 4.0) _cen (0.0 0.0 0.0)
+ osnap (0.0 -5.0 4.0) _qua nil
+ osnap (0.0 -5.0 4.0) _nea nil
+ osnap (0.0 -5.0 4.0) _int nil
+ point (0.0 0.0 4.0) nil
+ osnap (0.0 0.0 4.0) _end nil
+ osnap (0.0 0.0 4.0) _mid nil
+ osnap (0.0 0.0 4.0) _cen (0.0 0.0 0.0)
+ osnap (0.0 0.0 4.0) _qua nil
+ osnap (0.0 0.0 4.0) _nea nil
+ osnap (0.0 0.0 4.0) _int nil
+ point (3.5355339 3.5355339 2.0) nil
+ osnap (3.5355339 3.5355339 2.0) _end nil
+ osnap (3.5355339 3.5355339 2.0) _mid nil
+ osnap (3.5355339 3.5355339 2.0) _cen (0.0 0.0 0.0)
+ osnap (3.5355339 3.5355339 2.0) _qua nil
+ osnap (3.5355339 3.5355339 2.0) _nea nil
+ osnap (3.5355339 3.5355339 2.0) _int nil
+ point (3.5355339 -3.5355339 2.0) nil
+ osnap (3.5355339 -3.5355339 2.0) _end nil
+ osnap (3.5355339 -3.5355339 2.0) _mid nil
+ osnap (3.5355339 -3.5355339 2.0) _cen (0.0 0.0 0.0)
+ osnap (3.5355339 -3.5355339 2.0) _qua nil
+ osnap (3.5355339 -3.5355339 2.0) _nea nil
+ osnap (3.5355339 -3.5355339 2.0) _int nil
+ point (5.0 -5.0 2.0) nil
+ osnap (5.0 -5.0 2.0) _end nil
+ osnap (5.0 -5.0 2.0) _mid nil
+ osnap (5.0 -5.0 2.0) _cen (0.0 0.0 0.0)
+ osnap (5.0 -5.0 2.0) _qua nil
+ osnap (5.0 -5.0 2.0) _nea nil
+ osnap (5.0 -5.0 2.0) _int nil
+ point (5.0 1.0 2.0) nil
+ osnap (5.0 1.0 2.0) _end nil
+ osnap (5.0 1.0 2.0) _mid nil
+ osnap (5.0 1.0 2.0) _cen (0.0 0.0 0.0)
+ osnap (5.0 1.0 2.0) _qua nil
+ osnap (5.0 1.0 2.0) _nea nil
+ osnap (5.0 1.0 2.0) _int nil
+END

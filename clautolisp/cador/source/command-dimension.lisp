@@ -124,7 +124,7 @@ style, in the order of their names."
   (cond ((or (null tokens) (%note-input-end (first tokens))) (values nil nil tokens))
         ((and (stringp (first tokens)) (%command-token-point (first tokens)))
          (let ((point (%command-token-point (first tokens))))
-           (values (%pick-entity host (%xy (%out-of-ucs point)))
+           (values (%pick-entity host (%out-of-ucs point))
                    point (rest tokens))))
         (t (multiple-value-bind (entity point rest) (%take-pick host tokens)
              (values entity point (if entity rest (rest tokens)))))))

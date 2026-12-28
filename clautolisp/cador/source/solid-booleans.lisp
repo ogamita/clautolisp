@@ -72,18 +72,19 @@ only near the surface."
 
 ;;; --- where a point is ---------------------------------------------------------------------------------------------
 
-(defun %nearest-part (edge point)
-  "(values PART DISTANCE): where EDGE comes nearest to POINT."
-  (flet ((far (part) (%vlen (%v- (%redge-at edge part) point))))
+(defun %nearest-part (edge point &optional sight)
+  "(values PART DISTANCE): where EDGE comes nearest to POINT, or seems to, seen along the unit vector SIGHT."
+  (labels ((seen (v) (if sight (%v- v (%v* (%dot-product v sight) sight)) v))
+           (far (part) (%vlen (seen (%v- (%redge-at edge part) point)))))
     (if (null (redge-centre edge))
-        (let* ((way (%v- (redge-to edge) (redge-from edge))) (square (%dot-product way way))
+        (let* ((way (seen (%v- (redge-to edge) (redge-from edge)))) (square (%dot-product way way))
                (part (if (zerop square) 0 (max 0 (min 1 (/ (%dot-product (%v- point (redge-from edge)) way) square))))))
           (values part (far part)))
         (let* ((count (max 4 (ceiling (redge-sweep edge) 0.2d0))) (best 0) (least (far 0)))
           (loop for i from 1 to count for distance = (far (/ i count)) when (< distance least) do (setf least distance best i))
           (let ((low (float (max 0 (/ (1- best) count)) 1.0d0)) (high (float (min 1 (/ (1+ best) count)) 1.0d0)))
             ;; the way is square to the line to POINT where it is nearest
-            (flet ((slope (part) (%dot-product (%redge-way edge part) (%v- (%redge-at edge part) point))))
+            (flet ((slope (part) (%dot-product (%redge-way edge part) (seen (%v- (%redge-at edge part) point)))))
               (cond ((plusp (slope low)) (setf high low))
                     ((minusp (slope high)) (setf low high))
                     (t (loop repeat 60 for middle = (/ (+ low high) 2)

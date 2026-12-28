@@ -136,26 +136,30 @@ be given both products take a snap first: _cen and _center in ARC, _mid in TEXT.
   (destructuring-bind (a m b) piece
     (min (%point-segment-distance (%xy point) (%xy a) (%xy m)) (%point-segment-distance (%xy point) (%xy m) (%xy b)))))
 
-(defun %nearest-of (point points)
+(defun %nearest-of (point points &optional (sight '(0.0d0 0.0d0 1.0d0)))
+  "The one of POINTS that is nearest to POINT, seen along SIGHT; the first of those that look the same."
   (let ((best nil) (least nil))
     (dolist (one points best)
-      (let ((distance (%vlen (%v- (%xy one) (%xy point)))))
-        (when (or (null least) (< distance least)) (setf best one least distance))))))
+      (let* ((way (%v- (%3d one) (%3d point))) (distance (%vlen (%v- way (%v* (%dot-product way sight) sight)))))
+        (when (or (null least) (< distance (- least 1d-10))) (setf best one least distance))))))
 
 (defun %perpendicular-point (host entity from point tangent)
   "The point of ENTITY where the line from FROM meets it at a right angle, or touches it when TANGENT; that near POINT."
   (let ((kind (entity-handle-kind entity)) (data (entity-handle-data entity)))
     (case kind
       ((:circle :arc)
-       (let* ((centre (%3d (%group data 10))) (radius (%num (%group data 40))) (way (%v- from centre))
+       ;; in the plane of the circle, wherever FROM is: AutoCAD 2022, BricsCAD V25 and V27
+       (let* ((axis (%vunit (%3d (%group data 210 '(0 0 1))))) (centre (%plane->world (%plane-axes axis) (%3d (%group data 10))))
+              (radius (%num (%group data 40))) (out (%v- from centre)) (way (%v- out (%v* (%dot-product out axis) axis)))
               (distance (%vlen way)))
          (cond ((< distance 1d-12) nil)
                ((not tangent)
                 (%nearest-of point (list (%v+ centre (%v* (/ radius distance) way)) (%v- centre (%v* (/ radius distance) way)))))
                ((< distance radius) nil)
-               (t (let ((angle (atan (second way) (first way))) (turn (acos (/ radius distance))))
-                    (%nearest-of point (loop for one in (list (+ angle turn) (- angle turn))
-                                             collect (%v+ centre (list (* radius (cos one)) (* radius (sin one)) 0.0d0)))))))))
+               (t (let* ((x (%vunit way)) (y (%cross-product axis x)) (turn (acos (/ radius distance))))
+                    (%nearest-of point (loop for side in '(1 -1)
+                                             collect (%v+ centre (%v+ (%v* (* radius (cos turn)) x)
+                                                                      (%v* (* side radius (sin turn)) y))))))))))
       (t (unless tangent
            (let ((curve (ignore-errors (%snap-curve host entity)))
                  (piece (%nearest-piece point (%snap-pieces host entity))))
@@ -226,7 +230,9 @@ be given both products take a snap first: _cen and _center in ARC, _mid in TEXT.
   "The objects near POINT, for an insert those that it shows, too."
   (let ((aperture (%snap-aperture host)) (near '()))
     (flet ((near-p (entity)
-             (let ((distance (ignore-errors (%entity-point-distance host entity (%xy point)))))
+             (let ((distance (ignore-errors (if (%with-sides-p entity)
+                                                (%distance-to-sides host entity (%3d point) (%view-way host))
+                                                (%entity-point-distance host entity (%xy point))))))
                (and distance (<= distance aperture)))))
       (dolist (entity (%selectable-entities host) (nreverse near))
         (when (and (%in-active-space-p host entity) (not (funcall '%sheet-viewport-p entity)))
@@ -253,16 +259,24 @@ OTHER for a crossing."
     (dolist (mode modes)
       (if (eq mode :int)
           (loop for (one . others) on near
+                ;; the corners of a face are such points, those of a solid are not
+                when (eq :3dface (entity-handle-kind one))
+                  do (dolist (edge (%edges-to-snap one))
+                       (when (<= (%vlen (%v- (%xy (redge-from edge)) (%xy point))) aperture)
+                         (push (redge-from edge) points)
+                         (push (list (redge-from edge) mode one nil) found)))
                 do (dolist (other others)
                      (dolist (at (ignore-errors (%snap-crossings host one other)))
                        (when (<= (%vlen (%v- (%xy at) (%xy point))) aperture)
                          (push at points)
                          (push (list at mode one other) found)))))
           (dolist (entity near)
-            (let ((there (ignore-errors (%snap-points host entity mode point from))))
+            (let ((there (ignore-errors (if (%with-sides-p entity)
+                                          (%snap-points-of-sides host entity mode point from)
+                                          (%snap-points host entity mode point from)))))
               (dolist (at there) (push (list at mode entity nil) found))
               (setf points (append there points))))))
-    (let ((best (%nearest-of point points)))
+    (let ((best (%nearest-of point points (%view-way host))))
       ;; of several ends at the same place, the one of the newest object
       (values best
               (when best
