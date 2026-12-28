@@ -217,6 +217,10 @@ ALV-CMD-003 checks the first command token in direct COMMAND, COMMAND-S and VL-C
 
 ALV-CMD-003 follows native UNDEFINE and REDEFINE across ordered files and PROGN, including adjacent COMMAND answers. Use a dotted management command or declare its normal dispatch in the contract. UNDEFINE disables normal native access without proving a replacement. REDEFINE restores native access. Computed targets and unsupported control flow can leave coverage incomplete.
 
+** Detect forbidden PAUSE tokens
+
+ALV-CMD-004 flags a PAUSE value in COMMAND-S for AutoCAD 2022 and 2026 with --advanced. Capture input before calling COMMAND-S. A literal backslash has the same value as the predefined variable. Other hosts have no inferred prohibition.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

@@ -5,7 +5,7 @@
 
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
-    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-005"))
+    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-005"))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)
@@ -47,6 +47,14 @@
           (and (not (equal op "QUOTE"))
                (some (lambda (item) (may-rebind-handle item name)) (form-items x)))))))
 
+(defun command-target (analysis)
+  (clautolisp.autolisp-reader:autolisp-dialect-name (analysis-dialect analysis)))
+
+(defun unshadowed-name-p (analysis owner name)
+  (not (or (gethash name (analysis-possible-writes analysis))
+           (member name (analysis-globals analysis) :test #'equal)
+           (and owner (find name (definition-bindings owner) :key #'binding-name :test #'equal)))))
+
 (defun inspect-body (analysis body owner callbacks)
   ;; Persistent alists allow forked states to share their unchanged tails.
   (let ((remaining (advanced-option analysis :max-effect-steps 10000)) (reported (make-hash-table)))
@@ -64,6 +72,8 @@
            (cond
              ((or (null x) (named-p x "NIL")) nil)
              ((named-p x "T") :true)
+             ((and (named-p x "PAUSE") (unshadowed-name-p analysis owner "PAUSE")) :pause)
+             ((equal "\\" (string-literal x)) :pause)
              ((name-of x) (lookup s (name-of x)))
              ((string-literal x) :string)
              ((typep x 'clautolisp.autolisp-reader:integer-object)
@@ -77,9 +87,7 @@
                 (when (and (member op '("SETQ" "+" "-" "/" "GETINT" "STRLEN" "SQRT" "OPEN"
                                         "CLOSE" "GETVAR" "SETVAR" "COMMAND" "COMMAND-S"
                                         "GETPOINT" "GETSTRING") :test #'equal)
-                           (or (gethash op (analysis-possible-writes analysis))
-                               (and owner (find op (definition-bindings owner)
-                                                :key #'binding-name :test #'equal))))
+                           (not (unshadowed-name-p analysis owner op)))
                   (return-from evaluate (gap "Potentially shadowed operator")))
                 (cond
                   ((member op '("DEFUN" "DEFUN-Q" "LAMBDA" "QUOTE") :test #'equal) :unknown)
@@ -112,7 +120,7 @@
                        ((member op '("SQRT" "STRLEN") :test #'equal)
                         (when args
                           (cond ((null v) (issue "ALV-TYPE-002" x "NIL passed to non-NIL operand"))
-                                ((or (and (equal op "SQRT") (eq v :string))
+                                ((or (and (equal op "SQRT") (member v '(:string :pause)))
                                      (and (equal op "STRLEN") (consp v) (eq (car v) :range)))
                                  (issue "ALV-TYPE-001" x "Incompatible operand type"))))
                         :unknown)
@@ -141,6 +149,12 @@
                             (gap "Unmodeled system variable"))
                         (second values))
                        ((equal op "COMMAND-S")
+                        (when (member (command-target analysis) '(:autocad-2022 :autocad-2026))
+                          (loop for arg in args for value in values
+                                when (eq value :pause)
+                                  do (issue "ALV-CMD-004" arg
+                                            "AutoCAD COMMAND-S forbids PAUSE. Acquire input first"
+                                            :warning)))
                         (cond ((and key (equal "LINE" (string-left-trim "_." key)))
                                (when (or (null (rest args))
                                          (typep (car (last args)) 'clautolisp.autolisp-reader:quote-object))

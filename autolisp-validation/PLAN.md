@@ -137,3 +137,9 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 - [x] Define explicit project contracts and resolve native command identities.
 - [x] Report ALV-CMD-003 for proven contract contradictions across profiles and formats.
 - [x] Track UNDEFINE and REDEFINE across ordered statements and replay CAD probes.
+
+## Command protocol checks
+
+Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL and CCL before publication.
+
+- [x] ALV-CMD-004 Detect forbidden PAUSE tokens.

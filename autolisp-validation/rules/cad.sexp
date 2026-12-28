@@ -715,14 +715,14 @@
     (:id "ALV-CMD-003-NEG" :kind :negative :status :scenario :fixture "verified native dispatch" :expect :no-finding)
     (:id "ALV-CMD-003-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-004" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-004" :revision 2 :category :cmd :volume :cad
    :title "Driver receives pause token forbidden by target"
    :class :c :scope :command-token :requires (:source-spans :ast :target :command-contracts :command-traces)
-   :applicability (:source-available :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Driver receives pause token forbidden by target" :anchor "Offending token and related prompt state"
-   :references ("catalogue@c0be72cd:ALV-CMD-004")
+   :references ("catalogue@c0be72cd:ALV-CMD-004" "clautolisp/cador/source/command-api.lisp" "Autodesk:GUID-5C9DC003-3DD2-4770-95E7-7E19A4EE19A1")
    :tests (
     (:id "ALV-CMD-004-POS" :kind :positive :status :scenario :fixture "AutoCAD profile whose contract forbids PAUSE in COMMAND-S: pass actual PAUSE token" :expect :finding)
     (:id "ALV-CMD-004-NEG" :kind :negative :status :scenario :fixture "all inputs preacquired; inert comment mentioning PAUSE has no effect" :expect :no-finding)

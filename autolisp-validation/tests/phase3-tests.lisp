@@ -15,6 +15,10 @@
         when (equal (finding-id f) "ALV-CMD-002")
           collect (getf (first (finding-suggestions f)) :expression)))
 
+(defun command-hit (id source &optional (dialect "autocad-2022"))
+  (find id (analysis-diagnostics (analyze-string source :dialect dialect :advanced t))
+        :key #'finding-id :test #'equal))
+
 (defun phase-three-tests ()
   (check-rule "ALV-TYPE-001" "(sqrt \"x\")" "(sqrt 4)" "(sqrt x)")
   (check-rule "ALV-TYPE-002" "(strlen nil)" "(strlen \"s\")" "(strlen x)")
@@ -311,4 +315,16 @@
         (let ((a (run source)))
           (assert (analysis-gaps a))
           (assert (null (hits a)))))))
+  (dolist (dialect '("autocad-2022" "autocad-2026"))
+    (dolist (source '("(command-s \"_LINE\" pause \"\")"
+                      "(setq p pause) (command-s \"_LINE\" p \"\")"
+                      "(command-s \"_LINE\" \"\\\\\" \"\")"))
+      (assert (command-hit "ALV-CMD-004" source dialect)))
+    (dolist (source '("(command-s \"_LINE\" '(0 0) '(1 1) \"\") ; pause"
+                      "(command-s \"_LINE\" \"PAUSE\" \"\")"
+                      "(command \"_LINE\" pause \"\")"
+                      "(setq pause 42) (command-s \"_LINE\" pause \"\")"
+                      "(defun f (pause) (command-s \"_LINE\" pause \"\"))"))
+      (assert (not (command-hit "ALV-CMD-004" source dialect)))))
+  (assert (not (command-hit "ALV-CMD-004" "(command-s \"_LINE\" pause \"\")" "bricscad-v26")))
   :done)
