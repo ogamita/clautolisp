@@ -846,4 +846,13 @@
       (assert (not (portable-hit "ALV-CMD-059" "(setq body a)(command \"_.UNION\" body b \"\")"
                                  facts "bricscad-v25"))))
     (assert (parse-policy "(alv-policy :schema 1 :command-facts (:edition \"lite\" :solid-entities (\"body\")))")))
+  (let ((facts '(:minuends ("a") :subtrahends ("B" "c"))))
+    (flet ((hit (input &optional (policy facts))
+             (drawing-hit "ALV-CMD-060" (format nil "(command \"_.SUBTRACT\" ~A)" input) policy)))
+      (assert (hit "b \"\" a \"\""))
+      (assert (hit "b c \"\" a \"\""))
+      (assert (not (hit "b \"\" a \"\"" (cddr facts))))
+      (dolist (input '("a \"\" b \"\"" "b other \"\" a \"\"" "b \"\" a" "b a \"\""))
+        (assert (not (hit input))))
+      (assert (not (drawing-hit "ALV-CMD-060" "(setq b other)(command \"_.SUBTRACT\" b \"\" a \"\")" facts)))))
   :done)

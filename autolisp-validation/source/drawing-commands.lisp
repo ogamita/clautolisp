@@ -152,6 +152,23 @@
           (cond ((null first-kind) (setf first-kind (first kinds)))
                 ((not (eq first-kind (first kinds))) (return item))))))))
 
+(defun subtraction-sets (inputs)
+  (let ((end (position "" inputs :key #'string-literal :test #'equal)))
+    (when end
+      (let ((base (named-selection (subseq inputs 0 (1+ end))))
+            (cut (named-selection (nthcdr (1+ end) inputs))))
+        (when (and base cut) (values base cut))))))
+
+(defun reversed-subtraction-p (inputs facts)
+  (multiple-value-bind (base cut) (subtraction-sets inputs)
+    (flet ((role-p (items role other)
+             (every (lambda (item)
+                      (and (selected-entity-p item facts role)
+                           (not (selected-entity-p item facts other))))
+                    items)))
+      (and base cut (role-p base :subtrahends :minuends)
+           (role-p cut :minuends :subtrahends)))))
+
 (defun check-drawing-command (analysis state args issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -310,6 +327,10 @@
          (when pick
            (funcall issue "ALV-CMD-058" pick
                     "UNION combines each entity type separately. Process the resulting subsets independently" :warning))))
+      ((and (native-cad-p target) (equal name "SUBTRACT")
+            (reversed-subtraction-p (rest args) facts))
+       (funcall issue "ALV-CMD-060" (second args)
+                "SUBTRACT removes the second set from the first. Select the intended base objects first" :warning))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))
@@ -319,11 +340,7 @@
 
 (defun boolean-inputs (name inputs)
   (if (equal name "SUBTRACT")
-      (let ((end (position "" inputs :key #'string-literal :test #'equal)))
-        (when end
-          (let ((base (named-selection (subseq inputs 0 (1+ end))))
-                (cut (named-selection (nthcdr (1+ end) inputs))))
-            (when (and base cut) (append base cut)))))
+      (multiple-value-bind (base cut) (subtraction-sets inputs) (append base cut))
       (named-selection inputs)))
 
 (defun stable-solid-input-p (analysis item facts)

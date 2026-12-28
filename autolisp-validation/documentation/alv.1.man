@@ -233,6 +233,8 @@ ALV-CMD-057 checks successful native REGION selections under --advanced with :co
 ALV-CMD-058 checks native UNION under --advanced with :command-facts (:solid-entities ("body") :region-entities ("face") :union-use "single-solid"). Declare surfaces with :surface-entities. UNION combines types separately. Use "separate-results" when consuming each type independently.
 .PP
 ALV-CMD-059 reports an error under --profile portability on BricsCAD with :command-facts (:edition "lite" :solid-entities ("body")). UNION, INTERSECT and both selection sets of SUBTRACT are restricted to regions. Local bindings and possibly reassigned names cannot establish the selected type.
+.PP
+ALV-CMD-060 checks native SUBTRACT under --advanced with :command-facts (:minuends ("a") :subtrahends ("b")). A complete pair of selection sets is required. Each first-set object must be a known cutter and each second-set object a known base to confirm reversal. See probes/sunset/probe-solid-booleans.lsp.
 .SH EXIT STATUS
 .TP
 .B 0
