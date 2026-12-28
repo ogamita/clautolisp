@@ -9075,14 +9075,14 @@
     (:id "ALV-CMD-219-NEG" :kind :negative :status :scenario :fixture "Choose authorized output path and validate generated files" :expect :no-finding)
     (:id "ALV-CMD-219-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-220" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-220" :revision 2 :category :cmd :volume :cad
    :title "BricsCAD command-line pan invoked in perspective mode"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :sysvar-contracts :command-traces)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "BricsCAD command-line pan invoked in perspective mode" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -PAN" "AutoLISP Spec 0.14.87 / System Variable Entry: PERSPECTIVE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -PAN" "AutoLISP Spec 0.14.87 / System Variable Entry: PERSPECTIVE" "rules/spec-sysvar-contracts-0.14.87.tsv" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-220-POS" :kind :positive :status :scenario :fixture "Verified BricsCAD PERSPECTIVE active and -PAN requires off" :expect :finding)
     (:id "ALV-CMD-220-NEG" :kind :negative :status :scenario :fixture "Disable perspective if permitted or use supported perspective navigation" :expect :no-finding)

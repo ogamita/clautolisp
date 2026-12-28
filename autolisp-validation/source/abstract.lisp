@@ -139,6 +139,7 @@
                                 ("MECHANICALBLOCKS" . :mechanicalblocks)
                                 ("MEASUREMENT" . :measurement)
                                 ("INSUNITS" . :insunits)
+                                ("PERSPECTIVE" . :perspective)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))

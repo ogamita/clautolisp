@@ -243,6 +243,7 @@
                     :animation-panel ("open" "closed")
                     :camera-operation ("modify" "play")
                     :panel-change ("success" "failed")
+                    :perspective (0 1)
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

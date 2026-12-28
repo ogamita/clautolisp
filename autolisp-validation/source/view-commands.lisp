@@ -35,5 +35,10 @@
      (funcall issue "ALV-CMD-219" (third args)
               "ANIMATIONEDITORRECORD writes outside the authorized artifact tree. Select a permitted archive or folder"
               :warning))
+    ((and (target-matches-p target :bricscad) (equal name "-PAN")
+          (eql 1 (getf facts :perspective)))
+     (funcall issue "ALV-CMD-220" (first args)
+              "BricsCAD -PAN requires PERSPECTIVE 0. Use compatible navigation or switch to parallel projection"
+              :warning))
     ;; End of view checks.
     ))
