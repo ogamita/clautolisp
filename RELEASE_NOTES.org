@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check circular domains of 3D concentric picks. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check protected curves stretched by smooth constraints. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check physical contact on finite constrained segments. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

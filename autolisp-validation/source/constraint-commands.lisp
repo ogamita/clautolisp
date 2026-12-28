@@ -118,6 +118,11 @@
          (list (second inputs)))
         ((edge-pair-p inputs) inputs)))
 
+(defun dm-reference-inputs (analysis name inputs)
+  (if (reference-choice analysis name (first inputs)
+                        '(("WORLD" "_WO" "_WORLD") ("BLOCK" "_BL" "_BLOCK")))
+      (rest inputs) inputs))
+
 (defun check-constraint-command (analysis target name args facts state issue)
   (when (getf facts :protected-positions)
     (check-constraint-order analysis target name (rest args) facts issue))
@@ -196,5 +201,13 @@
      (funcall issue "ALV-CMD-180" (third args)
               "GCSMOOTH stretches the second curve for G2 continuity and coincident endpoints. Preserve it as the first spline when supported"
               :warning))
+    ((and (eq target :bricscad-v25) (equal name "DMCONCENTRIC3D"))
+     (let ((picks (dm-reference-inputs analysis name (rest args))))
+       (when (edge-pair-p picks)
+         (dolist (item picks)
+           (when (selected-entity-p item facts :noncircular-subentities)
+             (funcall issue "ALV-CMD-181" item
+                      "DMCONCENTRIC3D requires a circular edge or surface for each pick"
+                      :warning))))))
     ;; End of constraint checks.
     ))

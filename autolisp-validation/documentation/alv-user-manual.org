@@ -1002,6 +1002,10 @@ ALV-CMD-179 checks native GCTANGENT and GCCOINCIDENT under --advanced with :cons
 
 ALV-CMD-180 checks native GCSMOOTH under --advanced. Identify the first spline in :spline-entities ("a"), curves that must deform for endpoint coincidence and G2 continuity in :constraint-adjustments ("b") and curves whose shape must be preserved in :protected-shapes ("b").
 
+** Check circular domains of 3D concentric picks
+
+ALV-CMD-181 checks BricsCAD V25 DMCONCENTRIC3D under --advanced. List picks proven to lack a circular domain in :noncircular-subentities ("face"). Either operand of the direct pair or World/Block pair can be invalid. Unknown shapes stay silent.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
