@@ -619,6 +619,11 @@
         (funcall issue "ALV-CMD-492" (second args)
                  "Limits checking is off. Enable LIMCHECK or validate points explicitly before relying on drawing bounds"
                  :warning))))
+  (when (and (eq target :bricscad-v25) (equal name "INTERSECTION")
+             (equal "common-solid" (getf facts :intersection-use)))
+    (funcall issue "ALV-CMD-493" (first args)
+             "INTERSECTION toggles snapping. Use INTERSECT on authorized solids and verify the resulting geometry"
+             :warning))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond

@@ -2224,6 +2224,10 @@ ALV-CMD-491 checks AutoCAD and BricsCAD ALIGNSPACE under --advanced. Set :space 
 
 ALV-CMD-492 checks AutoCAD and BricsCAD LIMITS under --advanced. Set :limit-use "enforce" for reliance on point rejection or "grid" for display only. Corner input retains :limcheck (0 off, 1 on), including a preceding SETVAR. Explicit On or Off overrides the prior setting. Unknown modes and incomplete rectangles are inconclusive.
 
+** Distinguish INTERSECTION snapping from Boolean INTERSECT
+
+ALV-CMD-493 checks BricsCAD V25 INTERSECTION under --advanced. Set :intersection-use "common-solid" when a consumer expects a Boolean solid, or "snap" for intentional snapping. Do not infer a solid from generic result use. The standalone command changes entity snapping, while INTERSECT operates on selected geometry.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

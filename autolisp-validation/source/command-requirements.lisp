@@ -93,7 +93,7 @@
                     :region-use ("entire-result" "enumerate")
                     :union-use ("single-solid" "separate-results")
                     :intersection-operation ("successful" "failed")
-                    :intersection-use ("originals" "copies" "result")
+                    :intersection-use ("originals" "copies" "result" "common-solid" "snap")
                     :interference-use ("solid" "highlight")
                     :interference-creation ("disabled" "enabled")
                     :profile-result ("solid" "surface")
