@@ -921,6 +921,10 @@ ALV-CMD-178 checks native GCPERPENDICULAR under --advanced with :intersection-ne
 
 ALV-CMD-179 checks native GCTANGENT and GCCOINCIDENT under --advanced with :constraint-result "success" and :contact-use "physical". Supply :contact-point (7 0) as the verified point of tangency or coincidence and :result-segments (("edge" 0 0 5 0)) as final integer endpoints in the same plane. Only collinear points strictly beyond an endpoint establish extension contact.
 
+** Check protected curves stretched by smooth constraints
+
+ALV-CMD-180 checks native GCSMOOTH under --advanced. Identify the first spline in :spline-entities ("a"), curves that must deform for endpoint coincidence and G2 continuity in :constraint-adjustments ("b") and curves whose shape must be preserved in :protected-shapes ("b").
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

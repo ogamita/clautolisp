@@ -188,5 +188,13 @@
          (funcall issue "ALV-CMD-179" item
                   "The contact lies on the extension of this segment. Verify contact on the finite geometry"
                   :warning))))
+    ((and (equal name "GCSMOOTH") (edge-pair-p (rest args))
+          (selected-entity-p (second args) facts :spline-entities)
+          (selected-entity-p (third args) facts :protected-shapes)
+          (selected-entity-p (third args) facts :constraint-adjustments)
+          (not (string-equal (name-of (second args)) (name-of (third args)))))
+     (funcall issue "ALV-CMD-180" (third args)
+              "GCSMOOTH stretches the second curve for G2 continuity and coincident endpoints. Preserve it as the first spline when supported"
+              :warning))
     ;; End of constraint checks.
     ))
