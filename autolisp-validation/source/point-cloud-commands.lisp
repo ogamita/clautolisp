@@ -213,6 +213,20 @@
                        anchor reply)))
     (values enabled anchor)))
 
+(defun cloud-style-channel (analysis target name args facts)
+  (cond ((null (rest args))
+         (let ((style (getf facts :cloud-style)))
+           (when (member style '("normal" "intensity" "classification") :test #'equal)
+             (values style (first args)))))
+        ((target-matches-p target :bricscad)
+         (let* ((token (if (reference-choice analysis name (second args)
+                                            '(("COLOR STYLIZATION" "_COLORSTYLIZATION" "_COLOR STYLIZATION")))
+                           (third args) (second args)))
+                (style (reference-choice analysis name token
+                                         '(("NORMALS" "_NORMALS" "_NORMAL") ("INTENSITY" "_INTENSITY")
+                                           ("CLASSIFICATION" "_CLASSIFICATION")))))
+           (when style (values (if (equal style "NORMALS") "normal" (string-downcase style)) token))))))
+
 (defun check-point-cloud-command (analysis target name args values facts state issue)
   (when (and (eq target :bricscad-v25)
              (member name '("POINTCLOUDFITCYLINDER" "POINTCLOUDFITPLANAR") :test #'equal)
@@ -462,5 +476,13 @@
          (funcall issue "ALV-CMD-391" (if finish (car (last args)) (first args))
                   (format nil "Region ~A belongs to the current cloud. Export and verify a separate point cloud file for delivery" id)
                   :warning))))
+    ((or (equal name "POINTCLOUDCOLORMAP")
+         (and (target-matches-p target :autocad) (equal name "POINTCLOUDSTYLIZE")))
+     (multiple-value-bind (channel token) (cloud-style-channel analysis target name args facts)
+       (let ((channels (getf facts :scan-channels :unknown)))
+         (when (and channel (not (eq channels :unknown)) (not (member channel channels :test #'equal)))
+           (funcall issue "ALV-CMD-392" token
+                    (format nil "The selected scan lacks the ~A channel. Verify scan data or choose another style" channel)
+                    :warning)))))
     ;; End of point cloud checks.
     ))

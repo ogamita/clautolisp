@@ -530,3 +530,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-389 Check removal of previous section projections against retained references.
 - [x] ALV-CMD-390 Check raster section outputs against native wall geometry requirements.
 - [x] ALV-CMD-391 Check standalone scan delivery after point cloud region creation.
+- [x] ALV-CMD-392 Check scan channels required by point cloud stylization.

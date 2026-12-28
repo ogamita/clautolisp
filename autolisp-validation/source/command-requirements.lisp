@@ -366,6 +366,7 @@
                     :required-projection-plane ("section" "xy" "back")
                     :section-overwrite ("yes" "no")
                     :section-remove-old ("yes" "no")
+                    :cloud-style ("normal" "intensity" "classification" "rgb" "elevation" "object" "scan" "xray")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

@@ -12377,14 +12377,14 @@
     (:id "ALV-CMD-391-NEG" :kind :negative :status :scenario :fixture "Export verified region data if standalone artifact needed" :expect :no-finding)
     (:id "ALV-CMD-391-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-392" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-392" :revision 2 :category :cmd :volume :cad
    :title "Point cloud stylization selected without required data channel"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Point cloud stylization selected without required data channel" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDSTYLIZE" "AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDCOLORMAP")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDSTYLIZE" "AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDCOLORMAP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-392-POS" :kind :positive :status :scenario :fixture "Verified Normal or Intensity or Classification unavailable for selected scan" :expect :finding)
     (:id "ALV-CMD-392-NEG" :kind :negative :status :scenario :fixture "Verify required channel or choose available compatible stylization" :expect :no-finding)
