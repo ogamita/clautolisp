@@ -96,7 +96,13 @@
       (first picks))))
 
 (defun check-bim-command (analysis name args facts state issue)
-  (declare (ignorable analysis state))
+  (when (member name '("BIMPROPAGATE" "BIMPROPAGATEPATTERN" "BIMPROPAGATECORNER"
+                       "BIMPROPAGATEEDGES" "BIMPROPAGATELINEAR" "BIMPROPAGATEPLANAR") :test #'equal)
+    (let ((outside (bim-outside-scope facts :accepted-copies :copy-locations)))
+      (when outside
+        (funcall issue "ALV-CMD-154" (first args)
+                 (format nil "Accepted propagation copies a detail to ~A. Reject that suggestion or limit the search"
+                         outside) :warning))))
   (cond
     ((equal name "BIMADDECCENTRICITY")
      (dolist (item (bim-selection (rest args)))

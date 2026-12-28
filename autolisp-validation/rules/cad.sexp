@@ -7567,14 +7567,14 @@
     (:id "ALV-CMD-153-NEG" :kind :negative :status :scenario :fixture "Select verified connected planar solids" :expect :no-finding)
     (:id "ALV-CMD-153-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-154" :revision 2 :category :cmd :volume :cad
+  (:id "ALV-CMD-154" :revision 3 :category :cmd :volume :cad
    :title "Accepted propagation suggestions include locations outside authorized copy scope"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :project-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Accepted propagation suggestions include locations outside authorized copy scope" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATE" "AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATEPATTERN" "AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATECORNER" "AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATEEDGES" "AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATELINEAR" "AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATEPLANAR")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATE" "AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATEPATTERN" "AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATECORNER" "AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATEEDGES" "AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATELINEAR" "AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATEPLANAR" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-154-POS" :kind :positive :status :scenario :fixture "Verified suggestion or Entire drawing branch copies details to excluded location despite detail-only scope" :expect :finding)
     (:id "ALV-CMD-154-NEG" :kind :negative :status :scenario :fixture "Select approved search space and reject excluded suggestions; accept only authorized locations" :expect :no-finding)

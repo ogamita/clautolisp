@@ -817,6 +817,10 @@ ALV-CMD-152 checks BricsCAD V25 under --advanced. BIMPROPAGATECORNER requires at
 
 ALV-CMD-153 checks BricsCAD V25 under --advanced. BIMPROPAGATEPLANAR requires at least two connected planar reference solids. ALV checks the lower bound for distinct :planar-references ("wall" "slab") in the initial selection. Meeting the count does not prove connectivity.
 
+** Check accepted BIM propagation targets against copy permissions
+
+ALV-CMD-154 checks BricsCAD V25 under --advanced. For BIMPROPAGATE and its Pattern, Corner, Edges, Linear and Planar variants, supply actual accepted destinations in :accepted-copies ("B/L1" "B/L2") and authorized identifiers in :copy-locations ("B/L1"). Include only accepted suggestions. Choosing Entire drawing for the search alone proves no copy.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
