@@ -98,6 +98,11 @@
                      ((or (not option) (not (rest inputs))) (return nil))))))
 
 (defun check-session-command (analysis target name args values facts state issue)
+  (when (and (equal name "VPSYNC")
+             (member (getf facts :space) '("model" "viewport") :test #'equal))
+    (funcall issue "ALV-CMD-525" (first args)
+             "VPSYNC requires paper space. Return to the layout before selecting the master and target viewports"
+             :warning))
   (when (equal "completed" (getf facts :undo-result))
     (cond ((or (and (equal name "U") (null (rest args)))
                (and (equal name "UNDO") (= 2 (length args))

@@ -2352,6 +2352,10 @@ ALV-CMD-523 checks AutoCAD and BricsCAD SHAPE under --advanced. Provide :loaded-
 
 ALV-CMD-524 checks AutoCAD and BricsCAD VPMAX under --advanced. Specify :vpmax-result "maximized" or "cancelled", :space "paper" or "viewport" and :vpmax-use "paper" or "model" for an immediate dependency. A successful maximize enters model space inside the viewport. Track the prior space across VPMIN with :vpmin-result "restored". Recognize subsequent paper-only alignment and synchronization commands.
 
+** Check VPSYNC paper space requirements across native targets
+
+ALV-CMD-525 checks AutoCAD and BricsCAD VPSYNC under --advanced. Specify :space "paper", "viewport" or "model". Track the transition from a layout viewport to paper space with PSPACE. A verified maximize is also covered by ALV-CMD-524 and BricsCAD has the generic space diagnostic ALV-CMD-018.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
