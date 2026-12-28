@@ -15342,14 +15342,14 @@
     (:id "ALV-CMD-526-NEG" :kind :negative :status :scenario :fixture "Resolve actual dialect operation and verify representation/effect" :expect :no-finding)
     (:id "ALV-CMD-526-UNKNOWN" :kind :unknown :status :scenario :fixture "Target dialect, release or semantics unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-527" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-527" :revision 2 :category :cmd :volume :cad
    :title "Snap override assumed persistent when issued during another prompt"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :effects :geometry-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Snap override assumed persistent when issued during another prompt" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: NONE" "AutoLISP Spec 0.14.87 / Command Entry: ZNONE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: NONE" "AutoLISP Spec 0.14.87 / Command Entry: ZNONE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-527-POS" :kind :positive :status :scenario :fixture "Verified transparent snap suppression affects current point only but code relies on persistent OSMODE/3DOSMODE change" :expect :finding)
     (:id "ALV-CMD-527-NEG" :kind :negative :status :scenario :fixture "Set verified persistent variable or use override only for current point" :expect :no-finding)

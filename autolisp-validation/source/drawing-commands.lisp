@@ -444,7 +444,7 @@
       (check-mechanical-command analysis name args facts state issue))
     (when (native-cad-p target)
       (when (and (eq target :bricscad-v25) (equal "persistent" (getf facts :point-snap-use)))
-        (check-cloud-snap analysis driver name args facts state issue))
+        (check-point-snap-override analysis driver name args facts state issue))
       (check-point-cloud-command analysis target name args values facts state issue)
       (when (and (member name '("XLINE" "RAY") :test #'equal)
                  (equal "created" (getf facts :construction-result)))

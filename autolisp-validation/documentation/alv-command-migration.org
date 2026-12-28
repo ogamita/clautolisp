@@ -2309,6 +2309,10 @@ ALV-CMD-525 checks AutoCAD and BricsCAD VPSYNC under --advanced. Specify :space 
 
 ALV-CMD-526 checks BricsCAD TRACE and AutoCAD 2026 TRACE under --advanced. Specify :trace-use "geometry" for wide segments or "overlay" for markup. AutoCAD 2022 requires additional verified :trace-effect "overlay" or "geometry" because command name availability alone is insufficient. AutoCAD TRACEEDIT and TRACEBACK operate on collaboration traces.
 
+** Distinguish temporary snap suppression from persistent mode changes
+
+ALV-CMD-527 checks BricsCAD V25 NONE and ZNONE under --advanced. With :point-snap-use "persistent", check :snap-context "active" for a point prompt versus "prompt" for the command line. Follow LINE and PLINE point sequences across consecutive COMMAND calls. Standalone command-line use sets OSMODE or 3DOSMODE to zero.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

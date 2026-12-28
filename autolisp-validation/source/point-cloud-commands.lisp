@@ -241,13 +241,19 @@
                 (* b (- (* f g) (* d i)))
                 (* c (- (* d h) (* e g))))))))
 
-(defun check-cloud-snap (analysis driver name args facts state issue)
+(defun check-point-snap-override (analysis driver name args facts state issue)
   (let* ((drawing (member name '("LINE" "PLINE") :test #'equal))
          (active (equal "active" (getf facts :snap-context)))
          (inputs (if drawing (rest args) args)))
     (when (or drawing active)
-      (let ((token (find-if-not #'protocol-point-p inputs)))
-        (cond ((and token (equal "PCNEAREST" (protocol-command analysis token)))
+      (let* ((token (find-if-not #'protocol-point-p inputs))
+             (command (and token (protocol-command analysis token))))
+        (cond ((member command '("NONE" "ZNONE") :test #'equal)
+               (funcall issue "ALV-CMD-527" token
+                        (format nil "~A inside a command is temporary. Verify the persistent ~A setting at the command prompt"
+                                command (if (equal command "NONE") "OSMODE" "3DOSMODE"))
+                        :warning))
+              ((equal command "PCNEAREST")
                (funcall issue "ALV-CMD-399" token
                         "PCNEAREST inside a command affects only this operation. Verify a running snap change at the command prompt"
                         :warning))
