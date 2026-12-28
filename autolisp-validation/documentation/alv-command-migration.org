@@ -2017,6 +2017,10 @@ ALV-CMD-452 checks AutoCAD and BricsCAD TABSURF under --advanced. Identify close
 
 ALV-CMD-453 checks AutoCAD BLEND under --advanced. Specify :blend-required "smooth" or "tangent" and optionally :blend-continuity for the current "smooth" or "tangent" mode. ALV resolves repeated Continuity choices before the two picks. The last explicit choice wins and Enter retains the previous mode.
 
+** Compare unchanged blend source lengths with required edits
+
+ALV-CMD-454 checks AutoCAD BLEND under --advanced. Specify original :entity-sizes rows (binding "length" value) and :blend-lengths rows (binding required-length) in the same integer units. ALV checks both selected sources. The connecting spline neither trims nor extends them.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

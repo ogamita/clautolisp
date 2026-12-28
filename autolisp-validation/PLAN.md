@@ -592,3 +592,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-451 Check ruled surface boundaries against the BricsCAD V25 contract.
 - [x] ALV-CMD-452 Check tabulated surface direction entities independently of profiles.
 - [x] ALV-CMD-453 Check blend tangent continuity against smooth joins.
+- [x] ALV-CMD-454 Compare unchanged blend source lengths with required edits.

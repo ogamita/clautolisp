@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Compare unchanged blend source lengths with required edits. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check blend tangent continuity against smooth joins. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check tabulated surface direction entities independently of profiles. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

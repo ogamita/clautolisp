@@ -106,6 +106,14 @@
               :warning))
     ((and (target-matches-p target :autocad) (equal name "BLEND"))
      (multiple-value-bind (picks mode token) (blend-inputs analysis (rest args) facts)
+       (dolist (pick picks)
+         (let ((size (mesh-row pick facts :entity-sizes))
+               (required (second (mesh-row pick facts :blend-lengths))))
+           (when (and required (equal "length" (second size)) (/= required (third size)))
+             (funcall issue "ALV-CMD-454" pick
+                      (format nil "BLEND leaves source length ~D unchanged. Explicitly ~A the source to reach ~D"
+                              (third size) (if (< required (third size)) "trim" "extend") required)
+                      :warning))))
        (when (and picks (equal mode "tangent") (equal "smooth" (getf facts :blend-required)))
          (funcall issue "ALV-CMD-453" (or token (first args))
                   "Tangent does not ensure the required smooth continuity. Choose Smooth and verify the resulting spline"
