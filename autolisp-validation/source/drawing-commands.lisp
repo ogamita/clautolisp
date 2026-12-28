@@ -169,6 +169,18 @@
       (and base cut (role-p base :subtrahends :minuends)
            (role-p cut :minuends :subtrahends)))))
 
+(defun declined-interference-creation (inputs)
+  (let* ((end (position "" inputs :key #'string-literal :test #'equal))
+         (left (and end (named-selection (subseq inputs 0 (1+ end)))))
+         (tail (and left (nthcdr (1+ end) inputs)))
+         (next (position "" tail :key #'string-literal :test #'equal))
+         (right (and next (named-selection (subseq tail 0 (1+ next)))))
+         (answer (and next (nth (1+ next) tail))))
+    (when (and (or (and right (distinct-picks-p (append left right)))
+                   (and (eql next 0) (distinct-picks-p left)))
+               (member (string-literal answer) '("_N" "_NO") :test #'equalp))
+      answer)))
+
 (defun check-drawing-command (analysis state args issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -340,6 +352,14 @@
                                (named-selection (rest args)))))
        (funcall issue "ALV-CMD-061" (first args)
                 "INTERSECT erases disjoint solids. Keep copies or query interference without modifying them" :warning))
+      ((and (native-cad-p target) (equal "solid" (getf facts :interference-use))
+            (member name '("-INTERFERE" "INTERFERE") :test #'equal))
+       (let ((token (if (equal name "-INTERFERE")
+                        (declined-interference-creation (rest args))
+                        (when (equal "disabled" (getf facts :interference-creation)) (first args)))))
+         (when token
+           (funcall issue "ALV-CMD-062" token
+                    "Highlighting leaves no interference solid. Enable creation and verify the resulting entity" :warning))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

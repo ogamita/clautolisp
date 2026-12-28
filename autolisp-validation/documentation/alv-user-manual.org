@@ -526,6 +526,10 @@ ALV-CMD-060 checks native SUBTRACT under --advanced with :command-facts (:minuen
 
 ALV-CMD-061 checks native INTERSECT under --advanced with :command-facts (:disjoint-solids ("a" "b") :intersection-operation "successful" :intersection-use "originals"). Declare mutually disjoint solid bindings only. Choose "copies" for independently retained geometry. See probes/sunset/probe-solid-booleans.lsp, INTERSECT apart.
 
+** Check interference highlighting against persistent solid intent
+
+ALV-CMD-062 checks native -INTERFERE under --advanced with :command-facts (:interference-use "solid"). An explicit _No after the selection sets declines creation. For dialog INTERFERE also declare :interference-creation "disabled" when verified. See probes/sunset/probe-solid-booleans.lsp, INTERFERE yes and no.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

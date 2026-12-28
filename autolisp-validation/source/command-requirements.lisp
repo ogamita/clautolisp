@@ -84,6 +84,8 @@
                     :union-use ("single-solid" "separate-results")
                     :intersection-operation ("successful" "failed")
                     :intersection-use ("originals" "copies" "result")
+                    :interference-use ("solid" "highlight")
+                    :interference-creation ("disabled" "enabled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
