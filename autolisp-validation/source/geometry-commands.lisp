@@ -488,6 +488,16 @@
               (funcall issue "ALV-CMD-483" pick
                        (format nil "XEDGES creates edges on ~A. Set the current layer to ~A or reassign the extracted edges" current source)
                        :warning)))))))
+  (when (equal name "CHSPACE")
+    (dolist (pick (mesh-selection (rest args)))
+      (let ((row (mesh-row pick facts :transfer-scales)))
+        (when (and row (selected-entity-p pick facts :fixed-transfer-lengths))
+          (destructuring-bind (a b c d) (rest row)
+            (unless (= (* a d) (* b c))
+              (funcall issue "ALV-CMD-485" pick
+                       (format nil "CHSPACE preserves visual size and scales numeric lengths by ~A. Apply the viewport transform to downstream measurements"
+                               (/ (* a d) (* b c)))
+                       :warning)))))))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond

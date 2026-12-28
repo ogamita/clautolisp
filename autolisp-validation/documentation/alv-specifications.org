@@ -2192,6 +2192,10 @@ ALV-CMD-483 checks AutoCAD and BricsCAD XEDGES under --advanced. Supply :entity-
 
 ALV-CMD-484 checks BricsCAD V25 XFACES under --advanced. When :extracted-face-result is "created" and :face-edit-target is "source", follow ENTLAST through aliases and object conversions into deletion, movement or property writes. Use "absent" for failed extractions and "copy" for intentional edits of independent geometry.
 
+** Check CHSPACE scaling against numeric dimension requirements
+
+ALV-CMD-485 checks AutoCAD and BricsCAD CHSPACE under --advanced. Supply :transfer-scales rows (binding source-numerator source-denominator target-numerator target-denominator) as positive integers for the resolved source and target views, with 1/1 for paper space. List entities requiring unchanged numeric lengths in :fixed-transfer-lengths. Compare ratios exactly for selected objects only.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

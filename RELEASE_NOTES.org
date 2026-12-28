@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check CHSPACE scaling against numeric dimension requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Track edits to extracted XFACES copies intended for the source. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Compare XEDGES output layer with required source layers. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

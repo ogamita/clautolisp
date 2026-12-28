@@ -623,3 +623,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-482 Check EDGE toggles on protected collinear face edges.
 - [x] ALV-CMD-483 Compare XEDGES output layer with required source layers.
 - [x] ALV-CMD-484 Track edits to extracted XFACES copies intended for the source.
+- [x] ALV-CMD-485 Check CHSPACE scaling against numeric dimension requirements.
