@@ -226,6 +226,10 @@ Use =alv --profile refactoring --config project.sexp drawing.lsp= for ALV-CMD-01
 
 For ALV-CMD-015 select =bricscad-v26= with =:host "bricscad" :version "26.2.7" :platform "macos"= in the migration policy. ORTHO accepts explicit _ON and _OFF, including two adjacent COMMAND calls. Both ORTHO and SETVAR clear the polar tracking bit when enabling orthogonal mode.
 
+** Check BricsCAD V26 GRID against GRIDMODE
+
+ALV-CMD-015 accepts _.GRID with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. The probe preserved GRIDUNIT and SNAPUNIT. Numeric grid spacing remains outside this rule.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

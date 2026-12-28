@@ -40,6 +40,10 @@ AUTOSNAP 127 becomes 119 on enabling ORTHO by either route. Restoring
 case tests an actual transition in each direction. Both executable test
 suites compare the recorded driver states with SETVAR before checking advice.
 
+** Check BricsCAD V26 GRID against GRIDMODE
+
+ALV-CMD-015 accepts _.GRID with _ON or _OFF in a single COMMAND, COMMAND-S or VL-CMDF call on BricsCAD 26.2.7 for macOS. The probe preserved GRIDUNIT and SNAPUNIT. Numeric grid spacing remains outside this rule.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

@@ -150,7 +150,7 @@ def test_program(source, *, installed=False):
         migration.write_text(brics)
         archive = Path(__file__).with_name("bricscad-migration.txt").read_text().splitlines()
         assert '26.2.07' in archive[0]
-        modes = {"ORTHO": "ORTHOMODE"}
+        modes = {"ORTHO": "ORTHOMODE", "GRID": "GRIDMODE"}
         for command, var in modes.items():
             for bit, opt in enumerate(("_OFF", "_ON")):
                 drivers = ["COMMAND", "COMMAND-S", "VL-CMDF"]
@@ -172,6 +172,10 @@ def test_program(source, *, installed=False):
                     assert advice["target"] == "bricscad-v26/bricscad/26.2.7/macos"
                     assert advice["expression"] == f'(setvar "{var}" {bit})'
                     assert "tests/bricscad-migration.txt" in advice["evidence"]
+            cad.write_text(f'(command "_.{command}" 5) nil')
+            check([*opts, "--format", "json", "--output", report.name, cad.name], 2)
+            assert not json.loads(report.read_text())["findings"]
+        cad.write_text('(command "_.ORTHO" "_ON") nil')
         for invalid in [brics.replace("macos", "windows"), brics.replace("26.2.7", "26.2.6"),
                         brics.replace("bricscad-v26", "clautolisp"), brics.replace("idle", "busy")]:
             migration.write_text(invalid)

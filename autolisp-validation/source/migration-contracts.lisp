@@ -35,7 +35,8 @@
 ;; Each BricsCAD row requires a matching observation for each driver.
 ;; No fallback to Cador, a different platform or another product release.
 (defparameter *bricscad-traces*
-  '(("_.ORTHO" :command :command-s :vl-cmdf)))
+  '(("_.GRID" :command :command-s :vl-cmdf)
+    ("_.ORTHO" :command :command-s :vl-cmdf)))
 
 (defun migration-host (policy dialect)
   (when (equal (getf policy :platform) "macos")

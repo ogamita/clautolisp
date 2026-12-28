@@ -109,7 +109,7 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 ## BricsCAD V26 migration
 
 - [x] Probe and gate ORTHO on BricsCAD V26 for macOS.
-- [ ] Compare GRID with GRIDMODE.
+- [x] Compare GRID with GRIDMODE.
 - [ ] Compare SNAP with SNAPMODE.
 - [ ] Compare LIMITS with LIMCHECK.
 - [ ] Compare single POINT erasure with ENTDEL, including OOPS and selection.
