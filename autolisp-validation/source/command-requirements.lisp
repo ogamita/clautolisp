@@ -254,6 +254,8 @@
                     :coordinate-use ("prior" "current")
                     :style-backgrounds ("on" "off")
                     :background-use ("visible" "configure")
+                    :visual-style ("2dwireframe" "supported")
+                    :style-change ("success" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
