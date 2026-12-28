@@ -480,4 +480,16 @@
                                      '(:current-layer "X36") dialect))))
   (assert (command-hit "ALV-CMD-016" "(setvar \"CLAYER\" \"A\") (command \"_-LAYER\" \"_Freeze\" \"A\" \"\")" "bricscad-v26"))
   (assert (parse-policy "(alv-policy :schema 1 :command-facts (:current-layer \"A\"))"))
+  (let ((text "(command \"_.-SCALELISTEDIT\" \"_D\" \"1:2\" \"_E\")"))
+    (dolist (facts '((:current-scale "1:2") (:referenced-scales ("1:2"))))
+      (assert (drawing-hit "ALV-CMD-017" text facts)))
+    (assert (not (drawing-hit "ALV-CMD-017" text nil)))
+    (assert (not (drawing-hit "ALV-CMD-017" text '(:current-scale "1:3"))))
+    (assert (drawing-hit "ALV-CMD-017" (concatenate 'string "(setvar \"CANNOSCALE\" \"1:2\")" text) nil))
+    (assert (drawing-hit "ALV-CMD-017" "(command \"_-SCALELISTEDIT\" \"_DELETE\" \"1:1\")" nil)))
+  (assert (search "SCALE Delete, current => (\"1:2\" 23)"
+                  (uiop:read-file-string
+                   (asdf:system-relative-pathname
+                    "autolisp-validation" "../probes/sunset/results/more-commands-18-bricscad-v26-macos.txt")
+                   :external-format :utf-8)))
   :done)

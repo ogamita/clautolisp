@@ -118,9 +118,11 @@
           when (member k '(:max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms))
             do (check-type v (integer 1)))
     (let ((facts (getf policy :command-facts)))
-      (validate-fields facts '(:current-layer))
+      (validate-fields facts '(:current-layer :current-scale :referenced-scales))
       (loop for (key value) on facts by #'cddr
-            unless (and (stringp value) (plusp (length value)))
+            unless (if (eq key :referenced-scales)
+                       (and (listp value) (every (lambda (x) (and (stringp x) (plusp (length x)))) value))
+                       (and (stringp value) (plusp (length value))))
               do (error "Expected a nonempty string for ~A" key)))
     (when (and (member :text-style-height policy)
                (not (member (getf policy :text-style-height) '(:fixed :variable))))

@@ -1977,14 +1977,14 @@
     (:id "ALV-CMD-016-NEG" :kind :negative :status :scenario :fixture "Make another eligible layer current before freezing A, restore only if thawed" :expect :no-finding)
     (:id "ALV-CMD-016-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-017" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-017" :revision 2 :category :cmd :volume :cad
    :title "Command attempts to delete a protected or referenced scale"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-traces :host-state :abstract-values)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Command attempts to delete a protected or referenced scale" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -SCALELISTEDIT" "AutoLISP Spec 0.14.87 / Command Entry: SCALELISTEDIT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -SCALELISTEDIT" "AutoLISP Spec 0.14.87 / Command Entry: SCALELISTEDIT" "probes/sunset/probe-more-commands-18.lsp")
    :tests (
     (:id "ALV-CMD-017-POS" :kind :positive :status :scenario :fixture "Known current/annotatively referenced scale; -SCALELISTEDIT Delete that scale" :expect :finding)
     (:id "ALV-CMD-017-NEG" :kind :negative :status :scenario :fixture "Use eligible unreferenced scale or change reference/state first" :expect :no-finding)

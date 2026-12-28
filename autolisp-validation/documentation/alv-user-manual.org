@@ -342,6 +342,10 @@ ALV-CMD-015 is available for the five conditional migration recipes. A recognize
 
 ALV-CMD-016 checks -LAYER Freeze against the current layer on BricsCAD V25 to V27. Use :command-facts (:current-layer "A") for the initial drawing or set CLAYER explicitly. The exact layer name ignores case. Unknown changes invalidate this fact.
 
+** Check protected scale deletion
+
+ALV-CMD-017 recognizes -SCALELISTEDIT Delete on BricsCAD V25 through V27. The 1:1 scale is protected. Supply :current-scale or :referenced-scales (a list of names) in :command-facts for other protected scales. A literal CANNOSCALE assignment updates the current name.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
