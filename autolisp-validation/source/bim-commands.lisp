@@ -334,5 +334,10 @@
          (funcall issue "ALV-CMD-169" (first args)
                   "BIMPYTHON would run an untrusted script. Verify the selected path and identity before execution"
                   :warning))))
+    ((and (equal name "BIMROOM")
+          (member (getf facts :room-operation) '("create" "geometry") :test #'equal))
+     (funcall issue "ALV-CMD-216" (first args)
+              "BIMROOM only opens existing rooms. Use BIMSPACE to create rooms or modify their geometry"
+              :warning))
     ;; End of BIM checks.
     ))

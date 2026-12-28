@@ -354,3 +354,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-213 Check replacement defaults against required form parameters.
 - [x] ALV-CMD-214 Check relative flange angles used as absolute rotations.
 - [x] ALV-CMD-215 Track folded model edits affecting associative unfolds.
+- [x] ALV-CMD-216 Check legacy BIMROOM creation and geometry edits.

@@ -239,6 +239,7 @@
                     :unfold-result ("associative" "snapshot")
                     :unfold-use ("frozen" "updated")
                     :folded-edit-result ("changed" "unchanged")
+                    :room-operation ("create" "geometry" "open")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

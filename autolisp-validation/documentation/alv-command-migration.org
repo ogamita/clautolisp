@@ -1065,6 +1065,10 @@ ALV-CMD-214 checks BricsCAD V25 SMROTATE under --advanced. Record :flange-angles
 
 ALV-CMD-215 checks BricsCAD V25 SMUNFOLD under --advanced. Map base flanges and edited features to model IDs via :folded-models (("base" "M1") ("bend" "M1")). Set :unfold-result "associative" or "snapshot", :unfold-use "frozen" or "updated" and :folded-edit-result "changed" or "unchanged". Check subsequent SMDELETE, SMFLIP, SMROTATE and SMFLANGEBEND edits of that same model.
 
+** Check legacy BIMROOM creation and geometry edits
+
+ALV-CMD-216 checks BricsCAD V25 BIMROOM under --advanced. Set :room-operation "create", "geometry" or "open" according to the required operation. The documented legacy command is limited to opening existing rooms. Use BIMSPACE for current room workflows.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

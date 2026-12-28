@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check legacy BIMROOM creation and geometry edits. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Track folded model edits affecting associative unfolds. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check relative flange angles used as absolute rotations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

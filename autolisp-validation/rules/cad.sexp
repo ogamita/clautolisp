@@ -8698,14 +8698,14 @@
     (:id "ALV-CAD-311-NEG" :kind :negative :status :scenario :fixture "Use verified explicit command options or restrict setting assumption to automatic generation" :expect :no-finding)
     (:id "ALV-CAD-311-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-216" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-216" :revision 2 :category :cmd :volume :cad
    :title "Legacy BIMROOM used to create or modify room geometry despite documented restriction"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Legacy BIMROOM used to create or modify room geometry despite documented restriction" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMROOM")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMROOM" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-216-POS" :kind :positive :status :scenario :fixture "Verified target legacy BIMROOM only opens existing rooms; workflow requires creating new room or changing its geometry" :expect :finding)
     (:id "ALV-CMD-216-NEG" :kind :negative :status :scenario :fixture "Use verified BIMSPACE functionality for intended creation or geometry edit" :expect :no-finding)
