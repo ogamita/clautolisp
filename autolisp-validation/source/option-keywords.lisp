@@ -48,9 +48,22 @@
            (let ((short (option-short-form local)))
              (and short (equal word (option-fold short)))))))
 
+;; Prompt captions can include explanatory text. Only these known
+;; captions have a corresponding input token in the supported grammars.
+(defparameter *option-labels*
+  '(("GRID ON" . "ON") ("GRID OFF" . "OFF") ("SNAP ON" . "ON") ("SNAP OFF" . "OFF")
+    ("TURN LIMITS ON" . "ON") ("TURN LIMITS OFF" . "OFF")
+    ("TURN LAYER ON" . "ON") ("TURN LAYER OFF" . "OFF")
+    ("NEW LAYER" . "NEW") ("MAKE NEW CURRENT LAYER" . "MAKE")
+    ("SET LAYER AS CURRENT" . "SET") ("THROUGH POINT" . "THROUGH")
+    ("2 POINT" . "2P") ("3 POINT" . "3P") ("TANGENT-TANGENT-RADIUS" . "TTR")
+    ("TANGENT-TANGENT-TANGENT" . "TTT") ("BACK TO MARK" . "BACK")
+    ("BEGIN SET" . "BEGIN") ("END SET" . "END") ("SNAP STYLE" . "STYLE")))
+
 (defun option-candidates (rows word choices)
   (loop for (english local source) in rows
-        for label = (string-upcase (option-label english))
+        for raw = (string-upcase (option-label english))
+        for label = (or (cdr (assoc raw *option-labels* :test #'equal)) raw)
         for choice = (member label choices :test #'equal)
         when (and choice (option-matches word local source))
           collect (list label source)))

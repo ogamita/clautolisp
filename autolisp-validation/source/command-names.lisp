@@ -57,7 +57,12 @@
                    (not (gethash driver (analysis-possible-writes analysis)))
                    (or call (eq :known-syntax-context (occurrence-certainty occ))))
           (multiple-value-bind (replacement locale) (international-command token dialect)
+            (let ((options (getf (analysis-migration analysis) :option-locale)))
+              (when (and options (not (eq locale :ambiguous)))
+                (check-command-options analysis driver (option-command token replacement) options
+                                       (cddr items) (unless (occurrence-owner occ) (rest (second call))))))
             (cond
+              ((getf (analysis-migration analysis) :skip-names) nil)
               ((eq locale :ambiguous)
                (coverage-gap analysis "Localized command differs across products. Select a vendor dialect"))
               (replacement

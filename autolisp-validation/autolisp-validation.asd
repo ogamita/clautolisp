@@ -22,6 +22,7 @@
                (:file "source/option-keywords")
                (:file "source/policy")
                (:file "source/migration-contracts")
+               (:file "source/command-options")
                (:file "source/command-names")
                (:file "source/reporting")
                (:file "source/review")

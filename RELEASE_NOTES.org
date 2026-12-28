@@ -4849,6 +4849,10 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+The reader counts opening quotes in string spans. This also corrects the columns and byte offsets of following tokens.
+
+Recommend international command options. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Select command option dictionaries. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Recommend international command names. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

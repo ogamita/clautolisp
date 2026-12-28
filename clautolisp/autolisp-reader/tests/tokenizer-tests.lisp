@@ -151,3 +151,11 @@ comment |;"
   (let ((tokens (read-result-objects
                  (tokenize-string (format nil "\"x~Cy~C~Cz\" w" #\Newline #\Return #\Newline)))))
     (is (eql 3 (source-span-start-line (token-span (second tokens)))))))
+
+(test string-spans-include-both-quotes
+  (let ((tokens (read-result-objects (tokenize-string "\"\" \"ab\" x"))))
+    (is (equal '((1 3) (4 8) (9 10))
+               (loop for token in tokens repeat 3
+                     for span = (token-span token)
+                     collect (list (clautolisp.autolisp-reader:source-span-start-column span)
+                                   (clautolisp.autolisp-reader:source-span-end-column span)))))))

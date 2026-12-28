@@ -4,7 +4,7 @@
   (format stream "Usage: alv [OPTIONS] [--] FILE ...~%~
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
                   --profile correctness|portability|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
-                  :option-locale in --config selects the command option dictionary (default fr_FR).~%~
+                  ALV-CMD-002: :option-locale in --config selects the command option dictionary (default fr_FR).~%~
                   ALV-CMD-001 checks localized command names against GETCNAME tables.~%~
                   ALV-CMD-015 requires a target-specific :migration contract in --config.~%~
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
@@ -17,8 +17,10 @@
   (flet ((enabled (id)
            (not (eq :off (getf (cdr (assoc id (getf policy :rules) :test #'equal)) :level)))))
     (let ((refactor (member profile '("refactoring" "architecture") :test #'equal)))
-      (append (when (and (or refactor (equal profile "portability")) (enabled "ALV-CMD-001"))
-                (list :portability t))
+      (append (when (or refactor (equal profile "portability"))
+                (list :portability t :skip-names (not (enabled "ALV-CMD-001"))
+                      :option-locale (when (enabled "ALV-CMD-002")
+                                       (getf policy :option-locale "fr_FR"))))
               (when (and refactor (enabled "ALV-CMD-015"))
                 (list :migration (getf policy :migration)))))))
 

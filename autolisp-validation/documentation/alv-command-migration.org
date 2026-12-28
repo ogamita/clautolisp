@@ -153,6 +153,10 @@ receive portability advice while migration coverage remains incomplete.
 
 The policy field =:option-locale "fr_FR"= sets the language of command options. ALV embeds Cador option-keywords.sexp with the executable. The dialect determines product and version. Only measured prompt labels supply abbreviated spellings. Unavailable locales are configuration errors.
 
+** Recommend international command options
+
+ALV-CMD-002 runs with portability, refactoring and architecture. For example, =alv --profile portability --dialect autocad-2022 drawing.lsp= recommends "_EXTENTS" for "ET" in =(command "_ZOOM" "ET")=. A command name and an option have separate locations and waivers. French is the default option locale.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

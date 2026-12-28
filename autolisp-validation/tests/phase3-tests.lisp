@@ -8,6 +8,13 @@
         (unless (if (equal positive source) (and hit (finding-span hit)) (null hit))
           (error "Unexpected ~A for ~A under ~A" id source dialect))))))
 
+(defun option-advice (text &optional (dialect "autocad-2022"))
+  (loop for f in (analysis-diagnostics
+                  (analyze-string text :dialect dialect
+                                  :migration '(:portability t :option-locale "fr_FR")))
+        when (equal (finding-id f) "ALV-CMD-002")
+          collect (getf (first (finding-suggestions f)) :expression)))
+
 (defun phase-three-tests ()
   (check-rule "ALV-TYPE-001" "(sqrt \"x\")" "(sqrt 4)" "(sqrt x)")
   (check-rule "ALV-TYPE-002" "(strlen nil)" "(strlen \"s\")" "(strlen x)")
@@ -176,4 +183,22 @@
       (assert (not (resolve-option acad "fr_FR" "_LINE" "Tout" zoom))))
     (assert (handler-case (progn (parse-policy "(alv-policy :schema 1 :option-locale nil)") nil)
               (error () t))))
+  (assert (equal (option-advice "(command \"_.ZOOM\" \"E\")") '("\"_SCALE\"")))
+  (assert (equal (option-advice "(command \"_ZOOM\" \"ET\")" "bricscad-v27") '("\"_EXTENTS\"")))
+  (assert (equal (option-advice "(command-s \"-calque\" \"co\" 1 \"Bleu\" \"\")")
+                 '("\"_COLOR\"")))
+  (assert (equal (option-advice "(vl-cmdf \"_DECALER\" \"Calque\")") nil))
+  (assert (equal (option-advice "(vl-cmdf \"DECALER\" \"Calque\")") '("\"_LAYER\"")))
+  (assert (equal (option-advice "(setq cmd \"_ZOOM\" opt \"Tout\") (command cmd opt)")
+                 '("\"_ALL\"")))
+  (assert (equal (option-advice "(command \"_-COLOR\" \"Rouge\")" "bricscad-v25")
+                 '("\"_RED\"")))
+  (dolist (text '("(command \"_ZOOM\" \"_E\")" "(command \"_ZOOM\" pause)"
+                  "(command \"_ZOOM\" \"Diamètre\")" "(command \"_CIRCLE\" \"Diamètre\")"
+                  "(command \"_LINE\" \"Clore\")" "(command \"_OFFSET\" \"Source\")"
+                  "(command \"_TEXT\" p 2 0 \"Tout\")" "(command \"_-LAYER\" \"_New\" \"Couleur\" \"\")"
+                  "(command other \"Tout\")" "(command \"_ZOOM\" (getstring))"
+                  "(defun command (x y) nil) (command \"_ZOOM\" \"Tout\")"))
+    (assert (null (option-advice text))))
+
   :done)

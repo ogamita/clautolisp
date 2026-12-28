@@ -104,6 +104,8 @@ Select autocad-2022 with :host "accoreconsole" :version "S.203.0.0" :platform "w
 Use alv --profile portability drawing.lsp for ALV-CMD-001. A call such as (command "LIGNE") gets the advice (command "_LINE"). Refactoring and architecture also include this warning. Select a vendor dialect to resolve conflicting French names. No migration contract is needed for this check.
 .PP
 The policy field :option-locale "fr_FR" sets the language of command options. ALV embeds Cador option-keywords.sexp with the executable. The dialect determines product and version. Only measured prompt labels supply abbreviated spellings. Unavailable locales are configuration errors.
+.PP
+ALV-CMD-002 runs with portability, refactoring and architecture. For example, alv --profile portability --dialect autocad-2022 drawing.lsp recommends "_EXTENTS" for "ET" in (command "_ZOOM" "ET"). A command name and an option have separate locations and waivers. French is the default option locale.
 .SH EXIT STATUS
 .TP
 .B 0

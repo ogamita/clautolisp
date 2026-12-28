@@ -343,6 +343,8 @@ clautolisp (no product) keeps every character (\"A\" NUL \"B\")."
         (value-out (make-string-output-stream))
         (line0 line)
         (col0 column))
+    ;; INDEX already points past the opening quote.
+    (incf column)
     (loop
       (when (>= index length)
         (return (values nil

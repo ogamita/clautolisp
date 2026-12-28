@@ -291,6 +291,31 @@ def test_program(source, *, installed=False):
         cad.write_text('(command "LIGNE") ; alv-disable-line ALV-CMD-001 -- local install')
         migration.write_text('(alv-policy :schema 1 :inline-rules ("ALV-CMD-001"))')
         check([*portable, "--config", migration.name, cad.name], 0, "waived")
+        cad.write_text('(command "ZOOM" "ET")')
+        check([*portable, "--dialect", "autocad-2022", "--format", "json",
+               "--output", report.name, "--junit", xml.name, cad.name], 0)
+        data = json.loads(report.read_text())
+        name, option = data["findings"]
+        assert name["id"] == "ALV-CMD-001" and option["id"] == "ALV-CMD-002"
+        assert option["column"] == 17 and option["suggestions"][0]["expression"] == '"_EXTENTS"'
+        assert (option["byteStart"], option["byteEnd"]) == (16, 20)
+        assert cad.read_bytes()[option["byteStart"]:option["byteEnd"]] == b'"ET"'
+        assert "measured" in option["suggestions"][0]["evidence"]
+        assert "_EXTENTS" in ET.parse(xml).find(".//testcase[@name='ALV-CMD-002']/system-out").text
+        migration.write_text('(alv-policy :schema 1 :rules (("ALV-CMD-001" :level :off)'
+                             ' ("ALV-CMD-002" :level :error)))')
+        check([*portable, "--config", migration.name, "--format", "sarif",
+               "--output", report.name, cad.name], 1)
+        result, = json.loads(report.read_text())["runs"][0]["results"]
+        assert result["ruleId"] == "ALV-CMD-002" and result["level"] == "error"
+        migration.write_text('(alv-policy :schema 1 :option-locale "de_DE")')
+        cad.write_text('(command "_ZOOM" "Fenster")')
+        check([*portable, "--config", migration.name, cad.name], 0, 'option "_WINDOW"')
+        migration.write_text('(alv-policy :schema 1 :option-locale "xx")')
+        check([*portable, "--config", migration.name, cad.name], 2, "Unknown option locale")
+        migration.write_text('(alv-policy :schema 1 :inline-rules ("ALV-CMD-002"))')
+        cad.write_text('(command "_ZOOM" "Tout") ; alv-disable-line ALV-CMD-002 -- reviewed')
+        check([*portable, "--config", migration.name, cad.name], 0, "waived")
         (root / "math.lsp").write_text("(setq n (- 2 2)) (/ 1 n)")
         check(["--advanced", "math.lsp"], 1, "ALV-TYPE-003")
         check(["--advanced", *preview, "math.lsp"], 2, "requires correctness")

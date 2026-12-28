@@ -689,14 +689,14 @@
     (:id "ALV-CMD-001-NEG" :kind :negative :status :scenario :fixture "supported internationalized name" :expect :no-finding)
     (:id "ALV-CMD-001-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-002" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-002" :revision 2 :category :cmd :volume :cad
    :title "Command option lacks required localization strategy"
    :class :c :scope :command-token :requires (:source-spans :ast :target :command-contracts :command-traces :project-contracts)
-   :applicability (:source-available :verified-target-contract :required-parameters-resolved) :status :candidate :implementation :none
-   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :applicability (:source-available :verified-target-contract :required-parameters-resolved) :status :verified :implementation :available
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability" "refactoring" "architecture") :waiver :policy
    :parameters ((:locale-policy :type :contract-ref :default :required :unit :none :description "Required locales and internationalized option names"))
    :message "Command option lacks required localization strategy" :anchor "Offending token and related prompt state"
-   :references ("catalogue@c0be72cd:ALV-CMD-002")
+   :references ("catalogue@c0be72cd:ALV-CMD-002" "cador/data/option-keywords.sexp" "probe-results/optkw/fr_FR")
    :tests (
     (:id "ALV-CMD-002-POS" :kind :positive :status :scenario :fixture "unprefixed locale-specific keyword at option state" :expect :finding)
     (:id "ALV-CMD-002-NEG" :kind :negative :status :scenario :fixture "internationalized option; data strings unchanged" :expect :no-finding)
