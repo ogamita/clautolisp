@@ -410,6 +410,8 @@
                     :distance-space ("model" "paper")
                     :cmljust (0 1 2)
                     :alignment-goal ("zoom" "position")
+                    :limcheck (0 1)
+                    :limit-use ("enforce" "grid")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check LIMITS point enforcement against LIMCHECK and explicit toggles. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check ALIGNSPACE layout and viewport eligibility. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check one-pair ALIGNSPACE against required zoom changes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

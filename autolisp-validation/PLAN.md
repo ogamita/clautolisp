@@ -630,3 +630,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-489 Compare effective MLINE offsets with required parallel geometry.
 - [x] ALV-CMD-490 Check one-pair ALIGNSPACE against required zoom changes.
 - [x] ALV-CMD-491 Check ALIGNSPACE layout and viewport eligibility.
+- [x] ALV-CMD-492 Check LIMITS point enforcement against LIMCHECK and explicit toggles.

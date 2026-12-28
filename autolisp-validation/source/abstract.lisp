@@ -162,6 +162,7 @@
                                 ("SURFTAB1" . :surftab1)
                                 ("SURFTAB2" . :surftab2)
                                 ("DELOBJ" . :delobj)
+                                ("LIMCHECK" . :limcheck)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))

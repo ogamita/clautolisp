@@ -609,6 +609,16 @@
            (funcall issue "ALV-CMD-491" (first args)
                     "ALIGNSPACE cannot align a perspective viewport in BricsCAD. Disable perspective in the target viewport"
                     :warning))))
+  (when (and (equal name "LIMITS") (equal "enforce" (getf facts :limit-use)))
+    (let ((option (and (second args)
+                       (reference-choice analysis name (second args) '(("ON" "_ON") ("OFF" "_OFF"))))))
+      (when (or (equal option "OFF")
+                (and (null option) (eql 0 (getf facts :limcheck))
+                     (command-point-input-p analysis (second args))
+                     (command-point-input-p analysis (third args))))
+        (funcall issue "ALV-CMD-492" (second args)
+                 "Limits checking is off. Enable LIMCHECK or validate points explicitly before relying on drawing bounds"
+                 :warning))))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond

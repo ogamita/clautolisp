@@ -2249,6 +2249,10 @@ ALV-CMD-490 checks AutoCAD and BricsCAD ALIGNSPACE under --advanced. Set :alignm
 
 ALV-CMD-491 checks AutoCAD and BricsCAD ALIGNSPACE under --advanced. Set :space to "paper", "viewport" or "model" for the invocation and :perspective to 0 or 1 for the BricsCAD model viewport. The independent generic BricsCAD space check ALV-CMD-018 also applies outside paper space. AutoCAD does not inherit the BricsCAD perspective restriction.
 
+** Check LIMITS point enforcement against LIMCHECK and explicit toggles
+
+ALV-CMD-492 checks AutoCAD and BricsCAD LIMITS under --advanced. Set :limit-use "enforce" for reliance on point rejection or "grid" for display only. Corner input retains :limcheck (0 off, 1 on), including a preceding SETVAR. Explicit On or Off overrides the prior setting. Unknown modes and incomplete rectangles are inconclusive.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

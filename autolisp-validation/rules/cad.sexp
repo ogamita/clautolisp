@@ -14340,14 +14340,14 @@
     (:id "ALV-CMD-491-NEG" :kind :negative :status :scenario :fixture "Establish appropriate paper space and nonperspective viewport" :expect :no-finding)
     (:id "ALV-CMD-491-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-492" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-492" :revision 2 :category :cmd :volume :cad
    :title "Drawing limits assumed to restrict point entry despite disabled checking"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Drawing limits assumed to restrict point entry despite disabled checking" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: LIMITS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: LIMITS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-492-POS" :kind :positive :status :scenario :fixture "Verified LIMCHECK off and code relies on bounds enforcement" :expect :finding)
     (:id "ALV-CMD-492-NEG" :kind :negative :status :scenario :fixture "Enable appropriate check or validate coordinates explicitly" :expect :no-finding)
