@@ -15212,14 +15212,14 @@
     (:id "ALV-CMD-516-NEG" :kind :negative :status :scenario :fixture "Use applicable undo transaction or verified recorded reversible layer property change" :expect :no-finding)
     (:id "ALV-CMD-516-UNKNOWN" :kind :unknown :status :scenario :fixture "Tracking state or type of prior change unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-517" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-517" :revision 2 :category :cmd :volume :cad
    :title "Layer walk temporary visibility assumed restored without selected restore option"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :effects :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Layer walk temporary visibility assumed restored without selected restore option" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: LAYWALK")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: LAYWALK" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-517-POS" :kind :positive :status :scenario :fixture "Verified layer walk exits retaining modified visibility contrary to required prior state" :expect :finding)
     (:id "ALV-CMD-517-NEG" :kind :negative :status :scenario :fixture "Select restore option or snapshot and verify original state" :expect :no-finding)

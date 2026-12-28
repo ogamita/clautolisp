@@ -2349,6 +2349,10 @@ ALV-CMD-515 checks AutoCAD -LAYDEL and -LAYMRG under --advanced. Specify :layer-
 
 ALV-CMD-516 checks AutoCAD and BricsCAD LAYERP under --advanced. Specify :layer-restore "original" and :previous-layer-change "property", "deleted", "purged", "added" or "renamed". LAYERP cannot restore structural changes or work with :layerpmode 0. Track literal SETVAR, AutoCAD LAYERPMODE On or Off, and confirmed source layer removals.
 
+** Compare retained LAYWALK visibility with the original layer set
+
+ALV-CMD-517 checks AutoCAD and BricsCAD LAYWALK under --advanced. Specify :layer-restore "original", :walk-exit "retain" or "restore", and complete :visible-layers and :walk-visible lists before and after the walk. Include layer 0 when kept visible. Check both newly hidden and newly visible layers, ignoring order and case.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

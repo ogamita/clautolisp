@@ -441,6 +441,7 @@
                     :layer-removal ("confirmed" "cancelled")
                     :layerpmode (0 1)
                     :previous-layer-change ("property" "deleted" "purged" "added" "renamed")
+                    :walk-exit ("retain" "restore")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

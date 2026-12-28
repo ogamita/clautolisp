@@ -245,5 +245,15 @@
             (funcall issue "ALV-CMD-516" (first args)
                      "LAYERP restores layer settings only. Use a verified undo transaction to restore layer identities"
                      :warning))))
+    ((and (equal name "LAYWALK") (equal "original" (getf facts :layer-restore))
+          (equal "retain" (getf facts :walk-exit)))
+     (let ((prior (getf facts :visible-layers :unknown))
+           (after (getf facts :walk-visible :unknown)))
+       (when (and (listp prior) (listp after)
+                  (or (not (subsetp prior after :test #'string-equal))
+                      (not (subsetp after prior :test #'string-equal))))
+         (funcall issue "ALV-CMD-517" (first args)
+                  "LAYWALK retains a different set of visible layers. Enable Restore on Exit or restore the original state"
+                  :warning))))
     ;; End of session checks.
     ))
