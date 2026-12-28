@@ -1075,6 +1075,8 @@ ALV-CMD-478 checks AutoCAD BREP under --advanced. Supply :solid-history-edits ro
 ALV-CMD-479 checks AutoCAD BREP under --advanced. Supply :surface-expression-updates rows (surface-binding (associated-expression-ids...) (required-update-ids...)). Report a selected surface when removing associativity loses an expression needed by a subsequent update. Exclude dependencies already regenerated independently.
 .PP
 ALV-CMD-480 checks AutoCAD and BricsCAD CONVERTPOLY under --advanced. List legacy polyline bindings with curve or spline fitting in :fit-polyline-entities and those carrying vertex XData in :vertex-xdata-polylines. Only Light conversions relied on through :required-light-conversions are checked. The Heavy and 3dPoly paths have different input contracts.
+.PP
+ALV-CMD-481 checks BricsCAD V25 AI_CONE and AI_WEDGE under --advanced. With :mesh-result "created", check :primitive-use "acis" or track ENTLAST through aliases and object conversions to SolidType reads. A verified conversion (:mesh-result "converted") or absent result is excluded.
 .SH EXIT STATUS
 .TP
 .B 0

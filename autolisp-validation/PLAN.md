@@ -619,3 +619,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-478 Check BREP against edits to original solid components.
 - [x] ALV-CMD-479 Check BREP against dependent surface expressions.
 - [x] ALV-CMD-480 Check CONVERTPOLY Light exclusions on required conversions.
+- [x] ALV-CMD-481 Track legacy AI mesh primitives passed to solid consumers.
