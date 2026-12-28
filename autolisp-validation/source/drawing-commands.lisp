@@ -487,7 +487,7 @@
       (check-surface-command analysis target name args values facts issue)
       (check-geographic-command analysis target name args values facts state issue)
       (check-native-management analysis target driver args values facts state issue)
-      (check-plot-command name args facts issue)
+      (check-plot-command target name args facts issue)
       (check-view-command analysis target name args values facts state issue)
       (check-constraint-command analysis target name args values facts state issue))
     (document-postconditions target name (first args) facts state)

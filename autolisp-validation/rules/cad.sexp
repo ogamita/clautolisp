@@ -14678,14 +14678,14 @@
     (:id "ALV-CMD-495-NEG" :kind :negative :status :scenario :fixture "Read current mode and perform conversion only when appropriate, then validate style mapping" :expect :no-finding)
     (:id "ALV-CMD-495-UNKNOWN" :kind :unknown :status :scenario :fixture "Starting mode or conversion completion unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-496" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-496" :revision 2 :category :cmd :volume :cad
    :title "Dialog-based plotting or export command used as a deterministic token protocol"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Dialog-based plotting or export command used as a deterministic token protocol" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: PAGESETUP" "AutoLISP Spec 0.14.87 / Command Entry: CPAGESETUP" "AutoLISP Spec 0.14.87 / Command Entry: PRINT" "AutoLISP Spec 0.14.87 / Command Entry: PLOTSTAMP" "AutoLISP Spec 0.14.87 / Command Entry: PSETUPIN" "AutoLISP Spec 0.14.87 / Command Entry: SVGOPTIONS" "AutoLISP Spec 0.14.87 / Command Entry: PSOUT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PAGESETUP" "AutoLISP Spec 0.14.87 / Command Entry: CPAGESETUP" "AutoLISP Spec 0.14.87 / Command Entry: PRINT" "AutoLISP Spec 0.14.87 / Command Entry: PLOTSTAMP" "AutoLISP Spec 0.14.87 / Command Entry: PSETUPIN" "AutoLISP Spec 0.14.87 / Command Entry: SVGOPTIONS" "AutoLISP Spec 0.14.87 / Command Entry: PSOUT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-496-POS" :kind :positive :status :scenario :fixture "Verified target command opens a dialog and unattended code supplies prompt tokens or expects completed configuration without allowed interaction" :expect :finding)
     (:id "ALV-CMD-496-NEG" :kind :negative :status :scenario :fixture "Use a verified command-line variant or explicitly permit and verify interactive completion" :expect :no-finding)

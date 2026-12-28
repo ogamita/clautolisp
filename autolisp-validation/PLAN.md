@@ -634,3 +634,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-493 Distinguish INTERSECTION snapping from Boolean INTERSECT.
 - [x] ALV-CMD-494 Distinguish CONVERTCTB table creation from drawing mode conversion.
 - [x] ALV-CMD-495 Check CONVERTPSTYLES against the starting and required plot modes.
+- [x] ALV-CMD-496 Check unattended plot and export tokens against dialog contracts.

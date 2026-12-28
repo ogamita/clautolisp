@@ -1105,6 +1105,8 @@ ALV-CMD-493 checks BricsCAD V25 INTERSECTION under --advanced. Set :intersection
 ALV-CMD-494 checks AutoCAD and BricsCAD CONVERTCTB under --advanced. Specify :pstylemode 1 for color-dependent or 0 for named styles, :ctb-result "created" or "cancelled", and :required-plot-mode "named" or "color" for the mode required immediately after this command. Omit the requirement when a later operation establishes the mode before use.
 .PP
 ALV-CMD-495 checks AutoCAD and BricsCAD CONVERTPSTYLES under --advanced. With :plot-mode-result "converted" rather than "cancelled", compare the toggled :pstylemode (0 named, 1 color-dependent) with :required-plot-mode "named" or "color". Unknown starting mode or completion is inconclusive.
+.PP
+ALV-CMD-496 checks PAGESETUP and PLOTSTAMP on AutoCAD and BricsCAD, PSOUT on AutoCAD, and CPAGESETUP, PRINT, PSETUPIN and SVGOPTIONS on BricsCAD V25 under --advanced. Specify :plot-interface "dialog" or "prompts" for the verified host branch after any dialog overrides. In :interaction "batch", check supplied tokens and :plot-completion "required" versus "optional" for calls without tokens.
 .SH EXIT STATUS
 .TP
 .B 0

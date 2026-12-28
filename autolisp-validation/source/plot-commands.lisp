@@ -1,6 +1,12 @@
 (in-package #:clautolisp.alv)
 
-(defun check-plot-command (name args facts issue)
+(defun plot-dialog-command-p (target name)
+  (or (member name '("PAGESETUP" "PLOTSTAMP") :test #'equal)
+      (and (target-matches-p target :autocad) (equal name "PSOUT"))
+      (and (eq target :bricscad-v25)
+           (member name '("CPAGESETUP" "PRINT" "PSETUPIN" "SVGOPTIONS") :test #'equal))))
+
+(defun check-plot-command (target name args facts issue)
   (cond
     ((and (equal name "CONVERTCTB")
           (equal "created" (getf facts :ctb-result))
@@ -16,6 +22,13 @@
                  (if (zerop (getf facts :pstylemode)) "named" "color")))
      (funcall issue "ALV-CMD-495" (first args)
               "CONVERTPSTYLES switches away from the required mode. Check PSTYLEMODE before converting and verify the style mapping"
+              :warning))
+    ((and (plot-dialog-command-p target name)
+          (equal "dialog" (getf facts :plot-interface))
+          (equal "batch" (getf facts :interaction))
+          (or (rest args) (equal "required" (getf facts :plot-completion))))
+     (funcall issue "ALV-CMD-496" (or (second args) (first args))
+              (format nil "~A opens a dialog here. Use a verified batch interface or allow interaction and check the result" name)
               :warning))
     ;; End of plot checks.
     ))

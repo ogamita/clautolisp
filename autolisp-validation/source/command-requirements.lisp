@@ -416,6 +416,8 @@
                     :required-plot-mode ("named" "color")
                     :pstylemode (0 1)
                     :plot-mode-result ("converted" "cancelled")
+                    :plot-interface ("dialog" "prompts")
+                    :plot-completion ("required" "optional")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
