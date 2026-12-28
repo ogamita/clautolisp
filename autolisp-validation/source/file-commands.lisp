@@ -511,5 +511,14 @@
              (funcall issue "ALV-CMD-287" item
                       "The substring also matches an unintended hyperlink. Narrow the selection or verify each replacement"
                       :warning))))))
+    ((and (target-matches-p target :autocad) (equal name "GOTOURL") (security-checks-p analysis)
+          (name-of (second args)) (edge-input-p (second args)))
+     (let ((destination (second (assoc (name-of (second args)) (getf facts :resolved-links)
+                                       :test #'string-equal)))
+           (allowed (getf facts :allowed-destinations :unknown)))
+       (when (and destination (not (eq allowed :unknown)) (not (member destination allowed :test #'equal)))
+         (funcall issue "ALV-CMD-288" (second args)
+                  "GOTOURL opens a destination outside the authorized set. Verify the resolved link before opening"
+                  :warning))))
     ;; End of file command checks.
     ))

@@ -1404,6 +1404,10 @@ ALV-CMD-286 checks AutoCAD DETACHURL under --advanced. Specify :url-area-polylin
 
 ALV-CMD-287 checks native REPURLS under --advanced. Specify :object-urls (("obj" "old/file")) for verified hyperlink text by entity binding, :url-find and :url-replace for the confirmed dialog strings, and :url-edit-scope for permitted bindings. ALV checks literal substring matches across the completed selection. Omit unconfirmed replacements.
 
+** Check resolved drawing hyperlinks against authorized destinations
+
+ALV-CMD-288 checks AutoCAD GOTOURL in security and assurance. Provide :resolved-links (("obj" "docs/a.pdf")) for final destinations by selected binding and :allowed-destinations for the complete permitted set. Use identical canonical paths or URLs. The validator performs no network or filesystem resolution. An empty list denies all destinations. Omitted resolution is unknown.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

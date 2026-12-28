@@ -426,3 +426,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-285 Check area hyperlink creation against geometry restrictions.
 - [x] ALV-CMD-286 Check required area polylines before hyperlink removal.
 - [x] ALV-CMD-287 Check partial URL replacements outside the intended set.
+- [x] ALV-CMD-288 Check resolved drawing hyperlinks against authorized destinations.

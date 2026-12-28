@@ -10596,14 +10596,14 @@
     (:id "ALV-CMD-287-NEG" :kind :negative :status :scenario :fixture "Restrict selected objects or verify exact transformed destinations" :expect :no-finding)
     (:id "ALV-CMD-287-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-288" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-288" :revision 2 :category :cmd :volume :cad
    :title "Opening drawing hyperlink crosses unverified destination boundary"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :taint :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
    :parameters ()
    :message "Opening drawing hyperlink crosses unverified destination boundary" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: GOTOURL")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: GOTOURL" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-288-POS" :kind :positive :status :scenario :fixture "Verified object hyperlink resolves outside explicitly allowed destinations" :expect :finding)
     (:id "ALV-CMD-288-NEG" :kind :negative :status :scenario :fixture "Validate resolved file or URL against policy before opening" :expect :no-finding)
