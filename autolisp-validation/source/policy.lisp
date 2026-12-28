@@ -138,6 +138,7 @@
     (:subtrahends ("b"))
     (:disjoint-solids ("a" "b"))
     (:loft-sections ("profile"))
+    (:open-profiles ("edge"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

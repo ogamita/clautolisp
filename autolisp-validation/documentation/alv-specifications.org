@@ -516,6 +516,10 @@ ALV-CMD-064 checks M times N vertices under --advanced for native CAD and Cador.
 
 ALV-CMD-065 checks native LOFT under --advanced. Declare individual cross-section bindings in :command-facts (:loft-sections ("profile")). An Enter after a single verified section ends selection too soon. A selection set of unknown size is inconclusive. The checker accepts an initial Mode option and uses the GETCNAME mapping for LISSAGE.
 
+** Check open profiles consumed as solids
+
+ALV-CMD-066 checks SWEEP, REVOLVE and EXTRUDE on native CAD and PRESSPULL on AutoCAD under --advanced. With :command-facts (:open-profiles ("edge") :profile-result "solid"), only a profile selection triggers a warning. A sweep path or axis is a separate input. See probes/sunset/probe-solids-along-paths.lsp.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

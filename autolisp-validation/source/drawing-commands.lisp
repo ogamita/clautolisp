@@ -215,6 +215,16 @@
                (equal "" (string-literal (second sections))))
       (second sections))))
 
+(defun selected-profiles (name inputs target)
+  (cond ((and (equal name "PRESSPULL") (target-matches-p target :autocad)
+              (option-number-p (second inputs)))
+         (list (first inputs)))
+        ((and (native-cad-p target) (member name '("SWEEP" "REVOLVE" "EXTRUDE") :test #'equal))
+         (let* ((data (profile-inputs inputs))
+                (end (position "" data :key #'string-literal :test #'equal)))
+           (when (and end (nthcdr (1+ end) data))
+             (named-selection (subseq data 0 (1+ end))))))))
+
 (defun check-drawing-command (analysis state driver args values issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -403,6 +413,13 @@
          (when end
            (funcall issue "ALV-CMD-065" end
                     "LOFT needs at least two cross sections. Select another section before Enter" :error))))
+      ((and (equal "solid" (getf facts :profile-result))
+            (member name '("SWEEP" "REVOLVE" "EXTRUDE" "PRESSPULL") :test #'equal))
+       (let ((open (find-if (lambda (item) (selected-entity-p item facts :open-profiles))
+                            (selected-profiles name (rest args) target))))
+         (when open
+           (funcall issue "ALV-CMD-066" open
+                    "An open profile produces a surface. Use a closed profile in solid mode for a 3DSOLID" :warning))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

@@ -86,6 +86,7 @@
                     :intersection-use ("originals" "copies" "result")
                     :interference-use ("solid" "highlight")
                     :interference-creation ("disabled" "enabled")
+                    :profile-result ("solid" "surface")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

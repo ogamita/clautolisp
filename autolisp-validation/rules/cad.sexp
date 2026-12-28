@@ -5682,14 +5682,14 @@
     (:id "ALV-CMD-065-NEG" :kind :negative :status :scenario :fixture "At least two valid ordered cross sections" :expect :no-finding)
     (:id "ALV-CMD-065-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-066" :revision 2 :category :cmd :volume :cad
+  (:id "ALV-CMD-066" :revision 3 :category :cmd :volume :cad
    :title "Open profile result consumed as solid despite surface contract"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :geometry-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Open profile result consumed as solid despite surface contract" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SWEEP" "AutoLISP Spec 0.14.87 / Command Entry: REVOLVE" "AutoLISP Spec 0.14.87 / Command Entry: EXTRUDE" "AutoLISP Spec 0.14.87 / Command Entry: PRESSPULL")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SWEEP" "AutoLISP Spec 0.14.87 / Command Entry: REVOLVE" "AutoLISP Spec 0.14.87 / Command Entry: EXTRUDE" "AutoLISP Spec 0.14.87 / Command Entry: PRESSPULL" "../probes/sunset/probe-solids-along-paths.lsp")
    :tests (
     (:id "ALV-CMD-066-POS" :kind :positive :status :scenario :fixture "Verified open profile yields surface, consumer requires 3DSOLID" :expect :finding)
     (:id "ALV-CMD-066-NEG" :kind :negative :status :scenario :fixture "Use closed eligible profile with verified solid mode or surface consumer" :expect :no-finding)
