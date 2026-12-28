@@ -145,6 +145,38 @@ def test_program(source, *, installed=False):
         check([*opts, "--dialect", "bricscad-v26", cad.name], 2, "Unverified CAD target")
         check(["--config", migration.name, "--format", "json", "--output", report.name, cad.name], 2)
         assert "ALV-CMD-015" not in json.loads(report.read_text())["rules"]
+        brics = base.replace('"clautolisp"', '"bricscad-v26"').replace(
+            '"cador"', '"bricscad"').replace('"2.6.218"', '"26.2.7"')
+        migration.write_text(brics)
+        archive = Path(__file__).with_name("bricscad-migration.txt").read_text().splitlines()
+        assert '26.2.07' in archive[0]
+        modes = {"ORTHO": "ORTHOMODE"}
+        for command, var in modes.items():
+            for bit, opt in enumerate(("_OFF", "_ON")):
+                drivers = ["COMMAND", "COMMAND-S", "VL-CMDF"]
+                if command == "ORTHO":
+                    drivers.append("SPLIT")
+                prefix = f'OBSERVE ("_.{command}" {bit} '
+                rows = [r[len(prefix):] for r in archive if r.startswith(prefix)]
+                direct = [r.split(" ", 1)[1] for r in rows if r.startswith("SETVAR ")]
+                assert direct and len(rows) == len(direct) * (1 + len(drivers))
+                assert all(f") ({bit} 4 " in row for row in direct)
+                for driver in drivers:
+                    assert [r.split(" ", 1)[1] for r in rows if r.startswith(driver + " ")] == direct
+                    source_text = (f'(command "_.{command}") (command "{opt}") nil'
+                                   if driver == "SPLIT" else f'({driver} "_.{command}" "{opt}") nil')
+                    cad.write_text(source_text)
+                    check([*opts, "--format", "json", "--output", report.name, cad.name], 0)
+                    hit, = json.loads(report.read_text())["findings"]
+                    advice, = hit["suggestions"]
+                    assert advice["target"] == "bricscad-v26/bricscad/26.2.7/macos"
+                    assert advice["expression"] == f'(setvar "{var}" {bit})'
+                    assert "tests/bricscad-migration.txt" in advice["evidence"]
+        for invalid in [brics.replace("macos", "windows"), brics.replace("26.2.7", "26.2.6"),
+                        brics.replace("bricscad-v26", "clautolisp"), brics.replace("idle", "busy")]:
+            migration.write_text(invalid)
+            check([*opts, "--format", "json", "--output", report.name, cad.name], 2)
+            assert not json.loads(report.read_text())["findings"]
         (root / "math.lsp").write_text("(setq n (- 2 2)) (/ 1 n)")
         check(["--advanced", "math.lsp"], 1, "ALV-TYPE-003")
         check(["--advanced", *preview, "math.lsp"], 2, "requires correctness")

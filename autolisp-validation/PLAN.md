@@ -105,3 +105,11 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 - [x] Expand independent candidate inventory by command and option trace.
 - [x] Establish dialect/version/platform contracts and machine-checkable proof obligations.
 - [x] Implement and test ALV-CMD-015 and structured suggestions (see documentation/alv-command-migration.org).
+
+## BricsCAD V26 migration
+
+- [x] Probe and gate ORTHO on BricsCAD V26 for macOS.
+- [ ] Compare GRID with GRIDMODE.
+- [ ] Compare SNAP with SNAPMODE.
+- [ ] Compare LIMITS with LIMCHECK.
+- [ ] Compare single POINT erasure with ENTDEL, including OOPS and selection.

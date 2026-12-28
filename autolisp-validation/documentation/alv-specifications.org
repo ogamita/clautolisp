@@ -196,6 +196,10 @@ The =:migration= policy describes Cador 2.6.218 on macOS with dialect clautolisp
 
 Use =alv --profile refactoring --config project.sexp drawing.lsp= for ALV-CMD-015. The architecture profile also runs advanced checks. Warnings include conditional advice in Unix and JUnit and structured suggestions in JSON, S-expressions and SARIF. No source is modified. Unverified command traces leave coverage incomplete (exit 2).
 
+** Check BricsCAD V26 ORTHO against SETVAR
+
+For ALV-CMD-015 select =bricscad-v26= with =:host "bricscad" :version "26.2.7" :platform "macos"= in the migration policy. ORTHO accepts explicit _ON and _OFF, including two adjacent COMMAND calls. Both ORTHO and SETVAR clear the polar tracking bit when enabling orthogonal mode.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

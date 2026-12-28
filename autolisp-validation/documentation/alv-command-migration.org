@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.2. Conditional advice for Cador. The analysis requirements below also describe future extensions.
+Revision 0.3. Conditional advice for Cador and BricsCAD V26 on macOS. The analysis requirements below also describe future extensions.
 
 * Index command alternatives by prompt trace
 
@@ -15,6 +15,30 @@ The =:migration= policy describes Cador 2.6.218 on macOS with dialect clautolisp
 * Report conditional command alternatives
 
 Use =alv --profile refactoring --config project.sexp drawing.lsp= for ALV-CMD-015. The architecture profile also runs advanced checks. Warnings include conditional advice in Unix and JUnit and structured suggestions in JSON, S-expressions and SARIF. No source is modified. Unverified command traces leave coverage incomplete (exit 2).
+
+** Check BricsCAD V26 ORTHO against SETVAR
+
+For ALV-CMD-015 select =bricscad-v26= with =:host "bricscad" :version "26.2.7" :platform "macos"= in the migration policy. ORTHO accepts explicit _ON and _OFF, including two adjacent COMMAND calls. Both ORTHO and SETVAR clear the polar tracking bit when enabling orthogonal mode.
+
+* BricsCAD evidence
+
+Use the Cador example below with =:targets ("bricscad-v26")= and the
+BricsCAD host, version and platform above. The same assumptions apply.
+Only explicitly listed traces qualify. The target is a project assertion,
+never inferred from the machine running ALV.
+
+#+begin_src sh
+../autolisp-front-end/tools/alfe/bin/alfe-sbcl --no-init --bricscad --backend launch --mode batch --timeout 90 -l tests/bricscad-migration.lsp
+#+end_src
+
+Run only in a fresh disposable drawing. The [[file:../tests/bricscad-migration.txt][observations]] record
+ACADVER, _VERNUM and initial CMDACTIVE. Each mode row gives the command,
+requested bit, driver and before/after lists of the mode, CMDACTIVE,
+AUTOSNAP, SNAPUNIT and GRIDUNIT. CMDACTIVE remains 4 for the batch script.
+AUTOSNAP 127 becomes 119 on enabling ORTHO by either route. Restoring
+127 itself disables ORTHO, so that OFF case starts at zero. The 119
+case tests an actual transition in each direction. Both executable test
+suites compare the recorded driver states with SETVAR before checking advice.
 
 * Rule and policy
 
