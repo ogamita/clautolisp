@@ -271,6 +271,14 @@
          (funcall issue "ALV-CMD-074" token
                   "LAYUNISO preserves later layer edits. Restore the changed properties explicitly" :warning))))
 
+(defun wblock-export-p (inputs)
+  (let ((file (first inputs)) (source (string-literal (second inputs))))
+    (and (or (and (string-literal file) (plusp (length (string-literal file))))
+             (and (name-of file) (edge-input-p file)))
+         (or (and source (plusp (length source)) (not (equal source "&")))
+             (and (equal source "") (protocol-point-p (third inputs))
+                  (named-selection (cdddr inputs)))))))
+
 (defun check-drawing-command (analysis state driver args values issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -521,6 +529,15 @@
             (equal "nested" (getf facts :unused-names))
             (equal "complete" (getf facts :purge-use)))
        (setf (effect-state-facts state) (list :single-purge (first args))))
+      ((and (native-cad-p target) (equal name "UCS")
+            (member (string-literal (second args)) '("_W" "_WORLD") :test #'equalp))
+       (setf (effect-state-facts state)
+             (list :ucs-axes "world" :export-axes (getf facts :export-axes))))
+      ((and (native-cad-p target) (equal name "-WBLOCK") (wblock-export-p (rest args))
+            (equal "rotated" (getf facts :ucs-axes))
+            (equal "original" (getf facts :export-axes)))
+       (funcall issue "ALV-CMD-076" (first args)
+                "-WBLOCK aligns the new drawing with the active UCS. Set UCS World first or transform imported coordinates" :warning))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

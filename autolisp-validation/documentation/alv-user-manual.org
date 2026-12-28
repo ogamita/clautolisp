@@ -582,6 +582,10 @@ ALV-CMD-074 checks native LAYISO, a verified property change and LAYUNISO under 
 
 ALV-CMD-075 checks ordinary native -PURGE All and Blocks with wildcard names and verification disabled under --advanced. With :command-facts (:unused-names "nested" :purge-use "complete"), the check runs at exit so a repeated purge, BricsCAD Batch all or an unknown follow-up does not establish a single pass. Dialog PURGE has a separate nesting option.
 
+** Check WBLOCK output axes against the active UCS
+
+ALV-CMD-076 checks native -WBLOCK under --advanced with :command-facts (:ucs-axes "rotated" :export-axes "original"). Use "transformed" when the consumer accounts for the exported coordinate frame. UCS World resets the axes. Moving the origin alone does not establish rotation. See probes/sunset/probe-hatches-fence-xref-paths.lsp.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

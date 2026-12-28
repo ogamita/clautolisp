@@ -102,6 +102,8 @@
                     :layer-restore ("original" "isolation-only")
                     :unused-names ("nested" "flat")
                     :purge-use ("complete" "one-level")
+                    :ucs-axes ("rotated" "world")
+                    :export-axes ("original" "transformed")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
