@@ -558,5 +558,13 @@
          (funcall issue "ALV-CMD-291" (first args)
                   (format nil "Revert discards required local changes in ~{~A~^, ~}. Preserve them before restoring" lost)
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "VERSIONCONTROL")
+          (equal "CREATE LOCAL" (version-control-action analysis args))
+          (equal "shared" (getf facts :revision-use)))
+     (let ((local (getf facts :local-revision)) (shared (getf facts :shared-revisions :unknown)))
+       (when (and local (not (eq shared :unknown)) (not (member local shared :test #'equal)))
+         (funcall issue "ALV-CMD-292" (first args)
+                  (format nil "Local revision ~A is unavailable to collaborators. Check in and verify the remote revision" local)
+                  :warning))))
     ;; End of file command checks.
     ))

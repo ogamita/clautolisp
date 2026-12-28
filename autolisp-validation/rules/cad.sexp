@@ -10648,14 +10648,14 @@
     (:id "ALV-CMD-291-NEG" :kind :negative :status :scenario :fixture "Preserve required local edits and obtain authorized revert scope" :expect :no-finding)
     (:id "ALV-CMD-291-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-292" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-292" :revision 2 :category :cmd :volume :cad
    :title "Local version-control project assumed published without verified check-in or commit"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :file-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Local version-control project assumed published without verified check-in or commit" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: VERSIONCONTROL")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: VERSIONCONTROL" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-292-POS" :kind :positive :status :scenario :fixture "Verified local project exists but remote publication not established and consumer assumes collaborators can access it" :expect :finding)
     (:id "ALV-CMD-292-NEG" :kind :negative :status :scenario :fixture "Verify target-specific publication and remote revision before downstream use" :expect :no-finding)

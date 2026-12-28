@@ -430,3 +430,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-289 Check required DWS associations before claiming standards compliance.
 - [x] ALV-CMD-290 Check ignored standards violations against mandatory corrections.
 - [x] ALV-CMD-291 Check required local edits in a version control revert.
+- [x] ALV-CMD-292 Check publication of locally created project revisions.
