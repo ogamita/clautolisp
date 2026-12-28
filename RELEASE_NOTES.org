@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.265 / alfe 2.6.265 /
-read-autolisp 2.6.265). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.266 / alfe 2.6.266 /
+read-autolisp 2.6.266). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1974,6 +1974,11 @@ an open curve a surface. The curves and the solids that are there stay as they a
 several areas at once. On BricsCAD the name stays the alias of DMPUSHPULL. The properties Centroid, MomentOfInertia,
 ProductOfInertia, RadiiOfGyration, PrincipalMoments and PrincipalDirections of a solid are in the world under the AutoCAD dialects
 too when another UCS is current.
+
+*2.6.266*: *Modelling with surfaces.* From AutoCAD: SURFOFFSET makes surfaces at a distance from surfaces and regions, or the solids
+between them; SURFTRIM removes from surfaces and regions the picked areas that curves, surfaces and regions bound; SURFSCULPT makes
+a solid of the volume that surfaces and solids enclose together; SURFPATCH makes a surface of a flat closed outline. After AREA of a
+surface PERIMETER is the length of its edges; it was 0.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

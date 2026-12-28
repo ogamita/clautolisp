@@ -179,8 +179,9 @@ another file."
   (call-in-folder-of-drawings
    (lambda (folder)
      (call-with-user
-      '((:select "Main" "List" 1) (:double-click "Main" "List")
-        (:select "Main" "List" 0) (:double-click "Main" "List")
+      ;; the lists are filled by the program: a busy computer needs the time
+      '((:select "Main" "List" 1) (:double-click "Main" "List") (:wait 2000)
+        (:select "Main" "List" 0) (:double-click "Main" "List") (:wait 2000)
         ;; the folder above
         (:select "Main" "Folder" 0) (:close "Main"))
       (lambda ()

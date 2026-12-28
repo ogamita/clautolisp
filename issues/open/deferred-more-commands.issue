@@ -341,3 +341,5 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   takes a revision cloud in a script and changes nothing (=probes/sunset/probe-more-commands-41.lsp=).
 - PRESSPULL (AutoCAD) is done in 2.6.265 (=probes/sunset/probe-presspull.lsp=: AutoCAD 2022); what is left is in
   =deferred-solid-leftovers=.
+- SURFOFFSET, SURFTRIM, SURFSCULPT and SURFPATCH (AutoCAD) are done in 2.6.266 (=probes/sunset/probe-surface-commands.lsp= and =-2.lsp=:
+  AutoCAD 2022); what is left of them, and SURFUNTRIM and SURFEXTEND, is in =deferred-solid-leftovers=.
