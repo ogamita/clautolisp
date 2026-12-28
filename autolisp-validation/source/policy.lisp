@@ -148,6 +148,7 @@
     (:locked-entities ("part"))
     (:frozen-entities ("other"))
     (:nested-xrefs ("parts/a.dwg")) (:repair-files ("root.dwg"))
+    (:acis-file "part.sat") (:sat-version (7 0))
     (:recovery-file "drawing.dxf")
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
@@ -173,6 +174,9 @@
                            (every (lambda (item) (and (stringp item) (plusp (length item)))) value)
                            (= (length value) (length (remove-duplicates value :test #'string-equal)))))
                      ((eq key :selectsimilarmode) (typep value '(integer 0 255)))
+                     ((eq key :sat-version)
+                      (and (listp value) (= 2 (length value))
+                           (every (lambda (n) (typep n '(integer 0 *))) value)))
                      ((eq key :line-segment)
                       (and (listp value) (= 5 (length value))
                            (stringp (first value)) (plusp (length (first value)))

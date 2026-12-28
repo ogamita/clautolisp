@@ -529,6 +529,10 @@ ALV-CMD-080 checks literal RECOVER and RECOVERALL DXF inputs on native CAD under
 
 ALV-CMD-081 checks RECOVERALL under --advanced for native CAD. Supply :command-facts (:recovery-file "root.dwg" :nested-xrefs ("parts/a.dwg") :repair-files ("root.dwg")). Use resolved paths with the same spelling throughout, including all indirect references. The declared graph applies only to its root. ALV checks membership without accessing drawing files.
 
+** Check AutoCAD ACIS input format and SAT version
+
+ALV-CMD-082 checks AutoCAD ACISIN under --advanced. Specify :command-facts (:acis-file "part.sat" :sat-version (7 1)) for SAT 7.1. The major and minor integers apply only to that path. A .sab input selects the unsupported binary format. For a dialog use the verified selected file. No model is read.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

@@ -12,7 +12,16 @@
          (string-equal file extension :start1 (1+ dot)))))
 
 (defun check-file-command (target name args facts issue)
-  (declare (ignore target))
+  (when (and (target-matches-p target :autocad) (equal name "ACISIN"))
+    (let* ((declared (getf facts :acis-file))
+           (path (command-file (rest args) declared))
+           (version (and (equal path declared) (getf facts :sat-version))))
+      (when (or (file-extension-p path "sab")
+                (and (file-extension-p path "sat") version
+                     (or (> (first version) 7)
+                         (and (= (first version) 7) (plusp (second version))))))
+        (funcall issue "ALV-CMD-082" (or (second args) (first args))
+                 "AutoCAD ACISIN requires ASCII SAT version 7.0 or earlier. Export a compatible SAT file" :warning))))
   (when (and (equal name "RECOVERALL") (getf facts :repair-files)
              (getf facts :recovery-file)
              (equal (getf facts :recovery-file) (command-file (rest args) (getf facts :recovery-file))))
