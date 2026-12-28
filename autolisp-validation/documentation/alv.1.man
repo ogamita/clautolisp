@@ -433,6 +433,8 @@ ALV-CMD-157 checks BricsCAD V25 under --advanced. For BIMROOF or BIMSLAB Select 
 ALV-CMD-158 checks BricsCAD V25 under --advanced. For BIMSECTION with a placement point and distance or second point, :ucs-axes "rotated" conflicts with :section-axes "world" when the consumer needs the complete World frame. Use "transformed" when accounting for the current UCS. UCS World before placement removes the conflict.
 .PP
 ALV-CMD-159 checks BricsCAD V25 under --advanced. For successful BIMSECTIONUPDATE use :section-update "success" and map selected section or viewport bindings to their existing drawings in :section-files (("view" "sheets/A.dwg")). ALV compares the resolved paths with :writable-drawings. An empty list forbids all writes. Missing scope or ambiguous paths are unknown.
+.PP
+ALV-CMD-160 checks BricsCAD V25 under --advanced. For BIMSPACE creation use :gapped-enclosure ("top" "side" "base") and :unenclosed-points ((2 4) (3 5 0)) for verified picks affected by the gap. Coordinates are exact integer locations in the current drawing frame. A gap alone does not establish that the picked area is open. Edit mode is excluded.
 .SH EXIT STATUS
 .TP
 .B 0

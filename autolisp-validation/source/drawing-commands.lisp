@@ -84,17 +84,20 @@
                      selection))
       reply)))
 
-(defun literal-point-2d (input)
+(defun literal-point-coordinates (input dimensions)
   (when (and (typep input 'clautolisp.autolisp-reader:quote-object)
              (protocol-point-p input))
     (let ((items (form-items (clautolisp.autolisp-reader:quote-object-object input))))
-      (when (= 2 (length items))
+      (when (member (length items) dimensions)
         (loop for x in items collect
               (etypecase x
                 (clautolisp.autolisp-reader:integer-object
                  (clautolisp.autolisp-reader:integer-object-value x))
                 (clautolisp.autolisp-reader:real-object
                  (rational (clautolisp.autolisp-reader:real-object-value x)))))))))
+
+(defun literal-point-2d (input)
+  (literal-point-coordinates input '(2)))
 
 (defun projected-break-point-p (input endpoints)
   (let ((p (literal-point-2d input)))

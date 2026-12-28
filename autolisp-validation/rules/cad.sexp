@@ -7645,14 +7645,14 @@
     (:id "ALV-CMD-159-NEG" :kind :negative :status :scenario :fixture "Generate into authorized section result path or authorize update" :expect :no-finding)
     (:id "ALV-CMD-159-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-160" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-160" :revision 2 :category :cmd :volume :cad
    :title "BIM space point not inside a verified enclosed region"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "BIM space point not inside a verified enclosed region" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMSPACE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMSPACE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-160-POS" :kind :positive :status :scenario :fixture "Proven gap in required boundary and point in unenclosed area for enclosed-space creation" :expect :finding)
     (:id "ALV-CMD-160-NEG" :kind :negative :status :scenario :fixture "Repair boundary or select verified enclosed region" :expect :no-finding)

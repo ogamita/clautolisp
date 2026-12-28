@@ -244,5 +244,11 @@
                  (funcall issue "ALV-CMD-159" item
                           (format nil "BIMSECTIONUPDATE writes ~A outside the authorized drawings" (first paths))
                           :warning))))))))
+    ((and (equal name "BIMSPACE") (getf facts :gapped-enclosure)
+          (member (literal-point-coordinates (second args) '(2 3))
+                  (getf facts :unenclosed-points) :test #'equal))
+     (funcall issue "ALV-CMD-160" (second args)
+              "The BIM space pick lies in an unenclosed area. Repair the boundary or choose an enclosed point"
+              :warning))
     ;; End of BIM checks.
     ))

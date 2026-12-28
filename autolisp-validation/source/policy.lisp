@@ -141,6 +141,7 @@
     (:disjoint-solids ("a" "b"))
     (:loft-sections ("profile"))
     (:open-profiles ("edge"))
+    (:unenclosed-points ((2 4) (3 5 0)))
     (:gapped-enclosure ("top" "side" "base"))
     (:auto-trimmed ("edge" "sheet"))
     (:edited-edges ("edge"))
@@ -234,6 +235,10 @@
       (loop for (key value) on facts by #'cddr
             unless (cond
                      ((member key '(:attribute-value :attribute-default)) (stringp value))
+                     ((eq key :unenclosed-points)
+                      (and (listp value)
+                           (every (lambda (p)
+                                    (and (listp p) (<= 2 (length p) 3) (every #'integerp p))) value)))
                      ((eq key :gapped-enclosure)
                       (and (listp value) (rest value)
                            (every (lambda (item) (and (stringp item) (plusp (length item)))) value)
