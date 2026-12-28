@@ -146,6 +146,7 @@ of a seam, or the top of a cone."
 ;;; --- faces --------------------------------------------------------------------------------------------------------
 
 (defvar *mesh-places* nil "The places of the mesh that is made: a table from rounded coordinates to (PLACE . NUMBER).")
+(defvar *mesh-gap* 1.0d0 "How far a triangle may be from the face.")
 (defvar *mesh-turn-count* nil "A function of a radius: into how many parts, a real number, a whole turn of it is cut.")
 
 (defun %mesh-place (point)
@@ -193,7 +194,9 @@ of a seam, or the top of a cone."
 
 (defun %curved-mesh-loop (face loop)
   "(values SAMPLES TURNS RISES): the points (U V PLACE) of LOOP on FACE, each near to the one before, and how often it goes around."
-  (let* ((round (or (eq :round (sface-kind face)) (%ring-face-p face))) (points (loop for edge in loop append (%redge-places edge))) (samples '())
+  (let* ((round (or (eq :round (sface-kind face)) (%ring-face-p face)))
+         ;; the ends of a side between open curves are a whole turn apart, and not one place
+         (open (and (member (sface-kind face) '(:ruled :lofted)) (not (scurve-closed (sface-profile face))))) (points (loop for edge in loop append (%redge-places edge))) (samples '())
          (start (position-if (lambda (point) (< 1d-9 (nth-value 4 (%face-place face point)))) points)))
     (unless start (return-from %curved-mesh-loop (values nil 0 0)))
     (setf points (append (nthcdr start points) (subseq points 0 start) (list (nth start points))))
@@ -204,7 +207,7 @@ of a seam, or the top of a cone."
           (when last
             (when round (setf v (%past v (- (second last) +half-turn+))))
             (cond ((< across 1d-9) (setf u (first last)))
-                  (t (setf u (%past u (- (first last) +half-turn+)))
+                  (t (unless open (setf u (%past u (- (first last) +half-turn+))))
                      ;; away from a pole in another direction than to it
                      (when (and (fourth last) (< 1d-9 (abs (- u (first last))))) (push (list u (second last) (third last) t) samples)))))
           (push (list u v point (< across 1d-9)) samples))))
@@ -226,24 +229,41 @@ of a seam, or the top of a cone."
                        for a = (aref points i j) for b = (aref points next j) for c = (aref points next (1+ j)) for d = (aref points i (1+ j))
                        collect (list a b c) collect (list a c d)))))
 
+(defun %twisted-p (face)
+  "Whether FACE is made of lines that turn from one to the next, so that no flat triangles between two of them lie on it."
+  (when (eq :ruled (sface-kind face))
+    (loop with count = 16 for i below count for u = (* i (/ +turn+ count)) for next = (* (1+ i) (/ +turn+ count))
+          thereis (let* ((low (%face-point face u 0)) (a (%v- (%face-point face next 0) low)) (b (%v- (%face-point face u 1) low)) (c (%v- (%face-point face next 1) low))
+                         (up (%cross-product a b)) (size (%vlen up)))
+                    (and (< 1d-9 size) (< (* 1d-3 (%vlen b)) (abs (/ (%dot-product up c) size))))))))
+
+(defun %rows-across (face)
+  "Into how many rows the side FACE between curves is cut from the first to the last one, so that none is farther from it than *MESH-GAP*."
+  (let* ((parts 16) (most 0.0d0))
+    (dotimes (i 17)
+      (let* ((u (* i (/ +turn+ 16))) (places (coerce (loop for j to parts collect (%face-point face u (/ j parts))) 'vector)))
+        (loop for j from 1 below parts
+              do (setf most (max most (%vlen (loop for a in (aref places (1- j)) for b in (aref places j) for c in (aref places (1+ j)) collect (+ a (* -2 b) c))))))))
+    (max 4 (min 64 (ceiling (* parts (sqrt (/ most 8 *mesh-gap*))))))))
+
 (defun %curved-mesh (face)
   "The triangles of a FACE that is not flat, or :UNKNOWN. The gap is half as wide on a sphere of BricsCAD (probe-solid-files.lsp)."
-  (let* ((cone (member (sface-kind face) '(:cone :swept :ruled))) (sphere (and (not cone) (not (%ring-face-p face))))
+  (let* ((lofted (or (eq :lofted (sface-kind face)) (%twisted-p face))) (cone (and (not lofted) (member (sface-kind face) '(:cone :swept :ruled)))) (sphere (and (not cone) (not lofted) (not (%ring-face-p face))))
          (outward (%face-outward face))
          ;; of a profile, half its size
          (wide (if (sface-profile face) (/ (%vlen (apply #'%v- (%box-of-points (coerce (scurve-points (sface-profile face)) 'list)))) 2) 0.0d0))
          (tube (if (sface-profile face) wide (abs (sface-radius face)))) (slope (if (eq :cone (sface-kind face)) (%cone-slope face) 0.0d0))
          (finer (if (%bricscad-p) 2 1))
-         (around (funcall *mesh-turn-count* (if cone (if (sface-profile face) wide (%vlen (sface-major face))) (* finer (if (sface-profile face)
+         (around (funcall *mesh-turn-count* (if (or cone lofted) (if (sface-profile face) wide (%vlen (sface-major face))) (* finer (if (sface-profile face)
                                                                   (loop for point across (scurve-points (sface-profile face)) maximize (%dot-product (sface-major face) (%v- point (sface-centre face))))
                                                                   (+ (sface-ring face) tube))))))
-         (up (if cone 1 (funcall *mesh-turn-count* (* finer tube))))
+         (up (cond (cone 1) (lofted (* +turn+ (%rows-across face))) (t (funcall *mesh-turn-count* (* finer tube)))))
          (loops (loop for loop in (remove-if #'%point-loop-p (sface-loops face))
                       collect (multiple-value-list (%curved-mesh-loop face loop))))
          (belts (remove-if (lambda (loop) (and (zerop (second loop)) (zerop (third loop)))) loops))
          (holes (mapcar #'first (set-difference loops belts)))
          (swapped (and belts (zerop (second (first belts))))))
-    (when (and (null loops) (not cone))
+    (when (and (null loops) (not cone) (not lofted))
       (return-from %curved-mesh (values (%whole-mesh face sphere (ceiling (- around 1d-6)) (ceiling (- (if sphere (/ up 2) up) 1d-6))) outward)))
     ;; X goes around with the belts: it is V when they go around the tube
     (flet ((x (sample) (if swapped (second sample) (first sample)))
@@ -285,7 +305,7 @@ of a seam, or the top of a cone."
                    ;; the whole surface, cut open at FROM
                    (cond (sphere (multiple-value-bind (low high) (%face-limits face)
                                  (if (and low high) (closed (straight low from) (straight high from)) (return-from %curved-mesh :unknown))))
-                         (cone nil)
+                         ((or cone lofted) nil)
                          (t (closed (straight from from) (straight (+ from +turn+) from)))))
                  (loop-of (samples) (mapcar (lambda (p) (%mesh-point (first p) (second p) (third p))) samples))
                  (fits (outer)
@@ -309,7 +329,7 @@ of a seam, or the top of a cone."
                (unless (= 1 (length lows)) (return-from %curved-mesh :unknown))
                (let ((low (belt (first lows))) (high (belt high)))
                  ;; around a tube or a ring what is above may be a turn lower
-                 (when (and (not cone) (not sphere) (<= (second (first high)) (second (first low))))
+                 (when (and (not cone) (not lofted) (not sphere) (<= (second (first high)) (second (first low))))
                    (setf high (mapcar (lambda (p) (list (first p) (+ +turn+ (second p)) (third p))) high)))
                  (setf seams (loop for start below (1- (length low))
                                    collect (let ((start start)) (lambda () (let ((low (turned-belt low start))) (closed low (nearest high (first (first low))))))))))))
@@ -327,7 +347,7 @@ of a seam, or the top of a cone."
             (t
              (let ((outside (find-if (lambda (hole) (plusp (* outward (area hole)))) holes)))
                (cond (outside (setf holes (remove outside holes) seams (list (lambda () (moved outside 0)))))
-                     (cone (return-from %curved-mesh :unknown))
+                     ((or cone lofted) (return-from %curved-mesh :unknown))
                      (t (setf seams (loop for i below (max 1 columns) collect (let ((from (/ (* i +turn+) columns))) (lambda () (whole from))))))))))
           (let ((places '()))
             (setf outer (loop for seam in seams
@@ -368,7 +388,7 @@ longer than 15 degrees. (AutoCAD 2022: probes/sunset/solid-files-*.scr.)"
   (let* ((corners (mapcan #'%sface-box-points (copy-list faces)))
          (gap (/ (%vlen (loop for axis below 3 collect (- (loop for p in corners maximize (nth axis p)) (loop for p in corners minimize (nth axis p)))))
                  2000 (max 0.01d0 fineness)))
-         (*mesh-places* (make-hash-table :test #'equal)) (all '())
+         (*mesh-places* (make-hash-table :test #'equal)) (*mesh-gap* gap) (all '())
          (*mesh-turn-count* (lambda (radius) (if (<= radius gap) 24 (max 24 (/ +half-turn+ (acos (- 1 (/ gap radius)))))))))
     (dolist (face faces (nreverse all))
       (multiple-value-bind (triangles way)

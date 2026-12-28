@@ -137,7 +137,7 @@ such curves cross."
   "How fast the normal of the surface of FACE turns at most, between the heights LOW and HIGH of a cone."
   (ecase (sface-kind face)
     (:plane 0.0d0)
-    (:ruled
+    ((:ruled :lofted)
      ;; by how much it turns along both curves, and along the lines between them
      (flet ((normal (u v) (multiple-value-bind (point along-u along-v) (%face-point face u v) (values (%vunit (%cross-product along-u along-v)) point))))
        (let* ((count (* 4 (%scurve-count (sface-profile face)))) (high (if (%ring-profile-p face) +turn+ +half-turn+)) (most 1d-9))
@@ -145,7 +145,10 @@ such curves cross."
                   (multiple-value-bind (one from) (normal u v)
                     (multiple-value-bind (other to) (normal x y)
                       (let ((step (%vlen (%v- to from)))) (when (< 1d-9 step) (setf most (max most (* 1.2d0 (/ (%vlen (%cross-product one other)) step))))))))))
-           (dotimes (i count) (let ((u (* high (/ i count))) (x (* high (/ (1+ i) count)))) (note u 0.0d0 x 0.0d0) (note u 1.0d0 x 1.0d0) (note u 0.0d0 u 0.5d0) (note u 0.5d0 u 1.0d0))))
+           (dotimes (i count) (let ((u (* high (/ i count))) (x (* high (/ (1+ i) count)))) (note u 0.0d0 x 0.0d0) (note u 1.0d0 x 1.0d0) (note u 0.0d0 u 0.5d0) (note u 0.5d0 u 1.0d0)
+                              (when (eq :lofted (sface-kind face))
+                                (loop with steps = (* 4 (1- (length (sface-over face)))) for j below steps
+                                      do (note u (/ j 1.0d0 steps) u (/ (1+ j) 1.0d0 steps)) (note u (/ (+ j 1/2) 1.0d0 steps) x (/ (+ j 1/2) 1.0d0 steps)))))))
          most)))
     ((:swept :turned)
      ;; by how much the profile turns from place to place, and the circles nearest to the axis
@@ -169,26 +172,29 @@ such curves cross."
 (defun %looked-over (one other box)
   "Points near to all curves where the surface of ONE, not a plane or a ball, and that of OTHER meet inside BOX; and as a second value the
 places ((PLACE WAY WAY) ...) where they touch and two such curves cross."
-  (let* ((cone (member (sface-kind one) '(:cone :swept :ruled))) (found '()) (ruled (eq :ruled (sface-kind one)))
+  (let* ((cone (member (sface-kind one) '(:cone :swept :ruled :lofted))) (found '()) (ruled (eq :ruled (sface-kind one)))
+         (lofted (when (eq :lofted (sface-kind one)) (multiple-value-list (funcall '%lofted-speeds one))))
          (fastest (if (sface-profile one)
                       (loop for i to 64 maximize (let ((place (* i 1/64 (if (%ring-profile-p one) +turn+ +half-turn+))))
                                                    (max (%vlen (nth-value 1 (%profile-values one place))) (if ruled (%vlen (nth-value 3 (%ruled-values one place))) 0))))))
          ;; how long the lines of a ruled one are
          (lines (if ruled (loop for i to 64 maximize (%vlen (nth-value 2 (%face-point one (* i 1/64 (if (%ring-profile-p one) +turn+ +half-turn+)) 0.0d0)))) 1))
-         (around (if (and (member (sface-kind one) '(:swept :ruled)) (not (%ring-profile-p one))) +half-turn+ +turn+)) (touching '())
+         (around (if (and (member (sface-kind one) '(:swept :ruled :lofted)) (not (%ring-profile-p one))) +half-turn+ +turn+)) (touching '())
          (heights (when cone (loop for loop in (sface-loops one) append (loop for edge in loop append (mapcar (lambda (point) (nth-value 1 (%face-place one point))) (%redge-box-points edge))))))
-         (room (/ (* 2d-2 *solid-size*) lines)) (slope (if (eq :cone (sface-kind one)) (%cone-slope one) 0.0d0)) (open (and (eq :turned (sface-kind one)) (not (%ring-profile-p one))))
+         (room (/ (* 2d-2 *solid-size*) (if lofted (second lofted) lines))) (slope (if (eq :cone (sface-kind one)) (%cone-slope one) 0.0d0)) (open (and (eq :turned (sface-kind one)) (not (%ring-profile-p one))))
          (low (cond (cone (- (reduce #'min heights) room)) (open 0.0d0) (t (/ +turn+ -2))))
          (high (cond (cone (+ (reduce #'max heights) room)) (open +half-turn+) (t (/ +turn+ 2))))
          (tip (when (< 1d-12 (abs slope)) (/ -1 slope)))
          (low (if (and tip (plusp slope)) (max low tip) low)) (high (if (and tip (minusp slope)) (min high tip) high))
          (along-u (cond
-                    ((member (sface-kind one) '(:swept :ruled)) (* 1.1d0 fastest))
+                    (lofted (first lofted))
+                    ((member (sface-kind one) '(:swept :ruled :lofted)) (* 1.1d0 fastest))
                     ((eq :turned (sface-kind one)) (loop for point across (scurve-points (sface-profile one)) maximize (%dot-product (sface-major one) (%v- point (sface-centre one)))))
                     (cone (* (%vlen (sface-major one)) (max 1 (sface-ratio one)) (loop for v in (list low high) maximize (abs (+ 1 (* v slope))))))
                     (t (+ (sface-ring one) (abs (sface-radius one))))))
          (along-v (cond
-                    ((member (sface-kind one) '(:swept :ruled)) lines)
+                    (lofted (second lofted))
+                    ((member (sface-kind one) '(:swept :ruled :lofted)) lines)
                     ((eq :turned (sface-kind one)) fastest)
                     (cone (+ 1 (abs (* slope (%vlen (sface-major one)) (max 1 (sface-ratio one))))))
                     (t (abs (sface-radius one)))))
@@ -248,7 +254,7 @@ asks for such curves."
            ;; the one that is looked over in its coordinates: they are quick to have on a cone, while the distance from a profile is not
            (cond ((eq :plane (sface-kind face)) 5) ((eq :cone (sface-kind face)) 0) ((sface-profile face) 2) ((plusp (sface-ring face)) 1) (t 4))))
     (when (< (rank other) (rank one)) (rotatef one other))
-    (unless (and *follow-meetings* (or (= 1 (rank one)) (eq :turned (sface-kind one)) (and (member (sface-kind one) '(:cone :swept :ruled)) (some (lambda (loop) (not (%point-loop-p loop))) (sface-loops one)))))
+    (unless (and *follow-meetings* (or (= 1 (rank one)) (eq :turned (sface-kind one)) (and (member (sface-kind one) '(:cone :swept :ruled :lofted)) (some (lambda (loop) (not (%point-loop-p loop))) (sface-loops one)))))
       (error 'unknown-meeting))
     (let ((box (%reach-in-common one other)) (curves '()))
       (when (loop for (low high) in box always (< low high))

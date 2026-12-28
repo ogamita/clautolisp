@@ -55,6 +55,7 @@
     (flet ((point (along) (values (if (and (eq seam :profile) turned) (%face-point face along 0.0d0) (%face-point face 0.0d0 along))))
            (part (from to) (cond ((eq seam :turn) (%profile-part face from to))
                                  (turned (%place-circle face 0.0d0 from to))
+                                 ((eq :lofted (sface-kind face)) (funcall '%straightened (funcall '%lofted-line face 0.0d0 from to)))
                                  (t (%line-redge (values (%face-point face 0.0d0 from)) (values (%face-point face 0.0d0 to)))))))
       (cond ((and (eq seam :profile) turned)
              (if (null places)

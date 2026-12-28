@@ -1645,12 +1645,16 @@ height up from it on AutoCAD, and along its own normal on BricsCAD; with a taper
 AutoCAD, and always to its left on BricsCAD. RETURN for a size takes that of the last solid of any command on AutoCAD, and that
 of the last like command on BricsCAD, which refuses it for a sphere, a torus and a pyramid. SOLPROF puts its blocks on two layers
 that AutoCAD freezes in new viewports, and always makes the block of the hidden lines; BricsCAD makes none that is empty and gives
-that layer the linetype HIDDEN. Asked for no separate layer, AutoCAD leaves the hidden lines out and BricsCAD draws them with the others."
+that layer the linetype HIDDEN. Asked for no separate layer, AutoCAD leaves the hidden lines out and BricsCAD draws them with the others. With
+LOFTNORMALS above 1 the sides of a LOFT leave a section on AutoCAD by twice the way to the next one, on BricsCAD by the whole way;
+AutoCAD refuses open curves then, and BricsCAD makes the surface of LOFTNORMALS 1."
  :references '(("probe-solids.lsp" . "probes/sunset/probe-solids.lsp")
                ("probe-swept-surfaces.lsp" . "probes/sunset/probe-swept-surfaces.lsp")
                ("probe-extrude-which-way.lsp" . "probes/sunset/probe-extrude-which-way.lsp")
                ("probe-taper-of-open-curves.lsp" . "probes/sunset/probe-taper-of-open-curves.lsp")
                ("probe-lofted-surfaces.lsp" . "probes/sunset/probe-lofted-surfaces.lsp")
+               ("probe-smooth-lofts.lsp" . "probes/sunset/probe-smooth-lofts.lsp")
+               ("probe-smooth-lofts-2.lsp" . "probes/sunset/probe-smooth-lofts-2.lsp")
                ("probe-solid-profiles.lsp" . "probes/sunset/probe-solid-profiles.lsp")
                ("probe-solids-along-paths-3.lsp" . "probes/sunset/probe-solids-along-paths-3.lsp")))
 
