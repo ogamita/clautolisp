@@ -72,6 +72,10 @@
                                      (normal a) (normal b)
                                      (nonparallel-faces-p (list (normal a) (normal b))))))))
 
+(defun selected-whole-meshes (inputs facts)
+  (remove-if-not (lambda (pick) (selected-entity-p pick facts :whole-meshes))
+                 (named-selection inputs)))
+
 (defun check-mesh-command (analysis name args values facts issue)
   (cond
     ((equal name "MESHCAP")
@@ -121,5 +125,12 @@
                              "The corner merge left an open mesh. Restore a watertight boundary"
                              "The merge crosses a corner. Verify watertightness before relying on a closed mesh")
                          :warning))))))
+    ((equal name "MESHREFINE")
+     (dolist (mesh (selected-whole-meshes (rest args) facts))
+       (let ((level (second (mesh-row mesh facts :mesh-smoothness))))
+         (when (and (equal "preserve" (getf facts :mesh-baseline)) level (plusp level))
+           (funcall issue "ALV-CMD-438" mesh
+                    (format nil "Whole mesh refinement resets smoothing from ~D to zero. Refine faces or recompute the baseline" level)
+                    :warning)))))
     ;; End of mesh checks.
     ))

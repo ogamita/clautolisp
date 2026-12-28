@@ -2033,6 +2033,10 @@ ALV-CMD-436 checks AutoCAD MESHMERGE under --advanced. Provide complete :mesh-fa
 
 ALV-CMD-437 checks AutoCAD MESHMERGE under --advanced. Supply :mesh-faces and :mesh-normals rows (binding x y z) with nonzero integer normals in a common frame. Set :watertight-use "required" or "optional" and :merge-seal "open", "unchecked" or "verified". ALV checks for adjacent nonparallel faces in a connected group. An unchecked result signals missing validation, not a proven leak.
 
+** Check whole mesh refinement against prior smoothing levels
+
+ALV-CMD-438 checks AutoCAD MESHREFINE under --advanced. Identify whole object bindings in :whole-meshes and initial levels in :mesh-smoothness. Use :mesh-baseline "preserve" for consumers relying on that level or "recompute" when recalculated. Only a selected whole mesh with a known positive level loses its prior level.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

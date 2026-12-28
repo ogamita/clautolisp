@@ -576,3 +576,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-435 Check adjacent face extrusion against the effective join setting.
 - [x] ALV-CMD-436 Check connectivity of the complete mesh face merge selection.
 - [x] ALV-CMD-437 Check watertightness evidence for mesh merges across corners.
+- [x] ALV-CMD-438 Check whole mesh refinement against prior smoothing levels.

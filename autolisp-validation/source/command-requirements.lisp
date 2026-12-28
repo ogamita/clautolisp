@@ -393,6 +393,7 @@
                     :mesh-join ("required" "optional")
                     :watertight-use ("required" "optional")
                     :merge-seal ("open" "unchecked" "verified")
+                    :mesh-baseline ("preserve" "recompute")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
