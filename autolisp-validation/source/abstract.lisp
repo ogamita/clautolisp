@@ -417,6 +417,10 @@
                     (return-from inspect-body (gap "Effect path limit exceeded"))))
                  (t (dolist (s states) (evaluate form s))))))))
       (dolist (s (paths body (list (make-effect-state :facts (unless owner (advanced-option analysis :command-facts))))))
+        (let ((purge (getf (effect-state-facts s) :single-purge)))
+          (when purge
+            (issue "ALV-CMD-075" purge
+                   "One -PURGE pass removes one nesting level. Repeat until no unused names remain" :warning)))
         (dolist (file (effect-state-open s))
           (issue "ALV-RES-001" file "Possible open file on exit" :warning))
         (when (effect-state-changed s)
