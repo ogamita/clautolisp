@@ -204,5 +204,11 @@
                          :warning))))))
     ((equal name "MESHSPLIT")
      (check-mesh-split analysis args values facts issue))
+    ((equal name "MESHUNCREASE")
+     (dolist (pick (named-selection (rest args)))
+       (when (protected-crease-p pick facts)
+         (funcall issue "ALV-CMD-444" pick
+                  "Uncreasing this subobject removes a required sharp feature. Exclude it or validate an authorized change"
+                  :warning))))
     ;; End of mesh checks.
     ))

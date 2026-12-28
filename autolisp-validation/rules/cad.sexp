@@ -13651,14 +13651,14 @@
     (:id "ALV-CMD-443-NEG" :kind :negative :status :scenario :fixture "Choose verified edge points or valid Vertex option" :expect :no-finding)
     (:id "ALV-CMD-443-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-444" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-444" :revision 2 :category :cmd :volume :cad
    :title "Uncrease removes feature needed for required sharp edge"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Uncrease removes feature needed for required sharp edge" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHUNCREASE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHUNCREASE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-444-POS" :kind :positive :status :scenario :fixture "Verified selected crease required by design" :expect :finding)
     (:id "ALV-CMD-444-NEG" :kind :negative :status :scenario :fixture "Exclude protected crease or authorize and validate change" :expect :no-finding)

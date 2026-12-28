@@ -1001,6 +1001,8 @@ ALV-CMD-441 checks AutoCAD MESHSMOOTHLESS under --advanced. Provide :whole-meshe
 ALV-CMD-442 checks AutoCAD MESHSPIN under --advanced. Provide complete :mesh-faces rows for both picks. Each must have three distinct edges and the pair must share exactly one edge. ALV checks the two direct face prompts without requiring an Enter terminator.
 .PP
 ALV-CMD-443 checks AutoCAD MESHSPLIT under --advanced. Provide :mesh-boundaries rows (face-binding point ...) of distinct 2D or 3D integer vertices in perimeter order, in the same frame and units as the inputs. ALV includes the closing edge, checks exact segment membership and skips Vertex, mismatched dimensions and unresolved coordinates.
+.PP
+ALV-CMD-444 checks AutoCAD MESHUNCREASE under --advanced. ALV checks completed subobject selections against both :existing-creases and :required-creases. Remove an ID from the required list only when the change is authorized.
 .SH EXIT STATUS
 .TP
 .B 0
