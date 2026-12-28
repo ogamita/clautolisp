@@ -33,6 +33,33 @@ def test_program(source, *, installed=False):
                     or output not in result.stdout or (not output and result.stdout)):
                 raise AssertionError(f"{args}: expected {status}, got {result!r}")
 
+        template = root / "modèle.sexp"
+        check(["--generate-config", template.name], 0)
+        content = template.read_text(encoding="utf-8")
+        assert ":max-depth 4" in content and "ALV-MET-003" in content
+        check(["--generate-config"], 0, output=content)
+        check(["--generate-config", "-"], 0, output=content)
+        check(["--generate-config", "--output", "another.sexp"], 0)
+        assert (root / "another.sexp").read_bytes() == template.read_bytes()
+        check(["--generate-config", "--advanced"], 2)
+        check(["--generate-config", "one", "two"], 2)
+        depth = root / "depth.lsp"
+        depth.write_text("(defun demo (x) (1+ (1+ (1+ (1+ (1+ x)))))) (demo 0)")
+        for extra in ([], ["--config", template.name]):
+            check(["--advanced", *extra, "--format", "json", "--output", "depth.json", depth.name], 0)
+            report_data = json.loads((root / "depth.json").read_text())
+            if not extra:
+                default_data = report_data
+            assert report_data == default_data
+            assert any(f["id"] == "ALV-MET-003" for f in report_data["findings"])
+        template.write_text(content.replace(":max-depth 4", ":max-depth 5"), encoding="utf-8")
+        check(["--generate-config", template.name], 2)
+        assert ":max-depth 5" in template.read_text(encoding="utf-8")
+        check(["--advanced", "--config", template.name, "--format", "json",
+               "--output", "depth.json", depth.name], 0)
+        assert not any(f["id"] == "ALV-MET-003" for f in json.loads(
+            (root / "depth.json").read_text())["findings"])
+
         (root / "entrée test.lsp").write_bytes(b"(setq x 1)\r\n")
         (root / "-bad.lsp").write_bytes(b"(if t 1 2 3)")
         (root / "invalid.lsp").write_bytes(b";\xff")

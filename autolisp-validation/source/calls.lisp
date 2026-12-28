@@ -154,7 +154,7 @@
         (reported (make-hash-table :test 'eq))
         (commands (when (analysis-migration analysis) (make-hash-table :test #'eq)))
         (generated 0)
-        (remaining (advanced-option analysis :max-visits 100000)))
+        (remaining (advanced-option analysis :max-visits)))
     (loop for (name . arity) in (append (dialect-signatures (analysis-dialect analysis))
                                          (when (or commands (analysis-advanced analysis))
                                            '(("COMMAND" . :variadic) ("COMMAND-S" . :variadic)

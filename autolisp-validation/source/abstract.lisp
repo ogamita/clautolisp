@@ -112,7 +112,7 @@
 
 (defun inspect-body (analysis body owner callbacks)
   ;; Persistent alists allow forked states to share their unchanged tails.
-  (let ((remaining (advanced-option analysis :max-effect-steps 10000)) (reported (make-hash-table)))
+  (let ((remaining (advanced-option analysis :max-effect-steps)) (reported (make-hash-table)))
     (labels
         ((issue (id x message &optional (level :error))
            (unless (member id (gethash x reported) :test #'equal)

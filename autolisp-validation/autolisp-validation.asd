@@ -32,6 +32,7 @@
                (:file "source/exceptions")
                (:file "source/structured")
                (:file "source/sarif")
+               (:file "source/default-config")
                (:file "source/cli"))
   :in-order-to ((asdf:test-op (asdf:test-op "autolisp-validation/tests"))))
 

@@ -29,7 +29,7 @@
 
 (defun run-checks (analysis)
   ;; A rule sees one invocation resolution, never inert quoted forms.
-  (let ((fuel (advanced-option analysis :max-check-steps 100000))
+  (let ((fuel (advanced-option analysis :max-check-steps))
         (checks (advanced-option analysis :checks)))
     (labels ((matches (expr use)
                (when (minusp (decf fuel))

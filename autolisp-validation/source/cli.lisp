@@ -2,6 +2,7 @@
 
 (defun usage (stream)
   (format stream "Usage: alv [OPTIONS] [--] FILE ...~%~
+                  alv --generate-config [FILE]   Write a new policy or print it to stdout (also --output FILE).~%~
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
                   --profile correctness|assurance|portability|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
                   ALV-CMD-025 checks SAVE with :edition and :save-intent in the portability profile.~%~
@@ -41,12 +42,16 @@
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
-      (let ((advanced nil) (infer nil) (dialect nil) (profile nil) (policy nil) (encoding nil)
+      (let ((generate nil) (original arguments)
+            (advanced nil) (infer nil) (dialect nil) (profile nil) (policy nil) (encoding nil)
             (format "unix") (output nil) (junit nil) (config nil) (exceptions nil)
             (globals nil) (require-declarations nil) (paths nil) (options-p t))
         (loop while arguments
               do (let ((argument (pop arguments)))
                    (cond
+                   ((and options-p (equal argument "--generate-config"))
+                    (setf generate t))
+                   ((and generate (equal argument "-")) (push argument paths))
                    ((and options-p (equal argument "--version"))
                     (format t "alv ~A~%" *version*) (return-from main 0))
                    ((and options-p (member argument '("-h" "--help") :test #'string=))
@@ -83,6 +88,14 @@
                    ((and options-p (plusp (length argument)) (char= (char argument 0) #\-))
                     (error "Unknown option: ~A" argument))
                    (t (push argument paths)))))
+        (when generate
+          (unless (or (equal original '("--generate-config"))
+                      (and (= (length paths) 1) (equal original (list "--generate-config" (first paths))))
+                      (and output (or (equal original (list "--generate-config" "--output" output))
+                                      (equal original (list "--output" output "--generate-config")))))
+            (error "Use --generate-config [FILE] without analysis options"))
+          (write-default-config (or output (first paths)))
+          (return-from main 0))
         (check-destinations (append exceptions (if config (cons config paths) paths)) output junit format)
         (when config
           (handler-case

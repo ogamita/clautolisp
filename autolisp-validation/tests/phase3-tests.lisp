@@ -644,4 +644,11 @@
                              '(:regeneration-change "required") "autocad-2026" :portability)
   (check-command-requirement "ALV-CMD-037" "(command \"_.REGEN\")"
                              '(:viewport-count "multiple" :regeneration-scope "all") "autocad-2022" :advanced)
+  (let* ((text (default-config-text)) (policy (parse-policy text)))
+    (loop for (key value) on *analysis-limits* by #'cddr
+          do (assert (eql value (getf policy key))))
+    (dolist (id (configurable-rules)) (assert (search id text)))
+    (assert (null (getf policy :command-facts)))
+    (assert (null (getf policy :rules)))
+    (assert (equal text (default-config-text))))
   :done)

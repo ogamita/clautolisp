@@ -31,7 +31,20 @@
     ))
 
 (defun command-fact-domains ()
-  (let ((domains nil))
+  (let ((domains (copy-list
+                  '(:blockeditlock (0 1) :copymode (0 1)
+                    :drawing ("unnamed" "read-only" "writable")
+                    :interaction ("interactive" "batch")
+                    :edition ("full" "lt")
+                    :save-intent ("switch" "copy")
+                    :terminal ("required" "open")
+                    :selection-scope ("subset" "drawing")
+                    :array-result ("associative" "copies")
+                    :line-result ("polyline" "segments")
+                    :platform ("macos" "linux" "windows")
+                    :plot-output ("printer" "pdf")
+                    :insert-interface ("blocks-palette" "console")
+                    :space ("model" "paper" "viewport")))))
     (loop for (id profile targets names inputs facts message severity) in *command-requirements*
           do (assert (and (stringp id) (member profile '(:advanced :portability))
                           targets names inputs facts (stringp message)

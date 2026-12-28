@@ -1,6 +1,10 @@
 (in-package #:clautolisp.alv)
 
-(defun advanced-option (analysis key &optional default)
+(defparameter *analysis-limits*
+  '(:max-forms 60 :max-cyclomatic 10 :max-depth 4 :max-traversals 1 :min-clone-forms 10
+    :max-visits 100000 :max-effect-steps 10000 :max-check-steps 100000))
+
+(defun advanced-option (analysis key &optional (default (getf *analysis-limits* key)))
   (let ((options (analysis-advanced analysis)))
     (if (listp options) (getf options key default) default)))
 
@@ -40,18 +44,18 @@
                            (unless (named-p (first (form-items arg)) "T") (incf complexity))
                            (dolist (term (form-items arg)) (scan term (1+ level) loops)))
                          (scan arg (1+ level) loops))))))
-             (limit (id key default actual)
-               (let ((bound (advanced-option a key default)))
+             (limit (id key actual)
+               (let ((bound (advanced-option a key)))
                  (when (> actual bound)
                    (add-finding a id (format nil "~A exceeds ~A (~D > ~D)"
                                              (definition-name d) key actual bound)
                                 :span span :severity :info)))))
       (dolist (x body) (scan x 1 0))
-      (limit "ALV-MET-001" :max-forms 60 forms)
-      (limit "ALV-MET-002" :max-cyclomatic 10 complexity)
-      (limit "ALV-MET-003" :max-depth 4 depth)
-      (limit "ALV-MET-111" :max-traversals 1 traversals)
-      (when (>= forms (advanced-option a :min-clone-forms 10))
+      (limit "ALV-MET-001" :max-forms forms)
+      (limit "ALV-MET-002" :max-cyclomatic complexity)
+      (limit "ALV-MET-003" :max-depth depth)
+      (limit "ALV-MET-111" :max-traversals traversals)
+      (when (>= forms (advanced-option a :min-clone-forms))
         (let* ((key (mapcar #'structural-key body)) (other (gethash key clones)))
           (if other
               (add-finding a "ALV-MET-004" (format nil "Body duplicates ~A" (definition-name other))

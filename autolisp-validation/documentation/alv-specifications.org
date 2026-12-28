@@ -400,6 +400,10 @@ ALV-CMD-036 checks REGENAUTO for autocad-2026 targets under portability with :co
 
 ALV-CMD-037 checks REGEN for native targets under --advanced with :command-facts (:viewport-count "multiple" :regeneration-scope "all"). REGEN updates the active viewport. Use REGENALL for every viewport.
 
+** Generate an editable default ALV policy
+
+Run alv --generate-config alv.sexp to create a new UTF-8 policy without overwriting an existing file. With no filename or with - the template goes to standard output. The equivalent --output FILE form is supported. Use alv --advanced --config alv.sexp drawing.lsp after editing. Set :max-depth at the top level to adjust ALV-MET-003. The default is 4. Uncomment individual rule levels and project facts only as needed.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
