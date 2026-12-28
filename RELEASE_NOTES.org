@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check array close commands against verified source edit sessions. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Track stale PSTSCALE text heights through viewport scale changes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check PSTSCALE viewport and selected DXF types. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

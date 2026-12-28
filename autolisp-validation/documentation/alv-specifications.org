@@ -2264,6 +2264,10 @@ ALV-CMD-501 checks AutoCAD and BricsCAD PSTSCALE under --advanced. Specify :spac
 
 ALV-CMD-502 checks AutoCAD and BricsCAD PLOT, -PLOT and PUBLISH after PSTSCALE under --advanced. Supply :pst-scale-history rows (text-ID old-numerator old-denominator current-numerator current-denominator) for previously scaled text and :fixed-paper-heights for plotted IDs requiring unchanged paper size. After an explicit Set or Update, specify the complete :pst-refreshed list of IDs verified recalculated to the required height. Omit it for unknown completion. Ratios use positive integers.
 
+** Check array close commands against verified source edit sessions
+
+ALV-CMD-503 checks AutoCAD and BricsCAD ARRAYCLOSE and the documented BricsCAD V25 -ARRAYCLOSE under --advanced. Specify :arrayeditstate 0 for inactive or 1 for active. A verified :array-checkout "started" after ARRAYEDIT Source opens the session. A confirmed Yes or No closes it. Use :array-dialog-answer "yes", "no" or "cancel" for ARRAYCLOSE. Unknown responses do not establish closure.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

@@ -15030,14 +15030,14 @@
     (:id "ALV-CAD-511-NEG" :kind :negative :status :scenario :fixture "Establish target mask for all required properties and check selection" :expect :no-finding)
     (:id "ALV-CAD-511-UNKNOWN" :kind :unknown :status :scenario :fixture "Bit encoding or required property set unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-503" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-503" :revision 2 :category :cmd :volume :cad
    :title "Array source editing close invoked without source edit session"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Array source editing close invoked without source edit session" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: ARRAYEDITSTATE" "AutoLISP Spec 0.14.87 / Command Entry: -ARRAYCLOSE" "AutoLISP Spec 0.14.87 / Command Entry: ARRAYCLOSE" "AutoLISP Spec 0.14.87 / Command Entry: ARRAYEDIT")
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: ARRAYEDITSTATE" "AutoLISP Spec 0.14.87 / Command Entry: -ARRAYCLOSE" "AutoLISP Spec 0.14.87 / Command Entry: ARRAYCLOSE" "AutoLISP Spec 0.14.87 / Command Entry: ARRAYEDIT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-503-POS" :kind :positive :status :scenario :fixture "Verified array is not checked out for source editing when close requested" :expect :finding)
     (:id "ALV-CMD-503-NEG" :kind :negative :status :scenario :fixture "Start verified source editing and close within same array session" :expect :no-finding)

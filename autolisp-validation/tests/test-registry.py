@@ -877,7 +877,11 @@ class RegistryTests(unittest.TestCase):
         ids = {f"CAD-{n}" for n in range(492, 517)} | {f"CMD-{n}" for n in range(503, 539)}
         for suffix in ids:
             rule = known["ALV-" + suffix]
-            self.assertEqual(rule["status"], "candidate")
+            if suffix.startswith("CMD-") and int(suffix[4:]) <= 503:
+                self.assertEqual(rule["status"], "verified")
+                self.assertEqual(rule["implementation"], "available")
+            else:
+                self.assertEqual(rule["status"], "candidate")
             self.assertIn("verified-target-contract", rule["applicability"])
             self.assertIn("target", rule["requires"])
             self.assertEqual(set(rule["test-map"]), {"positive", "negative", "unknown"})
