@@ -57,6 +57,12 @@
                    "SMDISSOLVE removed the sheet metal feature. Recognize and verify a new feature before using it"
                    :warning))))))
 
+(defun profile-segments (item facts)
+  (when (and (name-of item) (edge-input-p item))
+    (loop for (a b) on (rest (assoc (name-of item) (getf facts :profile-vertices)
+                                   :test #'string-equal))
+          when (and b (not (equal a b))) collect (append a b))))
+
 (defun check-sheet-metal-command (analysis name args values facts state issue)
   (declare (ignorable analysis values state))
   (check-removed-sheet-features name (rest args) facts issue)
@@ -145,5 +151,9 @@
                   (format nil "SMEXPORTOSM scales the drawing to ~A. Convert the OSM lengths before using them as drawing units"
                           (if (= 1 export) "inches" "millimetres"))
                   :warning))))
+    ((and (equal name "SMEXTRUDE") (noncoplanar-axes-p (profile-segments (second args) facts)))
+     (funcall issue "ALV-CMD-206" (second args)
+              "SMEXTRUDE requires a planar polyline. Project the vertices onto the intended plane"
+              :warning))
     ;; End of sheet metal checks.
     ))

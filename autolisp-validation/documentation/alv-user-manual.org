@@ -1102,6 +1102,10 @@ ALV-CMD-204 checks BricsCAD V25 SMEXPLODE under --advanced. Supply :sheet-featur
 
 ALV-CMD-205 checks BricsCAD V25 SMEXPORTOSM under --advanced. Set :osm-use "drawing" if consumers read exported numbers as drawing units or "convert" when converting them. Use :measurement 0 for inches or 1 for millimetres and :insunits 1 for inch drawings, 4 for millimetres or another defined drawing unit code. Unitless input stays unresolved. Literal SETVAR writes supersede initial values.
 
+** Check sheet metal extrusion profile planarity
+
+ALV-CMD-206 checks BricsCAD V25 SMEXTRUDE under --advanced. Provide complete 3D polyline vertices as :profile-vertices (("path" (0 0 0) (1 0 0) (0 1 0) (0 0 1))) in a common integer coordinate frame. The test ignores repeated points and accepts tilted planes.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

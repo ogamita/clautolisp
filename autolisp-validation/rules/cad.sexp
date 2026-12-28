@@ -8243,14 +8243,14 @@
     (:id "ALV-CMD-205-NEG" :kind :negative :status :scenario :fixture "Read actual OSM output units and convert to expected units" :expect :no-finding)
     (:id "ALV-CMD-205-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-206" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-206" :revision 2 :category :cmd :volume :cad
    :title "Sheet-metal extrusion selected polyline is nonplanar"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Sheet-metal extrusion selected polyline is nonplanar" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMEXTRUDE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMEXTRUDE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-206-POS" :kind :positive :status :scenario :fixture "Verified nonplanar 3D polyline supplied to planar-profile branch" :expect :finding)
     (:id "ALV-CMD-206-NEG" :kind :negative :status :scenario :fixture "Provide verified planar polyline" :expect :no-finding)

@@ -525,6 +525,8 @@ ALV-CMD-203 checks BricsCAD V25 SMDISSOLVE under --advanced. Map face and featur
 ALV-CMD-204 checks BricsCAD V25 SMEXPLODE under --advanced. Supply :sheet-features (("form" "F1") ("old" "F1") ("bend" "B1")) and the IDs actually decomposed in :exploded-features ("F1"). A later sheet metal operation may use the resulting primitives but cannot reuse the original composite ID.
 .PP
 ALV-CMD-205 checks BricsCAD V25 SMEXPORTOSM under --advanced. Set :osm-use "drawing" if consumers read exported numbers as drawing units or "convert" when converting them. Use :measurement 0 for inches or 1 for millimetres and :insunits 1 for inch drawings, 4 for millimetres or another defined drawing unit code. Unitless input stays unresolved. Literal SETVAR writes supersede initial values.
+.PP
+ALV-CMD-206 checks BricsCAD V25 SMEXTRUDE under --advanced. Provide complete 3D polyline vertices as :profile-vertices (("path" (0 0 0) (1 0 0) (0 1 0) (0 0 1))) in a common integer coordinate frame. The test ignores repeated points and accepts tilted planes.
 .SH EXIT STATUS
 .TP
 .B 0
