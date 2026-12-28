@@ -98,5 +98,14 @@
        (funcall issue "ALV-CMD-303" (or (second args) (first args))
                 "Flattening sets geometry elevations to zero even when labels show heights. Export without flattening and verify Z"
                 :warning)))
+    ((equal name "ALIGNMENT")
+     (let ((draped (getf facts :draped-paths :unknown)))
+       (unless (eq draped :unknown)
+         (let* ((needed (intersection (getf facts :horizontal-paths) (getf facts :terrain-paths) :test #'equal))
+                (missing (set-difference needed draped :test #'equal)))
+           (when missing
+             (funcall issue "ALV-CMD-306" (first args)
+                      (format nil "Horizontal paths ~{~A~^, ~} lack terrain elevations. Drape them on the intended TIN or create 3D alignments" missing)
+                      :warning))))))
     ;; End of Civil checks.
     ))
