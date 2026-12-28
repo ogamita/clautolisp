@@ -642,4 +642,6 @@
                              '(:dimension-result "geometry-link") "bricscad-v25" :advanced)
   (check-command-requirement "ALV-CMD-036" "(command \"_REGENAUTO\" \"_ON\")"
                              '(:regeneration-change "required") "autocad-2026" :portability)
+  (check-command-requirement "ALV-CMD-037" "(command \"_.REGEN\")"
+                             '(:viewport-count "multiple" :regeneration-scope "all") "autocad-2022" :advanced)
   :done)

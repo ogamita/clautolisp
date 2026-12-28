@@ -23,6 +23,10 @@
     ("ALV-CMD-036" :portability :autocad-2026 ("REGENAUTO") :operand
      ((:regeneration-change "required" "optional"))
      "REGENAUTO is obsolete on AutoCAD. Verify the supported regeneration controls" :warning)
+    ("ALV-CMD-037" :advanced :native ("REGEN") :command
+     ((:viewport-count "multiple" "single")
+      (:regeneration-scope "all" "current"))
+     "REGEN updates the active viewport. Use REGENALL for every viewport" :warning)
     ;; End of command requirements.
     ))
 

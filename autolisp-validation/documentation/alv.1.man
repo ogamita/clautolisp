@@ -182,6 +182,8 @@ ALV-CMD-034 checks DIMDISASSOCIATE for native targets under --advanced with :com
 ALV-CMD-035 checks DIMREASSOC for bricscad-v25 targets under --advanced with :command-facts (:dimension-result "geometry-link"). DIMREASSOC restores text values. Use DIMREASSOCIATE to link dimensions to geometry.
 .PP
 ALV-CMD-036 checks REGENAUTO for autocad-2026 targets under portability with :command-facts (:regeneration-change "required"). REGENAUTO is obsolete on AutoCAD. Verify the supported regeneration controls.
+.PP
+ALV-CMD-037 checks REGEN for native targets under --advanced with :command-facts (:viewport-count "multiple" :regeneration-scope "all"). REGEN updates the active viewport. Use REGENALL for every viewport.
 .SH EXIT STATUS
 .TP
 .B 0
