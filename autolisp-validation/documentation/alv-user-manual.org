@@ -874,6 +874,10 @@ ALV-CMD-147 checks BricsCAD V25 under --advanced. Use :decompose-result "success
 
 ALV-CMD-148 checks BricsCAD V25 under --advanced. BIMFLOWCONNECT uses preselected segments. Set :flow-connection "automatic", :flow-sections ("round-80" "round-100") with one canonical section identifier per selected segment and :reducer-use "forbidden" when no reducer is allowed. Explicit Switch choices are excluded.
 
+** Check noncoplanar flow segments against connector counts
+
+ALV-CMD-149 checks BricsCAD V25 under --advanced. For automatic BIMFLOWCONNECT with :connector-count "fixed", provide :flow-axes ((0 0 0 4 0 0) (0 0 1 0 4 1)). Each row contains both endpoints of one preselected segment in a common integer coordinate frame. ALV checks all endpoints against the first nondegenerate plane using exact arithmetic.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

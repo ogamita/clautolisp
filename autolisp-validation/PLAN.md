@@ -287,3 +287,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-146 Check oblique BIM beam and wall placement against axis constraints.
 - [x] ALV-CMD-147 Track BIM composition solids replaced by blocks of plies.
 - [x] ALV-CMD-148 Check automatic flow connections for unplanned reducers.
+- [x] ALV-CMD-149 Check noncoplanar flow segments against connector counts.

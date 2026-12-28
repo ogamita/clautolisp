@@ -185,6 +185,7 @@
                     :decompose-result ("success" "cancelled")
                     :flow-connection ("automatic" "manual")
                     :reducer-use ("forbidden" "allowed")
+                    :connector-count ("fixed" "flexible")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

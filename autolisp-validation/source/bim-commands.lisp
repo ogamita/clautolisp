@@ -64,7 +64,24 @@
   (funcall issue "ALV-CMD-147" item
            "BIMDECOMPOSE groups the plies in a block. Traverse the plies or retain the original solid" :warning))
 
+(defun noncoplanar-flow-p (axes)
+  (when (rest axes)
+    (let* ((origin (subseq (first axes) 0 3))
+           (direction (mapcar #'- (nthcdr 3 (first axes)) origin))
+           (vectors (loop for axis in (rest axes)
+                          collect (mapcar #'- (subseq axis 0 3) origin)
+                          collect (mapcar #'- (nthcdr 3 axis) origin))))
+      (destructuring-bind (a b c) direction
+        (loop for (x y z) in vectors
+              for normal = (list (- (* b z) (* c y)) (- (* c x) (* a z)) (- (* a y) (* b x)))
+              unless (every #'zerop normal)
+                return (some (lambda (v) (not (zerop (reduce #'+ (mapcar #'* normal v))))) vectors))))))
+
 (defun check-flow-connection (token facts issue)
+  (when (and (equal "fixed" (getf facts :connector-count))
+             (noncoplanar-flow-p (getf facts :flow-axes)))
+    (funcall issue "ALV-CMD-149" token
+             "Noncoplanar segments introduce extra connectors. Account for them in the assembly count" :warning))
   (let ((sections (getf facts :flow-sections)))
     (when (and (equal "forbidden" (getf facts :reducer-use))
                (some (lambda (section) (not (equal section (first sections)))) (rest sections)))
