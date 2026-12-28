@@ -114,7 +114,18 @@ be given both products take a snap first: _cen and _center in ARC, _mid in TEXT.
       (clautolisp.autolisp-host:parse-curve-dxf (entity-handle-data entity))))
 
 (defun %snap-pieces (host entity)
-  "The curves of ENTITY, each side of a polyline one of its own: (START MIDDLE END), in the world."
+  "The curves of ENTITY, each side of a polyline one of its own: (START MIDDLE END), in the world; with a thickness, those at its
+other side and the lines between, too."
+  (let* ((pieces (%plain-snap-pieces host entity)) (data (entity-handle-data entity)) (thickness (%num (%group data 39 0))))
+    (if (or (zerop thickness) (not (member (entity-handle-kind entity) '(:line :circle :arc :lwpolyline :polyline))))
+        pieces
+        (let ((up (%v* thickness (%vunit (%3d (%group data 210 '(0 0 1)))))))
+          (append pieces
+                  (loop for piece in pieces collect (loop for point in piece collect (%v+ point up)))
+                  (loop for point in (remove-duplicates (loop for (from nil to) in pieces collect from collect to) :test #'equal)
+                        collect (list point (%v+ point (%v* 0.5d0 up)) (%v+ point up))))))))
+
+(defun %plain-snap-pieces (host entity)
   (let ((curve (ignore-errors (%snap-curve host entity)))
         (axes (and (member (entity-handle-kind entity) '(:arc :lwpolyline :polyline))
                    (%plane-axes (%vunit (%3d (%group (entity-handle-data entity) 210 '(0 0 1))))))))
@@ -131,16 +142,23 @@ be given both products take a snap first: _cen and _center in ARC, _mid in TEXT.
                                    curve (/ (clautolisp.autolisp-host:curve-length curve) 2)))
                            (at (clautolisp.autolisp-host:curve-end-param curve)))))))))))
 
+(defvar *sight* '(0.0d0 0.0d0 1.0d0) "The direction of the view while an object snap looks for its point.")
+
+(defun %apart (one other)
+  "How far ONE point is from the OTHER as the view shows them."
+  (let ((way (%v- (%3d one) (%3d other)))) (%vlen (%v- way (%v* (%dot-product way *sight*) *sight*)))))
+
 (defun %distance-to-piece (point piece)
   "How near POINT is to the PIECE, taken for the arc through its three points or for a chord."
   (destructuring-bind (a m b) piece
-    (min (%point-segment-distance (%xy point) (%xy a) (%xy m)) (%point-segment-distance (%xy point) (%xy m) (%xy b)))))
+    (flet ((to (from to) (nth-value 1 (%nearest-part (%line-redge from to) (%3d point) *sight*))))
+      (min (to a m) (to m b)))))
 
-(defun %nearest-of (point points &optional (sight '(0.0d0 0.0d0 1.0d0)))
-  "The one of POINTS that is nearest to POINT, seen along SIGHT; the first of those that look the same."
+(defun %nearest-of (point points)
+  "The one of POINTS that is nearest to POINT, as the view shows them; the first of those that look the same."
   (let ((best nil) (least nil))
     (dolist (one points best)
-      (let* ((way (%v- (%3d one) (%3d point))) (distance (%vlen (%v- way (%v* (%dot-product way sight) sight)))))
+      (let ((distance (%apart one point)))
         (when (or (null least) (< distance (- least 1d-10))) (setf best one least distance))))))
 
 (defun %perpendicular-point (host entity from point tangent)
@@ -185,7 +203,11 @@ be given both products take a snap first: _cen and _center in ARC, _mid in TEXT.
         (:end (unless (member kind '(:circle :ellipse :xline))
                 (let ((piece (piece))) (if piece (list (first piece) (third piece))
                                            (and (eq kind :ray) (list (%3d (%group data 10))))))))
-        (:mid (unless (eq kind :circle) (let ((piece (piece))) (and piece (list (second piece))))))
+        (:mid (unless (eq kind :circle)
+                ;; of the sides that are as near, as at a corner, and with a thickness of all those around, the nearest middle
+                (let* ((pieces (%snap-pieces host entity)) (distances (loop for piece in pieces collect (%distance-to-piece point piece)))
+                       (reach (cond ((null pieces) 0) ((zerop (%num (%group data 39 0))) (+ 1d-9 (reduce #'min distances))) (t (%snap-aperture host)))))
+                  (loop for piece in pieces for distance in distances when (<= distance reach) collect (second piece)))))
         (:cen (case kind
                 ((:circle :arc) (list (in-world (%group data 10))))
                 (:ellipse (list (%3d (%group data 10))))
@@ -210,8 +232,9 @@ be given both products take a snap first: _cen and _center in ARC, _mid in TEXT.
                  (let* ((major (%3d (%group data 11))) (centre (%3d (%group data 10)))
                         (minor (%v* (%num (%group data 40)) (%cross-product (%vunit (%3d (%group data 210 '(0 0 1)))) major))))
                    (list (%v+ centre major) (%v- centre major) (%v+ centre minor) (%v- centre minor))))))
-        (:nea (let ((curve (ignore-errors (%snap-curve host entity))))
-                (and curve (list (%3d (clautolisp.autolisp-host:curve-closest-point curve point))))))
+        (:nea (if (eq kind :point) (list (%3d (%group data 10))) (let ((curve (ignore-errors (%snap-curve host entity))))
+                (cond ((funcall '%screen-place host) (list (funcall '%nearest-as-seen host entity point)))
+                      (curve (list (%3d (clautolisp.autolisp-host:curve-closest-point curve point))))))))
         ((:per :tan)
          (and from (let ((at (%perpendicular-point host entity from point (eq mode :tan)))) (and at (list at)))))))))
 
@@ -230,9 +253,7 @@ be given both products take a snap first: _cen and _center in ARC, _mid in TEXT.
   "The objects near POINT, for an insert those that it shows, too."
   (let ((aperture (%snap-aperture host)) (near '()))
     (flet ((near-p (entity)
-             (let ((distance (ignore-errors (if (%with-sides-p entity)
-                                                (%distance-to-sides host entity (%3d point) (%view-way host))
-                                                (%entity-point-distance host entity (%xy point))))))
+             (let ((distance (ignore-errors (%entity-point-distance host entity (%3d point)))))
                (and distance (<= distance aperture)))))
       (dolist (entity (%selectable-entities host) (nreverse near))
         (when (and (%in-active-space-p host entity) (not (funcall '%sheet-viewport-p entity)))
@@ -255,19 +276,19 @@ be given both products take a snap first: _cen and _center in ARC, _mid in TEXT.
 (defun %snapped-point (host point modes from)
   "The point that the snaps MODES give near POINT, both in the world, or NIL when nothing is there; and (MODE ENTITY OTHER),
 OTHER for a crossing."
-  (let ((aperture (%snap-aperture host)) (near (%snap-objects host point)) (points '()) (found '()))
+  (let ((aperture (%snap-aperture host)) (near (%snap-objects host point)) (points '()) (found '()) (*sight* (%view-way host)))
     (dolist (mode modes)
       (if (eq mode :int)
           (loop for (one . others) on near
                 ;; the corners of a face are such points, those of a solid are not
                 when (eq :3dface (entity-handle-kind one))
                   do (dolist (edge (%edges-to-snap one))
-                       (when (<= (%vlen (%v- (%xy (redge-from edge)) (%xy point))) aperture)
+                       (when (<= (%apart (redge-from edge) point) aperture)
                          (push (redge-from edge) points)
                          (push (list (redge-from edge) mode one nil) found)))
                 do (dolist (other others)
                      (dolist (at (ignore-errors (%snap-crossings host one other)))
-                       (when (<= (%vlen (%v- (%xy at) (%xy point))) aperture)
+                       (when (<= (%apart at point) aperture)
                          (push at points)
                          (push (list at mode one other) found)))))
           (dolist (entity near)
@@ -276,7 +297,7 @@ OTHER for a crossing."
                                           (%snap-points host entity mode point from)))))
               (dolist (at there) (push (list at mode entity nil) found))
               (setf points (append there points))))))
-    (let ((best (%nearest-of point points (%view-way host))))
+    (let ((best (%nearest-of point points)))
       ;; of several ends at the same place, the one of the newest object
       (values best
               (when best

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.258 / alfe 2.6.258 /
-read-autolisp 2.6.258). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.259 / alfe 2.6.259 /
+read-autolisp 2.6.259). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1914,6 +1914,14 @@ middle of a box, or in the corner beside a cylinder, finds nothing any more. Obj
 quadrants, nearest and perpendicular points of the edges of these objects, and tangents to regions and surfaces; before, they found
 nothing there. In a leaning view the object is taken where the view shows it. PERPENDICULAR and TANGENT to a circle or an arc now
 stay in its plane when the last point is above it. Measured on AutoCAD 2022 and BricsCAD V25 and V27.
+
+*2.6.259*: *Selections go by what the screen shows.* In a view from a side, or a turned one, points, windows, fences and polygons,
+of SSGET and of the commands, take the objects where the view shows them, and a window is a rectangle of the screen; so do the
+object snaps. Until now everything was taken as seen from above, whatever the view. The thickness of lines, circles and polylines
+counts, too. In plan, windows of SSGET follow the arcs of polylines and circles that do not lie in the plane of the drawing. STRETCH
+moves the points that are seen in the window. The option View of MIRROR3D and SLICE is right in a UCS that is not parallel to the
+world. A viewport that looks from a side plots lines, circles and curves at their height. Measured on AutoCAD 2022 and BricsCAD V25
+and V27. *alfe on Clozure CL*: =--timeout= ends an endless action every time; about one in 60 went on for ever.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

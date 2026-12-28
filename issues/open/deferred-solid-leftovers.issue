@@ -74,8 +74,7 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   leaning view, which the products take at some points where no isoline of ours passes; which of two points that look the same is
   given, in some cases; the GCENTER of plane sides (BricsCAD); the INTERSECTION of AutoCAD at the start of a region's circle; the
   far corner that INTERSECTION gives on a 3D face in V27; V25, which falls back on its 3D snaps (centres of sides) when the snap asked
-  for finds nothing. Points on other objects are still taken as seen from above, in a leaning view too. A dimension is not tied to a
-  point of an edge of a solid.
+  for finds nothing. A dimension is not tied to a point of an edge of a solid.
 - The wording of =MASSPROP= and =LIST= under the BricsCAD dialects, and the order of the parts that its =EXPLODE= makes, were not
   measured. Principal directions of a solid with two equal moments are arbitrary, also in the products.
 - Solids of a file written to an older format with a record that is not known are written as they are, which AutoCAD may refuse. (Solids

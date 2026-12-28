@@ -1038,7 +1038,25 @@ runs RUN-ACTIONS plain, with no debugger, as before."
   (+ (get-internal-real-time)
      (round (* seconds internal-time-units-per-second))))
 
-(defvar *action-deadline-interrupt* 'bt:interrupt-thread
+(defun %interrupt-evaluating-thread (thread function)
+  "Interrupt THREAD to call FUNCTION there, also when an earlier interruption is stuck.
+
+CCL sends no signal to a thread that is marked as having an interruption
+pending. It marks one so when a signal comes at a bad moment (while the thread
+unwinds, or in foreign code), and looks at the mark again only where the thread
+turns its interruptions on: an endless computation never gets there, and all
+later interruptions are queued for nothing. So when the mark is still there,
+the signal is sent all the same; the handler then calls what is queued."
+  (bt:interrupt-thread thread function)
+  #+ccl
+  (let ((signal (find-symbol "%%TCR-INTERRUPT" "CCL"))
+        (tcr (ignore-errors (ccl::lisp-thread.tcr (ccl::process-thread thread)))))
+    (when (and signal (fboundp signal) tcr
+               (not (eql 0 (ignore-errors
+                            (ccl::%fixnum-ref tcr (- target::tcr.interrupt-pending target::tcr-bias))))))
+      (funcall signal tcr))))
+
+(defvar *action-deadline-interrupt* '%interrupt-evaluating-thread
   "The function the deadline timer calls, with the evaluating thread and a
 function, to interrupt it (a test replaces it to lose an interruption).")
 
@@ -1052,7 +1070,8 @@ return the values of ON-TIMEOUT instead. A deadline that passes as THUNK
 returns is ignored: the interruption only unwinds while THUNK runs.
 
 An interruption can be lost or deferred (CCL drops one its kernel fails to
-deliver, and defers one that lands where interrupts are off): the timer sends
+deliver, and defers one that lands where interrupts are off, see
+%INTERRUPT-EVALUATING-THREAD): the timer sends
 it again every *ACTION-DEADLINE-REINTERRUPT-INTERVAL* seconds until THUNK has
 unwound. The interrupting function disarms itself before it throws, so
 however many arrive, THUNK is unwound once, and none throws once this

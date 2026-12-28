@@ -7,9 +7,12 @@
 (defvar *stretch-inside* nil "Whether a point of the drawing is in the window of the object that is stretched.")
 (defvar *stretch-shift* '(0.0d0 0.0d0 0.0d0) "How far the points move.")
 
-(defun %way-test (way)
-  "The function that tells whether a point is in the window or the polygon WAY of a selection."
+(defun %way-test (way &optional place)
+  "The function that tells whether a point is in the window or the polygon WAY of a selection, on the screen where PLACE puts it."
   (destructuring-bind (kind . points) way
+    (when place
+      (let ((test (%way-test (cons kind (mapcar place points)))))
+        (return-from %way-test (lambda (point) (funcall test (funcall place point))))))
     (ecase kind
       (:window (multiple-value-bind (x0 y0 x1 y1) (%rect-corners (first points) (second points))
                  (lambda (point) (%point-in-rect-p point x0 y0 x1 y1))))
@@ -502,7 +505,7 @@ comes nearer by a tenth, as on AutoCAD."
               (when (and (eq way :none) (%command-bricscad-p)) (setf way :whole))
               (cond ((eq way :whole) (%move-entity host entity (apply #'%translation shift)))
                     ((consp way)
-                     (let* ((*stretch-inside* (%way-test way)) (*stretch-shift* shift) (new (%stretched host entity)))
+                     (let* ((*stretch-inside* (%way-test way (funcall '%screen-place host))) (*stretch-shift* shift) (new (%stretched host entity)))
                        (%report-stretch entity new)
                        (cond ((eq new :whole) (%move-entity host entity (apply #'%translation shift)))
                              ((and (consp new) (not (eq :polyline (entity-handle-kind entity)))

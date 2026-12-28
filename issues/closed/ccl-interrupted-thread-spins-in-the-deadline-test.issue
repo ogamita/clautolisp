@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: ccl-interrupted-thread-spins-in-the-deadline-test -- a test of alfe on Clozure CL ran for an hour, using the whole time
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P4
 #+TYPE: test
 #+DEPENDS: -
@@ -21,3 +21,17 @@ an interruption that comes while another one is handled, or while the thread sle
 Seen once. If it comes again: attach to the process (=gdb -p=, or =kill -INT= for the CCL debugger) to see which thread
 turns, before the alarm; then either no new interruption after the unwinding has begun, or a wait on a condition in place of
 the interruptions on CCL.
+
+* Done (2.6.259, 2026-12-28)
+
+It came again on 2026-12-28 (job 19344519306, merge request 859), and could be reproduced here: about one hang in 60 endless actions.
+It was not the test named above, which had finished (five checks, five points), but the next one, the row "timeout" of
+=CLAUTOLISP-BACKEND-VARIANTS-ARE-SEMANTICALLY-IDENTICAL=: =(while t)= with =--timeout 1= in the direct variant. So =--timeout= itself
+did not work now and then on Clozure CL.
+
+The cause is in CCL (1.13): the handler of a signal that comes at a bad moment marks the thread as having an interruption pending
+and returns; =ccl::%tcr-interrupt= sends no signal to a thread that has this mark; and the mark is looked at again only where the thread
+turns its interruptions on, which an endless loop never does. All later interruptions were queued, none was made: 126 of them in
+one of the reproductions. =%interrupt-evaluating-thread= (=autolisp-front-end/source/backend-clautolisp.lisp=) now sends the signal
+all the same when the mark is still there; some 790 endless actions were then unwound without a hang. The test
+=CLAUTOLISP-ACTION-DEADLINE-UNWINDS-A-THREAD-MARKED-AS-INTERRUPTED= sets the mark by hand.

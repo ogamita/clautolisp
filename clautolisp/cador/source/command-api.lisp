@@ -1186,17 +1186,16 @@ for what is reported."
     (values kept tokens)))
 
 (defun %leftwards-p (host from to)
-  "Whether the corner TO is on the left of FROM, in the UCS: the window is a crossing one then."
-  (declare (ignore host))
-  (let ((way (%v- to from)))
-    (when *command-ucs*
-      (setf way (%move-vector (funcall '%frame-inverse *command-ucs*) way)))
+  "Whether the corner TO is on the left of FROM, on the screen: the window is a crossing one then."
+  (let ((way (%v- (%3d to) (%3d from))) (place (funcall '%screen-place host)))
+    (cond (place (setf way (%v- (funcall place to) (funcall place from))))
+          (*command-ucs* (setf way (%move-vector (funcall '%frame-inverse *command-ucs*) way))))
     (minusp (first way))))
 
 (defun %chain-selection (host points method)
   "What the polygon or the fence POINTS takes, by METHOD: \"WP\", \"CP\" or \"F\"."
   (remove-if-not (lambda (entity) (%in-active-space-p host entity))
-                 (reverse (%ss-chain-members host (%selectable-entities host) (mapcar #'%ss-xy points) method))))
+                 (reverse (%ss-chain-members host (%selectable-entities host) (%ss-places host points) method))))
 
 (defun %note-erased-entities (host entities)
   "Remember ENTITIES and their parts, which a command is about to erase, for OOPS."

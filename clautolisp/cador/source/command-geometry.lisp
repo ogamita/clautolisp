@@ -182,8 +182,12 @@ ON the object -- what a driven command supplies -- is within this.")
     (%vlen (%v- p (%v+ a (%v* tt ab))))))
 
 (defun %entity-point-distance (host entity p)
-  "Distance from the point P to ENTITY, seen from above, or to a solid as the view shows it:
+  "Distance from the point P to ENTITY as the view shows it:
 exact for circles and arcs \(their outline is only a polygon), from the outline otherwise."
+  (let ((place (funcall '%screen-place host)))
+    (when place
+      (return-from %entity-point-distance
+        (or (funcall '%distance-on-screen host entity (%3d p) place) most-positive-double-float))))
   (let ((data (entity-handle-data entity)) (given p) (p (%xy p)))
     (flet ((g (code) (cdr (assoc code data :test #'group-code-equal-p))))
       (case (cond ((or (eq :insert (entity-handle-kind entity)) (%dimension-p entity)) :block)
@@ -405,9 +409,10 @@ pick the topmost of objects under the pick point."
                    ((and (<= x0 bx0) (<= bx1 x1) (<= y0 by0) (<= by1 y1)) t)
                    (t (%outline-crosses-window-p (%shown-segments host entity) p1 p2))))))))
 
-(defun %window-selection (host p1 p2 crossing)
+(defun %window-selection (host p1 p2 crossing &aux (place (funcall '%screen-place host)))
+  (when place (setf p1 (funcall place p1) p2 (funcall place p2)))
   (remove-if-not (lambda (e)
-                   (if crossing
-                       (%crosses-window-p host e p1 p2)
-                       (%outline-in-window-p (if (funcall '%with-sides-p e) (%box-outline host e) (%entity-outline host e)) p1 p2)))
+                   (cond (place (funcall '%in-window-on-screen-p host e p1 p2 place crossing))
+                         (crossing (%crosses-window-p host e p1 p2))
+                         (t (%outline-in-window-p (if (funcall '%with-sides-p e) (%box-outline host e) (%entity-outline host e)) p1 p2))))
                  (reverse (%selectable-entities host))))

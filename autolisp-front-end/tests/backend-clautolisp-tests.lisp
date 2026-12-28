@@ -909,6 +909,22 @@ only delays the timeout, and the action is unwound once."
     (sleep 0.4)
     (is (= 1 unwound))))
 
+;;; What happened in CI on 2026-12-25 and 2026-12-27: a signal that came at a
+;;; bad moment left its mark on the thread, and an endless action was never
+;;; unwound (ccl-interrupted-thread-spins-in-the-deadline-test).
+#+ccl
+(test clautolisp-action-deadline-unwinds-a-thread-marked-as-interrupted
+  "An endless action is unwound also when CCL has the evaluating thread marked
+as having an interruption pending, and so sends it no other signal."
+  (is (eq :late (alfe.backend.clautolisp::%call-with-action-deadline
+                 0.1
+                 (lambda ()
+                   (ccl::%fixnum-set (ccl::%current-tcr)
+                                     (- target::tcr.interrupt-pending target::tcr-bias)
+                                     most-negative-fixnum)
+                   (loop))
+                 (lambda () :late)))))
+
 (defun %parity-fixture (name content &key (external-format :utf-8))
   "Write CONTENT to a fresh temporary file named after NAME; return its
 namestring."
