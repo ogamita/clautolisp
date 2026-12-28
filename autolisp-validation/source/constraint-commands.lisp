@@ -277,5 +277,21 @@
          (funcall issue "ALV-CMD-186" (third args)
                   "DMGROUP identifiers are case-sensitive. Preserve the exact feature group name"
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "DMSELECTEDGES")
+          (equal "single" (getf facts :edge-edit-scope)))
+     (when (some (lambda (item)
+                   (let ((row (assoc (name-of item) (getf facts :selected-edge-counts)
+                                     :test #'string-equal)))
+                     (and row (> (second row) 1))))
+                 (named-selection (rest args)))
+       (setf (effect-state-facts state)
+             (list :expanded-selection t :edge-selection-sets (getf facts :edge-selection-sets)))))
+    ((and (eq target :bricscad-v25) (member name '("DMFILLET" "DMCHAMFER") :test #'equal)
+          (getf facts :expanded-selection))
+     (dolist (item (bim-selection (rest args)))
+       (when (selected-entity-p item facts :edge-selection-sets)
+         (funcall issue "ALV-CMD-187" item
+                  "DMSELECTEDGES retained multiple edges. Filter the selection before editing a single edge"
+                  :warning))))
     ;; End of constraint checks.
     ))

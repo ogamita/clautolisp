@@ -1026,6 +1026,10 @@ ALV-CMD-185 checks BricsCAD V25 DMRIGIDSET3D followed by MOVE under --advanced. 
 
 ALV-CMD-186 checks BricsCAD V25 DMGROUP Edit and Dissolve under --advanced. Supply the complete case-sensitive inventory in :feature-groups ("PartA"). Compare identifiers literally, including aliases and ASCII STRCASE expressions. New group names and unrelated misses are outside this check.
 
+** Check expanded edge selections against single edge intent
+
+ALV-CMD-187 checks BricsCAD V25 DMSELECTEDGES followed by DMFILLET or DMCHAMFER under --advanced. Provide :selected-edge-counts (("face" 4)) as verified retained edge counts by face or solid after exclusions, :edge-selection-sets ("edges") as bindings to the unfiltered result and :edge-edit-scope "single" or "all". A direct individual edge pick bypasses the expanded selection.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

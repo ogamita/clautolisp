@@ -216,6 +216,7 @@
                     :contact-use ("physical" "extension")
                     :path-input-kind ("distance" "parameter")
                     :required-torus-radius ("tube" "rotation")
+                    :edge-edit-scope ("single" "all")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
