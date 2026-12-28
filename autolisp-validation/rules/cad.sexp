@@ -6579,14 +6579,14 @@
     (:id "ALV-CMD-097-NEG" :kind :negative :status :scenario :fixture "End first session successfully before editing another reference" :expect :no-finding)
     (:id "ALV-CMD-097-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-098" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-098" :revision 2 :category :cmd :volume :cad
    :title "In-place reference save writes source outside authorized scope"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :file-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "In-place reference save writes source outside authorized scope" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: REFCLOSE" "AutoLISP Spec 0.14.87 / Command Entry: REFEDIT" "AutoLISP Spec 0.14.87 / Command Entry: -REFEDIT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: REFCLOSE" "AutoLISP Spec 0.14.87 / Command Entry: REFEDIT" "AutoLISP Spec 0.14.87 / Command Entry: -REFEDIT" "../probes/sunset/probe-refedit.lsp")
    :tests (
     (:id "ALV-CMD-098-POS" :kind :positive :status :scenario :fixture "Verified editing external reference outside project write scope and REFCLOSE Save requested" :expect :finding)
     (:id "ALV-CMD-098-NEG" :kind :negative :status :scenario :fixture "Authorize source write or discard edits" :expect :no-finding)

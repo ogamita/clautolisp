@@ -152,6 +152,7 @@
     (:writable-drawings ("a.dwg"))
     (:document-handles ("doc"))
     (:cut-entities ("edge"))
+    (:xref-source "parts/a.dwg")
     (:nested-xrefs ("parts/a.dwg")) (:repair-files ("root.dwg"))
     (:acis-file "part.sat") (:sat-version (7 0))
     (:recovery-file "drawing.dxf")

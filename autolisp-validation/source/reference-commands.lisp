@@ -8,9 +8,11 @@
 
 (defun reference-facts (facts session)
   ;; Carry only reference edit facts across these commands.
-  (list* :reference-session session
-         (loop for key in '(:refclose-result :refedit-result)
-               when (getf facts key) append (list key (getf facts key)))))
+  (let ((missing (gensym)))
+    (list* :reference-session session
+           (loop for key in '(:refclose-result :refedit-result :xref-source :writable-drawings)
+                 for value = (getf facts key missing)
+                 unless (eq missing value) append (list key value)))))
 
 (defun check-reference-command (analysis name args facts state issue)
   (let ((active (equal "active" (getf facts :reference-session))))
@@ -26,6 +28,13 @@
        (let ((choice (reference-choice analysis name (second args)
                                        '(("SAVE" "_S" "_SAVE") ("DISCARD" "_D" "_DISCARD"))))
              (outcome (getf facts :refclose-result)))
+         (when (and (equal choice "SAVE") (getf facts :xref-source))
+           (let* ((missing (gensym)) (allowed (getf facts :writable-drawings missing))
+                  (path (getf facts :xref-source)))
+             (unless (or (eq allowed missing) (member path allowed :test #'equal))
+               (funcall issue "ALV-CMD-098" (second args)
+                        (format nil "REFCLOSE Save would write ~A outside the authorized drawing set" path)
+                        :warning))))
          (when (and choice outcome)
            (setf (effect-state-facts state)
                  (if (equal "success" outcome)
