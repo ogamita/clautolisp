@@ -162,6 +162,8 @@
                     :xbind-table ("LAYER" "BLOCK" "DIMSTYLE" "LTYPE" "STYLE")
                     :xref-result ("success" "cancelled")
                     :xopen-use ("edit" "inspect")
+                    :ole-insertion ("embedded" "linked" "cancelled")
+                    :ole-updates ("required" "snapshot")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

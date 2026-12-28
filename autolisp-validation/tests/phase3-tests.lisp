@@ -1551,4 +1551,10 @@
     (assert (not (drawing-hit "ALV-CMD-127" (concatenate 'string "(setq ref ok)" source) facts)))
     (assert (not (drawing-hit "ALV-CMD-127" source (list* :xopen-use "inspect" facts))))
     (assert (not (drawing-hit "ALV-CMD-127" source (list* :xref-edit-files '(("ref" "a") ("ref" "b")) facts)))))
+  (check-command-requirement "ALV-CMD-128" "(command \"_.INSERTOBJ\")"
+                             '(:platform "windows" :ole-insertion "embedded" :ole-updates "required")
+                             "autocad-2022" :advanced)
+  (assert (drawing-hit "ALV-CMD-128" "(command \"_.INSERTOBJ\")"
+                       '(:platform "windows" :ole-insertion "embedded" :ole-updates "required")
+                       "bricscad-v25"))
   :done)

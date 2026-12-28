@@ -277,5 +277,11 @@
          (funcall issue "ALV-CMD-127" (second args)
                   (format nil "XOPEN edits ~A outside the authorized sources. Use an isolated copy" (first paths))
                   :warning))))
+    ((and (equal name "INSERTOBJ") (equal "windows" (getf facts :platform))
+          (equal "embedded" (getf facts :ole-insertion))
+          (equal "required" (getf facts :ole-updates)))
+     (funcall issue "ALV-CMD-128" (first args)
+              "An embedded OLE object is a snapshot. Link the source and verify its availability for updates"
+              :warning))
     ;; End of file command checks.
     ))

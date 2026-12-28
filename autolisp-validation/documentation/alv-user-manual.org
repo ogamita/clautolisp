@@ -790,6 +790,10 @@ ALV-CMD-126 checks native -XREF Unload with :xref-result "success" under --advan
 
 ALV-CMD-127 checks native XOPEN with :xopen-use "edit" under --advanced. Associate each selected reference with the resolved source using :xref-edit-files (("ref" "parts/a.dwg")). List exact authorized paths in :editable-xrefs (). Omit ambiguous nested choices. Reassignment invalidates a selection binding.
 
+** Check embedded OLE objects for required source updates
+
+ALV-CMD-128 checks native INSERTOBJ under --advanced with :platform "windows". Set :ole-insertion "embedded" or "linked" from the actual dialog result and :ole-updates "required" if later source changes must propagate. Cancelled or unknown choices do not establish an embedding.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
