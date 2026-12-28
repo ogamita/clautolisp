@@ -168,5 +168,17 @@
          (funcall issue "ALV-CMD-441" mesh
                   "The mesh is at smoothing level zero. Decrease only levels of one or more"
                   :warning))))
+    ((equal name "MESHSPIN")
+     (let ((a (mesh-row (second args) facts :mesh-faces))
+           (b (mesh-row (third args) facts :mesh-faces)))
+       (when (and a b)
+         (cond ((or (/= 4 (length a)) (/= 4 (length b)))
+                (funcall issue "ALV-CMD-442" (if (/= 4 (length a)) (second args) (third args))
+                         "MESHSPIN needs triangular faces. Split a suitable quadrilateral with MESHSPLIT Vertex first"
+                         :warning))
+               ((/= 1 (length (adjacent-mesh-faces-p a b)))
+                (funcall issue "ALV-CMD-442" (third args)
+                         "Select two different triangular faces sharing exactly one edge"
+                         :warning))))))
     ;; End of mesh checks.
     ))

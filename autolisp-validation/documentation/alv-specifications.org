@@ -2020,6 +2020,10 @@ ALV-CMD-440 checks AutoCAD MESHSMOOTH and AutoCAD or BricsCAD CONVTOMESH under -
 
 ALV-CMD-441 checks AutoCAD MESHSMOOTHLESS under --advanced. Provide :whole-meshes and :mesh-smoothness rows (binding level). For a preceding MESHREFINE list successful refinements in :refined-meshes. ALV propagates zero only for selected, confirmed whole mesh refinements and checks each subsequent selected mesh independently.
 
+** Validate triangular faces and the shared edge before mesh spin
+
+ALV-CMD-442 checks AutoCAD MESHSPIN under --advanced. Provide complete :mesh-faces rows for both picks. Each must have three distinct edges and the pair must share exactly one edge. ALV checks the two direct face prompts without requiring an Enter terminator.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
