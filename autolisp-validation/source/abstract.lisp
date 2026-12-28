@@ -117,6 +117,7 @@
                                 ("CHAMMODE" . :chammode)
                                 ("TRIMMODE" . :trimmode)
                                 ("TRIMEXTENDMODE" . :trimextendmode)
+                                ("OFFSETERASE" . :offseterase)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))
@@ -159,7 +160,7 @@
               (let* ((op (operator-name x)) (args (rest (form-items x)))
                      (key (and (string-literal (first args)) (string-upcase (string-literal (first args))))))
                 (when (and (member op '("SETQ" "+" "-" "/" "GETINT" "STRLEN" "SQRT" "OPEN"
-                                        "CLOSE" "GETVAR" "SETVAR" "COMMAND" "COMMAND-S" "VL-CMDF"
+                                        "CLOSE" "GETVAR" "SETVAR" "ENTGET" "COMMAND" "COMMAND-S" "VL-CMDF"
                                         "GETPOINT" "GETSTRING") :test #'equal)
                            (not (unshadowed-name-p analysis owner op)))
                   (return-from evaluate (gap "Potentially shadowed operator")))
@@ -284,6 +285,12 @@
                                (push v (effect-state-closed s))
                                (setf (effect-state-open s) (remove v (effect-state-open s)))))
                         nil)
+                       ((equal op "ENTGET")
+                        (when (and v (eq v (getf (effect-state-facts s) :erased-offset))
+                                   (<= 1 (length args) 2))
+                          (issue "ALV-CMD-050" (first args)
+                                 "OFFSET erased this source. Select Erase No before reusing it with ENTGET" :warning))
+                        :unknown)
                        ((equal op "GETVAR")
                         (if (and key (not (effect-state-changed s))) (list :saved key) :unknown))
                        ((equal op "SETVAR")
@@ -315,6 +322,8 @@
                         :unknown)
                        ((and (equal op "COMMAND") owner (equal "*ERROR*" (definition-name owner)))
                         (issue "ALV-CAD-003" x "COMMAND in default error handler") :unknown)
+                       ;; The command checker replaced the old drawing facts with its postconditions.
+                       ((member op '("COMMAND" "VL-CMDF") :test #'equal) :unknown)
                        (t (setf (effect-state-facts s) nil) :unknown)))))))))
          (check-condition (test)
            (let ((driver (operator-name test)))

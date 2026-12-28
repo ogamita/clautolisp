@@ -5474,14 +5474,14 @@
     (:id "ALV-CMD-049-NEG" :kind :negative :status :scenario :fixture "Select explicit verified Standard mode before supplying boundary selection, or valid Quick trace" :expect :no-finding)
     (:id "ALV-CMD-049-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-050" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-050" :revision 2 :category :cmd :volume :cad
    :title "Offset source reused despite erase-source setting"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :host-state :sysvar-contracts :lifetimes :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Offset source reused despite erase-source setting" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: OFFSET" "AutoLISP Spec 0.14.87 / System Variable Entry: OFFSETERASE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: OFFSET" "AutoLISP Spec 0.14.87 / System Variable Entry: OFFSETERASE" "../probes/sunset/probe-edit-options.lsp")
    :tests (
     (:id "ALV-CMD-050-POS" :kind :positive :status :scenario :fixture "Verified OFFSETERASE enabled, successful OFFSET with erase-source effect; later ENTGET of source requires live entity" :expect :finding)
     (:id "ALV-CMD-050-NEG" :kind :negative :status :scenario :fixture "Prove Erase No effective for this operation or retain independent source copy" :expect :no-finding)

@@ -56,6 +56,17 @@
            (edge-pair-p (cddr inputs)))
       (and (eql mode 1) (edge-pair-p inputs))))
 
+(defun erased-offset-source (inputs mode)
+  (when (member (string-literal (first inputs)) '("_E" "_ERASE") :test #'equalp)
+    (setf mode (when (member (string-literal (second inputs)) '("_Y" "_YES") :test #'equalp) 1)
+          inputs (cddr inputs)))
+  (when (and (eql mode 1) (= 4 (length inputs))
+             (or (option-number-p (first inputs))
+                 (member (string-literal (first inputs)) '("_T" "_THROUGH") :test #'equalp))
+             (edge-input-p (second inputs)) (protocol-point-p (third inputs))
+             (equal "" (string-literal (fourth inputs))))
+    (name-of (second inputs))))
+
 (defun check-drawing-command (analysis state args issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -161,6 +172,15 @@
          (when pick
            (funcall issue "ALV-CMD-049" pick
                     "Quick mode acts on the first pick. Select Standard mode before supplying boundary edges" :warning))))
+      ((and (native-cad-p target) (equal name "OFFSET")
+            (equal "successful" (getf facts :offset-operation))
+            (equal "live" (getf facts :offset-use)))
+       (let ((source (erased-offset-source (rest args) (getf facts :offseterase))))
+         (when source
+           ;; Share a fresh identity with subsequent aliases, never with a later command.
+           (let ((marker (list :erased-offset)))
+             (push (cons source marker) (effect-state-vars state))
+             (setf (effect-state-facts state) (list :erased-offset marker))))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))
