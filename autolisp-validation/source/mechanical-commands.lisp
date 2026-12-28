@@ -85,6 +85,17 @@
                  (format nil "BMREPLACE requires the same mechanical block type. Expected ~A, got ~A" old new)
                  :warning))))
   (cond
+    ((and (equal name "BMWELDSYMRETRIEVE") (equal "paper" (getf facts :space)))
+     (let* ((auto (reference-choice analysis name (second args) '(("AUTO" "_A" "_AUTO"))))
+            (missing (intersection (getf facts :unannotated-welds) (getf facts :required-weld-symbols)
+                                   :test #'string-equal)))
+       (when (if auto
+                 (intersection missing (getf facts :visible-welds) :test #'string-equal)
+                 (and (name-of (second args)) (edge-input-p (second args))
+                      (member (name-of (second args)) missing :test #'string-equal)))
+         (funcall issue "ALV-CMD-194" (second args)
+                  "BMWELDSYMRETRIEVE needs weld symbol properties. Add the properties or annotate the weld explicitly"
+                  :warning))))
     ((equal name "BMLOCALIZE") (check-localization analysis (rest args) facts issue))
     ((and (equal name "BMUNLINK") (equal "success" (getf facts :unlink-result))
           (not (eq :unknown (getf facts :healed-openings :unknown))))

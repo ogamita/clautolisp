@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check weld symbol properties before retrieval. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Compare twist transition continuity with the required order. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check wire sweep radius against the intended diameter. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

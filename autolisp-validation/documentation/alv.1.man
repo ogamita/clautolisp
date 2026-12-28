@@ -501,6 +501,8 @@ ALV-CMD-191 checks BricsCAD V25 DMSTITCH under --advanced. Record :stitch-valida
 ALV-CMD-192 checks BricsCAD V25 DMTHICKEN under --advanced. Specify :wire-diameters (("rail" 5 2)) for a wire requiring a diameter of 2.5 drawing units, as numerator and denominator. Report a supplied radius equal to the full required diameter. Surfaces and unknown measurements are excluded.
 .PP
 ALV-CMD-193 checks BricsCAD V25 DMTWIST under --advanced. Specify :minimum-continuity "G0", "G1" or "G2" at the transition. Compare the explicit continuity after axis points, twist origin and angle. An omitted or unrecognized method stays unresolved.
+.PP
+ALV-CMD-194 checks BricsCAD V25 BMWELDSYMRETRIEVE in :space "paper" under --advanced. Identify weld bodies lacking Add weld symbol properties via :unannotated-welds ("seam") and the bodies requiring retrieved symbols via :required-weld-symbols ("seam"). For Auto, :visible-welds ("seam") lists bodies in the selected viewports.
 .SH EXIT STATUS
 .TP
 .B 0

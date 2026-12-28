@@ -1054,6 +1054,10 @@ ALV-CMD-192 checks BricsCAD V25 DMTHICKEN under --advanced. Specify :wire-diamet
 
 ALV-CMD-193 checks BricsCAD V25 DMTWIST under --advanced. Specify :minimum-continuity "G0", "G1" or "G2" at the transition. Compare the explicit continuity after axis points, twist origin and angle. An omitted or unrecognized method stays unresolved.
 
+** Check weld symbol properties before retrieval
+
+ALV-CMD-194 checks BricsCAD V25 BMWELDSYMRETRIEVE in :space "paper" under --advanced. Identify weld bodies lacking Add weld symbol properties via :unannotated-welds ("seam") and the bodies requiring retrieved symbols via :required-weld-symbols ("seam"). For Auto, :visible-welds ("seam") lists bodies in the selected viewports.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
