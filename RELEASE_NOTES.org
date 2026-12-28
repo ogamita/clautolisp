@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check profile paths against the current UCS plane. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check structural classification before adding BIM eccentricity. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check mechanical externalization output paths against write scope. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

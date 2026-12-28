@@ -769,6 +769,10 @@ ALV-CMD-140 checks BricsCAD V25 BMEXTERNALIZE under --advanced. With :externaliz
 
 ALV-CMD-141 checks BricsCAD V25 under --advanced. BIMADDECCENTRICITY requires structural elements. Identify linear solids known to be nonstructural in :nonstructural-solids ("duct"). ALV checks the initial selection separately from the base location and offset.
 
+** Check profile paths against the current UCS plane
+
+ALV-CMD-142 checks BricsCAD V25 under --advanced. For BIMAPPLYPROFILE supply :path-z-ranges (("rail" 0 25)) as minimum and maximum Z in the current UCS, in consistent integer drawing units. Only a path with both bounds zero lies entirely in the XY plane. ALV checks the initial path selection, excluding profile operands and detach operations.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

@@ -7411,14 +7411,14 @@
     (:id "ALV-CMD-141-NEG" :kind :negative :status :scenario :fixture "Prove selected linear solid is a supported structural element" :expect :no-finding)
     (:id "ALV-CMD-141-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-142" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-142" :revision 2 :category :cmd :volume :cad
    :title "BIM profile path does not lie in required current UCS plane"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :geometry-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "BIM profile path does not lie in required current UCS plane" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMAPPLYPROFILE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMAPPLYPROFILE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-142-POS" :kind :positive :status :scenario :fixture "Verified path geometry outside current UCS XY plane for branch requiring planar path" :expect :finding)
     (:id "ALV-CMD-142-NEG" :kind :negative :status :scenario :fixture "Transform path or choose UCS so path lies in verified required plane" :expect :no-finding)
