@@ -1202,6 +1202,10 @@ ALV-CMD-229 checks BricsCAD V25 ACTIVATESECTIONVIEW under --advanced. With :sect
 
 ALV-CMD-230 checks BricsCAD V25 ALIGNMENTVIEW under --advanced. Identify objects verified not to be horizontal alignments with :nonalignment-sources ("curve"). Check the selected source independently of the placement point. Unknown entity types remain unresolved.
 
+** Check background visibility in the active visual style
+
+ALV-CMD-231 checks BricsCAD V25 BACKGROUND under --advanced. Supply :style-backgrounds "on" or "off" and :background-use "visible" or "configure". Merely configuring the background does not imply immediate visibility.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

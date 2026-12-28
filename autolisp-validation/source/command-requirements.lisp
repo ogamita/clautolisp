@@ -252,6 +252,8 @@
                     :section-activation ("success" "cancelled")
                     :section-frame ("changed" "same")
                     :coordinate-use ("prior" "current")
+                    :style-backgrounds ("on" "off")
+                    :background-use ("visible" "configure")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

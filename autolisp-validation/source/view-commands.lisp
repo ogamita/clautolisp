@@ -145,5 +145,11 @@
      (funcall issue "ALV-CMD-230" (second args)
               "ALIGNMENTVIEW requires an existing horizontal alignment. Select one created with ALIGNMENT"
               :warning))
+    ((and (eq target :bricscad-v25) (equal name "BACKGROUND")
+          (equal "visible" (getf facts :background-use)))
+     (when (equal "off" (getf facts :style-backgrounds))
+       (funcall issue "ALV-CMD-231" (first args)
+                "The current visual style hides backgrounds. Enable Backgrounds in a supported style"
+                :warning)))
     ;; End of view checks.
     ))
