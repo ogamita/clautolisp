@@ -334,6 +334,10 @@ ALV-CMD-013 runs only with --profile assurance, which enables advanced checks. T
 
 ALV-CMD-014 warns when a C: function requires Lisp arguments. Declare no parameters before the slash and call a separate helper from the prompt wrapper. Locals after the slash are not parameters. Unknown signatures are excluded.
 
+** Verify the migration rule against its target matrix
+
+ALV-CMD-015 is available for the five conditional migration recipes. A recognized recipe still needs a matching driver, host build, discarded result and explicit assumptions. The command alternatives inventory alone never enables advice.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

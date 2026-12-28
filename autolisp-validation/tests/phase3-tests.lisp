@@ -439,4 +439,25 @@
                       "(defun draw (p) p)" "'(defun c:draw (p) p)" "(defun c:bad (x x) x)"))
       (assert (not (command-hit "ALV-CMD-014" source dialect)))))
   (assert (not (command-hit "ALV-CMD-014" "(defun c:draw (p) p)" "strict")))
+  ;; Verify every published dialect/build combination independently of the
+  ;; generated inventory. A successful driver result alone is insufficient.
+  (assert (= 4 (rule-revision "ALV-CMD-015")))
+  (loop for (dialect host version platform) in *migration-targets*
+        for policy = (list :host host :version version :platform platform
+                           :assume (append *command-assumptions* *erase-assumptions*
+                                           '("no-preselection"))
+                           :live-points '("E"))
+        do (dolist (driver '(:command :command-s :vl-cmdf))
+             (let* ((tokens '("_.ERASE" (:entity "E") ""))
+                    (proof (migration-proof policy dialect driver tokens t)))
+               (assert (equal "(entdel E)" (getf proof :expression)))
+               (assert (null (migration-proof policy dialect driver tokens nil)))
+               (assert (null (migration-proof policy dialect driver '("_.ERASE" "_ALL" "") t)))
+               (assert (null (migration-proof (list* :version "unknown" policy)
+                                              dialect driver tokens t))))
+             (dolist (name '("_.GRID" "_.SNAP" "_.LIMITS" "_.ORTHO"))
+               (let ((proof (migration-proof policy dialect driver (list name "_ON") t)))
+                 (if (and (equal dialect "bricscad-v27") (equal name "_.ORTHO"))
+                     (assert (null proof))
+                     (assert (equal '("setvar") (getf proof :apis))))))))
   :done)

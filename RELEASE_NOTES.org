@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Verify the migration rule against its target matrix. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check prompt entry arity. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Report unresolved command inputs. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
