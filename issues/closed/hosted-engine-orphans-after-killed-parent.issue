@@ -1,0 +1,50 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: hosted-engine-orphans-after-killed-parent: cancelled CI jobs leave clautolisp engines running for days
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: fix-hosted-engine-orphans
+#+DATE: 2026-12-28
+
+* Symptom
+
+On 2026-12-28 six =clautolisp-sbcl= processes without a parent were running on
+the macOS runner, started 1 to 5 days earlier from its builds directory. Each
+used about 45 % of a core. All were engines of alfe's hosted tests
+(=alfe-protocol-hosted-rest=, =-norest=, =-detached-alfe= workdirs).
+
+* Cause
+
+- Five of the six were started during a =test:alfe:macos= job that was
+  cancelled, at most 13 s before its end (pipelines are =interruptible= and
+  auto-cancelled by a push). The sixth started 17 minutes after GitLab had
+  timed its job out, which the runner had probably gone on running.
+- The runner sends SIGTERM to the process group of the job. SBCL unwinds on it
+  and the test's clean-up form ends the engine -- unless it is killed first.
+  With =make= above it, as in the lane, that happens: a model of the process
+  tree left the child running in 14 cancellations out of 64, and in 0 out of 32
+  without =make=. The likely reason, not traced, is that =make= passes its own
+  SIGTERM on, so that SBCL gets a second one during its clean-up.
+- The engine is in a process group of its own, so the signal does not reach it,
+  and its request loop never asked whether its launcher was alive.
+
+* Resolved (2026-12-28, clautolisp / alfe 2.6.273)
+
+- =clautolisp --exit-with-parent PID= ends the program once its parent is not
+  PID (=autolisp-cli/source/parent-watch.lisp=): a thread that compares
+  =getppid()= every second, so it also ends an evaluation that never returns.
+  An option, not an environment variable, which child processes would inherit.
+  No effect on MS-Windows.
+- The engines that the file-protocol and detached tests of alfe host are
+  launched with it (=hosted-engine-command=). alfe itself does not pass it, so
+  the children of its subprocess variant are not watched.
+- =scripts/ci-sweep-orphan-engines.sh=, run first by =test:alfe:macos=, ends the
+  orphans of branches older than the option.
+- Tests: =shipped-parent-exit-test.sh= kills a real parent, with a control
+  without the option; =cli-launch-tests.lisp= tests the watch;
+  =test-ci-sweep-orphan-engines.sh= tests what the sweep leaves alone.
+
+Not covered: why an idle hosted engine uses 45 % of a core
+([[file:../open/deferred-idle-hosted-engine-cpu.issue][deferred-idle-hosted-engine-cpu]]). The load of the orphans may have contributed to
+[[file:../open/hosted-engine-first-request-stall.issue][hosted-engine-first-request-stall]].

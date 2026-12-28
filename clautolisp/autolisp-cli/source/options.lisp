@@ -148,7 +148,10 @@
   ;; waits for it there, so the front end's per-action plug-in hooks run at the
   ;; same points of the run as in its in-process engine
   ;; (alfe-clautolisp-backend-semantic-parity.issue).
-  (front-end-action-boundaries nil))  ; C   --front-end-action-boundaries DIR → DIR (string)
+  (front-end-action-boundaries nil)   ; C   --front-end-action-boundaries DIR → DIR (string)
+  ;; --exit-with-parent PID: end the program when its parent process, PID, is
+  ;; gone (hosted-engine-orphans-after-killed-parent.issue).
+  (exit-with-parent nil))             ; C   --exit-with-parent PID → PID (integer)
 
 ;;; --- value parsers ----------------------------------------------------
 ;;;
@@ -165,6 +168,16 @@
                   :option option
                   :message
                   (format nil "Unknown mode ~S (expected auto/automation/batch)" value)))))
+
+(defun parse-process-id (value option)
+  "A process id: a positive decimal integer."
+  (let ((pid (ignore-errors (parse-integer value))))
+    (if (and pid (plusp pid))
+        pid
+        (error 'cli-usage-error
+               :option option
+               :message (format nil "Invalid process id ~S (expected a positive integer)"
+                                value)))))
 
 (defun parse-backend-symbol (value option)
   (cond ((string-equal value "clautolisp") :clautolisp)

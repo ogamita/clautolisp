@@ -68,6 +68,8 @@
   (format t "  --front-end-action-boundaries DIR  Stop before and after each action and wait~%")
   (format t "                         for the driving front end in DIR (alfe --backend subprocess~%")
   (format t "                         passes it when a plug-in has per-action hooks).~%")
+  (format t "  --exit-with-parent PID  End as soon as the parent process, PID, is gone, whatever~%")
+  (format t "                         is running (no effect on MS-Windows).~%")
   (format t "Optimization:~%")
   (format t "  -O SPEC, --optimize SPEC   Set the optimization qualities before anything is~%")
   (format t "                         loaded — the command-line spelling of (clal-optimize '(...)).~%")
@@ -366,6 +368,16 @@ front-end."
                         (setf (clautolisp.autolisp-cli:cli-options-front-end-action-boundaries
                                opts)
                               value)))
+            ;; --exit-with-parent PID: for a program that launches this one as
+            ;; an engine and may be killed before it can end it
+            ;; (hosted-engine-orphans-after-killed-parent.issue). An option,
+            ;; not an environment variable: the processes this one launches
+            ;; would inherit a variable, and their parent is not PID.
+            (clautolisp.autolisp-cli:make-option-spec
+             :longs '("--exit-with-parent") :shorts nil :takes-arg-p t
+             :handler (lambda (opts value name)
+                        (setf (clautolisp.autolisp-cli:cli-options-exit-with-parent opts)
+                              (clautolisp.autolisp-cli:parse-process-id value name))))
             (clautolisp.autolisp-cli:make-option-spec
              :longs '("--trace") :shorts nil :takes-arg-p nil
              :environment :trace
@@ -2243,6 +2255,11 @@ machinery, not user intent)."
                               :frontend "CLAUTOLISP"
                               :usage-text (usage-string)
                               :version-text *version*)))))
+        ;; --exit-with-parent: from before the first action (init files
+        ;; included) to the end of the program.
+        (let ((parent (clautolisp.autolisp-cli:cli-options-exit-with-parent cli-options)))
+          (when parent
+            (clautolisp.autolisp-cli:start-parent-watch parent)))
         ;; The dribble tee/echo streams (dribble.issue) are installed
         ;; UNCONDITIONALLY -- pure pass-throughs while no dribble is active,
         ;; so (clal-dribble) can start recording at any time -- and a dribble

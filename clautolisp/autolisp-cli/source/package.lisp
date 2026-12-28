@@ -99,9 +99,11 @@
    #:cli-options-script-lines    ; both — --script-line LINE..., run after the actions
    #:cli-options-front-end-bindings ; C — --front-end-bindings FILE (alfe subprocess)
    #:cli-options-front-end-action-boundaries ; C — --front-end-action-boundaries DIR (alfe subprocess)
+   #:cli-options-exit-with-parent ; C — --exit-with-parent PID
 
    ;; value parsers (one per option-value vocabulary)
    #:parse-mode
+   #:parse-process-id
    #:parse-backend-symbol
    #:parse-backend-variant
    #:parse-host
@@ -133,6 +135,10 @@
    #:restore-sigint-handler
    #:call-with-sigint-handler
    #:abrupt-exit
+
+   ;; end with the parent process (--exit-with-parent)
+   #:current-parent-process-id
+   #:start-parent-watch
    #:forward-sigint
 
    ;; option-spec + parser
