@@ -279,6 +279,8 @@ ALV-CMD-080 checks literal RECOVER and RECOVERALL DXF inputs on native CAD under
 ALV-CMD-081 checks RECOVERALL under --advanced for native CAD. Supply :command-facts (:recovery-file "root.dwg" :nested-xrefs ("parts/a.dwg") :repair-files ("root.dwg")). Use resolved paths with the same spelling throughout, including all indirect references. The declared graph applies only to its root. ALV checks membership without accessing drawing files.
 .PP
 ALV-CMD-082 checks AutoCAD ACISIN under --advanced. Specify :command-facts (:acis-file "part.sat" :sat-version (7 1)) for SAT 7.1. The major and minor integers apply only to that path. A .sab input selects the unsupported binary format. For a dialog use the verified selected file. No model is read.
+.PP
+ALV-CMD-083 checks BricsCAD ACISIN under --advanced with :command-facts (:acis-file "part.sat" :acis-units "inch" :drawing-units "mm" :acis-scale "automatic"). Supply verified units for SAT or SAB input and the receiving drawing. Use "explicit" when applying an independent conversion. INSUNITS alone does not prove a conversion.
 .SH EXIT STATUS
 .TP
 .B 0

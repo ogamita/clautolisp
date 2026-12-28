@@ -37,5 +37,15 @@
           (file-extension-p (command-file (rest args) (getf facts :recovery-file)) "dxf"))
      (funcall issue "ALV-CMD-080" (or (second args) (first args))
               "Opening DXF does not repair it. Validate the DXF independently before release" :warning))
+    ((and (target-matches-p target :bricscad) (equal name "ACISIN")
+          (equal "automatic" (getf facts :acis-scale))
+          (getf facts :acis-units) (getf facts :drawing-units)
+          (not (equal (getf facts :acis-units) (getf facts :drawing-units)))
+          (let ((file (getf facts :acis-file)))
+            (and (equal file (command-file (rest args) file))
+                 (or (file-extension-p file "sat") (file-extension-p file "sab")))))
+     (funcall issue "ALV-CMD-083" (or (second args) (first args))
+              (format nil "BricsCAD reads ACIS coordinates as drawing units. Convert explicitly from ~A to ~A"
+                      (getf facts :acis-units) (getf facts :drawing-units)) :warning))
     ;; End of file command checks.
     ))

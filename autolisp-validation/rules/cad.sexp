@@ -5968,14 +5968,14 @@
     (:id "ALV-CMD-082-NEG" :kind :negative :status :scenario :fixture "Known supported SAT version at most 7" :expect :no-finding)
     (:id "ALV-CMD-082-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-083" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-083" :revision 2 :category :cmd :volume :cad
    :title "ACIS import assumed to rescale from file units in BricsCAD"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :file-contracts :geometry-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "ACIS import assumed to rescale from file units in BricsCAD" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ACISIN")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ACISIN" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-083-POS" :kind :positive :status :scenario :fixture "Verified BricsCAD contract treats input units as DWG units; file units differ and downstream assumes automatic conversion" :expect :finding)
     (:id "ALV-CMD-083-NEG" :kind :negative :status :scenario :fixture "Explicit conversion with verified scale or matching units" :expect :no-finding)

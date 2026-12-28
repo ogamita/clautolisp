@@ -221,3 +221,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-080 Check DXF repair assumptions in drawing recovery.
 - [x] ALV-CMD-081 Check RECOVERALL against the authorized drawing set.
 - [x] ALV-CMD-082 Check AutoCAD ACIS input format and SAT version.
+- [x] ALV-CMD-083 Check BricsCAD ACIS import unit assumptions.

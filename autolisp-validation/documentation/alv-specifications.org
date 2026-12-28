@@ -584,6 +584,10 @@ ALV-CMD-081 checks RECOVERALL under --advanced for native CAD. Supply :command-f
 
 ALV-CMD-082 checks AutoCAD ACISIN under --advanced. Specify :command-facts (:acis-file "part.sat" :sat-version (7 1)) for SAT 7.1. The major and minor integers apply only to that path. A .sab input selects the unsupported binary format. For a dialog use the verified selected file. No model is read.
 
+** Check BricsCAD ACIS import unit assumptions
+
+ALV-CMD-083 checks BricsCAD ACISIN under --advanced with :command-facts (:acis-file "part.sat" :acis-units "inch" :drawing-units "mm" :acis-scale "automatic"). Supply verified units for SAT or SAB input and the receiving drawing. Use "explicit" when applying an independent conversion. INSUNITS alone does not prove a conversion.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
