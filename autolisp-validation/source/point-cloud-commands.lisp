@@ -506,6 +506,13 @@
                   "Centerline extraction requires a cylindrical segment. Select a verified cylinder and check its fitted axis"
                   :warning))))
     ((and (target-matches-p target :autocad) (equal name "PCEXTRACTCORNER") (= 4 (length args)))
+     (let ((mode (getf facts :pdmode)))
+       (when (and (member mode '(0 1)) (equal "created" (getf facts :corner-result))
+                  (equal "preserve" (getf facts :point-display))
+                  (every #'edge-input-p (rest args))
+                  (not (dependent-corner-planes-p (selected-plane-normals (rest args) facts))))
+         (setf (effect-state-facts state)
+               (list :pdmode 35 :corner-entry-mode mode :pending-corner (first args)))))
      (when (dependent-corner-planes-p (selected-plane-normals (rest args) facts))
        (funcall issue "ALV-CMD-394" (fourth args)
                 "The three plane normals are linearly dependent. Select planes with a unique intersection"

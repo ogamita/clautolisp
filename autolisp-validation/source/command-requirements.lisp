@@ -367,6 +367,8 @@
                     :section-overwrite ("yes" "no")
                     :section-remove-old ("yes" "no")
                     :cloud-style ("normal" "intensity" "classification" "rgb" "elevation" "object" "scan" "xray")
+                    :corner-result ("created" "failed")
+                    :point-display ("preserve" "change")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

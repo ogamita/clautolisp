@@ -513,6 +513,16 @@
                               :unknown)))
                        ;; A built-in LIST creates a value without changing the drawing.
                        ((and (equal op "LIST") (unshadowed-name-p analysis owner op)) :unknown)
+                       ((and (equal op "GETVAR") (equal key "PDMODE") (= 1 (length args)))
+                        (let ((mode (getf (effect-state-facts s) :pdmode)))
+                          (if mode (list :range mode mode) :unknown)))
+                       ((and (equal op "SETVAR") (equal key "PDMODE"))
+                        (let* ((value (second values))
+                               (mode (and (= 2 (length args)) (consp value) (eq :range (first value))
+                                          (typep (second value) '(integer 0 100))
+                                          (= (second value) (third value)) (second value))))
+                          (setf (effect-state-facts s) (list* :pdmode mode (effect-state-facts s)))
+                          value))
                        ((equal op "GETVAR")
                         (if (and key (not (effect-state-changed s))) (list :saved key) :unknown))
                        ((equal op "SETVAR")
@@ -626,6 +636,12 @@
         (hidden-dimension-use (effect-state-facts s) #'issue)
         (check-reset-axes (effect-state-facts s) #'issue)
         (check-removed-locations (effect-state-facts s) #'issue)
+        (let* ((facts (effect-state-facts s)) (corner (getf facts :pending-corner))
+               (mode (getf facts :pdmode)))
+          (when (and corner mode (/= mode (getf facts :corner-entry-mode)))
+            (issue "ALV-CMD-395" corner
+                   "PCEXTRACTCORNER changes PDMODE to 35. Save the original display mode and restore it on every exit"
+                   :warning)))
         (let ((navigation (getf (effect-state-facts s) :pending-viewback)))
           (when navigation
             (issue "ALV-CMD-249" navigation

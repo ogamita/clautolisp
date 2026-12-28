@@ -12416,14 +12416,14 @@
     (:id "ALV-CMD-394-NEG" :kind :negative :status :scenario :fixture "Select three verified independently intersecting planes" :expect :no-finding)
     (:id "ALV-CMD-394-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-395" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-395" :revision 2 :category :cmd :volume :cad
    :title "Corner extraction unexpectedly changes point display mode"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :sysvar-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Corner extraction unexpectedly changes point display mode" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: PCEXTRACTCORNER" "AutoLISP Spec 0.14.87 / System Variable Entry: PDMODE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PCEXTRACTCORNER" "AutoLISP Spec 0.14.87 / System Variable Entry: PDMODE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-395-POS" :kind :positive :status :scenario :fixture "Verified PDMODE initially 0 or 1 and command sets 35 contrary to required restored state" :expect :finding)
     (:id "ALV-CMD-395-NEG" :kind :negative :status :scenario :fixture "Preserve entry PDMODE and restore on relevant paths" :expect :no-finding)
