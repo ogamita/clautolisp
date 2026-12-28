@@ -309,3 +309,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-168 Check opposing face normals in variable BIM compositions.
 - [x] ALV-CMD-169 Check BIM Python script provenance in security and assurance profiles.
 - [x] ALV-CMD-170 Check dimensional effects of automatic constraints on BricsCAD.
+- [x] ALV-CMD-171 Check dimension conversion for filtered nonassociative inputs.

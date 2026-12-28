@@ -7788,14 +7788,14 @@
     (:id "ALV-CMD-170-NEG" :kind :negative :status :scenario :fixture "Select required geometric constraints explicitly or verify resulting set" :expect :no-finding)
     (:id "ALV-CMD-170-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-171" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-171" :revision 2 :category :cmd :volume :cad
    :title "Nonassociative selected dimension assumed converted to dynamic constraint"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Nonassociative selected dimension assumed converted to dynamic constraint" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: DCCONVERT" "AutoLISP Spec 0.14.87 / Command Entry: DIMCONSTRAINT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DCCONVERT" "AutoLISP Spec 0.14.87 / Command Entry: DIMCONSTRAINT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-171-POS" :kind :positive :status :scenario :fixture "Known nonassociative dimension filtered out in conversion branch; consumer expects constraint for every selection" :expect :finding)
     (:id "ALV-CMD-171-NEG" :kind :negative :status :scenario :fixture "Preselect associative dimensions or explicitly create missing constraints" :expect :no-finding)

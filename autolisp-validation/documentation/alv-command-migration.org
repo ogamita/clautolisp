@@ -885,6 +885,10 @@ ALV-CMD-169 checks BricsCAD V25 BIMPYTHON with --profile security or --profile a
 
 ALV-CMD-170 checks BricsCAD AUTOCONSTRAIN under --advanced. List entities known to acquire dimensions at the configured tolerances in :auto-dimensioned ("edge"). Set :constraint-kind "geometric" for a geometric-only requirement. Selection alone cannot establish dimensional effects.
 
+** Check dimension conversion for filtered nonassociative inputs
+
+ALV-CMD-171 checks native DCCONVERT and the equivalent DIMCONSTRAINT Convert branch on AutoCAD 2022 and BricsCAD V25 under --advanced. With :conversion-use "every" ALV reports selected bindings in :nonassociative-dimensions ("dim"). Use "filtered" when the consumer handles skipped dimensions.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
