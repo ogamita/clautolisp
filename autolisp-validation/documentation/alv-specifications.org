@@ -2372,6 +2372,10 @@ ALV-CMD-528 checks BricsCAD V25 FROM and MTP under --advanced. Specify :modifier
 
 ALV-CMD-529 checks AutoCAD and BricsCAD UNITS and -UNITS under --advanced. Specify :unit-change "display" for a completed format or precision change or "cancelled" otherwise. Provide :required-coordinate-scale as a positive integer ratio (numerator denominator) still required for existing geometry. Use (1 1) when no conversion remains. Unresolved prompt branches are excluded.
 
+** Check QQUIT document scope and unsaved drawing prompts
+
+ALV-CMD-530 checks BricsCAD V25 QQUIT under --advanced. Compare :open-drawings with the complete :closable-drawings list on :close-result "success". In :interaction "batch", compare open :modified-drawings with :handled-save-prompts, the complete list of drawings with verified save or discard handling. Use an empty list for no handlers. Omitted lists remain unknown.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

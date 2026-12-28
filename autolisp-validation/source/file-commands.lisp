@@ -597,5 +597,18 @@
                 (funcall issue "ALV-CMD-518" token
                          "This extraction template targets a different CAD product. Use DXD for BricsCAD or BLK, DXE or DXEX for AutoCAD"
                          :warning))))))
+    ((and (eq target :bricscad-v25) (equal name "QQUIT"))
+     (let ((open (getf facts :open-drawings))
+           (allowed (getf facts :closable-drawings :unknown))
+           (handled (getf facts :handled-save-prompts :unknown)))
+       (cond ((and (equal "success" (getf facts :close-result)) (listp allowed)
+                   (set-difference open allowed :test #'equal))
+              (funcall issue "ALV-CMD-530" (first args)
+                       "QQUIT closes drawings outside the authorized set. Close only approved drawings" :warning))
+             ((and (equal "batch" (getf facts :interaction)) (listp handled)
+                   (set-difference (intersection open (getf facts :modified-drawings) :test #'equal)
+                                   handled :test #'equal))
+              (funcall issue "ALV-CMD-530" (first args)
+                       "QQUIT prompts for unsaved drawings. Handle each save decision before unattended exit" :warning)))))
     ;; End of file command checks.
     ))
