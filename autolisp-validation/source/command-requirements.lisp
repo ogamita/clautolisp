@@ -192,6 +192,8 @@
                     :inversion-mode ("entire" "manual")
                     :quickbuilding-result ("success" "cancelled")
                     :building-query ("generated" "original")
+                    :axis-result ("success" "cancelled")
+                    :axis-restoration ("original" "different" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

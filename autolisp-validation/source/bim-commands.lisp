@@ -95,7 +95,34 @@
                (< (length (remove-duplicates picks :key #'name-of :test #'string-equal)) minimum))
       (first picks))))
 
+(defun track-bim-axes (name inputs facts state)
+  (let ((pending (getf facts :reset-axes))
+        (selection (bim-selection inputs)))
+    (cond ((and (equal name "BIMRECALCULATEAXIS") (equal "success" (getf facts :axis-result)))
+           (dolist (item selection)
+             (when (and (selected-entity-p item facts :eccentric-axes)
+                        (selected-entity-p item facts :axis-required))
+               (pushnew item pending :key #'name-of :test #'equal))))
+          ((and pending (equal name "BIMADDECCENTRICITY"))
+           (let ((outcome (getf facts :axis-restoration)))
+             (when (or (null outcome) (equal outcome "original"))
+               (dolist (item selection)
+                 (when (selected-entity-p item facts :axis-required)
+                   (setf pending (remove (name-of item) pending :key #'name-of :test #'equal)))))))
+          (t (return-from track-bim-axes)))
+    (when pending
+      (setf (effect-state-facts state)
+            (list :reset-axes pending :axis-required (getf facts :axis-required)
+                  :axis-restoration (getf facts :axis-restoration)
+                  :axis-result (getf facts :axis-result) :eccentric-axes (getf facts :eccentric-axes))))))
+
+(defun check-reset-axes (facts issue)
+  (dolist (item (getf facts :reset-axes))
+    (funcall issue "ALV-CMD-156" item
+             "BIMRECALCULATEAXIS centers this axis. Restore the required eccentricity before use" :warning)))
+
 (defun check-bim-command (analysis name args facts state issue)
+  (track-bim-axes name (rest args) facts state)
   (when (member name '("BIMPROPAGATE" "BIMPROPAGATEPATTERN" "BIMPROPAGATECORNER"
                        "BIMPROPAGATEEDGES" "BIMPROPAGATELINEAR" "BIMPROPAGATEPLANAR") :test #'equal)
     (let ((outside (bim-outside-scope facts :accepted-copies :copy-locations)))

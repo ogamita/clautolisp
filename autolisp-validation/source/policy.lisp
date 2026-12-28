@@ -211,6 +211,8 @@
     (:inversion-inputs ("a" "b"))
     (:inversion-scope ("a"))
     (:planar-references ("wall" "slab"))
+    (:eccentric-axes ("beam"))
+    (:axis-required ("beam"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

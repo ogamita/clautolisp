@@ -294,3 +294,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-153 Check planar detail connections for a second reference.
 - [x] ALV-CMD-154 Check accepted BIM propagation targets against copy permissions.
 - [x] ALV-CMD-155 Track BIM building queries on the original drawing.
+- [x] ALV-CMD-156 Track BIM axis eccentricity lost during recalculation.
