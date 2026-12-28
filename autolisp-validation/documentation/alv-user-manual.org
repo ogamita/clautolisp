@@ -642,6 +642,10 @@ ALV-CMD-089 checks BricsCAD V25 under --advanced with :command-facts (:save-clos
 
 ALV-CMD-090 checks native CUTCLIP followed by ENTGET under --advanced with :command-facts (:cut-entities ("edge") :cut-use "live"). Declare individually selected entities confirmed erased. Aliases retain the original identity after rebinding. Use "test-erasure" when checking removal.
 
+** Check PASTEORIG clipboard type and source drawing
+
+ALV-CMD-091 checks native PASTEORIG under --advanced with :command-facts (:clipboard "current"). Plain text, an empty clipboard or CAD objects from the active drawing cannot be pasted at original coordinates. Use "other" for objects from another drawing. A completed COPYCLIP, COPYBASE or CUTCLIP with :clipboard-write "successful" establishes current provenance.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

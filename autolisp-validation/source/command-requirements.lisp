@@ -122,6 +122,8 @@
                     :save-closeall ("available" "absent")
                     :close-result ("success" "cancelled")
                     :cut-use ("live" "test-erasure")
+                    :clipboard ("current" "other" "text" "empty")
+                    :clipboard-write ("successful" "failed")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
