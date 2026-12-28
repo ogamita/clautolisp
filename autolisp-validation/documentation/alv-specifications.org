@@ -1336,6 +1336,10 @@ ALV-CMD-269 checks AutoCAD SAVETOWEBMOBILE under --advanced. Specify :web-save "
 
 ALV-CMD-270 checks AutoCAD SAVETOWEBMOBILE with --profile security or assurance. Set :web-save "copied" and supply the actual :web-references manifest of packaged images and xrefs. List all paths authorized for this destination in :authorized-artifacts using matching canonical names. An empty allowlist permits no disclosure. Omit unknown inventories.
 
+** Check edits targeting read-only references in web copies
+
+ALV-CMD-271 checks AutoCAD SAVETOWEBMOBILE under --advanced. With :web-save "copied", list images and xrefs packaged read-only in :web-references and paths targeted for revision in the online copy in :web-revisions. Use identical canonical paths. Edits to the original local files are outside this check.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

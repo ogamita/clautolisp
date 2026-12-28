@@ -371,6 +371,12 @@
                (funcall issue "ALV-CMD-270" (first args)
                         (format nil "Online copy includes unauthorized references ~{~A~^, ~}. Exclude them before sharing" extra)
                         :warning))))))
+     (let ((blocked (intersection (getf facts :web-references) (getf facts :web-revisions)
+                                  :test #'equal)))
+       (when blocked
+         (funcall issue "ALV-CMD-271" (first args)
+                  (format nil "Packaged references ~{~A~^, ~} are read-only. Revise the authorized editable sources" blocked)
+                  :warning)))
      (when (and (equal "local" (getf facts :web-save-use))
                 (member (getf facts :active-drawing) (getf facts :modified-drawings) :test #'equal))
        (funcall issue "ALV-CMD-269" (first args)
