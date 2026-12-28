@@ -383,6 +383,7 @@
                     :radius-reference ("side" "vertex")
                     :primitive-use ("acis" "mesh")
                     :primitive-frame ("world" "current" "transformed")
+                    :primitive-top ("face" "apex")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

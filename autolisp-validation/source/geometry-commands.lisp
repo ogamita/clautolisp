@@ -177,6 +177,47 @@
                                                '(("AXIS ENDPOINT" "_A" "_AXIS" "_AXISENDPOINT" "_AXIS ENDPOINT"))))
                            (rest args))))))))
 
+(defun frustum-base-end (analysis name args values)
+  (labels ((points (i count)
+             (loop for j from i below (+ i count) always (command-point-input-p analysis (nth j args))))
+           (distance-p (i)
+             (or (plusp (or (command-number (nth i values)) 0)) (points i 1))))
+    (if (equal name "PYRAMID")
+        (let ((i (polygon-center-index analysis name args values)))
+          (when i
+            (cond ((reference-choice analysis name (nth i args) '(("EDGE" "_E" "_EDGE")))
+                   (and (points (1+ i) 2) (+ i 3)))
+                  ((points i 1)
+                   (incf i)
+                   (loop while (polygon-radius-mode analysis name (nth i args)) do (incf i))
+                   (and (distance-p i) (1+ i))))))
+        (cond ((points 1 1)
+               (let ((i (if (construction-diameter-p analysis name (third args)) 3 2)))
+                 (and (distance-p i) (1+ i))))
+              ((reference-choice analysis name (second args) '(("2P" "_2P" "_2POINT")))
+               (and (points 2 2) 4))
+              ((reference-choice analysis name (second args) '(("3P" "_3P" "_3POINT")))
+               (and (points 2 3) 5))
+              ((reference-choice analysis name (second args) '(("ELLIPTICAL" "_E" "_ELLIPTICAL")))
+               (and (points 2 2) (distance-p 4) 5))))))
+
+(defun missing-frustum-top (analysis name args values)
+  (let ((i (frustum-base-end analysis name args values)) (radius 0) (token nil))
+    (when i
+      (loop while (reference-choice analysis name (nth i args)
+                                    '(("TOP RADIUS" "_T" "_TOP" "_TOPRADIUS" "_TOP RADIUS")))
+            do (setf token (nth (1+ i) args) radius (command-number (nth (1+ i) values)))
+               (incf i 2))
+      (when (and (eql radius 0)
+                 (or (not (zerop (or (command-number (nth i values)) 0)))
+                     (and (reference-choice analysis name (nth i args)
+                                            '(("AXIS ENDPOINT" "_A" "_AXIS" "_AXISENDPOINT" "_AXIS ENDPOINT")))
+                          (command-point-input-p analysis (nth (1+ i) args)))
+                     (and (reference-choice analysis name (nth i args) '(("2POINT" "_2P" "_2POINT")))
+                          (command-point-input-p analysis (nth (1+ i) args))
+                          (command-point-input-p analysis (nth (+ i 2) args)))))
+        (or token (nth i args))))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -189,6 +230,13 @@
     (funcall issue "ALV-CMD-420" (first args)
              "The active workplane changes the required world alignment. Set UCS World or transform the primitive"
              :warning))
+  (when (and (member name '("CONE" "PYRAMID") :test #'equal)
+             (equal "face" (getf facts :primitive-top)))
+    (let ((token (missing-frustum-top analysis name args values)))
+      (when token
+        (funcall issue "ALV-CMD-421" token
+                 "A zero or omitted top radius creates an apex. Specify a positive Top radius before the height for a frustum"
+                 :warning))))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond

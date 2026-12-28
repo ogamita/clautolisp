@@ -559,3 +559,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-418 Check polygon and pyramid radius interpretation against design dimensions.
 - [x] ALV-CMD-419 Check BricsCAD Lite mesh fallbacks before solid consumption.
 - [x] ALV-CMD-420 Check primitive alignment against the active workplane.
+- [x] ALV-CMD-421 Check cone and pyramid top radii for required frusta.

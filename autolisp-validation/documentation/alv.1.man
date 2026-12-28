@@ -955,6 +955,8 @@ ALV-CMD-418 checks AutoCAD and BricsCAD POLYGON and PYRAMID under --advanced. Sp
 ALV-CMD-419 checks BricsCAD BOX, CYLINDER and TORUS under --advanced. Combine :edition "lite" with :primitive-use "acis" when a downstream operation requires an ACIS solid or "mesh" when mesh output is supported. The documented AI_BOX, AI_CYLINDER and AI_TORUS fallbacks do not provide ACIS solids.
 .PP
 ALV-CMD-420 checks AutoCAD and BricsCAD BOX, CYLINDER and WEDGE under --advanced. Specify :primitive-frame "world", "current" or "transformed". For world alignment use :ucs-axes "rotated" or "world" for rectangular bases and :ucs-normal "tilted" or "parallel" for base planes. In-plane rotation alone leaves a circular cylinder unchanged. Explicit cylinder axis endpoints require separate direction evidence.
+.PP
+ALV-CMD-421 checks AutoCAD and BricsCAD CONE and PYRAMID under --advanced. Set :primitive-top "face" for a required planar top or "apex" for a point. ALV checks the final Top radius before a known height, Axis endpoint or 2Point height. An unresolved top radius or incomplete prompt sequence is inconclusive.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -1885,6 +1885,10 @@ ALV-CMD-419 checks BricsCAD BOX, CYLINDER and TORUS under --advanced. Combine :e
 
 ALV-CMD-420 checks AutoCAD and BricsCAD BOX, CYLINDER and WEDGE under --advanced. Specify :primitive-frame "world", "current" or "transformed". For world alignment use :ucs-axes "rotated" or "world" for rectangular bases and :ucs-normal "tilted" or "parallel" for base planes. In-plane rotation alone leaves a circular cylinder unchanged. Explicit cylinder axis endpoints require separate direction evidence.
 
+** Check cone and pyramid top radii for required frusta
+
+ALV-CMD-421 checks AutoCAD and BricsCAD CONE and PYRAMID under --advanced. Set :primitive-top "face" for a required planar top or "apex" for a point. ALV checks the final Top radius before a known height, Axis endpoint or 2Point height. An unresolved top radius or incomplete prompt sequence is inconclusive.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
