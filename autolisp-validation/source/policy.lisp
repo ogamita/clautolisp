@@ -216,6 +216,8 @@
     (:failed-openings ("win"))
     (:feature-groups ("PartA"))
     (:required-dxf-parts ("plate"))
+    (:dwgprefix "C:/drawings/")
+    (:render-read-folder "C:/work")
     (:artifact-root "C:/artifacts")
     (:assembly-write-root "C:/exports")
     (:assembly-report (("plate" "unprocessed")))

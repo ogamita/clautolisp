@@ -559,6 +559,8 @@ ALV-CMD-220 checks BricsCAD -PAN under --advanced. Set :perspective 1 for a pers
 ALV-CMD-221 checks AutoCAD -PAN under --advanced. Recognize BricsCAD direction and Page keywords at the first prompt, including localized labels from the BricsCAD V25 option table. AutoCAD expects point displacement. An unknown first input stays unresolved.
 .PP
 ALV-CMD-222 checks Native -RENDER and BricsCAD V25 RENDER under --advanced. Set :render-use "file" if a disk image is required. Check explicit Viewport or Render Window and No at the save prompt. For dialog or omitted settings supply verified :render-destination "viewport", "window" or "file" and :render-save "yes" or "no". Unknown prompt answers remain unresolved.
+.PP
+ALV-CMD-223 checks BricsCAD -RENDER under --advanced. Set :dwgprefix "C:/drawings/" and :render-read-folder "C:/work" to compare the actual drawing directory with the one used by the consumer. Check explicit BMP saves and File destinations with a BMP filename. Only absolute Windows drive or UNC paths are compared, ignoring case and resolving dot segments.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -73,7 +73,20 @@
               "AutoCAD -PAN expects point displacement. Replace the BricsCAD direction with the intended displacement"
               :warning))
     ((or (equal name "-RENDER") (and (eq target :bricscad-v25) (equal name "RENDER")))
-     (multiple-value-bind (destination save) (render-output analysis name args facts)
+     (multiple-value-bind (destination save output) (render-output analysis name args facts)
+       (when (and (target-matches-p target :bricscad) (equal name "-RENDER"))
+         (let* ((drawing (export-components (getf facts :dwgprefix)))
+                (expected (export-components (getf facts :render-read-folder)))
+                (file (cond ((equal destination "file") (fourth args))
+                            ((and (equalp save "yes")
+                                  (member (string-literal (first output)) '("BMP" "_BMP") :test #'equalp))
+                             (second output))))
+                (path (string-literal file)))
+           (when (and drawing expected (not (equalp drawing expected)) path
+                      (> (length path) 4) (string-equal path ".bmp" :start1 (- (length path) 4)))
+             (funcall issue "ALV-CMD-223" file
+                      "BricsCAD saves the rendered BMP in DWGPREFIX. Resolve the file in the drawing directory"
+                      :warning))))
        (when (and (equal "file" (getf facts :render-use))
                   (member destination '("window" "viewport") :test #'equal)
                   (equalp "no" save))

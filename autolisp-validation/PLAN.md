@@ -361,3 +361,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-220 Check perspective mode before BricsCAD command line panning.
 - [x] ALV-CMD-221 Check BricsCAD pan directions in AutoCAD calls.
 - [x] ALV-CMD-222 Check render destinations against expected image files.
+- [x] ALV-CMD-223 Check the drawing folder for BricsCAD BMP renders.
