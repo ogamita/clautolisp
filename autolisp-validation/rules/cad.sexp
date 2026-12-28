@@ -15538,14 +15538,14 @@
     (:id "ALV-CMD-536-NEG" :kind :negative :status :scenario :fixture "Select appropriate native export and validate completeness and representation" :expect :no-finding)
     (:id "ALV-CMD-536-UNKNOWN" :kind :unknown :status :scenario :fixture "Format, visible region or selection scope unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-537" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-537" :revision 2 :category :cmd :volume :cad
    :title "External resource browser or manager mistaken for actual import or attachment"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :file-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "External resource browser or manager mistaken for actual import or attachment" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ADCNAVIGATE" "AutoLISP Spec 0.14.87 / Command Entry: APPSTORE" "AutoLISP Spec 0.14.87 / Command Entry: DOWNLOADMANAGER" "AutoLISP Spec 0.14.87 / Command Entry: FILES" "AutoLISP Spec 0.14.87 / Command Entry: SUPPORTFOLDER" "AutoLISP Spec 0.14.87 / Command Entry: TEMPLATEFOLDER" "AutoLISP Spec 0.14.87 / Command Entry: EXPLORER" "AutoLISP Spec 0.14.87 / Command Entry: EXPFOLDERS" "AutoLISP Spec 0.14.87 / Command Entry: EXPIMAGES" "AutoLISP Spec 0.14.87 / Command Entry: EXPPDFS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ADCNAVIGATE" "AutoLISP Spec 0.14.87 / Command Entry: APPSTORE" "AutoLISP Spec 0.14.87 / Command Entry: DOWNLOADMANAGER" "AutoLISP Spec 0.14.87 / Command Entry: FILES" "AutoLISP Spec 0.14.87 / Command Entry: SUPPORTFOLDER" "AutoLISP Spec 0.14.87 / Command Entry: TEMPLATEFOLDER" "AutoLISP Spec 0.14.87 / Command Entry: EXPLORER" "AutoLISP Spec 0.14.87 / Command Entry: EXPFOLDERS" "AutoLISP Spec 0.14.87 / Command Entry: EXPIMAGES" "AutoLISP Spec 0.14.87 / Command Entry: EXPPDFS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-537-POS" :kind :positive :status :scenario :fixture "Verified navigation does not itself attach or import required artifact" :expect :finding)
     (:id "ALV-CMD-537-NEG" :kind :negative :status :scenario :fixture "Resolve selected resource and import through verified operation" :expect :no-finding)

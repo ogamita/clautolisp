@@ -29,6 +29,9 @@
     (:export :autocad "JPGOUT" "TIFOUT")
     (:export :bricscad-v25 "PNGOUT" "SCREENSHOT" "TIFFOUT" "VMLOUT" "MSLIDE")
     (:export :native "WMFOUT")
+    (:resource :autocad "ADCNAVIGATE" "APPSTORE" "DOWNLOADMANAGER")
+    (:resource :bricscad-v25 "FILES" "SUPPORTFOLDER" "TEMPLATEFOLDER" "EXPLORER" "EXPFOLDERS"
+      "EXPIMAGES" "EXPPDFS")
     ))
 
 (defun command-effect-p (target name group)
@@ -89,6 +92,13 @@
               (format nil "~A exports a representation of ~A. Save a native drawing and verify its completeness and editability"
                       name (if (equal "visible" (getf facts :export-scope))
                                "the visible view" "selected objects"))
+              :warning))
+    ((and (equal "browse" (getf facts :resource-action))
+          (member (getf facts :resource-use) '("import" "attach") :test #'equal)
+          (command-effect-p target name :resource))
+     (funcall issue "ALV-CMD-537" (first args)
+              (format nil "~A only opens a resource browser here. Resolve the file, ~A it explicitly and verify the result"
+                      name (getf facts :resource-use))
               :warning))
     ;; End of command effect checks.
     ))

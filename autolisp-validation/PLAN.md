@@ -675,3 +675,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-534 Check inquiry commands against typed results and model edits.
 - [x] ALV-CMD-535 Check entity snap commands used as geometry constructors.
 - [x] ALV-CMD-536 Check representation exports against editable model requirements.
+- [x] ALV-CMD-537 Distinguish browsing resources from importing or attaching them.

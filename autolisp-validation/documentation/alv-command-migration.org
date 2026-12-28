@@ -2349,6 +2349,10 @@ ALV-CMD-535 checks BricsCAD V25 2D and 3D snap commands under --advanced. Specif
 
 ALV-CMD-536 checks Under --advanced set :export-use "model" when the consumer requires a complete independent editable CAD drawing, or "representation" for a preview. Set :export-scope "visible" or "selected" only for verified view or selection output. Raster, slide, metafile and VML representations do not preserve a native model. Unknown scope or intent is inconclusive.
 
+** Distinguish browsing resources from importing or attaching them
+
+ALV-CMD-537 checks Under --advanced set :resource-use to "import", "attach" or "browse" for the expected operation. Set :resource-action to "browse" only when navigation alone is verified, or "transfer" after an actual import or attachment. Opening a manager does not establish a transfer. Without evidence of the action or intent the check is inconclusive.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

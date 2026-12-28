@@ -464,6 +464,8 @@
                     :snap-result ("geometry" "snap")
                     :export-use ("model" "representation")
                     :export-scope ("visible" "selected")
+                    :resource-use ("import" "attach" "browse")
+                    :resource-action ("browse" "transfer")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
