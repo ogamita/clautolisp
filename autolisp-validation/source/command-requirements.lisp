@@ -84,7 +84,7 @@
                     :union-use ("single-solid" "separate-results")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
-                    :edition ("full" "lt")
+                    :edition ("full" "lt" "lite")
                     :save-intent ("switch" "copy")
                     :terminal ("required" "open")
                     :selection-scope ("subset" "drawing")

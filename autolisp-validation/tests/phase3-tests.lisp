@@ -832,4 +832,18 @@
       (assert (not (hit "a r" (cddr facts))))
       (assert (not (hit "a r" (list* :union-use "separate-results" (cddr facts)))))
       (assert (not (hit "a r" (list* :region-entities '("a" "r") facts))))))
+  (let ((facts '(:edition "lite" :solid-entities ("body") :region-entities ("a" "b"))))
+    (flet ((hit (input &optional (policy facts) (target "bricscad-v26"))
+             (portable-hit "ALV-CMD-059" (format nil "(command ~A)" input) policy target)))
+      (dolist (input '("\"_.UNION\" a body \"\"" "\"_.INTERSECT\" body a \"\""
+                       "\"_.SUBTRACT\" a \"\" body \"\"" "\"_.SUBTRACT\" body \"\" a \"\""))
+        (assert (eq :error (finding-severity (hit input))))
+        (assert (not (hit input (cddr facts))))
+        (assert (not (hit input (list* :edition "full" (cddr facts)))))
+        (assert (not (hit input facts "autocad-2022"))))
+      (assert (not (hit "\"_.UNION\" a b \"\"")))
+      (assert (not (hit "\"_.SUBTRACT\" a \"\" other \"\"")))
+      (assert (not (portable-hit "ALV-CMD-059" "(setq body a)(command \"_.UNION\" body b \"\")"
+                                 facts "bricscad-v25"))))
+    (assert (parse-policy "(alv-policy :schema 1 :command-facts (:edition \"lite\" :solid-entities (\"body\")))")))
   :done)

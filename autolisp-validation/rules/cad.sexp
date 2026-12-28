@@ -5591,14 +5591,14 @@
     (:id "ALV-CMD-058-NEG" :kind :negative :status :scenario :fixture "Perform verified union per homogeneous type and handle results separately" :expect :no-finding)
     (:id "ALV-CMD-058-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-059" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-059" :revision 2 :category :cmd :volume :cad
    :title "BricsCAD Lite Boolean operation supplied 3D solid"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :availability :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :error :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
    :parameters ()
    :message "BricsCAD Lite Boolean operation supplied 3D solid" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: UNION" "AutoLISP Spec 0.14.87 / Command Entry: SUBTRACT" "AutoLISP Spec 0.14.87 / Command Entry: INTERSECT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: UNION" "AutoLISP Spec 0.14.87 / Command Entry: SUBTRACT" "AutoLISP Spec 0.14.87 / Command Entry: INTERSECT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-059-POS" :kind :positive :status :scenario :fixture "Verified Lite target restricts selected Boolean operation to regions; source supplies 3DSOLID" :expect :finding)
     (:id "ALV-CMD-059-NEG" :kind :negative :status :scenario :fixture "Use verified supported edition or 2D region operation" :expect :no-finding)

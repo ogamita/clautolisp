@@ -317,10 +317,34 @@
            (funcall issue "ALV-CMD-016" (third args)
                     "Cannot freeze the current layer. Make another layer current first" :warning)))))))
 
+(defun boolean-inputs (name inputs)
+  (if (equal name "SUBTRACT")
+      (let ((end (position "" inputs :key #'string-literal :test #'equal)))
+        (when end
+          (let ((base (named-selection (subseq inputs 0 (1+ end))))
+                (cut (named-selection (nthcdr (1+ end) inputs))))
+            (when (and base cut) (append base cut)))))
+      (named-selection inputs)))
+
+(defun stable-solid-input-p (analysis item facts)
+  (let ((occ (gethash item (analysis-indexed-objects analysis))))
+    (and occ (not (occurrence-binding occ))
+         (not (gethash (name-of item) (analysis-possible-writes analysis)))
+         (selected-entity-p item facts :solid-entities)
+         (not (selected-entity-p item facts :region-entities)))))
+
 (defun check-portable-drawing-command (analysis target args facts)
   (let ((name (protocol-command analysis (first args))))
     (flet ((warn-at (id arg message)
              (add-finding analysis id message :severity :warning :span (object-span arg))))
+      (when (and (target-matches-p target :bricscad) (equal "lite" (getf facts :edition))
+                 (member name '("UNION" "SUBTRACT" "INTERSECT") :test #'equal))
+        (let ((solid (find-if (lambda (item) (stable-solid-input-p analysis item facts))
+                              (boolean-inputs name (rest args)))))
+          (when solid
+            (add-finding analysis "ALV-CMD-059"
+                         (format nil "BricsCAD Lite restricts ~A to regions. A 3D solid was selected" name)
+                         :severity :error :span (object-span solid)))))
       (check-command-requirements
        :portability target name args facts
        (lambda (id arg message severity)
