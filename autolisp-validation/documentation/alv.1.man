@@ -979,6 +979,8 @@ ALV-CMD-430 checks AutoCAD MESH under --advanced. Specify :mesh-result "created"
 ALV-CMD-431 checks AutoCAD MESHCAP under --advanced. Provide :mesh-edges rows (binding vertex-ID vertex-ID) with globally unique vertex identifiers. With explicit No to automatic chaining, ALV checks that the selected edges form one connected cycle. Omit unknown edges. Chaining may complete a partial selection and is excluded.
 .PP
 ALV-CMD-432 checks AutoCAD MESHCOLLAPSE under --advanced. Provide :mesh-collapse-effects rows (binding affected-ID ...) for each edge or face, listing displaced or removed vertices and changed adjacent faces. Use unique IDs such as v1 and f1. List IDs that must remain unchanged in :protected-mesh-features. ALV intersects only the selected binding with this set.
+.PP
+ALV-CMD-433 checks AutoCAD MESHCREASE under --advanced. Specify :mesh-smoothness rows (binding level) for the parent mesh of each selected subobject and :stored-creases for confirmed resulting creases. Use :crease-inspection "visual" for appearance alone or "property" for direct inspection. Positive values and Always can be invisible at level zero.
 .SH EXIT STATUS
 .TP
 .B 0

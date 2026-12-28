@@ -388,6 +388,7 @@
                     :construction-result ("created" "absent")
                     :polyface-indexing ("signed" "absolute")
                     :mesh-result ("created" "converted" "absent")
+                    :crease-inspection ("visual" "property")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

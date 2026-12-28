@@ -26,8 +26,23 @@
          (every (lambda (id) (= 2 (count id vertices :test #'equal))) vertices)
          (mesh-connected-p edges (lambda (a b) (intersection (rest a) (rest b) :test #'equal))))))
 
+(defun check-mesh-crease (analysis args values facts issue)
+  (multiple-value-bind (picks tail) (mesh-selection (rest args))
+    (when (and picks tail)
+      (let* ((value (nth (- (length values) (length tail)) values))
+             (level (or (command-number value)
+                        (and (stringp value) (<= (length value) 128) (unsigned-decimal-value value)))))
+        (when (and (equal "visual" (getf facts :crease-inspection))
+                   (or (and level (plusp level))
+                       (reference-choice analysis "MESHCREASE" (first tail) '(("ALWAYS" "_A" "_ALWAYS")))))
+          (dolist (pick picks)
+            (when (and (selected-entity-p pick facts :stored-creases)
+                       (eql 0 (second (mesh-row pick facts :mesh-smoothness))))
+              (funcall issue "ALV-CMD-433" pick
+                       "This stored crease is invisible at smoothing level zero. Inspect its property or a smoothed representation"
+                       :warning))))))))
+
 (defun check-mesh-command (analysis name args values facts issue)
-  (declare (ignore values))
   (cond
     ((equal name "MESHCAP")
      (let ((mode (reference-choice analysis name (second args)
@@ -48,5 +63,7 @@
          (funcall issue "ALV-CMD-432" (second args)
                   (format nil "Collapse changes protected mesh features ~{~A~^, ~}. Select another edge or face" protected)
                   :warning))))
+    ((equal name "MESHCREASE")
+     (check-mesh-crease analysis args values facts issue))
     ;; End of mesh checks.
     ))

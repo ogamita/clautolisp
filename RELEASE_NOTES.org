@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check visual crease inspection on unsmoothed meshes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check mesh collapse effects against protected vertices and faces. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check that mesh cap edges form a single closed boundary. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

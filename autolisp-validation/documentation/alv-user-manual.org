@@ -2013,6 +2013,10 @@ ALV-CMD-431 checks AutoCAD MESHCAP under --advanced. Provide :mesh-edges rows (b
 
 ALV-CMD-432 checks AutoCAD MESHCOLLAPSE under --advanced. Provide :mesh-collapse-effects rows (binding affected-ID ...) for each edge or face, listing displaced or removed vertices and changed adjacent faces. Use unique IDs such as v1 and f1. List IDs that must remain unchanged in :protected-mesh-features. ALV intersects only the selected binding with this set.
 
+** Check visual crease inspection on unsmoothed meshes
+
+ALV-CMD-433 checks AutoCAD MESHCREASE under --advanced. Specify :mesh-smoothness rows (binding level) for the parent mesh of each selected subobject and :stored-creases for confirmed resulting creases. Use :crease-inspection "visual" for appearance alone or "property" for direct inspection. Positive values and Always can be invisible at level zero.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

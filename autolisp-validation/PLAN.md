@@ -571,3 +571,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-430 Check AutoCAD mesh primitives passed to solid consumers.
 - [x] ALV-CMD-431 Check that mesh cap edges form a single closed boundary.
 - [x] ALV-CMD-432 Check mesh collapse effects against protected vertices and faces.
+- [x] ALV-CMD-433 Check visual crease inspection on unsmoothed meshes.
