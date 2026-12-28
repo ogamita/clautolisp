@@ -162,29 +162,33 @@ WHOLE: (CURVE FROM TO BACKWARDS), of what curve that has a form it is a part, so
                   collect (%v+ (svref points i) (%v* third (svref ways i))) collect (%v- (svref points (1+ i)) (%v* third (svref ways (1+ i)))))
             (list (svref points last)))))
 
+(defun %nodes-along (function places)
+  "The nodes, for %SCURVE-OF-NODES, of the curve whose point and derivative FUNCTION gives, at PLACES and as many between them as it takes."
+  (flet ((node (at) (multiple-value-bind (point way) (funcall function at) (list at point way))))
+    (let ((nodes (list (node (first places)))))
+      (loop for (nil to) on places while to
+            do (labels ((add (low high depth)
+                          ;; a cubic is one already; others are cut until the middles agree
+                          (let* ((middle (/ (+ (first low) (first high)) 2)) (true (node middle))
+                                 (seen (%scurve-values (%scurve-of-nodes (list low high)) (- middle (first low)))))
+                            (cond ((or (zerop depth) (< (%vlen (%v- seen (second true))) 1d-8)) (push high nodes))
+                                  (t (add low true (1- depth)) (add true high (1- depth)))))))
+                 (add (first nodes) (node to) 10)))
+      (nreverse nodes))))
+
 (defun %scurve-of-spline (degree knots controls weights &key closed (carrier (list :curve)))
   "The spline of DEGREE, KNOTS ((PLACE COUNT) ...), CONTROLS and WEIGHTS, lists, as a curve; NIL when it has a corner. At its ends DEGREE
 knots count, one less than in an entity."
   (when (loop for (nil count) in (rest (butlast knots)) thereis (>= count degree)) (return-from %scurve-of-spline nil))
   (let* ((places (mapcar #'first knots)) (last (length places)) (function (or (clautolisp.drawing:acis-spline-function degree knots controls weights) (return-from %scurve-of-spline nil))))
-    (flet ((node (at) (multiple-value-bind (point way) (funcall function at) (list at point way))))
-      (let ((nodes (list (node (first places)))))
-        (loop for (from to) on places while to
-              do (labels ((add (low high depth)
-                            ;; a cubic is one already; others are cut until the middles agree
-                            (let* ((middle (/ (+ (first low) (first high)) 2)) (true (node middle))
-                                   (seen (%scurve-values (%scurve-of-nodes (list low high)) (- middle (first low)))))
-                              (cond ((or (zerop depth) (< (%vlen (%v- seen (second true))) 1d-8)) (push high nodes))
-                                    (t (add low true (1- depth)) (add true high (1- depth)))))))
-                   (add (first nodes) (node to) 10)))
-        (let ((curve (%scurve-of-nodes (nreverse nodes) :closed closed :carrier carrier :conic (and (= 2 degree) (= 2 last))))
-              (knots (loop for (place count) in knots for i from 1 append (make-list (if (< 1 i last) count (1+ degree)) :initial-element place))))
-          (setf (scurve-form curve)
-                (%form-moved (make-spline-form :degree degree :knots (coerce knots 'vector) :rational (and weights (notevery (lambda (weight) (= weight (first weights))) weights))
-                                               :controls (map 'vector (lambda (point weight) (append (%v* weight (%3d point)) (list weight)))
-                                                              controls (or weights (make-list (length controls) :initial-element 1.0d0))))
-                             (first places)))
-          curve)))))
+    (let ((curve (%scurve-of-nodes (%nodes-along function places) :closed closed :carrier carrier :conic (and (= 2 degree) (= 2 last))))
+          (knots (loop for (place count) in knots for i from 1 append (make-list (if (< 1 i last) count (1+ degree)) :initial-element place))))
+      (setf (scurve-form curve)
+            (%form-moved (make-spline-form :degree degree :knots (coerce knots 'vector) :rational (and weights (notevery (lambda (weight) (= weight (first weights))) weights))
+                                           :controls (map 'vector (lambda (point weight) (append (%v* weight (%3d point)) (list weight)))
+                                                          controls (or weights (make-list (length controls) :initial-element 1.0d0))))
+                         (first places)))
+      curve)))
 
 (defun %scurves-of-form (form)
   "The curves of FORM, a SPLINE-FORM of an entity, from one corner to the next; all of them share a carrier. NIL when it has no length."
@@ -225,6 +229,35 @@ knots count, one less than in an entity."
   "Whether the closed CURVE has no corner where it ends."
   (let ((v (%vunit (svref (scurve-ways curve) 0))) (w (%vunit (svref (scurve-ways curve) (%scurve-count curve)))))
     (and (plusp (%dot-product v w)) (< (%vlen (%cross-product v w)) 1d-6))))
+
+(defun %scurve-offset (curve by up)
+  "CURVE, which lies in a plane across UP, moved BY to its left; NIL when it turns more sharply than that somewhere. A closed one with a
+corner is cut where it crosses itself there; NIL when it does not."
+  (let* ((total (%scurve-total curve)) (closed (scurve-closed curve)) (step (* 1d-5 total))
+         (exact (and (scurve-form curve) (multiple-value-call #'clautolisp.drawing:acis-spline-function (%curve-spline curve)))))
+    (flet ((values-at (at) (if exact (funcall exact at) (%scurve-values curve at))))
+      (flet ((moved (at)
+               (multiple-value-bind (point way) (values-at at)
+                 (let* ((low (max 0.0d0 (- at step))) (high (min total (+ at step))) (speed (%vlen way))
+                        (bend (%v* (/ (- high low)) (%v- (nth-value 1 (values-at high)) (nth-value 1 (values-at low)))))
+                        (scale (if (< speed 1d-12) 0.0d0 (- 1 (/ (* by (%dot-product up (%cross-product way bend))) (* speed speed speed))))))
+                   (when (< scale 1d-6) (return-from %scurve-offset nil))
+                   (values (%v+ point (%v* (/ by speed) (%cross-product up way))) (%v* scale way))))))
+        (let ((nodes (%nodes-along #'moved (coerce (scurve-places curve) 'list))))
+          (if (or (not closed) (%smooth-end-p curve))
+              (%scurve-of-nodes nodes :closed closed)
+              (%cut-at-its-corner (%scurve-of-nodes nodes))))))))
+
+(defun %cut-at-its-corner (curve)
+  "The closed curve that CURVE is from where its beginning crosses its end on, or NIL."
+  (let* ((total (%scurve-total curve)) (whole (funcall '%curve-redge curve)) (low nil) (high nil)
+         (first (funcall '%redge-part whole 0.0d0 0.5d0)) (last (funcall '%redge-part whole 0.5d0 1.0d0)))
+    (dolist (point (funcall '%redges-cross first last))
+      (let ((from (* 0.5d0 (funcall '%nearest-part first point))) (to (+ 0.5d0 (* 0.5d0 (funcall '%nearest-part last point)))))
+        ;; not where the halves join, and the crossing nearest to the corner
+        (when (and (< from 0.4999d0) (< 0.5001d0 to) (or (null low) (< from low))) (setf low from high to))))
+    (when low
+      (let ((part (%scurve-part curve (* low total) (* high total)))) (setf (scurve-closed part) t) part))))
 
 (defun %conic-controls (curve)
   "(values CONTROLS WEIGHTS) of the part CURVE of a parabola or hyperbola as a spline of degree 2."

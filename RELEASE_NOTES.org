@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.268 / alfe 2.6.268 /
-read-autolisp 2.6.268). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.269 / alfe 2.6.269 /
+read-autolisp 2.6.269). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1996,6 +1996,13 @@ those of AutoCAD 2022, and those of BricsCAD V25 within its coarser areas; under
 side counts the line where it begins, as there. Not yet done with splines: EXTRUDE with a taper, LOFT, THICKEN, SURFOFFSET,
 SURFPATCH and SURFTRIM, and IMPRINT and CONVTOSURFACE of such solids. *Splines with weights in DWG files* keep their weights;
 before, these were lost, and AutoCAD refused the whole file.
+
+*2.6.269*: *Commands that change solids and surfaces whose sides are splines.* THICKEN, SURFOFFSET, SOLIDEDIT (Offset and Shell),
+IMPRINT, SURFTRIM and CONVTOSURFACE work with them now, as do splines that are imprinted on a solid or that trim a surface, and LOFT
+between equal outlines with splines; before, clautolisp left these as they were, with a message. The numbers are those of AutoCAD
+2022, and those of BricsCAD V25 within its coarser areas. The offset of a spline that would turn more sharply than the distance
+allows is refused. Not yet done with splines: EXTRUDE with a taper, LOFT between different outlines or to a surface, and offsets
+outwards of a corner where a closed spline begins.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

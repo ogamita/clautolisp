@@ -44,7 +44,7 @@ world. ONLY: of this solid alone. AS is that of %PAIR-FINDS-P."
                        (cador-find-entity-by-handle host (clautolisp.autolisp-runtime:autolisp-ename-value token)))
                       ((and (stringp token) (not point)) (safe-find-entity (cador-active-drawing host) token)))))
     (cond (named (when (and (%solid-p named) (or (null only) (eq only named)))
-                   (let ((faces (%solid-faces (entity-handle-data named))))
+                   (let ((faces (%solid-faces (entity-handle-data named) t)))
                      ;; a pair does find a round side
                      (when (and pair (null point) (eq :side as) (second token) (eq :autocad (%current-product)))
                        (let ((sides (%faces-picked host faces (%world-of-pick (second token)))))
@@ -55,7 +55,7 @@ world. ONLY: of this solid alone. AS is that of %PAIR-FINDS-P."
            ;; the solid that has an edge or a side there; one seen there when none has
            (let ((reach (%subentity-reach host)) (way (%view-way host)) (best nil) (least nil))
              (dolist (entity (if only (list only) (remove-if-not #'%solid-p (%selectable-entities host))))
-               (let ((faces (%solid-faces (entity-handle-data entity))))
+               (let ((faces (%solid-faces (entity-handle-data entity) t)))
                  (when faces
                    (let ((distance (min (%distance-of-faces faces point) (%distance-seen faces point way))))
                      (when (and (<= distance reach) (or (null least) (< distance least)))
@@ -684,7 +684,7 @@ again until RETURN. A closed polyline, or a circle, in the plane of the side."
       (case key
         ((nil :exit) (return))
         (:undo (when *solid-edits* (funcall (pop *solid-edits*))))
-        (t (let* ((solid (%next-pick host #'%solid-p)) (faces (%solid-faces (entity-handle-data solid) (member key '(:check :clean :separate)))))
+        (t (let* ((solid (%next-pick host #'%solid-p)) (faces (%solid-faces (entity-handle-data solid) t)))
              (unless faces (%region-notice host "SOLIDEDIT: clautolisp cannot read this solid.") (throw 'no-more-answers t))
              (ecase key
                (:check (%region-notice host "This object is a valid ShapeManager solid."))

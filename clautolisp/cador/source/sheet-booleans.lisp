@@ -252,6 +252,28 @@ of SHEET; NIL when it does not cut it through."
                            group
                            (let ((new (copy-solid-face first))) (setf (sface-loops new) '()) (%faces-on-surface new loops))))))))
 
+(defun %profile-farther (face by)
+  "The profile of the surface that is BY farther to the front of FACE, one with the shape of a spline; NIL when there is none like that."
+  (let ((axis (sface-axis face)) (curve (sface-profile face)))
+    (if (eq :swept (sface-kind face))
+        (and (every (lambda (point) (< (abs (%dot-product axis (%v- point (svref (scurve-points curve) 0)))) 1d-7)) (scurve-points curve))
+             (%scurve-offset curve (- (* (sface-front face) by)) axis))
+        (let* ((at (find-if (lambda (at) (< 1d-6 (%vlen (%cross-product axis (%v- (%scurve-values curve at) (sface-centre face))))))
+                            (list (/ (%scurve-total curve) 2) (/ (%scurve-total curve) 3) (/ (%scurve-total curve) 5))))
+               (point (and at (%scurve-values curve at))))
+          (when point
+            (let* ((up (%vunit (%cross-product axis (%v- point (sface-centre face)))))
+                   (ends (loop for end in (list 0.0d0 (%scurve-total curve))
+                               when (< (%vlen (%cross-product axis (%v- (%scurve-values curve end) (sface-centre face)))) 1d-7) collect end))
+                   ;; UP is the way of the turn there: outside is FRONT times UP x WAY, the left
+                   (new (%scurve-offset curve (* (sface-front face) by) up)))
+              ;; it must not cross the axis, nor leave it where it ended there
+              (and new
+                   (loop for at in ends always (< (%vlen (%cross-product axis (%v- (%scurve-values new (if (zerop at) at (%scurve-total new))) (sface-centre face)))) 1d-6))
+                   (loop for point across (scurve-points new)
+                         always (< -1d-6 (%dot-product up (%cross-product axis (%v- point (sface-centre face))))))
+                   new)))))))
+
 (defun %face-farther (face by)
   "The surface of FACE, BY farther to its front, without loops; NIL when there is none."
   (let ((new (copy-solid-face face)))
@@ -262,12 +284,17 @@ of SHEET; NIL when it does not cut it through."
                (when (and (%circular-p face) (< 1d-9 wider)) (setf (sface-major new) (%v* (/ wider radius) (sface-major face))) new)))
       (:round (let ((radius (+ (sface-radius face) by)))
                 (when (and (plusp (* radius (sface-radius face))) (< 1d-9 (abs radius))) (setf (sface-radius new) radius) new)))
-      ((:swept :turned) nil))))
+      ((:swept :turned) (let ((profile (%profile-farther face by))) (when profile (setf (sface-profile new) profile) new))))))
 
 (defun %edge-farther (edge face by)
   "EDGE of FACE, BY farther to its front, or NIL."
   (flet ((moved (point) (%v+ point (%v* by (%surface-normal face point)))))
-    (cond ((redge-curve edge) nil)
+    (cond ((redge-curve edge)
+           ;; one in a plane that the surface stands on
+           (let* ((points (coerce (scurve-points (redge-curve edge)) 'list)) (up (%plane-normal-of-points points)))
+             (when (and up (every (lambda (point) (< (abs (%dot-product up (%surface-normal face point))) 1d-7)) points))
+               (let ((new (%scurve-offset (redge-curve edge) (* by (signum (%dot-product (%surface-normal face (first points)) (%cross-product up (%redge-way edge 0))))) up)))
+                 (and new (%curve-redge new))))))
           ((redge-centre edge)
            (when (< (abs (- 1 (redge-ratio edge))) 1d-9)
              ;; with points of the edge itself: the rest of its circle need not be on the face
