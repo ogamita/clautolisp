@@ -1264,6 +1264,10 @@ ALV-CMD-251 checks AutoCAD VIEWGO and -VIEW Restore under --advanced. Specify :v
 
 ALV-CMD-252 checks AutoCAD VIEWPLAY under --advanced. Specify :named-views ("Front" "Flyover") as the complete drawing inventory. An empty inventory confirms that no view exists. An omitted inventory or dynamic name is inconclusive. Names are compared without regard to case.
 
+** Check animation assignments on existing playback views
+
+ALV-CMD-253 checks AutoCAD VIEWPLAY under --advanced. Supply :named-views and :animated-views ("Flyover") as complete inventories of named views and views with assigned animation properties. Missing names are handled by ALV-CMD-252. An absent animation inventory leaves assignment unknown.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

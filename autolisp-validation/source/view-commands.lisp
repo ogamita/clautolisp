@@ -336,6 +336,12 @@
     ((and (target-matches-p target :autocad) (equal name "VIEWPLAY")
           (stringp (second values)) (plusp (length (second values))))
      (let ((key (second values)) (views (getf facts :named-views :unknown)))
+       (let ((animated (getf facts :animated-views :unknown)))
+         (when (and (not (eq views :unknown)) (member key views :test #'string-equal)
+                    (not (eq animated :unknown)) (not (member key animated :test #'string-equal)))
+           (funcall issue "ALV-CMD-253" (second args)
+                    "VIEWPLAY stops because the named view has no animation. Assign animation properties before playback"
+                    :warning)))
        (unless (or (eq views :unknown) (member key views :test #'string-equal))
          (funcall issue "ALV-CMD-252" (second args)
                   "VIEWPLAY cannot find the requested view. Select an existing named view"
