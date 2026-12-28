@@ -2317,6 +2317,10 @@ ALV-CMD-527 checks BricsCAD V25 NONE and ZNONE under --advanced. With :point-sna
 
 ALV-CMD-528 checks BricsCAD V25 FROM and MTP under --advanced. Specify :modifier-prompt "idle" at the command line, "other" at a verified nonpoint prompt or "point" at a compatible point prompt. Recognize transparent prefixes and :snap-context "prompt" for standalone commands. An active command without a known prompt kind is inconclusive.
 
+** Check unit display changes against required coordinate scaling
+
+ALV-CMD-529 checks AutoCAD and BricsCAD UNITS and -UNITS under --advanced. Specify :unit-change "display" for a completed format or precision change or "cancelled" otherwise. Provide :required-coordinate-scale as a positive integer ratio (numerator denominator) still required for existing geometry. Use (1 1) when no conversion remains. Unresolved prompt branches are excluded.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

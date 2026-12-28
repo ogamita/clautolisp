@@ -15368,14 +15368,14 @@
     (:id "ALV-CMD-528-NEG" :kind :negative :status :scenario :fixture "Use modifier only in verified point-entry state" :expect :no-finding)
     (:id "ALV-CMD-528-UNKNOWN" :kind :unknown :status :scenario :fixture "Prompt state unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-529" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-529" :revision 2 :category :cmd :volume :cad
    :title "Unit format change assumed to rescale existing geometry"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :geometry-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Unit format change assumed to rescale existing geometry" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: UNITS" "AutoLISP Spec 0.14.87 / Command Entry: -UNITS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: UNITS" "AutoLISP Spec 0.14.87 / Command Entry: -UNITS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-529-POS" :kind :positive :status :scenario :fixture "Verified format/precision change leaves existing coordinate values unchanged where rescaling was required" :expect :finding)
     (:id "ALV-CMD-529-NEG" :kind :negative :status :scenario :fixture "Perform explicit verified scale conversion and check geometry" :expect :no-finding)

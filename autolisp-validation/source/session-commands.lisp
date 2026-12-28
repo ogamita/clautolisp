@@ -377,5 +377,13 @@
      (funcall issue "ALV-CMD-528" (first args)
               "This modifier requires a point prompt. Start the drawing operation and wait for point entry"
               :warning))
+    ((and (member name '("UNITS" "-UNITS") :test #'equal)
+          (equal "display" (getf facts :unit-change)))
+     (let ((ratio (getf facts :required-coordinate-scale)))
+       (when (and ratio (/= (first ratio) (second ratio)))
+         (funcall issue "ALV-CMD-529" (first args)
+                  (format nil "~A changes display settings. Scale existing geometry separately by ~A and verify distances"
+                          name (/ (first ratio) (second ratio)))
+                  :warning))))
     ;; End of session checks.
     ))
