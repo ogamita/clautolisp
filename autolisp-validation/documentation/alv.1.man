@@ -837,6 +837,8 @@ ALV-CMD-359 checks BricsCAD V25 POINTCLOUDDELETEITEM and -POINTCLOUDDELETEITEM u
 ALV-CMD-360 checks BricsCAD V25 -POINTCLOUDDELETEITEM All under --advanced. Specify :cache-cleanup-scope as the complete set of approved entry IDs from :cloud-cache. An empty set authorizes no deletion. A missing scope leaves the authorization unknown. Individual index selections are excluded.
 .PP
 ALV-CMD-361 checks BricsCAD V25 -POINTCLOUDREFERENCE Cache and -POINTCLOUDDELETEITEM under --advanced. Set :captured-cloud-indices to rows (index entry-ID) for previously resolved indices used by the call. Supply the complete current :cloud-cache inventory. A removed or reassigned index is stale. Omit an incomplete inventory. New links and All do not use saved indices.
+.PP
+ALV-CMD-362 checks POINTCLOUDPREPROCESS and -POINTCLOUDPREPROCESS in the portability profile for BricsCAD. Use :preprocess-use "required" or "optional" and :preprocess-dispatch "unavailable" or "supported" from verified command traces. The V20 deprecation alone does not establish removal. Verify equivalent POINTCLOUDATTACH behavior before migrating.
 .SH EXIT STATUS
 .TP
 .B 0

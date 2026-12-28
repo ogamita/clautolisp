@@ -11987,14 +11987,14 @@
     (:id "ALV-CMD-361-NEG" :kind :negative :status :scenario :fixture "Resolve cache entry identity immediately before indexed operation" :expect :no-finding)
     (:id "ALV-CMD-361-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-362" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-362" :revision 2 :category :cmd :volume :cad
    :title "Deprecated preprocessing command relied on without verified target availability"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :availability :command-traces)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
    :parameters ()
    :message "Deprecated preprocessing command relied on without verified target availability" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDPREPROCESS" "AutoLISP Spec 0.14.87 / Command Entry: -POINTCLOUDPREPROCESS" "AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDATTACH" "AutoLISP Spec 0.14.87 / Command Entry: -POINTCLOUDATTACH")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDPREPROCESS" "AutoLISP Spec 0.14.87 / Command Entry: -POINTCLOUDPREPROCESS" "AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDATTACH" "AutoLISP Spec 0.14.87 / Command Entry: -POINTCLOUDATTACH" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-362-POS" :kind :positive :status :scenario :fixture "Verified BricsCAD target marks preprocessing deprecated since V20 and required workflow has no supported legacy dispatch" :expect :finding)
     (:id "ALV-CMD-362-NEG" :kind :negative :status :scenario :fixture "Use verified attachment replacement with equivalent effects" :expect :no-finding)

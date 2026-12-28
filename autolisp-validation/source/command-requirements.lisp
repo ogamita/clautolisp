@@ -61,6 +61,10 @@
     ("ALV-CMD-274" :portability :autocad ("CUSTOMIZE") :command
      ((:customize-scope "menu" "palettes"))
      "AutoCAD CUSTOMIZE manages tool palettes and groups. Use CUI to customize menus" :warning)
+    ("ALV-CMD-362" :portability :bricscad ("POINTCLOUDPREPROCESS" "-POINTCLOUDPREPROCESS") :command
+     ((:preprocess-use "required" "optional")
+      (:preprocess-dispatch "unavailable" "supported"))
+     "Required preprocessing is unavailable. Verify POINTCLOUDATTACH or -POINTCLOUDATTACH as the replacement introduced in V20" :warning)
     ;; End of command requirements.
     ))
 
