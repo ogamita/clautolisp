@@ -344,6 +344,7 @@
                     :wms-operation ("download" "connect")
                     :cache-receiver ("v21" "v22")
                     :delivered-cache-format ("pnz" "pnt")
+                    :filedia (0 1)
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

@@ -1633,6 +1633,10 @@ ALV-CMD-356 checks BricsCAD V25 MAPTRIM under --advanced. Specify :untrimmable-e
 
 ALV-CMD-357 checks BricsCAD V25 POINTCLOUDCOMPRESS under --advanced. Set :cache-receiver to "v21" or "v22" and :delivered-cache-format to the verified "pnz" or "pnt" after any subsequent decompression. V21 accepts uncompressed PNT only. Neither selecting a directory nor opening the dialog proves a PNZ delivery.
 
+** Check point cloud compression writes against approved cache directories
+
+ALV-CMD-358 checks BricsCAD V25 POINTCLOUDCOMPRESS and POINTCLOUDDECOMPRESS under --advanced. Specify :cache-write-roots as the complete list of approved Windows directory trees. Set :cache-folder for a verified dialog selection or use an explicit directory argument with :filedia 0. Literal SETVAR changes to FILEDIA are tracked. Unresolved paths remain inconclusive.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

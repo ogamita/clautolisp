@@ -148,6 +148,7 @@
                                 ("SIGWARN" . :sigwarn)
                                 ("CVASSOCIATIVITY" . :tin-inputs)
                                 ("DYNMODE" . :dynamic-entry)
+                                ("FILEDIA" . :filedia)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))
