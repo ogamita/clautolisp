@@ -156,9 +156,10 @@
         (generated 0)
         (remaining (advanced-option analysis :max-visits 100000)))
     (loop for (name . arity) in (append (dialect-signatures (analysis-dialect analysis))
-                                         (when commands
+                                         (when (or commands (analysis-advanced analysis))
                                            '(("COMMAND" . :variadic) ("COMMAND-S" . :variadic)
-                                             ("VL-CMDF" . :variadic) ("ENTDEL" . 1) ("SETVAR" . 2)))
+                                             ("VL-CMDF" . :variadic)))
+                                         (when commands '(("ENTDEL" . 1) ("SETVAR" . 2)))
                                          (when (analysis-advanced analysis)
                                            '(("+" . :variadic) ("-" . :variadic) ("/" . :variadic)
                                              ("CLOSE" . 1) ("OPEN" :range 2 3) ("GETINT" :range 0 1)

@@ -5,7 +5,7 @@
 
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
-    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-012" "ALV-CMD-005"))
+    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-012" "ALV-CMD-013" "ALV-CMD-005"))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)
@@ -91,6 +91,10 @@
            (after-creation-inputs analysis args))))
       (t (after-creation-inputs analysis args)))))
 
+(defun finite-command-input-p (arg)
+  (or (string-literal arg) (option-number-p arg) (protocol-point-p arg)
+      (named-p arg "NIL") (named-p arg "T")))
+
 (defun inspect-body (analysis body owner callbacks)
   ;; Persistent alists allow forked states to share their unchanged tails.
   (let ((remaining (advanced-option analysis :max-effect-steps 10000)) (reported (make-hash-table)))
@@ -116,6 +120,7 @@
               (let ((n (clautolisp.autolisp-reader:integer-object-value x))) (list :range n n)))
              ((typep x 'clautolisp.autolisp-reader:real-object)
               (let ((n (clautolisp.autolisp-reader:real-object-value x))) (list :range n n)))
+             ((protocol-point-p x) :point)
              ((not (proper-form-p x)) :unknown)
              (t
               (let* ((op (operator-name x)) (args (rest (form-items x)))
@@ -146,6 +151,20 @@
                    (gap "Unmodeled effect control path"))
                   (t
                    (let* ((values (loop for a in args collect (evaluate a s))) (v (first values)))
+                     (when (and (advanced-option analysis :assurance)
+                                (member op '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal))
+                       (loop for arg in args for value in values
+                             when (and (or (eq value :unknown)
+                                           (and (consp value) (eq :range (first value))
+                                                (/= (second value) (third value))))
+                                       (not (finite-command-input-p arg))
+                                       (not (and (equal "IF" (operator-name arg))
+                                                 (<= 3 (length (form-items arg)) 4)
+                                                 (every #'finite-command-input-p (cddr (form-items arg))))))
+                               do (issue "ALV-CMD-013" arg
+                                         "Dynamic command input prevents complete protocol checking"
+                                         :warning)
+                                  (return)))
                      (when (and (member op '("COMMAND" "COMMAND-S") :test #'equal)
                                 (member (command-target analysis) '(:autocad-2022 :bricscad-v26))
                                 (equal "LINE" (protocol-command analysis (first args)))

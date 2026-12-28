@@ -832,14 +832,14 @@
     (:id "ALV-CMD-012-NEG" :kind :negative :status :scenario :fixture "finish or cancel first" :expect :no-finding)
     (:id "ALV-CMD-012-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-013" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-013" :revision 2 :category :cmd :volume :cad
    :title "Dynamic token trace unresolved under required protocol coverage"
    :class :f :scope :command-token :requires (:code-flow :source-spans :cfg :abstract-values :command-contracts :command-traces)
-   :applicability (:source-available :reachable-or-project-obligation) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("assurance") :waiver :policy
    :parameters ()
    :message "Dynamic token trace unresolved under required protocol coverage" :anchor "Offending token and related prompt state"
-   :references ("catalogue@c0be72cd:ALV-CMD-013")
+   :references ("catalogue@c0be72cd:ALV-CMD-013" "probes/sunset/probe-command-over-calls.lsp")
    :tests (
     (:id "ALV-CMD-013-POS" :kind :positive :status :scenario :fixture "opaque generated tokens with no contract" :expect :finding)
     (:id "ALV-CMD-013-NEG" :kind :negative :status :scenario :fixture "finite resolved token alternatives" :expect :no-finding)

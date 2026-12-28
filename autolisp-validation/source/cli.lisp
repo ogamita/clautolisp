@@ -3,13 +3,14 @@
 (defun usage (stream)
   (format stream "Usage: alv [OPTIONS] [--] FILE ...~%~
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
-                  --profile correctness|portability|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
+                  --profile correctness|assurance|portability|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
                   ALV-CMD-003 checks native versus redefined dispatch using :command-identity-contract with :name, :locale and :commands in --config.~%~
                   Native UNDEFINE and REDEFINE update command availability in source order.~%~
                   ALV-CMD-002 checks option prompts and measured shortcuts using :option-locale in --config (default fr_FR).~%~
                   ALV-CMD-001 checks localized command names against GETCNAME tables.~%~
                   ALV-CMD-015 requires a target-specific :migration contract in --config.~%~
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
+                  --profile assurance checks ALV-CMD-013 (Report unresolved command inputs).~%~
                   --advanced checks ALV-CMD-012 (Detect conflicting command starts).~%~
                   --advanced checks ALV-CMD-011 (Check premature LINE termination).~%~
                   --advanced checks ALV-CMD-010 (Locate data after command completion).~%~
@@ -96,12 +97,12 @@
               globals (append globals (getf policy :globals))
               require-declarations (or require-declarations (getf policy :require-declarations)))
         (unless paths (error "No input files supplied"))
-        (unless (member profile '("correctness" "portability" "refactoring" "architecture" "syntax-preview" "calls-preview") :test #'string=)
+        (unless (member profile '("correctness" "assurance" "portability" "refactoring" "architecture" "syntax-preview" "calls-preview") :test #'string=)
           (error "Unsupported profile: ~A" profile))
         (unless (or (null encoding) (member (canonical-encoding encoding) '(:utf-16le :utf-16be :cp1252))
                     (clautolisp.autolisp-reader:external-format-available-p encoding))
           (error "Unsupported encoding: ~A" encoding))
-        (when (equal profile "architecture") (setf advanced t))
+        (when (member profile '("architecture" "assurance") :test #'equal) (setf advanced t))
         (when (and (not advanced) (getf policy :checks))
           (error "Project checks require --advanced"))
         (when (and advanced (search "-preview" profile))
@@ -109,7 +110,7 @@
         (setf paths (nreverse paths))
         (let ((analysis (analyze-files paths :dialect dialect
                                        :migration (profile-migration profile policy)
-                                       :advanced (when advanced (list* :infer-dependencies infer policy))
+                                       :advanced (when advanced (list* :assurance (equal profile "assurance") :infer-dependencies infer policy))
                                        :globals globals :require-declarations require-declarations
                                        :check-calls (not (string= profile "syntax-preview"))
                                        :external-format encoding)))

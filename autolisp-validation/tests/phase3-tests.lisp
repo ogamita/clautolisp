@@ -423,4 +423,14 @@
              (assert (not (command-hit "ALV-CMD-012"
                                        (format nil "(command \"_.PLINE\") ~A (command \"_.LINE\")" end)
                                        dialect)))))
+  (flet ((opaque (text)
+           (find "ALV-CMD-013" (analysis-diagnostics
+                                (analyze-string text :advanced '(:assurance t)))
+                 :test #'equal :key #'finding-id)))
+    (assert (opaque "(vl-cmdf cmd p)"))
+    (assert (opaque "(command \"_POINT\" (getpoint))"))
+    (assert (not (opaque "(command \"_POINT\" '(0 0))")))
+    (assert (not (opaque "(setq cmd \"_POINT\") (command cmd '(0 0))")))
+    (assert (not (opaque "(command \"_ORTHO\" (if flag \"_ON\" \"_OFF\"))")))
+    (assert (not (command-hit "ALV-CMD-013" "(command cmd)"))))
   :done)

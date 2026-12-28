@@ -19,6 +19,7 @@
                         (not (eq :bricscad-v26
                                  (clautolisp.autolisp-reader:autolisp-dialect-name
                                   (analysis-dialect analysis)))))
+                   (and (equal id "ALV-CMD-013") (not (advanced-option analysis :assurance)))
                    (and (equal id "ALV-PROJ-005") (not (advanced-option analysis :forbidden-edges)))
                    (and (not (equal id "ALV-PROJ-005")) (null (analysis-project analysis)) (uiop:string-prefix-p "ALV-PROJ-" id))
                    (and (not (analysis-require-declarations analysis))

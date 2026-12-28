@@ -397,6 +397,10 @@ def test_program(source, *, installed=False):
         assert disabled["line"] == 1 and "disabled" in disabled["message"]
         assert disabled["suggestions"][0]["expression"] == '"_.DONUT"'
 
+        cad.write_text('(command cmd)')
+        check(["--profile", "assurance", "--format", "json", "--output", report.name, cad.name], 0)
+        data = json.loads(report.read_text())
+        assert data["exit"] == 0 and "ALV-CMD-013" in data["rules"] and data["findings"][0]["id"] == "ALV-CMD-013"
         (root / "math.lsp").write_text("(setq n (- 2 2)) (/ 1 n)")
         check(["--advanced", "math.lsp"], 1, "ALV-TYPE-003")
         check(["--advanced", *preview, "math.lsp"], 2, "requires correctness")

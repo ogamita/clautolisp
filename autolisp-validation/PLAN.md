@@ -151,3 +151,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-010 Locate data after command completion.
 - [x] ALV-CMD-011 Check premature LINE termination.
 - [x] ALV-CMD-012 Detect conflicting command starts.
+- [x] ALV-CMD-013 Report unresolved command inputs.
