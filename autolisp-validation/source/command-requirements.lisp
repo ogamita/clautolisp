@@ -395,6 +395,8 @@
                     :merge-seal ("open" "unchecked" "verified")
                     :mesh-baseline ("preserve" "recompute")
                     :delobj (-3 -2 -1 0 1 2 3)
+                    :blend-required ("smooth" "tangent")
+                    :blend-continuity ("smooth" "tangent")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

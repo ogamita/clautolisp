@@ -46,6 +46,19 @@
                       (intersection (rest (first edges)) (rest edge) :test #'equal)))
                (rest edges)))))
 
+(defun blend-inputs (analysis inputs facts)
+  (let ((mode (getf facts :blend-continuity)) (token nil))
+    (loop while (reference-choice analysis "BLEND" (first inputs)
+                                  '(("CONTINUITY" "_CON" "_CONTINUITY")))
+          do (pop inputs)
+             (let* ((arg (pop inputs))
+                    (choice (reference-choice analysis "BLEND" arg
+                                              '(("TANGENT" "_T" "_TANGENT") ("SMOOTH" "_S" "_SMOOTH")))))
+               (cond (choice (setf mode (string-downcase choice) token arg))
+                     ((not (equal "" (string-literal arg))) (return-from blend-inputs nil)))))
+    (when (and (edge-input-p (first inputs)) (edge-input-p (second inputs)))
+      (values (subseq inputs 0 2) mode token))))
+
 (defun check-surface-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :autocad)
              (member name '("PLANESURF" "THICKEN") :test #'equal))
@@ -91,5 +104,11 @@
      (funcall issue "ALV-CMD-452" (third args)
               "The second TABSURF pick defines the direction. Select a line or an open polyline with distinct endpoints"
               :warning))
+    ((and (target-matches-p target :autocad) (equal name "BLEND"))
+     (multiple-value-bind (picks mode token) (blend-inputs analysis (rest args) facts)
+       (when (and picks (equal mode "tangent") (equal "smooth" (getf facts :blend-required)))
+         (funcall issue "ALV-CMD-453" (or token (first args))
+                  "Tangent does not ensure the required smooth continuity. Choose Smooth and verify the resulting spline"
+                  :warning))))
     ;; End of surface checks.
     ))
