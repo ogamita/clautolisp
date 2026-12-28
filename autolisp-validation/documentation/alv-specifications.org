@@ -1,5 +1,6 @@
 #+title: AutoLISP Validation (alv) — Preliminary Specifications
 #+language: en
+#+texinfo_filename: alv-specifications.info
 #+options: toc:t num:t ^:nil
 
 Revision: 0.7 (2026-12-27). Status: study draft; proposed requirements,
@@ -138,6 +139,10 @@ Pass --advanced and a schema 1 policy with :checks (("PROJECT-CAR" :warning (:al
 ** Measure annotated projects
 
 Run make benchmark ALV_IMPL=sbcl or ALV_IMPL=ccl. The harness compares rule, project, file and line against reviewed expectations for two multi-file ALPM projects. Additional descriptors passed to scripts/benchmark.py after the binary are timed without guessing labels. See documentation/alv-benchmarks.org. File-level ALPM pathname now names an explicit source under the system root.
+
+** Build and install ALV integrations
+
+Use alv --version to identify the installed program. The program stage includes Bash completion, the Emacs command M-x alv-compile and the manual page. Load alv-compile.el from share/emacs/site-lisp and use next-error to visit findings. The documentation stage renders PDF and Info with Emacs and XeLaTeX. Run make ci-sbcl or make ci-ccl in autolisp-validation for the common validation lanes.
 
 * Scope and terminology
 

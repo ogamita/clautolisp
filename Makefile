@@ -1,7 +1,7 @@
 # Over ssh, Windows gives no LOCALAPPDATA/APPDATA and UIOP cannot start:
 # supply them (scripts/windows-environment.mk).
 include scripts/windows-environment.mk
-SUBPROJECTS := autolisp-spec clautolisp autolisp-test autolisp-front-end autolisp-benchmark
+SUBPROJECTS := autolisp-validation autolisp-spec clautolisp autolisp-test autolisp-front-end autolisp-benchmark
 CLAUTOLISP_CI_IMAGE ?= registry.gitlab.com/ogamita/clautolisp/clautolisp-ci:latest
 CLAUTOLISP_CI_DOCKERFILE ?= clautolisp/docker/Dockerfile
 CLAUTOLISP_CI_PLATFORM ?= linux/amd64
@@ -202,6 +202,9 @@ autolisp-test:  ## Build the autolisp-test conformance harness subproject.
 autolisp-front-end:  ## Build the autolisp-front-end (alfe) subproject — unified CLI front-end for clautolisp + CAD-resident REPLs.
 	"$(MAKE)" -C autolisp-front-end all
 
+autolisp-validation:  ## Build the standalone ALV validator.
+	"$(MAKE)" -C autolisp-validation build-programs
+
 autolisp-benchmark:  ## Build the autolisp-benchmark subproject (AutoLISP performance suite; docs only — the suite is loaded into an engine).
 	"$(MAKE)" -C autolisp-benchmark all
 
@@ -210,6 +213,7 @@ documentation:  ## Rebuild every subproject's PDF documentation (org → LaTeX �
 	"$(MAKE)" -C clautolisp documentation
 	"$(MAKE)" -C autolisp-test documentation
 	"$(MAKE)" -C autolisp-front-end documentation
+	"$(MAKE)" -C autolisp-validation documentation
 	"$(MAKE)" -C autolisp-benchmark documentation
 	"$(MAKE)" -C documentation diagrams
 	"$(MAKE)" -C documentation documentation
@@ -796,6 +800,7 @@ clean-pdf:  ## Remove every generated PDF across subprojects (keeps .org sources
 	"$(MAKE)" -C clautolisp clean-pdf
 	"$(MAKE)" -C autolisp-test clean-pdf
 	"$(MAKE)" -C autolisp-front-end clean-pdf
+	"$(MAKE)" -C autolisp-validation clean-pdf
 	"$(MAKE)" -C autolisp-benchmark clean-pdf
 	"$(MAKE)" -C documentation clean-pdf
 
@@ -974,6 +979,7 @@ stage-documentation: build-documentation  ## Render the documentation and stage 
 	"$(MAKE)" -C clautolisp         install-documentation PREFIX= DESTDIR="$(STAGE_DOCUMENTATION)" $(LISP_VARS)
 	"$(MAKE)" -C autolisp-test      install-documentation PREFIX= DESTDIR="$(STAGE_DOCUMENTATION)" $(LISP_VARS)
 	"$(MAKE)" -C autolisp-front-end install-documentation PREFIX= DESTDIR="$(STAGE_DOCUMENTATION)" $(LISP_VARS)
+	"$(MAKE)" -C autolisp-validation install-documentation PREFIX= DESTDIR="$(STAGE_DOCUMENTATION)" $(LISP_VARS)
 	"$(MAKE)" -C autolisp-benchmark install-documentation PREFIX= DESTDIR="$(STAGE_DOCUMENTATION)" $(LISP_VARS)
 	@$(call stage-manifest,$(STAGE_DOCUMENTATION),documentation)
 	@echo "staged: $(STAGE_DOCUMENTATION)"

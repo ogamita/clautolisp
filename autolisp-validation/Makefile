@@ -74,6 +74,10 @@ BIN_INSTALL_DIR := $(DESTDIR)$(PREFIX)/bin
 
 .PHONY: install-programs uninstall
 install-programs: ## Copy the selected prebuilt images into the program tree
+	install -d "$(DESTDIR)$(PREFIX)/share/bash-completion/completions" "$(DESTDIR)$(PREFIX)/share/emacs/site-lisp" "$(DESTDIR)$(PREFIX)/share/man/man1"
+	install -m 644 integrations/alv.bash "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/alv"
+	install -m 644 integrations/alv-compile.el "$(DESTDIR)$(PREFIX)/share/emacs/site-lisp/"
+	install -m 644 documentation/alv.1.man "$(DESTDIR)$(PREFIX)/share/man/man1/alv.1"
 	install -d "$(BIN_INSTALL_DIR)"
 	@set -e; for impl in $(INSTALL_LISPS); do \
 	  install -m 0755 "$(ALV_BIN)/alv-$$impl$(EXE)" "$(BIN_INSTALL_DIR)/"; \
@@ -87,6 +91,11 @@ endif
 endif
 
 uninstall:
+	@if test -f "$(INFO_INSTALL)/alv-user-manual.info"; then install-info --delete --info-dir="$(INFO_INSTALL)" "$(INFO_INSTALL)/alv-user-manual.info"; fi
+	rm -f "$(INFO_INSTALL)/alv-user-manual.info" "$(INFO_INSTALL)/alv-specifications.info"
+	rm -f "$(DESTDIR)$(PREFIX)/share/man/man1/alv.1" "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/alv" "$(DESTDIR)$(PREFIX)/share/emacs/site-lisp/alv-compile.el"
+	@for src in documentation/*.org; do rm -f "$(DOC_INSTALL)/$$(basename "$$src")"; done
+	rm -f "$(DOC_INSTALL)/alv-user-manual.pdf" "$(DOC_INSTALL)/alv-specifications.pdf"
 	rm -f "$(BIN_INSTALL_DIR)/alv" "$(BIN_INSTALL_DIR)/alv.cmd" "$(BIN_INSTALL_DIR)/alv.exe" \
 	  "$(BIN_INSTALL_DIR)/alv-sbcl$(EXE)" "$(BIN_INSTALL_DIR)/alv-ccl$(EXE)"
 	rm -f "$(DESTDIR)$(PREFIX)"/libexec/clautolisp/binaries/*/*/alv-sbcl$(EXE) \
@@ -102,3 +111,39 @@ test-installed: ## Test the installed launcher with each requested Lisp
 .PHONY: benchmark
 benchmark: build-alv-$(ALV_IMPL) ## Score the annotated projects with a fresh image
 	$(PYTHON) scripts/benchmark.py "$(ALV_BIN)/alv-$(ALV_IMPL)$(EXE)"
+
+EMACS ?= $(shell sh ../scripts/resolve-emacs.sh)
+MAKEINFO ?= makeinfo
+DOC_BUILD = build/documentation
+DOC_INSTALL = $(DESTDIR)$(PREFIX)/share/doc/autolisp-validation
+INFO_INSTALL = $(DESTDIR)$(PREFIX)/share/info
+DOC_NAMES = alv-user-manual alv-specifications
+.PHONY: documentation install-documentation clean-pdf integration-check ci-sbcl ci-ccl
+documentation: $(foreach ext,pdf info,$(addprefix $(DOC_BUILD)/,$(addsuffix .$(ext),$(DOC_NAMES))))
+.PRECIOUS: $(DOC_BUILD)/%.tex
+$(DOC_BUILD)/%.tex: documentation/%.org scripts/render.el
+	install -d "$(DOC_BUILD)"
+	cp "$<" "$(DOC_BUILD)/$*.org"
+	sh ../scripts/run-emacs.sh "$(EMACS)" -Q --batch "$(DOC_BUILD)/$*.org" -l "$(abspath scripts/render.el)"
+$(DOC_BUILD)/%.pdf: $(DOC_BUILD)/%.tex
+	cd "$(DOC_BUILD)" && for pass in 1 2; do xelatex -halt-on-error -interaction=nonstopmode "$*.tex" > "$*.outlog" || { tail -25 "$*.outlog"; exit 1; }; done
+$(DOC_BUILD)/%.info: $(DOC_BUILD)/%.tex
+	"$(MAKEINFO)" --no-split -o "$@" "$(DOC_BUILD)/$*.texi"
+install-documentation:
+	install -d "$(DOC_INSTALL)" "$(INFO_INSTALL)" "$(DESTDIR)$(PREFIX)/share/man/man1"
+	install -m 644 documentation/*.org "$(DOC_INSTALL)/"
+	install -m 644 documentation/alv.1.man "$(DESTDIR)$(PREFIX)/share/man/man1/alv.1"
+	@set -e; for name in $(DOC_NAMES); do \
+	  install -m 644 "$(DOC_BUILD)/$$name.pdf" "$(DOC_INSTALL)/"; \
+	  install -m 644 "$(DOC_BUILD)/$$name.info" "$(INFO_INSTALL)/"; \
+	done
+	install-info --info-dir="$(INFO_INSTALL)" "$(INFO_INSTALL)/alv-user-manual.info"
+clean-pdf:
+	rm -rf "$(DOC_BUILD)"
+integration-check:
+	bash -n integrations/alv.bash
+	bash -c '. integrations/alv.bash; COMP_WORDS=(alv --format sar); COMP_CWORD=2; _alv_complete; test "$${COMPREPLY[0]}" = sarif'
+ci-sbcl: test-alv-sbcl test-standalone-sbcl integration-check
+	$(PYTHON) scripts/benchmark.py "$(ALV_BIN)/alv-sbcl$(EXE)" --runs 1
+ci-ccl: test-alv-ccl test-standalone-ccl integration-check
+	$(PYTHON) scripts/benchmark.py "$(ALV_BIN)/alv-ccl$(EXE)" --runs 1

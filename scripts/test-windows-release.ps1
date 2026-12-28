@@ -46,6 +46,7 @@ function Invoke-Release([string]$Program, [string]$Arguments, [string]$Expected)
 }
 
 Invoke-Release clautolisp '--version' 'clautolisp'
+Invoke-Release alv '--version' 'alv'
 Invoke-Release alfe '--version' 'alfe'
 Invoke-Release read-autolisp '--version' 'read-autolisp'
 Invoke-Release clautolisp '--on-error quit -x "(princ (+ 20 22))(princ)"' 'NATIVE-HOME-INIT42'

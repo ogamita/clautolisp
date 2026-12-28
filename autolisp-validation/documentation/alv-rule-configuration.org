@@ -5,6 +5,10 @@
 Revision 0.5. Draft CLI policy; rule registry schema, proposed defaults and IDs are
 now defined in [[file:alv-registry-specification.org][registry specification]].
 
+* Build and install ALV integrations
+
+Use alv --version to identify the installed program. The program stage includes Bash completion, the Emacs command M-x alv-compile and the manual page. Load alv-compile.el from share/emacs/site-lisp and use next-error to visit findings. The documentation stage renders PDF and Info with Emacs and XeLaTeX. Run make ci-sbcl or make ci-ccl in autolisp-validation for the common validation lanes.
+
 * Measure annotated projects
 
 Run make benchmark ALV_IMPL=sbcl or ALV_IMPL=ccl. The harness compares rule, project, file and line against reviewed expectations for two multi-file ALPM projects. Additional descriptors passed to scripts/benchmark.py after the binary are timed without guessing labels. See documentation/alv-benchmarks.org. File-level ALPM pathname now names an explicit source under the system root.

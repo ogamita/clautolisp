@@ -55,8 +55,8 @@ jobs:
       - name: clautolisp — FiveAM suite (SBCL)
         run: make -C clautolisp test-sbcl
 
-      - name: ALV phase 1 source analysis (SBCL)
-        run: make -C autolisp-validation test-alv-sbcl test-standalone-sbcl
+      - name: ALV analysis, CLI and project benchmarks (SBCL)
+        run: make -C autolisp-validation ci-sbcl
 
       - name: clautolisp — the installed ASDF systems carry the data their sources read
         run: make -C clautolisp test-installed-libraries
@@ -116,8 +116,8 @@ jobs:
       - name: clautolisp — FiveAM suite (CCL)
         run: make -C clautolisp test-ccl
 
-      - name: ALV phase 1 source analysis (CCL)
-        run: make -C autolisp-validation test-alv-ccl test-standalone-ccl
+      - name: ALV analysis, CLI and project benchmarks (CCL)
+        run: make -C autolisp-validation ci-ccl
 
       # A .lap is a native host FASL, so each host ships its own compiler
       # and each has to be asked separately (the 2.0.11 lesson).

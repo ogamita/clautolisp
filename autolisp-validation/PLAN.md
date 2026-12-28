@@ -95,7 +95,7 @@ See [phase 2 vendor evidence and replay limits](documentation/alv-vendor-evidenc
 - [x] Architecture rules, complexity, cost and duplication metrics; optional dependency inference report for ALPM.
 - [x] Safe declarative rule language, trusted plugin API if needed, performance budgets and incremental cache.
 - [x] Benchmark full projects and measure false positives/negatives per rule.
-- [ ] Integrate with make/build/install/release conventions, CI (GitLab and common GitHub lanes), documentation rendering, shell/editor integration; versioning and release notes.
+- [x] Integrate with make/build/install/release conventions, CI (GitLab and common GitHub lanes), documentation rendering, shell/editor integration; versioning and release notes.
 - [ ] Review all four documentation tracks on every user-visible change.
 
 Acceptance: each implemented rule has a precise specification, positive and negative tests (including dialects and unknown cases), stable ID, location and useful message. An incomplete analysis cannot masquerade as a clean one.

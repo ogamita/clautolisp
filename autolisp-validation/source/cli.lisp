@@ -1,8 +1,8 @@
 (in-package #:clautolisp.alv)
 
 (defun usage (stream)
-  (format stream "Usage: alv [--advanced] [--infer-dependencies] [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--format unix|json|sexp|junit|sarif] [--output FILE] [--junit FILE] [--config FILE] [--exceptions FILE] [--global NAME] [--require-declarations] [--] FILE ...~%~
-                  Phase 2: 0 clean, 1 errors, 2 operational failure or incomplete required coverage.~%"))
+  (format stream "Usage: alv [--help] [--version] [--advanced] [--infer-dependencies] [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--format unix|json|sexp|junit|sarif] [--output FILE] [--junit FILE] [--config FILE] [--exceptions FILE] [--global NAME] [--require-declarations] [--] FILE ...~%~
+                  Phase 3: 0 clean, 1 errors, 2 operational failure or incomplete required coverage.~%"))
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
@@ -12,6 +12,8 @@
         (loop while arguments
               do (let ((argument (pop arguments)))
                    (cond
+                   ((and options-p (equal argument "--version"))
+                    (format t "alv ~A~%" *version*) (return-from main 0))
                    ((and options-p (member argument '("-h" "--help") :test #'string=))
                     (usage *standard-output*) (return-from main 0))
                    ((and options-p (string= argument "--")) (setf options-p nil))

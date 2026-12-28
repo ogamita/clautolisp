@@ -4,6 +4,7 @@
   :depends-on ("clautolisp/autolisp-reader" "uiop" "babel")
   :serial t
   :components ((:file "source/package")
+               (:file "tools/alv/source/version")
                (:file "source/model")
                (:file "source/bindings")
                (:file "source/index")
