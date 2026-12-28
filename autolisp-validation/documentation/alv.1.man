@@ -337,6 +337,8 @@ ALV-CMD-109 checks AutoCAD BCOUNT under --advanced with :command-facts (:express
 ALV-CMD-110 checks AutoCAD BCOUNT under --advanced with :command-facts (:express-bcount "installed" :array-count "required"). Declare "enumerated" when separately accounting for associative array multiplicity. A count may omit both nested and array instances.
 .PP
 ALV-CMD-111 checks BLOCKREPLACE and BricsCAD V25 -BLOCKREPLACE under --advanced. Set :replacement-scope "all" for a verified global operation ("selected" for a subset) and :restricted-blocks ("Door") for definitions with instances outside the authorization. Only distinct literal source and replacement names are checked.
+.PP
+ALV-CMD-112 checks successful RESETBLOCK selections under --advanced. Declare :resetblock-result "success" and :customized-references ("door") for dynamic or parametric references with nondefault values. Set :custom-value-use to "required" if those values must survive, or "restored" when restored separately.
 .SH EXIT STATUS
 .TP
 .B 0

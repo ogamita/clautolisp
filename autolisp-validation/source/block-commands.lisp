@@ -61,6 +61,13 @@
                                       :test #'string-equal)))
           (funcall issue "ALV-CMD-111" (second args)
                    "Replacing every instance affects unauthorized references. Limit the selection" :warning))))
+    (when (and (equal name "RESETBLOCK")
+               (equal "success" (getf facts :resetblock-result))
+               (equal "required" (getf facts :custom-value-use)))
+      (dolist (item (named-selection (rest args)))
+        (when (selected-entity-p item facts :customized-references)
+          (funcall issue "ALV-CMD-112" item
+                   "RESETBLOCK restores default properties. Save and restore required custom values" :warning))))
     (when (target-matches-p target :autocad)
       (when (equal name "BCOUNT") (check-block-count args facts issue))
       (when (and (eql editor 1)

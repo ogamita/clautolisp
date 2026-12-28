@@ -6761,14 +6761,14 @@
     (:id "ALV-CMD-111-NEG" :kind :negative :status :scenario :fixture "Use verified selected-instance branch or authorize entire replacement" :expect :no-finding)
     (:id "ALV-CMD-111-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-112" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-112" :revision 2 :category :cmd :volume :cad
    :title "Customized dynamic or parametric values assumed preserved by reset"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Customized dynamic or parametric values assumed preserved by reset" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: RESETBLOCK")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: RESETBLOCK" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-112-POS" :kind :positive :status :scenario :fixture "Known nondefault reference property required after successful RESETBLOCK" :expect :finding)
     (:id "ALV-CMD-112-NEG" :kind :negative :status :scenario :fixture "Avoid reset or restore verified required property" :expect :no-finding)

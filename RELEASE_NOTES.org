@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check RESETBLOCK for loss of customized reference values. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check global block replacement against authorized references. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check BCOUNT coverage of associative arrays. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

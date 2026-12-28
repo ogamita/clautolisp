@@ -146,6 +146,8 @@
                     :nested-count ("required" "enumerated" "absent")
                     :array-count ("required" "enumerated" "absent")
                     :replacement-scope ("all" "selected")
+                    :resetblock-result ("success" "cancelled")
+                    :custom-value-use ("required" "restored" "discarded")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
