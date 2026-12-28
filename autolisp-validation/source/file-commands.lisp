@@ -107,7 +107,18 @@
                           ((equal extent "full") 1)
                           ((equal extent "cancelled") (getf facts :fullopen))))))
 
+(defun check-inquired-write (facts path token issue)
+  (when (and (stringp path) (equal path (getf facts :unlocked-inquiry)))
+    (funcall issue "ALV-CMD-264" token
+             "WHOHAS reports another owner without acquiring a lock. Obtain exclusive access before writing"
+             :warning)))
+
 (defun document-postconditions (target name token facts state)
+  (when (and (native-cad-p target) (equal name "WHOHAS")
+             (equal "other" (getf facts :inquiry-owner))
+             (equal "absent" (getf facts :write-lock)) (getf facts :inquiry-file))
+    (setf (effect-state-facts state)
+          (list :unlocked-inquiry (getf facts :inquiry-file) :active-drawing (getf facts :active-drawing))))
   (cond ((and (target-matches-p target :autocad)
               (member name '("OPEN" "PARTIALOPEN") :test #'equal))
          (setf (effect-state-facts state) (inventory-after-open facts)))
@@ -316,5 +327,7 @@
              (funcall issue "ALV-CMD-263" (first args)
                       (format nil "ETRANSMIT includes unauthorized dependencies ~{~A~^, ~}. Review the manifest before distribution" extra)
                       :warning))))))
+    ((and (equal name "QSAVE") (getf facts :unlocked-inquiry))
+     (check-inquired-write facts (getf facts :active-drawing) (first args) issue))
     ;; End of file command checks.
     ))

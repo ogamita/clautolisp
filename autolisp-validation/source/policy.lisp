@@ -211,6 +211,7 @@
     (:writable-link-files ("budget.xlsx"))
     (:drawing-links ("Costs" "Rates"))
     (:sync-links ("Costs"))
+    (:inquiry-file "a.dwg")
     (:active-drawing "a.dwg")
     (:open-drawings ("a.dwg" "b.dwg"))
     (:closable-drawings ("b.dwg"))

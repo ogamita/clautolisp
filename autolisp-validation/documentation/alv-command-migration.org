@@ -1257,6 +1257,10 @@ ALV-CMD-262 checks AutoCAD ANALYSISCURVATURE, ANALYSISDRAFT and ANALYSISZEBRA un
 
 ALV-CMD-263 checks native ETRANSMIT under --advanced. List actual packaged dependencies in :transmittal-dependencies and the complete distribution allowlist in :authorized-artifacts. Use the same canonical paths, including case. An explicit empty allowlist permits no dependent files. Omit the manifest for unverified or cancelled packages.
 
+** Trace conflicting writes after a drawing ownership inquiry
+
+ALV-CMD-264 checks native WHOHAS followed by QSAVE of :active-drawing or OPEN in write or append mode under --advanced. Specify :inquiry-file "a.dwg" for the completed inquiry, :inquiry-owner "other" and :write-lock "absent" for a verified conflict without exclusive access. Compare canonical paths exactly. A report alone never proves a write.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
