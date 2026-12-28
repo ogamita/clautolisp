@@ -44,7 +44,7 @@
     (when (and end (edge-input-p (second args)))
       (values (named-selection (subseq args 2 (1+ end))) (nth (1+ end) args)))))
 
-(defun check-civil-command (analysis name args values facts issue)
+(defun check-civil-command (analysis name args values facts state issue)
   (when (member name '("CORRIDOR" "CORRIDOREDIT") :test #'equal)
     (check-region-stations facts (first args) issue))
   (when (member name '("TIN" "-TIN") :test #'equal)
@@ -323,5 +323,14 @@
      (funcall issue "ALV-CMD-328" (third args)
               "In-place deformation changes a required original TIN. Create an independent modified surface"
               :warning))
+    ((and (equal name "TINPROJECT") (edge-input-p (second args))
+          (equal "removed" (getf facts :projection-originals))
+          (named-selection (cddr args)))
+     (let ((sources (loop for value in (cddr values)
+                          when (and (consp value) (eq (first value) :projection-source))
+                            collect (second value))))
+       (when sources
+         (setf (effect-state-facts state)
+               (list :projection-entities (getf facts :projection-entities) :removed-projections sources)))))
     ;; End of Civil checks.
     ))

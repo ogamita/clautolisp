@@ -771,6 +771,8 @@ ALV-CMD-326 checks BricsCAD V25 TINMERGE under --advanced. Identify the base var
 ALV-CMD-327 checks BricsCAD V25 TINMERGE under --advanced. Put original surface variables still needed after the merge in :required-originals. Match an explicit Yes response after the completed selection of additional surfaces. Retained originals and unknown replies are excluded.
 .PP
 ALV-CMD-328 checks BricsCAD V25 TINMODIFY Deform under --advanced. Set :tin-modification to "in-place" or "copy" for the verified destination mode and :required-originals to variables requiring an unchanged surface. The method alone does not establish the destination.
+.PP
+ALV-CMD-329 checks BricsCAD V25 TINPROJECT under --advanced. Set :projection-originals to "removed" or "retained" for the confirmed outcome and :projection-entities to the original entity variables. ALV tracks named selections through aliases to subsequent ENTGET reads. The contract supplies no literal reply spelling, so use a terminated selection without a scripted reply.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -11558,14 +11558,14 @@
     (:id "ALV-CMD-328-NEG" :kind :negative :status :scenario :fixture "Create separate modified surface or preserve original before edit" :expect :no-finding)
     (:id "ALV-CMD-328-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-329" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-329" :revision 2 :category :cmd :volume :cad
    :title "TIN projection removes original objects still required"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :lifetimes :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "TIN projection removes original objects still required" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: TINPROJECT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: TINPROJECT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-329-POS" :kind :positive :status :scenario :fixture "Verified remove-original choice and consumer later uses deleted entity" :expect :finding)
     (:id "ALV-CMD-329-NEG" :kind :negative :status :scenario :fixture "Keep originals or migrate confirmed dependent references" :expect :no-finding)

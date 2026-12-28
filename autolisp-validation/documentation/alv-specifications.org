@@ -1568,6 +1568,10 @@ ALV-CMD-327 checks BricsCAD V25 TINMERGE under --advanced. Put original surface 
 
 ALV-CMD-328 checks BricsCAD V25 TINMODIFY Deform under --advanced. Set :tin-modification to "in-place" or "copy" for the verified destination mode and :required-originals to variables requiring an unchanged surface. The method alone does not establish the destination.
 
+** Trace projected originals through aliases to subsequent entity reads
+
+ALV-CMD-329 checks BricsCAD V25 TINPROJECT under --advanced. Set :projection-originals to "removed" or "retained" for the confirmed outcome and :projection-entities to the original entity variables. ALV tracks named selections through aliases to subsequent ENTGET reads. The contract supplies no literal reply spelling, so use a terminated selection without a scripted reply.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
