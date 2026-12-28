@@ -372,6 +372,7 @@
                     :segment-contact ("adjacent" "separate")
                     :point-snap-use ("persistent" "temporary")
                     :snap-context ("active" "prompt")
+                    :cloud-positioning ("marker" "transform" "relative")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

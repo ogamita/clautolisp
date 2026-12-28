@@ -1801,6 +1801,10 @@ ALV-CMD-398 checks AutoCAD PCEXTRACTSECTION under --advanced. Specify :scan-cove
 
 ALV-CMD-399 checks BricsCAD V25 PCNEAREST under --advanced. Specify :point-snap-use as "persistent" or "temporary" and :snap-context as "active" or "prompt" when known. ALV also recognizes a snap at a LINE or PLINE point prompt including an unfinished COMMAND call. The command contract describes a temporary override. The system variable table does not confirm 3DOSMODE on BricsCAD, so ALV infers no specific variable write.
 
+** Check point cloud geolocation against required alignment operations
+
+ALV-CMD-400 checks BricsCAD V25 POINTCLOUDGEOGRAPHICLOCATION under --advanced. Specify :cloud-positioning as "marker", "transform" or "relative" for the required effect. Geolocation establishes the marker only. ALV checks the same localized mode as the LAS and LAZ format check ALV-CMD-244.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

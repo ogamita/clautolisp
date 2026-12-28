@@ -12481,14 +12481,14 @@
     (:id "ALV-CMD-399-NEG" :kind :negative :status :scenario :fixture "Use target-supported running snap setting or confirm intended transient behavior" :expect :no-finding)
     (:id "ALV-CMD-399-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-400" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-400" :revision 2 :category :cmd :volume :cad
    :title "Point cloud geolocation mode mistaken for transform or relative alignment"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Point cloud geolocation mode mistaken for transform or relative alignment" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDGEOGRAPHICLOCATION")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDGEOGRAPHICLOCATION" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-400-POS" :kind :positive :status :scenario :fixture "Verified Geolocation only establishes marker while consumer requires explicit transform or relative alignment" :expect :finding)
     (:id "ALV-CMD-400-NEG" :kind :negative :status :scenario :fixture "Choose verified Transform or Relative mode with corresponding coordinates and validate" :expect :no-finding)

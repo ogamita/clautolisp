@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check point cloud geolocation against required alignment operations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Distinguish temporary PCNEAREST overrides from running snap changes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check point cloud section boundaries against required scan coverage. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
