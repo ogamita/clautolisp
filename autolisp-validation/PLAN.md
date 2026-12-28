@@ -551,3 +551,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-410 Check global control frame hiding against the authorized subset.
 - [x] ALV-CMD-411 Detect repeated or collinear points in three-point arcs.
 - [x] ALV-CMD-412 Check three-point circles for repeated or collinear inputs.
+- [x] ALV-CMD-413 Compare explicit diameters to intended construction radii.

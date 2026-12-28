@@ -77,7 +77,7 @@
                      (and (equal method "NEW") (cloud-link-p value facts)))
              (1+ offset))))))
 
-(defun cloud-number (value)
+(defun command-number (value)
   (when (and (consp value) (eq :range (first value)) (= (second value) (third value)))
     (rationalize (second value))))
 
@@ -85,8 +85,8 @@
   (let ((position (cloud-insertion-position analysis target name args values facts)))
     (when (and position (command-point-input-p analysis (nth position args)))
       (destructuring-bind (scale rotation divisor) (getf facts :cloud-transform)
-        (let ((a (cloud-number (nth (1+ position) values)))
-              (b (cloud-number (nth (+ position 2) values)))
+        (let ((a (command-number (nth (1+ position) values)))
+              (b (command-number (nth (+ position 2) values)))
               (attach (equal name "-POINTCLOUDATTACH")))
           (when (and a b (/= scale rotation)
                      (= (* a divisor) (if attach rotation scale))
@@ -125,7 +125,7 @@
           ((and shape (command-point-input-p analysis (second inputs))
                 (or (command-point-input-p analysis (third inputs))
                     (and (equal shape "CIRCULAR")
-                         (plusp (or (cloud-number (nth (if pick 4 3) values)) 0)))))
+                         (plusp (or (command-number (nth (if pick 4 3) values)) 0)))))
            (fourth inputs)))))
 
 (defun check-cloud-crop-side (analysis name args values facts issue)
@@ -154,7 +154,7 @@
   (let ((mode (reference-choice analysis name (second args) '(("ALL" "_ALL" "_A") ("ID" "_ID")))))
     (cond ((equal mode "ALL") (values :all (third args)))
           ((equal mode "ID")
-           (let* ((value (third values)) (number (cloud-number value)))
+           (let* ((value (third values)) (number (command-number value)))
              (values (cond ((and (stringp value) (plusp (length value))) value)
                            ((and (integerp number) (not (minusp number))) (format nil "~D" number)))
                      (fourth args)))))))

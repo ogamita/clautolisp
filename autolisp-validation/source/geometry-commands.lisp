@@ -36,6 +36,26 @@
                    (if (third delta) delta (append delta '(0))))))
           (not (nonparallel-faces-p (list (offset b) (offset c)))))))))
 
+(defun construction-diameter-p (analysis name token)
+  (reference-choice analysis name token '(("DIAMETER" "_D" "_DIAMETER"))))
+
+(defun check-diameter-value (token value radius issue)
+  (let ((number (command-number value)))
+    (when (and radius number (= number (/ (first radius) (second radius))))
+      (funcall issue "ALV-CMD-413" token
+               "The diameter equals the intended radius. Double the value or use the radius prompt"
+               :warning))))
+
+(defun check-construction-diameters (analysis name args values facts issue)
+  (let* ((diameter (construction-diameter-p analysis name (third args)))
+         (index (if diameter 3 2)))
+    (when diameter
+      (check-diameter-value (fourth args) (fourth values) (getf facts :construction-radius) issue))
+    (when (and (equal name "TORUS") (plusp (or (command-number (nth index values)) 0))
+               (construction-diameter-p analysis name (nth (1+ index) args)))
+      (check-diameter-value (nth (+ index 2) args) (nth (+ index 2) values)
+                            (getf facts :tube-radius) issue))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (cond
     ((and (target-matches-p target :autocad)
@@ -73,5 +93,8 @@
      (funcall issue "ALV-CMD-412" (fifth args)
               "Repeated or collinear points cannot define a unique circle. Use three distinct noncollinear points"
               :warning))
+    ((and (member name '("CIRCLE" "SPHERE" "CONE" "CYLINDER" "TORUS") :test #'equal)
+          (command-point-input-p analysis (second args)))
+     (check-construction-diameters analysis name args values facts issue))
     ;; End of geometry checks.
     ))
