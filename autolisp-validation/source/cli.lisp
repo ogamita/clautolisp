@@ -14,7 +14,7 @@
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
                   --profile assurance checks ALV-CMD-013 (Report unresolved command inputs).~%~
                   --advanced checks ALV-CMD-004 through 012 and 014. Use --profile assurance for ALV-CMD-013.~%~
-                  --advanced checks drawing facts from :command-facts in --config ALV-CMD-016 through 021 and 023 through 030.~%~
+                  --advanced and portability use :command-facts in --config. ALV-CMD-031 checks PDF-only PLOT targets.~%~
                   --advanced   --infer-dependencies   --config FILE   --exceptions FILE~%~
                   --format unix|json|sexp|junit|sarif   --output FILE   --junit FILE~%~
                   -h, --help   --version~%~
@@ -26,6 +26,7 @@
     (let ((refactor (member profile '("refactoring" "architecture") :test #'equal)))
       (append (when (or refactor (equal profile "portability"))
                 (list :portability t :skip-names (not (enabled "ALV-CMD-001"))
+                      :command-facts (getf policy :command-facts)
                       :save-switch (and (enabled "ALV-CMD-025")
                                         (equal "full" (getf (getf policy :command-facts) :edition))
                                         (equal "switch" (getf (getf policy :command-facts) :save-intent)))

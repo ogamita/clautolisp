@@ -117,3 +117,13 @@
          (when (and current layer (string-equal current layer))
            (funcall issue "ALV-CMD-016" (third args)
                     "Cannot freeze the current layer. Make another layer current first" :warning)))))))
+
+(defun check-portable-drawing-command (analysis target args facts)
+  (let ((name (protocol-command analysis (first args))))
+    (flet ((warn-at (id arg message)
+             (add-finding analysis id message :severity :warning :span (object-span arg))))
+      (when (and (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
+                 (equal name "PLOT")
+                 (member (getf facts :platform) '("macos" "linux") :test #'equal)
+                 (equal (getf facts :plot-output) "printer"))
+        (warn-at "ALV-CMD-031" (first args) "PLOT on this BricsCAD platform can only produce PDF")))))

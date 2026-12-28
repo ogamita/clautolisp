@@ -170,6 +170,8 @@ ALV-CMD-028 checks BricsCAD V25 to V27 with :selection-scope "subset" in :comman
 ALV-CMD-029 checks ARRAYCLASSIC when :array-result "associative" is required in :command-facts. Legacy arrays contain independent copies. The alternative value is "copies".
 .PP
 ALV-CMD-030 checks :line-result "polyline" in :command-facts. Three or more literal points terminated with Enter produce separate LINE segments. Use PLINE for a single polyline or "segments" to accept separate entities.
+.PP
+ALV-CMD-031 runs with portability. For BricsCAD V25 to V27 with :platform "macos" or "linux" and :plot-output "printer" in :command-facts, PLOT cannot produce direct physical output. Select "pdf" for a file workflow.
 .SH EXIT STATUS
 .TP
 .B 0

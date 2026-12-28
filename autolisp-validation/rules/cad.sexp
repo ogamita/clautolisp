@@ -5032,14 +5032,14 @@
     (:id "ALV-CAD-216-NEG" :kind :negative :status :scenario :fixture "Set confirmed nonnegative explicit tolerance or accept host-calibrated tolerance" :expect :no-finding)
     (:id "ALV-CAD-216-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-031" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-031" :revision 2 :category :cmd :volume :cad
    :title "Native BricsCAD plot requires physical printer on PDF-only platform"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :availability :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
    :parameters ()
    :message "Native BricsCAD plot requires physical printer on PDF-only platform" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: PLOT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PLOT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-031-POS" :kind :positive :status :scenario :fixture "BricsCAD macOS/Linux target with PDF-only plot capability verified and PLOT required to print directly to physical device" :expect :finding)
     (:id "ALV-CMD-031-NEG" :kind :negative :status :scenario :fixture "PDF output accepted by policy or verified physical-device-capable target" :expect :no-finding)

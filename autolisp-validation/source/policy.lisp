@@ -58,6 +58,11 @@
 (defparameter *registry* (rest (registry-data "registry.sexp")))
 (defun registry-revision () (getf *registry* :revision))
 
+;; Use the registry for the command profiles. Keep opt-in and migration
+;; checks separate from the advanced correctness pass.
+(setf *advanced-rules* (remove-if (lambda (id) (uiop:string-prefix-p "ALV-CMD-" id)) *advanced-rules*)
+      *portable-command-rules* nil)
+
 (defparameter *rule-revisions*
   (let ((table (make-hash-table :test 'equal)))
     (unless (eql 1 (getf *registry* :schema)) (error "Unsupported ALV registry schema"))
@@ -71,6 +76,16 @@
           (let ((id (getf rule :id)) (revision (getf rule :revision)))
             (unless (and (stringp id) (typep revision '(integer 1)) (not (gethash id table)))
               (error "Invalid or duplicate rule ~A" id))
+            (when (and (uiop:string-prefix-p "ALV-CMD-" id)
+                       (eq :available (getf rule :implementation)))
+              (let ((profiles (getf rule :profiles)))
+                (cond ((or (member "correctness" profiles :test #'equal)
+                           (member "assurance" profiles :test #'equal))
+                       (push id *advanced-rules*))
+                      ((and (member "portability" profiles :test #'equal)
+                            (not (member id '("ALV-CMD-001" "ALV-CMD-002" "ALV-CMD-003"
+                                              "ALV-CMD-022" "ALV-CMD-025") :test #'equal)))
+                       (push id *portable-command-rules*)))))
             (setf (gethash id table) revision)))))
     table))
 
@@ -118,7 +133,7 @@
           when (member k '(:max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms))
             do (check-type v (integer 1)))
     (let ((facts (getf policy :command-facts)))
-      (validate-fields facts '(:line-result :array-result :selection-scope :copymode :terminal :blockeditlock :save-intent :edition :interaction :drawing :insert-interface :cador-build :required-effects :minsert-entities :space :current-layer :current-scale :referenced-scales))
+      (validate-fields facts '(:plot-output :platform :line-result :array-result :selection-scope :copymode :terminal :blockeditlock :save-intent :edition :interaction :drawing :insert-interface :cador-build :required-effects :minsert-entities :space :current-layer :current-scale :referenced-scales))
       (when (and (member :drawing facts)
                  (not (member (getf facts :drawing) '("unnamed" "read-only" "writable") :test #'equal)))
         (error "Invalid value for :drawing"))
@@ -143,6 +158,12 @@
       (when (and (member :line-result facts)
                  (not (member (getf facts :line-result) '("polyline" "segments") :test #'equal)))
         (error "Invalid value for :line-result"))
+      (when (and (member :platform facts)
+                 (not (member (getf facts :platform) '("macos" "linux" "windows") :test #'equal)))
+        (error "Invalid value for :platform"))
+      (when (and (member :plot-output facts)
+                 (not (member (getf facts :plot-output) '("printer" "pdf") :test #'equal)))
+        (error "Invalid value for :plot-output"))
       (when (and (member :insert-interface facts)
                  (not (member (getf facts :insert-interface) '("blocks-palette" "console") :test #'equal)))
         (error "Expected blocks-palette or console"))
@@ -200,7 +221,7 @@
         (destructuring-bind (id &rest fields) entry
           (validate-fields fields '(:level))
           (unless (rule-revision id) (error "Unknown rule ~A" id))
-          (unless (member id (append '("ALV-CMD-001" "ALV-CMD-002" "ALV-CMD-003" "ALV-CMD-022" "ALV-CMD-025" "ALV-CMD-015") *phase-rules* *advanced-rules* *metric-rules*) :test #'equal) (error "Unavailable rule ~A" id))
+          (unless (member id (append '("ALV-CMD-001" "ALV-CMD-002" "ALV-CMD-003" "ALV-CMD-022" "ALV-CMD-025" "ALV-CMD-015") *phase-rules* *advanced-rules* *portable-command-rules* *metric-rules*) :test #'equal) (error "Unavailable rule ~A" id))
           (when (member id seen :test #'equal) (error "Duplicate rule ~A" id))
           (push id seen)
           (unless (member (getf fields :level) '(:off :info :warning :error))

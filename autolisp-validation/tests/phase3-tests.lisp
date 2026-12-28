@@ -24,6 +24,12 @@
             (analyze-string source :dialect target :advanced (list :command-facts facts)))
         :key #'finding-id :test #'equal))
 
+(defun portable-hit (id source facts target)
+  (find id (analysis-diagnostics
+            (analyze-string source :dialect target
+                            :migration (profile-migration "portability" (list :command-facts facts))))
+        :key #'finding-id :test #'equal))
+
 (defun phase-three-tests ()
   (check-rule "ALV-TYPE-001" "(sqrt \"x\")" "(sqrt 4)" "(sqrt x)")
   (check-rule "ALV-TYPE-002" "(strlen nil)" "(strlen \"s\")" "(strlen x)")
@@ -606,4 +612,9 @@
     (assert (not (drawing-hit "ALV-CMD-030" "(command \"_PLINE\" '(0 0) '(1 1) '(1 2) \"\")" facts "bricscad-v26")))
     (assert (not (drawing-hit "ALV-CMD-030" source nil "bricscad-v26")))
     (assert (parse-policy "(alv-policy :schema 1 :command-facts (:line-result \"polyline\"))")))
+  (let ((text "(command \"_.PLOT\")"))
+    (dolist (platform '("macos" "linux"))
+      (assert (portable-hit "ALV-CMD-031" text (list :platform platform :plot-output "printer") "bricscad-v26")))
+    (dolist (facts '(nil (:platform "windows" :plot-output "printer") (:platform "linux" :plot-output "pdf")))
+      (assert (not (portable-hit "ALV-CMD-031" text facts "bricscad-v26")))))
   :done)
