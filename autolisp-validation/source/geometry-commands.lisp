@@ -128,6 +128,15 @@
                  (setf shape (and (every #'plusp numbers) (string-downcase choice)))))
              (setf args (nthcdr (1+ count) args) values (nthcdr (1+ count) values)))))
 
+(defun polygon-side-count (value)
+  (cond ((and (consp value) (eq :range (first value)) (integerp (second value))
+              (eql (second value) (third value)))
+         (second value))
+        ((and (stringp value) (<= 1 (length value) 128))
+         (let ((start (if (find (char value 0) "+-") 1 0)))
+           (when (and (< start (length value)) (every #'digit-char-p (subseq value start)))
+             (parse-integer value))))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (cond
     ((and (target-matches-p target :autocad)
@@ -175,6 +184,12 @@
        (when corner
          (funcall issue "ALV-CMD-416" corner
                   "Active fillet or chamfer conflicts with four sharp corners. Reset corner shaping before drawing"
+                  :warning))))
+    ((equal name "POLYGON")
+     (let ((count (polygon-side-count (second values))))
+       (when (and count (not (<= 3 count 1024)))
+         (funcall issue "ALV-CMD-417" (second args)
+                  (format nil "POLYGON received ~D sides. Choose a count from 3 through 1024" count)
                   :warning))))
     ;; End of geometry checks.
     ))

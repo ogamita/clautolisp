@@ -1920,6 +1920,10 @@ ALV-CMD-415 checks AutoCAD and BricsCAD ELLIPSE Arc under --advanced. For a conf
 
 ALV-CMD-416 checks AutoCAD and BricsCAD RECTANG under --advanced. Specify :rectangle-corners "sharp" or "any" and :rectangle-shaping "fillet", "chamfer" (active nonzero settings) or "off". Explicit numeric Fillet and Chamfer options supersede inherited shaping. Unresolved options or missing corner inputs leave the result unknown.
 
+** Validate polygon side counts against the inclusive command limits
+
+ALV-CMD-417 checks AutoCAD and BricsCAD POLYGON under --advanced. ALV checks the first response as a known integer or signed decimal integer string against 3 through 1024 inclusive. Unknown counts, defaults and fractional inputs are outside this check.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

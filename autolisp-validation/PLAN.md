@@ -555,3 +555,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-414 Check the ellipse distance prompt against the full second axis.
 - [x] ALV-CMD-415 Distinguish geometric angles from elliptical arc parameters.
 - [x] ALV-CMD-416 Check rectangle corner shaping against sharp corner requirements.
+- [x] ALV-CMD-417 Validate polygon side counts against the inclusive command limits.
