@@ -129,5 +129,22 @@
                              "The drawing, recipient and access level exceed the approved scope. Verify all three before disclosure"
                              :warning)
                     (return)))))
+    ((or (and (target-matches-p target :autocad) (equal name "COMPARE"))
+         (and (eq target :bricscad-v25) (equal name "DWGCOMPARE")))
+     (let ((start (getf facts :comparison-start)))
+       (when start
+         (setf (effect-state-facts state)
+               (list :comparison-state (if (equal start "started") "active" (getf facts :comparison-state)))))))
+    ((or (and (target-matches-p target :autocad)
+              (member name '("COMPARECLOSE" "COMPAREEXPORT") :test #'equal))
+         (and (eq target :bricscad-v25) (equal name "ENDCOMPARE")))
+     (let ((phase (getf facts :comparison-state)))
+       (when (equal phase "idle")
+         (funcall issue "ALV-CMD-511" (first args)
+                  "No comparison is active. Start a drawing comparison and verify its state before exporting or closing"
+                  :warning))
+       (when phase
+         (setf (effect-state-facts state)
+               (list :comparison-state (if (equal name "COMPAREEXPORT") phase "idle"))))))
     ;; End of session checks.
     ))

@@ -1135,6 +1135,8 @@ ALV-CMD-508 checks BricsCAD V25 RECSCRIPT and STOPSCRIPT under --advanced. Speci
 ALV-CMD-509 checks AutoCAD and BricsCAD SECURITYOPTIONS and BricsCAD V25 SECURITY under --profile security or assurance. Set :security-purpose to "executables", "drawing" or "vba". Compare the required capability with executable restrictions on AutoCAD, drawing encryption on BricsCAD, and VBA macro policy for SECURITY. Dialog invocation alone does not establish a settings change.
 .PP
 ALV-CMD-510 checks AutoCAD SHARE and BricsCAD V25 MAIL under --profile security or assurance. Provide :drawing-disclosures and :drawing-grants as rows ("drawing-ID" "recipient-ID" "view" or "edit" or "attachment"). Use canonical identifiers. List only confirmed deliveries, excluding drafts. Grants are exhaustive when supplied. Edit includes view but does not authorize an attachment. Missing grants or unresolved deliveries are inconclusive.
+.PP
+ALV-CMD-511 checks AutoCAD COMPAREEXPORT and COMPARECLOSE and BricsCAD V25 ENDCOMPARE under --advanced. Set :comparison-state "active" or "idle". For COMPARE or DWGCOMPARE specify :comparison-start "started" or "cancelled". Closing an active comparison ends the session. An unresolved start does not prove a comparison is active.
 .SH EXIT STATUS
 .TP
 .B 0

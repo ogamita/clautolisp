@@ -432,6 +432,8 @@
                     :script-recording ("active" "idle")
                     :record-start ("saved" "cancelled")
                     :security-purpose ("executables" "drawing" "vba")
+                    :comparison-state ("active" "idle")
+                    :comparison-start ("started" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

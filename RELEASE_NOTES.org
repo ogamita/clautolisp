@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Track active drawing comparisons across export and close commands. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check drawing disclosures against recipient and access grants. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check dialect-specific security dialog capabilities. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

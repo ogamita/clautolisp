@@ -15134,14 +15134,14 @@
     (:id "ALV-CMD-510-NEG" :kind :negative :status :scenario :fixture "Authorize actual recipients, file and permissions before sharing" :expect :no-finding)
     (:id "ALV-CMD-510-UNKNOWN" :kind :unknown :status :scenario :fixture "Effective recipient, file content or permission unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-511" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-511" :revision 2 :category :cmd :volume :cad
    :title "Comparison operation requires active comparison session"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :effects)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Comparison operation requires active comparison session" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: COMPARECLOSE" "AutoLISP Spec 0.14.87 / Command Entry: COMPAREEXPORT" "AutoLISP Spec 0.14.87 / Command Entry: ENDCOMPARE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: COMPARECLOSE" "AutoLISP Spec 0.14.87 / Command Entry: COMPAREEXPORT" "AutoLISP Spec 0.14.87 / Command Entry: ENDCOMPARE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-511-POS" :kind :positive :status :scenario :fixture "Verified operation requires active comparison but none exists" :expect :finding)
     (:id "ALV-CMD-511-NEG" :kind :negative :status :scenario :fixture "Establish active comparison session and verify mode" :expect :no-finding)
