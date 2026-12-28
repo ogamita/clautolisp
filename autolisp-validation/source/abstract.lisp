@@ -5,7 +5,7 @@
 
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
-    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-005"))
+    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-005"))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)
@@ -130,6 +130,13 @@
                    (gap "Unmodeled effect control path"))
                   (t
                    (let* ((values (loop for a in args collect (evaluate a s))) (v (first values)))
+                     (when (and (member op '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal)
+                                (member (command-target analysis) '(:bricscad-v27 :clautolisp))
+                                (equal "TEXT" (protocol-command analysis (first args)))
+                                (protocol-point-p (second args)))
+                       (when (text-initial-option-p analysis (string-literal (third args)))
+                         (issue "ALV-CMD-008" (third args)
+                                "Specify the TEXT option before the insertion point" :warning)))
                      (when (and (member op '("COMMAND-S" "VL-CMDF") :test #'equal)
                                 (member (command-target analysis) '(:autocad-2022 :autocad-2026 :clautolisp))
                                 (unshadowed-name-p analysis owner "ENTLAST"))

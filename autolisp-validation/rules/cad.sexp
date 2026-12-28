@@ -767,14 +767,14 @@
     (:id "ALV-CMD-007-NEG" :kind :negative :status :scenario :fixture "verify intended entity or postcondition" :expect :no-finding)
     (:id "ALV-CMD-007-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-008" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-008" :revision 2 :category :cmd :volume :cad
    :title "Token option invalid in proven prompt state"
    :class :c :scope :command-token :requires (:source-spans :ast :target :command-contracts :command-traces)
-   :applicability (:source-available :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Token option invalid in proven prompt state" :anchor "Offending token and related prompt state"
-   :references ("catalogue@c0be72cd:ALV-CMD-008")
+   :references ("catalogue@c0be72cd:ALV-CMD-008" "probe-results/optkw/fr_FR/bricscad-v27-windows-paired.sexp" "clautolisp/cador/source/command-api.lisp")
    :tests (
     (:id "ALV-CMD-008-POS" :kind :positive :status :scenario :fixture "known TEXT prompt state does not accept supplied option under fixed-height style contract" :expect :finding)
     (:id "ALV-CMD-008-NEG" :kind :negative :status :scenario :fixture "accepted option at matching prompt state" :expect :no-finding)

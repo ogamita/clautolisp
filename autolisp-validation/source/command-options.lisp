@@ -47,6 +47,15 @@
     ("_WIPEOUT" "POLYLINE" "FRAMES")
     ("_XLINE" "HORIZONTAL" "VERTICAL" "HOR" "VER" "ANGLE" "ANG" "BISECT" "PARALLEL" "OFFSET")))
 
+(defun text-initial-option-p (analysis token)
+  (when (stringp token)
+    (let ((choices (cdr (assoc "_TEXT" *initial-option-choices* :test #'equal))))
+      (or (and (uiop:string-prefix-p "_" token)
+               (member (string-upcase (subseq token 1)) choices :test #'equal))
+          (and (eq (command-target analysis) :bricscad-v27)
+               (prompt-choice (analysis-dialect analysis) "fr_FR" "_TEXT" "_TEXT"
+                              token choices t))))))
+
 (defun option-command (token translated)
   (let ((name (string-left-trim ".'" (or translated token))))
     (when (uiop:string-prefix-p "_" name)

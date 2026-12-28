@@ -366,4 +366,11 @@
                            "(defun f (command) (if (command \"_LINE\") 1))"
                            "(if (quote (command \"_LINE\")) 1)"))
              (assert (not (command-hit "ALV-CMD-007" text dialect)))))
+  (assert (command-hit "ALV-CMD-008" "(command \"_TEXT\" '(0 0) \"utiliser un Style défini\")" "bricscad-v27"))
+  (dolist (dialect '("bricscad-v27" "clautolisp"))
+    (assert (command-hit "ALV-CMD-008" "(command \"_.TEXT\" '(0 0) \"_Style\")" dialect))
+    (dolist (source '("(command \"_TEXT\" \"_STYLE\" \"foo\" '(1 1) 0 \"_STYLE\")"
+                      "(command-s \"_TEXT\" '(0 0) 2 0 \"_JUSTIFY\")"
+                      "(vl-cmdf \"_TEXT\" p \"_STYLE\")"))
+      (assert (not (command-hit "ALV-CMD-008" source dialect)))))
   :done)
