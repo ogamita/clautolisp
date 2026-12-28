@@ -277,6 +277,10 @@ ALV-CMD-017 recognizes -SCALELISTEDIT Delete on BricsCAD V25 through V27. The 1:
 
 ALV-CMD-018 accepts :space "model", "paper" or "viewport" in :command-facts. Viewport means model space inside a layout viewport. Check ALIGNSPACE, VPSYNC and SOLPROF on BricsCAD, SOLPROF on AutoCAD, and PLACEVIEW and DMTHREAD on measured BricsCAD V25.
 
+** Reject EXPLODE of a known MINSERT
+
+ALV-CMD-019 checks a single EXPLODE operand on AutoCAD 2022 and 2026. Supply :minsert-entities as a list of variable names bound to MINSERT entities in :command-facts. An assignment invalidates that variable. Ordinary inserts and ambiguous selections are excluded.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

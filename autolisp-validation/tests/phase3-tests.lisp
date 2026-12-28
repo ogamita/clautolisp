@@ -503,4 +503,10 @@
            (assert (not (drawing-hit "ALV-CMD-018" text nil "bricscad-v25"))))
   (assert (not (drawing-hit "ALV-CMD-018" "(command \"_ALIGNSPACE\")"
                             '(:space "model") "autocad-2022")))
+  (let ((facts '(:minsert-entities ("array"))))
+    (assert (drawing-hit "ALV-CMD-019" "(command \"_.EXPLODE\" array \"\")" facts "autocad-2022"))
+    (dolist (text '("(command \"_EXPLODE\" ordinary)" "(command \"_EXPLODE\" array other \"\")"
+                    "(setq array ordinary) (command \"_EXPLODE\" array)"))
+      (assert (not (drawing-hit "ALV-CMD-019" text facts "autocad-2022"))))
+    (assert (not (drawing-hit "ALV-CMD-019" "(command \"_EXPLODE\" array)" nil "autocad-2022"))))
   :done)

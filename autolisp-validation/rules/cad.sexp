@@ -2003,14 +2003,14 @@
     (:id "ALV-CMD-018-NEG" :kind :negative :status :scenario :fixture "Use command in proven required space and other eligibility conditions" :expect :no-finding)
     (:id "ALV-CMD-018-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-019" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-019" :revision 2 :category :cmd :volume :cad
    :title "MINSERT result selected for EXPLODE despite nonexplodable contract"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-traces :host-state :abstract-values :dxf-schema)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "MINSERT result selected for EXPLODE despite nonexplodable contract" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: MINSERT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MINSERT" "probes/sunset/results/activex-step2h-autocad-2022.txt")
    :tests (
     (:id "ALV-CMD-019-POS" :kind :positive :status :scenario :fixture "Known MINSERT rectangular array; EXPLODE trace selects only that entity intending ordinary exploded results" :expect :finding)
     (:id "ALV-CMD-019-NEG" :kind :negative :status :scenario :fixture "Use individually constructed inserts or verified compatible representation" :expect :no-finding)

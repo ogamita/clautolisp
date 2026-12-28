@@ -5,7 +5,7 @@
 
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
-    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-012" "ALV-CMD-013" "ALV-CMD-014" "ALV-CMD-016" "ALV-CMD-017" "ALV-CMD-018" "ALV-CMD-005"))
+    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-012" "ALV-CMD-013" "ALV-CMD-014" "ALV-CMD-016" "ALV-CMD-017" "ALV-CMD-018" "ALV-CMD-019" "ALV-CMD-005"))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)
@@ -134,6 +134,13 @@
                   ((member op '("DEFUN" "DEFUN-Q" "LAMBDA" "QUOTE") :test #'equal) :unknown)
                   ((equal op "SETQ")
                    (loop for (target expr) on args by #'cddr for v = (evaluate expr s)
+                         do (when (getf (effect-state-facts s) :minsert-entities)
+                              (setf (effect-state-facts s)
+                                    (list* :minsert-entities
+                                           (remove (name-of target)
+                                                   (getf (effect-state-facts s) :minsert-entities)
+                                                   :test #'string-equal)
+                                           (effect-state-facts s))))
                          do (push (cons (name-of target) v) (effect-state-vars s))
                          finally (return v)))
                   ((equal op "WHILE")

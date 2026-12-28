@@ -146,6 +146,8 @@ ALV-CMD-016 checks -LAYER Freeze against the current layer on BricsCAD V25 to V2
 ALV-CMD-017 recognizes -SCALELISTEDIT Delete on BricsCAD V25 through V27. The 1:1 scale is protected. Supply :current-scale or :referenced-scales (a list of names) in :command-facts for other protected scales. A literal CANNOSCALE assignment updates the current name.
 .PP
 ALV-CMD-018 accepts :space "model", "paper" or "viewport" in :command-facts. Viewport means model space inside a layout viewport. Check ALIGNSPACE, VPSYNC and SOLPROF on BricsCAD, SOLPROF on AutoCAD, and PLACEVIEW and DMTHREAD on measured BricsCAD V25.
+.PP
+ALV-CMD-019 checks a single EXPLODE operand on AutoCAD 2022 and 2026. Supply :minsert-entities as a list of variable names bound to MINSERT entities in :command-facts. An assignment invalidates that variable. Ordinary inserts and ambiguous selections are excluded.
 .SH EXIT STATUS
 .TP
 .B 0
