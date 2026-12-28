@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check the selected alignment type for 3D construction. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check terrain draping for horizontal alignment consumers. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check registration of drafting breaklines on the terrain surface. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

@@ -727,6 +727,8 @@ ALV-CMD-304 checks BricsCAD V25 CIVILDWGEXPORT under --advanced. Specify :civil-
 ALV-CMD-305 checks native BREAKLINE under --advanced. Specify :breakline-polyline for the created annotation ID and :terrain-breaklines for IDs required to constrain the target TIN. Supply :registered-breaklines as the complete inventory at use after any TINEDIT or -TINEDIT operations. An empty inventory confirms no registration. An omitted inventory is unknown.
 .PP
 ALV-CMD-306 checks BricsCAD V25 ALIGNMENT under --advanced. List completed horizontal alignments in :horizontal-paths, those draped on a verified TIN in :draped-paths and IDs needed as 3D terrain paths in :terrain-paths. Supply the complete draped set, including an empty list when no drape occurred.
+.PP
+ALV-CMD-307 checks BricsCAD V25 ALIGNMENT3D under --advanced. Specify :alignment-types (("axis" "horizontal") ("profile" "vertical")) for verified entity bindings. Reassignment invalidates the initial type. Unresolved picks do not establish an incompatible source.
 .SH EXIT STATUS
 .TP
 .B 0

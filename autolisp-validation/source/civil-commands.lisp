@@ -12,6 +12,10 @@
                       (and (stringp (fourth values)) (string-equal format-name (fourth values)))))
              (equal "file" (getf facts :survey-source))))))
 
+(defun selected-alignment-type (arg facts)
+  (when (and (name-of arg) (edge-input-p arg))
+    (second (assoc (name-of arg) (getf facts :alignment-types) :test #'string-equal))))
+
 (defun check-civil-command (analysis name args values facts issue)
   (when (member name '("CIVILPOINT" "-CIVILPOINT") :test #'equal)
     (let ((point (getf facts :survey-xyz)) (graphic (getf facts :graphic-xyz))
@@ -107,5 +111,10 @@
              (funcall issue "ALV-CMD-306" (first args)
                       (format nil "Horizontal paths ~{~A~^, ~} lack terrain elevations. Drape them on the intended TIN or create 3D alignments" missing)
                       :warning))))))
+    ((and (equal name "ALIGNMENT3D")
+          (equal "horizontal" (selected-alignment-type (second args) facts)))
+     (funcall issue "ALV-CMD-307" (second args)
+              "ALIGNMENT3D requires a vertical alignment. Select the profile or drape the horizontal alignment on a TIN"
+              :warning))
     ;; End of Civil checks.
     ))

@@ -445,3 +445,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-304 Check editable Civil object requirements in native CAD exports.
 - [x] ALV-CMD-305 Check registration of drafting breaklines on the terrain surface.
 - [x] ALV-CMD-306 Check terrain draping for horizontal alignment consumers.
+- [x] ALV-CMD-307 Check the selected alignment type for 3D construction.

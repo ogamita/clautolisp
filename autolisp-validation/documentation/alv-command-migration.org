@@ -1429,6 +1429,10 @@ ALV-CMD-305 checks native BREAKLINE under --advanced. Specify :breakline-polylin
 
 ALV-CMD-306 checks BricsCAD V25 ALIGNMENT under --advanced. List completed horizontal alignments in :horizontal-paths, those draped on a verified TIN in :draped-paths and IDs needed as 3D terrain paths in :terrain-paths. Supply the complete draped set, including an empty list when no drape occurred.
 
+** Check the selected alignment type for 3D construction
+
+ALV-CMD-307 checks BricsCAD V25 ALIGNMENT3D under --advanced. Specify :alignment-types (("axis" "horizontal") ("profile" "vertical")) for verified entity bindings. Reassignment invalidates the initial type. Unresolved picks do not establish an incompatible source.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
