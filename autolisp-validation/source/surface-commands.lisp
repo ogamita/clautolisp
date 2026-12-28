@@ -36,6 +36,16 @@
               (loop for profile in profiles
                     collect (list (first profile) (second profile) (car (last profile))))))))))
 
+(defun swapped-surface-axes-p (edges facts)
+  (let ((m (getf facts :surftab1)) (n (getf facts :surftab2))
+        (required (getf facts :surface-m-edges)))
+    (and m n (plusp m) (plusp n) (/= m n)
+         (not (member (first (first edges)) required :test #'string-equal))
+         (some (lambda (edge)
+                 (and (member (first edge) required :test #'string-equal)
+                      (intersection (rest (first edges)) (rest edge) :test #'equal)))
+               (rest edges)))))
+
 (defun check-surface-command (analysis target name args facts issue)
   (when (and (target-matches-p target :autocad)
              (member name '("PLANESURF" "THICKEN") :test #'equal))
@@ -50,6 +60,10 @@
                     :warning)))))
     ((equal name "EDGESURF")
      (let ((edges (surface-edge-rows args facts)))
+       (when (and edges (mesh-cycle-p edges) (swapped-surface-axes-p edges facts))
+         (funcall issue "ALV-CMD-449" (second args)
+                  "The first curve sets M and exchanges the required mesh densities. Select the intended M edge or its opposite first"
+                  :warning))
        (when (and edges (not (mesh-cycle-p edges)))
          (funcall issue "ALV-CMD-448" (first args)
                   "The four edge curves do not form one closed loop. Check endpoint connectivity before EDGESURF"

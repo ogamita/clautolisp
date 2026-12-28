@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check edge surface density axes against the first selected curve. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check connectivity of the four edge surface curves. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check source retention under the effective DELOBJ setting. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

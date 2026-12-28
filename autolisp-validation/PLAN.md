@@ -587,3 +587,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-446 Check closure and planarity of planar surface object boundaries.
 - [x] ALV-CMD-447 Check source retention under the effective DELOBJ setting.
 - [x] ALV-CMD-448 Check connectivity of the four edge surface curves.
+- [x] ALV-CMD-449 Check edge surface density axes against the first selected curve.
