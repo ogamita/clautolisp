@@ -316,7 +316,7 @@
                           (when command
                             (issue "ALV-CMD-057" command
                                    "REGION creates one region per loop. ENTLAST returns only the last one" :warning)))
-                        :unknown)
+                        (if (getf (effect-state-facts s) :last-minsert) :minsert-array :unknown))
                        ((and (eq v :entry-document) (getf (effect-state-facts s) :closed-documents)
                              (stringp op) (unshadowed-name-p analysis owner op)
                              (or (uiop:string-prefix-p "VLA-GET-" op)

@@ -330,6 +330,12 @@
   (let ((name (protocol-command analysis (first args)))
         (target (command-target analysis))
         (facts (effect-state-facts state)))
+    (when (and (native-cad-p target) (equal name "EXPLODE"))
+      (loop for arg in (rest args) for value in (rest values)
+            until (equal "" (string-literal arg))
+            when (eq value :minsert-array)
+              do (funcall issue "ALV-CMD-113" arg
+                          "MINSERT arrays cannot be exploded. Create separate block references" :warning)))
     (check-command-requirements :advanced target name args facts issue)
     (when (and (native-cad-p target) (member name '("CHAMFER" "FILLET") :test #'equal)
                (equal "successful" (getf facts :edge-operation))

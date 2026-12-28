@@ -148,6 +148,7 @@
                     :replacement-scope ("all" "selected")
                     :resetblock-result ("success" "cancelled")
                     :custom-value-use ("required" "restored" "discarded")
+                    :minsert-result ("success" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

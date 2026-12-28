@@ -49,6 +49,17 @@
       (funcall issue "ALV-CMD-109" (first args)
                "BCOUNT skips nested blocks. Traverse definitions and account for each reference instance" :warning))))
 
+(defun minsert-array-p (inputs)
+  (let ((block (string-literal (first inputs))))
+    (and (= 9 (length inputs)) block (not (member block '("" "?") :test #'equal))
+         (protocol-point-p (second inputs))
+         (every #'option-number-p (subseq inputs 2 5))
+         (every (lambda (item)
+                  (and (typep item 'clautolisp.autolisp-reader:integer-object)
+                       (plusp (clautolisp.autolisp-reader:integer-object-value item))))
+                (subseq inputs 5 7))
+         (every #'option-number-p (nthcdr 7 inputs)))))
+
 (defun check-block-command (target name args facts state issue)
   (let ((editor (getf facts :blockeditor)))
     (when (and (or (equal name "BLOCKREPLACE")
@@ -68,6 +79,9 @@
         (when (selected-entity-p item facts :customized-references)
           (funcall issue "ALV-CMD-112" item
                    "RESETBLOCK restores default properties. Save and restore required custom values" :warning))))
+    (when (and (equal name "MINSERT") (equal "success" (getf facts :minsert-result))
+               (minsert-array-p (rest args)))
+      (setf (effect-state-facts state) (list :last-minsert t)))
     (when (target-matches-p target :autocad)
       (when (equal name "BCOUNT") (check-block-count args facts issue))
       (when (and (eql editor 1)

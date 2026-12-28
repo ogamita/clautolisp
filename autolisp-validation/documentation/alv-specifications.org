@@ -704,6 +704,10 @@ ALV-CMD-111 checks BLOCKREPLACE and BricsCAD V25 -BLOCKREPLACE under --advanced.
 
 ALV-CMD-112 checks successful RESETBLOCK selections under --advanced. Declare :resetblock-result "success" and :customized-references ("door") for dynamic or parametric references with nondefault values. Set :custom-value-use to "required" if those values must survive, or "restored" when restored separately.
 
+** Trace MINSERT arrays from ENTLAST to EXPLODE
+
+ALV-CMD-113 checks EXPLODE under --advanced on native targets. With :minsert-result "success", ALV recognizes the positional MINSERT form with literal positive row and column counts and tracks its ENTLAST result through assignments. Use separate inserts when decomposition is required.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
