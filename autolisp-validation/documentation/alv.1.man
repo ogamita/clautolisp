@@ -779,6 +779,8 @@ ALV-CMD-330 checks BricsCAD V25 TINVOLUME under --advanced. Identify the intende
 ALV-CMD-331 checks BricsCAD V25 TINVOLUME under --advanced. Supply :volume-site as required region IDs and :volume-coverage rows (boundary-variable region-ID ...) listing the complete coverage of each measured boundary. An absent row means unknown coverage. Both surface comparisons and explicit Elevation followed by a numeric height are supported.
 .PP
 ALV-CMD-332 checks BricsCAD V25 TINVOLUME under --advanced. Supply :volume-revisions rows (surface-variable revision-at-last-calculation revision-at-statistics-use) with monotone nonnegative integer revisions, and :volume-update as "manual" or "live". Use the last recomputation before reading the result. A CVASSOCIATIVITY write invalidates the mode without decoding undocumented masks.
+.PP
+ALV-CMD-333 checks BricsCAD V25 TINWATERDROP under --advanced. Specify :water-drop-result as "preview" or "created" and :water-drop-use as "polyline" when ENTLAST is expected to yield the new flow path. A preview followed by ENTLAST triggers the warning. Use "inspection" for unrelated database checks.
 .SH EXIT STATUS
 .TP
 .B 0

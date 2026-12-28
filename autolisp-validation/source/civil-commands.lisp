@@ -368,5 +368,9 @@
        (funcall issue "ALV-CMD-330" (second args)
                 "TINVOLUME reverses the project base and comparison surfaces. Select the base first and verify cut and fill signs"
                 :warning)))
+    ((and (equal name "TINWATERDROP")
+          (equal "preview" (getf facts :water-drop-result))
+          (equal "polyline" (getf facts :water-drop-use)))
+     (setf (effect-state-facts state) (list :water-drop-preview (first args))))
     ;; End of Civil checks.
     ))

@@ -471,3 +471,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-330 Check TINVOLUME surface order against project cut and fill roles.
 - [x] ALV-CMD-331 Check TINVOLUME boundary coverage against required site regions.
 - [x] ALV-CMD-332 Check nonassociative volume statistics against source revisions at use.
+- [x] ALV-CMD-333 Check water drop previews before acquiring a permanent polyline.

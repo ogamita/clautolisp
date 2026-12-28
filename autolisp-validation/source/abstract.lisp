@@ -397,6 +397,11 @@
                         :unknown)
                        ((and (equal op "ENTLAST") (null args)
                              (unshadowed-name-p analysis owner "ENTLAST"))
+                        (let ((preview (getf (effect-state-facts s) :water-drop-preview)))
+                          (when preview
+                            (issue "ALV-CMD-333" preview
+                                   "TINWATERDROP only previewed the path. Confirm creation before acquiring the 3D polyline with ENTLAST"
+                                   :warning)))
                         (let ((command (getf (effect-state-facts s) :multiple-regions)))
                           (when command
                             (issue "ALV-CMD-057" command

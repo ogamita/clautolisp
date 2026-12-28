@@ -326,6 +326,8 @@
                     :tin-modification ("in-place" "copy")
                     :projection-originals ("removed" "retained")
                     :volume-update ("manual" "live")
+                    :water-drop-result ("preview" "created")
+                    :water-drop-use ("polyline" "inspection")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

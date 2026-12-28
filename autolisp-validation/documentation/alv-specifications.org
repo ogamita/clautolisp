@@ -1584,6 +1584,10 @@ ALV-CMD-331 checks BricsCAD V25 TINVOLUME under --advanced. Supply :volume-site 
 
 ALV-CMD-332 checks BricsCAD V25 TINVOLUME under --advanced. Supply :volume-revisions rows (surface-variable revision-at-last-calculation revision-at-statistics-use) with monotone nonnegative integer revisions, and :volume-update as "manual" or "live". Use the last recomputation before reading the result. A CVASSOCIATIVITY write invalidates the mode without decoding undocumented masks.
 
+** Check water drop previews before acquiring a permanent polyline
+
+ALV-CMD-333 checks BricsCAD V25 TINWATERDROP under --advanced. Specify :water-drop-result as "preview" or "created" and :water-drop-use as "polyline" when ENTLAST is expected to yield the new flow path. A preview followed by ENTLAST triggers the warning. Use "inspection" for unrelated database checks.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
