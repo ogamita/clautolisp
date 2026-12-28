@@ -381,6 +381,10 @@ ALV-CMD-043 checks ANNORESET for native targets under --advanced with :command-f
 
 ALV-CMD-044 checks ANNOUPDATE for native targets under --advanced with :command-facts (:annotation-style "non-annotative" :alternate-scales "present" :scale-intent "preserve"). ANNOUPDATE removes alternate representations when the new style is non-annotative. Keep an annotative style to preserve them.
 
+** Check jogged dimension distance assumptions
+
+ALV-CMD-045 checks DIMJOGLINE for autocad targets under --advanced with :command-facts (:dimension-length "different" :dimension-use "drawing-distance"). A jogged dimension gives the actual size. Measure the drawing geometry directly for drawing distance.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

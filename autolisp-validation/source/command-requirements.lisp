@@ -48,6 +48,10 @@
       (:alternate-scales "present" "absent")
       (:scale-intent "preserve" "discard"))
      "ANNOUPDATE removes alternate representations when the new style is non-annotative. Keep an annotative style to preserve them" :warning)
+    ("ALV-CMD-045" :advanced :autocad ("DIMJOGLINE") :add-jog
+     ((:dimension-length "different" "equal")
+      (:dimension-use "drawing-distance" "actual-size"))
+     "A jogged dimension gives the actual size. Measure the drawing geometry directly for drawing distance" :warning)
     ;; End of command requirements.
     ))
 
@@ -89,6 +93,8 @@
 (defun required-inputs-p (inputs args)
   (case inputs
     (:front-text (member (string-literal (first args)) '("_Text" "_All") :test #'equalp))
+    (:add-jog (and (= 2 (length args)) (required-inputs-p :selection args)
+                   (or (equal "" (string-literal (second args))) (protocol-point-p (second args)))))
     (:command t)
     (:operand (and args (not (named-p (first args) "NIL"))
                    (not (equal "" (string-literal (first args))))))

@@ -688,4 +688,13 @@
                              '(:scale-positions "independent" :offset-intent "preserve") "autocad-2022" :advanced)
   (check-command-requirement "ALV-CMD-044" "(command \"_.ANNOUPDATE\" e \"\")"
                              '(:annotation-style "non-annotative" :alternate-scales "present" :scale-intent "preserve") "autocad-2022" :advanced)
+  (let ((facts '(:dimension-length "different" :dimension-use "drawing-distance"))
+        (add "(command \"_.DIMJOGLINE\" dim '(3 4))"))
+    (assert (drawing-hit "ALV-CMD-045" add facts "autocad-2022"))
+    (assert (not (drawing-hit "ALV-CMD-045" add facts "bricscad-v25")))
+    (dolist (input '("\"_Remove\" dim" "dim" "dim unknown"))
+      (assert (not (drawing-hit "ALV-CMD-045" (format nil "(command \"_.DIMJOGLINE\" ~A)" input)
+                                facts "autocad-2022")))))
+  (check-command-requirement "ALV-CMD-045" "(command \"_.DIMJOGLINE\" dim \"\")"
+                             '(:dimension-length "different" :dimension-use "drawing-distance") "autocad-2026" :advanced)
   :done)

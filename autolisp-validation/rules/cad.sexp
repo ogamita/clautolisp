@@ -5409,14 +5409,14 @@
     (:id "ALV-CMD-044-NEG" :kind :negative :status :scenario :fixture "Preserve annotative style or explicitly authorize representation removal" :expect :no-finding)
     (:id "ALV-CMD-044-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-045" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-045" :revision 2 :category :cmd :volume :cad
    :title "Jogged dimension annotation mistaken for measured drawing distance"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :geometry-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Jogged dimension annotation mistaken for measured drawing distance" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIMJOGLINE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIMJOGLINE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-045-POS" :kind :positive :status :scenario :fixture "Verified dimension jog depicts a break and annotation denotes actual object distance, proven different from drawn geometry; code treats displayed value as measured length" :expect :finding)
     (:id "ALV-CMD-045-NEG" :kind :negative :status :scenario :fixture "Determine drawing distance from geometry or use annotation for its actual-size intent" :expect :no-finding)
