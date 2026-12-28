@@ -2252,6 +2252,10 @@ ALV-CMD-498 checks AutoCAD -PAGESETUP under --advanced. Set :plot-interface "pro
 
 ALV-CMD-499 checks AutoCAD -PLOTSTAMP under --profile security or assurance. Set :stamp-logging "enabled" or "disabled" for the effective log branch including PSS defaults. Compare :stamp-log-path with :stamp-log-roots using absolute Windows paths, and :stamp-fields with :allowed-stamp-fields using field names. Missing authorization is inconclusive. Explicit Off suppresses the check.
 
+** Check QPRINT against default printer availability and destination
+
+ALV-CMD-500 checks BricsCAD V25 QPRINT under --advanced. Specify :printer-status "absent" or "configured". With a configured printer, compare :default-printer and :required-printer names case-insensitively. A missing printer triggers a warning without requiring a destination name. Unknown state or an incomplete device comparison is inconclusive.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

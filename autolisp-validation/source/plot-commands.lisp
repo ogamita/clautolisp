@@ -71,5 +71,15 @@
              (field
               (funcall issue "ALV-CMD-499" (first args)
                        "A plot stamp field is unauthorized for logging. Remove it or disable logging" :warning)))))
+    ((and (eq target :bricscad-v25) (equal name "QPRINT"))
+     (let ((status (getf facts :printer-status)) (device (getf facts :default-printer))
+           (required (getf facts :required-printer)))
+       (cond ((equal status "absent")
+              (funcall issue "ALV-CMD-500" (first args)
+                       "QPRINT has no default printer. Configure and verify the destination before printing" :warning))
+             ((and (equal status "configured") device required (not (string-equal device required)))
+              (funcall issue "ALV-CMD-500" (first args)
+                       "QPRINT uses a different default printer. Verify the approved device before sending the drawing"
+                       :warning)))))
     ;; End of plot checks.
     ))

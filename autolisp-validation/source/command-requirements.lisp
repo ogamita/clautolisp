@@ -419,6 +419,7 @@
                     :plot-interface ("dialog" "prompts")
                     :plot-completion ("required" "optional")
                     :stamp-logging ("enabled" "disabled")
+                    :printer-status ("configured" "absent")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

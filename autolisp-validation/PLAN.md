@@ -638,3 +638,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-497 Check AutoCAD page setup import tokens on BricsCAD dialog paths.
 - [x] ALV-CMD-498 Validate page setup media and units on the selected plotter.
 - [x] ALV-CMD-499 Check plot stamp logging paths and disclosed drawing fields.
+- [x] ALV-CMD-500 Check QPRINT against default printer availability and destination.

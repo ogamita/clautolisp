@@ -14730,14 +14730,14 @@
     (:id "ALV-CMD-499-NEG" :kind :negative :status :scenario :fixture "Authorize destination and included fields or disable logging" :expect :no-finding)
     (:id "ALV-CMD-499-UNKNOWN" :kind :unknown :status :scenario :fixture "Effective logging path, fields or authorization unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-500" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-500" :revision 2 :category :cmd :volume :cad
    :title "Quick print relies on absent or unintended default printer"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Quick print relies on absent or unintended default printer" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: QPRINT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: QPRINT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-500-POS" :kind :positive :status :scenario :fixture "Verified no default printer is configured or its device differs from required approved output destination" :expect :finding)
     (:id "ALV-CMD-500-NEG" :kind :negative :status :scenario :fixture "Configure and verify default print configuration before invoking quick print" :expect :no-finding)

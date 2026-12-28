@@ -800,7 +800,7 @@ class RegistryTests(unittest.TestCase):
                 self.assertIn("target", r["requires"])
                 self.assertIn("code-flow", r["requires"])
                 self.assertIn("verified-target-contract", r["applicability"])
-                if prefix == "CMD" and n <= 499:
+                if prefix == "CMD" and n <= 500:
                     self.assertEqual(r["status"], "verified")
                     self.assertEqual(r["implementation"], "available")
                 else:

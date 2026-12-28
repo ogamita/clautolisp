@@ -172,6 +172,8 @@
     (:cmlscale 2)
     (:plot-media (("PDF" "A4" "MILLIMETERS") ("PDF" "Letter" "INCHES")))
     (:stamp-log-path "C:/approved/stamp.log")
+    (:default-printer "Office")
+    (:required-printer "Office")
     (:region-stations (10 120))
     (:baseline-stations (0 100))
     (:region-scope (10 90))
