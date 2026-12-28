@@ -2216,6 +2216,10 @@ ALV-CMD-489 checks AutoCAD and BricsCAD MLINE under --advanced. Supply :mline-st
 
 ALV-CMD-490 checks AutoCAD and BricsCAD ALIGNSPACE under --advanced. Set :alignment-goal "zoom" when the viewport scale must change, or "position" for pan only. Check one model point, Enter skipping the second, and one paper point in :space "paper". BricsCAD requires verified :perspective 0 for the target viewport.
 
+** Check ALIGNSPACE layout and viewport eligibility
+
+ALV-CMD-491 checks AutoCAD and BricsCAD ALIGNSPACE under --advanced. Set :space to "paper", "viewport" or "model" for the invocation and :perspective to 0 or 1 for the BricsCAD model viewport. The independent generic BricsCAD space check ALV-CMD-018 also applies outside paper space. AutoCAD does not inherit the BricsCAD perspective restriction.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

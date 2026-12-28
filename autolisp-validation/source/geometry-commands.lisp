@@ -600,6 +600,15 @@
     (funcall issue "ALV-CMD-490" (third args)
              "One point pair changes position only. Supply two corresponding pairs to adjust viewport zoom"
              :warning))
+  (when (equal name "ALIGNSPACE")
+    (cond ((member (getf facts :space) '("model" "viewport") :test #'equal)
+           (funcall issue "ALV-CMD-491" (first args)
+                    "Start ALIGNSPACE from paper space on the layout containing the viewport to align"
+                    :warning))
+          ((and (target-matches-p target :bricscad) (eql 1 (getf facts :perspective)))
+           (funcall issue "ALV-CMD-491" (first args)
+                    "ALIGNSPACE cannot align a perspective viewport in BricsCAD. Disable perspective in the target viewport"
+                    :warning))))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond
