@@ -255,3 +255,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-114 Check annotative block names passed to MINSERT.
 - [x] ALV-CMD-115 Check layout block updates after a source rename.
 - [x] ALV-CMD-116 Check layout merge removal against downstream sheet dependencies.
+- [x] ALV-CMD-117 Check LAYOUT creation at the drawing capacity limit.

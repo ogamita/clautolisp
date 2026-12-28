@@ -347,6 +347,8 @@ ALV-CMD-114 checks literal MINSERT names against :annotative-blocks ("Door") und
 ALV-CMD-115 checks BricsCAD V25 UPDATELAYOUTBLOCK under --advanced. Declare :renamed-layout-blocks ("sheet") for existing INSERTLAYOUT references whose source was renamed and is unavailable under its original name. For a successful paper-space insertion set :layout-insert-result "success" and :renamed-layout-sources ("old.dwg") for paths renamed between insertion and update. ALV tracks the resulting ENTLAST value through assignments.
 .PP
 ALV-CMD-116 checks LAYOUTMERGE on native hosts and -LAYOUTMERGE on BricsCAD V25 under --advanced. Set :layout-merge-result "success" for a verified merge and :required-layouts ("Sheet A") for later dependencies. ALV checks comma-separated sources against the destination and the explicit removal answer, including a separate confirmation to create a new destination.
+.PP
+ALV-CMD-117 checks native LAYOUT New, Copy and Template requests with :layout-count 255 under --advanced. Count paper-space layouts before the operation. ALV resolves localized choices with the command dictionaries and paired BricsCAD V27 prompt data.
 .SH EXIT STATUS
 .TP
 .B 0

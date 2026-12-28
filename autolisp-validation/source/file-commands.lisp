@@ -28,6 +28,14 @@
       (and (equal name "SAVE-CLOSEALL") (eq target :bricscad-v25)
            (equal "available" (getf facts :save-closeall)))))
 
+(defun layout-addition-p (analysis token)
+  (let ((text (string-literal token)))
+    (or (member text '("_N" "_NEW" "_C" "_COPY" "_T" "_TEMPLATE") :test #'equalp)
+        (member (prompt-choice (analysis-dialect analysis) (advanced-option analysis :option-locale "fr_FR")
+                               "_LAYOUT" "_LAYOUT" text
+                               '("COPY" "DELETE" "NEW" "TEMPLATE" "RENAME" "SAVEAS" "SET" "NEXT" "PREVIOUS") t)
+                '("NEW" "COPY" "TEMPLATE") :test #'equalp))))
+
 (defun removed-layout (inputs facts)
   (let ((sources (string-literal (first inputs)))
         (destination (string-literal (second inputs))))
@@ -151,5 +159,9 @@
           (funcall issue "ALV-CMD-116" (car (last args))
                    (format nil "Keep source layout ~A or update its dependent sheets before removal" layout)
                    :warning))))
+    ((and (equal name "LAYOUT") (eql 255 (getf facts :layout-count))
+          (layout-addition-p analysis (second args)))
+     (funcall issue "ALV-CMD-117" (second args)
+              "The drawing already contains 255 layouts. Free a slot or use another drawing" :warning))
     ;; End of file command checks.
     ))

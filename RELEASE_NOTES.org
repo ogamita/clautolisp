@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check LAYOUT creation at the drawing capacity limit. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check layout merge removal against downstream sheet dependencies. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check layout block updates after a source rename. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

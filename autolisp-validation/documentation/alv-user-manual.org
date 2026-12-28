@@ -746,6 +746,10 @@ ALV-CMD-115 checks BricsCAD V25 UPDATELAYOUTBLOCK under --advanced. Declare :ren
 
 ALV-CMD-116 checks LAYOUTMERGE on native hosts and -LAYOUTMERGE on BricsCAD V25 under --advanced. Set :layout-merge-result "success" for a verified merge and :required-layouts ("Sheet A") for later dependencies. ALV checks comma-separated sources against the destination and the explicit removal answer, including a separate confirmation to create a new destination.
 
+** Check LAYOUT creation at the drawing capacity limit
+
+ALV-CMD-117 checks native LAYOUT New, Copy and Template requests with :layout-count 255 under --advanced. Count paper-space layouts before the operation. ALV resolves localized choices with the command dictionaries and paired BricsCAD V27 prompt data.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
