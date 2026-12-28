@@ -105,6 +105,20 @@
                         "IMPRINT deletes a required source. Retain the source or migrate its dependent references"
                         :warning)))))
 
+(defun projection-view-token (analysis inputs)
+  (let ((picks 0))
+    (loop for arg in inputs
+          do (cond ((edge-input-p arg) (incf picks))
+                   ((equal "" (string-literal arg)))
+                   ((and (>= picks 2)
+                         (reference-choice analysis "PROJECTGEOMETRY" arg
+                                           '(("SET PROJECTION DIRECTION" "_PRO" "_PROJECTION")))))
+                   (t (return
+                        (and (>= picks 2)
+                             (reference-choice analysis "PROJECTGEOMETRY" arg
+                                               '(("VIEW" "_V" "_VIEW") ("PROJECT TO VIEW" "_PROJECTTOVIEW")))
+                             arg)))))))
+
 (defun check-surface-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :autocad)
              (member name '("PLANESURF" "THICKEN") :test #'equal))
@@ -174,5 +188,12 @@
        (funcall issue "ALV-CMD-457" (second args)
                 "The imprint target has no planar face. Select a flat face or use a compatible projection operation"
                 :warning)))
+    ((and (equal name "PROJECTGEOMETRY")
+          (nonparallel-faces-p (getf facts :projection-vectors)))
+     (let ((view (projection-view-token analysis (rest args))))
+       (when view
+         (funcall issue "ALV-CMD-459" view
+                  "The view direction differs from the required projection axis. Choose UCS or define the vector with Points"
+                  :warning))))
     ;; End of surface checks.
     ))

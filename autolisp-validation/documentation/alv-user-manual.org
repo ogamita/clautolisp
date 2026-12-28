@@ -2117,6 +2117,10 @@ ALV-CMD-457 checks BricsCAD V25 IMPRINT under --advanced. Supply :planar-face-co
 
 ALV-CMD-458 checks BricsCAD V25 IMPRINT under --advanced. List required original source bindings in :retained-entities. ALV checks each source and its delete response, excluding the target. For Enter or a dynamic response use :imprint-deletions only for verified deletions. A known target with no planar face precludes the deletion prompt.
 
+** Compare view projection with the required geometry direction
+
+ALV-CMD-459 checks AutoCAD and BricsCAD PROJECTGEOMETRY under --advanced. Specify :projection-vectors ((vx vy vz) (dx dy dz)) as current view direction and required UCS Z or explicit direction in one coordinate system. ALV checks nonparallel axes at an explicit View prompt after geometry and target selection. UCS and Points are separate modes.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
