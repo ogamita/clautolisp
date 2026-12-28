@@ -454,6 +454,7 @@
                     :vpmax-use ("model" "paper")
                     :trace-use ("geometry" "overlay")
                     :trace-effect ("geometry" "overlay")
+                    :modifier-prompt ("idle" "other" "point")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

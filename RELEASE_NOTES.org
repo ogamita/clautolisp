@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check FROM and MTP against the active point prompt. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Distinguish temporary snap suppression from persistent mode changes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Distinguish BricsCAD TRACE geometry from AutoCAD markup. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

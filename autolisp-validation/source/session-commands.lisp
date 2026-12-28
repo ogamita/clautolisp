@@ -367,5 +367,15 @@
                       "TRACE draws wide segments here. Use a verified markup workflow for collaboration"
                       "This command manages collaboration overlays. Use a drawing primitive for wide geometry")
                   :warning))))
+    ((and (eq target :bricscad-v25)
+          (or (member (getf facts :modifier-prompt) '("idle" "other") :test #'equal)
+              (and (not (getf facts :modifier-prompt)) (equal "prompt" (getf facts :snap-context))))
+          (let ((token (string-literal (first args))))
+            (member (if (and token (uiop:string-prefix-p "'" token))
+                        (command-identity (subseq token 1) target "en_US") name)
+                    '("FROM" "MTP") :test #'equal)))
+     (funcall issue "ALV-CMD-528" (first args)
+              "This modifier requires a point prompt. Start the drawing operation and wait for point entry"
+              :warning))
     ;; End of session checks.
     ))

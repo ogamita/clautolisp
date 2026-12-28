@@ -666,3 +666,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-525 Check VPSYNC paper space requirements across native targets.
 - [x] ALV-CMD-526 Distinguish BricsCAD TRACE geometry from AutoCAD markup.
 - [x] ALV-CMD-527 Distinguish temporary snap suppression from persistent mode changes.
+- [x] ALV-CMD-528 Check FROM and MTP against the active point prompt.

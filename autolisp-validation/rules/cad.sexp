@@ -15355,14 +15355,14 @@
     (:id "ALV-CMD-527-NEG" :kind :negative :status :scenario :fixture "Set verified persistent variable or use override only for current point" :expect :no-finding)
     (:id "ALV-CMD-527-UNKNOWN" :kind :unknown :status :scenario :fixture "Command context or snap contract unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-528" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-528" :revision 2 :category :cmd :volume :cad
    :title "Point modifier issued outside required point-entry context"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :command-traces :geometry-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Point modifier issued outside required point-entry context" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: FROM" "AutoLISP Spec 0.14.87 / Command Entry: MTP")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: FROM" "AutoLISP Spec 0.14.87 / Command Entry: MTP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-528-POS" :kind :positive :status :scenario :fixture "Verified modifier entered without active compatible point prompt" :expect :finding)
     (:id "ALV-CMD-528-NEG" :kind :negative :status :scenario :fixture "Use modifier only in verified point-entry state" :expect :no-finding)

@@ -2364,6 +2364,10 @@ ALV-CMD-526 checks BricsCAD TRACE and AutoCAD 2026 TRACE under --advanced. Speci
 
 ALV-CMD-527 checks BricsCAD V25 NONE and ZNONE under --advanced. With :point-snap-use "persistent", check :snap-context "active" for a point prompt versus "prompt" for the command line. Follow LINE and PLINE point sequences across consecutive COMMAND calls. Standalone command-line use sets OSMODE or 3DOSMODE to zero.
 
+** Check FROM and MTP against the active point prompt
+
+ALV-CMD-528 checks BricsCAD V25 FROM and MTP under --advanced. Specify :modifier-prompt "idle" at the command line, "other" at a verified nonpoint prompt or "point" at a compatible point prompt. Recognize transparent prefixes and :snap-context "prompt" for standalone commands. An active command without a known prompt kind is inconclusive.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
