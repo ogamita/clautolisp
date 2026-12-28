@@ -114,5 +114,9 @@
          (when (selected-entity-p item facts :open-meshes)
            (funcall issue "ALV-CMD-094" item
                     "STLOUT requires watertight meshes. Close the mesh or select a solid" :warning)))))
+    ((and (eq target :bricscad-v25) (equal name "-IMPORT")
+          (equal "batch" (getf facts :interaction)) (equal "~" (string-literal (second args))))
+     (funcall issue "ALV-CMD-095" (second args)
+              "A tilde opens the Import dialog. Supply a resolved file path in batch mode" :warning))
     ;; End of file command checks.
     ))

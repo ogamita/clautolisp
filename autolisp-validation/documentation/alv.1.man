@@ -303,6 +303,8 @@ ALV-CMD-092 checks INSERTLAYOUT, -INSERTLAYOUT and -INSERTMULTIPLELAYOUT under -
 ALV-CMD-093 checks BricsCAD OLEOPEN under --advanced with :command-facts (:platform "windows" :broken-ole-links ("sheet")). Name linked objects whose source is unavailable. Rebinding the selection invalidates the fact. Embedded objects and non-Windows availability are outside this link check.
 .PP
 ALV-CMD-094 checks native STLOUT under --advanced with :command-facts (:open-meshes ("shell")). Declare individual meshes with verified holes. The selection ends at Enter, before the binary format, smoothness and filename prompts. Unknown or watertight geometry does not establish a defect. See probes/sunset/probe-solid-files.lsp.
+.PP
+ALV-CMD-095 checks the BricsCAD V25 -IMPORT filename prompt under --advanced with :command-facts (:interaction "batch"). A literal tilde requests the file dialog. A tilde inside a longer path and later arguments are not dialog requests. The French name -IMPORTER is resolved by GETCNAME.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -658,6 +658,10 @@ ALV-CMD-093 checks BricsCAD OLEOPEN under --advanced with :command-facts (:platf
 
 ALV-CMD-094 checks native STLOUT under --advanced with :command-facts (:open-meshes ("shell")). Declare individual meshes with verified holes. The selection ends at Enter, before the binary format, smoothness and filename prompts. Unknown or watertight geometry does not establish a defect. See probes/sunset/probe-solid-files.lsp.
 
+** Check command-line import dialog requests in batch mode
+
+ALV-CMD-095 checks the BricsCAD V25 -IMPORT filename prompt under --advanced with :command-facts (:interaction "batch"). A literal tilde requests the file dialog. A tilde inside a longer path and later arguments are not dialog requests. The French name -IMPORTER is resolved by GETCNAME.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

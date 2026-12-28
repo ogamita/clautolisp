@@ -6124,14 +6124,14 @@
     (:id "ALV-CMD-094-NEG" :kind :negative :status :scenario :fixture "Verified watertight mesh or supported solid" :expect :no-finding)
     (:id "ALV-CMD-094-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-095" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-095" :revision 2 :category :cmd :volume :cad
    :title "Tilde in command-line import opens file dialog"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Tilde in command-line import opens file dialog" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -IMPORT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -IMPORT" "../probes/sunset/results/getcname-sweep-bricscad-v25.2-windows.txt")
    :tests (
     (:id "ALV-CMD-095-POS" :kind :positive :status :scenario :fixture "Verified BricsCAD -IMPORT trace supplies tilde in noninteractive context" :expect :finding)
     (:id "ALV-CMD-095-NEG" :kind :negative :status :scenario :fixture "Provide resolved complete supported file path" :expect :no-finding)
