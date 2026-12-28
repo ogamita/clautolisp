@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.261 / alfe 2.6.261 /
-read-autolisp 2.6.261). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.262 / alfe 2.6.262 /
+read-autolisp 2.6.262). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1937,6 +1937,15 @@ plane of the object, or of the two that they join. TRIM and EXTEND project the e
 or polyline that leans is cut in its own plane; an edge that is seen as a point cuts a line where the two meet in space. The new
 line or arc gets the normal that each product gives it. FILLET of a line with a circle or an arc keeps the part of the line that
 goes on from the arc without a turn, wherever the line was picked. LENGTHEN of a line picked in its very middle changes its start.
+
+*2.6.262*: *More commands in any plane.* JOIN, PEDIT, -BOUNDARY, DIVIDE, MEASURE, ALIGN, CIRCLE Ttr, AREA by points and the
+Reference of ROTATE work on what stands or leans, in a UCS of that plane and in that of the world, as in AutoCAD and BricsCAD.
+DIVIDE and MEASURE put their points and blocks on the object (they were in the plan), ALIGN turns in space, and under the BricsCAD
+dialects AREA measures the points of a UCS that is not flat. Dimensions made in such a UCS have the centre and the group 51 (the
+horizontal direction) of the products, DIMANGULAR under the AutoCAD dialects its group 16 in the plane, CENTERMARK there its angle,
+and EXPLODE of a region there gives lines with the normal of the region. Objects that lean are no sides of the areas of -BOUNDARY
+and -HATCH any more under the AutoCAD dialects; under those of BricsCAD a polyline of straight sides counts as it is seen from
+above.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

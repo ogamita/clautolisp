@@ -315,7 +315,9 @@ after the end of the command."
             (%pedit-options host entities tokens t)
             (%consume-through-return tokens))))))
 
-(defun %cmd-pedit (host tokens)
+(defun %cmd-pedit (host tokens) (funcall '%call-in-its-plane host "PEDIT" tokens '%pedit-objects))
+
+(defun %pedit-objects (host tokens)
   (if (%command-option-p (first tokens) "m" "multiple")
       (%pedit-many host (rest tokens))
       (multiple-value-bind (entity pick rest) (%take-pick host tokens)

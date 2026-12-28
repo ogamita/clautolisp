@@ -218,9 +218,10 @@ text at PLACE; its entity. It follows what TIES say."
 (defun %round-geometry (entity)
   "(values CENTER RADIUS START STOP) of a circle or an arc in the UCS; START is NIL for a circle."
   (let* ((data (entity-handle-data entity))
-         (center (%into-ucs (%3d (%group data 10))))
+         (normal (%3d (%group data 210 '(0 0 1))))
+         (center (%into-ucs (%plane->world (%plane-axes (%vunit normal)) (%3d (%group data 10)))))
          (turn (if *command-ucs*
-                   (plane-turn (%plane-motion (%frame-inverse *command-ucs*) '(0 0 1)))
+                   (plane-turn (%plane-motion (%frame-inverse *command-ucs*) normal))
                    0)))
     (values center (%num (%group data 40))
             (and (eq :arc (entity-handle-kind entity)) (+ turn (%num (%group data 50))))

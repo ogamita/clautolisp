@@ -270,6 +270,18 @@ one of the last ROTATE, or Reference: the angle there is, by a number or by two 
     (when (< 1d-9 (%vlen z))
       (let ((z (%vunit z))) (list x (%cross-product z x) z)))))
 
+(defun %turn-toward (host entity base from to)
+  "Turn ENTITY about BASE, by the least angle that brings the direction FROM to TO."
+  (when (and (< 1d-12 (%vlen from)) (< 1d-12 (%vlen to)))
+    (let* ((from (%vunit from)) (to (%vunit to)) (across (%cross-product from to)) (up (%command-direction '(0.0d0 0.0d0 1.0d0)))
+           (axis (cond ((< 1d-12 (%vlen across)) (%vunit across))
+                       ;; the other way round: about the axis Z of the UCS, as far as it is square to them
+                       ((< 1d-9 (%vlen (%cross-product from up)))
+                        (%vunit (%cross-product (%cross-product from up) from)))
+                       (t (%command-direction '(1.0d0 0.0d0 0.0d0)))))
+           (angle (atan (%vlen across) (%dot-product from to))))
+      (unless (zerop angle) (%move-entity host entity (%rotation (%3d base) axis angle))))))
+
 (defun %cmd-align (host tokens)
   "ALIGN: object selection, RETURN; one pair of points moves, two turn too, and may scale to fit; three turn in
 space."
@@ -300,7 +312,10 @@ space."
                 (t (return-from %cmd-align tokens))))
         (dolist (entity entities)
           (when s2
-            (%entity-rotate-one host entity (first s1) (second s1) (- (%point-angle d1 d2) (%point-angle s1 s2))))
+            (let ((from (%v- (%3d s2) (%3d s1))) (to (%v- (%3d d2) (%3d d1))))
+              (if (and (null *command-ucs*) (< (+ (abs (third from)) (abs (third to))) 1d-12))
+                  (%entity-rotate-one host entity (first s1) (second s1) (- (%point-angle d1 d2) (%point-angle s1 s2)))
+                  (%turn-toward host entity s1 from to))))
           (apply #'%entity-translate host entity (%v- (%3d d1) (%3d s1)))
           (unless (= 1 scale) (%entity-scale host entity d1 scale))))
       (unless (%command-bricscad-p) (setf *command-last-point* start)))
@@ -512,11 +527,13 @@ and without the segments that are too much."
                                       (cons 8 (%group data 8)) (assoc 10 data) (assoc 40 data)))))
       (rest rest))))
 
-(defun %cmd-join (host tokens)
+(defun %cmd-join (host tokens) (funcall '%call-in-its-plane host "JOIN" tokens '%join-objects))
+
+(defun %join-objects (host tokens)
   "JOIN: the source, then what is joined to it, until RETURN: lines on the same line, arcs of the same
 circle, or what meets a polyline."
   (let ((closed (%join-closed host tokens)))
-    (when closed (return-from %cmd-join closed)))
+    (when closed (return-from %join-objects closed)))
   (multiple-value-bind (entities rest) (%command-selection host tokens)
     (let* ((source (first entities)) (others (rest entities)) (kind (and source (entity-handle-kind source))))
       (flet ((of-kind (kind) (remove kind others :key #'entity-handle-kind :test-not #'eq)))
@@ -540,15 +557,36 @@ circle, or what meets a polyline."
 (defun %place-along (host entity curve distances block aligned)
   "A POINT, or the BLOCK, at each of DISTANCES along CURVE."
   (dolist (distance distances)
-    (let ((point (%3d (clautolisp.autolisp-host:curve-point-at-dist curve distance)))
-          (layer (cons 8 (%entity-group-value entity 8))))
+    (let* ((point (%3d (clautolisp.autolisp-host:curve-point-at-dist curve distance)))
+           (layer (cons 8 (%entity-group-value entity 8)))
+           (normal (%3d (%group (entity-handle-data entity) 210 '(0 0 1)))) (flat (equal normal '(0.0d0 0.0d0 1.0d0))))
       (%command-entity
        host
+       (cond
+         ((and (not flat) (not block))
+          ;; the curve has its points in its plane; the point stands in it on AutoCAD, turned back from the x axis of the UCS
+          (%report-edit-option "DIVIDE or MEASURE of an object that is not in the plan" "the points have its normal"
+                               "the points have the normal of the world")
+          (append (list (cons 0 "POINT") layer
+                        (cons 10 (if (%own-normal entity) (%plane->world (%plane-axes (%vunit normal)) point) point)))
+                  (unless (%command-bricscad-p)
+                    (list (cons 50 (- (%ucs-turn normal))) (cons 210 normal)))))
+         ((not flat)
+          (let ((axes (%plane-axes (%vunit normal))) (own (%own-normal entity)))
+            (list (cons 0 "INSERT") (cons 100 "AcDbEntity") (cons 100 "AcDbBlockReference") layer (cons 2 block)
+                  (cons 10 (if own point (%world->plane axes point))) (cons 41 1.0d0) (cons 42 1.0d0) (cons 43 1.0d0)
+                  (cons 50 (cond ((not aligned) 0.0d0)
+                                 (own (mod (%curve-direction-at curve point) (* 2 pi)))
+                                 (t (let ((way (%world->plane axes (clautolisp.autolisp-host:curve-first-deriv
+                                                                    curve (clautolisp.autolisp-host:curve-param-at-point curve point)))))
+                                      (mod (atan (second way) (first way)) (* 2 pi))))))
+                  (cons 210 normal))))
+         (t
        (if block
            (append (list (cons 0 "INSERT") (cons 100 "AcDbEntity") (cons 100 "AcDbBlockReference") layer (cons 2 block)
                          (cons 10 point) (cons 41 1.0d0) (cons 42 1.0d0) (cons 43 1.0d0))
                    (list (cons 50 (if aligned (mod (%curve-direction-at curve point) (* 2 pi)) 0.0d0))))
-           (list (cons 0 "POINT") layer (cons 10 point)))))))
+           (list (cons 0 "POINT") layer (cons 10 point)))))))))
 
 (defun %cmd-along (host tokens distances)
   "DIVIDE and MEASURE: an entity; Block, its name and whether it is aligned; the number DISTANCES makes the

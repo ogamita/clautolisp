@@ -582,7 +582,7 @@ ACDBASSOCEDGEACTIONPARAMs, VALUES ((NAME VALUE ...) ...)."
                    0.0d0
                    (progn (%report-edit-option "CENTERMARK in a UCS that is turned" "the mark is turned like it"
                                                "the mark is not turned")
-                          (if (%bricscad-p) 0.0d0 (%angle-of (%xy (second *command-ucs*)))))))
+                          (if (%bricscad-p) 0.0d0 (%ucs-turn '(0 0 1))))))
          (block (%new-dimension-block host nil "*U"))
          (insert (let ((*command-ucs* nil))
                    (%host-add-entity

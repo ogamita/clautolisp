@@ -46,7 +46,9 @@ copies of the entities after it.")
   (coerce (loop with *insert-parts* = :curves
                 for entity in (or *area-entities* (reverse (%selectable-entities host)))
                 unless (member (entity-handle-kind entity) '(:text :mtext :attdef :solid :trace))
-                  append (loop for curve in (%edge-curves host (%seen-entity host entity)) collect (cons curve entity)))
+                  append (loop for curve in (%edge-curves host (%seen-entity host entity))
+                               for seen = (funcall '%as-boundary curve)
+                               when seen collect (cons seen entity)))
           'vector))
 
 (defun %boundary-spans (curves)

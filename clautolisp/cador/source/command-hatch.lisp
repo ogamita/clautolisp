@@ -317,7 +317,9 @@ points (area-around.lisp)."
 ;;; the islands too (area-around.lisp). AutoCAD makes the last loop first. _Advanced options are skipped. For an area
 ;;; with a part of an ellipse or a spline both products ask whether to make a region instead, and make nothing before the
 ;;; answer; cador makes nothing.
-(defun %cmd-boundary (host tokens)
+(defun %cmd-boundary (host tokens) (funcall '%call-in-its-plane host "-BOUNDARY" tokens '%draw-boundaries))
+
+(defun %draw-boundaries (host tokens)
   (let ((loops '()) (frames '()))
     (loop
       (let ((token (first tokens)))

@@ -166,7 +166,7 @@ the last perimeter in PERIMETER."
                          ((%command-token-point token)
                           (push (%command-token-point token) points) (pop tokens))
                          (t (return)))))
-               (%measure-points (nreverse points) #'note))
+               (%measure-points (mapcar #'%into-ucs (nreverse points)) #'note))
              (unless sign (return)))
             (t (%note-refused-input "~A, for AREA" token) (return))))))
     (when perimeter

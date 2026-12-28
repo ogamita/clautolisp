@@ -26,3 +26,15 @@ Done in 2.6.128: Apply, UCSFOLLOW, UCSBASE, the points typed at the prompts, the
 Done in 2.6.234: a UCS for each sheet and viewport (=probes/sunset/probe-ucs-of-layouts.lsp= and =-2.lsp=). Left: a viewport whose UCSVP
 is 0 has on the products, once it is current again, the UCS that was current last, that of the sheet or that of the model, which was not
 told apart; here it keeps its own. AutoCAD's Previous on a sheet, after another sheet was shown, gives the UCSs of that one: not followed.
+
+Done in 2.6.262: JOIN, PEDIT, -BOUNDARY, DIVIDE, MEASURE, ALIGN, CIRCLE Ttr, REGION, AREA, ROTATE Reference and dimensions of what stands
+or leans (=probes/sunset/probe-planes-more-commands.lsp=, =-2= and =-3=). Left:
+- STRETCH, in the UCS of the world, of a polyline that leans: AutoCAD moves its vertices by the X and the Y of the world, taken as those
+  of the plane; here they move by the displacement itself.
+- DIMRADIUS, in the UCS of the world, of a circle that stands or leans: AutoCAD puts the group 15 elsewhere on the circle, BricsCAD
+  measures the circle as seen from above. In these cases AutoCAD mostly leaves the bit 128 of the group 70 out, which we set.
+- PEDIT Join, in the UCS of the world, of a line along the axis Z joins nothing on BricsCAD; here it does.
+- -BOUNDARY and -HATCH on BricsCAD among circles, arcs and polylines with arcs that lean: they are left out here; not measured. -HATCH
+  follows what -BOUNDARY does; it was not measured by itself.
+- The option Block of DIVIDE and MEASURE on such objects: the blocks get the plane of the object; not measured.
+- Not to be probed again: STRETCH with a window that catches nothing ends BricsCAD V27 (V25 goes on).
