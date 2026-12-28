@@ -2196,6 +2196,10 @@ ALV-CMD-484 checks BricsCAD V25 XFACES under --advanced. When :extracted-face-re
 
 ALV-CMD-485 checks AutoCAD and BricsCAD CHSPACE under --advanced. Supply :transfer-scales rows (binding source-numerator source-denominator target-numerator target-denominator) as positive integers for the resolved source and target views, with 1/1 for paper space. List entities requiring unchanged numeric lengths in :fixed-transfer-lengths. Compare ratios exactly for selected objects only.
 
+** Check SPACETRANS distance direction in layout viewports
+
+ALV-CMD-486 checks AutoCAD SPACETRANS under --advanced. Specify :distance-space "paper" or "model" for the supplied distance. With :space "viewport" the prompt expects paper units. With :space "paper" it expects model units after a viewport pick if :viewport-count is "multiple", or directly for "single". Model tabs and unresolved prompts are excluded.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

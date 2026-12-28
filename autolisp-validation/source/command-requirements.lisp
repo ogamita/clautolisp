@@ -407,6 +407,7 @@
                     :mass-report-use ("mpr" "display")
                     :extracted-face-result ("created" "absent")
                     :face-edit-target ("source" "copy")
+                    :distance-space ("model" "paper")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
