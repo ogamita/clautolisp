@@ -64,18 +64,61 @@ the two curves that cross there, or NIL where they only touch. NIL when there is
                      (setf point (%on-surface one (%v+ point (%v+ (%v* dx x) (%v* dy y)))))
                      (when (< (* 1/4 *solid-size*) (%vlen (%v- point start))) (return nil)))))))))
 
+(defun %end-of-surface-ahead (one other point way reach)
+  "(values PLACE ALONG): where the surfaces ONE and OTHER meet at the end of an open profile or at the tip of a cone of either, ahead of POINT on WAY and not
+farther than REACH, and the unit vector along both there; NIL when there is no such place."
+  (loop for (face second) in (list (list one other) (list other one))
+        when (and (member (sface-kind face) '(:swept :ruled :lofted)) (not (%ring-profile-p face)))
+          do (dolist (u (list 0.0d0 +half-turn+))
+               (let ((v (nth-value 1 (%face-place face point))))
+                 (loop repeat 40
+                       do (multiple-value-bind (at along-u along-v) (%face-point face u v)
+                            (declare (ignore along-u))
+                            (let* ((normal (%surface-normal second at)) (slope (%dot-product normal along-v)))
+                              (when (< (abs slope) (* 1d-6 (%vlen along-v))) (return))
+                              (let ((move (/ (%signed-distance second at) slope)) (out (%v- at point)))
+                                (when (< (abs (* move (%vlen along-v))) (* 1d-14 (+ 1 *solid-size*)))
+                                  (when (and (<= (%vlen out) reach) (plusp (%dot-product out way)))
+                                    (let ((along (%cross-product normal (%surface-normal face at))))
+                                      (when (< 1d-3 (%vlen along))
+                                        (return-from %end-of-surface-ahead
+                                                     (values at (%v* (if (minusp (%dot-product along way)) -1 1)
+                                                                     (%vunit along)))))))
+                                  (return))
+                                (decf v move)))))))
+        when (and (eq :cone (sface-kind face)) (< 1d-12 (abs (%cone-slope face))))
+          do (let* ((tip (values (%face-point face 0.0d0 (/ -1 (%cone-slope face))))) (out (%v- tip point)))
+               (when (and (<= (%vlen out) reach) (plusp (%dot-product out way))
+                          (< (abs (%surface-distance second tip)) (* 1d-9 (+ 1 *solid-size*))))
+                 ;; the line of the cone that is along the other surface there
+                 (let ((u (values (%face-place face point))) (normal (%surface-normal second tip)))
+                   (loop repeat 40
+                         do (multiple-value-bind (at along-u) (%face-point face u 0.0d0)
+                              (let ((slope (%dot-product normal along-u)) (line (%v- tip at)))
+                                (when (< (abs slope) (* 1d-6 (%vlen along-u))) (return))
+                                (let ((move (/ (- (%dot-product normal line)) slope)))
+                                  (when (< (abs move) 1d-14)
+                                    (return-from %end-of-surface-ahead
+                                                 (values tip (%v* (if (minusp (%dot-product line way)) -1 1) (%vunit line)))))
+                                  (decf u move))))))))))
+
 (defun %followed-meeting (one other start box touching)
   "The curve where ONE and OTHER meet, from START on both ways as far as BOX goes. TOUCHING: ((PLACE WAY WAY) ...), where they touch and two
 such curves cross."
   (progn
     (labels ((touching-near (point reach) (find-if (lambda (known) (< (%vlen (%v- (first known) point)) reach)) touching))
              (touching-ahead (point way reach but)
-               (let ((ahead (remove-if-not (lambda (known) (let ((out (%v- (first known) point))) (and (not (eq known but)) (< (%vlen out) reach) (< (* 0.7d0 (%vlen out)) (%dot-product way out)))))
+               (let ((ahead (remove-if-not (lambda (known)
+                                             (let ((out (%v- (first known) point)))
+                                               (and (not (eq known but)) (< (%vlen out) reach)
+                                                    (< (* 0.7d0 (%vlen out)) (%dot-product way out)))))
                                            touching)))
-                 (when ahead (reduce (lambda (a b) (if (< (%vlen (%v- (first b) point)) (%vlen (%v- (first a) point))) b a)) ahead))))
+                 (when ahead (reduce (lambda (a b)
+                                       (if (< (%vlen (%v- (first b) point)) (%vlen (%v- (first a) point))) b a)) ahead))))
              (place (point)
                (multiple-value-bind (point way sine) (%on-both-surfaces one other point)
-                 (unless (and point (or (< 1d-3 sine) (and (< 1d-6 sine) (touching-near point (* 5d-2 *solid-size*))))) (error 'unknown-meeting))
+                 (unless (and point (or (< 1d-3 sine) (and (< 1d-6 sine) (touching-near point (* 5d-2 *solid-size*)))))
+                   (error 'unknown-meeting))
                  (values point way sine)))
              (size (p v q w) (* (%vlen (%v- q p)) (+ 1 (/ (expt (atan (%vlen (%cross-product v w)) (%dot-product v w)) 2) 24))))
              (fits-p (p v q w)
@@ -83,7 +126,8 @@ such curves cross."
                     (loop with curve = (%scurve-of-nodes (list (list 0.0d0 p v) (list (size p v q w) q w)))
                           for part in '(0.5d0 0.21d0)
                           for at = (%scurve-values curve (* part (%scurve-total curve)))
-                          always (and (< (abs (%surface-distance one at)) +curve-gap+) (< (abs (%surface-distance other at)) +curve-gap+)
+                          always (and (< (abs (%surface-distance one at)) +curve-gap+)
+                                      (< (abs (%surface-distance other at)) +curve-gap+)
                                       ;; where the surfaces are nearly along each other the gaps say little
                                       (or (null touching)
                                           (multiple-value-bind (there way sine) (%on-both-surfaces one other at)
@@ -98,32 +142,49 @@ such curves cross."
                             (setf point next way along)
                             (unless (%in-reach-p box point) (return-from follow (values nodes nil))))
                           (step-on ()
-                            (multiple-value-bind (next along) (handler-case (place (%v+ point (%v* step way))) (unknown-meeting () nil))
+                            (multiple-value-bind (next along)
+                              (handler-case (place (%v+ point (%v* step way))) (unknown-meeting () nil))
                               (let ((along (and next (if (minusp (%dot-product along way)) (%v* -1 along) along))))
-                                (cond ((and next (< (%vlen (%v- next point)) (* 1.5d0 step)) (< (* 0.5d0 step) (%vlen (%v- next point))) (fits-p point way next along))
+                                (cond ((and next (< (%vlen (%v- next point)) (* 1.5d0 step))
+                                            (< (* 0.5d0 step) (%vlen (%v- next point))) (fits-p point way next along))
                                        (setf step (min (* 1.4d0 step) (* 0.25d0 *solid-size*)))
                                        (go-to next along))
-                                      (t (setf step (* 0.6d0 step)) (when (< step (* 1d-7 *solid-size*)) (error 'unknown-meeting))))))))
+                                      ((progn
+                                            ;; one of the surfaces ends there
+                                            (multiple-value-bind (end along)
+                                              (%end-of-surface-ahead one other point way (* 1.5d0 step))
+                                              (when (and end (fits-p point way end along))
+                                                (go-to end along)
+                                                (return-from follow (values nodes nil))))))
+                                      (t (setf step (* 0.6d0 step))
+                                         (when (< step (* 1d-7 *solid-size*)) (error 'unknown-meeting))))))))
                    (loop repeat 20000
                          do (let* ((back (%v- from point)) (ahead (%dot-product back way)))
                               ;; the beginning is within reach
-                              (when (and (< (* 3 step) gone) (< 0 ahead (* 1.01d0 step)) (< (%vlen back) (* 1.01d0 step)) (fits-p point way from (third (first (last nodes)))))
-                                (push (list (+ gone (size point way from (third (first (last nodes))))) from (third (first (last nodes)))) nodes)
+                              (when (and (< (* 3 step) gone) (< 0 ahead (* 1.01d0 step)) (< (%vlen back) (* 1.01d0 step))
+                                         (fits-p point way from (third (first (last nodes)))))
+                                (push (list (+ gone (size point way from (third (first (last nodes))))) from
+                                            (third (first (last nodes)))) nodes)
                                 (return-from follow (values nodes t)))
                               ;; no crumb is left before it
-                              (when (and (< (* 3 step) gone) (< (* 1.01d0 step) ahead (* 2 step)) (< (%vlen back) (* 2 step))) (setf step (/ ahead 2)))
+                              (when (and (< (* 3 step) gone) (< (* 1.01d0 step) ahead (* 2 step)) (< (%vlen back) (* 2 step)))
+                                (setf step (/ ahead 2)))
                               (let ((touch (touching-ahead point way (* 2 step) passed)))
                                 (cond
                                   (touch
                                    ;; through it: the curve goes on straight
-                                   (let* ((along (reduce (lambda (a b) (if (< (abs (%dot-product a way)) (abs (%dot-product b way))) b a)) (rest touch)))
-                                          (along (if (minusp (%dot-product along way)) (%v* -1 along) along)) (left (%vlen (%v- (first touch) point))))
+                                   (let* ((along (reduce (lambda (a b)
+                                                           (if (< (abs (%dot-product a way)) (abs (%dot-product b way))) b a))
+                                                         (rest touch)))
+                                          (along (if (minusp (%dot-product along way)) (%v* -1 along) along))
+                                          (left (%vlen (%v- (first touch) point))))
                                      (cond ((< (* 1.01d0 step) left) (setf step (/ left 2)) (step-on))
                                            ((fits-p point way (first touch) along) (setf passed touch) (go-to (first touch) along))
                                            (t (setf step (/ left 2)) (step-on)))
                                      (when (< step (* 1d-7 *solid-size*)) (error 'unknown-meeting))))
                                   (t (step-on)
-                                     (when (and passed (< (* 5d-2 *solid-size*) (%vlen (%v- point (first passed))))) (setf passed nil)))))))
+                                     (when (and passed (< (* 5d-2 *solid-size*) (%vlen (%v- point (first passed)))))
+                                       (setf passed nil)))))))
                    (error 'unknown-meeting)))))
       (multiple-value-bind (from way) (place start)
         (multiple-value-bind (ahead closed) (follow from way)
@@ -131,7 +192,8 @@ such curves cross."
               (%scurve-of-nodes (reverse ahead) :closed t :carrier (list :meeting))
               (let ((behind (follow from (%v* -1 way))))
                 ;; the way back turned round, its first node being that of the way ahead
-                (%scurve-of-nodes (append (loop for (at point way) in (butlast behind) collect (list (- at) point (%v* -1 way))) (reverse ahead)) :carrier (list :meeting)))))))))
+                (%scurve-of-nodes (append (loop for (at point way) in (butlast behind) collect (list (- at) point (%v* -1 way)))
+                                          (reverse ahead)) :carrier (list :meeting)))))))))
 
 (defun %most-bent (face low high)
   "How fast the normal of the surface of FACE turns at most, between the heights LOW and HIGH of a cone."
@@ -252,20 +314,27 @@ places ((PLACE WAY WAY) ...) where they touch and two such curves cross."
 asks for such curves."
   (flet ((rank (face)
            ;; the one that is looked over in its coordinates: they are quick to have on a cone, while the distance from a profile is not
-           (cond ((eq :plane (sface-kind face)) 5) ((eq :cone (sface-kind face)) 0) ((sface-profile face) 2) ((plusp (sface-ring face)) 1) (t 4))))
+           (cond ((eq :plane (sface-kind face)) 5) ((eq :cone (sface-kind face)) 0) ((sface-profile face) 2)
+                 ((plusp (sface-ring face)) 1) (t 4))))
     (when (< (rank other) (rank one)) (rotatef one other))
-    (unless (and *follow-meetings* (or (= 1 (rank one)) (eq :turned (sface-kind one)) (and (member (sface-kind one) '(:cone :swept :ruled :lofted)) (some (lambda (loop) (not (%point-loop-p loop))) (sface-loops one)))))
+    (unless (and *follow-meetings*
+                 (or (= 1 (rank one)) (eq :turned (sface-kind one))
+                     (and (member (sface-kind one) '(:cone :swept :ruled :lofted))
+                          (some (lambda (loop) (not (%point-loop-p loop))) (sface-loops one)))))
       (error 'unknown-meeting))
     (let ((box (%reach-in-common one other)) (curves '()))
       (when (loop for (low high) in box always (< low high))
         (multiple-value-bind (starts touching) (%looked-over one other box)
           (dolist (start starts)
             (when (and (%in-reach-p box start)
+                       ;; beyond the end of a profile the distance changes its sign without being 0
+                       (< (abs (%surface-distance other start)) (* 1d-6 *solid-size*))
                        ;; one beside a place where they touch says little: the curves are met farther on too
                        (or (< 2d-2 (%vlen (%cross-product (%surface-normal one start) (%surface-normal other start))))
                            (notany (lambda (known) (< (%vlen (%v- (first known) start)) (* 1d-1 *solid-size*))) touching))
                        (notany (lambda (curve) (< (nth-value 1 (%nearest-part curve start)) (* 1d-5 *solid-size*))) curves))
-              (setf curves (append (%cut-at (%curve-redge (%followed-meeting one other start box touching)) (mapcar #'first touching)) curves))))))
+              (setf curves (append (%cut-at (%curve-redge (%followed-meeting one other start box touching))
+                                            (mapcar #'first touching)) curves))))))
       curves)))
 
 (defun %cut-at (edge points)
@@ -345,21 +414,31 @@ it is so, or cannot be made so."
 (defun %bows-cross (bow edge)
   "The points where the edge BOW, a curve of this file, crosses EDGE; none where they lie on each other."
   (let* ((ends (intersection (%corners-on bow (list bow edge)) (%corners-on edge (list bow edge)) :test #'eq))
-         (curve (redge-curve bow)) (count (%scurve-count curve)) (total (%scurve-total curve)) (points '())
-         (parts (loop for i to count collect (/ (svref (scurve-places curve) i) total)))
-         (gaps (coerce (loop for point across (scurve-points curve) collect (nth-value 1 (%nearest-part edge point))) 'vector))
+         (curve (redge-curve bow)) (spans (%scurve-count curve)) (total (%scurve-total curve)) (points '())
+         ;; a curve of few nodes is looked at between them too
+         (split (if (< spans 16) (ceiling 16 spans) 1)) (count (* split spans))
+         (parts (append (loop for i below spans
+                              for from = (svref (scurve-places curve) i) for to = (svref (scurve-places curve) (1+ i))
+                              append (loop for j below split collect (/ (+ from (* (/ j split) (- to from))) total)))
+                        (list (/ (svref (scurve-places curve) spans) total))))
+         (seen (if (= 1 split) (scurve-points curve) (map 'vector (lambda (part) (values (%redge-at bow part))) parts)))
+         (gaps (coerce (loop for point across seen collect (nth-value 1 (%nearest-part edge point))) 'vector))
          (parts (coerce parts 'vector)))
     (flet ((gap (i) (cond ((<= 0 i count) (aref gaps i)) ((scurve-closed curve) (aref gaps (mod i count))) (t 1d99))))
       (loop for i to count
             do (let ((own (gap i)))
                  (when (and (<= own (gap (1- i))) (<= own (gap (1+ i)))
-                            (< own (loop for j in (list (1- i) (1+ i)) when (<= 0 j count) maximize (%vlen (%v- (svref (scurve-points curve) j) (svref (scurve-points curve) i)))))
-                            (not (and (< own (* 10 +region-gap+)) (or (< (gap (1- i)) (* 10 +region-gap+)) (< (gap (1+ i)) (* 10 +region-gap+))))))
-                   (let ((s (aref parts i)) (t1 (%nearest-part edge (svref (scurve-points curve) i))))
+                            (< own (loop for j in (list (1- i) (1+ i)) when (<= 0 j count) maximize (%vlen (%v- (svref seen j)
+                                                                                                                (svref seen i)))))
+                            (not (and (< own (* 10 +region-gap+))
+                                      (or (< (gap (1- i)) (* 10 +region-gap+)) (< (gap (1+ i)) (* 10 +region-gap+))))))
+                   (let ((s (aref parts i)) (t1 (%nearest-part edge (svref seen i))))
                      ;; the least distance of the two, by their directions
                      (loop repeat 60
-                           do (let* ((p (%redge-at bow s)) (q (%redge-at edge t1)) (v (%redge-way bow s)) (w (%redge-way edge t1)) (out (%v- q p))
-                                     (a (%dot-product v v)) (b (%dot-product v w)) (c (%dot-product w w)) (d (%dot-product v out)) (e (%dot-product w out))
+                           do (let* ((p (%redge-at bow s)) (q (%redge-at edge t1)) (v (%redge-way bow s)) (w (%redge-way edge t1))
+                                     (out (%v- q p))
+                                     (a (%dot-product v v)) (b (%dot-product v w)) (c (%dot-product w w)) (d (%dot-product v out))
+                                     (e (%dot-product w out))
                                      (under (- (* a c) (* b b))))
                                 (when (< under (* 1d-16 a c)) (return))
                                 (let ((ds (/ (- (* c d) (* b e)) under)) (dt (/ (- (* b d) (* a e)) under)))
@@ -367,7 +446,8 @@ it is so, or cannot be made so."
                                   (when (< (+ (abs ds) (abs dt)) 1d-15) (return)))))
                      (let ((p (%redge-at bow s)))
                        ;; near an end on both the two may go along each other for a while
-                       (when (and (< (%vlen (%v- p (%redge-at edge t1))) +region-gap+) (notany (lambda (end) (< (%vlen (%v- end p)) (* 1d-2 *solid-size*))) ends))
+                       (when (and (< (%vlen (%v- p (%redge-at edge t1))) +region-gap+)
+                                  (notany (lambda (end) (< (%vlen (%v- end p)) (* 1d-2 *solid-size*))) ends))
                          (push p points)))))))
       (append ends points))))
 

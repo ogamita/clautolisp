@@ -55,7 +55,7 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   such points; =-3= does not, but for "EXTRUDE a leaning one" on V25.
 - =LOFT= is done in 2.6.245 for flat sides and for circles on one axis (=probes/sunset/probe-loft.lsp=: AutoCAD 2022, BricsCAD V25 and
   V27, which make the same solids). Not done, and left as it is with a message: a point (AutoCAD's option POint, rounded
-  sides), the options Guides and Settings, a curved path, outlines with holes, LOFTNORMALS 6 (draft angles).
+  sides), the options Guides and Settings, a curved path, a path for a surface (both products make it), outlines with holes, LOFTNORMALS 6 (draft angles).
 - Smooth =LOFT= through three sections and more, and between outlines with other numbers of corners, is done in 2.6.274
   (=cador/source/lofted-faces.lisp=, =lofted-meetings.lisp=; =probes/sunset/probe-smooth-lofts.lsp= and =-2=: BricsCAD V25, and AutoCAD 2022
   in its console). The way across is a cubic between two sections; their places are the mean of their distances at 14 places of each edge.

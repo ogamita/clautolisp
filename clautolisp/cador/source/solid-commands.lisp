@@ -294,9 +294,20 @@ SURFACE-PROFILE for what makes a surface."
         ;; measured: BricsCAD makes the solids first
         (values (if (%command-bricscad-p) (append (remove-if-not #'consp profiles) (remove-if #'consp profiles)) profiles) rest)))))
 
+(defun %curves-that-go (host surface name)
+  "(values CURVES PATH): whether the curves of a new SURFACE or solid go away, and its path. DELOBJ is 0 when all stay and 1 when the path
+does. A surface of AutoCAD keeps them while SURFACEASSOCIATIVITY is 1 (probe-delobj, -2)."
+  (let ((keep (%sysvar-value host "DELOBJ" 3)))
+    (when (and surface (not (%input-ended-early-p)))
+      (clautolisp.autolisp-runtime:report-vendor-divergence
+       "solid" "COMMAND" (format nil "the curve of the surface of ~A" name) "it stays while SURFACEASSOCIATIVITY is 1" "it goes, unless DELOBJ is 0"))
+    (if (or (eql 0 keep) (and surface (not (%command-bricscad-p)) (eql 1 (%sysvar-value host "SURFACEASSOCIATIVITY" 1))))
+        (values nil nil)
+        (values t (and (integerp keep) (<= 2 (abs keep)))))))
+
 (defun %make-solids (host name profiles solid surface &optional (why #'%why-no-solid) (keep nil))
   "What the function SOLID makes of the ENTITY and each of the FACES of a profile, or SURFACE, the groups of one, of a SURFACE-PROFILE. The
-entities go away unless DELOBJ is 0 or KEEP. The value is whether there is something new."
+entities go away as %CURVES-THAT-GO says, unless KEEP. The value is whether there is something new."
   (let ((any nil))
     (dolist (profile profiles any)
       (let* ((surface-p (not (consp profile))) (entity (if surface-p (funcall '%surface-profile-entity profile) (first profile)))
@@ -307,11 +318,7 @@ entities go away unless DELOBJ is 0 or KEEP. The value is whether there is somet
                                          (t (%solid-data host made)))))))
         (when (and made (notany #'null made))
           (setf any t)
-          (when (and surface-p (not keep))
-            (clautolisp.autolisp-runtime:report-vendor-divergence
-             "solid" "COMMAND" (format nil "the curve of the surface of ~A" name) "it stays" "it goes, unless DELOBJ is 0"))
-          (unless (or keep (eql 0 (%sysvar-value host "DELOBJ" 3)) (and surface-p (not (%command-bricscad-p))))
-            (%erase-entity-and-run host entity))
+          (unless (or keep (not (%curves-that-go host surface-p name))) (%erase-entity-and-run host entity))
           (dolist (data made) (%host-add-entity host data 'command)))))))
 
 ;;; Measured 2026-12-28 (probe-extrude-which-way): BricsCAD goes along the normal of the curve. On AutoCAD a curve in a plane parallel to that
