@@ -813,6 +813,8 @@ ALV-CMD-347 checks BricsCAD GEOMAP under --advanced. The V25 GEOMAPKEY contract 
 ALV-CMD-348 checks GEOMAPIMAGE under --advanced. Specify :map-view-direction as a nonzero integer vector from target toward camera in the map plane frame. Positive Z is the plan direction. Omit the fact when the frame or orientation is unknown.
 .PP
 ALV-CMD-349 checks GEOMAPIMAGE under --advanced. Specify :drawing-location as "assigned" or "missing" and :map-style as "active" or "off". A known missing prerequisite is sufficient. GEOMAP Off also establishes an inactive style for the next capture.
+.PP
+ALV-CMD-350 checks GEOMAP under --advanced. List view IDs relying on this map display for offline plotting in :offline-map-views and the complete set with verified embedded images at delivery in :embedded-map-views. An empty inventory confirms no capture. Omit an unknown inventory. Turning the map off does not request a live layer.
 .SH EXIT STATUS
 .TP
 .B 0

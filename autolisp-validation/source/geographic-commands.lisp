@@ -92,6 +92,13 @@
                   :map-view-direction (getf facts :map-view-direction))))
     (let ((style (active-map-style analysis (second args)))
           (missing (missing-map-access target facts)))
+      (let ((embedded (getf facts :embedded-map-views :unknown)))
+        (when (and style (not (eq embedded :unknown)))
+          (let ((uncovered (set-difference (getf facts :offline-map-views) embedded :test #'equal)))
+            (when uncovered
+              (funcall issue "ALV-CMD-350" (first args)
+                       (format nil "Live map views ~{~A~^, ~} lack embedded images for offline plotting. Capture and verify them with GEOMAPIMAGE" uncovered)
+                       :warning)))))
       (when (and style missing)
         (funcall issue "ALV-CMD-346" (second args)
                  (format nil "Displaying ~A requires ~A. Verify provider access or use an authorized offline image" style missing)
