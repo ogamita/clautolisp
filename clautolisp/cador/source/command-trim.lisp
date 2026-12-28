@@ -254,11 +254,18 @@ it there along the view."
                                           ((eql code 38) 0.0d0)
                                           (t value)))))))
 
+(defun %upright-line-p (flat)
+  "Whether FLAT, a %FLAT-COPY, is that of a line that is seen as a point."
+  (and (eq :line (entity-handle-kind flat))
+       (< (%distance-2d (%group (entity-handle-data flat) 10) (%group (entity-handle-data flat) 11)) 1d-9)))
+
 (defun %copy-as-edge (entity)
   (make-entity-handle :id (entity-handle-id entity) :kind (entity-handle-kind entity) :data (copy-alist (entity-handle-data entity))))
 
 (defun %view-slope (host)
-  "When PROJMODE is 2, how far the view goes in X and in Y for each unit of height; NIL when it looks down, or along the plan."
+  "*CUTTING-WAY*, or when PROJMODE is 2, how far the view goes in X and in Y for each unit of height; NIL when it looks down, or along
+the plan."
+  (when *cutting-way* (return-from %view-slope *cutting-way*))
   (when (eql 2 (%sysvar-value host "PROJMODE" 1))
     (destructuring-bind (x y z) (funcall '%view-way host)
       (unless (or (< (abs z) 1d-9) (and (< (abs (/ x z)) 1d-12) (< (abs (/ y z)) 1d-12)))
@@ -280,6 +287,19 @@ it there along the view."
           by #'cdddr
         collect (list x y)))
 
+(defun %lines-meet-in-space (one other extended longer)
+  "The place (X Y) where the lines ONE and OTHER meet in space, in a list; ONE is longer at its ends if EXTENDED, OTHER if LONGER."
+  (flet ((ends (line) (let ((data (entity-handle-data line))) (values (%3d (%group data 10)) (%3d (%group data 11)))))
+         (on-it-p (part longer) (or longer (<= -1d-9 part (+ 1 1d-9)))))
+    (multiple-value-bind (a b) (ends one)
+      (multiple-value-bind (c d) (ends other)
+        (let* ((u (%v- b a)) (v (%v- d c)) (gap (%v- c a)) (across (%cross-product u v)) (size (%dot-product across across)))
+          (unless (<= size (* 1d-18 (%dot-product u u) (%dot-product v v)))
+            (let* ((s (/ (%dot-product (%cross-product gap v) across) size)) (r (/ (%dot-product (%cross-product gap u) across) size))
+                   (at (%v+ a (%v* s u))))
+              (when (and (< (%vlen (%v- at (%v+ c (%v* r v)))) 1d-9) (on-it-p s extended) (on-it-p r longer))
+                (list (%xy at))))))))))
+
 (defun %meeting-points (host entity edges extended)
   "Where ENTITY, longer at its ends if EXTENDED, meets EDGES. The edges are longer too when EDGEMODE is 1."
   (let* ((flat (not (eql 0 (%sysvar-value host "PROJMODE" 1))))
@@ -292,7 +312,13 @@ it there along the view."
           append (unless (equal (entity-handle-id edge) (entity-handle-id entity))
                    (loop for curve in (%edge-curves host edge)
                          for other = (if flat (%flat-copy curve slope) curve)
-                         for met = (cond (spline
+                         for met = (cond ((and flat (%upright-line-p other) (eq :line (entity-handle-kind form)))
+                                          ;; seen as a point: where they meet in space
+                                          (%lines-meet-in-space form curve extended longer))
+                                         ((and flat (null spline) (not (eq :spline (entity-handle-kind other)))
+                                               (funcall '%leaning-curve-p curve))
+                                          (funcall '%meetings-with-leaning host form curve option slope))
+                                         (spline
                                           (flet ((at (u) (%spline-point spline u)))
                                             (loop for u in (%crossings host #'at (%spline-samples spline) other longer)
                                                   collect (%xy (at u)))))
@@ -303,7 +329,7 @@ it there along the view."
                                                 (loop for u in (%crossings host #'at (%spline-samples edge-form) own extended)
                                                       collect (%xy (at u)))))))
                                          (t (%points-in-common host own other option)))
-                         append (if slope (mapcar (lambda (point) (%out-of-slope form slope point)) met) met))))))
+                         append (if (and slope (not (and (%upright-line-p other) (eq :line (entity-handle-kind form))))) (mapcar (lambda (point) (%out-of-slope form slope point)) met) met))))))
 
 (defun %curves-that-cut (host entity edges)
   "The curves of EDGES when ENTITY is an MLINE, whose lines are cut one by one."
@@ -562,7 +588,7 @@ Edge, eRase and Undo."
                       (run (and (eq :polyline kind)
                                 (mapcar (lambda (vertex) (copy-tree (entity-handle-data vertex)))
                                         (%polyline-vertices host entity))))
-                      (second (funcall operation host entity pick (edges-now))))
+                      (second (funcall '%cut-in-its-plane host operation entity pick (edges-now))))
                  (cond ((and trims (eq :all edges) (quick-p) (member second '(:none :all)))
                         (erase entity)
                         t)
@@ -628,12 +654,16 @@ Edge, eRase and Undo."
       (unless (%command-bricscad-p) (setf *command-last-point* start))
       tokens)))
 
-(defun %cmd-trim (host tokens) (%trim-or-extend host tokens #'%trim-at t))
-(defun %cmd-extend (host tokens) (%trim-or-extend host tokens #'%extend-to nil))
+(defun %cmd-trim (host tokens)
+  (funcall '%call-in-its-plane host "TRIM" tokens (lambda (host tokens) (%trim-or-extend host tokens #'%trim-at t))))
+(defun %cmd-extend (host tokens)
+  (funcall '%call-in-its-plane host "EXTEND" tokens (lambda (host tokens) (%trim-or-extend host tokens #'%extend-to nil))))
 
 ;;; --- BREAK ------------------------------------------------------------------------------------------------
 
-(defun %cmd-break (host tokens)
+(defun %cmd-break (host tokens) (funcall '%call-in-its-plane host "BREAK" tokens '%break-object))
+
+(defun %break-object (host tokens)
   "BREAK: an object, at the first point, which the option First gives apart; then the second point."
   (multiple-value-bind (entity first rest) (%take-pick host tokens)
     (let ((tokens (if entity rest tokens)))
@@ -642,16 +672,19 @@ Edge, eRase and Undo."
                             (eq :none (nth-value 2 (%path-range (%cut-form host entity))))))
         (when (eq :mline (entity-handle-kind entity))
           (%report-edit-option "BREAK of an MLINE" "another object is asked for" "the command ends")
-          (when (%command-bricscad-p) (return-from %cmd-break tokens)))
+          (when (%command-bricscad-p) (return-from %break-object tokens)))
         (%note-refused-input "BREAK of ~A" (%entity-type entity))
-        (return-from %cmd-break (%cmd-break-again host tokens)))
+        (return-from %break-object (%cmd-break-again host tokens)))
       (when entity
         (flet ((take-point () (let ((point (%command-token-point (first tokens)))) (when point (pop tokens) (funcall '%place-as-seen host entity point)))))
           (cond ((%command-option-p (first tokens) "f" "first") (pop tokens) (setf first (take-point)))
                 ;; an entity given without a point asks for the first one
                 ((null first) (setf first (take-point))))
           (let* ((second (and first (take-point))) (form (%cut-form host entity)) (closed (nth-value 2 (%path-range form))))
-            (when (and second (not (eq :none closed)))
+            (when (and second (not (eq :none closed))
+                       (not (and (eq :circle (entity-handle-kind entity)) (funcall '%seen-from-its-edge-p host entity)
+                                 (progn (%report-edit-option "BREAK of a circle that the view shows as a line" "nothing" "the circle is broken")
+                                        (not (%command-bricscad-p))))))
               (let ((from (%place-of form first)) (to (%place-of form second)))
                 (when (and closed (eq :ellipse (entity-handle-kind entity)) (< 0 to from))
                   (%report-edit-option "BREAK of an ellipse over its start" "the part that is not over it goes"
@@ -686,7 +719,7 @@ Edge, eRase and Undo."
   (loop
     (cond ((or (null tokens) (%note-input-end (first tokens))) (return tokens))
           ((equal "" (first tokens)) (return (rest tokens)))
-          ((%take-pick host tokens) (return (%cmd-break host tokens)))
+          ((%take-pick host tokens) (return (%break-object host tokens)))
           (t (pop tokens)))))
 
 (define-cador-command "TRIM"   '%cmd-trim)

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.260 / alfe 2.6.260 /
-read-autolisp 2.6.260). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.261 / alfe 2.6.261 /
+read-autolisp 2.6.261). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1930,6 +1930,13 @@ that the view shows. TRIM and EXTEND follow PROJMODE 2, by which the edges cut w
 dialects PROJMODE 0 no longer cuts at edges of another height. A crossing window of EXTEND that meets an object first near the end
 where nothing can be done goes on to the other. Under the AutoCAD dialects, FILLET and CHAMFER cut the corner of two segments of one
 polyline when points give them (as =(NAME POINT)= AutoCAD leaves it).
+
+*2.6.261*: *Editing in any plane.* TRIM, EXTEND, BREAK, LENGTHEN, OFFSET, FILLET and CHAMFER edit what stands or leans, as in
+AutoCAD and BricsCAD: in a UCS that is not flat they reckon in its plane; in that of the world, all but TRIM and EXTEND work in the
+plane of the object, or of the two that they join. TRIM and EXTEND project the edges along the axis Z of the UCS, and a circle, arc
+or polyline that leans is cut in its own plane; an edge that is seen as a point cuts a line where the two meet in space. The new
+line or arc gets the normal that each product gives it. FILLET of a line with a circle or an arc keeps the part of the line that
+goes on from the arc without a turn, wherever the line was picked. LENGTHEN of a line picked in its very middle changes its start.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

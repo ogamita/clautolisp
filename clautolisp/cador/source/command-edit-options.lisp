@@ -52,12 +52,19 @@ with NIL as far as that point."
          ;; a line goes to the left, a polyline to the right
          (if (eq (minusp left) (and line t)) (- size) size))))))
 
+(defun %stands-on-the-plane-p (entity)
+  "Whether ENTITY is a line that has no direction in the plane where OFFSET would move it."
+  (and (eq :line (entity-handle-kind entity))
+       (multiple-value-bind (a b) (%line-ends entity) (< (%distance-2d a b) 1d-9))))
+
 (defun %offset-toward (host entity side distance)
   "The new entities beside ENTITY, or NIL when there is none."
   (handler-case (%offset-entities host entity (%num (%signed-offset host entity side distance)) t)
     (clautolisp.autolisp-runtime:autolisp-runtime-error () nil)))
 
-(defun %cmd-offset (host tokens)
+(defun %cmd-offset (host tokens) (funcall '%call-in-its-plane host "OFFSET" tokens '%offset-objects))
+
+(defun %offset-objects (host tokens)
   "OFFSET: Through, Erase and Layer, which stay; the distance; then an entity and a side, or Multiple and
 sides until RETURN; Undo; RETURN or Exit."
   (let* ((kept (%sysvar-value host "OFFSETDIST" -1.0d0)) (distance (and (plusp kept) (%num kept))) (made '()))
@@ -68,20 +75,21 @@ sides until RETURN; Undo; RETURN or Exit."
          (pop tokens)
          (cond ((%command-option-p (first tokens) "y" "yes") (pop tokens) (setf (getf (cador-edit-choices host) :offset-erases) t))
                ((%command-option-p (first tokens) "n" "no") (pop tokens) (setf (getf (cador-edit-choices host) :offset-erases) nil))
-               (t (return-from %cmd-offset tokens))))
+               (t (return-from %offset-objects tokens))))
         ((%command-option-p (first tokens) "l" "layer")
          (pop tokens)
          (cond ((%command-option-p (first tokens) "c" "current") (pop tokens) (setf (getf (cador-edit-choices host) :offset-layer) t))
                ((%command-option-p (first tokens) "s" "source") (pop tokens) (setf (getf (cador-edit-choices host) :offset-layer) nil))
-               (t (return-from %cmd-offset tokens))))
+               (t (return-from %offset-objects tokens))))
         ((equal (first tokens) "") (pop tokens) (return))
         (t (multiple-value-bind (length rest) (%take-length tokens)
-             (unless (and length (plusp length)) (return-from %cmd-offset tokens))
+             (unless (and length (plusp length)) (return-from %offset-objects tokens))
              (setf distance (%num length) tokens rest)
              (return)))))
     (host-set-derived-sysvar host "OFFSETDIST" (or distance -1.0d0))
     (labels ((beside (entity side erase)
-               (let ((new (%offset-toward host entity side distance)))
+               (let ((new (unless (or (funcall '%seen-from-its-edge-p host entity) (%stands-on-the-plane-p entity))
+                            (%offset-toward host entity side distance))))
                  (when new
                    (when (getf (cador-edit-choices host) :offset-layer)
                      (dolist (one new) (%entity-set-group one 8 (%current-layer-name host))))
@@ -356,7 +364,7 @@ as NEW-ANGLE does, at the end that is nearest to PICK."
       (:line
        (when new-length
          (let* ((a (%3d (%group data 10))) (b (%3d (%group data 11)))
-                (at-b (<= (%distance-2d pick b) (%distance-2d pick a)))
+                (at-b (< (%distance-2d pick b) (- (%distance-2d pick a) 1d-9)))
                 (from (if at-b a b)) (to (if at-b b a))
                 (length (funcall new-length (%vlen (%v- to from)))))
            (when (minusp length)
@@ -422,13 +430,15 @@ and without the segments that are too much."
                   (append (%put-group head 90 (length kept)) (apply #'append kept) tail))
             (%note-entity-modified entity)))))))
 
-(defun %cmd-lengthen (host tokens)
+(defun %cmd-lengthen (host tokens) (funcall '%call-in-its-plane host "LENGTHEN" tokens '%lengthen-objects))
+
+(defun %lengthen-objects (host tokens)
   "LENGTHEN: DElta, Percent or Total, a length or Angle and one; then picks until RETURN, and Undo."
   (let ((mode (cond ((%command-option-p (first tokens) "de" "delta") :delta)
                     ((%command-option-p (first tokens) "t" "total") :total)
                     ((%command-option-p (first tokens) "p" "percent") :percent)))
         (done '()) (start *command-last-point*))
-    (unless mode (return-from %cmd-lengthen tokens))
+    (unless mode (return-from %lengthen-objects tokens))
     (pop tokens)
     (let* ((by-angle (and (not (eq mode :percent)) (%command-option-p (first tokens) "a" "angle") (pop tokens) t))
            (amount (%command-token-number (first tokens)))
@@ -436,7 +446,7 @@ and without the segments that are too much."
                      (let ((amount (if by-angle (* amount (/ pi 180)) amount)))
                        (lambda (size)
                          (ecase mode (:delta (+ size amount)) (:total amount) (:percent (/ (* size amount) 100))))))))
-      (unless amount (return-from %cmd-lengthen tokens))
+      (unless amount (return-from %lengthen-objects tokens))
       (pop tokens)
       (loop
         (cond

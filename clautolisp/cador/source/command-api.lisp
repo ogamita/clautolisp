@@ -463,6 +463,9 @@ otherwise the first of them is refused, and it stays open."
 ;;; carried to the world when they are made, the points of another one when they are read.
 
 (defvar *command-ucs* nil "(ORIGIN X Y) of the current UCS, NIL for the world.")
+(defvar *laid-down* nil "(ORIGIN X Y) in the world of the frame in whose coordinates the objects are now; NIL: the world. See command-planes.lisp.")
+(defvar *cutting-way* nil "Where TRIM and EXTEND look for meetings, when not by PROJMODE: how far the way of the projection goes in X and Y for each
+unit of height, (X Y).")
 (defvar *command-draws* nil "Whether the command makes its entities in the UCS.")
 (defvar *command-elevation* 0.0d0 "The Z of a point given without one.")
 (defvar *command-points* nil "A hash table, token -> its point: @ is read once.")
@@ -1011,6 +1014,8 @@ a corner of a 3DFACE, is for the edge that starts there. (BricsCAD V26, probe-ev
 (defun %entsel-entity (host token)
   "The entity of an ENTSEL-form TOKEN (and, second value, its pick point)."
   (%note-pick (second token))
+  (when (and *command-ucs* (not *command-draws*) (consp (second token)))
+    (setf token (list (first token) (%move-point (funcall '%frame-motion *command-ucs*) (%3d (second token))))))
   (values (cador-find-entity-by-handle
            host (clautolisp.autolisp-runtime:autolisp-ename-value (first token)))
           (second token)))
