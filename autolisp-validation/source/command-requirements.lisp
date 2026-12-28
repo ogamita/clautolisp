@@ -39,6 +39,10 @@
      ((:selection-scope "subset" "drawing")
       (:other-hatches "present" "absent"))
      "HATCHTOBACK moves all hatches. Use DRAWORDER for the authorized subset" :warning)
+    ("ALV-CMD-043" :advanced :native ("ANNORESET") :selection
+     ((:scale-positions "independent" "aligned")
+      (:offset-intent "preserve" "synchronize"))
+     "ANNORESET aligns alternate representations with the current scale and discards individual offsets" :warning)
     ;; End of command requirements.
     ))
 

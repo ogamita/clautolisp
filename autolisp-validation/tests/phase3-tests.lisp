@@ -684,4 +684,6 @@
                              '(:hatch-edit "planned" :boundary-update "automatic") "autocad-2022" :advanced)
   (check-command-requirement "ALV-CMD-042" "(command \"_.HATCHTOBACK\")"
                              '(:selection-scope "subset" :other-hatches "present") "autocad-2022" :advanced)
+  (check-command-requirement "ALV-CMD-043" "(command \"_.ANNORESET\" e \"\")"
+                             '(:scale-positions "independent" :offset-intent "preserve") "autocad-2022" :advanced)
   :done)
