@@ -8282,14 +8282,14 @@
     (:id "ALV-CMD-208-NEG" :kind :negative :status :scenario :fixture "Select verified planar thickness faces" :expect :no-finding)
     (:id "ALV-CMD-208-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-209" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-209" :revision 2 :category :cmd :volume :cad
    :title "Flange reference-side flip unexpectedly shifts geometry by thickness"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :geometry-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Flange reference-side flip unexpectedly shifts geometry by thickness" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMFLIP")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMFLIP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-209-POS" :kind :positive :status :scenario :fixture "Verified shift-enabled branch and project requires fixed absolute flange coordinates" :expect :finding)
     (:id "ALV-CMD-209-NEG" :kind :negative :status :scenario :fixture "Use reference-side-only branch or validate allowed displacement" :expect :no-finding)

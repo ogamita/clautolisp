@@ -176,5 +176,22 @@
          (funcall issue "ALV-CMD-208" item
                   "SMFLANGECONNECT requires the planar thickness face of each flange. Select the narrow side face"
                   :warning))))
+    ((equal name "SMFLIP")
+     (let* ((inputs (rest args))
+            (all (sheet-entire-model-p analysis name (first inputs)))
+            (affected (intersection (getf facts :protected-positions) (getf facts :shifted-flanges)
+                                    :test #'string-equal))
+            (item (if all (first inputs)
+                      (find-if (lambda (pick) (member (name-of pick) affected :test #'string-equal))
+                               (or (bim-selection inputs)
+                                   (when (edge-input-p (first inputs)) (list (first inputs))))))))
+       (when (and affected item
+                  (not (some (lambda (token)
+                               (reference-choice analysis name token
+                                                 '(("FLIP REFERENCE SIDE ONLY" "_F" "_FLIP REFERENCE SIDE ONLY"))))
+                             inputs)))
+         (funcall issue "ALV-CMD-209" item
+                  "SMFLIP shifts a protected flange by the sheet thickness. Flip the reference side only"
+                  :warning))))
     ;; End of sheet metal checks.
     ))

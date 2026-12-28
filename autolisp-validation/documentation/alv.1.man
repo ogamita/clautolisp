@@ -531,6 +531,8 @@ ALV-CMD-206 checks BricsCAD V25 SMEXTRUDE under --advanced. Provide complete 3D 
 ALV-CMD-207 checks BricsCAD V25 SMFLANGE and SMFLANGECONTOUR under --advanced. Identify open curves with :open-profiles ("edge"). Check the selected base profiles or the defining contour. The flanges to which a contour connects are not profile inputs.
 .PP
 ALV-CMD-208 checks BricsCAD V25 SMFLANGECONNECT under --advanced. List broad flange faces in :broad-faces ("panel"). Check both picks against this list. The two flanges need not be coplanar.
+.PP
+ALV-CMD-209 checks BricsCAD V25 SMFLIP under --advanced. Identify the flanges moved by the thickness shift in :shifted-flanges ("plate") and those requiring fixed coordinates in :protected-positions ("plate"). Check explicit selections and Entire Model. Flip reference side only prevents this shift.
 .SH EXIT STATUS
 .TP
 .B 0
