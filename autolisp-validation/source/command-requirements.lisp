@@ -259,6 +259,7 @@
                     :color-read ("override" "assigned")
                     :background-kind ("none" "solid" "gradient" "image")
                     :background-after ("none" "solid" "gradient" "image")
+                    :match-input ("complete" "pending")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

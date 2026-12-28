@@ -41,6 +41,15 @@
 
 (defun check-view-command (analysis target name args values facts state issue)
   (declare (ignorable state))
+  (when (and (eq target :bricscad-v25) (equal name "MATCHPERSPECTIVE"))
+    (let* ((inputs (rest args))
+           (ended (equal "" (string-literal (car (last inputs)))))
+           (points (if ended (butlast inputs) inputs)))
+      (when (and (or ended (equal "complete" (getf facts :match-input)))
+                 (member (length points) '(2 4)) (every #'protocol-point-p points))
+        (funcall issue "ALV-CMD-238" (car (last inputs))
+                 "MATCHPERSPECTIVE needs at least three model and image point pairs. Supply additional correspondences"
+                 :warning))))
   (when (eq target :bricscad-v25)
     (cond ((equal name "BACKGROUND")
            (setf (effect-state-facts state)
