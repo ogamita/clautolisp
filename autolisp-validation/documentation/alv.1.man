@@ -875,6 +875,8 @@ ALV-CMD-378 checks BricsCAD V25 POINTCLOUDFITROOMS under --advanced. Specify :ro
 ALV-CMD-379 checks BricsCAD V25 POINTCLOUDDEVIATION Entire drawing under --advanced. Specify :reference-distances rows (sample-ID nearest-intended-distance nearest-other-distance) in common nonnegative integer units. ALV checks for a strictly nearer out-of-scope reference. Equal distances do not establish which reference was used.
 .PP
 ALV-CMD-380 checks BricsCAD V25 POINTCLOUDDEVIATION under --advanced. Specify :deviation-filter as "crops", "thickness" or "none" for the actual panel setting, :scan-coverage as the required survey groups and :deviation-sample as the complete included set. Omit an unresolved sample. Use the actual reporting scope when only a subset is required.
+.PP
+ALV-CMD-381 checks BricsCAD V25 POINTCLOUDFITCYLINDER under --advanced. Specify :cloud-view as "model" or "bubble" for the current scan. Only Bubble Viewer supports cylinder fitting. Opening POINTCLOUDBUBBLEVIEWER invalidates the previous view without assuming the switch succeeded. Planar fitting supports both views.
 .SH EXIT STATUS
 .TP
 .B 0

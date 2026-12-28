@@ -335,5 +335,10 @@
                            (format nil "At ~A another object is closer (~D versus ~D). Select the intended deviation reference explicitly" id other intended)
                            :warning)
                   (return))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDFITCYLINDER")
+          (equal "model" (getf facts :cloud-view)))
+     (funcall issue "ALV-CMD-381" (first args)
+              "Cylinder fitting requires Bubble Viewer. Open the viewer and verify the current scan before selecting the axis"
+              :warning))
     ;; End of point cloud checks.
     ))

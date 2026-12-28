@@ -356,6 +356,7 @@
                     :floor-output ("spatial" "assignments")
                     :wall-fit ("perpendicular" "free")
                     :deviation-filter ("crops" "thickness" "none")
+                    :cloud-view ("model" "bubble")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

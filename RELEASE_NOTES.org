@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check the active viewer before fitting point cloud cylinders. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check cropped deviation samples against required survey coverage. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check nearer unintended references in whole-drawing deviation analysis. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
