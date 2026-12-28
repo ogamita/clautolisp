@@ -296,6 +296,7 @@
                     :reference-palette ("display" "managed")
                     :cui-transfer ("opened" "unapplied" "applied")
                     :cui-unload ("removed" "cancelled")
+                    :load-intent ("lisp" "shape")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

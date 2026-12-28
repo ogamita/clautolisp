@@ -433,5 +433,13 @@
              (funcall issue "ALV-CMD-278" (second args)
                       (format nil "Reload includes ~{~A~^, ~}. Use a scoped operation for authorized plugins" outside)
                       :warning))))))
+    ((and (equal name "LOAD") (equal "lisp" (getf facts :load-intent)))
+     (let ((file (if (or (null (rest args)) (equal "~" (second values)))
+                     (getf facts :shape-dialog-file)
+                     (second values))))
+       (when (and (stringp file) (file-extension-p file "lsp"))
+         (funcall issue "ALV-CMD-279" (or (second args) (first args))
+                  "The CAD LOAD command expects compiled SHX shapes. Use the AutoLISP LOAD function with a verified Lisp path"
+                  :warning))))
     ;; End of file command checks.
     ))

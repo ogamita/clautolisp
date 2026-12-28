@@ -1394,6 +1394,10 @@ ALV-CMD-277 checks BricsCAD V25 EXECUTETOOL under --advanced. Specify :last-pale
 
 ALV-CMD-278 checks AutoCAD APPAUTOLOADER Reload under --advanced. Specify :installed-plugins for the plugin identifiers in the application folder and :reload-allowlist for permitted identifiers in the same namespace. An empty allowlist permits no reloads. Listing applications remains unaffected.
 
+** Distinguish shape loading from Lisp evaluation
+
+ALV-CMD-279 checks native CAD LOAD under --advanced. Specify :load-intent "lisp" for intended evaluation or "shape" for compiled shapes. Set :shape-dialog-file for a verified file chosen in the dialog. A supplied literal or resolved path takes precedence. The AutoLISP LOAD function is separate.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

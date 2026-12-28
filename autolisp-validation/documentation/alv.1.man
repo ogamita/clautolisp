@@ -671,6 +671,8 @@ ALV-CMD-276 checks native WORKSPACE Delete under --advanced. Specify :required-w
 ALV-CMD-277 checks BricsCAD V25 EXECUTETOOL under --advanced. Specify :last-palette-tool and :intended-palette-tool using stable identifiers in the same namespace. The last accessed tool is replayed. An unknown history cannot establish a mismatch.
 .PP
 ALV-CMD-278 checks AutoCAD APPAUTOLOADER Reload under --advanced. Specify :installed-plugins for the plugin identifiers in the application folder and :reload-allowlist for permitted identifiers in the same namespace. An empty allowlist permits no reloads. Listing applications remains unaffected.
+.PP
+ALV-CMD-279 checks native CAD LOAD under --advanced. Specify :load-intent "lisp" for intended evaluation or "shape" for compiled shapes. Set :shape-dialog-file for a verified file chosen in the dialog. A supplied literal or resolved path takes precedence. The AutoLISP LOAD function is separate.
 .SH EXIT STATUS
 .TP
 .B 0

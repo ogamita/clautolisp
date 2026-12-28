@@ -214,6 +214,7 @@
     (:inquiry-file "a.dwg")
     (:last-palette-tool "office/line")
     (:intended-palette-tool "office/arc")
+    (:shape-dialog-file "tools.lsp")
     (:cui-main "acad.cuix")
     (:cui-partial "office.cuix")
     (:cui-required-update "office.cuix")

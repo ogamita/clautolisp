@@ -417,3 +417,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-276 Check workspace deletion against required configurations.
 - [x] ALV-CMD-277 Check palette tool history before replay.
 - [x] ALV-CMD-278 Check the full plugin inventory before application reload.
+- [x] ALV-CMD-279 Distinguish shape loading from Lisp evaluation.
