@@ -8191,14 +8191,14 @@
     (:id "ALV-CMD-201-NEG" :kind :negative :status :scenario :fixture "Inspect resulting feature set and explicitly recognize or repair missing feature" :expect :no-finding)
     (:id "ALV-CMD-201-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-202" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-202" :revision 2 :category :cmd :volume :cad
    :title "Deleting flange assumed not to affect adjacent bend features"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Deleting flange assumed not to affect adjacent bend features" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMDELETE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMDELETE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-202-POS" :kind :positive :status :scenario :fixture "Verified selected flange deletion removes adjacent bends and extends nearby flanges, contrary to required preservation" :expect :finding)
     (:id "ALV-CMD-202-NEG" :kind :negative :status :scenario :fixture "Authorize affected features or use operation preserving required neighbor geometry" :expect :no-finding)

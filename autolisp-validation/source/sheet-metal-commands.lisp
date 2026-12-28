@@ -89,5 +89,16 @@
                            (format nil "SMCONVERT did not recognize ~A on ~A. Inspect and repair missing features before use"
                                    (first missing) body)
                            :warning))))
+    ((equal name "SMDELETE")
+     (dolist (item (named-selection (rest args)))
+       (let* ((row (assoc (name-of item) (getf facts :flange-neighbors) :test #'string-equal))
+              (keep (getf facts :protected-features))
+              (removed (intersection (second row) keep :test #'equal))
+              (extended (intersection (third row) keep :test #'equal)))
+         (when (or removed extended)
+           (funcall issue "ALV-CMD-202" item
+                    (format nil "Deleting the flange would ~A protected feature ~A. Preserve the adjacent geometry"
+                            (if removed "remove" "extend") (first (or removed extended)))
+                    :warning)))))
     ;; End of sheet metal checks.
     ))

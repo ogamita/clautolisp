@@ -1086,6 +1086,10 @@ ALV-CMD-200 checks BricsCAD V25 SMBEND Entire Model under --advanced. Provide id
 
 ALV-CMD-201 checks BricsCAD V25 SMCONVERT under --advanced. List required feature IDs and the complete verified recognition result per solid in :solid-features (("body" ("bend" "hole") ("hole"))). Set :recognition-use "complete" when relying on all features without inspection, or "inspect" for a checked result. Direct and Entire Model selections are supported.
 
+** Check flange deletion against protected adjacent geometry
+
+ALV-CMD-202 checks BricsCAD V25 SMDELETE under --advanced. Supply :flange-neighbors (("plate" ("bend1") ("side"))) as flange bindings with adjacent bend IDs removed and neighboring flange IDs extended by deletion. Compare both sets with :protected-features ("bend1") requiring preservation.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
