@@ -15290,14 +15290,14 @@
     (:id "ALV-CMD-522-NEG" :kind :negative :status :scenario :fixture "Materialize text or package and verify authorized external dependency" :expect :no-finding)
     (:id "ALV-CMD-522-UNKNOWN" :kind :unknown :status :scenario :fixture "Source type or artifact policy unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-523" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-523" :revision 2 :category :cmd :volume :cad
    :title "Shape insertion uses shape not loaded from SHX source"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :file-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Shape insertion uses shape not loaded from SHX source" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SHAPE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SHAPE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-523-POS" :kind :positive :status :scenario :fixture "Verified requested shape absent from loaded SHX definitions" :expect :finding)
     (:id "ALV-CMD-523-NEG" :kind :negative :status :scenario :fixture "Load approved matching shape file and resolve name before insertion" :expect :no-finding)

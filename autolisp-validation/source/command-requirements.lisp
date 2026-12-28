@@ -448,6 +448,7 @@
                     :after-undo ("immediate" "new-edit")
                     :text-delivery ("standalone" "packaged" "materialized")
                     :rtext-source ("file" "diesel")
+                    :shape-load ("loaded" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

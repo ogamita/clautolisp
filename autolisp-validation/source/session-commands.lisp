@@ -310,5 +310,25 @@
          (funcall issue "ALV-CMD-522" token
                   "Remote text depends on a file or DIESEL expression. Materialize the text or verify a permitted dependency package"
                   :warning))))
+    ((and (equal name "LOAD") (listp (getf facts :loaded-shapes :unknown)))
+     (let* ((file (if (or (null (rest args)) (equal "~" (second values)))
+                      (getf facts :shape-dialog-file) (second values)))
+            (row (and (stringp file) (file-extension-p file "shx")
+                      (assoc file (getf facts :shx-definitions) :test #'string-equal)))
+            (result (getf facts :shape-load)))
+       (when (or (equal result "cancelled") (and (equal result "loaded") row))
+         (setf (effect-state-facts state)
+               (list :loaded-shapes (append (and (equal result "loaded") (second row))
+                                            (getf facts :loaded-shapes))
+                     :shape-names (getf facts :shape-names))))))
+    ((equal name "SHAPE")
+     (let ((inventory (getf facts :loaded-shapes :unknown))
+           (shape (if (stringp (second values)) (second values)
+                      (second (mesh-row (second args) facts :shape-names)))))
+       (when (and (listp inventory) shape (not (member shape '("" "?") :test #'equal))
+                  (not (member shape inventory :test #'string-equal)))
+         (funcall issue "ALV-CMD-523" (second args)
+                  "The requested shape is absent from the loaded definitions. Load the matching SHX and verify the name"
+                  :warning))))
     ;; End of session checks.
     ))
