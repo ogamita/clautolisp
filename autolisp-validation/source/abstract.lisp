@@ -115,6 +115,7 @@
   (let ((key (cdr (assoc name '(("CLAYER" . :current-layer)
                                 ("CANNOSCALE" . :current-scale)
                                 ("CHAMMODE" . :chammode)
+                                ("TRIMMODE" . :trimmode)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))
