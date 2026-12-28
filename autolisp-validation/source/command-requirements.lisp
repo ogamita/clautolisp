@@ -443,6 +443,7 @@
                     :previous-layer-change ("property" "deleted" "purged" "added" "renamed")
                     :walk-exit ("retain" "restore")
                     :template-prompt ("required" "skipped")
+                    :design-table-branch ("empty" "file")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

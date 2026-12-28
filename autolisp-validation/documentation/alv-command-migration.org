@@ -2277,6 +2277,10 @@ ALV-CMD-517 checks AutoCAD and BricsCAD LAYWALK under --advanced. Specify :layer
 
 ALV-CMD-518 checks AutoCAD and BricsCAD ATTEXT, -ATTEXT and -DATAEXTRACTION under --advanced. Supply :unavailable-templates as exact missing or invalid paths and :template-inputs as (binding "path") rows. CDF and SDF require a template. For an implicit or format-dependent branch specify :template-prompt "required" or "skipped". Use :dialog-template for a verified ATTEXT dialog choice. Check explicit data extraction extensions against the target.
 
+** Check empty design tables against required configurations
+
+ALV-CMD-519 checks BricsCAD V25 DESIGNTABLE under --advanced. Resolve Empty from the option or :design-table-branch "empty" or "file" for a dialog. List names used by consumers in :required-configurations and names populated before use in :entered-configurations. An explicit empty list means no manual entries. Unknown completion remains inconclusive.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

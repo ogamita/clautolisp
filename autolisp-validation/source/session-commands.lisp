@@ -255,5 +255,14 @@
          (funcall issue "ALV-CMD-517" (first args)
                   "LAYWALK retains a different set of visible layers. Enable Restore on Exit or restore the original state"
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "DESIGNTABLE")
+          (if (rest args)
+              (reference-choice analysis name (second args) '(("EMPTY" "_E" "_EMPTY")))
+              (equal "empty" (getf facts :design-table-branch))))
+     (let ((missing (bim-outside-scope facts :required-configurations :entered-configurations)))
+       (when missing
+         (funcall issue "ALV-CMD-519" (or (second args) (first args))
+                  (format nil "Empty creates a blank design table. Define configuration ~A or import a verified CSV before use" missing)
+                  :warning))))
     ;; End of session checks.
     ))
