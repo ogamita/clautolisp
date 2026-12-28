@@ -436,6 +436,7 @@
                     :comparison-start ("started" "cancelled")
                     :comparison-export ("created" "cancelled")
                     :snapshot-use ("entities" "blocks")
+                    :count-boundary ("object" "other")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

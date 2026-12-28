@@ -2253,6 +2253,10 @@ ALV-CMD-511 checks AutoCAD COMPAREEXPORT and COMPARECLOSE and BricsCAD V25 ENDCO
 
 ALV-CMD-512 checks AutoCAD COMPAREEXPORT under --advanced. Specify :comparison-export "created" or "cancelled" for the export and :snapshot-use "entities" or "blocks" for the consumer. Successful exports contain two overlapping blocks. An inactive comparison is diagnosed separately by ALV-CMD-511.
 
+** Validate COUNTAREA boundary closure and segment intersections
+
+ALV-CMD-513 checks AutoCAD COUNTAREA under --advanced. Use Object or :count-boundary "object" for a direct pick. Supply :open-entities or :curved-entities, or :count-rings rows (binding (x y) ...) for closed linear polylines, listing integer vertices once around the ring without repeating the start. Check crossings, repeated vertices and overlapping edges. Other area branches are excluded.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

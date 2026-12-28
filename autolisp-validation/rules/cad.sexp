@@ -15160,14 +15160,14 @@
     (:id "ALV-CMD-512-NEG" :kind :negative :status :scenario :fixture "Use original drawing or explicitly interpret snapshot representation" :expect :no-finding)
     (:id "ALV-CMD-512-UNKNOWN" :kind :unknown :status :scenario :fixture "Output structure or consumer obligation unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-513" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-513" :revision 2 :category :cmd :volume :cad
    :title "Count boundary violates supported closed simple linear polyline contract"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :geometry-contracts :selection-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Count boundary violates supported closed simple linear polyline contract" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: COUNTAREA")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: COUNTAREA" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-513-POS" :kind :positive :status :scenario :fixture "Verified selected count boundary is open, self-intersecting or contains curved segments" :expect :finding)
     (:id "ALV-CMD-513-NEG" :kind :negative :status :scenario :fixture "Use verified closed simple line-segment polyline or another supported area branch" :expect :no-finding)

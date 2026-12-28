@@ -45,6 +45,24 @@
         (and (equal access "view")
              (member (list drawing recipient "edit") grants :test #'equal)))))
 
+(defun count-edge-side (a b p)
+  (signum (- (* (- (first b) (first a)) (- (second p) (second a)))
+             (* (- (second b) (second a)) (- (first p) (first a))))))
+
+(defun count-ring-intersects-p (points)
+  ;; Treat the closing segment like any other. Shared adjacent endpoints
+  ;; are valid, but a third vertex on the segment is not.
+  (or (/= (length points) (length (remove-duplicates points :test #'equal)))
+      (loop for (a b) on points for end = (or b (first points))
+            thereis (or (some (lambda (p)
+                                (and (not (eq p a)) (not (eq p end))
+                                     (point-on-mesh-edge-p p a end))) points)
+                        (loop for (c d) on points for last = (or d (first points))
+                              thereis (and (minusp (* (count-edge-side a end c)
+                                                     (count-edge-side a end last)))
+                                           (minusp (* (count-edge-side c last a)
+                                                     (count-edge-side c last end)))))))))
+
 (defun check-session-command (analysis target name args values facts state issue)
   (cond
     ((and (equal name "ARRAYEDIT") (edge-input-p (second args))
@@ -154,5 +172,17 @@
        (when phase
          (setf (effect-state-facts state)
                (list :comparison-state (if (equal name "COMPAREEXPORT") phase "idle"))))))
+    ((and (target-matches-p target :autocad) (equal name "COUNTAREA"))
+     (let* ((pick (cond ((reference-choice analysis name (second args) '(("OBJECT" "_O" "_OBJECT")))
+                         (third args))
+                        ((and (equal "object" (getf facts :count-boundary)) (null (cddr args)))
+                         (second args))))
+            (ring (rest (mesh-row pick facts :count-rings))))
+       (when (or (selected-entity-p pick facts :open-entities)
+                 (selected-entity-p pick facts :curved-entities)
+                 (and ring (count-ring-intersects-p ring)))
+         (funcall issue "ALV-CMD-513" pick
+                  "COUNTAREA needs a closed polyline with straight, nonintersecting segments. Repair the boundary or choose another area method"
+                  :warning))))
     ;; End of session checks.
     ))
