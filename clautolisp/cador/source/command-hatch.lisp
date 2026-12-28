@@ -315,8 +315,7 @@ points (area-around.lisp)."
 
 ;;; -BOUNDARY / BOUNDARY: internal points until RETURN -> a closed LWPOLYLINE for each loop of the areas around them,
 ;;; the islands too (area-around.lisp). AutoCAD makes the last loop first. _Advanced options are skipped. For an area
-;;; with a part of an ellipse or a spline both products ask whether to make a region instead, and make nothing before the
-;;; answer; cador makes nothing.
+;;; with a part of an ellipse or a spline both products ask whether to make a region instead: probe-region-splines.lsp.
 (defun %cmd-boundary (host tokens) (funcall '%call-in-its-plane host "-BOUNDARY" tokens '%draw-boundaries))
 
 (defun %draw-boundaries (host tokens)
@@ -335,7 +334,15 @@ points (area-around.lisp)."
                  (setf loops (append loops (if *outer-loop-only* (and found (list (first found))) found)))))
               ((%command-option-p token "a" "advanced") (pop tokens))
               (t (return)))))
-    (unless (every #'%area-loop-polyline-p loops) (setf loops '() frames '()))
+    (unless (every #'%area-loop-polyline-p loops)
+      (cond ((%note-input-end (first tokens)))
+            ((%command-option-p (pop tokens) "y" "yes")
+             (dolist (loop loops)
+               (let ((edges (funcall '%redges-of-area-loop host loop :splines t)))
+                 (when edges
+                   (%command-entity host (funcall '%region-data host
+                                                  (list (funcall '%region-face-of-loop (if (minusp (funcall '%loop-area edges)) (funcall '%reversed-loop edges) edges))))))))))
+      (setf loops '() frames '()))
     (dolist (frame frames)
       (%command-entity host (%polyline-from-pairs host frame)))
     (when loops

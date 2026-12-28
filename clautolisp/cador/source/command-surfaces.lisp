@@ -372,7 +372,7 @@ closed ones the mean of 20 at equal distances, both ends too; the centre of a ci
   (let ((data (entity-handle-data entity)))
     (flet ((plane (faces) (and faces (%surface-data host "PLANESURFACE" (%faces-of-region faces) nil))))
       (case (entity-handle-kind entity)
-        (:region (plane (%region-faces data)))
+        (:region (plane (%region-faces data t)))
         (:3dsolid (let ((faces (%solid-faces data)))
                     (if faces (%surface-data host "SURFACE" faces nil)
                         (values nil "the faces of this solid are not known to clautolisp"))))
@@ -430,7 +430,7 @@ closed ones the mean of 20 at equal distances, both ends too; the centre of a ci
             (setf tokens rest)
             (unless (%input-ended-early-p)
               ;; measured: the last one first
-              (dolist (found (reverse (%regions-of-curves host entities))) (draw (%faces-of-region (first found))))))
+              (dolist (found (reverse (%regions-of-curves host entities :splines t))) (draw (%faces-of-region (first found))))))
           (let ((from (point)) (across (point)))
             (destructuring-bind (origin x y) (%ucs-frame host)
               (declare (ignore origin))

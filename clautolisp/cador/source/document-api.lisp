@@ -134,6 +134,11 @@ of its variables their values."
 path's extension, and as a last resort the dialect's default (SAVEFORMAT /
 CLAUTOLISPDEFAULTDRAWINGFORMAT) -- and name it after the file, as AutoCAD's
 DWGNAME then reports. Clears DBMOD (WRITE-DRAWING). Returns PATH."
+  ;; the name of a drawing's file asks for a drawing, whatever file DRAWING was in before: a DXF text in a .dwg can't be opened
+  (when (and (null format)
+             (eq :dwg (clautolisp.drawing:probe-drawing-format path))
+             (clautolisp.drawing:find-drawing-codec :dwg))
+    (setf format :dwg))
   (let ((changed-p (plusp (clautolisp.drawing:drawing-dbmod drawing))))
     ;; the viewport sysvars go into the VPORT *Active record, as both CADs
     ;; write them (viewports.lisp)

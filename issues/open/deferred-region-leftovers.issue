@@ -10,11 +10,9 @@ right areas.
 
 * Not done
 
-- Splines, open or closed, as edges of a region: =REGION= says so and leaves them. The same goes for the regions of an opened file
-  that have an edge or a surface other than lines, circles and ellipses in a plane: they are kept and moved, without numbers.
+- Splines as edges are done in 2.6.267 (=probes/sunset/probe-region-splines.lsp= and =-2.lsp=, AutoCAD 2022, BricsCAD
+  V25; V27 did not start that day). The regions of an opened file with a surface that is no plane are kept and moved, without numbers.
 - Regions as boundaries: of =-HATCH= and =-BOUNDARY=, as edges of =TRIM= and =EXTEND=, as the clip of a viewport.
-- =-BOUNDARY= of an area with a part of an ellipse or a spline asks on both products whether to make a region
-  ([[file:deferred-boundary-leftovers.issue][deferred-boundary-leftovers]]).
 - =VL-SUBENT-...= and =VL-VECTOR-PROJECT-POINTTOENTITY= of regions.
 - Solids: done in 2.6.202, see [[file:deferred-solid-leftovers.issue][deferred-solid-leftovers]].
 - An ACIS text made under one product's dialects and given to =ENTMAKE= under the other's is kept; the DXF file has it in the
@@ -22,6 +20,13 @@ right areas.
 
 * Seen, and not followed
 
+- Splines (2.6.267): BricsCAD V25 makes of one that crosses itself two equal regions with the area of neither part and keeps the
+  spline (AutoCAD, and here, none); its numbers of mass are approximate (the centroid by up to 0.05, the area by 0.0004 of it); the
+  normal of a leaning one points to the other side there.
+- A spline with a corner on its way is one edge on AutoCAD; on BricsCAD and here one for each part, so that =EXPLODE= gives more
+  splines, with the same shape. A smooth closed one that BricsCAD joins again where it begins has 9 points there, 10 here.
+- =-BOUNDARY= with a point at each side of a line through a spline: AutoCAD makes besides the two regions one of the whole outline and
+  a polyline on the line; BricsCAD and here the two.
 - After =UNION=, =INTERSECT= or =SUBTRACT= the products start the outline at another edge in some cases (=INTERSECT= on AutoCAD,
   =UNION= of three on all): the pieces of =EXPLODE= come in another order. No rule was found.
 - The origin of the plane in the ACIS text of a region with an arc or of a triangle is another point there; the vertex of a hole
