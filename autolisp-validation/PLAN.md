@@ -279,3 +279,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-138 Check AutoCAD parameter commands inside the Block Editor.
 - [x] ALV-CMD-139 Check the BricsCAD parameter Properties option on AutoCAD.
 - [x] ALV-CMD-140 Check mechanical externalization output paths against write scope.
+- [x] ALV-CMD-141 Check structural classification before adding BIM eccentricity.
