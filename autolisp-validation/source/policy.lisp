@@ -95,12 +95,16 @@
 (defun parse-policy (text)
   (let* ((data (read-data text)) (policy (rest data)))
     (unless (eq (first data) :alv-policy) (error "Expected alv-policy"))
-    (validate-fields policy '(:migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
+    (validate-fields policy '(:option-locale :migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
                               :forbidden-edges :schema :extends :inline-rules :baseline :waivers :targets :profiles :rules :globals :require-declarations))
     (unless (eql 1 (getf policy :schema)) (error "Unsupported policy schema"))
     (loop for (k v) on policy by #'cddr
           when (member k '(:max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms))
             do (check-type v (integer 1)))
+    (when (member :option-locale policy)
+      (let ((locale (getf policy :option-locale)))
+        (unless (and (stringp locale) (gethash locale *option-index*))
+          (error "Unknown option locale ~S" locale))))
     (let ((m (getf policy :migration)))
       (validate-fields m '(:host :version :platform :assume :live-points :preferred-apis))
       (loop for (key value) on m by #'cddr

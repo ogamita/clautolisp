@@ -124,3 +124,9 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 ## Command portability
 
 - [x] Recommend international command names using the measured GETCNAME tables (ALV-CMD-001).
+
+## Command option portability
+
+- [x] Resolve localized keywords against product, dialect version, locale and prompt choices.
+- [ ] Enable ALV-CMD-002 for initial option prompts and all portability reports.
+- [ ] Follow later option prompts and protect data arguments, including layer names and text.

@@ -149,6 +149,10 @@ Quoted data and subsequent arguments are outside this rule. The migration
 rule separately requires a complete trace. A local spelling can therefore
 receive portability advice while migration coverage remains incomplete.
 
+** Select command option dictionaries
+
+The policy field =:option-locale "fr_FR"= sets the language of command options. ALV embeds Cador option-keywords.sexp with the executable. The dialect determines product and version. Only measured prompt labels supply abbreviated spellings. Unavailable locales are configuration errors.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

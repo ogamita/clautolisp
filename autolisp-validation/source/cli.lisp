@@ -4,6 +4,7 @@
   (format stream "Usage: alv [OPTIONS] [--] FILE ...~%~
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
                   --profile correctness|portability|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
+                  :option-locale in --config selects the command option dictionary (default fr_FR).~%~
                   ALV-CMD-001 checks localized command names against GETCNAME tables.~%~
                   ALV-CMD-015 requires a target-specific :migration contract in --config.~%~
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~

@@ -19,6 +19,7 @@
                (:file "source/cache")
                (:file "source/reader")
                (:file "source/project")
+               (:file "source/option-keywords")
                (:file "source/policy")
                (:file "source/migration-contracts")
                (:file "source/command-names")
