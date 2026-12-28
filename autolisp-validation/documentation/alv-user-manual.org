@@ -1390,6 +1390,10 @@ ALV-CMD-276 checks native WORKSPACE Delete under --advanced. Specify :required-w
 
 ALV-CMD-277 checks BricsCAD V25 EXECUTETOOL under --advanced. Specify :last-palette-tool and :intended-palette-tool using stable identifiers in the same namespace. The last accessed tool is replayed. An unknown history cannot establish a mismatch.
 
+** Check the full plugin inventory before application reload
+
+ALV-CMD-278 checks AutoCAD APPAUTOLOADER Reload under --advanced. Specify :installed-plugins for the plugin identifiers in the application folder and :reload-allowlist for permitted identifiers in the same namespace. An empty allowlist permits no reloads. Listing applications remains unaffected.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

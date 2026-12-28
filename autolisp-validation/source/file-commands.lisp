@@ -424,5 +424,14 @@
          (funcall issue "ALV-CMD-277" (first args)
                   (format nil "EXECUTETOOL replays ~A. Invoke ~A explicitly or establish the palette history" last intended)
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "APPAUTOLOADER")
+          (reference-choice analysis name (second args) '(("RELOAD" "_R" "_RELOAD"))))
+     (let ((allowed (getf facts :reload-allowlist :unknown)))
+       (unless (eq allowed :unknown)
+         (let ((outside (set-difference (getf facts :installed-plugins) allowed :test #'equal)))
+           (when outside
+             (funcall issue "ALV-CMD-278" (second args)
+                      (format nil "Reload includes ~{~A~^, ~}. Use a scoped operation for authorized plugins" outside)
+                      :warning))))))
     ;; End of file command checks.
     ))

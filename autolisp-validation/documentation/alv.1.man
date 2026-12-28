@@ -669,6 +669,8 @@ ALV-CMD-275 checks native CUIUNLOAD under --advanced. Specify :cui-unload "remov
 ALV-CMD-276 checks native WORKSPACE Delete under --advanced. Specify :required-workspaces and the complete list :replaced-workspaces of names with an approved migration. Use an explicit empty replacement list if none exist. The target follows the international or localized Delete option.
 .PP
 ALV-CMD-277 checks BricsCAD V25 EXECUTETOOL under --advanced. Specify :last-palette-tool and :intended-palette-tool using stable identifiers in the same namespace. The last accessed tool is replayed. An unknown history cannot establish a mismatch.
+.PP
+ALV-CMD-278 checks AutoCAD APPAUTOLOADER Reload under --advanced. Specify :installed-plugins for the plugin identifiers in the application folder and :reload-allowlist for permitted identifiers in the same namespace. An empty allowlist permits no reloads. Listing applications remains unaffected.
 .SH EXIT STATUS
 .TP
 .B 0
