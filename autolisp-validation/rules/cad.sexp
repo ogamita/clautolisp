@@ -13287,14 +13287,14 @@
     (:id "ALV-CMD-415-NEG" :kind :negative :status :scenario :fixture "Convert through verified ellipse parameterization or select actual angle option" :expect :no-finding)
     (:id "ALV-CMD-415-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-416" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-416" :revision 2 :category :cmd :volume :cad
    :title "Rectangle creation inherits nonzero corner shaping contrary to sharp-corner intent"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Rectangle creation inherits nonzero corner shaping contrary to sharp-corner intent" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: RECTANG")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: RECTANG" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-416-POS" :kind :positive :status :scenario :fixture "Verified nonzero chamfer or fillet effective and required four sharp corners" :expect :finding)
     (:id "ALV-CMD-416-NEG" :kind :negative :status :scenario :fixture "Explicitly establish zero corner shaping or verify result" :expect :no-finding)

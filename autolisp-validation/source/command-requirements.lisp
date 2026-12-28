@@ -378,6 +378,8 @@
                     :position-control ("unverified" "verified")
                     :image-provenance ("preserve" "change")
                     :map-mode-use ("change" "inspect")
+                    :rectangle-corners ("sharp" "any")
+                    :rectangle-shaping ("fillet" "chamfer" "off")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

@@ -105,6 +105,29 @@
                  (unequal-ellipse-axes-p analysis args values index center distance))
         (check-ellipse-parameter analysis args values facts (1+ index) issue)))))
 
+(defun shaped-rectangle-corner (analysis args values facts)
+  (let ((shape (getf facts :rectangle-shaping)))
+    (loop
+          for choice = (reference-choice analysis "RECTANG" (first args)
+                                         '(("CHAMFER" "_C" "_CHAMFER") ("FILLET" "_F" "_FILLET")
+                                           ("ELEVATION" "_E" "_ELEVATION") ("THICKNESS" "_T" "_THICKNESS")
+                                           ("WIDTH" "_W" "_WIDTH")))
+          for count = (if (equal choice "CHAMFER") 2 1)
+          while args
+          do (unless choice
+               (return (and (member shape '("fillet" "chamfer") :test #'equal)
+                            (command-point-input-p analysis (first args))
+                            (or (command-point-input-p analysis (second args))
+                                (reference-choice analysis "RECTANG" (second args)
+                                                  '(("AREA" "_A" "_AREA") ("DIMENSIONS" "_D" "_DIMENSIONS")
+                                                    ("ROTATION" "_R" "_ROTATION"))))
+                            (first args))))
+             (let ((numbers (loop for i from 1 to count collect (command-number (nth i values)))))
+               (unless (every #'numberp numbers) (return nil))
+               (when (member choice '("FILLET" "CHAMFER") :test #'equal)
+                 (setf shape (and (every #'plusp numbers) (string-downcase choice)))))
+             (setf args (nthcdr (1+ count) args) values (nthcdr (1+ count) values)))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (cond
     ((and (target-matches-p target :autocad)
@@ -147,5 +170,11 @@
      (check-construction-diameters analysis name args values facts issue))
     ((equal name "ELLIPSE")
      (check-ellipse-command analysis args values facts issue))
+    ((and (equal name "RECTANG") (equal "sharp" (getf facts :rectangle-corners)))
+     (let ((corner (shaped-rectangle-corner analysis (rest args) (rest values) facts)))
+       (when corner
+         (funcall issue "ALV-CMD-416" corner
+                  "Active fillet or chamfer conflicts with four sharp corners. Reset corner shaping before drawing"
+                  :warning))))
     ;; End of geometry checks.
     ))

@@ -1865,6 +1865,10 @@ ALV-CMD-414 checks AutoCAD and BricsCAD ELLIPSE under --advanced. Set :ellipse-s
 
 ALV-CMD-415 checks AutoCAD and BricsCAD ELLIPSE Arc under --advanced. For a confirmed degree-based prompt supply :ellipse-start-degrees or :ellipse-end-degrees as (signed-numerator positive-denominator) for the desired geometric direction relative to the first axis. ALV checks explicit Parameter input on noncircular arcs with known planar axes. Quadrant boundaries and unknown geometry are excluded.
 
+** Check rectangle corner shaping against sharp corner requirements
+
+ALV-CMD-416 checks AutoCAD and BricsCAD RECTANG under --advanced. Specify :rectangle-corners "sharp" or "any" and :rectangle-shaping "fillet", "chamfer" (active nonzero settings) or "off". Explicit numeric Fillet and Chamfer options supersede inherited shaping. Unresolved options or missing corner inputs leave the result unknown.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
