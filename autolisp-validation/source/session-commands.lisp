@@ -264,5 +264,14 @@
          (funcall issue "ALV-CMD-519" (or (second args) (first args))
                   (format nil "Empty creates a blank design table. Define configuration ~A or import a verified CSV before use" missing)
                   :warning))))
+    ((and (member name '("PURGE" "-PURGE") :test #'equal) (getf facts :oops-targets))
+     (setf (effect-state-facts state)
+           (list :oops-targets (getf facts :oops-targets)
+                 :purged-objects (append (getf facts :purge-removals) (getf facts :purged-objects)))))
+    ((equal name "OOPS")
+     (when (intersection (getf facts :oops-targets) (getf facts :purged-objects) :test #'equal)
+       (funcall issue "ALV-CMD-520" (first args)
+                "OOPS cannot restore a purged object. Recover it from a backup or restore the original definition"
+                :warning)))
     ;; End of session checks.
     ))

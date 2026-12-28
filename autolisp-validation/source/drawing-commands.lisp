@@ -727,7 +727,7 @@
             (member (string-literal (fourth args)) '("_N" "_NO") :test #'equalp)
             (equal "nested" (getf facts :unused-names))
             (equal "complete" (getf facts :purge-use)))
-       (setf (effect-state-facts state) (list :single-purge (first args))))
+       (setf (effect-state-facts state) (list* :single-purge (first args) (effect-state-facts state))))
       ((and (native-cad-p target) (equal name "UCS")
             (member (string-literal (second args)) '("_W" "_WORLD") :test #'equalp))
        (setf (effect-state-facts state)

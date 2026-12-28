@@ -2332,6 +2332,10 @@ ALV-CMD-518 checks AutoCAD and BricsCAD ATTEXT, -ATTEXT and -DATAEXTRACTION unde
 
 ALV-CMD-519 checks BricsCAD V25 DESIGNTABLE under --advanced. Resolve Empty from the option or :design-table-branch "empty" or "file" for a dialog. List names used by consumers in :required-configurations and names populated before use in :entered-configurations. An explicit empty list means no manual entries. Unknown completion remains inconclusive.
 
+** Check OOPS recovery targets against purged object identities
+
+ALV-CMD-520 checks AutoCAD and BricsCAD OOPS under --advanced. Supply :oops-targets and :purged-objects as stable object IDs for required recovery and verified purge removals. For a preceding PURGE or -PURGE, provide :purge-removals for its actual results. A purge request alone does not establish removal. Other erased entities remain eligible for separate recovery.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

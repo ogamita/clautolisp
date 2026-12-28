@@ -15251,14 +15251,14 @@
     (:id "ALV-CMD-519-NEG" :kind :negative :status :scenario :fixture "Populate required parameters/configurations or import validated CSV" :expect :no-finding)
     (:id "ALV-CMD-519-UNKNOWN" :kind :unknown :status :scenario :fixture "Branch or required parameter set unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-520" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-520" :revision 2 :category :cmd :volume :cad
    :title "OOPS relied upon to restore purged object"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :lifetimes :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "OOPS relied upon to restore purged object" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: OOPS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: OOPS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-520-POS" :kind :positive :status :scenario :fixture "Verified prior removal is PURGE, not a supported last erase operation" :expect :finding)
     (:id "ALV-CMD-520-NEG" :kind :negative :status :scenario :fixture "Use supported last erase recovery or backup for purged objects" :expect :no-finding)

@@ -1153,6 +1153,8 @@ ALV-CMD-517 checks AutoCAD and BricsCAD LAYWALK under --advanced. Specify :layer
 ALV-CMD-518 checks AutoCAD and BricsCAD ATTEXT, -ATTEXT and -DATAEXTRACTION under --advanced. Supply :unavailable-templates as exact missing or invalid paths and :template-inputs as (binding "path") rows. CDF and SDF require a template. For an implicit or format-dependent branch specify :template-prompt "required" or "skipped". Use :dialog-template for a verified ATTEXT dialog choice. Check explicit data extraction extensions against the target.
 .PP
 ALV-CMD-519 checks BricsCAD V25 DESIGNTABLE under --advanced. Resolve Empty from the option or :design-table-branch "empty" or "file" for a dialog. List names used by consumers in :required-configurations and names populated before use in :entered-configurations. An explicit empty list means no manual entries. Unknown completion remains inconclusive.
+.PP
+ALV-CMD-520 checks AutoCAD and BricsCAD OOPS under --advanced. Supply :oops-targets and :purged-objects as stable object IDs for required recovery and verified purge removals. For a preceding PURGE or -PURGE, provide :purge-removals for its actual results. A purge request alone does not establish removal. Other erased entities remain eligible for separate recovery.
 .SH EXIT STATUS
 .TP
 .B 0

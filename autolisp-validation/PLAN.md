@@ -658,3 +658,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-517 Compare retained LAYWALK visibility with the original layer set.
 - [x] ALV-CMD-518 Check extraction templates and target-specific data formats.
 - [x] ALV-CMD-519 Check empty design tables against required configurations.
+- [x] ALV-CMD-520 Check OOPS recovery targets against purged object identities.
