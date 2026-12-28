@@ -319,5 +319,13 @@
          (funcall issue "ALV-CMD-377" (if (eq selection :all) (second args) (third args))
                   (format nil "Room ~A lacks usable normals. Compute or import normal vectors and verify the source before fitting" missing)
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDDEVIATION"))
+     (when (reference-choice analysis name (second args) '(("ENTIRE DRAWING" "_ENTIREDRAWING" "_ENTIRE DRAWING")))
+       (loop for (id intended other) in (getf facts :reference-distances)
+             when (< other intended)
+               do (funcall issue "ALV-CMD-379" (second args)
+                           (format nil "At ~A another object is closer (~D versus ~D). Select the intended deviation reference explicitly" id other intended)
+                           :warning)
+                  (return))))
     ;; End of point cloud checks.
     ))

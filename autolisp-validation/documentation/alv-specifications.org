@@ -1768,6 +1768,10 @@ ALV-CMD-377 checks BricsCAD V25 POINTCLOUDFITROOMS under --advanced. Specify :ro
 
 ALV-CMD-378 checks BricsCAD V25 POINTCLOUDFITROOMS under --advanced. Specify :room-corners rows (room-ID dx1 dy1 dx2 dy2) for required adjacent wall directions in common integer units. Use :wall-fit "perpendicular" or "free" for the verified setting when no reply is scripted. ALV checks the selected room or All and excludes parallel pairs and right angles.
 
+** Check nearer unintended references in whole-drawing deviation analysis
+
+ALV-CMD-379 checks BricsCAD V25 POINTCLOUDDEVIATION Entire drawing under --advanced. Specify :reference-distances rows (sample-ID nearest-intended-distance nearest-other-distance) in common nonnegative integer units. ALV checks for a strictly nearer out-of-scope reference. Equal distances do not establish which reference was used.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

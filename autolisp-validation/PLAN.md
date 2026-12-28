@@ -517,3 +517,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-376 Check detected room assignments against fitted solid requirements.
 - [x] ALV-CMD-377 Check usable source normals for selected room fits.
 - [x] ALV-CMD-378 Check perpendicular room fitting against required wall directions.
+- [x] ALV-CMD-379 Check nearer unintended references in whole-drawing deviation analysis.
