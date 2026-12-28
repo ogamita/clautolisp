@@ -1865,6 +1865,10 @@ ALV-CMD-394 checks AutoCAD PCEXTRACTCORNER under --advanced. Specify :segment-no
 
 ALV-CMD-395 checks AutoCAD PCEXTRACTCORNER under --advanced. Specify :pdmode (0 to 100), :corner-result "created" or "failed" and :point-display "preserve" or "change". Successful extraction sets modes 0 and 1 to 35. ALV checks the mode on modeled exits, including literal SETVAR and saved GETVAR restoration. Unknown writes leave the result inconclusive.
 
+** Check segment adjacency and parallel planes before edge extraction
+
+ALV-CMD-396 checks AutoCAD PCEXTRACTEDGE under --advanced. Provide :segment-normals for both picks or :segment-contact "adjacent" or "separate" for the actual pair of finite patches. Parallel or antiparallel normals prevent a unique edge even when a contact is reported. Independent plane directions alone cannot establish adjacency.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

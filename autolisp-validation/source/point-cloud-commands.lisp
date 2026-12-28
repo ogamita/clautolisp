@@ -517,5 +517,13 @@
        (funcall issue "ALV-CMD-394" (fourth args)
                 "The three plane normals are linearly dependent. Select planes with a unique intersection"
                 :warning)))
+    ((and (target-matches-p target :autocad) (equal name "PCEXTRACTEDGE")
+          (= 3 (length args)) (every #'edge-input-p (rest args)))
+     (let ((normals (selected-plane-normals (rest args) facts)))
+       (when (or (and normals (not (nonparallel-faces-p normals)))
+                 (equal "separate" (getf facts :segment-contact)))
+         (funcall issue "ALV-CMD-396" (third args)
+                  "Edge extraction needs adjacent planar patches with a unique intersection line. Verify both picks"
+                  :warning))))
     ;; End of point cloud checks.
     ))

@@ -369,6 +369,7 @@
                     :cloud-style ("normal" "intensity" "classification" "rgb" "elevation" "object" "scan" "xray")
                     :corner-result ("created" "failed")
                     :point-display ("preserve" "change")
+                    :segment-contact ("adjacent" "separate")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

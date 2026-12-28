@@ -905,6 +905,8 @@ ALV-CMD-393 checks AutoCAD PCEXTRACTCENTERLINE under --advanced. Supply :scan-se
 ALV-CMD-394 checks AutoCAD PCEXTRACTCORNER under --advanced. Specify :segment-normals rows (variable nx ny nz) with nonzero integer vectors in a shared frame. ALV evaluates the scalar triple product exactly. Zero means no unique corner, including coincident planes. Missing or rebound picks leave the intersection unresolved.
 .PP
 ALV-CMD-395 checks AutoCAD PCEXTRACTCORNER under --advanced. Specify :pdmode (0 to 100), :corner-result "created" or "failed" and :point-display "preserve" or "change". Successful extraction sets modes 0 and 1 to 35. ALV checks the mode on modeled exits, including literal SETVAR and saved GETVAR restoration. Unknown writes leave the result inconclusive.
+.PP
+ALV-CMD-396 checks AutoCAD PCEXTRACTEDGE under --advanced. Provide :segment-normals for both picks or :segment-contact "adjacent" or "separate" for the actual pair of finite patches. Parallel or antiparallel normals prevent a unique edge even when a contact is reported. Independent plane directions alone cannot establish adjacency.
 .SH EXIT STATUS
 .TP
 .B 0
