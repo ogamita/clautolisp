@@ -1829,6 +1829,10 @@ ALV-CMD-385 checks BricsCAD V25 POINTCLOUDNORMALS under --advanced. Specify :pen
 
 ALV-CMD-386 checks BricsCAD V25 POINTCLOUDNORMALS under --advanced. Specify :normal-write-files as resolved Windows HSPC paths receiving the computed normals and :cache-write-roots as the complete authorized directory trees. Unresolved paths or unknown write outcomes are inconclusive. An empty root list permits no writes.
 
+** Check point cloud section attachment against the required plane
+
+ALV-CMD-387 checks BricsCAD V25 POINTCLOUDPROJECTSECTION under --advanced. Specify :required-projection-plane and the verified panel :attachment-plane as "section", "xy" or "back". An explicit Attachment point choice immediately after section selection takes precedence. An unresolved reply cannot establish a mismatch.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

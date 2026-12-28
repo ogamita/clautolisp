@@ -362,6 +362,8 @@
                     :planar-output ("volume" "surface")
                     :planar-mode ("rectangle" "contour" "solid")
                     :cache-import-kind ("file" "folder")
+                    :attachment-plane ("section" "xy" "back")
+                    :required-projection-plane ("section" "xy" "back")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

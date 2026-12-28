@@ -186,6 +186,18 @@
     (and target-path (not (eq roots :unknown))
          (every (lambda (root) (outside-output-root-p (export-components root) target-path)) roots))))
 
+(defun section-attachment-plane (analysis name args facts)
+  (if (and (edge-input-p (second args))
+           (reference-choice analysis name (third args) '(("ATTACHMENT POINT" "_ATTACHMENTPOINT" "_ATTACHMENT POINT"))))
+      (values (cdr (assoc (reference-choice analysis name (fourth args)
+                                            '(("SECTION PLANE" "_SECTIONPLANE" "_SECTION PLANE")
+                                              ("X-Y PLANE" "_XYPLANE" "_X-Y PLANE")
+                                              ("BACK PLANE" "_BACKPLANE" "_BACK PLANE")))
+                          '(("SECTION PLANE" . "section") ("X-Y PLANE" . "xy") ("BACK PLANE" . "back"))
+                          :test #'equal))
+              (fourth args))
+      (values (getf facts :attachment-plane) (first args))))
+
 (defun check-point-cloud-command (analysis target name args values facts state issue)
   (when (and (eq target :bricscad-v25)
              (member name '("POINTCLOUDFITCYLINDER" "POINTCLOUDFITPLANAR") :test #'equal)
@@ -396,5 +408,12 @@
                                 (if (eq key :hspc-caches) "cache format" "scan structure") invalid)
                         :warning)
                (return)))))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDPROJECTSECTION"))
+     (multiple-value-bind (actual token) (section-attachment-plane analysis name args facts)
+       (let ((required (getf facts :required-projection-plane)))
+         (when (and required actual (not (equal actual required)))
+           (funcall issue "ALV-CMD-387" token
+                    (format nil "Projection attaches to the ~A plane. Select the required ~A plane and verify coordinates" actual required)
+                    :warning)))))
     ;; End of point cloud checks.
     ))
