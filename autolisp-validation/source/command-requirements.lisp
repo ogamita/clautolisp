@@ -307,6 +307,7 @@
                     :signature-evidence ("warning" "status")
                     :new-geometry ("forbidden" "allowed")
                     :standards-evidence ("invocation" "reviewed")
+                    :standards-decision ("accepted" "pending")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

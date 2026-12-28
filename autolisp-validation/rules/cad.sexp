@@ -10622,14 +10622,14 @@
     (:id "ALV-CMD-289-NEG" :kind :negative :status :scenario :fixture "Associate correct DWS and verify actual result against required standard" :expect :no-finding)
     (:id "ALV-CMD-289-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-290" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-290" :revision 2 :category :cmd :volume :cad
    :title "Ignored standards violation treated as corrected violation"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Ignored standards violation treated as corrected violation" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: CHECKSTANDARDS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CHECKSTANDARDS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-290-POS" :kind :positive :status :scenario :fixture "Verified violation marked ignored rather than fixed and acceptance policy requires correction" :expect :finding)
     (:id "ALV-CMD-290-NEG" :kind :negative :status :scenario :fixture "Distinguish ignored and corrected issues; verify compliance or approved waiver" :expect :no-finding)

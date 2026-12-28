@@ -521,6 +521,13 @@
                   "GOTOURL opens a destination outside the authorized set. Verify the resolved link before opening"
                   :warning))))
     ((member name '("STANDARDS" "CHECKSTANDARDS") :test #'equal)
+     (when (and (equal name "CHECKSTANDARDS") (equal "accepted" (getf facts :standards-decision)))
+       (let ((unfixed (intersection (getf facts :ignored-violations) (getf facts :mandatory-fixes)
+                                    :test #'equal)))
+         (when unfixed
+           (funcall issue "ALV-CMD-290" (first args)
+                    (format nil "Ignored violations ~{~A~^, ~} still require correction. Fix them or obtain approved waivers" unfixed)
+                    :warning))))
      (let ((associated (getf facts :associated-dws :unknown)))
        (when (and (equal "invocation" (getf facts :standards-evidence)) (not (eq associated :unknown)))
          (let ((missing (set-difference (getf facts :required-dws) associated :test #'equal)))

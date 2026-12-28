@@ -1412,6 +1412,10 @@ ALV-CMD-288 checks AutoCAD GOTOURL in security and assurance. Provide :resolved-
 
 ALV-CMD-289 checks native STANDARDS and CHECKSTANDARDS under --advanced. Specify :required-dws for mandatory standards files and :associated-dws for the complete actual association set at review. Use matching canonical paths. Specify :standards-evidence "invocation" for acceptance based on opening the dialog alone or "reviewed" for a verified review.
 
+** Check ignored standards violations against mandatory corrections
+
+ALV-CMD-290 checks native CHECKSTANDARDS under --advanced. Specify :ignored-violations for IDs marked ignored and :mandatory-fixes for IDs still requiring correction after approved waivers. Set :standards-decision "accepted" for a claimed pass or "pending" during review. Ignoring an issue does not correct it.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

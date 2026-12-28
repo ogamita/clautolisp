@@ -428,3 +428,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-287 Check partial URL replacements outside the intended set.
 - [x] ALV-CMD-288 Check resolved drawing hyperlinks against authorized destinations.
 - [x] ALV-CMD-289 Check required DWS associations before claiming standards compliance.
+- [x] ALV-CMD-290 Check ignored standards violations against mandatory corrections.
