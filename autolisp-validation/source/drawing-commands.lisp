@@ -460,7 +460,7 @@
       (check-geometry-command analysis target name args values facts issue)
       (when (or (equal name "CONVTOMESH")
                 (and (target-matches-p target :autocad) (equal name "MESHSMOOTH")))
-        (check-mesh-conversion args facts issue))
+        (check-mesh-conversion target args facts issue))
       (when (target-matches-p target :autocad)
         (check-mesh-command analysis name args values facts state issue))
       (check-geographic-command analysis target name args values facts state issue)

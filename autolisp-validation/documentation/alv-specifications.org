@@ -2032,6 +2032,10 @@ ALV-CMD-443 checks AutoCAD MESHSPLIT under --advanced. Provide :mesh-boundaries 
 
 ALV-CMD-444 checks AutoCAD MESHUNCREASE under --advanced. ALV checks completed subobject selections against both :existing-creases and :required-creases. Remove an ID from the required list only when the change is authorized.
 
+** Check retained BricsCAD BIM identity and tessellated surfaces
+
+ALV-CMD-445 checks BricsCAD CONVTOMESH under --advanced. Identify successful conversions in :mesh-conversions. For the BIM identity check, list bindings with source BIM data or GUID in :bim-identified and those whose consumers require identity removal in :identity-free-meshes. For the surface scenario use :surface-entities and :analytic-mesh-reads. Preserved identity does not imply preservation of analytic geometry. Exact solid consumers remain covered by ALV-CMD-440.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

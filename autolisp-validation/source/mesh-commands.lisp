@@ -90,14 +90,26 @@
                               :warning)
                      (return-from check-mesh-budget)))))))
 
-(defun check-mesh-conversion (args facts issue)
+(defun check-mesh-conversion (target args facts issue)
   (dolist (pick (named-selection (rest args)))
-    (when (and (selected-entity-p pick facts :mesh-conversions)
-               (selected-entity-p pick facts :solid-entities)
-               (selected-entity-p pick facts :analytic-mesh-reads))
-      (funcall issue "ALV-CMD-440" pick
-               "The tessellated mesh cannot preserve the exact solid representation. Retain the analytic source or validate approximation accuracy"
-               :warning))))
+    (when (selected-entity-p pick facts :mesh-conversions)
+      (let ((analytic (selected-entity-p pick facts :analytic-mesh-reads)))
+        (when (and analytic (selected-entity-p pick facts :solid-entities))
+          (funcall issue "ALV-CMD-440" pick
+                   "The tessellated mesh cannot preserve the exact solid representation. Retain the analytic source or validate approximation accuracy"
+                   :warning))
+        (when (target-matches-p target :bricscad)
+          (let ((identity (and (selected-entity-p pick facts :bim-identified)
+                               (selected-entity-p pick facts :identity-free-meshes)))
+                (surface (and analytic (selected-entity-p pick facts :surface-entities))))
+            (when (or identity surface)
+              (funcall issue "ALV-CMD-445" pick
+                       (cond ((and identity surface)
+                              "CONVTOMESH retains BIM identity but approximates the surface. Verify identity removal and retain the analytic source")
+                             (identity
+                              "CONVTOMESH preserves BIM data and GUID. Verify removal separately before using a mesh without identity")
+                             (t "CONVTOMESH approximates the surface. Keep the analytic source or validate tessellation for this consumer"))
+                       :warning))))))))
 
 (defun point-on-mesh-edge-p (point a b)
   ;; Recover a common segment parameter from one nonconstant coordinate.

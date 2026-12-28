@@ -539,6 +539,8 @@
     (:mesh-conversions ("body"))
     (:analytic-mesh-reads ("body"))
     (:refined-meshes ("m"))
+    (:bim-identified ("wall"))
+    (:identity-free-meshes ("wall"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
