@@ -752,6 +752,10 @@ ALV-CMD-123 checks AutoCAD FILETABCLOSE under --advanced when :open-drawings ("a
 
 ALV-CMD-124 checks unfiltered SSGET "_X" or "X" with :inventory-scope "drawing" under --advanced on AutoCAD. Set :fullopen 0 for a partially open entry drawing or 1 for a fully loaded drawing. After PARTIALOPEN or OPEN, supply the verified :open-extent "partial", "full" or "cancelled". A cancelled open preserves the entry state. Use :inventory-scope "loaded" for intentional subset inventories.
 
+** Trace bound xref names into symbol table lookups
+
+ALV-CMD-125 checks native -XBIND under --advanced with :xbind-result "success". ALV matches TBLSEARCH and TBLOBJNAME against the selected symbol table and literal dependent names. For the AutoCAD XBIND dialog supply :xbind-table "LAYER" and :xbind-names ("base|walls"). Resolve the local name without assuming a particular numeric suffix.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

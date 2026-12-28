@@ -6,6 +6,36 @@
         (resolve-option (analysis-dialect analysis) (advanced-option analysis :option-locale "fr_FR")
                         (concatenate 'string "_" command) text (mapcar #'first options)))))
 
+(defun xbind-table (analysis token)
+  (let ((choice (reference-choice analysis "-XBIND" token
+                                  '(("BLOCKS" "_B" "_BLOCK" "_BLOCKS")
+                                    ("DIMENSION STYLES" "_D" "_DIMSTYLE" "_DIMSTYLES")
+                                    ("LAYERS" "_LA" "_LAYER" "_LAYERS")
+                                    ("LINETYPES" "_LT" "_LINETYPE" "_LINETYPES")
+                                    ("TEXT STYLES" "_S" "_STYLE" "_STYLES")))))
+    (cdr (assoc choice '(("BLOCKS" . "BLOCK") ("DIMENSION STYLES" . "DIMSTYLE")
+                         ("LAYERS" . "LAYER") ("LINETYPES" . "LTYPE") ("TEXT STYLES" . "STYLE"))
+                :test #'equal))))
+
+(defun record-bound-symbols (analysis name args facts state)
+  (let* ((dialog (equal name "XBIND"))
+         (table (if dialog (getf facts :xbind-table) (xbind-table analysis (second args))))
+         (names (if dialog (getf facts :xbind-names)
+                    (loop for arg in (cddr args) for text = (string-literal arg)
+                          while (and text (plusp (length text)))
+                          append (uiop:split-string text :separator ",")))))
+    (when (and table names (equal "success" (getf facts :xbind-result)))
+      (setf (effect-state-facts state) (list :bound-table table :bound-names names)))))
+
+(defun check-bound-lookup (args facts issue)
+  (let* ((name (string-literal (second args))) (pipe (and name (position #\| name))))
+    (when (and pipe (< 0 pipe (1- (length name)))
+               (string-literal (first args))
+               (string-equal (string-literal (first args)) (getf facts :bound-table))
+               (member name (getf facts :bound-names) :test #'string-equal))
+      (funcall issue "ALV-CMD-125" (second args)
+               "XBIND replaces the pipe with a numbered dollar suffix. Resolve the bound local name" :warning))))
+
 (defun reference-facts (facts session)
   ;; Carry only reference edit facts across these commands.
   (let ((missing (gensym)))

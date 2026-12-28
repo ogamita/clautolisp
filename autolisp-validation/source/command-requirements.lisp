@@ -158,6 +158,8 @@
                     :inventory-scope ("drawing" "loaded")
                     :open-extent ("partial" "full" "cancelled")
                     :fullopen (0 1)
+                    :xbind-result ("success" "cancelled")
+                    :xbind-table ("LAYER" "BLOCK" "DIMSTYLE" "LTYPE" "STYLE")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
