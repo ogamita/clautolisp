@@ -370,6 +370,8 @@
                (member name '("REFEDIT" "-REFEDIT" "REFCLOSE" "REFSET") :test #'equal))
       (check-reference-command analysis name args facts state issue))
     (when (native-cad-p target)
+      (check-block-command target name args facts state issue))
+    (when (native-cad-p target)
       (layer-isolation-effects name (rest args) facts state issue (first args)))
     (when (and (member name '("TEXT" "-TEXT") :test #'equal)
                (member target '(:autocad-2022 :autocad-2026 :bricscad-v25 :bricscad-v26 :bricscad-v27))

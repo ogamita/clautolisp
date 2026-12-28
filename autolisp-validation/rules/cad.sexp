@@ -6670,14 +6670,14 @@
     (:id "ALV-CMD-104-NEG" :kind :negative :status :scenario :fixture "Preserve and restore verified xdata or avoid synchronization" :expect :no-finding)
     (:id "ALV-CMD-104-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-105" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-105" :revision 2 :category :cmd :volume :cad
    :title "Block-editor-only command invoked outside editor"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Block-editor-only command invoked outside editor" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BATTORDER" "AutoLISP Spec 0.14.87 / Command Entry: BPARAMETER" "AutoLISP Spec 0.14.87 / Command Entry: BTESTBLOCK" "AutoLISP Spec 0.14.87 / Command Entry: BACTION" "AutoLISP Spec 0.14.87 / Command Entry: BACTIONTOOL" "AutoLISP Spec 0.14.87 / Command Entry: BCPARAMETER" "AutoLISP Spec 0.14.87 / Command Entry: BCYCLEORDER" "AutoLISP Spec 0.14.87 / Command Entry: BTABLE" "AutoLISP Spec 0.14.87 / Command Entry: BCONSTRUCTION")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BATTORDER" "AutoLISP Spec 0.14.87 / Command Entry: BPARAMETER" "AutoLISP Spec 0.14.87 / Command Entry: BTESTBLOCK" "AutoLISP Spec 0.14.87 / Command Entry: BACTION" "AutoLISP Spec 0.14.87 / Command Entry: BACTIONTOOL" "AutoLISP Spec 0.14.87 / Command Entry: BCPARAMETER" "AutoLISP Spec 0.14.87 / Command Entry: BCYCLEORDER" "AutoLISP Spec 0.14.87 / Command Entry: BTABLE" "AutoLISP Spec 0.14.87 / Command Entry: BCONSTRUCTION" "../probes/sunset/results/autocad-2022-demand-load-commands.txt")
    :tests (
     (:id "ALV-CMD-105-POS" :kind :positive :status :scenario :fixture "Proven normal model-space context; invoke BPARAMETER with no BEDIT session" :expect :finding)
     (:id "ALV-CMD-105-NEG" :kind :negative :status :scenario :fixture "Invoke supported command in a verified Block Editor session" :expect :no-finding)

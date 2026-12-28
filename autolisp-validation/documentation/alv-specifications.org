@@ -672,6 +672,10 @@ ALV-CMD-103 checks successful native ATTSYNC under --advanced with :command-fact
 
 ALV-CMD-104 checks successful native ATTSYNC under --advanced with :command-facts (:attribute-block "BA" :attsync-result "success" :attribute-xdata ("APP") :xdata-use "preserve"). List application names with required attribute data. Choose "restore" for explicit capture and restoration. Formatting and value requirements remain independent.
 
+** Check AutoCAD block editor command context
+
+ALV-CMD-105 checks the nine editor-only AutoCAD commands under --advanced with :command-facts (:blockeditor 0). Use 1 for an active editor. A verified :bedit-result "success" or :bclose-result "success" updates the context. A model-space flag alone cannot establish editor state. The command inventory follows the AutoCAD 2022 demand-load probe.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

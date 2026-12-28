@@ -323,6 +323,8 @@ ALV-CMD-102 checks native ATTSYNC under --advanced with :command-facts (:attribu
 ALV-CMD-103 checks successful native ATTSYNC under --advanced with :command-facts (:attribute-block "BA" :attsync-result "success" :attribute-format "overridden" :format-use "preserve"). Select mode uses :attribute-inserts. Choose "restore" when capturing formatting and reapplying it after synchronization. See probes/sunset/probe-more-commands-3.lsp.
 .PP
 ALV-CMD-104 checks successful native ATTSYNC under --advanced with :command-facts (:attribute-block "BA" :attsync-result "success" :attribute-xdata ("APP") :xdata-use "preserve"). List application names with required attribute data. Choose "restore" for explicit capture and restoration. Formatting and value requirements remain independent.
+.PP
+ALV-CMD-105 checks the nine editor-only AutoCAD commands under --advanced with :command-facts (:blockeditor 0). Use 1 for an active editor. A verified :bedit-result "success" or :bclose-result "success" updates the context. A model-space flag alone cannot establish editor state. The command inventory follows the AutoCAD 2022 demand-load probe.
 .SH EXIT STATUS
 .TP
 .B 0
