@@ -141,6 +141,7 @@
                     :bclose-result ("success" "cancelled")
                     :parameter-action ("none" "associated")
                     :parameter-use ("movement" "metadata")
+                    :bactionbarmode (0 1)
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

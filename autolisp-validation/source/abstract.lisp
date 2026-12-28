@@ -130,6 +130,7 @@
                                 ("SURFACEASSOCIATIVITY" . :surfaceassociativity)
                                 ("SELECTSIMILARMODE" . :selectsimilarmode)
                                 ("DGNIMPORTMODE" . :dgnimportmode)
+                                ("BACTIONBARMODE" . :bactionbarmode)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))

@@ -629,6 +629,10 @@ ALV-CMD-105 checks the nine editor-only AutoCAD commands under --advanced with :
 
 ALV-CMD-106 checks AutoCAD BPARAMETER under --advanced with :command-facts (:blockeditor 1 :parameter-action "none" :parameter-use "movement"). A verified unassociated action-based parameter remains pending until testing or exit. Subsequent BACTION or BACTIONTOOL invalidates the missing-action proof. Visibility and alignment are excluded.
 
+** Check commands disabled by BACTIONBARMODE
+
+ALV-CMD-107 checks AutoCAD BACTIONSET, BASSOCIATE and BLOOKUPTABLE under --advanced with :command-facts (:blockeditor 1 :bactionbarmode 1). The action bar disables these commands even in the Block Editor. A literal SETVAR overrides the configured mode.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

@@ -6,7 +6,7 @@
 
 (defun block-editor-facts (facts mode)
   (list* :blockeditor mode
-         (loop for key in '(:parameter-action :parameter-use :bedit-result :bclose-result)
+         (loop for key in '(:bactionbarmode :parameter-action :parameter-use :bedit-result :bclose-result)
                when (getf facts key) append (list key (getf facts key)))))
 
 (defun movement-parameter-p (inputs)
@@ -31,6 +31,12 @@
            (when outcome
              (setf (effect-state-facts state)
                    (block-editor-facts facts (if (equal outcome "success") (if open 1 0) editor))))))
+        ((member name '("BACTIONSET" "BASSOCIATE" "BLOOKUPTABLE") :test #'equal)
+         (when (and (eql editor 1) (eql 1 (getf facts :bactionbarmode)))
+           (funcall issue "ALV-CMD-107" (first args)
+                    (format nil "BACTIONBARMODE 1 disables ~A. Use legacy action objects for this operation" name)
+                    :warning))
+         (setf (effect-state-facts state) (block-editor-facts facts editor)))
         ((member name *editor-only-commands* :test #'equal)
          (when (eql editor 0)
            (funcall issue "ALV-CMD-105" (first args)
