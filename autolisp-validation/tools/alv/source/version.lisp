@@ -1,3 +1,3 @@
 (in-package #:clautolisp.alv)
 
-(defparameter *version* "2.6.517")
+(defparameter *version* "2.6.518")

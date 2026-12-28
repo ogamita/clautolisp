@@ -368,5 +368,14 @@
          (funcall issue "ALV-CMD-256" (first args)
                   (format nil "VIEWSTD changes defaults for new base views. Edit or recreate existing view ~A" (first old))
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "VIEWSKETCHCLOSE")
+          (equal "discard" (getf facts :sketch-close)))
+     (let ((lost (intersection (getf facts :sketch-additions) (getf facts :required-sketch-items)
+                               :test #'equal)))
+       (when lost
+         (funcall issue "ALV-CMD-257" (first args)
+                  (format nil "Discarding sketch changes removes ~A. Save authorized changes and verify the resulting sketch"
+                          (first lost))
+                  :warning))))
     ;; End of view checks.
     ))

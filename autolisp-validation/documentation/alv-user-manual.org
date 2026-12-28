@@ -1306,6 +1306,10 @@ ALV-CMD-255 checks AutoCAD VIEWSETPROJ under --advanced. Identify open drawings 
 
 ALV-CMD-256 checks AutoCAD VIEWSTD under --advanced. Set :standard-change "changed" for verified new defaults and list existing views in :layout-views and those expected to adopt the new standard via this command in :standard-targets. New base views can use the changed defaults.
 
+** Check discarded construction geometry on sketch close
+
+ALV-CMD-257 checks AutoCAD VIEWSKETCHCLOSE under --advanced. Specify :sketch-close "discard", "save" or "cancelled" for the verified prompt response. Identify added construction objects or constraints via :sketch-additions and the IDs needed after closing via :required-sketch-items.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

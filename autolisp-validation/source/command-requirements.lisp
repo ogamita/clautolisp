@@ -278,6 +278,7 @@
                     :project-change ("changed" "unchanged")
                     :project-resolution ("immediate" "after-restart")
                     :standard-change ("changed" "unchanged")
+                    :sketch-close ("discard" "save" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

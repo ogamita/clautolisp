@@ -627,6 +627,8 @@ ALV-CMD-254 checks Native VIEWRES under --advanced. Specify :viewres 100 as the 
 ALV-CMD-255 checks AutoCAD VIEWSETPROJ under --advanced. Identify open drawings in :open-drawings and drawings containing Inventor views in :inventor-drawings. Specify :project-change "changed" or "unchanged" and :project-resolution "immediate" or "after-restart". A changed project is deferred when the two drawing inventories overlap.
 .PP
 ALV-CMD-256 checks AutoCAD VIEWSTD under --advanced. Set :standard-change "changed" for verified new defaults and list existing views in :layout-views and those expected to adopt the new standard via this command in :standard-targets. New base views can use the changed defaults.
+.PP
+ALV-CMD-257 checks AutoCAD VIEWSKETCHCLOSE under --advanced. Specify :sketch-close "discard", "save" or "cancelled" for the verified prompt response. Identify added construction objects or constraints via :sketch-additions and the IDs needed after closing via :required-sketch-items.
 .SH EXIT STATUS
 .TP
 .B 0
