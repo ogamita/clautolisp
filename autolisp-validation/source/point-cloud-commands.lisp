@@ -484,5 +484,12 @@
            (funcall issue "ALV-CMD-392" token
                     (format nil "The selected scan lacks the ~A channel. Verify scan data or choose another style" channel)
                     :warning)))))
+    ((and (target-matches-p target :autocad) (equal name "PCEXTRACTCENTERLINE")
+          (edge-input-p (second args)) (name-of (second args)))
+     (let ((kind (second (assoc (name-of (second args)) (getf facts :scan-segments) :test #'string-equal))))
+       (when (and kind (not (equal kind "cylindrical")))
+         (funcall issue "ALV-CMD-393" (second args)
+                  "Centerline extraction requires a cylindrical segment. Select a verified cylinder and check its fitted axis"
+                  :warning))))
     ;; End of point cloud checks.
     ))

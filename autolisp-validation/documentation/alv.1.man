@@ -899,6 +899,8 @@ ALV-CMD-390 checks BricsCAD V25 POINTCLOUDPROJECTSECTION under --advanced. List 
 ALV-CMD-391 checks BricsCAD V25 POINTCLOUDREGION under --advanced. Specify :region-file-scope for region names requiring separate files and :exported-regions for the complete set with verified exports before use. ALV resolves the name after Finish. Use :created-cloud-region for a verified interactive result. An unknown export inventory is inconclusive.
 .PP
 ALV-CMD-392 checks AutoCAD POINTCLOUDSTYLIZE and native POINTCLOUDCOLORMAP under --advanced. Specify :scan-channels as the complete available subset of "normal", "intensity" and "classification" for the selected scan. Set :cloud-style for the dialog selection. BricsCAD also accepts explicit style choices. Omit unknown inventories. RGB fallback and elevation do not imply a missing channel.
+.PP
+ALV-CMD-393 checks AutoCAD PCEXTRACTCENTERLINE under --advanced. Supply :scan-segments rows (variable kind) for verified "cylindrical", "planar" or "other" segments. Omit unclassified picks. Rebinding the variable invalidates its segment evidence.
 .SH EXIT STATUS
 .TP
 .B 0
