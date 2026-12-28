@@ -557,3 +557,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-416 Check rectangle corner shaping against sharp corner requirements.
 - [x] ALV-CMD-417 Validate polygon side counts against the inclusive command limits.
 - [x] ALV-CMD-418 Check polygon and pyramid radius interpretation against design dimensions.
+- [x] ALV-CMD-419 Check BricsCAD Lite mesh fallbacks before solid consumption.

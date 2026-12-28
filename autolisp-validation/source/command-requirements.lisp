@@ -381,6 +381,7 @@
                     :rectangle-corners ("sharp" "any")
                     :rectangle-shaping ("fillet" "chamfer" "off")
                     :radius-reference ("side" "vertex")
+                    :primitive-use ("acis" "mesh")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

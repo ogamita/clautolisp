@@ -167,6 +167,12 @@
                :warning))))
 
 (defun check-geometry-command (analysis target name args values facts issue)
+  (when (and (target-matches-p target :bricscad)
+             (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
+             (equal "lite" (getf facts :edition)) (equal "acis" (getf facts :primitive-use)))
+    (funcall issue "ALV-CMD-419" (first args)
+             (format nil "BricsCAD Lite uses AI_~A mesh geometry. Use a solid-capable edition or adapt the ACIS consumer" name)
+             :warning))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond

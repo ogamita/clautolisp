@@ -13326,14 +13326,14 @@
     (:id "ALV-CMD-418-NEG" :kind :negative :status :scenario :fixture "Select corresponding option or convert radius using side count" :expect :no-finding)
     (:id "ALV-CMD-418-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-419" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-419" :revision 2 :category :cmd :volume :cad
    :title "BricsCAD Lite primitive fallback assumed to produce ACIS solid"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :availability)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "BricsCAD Lite primitive fallback assumed to produce ACIS solid" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BOX" "AutoLISP Spec 0.14.87 / Command Entry: CYLINDER" "AutoLISP Spec 0.14.87 / Command Entry: TORUS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BOX" "AutoLISP Spec 0.14.87 / Command Entry: CYLINDER" "AutoLISP Spec 0.14.87 / Command Entry: TORUS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-419-POS" :kind :positive :status :scenario :fixture "Verified Lite fallback uses legacy mesh primitive and downstream requires ACIS solid" :expect :finding)
     (:id "ALV-CMD-419-NEG" :kind :negative :status :scenario :fixture "Use licensed solid-capable target or adapt consumer to verified mesh type" :expect :no-finding)
