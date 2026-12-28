@@ -145,6 +145,7 @@
                     :express-bcount ("installed" "absent")
                     :nested-count ("required" "enumerated" "absent")
                     :array-count ("required" "enumerated" "absent")
+                    :replacement-scope ("all" "selected")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
