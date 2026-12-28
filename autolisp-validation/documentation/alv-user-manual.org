@@ -1138,6 +1138,10 @@ ALV-CMD-213 checks BricsCAD V25 SMREPLACE under --advanced. Provide :form-parame
 
 ALV-CMD-214 checks BricsCAD V25 SMROTATE under --advanced. Record :flange-angles (("plate" 75 30)) as the displayed angle to the base flange and the corresponding absolute rotation in whole degrees. Set :angle-field "relative" or "absolute" and :angle-use "absolute" or "relative". Compare a known input in degrees with the two values modulo 360.
 
+** Track folded model edits affecting associative unfolds
+
+ALV-CMD-215 checks BricsCAD V25 SMUNFOLD under --advanced. Map base flanges and edited features to model IDs via :folded-models (("base" "M1") ("bend" "M1")). Set :unfold-result "associative" or "snapshot", :unfold-use "frozen" or "updated" and :folded-edit-result "changed" or "unchanged". Check subsequent SMDELETE, SMFLIP, SMROTATE and SMFLANGEBEND edits of that same model.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

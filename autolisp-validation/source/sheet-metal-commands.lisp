@@ -73,8 +73,22 @@
     (let ((row (assoc (name-of item) (getf facts key) :test #'string-equal)))
       (set-difference (second row) (third row) :test #'equal))))
 
+(defun folded-model (item facts)
+  (when (and (name-of item) (edge-input-p item))
+    (second (assoc (name-of item) (getf facts :folded-models) :test #'string-equal))))
+
+(defun check-unfold-link (name inputs facts issue)
+  (let ((model (getf facts :frozen-unfold)))
+    (when (and model (member name '("SMDELETE" "SMFLIP" "SMROTATE" "SMFLANGEBEND") :test #'equal))
+      (dolist (item (or (bim-selection inputs) (list (first inputs))))
+        (when (equal model (folded-model item facts))
+          (funcall issue "ALV-CMD-215" item
+                   "This folded model edit updates the associative unfold. Save an independent snapshot for frozen geometry"
+                   :warning))))))
+
 (defun check-sheet-metal-command (analysis name args values facts state issue)
   (declare (ignorable analysis values state))
+  (check-unfold-link name (rest args) facts issue)
   (check-removed-sheet-features name (rest args) facts issue)
   (cond
     ((equal name "SMASSEMBLYEXPORT")
@@ -261,5 +275,12 @@
            (funcall issue "ALV-CMD-214" (nth input args)
                     "SMROTATE displays the angle to the base flange. Switch to absolute rotation with TAB or convert the angle"
                     :warning)))))
+    ((and (equal name "SMUNFOLD") (equal "associative" (getf facts :unfold-result))
+          (equal "frozen" (getf facts :unfold-use)) (equal "changed" (getf facts :folded-edit-result)))
+     (let* ((option (reference-choice analysis name (second args) '(("ASSOCIATIVE" "_A" "_ASSOCIATIVE"))))
+            (model (folded-model (if option (third args) (second args)) facts)))
+       (when model
+         (setf (effect-state-facts state)
+               (list :frozen-unfold model :folded-models (getf facts :folded-models))))))
     ;; End of sheet metal checks.
     ))
