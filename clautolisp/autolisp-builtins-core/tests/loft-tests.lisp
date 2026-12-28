@@ -55,8 +55,9 @@
                       (%dialect-print dialect (format nil "~A (setvar \"DELOBJ\" 1) (setq p (entmakex '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 0.0 0.0 8.0)))) (lo (list (ci 0.0 0.0 0.0 5.0) (ci 8.0 0.0 0.0 5.0) \"\" \"_P\" p))" +loft+))))))
 
 (test what-loft-does-not-make-stays-as-it-is
-  (%loft-gives
-   '(("(ci 0.0 0.0 0.0 5.0) (ci 5.0 0.0 0.0 3.0) \"\" \"_G\" \"\"" "(\"CIRCLE\" \"CIRCLE\")"))))
+  ;; the option Guides, and no guide (probe-loft-without-guides.lsp): BricsCAD goes on
+  (loop for (dialect value) in '((:autocad-2022 "(\"CIRCLE\" \"CIRCLE\")") (:bricscad-v25 "((2566 0 0 21))"))
+        do (is (equal value (%dialect-print dialect (format nil "~A (lo (list (ci 0.0 0.0 0.0 5.0) (ci 5.0 0.0 0.0 3.0) \"\" \"_G\" \"\"))" +loft+))) "~A" dialect)))
 
 (test loft-from-a-rectangle-to-a-circle
   (%loft-gives '(("(re 0.0 -5.0 -5.0 10.0 10.0) (ci 8.0 0.0 0.0 3.0) \"\" \"\"" "((4861 0 0 32))"))))

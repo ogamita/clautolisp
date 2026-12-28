@@ -43,6 +43,11 @@ of the same one as next to it. Of two, those of the lines between."
     (make-solid-face :kind :lofted :centre (svref (scurve-points profile) 0) :axis axis :major (%plane-u axis) :profile profile :front front
                      :over (map 'simple-vector #'list places curves ways))))
 
+(defun %tip-p (face above)
+  "Whether the sides of the :LOFTED FACE go to a point, at V = 1 when ABOVE, else at V = 0."
+  (let* ((rails (sface-over face)) (points (scurve-points (second (svref rails (if above (1- (length rails)) 0))))) (first (svref points 0)))
+    (every (lambda (point) (< (%vlen (%v- point first)) 1d-9)) points)))
+
 (defun %rails-mapped (rails point vector)
   (map 'simple-vector (lambda (rail) (destructuring-bind (place curve ways) rail (list place (%scurve-mapped curve point vector) (%scurve-mapped ways vector vector)))) rails))
 
@@ -56,8 +61,9 @@ of the same one as next to it. Of two, those of the lines between."
 
 (defstruct (lofted-table (:conc-name ltable-))
   "PLACES of the nodes of the curves; HEIGHTS of the rails; DATA: for each rail and each node on it the point, its way, how fast it goes across and the
-way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID with its COLUMNS and ROWS, and SPOTS, U V X Y Z of each place on it."
-  (places nil :type numbers) (heights nil :type numbers) (data nil :type numbers) (turn 0.0d0 :type double-float) ring corner (columns 0 :type fixnum) (rows 0 :type fixnum) grid speeds
+way of that, 12 numbers; TURN, U at the end; LOW and HIGH, the V that a place is looked for between, just short of a point that the sides go to; RING whether it is closed; GRID with its COLUMNS and ROWS, and SPOTS, U V X Y Z of each place on it."
+  (places nil :type numbers) (heights nil :type numbers) (data nil :type numbers) (turn 0.0d0 :type double-float)
+  (low -0.25d0 :type double-float) (high 1.25d0 :type double-float) ring corner (columns 0 :type fixnum) (rows 0 :type fixnum) grid speeds
   (spots (make-array 0 :element-type 'double-float) :type numbers))
 
 (defun %numbers (list) (coerce (mapcar (lambda (number) (float number 1.0d0)) list) 'numbers))
@@ -72,7 +78,8 @@ way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID wit
                    (dolist (vectors (list (scurve-points curve) (scurve-ways curve) (scurve-points ways) (scurve-ways ways)))
                      (dolist (x (svref vectors i)) (setf (aref data at) (float x 1.0d0)) (incf at)))))
         (setf (sface-seen face)
-              (make-lofted-table :places (%numbers (coerce places 'list)) :heights (%numbers (map 'list #'first rails)) :data data 
+              (make-lofted-table :places (%numbers (coerce places 'list)) :heights (%numbers (map 'list #'first rails)) :data data
+                                 :low (if (%tip-p face nil) 1d-9 -0.25d0) :high (if (%tip-p face t) (- 1 1d-9) 1.25d0)
                                  :ring ring :corner (and ring (not (%smooth-end-p (sface-profile face)))) :turn (if ring +turn+ +half-turn+))))))
 
 (defun %interval-of (numbers at)
@@ -137,7 +144,9 @@ way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID wit
                          (list 1.0d0)))
              (grid (loop for v in vs append (loop for u in us collect (list u v (values (%lofted-values face u v)))))))
         (setf (ltable-columns table) (length us) (ltable-rows table) (length vs) (ltable-grid table) (coerce grid 'simple-vector)
-              (ltable-spots table) (%numbers (loop for (u v point) in grid append (list* u v point))))))
+              (ltable-spots table) (%numbers (loop for (u v point) in grid
+                                                 ;; at a point that the sides go to all the angles are the same
+                                                 when (< (ltable-low table) v (ltable-high table)) append (list* u v point))))))
     (list (ltable-columns table) (ltable-rows table) (ltable-grid table))))
 
 (defun %lofted-nearest (table x y z)
@@ -167,7 +176,7 @@ way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID wit
     (labels ((far (numbers) (declare (type numbers numbers))
                (let ((a (- x (aref numbers 0))) (b (- y (aref numbers 1))) (c (- z (aref numbers 2)))) (+ (* a a) (* b b) (* c c))))
              (within (u) (declare (type double-float u)) (if ring u (max 0.0d0 (min turn u))))
-             (upwards (v) (declare (type double-float v)) (max -0.25d0 (min 1.25d0 v)))
+             (upwards (v) (declare (type double-float v)) (max (ltable-low table) (min (ltable-high table) v)))
              (sum (one other) (declare (type fixnum one other)) (+ (* (aref here one) (aref here other)) (* (aref here (+ one 1)) (aref here (+ other 1))) (* (aref here (+ one 2)) (aref here (+ other 2))))))
       (declare (inline far within upwards sum))
       (loop repeat 40
@@ -190,7 +199,7 @@ way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID wit
                               (return))
                             (setf share (/ share 2))))
                  (when (< moved 1d-14) (return)))))
-    (let ((a (- x (aref here 0))) (b (- y (aref here 1))) (c (- z (aref here 2)))) (values (if ring (mod at turn) at) up (+ (* a a) (* b b) (* c c))))))
+    (let ((a (- x (aref here 0))) (b (- y (aref here 1))) (c (- z (aref here 2)))) (values (if ring (mod at turn) at) (cond ((= up 1d-9 (ltable-low table)) 0.0d0) ((and (= up (ltable-high table)) (< up 1)) 1.0d0) (t up)) (+ (* a a) (* b b) (* c c))))))
 
 (defun %lofted-place (face point)
   "(values U V) of the place on a :LOFTED FACE, which may go on beyond its ends, that is nearest to POINT."
@@ -248,12 +257,12 @@ way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID wit
     (declare (ignore ahead))
     (destructuring-bind (columns rows grid) (%lofted-grid face)
       (multiple-value-bind (fast-u fast-v) (%lofted-speeds face)
-        (let ((found '()) (small (/ (max fast-u fast-v) 256)))
+        (let ((found '()) (small (/ (max fast-u fast-v) 256)) (table (%lofted-table face)))
           (labels ((off (u v)
                      (multiple-value-bind (point du dv) (%lofted-values face u v)
                        (let ((out (%v- point from))) (values (%dot-product across out) (%dot-product up out) (%dot-product across du) (%dot-product up du) (%dot-product across dv) (%dot-product up dv)))))
                    (improve (u v du dv)
-                     ;; the way of Newton
+                     ;; the way of Newton; true when it ends at a place of the surface
                      (let ((u0 u) (v0 v))
                        (loop repeat 30
                              do (multiple-value-bind (x y xu yu xv yv) (off u v)
@@ -265,14 +274,19 @@ way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID wit
                                       (when (and (< (abs a) 1d-14) (< (abs b) 1d-14))
                                         (when (and (<= -1d-9 v (+ 1 1d-9)) (or (%ring-profile-p face) (<= -1d-9 u (+ +half-turn+ 1d-9))))
                                           (let ((far (%dot-product way (%v- (%lofted-values face u v) from))))
-                                            (unless (some (lambda (known) (< (abs (- known far)) 1d-9)) found) (push far found))))
+                                            (unless (some (lambda (known) (< (abs (- known far)) 1d-9)) found) (push far found)))
+                                          (return t))
                                         (return))))))))
+                   (beside-tip-p (v dv)
+                     (or (and (plusp (ltable-low table)) (< (- v dv) 0.25d0)) (and (< (ltable-high table) 1) (< 0.75d0 (+ v dv)))))
                    (look (u v du dv)
                      ;; the part of the surface with the middle U V and half as wide as DU and DV
                      (multiple-value-bind (x y) (off u v)
                        (let ((reach (+ (* du fast-u) (* dv fast-v))))
                          (when (<= (sqrt (+ (* x x) (* y y))) reach)
-                           (cond ((< reach small) (improve u v du dv))
+                           (cond ((and (< reach small)
+                                       ;; where the sides go to a point the angle goes far for a small step: what leads elsewhere is looked at in smaller parts
+                                       (or (improve u v du dv) (not (beside-tip-p v dv)) (< reach (/ small 256)))))
                                  ((< (* dv fast-v) (* du fast-u)) (let ((du (/ du 2))) (look (- u du) v du dv) (look (+ u du) v du dv)))
                                  (t (let ((dv (/ dv 2))) (look u (- v dv) du dv) (look u (+ v dv) du dv)))))))))
             (loop for j below (1- rows)

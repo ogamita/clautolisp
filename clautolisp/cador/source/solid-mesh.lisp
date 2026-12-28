@@ -336,7 +336,10 @@ of a seam, or the top of a cone."
             ((= 1 (length belts))
              (let* ((belt (belt (first belts))) (below (plusp (* way (+ (second (first belts)) (third (first belts))))))
                     (end (cond ((and sphere (not swapped)) (multiple-value-bind (low high) (%face-limits face) (if below high low)))
-                               ((and cone (< 1d-12 (abs slope))) (/ -1 slope)))))
+                               ((and cone (< 1d-12 (abs slope))) (/ -1 slope))
+                               ((and lofted (eq :lofted (sface-kind face)))
+                                ;; sides that go to a point
+                                (cond ((and below (funcall '%tip-p face t)) 1.0d0) ((and (not below) (funcall '%tip-p face nil)) 0.0d0))))))
                (unless (and end (if below (< (second (first belt)) end) (< end (second (first belt))))) (return-from %curved-mesh :unknown))
                (setf seams (loop for start below (1- (length belt))
                                  collect (let ((start start))

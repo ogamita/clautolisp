@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.278 / alfe 2.6.278 /
-read-autolisp 2.6.278). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.279 / alfe 2.6.279 /
+read-autolisp 2.6.279). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2076,6 +2076,14 @@ is given as an entity name alone, and turns the outline by the real way of the p
 properties and in its DXF groups 48 and 45; LinetypeScale and CHPROP no longer change that Scale, and it comes back from a DXF file.
 Writing, reading and measuring solids with many nodes no longer takes minutes. Not done: the options Bank, Reference and Expression,
 and paths that join splines with other pieces.
+
+*2.6.279*: *LOFT along any path, with guides, and to a point.* LOFT takes a line, an arc, a spline or an ellipse as its option Path,
+whatever way it goes, and the option Guides; and under AutoCAD dialects the option POint, before the first section or after the last
+one. Solids and surfaces (LOFTEDSURFACE, which keeps its path and its guides) have the volumes, areas and boxes of AutoCAD 2022, and
+of BricsCAD V25, which bends the sides otherwise; the dialects follow the one or the other, with a warning. They can be cut, joined,
+exported with STLOUT and saved like the others. What is not done says so: a helix or a polyline with corners as the path, guides
+between an outline of lines and a round one, several guides in the middle of sides, and outlines with holes. NumGuidePaths of a
+surface tells how many guides it has.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
