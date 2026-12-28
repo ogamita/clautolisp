@@ -333,6 +333,7 @@
                     :datum-transform ("absent" "unverified" "verified")
                     :datum-use ("equivalent" "review")
                     :marker-update ("coordinates" "placement")
+                    :geo-remove-result ("removed" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

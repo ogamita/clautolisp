@@ -7,7 +7,19 @@
            (<= 3 (length (form-items arg)) 4)
            (every #'option-number-p (rest (form-items arg))))))
 
-(defun check-geographic-command (analysis target name args values facts issue)
+(defun active-map-style (analysis token)
+  (reference-choice analysis "GEOMAP" token
+                    '(("AERIAL" "_AERIAL") ("ROAD" "_ROAD") ("HYBRID" "_HYBRID")
+                      ("BING AERIAL" "_BINGAERIAL" "_BING AERIAL")
+                      ("BING ROAD" "_BINGROAD" "_BING ROAD")
+                      ("BING HYBRID" "_BINGHYBRID" "_BING HYBRID")
+                      ("OPEN STREET MAP" "_OPENSTREETMAP" "_ESRIOPENSTREETMAP")
+                      ("ESRI IMAGERY" "_ESRIIMAGERY" "_ESRI IMAGERY")
+                      ("ESRI STREETS" "_ESRISTREETS" "_ESRI STREETS")
+                      ("ESRI LIGHT" "_ESRILIGHT" "_ESRILIGHTGRAY")
+                      ("ESRI DARK" "_ESRIDARK" "_ESRIDARKGRAY"))))
+
+(defun check-geographic-command (analysis target name args values facts state issue)
   (cond
     ((and (eq target :bricscad-v25) (equal name "GEOIMPORT"))
      (let ((from (getf facts :source-datum)) (to (getf facts :drawing-datum)))
@@ -37,10 +49,18 @@
               "Reorienting a marker preserves latitude and longitude. Set the geographic location to change those coordinates"
               :warning))
     ((and (target-matches-p target :autocad) (equal name "GEOREMOVE"))
+     (when (equal "removed" (getf facts :geo-remove-result))
+       (setf (effect-state-facts state) (list :geo-removed t :drawing-location "missing")))
      (let ((retained (intersection (getf facts :position-markers) (getf facts :marker-removals) :test #'equal)))
        (when retained
          (funcall issue "ALV-CMD-341" (first args)
                   (format nil "GEOREMOVE retains position annotations ~{~A~^, ~}. Remove the designated markers explicitly" retained)
                   :warning))))
+    ((and (target-matches-p target :autocad) (getf facts :geo-removed)
+          (or (equal name "GEOMAPIMAGE")
+              (and (equal name "GEOMAP") (active-map-style analysis (second args)))))
+     (funcall issue "ALV-CMD-342" (first args)
+              "GEOREMOVE cleared the geographic reference. Set the location and map prerequisites again before using the map"
+              :warning))
     ;; End of geographic checks.
     ))
