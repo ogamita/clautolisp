@@ -1981,6 +1981,10 @@ ALV-CMD-423 checks AutoCAD and BricsCAD HELIX under --advanced. Specify :helix-h
 
 ALV-CMD-424 checks AutoCAD and BricsCAD DONUT under --advanced. ALV compares the first two known nonnegative diameters, including fixed decimal strings. Only a strictly larger inside diameter triggers this order check. Alternative construction options and unresolved values are excluded.
 
+** Check zero inside diameter against a required donut opening
+
+ALV-CMD-425 checks AutoCAD and BricsCAD DONUT under --advanced. Set :donut-interior "hole" or "filled" according to the required geometry. A known zero inside diameter and positive outside diameter define a filled circle. Missing intent or unresolved diameters do not trigger this check.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

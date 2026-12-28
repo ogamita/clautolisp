@@ -265,9 +265,14 @@
       (unsigned-decimal-value (if (char= (char value 0) #\+) (subseq value 1) value))
       (command-number value)))
 
-(defun check-donut-diameters (args values issue)
+(defun check-donut-diameters (args values facts issue)
   (let ((inside (donut-diameter (second values)))
         (outside (donut-diameter (third values))))
+    (when (and inside outside (zerop inside) (plusp outside)
+               (equal "hole" (getf facts :donut-interior)))
+      (funcall issue "ALV-CMD-425" (second args)
+               "Zero inside diameter creates a filled circle. Specify a positive inside diameter smaller than the outside diameter"
+               :warning))
     (when (and inside outside (> inside outside) (not (minusp outside)))
       (funcall issue "ALV-CMD-424" (third args)
                "The inside diameter exceeds the outside diameter. Specify the smaller diameter first"
@@ -354,6 +359,6 @@
     ((equal name "HELIX")
      (check-helix-height analysis args values facts issue))
     ((equal name "DONUT")
-     (check-donut-diameters args values issue))
+     (check-donut-diameters args values facts issue))
     ;; End of geometry checks.
     ))

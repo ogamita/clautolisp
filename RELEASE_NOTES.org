@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check zero inside diameter against a required donut opening. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check the order of donut diameters. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check helix turns and pitch against the required total height. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

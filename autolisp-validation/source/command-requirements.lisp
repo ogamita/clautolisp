@@ -384,6 +384,7 @@
                     :primitive-use ("acis" "mesh")
                     :primitive-frame ("world" "current" "transformed")
                     :primitive-top ("face" "apex")
+                    :donut-interior ("hole" "filled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

@@ -563,3 +563,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-422 Compare the wedge taper axis with the required slope axis.
 - [x] ALV-CMD-423 Check helix turns and pitch against the required total height.
 - [x] ALV-CMD-424 Check the order of donut diameters.
+- [x] ALV-CMD-425 Check zero inside diameter against a required donut opening.
