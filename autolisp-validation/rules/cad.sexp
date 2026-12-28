@@ -5994,14 +5994,14 @@
     (:id "ALV-CMD-084-NEG" :kind :negative :status :scenario :fixture "Selection restricted to verified exportable 3D solids surfaces regions or bodies" :expect :no-finding)
     (:id "ALV-CMD-084-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-085" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-085" :revision 2 :category :cmd :volume :cad
    :title "Parent DGN export assumed to convert dependent reference files"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :file-contracts :project-contracts :sysvar-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Parent DGN export assumed to convert dependent reference files" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -DGNEXPORT" "AutoLISP Spec 0.14.87 / System Variable Entry: DGNEXPXREFMODE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -DGNEXPORT" "AutoLISP Spec 0.14.87 / System Variable Entry: DGNEXPXREFMODE" "rules/spec-sysvar-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-085-POS" :kind :positive :status :scenario :fixture "Verified BricsCAD export with known xrefs; delivery expects converted dependent files without separate conversion" :expect :finding)
     (:id "ALV-CMD-085-NEG" :kind :negative :status :scenario :fixture "Convert dependencies separately or prove no reference files required" :expect :no-finding)

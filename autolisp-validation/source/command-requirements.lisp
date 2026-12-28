@@ -113,6 +113,7 @@
                     :drawing-units ("mm" "cm" "m" "km" "inch" "foot" "yard" "mile" "micron")
                     :acis-scale ("automatic" "explicit" "raw")
                     :acis-export ("all" "eligible-only")
+                    :dgn-delivery ("references" "parent")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

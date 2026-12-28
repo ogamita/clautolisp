@@ -55,5 +55,18 @@
            (funcall issue "ALV-CMD-084" item
                     "ACISOUT skips this object. Export only solids, surfaces, regions or bodies, or use another format"
                     :warning)))))
+    ((and (target-matches-p target :bricscad) (equal name "-DGNEXPORT")
+          (equal "references" (getf facts :dgn-delivery))
+          (or (file-extension-p (string-literal (second args)) "dgn")
+              (equal "~" (string-literal (second args)))))
+     (let* ((missing (gensym))
+            (converted (getf facts :converted-xrefs missing))
+            (pending (unless (eq missing converted)
+                       (find-if-not (lambda (path) (member path converted :test #'equal))
+                                    (getf facts :nested-xrefs)))))
+       (when pending
+         (funcall issue "ALV-CMD-085" (first args)
+                  (format nil "BricsCAD exports the parent drawing only. Convert the reference ~A separately" pending)
+                  :warning))))
     ;; End of file command checks.
     ))
