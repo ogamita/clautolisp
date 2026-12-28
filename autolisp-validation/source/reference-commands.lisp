@@ -91,6 +91,11 @@
 (defun check-attribute-sync (args facts issue)
   (let ((block (synchronized-block-input (rest args) facts)))
     (when block
+      (when (and (equal "success" (getf facts :attsync-result))
+                 (equal "overridden" (getf facts :attribute-format))
+                 (equal "preserve" (getf facts :format-use)))
+        (funcall issue "ALV-CMD-103" block
+                 "ATTSYNC removes per-insert formatting. Capture and restore required ATTEDIT overrides" :warning))
       (when (and (equal "new-default" (getf facts :attribute-use))
                  (stringp (getf facts :attribute-value)) (stringp (getf facts :attribute-default))
                  (not (equal (getf facts :attribute-value) (getf facts :attribute-default))))

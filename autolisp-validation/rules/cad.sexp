@@ -6644,14 +6644,14 @@
     (:id "ALV-CMD-102-NEG" :kind :negative :status :scenario :fixture "Explicitly update existing values or limit assumption to new insertion" :expect :no-finding)
     (:id "ALV-CMD-102-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-103" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-103" :revision 2 :category :cmd :volume :cad
    :title "Attribute synchronization removes required per-reference formatting"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Attribute synchronization removes required per-reference formatting" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ATTSYNC")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ATTSYNC" "../probes/sunset/probe-more-commands-3.lsp")
    :tests (
     (:id "ALV-CMD-103-POS" :kind :positive :status :scenario :fixture "Existing ATTEDIT formatting required by output and successful ATTSYNC removes it" :expect :finding)
     (:id "ALV-CMD-103-NEG" :kind :negative :status :scenario :fixture "Capture and restore required formatting or avoid synchronization" :expect :no-finding)

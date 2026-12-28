@@ -319,6 +319,8 @@ ALV-CMD-100 checks native REFSET Add and Remove under --advanced with :command-f
 ALV-CMD-101 checks native REFSET Add followed by REFCLOSE Save under --advanced with :command-facts (:reference-session "active" :xref-source "part.dwg" :host-only ("edge") :refset-result "success" :refclose-result "success"). A successful Remove cancels the pending addition. Discard, failed saves or unknown membership changes do not prove transfer.
 .PP
 ALV-CMD-102 checks native ATTSYNC under --advanced with :command-facts (:attribute-block "BA" :attribute-value "va" :attribute-default "new" :attribute-use "new-default"). The values must describe the same existing tag. For Select supply :attribute-inserts ("i1") and confirm Yes. Use "explicit-update" when updating values separately. See probes/sunset/probe-more-commands.lsp.
+.PP
+ALV-CMD-103 checks successful native ATTSYNC under --advanced with :command-facts (:attribute-block "BA" :attsync-result "success" :attribute-format "overridden" :format-use "preserve"). Select mode uses :attribute-inserts. Choose "restore" when capturing formatting and reapplying it after synchronization. See probes/sunset/probe-more-commands-3.lsp.
 .SH EXIT STATUS
 .TP
 .B 0

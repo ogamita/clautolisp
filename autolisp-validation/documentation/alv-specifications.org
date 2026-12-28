@@ -664,6 +664,10 @@ ALV-CMD-101 checks native REFSET Add followed by REFCLOSE Save under --advanced 
 
 ALV-CMD-102 checks native ATTSYNC under --advanced with :command-facts (:attribute-block "BA" :attribute-value "va" :attribute-default "new" :attribute-use "new-default"). The values must describe the same existing tag. For Select supply :attribute-inserts ("i1") and confirm Yes. Use "explicit-update" when updating values separately. See probes/sunset/probe-more-commands.lsp.
 
+** Check ATTSYNC preservation of per-insert formatting
+
+ALV-CMD-103 checks successful native ATTSYNC under --advanced with :command-facts (:attribute-block "BA" :attsync-result "success" :attribute-format "overridden" :format-use "preserve"). Select mode uses :attribute-inserts. Choose "restore" when capturing formatting and reapplying it after synchronization. See probes/sunset/probe-more-commands-3.lsp.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
