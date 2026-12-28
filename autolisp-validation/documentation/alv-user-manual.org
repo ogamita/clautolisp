@@ -410,6 +410,10 @@ ALV-CMD-032 checks DIMCONTINUE DIMBASELINE for native targets under --advanced w
 
 ALV-CMD-033 checks DIMCENTER for native targets under --advanced with :command-facts (:center-update "automatic"). DIMCENTER creates a non-associative mark. Use CENTERMARK for automatic updates.
 
+** Check locked dimensions before disassociation
+
+ALV-CMD-034 checks DIMDISASSOCIATE for native targets under --advanced with :command-facts (:dimension-selection "contains-locked" :disassociation "all"). Locked dimensions remain associated. Verify every selected dimension.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

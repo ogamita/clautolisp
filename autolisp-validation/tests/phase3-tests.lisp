@@ -636,4 +636,6 @@
                              '(:dimension-mode "inherit" :starting-style "different" :dimension-requirement "current") "autocad-2022" :advanced)
   (check-command-requirement "ALV-CMD-033" "(command \"_.DIMCENTER\" p)"
                              '(:center-update "automatic") "autocad-2022" :advanced)
+  (check-command-requirement "ALV-CMD-034" "(command \"_.DIMDISASSOCIATE\" e \"\")"
+                             '(:dimension-selection "contains-locked" :disassociation "all") "autocad-2022" :advanced)
   :done)

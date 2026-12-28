@@ -13,6 +13,10 @@
     ("ALV-CMD-033" :advanced :native ("DIMCENTER") :operand
      ((:center-update "automatic" "manual"))
      "DIMCENTER creates a non-associative mark. Use CENTERMARK for automatic updates" :warning)
+    ("ALV-CMD-034" :advanced :native ("DIMDISASSOCIATE") :selection
+     ((:dimension-selection "contains-locked" "unlocked")
+      (:disassociation "all" "eligible"))
+     "Locked dimensions remain associated. Verify every selected dimension" :warning)
     ;; End of command requirements.
     ))
 
