@@ -54,7 +54,7 @@ SEEN keeps places on the profile."
 
 (defun %ruled-values (face at)
   "(values POINT WAY POINT WAY) of the two curves of a :RULED face at the place AT, an angle."
-  (let* ((scale (%profile-scale face)) (place (/ (if (%ring-profile-p face) (mod at +turn+) at) scale)))
+  (let* ((scale (%profile-scale face)) (place (/ (if (and (%ring-profile-p face) (not (<= 0 at +turn+))) (mod at +turn+) at) scale)))
     (multiple-value-bind (a a-way) (%scurve-values (sface-profile face) place)
       (multiple-value-bind (b b-way) (%scurve-values (sface-over face) place) (values a (%v* (/ scale) a-way) b (%v* (/ scale) b-way))))))
 

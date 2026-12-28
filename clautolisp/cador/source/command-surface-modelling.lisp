@@ -9,6 +9,8 @@
 (defun %offset-sheet (faces by)
   "The faces of the surface that is BY before that of FACES, or behind it when BY is negative: those that the solid between the two has
 there. NIL when there is none."
+  (when (some (lambda (face) (member (sface-kind face) '(:ruled :lofted))) faces)
+    (return-from %offset-sheet (let ((there (nth-value 1 (%sheet-made-thick faces by)))) (and there (%joined-in-sheet (mapcar #'copy-solid-face there))))))
   (let ((thick (or (%thickened faces by) (%sheet-made-thick faces by))) (places '()))
     (dolist (face faces) (let ((new (%face-farther face by))) (unless new (return-from %offset-sheet nil)) (push new places)))
     (let ((found (loop for face in thick

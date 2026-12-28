@@ -287,7 +287,8 @@ of SHEET; NIL when it does not cut it through."
                (when (and (%circular-p face) (< 1d-9 wider)) (setf (sface-major new) (%v* (/ wider radius) (sface-major face))) new)))
       (:round (let ((radius (+ (sface-radius face) by)))
                 (when (and (plusp (* radius (sface-radius face))) (< 1d-9 (abs radius))) (setf (sface-radius new) radius) new)))
-      ((:swept :turned :ruled :lofted) (let ((profile (%profile-farther face by))) (when profile (setf (sface-profile new) profile) new))))))
+      ((:ruled :lofted) (%bent-face-farther face by))
+      ((:swept :turned) (let ((profile (%profile-farther face by))) (when profile (setf (sface-profile new) profile) new))))))
 
 (defun %edge-farther (edge face by)
   "EDGE of FACE, BY farther to its front, or NIL."
@@ -314,8 +315,8 @@ of SHEET; NIL when it does not cut it through."
           (t (let ((from (moved (redge-from edge))) (to (moved (redge-to edge))) (middle (moved (%redge-at edge 1/2))))
                (when (and (< 1d-9 (%vlen (%v- to from))) (< (%vlen (%v- middle (%v* 1/2 (%v+ from to)))) 1d-7)) (%line-redge from to)))))))
 
-(defun %side-of-thick (edge other face by)
-  "The side between EDGE of FACE and OTHER, the same one BY farther, or NIL."
+(defun %side-of-thick (edge other face by &optional curves)
+  "The side between EDGE of FACE and OTHER, the same one BY farther, or NIL; CURVES are two in step along them, of a bent face."
   (flet ((out (part) (%vunit (%cross-product (%redge-way edge part) (%surface-normal face (%redge-at edge part))))))
     (let* ((low (if (plusp by) edge other)) (high (if (plusp by) other edge)) (away (out 1/2))
            (loops (if (%whole-redge-p edge)
@@ -323,6 +324,7 @@ of SHEET; NIL when it does not cut it through."
                       (list (list low (%line-redge (redge-to low) (redge-to high)) (%reversed-redge high) (%line-redge (redge-from high) (redge-from low)))))))
       (cond ((loop for part in '(0.0d0 0.13d0 0.31d0 0.77d0 1.0d0) always (< (%vlen (%v- (out part) away)) 1d-7))
              (%plane-face (redge-from edge) away loops))
+            (curves (%bent-side-of-thick (if (plusp by) curves (reverse curves)) away loops))
             ((redge-centre edge)
              (let* ((axis (redge-axis edge)) (height (%dot-product axis (%v- (redge-centre other) (redge-centre edge))))
                     (radius (%vlen (redge-major edge))) (wider (- (%vlen (redge-major other)) radius)))
@@ -334,20 +336,24 @@ of SHEET; NIL when it does not cut it through."
                                     :sine (* sign sine) :cosine (* sign cosine) :loops loops)))))))))
 
 (defun %sheet-made-thick (faces by)
-  "The faces of the solid that the surface of FACES is when it is BY thick, to its front, or to its back when BY is negative; NIL when the
-faces meet at an angle or a side would be no plane, cylinder or cone."
+  "The faces of the solid that the surface of FACES is when it is BY thick, to its front, or to its back when BY is negative, and those
+of them that are the surface at that distance; NIL when flat or round faces meet at an angle or a side would be no plane, cylinder or cone."
   (let* ((faces (%merged-sheet faces)) (all (loop for face in faces append (%sheet-edges face))) (there '()) (sides '()))
     (dolist (face faces)
-      (let ((new (or (%face-farther face by) (return-from %sheet-made-thick nil))))
+      (let* ((bent (member (sface-kind face) '(:ruled :lofted)))
+             (new (or (if bent (%bent-face-farther face by faces) (%face-farther face by)) (return-from %sheet-made-thick nil))))
         (setf (sface-loops new)
               (loop for loop in (sface-loops face)
                     collect (loop for edge in loop
-                                  collect (let ((other (if (%point-loop-p loop) (return-from %sheet-made-thick nil) (%edge-farther edge face by))))
+                                  collect (multiple-value-bind (other curves)
+                                              (cond ((%point-loop-p loop) (return-from %sheet-made-thick nil))
+                                                    (bent (%bent-edge-farther edge face new))
+                                                    (t (%edge-farther edge face by)))
                                             (unless other (return-from %sheet-made-thick nil))
                                             (when (= 1 (count edge all :test #'%same-redge-p))
-                                              (push (or (%side-of-thick edge other face by) (return-from %sheet-made-thick nil)) sides))
+                                              (push (or (%side-of-thick edge other face by curves) (return-from %sheet-made-thick nil)) sides))
                                             other))))
         (push new there)))
     (setf there (nreverse there))
     (let ((solid (append (if (plusp by) there faces) (mapcar #'%face-from-behind (if (plusp by) faces there)) (nreverse sides))))
-      (and (%closed-faces-p solid) solid))))
+      (when (%closed-faces-p solid) (values solid there)))))
