@@ -335,6 +335,21 @@
                           :warning)
                  (return)))))
 
+(defun check-required-vertices (analysis args facts issue)
+  (let* ((all (reference-choice analysis "SIMPLIFY" (second args)
+                                '(("ENTIRE DRAWING" "_E" "_ENTIRE" "_ENTIREDRAWING"))))
+         (picks (unless all (mesh-selection (rest args)))))
+    (loop for (binding . original) in (getf facts :vertices-before)
+          for pick = (if all (second args) (find binding picks :key #'name-of :test #'string-equal))
+          for result = (assoc binding (getf facts :vertices-after) :test #'string-equal)
+          when (and pick result)
+            do (let* ((required (intersection original (getf facts :required-vertices) :test #'equal))
+                      (lost (set-difference required (rest result) :test #'equal)))
+                 (when lost
+                   (funcall issue "ALV-CMD-471" pick
+                            (format nil "Simplifying ~A removes required vertices ~{~A~^, ~}. Preserve these anchors or exclude the object" binding lost)
+                            :warning))))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -380,6 +395,8 @@
         (funcall issue "ALV-CMD-469" (first args)
                  "FLATTEN projects onto a tilted view plane. Align the view with world XY or project explicitly"
                  :warning))))
+  (when (and (eq target :bricscad-v25) (equal name "SIMPLIFY"))
+    (check-required-vertices analysis args facts issue))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond

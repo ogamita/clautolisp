@@ -2165,6 +2165,10 @@ ALV-CMD-469 checks AutoCAD and BricsCAD FLATTEN under --advanced. Specify :flatt
 
 ALV-CMD-470 checks AutoCAD and BricsCAD FLATTEN under --advanced. Specify :perspective 0 or 1 or establish it with a literal SETVAR. ALV checks the latest known value independently of the projection plane. Unknown assignments invalidate the initial mode.
 
+** Check required vertex identities across simplification
+
+ALV-CMD-471 checks BricsCAD V25 SIMPLIFY under --advanced. Provide :vertices-before and :vertices-after rows (binding vertex-ID ...) for the completed operation, with globally unique IDs. List geometry or provenance anchors in :required-vertices. ALV checks selected inputs or Entire drawing. An explicit empty result row confirms no surviving vertices. Omit unverified results.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
