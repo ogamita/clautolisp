@@ -100,6 +100,7 @@
 (defun record-drawing-variable (state name arg)
   (let ((key (cdr (assoc name '(("CLAYER" . :current-layer)
                                 ("CANNOSCALE" . :current-scale)
+                                ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))
                          :test #'equal))))

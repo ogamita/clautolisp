@@ -32,7 +32,8 @@
 
 (defun command-fact-domains ()
   (let ((domains (copy-list
-                  '(:blockeditlock (0 1) :copymode (0 1)
+                  '(:fillmode (0 1) :blockeditlock (0 1) :copymode (0 1)
+                    :solid-display ("filled" "geometry")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt")

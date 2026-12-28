@@ -34,6 +34,14 @@
         ((and (equal name "PLACEVIEW") (eq target :bricscad-v25)) '("paper"))
         ((and (equal name "DMTHREAD") (eq target :bricscad-v25)) '("model" "viewport"))))
 
+(defun solid-trace-p (points)
+  ;; Enter after three vertices repeats the third. The final Enter
+  ;; terminates the strip in both the triangular and quadrilateral cases.
+  (and (= 5 (length points))
+       (every #'protocol-point-p (subseq points 0 3))
+       (or (protocol-point-p (fourth points)) (equal "" (string-literal (fourth points))))
+       (equal "" (string-literal (fifth points)))))
+
 (defun check-drawing-command (analysis state args issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -112,6 +120,10 @@
             (every #'protocol-point-p (butlast (rest args))))
        (funcall issue "ALV-CMD-030" (first args)
                 "LINE creates separate segments. Use PLINE for one polyline" :warning))
+      ((and (native-cad-p target) (equal name "SOLID") (solid-trace-p (rest args))
+            (eql 0 (getf facts :fillmode)) (equal "filled" (getf facts :solid-display)))
+       (funcall issue "ALV-CMD-038" (first args)
+                "FILLMODE is off. SOLID geometry will display without the required fill" :warning))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

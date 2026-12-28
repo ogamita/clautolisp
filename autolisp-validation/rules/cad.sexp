@@ -5292,14 +5292,14 @@
     (:id "ALV-CMD-037-NEG" :kind :negative :status :scenario :fixture "Verified (command \"_REGENALL\") or required scope is current viewport" :expect :no-finding)
     (:id "ALV-CMD-037-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-038" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-038" :revision 2 :category :cmd :volume :cad
    :title "Filled SOLID display required despite disabled FILLMODE"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Filled SOLID display required despite disabled FILLMODE" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SOLID" "AutoLISP Spec 0.14.87 / System Variable Entry: FILLMODE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SOLID" "AutoLISP Spec 0.14.87 / System Variable Entry: FILLMODE" "clautolisp/cador/tests/command-tests.lisp")
    :tests (
     (:id "ALV-CMD-038-POS" :kind :positive :status :scenario :fixture "FILLMODE proven off and SOLID geometry created, subsequent presentation contract requires visible fill" :expect :finding)
     (:id "ALV-CMD-038-NEG" :kind :negative :status :scenario :fixture "Enable verified FILLMODE and orthogonal view or only require geometry" :expect :no-finding)
