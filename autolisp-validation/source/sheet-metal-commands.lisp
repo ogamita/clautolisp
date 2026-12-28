@@ -155,5 +155,15 @@
      (funcall issue "ALV-CMD-206" (second args)
               "SMEXTRUDE requires a planar polyline. Project the vertices onto the intended plane"
               :warning))
+    ((member name '("SMFLANGE" "SMFLANGECONTOUR") :test #'equal)
+     (let ((profiles (or (and (equal name "SMFLANGE") (bim-selection (rest args)))
+                         (list (second args)))))
+       (dolist (item profiles)
+         (when (selected-entity-p item facts :open-profiles)
+           (funcall issue "ALV-CMD-207" item
+                    (if (equal name "SMFLANGE")
+                        "SMFLANGE requires a closed planar profile. Close the curve or select a region"
+                        "SMFLANGECONTOUR requires a closed contour. Close the defining curve before extrusion")
+                    :warning)))))
     ;; End of sheet metal checks.
     ))

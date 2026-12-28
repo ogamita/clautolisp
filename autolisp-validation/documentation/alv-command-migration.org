@@ -1029,6 +1029,10 @@ ALV-CMD-205 checks BricsCAD V25 SMEXPORTOSM under --advanced. Set :osm-use "draw
 
 ALV-CMD-206 checks BricsCAD V25 SMEXTRUDE under --advanced. Provide complete 3D polyline vertices as :profile-vertices (("path" (0 0 0) (1 0 0) (0 1 0) (0 0 1))) in a common integer coordinate frame. The test ignores repeated points and accepts tilted planes.
 
+** Check closed profiles for sheet metal flanges
+
+ALV-CMD-207 checks BricsCAD V25 SMFLANGE and SMFLANGECONTOUR under --advanced. Identify open curves with :open-profiles ("edge"). Check the selected base profiles or the defining contour. The flanges to which a contour connects are not profile inputs.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

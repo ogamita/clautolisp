@@ -527,6 +527,8 @@ ALV-CMD-204 checks BricsCAD V25 SMEXPLODE under --advanced. Supply :sheet-featur
 ALV-CMD-205 checks BricsCAD V25 SMEXPORTOSM under --advanced. Set :osm-use "drawing" if consumers read exported numbers as drawing units or "convert" when converting them. Use :measurement 0 for inches or 1 for millimetres and :insunits 1 for inch drawings, 4 for millimetres or another defined drawing unit code. Unitless input stays unresolved. Literal SETVAR writes supersede initial values.
 .PP
 ALV-CMD-206 checks BricsCAD V25 SMEXTRUDE under --advanced. Provide complete 3D polyline vertices as :profile-vertices (("path" (0 0 0) (1 0 0) (0 1 0) (0 0 1))) in a common integer coordinate frame. The test ignores repeated points and accepts tilted planes.
+.PP
+ALV-CMD-207 checks BricsCAD V25 SMFLANGE and SMFLANGECONTOUR under --advanced. Identify open curves with :open-profiles ("edge"). Check the selected base profiles or the defining contour. The flanges to which a contour connects are not profile inputs.
 .SH EXIT STATUS
 .TP
 .B 0
