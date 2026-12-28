@@ -59,10 +59,10 @@ and 2.6.10. The test =environment-strings-expand-in-two-calls= checks the
 protocol on every host with the foreign call replaced. The real call runs on
 Windows only (verify:vl-registry:windows reads a REG_EXPAND_SZ value).
 
-* Draft for SBCL (NOT SENT)
+* Comment sent to SBCL (2026-12-28)
 
 As the bug seems to be repaired already, a comment on lp#2178331 rather than a
-new bug:
+new bug: https://bugs.launchpad.net/sbcl/+bug/2178331/comments/3
 
 #+begin_example
 On arm64, SBCL 2.6.10 also fails with an internal compiler error on code
@@ -83,7 +83,7 @@ affected by this bug (2.6.9 compiles it):
 :NORMAL that it conflicts with.
   (SB-REGALLOC::PACK-WIRED-TN ...)
   (SB-REGALLOC::PACK-WIRED-TNS ...)
-  (SB-REGALLOC::PACK-ITERATIVE ...)
+  (SB-REGALLOC::PACK-GREEDY ...)
 
 It needs a narrow unsigned result that is the second or a later argument of
 another alien call and is used after it. (unsigned 64) and (signed 32) results
