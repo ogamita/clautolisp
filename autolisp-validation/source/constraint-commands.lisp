@@ -28,6 +28,16 @@
             (list :hidden-dimensions (append (mapcar #'name-of known) (getf facts :hidden-dimensions))
                   :dimension-use-after-hide use :pending-hidden (when (equal use "absent") known))))))
 
+(defun axis-constraint-inputs-p (analysis name inputs)
+  (if (uiop:string-prefix-p "DC" name)
+      (if (reference-choice analysis name (first inputs)
+                            '(("OBJECT" "_O" "_OBJECT") ("ENTITY" "_E" "_ENTITY")))
+          (edge-input-p (second inputs))
+          (and (edge-input-p (first inputs)) (edge-input-p (second inputs))))
+      (if (reference-choice analysis name (first inputs) '(("2POINTS" "_2P" "_2POINTS")))
+          (and (edge-input-p (second inputs)) (edge-input-p (third inputs)))
+          (edge-input-p (first inputs)))))
+
 (defun check-constraint-command (analysis target name args facts state issue)
   (declare (ignorable analysis state))
   (cond
@@ -65,5 +75,13 @@
              (funcall issue "ALV-CMD-173" item
                       "Hidden dimensions still constrain this entity. Verify constraints before moving it"
                       :warning))))))
+    ((and (member name '("DCHORIZONTAL" "DCVERTICAL" "GCHORIZONTAL" "GCVERTICAL") :test #'equal)
+          (equal "rotated" (getf facts :ucs-axes))
+          (equal "world" (getf facts :constraint-axes))
+          (axis-constraint-inputs-p analysis name (rest args)))
+     (funcall issue "ALV-CMD-174" (first args)
+              (format nil "~A uses the current UCS ~A axis. Set UCS World or transform the expected direction"
+                      name (if (search "HORIZONTAL" name) "X" "Y"))
+              :warning))
     ;; End of constraint checks.
     ))

@@ -948,6 +948,10 @@ ALV-CMD-172 checks DCALIGNED and DCDIAMETER on native hosts and DCRADIUS on Auto
 
 ALV-CMD-173 checks native DCDISPLAY Hide under --advanced with :constraint-result "success" and :dimensioned-entities ("edge"). Use :dimension-use-after-hide "absent" if the caller requires removal or "free-move" for a subsequent MOVE requiring unconstrained geometry. List initially hidden bindings in :hidden-dimensions. Hiding leaves constraints active.
 
+** Check dimensional and geometric axes against the current UCS
+
+ALV-CMD-174 checks native DCHORIZONTAL, DCVERTICAL, GCHORIZONTAL and GCVERTICAL under --advanced with :ucs-axes "rotated" and :constraint-axes "world". Declare rotation when the required constraint axis differs from the World axis. Use "transformed" for expectations already mapped into the current frame.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
