@@ -228,7 +228,7 @@ of a seam, or the top of a cone."
 
 (defun %curved-mesh (face)
   "The triangles of a FACE that is not flat, or :UNKNOWN. The gap is half as wide on a sphere of BricsCAD (probe-solid-files.lsp)."
-  (let* ((cone (member (sface-kind face) '(:cone :swept))) (sphere (and (not cone) (not (%ring-face-p face))))
+  (let* ((cone (member (sface-kind face) '(:cone :swept :ruled))) (sphere (and (not cone) (not (%ring-face-p face))))
          (outward (%face-outward face))
          ;; of a profile, half its size
          (wide (if (sface-profile face) (/ (%vlen (apply #'%v- (%box-of-points (coerce (scurve-points (sface-profile face)) 'list)))) 2) 0.0d0))

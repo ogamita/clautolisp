@@ -39,9 +39,7 @@
    '("(turned (sp leaf nil) 360.0) (solids)" (("3DSOLID" 7117.27d0 3388.41d0)))
    '("(turned (sp leaf nil) 90.0) (solids)" (("3DSOLID" 1779.32d0 962.35d0)))
    '("(ball) (solids)" (("3DSOLID" 534.982d0 320.717d0)))
-   '("(run (list \"_.SWEEP\" (rg (list (sp leaf nil))) \"\" (ln '(30.0 0.0 0.0) '(30.0 0.0 9.0)))) (solids)" (("3DSOLID" 518.612d0 362.862d0)))
-   ;; clautolisp makes none that gets smaller
-   '("(run (list \"_.EXTRUDE\" (dome) \"\" \"_T\" 3.0 3.0)) (solids)" (("REGION" 38.475d0 25.7059d0))))
+   '("(run (list \"_.SWEEP\" (rg (list (sp leaf nil))) \"\" (ln '(30.0 0.0 0.0) '(30.0 0.0 9.0)))) (solids)" (("3DSOLID" 518.612d0 362.862d0))))
   ;; the length of the edges of a side has the line where it begins on BricsCAD, and a solid of one side falls apart into the lines there
   (%spline-solids-give '(:bricscad-v25)
    '("(ex (sp leaf nil) 5.0) (apart)" (("REGION" 57.6235d0 27.5128d0) ("REGION" 57.6235d0 27.5128d0) ("SURFACE" 137.558d0 60.0256d0)))
@@ -161,9 +159,7 @@
    '("(run (list \"_.SOLIDEDIT\" \"_B\" \"_S\" (solid (sp smooth nil)) \"\" 0.5 \"\" \"\")) (solids)" (("3DSOLID" 123.73d0 496.45d0)))
    ;; both leave it as it is
    '("(run (list \"_.FILLETEDGE\" \"_R\" 0.5 (list (solid (sp smooth nil)) '(5.0 0.0 5.0)) \"\" \"\")) (solids)" (("3DSOLID" 336.028d0 283.556d0)))
-   '("(run (list \"_.LOFT\" \"_MO\" \"_SO\" (sp leaf nil) (lifted leaf 1.0) \"\" \"\")) (solids)" (("3DSOLID" 288.118d0 252.811d0)))
-   ;; clautolisp makes none between splines of another size
-   '("(run (list \"_.LOFT\" \"_MO\" \"_SO\" (sp leaf nil) (lifted leaf 0.5) \"\" \"\")) (solids)" ()))
+   '("(run (list \"_.LOFT\" \"_MO\" \"_SO\" (sp leaf nil) (lifted leaf 1.0) \"\" \"\")) (solids)" (("3DSOLID" 288.118d0 252.811d0))))
   (%spline-edits-give '(:bricscad-v25)
    '("(solid (sp leaf nil)) (run (list \"_.SOLIDEDIT\" \"_F\" \"_O\" '(5.0 3.0 5.0) \"\" 2.0 \"\" \"\")) (solids)" (("3DSOLID" 403.3673d0 307.8759d0)))
    ;; the offset of an outline with a corner is cut where it crosses itself
@@ -185,3 +181,99 @@
      (("PLANESURFACE" 243.65d0 75.8455d0)))
    '("(run (list \"_.THICKEN\" (surf (list \"_.REVOLVE\" (sp hill nil) \"\" '(-15.0 0.0 0.0) '(-15.0 5.0 0.0) 90.0)) \"\" 1.0)) (solids)"
      (("3DSOLID" 536.978d0 1170.82d0)))))
+
+;;; The numbers are those of probes/sunset/probe-spline-ruled.lsp, -2 and probe-taper-of-open-curves.lsp.
+(defparameter *spline-ruled-prelude*
+  "(setq drop '((1.0 1.0 0.0) (6.0 0.0 0.0) (9.0 4.0 0.0) (7.0 7.0 0.0) (6.0 9.0 0.0) (3.0 7.0 0.0) (0.0 6.0 0.0) (1.0 1.0 0.0)))
+   (defun taper (e a) (run (list \"_.EXTRUDE\" \"_MO\" \"_SO\" e \"\" \"_T\" a 3.0)))
+   (defun loft (a b) (run (list \"_.LOFT\" \"_MO\" \"_SO\" a b \"\" \"\")))
+   (defun disc (z) (entmake (list '(0 . \"CIRCLE\") (list 10 5.0 4.0 z) '(40 . 3.0))) (entlast))
+   (defun half () (entmake '((0 . \"ARC\") (10 5.0 0.0 0.0) (40 . 5.0) (50 . 0.0) (51 . 3.141592653589793)))
+     (rg (list (entlast) (ln '(0.0 0.0 0.0) '(10.0 0.0 0.0)))))
+   (defun again (v / f) (setq f (strcat (vl-filename-mktemp \"spsol\") \".dxf\")) (command \"_.DXFOUT\" f \"_V\" v 16)
+     (foreach e (all) (entdel e)) (command \"_.DXFIN\" f) (vl-file-delete f)) ")
+
+(defun %spline-ruled-give (dialects &rest cases)
+  (apply #'%spline-edits-give dialects (loop for (source expected) in cases collect (list (concatenate 'string *spline-ruled-prelude* source) expected))))
+
+(test outlines-with-splines-that-get-smaller-or-larger
+  (%spline-ruled-give '(:autocad-2022 :bricscad-v25)
+   '("(taper (sp smooth nil) 3.0) (solids)" (("3DSOLID" 194.66d0 217.925d0)))
+   '("(taper (sp smooth nil) -3.0) (solids)" (("3DSOLID" 208.729d0 230.273d0)))
+   '("(taper (sp leaf nil) 3.0) (solids)" (("3DSOLID" 166.462d0 192.139d0)))
+   '("(taper (sp leaf nil) -3.0) (solids)" (("3DSOLID" 179.431d0 203.786d0)))
+   '("(taper (dome) 3.0) (solids)" (("3DSOLID" 109.462d0 148.332d0)))
+   '("(taper (dome) -3.0) (solids)" (("3DSOLID" 121.587d0 160.211d0)))
+   ;; where a line meets an arc
+   '("(taper (half) 5.0) (solids)" (("3DSOLID" 107.936d0 146.621d0)))
+   '("(taper (half) -5.0) (solids)" (("3DSOLID" 128.176d0 165.76d0)))))
+
+(test lofts-between-splines
+  (%spline-ruled-give '(:autocad-2022 :bricscad-v25)
+   '("(loft (sp leaf nil) (lifted leaf 0.5)) (solids)" (("3DSOLID" 168.069d0 188.71d0)))
+   '("(loft (sp smooth nil) (lifted smooth 0.5)) (solids)" (("3DSOLID" 196.016d0 214.306d0)))
+   '("(loft (disc 0.0) (lifted leaf 1.0)) (solids)" (("3DSOLID" 207.343d0 206.392d0)))
+   '("(loft (sp leaf nil) (lifted drop 1.0)) (solids)" (("3DSOLID" 243.168d0 232.37d0)))
+   '("(loft (sp leaf nil) (lifted leaf 1.0)) (solids)" (("3DSOLID" 288.118d0 252.811d0))))
+  ;; a curve with a corner and one without are not paired alike
+  (%spline-ruled-give '(:autocad-2022)
+   '("(loft (sp smooth nil) (lifted leaf 1.0)) (solids)" (("3DSOLID" 312.027d0 270.267d0)))
+   '("(loft (sp smooth nil) (disc 5.0)) (solids)" (("3DSOLID" 231.131d0 223.434d0))))
+  (%spline-ruled-give '(:bricscad-v25)
+   '("(loft (sp smooth nil) (lifted leaf 1.0)) (solids)" (("3DSOLID" 303.5004d0 268.3673d0)))))
+
+(test ruled-solids-in-a-file
+  (dolist (version '("2000" "2007" "2010" "2018"))
+    (%spline-ruled-give '(:autocad-2022)
+     (list (format nil "(taper (sp leaf nil) 3.0) (taper (half) -5.0) (loft (sp smooth nil) (lifted leaf 1.0)) (again ~S)
+                        (foreach e (all) (run (list \"_.ROTATE\" e \"\" '(3.0 2.0) 30.0))) (again ~S) (solids)" version version)
+           '(("3DSOLID" 166.462d0 192.139d0) ("3DSOLID" 128.176d0 165.76d0) ("3DSOLID" 312.027d0 270.267d0))))))
+
+(test the-side-of-a-taper-of-an-open-curve
+  (flet ((gives (dialect source expected)
+           (%spline-ruled-give (list dialect)
+             (list (concatenate 'string
+                                "(defun pl (l n) (entmake (append (list '(0 . \"LWPOLYLINE\") '(100 . \"AcDbEntity\") '(100 . \"AcDbPolyline\") (cons 90 (length l)) '(70 . 0) (cons 210 n))
+                                   (mapcar '(lambda (p) (cons 10 p)) l))) (entlast))
+                                 (defun sheet (e a) (run (list \"_.EXTRUDE\" \"_MO\" \"_SU\" e \"\" \"_T\" a 3.0))) " source "(solids)")
+                   expected))))
+    (let ((left "(sheet (pl '((0.0 0.0) (4.0 0.0) (4.0 3.0)) '(0.0 0.0 1.0)) 5.0)") (right "(sheet (pl '((0.0 0.0) (0.0 3.0) (4.0 3.0)) '(0.0 0.0 1.0)) 5.0)")
+          (within '(("EXTRUDEDSURFACE" 20.2898d0 22.5209d0))) (without '(("EXTRUDEDSURFACE" 21.8706d0 23.5707d0))))
+      ;; AutoCAD goes to the side that the curve bends to, BricsCAD to its left
+      (gives :autocad-2022 left within) (gives :autocad-2022 right within) (gives :bricscad-v25 left within) (gives :bricscad-v25 right without)
+      (gives :autocad-2022 "(sheet (sp hill nil) 5.0)" '(("EXTRUDEDSURFACE" 46.3034d0 36.7747d0)))
+      (gives :bricscad-v25 "(sheet (sp hill nil) 5.0)" '(("EXTRUDEDSURFACE" 48.2917d0 38.0951d0)))
+      ;; it turns more to the left, but the area is at its right
+      (let ((bent "(sheet (pl '((0.0 0.0) (1.0 3.0) (9.0 3.0) (10.0 0.0) (10.5 0.5) (10.4 1.0) (10.1 1.1)) '(0.0 0.0 1.0)) 5.0)"))
+        (gives :autocad-2022 bent '(("EXTRUDEDSURFACE" 48.7763d0 53.5228d0))) (gives :bricscad-v25 bent '(("EXTRUDEDSURFACE" 46.7339d0 52.1664d0))))
+      ;; a spline that crosses its chord goes to its left, either way along
+      (dolist (dialect '(:autocad-2022 :bricscad-v25))
+        (gives dialect "(sheet (sp '((0.0 0.0 0.0) (3.0 3.0 0.0) (6.0 -3.0 0.0) (12.0 4.0 0.0)) nil) 5.0)" '(("EXTRUDEDSURFACE" 40.5967d0 32.9844d0)))
+        (gives dialect "(sheet (sp '((12.0 4.0 0.0) (6.0 -3.0 0.0) (3.0 3.0 0.0) (0.0 0.0 0.0)) nil) 5.0)" '(("EXTRUDEDSURFACE" 40.6574d0 33.0247d0)))))))
+
+(test which-way-the-height-of-extrude-goes
+  ;; the lowest and the highest z: a curve drawn upside down goes up from the current plane on AutoCAD, a region along its own normal
+  (flet ((gives (dialect ucs region expected)
+           (let ((text (%activex-print dialect
+                         (concatenate 'string *spline-region-prelude* *spline-solid-prelude* ucs
+                                      "(entmake '((0 . \"CIRCLE\") (10 5.0 0.0 0.0) (40 . 2.0) (210 0.0 0.0 -1.0)))"
+                                      (if region "(rg (list (entlast)))" "")
+                                      "(ex (entlast) 3.0) (vla-getboundingbox (vlax-ename->vla-object (entlast)) 'lo 'hi)
+                                       (mapcar '(lambda (p) (fix (+ 0.5 (caddr (vlax-safearray->list p))))) (list lo hi))"))))
+             (is (string-equal expected text) "~A ~A ~A gives ~A" dialect ucs region text))))
+    (gives :autocad-2022 "" nil "(0 3)") (gives :autocad-2022 "" t "(-2 0)") (gives :bricscad-v25 "" nil "(-2 0)")
+    (gives :autocad-2022 "(command \"_.UCS\" \"_X\" 180.0)" nil "(-2 0)")))
+
+(test ruled-solids-changed
+  ;; probes/sunset/probe-spline-ruled-cut.lsp
+  (%spline-ruled-give '(:autocad-2022)
+   '("(slice (taper (sp leaf nil) 3.0) \"_XY\" '(50.0 50.0 1.0)) (solids)" (("3DSOLID" 56.9055d0 141.1977d0) ("3DSOLID" 109.556d0 163.3253d0)))
+   '("(slice (taper (sp leaf nil) 3.0) \"_YZ\" '(5.0 50.0 50.0)) (solids)" (("3DSOLID" 75.4437d0 111.3337d0) ("3DSOLID" 91.0179d0 126.9996d0)))
+   ;; through the place where the outline begins
+   '("(slice (taper (sp smooth nil) 3.0) \"_YZ\" '(5.0 50.0 50.0)) (solids)" (("3DSOLID" 97.3298d0 131.4908d0) ("3DSOLID" 97.3298d0 131.4908d0)))
+   '("(run (list \"_.SLICE\" (taper (dome) 3.0) \"\" \"_3\" '(0.0 50.0 0.5) '(10.0 50.0 2.5) '(0.0 60.0 0.5) \"_B\")) (solids)" (("3DSOLID" 52.4492d0 108.7329d0) ("3DSOLID" 57.013d0 113.9897d0)))
+   '("(slice (loft (sp smooth nil) (disc 5.0)) \"_YZ\" '(3.0 50.0 50.0)) (solids)" (("3DSOLID" 49.3051d0 94.1678d0) ("3DSOLID" 181.8262d0 188.927d0)))
+   '("(less (taper (sp leaf nil) 3.0) (cube '(4.0 -9.0 1.0) '(5.5 3.0 2.0))) (solids)" (("3DSOLID" 160.4502d0 212.0966d0)))
+   '("(run (list \"_.UNION\" (loft (sp leaf nil) (lifted leaf 0.5)) (cube '(3.0 1.0 1.0) '(20.0 2.0 2.0)) \"\")) (solids)" (("3DSOLID" 180.4522d0 237.9316d0)))
+   '("(run (list \"_.INTERSECT\" (taper (dome) 3.0) (cube '(-9.0 -9.0 0.5) '(6.0 3.0 2.0)) \"\")) (solids)" (("3DSOLID" 22.9605d0 55.4474d0)))
+   '("(setq c (run (list \"_.CYLINDER\" '(6.0 1.5 1.5) 0.5 \"_A\" '(6.0 -20.0 1.5)))) (less (taper (sp smooth nil) 3.0) c) (solids)" (("3DSOLID" 193.5741d0 222.2549d0)))))

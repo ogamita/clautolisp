@@ -373,7 +373,7 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
   "The surface of FACE that is BY farther out."
   (let ((new (copy-solid-face face)))
     (ecase (sface-kind face)
-      ((:swept :turned) (setf (sface-profile new) (or (%profile-farther face by) (%no-edge :size))))
+      ((:swept :turned :ruled) (setf (sface-profile new) (or (%profile-farther face by) (%no-edge :size))))
       (:plane (setf (sface-centre new) (%v+ (sface-centre face) (%v* by (sface-axis face)))))
       (:cone (unless (%circular-p face) (%no-edge :ellipse))
        (let* ((radius (%vlen (sface-major face))) (wide (+ radius (/ by (sface-cosine face))))
@@ -396,7 +396,8 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
           (%vunit (%move-vector motion (sface-axis face)))
           (sface-major new) (%move-vector motion (sface-major face)))
     (when (sface-profile face)
-      (setf (sface-profile new) (%scurve-mapped (sface-profile face) (lambda (point) (%move-point motion point)) (lambda (way) (%move-vector motion way)))))
+      (flet ((moved (curve) (and curve (%scurve-mapped curve (lambda (point) (%move-point motion point)) (lambda (way) (%move-vector motion way))))))
+        (setf (sface-profile new) (moved (sface-profile face)) (sface-over new) (moved (sface-over face)) (sface-seen new) nil)))
     new))
 
 (defun %tapered-surface (face base way angle)
@@ -416,7 +417,7 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
              (sface-axis new) way
              (sface-cosine new) (* sign (cos angle)) (sface-sine new) (- (sin angle)))
        new))
-    ((:round :swept :turned) (%no-edge :taper))))
+    ((:round :swept :turned :ruled) (%no-edge :taper))))
 
 (defun %curve-as (edge curve)
   "CURVE, whole, the way round that EDGE goes."

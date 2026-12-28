@@ -346,7 +346,7 @@ with edges that are splines too."
         ;; from node to node, several at a time where they are near to each other
         (let* ((places (scurve-places (redge-curve edge))) (total (%scurve-total (redge-curve edge))) (from 0.0d0))
           (loop for at across places for last from (1- (length places)) downto 0
-                do (when (or (zerop last) (< (/ total 48) (- at from))) (when (< from at) (panel (/ from total) (/ (- at from) total))) (setf from at))))
+                do (when (or (zerop last) (< (/ total 200) (- at from))) (when (< from at) (panel (/ from total) (/ (- at from) total))) (setf from at))))
         (let ((panels (if (redge-centre edge) (max 1 (ceiling (redge-sweep edge) (/ +turn+ 16))) 1)))
           (dotimes (panel panels) (panel (/ panel panels) (/ 1 panels)))))))
 

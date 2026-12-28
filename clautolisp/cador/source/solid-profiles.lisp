@@ -35,6 +35,11 @@
       (:plane '())
       (:swept
        (%rulings-of-face face (%profile-roots face (lambda (point way) (declare (ignore point)) (%dot-product toward (%cross-product way (sface-axis face)))))))
+      (:ruled
+       (%rulings-of-face face (%profile-roots face (lambda (at) (multiple-value-bind (point along-u along-v) (%face-point face at 0.5d0)
+                                                                  (declare (ignore point))
+                                                                  (%dot-product toward (%cross-product along-u along-v))))
+                                              t)))
       (:turned (%clipped-to-face (%turned-outlines face toward) face))
       (:cone
        (let* ((minor (%sface-across face)) (a (/ (%dot-product major toward) (%dot-product major major)))

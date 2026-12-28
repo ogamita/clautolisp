@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.269 / alfe 2.6.269 /
-read-autolisp 2.6.269). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.270 / alfe 2.6.270 /
+read-autolisp 2.6.270). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2003,6 +2003,18 @@ between equal outlines with splines; before, clautolisp left these as they were,
 2022, and those of BricsCAD V25 within its coarser areas. The offset of a spline that would turn more sharply than the distance
 allows is refused. Not yet done with splines: EXTRUDE with a taper, LOFT between different outlines or to a surface, and offsets
 outwards of a corner where a closed spline begins.
+
+*2.6.270*: *Tapers and lofts of splines.* EXTRUDE with a taper angle takes outlines with splines, outlines whose arcs or splines do
+not go on smoothly into the next side, and splines with a corner where they close, inwards and outwards. LOFT makes solids between
+two different outlines with as many edges, such as a closed spline and a circle or a smaller copy of the spline. These solids can be
+sliced and put together with others, and AutoCAD 2022 opens their files, DXF and DWG, without errors. Opened files with such solids
+of AutoCAD and of BricsCAD have their volume, box and picture now, whatever ACIS surface they were written with. The areas and
+volumes are those of AutoCAD, except for a few lofts where one outline has a corner and the other none, which are up to 0.2 per cent
+off. Under AutoCAD dialects a taper moves an open curve to the side that it bends to, and the height of a curve drawn upside down
+goes up from the current plane; BricsCAD dialects go to the left of the curve and along its own normal, and each dialect but lax
+warns of the difference. Repaired: AutoCAD refused solids with splines in DXF files of 2010; the numbers of solids with splines in
+2018 files of AutoCAD were wrong when their edges had a tolerance; and SLICE and the solid commands could take two faces with
+splines for apart when they met.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

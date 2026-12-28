@@ -366,7 +366,7 @@ file has them as they are (2026-12-26)."
   ;; Measured: DXFOUT of AutoCAD 2022 as 2010, 2007, 2004 and 2000.
   (let ((lines (acis-lines-of-bytes (acis-bytes (apply #'acis-with-transform *a-disc* *turned-and-moved*)))))
     (flet ((record (name lines) (find-if (lambda (line) (eql 0 (search name line))) lines)))
-      (loop for (format header vertex edge) in '(("AC1024" "21500 13 2 4" "vertex $-1 -1 $-1 $8 2 $11 #" " @7 unknown #")
+      (loop for (format header vertex edge) in '(("AC1024" "21500 13 2 24" "vertex $-1 -1 $-1 $8 2 $11 #" " @7 unknown #")
                                                  ("AC1021" "21200 13 2 26" "vertex $-1 -1 $-1 $8 2 $11 #" " @7 unknown #")
                                                  ("AC1018" "20800 13 2 0" "vertex $-1 -1 $-1 $8 $11 #" " @7 unknown #")
                                                  ("AC1015" "400 12 1 0" "vertex $-1 $7 $10 #" "edge $-1 $8 $8 $6 $9 forward #"))
@@ -433,6 +433,42 @@ Checked against the same solids saved by AutoCAD 2022 as 2018 and as 2000."
            (first (last (clautolisp.drawing:acis-typed-records (list (format nil "~D 1 2 4 " version) "" "" line))))))
     (is (equal '((:integer . 0) (:ref . 4)) (last (coedge 21500 "coedge $-1 -1 $-1 $0 $0 $-1 $1 forward $2 $3 #") 2)))
     (is (equal '((:integer . 5) (:ref . 4)) (last (coedge 21800 "coedge $-1 -1 $-1 $0 $0 $-1 $1 forward $2 5 $3 #") 2)))))
+
+;; Measured: the solids of LOFT of AutoCAD 2022 with splines have edges of this kind, in text and in bytes.
+(test edges-with-a-tolerance-are-read-as-plain-ones
+  (flet ((told (line)
+           (loop for (name more) in '(("coedge" "0 6.2831853071795862 $-1 0 -1 $-1 0 F") ("edge" "0.00034 0") ("vertex" "0.00034"))
+                 when (eql 0 (search (format nil "~A " name) line))
+                   return (format nil "t~A-~A~A~A #" name name (subseq line (length name) (position #\# line :from-end t)) more)
+                 finally (return line)))
+         (records (lines) (clautolisp.drawing:acis-typed-records lines)))
+    (let* ((plain (acis-lines-of-bytes (acis-bytes *a-disc*))) (with (mapcar #'told plain)))
+      (is (= 3 (count-if (lambda (line) (eql 0 (search "t" line :end2 1))) (remove "tr" with :test (lambda (a b) (eql 0 (search a b)))))))
+      (is (equalp (records plain) (records with)))
+      ;; in bytes the name has two parts
+      (let ((bytes (acis-bytes *a-disc*)))
+        (loop for name in '("coedge" "edge" "vertex")
+              for word = (concatenate 'vector (list 13 (length name)) (map 'vector #'char-code name)) for at = (search word bytes)
+              do (setf bytes (concatenate '(vector (unsigned-byte 8)) (subseq bytes 0 at) (list 14 (1+ (length name)) (char-code #\t))
+                                          (map 'vector #'char-code name) (subseq bytes at))))
+        (is (equalp (records plain) (records (acis-lines-of-bytes bytes))))))))
+
+;; Measured: a taper or a loft of splines is an exactsur in the older files of AutoCAD 2022, a sweep_sur or a loft_spl_sur in those of 2018,
+;; and a sweepsur or a skinsur in all those of BricsCAD V25. What they were made of comes first, and then the whole surface.
+(test a-surface-with-its-points-after-what-it-was-made-of
+  (flet ((sheet (text)
+           (let ((tokens (uiop:split-string text :separator " "))) (clautolisp.drawing::%sheet-of-tokens (lambda () (pop tokens)))))
+         (net (middle)
+           (format nil "nubs 1 2 open open none none 2 2 0 1 4 1 0 2 1 2 0 0 0 4 0 0 ~A 0 1 3 4 1 3 0 0 0 0 0 }" middle)))
+    (let* ((net (net "0 0.5 1.5 4 0.5 1.5")) (plain (sheet (format nil "{ exactsur full ~A" net))))
+      (is (eq :ruled (first plain)))
+      (is (equal '((0.0d0 1.0d0 3.0d0) (4.0d0 1.0d0 3.0d0)) (fifth plain)))
+      (dolist (before '("{ exact_spl_sur 20900 full" "{ sweepsur normal intcurve forward { exactcur nubs 1 open 2 0 1 4 1 0 0 0 4 0 0 0 } I I 0 0 1"
+                        "{ skinsur FALSE ISO SKIN 2 { exactcur nubs 1 open 2 0 1 4 1 0 0 0 4 0 0 0 } 0 full" "{ loft_spl_sur 21500 2 0 full"))
+        (is (equal plain (sheet (format nil "~A ~A" before net))) "~A" before)))
+    ;; one that is not made of lines, and one without its points
+    (is (null (sheet (format nil "{ exactsur full ~A" (net "0 0.5 2 4 0.5 2")))))
+    (is (null (sheet "{ skinsur FALSE ISO SKIN 2 { exactcur nubs 1 open 2 0 1 4 1 0 0 0 4 0 0 0 } 0 none }")))))
 
 (test no-ucs-is-written-as-an-empty-name
   ;; GETVAR of UCSBASE is "." on BricsCAD; AutoCAD 2022 refused each DWG file with that name in it.
