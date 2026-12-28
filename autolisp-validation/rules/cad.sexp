@@ -10700,14 +10700,14 @@
     (:id "ALV-CMD-295-NEG" :kind :negative :status :scenario :fixture "Open required palette explicitly and verify visibility" :expect :no-finding)
     (:id "ALV-CMD-295-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-296" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-296" :revision 2 :category :cmd :volume :cad
    :title "Hidden command panel treated as disabled command input"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Hidden command panel treated as disabled command input" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: COMMANDLINEHIDE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: COMMANDLINEHIDE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-296-POS" :kind :positive :status :scenario :fixture "Verified dynamic input still permits commands despite hidden panel" :expect :finding)
     (:id "ALV-CMD-296-NEG" :kind :negative :status :scenario :fixture "Use actual command admission mechanism where policy requires restriction" :expect :no-finding)

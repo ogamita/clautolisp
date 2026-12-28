@@ -1462,6 +1462,10 @@ ALV-CMD-294 checks native CLEANSCREENOFF under --advanced. Specify :hidden-befor
 
 ALV-CMD-295 checks AutoCAD HIDEPALETTES then SHOWPALETTES under --advanced. Specify :closed-palettes for palettes already closed before hiding and :required-palettes for those expected open immediately after restoration. Use :palettes-hidden "yes" when the initial state already follows HIDEPALETTES.
 
+** Check dynamic command entry when hiding the command line
+
+ALV-CMD-296 checks native COMMANDLINEHIDE under --advanced. Specify :dynamic-entry "available" when command entry near the cursor is verified or "unavailable" otherwise. Set :entry-policy "block" when relying on hiding the panel to prohibit command input, or "display" for layout changes. Changing DYNMODE invalidates prior entry evidence.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

@@ -459,5 +459,10 @@
          (funcall issue "ALV-CMD-295" (first args)
                   (format nil "SHOWPALETTES restores only previously displayed palettes. Open ~{~A~^, ~} explicitly" closed)
                   :warning))))
+    ((and (equal name "COMMANDLINEHIDE") (equal "available" (getf facts :dynamic-entry))
+          (equal "block" (getf facts :entry-policy)))
+     (funcall issue "ALV-CMD-296" (first args)
+              "Hiding the command line leaves dynamic input available. Enforce command restrictions independently"
+              :warning))
     ;; End of view checks.
     ))
