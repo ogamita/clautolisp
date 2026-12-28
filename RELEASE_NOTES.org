@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check protected section block and DWG destinations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check section block source expansion against authorized geometry. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check jog insertion against the current section polyline. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

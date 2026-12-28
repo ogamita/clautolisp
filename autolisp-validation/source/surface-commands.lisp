@@ -119,6 +119,13 @@
                                                '(("VIEW" "_V" "_VIEW") ("PROJECT TO VIEW" "_PROJECTTOVIEW")))
                              arg)))))))
 
+(defun protected-section-output-p (mode destination facts)
+  (cond ((equal mode "replace")
+         (member destination (getf facts :protected-blocks) :test #'string-equal))
+        ((equal mode "export")
+         (let ((parts (export-components destination)))
+           (and parts (member parts (getf facts :protected-files) :key #'export-components :test #'equalp))))))
+
 (defun check-surface-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :autocad)
              (member name '("PLANESURF" "THICKEN") :test #'equal))
@@ -210,6 +217,12 @@
                   "The jog point is outside the current section line. Pick a point on one of its segments"
                   :warning))))
     ((and (eq target :bricscad-v25) (equal name "SECTIONPLANETOBLOCK"))
+     (let* ((row (mesh-row (second args) facts :section-outputs))
+            (destination (third row)))
+       (when (protected-section-output-p (second row) destination facts)
+         (funcall issue "ALV-CMD-463" (second args)
+                  (format nil "Section output would overwrite protected ~A. Choose an authorized destination" destination)
+                  :warning)))
      (let ((scope (getf facts :section-source-scope :unknown))
            (items (rest (mesh-row (second args) facts :section-candidates))))
        (when (and (equal "all" (getf facts :section-source-mode)) (not (eq scope :unknown)))

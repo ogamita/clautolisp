@@ -2053,6 +2053,10 @@ ALV-CMD-461 checks AutoCAD SECTIONPLANEJOG under --advanced. Supply :section-lin
 
 ALV-CMD-462 checks BricsCAD V25 SECTIONPLANETOBLOCK under --advanced. Specify :section-source-mode "all" or "selected" for the confirmed dialog choice. Provide :section-candidates rows (plane-binding entity-ID ...) for geometry included by Include all entities. List permitted IDs in :section-source-scope. An empty scope authorizes none. Omit unknown or cancelled dialog choices.
 
+** Check protected section block and DWG destinations
+
+ALV-CMD-463 checks BricsCAD V25 SECTIONPLANETOBLOCK under --advanced. Supply :section-outputs rows (plane-binding mode destination) for confirmed dialog choices "replace", "export" or "insert". List existing blocks and DWGs without replacement authorization in :protected-blocks and :protected-files. Use resolved Windows paths. ALV normalizes drive and UNC paths without filesystem access.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

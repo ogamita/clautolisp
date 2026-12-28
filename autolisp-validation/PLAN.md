@@ -601,3 +601,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-460 Track static section regions into live section operations.
 - [x] ALV-CMD-461 Check jog insertion against the current section polyline.
 - [x] ALV-CMD-462 Check section block source expansion against authorized geometry.
+- [x] ALV-CMD-463 Check protected section block and DWG destinations.
