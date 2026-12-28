@@ -1378,6 +1378,10 @@ ALV-CMD-273 checks AutoCAD CUIEXPORT and CUIIMPORT under --advanced. Specify :cu
 
 ALV-CMD-274 checks CUSTOMIZE for autocad targets under portability with :command-facts (:customize-scope "menu"). AutoCAD CUSTOMIZE manages tool palettes and groups. Use CUI to customize menus.
 
+** Check remaining providers of required tools on customization unload
+
+ALV-CMD-275 checks native CUIUNLOAD under --advanced. Specify :cui-unload "removed" or "cancelled", :cui-groups (("Office" ("Stamp"))) as the complete active provider inventory before unloading and :required-tools as tool IDs. For dialog selection name :cui-selected-group. An equivalent remaining provider satisfies the dependency.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

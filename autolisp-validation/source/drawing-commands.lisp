@@ -362,7 +362,7 @@
                      "EXPLODE skips objects on locked or frozen layers. Verify the resulting primitives" :warning)))))
     (when (and (native-cad-p target) (equal name "ATTSYNC"))
       (check-attribute-sync args facts issue))
-    (when (native-cad-p target) (check-file-command analysis target name args facts issue))
+    (when (native-cad-p target) (check-file-command analysis target name args values facts issue))
     (check-break-projection name target (rest args) facts issue)
     (when (and (native-cad-p target) (equal name "PASTEORIG")
                (member (getf facts :clipboard) '("current" "text" "empty") :test #'equal))
