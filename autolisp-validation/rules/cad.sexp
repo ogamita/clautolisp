@@ -8152,14 +8152,14 @@
     (:id "ALV-CMD-198-NEG" :kind :negative :status :scenario :fixture "Set authorized output directory and verify derived files stay within allowed scope" :expect :no-finding)
     (:id "ALV-CMD-198-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-199" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-199" :revision 2 :category :cmd :volume :cad
    :title "Associative bead assumed independent of defining profile edits"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Associative bead assumed independent of defining profile edits" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMBEAD")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMBEAD" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-199-POS" :kind :positive :status :scenario :fixture "Verified bead created associatively and defining profile changed; caller assumes original bead geometry stable" :expect :finding)
     (:id "ALV-CMD-199-NEG" :kind :negative :status :scenario :fixture "Preserve defining profile or account for associative changes" :expect :no-finding)

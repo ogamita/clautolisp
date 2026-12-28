@@ -1048,6 +1048,10 @@ ALV-CMD-197 checks BricsCAD V25 SMASSEMBLYEXPORT under --advanced. Identify requ
 
 ALV-CMD-198 checks BricsCAD V25 SMASSEMBLYEXPORT under --advanced. Set :assembly-write-root "C:/exports" for the allowed DXF and HTML output tree. Compare the last Output folder by Windows path components, ignoring case and resolving dot segments on absolute drive or UNC paths. This lexical check assumes no filesystem aliases. Relative or dynamic destinations remain unresolved.
 
+** Track associative bead changes after profile edits
+
+ALV-CMD-199 checks BricsCAD V25 SMBEAD under --advanced. Identify defining profiles of successfully created associative beads via :bead-profiles ("outline"). Set :bead-use "original" when consumers require the initial geometry and :profile-edit-result "success" for a verified edit. A subsequent nonzero MOVE or nonidentity SCALE of the profile updates the bead.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

@@ -511,6 +511,8 @@ ALV-CMD-196 checks BricsCAD V25 BMEXPLODESTEPEDIT under --advanced. Confirm :ste
 ALV-CMD-197 checks BricsCAD V25 SMASSEMBLYEXPORT under --advanced. Identify required parts in :required-dxf-parts ("plate") and supply verified HTML report rows via :assembly-report (("plate" "unprocessed")). Status values are "poor", "unprocessed" or "exported". Set :export-proof "report" when report existence alone is accepted or "checked" when per-part outputs are validated.
 .PP
 ALV-CMD-198 checks BricsCAD V25 SMASSEMBLYEXPORT under --advanced. Set :assembly-write-root "C:/exports" for the allowed DXF and HTML output tree. Compare the last Output folder by Windows path components, ignoring case and resolving dot segments on absolute drive or UNC paths. This lexical check assumes no filesystem aliases. Relative or dynamic destinations remain unresolved.
+.PP
+ALV-CMD-199 checks BricsCAD V25 SMBEAD under --advanced. Identify defining profiles of successfully created associative beads via :bead-profiles ("outline"). Set :bead-use "original" when consumers require the initial geometry and :profile-edit-result "success" for a verified edit. A subsequent nonzero MOVE or nonidentity SCALE of the profile updates the bead.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -49,5 +49,24 @@
                                    part status)
                            :warning)
                   (return))))
+    ((and (equal name "SMBEAD") (equal "original" (getf facts :bead-use))
+          (equal "success" (getf facts :profile-edit-result)))
+     (let ((profiles (loop for item in (rest args)
+                           when (selected-entity-p item facts :bead-profiles) collect (name-of item))))
+       (when profiles
+         (setf (effect-state-facts state) (list :bead-profiles profiles :bead-created t)))))
+    ((and (getf facts :bead-created) (member name '("MOVE" "SCALE") :test #'equal))
+     (let* ((picks (bim-selection (rest args)))
+            (start (+ 2 (length picks)))
+            (inputs (nthcdr start args))
+            (item (find-if (lambda (x) (selected-entity-p x facts :bead-profiles)) picks)))
+       (when (and item
+                  (if (equal name "MOVE") (nonzero-move-p inputs)
+                      (and (= 2 (length inputs)) (protocol-point-p (first inputs))
+                           (let ((factor (dm-length (nth (1+ start) values))))
+                             (and factor (/= 1 factor))))))
+         (funcall issue "ALV-CMD-199" item
+                  "Editing this profile updates its associative bead. Preserve the profile or use the updated bead geometry"
+                  :warning))))
     ;; End of sheet metal checks.
     ))

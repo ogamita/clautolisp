@@ -227,6 +227,8 @@
                     :step-changes ("modified" "unchanged")
                     :step-use ("persisted" "transient")
                     :export-proof ("report" "checked")
+                    :bead-use ("original" "updated")
+                    :profile-edit-result ("success" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

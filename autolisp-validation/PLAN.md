@@ -337,3 +337,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-196 Track unsaved exploded view steps through editor close.
 - [x] ALV-CMD-197 Check per-part status of sheet metal exports.
 - [x] ALV-CMD-198 Check assembly export folders against the permitted write root.
+- [x] ALV-CMD-199 Track associative bead changes after profile edits.
