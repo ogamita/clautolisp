@@ -11,6 +11,15 @@
     (if text (not (member text '("" "~" "?") :test #'equal))
         (and (name-of arg) (edge-input-p arg)))))
 
+(defun check-pst-context (token facts issue)
+  (cond ((member (getf facts :space) '("model" "paper") :test #'equal)
+         (funcall issue "ALV-CMD-501" token
+                  "Run PSTSCALE in model space inside the layout viewport used for plotting" :warning))
+        ((some (lambda (kind) (not (member kind '("TEXT" "MTEXT") :test #'string-equal)))
+               (getf facts :pst-selection-types))
+         (funcall issue "ALV-CMD-501" token
+                  "PSTSCALE supports TEXT and MTEXT. Filter unsupported entities from the selection" :warning))))
+
 (defun check-plot-command (analysis target name args values facts issue)
   (cond
     ((and (equal name "CONVERTCTB")
@@ -81,5 +90,7 @@
               (funcall issue "ALV-CMD-500" (first args)
                        "QPRINT uses a different default printer. Verify the approved device before sending the drawing"
                        :warning)))))
+    ((equal name "PSTSCALE")
+     (check-pst-context (first args) facts issue))
     ;; End of plot checks.
     ))

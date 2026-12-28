@@ -290,6 +290,11 @@
                    (gap "Unmodeled effect control path"))
                   (t
                    (let* ((values (loop for a in args collect (evaluate a s))) (v (first values)))
+                     (when (and (equal op "C:PSTSCALE") (null args)
+                                (member (command-target analysis) '(:autocad-2022 :bricscad-v25 :bricscad-v27))
+                                (unshadowed-name-p analysis owner op)
+                                (not (find op (analysis-definitions analysis) :key #'definition-name :test #'equal)))
+                       (check-pst-context (first (form-items x)) (effect-state-facts s) #'issue))
                      (when (member op '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal)
                        (check-drawing-command analysis s op args values #'issue))
                      (when (and (advanced-option analysis :assurance)

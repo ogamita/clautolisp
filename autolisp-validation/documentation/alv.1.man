@@ -1115,6 +1115,8 @@ ALV-CMD-498 checks AutoCAD -PAGESETUP under --advanced. Set :plot-interface "pro
 ALV-CMD-499 checks AutoCAD -PLOTSTAMP under --profile security or assurance. Set :stamp-logging "enabled" or "disabled" for the effective log branch including PSS defaults. Compare :stamp-log-path with :stamp-log-roots using absolute Windows paths, and :stamp-fields with :allowed-stamp-fields using field names. Missing authorization is inconclusive. Explicit Off suppresses the check.
 .PP
 ALV-CMD-500 checks BricsCAD V25 QPRINT under --advanced. Specify :printer-status "absent" or "configured". With a configured printer, compare :default-printer and :required-printer names case-insensitively. A missing printer triggers a warning without requiring a destination name. Unknown state or an incomplete device comparison is inconclusive.
+.PP
+ALV-CMD-501 checks AutoCAD and BricsCAD PSTSCALE under --advanced. Specify :space "viewport" for model space within a layout and :pst-selection-types as the verified DXF types of the effective selection. Only TEXT and MTEXT qualify. The sunset function sweeps also identify C:PSTSCALE on AutoCAD 2022 and BricsCAD V25 and V27. Exclude local redefinitions.
 .SH EXIT STATUS
 .TP
 .B 0

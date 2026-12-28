@@ -14743,14 +14743,14 @@
     (:id "ALV-CMD-500-NEG" :kind :negative :status :scenario :fixture "Configure and verify default print configuration before invoking quick print" :expect :no-finding)
     (:id "ALV-CMD-500-UNKNOWN" :kind :unknown :status :scenario :fixture "Default printer or required target unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-501" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-501" :revision 2 :category :cmd :volume :cad
    :title "Paper-space text scaling applied outside required model-space layout viewport"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :geometry-contracts :selection-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Paper-space text scaling applied outside required model-space layout viewport" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: PSTSCALE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PSTSCALE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-501-POS" :kind :positive :status :scenario :fixture "Verified operation requires model-space layout viewport and supported text entities but current context or selection violates it" :expect :finding)
     (:id "ALV-CMD-501-NEG" :kind :negative :status :scenario :fixture "Select supported text in correct layout viewport and establish Set/Update branch" :expect :no-finding)
