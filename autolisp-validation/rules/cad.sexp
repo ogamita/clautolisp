@@ -8126,14 +8126,14 @@
     (:id "ALV-CMD-196-NEG" :kind :negative :status :scenario :fixture "Save authorized changes using verified BCLOSE branch" :expect :no-finding)
     (:id "ALV-CMD-196-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-197" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-197" :revision 2 :category :cmd :volume :cad
    :title "Sheet-metal assembly export report assumed proof every part was exported"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :file-contracts :project-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Sheet-metal assembly export report assumed proof every part was exported" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMASSEMBLYEXPORT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMASSEMBLYEXPORT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-197-POS" :kind :positive :status :scenario :fixture "Known report contains poor sheet-metal or unprocessed solid; caller treats report existence as complete DXF delivery" :expect :finding)
     (:id "ALV-CMD-197-NEG" :kind :negative :status :scenario :fixture "Validate report status and expected per-part output before declaring delivery complete" :expect :no-finding)

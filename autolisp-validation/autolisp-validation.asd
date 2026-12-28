@@ -32,6 +32,7 @@
                (:file "source/bim-commands")
                (:file "source/constraint-commands")
                (:file "source/mechanical-commands")
+               (:file "source/sheet-metal-commands")
                (:file "source/block-commands")
                (:file "source/reporting")
                (:file "source/review")

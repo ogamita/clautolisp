@@ -989,6 +989,10 @@ ALV-CMD-195 checks BricsCAD V25 BMEXPLODECONFIG under --advanced. Supply :part-d
 
 ALV-CMD-196 checks BricsCAD V25 BMEXPLODESTEPEDIT under --advanced. Confirm :step-changes "modified" and :step-use "persisted" when the new steps are required on disk at exit. A successful BCLOSE Save persists edits. Discard, cancellation or ending the path without closing leaves the requirement unmet. An unknown close outcome is inconclusive.
 
+** Check per-part status of sheet metal exports
+
+ALV-CMD-197 checks BricsCAD V25 SMASSEMBLYEXPORT under --advanced. Identify required parts in :required-dxf-parts ("plate") and supply verified HTML report rows via :assembly-report (("plate" "unprocessed")). Status values are "poor", "unprocessed" or "exported". Set :export-proof "report" when report existence alone is accepted or "checked" when per-part outputs are validated.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
