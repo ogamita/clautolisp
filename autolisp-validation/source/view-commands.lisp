@@ -275,5 +275,12 @@
      (funcall issue "ALV-CMD-245" (first args)
               "PREVIEW cannot use the None printer. Select a plot device for the current layout"
               :warning))
+    ((and (eq target :bricscad-v25) (equal name "RESETASSOCVIEWS"))
+     (let ((lost (intersection (getf facts :reset-views) (getf facts :live-views) :test #'equal)))
+       (when lost
+         (funcall issue "ALV-CMD-246" (first args)
+                  (format nil "RESETASSOCVIEWS removes the live link for ~A. Retain the link or regenerate and verify the view"
+                          (first lost))
+                  :warning))))
     ;; End of view checks.
     ))

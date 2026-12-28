@@ -1262,6 +1262,10 @@ ALV-CMD-244 checks BricsCAD V25 POINTCLOUDGEOGRAPHICLOCATION under --advanced. S
 
 ALV-CMD-245 checks Native PREVIEW under --advanced. Specify :plot-device "none" for a verified None printer or "configured" for a selected device. An unobserved device remains unresolved, including after a change to the plot configuration.
 
+** Check live view requirements before resetting associations
+
+ALV-CMD-246 checks BricsCAD V25 RESETASSOCVIEWS under --advanced. Identify links actually removed via :reset-views ("front") and views requiring continued automatic updates via :live-views ("front"). Exclude verified regenerated views from the lost links. ENABLEASSOCVIEWS only prepares subsequent operations.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

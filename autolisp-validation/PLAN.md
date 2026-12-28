@@ -384,3 +384,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-243 Check named view placement in its source drawing.
 - [x] ALV-CMD-244 Check point cloud formats before geographic positioning.
 - [x] ALV-CMD-245 Check plot device availability before preview.
+- [x] ALV-CMD-246 Check live view requirements before resetting associations.
