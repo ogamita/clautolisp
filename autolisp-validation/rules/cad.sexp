@@ -5396,14 +5396,14 @@
     (:id "ALV-CMD-043-NEG" :kind :negative :status :scenario :fixture "Explicit intent to synchronize or preserve independent positions without reset" :expect :no-finding)
     (:id "ALV-CMD-043-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-044" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-044" :revision 2 :category :cmd :volume :cad
    :title "Annotation style conversion discards required alternate scale representations"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Annotation style conversion discards required alternate scale representations" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ANNOUPDATE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ANNOUPDATE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-044-POS" :kind :positive :status :scenario :fixture "Verified ANNOUPDATE converts annotative entity to non-annotative style; required alternate representations exist" :expect :finding)
     (:id "ALV-CMD-044-NEG" :kind :negative :status :scenario :fixture "Preserve annotative style or explicitly authorize representation removal" :expect :no-finding)

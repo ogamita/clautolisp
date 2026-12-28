@@ -201,6 +201,8 @@ ALV-CMD-041 checks HATCHGENERATEBOUNDARY for native targets under --advanced wit
 ALV-CMD-042 checks HATCHTOBACK for native targets under --advanced with :command-facts (:selection-scope "subset" :other-hatches "present"). HATCHTOBACK moves all hatches. Use DRAWORDER for the authorized subset.
 .PP
 ALV-CMD-043 checks ANNORESET for native targets under --advanced with :command-facts (:scale-positions "independent" :offset-intent "preserve"). ANNORESET aligns alternate representations with the current scale and discards individual offsets.
+.PP
+ALV-CMD-044 checks ANNOUPDATE for native targets under --advanced with :command-facts (:annotation-style "non-annotative" :alternate-scales "present" :scale-intent "preserve"). ANNOUPDATE removes alternate representations when the new style is non-annotative. Keep an annotative style to preserve them.
 .SH EXIT STATUS
 .TP
 .B 0

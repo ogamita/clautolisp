@@ -454,6 +454,10 @@ ALV-CMD-042 checks HATCHTOBACK for native targets under --advanced with :command
 
 ALV-CMD-043 checks ANNORESET for native targets under --advanced with :command-facts (:scale-positions "independent" :offset-intent "preserve"). ANNORESET aligns alternate representations with the current scale and discards individual offsets.
 
+** Check annotation scale removal
+
+ALV-CMD-044 checks ANNOUPDATE for native targets under --advanced with :command-facts (:annotation-style "non-annotative" :alternate-scales "present" :scale-intent "preserve"). ANNOUPDATE removes alternate representations when the new style is non-annotative. Keep an annotative style to preserve them.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

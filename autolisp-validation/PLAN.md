@@ -182,3 +182,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-041 Check hatch boundary update requirements.
 - [x] ALV-CMD-042 Check drawing-wide hatch ordering.
 - [x] ALV-CMD-043 Check preservation of scale offsets.
+- [x] ALV-CMD-044 Check annotation scale removal.

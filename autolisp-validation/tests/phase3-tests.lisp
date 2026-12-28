@@ -686,4 +686,6 @@
                              '(:selection-scope "subset" :other-hatches "present") "autocad-2022" :advanced)
   (check-command-requirement "ALV-CMD-043" "(command \"_.ANNORESET\" e \"\")"
                              '(:scale-positions "independent" :offset-intent "preserve") "autocad-2022" :advanced)
+  (check-command-requirement "ALV-CMD-044" "(command \"_.ANNOUPDATE\" e \"\")"
+                             '(:annotation-style "non-annotative" :alternate-scales "present" :scale-intent "preserve") "autocad-2022" :advanced)
   :done)

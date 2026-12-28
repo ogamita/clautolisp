@@ -43,6 +43,11 @@
      ((:scale-positions "independent" "aligned")
       (:offset-intent "preserve" "synchronize"))
      "ANNORESET aligns alternate representations with the current scale and discards individual offsets" :warning)
+    ("ALV-CMD-044" :advanced :native ("ANNOUPDATE") :selection
+     ((:annotation-style "non-annotative" "annotative")
+      (:alternate-scales "present" "absent")
+      (:scale-intent "preserve" "discard"))
+     "ANNOUPDATE removes alternate representations when the new style is non-annotative. Keep an annotative style to preserve them" :warning)
     ;; End of command requirements.
     ))
 
