@@ -441,6 +441,11 @@
                    :warning)))))
   (when (and (equal name "BREP") (target-matches-p target :autocad))
     (dolist (pick (named-selection (rest args)))
+      (let ((expression (brep-dependency pick facts :surface-expression-updates)))
+        (when expression
+          (funcall issue "ALV-CMD-479" pick
+                   (format nil "BREP removes surface expression ~A. Preserve associativity or rebuild and verify the update" expression)
+                   :warning)))
       (let ((component (brep-dependency pick facts :solid-history-edits)))
         (when component
           (funcall issue "ALV-CMD-478" pick
