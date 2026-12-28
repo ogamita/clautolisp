@@ -128,7 +128,7 @@
                  (setf shape (and (every #'plusp numbers) (string-downcase choice)))))
              (setf args (nthcdr (1+ count) args) values (nthcdr (1+ count) values)))))
 
-(defun polygon-side-count (value)
+(defun command-integer-value (value)
   (cond ((and (consp value) (eq :range (first value)) (integerp (second value))
               (eql (second value) (third value)))
          (second value))
@@ -139,10 +139,10 @@
 
 (defun polygon-center-index (analysis name args values)
   (cond ((equal name "POLYGON")
-         (let ((n (polygon-side-count (second values))))
+         (let ((n (command-integer-value (second values))))
            (when (or (equal "" (second values)) (and n (<= 3 n 1024))) 2)))
         ((reference-choice analysis name (second args) '(("SIDES" "_S" "_SIDES")))
-         (let ((n (polygon-side-count (third values))))
+         (let ((n (command-integer-value (third values))))
            (when (and n (>= n 3)) 3)))
         (t 1)))
 
@@ -286,6 +286,28 @@
             while through
             when (equal base through) return arg))))
 
+(defun map-polyface-indices (analysis args values visit)
+  (let ((count 0) (in-face nil))
+    (loop while (and args (construction-point analysis (first args) (first values)))
+          do (incf count) (pop args) (pop values))
+    (when (and (plusp count) (equal "" (first values)))
+      (pop args) (pop values)
+      (loop while args
+            do (let* ((arg (pop args)) (value (pop values)) (index (command-integer-value value)))
+                 (cond ((equal value "")
+                        (unless in-face (return))
+                        (setf in-face nil))
+                       (index
+                        (unless (zerop index)
+                          (funcall visit arg index count)
+                          (setf in-face t)))
+                       ((or (and (reference-choice analysis "PFACE" arg '(("COLOR" "_C" "_COLOR")))
+                                 (command-integer-value (first values)))
+                            (and (reference-choice analysis "PFACE" arg '(("LAYER" "_L" "_LAYER")))
+                                 (stringp (first values)) (plusp (length (first values)))))
+                        (pop args) (pop values))
+                       (t (return))))))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -359,7 +381,7 @@
                   "Active fillet or chamfer conflicts with four sharp corners. Reset corner shaping before drawing"
                   :warning))))
     ((equal name "POLYGON")
-     (let ((count (polygon-side-count (second values))))
+     (let ((count (command-integer-value (second values))))
        (when (and count (not (<= 3 count 1024)))
          (funcall issue "ALV-CMD-417" (second args)
                   (format nil "POLYGON received ~D sides. Choose a count from 3 through 1024" count)
@@ -374,5 +396,14 @@
          (funcall issue "ALV-CMD-426" point
                   "The through point coincides with the base. Choose a distinct point to define a direction"
                   :warning))))
+    ((equal name "PFACE")
+     (map-polyface-indices
+      analysis (rest args) (rest values)
+      (lambda (arg index count)
+        (when (> (abs index) count)
+          (funcall issue "ALV-CMD-428" arg
+                   (format nil "Reference ~D exceeds the ~D supplied vertices in magnitude. Use an absolute index from 1 through ~D"
+                           index count count)
+                   :warning)))))
     ;; End of geometry checks.
     ))
