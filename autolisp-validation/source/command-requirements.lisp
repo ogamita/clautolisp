@@ -256,6 +256,7 @@
                     :background-use ("visible" "configure")
                     :visual-style ("2dwireframe" "supported")
                     :style-change ("success" "cancelled")
+                    :color-read ("override" "assigned")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

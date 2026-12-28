@@ -184,5 +184,12 @@
          (funcall issue "ALV-CMD-234" (first args)
                   (format nil "Legacy material conversion may change texture mapping. Verify the mapping for ~A" (first missing))
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "GRAPHICOVERRIDE")
+          (equal "override" (getf facts :color-read)) (getf facts :color-overrides))
+     (let ((action (reference-choice analysis name (car (last args))
+                                     '(("APPLY" "_APPLY") ("CLEAR" "_CLEAR") ("CANCEL" "_CANCEL")))))
+       (when (or (null (rest args)) (equal action "APPLY"))
+         (setf (effect-state-facts state)
+               (list :applied-colors (first args) :color-overrides (getf facts :color-overrides))))))
     ;; End of view checks.
     ))

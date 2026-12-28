@@ -1192,6 +1192,10 @@ ALV-CMD-233 checks AutoCAD CONVERTOLDLIGHTS under --advanced. Identify converted
 
 ALV-CMD-234 checks AutoCAD CONVERTOLDMATERIALS under --advanced. Identify the converted legacy materials in :converted-materials ("wood"), those requiring the original texture mapping in :fixed-mappings ("wood") and the complete set of validated mappings in :checked-mappings (). Omit the latter if validation status is unknown.
 
+** Distinguish display color overrides from stored entity colors
+
+ALV-CMD-235 checks BricsCAD V25 GRAPHICOVERRIDE under --advanced. Identify entities affected by an applied color override in :color-overrides ("wall") and set :color-read "override" when expecting that display color in stored properties or "assigned" for an intentional property read. Follow ENTGET records through aliases to ASSOC groups 62 and 420, or read Color through VLA-GET-COLOR and VLAX-GET-PROPERTY.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

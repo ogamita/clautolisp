@@ -102,7 +102,7 @@
   (or (string-literal arg) (option-number-p arg) (protocol-point-p arg)
       (named-p arg "NIL") (named-p arg "T")))
 
-(defparameter *entity-binding-keys* '(:line-entities :arc-entities :distinct-polylines :closed-entities :separate-loops :solid-entities :region-entities :surface-entities :minuends :subtrahends :disjoint-solids :loft-sections :open-profiles :auto-trimmed :edited-edges :xref-entities :overlap-entities :locked-entities :frozen-entities :broken-ole-links :open-meshes :host-only :attribute-inserts :instance-geometry :customized-references :renamed-layout-blocks :external-components :localization-set :opening-inserts :closure-required :healed-openings :constrained-entities :constraint-scope :parametric-inserts :parameter-edits :nonstructural-solids :location-required :matched-entities :property-edit-set :single-solid-use :decomposed-solids :inversion-inputs :inversion-scope :planar-references :eccentric-axes :axis-required :ordinary-viewports :manual-spaces :changed-space-boundaries :fresh-quantity-use :auto-dimensioned :nonassociative-dimensions :dimensioned-entities :hidden-dimensions :constraint-points :protected-sizes :constraint-adjustments :protected-positions :spline-entities :protected-shapes :noncircular-subentities :edge-subentities :rotation-lock-required :nonunit-paths :torus-surfaces :rigid-members :relative-moves :edge-selection-sets :unannotated-welds :required-weld-symbols :visible-welds :bead-profiles :broad-faces :shifted-flanges :nonalignment-sources :minsert-entities :mtext-entities))
+(defparameter *entity-binding-keys* '(:line-entities :arc-entities :distinct-polylines :closed-entities :separate-loops :solid-entities :region-entities :surface-entities :minuends :subtrahends :disjoint-solids :loft-sections :open-profiles :auto-trimmed :edited-edges :xref-entities :overlap-entities :locked-entities :frozen-entities :broken-ole-links :open-meshes :host-only :attribute-inserts :instance-geometry :customized-references :renamed-layout-blocks :external-components :localization-set :opening-inserts :closure-required :healed-openings :constrained-entities :constraint-scope :parametric-inserts :parameter-edits :nonstructural-solids :location-required :matched-entities :property-edit-set :single-solid-use :decomposed-solids :inversion-inputs :inversion-scope :planar-references :eccentric-axes :axis-required :ordinary-viewports :manual-spaces :changed-space-boundaries :fresh-quantity-use :auto-dimensioned :nonassociative-dimensions :dimensioned-entities :hidden-dimensions :constraint-points :protected-sizes :constraint-adjustments :protected-positions :spline-entities :protected-shapes :noncircular-subentities :edge-subentities :rotation-lock-required :nonunit-paths :torus-surfaces :rigid-members :relative-moves :edge-selection-sets :unannotated-welds :required-weld-symbols :visible-welds :bead-profiles :broad-faces :shifted-flanges :nonalignment-sources :color-overrides :minsert-entities :mtext-entities))
 
 (defun record-drawing-variable (state name arg)
   ;; The last pair of distance writes must still be relevant at selection.
@@ -402,6 +402,25 @@
                         (issue "ALV-CMD-089" (first args)
                                "SAVE-CLOSEALL closed this document. Reopen it and acquire a fresh handle" :warning)
                         :unknown)
+                       ((and (getf (effect-state-facts s) :applied-colors)
+                             (or (and (equal op "VLA-GET-COLOR") (= (length args) 1))
+                                 (and (equal op "VLAX-GET-PROPERTY") (= (length args) 2)
+                                      (equalp (second values) "Color")))
+                             (unshadowed-name-p analysis owner op)
+                             (selected-entity-p (first args) (effect-state-facts s) :color-overrides))
+                        (issue "ALV-CMD-235" (first args)
+                               "The Color property returns assigned color. GRAPHICOVERRIDE changes only the display"
+                               :warning)
+                        :unknown)
+                       ((and (equal op "ASSOC") (unshadowed-name-p analysis owner op)
+                             (= (length args) 2) (consp (second values))
+                             (eq :override-dxf (first (second values))))
+                        (when (and (eq (second (second values)) (getf (effect-state-facts s) :applied-colors))
+                                   (member v '((:range 62 62) (:range 420 420)) :test #'equal))
+                          (issue "ALV-CMD-235" (first args)
+                                 "ENTGET reads assigned color. GRAPHICOVERRIDE changes only the display"
+                                 :warning))
+                        :unknown)
                        ((equal op "ENTGET")
                         (when (and (consp v) (eq (first v) :cached-subentity)
                                    (<= 1 (length args) 2)
@@ -427,7 +446,11 @@
                                    (<= 1 (length args) 2))
                           (issue "ALV-CMD-050" (first args)
                                  "OFFSET erased this source. Select Erase No before reusing it with ENTGET" :warning))
-                        :unknown)
+                        (let ((facts (effect-state-facts s)))
+                          (if (and (getf facts :applied-colors) (<= 1 (length args) 2)
+                                   (selected-entity-p (first args) facts :color-overrides))
+                              (list :override-dxf (getf facts :applied-colors))
+                              :unknown)))
                        ;; A built-in LIST creates a value without changing the drawing.
                        ((and (equal op "LIST") (unshadowed-name-p analysis owner op)) :unknown)
                        ((equal op "GETVAR")
