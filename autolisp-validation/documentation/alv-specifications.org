@@ -1168,6 +1168,10 @@ ALV-CMD-227 checks BricsCAD V25 ACTIVATESECTIONVIEW under --advanced. Specify :s
 
 ALV-CMD-228 checks BricsCAD V25 ACTIVATESECTIONVIEW under --advanced. Set :section-activation "success" and :section-frame "changed" for a verified UCS change. Set :coordinate-use "prior" for unchanged coordinates in the former UCS or "current" for transformed input. Check literal placement in POINT, LINE, PLINE, CIRCLE, ARC and RECTANG after activation.
 
+** Track perspective loss after activating section views
+
+ALV-CMD-229 checks BricsCAD V25 ACTIVATESECTIONVIEW under --advanced. With :section-activation "success" and prior :perspective 1, check a subsequent MATCHPERSPECTIVE that relies on the old setting. A literal SETVAR restoring PERSPECTIVE 1 satisfies the prerequisite. Uncertain writes invalidate the known value.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
