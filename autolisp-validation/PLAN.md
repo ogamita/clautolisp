@@ -475,3 +475,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-334 Compare entire grading length with the authorized station interval.
 - [x] ALV-CMD-335 Check grading balance against protected input elevations.
 - [x] ALV-CMD-336 Check net grading volume against required residual limits.
+- [x] ALV-CMD-337 Compare merged grading transitions with required profile samples.

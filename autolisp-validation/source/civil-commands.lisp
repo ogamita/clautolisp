@@ -397,5 +397,15 @@
          (funcall issue "ALV-CMD-335" (first args)
                   (format nil "Balancing changes the protected elevation of ~A. Balance an authorized copy instead" changed)
                   :warning))))
+    ((and (equal name "GRADINGEDIT") (edge-input-p (second args))
+          (reference-choice analysis name (third args) '(("MERGE" "_MERGE" "_M")))
+          (edge-input-p (fourth args)))
+     (loop for (station required actual) in (getf facts :transition-samples)
+           unless (= required actual)
+             do (funcall issue "ALV-CMD-337" (third args)
+                         (format nil "Merged transition at ~A has height ~D instead of ~D. Verify the profile or keep separate gradings"
+                                 station actual required)
+                         :warning)
+                (return)))
     ;; End of Civil checks.
     ))
