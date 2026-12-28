@@ -311,3 +311,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-170 Check dimensional effects of automatic constraints on BricsCAD.
 - [x] ALV-CMD-171 Check dimension conversion for filtered nonassociative inputs.
 - [x] ALV-CMD-172 Check remaining mobility after dimensional constraints.
+- [x] ALV-CMD-173 Track hidden dimensional constraints through downstream edits.

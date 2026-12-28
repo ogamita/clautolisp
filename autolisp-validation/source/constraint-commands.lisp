@@ -10,6 +10,24 @@
               (t (and (edge-input-p (first inputs)) (edge-input-p (second inputs))))))
       (edge-input-p (first inputs))))
 
+(defun hidden-dimension-use (facts issue)
+  (dolist (item (getf facts :pending-hidden))
+    (funcall issue "ALV-CMD-173" item
+             "DCDISPLAY Hide leaves dimensional constraints active. Check or remove the constraints explicitly"
+             :warning)))
+
+(defun track-hidden-dimensions (analysis inputs facts state)
+  (let* ((end (position "" inputs :key #'string-literal :test #'equal))
+         (items (when end (named-selection (subseq inputs 0 (1+ end)))))
+         (choice (when end (reference-choice analysis "DCDISPLAY" (nth (1+ end) inputs)
+                                             '(("HIDE" "_H" "_HIDE") ("SHOW" "_S" "_SHOW")))))
+         (known (remove-if-not (lambda (item) (selected-entity-p item facts :dimensioned-entities)) items))
+         (use (getf facts :dimension-use-after-hide)))
+    (when (and (equal choice "HIDE") (equal "success" (getf facts :constraint-result)))
+      (setf (effect-state-facts state)
+            (list :hidden-dimensions (append (mapcar #'name-of known) (getf facts :hidden-dimensions))
+                  :dimension-use-after-hide use :pending-hidden (when (equal use "absent") known))))))
+
 (defun check-constraint-command (analysis target name args facts state issue)
   (declare (ignorable analysis state))
   (cond
@@ -38,5 +56,14 @@
      (funcall issue "ALV-CMD-172" (first args)
               "A dimension fixes size or distance. Constrain the remaining position and orientation separately"
               :warning))
+    ((equal name "DCDISPLAY") (track-hidden-dimensions analysis (rest args) facts state))
+    ((and (equal name "MOVE") (equal "free-move" (getf facts :dimension-use-after-hide)))
+     (let ((end (position "" args :key #'string-literal :test #'equal)))
+       (when (and end (stretch-displacement-p (nthcdr (1+ end) args)))
+         (dolist (item (named-selection (subseq args 1 (1+ end))))
+           (when (selected-entity-p item facts :hidden-dimensions)
+             (funcall issue "ALV-CMD-173" item
+                      "Hidden dimensions still constrain this entity. Verify constraints before moving it"
+                      :warning))))))
     ;; End of constraint checks.
     ))

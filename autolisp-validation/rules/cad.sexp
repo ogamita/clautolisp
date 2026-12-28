@@ -7814,14 +7814,14 @@
     (:id "ALV-CMD-172-NEG" :kind :negative :status :scenario :fixture "Apply and verify sufficient positional and orientation constraints" :expect :no-finding)
     (:id "ALV-CMD-172-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-173" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-173" :revision 2 :category :cmd :volume :cad
    :title "Hidden dimensional constraints treated as removed"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Hidden dimensional constraints treated as removed" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: DCDISPLAY")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DCDISPLAY" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-173-POS" :kind :positive :status :scenario :fixture "Verified hide operation or initially hidden drawing constraints; downstream assumes entities unconstrained" :expect :finding)
     (:id "ALV-CMD-173-NEG" :kind :negative :status :scenario :fixture "Query actual constraint model or explicitly delete intended constraints" :expect :no-finding)

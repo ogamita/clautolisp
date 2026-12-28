@@ -459,6 +459,8 @@ ALV-CMD-170 checks BricsCAD AUTOCONSTRAIN under --advanced. List entities known 
 ALV-CMD-171 checks native DCCONVERT and the equivalent DIMCONSTRAINT Convert branch on AutoCAD 2022 and BricsCAD V25 under --advanced. With :conversion-use "every" ALV reports selected bindings in :nonassociative-dimensions ("dim"). Use "filtered" when the consumer handles skipped dimensions.
 .PP
 ALV-CMD-172 checks DCALIGNED and DCDIAMETER on native hosts and DCRADIUS on AutoCAD 2022 and BricsCAD V25 under --advanced. Set :constraint-result "success", :other-locks "none" and :pose-use "fixed" for a consumer relying on the dimension alone to immobilize geometry. Select "sufficient" for additional verified restraints.
+.PP
+ALV-CMD-173 checks native DCDISPLAY Hide under --advanced with :constraint-result "success" and :dimensioned-entities ("edge"). Use :dimension-use-after-hide "absent" if the caller requires removal or "free-move" for a subsequent MOVE requiring unconstrained geometry. List initially hidden bindings in :hidden-dimensions. Hiding leaves constraints active.
 .SH EXIT STATUS
 .TP
 .B 0

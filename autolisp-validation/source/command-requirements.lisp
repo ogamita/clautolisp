@@ -210,6 +210,7 @@
                     :constraint-result ("success" "cancelled")
                     :other-locks ("none" "sufficient")
                     :pose-use ("fixed" "mobile")
+                    :dimension-use-after-hide ("absent" "free-move" "display")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
