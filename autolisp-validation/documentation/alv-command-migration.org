@@ -120,6 +120,16 @@ Its 53 observations matched the fr_FR build, including the ORTHO
 divergence. The script completed and ALFE again reported status 76
 on shutdown. These observations do not cover 27.0.07.
 
+** Support AutoCAD 2022 Core Console on Windows
+
+Select =autocad-2022= with =:host "accoreconsole" :version "S.203.0.0" :platform "windows"= for ALV-CMD-015. The four mode switches and single POINT erasure use the same assumptions as BricsCAD V26, including no preselection. This evidence covers Core Console only.
+
+Use =--autocad --cad accoreconsole-2022= with the Windows batch
+command above. Under MSYS2 ensure TEMP and TMP point to writable native
+Windows directories for console redirection. The initial AUTOSNAP was
+55. Setting it to 127 did not itself switch ORTHO off in Core Console.
+For both initial states the command and API transitions matched.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

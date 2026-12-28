@@ -224,12 +224,23 @@ def test_program(source, *, installed=False):
         windows_builds.append(("bricscad-v25", "25.2.05"))
         windows_builds.append(("bricscad-v27", "27.1.05"))
         windows_builds.append(("bricscad-v27", "27.1.07"))
+        windows_builds.append(("autocad-2022", "S.203.0.0"))
         for dialect, version in windows_builds:
             fixture = f"{dialect}-{version}-windows.txt"
             observed = Path(__file__).with_name(fixture).read_text().splitlines()
             assert version in observed[0] and observed[0] == observed[len(archive)]
             exclude_ortho = version in ("27.1.05", "27.1.07")
-            if exclude_ortho:
+            core = dialect == "autocad-2022"
+            host = "accoreconsole" if core else "bricscad"
+            if core:
+                # The profile starts with AUTOSNAP 55. Setting 127 does
+                # not itself switch ORTHO off in Core Console.
+                assert observed[1:16] == archive[1:16]
+                assert observed[16:21] == [s.replace("(0 4 127", "(1 4 127", 1)
+                                            for s in archive[16:21]]
+                assert observed[21:len(archive)] == [s.replace(" 4 127 ", " 4 55 ")
+                                                     for s in archive[21:]]
+            elif exclude_ortho:
                 assert observed[1] != archive[1] and observed[5] == archive[5]
                 assert observed[21:len(archive)] == archive[21:]
             else:
@@ -237,6 +248,7 @@ def test_program(source, *, installed=False):
             assert observed[len(archive)+1:] == erase_rows[1:]
             windows = erase_policy.replace("bricscad-v26", dialect).replace(
                 "26.2.7", version).replace("macos", "windows")
+            windows = windows.replace('"bricscad"', f'"{host}"')
             migration.write_text(windows)
             commands = ['(command "_.ORTHO") (command "_ON")']
             expected = ['(setvar "ORTHOMODE" 1)']
@@ -257,7 +269,7 @@ def test_program(source, *, installed=False):
             check([*opts, "--format", "json", "--output", report.name, cad.name], 0)
             suggestions = [hit["suggestions"][0] for hit in json.loads(report.read_text())["findings"]]
             assert [s["expression"] for s in suggestions] == expected + ["(entdel E)"]
-            assert all(s["target"] == f"{dialect}/bricscad/{version}/windows"
+            assert all(s["target"] == f"{dialect}/{host}/{version}/windows"
                        and f"tests/{fixture}" in s["evidence"] for s in suggestions)
             for wrong in (windows.replace(version, "27.0.07"), windows.replace("windows", "macos"),
                           windows.replace(dialect, "bricscad-v26")):

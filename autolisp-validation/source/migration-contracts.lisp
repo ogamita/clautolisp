@@ -32,9 +32,9 @@
        (char<= #\A (char name 0) #\Z)
        (every (lambda (c) (or (char<= #\A c #\Z) (char<= #\0 c #\9) (char= c #\_))) name)))
 
-;; Each BricsCAD row requires a matching observation for each driver.
+;; Each vendor row requires a matching observation for each driver.
 ;; No fallback to Cador, a different platform or another product release.
-(defparameter *bricscad-traces*
+(defparameter *vendor-traces*
   '(("_.ERASE" :command :command-s :vl-cmdf)
     ("_.GRID" :command :command-s :vl-cmdf)
     ("_.SNAP" :command :command-s :vl-cmdf)
@@ -43,6 +43,7 @@
 
 (defparameter *migration-targets*
   '(("clautolisp" "cador" "2.6.218" "macos" "tests/migration-probe.lsp")
+    ("autocad-2022" "accoreconsole" "S.203.0.0" "windows" "tests/autocad-2022-S.203.0.0-windows.txt")
     ("bricscad-v25" "bricscad" "25.2.05" "windows" "tests/bricscad-v25-25.2.05-windows.txt")
     ("bricscad-v27" "bricscad" "27.1.05" "windows" "tests/bricscad-v27-27.1.05-windows.txt" nil ("_.ORTHO"))
     ("bricscad-v27" "bricscad" "27.1.07" "windows" "tests/bricscad-v27-27.1.07-windows.txt" nil ("_.ORTHO"))
@@ -58,10 +59,10 @@
   (destructuring-bind (&optional command entry variable)
       (assoc (first tokens) *migration-recipes* :test #'equal)
     (let* ((target (migration-target policy dialect))
-           (brics (equal (second target) "bricscad"))
+           (vendor (not (equal (second target) "cador")))
            (facts (if variable *command-assumptions*
                       (append *command-assumptions* *erase-assumptions*
-                              (when brics '("no-preselection")))))
+                              (when vendor '("no-preselection")))))
            (arg (second tokens))
            (bit (cond ((equal arg "_ON") 1) ((equal arg "_OFF") 0))))
       (flet ((reject (why) (return-from migration-proof (values nil why))))
@@ -69,8 +70,8 @@
           (reject "Unverified CAD target"))
         (unless (and command (not (member command (seventh target) :test #'equal))
                      (member driver (getf entry :drivers))
-                     (or (not brics)
-                         (member driver (cdr (assoc command *bricscad-traces* :test #'equal)))))
+                     (or (not vendor)
+                         (member driver (cdr (assoc command *vendor-traces* :test #'equal)))))
           (reject "Unverified driver or command"))
         (unless ignored (reject "Command result may be observed"))
         (unless (member "autolisp" (getf policy :preferred-apis '("autolisp")) :test #'equal)
