@@ -446,6 +446,8 @@
                     :design-table-branch ("empty" "file")
                     :undo-result ("completed" "failed")
                     :after-undo ("immediate" "new-edit")
+                    :text-delivery ("standalone" "packaged" "materialized")
+                    :rtext-source ("file" "diesel")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

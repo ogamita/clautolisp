@@ -15277,14 +15277,14 @@
     (:id "ALV-CMD-521-NEG" :kind :negative :status :scenario :fixture "Perform applicable redo immediately within verified history context" :expect :no-finding)
     (:id "ALV-CMD-521-UNKNOWN" :kind :unknown :status :scenario :fixture "Undo history or intervening state unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-522" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-522" :revision 2 :category :cmd :volume :cad
    :title "Remote text assumed self-contained despite external file or expression"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :file-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Remote text assumed self-contained despite external file or expression" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: RTEXT" "AutoLISP Spec 0.14.87 / Command Entry: RTEDIT" "AutoLISP Spec 0.14.87 / Command Entry: RTEXTAPP")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: RTEXT" "AutoLISP Spec 0.14.87 / Command Entry: RTEDIT" "AutoLISP Spec 0.14.87 / Command Entry: RTEXTAPP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-522-POS" :kind :positive :status :scenario :fixture "Verified text depends on external file or DIESEL expression despite self-contained artifact requirement" :expect :finding)
     (:id "ALV-CMD-522-NEG" :kind :negative :status :scenario :fixture "Materialize text or package and verify authorized external dependency" :expect :no-finding)

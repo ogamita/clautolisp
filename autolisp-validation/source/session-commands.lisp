@@ -85,6 +85,18 @@
         (let ((target (cdr (pop layers))))
           (when target (remove target layers :key #'cdr :test #'string-equal))))))
 
+(defun remote-text-source-token (analysis name args facts)
+  (if (equal name "RTEDIT")
+      (and (mesh-row (second args) facts :rtext-sources) (second args))
+      (loop for inputs = (rest args) then (cddr inputs)
+            for option = (reference-choice analysis name (first inputs)
+                                           '(("FILE" "_F" "_FILE") ("DIESEL" "_D" "_DIESEL")
+                                             ("STYLE" "_S" "_STYLE") ("HEIGHT" "_H" "_HEIGHT")
+                                             ("ROTATION" "_R" "_ROTATION")))
+            do (cond ((null inputs) (return (and (getf facts :rtext-source) (first args))))
+                     ((member option '("FILE" "DIESEL") :test #'equal) (return (first inputs)))
+                     ((or (not option) (not (rest inputs))) (return nil))))))
+
 (defun check-session-command (analysis target name args values facts state issue)
   (when (equal "completed" (getf facts :undo-result))
     (cond ((or (and (equal name "U") (null (rest args)))
@@ -291,5 +303,12 @@
        (funcall issue "ALV-CMD-520" (first args)
                 "OOPS cannot restore a purged object. Recover it from a backup or restore the original definition"
                 :warning)))
+    ((and (member name '("RTEXT" "RTEDIT") :test #'equal)
+          (equal "standalone" (getf facts :text-delivery)))
+     (let ((token (remote-text-source-token analysis name args facts)))
+       (when token
+         (funcall issue "ALV-CMD-522" token
+                  "Remote text depends on a file or DIESEL expression. Materialize the text or verify a permitted dependency package"
+                  :warning))))
     ;; End of session checks.
     ))

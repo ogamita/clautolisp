@@ -2340,6 +2340,10 @@ ALV-CMD-520 checks AutoCAD and BricsCAD OOPS under --advanced. Supply :oops-targ
 
 ALV-CMD-521 checks AutoCAD and BricsCAD REDO and AutoCAD MREDO under --advanced. Specify :undo-result "completed" or "failed" and :after-undo "immediate" or "new-edit" for existing history. For a source sequence, U or numeric UNDO followed by a verified drawing change from :committed-edits (canonical command names) starts a new history branch. Unknown intervening effects remain inconclusive.
 
+** Check remote text dependencies in self-contained drawings
+
+ALV-CMD-522 checks AutoCAD and BricsCAD RTEXT and RTEDIT under --advanced. Set :text-delivery "standalone" for unmaterialized text required to be self-contained, "packaged" for verified dependencies or "materialized" for static output. Resolve File or Diesel after formatting options, :rtext-source for dialog creation or :rtext-sources rows (binding "file" or "diesel") for edits. RTEXTAPP only changes the editor.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
