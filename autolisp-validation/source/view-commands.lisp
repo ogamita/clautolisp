@@ -284,6 +284,13 @@
                   :warning))))
     ((and (target-matches-p target :autocad) (equal name "SHAREVIEW")
           (not (equal "cancelled" (getf facts :share-selection))))
+     (let ((properties (getf facts :share-properties)))
+       (when (and (getf facts :restricted-properties)
+                  (or (equal "include" properties)
+                      (and (equal "configured" properties) (eql 1 (getf facts :shareviewproperties)))))
+         (funcall issue "ALV-CMD-248" (first args)
+                  "SHAREVIEW includes restricted drawing properties. Exclude properties before sharing"
+                  :warning)))
      (let ((selection (getf facts :share-selection)))
        (when (and (equal "layout" (getf facts :share-scope))
                   (or (equal "drawing" selection)

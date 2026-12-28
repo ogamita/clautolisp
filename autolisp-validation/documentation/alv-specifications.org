@@ -1244,6 +1244,10 @@ ALV-CMD-246 checks BricsCAD V25 RESETASSOCVIEWS under --advanced. Identify links
 
 ALV-CMD-247 checks AutoCAD SHAREVIEW under --advanced. Specify :share-scope "layout" or "drawing" for the authorized scope. Record the verified dialog choice in :share-selection as "current", "drawing", "cancelled" or "configured". Only the last choice relies on :shareviewtype (0 current space, 1 whole drawing) or its latest literal SETVAR value.
 
+** Check restricted property inclusion in shared views
+
+ALV-CMD-248 checks AutoCAD SHAREVIEW under --advanced. List present properties forbidden for delivery in :restricted-properties ("Client"). Set :share-properties "include", "exclude" or "configured" for the verified dialog choice. Configured uses :shareviewproperties (0 exclude, 1 include) or its latest literal SETVAR value. Cancellation suppresses the warning.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

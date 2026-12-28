@@ -143,6 +143,7 @@
                                 ("PERSPECTIVE" . :perspective)
                                 ("DEFAULTLIGHTING" . :defaultlighting)
                                 ("SHAREVIEWTYPE" . :shareviewtype)
+                                ("SHAREVIEWPROPERTIES" . :shareviewproperties)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))

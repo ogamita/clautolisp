@@ -268,6 +268,8 @@
                     :shareviewtype (0 1)
                     :share-scope ("layout" "drawing")
                     :share-selection ("current" "drawing" "cancelled" "configured")
+                    :shareviewproperties (0 1)
+                    :share-properties ("configured" "include" "exclude")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
