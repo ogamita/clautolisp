@@ -387,6 +387,16 @@ def test_program(source, *, installed=False):
             results = json.loads(report.read_text())["runs"][0]["results"]
             assert [r["ruleId"] for r in results] == (["ALV-CMD-003"] if status else [])
 
+        migration.write_text(f'(alv-policy :schema 1 {contract})')
+        (root / "disable.lsp").write_text('(command "_.UNDEFINE" "_DONUT")')
+        cad.write_text('(command "_DONUT" 1 2 p "")\n(command "_.REDEFINE" "_DONUT")\n'
+                       '(command "_DONUT" 1 2 p "")')
+        check([*identity, "--dialect", "bricscad-v26", "--format", "json",
+               "--output", report.name, "disable.lsp", cad.name], 0)
+        disabled, = json.loads(report.read_text())["findings"]
+        assert disabled["line"] == 1 and "disabled" in disabled["message"]
+        assert disabled["suggestions"][0]["expression"] == '"_.DONUT"'
+
         (root / "math.lsp").write_text("(setq n (- 2 2)) (/ 1 n)")
         check(["--advanced", "math.lsp"], 1, "ALV-TYPE-003")
         check(["--advanced", *preview, "math.lsp"], 2, "requires correctness")

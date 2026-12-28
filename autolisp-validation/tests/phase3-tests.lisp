@@ -272,4 +272,43 @@
     (dolist (bad '("(\"XNONESUCH\" :native :native)" "(\"LINE\" :unknown :native)"
                    "(\"LINE\" :native :native) (\"LINE\" :native :unknown)" ""))
       (assert (null (ignore-errors (policy bad))))))
+  ;; Mirror Sunset 17 (bare English target in French) and 18 (_DONUT).
+  (let ((settings '(:portability t :command-identity-contract
+                    (:name "sunset" :locale "fr_FR" :commands (("DONUT" :native :native))))))
+    (flet ((archive (n)
+             (uiop:read-file-string
+              (asdf:system-relative-pathname
+               "autolisp-validation"
+               (format nil "../probes/sunset/results/more-commands-~D-bricscad-v26-macos.txt" n))
+              :external-format :utf-8))
+           (run (text)
+             (analyze-string text :dialect "bricscad-v26" :migration settings))
+           (hits (a)
+             (loop for f in (analysis-diagnostics a)
+                   when (equal "ALV-CMD-003" (finding-id f))
+                     collect (getf (finding-data f) :line))))
+      (assert (search "after UNDEFINE made" (archive 17)))
+      (assert (search "UNDEFINE => (\"ANNEAU\" NOTHING MADE)" (archive 18)))
+      (assert (search "REDEFINE => (\"ANNEAU\" MADE)" (archive 18)))
+      (assert (null (hits (run "(command \"_.UNDEFINE\" \"DONUT\") (command \"_DONUT\")"))))
+      (let ((a (run "(command \"_.UNDEFINE\" \"_DONUT\")
+(command \"_DONUT\" 1.0 2.0 '(0.0 0.0) \"\")
+(command \"_.DONUT\" 1.0 2.0 '(0.0 0.0) \"\")
+(command \"_.REDEFINE\" \"_DONUT\")
+(command \"_DONUT\" 1.0 2.0 '(0.0 0.0) \"\")")))
+        (assert (equal '(2) (hits a)))
+        (assert (null (analysis-gaps a))))
+      (assert (equal '(3) (hits (run "(command \".NONDEF\")
+(command \"ANNEAU\")
+(command \"ANNEAU\")
+(command \".REDEF\" \"ANNEAU\")
+(command \"_DONUT\")"))))
+      (assert (equal '(1) (hits (run "(progn (vl-cmdf \"._UNDEFINE\" \"_DONUT\") (command-s \"_DONUT\"))"))))
+      (assert (null (hits (run "(command \"_DONUT\")"))))
+      (dolist (source '("(command \"_.UNDEFINE\" target) (command \"_DONUT\")"
+                        "(if x (command \"_.UNDEFINE\" \"_DONUT\")) (command \"_DONUT\")"
+                        "(command \"_UNDEFINE\" \"_DONUT\") (command \"_DONUT\")"))
+        (let ((a (run source)))
+          (assert (analysis-gaps a))
+          (assert (null (hits a)))))))
   :done)

@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.29. ALV embeds registry revisions at image generation.
+Revision 0.30. ALV embeds registry revisions at image generation.
 The phase 1 rule subset and supported policy fields are listed in source/policy.lisp.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.29).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.30).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -62,7 +62,7 @@ NIL with an otherwise unrestricted reader.
   implementation flag none/available. Only verified + available
   rules are eligible for normal execution; promotion requires
   actual rule implementation, executable fixtures, contract evidence
-  and review. ALV-CMD-003 revision 2 checks project dispatch contracts. ALV-CMD-002 revision 2 selects keywords by prompt and locale. ALV-CMD-001 revision 2 uses the measured GETCNAME tables. ALV-CMD-015 revision 3 is available for the bounded
+  and review. ALV-CMD-003 revision 3 tracks native command availability. ALV-CMD-002 revision 2 selects keywords by prompt and locale. ALV-CMD-001 revision 2 uses the measured GETCNAME tables. ALV-CMD-015 revision 3 is available for the bounded
   Cador contract described in the migration document.
 - Message is a provisional stable diagnostic template; runtime may
   add structured parameters and evidence without changing the ID.

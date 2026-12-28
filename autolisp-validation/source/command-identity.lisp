@@ -26,7 +26,8 @@
     (let ((actual (if forced :native normal))
           (span (object-span (second (form-items form)))))
       (cond
-        ((eq actual :unknown)
+        ((or (eq actual :unknown)
+             (and (eq actual :disabled) (eq required :redefined)))
          (coverage-gap analysis (format nil "ALV-CMD-003 unknown dispatch for ~A" name)))
         ((not (eq required actual))
          (let ((replacement (cond ((eq required :native) (concatenate 'string "_." name))
@@ -46,32 +47,68 @@
                             (migration-location span span))))))))
       actual)))
 
-(defun check-command-identities (analysis commands pairs dialect contract)
-  (let ((skip (make-hash-table :test 'eq))
-        (rows (copy-tree (getf contract :commands)))
-        (locale (getf contract :locale))
-        (visited 0))
+(defun identity-statements (analysis commands)
+  (let ((ordered nil))
     (labels ((visit (form)
-               (let ((call (gethash form commands)))
-                 (cond
-                   (call
-                    (incf visited)
-                    (when (and (second call) (not (eq :answer (gethash form pairs))))
-                      (let ((token (string-literal (first (second call)))))
-                        (multiple-value-bind (name forced) (command-identity token dialect locale)
-                          (let ((row (assoc name rows :test #'equal)))
-                            (cond
-                              ((null token)
-                               (coverage-gap analysis "ALV-CMD-003 unresolved command name"))
-                              ((and row (not (eq :native (report-command-identity
-                                                          analysis contract form (first call)
-                                                          dialect row forced))))
-                               ;; Native prompt data cannot describe a replacement.
-                               (setf (gethash form skip) t))))))))
-                   ((equal "PROGN" (operator-name form))
-                    (mapc #'visit (rest (form-items form))))))))
+               (cond ((gethash form commands) (push form ordered))
+                     ((equal "PROGN" (operator-name form))
+                      (mapc #'visit (rest (form-items form)))))))
       (dolist (forms (reverse (analysis-unit-forms analysis)))
-        (mapc #'visit forms))
-      (when (< visited (hash-table-count commands))
-        (coverage-gap analysis "ALV-CMD-003 command outside a direct statement")))
+        (mapc #'visit forms)))
+    (nreverse ordered)))
+
+(defun identity-neighbours (analysis)
+  (let ((table (make-hash-table :test 'eq)))
+    (dolist (forms (analysis-unit-forms analysis) table)
+      (loop for (form next) on forms when next do (setf (gethash form table) next)))))
+
+(defun check-command-identities (analysis commands pairs dialect contract)
+  (let* ((skip (make-hash-table :test 'eq))
+         ;; Never carry mutable host state into another analysis or target.
+         (rows (copy-tree (getf contract :commands)))
+         (locale (getf contract :locale))
+         (neighbours (identity-neighbours analysis))
+         (ordered (identity-statements analysis commands))
+         (linear (= (length ordered) (hash-table-count commands))))
+    (labels ((forget-state (reason)
+               (coverage-gap analysis reason)
+               (dolist (row rows) (setf (third row) :unknown)))
+             (change-state (name answers)
+               (let ((target (string-literal (first answers))))
+                 (if (and linear target (null (rest answers)))
+                     (let ((row (assoc (command-identity target dialect locale) rows :test #'equal)))
+                       (when row
+                         (setf (third row) (if (equal name "UNDEFINE") :disabled :native))))
+                     (forget-state "ALV-CMD-003 unresolved command management target")))))
+      ;; A conditional call or a called function can change the normal binding
+      ;; between any two statements. Only forced native dispatch remains certain.
+      (unless linear
+        (forget-state "ALV-CMD-003 command outside a direct statement"))
+      (loop for (form next) on ordered
+            for (driver args) = (gethash form commands)
+            for token = (string-literal (first args))
+            when (and args (not (eq :answer (gethash form pairs))))
+              do (multiple-value-bind (name forced) (command-identity token dialect locale)
+                   (let* ((row (assoc name rows :test #'equal))
+                          (actual (if row
+                                      (report-command-identity analysis contract form driver
+                                                               dialect row forced)
+                                      (when forced :native))))
+                     (when (and row (not (eq actual :native)))
+                       (setf (gethash form skip) t))
+                     (cond
+                       ((null token) (forget-state "ALV-CMD-003 unresolved command name"))
+                       ((member name '("UNDEFINE" "REDEFINE") :test #'equal)
+                        (cond
+                          ((eq actual :native)
+                           (let ((following (gethash next commands)))
+                             (if (and (null (rest args)) (equal driver "COMMAND")
+                                      (equal (first following) "COMMAND")
+                                      (eq next (gethash form neighbours)))
+                                 (progn
+                                   (setf (gethash next pairs) :answer)
+                                   (change-state name (second following)))
+                                 (change-state name (rest args)))))
+                          ((not (eq actual :redefined))
+                           (forget-state "ALV-CMD-003 unverified management command")))))))))
     skip))

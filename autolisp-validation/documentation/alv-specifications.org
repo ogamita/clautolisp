@@ -260,6 +260,10 @@ Use :command-identity-contract (:name "office" :locale "fr_FR" :commands (("LINE
 
 ALV-CMD-003 checks the first command token in direct COMMAND, COMMAND-S and VL-CMDF statements under portability, refactoring and architecture. Without a project contract the rule is inactive. Unknown dispatch leaves coverage incomplete. A dot selects native dispatch even with unknown normal dispatch. Removing it is suggested only for a known replacement.
 
+** Track native command availability in source order
+
+ALV-CMD-003 follows native UNDEFINE and REDEFINE across ordered files and PROGN, including adjacent COMMAND answers. Use a dotted management command or declare its normal dispatch in the contract. UNDEFINE disables normal native access without proving a replacement. REDEFINE restores native access. Computed targets and unsupported control flow can leave coverage incomplete.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

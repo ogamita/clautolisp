@@ -702,14 +702,14 @@
     (:id "ALV-CMD-002-NEG" :kind :negative :status :scenario :fixture "internationalized option; data strings unchanged" :expect :no-finding)
     (:id "ALV-CMD-002-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-003" :revision 2 :category :cmd :volume :cad
+  (:id "ALV-CMD-003" :revision 3 :category :cmd :volume :cad
    :title "Native/redefined command dispatch contradicts explicit identity contract"
    :class :c :scope :command-token :requires (:source-spans :ast :target :command-contracts :command-traces :project-contracts)
    :applicability (:source-available :verified-target-contract :required-parameters-resolved) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability" "refactoring" "architecture") :waiver :policy
    :parameters ((:command-identity-contract :type :contract-ref :default :required :unit :none :description "Named project or externally supplied contract for this obligation"))
    :message "Native/redefined command dispatch contradicts explicit identity contract" :anchor "Offending token and related prompt state"
-   :references ("catalogue@c0be72cd:ALV-CMD-003" "cador/data/cad-commands.sexp" "probes/sunset/probe-more-commands-18.lsp")
+   :references ("catalogue@c0be72cd:ALV-CMD-003" "cador/data/cad-commands.sexp" "probes/sunset/probe-more-commands-18.lsp" "probes/sunset/results/more-commands-18-bricscad-v26-macos.txt")
    :tests (
     (:id "ALV-CMD-003-POS" :kind :positive :status :scenario :fixture "name resolves to redefined command when native required" :expect :finding)
     (:id "ALV-CMD-003-NEG" :kind :negative :status :scenario :fixture "verified native dispatch" :expect :no-finding)

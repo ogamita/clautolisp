@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Track native command availability in source order. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Diagnose command dispatch contradictions. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Define command identity contracts. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
