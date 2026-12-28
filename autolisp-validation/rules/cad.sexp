@@ -14275,14 +14275,14 @@
     (:id "ALV-CMD-486-NEG" :kind :negative :status :scenario :fixture "Choose verified conversion direction and viewport" :expect :no-finding)
     (:id "ALV-CMD-486-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-487" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-487" :revision 2 :category :cmd :volume :cad
    :title "Cookie-cutter trim affects every crossing object outside authorized set"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :selection-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Cookie-cutter trim affects every crossing object outside authorized set" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: EXTRIM")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: EXTRIM" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-487-POS" :kind :positive :status :scenario :fixture "Verified selected side includes unrelated crossing geometry" :expect :finding)
     (:id "ALV-CMD-487-NEG" :kind :negative :status :scenario :fixture "Use authorized scoped trim or verify all affected objects" :expect :no-finding)

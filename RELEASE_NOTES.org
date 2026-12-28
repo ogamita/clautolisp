@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Compare EXTRIM side crossings with authorized trim scope. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check SPACETRANS distance direction in layout viewports. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check CHSPACE scaling against numeric dimension requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

@@ -2200,6 +2200,10 @@ ALV-CMD-485 checks AutoCAD and BricsCAD CHSPACE under --advanced. Supply :transf
 
 ALV-CMD-486 checks AutoCAD SPACETRANS under --advanced. Specify :distance-space "paper" or "model" for the supplied distance. With :space "viewport" the prompt expects paper units. With :space "paper" it expects model units after a viewport pick if :viewport-count is "multiple", or directly for "single". Model tabs and unresolved prompts are excluded.
 
+** Compare EXTRIM side crossings with authorized trim scope
+
+ALV-CMD-487 checks AutoCAD and BricsCAD EXTRIM under --advanced. Provide :extrim-crossings rows (cutter-binding (x y [z]) (crossing-object-ids...)) for a verified side pick in integer drawing coordinates. Compare the affected objects with :extrim-scope, the complete list of authorized IDs. Other cutters, other points and missing scope remain inconclusive.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

@@ -519,6 +519,16 @@
                  (format nil "SPACETRANS expects a ~A space distance here. Supply ~A units before converting to ~A space"
                          expected expected input)
                  :warning))))
+  (when (and (equal name "EXTRIM") (third args))
+    (let* ((row (mesh-row (second args) facts :extrim-crossings))
+           (side (and row (construction-point analysis (third args) (third values))))
+           (outside (and side (equal side (second row))
+                         (bim-outside-scope (list* :crossings (third row) facts)
+                                            :crossings :extrim-scope))))
+      (when outside
+        (funcall issue "ALV-CMD-487" (third args)
+                 (format nil "EXTRIM also trims ~A on this side. Select only authorized crossing objects with TRIM" outside)
+                 :warning))))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond
