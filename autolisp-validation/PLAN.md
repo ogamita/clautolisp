@@ -415,3 +415,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-274 Distinguish menu customization from AutoCAD palette settings.
 - [x] ALV-CMD-275 Check remaining providers of required tools on customization unload.
 - [x] ALV-CMD-276 Check workspace deletion against required configurations.
+- [x] ALV-CMD-277 Check palette tool history before replay.

@@ -418,5 +418,11 @@
          (funcall issue "ALV-CMD-276" (third args)
                   (format nil "Workspace ~A is required. Migrate its dependencies before deleting it" key)
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "EXECUTETOOL"))
+     (let ((last (getf facts :last-palette-tool)) (intended (getf facts :intended-palette-tool)))
+       (when (and last intended (not (equal last intended)))
+         (funcall issue "ALV-CMD-277" (first args)
+                  (format nil "EXECUTETOOL replays ~A. Invoke ~A explicitly or establish the palette history" last intended)
+                  :warning))))
     ;; End of file command checks.
     ))
