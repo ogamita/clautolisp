@@ -121,6 +121,17 @@
     (funcall issue "ALV-CMD-156" item
              "BIMRECALCULATEAXIS centers this axis. Restore the required eccentricity before use" :warning)))
 
+(defun selected-boundary (analysis name inputs facts)
+  (let* ((data (if (reference-choice analysis name (first inputs)
+                                     '(("CREATION MODE" "_CREATION" "_CREATION MODE")))
+                   (rest inputs) inputs))
+         (select (reference-choice analysis name (first data)
+                                   '(("SELECT ENTITIES" "_SELECT" "_SELECT ENTITIES"))))
+         (picks (cond (select (bim-selection (rest data)))
+                      ((equal "select" (getf facts :boundary-mode)) (bim-selection data)))))
+    (when (and (= 1 (length picks)) (selected-entity-p (first picks) facts :open-profiles))
+      (first picks))))
+
 (defun check-bim-command (analysis name args facts state issue)
   (track-bim-axes name (rest args) facts state)
   (when (member name '("BIMPROPAGATE" "BIMPROPAGATEPATTERN" "BIMPROPAGATECORNER"
@@ -210,5 +221,10 @@
           (equal "generated" (getf facts :building-query)))
      (setf (effect-state-facts state)
            (list :building-created t :document-handles (getf facts :document-handles))))
+    ((member name '("BIMROOF" "BIMSLAB") :test #'equal)
+     (let ((open (selected-boundary analysis name (rest args) facts)))
+       (when open
+         (funcall issue "ALV-CMD-157" open
+                  "The selected contour is open. Supply a closed 2D boundary for the roof or slab" :warning))))
     ;; End of BIM checks.
     ))

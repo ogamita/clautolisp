@@ -906,6 +906,10 @@ ALV-CMD-155 checks BricsCAD V25 under --advanced. Set :quickbuilding-result "suc
 
 ALV-CMD-156 checks BricsCAD V25 under --advanced. For successful BIMRECALCULATEAXIS set :axis-result "success", list :eccentric-axes ("beam") and downstream :axis-required ("beam"). A subsequent BIMADDECCENTRICITY with :axis-restoration "original" on the same binding restores the intended offset. A different offset or cancelled restoration leaves the requirement unsatisfied.
 
+** Check selected BIM roof and slab contours for closure
+
+ALV-CMD-157 checks BricsCAD V25 under --advanced. For BIMROOF or BIMSLAB Select entities, list known open curves in :open-profiles ("edge"). Use :boundary-mode "select" for a verified panel choice. ALV checks a single selected contour. Multiple edges can form a closed boundary together.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
