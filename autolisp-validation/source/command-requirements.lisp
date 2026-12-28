@@ -178,6 +178,8 @@
                     :bmform-mode ("default" "component" "block" "cancelled")
                     :deparametrize-result ("success" "cancelled")
                     :externalize-naming ("prompted" "resolved" "cancelled")
+                    :unattach-result ("success" "cancelled")
+                    :reattach-result ("original" "different" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

@@ -97,7 +97,7 @@
   (or (string-literal arg) (option-number-p arg) (protocol-point-p arg)
       (named-p arg "NIL") (named-p arg "T")))
 
-(defparameter *entity-binding-keys* '(:line-entities :arc-entities :distinct-polylines :closed-entities :separate-loops :solid-entities :region-entities :surface-entities :minuends :subtrahends :disjoint-solids :loft-sections :open-profiles :auto-trimmed :edited-edges :xref-entities :overlap-entities :locked-entities :frozen-entities :broken-ole-links :open-meshes :host-only :attribute-inserts :instance-geometry :customized-references :renamed-layout-blocks :external-components :localization-set :opening-inserts :closure-required :healed-openings :constrained-entities :constraint-scope :parametric-inserts :parameter-edits :nonstructural-solids :minsert-entities :mtext-entities))
+(defparameter *entity-binding-keys* '(:line-entities :arc-entities :distinct-polylines :closed-entities :separate-loops :solid-entities :region-entities :surface-entities :minuends :subtrahends :disjoint-solids :loft-sections :open-profiles :auto-trimmed :edited-edges :xref-entities :overlap-entities :locked-entities :frozen-entities :broken-ole-links :open-meshes :host-only :attribute-inserts :instance-geometry :customized-references :renamed-layout-blocks :external-components :localization-set :opening-inserts :closure-required :healed-openings :constrained-entities :constraint-scope :parametric-inserts :parameter-edits :nonstructural-solids :location-required :minsert-entities :mtext-entities))
 
 (defun record-drawing-variable (state name arg)
   ;; The last pair of distance writes must still be relevant at selection.
@@ -487,6 +487,7 @@
       (dolist (s (paths body (list (make-effect-state :facts (unless owner (advanced-option analysis :command-facts))))))
         (check-construction-items (effect-state-facts s) #'issue)
         (check-removed-hierarchy (effect-state-facts s) #'issue)
+        (check-removed-locations (effect-state-facts s) #'issue)
         (check-component-copy (effect-state-facts s) #'issue)
         (check-xref-delivery (effect-state-facts s) #'issue)
         (check-hidden-tabs (effect-state-facts s) #'issue)

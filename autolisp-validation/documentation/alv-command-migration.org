@@ -777,6 +777,10 @@ ALV-CMD-142 checks BricsCAD V25 under --advanced. For BIMAPPLYPROFILE supply :pa
 
 ALV-CMD-143 checks BricsCAD V25 under --advanced. For BIMATTACHSPATIALLOCATION Auto, supply the verified new building or story identifiers in :created-locations ("B/Level2") and the allowed structure in :project-locations ("B/Level1"). Use consistent qualified identifiers. An omitted project structure is unknown.
 
+** Track BIM location removal until verified reattachment
+
+ALV-CMD-144 checks BricsCAD V25 under --advanced. With :unattach-result "success", list previously assigned entities whose locations must survive in :location-required ("wall"). A subsequent Select space or Auto action on the same selection with :reattach-result "original" restores the assignment. A different location or cancelled reattachment leaves the original assignment missing.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

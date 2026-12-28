@@ -13,6 +13,33 @@
                                 ("SELECT SPACE" "_S" "_SELECT" "_SELECT SPACE")))
             token selection)))
 
+(defun track-spatial-action (choice selection facts state)
+  (let ((pending (getf facts :removed-locations)))
+    (cond
+      ((and (equal choice "UNATTACH CURRENT LOCATION")
+            (equal "success" (getf facts :unattach-result)))
+       (dolist (item selection)
+         (when (selected-entity-p item facts :location-required)
+           (pushnew item pending :key #'name-of :test #'equal))))
+      ((member choice '("SELECT SPACE" "AUTO ATTACH LOCATIONS") :test #'equal)
+       (let ((outcome (getf facts :reattach-result)))
+         ;; Unknown reattachment leaves no proof of a missing assignment.
+         (when (or (null outcome) (equal outcome "original"))
+           (dolist (item selection)
+             (when (selected-entity-p item facts :location-required)
+               (setf pending (remove (name-of item) pending :key #'name-of :test #'equal)))))))
+      (t (return-from track-spatial-action)))
+    (when pending
+      (setf (effect-state-facts state)
+            (list :removed-locations pending :location-required (getf facts :location-required)
+                  :unattach-result (getf facts :unattach-result)
+                  :reattach-result (getf facts :reattach-result))))))
+
+(defun check-removed-locations (facts issue)
+  (dolist (item (getf facts :removed-locations))
+    (funcall issue "ALV-CMD-144" item
+             "Unattach removes the required spatial location. Restore it before using the assignment" :warning)))
+
 (defun check-bim-command (analysis name args facts state issue)
   (declare (ignorable analysis state))
   (cond
@@ -35,7 +62,7 @@
                     :warning)))))
     ((equal name "BIMATTACHSPATIALLOCATION")
      (multiple-value-bind (choice token selection) (spatial-action analysis (rest args))
-       (declare (ignorable selection))
+       (track-spatial-action choice selection facts state)
        (when (equal choice "AUTO ATTACH LOCATIONS")
          (let ((allowed (getf facts :project-locations :unknown)))
            (unless (eq allowed :unknown)

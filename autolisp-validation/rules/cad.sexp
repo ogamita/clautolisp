@@ -7437,14 +7437,14 @@
     (:id "ALV-CMD-143-NEG" :kind :negative :status :scenario :fixture "Attach to existing approved space or authorize creation" :expect :no-finding)
     (:id "ALV-CMD-143-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-144" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-144" :revision 2 :category :cmd :volume :cad
    :title "Spatial location assumed retained after explicit unattach"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Spatial location assumed retained after explicit unattach" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMATTACHSPATIALLOCATION")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMATTACHSPATIALLOCATION" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-144-POS" :kind :positive :status :scenario :fixture "Successful Unattach current location followed by code requiring prior assignment" :expect :finding)
     (:id "ALV-CMD-144-NEG" :kind :negative :status :scenario :fixture "Reattach verified intended location before use or preserve assignment" :expect :no-finding)
