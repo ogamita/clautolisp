@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Locate data after command completion. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Validate TEXT content type. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Reject misplaced TEXT options. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

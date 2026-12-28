@@ -387,4 +387,12 @@
     (assert (not (type-hit "(command \"_TEXT\" '(0 0) 0 \"42\")" :fixed)))
     (assert (parse-policy "(alv-policy :schema 1 :text-style-height :fixed)"))
     (assert (null (ignore-errors (parse-policy "(alv-policy :schema 1 :text-style-height 2)")))))
+  (dolist (text '("(command \"_.ORTHO\" \"_On\" \"\")"
+                  "(vl-cmdf \"_LINE\" '(0 0) '(1 1) \"\" '(2 2))"
+                  "(command-s \"_CIRCLE\" '(0 0) 3 2)" "(command \"_.POINT\" '(0 0) \"\")"))
+    (assert (command-hit "ALV-CMD-010" text)))
+  (dolist (text '("(command \"_POINT\" '(0 0) \"_POINT\" '(1 1))"
+                  "(command \"_LINE\" '(0 0) '(1 1) \"\")" "(command \"_ORTHO\" mode \"\")"
+                  "(command \"_CIRCLE\" '(0 0) -1 \"\")"))
+    (assert (not (command-hit "ALV-CMD-010" text))))
   :done)

@@ -19,7 +19,7 @@
       child)))
 
 (defun waivable-p (id)
-  (member id '("ALV-CMD-001" "ALV-CMD-002" "ALV-CMD-003" "ALV-CMD-004" "ALV-CMD-005" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-015" "ALV-CALL-002" "ALV-BIND-001" "ALV-BIND-002" "ALV-DIA-103") :test #'equal))
+  (member id '("ALV-CMD-001" "ALV-CMD-002" "ALV-CMD-003" "ALV-CMD-004" "ALV-CMD-005" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-015" "ALV-CALL-002" "ALV-BIND-001" "ALV-BIND-002" "ALV-DIA-103") :test #'equal))
 
 (defun active-error-p (f)
   (and (eq :error (finding-severity f)) (not (finding-waivers f))))

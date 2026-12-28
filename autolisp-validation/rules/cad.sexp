@@ -793,14 +793,14 @@
     (:id "ALV-CMD-009-NEG" :kind :negative :status :scenario :fixture "tokens selected according to verified current text style" :expect :no-finding)
     (:id "ALV-CMD-009-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-010" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-010" :revision 2 :category :cmd :volume :cad
    :title "Extra token supplied after terminal state"
    :class :c :scope :command-token :requires (:source-spans :ast :target :command-contracts :command-traces)
-   :applicability (:source-available :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Extra token supplied after terminal state" :anchor "Offending token and related prompt state"
-   :references ("catalogue@c0be72cd:ALV-CMD-010")
+   :references ("catalogue@c0be72cd:ALV-CMD-010" "tests/autocad-2022-S.203.0.0-windows.txt" "tests/bricscad-migration.txt" "clautolisp/cador/source/command-api.lisp")
    :tests (
     (:id "ALV-CMD-010-POS" :kind :positive :status :scenario :fixture "trailing token consumed as unintended next prompt" :expect :finding)
     (:id "ALV-CMD-010-NEG" :kind :negative :status :scenario :fixture "stop at intended terminal state" :expect :no-finding)

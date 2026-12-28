@@ -288,6 +288,10 @@ ALV-CMD-008 checks literal TEXT input on BricsCAD V27 and clautolisp. After the 
 
 ALV-CMD-009 uses :text-style-height :fixed or :variable in the advanced policy for clautolisp. With a fixed style the first number after a literal insertion point is rotation. A numeric token at the following text prompt cannot supply content. Omit the setting for unknown styles.
 
+** Locate data after command completion
+
+ALV-CMD-010 reports the first surplus literal Enter, number or point after an explicit ORTHO switch, POINT, positive-radius CIRCLE or terminated LINE on AutoCAD 2022, BricsCAD V26 and clautolisp. A subsequent command name and computed data remain unclassified.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

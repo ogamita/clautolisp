@@ -5,7 +5,7 @@
 
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
-    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-005"))
+    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-005"))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)
@@ -75,6 +75,22 @@
              (let ((end (member-if-not #'protocol-point-p data)))
                (when (equal "" (string-literal (first end))) (rest end))))))))
 
+(defun terminal-suffix (analysis args)
+  (let ((name (protocol-command analysis (first args))))
+    (cond
+      ((and (equal name "ORTHO")
+            (member (string-literal (second args)) '("_ON" "_OFF") :test #'string-equal))
+       (cddr args))
+      ((equal name "CIRCLE")
+       (let ((radius (third args)))
+         (when (typecase radius
+                 (clautolisp.autolisp-reader:integer-object
+                  (plusp (clautolisp.autolisp-reader:integer-object-value radius)))
+                 (clautolisp.autolisp-reader:real-object
+                  (plusp (clautolisp.autolisp-reader:real-object-value radius))))
+           (after-creation-inputs analysis args))))
+      (t (after-creation-inputs analysis args)))))
+
 (defun inspect-body (analysis body owner callbacks)
   ;; Persistent alists allow forked states to share their unchanged tails.
   (let ((remaining (advanced-option analysis :max-effect-steps 10000)) (reported (make-hash-table)))
@@ -130,6 +146,14 @@
                    (gap "Unmodeled effect control path"))
                   (t
                    (let* ((values (loop for a in args collect (evaluate a s))) (v (first values)))
+                     (when (and (member op '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal)
+                                (member (command-target analysis) '(:autocad-2022 :bricscad-v26 :clautolisp)))
+                       (let ((extra (first (terminal-suffix analysis args))))
+                         (when (or (equal "" (string-literal extra)) (option-number-p extra)
+                                   (protocol-point-p extra))
+                           (issue "ALV-CMD-010" extra
+                                  "Command already complete. This token reaches the next prompt"
+                                  :warning))))
                      (when (and (member op '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal)
                                 (member (command-target analysis) '(:bricscad-v27 :clautolisp))
                                 (equal "TEXT" (protocol-command analysis (first args)))

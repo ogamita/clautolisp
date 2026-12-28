@@ -128,6 +128,8 @@ ALV-CMD-007 flags direct IF, COND and WHILE tests of COMMAND, COMMAND-S and VL-C
 ALV-CMD-008 checks literal TEXT input on BricsCAD V27 and clautolisp. After the insertion point, the height or rotation prompt no longer accepts initial Style and Justify options. Text content and unresolved insertion points are excluded.
 .PP
 ALV-CMD-009 uses :text-style-height :fixed or :variable in the advanced policy for clautolisp. With a fixed style the first number after a literal insertion point is rotation. A numeric token at the following text prompt cannot supply content. Omit the setting for unknown styles.
+.PP
+ALV-CMD-010 reports the first surplus literal Enter, number or point after an explicit ORTHO switch, POINT, positive-radius CIRCLE or terminated LINE on AutoCAD 2022, BricsCAD V26 and clautolisp. A subsequent command name and computed data remain unclassified.
 .SH EXIT STATUS
 .TP
 .B 0
