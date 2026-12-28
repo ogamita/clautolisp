@@ -1349,6 +1349,10 @@ ALV-CMD-285 checks AutoCAD ATTACHURL under --advanced. Set :new-geometry "forbid
 
 ALV-CMD-286 checks AutoCAD DETACHURL under --advanced. Specify :url-area-polylines for bindings to polylines created by area hyperlinks and :required-polylines for bindings needed after removal. A completed selection is checked per object. Reassigning a binding invalidates its initial facts.
 
+** Check partial URL replacements outside the intended set
+
+ALV-CMD-287 checks native REPURLS under --advanced. Specify :object-urls (("obj" "old/file")) for verified hyperlink text by entity binding, :url-find and :url-replace for the confirmed dialog strings, and :url-edit-scope for permitted bindings. ALV checks literal substring matches across the completed selection. Omit unconfirmed replacements.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

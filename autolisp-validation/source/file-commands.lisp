@@ -498,5 +498,18 @@
          (funcall issue "ALV-CMD-286" item
                   "DETACHURL deletes the area polyline. Preserve the required geometry before removing the hyperlink"
                   :warning))))
+    ((and (equal name "REPURLS") (getf facts :url-find) (getf facts :url-replace)
+          (not (equal (getf facts :url-find) (getf facts :url-replace)))
+          (not (eq :unknown (getf facts :url-edit-scope :unknown))))
+     (let ((matches
+             (loop for item in (named-selection (rest args))
+                   for url = (second (assoc (name-of item) (getf facts :object-urls) :test #'string-equal))
+                   when (and url (search (getf facts :url-find) url)) collect item)))
+       (when (rest (remove-duplicates matches :key #'name-of :test #'string-equal))
+         (dolist (item matches)
+           (unless (selected-entity-p item facts :url-edit-scope)
+             (funcall issue "ALV-CMD-287" item
+                      "The substring also matches an unintended hyperlink. Narrow the selection or verify each replacement"
+                      :warning))))))
     ;; End of file command checks.
     ))
