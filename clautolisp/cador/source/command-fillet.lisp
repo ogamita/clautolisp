@@ -40,14 +40,16 @@ colour and the linetype are the current ones when the entities are on two layers
   (let ((layer (%entity-group-value e1 8)))
     (if (equalp layer (%entity-group-value e2 8)) layer (%current-layer-name host))))
 
+(defun %whole-turn-is-none (angle) (if (< (- (* 2 pi) angle) 1d-12) 0.0d0 angle))
+
 (defun %fillet-arc (host e1 e2 centre radius from to)
   "The arc from the angle FROM to the angle TO."
   (%command-entity host (list* (cons 0 "ARC")
                                (cons 8 (%shared-layer host e1 e2))
                                (cons 10 (%3d centre))
                                (cons 40 radius)
-                               (cons 50 (mod from (* 2 pi)))
-                               (cons 51 (mod to (* 2 pi)))
+                               (cons 50 (%whole-turn-is-none (mod from (* 2 pi))))
+                               (cons 51 (%whole-turn-is-none (mod to (* 2 pi))))
                                (append (%shared-properties host e1 e2)
                                        ;; the products give it the current one
                                        (unless (or (%entity-group-value e1 440) (%entity-group-value e2 440))
@@ -232,11 +234,25 @@ P2, of those FIT is true of, called with the points; or NIL."
                                      51 50)
                                  (mod at (* 2 pi))))))))
 
+(defun %beyond-the-arc (entity centre point other pick)
+  "A place on the line ENTITY where the arc about CENTRE from OTHER to POINT, the short way round, goes on without a turn; PICK for
+another entity, and when the line has nothing there."
+  (if (not (eq :line (entity-handle-kind entity)))
+      pick
+      (multiple-value-bind (a b) (%line-ends entity)
+        (let* ((arm (%v- point centre)) (from (%v- other centre))
+               (turn (- (* (first from) (second arm)) (* (second from) (first arm))))
+               (way (%v* (if (minusp turn) -1 1) (list (- (second arm)) (first arm))))
+               (far (if (< (%dot-product a way) (%dot-product b way)) b a)))
+          (if (< 1d-9 (%dot-product (%v- far point) way)) far pick)))))
+
 (defun %fillet-round (host e1 p1 e2 p2 r)
   (let ((best (%nearest-touch (%shape-of e1) (%shape-of e2) r p1 p2)))
     (when best
       (destructuring-bind (centre t1 t2) best
-        (when (%trims-p host) (%trim-toward e1 p1 t1) (%trim-toward e2 p2 t2))
+        ;; what goes on from the arc without a turn is kept, wherever the pick was
+        (when (%trims-p host)
+          (%trim-toward e1 (%beyond-the-arc e1 centre t1 t2 p1) t1) (%trim-toward e2 (%beyond-the-arc e2 centre t2 t1 p2) t2))
         (%fillet-between host e1 e2 centre r t1 t2)))))
 
 (defun %circle-touching (host tokens)
@@ -530,7 +546,9 @@ In a COMMAND, AutoCAD refuses Multiple and mEthod, and ends after the sizes."
                  (setf tokens rest)
                  (unless multiple (end tokens)))))))))))
 
-(defun %cmd-fillet (host tokens)
+(defun %cmd-fillet (host tokens) (funcall '%call-in-its-plane host "FILLET" tokens '%fillet-objects))
+
+(defun %fillet-objects (host tokens)
   "FILLET: Radius, which ends the command, Trim, Polyline, Multiple; then two lines, arcs or circles."
   (flet ((radius () (%num (%sysvar-value host "FILLETRAD" 0.0d0))))
     (%cmd-corner host tokens "FILLET"
@@ -543,7 +561,9 @@ In a COMMAND, AutoCAD refuses Multiple and mEthod, and ends after the sizes."
                  (lambda (e1 p1 e2 p2) (%fillet-lines host e1 p1 e2 p2 (radius)))
                  (lambda (e1 p1 e2 p2) (%fillet-round host e1 p1 e2 p2 (radius))))))
 
-(defun %cmd-chamfer (host tokens)
+(defun %cmd-chamfer (host tokens) (funcall '%call-in-its-plane host "CHAMFER" tokens '%chamfer-objects))
+
+(defun %chamfer-objects (host tokens)
   "CHAMFER: Distance, Angle, which end the command on AutoCAD, mEthod, Trim, Polyline, Multiple; then two lines."
   (%cmd-corner host tokens "CHAMFER"
                (lambda (tokens)

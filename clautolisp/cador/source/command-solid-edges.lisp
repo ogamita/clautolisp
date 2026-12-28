@@ -64,7 +64,8 @@ world. ONLY: of this solid alone. AS is that of %PAIR-FINDS-P."
 
 (defun %view-way (host)
   "The direction of the view, in the world."
-  (%vunit (%3d (host-getvar host "VIEWDIR"))))
+  (let ((way (%vunit (%3d (host-getvar host "VIEWDIR")))))
+    (if *laid-down* (%move-vector (%frame-inverse *laid-down*) way) way)))
 
 (defun %distance-of-faces (faces point)
   "How far POINT is from the nearest side or edge."

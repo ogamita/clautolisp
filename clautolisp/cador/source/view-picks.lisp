@@ -9,8 +9,12 @@
   (let* ((direction (%3d (or (ignore-errors (host-getvar host "VIEWDIR")) '(0 0 1))))
          (twist (%num (or (ignore-errors (host-getvar host "VIEWTWIST")) 0))))
     (unless (or (zerop (%vlen direction))
-                (and (plusp (third direction)) (< (%vlen (%xy direction)) 1d-12) (< (abs (sin (/ twist 2))) 1d-12)))
+                (and (null *laid-down*)
+                     (plusp (third direction)) (< (%vlen (%xy direction)) 1d-12) (< (abs (sin (/ twist 2))) 1d-12)))
       (let ((axes (%screen-axes direction twist)))
+        (when *laid-down*
+          (let ((down (%frame-inverse *laid-down*))) (setf axes (mapcar (lambda (axis) (%move-vector down axis)) axes)))
+          (when (every (lambda (axis plan) (< (%vlen (%v- axis plan)) 1d-9)) axes '((1 0 0) (0 1 0))) (return-from %screen-place nil)))
         (lambda (point) (let ((point (%3d point))) (mapcar (lambda (axis) (%dot-product axis point)) axes)))))))
 
 ;;; --- The lines of an object, in space ----------------------------------------------------------------------------------------
@@ -126,8 +130,19 @@
   (let ((outline (%segments-on-screen host entity place :letters crossing)))
     (and outline (if crossing (%outline-crosses-window-p outline p1 p2) (%outline-in-window-p outline p1 p2)))))
 
+(defun %seen-from-its-edge-p (host entity)
+  "Whether ENTITY lies in a plane that the view shows as a line: OFFSET then does nothing, nor does BREAK of a circle on AutoCAD."
+  (and (member (entity-handle-kind entity) '(:circle :arc :ellipse :lwpolyline))
+       (< (abs (%dot-product (%vunit (%view-way host)) (%vunit (%3d (%group (entity-handle-data entity) 210 '(0 0 1)))))) 1d-9)))
+
 (defun %nearest-as-seen (host entity point)
-  "The point of ENTITY that the view shows nearest to POINT."
+  "The point of ENTITY that the view shows nearest to POINT; that nearest in space, on a line that it shows as a point."
+  (when (eq :line (entity-handle-kind entity))
+    (let* ((data (entity-handle-data entity)) (from (%3d (%group data 10))) (to (%3d (%group data 11))) (way (%v- to from))
+           (size (%dot-product way way)))
+      (when (and (plusp size) (< (%vlen (%cross-product way (%vunit (%view-way host)))) (* 1d-9 (sqrt size))))
+        (return-from %nearest-as-seen
+          (%v+ from (%v* (max 0.0d0 (min 1.0d0 (/ (%dot-product (%v- point from) way) size))) way))))))
   (let ((best nil) (least nil) (edge (%curve-edge entity)))
     (dolist (edge (if edge (list edge) (loop for (a b) in (%lines-in-space host entity) collect (%line-redge a b))) best)
       (multiple-value-bind (part distance) (%nearest-part edge point (%view-way host))
