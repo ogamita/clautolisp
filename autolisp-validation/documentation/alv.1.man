@@ -393,6 +393,8 @@ ALV-CMD-137 checks successful BricsCAD V25 DEPARAMETRIZE under --advanced with :
 ALV-CMD-138 checks AutoCAD -PARAMETERS under --advanced using :blockeditor 1 or a verified BEDIT transition. A successful BCLOSE ends the restriction. The rejected invocation does not change editor state.
 .PP
 ALV-CMD-139 checks the first option of AutoCAD -PARAMETERS under --advanced. Properties belongs to the BricsCAD contract. ALV excludes invocations already rejected by the Block Editor and does not interpret parameter names as options.
+.PP
+ALV-CMD-140 checks BricsCAD V25 BMEXTERNALIZE under --advanced. With :externalize-naming "prompted", ALV reads literal file names following a completed selection. For automatic or dialog naming, set :externalize-naming "resolved" and list final :component-outputs ("parts/a.dwg"). Authorize exact paths in :writable-drawings. Supply canonical paths in the same project namespace. No file is opened.
 .SH EXIT STATUS
 .TP
 .B 0

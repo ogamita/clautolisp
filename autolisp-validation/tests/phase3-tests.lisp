@@ -1660,4 +1660,15 @@
     (assert (not (drawing-hit "ALV-CMD-139" "(command \"_.-PARAMETERS\" \"_Edit\" \"_Properties\" \"1\")"
                               nil "autocad-2022")))
     (assert (not (drawing-hit "ALV-CMD-139" "(command \"_.-PARAMETERS\" option)" nil "autocad-2026"))))
+  (let ((facts '(:writable-drawings ("parts/a.dwg") :externalize-naming "prompted"))
+        (source "(command \"_.BMEXTERNALIZE\" a b \"\" \"parts/a.dwg\" \"other/b.dwg\")"))
+    (flet ((hit (code policy) (drawing-hit "ALV-CMD-140" code policy "bricscad-v25")))
+      (assert (hit source facts))
+      (assert (hit "(command \"_.BMEXTERNALIZE\")"
+                   '(:externalize-naming "resolved" :component-outputs ("b.dwg") :writable-drawings ())))
+      (assert (not (hit source (cddr facts))))
+      (assert (not (hit source (list* :externalize-naming "cancelled" facts))))
+      (assert (not (hit "(command \"_.BMEXTERNALIZE\" a \"\" \"parts/a.dwg\")" facts)))
+      (assert (not (hit "(command \"_.BMEXTERNALIZE\" a \"\" path)" facts)))
+      (assert (not (drawing-hit "ALV-CMD-140" source facts "autocad-2022")))))
   :done)

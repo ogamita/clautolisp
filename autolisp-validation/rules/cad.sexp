@@ -7385,14 +7385,14 @@
     (:id "ALV-CMD-139-NEG" :kind :negative :status :scenario :fixture "Use supported target-specific alternative or select BricsCAD contract" :expect :no-finding)
     (:id "ALV-CMD-139-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-140" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-140" :revision 2 :category :cmd :volume :cad
    :title "Mechanical externalization writes outside authorized dependency directory"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :file-contracts :project-contracts :command-traces)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Mechanical externalization writes outside authorized dependency directory" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BMEXTERNALIZE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BMEXTERNALIZE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-140-POS" :kind :positive :status :scenario :fixture "Verified output component file path outside write scope and externalization required" :expect :finding)
     (:id "ALV-CMD-140-NEG" :kind :negative :status :scenario :fixture "Set verified authorized output paths and validate dependency graph" :expect :no-finding)

@@ -57,6 +57,26 @@
                                          ("MECHANICAL BLOCK" "_B" "_BLOCK" "_MECHANICAL BLOCK"))))
                    inputs))))
 
+(defun check-component-outputs (args facts issue)
+  (let ((allowed (getf facts :writable-drawings :unknown))
+        (mode (getf facts :externalize-naming)))
+    (flet ((check-file (path token)
+             (when (and (file-extension-p path "dwg") (not (member path allowed :test #'equal)))
+               (funcall issue "ALV-CMD-140" token
+                        (format nil "BMEXTERNALIZE writes ~A outside the authorized component files" path)
+                        :warning))))
+      (unless (eq allowed :unknown)
+        (cond ((equal mode "resolved")
+               (dolist (path (getf facts :component-outputs)) (check-file path (first args))))
+              ((equal mode "prompted")
+               (let* ((inputs (rest args))
+                      (end (position "" inputs :key #'string-literal :test #'equal))
+                      (selection (and end (named-selection (subseq inputs 0 (1+ end))))))
+                 (loop for output in (when selection (nthcdr (1+ end) inputs))
+                       repeat (length selection)
+                       while (file-extension-p (string-literal output) "dwg")
+                       do (check-file (string-literal output) output)))))))))
+
 (defun check-mechanical-command (analysis name args facts state issue)
   (when (equal name "BMREPLACE")
     (let ((old (getf facts :mechanical-block-type)) (new (getf facts :replacement-block-type)))
@@ -100,6 +120,7 @@
        (when item
          (funcall issue "ALV-CMD-137" item
                   "DEPARAMETRIZE makes the insert static. Keep a parametric source for later edits" :warning))))
+    ((equal name "BMEXTERNALIZE") (check-component-outputs args facts issue))
     ((equal name "BMDISSOLVE") (dissolve-components (rest args) facts state issue))
     ((and (equal name "BMOPENCOPY") (selected-entity-p (second args) facts :external-components)
           (equal "success" (getf facts :copy-open-result))
