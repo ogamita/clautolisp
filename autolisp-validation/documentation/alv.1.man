@@ -959,6 +959,8 @@ ALV-CMD-420 checks AutoCAD and BricsCAD BOX, CYLINDER and WEDGE under --advanced
 ALV-CMD-421 checks AutoCAD and BricsCAD CONE and PYRAMID under --advanced. Set :primitive-top "face" for a required planar top or "apex" for a point. ALV checks the final Top radius before a known height, Axis endpoint or 2Point height. An unresolved top radius or incomplete prompt sequence is inconclusive.
 .PP
 ALV-CMD-422 checks AutoCAD and BricsCAD WEDGE under --advanced. Provide :wedge-axes ((x y z) (dx dy dz)) as two nonzero integer vectors in a common frame, the active X axis after any planned transformation and the required slope axis. ALV checks parallelism independently of height sign, vector scale or sense.
+.PP
+ALV-CMD-423 checks AutoCAD and BricsCAD HELIX under --advanced. Specify :helix-height (positive numerator and denominator) for the required total height magnitude. Optionally supply :helix-turns in the same format for verified inherited turns. Explicit Turns overrides that count. At Turn Height ALV compares the absolute pitch times turns with the required height. Direct height input is excluded.
 .SH EXIT STATUS
 .TP
 .B 0

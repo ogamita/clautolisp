@@ -561,3 +561,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-420 Check primitive alignment against the active workplane.
 - [x] ALV-CMD-421 Check cone and pyramid top radii for required frusta.
 - [x] ALV-CMD-422 Compare the wedge taper axis with the required slope axis.
+- [x] ALV-CMD-423 Check helix turns and pitch against the required total height.

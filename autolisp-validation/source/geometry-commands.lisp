@@ -218,6 +218,42 @@
                           (command-point-input-p analysis (nth (+ i 2) args)))))
         (or token (nth i args))))))
 
+(defun check-helix-height (analysis args values facts issue)
+  (let* ((height (getf facts :helix-height))
+         (initial (getf facts :helix-turns))
+         (turns (and initial (/ (first initial) (second initial))))
+         (i 2))
+    (when (and height (command-point-input-p analysis (second args)))
+      ;; Consume the base and top radii, each with its own Diameter option.
+      (loop repeat 2
+            do (when (construction-diameter-p analysis "HELIX" (nth i args)) (incf i))
+               (unless (or (command-point-input-p analysis (nth i args))
+                           (equal "" (nth i values))
+                           (not (minusp (or (command-number (nth i values)) -1))))
+                 (return-from check-helix-height))
+               (incf i))
+      (loop for tokens on (nthcdr i args) by #'cddr
+            for inputs on (nthcdr i values) by #'cddr
+            for choice = (reference-choice analysis "HELIX" (first tokens)
+                                           '(("TURNS" "_T" "_TURNS")
+                                             ("TURN HEIGHT" "_H" "_HEIGHT" "_TURNHEIGHT" "_TURN HEIGHT")
+                                             ("TWIST" "_W" "_TWIST")))
+            for number = (command-number (second inputs))
+            do (cond ((equal choice "TURNS")
+                      (unless (and number (plusp number)) (return))
+                      (setf turns number))
+                     ((equal choice "TWIST")
+                      (unless (member (string-literal (second tokens)) '("_CW" "_CCW" "CW" "CCW") :test #'equalp)
+                        (return)))
+                     ((equal choice "TURN HEIGHT")
+                      (when (and number turns (/= (* turns (abs number)) (/ (first height) (second height))))
+                        (funcall issue "ALV-CMD-423" (second tokens)
+                                 (format nil "Turns times absolute pitch yields ~A. Reconcile pitch and turns with required height ~A"
+                                         (* turns (abs number)) (/ (first height) (second height)))
+                                 :warning))
+                      (return))
+                     (t (return)))))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -296,5 +332,7 @@
          (funcall issue "ALV-CMD-417" (second args)
                   (format nil "POLYGON received ~D sides. Choose a count from 3 through 1024" count)
                   :warning))))
+    ((equal name "HELIX")
+     (check-helix-height analysis args values facts issue))
     ;; End of geometry checks.
     ))
