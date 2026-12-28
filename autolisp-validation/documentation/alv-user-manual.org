@@ -2125,6 +2125,10 @@ ALV-CMD-459 checks AutoCAD and BricsCAD PROJECTGEOMETRY under --advanced. Specif
 
 ALV-CMD-460 checks AutoCAD and BricsCAD SECTION and LIVESECTION under --advanced. Specify :section-result "region" when ENTLAST is verified to return the newly created static region or "absent" if no region was created. ALV tracks aliases and object conversions into LIVESECTION. Existing static bindings can be listed in :static-sections. Create a SECTIONPLANE for live cutting.
 
+** Check jog insertion against the current section polyline
+
+ALV-CMD-461 checks AutoCAD SECTIONPLANEJOG under --advanced. Supply :section-lines rows (binding point point ...) in traversal order with 2D or 3D integer coordinates in the same frame and units as the pick. ALV checks each bounded segment, including prior jogs, without closing the polyline. Missing points and dimension mismatches are inconclusive.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

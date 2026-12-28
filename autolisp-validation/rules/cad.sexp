@@ -13872,14 +13872,14 @@
     (:id "ALV-CMD-460-NEG" :kind :negative :status :scenario :fixture "Create verified SECTIONPLANE object or regenerate static section" :expect :no-finding)
     (:id "ALV-CMD-460-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-461" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-461" :revision 2 :category :cmd :volume :cad
    :title "Section jog insertion point not on current section line"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Section jog insertion point not on current section line" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SECTIONPLANEJOG")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SECTIONPLANEJOG" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-461-POS" :kind :positive :status :scenario :fixture "Verified point outside resolved section line" :expect :finding)
     (:id "ALV-CMD-461-NEG" :kind :negative :status :scenario :fixture "Select valid point on section" :expect :no-finding)

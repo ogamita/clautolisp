@@ -201,5 +201,13 @@
      (funcall issue "ALV-CMD-460" (second args)
               "SECTION creates a static 2D region. Use SECTIONPLANE for live sectioning or regenerate the region"
               :warning))
+    ((and (target-matches-p target :autocad) (equal name "SECTIONPLANEJOG"))
+     (let ((line (rest (mesh-row (second args) facts :section-lines)))
+           (point (construction-point analysis (third args) (third values))))
+       (when (and line point (= (length point) (length (first line)))
+                  (not (loop for (a b) on line while b thereis (point-on-mesh-edge-p point a b))))
+         (funcall issue "ALV-CMD-461" (third args)
+                  "The jog point is outside the current section line. Pick a point on one of its segments"
+                  :warning))))
     ;; End of surface checks.
     ))
