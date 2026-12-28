@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check workspace deletion against required configurations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check remaining providers of required tools on customization unload. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Distinguish menu customization from AutoCAD palette settings. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

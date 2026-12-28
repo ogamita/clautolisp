@@ -410,5 +410,13 @@
                     (format nil "Unloading ~A removes required tool ~A. Retain the group or provide a replacement" key tool)
                     :warning)
            (return)))))
+    ((and (equal name "WORKSPACE")
+          (reference-choice analysis name (second args) '(("DELETE" "_D" "_DELETE"))))
+     (let ((key (third values)) (replaced (getf facts :replaced-workspaces :unknown)))
+       (when (and (stringp key) (member key (getf facts :required-workspaces) :test #'string-equal)
+                  (not (eq replaced :unknown)) (not (member key replaced :test #'string-equal)))
+         (funcall issue "ALV-CMD-276" (third args)
+                  (format nil "Workspace ~A is required. Migrate its dependencies before deleting it" key)
+                  :warning))))
     ;; End of file command checks.
     ))

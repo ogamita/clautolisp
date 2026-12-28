@@ -665,6 +665,8 @@ ALV-CMD-273 checks AutoCAD CUIEXPORT and CUIIMPORT under --advanced. Specify :cu
 ALV-CMD-274 checks CUSTOMIZE for autocad targets under portability with :command-facts (:customize-scope "menu"). AutoCAD CUSTOMIZE manages tool palettes and groups. Use CUI to customize menus.
 .PP
 ALV-CMD-275 checks native CUIUNLOAD under --advanced. Specify :cui-unload "removed" or "cancelled", :cui-groups (("Office" ("Stamp"))) as the complete active provider inventory before unloading and :required-tools as tool IDs. For dialog selection name :cui-selected-group. An equivalent remaining provider satisfies the dependency.
+.PP
+ALV-CMD-276 checks native WORKSPACE Delete under --advanced. Specify :required-workspaces and the complete list :replaced-workspaces of names with an approved migration. Use an explicit empty replacement list if none exist. The target follows the international or localized Delete option.
 .SH EXIT STATUS
 .TP
 .B 0
