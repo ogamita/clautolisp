@@ -525,5 +525,12 @@
          (funcall issue "ALV-CMD-396" (third args)
                   "Edge extraction needs adjacent planar patches with a unique intersection line. Verify both picks"
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "PCEXTRACTSECTION")
+          (edge-input-p (second args)) (name-of (second args)))
+     (let ((status (second (assoc (name-of (second args)) (getf facts :cloud-sections) :test #'string-equal))))
+       (when (equal status "disabled")
+         (funcall issue "ALV-CMD-397" (second args)
+                  "The selected cloud has a disabled section. Enable and verify live sectioning before extracting geometry"
+                  :warning))))
     ;; End of point cloud checks.
     ))

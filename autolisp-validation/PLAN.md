@@ -535,3 +535,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-394 Check independence of the three selected corner planes.
 - [x] ALV-CMD-395 Track PDMODE restoration after successful corner extraction.
 - [x] ALV-CMD-396 Check segment adjacency and parallel planes before edge extraction.
+- [x] ALV-CMD-397 Check live section status for the selected point cloud.

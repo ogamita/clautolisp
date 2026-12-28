@@ -1789,6 +1789,10 @@ ALV-CMD-395 checks AutoCAD PCEXTRACTCORNER under --advanced. Specify :pdmode (0 
 
 ALV-CMD-396 checks AutoCAD PCEXTRACTEDGE under --advanced. Provide :segment-normals for both picks or :segment-contact "adjacent" or "separate" for the actual pair of finite patches. Parallel or antiparallel normals prevent a unique edge even when a contact is reported. Independent plane directions alone cannot establish adjacency.
 
+** Check live section status for the selected point cloud
+
+ALV-CMD-397 checks AutoCAD PCEXTRACTSECTION under --advanced. Provide :cloud-sections rows (cloud-variable status) for existing section objects, with status "live" or "disabled". Only an identified disabled section on the selected scan triggers the warning. Omitted or rebound selections are unknown.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

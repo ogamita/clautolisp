@@ -12442,14 +12442,14 @@
     (:id "ALV-CMD-396-NEG" :kind :negative :status :scenario :fixture "Select verified adjacent intersecting segments and validate derived edge" :expect :no-finding)
     (:id "ALV-CMD-396-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-397" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-397" :revision 2 :category :cmd :volume :cad
    :title "Section extraction attempted without live section enabled"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Section extraction attempted without live section enabled" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: PCEXTRACTSECTION")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PCEXTRACTSECTION" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-397-POS" :kind :positive :status :scenario :fixture "Verified section object exists but live section disabled" :expect :finding)
     (:id "ALV-CMD-397-NEG" :kind :negative :status :scenario :fixture "Enable verified live section before extraction" :expect :no-finding)
