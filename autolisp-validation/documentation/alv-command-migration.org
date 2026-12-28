@@ -1937,6 +1937,10 @@ ALV-CMD-432 checks AutoCAD MESHCOLLAPSE under --advanced. Provide :mesh-collapse
 
 ALV-CMD-433 checks AutoCAD MESHCREASE under --advanced. Specify :mesh-smoothness rows (binding level) for the parent mesh of each selected subobject and :stored-creases for confirmed resulting creases. Use :crease-inspection "visual" for appearance alone or "property" for direct inspection. Positive values and Always can be invisible at level zero.
 
+** Check zero mesh crease values against required sharp edges
+
+ALV-CMD-434 checks AutoCAD MESHCREASE under --advanced. List existing creased subobject bindings in :existing-creases and those that must stay sharp in :required-creases. A numeric zero after selection removes the crease. Positive levels, Always and unknown values do not trigger this check.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

@@ -526,6 +526,8 @@
     (:converted-crop-solids ("body"))
     (:ordinary-solids ("body"))
     (:stored-creases ("e"))
+    (:existing-creases ("e"))
+    (:required-creases ("e"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

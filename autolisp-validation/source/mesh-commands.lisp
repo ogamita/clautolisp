@@ -26,12 +26,22 @@
          (every (lambda (id) (= 2 (count id vertices :test #'equal))) vertices)
          (mesh-connected-p edges (lambda (a b) (intersection (rest a) (rest b) :test #'equal))))))
 
+(defun protected-crease-p (pick facts)
+  (and (selected-entity-p pick facts :existing-creases)
+       (selected-entity-p pick facts :required-creases)))
+
 (defun check-mesh-crease (analysis args values facts issue)
   (multiple-value-bind (picks tail) (mesh-selection (rest args))
     (when (and picks tail)
       (let* ((value (nth (- (length values) (length tail)) values))
              (level (or (command-number value)
                         (and (stringp value) (<= (length value) 128) (unsigned-decimal-value value)))))
+        (when (and level (zerop level))
+          (dolist (pick picks)
+            (when (protected-crease-p pick facts)
+              (funcall issue "ALV-CMD-434" pick
+                       "Zero removes this required crease. Use a suitable positive level or Always"
+                       :warning))))
         (when (and (equal "visual" (getf facts :crease-inspection))
                    (or (and level (plusp level))
                        (reference-choice analysis "MESHCREASE" (first tail) '(("ALWAYS" "_A" "_ALWAYS")))))
