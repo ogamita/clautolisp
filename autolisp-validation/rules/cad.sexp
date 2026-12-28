@@ -13313,14 +13313,14 @@
     (:id "ALV-CMD-417-NEG" :kind :negative :status :scenario :fixture "Choose permitted number of sides" :expect :no-finding)
     (:id "ALV-CMD-417-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-418" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-418" :revision 2 :category :cmd :volume :cad
    :title "Inscribed versus circumscribed radius used with incompatible design meaning"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Inscribed versus circumscribed radius used with incompatible design meaning" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POLYGON" "AutoLISP Spec 0.14.87 / Command Entry: PYRAMID")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POLYGON" "AutoLISP Spec 0.14.87 / Command Entry: PYRAMID" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-418-POS" :kind :positive :status :scenario :fixture "Verified radius derived as apothem but inscribed option selected or converse" :expect :finding)
     (:id "ALV-CMD-418-NEG" :kind :negative :status :scenario :fixture "Select corresponding option or convert radius using side count" :expect :no-finding)

@@ -137,7 +137,38 @@
            (when (and (< start (length value)) (every #'digit-char-p (subseq value start)))
              (parse-integer value))))))
 
+(defun polygon-center-index (analysis name args values)
+  (cond ((equal name "POLYGON")
+         (let ((n (polygon-side-count (second values))))
+           (when (or (equal "" (second values)) (and n (<= 3 n 1024))) 2)))
+        ((reference-choice analysis name (second args) '(("SIDES" "_S" "_SIDES")))
+         (let ((n (polygon-side-count (third values))))
+           (when (and n (>= n 3)) 3)))
+        (t 1)))
+
+(defun polygon-radius-mode (analysis name token)
+  (reference-choice analysis name token
+                    (if (equal name "POLYGON")
+                        '(("INSCRIBED IN CIRCLE" "_I" "_INSCRIBED")
+                          ("CIRCUMSCRIBED ABOUT CIRCLE" "_C" "_CIRCUMSCRIBED"))
+                        '(("INSCRIBED" "_I" "_INSCRIBED") ("CIRCUMSCRIBED" "_C" "_CIRCUMSCRIBED")))))
+
+(defun check-polygon-radius (analysis name args values facts issue)
+  (let* ((center (polygon-center-index analysis name args values))
+         (mode (and center (command-point-input-p analysis (nth center args))
+                    (polygon-radius-mode analysis name (nth (1+ center) args))))
+         (radius (and mode (command-number (nth (+ 2 center) values))))
+         (design (getf facts :design-radius))
+         (reference (getf facts :radius-reference)))
+    (when (and radius design reference (= radius (/ (first design) (second design)))
+               (if (member mode '("INSCRIBED" "INSCRIBED IN CIRCLE") :test #'equal) (equal reference "side") (equal reference "vertex")))
+      (funcall issue "ALV-CMD-418" (nth (1+ center) args)
+               "Inscribed takes the center-to-vertex radius and Circumscribed the center-to-side distance. Switch modes or convert the radius"
+               :warning))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
+  (when (member name '("POLYGON" "PYRAMID") :test #'equal)
+    (check-polygon-radius analysis name args values facts issue))
   (cond
     ((and (target-matches-p target :autocad)
           (member name '("CVADD" "CVREMOVE") :test #'equal)

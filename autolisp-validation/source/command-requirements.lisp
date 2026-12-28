@@ -380,6 +380,7 @@
                     :map-mode-use ("change" "inspect")
                     :rectangle-corners ("sharp" "any")
                     :rectangle-shaping ("fillet" "chamfer" "off")
+                    :radius-reference ("side" "vertex")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
