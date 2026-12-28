@@ -473,6 +473,10 @@ ALV-CMD-066 checks SWEEP, REVOLVE and EXTRUDE on native CAD and PRESSPULL on Aut
 
 ALV-CMD-067 checks AutoCAD SURFSCULPT under --advanced. Specify all named members of a known non-watertight enclosure with :command-facts (:gapped-enclosure ("top" "side" "base")). The selection must match the complete set. Extra surfaces may close the gap. Rebinding any member invalidates the geometric fact.
 
+** Check SURFUNTRIM against trim provenance
+
+ALV-CMD-068 checks AutoCAD SURFUNTRIM under --advanced with :command-facts (:auto-trimmed ("edge" "sheet") :untrim-use "restore"). Name edges or surfaces with cuts known to come from SURFACEAUTOTRIM or PROJECTGEOMETRY. Changing the current setting does not change the origin of an old cut.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

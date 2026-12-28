@@ -140,6 +140,7 @@
     (:loft-sections ("profile"))
     (:open-profiles ("edge"))
     (:gapped-enclosure ("top" "side" "base"))
+    (:auto-trimmed ("edge" "sheet"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

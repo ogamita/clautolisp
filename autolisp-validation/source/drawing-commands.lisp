@@ -426,6 +426,15 @@
                                    (getf facts :gapped-enclosure) :test #'string-equal)))
        (funcall issue "ALV-CMD-067" (first args)
                 "SURFSCULPT requires a watertight volume. Close the gap between the selected surfaces" :warning))
+      ((and (target-matches-p target :autocad) (equal name "SURFUNTRIM")
+            (equal "restore" (getf facts :untrim-use)))
+       (let* ((inputs (if (member (string-literal (second args)) '("_SUR" "_SURFACES") :test #'equalp)
+                          (cddr args) (rest args)))
+              (cut (find-if (lambda (item) (selected-entity-p item facts :auto-trimmed))
+                            inputs :end (position-if-not #'edge-input-p inputs))))
+         (when cut
+           (funcall issue "ALV-CMD-068" cut
+                    "SURFUNTRIM cannot restore cuts made by automatic projection trimming. Retain the original surface" :warning))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))
