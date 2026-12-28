@@ -21,6 +21,9 @@
       "TCASE")
     (:dialog :native "DSETTINGS" "OPTIONS" "SYSVDLG" "TABLESTYLE" "MLSTYLE" "QUICKCALC" "FIND"
       "SPELL" "TOLERANCE" "SECURITYOPTIONS")
+    (:inquiry :autocad "ACADINFO" "TREESTAT")
+    (:inquiry :bricscad-v25 "COMMANDS" "DATE" "REDSDKINFO" "-XLIST")
+    (:inquiry :native "ID" "QUICKCALC" "STATUS" "TIME" "XLIST" "VPSCALE")
     ))
 
 (defun command-effect-p (target name group)
@@ -37,7 +40,7 @@
          (if (edge-input-p (first inputs)) (second inputs) (first inputs)))
         (t (first inputs))))
 
-(defun check-command-effect (target name args facts issue)
+(defun check-command-effect (analysis target name args facts issue)
   (cond
     ((and (member (getf facts :panel-use) '("model" "completion") :test #'equal)
           (equal "visibility" (getf facts :panel-action))
@@ -58,5 +61,14 @@
          (funcall issue "ALV-CMD-533" token
                   (format nil "~A requires interaction here. Use a verified command-line interface for unattended input" name)
                   :warning))))
+    ((and (member (getf facts :inquiry-use) '("typed" "model") :test #'equal)
+          (command-effect-p target name :inquiry)
+          (or (not (equal name "TIME")) (null (rest args))
+              (reference-choice analysis name (second args) '(("DISPLAY" "_D" "_DISPLAY")))))
+     (funcall issue "ALV-CMD-534" (first args)
+              (if (equal "typed" (getf facts :inquiry-use))
+                  "The command return does not contain typed report data. Read the value through a verified API"
+                  "This inquiry does not edit model geometry. Invoke the required edit and check its result")
+              :warning))
     ;; End of command effect checks.
     ))

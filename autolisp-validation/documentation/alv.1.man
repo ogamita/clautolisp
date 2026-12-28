@@ -1181,6 +1181,8 @@ ALV-CMD-531 checks the documented palette, ribbon and panel commands under --adv
 ALV-CMD-532 checks documented display, navigation and window commands under --advanced. Specify :view-use "geometry" when a consumer expects the command itself to change model geometry, or "presentation" for display, camera and window effects. Availability without a documented effect is inconclusive.
 .PP
 ALV-CMD-533 checks documented interactive commands under --advanced. Specify :interaction "batch" and :dialog-interface "dialog" for a verified interactive branch or "prompts" for a compatible token interface. Exclude the SETTINGSSEARCH keyword list, the TCASE selection and the TOLERANCE insertion point. Unknown dialog behavior remains inconclusive.
+.PP
+ALV-CMD-534 checks the documented inquiry commands under --advanced. Specify :inquiry-use "typed" for a caller relying on the command return as report data, "model" for a required drawing mutation, or "report" for an independently consumed report. TIME is checked on its default or Display path only. Reading LASTPOINT separately after ID is distinct from relying on the return value.
 .SH EXIT STATUS
 .TP
 .B 0

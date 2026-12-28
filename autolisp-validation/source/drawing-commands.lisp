@@ -488,7 +488,7 @@
       (check-geographic-command analysis target name args values facts state issue)
       (check-native-management analysis target driver args values facts state issue)
       (check-plot-command analysis target name args values facts state issue)
-      (check-command-effect target name args facts issue)
+      (check-command-effect analysis target name args facts issue)
       (check-session-command analysis target name args values facts state issue)
       (check-view-command analysis target name args values facts state issue)
       (check-constraint-command analysis target name args values facts state issue))

@@ -2337,6 +2337,10 @@ ALV-CMD-532 checks documented display, navigation and window commands under --ad
 
 ALV-CMD-533 checks documented interactive commands under --advanced. Specify :interaction "batch" and :dialog-interface "dialog" for a verified interactive branch or "prompts" for a compatible token interface. Exclude the SETTINGSSEARCH keyword list, the TCASE selection and the TOLERANCE insertion point. Unknown dialog behavior remains inconclusive.
 
+** Check inquiry commands against typed results and model edits
+
+ALV-CMD-534 checks the documented inquiry commands under --advanced. Specify :inquiry-use "typed" for a caller relying on the command return as report data, "model" for a required drawing mutation, or "report" for an independently consumed report. TIME is checked on its default or Display path only. Reading LASTPOINT separately after ID is distinct from relying on the return value.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

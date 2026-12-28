@@ -460,6 +460,7 @@
                     :panel-use ("model" "completion" "visibility")
                     :view-use ("geometry" "presentation")
                     :dialog-interface ("dialog" "prompts")
+                    :inquiry-use ("typed" "model" "report")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
