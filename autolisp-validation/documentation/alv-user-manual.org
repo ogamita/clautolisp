@@ -982,6 +982,10 @@ ALV-CMD-174 checks native DCHORIZONTAL, DCVERTICAL, GCHORIZONTAL and GCVERTICAL 
 
 ALV-CMD-175 checks native GCFIX under --advanced with :constraint-result "success", :other-locks "none" and :pose-use "fixed". A literal point or a binding in :constraint-points ("node") fixes only a node. Object and Entity choices are excluded.
 
+** Check protected sizes against GCEQUAL selection order
+
+ALV-CMD-176 checks native GCEQUAL under --advanced with :constraint-result "success". Supply :entity-sizes (("a" "length" 5) ("b" "length" 8)) and :protected-sizes ("b"). Use exact positive integer lengths or radii in common units. The first object sets the size. In Multiple mode ALV checks each following object against that first object.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

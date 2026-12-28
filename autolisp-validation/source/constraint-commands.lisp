@@ -38,6 +38,27 @@
           (and (edge-input-p (second inputs)) (edge-input-p (third inputs)))
           (edge-input-p (first inputs)))))
 
+(defun equal-constraint-picks (analysis inputs)
+  (let* ((mode (reference-choice analysis "GCEQUAL" (first inputs)
+                                 '(("MULTIPLE" "_M" "_MULTIPLE") ("OBJECT" "_O" "_OBJECT"))))
+         (data (if mode (rest inputs) inputs)))
+    (cond ((equal mode "MULTIPLE") (named-selection data))
+          ((and (edge-pair-p data) (every #'name-of data)) data))))
+
+(defun check-equal-constraint (analysis inputs facts issue)
+  (let* ((picks (equal-constraint-picks analysis inputs))
+         (sizes (getf facts :entity-sizes))
+         (base (and picks (assoc (name-of (first picks)) sizes :test #'string-equal))))
+    (when base
+      (dolist (item (rest picks))
+        (let ((size (assoc (name-of item) sizes :test #'string-equal)))
+          (when (and size (selected-entity-p item facts :protected-sizes)
+                     (equal (second size) (second base)) (/= (third size) (third base)))
+            (funcall issue "ALV-CMD-176" item
+                     (format nil "GCEQUAL changes this protected ~A from ~D to ~D to match the first object"
+                             (second size) (third size) (third base))
+                     :warning)))))))
+
 (defun check-constraint-command (analysis target name args facts state issue)
   (declare (ignorable analysis state))
   (cond
@@ -89,5 +110,7 @@
      (funcall issue "ALV-CMD-175" (second args)
               "Fixing one point allows rotation about it. Fix the whole entity or constrain its orientation"
               :warning))
+    ((and (equal name "GCEQUAL") (equal "success" (getf facts :constraint-result)))
+     (check-equal-constraint analysis (rest args) facts issue))
     ;; End of constraint checks.
     ))

@@ -102,7 +102,7 @@
   (or (string-literal arg) (option-number-p arg) (protocol-point-p arg)
       (named-p arg "NIL") (named-p arg "T")))
 
-(defparameter *entity-binding-keys* '(:line-entities :arc-entities :distinct-polylines :closed-entities :separate-loops :solid-entities :region-entities :surface-entities :minuends :subtrahends :disjoint-solids :loft-sections :open-profiles :auto-trimmed :edited-edges :xref-entities :overlap-entities :locked-entities :frozen-entities :broken-ole-links :open-meshes :host-only :attribute-inserts :instance-geometry :customized-references :renamed-layout-blocks :external-components :localization-set :opening-inserts :closure-required :healed-openings :constrained-entities :constraint-scope :parametric-inserts :parameter-edits :nonstructural-solids :location-required :matched-entities :property-edit-set :single-solid-use :decomposed-solids :inversion-inputs :inversion-scope :planar-references :eccentric-axes :axis-required :ordinary-viewports :manual-spaces :changed-space-boundaries :fresh-quantity-use :auto-dimensioned :nonassociative-dimensions :dimensioned-entities :hidden-dimensions :constraint-points :minsert-entities :mtext-entities))
+(defparameter *entity-binding-keys* '(:line-entities :arc-entities :distinct-polylines :closed-entities :separate-loops :solid-entities :region-entities :surface-entities :minuends :subtrahends :disjoint-solids :loft-sections :open-profiles :auto-trimmed :edited-edges :xref-entities :overlap-entities :locked-entities :frozen-entities :broken-ole-links :open-meshes :host-only :attribute-inserts :instance-geometry :customized-references :renamed-layout-blocks :external-components :localization-set :opening-inserts :closure-required :healed-openings :constrained-entities :constraint-scope :parametric-inserts :parameter-edits :nonstructural-solids :location-required :matched-entities :property-edit-set :single-solid-use :decomposed-solids :inversion-inputs :inversion-scope :planar-references :eccentric-axes :axis-required :ordinary-viewports :manual-spaces :changed-space-boundaries :fresh-quantity-use :auto-dimensioned :nonassociative-dimensions :dimensioned-entities :hidden-dimensions :constraint-points :protected-sizes :minsert-entities :mtext-entities))
 
 (defun record-drawing-variable (state name arg)
   ;; The last pair of distance writes must still be relevant at selection.
@@ -211,7 +211,7 @@
                                                           (member (name-of target) pair :test #'string-equal))
                                                         parents)
                                              (effect-state-facts s)))))
-                         do (dolist (key '(:structural-axes :path-z-ranges :external-instances :section-files :xref-edit-files :data-link-files))
+                         do (dolist (key '(:entity-sizes :structural-axes :path-z-ranges :external-instances :section-files :xref-edit-files :data-link-files))
                               (let ((links (getf (effect-state-facts s) key)))
                                 (when (assoc (name-of target) links :test #'string-equal)
                                   (setf (effect-state-facts s)

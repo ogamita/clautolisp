@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check protected sizes against GCEQUAL selection order. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check remaining rotation after a point-only fixed constraint. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check dimensional and geometric axes against the current UCS. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
