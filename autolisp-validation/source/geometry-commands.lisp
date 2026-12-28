@@ -166,12 +166,28 @@
                "Inscribed takes the center-to-vertex radius and Circumscribed the center-to-side distance. Switch modes or convert the radius"
                :warning))))
 
+(defun workplane-primitive-p (analysis name args facts)
+  (let ((tilted (equal "tilted" (getf facts :ucs-normal))))
+    (cond ((member name '("BOX" "WEDGE") :test #'equal)
+           (or tilted (equal "rotated" (getf facts :ucs-axes))))
+          ((equal name "CYLINDER")
+           (and tilted
+                (not (some (lambda (token)
+                             (reference-choice analysis name token
+                                               '(("AXIS ENDPOINT" "_A" "_AXIS" "_AXISENDPOINT" "_AXIS ENDPOINT"))))
+                           (rest args))))))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
              (equal "lite" (getf facts :edition)) (equal "acis" (getf facts :primitive-use)))
     (funcall issue "ALV-CMD-419" (first args)
              (format nil "BricsCAD Lite uses AI_~A mesh geometry. Use a solid-capable edition or adapt the ACIS consumer" name)
+             :warning))
+  (when (and (equal "world" (getf facts :primitive-frame))
+             (workplane-primitive-p analysis name args facts))
+    (funcall issue "ALV-CMD-420" (first args)
+             "The active workplane changes the required world alignment. Set UCS World or transform the primitive"
              :warning))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))

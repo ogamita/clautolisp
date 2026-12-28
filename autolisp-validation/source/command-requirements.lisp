@@ -382,6 +382,7 @@
                     :rectangle-shaping ("fillet" "chamfer" "off")
                     :radius-reference ("side" "vertex")
                     :primitive-use ("acis" "mesh")
+                    :primitive-frame ("world" "current" "transformed")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
