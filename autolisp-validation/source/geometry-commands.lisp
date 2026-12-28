@@ -314,6 +314,12 @@
                       ("PYRAMID" "_PYRAMID") ("SPHERE" "_SPHERE")
                       ("WEDGE" "_WEDGE") ("TORUS" "_TORUS"))))
 
+(defun apparent-intersection-token (analysis name args)
+  (cond ((equal name "2DINTERSECTION") (first args))
+        ((member name '("LINE" "PLINE") :test #'equal)
+         (let ((token (find-if-not (lambda (arg) (command-point-input-p analysis arg)) (rest args))))
+           (when (equal "2DINTERSECTION" (protocol-command analysis token)) token)))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -337,6 +343,14 @@
     (funcall issue "ALV-CMD-422" (first args)
              "WEDGE tapers along the current X axis. Align that axis with the required slope or transform the result"
              :warning))
+  (when (and (eq target :bricscad-v25) (equal "spatial" (getf facts :snap-proof)))
+    (let* ((pair (getf facts :apparent-points))
+           (a (first pair)) (b (second pair))
+           (token (apparent-intersection-token analysis name args)))
+      (when (and token pair (= (first a) (first b)) (= (second a) (second b)) (/= (third a) (third b)))
+        (funcall issue "ALV-CMD-466" token
+                 "The apparent intersection has two distinct depths. Verify a spatial intersection before using the snap"
+                 :warning))))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond

@@ -2116,6 +2116,10 @@ ALV-CMD-464 checks AutoCAD FILLETEDGE under --advanced. Provide :tangent-chains 
 
 ALV-CMD-465 checks AutoCAD CHAMFEREDGE under --advanced. Provide :edge-faces rows (edge-binding face-ID ...) with all incident faces and unique IDs across solids. ALV intersects the face sets for explicit edge picks until Enter or a different prompt. Pairwise adjacency is insufficient. Missing rows cannot establish a conflict by themselves.
 
+** Check apparent intersection snaps against spatial coincidence
+
+ALV-CMD-466 checks BricsCAD V25 2DINTERSECTION under --advanced, standalone or at a LINE or PLINE point prompt. Provide :apparent-points ((x y z) (x y z)) for the snap actually acquired, in common integer view coordinates, and :snap-proof "spatial" or "projected". A shared projection with different depths cannot establish 3D coincidence. Omit the points if the toggle disables snapping or acquisition is unknown.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

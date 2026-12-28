@@ -1045,6 +1045,8 @@ ALV-CMD-463 checks BricsCAD V25 SECTIONPLANETOBLOCK under --advanced. Supply :se
 ALV-CMD-464 checks AutoCAD FILLETEDGE under --advanced. Provide :tangent-chains rows (seed-binding additional-edge-ID ...) for verified tangent propagation, excluding the picked edge itself. ALV checks the added IDs against :protected-edges only when Chain is selected. Explicit edge and Loop selections use separate prompts.
 .PP
 ALV-CMD-465 checks AutoCAD CHAMFEREDGE under --advanced. Provide :edge-faces rows (edge-binding face-ID ...) with all incident faces and unique IDs across solids. ALV intersects the face sets for explicit edge picks until Enter or a different prompt. Pairwise adjacency is insufficient. Missing rows cannot establish a conflict by themselves.
+.PP
+ALV-CMD-466 checks BricsCAD V25 2DINTERSECTION under --advanced, standalone or at a LINE or PLINE point prompt. Provide :apparent-points ((x y z) (x y z)) for the snap actually acquired, in common integer view coordinates, and :snap-proof "spatial" or "projected". A shared projection with different depths cannot establish 3D coincidence. Omit the points if the toggle disables snapping or acquisition is unknown.
 .SH EXIT STATUS
 .TP
 .B 0
