@@ -6917,14 +6917,14 @@
     (:id "ALV-CMD-123-NEG" :kind :negative :status :scenario :fixture "Use a verified actual document-close operation and check remaining documents" :expect :no-finding)
     (:id "ALV-CMD-123-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-124" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-124" :revision 2 :category :cmd :volume :cad
    :title "Partial drawing enumeration treated as complete drawing inventory"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :object-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Partial drawing enumeration treated as complete drawing inventory" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: PARTIALOPEN" "AutoLISP Spec 0.14.87 / Command Entry: OPEN" "AutoLISP Spec 0.14.87 / System Variable Entry: FULLOPEN")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PARTIALOPEN" "AutoLISP Spec 0.14.87 / Command Entry: OPEN" "AutoLISP Spec 0.14.87 / System Variable Entry: FULLOPEN" "rules/spec-sysvar-contracts-0.14.87.tsv" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-124-POS" :kind :positive :status :scenario :fixture "Verified partially open view or layers; selection inventory used as complete drawing result" :expect :finding)
     (:id "ALV-CMD-124-NEG" :kind :negative :status :scenario :fixture "Fully open drawing or restrict obligation to proven loaded subset" :expect :no-finding)

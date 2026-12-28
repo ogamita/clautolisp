@@ -697,6 +697,10 @@ ALV-CMD-122 checks BricsCAD V25 under --advanced with :usave-closeall "available
 
 ALV-CMD-123 checks AutoCAD FILETABCLOSE under --advanced when :open-drawings ("a.dwg") is nonempty and :document-exit "empty" requires no open documents on return. A successful CLOSEALL discharges the obligation. A cancelled close, or CLOSEALLOTHER with a known active drawing, leaves documents open.
 
+** Check whole-drawing SSGET inventories after a partial open
+
+ALV-CMD-124 checks unfiltered SSGET "_X" or "X" with :inventory-scope "drawing" under --advanced on AutoCAD. Set :fullopen 0 for a partially open entry drawing or 1 for a fully loaded drawing. After PARTIALOPEN or OPEN, supply the verified :open-extent "partial", "full" or "cancelled". A cancelled open preserves the entry state. Use :inventory-scope "loaded" for intentional subset inventories.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
