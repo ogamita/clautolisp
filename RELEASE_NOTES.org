@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Verify drawing space requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check protected scale deletion. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Detect freezing the current layer. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

@@ -492,4 +492,15 @@
                    (asdf:system-relative-pathname
                     "autolisp-validation" "../probes/sunset/results/more-commands-18-bricscad-v26-macos.txt")
                    :external-format :utf-8)))
+  (loop for (command wrong right) in '(("_ALIGNSPACE" "model" "paper")
+                                           ("_VPSYNC" "viewport" "paper")
+                                           ("PLACERVUE" "model" "paper")
+                                           ("_DMTHREAD" "paper" "model")
+                                           ("_SOLPROF" "model" "viewport"))
+        for text = (format nil "(command ~S)" command)
+        do (assert (drawing-hit "ALV-CMD-018" text (list :space wrong) "bricscad-v25"))
+           (assert (not (drawing-hit "ALV-CMD-018" text (list :space right) "bricscad-v25")))
+           (assert (not (drawing-hit "ALV-CMD-018" text nil "bricscad-v25"))))
+  (assert (not (drawing-hit "ALV-CMD-018" "(command \"_ALIGNSPACE\")"
+                            '(:space "model") "autocad-2022")))
   :done)

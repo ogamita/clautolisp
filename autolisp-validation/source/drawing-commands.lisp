@@ -1,5 +1,15 @@
 (in-package #:clautolisp.alv)
 
+(defun required-space (name target)
+  (cond ((and (equal name "SOLPROF")
+              (member target '(:autocad-2022 :autocad-2026 :bricscad-v25 :bricscad-v26 :bricscad-v27)))
+         '("viewport"))
+        ((and (member name '("ALIGNSPACE" "VPSYNC") :test #'equal)
+              (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27)))
+         '("paper"))
+        ((and (equal name "PLACEVIEW") (eq target :bricscad-v25)) '("paper"))
+        ((and (equal name "DMTHREAD") (eq target :bricscad-v25)) '("model" "viewport"))))
+
 (defun check-drawing-command (analysis state args issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -16,6 +26,11 @@
                               (member scale (getf facts :referenced-scales) :test #'equal)))
            (funcall issue "ALV-CMD-017" (third args)
                     "Cannot delete the protected, current or referenced scale" :warning))))
+      ((and (getf facts :space) (required-space name target))
+       (let ((allowed (required-space name target)))
+         (unless (member (getf facts :space) allowed :test #'equal)
+           (funcall issue "ALV-CMD-018" (first args)
+                    (format nil "~A requires ~{~A~^ or ~} space" name allowed) :warning))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

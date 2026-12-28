@@ -144,6 +144,8 @@ ALV-CMD-015 is available for the five conditional migration recipes. A recognize
 ALV-CMD-016 checks -LAYER Freeze against the current layer on BricsCAD V25 to V27. Use :command-facts (:current-layer "A") for the initial drawing or set CLAYER explicitly. The exact layer name ignores case. Unknown changes invalidate this fact.
 .PP
 ALV-CMD-017 recognizes -SCALELISTEDIT Delete on BricsCAD V25 through V27. The 1:1 scale is protected. Supply :current-scale or :referenced-scales (a list of names) in :command-facts for other protected scales. A literal CANNOSCALE assignment updates the current name.
+.PP
+ALV-CMD-018 accepts :space "model", "paper" or "viewport" in :command-facts. Viewport means model space inside a layout viewport. Check ALIGNSPACE, VPSYNC and SOLPROF on BricsCAD, SOLPROF on AutoCAD, and PLACEVIEW and DMTHREAD on measured BricsCAD V25.
 .SH EXIT STATUS
 .TP
 .B 0

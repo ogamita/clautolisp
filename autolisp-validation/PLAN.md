@@ -156,3 +156,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-015 Verify the migration rule against its target matrix.
 - [x] ALV-CMD-016 Detect freezing the current layer.
 - [x] ALV-CMD-017 Check protected scale deletion.
+- [x] ALV-CMD-018 Verify drawing space requirements.

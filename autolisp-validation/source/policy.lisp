@@ -118,7 +118,10 @@
           when (member k '(:max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms))
             do (check-type v (integer 1)))
     (let ((facts (getf policy :command-facts)))
-      (validate-fields facts '(:current-layer :current-scale :referenced-scales))
+      (validate-fields facts '(:space :current-layer :current-scale :referenced-scales))
+      (when (and (member :space facts)
+                 (not (member (getf facts :space) '("model" "paper" "viewport") :test #'equal)))
+        (error "Expected model, paper or viewport space"))
       (loop for (key value) on facts by #'cddr
             unless (if (eq key :referenced-scales)
                        (and (listp value) (every (lambda (x) (and (stringp x) (plusp (length x)))) value))
