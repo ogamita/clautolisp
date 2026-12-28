@@ -15121,14 +15121,14 @@
     (:id "ALV-CMD-509-NEG" :kind :negative :status :scenario :fixture "Select verified dialect-specific security capability and check resulting state" :expect :no-finding)
     (:id "ALV-CMD-509-UNKNOWN" :kind :unknown :status :scenario :fixture "Exact product, version or effect unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-510" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-510" :revision 2 :category :cmd :volume :cad
    :title "Sharing or mailing drawing exceeds explicit disclosure scope"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :taint :effects :file-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
    :parameters ()
    :message "Sharing or mailing drawing exceeds explicit disclosure scope" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SHARE" "AutoLISP Spec 0.14.87 / Command Entry: MAIL")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SHARE" "AutoLISP Spec 0.14.87 / Command Entry: MAIL" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-510-POS" :kind :positive :status :scenario :fixture "Verified drawing or edit permission leaves authorized recipient or access scope" :expect :finding)
     (:id "ALV-CMD-510-NEG" :kind :negative :status :scenario :fixture "Authorize actual recipients, file and permissions before sharing" :expect :no-finding)

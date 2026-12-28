@@ -39,6 +39,12 @@
       (setf (effect-state-facts state)
             (list* :script-recording phase :capture-commands required (effect-state-facts state))))))
 
+(defun authorized-disclosure-p (delivery grants)
+  (destructuring-bind (drawing recipient access) delivery
+    (or (member delivery grants :test #'equal)
+        (and (equal access "view")
+             (member (list drawing recipient "edit") grants :test #'equal)))))
+
 (defun check-session-command (analysis target name args values facts state issue)
   (cond
     ((and (equal name "ARRAYEDIT") (edge-input-p (second args))
@@ -110,5 +116,18 @@
                                      ((equal capability "drawing") "drawing encryption")
                                      (t "executable restrictions")))
                   :warning))))
+    ((and (security-checks-p analysis)
+          (or (and (target-matches-p target :autocad) (equal name "SHARE"))
+              (and (eq target :bricscad-v25) (equal name "MAIL"))))
+     (let ((grants (getf facts :drawing-grants :unknown)))
+       (unless (eq grants :unknown)
+         (loop for delivery in (getf facts :drawing-disclosures)
+               when (and (if (equal name "MAIL") (equal (third delivery) "attachment")
+                             (member (third delivery) '("view" "edit") :test #'equal))
+                         (not (authorized-disclosure-p delivery grants)))
+                 do (funcall issue "ALV-CMD-510" (first args)
+                             "The drawing, recipient and access level exceed the approved scope. Verify all three before disclosure"
+                             :warning)
+                    (return)))))
     ;; End of session checks.
     ))

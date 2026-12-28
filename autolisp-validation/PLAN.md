@@ -648,3 +648,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-507 Check repeating scripts for unattended termination.
 - [x] ALV-CMD-508 Track script recording boundaries and required editor commands.
 - [x] ALV-CMD-509 Check dialect-specific security dialog capabilities.
+- [x] ALV-CMD-510 Check drawing disclosures against recipient and access grants.
