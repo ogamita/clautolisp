@@ -161,6 +161,7 @@ MAN_FILES := $(wildcard documentation/man/*.1) \
 .PHONY: all test test-checkout-registry test-installed-libraries test-gui-qt test-sbcl test-ccl test-ecl test-compiler-equivalence \
         test-debug-compiled test-shipped-compiler test-shipped-compiler-ccl \
         test-shipped-interrupt test-shipped-interrupt-ccl \
+        test-shipped-parent-exit test-shipped-parent-exit-ccl \
         check-docstrings spec-symbols operator-availability check-operator-availability \
         build build-sbcl build-ccl probe-check \
         submodules build-libredwg test-libredwg-compiler-path test-libredwg-relocated-build \
@@ -340,11 +341,13 @@ test-shipped-compiler: build-clautolisp-sbcl  ## Assert the BUILT executable has
 	tools/clautolisp/tests/shipped-compiler-test.sh
 	"$(MAKE)" test-shipped-debug-flag
 	"$(MAKE)" test-shipped-interrupt
+	"$(MAKE)" test-shipped-parent-exit
 
 test-shipped-compiler-ccl: build-clautolisp-ccl  ## Same, against the CCL executable. A .lap is a native host FASL, so each host ships its own compiler and each has to be asked.
 	tools/clautolisp/tests/shipped-compiler-test.sh tools/clautolisp/bin/clautolisp-ccl
 	"$(MAKE)" test-shipped-debug-flag-ccl
 	"$(MAKE)" test-shipped-interrupt-ccl
+	"$(MAKE)" test-shipped-parent-exit-ccl
 
 test-shipped-debug-flag: build-clautolisp-sbcl  ## Assert the BUILT executable receives -d/--debug.
 	tools/clautolisp/tests/shipped-debug-flag-test.sh tools/clautolisp/bin/clautolisp-sbcl -x '(/ 1 0)'
@@ -357,6 +360,12 @@ test-shipped-interrupt: build-clautolisp-sbcl  ## Assert the BUILT executable ap
 
 test-shipped-interrupt-ccl: build-clautolisp-ccl  ## Same for CCL, which had no SIGINT handler before 2.2.218 (Control-C fell into CCL's break loop).
 	tools/clautolisp/tests/shipped-interrupt-test.sh tools/clautolisp/bin/clautolisp-ccl
+
+test-shipped-parent-exit: build-clautolisp-sbcl  ## Assert the BUILT executable, under --exit-with-parent, ends with a killed parent.
+	tools/clautolisp/tests/shipped-parent-exit-test.sh tools/clautolisp/bin/clautolisp-sbcl
+
+test-shipped-parent-exit-ccl: build-clautolisp-ccl  ## Same for CCL.
+	tools/clautolisp/tests/shipped-parent-exit-test.sh tools/clautolisp/bin/clautolisp-ccl
 
 # CCL EXIT STATUS (issues/open/ccl-test-lanes-cannot-fail.issue).
 # Without --batch, CCL does not exit on an unhandled error in an --eval:

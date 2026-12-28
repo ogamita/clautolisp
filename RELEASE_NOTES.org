@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.272 / alfe 2.6.272 /
-read-autolisp 2.6.272). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.273 / alfe 2.6.273 /
+read-autolisp 2.6.273). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2028,6 +2028,10 @@ with LOFTNORMALS 0 they go straight from each to the next. AutoCAD 2022 opens th
 the same areas; in DWG files such a surface is written as a body of the same shape, with a warning, because LibreDWG does not know
 it (before, such a surface of an opened DXF file got lost there, and AutoCAD refused the DWG file). The ActiveX properties
 UIsolineDensity and VIsolineDensity of all surfaces can be written.
+
+*2.6.273*: *An engine that ends with its launcher.* ~clautolisp --exit-with-parent PID~ ends the program as soon as its parent process,
+PID, is gone, even while an evaluation never returns. It is for a program that launches clautolisp as an engine and may be killed
+before it can end it. No effect on MS-Windows.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
