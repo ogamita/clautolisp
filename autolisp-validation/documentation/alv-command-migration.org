@@ -1645,6 +1645,10 @@ ALV-CMD-359 checks BricsCAD V25 POINTCLOUDDELETEITEM and -POINTCLOUDDELETEITEM u
 
 ALV-CMD-360 checks BricsCAD V25 -POINTCLOUDDELETEITEM All under --advanced. Specify :cache-cleanup-scope as the complete set of approved entry IDs from :cloud-cache. An empty set authorizes no deletion. A missing scope leaves the authorization unknown. Individual index selections are excluded.
 
+** Check cached point cloud indices against current entry identities
+
+ALV-CMD-361 checks BricsCAD V25 -POINTCLOUDREFERENCE Cache and -POINTCLOUDDELETEITEM under --advanced. Set :captured-cloud-indices to rows (index entry-ID) for previously resolved indices used by the call. Supply the complete current :cloud-cache inventory. A removed or reassigned index is stale. Omit an incomplete inventory. New links and All do not use saved indices.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

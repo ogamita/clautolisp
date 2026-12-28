@@ -499,3 +499,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-358 Check point cloud compression writes against approved cache directories.
 - [x] ALV-CMD-359 Resolve point cloud cache deletions to required drawing insertions.
 - [x] ALV-CMD-360 Check All against permitted point cloud cache cleanup.
+- [x] ALV-CMD-361 Check cached point cloud indices against current entry identities.
