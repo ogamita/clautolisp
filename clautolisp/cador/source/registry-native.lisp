@@ -147,17 +147,20 @@ byte-count-including-terminator). Free with CFFI:FOREIGN-FREE."
      (when ,var
        (unwind-protect (progn ,@body) (%reg-close ,var)))))
 
+(defun %expand-into (source buffer count)
+  "Put SOURCE with its references expanded into BUFFER, for COUNT characters; give the number that it needs, or 0. A function of its own:
+SBCL 2.6.10 for arm64 does not compile two such calls in %EXPAND-ENVIRONMENT-STRINGS."
+  (%kernel32 "ExpandEnvironmentStringsW" :uint32 :pointer source :pointer buffer :uint32 count))
+
 (defun %expand-environment-strings (string)
   "STRING with its %NAME% references expanded (ExpandEnvironmentStringsW)."
   (%with-wide (source string)
-    (let ((needed (%kernel32 "ExpandEnvironmentStringsW" :uint32
-                             :pointer source :pointer (cffi:null-pointer) :uint32 0)))
+    (let ((needed (%expand-into source (cffi:null-pointer) 0)))
       (if (zerop needed)
           string
           (let ((buffer (cffi:foreign-alloc :uint16 :count needed :initial-element 0)))
             (unwind-protect
-                 (if (zerop (%kernel32 "ExpandEnvironmentStringsW" :uint32
-                                       :pointer source :pointer buffer :uint32 needed))
+                 (if (zerop (%expand-into source buffer needed))
                      string
                      (%wide-to-string buffer (* 2 needed)))
               (cffi:foreign-free buffer)))))))

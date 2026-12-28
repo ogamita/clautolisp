@@ -53,7 +53,7 @@
 (defun %draw-profile (host entities viewport apart project smooth)
   "The blocks of the lines that show the solids ENTITIES in VIEWPORT."
   (multiple-value-bind (target direction) (%viewport-look viewport)
-    (let* ((toward (%vunit direction)) (solids (loop for entity in entities for faces = (%solid-faces (entity-handle-data entity))
+    (let* ((toward (%vunit direction)) (solids (loop for entity in entities for faces = (%solid-faces (entity-handle-data entity) t)
                                                      if faces collect faces
                                                        else do (%region-notice host "SOLPROF: clautolisp cannot read one of the solids.")))
            (bricscad (%command-bricscad-p)))
@@ -70,7 +70,7 @@
                                                     (cond ((not project) piece)
                                                           ((%edge-on-p piece toward)
                                                            (%line-redge (%point-onto (redge-from piece) toward target) (%point-onto (redge-to piece) toward target)))
-                                                          (t (%redge-onto piece toward target toward)))
+                                                          (t (let ((flat (%redge-onto piece toward target toward))) (if (redge-curve flat) (%flat-curve flat) flat))))
                                                     toward project (if bricscad "0" layer)))))
                        (%insert-of-block host name layer))))
               (draw "PV" (if (or apart (not bricscad)) seen (append seen hidden)))
@@ -162,7 +162,7 @@
          (toward (%vunit (%3d (host-getvar host "VIEWDIR")))) (across (%screen-axes toward (%num (host-getvar host "VIEWTWIST"))))
          (axes (append across (list toward))) (up (%world->plane axes '(0.0d0 0.0d0 1.0d0))) (found '()) (solids '()))
     (dolist (entity (remove-if-not (lambda (entity) (%in-active-space-p host entity)) entities))
-      (let ((faces (%faces-to-draw-on entity))) (when faces (push faces solids) (push entity found))))
+      (let ((faces (%faces-to-draw-on entity t))) (when faces (push faces solids) (push entity found))))
     (setf solids (nreverse solids) found (nreverse found))
     (when solids
       (multiple-value-bind (seen hidden) (%profile-of-solids solids toward (getf choices :smooth))

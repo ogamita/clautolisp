@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.272 / alfe 2.6.272 /
-read-autolisp 2.6.272). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.273 / alfe 2.6.273 /
+read-autolisp 2.6.273). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2036,6 +2036,13 @@ EXPLODE, SECTION and STLOUT work with the bent sides, and AutoCAD 2022 opens the
 STLOUT now also writes solids whose sides are ruled between open curves; it left them out. Not done: what AutoCAD does with
 LOFTNORMALS 2 and 3, and with 4 through three or more sections (AutoCAD dialects refuse these with a message); THICKEN and
 SURFOFFSET of a bent side; -FLATSHOT and SOLPROF of solids with such sides.
+
+*2.6.273*: *SOLPROF and -FLATSHOT draw solids with bent sides.* SOLPROF, and -FLATSHOT under BricsCAD V27 dialects, now draw solids
+whose sides are splines, turned splines, tapered, ruled or lofted; they left such solids out. Each stretch that is seen or hidden is
+one spline, line or arc. The outlines of a torus from a leaning view are splines too, no longer 96 short lines each. In 51 views
+that AutoCAD 2022 measured the lengths of the seen and of the hidden lines agree to 2 in 1000, but for one: a loft of rounded
+rectangles seen where its outline has sharp turns, which differs by 1 in 100. clautolisp can be built on Apple Silicon with SBCL
+2.6.10, whose compiler failed on one function.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

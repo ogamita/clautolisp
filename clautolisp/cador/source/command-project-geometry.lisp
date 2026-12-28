@@ -88,11 +88,11 @@
     (:ucs (%vunit (%command-direction '(0.0d0 0.0d0 1.0d0))))
     (:points (let* ((from (%answer-point)) (way (%v- (%answer-point) from))) (if (< (%vlen way) 1d-12) (throw 'no-more-answers t) (%vunit way))))))
 
-(defun %faces-to-draw-on (entity)
+(defun %faces-to-draw-on (entity &optional curves)
   (cond ((%region-p entity)
          (loop for face in (%region-faces (entity-handle-data entity))
                collect (%plane-face (redge-from (first (first (rface-loops face)))) (rface-normal face) (rface-loops face))))
-        ((or (%solid-p entity) (%surface-p entity)) (%sides-as-exploded (%solid-faces (entity-handle-data entity))))))
+        ((or (%solid-p entity) (%surface-p entity)) (%sides-as-exploded (%solid-faces (entity-handle-data entity) curves)))))
 
 (defun %cmd-projectgeometry (host tokens)
   "PROJECTGEOMETRY: curves and points, a solid, a surface or a region, and the direction. New curves are drawn on its sides."
