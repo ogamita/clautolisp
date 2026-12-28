@@ -732,6 +732,10 @@ ALV-CMD-118 checks native DATALINKUPDATE Write under --advanced. Map table bindi
 
 ALV-CMD-119 checks native DATALINKUPDATE in either direction under --advanced. List known link names in :drawing-links ("Costs" "Rates") and permitted links in :sync-links ("Costs"). The All Data Links branch is checked independently of external file permissions. An omitted authorization is unknown.
 
+** Check multi-document close scope against authorized drawings
+
+ALV-CMD-120 checks successful AutoCAD CLOSEALL and CLOSEALLOTHER and BricsCAD V25 WCLOSEALL under --advanced. Declare :close-result "success", :open-drawings ("a.dwg" "b.dwg") and :closable-drawings ("b.dwg"). CLOSEALLOTHER also needs :active-drawing "a.dwg". Use consistent canonical drawing identifiers. An empty permission list forbids all closes.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

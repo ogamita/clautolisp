@@ -83,6 +83,17 @@
                         (member layout (getf facts :required-layouts) :test #'string-equal))
                 return layout)))))
 
+(defun check-close-scope (name token facts issue)
+  (let ((allowed (getf facts :closable-drawings :unknown))
+        (active (getf facts :active-drawing))
+        (others (equal name "CLOSEALLOTHER")))
+    (when (and (equal "success" (getf facts :close-result))
+               (not (eq allowed :unknown)) (or (not others) active))
+      (dolist (path (getf facts :open-drawings))
+        (unless (or (and others (equal path active)) (member path allowed :test #'equal))
+          (funcall issue "ALV-CMD-120" token
+                   (format nil "~A closes ~A outside the authorized drawing set" name path) :warning))))))
+
 (defun check-file-command (analysis target name args facts issue)
   (when (and (target-matches-p target :autocad) (equal name "ACISIN"))
     (let* ((declared (getf facts :acis-file))
@@ -197,5 +208,9 @@
      (funcall issue "ALV-CMD-117" (second args)
               "The drawing already contains 255 layouts. Free a slot or use another drawing" :warning))
     ((equal name "DATALINKUPDATE") (check-data-links analysis args facts issue))
+    ((or (and (target-matches-p target :autocad)
+              (member name '("CLOSEALL" "CLOSEALLOTHER") :test #'equal))
+         (and (eq target :bricscad-v25) (equal name "WCLOSEALL")))
+     (check-close-scope name (first args) facts issue))
     ;; End of file command checks.
     ))
