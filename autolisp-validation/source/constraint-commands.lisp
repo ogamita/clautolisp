@@ -335,6 +335,13 @@
          (setf (effect-state-facts state) (list :stale-subentities removed)))))
     ((and (eq target :bricscad-v25) (equal name "DMSTITCH"))
      (multiple-value-bind (picks mode) (stitch-inputs analysis (rest args) facts)
+       (let ((defect (getf facts :stitch-validation)))
+         (when (and picks (member defect '("free" "nonmanifold") :test #'equal)
+                    (equal "completion" (getf facts :stitch-acceptance)))
+           (funcall issue "ALV-CMD-191" (first args)
+                    (format nil "DMSTITCH validation reports ~A edges. Check the report before accepting the model"
+                            defect)
+                    :warning)))
        (when (and picks (member mode '("AUTO" "SURFACE") :test #'equalp)
                   (equal "open" (getf facts :stitch-boundary))
                   (equal "solid" (getf facts :stitch-use)))

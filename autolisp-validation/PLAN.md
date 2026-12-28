@@ -329,3 +329,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-188 Track cached subentities removed by topology simplification.
 - [x] ALV-CMD-189 Compare custom simplification tolerance with the deviation budget.
 - [x] ALV-CMD-190 Check solid assumptions for open stitch boundaries.
+- [x] ALV-CMD-191 Check stitch validation defects before accepting geometry.

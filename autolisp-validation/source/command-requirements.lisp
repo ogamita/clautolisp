@@ -221,6 +221,8 @@
                     :stitch-boundary ("open" "watertight")
                     :stitch-use ("solid" "inspect")
                     :stitch-mode ("auto" "solid" "surface")
+                    :stitch-validation ("free" "nonmanifold" "clean")
+                    :stitch-acceptance ("completion" "validated")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
