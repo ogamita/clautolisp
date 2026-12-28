@@ -388,6 +388,7 @@
       (check-sheet-metal-command analysis name args values facts state issue)
       (check-mechanical-command analysis name args facts state issue))
     (when (native-cad-p target)
+      (check-view-command analysis target name args values facts state issue)
       (check-constraint-command analysis target name args values facts state issue))
     (document-postconditions target name (first args) facts state)
     (when (eq target :bricscad-v25)

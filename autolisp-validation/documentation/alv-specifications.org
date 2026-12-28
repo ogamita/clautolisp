@@ -1120,6 +1120,10 @@ ALV-CMD-215 checks BricsCAD V25 SMUNFOLD under --advanced. Map base flanges and 
 
 ALV-CMD-216 checks BricsCAD V25 BIMROOM under --advanced. Set :room-operation "create", "geometry" or "open" according to the required operation. The documented legacy command is limited to opening existing rooms. Use BIMSPACE for current room workflows.
 
+** Check camera editing during command line animation playback
+
+ALV-CMD-217 checks BricsCAD V25 -ANIMATIONEDITORPLAYBACK under --advanced. Set :animation-panel "closed" and :camera-operation "modify" for a verified camera effect adjustment during playback, or "play" for preconfigured effects. Check the archive or directory operand and the playback option. Cancel alone starts no playback.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

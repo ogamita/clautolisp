@@ -240,6 +240,8 @@
                     :unfold-use ("frozen" "updated")
                     :folded-edit-result ("changed" "unchanged")
                     :room-operation ("create" "geometry" "open")
+                    :animation-panel ("open" "closed")
+                    :camera-operation ("modify" "play")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

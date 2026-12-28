@@ -9036,14 +9036,14 @@
     (:id "ALV-CAD-336-NEG" :kind :negative :status :scenario :fixture "Derive and explicitly operate within verified associated/event document context" :expect :no-finding)
     (:id "ALV-CAD-336-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-217" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-217" :revision 2 :category :cmd :volume :cad
    :title "Command-line animation playback assumes editable camera effects"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :command-traces)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Command-line animation playback assumes editable camera effects" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -ANIMATIONEDITORPLAYBACK")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -ANIMATIONEDITORPLAYBACK" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-217-POS" :kind :positive :status :scenario :fixture "Verified headless panel-closed playback contract lacks camera effect modifications; trace attempts adjustment" :expect :finding)
     (:id "ALV-CMD-217-NEG" :kind :negative :status :scenario :fixture "Use verified editor workflow for modifying effects or preconfigure animation" :expect :no-finding)
