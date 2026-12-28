@@ -573,3 +573,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-432 Check mesh collapse effects against protected vertices and faces.
 - [x] ALV-CMD-433 Check visual crease inspection on unsmoothed meshes.
 - [x] ALV-CMD-434 Check zero mesh crease values against required sharp edges.
+- [x] ALV-CMD-435 Check adjacent face extrusion against the effective join setting.

@@ -983,6 +983,8 @@ ALV-CMD-432 checks AutoCAD MESHCOLLAPSE under --advanced. Provide :mesh-collapse
 ALV-CMD-433 checks AutoCAD MESHCREASE under --advanced. Specify :mesh-smoothness rows (binding level) for the parent mesh of each selected subobject and :stored-creases for confirmed resulting creases. Use :crease-inspection "visual" for appearance alone or "property" for direct inspection. Positive values and Always can be invisible at level zero.
 .PP
 ALV-CMD-434 checks AutoCAD MESHCREASE under --advanced. List existing creased subobject bindings in :existing-creases and those that must stay sharp in :required-creases. A numeric zero after selection removes the crease. Positive levels, Always and unknown values do not trigger this check.
+.PP
+ALV-CMD-435 checks AutoCAD MESHEXTRUDE under --advanced. Provide :mesh-faces rows (face-binding edge-ID ...) with all distinct edges in boundary order and globally unique IDs for distinct edges. Set :mesh-extrusion to the verified effective "separate" or "joined" mode after any Setting prompt and :mesh-join to "required" or "optional". ALV checks for a shared edge among selected faces.
 .SH EXIT STATUS
 .TP
 .B 0

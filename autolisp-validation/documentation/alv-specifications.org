@@ -1992,6 +1992,10 @@ ALV-CMD-433 checks AutoCAD MESHCREASE under --advanced. Specify :mesh-smoothness
 
 ALV-CMD-434 checks AutoCAD MESHCREASE under --advanced. List existing creased subobject bindings in :existing-creases and those that must stay sharp in :required-creases. A numeric zero after selection removes the crease. Positive levels, Always and unknown values do not trigger this check.
 
+** Check adjacent face extrusion against the effective join setting
+
+ALV-CMD-435 checks AutoCAD MESHEXTRUDE under --advanced. Provide :mesh-faces rows (face-binding edge-ID ...) with all distinct edges in boundary order and globally unique IDs for distinct edges. Set :mesh-extrusion to the verified effective "separate" or "joined" mode after any Setting prompt and :mesh-join to "required" or "optional". ALV checks for a shared edge among selected faces.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

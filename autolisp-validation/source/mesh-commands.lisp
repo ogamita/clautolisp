@@ -52,6 +52,17 @@
                        "This stored crease is invisible at smoothing level zero. Inspect its property or a smoothed representation"
                        :warning))))))))
 
+(defun adjacent-mesh-faces-p (a b)
+  (intersection (rest a) (rest b) :test #'equal))
+
+(defun selected-mesh-faces (picks facts)
+  (mapcar (lambda (pick) (mesh-row pick facts :mesh-faces)) picks))
+
+(defun mesh-adjacent-pair (rows)
+  (loop for (a . others) on rows
+        for b = (find-if (lambda (other) (adjacent-mesh-faces-p a other)) others)
+        when b return (list a b)))
+
 (defun check-mesh-command (analysis name args values facts issue)
   (cond
     ((equal name "MESHCAP")
@@ -75,5 +86,15 @@
                   :warning))))
     ((equal name "MESHCREASE")
      (check-mesh-crease analysis args values facts issue))
+    ((and (equal name "MESHEXTRUDE")
+          (equal "separate" (getf facts :mesh-extrusion))
+          (equal "required" (getf facts :mesh-join)))
+     (multiple-value-bind (picks tail) (mesh-selection (rest args))
+       (let ((pair (mesh-adjacent-pair (selected-mesh-faces picks facts))))
+         (when (and tail pair)
+           (funcall issue "ALV-CMD-435" (first args)
+                    (format nil "Adjacent faces ~A and ~A will extrude separately. Enable joining and verify the resulting topology"
+                            (first (first pair)) (first (second pair)))
+                    :warning)))))
     ;; End of mesh checks.
     ))

@@ -389,6 +389,8 @@
                     :polyface-indexing ("signed" "absolute")
                     :mesh-result ("created" "converted" "absent")
                     :crease-inspection ("visual" "property")
+                    :mesh-extrusion ("separate" "joined")
+                    :mesh-join ("required" "optional")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
