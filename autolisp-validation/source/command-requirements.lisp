@@ -391,6 +391,8 @@
                     :crease-inspection ("visual" "property")
                     :mesh-extrusion ("separate" "joined")
                     :mesh-join ("required" "optional")
+                    :watertight-use ("required" "optional")
+                    :merge-seal ("open" "unchecked" "verified")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

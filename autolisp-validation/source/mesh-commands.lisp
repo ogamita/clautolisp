@@ -63,6 +63,15 @@
         for b = (find-if (lambda (other) (adjacent-mesh-faces-p a other)) others)
         when b return (list a b)))
 
+(defun mesh-corner-p (rows facts)
+  (flet ((normal (row)
+           (rest (assoc (first row) (getf facts :mesh-normals) :test #'string-equal))))
+    (loop for (a . others) on rows
+          thereis (loop for b in others
+                        thereis (and (adjacent-mesh-faces-p a b)
+                                     (normal a) (normal b)
+                                     (nonparallel-faces-p (list (normal a) (normal b))))))))
+
 (defun check-mesh-command (analysis name args values facts issue)
   (cond
     ((equal name "MESHCAP")
@@ -100,9 +109,17 @@
      (let* ((picks (named-selection (rest args)))
             (rows (selected-mesh-faces picks facts)))
        (when (and (rest rows) (every #'identity rows))
-         (unless (mesh-connected-p rows #'adjacent-mesh-faces-p)
-           (funcall issue "ALV-CMD-436" (first args)
-                    "The selected mesh faces form disconnected groups. Merge one edge-connected group at a time"
-                    :warning)))))
+         (cond ((not (mesh-connected-p rows #'adjacent-mesh-faces-p))
+                (funcall issue "ALV-CMD-436" (first args)
+                         "The selected mesh faces form disconnected groups. Merge one edge-connected group at a time"
+                         :warning))
+               ((and (equal "required" (getf facts :watertight-use))
+                     (member (getf facts :merge-seal) '("open" "unchecked") :test #'equal)
+                     (mesh-corner-p rows facts))
+                (funcall issue "ALV-CMD-437" (first args)
+                         (if (equal "open" (getf facts :merge-seal))
+                             "The corner merge left an open mesh. Restore a watertight boundary"
+                             "The merge crosses a corner. Verify watertightness before relying on a closed mesh")
+                         :warning))))))
     ;; End of mesh checks.
     ))

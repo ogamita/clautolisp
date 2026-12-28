@@ -13560,14 +13560,14 @@
     (:id "ALV-CMD-436-NEG" :kind :negative :status :scenario :fixture "Select adjacent face group" :expect :no-finding)
     (:id "ALV-CMD-436-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-437" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-437" :revision 2 :category :cmd :volume :cad
    :title "Merging noncoplanar corner faces assumed to preserve watertightness"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Merging noncoplanar corner faces assumed to preserve watertightness" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHMERGE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHMERGE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-437-POS" :kind :positive :status :scenario :fixture "Verified corner wrapping merge and result violates required watertight condition or proof obligation" :expect :finding)
     (:id "ALV-CMD-437-NEG" :kind :negative :status :scenario :fixture "Restrict to coplanar faces or validate resulting watertight mesh" :expect :no-finding)

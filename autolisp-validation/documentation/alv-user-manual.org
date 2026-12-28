@@ -2029,6 +2029,10 @@ ALV-CMD-435 checks AutoCAD MESHEXTRUDE under --advanced. Provide :mesh-faces row
 
 ALV-CMD-436 checks AutoCAD MESHMERGE under --advanced. Provide complete :mesh-faces edge lists for each selected binding. ALV checks connectivity through shared edges across the selected group. Indirect neighbors are allowed. A missing row can bridge two groups and leaves the result unresolved.
 
+** Check watertightness evidence for mesh merges across corners
+
+ALV-CMD-437 checks AutoCAD MESHMERGE under --advanced. Supply :mesh-faces and :mesh-normals rows (binding x y z) with nonzero integer normals in a common frame. Set :watertight-use "required" or "optional" and :merge-seal "open", "unchecked" or "verified". ALV checks for adjacent nonparallel faces in a connected group. An unchecked result signals missing validation, not a proven leak.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
