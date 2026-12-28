@@ -1372,6 +1372,10 @@ ALV-CMD-278 checks AutoCAD APPAUTOLOADER Reload under --advanced. Specify :insta
 
 ALV-CMD-279 checks native CAD LOAD under --advanced. Specify :load-intent "lisp" for intended evaluation or "shape" for compiled shapes. Set :shape-dialog-file for a verified file chosen in the dialog. A supplied literal or resolved path takes precedence. The AutoLISP LOAD function is separate.
 
+** Check use of edited aliases before PGP reload
+
+ALV-CMD-280 checks native commands under --advanced. Specify :edited-aliases for externally changed PGP names and :required-aliases for consumers requiring the new mappings. Set :pgp-state "pending" or "current" before use. After REINIT specify :pgp-reload "loaded", "skipped" or "cancelled". Omit unknown outcomes. International and period-prefixed commands are not alias uses.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

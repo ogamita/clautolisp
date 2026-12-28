@@ -297,6 +297,8 @@
                     :cui-transfer ("opened" "unapplied" "applied")
                     :cui-unload ("removed" "cancelled")
                     :load-intent ("lisp" "shape")
+                    :pgp-state ("pending" "current")
+                    :pgp-reload ("loaded" "skipped" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
