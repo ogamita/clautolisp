@@ -111,12 +111,17 @@
 (defun parse-policy (text)
   (let* ((data (read-data text)) (policy (rest data)))
     (unless (eq (first data) :alv-policy) (error "Expected alv-policy"))
-    (validate-fields policy '(:text-style-height :command-identity-contract :option-locale :migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
+    (validate-fields policy '(:command-facts :text-style-height :command-identity-contract :option-locale :migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
                               :forbidden-edges :schema :extends :inline-rules :baseline :waivers :targets :profiles :rules :globals :require-declarations))
     (unless (eql 1 (getf policy :schema)) (error "Unsupported policy schema"))
     (loop for (k v) on policy by #'cddr
           when (member k '(:max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms))
             do (check-type v (integer 1)))
+    (let ((facts (getf policy :command-facts)))
+      (validate-fields facts '(:current-layer))
+      (loop for (key value) on facts by #'cddr
+            unless (and (stringp value) (plusp (length value)))
+              do (error "Expected a nonempty string for ~A" key)))
     (when (and (member :text-style-height policy)
                (not (member (getf policy :text-style-height) '(:fixed :variable))))
       (error "Expected :fixed or :variable text style height"))

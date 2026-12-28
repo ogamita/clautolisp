@@ -19,6 +19,11 @@
   (find id (analysis-diagnostics (analyze-string source :dialect dialect :advanced t))
         :key #'finding-id :test #'equal))
 
+(defun drawing-hit (id source facts &optional (target "bricscad-v26"))
+  (find id (analysis-diagnostics
+            (analyze-string source :dialect target :advanced (list :command-facts facts)))
+        :key #'finding-id :test #'equal))
+
 (defun phase-three-tests ()
   (check-rule "ALV-TYPE-001" "(sqrt \"x\")" "(sqrt 4)" "(sqrt x)")
   (check-rule "ALV-TYPE-002" "(strlen nil)" "(strlen \"s\")" "(strlen x)")
@@ -460,4 +465,19 @@
                  (if (and (equal dialect "bricscad-v27") (equal name "_.ORTHO"))
                      (assert (null proof))
                      (assert (equal '("setvar") (getf proof :apis))))))))
+  (loop for dialect in '("bricscad-v25" "bricscad-v26" "bricscad-v27")
+        for host in '("bricscad-v25-fr" "bricscad-v26-macos-fr" "bricscad-v27-en")
+        for log = (uiop:read-file-string
+                   (asdf:system-relative-pathname
+                    "autolisp-validation" (format nil "../probes/sunset/results/layer-command-~A.txt" host))
+                   :external-format :utf-8)
+        for text = "(command \"_.-LAYER\" \"_F\" \"x36\" \"\")"
+        do (assert (search "freeze the current => 0 x1 ((2 . \"X36\") (70 . 0)" log))
+           (assert (drawing-hit "ALV-CMD-016" text '(:current-layer "X36") dialect))
+           (assert (not (drawing-hit "ALV-CMD-016" text nil dialect)))
+           (assert (not (drawing-hit "ALV-CMD-016"
+                                     (concatenate 'string "(setvar \"CLAYER\" \"Y36\") " text)
+                                     '(:current-layer "X36") dialect))))
+  (assert (command-hit "ALV-CMD-016" "(setvar \"CLAYER\" \"A\") (command \"_-LAYER\" \"_Freeze\" \"A\" \"\")" "bricscad-v26"))
+  (assert (parse-policy "(alv-policy :schema 1 :command-facts (:current-layer \"A\"))"))
   :done)

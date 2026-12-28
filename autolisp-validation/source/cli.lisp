@@ -11,16 +11,8 @@
                   ALV-CMD-015 requires a target-specific :migration contract in --config.~%~
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
                   --profile assurance checks ALV-CMD-013 (Report unresolved command inputs).~%~
-                  --advanced checks ALV-CMD-014 (Check prompt entry arity).~%~
-                  --advanced checks ALV-CMD-012 (Detect conflicting command starts).~%~
-                  --advanced checks ALV-CMD-011 (Check premature LINE termination).~%~
-                  --advanced checks ALV-CMD-010 (Locate data after command completion).~%~
-                  --advanced checks ALV-CMD-009 (Validate TEXT content type).~%~
-                  --advanced checks ALV-CMD-008 (Reject misplaced TEXT options).~%~
-                  --advanced checks ALV-CMD-007 (Check driver returns in conditions).~%~
-                  --advanced checks ALV-CMD-006 (Detect premature entity queries).~%~
-                  --advanced checks ALV-CMD-005 (Check LINE completion in COMMAND-S).~%~
-                  --advanced checks ALV-CMD-004 (Detect forbidden PAUSE tokens).~%~
+                  --advanced checks ALV-CMD-004 through 012 and 014. Use --profile assurance for ALV-CMD-013.~%~
+                  --advanced checks drawing facts from :command-facts in --config starting with ALV-CMD-016.~%~
                   --advanced   --infer-dependencies   --config FILE   --exceptions FILE~%~
                   --format unix|json|sexp|junit|sarif   --output FILE   --junit FILE~%~
                   -h, --help   --version~%~

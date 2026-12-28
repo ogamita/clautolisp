@@ -5,7 +5,7 @@
 
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
-    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-012" "ALV-CMD-013" "ALV-CMD-014" "ALV-CMD-005"))
+    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-012" "ALV-CMD-013" "ALV-CMD-014" "ALV-CMD-016" "ALV-CMD-005"))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)
@@ -30,7 +30,7 @@
       (mapc #'scan forms))
     names))
 
-(defstruct effect-state vars open closed changed)
+(defstruct effect-state facts vars open closed changed)
 (defun interval-value (op a b)
   (if (and (consp a) (eq :range (first a)) (consp b) (eq :range (first b)))
       (if (equal op "+")
@@ -145,12 +145,15 @@
                                          (eq value (lookup s name))
                                          (not (may-rebind-handle x name)))
                                  collect (cons name value)))
+                   (setf (effect-state-facts s) nil)
                    (gap "Loop effects approximated"))
                   ((member op '("COND" "WHILE" "REPEAT" "FOREACH" "IF") :test #'equal)
-                   (setf (effect-state-vars s) nil)
+                   (setf (effect-state-vars s) nil (effect-state-facts s) nil)
                    (gap "Unmodeled effect control path"))
                   (t
                    (let* ((values (loop for a in args collect (evaluate a s))) (v (first values)))
+                     (when (member op '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal)
+                       (check-drawing-command analysis s args #'issue))
                      (when (and (advanced-option analysis :assurance)
                                 (member op '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal))
                        (loop for arg in args for value in values
@@ -248,7 +251,11 @@
                         (if (equal key "CMDECHO")
                             (setf (effect-state-changed s)
                                   (unless (equal (second values) (list :saved key)) x))
-                            (gap "Unmodeled system variable"))
+                            (if (equal key "CLAYER")
+                                (setf (effect-state-facts s)
+                                      (list* :current-layer (string-literal (second args))
+                                             (effect-state-facts s)))
+                                (gap "Unmodeled system variable")))
                         (second values))
                        ((equal op "COMMAND-S")
                         (when (member (command-target analysis) '(:autocad-2022 :autocad-2026))
@@ -271,7 +278,7 @@
                         :unknown)
                        ((and (equal op "COMMAND") owner (equal "*ERROR*" (definition-name owner)))
                         (issue "ALV-CAD-003" x "COMMAND in default error handler") :unknown)
-                       (t :unknown)))))))))
+                       (t (setf (effect-state-facts s) nil) :unknown)))))))))
          (check-condition (test)
            (let ((driver (operator-name test)))
              (cond
@@ -345,7 +352,7 @@
                   (when (> (length states) 64)
                     (return-from inspect-body (gap "Effect path limit exceeded"))))
                  (t (dolist (s states) (evaluate form s))))))))
-      (dolist (s (paths body (list (make-effect-state))))
+      (dolist (s (paths body (list (make-effect-state :facts (unless owner (advanced-option analysis :command-facts))))))
         (dolist (file (effect-state-open s))
           (issue "ALV-RES-001" file "Possible open file on exit" :warning))
         (when (effect-state-changed s)

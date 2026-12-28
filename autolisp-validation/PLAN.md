@@ -154,3 +154,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-013 Report unresolved command inputs.
 - [x] ALV-CMD-014 Check prompt entry arity.
 - [x] ALV-CMD-015 Verify the migration rule against its target matrix.
+- [x] ALV-CMD-016 Detect freezing the current layer.

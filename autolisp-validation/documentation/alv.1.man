@@ -140,6 +140,8 @@ ALV-CMD-013 runs only with --profile assurance, which enables advanced checks. T
 ALV-CMD-014 warns when a C: function requires Lisp arguments. Declare no parameters before the slash and call a separate helper from the prompt wrapper. Locals after the slash are not parameters. Unknown signatures are excluded.
 .PP
 ALV-CMD-015 is available for the five conditional migration recipes. A recognized recipe still needs a matching driver, host build, discarded result and explicit assumptions. The command alternatives inventory alone never enables advice.
+.PP
+ALV-CMD-016 checks -LAYER Freeze against the current layer on BricsCAD V25 to V27. Use :command-facts (:current-layer "A") for the initial drawing or set CLAYER explicitly. The exact layer name ignores case. Unknown changes invalidate this fact.
 .SH EXIT STATUS
 .TP
 .B 0

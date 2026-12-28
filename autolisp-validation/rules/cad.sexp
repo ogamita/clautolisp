@@ -1964,10 +1964,10 @@
     (:id "ALV-OBJ-008-NEG" :kind :negative :status :scenario :fixture "Ensure callback provider restored on reopen or use transient reactor and controlled registration" :expect :no-finding)
     (:id "ALV-OBJ-008-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-016" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-016" :revision 2 :category :cmd :volume :cad
    :title "Command attempts to freeze current layer"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-traces :host-state :abstract-values)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Command attempts to freeze current layer" :anchor "Offending invocation or token; relate source of value and target contract"
