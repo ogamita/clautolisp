@@ -533,6 +533,8 @@ ALV-CMD-207 checks BricsCAD V25 SMFLANGE and SMFLANGECONTOUR under --advanced. I
 ALV-CMD-208 checks BricsCAD V25 SMFLANGECONNECT under --advanced. List broad flange faces in :broad-faces ("panel"). Check both picks against this list. The two flanges need not be coplanar.
 .PP
 ALV-CMD-209 checks BricsCAD V25 SMFLIP under --advanced. Identify the flanges moved by the thickness shift in :shifted-flanges ("plate") and those requiring fixed coordinates in :protected-positions ("plate"). Check explicit selections and Entire Model. Flip reference side only prevents this shift.
+.PP
+ALV-CMD-210 checks BricsCAD V25 SMLOFT under --advanced. Use :profile-vertices to provide both complete polylines in one integer 3D coordinate frame. A single plane containing both curves violates the loft contract. Each curve must have at least one nonzero segment before issuing this finding.
 .SH EXIT STATUS
 .TP
 .B 0

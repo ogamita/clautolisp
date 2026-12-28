@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check that loft profiles are not coplanar. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check flange shifts against protected positions. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check thickness face selection for flange connection. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

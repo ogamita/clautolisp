@@ -193,5 +193,14 @@
          (funcall issue "ALV-CMD-209" item
                   "SMFLIP shifts a protected flange by the sheet thickness. Flip the reference side only"
                   :warning))))
+    ((equal name "SMLOFT")
+     (let* ((picks (or (bim-selection (rest args)) (sheet-pair (rest args))))
+            (segments (when (and (= 2 (length picks)) (distinct-picks-p picks))
+                        (mapcar (lambda (item) (profile-segments item facts)) picks))))
+       (when (and segments (every #'consp segments)
+                  (not (noncoplanar-axes-p (append (first segments) (second segments)))))
+         (funcall issue "ALV-CMD-210" (second picks)
+                  "SMLOFT requires noncoplanar curves. Select a profile outside the common plane"
+                  :warning))))
     ;; End of sheet metal checks.
     ))
