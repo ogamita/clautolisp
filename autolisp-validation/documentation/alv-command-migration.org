@@ -1053,6 +1053,10 @@ ALV-CMD-211 checks BricsCAD V25 SMPARAMETRIZE under --advanced. Pair :solid-feat
 
 ALV-CMD-212 checks BricsCAD V25 SMREPAIR under --advanced. Provide :repair-effects (("body" ("bend" "junction") ("bend"))) listing affected and authorized feature IDs by solid. Compare the sets for Global repairing. Local repairing and scanning for details are outside this check.
 
+** Check replacement defaults against required form parameters
+
+ALV-CMD-213 checks BricsCAD V25 SMREPLACE under --advanced. Provide :form-parameters (("form" ("width") ())) with names of required nondefault parameters and those verified restored after replacement. Check the last explicit parameter choice. Inherit and subsequent Edit parameters leave no confirmed default override.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

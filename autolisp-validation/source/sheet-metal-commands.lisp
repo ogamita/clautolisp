@@ -231,5 +231,23 @@
                       (format nil "Global repair changes ~A outside the authorized set. Repair the permitted feature locally"
                               (first outside))
                       :warning))))))
+    ((equal name "SMREPLACE")
+     (let ((picks (or (bim-selection (rest args)) (list (second args))))
+           (defaults nil))
+       (dolist (token (rest args))
+         (let ((mode (reference-choice analysis name token
+                                       '(("COMPONENT DEFAULTS" "_D" "_DEFAULTS" "_COMPONENT DEFAULTS")
+                                         ("INHERIT FROM REPLACED FEATURES" "_I" "_INHERIT"
+                                          "_INHERIT FROM REPLACED FEATURES")
+                                         ("EDIT PARAMETERS" "_E" "_EDIT" "_EDIT PARAMETERS")))))
+           (when mode (setf defaults (and (equal mode "COMPONENT DEFAULTS") token)))))
+       (when defaults
+         (dolist (part picks)
+           (let ((lost (missing-part-ids part facts :form-parameters)))
+             (when lost
+               (funcall issue "ALV-CMD-213" defaults
+                        (format nil "Component Defaults does not retain ~A. Inherit the prior parameters or restore and verify them"
+                                (first lost))
+                        :warning)))))))
     ;; End of sheet metal checks.
     ))

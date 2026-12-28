@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.239. ALV embeds registry revisions at image generation.
+Revision 0.240. ALV embeds registry revisions at image generation.
 The phase 1 rule subset and supported policy fields are listed in source/policy.lisp.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.239).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.240).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.

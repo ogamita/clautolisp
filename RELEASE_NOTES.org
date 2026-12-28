@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check replacement defaults against required form parameters. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check global sheet metal repair scope per solid. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check missing sheet metal features and generated constraints. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
