@@ -539,3 +539,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-398 Check point cloud section boundaries against required scan coverage.
 - [x] ALV-CMD-399 Distinguish temporary PCNEAREST overrides from running snap changes.
 - [x] ALV-CMD-400 Check point cloud geolocation against required alignment operations.
+- [x] ALV-CMD-401 Compare formatted terrain labels with exact survey values.

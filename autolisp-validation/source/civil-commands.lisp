@@ -34,7 +34,7 @@
                      :warning)
             (return)))))))
 
-(defun first-height-change (rows protected)
+(defun first-required-value-change (rows protected)
   (loop for (id old new) in rows
         when (and (/= old new) (member id protected :test #'equal)) return id))
 
@@ -294,7 +294,7 @@
            (return)))))
     ((and (member name '("TINEDIT" "-TINEDIT") :test #'equal) (edge-input-p (second args)))
      (when (reference-choice analysis name (third args) '(("SMOOTHING" "_SM" "_SMOOTHING")))
-       (let ((changed (first-height-change (getf facts :smoothed-heights) (getf facts :fixed-heights))))
+       (let ((changed (first-required-value-change (getf facts :smoothed-heights) (getf facts :fixed-heights))))
          (when changed
            (funcall issue "ALV-CMD-323" (third args)
                     (format nil "Smoothing changes the required survey height at ~A. Preserve the measured elevation" changed)
@@ -332,7 +332,7 @@
                       :warning))))
        (when (and picks (selected-entity-p (second args) facts :merge-base)
                   (not (find (name-of (second args)) picks :key #'name-of :test #'string-equal)))
-         (let ((changed (first-height-change (getf facts :merge-overlap) (getf facts :fixed-heights))))
+         (let ((changed (first-required-value-change (getf facts :merge-overlap) (getf facts :fixed-heights))))
            (when changed
              (funcall issue "ALV-CMD-326" (second args)
                       (format nil "Merged coverage replaces the protected base height at ~A. Check the base and overlay boundaries" changed)
@@ -392,7 +392,7 @@
                   (format nil "~A ~D exceeds the required net volume limit ~D. Verify the residual before accepting the balance"
                           (if measured "Absolute residual" "Balance tolerance") bound limit)
                   :warning)))
-     (let ((changed (first-height-change (getf facts :balanced-heights) (getf facts :fixed-heights))))
+     (let ((changed (first-required-value-change (getf facts :balanced-heights) (getf facts :fixed-heights))))
        (when changed
          (funcall issue "ALV-CMD-335" (first args)
                   (format nil "Balancing changes the protected elevation of ~A. Balance an authorized copy instead" changed)
@@ -407,5 +407,13 @@
                                  station actual required)
                          :warning)
                 (return)))
+    ((and (equal name "ADDSURFACELABELS")
+          (reference-choice analysis name (second args)
+                            '(("SLOPE" "_SLOPE" "_S") ("SPOT ELEVATION" "_SPOTELEVATION" "_SPOT ELEVATION" "_E"))))
+     (let ((label (first-required-value-change (getf facts :terrain-labels) (getf facts :exact-label-reads))))
+       (when label
+         (funcall issue "ALV-CMD-401" (second args)
+                  (format nil "Label ~A loses precision. Query the underlying surface value and verify units" label)
+                  :warning))))
     ;; End of Civil checks.
     ))

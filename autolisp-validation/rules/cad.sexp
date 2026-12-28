@@ -12533,14 +12533,14 @@
     (:id "ALV-CAD-421-NEG" :kind :negative :status :scenario :fixture "Use independently documented survey uncertainty" :expect :no-finding)
     (:id "ALV-CAD-421-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-401" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-401" :revision 2 :category :cmd :volume :cad
    :title "Surface slope or spot elevation label treated as exact numeric terrain value"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Surface slope or spot elevation label treated as exact numeric terrain value" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ADDSURFACELABELS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ADDSURFACELABELS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-401-POS" :kind :positive :status :scenario :fixture "Verified formatted label rounded and consumer requires underlying accurate value" :expect :finding)
     (:id "ALV-CMD-401-NEG" :kind :negative :status :scenario :fixture "Query actual terrain elevation or slope and convert verified units" :expect :no-finding)

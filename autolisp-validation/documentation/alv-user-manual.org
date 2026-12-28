@@ -1885,6 +1885,10 @@ ALV-CMD-399 checks BricsCAD V25 PCNEAREST under --advanced. Specify :point-snap-
 
 ALV-CMD-400 checks BricsCAD V25 POINTCLOUDGEOGRAPHICLOCATION under --advanced. Specify :cloud-positioning as "marker", "transform" or "relative" for the required effect. Geolocation establishes the marker only. ALV checks the same localized mode as the LAS and LAZ format check ALV-CMD-244.
 
+** Compare formatted terrain labels with exact survey values
+
+ALV-CMD-401 checks BricsCAD V25 ADDSURFACELABELS under --advanced. Provide :terrain-labels rows (label-ID underlying-value displayed-value) for the selected slope or spot elevation labels in the same scaled integer units. List in :exact-label-reads only labels read as exact terrain values. A difference requires querying the source surface.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

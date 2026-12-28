@@ -915,6 +915,8 @@ ALV-CMD-398 checks AutoCAD PCEXTRACTSECTION under --advanced. Specify :scan-cove
 ALV-CMD-399 checks BricsCAD V25 PCNEAREST under --advanced. Specify :point-snap-use as "persistent" or "temporary" and :snap-context as "active" or "prompt" when known. ALV also recognizes a snap at a LINE or PLINE point prompt including an unfinished COMMAND call. The command contract describes a temporary override. The system variable table does not confirm 3DOSMODE on BricsCAD, so ALV infers no specific variable write.
 .PP
 ALV-CMD-400 checks BricsCAD V25 POINTCLOUDGEOGRAPHICLOCATION under --advanced. Specify :cloud-positioning as "marker", "transform" or "relative" for the required effect. Geolocation establishes the marker only. ALV checks the same localized mode as the LAS and LAZ format check ALV-CMD-244.
+.PP
+ALV-CMD-401 checks BricsCAD V25 ADDSURFACELABELS under --advanced. Provide :terrain-labels rows (label-ID underlying-value displayed-value) for the selected slope or spot elevation labels in the same scaled integer units. List in :exact-label-reads only labels read as exact terrain values. A difference requires querying the source surface.
 .SH EXIT STATUS
 .TP
 .B 0
