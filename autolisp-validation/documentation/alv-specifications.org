@@ -572,6 +572,10 @@ ALV-CMD-078 checks native -OVERKILL and OVERKILL under --advanced with :command-
 
 ALV-CMD-079 checks native EXPLODE under --advanced with :command-facts (:locked-entities ("part") :frozen-entities ("other") :explode-use "primitives"). A verified excluded selection cannot provide primitive objects. Use "eligible-only" when skipped entities are allowed. The MINSERT check remains separate.
 
+** Check DXF repair assumptions in drawing recovery
+
+ALV-CMD-080 checks literal RECOVER and RECOVERALL DXF inputs on native CAD under --advanced with :command-facts (:recovery-use "repair"). A dialog selection can be supplied as :recovery-file "drawing.dxf". The validator never opens that file. Choose "validate" for an independent validation step.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

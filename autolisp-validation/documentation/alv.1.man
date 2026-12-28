@@ -273,6 +273,8 @@ ALV-CMD-077 checks native XCLIP under --advanced with :command-facts (:xref-enti
 ALV-CMD-078 checks native -OVERKILL and OVERKILL under --advanced with :command-facts (:overlap-entities ("a" "b") :protected-difference "layer"). Name coincident objects differing only by the protected property. For a dialog or retained settings also supply :overkill-ignore. Explicit Ignore choices take precedence. Keywords follow Cador command-overkill.lisp and probes/sunset/overkill-options.scr.
 .PP
 ALV-CMD-079 checks native EXPLODE under --advanced with :command-facts (:locked-entities ("part") :frozen-entities ("other") :explode-use "primitives"). A verified excluded selection cannot provide primitive objects. Use "eligible-only" when skipped entities are allowed. The MINSERT check remains separate.
+.PP
+ALV-CMD-080 checks literal RECOVER and RECOVERALL DXF inputs on native CAD under --advanced with :command-facts (:recovery-use "repair"). A dialog selection can be supplied as :recovery-file "drawing.dxf". The validator never opens that file. Choose "validate" for an independent validation step.
 .SH EXIT STATUS
 .TP
 .B 0

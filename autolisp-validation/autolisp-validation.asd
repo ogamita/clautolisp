@@ -27,6 +27,7 @@
                (:file "source/command-names")
                (:file "source/command-identity")
                (:file "source/drawing-commands")
+               (:file "source/file-commands")
                (:file "source/reporting")
                (:file "source/review")
                (:file "source/exceptions")
