@@ -239,6 +239,8 @@ ALV-CMD-060 checks native SUBTRACT under --advanced with :command-facts (:minuen
 ALV-CMD-061 checks native INTERSECT under --advanced with :command-facts (:disjoint-solids ("a" "b") :intersection-operation "successful" :intersection-use "originals"). Declare mutually disjoint solid bindings only. Choose "copies" for independently retained geometry. See probes/sunset/probe-solid-booleans.lsp, INTERSECT apart.
 .PP
 ALV-CMD-062 checks native -INTERFERE under --advanced with :command-facts (:interference-use "solid"). An explicit _No after the selection sets declines creation. For dialog INTERFERE also declare :interference-creation "disabled" when verified. See probes/sunset/probe-solid-booleans.lsp, INTERFERE yes and no.
+.PP
+ALV-CMD-063 checks each proven integer dimension of 3DMESH against the inclusive range 2 through 256 under --advanced on native CAD and Cador. The checker uses the value at argument evaluation, including constant bindings. See probes/sunset/probe-entmake-solids.lsp and the Cador command implementation.
 .SH EXIT STATUS
 .TP
 .B 0

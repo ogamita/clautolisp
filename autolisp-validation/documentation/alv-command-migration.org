@@ -453,6 +453,10 @@ ALV-CMD-061 checks native INTERSECT under --advanced with :command-facts (:disjo
 
 ALV-CMD-062 checks native -INTERFERE under --advanced with :command-facts (:interference-use "solid"). An explicit _No after the selection sets declines creation. For dialog INTERFERE also declare :interference-creation "disabled" when verified. See probes/sunset/probe-solid-booleans.lsp, INTERFERE yes and no.
 
+** Validate both 3DMESH dimensions
+
+ALV-CMD-063 checks each proven integer dimension of 3DMESH against the inclusive range 2 through 256 under --advanced on native CAD and Cador. The checker uses the value at argument evaluation, including constant bindings. See probes/sunset/probe-entmake-solids.lsp and the Cador command implementation.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

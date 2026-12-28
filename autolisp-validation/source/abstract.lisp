@@ -199,7 +199,7 @@
                   (t
                    (let* ((values (loop for a in args collect (evaluate a s))) (v (first values)))
                      (when (member op '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal)
-                       (check-drawing-command analysis s args #'issue))
+                       (check-drawing-command analysis s args values #'issue))
                      (when (and (advanced-option analysis :assurance)
                                 (member op '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal))
                        (loop for arg in args for value in values
