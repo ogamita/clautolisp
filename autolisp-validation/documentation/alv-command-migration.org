@@ -2129,6 +2129,10 @@ ALV-CMD-480 checks AutoCAD and BricsCAD CONVERTPOLY under --advanced. List legac
 
 ALV-CMD-481 checks BricsCAD V25 AI_CONE and AI_WEDGE under --advanced. With :mesh-result "created", check :primitive-use "acis" or track ENTLAST through aliases and object conversions to SolidType reads. A verified conversion (:mesh-result "converted") or absent result is excluded.
 
+** Check EDGE toggles on protected collinear face edges
+
+ALV-CMD-482 checks AutoCAD EDGE under --advanced. Provide :face-edge-segments rows (pick-binding (x1 y1 z1) (x2 y2 z2)) for resolved 3DFACE edges in one integer coordinate frame. Mark bindings on other faces whose visibility must be retained in :fixed-face-edges. Check both endpoints against the selected line, excluding parallel offsets and Display options.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

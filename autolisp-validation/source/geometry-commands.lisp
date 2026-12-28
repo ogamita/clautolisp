@@ -376,6 +376,13 @@
   (let ((row (mesh-row pick facts key)))
     (find-if (lambda (id) (member id (third row) :test #'equal)) (second row))))
 
+(defun collinear-face-edge-p (picked other)
+  (let* ((origin (second picked))
+         (direction (mapcar #'- (third picked) origin)))
+    (every (lambda (point)
+             (not (nonparallel-faces-p (list direction (mapcar #'- point origin)))))
+           (rest other))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -460,6 +467,17 @@
         (funcall issue "ALV-CMD-480" pick
                  "Light skips fitted polylines and polylines with vertex XData. Preserve the source and verify the resulting entity type"
                  :warning))))
+  (when (and (equal name "EDGE") (target-matches-p target :autocad))
+    (loop for pick in (rest args) for row = (mesh-row pick facts :face-edge-segments)
+          while (and (name-of pick) (edge-input-p pick))
+          when row do
+            (dolist (other (getf facts :face-edge-segments))
+              (when (and (not (eq row other))
+                         (member (first other) (getf facts :fixed-face-edges) :test #'string-equal)
+                         (collinear-face-edge-p row other))
+                (funcall issue "ALV-CMD-482" pick
+                         (format nil "EDGE also toggles protected collinear edge ~A. Limit the edit to the intended face" (first other))
+                         :warning)))))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond
