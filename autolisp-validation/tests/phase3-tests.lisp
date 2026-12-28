@@ -682,4 +682,6 @@
                              '(:text-container "block" :ordering-scope "external") "autocad-2022" :advanced)
   (check-command-requirement "ALV-CMD-041" "(command \"_.HATCHGENERATEBOUNDARY\" e \"\")"
                              '(:hatch-edit "planned" :boundary-update "automatic") "autocad-2022" :advanced)
+  (check-command-requirement "ALV-CMD-042" "(command \"_.HATCHTOBACK\")"
+                             '(:selection-scope "subset" :other-hatches "present") "autocad-2022" :advanced)
   :done)

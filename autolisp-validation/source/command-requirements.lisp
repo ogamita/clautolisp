@@ -35,6 +35,10 @@
      ((:hatch-edit "planned" "none")
       (:boundary-update "automatic" "recompute" "static"))
      "HATCHGENERATEBOUNDARY creates a non-associative polyline. Regenerate it after modifying the hatch" :warning)
+    ("ALV-CMD-042" :advanced :native ("HATCHTOBACK") :command
+     ((:selection-scope "subset" "drawing")
+      (:other-hatches "present" "absent"))
+     "HATCHTOBACK moves all hatches. Use DRAWORDER for the authorized subset" :warning)
     ;; End of command requirements.
     ))
 

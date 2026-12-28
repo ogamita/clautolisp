@@ -446,6 +446,10 @@ ALV-CMD-040 checks TEXTTOFRONT for native targets under --advanced with :command
 
 ALV-CMD-041 checks HATCHGENERATEBOUNDARY for native targets under --advanced with :command-facts (:hatch-edit "planned" :boundary-update "automatic"). HATCHGENERATEBOUNDARY creates a non-associative polyline. Regenerate it after modifying the hatch.
 
+** Check drawing-wide hatch ordering
+
+ALV-CMD-042 checks HATCHTOBACK for native targets under --advanced with :command-facts (:selection-scope "subset" :other-hatches "present"). HATCHTOBACK moves all hatches. Use DRAWORDER for the authorized subset.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
