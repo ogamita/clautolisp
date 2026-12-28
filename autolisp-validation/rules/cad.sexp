@@ -6631,14 +6631,14 @@
     (:id "ALV-CMD-101-NEG" :kind :negative :status :scenario :fixture "Check allowed working-set membership before save or discard" :expect :no-finding)
     (:id "ALV-CMD-101-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-102" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-102" :revision 2 :category :cmd :volume :cad
    :title "Existing attribute value assumed replaced by changed default after synchronization"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Existing attribute value assumed replaced by changed default after synchronization" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ATTSYNC")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ATTSYNC" "../probes/sunset/probe-more-commands.lsp")
    :tests (
     (:id "ALV-CMD-102-POS" :kind :positive :status :scenario :fixture "Changed ATTDEF default, existing insert has old value; ATTSYNC and consumer assumes new default" :expect :finding)
     (:id "ALV-CMD-102-NEG" :kind :negative :status :scenario :fixture "Explicitly update existing values or limit assumption to new insertion" :expect :no-finding)

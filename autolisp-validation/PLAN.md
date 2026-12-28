@@ -240,3 +240,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-099 Check discarded reference edits against persistence requirements.
 - [x] ALV-CMD-100 Check REFSET membership changes outside an active edit.
 - [x] ALV-CMD-101 Track restricted host objects through reference saves.
+- [x] ALV-CMD-102 Compare ATTSYNC defaults with existing attribute values.

@@ -152,6 +152,7 @@
     (:writable-drawings ("a.dwg"))
     (:document-handles ("doc"))
     (:cut-entities ("edge"))
+    (:attribute-block "BA") (:attribute-value "va") (:attribute-default "new")
     (:xref-source "parts/a.dwg")
     (:nested-xrefs ("parts/a.dwg")) (:repair-files ("root.dwg"))
     (:acis-file "part.sat") (:sat-version (7 0))
@@ -159,6 +160,7 @@
     (:broken-ole-links ("sheet"))
     (:open-meshes ("shell"))
     (:host-only ("edge"))
+    (:attribute-inserts ("i1"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
@@ -178,6 +180,7 @@
                                      (mapcar #'first *fact-examples*)))
       (loop for (key value) on facts by #'cddr
             unless (cond
+                     ((member key '(:attribute-value :attribute-default)) (stringp value))
                      ((eq key :gapped-enclosure)
                       (and (listp value) (rest value)
                            (every (lambda (item) (and (stringp item) (plusp (length item)))) value)

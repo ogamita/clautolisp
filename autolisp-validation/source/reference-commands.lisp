@@ -71,3 +71,28 @@
                  (if (equal "success" outcome)
                      (list :reference-session "inactive")
                      (reference-facts facts "active")))))))))
+
+(defun synchronized-block-input (inputs facts)
+  ;; Cador %cmd-attsync and the Select Yes/No probes use different
+  ;; confirmation protocols for named definitions and picked inserts.
+  (let ((method (string-literal (first inputs))) (item (second inputs)))
+    (cond ((and (member method '("_N" "_NAME") :test #'equalp)
+                (getf facts :attribute-block) (string-literal item)
+                (string-equal (getf facts :attribute-block) (string-literal item)))
+           item)
+          ((and (member method '("" "_S" "_SELECT") :test #'equalp)
+                (member (string-literal (third inputs)) '("" "_Y" "_YES") :test #'equalp))
+           (let ((insert (if (and (equal "LIST" (operator-name item))
+                                  (= 3 (length (form-items item)))
+                                  (protocol-point-p (third (form-items item))))
+                             (second (form-items item)) item)))
+             (when (selected-entity-p insert facts :attribute-inserts) insert))))))
+
+(defun check-attribute-sync (args facts issue)
+  (let ((block (synchronized-block-input (rest args) facts)))
+    (when block
+      (when (and (equal "new-default" (getf facts :attribute-use))
+                 (stringp (getf facts :attribute-value)) (stringp (getf facts :attribute-default))
+                 (not (equal (getf facts :attribute-value) (getf facts :attribute-default))))
+        (funcall issue "ALV-CMD-102" block
+                 "ATTSYNC keeps existing attribute values. Update the values explicitly for existing inserts" :warning)))))

@@ -131,6 +131,7 @@
                     :refclose-result ("success" "failed")
                     :reference-changes ("required" "temporary")
                     :refset-result ("success" "failed")
+                    :attribute-use ("new-default" "explicit-update" "new-insertion")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
