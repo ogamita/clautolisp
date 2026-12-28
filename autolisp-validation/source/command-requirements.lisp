@@ -214,6 +214,7 @@
                     :constraint-axes ("world" "current" "transformed")
                     :intersection-need ("shared" "direction")
                     :contact-use ("physical" "extension")
+                    :path-input-kind ("distance" "parameter")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

@@ -933,6 +933,10 @@ ALV-CMD-181 checks BricsCAD V25 DMCONCENTRIC3D under --advanced. List picks prov
 
 ALV-CMD-182 checks BricsCAD V25 DMFIX3D under --advanced. Identify selected edges with :edge-subentities ("rim") and those whose adjacent faces must stay oriented by this constraint alone with :rotation-lock-required ("rim"). Covers individual, Block and terminated Multiple selections.
 
+** Check distance inputs to 3D path parameters
+
+ALV-CMD-183 checks BricsCAD V25 DMPATH3D under --advanced. Identify paths whose parameter differs from arc length in :nonunit-paths ("rail"). Set :path-input-kind "distance" for a literal length passed without conversion or "parameter" for an actual curve parameter.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

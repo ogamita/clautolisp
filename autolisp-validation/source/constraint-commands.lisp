@@ -223,5 +223,14 @@
            (funcall issue "ALV-CMD-182" item
                     "Fixing an edge permits adjacent faces to rotate. Fix the required face or solid"
                     :warning)))))
+    ((and (eq target :bricscad-v25) (equal name "DMPATH3D"))
+     (let ((data (dm-reference-inputs analysis name (rest args))))
+       (when (and (= 3 (length data)) (edge-pair-p (butlast data))
+                  (selected-entity-p (first data) facts :nonunit-paths)
+                  (option-number-p (third data))
+                  (equal "distance" (getf facts :path-input-kind)))
+         (funcall issue "ALV-CMD-183" (third data)
+                  "DMPATH3D expects a curve parameter. Convert the distance using the selected path's parameterization"
+                  :warning))))
     ;; End of constraint checks.
     ))
