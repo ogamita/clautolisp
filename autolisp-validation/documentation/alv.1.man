@@ -261,6 +261,8 @@ ALV-CMD-071 checks SELECTSIMILAR under --advanced with :command-facts (:selectsi
 ALV-CMD-072 checks SELECTCOUNT under --advanced for AutoCAD 2026 with :command-facts (:count-state "inactive"). COUNTCLOSE ends a known active count. COUNT invalidates a prior inactive state. The archived AutoCAD 2022 window and console sweeps both report SELECTCOUNT absent, so the 2022 target does not claim this prompt contract.
 .PP
 ALV-CMD-073 checks native UNISOLATEOBJECTS under --advanced with :command-facts (:prior-hidden "isolation" :visibility-use "preserve"). This covers earlier HIDEOBJECTS and ISOLATEOBJECTS state, including subsequent local selections. An independent visibility flag is not an isolation record. Choose "restore-all" for intentional global cleanup. See probes/sunset/probe-more-commands-7.lsp.
+.PP
+ALV-CMD-074 checks native LAYISO, a verified property change and LAYUNISO under --advanced with :command-facts (:layer-edit "changed" :layer-restore "original"). It tracks direct layer commands and literal -LAYER edits. Use "isolation-only" when intervening changes should survive. Unverified attempts and unknown effects do not establish a change.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -5786,14 +5786,14 @@
     (:id "ALV-CMD-073-NEG" :kind :negative :status :scenario :fixture "Snapshot and restore required visibility state with supported mechanism or prove no preexisting hidden entities" :expect :no-finding)
     (:id "ALV-CMD-073-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-074" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-074" :revision 2 :category :cmd :volume :cad
    :title "Layer unisolation mistaken for complete rollback of intervening edits"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Layer unisolation mistaken for complete rollback of intervening edits" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: LAYUNISO" "AutoLISP Spec 0.14.87 / Command Entry: LAYISO")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: LAYUNISO" "AutoLISP Spec 0.14.87 / Command Entry: LAYISO" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-074-POS" :kind :positive :status :scenario :fixture "After LAYISO code changes a layer property; verified LAYUNISO preserves later layer edits, caller expects original state" :expect :finding)
     (:id "ALV-CMD-074-NEG" :kind :negative :status :scenario :fixture "Explicitly restore changed properties or require only isolation reversal" :expect :no-finding)

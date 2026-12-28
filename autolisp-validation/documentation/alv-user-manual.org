@@ -574,6 +574,10 @@ ALV-CMD-072 checks SELECTCOUNT under --advanced for AutoCAD 2026 with :command-f
 
 ALV-CMD-073 checks native UNISOLATEOBJECTS under --advanced with :command-facts (:prior-hidden "isolation" :visibility-use "preserve"). This covers earlier HIDEOBJECTS and ISOLATEOBJECTS state, including subsequent local selections. An independent visibility flag is not an isolation record. Choose "restore-all" for intentional global cleanup. See probes/sunset/probe-more-commands-7.lsp.
 
+** Track layer property edits across isolation
+
+ALV-CMD-074 checks native LAYISO, a verified property change and LAYUNISO under --advanced with :command-facts (:layer-edit "changed" :layer-restore "original"). It tracks direct layer commands and literal -LAYER edits. Use "isolation-only" when intervening changes should survive. Unverified attempts and unknown effects do not establish a change.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

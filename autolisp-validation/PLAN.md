@@ -212,3 +212,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-071 Check SELECTSIMILAR property masks.
 - [x] ALV-CMD-072 Check SELECTCOUNT outside an active count.
 - [x] ALV-CMD-073 Check global object visibility restoration.
+- [x] ALV-CMD-074 Track layer property edits across isolation.

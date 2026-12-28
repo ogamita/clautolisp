@@ -98,6 +98,8 @@
                     :count-state ("active" "inactive")
                     :prior-hidden ("isolation" "independent" "none")
                     :visibility-use ("preserve" "restore-all")
+                    :layer-edit ("changed" "unchanged")
+                    :layer-restore ("original" "isolation-only")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
