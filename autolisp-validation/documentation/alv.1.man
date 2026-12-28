@@ -931,6 +931,8 @@ ALV-CMD-406 checks BricsCAD V25 POINTCLOUDREFERENCE under --advanced. Identify c
 ALV-CMD-407 checks BricsCAD V25 POINTCLOUDSHOWBUBBLES under --advanced. List position IDs present in scan metadata in :scan-positions and those expected to be removed in :scan-deletions. Only No with overlapping IDs raises a warning. A missing or dynamic response leaves visibility unresolved.
 .PP
 ALV-CMD-408 checks AutoCAD CVREMOVE under --advanced. Supply :cv-removals rows (entity-binding axis initial-count removal-count) for the actual point selection, axis "u", "v" or "curve". ALV checks the explicit Direction when supplied and warns below two remaining vertices. Omit unverified selections.
+.PP
+ALV-CMD-409 checks AutoCAD CVADD and CVREMOVE under --advanced. Identify selected spline bindings in :spline-entities. The surface-only Direction prompt is diagnosed immediately after a known spline selection. Point and edit-point inputs follow the curve branch.
 .SH EXIT STATUS
 .TP
 .B 0

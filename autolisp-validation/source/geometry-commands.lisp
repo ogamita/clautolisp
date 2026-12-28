@@ -18,6 +18,13 @@
 
 (defun check-geometry-command (analysis target name args facts issue)
   (cond
+    ((and (target-matches-p target :autocad)
+          (member name '("CVADD" "CVREMOVE") :test #'equal)
+          (selected-entity-p (second args) facts :spline-entities)
+          (reference-choice analysis name (third args) '(("DIRECTION" "_D" "_DIRECTION"))))
+     (funcall issue "ALV-CMD-409" (third args)
+              "Direction U/V applies to surfaces. Use the spline point or edit point prompt"
+              :warning))
     ((and (target-matches-p target :autocad) (equal name "CVREMOVE")
           (edge-input-p (second args)) (name-of (second args)))
      (let ((row (assoc (name-of (second args)) (getf facts :cv-removals) :test #'string-equal)))

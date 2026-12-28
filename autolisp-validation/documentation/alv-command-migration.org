@@ -1837,6 +1837,10 @@ ALV-CMD-407 checks BricsCAD V25 POINTCLOUDSHOWBUBBLES under --advanced. List pos
 
 ALV-CMD-408 checks AutoCAD CVREMOVE under --advanced. Supply :cv-removals rows (entity-binding axis initial-count removal-count) for the actual point selection, axis "u", "v" or "curve". ALV checks the explicit Direction when supplied and warns below two remaining vertices. Omit unverified selections.
 
+** Reject surface direction prompts on spline control vertex edits
+
+ALV-CMD-409 checks AutoCAD CVADD and CVREMOVE under --advanced. Identify selected spline bindings in :spline-entities. The surface-only Direction prompt is diagnosed immediately after a known spline selection. Point and edit-point inputs follow the curve branch.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
