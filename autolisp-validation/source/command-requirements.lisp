@@ -319,6 +319,7 @@
                     :terrain-use ("3d" "plan")
                     :flatten-entities ("yes" "no")
                     :distance-method ("subtract" "mapped")
+                    :corridor-method ("predefined" "simple")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

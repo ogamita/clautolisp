@@ -16,6 +16,12 @@
   (when (and (name-of arg) (edge-input-p arg))
     (second (assoc (name-of arg) (getf facts :alignment-types) :test #'string-equal))))
 
+(defun predefined-baseline (analysis args facts)
+  (cond ((reference-choice analysis "CORRIDOR" (second args) '(("PREDEFINED" "_P" "_PREDEFINED")))
+         (third args))
+        ((and (name-of (second args)) (equal "predefined" (getf facts :corridor-method)))
+         (second args))))
+
 (defun check-civil-command (analysis name args values facts issue)
   (when (equal name "ALIGNMENTEDIT")
     (let* ((kind (selected-alignment-type (second args) facts))
@@ -153,5 +159,11 @@
            (funcall issue "ALV-CMD-310" (first args)
                     (format nil "Station subtraction gives ~D but the mapped distance is ~D. Apply the crossed station equations" raw distance)
                     :warning)))))
+    ((equal name "CORRIDOR")
+     (let ((baseline (predefined-baseline analysis args facts)))
+       (when (equal "horizontal" (selected-alignment-type baseline facts))
+         (funcall issue "ALV-CMD-312" baseline
+                  "A predefined corridor requires a 3D alignment. Choose a 3D baseline or use the simple TIN method"
+                  :warning))))
     ;; End of Civil checks.
     ))

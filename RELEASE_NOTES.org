@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check predefined corridor baselines for a 3D alignment. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Match PI and PVI edits to the selected alignment type. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Account for station equations in alignment distances. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

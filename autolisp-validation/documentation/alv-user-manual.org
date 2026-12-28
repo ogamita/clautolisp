@@ -1526,6 +1526,10 @@ ALV-CMD-310 checks BricsCAD V25 ALIGNMENTEDIT under --advanced. Specify :station
 
 ALV-CMD-311 checks BricsCAD V25 ALIGNMENTEDIT under --advanced. Resolve the selected binding from :alignment-types. Continue with PI and Add or Remove PI apply to horizontal alignments. Add or Remove PVI apply to vertical alignments. Unknown options or types do not prove a mismatch.
 
+** Check predefined corridor baselines for a 3D alignment
+
+ALV-CMD-312 checks BricsCAD V25 CORRIDOR under --advanced. Resolve the baseline after Predefined using :alignment-types. Specify :corridor-method "predefined" or "simple" for a verified implicit choice when selection comes first. The simple TIN method permits horizontal PI inputs.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
