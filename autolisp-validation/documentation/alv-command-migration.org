@@ -461,6 +461,10 @@ ALV-CMD-063 checks each proven integer dimension of 3DMESH against the inclusive
 
 ALV-CMD-064 checks M times N vertices under --advanced for native CAD and Cador. Use :command-facts (:terminal "required") for a complete COMMAND or VL-CMDF trace. COMMAND-S must finish in one invocation. Unknown points or invalid dimensions suppress the count diagnostic. See probes/sunset/probe-current-properties-2.lsp.
 
+** Check LOFT cross-section selection before Enter
+
+ALV-CMD-065 checks native LOFT under --advanced. Declare individual cross-section bindings in :command-facts (:loft-sections ("profile")). An Enter after a single verified section ends selection too soon. A selection set of unknown size is inconclusive. The checker accepts an initial Mode option and uses the GETCNAME mapping for LISSAGE.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

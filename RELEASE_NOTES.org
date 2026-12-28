@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check LOFT cross-section selection before Enter. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check 3DMESH vertex counts at command completion. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Validate both 3DMESH dimensions. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

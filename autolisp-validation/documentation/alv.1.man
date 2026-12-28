@@ -243,6 +243,8 @@ ALV-CMD-062 checks native -INTERFERE under --advanced with :command-facts (:inte
 ALV-CMD-063 checks each proven integer dimension of 3DMESH against the inclusive range 2 through 256 under --advanced on native CAD and Cador. The checker uses the value at argument evaluation, including constant bindings. See probes/sunset/probe-entmake-solids.lsp and the Cador command implementation.
 .PP
 ALV-CMD-064 checks M times N vertices under --advanced for native CAD and Cador. Use :command-facts (:terminal "required") for a complete COMMAND or VL-CMDF trace. COMMAND-S must finish in one invocation. Unknown points or invalid dimensions suppress the count diagnostic. See probes/sunset/probe-current-properties-2.lsp.
+.PP
+ALV-CMD-065 checks native LOFT under --advanced. Declare individual cross-section bindings in :command-facts (:loft-sections ("profile")). An Enter after a single verified section ends selection too soon. A selection set of unknown size is inconclusive. The checker accepts an initial Mode option and uses the GETCNAME mapping for LISSAGE.
 .SH EXIT STATUS
 .TP
 .B 0

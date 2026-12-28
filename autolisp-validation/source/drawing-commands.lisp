@@ -203,6 +203,18 @@
                (format nil "3DMESH needs ~D vertices for a ~D by ~D grid. Received ~D"
                        (* m n) m n (length points)) :error))))
 
+(defun profile-inputs (inputs)
+  (if (and (member (string-literal (first inputs)) '("_M" "_MODE") :test #'equalp)
+           (member (string-literal (second inputs)) '("_SOLID" "_SURFACE") :test #'equalp))
+      (cddr inputs)
+      inputs))
+
+(defun single-loft-section-end (inputs facts)
+  (let ((sections (profile-inputs inputs)))
+    (when (and (selected-entity-p (first sections) facts :loft-sections)
+               (equal "" (string-literal (second sections))))
+      (second sections))))
+
 (defun check-drawing-command (analysis state driver args values issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -386,6 +398,11 @@
        (check-mesh-grid (rest args) (rest values) issue)
        (when (or (equal "COMMAND-S" driver) (equal "required" (getf facts :terminal)))
          (check-mesh-vertices (rest args) (rest values) issue)))
+      ((and (native-cad-p target) (equal name "LOFT"))
+       (let ((end (single-loft-section-end (rest args) facts)))
+         (when end
+           (funcall issue "ALV-CMD-065" end
+                    "LOFT needs at least two cross sections. Select another section before Enter" :error))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))
