@@ -1621,6 +1621,10 @@ ALV-CMD-333 checks BricsCAD V25 TINWATERDROP under --advanced. Specify :water-dr
 
 ALV-CMD-334 checks BricsCAD V25 GRADING under --advanced. Set :baseline-stations to the full input interval and :region-scope to the authorized interval, both ordered integer pairs in common station units. The Entire length option after input selection must fit within that scope.
 
+** Check grading balance against protected input elevations
+
+ALV-CMD-335 checks BricsCAD V25 GRADINGBALANCE under --advanced. Supply :balanced-heights rows (input-ID original-height balanced-height) for this balance operation, in common signed integer units. Use :fixed-heights for survey inputs whose elevations must remain unchanged. Give an authorized copy its own ID.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

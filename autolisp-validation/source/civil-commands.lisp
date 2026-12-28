@@ -383,5 +383,11 @@
              (funcall issue "ALV-CMD-334" option
                       (format nil "Entire length ~S exceeds grading scope ~S. Specify the authorized start and end" full scope)
                       :warning))))))
+    ((equal name "GRADINGBALANCE")
+     (let ((changed (first-height-change (getf facts :balanced-heights) (getf facts :fixed-heights))))
+       (when changed
+         (funcall issue "ALV-CMD-335" (first args)
+                  (format nil "Balancing changes the protected elevation of ~A. Balance an authorized copy instead" changed)
+                  :warning))))
     ;; End of Civil checks.
     ))

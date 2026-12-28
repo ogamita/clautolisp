@@ -783,6 +783,8 @@ ALV-CMD-332 checks BricsCAD V25 TINVOLUME under --advanced. Supply :volume-revis
 ALV-CMD-333 checks BricsCAD V25 TINWATERDROP under --advanced. Specify :water-drop-result as "preview" or "created" and :water-drop-use as "polyline" when ENTLAST is expected to yield the new flow path. A preview followed by ENTLAST triggers the warning. Use "inspection" for unrelated database checks.
 .PP
 ALV-CMD-334 checks BricsCAD V25 GRADING under --advanced. Set :baseline-stations to the full input interval and :region-scope to the authorized interval, both ordered integer pairs in common station units. The Entire length option after input selection must fit within that scope.
+.PP
+ALV-CMD-335 checks BricsCAD V25 GRADINGBALANCE under --advanced. Supply :balanced-heights rows (input-ID original-height balanced-height) for this balance operation, in common signed integer units. Use :fixed-heights for survey inputs whose elevations must remain unchanged. Give an authorized copy its own ID.
 .SH EXIT STATUS
 .TP
 .B 0
