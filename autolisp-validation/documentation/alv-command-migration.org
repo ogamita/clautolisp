@@ -433,6 +433,10 @@ ALV-CMD-056 checks native JOIN with --advanced and :command-facts (:join-geometr
 
 ALV-CMD-057 checks successful native REGION selections under --advanced with :command-facts (:separate-loops ("outer" "other") :region-operation "successful" :region-use "entire-result"). Declare independent closed loops. A subsequent ENTLAST cannot return all created regions. Select "enumerate" when processing results separately.
 
+** Check mixed UNION selections against single-solid intent
+
+ALV-CMD-058 checks native UNION under --advanced with :command-facts (:solid-entities ("body") :region-entities ("face") :union-use "single-solid"). Declare surfaces with :surface-entities. UNION combines types separately. Use "separate-results" when consuming each type independently.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

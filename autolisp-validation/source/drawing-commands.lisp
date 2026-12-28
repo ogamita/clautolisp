@@ -143,6 +143,15 @@
   (some (lambda (pick) (not (string-equal (name-of pick) (name-of (first picks)))))
         (rest picks)))
 
+(defun mixed-union-pick (picks facts)
+  (let ((first-kind nil))
+    (dolist (item picks)
+      (let ((kinds (remove-if-not (lambda (key) (selected-entity-p item facts key))
+                                  '(:solid-entities :region-entities :surface-entities))))
+        (when (= 1 (length kinds))
+          (cond ((null first-kind) (setf first-kind (first kinds)))
+                ((not (eq first-kind (first kinds))) (return item))))))))
+
 (defun check-drawing-command (analysis state args issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -294,6 +303,13 @@
                                (lambda (item) (selected-entity-p item facts :separate-loops))
                                (named-selection (rest args)))))
        (setf (effect-state-facts state) (list :multiple-regions (first args))))
+      ((and (native-cad-p target) (equal name "UNION")
+            (equal "single-solid" (getf facts :union-use))
+            (not (member (getf facts :edition) '("lt" "lite") :test #'equal)))
+       (let ((pick (mixed-union-pick (named-selection (rest args)) facts)))
+         (when pick
+           (funcall issue "ALV-CMD-058" pick
+                    "UNION combines each entity type separately. Process the resulting subsets independently" :warning))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))
