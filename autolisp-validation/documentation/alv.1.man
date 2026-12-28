@@ -639,6 +639,8 @@ ALV-CMD-260 checks native VIEWPROJ under --advanced. Supply :parent-views (("bas
 ALV-CMD-261 checks BricsCAD V25 VIEWLABEL under --advanced. The documented entry point is a context menu. Literal command invocations call the internal service directly. Other versions and unresolved command names remain inconclusive.
 .PP
 ALV-CMD-262 checks AutoCAD ANALYSISCURVATURE, ANALYSISDRAFT and ANALYSISZEBRA under --advanced. Specify :surface-acceptance (("part" "draft" "quantitative" "visual")) for a selected entity binding, criterion (curvature, draft or continuity), required evidence (quantitative or visual) and verified evidence used (visual or measured). Use measured for checked numeric criteria. Omit unknown rows.
+.PP
+ALV-CMD-263 checks native ETRANSMIT under --advanced. List actual packaged dependencies in :transmittal-dependencies and the complete distribution allowlist in :authorized-artifacts. Use the same canonical paths, including case. An explicit empty allowlist permits no dependent files. Omit the manifest for unverified or cancelled packages.
 .SH EXIT STATUS
 .TP
 .B 0

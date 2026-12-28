@@ -10271,14 +10271,14 @@
     (:id "ALV-CAD-385-NEG" :kind :negative :status :scenario :fixture "Use verified global keyword spelling or explicitly establish language contract" :expect :no-finding)
     (:id "ALV-CAD-385-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-263" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-263" :revision 2 :category :cmd :volume :cad
    :title "Transmittal package includes unauthorized dependent artifacts"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :file-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Transmittal package includes unauthorized dependent artifacts" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ETRANSMIT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ETRANSMIT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-263-POS" :kind :positive :status :scenario :fixture "Verified dependency closure contains restricted font image or plot configuration and selected package includes it" :expect :finding)
     (:id "ALV-CMD-263-NEG" :kind :negative :status :scenario :fixture "Validate actual package manifest against allowed artifact set before publication" :expect :no-finding)

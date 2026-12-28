@@ -308,5 +308,13 @@
      (funcall issue "ALV-CMD-128" (first args)
               "An embedded OLE object is a snapshot. Link the source and verify its availability for updates"
               :warning))
+    ((equal name "ETRANSMIT")
+     (let ((allowed (getf facts :authorized-artifacts :unknown)))
+       (unless (eq allowed :unknown)
+         (let ((extra (set-difference (getf facts :transmittal-dependencies) allowed :test #'equal)))
+           (when extra
+             (funcall issue "ALV-CMD-263" (first args)
+                      (format nil "ETRANSMIT includes unauthorized dependencies ~{~A~^, ~}. Review the manifest before distribution" extra)
+                      :warning))))))
     ;; End of file command checks.
     ))
