@@ -1,0 +1,772 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+CASE line to a line
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 5.0) (11 4.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7e2d5d83-2f9e-3b43-a82a-cd9806b46891}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (90 . 19) (90 . 216) (310 . "A00000000000005100000000000000104080000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+CASE line to a longer one
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.0 5.0) (11 7.0 1.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a3d96ac5-5764-5240-952f-df2c781d6416}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (90 . 19) (90 . 280) (310 . "0000000000003C2FD000000000000051000000000000001C4040000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LOFTEDSURFACE layer 0 box (-1.0 0.0 0.0)(7.0 1.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(7.0 1.0 5.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LINE layer 0 box (-1.0 0.0 0.0)(0.0 1.0 5.0)
+CASE line to a skew one
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 5.0) (11 3.0 3.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9b845154-919f-f046-a263-31ecedd6c77d}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (90 . 19) (90 . 280) (310 . "A000000000000051000000000000000840000000000000021000000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 5.0)(3.0 3.0 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 5.0)(3.0 3.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (3.0 0.0 0.0)(4.0 3.0 5.0)
+  LINE layer 0 box (0.0 0.0 5.0)(3.0 3.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+CASE line to one the other way
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 0.0 5.0) (11 0.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ec2c56c1-5c87-2241-890e-9716b2bc4feb}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (90 . 19) (90 . 216) (310 . "000000000000041020000000000000510280000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+CASE three lines
+== "_.LOFT" ("_MO" "_SU" E E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 3 au total"
+ :"" 1 " 3 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 2.0 2.0) (11 4.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 5.0) (11 4.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{615048e0-5fec-5a41-8f27-6c6bef9a2fea}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (90 . 19) (90 . 344) (310 . "80000000000000040000000000000001000000000000001040000000000000001000000000000000040A4CCC") (90 . 19) (90 . 216) (310 . "A00000000000005100000000000000104080000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 2.0 2.0)(4.0 2.0 2.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 2.0296 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 2.0 2.0)(4.0 2.0 2.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  SPLINE layer 0 AREA 6.7654 box (4.0 0.0 0.0)(4.0 2.1446 5.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  SPLINE layer 0 AREA 6.7654 box (0.0 0.0 0.0)(0.0 2.1446 5.0)
+CASE arc to the same
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 3.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 2.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 5.0) (40 . 3.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 2.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b633f5e4-876a-5342-b17e-9151afb9a0fd}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 17) (90 . 152) (310 . "A80000000000000840A600000000000000100CCC") (90 . 17) (90 . 216) (310 . "A000000000000051000000000000000840A600000000000000100CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 0.0)(3.0 3.0 0.0)
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 5.0)(3.0 3.0 5.0)
+  LOFTEDSURFACE layer 0 box (-1.2484 0.0 0.0)(3.0 3.0 5.0)
+  exploded:
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 0.0)(3.0 3.0 0.0)
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 5.0)(3.0 3.0 5.0)
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 0.0)(3.0 3.0 0.0)
+  LINE layer 0 box (-1.2484 2.7279 0.0)(-1.2484 2.7279 5.0)
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 5.0)(3.0 3.0 5.0)
+  LINE layer 0 box (3.0 0.0 0.0)(3.0 0.0 5.0)
+CASE arc to a smaller one
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 3.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 2.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 5.0) (40 . 1.5) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 2.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e54b4bde-2bf0-1842-9854-3f3e0d3e8ef0}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 17) (90 . 152) (310 . "A80000000000000840A600000000000000100CCC") (90 . 17) (90 . 216) (310 . "A00000000000005100000000000000F83FA600000000000000100CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 0.0)(3.0 3.0 0.0)
+  ARC layer 0 AREA 1.227 box (-0.6242 0.0 5.0)(1.5 1.5 5.0)
+  LOFTEDSURFACE layer 0 box (-1.2484 0.0 0.0)(3.0 3.0 5.0)
+  exploded:
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 0.0)(3.0 3.0 0.0)
+  ARC layer 0 AREA 1.227 box (-0.6242 0.0 5.0)(1.5 1.5 5.0)
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 0.0)(3.0 3.0 0.0)
+  LINE layer 0 box (-1.2484 1.3639 0.0)(-0.6242 2.7279 5.0)
+  ARC layer 0 AREA 1.227 box (-0.6242 0.0 5.0)(1.5 1.5 5.0)
+  LINE layer 0 box (1.5 0.0 0.0)(3.0 0.0 5.0)
+CASE arc to a longer one
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 3.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 2.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 5.0) (40 . 3.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 3.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{13383d08-6c09-ff41-9c28-ab86b5b5f49b}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 17) (90 . 152) (310 . "A80000000000000840A600000000000000100CCC") (90 . 17) (90 . 216) (310 . "A000000000000051000000000000000840A600000000000002100CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 0.0)(3.0 3.0 0.0)
+  ARC layer 0 AREA 12.865 box (-2.97 0.0 5.0)(3.0 3.0 5.0)
+  LOFTEDSURFACE layer 0 box (-2.97 0.0 0.0)(3.0 3.0 5.0)
+  exploded:
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 0.0)(3.0 3.0 0.0)
+  ARC layer 0 AREA 12.865 box (-2.97 0.0 5.0)(3.0 3.0 5.0)
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 0.0)(3.0 3.0 0.0)
+  LINE layer 0 box (-2.97 0.4234 0.0)(-1.2484 2.7279 5.0)
+  ARC layer 0 AREA 12.865 box (-2.97 0.0 5.0)(3.0 3.0 5.0)
+  LINE layer 0 box (3.0 0.0 0.0)(3.0 0.0 5.0)
+CASE arc to a line
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 3.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 2.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 0.0 5.0) (11 -1.0 3.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{bab94db5-007f-5045-ac78-241b49a3e8cc}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 17) (90 . 152) (310 . "A80000000000000840A600000000000000100CCC") (90 . 19) (90 . 344) (310 . "0000000000000210200000000000005100000000000000F0BF000000000000021000000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 0.0)(3.0 3.0 0.0)
+  LINE layer 0 box (-1.0 0.0 5.0)(3.0 3.0 5.0)
+  LOFTEDSURFACE layer 0 box (-1.2484 0.0 0.0)(3.0 3.0 5.0)
+  exploded:
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 0.0)(3.0 3.0 0.0)
+  LINE layer 0 box (-1.0 0.0 5.0)(3.0 3.0 5.0)
+  ARC layer 0 AREA 4.9082 box (-1.2484 0.0 0.0)(3.0 3.0 0.0)
+  LINE layer 0 box (-1.2484 2.7279 0.0)(-1.0 3.0 5.0)
+  LINE layer 0 box (-1.0 0.0 5.0)(3.0 3.0 5.0)
+  LINE layer 0 box (3.0 0.0 0.0)(3.0 0.0 5.0)
+CASE polyline to a smaller one
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 5.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 1.5) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{125cc20b-58d4-bf49-a9bf-23b31215a229}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 77) (90 . 400) (310 . "903000000000000000000000000000000000000000000001040000000000000000000000000000010400000000000000840CCC") (90 . 77) (90 . 472) (310 . "420000000000000144040C00000000000000000000000000000000000000000000010000000000000000000000000000000100000000000003E0FCCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LWPOLYLINE layer 0 AREA 6.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  LWPOLYLINE layer 0 AREA 1.5 box (0.0 0.0 5.0)(2.0 1.5 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  exploded:
+  LWPOLYLINE layer 0 AREA 6.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  LWPOLYLINE layer 0 AREA 1.5 box (0.0 0.0 5.0)(2.0 1.5 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  REGION layer 0 AREA 12.1166 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (2.0 0.0 0.0)(4.0 3.0 5.0)
+CASE polyline to a line
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 5.0) (11 4.0 3.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{27a9b247-1861-dc4a-a983-f27e16698e01}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 77) (90 . 400) (310 . "903000000000000000000000000000000000000000000001040000000000000000000000000000010400000000000000840CCC") (90 . 19) (90 . 280) (310 . "A000000000000051000000000000001040000000000000021000000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LWPOLYLINE layer 0 AREA 6.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 3.0 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  exploded:
+  LWPOLYLINE layer 0 AREA 6.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 3.0 5.0)
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.7143 5.0)
+  SURFACE layer 0 box (2.2857 0.0 0.0)(4.0 3.0 5.0)
+CASE rectangle to a smaller one
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 5.0) (39 . 0.0) (10 1.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{2d5707c6-fb0d-cd4f-99c2-92287a4c2878}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 77) (90 . 544) (310 . "000090400000000000000000000000000000000000000000000104000000000000000000000000000001040000000000000084000000000000000000000000000000840CCC") (90 . 77) (90 . 608) (310 . "020080000000000001440410000000000003C0FC000000000003C0FC0000000000002100000000000003C0FC00000000000021000000000000000100000000000003C0FC0000000000000100CC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LWPOLYLINE layer 0 AREA 12.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  LWPOLYLINE layer 0 AREA 2.0 box (1.0 1.0 5.0)(3.0 2.0 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  exploded:
+  LWPOLYLINE layer 0 AREA 12.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  LWPOLYLINE layer 0 AREA 2.0 box (1.0 1.0 5.0)(3.0 2.0 5.0)
+  REGION layer 0 AREA 15.2971 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 1.0 5.0)
+  REGION layer 0 AREA 10.198 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (3.0 0.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 15.2971 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 2.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 10.198 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(1.0 3.0 5.0)
+CASE circle to a smaller one
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 3.0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 5.0) (40 . 1.5) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{2117fbaa-914b-2540-bd89-64499a961fe4}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 18) (90 . 80) (310 . "A80000000000000840A4CC") (90 . 18) (90 . 144) (310 . "A00000000000005100000000000000F83FA4CC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  CIRCLE layer 0 AREA 28.2743 box (-3.0 -3.0 0.0)(3.0 3.0 0.0)
+  CIRCLE layer 0 AREA 7.0686 box (-1.5 -1.5 5.0)(1.5 1.5 5.0)
+  LOFTEDSURFACE layer 0 box (-3.0 -3.0 0.0)(3.0 3.0 5.0)
+  exploded:
+  CIRCLE layer 0 AREA 28.2743 box (-3.0 -3.0 0.0)(3.0 3.0 0.0)
+  CIRCLE layer 0 AREA 7.0686 box (-1.5 -1.5 5.0)(1.5 1.5 5.0)
+  CIRCLE layer 0 AREA 28.2743 box (-3.0 -3.0 0.0)(3.0 3.0 0.0)
+  CIRCLE layer 0 AREA 7.0686 box (-1.5 -1.5 5.0)(1.5 1.5 5.0)
+CASE rectangle to a circle
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 5.0) (40 . 1.5) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{dc1ed081-f1bb-f34b-a9cf-5a9bb953c7e9}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 77) (90 . 544) (310 . "000090400000000000000000000000000000000000000000000104000000000000000000000000000001040000000000000084000000000000000000000000000000840CCC") (90 . 18) (90 . 144) (310 . "A00000000000005100000000000000F83FA4CC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LWPOLYLINE layer 0 AREA 12.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  CIRCLE layer 0 AREA 7.0686 box (-1.5 -1.5 5.0)(1.5 1.5 5.0)
+  LOFTEDSURFACE layer 0 box (-1.5 -1.5 0.0)(4.0 3.0 5.0)
+  exploded:
+  LWPOLYLINE layer 0 AREA 12.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  CIRCLE layer 0 AREA 7.0686 box (-1.5 -1.5 5.0)(1.5 1.5 5.0)
+  SURFACE layer 0 box (-1.2 -1.5 0.0)(4.0 0.0 5.0)
+  SURFACE layer 0 box (1.2 -0.9 0.0)(4.0 3.0 5.0)
+  SURFACE layer 0 box (-1.2 0.9 0.0)(4.0 3.0 5.0)
+  SURFACE layer 0 box (-1.5 -0.9 0.0)(0.0 3.0 5.0)
+CASE lines in the mode SOlid
+== "_.LOFT" ("_MO" "_SO" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SO" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SO"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.0 5.0) (11 7.0 1.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{07a9c8f4-d6f9-f546-8c29-b84bef2a95ee}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (90 . 19) (90 . 280) (310 . "0000000000003C2FD000000000000051000000000000001C4040000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LOFTEDSURFACE layer 0 box (-1.0 0.0 0.0)(7.0 1.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(7.0 1.0 5.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LINE layer 0 box (-1.0 0.0 0.0)(0.0 1.0 5.0)
+CASE lines without a mode
+== "_.LOFT" (E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.0 5.0) (11 7.0 1.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0a7df412-8495-fb46-95a3-b898c651f404}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (90 . 19) (90 . 280) (310 . "0000000000003C2FD000000000000051000000000000001C4040000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LOFTEDSURFACE layer 0 box (-1.0 0.0 0.0)(7.0 1.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(7.0 1.0 5.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LINE layer 0 box (-1.0 0.0 0.0)(0.0 1.0 5.0)
+CASE hill to half
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 0.0) (10 2.0 5.0 0.0) (10 6.0 6.0 0.0) (10 9.0 4.0 0.0) (10 10.0 0.0 0.0))
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 5.0) (10 1.0 2.5 5.0) (10 3.0 3.0 5.0) (10 4.5 2.0 5.0) (10 5.0 0.0 5.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e85a4b6c-789b-5d43-9870-8fd56f381679}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 36) (90 . 944) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102A000000000000001000000000000001440800000000000018400000000000000610200000000000008900000000000000104080000000000002440ACCC") (90 . 36) (90 . 1200) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102800000000000014404000000000000044000000000000005100000000000000084000000000000002100000000000000144000000000000004900000000000000004000000") (310 . "000000005100000000000000144080000000000001440CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  SPLINE layer 0 AREA 38.475 box (0.0 0.0 0.0)(10.0 5.8814 0.0)
+  SPLINE layer 0 AREA 9.6188 box (0.0 0.0 5.0)(5.0 2.9407 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 5.3013 5.0)
+CASE hill to an arc
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 0.0) (10 2.0 5.0 0.0) (10 6.0 6.0 0.0) (10 9.0 4.0 0.0) (10 10.0 0.0 0.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 5.0 0.0 5.0) (40 . 5.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 3.1416))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b5834e18-73e2-924b-a6f3-77c595c6a6fa}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 36) (90 . 944) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102A000000000000001000000000000001440800000000000018400000000000000610200000000000008900000000000000104080000000000002440ACCC") (90 . 17) (90 . 280) (310 . "00000000000005102000000000000051000000000000001440A6060B51153EC842500CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  SPLINE layer 0 AREA 38.475 box (0.0 0.0 0.0)(10.0 5.8814 0.0)
+  ARC layer 0 AREA 39.2699 box (0.0 0.0 5.0)(10.0 5.0 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 5.3013 5.0)
+CASE hill to a line
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les coupes dans l'ordre de lissage ou [POint/Joindre plusieurs arêtes/MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 0.0) (10 2.0 5.0 0.0) (10 6.0 6.0 0.0) (10 9.0 4.0 0.0) (10 10.0 0.0 0.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 5.0) (11 10.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{8ca7c335-90b3-6548-8446-8d8ea845a7e9}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 36) (90 . 944) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102A000000000000001000000000000001440800000000000018400000000000000610200000000000008900000000000000104080000000000002440ACCC") (90 . 19) (90 . 216) (310 . "A00000000000005100000000000000244080000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  SPLINE layer 0 AREA 38.475 box (0.0 0.0 0.0)(10.0 5.8814 0.0)
+  LINE layer 0 box (0.0 0.0 5.0)(10.0 0.0 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 5.3013 5.0)
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+ :"_MO" 1 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+ :"_SU" 1 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+ :E 1 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+ :E 1 "Entrez une option [Guidages/Chemin/cOUpes uniquement/paramèTres] <COUpes uniquement>:"
+ :"" 1 "Commande:"
+ :"" 0 "Commande:"
+MOVED lines MOVE
+== "_.MOVE" (E "" (0.0 0.0 0.0) (1.0 2.0 3.0))
+ :"_.MOVE" 1 "Commande:"
+ :E 1 "Commande:"
+ :"" 1 "Commande:"
+ :(0.0 0.0 0.0) 1 "Commande:"
+ :(1.0 2.0 3.0) 0 "Commande:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.0 5.0) (11 7.0 1.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a55e35f0-314a-4e45-a880-cfaa4c4015ae}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 2.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 3.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (90 . 19) (90 . 280) (310 . "0000000000003C2FD000000000000051000000000000001C4040000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LOFTEDSURFACE layer 0 box (-1.0 0.0 0.0)(7.0 1.0 5.0)
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 "Commande:"
+ :"_MO" 1 "Commande:"
+ :"_SU" 1 "Commande:"
+ :E 1 "Commande:"
+ :E 1 "Commande:"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+MOVED lines ROTATE
+== "_.ROTATE" (E "" (0.0 0.0 0.0) 90.0)
+ :"_.ROTATE" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :(0.0 0.0 0.0) 1 " 2 coupes transversales sélectionnées"
+ :90.0 0 " 2 coupes transversales sélectionnées"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.0 5.0) (11 7.0 1.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{3f53ade0-554e-494c-894b-6da32394b597}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 0.0) (40 . -1.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (90 . 19) (90 . 280) (310 . "0000000000003C2FD000000000000051000000000000001C4040000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LOFTEDSURFACE layer 0 box (-1.0 0.0 0.0)(7.0 1.0 5.0)
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnées"
+ :"_MO" 1 " 2 coupes transversales sélectionnées"
+ :"_SU" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+MOVED lines SCALE
+== "_.SCALE" (E "" (0.0 0.0 0.0) 2.0)
+ :"_.SCALE" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :(0.0 0.0 0.0) 1 " 2 coupes transversales sélectionnées"
+ :2.0 0 " 2 coupes transversales sélectionnées"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.0 5.0) (11 7.0 1.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9f361898-cf42-7b4e-ac72-b73eab352e4e}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 2.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (90 . 19) (90 . 280) (310 . "0000000000003C2FD000000000000051000000000000001C4040000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LOFTEDSURFACE layer 0 box (-1.0 0.0 0.0)(7.0 1.0 5.0)
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnées"
+ :"_MO" 1 " 2 coupes transversales sélectionnées"
+ :"_SU" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+MOVED lines MIRROR
+== "_.MIRROR" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) "_N")
+ :"_.MIRROR" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :(0.0 0.0 0.0) 1 " 2 coupes transversales sélectionnées"
+ :(0.0 1.0 0.0) 1 " 2 coupes transversales sélectionnées"
+ :"_N" 0 " 2 coupes transversales sélectionnées"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.0 5.0) (11 7.0 1.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{12b5be93-9733-7944-9e01-a05a24cb4663}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (90 . 19) (90 . 280) (310 . "0000000000003C2FD000000000000051000000000000001C4040000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{977906c3-c2db-4d4b-b0fe-0a8bd658d620}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . -1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A800000000000010C0AA4CCC") (90 . 19) (90 . 216) (310 . "5000000000000051000000000000001CC040000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LOFTEDSURFACE layer 0 box (-1.0 0.0 0.0)(7.0 1.0 5.0)
+  LOFTEDSURFACE layer 0 box (-7.0 0.0 0.0)(1.0 1.0 5.0)
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnées"
+ :"_MO" 1 " 2 coupes transversales sélectionnées"
+ :"_SU" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+MOVED lines COPY
+== "_.COPY" (E "" (0.0 0.0 0.0) (20.0 0.0 0.0) "")
+ :"_.COPY" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :(0.0 0.0 0.0) 1 " 2 coupes transversales sélectionnées"
+ :(20.0 0.0 0.0) 0 " 2 coupes transversales sélectionnées"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.0 5.0) (11 7.0 1.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{bbbe2be4-8b78-4744-8388-40306570678e}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (90 . 19) (90 . 280) (310 . "0000000000003C2FD000000000000051000000000000001C4040000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{948e386a-f89b-fe4e-9ab0-942d75f86169}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 20.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 152) (310 . "0000000000000D10280000000000003840AA4CCC") (90 . 19) (90 . 280) (310 . "0000000000000CD01000000000000051000000000000003B4040000000000001440A4CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (-1.0 1.0 5.0)(7.0 1.0 5.0)
+  LOFTEDSURFACE layer 0 box (-1.0 0.0 0.0)(7.0 1.0 5.0)
+  LOFTEDSURFACE layer 0 box (19.0 0.0 0.0)(27.0 1.0 5.0)
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnées"
+ :"_MO" 1 " 2 coupes transversales sélectionnées"
+ :"_SU" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+MOVED hills MOVE
+== "_.MOVE" (E "" (0.0 0.0 0.0) (1.0 2.0 3.0))
+ :"_.MOVE" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :(0.0 0.0 0.0) 1 " 2 coupes transversales sélectionnées"
+ :(1.0 2.0 3.0) 0 " 2 coupes transversales sélectionnées"
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 0.0) (10 2.0 5.0 0.0) (10 6.0 6.0 0.0) (10 9.0 4.0 0.0) (10 10.0 0.0 0.0))
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 5.0) (10 1.0 2.5 5.0) (10 3.0 3.0 5.0) (10 4.5 2.0 5.0) (10 5.0 0.0 5.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{fed8241c-8023-2643-bccf-83005f3e6ecf}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 2.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 3.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 36) (90 . 944) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102A000000000000001000000000000001440800000000000018400000000000000610200000000000008900000000000000104080000000000002440ACCC") (90 . 36) (90 . 1200) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102800000000000014404000000000000044000000000000005100000000000000084000000000000002100000000000000144000000000000004900000000000000004000000") (310 . "000000005100000000000000144080000000000001440CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  SPLINE layer 0 AREA 38.475 box (0.0 0.0 0.0)(10.0 5.8814 0.0)
+  SPLINE layer 0 AREA 9.6188 box (0.0 0.0 5.0)(5.0 2.9407 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 5.3013 5.0)
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnées"
+ :"_MO" 1 " 2 coupes transversales sélectionnées"
+ :"_SU" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+MOVED hills ROTATE
+== "_.ROTATE" (E "" (0.0 0.0 0.0) 90.0)
+ :"_.ROTATE" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :(0.0 0.0 0.0) 1 " 2 coupes transversales sélectionnées"
+ :90.0 0 " 2 coupes transversales sélectionnées"
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 0.0) (10 2.0 5.0 0.0) (10 6.0 6.0 0.0) (10 9.0 4.0 0.0) (10 10.0 0.0 0.0))
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 5.0) (10 1.0 2.5 5.0) (10 3.0 3.0 5.0) (10 4.5 2.0 5.0) (10 5.0 0.0 5.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{8576b309-f700-214c-a009-1d94684544e1}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 0.0) (40 . -1.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 36) (90 . 944) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102A000000000000001000000000000001440800000000000018400000000000000610200000000000008900000000000000104080000000000002440ACCC") (90 . 36) (90 . 1200) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102800000000000014404000000000000044000000000000005100000000000000084000000000000002100000000000000144000000000000004900000000000000004000000") (310 . "000000005100000000000000144080000000000001440CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  SPLINE layer 0 AREA 38.475 box (0.0 0.0 0.0)(10.0 5.8814 0.0)
+  SPLINE layer 0 AREA 9.6188 box (0.0 0.0 5.0)(5.0 2.9407 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 5.3013 5.0)
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnées"
+ :"_MO" 1 " 2 coupes transversales sélectionnées"
+ :"_SU" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+MOVED hills SCALE
+== "_.SCALE" (E "" (0.0 0.0 0.0) 2.0)
+ :"_.SCALE" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :(0.0 0.0 0.0) 1 " 2 coupes transversales sélectionnées"
+ :2.0 0 " 2 coupes transversales sélectionnées"
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 0.0) (10 2.0 5.0 0.0) (10 6.0 6.0 0.0) (10 9.0 4.0 0.0) (10 10.0 0.0 0.0))
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 5.0) (10 1.0 2.5 5.0) (10 3.0 3.0 5.0) (10 4.5 2.0 5.0) (10 5.0 0.0 5.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{8d8a4836-aa26-434e-b33f-9e48a4767b97}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 2.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 36) (90 . 944) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102A000000000000001000000000000001440800000000000018400000000000000610200000000000008900000000000000104080000000000002440ACCC") (90 . 36) (90 . 1200) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102800000000000014404000000000000044000000000000005100000000000000084000000000000002100000000000000144000000000000004900000000000000004000000") (310 . "000000005100000000000000144080000000000001440CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  SPLINE layer 0 AREA 38.475 box (0.0 0.0 0.0)(10.0 5.8814 0.0)
+  SPLINE layer 0 AREA 9.6188 box (0.0 0.0 5.0)(5.0 2.9407 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 5.3013 5.0)
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnées"
+ :"_MO" 1 " 2 coupes transversales sélectionnées"
+ :"_SU" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+MOVED hills MIRROR
+== "_.MIRROR" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) "_N")
+ :"_.MIRROR" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :(0.0 0.0 0.0) 1 " 2 coupes transversales sélectionnées"
+ :(0.0 1.0 0.0) 1 " 2 coupes transversales sélectionnées"
+ :"_N" 0 " 2 coupes transversales sélectionnées"
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 0.0) (10 2.0 5.0 0.0) (10 6.0 6.0 0.0) (10 9.0 4.0 0.0) (10 10.0 0.0 0.0))
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 5.0) (10 1.0 2.5 5.0) (10 3.0 3.0 5.0) (10 4.5 2.0 5.0) (10 5.0 0.0 5.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{286f1a04-b953-1148-a9b1-08d1be76c6eb}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 36) (90 . 944) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102A000000000000001000000000000001440800000000000018400000000000000610200000000000008900000000000000104080000000000002440ACCC") (90 . 36) (90 . 1200) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102800000000000014404000000000000044000000000000005100000000000000084000000000000002100000000000000144000000000000004900000000000000004000000") (310 . "000000005100000000000000144080000000000001440CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b5c00819-e812-e349-be89-0eb2a325f983}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . -1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 36) (90 . 944) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102A000000000000003000000000000001440800000000000018C00000000000000610200000000000008B000000000000001040800000000000024C0ACCC") (90 . 36) (90 . 1264) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102800000000000014400000000000003C2FC00000000000004400000000000000510000000000000008C000000000000002100000000000000144000000000000004B0000000") (310 . "000000000400000000000000510000000000000014C080000000000001440CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  SPLINE layer 0 AREA 38.475 box (0.0 0.0 0.0)(10.0 5.8814 0.0)
+  SPLINE layer 0 AREA 9.6188 box (0.0 0.0 5.0)(5.0 2.9407 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 5.3013 5.0)
+  LOFTEDSURFACE layer 0 box (-10.0 0.0 0.0)(0.0 5.3013 5.0)
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnées"
+ :"_MO" 1 " 2 coupes transversales sélectionnées"
+ :"_SU" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+MOVED hills COPY
+== "_.COPY" (E "" (0.0 0.0 0.0) (20.0 0.0 0.0) "")
+ :"_.COPY" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :(0.0 0.0 0.0) 1 " 2 coupes transversales sélectionnées"
+ :(20.0 0.0 0.0) 0 " 2 coupes transversales sélectionnées"
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 0.0) (10 2.0 5.0 0.0) (10 6.0 6.0 0.0) (10 9.0 4.0 0.0) (10 10.0 0.0 0.0))
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 5.0) (10 1.0 2.5 5.0) (10 3.0 3.0 5.0) (10 4.5 2.0 5.0) (10 5.0 0.0 5.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{59123ec9-21fb-bb47-8116-fa5aad99bfc0}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 36) (90 . 944) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102A000000000000001000000000000001440800000000000018400000000000000610200000000000008900000000000000104080000000000002440ACCC") (90 . 36) (90 . 1200) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102800000000000014404000000000000044000000000000005100000000000000084000000000000002100000000000000144000000000000004900000000000000004000000") (310 . "000000005100000000000000144080000000000001440CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{10d449d2-690c-254c-af28-9808419c322c}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 20.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 36) (90 . 1008) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA40000000000000040000000000000001000000000000000040000000000000001000000000000003440A0000000000000D900000000000000144080000000000003A40000000000000061020000000000000F500000000000000104080000000000003E40ACCC") (90 . 36) (90 . 1328) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA40000000000000040000000000000001000000000000000040000000000000001000000000000003440800000000000014400000000000000D5000000000000000440000000000000051000000000000003740000000000000021000000000000001440000000") (310 . "0000200E100000000000000004000000000000005100000000000000394080000000000001440CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  SPLINE layer 0 AREA 38.475 box (0.0 0.0 0.0)(10.0 5.8814 0.0)
+  SPLINE layer 0 AREA 9.6188 box (0.0 0.0 5.0)(5.0 2.9407 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 5.3013 5.0)
+  LOFTEDSURFACE layer 0 box (20.0 0.0 0.0)(30.0 5.3013 5.0)
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnées"
+ :"_MO" 1 " 2 coupes transversales sélectionnées"
+ :"_SU" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+PROPERTIES lines
+  ObjectName T nil "AcDbLoftedSurface"
+  SurfaceType T nil "Lissage avec coupes uniquement"
+  UIsolineDensity T T 6
+  VIsolineDensity T T 6
+  NumCrossSections T nil 2
+  NumGuidePaths T nil 0
+  SurfaceNormals T T 1
+  StartDraftAngle T T 1.5708
+  StartDraftMagnitude T T 0.0
+  EndDraftAngle T T 1.5708
+  EndDraftMagnitude T T 0.0
+  StartSmoothContinuity T T 1
+  StartSmoothMagnitude T T 0.5
+  EndSmoothContinuity T T 1
+  EndSmoothMagnitude T T 0.5
+  Closed T T :vlax-false
+  Periodic T T :vlax-false
+  MaintainAssociativity T T 0
+  ShowAssociativity T T :vlax-false
+  WireframeType T T 0
+  EdgeExtensionDistances T T nil
+  SurfTrimAssociativity T T nil
+  Area nil nil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Area")
+  Height nil nil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Height")
+  put ("UIsolineDensity" 3) nil 3
+  put ("SurfaceNormals" 1) nil 1
+  put ("SurfaceNormals" 0) nil 0
+  put ("StartDraftAngle" 1.0) nil 1.0
+  put ("StartDraftMagnitude" 1.0) nil 1.0
+  put ("Closed" -1) nil :vlax-true
+  put ("Periodic" 0) nil :vlax-false
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.0 5.0) (11 7.0 1.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{fdd31e46-fee9-fd47-9f7b-eabf8e6e4071}") (100 . "AcDbSurface") (71 . 3) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (90 . 19) (90 . 280) (310 . "0000000000003C2FD000000000000051000000000000001C4040000000000001440A4CCC") (70 . 0) (41 . 1.0) (42 . 1.5708) (43 . 1.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 1) (295 . 0) (296 . 1) (297 . 1))
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnées"
+ :"_MO" 1 " 2 coupes transversales sélectionnées"
+ :"_SU" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+PROPERTIES hills
+  ObjectName T nil "AcDbLoftedSurface"
+  SurfaceType T nil "Lissage avec coupes uniquement"
+  UIsolineDensity T T 6
+  VIsolineDensity T T 6
+  NumCrossSections T nil 2
+  NumGuidePaths T nil 0
+  SurfaceNormals T T 1
+  StartDraftAngle T T 1.5708
+  StartDraftMagnitude T T 0.0
+  EndDraftAngle T T 1.5708
+  EndDraftMagnitude T T 0.0
+  StartSmoothContinuity T T 1
+  StartSmoothMagnitude T T 0.5
+  EndSmoothContinuity T T 1
+  EndSmoothMagnitude T T 0.5
+  Closed T T :vlax-false
+  Periodic T T :vlax-false
+  MaintainAssociativity T T 0
+  ShowAssociativity T T :vlax-false
+  WireframeType T T 0
+  EdgeExtensionDistances T T nil
+  SurfTrimAssociativity T T nil
+  Area nil nil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Area")
+  Height nil nil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Height")
+  put ("UIsolineDensity" 3) nil 3
+  put ("SurfaceNormals" 1) nil 1
+  put ("SurfaceNormals" 0) nil 0
+  put ("StartDraftAngle" 1.0) nil 1.0
+  put ("StartDraftMagnitude" 1.0) nil 1.0
+  put ("Closed" -1) nil :vlax-true
+  put ("Periodic" 0) nil :vlax-false
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 0.0) (10 2.0 5.0 0.0) (10 6.0 6.0 0.0) (10 9.0 4.0 0.0) (10 10.0 0.0 0.0))
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 5.0) (10 1.0 2.5 5.0) (10 3.0 3.0 5.0) (10 4.5 2.0 5.0) (10 5.0 0.0 5.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a216e761-521e-884d-a094-d4055d27b071}") (100 . "AcDbSurface") (71 . 3) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 36) (90 . 944) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102A000000000000001000000000000001440800000000000018400000000000000610200000000000008900000000000000104080000000000002440ACCC") (90 . 36) (90 . 1200) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102800000000000014404000000000000044000000000000005100000000000000084000000000000002100000000000000144000000000000004900000000000000004000000") (310 . "000000005100000000000000144080000000000001440CCC") (70 . 0) (41 . 1.0) (42 . 1.5708) (43 . 1.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 1) (295 . 0) (296 . 1) (297 . 1))
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnées"
+ :"_MO" 1 " 2 coupes transversales sélectionnées"
+ :"_SU" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+== "_.THICKEN" (E "" 0.5)
+ :"_.THICKEN" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :0.5 0 " 2 coupes transversales sélectionnées"
+NO SURFACE
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnées"
+ :"_MO" 1 " 2 coupes transversales sélectionnées"
+ :"_SU" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+== "_.THICKEN" (E "" 0.5)
+ :"_.THICKEN" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :0.5 0 " 2 coupes transversales sélectionnées"
+NO SURFACE
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnées"
+ :"_MO" 1 " 2 coupes transversales sélectionnées"
+ :"_SU" 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :E 1 " 2 coupes transversales sélectionnées"
+ :"" 1 " 2 coupes transversales sélectionnées"
+ :"" 0 " 2 coupes transversales sélectionnées"
+== "_.CONVTOSURFACE" (E "")
+ :"_.CONVTOSURFACE" 1 " 2 coupes transversales sélectionnéesConversion du maillage définie sur: Lisse et optimisé."
+ :E 1 " 2 coupes transversales sélectionnéesConversion du maillage définie sur: Lisse et optimisé."
+ :"" 0 " 2 coupes transversales sélectionnéesConversion du maillage définie sur: Lisse et optimisé."
+THEN hills CONVTOSURFACE
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 0.0) (10 2.0 5.0 0.0) (10 6.0 6.0 0.0) (10 9.0 4.0 0.0) (10 10.0 0.0 0.0))
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 5.0) (10 1.0 2.5 5.0) (10 3.0 3.0 5.0) (10 4.5 2.0 5.0) (10 5.0 0.0 5.0))
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e6ed5b37-853e-a843-863a-af89ccab92dd}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 36) (90 . 944) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102A000000000000001000000000000001440800000000000018400000000000000610200000000000008900000000000000104080000000000002440ACCC") (90 . 36) (90 . 1200) (310 . "40643D0304AEB13740597089F1777BAFB3BEF9B67A84A0AAA4000000000000004000000000000000100000000000000004000000000000000102800000000000014404000000000000044000000000000005100000000000000084000000000000002100000000000000144000000000000004900000000000000004000000") (310 . "000000005100000000000000144080000000000001440CCC") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  SPLINE layer 0 AREA 38.475 box (0.0 0.0 0.0)(10.0 5.8814 0.0)
+  SPLINE layer 0 AREA 9.6188 box (0.0 0.0 5.0)(5.0 2.9407 5.0)
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 5.3013 5.0)
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 " 2 coupes transversales sélectionnéesConversion du maillage définie sur: Lisse et optimisé."
+ :"_MO" 1 " 2 coupes transversales sélectionnéesConversion du maillage définie sur: Lisse et optimisé."
+ :"_SU" 1 " 2 coupes transversales sélectionnéesConversion du maillage définie sur: Lisse et optimisé."
+ :E 1 " 2 coupes transversales sélectionnéesConversion du maillage définie sur: Lisse et optimisé."
+ :E 1 " 2 coupes transversales sélectionnéesConversion du maillage définie sur: Lisse et optimisé."
+ :"" 1 "Impossible de convertir l'objet."
+ :"" 0 "Impossible de convertir l'objet."
+== "_.SLICE" (E "" "_XY" (50.0 50.0 1.0) "_B")
+ :"_.SLICE" 1 "Impossible de convertir l'objet."
+ :E 1 "Impossible de convertir l'objet."
+ :"" 1 "Impossible de convertir l'objet."
+ :"_XY" 1 "Impossible de convertir l'objet."
+ :(50.0 50.0 1.0) 1 "Impossible de convertir l'objet."
+ :"_B" 0 "Impossible de convertir l'objet."
+THEN hills SLICE
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 0.0) (10 2.0 5.0 0.0) (10 6.0 6.0 0.0) (10 9.0 4.0 0.0) (10 10.0 0.0 0.0))
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 5.0) (10 1.0 2.5 5.0) (10 3.0 3.0 5.0) (10 4.5 2.0 5.0) (10 5.0 0.0 5.0))
+  ((0 . "SURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{64b18eb1-9fb0-f840-b66b-796b8a890725}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  ((0 . "SURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{1458fdb7-d51d-4345-8c9d-033475390055}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  SPLINE layer 0 AREA 38.475 box (0.0 0.0 0.0)(10.0 5.8814 0.0)
+  SPLINE layer 0 AREA 9.6188 box (0.0 0.0 5.0)(5.0 2.9407 5.0)
+  SURFACE layer 0 box (0.0 0.0 1.0)(9.0 4.7712 5.0)
+  SURFACE layer 0 box (0.0 0.0 0.0)(10.0 5.3013 1.0)
+END

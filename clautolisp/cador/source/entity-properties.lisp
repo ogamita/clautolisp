@@ -60,7 +60,8 @@ ObjectName."
 
 (defparameter *autocad-only-properties*
   '("SplineFrame" "SplineMethod" "KnotParameterization" "Closed2" "Degree2" "SubUnitsFactor" "SubUnitsSuffix" "AltSubUnitsFactor" "AltSubUnitsSuffix"
-    "DimConstrDesc" "DimConstrExpression" "DimConstrName" "DimConstrValue" "DimConstrForm" "DimConstrReference" "DimTxtDirection")
+    "DimConstrDesc" "DimConstrExpression" "DimConstrName" "DimConstrValue" "DimConstrForm" "DimConstrReference" "DimTxtDirection"
+    "WireframeType" "MaintainAssociativity" "ShowAssociativity" "StartSmoothContinuity" "EndSmoothContinuity" "StartSmoothMagnitude" "EndSmoothMagnitude" "Periodic")
   "The properties the entities do not have on BricsCAD.")
 
 (defparameter *autocad-only-style-properties* '("TextAttachmentDirection" "TextTopAttachmentType" "TextBottomAttachmentType")

@@ -191,18 +191,54 @@ length is behind, and between these the parameter goes along a cubic whose slope
        (loop for at in '(0 1/3 1)
              always (< (%vlen (%v- (%vunit (%v- (%redge-at one at) (redge-centre one))) (%vunit (%v- (%redge-at other at) (redge-centre other))))) 1d-7))))
 
+(defun %sides-between (low high up)
+  "The faces from each of the edges LOW to that of HIGH, which are in step, along lines. UP is about the way from LOW to HIGH; the front of the faces is
+where the way along LOW crossed with it points."
+  (loop for edge in low for top in high
+        collect (let ((straight (and (%straight-p edge) (%straight-p top))))
+                  (%swept-side
+                   edge top (%line-redge (redge-from edge) (redge-from top)) (%line-redge (redge-to edge) (redge-to top))
+                   (cond ((and straight (%flat-corners-p (list (redge-from edge) (redge-to edge) (redge-to top) (redge-from top))))
+                          (make-solid-face :kind :plane :centre (redge-from edge) :major (%redge-direction edge 0)
+                                           :axis (%vunit (%cross-product (%redge-direction edge 0) (%v- (redge-from top) (redge-from edge))))))
+                         ((%same-arc-p edge top)
+                          (let* ((outward (if (plusp (%dot-product up (redge-axis edge))) 1 -1)) (radius (%vlen (redge-major edge))) (axis (%v- (redge-centre top) (redge-centre edge)))
+                                 (height (%vlen axis)) (grown (- (%vlen (redge-major top)) radius)) (slant (sqrt (+ (* grown grown) (* height height)))))
+                            (make-solid-face :kind :cone :centre (redge-centre edge) :axis (%vunit axis) :major (redge-major edge) :ratio 1.0d0
+                                             :sine (/ (* outward grown) slant) :cosine (/ (* outward height) slant))))
+                         (t (%ruled-face (%curve-of-edge edge) (%curve-of-edge top) 1)))))))
+
+;;; Measured (probe-lofted-surfaces, probe-loft): a circle is cut where the ways from the middle of the other outline to its corners go.
+(defun %circle-cut-for (circle corners up)
+  "The arcs of CIRCLE, which goes to the left about UP, that belong to the lines of an outline with the CORNERS; NIL when these do not go once round."
+  (let* ((middle (%loft-middle (cons :corners corners))) (x (%vunit (redge-major circle))) (y (%cross-product up x))
+         (angles (loop for corner in corners collect (let ((way (%v- corner middle))) (atan (%dot-product y way) (%dot-product x way)))))
+         (sweeps (loop for (one other) on (append angles (list (first angles))) while other collect (mod (- other one) +turn+))))
+    (when (and (every (lambda (sweep) (< 1d-6 sweep (/ +turn+ 2))) sweeps) (< (abs (- +turn+ (reduce #'+ sweeps))) 1d-6))
+      (loop for angle in angles for sweep in sweeps
+            collect (%conic-redge (redge-centre circle) (redge-major circle) 1.0d0 up angle sweep)))))
+
 (defun %faces-between-outlines (faces)
   "The faces of the solid between the two regions FACES, whose sides are made of lines; NIL when they have holes, or not as many edges."
   (destructuring-bind (one other) faces
-    (when (and (null (rest (rface-loops one))) (null (rest (rface-loops other))) (= (length (first (rface-loops one))) (length (first (rface-loops other)))))
+    (when (and (null (rest (rface-loops one))) (null (rest (rface-loops other))))
       (let* ((low (first (rface-loops one))) (high (first (rface-loops other)))
              (way (flet ((middle (loop) (%v* (/ 1 (length loop) 4) (reduce #'%v+ (loop for edge in loop append (loop for i below 4 collect (%redge-at edge (/ i 4))))))))
                     (%v- (middle high) (middle low))))
-             (low-up (rface-normal one)) (high-up (rface-normal other)) (closed (%whole-redge-p (first low))))
-        (when (or (< (abs (%dot-product way low-up)) 1d-9) (< (abs (%dot-product way high-up)) 1d-9) (not (eq (and closed t) (and (%whole-redge-p (first high)) t))))
+             (low-up (rface-normal one)) (high-up (rface-normal other)) (closed nil))
+        (when (or (< (abs (%dot-product way low-up)) 1d-9) (< (abs (%dot-product way high-up)) 1d-9))
           (return-from %faces-between-outlines nil))
         (when (minusp (%dot-product way low-up)) (setf low-up (%v* -1 low-up) low (%reversed-loop low)))
         (when (minusp (%dot-product way high-up)) (setf high-up (%v* -1 high-up) high (%reversed-loop high)))
+        (flet ((cut (loop others up)
+                 (let ((edge (first loop)))
+                   (if (and (%whole-redge-p edge) (redge-centre edge) (< (abs (- 1 (redge-ratio edge))) 1d-9) (rest others) (every #'%straight-p others))
+                       (or (%circle-cut-for edge (mapcar #'redge-from others) up) loop)
+                       loop))))
+          (psetf low (cut low high low-up) high (cut high low high-up)))
+        (setf closed (%whole-redge-p (first low)))
+        (when (or (/= (length low) (length high)) (not (eq (and closed t) (and (%whole-redge-p (first high)) t))))
+          (return-from %faces-between-outlines nil))
         (cond
           ((and closed (%same-arc-p (first low) (first high))))
           (closed
@@ -220,23 +256,120 @@ length is behind, and between these the parameter goes along a cubic whose slope
           (t (setf high (%edges-in-step high low way))))
         (append
          (list (%plane-face (redge-from (first high)) high-up (list high)) (%plane-face (redge-from (first low)) (%v* -1 low-up) (list (%reversed-loop low))))
-         (loop for edge in low for top in high
-               collect (let ((straight (and (%straight-p edge) (%straight-p top))))
-                         (%swept-side
-                          edge top (%line-redge (redge-from edge) (redge-from top)) (%line-redge (redge-to edge) (redge-to top))
-                          (cond ((and straight (%flat-corners-p (list (redge-from edge) (redge-to edge) (redge-to top) (redge-from top))))
-                                 (make-solid-face :kind :plane :centre (redge-from edge) :major (%redge-direction edge 0)
-                                                  :axis (%vunit (%cross-product (%redge-direction edge 0) (%v- (redge-from top) (redge-from edge))))))
-                                ((%same-arc-p edge top)
-                                 (let* ((outward (if (plusp (%dot-product low-up (redge-axis edge))) 1 -1)) (radius (%vlen (redge-major edge))) (axis (%v- (redge-centre top) (redge-centre edge)))
-                                        (height (%vlen axis)) (grown (- (%vlen (redge-major top)) radius)) (slant (sqrt (+ (* grown grown) (* height height)))))
-                                   (make-solid-face :kind :cone :centre (redge-centre edge) :axis (%vunit axis) :major (redge-major edge) :ratio 1.0d0
-                                                    :sine (/ (* outward grown) slant) :cosine (/ (* outward height) slant))))
-                                (t (%ruled-face (%curve-of-edge edge) (%curve-of-edge top) 1)))))))))))
+         (%sides-between low high low-up))))))
+
+(defun %faces-through-regions (regions normals &key path caps)
+  "The sides of the solid through REGIONS, with its ends when CAPS, with the LOFTNORMALS that is NORMALS and, when PATH, a line that they stand on; or NIL
+and why not."
+  (let* ((sections (mapcar #'%loft-section regions)) (two (and (null path) (null (rest (rest regions))) (< normals 2)))
+         (way (and (null path) (%same-outline-moved regions))) (why nil))
+    (flet ((ends-first (faces) (if caps faces (nthcdr 2 faces))) (ends-last (faces) (if caps faces (butlast faces 2))))
+      (or (and way (or (< normals 2) (< (%vlen (%cross-product (%vunit way) (rface-normal (first regions)))) 1d-7))
+               (ends-last (%extruded-faces (first regions) way)))
+          (and (notany #'null sections)
+               (multiple-value-bind (faces reason) (%lofted-faces sections normals) (setf why reason) (ends-first faces)))
+          (and two (ends-first (%faces-between-outlines regions)))
+          (values nil (cond (why why) ((and (null (rest (rest regions))) (<= 2 normals)) :normals) (t :ruled)))))))
+
+;;; --- the surfaces ---------------------------------------------------------------------------------------------------------
+
+;;; Measured on 2026-12-28 on AutoCAD 2022 and BricsCAD V25: probes/sunset/probe-lofted-surfaces.lsp. The front of the sheet is where the way
+;;; along the first section crossed with the way to the second one points; the second one goes the way that is nearer to that of the first.
+
+(defun %chain-in-step (edges before)
+  "The open chain EDGES the way round that is nearer to that of the chain BEFORE."
+  (flet ((chord (chain) (%v- (redge-to (first (last chain))) (redge-from (first chain)))))
+    (if (minusp (%dot-product (chord edges) (chord before))) (%reversed-path edges) edges)))
+
+(defun %cut-like (edges others)
+  "The single edge of EDGES, a line or an arc, in as many parts as OTHERS has edges, as long in proportion; NIL when it is another curve."
+  (let ((edge (first edges)))
+    (when (and (null (rest edges)) (or (%straight-p edge) (and (redge-centre edge) (< (abs (- 1 (redge-ratio edge))) 1d-9))))
+      (let* ((lengths (mapcar #'%redge-length others)) (whole (reduce #'+ lengths)) (at 0.0d0))
+        (loop for (length . more) on lengths
+              collect (let ((next (if more (+ at (/ length whole)) 1.0d0))) (prog1 (%redge-part edge at next) (setf at next))))))))
+
+(defun %faces-between-chains (low high)
+  "The sides between the open chains LOW and HIGH, and HIGH as it was taken; or NIL when they do not have as many edges."
+  (let ((high (%chain-in-step high low)))
+    (unless (= (length low) (length high))
+      (let ((cut-low (%cut-like low high)) (cut-high (%cut-like high low)))
+        (cond (cut-high (setf high cut-high)) (cut-low (setf low cut-low)) (t (return-from %faces-between-chains nil)))))
+    (values (%sides-between low high (%v- (%redge-at (first high) 1/2) (%redge-at (first low) 1/2))) high)))
+
+(defun %lofted-surface (host profiles normals)
+  "The data of the LOFTEDSURFACE through PROFILES, SURFACE-PROFILEs that are all closed or all open, or NIL and why not."
+  (let ((loops (mapcar #'%surface-profile-loops profiles)) (why :ruled) (sides nil))
+    (setf sides
+          (cond ((some #'rest loops) nil)
+                ((%surface-profile-closed (first profiles))
+                 (multiple-value-bind (faces reason)
+                     (%faces-through-regions (loop for profile in profiles collect (make-region-face :normal (%surface-profile-normal profile) :loops (%surface-profile-loops profile)))
+                                             normals)
+                   (setf why reason)
+                   faces))
+                ((and (rest (rest profiles)) (/= 0 normals)) (setf why :smooth) nil)
+                ((< 1 normals) (setf why :normals) nil)
+                (t (let ((low (first (first loops))) (all '()))
+                     (loop for (high) in (rest loops)
+                           do (multiple-value-bind (faces taken) (%faces-between-chains low high)
+                                (unless faces (return nil))
+                                (setf all (append all faces) low taken))
+                           finally (return all))))))
+    (if (null sides)
+        (values nil why)
+        (%surface-data host "LOFTEDSURFACE" sides
+                       (append (list (cons 100 "AcDbLoftedSurface")) (%surface-matrix 40) (loop for profile in profiles append (%surface-profile-groups profile))
+                               (list (cons 70 0) (cons 41 (/ pi 2)) (cons 42 (/ pi 2)) (cons 43 0.0d0) (cons 44 0.0d0) (cons 290 0) (cons 291 1) (cons 292 1) (cons 293 1)
+                                     (cons 294 0) (cons 295 0) (cons 296 0) (cons 297 1)))))))
+
+(defun %moved-loft (data motion)
+  "The groups DATA of a LOFTEDSURFACE after MOTION: its matrix and its sections move."
+  (let* ((new (%moved-body data motion)) (own (member "AcDbLoftedSurface" new :key (lambda (pair) (and (consp pair) (%com-string (cdr pair)))) :test #'equal)))
+    (if (or (eq new data) (null own))
+        new
+        (append (ldiff new own)
+                (let ((*profile-keeps-thickness* nil) (rest (%surface-matrix-moved own 40 motion)))
+                  (loop while rest
+                        append (if (and (eql 90 (car (first rest))) (eql 90 (car (second rest))))
+                                   (let ((end (or (position 310 rest :key #'car :start 2 :test-not #'eql) (length rest))))
+                                     (prog1 (%moved-profile (subseq rest 0 end) motion) (setf rest (nthcdr end rest))))
+                                   (list (pop rest)))))))))
+
+(defmacro define-loft-number (name code)
+  `(define-entity-property ,name (:loftedsurface)
+     :get (%num (%own-group data "AcDbLoftedSurface" ,code 0.0d0))
+     :put (%with-own-group data "AcDbLoftedSurface" ,code (%real-value value name))))
+
+(define-loft-number "StartDraftAngle" 41)
+(define-loft-number "EndDraftAngle" 42)
+(define-loft-number "StartDraftMagnitude" 43)
+(define-loft-number "EndDraftMagnitude" 44)
+
+;; AutoCAD's own words are known only in French
+(define-entity-property "SurfaceType" (:loftedsurface)
+  :get (%al-string (if (%bricscad-p) "Loft with guide curves" "Loft with cross sections only")))
+(define-entity-property "NumCrossSections" (:loftedsurface)
+  :get (let ((own (member "AcDbLoftedSurface" data :key (lambda (pair) (and (consp pair) (%com-string (cdr pair)))) :test #'equal)))
+         (loop for (one other) on own count (and (eql 90 (car one)) other (eql 90 (car other))))))
+(define-entity-property "NumGuidePaths" (:loftedsurface) :get 0)
+(define-entity-property "SurfaceNormals" (:loftedsurface)
+  :get (if (eql 1 (%own-group data "AcDbLoftedSurface" 296 0)) 0 1)
+  :put (%with-own-group data "AcDbLoftedSurface" 296 (if (eql 0 (%integer-value value name)) 1 0)))
+;; measured: BricsCAD takes it and forgets it
+(define-entity-property "Closed" (:loftedsurface)
+  :get (%com-boolean-out (eql 1 (%own-group data "AcDbLoftedSurface" 294 0)))
+  :put (if (%bricscad-p) nil (%with-own-group data "AcDbLoftedSurface" 294 (if value 1 0))))
+;; what AutoCAD alone has, as a new surface has it
+(define-entity-property "Periodic" (:loftedsurface) :get (%com-boolean-out nil))
+(define-entity-property "StartSmoothContinuity" (:loftedsurface) :get 1)
+(define-entity-property "EndSmoothContinuity" (:loftedsurface) :get 1)
+(define-entity-property "StartSmoothMagnitude" (:loftedsurface) :get 0.5d0)
+(define-entity-property "EndSmoothMagnitude" (:loftedsurface) :get 0.5d0)
 
 (defun %why-no-loft (why)
   (ecase why
-    (:ruled "clautolisp lofts only two outlines with as many edges and no holes, or more of them when they have lines whose sides stay flat, or are circles on one axis")
+    (:ruled "clautolisp lofts only two outlines with as many edges and no holes, a circle and one of lines, or more of them when they have lines whose sides stay flat, or are circles on one axis")
     (:smooth "clautolisp goes smoothly only through sections on one straight way; LOFTNORMALS 0 goes straight from each to the next")
     (:normals "clautolisp does not bend the sides towards the sections, as LOFTNORMALS says")
     (:path "clautolisp lofts only along a line on the way from the first section to the last one")))
@@ -249,18 +382,33 @@ length is behind, and between these the parameter goes along a cubic whose slope
 
 (defun %cmd-loft (host tokens)
   "LOFT: outlines one after the other, then RETURN, or Path and a line. Mode comes before the outlines."
-  (multiple-value-bind (mode tokens) (%take-solid-mode host tokens "LOFT" nil)
+  (multiple-value-bind (mode tokens) (%take-solid-mode host tokens "LOFT")
     (multiple-value-bind (entities rest) (%command-selection host tokens :groups nil)
       (multiple-value-bind (outlines others) (%outlines host entities)
         (cond ((%input-ended-early-p) rest)
               ((or (null (rest entities)) (and outlines others))
                (%command-notice host "LOFT: at least two outlines are needed, all closed or all open")
                rest)
-              ((or (eq mode :surface) others)
-               (unless (eq mode :surface) (%command-notice host "LOFT: clautolisp makes no surfaces, which open outlines give"))
-               ;; what the products ask next
-               (let ((*answers* rest)) (catch 'no-more-answers (%answer-loft-option)) *answers*))
+              ((or (eq mode :surface) others) (%loft-sheet host entities rest))
               (t (%loft-outlines host outlines rest)))))))
+
+(defun %loft-sheet (host entities tokens)
+  "LOFT of ENTITIES to a surface."
+  (let ((*answers* tokens) (normals (%sysvar-value host "LOFTNORMALS" 1)))
+    (catch 'no-more-answers
+      (let ((key (%answer-loft-option)) (profiles (loop for entity in entities collect (first (%surface-profiles host entity t)))))
+        (cond ((member key '(:guides :settings :path))
+               (%command-notice host "LOFT: the option ~A is not supported for surfaces" (string-capitalize key)))
+              ((some #'null profiles) (%command-notice host "LOFT: an object that is no curve"))
+              (t (multiple-value-bind (data why) (%lofted-surface host profiles normals)
+                   (cond ((null data) (%command-notice host "LOFT: ~A" (%why-no-loft why)))
+                         (t (unless (%input-ended-early-p)
+                              (clautolisp.autolisp-runtime:report-vendor-divergence
+                               "solid" "COMMAND" "the curves of the surface of LOFT" "they stay" "they go, unless DELOBJ is 0"))
+                            (when (and (%command-bricscad-p) (not (eql 0 (%sysvar-value host "DELOBJ" 3))))
+                              (dolist (entity entities) (%erase-entity-and-run host entity)))
+                            (%host-add-entity host data 'command))))))))
+    *answers*))
 
 (defun %answer-loft-option ()
   "NIL for RETURN."
@@ -282,13 +430,7 @@ length is behind, and between these the parameter goes along a cubic whose slope
              (unless entity (throw 'no-more-answers t))
              (unless (and (notany #'null sections) (%straight-path-p edges sections)) (setf why :path)))))
         (multiple-value-bind (faces reason)
-            (let* ((regions (mapcar #'second outlines)) (two (and (null why) (null path) (null (rest (rest regions))) (< normals 2))) (way (and (null path) (%same-outline-moved regions))))
-              (cond (why (values nil why))
-                    ((and way (or (< normals 2) (< (%vlen (%cross-product (%vunit way) (rface-normal (first regions)))) 1d-7))) (%extruded-faces (first regions) way))
-                    ((and (notany #'null sections) (%lofted-faces sections normals)))
-                    ((and two (%faces-between-outlines regions)))
-                    ((some #'null sections) (values nil (if (and (null (rest (rest regions))) (<= 2 normals)) :normals :ruled)))
-                    (t (%lofted-faces sections normals))))
+            (if why (values nil why) (%faces-through-regions (mapcar #'second outlines) normals :path path :caps t))
           (cond ((null faces) (%command-notice host "LOFT: ~A" (%why-no-loft reason)))
                 (t (unless (eql 0 keep) (loop for (entity) in outlines do (%erase-entity-and-run host entity)))
                    (when (and path (integerp keep) (<= 2 (abs keep))) (%erase-entity-and-run host path))

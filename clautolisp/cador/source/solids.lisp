@@ -1375,7 +1375,7 @@ side before the right one."
   "The groups of what a solid or a surface explodes into: a region for each flat face, a surface for each other one; the edges of a
 surface that one curve made."
   (loop with faces = (%solid-faces data t)
-          initially (when (and (null (rest faces)) (member (%com-string (cdr (assoc 0 data))) '("SURFACE" "EXTRUDEDSURFACE" "REVOLVEDSURFACE" "SWEPTSURFACE") :test #'equalp))
+          initially (when (and (null (rest faces)) (member (%com-string (cdr (assoc 0 data))) '("SURFACE" "EXTRUDEDSURFACE" "REVOLVEDSURFACE" "SWEPTSURFACE" "LOFTEDSURFACE") :test #'equalp))
                       (return (funcall '%curves-of-edges (loop for face in faces append (sface-loops face)))))
                     ;; measured: on BricsCAD a solid that is one side of a turned spline falls apart into the lines where it begins, each twice
                     (when (and (null (rest faces)) (sface-profile (first faces)) (%bricscad-p))

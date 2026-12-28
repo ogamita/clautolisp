@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.270 / alfe 2.6.270 /
-read-autolisp 2.6.270). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.271 / alfe 2.6.271 /
+read-autolisp 2.6.271). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2015,6 +2015,17 @@ goes up from the current plane; BricsCAD dialects go to the left of the curve an
 warns of the difference. Repaired: AutoCAD refused solids with splines in DXF files of 2010; the numbers of solids with splines in
 2018 files of AutoCAD were wrong when their edges had a tolerance; and SLICE and the solid commands could take two faces with
 splines for apart when they met.
+
+*2.6.271*: *LOFT makes surfaces.* With the option MOde SUrface, and for open curves in any mode, LOFT makes a LOFTEDSURFACE between
+two lines, arcs, polylines, splines or closed outlines, with the groups that AutoCAD and BricsCAD give it. AREA, EXPLODE, SLICE,
+THICKEN, MOVE and the other commands for surfaces take it, and it has its ActiveX properties, such as NumCrossSections and
+SurfaceNormals. A line or an arc opposite to a polyline is cut in as many parts as that has sides. LOFT also goes from an outline of
+lines to a circle now, as a surface or as a solid. Under AutoCAD dialects the curves stay, under BricsCAD dialects they go unless
+DELOBJ is 0, and each dialect but lax warns of the difference. Smooth surfaces through three or more open curves are not made yet;
+with LOFTNORMALS 0 they go straight from each to the next. AutoCAD 2022 opens the DXF files of 2000 to 2018 without errors and gives
+the same areas; in DWG files such a surface is written as a body of the same shape, with a warning, because LibreDWG does not know
+it (before, such a surface of an opened DXF file got lost there, and AutoCAD refused the DWG file). The ActiveX properties
+UIsolineDensity and VIsolineDensity of all surfaces can be written.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

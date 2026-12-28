@@ -411,6 +411,7 @@ records, whose (0 . TYPE) names the record type."
     ("IMAGEDEF_REACTOR" "AcDbRasterImageDefReactor" "ISM" 1)
     ("LARGE_RADIAL_DIMENSION" "AcDbRadialDimensionLarge" nil 1025 t)
     ("LIGHT" "AcDbLight" "SCENEOE" 1153 t)
+    ("LOFTEDSURFACE" "AcDbLoftedSurface" nil 0 t)
     ("MATERIAL" "AcDbMaterial" nil 1153)
     ("MENTALRAYRENDERSETTINGS" "AcDbMentalRayRenderSettings" "SCENEOE" 1024)
     ("MESH" "AcDbSubDMesh" nil 0 t)
@@ -450,11 +451,14 @@ records, whose (0 . TYPE) names the record type."
                           (if (equal "BREAKDATA" (first context)) 1024 1153))))))))
 
 (defvar *dxf-surfaces-as-bodies* nil
-  "True while a SURFACE shall be written as a BODY of the same faces, for a reader that does not know the first.")
+  "True while the surfaces of the types *SURFACES-WITHOUT-DWG* shall be written as a BODY of the same faces, for a reader that does not know them.")
+
+(defparameter *surfaces-without-dwg* '("SURFACE" "LOFTEDSURFACE")
+  "The types of surfaces that LibreDWG 0.15 does not write to a DWG file, nor reads.")
 
 (defun %surface-as-body (data)
-  "The groups DATA of an entity; those of a SURFACE as of a BODY when *DXF-SURFACES-AS-BODIES* is true."
-  (if (and *dxf-surfaces-as-bodies* (equalp "SURFACE" (cdr (assoc 0 data))))
+  "The groups DATA of an entity; those of a surface that it does not know as of a BODY when *DXF-SURFACES-AS-BODIES* is true."
+  (if (and *dxf-surfaces-as-bodies* (member (cdr (assoc 0 data)) *surfaces-without-dwg* :test #'equalp))
       (let ((own (member "AcDbSurface" data :key (lambda (pair) (and (eql 100 (car pair)) (cdr pair))) :test #'equal)))
         (append (list (cons 0 "BODY")) (remove 0 (ldiff data own) :key #'car) (remove -3 own :key #'car :test-not #'eql)))
       data))
@@ -465,7 +469,7 @@ records, whose (0 . TYPE) names the record type."
     (map-entities (lambda (entity)
                     (let ((class (%dxf-class (entity-handle-data entity))))
                       (when (and class (not (left-out-p (entity-handle-id entity)))
-                                 (not (and *dxf-surfaces-as-bodies* (equal "SURFACE" (first class)))))
+                                 (not (and *dxf-surfaces-as-bodies* (member (first class) *surfaces-without-dwg* :test #'equal))))
                         (let ((count (assoc (first class) counts :key #'first :test #'string=)))
                           (if count
                               (incf (cdr count))
