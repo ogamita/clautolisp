@@ -709,6 +709,10 @@ ALV-CMD-125 checks native -XBIND under --advanced with :xbind-result "success". 
 
 ALV-CMD-126 checks native -XREF Unload with :xref-result "success" under --advanced. List attached reference names whose paths the delivery omits in :omitted-xrefs ("Base"). ALV checks literal names and * at exit, accounting for subsequent successful Detach operations.
 
+** Check XOPEN editing against authorized xref sources
+
+ALV-CMD-127 checks native XOPEN with :xopen-use "edit" under --advanced. Associate each selected reference with the resolved source using :xref-edit-files (("ref" "parts/a.dwg")). List exact authorized paths in :editable-xrefs (). Omit ambiguous nested choices. Reassignment invalidates a selection binding.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

@@ -367,6 +367,8 @@ ALV-CMD-124 checks unfiltered SSGET "_X" or "X" with :inventory-scope "drawing" 
 ALV-CMD-125 checks native -XBIND under --advanced with :xbind-result "success". ALV matches TBLSEARCH and TBLOBJNAME against the selected symbol table and literal dependent names. For the AutoCAD XBIND dialog supply :xbind-table "LAYER" and :xbind-names ("base|walls"). Resolve the local name without assuming a particular numeric suffix.
 .PP
 ALV-CMD-126 checks native -XREF Unload with :xref-result "success" under --advanced. List attached reference names whose paths the delivery omits in :omitted-xrefs ("Base"). ALV checks literal names and * at exit, accounting for subsequent successful Detach operations.
+.PP
+ALV-CMD-127 checks native XOPEN with :xopen-use "edit" under --advanced. Associate each selected reference with the resolved source using :xref-edit-files (("ref" "parts/a.dwg")). List exact authorized paths in :editable-xrefs (). Omit ambiguous nested choices. Reassignment invalidates a selection binding.
 .SH EXIT STATUS
 .TP
 .B 0

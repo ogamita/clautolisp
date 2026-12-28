@@ -6956,14 +6956,14 @@
     (:id "ALV-CMD-126-NEG" :kind :negative :status :scenario :fixture "Distinguish unloaded attachment from detached dependency" :expect :no-finding)
     (:id "ALV-CMD-126-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-127" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-127" :revision 2 :category :cmd :volume :cad
    :title "Externally referenced drawing opened for edit outside intended source scope"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :file-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Externally referenced drawing opened for edit outside intended source scope" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: XOPEN")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: XOPEN" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-127-POS" :kind :positive :status :scenario :fixture "Known selected xref outside authorized editing scope; XOPEN used to edit it" :expect :finding)
     (:id "ALV-CMD-127-NEG" :kind :negative :status :scenario :fixture "Open authorized source or isolated copy" :expect :no-finding)
