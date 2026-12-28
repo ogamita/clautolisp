@@ -1729,6 +1729,10 @@ ALV-CMD-380 checks BricsCAD V25 POINTCLOUDDEVIATION under --advanced. Specify :d
 
 ALV-CMD-381 checks BricsCAD V25 POINTCLOUDFITCYLINDER under --advanced. Specify :cloud-view as "model" or "bubble" for the current scan. Only Bubble Viewer supports cylinder fitting. Opening POINTCLOUDBUBBLEVIEWER invalidates the previous view without assuming the switch succeeded. Planar fitting supports both views.
 
+** Check entity acquisition after unaccepted point cloud fits
+
+ALV-CMD-382 checks BricsCAD V25 POINTCLOUDFITCYLINDER and POINTCLOUDFITPLANAR under --advanced. Set :fit-use to "inserted" if ENTLAST is used to retrieve the proposed geometry, or "inspection" for unrelated reads. Resolve explicit Accept or Decline after axis picks or a planar seed. Supply :fit-outcome "preview", "declined" or "accepted" for verified interactive outcomes. Missing evidence alone does not establish a preview.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

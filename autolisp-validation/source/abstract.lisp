@@ -405,6 +405,11 @@
                         :unknown)
                        ((and (equal op "ENTLAST") (null args)
                              (unshadowed-name-p analysis owner "ENTLAST"))
+                        (let ((fit (getf (effect-state-facts s) :unaccepted-fit)))
+                          (when fit
+                            (issue "ALV-CMD-382" fit
+                                   "ENTLAST cannot retrieve an unaccepted fit. Confirm insertion before acquiring the fitted geometry"
+                                   :warning)))
                         (let ((preview (getf (effect-state-facts s) :water-drop-preview)))
                           (when preview
                             (issue "ALV-CMD-333" preview

@@ -877,6 +877,8 @@ ALV-CMD-379 checks BricsCAD V25 POINTCLOUDDEVIATION Entire drawing under --advan
 ALV-CMD-380 checks BricsCAD V25 POINTCLOUDDEVIATION under --advanced. Specify :deviation-filter as "crops", "thickness" or "none" for the actual panel setting, :scan-coverage as the required survey groups and :deviation-sample as the complete included set. Omit an unresolved sample. Use the actual reporting scope when only a subset is required.
 .PP
 ALV-CMD-381 checks BricsCAD V25 POINTCLOUDFITCYLINDER under --advanced. Specify :cloud-view as "model" or "bubble" for the current scan. Only Bubble Viewer supports cylinder fitting. Opening POINTCLOUDBUBBLEVIEWER invalidates the previous view without assuming the switch succeeded. Planar fitting supports both views.
+.PP
+ALV-CMD-382 checks BricsCAD V25 POINTCLOUDFITCYLINDER and POINTCLOUDFITPLANAR under --advanced. Set :fit-use to "inserted" if ENTLAST is used to retrieve the proposed geometry, or "inspection" for unrelated reads. Resolve explicit Accept or Decline after axis picks or a planar seed. Supply :fit-outcome "preview", "declined" or "accepted" for verified interactive outcomes. Missing evidence alone does not establish a preview.
 .SH EXIT STATUS
 .TP
 .B 0

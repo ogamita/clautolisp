@@ -357,6 +357,8 @@
                     :wall-fit ("perpendicular" "free")
                     :deviation-filter ("crops" "thickness" "none")
                     :cloud-view ("model" "bubble")
+                    :fit-use ("inserted" "inspection")
+                    :fit-outcome ("preview" "declined" "accepted")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
