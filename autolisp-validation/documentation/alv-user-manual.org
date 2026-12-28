@@ -1709,6 +1709,10 @@ ALV-CMD-355 checks BricsCAD V25 MAPTRIM under --advanced. Specify :map-trim-targ
 
 ALV-CMD-356 checks BricsCAD V25 MAPTRIM under --advanced. Specify :untrimmable-entities and :retained-entities as variable names for manual picks or matching IDs from :map-trim-targets for Automatic. The Delete choice must follow a resolved selection and Inside or Outside. Ignore leaves the protected entities intact.
 
+** Check compressed point cloud delivery to BricsCAD V21
+
+ALV-CMD-357 checks BricsCAD V25 POINTCLOUDCOMPRESS under --advanced. Set :cache-receiver to "v21" or "v22" and :delivered-cache-format to the verified "pnz" or "pnt" after any subsequent decompression. V21 accepts uncompressed PNT only. Neither selecting a directory nor opening the dialog proves a PNZ delivery.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

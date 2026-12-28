@@ -342,6 +342,8 @@
                     :map-style ("active" "off")
                     :map-image-use ("refresh" "cached")
                     :wms-operation ("download" "connect")
+                    :cache-receiver ("v21" "v22")
+                    :delivered-cache-format ("pnz" "pnt")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

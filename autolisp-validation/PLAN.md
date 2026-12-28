@@ -495,3 +495,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-354 Check WMS tile downloads against the authorized artifact root.
 - [x] ALV-CMD-355 Check automatic map trimming against the permitted entity set.
 - [x] ALV-CMD-356 Check deletion of required untrimmable map entities.
+- [x] ALV-CMD-357 Check compressed point cloud delivery to BricsCAD V21.
