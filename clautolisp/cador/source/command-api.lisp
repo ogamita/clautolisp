@@ -1849,7 +1849,7 @@ tokens it did not consume.")
     "CHAMFEREDGE" "OFFSETEDGE" "NCOPY" "VIEWGO" "BREP" "3DMOVE" "3DSCALE" "MREDO" "GROUPEDIT" "BLIPMODE")
   "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp, probe-image-and-clip.lsp).")
 
-(defparameter *bricscad-commands* '("-IMAGEATTACH" "WCLOSE" "CONVTOMESH" "-GRADIENT" "-BLOCKREPLACE"
+(defparameter *bricscad-commands* '("-IMAGEATTACH" "INSERTALIGNED" "DMREVOLVE" "WCLOSE" "CONVTOMESH" "-GRADIENT" "-BLOCKREPLACE"
     "3D" "AI_BOX" "AI_WEDGE" "AI_PYRAMID" "AI_CONE" "AI_CYLINDER" "AI_SPHERE" "AI_DISH" "AI_DOME" "AI_TORUS" "DISH" "DOME"
     "AI_RULESURF" "AI_TABSURF" "AI_REVSURF" "AI_EDGESURF" "DELEDATA" "COPYEDATA" "MOVEEDATA"
     "FITLINE" "FITARC" "XFACES" "MAPTRIM" "DIMLEADER" "DIMSTYLESET"

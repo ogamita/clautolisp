@@ -315,3 +315,11 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   (=probes/sunset/probe-real-variables.lsp= and =-2.lsp=). Not measured: the real variables that are kept with the program and not in
   the drawing. Not followed: BricsCAD keeps the former value when the new one differs by less than 1e-10, and takes strings for its
   variables of sheet metal (V27).
+- CLIP, -ATTACH, INSERTALIGNED and DMREVOLVE are done in 2.6.255 (=probes/sunset/probe-more-commands-35.lsp=, =-36.lsp= and =-37.lsp=:
+  AutoCAD 2022, BricsCAD V25 and V27). Not followed: the options Auto, Subtract, Create, Unite and Both sides of the angle of
+  DMREVOLVE; 2Points of V25, where the two points made nothing; use Geocoding info and Xy scales factors of the images of BricsCAD; the
+  prompts of -ATTACH for files of the types PDF, DWF, DGN and point clouds, which cador does not attach. -ATTACH takes a DXF file for a
+  drawing here, as -XREF does. TREESTAT of AutoCAD, which prints the numbers of nodes and objects of its spatial index, is not done.
+- Measured and not followed: SIMPLIFY of BricsCAD (=probes/sunset/probe-simplify.lsp= and =-2.lsp=, V25 and V27) fits a polyline again
+  within about one unit by settings that it does not show; it moves the corners and the end points, and a half circle becomes three
+  points. FITPOLYLINE meets fitted lines with each other.

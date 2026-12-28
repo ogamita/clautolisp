@@ -1,0 +1,221 @@
+product "BricsCAD" "25.0 BricsCAD"
+files (T T)
+== _.-ATTACH ("DWG" "_A" (1.0 1.0 0.0) 2.0 3.0 30.0)
+ 1 : _.-ATTACH
+ 1 Insertion Xref depuis : attx.dwg
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/Rotation] : 
+ 1 Facteur d'échelle X ou [Coin/échelle X Y Z] <1.000000> : 2
+ 1 Facteur d'échelle en Y : <Égal à l'échelle en X (2.000000)> : 3
+ 0 Facteur d'échelle en Y : <Égal à l'échelle en X (2.000000)> : 3
+  ((0 . "INSERT") (2 . "attx") (10 1.0 1.0 0.0) (41 . 0.0508) (42 . 0.0762) (43 . 0.0508) (50 . 0.5236) (210 0.0 0.0 1.0))
+  block attx 36
+== _.-ATTACH ("DWG" "_O" (1.0 1.0 0.0) "" "" "")
+ 1 : _.-ATTACH
+ 1 Insertion Xref depuis : attx.dwg
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/Rotation] : 
+ 1 Facteur d'échelle X ou [Coin/échelle X Y Z] <1.000000> : 
+ 1 Facteur d'échelle en Y : <Égal à l'échelle en X (1.000000)> : 
+ 0 Facteur d'échelle en Y : <Égal à l'échelle en X (1.000000)> : 
+  ((0 . "INSERT") (2 . "attx") (10 1.0 1.0 0.0) (41 . 0.0254) (42 . 0.0254) (43 . 0.0254) (50 . 0.0) (210 0.0 0.0 1.0))
+  block attx 36
+== _.-ATTACH ("DWG" "" "_S" 2.0 (1.0 1.0 0.0) 45.0)
+ 1 : _.-ATTACH
+ 1 Insertion Xref depuis : attx.dwg
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/Rotation] : _S
+ 1 Facteur d'échelle pour le bloc : 2
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/Rotation] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/Rotation] : 
+  ((0 . "INSERT") (2 . "attx") (10 1.0 1.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 0.0508) (50 . 0.7854) (210 0.0 0.0 1.0))
+  block attx 36
+== _.-ATTACH ("DWG" "" "" "" "" "" "")
+ 1 : _.-ATTACH
+ 1 Insertion Xref depuis : attx.dwg
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+== _.-ATTACH ("PNG" (1.0 1.0 0.0) 2.0 30.0)
+ 1 : _.-ATTACH
+ 1 Spécifier le chemin d'accès vers le fichier à attacher : atta.png
+ 1 Point d'insertion [utiliser des informations de Géocodage] <Point d'insertion> : 
+ 1 Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : 2
+ 0 Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : 2
+  ((0 . "IMAGE") (10 1.0 1.0 0.0) (11 0.0006 0.0004 0.0) (12 -0.0004 0.0006 0.0))
+== _.-ATTACH ("PNG" "" "" "" "" "")
+ 1 : _.-ATTACH
+ 1 Spécifier le chemin d'accès vers le fichier à attacher : atta.png
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+== _.-ATTACH ("nothere.dwg" "")
+ 1 : _.-ATTACH
+ 1 Fichier introuvable.
+ 0 Fichier introuvable.
+== _.-ATTACH ("nothere.png" "")
+ 1 : _.-ATTACH
+ 1 Fichier introuvable.
+ 0 Fichier introuvable.
+== _.-ATTACH ("C:/msys64/home/USER/clal-geo-pevt25/driver.lsp" "")
+ 1 : _.-ATTACH
+ 1 Le type de fichier spécifié n'est pas pris en charge par cette commande.
+ 0 Le type de fichier spécifié n'est pas pris en charge par cette commande.
+== _.-ATTACH ("")
+ 1 : _.-ATTACH
+ 0 : _.-ATTACH
+-- line
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (2.0 5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- line
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (2.0 -5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . -1.0) (42 . -1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- line
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (9.0 1.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 1.0) (42 . -1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- line
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (-5.0 1.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . -1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- line back
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (2.0 5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- line back
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (2.0 -5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . -1.0) (42 . -1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- upright
+== _.INSERTALIGNED ("CLPB" (3.0 2.0 0.0) (0.0 5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 3.0 2.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 1.5708) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- upright
+== _.INSERTALIGNED ("CLPB" (3.0 2.0 0.0) (9.0 1.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 3.0 2.0 0.0) (41 . -1.0) (42 . -1.0) (43 . 1.0) (50 . 1.5708) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- circle
+== _.INSERTALIGNED ("CLPB" (3.0 4.0 0.0) (0.0 0.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 3.0 4.0 0.0) (41 . -1.0) (42 . -1.0) (43 . 1.0) (50 . 5.6397) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- circle
+== _.INSERTALIGNED ("CLPB" (3.0 4.0 0.0) (9.0 9.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 3.0 4.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 5.6397) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- polyline
+== _.INSERTALIGNED ("CLPB" (4.0 2.0 0.0) (1.0 1.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 4.0 2.0 0.0) (41 . -1.0) (42 . 1.0) (43 . 1.0) (50 . 1.5708) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- polyline
+== _.INSERTALIGNED ("CLPB" (4.0 2.0 0.0) (9.0 -9.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 4.0 2.0 0.0) (41 . -1.0) (42 . -1.0) (43 . 1.0) (50 . 1.5708) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- on the line
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (4.0 2.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 1.0) (42 . -1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- near
+== _.INSERTALIGNED ("CLPB" (2.0 1.2 0.0) (2.0 5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.08 1.04 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- nothing
+== _.INSERTALIGNED ("CLPB" (2.0 20.0 0.0) (4.0 2.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 0 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 20.0 0.0) (41 . 1.0) (42 . -1.0) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0))
+  block CLPB 0
+== _.INSERTALIGNED ("CLPB" "_S" 2.0 (2.0 1.0 0.0) (2.0 5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : _S
+ 1 Facteur d'échelle pour le bloc : 2
+ 0 Facteur d'échelle pour le bloc : 2
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+== _.INSERTALIGNED ("CLPB" "_M" (2.0 1.0 0.0) (2.0 5.0 0.0) (4.0 2.0 0.0) (2.0 -5.0 0.0) "" "")
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : _M
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z] : 
+ 1 Entrez le point de contrôle du miroir du bloc : 
+ 1 Point d'insertion pour le bloc suivant : 
+ 1 Point d'insertion pour le bloc suivant : 
+ 0 Point d'insertion pour le bloc suivant : 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  ((0 . "INSERT") (2 . "CLPB") (10 4.0 2.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 -5.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+== _.INSERTALIGNED ("NOTHERE" "")
+ 1 : _.INSERTALIGNED
+ 0 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : NOTHERE
+== _.INSERTALIGNED ("" (2.0 20.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] <CLPB> : 
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+  block CLPB 0
+END

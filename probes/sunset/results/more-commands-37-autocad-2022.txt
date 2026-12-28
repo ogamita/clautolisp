@@ -1,0 +1,95 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+files (T T)
+== _.REVOLVE (E "" (0.0 -5.0 0.0) (0.0 -4.0 0.0) 90.0)
+ 1 Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:
+ 1 Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:
+ 1 Spécifiez l'extrémité de l'axe:
+ 0 Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90
+  3DSOLID ((0.0 1.0 -4.0) (4.0 3.0 0.0))
+  objects 1
+== _.REVOLVE (E "" (0.0 -4.0 0.0) (0.0 -5.0 0.0) 90.0)
+ 1 Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:
+ 1 Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:
+ 1 Spécifiez l'extrémité de l'axe:
+ 0 Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90
+  3DSOLID ((0.0 1.0 0.0) (4.0 3.0 4.0))
+  objects 1
+== _.REVOLVE (E "" "_2" (0.0 -5.0 0.0) (0.0 -4.0 0.0) 90.0)
+ 1 Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:
+ 1 Point ou option nécessaire.
+ 1 Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:
+ 1 Spécifiez l'extrémité de l'axe:
+ 0 Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90
+  3DSOLID ((0.0 1.0 -4.0) (4.0 3.0 0.0))
+  objects 1
+== _.REVOLVE (E "" "_X" 90.0)
+ 1 Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:
+ 1 Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>: _X
+ 0 Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90
+  3DSOLID ((2.0 0.0 0.0) (4.0 3.0 3.0))
+  objects 1
+== _.REVOLVE (E "" "_Y" 90.0)
+ 1 Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:
+ 1 Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>: _Y
+ 0 Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90
+  3DSOLID ((0.0 1.0 -4.0) (4.0 3.0 0.0))
+  objects 1
+== _.REVOLVE (E "" (0.0 -5.0 0.0) (0.0 -4.0 0.0) "")
+ 1 Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:
+ 1 Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:
+ 1 Spécifiez l'extrémité de l'axe:
+ 0 Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>:
+  3DSOLID ((-4.0 1.0 -4.0) (4.0 3.0 4.0))
+  objects 1
+== _.REVOLVE (E "" (2.0 2.0 0.0) 90.0)
+ 1 Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:
+ 1 Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:
+ 1 Point incorrect.
+  objects 1
+== _.REVOLVE (E "" (2.0 1.0 0.0) (2.0 3.0 0.0) 90.0)
+ 1 Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:
+ 1 Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:
+ 1 Spécifiez l'extrémité de l'axe:
+ 0 Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90
+  3DSOLID ((2.0 1.0 -2.0) (4.0 3.0 0.0))
+  objects 1
+== _.REVOLVE (E "" (0.0 -5.0 0.0) (0.0 -4.0 0.0) 90.0)
+ 1 Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:
+ 1 Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:
+ 1 Spécifiez l'extrémité de l'axe:
+ 0 Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90
+  REVOLVEDSURFACE ((0.0 0.0 -2.0) (2.0 3.0 0.0))
+  objects 2
+== _.REVOLVE (E "" (0.0 1.0 0.0) 90.0)
+ 1 Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:
+ 1 Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:
+ 1 Point incorrect.
+  objects 2
+== _.REVOLVE (E "" (0.0 7.0 0.0) 90.0)
+ 1 Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)
+ 1 Sélectionnez les objets qui subiront une révolution ou [MOde]:
+ 1 Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:
+ 1 Point incorrect.
+  objects 2
+END

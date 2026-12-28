@@ -1,0 +1,71 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+files (T T)
+== _.-ATTACH ("DWG" "_A" (1.0 1.0 0.0) 2.0 3.0 30.0)
+ 1 Commande: (load "driver.lsp")
+ 1 _.-ATTACH Chemin d'accès au fichier à attacher: attx.dwg
+ 1 "attx" chargé: attx.dwg
+ 1 "attx" chargé: attx.dwg
+ 1 "attx" chargé: attx.dwg
+ 1 "attx" chargé: attx.dwg
+ 0 Spécifiez le point d'insertion ou [Echelle/X/Y/Z/rOtation/PEchelle/PX/PY/PZ/PRotation]: Entrez le facteur d'échelle en X, spécifiez le coin opposé ou [Coin/XYZ] <1>: 2 Entrez le facteur d'échelle en Y <utiliser le facteur d'échelle en X>: 3  Spécifiez l'angle de rotation <0>: 30
+  ((0 . "INSERT") (2 . "attx") (10 1.0 1.0 0.0) (41 . 50.8) (42 . 76.2) (43 . 50.8) (50 . 0.5236) (210 0.0 0.0 1.0))
+  block attx 36
+== _.-ATTACH ("DWG" "_O" (1.0 1.0 0.0) "" "" "")
+ 1 Spécifiez le point d'insertion ou [Echelle/X/Y/Z/rOtation/PEchelle/PX/PY/PZ/PRotation]: Entrez le facteur d'échelle en X, spécifiez le coin opposé ou [Coin/XYZ] <1>: 2 Entrez le facteur d'échelle en Y <utiliser le facteur d'échelle en X>: 3  Spécifiez l'angle de rotation <0>: 30
+ 1 Commande: _.-ATTACH Chemin d'accès au fichier à attacher: attx.dwg
+ 1 "attx" chargé: attx.dwg
+ 1 "attx" chargé: attx.dwg
+ 1 "attx" chargé: attx.dwg
+ 1 "attx" chargé: attx.dwg
+ 0 Spécifiez le point d'insertion ou [Echelle/X/Y/Z/rOtation/PEchelle/PX/PY/PZ/PRotation]: Entrez le facteur d'échelle en X, spécifiez le coin opposé ou [Coin/XYZ] <1>: Entrez le facteur d'échelle en Y <utiliser le facteur d'échelle en X>:  Spécifiez l'angle de rotation <0>:
+  ((0 . "INSERT") (2 . "attx") (10 1.0 1.0 0.0) (41 . 25.4) (42 . 25.4) (43 . 25.4) (50 . 0.0) (210 0.0 0.0 1.0))
+  block attx 44
+== _.-ATTACH ("DWG" "" "_S" 2.0 (1.0 1.0 0.0) 45.0)
+ 1 Spécifiez le point d'insertion ou [Echelle/X/Y/Z/rOtation/PEchelle/PX/PY/PZ/PRotation]: Entrez le facteur d'échelle en X, spécifiez le coin opposé ou [Coin/XYZ] <1>: Entrez le facteur d'échelle en Y <utiliser le facteur d'échelle en X>:  Spécifiez l'angle de rotation <0>:
+ 1 Commande: _.-ATTACH Chemin d'accès au fichier à attacher: attx.dwg
+ 1 "attx" chargé: attx.dwg
+ 1 "attx" chargé: attx.dwg
+ 1 Spécifiez le point d'insertion ou [Echelle/X/Y/Z/rOtation/PEchelle/PX/PY/PZ/PRotation]: _S Spécifiez le facteur d'échelle pour les axes XYZ: 2
+ 1 Spécifiez le point d'insertion ou [Echelle/X/Y/Z/rOtation/PEchelle/PX/PY/PZ/PRotation]: _S Spécifiez le facteur d'échelle pour les axes XYZ: 2
+ 0 Spécifiez le point d'insertion ou [Echelle/X/Y/Z/rOtation/PEchelle/PX/PY/PZ/PRotation]:  Spécifiez l'angle de rotation <0>: 45
+  ((0 . "INSERT") (2 . "attx") (10 1.0 1.0 0.0) (41 . 50.8) (42 . 50.8) (43 . 50.8) (50 . 0.7854) (210 0.0 0.0 1.0))
+  block attx 36
+== _.-ATTACH ("DWG" "" "" "" "" "" "")
+ 1 Spécifiez le point d'insertion ou [Echelle/X/Y/Z/rOtation/PEchelle/PX/PY/PZ/PRotation]:  Spécifiez l'angle de rotation <0>: 45
+ 1 Commande: _.-ATTACH Chemin d'accès au fichier à attacher: attx.dwg
+ 1 "attx" chargé: attx.dwg
+ 1 Point ou option nécessaire.
+ 1 Point ou option nécessaire.
+ 1 Point ou option nécessaire.
+ 1 Point ou option nécessaire.
+ 1 Point ou option nécessaire.
+== _.-ATTACH ("PNG" (1.0 1.0 0.0) 2.0 30.0)
+ 1 Spécifiez le point d'insertion ou [Echelle/X/Y/Z/rOtation/PEchelle/PX/PY/PZ/PRotation]: Régénération du modèle.
+ 1 Commande: _.-ATTACH Chemin d'accès au fichier à attacher: atta.png
+ 1 Taille de l'image de base: Largeur:  1, Hauteur: 0.5, Millimètres
+ 1 Spécifiez un facteur d'échelle <1>: 2
+ 0 Spécifiez un angle de rotation <0>: 30
+  ((0 . "IMAGE") (10 1.0 1.0 0.0) (11 0.0866 0.05 0.0) (12 -0.05 0.0866 0.0))
+== _.-ATTACH ("PNG" "" "" "" "" "")
+ 1 Spécifiez un angle de rotation <0>: 30
+ 1 Commande: _.-ATTACH Chemin d'accès au fichier à attacher: atta.png
+ 1 Taille de l'image de base: Largeur:  1, Hauteur: 0.5, Millimètres
+ 1 Spécifiez un facteur d'échelle <1>:
+ 0 Spécifiez un angle de rotation <0>:
+  ((0 . "IMAGE") (10 0.0 0.0 0.0) (11 0.05 0.0 0.0) (12 0.0 0.05 0.0))
+== _.-ATTACH ("nothere.dwg" "")
+ 1 Spécifiez un angle de rotation <0>:
+ 1 Commande: _.-ATTACH Chemin d'accès au fichier à attacher: nothere.dwg nothere.dwg introuvable(s).
+ 1 Chemin d'accès au fichier à attacher: Un nom de fichier doit comporter des caractères
+== _.-ATTACH ("nothere.png" "")
+ 1 Chemin d'accès au fichier à attacher:
+ 1 Commande: _.-ATTACH Chemin d'accès au fichier à attacher: nothere.png nothere.png introuvable(s).
+ 1 Chemin d'accès au fichier à attacher: Un nom de fichier doit comporter des caractères
+== _.-ATTACH ("C:/msys64/home/USER/clal-geo-ap389/driver.lsp" "")
+ 1 Chemin d'accès au fichier à attacher:
+ 1 Commande: _.-ATTACH Chemin d'accès au fichier à attacher: driver.lsp Vous avez sélectionné un fichier DGN non pris en charge. Seuls les fichiers DGN V7 et V8 sont pris en charge.
+ 1 Chemin d'accès au fichier à attacher: Un nom de fichier doit comporter des caractères
+== _.-ATTACH ("")
+ 1 Chemin d'accès au fichier à attacher:
+ 1 Commande: _.-ATTACH Chemin d'accès au fichier à attacher: Un nom de fichier doit comporter des caractères
+END

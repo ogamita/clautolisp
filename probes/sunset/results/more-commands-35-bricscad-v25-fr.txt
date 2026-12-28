@@ -1,0 +1,119 @@
+product "BricsCAD" "25.0 BricsCAD"
+files (T T)
+== _.CLIP (E E "" "_N" "_R" (1.0 1.0 0.0) (5.0 4.0 0.0))
+ 1 : _.CLIP
+ 1 Sélectionnez l'entité à délimiter : 
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 [Actif/Inactif/profondeur de Délimitation/inVerser/Supprimer/générer une Polyligne/Nouveau contour] <Nouveau contour> : 
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 [Sélectionner une polyligne/Polygonal/Rectangulaire] <Rectangulaire> : _R
+ 1 Spécifiez le premier coin : 
+ 0 Spécifiez le premier coin : 
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== _.CLIP (E E "" "_OFF")
+ 1 : _.CLIP
+ 1 Sélectionnez l'entité à délimiter : 
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 [Actif/Inactif/profondeur de Délimitation/inVerser/Supprimer/générer une Polyligne/Nouveau contour] <Nouveau contour> : 
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== _.CLIP (E E "" "" "" (1.0 1.0 0.0) (5.0 4.0 0.0))
+ 1 : _.CLIP
+ 1 Sélectionnez l'entité à délimiter : 
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 [Actif/Inactif/profondeur de Délimitation/inVerser/Supprimer/générer une Polyligne/Nouveau contour] <Nouveau contour> : 
+ 1 [Sélectionner une polyligne/Polygonal/Rectangulaire] <Rectangulaire> : 
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Spécifiez le premier coin : 
+ 0 Spécifiez le premier coin : 
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== _.-ATTACH ("DWG" (1.0 1.0 0.0) 1.0 1.0 0.0)
+ 1 : _.-ATTACH
+ 1 Insertion Xref depuis : attx.dwg
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/Rotation] : 
+ 1 Facteur d'échelle X ou [Coin/échelle X Y Z] <1.000000> : 1
+ 1 Facteur d'échelle en Y : <Égal à l'échelle en X (1.000000)> : 1
+ 0 Facteur d'échelle en Y : <Égal à l'échelle en X (1.000000)> : 1
+  ((0 . "INSERT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbBlockReference") (2 . "attx") (10 1.0 1.0 0.0) (41 . 0.0254) (42 . 0.0254) (43 . 0.0254) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+== _.-ATTACH ("PNG" (1.0 1.0 0.0) 1.0 0.0)
+ 1 : _.-ATTACH
+ 1 Spécifier le chemin d'accès vers le fichier à attacher : atta.png
+ 1 Point d'insertion [utiliser des informations de Géocodage] <Point d'insertion> : 
+ 1 Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : 1
+ 0 Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : 1
+  ((0 . "IMAGE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbRasterImage") (90 . 0) (10 1.0 1.0 0.0) (11 0.0004 0.0 0.0) (12 0.0 0.0004 0.0) (13 20.0 10.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (71 . 1) (91 . 2) (14 -0.5 -0.5 0.0) (14 19.5 9.5 0.0) (290 . 0))
+== _.CLIP (E "_N" "_R" (1.0 1.0 0.0) (1.5 1.2 0.0))
+ 1 : _.CLIP
+ 1 Sélectionnez l'entité à délimiter : 
+ 1 Entrez l'option de délimitation de l'image [Actif/Inactif/Nouveau contour] <Nouveau contour> : _N
+ 1 [Sélectionner une polyligne/Polygonal/Rectangulaire] <Rectangulaire> : _R
+ 1 Spécifiez le premier coin : 
+ 0 Spécifiez le premier coin : 
+  ((0 . "IMAGE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbRasterImage") (90 . 0) (10 1.0 1.0 0.0) (11 0.0004 0.0 0.0) (12 0.0 0.0004 0.0) (13 20.0 10.0 0.0) (70 . 7) (280 . 1) (281 . 50) (282 . 50) (283 . 0) (71 . 1) (91 . 2) (14 -0.5 9.5 0.0) (14 19.5 -0.5 0.0) (290 . 0))
+== _.TREESTAT nil
+ 0 
+== _.DMREVOLVE (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ 1 Avertissement. La commande DMREVOLUTION est obsolète. Utilisez la commande REVOLUTION à la place.
+ 1 1 trouvé(s).
+ 1 Sélectionnez les entités/sous-entités pour la révolution ou définissez le [MOde/sélectionner les options (?)] : 
+ 1 Sélectionnez une entité axiale ou définissez l'axe par [2 Points/aXe x/axe Y/axe Z/sélectionner les options (?)] <2 Points> : 
+ 1 Sélectionnez une entité axiale ou définissez l'axe par [2 Points/aXe x/axe Y/axe Z/sélectionner les options (?)] <2 Points> : 
+ 0 Spécifiez l'angle de révolution ou [Auto/Soustraire/Créer/uNir/Deux côtés] <360> : 90
+  3DSOLID layer 0 VOLUME 37.6991 CENTROID (1.6977 1.5 1.6976) box (0.0 0.0 0.0)(4.0 3.0 4.0)
+== _.DMREVOLVE (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ 1 Avertissement. La commande DMREVOLUTION est obsolète. Utilisez la commande REVOLUTION à la place.
+ 1 1 trouvé(s).
+ 1 Sélectionnez les entités/sous-entités pour la révolution ou définissez le [MOde/sélectionner les options (?)] : 
+ 1 Sélectionnez une entité axiale ou définissez l'axe par [2 Points/aXe x/axe Y/axe Z/sélectionner les options (?)] <2 Points> : 
+ 1 Coin opposé : 
+ 1 Un point est nécessaire. Veuillez réessayer.
+  LINE layer 0 box (1.0 0.0 0.0)(1.0 3.0 0.0)
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) "" "")
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 1 Entrez le point de contrôle du miroir du bloc : 
+ 1 Entrez le point de contrôle du miroir du bloc : 
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+== _.INSERTALIGNED ("CLPB" "" (2.0 1.0 0.0) "" "")
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] : CLPB
+ 1 Impossible de reconnaître la saisie. Veuillez réessayer.
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : 
+ 1 Entrez le point de contrôle du miroir du bloc : 
+ 1 Entrez le point de contrôle du miroir du bloc : 
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+== _.INSERTALIGNED ("CLPB" "_X" 2.0 (2.0 1.0 0.0) "" "")
+ 1 : _.INSERTALIGNED
+ 1 Bloc à insérer (~ pour la boîte de dialogue d'ouverture de fichier) ou [? pour lister les blocs du dessin] : CLPB
+ 1 Point d'insertion du bloc ou [Échelle/échelle en X/échelle en Y/échelle en Z/blocs Multiples] : _X
+ 1 Facteur d'échelle en X pour le bloc : 2
+ 0 Facteur d'échelle en X pour le bloc : 2
+  ((0 . "INSERT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbBlockReference") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 2.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+== _.CLIP (E "_P" (1.0 1.0 0.0) (8.0 1.0 0.0) (4.0 8.0 0.0) "")
+ 1 : _.CLIP
+ 1 Sélectionnez l'entité à délimiter : 
+ 1 Sélectionnez l'entité de délimitation ou [Polygonal] <Polygonal> : _P
+ 1 Spécifiez l'origine : 
+ 1 Définissez le point suivant ou [dessiner des Arcs/Distance] : 
+ 1 Définissez le point suivant ou [dessiner des Arcs/Distance/Reprendre/annUler] : 
+ 0 Définissez le point suivant ou [dessiner des Arcs/Distance/Reprendre/annUler] : 
+  ((0 . "VIEWPORT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbViewport") (10 128.5 97.5 0.0) (40 . 314.226) (41 . 222.18) (68 . 1) (69 . 1) (12 128.5 97.5 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 0.0 0.0 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 222.18) (50 . 0.0) (51 . 0.0) (72 . 100) (90 . 557152) (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . E) (292 . 0) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 256) (361 . E))
+  ((0 . "VIEWPORT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbViewport") (10 4.5 4.5 0.0) (40 . 7.0) (41 . 7.0) (68 . 2) (69 . 3) (12 0.0 0.0 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 188.58 127.08 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 299.88) (50 . 0.0) (51 . 0.0) (72 . 100) (90 . 884832) (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . E) (292 . 0) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 250) (361 . E))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 1.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 8.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== _.CLIP (E E "_P" (1.0 1.0 0.0) (8.0 1.0 0.0) (4.0 8.0 0.0) "")
+ 1 : _.CLIP
+ 1 Sélectionnez l'entité à délimiter : 
+ 1 L'objet de délimitation de la fenêtre n'est pas valide.
+ 1 Sélectionnez l'entité de délimitation ou [Polygonal/Supprimer] <Polygonal> : _P
+ 1 Spécifiez l'origine : 
+ 1 Définissez le point suivant ou [dessiner des Arcs/Distance/Reprendre] : 
+ 1 Définissez le point suivant ou [dessiner des Arcs/Distance/Reprendre/annUler] : 
+ 0 Définissez le point suivant ou [dessiner des Arcs/Distance/Reprendre/annUler] : 
+  ((0 . "VIEWPORT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbViewport") (10 128.5 97.5 0.0) (40 . 314.226) (41 . 222.18) (68 . 1) (69 . 1) (12 128.5 97.5 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 0.0 0.0 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 222.18) (50 . 0.0) (51 . 0.0) (72 . 100) (90 . 557152) (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . E) (292 . 0) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 256) (361 . E))
+  ((0 . "VIEWPORT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbViewport") (10 4.5 4.5 0.0) (40 . 7.0) (41 . 7.0) (68 . 2) (69 . 3) (12 0.0 0.0 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 188.58 127.08 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 299.88) (50 . 0.0) (51 . 0.0) (72 . 100) (90 . 884832) (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . E) (292 . 0) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 250) (361 . E))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 1.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 8.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+END

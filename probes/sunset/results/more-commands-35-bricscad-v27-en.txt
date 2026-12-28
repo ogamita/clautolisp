@@ -1,0 +1,118 @@
+product "BricsCAD" "27.0 BricsCAD"
+files (T T)
+== _.CLIP (E E "" "_N" "_R" (1.0 1.0 0.0) (5.0 4.0 0.0))
+ 1 : _.CLIP
+ 1 Select entity to clip: 
+ 1 Unable to recognize entry. Please try again.
+ 1 [ON/OFf/Clipdepth/Invert/Delete/generate Polyline/New boundary] <New boundary>: 
+ 1 Unable to recognize entry. Please try again.
+ 1 [Select polyline/Polygonal/Rectangular] <Rectangular>: _R
+ 1 Specify first corner: 
+ 0 Specify first corner: 
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== _.CLIP (E E "" "_OFF")
+ 1 : _.CLIP
+ 1 Select entity to clip: 
+ 1 Unable to recognize entry. Please try again.
+ 1 [ON/OFf/Clipdepth/Invert/Delete/generate Polyline/New boundary] <New boundary>: 
+ 1 Unable to recognize entry. Please try again.
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== _.CLIP (E E "" "" "" (1.0 1.0 0.0) (5.0 4.0 0.0))
+ 1 : _.CLIP
+ 1 Select entity to clip: 
+ 1 Unable to recognize entry. Please try again.
+ 1 [ON/OFf/Clipdepth/Invert/Delete/generate Polyline/New boundary] <New boundary>: 
+ 1 [Select polyline/Polygonal/Rectangular] <Rectangular>: 
+ 1 Unable to recognize entry. Please try again.
+ 1 Specify first corner: 
+ 0 Specify first corner: 
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== _.-ATTACH ("DWG" (1.0 1.0 0.0) 1.0 1.0 0.0)
+ 1 : _.-ATTACH
+ 1 Specify path to file to attach: C:/msys64/home/USER/clal-geo-pevz28/attx.dwg
+ 1 Unable to recognize entry. Please try again.
+ 1 Unable to recognize entry. Please try again.
+ 1 Unable to recognize entry. Please try again.
+ 1 Unable to recognize entry. Please try again.
+== _.-ATTACH ("PNG" (1.0 1.0 0.0) 1.0 0.0)
+ 1 : _.-ATTACH
+ 1 Specify path to file to attach: C:/msys64/home/USER/clal-geo-pevz28/atta.png
+ 1 Insertion point [use Geocoding info] <Insertion point>: 
+ 1 Scale factor [Xy scales factors] <1.000000>: 1
+ 0 Scale factor [Xy scales factors] <1.000000>: 1
+  ((0 . "IMAGE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbRasterImage") (90 . 0) (10 1.0 1.0 0.0) (11 0.0004 0.0 0.0) (12 0.0 0.0004 0.0) (13 20.0 10.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (71 . 1) (91 . 2) (14 -0.5 -0.5 0.0) (14 19.5 9.5 0.0) (290 . 0))
+== _.CLIP (E "_N" "_R" (1.0 1.0 0.0) (1.5 1.2 0.0))
+ 1 : _.CLIP
+ 1 Select entity to clip: 
+ 1 Enter image clipping option [ON/OFf/New boundary] <New boundary>: _N
+ 1 [Select polyline/Polygonal/Rectangular] <Rectangular>: _R
+ 1 Specify first corner: 
+ 0 Specify first corner: 
+  ((0 . "IMAGE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbRasterImage") (90 . 0) (10 1.0 1.0 0.0) (11 0.0004 0.0 0.0) (12 0.0 0.0004 0.0) (13 20.0 10.0 0.0) (70 . 7) (280 . 1) (281 . 50) (282 . 50) (283 . 0) (71 . 1) (91 . 2) (14 -0.5 9.5 0.0) (14 19.5 -0.5 0.0) (290 . 0))
+== _.TREESTAT nil
+ 0 
+== _.DMREVOLVE (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ 1 Warning. DMREVOLVE command is deprecated. Use REVOLVE command instead.
+ 1 1 found.
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: 
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90
+  3DSOLID layer 0 VOLUME 37.6991 CENTROID (1.6977 1.5 1.6976) box (0.0 0.0 0.0)(4.0 3.0 4.0)
+== _.DMREVOLVE (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ 1 Warning. DMREVOLVE command is deprecated. Use REVOLVE command instead.
+ 1 1 found.
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: 
+ 1 Opposite Corner: 
+ 1 A point is needed. Please try again.
+  LINE layer 0 box (1.0 0.0 0.0)(1.0 3.0 0.0)
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) "" "")
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing]: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 1 Enter block mirroring control point: 
+ 1 Enter block mirroring control point: 
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+== _.INSERTALIGNED ("CLPB" "" (2.0 1.0 0.0) "" "")
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing]: CLPB
+ 1 Unable to recognize entry. Please try again.
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 1 Enter block mirroring control point: 
+ 1 Enter block mirroring control point: 
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+== _.INSERTALIGNED ("CLPB" "_X" 2.0 (2.0 1.0 0.0) "" "")
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing]: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: _X
+ 1 X scale factor for block: 2
+ 0 X scale factor for block: 2
+  ((0 . "INSERT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbBlockReference") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 2.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+== _.CLIP (E "_P" (1.0 1.0 0.0) (8.0 1.0 0.0) (4.0 8.0 0.0) "")
+ 1 : _.CLIP
+ 1 Select entity to clip: 
+ 1 Select clipping entity or [Polygonal] <Polygonal>: _P
+ 1 Specify start point: 
+ 1 Set next point or [draw Arcs/Distance]: 
+ 1 Set next point or [draw Arcs/Distance/Follow/Undo]: 
+ 0 Set next point or [draw Arcs/Distance/Follow/Undo]: 
+  ((0 . "VIEWPORT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbViewport") (10 128.5 97.5 0.0) (40 . 314.226) (41 . 222.18) (68 . 1) (69 . 1) (12 128.5 97.5 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 0.0 0.0 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 222.18) (50 . 0.0) (51 . 0.0) (72 . 100) (90 . 557152) (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . E) (292 . 0) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 256) (361 . E))
+  ((0 . "VIEWPORT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbViewport") (10 4.5 4.5 0.0) (40 . 7.0) (41 . 7.0) (68 . 2) (69 . 3) (12 0.0 0.0 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 188.58 127.08 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 299.88) (50 . 0.0) (51 . 0.0) (72 . 100) (90 . 884832) (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . E) (292 . 0) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 250) (361 . E))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 1.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 8.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== _.CLIP (E E "_P" (1.0 1.0 0.0) (8.0 1.0 0.0) (4.0 8.0 0.0) "")
+ 1 : _.CLIP
+ 1 Select entity to clip: 
+ 1 Invalid viewport clip object.
+ 1 Select clipping entity or [Polygonal/Delete] <Polygonal>: _P
+ 1 Specify start point: 
+ 1 Set next point or [draw Arcs/Distance/Follow]: 
+ 1 Set next point or [draw Arcs/Distance/Follow/Undo]: 
+ 0 Set next point or [draw Arcs/Distance/Follow/Undo]: 
+  ((0 . "VIEWPORT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbViewport") (10 128.5 97.5 0.0) (40 . 314.226) (41 . 222.18) (68 . 1) (69 . 1) (12 128.5 97.5 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 0.0 0.0 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 222.18) (50 . 0.0) (51 . 0.0) (72 . 100) (90 . 557152) (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . E) (292 . 0) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 256) (361 . E))
+  ((0 . "VIEWPORT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbViewport") (10 4.5 4.5 0.0) (40 . 7.0) (41 . 7.0) (68 . 2) (69 . 3) (12 0.0 0.0 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 188.58 127.08 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 299.88) (50 . 0.0) (51 . 0.0) (72 . 100) (90 . 884832) (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . E) (292 . 0) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 250) (361 . E))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 1.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 8.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+END

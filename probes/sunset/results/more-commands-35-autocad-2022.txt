@@ -1,0 +1,89 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+files (T T)
+== _.CLIP (E E "" "_N" "_R" (1.0 1.0 0.0) (5.0 4.0 0.0))
+ 1 Commande: (load "driver.lsp")
+ 1 Commande: (load "driver.lsp")
+ 1 Choix des objets:   1 trouvé(s)
+ 1 Entrez l'option de délimitation
+ 1 Spécifiez les contours de délimitation ou sélectionnez une option d'inversion:
+ 1 [Sélectionner polyligne/Polygonal/Rectangulaire/Inverser délimitation] <Rectangulaire>: _R
+ 1 [Sélectionner polyligne/Polygonal/Rectangulaire/Inverser délimitation] <Rectangulaire>: _R
+ 0 Spécifiez le premier coin: Spécifiez le coin opposé:
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== _.CLIP (E E "" "_OFF")
+ 1 Spécifiez le premier coin: Spécifiez le coin opposé:
+ 1 Spécifiez le premier coin: Spécifiez le coin opposé:
+ 1 Choix des objets:   1 trouvé(s)
+ 1 Entrez l'option de délimitation
+ 0 [ACtif/INactif/Profdelim/Supprimer/générer POlyligne/Nouveau contour] <Nouveau>: _OFF
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 0) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== _.CLIP (E E "" "" "" (1.0 1.0 0.0) (5.0 4.0 0.0))
+ 1 Redéfinit le bloc "CLPB"
+ 1 Redéfinit le bloc "CLPB"
+ 1 Choix des objets:   1 trouvé(s)
+ 1 Entrez l'option de délimitation
+ 1 Spécifiez les contours de délimitation ou sélectionnez une option d'inversion:
+ 1 [Sélectionner polyligne/Polygonal/Rectangulaire/Inverser délimitation] <Rectangulaire>:
+ 1 [Sélectionner polyligne/Polygonal/Rectangulaire/Inverser délimitation] <Rectangulaire>:
+ 0 Spécifiez le premier coin: Spécifiez le coin opposé:
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== _.-ATTACH ("DWG" (1.0 1.0 0.0) 1.0 1.0 0.0)
+ 1 Spécifiez le premier coin: Spécifiez le coin opposé:
+ 1 Commande: _.-ATTACH Chemin d'accès au fichier à attacher: attx.dwg
+ 1 Choix de l'option incorrect.
+ 1 Choix de l'option incorrect.
+ 1 Choix de l'option incorrect.
+ 1 Choix de l'option incorrect.
+== _.-ATTACH ("PNG" (1.0 1.0 0.0) 1.0 0.0)
+ 1 Spécifiez le type de référence [Association/Superposition] <Association>:
+ 1 Commande: _.-ATTACH Chemin d'accès au fichier à attacher: atta.png
+ 1 Taille de l'image de base: Largeur:  1, Hauteur: 0.5, Millimètres
+ 1 Spécifiez un facteur d'échelle <1>: 1
+ 0 Spécifiez un angle de rotation <0>: 0
+  ((0 . "IMAGE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbRasterImage") (90 . 0) (10 1.0 1.0 0.0) (11 0.05 0.0 0.0) (12 0.0 0.05 0.0) (13 20.0 10.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (290 . 0) (71 . 1) (91 . 2) (14 -0.5 -0.5 0.0) (14 19.5 9.5 0.0))
+== _.CLIP (E "_N" "_R" (1.0 1.0 0.0) (1.5 1.2 0.0))
+ 1 Spécifiez un angle de rotation <0>: 0
+ 1 Commande: _.CLIP Sélectionner l'objet à délimiter:
+ 1 Spécifiez les contours de délimitation ou sélectionnez une option d'inversion:
+ 1 [Sélectionner polyligne/Polygonal/Rectangulaire/Inverser délimitation] <Rectangulaire>: _R
+ 1 [Sélectionner polyligne/Polygonal/Rectangulaire/Inverser délimitation] <Rectangulaire>: _R
+ 0 Spécifiez le premier coin: Sélectionnez le coin opposé:
+  ((0 . "IMAGE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbRasterImage") (90 . 0) (10 1.0 1.0 0.0) (11 0.05 0.0 0.0) (12 0.0 0.05 0.0) (13 20.0 10.0 0.0) (70 . 7) (280 . 1) (281 . 50) (282 . 50) (283 . 0) (290 . 0) (71 . 1) (91 . 2) (14 -0.5 5.5 0.0) (14 9.5 9.5 0.0))
+== _.CLIP (E E "_N" "_R" (1.0 1.0 0.0) (1.5 1.2 0.0))
+ 1 Spécifiez le premier coin: Sélectionnez le coin opposé:
+ 1 Commande: _.CLIP Sélectionner l'objet à délimiter:
+ 1 Choix de l'option incorrect.
+ 1 Entrez une option de délimitation de l'image [ACtif/INactif/Supprimer/Nouveau contour] <Nouveau>: _N
+ 1 Choix de l'option incorrect.
+ 1 Choix de l'option incorrect.
+ 1 Choix de l'option incorrect.
+  ((0 . "IMAGE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbRasterImage") (90 . 0) (10 1.0 1.0 0.0) (11 0.05 0.0 0.0) (12 0.0 0.05 0.0) (13 20.0 10.0 0.0) (70 . 7) (280 . 1) (281 . 50) (282 . 50) (283 . 0) (290 . 0) (71 . 1) (91 . 2) (14 -0.5 5.5 0.0) (14 9.5 9.5 0.0))
+== _.TREESTAT nil
+ 0 Nombre de noeuds: 4,  Nombre d'objets: 0
+== _.CLIP (E "_P" (1.0 1.0 0.0) (8.0 1.0 0.0) (4.0 8.0 0.0) "")
+ 1 Régénération de l'objet - fenêtres en mémoire cache.
+ 1 _.CLIP Sélectionner l'objet à délimiter:
+ 1 Sélectionnez l'objet de délimitation ou [Polygonal] <Polygonal>: _P
+ 1 Spécifiez le point de départ:
+ 1 Spécifiez le point suivant ou [Arc/LOngueur/annUler]:
+ 1 Spécifiez le point suivant ou [ARc/Clore/LOngueur/annUler]:
+ 0 Spécifiez le point suivant ou [ARc/Clore/LOngueur/annUler]:
+  ((0 . "VIEWPORT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbViewport") (10 128.5 97.5 0.0) (40 . 520.326) (41 . 222.18) (68 . 1) (69 . 1) (12 128.5 97.5 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 0.0 0.0 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 222.18) (50 . 0.0) (51 . 0.0) (72 . 1000) (90 . 819232) (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . E) (292 . 1) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 250) (421 . 3355443))
+  ((0 . "VIEWPORT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbViewport") (10 4.5 4.5 0.0) (40 . 7.0) (41 . 7.0) (68 . 2) (69 . 3) (12 185.4 123.9 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 0.0 0.0 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 344.4) (50 . 0.0) (51 . 0.0) (72 . 1000) (90 . 885312) (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . E) (292 . 1) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 250) (421 . 3355443))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 1.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 8.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== _.CLIP (E E "_P" (1.0 1.0 0.0) (8.0 1.0 0.0) (4.0 8.0 0.0) "")
+ 1 Spécifiez le point suivant ou [ARc/Clore/LOngueur/annUler]:
+ 1 Commande: _.CLIP Sélectionner l'objet à délimiter:
+ 1 Sélectionnez l'objet de délimitation ou [Polygonal] <Polygonal>:   Non valable: entité de délimitation non regénérée actuellement.
+ 1 Attend un point ou Dernier/Groupe
+ 1 Sélectionnez un objet pour délimiter la fenêtre: L'objet est déjà une fenêtre délimitée.
+ 1 Sélectionnez un objet pour délimiter la fenêtre: L'objet est déjà une fenêtre délimitée.
+ 1 Sélectionnez un objet pour délimiter la fenêtre: L'objet est déjà une fenêtre délimitée.
+ 0 Sélectionnez un objet pour délimiter la fenêtre:
+  ((0 . "VIEWPORT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbViewport") (10 128.5 97.5 0.0) (40 . 520.326) (41 . 222.18) (68 . 1) (69 . 1) (12 128.5 97.5 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 0.0 0.0 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 222.18) (50 . 0.0) (51 . 0.0) (72 . 1000) (90 . 819232) (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . E) (292 . 1) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 250) (421 . 3355443))
+  ((0 . "VIEWPORT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbViewport") (10 4.5 4.5 0.0) (40 . 7.0) (41 . 7.0) (68 . 2) (69 . 3) (12 185.4 123.9 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 0.0 0.0 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 344.4) (50 . 0.0) (51 . 0.0) (72 . 1000) (90 . 885312) (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . E) (292 . 1) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 250) (421 . 3355443))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 1.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 8.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+END

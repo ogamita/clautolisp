@@ -1,0 +1,142 @@
+product "BricsCAD" "25.0 BricsCAD"
+== "_.CLIP" (E "_N" "_R" (1.0 1.0 0.0) (5.0 4.0 0.0))
+ :"_.CLIP" 1 ": _.CLIP"
+ :E 1 "Sélectionnez l'entité à délimiter : "
+ :"_N" 1 "[Actif/Inactif/profondeur de Délimitation/inVerser/Supprimer/générer une Polyligne/Nouveau contour] <Nouveau contour> : _N"
+ :"_R" 1 "[Sélectionner une polyligne/Polygonal/Rectangulaire] <Rectangulaire> : _R"
+ :(1.0 1.0 0.0) 1 "Spécifiez le premier coin : "
+ :(5.0 4.0 0.0) 0 "Spécifiez le premier coin : "
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== "_.CLIP" (E "_OFF")
+ :"_.CLIP" 1 ": _.CLIP"
+ :E 1 "Sélectionnez l'entité à délimiter : "
+ :"_OFF" 0 "Sélectionnez l'entité à délimiter : "
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 0) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== "_.CLIP" (E "_ON")
+ :"_.CLIP" 1 ": _.CLIP"
+ :E 1 "Sélectionnez l'entité à délimiter : "
+ :"_ON" 0 "Sélectionnez l'entité à délimiter : "
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== "_.CLIP" (E "_D")
+ :"_.CLIP" 1 ": _.CLIP"
+ :E 1 "Sélectionnez l'entité à délimiter : "
+ :"_D" 0 "Sélectionnez l'entité à délimiter : "
+  no dict
+== "_.CLIP" (E E "_N" "_S" E)
+ :"_.CLIP" 1 ": _.CLIP"
+ :E 1 "*Sélection incorrecte*"
+ :E 1 "Sélectionnez l'entité à délimiter : "
+ :"_N" 1 "[Actif/Inactif/profondeur de Délimitation/inVerser/Supprimer/générer une Polyligne/Nouveau contour] <Nouveau contour> : _N"
+ :"_S" 1 "[Sélectionner une polyligne/Polygonal/Rectangulaire] <Rectangulaire> : _S"
+ :E 0 "[Sélectionner une polyligne/Polygonal/Rectangulaire] <Rectangulaire> : _S"
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 4) (10 0.0 0.0 0.0) (10 4.0 0.0 0.0) (10 4.0 3.0 0.0) (10 0.0 3.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== "_.CLIP" (E "")
+ :"_.CLIP" 1 ": _.CLIP"
+ :E 1 "*Sélection incorrecte*"
+ :"" 0 "*Sélection incorrecte*"
+== "_.SIMPLIFY" (E "" "" "" "" "")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "1 la polyligne a été simplifiée"
+ :"" 0 "1 la polyligne a été simplifiée"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 9.9751 0.4988) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_A" "_F")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "1 la polyligne a été simplifiée"
+ :"_A" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_F" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 5) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_A" "_F")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "1 la polyligne a été simplifiée"
+ :"_A" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_F" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 11) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 7.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 9.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_A" "_F")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "1 la polyligne a été simplifiée"
+ :"_A" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_F" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 25) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.9572 0.6526) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.8296 1.2941) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.6194 1.9134) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.3301 2.5) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.9668 3.0438) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.5355 3.5355) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0438 3.9668) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.5 4.3301) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.9134 4.6194) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.2941 4.8296) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.6526 4.9572) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -0.6526 4.9572) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -1.2941 4.8296) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -1.9134 4.6194) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -2.5 4.3301) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.0438 3.9668) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.5355 3.5355) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.9668 3.0438) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.3301 2.5) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.6194 1.9134) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.8296 1.2941) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.9572 0.6526) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_A" "_F")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "1 la polyligne a été simplifiée"
+ :"_A" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_F" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "POLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDb3dPolyline") (66 . 1) (10 0.0 0.0 0.0) (70 . 8) (40 . 0.0) (41 . 0.0) (210 0.0 0.0 1.0) (71 . 0) (72 . 0) (73 . 0) (74 . 0) (75 . 0))
+  ((0 . "VERTEX") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbVertex") (100 . "AcDb3dPolylineVertex") (10 0.0 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (70 . 32) (50 . 0.0) (71 . 0) (72 . 0) (73 . 0) (74 . 0))
+  ((0 . "VERTEX") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbVertex") (100 . "AcDb3dPolylineVertex") (10 1.0 0.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (70 . 32) (50 . 0.0) (71 . 0) (72 . 0) (73 . 0) (74 . 0))
+  ((0 . "VERTEX") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbVertex") (100 . "AcDb3dPolylineVertex") (10 2.0 0.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (70 . 32) (50 . 0.0) (71 . 0) (72 . 0) (73 . 0) (74 . 0))
+  ((0 . "VERTEX") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbVertex") (100 . "AcDb3dPolylineVertex") (10 2.0 3.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (70 . 32) (50 . 0.0) (71 . 0) (72 . 0) (73 . 0) (74 . 0))
+  ((0 . "SEQEND") (100 . "AcDbEntity") (8 . "0") (-2 . E))
+== "_.SIMPLIFY" (E "" "_A" "_F")
+ :"_.SIMPLIFY" 0 ": _.SIMPLIFY"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_S" "" "" "" "" "" "" "")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "1 la polyligne a été simplifiée"
+ :"_S" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 9.9751 0.4988) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" ("_B" "" "")
+ :"_.SIMPLIFY" 0 "Terminez ou [Retour] : "
+== "_.SIMPLIFY" ("_E" "" "" "")
+ :"_.SIMPLIFY" 0 ": _.SIMPLIFY"
+== "_.FITPOLYLINE" (E E "" (0.0 0.0 0.0) (4.0 0.0 0.0) (6.0 3.0 0.0) "_F" "" "")
+ :"_.FITPOLYLINE" 1 ": _.FITPOLYLINE"
+ :E 1 "Entités dans le jeu : 1"
+ :E 1 "Entités dans le jeu : 2"
+ :"" 1 "Mode d'ajustement : ajuster les lignes"
+ :(0.0 0.0 0.0) 1 "Appuyez sur TAB pour placer manuellement le segment actuel"
+ :(4.0 0.0 0.0) 1 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/Terminer] : "
+ :(6.0 3.0 0.0) 1 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/démarrer une Nouvelle polyligne/Terminer] <démarrer une Nouvelle polyligne> : "
+ :"_F" 0 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/démarrer une Nouvelle polyligne/Terminer] <démarrer une Nouvelle polyligne> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.1 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 0.0 0.0) (11 6.0 3.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.931 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.FITPOLYLINE" (E "" (5.0 0.0 0.0) "_A" (0.0 5.0 0.0) (-5.0 0.0 0.0) "_F" "" "")
+ :"_.FITPOLYLINE" 1 ": _.FITPOLYLINE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode d'ajustement : ajuster les lignes"
+ :(5.0 0.0 0.0) 1 "Appuyez sur TAB pour placer manuellement le segment actuel"
+ :"_A" 1 "Mode d'ajustement : ajuster les arcs"
+ :(0.0 5.0 0.0) 1 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/Terminer] : "
+ :(-5.0 0.0 0.0) 1 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/démarrer une Nouvelle polyligne/Terminer] <démarrer une Nouvelle polyligne> : "
+ :"_F" 0 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/démarrer une Nouvelle polyligne/Terminer] <démarrer une Nouvelle polyligne> : "
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 13) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.8296 1.2941) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.3301 2.5) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.5355 3.5355) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.5 4.3301) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.2941 4.8296) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -1.2941 4.8296) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -2.5 4.3301) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.5355 3.5355) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.3301 2.5) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.8296 1.2941) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.4142) (91 . 0) (10 0.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.4142) (91 . 0) (10 -5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.FITPOLYLINE" (E "" (0.0 0.0 0.0) "_L" (10.0 0.0 0.0) "_C" "" "")
+ :"_.FITPOLYLINE" 1 ": _.FITPOLYLINE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode d'ajustement : ajuster les arcs"
+ :(0.0 0.0 0.0) 1 "Appuyez sur TAB pour placer manuellement le segment actuel"
+ :"_L" 1 "Mode d'ajustement : ajuster les lignes"
+ :(10.0 0.0 0.0) 1 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/Terminer] : "
+ :"_C" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/démarrer une Nouvelle polyligne/Terminer] <démarrer une Nouvelle polyligne> : "
+ :"" 0 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/démarrer une Nouvelle polyligne/Terminer] <démarrer une Nouvelle polyligne> : "
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 11) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 7.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 9.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.025) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.025) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.FITPOLYLINE" ("_E" (0.0 0.0 0.0) "_B" (5.0 0.0 0.0) "_U" "_N" (1.0 0.0 0.0) (9.0 0.0 0.0) "_F" "")
+ :"_.FITPOLYLINE" 1 ": _.FITPOLYLINE"
+ :"_E" 1 "Mode d'ajustement : ajuster les lignes"
+ :(0.0 0.0 0.0) 1 "Appuyez sur TAB pour placer manuellement le segment actuel"
+ :"_B" 1 "Mode d'ajustement : meilleur ajustement (ligne ou arc)"
+ :(5.0 0.0 0.0) 1 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/Terminer] : "
+ :"_U" 1 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/démarrer une Nouvelle polyligne/Terminer] <démarrer une Nouvelle polyligne> : _U"
+ :"_N" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(1.0 0.0 0.0) 1 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/Terminer] : "
+ :(9.0 0.0 0.0) 1 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/démarrer une Nouvelle polyligne/Terminer] <démarrer une Nouvelle polyligne> : "
+ :"_F" 0 "Choisissez le point suivant ou [ajuster les Lignes/Ajuster les arcs/MEilleur ajustement/démarrer une Nouvelle polyligne/Terminer] <démarrer une Nouvelle polyligne> : "
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 11) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 7.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 9.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.5999 0.0233) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 9.0 0.0531) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+END
