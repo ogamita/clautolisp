@@ -260,6 +260,8 @@
                     :background-kind ("none" "solid" "gradient" "image")
                     :background-after ("none" "solid" "gradient" "image")
                     :match-input ("complete" "pending")
+                    :defaultlighting (0 1)
+                    :user-light-use ("display" "create")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

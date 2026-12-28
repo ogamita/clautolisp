@@ -215,5 +215,13 @@
      (funcall issue "ALV-CMD-236" (first args)
               "MATCHPERSPECTIVE needs a perspective view. Enable PERSPECTIVE before matching points"
               :warning))
+    ((and (target-matches-p target :bricscad) (equal name "LIGHT")
+          (eql 1 (getf facts :defaultlighting)) (equal "display" (getf facts :user-light-use))
+          (reference-choice analysis name (second args)
+                            '(("POINT" "_P" "_POINT") ("SPOT" "_S" "_SPOT")
+                              ("WEB" "_W" "_WEB") ("DISTANT" "_D" "_DISTANT"))))
+     (funcall issue "ALV-CMD-239" (first args)
+              "BricsCAD default lighting masks user lights. Disable DEFAULTLIGHTING to see the new light"
+              :warning))
     ;; End of view checks.
     ))

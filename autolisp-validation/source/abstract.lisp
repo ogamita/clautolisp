@@ -140,6 +140,7 @@
                                 ("MEASUREMENT" . :measurement)
                                 ("INSUNITS" . :insunits)
                                 ("PERSPECTIVE" . :perspective)
+                                ("DEFAULTLIGHTING" . :defaultlighting)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))

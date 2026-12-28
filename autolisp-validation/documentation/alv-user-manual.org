@@ -1234,6 +1234,10 @@ ALV-CMD-237 checks BricsCAD V25 MATCHPERSPECTIVE under --advanced. Specify :back
 
 ALV-CMD-238 checks BricsCAD V25 MATCHPERSPECTIVE under --advanced. Count model and image points in a completed sequence. An explicit empty string ends input. Without it, supply :match-input "complete" only for a verified complete trace. A pending prompt, an odd count or a dynamic point remains unresolved.
 
+** Check default lighting before relying on user lights
+
+ALV-CMD-239 checks BricsCAD LIGHT under --advanced. Specify :defaultlighting 1 for default lighting or 0 for user lights and :user-light-use "display" for required display effects or "create" for creation alone. Literal SETVAR takes precedence. No default is assumed across hosts.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
