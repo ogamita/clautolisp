@@ -44,6 +44,15 @@
     (when (and end (edge-input-p (second args)))
       (values (named-selection (subseq args 2 (1+ end))) (nth (1+ end) args)))))
 
+(defun check-volume-coverage (boundary facts issue)
+  (when (and (name-of boundary) (edge-input-p boundary))
+    (let* ((row (assoc (name-of boundary) (getf facts :volume-coverage) :test #'string-equal))
+           (missing (and row (set-difference (getf facts :volume-site) (rest row) :test #'equal))))
+      (when missing
+        (funcall issue "ALV-CMD-331" boundary
+                 (format nil "Bounded volume omits required regions ~{~A~^, ~}. Verify site coverage before reporting totals" missing)
+                 :warning)))))
+
 (defun check-civil-command (analysis name args values facts state issue)
   (when (member name '("CORRIDOR" "CORRIDOREDIT") :test #'equal)
     (check-region-stations facts (first args) issue))
@@ -332,7 +341,12 @@
        (when sources
          (setf (effect-state-facts state)
                (list :projection-entities (getf facts :projection-entities) :removed-projections sources)))))
+    ((and (equal name "TINVOLUME") (edge-input-p (second args))
+          (reference-choice analysis name (third args) '(("ELEVATION" "_E" "_ELEVATION")))
+          (consp (fourth values)) (eq :range (first (fourth values))))
+     (check-volume-coverage (fifth args) facts issue))
     ((and (equal name "TINVOLUME") (edge-input-p (second args)) (edge-input-p (third args)))
+     (check-volume-coverage (fourth args) facts issue)
      (when (and (selected-entity-p (second args) facts :volume-comparisons)
                 (selected-entity-p (third args) facts :volume-bases)
                 (not (selected-entity-p (second args) facts :volume-bases))
