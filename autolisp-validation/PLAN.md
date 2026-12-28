@@ -607,3 +607,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-466 Check apparent intersection snaps against spatial coincidence.
 - [x] ALV-CMD-467 Check fitted curve residuals against required point tolerance.
 - [x] ALV-CMD-468 Check single-result acquisition after fitting multiple polylines.
+- [x] ALV-CMD-469 Check flatten projection against the world XY plane.

@@ -369,6 +369,13 @@
   (when (and (eq target :bricscad-v25)
              (member name '("FITARC" "FITLINE" "FITPOLYLINE") :test #'equal))
     (check-fit-residuals analysis name args facts issue))
+  (when (equal name "FLATTEN")
+    (let ((direction (getf facts :view-direction)))
+      (when (and (equal "world-xy" (getf facts :flatten-plane)) direction
+                 (or (not (zerop (first direction))) (not (zerop (second direction)))))
+        (funcall issue "ALV-CMD-469" (first args)
+                 "FLATTEN projects onto a tilted view plane. Align the view with world XY or project explicitly"
+                 :warning))))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond
