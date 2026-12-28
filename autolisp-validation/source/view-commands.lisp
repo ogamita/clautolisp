@@ -112,5 +112,9 @@
          (funcall issue "ALV-CMD-224" (first args)
                   "RENDERCROP leaves part of the required image unchanged. Render the entire required rectangle"
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "RENDERWINDOW")
+          (equal "new" (getf facts :render-freshness)))
+     (setf (effect-state-facts state)
+           (list :pending-render-window (first args) :render-freshness "new")))
     ;; End of view checks.
     ))

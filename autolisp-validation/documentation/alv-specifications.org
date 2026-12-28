@@ -1156,6 +1156,10 @@ ALV-CMD-224 checks AutoCAD RENDERCROP under --advanced. Specify :render-region (
 
 ALV-CMD-225 checks AutoCAD RENDERCROP under --advanced. With :render-destination "file" and :render-use "file", the workflow relies on a configured disk destination that this command ignores. An explicit image export or a display-only consumer avoids the assumption.
 
+** Check render windows opened without starting a fresh render
+
+ALV-CMD-226 checks AutoCAD RENDERWINDOW under --advanced. Set :render-freshness "new" for consumers requiring a newly rendered image on return or "existing" to review previous output. Track paths ending with the window open and no render requested. Starting RENDER separately clears this check without implying rendering succeeded.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

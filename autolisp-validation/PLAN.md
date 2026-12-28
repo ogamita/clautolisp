@@ -364,3 +364,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-223 Check the drawing folder for BricsCAD BMP renders.
 - [x] ALV-CMD-224 Check render crop coverage against the required image.
 - [x] ALV-CMD-225 Check crop renders that rely on the configured file destination.
+- [x] ALV-CMD-226 Check render windows opened without starting a fresh render.

@@ -247,6 +247,7 @@
                     :render-use ("file" "display")
                     :render-destination ("viewport" "window" "file")
                     :render-save ("yes" "no")
+                    :render-freshness ("new" "existing")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

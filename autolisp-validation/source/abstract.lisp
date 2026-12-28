@@ -543,6 +543,10 @@
         (hidden-dimension-use (effect-state-facts s) #'issue)
         (check-reset-axes (effect-state-facts s) #'issue)
         (check-removed-locations (effect-state-facts s) #'issue)
+        (let ((window (getf (effect-state-facts s) :pending-render-window)))
+          (when window
+            (issue "ALV-CMD-226" window
+                   "RENDERWINDOW only opens the window. Start RENDER and wait for fresh output" :warning)))
         (check-unsaved-steps (effect-state-facts s) #'issue)
         (check-component-copy (effect-state-facts s) #'issue)
         (check-xref-delivery (effect-state-facts s) #'issue)
