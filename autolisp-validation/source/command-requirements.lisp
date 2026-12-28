@@ -197,6 +197,7 @@
                     :boundary-mode ("select" "rectangle" "polyline")
                     :section-axes ("world" "transformed" "current")
                     :section-update ("success" "cancelled")
+                    :stair-rise ("positive" "unrestricted")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

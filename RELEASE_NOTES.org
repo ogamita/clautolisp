@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check stair rise using endpoint elevations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check BIM space picks against verified gaps in enclosures. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check BIM section result files against write permissions. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

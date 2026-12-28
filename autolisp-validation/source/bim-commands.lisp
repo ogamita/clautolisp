@@ -132,6 +132,15 @@
     (when (and (= 1 (length picks)) (selected-entity-p (first picks) facts :open-profiles))
       (first picks))))
 
+(defun zero-stair-rise (inputs facts)
+  (let* ((points (if (and (= 3 (length inputs)) (name-of (first inputs)) (edge-input-p (first inputs)))
+                     (rest inputs) inputs))
+         (a (literal-point-coordinates (first points) '(3)))
+         (b (literal-point-coordinates (second points) '(3)))
+         (levels (getf facts :stair-levels)))
+    (cond ((and a b (= (length points) 2)) (= (third a) (third b)))
+          ((and (null inputs) levels) (= (first levels) (second levels))))))
+
 (defun check-bim-command (analysis name args facts state issue)
   (track-bim-axes name (rest args) facts state)
   (when (member name '("BIMPROPAGATE" "BIMPROPAGATEPATTERN" "BIMPROPAGATECORNER"
@@ -250,5 +259,9 @@
      (funcall issue "ALV-CMD-160" (second args)
               "The BIM space pick lies in an unenclosed area. Repair the boundary or choose an enclosed point"
               :warning))
+    ((and (equal name "BIMSTAIR") (equal "positive" (getf facts :stair-rise))
+          (zero-stair-rise (rest args) facts))
+     (funcall issue "ALV-CMD-161" (car (last args))
+              "BIMSTAIR uses the elevation difference. Equal Z coordinates give zero rise" :warning))
     ;; End of BIM checks.
     ))

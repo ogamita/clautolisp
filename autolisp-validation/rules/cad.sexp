@@ -7658,14 +7658,14 @@
     (:id "ALV-CMD-160-NEG" :kind :negative :status :scenario :fixture "Repair boundary or select verified enclosed region" :expect :no-finding)
     (:id "ALV-CMD-160-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-161" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-161" :revision 2 :category :cmd :volume :cad
    :title "Stair creation assumes planar distance supplies floor elevation difference"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Stair creation assumes planar distance supplies floor elevation difference" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMSTAIR")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMSTAIR" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-161-POS" :kind :positive :status :scenario :fixture "Verified intended positive stair height but start and end have equal Z under target coordinate convention" :expect :finding)
     (:id "ALV-CMD-161-NEG" :kind :negative :status :scenario :fixture "Supply verified elevation difference matching required height" :expect :no-finding)
