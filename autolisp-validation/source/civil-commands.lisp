@@ -33,5 +33,21 @@
                   (format nil "Format ~A reads X, Y and elevation from columns ~S but ~A uses ~S. Verify the import format"
                           (getf facts :survey-format) selected (getf facts :survey-file) file)
                   :warning))))
+    ((and (member name '("CIVILPOINTGROUP" "-CIVILPOINTGROUP") :test #'equal)
+          (getf facts :survey-group)
+          (or (null (rest args))
+              (and (stringp (second values)) (string-equal (second values) (getf facts :survey-group))
+                   (not (equal "?" (second values)))
+                   (reference-choice analysis name (third args)
+                                     '(("INCLUDE" "_I" "_INCLUDE") ("EXCLUDE" "_E" "_EXCLUDE"))))))
+     (let ((exclude (getf facts :excluded-points :unknown)) (allowed (getf facts :point-source-set :unknown)))
+       (unless (or (eq exclude :unknown) (eq allowed :unknown))
+         (let* ((members (set-difference (getf facts :included-points) exclude :test #'equal))
+                (outside (set-difference members allowed :test #'equal)))
+           (when outside
+             (funcall issue "ALV-CMD-299" (or (second args) (first args))
+                      (format nil "Group ~A includes points outside its source set ~{~A~^, ~}. Review the filters"
+                              (getf facts :survey-group) outside)
+                      :warning))))))
     ;; End of Civil checks.
     ))

@@ -1474,6 +1474,10 @@ ALV-CMD-297 checks BricsCAD V25 CIVILPOINT, -CIVILPOINT, TIN and -TIN under --ad
 
 ALV-CMD-298 checks BricsCAD V25 CIVILPOINT and -CIVILPOINT under --advanced. Specify :survey-xyz and :graphic-xyz for the same point and its symbol or label, as integer triples in a common unit and frame. Set :point-reading to "graphic-xyz", "graphic-xy", "graphic-z" or "survey". Compare only the components consumed.
 
+** Check Civil Point Group membership after applying exclusions
+
+ALV-CMD-299 checks BricsCAD V25 CIVILPOINTGROUP and -CIVILPOINTGROUP under --advanced. Specify :survey-group and the resolved point IDs matching inclusion and exclusion criteria in :included-points and :excluded-points. Compare the remaining IDs with the complete :point-source-set. Use empty lists for confirmed empty sets. An unknown exclusion list is inconclusive.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

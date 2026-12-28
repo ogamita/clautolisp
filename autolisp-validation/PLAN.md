@@ -437,3 +437,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-296 Check dynamic command entry when hiding the command line.
 - [x] ALV-CMD-297 Compare survey file coordinate columns with the selected point format.
 - [x] ALV-CMD-298 Compare Civil Point graphics with the survey coordinates used.
+- [x] ALV-CMD-299 Check Civil Point Group membership after applying exclusions.

@@ -11168,14 +11168,14 @@
     (:id "ALV-CMD-298-NEG" :kind :negative :status :scenario :fixture "Query actual Civil Point XYZ and elevation" :expect :no-finding)
     (:id "ALV-CMD-298-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-299" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-299" :revision 2 :category :cmd :volume :cad
    :title "Civil point group filter includes prohibited survey points"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :selection-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Civil point group filter includes prohibited survey points" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -CIVILPOINTGROUP" "AutoLISP Spec 0.14.87 / Command Entry: CIVILPOINTGROUP")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -CIVILPOINTGROUP" "AutoLISP Spec 0.14.87 / Command Entry: CIVILPOINTGROUP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-299-POS" :kind :positive :status :scenario :fixture "Verified include/exclude criteria select points outside declared source set" :expect :finding)
     (:id "ALV-CMD-299-NEG" :kind :negative :status :scenario :fixture "Resolve filter against required point attributes and validate membership" :expect :no-finding)

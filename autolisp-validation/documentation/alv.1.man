@@ -711,6 +711,8 @@ ALV-CMD-296 checks native COMMANDLINEHIDE under --advanced. Specify :dynamic-ent
 ALV-CMD-297 checks BricsCAD V25 CIVILPOINT, -CIVILPOINT, TIN and -TIN under --advanced. Specify :survey-file and :survey-format for a verified import. Supply :survey-columns and :format-columns as triples of distinct positive column numbers for X, Y and elevation in that order. Use :survey-source "file" for confirmed dialog imports. Explicit paths and format names must match the declarations.
 .PP
 ALV-CMD-298 checks BricsCAD V25 CIVILPOINT and -CIVILPOINT under --advanced. Specify :survey-xyz and :graphic-xyz for the same point and its symbol or label, as integer triples in a common unit and frame. Set :point-reading to "graphic-xyz", "graphic-xy", "graphic-z" or "survey". Compare only the components consumed.
+.PP
+ALV-CMD-299 checks BricsCAD V25 CIVILPOINTGROUP and -CIVILPOINTGROUP under --advanced. Specify :survey-group and the resolved point IDs matching inclusion and exclusion criteria in :included-points and :excluded-points. Compare the remaining IDs with the complete :point-source-set. Use empty lists for confirmed empty sets. An unknown exclusion list is inconclusive.
 .SH EXIT STATUS
 .TP
 .B 0
