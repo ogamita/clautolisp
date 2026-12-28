@@ -15056,14 +15056,14 @@
     (:id "ALV-CMD-504-NEG" :kind :negative :status :scenario :fixture "Commit changes or expect original source and verify" :expect :no-finding)
     (:id "ALV-CMD-504-UNKNOWN" :kind :unknown :status :scenario :fixture "Save/discard branch unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-505" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-505" :revision 2 :category :cmd :volume :cad
    :title "Recording or playback pause mistaken for unattended command protocol"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :effects)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Recording or playback pause mistaken for unattended command protocol" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: ACTRECORDERSTATE" "AutoLISP Spec 0.14.87 / System Variable Entry: ACTUI" "AutoLISP Spec 0.14.87 / Command Entry: ACTUSERINPUT" "AutoLISP Spec 0.14.87 / Command Entry: ACTUSERMESSAGE" "AutoLISP Spec 0.14.87 / Command Entry: -ACTUSERMESSAGE" "AutoLISP Spec 0.14.87 / Command Entry: ACTSTOP")
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: ACTRECORDERSTATE" "AutoLISP Spec 0.14.87 / System Variable Entry: ACTUI" "AutoLISP Spec 0.14.87 / Command Entry: ACTUSERINPUT" "AutoLISP Spec 0.14.87 / Command Entry: ACTUSERMESSAGE" "AutoLISP Spec 0.14.87 / Command Entry: -ACTUSERMESSAGE" "AutoLISP Spec 0.14.87 / Command Entry: ACTSTOP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-505-POS" :kind :positive :status :scenario :fixture "Verified macro playback pauses for user input/message dismissal in unattended workflow" :expect :finding)
     (:id "ALV-CMD-505-NEG" :kind :negative :status :scenario :fixture "Use approved deterministic playback without interactive pause or allow and verify completion" :expect :no-finding)

@@ -32,5 +32,20 @@
                     (if (equal answer "cancel")
                         (list :arrayeditstate 1 :array-source-use (getf facts :array-source-use))
                         (list :arrayeditstate 0))))))))
+    ((and (target-matches-p target :autocad)
+          (member name '("ACTUSERINPUT" "ACTUSERMESSAGE" "-ACTUSERMESSAGE" "ACTSTOP") :test #'equal)
+          (equal "batch" (getf facts :interaction)))
+     (cond ((and (not (equal name "ACTSTOP"))
+                 (equal "inserted" (getf facts :macro-step)))
+            (funcall issue "ALV-CMD-505" (first args)
+                     (if (equal name "ACTUSERINPUT")
+                         "Playback waits for user input. Supply a deterministic value for unattended execution"
+                         "Playback waits for message dismissal. Remove the dialog or allow interactive playback")
+                     :warning))
+           ((and (equal name "ACTSTOP") (equal "recording" (getf facts :recorder-phase))
+                 (equal "dialog" (getf facts :macro-save-ui)))
+            (funcall issue "ALV-CMD-505" (first args)
+                     "Stopping recording opens the macro save dialog. Verify suppression or allow interactive completion"
+                     :warning))))
     ;; End of session checks.
     ))

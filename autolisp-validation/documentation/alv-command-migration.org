@@ -2221,6 +2221,10 @@ ALV-CMD-503 checks AutoCAD and BricsCAD ARRAYCLOSE and the documented BricsCAD V
 
 ALV-CMD-504 checks AutoCAD and BricsCAD ARRAYCLOSE and BricsCAD V25 -ARRAYCLOSE under --advanced. With :arrayeditstate 1 or a confirmed ARRAYEDIT Source checkout, set :array-source-use "modified" for a consumer requiring the edits or "original" for a planned rollback. Resolve No from the command line or the verified :array-dialog-answer. Cancel leaves the edit session open.
 
+** Check action macro pauses and recorder dialogs in batch workflows
+
+ALV-CMD-505 checks AutoCAD action macros under --advanced. Specify :interaction "batch" for unattended playback and :macro-step "inserted" for a verified ACTUSERINPUT, ACTUSERMESSAGE or -ACTUSERMESSAGE insertion, or "cancelled" otherwise. For unattended ACTSTOP, specify :recorder-phase "recording" and :macro-save-ui "dialog" or "suppressed". The panel preference alone does not establish a pause.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
