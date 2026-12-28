@@ -1761,6 +1761,10 @@ ALV-CMD-388 checks BricsCAD V25 POINTCLOUDPROJECTSECTION under --advanced. Speci
 
 ALV-CMD-389 checks BricsCAD V25 POINTCLOUDPROJECTSECTION under --advanced. Specify :previous-section-results for the prior projection IDs targeted by Remove old and :protected-section-results for IDs still needed downstream. Set :section-remove-old to "yes" or "no" for the panel. Remove old operates independently of Overwrite.
 
+** Check raster section outputs against native wall geometry requirements
+
+ALV-CMD-390 checks BricsCAD V25 POINTCLOUDPROJECTSECTION under --advanced. List section IDs with raster output in :raster-sections and those needing native wall geometry in :wall-vector-scope. Use :verified-wall-sections for the complete set with validated vector output at use. An empty set confirms none. Selecting Detect Walls alone does not establish that geometry was validated.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

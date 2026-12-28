@@ -528,3 +528,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-387 Check point cloud section attachment against the required plane.
 - [x] ALV-CMD-388 Check projection overwrite against protected existing outputs.
 - [x] ALV-CMD-389 Check removal of previous section projections against retained references.
+- [x] ALV-CMD-390 Check raster section outputs against native wall geometry requirements.

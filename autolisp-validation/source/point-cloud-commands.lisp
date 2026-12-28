@@ -438,6 +438,14 @@
            (funcall issue "ALV-CMD-389" token
                     (format nil "Remove old discards referenced projections ~{~A~^, ~}. Keep them or migrate their consumers" lost)
                     :warning))))
+     (let ((verified (getf facts :verified-wall-sections :unknown)))
+       (unless (eq verified :unknown)
+         (let* ((needed (intersection (getf facts :raster-sections) (getf facts :wall-vector-scope) :test #'equal))
+                (missing (set-difference needed verified :test #'equal)))
+           (when missing
+             (funcall issue "ALV-CMD-390" (first args)
+                      (format nil "Raster sections ~{~A~^, ~} lack verified native walls. Detect or extract the lines and validate geometry" missing)
+                      :warning)))))
      (multiple-value-bind (actual token) (section-attachment-plane analysis name args facts)
        (let ((required (getf facts :required-projection-plane)))
          (when (and required actual (not (equal actual required)))
