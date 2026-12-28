@@ -54,9 +54,34 @@ SEEN keeps places on the profile."
 
 (defun %ruled-values (face at)
   "(values POINT WAY POINT WAY) of the two curves of a :RULED face at the place AT, an angle."
-  (let* ((scale (%profile-scale face)) (place (/ (if (%ring-profile-p face) (mod at +turn+) at) scale)))
+  (let* ((scale (%profile-scale face)) (place (/ (if (and (%ring-profile-p face) (not (<= 0 at +turn+))) (mod at +turn+) at) scale)))
     (multiple-value-bind (a a-way) (%scurve-values (sface-profile face) place)
       (multiple-value-bind (b b-way) (%scurve-values (sface-over face) place) (values a (%v* (/ scale) a-way) b (%v* (/ scale) b-way))))))
+
+(defun %lines-side-by-side (seen)
+  "For each (AT A B) of SEEN the start A, the way to B and the square of its length, in one array of floats."
+  (let ((all (make-array (* 7 (length seen)) :element-type 'double-float)))
+    (loop for (nil a b) across seen for at from 0 by 7
+          do (let ((way (%v- b a)))
+               (loop for x in (append a way (list (%dot-product way way))) for i from at do (setf (aref all i) (float x 1.0d0)))))
+    all))
+
+(defun %nearest-of-lines (all point)
+  "The number of the line of ALL, as %LINES-SIDE-BY-SIDE gives them, that comes nearest to POINT, and how far along it: up to a quarter
+beyond its ends."
+  (declare (type (simple-array double-float (*)) all))
+  (destructuring-bind (x y z) (mapcar (lambda (x) (float x 1.0d0)) point)
+    (declare (type double-float x y z))
+    (let ((best 0) (least most-positive-double-float) (up 0.0d0))
+      (declare (type fixnum best) (type double-float least up))
+      (loop for at of-type fixnum from 0 below (length all) by 7 for i of-type fixnum from 0
+            do (let* ((dx (- x (aref all at))) (dy (- y (aref all (+ at 1)))) (dz (- z (aref all (+ at 2))))
+                      (wx (aref all (+ at 3))) (wy (aref all (+ at 4))) (wz (aref all (+ at 5))) (square (aref all (+ at 6)))
+                      (v (if (< square 1d-24) 0.0d0 (max -0.25d0 (min 1.25d0 (/ (+ (* dx wx) (* dy wy) (* dz wz)) square)))))
+                      (ex (- dx (* v wx))) (ey (- dy (* v wy))) (ez (- dz (* v wz))) (far (+ (* ex ex) (* ey ey) (* ez ez))))
+                 (declare (type double-float dx dy dz wx wy wz square v ex ey ez far))
+                 (when (< far least) (setf least far best i up v))))
+      (values best up))))
 
 (defun %ruled-place (face point)
   "(values U V) of the place on a :RULED FACE, which may go on beyond its curves, that is nearest to POINT."
@@ -69,24 +94,34 @@ SEEN keeps places on the profile."
                                                  collect (let* ((from (svref (scurve-places curve) i)) (at (* scale (+ from (* part 1/4 (- (svref (scurve-places curve) (1+ i)) from))))))
                                                            (multiple-value-bind (a a-way b) (%ruled-values face at) (declare (ignore a-way)) (list at a b)))))
                               (list (multiple-value-bind (a a-way b) (%ruled-values face (if closed 0.0d0 high)) (declare (ignore a-way)) (list high a b))))
-                      'simple-vector)))
-      (let* ((seen (sface-seen face)) (last (1- (length seen))) (best 0) (least nil) (up 0.0d0))
-        (loop for (nil a b) across seen for i from 0
-              do (let* ((v (max -0.25d0 (min 1.25d0 (on-line a b)))) (far (%vlen (%v- point (%v+ a (%v* v (%v- b a))))))) (when (or (null least) (< far least)) (setf least far best i up v))))
-        (let* ((low (cond ((plusp best) (car (svref seen (1- best)))) (closed (- (car (svref seen (1- last))) +turn+)) (t 0.0d0)))
-               (top (cond ((< best last) (car (svref seen (1+ best)))) (closed (+ +turn+ (car (svref seen 1)))) (t high)))
-               (at (car (svref seen best))))
-          (loop repeat 40
-                do (multiple-value-bind (there along-u along-v) (%face-point face at up)
-                     (let* ((out (%v- point there)) (uu (%dot-product along-u along-u)) (vv (%dot-product along-v along-v)) (uv (%dot-product along-u along-v))
-                            (wu (%dot-product out along-u)) (wv (%dot-product out along-v)) (size (- (* uu vv) (* uv uv))))
-                       (when (< size (* 1d-18 (max 1d-300 (* uu vv)))) (return))
-                       (let* ((next (max low (min top (+ at (/ (- (* wu vv) (* wv uv)) size))))) (step (abs (- next at))))
-                         (setf at next)
-                         (multiple-value-bind (a a-way b) (%ruled-values face at)
-                           (declare (ignore a-way))
-                           (let ((new (on-line a b))) (when (and (< step 1d-14) (< (abs (- new up)) 1d-14)) (setf up new) (return)) (setf up new)))))))
-          (values (if closed (mod at +turn+) at) up))))))
+                      'simple-vector))
+        (setf (aref (sface-seen face) 0) (append (aref (sface-seen face) 0) (list (%lines-side-by-side (sface-seen face))))))
+      (let* ((seen (sface-seen face)) (last (1- (length seen))) (corner (and closed (not (%smooth-end-p curve)))) (round (and closed (not corner))))
+        (labels ((follow (best up)
+                   (let* ((low (cond ((plusp best) (car (svref seen (1- best)))) (round (- (car (svref seen (1- last))) +turn+)) (t 0.0d0)))
+                          (top (cond ((< best last) (car (svref seen (1+ best)))) (round (+ +turn+ (car (svref seen 1)))) (t high)))
+                          (at (car (svref seen best))))
+                     (loop repeat 40
+                           do (multiple-value-bind (there along-u along-v) (%face-point face at up)
+                                (let* ((out (%v- point there)) (uu (%dot-product along-u along-u)) (vv (%dot-product along-v along-v)) (uv (%dot-product along-u along-v))
+                                       (wu (%dot-product out along-u)) (wv (%dot-product out along-v)) (size (- (* uu vv) (* uv uv))))
+                                  (when (< size (* 1d-18 (max 1d-300 (* uu vv)))) (return))
+                                  (let* ((next (max low (min top (+ at (/ (- (* wu vv) (* wv uv)) size))))) (step (abs (- next at))))
+                                    (setf at next)
+                                    (multiple-value-bind (a a-way b) (%ruled-values face at)
+                                      (declare (ignore a-way))
+                                      (let ((new (on-line a b))) (when (and (< step 1d-14) (< (abs (- new up)) 1d-14)) (setf up new) (return)) (setf up new)))))))
+                     (values (if closed (mod at +turn+) at) up at)))
+                 (far (at up) (%vlen (%v- point (values (%face-point face at up))))))
+          (multiple-value-bind (best up) (%nearest-of-lines (fourth (aref seen 0)) point)
+            (multiple-value-bind (u v at) (follow best up)
+              ;; closed with a corner: the place may be on its other side
+              (let ((least (if corner (far at v) 0.0d0)))
+                (when (< 1d-10 least)
+                  (dolist (start (list 0 last))
+                    (multiple-value-bind (other-u other-v other-at) (follow start up)
+                      (let ((far (far other-at other-v))) (when (< far least) (setf least far u other-u v other-v)))))))
+              (values u v))))))))
 
 (defun %all-in-step (curves)
   "CURVES with nodes at the same places, those of the first one; the places on the others are made longer or shorter for that."

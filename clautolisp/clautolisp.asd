@@ -404,6 +404,7 @@
    (:file "cador/source/solid-meetings")
    (:file "cador/source/lofted-meetings")
    (:file "cador/source/solid-seams")
+   (:file "cador/source/farther-faces")
    (:file "cador/source/sheet-booleans")
    (:file "cador/source/solid-commands")
    (:file "cador/source/command-solid-booleans")

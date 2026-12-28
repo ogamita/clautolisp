@@ -57,7 +57,7 @@ of the same one as next to it. Of two, those of the lines between."
 (defstruct (lofted-table (:conc-name ltable-))
   "PLACES of the nodes of the curves; HEIGHTS of the rails; DATA: for each rail and each node on it the point, its way, how fast it goes across and the
 way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID with its COLUMNS and ROWS, and SPOTS, U V X Y Z of each place on it."
-  (places nil :type numbers) (heights nil :type numbers) (data nil :type numbers) (turn 0.0d0 :type double-float) ring (columns 0 :type fixnum) (rows 0 :type fixnum) grid speeds
+  (places nil :type numbers) (heights nil :type numbers) (data nil :type numbers) (turn 0.0d0 :type double-float) ring corner (columns 0 :type fixnum) (rows 0 :type fixnum) grid speeds
   (spots (make-array 0 :element-type 'double-float) :type numbers))
 
 (defun %numbers (list) (coerce (mapcar (lambda (number) (float number 1.0d0)) list) 'numbers))
@@ -72,7 +72,8 @@ way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID wit
                    (dolist (vectors (list (scurve-points curve) (scurve-ways curve) (scurve-points ways) (scurve-ways ways)))
                      (dolist (x (svref vectors i)) (setf (aref data at) (float x 1.0d0)) (incf at)))))
         (setf (sface-seen face)
-              (make-lofted-table :places (%numbers (coerce places 'list)) :heights (%numbers (map 'list #'first rails)) :data data :ring ring :turn (if ring +turn+ +half-turn+))))))
+              (make-lofted-table :places (%numbers (coerce places 'list)) :heights (%numbers (map 'list #'first rails)) :data data 
+                                 :ring ring :corner (and ring (not (%smooth-end-p (sface-profile face)))) :turn (if ring +turn+ +half-turn+))))))
 
 (defun %interval-of (numbers at)
   "The number of the one of the ordered NUMBERS that the piece with AT begins at."
@@ -141,14 +142,27 @@ way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID wit
 
 (defun %lofted-nearest (table x y z)
   "(values U V) of the place on the surface of TABLE that is nearest to X Y Z."
+  (declare (type lofted-table table) (type double-float x y z))
+  (multiple-value-bind (u v far) (%lofted-nearest-from table x y z nil)
+    (declare (type double-float far))
+    ;; closed with a corner: the place may be on its other side
+    (when (and (ltable-corner table) (< 1d-20 far))
+      (dolist (start (list 0.0d0 (ltable-turn table)))
+        (multiple-value-bind (w height farther) (%lofted-nearest-from table x y z start)
+          (declare (type double-float farther))
+          (when (< farther far) (setf u w v height far farther)))))
+    (values u v)))
+
+(defun %lofted-nearest-from (table x y z start)
+  "%LOFTED-NEAREST, and the square of how far it is, looked for from the angle START on, or from the nearest of the places that are known."
   (declare (type lofted-table table) (type double-float x y z) (optimize speed (safety 1)))
-  (let* ((spots (ltable-spots table)) (ring (ltable-ring table)) (turn (ltable-turn table)) (best 0) (least most-positive-double-float)
+  (let* ((spots (ltable-spots table)) (corner (ltable-corner table)) (ring (and (ltable-ring table) (not corner))) (turn (ltable-turn table)) (best 0) (least most-positive-double-float)
          (here (make-array 9 :element-type 'double-float)) (there (make-array 9 :element-type 'double-float)) (at 0.0d0) (up 0.0d0))
     (declare (type fixnum best) (type double-float least at up turn) (type numbers here there))
     (loop for i of-type fixnum from 0 below (length spots) by 5
           do (let* ((a (- x (aref spots (+ i 2)))) (b (- y (aref spots (+ i 3)))) (c (- z (aref spots (+ i 4)))) (far (+ (* a a) (* b b) (* c c))))
                (when (< far least) (setf least far best i))))
-    (setf at (aref spots best) up (aref spots (1+ best)))
+    (setf at (or (the (or null double-float) start) (aref spots best)) up (aref spots (1+ best)))
     (%lofted-numbers table at up here)
     (labels ((far (numbers) (declare (type numbers numbers))
                (let ((a (- x (aref numbers 0))) (b (- y (aref numbers 1))) (c (- z (aref numbers 2)))) (+ (* a a) (* b b) (* c c))))
@@ -176,7 +190,7 @@ way of that, 12 numbers; TURN, U at the end; RING whether it is closed; GRID wit
                               (return))
                             (setf share (/ share 2))))
                  (when (< moved 1d-14) (return)))))
-    (values (if ring (mod at turn) at) up)))
+    (let ((a (- x (aref here 0))) (b (- y (aref here 1))) (c (- z (aref here 2)))) (values (if ring (mod at turn) at) up (+ (* a a) (* b b) (* c c))))))
 
 (defun %lofted-place (face point)
   "(values U V) of the place on a :LOFTED FACE, which may go on beyond its ends, that is nearest to POINT."

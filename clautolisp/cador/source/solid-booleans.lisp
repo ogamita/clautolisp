@@ -182,16 +182,28 @@ function that gives the normal to the outside at a point."
 (defun %profile-roots (face function &optional of-places)
   "The places on the profile of FACE, angles, where FUNCTION of a point of it and the way there, or with OF-PLACES of the place, changes its
 sign."
-  (let* ((curve (sface-profile face)) (scale (%profile-scale face)) (roots '()) (last nil) (value nil))
-    (flet ((at (place) (let ((place (if (%ring-profile-p face) place (min place +half-turn+)))) (if of-places (funcall function place) (multiple-value-call function (%profile-values face place))))))
+  (let* ((curve (sface-profile face)) (scale (%profile-scale face)) (roots '()) (last nil) (value nil) (before nil) (value-before nil))
+    (labels ((at (place) (let ((place (if (%ring-profile-p face) place (min place +half-turn+)))) (if of-places (funcall function place) (multiple-value-call function (%profile-values face place)))))
+             (root (from to value)
+               (loop repeat 60 for middle = (/ (+ from to) 2) do (if (eq (minusp value) (minusp (at middle))) (setf from middle) (setf to middle)))
+               (push (/ (+ from to) 2) roots))
+             (turning-back (from to value most)
+               ;; between FROM and TO, where it is nearest to 0, it may change its sign twice
+               (loop with rest = (/ (- (sqrt 5d0) 1) 2) with sign = (if (minusp value) -1 1)
+                     with a = (- to (* rest (- to from))) with b = (+ from (* rest (- to from))) with fa = (* sign (at a)) with fb = (* sign (at b)) with low = from with high = to
+                     repeat 40
+                     do (let ((found (cond ((< fa (* -1d-9 most)) a) ((< fb (* -1d-9 most)) b))))
+                          (when found (root from found value) (root found to (- value)) (return)))
+                        (if (< fa fb)
+                            (setf high b b a fb fa a (- high (* rest (- high low))) fa (* sign (at a)))
+                            (setf low a a b fa fb b (+ low (* rest (- high low))) fb (* sign (at b)))))))
       (loop for i below (%scurve-count curve) for low = (svref (scurve-places curve) i) for high = (svref (scurve-places curve) (1+ i))
             do (loop for part from (if (zerop i) 0 1) to 8
                      do (let* ((place (* scale (+ low (* part 1/8 (- high low))))) (new (at place)))
-                          (when (and value (not (eq (minusp value) (minusp new))))
-                            (let ((from last) (to place))
-                              (loop repeat 60 for middle = (/ (+ from to) 2) do (if (eq (minusp value) (minusp (at middle))) (setf from middle) (setf to middle)))
-                              (push (/ (+ from to) 2) roots)))
-                          (setf last place value new))))
+                          (cond ((and value (not (eq (minusp value) (minusp new)))) (root last place value))
+                                ((and value-before (eq (minusp value) (minusp value-before)) (< (abs value) (abs value-before)) (<= (abs value) (abs new)))
+                                 (turning-back before place value (max (abs value-before) (abs new)))))
+                          (setf before last value-before value last place value new))))
       roots)))
 
 (defun %line-hits (face from way)
@@ -409,7 +421,7 @@ sign."
       ;; one of its curves is in the plane: an edge that is known
       (unless (or (never-p 0) (never-p 1))
         (let* ((roots (sort (append (roots 0) (roots 1)) #'< :key #'first))
-               (stops (cond ((not ring) (append (list (list 0.0d0 nil)) roots (list (list high nil))))
+               (stops (cond ((or (not ring) (and roots (not (%smooth-end-p (sface-profile face))))) (append (list (list 0.0d0 nil)) roots (list (list high nil))))
                             (roots (append roots (list (list (+ high (first (first roots))) (second (first roots)))))))))
           (cond (stops (loop for ((from one) (to other)) on stops while to
                              do (cond ((< 1d-7 (- to from)) (when (crossed-p (/ (+ from to) 2)) (curve from to nil)))
