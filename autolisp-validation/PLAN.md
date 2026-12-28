@@ -605,3 +605,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-464 Check fillet chain expansion against protected tangent edges.
 - [x] ALV-CMD-465 Check for one common face across all chamfer edge picks.
 - [x] ALV-CMD-466 Check apparent intersection snaps against spatial coincidence.
+- [x] ALV-CMD-467 Check fitted curve residuals against required point tolerance.

@@ -1047,6 +1047,8 @@ ALV-CMD-464 checks AutoCAD FILLETEDGE under --advanced. Provide :tangent-chains 
 ALV-CMD-465 checks AutoCAD CHAMFEREDGE under --advanced. Provide :edge-faces rows (edge-binding face-ID ...) with all incident faces and unique IDs across solids. ALV intersects the face sets for explicit edge picks until Enter or a different prompt. Pairwise adjacency is insufficient. Missing rows cannot establish a conflict by themselves.
 .PP
 ALV-CMD-466 checks BricsCAD V25 2DINTERSECTION under --advanced, standalone or at a LINE or PLINE point prompt. Provide :apparent-points ((x y z) (x y z)) for the snap actually acquired, in common integer view coordinates, and :snap-proof "spatial" or "projected". A shared projection with different depths cannot establish 3D coincidence. Omit the points if the toggle disables snapping or acquisition is unknown.
+.PP
+ALV-CMD-467 checks BricsCAD V25 FITARC, FITLINE and FITPOLYLINE under --advanced. Provide :fit-residuals rows (binding distance ...) for measured point-to-fit distances on the actual fit. Set :fit-tolerance in the same scaled nonnegative integer units, zero for exact interpolation. ALV checks the largest residual for each selected binding or all supplied inputs for Entire drawing.
 .SH EXIT STATUS
 .TP
 .B 0

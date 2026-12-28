@@ -320,6 +320,21 @@
          (let ((token (find-if-not (lambda (arg) (command-point-input-p analysis arg)) (rest args))))
            (when (equal "2DINTERSECTION" (protocol-command analysis token)) token)))))
 
+(defun check-fit-residuals (analysis name args facts issue)
+  (let* ((limit (getf facts :fit-tolerance))
+         (all (reference-choice analysis name (second args)
+                                '(("USE ENTIRE DRAWING" "_E" "_ENTIRE" "_USEENTIREDRAWING"))))
+         (picks (unless all (mesh-selection (rest args)))))
+    (when limit
+      (loop for (binding . distances) in (getf facts :fit-residuals)
+            for pick = (if all (second args) (find binding picks :key #'name-of :test #'string-equal))
+            when (and pick (> (reduce #'max distances) limit))
+              do (funcall issue "ALV-CMD-467" pick
+                          (format nil "Fit residual ~D for ~A exceeds tolerance ~D. Verify interpolation or choose a different construction"
+                                  (reduce #'max distances) binding limit)
+                          :warning)
+                 (return)))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -351,6 +366,9 @@
         (funcall issue "ALV-CMD-466" token
                  "The apparent intersection has two distinct depths. Verify a spatial intersection before using the snap"
                  :warning))))
+  (when (and (eq target :bricscad-v25)
+             (member name '("FITARC" "FITLINE" "FITPOLYLINE") :test #'equal))
+    (check-fit-residuals analysis name args facts issue))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond

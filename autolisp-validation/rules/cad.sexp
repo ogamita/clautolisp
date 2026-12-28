@@ -14015,14 +14015,14 @@
     (:id "ALV-CMD-466-NEG" :kind :negative :status :scenario :fixture "Compute and validate actual spatial intersection" :expect :no-finding)
     (:id "ALV-CMD-466-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-467" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-467" :revision 2 :category :cmd :volume :cad
    :title "Least-squares-style fitting assumed to pass through every source point"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Least-squares-style fitting assumed to pass through every source point" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: FITARC" "AutoLISP Spec 0.14.87 / Command Entry: FITLINE" "AutoLISP Spec 0.14.87 / Command Entry: FITPOLYLINE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: FITARC" "AutoLISP Spec 0.14.87 / Command Entry: FITLINE" "AutoLISP Spec 0.14.87 / Command Entry: FITPOLYLINE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-467-POS" :kind :positive :status :scenario :fixture "Verified fitted approximation has residual outside required exact-point tolerance" :expect :finding)
     (:id "ALV-CMD-467-NEG" :kind :negative :status :scenario :fixture "Validate actual residual or use interpolating construction" :expect :no-finding)
