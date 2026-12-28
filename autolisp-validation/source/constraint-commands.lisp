@@ -103,6 +103,21 @@
         (and (zerop (+ (* (- c a) (- u x)) (* (- d b) (- v y))))
              (or (outside-segment-p left x y) (outside-segment-p right a b)))))))
 
+(defun contact-on-extension-p (segment point)
+  (when (and segment point)
+    (destructuring-bind (a b c d) segment
+      (destructuring-bind (x y) point
+        (and (= (* (- c a) (- y b)) (* (- d b) (- x a)))
+             (outside-segment-p segment x y))))))
+
+(defun contact-picks (analysis name inputs)
+  (cond ((and (equal name "GCCOINCIDENT")
+              (reference-choice analysis name (first inputs)
+                                '(("OBJECT" "_O" "_OBJECT") ("ENTITY" "_E" "_ENTITY")))
+              (edge-pair-p (rest inputs)))
+         (list (second inputs)))
+        ((edge-pair-p inputs) inputs)))
+
 (defun check-constraint-command (analysis target name args facts state issue)
   (when (getf facts :protected-positions)
     (check-constraint-order analysis target name (rest args) facts issue))
@@ -165,5 +180,13 @@
      (funcall issue "ALV-CMD-178" (first args)
               "The perpendicular segments do not meet. Verify finite intersection or constrain coincidence"
               :warning))
+    ((and (member name '("GCTANGENT" "GCCOINCIDENT") :test #'equal)
+          (equal "success" (getf facts :constraint-result))
+          (equal "physical" (getf facts :contact-use)))
+     (dolist (item (contact-picks analysis name (rest args)))
+       (when (contact-on-extension-p (result-segment item facts) (getf facts :contact-point))
+         (funcall issue "ALV-CMD-179" item
+                  "The contact lies on the extension of this segment. Verify contact on the finite geometry"
+                  :warning))))
     ;; End of constraint checks.
     ))

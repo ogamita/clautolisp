@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check physical contact on finite constrained segments. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check finite intersection after perpendicular constraints. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check geometric constraint order against protected positions. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

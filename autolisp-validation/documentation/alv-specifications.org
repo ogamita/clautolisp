@@ -968,6 +968,10 @@ ALV-CMD-177 checks native parallel, perpendicular, concentric, symmetric and tan
 
 ALV-CMD-178 checks native GCPERPENDICULAR under --advanced with :intersection-need "shared" and :constraint-result "success". Supply post-constraint :result-segments (("a" 0 0 5 0) ("b" 7 0 7 3)) as integer endpoints in a common plane. ALV checks orthogonality and both finite extents. Endpoint contact counts as intersection.
 
+** Check physical contact on finite constrained segments
+
+ALV-CMD-179 checks native GCTANGENT and GCCOINCIDENT under --advanced with :constraint-result "success" and :contact-use "physical". Supply :contact-point (7 0) as the verified point of tangency or coincidence and :result-segments (("edge" 0 0 5 0)) as final integer endpoints in the same plane. Only collinear points strictly beyond an endpoint establish extension contact.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
