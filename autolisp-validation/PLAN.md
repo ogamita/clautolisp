@@ -166,3 +166,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-025 Check SAVE drawing identity.
 - [x] ALV-CMD-026 Check BLOCKEDITLOCK before BEDIT.
 - [x] ALV-CMD-027 Check repeated COPY placement.
+- [x] ALV-CMD-028 Check BIMCLASSIFY selection scope.

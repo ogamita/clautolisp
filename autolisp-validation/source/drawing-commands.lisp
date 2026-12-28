@@ -96,6 +96,11 @@
            (funcall issue "ALV-CMD-027" (second points)
                     "COPY remains active after the first placement. End Multiple mode with Enter"
                     :warning))))
+      ((and (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
+            (equal name "BIMCLASSIFY") (equal "subset" (getf facts :selection-scope))
+            (equal "" (string-literal (second args))))
+       (funcall issue "ALV-CMD-028" (second args)
+                "Empty BIMCLASSIFY selection includes the entire drawing" :warning))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

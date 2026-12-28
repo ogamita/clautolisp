@@ -4902,14 +4902,14 @@
     (:id "ALV-CMD-027-NEG" :kind :negative :status :scenario :fixture "Verified Single mode or terminate repeated COPY with correct final token" :expect :no-finding)
     (:id "ALV-CMD-027-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-028" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-028" :revision 2 :category :cmd :volume :cad
    :title "BIMCLASSIFY empty selection expands scope beyond authorized entities"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :host-state :project-contracts :abstract-values)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "BIMCLASSIFY empty selection expands scope beyond authorized entities" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMCLASSIFY")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMCLASSIFY" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-028-POS" :kind :positive :status :scenario :fixture "Verified native BIMCLASSIFY prompt accepts Enter for entire drawing; command emits empty selection under subset-only contract" :expect :finding)
     (:id "ALV-CMD-028-NEG" :kind :negative :status :scenario :fixture "Explicit nonempty permitted entity set or approved entire-drawing intent" :expect :no-finding)
