@@ -13755,14 +13755,14 @@
     (:id "ALV-CMD-451-NEG" :kind :negative :status :scenario :fixture "Choose supported open entities and verify resulting surface" :expect :no-finding)
     (:id "ALV-CMD-451-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-452" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-452" :revision 2 :category :cmd :volume :cad
    :title "Tabulated surface direction supplied curved or closed path"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Tabulated surface direction supplied curved or closed path" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: TABSURF")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: TABSURF" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-452-POS" :kind :positive :status :scenario :fixture "Verified direction vector entity not supported straight direction source" :expect :finding)
     (:id "ALV-CMD-452-NEG" :kind :negative :status :scenario :fixture "Choose supported straight open direction entity and verify vector" :expect :no-finding)

@@ -85,5 +85,11 @@
          (funcall issue "ALV-CMD-451" pick
                   "RULESURF requires open 2D boundary entities on BricsCAD V25. Select a supported open curve"
                   :warning))))
+    ((and (equal name "TABSURF") (edge-input-p (second args))
+          (some (lambda (key) (selected-entity-p (third args) facts key))
+                '(:closed-entities :arc-entities :spline-entities :curved-entities)))
+     (funcall issue "ALV-CMD-452" (third args)
+              "The second TABSURF pick defines the direction. Select a line or an open polyline with distinct endpoints"
+              :warning))
     ;; End of surface checks.
     ))

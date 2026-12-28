@@ -2009,6 +2009,10 @@ ALV-CMD-450 checks AutoCAD and BricsCAD REVSURF under --advanced. Specify :revol
 
 ALV-CMD-451 checks BricsCAD V25 RULESURF under --advanced. List closed boundaries in :closed-entities and 3D entities in :spatial-entities. ALV checks each boundary and can also establish nonplanarity from :profile-vertices. The AutoCAD GETCNAME observation confirms command presence only.
 
+** Check tabulated surface direction entities independently of profiles
+
+ALV-CMD-452 checks AutoCAD and BricsCAD TABSURF under --advanced. Identify closed entities with :closed-entities, arcs with :arc-entities, splines with :spline-entities and other curved non-polyline entities with :curved-entities. Only the second selection defines the vector. Open polylines remain eligible by their endpoints.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
