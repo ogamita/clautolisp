@@ -370,6 +370,10 @@
              (member name '("FITARC" "FITLINE" "FITPOLYLINE") :test #'equal))
     (check-fit-residuals analysis name args facts issue))
   (when (equal name "FLATTEN")
+    (when (eql 1 (getf facts :perspective))
+      (funcall issue "ALV-CMD-470" (first args)
+               "FLATTEN requires PERSPECTIVE 0. Switch to parallel projection before flattening"
+               :warning))
     (let ((direction (getf facts :view-direction)))
       (when (and (equal "world-xy" (getf facts :flatten-plane)) direction
                  (or (not (zerop (first direction))) (not (zerop (second direction)))))
