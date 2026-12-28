@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Separate signature warning visibility from verification results. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check signing assumptions for edits after reopening a drawing. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Trace native command requirements across overrides and restoration. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

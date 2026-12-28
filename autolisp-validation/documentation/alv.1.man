@@ -681,6 +681,8 @@ ALV-CMD-281 checks native UNDEFINE under --advanced. Specify :prohibited-command
 ALV-CMD-282 checks native commands under --advanced. Specify :required-native for commands requiring the built-in implementation, :replacement-commands for verified replacements available upon UNDEFINE and :overridden-commands for active overrides at entry. Use international identifiers. REDEFINE restores normal dispatch. A period forces native dispatch while an underscore only selects the international name.
 .PP
 ALV-CMD-283 checks BricsCAD DIGITALSIGN and V25 -DIGITALSIGN under --advanced. Specify :signature-result "attached" for a completed signing on :active-drawing. List the same drawing identities closed, reopened and then edited in :reopened-edits. Set :signature-use "automatic" when relying on the earlier signing session or "verified" for a checked final artifact. Renaming alone does not end the session.
+.PP
+ALV-CMD-284 checks native SIGVALIDATE and BricsCAD V25 -SIGVALIDATE under --advanced. Specify :sigwarn 0 or 1 or use a literal SETVAR. Record :signature-warning "absent" or "shown" and :signature-evidence "warning" when treating warning visibility alone as proof of validity, or "status" when checking the validation result. This rule never certifies a file.
 .SH EXIT STATUS
 .TP
 .B 0

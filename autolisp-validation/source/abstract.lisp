@@ -145,6 +145,7 @@
                                 ("SHAREVIEWTYPE" . :shareviewtype)
                                 ("SHAREVIEWPROPERTIES" . :shareviewproperties)
                                 ("LIGHTINGUNITS" . :lightingunits)
+                                ("SIGWARN" . :sigwarn)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))

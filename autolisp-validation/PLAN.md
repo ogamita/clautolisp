@@ -422,3 +422,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-281 Check policies relying on UNDEFINE to prohibit native commands.
 - [x] ALV-CMD-282 Trace native command requirements across overrides and restoration.
 - [x] ALV-CMD-283 Check signing assumptions for edits after reopening a drawing.
+- [x] ALV-CMD-284 Separate signature warning visibility from verification results.

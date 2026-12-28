@@ -465,5 +465,13 @@
      (funcall issue "ALV-CMD-283" (first args)
               "Closing the drawing ends automatic signing. Verify the final edited file and sign again if authorized"
               :warning))
+    ((and (or (equal name "SIGVALIDATE")
+              (and (eq target :bricscad-v25) (equal name "-SIGVALIDATE")))
+          (member (getf facts :sigwarn) '(0 1))
+          (equal "absent" (getf facts :signature-warning))
+          (equal "warning" (getf facts :signature-evidence)))
+     (funcall issue "ALV-CMD-284" (first args)
+              "SIGWARN controls warning display. Check signature status for the drawing and required references"
+              :warning))
     ;; End of file command checks.
     ))
