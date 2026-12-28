@@ -456,6 +456,8 @@
                     :trace-effect ("geometry" "overlay")
                     :modifier-prompt ("idle" "other" "point")
                     :unit-change ("display" "cancelled")
+                    :panel-action ("visibility" "operation")
+                    :panel-use ("model" "completion" "visibility")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

@@ -40,6 +40,7 @@
                (:file "source/mechanical-commands")
                (:file "source/sheet-metal-commands")
                (:file "source/plot-commands")
+               (:file "source/command-effects")
                (:file "source/session-commands")
                (:file "source/view-commands")
                (:file "source/block-commands")

@@ -2376,6 +2376,10 @@ ALV-CMD-529 checks AutoCAD and BricsCAD UNITS and -UNITS under --advanced. Speci
 
 ALV-CMD-530 checks BricsCAD V25 QQUIT under --advanced. Compare :open-drawings with the complete :closable-drawings list on :close-result "success". In :interaction "batch", compare open :modified-drawings with :handled-save-prompts, the complete list of drawings with verified save or discard handling. Use an empty list for no handlers. Omitted lists remain unknown.
 
+** Check panel visibility commands against required model operations
+
+ALV-CMD-531 checks the documented palette, ribbon and panel commands under --advanced. Specify :panel-action "visibility" for a verified panel-only invocation on the installed product, or "operation" for a separate action. Set :panel-use to "model", "completion" or "visibility". Do not infer completion of a model operation from a panel opening or closing.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

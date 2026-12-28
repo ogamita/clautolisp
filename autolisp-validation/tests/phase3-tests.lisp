@@ -6383,4 +6383,37 @@
       (assert (not (hit source (cddr facts))))
       (assert (not (hit source (butlast facts 2))))
       (assert (not (hit source facts "autocad-2022")))))
+  (let ((source "(command \"_ADCENTER\")") (facts '(:panel-action "visibility" :panel-use "model")))
+    (flet ((hit (input policy &optional (target "autocad-2022"))
+             (drawing-hit "ALV-CMD-531" input policy target)))
+      (assert (hit source facts))
+      (assert (not (hit source nil)))
+      (assert (parse-policy "(alv-policy :schema 1 :command-facts (:panel-action \"visibility\" :panel-use \"model\"))"))
+      (assert (hit "(command \"_.RIBBONCLOSE\")" (list* :panel-use "completion" facts) "bricscad-v27"))
+      (assert (not (hit source (list* :panel-use "visibility" facts))))
+      (assert (not (hit source (list* :panel-action "operation" facts))))
+      (assert (not (hit source (cddr facts))))
+      (assert (not (hit "(command \"_.LINE\" a b \"\")" facts)))))
+  (dolist (name '("ADCCLOSE" "ADCENTER" "BAUTHORPALETTE" "BAUTHORPALETTECLOSE" "COMMANDMACROS"
+                   "COMMANDMACROSCLOSE" "MARKUPCLOSE" "COUNTLIST" "COUNTLISTCLOSE" "LAYERCLOSE"
+                   "LAYERPALETTE" "ASSISTANTCLOSE" "ASSISTANTOPEN" "MATEDITORCLOSE" "MATEDITOROPEN"
+                   "RPREFCLOSE" "PERFANALYZERCLOSE" "TRACEPALETTECLOSE" "TRACEPALETTEOPEN"))
+    (let ((source (format nil "(command \"_~A\")" name))
+          (facts '(:panel-action "visibility" :panel-use "model")))
+      (assert (drawing-hit "ALV-CMD-531" source facts "autocad-2022"))
+      (assert (not (drawing-hit "ALV-CMD-531" source facts "bricscad-v25")))))
+  (dolist (name '("LIBRARYPANELCLOSE" "LIBRARYPANELOPEN" "LAYERSPANELCLOSE" "LAYERSPANELOPEN"
+                   "REPORTPANELCLOSE" "REPORTPANELOPEN" "CONTENTBROWSERCLOSE" "CONTENTBROWSEROPEN"
+                   "VISIBILITYSTATESPANELCLOSE" "VISIBILITYSTATESPANELOPEN"))
+    (let ((source (format nil "(command \"_~A\")" name))
+          (facts '(:panel-action "visibility" :panel-use "model")))
+      (assert (drawing-hit "ALV-CMD-531" source facts "bricscad-v25"))
+      (assert (not (drawing-hit "ALV-CMD-531" source facts "bricscad-v26")))
+      (assert (not (drawing-hit "ALV-CMD-531" source facts "autocad-2022")))))
+  (dolist (name '("RIBBON" "RIBBONCLOSE" "PROPERTIESCLOSE" "QCCLOSE" "MATBROWSERCLOSE"
+                   "MATBROWSEROPEN"))
+    (let ((source (format nil "(command \"_~A\")" name))
+          (facts '(:panel-action "visibility" :panel-use "model")))
+      (assert (drawing-hit "ALV-CMD-531" source facts "autocad-2022"))
+      (assert (drawing-hit "ALV-CMD-531" source facts "bricscad-v25"))))
   :done)

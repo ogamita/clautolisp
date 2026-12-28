@@ -669,3 +669,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-528 Check FROM and MTP against the active point prompt.
 - [x] ALV-CMD-529 Check unit display changes against required coordinate scaling.
 - [x] ALV-CMD-530 Check QQUIT document scope and unsaved drawing prompts.
+- [x] ALV-CMD-531 Check panel visibility commands against required model operations.
