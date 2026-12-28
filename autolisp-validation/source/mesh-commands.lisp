@@ -96,5 +96,13 @@
                     (format nil "Adjacent faces ~A and ~A will extrude separately. Enable joining and verify the resulting topology"
                             (first (first pair)) (first (second pair)))
                     :warning)))))
+    ((equal name "MESHMERGE")
+     (let* ((picks (named-selection (rest args)))
+            (rows (selected-mesh-faces picks facts)))
+       (when (and (rest rows) (every #'identity rows))
+         (unless (mesh-connected-p rows #'adjacent-mesh-faces-p)
+           (funcall issue "ALV-CMD-436" (first args)
+                    "The selected mesh faces form disconnected groups. Merge one edge-connected group at a time"
+                    :warning)))))
     ;; End of mesh checks.
     ))
