@@ -6,6 +6,11 @@
       (and (eq target :bricscad-v25)
            (member name '("CPAGESETUP" "PRINT" "PSETUPIN" "SVGOPTIONS") :test #'equal))))
 
+(defun plot-import-argument-p (arg)
+  (let ((text (string-literal arg)))
+    (if text (not (member text '("" "~" "?") :test #'equal))
+        (and (name-of arg) (edge-input-p arg)))))
+
 (defun check-plot-command (target name args facts issue)
   (cond
     ((and (equal name "CONVERTCTB")
@@ -29,6 +34,12 @@
           (or (rest args) (equal "required" (getf facts :plot-completion))))
      (funcall issue "ALV-CMD-496" (or (second args) (first args))
               (format nil "~A opens a dialog here. Use a verified batch interface or allow interaction and check the result" name)
+              :warning))
+    ((and (equal name "-PSETUPIN") (target-matches-p target :bricscad)
+          (eql 0 (getf facts :filedia)) (equal "dialog" (getf facts :plot-interface))
+          (plot-import-argument-p (second args)) (plot-import-argument-p (third args)))
+     (funcall issue "ALV-CMD-497" (second args)
+              "This BricsCAD import opens a dialog despite FILEDIA 0. Verify the import path and check the named page setup"
               :warning))
     ;; End of plot checks.
     ))

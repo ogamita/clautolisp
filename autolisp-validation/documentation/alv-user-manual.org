@@ -2269,6 +2269,10 @@ ALV-CMD-495 checks AutoCAD and BricsCAD CONVERTPSTYLES under --advanced. With :p
 
 ALV-CMD-496 checks PAGESETUP and PLOTSTAMP on AutoCAD and BricsCAD, PSOUT on AutoCAD, and CPAGESETUP, PRINT, PSETUPIN and SVGOPTIONS on BricsCAD V25 under --advanced. Specify :plot-interface "dialog" or "prompts" for the verified host branch after any dialog overrides. In :interaction "batch", check supplied tokens and :plot-completion "required" versus "optional" for calls without tokens.
 
+** Check AutoCAD page setup import tokens on BricsCAD dialog paths
+
+ALV-CMD-497 checks BricsCAD -PSETUPIN under --advanced. With :filedia 0 or a literal FILEDIA assignment and :plot-interface "dialog" confirmed on this target, flag a file and setup pair from the AutoCAD prompt sequence. A verified "prompts" branch, a dialog request, and the setup listing query are excluded.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

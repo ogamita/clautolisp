@@ -14691,14 +14691,14 @@
     (:id "ALV-CMD-496-NEG" :kind :negative :status :scenario :fixture "Use a verified command-line variant or explicitly permit and verify interactive completion" :expect :no-finding)
     (:id "ALV-CMD-496-UNKNOWN" :kind :unknown :status :scenario :fixture "Dialog behavior under selected version, host mode or latch unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-497" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-497" :revision 2 :category :cmd :volume :cad
    :title "Page setup import assumes AutoCAD prompt trace on BricsCAD"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Page setup import assumes AutoCAD prompt trace on BricsCAD" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -PSETUPIN")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -PSETUPIN" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-497-POS" :kind :positive :status :scenario :fixture "Verified AutoCAD FILEDIA=0 sequence is sent to BricsCAD target whose actual operation is dialog-based" :expect :finding)
     (:id "ALV-CMD-497-NEG" :kind :negative :status :scenario :fixture "Use target-specific verified import path and validate imported named setup" :expect :no-finding)

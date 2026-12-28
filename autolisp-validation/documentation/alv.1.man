@@ -1107,6 +1107,8 @@ ALV-CMD-494 checks AutoCAD and BricsCAD CONVERTCTB under --advanced. Specify :ps
 ALV-CMD-495 checks AutoCAD and BricsCAD CONVERTPSTYLES under --advanced. With :plot-mode-result "converted" rather than "cancelled", compare the toggled :pstylemode (0 named, 1 color-dependent) with :required-plot-mode "named" or "color". Unknown starting mode or completion is inconclusive.
 .PP
 ALV-CMD-496 checks PAGESETUP and PLOTSTAMP on AutoCAD and BricsCAD, PSOUT on AutoCAD, and CPAGESETUP, PRINT, PSETUPIN and SVGOPTIONS on BricsCAD V25 under --advanced. Specify :plot-interface "dialog" or "prompts" for the verified host branch after any dialog overrides. In :interaction "batch", check supplied tokens and :plot-completion "required" versus "optional" for calls without tokens.
+.PP
+ALV-CMD-497 checks BricsCAD -PSETUPIN under --advanced. With :filedia 0 or a literal FILEDIA assignment and :plot-interface "dialog" confirmed on this target, flag a file and setup pair from the AutoCAD prompt sequence. A verified "prompts" branch, a dialog request, and the setup listing query are excluded.
 .SH EXIT STATUS
 .TP
 .B 0
