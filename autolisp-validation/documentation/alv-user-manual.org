@@ -1006,6 +1006,10 @@ ALV-CMD-180 checks native GCSMOOTH under --advanced. Identify the first spline i
 
 ALV-CMD-181 checks BricsCAD V25 DMCONCENTRIC3D under --advanced. List picks proven to lack a circular domain in :noncircular-subentities ("face"). Either operand of the direct pair or World/Block pair can be invalid. Unknown shapes stay silent.
 
+** Check adjacent face rotation after fixing a 3D edge
+
+ALV-CMD-182 checks BricsCAD V25 DMFIX3D under --advanced. Identify selected edges with :edge-subentities ("rim") and those whose adjacent faces must stay oriented by this constraint alone with :rotation-lock-required ("rim"). Covers individual, Block and terminated Multiple selections.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

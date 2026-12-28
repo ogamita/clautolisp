@@ -7931,14 +7931,14 @@
     (:id "ALV-CMD-181-NEG" :kind :negative :status :scenario :fixture "Select supported circular surface or circular edge" :expect :no-finding)
     (:id "ALV-CMD-181-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-182" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-182" :revision 2 :category :cmd :volume :cad
    :title "Fixed 3D edge assumed to prevent adjacent face rotation"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :geometry-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Fixed 3D edge assumed to prevent adjacent face rotation" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: DMFIX3D")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DMFIX3D" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-182-POS" :kind :positive :status :scenario :fixture "Verified fixed-edge branch only prevents edge movement, downstream assumes adjacent faces cannot rotate" :expect :finding)
     (:id "ALV-CMD-182-NEG" :kind :negative :status :scenario :fixture "Fix required face or whole solid and verify remaining degrees of freedom" :expect :no-finding)

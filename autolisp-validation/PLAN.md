@@ -320,3 +320,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-179 Check physical contact on finite constrained segments.
 - [x] ALV-CMD-180 Check protected curves stretched by smooth constraints.
 - [x] ALV-CMD-181 Check circular domains of 3D concentric picks.
+- [x] ALV-CMD-182 Check adjacent face rotation after fixing a 3D edge.

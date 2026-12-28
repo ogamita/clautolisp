@@ -209,5 +209,19 @@
              (funcall issue "ALV-CMD-181" item
                       "DMCONCENTRIC3D requires a circular edge or surface for each pick"
                       :warning))))))
+    ((and (eq target :bricscad-v25) (equal name "DMFIX3D"))
+     (let* ((data (rest args))
+            (mode (reference-choice analysis name (first data)
+                                    '(("MULTIPLE" "_M" "_MULTIPLE") ("BLOCK" "_BL" "_BLOCK"))))
+            (inputs (if mode (rest data) data))
+            (picks (if (equal mode "MULTIPLE")
+                       (named-selection inputs)
+                       (when (and (= 1 (length inputs)) (edge-input-p (first inputs))) inputs))))
+       (dolist (item picks)
+         (when (and (selected-entity-p item facts :edge-subentities)
+                    (selected-entity-p item facts :rotation-lock-required))
+           (funcall issue "ALV-CMD-182" item
+                    "Fixing an edge permits adjacent faces to rotate. Fix the required face or solid"
+                    :warning)))))
     ;; End of constraint checks.
     ))
