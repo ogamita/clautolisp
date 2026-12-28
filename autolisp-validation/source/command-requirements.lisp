@@ -404,6 +404,7 @@
                     :flatten-plane ("world-xy" "view")
                     :elev-intent ("defaults" "edit")
                     :marker-orientation ("tangent" "ucs")
+                    :mass-report-use ("mpr" "display")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

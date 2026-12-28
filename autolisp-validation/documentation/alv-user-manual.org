@@ -2189,6 +2189,10 @@ ALV-CMD-475 checks AutoCAD and BricsCAD DIVIDE and MEASURE under --advanced. Spe
 
 ALV-CMD-476 checks AutoCAD and BricsCAD MASSPROP under --advanced. List bindings required in this report in :mass-total-inputs. A completed selection containing a required :whole-meshes, :line-entities, :arc-entities, :spline-entities or :surface-entities binding is flagged. Omit geometry accounted for separately. Unknown types and conflicting solid or region evidence are inconclusive.
 
+** Check MASSPROP file refusal against MPR consumers
+
+ALV-CMD-477 checks AutoCAD and BricsCAD MASSPROP under --advanced. Set :mass-report-use to "mpr" when a downstream consumer reads the report from this invocation, or "display" for console only. Requires a selected :region-entities or :solid-entities binding and an explicit No after Enter. Unknown answers and defaults remain inconclusive.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

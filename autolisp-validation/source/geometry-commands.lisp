@@ -420,14 +420,21 @@
   (when (and (eq target :bricscad-v25) (equal name "SIMPLIFY"))
     (check-required-vertices analysis args facts issue))
   (when (equal name "MASSPROP")
-    (dolist (pick (mesh-selection (rest args)))
-      (when (and (selected-entity-p pick facts :mass-total-inputs)
-                 (not (mass-object-p pick facts))
-                 (some (lambda (key) (selected-entity-p pick facts key))
-                       '(:whole-meshes :line-entities :arc-entities :spline-entities :surface-entities)))
-        (funcall issue "ALV-CMD-476" pick
-                 "MASSPROP ignores this required object. Select a region or 3D solid or measure it separately"
-                 :warning))))
+    (multiple-value-bind (picks answers) (mesh-selection (rest args))
+      (when (and (equal "mpr" (getf facts :mass-report-use))
+                 (some (lambda (pick) (mass-object-p pick facts)) picks)
+                 answers (reference-choice analysis name (first answers) '(("NO" "_N" "_NO"))))
+        (funcall issue "ALV-CMD-477" (first answers)
+                 "No leaves the expected MPR report unwritten. Request file output and verify the new report before reading it"
+                 :warning))
+      (dolist (pick picks)
+        (when (and (selected-entity-p pick facts :mass-total-inputs)
+                   (not (mass-object-p pick facts))
+                   (some (lambda (key) (selected-entity-p pick facts key))
+                         '(:whole-meshes :line-entities :arc-entities :spline-entities :surface-entities)))
+          (funcall issue "ALV-CMD-476" pick
+                   "MASSPROP ignores this required object. Select a region or 3D solid or measure it separately"
+                   :warning)))))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond

@@ -615,3 +615,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-474 Check curve splitting expectations for marker placement commands.
 - [x] ALV-CMD-475 Check nonaligned block placement against curve tangents.
 - [x] ALV-CMD-476 Check required geometry ignored by MASSPROP.
+- [x] ALV-CMD-477 Check MASSPROP file refusal against MPR consumers.
