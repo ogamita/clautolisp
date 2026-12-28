@@ -159,5 +159,18 @@
      (when (outside-degree-limit-p (geographic-range (second values)) 90)
        (funcall issue "ALV-CMD-343" (second args)
                 "Latitude lies outside -90 to +90 degrees. Verify units and latitude/longitude order" :warning)))
+    ((equal name "GEOMAPIMAGEUPDATE")
+     (let* ((missing (missing-map-access target facts))
+            (end (position "" (rest args) :key #'string-literal :test #'equal))
+            (reply (when end (nth (+ end 2) args))))
+       (when (and missing
+                  (if reply
+                      (and (named-selection (subseq (rest args) 0 (1+ end)))
+                           (reference-choice analysis name reply '(("RELOAD" "_R" "_RELOAD"))))
+                      (and (or (null (rest args)) (named-selection (rest args)))
+                           (equal "refresh" (getf facts :map-image-use)))))
+         (funcall issue "ALV-CMD-351" (or reply (first args))
+                  (format nil "Refreshing the map image requires ~A. Verify access or retain the documented cached image" missing)
+                  :warning))))
     ;; End of geographic checks.
     ))

@@ -11844,14 +11844,14 @@
     (:id "ALV-CMD-350-NEG" :kind :negative :status :scenario :fixture "Capture authorized map image and verify offline plotting" :expect :no-finding)
     (:id "ALV-CMD-350-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-351" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-351" :revision 2 :category :cmd :volume :cad
    :title "Updating map image assumed independent of online provider access"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Updating map image assumed independent of online provider access" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOMAPIMAGEUPDATE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOMAPIMAGEUPDATE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-351-POS" :kind :positive :status :scenario :fixture "Verified provider authentication unavailable and refresh required" :expect :finding)
     (:id "ALV-CMD-351-NEG" :kind :negative :status :scenario :fixture "Verify authorized login and actual refresh or retain known cached image with provenance" :expect :no-finding)

@@ -340,6 +340,7 @@
                     :bing-service ("available" "unavailable")
                     :map-provider ("bing" "esri" "openstreetmap")
                     :map-style ("active" "off")
+                    :map-image-use ("refresh" "cached")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

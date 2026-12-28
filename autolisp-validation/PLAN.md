@@ -489,3 +489,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-348 Check map capture direction against the required top view.
 - [x] ALV-CMD-349 Check drawing location and active map style before capture.
 - [x] ALV-CMD-350 Check offline plotting requirements against embedded map captures.
+- [x] ALV-CMD-351 Check map image reloads against available provider access.
