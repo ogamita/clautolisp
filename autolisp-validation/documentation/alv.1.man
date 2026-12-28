@@ -17,7 +17,7 @@ can leave coverage incomplete. The default dialect is strict.
 .SH ANALYSIS
 .TP
 .BI "\-\-profile " NAME
-Use correctness (default), refactoring, architecture, syntax-preview or calls-preview.
+Use correctness (default), portability, refactoring, architecture, syntax-preview or calls-preview.
 The previews do not require complete call coverage.
 .TP
 .BI "\-\-dialect " NAME
@@ -100,6 +100,8 @@ For the fr_FR build select bricscad-v27 and :host "bricscad" :version "27.1.05" 
 For the en_US build select bricscad-v27 and :host "bricscad" :version "27.1.07" :platform "windows". ALV-CMD-015 excludes ORTHO because its state diverges from SETVAR. It covers GRID, SNAP, LIMITS and a single live POINT for ERASE under the same assumptions as V26 on macOS.
 .PP
 Select autocad-2022 with :host "accoreconsole" :version "S.203.0.0" :platform "windows" for ALV-CMD-015. The four mode switches and single POINT erasure use the same assumptions as BricsCAD V26, including no preselection. This evidence covers Core Console only.
+.PP
+Use alv --profile portability drawing.lsp for ALV-CMD-001. A call such as (command "LIGNE") gets the advice (command "_LINE"). Refactoring and architecture also include this warning. Select a vendor dialect to resolve conflicting French names. No migration contract is needed for this check.
 .SH EXIT STATUS
 .TP
 .B 0

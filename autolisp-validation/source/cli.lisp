@@ -3,7 +3,8 @@
 (defun usage (stream)
   (format stream "Usage: alv [OPTIONS] [--] FILE ...~%~
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
-                  --profile correctness|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
+                  --profile correctness|portability|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
+                  ALV-CMD-001 checks localized command names against GETCNAME tables.~%~
                   ALV-CMD-015 requires a target-specific :migration contract in --config.~%~
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
                   --advanced   --infer-dependencies   --config FILE   --exceptions FILE~%~
@@ -12,11 +13,13 @@
                   Exit 0 for no active errors, 1 for errors, 2 for failure or incomplete coverage.~%"))
 
 (defun profile-migration (profile policy)
-  ;; A selected rule with no target facts still reports missing coverage.
-  (let ((rule (assoc "ALV-CMD-015" (getf policy :rules) :test #'equal)))
-    (when (and (member profile '("refactoring" "architecture") :test #'equal)
-               (not (eq :off (getf (cdr rule) :level))))
-      (list :migration (getf policy :migration)))))
+  (flet ((enabled (id)
+           (not (eq :off (getf (cdr (assoc id (getf policy :rules) :test #'equal)) :level)))))
+    (let ((refactor (member profile '("refactoring" "architecture") :test #'equal)))
+      (append (when (and (or refactor (equal profile "portability")) (enabled "ALV-CMD-001"))
+                (list :portability t))
+              (when (and refactor (enabled "ALV-CMD-015"))
+                (list :migration (getf policy :migration)))))))
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
@@ -77,7 +80,7 @@
               globals (append globals (getf policy :globals))
               require-declarations (or require-declarations (getf policy :require-declarations)))
         (unless paths (error "No input files supplied"))
-        (unless (member profile '("correctness" "refactoring" "architecture" "syntax-preview" "calls-preview") :test #'string=)
+        (unless (member profile '("correctness" "portability" "refactoring" "architecture" "syntax-preview" "calls-preview") :test #'string=)
           (error "Unsupported profile: ~A" profile))
         (unless (or (null encoding) (member (canonical-encoding encoding) '(:utf-16le :utf-16be :cp1252))
                     (clautolisp.autolisp-reader:external-format-available-p encoding))

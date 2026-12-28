@@ -128,4 +128,35 @@
                      "(setvar \"ORTHOMODE\" 1) nil"))
         (assert (null (advice bad))))))
 
+  (let ((checked 0))
+    ;; Exercise every product/local pair, including identities and names
+    ;; which map differently on the other product.
+    (maphash
+     (lambda (local rows)
+       (loop for (product expected) in rows
+             for dialect = (ecase product (:autocad :autocad-2022) (:bricscad :bricscad-v25))
+             do (incf checked)
+                (assert (equal expected (international-command (string-downcase local) dialect)))))
+     *command-name-index*)
+    (assert (> checked 2500)))
+  (flet ((advice (source &optional (dialect "strict"))
+           (loop for f in (analysis-diagnostics
+                           (analyze-string source :dialect dialect :migration '(:portability t)))
+                 when (equal (finding-id f) "ALV-CMD-001")
+                   collect (getf (first (finding-suggestions f)) :expression))))
+    (assert (equal (advice "(command \"LIGNE\")") '("\"_LINE\"")))
+    (assert (equal (advice "(command-s \"-calque\")") '("\"_-LAYER\"")))
+    (assert (equal (advice "(vl-cmdf \".cercle\")") '("\"._CIRCLE\"")))
+    (assert (equal (advice "(defun c:test () (command \"LIGNE\"))") '("\"_LINE\"")))
+    (assert (equal (advice "(setq cmd \"LIGNE\") (command cmd)") '("\"_LINE\"")))
+    (assert (equal (advice "(command \"rotation3d\")" "autocad-2022") '("\"_3DROTATE\"")))
+    (assert (equal (advice "(command \"rotation3d\")" "bricscad-v25") '("\"_ROTATE3D\"")))
+    (assert (equal (advice "(command \"Étirer\")" "bricscad-v26") '("\"_STRETCH\"")))
+    (dolist (source '("(command \"ROTATION3D\")" "(command \"_LINE\")" "(command \"_.LINE\")"
+                      "(command \"._LINE\")" "(command \"_TEXT\" p 1 0 \"LIGNE\")"
+                      "(command \"MY-CUSTOM-COMMAND\")" "(command unknown)" "'(command \"LIGNE\")"
+                      "(defun command (x) x) (command \"LIGNE\")"
+                      "(defun f (command) (command \"LIGNE\"))" "(princ \"LIGNE\")"))
+      (assert (null (advice source)))))
+
   :done)

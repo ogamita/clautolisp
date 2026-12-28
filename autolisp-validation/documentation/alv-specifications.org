@@ -232,6 +232,10 @@ For the en_US build select =bricscad-v27= and =:host "bricscad" :version "27.1.0
 
 Select =autocad-2022= with =:host "accoreconsole" :version "S.203.0.0" :platform "windows"= for ALV-CMD-015. The four mode switches and single POINT erasure use the same assumptions as BricsCAD V26, including no preselection. This evidence covers Core Console only.
 
+** Recommend international command names
+
+Use =alv --profile portability drawing.lsp= for ALV-CMD-001. A call such as =(command "LIGNE")= gets the advice =(command "_LINE")=. Refactoring and architecture also include this warning. Select a vendor dialect to resolve conflicting French names. No migration contract is needed for this check.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

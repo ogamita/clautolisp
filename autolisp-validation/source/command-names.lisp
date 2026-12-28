@@ -1,0 +1,76 @@
+(in-package #:clautolisp.alv)
+
+;; Only the repository's generated GETCNAME data is read here. Neither a
+;; policy nor an input program can provide a path or a Lisp expression.
+(defun command-name-index ()
+  (let ((table (make-hash-table :test 'equal))
+        (files (directory (merge-pathnames #P"cador/data/getcname/*.sexp"
+                                           (asdf:system-source-directory "clautolisp")))))
+    (unless files (error "Missing Cador GETCNAME data"))
+    (dolist (file files table)
+      (with-open-file (in file :external-format :utf-8)
+        (with-standard-io-syntax
+          (let ((*read-eval* nil))
+            (loop for (product . pairs) in (read in)
+                  do (loop for (global . local) in pairs
+                           do (assert (and (stringp local) (uiop:string-prefix-p "_" global)))
+                              (pushnew (list product global (pathname-name file))
+                                       (gethash (string-upcase local) table) :test #'equal)))))))))
+
+(defparameter *command-name-index* (command-name-index))
+
+(defun international-command (token dialect)
+  ;; Keep transparent and built-in prefixes. A hyphen is part of the name.
+  (let* ((name (string-left-trim ".'" token))
+         (prefix (subseq token 0 (- (length token) (length name))))
+         (product (cond ((uiop:string-prefix-p "BRICSCAD" (symbol-name dialect)) :bricscad)
+                        ((uiop:string-prefix-p "AUTOCAD" (symbol-name dialect)) :autocad)))
+         ;; Cador GETCNAME version override, BricsCAD V26 macOS.
+         (upper (string-upcase name))
+         (key (cond ((and (eq dialect :bricscad-v26) (equal upper "ETIRER")) nil)
+                    ((and (not (member dialect '(:bricscad-v25 :bricscad-v27)))
+                          (equal upper "ÉTIRER")) "ETIRER")
+                    (t upper)))
+         (rows (gethash key *command-name-index*))
+         (matches (if product (remove-if-not (lambda (r) (eq product (first r))) rows) rows))
+         (names (remove-duplicates (mapcar #'second matches) :test #'equal)))
+    (when (and names (member prefix '("" "." "'" "'.") :test #'equal))
+      (if (rest names)
+          (values nil :ambiguous)
+          (values (concatenate 'string prefix (first names)) (third (first matches)))))))
+
+(defun check-command-names (analysis commands)
+  (let ((dialect (clautolisp.autolisp-reader:autolisp-dialect-name (analysis-dialect analysis))))
+    (dolist (form (analysis-command-sites analysis))
+      (let* ((items (form-items form))
+             (driver (name-of (first items)))
+             (arg (second items))
+             (occ (gethash (first items) (analysis-indexed-objects analysis)))
+             (call (gethash form commands))
+             ;; A literal also permits review of uncalled DEFUN bodies.
+             ;; Do not infer a single value from a body's last invocation.
+             (token (or (string-literal arg)
+                        (and call (not (occurrence-owner occ)) (name-of arg)
+                             (string-literal (first (second call)))))))
+        (when (and token (not (occurrence-binding occ))
+                   (not (member driver (analysis-globals analysis) :test #'equal))
+                   (not (gethash driver (analysis-possible-writes analysis)))
+                   (or call (eq :known-syntax-context (occurrence-certainty occ))))
+          (multiple-value-bind (replacement locale) (international-command token dialect)
+            (cond
+              ((eq locale :ambiguous)
+               (coverage-gap analysis "Localized command differs across products. Select a vendor dialect"))
+              (replacement
+               (let ((span (object-span arg)))
+                 (add-finding
+                  analysis "ALV-CMD-001"
+                  (format nil "Use international command name ~S instead of ~S" replacement token)
+                  :severity :warning :span span
+                  :suggestions
+                  (list (append (list :id "INTERNATIONAL-NAME" :driver driver
+                                      :expression (format nil "~S" replacement)
+                                      :target (string-downcase dialect)
+                                      :evidence (list (format nil "cador/data/getcname/~A.sexp" locale))
+                                      :assumptions (list "command-name position" "standard command"))
+                                (migration-location span span)))))))))))
+    (setf (analysis-command-sites analysis) nil)))

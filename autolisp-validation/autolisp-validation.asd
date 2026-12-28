@@ -21,6 +21,7 @@
                (:file "source/project")
                (:file "source/policy")
                (:file "source/migration-contracts")
+               (:file "source/command-names")
                (:file "source/reporting")
                (:file "source/review")
                (:file "source/exceptions")

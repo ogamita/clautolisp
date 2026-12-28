@@ -541,7 +541,10 @@
       (unless (or (analysis-incomplete-p analysis) (find :error (analysis-diagnostics analysis) :key #'finding-severity))
         (dolist (forms (reverse (analysis-unit-forms analysis)))
           (setf (analysis-last-value analysis) (sequence-of forms nil nil)))))
-    (when commands (check-command-migrations analysis commands))
+    (when (getf (analysis-migration analysis) :portability)
+      (check-command-names analysis commands))
+    (when (member :migration (analysis-migration analysis))
+      (check-command-migrations analysis commands))
     analysis))
 
 (defun complete-index (analysis check-calls)

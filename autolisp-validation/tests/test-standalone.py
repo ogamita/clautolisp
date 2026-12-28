@@ -276,6 +276,21 @@ def test_program(source, *, installed=False):
                 migration.write_text(wrong)
                 check([*opts, "--format", "json", "--output", report.name, cad.name], 2)
                 assert not json.loads(report.read_text())["findings"]
+        portable = ["--profile", "portability"]
+        cad.write_text('(command "LIGNE")')
+        check([*portable, cad.name], 0, 'cad.lsp:1:10: warning: Use international command name "_LINE"')
+        check([*portable, "--format", "json", "--output", report.name, cad.name], 0)
+        data = json.loads(report.read_text())
+        assert "ALV-CMD-001" in data["rules"] and "ALV-CMD-015" not in data["rules"]
+        hit, = data["findings"]
+        assert hit["id"] == "ALV-CMD-001" and hit["column"] == 10
+        assert hit["suggestions"][0]["expression"] == '"_LINE"'
+        check(["--profile", "refactoring", cad.name], 2, "ALV-CMD-001")
+        cad.write_text('(command "_LINE" p q "")')
+        check([*portable, cad.name], 0, "portability")
+        cad.write_text('(command "LIGNE") ; alv-disable-line ALV-CMD-001 -- local install')
+        migration.write_text('(alv-policy :schema 1 :inline-rules ("ALV-CMD-001"))')
+        check([*portable, "--config", migration.name, cad.name], 0, "waived")
         (root / "math.lsp").write_text("(setq n (- 2 2)) (/ 1 n)")
         check(["--advanced", "math.lsp"], 1, "ALV-TYPE-003")
         check(["--advanced", *preview, "math.lsp"], 2, "requires correctness")

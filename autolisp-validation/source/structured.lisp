@@ -27,7 +27,8 @@
                         (or (uiop:string-prefix-p "ALV-BIND-" id)
                             (uiop:string-prefix-p "ALV-CALL-" id)))
                    (member id (analysis-disabled analysis) :test #'equal)))
-             (append *phase-rules* (when (analysis-migration analysis) '("ALV-CMD-015")) (when (analysis-advanced analysis) (append *advanced-rules* *metric-rules* (mapcar #'first (advanced-option analysis :checks)))))))
+             (append *phase-rules* (when (getf (analysis-migration analysis) :portability) '("ALV-CMD-001"))
+                     (when (member :migration (analysis-migration analysis)) '("ALV-CMD-015")) (when (analysis-advanced analysis) (append *advanced-rules* *metric-rules* (mapcar #'first (advanced-option analysis :checks)))))))
 
 (defun report-data (analysis profile)
   (list :schema 1 :scope (if (analysis-advanced analysis) "phase-3" "phase-2") :registry (registry-revision) :profile profile

@@ -120,3 +120,7 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 - [x] BricsCAD V27 fr_FR
 - [x] BricsCAD V27 en_US
 - [x] AutoCAD 2022 Core Console
+
+## Command portability
+
+- [x] Recommend international command names using the measured GETCNAME tables (ALV-CMD-001).

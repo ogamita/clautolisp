@@ -130,6 +130,25 @@ Windows directories for console redirection. The initial AUTOSNAP was
 55. Setting it to 127 did not itself switch ORTHO off in Core Console.
 For both initial states the command and API transitions matched.
 
+** Recommend international command names
+
+Use =alv --profile portability drawing.lsp= for ALV-CMD-001. A call such as =(command "LIGNE")= gets the advice =(command "_LINE")=. Refactoring and architecture also include this warning. Select a vendor dialect to resolve conflicting French names. No migration contract is needed for this check.
+
+The portability check uses the French product dictionaries embedded
+from clautolisp/cador/data/getcname at image build time. The measurements
+cover AutoCAD and BricsCAD. A lookup is case insensitive, keeps a leading
+dot or apostrophe and treats a dash as part of the command name. For
+example, -CALQUE becomes _-LAYER. An international name already prefixed
+with an underscore is left alone. ROTATION3D resolves to _3DROTATE on
+AutoCAD and _ROTATE3D on BricsCAD. A generic target reports a coverage
+gap on conflicting entries. Unknown spellings get no invented mapping.
+
+Only the first argument of COMMAND, COMMAND-S or VL-CMDF is considered.
+The token suggestion assumes a standard command at a command prompt.
+Quoted data and subsequent arguments are outside this rule. The migration
+rule separately requires a complete trace. A local spelling can therefore
+receive portability advice while migration coverage remains incomplete.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

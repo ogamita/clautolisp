@@ -200,6 +200,9 @@
                  (dolist (argument args)
                    (when (name-of argument) (reference argument :designator owner certain))))
                 ((name-of head)
+                 (when (and (getf (analysis-migration analysis) :portability)
+                            (member (name-of head) '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal))
+                   (push form (analysis-command-sites analysis)))
                  (reference head :call owner certain)
                  ;; Unknown target may be a special form/macro. Index
                  ;; syntactic candidates, never confirm diagnostics here.

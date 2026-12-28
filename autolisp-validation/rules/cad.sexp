@@ -676,11 +676,11 @@
     (:id "ALV-CAD-116-NEG" :kind :negative :status :scenario :fixture "fresh key" :expect :no-finding)
     (:id "ALV-CAD-116-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-001" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-001" :revision 2 :category :cmd :volume :cad
    :title "Command name lacks required localization strategy"
    :class :c :scope :command-token :requires (:source-spans :ast :target :command-contracts :command-traces :project-contracts)
-   :applicability (:source-available :verified-target-contract :required-parameters-resolved) :status :candidate :implementation :none
-   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :applicability (:source-available :verified-target-contract :required-parameters-resolved) :status :verified :implementation :available
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability" "refactoring" "architecture") :waiver :policy
    :parameters ((:locale-policy :type :contract-ref :default :required :unit :none :description "Required locales and internationalized command names"))
    :message "Command name lacks required localization strategy" :anchor "Offending token and related prompt state"
    :references ("catalogue@c0be72cd:ALV-CMD-001")
