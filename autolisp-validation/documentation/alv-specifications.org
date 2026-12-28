@@ -2384,6 +2384,10 @@ ALV-CMD-531 checks the documented palette, ribbon and panel commands under --adv
 
 ALV-CMD-532 checks documented display, navigation and window commands under --advanced. Specify :view-use "geometry" when a consumer expects the command itself to change model geometry, or "presentation" for display, camera and window effects. Availability without a documented effect is inconclusive.
 
+** Check unattended dialog tokens after supported command inputs
+
+ALV-CMD-533 checks documented interactive commands under --advanced. Specify :interaction "batch" and :dialog-interface "dialog" for a verified interactive branch or "prompts" for a compatible token interface. Exclude the SETTINGSSEARCH keyword list, the TCASE selection and the TOLERANCE insertion point. Unknown dialog behavior remains inconclusive.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

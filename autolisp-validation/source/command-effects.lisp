@@ -17,12 +17,25 @@
     (:presentation :bricscad-v25 "DDVPOINT" "LOOKFROM" "NAVIGATE" "RTLOOK" "RTROT" "RTROTCTR"
       "WCASCADE" "WHTILE" "WIARRANGE" "WNEXT" "WPREV" "WVTILE" "SCROLLBAR" "STATBAR")
     (:presentation :native "REDRAW" "REDRAWALL" "UCSICON" "SYSWINDOWS")
+    (:dialog :bricscad-v25 "DDEMODES" "DDGRIPS" "DDPTYPE" "DDSETVAR" "SETTINGS" "SETTINGSSEARCH"
+      "TCASE")
+    (:dialog :native "DSETTINGS" "OPTIONS" "SYSVDLG" "TABLESTYLE" "MLSTYLE" "QUICKCALC" "FIND"
+      "SPELL" "TOLERANCE" "SECURITYOPTIONS")
     ))
 
 (defun command-effect-p (target name group)
   (loop for (kind family . names) in *command-effect-groups*
         thereis (and (eq group kind) (target-matches-p target family)
                      (member name names :test #'equal))))
+
+(defun unsupported-dialog-input (name inputs)
+  (cond ((equal name "SETTINGSSEARCH") (second inputs))
+        ((equal name "TCASE")
+         (let ((end (member "" inputs :key #'string-literal :test #'equal)))
+           (when (and end (not (eq end inputs))) (second end))))
+        ((equal name "TOLERANCE")
+         (if (edge-input-p (first inputs)) (second inputs) (first inputs)))
+        (t (first inputs))))
 
 (defun check-command-effect (target name args facts issue)
   (cond
@@ -37,5 +50,13 @@
      (funcall issue "ALV-CMD-532" (first args)
               (format nil "~A affects the display or workspace. Apply an explicit edit to change model geometry" name)
               :warning))
+    ((and (equal "batch" (getf facts :interaction))
+          (equal "dialog" (getf facts :dialog-interface))
+          (command-effect-p target name :dialog))
+     (let ((token (unsupported-dialog-input name (rest args))))
+       (when token
+         (funcall issue "ALV-CMD-533" token
+                  (format nil "~A requires interaction here. Use a verified command-line interface for unattended input" name)
+                  :warning))))
     ;; End of command effect checks.
     ))

@@ -671,3 +671,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-530 Check QQUIT document scope and unsaved drawing prompts.
 - [x] ALV-CMD-531 Check panel visibility commands against required model operations.
 - [x] ALV-CMD-532 Distinguish view navigation and redraws from geometry edits.
+- [x] ALV-CMD-533 Check unattended dialog tokens after supported command inputs.

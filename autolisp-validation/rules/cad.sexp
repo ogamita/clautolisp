@@ -15486,14 +15486,14 @@
     (:id "ALV-CMD-532-NEG" :kind :negative :status :scenario :fixture "Use explicit geometry operation or verify presentation-only intent" :expect :no-finding)
     (:id "ALV-CMD-532-UNKNOWN" :kind :unknown :status :scenario :fixture "Target operation or effect unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-533" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-533" :revision 2 :category :cmd :volume :cad
    :title "Interactive dialog assumed to accept unattended prompt tokens"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :command-traces :effects)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Interactive dialog assumed to accept unattended prompt tokens" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: DDEMODES" "AutoLISP Spec 0.14.87 / Command Entry: DDGRIPS" "AutoLISP Spec 0.14.87 / Command Entry: DDPTYPE" "AutoLISP Spec 0.14.87 / Command Entry: DDSETVAR" "AutoLISP Spec 0.14.87 / Command Entry: DSETTINGS" "AutoLISP Spec 0.14.87 / Command Entry: OPTIONS" "AutoLISP Spec 0.14.87 / Command Entry: SETTINGS" "AutoLISP Spec 0.14.87 / Command Entry: SETTINGSSEARCH" "AutoLISP Spec 0.14.87 / Command Entry: SYSVDLG" "AutoLISP Spec 0.14.87 / Command Entry: TABLESTYLE" "AutoLISP Spec 0.14.87 / Command Entry: MLSTYLE" "AutoLISP Spec 0.14.87 / Command Entry: QUICKCALC" "AutoLISP Spec 0.14.87 / Command Entry: FIND" "AutoLISP Spec 0.14.87 / Command Entry: SPELL" "AutoLISP Spec 0.14.87 / Command Entry: TCASE" "AutoLISP Spec 0.14.87 / Command Entry: TOLERANCE" "AutoLISP Spec 0.14.87 / Command Entry: SECURITYOPTIONS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DDEMODES" "AutoLISP Spec 0.14.87 / Command Entry: DDGRIPS" "AutoLISP Spec 0.14.87 / Command Entry: DDPTYPE" "AutoLISP Spec 0.14.87 / Command Entry: DDSETVAR" "AutoLISP Spec 0.14.87 / Command Entry: DSETTINGS" "AutoLISP Spec 0.14.87 / Command Entry: OPTIONS" "AutoLISP Spec 0.14.87 / Command Entry: SETTINGS" "AutoLISP Spec 0.14.87 / Command Entry: SETTINGSSEARCH" "AutoLISP Spec 0.14.87 / Command Entry: SYSVDLG" "AutoLISP Spec 0.14.87 / Command Entry: TABLESTYLE" "AutoLISP Spec 0.14.87 / Command Entry: MLSTYLE" "AutoLISP Spec 0.14.87 / Command Entry: QUICKCALC" "AutoLISP Spec 0.14.87 / Command Entry: FIND" "AutoLISP Spec 0.14.87 / Command Entry: SPELL" "AutoLISP Spec 0.14.87 / Command Entry: TCASE" "AutoLISP Spec 0.14.87 / Command Entry: TOLERANCE" "AutoLISP Spec 0.14.87 / Command Entry: SECURITYOPTIONS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-533-POS" :kind :positive :status :scenario :fixture "Verified dialog without compatible token protocol but unattended sequence assumes command-line input" :expect :finding)
     (:id "ALV-CMD-533-NEG" :kind :negative :status :scenario :fixture "Use verified command-line equivalent or allowed and verified interaction" :expect :no-finding)

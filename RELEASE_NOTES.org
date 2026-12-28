@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check unattended dialog tokens after supported command inputs. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Distinguish view navigation and redraws from geometry edits. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check panel visibility commands against required model operations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
