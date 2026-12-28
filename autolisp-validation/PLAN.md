@@ -185,3 +185,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-044 Check annotation scale removal.
 - [x] ALV-CMD-045 Check jogged dimension distance assumptions.
 - [x] ALV-CMD-046 Check planar SOLID result requirements.
+- [x] ALV-CMD-047 Check CHAMFER distance writes against CHAMMODE.

@@ -389,6 +389,10 @@ ALV-CMD-045 checks DIMJOGLINE for autocad targets under --advanced with :command
 
 ALV-CMD-046 checks SOLID for native targets under --advanced with :command-facts (:solid-result "3d"). SOLID creates a planar filled polygon. Use a 3D solid construction for a consumer requiring 3DSOLID.
 
+** Check CHAMFER distance writes against CHAMMODE
+
+ALV-CMD-047 tracks literal CHAMFERA and CHAMFERB writes before two edge picks on native CAD targets. Use --advanced with :command-facts (:chamfer-method "distances" :chammode 1) to check a two-distance requirement. SETVAR overrides the initial mode. Angle settings or unknown distances invalidate the pair. See probes/sunset/probe-edit-options-2.lsp.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

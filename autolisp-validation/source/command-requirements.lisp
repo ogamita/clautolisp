@@ -63,6 +63,8 @@
                   '(:fillmode (0 1) :blockeditlock (0 1) :copymode (0 1)
                     :solid-display ("filled" "geometry")
                     :textfit ("single-line" "multiline")
+                    :chammode (0 1)
+                    :chamfer-method ("distances" "angle")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt")

@@ -98,8 +98,23 @@
       (named-p arg "NIL") (named-p arg "T")))
 
 (defun record-drawing-variable (state name arg)
+  ;; The last pair of distance writes must still be relevant at selection.
+  (when (member name '("CHAMFERA" "CHAMFERB" "CHAMFERC" "CHAMFERD") :test #'equal)
+    (let ((facts (effect-state-facts state)))
+      (setf (effect-state-facts state)
+            (if (member name '("CHAMFERC" "CHAMFERD") :test #'equal)
+                (list* :wrote-a nil :wrote-b nil facts)
+                (list* (if (equal name "CHAMFERA") :wrote-a :wrote-b)
+                       (typecase arg
+                         (clautolisp.autolisp-reader:integer-object
+                          (not (minusp (clautolisp.autolisp-reader:integer-object-value arg))))
+                         (clautolisp.autolisp-reader:real-object
+                          (not (minusp (clautolisp.autolisp-reader:real-object-value arg)))))
+                       facts))))
+    (return-from record-drawing-variable t))
   (let ((key (cdr (assoc name '(("CLAYER" . :current-layer)
                                 ("CANNOSCALE" . :current-scale)
+                                ("CHAMMODE" . :chammode)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))

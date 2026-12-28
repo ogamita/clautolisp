@@ -34,6 +34,13 @@
         ((and (equal name "PLACEVIEW") (eq target :bricscad-v25)) '("paper"))
         ((and (equal name "DMTHREAD") (eq target :bricscad-v25)) '("model" "viewport"))))
 
+(defun edge-pair-p (inputs)
+  (and (= 2 (length inputs))
+       (every (lambda (x)
+                (or (protocol-point-p x)
+                    (and (name-of x) (not (member (name-of x) '("NIL" "T" "PAUSE") :test #'equal)))))
+              inputs)))
+
 (defun check-drawing-command (analysis state args issue)
   ;; Unknown commands may change the drawing. Retain only proven facts.
   (let ((name (protocol-command analysis (first args)))
@@ -122,6 +129,11 @@
             (member (name-of (second args)) (getf facts :mtext-entities) :test #'string-equal))
        (funcall issue "ALV-CMD-039" (second args)
                 "TEXTFIT requires single-line TEXT. Use a multiline fitting tool for MTEXT" :warning))
+      ((and (native-cad-p target) (equal name "CHAMFER") (edge-pair-p (rest args))
+            (eql 1 (getf facts :chammode)) (getf facts :wrote-a) (getf facts :wrote-b)
+            (equal "distances" (getf facts :chamfer-method)))
+       (funcall issue "ALV-CMD-047" (first args)
+                "CHAMMODE 1 uses length and angle. Set CHAMMODE to 0 to use CHAMFERA and CHAMFERB" :warning))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check CHAMFER distance writes against CHAMMODE. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check planar SOLID result requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check jogged dimension distance assumptions. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

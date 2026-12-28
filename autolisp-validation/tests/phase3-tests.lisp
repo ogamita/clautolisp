@@ -704,4 +704,17 @@
     (assert (not (drawing-hit "ALV-CMD-046" "(command \"_SOLID\" '(0 0) '(2 0) p \"\" \"\")" facts))))
   (check-command-requirement "ALV-CMD-046" "(command \"_.SOLID\" '(0 0) '(1 0) '(0 1) \"\" \"\")"
                              '(:solid-result "3d") "autocad-2022" :advanced)
+  (let ((source "(setvar \"CHAMFERA\" 1.0) (setvar \"chamferb\" 2) ")
+        (facts '(:chamfer-method "distances" :chammode 1)))
+    (flet ((hit (middle &optional (policy facts) (picks "a b"))
+             (drawing-hit "ALV-CMD-047" (format nil "~A~A(command \"_.CHAMFER\" ~A)" source middle picks)
+                          policy "autocad-2022")))
+      (assert (hit ""))
+      (assert (hit "(setvar \"CHAMMODE\" 1)" '(:chamfer-method "distances")))
+      (assert (not (hit "" '(:chammode 1))))
+      (assert (not (hit "" '(:chamfer-method "distances"))))
+      (assert (not (hit "" facts "\"_D\" 1 2")))
+      (dolist (change '("(setvar \"CHAMMODE\" 0)" "(setvar \"CHAMMODE\" mode)"
+                        "(setvar \"CHAMFERA\" n)" "(setvar \"CHAMFERC\" 1.0)"))
+        (assert (not (hit change))))))
   :done)
