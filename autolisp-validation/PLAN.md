@@ -644,3 +644,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-503 Check array close commands against verified source edit sessions.
 - [x] ALV-CMD-504 Check discarded array edits against dependent source use.
 - [x] ALV-CMD-505 Check action macro pauses and recorder dialogs in batch workflows.
+- [x] ALV-CMD-506 Check script URLs and process arguments against trusted identities.

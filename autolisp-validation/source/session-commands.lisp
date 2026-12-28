@@ -7,8 +7,16 @@
                                       '(("YES" "_Y" "_YES") ("NO" "_N" "_NO")))))
         (when choice (string-downcase choice)))))
 
+(defun executable-command-input (name args values facts)
+  (let* ((file (member name '("SCRIPT" "SCRIPTCALL") :test #'equal))
+         (value (second values))
+         (input (if (stringp value) value (second (mesh-row (second args) facts :code-inputs)))))
+    (cond ((and file (or (eql 1 (getf facts :filedia)) (equal input "~")))
+           (values (getf facts :selected-script) (first args)))
+          ((and file (not (eql 0 (getf facts :filedia)))) nil)
+          ((and input (plusp (length input))) (values input (second args))))))
+
 (defun check-session-command (analysis target name args values facts state issue)
-  (declare (ignore values))
   (cond
     ((and (equal name "ARRAYEDIT") (edge-input-p (second args))
           (reference-choice analysis name (third args) '(("SOURCE" "_S" "_SOURCE")))
@@ -47,5 +55,15 @@
             (funcall issue "ALV-CMD-505" (first args)
                      "Stopping recording opens the macro save dialog. Verify suppression or allow interactive completion"
                      :warning))))
+    ((and (security-checks-p analysis) (equal "untrusted" (getf facts :script-origin))
+          (or (member name '("SCRIPT" "SHELL") :test #'equal)
+              (and (target-matches-p target :autocad)
+                   (member name '("SCRIPTCALL" "WEBLOAD") :test #'equal))))
+     (multiple-value-bind (input token) (executable-command-input name args values facts)
+       (when (and input (not (member (list input (getf facts :script-identity))
+                                     (getf facts :approved-scripts) :test #'equal)))
+         (funcall issue "ALV-CMD-506" token
+                  "Untrusted input reaches an execution command. Verify the exact input, identity and dependencies before use"
+                  :warning))))
     ;; End of session checks.
     ))

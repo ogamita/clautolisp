@@ -15069,14 +15069,14 @@
     (:id "ALV-CMD-505-NEG" :kind :negative :status :scenario :fixture "Use approved deterministic playback without interactive pause or allow and verify completion" :expect :no-finding)
     (:id "ALV-CMD-505-UNKNOWN" :kind :unknown :status :scenario :fixture "Pause or playback context unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-506" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-506" :revision 2 :category :cmd :volume :cad
    :title "Script or JavaScript execution crosses untrusted code boundary"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :taint :file-contracts :effects)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
    :parameters ()
    :message "Script or JavaScript execution crosses untrusted code boundary" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SCRIPT" "AutoLISP Spec 0.14.87 / Command Entry: SCRIPTCALL" "AutoLISP Spec 0.14.87 / Command Entry: WEBLOAD" "AutoLISP Spec 0.14.87 / Command Entry: SHELL")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SCRIPT" "AutoLISP Spec 0.14.87 / Command Entry: SCRIPTCALL" "AutoLISP Spec 0.14.87 / Command Entry: WEBLOAD" "AutoLISP Spec 0.14.87 / Command Entry: SHELL" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-506-POS" :kind :positive :status :scenario :fixture "Verified untrusted command file, URL or process argument reaches executable sink" :expect :finding)
     (:id "ALV-CMD-506-NEG" :kind :negative :status :scenario :fixture "Validate exact script or executable identity and dependencies within explicit trust policy" :expect :no-finding)

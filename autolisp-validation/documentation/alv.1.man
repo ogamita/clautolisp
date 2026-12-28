@@ -1125,6 +1125,8 @@ ALV-CMD-503 checks AutoCAD and BricsCAD ARRAYCLOSE and the documented BricsCAD V
 ALV-CMD-504 checks AutoCAD and BricsCAD ARRAYCLOSE and BricsCAD V25 -ARRAYCLOSE under --advanced. With :arrayeditstate 1 or a confirmed ARRAYEDIT Source checkout, set :array-source-use "modified" for a consumer requiring the edits or "original" for a planned rollback. Resolve No from the command line or the verified :array-dialog-answer. Cancel leaves the edit session open.
 .PP
 ALV-CMD-505 checks AutoCAD action macros under --advanced. Specify :interaction "batch" for unattended playback and :macro-step "inserted" for a verified ACTUSERINPUT, ACTUSERMESSAGE or -ACTUSERMESSAGE insertion, or "cancelled" otherwise. For unattended ACTSTOP, specify :recorder-phase "recording" and :macro-save-ui "dialog" or "suppressed". The panel preference alone does not establish a pause.
+.PP
+ALV-CMD-506 checks SCRIPT and SHELL on AutoCAD and BricsCAD, SCRIPTCALL and WEBLOAD on AutoCAD under --profile security or assurance. Set :script-origin "untrusted" for the verified input. Resolve a literal, :code-inputs rows (binding "exact value"), or :selected-script for FILEDIA 1. FILEDIA 0 uses the supplied script argument. Approval requires the exact value and :script-identity including dependencies in :approved-scripts. Unresolved input or trust is inconclusive.
 .SH EXIT STATUS
 .TP
 .B 0
