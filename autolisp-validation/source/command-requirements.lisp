@@ -1,0 +1,52 @@
+(in-package #:clautolisp.alv)
+
+;; Each row joins a command trace with explicit facts about the target,
+;; selection and intended result. The first value in each domain is the
+;; conflicting one. Omitted facts and alternative values cannot prove it.
+(defparameter *command-requirements*
+  '(
+    ("ALV-CMD-032" :advanced :native ("DIMCONTINUE" "DIMBASELINE") :command
+     ((:dimension-mode "inherit" "current")
+      (:starting-style "different" "same")
+      (:dimension-requirement "current" "inherited"))
+     "Continued dimensions inherit a different style or layer from the starting dimension" :warning)
+    ;; End of command requirements.
+    ))
+
+(defun command-fact-domains ()
+  (let ((domains nil))
+    (loop for (id profile targets names inputs facts message severity) in *command-requirements*
+          do (assert (and (stringp id) (member profile '(:advanced :portability))
+                          targets names inputs facts (stringp message)
+                          (member severity '(:warning :error))))
+             (loop for (key . values) in facts
+                   do (dolist (value values)
+                        (pushnew value (getf domains key) :test #'equal))))
+    domains))
+
+(defparameter *command-fact-domains* (command-fact-domains))
+
+(defun target-matches-p (target family)
+  (case family
+    (:native (member target '(:autocad-2022 :autocad-2026 :bricscad-v25 :bricscad-v26 :bricscad-v27)))
+    (:autocad (member target '(:autocad-2022 :autocad-2026)))
+    (:bricscad (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27)))
+    (otherwise (eq target family))))
+
+(defun required-inputs-p (inputs args)
+  (case inputs
+    (:command t)
+    (:operand (and args (not (named-p (first args) "NIL"))
+                   (not (equal "" (string-literal (first args))))))
+    (:selection (and (name-of (first args)) (not (named-p (first args) "NIL"))))
+    (otherwise nil)))
+
+(defun check-command-requirements (profile target name args facts issue)
+  (when (and facts name)
+    (loop for (id scope family commands inputs conditions message severity) in *command-requirements*
+          when (and (eq profile scope) (target-matches-p target family)
+                    (member name commands :test #'equal)
+                    (required-inputs-p inputs (rest args))
+                    (loop for (key conflict) in conditions
+                          always (equal (getf facts key) conflict)))
+            do (funcall issue id (first args) message severity))))

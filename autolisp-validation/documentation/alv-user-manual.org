@@ -402,6 +402,10 @@ ALV-CMD-030 checks :line-result "polyline" in :command-facts. Three or more lite
 
 ALV-CMD-031 runs with portability. For BricsCAD V25 to V27 with :platform "macos" or "linux" and :plot-output "printer" in :command-facts, PLOT cannot produce direct physical output. Select "pdf" for a file workflow.
 
+** Check continued dimension settings
+
+ALV-CMD-032 checks DIMCONTINUE DIMBASELINE for native targets under --advanced with :command-facts (:dimension-mode "inherit" :starting-style "different" :dimension-requirement "current"). Continued dimensions inherit a different style or layer from the starting dimension.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

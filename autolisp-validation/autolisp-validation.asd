@@ -20,6 +20,7 @@
                (:file "source/reader")
                (:file "source/project")
                (:file "source/option-keywords")
+               (:file "source/command-requirements")
                (:file "source/policy")
                (:file "source/migration-contracts")
                (:file "source/command-options")

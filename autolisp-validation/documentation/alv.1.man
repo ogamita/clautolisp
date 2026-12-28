@@ -172,6 +172,8 @@ ALV-CMD-029 checks ARRAYCLASSIC when :array-result "associative" is required in 
 ALV-CMD-030 checks :line-result "polyline" in :command-facts. Three or more literal points terminated with Enter produce separate LINE segments. Use PLINE for a single polyline or "segments" to accept separate entities.
 .PP
 ALV-CMD-031 runs with portability. For BricsCAD V25 to V27 with :platform "macos" or "linux" and :plot-output "printer" in :command-facts, PLOT cannot produce direct physical output. Select "pdf" for a file workflow.
+.PP
+ALV-CMD-032 checks DIMCONTINUE DIMBASELINE for native targets under --advanced with :command-facts (:dimension-mode "inherit" :starting-style "different" :dimension-requirement "current"). Continued dimensions inherit a different style or layer from the starting dimension.
 .SH EXIT STATUS
 .TP
 .B 0

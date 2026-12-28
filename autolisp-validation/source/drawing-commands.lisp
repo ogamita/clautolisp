@@ -39,6 +39,7 @@
   (let ((name (protocol-command analysis (first args)))
         (target (command-target analysis))
         (facts (effect-state-facts state)))
+    (check-command-requirements :advanced target name args facts issue)
     (setf (effect-state-facts state) nil)
     (when (and (member name '("TEXT" "-TEXT") :test #'equal)
                (member target '(:autocad-2022 :autocad-2026 :bricscad-v25 :bricscad-v26 :bricscad-v27))
@@ -122,6 +123,10 @@
   (let ((name (protocol-command analysis (first args))))
     (flet ((warn-at (id arg message)
              (add-finding analysis id message :severity :warning :span (object-span arg))))
+      (check-command-requirements
+       :portability target name args facts
+       (lambda (id arg message severity)
+         (add-finding analysis id message :severity severity :span (object-span arg))))
       (when (and (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
                  (equal name "PLOT")
                  (member (getf facts :platform) '("macos" "linux") :test #'equal)

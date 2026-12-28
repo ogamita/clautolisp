@@ -30,6 +30,21 @@
                             :migration (profile-migration "portability" (list :command-facts facts))))
         :key #'finding-id :test #'equal))
 
+(defun check-command-requirement (id source facts target profile)
+  (let ((check (if (eq profile :portability) #'portable-hit #'drawing-hit)))
+    (assert (funcall check id source facts target))
+    (assert (not (funcall check id "(command \"_.HELP\")" facts target)))
+    (loop for (key) on facts by #'cddr
+          for partial = (copy-list facts)
+          do (remf partial key)
+             (assert (not (funcall check id source partial target)))
+             (dolist (alternate (getf *command-fact-domains* key))
+               (unless (equal alternate (getf facts key))
+                 (setf (getf partial key) alternate)
+                 (assert (not (funcall check id source partial target))))))
+    (let ((*print-case* :downcase))
+      (assert (parse-policy (format nil "(alv-policy :schema 1 :command-facts ~S)" facts))))))
+
 (defun phase-three-tests ()
   (check-rule "ALV-TYPE-001" "(sqrt \"x\")" "(sqrt 4)" "(sqrt x)")
   (check-rule "ALV-TYPE-002" "(strlen nil)" "(strlen \"s\")" "(strlen x)")
@@ -617,4 +632,6 @@
       (assert (portable-hit "ALV-CMD-031" text (list :platform platform :plot-output "printer") "bricscad-v26")))
     (dolist (facts '(nil (:platform "windows" :plot-output "printer") (:platform "linux" :plot-output "pdf")))
       (assert (not (portable-hit "ALV-CMD-031" text facts "bricscad-v26")))))
+  (check-command-requirement "ALV-CMD-032" "(command \"_.DIMCONTINUE\")"
+                             '(:dimension-mode "inherit" :starting-style "different" :dimension-requirement "current") "autocad-2022" :advanced)
   :done)

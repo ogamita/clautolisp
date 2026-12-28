@@ -133,7 +133,8 @@
           when (member k '(:max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms))
             do (check-type v (integer 1)))
     (let ((facts (getf policy :command-facts)))
-      (validate-fields facts '(:plot-output :platform :line-result :array-result :selection-scope :copymode :terminal :blockeditlock :save-intent :edition :interaction :drawing :insert-interface :cador-build :required-effects :minsert-entities :space :current-layer :current-scale :referenced-scales))
+      (validate-fields facts (append '(:plot-output :platform :line-result :array-result :selection-scope :copymode :terminal :blockeditlock :save-intent :edition :interaction :drawing :insert-interface :cador-build :required-effects :minsert-entities :space :current-layer :current-scale :referenced-scales)
+                                     (loop for (key) on *command-fact-domains* by #'cddr collect key)))
       (when (and (member :drawing facts)
                  (not (member (getf facts :drawing) '("unnamed" "read-only" "writable") :test #'equal)))
         (error "Invalid value for :drawing"))
@@ -172,6 +173,8 @@
         (error "Expected model, paper or viewport space"))
       (loop for (key value) on facts by #'cddr
             unless (cond
+                     ((getf *command-fact-domains* key)
+                      (member value (getf *command-fact-domains* key) :test #'equal))
                      ((member key '(:blockeditlock :copymode)) (member value '(0 1)))
                      ((member key '(:required-effects :minsert-entities :referenced-scales))
                        (and (listp value) (every (lambda (x) (and (stringp x) (plusp (length x)))) value)))
