@@ -2425,6 +2425,10 @@ ALV-CMD-534 checks the documented inquiry commands under --advanced. Specify :in
 
 ALV-CMD-535 checks BricsCAD V25 2D and 3D snap commands under --advanced. Specify :snap-result "geometry" for a required new entity or "snap" for point acquisition. Set :snap-context "prompt" for a running toggle or "active" for a temporary override. A snap inside an explicit construction command is not itself a construction request.
 
+** Check representation exports against editable model requirements
+
+ALV-CMD-536 checks Under --advanced set :export-use "model" when the consumer requires a complete independent editable CAD drawing, or "representation" for a preview. Set :export-scope "visible" or "selected" only for verified view or selection output. Raster, slide, metafile and VML representations do not preserve a native model. Unknown scope or intent is inconclusive.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

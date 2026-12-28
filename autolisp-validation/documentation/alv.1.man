@@ -1185,6 +1185,8 @@ ALV-CMD-533 checks documented interactive commands under --advanced. Specify :in
 ALV-CMD-534 checks the documented inquiry commands under --advanced. Specify :inquiry-use "typed" for a caller relying on the command return as report data, "model" for a required drawing mutation, or "report" for an independently consumed report. TIME is checked on its default or Display path only. Reading LASTPOINT separately after ID is distinct from relying on the return value.
 .PP
 ALV-CMD-535 checks BricsCAD V25 2D and 3D snap commands under --advanced. Specify :snap-result "geometry" for a required new entity or "snap" for point acquisition. Set :snap-context "prompt" for a running toggle or "active" for a temporary override. A snap inside an explicit construction command is not itself a construction request.
+.PP
+ALV-CMD-536 checks Under --advanced set :export-use "model" when the consumer requires a complete independent editable CAD drawing, or "representation" for a preview. Set :export-scope "visible" or "selected" only for verified view or selection output. Raster, slide, metafile and VML representations do not preserve a native model. Unknown scope or intent is inconclusive.
 .SH EXIT STATUS
 .TP
 .B 0

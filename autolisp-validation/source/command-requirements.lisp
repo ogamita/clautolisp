@@ -462,6 +462,8 @@
                     :dialog-interface ("dialog" "prompts")
                     :inquiry-use ("typed" "model" "report")
                     :snap-result ("geometry" "snap")
+                    :export-use ("model" "representation")
+                    :export-scope ("visible" "selected")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

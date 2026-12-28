@@ -15525,14 +15525,14 @@
     (:id "ALV-CMD-535-NEG" :kind :negative :status :scenario :fixture "Use valid snap within required point acquisition and explicit geometry construction" :expect :no-finding)
     (:id "ALV-CMD-535-UNKNOWN" :kind :unknown :status :scenario :fixture "Snap mode, prompt context or actual target effect unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-536" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-536" :revision 2 :category :cmd :volume :cad
    :title "Exported visible or selected representation consumed as complete native model"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :file-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Exported visible or selected representation consumed as complete native model" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: JPGOUT" "AutoLISP Spec 0.14.87 / Command Entry: PNGOUT" "AutoLISP Spec 0.14.87 / Command Entry: SCREENSHOT" "AutoLISP Spec 0.14.87 / Command Entry: TIFFOUT" "AutoLISP Spec 0.14.87 / Command Entry: TIFOUT" "AutoLISP Spec 0.14.87 / Command Entry: VMLOUT" "AutoLISP Spec 0.14.87 / Command Entry: WMFOUT" "AutoLISP Spec 0.14.87 / Command Entry: MSLIDE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: JPGOUT" "AutoLISP Spec 0.14.87 / Command Entry: PNGOUT" "AutoLISP Spec 0.14.87 / Command Entry: SCREENSHOT" "AutoLISP Spec 0.14.87 / Command Entry: TIFFOUT" "AutoLISP Spec 0.14.87 / Command Entry: TIFOUT" "AutoLISP Spec 0.14.87 / Command Entry: VMLOUT" "AutoLISP Spec 0.14.87 / Command Entry: WMFOUT" "AutoLISP Spec 0.14.87 / Command Entry: MSLIDE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-536-POS" :kind :positive :status :scenario :fixture "Verified export captures selected objects or visible representation but consumer requires full independent editable CAD model" :expect :finding)
     (:id "ALV-CMD-536-NEG" :kind :negative :status :scenario :fixture "Select appropriate native export and validate completeness and representation" :expect :no-finding)

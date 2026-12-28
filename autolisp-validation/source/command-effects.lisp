@@ -26,6 +26,9 @@
     (:inquiry :native "ID" "QUICKCALC" "STATUS" "TIME" "XLIST" "VPSCALE")
     (:snap :bricscad-v25 "ENDPOINT" "MIDPOINT" "NEAREST" "NODE" "PARALLEL" "PERPENDICULAR" "TANGENT"
       "ZCENTER" "ZINTERSECTION" "ZKNOT" "ZMIDPOINT" "ZNEAREST" "ZPERPENDICULAR" "ZVERTEX")
+    (:export :autocad "JPGOUT" "TIFOUT")
+    (:export :bricscad-v25 "PNGOUT" "SCREENSHOT" "TIFFOUT" "VMLOUT" "MSLIDE")
+    (:export :native "WMFOUT")
     ))
 
 (defun command-effect-p (target name group)
@@ -79,6 +82,13 @@
                       name (if (equal "active" (getf facts :snap-context))
                                "overrides snapping for the current operation"
                                "changes the running snap setting"))
+              :warning))
+    ((and (equal "model" (getf facts :export-use))
+          (getf facts :export-scope) (command-effect-p target name :export))
+     (funcall issue "ALV-CMD-536" (first args)
+              (format nil "~A exports a representation of ~A. Save a native drawing and verify its completeness and editability"
+                      name (if (equal "visible" (getf facts :export-scope))
+                               "the visible view" "selected objects"))
               :warning))
     ;; End of command effect checks.
     ))
