@@ -25,7 +25,23 @@
                                  parents)
                       parents))))))
 
-(defun check-mechanical-command (name args facts state issue)
+(defun check-localization (analysis inputs facts issue)
+  (let* ((instances (getf facts :external-instances))
+         (allowed (getf facts :localization-set :unknown))
+         (all (reference-choice analysis "BMLOCALIZE" (first inputs)
+                                '(("ENTIRE MODEL" "_E" "_ENTIRE" "_ENTIRE MODEL"))))
+         (selection (named-selection inputs)))
+    (unless (eq allowed :unknown)
+      (loop for (binding component) in instances
+            for pick = (find-if (lambda (item)
+                                  (equal component (second (assoc (name-of item) instances :test #'string-equal))))
+                                selection)
+            when (and (or all pick) (not (member binding allowed :test #'string-equal)))
+              do (funcall issue "ALV-CMD-132" (or pick (first inputs))
+                          (format nil "BMLOCALIZE affects every instance of ~A, including ~A outside the selection scope"
+                                  component binding) :warning)))))
+
+(defun check-mechanical-command (analysis name args facts state issue)
   (when (equal name "BMREPLACE")
     (let ((old (getf facts :mechanical-block-type)) (new (getf facts :replacement-block-type)))
       (when (and old new (not (string-equal old new)))
@@ -33,6 +49,7 @@
                  (format nil "BMREPLACE requires the same mechanical block type. Expected ~A, got ~A" old new)
                  :warning))))
   (cond
+    ((equal name "BMLOCALIZE") (check-localization analysis (rest args) facts issue))
     ((equal name "BMDISSOLVE") (dissolve-components (rest args) facts state issue))
     ((and (equal name "BMOPENCOPY") (selected-entity-p (second args) facts :external-components)
           (equal "success" (getf facts :copy-open-result))

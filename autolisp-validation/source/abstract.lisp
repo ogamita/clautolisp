@@ -97,7 +97,7 @@
   (or (string-literal arg) (option-number-p arg) (protocol-point-p arg)
       (named-p arg "NIL") (named-p arg "T")))
 
-(defparameter *entity-binding-keys* '(:line-entities :arc-entities :distinct-polylines :closed-entities :separate-loops :solid-entities :region-entities :surface-entities :minuends :subtrahends :disjoint-solids :loft-sections :open-profiles :auto-trimmed :edited-edges :xref-entities :overlap-entities :locked-entities :frozen-entities :broken-ole-links :open-meshes :host-only :attribute-inserts :instance-geometry :customized-references :renamed-layout-blocks :external-components :minsert-entities :mtext-entities))
+(defparameter *entity-binding-keys* '(:line-entities :arc-entities :distinct-polylines :closed-entities :separate-loops :solid-entities :region-entities :surface-entities :minuends :subtrahends :disjoint-solids :loft-sections :open-profiles :auto-trimmed :edited-edges :xref-entities :overlap-entities :locked-entities :frozen-entities :broken-ole-links :open-meshes :host-only :attribute-inserts :instance-geometry :customized-references :renamed-layout-blocks :external-components :localization-set :minsert-entities :mtext-entities))
 
 (defun record-drawing-variable (state name arg)
   ;; The last pair of distance writes must still be relevant at selection.
@@ -201,7 +201,7 @@
                                                           (member (name-of target) pair :test #'string-equal))
                                                         parents)
                                              (effect-state-facts s)))))
-                         do (dolist (key '(:xref-edit-files :data-link-files))
+                         do (dolist (key '(:external-instances :xref-edit-files :data-link-files))
                               (let ((links (getf (effect-state-facts s) key)))
                                 (when (assoc (name-of target) links :test #'string-equal)
                                   (setf (effect-state-facts s)

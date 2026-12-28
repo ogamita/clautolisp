@@ -780,6 +780,10 @@ ALV-CMD-130 checks BricsCAD V25 BMREPLACE under --advanced. Supply :mechanical-b
 
 ALV-CMD-131 checks BricsCAD V25 BMDISSOLVE under --advanced with :component-parents (("insert" "assembly") ("assembly" "root")). Specify direct child and parent bindings. A successful first-level dissolution (:dissolve-result "success") promotes children by one level. A cancelled operation preserves the hierarchy.
 
+** Check shared component instances affected by BMLOCALIZE
+
+ALV-CMD-132 checks BricsCAD V25 BMLOCALIZE under --advanced. Map external insert bindings to canonical component identities in :external-instances (("a" "gear") ("b" "gear")). List authorized bindings in :localization-set ("a"). Manual selection expands to all instances of that component. Entire model includes every mapped external component.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

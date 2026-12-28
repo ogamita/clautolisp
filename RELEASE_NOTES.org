@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check shared component instances affected by BMLOCALIZE. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check mechanical component hierarchy before dissolution. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Compare mechanical block types before replacement. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

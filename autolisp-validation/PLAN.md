@@ -270,3 +270,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-129 Track edits made in a separate mechanical component copy.
 - [x] ALV-CMD-130 Compare mechanical block types before replacement.
 - [x] ALV-CMD-131 Check mechanical component hierarchy before dissolution.
+- [x] ALV-CMD-132 Check shared component instances affected by BMLOCALIZE.
