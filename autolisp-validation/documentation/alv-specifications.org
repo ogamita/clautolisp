@@ -256,6 +256,10 @@ For bricscad-v27 with fr_FR, ALV-CMD-002 also recognizes the compound labels in 
 
 Use :command-identity-contract (:name "office" :locale "fr_FR" :commands (("LINE" :native :redefined))) in an alv-policy. Each row gives the uppercase Cador name, required dispatch (:native or :redefined) and normal dispatch at entry (:native, :redefined or :unknown). Use fr_FR for GETCNAME or en_US for English. An underscore selects English and a dot forces native dispatch.
 
+** Diagnose command dispatch contradictions
+
+ALV-CMD-003 checks the first command token in direct COMMAND, COMMAND-S and VL-CMDF statements under portability, refactoring and architecture. Without a project contract the rule is inactive. Unknown dispatch leaves coverage incomplete. A dot selects native dispatch even with unknown normal dispatch. Removing it is suggested only for a known replacement.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

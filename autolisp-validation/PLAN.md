@@ -135,5 +135,5 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 ## Command identity
 
 - [x] Define explicit project contracts and resolve native command identities.
-- [ ] Report ALV-CMD-003 for proven contract contradictions across profiles and formats.
+- [x] Report ALV-CMD-003 for proven contract contradictions across profiles and formats.
 - [ ] Track UNDEFINE and REDEFINE across ordered statements and replay CAD probes.

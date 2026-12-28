@@ -28,6 +28,7 @@
                             (uiop:string-prefix-p "ALV-CALL-" id)))
                    (member id (analysis-disabled analysis) :test #'equal)))
              (append *phase-rules* (when (getf (analysis-migration analysis) :portability) '("ALV-CMD-001"))
+                     (when (getf (analysis-migration analysis) :command-identity-contract) '("ALV-CMD-003"))
                      (when (getf (analysis-migration analysis) :option-locale) '("ALV-CMD-002"))
                      (when (member :migration (analysis-migration analysis)) '("ALV-CMD-015")) (when (analysis-advanced analysis) (append *advanced-rules* *metric-rules* (mapcar #'first (advanced-option analysis :checks)))))))
 

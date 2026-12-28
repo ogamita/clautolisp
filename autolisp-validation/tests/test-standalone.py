@@ -357,6 +357,36 @@ def test_program(source, *, installed=False):
         hits = json.loads(report.read_text())["findings"]
         assert [f["line"] for f in hits if f["id"] == "ALV-CMD-002"] == expected_lines
         assert all(f["suggestions"][0]["expression"].startswith('"_') for f in hits)
+        contract = (':command-identity-contract (:name "office" :locale "fr_FR"'
+                    ' :commands (("LINE" :native :redefined) ("ZOOM" :redefined :redefined)'
+                    ' ("DONUT" :native :unknown) ("CIRCLE" :redefined :native)))')
+        migration.write_text(f'(alv-policy :schema 1 {contract})')
+        identity = [*portable, "--config", migration.name]
+        cad.write_text('(command "LIGNE" p q "")\n(command-s "._ZOOM" "_E")\n'
+                       '(vl-cmdf "_CIRCLE" p 1)\n(command "_ZOOM" "Tout")')
+        check([*identity, "--format", "json", "--output", report.name, "--junit", xml.name, cad.name], 0)
+        data = json.loads(report.read_text())
+        assert "ALV-CMD-003" in data["rules"]
+        first, second, third = data["findings"]
+        assert all(f["id"] == "ALV-CMD-003" for f in data["findings"])
+        assert (first["line"], first["column"]) == (1, 10)
+        assert first["suggestions"][0]["expression"] == '"_.LINE"'
+        assert second["suggestions"][0]["expression"] == '"_ZOOM"'
+        assert not third.get("suggestions")
+        assert "_.LINE" in ET.parse(xml).find(".//testcase[@name='ALV-CMD-003']/system-out").text
+        cad.write_text('(command "_DONUT")')
+        check([*identity, cad.name], 2, "unknown dispatch")
+        cad.write_text('(command "_.DONUT")')
+        check([*identity, cad.name], 0)
+        cad.write_text('(command "_LINE")')
+        check([*portable, "--format", "json", "--output", report.name, cad.name], 0)
+        assert "ALV-CMD-003" not in json.loads(report.read_text())["rules"]
+        for level, status in [("off", 0), ("error", 1)]:
+            migration.write_text(f'(alv-policy :schema 1 {contract} :rules (("ALV-CMD-003" :level :{level})))')
+            check([*identity, "--format", "sarif", "--output", report.name, cad.name], status)
+            results = json.loads(report.read_text())["runs"][0]["results"]
+            assert [r["ruleId"] for r in results] == (["ALV-CMD-003"] if status else [])
+
         (root / "math.lsp").write_text("(setq n (- 2 2)) (/ 1 n)")
         check(["--advanced", "math.lsp"], 1, "ALV-TYPE-003")
         check(["--advanced", *preview, "math.lsp"], 2, "requires correctness")
