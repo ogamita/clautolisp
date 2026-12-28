@@ -216,6 +216,10 @@ ALV-CMD-015 accepts _.LIMITS with _ON or _OFF in a single COMMAND, COMMAND-S or 
 
 For BricsCAD 26.2.7 on macOS, _.ERASE of one live standalone POINT followed by the empty terminator may suggest ENTDEL. Add "no-preselection" to the erasure assumptions. OOPS can restore a different point and ENTDEL preserves an unrelated implied selection. Visible OOPS or selection queries suppress advice.
 
+** Support BricsCAD 25.2.05 on Windows
+
+For the fr_FR build select =bricscad-v25= and =:host "bricscad" :version "25.2.05" :platform "windows"=. ALV-CMD-015 covers ORTHO, GRID, SNAP, LIMITS and a single live POINT for ERASE under the same assumptions as V26 on macOS.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

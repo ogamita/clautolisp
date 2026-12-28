@@ -4,7 +4,7 @@ _alv_complete() {
     case "$previous" in
         --profile) choices='correctness refactoring architecture syntax-preview calls-preview' ;;
         --format) choices='unix json sexp junit sarif' ;;
-        --dialect) choices='strict lax clautolisp autocad-2022 autocad-2026 bricscad-v26' ;;
+        --dialect) choices='strict lax clautolisp autocad-2022 autocad-2026 bricscad-v25 bricscad-v26' ;;
         --encoding) choices='utf-8 utf-16le utf-16be cp1252' ;;
         *) case "$word" in
                -*) choices='--advanced --infer-dependencies --config --exceptions --profile --format --output --junit --dialect --encoding --global --require-declarations --help --version --' ;;

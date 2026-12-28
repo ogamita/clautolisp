@@ -82,6 +82,25 @@ the input. The policy still covers indirect observers and external code.
   :live-points ("E")))
 #+end_example
 
+* Windows batch evidence
+
+Use an isolated MSYS2 directory and a fresh disposable drawing. Concatenate
+tests/bricscad-migration.lsp and tests/bricscad-erase.lsp in that order
+into probe.lsp. Select the exact installation with ALFE, for example
+
+#+begin_src sh
+alfe --no-init --bricscad --cad bricscad-v25-fr_FR --backend launch --mode batch --timeout 150 -l "$(cygpath -m "$PWD/probe.lsp")"
+#+end_src
+
+The tests use archived OBSERVE lines, including a version header for each
+part. They compare both before and after states against the V26 fixtures.
+Use the erasure policy above with the target substitutions below. A
+different version or platform requires independent observations.
+
+** Support BricsCAD 25.2.05 on Windows
+
+For the fr_FR build select =bricscad-v25= and =:host "bricscad" :version "25.2.05" :platform "windows"=. ALV-CMD-015 covers ORTHO, GRID, SNAP, LIMITS and a single live POINT for ERASE under the same assumptions as V26 on macOS.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

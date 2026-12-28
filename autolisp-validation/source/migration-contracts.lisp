@@ -41,26 +41,29 @@
     ("_.LIMITS" :command :command-s :vl-cmdf)
     ("_.ORTHO" :command :command-s :vl-cmdf)))
 
-(defun migration-host (policy dialect)
-  (when (equal (getf policy :platform) "macos")
-    (cond ((and (equal dialect "clautolisp") (equal (getf policy :host) "cador")
-                (equal (getf policy :version) "2.6.218")) :cador)
-          ((and (equal dialect "bricscad-v26") (equal (getf policy :host) "bricscad")
-                (equal (getf policy :version) "26.2.7")) :bricscad))))
+(defparameter *migration-targets*
+  '(("clautolisp" "cador" "2.6.218" "macos" "tests/migration-probe.lsp")
+    ("bricscad-v25" "bricscad" "25.2.05" "windows" "tests/bricscad-v25-25.2.05-windows.txt")
+    ("bricscad-v26" "bricscad" "26.2.7" "macos" "tests/bricscad-migration.txt"
+     "tests/bricscad-erase.txt")))
+
+(defun migration-target (policy dialect)
+  (let ((key (list dialect (getf policy :host) (getf policy :version) (getf policy :platform))))
+    (find key *migration-targets* :test #'equal :key (lambda (row) (subseq row 0 4)))))
 
 (defun migration-proof (policy dialect driver tokens ignored)
   "Check one resolved pure trace. Caller proves binding provenance and API identity."
   (destructuring-bind (&optional command entry variable)
       (assoc (first tokens) *migration-recipes* :test #'equal)
-    (let* ((host (migration-host policy dialect))
-           (brics (eq host :bricscad))
+    (let* ((target (migration-target policy dialect))
+           (brics (equal (second target) "bricscad"))
            (facts (if variable *command-assumptions*
                       (append *command-assumptions* *erase-assumptions*
                               (when brics '("no-preselection")))))
            (arg (second tokens))
            (bit (cond ((equal arg "_ON") 1) ((equal arg "_OFF") 0))))
       (flet ((reject (why) (return-from migration-proof (values nil why))))
-        (unless host
+        (unless target
           (reject "Unverified CAD target"))
         (unless (and command (member driver (getf entry :drivers))
                      (or (not brics)
@@ -78,13 +81,10 @@
                          (member (second arg) (getf policy :live-points) :test #'equal)))
           (reject "Unverified prompt or entity"))
         (list :id (getf entry :id) :command (getf entry :command)
-              :driver (symbol-name driver) :target (if brics "bricscad-v26/bricscad/26.2.7/macos"
-                          "clautolisp/cador/2.6.218/macos")
+              :driver (symbol-name driver) :target (format nil "~{~A~^/~}" (subseq target 0 4))
               :family "autolisp" :apis (getf entry :apis) :proof "conditional"
               :assumptions (if variable facts (cons (format nil "live-point ~A" (second arg)) facts))
-              :evidence (list (cond ((not brics) "tests/migration-probe.lsp")
-                                    (variable "tests/bricscad-migration.txt")
-                                    (t "tests/bricscad-erase.txt"))
+              :evidence (list (or (and (not variable) (sixth target)) (fifth target))
                               "discarded result" command
                               (if variable arg "single POINT and empty terminator"))
               :unmet nil :expression (if variable (format nil "(setvar ~S ~D)" variable bit)

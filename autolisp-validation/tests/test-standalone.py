@@ -220,6 +220,35 @@ def test_program(source, *, installed=False):
             migration.write_text(erase_policy.replace(f'"{missing}"', ''))
             check([*opts, "--format", "json", "--output", report.name, cad.name], 2)
             assert not json.loads(report.read_text())["findings"]
+        windows_builds = []
+        windows_builds.append(("bricscad-v25", "25.2.05"))
+        for dialect, version in windows_builds:
+            fixture = f"{dialect}-{version}-windows.txt"
+            observed = Path(__file__).with_name(fixture).read_text().splitlines()
+            assert version in observed[0] and observed[0] == observed[len(archive)]
+            assert observed[1:len(archive)] == archive[1:]
+            assert observed[len(archive)+1:] == erase_rows[1:]
+            windows = erase_policy.replace("bricscad-v26", dialect).replace(
+                "26.2.7", version).replace("macos", "windows")
+            migration.write_text(windows)
+            commands = ['(command "_.ORTHO") (command "_ON")']
+            expected = ['(setvar "ORTHOMODE" 1)']
+            for driver in ("command", "command-s", "vl-cmdf"):
+                for command, var in modes.items():
+                    for bit, opt in enumerate(("_OFF", "_ON")):
+                        commands.append(f'({driver} "_.{command}" "{opt}")')
+                        expected.append(f'(setvar "{var}" {bit})')
+            cad.write_text("\n".join(commands + [erase, "nil"]))
+            check([*opts, "--format", "json", "--output", report.name, cad.name], 0)
+            suggestions = [hit["suggestions"][0] for hit in json.loads(report.read_text())["findings"]]
+            assert [s["expression"] for s in suggestions] == expected + ["(entdel E)"]
+            assert all(s["target"] == f"{dialect}/bricscad/{version}/windows"
+                       and f"tests/{fixture}" in s["evidence"] for s in suggestions)
+            for wrong in (windows.replace(version, "27.0.07"), windows.replace("windows", "macos"),
+                          windows.replace(dialect, "bricscad-v26")):
+                migration.write_text(wrong)
+                check([*opts, "--format", "json", "--output", report.name, cad.name], 2)
+                assert not json.loads(report.read_text())["findings"]
         (root / "math.lsp").write_text("(setq n (- 2 2)) (/ 1 n)")
         check(["--advanced", "math.lsp"], 1, "ALV-TYPE-003")
         check(["--advanced", *preview, "math.lsp"], 2, "requires correctness")

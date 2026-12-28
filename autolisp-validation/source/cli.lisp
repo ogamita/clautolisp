@@ -4,7 +4,7 @@
   (format stream "Usage: alv [OPTIONS] [--] FILE ...~%~
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
                   --profile correctness|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
-                  ALV-CMD-015 requires a Cador or BricsCAD V26 :migration contract in --config.~%~
+                  ALV-CMD-015 requires a target-specific :migration contract in --config.~%~
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
                   --advanced   --infer-dependencies   --config FILE   --exceptions FILE~%~
                   --format unix|json|sexp|junit|sarif   --output FILE   --junit FILE~%~

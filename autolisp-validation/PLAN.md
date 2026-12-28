@@ -113,3 +113,10 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 - [x] Compare SNAP with SNAPMODE.
 - [x] Compare LIMITS with LIMCHECK.
 - [x] Compare single POINT erasure with ENTDEL, including OOPS and selection.
+
+## Windows CAD migration
+
+- [x] BricsCAD V25 fr_FR
+- [ ] BricsCAD V27 fr_FR
+- [ ] BricsCAD V27 en_US
+- [ ] AutoCAD 2022 Core Console
