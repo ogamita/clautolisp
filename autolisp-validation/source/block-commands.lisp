@@ -115,6 +115,11 @@
          (funcall issue "ALV-CMD-138" (first args)
                   "AutoCAD does not accept -PARAMETERS in the Block Editor. Close the editor first" :warning)
          (setf (effect-state-facts state) facts))
+        ((and (equal name "-PARAMETERS")
+              (member (string-literal (second args)) '("_P" "_PROPERTIES") :test #'equalp))
+         (funcall issue "ALV-CMD-139" (second args)
+                  "The Properties option of -PARAMETERS is specific to BricsCAD. Use a target-specific branch"
+                  :warning))
         ((member name '("BEDIT" "BCLOSE") :test #'equal)
          (let* ((open (equal name "BEDIT"))
                 (outcome (getf facts (if open :bedit-result :bclose-result))))

@@ -808,6 +808,10 @@ ALV-CMD-137 checks successful BricsCAD V25 DEPARAMETRIZE under --advanced with :
 
 ALV-CMD-138 checks AutoCAD -PARAMETERS under --advanced using :blockeditor 1 or a verified BEDIT transition. A successful BCLOSE ends the restriction. The rejected invocation does not change editor state.
 
+** Check the BricsCAD parameter Properties option on AutoCAD
+
+ALV-CMD-139 checks the first option of AutoCAD -PARAMETERS under --advanced. Properties belongs to the BricsCAD contract. ALV excludes invocations already rejected by the Block Editor and does not interpret parameter names as options.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

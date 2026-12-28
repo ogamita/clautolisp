@@ -1653,4 +1653,11 @@
                               facts "autocad-2022")))
     (assert (not (drawing-hit "ALV-CMD-138" source nil "autocad-2022")))
     (assert (not (drawing-hit "ALV-CMD-138" source facts "bricscad-v25"))))
+  (let ((source "(command \"_.-PARAMETERS\" \"_Properties\" \"length\" 1 5)"))
+    (assert (drawing-hit "ALV-CMD-139" source nil "autocad-2022"))
+    (assert (not (drawing-hit "ALV-CMD-139" source nil "bricscad-v25")))
+    (assert (not (drawing-hit "ALV-CMD-139" source '(:blockeditor 1) "autocad-2026")))
+    (assert (not (drawing-hit "ALV-CMD-139" "(command \"_.-PARAMETERS\" \"_Edit\" \"_Properties\" \"1\")"
+                              nil "autocad-2022")))
+    (assert (not (drawing-hit "ALV-CMD-139" "(command \"_.-PARAMETERS\" option)" nil "autocad-2026"))))
   :done)

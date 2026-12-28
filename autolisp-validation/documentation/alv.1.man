@@ -391,6 +391,8 @@ ALV-CMD-136 checks native DELCONSTRAINT All under --advanced. List known constra
 ALV-CMD-137 checks successful BricsCAD V25 DEPARAMETRIZE under --advanced with :deparametrize-result "success". Identify known parametric inserts in :parametric-inserts ("part") and later editing requirements in :parameter-edits ("part"). The Entire drawing option covers every known parametric insert.
 .PP
 ALV-CMD-138 checks AutoCAD -PARAMETERS under --advanced using :blockeditor 1 or a verified BEDIT transition. A successful BCLOSE ends the restriction. The rejected invocation does not change editor state.
+.PP
+ALV-CMD-139 checks the first option of AutoCAD -PARAMETERS under --advanced. Properties belongs to the BricsCAD contract. ALV excludes invocations already rejected by the Block Editor and does not interpret parameter names as options.
 .SH EXIT STATUS
 .TP
 .B 0
