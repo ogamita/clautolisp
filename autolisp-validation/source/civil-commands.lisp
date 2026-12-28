@@ -38,6 +38,13 @@
   (when (member name '("CORRIDOR" "CORRIDOREDIT") :test #'equal)
     (check-region-stations facts (first args) issue))
   (when (member name '("TIN" "-TIN") :test #'equal)
+    (loop for (id deviation tolerance) in (getf facts :simplified-vertices)
+          when (and (> deviation tolerance) (member id (getf facts :survey-controls) :test #'equal))
+            do (funcall issue "ALV-CMD-320" (first args)
+                        (format nil "Simplifying away survey vertex ~A gives deviation ~D above tolerance ~D. Retain the vertex"
+                                id deviation tolerance)
+                        :warning)
+               (return))
     (let ((links (getf facts :tin-live-links :unknown)))
       (unless (eq links :unknown)
         (let* ((needed (intersection (getf facts :tin-inputs) (getf facts :tin-auto-refresh) :test #'equal))

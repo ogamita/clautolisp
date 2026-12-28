@@ -753,6 +753,8 @@ ALV-CMD-317 checks BricsCAD V25 CORRIDORTEMPLATEELEMENT under --advanced. Specif
 ALV-CMD-318 checks BricsCAD V25 CORRIDORTEMPLATEELEMENTEDIT under --advanced. Specify :template-removals and :template-dependencies as lists of (kind ID) pairs in the selected template. Use point, link, shape or target and stable IDs. Include only completed removals and dependencies still required after migration.
 .PP
 ALV-CMD-319 checks BricsCAD V25 TIN and -TIN under --advanced. List source IDs in :tin-inputs, the complete subset linked in the current mode in :tin-live-links and IDs requiring automatic updates in :tin-auto-refresh. Omit manually rebuilt inputs from the last list. Unknown links and writes to CVASSOCIATIVITY suppress the comparison. No bit masks are inferred.
+.PP
+ALV-CMD-320 checks BricsCAD V25 TIN and -TIN under --advanced. Set :survey-controls to required survey vertex IDs. Supply :simplified-vertices rows (ID absolute-deviation tolerance) for vertices removed by simplification, using nonnegative integers in the same project units. Equality is allowed.
 .SH EXIT STATUS
 .TP
 .B 0
