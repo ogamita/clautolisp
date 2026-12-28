@@ -46,7 +46,7 @@
                       (intersection (rest (first edges)) (rest edge) :test #'equal)))
                (rest edges)))))
 
-(defun check-surface-command (analysis target name args facts issue)
+(defun check-surface-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :autocad)
              (member name '("PLANESURF" "THICKEN") :test #'equal))
     (check-surface-retention analysis name args facts issue))
@@ -67,6 +67,15 @@
        (when (and edges (not (mesh-cycle-p edges)))
          (funcall issue "ALV-CMD-448" (first args)
                   "The four edge curves do not form one closed loop. Check endpoint connectivity before EDGESURF"
+                  :warning))))
+    ((and (equal name "REVSURF") (edge-input-p (second args)) (edge-input-p (third args)))
+     (let ((start (command-number (fourth values)))
+           (sweep (command-number (fifth values)))
+           (end (getf facts :revolution-end-degrees)))
+       (when (and start sweep end (not (zerop (mod start 360)))
+                  (= sweep (/ (first end) (second end))))
+         (funcall issue "ALV-CMD-450" (fifth args)
+                  (format nil "REVSURF takes an included sweep from ~A degrees. Subtract the start from the intended end and choose the required direction" start)
                   :warning))))
     ;; End of surface checks.
     ))

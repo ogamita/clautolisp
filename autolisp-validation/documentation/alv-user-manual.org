@@ -2081,6 +2081,10 @@ ALV-CMD-448 checks AutoCAD and BricsCAD EDGESURF under --advanced. Provide four 
 
 ALV-CMD-449 checks AutoCAD and BricsCAD EDGESURF under --advanced. Specify :surface-m-edges for the intended M edge or its opposite and provide the four endpoint rows as for ALV-CMD-448. ALV checks unequal positive :surftab1 and :surftab2 densities, including literal SETVAR updates, when the first curve is adjacent to a required M edge.
 
+** Check revolved mesh sweeps against absolute end angles
+
+ALV-CMD-450 checks AutoCAD and BricsCAD REVSURF under --advanced. Specify :revolution-end-degrees (signed-numerator positive-denominator) for the desired absolute end under degree input. ALV checks for that value in the included-angle slot when the start differs from zero modulo a turn. Converted sweeps and unknown angles are excluded.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
