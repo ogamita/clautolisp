@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check Inventor project changes requiring an AutoCAD restart. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check display resolution increases mistaken for curve edits. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check animation assignments on existing playback views. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

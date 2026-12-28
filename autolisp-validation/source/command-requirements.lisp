@@ -275,6 +275,8 @@
                     :viewback-use ("undo" "navigate")
                     :model-undo ("failed" "success")
                     :curve-use ("geometry" "display")
+                    :project-change ("changed" "unchanged")
+                    :project-resolution ("immediate" "after-restart")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

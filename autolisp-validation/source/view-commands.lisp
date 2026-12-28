@@ -354,5 +354,12 @@
          (funcall issue "ALV-CMD-254" (third args)
                   "Increasing VIEWRES only smooths the display. Edit the curve to change its geometry"
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "VIEWSETPROJ")
+          (equal "changed" (getf facts :project-change))
+          (equal "immediate" (getf facts :project-resolution))
+          (intersection (getf facts :open-drawings) (getf facts :inventor-drawings) :test #'string-equal))
+     (funcall issue "ALV-CMD-255" (first args)
+              "An open drawing contains Inventor views. Restart AutoCAD and verify the project file before resolving references"
+              :warning))
     ;; End of view checks.
     ))

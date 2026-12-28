@@ -1298,6 +1298,10 @@ ALV-CMD-253 checks AutoCAD VIEWPLAY under --advanced. Supply :named-views and :a
 
 ALV-CMD-254 checks Native VIEWRES under --advanced. Specify :viewres 100 as the verified initial circle zoom percentage (1 to 20000) and :curve-use "geometry" for a required geometry change or "display" for screen smoothness. Compare the numeric response after the fast zoom prompt with the initial percentage.
 
+** Check Inventor project changes requiring an AutoCAD restart
+
+ALV-CMD-255 checks AutoCAD VIEWSETPROJ under --advanced. Identify open drawings in :open-drawings and drawings containing Inventor views in :inventor-drawings. Specify :project-change "changed" or "unchanged" and :project-resolution "immediate" or "after-restart". A changed project is deferred when the two drawing inventories overlap.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
