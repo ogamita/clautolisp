@@ -653,7 +653,9 @@ application for headless interactive/scriptable testing (generalises cador)."
                ;; catalogue entries BricsCAD does not define).
                "clautolisp/cador"
                ;; terminal.lisp: the Windows console code page (-Eterminal).
-               "cffi")
+               "cffi"
+               ;; parent-watch.lisp: the thread of --exit-with-parent.
+               "bordeaux-threads")
   :serial t
   :components
   ((:file "autolisp-cli/source/package")
@@ -665,6 +667,7 @@ application for headless interactive/scriptable testing (generalises cador)."
    (:file "autolisp-cli/source/environment")
    (:file "autolisp-cli/source/debugger")
    (:file "autolisp-cli/source/interrupt")
+   (:file "autolisp-cli/source/parent-watch")
    (:file "autolisp-cli/source/terminal")
    (:file "autolisp-cli/source/transmit")
    (:file "autolisp-cli/source/engine"))

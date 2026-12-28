@@ -1,0 +1,22 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-idle-hosted-engine-cpu: an engine waiting for requests uses 45 % of a core
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: performance
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-28
+
+* Observation
+
+On 2026-12-28 six orphaned =clautolisp-sbcl= engines
+([[file:../closed/hosted-engine-orphans-after-killed-parent.issue][hosted-engine-orphans-after-killed-parent]]) had nothing to do but poll in
+=autolisp-protocol-server-loop= (100 ms per turn), and each used about 45 % of
+a core on the macOS runner. A loop that sleeps should use close to nothing.
+
+* To do
+
+- Measure an idle engine: one hosted by the file-protocol tests, left at READY.
+- Find where the time goes: the sleep itself (is it a busy wait?), the reading
+  of the protocol files, or the interpretation.
+- A test that bounds the processor time of an engine that waits.

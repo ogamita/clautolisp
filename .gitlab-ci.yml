@@ -909,6 +909,7 @@ documentation:
     # naming no line; `glab ci lint' only reads this file
     # (native-pipeline-yaml-not-linted).
     - make check-native-pipeline-yaml
+    - make check-ci-sweep-orphan-engines
     # XeLaTeX has NO font fallback: a glyph the body face lacks is dropped,
     # the PDF is produced successfully, and the character is simply gone.
     # Cheap and BEFORE the build, for the same reason as the check above --
