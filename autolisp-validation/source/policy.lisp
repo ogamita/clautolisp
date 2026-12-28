@@ -147,6 +147,7 @@
     (:overlap-entities ("a" "b"))
     (:locked-entities ("part"))
     (:frozen-entities ("other"))
+    (:nested-xrefs ("parts/a.dwg")) (:repair-files ("root.dwg"))
     (:recovery-file "drawing.dxf")
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
@@ -179,7 +180,7 @@
                            (not (equal (subseq value 1 3) (nthcdr 3 value)))))
                      ((getf *command-fact-domains* key)
                       (member value (getf *command-fact-domains* key) :test #'equal))
-                     ((or (member key *entity-binding-keys*) (member key '(:required-effects :referenced-scales)))
+                     ((or (member key *entity-binding-keys*) (member key '(:nested-xrefs :repair-files :required-effects :referenced-scales)))
                        (and (listp value) (every (lambda (x) (and (stringp x) (plusp (length x)))) value)))
                      (t (and (stringp value) (plusp (length value)))))
               do (error "Invalid drawing fact ~A" key)))

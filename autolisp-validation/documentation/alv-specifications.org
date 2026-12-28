@@ -576,6 +576,10 @@ ALV-CMD-079 checks native EXPLODE under --advanced with :command-facts (:locked-
 
 ALV-CMD-080 checks literal RECOVER and RECOVERALL DXF inputs on native CAD under --advanced with :command-facts (:recovery-use "repair"). A dialog selection can be supplied as :recovery-file "drawing.dxf". The validator never opens that file. Choose "validate" for an independent validation step.
 
+** Check RECOVERALL against the authorized drawing set
+
+ALV-CMD-081 checks RECOVERALL under --advanced for native CAD. Supply :command-facts (:recovery-file "root.dwg" :nested-xrefs ("parts/a.dwg") :repair-files ("root.dwg")). Use resolved paths with the same spelling throughout, including all indirect references. The declared graph applies only to its root. ALV checks membership without accessing drawing files.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

@@ -13,6 +13,15 @@
 
 (defun check-file-command (target name args facts issue)
   (declare (ignore target))
+  (when (and (equal name "RECOVERALL") (getf facts :repair-files)
+             (getf facts :recovery-file)
+             (equal (getf facts :recovery-file) (command-file (rest args) (getf facts :recovery-file))))
+    (let ((outside (find-if-not (lambda (path) (member path (getf facts :repair-files) :test #'equal))
+                                (getf facts :nested-xrefs))))
+      (when outside
+        (funcall issue "ALV-CMD-081" (first args)
+                 (format nil "RECOVERALL can resave the unauthorized reference ~A. Isolate the drawing graph first" outside)
+                 :warning))))
   (cond
     ((and (member name '("RECOVER" "RECOVERALL") :test #'equal)
           (equal "repair" (getf facts :recovery-use))

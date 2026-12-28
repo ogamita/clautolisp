@@ -5942,14 +5942,14 @@
     (:id "ALV-CMD-080-NEG" :kind :negative :status :scenario :fixture "For DXF use independent validation or prove supported DWG repair input" :expect :no-finding)
     (:id "ALV-CMD-080-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-081" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-081" :revision 2 :category :cmd :volume :cad
    :title "RECOVERALL writes nested reference files outside authorized repair scope"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :file-contracts :project-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "RECOVERALL writes nested reference files outside authorized repair scope" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: RECOVERALL")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: RECOVERALL" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-081-POS" :kind :positive :status :scenario :fixture "Verified nested xref outside permitted write set; RECOVERALL invoked to repair only root drawing" :expect :finding)
     (:id "ALV-CMD-081-NEG" :kind :negative :status :scenario :fixture "Use isolated copy of entire dependency graph or authorize all recovered files" :expect :no-finding)

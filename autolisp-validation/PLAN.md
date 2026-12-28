@@ -219,3 +219,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-078 Check protected properties in OVERKILL selections.
 - [x] ALV-CMD-079 Check EXPLODE selections on locked or frozen layers.
 - [x] ALV-CMD-080 Check DXF repair assumptions in drawing recovery.
+- [x] ALV-CMD-081 Check RECOVERALL against the authorized drawing set.
