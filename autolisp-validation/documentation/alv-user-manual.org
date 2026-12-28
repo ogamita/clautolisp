@@ -1657,6 +1657,10 @@ ALV-CMD-342 checks AutoCAD GEOREMOVE under --advanced. Set :geo-remove-result to
 
 ALV-CMD-343 checks AutoCAD GEOMARKLATLONG under --advanced. Latitude must lie within the inclusive interval from -90 to +90 degrees. ALV checks numeric ranges and signed decimal or degrees/minutes/seconds strings up to 64 characters. Unknown values, malformed components and ranges crossing a limit remain inconclusive.
 
+** Validate marker longitude after a valid latitude
+
+ALV-CMD-344 checks AutoCAD GEOMARKLATLONG under --advanced. After a latitude within its documented range, ALV checks longitude against the inclusive interval from -180 to +180 degrees. Numeric ranges and signed decimal or DMS strings are supported. An unresolved latitude leaves the next prompt uncertain.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

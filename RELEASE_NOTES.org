@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Validate marker longitude after a valid latitude. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Validate marker latitude in decimal degrees and DMS. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Track geographic removal through subsequent map operations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

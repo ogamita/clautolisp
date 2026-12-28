@@ -98,6 +98,11 @@
               "GEOREMOVE cleared the geographic reference. Set the location and map prerequisites again before using the map"
               :warning))
     ((and (target-matches-p target :autocad) (equal name "GEOMARKLATLONG"))
+     (let ((latitude (geographic-range (second values))))
+       (when (and latitude (<= -90 (second latitude) (third latitude) 90)
+                  (outside-degree-limit-p (geographic-range (third values)) 180))
+         (funcall issue "ALV-CMD-344" (third args)
+                  "Longitude lies outside -180 to +180 degrees. Verify units and longitude sign" :warning)))
      (when (outside-degree-limit-p (geographic-range (second values)) 90)
        (funcall issue "ALV-CMD-343" (second args)
                 "Latitude lies outside -90 to +90 degrees. Verify units and latitude/longitude order" :warning)))
