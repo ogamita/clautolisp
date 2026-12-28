@@ -1873,6 +1873,10 @@ ALV-CMD-396 checks AutoCAD PCEXTRACTEDGE under --advanced. Provide :segment-norm
 
 ALV-CMD-397 checks AutoCAD PCEXTRACTSECTION under --advanced. Provide :cloud-sections rows (cloud-variable status) for existing section objects, with status "live" or "disabled". Only an identified disabled section on the selected scan triggers the warning. Omitted or rebound selections are unknown.
 
+** Check point cloud section boundaries against required scan coverage
+
+ALV-CMD-398 checks AutoCAD PCEXTRACTSECTION under --advanced. Specify :scan-coverage as required group IDs and :section-coverage rows (cloud-variable group-ID ...) for the complete groups inside each section boundary. A row with only the variable means no included groups. Omit unknown boundaries. Known disabled sections are handled by ALV-CMD-397.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

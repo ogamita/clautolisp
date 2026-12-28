@@ -528,6 +528,13 @@
     ((and (target-matches-p target :autocad) (equal name "PCEXTRACTSECTION")
           (edge-input-p (second args)) (name-of (second args)))
      (let ((status (second (assoc (name-of (second args)) (getf facts :cloud-sections) :test #'string-equal))))
+       (let* ((row (assoc (name-of (second args)) (getf facts :section-coverage) :test #'string-equal))
+              (missing (and row (not (equal status "disabled"))
+                            (set-difference (getf facts :scan-coverage) (rest row) :test #'equal))))
+         (when missing
+           (funcall issue "ALV-CMD-398" (second args)
+                    (format nil "Section boundary excludes ~{~A~^, ~}. Adjust the section extent and verify extracted coverage" missing)
+                    :warning)))
        (when (equal status "disabled")
          (funcall issue "ALV-CMD-397" (second args)
                   "The selected cloud has a disabled section. Enable and verify live sectioning before extracting geometry"

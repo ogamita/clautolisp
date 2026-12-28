@@ -251,7 +251,7 @@
                                       (list* :removed-subentities
                                              (remove (name-of target) rows :key #'second :test #'string-equal)
                                              (effect-state-facts s)))))
-                         do (dolist (key '(:result-segments :selected-edge-counts :removed-subentities :wire-diameters :part-directions :form-parameters :repair-effects :part-constraints :solid-features :flange-neighbors :folded-models :sheet-features :profile-vertices :flange-angles :required-materials :cloud-formats :parent-views :surface-acceptance :object-urls :resolved-links :point-filter-keys :alignment-types :volume-coverage :volume-revisions :scan-segments :segment-normals :cloud-sections :entity-sizes :structural-axes :path-z-ranges :external-instances :section-files :xref-edit-files :data-link-files))
+                         do (dolist (key '(:result-segments :selected-edge-counts :removed-subentities :wire-diameters :part-directions :form-parameters :repair-effects :part-constraints :solid-features :flange-neighbors :folded-models :sheet-features :profile-vertices :flange-angles :required-materials :cloud-formats :parent-views :surface-acceptance :object-urls :resolved-links :point-filter-keys :alignment-types :volume-coverage :volume-revisions :scan-segments :segment-normals :cloud-sections :section-coverage :entity-sizes :structural-axes :path-z-ranges :external-instances :section-files :xref-edit-files :data-link-files))
                               (let ((links (getf (effect-state-facts s) key)))
                                 (when (assoc (name-of target) links :test #'string-equal)
                                   (setf (effect-state-facts s)

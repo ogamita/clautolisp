@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check point cloud section boundaries against required scan coverage. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check live section status for the selected point cloud. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check segment adjacency and parallel planes before edge extraction. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
