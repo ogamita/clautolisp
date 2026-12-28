@@ -408,6 +408,35 @@ alongside tui/gui/auto; a typo is a usage error (dcl-ncurses-renderer.issue)."
   (is (eql 42 (clautolisp.autolisp-cli:call-at-action-boundaries
                nil 1 :expression nil (lambda () 42)))))
 
+;;; --- --exit-with-parent (hosted-engine-orphans-after-killed-parent) -------
+;;;
+;;; The program that ships is tested by shipped-parent-exit-test.sh, which
+;;; kills a real parent. Here: the option's value, and the watch itself.
+
+(test process-id-option-value
+  (is (eql 1 (clautolisp.autolisp-cli:parse-process-id "1" "--exit-with-parent")))
+  (is (eql 4242 (clautolisp.autolisp-cli:parse-process-id "4242" "--exit-with-parent")))
+  (dolist (value '("" "0" "-3" "abc" "12x"))
+    (signals clautolisp.autolisp-cli:cli-usage-error
+      (clautolisp.autolisp-cli:parse-process-id value "--exit-with-parent"))))
+
+(test parent-watch-calls-exit-only-without-the-parent
+  (let ((parent (clautolisp.autolisp-cli:current-parent-process-id))
+        (clautolisp.autolisp-cli::*parent-watch-interval* 1/20))
+    (if (null parent)
+        (is (null (clautolisp.autolisp-cli:start-parent-watch 1))
+            "no parent process id on MS-Windows: no watch")
+        (flet ((exit-called-p (pid)
+                 (let* ((called nil)
+                        (thread (clautolisp.autolisp-cli:start-parent-watch
+                                 pid :exit (lambda () (setf called t)))))
+                   (loop repeat 40 until called do (sleep 1/20))
+                   (when (bordeaux-threads:thread-alive-p thread)
+                     (bordeaux-threads:destroy-thread thread))
+                   called)))
+          (is (not (exit-called-p parent)))
+          (is (exit-called-p (+ parent 1)))))))
+
 ;;; --- the encoding replacement options (encoding-replacement-character-option) ---
 
 (defun %parse-common (&rest argv)

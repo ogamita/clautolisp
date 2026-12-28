@@ -521,6 +521,10 @@ test:alfe:macos:
     # such a skip into a failure (alfe-clautolisp-backend-semantic-parity).
     # Here it is the native verification of that table (file polling of the
     # action boundaries, process streams, paths) on macOS.
+    #
+    # First, end the engines that cancelled jobs of this lane left behind on
+    # this shell runner (hosted-engine-orphans-after-killed-parent). Never fails.
+    - sh scripts/ci-sweep-orphan-engines.sh
     - make -C clautolisp build-clautolisp-sbcl
     - make -C autolisp-front-end test-sbcl
     - sh scripts/ci-build-cache.sh save fasl
