@@ -491,5 +491,12 @@
          (funcall issue "ALV-CMD-285" (second args)
                   "ATTACHURL Area creates a polyline on URLLAYER. Attach to an authorized existing object instead"
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "DETACHURL"))
+     (dolist (item (named-selection (rest args)))
+       (when (and (selected-entity-p item facts :url-area-polylines)
+                  (selected-entity-p item facts :required-polylines))
+         (funcall issue "ALV-CMD-286" item
+                  "DETACHURL deletes the area polyline. Preserve the required geometry before removing the hyperlink"
+                  :warning))))
     ;; End of file command checks.
     ))

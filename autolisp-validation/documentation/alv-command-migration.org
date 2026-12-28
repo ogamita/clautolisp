@@ -1345,6 +1345,10 @@ ALV-CMD-284 checks native SIGVALIDATE and BricsCAD V25 -SIGVALIDATE under --adva
 
 ALV-CMD-285 checks AutoCAD ATTACHURL under --advanced. Set :new-geometry "forbidden" or "allowed". Check Area with two nondegenerate rectangle corners and a supplied URL. Object attachments use existing geometry. Quoted points and fixed decimal coordinate strings are supported.
 
+** Check required area polylines before hyperlink removal
+
+ALV-CMD-286 checks AutoCAD DETACHURL under --advanced. Specify :url-area-polylines for bindings to polylines created by area hyperlinks and :required-polylines for bindings needed after removal. A completed selection is checked per object. Reassigning a binding invalidates its initial facts.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
