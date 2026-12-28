@@ -7,8 +7,8 @@
 (defstruct definition id name kind span bindings certainty arity body list-body)
 (defstruct occurrence name kind span owner binding symbol-record resolution certainty)
 (defstruct resolution occurrence cell origin caller target)
-(defstruct finding id fingerprint baseline waivers severity message span path reader-code byte-start byte-end)
-(defstruct analysis dialect advanced cache metrics dependencies units project flow last-value replaced comments audit (summaries (make-hash-table)) code-origins globals require-declarations disabled gaps calls-blocked-p
+(defstruct finding id suggestions fingerprint baseline waivers severity message span path reader-code byte-start byte-end)
+(defstruct analysis dialect migration advanced cache metrics dependencies units project flow last-value replaced comments audit (summaries (make-hash-table)) code-origins globals require-declarations disabled gaps calls-blocked-p
   (byte-maps (make-hash-table :test 'equal))
   (unit-forms nil) (resolutions nil) (indexed-objects (make-hash-table :test 'eq))
   (diagnostics '()) (definitions '()) (occurrences '())
@@ -55,8 +55,8 @@
 (defun form-items (object)
   (clautolisp.autolisp-reader:cons-object-elements object))
 
-(defun add-finding (analysis id message &key span path (severity :error) reader-code)
-  (push (make-finding :id id :message message :span span :path path
+(defun add-finding (analysis id message &key suggestions span path (severity :error) reader-code)
+  (push (make-finding :suggestions suggestions :id id :message message :span span :path path
                       :severity severity :reader-code reader-code)
         (analysis-diagnostics analysis)))
 

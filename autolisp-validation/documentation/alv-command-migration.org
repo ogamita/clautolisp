@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.1. Specification, not an implemented refactoring engine.
+Revision 0.2. Conditional advice for Cador. The analysis requirements below also describe future extensions.
 
 * Index command alternatives by prompt trace
 
@@ -12,11 +12,15 @@ The generated command alternatives catalogue lists ordered argument patterns for
 
 The =:migration= policy describes Cador 2.6.218 on macOS with dialect clautolisp. Only explicit ORTHO, SNAP, GRID and LIMITS switches and single live POINT erasure have contracts. Missing assumptions, observed results and other targets prevent suggestions. See alv-command-migration.org for probe evidence and policy syntax.
 
+* Report conditional command alternatives
+
+Use =alv --profile refactoring --config project.sexp drawing.lsp= for ALV-CMD-015. The architecture profile also runs advanced checks. Warnings include conditional advice in Unix and JUnit and structured suggestions in JSON, S-expressions and SARIF. No source is modified. Unverified command traces leave coverage incomplete (exit 2).
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
 the =refactoring= profile (also part of =architecture=); correctness
-alone does not enable it. Approved project adapters may provide
+alone does not enable it. Future project adapters may provide
 additional alternatives with their own versioned contracts.
 The canonical candidate inventory is =rules/command-alternatives.sexp=;
 its [[file:alv-command-alternatives.org][human-readable table]] is generated.
@@ -25,9 +29,40 @@ API family, API names, matching pattern, proof obligations, proposed
 advice, references and status. Prose match and obligation fields are
 study requirements, not executable predicates or equivalence proofs.
 Candidate and no-direct-alternative records alone cannot establish
-a finding. A future verified recipe needs a machine-checkable matcher,
+a finding. Each verified recipe needs a machine-checkable matcher,
 argument mapping, target/version/platform contract, applicability
 predicate and evidence with positive, negative and unknown fixtures.
+
+* Implemented scope
+
+Use the policy below with a source such as
+
+#+begin_src lisp
+(setq cmd (strcat "_." "ORTHO"))
+(command cmd "_ON")
+nil
+#+end_src
+
+The last form of a unit might supply a result. The trailing nil
+in this fixture makes the discarded result explicit.
+
+Only ordered top-level statements and PROGN sequences qualify. Direct
+primitive resolution must establish both driver and API. Arguments must
+be literals or variable reads with known values. STRCAT of literal strings
+in SETQ is folded up to 256 characters. Use exact global builtin command
+names with _. and options _ON or _OFF. Only COMMAND accepts the measured
+two-call variant, with _.ORTHO alone followed immediately by the option.
+The rule consumes a live point assertion after use or reassignment.
+Unknown effects invalidate command state. Function bodies, branch joins,
+aliases, interactive input, unverified targets, adapters and ActiveX
+remain outside these proofs. The preferred API list filters eligibility.
+A missing contract cannot authorize a recommendation.
+
+The diagnostic points at the command argument. The suggestion includes
+the complete call range, including the second call of a split trace.
+Its conditional proof depends on the listed project assertions. Set
+=:rules (("ALV-CMD-015" :level :error))= to fail on active findings.
+Normal exceptions and baselines apply to the parent rule.
 
 * Analysis
 
@@ -68,18 +103,17 @@ are advice, never automatic edits in the initial scope. They inherit
 the rule's waiver and severity policy; no independent CI failures.
 A project may prefer native portable AutoLISP to ActiveX.
 
-Illustrative Unix output for a hypothetical verified target and
-already-established trace (not output of an implemented analyzer):
+Abbreviated Unix output for a verified trace
 
 #+begin_example
-drawing.lsp:42:3: warning: ORTHO has a programmatic alternative [ALV-CMD-015]
+drawing.lsp:42:3: warning: ORTHO has a programmatic alternative under migration policy [ALV-CMD-015]
 drawing.lsp:42:3: note: ORTHO-EXPLICIT: consider (setvar "ORTHOMODE" 1)
 #+end_example
 
 The same diagnostic and suggestion text are preserved in the JUnit
 report; no additional testcase or failure is created for the note.
 
-* Acceptance matrix (additional design scenarios)
+* Acceptance matrix
 
 | Case | Expected outcome |
 |------+------------------|

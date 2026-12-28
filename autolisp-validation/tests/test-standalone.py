@@ -110,6 +110,41 @@ def test_program(source, *, installed=False):
         check(["inline.lsp"], 2, "Unauthorized")
         policy.write_text('(alv-policy :schema 1 :inline-rules ("ALV-CALL-002"))')
         check(["--config", policy.name, "inline.lsp"], 0, "waived")
+        migration = (root / "migration.sexp")
+        base = '''(alv-policy :schema 1 :targets ("clautolisp")
+          :migration (:host "cador" :version "2.6.218" :platform "macos"
+            :assume ("idle" "same-document" "unmodified-apis" "writable" "success"
+                     "no-reactors" "no-undo-observers" "no-command-observers"
+                     "no-oops" "no-selection-observers" "unlocked")
+            :live-points ("E")))'''
+        migration.write_text(base)
+        cad = root / "cad.lsp"
+        cad.write_text('(setq cmd "_.ORTHO")\n(command cmd)\n(command "_ON")\nnil')
+        opts = ["--config", migration.name, "--profile", "refactoring"]
+        check([*opts, cad.name], 0, 'note: ORTHO-EXPLICIT: consider (setvar "ORTHOMODE" 1)')
+        check([*opts, "--format", "json", "--output", report.name, "--junit", xml.name, cad.name], 0)
+        data = json.loads(report.read_text())
+        assert data["activeCount"] == 1 and "ALV-CMD-015" in data["rules"]
+        finding, = data["findings"]
+        suggestion, = finding["suggestions"]
+        assert finding["column"] == 10 and suggestion["line"] == 2 and suggestion["endLine"] == 3
+        assert suggestion["apis"] == ["setvar"] and suggestion["unmet"] == []
+        suite = ET.parse(xml).getroot()
+        cases = suite.findall(".//testcase[@name='ALV-CMD-015']")
+        assert len(cases) == 1 and suggestion["expression"] in cases[0].find("system-out").text
+        check([*opts, "--format", "sarif", "--output", "cmd.sarif", cad.name], 0)
+        result, = json.loads((root / "cmd.sarif").read_text())["runs"][0]["results"]
+        assert result["properties"]["suggestions"] == [suggestion]
+        migration.write_text(base[:-1] + ' :rules (("ALV-CMD-015" :level :error)))')
+        check([*opts, cad.name], 1, "error: ORTHO")
+        migration.write_text(base[:-1] + ' :inline-rules ("ALV-CMD-015"))')
+        cad.write_text('(command "_.ERASE" e "") ; alv-disable-line ALV-CMD-015 -- reviewed\nnil')
+        check([*opts, cad.name], 0, "waived")
+        cad.write_text('(vl-cmdf "_.GRID" "_OFF") nil')
+        check(["--profile", "architecture", "--config", migration.name, cad.name], 0, "GRID-EXPLICIT")
+        check([*opts, "--dialect", "bricscad-v26", cad.name], 2, "Unverified CAD target")
+        check(["--config", migration.name, "--format", "json", "--output", report.name, cad.name], 2)
+        assert "ALV-CMD-015" not in json.loads(report.read_text())["rules"]
         (root / "math.lsp").write_text("(setq n (- 2 2)) (/ 1 n)")
         check(["--advanced", "math.lsp"], 1, "ALV-TYPE-003")
         check(["--advanced", *preview, "math.lsp"], 2, "requires correctness")

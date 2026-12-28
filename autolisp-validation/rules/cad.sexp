@@ -380,7 +380,7 @@
   (:id "ALV-CAD-002" :revision 2 :category :cad :volume :cad
    :title "System variable unknown or unavailable on target"
    :class :c :scope :invocation :requires (:source-spans :ast :target :operator-contracts :sysvar-contracts :host-state)
-   :applicability (:source-available :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "System variable unknown or unavailable on target" :anchor "Offending token, form or invocation"
@@ -858,7 +858,7 @@
     (:id "ALV-CMD-014-NEG" :kind :negative :status :scenario :fixture "zero-argument wrapper" :expect :no-finding)
     (:id "ALV-CMD-014-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-015" :revision 2 :category :cmd :volume :cad
+  (:id "ALV-CMD-015" :revision 3 :category :cmd :volume :cad
    :title "Command invocation has an applicable programmatic alternative under migration policy"
    :class :p :scope :command-token :requires (:source-spans :ast :policy :command-contracts :command-traces :command-alternatives :project-contracts :code-flow :effects :host-state :abstract-values)
    :applicability (:source-available :policy-selected :verified-target-contract) :status :candidate :implementation :none

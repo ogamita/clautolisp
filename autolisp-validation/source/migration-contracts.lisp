@@ -64,3 +64,90 @@
                               (if variable arg "single POINT and empty terminator"))
               :unmet nil :expression (if variable (format nil "(setvar ~S ~D)" variable bit)
                                         (format nil "(entdel ~A)" (second arg))))))))
+
+(defun migration-location (start end)
+  (list :path (clautolisp.autolisp-reader:source-span-source-name start)
+        :line (clautolisp.autolisp-reader:source-span-start-line start)
+        :column (clautolisp.autolisp-reader:source-span-start-column start)
+        :end-line (clautolisp.autolisp-reader:source-span-end-line end)
+        :end-column (clautolisp.autolisp-reader:source-span-end-column end)))
+
+(defun check-command-migrations (analysis commands)
+  ;; Restrict advice to straight-line statements. A body can be reached
+  ;; with multiple dynamic environments and inconsistent traces.
+  (let* ((policy (getf (analysis-migration analysis) :migration))
+         (dialect (string-downcase (clautolisp.autolisp-reader:autolisp-dialect-name
+                                    (analysis-dialect analysis))))
+         (live (getf policy :live-points))
+         (idle t))
+    (labels
+        ((unknown (reason)
+           (setf live nil idle nil)
+           (coverage-gap analysis reason))
+         (token (arg value)
+           (cond ((string-literal arg))
+                 ((name-of arg)
+                  (cond ((and (eq value :unknown) (member (name-of arg) live :test #'equal))
+                         (list :entity (name-of arg)))
+                        ((string-literal value))))))
+         (trace-call (form record following discard-last)
+           (destructuring-bind (name values setvar entdel) record
+             (let* ((next (first following))
+                    (args (rest (form-items form)))
+                    (driver (find name '(:command :command-s :vl-cmdf) :test #'string=))
+                    (tokens (mapcar #'token args values))
+                    (other (gethash next commands))
+                    (split (and (eq driver :command) (equal tokens '("_.ORTHO"))
+                                (equal "COMMAND" (first other)) (= 1 (length (second other)))
+                                (third other))))
+               (remhash form commands)
+               (when split
+                 (remhash next commands)
+                 (setf tokens (append tokens (list (token (second (form-items next))
+                                                          (first (second other)))))))
+               (multiple-value-bind (suggestion reason)
+                   (migration-proof policy dialect driver tokens
+                                    (or discard-last (if split (rest following) following)))
+                 (cond
+                   ((not idle) (unknown "Command entry state unknown"))
+                   (reason (unknown reason))
+                   ((not (if (equal (first tokens) "_.ERASE") entdel setvar))
+                    (unknown "Replacement API binding unavailable"))
+                   (t
+                    (when (equal (first tokens) "_.ERASE")
+                      (setf live (remove (second (second tokens)) live :test #'equal)))
+                    (when split (push "adjacent COMMAND pair" (getf suggestion :evidence)))
+                    (add-finding
+                     analysis "ALV-CMD-015"
+                     (format nil "~A has a programmatic alternative under migration policy"
+                             (getf suggestion :command))
+                     :severity :warning :span (object-span (first args))
+                     :suggestions (list (append suggestion
+                                                (migration-location (object-span form)
+                                                                     (object-span (if split next form)))))))))
+               split)))
+         (statements (forms discard-last)
+           (loop while forms
+                 for form = (pop forms)
+                 for record = (gethash form commands)
+                 for op = (operator-name form)
+                 do (cond
+                      (record
+                       (when (trace-call form record forms discard-last)
+                         (pop forms)))
+                      ((equal op "PROGN")
+                       (statements (rest (form-items form)) (or forms discard-last)))
+                      ((equal op "SETQ")
+                       (loop for (var expr) on (rest (form-items form)) by #'cddr
+                             do (setf live (remove (name-of var) live :test #'equal))
+                                (when (and (proper-form-p expr)
+                                           (not (and (equal (operator-name expr) "STRCAT")
+                                                     (every #'string-literal (rest (form-items expr)))
+                                                     (not (gethash "STRCAT" (analysis-possible-writes analysis))))))
+                                  (setf live nil idle nil))))
+                      ((and op (not (member op '("DEFUN" "DEFUN-Q") :test #'equal)))
+                       (setf live nil idle nil))))))
+      (dolist (forms (reverse (analysis-unit-forms analysis)))
+        (statements forms nil))
+      (when (plusp (hash-table-count commands))
+        (coverage-gap analysis "Command outside a discarded straight-line statement")))))

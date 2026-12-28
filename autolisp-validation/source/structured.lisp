@@ -2,7 +2,8 @@
 
 (defun finding-data (finding)
   (let ((span (finding-span finding)))
-    (list :fingerprint (finding-fingerprint finding) :baseline (finding-baseline finding)
+    (append (when (finding-suggestions finding) (list :suggestions (finding-suggestions finding)))
+            (list :fingerprint (finding-fingerprint finding) :baseline (finding-baseline finding)
           :waivers (finding-waivers finding) :id (finding-id finding) :revision (rule-revision (finding-id finding))
           :severity (string-downcase (finding-severity finding))
           :message (finding-message finding) :path (diagnostic-path finding)
@@ -10,7 +11,7 @@
           :column (when span (clautolisp.autolisp-reader:source-span-start-column span))
           :end-line (when span (clautolisp.autolisp-reader:source-span-end-line span))
           :end-column (when span (clautolisp.autolisp-reader:source-span-end-column span))
-          :byte-start (finding-byte-start finding) :byte-end (finding-byte-end finding))))
+          :byte-start (finding-byte-start finding) :byte-end (finding-byte-end finding)))))
 
 (defun selected-rules (analysis profile)
   (remove-if (lambda (id)
@@ -26,7 +27,7 @@
                         (or (uiop:string-prefix-p "ALV-BIND-" id)
                             (uiop:string-prefix-p "ALV-CALL-" id)))
                    (member id (analysis-disabled analysis) :test #'equal)))
-             (append *phase-rules* (when (analysis-advanced analysis) (append *advanced-rules* *metric-rules* (mapcar #'first (advanced-option analysis :checks)))))))
+             (append *phase-rules* (when (analysis-migration analysis) '("ALV-CMD-015")) (when (analysis-advanced analysis) (append *advanced-rules* *metric-rules* (mapcar #'first (advanced-option analysis :checks)))))))
 
 (defun report-data (analysis profile)
   (list :schema 1 :scope (if (analysis-advanced analysis) "phase-3" "phase-2") :registry (registry-revision) :profile profile
@@ -60,7 +61,7 @@
         do (unless first (write-char #\, stream))
            (json-string (json-key key) stream)
            (write-char #\: stream)
-           (cond ((member key '(:metrics :dependencies :audit :sources :findings :gaps :rules :waivers :runs :results :locations :suppressions))
+           (cond ((member key '(:suggestions :apis :assumptions :evidence :unmet :metrics :dependencies :audit :sources :findings :gaps :rules :waivers :runs :results :locations :suppressions))
                   (write-char #\[ stream)
                   (loop for element in value for i from 0
                         do (when (plusp i) (write-char #\, stream))

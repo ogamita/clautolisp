@@ -3,12 +3,20 @@
 (defun usage (stream)
   (format stream "Usage: alv [OPTIONS] [--] FILE ...~%~
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
-                  --profile correctness|syntax-preview|calls-preview   (default correctness)~%~
+                  --profile correctness|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
+                  ALV-CMD-015 requires a verified :migration contract in --config.~%~
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
                   --advanced   --infer-dependencies   --config FILE   --exceptions FILE~%~
                   --format unix|json|sexp|junit|sarif   --output FILE   --junit FILE~%~
                   -h, --help   --version~%~
                   Exit 0 for no active errors, 1 for errors, 2 for failure or incomplete coverage.~%"))
+
+(defun profile-migration (profile policy)
+  ;; A selected rule with no target facts still reports missing coverage.
+  (let ((rule (assoc "ALV-CMD-015" (getf policy :rules) :test #'equal)))
+    (when (and (member profile '("refactoring" "architecture") :test #'equal)
+               (not (eq :off (getf (cdr rule) :level))))
+      (list :migration (getf policy :migration)))))
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
@@ -69,17 +77,19 @@
               globals (append globals (getf policy :globals))
               require-declarations (or require-declarations (getf policy :require-declarations)))
         (unless paths (error "No input files supplied"))
-        (unless (member profile '("correctness" "syntax-preview" "calls-preview") :test #'string=)
+        (unless (member profile '("correctness" "refactoring" "architecture" "syntax-preview" "calls-preview") :test #'string=)
           (error "Unsupported profile: ~A" profile))
         (unless (or (null encoding) (member (canonical-encoding encoding) '(:utf-16le :utf-16be :cp1252))
                     (clautolisp.autolisp-reader:external-format-available-p encoding))
           (error "Unsupported encoding: ~A" encoding))
+        (when (equal profile "architecture") (setf advanced t))
         (when (and (not advanced) (getf policy :checks))
           (error "Project checks require --advanced"))
-        (when (and advanced (not (equal profile "correctness")))
-          (error "--advanced requires correctness"))
+        (when (and advanced (search "-preview" profile))
+          (error "--advanced requires correctness, architecture or refactoring"))
         (setf paths (nreverse paths))
         (let ((analysis (analyze-files paths :dialect dialect
+                                       :migration (profile-migration profile policy)
                                        :advanced (when advanced (list* :infer-dependencies infer policy))
                                        :globals globals :require-declarations require-declarations
                                        :check-calls (not (string= profile "syntax-preview"))
@@ -94,11 +104,11 @@
                                 (truename (uiop:getcwd))))
           (emit-report analysis profile format output)
           (when junit (emit-report analysis profile "junit" junit))
-          (if (string= profile "correctness")
+          (if (not (search "-preview" profile))
               (if (= 2 (exit-status analysis))
                   (format *error-output* "alv: error: required correctness coverage incomplete: ~{~A~^, ~}~%"
                           (mapcar #'printable (coverage-reasons analysis)))
-                  (format *error-output* "alv: phase ~D correctness, ~D selected rules~%" (if advanced 3 2)
+                  (format *error-output* "alv: phase ~D ~A, ~D selected rules~%" (if advanced 3 2) profile
                           (length (selected-rules analysis profile))))
               (format *error-output* "alv: note: ~A only; full correctness not evaluated~%" profile))
           (exit-status analysis :profile profile)))

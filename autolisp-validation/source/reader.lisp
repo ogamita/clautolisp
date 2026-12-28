@@ -100,19 +100,19 @@
           (setf (gethash path (analysis-byte-maps analysis)) (byte-map text encoding start))
           (parse-source analysis path text))))))
 
-(defun analyze-string (text &key (path "<string>") (dialect "strict") (check-calls t) globals require-declarations advanced cache)
-  (let ((analysis (make-analysis :cache cache :advanced advanced :globals (mapcar #'string-upcase globals)
+(defun analyze-string (text &key (path "<string>") (dialect "strict") (check-calls t) globals require-declarations advanced migration cache)
+  (let ((analysis (make-analysis :migration migration :cache cache :advanced advanced :globals (mapcar #'string-upcase globals)
                                  :require-declarations require-declarations
                                  :dialect (resolve-reader-dialect dialect)
                                  :units (list path))))
     (index-forms analysis (read-source analysis path (lambda () (parse-source analysis path text))))
     (complete-index analysis check-calls)))
 
-(defun analyze-loose-files (paths &key (dialect "strict") external-format encodings (check-calls t) globals require-declarations advanced cache)
+(defun analyze-loose-files (paths &key (dialect "strict") external-format encodings (check-calls t) globals require-declarations advanced migration cache)
   (let* ((paths (mapcar (lambda (path) (etypecase path
                                          (string path)
                                          (pathname (namestring path)))) paths))
-         (analysis (make-analysis :cache cache :advanced advanced :globals (mapcar #'string-upcase globals)
+         (analysis (make-analysis :migration migration :cache cache :advanced advanced :globals (mapcar #'string-upcase globals)
                                  :require-declarations require-declarations
                                  :dialect (resolve-reader-dialect dialect)
                                   :units (copy-list paths))))

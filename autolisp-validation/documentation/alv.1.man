@@ -17,7 +17,7 @@ can leave coverage incomplete. The default dialect is strict.
 .SH ANALYSIS
 .TP
 .BI "\-\-profile " NAME
-Use correctness (default), syntax-preview or calls-preview.
+Use correctness (default), refactoring, architecture, syntax-preview or calls-preview.
 The previews do not require complete call coverage.
 .TP
 .BI "\-\-dialect " NAME
@@ -80,6 +80,8 @@ alv --infer-dependencies --format json job.alpm
 The generated command alternatives catalogue lists ordered argument patterns for each operation. A trace describes the responses after the command name. END means an empty string. These entries are candidates until a separate target contract authorizes the operation.
 .PP
 The :migration policy describes Cador 2.6.218 on macOS with dialect clautolisp. Only explicit ORTHO, SNAP, GRID and LIMITS switches and single live POINT erasure have contracts. Missing assumptions, observed results and other targets prevent suggestions. See alv-command-migration.org for probe evidence and policy syntax.
+.PP
+Use alv --profile refactoring --config project.sexp drawing.lsp for ALV-CMD-015. The architecture profile also runs advanced checks. Warnings include conditional advice in Unix and JUnit and structured suggestions in JSON, S-expressions and SARIF. No source is modified. Unverified command traces leave coverage incomplete (exit 2).
 .SH EXIT STATUS
 .TP
 .B 0

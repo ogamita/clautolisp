@@ -152,9 +152,13 @@
   (let ((namespace (make-hash-table :test 'equal))
         (objects (analysis-indexed-objects analysis))
         (reported (make-hash-table :test 'eq))
+        (commands (when (analysis-migration analysis) (make-hash-table :test #'eq)))
         (generated 0)
         (remaining (advanced-option analysis :max-visits 100000)))
     (loop for (name . arity) in (append (dialect-signatures (analysis-dialect analysis))
+                                         (when commands
+                                           '(("COMMAND" . :variadic) ("COMMAND-S" . :variadic)
+                                             ("VL-CMDF" . :variadic) ("ENTDEL" . 1) ("SETVAR" . 2)))
                                          (when (analysis-advanced analysis)
                                            '(("+" . :variadic) ("-" . :variadic) ("/" . :variadic)
                                              ("CLOSE" . 1) ("OPEN" :range 2 3) ("GETINT" :range 0 1)
@@ -245,8 +249,22 @@
                                                     (code-symbol (name-of head) span)
                                                     (form-items code)) span) form)))))
          (primitive-call (name values form frames caller)
+           ;; Retain only resolved primitives, with the API binding at this call.
+           (when (and commands (member name '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal))
+             (flet ((original (api)
+                      (let ((value (cell-result (resolve-dynamic-cell api frames namespace :complete-chain-p t))))
+                        (and (primitive-p value) (equal api (primitive-name value))))))
+               (setf (gethash form commands)
+                     (list name values (original "SETVAR") (original "ENTDEL")))))
            (let ((v (first values)))
              (cond
+               ((and commands (equal name "STRCAT") values
+                     (every #'string-literal values)
+                     (<= (loop for v in values sum (length (string-literal v))) 256))
+                (clautolisp.autolisp-reader.internal:make-string-object
+                 :span (object-span form)
+                 :value (with-output-to-string (s)
+                          (dolist (value values) (write-string (string-literal value) s)))))
                ((equal name "EVAL")
                 (let ((code (materialize-code v (object-span form))))
                   (if (or (eq code :unknown) (> (incf generated) 128))
@@ -523,6 +541,7 @@
       (unless (or (analysis-incomplete-p analysis) (find :error (analysis-diagnostics analysis) :key #'finding-severity))
         (dolist (forms (reverse (analysis-unit-forms analysis)))
           (setf (analysis-last-value analysis) (sequence-of forms nil nil)))))
+    (when commands (check-command-migrations analysis commands))
     analysis))
 
 (defun complete-index (analysis check-calls)

@@ -218,6 +218,10 @@ The generated command alternatives catalogue lists ordered argument patterns for
 
 The =:migration= policy describes Cador 2.6.218 on macOS with dialect clautolisp. Only explicit ORTHO, SNAP, GRID and LIMITS switches and single live POINT erasure have contracts. Missing assumptions, observed results and other targets prevent suggestions. See alv-command-migration.org for probe evidence and policy syntax.
 
+** Report conditional command alternatives
+
+Use =alv --profile refactoring --config project.sexp drawing.lsp= for ALV-CMD-015. The architecture profile also runs advanced checks. Warnings include conditional advice in Unix and JUnit and structured suggestions in JSON, S-expressions and SARIF. No source is modified. Unverified command traces leave coverage incomplete (exit 2).
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
@@ -265,6 +269,5 @@ between implemented selectors and proposals.
 * Limits of interpretation
 
 The registry includes candidates for later work. Use the report's
-rules and gaps fields to see what the current run covered. The separate
-command-to-API migration proposal remains outside the executable.
+rules and gaps fields to see what the current run covered. See [[file:alv-command-migration.org][command migration]] for a complete policy example and limits.
 See [[file:alv-benchmarks.org][the benchmark results]] and [[file:alv-vendor-evidence.org][the vendor evidence]].

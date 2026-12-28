@@ -19,6 +19,8 @@
                   :message (list :text (finding-message f))
                   :locations (list (list :physical-location location))
                   :baseline-state (or (finding-baseline f) "new"))
+            (when (finding-suggestions f)
+              (list :properties (list :suggestions (finding-suggestions f))))
             (when (finding-fingerprint f)
               (list :partial-fingerprints (list :alv (finding-fingerprint f))))
             (when (finding-waivers f)

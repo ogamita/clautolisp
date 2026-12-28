@@ -51,6 +51,10 @@
       (format stream " ~A: ~A [~A]"
               (string-downcase (symbol-name (finding-severity finding)))
               (printable (finding-message finding)) (finding-id finding))
+      (dolist (s (finding-suggestions finding))
+        (format stream "~%~A:~D:~D: note: ~A: consider ~A under ~A assuming ~{~A~^, ~}"
+                (printable path) (getf s :line) (getf s :column)
+                (getf s :id) (getf s :expression) (getf s :target) (getf s :assumptions)))
       (dolist (w (finding-waivers finding))
         (format stream " [waived ~A: ~A]" (printable (getf w :id)) (printable (getf w :reason))))))
 
@@ -69,11 +73,11 @@
 (defun exit-status (analysis &key (profile "correctness"))
   (let ((failed (some #'active-error-p (analysis-diagnostics analysis))))
     (cond ((analysis-incomplete-p analysis) 2)
-          ((not (member profile '("correctness" "syntax-preview" "calls-preview")
+          ((not (member profile '("correctness" "refactoring" "architecture" "syntax-preview" "calls-preview")
                         :test #'equal)) 2)
           ;; Syntax errors are definitive. Hiding them cannot make the
           ;; skipped invocation pass successful.
-          ((and (equal profile "correctness")
+          ((and (not (search "-preview" profile))
                 (or (analysis-gaps analysis)
                     (and (analysis-calls-blocked-p analysis) (not failed)))) 2)
           (failed 1)

@@ -104,4 +104,4 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 
 - [x] Expand independent candidate inventory by command and option trace.
 - [x] Establish dialect/version/platform contracts and machine-checkable proof obligations.
-- [ ] Implement and test ALV-CMD-015 and structured suggestions (see documentation/alv-command-migration.org).
+- [x] Implement and test ALV-CMD-015 and structured suggestions (see documentation/alv-command-migration.org).

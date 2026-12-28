@@ -36,4 +36,7 @@
 (command "_.ORTHO")
 (command "_ON")
 (print (list "split" (getvar "ORTHOMODE")))
+(command "_.ORTHO")
+(command "_OFF")
+(print (list "split-off" (getvar "ORTHOMODE")))
 (princ)

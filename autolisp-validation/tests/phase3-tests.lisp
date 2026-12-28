@@ -91,4 +91,41 @@
       (dolist (bad '(("_.ORTHO") ("ORTHO" "_ON") ("_.ORTHO" "ON") ("_.LINE" "_ON")
                      ("_.ERASE" "E" "") ("_.ERASE" (:entity "E")) ("_.GRID" "_ON" "")))
         (assert (not (prove bad))))))
+  (let ((policy (list :host "cador" :version "2.6.218" :platform "macos"
+                      :assume (append *command-assumptions* *erase-assumptions*)
+                      :live-points '("E"))))
+    (flet ((advice (source)
+             (loop for f in (analysis-diagnostics
+                             (analyze-string source :dialect "clautolisp"
+                                             :migration (list :migration policy)))
+                   when (finding-suggestions f)
+                     collect (getf (first (finding-suggestions f)) :expression))))
+      (assert (equal (advice "(progn (command-s \"_.LIMITS\" \"_OFF\") nil)")
+                     '("(setvar \"LIMCHECK\" 0)")))
+      (assert (equal (advice "(setq cmd (strcat \"_.\" \"SNAP\") opt \"_ON\") (command cmd opt) nil")
+                     '("(setvar \"SNAPMODE\" 1)")))
+      (assert (equal (advice "(command \"_.ERASE\" e \"\") (command \"_.ERASE\" e \"\") nil")
+                     '("(entdel E)")))
+      (dolist (bad '("(command \"_.ORTHO\" \"_ON\")"
+                     "(setq r (command \"_.ORTHO\" \"_ON\")) nil"
+                     "(command \"_.ORTHO\") (command \"_ON\")"
+                     "(command-s \"_.ORTHO\") (command-s \"_ON\") nil"
+                     "(command \"_.ORTHO\" pause) nil"
+                     "(command cmd \"_ON\") nil"
+                     "(command \"_.GRID\" (setq opt \"_ON\")) nil"
+                     "(setq setvar nil) (command \"_.GRID\" \"_ON\") nil"
+                     "(defun command (a b) nil) (command \"_.GRID\" \"_ON\") nil"
+                     "(setq e nil) (command \"_.ERASE\" e \"\") nil"
+                     "(entdel e) (command \"_.ERASE\" e \"\") nil"
+                     "(command \"_.ERASE\" other \"\") nil"
+                     "(command \"_.LINE\" p q r \"\") nil"
+                     "(command \"_.CIRCLE\" p \"_D\" 5) nil"
+                     "(command \"_.LAYER\" \"_M\" \"L\" \"\") nil"
+                     "(command \"_.SETVAR\" \"ANGBASE\" 90) nil"
+                     "(command \"_.EXPLODE\" e \"\") nil"
+                     "(command \"_.UNDO\" 1) nil"
+                     "(command \"_.STRETCH\" ss \"\" p q) nil"
+                     "(setvar \"ORTHOMODE\" 1) nil"))
+        (assert (null (advice bad))))))
+
   :done)
