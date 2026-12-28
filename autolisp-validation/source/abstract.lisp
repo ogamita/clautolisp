@@ -1,5 +1,8 @@
 (in-package #:clautolisp.alv)
 
+(defparameter *metric-rules* '("ALV-MET-001" "ALV-MET-002" "ALV-MET-003" "ALV-MET-004"
+                               "ALV-MET-111" "ALV-PROJ-005"))
+
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
     "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-005"))
@@ -62,8 +65,12 @@
              (t
               (let* ((op (operator-name x)) (args (rest (form-items x)))
                      (key (and (string-literal (first args)) (string-upcase (string-literal (first args))))))
-                (when (or (gethash op (analysis-possible-writes analysis))
-                          (and owner (find op (definition-bindings owner) :key #'binding-name :test #'equal)))
+                (when (and (member op '("SETQ" "+" "-" "/" "GETINT" "STRLEN" "SQRT" "OPEN"
+                                        "CLOSE" "GETVAR" "SETVAR" "COMMAND" "COMMAND-S"
+                                        "GETPOINT" "GETSTRING") :test #'equal)
+                           (or (gethash op (analysis-possible-writes analysis))
+                               (and owner (find op (definition-bindings owner)
+                                                :key #'binding-name :test #'equal))))
                   (return-from evaluate (gap "Potentially shadowed operator")))
                 (cond
                   ((member op '("DEFUN" "DEFUN-Q" "LAMBDA" "QUOTE") :test #'equal) :unknown)

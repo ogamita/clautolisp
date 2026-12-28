@@ -8,7 +8,7 @@
    #:analysis-gaps #:analysis-dialect #:analysis-code-origins #:analysis-summaries #:summary-arity #:summary-arguments #:summary-results
    #:summary-reads #:summary-writes #:summary-unknown #:summary-component
    #:analysis-audit #:apply-exceptions #:analysis-flow #:flow-node-use #:flow-node-next #:flow-node-reaching #:flow-node-live
-   #:analysis-project #:analysis-units #:analysis-symbols
+   #:analysis-project #:analysis-metrics #:analysis-dependencies #:analysis-units #:analysis-symbols
    #:symbol-record #:symbol-record-name
    #:finding #:finding-fingerprint #:finding-waivers #:finding-baseline #:finding-id #:finding-severity #:finding-message #:finding-span
    #:finding-byte-start #:finding-byte-end #:finding-path #:finding-reader-code

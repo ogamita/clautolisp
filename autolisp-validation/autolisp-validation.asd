@@ -12,6 +12,7 @@
                (:file "source/calls")
                (:file "source/summaries")
                (:file "source/abstract")
+               (:file "source/metrics")
                (:file "source/input")
                (:file "source/reader")
                (:file "source/project")

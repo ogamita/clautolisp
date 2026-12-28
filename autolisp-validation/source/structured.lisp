@@ -18,19 +18,21 @@
                         (not (eq :bricscad-v26
                                  (clautolisp.autolisp-reader:autolisp-dialect-name
                                   (analysis-dialect analysis)))))
-                   (and (null (analysis-project analysis)) (uiop:string-prefix-p "ALV-PROJ-" id))
+                   (and (equal id "ALV-PROJ-005") (not (advanced-option analysis :forbidden-edges)))
+                   (and (not (equal id "ALV-PROJ-005")) (null (analysis-project analysis)) (uiop:string-prefix-p "ALV-PROJ-" id))
                    (and (not (analysis-require-declarations analysis))
                         (uiop:string-prefix-p "ALV-BIND-" id))
                    (and (equal profile "syntax-preview")
                         (or (uiop:string-prefix-p "ALV-BIND-" id)
                             (uiop:string-prefix-p "ALV-CALL-" id)))
                    (member id (analysis-disabled analysis) :test #'equal)))
-             (append *phase-rules* (when (analysis-advanced analysis) *advanced-rules*))))
+             (append *phase-rules* (when (analysis-advanced analysis) (append *advanced-rules* *metric-rules*)))))
 
 (defun report-data (analysis profile)
   (list :schema 1 :scope (if (analysis-advanced analysis) "phase-3" "phase-2") :registry (registry-revision) :profile profile
         :target (string-downcase (clautolisp.autolisp-reader:autolisp-dialect-name
                                   (analysis-dialect analysis)))
+        :metrics (analysis-metrics analysis) :dependencies (analysis-dependencies analysis)
         :sources (analysis-units analysis) :audit (analysis-audit analysis)
         :raw-count (length (analysis-diagnostics analysis))
         :waived-count (count-if #'finding-waivers (analysis-diagnostics analysis))
@@ -58,7 +60,7 @@
         do (unless first (write-char #\, stream))
            (json-string (json-key key) stream)
            (write-char #\: stream)
-           (cond ((member key '(:audit :sources :findings :gaps :rules :waivers :runs :results :locations :suppressions))
+           (cond ((member key '(:metrics :dependencies :audit :sources :findings :gaps :rules :waivers :runs :results :locations :suppressions))
                   (write-char #\[ stream)
                   (loop for element in value for i from 0
                         do (when (plusp i) (write-char #\, stream))

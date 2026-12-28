@@ -539,7 +539,7 @@
              (unless (or (gethash definition reached) (member definition (analysis-replaced analysis)))
                (coverage-gap analysis "Function body without an invocation context"))))))
   (when check-calls (build-flow analysis) (summarize-program analysis))
-  (when (analysis-advanced analysis) (advanced-checks analysis))
+  (when (analysis-advanced analysis) (advanced-checks analysis) (measure-program analysis))
   (setf (analysis-gaps analysis) (nreverse (analysis-gaps analysis)))
   (setf (analysis-resolutions analysis) (nreverse (analysis-resolutions analysis))
         (analysis-unit-forms analysis) nil

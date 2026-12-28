@@ -113,6 +113,13 @@ def test_program(source, *, installed=False):
         (root / "math.lsp").write_text("(setq n (- 2 2)) (/ 1 n)")
         check(["--advanced", "math.lsp"], 1, "ALV-TYPE-003")
         check(["--advanced", *preview, "math.lsp"], 2, "requires correctness")
+        (root / "app.alpm").write_text("(alpm-define-system 1 '(name \"app\" serial t files (\"provider\" \"caller\")))")
+        policy.write_text('(alv-policy :schema 1 :forbidden-edges (("caller.lsp" "provider.lsp")))')
+        check(["--infer-dependencies", "--config", policy.name, "--format", "json",
+               "--output", report.name, "app.alpm"], 1)
+        project = json.loads(report.read_text())
+        assert len(project["metrics"]) == 2 and project["dependencies"][0]["via"] == "HELPER"
+        assert "ALV-PROJ-005" in {f["id"] for f in project["findings"]}
         check(["--help"], 0, output="Usage: alv")
         check([], 2, "No input files")
         check(["--unknown"], 2, "Unknown option")

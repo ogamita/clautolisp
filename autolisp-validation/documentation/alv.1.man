@@ -75,6 +75,8 @@ Repeat --exceptions FILE for schema 1 alv-exceptions data. Use a project-relativ
 The regression suite compares eight BricsCAD V26 batch observations with abstract outcomes and checks FOREACH against archived AutoCAD 2022 and BricsCAD results. BricsCAD V26 selects measured list operations and reports ALV-CALL-003 for a known NIL local masking a source function. Other target contracts remain conservative. See tests/vendor-probe.lsp and documentation/alv-vendor-evidence.org for replay instructions.
 .PP
 Use --advanced with correctness for bounded path analysis. It checks numeric and string operands, definite NIL and zero divisors, OPEN and CLOSE, temporary CMDECHO changes, literal COMMAND-S LINE termination, default *error* and directly registered command reactor callbacks. It assumes unmodified builtins. Other commands, indirect effects and unresolved paths can require additional coverage. Resource and restoration checks are advisory.
+.PP
+With --advanced, JSON and S-expression reports include function metrics. Policy limits :max-forms, :max-cyclomatic, :max-depth and :max-traversals default to 60 calls or special forms, 10 paths, 4 levels and 1 nested FOREACH level. Complexity starts at one and counts IF, non-default COND tests and loops. Exact body clones require :min-clone-forms (10 by default). Use :forbidden-edges (("ui.lsp" "db.lsp")) to restrict direct file dependencies by basename. Add --infer-dependencies to list resolved cross-file calls for ALPM review. No descriptors are changed.
 .SH ENVIRONMENT
 The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
 then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.

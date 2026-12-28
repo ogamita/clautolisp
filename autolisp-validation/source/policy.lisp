@@ -95,8 +95,15 @@
 (defun parse-policy (text)
   (let* ((data (read-data text)) (policy (rest data)))
     (unless (eq (first data) :alv-policy) (error "Expected alv-policy"))
-    (validate-fields policy '(:schema :extends :inline-rules :baseline :waivers :targets :profiles :rules :globals :require-declarations))
+    (validate-fields policy '(:max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
+                              :forbidden-edges :schema :extends :inline-rules :baseline :waivers :targets :profiles :rules :globals :require-declarations))
     (unless (eql 1 (getf policy :schema)) (error "Unsupported policy schema"))
+    (loop for (k v) on policy by #'cddr
+          when (member k '(:max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms))
+            do (check-type v (integer 1)))
+    (dolist (edge (getf policy :forbidden-edges))
+      (unless (and (listp edge) (= 2 (length edge)) (every #'stringp edge))
+        (error "Expected a pair of source names")))
     (dolist (id (getf policy :inline-rules))
       (unless (waivable-p id) (error "Non-waivable inline rule ~A" id)))
     (when (getf policy :extends) (check-type (getf policy :extends) string))
@@ -120,7 +127,7 @@
         (destructuring-bind (id &rest fields) entry
           (validate-fields fields '(:level))
           (unless (rule-revision id) (error "Unknown rule ~A" id))
-          (unless (member id (append *phase-rules* *advanced-rules*) :test #'equal) (error "Unavailable rule ~A" id))
+          (unless (member id (append *phase-rules* *advanced-rules* *metric-rules*) :test #'equal) (error "Unavailable rule ~A" id))
           (when (member id seen :test #'equal) (error "Duplicate rule ~A" id))
           (push id seen)
           (unless (member (getf fields :level) '(:off :info :warning :error))
