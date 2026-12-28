@@ -961,6 +961,8 @@ ALV-CMD-421 checks AutoCAD and BricsCAD CONE and PYRAMID under --advanced. Set :
 ALV-CMD-422 checks AutoCAD and BricsCAD WEDGE under --advanced. Provide :wedge-axes ((x y z) (dx dy dz)) as two nonzero integer vectors in a common frame, the active X axis after any planned transformation and the required slope axis. ALV checks parallelism independently of height sign, vector scale or sense.
 .PP
 ALV-CMD-423 checks AutoCAD and BricsCAD HELIX under --advanced. Specify :helix-height (positive numerator and denominator) for the required total height magnitude. Optionally supply :helix-turns in the same format for verified inherited turns. Explicit Turns overrides that count. At Turn Height ALV compares the absolute pitch times turns with the required height. Direct height input is excluded.
+.PP
+ALV-CMD-424 checks AutoCAD and BricsCAD DONUT under --advanced. ALV compares the first two known nonnegative diameters, including fixed decimal strings. Only a strictly larger inside diameter triggers this order check. Alternative construction options and unresolved values are excluded.
 .SH EXIT STATUS
 .TP
 .B 0

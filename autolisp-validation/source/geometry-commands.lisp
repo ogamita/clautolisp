@@ -254,6 +254,25 @@
                       (return))
                      (t (return)))))))
 
+(defun unsigned-decimal-value (text)
+  (let* ((dot (position #\. text)) (digits (remove #\. text)))
+    (when (and (plusp (length digits)) (every #'digit-char-p digits)
+               (or (null dot) (= 1 (count #\. text))))
+      (/ (parse-integer digits) (if dot (expt 10 (- (length text) dot 1)) 1)))))
+
+(defun donut-diameter (value)
+  (if (and (stringp value) (<= 1 (length value) 128))
+      (unsigned-decimal-value (if (char= (char value 0) #\+) (subseq value 1) value))
+      (command-number value)))
+
+(defun check-donut-diameters (args values issue)
+  (let ((inside (donut-diameter (second values)))
+        (outside (donut-diameter (third values))))
+    (when (and inside outside (> inside outside) (not (minusp outside)))
+      (funcall issue "ALV-CMD-424" (third args)
+               "The inside diameter exceeds the outside diameter. Specify the smaller diameter first"
+               :warning))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -334,5 +353,7 @@
                   :warning))))
     ((equal name "HELIX")
      (check-helix-height analysis args values facts issue))
+    ((equal name "DONUT")
+     (check-donut-diameters args values issue))
     ;; End of geometry checks.
     ))

@@ -12,12 +12,6 @@
                       ("ESRI LIGHT" "_ESRILIGHT" "_ESRI LIGHT" "_ESRILIGHTGRAY")
                       ("ESRI DARK" "_ESRIDARK" "_ESRI DARK" "_ESRIDARKGRAY"))))
 
-(defun unsigned-degree-component (text)
-  (let* ((dot (position #\. text)) (digits (remove #\. text)))
-    (when (and (plusp (length digits)) (every #'digit-char-p digits)
-               (or (null dot) (= 1 (count #\. text))))
-      (/ (parse-integer digits) (if dot (expt 10 (- (length text) dot 1)) 1)))))
-
 (defun geographic-degrees (text)
   ;; Follow CADOR typed-input DMS notation. Keep exact fractions at the
   ;; poles and antimeridian and decline malformed minute/second fields.
@@ -27,14 +21,14 @@
            (d (position-if (lambda (c) (find c "Dd°")) body))
            (m (position #\' body))
            (s (position #\" body))
-           (degrees (unsigned-degree-component (subseq body 0 d))))
+           (degrees (unsigned-decimal-value (subseq body 0 d))))
       (when degrees
         (let ((magnitude
                 (cond ((or (null d) (= (1+ d) (length body))) degrees)
                       ((and m (< d m) (not (find #\. body :end d))
                             (if s (and (< m s) (= (1+ s) (length body))) (= (1+ m) (length body))))
-                       (let ((minutes (unsigned-degree-component (subseq body (1+ d) m)))
-                             (seconds (if s (unsigned-degree-component (subseq body (1+ m) s)) 0)))
+                       (let ((minutes (unsigned-decimal-value (subseq body (1+ d) m)))
+                             (seconds (if s (unsigned-decimal-value (subseq body (1+ m) s)) 0)))
                          (when (and minutes seconds (< minutes 60) (< seconds 60)
                                     (or (null s) (not (find #\. body :end m))))
                            (+ degrees (/ minutes 60) (/ seconds 3600))))))))
