@@ -1358,6 +1358,10 @@ ALV-CMD-268 checks AutoCAD PARTIALOAD under --advanced. Specify :fullopen 0 and 
 
 ALV-CMD-269 checks AutoCAD SAVETOWEBMOBILE under --advanced. Specify :web-save "copied" or "cancelled" for the actual outcome. Set :web-save-use "local" for consumers relying on that operation to save required local edits or "online" for consumers of the copy. Match :active-drawing against :modified-drawings.
 
+** Check disclosure of packaged drawing references in online copies
+
+ALV-CMD-270 checks AutoCAD SAVETOWEBMOBILE with --profile security or assurance. Set :web-save "copied" and supply the actual :web-references manifest of packaged images and xrefs. List all paths authorized for this destination in :authorized-artifacts using matching canonical names. An empty allowlist permits no disclosure. Omit unknown inventories.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

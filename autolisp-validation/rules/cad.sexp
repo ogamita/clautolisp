@@ -10362,14 +10362,14 @@
     (:id "ALV-CMD-269-NEG" :kind :negative :status :scenario :fixture "Perform verified local save when local artifact required" :expect :no-finding)
     (:id "ALV-CMD-269-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-270" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-270" :revision 2 :category :cmd :volume :cad
    :title "Web/mobile save packages dependencies outside allowed disclosure set"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :project-contracts :file-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
    :parameters ()
    :message "Web/mobile save packages dependencies outside allowed disclosure set" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SAVETOWEBMOBILE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SAVETOWEBMOBILE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-270-POS" :kind :positive :status :scenario :fixture "Verified reference packaging includes unauthorized xref or image" :expect :finding)
     (:id "ALV-CMD-270-NEG" :kind :negative :status :scenario :fixture "Disable packaging when appropriate or validate full included set before transfer" :expect :no-finding)

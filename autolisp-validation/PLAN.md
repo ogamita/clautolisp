@@ -408,3 +408,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-267 Check partial open state before loading additional geometry.
 - [x] ALV-CMD-268 Detect attempts to unload partial geometry with Undo.
 - [x] ALV-CMD-269 Distinguish a web copy from a local drawing update.
+- [x] ALV-CMD-270 Check disclosure of packaged drawing references in online copies.
