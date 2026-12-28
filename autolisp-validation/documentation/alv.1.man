@@ -859,6 +859,8 @@ ALV-CMD-370 checks POINTCLOUDCROP under --advanced. Specify :fixed-crop-anchors 
 ALV-CMD-371 checks POINTCLOUDCROP under --advanced. Specify :required-crop-side as "inside" or "outside" for the region that must remain visible. ALV resolves explicit side choices following rectangular, circular and terminated polygonal boundaries. Invert needs the verified :prior-crop-side. Unresolved geometry or prior state is inconclusive.
 .PP
 ALV-CMD-372 checks BricsCAD V25 POINTCLOUDCROPSOLID under --advanced. Identify verified converted solid or polysolid variables in :converted-crop-solids and those required to remain ordinary solids in :ordinary-solids. ALV checks the explicit Inside or Outside mode after a terminated selection. Crop solids remain editable. Only a requirement to preserve the original role conflicts.
+.PP
+ALV-CMD-373 checks BricsCAD V25 POINTCLOUDEXPORT under --advanced. List required scan group IDs in :scan-coverage. Supply either the complete :visible-scan-groups inventory at export or known exclusions in :crop-hidden. An omitted inventory is unknown. An empty inventory confirms that no group is visible.
 .SH EXIT STATUS
 .TP
 .B 0

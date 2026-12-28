@@ -12130,14 +12130,14 @@
     (:id "ALV-CMD-372-NEG" :kind :negative :status :scenario :fixture "Preserve source solid or verify appropriate separate result" :expect :no-finding)
     (:id "ALV-CMD-372-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-373" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-373" :revision 2 :category :cmd :volume :cad
    :title "Visible-only point cloud export assumed complete source scan"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :file-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Visible-only point cloud export assumed complete source scan" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDEXPORT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDEXPORT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-373-POS" :kind :positive :status :scenario :fixture "Verified hidden or cropped parts excluded by export but full scan required" :expect :finding)
     (:id "ALV-CMD-373-NEG" :kind :negative :status :scenario :fixture "Restore required visibility and verify exported coverage against source" :expect :no-finding)

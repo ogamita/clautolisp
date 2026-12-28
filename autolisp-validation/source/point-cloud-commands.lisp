@@ -242,5 +242,15 @@
          (funcall issue "ALV-CMD-372" changed
                   "Conversion leaves an editable crop solid. Preserve a separate ordinary solid for the downstream operation"
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDEXPORT"))
+     (let* ((required (getf facts :scan-coverage))
+            (visible (getf facts :visible-scan-groups :unknown))
+            (missing (if (eq visible :unknown)
+                         (intersection required (getf facts :crop-hidden) :test #'equal)
+                         (set-difference required visible :test #'equal))))
+       (when missing
+         (funcall issue "ALV-CMD-373" (first args)
+                  (format nil "Visible-only export omits required scan groups ~{~A~^, ~}. Restore visibility and verify exported coverage" missing)
+                  :warning))))
     ;; End of point cloud checks.
     ))

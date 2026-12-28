@@ -1744,6 +1744,10 @@ ALV-CMD-371 checks POINTCLOUDCROP under --advanced. Specify :required-crop-side 
 
 ALV-CMD-372 checks BricsCAD V25 POINTCLOUDCROPSOLID under --advanced. Identify verified converted solid or polysolid variables in :converted-crop-solids and those required to remain ordinary solids in :ordinary-solids. ALV checks the explicit Inside or Outside mode after a terminated selection. Crop solids remain editable. Only a requirement to preserve the original role conflicts.
 
+** Compare point cloud export visibility with required scan coverage
+
+ALV-CMD-373 checks BricsCAD V25 POINTCLOUDEXPORT under --advanced. List required scan group IDs in :scan-coverage. Supply either the complete :visible-scan-groups inventory at export or known exclusions in :crop-hidden. An omitted inventory is unknown. An empty inventory confirms that no group is visible.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
