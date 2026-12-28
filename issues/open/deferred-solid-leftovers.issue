@@ -54,12 +54,19 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   OSMODE is 0: in probes zoom to each case and keep the cases apart. The results of =solids-along-paths= and =-2= on them hold some
   such points; =-3= does not, but for "EXTRUDE a leaning one" on V25.
 - =LOFT= is done in 2.6.245 for flat sides and for circles on one axis (=probes/sunset/probe-loft.lsp=: AutoCAD 2022, BricsCAD V25 and
-  V27, which make the same solids). Not done, and left as it is with a message: sections with different numbers of sides (a triangle and a rectangle: 134.896 on both), a smooth way through three sections or more, a point (AutoCAD's option POint, rounded
-  sides), LOFTNORMALS above 1 but for upright sides, the options Guides and Settings, a curved path.
+  V27, which make the same solids). Not done, and left as it is with a message: a point (AutoCAD's option POint, rounded
+  sides), the options Guides and Settings, a curved path, outlines with holes, LOFTNORMALS 6 (draft angles).
+- Smooth =LOFT= through three sections and more, and between outlines with other numbers of corners, is done in 2.6.272
+  (=cador/source/lofted-faces.lisp=, =lofted-meetings.lisp=; =probes/sunset/probe-smooth-lofts.lsp= and =-2=: BricsCAD V25, and AutoCAD 2022
+  in its console). The way across is a cubic between two sections; their places are the mean of their distances at 14 places of each edge.
+  With LOFTNORMALS 5 the sides leave a section on AutoCAD by twice the way to the middle of the next one, on BricsCAD by the whole way.
+  - Not done: LOFTNORMALS 2 and 3 of AutoCAD, and 4 with three sections or more: it bends the sides at the sections that are not named too, by a rule
+    that the measurements do not tell.
+  - V25 makes other solids of rounded rectangles (three of them reach below the first and above the last section: 0.281), which look like
+    faults; here they are as on AutoCAD.
+  - =THICKEN= and =SURFOFFSET= of a bent side, and -FLATSHOT and SOLPROF of solids whose sides go between splines, are not done.
 - Surfaces of =LOFT= are done in 2.6.271 (=LOFTEDSURFACE=; =probes/sunset/probe-lofted-surfaces.lsp=: AutoCAD 2022, in its console too, and
-  BricsCAD V25; V27 did not start that day). Left: the smooth surface through three or more open curves (three lines: AutoCAD and V25
-  make one side that is a spline across), Path, Guides and Settings for surfaces, and curves of splines against a polyline of several
-  sides. On AutoCAD the sheet stays tied to its curves (SURFACEASSOCIATIVITY 1), so that =MOVE=, =ROTATE= and =SCALE= of the sheet alone do
+  BricsCAD V25; V27 did not start that day). Left: Path, Guides and Settings for surfaces. On AutoCAD the sheet stays tied to its curves (SURFACEASSOCIATIVITY 1), so that =MOVE=, =ROTATE= and =SCALE= of the sheet alone do
   not move it, only its matrix changes; here it moves, as on BricsCAD. V25 gives splines for the straight sides of a flat sheet in
   =EXPLODE=, here lines. The puts of StartDraftAngle and the like are kept but change no shape. The English words of AutoCAD for SurfaceType are a guess
   (the French ones are "Lissage avec coupes uniquement").
@@ -91,7 +98,7 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   =probe-spline-seams.lsp=, =probe-spline-solids-files.lsp= and =probe-spline-solids-text.lsp=: AutoCAD 2022 and BricsCAD V25; V27 did
   not start that day). The solids and their faces, edges and numbers are those of AutoCAD. Not done, and left with a message or as it is:
   - splines that are not in a plane;
-  - =LOFT= of outlines with other numbers of edges, with holes, or of more than two of them with splines;
+  - =LOFT= of outlines with holes;
   - offsets outwards of a closed spline with a corner where it begins, and of a spline whose side meets a flat one at an angle and would
     have to go on past its end;
   - =STLOUT= of a solid turned on its axis and halved through both ends has no mesh.

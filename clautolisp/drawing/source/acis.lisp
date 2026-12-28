@@ -324,7 +324,8 @@ kept, since the curve has no surfaces of its own, or only the one that it lies o
 ;;; in two directions, but not in the text of BricsCAD, version 7. (probes/sunset/probe-spline-solids-files.lsp and probe-spline-solids-text.lsp.)
 
 (defun %ruled-sheet-of-tokens (next)
-  "The spline in two directions of the tokens that NEXT gives, up to the closing brace, when it is made of lines: as %SHEET-OF-TOKENS, or NIL."
+  "The spline in two directions of the tokens that NEXT gives, up to the closing brace, when it is made of lines or of degree 3 both
+ways: as %SHEET-OF-TOKENS, or NIL."
   (labels ((bad () (return-from %ruled-sheet-of-tokens nil))
            (next () (or (funcall next) (bad)))
            (whole (&optional (token (next))) (or (and (stringp token) (ignore-errors (parse-integer token))) (bad)))
@@ -338,16 +339,20 @@ kept, since the curve has no surfaces of its own, or only the one that it lies o
         (let* ((count (whole)) (count-across (whole))
                (knots (loop repeat count collect (list (number) (whole)))) (knots-across (loop repeat count-across collect (list (number) (whole))))
                (width (- (reduce #'+ knots :key #'second) degree -1)) (height (1+ across))
-               (rows (loop repeat (if (= 2 count-across) height (bad))
+               (tall (- (reduce #'+ knots-across :key #'second) across -1))
+               (rows (loop repeat (if (= 2 count-across) height (if (and (= 3 across) (= 3 degree)) tall (bad)))
                            collect (loop repeat width collect (list (number) (number) (number)))))
                (first (first rows)) (last (first (last rows))) (fit (number)))
           ;; AutoCAD keeps a surface that is as near as that to the lines
-          (unless (loop for row in rows for i from 0 for part = (/ i across)
-                        always (loop for a in first for b in last for c in row
-                                     always (every (lambda (a b c) (< (abs (- c (+ a (* part (- b a))))) 1d-3)) a b c)))
-            (bad))
           (loop with depth = 1 until (zerop depth)
                 do (let ((token (next))) (cond ((equal token "{") (incf depth)) ((equal token "}") (decf depth)))))
+          (unless (and (= 2 count-across)
+                       (loop for row in rows for i from 0 for part = (/ i across)
+                             always (loop for a in first for b in last for c in row
+                                          always (every (lambda (a b c) (< (abs (- c (+ a (* part (- b a))))) 1d-3)) a b c))))
+            (unless (and (= 3 across) (= 3 degree)) (bad))
+            (return-from %ruled-sheet-of-tokens
+              (list :lofted nil (list t degree closure knots first '() fit) knots-across (rest rows) (first (first knots-across)) (first (first (last knots-across))))))
           (list :ruled nil (list t degree closure knots first '() fit) nil last (first (first knots-across)) (first (second knots-across))))))))
 
 (defun %whole-sheet-of-tokens (next)
@@ -367,7 +372,8 @@ of. Known when it is made of lines: as %SHEET-OF-TOKENS, or NIL."
 (defun %sheet-of-tokens (next)
   "The surface of the tokens that the function NEXT gives, up to its closing brace: (KIND REVERSED SPLINE PLACE WAY LOW HIGH), KIND being
 :SWEPT, along WAY, or :TURNED, around the axis WAY through PLACE; the other parameter goes from LOW to HIGH. A surface given by its points
-alone is known when it is made of lines between two splines with the same knots: it is :RULED, and WAY has the controls of the other one.
+alone is known when it is made of lines between two splines with the same knots: it is :RULED, and WAY has the controls of the other one. Any
+other one of degree 3 both ways is :LOFTED: SPLINE is its first row, PLACE has the knots across and WAY the other rows of controls.
 NIL when it is not known."
   (labels ((bad () (return-from %sheet-of-tokens nil))
            (next () (or (funcall next) (bad)))
@@ -423,6 +429,7 @@ degree 1 when it is :SWEPT or :RULED, else 2. POLES: which ends of the spline ar
              (rows (if reversed (reverse rows) rows))
              (knots (if reversed (reverse (loop for (at count) in knots collect (list (- at) count))) knots)))
         (case kind
+          (:lofted (list knots place (append rows (loop for row in way append (loop for point in row collect (append point (list 1.0d0))))) 0))
           (:ruled (list knots (list (list low 1) (list high 1)) (append rows (loop for point in way collect (append point (list 1.0d0)))) 0))
           (:swept
             (list knots (list (list low 1) (list high 1))
@@ -452,7 +459,7 @@ degree 1 when it is :SWEPT or :RULED, else 2. POLES: which ends of the spline ar
 
 (defun acis-sheet-tokens (sheet version &optional (digits 19) (exponent-digits 2))
   "The tokens of SHEET in the text of VERSION, its numbers with so many digits."
-  (when (eq :ruled (first sheet)) (return-from acis-sheet-tokens (%ruled-sheet-tokens sheet version digits exponent-digits)))
+  (when (member (first sheet) '(:ruled :lofted)) (return-from acis-sheet-tokens (%ruled-sheet-tokens sheet version digits exponent-digits)))
   (destructuring-bind (kind reversed spline place way low high) sheet
     (let* ((swept (eq kind :swept)) (net (%sheet-net sheet)) (knots (first net)) (closure (third spline)) (rational (nth 5 spline)))
       (labels ((text (number) (acis-number-text (if (< (abs number) 1d-15) 0.0d0 number) digits exponent-digits)) (texts (numbers) (mapcar #'text numbers))
@@ -493,7 +500,7 @@ degree 1 when it is :SWEPT or :RULED, else 2. POLES: which ends of the spline ar
         (append (list "{" (if (<= 21200 version) "exact_spl_sur" "exactsur"))
                 (when (<= 21200 version) (list "20900"))
                 (when (<= 700 version) (list "full"))
-                (list "nubs" (whole (second spline)) "1" (nth (third spline) *acis-closures*) "open" "none" "none" (whole (length knots)) (whole (length across)))
+                (list "nubs" (whole (second spline)) (if (eq :lofted (first sheet)) "3" "1") (nth (third spline) *acis-closures*) "open" "none" "none" (whole (length knots)) (whole (length across)))
                 (loop for (at count) in (append knots across) collect (text at) collect (whole count))
                 (loop for point in controls append (mapcar #'text (subseq point 0 3)))
                 (list "0")
@@ -638,9 +645,17 @@ or the angle. POLE: the point is on the axis, where V is as before."
                            (let* ((start (%place-on-spline spline point)) (better (go-on start)))
                              (if (<= (size (minus point (funcall function better))) (+ 1d-12 (size (minus point (funcall function start))))) better start))))))
                  (guess (beside) (and beside (* sign (first beside)))))
-          (when (eq kind :ruled)
-            (let ((other (acis-spline-function degree knots way nil)) (size (- high low)))
+          (when (member kind '(:ruled :lofted))
+            (let ((other (when (eq kind :ruled) (acis-spline-function degree knots way nil))) (size (- high low))
+                  (rows (when (eq kind :lofted) (cons function (mapcar (lambda (row) (acis-spline-function degree knots row nil)) way)))))
               (labels ((on (u v)
+                         (if rows (on-rows u v) (on-lines u v)))
+                       (on-rows (u v)
+                         (let* ((beyond (cond ((< v 0) v) ((< 1 v) (- v 1)) (t 0))) (at (+ low (* size (- v beyond)))) (points '()) (ways '()))
+                           (dolist (row rows) (multiple-value-bind (point slope) (funcall row u) (push point points) (push slope ways)))
+                           (multiple-value-bind (point up) (funcall (acis-spline-function 3 place (reverse points) nil) at)
+                             (values (plus point (times (* beyond size) up)) (funcall (acis-spline-function 3 place (reverse ways) nil) at) (times size up)))))
+                       (on-lines (u v)
                          ;; the point, and the directions of the two parameters
                          (multiple-value-bind (a along-a) (funcall function u)
                            (multiple-value-bind (b along-b) (funcall other u)
@@ -658,7 +673,10 @@ or the angle. POLE: the point is on the axis, where V is as before."
                          (values u v (size (minus point (on u v)))))
                        (searched (point)
                          (let ((best nil))
-                           (loop with count = (* 4 (length knots)) for i from 0 to count for u = (+ from (* period (/ i count)))
+                           (when rows
+                             (loop with count = (* 4 (length knots)) for i from 0 to count for u = (+ from (* period (/ i count)))
+                                   do (loop for j to 12 for v = (/ j 12.0d0) do (push (list (size (minus point (on u v))) u v) best))))
+                           (loop with count = (if rows -1 (* 4 (length knots))) for i from 0 to count for u = (+ from (* period (/ i count)))
                                  do (multiple-value-bind (there across up) (on u 0.0d0)
                                       (declare (ignore across))
                                       (let* ((v (max 0.0d0 (min 1.0d0 (/ (dot up (minus point there)) (max 1d-30 (dot up up)))))) (far (size (minus point (on u v)))))
@@ -803,7 +821,7 @@ the edge or along it, on a face at the FRONT of the surface; NIL when it cannot 
           (loop for record across all for i from 0
                 do (cond ((equal "spline-surface" (first record)) (setf (gethash i numbers) braces)
                         ;; its own, and those of the spline that it is made of
-                        (incf braces (if (eq :ruled (first (%record-field record 4))) 1 2)))
+                        (incf braces (if (member (first (%record-field record 4)) '(:ruled :lofted)) 1 2)))
                          ((equal "intcurve-curve" (first record)) (incf braces))))
           (setf all (copy-seq all))
           (loop for face in records
@@ -908,7 +926,7 @@ the edge or along it, on a face at the FRONT of the surface; NIL when it cannot 
                  (destructuring-bind (knots across controls poles) (%sheet-net value)
                    (declare (ignore poles))
                    (let ((spline (third value)))
-                     (put #x0f) (name "exact_spl_sur") (int 20900) (choice 0) (name "nubs") (int (second spline)) (int 1)
+                     (put #x0f) (name "exact_spl_sur") (int 20900) (choice 0) (name "nubs") (int (second spline)) (int (if (eq :lofted (first value)) 3 1))
                      (choice (third spline)) (choice 0) (choice 0) (choice 0) (int (length knots)) (int (length across)) (knots knots) (knots across)
                      (loop for point in controls do (mapc #'real (subseq point 0 3)))
                      (real 0.0d0) (loop repeat 6 do (int 0)) (put #x0b)
@@ -949,7 +967,7 @@ the edge or along it, on a face at the FRONT of the surface; NIL when it cannot 
                             (:word (put (if (cdr (assoc value *acis-words* :test #'equal)) #x0a #x0b)))
                             ((:point :vector) (put (if (eq type :point) #x13 #x14)) (mapc #'double value))
                             (:spline (spline value))
-                            (:sheet (if (eq :ruled (first value)) (ruled value) (sheet value)))
+                            (:sheet (if (member (first value) '(:ruled :lofted)) (ruled value) (sheet value)))
                             (:pcurve (pcurve value))))
                  (put #x11))
         (text #x0e "End") (text #x0e "of") (text #x0e "ASM") (text #x0d "data"))

@@ -1,0 +1,463 @@
+product "BricsCAD" "25.0 BricsCAD"
+CASE three lines LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SU" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{1720805f-da6e-4c18-886f-7db5e30f8976}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000001040AA4000") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000001000000000000001040000000000000021000000000000000440A4000") (90 . 19) (90 . 224) (310 . "A00000000000005100000000000000144080000000000001640A4000") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(5.0 3.0196 5.5)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.8208 1.0)
+  SURFACE layer 0 box (0.0 0.0 1.0)(5.0 3.0196 5.5)
+CASE four lines LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SU" E E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "4 coupes transversales sélectionnées"
+ :"" 0 "4 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a486cbdd-ffc9-414f-b78a-1ec773757914}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000001040AA4600") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000001000000000000001040000000000000001000000000000000040A4000") (90 . 19) (90 . 224) (310 . "A00000000000005100000000000000104080000000000001440A4100") (90 . 19) (90 . 352) (310 . "80000000000000840000000000000061000000000000001040000000000000021000000000000001840A4000") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 -0.0246 0.0)(4.0 3.0 6.0)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.4304 1.0)
+  SURFACE layer 0 box (0.0 -0.0246 1.0)(4.0 3.0 6.0)
+CASE five lines LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SU" E E E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "5 coupes transversales sélectionnées"
+ :"" 0 "5 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{40582ec6-d098-4e0a-964a-f8dbeaecc738}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000001040AA4000") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000001000000000000001040000000000000001000000000000000040A653F") (90 . 19) (90 . 224) (310 . "A00000000000005100000000000000104080000000000001440A4000") (90 . 19) (90 . 352) (310 . "80000000000000840000000000000061000000000000001040000000000000021000000000000001840A653F") (90 . 19) (90 . 224) (310 . "900000000000008900000000000000104040000000000002240A4000") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 -0.0246 0.0)(4.0 3.0682 9.0)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.4304 1.0)
+  SURFACE layer 0 box (0.0 -0.0246 1.0)(4.0 3.0682 9.0)
+CASE four skew lines LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SU" E E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "4 coupes transversales sélectionnées"
+ :"" 0 "4 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{8f4b98ef-6332-4885-87e8-787a4ed7eef2}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000001040AA5F3F") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000001000000000000001040000000000000021000000000000000440A4000") (90 . 19) (90 . 224) (310 . "A00000000000005100000000000000144080000000000001640A4000") (90 . 19) (90 . 352) (310 . "80000000000000840000000000000061000000000000001040000000000000089000000000000002240A4525") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 -0.049 0.0)(5.0603 9.0 9.0)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.8208 1.0)
+  SURFACE layer 0 box (0.0 -0.049 1.0)(5.0603 9.0 9.0)
+CASE three arcs LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SU" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{dd556bee-6ffc-4a84-b2be-16fb7251ac4c}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 17) (90 . 160) (310 . "A80000000000000840A600000000000000100000") (90 . 17) (90 . 224) (310 . "6000000000000001000000000000000040A600000000000000100077") (90 . 17) (90 . 288) (310 . "9000000000000061000000000000001040A4000000000000E03F00000000000000100024") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (-1.6646 -0.098 0.0)(3.5103 5.0 6.0)
+  sliced:
+  SURFACE layer 0 box (-1.2484 -0.0979 0.0)(3.0 3.0 1.0)
+  SURFACE layer 0 box (-1.6646 -0.098 1.0)(3.5103 5.0 6.0)
+CASE three circles LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SO" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{dc99a5a0-e90d-4367-a27a-d7f3251d49de}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 341.0129 CENTROID (0.6302 0.5834 4.5736) box (-5.0 -5.0 0.0)(5.0 5.0 10.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 276.3165 CENTROID (0.7236 0.6982 5.5352) box (-4.0 -3.911 1.0)(4.5725 5.0 10.0)
+  3DSOLID layer 0 VOLUME 64.7 CENTROID (0.2312 0.093 0.4671) box (-5.0 -5.0 0.0)(5.0 5.0 1.0)
+CASE four circles LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SO" E E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "4 coupes transversales sélectionnées"
+ :"" 0 "4 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{932d63cf-f54b-4a5f-9306-55a393343413}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 491.6138 CENTROID (0.4443 0.7365 5.8725) box (-5.0 -5.0 0.0)(5.0 5.4007 12.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 426.9099 CENTROID (0.4767 0.834 6.6917) box (-4.1452 -3.911 1.0)(4.5725 5.4007 12.0)
+  3DSOLID layer 0 VOLUME 64.7 CENTROID (0.2312 0.093 0.4671) box (-5.0 -5.0 0.0)(5.0 5.0 1.0)
+CASE three rectangles LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SO" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{298403f7-8922-4c68-ad63-00002d329473}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 254.2996 CENTROID (4.7266 2.7266 4.8045) box (0.0 0.0 0.0)(10.0 6.0 10.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 205.7719 CENTROID (4.6854 2.6853 5.8282) box (0.7476 0.0 1.0)(9.0 6.0 10.0)
+  3DSOLID layer 0 VOLUME 48.5284 CENTROID (4.9015 2.9015 0.4637) box (0.0 0.0 0.0)(10.0 6.0 1.0)
+CASE four rectangles LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SO" E E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "4 coupes transversales sélectionnées"
+ :"" 0 "4 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{34a8af7f-425e-4bce-b933-e8bc48a63747}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 367.0447 CENTROID (4.7796 2.7959 6.2926) box (0.0 -0.0677 0.0)(10.0 6.0887 12.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 318.5161 CENTROID (4.761 2.7798 7.1807) box (0.0 -0.0677 1.0)(9.2459 6.0887 12.0)
+  3DSOLID layer 0 VOLUME 48.5284 CENTROID (4.9015 2.9015 0.4637) box (0.0 0.0 0.0)(10.0 6.0 1.0)
+CASE three polylines LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SU" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{278f4b45-5ccd-454d-963c-2889b423fa79}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 77) (90 . 400) (310 . "9030000000000000000000000000000000000000000000010400000000000000000000000000000104000000000000008400") (90 . 77) (90 . 480) (310 . "420000000000000004040C0000000000000000000000000003C0FC000000000000010000000000000000000000000000002100000000000000210030") (90 . 77) (90 . 480) (310 . "420000000000000184040C00000000000000000000000000000000000000000000410000000000000000000000000000005100000000000000010000") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(5.0 3.0505 6.0)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0505 1.0)
+  SURFACE layer 0 box (0.0 0.0 1.0)(5.0 3.0505 6.0)
+CASE three hills LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SU" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{663f4a0e-1d6c-4293-96d9-9333850e3360}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 36) (90 . 944) (310 . "40643D0302457DE4D796BBD1F0915F7935E5AEF47C84A0AAA4000000000000004000000000000000100000000000000004000000000000000102A000000000000001000000000000001440800000000000018400000000000000610200000000000008900000000000000104080000000000002440AF") (90 . 36) (90 . 1200) (310 . "40643D0302457DE4D796BBD1F0915F7935E5AEF47C84A0AAA4000000000000004000000000000000100000000000000004000000000000000102800000000000008404000000000000044000000000000002100000000000000084000000000000002100000000000000084000000000000004900000000000000004000000") (310 . "0000000021000000000000001440800000000000008400") (90 . 36) (90 . 1264) (310 . "40643D0302457DE4D796BBD1F0915F7935E5AEF47C84A0AAA40000000000000040000000000000001000000000000000040000000000000001028000000000000204026A6666666667E4FC00000000000010400000000000000810034333333333313400D0CCCCCCCCCC4D000000000000002040337333333333071009A999") (310 . "99999990940000000000000081000000000000002040800000000000020400") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 5.3013 8.0)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(10.0 5.3013 1.0)
+  SURFACE layer 0 box (0.0 0.0 1.0)(8.0 4.241 8.0)
+CASE line arc hill LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SU" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d0844866-2004-42a6-91eb-a02f8d5ceb67}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000002440AA7BD1") (90 . 17) (90 . 288) (310 . "00000000000005102000000000000021000000000000001040A600000000000002100000") (90 . 36) (90 . 1264) (310 . "40643D0302457DE4D796BBD1F0915F7935E5AEF47C84A0AAA40000000000000040000000000000001000000000000000040000000000000001028000000000000204026A6666666667E4FC00000000000010400000000000000810034333333333313400D0CCCCCCCCCC4D000000000000002040337333333333071009A999") (310 . "99999990940000000000000081000000000000002040800000000000020400") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 4.7849 8.0)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(10.0 1.863 1.0)
+  SURFACE layer 0 box (0.0 0.0 1.0)(9.6119 4.7849 8.0)
+CASE circle square circle LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SO" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ca488c32-cc0f-4a16-906f-3b94cfed9d5b}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 246.2765 CENTROID (0.0 0.0 3.8006) box (-5.0 -5.0 0.0)(5.0 5.0 10.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 183.1286 CENTROID (0.0 0.0 4.9521) box (-3.87 -3.87 1.0)(3.87 3.87 10.0)
+  3DSOLID layer 0 VOLUME 63.1583 CENTROID (0.0 0.0 0.4625) box (-5.0 -5.0 0.0)(5.0 5.0 1.0)
+CASE triangle to rectangle LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SO" E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "2 coupes transversales sélectionnées"
+ :"" 0 "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7c903c80-24b0-4913-8062-54363e22d69f}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 95.5 CENTROID (2.9906 1.815 2.6963) box (0.0 0.0 0.0)(6.0 5.0 5.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 79.808 CENTROID (2.9893 1.8414 3.1267) box (0.0 0.0 1.0)(6.0 4.8 5.0)
+  3DSOLID layer 0 VOLUME 15.692 CENTROID (2.997 1.6806 0.5075) box (0.0 0.0 0.0)(6.0 5.0 1.0)
+CASE rectangle to triangle LOFTNORMALS 1
+== "_.LOFT" ("_MO" "_SO" E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "2 coupes transversales sélectionnées"
+ :"" 0 "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a06f619e-c000-4145-a499-cf84b5bf8745}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 95.5 CENTROID (2.9906 1.815 2.3037) box (0.0 0.0 0.0)(6.0 5.0 5.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 72.608 CENTROID (2.9895 1.7713 2.8748) box (0.0 0.0 1.0)(6.0 5.0 5.0)
+  3DSOLID layer 0 VOLUME 22.892 CENTROID (2.9939 1.9536 0.492) box (0.0 0.0 0.0)(6.0 4.2 1.0)
+CASE three lines LOFTNORMALS 2
+== "_.LOFT" ("_MO" "_SU" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b029d0cc-43f2-4d0f-a69d-224b62f4e3eb}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000001040AA4000") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000001000000000000001040000000000000021000000000000000440A4000") (90 . 19) (90 . 224) (310 . "A00000000000005100000000000000144080000000000001640A4100") (70 . 1) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(5.0 3.0196 5.5)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.8208 1.0)
+  SURFACE layer 0 box (0.0 0.0 1.0)(5.0 3.0196 5.5)
+CASE two lines LOFTNORMALS 2
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "2 coupes transversales sélectionnées"
+ :"" 0 "2 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{db279c3e-b325-47d0-ad41-fdb65628a943}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000001040AA7FFF") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000001000000000000001040000000000000021000000000000000440A5300") (70 . 1) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 2.5)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.2 1.0)
+  SURFACE layer 0 box (0.0 1.0 1.0)(4.0 3.0 2.5)
+CASE three rectangles LOFTNORMALS 2
+== "_.LOFT" ("_MO" "_SO" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{cdeeecb2-c6d9-4e3a-a1b9-b23920b8eae9}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 282.7286 CENTROID (4.7749 2.7749 4.4693) box (0.0 0.0 0.0)(10.0 6.0 10.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 225.3876 CENTROID (4.7233 2.7233 5.4821) box (0.2561 0.0 1.0)(9.6088 6.0 10.0)
+  3DSOLID layer 0 VOLUME 57.3426 CENTROID (4.9777 2.9777 0.4886) box (0.0 0.0 0.0)(10.0 6.0 1.0)
+CASE two circles LOFTNORMALS 2
+== "_.LOFT" ("_MO" "_SO" E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "2 coupes transversales sélectionnées"
+ :"" 0 "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{02c1fcf8-ba37-4757-8c52-ae05753b28b4}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 168.4021 CENTROID (0.3166 0.1583 1.2464) box (-5.0 -5.0 0.0)(5.0 5.0 3.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 93.5734 CENTROID (0.5233 0.2617 1.853) box (-4.474 -4.5617 1.0)(4.8247 4.737 3.0)
+  3DSOLID layer 0 VOLUME 74.8297 CENTROID (0.0581 0.029 0.4879) box (-5.0 -5.0 0.0)(5.0 5.0 1.0)
+CASE three lines LOFTNORMALS 3
+== "_.LOFT" ("_MO" "_SU" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{96e73a72-89fe-4153-ad7d-e110e5cecf6c}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000001040AA7FFF") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000001000000000000001040000000000000021000000000000000440A4000") (90 . 19) (90 . 224) (310 . "A00000000000005100000000000000144080000000000001640A4000") (70 . 2) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(5.0 3.0196 5.5)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.8208 1.0)
+  SURFACE layer 0 box (0.0 0.0 1.0)(5.0 3.0196 5.5)
+CASE two lines LOFTNORMALS 3
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "2 coupes transversales sélectionnées"
+ :"" 0 "2 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c6c6c728-de9a-4330-86e6-3595ba0dd6ee}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000001040AA4000") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000001000000000000001040000000000000021000000000000000440A765D") (70 . 2) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 2.5)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.2 1.0)
+  SURFACE layer 0 box (0.0 1.0 1.0)(4.0 3.0 2.5)
+CASE three rectangles LOFTNORMALS 3
+== "_.LOFT" ("_MO" "_SO" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0e96f1c0-36cc-4fd3-ae4b-fd4275b75a01}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 293.1023 CENTROID (4.7836 2.7836 5.1939) box (0.0 0.0 0.0)(10.0 6.0 10.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 244.5756 CENTROID (4.7602 2.7602 6.1324) box (0.7476 0.0 1.0)(9.0 6.0 10.0)
+  3DSOLID layer 0 VOLUME 48.5284 CENTROID (4.9015 2.9015 0.4637) box (0.0 0.0 0.0)(10.0 6.0 1.0)
+CASE two circles LOFTNORMALS 3
+== "_.LOFT" ("_MO" "_SO" E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "2 coupes transversales sélectionnées"
+ :"" 0 "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{3b8f9c47-e7ce-48ec-8a4e-d1797f7f6ac4}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 141.5805 CENTROID (0.4811 0.2406 1.2144) box (-5.0 -5.0 0.0)(5.0 5.0 3.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 74.7426 CENTROID (0.7465 0.3733 1.8802) box (-3.7574 -3.9645 1.0)(4.5858 4.3787 3.0)
+  3DSOLID layer 0 VOLUME 66.838 CENTROID (0.1843 0.0921 0.4699) box (-5.0 -5.0 0.0)(5.0 5.0 1.0)
+CASE three lines LOFTNORMALS 4
+== "_.LOFT" ("_MO" "_SU" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{4585171d-9c19-49b4-a7ef-8d70f6744f02}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000001040AA4000") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000001000000000000001040000000000000021000000000000000440A4F0D") (90 . 19) (90 . 224) (310 . "A00000000000005100000000000000144080000000000001640A6000") (70 . 3) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(5.0 3.0196 5.5)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.8208 1.0)
+  SURFACE layer 0 box (0.0 0.0 1.0)(5.0 3.0196 5.5)
+CASE two lines LOFTNORMALS 4
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "2 coupes transversales sélectionnées"
+ :"" 0 "2 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{fd1161b4-bd92-4ec3-a6c9-832b2b95f8f2}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000001040AA4000") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000001000000000000001040000000000000021000000000000000440A4000") (70 . 3) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 2.5)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.2 1.0)
+  SURFACE layer 0 box (0.0 1.0 1.0)(4.0 3.0 2.5)
+CASE three rectangles LOFTNORMALS 4
+== "_.LOFT" ("_MO" "_SO" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0c615a2f-46a8-4f1d-a4ed-b8b0b5a69dac}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 321.5315 CENTROID (4.821 2.821 4.8647) box (0.0 0.0 0.0)(10.0 6.0 10.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 264.1896 CENTROID (4.787 2.787 5.8145) box (0.2561 0.0 1.0)(9.6088 6.0 10.0)
+  3DSOLID layer 0 VOLUME 57.3426 CENTROID (4.9777 2.9777 0.4886) box (0.0 0.0 0.0)(10.0 6.0 1.0)
+CASE two circles LOFTNORMALS 4
+== "_.LOFT" ("_MO" "_SO" E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "2 coupes transversales sélectionnées"
+ :"" 0 "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{30da01ef-4145-432a-a5ac-0a561607fa8f}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 155.4698 CENTROID (0.3797 0.1899 1.2062) box (-5.0 -5.0 0.0)(5.0 5.0 3.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 82.3026 CENTROID (0.6432 0.3216 1.8499) box (-4.2425 -4.3687 1.0)(4.7475 4.6212 3.0)
+  3DSOLID layer 0 VOLUME 73.1679 CENTROID (0.0834 0.0417 0.4823) box (-5.0 -5.0 0.0)(5.0 5.0 1.0)
+CASE three lines LOFTNORMALS 5
+== "_.LOFT" ("_MO" "_SU" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{78d07042-7cbc-4479-9102-64a4986da9fe}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000001040AA4000") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000001000000000000001040000000000000021000000000000000440A4000") (90 . 19) (90 . 224) (310 . "A00000000000005100000000000000144080000000000001640A44FF") (70 . 4) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 -0.2434 0.0)(5.0 3.0052 5.5)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.8208 1.0)
+  SURFACE layer 0 box (0.0 -0.2434 1.0)(5.0 3.0052 5.5)
+CASE two lines LOFTNORMALS 5
+== "_.LOFT" ("_MO" "_SU" E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SU" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SU"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "2 coupes transversales sélectionnées"
+ :"" 0 "2 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a60baeab-b39e-4481-81fc-005ec9804ac4}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000001040AA7FFF") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000001000000000000001040000000000000021000000000000000440A4000") (70 . 4) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 2.5)
+  sliced:
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.2 1.0)
+  SURFACE layer 0 box (0.0 1.0 1.0)(4.0 3.0 2.5)
+CASE three rectangles LOFTNORMALS 5
+== "_.LOFT" ("_MO" "_SO" E E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "3 coupes transversales sélectionnées"
+ :"" 0 "3 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e867c3b3-3f36-4f4d-9559-8652555d57f4}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 324.4617 CENTROID (4.8212 2.8212 4.9441) box (0.0 0.0 0.0)(10.0 6.0 10.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 267.4188 CENTROID (4.7882 2.7882 5.8947) box (0.2951 0.0 1.0)(9.5573 6.0 10.0)
+  3DSOLID layer 0 VOLUME 57.0396 CENTROID (4.9758 2.9758 0.4873) box (0.0 0.0 0.0)(10.0 6.0 1.0)
+CASE two circles LOFTNORMALS 5
+== "_.LOFT" ("_MO" "_SO" E E "" "")
+ :"_.LOFT" 1 ": _.LOFT"
+ :"_MO" 1 "Sélectionnez les coupes transversales dans l'ordre de lissage [MOde/Créer/Soustraire/Unir/sélectionner les options (?)] : _MO"
+ :"_SO" 1 "Choisissez le type d'entité créée [SOlide/SUrface] <SOlide> : _SO"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "2 coupes transversales sélectionnées"
+ :"" 0 "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0fb53007-f487-40fa-97d1-d93e9acefc44}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 155.4698 CENTROID (0.3797 0.1899 1.2062) box (-5.0 -5.0 0.0)(5.0 5.0 3.0)
+  sliced:
+  3DSOLID layer 0 VOLUME 82.3026 CENTROID (0.6432 0.3216 1.8499) box (-4.2425 -4.3687 1.0)(4.7475 4.6212 3.0)
+  3DSOLID layer 0 VOLUME 73.1679 CENTROID (0.0834 0.0417 0.4823) box (-5.0 -5.0 0.0)(5.0 5.0 1.0)
+END

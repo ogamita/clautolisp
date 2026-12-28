@@ -56,7 +56,7 @@
 
 (test what-loft-does-not-make-stays-as-it-is
   (%loft-gives
-   '(("(ci 0.0 0.0 0.0 5.0) (ci 5.0 0.0 0.0 3.0) (ci 10.0 0.0 0.0 5.0) \"\" \"\"" "(\"CIRCLE\" \"CIRCLE\" \"CIRCLE\")"))))
+   '(("(ci 0.0 0.0 0.0 5.0) (ci 5.0 0.0 0.0 3.0) \"\" \"_G\" \"\"" "(\"CIRCLE\" \"CIRCLE\")"))))
 
 (test loft-from-a-rectangle-to-a-circle
   (%loft-gives '(("(re 0.0 -5.0 -5.0 10.0 10.0) (ci 8.0 0.0 0.0 3.0) \"\" \"\"" "((4861 0 0 32))"))))
@@ -160,3 +160,140 @@ counts once in the length, as AutoCAD has it for the sides of a polyline."
      (cut "(sheet (pz l1 0.0 0) (pz l2 5.0 0))" '(20.2471d0 22.5803d0) '(6.8695d0 16.4951d0))
      (cut "(sheet (cr 0.0 3.0) (cr 5.0 1.5))" '(55.1026d0 26.3894d0) '(18.6955d0 35.8142d0))
      (cut "(sheet (pz r1 0.0 1) (cr 5.0 1.5))" '(46.8542d0 40.4751d0) '(14.278d0 31.4432d0)))))
+
+;;; LOFT through three sections and more, and with LOFTNORMALS over 1: probes/sunset/probe-smooth-lofts.lsp and probe-smooth-lofts-2.lsp. The
+;;; numbers are those of the console of AutoCAD 2022 (2026-12-28), and BricsCAD V25's volumes where they are said to be.
+
+(defparameter *smooth-loft-prelude*
+  "(defun cz (x y z r) (entmakex (list '(0 . \"CIRCLE\") (list 10 x y z) (cons 40 r))))
+   (defun az (x y z r a b) (entmakex (list '(0 . \"ARC\") (list 10 x y z) (cons 40 r) (cons 50 a) (cons 51 b))))
+   (defun ring (l z / n i k) (setq l (append l (list (car l) (cadr l) (caddr l))) n (length l) i (float n) k nil)
+     (repeat (+ n 4) (setq k (cons i k) i (- i 1.0)))
+     (entmakex (append (list '(0 . \"SPLINE\") '(100 . \"AcDbEntity\") '(100 . \"AcDbSpline\") '(210 0.0 0.0 1.0) '(70 . 11) '(71 . 3) (cons 72 (+ n 4)) (cons 73 n) '(74 . 0))
+       (mapcar '(lambda (x) (cons 40 x)) k) (mapcar '(lambda (p) (list 10 (car p) (cadr p) z)) l))))
+   (defun rounded (x y x2 y2 r z) (entmakex (append (list '(0 . \"LWPOLYLINE\") '(100 . \"AcDbEntity\") '(100 . \"AcDbPolyline\") '(90 . 8) '(70 . 1) (cons 38 z))
+     (apply 'append (mapcar '(lambda (p b) (list (cons 10 p) (cons 42 b))) (list (list (+ x r) y) (list (- x2 r) y) (list x2 (+ y r)) (list x2 (- y2 r)) (list (- x2 r) y2) (list (+ x r) y2) (list x (- y2 r)) (list x (+ y r)))
+       '(0.0 0.414213562373095 0.0 0.414213562373095 0.0 0.414213562373095 0.0 0.414213562373095))))))
+   (defun smooth (mode normals l) (setvar \"LOFTNORMALS\" normals) (setvar \"DELOBJ\" 0) (run (append (list \"_.LOFT\" \"_MO\" mode) l (list \"\" \"\"))) (setvar \"LOFTNORMALS\" 1) (entlast)) ")
+
+(defun %smooth-lofts-give (dialects &rest cases)
+  (apply #'%lofted-sheets-give dialects (loop for (source expected) in cases collect (list (concatenate 'string *smooth-loft-prelude* source) expected))))
+
+(test surfaces-through-several-sections
+  (%smooth-lofts-give '(:autocad-2022 :bricscad-v25)
+   '("(smooth \"_SU\" 1 (list (ln '(0.0 0.0 0.0) '(4.0 0.0 0.0)) (ln '(0.0 2.0 2.0) '(4.0 3.0 2.5)) (ln '(0.0 0.0 5.0) '(5.0 0.0 5.5)))) (solids)" (("LOFTEDSURFACE" 32.5964d0 24.3951d0)))
+   '("(smooth \"_SU\" 1 (list (ln '(0.0 0.0 0.0) '(4.0 0.0 0.0)) (ln '(0.0 2.0 2.0) '(4.0 2.0 2.0)) (ln '(0.0 0.0 5.0) '(4.0 0.0 5.0)) (ln '(0.0 3.0 6.0) '(4.0 3.0 6.0)) (ln '(0.0 1.0 9.0) '(4.0 1.0 9.0)))) (solids)" (("LOFTEDSURFACE" 54.8082d0 35.4041d0)))
+   '("(smooth \"_SU\" 1 (list (ln '(0.0 0.0 0.0) '(4.0 0.0 0.0)) (ln '(0.0 2.0 2.0) '(4.0 3.0 2.5)) (ln '(0.0 0.0 5.0) '(5.0 0.0 5.5)) (ln '(0.0 3.0 6.0) '(4.0 9.0 9.0)))) (solids)" (("LOFTEDSURFACE" 67.8041d0 40.9651d0)))
+   '("(smooth \"_SU\" 1 (list (az 0.0 0.0 0.0 3.0 0.0 2.0) (az 1.0 0.0 2.0 2.0 0.0 2.0) (az 0.0 1.0 6.0 4.0 0.5 2.0))) (solids)" (("LOFTEDSURFACE" 31.97d0 27.5163d0)))
+   '("(smooth \"_SU\" 1 (list (pz '((0.0 0.0) (4.0 0.0) (4.0 3.0)) 0.0 0) (pz '((0.0 1.0) (2.0 0.0) (3.0 3.0)) 2.0 0) (pz '((0.0 0.0) (4.0 0.0) (5.0 2.0)) 6.0 0))) (solids)" (("LOFTEDSURFACE" 37.7221d0 34.4439d0)))
+   '("(smooth \"_SU\" 1 (list (small 1.0 0.0) (small 0.5 3.0) (small 0.8 8.0))) (solids)" (("LOFTEDSURFACE" 98.1079d0 48.5157d0)))
+   '("(smooth \"_SU\" 1 (list (ln '(0.0 0.0 0.0) '(10.0 0.0 0.0)) (az 5.0 0.0 3.0 4.0 0.0 3.0) (small 0.8 8.0))) (solids)" (("LOFTEDSURFACE" 109.1367d0 39.3035d0)))
+   '("(smooth \"_SU\" 1 (list (ln '(0.0 0.0 0.0) '(4.0 0.0 0.0)) (ln '(4.0 2.0 2.0) '(0.0 2.0 2.0)) (ln '(0.0 0.0 5.0) '(4.0 0.0 5.0)))) (solids)" (("LOFTEDSURFACE" 26.8691d0 21.4346d0))))
+  (%smooth-lofts-give '(:autocad-2022)
+   '("(smooth \"_SU\" 1 (list (ln '(0.0 0.0 0.0) '(4.0 0.0 0.0)) (ln '(0.0 2.0 2.0) '(4.0 3.0 2.5)) (ln '(0.0 0.0 5.0) '(5.0 0.0 5.5)) (ln '(0.0 3.0 6.0) '(4.0 9.0 9.0)))) (slice (entlast) \"_XY\" '(50.0 50.0 1.0)) (solids)" (("SURFACE" 60.0914d0 37.0005d0) ("SURFACE" 7.7127d0 11.8057d0)))
+   '("(smooth \"_SU\" 1 (list (pz '((0.0 0.0) (4.0 0.0) (4.0 3.0)) 0.0 0) (pz '((0.0 1.0) (2.0 0.0) (3.0 3.0)) 2.0 0) (pz '((0.0 0.0) (4.0 0.0) (5.0 2.0)) 6.0 0))) (slice (entlast) \"_XY\" '(50.0 50.0 1.0)) (solids)" (("SURFACE" 29.8577d0 29.2579d0) ("SURFACE" 7.8644d0 16.9536d0)))
+   '("(smooth \"_SU\" 1 (list (small 1.0 0.0) (small 0.5 3.0) (small 0.8 8.0))) (slice (entlast) \"_XY\" '(50.0 50.0 1.0)) (solids)" (("SURFACE" 73.5258d0 40.3363d0) ("SURFACE" 24.5821d0 31.0403d0)))))
+
+(test solids-through-several-sections
+  (%smooth-lofts-give '(:autocad-2022 :bricscad-v25)
+   '("(smooth \"_SO\" 1 (list (cz 0.0 0.0 0.0 5.0) (cz 1.0 0.5 3.0 3.0) (cz 0.0 1.0 10.0 4.0))) (solids)" (("3DSOLID" 341.0238d0 357.9096d0)))
+   '("(smooth \"_SO\" 1 (list (cz 0.0 0.0 0.0 5.0) (cz 1.0 0.5 3.0 3.0) (cz 0.0 1.0 10.0 4.0) (cz 0.0 0.0 12.0 2.0))) (solids)" (("3DSOLID" 491.6238d0 401.7018d0)))
+   '("(smooth \"_SO\" 1 (list (pz '((0.0 0.0) (10.0 0.0) (10.0 6.0) (0.0 6.0)) 0.0 1) (pz '((2.0 1.0) (7.0 1.0) (7.0 4.0) (2.0 4.0)) 4.0 1) (pz '((1.0 0.0) (9.0 0.0) (9.0 6.0) (1.0 6.0)) 10.0 1) (pz '((0.0 0.0) (4.0 0.0) (4.0 3.0) (0.0 3.0)) 12.0 1))) (solids)" (("3DSOLID" 367.0523d0 384.4693d0)))
+   '("(smooth \"_SO\" 1 (list (cz 0.0 0.0 0.0 5.0) (pz '((-2.0 -2.0) (2.0 -2.0) (2.0 2.0) (-2.0 2.0)) 4.0 1) (cz 0.0 0.0 10.0 3.0))) (solids)" (("3DSOLID" 246.2914d0 310.5827d0)))
+   '("(smooth \"_SO\" 1 (list (pz '((0.0 0.0) (10.0 0.0) (10.0 6.0) (0.0 6.0)) 0.0 1) (pz '((7.0 1.0) (2.0 1.0) (2.0 4.0) (7.0 4.0)) 4.0 1) (pz '((1.0 0.0) (9.0 0.0) (9.0 6.0) (1.0 6.0)) 10.0 1))) (solids)" (("3DSOLID" 254.3048d0 330.7706d0)))
+   '("(smooth \"_SO\" 1 (list (cz 0.0 0.0 0.0 5.0) (cz 0.0 0.0 5.0 3.0) (cz 0.0 0.0 10.0 5.0))) (solids)" (("3DSOLID" 433.5398d0 413.2764d0)))
+   '("(smooth \"_SO\" 1 (list (cz 0.0 0.0 0.0 3.0) (ring '((3.0 0.0) (2.0 2.0) (0.0 2.5) (-2.0 1.5) (-3.0 -0.5) (-1.0 -2.5) (1.5 -2.0)) 4.0) (cz 0.0 0.0 9.0 2.0))) (solids)" (("3DSOLID" 161.6174d0 176.6161d0)))
+   '("(smooth \"_SO\" 1 (list (ring '((3.0 0.0) (2.0 2.0) (0.0 2.5) (-2.0 1.5) (-3.0 -0.5) (-1.0 -2.5) (1.5 -2.0)) 0.0) (cz 0.0 1.0 4.0 2.0) (ring '((-2.0 1.5) (-3.0 -0.5) (-1.0 -2.5) (1.5 -2.0) (3.0 0.0) (2.0 2.0) (0.0 2.5)) 9.0))) (solids)" (("3DSOLID" 127.3301d0 157.8598d0)))))
+
+(test lofts-between-outlines-with-other-numbers-of-corners
+  (%smooth-lofts-give '(:autocad-2022)
+   '("(smooth \"_SO\" 1 (list (pz '((0.0 0.0) (6.0 0.0) (3.0 5.0)) 0.0 1) (pz '((0.0 0.0) (6.0 0.0) (6.0 4.0) (0.0 4.0)) 5.0 1))) (solids)" (("3DSOLID" 95.5d0 132.1984d0)))
+   '("(smooth \"_SO\" 1 (list (pz '((0.0 0.0) (10.0 0.0) (0.0 8.0)) 0.0 1) (pz '((1.0 1.0) (6.0 1.0) (6.0 4.0) (1.0 4.0)) 5.0 1))) (solids)" (("3DSOLID" 134.8958d0 173.4696d0)))
+   '("(smooth \"_SO\" 1 (list (pz '((0.0 0.0) (6.0 0.0) (8.0 4.0) (3.0 7.0) (-1.0 4.0)) 0.0 1) (pz '((1.0 1.0) (6.0 1.0) (6.0 4.0) (1.0 4.0)) 5.0 1))) (solids)" (("3DSOLID" 139.1667d0 165.0698d0)))
+   '("(smooth \"_SO\" 1 (list (pz '((0.0 0.0) (10.0 0.0) (0.0 8.0)) 0.0 1) (pz '((0.0 0.0) (6.0 0.0) (8.0 4.0) (3.0 7.0) (-1.0 4.0)) 5.0 1))) (solids)" (("3DSOLID" 211.2d0 222.2828d0)))
+   '("(smooth \"_SO\" 1 (list (pz '((0.0 0.0) (10.0 0.0) (0.0 8.0)) 0.0 1) (pz '((1.0 0.0) (4.0 0.0) (6.0 3.0) (4.0 6.0) (1.0 6.0) (-1.0 3.0)) 5.0 1))) (solids)" (("3DSOLID" 178.7847d0 197.4052d0)))
+   '("(smooth \"_SO\" 1 (list (pz '((1.0 1.0) (6.0 1.0) (6.0 4.0) (1.0 4.0)) 0.0 1) (pz '((1.0 0.0) (4.0 0.0) (6.0 3.0) (4.0 6.0) (1.0 6.0) (-1.0 3.0)) 5.0 1))) (solids)" (("3DSOLID" 112.5d0 137.8125d0)))
+   '("(smooth \"_SO\" 1 (list (pz '((0.0 0.0) (10.0 0.0) (0.0 8.0)) 0.0 1) (pz '((1.0 1.0) (6.0 1.0) (6.0 4.0) (1.0 4.0)) 5.0 1) (pz '((0.0 0.0) (10.0 0.0) (0.0 8.0)) 9.0 1))) (solids)" (("3DSOLID" 205.1702d0 275.0572d0)))
+   '("(smooth \"_SO\" 1 (list (pz '((0.0 0.0) (10.0 0.0) (0.0 8.0)) 0.0 1) (pz '((1.0 1.0) (6.0 1.0) (6.0 4.0) (1.0 4.0)) 5.0 1) (pz '((0.0 0.0) (6.0 0.0) (8.0 4.0) (3.0 7.0) (-1.0 4.0)) 9.0 1))) (solids)" (("3DSOLID" 206.4409d0 276.2614d0)))
+   '("(smooth \"_SU\" 1 (list (pz '((0.0 0.0) (4.0 0.0) (4.0 3.0)) 0.0 0) (ln '(0.0 0.0 5.0) '(5.0 5.0 5.0)) (pz '((0.0 0.0) (4.0 0.0) (4.0 3.0)) 9.0 0))) (solids)" (("LOFTEDSURFACE" 65.0531d0 44.6749d0)))
+   '("(smooth \"_SU\" 1 (list (pz '((0.0 0.0) (4.0 0.0) (4.0 3.0) (6.0 3.0)) 0.0 0) (pz '((0.0 0.0) (4.0 0.0) (4.0 3.0)) 5.0 0))) (solids)" (("LOFTEDSURFACE" 38.6459d0 36.5271d0)))
+   '("(smooth \"_SU\" 1 (list (pz '((0.0 0.0) (4.0 0.0) (4.0 3.0)) 0.0 0) (small 1.0 5.0))) (solids)" (("LOFTEDSURFACE" 59.7795d0 43.5969d0)))))
+
+(test lofts-that-begin-square-to-their-sections
+  "LOFTNORMALS 5, AutoCAD."
+  (%smooth-lofts-give '(:autocad-2022)
+   '("(smooth \"_SO\" 5 (list (pz '((0.0 0.0) (10.0 0.0) (0.0 8.0)) 0.0 1) (pz '((1.0 1.0) (6.0 1.0) (1.0 5.0)) 5.0 1))) (solids)" (("3DSOLID" 120.5402d0 172.5713d0)))
+   '("(smooth \"_SO\" 5 (list (pz '((0.0 0.0) (8.0 0.0) (8.0 2.0) (2.0 2.0) (2.0 6.0) (0.0 6.0)) 0.0 1) (pz '((1.0 0.0) (5.0 0.0) (5.0 1.0) (2.0 1.0) (2.0 3.0) (1.0 3.0)) 5.0 1))) (solids)" (("3DSOLID" 72.3522d0 140.403d0)))
+   '("(smooth \"_SO\" 5 (list (ring '((3.0 0.0) (2.0 2.0) (0.0 2.5) (-2.0 1.5) (-3.0 -0.5) (-1.0 -2.5) (1.5 -2.0)) 0.0) (ring '((3.1 0.0) (2.4 1.4) (1.0 1.75) (-0.4 1.05) (-1.1 -0.35) (0.3 -1.75) (2.05 -1.4)) 4.0))) (solids)" (("3DSOLID" 51.8778d0 79.5281d0)))
+   '("(smooth \"_SO\" 5 (list (pz '((0.0 0.0) (10.0 0.0) (0.0 8.0)) 0.0 1) (pz '((1.0 1.0) (6.0 1.0) (1.0 5.0)) 5.0 1) (pz '((0.0 0.0) (10.0 0.0) (0.0 8.0)) 9.0 1))) (solids)" (("3DSOLID" 216.5797d0 300.3131d0)))
+   '("(smooth \"_SO\" 5 (list (rounded 0.0 0.0 10.0 6.0 1.0 0.0) (rounded 2.0 1.0 7.0 4.0 1.0 4.0) (rounded 1.0 0.0 9.0 6.0 2.0 10.0))) (solids)" (("3DSOLID" 301.4793d0 325.8979d0)))
+   '("(smooth \"_SO\" 5 (list (cz 0.0 0.0 0.0 5.0) (pz '((-2.0 -1.0) (2.0 -1.0) (2.0 3.0) (-2.0 3.0)) 4.0 1))) (solids)" (("3DSOLID" 181.1427d0 217.365d0)))
+   '("(smooth \"_SO\" 5 (list (pz '((0.0 0.0) (10.0 0.0) (10.0 6.0) (0.0 6.0)) 0.0 1) (pz '((2.0 1.0) (7.0 1.0) (7.0 4.0) (2.0 4.0)) 4.0 1) (pz '((1.0 0.0) (9.0 0.0) (9.0 6.0) (1.0 6.0)) 10.0 1) (pz '((0.0 0.0) (4.0 0.0) (4.0 3.0) (0.0 3.0)) 12.0 1))) (solids)" (("3DSOLID" 368.8521d0 382.7536d0)))
+   '("(smooth \"_SO\" 5 (list (cz 0.0 0.0 0.0 5.0) (cz 1.0 0.5 3.0 3.0))) (solids)" (("3DSOLID" 157.0033d0 206.2594d0))))
+  ;; the sides of V25 are other ones; it loses nothing at the sections that LOFTNORMALS does not name
+  (%smooth-lofts-give '(:bricscad-v25)
+   '("(smooth \"_SO\" 2 (list (pz '((0.0 0.0) (10.0 0.0) (10.0 6.0) (0.0 6.0)) 0.0 1) (pz '((2.0 1.0) (7.0 1.0) (7.0 4.0) (2.0 4.0)) 4.0 1) (pz '((1.0 0.0) (9.0 0.0) (9.0 6.0) (1.0 6.0)) 10.0 1))) (vol)" (("3DSOLID" 282.7286d0 1d0)))
+   '("(smooth \"_SO\" 3 (list (pz '((0.0 0.0) (10.0 0.0) (10.0 6.0) (0.0 6.0)) 0.0 1) (pz '((2.0 1.0) (7.0 1.0) (7.0 4.0) (2.0 4.0)) 4.0 1) (pz '((1.0 0.0) (9.0 0.0) (9.0 6.0) (1.0 6.0)) 10.0 1))) (vol)" (("3DSOLID" 293.1023d0 1d0)))
+   '("(smooth \"_SO\" 4 (list (pz '((0.0 0.0) (10.0 0.0) (10.0 6.0) (0.0 6.0)) 0.0 1) (pz '((2.0 1.0) (7.0 1.0) (7.0 4.0) (2.0 4.0)) 4.0 1) (pz '((1.0 0.0) (9.0 0.0) (9.0 6.0) (1.0 6.0)) 10.0 1))) (vol)" (("3DSOLID" 321.5315d0 1d0)))
+   '("(smooth \"_SO\" 5 (list (pz '((0.0 0.0) (10.0 0.0) (10.0 6.0) (0.0 6.0)) 0.0 1) (pz '((2.0 1.0) (7.0 1.0) (7.0 4.0) (2.0 4.0)) 4.0 1) (pz '((1.0 0.0) (9.0 0.0) (9.0 6.0) (1.0 6.0)) 10.0 1))) (vol)" (("3DSOLID" 324.4617d0 1d0)))
+   '("(smooth \"_SO\" 2 (list (cz 0.0 0.0 0.0 5.0) (cz 1.0 0.5 3.0 3.0))) (vol)" (("3DSOLID" 168.4021d0 1d0)))
+   '("(smooth \"_SO\" 3 (list (cz 0.0 0.0 0.0 5.0) (cz 1.0 0.5 3.0 3.0))) (vol)" (("3DSOLID" 141.5805d0 1d0)))
+   '("(smooth \"_SO\" 4 (list (cz 0.0 0.0 0.0 5.0) (cz 1.0 0.5 3.0 3.0))) (vol)" (("3DSOLID" 155.4698d0 1d0)))
+   '("(smooth \"_SO\" 5 (list (pz '((0.0 0.0) (8.0 0.0) (8.0 2.0) (2.0 2.0) (2.0 6.0) (0.0 6.0)) 0.0 1) (pz '((1.0 0.0) (5.0 0.0) (5.0 1.0) (2.0 1.0) (2.0 3.0) (1.0 3.0)) 5.0 1))) (vol)" (("3DSOLID" 71.1754d0 1d0)))
+   '("(smooth \"_SO\" 5 (list (ring '((3.0 0.0) (2.0 2.0) (0.0 2.5) (-2.0 1.5) (-3.0 -0.5) (-1.0 -2.5) (1.5 -2.0)) 0.0) (ring '((3.1 0.0) (2.4 1.4) (1.0 1.75) (-0.4 1.05) (-1.1 -0.35) (0.3 -1.75) (2.05 -1.4)) 4.0))) (vol)" (("3DSOLID" 51.6274d0 1d0)))
+   '("(smooth \"_SO\" 5 (list (cz 0.0 0.0 0.0 5.0) (pz '((-2.0 -1.0) (2.0 -1.0) (2.0 3.0) (-2.0 3.0)) 4.0 1))) (vol)" (("3DSOLID" 177.6063d0 1d0)))
+   '("(smooth \"_SO\" 4 (list (pz '((0.0 0.0) (10.0 0.0) (10.0 6.0) (0.0 6.0)) 0.0 1) (pz '((2.0 1.0) (7.0 1.0) (7.0 4.0) (2.0 4.0)) 4.0 1) (pz '((1.0 0.0) (9.0 0.0) (9.0 6.0) (1.0 6.0)) 10.0 1) (pz '((0.0 0.0) (4.0 0.0) (4.0 3.0) (0.0 3.0)) 12.0 1))) (vol)" (("3DSOLID" 378.1724d0 1d0)))
+   '("(smooth \"_SO\" 2 (list (pz '((0.0 0.0) (10.0 0.0) (10.0 6.0) (0.0 6.0)) 0.0 1) (pz '((2.0 1.0) (7.0 1.0) (7.0 4.0) (2.0 4.0)) 4.0 1) (pz '((1.0 0.0) (9.0 0.0) (9.0 6.0) (1.0 6.0)) 10.0 1) (pz '((0.0 0.0) (4.0 0.0) (4.0 3.0) (0.0 3.0)) 12.0 1))) (vol)" (("3DSOLID" 395.5029d0 1d0)))
+   '("(smooth \"_SO\" 3 (list (pz '((0.0 0.0) (10.0 0.0) (10.0 6.0) (0.0 6.0)) 0.0 1) (pz '((2.0 1.0) (7.0 1.0) (7.0 4.0) (2.0 4.0)) 4.0 1) (pz '((1.0 0.0) (9.0 0.0) (9.0 6.0) (1.0 6.0)) 10.0 1) (pz '((0.0 0.0) (4.0 0.0) (4.0 3.0) (0.0 3.0)) 12.0 1))) (vol)" (("3DSOLID" 349.7156d0 1d0)))))
+
+(test rounded-outlines-in-a-loft
+  "An outline without corners is one curve that goes by its length."
+  (%smooth-lofts-give '(:autocad-2022)
+   '("(smooth \"_SO\" 1 (list (rounded 0.0 0.0 10.0 6.0 1.0 0.0) (rounded 2.0 1.0 7.0 4.0 1.0 4.0) (rounded 1.0 0.0 9.0 6.0 2.0 10.0))) (solids)" (("3DSOLID" 240.6971d0 306.1269d0)))
+   '("(smooth \"_SO\" 1 (list (rounded 0.0 0.0 10.0 6.0 1.0 0.0) (pz '((2.0 1.0) (7.0 1.0) (7.0 4.0) (2.0 4.0)) 4.0 1))) (solids)" (("3DSOLID" 138.6259d0 177.4302d0)))
+   '("(smooth \"_SO\" 1 (list (rounded 0.0 0.0 10.0 6.0 1.0 0.0) (cz 5.0 3.0 5.0 2.0))) (solids)" (("3DSOLID" 165.7747d0 188.7111d0)))))
+
+(test lofts-that-the-products-refuse
+  "AutoCAD takes LOFTNORMALS above 1 for closed sections only; and clautolisp does not know what it does at sections that 2, 3 and 4 do not name."
+  (%smooth-lofts-give '(:autocad-2022)
+   '("(smooth \"_SU\" 5 (list (low) (high))) (solids)" ())
+   '("(smooth \"_SO\" 2 (list (cz 0.0 0.0 0.0 5.0) (cz 1.0 0.5 3.0 3.0))) (solids)" ()))
+  (%smooth-lofts-give '(:bricscad-v25)
+   '("(smooth \"_SU\" 5 (list (low) (high))) (solids)" (("LOFTEDSURFACE" 20d0 18d0)))))
+
+(defparameter *three-rectangles*
+  "(smooth \"_SO\" 1 (list (pz '((0.0 0.0) (10.0 0.0) (10.0 6.0) (0.0 6.0)) 0.0 1) (pz '((2.0 1.0) (7.0 1.0) (7.0 4.0) (2.0 4.0)) 4.0 1) (pz '((1.0 0.0) (9.0 0.0) (9.0 6.0) (1.0 6.0)) 10.0 1))) "
+  "Rectangles at three heights: 254.3048 of volume; below 1 there is 205.7761 of it (AutoCAD 2022).")
+
+(test smooth-lofts-in-other-commands
+  (%smooth-lofts-give '(:autocad-2022)
+   (list (concatenate 'string *three-rectangles* "(setq a (entlast)) (less a (cube '(-20.0 -20.0 1.0) '(20.0 20.0 20.0))) (vol)") '(("3DSOLID" 48.5284d0 1d0)))
+   ;; a hole of 10 by a quarter of a circle of 1
+   (list (concatenate 'string *three-rectangles* "(setq a (entlast)) (less a (run (list \"_.CYLINDER\" '(4.5 2.5 -5.0) 0.5 30.0))) (vol)") '(("3DSOLID" 246.4508d0 1d0)))
+   (list (concatenate 'string *three-rectangles* "(command \"_.SCALE\" (entlast) \"\" '(3.0 4.0 0.0) 2.0) (command \"_.ROTATE\" (entlast) \"\" '(3.0 4.0 0.0) 30.0) (solids)")
+         '(("3DSOLID" 2034.4384d0 1323.0824d0)))
+   (list (concatenate 'string *three-rectangles* "(setq f (strcat (vl-filename-mktemp \"smooth\") \".dxf\")) (command \"_.DXFOUT\" f \"_V\" \"2018\" 16) (foreach e (all) (entdel e)) (command \"_.DXFIN\" f) (vl-file-delete f) (solids)")
+         '(("3DSOLID" 254.3048d0 330.7706d0)))))
+
+(test triangles-of-sides-between-curves
+  "The solid of the triangles is as large as the one of LOFT, and closed."
+  (loop for (source volume near) in (list (list *three-rectangles* 254.3048d0 0.8d0)
+                                          '("(smooth \"_SO\" 1 (list (cz 0.0 0.0 0.0 5.0) (cz 1.0 0.5 3.0 3.0) (cz 0.0 1.0 10.0 4.0)))" 341.0238d0 1.0d0)
+                                          '("(smooth \"_SO\" 1 (list (pz '((0.0 0.0) (6.0 0.0) (3.0 5.0)) 0.0 1) (pz '((0.0 0.0) (6.0 0.0) (6.0 4.0) (0.0 4.0)) 5.0 1)))" 95.5d0 0.2d0))
+        do (uiop:with-temporary-file (:pathname file :type "stl")
+             (%activex-print :autocad-2022 (format nil "~A~A~A~A~A (command \"_.STLOUT\" (entlast) \"\" \"_N\" ~S)" *spline-region-prelude* *spline-solid-prelude* *lofted-sheet-prelude*
+                                                   *smooth-loft-prelude* source (%lisp-path file)))
+             (let* ((triangles (%stl-triangles file))
+                    (size (loop for corners in triangles
+                                sum (destructuring-bind ((a b c) (d e f) (g h i))
+                                        (loop for corner in corners collect (with-input-from-string (in corner) (let ((*read-default-float-format* 'double-float)) (loop repeat 3 collect (read in)))))
+                                      (/ (+ (* a (- (* e i) (* f h))) (* b (- (* f g) (* d i))) (* c (- (* d h) (* e g)))) 6)))))
+               (is (zerop (%open-sides triangles)) "~A is open" source)
+               (is (< (abs (- size volume)) near) "~A: ~A, not ~A" source size volume)))))
+
+(test the-sides-that-the-lines-in-parameters-are-on
+  "AutoCAD reads no solid whose lines name another side by its number among the braces of the text."
+  (let ((numbers (loop for record in (clautolisp.drawing::%with-pcurves
+                                      (clautolisp.drawing::acis-typed-records (%last-body-lines (concatenate 'string *lofted-sheet-prelude* *smooth-loft-prelude* *three-rectangles*))))
+                       when (equal "pcurve" (first record)) collect (first (last (seventh record))))))
+    (is (equal '(0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3) (sort numbers #'<)) "~A" numbers)))

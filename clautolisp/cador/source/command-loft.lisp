@@ -1,4 +1,5 @@
-;;;; command-loft.lisp -- LOFT through outlines whose sides stay flat, through circles on one axis, and from one outline to another.
+;;;; command-loft.lisp -- LOFT through outlines whose sides stay flat, through circles on one axis, from one outline to another, and smoothly
+;;;; through several.
 ;;;; Measured on 2026-12-27 on AutoCAD 2022, BricsCAD V25.2 and V27.1: probes/sunset/probe-loft.lsp.
 
 (in-package #:clautolisp.cador)
@@ -218,8 +219,151 @@ where the way along LOW crossed with it points."
       (loop for angle in angles for sweep in sweeps
             collect (%conic-redge (redge-centre circle) (redge-major circle) 1.0d0 up angle sweep)))))
 
+(defun %cut-like (edges others)
+  "The single edge of EDGES in as many parts as OTHERS has edges, as long in proportion; NIL when there are several."
+  (let ((edge (first edges)))
+    (unless (rest edges)
+      (let* ((lengths (mapcar #'%redge-length others)) (whole (reduce #'+ lengths)) (at 0.0d0) (own (%redge-length edge))
+             (even (or (%straight-p edge) (and (redge-centre edge) (< (abs (- 1 (redge-ratio edge))) 1d-9)))))
+        (flet ((part (goal)
+                 ;; where so much of the length is behind
+                 (if even
+                     goal
+                     (let ((low 0.0d0) (high 1.0d0))
+                       (loop repeat 44 do (let ((at (/ (+ low high) 2))) (if (< (%redge-length (%redge-part edge 0.0d0 at)) (* goal own)) (setf low at) (setf high at))))
+                       low))))
+          (let ((behind 0.0d0))
+            (loop for (length . more) on lengths
+                  collect (let ((next (if more (part (incf behind (/ length whole))) 1.0d0))) (prog1 (%redge-part edge at next) (setf at next))))))))))
+
+;;; Measured on AutoCAD 2022 (probe-smooth-lofts.lsp and the files of its console): when one outline has fewer corners than the other, its corners go to
+;;; those of the other that are the nearest ones, both seen from the middles of their corners; the sides opposite to those that are left over are cut,
+;;; in proportion to the lengths there. When there are several such ways, the cuts are the nearest ones too.
+
+(defun %corners-matched (few many closed)
+  "For each corner of the edges FEW, in order, the number of that of the edges MANY that it goes to."
+  (flet ((corners (edges) (append (mapcar #'redge-from edges) (unless closed (list (redge-to (first (last edges))))))))
+    (let* ((few-points (coerce (corners few) 'vector)) (many-points (coerce (corners many) 'vector)) (n (length few-points)) (m (length many-points))
+           (move (%v- (%loft-middle (cons :corners (coerce many-points 'list))) (%loft-middle (cons :corners (coerce few-points 'list)))))
+           (lengths (map 'vector #'%redge-length many)) (best nil) (least nil))
+      (labels ((far (a b) (let ((d (%v- (%v- b a) move))) (%dot-product d d)))
+               (less-p (one other) (or (null other) (< (car one) (- (car other) 1d-9)) (and (< (car one) (+ (car other) 1d-9)) (< (cdr one) (- (cdr other) 1d-9)))))
+               (gap (i from to start)
+                 ;; how far the cuts of side I are from the corners between FROM and TO
+                 (let* ((a (svref few-points i)) (b (svref few-points (mod (1+ i) n))) (whole (loop for k from from below to sum (svref lengths (mod (+ start k) m)))) (at 0.0d0))
+                   (loop for k from from below (1- to)
+                         sum (progn (incf at (svref lengths (mod (+ start k) m))) (far (%v+ a (%v* (/ at whole) (%v- b a))) (svref many-points (mod (+ start k 1) m)))))))
+               (search-from (start)
+                 (let ((known (make-hash-table :test #'equal)) (last (if closed m (1- m))))
+                   (labels ((on (i at)
+                              ;; ((CORNERS . CUTS) PLACE...) from corner I on, which is at AT
+                              (let ((key (+ (* i (1+ m)) at)))
+                                (or (gethash key known)
+                                    (setf (gethash key known)
+                                          (if (= i (1- n))
+                                              (list (cons 0 (if closed (gap i at last start) 0)) at)
+                                              (let ((best nil))
+                                                (loop for next from (if (and (not closed) (= i (- n 2))) last (1+ at)) to (if closed (- last (- n 1 i)) (- last (- n 2 i)))
+                                                      do (destructuring-bind ((corners . cuts) . places) (on (1+ i) next)
+                                                           (let ((cost (cons (+ corners (far (svref few-points (1+ i)) (svref many-points (mod (+ start next) m)))) (+ cuts (gap i at next start)))))
+                                                             (when (less-p cost (first best)) (setf best (list* cost at places))))))
+                                                best)))))))
+                     (on 0 0)))))
+        (loop for start below (if closed m 1)
+              do (destructuring-bind ((corners . cuts) . places) (search-from start)
+                   (let ((cost (cons (+ corners (far (svref few-points 0) (svref many-points start))) cuts)))
+                     (when (less-p cost least) (setf least cost best (mapcar (lambda (place) (mod (+ start place) m)) places))))))
+        best))))
+
+(defun %cut-like-outline (few many closed)
+  "The edges FEW cut so that there is one for each of MANY, in the same order."
+  (let* ((places (%corners-matched few many closed)) (count (length many)) (pieces '()))
+    (loop for edge in few for i from 0 for from = (nth i places)
+          for to = (if (< (1+ i) (length places)) (nth (1+ i) places) (first places))
+          do (let ((numbers (loop with at = from collect at do (setf at (if closed (mod (1+ at) count) (1+ at))) until (= at to))))
+               (loop for piece in (%cut-like (list edge) (mapcar (lambda (k) (nth k many)) numbers)) for k in numbers do (push (cons k piece) pieces))))
+    (mapcar #'cdr (sort pieces #'< :key #'car))))
+
+(defun %goes-on-smoothly-p (edges closed)
+  "Whether one of EDGES goes on into the next one without a corner."
+  (loop for (one next) on (if closed (append edges (list (first edges))) edges) while next
+          thereis (< (%vlen (%v- (%vunit (%redge-way one 1)) (%vunit (%redge-way next 0)))) 1d-6)))
+
+(defun %chains-in-step (chains closed)
+  "The CHAINS of edges with as many edges each, one opposite to the other; or NIL. Those that are CLOSED all go to the left about the way."
+  (let* ((most (reduce #'max (mapcar #'length chains))) (finest (position most chains :key #'length)))
+    (unless (and (some (lambda (chain) (/= most (length chain))) chains)
+                 ;; the products take what goes on smoothly for one side there
+                 (some (lambda (chain) (and (rest chain) (%goes-on-smoothly-p chain closed))) chains))
+      (flet ((like (chain beside) (cond ((< (length chain) (length beside)) (%cut-like-outline chain beside closed)) (closed (%edges-in-step chain beside nil)) (t chain))))
+        (let ((before (loop with beside = (nth finest chains) for chain in (reverse (subseq chains 0 finest)) collect (setf beside (like chain beside))))
+              (after (loop with beside = (nth finest chains) for chain in (nthcdr (1+ finest) chains) collect (setf beside (like chain beside)))))
+          (append (reverse before) (list (nth finest chains)) after))))))
+
+;;; Measured in the files of AutoCAD 2022 (probe-smooth-lofts-2.lsp): an outline without corners, such as a rectangle whose corners are rounded, is one
+;;; curve that goes on by its length.
+
+(defun %rounded-p (chain)
+  "Whether the outline CHAIN is made of several lines and arcs of circles without a corner."
+  (and (rest chain) (every (lambda (edge) (and (null (redge-curve edge)) (or (null (redge-centre edge)) (< (abs (- 1 (redge-ratio edge))) 1d-9)))) chain)
+       (loop for (one next) on (append chain (list (first chain))) while next always (< (%vlen (%v- (%vunit (%redge-way one 1)) (%vunit (%redge-way next 0)))) 1d-6))))
+
+(defun %one-by-length (edges places speeds)
+  "The closed curve that goes along EDGES, being at the PLACES at their ends, and as fast there as SPEEDS say, both one more than EDGES."
+  (flet ((node (at)
+           (loop for edge in edges for (from to) on places for (one other) on speeds
+                 when (or (<= at to) (null (cddr (member from places))))
+                   do (let* ((length (%redge-length edge)) (h (- to from)) (x (/ (- at from) h)) (m (* h one)) (n (* h other)) (a (- (* 3 length) (* 2 m) n)) (b (+ m n (* -2 length)))
+                             (gone (+ (* x m) (* x x a) (* x x x b))) (rate (/ (+ m (* 2 x a) (* 3 x x b)) h length)))
+                        (return (values (%redge-at edge (/ gone length)) (%v* rate (%redge-way edge (/ gone length)))))))))
+    (let ((*nearness-of-nodes* 1d-6)) (%scurve-of-nodes (%nodes-along #'node places) :closed t))))
+
+(defun %rounded-in-step (chains)
+  "Whole curves instead of the CHAINS, rounded outlines with as many edges that belong together: each edge takes as much of the parameter as it is long
+in proportion at the mean, and where two meet the point goes as fast as on the slower one."
+  (let* ((lengths (loop for chain in chains collect (mapcar #'%redge-length chain))) (at 0.0d0)
+         (widths (apply #'mapcar (lambda (&rest parts) (/ (reduce #'+ parts) (length parts))) (loop for own in lengths collect (let ((whole (reduce #'+ own))) (mapcar (lambda (length) (/ length whole)) own)))))
+         (places (append (list 0.0d0) (loop for (width . more) on widths collect (if more (incf at width) 1.0d0)))))
+    (loop for chain in chains for own in lengths
+          collect (let* ((rates (mapcar #'/ own widths)) (last (first (last rates))))
+                    (list (%curve-redge (%one-by-length chain places (append (list (min last (first rates))) (loop for (a b) on rates while b collect (min a b)) (list (min last (first rates)))))))))))
+
+(defun %after-an-arc (chains)
+  "CHAINS, rounded outlines whose edges belong together, begun after the first arc: AutoCAD begins such curves there."
+  (let ((at (mod (1+ (or (position-if #'redge-centre (first chains)) -1)) (length (first chains)))))
+    (loop for chain in chains collect (append (nthcdr at chain) (subseq chain 0 at)))))
+
+(defun %rounded-as-one (chain)
+  "The rounded outline CHAIN as one curve."
+  (let ((at 0.0d0))
+    (list (%curve-redge (%one-by-length chain (append (list 0.0d0) (loop for edge in chain collect (incf at (%redge-length edge)))) (make-list (1+ (length chain)) :initial-element 1.0d0))))))
+
+(defun %rounded-cut-for (chain corners up)
+  "The parts of the rounded outline CHAIN, which goes to the left about UP, that belong to the lines of an outline with the CORNERS; NIL when these do not
+go once round."
+  (let* ((curve (redge-curve (first (%rounded-as-one chain)))) (middle (%middle-of-outline chain)) (other (%loft-middle (cons :corners corners)))
+         (curve (%curve-begun-towards curve middle (%v- (first corners) other) up)) (edge (%curve-redge curve))
+         (starts (loop for corner in (rest corners) collect (%place-on-redge edge (svref (scurve-points (%curve-begun-towards curve middle (%v- corner other) up)) 0)))))
+    (when (and (notany #'null starts) (apply #'< 0 (append starts (list 1))))
+      (loop for (from to) on (append (list 0.0d0) starts (list 1.0d0)) while to collect (%redge-part edge from to)))))
+
+(defun %middle-of-outline (edges)
+  "The middle of the length of EDGES: from there AutoCAD measures how far it is to the next outline."
+  (let ((whole 0.0d0) (sum (list 0.0d0 0.0d0 0.0d0)))
+    (dolist (edge edges (%v* (/ whole) sum))
+      (%map-redge-places (lambda (point way weight) (let ((size (* weight (%vlen way)))) (incf whole size) (setf sum (%v+ sum (%v* size point))))) edge))))
+
+(defun %circles-cut (chains ups)
+  "CHAINS of edges with each whole circle and rounded outline among them cut opposite to the corners of the first one that is made of lines; without
+such a one a rounded outline is one curve, unless all have as many edges."
+  (let ((lines (find-if (lambda (chain) (and (rest chain) (every #'%straight-p chain))) chains)) (same (every (lambda (chain) (= (length chain) (length (first chains)))) chains)))
+    (loop for chain in chains for up in ups for edge = (first chain)
+          collect (or (and lines (%whole-redge-p edge) (redge-centre edge) (< (abs (- 1 (redge-ratio edge))) 1d-9) (%circle-cut-for edge (mapcar #'redge-from lines) up))
+                      (and (not same) (%rounded-p chain) (if lines (%rounded-cut-for chain (mapcar #'redge-from lines) up) (%rounded-as-one chain))) chain))))
+
 (defun %faces-between-outlines (faces)
-  "The faces of the solid between the two regions FACES, whose sides are made of lines; NIL when they have holes, or not as many edges."
+  "The faces of the solid between the two regions FACES, whose sides are made of lines; NIL when they have holes, or no sides that
+belong together."
   (destructuring-bind (one other) faces
     (when (and (null (rest (rface-loops one))) (null (rest (rface-loops other))))
       (let* ((low (first (rface-loops one))) (high (first (rface-loops other)))
@@ -230,15 +374,9 @@ where the way along LOW crossed with it points."
           (return-from %faces-between-outlines nil))
         (when (minusp (%dot-product way low-up)) (setf low-up (%v* -1 low-up) low (%reversed-loop low)))
         (when (minusp (%dot-product way high-up)) (setf high-up (%v* -1 high-up) high (%reversed-loop high)))
-        (flet ((cut (loop others up)
-                 (let ((edge (first loop)))
-                   (if (and (%whole-redge-p edge) (redge-centre edge) (< (abs (- 1 (redge-ratio edge))) 1d-9) (rest others) (every #'%straight-p others))
-                       (or (%circle-cut-for edge (mapcar #'redge-from others) up) loop)
-                       loop))))
-          (psetf low (cut low high low-up) high (cut high low high-up)))
+        (destructuring-bind (one other) (%circles-cut (list low high) (list low-up high-up)) (setf low one high other))
         (setf closed (%whole-redge-p (first low)))
-        (when (or (/= (length low) (length high)) (not (eq (and closed t) (and (%whole-redge-p (first high)) t))))
-          (return-from %faces-between-outlines nil))
+        (unless (eq (and closed t) (and (%whole-redge-p (first high)) t)) (return-from %faces-between-outlines nil))
         (cond
           ((and closed (%same-arc-p (first low) (first high))))
           (closed
@@ -253,10 +391,95 @@ where the way along LOW crossed with it points."
                 "solid" "COMMAND" "LOFT between a closed curve with a corner and one without" "lines between places with as much of the length behind them" "lines between places with the same parameter")
                (unless (%command-bricscad-p) (setf a (%curve-by-length a) b (%curve-by-length b))))
              (setf low (list (%curve-redge a)) high (list (%curve-redge b)))))
-          (t (setf high (%edges-in-step high low way))))
+          (t (destructuring-bind (&optional one other) (%chains-in-step (list low high) t)
+               (unless one (return-from %faces-between-outlines nil))
+               (setf low one high other))))
         (append
          (list (%plane-face (redge-from (first high)) high-up (list high)) (%plane-face (redge-from (first low)) (%v* -1 low-up) (list (%reversed-loop low))))
          (%sides-between low high low-up))))))
+
+;;; --- smooth through three sections or more, and upright at them -------------------------------------------------------------
+
+(defun %smooth-places (chains)
+  "Where the sections with the edges CHAINS are on the way from the first one, 0, to the last one, 1: as far from each other as they are at the
+mean of 14 places on each edge."
+  (let* ((far (loop for (one other) on chains while other
+                    collect (loop for a in one for b in other sum (loop for i below 14 sum (%vlen (%v- (%redge-at b (/ i 13)) (%redge-at a (/ i 13))))))))
+         (whole (reduce #'+ far)) (at 0.0d0))
+    (when (every (lambda (gap) (< 1d-9 gap)) far)
+      (append (list 0.0d0) (loop for (gap . more) on far collect (if more (incf at (/ gap whole)) 1.0d0))))))
+
+(defun %smooth-sides (chains &key ways closed (measured chains))
+  "The :LOFTED sides through the CHAINS of edges, in step with each other, which go to the left about the way when they are CLOSED. WAYS has for
+each section the direction and the speed there, or NIL for that of the parabola. How far the sections are from each other is as MEASURED, other chains
+for them, say. NIL when two sections touch everywhere."
+  (let ((places (or (%smooth-places measured) (return-from %smooth-sides nil))))
+    (let* ((faces (apply #'mapcar
+                         (lambda (&rest edges)
+                           (let ((curves (%all-in-step (mapcar #'%curve-of-edge edges))))
+                             (%lofted-face places curves (loop for smooth in (%parabola-ways places curves) for curve in curves for (way . more) = ways then more collect (if way (%same-way-everywhere curve way) smooth)) 1)))
+                         chains))
+           (starts (mapcar (lambda (face) (%straightened (%lofted-line face 0.0d0 0.0d0 1.0d0))) faces))
+           (ends (append (rest starts) (list (if closed (first starts) (%straightened (%lofted-line (first (last faces)) +half-turn+ 0.0d0 1.0d0)))))))
+      (loop for face in faces for low in (first chains) for top in (first (last chains)) for one in starts for two in ends
+            collect (%swept-side low top one two face)))))
+
+;;; Measured: with LOFTNORMALS 2, 3, 4 and 5 the sides are square to the first section, the last one, both, or all. BricsCAD V25 goes there as fast as the
+;;; whole way through the middles is long, and as without at the others. AutoCAD 2022 goes twice as fast as it is far to the next middle, or from
+;;; the last but one to the last; what it does at sections that are not named, but for the straight way between two, is not known.
+
+(defun %report-lofted (given autocad bricscad) (clautolisp.autolisp-runtime:report-vendor-divergence "solid" "COMMAND" given autocad bricscad))
+
+(defun %loft-ways (middles ups normals)
+  "For each section, with the MIDDLES and normals UPS, the direction and speed of the sides that LOFTNORMALS says, or NIL; and as a second value whether
+that is known."
+  (let* ((gaps (loop for (one other) on middles while other collect (%vlen (%v- other one)))) (last (1- (length middles))) (bricscad (%command-bricscad-p)))
+    (flet ((named-p (i) (case normals (2 (= i 0)) (3 (= i last)) (4 (or (= i 0) (= i last))) (5 t))))
+      (cond ((< normals 2) (values (make-list (1+ last)) t))
+            ((or (< 5 normals) (and (not bricscad) (notevery #'named-p (loop for i to last collect i)))) (values nil nil))
+            (t (values (loop for up in ups for i from 0
+                             collect (when (named-p i) (%v* (if bricscad (reduce #'+ gaps) (* 2 (nth (min i (1- last)) gaps))) up)))
+                       t))))))
+
+(defun %all-begun-alike (chains ups)
+  "CHAINS, each a whole smooth closed edge, begun where the last one begins, seen from their middles; or NIL."
+  (let ((curves (loop for (edge) in chains collect (%curve-of-edge edge))))
+    (when (every #'%smooth-end-p curves)
+      (let* ((done (last curves)))
+        ;; measured: a circle has its centre when it comes first, else it goes in 16 steps, and a spline in 10
+        (loop for (curve before) on (reverse curves) for ((edge) (edge-before)) on (reverse chains) for up in (rest (reverse ups)) while before
+              do (let* ((next (first done)) (centre (redge-centre edge)) (middle (%middle-of-curve curve (if centre 16 10))))
+                   (push (%curve-begun-towards before (or (redge-centre edge-before) (%middle-of-curve before)) (%v- (svref (scurve-points next) 0) (or centre middle)) up) done)))
+        (mapcar (lambda (curve) (list (%curve-redge curve))) done)))))
+
+(defun %smooth-faces (regions normals)
+  "The faces of the solid that goes smoothly through REGIONS, the first two of them its top and its bottom; or NIL and why there is none."
+  (when (some (lambda (region) (rest (rface-loops region))) regions) (return-from %smooth-faces (values nil :ruled)))
+  (let* ((loops (mapcar (lambda (region) (first (rface-loops region))) regions)) (middles (mapcar #'%middle-of-outline loops))
+         (ways (loop for tail on middles for (one other) = tail for last = nil then way for way = (if other (%v- other one) last) collect way))
+         (turned (loop for way in ways for region in regions for up = (rface-normal region)
+                       collect (let ((rise (%dot-product way up))) (if (< (abs rise) 1d-9) (return-from %smooth-faces (values nil :ruled)) (minusp rise)))))
+         (ups (loop for region in regions for turn in turned collect (if turn (%v* -1 (rface-normal region)) (rface-normal region))))
+         (chains (%circles-cut (loop for loop in loops for turn in turned collect (if turn (%reversed-loop loop) loop)) ups))
+         (whole (count-if (lambda (chain) (%whole-redge-p (first chain))) chains)) (measured nil)
+         (chains (cond ((= whole (length chains)) (%all-begun-alike chains ups))
+                       ((plusp whole) nil)
+                       ((every #'%rounded-p chains)
+                        ;; measured: how far they are from each other is seen on the curves that go by their length
+                        (let ((chains (%after-an-arc (%chains-in-step chains t)))) (setf measured (mapcar #'%rounded-as-one chains)) (%rounded-in-step chains)))
+                       (t (%chains-in-step chains t)))))
+    (if (null chains)
+        (values nil :smooth)
+        (multiple-value-bind (ways known) (%loft-ways middles ups normals)
+          (when (< 1 normals)
+            (%report-lofted "LOFT with LOFTNORMALS above 1" "the sides leave a section twice as fast as the next one is far" "the sides leave a section as fast as the whole way is long"))
+          (if (not known)
+              (values nil :normals)
+              (let ((sides (%smooth-sides chains :ways ways :closed t :measured (or measured chains))) (low (first chains)) (high (first (last chains))))
+                (if (null sides)
+                    (values nil :smooth)
+                    (append (list (%plane-face (redge-from (first high)) (first (last ups)) (list high)) (%plane-face (redge-from (first low)) (%v* -1 (first ups)) (list (%reversed-loop low))))
+                            sides))))))))
 
 (defun %faces-through-regions (regions normals &key path caps)
   "The sides of the solid through REGIONS, with its ends when CAPS, with the LOFTNORMALS that is NORMALS and, when PATH, a line that they stand on; or NIL
@@ -269,6 +492,8 @@ and why not."
           (and (notany #'null sections)
                (multiple-value-bind (faces reason) (%lofted-faces sections normals) (setf why reason) (ends-first faces)))
           (and two (ends-first (%faces-between-outlines regions)))
+          (and (null path) (plusp normals) (or (rest (rest regions)) (<= 2 normals))
+               (multiple-value-bind (faces reason) (%smooth-faces regions normals) (when reason (setf why reason)) (ends-first faces)))
           (values nil (cond (why why) ((and (null (rest (rest regions))) (<= 2 normals)) :normals) (t :ruled)))))))
 
 ;;; --- the surfaces ---------------------------------------------------------------------------------------------------------
@@ -281,20 +506,13 @@ and why not."
   (flet ((chord (chain) (%v- (redge-to (first (last chain))) (redge-from (first chain)))))
     (if (minusp (%dot-product (chord edges) (chord before))) (%reversed-path edges) edges)))
 
-(defun %cut-like (edges others)
-  "The single edge of EDGES, a line or an arc, in as many parts as OTHERS has edges, as long in proportion; NIL when it is another curve."
-  (let ((edge (first edges)))
-    (when (and (null (rest edges)) (or (%straight-p edge) (and (redge-centre edge) (< (abs (- 1 (redge-ratio edge))) 1d-9))))
-      (let* ((lengths (mapcar #'%redge-length others)) (whole (reduce #'+ lengths)) (at 0.0d0))
-        (loop for (length . more) on lengths
-              collect (let ((next (if more (+ at (/ length whole)) 1.0d0))) (prog1 (%redge-part edge at next) (setf at next))))))))
-
 (defun %faces-between-chains (low high)
   "The sides between the open chains LOW and HIGH, and HIGH as it was taken; or NIL when they do not have as many edges."
   (let ((high (%chain-in-step high low)))
     (unless (= (length low) (length high))
-      (let ((cut-low (%cut-like low high)) (cut-high (%cut-like high low)))
-        (cond (cut-high (setf high cut-high)) (cut-low (setf low cut-low)) (t (return-from %faces-between-chains nil)))))
+      (destructuring-bind (&optional one other) (%chains-in-step (list low high) nil)
+        (unless one (return-from %faces-between-chains nil))
+        (setf low one high other)))
     (values (%sides-between low high (%v- (%redge-at (first high) 1/2) (%redge-at (first low) 1/2))) high)))
 
 (defun %lofted-surface (host profiles normals)
@@ -308,8 +526,14 @@ and why not."
                                              normals)
                    (setf why reason)
                    faces))
-                ((and (rest (rest profiles)) (/= 0 normals)) (setf why :smooth) nil)
-                ((< 1 normals) (setf why :normals) nil)
+                ((and (< 1 normals)
+                      (progn (%report-lofted "LOFT of open curves with LOFTNORMALS above 1" "is refused" "makes the surface of LOFTNORMALS 1") (not (%command-bricscad-p))))
+                 (setf why :open)
+                 nil)
+                ((and (rest (rest profiles)) (/= 0 normals))
+                 (let ((chains (loop with before = nil for (chain) in loops collect (setf before (if before (%chain-in-step chain before) chain)))))
+                   (setf why :smooth chains (%chains-in-step chains nil))
+                   (and chains (%smooth-sides chains))))
                 (t (let ((low (first (first loops))) (all '()))
                      (loop for (high) in (rest loops)
                            do (multiple-value-bind (faces taken) (%faces-between-chains low high)
@@ -369,9 +593,10 @@ and why not."
 
 (defun %why-no-loft (why)
   (ecase why
-    (:ruled "clautolisp lofts only two outlines with as many edges and no holes, a circle and one of lines, or more of them when they have lines whose sides stay flat, or are circles on one axis")
-    (:smooth "clautolisp goes smoothly only through sections on one straight way; LOFTNORMALS 0 goes straight from each to the next")
-    (:normals "clautolisp does not bend the sides towards the sections, as LOFTNORMALS says")
+    (:ruled "clautolisp lofts no outlines with holes, and none that follow one another in one plane")
+    (:smooth "clautolisp does not know which places of these outlines belong together")
+    (:normals "clautolisp does not bend the sides as LOFTNORMALS says: under AutoCAD only for 5, and for 4 between two outlines")
+    (:open "the objects are not good for LOFTNORMALS above 1, which needs closed ones")
     (:path "clautolisp lofts only along a line on the way from the first section to the last one")))
 
 (defun %straight-path-p (edges sections)

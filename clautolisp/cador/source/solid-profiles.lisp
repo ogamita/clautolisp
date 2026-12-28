@@ -35,6 +35,7 @@
       (:plane '())
       (:swept
        (%rulings-of-face face (%profile-roots face (lambda (point way) (declare (ignore point)) (%dot-product toward (%cross-product way (sface-axis face)))))))
+      (:lofted (%clipped-to-face (funcall '%lofted-outlines face toward) face))
       (:ruled
        (%rulings-of-face face (%profile-roots face (lambda (at) (multiple-value-bind (point along-u along-v) (%face-point face at 0.5d0)
                                                                   (declare (ignore point))
