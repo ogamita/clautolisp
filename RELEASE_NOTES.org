@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Distinguish BricsCAD TRACE geometry from AutoCAD markup. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check VPSYNC paper space requirements across native targets. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Track viewport maximization and dependent paper space operations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

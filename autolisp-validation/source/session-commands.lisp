@@ -354,5 +354,18 @@
      (funcall issue "ALV-CMD-524" (first args)
               "The maximized viewport is still in model space. Return to paper space before this operation"
               :warning))
+    ((and (getf facts :trace-use)
+          (member name '("TRACE" "TRACEEDIT" "TRACEBACK") :test #'equal))
+     (let ((effect (cond ((not (equal name "TRACE"))
+                          (and (target-matches-p target :autocad) "overlay"))
+                         ((target-matches-p target :bricscad) "geometry")
+                         ((eq target :autocad-2026) "overlay")
+                         ((eq target :autocad-2022) (getf facts :trace-effect)))))
+       (when (and effect (not (equal effect (getf facts :trace-use))))
+         (funcall issue "ALV-CMD-526" (first args)
+                  (if (equal effect "geometry")
+                      "TRACE draws wide segments here. Use a verified markup workflow for collaboration"
+                      "This command manages collaboration overlays. Use a drawing primitive for wide geometry")
+                  :warning))))
     ;; End of session checks.
     ))

@@ -664,3 +664,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-523 Resolve SHAPE names against loaded SHX definitions.
 - [x] ALV-CMD-524 Track viewport maximization and dependent paper space operations.
 - [x] ALV-CMD-525 Check VPSYNC paper space requirements across native targets.
+- [x] ALV-CMD-526 Distinguish BricsCAD TRACE geometry from AutoCAD markup.

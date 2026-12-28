@@ -452,6 +452,8 @@
                     :vpmax-result ("maximized" "cancelled")
                     :vpmin-result ("restored" "cancelled")
                     :vpmax-use ("model" "paper")
+                    :trace-use ("geometry" "overlay")
+                    :trace-effect ("geometry" "overlay")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

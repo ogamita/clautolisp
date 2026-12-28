@@ -2305,6 +2305,10 @@ ALV-CMD-524 checks AutoCAD and BricsCAD VPMAX under --advanced. Specify :vpmax-r
 
 ALV-CMD-525 checks AutoCAD and BricsCAD VPSYNC under --advanced. Specify :space "paper", "viewport" or "model". Track the transition from a layout viewport to paper space with PSPACE. A verified maximize is also covered by ALV-CMD-524 and BricsCAD has the generic space diagnostic ALV-CMD-018.
 
+** Distinguish BricsCAD TRACE geometry from AutoCAD markup
+
+ALV-CMD-526 checks BricsCAD TRACE and AutoCAD 2026 TRACE under --advanced. Specify :trace-use "geometry" for wide segments or "overlay" for markup. AutoCAD 2022 requires additional verified :trace-effect "overlay" or "geometry" because command name availability alone is insufficient. AutoCAD TRACEEDIT and TRACEBACK operate on collaboration traces.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
