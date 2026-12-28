@@ -507,3 +507,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-366 Distinguish aligned UCS creation from point cloud rotation.
 - [x] ALV-CMD-367 Check background classification status at final class use.
 - [x] ALV-CMD-368 Check survey class acceptance independently of classification mode.
+- [x] ALV-CMD-369 Distinguish cropped display points from deleted scan data.

@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Distinguish cropped display points from deleted scan data. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check survey class acceptance independently of classification mode. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check background classification status at final class use. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

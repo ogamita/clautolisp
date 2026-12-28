@@ -12078,14 +12078,14 @@
     (:id "ALV-CMD-368-NEG" :kind :negative :status :scenario :fixture "Use appropriate model and independently validate classes against required criteria" :expect :no-finding)
     (:id "ALV-CMD-368-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-369" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-369" :revision 2 :category :cmd :volume :cad
    :title "Point cloud crop treated as deletion of source scan data"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Point cloud crop treated as deletion of source scan data" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDCROP" "AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDUNCROP")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDCROP" "AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDUNCROP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-369-POS" :kind :positive :status :scenario :fixture "Verified crop restricts display and source points remain; consumer declares permanently removed points" :expect :finding)
     (:id "ALV-CMD-369-NEG" :kind :negative :status :scenario :fixture "Create separately verified filtered data artifact or query actual source when needed" :expect :no-finding)

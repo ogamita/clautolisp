@@ -851,6 +851,8 @@ ALV-CMD-366 checks BricsCAD V25 POINTCLOUDALIGN under --advanced. Specify :rotat
 ALV-CMD-367 checks BricsCAD V25 POINTCLOUDCLASSIFY under --advanced. Specify :classification-status at the time of downstream use as "running" or "complete" and :classification-use as "final" or "preview". ALV resolves the six classification models and Speed or Quality. The command returning alone does not establish completion.
 .PP
 ALV-CMD-368 checks BricsCAD V25 POINTCLOUDCLASSIFY under --advanced. List predicted class IDs relied on as surveyed data in :survey-classes. Supply :validated-classes as the complete independently accepted subset and :approved-classifiers as the approved international model names. An empty list means none. Omit unknown lists. Quality mode alone establishes neither approval nor validation.
+.PP
+ALV-CMD-369 checks POINTCLOUDCROP under --advanced. List source point or group IDs hidden by this crop in :crop-hidden and those reported permanently deleted from that same scan in :scan-deletions. Use scan-qualified IDs for multiple sources. Exclude independently filtered exports. POINTCLOUDUNCROP restores visibility.
 .SH EXIT STATUS
 .TP
 .B 0

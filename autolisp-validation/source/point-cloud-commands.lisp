@@ -186,5 +186,11 @@
          (funcall issue "ALV-CMD-367" (first args)
                   (format nil "~A classification is still running. Confirm completion before reading final classes" model)
                   :warning))))
+    ((equal name "POINTCLOUDCROP")
+     (let ((retained (intersection (getf facts :crop-hidden) (getf facts :scan-deletions) :test #'equal)))
+       (when retained
+         (funcall issue "ALV-CMD-369" (first args)
+                  (format nil "Cropping hides ~{~A~^, ~} but preserves the source points. Verify a separate filtered scan before reporting deletion" retained)
+                  :warning))))
     ;; End of point cloud checks.
     ))

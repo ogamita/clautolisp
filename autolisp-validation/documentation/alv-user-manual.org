@@ -1757,6 +1757,10 @@ ALV-CMD-367 checks BricsCAD V25 POINTCLOUDCLASSIFY under --advanced. Specify :cl
 
 ALV-CMD-368 checks BricsCAD V25 POINTCLOUDCLASSIFY under --advanced. List predicted class IDs relied on as surveyed data in :survey-classes. Supply :validated-classes as the complete independently accepted subset and :approved-classifiers as the approved international model names. An empty list means none. Omit unknown lists. Quality mode alone establishes neither approval nor validation.
 
+** Distinguish cropped display points from deleted scan data
+
+ALV-CMD-369 checks POINTCLOUDCROP under --advanced. List source point or group IDs hidden by this crop in :crop-hidden and those reported permanently deleted from that same scan in :scan-deletions. Use scan-qualified IDs for multiple sources. Exclude independently filtered exports. POINTCLOUDUNCROP restores visibility.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
