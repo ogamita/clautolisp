@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check CONVERTPSTYLES against the starting and required plot modes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Distinguish CONVERTCTB table creation from drawing mode conversion. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Distinguish INTERSECTION snapping from Boolean INTERSECT. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

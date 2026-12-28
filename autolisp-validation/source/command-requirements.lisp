@@ -415,6 +415,7 @@
                     :ctb-result ("created" "cancelled")
                     :required-plot-mode ("named" "color")
                     :pstylemode (0 1)
+                    :plot-mode-result ("converted" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
