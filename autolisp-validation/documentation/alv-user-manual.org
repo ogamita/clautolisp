@@ -2377,6 +2377,10 @@ ALV-CMD-522 checks AutoCAD and BricsCAD RTEXT and RTEDIT under --advanced. Set :
 
 ALV-CMD-523 checks AutoCAD and BricsCAD SHAPE under --advanced. Provide :loaded-shapes as a complete name list, including an explicit empty list for no loaded shapes. Resolve names from literals, constant values or :shape-names rows (binding "name"). For LOAD specify :shape-load "loaded" or "cancelled", :shape-dialog-file and :shx-definitions rows ("file" ("names"...)). Unknown files invalidate the inventory. The listing query is excluded.
 
+** Track viewport maximization and dependent paper space operations
+
+ALV-CMD-524 checks AutoCAD and BricsCAD VPMAX under --advanced. Specify :vpmax-result "maximized" or "cancelled", :space "paper" or "viewport" and :vpmax-use "paper" or "model" for an immediate dependency. A successful maximize enters model space inside the viewport. Track the prior space across VPMIN with :vpmin-result "restored". Recognize subsequent paper-only alignment and synchronization commands.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

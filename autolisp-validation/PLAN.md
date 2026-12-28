@@ -662,3 +662,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-521 Track intervening edits between undo and redo.
 - [x] ALV-CMD-522 Check remote text dependencies in self-contained drawings.
 - [x] ALV-CMD-523 Resolve SHAPE names against loaded SHX definitions.
+- [x] ALV-CMD-524 Track viewport maximization and dependent paper space operations.

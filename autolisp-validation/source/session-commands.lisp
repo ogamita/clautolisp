@@ -330,5 +330,24 @@
          (funcall issue "ALV-CMD-523" (second args)
                   "The requested shape is absent from the loaded definitions. Load the matching SHX and verify the name"
                   :warning))))
+    ((and (equal name "VPMAX") (equal "maximized" (getf facts :vpmax-result))
+          (member (getf facts :space) '("paper" "viewport") :test #'equal))
+     (when (equal "paper" (getf facts :vpmax-use))
+       (funcall issue "ALV-CMD-524" (first args)
+                "VPMAX enters model space in the viewport. Restore and verify paper space before the dependent operation"
+                :warning))
+     (setf (effect-state-facts state)
+           (list :space "viewport" :maximized-from (getf facts :space)
+                 :vpmin-result (getf facts :vpmin-result))))
+    ((and (equal name "VPMIN") (getf facts :maximized-from))
+     (cond ((equal "restored" (getf facts :vpmin-result))
+            (setf (effect-state-facts state) (list :space (getf facts :maximized-from))))
+           ((equal "cancelled" (getf facts :vpmin-result))
+            (setf (effect-state-facts state) facts))))
+    ((and (getf facts :maximized-from)
+          (member name '("VPSYNC" "ALIGNSPACE") :test #'equal))
+     (funcall issue "ALV-CMD-524" (first args)
+              "The maximized viewport is still in model space. Return to paper space before this operation"
+              :warning))
     ;; End of session checks.
     ))

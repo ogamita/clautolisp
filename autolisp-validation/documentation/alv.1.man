@@ -1161,6 +1161,8 @@ ALV-CMD-521 checks AutoCAD and BricsCAD REDO and AutoCAD MREDO under --advanced.
 ALV-CMD-522 checks AutoCAD and BricsCAD RTEXT and RTEDIT under --advanced. Set :text-delivery "standalone" for unmaterialized text required to be self-contained, "packaged" for verified dependencies or "materialized" for static output. Resolve File or Diesel after formatting options, :rtext-source for dialog creation or :rtext-sources rows (binding "file" or "diesel") for edits. RTEXTAPP only changes the editor.
 .PP
 ALV-CMD-523 checks AutoCAD and BricsCAD SHAPE under --advanced. Provide :loaded-shapes as a complete name list, including an explicit empty list for no loaded shapes. Resolve names from literals, constant values or :shape-names rows (binding "name"). For LOAD specify :shape-load "loaded" or "cancelled", :shape-dialog-file and :shx-definitions rows ("file" ("names"...)). Unknown files invalidate the inventory. The listing query is excluded.
+.PP
+ALV-CMD-524 checks AutoCAD and BricsCAD VPMAX under --advanced. Specify :vpmax-result "maximized" or "cancelled", :space "paper" or "viewport" and :vpmax-use "paper" or "model" for an immediate dependency. A successful maximize enters model space inside the viewport. Track the prior space across VPMIN with :vpmin-result "restored". Recognize subsequent paper-only alignment and synchronization commands.
 .SH EXIT STATUS
 .TP
 .B 0

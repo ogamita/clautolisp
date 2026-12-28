@@ -15303,14 +15303,14 @@
     (:id "ALV-CMD-523-NEG" :kind :negative :status :scenario :fixture "Load approved matching shape file and resolve name before insertion" :expect :no-finding)
     (:id "ALV-CMD-523-UNKNOWN" :kind :unknown :status :scenario :fixture "Loaded shape set unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-524" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-524" :revision 2 :category :cmd :volume :cad
    :title "Viewport maximize assumed to remain in paper-space editing context"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :effects :geometry-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Viewport maximize assumed to remain in paper-space editing context" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: VPMAXIMIZEDSTATE" "AutoLISP Spec 0.14.87 / Command Entry: VPMAX" "AutoLISP Spec 0.14.87 / Command Entry: VPMIN")
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: VPMAXIMIZEDSTATE" "AutoLISP Spec 0.14.87 / Command Entry: VPMAX" "AutoLISP Spec 0.14.87 / Command Entry: VPMIN" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-524-POS" :kind :positive :status :scenario :fixture "Verified maximize switches to model space but dependent operation requires paper space" :expect :finding)
     (:id "ALV-CMD-524-NEG" :kind :negative :status :scenario :fixture "Restore intended viewport context and verify space before operation" :expect :no-finding)
