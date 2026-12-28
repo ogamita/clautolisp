@@ -41,6 +41,16 @@
 
 (defun check-view-command (analysis target name args values facts state issue)
   (declare (ignorable state))
+  (when (eq target :bricscad-v25)
+    (cond ((equal name "BACKGROUND")
+           (setf (effect-state-facts state)
+                 (list :background-kind (getf facts :background-after)
+                       :perspective (getf facts :perspective))))
+          ((and (equal name "MATCHPERSPECTIVE")
+                (member (getf facts :background-kind) '("none" "solid" "gradient") :test #'equal))
+           (funcall issue "ALV-CMD-237" (first args)
+                    "MATCHPERSPECTIVE requires a reference image. Set an image with BACKGROUND before matching"
+                    :warning))))
   (cond
     ((and (eq target :bricscad-v25) (equal name "-ANIMATIONEDITORPLAYBACK")
           (equal "closed" (getf facts :animation-panel))

@@ -257,6 +257,8 @@
                     :visual-style ("2dwireframe" "supported")
                     :style-change ("success" "cancelled")
                     :color-read ("override" "assigned")
+                    :background-kind ("none" "solid" "gradient" "image")
+                    :background-after ("none" "solid" "gradient" "image")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

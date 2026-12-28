@@ -1200,6 +1200,10 @@ ALV-CMD-235 checks BricsCAD V25 GRAPHICOVERRIDE under --advanced. Identify entit
 
 ALV-CMD-236 checks BricsCAD V25 MATCHPERSPECTIVE under --advanced. Set :perspective 0 for parallel projection or 1 for perspective. Literal SETVAR takes precedence. ALV-CMD-229 identifies the more specific case when a section view disabled perspective.
 
+** Check the reference image for perspective matching
+
+ALV-CMD-237 checks BricsCAD V25 MATCHPERSPECTIVE under --advanced. Specify :background-kind "none", "solid", "gradient" or "image" for the current view. For an intervening BACKGROUND dialog use :background-after for the verified resulting type. An unobserved dialog result invalidates the previous type.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
