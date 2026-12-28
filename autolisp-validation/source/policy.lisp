@@ -237,6 +237,8 @@
     (:hidden-dimensions ("edge"))
     (:constraint-points ("node"))
     (:protected-sizes ("b"))
+    (:constraint-adjustments ("b"))
+    (:protected-positions ("b"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

@@ -315,3 +315,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-174 Check dimensional and geometric axes against the current UCS.
 - [x] ALV-CMD-175 Check remaining rotation after a point-only fixed constraint.
 - [x] ALV-CMD-176 Check protected sizes against GCEQUAL selection order.
+- [x] ALV-CMD-177 Check geometric constraint order against protected positions.

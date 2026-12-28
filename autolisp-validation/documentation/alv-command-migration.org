@@ -909,6 +909,10 @@ ALV-CMD-175 checks native GCFIX under --advanced with :constraint-result "succes
 
 ALV-CMD-176 checks native GCEQUAL under --advanced with :constraint-result "success". Supply :entity-sizes (("a" "length" 5) ("b" "length" 8)) and :protected-sizes ("b"). Use exact positive integer lengths or radii in common units. The first object sets the size. In Multiple mode ALV checks each following object against that first object.
 
+** Check geometric constraint order against protected positions
+
+ALV-CMD-177 checks native parallel, perpendicular, concentric, symmetric and tangent object constraints, plus GCCOLINEAR on BricsCAD V25 under --advanced. List bindings requiring movement for the verified relation in :constraint-adjustments ("b") and those protected in :protected-positions ("b"). ALV excludes the fixed first pick, the symmetry line and point-only symmetry.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
