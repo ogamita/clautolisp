@@ -11792,14 +11792,14 @@
     (:id "ALV-CMD-346-NEG" :kind :negative :status :scenario :fixture "Establish permitted provider access or use authorized offline data" :expect :no-finding)
     (:id "ALV-CMD-346-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-347" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-347" :revision 2 :category :cmd :volume :cad
    :title "Deprecated Bing map provider selected on BricsCAD target where no longer functional"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :availability)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Deprecated Bing map provider selected on BricsCAD target where no longer functional" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOMAP" "AutoLISP Spec 0.14.87 / Command Entry: GEOMAPKEY")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOMAP" "AutoLISP Spec 0.14.87 / Command Entry: GEOMAPKEY" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-347-POS" :kind :positive :status :scenario :fixture "Verified BricsCAD provider no longer functional and workflow requests Bing availability" :expect :finding)
     (:id "ALV-CMD-347-NEG" :kind :negative :status :scenario :fixture "Select verified supported provider" :expect :no-finding)

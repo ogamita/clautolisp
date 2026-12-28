@@ -1669,6 +1669,10 @@ ALV-CMD-345 checks AutoCAD GEOMARKLATLONG, GEOMARKME and GEOMARKPOINT under --ad
 
 ALV-CMD-346 checks GEOMAP activation under --advanced. Specify :map-network as "online" or "offline", :autodesk-session as "signed-in" or "signed-out" for AutoCAD and :map-api-key as "configured" or "missing" for BricsCAD. Only availability states are accepted. GEOMAPKEY setup, Off and unresolved style choices do not establish online use.
 
+** Check Bing map requests against BricsCAD provider availability
+
+ALV-CMD-347 checks BricsCAD GEOMAP under --advanced. The V25 GEOMAPKEY contract documents unavailable Bing service. For other BricsCAD releases supply :bing-service "unavailable" or "available" from deployment evidence. Use :map-provider "bing", "esri" or "openstreetmap" for a verified GEOMAPKEY dialog selection. Listing a style does not establish service availability.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

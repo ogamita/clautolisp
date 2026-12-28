@@ -807,6 +807,8 @@ ALV-CMD-344 checks AutoCAD GEOMARKLATLONG under --advanced. After a latitude wit
 ALV-CMD-345 checks AutoCAD GEOMARKLATLONG, GEOMARKME and GEOMARKPOINT under --advanced. Set :drawing-location to "assigned" or "missing". A confirmed GEOREMOVE also establishes missing location for the next operation. Unknown drawing state is inconclusive.
 .PP
 ALV-CMD-346 checks GEOMAP activation under --advanced. Specify :map-network as "online" or "offline", :autodesk-session as "signed-in" or "signed-out" for AutoCAD and :map-api-key as "configured" or "missing" for BricsCAD. Only availability states are accepted. GEOMAPKEY setup, Off and unresolved style choices do not establish online use.
+.PP
+ALV-CMD-347 checks BricsCAD GEOMAP under --advanced. The V25 GEOMAPKEY contract documents unavailable Bing service. For other BricsCAD releases supply :bing-service "unavailable" or "available" from deployment evidence. Use :map-provider "bing", "esri" or "openstreetmap" for a verified GEOMAPKEY dialog selection. Listing a style does not establish service availability.
 .SH EXIT STATUS
 .TP
 .B 0

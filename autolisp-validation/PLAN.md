@@ -485,3 +485,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-344 Validate marker longitude after a valid latitude.
 - [x] ALV-CMD-345 Check drawing geolocation before placing position markers.
 - [x] ALV-CMD-346 Check connectivity and host-specific access for online map styles.
+- [x] ALV-CMD-347 Check Bing map requests against BricsCAD provider availability.

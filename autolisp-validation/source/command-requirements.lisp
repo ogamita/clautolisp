@@ -337,6 +337,8 @@
                     :map-network ("online" "offline")
                     :autodesk-session ("signed-in" "signed-out")
                     :map-api-key ("configured" "missing")
+                    :bing-service ("available" "unavailable")
+                    :map-provider ("bing" "esri" "openstreetmap")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
