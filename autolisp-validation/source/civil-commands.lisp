@@ -22,7 +22,21 @@
         ((and (name-of (second args)) (equal "predefined" (getf facts :corridor-method)))
          (second args))))
 
+(defun check-region-stations (facts token issue)
+  (let ((interval (getf facts :region-stations)))
+    (when interval
+      (dolist (key '(:baseline-stations :region-scope))
+        (let ((bounds (getf facts key)))
+          (when (and bounds (not (<= (first bounds) (first interval) (second interval) (second bounds))))
+            (funcall issue "ALV-CMD-313" token
+                     (format nil "Region ~S extends outside the ~A interval ~S. Check the mapped stations"
+                             interval (if (eq key :region-scope) "authorized" "baseline") bounds)
+                     :warning)
+            (return)))))))
+
 (defun check-civil-command (analysis name args values facts issue)
+  (when (member name '("CORRIDOR" "CORRIDOREDIT") :test #'equal)
+    (check-region-stations facts (first args) issue))
   (when (equal name "ALIGNMENTEDIT")
     (let* ((kind (selected-alignment-type (second args) facts))
            (option (reference-choice analysis name (third args)

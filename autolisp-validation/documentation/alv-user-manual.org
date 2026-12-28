@@ -1530,6 +1530,10 @@ ALV-CMD-311 checks BricsCAD V25 ALIGNMENTEDIT under --advanced. Resolve the sele
 
 ALV-CMD-312 checks BricsCAD V25 CORRIDOR under --advanced. Resolve the baseline after Predefined using :alignment-types. Specify :corridor-method "predefined" or "simple" for a verified implicit choice when selection comes first. The simple TIN method permits horizontal PI inputs.
 
+** Check normalized corridor region stations against baseline and project limits
+
+ALV-CMD-313 checks BricsCAD V25 CORRIDOR and CORRIDOREDIT under --advanced. Specify :region-stations for the confirmed region being created or edited, :baseline-stations for physical limits and :region-scope for permitted limits. Supply each interval as an increasing pair of integer distances in common units after station equation mapping. Either known bound can establish an overrun.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

@@ -451,3 +451,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-310 Account for station equations in alignment distances.
 - [x] ALV-CMD-311 Match PI and PVI edits to the selected alignment type.
 - [x] ALV-CMD-312 Check predefined corridor baselines for a 3D alignment.
+- [x] ALV-CMD-313 Check normalized corridor region stations against baseline and project limits.
