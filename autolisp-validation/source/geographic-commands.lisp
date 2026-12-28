@@ -1,16 +1,16 @@
 (in-package #:clautolisp.alv)
 
-(defun active-map-style (analysis token)
-  (reference-choice analysis "GEOMAP" token
+(defun active-map-style (analysis token &optional (command "GEOMAP"))
+  (reference-choice analysis command token
                     '(("AERIAL" "_AERIAL") ("ROAD" "_ROAD") ("HYBRID" "_HYBRID")
                       ("BING AERIAL" "_BINGAERIAL" "_BING AERIAL")
                       ("BING ROAD" "_BINGROAD" "_BING ROAD")
                       ("BING HYBRID" "_BINGHYBRID" "_BING HYBRID")
-                      ("OPEN STREET MAP" "_OPENSTREETMAP" "_ESRIOPENSTREETMAP")
+                      ("OPEN STREET MAP" "_OPENSTREETMAP" "_OPEN STREET MAP" "_ESRIOPENSTREETMAP")
                       ("ESRI IMAGERY" "_ESRIIMAGERY" "_ESRI IMAGERY")
                       ("ESRI STREETS" "_ESRISTREETS" "_ESRI STREETS")
-                      ("ESRI LIGHT" "_ESRILIGHT" "_ESRILIGHTGRAY")
-                      ("ESRI DARK" "_ESRIDARK" "_ESRIDARKGRAY"))))
+                      ("ESRI LIGHT" "_ESRILIGHT" "_ESRI LIGHT" "_ESRILIGHTGRAY")
+                      ("ESRI DARK" "_ESRIDARK" "_ESRI DARK" "_ESRIDARKGRAY"))))
 
 (defun unsigned-degree-component (text)
   (let* ((dot (position #\. text)) (digits (remove #\. text)))
@@ -233,6 +233,17 @@
        (when (and old new (< old new))
          (funcall issue "ALV-CMD-403" (second args)
                   "Higher image resolution does not establish survey accuracy. Verify positions against independent control points"
+                  :warning))))
+    ((and (eq target :bricscad-v25) (equal name "GEOMAPIMAGETYPE")
+          (equal "preserve" (getf facts :image-provenance)))
+     (let* ((old (getf facts :map-provider))
+            (style (active-map-style analysis (second args) name))
+            (new (cond ((equal style "OPEN STREET MAP") "openstreetmap")
+                       ((and style (eql 0 (search "ESRI " style))) "esri")
+                       ((and style (eql 0 (search "BING " style))) "bing"))))
+       (when (and old new (not (equal old new)))
+         (funcall issue "ALV-CMD-404" (second args)
+                  (format nil "Image provider changes from ~A to ~A. Pin the authorized provider and record the actual source" old new)
                   :warning))))
     ;; End of geographic checks.
     ))

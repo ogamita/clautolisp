@@ -376,6 +376,7 @@
                     :image-resolution ("coarse" "optimal" "fine" "veryfine")
                     :image-position-use ("survey" "display")
                     :position-control ("unverified" "verified")
+                    :image-provenance ("preserve" "change")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

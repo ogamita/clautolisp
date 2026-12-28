@@ -921,6 +921,8 @@ ALV-CMD-401 checks BricsCAD V25 ADDSURFACELABELS under --advanced. Provide :terr
 ALV-CMD-402 checks BricsCAD V25 CORRIDORTEMPLATE under --advanced. Specify :template-dependencies as required (kind ID) pairs and :template-elements as the complete set present before use, including later additions. Kinds are "point", "link", "shape" or "target". An empty set confirms creation alone. Omit an unknown inventory.
 .PP
 ALV-CMD-403 checks BricsCAD V25 GEOMAPIMAGERESOLUTION under --advanced. Specify :image-resolution before the change, :image-position-use "survey" or "display", and :position-control "unverified" or "verified" for independent validation against the required tolerance. ALV compares Coarse, Optimal, Fine and VeryFine in order. Missing evidence is inconclusive.
+.PP
+ALV-CMD-404 checks BricsCAD V25 GEOMAPIMAGETYPE under --advanced. Set :map-provider to the current image provider (bing, esri or openstreetmap) and :image-provenance to "preserve" or "change". Only a known provider switch conflicts with preservation. A style change within one provider does not certify identical imagery.
 .SH EXIT STATUS
 .TP
 .B 0

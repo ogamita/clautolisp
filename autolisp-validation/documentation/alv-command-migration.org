@@ -1817,6 +1817,10 @@ ALV-CMD-402 checks BricsCAD V25 CORRIDORTEMPLATE under --advanced. Specify :temp
 
 ALV-CMD-403 checks BricsCAD V25 GEOMAPIMAGERESOLUTION under --advanced. Specify :image-resolution before the change, :image-position-use "survey" or "display", and :position-control "unverified" or "verified" for independent validation against the required tolerance. ALV compares Coarse, Optimal, Fine and VeryFine in order. Missing evidence is inconclusive.
 
+** Compare map image providers when source provenance must be preserved
+
+ALV-CMD-404 checks BricsCAD V25 GEOMAPIMAGETYPE under --advanced. Set :map-provider to the current image provider (bing, esri or openstreetmap) and :image-provenance to "preserve" or "change". Only a known provider switch conflicts with preservation. A style change within one provider does not certify identical imagery.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

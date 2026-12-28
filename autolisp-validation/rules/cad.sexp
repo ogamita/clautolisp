@@ -12572,14 +12572,14 @@
     (:id "ALV-CMD-403-NEG" :kind :negative :status :scenario :fixture "Validate position using independent control data" :expect :no-finding)
     (:id "ALV-CMD-403-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-404" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-404" :revision 2 :category :cmd :volume :cad
    :title "Changing map imagery provider assumed to preserve exact source provenance"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Changing map imagery provider assumed to preserve exact source provenance" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOMAPIMAGETYPE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOMAPIMAGETYPE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-404-POS" :kind :positive :status :scenario :fixture "Verified different imagery provider selected and required source provenance not preserved" :expect :finding)
     (:id "ALV-CMD-404-NEG" :kind :negative :status :scenario :fixture "Pin authorized provider and record actual data source" :expect :no-finding)
