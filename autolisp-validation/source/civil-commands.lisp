@@ -179,5 +179,18 @@
          (funcall issue "ALV-CMD-312" baseline
                   "A predefined corridor requires a 3D alignment. Choose a 3D baseline or use the simple TIN method"
                   :warning))))
+    ((and (equal name "CORRIDOREDIT")
+          (reference-choice analysis name (third args) '(("REMOVE REGION" "_REMOVEREGION" "_REMOVE REGION")))
+          (reference-choice analysis name (fourth args) '(("BY INDEX" "_INDEX" "_I" "_BYINDEX" "_BY INDEX"))))
+     (let* ((index (known-grid-size (fifth values))) (base (getf facts :region-index-base))
+            (offset (and index base (- index base)))
+            (before (getf facts :region-order-before)) (after (getf facts :region-order-after))
+            (intended (getf facts :intended-region)))
+       (when (and offset (<= 0 offset) (< offset (length before)) (< offset (length after))
+                  (equal intended (nth offset before)) (not (equal intended (nth offset after))))
+         (funcall issue "ALV-CMD-314" (fifth args)
+                  (format nil "Index ~D now selects ~A instead of ~A. Resolve the current region before removal"
+                          index (nth offset after) intended)
+                  :warning))))
     ;; End of Civil checks.
     ))

@@ -1508,6 +1508,10 @@ ALV-CMD-312 checks BricsCAD V25 CORRIDOR under --advanced. Resolve the baseline 
 
 ALV-CMD-313 checks BricsCAD V25 CORRIDOR and CORRIDOREDIT under --advanced. Specify :region-stations for the confirmed region being created or edited, :baseline-stations for physical limits and :region-scope for permitted limits. Supply each interval as an increasing pair of integer distances in common units after station equation mapping. Either known bound can establish an overrun.
 
+** Check stale region indices after corridor edits
+
+ALV-CMD-314 checks BricsCAD V25 CORRIDOREDIT Remove Region by Index under --advanced. Specify :region-order-before and :region-order-after as ordered region IDs surrounding a confirmed split or removal, :region-index-base as 0 or 1 for the verified index convention and :intended-region as the required identity. ALV compares the same index in both orders.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

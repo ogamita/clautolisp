@@ -320,6 +320,7 @@
                     :flatten-entities ("yes" "no")
                     :distance-method ("subtract" "mapped")
                     :corridor-method ("predefined" "simple")
+                    :region-index-base (0 1)
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
