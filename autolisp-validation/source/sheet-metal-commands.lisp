@@ -63,6 +63,11 @@
                                    :test #'string-equal))
           when (and b (not (equal a b))) collect (append a b))))
 
+(defun sheet-pair (inputs)
+  (let ((picks (or (named-selection inputs) inputs)))
+    (when (and (edge-pair-p picks) (every #'name-of picks) (distinct-picks-p picks))
+      picks)))
+
 (defun check-sheet-metal-command (analysis name args values facts state issue)
   (declare (ignorable analysis values state))
   (check-removed-sheet-features name (rest args) facts issue)
@@ -165,5 +170,11 @@
                         "SMFLANGE requires a closed planar profile. Close the curve or select a region"
                         "SMFLANGECONTOUR requires a closed contour. Close the defining curve before extrusion")
                     :warning)))))
+    ((equal name "SMFLANGECONNECT")
+     (dolist (item (sheet-pair (rest args)))
+       (when (selected-entity-p item facts :broad-faces)
+         (funcall issue "ALV-CMD-208" item
+                  "SMFLANGECONNECT requires the planar thickness face of each flange. Select the narrow side face"
+                  :warning))))
     ;; End of sheet metal checks.
     ))

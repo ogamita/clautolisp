@@ -271,6 +271,7 @@
     (:required-weld-symbols ("seam"))
     (:visible-welds ("seam"))
     (:bead-profiles ("outline"))
+    (:broad-faces ("panel"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

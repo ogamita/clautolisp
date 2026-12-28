@@ -346,3 +346,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-205 Compare OSM export units with the drawing unit contract.
 - [x] ALV-CMD-206 Check sheet metal extrusion profile planarity.
 - [x] ALV-CMD-207 Check closed profiles for sheet metal flanges.
+- [x] ALV-CMD-208 Check thickness face selection for flange connection.
