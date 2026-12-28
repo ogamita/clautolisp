@@ -768,6 +768,10 @@ ALV-CMD-127 checks native XOPEN with :xopen-use "edit" under --advanced. Associa
 
 ALV-CMD-128 checks native INSERTOBJ under --advanced with :platform "windows". Set :ole-insertion "embedded" or "linked" from the actual dialog result and :ole-updates "required" if later source changes must propagate. Cancelled or unknown choices do not establish an embedding.
 
+** Track edits made in a separate mechanical component copy
+
+ALV-CMD-129 checks BricsCAD V25 BMOPENCOPY under --advanced with :external-components ("part"), :copy-open-result "success" and :component-update "original". Declare :copy-edits "modified" for verified work confined to the copy. ALV also recognizes a successful POINT edit with :copy-edit-result "success". Saving the copy does not replace the original. A verified :copy-replacement "success" via BMREPLACE discharges the obligation.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

@@ -182,6 +182,7 @@
     (:instance-geometry ("edge"))
     (:customized-references ("door"))
     (:renamed-layout-blocks ("sheet"))
+    (:external-components ("part"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
