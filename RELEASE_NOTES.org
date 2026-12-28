@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check retained position annotations after geographic removal. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check geographic marker reorientation against latitude and longitude updates. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check geographic import across different datums before coordinate reuse. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

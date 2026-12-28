@@ -1645,6 +1645,10 @@ ALV-CMD-339 checks BricsCAD V25 GEOIMPORT under --advanced. Supply canonical :so
 
 ALV-CMD-340 checks AutoCAD GEOREORIENTMARKER under --advanced. Set :marker-update to "coordinates" for consumers requiring updated latitude or longitude, or "placement" for a model-space change only. Recognize a new marker point followed by an angle or two direction points.
 
+** Check retained position annotations after geographic removal
+
+ALV-CMD-341 checks AutoCAD GEOREMOVE under --advanced. Supply existing position annotation IDs in :position-markers and IDs that must be removed by this operation in :marker-removals. Exclude annotations with a separate verified cleanup. The geographic reference marker itself is outside these lists.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

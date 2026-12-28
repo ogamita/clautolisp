@@ -36,5 +36,11 @@
      (funcall issue "ALV-CMD-340" (first args)
               "Reorienting a marker preserves latitude and longitude. Set the geographic location to change those coordinates"
               :warning))
+    ((and (target-matches-p target :autocad) (equal name "GEOREMOVE"))
+     (let ((retained (intersection (getf facts :position-markers) (getf facts :marker-removals) :test #'equal)))
+       (when retained
+         (funcall issue "ALV-CMD-341" (first args)
+                  (format nil "GEOREMOVE retains position annotations ~{~A~^, ~}. Remove the designated markers explicitly" retained)
+                  :warning))))
     ;; End of geographic checks.
     ))
