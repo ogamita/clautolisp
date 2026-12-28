@@ -242,6 +242,7 @@
                     :room-operation ("create" "geometry" "open")
                     :animation-panel ("open" "closed")
                     :camera-operation ("modify" "play")
+                    :panel-change ("success" "failed")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

@@ -12,5 +12,20 @@
      (funcall issue "ALV-CMD-217" (third args)
               "Command-line playback cannot modify camera effects. Configure them in the Animation Editor before playback"
               :warning))
+    ((and (eq target :bricscad-v25) (equal name "ANIMATIONEDITORPLAYBACK")
+          (equal "closed" (getf facts :animation-panel)))
+     (funcall issue "ALV-CMD-218" (first args)
+              "Panel playback requires an active Animation Editor. Open it on a supported platform or use -ANIMATIONEDITORPLAYBACK"
+              :warning))
+    ((and (eq target :bricscad-v25)
+          (member name '("ANIMATIONEDITOROPEN" "ANIMATIONEDITORCLOSE") :test #'equal))
+     (let* ((open (equal name "ANIMATIONEDITOROPEN"))
+            (unsupported (and open (member (getf facts :platform) '("linux" "macos") :test #'equal)))
+            (result (getf facts :panel-change))
+            (panel (cond ((or unsupported (equal "failed" result)) (getf facts :animation-panel))
+                         ((equal "success" result) (if open "open" "closed")))))
+       (setf (effect-state-facts state)
+             (list :animation-panel panel :platform (getf facts :platform)
+                   :panel-change result :camera-operation (getf facts :camera-operation)))))
     ;; End of view checks.
     ))
