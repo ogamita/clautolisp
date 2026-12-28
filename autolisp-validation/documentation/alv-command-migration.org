@@ -873,6 +873,10 @@ ALV-CMD-166 checks BricsCAD V25 under --advanced. Declare window or door binding
 
 ALV-CMD-167 checks BricsCAD V25 under --advanced. For BIMANALYTICALMODEL with :analytical-proposal "automatic" and :axis-use "exact", supply :axis-deviations ((5 2) (3 0)). Each pair gives an allowed deviation and a measured displacement magnitude in the same integer units. A nonzero tolerance alone does not establish movement.
 
+** Check opposing face normals in variable BIM compositions
+
+ALV-CMD-168 checks BricsCAD V25 under --advanced. For BIMSETREFERENCEFACE, set :ply-thickness "variable" and :opposite-use "parallel" if downstream logic requires parallel faces. Supply :face-normals ((0 0 1) (1 0 -3)) for the resolved reference and opposite face in a common frame. Use nonzero integer vectors. The check accepts antiparallel normals and different magnitudes.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

@@ -202,6 +202,8 @@
                     :opening-update ("success" "failed")
                     :analytical-proposal ("automatic" "customized")
                     :axis-use ("exact" "approximate")
+                    :ply-thickness ("variable" "uniform")
+                    :opposite-use ("parallel" "measured")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

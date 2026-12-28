@@ -306,3 +306,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-165 Check window and opening profiles before parametric creation.
 - [x] ALV-CMD-166 Trace stale BIM openings through corrective updates.
 - [x] ALV-CMD-167 Check analytical model displacements against exact axis requirements.
+- [x] ALV-CMD-168 Check opposing face normals in variable BIM compositions.

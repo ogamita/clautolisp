@@ -449,6 +449,8 @@ ALV-CMD-165 checks BricsCAD V25 under --advanced. BIMWINDOWCREATE needs a closed
 ALV-CMD-166 checks BricsCAD V25 under --advanced. Declare window or door bindings in :failed-openings ("win") after a failed automatic geometry update. Set :opening-read "current" when ENTGET relies on the new geometry. ALV tracks aliases and removes the updated binding after BIMWINDOWUPDATE with :opening-update "success". Use "failed" for a known unsuccessful correction. An unknown outcome is inconclusive.
 .PP
 ALV-CMD-167 checks BricsCAD V25 under --advanced. For BIMANALYTICALMODEL with :analytical-proposal "automatic" and :axis-use "exact", supply :axis-deviations ((5 2) (3 0)). Each pair gives an allowed deviation and a measured displacement magnitude in the same integer units. A nonzero tolerance alone does not establish movement.
+.PP
+ALV-CMD-168 checks BricsCAD V25 under --advanced. For BIMSETREFERENCEFACE, set :ply-thickness "variable" and :opposite-use "parallel" if downstream logic requires parallel faces. Supply :face-normals ((0 0 1) (1 0 -3)) for the resolved reference and opposite face in a common frame. Use nonzero integer vectors. The check accepts antiparallel normals and different magnitudes.
 .SH EXIT STATUS
 .TP
 .B 0

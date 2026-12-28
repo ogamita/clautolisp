@@ -141,6 +141,11 @@
     (cond ((and a b (= (length points) 2)) (= (third a) (third b)))
           ((and (null inputs) levels) (= (first levels) (second levels))))))
 
+(defun nonparallel-faces-p (normals)
+  (when normals
+    (destructuring-bind ((a b c) (x y z)) normals
+      (or (/= (* b z) (* c y)) (/= (* c x) (* a z)) (/= (* a y) (* b x))))))
+
 (defun check-bim-command (analysis name args values facts state issue)
   (track-bim-axes name (rest args) facts state)
   (when (member name '("BIMPROPAGATE" "BIMPROPAGATEPATTERN" "BIMPROPAGATECORNER"
@@ -310,6 +315,13 @@
                 thereis (and (plusp movement) (<= movement limit))))
      (funcall issue "ALV-CMD-167" (first args)
               "The analytical proposal moves physical axes. Adjust deviations and verify exported positions"
+              :warning))
+    ((and (equal name "BIMSETREFERENCEFACE")
+          (equal "variable" (getf facts :ply-thickness))
+          (equal "parallel" (getf facts :opposite-use))
+          (nonparallel-faces-p (getf facts :face-normals)))
+     (funcall issue "ALV-CMD-168" (first args)
+              "The opposing face is not parallel. Use the actual face and local thickness for this composition"
               :warning))
     ;; End of BIM checks.
     ))
