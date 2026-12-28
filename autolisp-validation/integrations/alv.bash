@@ -2,7 +2,7 @@
 _alv_complete() {
     local word=${COMP_WORDS[COMP_CWORD]} previous=${COMP_WORDS[COMP_CWORD-1]} choices
     case "$previous" in
-        --profile) choices='correctness assurance portability refactoring architecture syntax-preview calls-preview' ;;
+        --profile) choices='correctness assurance security portability refactoring architecture syntax-preview calls-preview' ;;
         --format) choices='unix json sexp junit sarif' ;;
         --dialect) choices='strict lax clautolisp autocad-2022 autocad-2026 bricscad-v25 bricscad-v26 bricscad-v27' ;;
         --encoding) choices='utf-8 utf-16le utf-16be cp1252' ;;

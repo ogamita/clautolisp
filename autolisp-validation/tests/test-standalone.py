@@ -424,6 +424,27 @@ def test_program(source, *, installed=False):
         assert disabled["line"] == 1 and "disabled" in disabled["message"]
         assert disabled["suggestions"][0]["expression"] == '"_.DONUT"'
 
+        cad.write_text('(command "_.BIMPYTHON")')
+        migration.write_text('(alv-policy :schema 1 :command-facts (:script-origin "untrusted" '
+                             ':selected-script "jobs/check.py" :script-identity "build-17" :approved-scripts ()))')
+        for security_profile in ("security", "assurance", "correctness"):
+            check(["--profile", security_profile, "--advanced", "--dialect", "bricscad-v25",
+                   "--config", migration.name, "--format", "json", "--output", report.name, cad.name], 0)
+            data = json.loads(report.read_text())
+            expected = security_profile != "correctness"
+            assert ("ALV-CMD-169" in data["rules"]) == expected
+            assert ("ALV-CMD-169" in {f["id"] for f in data["findings"]}) == expected
+        check(["--profile", "security", "--dialect", "bricscad-v25", "--config", migration.name,
+               cad.name], 0, "ALV-CMD-169")
+        migration.write_text('(alv-policy :schema 1 :profiles ("security") :targets ("bricscad-v25") '
+                             ':command-facts (:script-origin "untrusted" :selected-script "jobs/check.py" '
+                             ':script-identity "build-17" :approved-scripts ()) '
+                             ':rules (("ALV-CMD-169" :level :off)))')
+        check(["--config", migration.name, "--format", "json", "--output", report.name, cad.name], 0)
+        data = json.loads(report.read_text())
+        assert data["profile"] == "security" and "ALV-CMD-169" not in data["rules"]
+        assert not any(f["id"] == "ALV-CMD-169" for f in data["findings"])
+
         cad.write_text('(command cmd)')
         check(["--profile", "assurance", "--format", "json", "--output", report.name, cad.name], 0)
         data = json.loads(report.read_text())

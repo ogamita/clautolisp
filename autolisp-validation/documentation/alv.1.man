@@ -20,7 +20,7 @@ can leave coverage incomplete. The default dialect is strict.
 .SH ANALYSIS
 .TP
 .BI "\-\-profile " NAME
-Use correctness (default), assurance, portability, refactoring, architecture, syntax-preview or calls-preview.
+Use correctness (default), assurance, security, portability, refactoring, architecture, syntax-preview or calls-preview.
 The previews do not require complete call coverage.
 .TP
 .BI "\-\-dialect " NAME
@@ -451,6 +451,8 @@ ALV-CMD-166 checks BricsCAD V25 under --advanced. Declare window or door binding
 ALV-CMD-167 checks BricsCAD V25 under --advanced. For BIMANALYTICALMODEL with :analytical-proposal "automatic" and :axis-use "exact", supply :axis-deviations ((5 2) (3 0)). Each pair gives an allowed deviation and a measured displacement magnitude in the same integer units. A nonzero tolerance alone does not establish movement.
 .PP
 ALV-CMD-168 checks BricsCAD V25 under --advanced. For BIMSETREFERENCEFACE, set :ply-thickness "variable" and :opposite-use "parallel" if downstream logic requires parallel faces. Supply :face-normals ((0 0 1) (1 0 -3)) for the resolved reference and opposite face in a common frame. Use nonzero integer vectors. The check accepts antiparallel normals and different magnitudes.
+.PP
+ALV-CMD-169 checks BricsCAD V25 BIMPYTHON with --profile security or --profile assurance. Both enable advanced analysis. For the actual script chosen in the dialog supply :script-origin "untrusted", :selected-script "jobs/check.py" and :script-identity "build-17". Use :approved-scripts (("jobs/check.py" "build-17")) for verified canonical path and identity pairs. An empty list authorizes none. Omitted approval evidence is unknown. ALV neither opens nor runs the script.
 .SH EXIT STATUS
 .TP
 .B 0

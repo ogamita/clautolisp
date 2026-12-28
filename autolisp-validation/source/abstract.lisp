@@ -7,7 +7,12 @@
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
     "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007"))
 
+(defvar *security-command-rules* nil)
+
 (defvar *portable-command-rules* nil)
+
+(defun security-checks-p (analysis)
+  (or (advanced-option analysis :security) (advanced-option analysis :assurance)))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)

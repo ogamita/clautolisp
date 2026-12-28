@@ -28,7 +28,9 @@
                         (or (uiop:string-prefix-p "ALV-BIND-" id)
                             (uiop:string-prefix-p "ALV-CALL-" id)))
                    (member id (analysis-disabled analysis) :test #'equal)))
-             (append *phase-rules* (when (getf (analysis-migration analysis) :portability) '("ALV-CMD-001"))
+             (append *phase-rules*
+                     (when (security-checks-p analysis) *security-command-rules*)
+                     (when (getf (analysis-migration analysis) :portability) '("ALV-CMD-001"))
                      (when (getf (analysis-migration analysis) :command-identity-contract) '("ALV-CMD-003"))
                      (when (getf (analysis-migration analysis) :portability) *portable-command-rules*)
                      (when (getf (analysis-migration analysis) :save-switch) '("ALV-CMD-025"))

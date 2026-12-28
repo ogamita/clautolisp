@@ -4,7 +4,7 @@
   (format stream "Usage: alv [OPTIONS] [--] FILE ...~%~
                   alv --generate-config [FILE]   Write a new policy or print it to stdout (also --output FILE).~%~
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
-                  --profile correctness|assurance|portability|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
+                  --profile correctness|assurance|security|portability|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
                   ALV-CMD-025 checks SAVE with :edition and :save-intent in the portability profile.~%~
                   ALV-CMD-022 checks AutoCAD 2026 INSERT under portability with :insert-interface in :command-facts.~%~
                   ALV-CMD-003 checks native versus redefined dispatch using :command-identity-contract with :name, :locale and :commands in --config.~%~
@@ -13,6 +13,7 @@
                   ALV-CMD-001 checks localized command names against GETCNAME tables.~%~
                   ALV-CMD-015 requires a target-specific :migration contract in --config.~%~
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
+                  --profile security and assurance check BIMPYTHON script approvals (ALV-CMD-169).~%~
                   --profile assurance checks ALV-CMD-013 (Report unresolved command inputs).~%~
                   --advanced checks ALV-CMD-004 through 012 and 014. Use --profile assurance for ALV-CMD-013.~%~
                   --advanced and portability use :command-facts in --config. ALV-CMD-031 checks PDF-only PLOT targets.~%~
@@ -111,20 +112,22 @@
               globals (append globals (getf policy :globals))
               require-declarations (or require-declarations (getf policy :require-declarations)))
         (unless paths (error "No input files supplied"))
-        (unless (member profile '("correctness" "assurance" "portability" "refactoring" "architecture" "syntax-preview" "calls-preview") :test #'string=)
+        (unless (member profile '("correctness" "assurance" "security" "portability" "refactoring" "architecture" "syntax-preview" "calls-preview") :test #'string=)
           (error "Unsupported profile: ~A" profile))
         (unless (or (null encoding) (member (canonical-encoding encoding) '(:utf-16le :utf-16be :cp1252))
                     (clautolisp.autolisp-reader:external-format-available-p encoding))
           (error "Unsupported encoding: ~A" encoding))
-        (when (member profile '("architecture" "assurance") :test #'equal) (setf advanced t))
+        (when (member profile '("architecture" "assurance" "security") :test #'equal) (setf advanced t))
         (when (and (not advanced) (getf policy :checks))
           (error "Project checks require --advanced"))
         (when (and advanced (search "-preview" profile))
-          (error "--advanced requires correctness, architecture or refactoring"))
+          (error "--advanced requires correctness or another non-preview profile"))
         (setf paths (nreverse paths))
         (let ((analysis (analyze-files paths :dialect dialect
                                        :migration (profile-migration profile policy)
-                                       :advanced (when advanced (list* :assurance (equal profile "assurance") :infer-dependencies infer policy))
+                                       :advanced (when advanced (list* :assurance (equal profile "assurance")
+                                                                       :security (equal profile "security")
+                                                                       :infer-dependencies infer policy))
                                        :globals globals :require-declarations require-declarations
                                        :check-calls (not (string= profile "syntax-preview"))
                                        :external-format encoding)))

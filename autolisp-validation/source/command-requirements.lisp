@@ -204,6 +204,7 @@
                     :axis-use ("exact" "approximate")
                     :ply-thickness ("variable" "uniform")
                     :opposite-use ("parallel" "measured")
+                    :script-origin ("untrusted" "trusted")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

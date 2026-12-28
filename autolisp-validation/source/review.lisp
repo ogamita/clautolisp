@@ -20,7 +20,7 @@
 
 (defun waivable-p (id)
   (or (and (uiop:string-prefix-p "ALV-CMD-" id)
-           (member id (append *advanced-rules* *portable-command-rules*) :test #'equal))
+           (member id (append *advanced-rules* *security-command-rules* *portable-command-rules*) :test #'equal))
       (member id '("ALV-CMD-001" "ALV-CMD-002" "ALV-CMD-003" "ALV-CMD-015" "ALV-CMD-022" "ALV-CMD-025"
                    "ALV-CALL-002" "ALV-BIND-001" "ALV-BIND-002" "ALV-DIA-103") :test #'equal)))
 

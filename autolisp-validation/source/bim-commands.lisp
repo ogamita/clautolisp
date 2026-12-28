@@ -323,5 +323,16 @@
      (funcall issue "ALV-CMD-168" (first args)
               "The opposing face is not parallel. Use the actual face and local thickness for this composition"
               :warning))
+    ((and (equal name "BIMPYTHON") (security-checks-p analysis)
+          (equal "untrusted" (getf facts :script-origin)))
+     ;; The command takes its input from a dialog, not from a positional argument.
+     (let ((path (getf facts :selected-script))
+           (identity (getf facts :script-identity))
+           (allowed (getf facts :approved-scripts :unknown)))
+       (when (and path identity (not (eq allowed :unknown))
+                  (not (member (list path identity) allowed :test #'equal)))
+         (funcall issue "ALV-CMD-169" (first args)
+                  "BIMPYTHON would run an untrusted script. Verify the selected path and identity before execution"
+                  :warning))))
     ;; End of BIM checks.
     ))

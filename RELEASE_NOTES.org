@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check BIM Python script provenance in security and assurance profiles. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check opposing face normals in variable BIM compositions. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check analytical model displacements against exact axis requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

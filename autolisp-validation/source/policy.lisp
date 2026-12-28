@@ -61,6 +61,7 @@
 ;; Use the registry for the command profiles. Keep opt-in and migration
 ;; checks separate from the advanced correctness pass.
 (setf *advanced-rules* (remove-if (lambda (id) (uiop:string-prefix-p "ALV-CMD-" id)) *advanced-rules*)
+      *security-command-rules* nil
       *portable-command-rules* nil)
 
 (defparameter *rule-revisions*
@@ -82,6 +83,8 @@
                 (cond ((or (member "correctness" profiles :test #'equal)
                            (member "assurance" profiles :test #'equal))
                        (push id *advanced-rules*))
+                      ((member "security" profiles :test #'equal)
+                       (push id *security-command-rules*))
                       ((and (member "portability" profiles :test #'equal)
                             (not (member id '("ALV-CMD-001" "ALV-CMD-002" "ALV-CMD-003"
                                               "ALV-CMD-022" "ALV-CMD-025") :test #'equal)))
@@ -171,6 +174,9 @@
     (:required-layouts ("Sheet A"))
     (:external-instances (("a" "gear") ("b" "gear")))
     (:component-parents (("insert" "assembly")))
+    (:selected-script "jobs/check.py")
+    (:script-identity "build-17")
+    (:approved-scripts (("jobs/check.py" "build-17")))
     (:section-files (("view" "sheets/A.dwg")))
     (:xref-edit-files (("ref" "parts/a.dwg")))
     (:data-link-files (("costs" "budget.xlsx")))
@@ -227,7 +233,7 @@
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
-  (append '("ALV-CMD-001" "ALV-CMD-002" "ALV-CMD-003" "ALV-CMD-022" "ALV-CMD-025" "ALV-CMD-015") *phase-rules* *advanced-rules* *portable-command-rules* *metric-rules*))
+  (append '("ALV-CMD-001" "ALV-CMD-002" "ALV-CMD-003" "ALV-CMD-022" "ALV-CMD-025" "ALV-CMD-015") *phase-rules* *advanced-rules* *security-command-rules* *portable-command-rules* *metric-rules*))
 
 (defun parse-policy (text)
   (let* ((data (read-data text)) (policy (rest data)))
@@ -265,7 +271,7 @@
                            (every (lambda (item) (and (stringp item) (plusp (length item)))) value)
                            (= (length value) (length (remove-duplicates value :test #'string-equal)))))
                      ((member key '(:layout-count :selectsimilarmode)) (typep value '(integer 0 255)))
-                     ((member key '(:external-instances :component-parents :section-files :xref-edit-files :data-link-files))
+                     ((member key '(:approved-scripts :external-instances :component-parents :section-files :xref-edit-files :data-link-files))
                       (and (listp value)
                            (every (lambda (pair)
                                     (and (listp pair) (= 2 (length pair))
