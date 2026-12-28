@@ -478,6 +478,16 @@
                 (funcall issue "ALV-CMD-482" pick
                          (format nil "EDGE also toggles protected collinear edge ~A. Limit the edit to the intended face" (first other))
                          :warning)))))
+  (when (equal name "XEDGES")
+    (let ((current (getf facts :current-layer)))
+      (when (and (stringp current) (plusp (length current)))
+        (dolist (pick (named-selection (rest args)))
+          (let ((source (second (mesh-row pick facts :entity-layers))))
+            (when (and source (selected-entity-p pick facts :preserve-edge-layers)
+                       (not (string-equal source current)))
+              (funcall issue "ALV-CMD-483" pick
+                       (format nil "XEDGES creates edges on ~A. Set the current layer to ~A or reassign the extracted edges" current source)
+                       :warning)))))))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond

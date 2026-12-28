@@ -14223,14 +14223,14 @@
     (:id "ALV-CMD-482-NEG" :kind :negative :status :scenario :fixture "Use scoped visibility edit or account for all affected edges" :expect :no-finding)
     (:id "ALV-CMD-482-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-483" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-483" :revision 2 :category :cmd :volume :cad
    :title "Extracted edges assumed to remain on source object layers"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Extracted edges assumed to remain on source object layers" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: XEDGES")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: XEDGES" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-483-POS" :kind :positive :status :scenario :fixture "Verified command creates extracted edges on current layer different from required source layer" :expect :finding)
     (:id "ALV-CMD-483-NEG" :kind :negative :status :scenario :fixture "Set correct current layer or remap result and verify" :expect :no-finding)

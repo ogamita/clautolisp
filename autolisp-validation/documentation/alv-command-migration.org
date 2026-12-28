@@ -2133,6 +2133,10 @@ ALV-CMD-481 checks BricsCAD V25 AI_CONE and AI_WEDGE under --advanced. With :mes
 
 ALV-CMD-482 checks AutoCAD EDGE under --advanced. Provide :face-edge-segments rows (pick-binding (x1 y1 z1) (x2 y2 z2)) for resolved 3DFACE edges in one integer coordinate frame. Mark bindings on other faces whose visibility must be retained in :fixed-face-edges. Check both endpoints against the selected line, excluding parallel offsets and Display options.
 
+** Compare XEDGES output layer with required source layers
+
+ALV-CMD-483 checks AutoCAD and BricsCAD XEDGES under --advanced. Supply :entity-layers rows (source-binding "layer") for eligible extraction sources and :preserve-edge-layers for those whose extracted edges must retain the original layer. Compare with :current-layer or a tracked CLAYER assignment ignoring case.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
