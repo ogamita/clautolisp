@@ -419,6 +419,8 @@ ALV-CMD-150 checks BricsCAD V25 under --advanced. For BIMINVERTSPACES Entire dra
 ALV-CMD-151 checks BIMPARAMETRIZEDETAIL for bricscad-v25 targets under --advanced with :command-facts (:bim-document "project"). BIMPARAMETRIZEDETAIL needs a detail file. Open the intended detail from DETAILSPATH before parametrizing.
 .PP
 ALV-CMD-152 checks BricsCAD V25 under --advanced. BIMPROPAGATECORNER requires at least three planar reference solids. Provide individual solid bindings in :planar-references ("wall" "slab"). ALV counts distinct known bindings in the first completed selection, excluding subsequent detail objects. Unknown selection sets are inconclusive.
+.PP
+ALV-CMD-153 checks BricsCAD V25 under --advanced. BIMPROPAGATEPLANAR requires at least two connected planar reference solids. ALV checks the lower bound for distinct :planar-references ("wall" "slab") in the initial selection. Meeting the count does not prove connectivity.
 .SH EXIT STATUS
 .TP
 .B 0

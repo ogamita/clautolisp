@@ -7554,14 +7554,14 @@
     (:id "ALV-CMD-152-NEG" :kind :negative :status :scenario :fixture "Select at least three supported planar reference solids forming corner" :expect :no-finding)
     (:id "ALV-CMD-152-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-153" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-153" :revision 2 :category :cmd :volume :cad
    :title "Planar detail propagation lacks required connected reference solids"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :geometry-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Planar detail propagation lacks required connected reference solids" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATEPLANAR")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATEPLANAR" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-153-POS" :kind :positive :status :scenario :fixture "Verified only one planar reference where planar connection branch needs two or more" :expect :finding)
     (:id "ALV-CMD-153-NEG" :kind :negative :status :scenario :fixture "Select verified connected planar solids" :expect :no-finding)

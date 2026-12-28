@@ -167,5 +167,10 @@
        (when short
          (funcall issue "ALV-CMD-152" short
                   "Select at least three planar reference solids forming a 3D corner" :warning))))
+    ((equal name "BIMPROPAGATEPLANAR")
+     (let ((short (short-reference-selection (rest args) facts 2)))
+       (when short
+         (funcall issue "ALV-CMD-153" short
+                  "Select at least two connected planar reference solids before selecting details" :warning))))
     ;; End of BIM checks.
     ))

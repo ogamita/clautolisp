@@ -813,6 +813,10 @@ ALV-CMD-151 checks BIMPARAMETRIZEDETAIL for bricscad-v25 targets under --advance
 
 ALV-CMD-152 checks BricsCAD V25 under --advanced. BIMPROPAGATECORNER requires at least three planar reference solids. Provide individual solid bindings in :planar-references ("wall" "slab"). ALV counts distinct known bindings in the first completed selection, excluding subsequent detail objects. Unknown selection sets are inconclusive.
 
+** Check planar detail connections for a second reference
+
+ALV-CMD-153 checks BricsCAD V25 under --advanced. BIMPROPAGATEPLANAR requires at least two connected planar reference solids. ALV checks the lower bound for distinct :planar-references ("wall" "slab") in the initial selection. Meeting the count does not prove connectivity.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
