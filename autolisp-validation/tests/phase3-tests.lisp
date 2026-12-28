@@ -433,4 +433,10 @@
     (assert (not (opaque "(setq cmd \"_POINT\") (command cmd '(0 0))")))
     (assert (not (opaque "(command \"_ORTHO\" (if flag \"_ON\" \"_OFF\"))")))
     (assert (not (command-hit "ALV-CMD-013" "(command cmd)"))))
+  (dolist (dialect '("autocad-2022" "bricscad-v26" "clautolisp"))
+    (assert (command-hit "ALV-CMD-014" "(defun c:draw (p / tmp) p)" dialect))
+    (dolist (source '("(defun c:pticmd (/ s) (princ))" "(defun c:ptiend () (princ))"
+                      "(defun draw (p) p)" "'(defun c:draw (p) p)" "(defun c:bad (x x) x)"))
+      (assert (not (command-hit "ALV-CMD-014" source dialect)))))
+  (assert (not (command-hit "ALV-CMD-014" "(defun c:draw (p) p)" "strict")))
   :done)

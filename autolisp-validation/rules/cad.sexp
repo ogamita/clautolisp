@@ -845,14 +845,14 @@
     (:id "ALV-CMD-013-NEG" :kind :negative :status :scenario :fixture "finite resolved token alternatives" :expect :no-finding)
     (:id "ALV-CMD-013-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-014" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-014" :revision 2 :category :cmd :volume :cad
    :title "Prompt-exposed C: entry requires Lisp arguments"
    :class :c :scope :function :requires (:source-spans :ast :target :command-contracts :command-traces)
-   :applicability (:source-available :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Prompt-exposed C: entry requires Lisp arguments" :anchor "Function declaration or offending operation; related effect/metric evidence"
-   :references ("catalogue@c0be72cd:ALV-CMD-014")
+   :references ("catalogue@c0be72cd:ALV-CMD-014" "probes/sunset/probe-typed-input.lsp" "clautolisp/documentation/tutorial-fr.org")
    :tests (
     (:id "ALV-CMD-014-POS" :kind :positive :status :scenario :fixture "C: command exported to prompt with one required parameter" :expect :finding)
     (:id "ALV-CMD-014-NEG" :kind :negative :status :scenario :fixture "zero-argument wrapper" :expect :no-finding)

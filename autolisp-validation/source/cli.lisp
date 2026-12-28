@@ -11,6 +11,7 @@
                   ALV-CMD-015 requires a target-specific :migration contract in --config.~%~
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
                   --profile assurance checks ALV-CMD-013 (Report unresolved command inputs).~%~
+                  --advanced checks ALV-CMD-014 (Check prompt entry arity).~%~
                   --advanced checks ALV-CMD-012 (Detect conflicting command starts).~%~
                   --advanced checks ALV-CMD-011 (Check premature LINE termination).~%~
                   --advanced checks ALV-CMD-010 (Locate data after command completion).~%~

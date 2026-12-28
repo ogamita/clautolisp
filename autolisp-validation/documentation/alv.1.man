@@ -136,6 +136,8 @@ ALV-CMD-011 reports Enter or nil immediately after the first literal LINE point 
 ALV-CMD-012 tracks directly consecutive COMMAND forms in one sequence on AutoCAD 2022 and BricsCAD V25 through V27. A LINE or PLINE point sequence remains active until termination. A dotted native command name at its next point prompt is reported. Cancellation, unknown input and intervening forms end tracking.
 .PP
 ALV-CMD-013 runs only with --profile assurance, which enables advanced checks. The first dynamic input without a finite value is reported per driver call. Literal points, constant bindings and direct IF alternatives with literal answers are exempt. Existing coverage gaps remain visible.
+.PP
+ALV-CMD-014 warns when a C: function requires Lisp arguments. Declare no parameters before the slash and call a separate helper from the prompt wrapper. Locals after the slash are not parameters. Unknown signatures are excluded.
 .SH EXIT STATUS
 .TP
 .B 0

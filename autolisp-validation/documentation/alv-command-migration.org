@@ -257,6 +257,10 @@ ALV-CMD-012 tracks directly consecutive COMMAND forms in one sequence on AutoCAD
 
 ALV-CMD-013 runs only with --profile assurance, which enables advanced checks. The first dynamic input without a finite value is reported per driver call. Literal points, constant bindings and direct IF alternatives with literal answers are exempt. Existing coverage gaps remain visible.
 
+** Check prompt entry arity
+
+ALV-CMD-014 warns when a C: function requires Lisp arguments. Declare no parameters before the slash and call a separate helper from the prompt wrapper. Locals after the slash are not parameters. Unknown signatures are excluded.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

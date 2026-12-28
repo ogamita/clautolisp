@@ -5,7 +5,7 @@
 
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
-    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-012" "ALV-CMD-013" "ALV-CMD-005"))
+    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-012" "ALV-CMD-013" "ALV-CMD-014" "ALV-CMD-005"))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)
@@ -357,4 +357,14 @@
            (callbacks (command-callbacks forms)))
       (inspect-body analysis forms nil callbacks)
       (dolist (d (analysis-definitions analysis))
+        (let ((name (definition-name d)) (arity (definition-arity d)))
+          (when (and name (> (length name) 2) (uiop:string-prefix-p "C:" name)
+                     (member (command-target analysis)
+                             '(:autocad-2022 :autocad-2026 :bricscad-v25 :bricscad-v26
+                               :bricscad-v27 :clautolisp))
+                     (eq (definition-certainty d) :known-syntax-context)
+                     arity (not (accepts-count-p arity 0)))
+            (add-finding analysis "ALV-CMD-014"
+                         (format nil "The command prompt invokes ~A with no arguments. Use a zero-argument wrapper" name)
+                         :span (definition-span d) :severity :warning)))
         (inspect-body analysis (definition-body d) d callbacks)))))
