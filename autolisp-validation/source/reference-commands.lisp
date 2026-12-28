@@ -10,9 +10,21 @@
   ;; Carry only reference edit facts across these commands.
   (let ((missing (gensym)))
     (list* :reference-session session
-           (loop for key in '(:refclose-result :refedit-result :reference-changes :xref-source :writable-drawings)
+           (loop for key in '(:refclose-result :refedit-result :host-only :refset-result :restricted-additions
+                               :reference-changes :xref-source :writable-drawings)
                  for value = (getf facts key missing)
                  unless (eq missing value) append (list key value)))))
+
+(defun restricted-additions (facts choice inputs)
+  (let ((pending (getf facts :restricted-additions))
+        (selection (named-selection inputs)))
+    (cond ((equal "failed" (getf facts :refset-result)) pending)
+          ((and choice selection (equal "success" (getf facts :refset-result)))
+           (dolist (item selection pending)
+             (when (selected-entity-p item facts :host-only)
+               (if (equal choice "ADD")
+                   (pushnew item pending :key #'name-of :test #'equal)
+                   (setf pending (remove (name-of item) pending :key #'name-of :test #'equal)))))))))
 
 (defun check-reference-command (analysis name args facts state issue)
   (let ((active (equal "active" (getf facts :reference-session))))
@@ -31,11 +43,18 @@
            (funcall issue "ALV-CMD-100" (first args)
                     "REFSET requires an active in-place edit. Start REFEDIT before changing the working set" :warning))
          (when active
-           (setf (effect-state-facts state) (reference-facts facts "active")))))
+           (setf (effect-state-facts state)
+                 (list* :restricted-additions (restricted-additions facts choice (cddr args))
+                        (reference-facts facts "active"))))))
       ((and active (equal name "REFCLOSE"))
        (let ((choice (reference-choice analysis name (second args)
                                        '(("SAVE" "_S" "_SAVE") ("DISCARD" "_D" "_DISCARD"))))
              (outcome (getf facts :refclose-result)))
+         (when (and (equal choice "SAVE") (equal outcome "success") (getf facts :xref-source))
+           (dolist (item (getf facts :restricted-additions))
+             (funcall issue "ALV-CMD-101" item
+                      "REFSET adds this host-only object to the saved external reference. Exclude it before saving"
+                      :warning)))
          (when (and (equal choice "SAVE") (getf facts :xref-source))
            (let* ((missing (gensym)) (allowed (getf facts :writable-drawings missing))
                   (path (getf facts :xref-source)))

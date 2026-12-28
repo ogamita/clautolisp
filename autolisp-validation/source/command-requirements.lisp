@@ -130,6 +130,7 @@
                     :refedit-result ("success" "failed")
                     :refclose-result ("success" "failed")
                     :reference-changes ("required" "temporary")
+                    :refset-result ("success" "failed")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

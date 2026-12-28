@@ -605,6 +605,10 @@ ALV-CMD-099 checks native REFCLOSE Discard under --advanced with :command-facts 
 
 ALV-CMD-100 checks native REFSET Add and Remove under --advanced with :command-facts (:reference-session "inactive"). A successful REFCLOSE establishes an inactive session. A confirmed REFEDIT starts an active one. Unknown session state or ambiguous options cannot prove misuse. See the noset trace in probes/sunset/probe-refedit.lsp.
 
+** Track restricted host objects through reference saves
+
+ALV-CMD-101 checks native REFSET Add followed by REFCLOSE Save under --advanced with :command-facts (:reference-session "active" :xref-source "part.dwg" :host-only ("edge") :refset-result "success" :refclose-result "success"). A successful Remove cancels the pending addition. Discard, failed saves or unknown membership changes do not prove transfer.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
