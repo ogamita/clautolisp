@@ -1346,6 +1346,10 @@ ALV-CMD-265 checks native REVERT under --advanced. Specify :revert-result "reope
 
 ALV-CMD-266 checks native REVERT under --advanced. List live entity names or object bindings from the active drawing in :drawing-references ("ent" "obj"). After :revert-result "reopened", ALV tracks these bindings and aliases into entity reads, edits and ActiveX property or method access. Reacquire references from the reopened drawing.
 
+** Check partial open state before loading additional geometry
+
+ALV-CMD-267 checks AutoCAD PARTIALOAD under --advanced. Specify :fullopen 1 for a fully opened drawing or 0 for partial access. After OPEN or PARTIALOPEN the verified :open-extent determines the new state. Cancelled opens retain the previous state.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

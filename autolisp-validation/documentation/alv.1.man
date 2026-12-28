@@ -647,6 +647,8 @@ ALV-CMD-264 checks native WHOHAS followed by QSAVE of :active-drawing or OPEN in
 ALV-CMD-265 checks native REVERT under --advanced. Specify :revert-result "reopened" for a completed revert or "cancelled" for cancellation. The active drawing must occur in both :modified-drawings and :save-required-drawings. Omit the result when confirmation is unknown.
 .PP
 ALV-CMD-266 checks native REVERT under --advanced. List live entity names or object bindings from the active drawing in :drawing-references ("ent" "obj"). After :revert-result "reopened", ALV tracks these bindings and aliases into entity reads, edits and ActiveX property or method access. Reacquire references from the reopened drawing.
+.PP
+ALV-CMD-267 checks AutoCAD PARTIALOAD under --advanced. Specify :fullopen 1 for a fully opened drawing or 0 for partial access. After OPEN or PARTIALOPEN the verified :open-extent determines the new state. Cancelled opens retain the previous state.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -340,5 +340,10 @@
          (funcall issue "ALV-CMD-265" (first args)
                   (format nil "REVERT discards required edits to ~A. Preserve them before confirming" active)
                   :warning))))
+    ((and (target-matches-p target :autocad) (equal name "PARTIALOAD")
+          (eql 1 (getf facts :fullopen)))
+     (funcall issue "ALV-CMD-267" (first args)
+              "PARTIALOAD requires a partially open drawing. Skip it for a fully opened drawing"
+              :warning))
     ;; End of file command checks.
     ))

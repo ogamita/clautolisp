@@ -405,3 +405,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-264 Trace conflicting writes after a drawing ownership inquiry.
 - [x] ALV-CMD-265 Check required unsaved changes before confirmed drawing revert.
 - [x] ALV-CMD-266 Trace stale entity and object references across drawing revert.
+- [x] ALV-CMD-267 Check partial open state before loading additional geometry.
