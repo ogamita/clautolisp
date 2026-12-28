@@ -356,6 +356,10 @@ ALV-CMD-025 runs with portability on AutoCAD 2022 and 2026. A literal SAVE desti
 
 ALV-CMD-026 rejects BEDIT on a native AutoCAD or BricsCAD target with BLOCKEDITLOCK set to 1. Supply :blockeditlock 0 or 1 in :command-facts or set the variable with SETVAR. ALV never assumes its default value.
 
+** Check repeated COPY placement
+
+ALV-CMD-027 checks a single entity selection followed by literal base and destination points under :command-facts (:terminal "required"). Explicit Multiple or :copymode 0 leaves another prompt active. Finish with Enter. Unknown mode without explicit Multiple is excluded.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

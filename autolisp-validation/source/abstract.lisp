@@ -5,7 +5,7 @@
 
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
-    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-012" "ALV-CMD-013" "ALV-CMD-014" "ALV-CMD-016" "ALV-CMD-017" "ALV-CMD-018" "ALV-CMD-019" "ALV-CMD-020" "ALV-CMD-021" "ALV-CMD-023" "ALV-CMD-024" "ALV-CMD-026" "ALV-CMD-005"))
+    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-012" "ALV-CMD-013" "ALV-CMD-014" "ALV-CMD-016" "ALV-CMD-017" "ALV-CMD-018" "ALV-CMD-019" "ALV-CMD-020" "ALV-CMD-021" "ALV-CMD-023" "ALV-CMD-024" "ALV-CMD-026" "ALV-CMD-027" "ALV-CMD-005"))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)
@@ -98,6 +98,7 @@
 (defun record-drawing-variable (state name arg)
   (let ((key (cdr (assoc name '(("CLAYER" . :current-layer)
                                 ("CANNOSCALE" . :current-scale)
+                                ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))
                          :test #'equal))))
     (when key

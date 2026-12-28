@@ -583,4 +583,12 @@
     (assert (not (drawing-hit "ALV-CMD-026" (concatenate 'string "(setvar \"BLOCKEDITLOCK\" flag)" text)
                               '(:blockeditlock 1)))))
   (assert (parse-policy "(alv-policy :schema 1 :command-facts (:blockeditlock 1))"))
+  (let ((text "(command \"_.COPY\" c \"\" '(0 0) '(1 0))"))
+    (assert (drawing-hit "ALV-CMD-027" text '(:copymode 0 :terminal "required")))
+    (assert (drawing-hit "ALV-CMD-027" "(command \"_.COPY\" c \"\" \"_M\" '(0 0) '(1 0))"
+                         '(:terminal "required") "autocad-2022"))
+    (assert (not (drawing-hit "ALV-CMD-027" "(command \"_.COPY\" c \"\" \"_M\" '(0 0) '(1 0) \"\")"
+                              '(:terminal "required"))))
+    (dolist (facts '((:terminal "required") (:terminal "required" :copymode 1) (:copymode 0)))
+      (assert (not (drawing-hit "ALV-CMD-027" text facts)))))
   :done)

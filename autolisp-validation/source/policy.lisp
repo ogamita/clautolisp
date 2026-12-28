@@ -118,7 +118,7 @@
           when (member k '(:max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms))
             do (check-type v (integer 1)))
     (let ((facts (getf policy :command-facts)))
-      (validate-fields facts '(:blockeditlock :save-intent :edition :interaction :drawing :insert-interface :cador-build :required-effects :minsert-entities :space :current-layer :current-scale :referenced-scales))
+      (validate-fields facts '(:copymode :terminal :blockeditlock :save-intent :edition :interaction :drawing :insert-interface :cador-build :required-effects :minsert-entities :space :current-layer :current-scale :referenced-scales))
       (when (and (member :drawing facts)
                  (not (member (getf facts :drawing) '("unnamed" "read-only" "writable") :test #'equal)))
         (error "Invalid value for :drawing"))
@@ -131,6 +131,9 @@
       (when (and (member :save-intent facts)
                  (not (member (getf facts :save-intent) '("switch" "copy") :test #'equal)))
         (error "Invalid value for :save-intent"))
+      (when (and (member :terminal facts)
+                 (not (member (getf facts :terminal) '("required" "open") :test #'equal)))
+        (error "Invalid value for :terminal"))
       (when (and (member :insert-interface facts)
                  (not (member (getf facts :insert-interface) '("blocks-palette" "console") :test #'equal)))
         (error "Expected blocks-palette or console"))
@@ -139,7 +142,7 @@
         (error "Expected model, paper or viewport space"))
       (loop for (key value) on facts by #'cddr
             unless (cond
-                     ((member key '(:blockeditlock)) (member value '(0 1)))
+                     ((member key '(:blockeditlock :copymode)) (member value '(0 1)))
                      ((member key '(:required-effects :minsert-entities :referenced-scales))
                        (and (listp value) (every (lambda (x) (and (stringp x) (plusp (length x)))) value)))
                      (t (and (stringp value) (plusp (length value)))))

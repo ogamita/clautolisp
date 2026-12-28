@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check repeated COPY placement. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check BLOCKEDITLOCK before BEDIT. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check SAVE drawing identity. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
