@@ -325,6 +325,7 @@
                     :baseline-direction ("same" "reversed")
                     :tin-modification ("in-place" "copy")
                     :projection-originals ("removed" "retained")
+                    :volume-update ("manual" "live")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

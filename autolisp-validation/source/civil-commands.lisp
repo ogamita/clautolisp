@@ -53,6 +53,18 @@
                  (format nil "Bounded volume omits required regions ~{~A~^, ~}. Verify site coverage before reporting totals" missing)
                  :warning)))))
 
+(defun check-volume-revisions (sources facts issue)
+  (when (equal "manual" (getf facts :volume-update))
+    (dolist (source sources)
+      (let ((row (and (name-of source)
+                      (assoc (name-of source) (getf facts :volume-revisions) :test #'string-equal))))
+        (when (and row (< (second row) (third row)))
+          (funcall issue "ALV-CMD-332" source
+                   (format nil "Volume source ~A changed from revision ~D to ~D without automatic updates. Recompute before reading statistics"
+                           (first row) (second row) (third row))
+                   :warning)
+          (return))))))
+
 (defun check-civil-command (analysis name args values facts state issue)
   (when (member name '("CORRIDOR" "CORRIDOREDIT") :test #'equal)
     (check-region-stations facts (first args) issue))
@@ -344,8 +356,10 @@
     ((and (equal name "TINVOLUME") (edge-input-p (second args))
           (reference-choice analysis name (third args) '(("ELEVATION" "_E" "_ELEVATION")))
           (consp (fourth values)) (eq :range (first (fourth values))))
+     (check-volume-revisions (list (second args)) facts issue)
      (check-volume-coverage (fifth args) facts issue))
     ((and (equal name "TINVOLUME") (edge-input-p (second args)) (edge-input-p (third args)))
+     (check-volume-revisions (list (second args) (third args)) facts issue)
      (check-volume-coverage (fourth args) facts issue)
      (when (and (selected-entity-p (second args) facts :volume-comparisons)
                 (selected-entity-p (third args) facts :volume-bases)

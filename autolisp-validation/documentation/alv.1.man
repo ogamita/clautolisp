@@ -777,6 +777,8 @@ ALV-CMD-329 checks BricsCAD V25 TINPROJECT under --advanced. Set :projection-ori
 ALV-CMD-330 checks BricsCAD V25 TINVOLUME under --advanced. Identify the intended base and comparison variables in :volume-bases and :volume-comparisons. ALV checks for a reversal only when the two roles are unambiguous. Elevation comparisons are excluded.
 .PP
 ALV-CMD-331 checks BricsCAD V25 TINVOLUME under --advanced. Supply :volume-site as required region IDs and :volume-coverage rows (boundary-variable region-ID ...) listing the complete coverage of each measured boundary. An absent row means unknown coverage. Both surface comparisons and explicit Elevation followed by a numeric height are supported.
+.PP
+ALV-CMD-332 checks BricsCAD V25 TINVOLUME under --advanced. Supply :volume-revisions rows (surface-variable revision-at-last-calculation revision-at-statistics-use) with monotone nonnegative integer revisions, and :volume-update as "manual" or "live". Use the last recomputation before reading the result. A CVASSOCIATIVITY write invalidates the mode without decoding undocumented masks.
 .SH EXIT STATUS
 .TP
 .B 0
