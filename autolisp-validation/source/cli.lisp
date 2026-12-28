@@ -1,8 +1,14 @@
 (in-package #:clautolisp.alv)
 
 (defun usage (stream)
-  (format stream "Usage: alv [--help] [--version] [--advanced] [--infer-dependencies] [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--format unix|json|sexp|junit|sarif] [--output FILE] [--junit FILE] [--config FILE] [--exceptions FILE] [--global NAME] [--require-declarations] [--] FILE ...~%~
-                  Phase 3: 0 clean, 1 errors, 2 operational failure or incomplete required coverage.~%"))
+  (format stream "Usage: alv [OPTIONS] [--] FILE ...~%~
+                  Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
+                  --profile correctness|syntax-preview|calls-preview   (default correctness)~%~
+                  --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
+                  --advanced   --infer-dependencies   --config FILE   --exceptions FILE~%~
+                  --format unix|json|sexp|junit|sarif   --output FILE   --junit FILE~%~
+                  -h, --help   --version~%~
+                  Exit 0 for no active errors, 1 for errors, 2 for failure or incomplete coverage.~%"))
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case

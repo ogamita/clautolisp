@@ -5,14 +5,29 @@
 #+texinfo_dir_title: alv: (alv-user-manual).
 #+texinfo_dir_desc: Validate AutoLISP programs.
 
-* Phase 2 command examples
+* Choosing a check
+
+Run =alv --help= for the command summary and =alv --version= to identify
+the image. Supply one project descriptor or a list of source files.
+The default =--profile correctness= checks syntax and follows calls.
+Add =--advanced= for value, effect and metric checks. Use
+=--infer-dependencies= for an additional list of resolved file edges.
+Select =--dialect NAME= and =--encoding NAME= explicitly when needed.
+The defaults are strict and UTF-8 for ordinary source files.
+
+#+begin_src sh
+alv --advanced --format json --output review.json job.alpm
+alv --infer-dependencies --format sexp job.alpm
+#+end_src
+
+* Project reports
 
 #+begin_src sh
 alv --format sarif --output report.sarif --junit report.xml project.alpm
 alv --config policy.sexp --exceptions alv-exceptions.sexp app.prv
 #+end_src
 
-The current phase 2 profile extends the phase 1 rules below. Its JSON
+The JSON
 rules array gives the selection for the input, dialect and policy.
 The default profile gates on incomplete coverage. Use the same input
 spellings and working directory when comparing position-based baselines.
@@ -133,11 +148,11 @@ and one target. Unknown keys, duplicates and unavailable rule IDs fail with exit
 
 ** Render Unix, JSON, S-expression and JUnit reports
 
-Choose --format unix|json|sexp|junit. Unix diagnostics go to stderr and structured reports to stdout. Use --output FILE to replace a report after writing a temporary sibling. Add --junit FILE to a non-JUnit run for CI. Keep reports separate from sources and configuration. JSON and S-expression schema 1 include ordered sources, target, profile, registry revision, exit status and sorted findings. JUnit groups findings by rule within the ordered input unit.
+Choose --format unix|json|sexp|junit|sarif. Unix diagnostics go to stderr and structured reports to stdout. Use --output FILE to replace a report after writing a temporary sibling. Add --junit FILE to a non-JUnit run for CI. Keep reports separate from sources and configuration. JSON and S-expression schema 1 include ordered sources, target, profile, registry revision, exit status and sorted findings. JUnit groups findings by rule within the ordered input unit.
 
-** Gate phase 1 correctness on coverage
+** Interpret coverage and exit status
 
-The default correctness run covers the phase 1 subset for ordered loose files. It selects 24 rules plus two optional declaration checks before policy exclusions. The larger registry describes candidate checks for future phases. Exit 0 means no active error in the selected scope, 1 means a source error and 2 means operational failure or missing required coverage. Unresolved calls, approximated recursive effects and definitions without invocation contexts can prevent completion. Source errors that block call analysis still fail with 1. Suppressing all such errors yields 2. JSON and S-expression reports list selected rules and coverage gaps. JUnit records mandatory gaps as errors.
+The default correctness run selects checks according to target, input kind and policy. The advanced profile extension adds effect checks and metrics. The larger registry describes candidate checks for future phases. Exit 0 means no active error in the selected scope, 1 means a source error and 2 means operational failure or missing required coverage. Unresolved calls, approximated recursive effects and definitions without invocation contexts can prevent completion. Source errors that block call analysis still fail with 1. Suppressing all such errors yields 2. JSON and S-expression reports list selected rules and coverage gaps. JUnit records mandatory gaps as errors.
 
 ** Read ordered project descriptors
 
@@ -173,7 +188,7 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
-Use --advanced with correctness for bounded path analysis. It checks numeric and string operands, definite NIL and zero divisors, OPEN and CLOSE, temporary CMDECHO changes, literal COMMAND-S LINE termination, default *error* and directly registered command reactor callbacks. It assumes unmodified builtins. Other commands, indirect effects and unresolved paths can require additional coverage. Resource and restoration checks are advisory.
+Use --advanced with correctness for bounded path analysis. It checks numeric and string operands, definite NIL and zero divisors, OPEN and CLOSE, temporary CMDECHO changes, literal COMMAND-S LINE termination, default =*error*= and directly registered command reactor callbacks. It assumes unmodified builtins. Other commands, indirect effects and unresolved paths can require additional coverage. Resource and restoration checks are advisory.
 
 ** Measure functions and infer dependencies
 
@@ -190,6 +205,10 @@ Run make benchmark ALV_IMPL=sbcl or ALV_IMPL=ccl. The harness compares rule, pro
 ** Build and install ALV integrations
 
 Use alv --version to identify the installed program. The program stage includes Bash completion, the Emacs command M-x alv-compile and the manual page. Load alv-compile.el from share/emacs/site-lisp and use next-error to visit findings. The documentation stage renders PDF and Info with Emacs and XeLaTeX. Run make ci-sbcl or make ci-ccl in autolisp-validation for the common validation lanes.
+
+** Verify the published command interface
+
+Both CI targets compare --help and --version with the executable source, specification, user manual and man page. Keep report formats, profiles and option names synchronized. The installed launcher uses ALV_LISP before CLAUTOLISP_LISP.
 
 * Install from the repository root
 
@@ -210,84 +229,34 @@ for ALV. Otherwise it uses =CLAUTOLISP_LISP=, then SBCL if available,
 then CCL. An explicit request for a missing image fails. The default
 build includes SBCL only. Move the entire prefix to relocate an installation.
 
-* Intended workflow
+* Applying an inline exception
 
-Choose a source collection or project descriptor, target dialect(s)
-and profile. Review source-located diagnostics and incomplete-analysis
-notices, adjust justified local policy, and integrate a reproducible
-failure threshold into CI.
-
-* Exceptions (draft)
-
-Specify justified local deviations in a separate =alv-exceptions.sexp=
-file, which can be referenced by project policy, or in comments:
+Include an allowlist in a UTF-8 policy file.
 
 #+begin_src lisp
-;; alv-disable-next ALV-EFF-001 -- Reviewed command adapter.
-(command "_.REGEN")
-;; alv-push/exception ALV-EFF-001 -- Reviewed legacy block.
-(command "_.ZOOM" "_Extents")
-(command "_.REGEN")
-;; alv-pop
+(alv-policy :schema 1 :inline-rules ("ALV-CALL-002"))
 #+end_src
 
-The proposed alternatives are =alv-disable-line= and an explicit
-=alv-push= followed by =alv-exception= then =alv-pop=. Waived findings
-remain visible to audit. See [[file:alv-exceptions.org][exception specification]].
-No directive or option is implemented yet.
+The following example deliberately triggers an arity error. Its
+exception covers only the next form. The JSON report retains the
+original finding and the reason for the waiver.
 
-* Rule profiles and reporting (draft)
+#+begin_src lisp
+;; alv-disable-next ALV-CALL-002 -- Negative test fixture.
+(car)
+#+end_src
 
-The proposed default profile is correctness (including reader-only).
-See [[file:alv-registry-specification.org][registry schema and defaults]].
-Default report is Unix compiler-style diagnostics on stderr, compatible
-with editor compilation/quickfix modes. For CI select JUnit XML with
-=--format junit --output junit.xml= or add a report with
-=--junit junit.xml= without losing Unix diagnostics. See
-[[file:alv-reporting.org][reporting design]]. All options remain proposed.
+#+begin_src sh
+alv --config policy.sexp --format json negative-test.lsp
+#+end_src
 
-* Illustrative commands (not available yet)
+Use =--exceptions FILE= for external approvals. A waiver does not
+remove a coverage gap. See [[file:alv-exceptions.org][the exception design]] for the distinction
+between implemented selectors and proposals.
 
-#+begin_example
-alv source.lsp
-alv first.lsp second.lsp
-alv project.prj
-alv project.prv
-alv project.alpm
-alv --dialect autocad-2022 --profile correctness source.lsp
-alv --config alv-policy.sexp --format sarif project.alpm
-alv --junit junit.xml project.alpm
-alv --format junit --output junit.xml project.alpm
-alv --exceptions alv-exceptions.sexp project.alpm
-alv --ignore-exceptions --show-waived project.alpm
-#+end_example
+* Limits of interpretation
 
-Actual option names, precedence, default profile activation and exit codes are
-pending specification review for the proposed features above.
-
-* Refactoring advice (planned)
-
-Select the optional =refactoring= profile for =ALV-CMD-015= suggestions.
-It is not enabled by the default correctness profile. Prefer direct
-AutoLISP APIs where verified and portable, or select ActiveX where
-supported. Review suggestions before changing code; no automatic edits.
-
-* Specification-derived rules (planned)
-
-The candidate catalogue includes 395 rules, including target-qualified
-language and CAD pitfalls. Choose correctness or portability as appropriate.
-A rule requires verified target applicability and relevant analysis facts;
-an unresolved target contract must not produce a confirmed diagnostic.
-See [[file:alv-spec-review.org][review report]] for coverage limitations.
-
-* Experimental Phase 1 development preview
-
-The library and CLI are described in
-[[file:alv-phase-1-implementation.org][Phase 1 implementation]]. The proposed
-production options above are not yet all available. The preview has
-=--dialect=, =--encoding=, and =--profile syntax-preview= or =--profile calls-preview=. Missing required coverage gives exit status 2 in the default profile.
-The default profile includes the direct call diagnostics.
-
-The Unix preview sorts findings by file spelling, line, column and rule ID.
-Repeated identical findings appear once. With UTF-8 input, a decoding error
-identifies the first malformed sequence by its zero-based byte offset.
+The registry includes candidates for later work. Use the report's
+rules and gaps fields to see what the current run covered. The separate
+command-to-API migration proposal remains outside the executable.
+See [[file:alv-benchmarks.org][the benchmark results]] and [[file:alv-vendor-evidence.org][the vendor evidence]].

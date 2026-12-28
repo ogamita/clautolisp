@@ -3,10 +3,19 @@
 #+texinfo_filename: alv-specifications.info
 #+options: toc:t num:t ^:nil
 
-Revision: 0.7 (2026-12-27). Status: study draft; proposed requirements,
+Revision: 0.8 (2026-12-28). Status: study draft; proposed requirements,
 not a normative claim about any vendor's semantics.
 
-* Phase 1 executable contract
+* Executable contract through phase 3
+
+The remainder from Scope and terminology onwards describes the design,
+including future work. The current CLI accepts one project descriptor
+or ordered loose sources. Use --dialect NAME and --encoding NAME to
+override defaults. The default --profile correctness requires complete
+analysis within the selected scope. The syntax-preview and calls-preview
+profiles are partial. The --advanced option extends correctness only.
+The --infer-dependencies option implies --advanced. No descriptor,
+policy or analyzed AutoLISP expression is loaded as host code.
 
 The SBCL and CCL executables accept the same arguments as the development
 CLI and run independently of the source tree. Help goes to standard output.
@@ -24,7 +33,7 @@ An eligible direct call must have a reaching fixed signature and no
 intervening dynamic binding. Check actual operands against formal
 parameters before the slash. Preserve each invocation context separately
 when resolving a free reference. The default correctness profile includes
-these checks and requires the phase 1 coverage described below.
+these checks and requires the required coverage described below.
 
 For IF and COND, evaluate test effects in source order. A known NIL
 test falls through, and a known non-NIL test selects the arm. For an
@@ -86,11 +95,11 @@ and one target. Unknown keys, duplicates and unavailable rule IDs fail with exit
 
 ** Render Unix, JSON, S-expression and JUnit reports
 
-Choose --format unix|json|sexp|junit. Unix diagnostics go to stderr and structured reports to stdout. Use --output FILE to replace a report after writing a temporary sibling. Add --junit FILE to a non-JUnit run for CI. Keep reports separate from sources and configuration. JSON and S-expression schema 1 include ordered sources, target, profile, registry revision, exit status and sorted findings. JUnit groups findings by rule within the ordered input unit.
+Choose --format unix|json|sexp|junit|sarif. Unix diagnostics go to stderr and structured reports to stdout. Use --output FILE to replace a report after writing a temporary sibling. Add --junit FILE to a non-JUnit run for CI. Keep reports separate from sources and configuration. JSON and S-expression schema 1 include ordered sources, target, profile, registry revision, exit status and sorted findings. JUnit groups findings by rule within the ordered input unit.
 
-** Gate phase 1 correctness on coverage
+** Interpret coverage and exit status
 
-The default correctness run covers the phase 1 subset for ordered loose files. It selects 24 rules plus two optional declaration checks before policy exclusions. The larger registry describes candidate checks for future phases. Exit 0 means no active error in the selected scope, 1 means a source error and 2 means operational failure or missing required coverage. Unresolved calls, approximated recursive effects and definitions without invocation contexts can prevent completion. Source errors that block call analysis still fail with 1. Suppressing all such errors yields 2. JSON and S-expression reports list selected rules and coverage gaps. JUnit records mandatory gaps as errors.
+The default correctness run selects checks according to target, input kind and policy. The advanced profile extension adds effect checks and metrics. The larger registry describes candidate checks for future phases. Exit 0 means no active error in the selected scope, 1 means a source error and 2 means operational failure or missing required coverage. Unresolved calls, approximated recursive effects and definitions without invocation contexts can prevent completion. Source errors that block call analysis still fail with 1. Suppressing all such errors yields 2. JSON and S-expression reports list selected rules and coverage gaps. JUnit records mandatory gaps as errors.
 
 ** Read ordered project descriptors
 
@@ -126,7 +135,7 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
-Use --advanced with correctness for bounded path analysis. It checks numeric and string operands, definite NIL and zero divisors, OPEN and CLOSE, temporary CMDECHO changes, literal COMMAND-S LINE termination, default *error* and directly registered command reactor callbacks. It assumes unmodified builtins. Other commands, indirect effects and unresolved paths can require additional coverage. Resource and restoration checks are advisory.
+Use --advanced with correctness for bounded path analysis. It checks numeric and string operands, definite NIL and zero divisors, OPEN and CLOSE, temporary CMDECHO changes, literal COMMAND-S LINE termination, default =*error*= and directly registered command reactor callbacks. It assumes unmodified builtins. Other commands, indirect effects and unresolved paths can require additional coverage. Resource and restoration checks are advisory.
 
 ** Measure functions and infer dependencies
 
@@ -143,6 +152,37 @@ Run make benchmark ALV_IMPL=sbcl or ALV_IMPL=ccl. The harness compares rule, pro
 ** Build and install ALV integrations
 
 Use alv --version to identify the installed program. The program stage includes Bash completion, the Emacs command M-x alv-compile and the manual page. Load alv-compile.el from share/emacs/site-lisp and use next-error to visit findings. The documentation stage renders PDF and Info with Emacs and XeLaTeX. Run make ci-sbcl or make ci-ccl in autolisp-validation for the common validation lanes.
+
+** Verify the published command interface
+
+Both CI targets compare --help and --version with the executable source, specification, user manual and man page. Keep report formats, profiles and option names synchronized. The installed launcher uses ALV_LISP before CLAUTOLISP_LISP.
+
+** Advanced rule boundaries
+
+#+attr_latex: :align lp{0.70\linewidth}
+| ID | Anchor and predicate |
+|----+----------------------|
+| ALV-TYPE-001 | SQRT of a known string or STRLEN of a known numeric range |
+| ALV-TYPE-002 | First operand of SQRT or STRLEN known NIL |
+| ALV-TYPE-003 | Division with a zero divisor or range containing zero |
+| ALV-RES-001 | OPEN whose handle can survive a modeled normal exit |
+| ALV-RES-102 | CLOSE repeated for the same tracked handle |
+| ALV-CAD-001 | Last temporary CMDECHO write without a saved entry value restored |
+| ALV-CAD-003 | COMMAND in the default =*error*= body |
+| ALV-CAD-007 | COMMAND or GETPOINT, GETSTRING or GETINT in a literal VLR-COMMAND-REACTOR callback |
+| ALV-CMD-005 | COMMAND-S LINE ending with a quoted point or lacking operands |
+| ALV-MET-001 | Function exceeds max-forms |
+| ALV-MET-002 | Function exceeds max-cyclomatic |
+| ALV-MET-003 | Function exceeds max-depth |
+| ALV-MET-004 | Later function reproduces a structural body of min-clone-forms or larger |
+| ALV-MET-111 | Nested FOREACH count exceeds max-traversals |
+| ALV-PROJ-005 | First resolved call per forbidden file pair and callee |
+
+The value domain covers literals, binary addition and subtraction,
+the GETINT numeric interval, handle identity and entry snapshots.
+The file analysis follows successful acquisition. Unknown control
+effects and path limits can give incomplete coverage. Cost is a
+syntactic heuristic. Dependency inference uses witnessed calls only.
 
 * Scope and terminology
 

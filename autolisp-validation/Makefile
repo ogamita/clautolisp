@@ -144,6 +144,8 @@ integration-check:
 	bash -n integrations/alv.bash
 	bash -c '. integrations/alv.bash; COMP_WORDS=(alv --format sar); COMP_CWORD=2; _alv_complete; test "$${COMPREPLY[0]}" = sarif'
 ci-sbcl: test-alv-sbcl test-standalone-sbcl integration-check
+	$(PYTHON) scripts/check-interface.py "$(ALV_BIN)/alv-sbcl$(EXE)"
 	$(PYTHON) scripts/benchmark.py "$(ALV_BIN)/alv-sbcl$(EXE)" --runs 1
 ci-ccl: test-alv-ccl test-standalone-ccl integration-check
+	$(PYTHON) scripts/check-interface.py "$(ALV_BIN)/alv-ccl$(EXE)"
 	$(PYTHON) scripts/benchmark.py "$(ALV_BIN)/alv-ccl$(EXE)" --runs 1

@@ -9,7 +9,7 @@ LISP programs. It complements =read-autolisp= (reader), =clautolisp=
 It reports source-located errors, warnings and other diagnostics according
 to a selected target dialect and project-specific policy.
 
-Build the phase 1 preview from this directory with =make build-programs=.
+Build the validator from this directory with =make build-programs=.
 Run =tools/alv/bin/alv --profile syntax-preview tests/phase1-a.lsp=.
 See the [[file:documentation/alv-user-manual.org][user manual]] for the CCL build and exit statuses.
 
@@ -31,10 +31,10 @@ See the [[file:documentation/alv-user-manual.org][user manual]] for the CCL buil
 - [[file:documentation/alv-research.org][Prior art and study protocol]]
 - [[file:documentation/alv-cad-rule-families.org][CAD operator and command contracts]]
 - [[file:documentation/alv-test-inventory.org][Cross-cutting acceptance test inventory]]
-- [[file:documentation/alv-user-manual.org][Draft user manual]]
-- [[file:documentation/alv.1.man][Draft manual page]]
+- [[file:documentation/alv-user-manual.org][User manual]]
+- [[file:documentation/alv.1.man][Manual page]]
 
-* Proposed organisation
+* Organisation
 
 =source/= — reusable portable Common Lisp analysis library.
 =tools/alv/= — command-line wrapper and standalone build entry point.
@@ -44,9 +44,8 @@ See the [[file:documentation/alv-user-manual.org][user manual]] for the CCL buil
 
 The build-time rule documentation is generated with =make rule-docs=
 and checked with =make test-registry= (Python 3 standard library).
-ASDF, analyzer build, CI, packaging and installation integration come after
-agreement on the design. No changes to existing programs are required by
-this initial documentation commit.
+Run =make ci-sbcl= and =make ci-ccl= for local verification. See
+[[file:documentation/alv-benchmarks.org][project measurements]] and [[file:documentation/alv-vendor-evidence.org][vendor observations]].
 
 * Command migration
 
@@ -55,9 +54,9 @@ this initial documentation commit.
 
 * AutoLISP Spec review
 
-Registry revision 0.23 contains 1,407 candidate rules and 4,221 acceptance
-scenarios. =make spec-review= builds the complete section triage ledger and
-595 aggregate draft sysvar triples, 2,662 additional target-qualified draft sysvar triples, 84 draft binary field triples and 1,314 draft command-effect triples; it joins 3,440 semantic decisions; =make check-spec-review= checks for drift.
+Registry revision 0.25 contains 1,498 candidate rules and 4,494
+acceptance scenarios. Run =make check-spec-review= to check the
+evidence ledgers and =make test-registry= to verify generated documents.
 All 1,051 function entries have a recorded semantic decision; unresolved evidence is not counted as verified coverage.
 See [[file:documentation/alv-spec-review.org][review findings and remaining semantic work]].
 

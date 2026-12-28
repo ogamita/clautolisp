@@ -1,7 +1,11 @@
 #+title: ALV tests
 
-Reserved for deterministic FiveAM tests, fixtures for each rule
-(positive, negative, unknown), source-location and report goldens,
-target and project graph variants, security tests (no source or
-manifest evaluation), SBCL/CCL compatibility and regression corpora.
-Keep legitimate examples separate from intentionally invalid source.
+From the subproject directory run =make ci-sbcl= or =make ci-ccl=.
+The ASDF test system runs the Lisp suites, including the recorded
+vendor comparisons. The CLI tests relocate images and check reports.
+The interface check compares parser options, executable help and
+documentation. The benchmark scores the two labelled projects in
+=bench/= against explicit line-level expectations.
+
+Use =make test-registry check-spec-review check-phase0-inventory= to
+verify the rule registry, generated documentation and source ledgers.

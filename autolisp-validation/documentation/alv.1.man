@@ -1,115 +1,92 @@
-.TH ALV 1 "2026-12-27" "Phase 1 preview"
+.TH ALV 1 "2026-12-28" "clautolisp" "User Commands"
 .SH NAME
-alv \- check AutoLISP source syntax without executing it
+alv \- validate AutoLISP files and projects without executing source
 .SH SYNOPSIS
 .B alv
-.RB [ \-\-dialect " NAME" ]
-.RB [ \-\-encoding " NAME" ]
-.RB [ \-\-profile " syntax-preview|calls-preview|correctness" ]
+.RI [ options ]
 .RB [ \-\- ]
-.I source.lsp ...
+.I file.lsp ...
+.br
+.B alv
+.RI [ options ]
+.I project
 .SH DESCRIPTION
-Read files in argument order and check reader syntax and selected form shapes.
-The default dialect is strict and the default encoding is UTF-8.
-Unix diagnostics go to standard error in file, line, column and rule order.
-Identical findings appear once. UTF-8 errors include a zero-based byte offset.
-Use \-\-help to print usage.
-The calls-preview profile also checks direct calls to fixed-arity DEFUN
-definitions and selected strict dialect builtins. ALV-CALL-002 identifies
-a wrong argument count. The checker follows calls from top-level forms in file order.
-It checks possible IF and COND branches and retains a fixed arity
-after a branch when all paths agree.
-WHILE, REPEAT and FOREACH checks include calls in tests, counts, sequences
-and possible loop bodies. FOREACH temporarily binds its iteration variable. Dynamic shadowing can hide a global signature.
-.PP
-Calls with distinct arguments can reach a recursive base case. Repeated
-contexts conservatively invalidate possible writes through the call chain.
-Unknown callees discard the remaining value assumptions.
-.PP
-Place one &REST name after required parameters and before slash locals.
-Extra arguments form a list, empty for an exact call. Strict mode rejects
-the extension and AutoCAD profiles issue a portability warning.
-.PP
-Strict, clautolisp, lax and AutoCAD 2026 profiles check core signatures,
-including optional argument ranges. Native AutoCAD 2026 and BricsCAD V26
-TERPRI accept zero arguments. The local extension accepts one file handle.
-Unverified combinations receive no builtin arity verdict.
-.PP
-Use --global NAME repeatedly to declare global variables. Select
---require-declarations to warn about unsupplied reads (ALV-BIND-001)
-and undeclared namespace writes (ALV-BIND-002). Dynamic caller
-bindings take precedence. Declarations do not supply a concrete value.
-.PP
-UTF-8 and UTF-16 byte order marks select the decoder. An explicit conflicting
-encoding triggers ALV-READ-101. CP1252 is supported. Byte ranges use a
-zero-based start and exclusive end including the original BOM and CRLF.
-The reader distinguishes unclosed lists, missing quote operands, malformed
-applications, declarations, assignments and COND clauses.
-.PP
-Use --config FILE with a UTF-8 policy. For example,
-(alv-policy :schema 1 :profiles ("calls-preview") :targets ("strict")
- :globals ("settings") :require-declarations t
- :rules (("ALV-CALL-002" :level :warning))).
-Levels are :off, :info, :warning and :error. Explicit command line profile
-and dialect options override policy defaults. Each run selects one profile
-and one target. Unknown keys, duplicates and unavailable rule IDs fail with exit 2.
-.PP
-Choose --format unix|json|sexp|junit. Unix diagnostics go to stderr and structured reports to stdout. Use --output FILE to replace a report after writing a temporary sibling. Add --junit FILE to a non-JUnit run for CI. Keep reports separate from sources and configuration. JSON and S-expression schema 1 include ordered sources, target, profile, registry revision, exit status and sorted findings. JUnit groups findings by rule within the ordered input unit.
-.PP
-The default correctness run covers the phase 1 subset for ordered loose files. It selects 24 rules plus two optional declaration checks before policy exclusions. The larger registry describes candidate checks for future phases. Exit 0 means no active error in the selected scope, 1 means a source error and 2 means operational failure or missing required coverage. Unresolved calls, approximated recursive effects and definitions without invocation contexts can prevent completion. Source errors that block call analysis still fail with 1. Suppressing all such errors yields 2. JSON and S-expression reports list selected rules and coverage gaps. JUnit records mandatory gaps as errors.
-.PP
-Pass one PRJ, PRV or ALPM v1 file as the sole input. Resolution stays under its directory. ALPM systems in the descriptor and file dependencies use stable dependency order. Explicit encoding overrides descriptor defaults. The analysis-project property list retains graph edges, descriptors, exports and external assumptions. Opaque providers and separate namespaces cause incomplete coverage. No project code runs.
-.PP
-The PRJ reader follows the ordered path and name conventions of outils-autolisp/autolisp-test/vlisp-project.lsp. It preserves original name spelling and descriptor fields. Unknown keys retain their source location and flag uncertainty. Paths must stay inside the project directory.
-.PP
-Use analysis-flow for per-body control nodes, incoming definitions and live names. Static branches include both alternatives and loops include a back edge. Calls and captures retain invocation resolutions. Function reads and designators are possible escapes. Name sets are intraprocedural and conservative across unresolved calls.
-.PP
-For strict and clautolisp inputs the analyzer interprets known EVAL operands, list callables and DEFUN-Q definitions abstractly in the current dynamic context. LIST, CONS, APPEND, CAR and CDR preserve known structure. Unknown code or replacement bodies produce coverage warnings ALV-CALL-007 or ALV-CALL-107. Use analysis-code-origins for generated spans. Construction stops at depth 48 or 2048 elements. No host eval is used.
-.PP
-The analysis-summaries table maps each definition to its arity, observed argument and result classes, free reads, possible writes and unresolved targets. The solver propagates effects to a fixed point in each strongly connected component. Signatures come from the selected dialect and source definitions. Unobserved returns remain unknown.
-.PP
-Use --format sarif for SARIF 2.1.0. Project analysis checks cycles, missing sources, descriptor errors and missing exports. A policy may specify :extends "parent.sexp". Child keys override inherited keys and rules merge by ID. Copy exact JSON fingerprint strings into :baseline ("...") to mark unchanged findings, or :waivers (("ID" "fingerprint" "reason")) for explicit acceptance of eligible diagnostics. Fingerprints include target, revision, path, position and diagnostic text. Baselines never silence findings.
-.PP
-Repeat --exceptions FILE for schema 1 alv-exceptions data. Use a project-relative file plus function, fingerprint or one-based line and column. Expiration uses inclusive UTC dates. Inline grants require :inline-rules ("ALV-CALL-002") or another explicitly eligible ID in the policy. Only arity, optional declaration and dialect warnings are eligible. Use alv-disable-next, alv-disable-line or nested alv-push, alv-exception and alv-pop with a double hyphen and reason on each grant. JSON audit entries count matches including zero. Invalid scopes and unauthorized directives fail the run.
-.PP
-The regression suite compares eight BricsCAD V26 batch observations with abstract outcomes and checks FOREACH against archived AutoCAD 2022 and BricsCAD results. BricsCAD V26 selects measured list operations and reports ALV-CALL-003 for a known NIL local masking a source function. Other target contracts remain conservative. See tests/vendor-probe.lsp and documentation/alv-vendor-evidence.org for replay instructions.
-.PP
-Use --advanced with correctness for bounded path analysis. It checks numeric and string operands, definite NIL and zero divisors, OPEN and CLOSE, temporary CMDECHO changes, literal COMMAND-S LINE termination, default *error* and directly registered command reactor callbacks. It assumes unmodified builtins. Other commands, indirect effects and unresolved paths can require additional coverage. Resource and restoration checks are advisory.
-.PP
-With --advanced, JSON and S-expression reports include function metrics. Policy limits :max-forms, :max-cyclomatic, :max-depth and :max-traversals default to 60 calls or special forms, 10 paths, 4 levels and 1 nested FOREACH level. Complexity starts at one and counts IF, non-default COND tests and loops. Exact body clones require :min-clone-forms (10 by default). Use :forbidden-edges (("ui.lsp" "db.lsp")) to restrict direct file dependencies by basename. Add --infer-dependencies to list resolved cross-file calls for ALPM review. No descriptors are changed.
-.PP
-Pass --advanced and a schema 1 policy with :checks (("PROJECT-CAR" :warning (:all (:call "car") (:resolved)) "Review CAR")). Combine :all, :any and :not with :call, :caller, :file (basename) or :resolved. Only visited calls match. Limit checks to 128 and expression depth to 12. Positive :max-visits, :max-effect-steps and :max-check-steps default to 100000, 10000 per body and 100000. Exhaustion prevents success. Lisp clients can pass a shared :cache from make-parse-cache to analyze-files or analyze-string. It reuses unchanged reader results by source path, dialect and decoded content within one process. Analysis and policy run afresh.
-.PP
-Run make benchmark ALV_IMPLsbcl or ALV_IMPLccl. The harness compares rule, project, file and line against reviewed expectations for two multi-file ALPM projects. Additional descriptors passed to scripts/benchmark.py after the binary are timed without guessing labels. See documentation/alv-benchmarks.org. File-level ALPM pathname now names an explicit source under the system root.
-.PP
-Use alv --version to identify the installed program. The program stage includes Bash completion, the Emacs command M-x alv-compile and the manual page. Load alv-compile.el from share/emacs/site-lisp and use next-error to visit findings. The documentation stage renders PDF and Info with Emacs and XeLaTeX. Run make ci-sbcl or make ci-ccl in autolisp-validation for the common validation lanes.
-.SH ENVIRONMENT
-The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
-then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.
+Read sources in argument order, or expand a single PRJ, PRV or ALPM v1
+descriptor under its directory. Unknown providers and uncalled functions
+can leave coverage incomplete. The default dialect is strict.
+.SH ANALYSIS
+.TP
+.BI "\-\-profile " NAME
+Use correctness (default), syntax-preview or calls-preview.
+The previews do not require complete call coverage.
+.TP
+.BI "\-\-dialect " NAME
+Select a reader dialect and its available call contracts.
+Examples include strict, clautolisp, autocad-2022 and bricscad-v26.
+.TP
+.BI "\-\-encoding " NAME
+Override source encoding. The default is UTF-8.
+Supported encodings include UTF-16LE, UTF-16BE and CP1252.
+A conflicting byte order mark produces ALV-READ-101.
+.TP
+.B \-\-advanced
+Enable bounded value and effect checks, metrics and configured project
+checks with correctness. Unknown effects may give exit status 2.
+.TP
+.B \-\-infer-dependencies
+Enable advanced analysis and list inferred cross-file calls in JSON
+and S-expression reports. Descriptors remain unchanged.
+.TP
+.BI "\-\-global " NAME
+Declare a global supplier. Repeat for additional names.
+.TP
+.B \-\-require-declarations
+Warn on undeclared reads and writes.
+.TP
+.BI "\-\-config " FILE
+Read one UTF-8 schema 1 alv-policy. Command-line dialect and profile
+override policy defaults. Project checks require advanced analysis.
+.TP
+.BI "\-\-exceptions " FILE
+Read a schema 1 alv-exceptions file. Repeat to combine files.
+Inline approvals require an explicit policy allowlist.
+.SH REPORTING
+.TP
+.BI "\-\-format " NAME
+Choose unix (default), json, sexp, junit or sarif.
+Unix diagnostics go to standard error. Structured reports go to
+standard output. Coverage notices remain on standard error.
+.TP
+.BI "\-\-output " FILE
+Write the primary report to a file.
+.TP
+.BI "\-\-junit " FILE
+Write additional JUnit XML unless the primary format is already junit.
+Use distinct paths for inputs, policies and reports.
+.TP
+.BR \-h ", " \-\-help
+Display usage.
+.TP
+.B \-\-version
+Print the executable version.
+.SH EXAMPLES
+.nf
+alv --profile syntax-preview first.lsp second.lsp
+alv --advanced --junit tests.xml app.prv
+alv --infer-dependencies --format json job.alpm
+.fi
 .SH EXIT STATUS
-With \-\-profile syntax-preview or calls-preview, 0 indicates completion without detected errors,
-1 indicates syntax or arity errors and 2 indicates an operational or input failure.
-The default phase 1 correctness profile also returns 2 for incomplete required coverage.
-.SH REPORTING (PROPOSED)
-Default Unix compiler-style diagnostics on stderr:
-path:line:column: level: message [rule-id].
 .TP
-.B --format unix|junit|json|sexp|sarif
-Select primary report format.
+.B 0
+No active error and required coverage met.
 .TP
-.B --output FILE
-Write selected report to FILE.
+.B 1
+Source error or failing policy check.
 .TP
-.B --junit FILE
-Emit an additional JUnit XML report for CI.
-The proposed exit codes are 0 completed with no failing findings and
-required coverage met, 1 completed with failing findings, and 2
-operational failure or incomplete required analysis.
-.SH EXCEPTIONS (PROPOSED)
-Separate exception files and inline line-comment annotations are planned.
-Proposed directives: alv-disable-next, alv-disable-line, alv-push,
-alv-exception, alv-push/exception, and alv-pop.
-Proposed options: --exceptions FILE, --ignore-exceptions,
---list-exceptions, and --show-waived. These are not available yet.
+.B 2
+Operational failure, invalid configuration or incomplete required analysis.
+.SH ENVIRONMENT
+The installed launcher uses ALV_LISP, then CLAUTOLISP_LISP.
+Without a selection it prefers SBCL, then CCL.
 .SH SEE ALSO
-read-autolisp(1), clautolisp(1), alfe(1)
+The alv-user-manual Info file documents the policy grammar and limitations.

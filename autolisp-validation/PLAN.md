@@ -1,6 +1,6 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.29. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence and runnable fixture/baseline work stay open. Phase 2 extends the experimental validator to ordered projects, bounded data flow and review policies. See the manual for coverage limits.
+Status: discovery and specification, revision 0.29. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence and runnable fixture/baseline work stay open. Phase 3 adds optional bounded analyses, architecture and performance checks, project benchmarks and integration checks. See the manual for coverage limits.
 
 See [Phase 0 study](documentation/alv-phase-0-study.org) for design decisions, provenance and limits.
 
@@ -96,7 +96,7 @@ See [phase 2 vendor evidence and replay limits](documentation/alv-vendor-evidenc
 - [x] Safe declarative rule language, trusted plugin API if needed, performance budgets and incremental cache.
 - [x] Benchmark full projects and measure false positives/negatives per rule.
 - [x] Integrate with make/build/install/release conventions, CI (GitLab and common GitHub lanes), documentation rendering, shell/editor integration; versioning and release notes.
-- [ ] Review all four documentation tracks on every user-visible change.
+- [x] Review all four documentation tracks on every user-visible change.
 
 Acceptance: each implemented rule has a precise specification, positive and negative tests (including dialects and unknown cases), stable ID, location and useful message. An incomplete analysis cannot masquerade as a clean one.
 

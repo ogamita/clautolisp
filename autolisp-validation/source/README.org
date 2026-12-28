@@ -1,6 +1,13 @@
 #+title: ALV analysis library
 
-Reserved for the portable Common Lisp library. No implementation yet.
-Proposed components: input adapters, semantic AST, index, bindings and
-scope, CFG and data flow, call graph, effects, rule registry, policy,
-diagnostics and reporting. See ../documentation/alv-specifications.org.
+Load the =autolisp-validation= ASDF system. The public interface in
+=package.lisp= includes =analyze-string=, =analyze-files= and
+=exit-status=. Each analysis owns its binding, control and review
+state. Use a caller-owned parse cache for repeated local analyses.
+
+=reader.lisp= and =project.lisp= acquire data. =index.lisp= records
+occurrences before =calls.lisp= follows invocations. =flow.lisp= and
+=summaries.lisp= build graphs and summaries. =abstract.lisp=,
+=metrics.lisp= and =checks.lisp= implement optional advanced checks.
+The CLI applies review policy and exceptions before emitting reports.
+See [[file:../documentation/alv-specifications.org][the specification]] for coverage limits.
