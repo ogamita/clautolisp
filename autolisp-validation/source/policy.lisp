@@ -127,6 +127,7 @@
   '((:current-layer "Layer1") (:current-scale "1:2") (:referenced-scales ("1:5"))
     (:line-entities ("edge"))
     (:arc-entities ("curve"))
+    (:distinct-polylines ("p" "q"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

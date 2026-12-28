@@ -409,6 +409,10 @@ ALV-CMD-050 tracks a named source across successful native OFFSET and subsequent
 
 ALV-CMD-051 checks native PEDIT commands with --advanced and :command-facts (:peditaccept 1 :line-entities ("edge") :arc-entities ("curve")). A redundant _Yes or _Y after the selected line or arc, or after a Multiple selection, is flagged at the answer token. See probes/sunset/probe-pedit-curves.lsp and probe-pedit-options.lsp.
 
+** Check CHAMFER picks on distinct polylines
+
+ALV-CMD-052 checks two named CHAMFER selections under --advanced on native CAD. Declare only mutually distinct polylines in :command-facts (:distinct-polylines ("p" "q")). Picking two segments of one polyline and the _Polyline option are separate supported cases. See probes/sunset/probe-edit-options-2.lsp.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
