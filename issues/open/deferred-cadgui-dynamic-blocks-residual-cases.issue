@@ -57,9 +57,17 @@ were deferred there and are gathered here so the parent could close.
   a-lookup-discrete-grip-drives-another-parameter-and-re-instantiates,
   clal-dynstate-rejects-an-unknown-value-and-a-continuous-parameter (cador), and
   cadgui-dynamic-discrete-grips-reports-a-selected-dynamic-references-flip-grip (cadgui).
-  So EVERY dynamic-block parameter kind now has a working grip. What is NOT done is the GUI
-  CHROME itself (drawing the handles/arrows/dropdowns on the canvas and routing clicks to
-  these commands) -- that is live-GUI work, tracked with the Qt6 shell, not here.
+  So EVERY dynamic-block parameter kind now has a working grip. The GUI CHROME's ACTION LAYER
+  is DONE too (clautolisp 2.7.26): the :dynamic-grip action routes an entsel+getpoint gesture
+  into CLAL-DYNGRIP and the :dynamic-state action routes a picked reference plus a
+  (parameter value) pair into CLAL-DYNSTATE (actions.lisp, +cadgui-dynamic-grip-command+ /
+  %cadgui-dynamic-state-command); both are bound under Modify in all four GUI maps (menu,
+  mdi-menu, ribbon, mdi-ribbon) and registered with sample args, so the driveability guard
+  drives them headlessly. Tests: cadgui-dynamic-grip-action-drags-a-parameter-grip-into-clal-
+  dyngrip and cadgui-dynamic-state-action-sets-a-discrete-state-through-clal-dynstate (cadgui
+  actions-tests). What remains is ONLY the Qt6 C++ canvas rendering -- actually painting the
+  handles/arrows/dropdowns at the positions the read sides report and turning a mouse gesture
+  into these action calls -- which lives in the (unbuilt-here) Qt6 shell, not in the CL layer.
 
 - *Persistence.* DONE for clautolisp's own round-trip (clautolisp 2.7.21): the
   descriptor is flushed into the block's BLOCK_RECORD extension dictionary as an

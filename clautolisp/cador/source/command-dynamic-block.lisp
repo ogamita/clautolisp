@@ -972,10 +972,12 @@ write side. NIL when ENTITY is not a dynamic-block reference."
                               (+ (second base) (second off))))))))
 
 (defun %coerce-discrete-value (parameter raw)
-  "RAW (a command token string) interpreted as a value of the discrete PARAMETER: a number
-for :flip, the string itself for :visibility / :lookup. NIL when PARAMETER is not discrete."
+  "RAW (a command token string) interpreted as a value of the discrete PARAMETER: an INTEGER
+for :flip (the flip states are integers 0/1 -- %command-token-number yields a double-float,
+so round it, else EQL against the integer choices would fail), the string itself for
+:visibility / :lookup. NIL when PARAMETER is not discrete or RAW is not a flip number."
   (case (getf parameter :type)
-    (:flip (let ((n (%command-token-number raw))) (and n (%num n))))
+    (:flip (let ((n (%command-token-number raw))) (and n (round n))))
     ((:visibility :lookup) raw)
     (t nil)))
 

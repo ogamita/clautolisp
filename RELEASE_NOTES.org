@@ -1856,6 +1856,15 @@ current value, choices, position) to draw a flip arrow or a state dropdown. With
 dynamic-block parameter kind now has a working grip. See the clautolisp user manual, /The
 CLAL- namespace/.
 
+*2.7.26*: *Dynamic-block grips -- GUI chrome (action layer).* The dynamic-block parameter
+grips are now reachable through the cadgui action layer and its menus/ribbons: the
+=:dynamic-grip= action routes an entsel + getpoint gesture into CLAL-DYNGRIP (drag a
+point/linear/rotation/polar grip), and the =:dynamic-state= action routes a picked reference
+plus a (parameter value) pair into CLAL-DYNSTATE (set a flip/visibility/lookup state). Both
+are bound under Modify in the menu and ribbon (SDI and MDI). The shell draws the handles,
+arrows and dropdowns from =cadgui-dynamic-grip-points= / =cadgui-dynamic-discrete-grips=.
+(The Qt6 canvas rendering of the handles is part of the GUI shell build.)
+
 *2.7.19*: *External references -- the "Orphaned" status.* =-XREF ?= now reports a
 nested reference whose parent reference is itself Not Found (or Orphaned) with the
 vendors' "Orphaned" status, instead of dropping it. A nested reference's parent is

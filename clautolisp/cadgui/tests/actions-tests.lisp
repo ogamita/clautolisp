@@ -1615,3 +1615,60 @@ order -- the ghost the shell would show before each pick."
     (is (= 1 (length captured)))
     (is (search "Unknown command" (first captured)))
     (is (search "QUIT" (first captured)))))
+
+(test cadgui-dynamic-grip-action-drags-a-parameter-grip-into-clal-dyngrip
+  ;; The :dynamic-grip action (GUI chrome of the dynamic-block parameter grips) routes an
+  ;; entsel + getpoint gesture into CLAL-DYNGRIP: pick the reference near a parameter grip,
+  ;; then a destination, and the parameter grip moves there, re-instantiating the reference.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((host (cadgui-session-host *cadgui-session*)))
+      (clautolisp.autolisp-host:host-command host '("_.-BEDIT" "DG"))
+      (clautolisp.autolisp-host:host-command host '("._line" "0,0" "1,0" ""))
+      (clautolisp.autolisp-host:host-command host '("_.BCLOSE" "_S"))
+      (clautolisp.cador::%define-dynamic-block
+       host "DG"
+       :parameters (list (list :name "P" :type :point :base '(0.0d0 0.0d0)
+                               :value '(2.0d0 0.0d0)))
+       :actions (list (list :type :move :parameter "P" :selection '(0))))
+      (clautolisp.autolisp-host:host-command
+       host (list "._clal-dyninsert" "DG" "((\"P\" 2.0 0.0))" "10" "10"))
+      ;; grip starts at (12,10); drive the action to drag it to (10,13)
+      (let* ((clicks (list (cadgui-point-line 12 10)     ; entsel: pick near the grip
+                           (cadgui-point-line 10 13)))   ; getpoint: destination
+             (*cadgui-input-hook* (lambda () (pop clicks))))
+        (cadgui-invoke-action :dynamic-grip))
+      ;; the grip is now at insert (10,10) + the new value (0,3) = (10,13)
+      (let ((grips (cadgui-dynamic-grip-points)))
+        (is (= 1 (length grips)))
+        (is (equal "P" (first (first grips))))
+        (is (< (abs (- (second (first grips)) 10d0)) 1d-6))
+        (is (< (abs (- (third (first grips)) 13d0)) 1d-6))))))
+
+(test cadgui-dynamic-state-action-sets-a-discrete-state-through-clal-dynstate
+  ;; The :dynamic-state action routes an entsel pick plus a (parameter value) pair into
+  ;; CLAL-DYNSTATE: pick the reference, then set the named discrete parameter to the value.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((host (cadgui-session-host *cadgui-session*)))
+      (clautolisp.autolisp-host:host-command host '("_.-BEDIT" "FG"))
+      (clautolisp.autolisp-host:host-command host '("._line" "0,0" "1,0" ""))
+      (clautolisp.autolisp-host:host-command host '("_.BCLOSE" "_S"))
+      (clautolisp.cador::%define-dynamic-block
+       host "FG"
+       :parameters (list (list :name "F" :type :flip :base 0 :value 0
+                               :axis-point '(0.0d0 0.0d0) :axis-direction '(0.0d0 1.0d0)))
+       :actions (list (list :type :flip :parameter "F" :selection '(0))))
+      (clautolisp.autolisp-host:host-command
+       host (list "._clal-dyninsert" "FG" "((\"F\" . 0))" "10" "10"))
+      ;; the flip starts at 0; drive the action to set it to 1 (entsel picks the reference)
+      (let* ((clicks (list (cadgui-point-line 10 10)))   ; entsel: pick the reference
+             (*cadgui-input-hook* (lambda () (pop clicks))))
+        (cadgui-invoke-action :dynamic-state "F" "1"))
+      ;; the discrete grip now reports the flip at 1
+      (let ((grips (cadgui-dynamic-discrete-grips)))
+        (is (= 1 (length grips)))
+        (destructuring-bind (name type current choices x y) (first grips)
+          (declare (ignore type choices x y))
+          (is (equal "F" name))
+          (is (eql 1 current)))))))

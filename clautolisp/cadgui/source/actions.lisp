@@ -506,6 +506,23 @@ that grip there -- an endpoint/vertex grip relocates the defining point, the
 midpoint/centre grip translates the entity, a circle/arc quadrant grip resets the
 radius. Reuses cador's %cmd-gripedit + entity-grip-points. The grip gesture needs
 no new canvas machinery: entsel and getpoint are ordinary picks.")
+(defparameter +cadgui-dynamic-grip-command+
+  "(command \"CLAL-DYNGRIP\" (entsel) (getpoint))"
+  "The :dynamic-grip action's AutoLISP: CLAL-DYNGRIP reads the picked dynamic-block
+reference and the parameter grip under the pick (entsel), then the destination (getpoint);
+it drags that grip there -- a point/linear/rotation/polar parameter grip sets its value and
+re-instantiates the reference. Reuses cador's %cmd-dyngrip + cador-dynamic-parameter-grips.
+Like :grip-stretch the gesture needs no new canvas machinery: entsel and getpoint are
+ordinary picks; the shell reads cadgui-dynamic-grip-points to draw the handles.")
+(defun %cadgui-dynamic-state-command (parameter value)
+  "The :dynamic-state action's AutoLISP for discrete PARAMETER set to VALUE: CLAL-DYNSTATE
+reads the picked dynamic-block reference (entsel), then sets PARAMETER (a flip, visibility or
+lookup parameter) to VALUE and re-instantiates. VALUE is passed as an AutoLISP string (a flip
+reads it back as 0/1, a visibility/lookup as the state/key). The shell reads
+cadgui-dynamic-discrete-grips to offer a flip arrow or a state dropdown, then feeds the chosen
+PARAMETER and VALUE here."
+  (format nil "(command \"CLAL-DYNSTATE\" (entsel) ~S ~S)"
+          (princ-to-string parameter) (princ-to-string value)))
 (defparameter +cadgui-draw-point-command+
   "(command \"POINT\" (getpoint))"
   "The :draw-point action's AutoLISP: POINT reading one location (getpoint) and placing
@@ -1128,6 +1145,24 @@ an unknown command is reported. Returns the new scene entity count."
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-grip-stretch-command+))
    :gui-command (lambda () +cadgui-grip-stretch-command+))
+  ;; dynamic-block grips (the GUI chrome of the dynamic-block parameter grips): the shell
+  ;; reads cadgui-dynamic-grip-points / cadgui-dynamic-discrete-grips to draw the handles,
+  ;; arrows and dropdowns, and routes a gesture through these actions into CLAL-DYNGRIP /
+  ;; CLAL-DYNSTATE.
+  (cadgui-register-action
+   :dynamic-grip :category :modify
+   :doc "Drag a dynamic-block parameter grip on the active drawing: pick a dynamic-block reference near one of its parameter grips (entsel), then a destination (getpoint). The parameter grip nearest the pick is dragged there -- a point/linear/rotation/polar parameter sets its value from the destination and the reference re-instantiates, so its geometry follows. Reuses cador's CLAL-DYNGRIP. A non-dynamic reference, or one with no draggable parameter grip, is a no-op."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-dynamic-grip-command+))
+   :gui-command (lambda () +cadgui-dynamic-grip-command+))
+  (cadgui-register-action
+   :dynamic-state :category :modify
+   :doc "Set a dynamic-block discrete-state parameter on the active drawing: pick a dynamic-block reference (entsel), then set PARAMETER (a flip, visibility or lookup parameter) to VALUE and re-instantiate. A flip VALUE is 0 or 1 (mirroring its members), a visibility VALUE is one of the parameter's states (showing/hiding members), a lookup VALUE is one of the table keys (which drives the other parameters). Reuses cador's CLAL-DYNSTATE. A value outside the parameter's choices, a non-discrete or unknown parameter, or a non-dynamic reference is a no-op."
+   :params '((parameter string "the discrete parameter's name")
+             (value string "the flip value (0/1), visibility state, or lookup key to set"))
+   :fn (lambda (parameter value)
+         (cadgui-eval-command (%cadgui-dynamic-state-command parameter value)))
+   :gui-command (lambda (parameter value) (%cadgui-dynamic-state-command parameter value)))
   (cadgui-register-action
    :move :category :modify
    :doc "Start the interactive MOVE command on the active drawing: select objects (click to pick, or drag a window/crossing box), then a base point and destination (getpoint) translate them by their displacement. Returns the new scene entity count."

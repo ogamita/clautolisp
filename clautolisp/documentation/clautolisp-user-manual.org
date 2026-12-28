@@ -5153,8 +5153,14 @@ value is one of the table's keys (which drives the other parameters from
 that row). A value outside the parameter's choices, a non-discrete or
 unknown parameter, or a non-dynamic reference is a no-op. The GUI reads a
 reference's discrete grips (each parameter's current value, its choices and
-the grip position) to draw a flip arrow or a state dropdown. The graphical
-authoring surface is not yet implemented.
+the grip position) to draw a flip arrow or a state dropdown.
+
+In the GUI these two gestures are the /Dynamic Grip/ and /Dynamic State/
+actions under the Modify menu and ribbon: Dynamic Grip picks a reference
+and a destination and drags the nearest parameter grip; Dynamic State picks
+a reference and sets a chosen discrete parameter to a chosen value. The
+graphical authoring surface -- defining parameters and actions on a block
+graphically -- is not yet implemented.
 
 The full normative entries for these functions live in
 ~autolisp-spec~ §16 *clautolisp Extensions*; this section is a
