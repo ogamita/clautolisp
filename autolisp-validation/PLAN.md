@@ -143,3 +143,4 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL and CCL before publication.
 
 - [x] ALV-CMD-004 Detect forbidden PAUSE tokens.
+- [x] ALV-CMD-005 Check LINE completion in COMMAND-S.

@@ -327,4 +327,17 @@
                       "(defun f (pause) (command-s \"_LINE\" pause \"\"))"))
       (assert (not (command-hit "ALV-CMD-004" source dialect)))))
   (assert (not (command-hit "ALV-CMD-004" "(command-s \"_LINE\" pause \"\")" "bricscad-v26")))
+  (let ((log (uiop:read-file-string
+              (asdf:system-relative-pathname
+               "autolisp-validation" "../probes/sunset/results/unknown-command-autocad-2022-accoreconsole.txt")
+              :external-format :utf-8)))
+    (assert (search (format nil "command-s _LINE~CVALUE nil~CCMDACTIVE 0" #\Tab #\Tab) log)))
+  (dolist (text '("(command-s \"_.LINE\") (command-s '(1 2) \"\")"
+                  "(command-s \"._line\" \"0,0\" '(1 2 3))"
+                  "(command-s \".LIGNE\" '(0 0))"))
+    (assert (command-hit "ALV-CMD-005" text)))
+  (dolist (text '("(command-s \"_LINE\" '(0 0) '(1 1) \"\")"
+                  "(command-s \"_LINE\" '(a b))" "(command-s \"_LINE\" p)"
+                  "(command \"_LINE\" '(0 0))" "(command-s \"__LINE\")"))
+    (assert (not (command-hit "ALV-CMD-005" text))))
   :done)

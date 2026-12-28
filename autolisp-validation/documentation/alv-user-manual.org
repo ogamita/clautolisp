@@ -294,6 +294,10 @@ ALV-CMD-003 follows native UNDEFINE and REDEFINE across ordered files and PROGN,
 
 ALV-CMD-004 flags a PAUSE value in COMMAND-S for AutoCAD 2022 and 2026 with --advanced. Capture input before calling COMMAND-S. A literal backslash has the same value as the predefined variable. Other hosts have no inferred prohibition.
 
+** Check LINE completion in COMMAND-S
+
+ALV-CMD-005 requires a terminating input after literal LINE points. The check accepts quoted numeric pairs and triples or decimal coordinate strings. It does not combine separate COMMAND-S calls or treat arbitrary quoted data as points.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

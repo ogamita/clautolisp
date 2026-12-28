@@ -728,14 +728,14 @@
     (:id "ALV-CMD-004-NEG" :kind :negative :status :scenario :fixture "all inputs preacquired; inert comment mentioning PAUSE has no effect" :expect :no-finding)
     (:id "ALV-CMD-004-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-005" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-005" :revision 2 :category :cmd :volume :cad
    :title "Driver call ends without reaching required terminal state"
    :class :c :scope :command-token :requires (:source-spans :ast :target :command-contracts :command-traces)
-   :applicability (:source-available :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Driver call ends without reaching required terminal state" :anchor "Offending token and related prompt state"
-   :references ("catalogue@c0be72cd:ALV-CMD-005")
+   :references ("catalogue@c0be72cd:ALV-CMD-005" "probes/sunset/probe-unknown-command.lsp" "probes/sunset/results/unknown-command-autocad-2022-accoreconsole.txt")
    :tests (
     (:id "ALV-CMD-005-POS" :kind :positive :status :scenario :fixture "split LINE token trace across calls under a contract requiring each call complete" :expect :finding)
     (:id "ALV-CMD-005-NEG" :kind :negative :status :scenario :fixture "known complete trace under same contract" :expect :no-finding)

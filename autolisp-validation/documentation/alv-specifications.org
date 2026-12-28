@@ -170,7 +170,7 @@ Both CI targets compare --help and --version with the executable source, specifi
 | ALV-CAD-001 | Last temporary CMDECHO write without a saved entry value restored |
 | ALV-CAD-003 | COMMAND in the default =*error*= body |
 | ALV-CAD-007 | COMMAND or GETPOINT, GETSTRING or GETINT in a literal VLR-COMMAND-REACTOR callback |
-| ALV-CMD-005 | COMMAND-S LINE ending with a quoted point or lacking operands |
+| ALV-CMD-005 | COMMAND-S LINE missing termination after zero or more verified literal points |
 | ALV-MET-001 | Function exceeds max-forms |
 | ALV-MET-002 | Function exceeds max-cyclomatic |
 | ALV-MET-003 | Function exceeds max-depth |
@@ -267,6 +267,10 @@ ALV-CMD-003 follows native UNDEFINE and REDEFINE across ordered files and PROGN,
 ** Detect forbidden PAUSE tokens
 
 ALV-CMD-004 flags a PAUSE value in COMMAND-S for AutoCAD 2022 and 2026 with --advanced. Capture input before calling COMMAND-S. A literal backslash has the same value as the predefined variable. Other hosts have no inferred prohibition.
+
+** Check LINE completion in COMMAND-S
+
+ALV-CMD-005 requires a terminating input after literal LINE points. The check accepts quoted numeric pairs and triples or decimal coordinate strings. It does not combine separate COMMAND-S calls or treat arbitrary quoted data as points.
 
 * Scope and terminology
 

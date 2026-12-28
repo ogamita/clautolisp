@@ -55,6 +55,16 @@
            (member name (analysis-globals analysis) :test #'equal)
            (and owner (find name (definition-bindings owner) :key #'binding-name :test #'equal)))))
 
+(defun protocol-command (analysis arg)
+  (let ((token (string-literal arg)))
+    (when token
+      (or (command-identity token (command-target analysis) "en_US")
+          (command-identity token (command-target analysis) "fr_FR")))))
+
+(defun protocol-point-p (arg)
+  (let ((token (option-argument arg nil)))
+    (or (eq token :point) (and (stringp token) (coordinate-text-p token)))))
+
 (defun inspect-body (analysis body owner callbacks)
   ;; Persistent alists allow forked states to share their unchanged tails.
   (let ((remaining (advanced-option analysis :max-effect-steps 10000)) (reported (make-hash-table)))
@@ -155,10 +165,13 @@
                                   do (issue "ALV-CMD-004" arg
                                             "AutoCAD COMMAND-S forbids PAUSE. Acquire input first"
                                             :warning)))
-                        (cond ((and key (equal "LINE" (string-left-trim "_." key)))
-                               (when (or (null (rest args))
-                                         (typep (car (last args)) 'clautolisp.autolisp-reader:quote-object))
-                                 (issue "ALV-CMD-005" x "COMMAND-S LINE lacks terminating input")))
+                        (cond ((equal "LINE" (protocol-command analysis (first args)))
+                               (let ((tail (member-if-not #'protocol-point-p (rest args))))
+                                 (cond ((null tail)
+                                        (issue "ALV-CMD-005" x
+                                               "COMMAND-S LINE lacks terminating input" :warning))
+                                       ((not (equal "" (string-literal (first tail))))
+                                        (gap "Unknown LINE prompt input")))))
                               (t (gap "Unknown command prompt contract")))
                         :unknown)
                        ((and (equal op "COMMAND") owner (equal "*ERROR*" (definition-name owner)))
