@@ -49,8 +49,9 @@
       "(0 \"3DSOLID 854.44 0,0,0 20,10,5\")")
      ("(progn (hole) (do (list \"_.FILLET\" '(12.0 5.0 5.0) 1.0 \"\")))"
       "(0 \"3DSOLID 934.17 0,0,0 20,10,5\")")
+     ;; it goes on smoothly into the round one: the tool goes straight on and meets it in a curve
      ("(progn (box) (command \"_.FILLET\" '(20.0 0.0 2.5) 2.0 \"\") (do (list \"_.FILLET\" '(10.0 0.0 5.0) 1.0 \"\")))"
-      "(0 \"3DSOLID 995.71 0,0,0 20,10,5\")")
+      "(0 \"3DSOLID 991.67 0,0,0 20,10,5\")")
      ("(progn (box) (command \"_.BOX\" '(0.0 0.0 5.0) '(10.0 10.0 9.0)) (command \"_.UNION\" \"_ALL\" \"\") (do (list \"_.FILLET\" '(10.0 5.0 5.0) 1.0 \"\")))"
       "(0 \"3DSOLID 1402.15 0,0,0 20,10,9\")")
      ("(progn (new) (command \"_.CYLINDER\" '(0.0 0.0 0.0) 5.0 8.0) (do (list \"_.FILLET\" '(5.0 0.0 8.0) 1.0 \"\")))"

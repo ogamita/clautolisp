@@ -326,3 +326,20 @@ it is so, or cannot be made so."
                        (when (and (< (%vlen (%v- p (%redge-at edge t1))) +region-gap+) (notany (lambda (end) (< (%vlen (%v- end p)) (* 1d-2 *solid-size*))) ends))
                          (push p points)))))))
       (append ends points))))
+
+(defun %where-crossed (edge others)
+  "The points where EDGE meets OTHERS. A curve that only touches another edge says little about where: when both are crossed at a clear
+angle close by, that is the place, the same one for all that go through it."
+  (flet ((touching-p (other point)
+           (let ((a (%vunit (%redge-way edge (%nearest-part edge point)))) (b (%vunit (%redge-way other (%nearest-part other point)))))
+             (< (%vlen (%cross-product a b)) 1d-2))))
+    (if (and (null (redge-curve edge)) (notany #'redge-curve others))
+        (loop for other in others append (%redges-cross edge other))
+        (let ((clear '()) (vague '()))
+          (dolist (other others)
+            (dolist (point (%redges-cross edge other))
+              (if (and (or (redge-curve edge) (redge-curve other)) (touching-p other point)) (push (cons point other) vague) (push point clear))))
+          (append (loop for (point . other) in vague
+                        unless (some (lambda (known) (and (< 0 (%vlen (%v- known point)) (* 1d-3 *solid-size*)) (%place-on-redge other known))) clear)
+                          collect point)
+                  clear)))))

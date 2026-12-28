@@ -475,7 +475,7 @@ closed ones the mean of 20 at equal distances, both ends too; the centre of a ci
   (if (and faces (every (lambda (face)
                           (and (eq :plane (sface-kind face))
                                (< (%vlen (%v- (sface-axis face) (sface-axis (first faces)))) 1d-9))) faces))
-      (loop for face in faces
+      (loop for face in (%merged-sheet faces)
             append (%extruded-faces (make-region-face :normal (sface-axis face) :loops (sface-loops face))
                                     (%v* by (sface-axis face))))
       (multiple-value-bind (edges way capped) (and faces (%standing-shell faces))
@@ -501,7 +501,7 @@ closed ones the mean of 20 at equal distances, both ends too; the centre of a ci
               (setf (getf choices :thickness) by (cador-rectangle-choices host) choices)
               (unless (zerop by)
                 (dolist (surface surfaces)
-                  (let ((faces (%thickened (%solid-faces (entity-handle-data surface)) by)))
+                  (let* ((sheet (%solid-faces (entity-handle-data surface))) (faces (or (%thickened sheet by) (%sheet-made-thick sheet by))))
                     (if faces
                         (%put-converted host surface (%solid-data host faces))
                         (%command-notice host "THICKEN: clautolisp cannot do it with this surface and this thickness")))))))))))

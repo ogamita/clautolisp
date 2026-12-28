@@ -625,7 +625,7 @@ nothing is left, NIL when it cannot be told."
       (let* ((*corners* (when (some #'redge-curve curves) (%corners-of curves)))
              (pieces (%distinct-pieces
                      (loop for curve in curves
-                           append (%redge-pieces curve (loop for other in curves unless (eq curve other) append (%redges-cross curve other)))))))
+                           append (%redge-pieces curve (funcall '%where-crossed curve (remove curve curves :test #'eq)))))))
         (loop for (surface . faces) in surfaces
               do (let* ((here (remove-if-not (lambda (piece) (loop for part in '(0.0d0 0.29d0 0.5d0 0.83d0) always (< (abs (%surface-distance surface (%redge-at piece part))) 1d-6)))
                                              pieces))
