@@ -541,6 +541,8 @@ ALV-CMD-211 checks BricsCAD V25 SMPARAMETRIZE under --advanced. Pair :solid-feat
 ALV-CMD-212 checks BricsCAD V25 SMREPAIR under --advanced. Provide :repair-effects (("body" ("bend" "junction") ("bend"))) listing affected and authorized feature IDs by solid. Compare the sets for Global repairing. Local repairing and scanning for details are outside this check.
 .PP
 ALV-CMD-213 checks BricsCAD V25 SMREPLACE under --advanced. Provide :form-parameters (("form" ("width") ())) with names of required nondefault parameters and those verified restored after replacement. Check the last explicit parameter choice. Inherit and subsequent Edit parameters leave no confirmed default override.
+.PP
+ALV-CMD-214 checks BricsCAD V25 SMROTATE under --advanced. Record :flange-angles (("plate" 75 30)) as the displayed angle to the base flange and the corresponding absolute rotation in whole degrees. Set :angle-field "relative" or "absolute" and :angle-use "absolute" or "relative". Compare a known input in degrees with the two values modulo 360.
 .SH EXIT STATUS
 .TP
 .B 0

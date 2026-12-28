@@ -8347,14 +8347,14 @@
     (:id "ALV-CMD-213-NEG" :kind :negative :status :scenario :fixture "Use verified Inherit branch or restore validated required parameters" :expect :no-finding)
     (:id "ALV-CMD-213-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-214" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-214" :revision 2 :category :cmd :volume :cad
    :title "Relative flange angle interpreted as absolute rotation"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :command-traces)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Relative flange angle interpreted as absolute rotation" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMROTATE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMROTATE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-214-POS" :kind :positive :status :scenario :fixture "Verified displayed relative angle between selected and base flange used as absolute rotation" :expect :finding)
     (:id "ALV-CMD-214-NEG" :kind :negative :status :scenario :fixture "Switch to verified absolute-angle field or transform angle appropriately" :expect :no-finding)

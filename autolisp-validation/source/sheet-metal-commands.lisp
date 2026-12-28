@@ -249,5 +249,17 @@
                         (format nil "Component Defaults does not retain ~A. Inherit the prior parameters or restore and verify them"
                                 (first lost))
                         :warning)))))))
+    ((and (equal name "SMROTATE") (equal "relative" (getf facts :angle-field))
+          (equal "absolute" (getf facts :angle-use)) (edge-input-p (second args))
+          (name-of (second args)))
+     (let ((angles (assoc (name-of (second args)) (getf facts :flange-angles) :test #'string-equal))
+           (input (if (equal "" (string-literal (third args))) 3 2)))
+       (let ((value (nth input values)))
+         (when (and angles (consp value) (eq :range (first value)) (= (second value) (third value))
+                    (zerop (mod (- (second value) (second angles)) 360))
+                    (not (zerop (mod (- (second value) (third angles)) 360))))
+           (funcall issue "ALV-CMD-214" (nth input args)
+                    "SMROTATE displays the angle to the base flange. Switch to absolute rotation with TAB or convert the angle"
+                    :warning)))))
     ;; End of sheet metal checks.
     ))
