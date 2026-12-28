@@ -1094,6 +1094,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/solid-meetings-tests")
    (:file "autolisp-builtins-core/tests/sheet-boolean-tests")
    (:file "autolisp-builtins-core/tests/surface-modelling-tests")
+   (:file "autolisp-builtins-core/tests/region-splines-tests")
    (:file "autolisp-builtins-core/tests/solid-path-tests")
    (:file "autolisp-builtins-core/tests/syntax-error-tests")
    (:file "autolisp-builtins-core/tests/common-lisp-of-bricscad-tests")

@@ -31,8 +31,8 @@
                                                 (%moved-groups host (copy-tree (entity-handle-data part)) down))
                        when (%flat-in-plan-p flat) collect flat))))
 
-(defun %redges-of-area-loop (host loop)
-  "The edges of LOOP, or NIL when it has a part of a spline."
+(defun %redges-of-area-loop (host loop &key splines)
+  "The edges of LOOP, or NIL when it has a part of a spline and SPLINES is not true."
   (let ((edges (area-loop-edges loop)))
     (if (and (= 2 (length edges)) (every #'area-edge-whole edges) (%area-loop-polyline-p loop))
         ;; the two halves of a circle
@@ -43,11 +43,18 @@
               append (cond ((null smooth)
                             (%redges-of-spans (list (cons (%3d (area-edge-from edge)) (area-edge-bulge edge)) (cons (%3d (area-edge-to edge)) 0.0d0))
                                               nil (%plane-axes *z-axis*) *z-axis*))
-                           ((not (eq :ellipse (entity-handle-kind smooth))) (return nil))
+                           ((not (eq :ellipse (entity-handle-kind smooth)))
+                            (let* ((form (and splines (%spline-form smooth))) (start (area-edge-start edge)) (end (and start (+ start (area-edge-sweep edge))))
+                                   (curves (and form (%scurves-of-form (%form-part form (min start end) (max start end)))))
+                                   (redges (mapcar #'%curve-redge curves)))
+                              (unless redges (return nil))
+                              (if (< end start) (%reversed-loop redges) redges)))
                            (t (let* ((whole (first (%redges-of-curve host smooth))) (sweep (area-edge-sweep edge)) (start (area-edge-start edge))
                                      (part (%conic-redge (redge-centre whole) (redge-major whole) (redge-ratio whole) (redge-axis whole)
                                                          (if (minusp sweep) (+ start sweep) start) (abs sweep))))
                                 (list (if (minusp sweep) (%reversed-redge part) part)))))))))
+
+(defun %region-face-of-loop (loop) (make-region-face :normal *z-axis* :loops (list loop)))
 
 (defun %behind-a-solid-p (host point place)
   "Whether a solid has a side at POINT, or one that the view shows before PLACE, the point of the plane."

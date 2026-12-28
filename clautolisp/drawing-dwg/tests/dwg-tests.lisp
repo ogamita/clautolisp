@@ -1023,3 +1023,20 @@ extruded is no type of LibreDWG: it is a body with the same faces."
                (is (equal '("PSA") (mapcar #'first setups)) "~A: ~S" version setups)
                (is (eql 1712 (cdr (assoc 70 (rest (first setups))))) "~A: ~S" version setups)))
         (ignore-errors (delete-file out))))))
+
+(test a-dwg-name-gives-a-dwg-file
+  "A drawing that was written as DXF before went on in that form under every name, .dwg among them."
+  (let* ((host (clautolisp.cador:make-cador)) (drawing (clautolisp.cador::cador-active-drawing host))
+         (base (format nil "~Aclal-dwg-name-~36R" (namestring (uiop:temporary-directory)) (random (expt 36 8) (make-random-state t))))
+         (dxf (concatenate 'string base ".dxf")) (dwg (concatenate 'string base ".dwg")))
+    (flet ((first-bytes (path)
+             (with-open-file (in path :element-type '(unsigned-byte 8)) (map 'string #'code-char (loop repeat 4 collect (read-byte in))))))
+      (unwind-protect
+           (progn
+             (clautolisp.cador::cador-save-drawing host drawing dxf :format :dxf-ascii)
+             (clautolisp.cador::cador-save-drawing host drawing dwg)
+             (is (equal "AC10" (first-bytes dwg)) "~S" (first-bytes dwg))
+             ;; what is asked for goes before the name
+             (clautolisp.cador::cador-save-drawing host drawing dwg :format :dxf-ascii)
+             (is (not (equal "AC10" (first-bytes dwg))) "~S" (first-bytes dwg)))
+        (ignore-errors (delete-file dxf)) (ignore-errors (delete-file dwg))))))

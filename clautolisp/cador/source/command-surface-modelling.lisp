@@ -326,7 +326,7 @@ patch are not supported."
                   ((%command-option-p (first rest) "g" "guides") (%command-notice host "SURFPATCH: the option Guides is not supported") (return-from %cmd-surfpatch (rest rest)))
                   (t (return))))
           (when (equal "" (first rest)) (pop rest))
-          (let ((found (%regions-of-curves host entities)))
+          (let ((found (%regions-of-curves host entities :splines t)))
             (if (and found (null (rest found)) (= (length entities) (length (rest (first found)))))
                 (%draw-sheet host "SURFACE" (%faces-of-region (first (first found))))
                 (%command-notice host "SURFPATCH: clautolisp makes flat patches only, of lines, arcs and ellipses that close"))))

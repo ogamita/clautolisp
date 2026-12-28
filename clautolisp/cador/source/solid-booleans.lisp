@@ -91,15 +91,20 @@ only near the surface."
           (flet ((part (i) (cond ((<= i 0) 0.0d0) ((<= count i) 1.0d0) (curve (/ (svref (scurve-places curve) i) (%scurve-total curve))) (t (/ i count)))))
             (loop for i from 1 to count for distance = (if (and curve (< i (length (scurve-points curve)))) (%vlen (seen (%v- (svref (scurve-points curve) i) point))) (far (part i)))
                   when (< distance least) do (setf least distance best i))
-            (let ((low (float (part (1- best)) 1.0d0)) (high (float (part (1+ best)) 1.0d0)))
-              ;; the way is square to the line to POINT where it is nearest
-              (flet ((slope (part) (%dot-product (%redge-way edge part) (seen (%v- (%redge-at edge part) point)))))
-                (cond ((plusp (slope low)) (setf high low))
-                      ((minusp (slope high)) (setf low high))
-                      (t (loop repeat 60 for middle = (/ (+ low high) 2)
-                               while (< 1d-16 (- high low))
-                               do (if (plusp (slope middle)) (setf high middle) (setf low middle))))))
-              (let ((part (/ (+ low high) 2))) (if (< (far part) least) (values part (far part)) (values (part best) least)))))))))
+            (flet ((refined (best least &aux (low (float (part (1- best)) 1.0d0)) (high (float (part (1+ best)) 1.0d0)))
+                     ;; the way is square to the line to POINT where it is nearest
+                     (flet ((slope (part) (%dot-product (%redge-way edge part) (seen (%v- (%redge-at edge part) point)))))
+                       (cond ((plusp (slope low)) (setf high low))
+                             ((minusp (slope high)) (setf low high))
+                             (t (loop repeat 60 for middle = (/ (+ low high) 2)
+                                      while (< 1d-16 (- high low))
+                                      do (if (plusp (slope middle)) (setf high middle) (setf low middle))))))
+                     (let ((part (/ (+ low high) 2))) (if (< (far part) least) (values part (far part)) (values (part best) least)))))
+              (multiple-value-bind (part distance) (refined best least)
+                ;; a closed one goes on before its start
+                (if (and (zerop best) (%whole-redge-p edge))
+                    (multiple-value-bind (last near) (refined count least) (if (< near distance) (values last near) (values part distance)))
+                    (values part distance)))))))))
 
 (defun %turned-by (from to normal)
   "The angle from FROM to TO around NORMAL, from 0 to a whole turn."

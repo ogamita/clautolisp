@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.266 / alfe 2.6.266 /
-read-autolisp 2.6.266). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.267 / alfe 2.6.267 /
+read-autolisp 2.6.267). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1979,6 +1979,14 @@ too when another UCS is current.
 between them; SURFTRIM removes from surfaces and regions the picked areas that curves, surfaces and regions bound; SURFSCULPT makes
 a solid of the volume that surfaces and solids enclose together; SURFPATCH makes a surface of a flat closed outline. After AREA of a
 surface PERIMETER is the length of its edges; it was 0.
+
+*2.6.267*: *Regions with splines as edges.* REGION, AddRegion and -BOUNDARY make regions of closed splines, also with weights, and
+of splines together with lines, arcs and other splines; before, these were left with a message. Such regions can be joined, cut and
+intersected with others, moved, turned and scaled, measured with AREA and MASSPROP, made to surfaces with CONVTOSURFACE, PLANESURF
+and SURFPATCH, and written to DXF and DWG files; EXPLODE gives the splines back with the control points and knots they had. A spline
+that crosses itself or does not lie in a plane makes no region. The numbers are those of AutoCAD 2022 and, but for the approximate
+ones of mass, of BricsCAD V25. *A name in .dwg gives a DWG file*: after a drawing was written as DXF, by SaveAs or DXFOUT, SaveAs,
+SAVEAS and WBLOCK went on writing DXF text into files named .dwg, even when a DWG type was asked for.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

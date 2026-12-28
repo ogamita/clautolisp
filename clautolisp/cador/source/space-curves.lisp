@@ -8,8 +8,23 @@
 (defstruct (space-curve (:conc-name scurve-))
   "POINTS, WAYS and PLACES are vectors: a point, the derivative there, and the parameter, which begins with 0. CARRIER is the
 same for all parts of one curve. LENGTH is kept once it is known. CONIC: it is a part of a parabola or hyperbola, which a file has
-as a spline of degree 2."
-  points ways places closed (carrier (list :curve)) length conic)
+as a spline of degree 2. FORM: the spline, a SPLINE-FORM whose parameter begins with 0 too, that it is exactly, when it comes from one.
+SEAM: which end of a part, :START or :END, is where the closed spline that it was cut from begins; the parts stay two there."
+  points ways places closed (carrier (list :curve)) length conic form seam)
+
+(defun %form-moved (form from &key point (sign 1))
+  "FORM with its knots less FROM, against its way when SIGN is -1, and its controls after the function POINT."
+  (let ((knots (map 'vector (lambda (knot) (* sign (- knot from))) (sf-knots form)))
+        (controls (if point
+                      (map 'vector (lambda (control) (let ((w (fourth control))) (append (%v* w (funcall point (%v* (/ w) (subseq control 0 3)))) (list w)))) (sf-controls form))
+                      (sf-controls form))))
+    (make-spline-form :degree (sf-degree form) :knots (if (minusp sign) (reverse knots) knots) :controls (if (minusp sign) (reverse controls) controls)
+                      :rational (sf-rational form))))
+
+(defun %form-part (form from to)
+  "The part of FORM between two parameters, which begins with 0."
+  (multiple-value-bind (knots controls) (%spline-piece form from to)
+    (%form-moved (make-spline-form :degree (sf-degree form) :knots (coerce knots 'vector) :controls (coerce controls 'vector) :rational (sf-rational form)) from)))
 
 (defun %scurve-count (curve) "How many pieces CURVE has." (1- (length (scurve-places curve))))
 
@@ -38,6 +53,9 @@ as a spline of degree 2."
   (loop for place across (scurve-places curve) for point across (scurve-points curve) for way across (scurve-ways curve)
         collect (list place point way)))
 
+(defvar *seams-stay* nil
+  "Whether a closed spline stays cut where it begins, as in regions that are put together on AutoCAD; the sides of solids are joined there.")
+
 (defun %scurve-part (curve from to)
   "The part of CURVE between the parameters FROM and TO; in a closed one TO may be after its end."
   (let* ((total (%scurve-total curve)) (near (* 1d-10 total)) (nodes '()))
@@ -50,19 +68,28 @@ as a spline of degree 2."
               do (let ((at (+ at shift)))
                    (when (< (+ (first (first nodes)) near) at (- to near)) (push (list at point way) nodes)))))
       (push (node to) nodes))
-    (%scurve-of-nodes (nreverse nodes) :carrier (scurve-carrier curve) :conic (scurve-conic curve))))
+    (let ((part (%scurve-of-nodes (nreverse nodes) :carrier (scurve-carrier curve) :conic (scurve-conic curve))))
+      (when (and (scurve-form curve) (< (- near) from) (< to (+ total near))) (setf (scurve-form part) (%form-part (scurve-form curve) (max from 0.0d0) (min to total)))
+        (setf (scurve-seam part)
+              (cond ((not *seams-stay*) nil)
+                    ((< from near) (if (scurve-closed curve) :start (and (eq :start (scurve-seam curve)) :start)))
+                    ((< (- total near) to) (if (scurve-closed curve) :end (and (eq :end (scurve-seam curve)) :end))))))
+      part)))
 
 (defun %scurve-reversed (curve)
   (let ((total (%scurve-total curve)) (new (copy-space-curve curve)))
     (setf (scurve-points new) (reverse (scurve-points curve))
           (scurve-ways new) (map 'simple-vector (lambda (way) (%v* -1 way)) (reverse (scurve-ways curve)))
-          (scurve-places new) (map 'simple-vector (lambda (at) (- total at)) (reverse (scurve-places curve))))
+          (scurve-places new) (map 'simple-vector (lambda (at) (- total at)) (reverse (scurve-places curve)))
+          (scurve-seam new) (case (scurve-seam curve) (:start :end) (:end :start))
+          (scurve-form new) (and (scurve-form curve) (%form-moved (scurve-form curve) total :sign -1)))
     new))
 
 (defun %scurve-mapped (curve point vector)
   "CURVE after the map whose functions of points and of vectors are POINT and VECTOR."
   (let ((new (copy-space-curve curve)))
     (setf (scurve-points new) (map 'simple-vector point (scurve-points curve)) (scurve-ways new) (map 'simple-vector vector (scurve-ways curve))
+          (scurve-form new) (and (scurve-form curve) (%form-moved (scurve-form curve) 0.0d0 :point point))
           (scurve-length new) nil)
     new))
 
@@ -109,7 +136,8 @@ as a spline of degree 2."
             (list (svref points last)))))
 
 (defun %scurve-of-spline (degree knots controls weights &key closed (carrier (list :curve)))
-  "The spline of DEGREE, KNOTS ((PLACE COUNT) ...), CONTROLS and WEIGHTS, lists, as a curve; NIL when it has a corner."
+  "The spline of DEGREE, KNOTS ((PLACE COUNT) ...), CONTROLS and WEIGHTS, lists, as a curve; NIL when it has a corner. At its ends DEGREE
+knots count, one less than in an entity."
   (when (loop for (nil count) in (rest (butlast knots)) thereis (>= count degree)) (return-from %scurve-of-spline nil))
   (let* ((places (mapcar #'first knots)) (last (length places)) (function (or (clautolisp.drawing:acis-spline-function degree knots controls weights) (return-from %scurve-of-spline nil))))
     (flet ((node (at) (multiple-value-bind (point way) (funcall function at) (list at point way))))
@@ -122,7 +150,34 @@ as a spline of degree 2."
                               (cond ((or (zerop depth) (< (%vlen (%v- seen (second true))) 1d-8)) (push high nodes))
                                     (t (add low true (1- depth)) (add true high (1- depth)))))))
                    (add (first nodes) (node to) 10)))
-        (%scurve-of-nodes (nreverse nodes) :closed closed :carrier carrier :conic (and (= 2 degree) (= 2 last)))))))
+        (let ((curve (%scurve-of-nodes (nreverse nodes) :closed closed :carrier carrier :conic (and (= 2 degree) (= 2 last))))
+              (knots (loop for (place count) in knots for i from 1 append (make-list (if (< 1 i last) count (1+ degree)) :initial-element place))))
+          (setf (scurve-form curve)
+                (%form-moved (make-spline-form :degree degree :knots (coerce knots 'vector) :rational (and weights (notevery (lambda (weight) (= weight (first weights))) weights))
+                                               :controls (map 'vector (lambda (point weight) (append (%v* weight (%3d point)) (list weight)))
+                                                              controls (or weights (make-list (length controls) :initial-element 1.0d0))))
+                             (first places)))
+          curve)))))
+
+(defun %scurves-of-form (form)
+  "The curves of FORM, a SPLINE-FORM of an entity, from one corner to the next; all of them share a carrier. NIL when it has no length."
+  (let* ((degree (sf-degree form)) (knots (sf-knots form)) (from (aref knots degree)) (to (aref knots (length (sf-controls form)))) (carrier (list :curve))
+         (corners (append (list from)
+                          (loop for i from (1+ degree) below (length (sf-controls form)) for knot = (aref knots i)
+                                when (and (< (+ from 1d-9) knot (- to 1d-9)) (<= degree (count knot knots)) (/= knot (aref knots (1- i)))) collect knot)
+                          (list to))))
+    (when (< from to)
+      (loop for (low high) on corners while high
+            collect (let* ((part (%form-part form low high)) (places (remove-duplicates (coerce (sf-knots part) 'list))) (controls (coerce (sf-controls part) 'list))
+                           (first nil) (last nil))
+                      (flet ((flat (control) (%v* (/ (fourth control)) (subseq control 0 3))))
+                        (setf first (flat (first controls)) last (flat (first (last controls))))
+                        (or (%scurve-of-spline degree
+                                               (loop for place in places for i from 1
+                                                     collect (list place (if (< 1 i (length places)) (count place (sf-knots part)) degree)))
+                                               (mapcar #'flat controls) (and (sf-rational form) (mapcar #'fourth controls))
+                                               :closed (< (%vlen (%v- last first)) 1d-7) :carrier carrier)
+                            (return nil))))))))
 
 (defun %curve-of-record (record start end backwards)
   "The curve from START to END, the parameters of an edge, on the spline of the typed RECORD; BACKWARDS: the edge goes against it."
@@ -139,6 +194,11 @@ as a spline of degree 2."
             (when (and (scurve-closed whole) (< (- total near) (- high low))) (setf (scurve-closed part) t)))
           (if backwards (%scurve-reversed part) part))))))
 
+(defun %smooth-end-p (curve)
+  "Whether the closed CURVE has no corner where it ends."
+  (let ((v (%vunit (svref (scurve-ways curve) 0))) (w (%vunit (svref (scurve-ways curve) (%scurve-count curve)))))
+    (and (plusp (%dot-product v w)) (< (%vlen (%cross-product v w)) 1d-6))))
+
 (defun %conic-controls (curve)
   "(values CONTROLS WEIGHTS) of the part CURVE of a parabola or hyperbola as a spline of degree 2."
   (let* ((last (%scurve-count curve)) (a (svref (scurve-points curve) 0)) (b (svref (scurve-points curve) last))
@@ -153,6 +213,16 @@ as a spline of degree 2."
 
 (defun %curve-spline (curve)
   "(values DEGREE KNOTS CONTROLS WEIGHTS) of CURVE, the ends counting DEGREE times in KNOTS."
+  (when (scurve-form curve)
+    (let* ((form (scurve-form curve)) (degree (sf-degree form)) (knots (sf-knots form)) (places '()))
+      (loop for knot across knots
+            do (if (and places (< (- knot (first (first places))) 1d-12)) (incf (second (first places))) (push (list knot 1) places)))
+      (decf (second (first places)))
+      (setf places (nreverse places))
+      (decf (second (first places)))
+      (return-from %curve-spline
+        (values degree places (map 'list (lambda (control) (%v* (/ (fourth control)) (subseq control 0 3))) (sf-controls form))
+                (and (sf-rational form) (map 'list #'fourth (sf-controls form)))))))
   (if (scurve-conic curve)
       (multiple-value-bind (controls weights) (%conic-controls curve) (values 2 (list (list 0.0d0 2) (list (%scurve-total curve) 2)) controls weights))
       (values 3 (loop with last = (%scurve-count curve) for i to last collect (list (svref (scurve-places curve) i) (if (< 0 i last) 2 3))) (%scurve-controls curve) nil)))
@@ -162,7 +232,7 @@ as a spline of degree 2."
   (multiple-value-bind (degree knots controls weights) (%curve-spline curve)
     (flet ((text (number) (funcall text (if (< (abs number) 1d-15) 0.0d0 number))))
       (append (if (%bricscad-p) (list "forward" "{" "exactcur" "full") (list "forward" "{" "exact_int_cur" "22601" "full"))
-              (list (if weights "nurbs" "nubs") (format nil "~D" degree) (if (scurve-closed curve) "periodic" "open") (format nil "~D" (length knots)))
+              (list (if weights "nurbs" "nubs") (format nil "~D" degree) (cond ((not (scurve-closed curve)) "open") ((%smooth-end-p curve) "periodic") (t "closed")) (format nil "~D" (length knots)))
               (loop for (place count) in knots collect (text place) collect (format nil "~D" count))
               (loop for point in controls for at from 0 append (mapcar #'text point) when weights collect (text (nth at weights)))
               (list "0" "null_surface" "null_surface" "nullbs" "nullbs" "I" "I" "0" "0" "0")
@@ -189,7 +259,7 @@ as a spline of degree 2."
            (weights (or weights (and bricscad (make-list (length controls) :initial-element 1.0d0)))))
       (append (list (cons 0 "SPLINE") (cons 100 "AcDbSpline"))
               (when normal (list (cons 210 normal)))
-              (list (cons 70 (logior (if (scurve-closed curve) (if bricscad 1 3) 0) (if weights 4 0) (if normal 8 0))) (cons 71 degree) (cons 72 (+ 2 count)) (cons 73 (length controls))
+              (list (cons 70 (logior (if (scurve-closed curve) (if (or bricscad (not (%smooth-end-p curve))) 1 3) 0) (if weights 4 0) (if normal 8 0))) (cons 71 degree) (cons 72 (+ 2 count)) (cons 73 (length controls))
                     (cons 74 0) (cons 42 1d-7) (cons 43 1d-7))
               (loop for (place count) in knots for i from 0
                     append (make-list (if (or (= i 0) (= i (1- (length knots)))) (1+ count) count) :initial-element (cons 40 place)))

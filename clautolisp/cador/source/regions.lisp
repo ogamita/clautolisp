@@ -505,12 +505,42 @@ with edges that are splines too."
                             :start (redge-start edge) :sweep (redge-sweep edge))))
       (%iw-line-curve (redge-from edge) (redge-to edge) 0d0 1d0)))
 
+(defun %flat-curves-cross (a b)
+  "The points where the edges A and B, in the plane z = 0 and one of them a spline, cross each other: found on short chords of both."
+  (flet ((places (edge)
+           (let ((count (cond ((redge-curve edge) (max 64 (* 8 (%scurve-count (redge-curve edge)))))
+                              ((redge-centre edge) (max 8 (ceiling (* 64 (redge-sweep edge)) +turn+)))
+                              (t 1))))
+             (loop for i to count for part = (/ i count 1.0d0) collect (cons part (%flat (%redge-at edge part))))))
+         (side (p q r) (- (* (- (first q) (first p)) (- (second r) (second p))) (* (- (second q) (second p)) (- (first r) (first p)))))
+         (refined (s u)
+           (loop repeat 40
+                 do (let* ((v (%redge-way a s)) (w (%redge-way b u)) (out (%v- (%redge-at b u) (%redge-at a s)))
+                           (under (- (* (first v) (second w)) (* (second v) (first w)))))
+                      (when (< (abs under) (* 1d-4 (%vlen v) (%vlen w))) (return nil))
+                      (let ((ds (/ (- (* (first out) (second w)) (* (second out) (first w))) under))
+                            (du (/ (- (* (first out) (second v)) (* (second out) (first v))) under)))
+                        (setf s (max 0.0d0 (min 1.0d0 (+ s ds))) u (max 0.0d0 (min 1.0d0 (+ u du))))
+                        (when (< (+ (abs ds) (abs du)) 1d-14) (return))))
+                 finally (return))
+           (let ((point (%redge-at a s))) (and (< (%vlen (%v- point (%redge-at b u))) +region-gap+) point))))
+    (let ((chords (places b)) (found '()))
+      (loop for ((s . p) (s* . q)) on (places a) while q
+            do (let ((left (min (first p) (first q))) (right (max (first p) (first q))) (low (min (second p) (second q))) (high (max (second p) (second q))))
+                 (loop for ((u . c) (u* . d)) on chords while d
+                       do (when (and (<= left (max (first c) (first d))) (<= (min (first c) (first d)) right)
+                                     (<= low (max (second c) (second d))) (<= (min (second c) (second d)) high)
+                                     (not (plusp (* (side p q c) (side p q d)))) (not (plusp (* (side c d p) (side c d q)))))
+                            (let ((point (refined (/ (+ s s*) 2) (/ (+ u u*) 2))))
+                              (when point (pushnew point found :test (lambda (p q) (< (%vlen (%v- p q)) +region-gap+)))))))))
+      found)))
+
 (defun %redges-meet (a b)
   "The points where the edges A and B meet; when they lie on each other, their ends."
   (let ((ends (append (loop for end in (list (redge-from a) (redge-to a)) when (%place-on-redge b end) collect end)
                       (loop for end in (list (redge-from b) (redge-to b)) when (%place-on-redge a end) collect end))))
     (when (or (redge-curve a) (redge-curve b))
-      (return-from %redges-meet (append ends (unless (%same-carrier-p a b) (if (redge-curve a) (funcall '%bows-cross a b) (funcall '%bows-cross b a))))))
+      (return-from %redges-meet (append ends (unless (%same-carrier-p a b) (%flat-curves-cross a b)))))
     (if (%same-carrier-p a b)
         ends
         (append ends (loop for point in (%iw-pair-points (%redge-curve a) (%redge-curve b) :autocad)
@@ -540,7 +570,8 @@ with edges that are splines too."
                        #'<))
          (places (loop with last = 0 for place in places
                        when (< near (- place last)) collect (setf last place)))
-         (whole (and (%whole-redge-p edge) (some (lambda (point) (< (%vlen (%v- point (redge-from edge))) +region-gap+)) points))))
+         ;; a spline is cut where it starts too on AutoCAD (probe-region-splines-2.lsp; BricsCAD goes on there), another curve when it has a corner there
+         (whole (and (%whole-redge-p edge) (or (and (redge-curve edge) (or (and *seams-stay* (scurve-form (redge-curve edge))) (not (%smooth-end-p (redge-curve edge))))) (some (lambda (point) (< (%vlen (%v- point (redge-from edge))) +region-gap+)) points)))))
     (cond ((null places) (list edge))
           ;; a circle that is not cut where it starts goes on there
           ((and (%whole-redge-p edge) (not whole))
@@ -614,7 +645,9 @@ on. A piece that leads nowhere is left out."
                        (< (%vlen (%cross-product (%vunit (%redge-way a 1)) (%vunit (%redge-way b 0)))) 1d-5))))
          nil)
         ((redge-curve a)
-         (when (and (< (%vlen (%v- (redge-to a) (redge-from b))) 1d-5) (plusp (%dot-product (%redge-way a 1) (%redge-way b 0))))
+         (when (and (not (eq :end (scurve-seam (redge-curve a)))) (not (eq :start (scurve-seam (redge-curve b))))
+                    (< (%vlen (%v- (redge-to a) (redge-from b))) 1d-5) (plusp (%dot-product (%redge-way a 1) (%redge-way b 0)))
+                    (< (%vlen (%cross-product (%vunit (%redge-way a 1)) (%vunit (%redge-way b 0)))) 1d-5))
            (%curve-redge (%scurves-joined (redge-curve a) (redge-curve b)))))
         ((redge-centre a)
          (when (plusp (%dot-product (redge-axis a) (redge-axis b)))
@@ -658,7 +691,7 @@ on. A piece that leads nowhere is left out."
 
 (defun %combined-loops (one other operation)
   "The loops of the region of the loops ONE and OTHER together, by OPERATION: :UNION, :INTERSECT or :SUBTRACT."
-  (let ((met (make-hash-table :test #'eq)))
+  (let ((met (make-hash-table :test #'eq)) (*seams-stay* (not (%bricscad-p))))
     (dolist (a (apply #'append one))
       (dolist (b (apply #'append other))
         (let ((points (%redges-meet a b)))
@@ -729,8 +762,19 @@ on. A piece that leads nowhere is left out."
                         (%conic-redge (%plane->world axes middle) (%plane->world axes (append out (list 0))) 1
                                       (%v* (signum bulge) normal) 0 (abs (* 4 (atan bulge))))))))
 
-(defun %redges-of-curve (host entity)
-  "(values EDGES NORMAL) of the curve ENTITY, or NIL for what makes no region. A spline is not known here."
+(defun %redges-of-spline (entity)
+  "(values EDGES NORMAL) of a SPLINE in a plane, one edge from each corner to the next; NORMAL is NIL for an open one."
+  (let* ((form (%spline-form entity)) (curves (and form (%scurves-of-form form)))
+         (points (loop for curve in curves append (coerce (scurve-points curve) 'list)))
+         (normal (and curves (%plane-normal-of-points (map 'list (lambda (control) (%v* (/ (fourth control)) (subseq control 0 3))) (sf-controls form))))))
+    (when normal
+      (values (mapcar #'%curve-redge curves)
+              (when (< (%vlen (%v- (first points) (first (last points)))) +region-gap+)
+                (destructuring-bind (x y z) normal
+                  (if (minusp (cond ((< 1d-9 (abs z)) z) ((< 1d-9 (abs y)) y) (t x))) (%v* -1 normal) normal)))))))
+
+(defun %redges-of-curve (host entity &key splines)
+  "(values EDGES NORMAL) of the curve ENTITY, or NIL for what makes no region. A spline is not known here, but with SPLINES."
   (let* ((data (entity-handle-data entity)) (normal (%vunit (%3d (or (%group data 210) '(0 0 1))))) (axes (%plane-axes normal)))
     (flet ((place (point) (%plane->world axes point))
            (spans (vertices closed) (%redges-of-spans vertices closed axes normal)))
@@ -755,6 +799,7 @@ on. A piece that leads nowhere is left out."
                       (10 (push (cons (list (%num (first value)) (%num (second value)) height) 0.0d0) vertices))
                       (42 (when vertices (setf (cdr (first vertices)) (%num value))))))
            (values (spans (nreverse vertices) (logtest 1 (%group data 70 0))) normal)))
+        (:spline (when splines (%redges-of-spline entity)))
         (:polyline
          (let ((twin (and (not (logtest (+ 8 16 64) (%group data 70 0))) (%old-polyline-twin host entity))))
            (and twin (%redges-of-curve host twin))))))))
@@ -769,16 +814,26 @@ on. A piece that leads nowhere is left out."
       (destructuring-bind (x y z) normal
         (let ((leading (cond ((< 1d-9 (abs z)) z) ((< 1d-9 (abs y)) y) (t x)))) (if (minusp leading) (%v* -1 normal) normal))))))
 
+(defun %spline-crosses-itself-p (edge)
+  "Whether EDGE, a spline in the plane z = 0, meets itself."
+  (let* ((count (* 16 (%scurve-count (redge-curve edge)))) (points (loop for i to count collect (%flat (%redge-at edge (/ i count))))))
+    (flet ((side (a b c) (- (* (- (first b) (first a)) (- (second c) (second a))) (* (- (second b) (second a)) (- (first c) (first a))))))
+      (loop for (a b . more) on points for i from 0 while more
+              thereis (loop for (c d) on more for j from (+ i 2) while d
+                              thereis (and (not (and (= i 0) (= j (1- count)) (%whole-redge-p edge)))
+                                           (minusp (* (side a b c) (side a b d))) (minusp (* (side c d a) (side c d b)))))))))
+
 (defun %crossing-redges-p (edges)
-  "Whether two of EDGES, in the plane z = 0, meet elsewhere than at the ends of both."
+  "Whether two of EDGES, in the plane z = 0, meet elsewhere than at the ends of both, or one meets itself."
   (loop for (a . others) on edges
-          thereis (some (lambda (b)
+          thereis (or (and (redge-curve a) (%spline-crosses-itself-p a))
+                  (some (lambda (b)
                           (some (lambda (point)
                                   (flet ((end-p (edge) (or (< (%vlen (%v- point (redge-from edge))) (* 10 +region-gap+))
                                                            (< (%vlen (%v- point (redge-to edge))) (* 10 +region-gap+)))))
                                     (not (and (end-p a) (end-p b)))))
                                 (%redges-meet a b)))
-                        others)))
+                        others))))
 
 (defun %cells-of-redges (edges)
   "The loops, turning left, of the least areas that EDGES, in the plane z = 0, bound where they cross each other."
@@ -846,8 +901,10 @@ BricsCAD writes the last edge first."
                              (%mapped-redge edge (lambda (point) (%v- (%world->plane axes point) (list 0 0 height)))
                                             (lambda (vector) (%world->plane axes vector))))
                            edges)))
-        (when (every (lambda (edge) (and (< (abs (third (redge-from edge))) 1d-6) (< (abs (third (redge-to edge))) 1d-6))) flat)
-          (let ((loops (cond ((and (null (rest flat)) (%whole-redge-p (first flat))) (list flat))
+        (when (every (lambda (edge) (every (lambda (point) (< (abs (third point)) 1d-6))
+                                           (if (redge-curve edge) (scurve-points (redge-curve edge)) (list (redge-from edge) (redge-to edge)))))
+                     flat)
+          (let ((loops (cond ((and (null (rest flat)) (%whole-redge-p (first flat)) (not (and (redge-curve (first flat)) (%spline-crosses-itself-p (first flat))))) (list flat))
                              ((%crossing-redges-p flat)
                               (%report-crossing) (and (%bricscad-p) (%cells-of-redges flat)))
                              (cells (let ((chain (%ordered-chain flat)))
@@ -865,13 +922,12 @@ BricsCAD writes the last edge first."
 (defun %report-crossing ()
   (%report-edit-option "curves that cross each other for REGION" "they make no region" "each area that they bound is a region"))
 
-(defun %regions-of-curves (host entities)
-  "((FACES . ENTITIES) ...), one for each region that the curves ENTITIES make, and how many of them have a spline."
-  (let ((found '()) (loose '()) (splines 0))
+(defun %regions-of-curves (host entities &key splines)
+  "((FACES . ENTITIES) ...), one for each region that the curves ENTITIES make, those that are splines only with SPLINES."
+  (let ((found '()) (loose '()))
     (dolist (entity entities)
-      (multiple-value-bind (edges normal) (%redges-of-curve host entity)
-        (cond ((eq :spline (entity-handle-kind entity)) (incf splines))
-              ((null edges))
+      (multiple-value-bind (edges normal) (%redges-of-curve host entity :splines splines)
+        (cond ((null edges))
               ((or (%whole-redge-p (first edges)) (and (rest edges) (%closed-chain-p edges)))
                (loop for face in (%face-of-chain edges normal nil) do (push (list (list face) entity) found)))
               (t (dolist (edge edges) (push (cons edge entity) loose))))))
@@ -879,7 +935,7 @@ BricsCAD writes the last edge first."
     (dolist (group (%groups-of-redges (mapcar #'car loose)))
       (loop for face in (and (rest group) (%face-of-chain group nil t))
             do (push (cons (list face) (remove-duplicates (loop for edge in group collect (cdr (assoc edge loose))))) found)))
-    (values (nreverse found) splines)))
+    (nreverse found)))
 
 ;;; --- commands -----------------------------------------------------------------------------------------------------
 
@@ -890,9 +946,7 @@ BricsCAD writes the last edge first."
   "REGION: curves. Each closed one, and each chain of the others, becomes a region and goes away unless DELOBJ is 0."
   (multiple-value-bind (entities rest) (%command-selection host tokens :groups :single)
     (unless (%input-ended-early-p)
-      (multiple-value-bind (found splines) (%regions-of-curves host entities)
-        (when (plusp splines)
-          (%region-notice host "~D spline~:P left out: clautolisp makes no region of a spline yet." splines))
+      (let ((found (%regions-of-curves host entities :splines t)))
         (%region-notice host "~D loop~:P extracted." (length found))
         (%region-notice host "~D Region~:P created." (length found))
         (loop with erased = '()
@@ -1034,7 +1088,7 @@ BricsCAD writes the last edge first."
                          for handle = (ignore-errors (%vla-handle host curve))
                          for entity = (and handle (cador-find-entity-by-handle host handle))
                          collect (or entity (%invalid-argument "AddRegion" "object"))))
-         (found (%regions-of-curves host entities)))
+         (found (%regions-of-curves host entities :splines t)))
     (unless found (%automation-error "Automation Error. Invalid input: the curves of AddRegion bound no area"))
     (let ((made (loop for (faces) in (if (%bricscad-p) found (reverse found))
                       collect (cador-find-entity-by-handle
