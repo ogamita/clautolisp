@@ -301,3 +301,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-160 Check BIM space picks against verified gaps in enclosures.
 - [x] ALV-CMD-161 Check stair rise using endpoint elevations.
 - [x] ALV-CMD-162 Check coplanarity of selected structural profile axes.
+- [x] ALV-CMD-163 Check BIM tag and reassociation viewport selection.

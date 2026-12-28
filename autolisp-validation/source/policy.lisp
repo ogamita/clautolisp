@@ -217,6 +217,7 @@
     (:planar-references ("wall" "slab"))
     (:eccentric-axes ("beam"))
     (:axis-required ("beam"))
+    (:ordinary-viewports ("vp"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

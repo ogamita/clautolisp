@@ -930,6 +930,10 @@ ALV-CMD-161 checks BricsCAD V25 under --advanced. Set :stair-rise "positive" for
 
 ALV-CMD-162 checks BricsCAD V25 under --advanced. For BIMSTRUCTURALCONNECT supply :structural-axes (("beam" 0 0 0 5 0 0) ("column" 0 2 0 0 2 3)). Rows identify each solid and the two endpoints of its axis in a common integer coordinate frame. ALV checks the selected axes using the same exact plane test as BIMFLOWCONNECT.
 
+** Check BIM tag and reassociation viewport selection
+
+ALV-CMD-163 checks BricsCAD V25 under --advanced. Identify ordinary viewports in :ordinary-viewports ("vp"). BIMREASSOCIATE and BIMTAG need a BIM section viewport. ALV checks the direct viewport operand and recognizes the BIMTAG Manual selection option. An unclassified element is inconclusive.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

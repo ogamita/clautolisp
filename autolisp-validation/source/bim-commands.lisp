@@ -272,5 +272,12 @@
          (funcall issue "ALV-CMD-162" (first args)
                   "BIMSTRUCTURALCONNECT requires coplanar axes. Realign the profiles or change the connection"
                   :warning))))
+    ((member name '("BIMTAG" "BIMREASSOCIATE") :test #'equal)
+     (let ((viewport (if (and (equal name "BIMTAG")
+                              (reference-choice analysis name (second args) '(("MANUAL" "_M" "_MANUAL"))))
+                         (third args) (second args))))
+       (when (selected-entity-p viewport facts :ordinary-viewports)
+         (funcall issue "ALV-CMD-163" viewport
+                  "Select a BIM section viewport. An ordinary viewport lacks the section associations" :warning))))
     ;; End of BIM checks.
     ))
