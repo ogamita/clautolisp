@@ -4837,14 +4837,14 @@
     (:id "ALV-CMD-022-NEG" :kind :negative :status :scenario :fixture "Verified console target matching the supplied INSERT trace or verified -INSERT trace on GUI" :expect :no-finding)
     (:id "ALV-CMD-022-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-023" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-023" :revision 2 :category :cmd :volume :cad
    :title "Text height token supplied when selected text style fixes the height"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :host-state :abstract-values)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Text height token supplied when selected text style fixes the height" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: TEXT" "AutoLISP Spec 0.14.87 / Command Entry: -TEXT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: TEXT" "AutoLISP Spec 0.14.87 / Command Entry: -TEXT" "clautolisp/cador/source/command-api.lisp")
    :tests (
     (:id "ALV-CMD-023-POS" :kind :positive :status :scenario :fixture "Verified fixed-height style and TEXT trace skipping height; (command \"_TEXT\" pt height angle value) treats height as next token" :expect :finding)
     (:id "ALV-CMD-023-NEG" :kind :negative :status :scenario :fixture "Verified variable-height style with height prompt, or omit height where prompt is skipped" :expect :no-finding)

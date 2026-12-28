@@ -542,4 +542,16 @@
       (assert (not (insert-hit text nil)))
       (assert (not (insert-hit text "blocks-palette" "autocad-2022"))))
     (assert (not (insert-hit "(command \"_-INSERT\" \"part\" '(0 0))" "blocks-palette"))))
+  (flet ((height (text style dialect)
+           (find "ALV-CMD-023"
+                 (analysis-diagnostics
+                  (analyze-string text :dialect dialect
+                                       :advanced (list :text-style-height style)))
+                 :test #'equal :key #'finding-id)))
+    (dolist (dialect '("autocad-2022" "bricscad-v26"))
+      (let ((text "(command \"_.TEXT\" '(0 0) 2 0 \"label\")"))
+        (assert (height text :fixed dialect))
+        (assert (not (height text :variable dialect)))
+        (assert (not (height text nil dialect)))
+        (assert (not (height "(command \"_TEXT\" '(0 0) 0 \"label\")" :fixed dialect))))))
   :done)

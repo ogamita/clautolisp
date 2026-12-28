@@ -13,7 +13,7 @@
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
                   --profile assurance checks ALV-CMD-013 (Report unresolved command inputs).~%~
                   --advanced checks ALV-CMD-004 through 012 and 014. Use --profile assurance for ALV-CMD-013.~%~
-                  --advanced checks drawing facts from :command-facts in --config ALV-CMD-016 through 021.~%~
+                  --advanced checks drawing facts from :command-facts in --config ALV-CMD-016 through 021 and 023 through 023.~%~
                   --advanced   --infer-dependencies   --config FILE   --exceptions FILE~%~
                   --format unix|json|sexp|junit|sarif   --output FILE   --junit FILE~%~
                   -h, --help   --version~%~
