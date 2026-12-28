@@ -1845,6 +1845,10 @@ ALV-CMD-389 checks BricsCAD V25 POINTCLOUDPROJECTSECTION under --advanced. Speci
 
 ALV-CMD-390 checks BricsCAD V25 POINTCLOUDPROJECTSECTION under --advanced. List section IDs with raster output in :raster-sections and those needing native wall geometry in :wall-vector-scope. Use :verified-wall-sections for the complete set with validated vector output at use. An empty set confirms none. Selecting Detect Walls alone does not establish that geometry was validated.
 
+** Check standalone scan delivery after point cloud region creation
+
+ALV-CMD-391 checks BricsCAD V25 POINTCLOUDREGION under --advanced. Specify :region-file-scope for region names requiring separate files and :exported-regions for the complete set with verified exports before use. ALV resolves the name after Finish. Use :created-cloud-region for a verified interactive result. An unknown export inventory is inconclusive.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

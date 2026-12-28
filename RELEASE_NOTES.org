@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check standalone scan delivery after point cloud region creation. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check raster section outputs against native wall geometry requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check removal of previous section projections against retained references. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

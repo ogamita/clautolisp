@@ -452,5 +452,15 @@
            (funcall issue "ALV-CMD-387" token
                     (format nil "Projection attaches to the ~A plane. Select the required ~A plane and verify coordinates" actual required)
                     :warning)))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDREGION"))
+     (let* ((exports (getf facts :exported-regions :unknown))
+            (finish (and (>= (length args) 3)
+                         (reference-choice analysis name (first (last args 2)) '(("FINISH" "_FINISH" "_F")))))
+            (id (if finish (car (last values)) (getf facts :created-cloud-region))))
+       (when (and (stringp id) (member id (getf facts :region-file-scope) :test #'equal)
+                  (not (eq exports :unknown)) (not (member id exports :test #'equal)))
+         (funcall issue "ALV-CMD-391" (if finish (car (last args)) (first args))
+                  (format nil "Region ~A belongs to the current cloud. Export and verify a separate point cloud file for delivery" id)
+                  :warning))))
     ;; End of point cloud checks.
     ))
