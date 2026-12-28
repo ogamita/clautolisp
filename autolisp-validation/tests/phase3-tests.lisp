@@ -673,4 +673,11 @@
                       "(command \"_TEXTFIT\" \"label\" '(0 0))"))
       (assert (not (drawing-hit "ALV-CMD-039" source facts))))
     (assert (parse-policy "(alv-policy :schema 1 :command-facts (:mtext-entities (\"label\") :textfit \"single-line\"))")))
+  (let ((facts '(:text-container "block" :ordering-scope "external")))
+    (assert (drawing-hit "ALV-CMD-040" "(command \"_.TEXTTOFRONT\" \"_ALL\")" facts "autocad-2022"))
+    (dolist (input '("\"_Dimensions\"" "option" "\"_Leaders\""))
+      (assert (not (drawing-hit "ALV-CMD-040" (format nil "(command \"_.TEXTTOFRONT\" ~A)" input)
+                                facts "autocad-2022")))))
+  (check-command-requirement "ALV-CMD-040" "(command \"_.TEXTTOFRONT\" \"_Text\")"
+                             '(:text-container "block" :ordering-scope "external") "autocad-2022" :advanced)
   :done)

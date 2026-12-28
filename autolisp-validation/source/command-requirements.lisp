@@ -27,6 +27,10 @@
      ((:viewport-count "multiple" "single")
       (:regeneration-scope "all" "current"))
      "REGEN updates the active viewport. Use REGENALL for every viewport" :warning)
+    ("ALV-CMD-040" :advanced :native ("TEXTTOFRONT") :front-text
+     ((:text-container "block" "direct")
+      (:ordering-scope "external" "internal"))
+     "TEXTTOFRONT cannot move nested text independently of its block. Reorder the container for external draw order" :warning)
     ;; End of command requirements.
     ))
 
@@ -67,6 +71,7 @@
 
 (defun required-inputs-p (inputs args)
   (case inputs
+    (:front-text (member (string-literal (first args)) '("_Text" "_All") :test #'equalp))
     (:command t)
     (:operand (and args (not (named-p (first args) "NIL"))
                    (not (equal "" (string-literal (first args))))))

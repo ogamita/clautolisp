@@ -361,6 +361,10 @@ ALV-CMD-038 checks completed literal SOLID traces against :command-facts (:fillm
 
 ALV-CMD-039 uses --advanced with :command-facts (:textfit "single-line" :mtext-entities ("label")). Declare this contract only for an installed TEXTFIT tool with the single-line restriction and a required fit. Only a selected MTEXT binding triggers the warning. SETQ invalidates a reassigned binding.
 
+** Check nested text ordering
+
+ALV-CMD-040 checks TEXTTOFRONT for native targets under --advanced with :command-facts (:text-container "block" :ordering-scope "external"). TEXTTOFRONT cannot move nested text independently of its block. Reorder the container for external draw order.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
