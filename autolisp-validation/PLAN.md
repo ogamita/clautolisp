@@ -653,3 +653,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-512 Check comparison snapshots consumed as original entities.
 - [x] ALV-CMD-513 Validate COUNTAREA boundary closure and segment intersections.
 - [x] ALV-CMD-514 Check COUNTFIELD against the active AutoCAD count.
+- [x] ALV-CMD-515 Check protected source layers in deletion and merge operations.

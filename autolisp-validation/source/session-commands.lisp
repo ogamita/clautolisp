@@ -63,6 +63,28 @@
                                            (minusp (* (count-edge-side c last a)
                                                      (count-edge-side c last end)))))))))
 
+(defun removal-layers (analysis name inputs facts)
+  ;; Accumulate in reverse order so Undo and the final merge target
+  ;; can both be removed without guessing at source identities.
+  (let ((layers nil))
+    (loop while inputs
+          do (let* ((arg (pop inputs)) (text (string-literal arg))
+                    (choice (reference-choice analysis name arg
+                                              '(("NAME" "_N" "_NAME") ("UNDO" "_U" "_UNDO")))))
+               (cond ((equal text ""))
+                     ((equal choice "UNDO") (pop layers))
+                     ((equal choice "NAME")
+                      (let* ((token (pop inputs)) (layer (string-literal token)))
+                        (unless (and layer (not (member layer '("" "?") :test #'equal)))
+                          (return-from removal-layers nil))
+                        (push (cons token layer) layers)))
+                     ((and (name-of arg) (edge-input-p arg))
+                      (push (cons arg (second (mesh-row arg facts :entity-layers))) layers))
+                     (t (return-from removal-layers nil)))))
+    (if (equal name "-LAYDEL") layers
+        (let ((target (cdr (pop layers))))
+          (when target (remove target layers :key #'cdr :test #'string-equal))))))
+
 (defun check-session-command (analysis target name args values facts state issue)
   (cond
     ((and (equal name "ARRAYEDIT") (edge-input-p (second args))
@@ -194,5 +216,17 @@
      (funcall issue "ALV-CMD-514" (first args)
               "COUNTFIELD requires an active count. Start COUNT and verify the selected objects before inserting the field"
               :warning))
+    ((and (target-matches-p target :autocad)
+          (member name '("-LAYDEL" "-LAYMRG") :test #'equal)
+          (equal "confirmed" (getf facts :layer-removal)))
+     (let ((reply (reference-choice analysis name (car (last args))
+                                    '(("YES" "_Y" "_YES") ("NO" "_N" "_NO")))))
+       (unless (equal reply "NO")
+         (loop for (token . layer) in (removal-layers analysis name
+                                                      (if reply (butlast (rest args)) (rest args)) facts)
+               when (and layer (member layer (getf facts :protected-layers) :test #'string-equal))
+                 do (funcall issue "ALV-CMD-515" token
+                             "This operation removes a protected source layer. Exclude it and verify affected objects"
+                             :warning)))))
     ;; End of session checks.
     ))

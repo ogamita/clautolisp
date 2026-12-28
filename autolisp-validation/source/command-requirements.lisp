@@ -438,6 +438,7 @@
                     :snapshot-use ("entities" "blocks")
                     :count-boundary ("object" "other")
                     :count-start ("started" "cancelled")
+                    :layer-removal ("confirmed" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

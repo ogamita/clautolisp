@@ -15186,14 +15186,14 @@
     (:id "ALV-CMD-514-NEG" :kind :negative :status :scenario :fixture "Start intended count and verify active session" :expect :no-finding)
     (:id "ALV-CMD-514-UNKNOWN" :kind :unknown :status :scenario :fixture "Count state unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-515" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-515" :revision 2 :category :cmd :volume :cad
    :title "Layer deletion or merge destroys protected source layer identity"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :object-contracts :lifetimes)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Layer deletion or merge destroys protected source layer identity" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -LAYDEL" "AutoLISP Spec 0.14.87 / Command Entry: -LAYMRG")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -LAYDEL" "AutoLISP Spec 0.14.87 / Command Entry: -LAYMRG" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-515-POS" :kind :positive :status :scenario :fixture "Verified selected layer or objects deleted or merged beyond intended scope" :expect :finding)
     (:id "ALV-CMD-515-NEG" :kind :negative :status :scenario :fixture "Authorize deletion/merge and verify affected objects and dependent layers" :expect :no-finding)

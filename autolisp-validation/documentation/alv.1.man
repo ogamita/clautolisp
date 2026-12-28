@@ -1143,6 +1143,8 @@ ALV-CMD-512 checks AutoCAD COMPAREEXPORT under --advanced. Specify :comparison-e
 ALV-CMD-513 checks AutoCAD COUNTAREA under --advanced. Use Object or :count-boundary "object" for a direct pick. Supply :open-entities or :curved-entities, or :count-rings rows (binding (x y) ...) for closed linear polylines, listing integer vertices once around the ring without repeating the start. Check crossings, repeated vertices and overlapping edges. Other area branches are excluded.
 .PP
 ALV-CMD-514 checks AutoCAD COUNTFIELD under --advanced. Reuse :count-state "active" or "inactive". A verified :count-start "started" after COUNT enables field creation and "cancelled" preserves the prior state. COUNTCLOSE ends the active count. Unknown status remains inconclusive.
+.PP
+ALV-CMD-515 checks AutoCAD -LAYDEL and -LAYMRG under --advanced. Specify :layer-removal "confirmed" or "cancelled" for the completed branch and :protected-layers for required source identities. Resolve Name entries and object picks via :entity-layers. Separate merge targets from sources and honor Undo and No. Unknown source identities and listing queries remain inconclusive.
 .SH EXIT STATUS
 .TP
 .B 0

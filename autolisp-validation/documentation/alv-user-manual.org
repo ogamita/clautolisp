@@ -2341,6 +2341,10 @@ ALV-CMD-513 checks AutoCAD COUNTAREA under --advanced. Use Object or :count-boun
 
 ALV-CMD-514 checks AutoCAD COUNTFIELD under --advanced. Reuse :count-state "active" or "inactive". A verified :count-start "started" after COUNT enables field creation and "cancelled" preserves the prior state. COUNTCLOSE ends the active count. Unknown status remains inconclusive.
 
+** Check protected source layers in deletion and merge operations
+
+ALV-CMD-515 checks AutoCAD -LAYDEL and -LAYMRG under --advanced. Specify :layer-removal "confirmed" or "cancelled" for the completed branch and :protected-layers for required source identities. Resolve Name entries and object picks via :entity-layers. Separate merge targets from sources and honor Undo and No. Unknown source identities and listing queries remain inconclusive.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
