@@ -520,5 +520,13 @@
          (funcall issue "ALV-CMD-288" (second args)
                   "GOTOURL opens a destination outside the authorized set. Verify the resolved link before opening"
                   :warning))))
+    ((member name '("STANDARDS" "CHECKSTANDARDS") :test #'equal)
+     (let ((associated (getf facts :associated-dws :unknown)))
+       (when (and (equal "invocation" (getf facts :standards-evidence)) (not (eq associated :unknown)))
+         (let ((missing (set-difference (getf facts :required-dws) associated :test #'equal)))
+           (when missing
+             (funcall issue "ALV-CMD-289" (first args)
+                      (format nil "Required standards ~{~A~^, ~} are not associated. Attach them and verify compliance" missing)
+                      :warning))))))
     ;; End of file command checks.
     ))

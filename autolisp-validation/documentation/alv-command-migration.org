@@ -1357,6 +1357,10 @@ ALV-CMD-287 checks native REPURLS under --advanced. Specify :object-urls (("obj"
 
 ALV-CMD-288 checks AutoCAD GOTOURL in security and assurance. Provide :resolved-links (("obj" "docs/a.pdf")) for final destinations by selected binding and :allowed-destinations for the complete permitted set. Use identical canonical paths or URLs. The validator performs no network or filesystem resolution. An empty list denies all destinations. Omitted resolution is unknown.
 
+** Check required DWS associations before claiming standards compliance
+
+ALV-CMD-289 checks native STANDARDS and CHECKSTANDARDS under --advanced. Specify :required-dws for mandatory standards files and :associated-dws for the complete actual association set at review. Use matching canonical paths. Specify :standards-evidence "invocation" for acceptance based on opening the dialog alone or "reviewed" for a verified review.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
