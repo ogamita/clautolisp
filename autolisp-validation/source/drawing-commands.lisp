@@ -664,6 +664,15 @@
             (selected-entity-p (second args) facts :broken-ole-links))
        (funcall issue "ALV-CMD-093" (second args)
                 "OLEOPEN cannot follow this broken link. Restore the source link and check the application first" :warning))
+      ((and (native-cad-p target) (equal name "DELCONSTRAINT")
+            (reference-choice analysis name (second args) '(("ALL" "_ALL")))
+            (not (eq (getf facts :constraint-scope :unknown) :unknown)))
+       (let ((outside (set-difference (getf facts :constrained-entities)
+                                      (getf facts :constraint-scope) :test #'string-equal)))
+         (when outside
+           (funcall issue "ALV-CMD-136" (second args)
+                    (format nil "All removes constraints on ~A outside the authorized set. Select entities explicitly"
+                            (first outside)) :warning))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

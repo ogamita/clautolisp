@@ -191,6 +191,8 @@
     (:opening-inserts ("window"))
     (:closure-required ("window"))
     (:healed-openings ("window"))
+    (:constrained-entities ("a" "b"))
+    (:constraint-scope ("a"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

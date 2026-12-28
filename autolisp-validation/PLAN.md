@@ -274,3 +274,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-133 Check wall openings retained by component unlinking.
 - [x] ALV-CMD-134 Check mechanical hierarchy use after BMUNMECH.
 - [x] ALV-CMD-135 Check default mechanical block creation against legacy consumers.
+- [x] ALV-CMD-136 Check global constraint deletion against authorized entities.
