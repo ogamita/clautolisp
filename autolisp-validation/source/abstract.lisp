@@ -145,7 +145,11 @@
              (add-finding analysis id message :span (object-span x) :severity level)))
          (gap (why) (coverage-gap analysis why) :unknown)
          (lookup (s name) (let ((pair (assoc name (effect-state-vars s) :test #'equal)))
-                            (if pair (cdr pair) :unknown)))
+                            (cond (pair (cdr pair))
+                                  ((member name (getf (effect-state-facts s) :document-handles)
+                                           :test #'string-equal)
+                                   :entry-document)
+                                  (t :unknown))))
          (evaluate (x s)
            (when (minusp (decf remaining))
              (return-from inspect-body (gap "Effect analysis budget exhausted")))
@@ -303,6 +307,16 @@
                           (when command
                             (issue "ALV-CMD-057" command
                                    "REGION creates one region per loop. ENTLAST returns only the last one" :warning)))
+                        :unknown)
+                       ((and (eq v :entry-document) (getf (effect-state-facts s) :closed-documents)
+                             (stringp op) (unshadowed-name-p analysis owner op)
+                             (or (uiop:string-prefix-p "VLA-GET-" op)
+                                 (uiop:string-prefix-p "VLA-PUT-" op)
+                                 (member op '("VLA-SAVE" "VLA-SAVEAS" "VLA-ACTIVATE" "VLA-CLOSE"
+                                              "VLA-REGEN" "VLAX-GET-PROPERTY" "VLAX-PUT-PROPERTY"
+                                              "VLAX-INVOKE-METHOD") :test #'equal)))
+                        (issue "ALV-CMD-089" (first args)
+                               "SAVE-CLOSEALL closed this document. Reopen it and acquire a fresh handle" :warning)
                         :unknown)
                        ((equal op "ENTGET")
                         (when (and v (eq v (getf (effect-state-facts s) :erased-offset))

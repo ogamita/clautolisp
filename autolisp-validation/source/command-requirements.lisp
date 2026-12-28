@@ -120,6 +120,7 @@
                     :transmittal-default ("report" "package")
                     :express-saveall ("installed" "absent")
                     :save-closeall ("available" "absent")
+                    :close-result ("success" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

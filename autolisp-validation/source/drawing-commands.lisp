@@ -606,6 +606,10 @@
            (funcall issue "ALV-CMD-078" token
                     (format nil "Ignoring ~A can merge protected objects. Compare this property when removing duplicates"
                             (getf facts :protected-difference)) :warning))))
+      ((and (equal name "SAVE-CLOSEALL") (save-all-command-p target name facts)
+            (equal "success" (getf facts :close-result)) (getf facts :document-handles))
+       (setf (effect-state-facts state)
+             (list :document-handles (getf facts :document-handles) :closed-documents t)))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))
