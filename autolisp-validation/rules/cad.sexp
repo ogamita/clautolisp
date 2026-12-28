@@ -8139,14 +8139,14 @@
     (:id "ALV-CMD-197-NEG" :kind :negative :status :scenario :fixture "Validate report status and expected per-part output before declaring delivery complete" :expect :no-finding)
     (:id "ALV-CMD-197-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-198" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-198" :revision 2 :category :cmd :volume :cad
    :title "Assembly sheet-metal export uses unauthorized output tree"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :file-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Assembly sheet-metal export uses unauthorized output tree" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMASSEMBLYEXPORT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SMASSEMBLYEXPORT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-198-POS" :kind :positive :status :scenario :fixture "Verified output folder produces DXF and HTML report outside authorized write root" :expect :finding)
     (:id "ALV-CMD-198-NEG" :kind :negative :status :scenario :fixture "Set authorized output directory and verify derived files stay within allowed scope" :expect :no-finding)

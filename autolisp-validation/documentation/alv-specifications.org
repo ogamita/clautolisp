@@ -1044,6 +1044,10 @@ ALV-CMD-196 checks BricsCAD V25 BMEXPLODESTEPEDIT under --advanced. Confirm :ste
 
 ALV-CMD-197 checks BricsCAD V25 SMASSEMBLYEXPORT under --advanced. Identify required parts in :required-dxf-parts ("plate") and supply verified HTML report rows via :assembly-report (("plate" "unprocessed")). Status values are "poor", "unprocessed" or "exported". Set :export-proof "report" when report existence alone is accepted or "checked" when per-part outputs are validated.
 
+** Check assembly export folders against the permitted write root
+
+ALV-CMD-198 checks BricsCAD V25 SMASSEMBLYEXPORT under --advanced. Set :assembly-write-root "C:/exports" for the allowed DXF and HTML output tree. Compare the last Output folder by Windows path components, ignoring case and resolving dot segments on absolute drive or UNC paths. This lexical check assumes no filesystem aliases. Relative or dynamic destinations remain unresolved.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

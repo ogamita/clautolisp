@@ -207,6 +207,7 @@
     (:failed-openings ("win"))
     (:feature-groups ("PartA"))
     (:required-dxf-parts ("plate"))
+    (:assembly-write-root "C:/exports")
     (:assembly-report (("plate" "unprocessed")))
     (:nested-xrefs ("parts/a.dwg")) (:repair-files ("root.dwg"))
     (:acis-file "part.sat") (:sat-version (7 0))
