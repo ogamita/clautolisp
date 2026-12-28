@@ -443,3 +443,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-302 Check live Civil label requirements after block conversion.
 - [x] ALV-CMD-303 Check terrain elevations before flattening a Civil DWG export.
 - [x] ALV-CMD-304 Check editable Civil object requirements in native CAD exports.
+- [x] ALV-CMD-305 Check registration of drafting breaklines on the terrain surface.

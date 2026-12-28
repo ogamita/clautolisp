@@ -464,5 +464,13 @@
      (funcall issue "ALV-CMD-296" (first args)
               "Hiding the command line leaves dynamic input available. Enforce command restrictions independently"
               :warning))
+    ((equal name "BREAKLINE")
+     (let ((line (getf facts :breakline-polyline))
+           (registered (getf facts :registered-breaklines :unknown)))
+       (when (and line (member line (getf facts :terrain-breaklines) :test #'equal)
+                  (not (eq registered :unknown)) (not (member line registered :test #'equal)))
+         (funcall issue "ALV-CMD-305" (first args)
+                  (format nil "BREAKLINE draws the symbol on ~A. Register the polyline as a terrain breakline and verify the TIN" line)
+                  :warning))))
     ;; End of view checks.
     ))

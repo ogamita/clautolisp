@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check registration of drafting breaklines on the terrain surface. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check editable Civil object requirements in native CAD exports. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check terrain elevations before flattening a Civil DWG export. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
