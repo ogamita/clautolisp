@@ -531,4 +531,15 @@
            (assert (not (drawing-hit "ALV-CMD-021" text nil "clautolisp"))))))
      *cador-effects*)
     (assert (= count 17)))
+  (flet ((insert-hit (text interface &optional (target "autocad-2026"))
+           (find "ALV-CMD-022" (analysis-diagnostics
+                                (analyze-string text :dialect target
+                                                :migration (list :portability t :insert-interface interface)))
+                 :test #'equal :key #'finding-id)))
+    (let ((text "(command \"_.INSERT\" \"part\" '(0 0) 1 1 0)"))
+      (assert (insert-hit text "blocks-palette"))
+      (assert (not (insert-hit text "console")))
+      (assert (not (insert-hit text nil)))
+      (assert (not (insert-hit text "blocks-palette" "autocad-2022"))))
+    (assert (not (insert-hit "(command \"_-INSERT\" \"part\" '(0 0))" "blocks-palette"))))
   :done)

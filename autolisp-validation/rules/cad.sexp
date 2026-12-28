@@ -4824,14 +4824,14 @@
     (:id "ALV-CMD-021-NEG" :kind :negative :status :scenario :fixture "On a verified target that imports geometry, or explicit permitted no-effect test" :expect :no-finding)
     (:id "ALV-CMD-021-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-022" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-022" :revision 2 :category :cmd :volume :cad
    :title "GUI INSERT invocation assumes console prompt sequence on another host"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
    :parameters ()
    :message "GUI INSERT invocation assumes console prompt sequence on another host" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: INSERT" "AutoLISP Spec 0.14.87 / Command Entry: -INSERT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: INSERT" "AutoLISP Spec 0.14.87 / Command Entry: -INSERT" "autolisp-spec/documentation/command-prompts-measured.sexp")
    :tests (
     (:id "ALV-CMD-022-POS" :kind :positive :status :scenario :fixture "Scripted _INSERT with positional tokens targets AutoCAD 2026 GUI with Blocks palette; required terminal command-line trace instead matches -INSERT" :expect :finding)
     (:id "ALV-CMD-022-NEG" :kind :negative :status :scenario :fixture "Verified console target matching the supplied INSERT trace or verified -INSERT trace on GUI" :expect :no-finding)

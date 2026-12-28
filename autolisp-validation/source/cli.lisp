@@ -4,6 +4,7 @@
   (format stream "Usage: alv [OPTIONS] [--] FILE ...~%~
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
                   --profile correctness|assurance|portability|refactoring|architecture|syntax-preview|calls-preview   (default correctness)~%~
+                  ALV-CMD-022 checks AutoCAD 2026 INSERT under portability with :insert-interface in :command-facts.~%~
                   ALV-CMD-003 checks native versus redefined dispatch using :command-identity-contract with :name, :locale and :commands in --config.~%~
                   Native UNDEFINE and REDEFINE update command availability in source order.~%~
                   ALV-CMD-002 checks option prompts and measured shortcuts using :option-locale in --config (default fr_FR).~%~
@@ -24,6 +25,8 @@
     (let ((refactor (member profile '("refactoring" "architecture") :test #'equal)))
       (append (when (or refactor (equal profile "portability"))
                 (list :portability t :skip-names (not (enabled "ALV-CMD-001"))
+                      :insert-interface (when (enabled "ALV-CMD-022")
+                                          (getf (getf policy :command-facts) :insert-interface))
                       :command-identity-contract (when (enabled "ALV-CMD-003")
                                                    (getf policy :command-identity-contract))
                       :option-locale (when (enabled "ALV-CMD-002")

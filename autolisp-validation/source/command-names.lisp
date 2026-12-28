@@ -77,6 +77,13 @@
                    (not (member driver (analysis-globals analysis) :test #'equal))
                    (not (gethash driver (analysis-possible-writes analysis)))
                    (or call (eq :known-syntax-context (occurrence-certainty occ))))
+          (when (and call (eq dialect :autocad-2026)
+                     (equal (getf (analysis-migration analysis) :insert-interface) "blocks-palette")
+                     (equal "INSERT" (protocol-command analysis arg))
+                     (string-literal (third items)) (protocol-point-p (fourth items)))
+            (add-finding analysis "ALV-CMD-022"
+                         "INSERT opens the Blocks palette. Use _-INSERT for positional arguments"
+                         :severity :warning :span (object-span arg)))
           (multiple-value-bind (replacement locale) (international-command token dialect)
             (let ((options (getf (analysis-migration analysis) :option-locale)))
               (when (and options (not (eq locale :ambiguous)))

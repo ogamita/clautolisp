@@ -336,6 +336,10 @@ ALV-CMD-020 uses the clautolisp dialect and :command-facts (:cador-build "2.6.27
 
 ALV-CMD-021 uses the same pinned :cador-build and :required-effects policy as ALV-CMD-020. The 17 measured no-op handlers accept command tokens but cannot supply requested effects such as imported PDF geometry. A log-only test requires no modeled effect.
 
+** Check GUI INSERT arguments
+
+ALV-CMD-022 runs with portability, refactoring or architecture for AutoCAD 2026 when :command-facts specifies :insert-interface "blocks-palette". Positional block name and point arguments require the console form -INSERT. Console and unverified hosts are excluded.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
