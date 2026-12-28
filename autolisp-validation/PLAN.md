@@ -187,3 +187,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-046 Check planar SOLID result requirements.
 - [x] ALV-CMD-047 Check CHAMFER distance writes against CHAMMODE.
 - [x] ALV-CMD-048 Check FILLET and CHAMFER trimming of original edges.
+- [x] ALV-CMD-049 Detect standard TRIM and EXTEND sequences in Quick mode.

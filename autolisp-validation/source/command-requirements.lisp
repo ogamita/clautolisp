@@ -68,6 +68,8 @@
                     :trimmode (0 1)
                     :edge-operation ("successful" "failed")
                     :edge-use ("untrimmed-originals" "independent-copy" "modified")
+                    :trimextendmode (0 1)
+                    :first-selection ("boundaries" "objects")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt")

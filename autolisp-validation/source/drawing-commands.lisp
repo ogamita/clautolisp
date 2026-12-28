@@ -34,12 +34,21 @@
         ((and (equal name "PLACEVIEW") (eq target :bricscad-v25)) '("paper"))
         ((and (equal name "DMTHREAD") (eq target :bricscad-v25)) '("model" "viewport"))))
 
+(defun edge-input-p (x)
+  (or (protocol-point-p x)
+      (and (name-of x) (not (member (name-of x) '("NIL" "T" "PAUSE") :test #'equal)))))
+
 (defun edge-pair-p (inputs)
-  (and (= 2 (length inputs))
-       (every (lambda (x)
-                (or (protocol-point-p x)
-                    (and (name-of x) (not (member (name-of x) '("NIL" "T" "PAUSE") :test #'equal)))))
-              inputs)))
+  (and (= 2 (length inputs)) (every #'edge-input-p inputs)))
+
+(defun quick-boundary-input (inputs mode)
+  (when (member (string-literal (first inputs)) '("_M" "_MODE") :test #'equalp)
+    (setf mode (when (member (string-literal (second inputs)) '("_Q" "_QUICK") :test #'equalp) 1)
+          inputs (cddr inputs)))
+  (when (and (eql mode 1) inputs (edge-input-p (first inputs)))
+    (let ((tail (member-if-not #'edge-input-p inputs)))
+      (when (and tail (equal "" (string-literal (first tail))))
+        (first inputs)))))
 
 (defun trimming-p (inputs mode)
   (if (member (string-literal (first inputs)) '("_T" "_TRIM") :test #'equalp)
@@ -146,6 +155,12 @@
             (equal "distances" (getf facts :chamfer-method)))
        (funcall issue "ALV-CMD-047" (first args)
                 "CHAMMODE 1 uses length and angle. Set CHAMMODE to 0 to use CHAMFERA and CHAMFERB" :warning))
+      ((and (native-cad-p target) (member name '("TRIM" "EXTEND") :test #'equal)
+            (equal "boundaries" (getf facts :first-selection)))
+       (let ((pick (quick-boundary-input (rest args) (getf facts :trimextendmode))))
+         (when pick
+           (funcall issue "ALV-CMD-049" pick
+                    "Quick mode acts on the first pick. Select Standard mode before supplying boundary edges" :warning))))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

@@ -5461,14 +5461,14 @@
     (:id "ALV-CMD-048-NEG" :kind :negative :status :scenario :fixture "Prove nontrimming mode or keep independent copy of originals" :expect :no-finding)
     (:id "ALV-CMD-048-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-049" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-049" :revision 2 :category :cmd :volume :cad
    :title "Standard cutting-edge token sequence used in Quick mode"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :host-state :sysvar-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Standard cutting-edge token sequence used in Quick mode" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: TRIM" "AutoLISP Spec 0.14.87 / Command Entry: EXTEND" "AutoLISP Spec 0.14.87 / System Variable Entry: TRIMEXTENDMODE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: TRIM" "AutoLISP Spec 0.14.87 / Command Entry: EXTEND" "AutoLISP Spec 0.14.87 / System Variable Entry: TRIMEXTENDMODE" "../probes/sunset/probe-trim-extend.lsp")
    :tests (
     (:id "ALV-CMD-049-POS" :kind :positive :status :scenario :fixture "Verified Quick mode where first selection is object to trim; trace supplies cutting-edge selection and terminator intended for Standard mode" :expect :finding)
     (:id "ALV-CMD-049-NEG" :kind :negative :status :scenario :fixture "Select explicit verified Standard mode before supplying boundary selection, or valid Quick trace" :expect :no-finding)

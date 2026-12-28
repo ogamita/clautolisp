@@ -116,6 +116,7 @@
                                 ("CANNOSCALE" . :current-scale)
                                 ("CHAMMODE" . :chammode)
                                 ("TRIMMODE" . :trimmode)
+                                ("TRIMEXTENDMODE" . :trimextendmode)
                                 ("FILLMODE" . :fillmode)
                                 ("COPYMODE" . :copymode)
                                 ("BLOCKEDITLOCK" . :blockeditlock))
