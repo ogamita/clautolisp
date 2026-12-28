@@ -1912,6 +1912,10 @@ ALV-CMD-413 checks AutoCAD and BricsCAD center-based CIRCLE, SPHERE, CONE, CYLIN
 
 ALV-CMD-414 checks AutoCAD and BricsCAD ELLIPSE under --advanced. Set :ellipse-second-axis (numerator denominator) to the required full axis length using positive integers in drawing units. ALV checks numeric distances after endpoint or center input, including Arc, and ignores Rotation.
 
+** Distinguish geometric angles from elliptical arc parameters
+
+ALV-CMD-415 checks AutoCAD and BricsCAD ELLIPSE Arc under --advanced. For a confirmed degree-based prompt supply :ellipse-start-degrees or :ellipse-end-degrees as (signed-numerator positive-denominator) for the desired geometric direction relative to the first axis. ALV checks explicit Parameter input on noncircular arcs with known planar axes. Quadrant boundaries and unknown geometry are excluded.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

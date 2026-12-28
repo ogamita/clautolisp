@@ -65,14 +65,45 @@
                (command-point-input-p analysis (nth (1+ base) args)))
       (values (+ base 2) arc center))))
 
+(defun unequal-ellipse-axes-p (analysis args values index center distance)
+  (flet ((point (i) (construction-point analysis (nth i args) (nth i values))))
+    (let ((a (point (- index 2))) (b (point (1- index))))
+      (when (and a (= (length a) (length b)) (equal (third a) (third b)))
+        (let ((squared (+ (expt (- (first b) (first a)) 2)
+                          (expt (- (second b) (second a)) 2))))
+          (and (plusp squared) (/= squared (expt (if center distance (* 2 distance)) 2))))))))
+
+(defun check-ellipse-parameter (analysis args values facts index issue)
+  ;; For (a cos t, b sin t) with unequal positive axes, direction equals
+  ;; parameter only on a principal axis. Compare turns without trig rounding.
+  (flet ((parameter-p (i)
+           (reference-choice analysis "ELLIPSE" (nth i args) '(("PARAMETER" "_P" "_PARAMETER"))))
+         (check (i key)
+           (let ((angle (getf facts key)) (value (command-number (nth i values))))
+             (when (and angle value (not (zerop (mod value 90)))
+                        (zerop (mod (- value (/ (first angle) (second angle))) 360)))
+               (funcall issue "ALV-CMD-415" (nth i args)
+                        "The ellipse parameter repeats the geometric angle. Use the angle prompt or convert using both semiaxes"
+                        :warning)))))
+    (cond ((parameter-p index)
+           (check (1+ index) :ellipse-start-degrees)
+           (when (command-number (nth (1+ index) values))
+             (check (+ index 2) :ellipse-end-degrees)))
+          ((and (command-number (nth index values)) (parameter-p (1+ index)))
+           (check (+ index 2) :ellipse-end-degrees)))))
+
 (defun check-ellipse-command (analysis args values facts issue)
-  (let* ((index (ellipse-distance-index analysis args))
-         (distance (and index (command-number (nth index values))))
-         (axis (getf facts :ellipse-second-axis)))
-    (when (and distance axis (= distance (/ (first axis) (second axis))))
-      (funcall issue "ALV-CMD-414" (nth index args)
-               "The ellipse distance equals the full second axis. Supply half that length"
-               :warning))))
+  (multiple-value-bind (index arc center) (ellipse-distance-index analysis args)
+    (let ((distance (and index (command-number (nth index values))))
+          (axis (getf facts :ellipse-second-axis)))
+      (when (and distance axis (= distance (/ (first axis) (second axis))))
+        (funcall issue "ALV-CMD-414" (nth index args)
+                 "The ellipse distance equals the full second axis. Supply half that length"
+                 :warning))
+      (when (and arc distance (plusp distance)
+                 (or (getf facts :ellipse-start-degrees) (getf facts :ellipse-end-degrees))
+                 (unequal-ellipse-axes-p analysis args values index center distance))
+        (check-ellipse-parameter analysis args values facts (1+ index) issue)))))
 
 (defun check-geometry-command (analysis target name args values facts issue)
   (cond
