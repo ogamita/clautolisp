@@ -47,7 +47,7 @@ from the cador package before the Phase-17a extraction.")
    #:*dxf-carets*
    #:*dxf-defaults-written*
    #:*dxf-types-left-out*
-   #:*dxf-surfaces-as-bodies*
+   #:*dxf-surfaces-as-bodies* #:*surfaces-without-dwg*
    #:type-listed-p
    ;; Data carrier: entity.
    #:entity-handle

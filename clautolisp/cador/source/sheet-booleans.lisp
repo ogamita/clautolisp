@@ -51,7 +51,9 @@ stays. Where BOTH says so of a piece that has what stays at its two sides, the f
                (let* ((place (%redge-at piece 0.47d0)) (left (%vunit (%cross-product (%surface-normal face place) (%redge-way piece 0.47d0))))
                       (free (loop for other in here unless (eq other piece) minimize (nth-value 1 (%nearest-part other place))))
                       (step (min (* 1d-2 *solid-size*) (/ (%redge-length piece) 20) (if (plusp free) (/ free 3) 1d99))))
-                 (stays (%on-surface face (%v+ place (%v* (* sign step) left)))))))
+                 ;; beyond the end of the surface it is the edge again that is nearest: there is nothing on that side
+                 (let ((beside (%on-surface face (%v+ place (%v* (* sign step) left)))))
+                   (and (< (* 1/5 step) (nth-value 1 (%nearest-part piece beside))) (stays beside))))))
       (dolist (piece here)
         (let ((left (side piece 1)) (right (side piece -1)))
           (cond ((and left right) (when (and both (funcall both piece)) (push piece kept) (push (%reversed-redge piece) kept)))

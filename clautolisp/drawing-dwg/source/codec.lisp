@@ -40,7 +40,7 @@ in a temp file, which the DXF codec parses. DRAWING-FORMAT is set to
     (map-entities (lambda (entity)
                     (let ((type (cdr (assoc 0 (entity-handle-data entity)))))
                       (cond ((equalp "SECTIONOBJECT" type) (incf planes))
-                            ((equalp "SURFACE" type) (incf surfaces))
+                            ((member type *surfaces-without-dwg* :test #'equalp) (incf surfaces))
                             ;; not the networks and the dependencies that serve them
                             ((and (stringp type) (type-listed-p type '("ACDBASSOC*")) (search "ACTIONBODY" (string-upcase type)))
                              (incf actions)))))

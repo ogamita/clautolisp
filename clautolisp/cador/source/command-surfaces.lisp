@@ -5,7 +5,7 @@
 
 (in-package #:clautolisp.cador)
 
-(defparameter *surface-kinds* '(:surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface)
+(defparameter *surface-kinds* '(:surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface :loftedsurface)
   "The surfaces whose faces are read; what else there may be has faces that are not known here.")
 
 (defun %surface-p (entity) (and (member (entity-handle-kind entity) *surface-kinds*) t))
@@ -550,11 +550,22 @@ distances are those of its parameter, and one that closes without a corner has i
 
 ;;; --- ActiveX ------------------------------------------------------------------------------------------------------------
 
+(defun %with-own-group (data class code value)
+  "DATA with VALUE in the first group CODE after the marker CLASS."
+  (let ((own (member-if (lambda (pair) (and (consp pair) (equal class (%com-string (cdr pair))))) data)))
+    (append (ldiff data own) (%put-group own code value))))
+
 (define-entity-property "SurfaceType" (:planesurface :extrudedsurface)
   :get (%al-string (if (eq :planesurface (entity-handle-kind entity)) "Planar" "Extrusion")))
 
-(define-entity-property "UIsolineDensity" (:surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface) :get (%group data 71 6))
-(define-entity-property "VIsolineDensity" (:surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface) :get (%group data 72 6))
+(define-entity-property "UIsolineDensity" (:surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface :loftedsurface)
+  :get (%group data 71 6) :put (%with-own-group data "AcDbSurface" 71 (%integer-value value name)))
+(define-entity-property "VIsolineDensity" (:surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface :loftedsurface)
+  :get (%group data 72 6) :put (%with-own-group data "AcDbSurface" 72 (%integer-value value name)))
+;; what AutoCAD alone has, as a new surface has it
+(define-entity-property "WireframeType" (:surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface :loftedsurface) :get 0)
+(define-entity-property "MaintainAssociativity" (:extrudedsurface :revolvedsurface :sweptsurface :loftedsurface) :get 0)
+(define-entity-property "ShowAssociativity" (:extrudedsurface :revolvedsurface :sweptsurface :loftedsurface) :get (%com-boolean-out nil))
 
 (defun %way-of-extrusion (data) (%3d (or (cdr (assoc 10 (member "AcDbExtrudedSurface" data :key #'cdr :test #'equal))) '(0 0 0))))
 

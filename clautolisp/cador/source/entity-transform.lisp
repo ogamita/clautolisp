@@ -551,6 +551,7 @@ VERTEX."
             ((of "3DSOLID" "BODY" "SURFACE" "PLANESURFACE") (funcall '%moved-body data motion))
             ((of "EXTRUDEDSURFACE") (funcall '%moved-extrusion data motion))
             ((of "REVOLVEDSURFACE" "SWEPTSURFACE") (funcall '%moved-sweep data motion))
+            ((of "LOFTEDSURFACE") (funcall '%moved-loft data motion))
             ((of "ATTRIB" "ATTDEF") (funcall '%moved-attribute data motion mirror-text))
             ((of "TEXT" "SHAPE") (%moved-text data motion mirror-text))
             ((of "MTEXT") (%moved-mtext data motion mirror-text))

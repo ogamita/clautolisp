@@ -73,7 +73,7 @@
                        append (let ((corners (loop for code in '(10 11 12 13) for point = (%group groups code) when point collect point)))
                                 (chain (append corners (list (first corners))))))
                  (chain (%curve-points host entity))))
-            ((:3dsolid :region :3dface :surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface)
+            ((:3dsolid :region :3dface :surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface :loftedsurface)
              (loop for edge in (ignore-errors (%edges-to-pick host entity))
                    append (if (or (redge-centre edge) (redge-curve edge))
                               (let ((count (if (redge-curve edge) *outline-arc-steps* (max 2 (ceiling (* *outline-arc-steps* (/ (redge-sweep edge) +turn+)))))))

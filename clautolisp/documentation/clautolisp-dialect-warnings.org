@@ -2218,6 +2218,7 @@ that layer the linetype HIDDEN. Asked for no separate layer, AutoCAD leaves the 
 - probe-swept-surfaces.lsp: probes/sunset/probe-swept-surfaces.lsp
 - probe-extrude-which-way.lsp: probes/sunset/probe-extrude-which-way.lsp
 - probe-taper-of-open-curves.lsp: probes/sunset/probe-taper-of-open-curves.lsp
+- probe-lofted-surfaces.lsp: probes/sunset/probe-lofted-surfaces.lsp
 - probe-solid-profiles.lsp: probes/sunset/probe-solid-profiles.lsp
 - probe-solids-along-paths-3.lsp: probes/sunset/probe-solids-along-paths-3.lsp
 
