@@ -1117,6 +1117,8 @@ ALV-CMD-499 checks AutoCAD -PLOTSTAMP under --profile security or assurance. Set
 ALV-CMD-500 checks BricsCAD V25 QPRINT under --advanced. Specify :printer-status "absent" or "configured". With a configured printer, compare :default-printer and :required-printer names case-insensitively. A missing printer triggers a warning without requiring a destination name. Unknown state or an incomplete device comparison is inconclusive.
 .PP
 ALV-CMD-501 checks AutoCAD and BricsCAD PSTSCALE under --advanced. Specify :space "viewport" for model space within a layout and :pst-selection-types as the verified DXF types of the effective selection. Only TEXT and MTEXT qualify. The sunset function sweeps also identify C:PSTSCALE on AutoCAD 2022 and BricsCAD V25 and V27. Exclude local redefinitions.
+.PP
+ALV-CMD-502 checks AutoCAD and BricsCAD PLOT, -PLOT and PUBLISH after PSTSCALE under --advanced. Supply :pst-scale-history rows (text-ID old-numerator old-denominator current-numerator current-denominator) for previously scaled text and :fixed-paper-heights for plotted IDs requiring unchanged paper size. After an explicit Set or Update, specify the complete :pst-refreshed list of IDs verified recalculated to the required height. Omit it for unknown completion. Ratios use positive integers.
 .SH EXIT STATUS
 .TP
 .B 0

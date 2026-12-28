@@ -14756,14 +14756,14 @@
     (:id "ALV-CMD-501-NEG" :kind :negative :status :scenario :fixture "Select supported text in correct layout viewport and establish Set/Update branch" :expect :no-finding)
     (:id "ALV-CMD-501-UNKNOWN" :kind :unknown :status :scenario :fixture "Current space, viewport or entity types unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-502" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-502" :revision 2 :category :cmd :volume :cad
    :title "Previously paper-scaled text not updated after viewport scale change"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :geometry-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Previously paper-scaled text not updated after viewport scale change" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: PSTSCALE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PSTSCALE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-502-POS" :kind :positive :status :scenario :fixture "Verified previously scaled text and changed viewport scale require recomputation but downstream plot expects old paper height retained" :expect :finding)
     (:id "ALV-CMD-502-NEG" :kind :negative :status :scenario :fixture "Use verified Update operation or recalculate text height and validate plotted size" :expect :no-finding)

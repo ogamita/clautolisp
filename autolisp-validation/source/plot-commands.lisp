@@ -20,7 +20,7 @@
          (funcall issue "ALV-CMD-501" token
                   "PSTSCALE supports TEXT and MTEXT. Filter unsupported entities from the selection" :warning))))
 
-(defun check-plot-command (analysis target name args values facts issue)
+(defun check-plot-command (analysis target name args values facts state issue)
   (cond
     ((and (equal name "CONVERTCTB")
           (equal "created" (getf facts :ctb-result))
@@ -91,6 +91,24 @@
                        "QPRINT uses a different default printer. Verify the approved device before sending the drawing"
                        :warning)))))
     ((equal name "PSTSCALE")
-     (check-pst-context (first args) facts issue))
+     (check-pst-context (first args) facts issue)
+     (let ((updated (getf facts :pst-refreshed :unknown)))
+       (when (and (not (eq updated :unknown))
+                  (equal "viewport" (getf facts :space))
+                  (reference-choice analysis name (second args)
+                                    '(("SET" "_S" "_SET") ("UPDATE" "_U" "_UPDATE"))))
+         (setf (effect-state-facts state)
+               (list :fixed-paper-heights (getf facts :fixed-paper-heights)
+                     :pst-scale-history
+                     (remove-if (lambda (row) (member (first row) updated :test #'string-equal))
+                                (getf facts :pst-scale-history)))))))
+    ((member name '("PLOT" "-PLOT" "PUBLISH") :test #'equal)
+     (loop for (id a b c d) in (getf facts :pst-scale-history)
+           when (and (/= (* a d) (* b c))
+                     (member id (getf facts :fixed-paper-heights) :test #'string-equal))
+             do (funcall issue "ALV-CMD-502" (first args)
+                         (format nil "Viewport scale changed for text ~A. Run PSTSCALE Update and verify paper height before plotting" id)
+                         :warning)
+                (return)))
     ;; End of plot checks.
     ))
