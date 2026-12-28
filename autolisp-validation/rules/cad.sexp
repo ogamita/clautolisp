@@ -11818,14 +11818,14 @@
     (:id "ALV-CMD-348-NEG" :kind :negative :status :scenario :fixture "Establish supported plan view before capture" :expect :no-finding)
     (:id "ALV-CMD-348-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-349" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-349" :revision 2 :category :cmd :volume :cad
    :title "Map capture invoked without assigned location or map style"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Map capture invoked without assigned location or map style" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOMAPIMAGE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: GEOMAPIMAGE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-349-POS" :kind :positive :status :scenario :fixture "Verified missing location or active map style and image capture requires both" :expect :finding)
     (:id "ALV-CMD-349-NEG" :kind :negative :status :scenario :fixture "Set verified location and active provider style before capture" :expect :no-finding)

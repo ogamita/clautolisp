@@ -1677,6 +1677,10 @@ ALV-CMD-347 checks BricsCAD GEOMAP under --advanced. The V25 GEOMAPKEY contract 
 
 ALV-CMD-348 checks GEOMAPIMAGE under --advanced. Specify :map-view-direction as a nonzero integer vector from target toward camera in the map plane frame. Positive Z is the plan direction. Omit the fact when the frame or orientation is unknown.
 
+** Check drawing location and active map style before capture
+
+ALV-CMD-349 checks GEOMAPIMAGE under --advanced. Specify :drawing-location as "assigned" or "missing" and :map-style as "active" or "off". A known missing prerequisite is sufficient. GEOMAP Off also establishes an inactive style for the next capture.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

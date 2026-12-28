@@ -487,3 +487,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-346 Check connectivity and host-specific access for online map styles.
 - [x] ALV-CMD-347 Check Bing map requests against BricsCAD provider availability.
 - [x] ALV-CMD-348 Check map capture direction against the required top view.
+- [x] ALV-CMD-349 Check drawing location and active map style before capture.

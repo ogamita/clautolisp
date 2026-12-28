@@ -339,6 +339,7 @@
                     :map-api-key ("configured" "missing")
                     :bing-service ("available" "unavailable")
                     :map-provider ("bing" "esri" "openstreetmap")
+                    :map-style ("active" "off")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
