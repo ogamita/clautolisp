@@ -1693,6 +1693,10 @@ ALV-CMD-351 checks GEOMAPIMAGEUPDATE under --advanced. An explicit Reload after 
 
 ALV-CMD-352 checks BricsCAD V25 GISCONVERT under --advanced. List attributes actually converted to a GIS layer in :gis-attributes and those queried exclusively through Autodesk Object Data after conversion in :object-data-reads. Use matching case-sensitive layer-qualified IDs to distinguish identically named fields.
 
+** Check drawing geolocation before opening a WMS connection
+
+ALV-CMD-353 checks BricsCAD V25 MAPCONNECT under --advanced. Set :drawing-location to "assigned" or "missing". A confirmed missing geographic location prevents WMS setup. After a GEOGRAPHICLOCATION call ALV discards the old value without assuming the dialog succeeded.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

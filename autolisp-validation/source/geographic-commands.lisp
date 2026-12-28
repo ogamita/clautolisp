@@ -178,5 +178,10 @@
          (funcall issue "ALV-CMD-352" (first args)
                   (format nil "Query ~{~A~^, ~} through the converted GIS layer. Object Data reads alone miss the new representation" fields)
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "MAPCONNECT"))
+     (when (equal "missing" (getf facts :drawing-location))
+       (funcall issue "ALV-CMD-353" (first args)
+                "Set and verify the drawing location with GEOGRAPHICLOCATION before connecting to a WMS service"
+                :warning)))
     ;; End of geographic checks.
     ))
