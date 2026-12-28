@@ -147,20 +147,26 @@ byte-count-including-terminator). Free with CFFI:FOREIGN-FREE."
      (when ,var
        (unwind-protect (progn ,@body) (%reg-close ,var)))))
 
-(defun %expand-into (source buffer count)
-  "Put SOURCE with its references expanded into BUFFER, for COUNT characters; give the number that it needs, or 0. A function of its own:
-SBCL 2.6.10 for arm64 does not compile two such calls in %EXPAND-ENVIRONMENT-STRINGS."
-  (%kernel32 "ExpandEnvironmentStringsW" :uint32 :pointer source :pointer buffer :uint32 count))
+(declaim (notinline %expand-environment-strings-into))
+(defun %expand-environment-strings-into (source buffer size)
+  "ExpandEnvironmentStringsW: expand the wide string SOURCE into BUFFER, of
+SIZE UTF-16 units. The number of units needed, the NUL included; 0 on failure."
+  (%kernel32 "ExpandEnvironmentStringsW" :uint32
+             :pointer source :pointer buffer :uint32 size))
 
 (defun %expand-environment-strings (string)
   "STRING with its %NAME% references expanded (ExpandEnvironmentStringsW)."
+  ;; The foreign call is in a function of its own, not open-coded twice here:
+  ;; SBCL 2.6.10 on arm64 fails to compile a function where the uint32 result
+  ;; of one foreign call is an argument of another and is used after it
+  ;; (sbcl-2610-registry-native-compiler-error).
   (%with-wide (source string)
-    (let ((needed (%expand-into source (cffi:null-pointer) 0)))
+    (let ((needed (%expand-environment-strings-into source (cffi:null-pointer) 0)))
       (if (zerop needed)
           string
           (let ((buffer (cffi:foreign-alloc :uint16 :count needed :initial-element 0)))
             (unwind-protect
-                 (if (zerop (%expand-into source buffer needed))
+                 (if (zerop (%expand-environment-strings-into source buffer needed))
                      string
                      (%wide-to-string buffer (* 2 needed)))
               (cffi:foreign-free buffer)))))))
