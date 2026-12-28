@@ -12091,14 +12091,14 @@
     (:id "ALV-CMD-369-NEG" :kind :negative :status :scenario :fixture "Create separately verified filtered data artifact or query actual source when needed" :expect :no-finding)
     (:id "ALV-CMD-369-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-370" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-370" :revision 2 :category :cmd :volume :cad
    :title "Crop boundary assumed fixed in WCS after cloud transform"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Crop boundary assumed fixed in WCS after cloud transform" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDCROP")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDCROP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-370-POS" :kind :positive :status :scenario :fixture "Verified crop stored relative to cloud and cloud translated or rotated" :expect :finding)
     (:id "ALV-CMD-370-NEG" :kind :negative :status :scenario :fixture "Recompute and verify required world-space crop after transform" :expect :no-finding)

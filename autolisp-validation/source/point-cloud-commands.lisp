@@ -187,6 +187,12 @@
                   (format nil "~A classification is still running. Confirm completion before reading final classes" model)
                   :warning))))
     ((equal name "POINTCLOUDCROP")
+     (loop for (id initial final) in (getf facts :crop-positions)
+           when (and (member id (getf facts :fixed-crop-anchors) :test #'equal) (not (equal initial final)))
+             do (funcall issue "ALV-CMD-370" (first args)
+                         (format nil "Crop anchor ~A moved with the cloud from ~S to ~S. Recompute the crop in world coordinates" id initial final)
+                         :warning)
+                (return))
      (let ((retained (intersection (getf facts :crop-hidden) (getf facts :scan-deletions) :test #'equal)))
        (when retained
          (funcall issue "ALV-CMD-369" (first args)
