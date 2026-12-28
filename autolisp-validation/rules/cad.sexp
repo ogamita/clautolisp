@@ -5773,14 +5773,14 @@
     (:id "ALV-CMD-072-NEG" :kind :negative :status :scenario :fixture "Establish active count before invoking or use independent selection" :expect :no-finding)
     (:id "ALV-CMD-072-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-073" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-073" :revision 2 :category :cmd :volume :cad
    :title "Unisolation assumed to restore only locally hidden entities"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Unisolation assumed to restore only locally hidden entities" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: UNISOLATEOBJECTS" "AutoLISP Spec 0.14.87 / Command Entry: ISOLATEOBJECTS" "AutoLISP Spec 0.14.87 / Command Entry: HIDEOBJECTS" "AutoLISP Spec 0.14.87 / System Variable Entry: OBJECTISOLATIONMODE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: UNISOLATEOBJECTS" "AutoLISP Spec 0.14.87 / Command Entry: ISOLATEOBJECTS" "AutoLISP Spec 0.14.87 / Command Entry: HIDEOBJECTS" "AutoLISP Spec 0.14.87 / System Variable Entry: OBJECTISOLATIONMODE" "../probes/sunset/probe-more-commands-7.lsp")
    :tests (
     (:id "ALV-CMD-073-POS" :kind :positive :status :scenario :fixture "Earlier hidden entities exist and verified UNISOLATEOBJECTS restores hidden objects globally; local cleanup must preserve earlier hidden set" :expect :finding)
     (:id "ALV-CMD-073-NEG" :kind :negative :status :scenario :fixture "Snapshot and restore required visibility state with supported mechanism or prove no preexisting hidden entities" :expect :no-finding)

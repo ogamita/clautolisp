@@ -493,6 +493,10 @@ ALV-CMD-071 checks SELECTSIMILAR under --advanced with :command-facts (:selectsi
 
 ALV-CMD-072 checks SELECTCOUNT under --advanced for AutoCAD 2026 with :command-facts (:count-state "inactive"). COUNTCLOSE ends a known active count. COUNT invalidates a prior inactive state. The archived AutoCAD 2022 window and console sweeps both report SELECTCOUNT absent, so the 2022 target does not claim this prompt contract.
 
+** Check global object visibility restoration
+
+ALV-CMD-073 checks native UNISOLATEOBJECTS under --advanced with :command-facts (:prior-hidden "isolation" :visibility-use "preserve"). This covers earlier HIDEOBJECTS and ISOLATEOBJECTS state, including subsequent local selections. An independent visibility flag is not an isolation record. Choose "restore-all" for intentional global cleanup. See probes/sunset/probe-more-commands-7.lsp.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
