@@ -11,7 +11,7 @@
     (if text (not (member text '("" "~" "?") :test #'equal))
         (and (name-of arg) (edge-input-p arg)))))
 
-(defun check-plot-command (target name args facts issue)
+(defun check-plot-command (analysis target name args values facts issue)
   (cond
     ((and (equal name "CONVERTCTB")
           (equal "created" (getf facts :ctb-result))
@@ -41,5 +41,22 @@
      (funcall issue "ALV-CMD-497" (second args)
               "This BricsCAD import opens a dialog despite FILEDIA 0. Verify the import path and check the named page setup"
               :warning))
+    ((and (equal name "-PAGESETUP") (target-matches-p target :autocad)
+          (equal "prompts" (getf facts :plot-interface))
+          (every (lambda (s) (and (stringp s) (not (member s '("" "?" "~") :test #'equal))))
+                 (list (second values) (third values))))
+     (let* ((device (second values)) (paper (third values))
+            (media (remove-if-not (lambda (row) (string-equal device (first row)))
+                                  (getf facts :plot-media)))
+            (sizes (remove-if-not (lambda (row) (string-equal paper (second row))) media))
+            (unit (reference-choice analysis name (fourth args)
+                                    '(("INCHES" "_I" "_INCHES") ("MILLIMETERS" "_M" "_MILLIMETERS")))))
+       (cond ((and media (null sizes))
+              (funcall issue "ALV-CMD-498" (third args)
+                       "The selected plotter lacks this paper size. Choose media from its supported list" :warning))
+             ((and sizes unit (not (find unit sizes :key #'third :test #'equal)))
+              (funcall issue "ALV-CMD-498" (fourth args)
+                       "These units are unavailable for this plotter and paper size. Verify the device media settings"
+                       :warning)))))
     ;; End of plot checks.
     ))

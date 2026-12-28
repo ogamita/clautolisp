@@ -2244,6 +2244,10 @@ ALV-CMD-496 checks PAGESETUP and PLOTSTAMP on AutoCAD and BricsCAD, PSOUT on Aut
 
 ALV-CMD-497 checks BricsCAD -PSETUPIN under --advanced. With :filedia 0 or a literal FILEDIA assignment and :plot-interface "dialog" confirmed on this target, flag a file and setup pair from the AutoCAD prompt sequence. A verified "prompts" branch, a dialog request, and the setup listing query are excluded.
 
+** Validate page setup media and units on the selected plotter
+
+ALV-CMD-498 checks AutoCAD -PAGESETUP under --advanced. Set :plot-interface "prompts" and give :plot-media rows ("device" "paper" "MILLIMETERS" or "INCHES"), one per supported combination in the complete inventory of each listed device. Check the first three answers. Unlisted devices, defaults and unresolved units are inconclusive.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

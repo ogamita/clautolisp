@@ -14704,14 +14704,14 @@
     (:id "ALV-CMD-497-NEG" :kind :negative :status :scenario :fixture "Use target-specific verified import path and validate imported named setup" :expect :no-finding)
     (:id "ALV-CMD-497-UNKNOWN" :kind :unknown :status :scenario :fixture "BricsCAD command availability known but prompt mode not verified" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-498" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-498" :revision 2 :category :cmd :volume :cad
    :title "Page setup assumes configured device supports requested paper size and units"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :geometry-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Page setup assumes configured device supports requested paper size and units" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: -PAGESETUP")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -PAGESETUP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-498-POS" :kind :positive :status :scenario :fixture "Verified requested paper size or units are unsupported by selected output device despite valid command tokens" :expect :finding)
     (:id "ALV-CMD-498-NEG" :kind :negative :status :scenario :fixture "Resolve media against selected device and validate plot units before configuring" :expect :no-finding)
