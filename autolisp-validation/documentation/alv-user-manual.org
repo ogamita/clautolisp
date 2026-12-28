@@ -594,6 +594,10 @@ ALV-CMD-077 checks native XCLIP under --advanced with :command-facts (:xref-enti
 
 ALV-CMD-078 checks native -OVERKILL and OVERKILL under --advanced with :command-facts (:overlap-entities ("a" "b") :protected-difference "layer"). Name coincident objects differing only by the protected property. For a dialog or retained settings also supply :overkill-ignore. Explicit Ignore choices take precedence. Keywords follow Cador command-overkill.lisp and probes/sunset/overkill-options.scr.
 
+** Check EXPLODE selections on locked or frozen layers
+
+ALV-CMD-079 checks native EXPLODE under --advanced with :command-facts (:locked-entities ("part") :frozen-entities ("other") :explode-use "primitives"). A verified excluded selection cannot provide primitive objects. Use "eligible-only" when skipped entities are allowed. The MINSERT check remains separate.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

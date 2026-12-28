@@ -107,6 +107,7 @@
                     :clip-use ("source-removal" "display")
                     :protected-difference ("color" "layer" "linetype" "scale" "weight" "thickness" "transparency" "plot-style" "material")
                     :overkill-ignore ("none" "all" "color" "layer" "linetype" "scale" "weight" "thickness" "transparency" "plot-style" "material")
+                    :explode-use ("primitives" "eligible-only")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

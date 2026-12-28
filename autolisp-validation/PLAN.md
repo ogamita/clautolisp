@@ -217,3 +217,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-076 Check WBLOCK output axes against the active UCS.
 - [x] ALV-CMD-077 Check XCLIP intent against display-only clipping.
 - [x] ALV-CMD-078 Check protected properties in OVERKILL selections.
+- [x] ALV-CMD-079 Check EXPLODE selections on locked or frozen layers.
