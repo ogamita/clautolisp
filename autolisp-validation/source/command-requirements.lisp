@@ -129,6 +129,7 @@
                     :reference-session ("active" "inactive")
                     :refedit-result ("success" "failed")
                     :refclose-result ("success" "failed")
+                    :reference-changes ("required" "temporary")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

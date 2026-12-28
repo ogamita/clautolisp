@@ -6592,14 +6592,14 @@
     (:id "ALV-CMD-098-NEG" :kind :negative :status :scenario :fixture "Authorize source write or discard edits" :expect :no-finding)
     (:id "ALV-CMD-098-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-099" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-099" :revision 2 :category :cmd :volume :cad
    :title "Discarded working-set edits treated as persisted"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Discarded working-set edits treated as persisted" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: REFCLOSE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: REFCLOSE" "../probes/sunset/probe-refedit.lsp")
    :tests (
     (:id "ALV-CMD-099-POS" :kind :positive :status :scenario :fixture "Successful REFCLOSE Discard followed by downstream requirement for the discarded change" :expect :finding)
     (:id "ALV-CMD-099-NEG" :kind :negative :status :scenario :fixture "Save authorized changes successfully or avoid relying on discarded edit" :expect :no-finding)

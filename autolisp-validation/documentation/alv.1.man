@@ -311,6 +311,8 @@ ALV-CMD-096 checks AutoCAD PDFSHXTEXT and -PDFSHXTEXT under --advanced with :com
 ALV-CMD-097 checks native REFEDIT and -REFEDIT under --advanced with :command-facts (:reference-session "active"). A second edit requires closing the current one. Use :refedit-result "success" or :refclose-result "success" for confirmed transitions. Failed closure retains the active session. See probes/sunset/probe-refedit.lsp.
 .PP
 ALV-CMD-098 checks native REFCLOSE Save under --advanced with :command-facts (:reference-session "active" :xref-source "parts/a.dwg" :writable-drawings ("root.dwg")). Use resolved paths with the same spelling. A missing write list is unknown. An empty list authorizes no writes. Discard does not save to the source file.
+.PP
+ALV-CMD-099 checks native REFCLOSE Discard under --advanced with :command-facts (:reference-session "active" :refclose-result "success" :reference-changes "required"). Choose "temporary" for disposable edits. Unknown or failed close outcomes do not establish loss of the change.
 .SH EXIT STATUS
 .TP
 .B 0

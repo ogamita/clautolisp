@@ -10,7 +10,7 @@
   ;; Carry only reference edit facts across these commands.
   (let ((missing (gensym)))
     (list* :reference-session session
-           (loop for key in '(:refclose-result :refedit-result :xref-source :writable-drawings)
+           (loop for key in '(:refclose-result :refedit-result :reference-changes :xref-source :writable-drawings)
                  for value = (getf facts key missing)
                  unless (eq missing value) append (list key value)))))
 
@@ -35,6 +35,10 @@
                (funcall issue "ALV-CMD-098" (second args)
                         (format nil "REFCLOSE Save would write ~A outside the authorized drawing set" path)
                         :warning))))
+         (when (and (equal choice "DISCARD") (equal "success" outcome)
+                    (equal "required" (getf facts :reference-changes)))
+           (funcall issue "ALV-CMD-099" (second args)
+                    "REFCLOSE Discard abandons edits required later. Verify authorization before saving them" :warning))
          (when (and choice outcome)
            (setf (effect-state-facts state)
                  (if (equal "success" outcome)

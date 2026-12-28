@@ -597,6 +597,10 @@ ALV-CMD-097 checks native REFEDIT and -REFEDIT under --advanced with :command-fa
 
 ALV-CMD-098 checks native REFCLOSE Save under --advanced with :command-facts (:reference-session "active" :xref-source "parts/a.dwg" :writable-drawings ("root.dwg")). Use resolved paths with the same spelling. A missing write list is unknown. An empty list authorizes no writes. Discard does not save to the source file.
 
+** Check discarded reference edits against persistence requirements
+
+ALV-CMD-099 checks native REFCLOSE Discard under --advanced with :command-facts (:reference-session "active" :refclose-result "success" :reference-changes "required"). Choose "temporary" for disposable edits. Unknown or failed close outcomes do not establish loss of the change.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

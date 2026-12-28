@@ -237,3 +237,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-096 Check PDF SHX recovery for unsupported big fonts.
 - [x] ALV-CMD-097 Track active in-place reference edits.
 - [x] ALV-CMD-098 Check REFCLOSE Save against authorized drawing paths.
+- [x] ALV-CMD-099 Check discarded reference edits against persistence requirements.
