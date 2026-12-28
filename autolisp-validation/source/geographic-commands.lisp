@@ -179,6 +179,13 @@
                   (format nil "Query ~{~A~^, ~} through the converted GIS layer. Object Data reads alone miss the new representation" fields)
                   :warning))))
     ((and (eq target :bricscad-v25) (equal name "MAPCONNECT"))
+     (when (and (equal "download" (getf facts :wms-operation))
+                (not (equal "missing" (getf facts :drawing-location)))
+                (outside-output-root-p (export-components (getf facts :artifact-root))
+                                       (export-components (getf facts :drawing-folder))))
+       (funcall issue "ALV-CMD-354" (first args)
+                "MAPCONNECT downloads tiles to a drawing folder outside the approved artifact root. Isolate or authorize the destination"
+                :warning))
      (when (equal "missing" (getf facts :drawing-location))
        (funcall issue "ALV-CMD-353" (first args)
                 "Set and verify the drawing location with GEOGRAPHICLOCATION before connecting to a WMS service"

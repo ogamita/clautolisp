@@ -1668,6 +1668,10 @@ ALV-CMD-352 checks BricsCAD V25 GISCONVERT under --advanced. List attributes act
 
 ALV-CMD-353 checks BricsCAD V25 MAPCONNECT under --advanced. Set :drawing-location to "assigned" or "missing". A confirmed missing geographic location prevents WMS setup. After a GEOGRAPHICLOCATION call ALV discards the old value without assuming the dialog succeeded.
 
+** Check WMS tile downloads against the authorized artifact root
+
+ALV-CMD-354 checks BricsCAD V25 MAPCONNECT under --advanced with the security profile. Set :wms-operation to "download" or "connect" for the actual dialog action. Compare the resolved Windows :drawing-folder destination to :artifact-root by path components, including drive and UNC paths. Omit unresolved paths. No filesystem access is performed.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

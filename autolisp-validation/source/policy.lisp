@@ -273,6 +273,7 @@
     (:dwgprefix "C:/drawings/")
     (:render-read-folder "C:/work")
     (:artifact-root "C:/artifacts")
+    (:drawing-folder "C:/drawings")
     (:assembly-write-root "C:/exports")
     (:cui-groups (("Office" ("Stamp"))))
     (:cui-selected-group "Office")

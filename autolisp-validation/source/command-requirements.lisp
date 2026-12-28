@@ -341,6 +341,7 @@
                     :map-provider ("bing" "esri" "openstreetmap")
                     :map-style ("active" "off")
                     :map-image-use ("refresh" "cached")
+                    :wms-operation ("download" "connect")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
