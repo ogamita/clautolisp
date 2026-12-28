@@ -652,6 +652,10 @@ ALV-CMD-098 checks native REFCLOSE Save under --advanced with :command-facts (:r
 
 ALV-CMD-099 checks native REFCLOSE Discard under --advanced with :command-facts (:reference-session "active" :refclose-result "success" :reference-changes "required"). Choose "temporary" for disposable edits. Unknown or failed close outcomes do not establish loss of the change.
 
+** Check REFSET membership changes outside an active edit
+
+ALV-CMD-100 checks native REFSET Add and Remove under --advanced with :command-facts (:reference-session "inactive"). A successful REFCLOSE establishes an inactive session. A confirmed REFEDIT starts an active one. Unknown session state or ambiguous options cannot prove misuse. See the noset trace in probes/sunset/probe-refedit.lsp.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

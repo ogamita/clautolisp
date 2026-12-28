@@ -238,3 +238,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-097 Track active in-place reference edits.
 - [x] ALV-CMD-098 Check REFCLOSE Save against authorized drawing paths.
 - [x] ALV-CMD-099 Check discarded reference edits against persistence requirements.
+- [x] ALV-CMD-100 Check REFSET membership changes outside an active edit.
