@@ -241,15 +241,37 @@ made of the second part, or NIL. OPENED says to take a closed curve as an open o
 
 ;;; --- where the entity meets the edges ---------------------------------------------------------------------
 
-(defun %flat-copy (entity)
-  "A copy of ENTITY in the plane of the screen, where the products look for the meetings unless PROJMODE is 0."
-  (make-entity-handle
-   :id (entity-handle-id entity) :kind (entity-handle-kind entity)
-   :data (loop for (code . value) in (entity-handle-data entity)
-               collect (cons code (cond ((and (member code '(10 11)) (consp value))
-                                         (list (first value) (second value) 0.0d0))
-                                        ((eql code 38) 0.0d0)
-                                        (t value))))))
+(defun %flat-copy (entity &optional slope)
+  "A copy of ENTITY in the plan, where the products look for the meetings unless PROJMODE is 0. SLOPE, that of %VIEW-SLOPE, carries
+it there along the view."
+  (let ((height (%num (%group (entity-handle-data entity) 38 0))))
+    (make-entity-handle
+     :id (entity-handle-id entity) :kind (entity-handle-kind entity)
+     :data (loop for (code . value) in (entity-handle-data entity)
+                 collect (cons code (cond ((and (member code '(10 11)) (consp value))
+                                           (let ((place (if slope (%v- (%xy value) (%v* (or (third value) height) slope)) value)))
+                                             (list (first place) (second place) 0.0d0)))
+                                          ((eql code 38) 0.0d0)
+                                          (t value)))))))
+
+(defun %copy-as-edge (entity)
+  (make-entity-handle :id (entity-handle-id entity) :kind (entity-handle-kind entity) :data (copy-alist (entity-handle-data entity))))
+
+(defun %view-slope (host)
+  "When PROJMODE is 2, how far the view goes in X and in Y for each unit of height; NIL when it looks down, or along the plan."
+  (when (eql 2 (%sysvar-value host "PROJMODE" 1))
+    (destructuring-bind (x y z) (funcall '%view-way host)
+      (unless (or (< (abs z) 1d-9) (and (< (abs (/ x z)) 1d-12) (< (abs (/ y z)) 1d-12)))
+        (list (/ x z) (/ y z))))))
+
+(defun %out-of-slope (entity slope point)
+  "The place on ENTITY of the POINT of its %FLAT-COPY along SLOPE."
+  (let ((data (entity-handle-data entity)))
+    (if (eq :line (entity-handle-kind entity))
+        (let* ((flat (entity-handle-data (%flat-copy entity slope))) (a (%xy (%group flat 10))) (b (%xy (%group flat 11)))
+               (part (if (< (%distance-2d a b) 1d-12) 0 (%line-param a b point))) (from (%xy (%group data 10))))
+          (%v+ from (%v* part (%v- (%xy (%group data 11)) from))))
+        (%v+ point (%v* (%num (or (third (%group data 10)) (%group data 38) 0)) slope)))))
 
 (defun %points-in-common (host one other option)
   "Where two entities meet, as IntersectWith gives it, ((X Y) ...): nowhere, when it does not know one of them."
@@ -263,23 +285,25 @@ made of the second part, or NIL. OPENED says to take a closed curve as an open o
   (let* ((flat (not (eql 0 (%sysvar-value host "PROJMODE" 1))))
          (longer (eql 1 (%sysvar-value host "EDGEMODE" 0)))
          (option (+ (if extended 1 0) (if longer 2 0)))
-         (form (%cut-form host entity)) (own (if flat (%flat-copy form) form))
+         (slope (%view-slope host))
+         (form (%cut-form host entity)) (own (if flat (%flat-copy form slope) form))
          (spline (and (eq :spline (entity-handle-kind own)) (%spline-form own))))
     (loop for edge in edges
           append (unless (equal (entity-handle-id edge) (entity-handle-id entity))
                    (loop for curve in (%edge-curves host edge)
-                         for other = (if flat (%flat-copy curve) curve)
-                         append (cond (spline
-                                       (flet ((at (u) (%spline-point spline u)))
-                                         (loop for u in (%crossings host #'at (%spline-samples spline) other longer)
-                                               collect (%xy (at u)))))
-                                      ((eq :spline (entity-handle-kind other))
-                                       (let ((edge-form (%spline-form other)))
-                                         (when edge-form
-                                           (flet ((at (u) (%spline-point edge-form u)))
-                                             (loop for u in (%crossings host #'at (%spline-samples edge-form) own extended)
-                                                   collect (%xy (at u)))))))
-                                      (t (%points-in-common host own other option))))))))
+                         for other = (if flat (%flat-copy curve slope) curve)
+                         for met = (cond (spline
+                                          (flet ((at (u) (%spline-point spline u)))
+                                            (loop for u in (%crossings host #'at (%spline-samples spline) other longer)
+                                                  collect (%xy (at u)))))
+                                         ((eq :spline (entity-handle-kind other))
+                                          (let ((edge-form (%spline-form other)))
+                                            (when edge-form
+                                              (flet ((at (u) (%spline-point edge-form u)))
+                                                (loop for u in (%crossings host #'at (%spline-samples edge-form) own extended)
+                                                      collect (%xy (at u)))))))
+                                         (t (%points-in-common host own other option)))
+                         append (if slope (mapcar (lambda (point) (%out-of-slope form slope point)) met) met))))))
 
 (defun %curves-that-cut (host entity edges)
   "The curves of EDGES when ENTITY is an MLINE, whose lines are cut one by one."
@@ -457,9 +481,14 @@ of it, there; on AutoCAD at the first corner of a CROSSING, and nowhere for a fe
                 inside)
               (let ((first (%xy (first points)))) (and crossing (in-p first) first))))))))
 
-(defun %fence-picks (host points &optional once)
-  "What a fence through POINTS meets, ((ENTITY . POINT) ...) along it; an entity comes for its first meeting
-only when ONCE."
+(defun %fence-picks (host points)
+  "What a fence through POINTS meets, ((ENTITY . POINT) ...) along it."
+  (let ((place (funcall '%screen-place host)))
+    (if place
+        (funcall '%fence-picks-on-screen host (mapcar place points) place)
+        (%fence-picks-from-above host points))))
+
+(defun %fence-picks-from-above (host points)
   (let ((picks '()))
     (loop for (from to) on points while to
           do (let* ((way (%v- (%xy to) (%xy from)))
@@ -471,14 +500,22 @@ only when ONCE."
                                             collect (cons entity point)))))
                (dolist (pick (sort (reverse met) #'<
                                    :key (lambda (pick) (%dot-product (%v- (cdr pick) (%xy from)) way))))
-                 (unless (and once (assoc (car pick) picks)) (push pick picks)))))
+                 (push pick picks))))
     (nreverse picks)))
 
 (defun %crossing-picks (host p1 p2)
-  "What the rectangle of two corners meets, clockwise from the first."
-  (destructuring-bind ((x1 y1) (x2 y2)) (list (%xy p1) (%xy p2))
-    (let ((a (list x1 y1)) (b (list x1 y2)) (c (list x2 y2)) (d (list x2 y1)))
-      (%fence-picks host (if (plusp (* (- x2 x1) (- y2 y1))) (list a b c d a) (list a d c b a)) t))))
+  "What the rectangle of the screen with two corners meets, clockwise from the first."
+  (let ((place (funcall '%screen-place host)))
+    (destructuring-bind ((x1 y1) (x2 y2)) (mapcar (or place #'%xy) (list p1 p2))
+      (let* ((a (list x1 y1)) (b (list x1 y2)) (c (list x2 y2)) (d (list x2 y1))
+             (points (if (plusp (* (- x2 x1) (- y2 y1))) (list a b c d a) (list a d c b a))))
+        (cond ((null place) (%fence-picks-from-above host points))
+              ((and (< (min (abs (- x2 x1)) (abs (- y2 y1))) 1d-9)
+                    (progn (%report-edit-option "a crossing window of TRIM or EXTEND that is seen as a line" "it takes nothing"
+                                                "it takes what it meets")
+                           (not (%command-bricscad-p))))
+               '())
+              (t (funcall '%fence-picks-on-screen host points place)))))))
 
 (defun %trim-setting (host tokens variable names)
   "Set VARIABLE by the option that comes next in TOKENS, one of NAMES, ((VALUE SPELLING...) ...)."
@@ -499,7 +536,7 @@ Edge, eRase and Undo."
                        edges (cond ((null selected) :all)
                                    ((%command-bricscad-p) selected)
                                    (t (loop for edge in selected
-                                            append (mapcar #'%flat-copy (%edge-curves host edge))))))))
+                                            append (mapcar #'%copy-as-edge (%edge-curves host edge))))))))
              ;; BricsCAD asks a program for the edges whatever the mode is
              (quick-p () (and (eql 1 (%sysvar-value host "TRIMEXTENDMODE" 1)) (not (%command-bricscad-p))))
              (edges-now ()
@@ -527,19 +564,23 @@ Edge, eRase and Undo."
                                         (%polyline-vertices host entity))))
                       (second (funcall operation host entity pick (edges-now))))
                  (cond ((and trims (eq :all edges) (quick-p) (member second '(:none :all)))
-                        (erase entity))
+                        (erase entity)
+                        t)
                        ((not (keywordp second))
                         (note-edge entity)
                         (push (lambda ()
                                 (when second (%erase-entity-and-run host second))
                                 (when run (%set-polyline-run host entity run))
                                 (%become entity kind data))
-                              steps)))))
-             (change-all (picks)
-               (loop for (entity . point) in picks
-                     unless (or (entity-handle-deleted-p entity)
-                                (eq :none (nth-value 2 (%path-range (%cut-form host entity)))))
-                       do (change entity point)))
+                              steps)
+                        t))))
+             (change-all (picks &optional once)
+               ;; a crossing window changes each object ONCE: where it is met first and the change is possible
+               (let ((done '()))
+                 (loop for (entity . point) in picks
+                       unless (or (entity-handle-deleted-p entity) (member entity done)
+                                  (eq :none (nth-value 2 (%path-range (%cut-form host entity)))))
+                         do (when (and (change entity point) once) (push entity done)))))
              (change-hatches (points crossing)
                (when (and trims (rest points))
                  (loop for entity in (%selectable-entities host)
@@ -577,7 +618,7 @@ Edge, eRase and Undo."
              (pop tokens)
              (let* ((p1 (%command-token-point (pop tokens))) (p2 (%command-token-point (pop tokens))))
                (setf start p1)
-               (change-all (%crossing-picks host p1 p2))
+               (change-all (%crossing-picks host p1 p2) t)
                (destructuring-bind ((x1 y1) (x2 y2)) (list (%xy p1) (%xy p2))
                  (change-hatches (list p1 (list x1 y2) p2 (list x2 y1) p1) t))))
             (t (multiple-value-bind (entity pick rest) (%take-pick host tokens)
@@ -605,7 +646,7 @@ Edge, eRase and Undo."
         (%note-refused-input "BREAK of ~A" (%entity-type entity))
         (return-from %cmd-break (%cmd-break-again host tokens)))
       (when entity
-        (flet ((take-point () (let ((point (%command-token-point (first tokens)))) (when point (pop tokens) (%xy point)))))
+        (flet ((take-point () (let ((point (%command-token-point (first tokens)))) (when point (pop tokens) (funcall '%place-as-seen host entity point)))))
           (cond ((%command-option-p (first tokens) "f" "first") (pop tokens) (setf first (take-point)))
                 ;; an entity given without a point asks for the first one
                 ((null first) (setf first (take-point))))

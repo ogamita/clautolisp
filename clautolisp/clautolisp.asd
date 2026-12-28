@@ -1111,6 +1111,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/solid-stretch-tests")
    (:file "autolisp-builtins-core/tests/picks-of-solids-tests")
    (:file "autolisp-builtins-core/tests/picks-in-views-tests")
+   (:file "autolisp-builtins-core/tests/edits-in-views-tests")
    (:file "autolisp-builtins-core/tests/real-variables-tests")
    (:file "autolisp-builtins-core/tests/sheet-commands-tests")
    (:file "autolisp-builtins-core/tests/common-members-tests")

@@ -9,9 +9,11 @@
 Since 2.6.259 points, windows, fences and object snaps take each object where the screen shows it, as AutoCAD 2022 and BricsCAD V25
 and V27 do (=probes/sunset/probe-picks-in-views.lsp=, =cador/source/view-picks.lisp=). Not done:
 
-- The part of a block that =NENTSEL= and =NENTSELP= find, and the side that FILLET, TRIM, EXTEND, BREAK, OFFSET and the like take of an
-  object: there the point is still that seen from above.
-- =SUBENTITIES= of a point (the commands on faces and edges look along the view already).
+- Since 2.6.260 the points of the editing commands, the fences of TRIM and EXTEND and the parts of blocks follow the view too
+  (=probes/sunset/probe-edits-in-views.lsp=, =-2= and =-3=). Left there: objects that stand in another plane than that of the world are
+  not trimmed, broken, offset or filleted in it (the products do it, in a UCS of that plane); which half of a line that leaves the
+  plane a crossing window of TRIM takes on AutoCAD, in a view from a side (mostly the other one than BricsCAD, which goes clockwise
+  round the window as in plan); and AutoCAD does nothing when the first corner of the window is on the cutting edge.
 - A view in perspective is taken for one without.
 - A polygon that is seen edge-on: =CPolygon= gives nothing on AutoCAD; =WPolygon= gives on BricsCAD the objects that lie on that line.
 - The QUAdrant of a circle seen edge-on, of which the products give none; which of two points of an object that look the same NEArest

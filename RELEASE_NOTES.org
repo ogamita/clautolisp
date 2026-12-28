@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.259 / alfe 2.6.259 /
-read-autolisp 2.6.259). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.260 / alfe 2.6.260 /
+read-autolisp 2.6.260). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1922,6 +1922,14 @@ counts, too. In plan, windows of SSGET follow the arcs of polylines and circles 
 moves the points that are seen in the window. The option View of MIRROR3D and SLICE is right in a UCS that is not parallel to the
 world. A viewport that looks from a side plots lines, circles and curves at their height. Measured on AutoCAD 2022 and BricsCAD V25
 and V27. *alfe on Clozure CL*: =--timeout= ends an endless action every time; about one in 60 went on for ever.
+
+*2.6.260*: *Editing goes by the view.* In a view from a side, the points of FILLET, CHAMFER, TRIM, EXTEND, BREAK, LENGTHEN, OFFSET
+and the other commands that take an object at a point are carried along the view to the object, and the fences and crossing windows
+of TRIM and EXTEND lie on the screen, as in AutoCAD and BricsCAD; NENTSEL, NENTSELP, NCOPY and -REFEDIT find the part of a block
+that the view shows. TRIM and EXTEND follow PROJMODE 2, by which the edges cut where they are seen to, and under the AutoCAD
+dialects PROJMODE 0 no longer cuts at edges of another height. A crossing window of EXTEND that meets an object first near the end
+where nothing can be done goes on to the other. Under the AutoCAD dialects, FILLET and CHAMFER cut the corner of two segments of one
+polyline when points give them (as =(NAME POINT)= AutoCAD leaves it).
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

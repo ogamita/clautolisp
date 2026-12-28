@@ -107,12 +107,13 @@ sides until RETURN; Undo; RETURN or Exit."
           ((%command-option-p (first tokens) "u" "undo") (pop tokens) (undo))
           (t (multiple-value-bind (entity pick rest) (%take-pick host tokens)
                (unless entity (return))
-               (setf tokens rest)
+               (setf pick (or (%command-token-point (first tokens)) pick) tokens rest)
                (let ((erase (getf (cador-edit-choices host) :offset-erases))
                      (multiple (when (%command-option-p (first tokens) "m" "multiple") (pop tokens) t)))
                  (loop
                    (let ((side (%command-token-point (first tokens))))
                      (cond (side (pop tokens)
+                                 (setf side (funcall '%on-the-plane-as-seen host entity side))
                                  (let ((new (beside entity side erase)))
                                    ;; BricsCAD counts the pick of a line or a circle, not the side
                                    (when (and pick (%command-bricscad-p)

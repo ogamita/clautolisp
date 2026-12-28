@@ -385,7 +385,7 @@ there is nothing at the point, and 52 for RETURN; or a keyword."
 (defun %nested-answer (host entity point rows)
   "(ENAME POINT) of what NENTSEL finds of ENTITY at POINT, and for a part of a block the matrix from the block
 to the world and the inserts that hold it, the innermost first. ROWS: as four rows of four."
-  (multiple-value-bind (distance part containers affine) (%nested-part host entity (%xy (%world-point host point)))
+  (multiple-value-bind (distance part containers affine) (%nested-part host entity (%world-point host point))
     (declare (ignore distance))
     (flet ((name (entity) (handle->ename host (entity-handle-id entity))))
       (list* (name (or part entity)) point

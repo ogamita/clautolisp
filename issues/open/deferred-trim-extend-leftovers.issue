@@ -35,7 +35,7 @@ Left:
   - AutoCAD writes the part of a circular loop as a chord in one case; here it stays an arc;
   - the frame of a text with descenders differs: AutoCAD's own vertical measures of "gjg" and "xxx" are not ours
     (-1.853 for -1.632, 2.717 for 2.923, of a text of height 3).
-- Project View (PROJMODE 2) looks along the axis Z, as Ucs does; and Ucs does it along that of the world.
+- Project Ucs (PROJMODE 1) looks along the axis Z of the world. View (PROJMODE 2) follows the view since 2.6.260.
 - The options Hatch edges and Shift. Fence and Crossing pass what lies wholly in the window.
 - TRIMEXTENDMODE 1, the quick mode. BricsCAD V27 asks a program for the edges all the same (measured), and the
   BricsCAD dialects do so for a typed command too, where the product would not. The AutoCAD dialects take

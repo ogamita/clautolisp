@@ -164,7 +164,7 @@ gone or has no such point."
     (cond ((null there) nil)
           ((eq there entity) (list (entity-handle-id entity)))
           ((eq :insert (entity-handle-kind there))
-           (multiple-value-bind (distance part containers) (%nested-part host there (%xy point))
+           (multiple-value-bind (distance part containers) (%nested-part host there (%3d point))
              (declare (ignore distance))
              (and part (not (member (entity-handle-kind part) '(:vertex :attrib)))
                   (append (mapcar #'entity-handle-id (reverse containers)) (list (entity-handle-id part)))))))))
