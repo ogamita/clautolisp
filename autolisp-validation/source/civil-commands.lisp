@@ -301,7 +301,14 @@
                   (format nil "Contours ~{~A~^, ~} lack editable TIN topology and source links. Keep the original surface" used)
                   :warning))))
     ((equal name "TINMERGE")
-     (let ((picks (tin-selection args)))
+     (multiple-value-bind (picks reply) (tin-selection args)
+       (when (and picks (reference-choice analysis name reply '(("YES" "_Y" "_YES"))))
+         (let ((lost (find-if (lambda (item) (selected-entity-p item facts :required-originals))
+                              (cons (second args) picks))))
+           (when lost
+             (funcall issue "ALV-CMD-327" reply
+                      (format nil "Removing merged surfaces discards required original ~A. Keep originals or migrate references" (name-of lost))
+                      :warning))))
        (when (and picks (selected-entity-p (second args) facts :merge-base)
                   (not (find (name-of (second args)) picks :key #'name-of :test #'string-equal)))
          (let ((changed (first-height-change (getf facts :merge-overlap) (getf facts :fixed-heights))))

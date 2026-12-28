@@ -1509,6 +1509,10 @@ ALV-CMD-325 checks BricsCAD V25 TINEXTRACT under --advanced. No command-line opt
 
 ALV-CMD-326 checks BricsCAD V25 TINMERGE under --advanced. Identify the base variable via :merge-base and supply :merge-overlap rows (location-ID base-height overlay-height) for the selected surfaces in their actual order. Use signed integers in common units and :fixed-heights for protected location IDs. The overlay height is the final value at each covered location.
 
+** Check TIN merge removal replies against later source uses
+
+ALV-CMD-327 checks BricsCAD V25 TINMERGE under --advanced. Put original surface variables still needed after the merge in :required-originals. Match an explicit Yes response after the completed selection of additional surfaces. Retained originals and unknown replies are excluded.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
