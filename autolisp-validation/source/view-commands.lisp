@@ -251,5 +251,14 @@
      (funcall issue "ALV-CMD-242" (first args)
               "MIGRATEMATERIALS adds materials to the user library in Application Data. Verify authorization or isolate the library"
               :warning))
+    ((and (eq target :bricscad-v25) (equal name "PLACEVIEW")
+          (equal "paper" (getf facts :space)) (stringp (third values))
+          (not (member (third values) '("" "?") :test #'equal)))
+     (let ((source (export-components (second values)))
+           (destination (export-components (getf facts :active-drawing))))
+       (when (and source (equalp source destination))
+         (funcall issue "ALV-CMD-243" (second args)
+                  "PLACEVIEW cannot place a named view in its source drawing. Choose a different destination layout drawing"
+                  :warning))))
     ;; End of view checks.
     ))
