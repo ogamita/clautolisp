@@ -458,6 +458,7 @@
                     :unit-change ("display" "cancelled")
                     :panel-action ("visibility" "operation")
                     :panel-use ("model" "completion" "visibility")
+                    :view-use ("geometry" "presentation")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

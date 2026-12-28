@@ -2380,6 +2380,10 @@ ALV-CMD-530 checks BricsCAD V25 QQUIT under --advanced. Compare :open-drawings w
 
 ALV-CMD-531 checks the documented palette, ribbon and panel commands under --advanced. Specify :panel-action "visibility" for a verified panel-only invocation on the installed product, or "operation" for a separate action. Set :panel-use to "model", "completion" or "visibility". Do not infer completion of a model operation from a panel opening or closing.
 
+** Distinguish view navigation and redraws from geometry edits
+
+ALV-CMD-532 checks documented display, navigation and window commands under --advanced. Specify :view-use "geometry" when a consumer expects the command itself to change model geometry, or "presentation" for display, camera and window effects. Availability without a documented effect is inconclusive.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

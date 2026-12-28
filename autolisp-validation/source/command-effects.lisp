@@ -13,6 +13,10 @@
       "CONTENTBROWSEROPEN" "VISIBILITYSTATESPANELCLOSE" "VISIBILITYSTATESPANELOPEN")
     (:panel :native "RIBBON" "RIBBONCLOSE" "PROPERTIESCLOSE" "QCCLOSE" "MATBROWSERCLOSE"
       "MATBROWSEROPEN")
+    (:presentation :autocad "-VPOINT" "NAVBAR" "NAVSWHEEL" "NAVVCUBE" "TASKBAR" "TRAYSETTINGS")
+    (:presentation :bricscad-v25 "DDVPOINT" "LOOKFROM" "NAVIGATE" "RTLOOK" "RTROT" "RTROTCTR"
+      "WCASCADE" "WHTILE" "WIARRANGE" "WNEXT" "WPREV" "WVTILE" "SCROLLBAR" "STATBAR")
+    (:presentation :native "REDRAW" "REDRAWALL" "UCSICON" "SYSWINDOWS")
     ))
 
 (defun command-effect-p (target name group)
@@ -27,6 +31,11 @@
           (command-effect-p target name :panel))
      (funcall issue "ALV-CMD-531" (first args)
               (format nil "~A only changes panel visibility here. Invoke and verify the required operation separately" name)
+              :warning))
+    ((and (equal "geometry" (getf facts :view-use))
+          (command-effect-p target name :presentation))
+     (funcall issue "ALV-CMD-532" (first args)
+              (format nil "~A affects the display or workspace. Apply an explicit edit to change model geometry" name)
               :warning))
     ;; End of command effect checks.
     ))
