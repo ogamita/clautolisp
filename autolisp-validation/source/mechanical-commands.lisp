@@ -89,6 +89,17 @@
      (funcall issue "ALV-CMD-135" (first args)
               "MECHANICALBLOCKS enables block creation by default. Choose a legacy component or adapt the consumer"
               :warning))
+    ((and (equal name "DEPARAMETRIZE") (equal "success" (getf facts :deparametrize-result)))
+     (let* ((needed (intersection (getf facts :parameter-edits) (getf facts :parametric-inserts)
+                                  :test #'string-equal))
+            (all (reference-choice analysis name (second args)
+                                   '(("ENTIRE DRAWING" "_E" "_ENTIRE" "_ENTIRE DRAWING"))))
+            (item (if all (and needed (second args))
+                      (find-if (lambda (pick) (member (name-of pick) needed :test #'string-equal))
+                               (named-selection (rest args))))))
+       (when item
+         (funcall issue "ALV-CMD-137" item
+                  "DEPARAMETRIZE makes the insert static. Keep a parametric source for later edits" :warning))))
     ((equal name "BMDISSOLVE") (dissolve-components (rest args) facts state issue))
     ((and (equal name "BMOPENCOPY") (selected-entity-p (second args) facts :external-components)
           (equal "success" (getf facts :copy-open-result))

@@ -7346,14 +7346,14 @@
     (:id "ALV-CMD-136-NEG" :kind :negative :status :scenario :fixture "Select intended entities only or explicitly authorize global deletion" :expect :no-finding)
     (:id "ALV-CMD-136-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-137" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-137" :revision 2 :category :cmd :volume :cad
    :title "Converted static block assumed to retain parametric behavior"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Converted static block assumed to retain parametric behavior" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: DEPARAMETRIZE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DEPARAMETRIZE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-137-POS" :kind :positive :status :scenario :fixture "Known successful deparametrization and consumer requires editable parametric operation" :expect :finding)
     (:id "ALV-CMD-137-NEG" :kind :negative :status :scenario :fixture "Keep parametric source or adjust downstream operation to static geometry" :expect :no-finding)

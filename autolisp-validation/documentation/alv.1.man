@@ -387,6 +387,8 @@ ALV-CMD-134 checks successful BricsCAD V25 BMUNMECH under --advanced with :unmec
 ALV-CMD-135 checks BricsCAD V25 BMNEW and BMFORM with :component-consumer "legacy" under --advanced. Set :mechanicalblocks 1 or use a literal SETVAR. For BMFORM, set :bmform-mode "default" for a verified default choice. Explicit component or block options are excluded. The catalog default alone does not establish a registry setting.
 .PP
 ALV-CMD-136 checks native DELCONSTRAINT All under --advanced. List known constrained entities in :constrained-entities ("a" "b") and those authorized for removal in :constraint-scope ("a"). An empty scope protects every known constraint, while omission is unknown. A named selection does not request global deletion.
+.PP
+ALV-CMD-137 checks successful BricsCAD V25 DEPARAMETRIZE under --advanced with :deparametrize-result "success". Identify known parametric inserts in :parametric-inserts ("part") and later editing requirements in :parameter-edits ("part"). The Entire drawing option covers every known parametric insert.
 .SH EXIT STATUS
 .TP
 .B 0

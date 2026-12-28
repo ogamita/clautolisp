@@ -193,6 +193,8 @@
     (:healed-openings ("window"))
     (:constrained-entities ("a" "b"))
     (:constraint-scope ("a"))
+    (:parametric-inserts ("part"))
+    (:parameter-edits ("part"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
