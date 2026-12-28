@@ -303,3 +303,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-162 Check coplanarity of selected structural profile axes.
 - [x] ALV-CMD-163 Check BIM tag and reassociation viewport selection.
 - [x] ALV-CMD-164 Check quantities for manual BIM spaces after boundary changes.
+- [x] ALV-CMD-165 Check window and opening profiles before parametric creation.

@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check window and opening profiles before parametric creation. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check quantities for manual BIM spaces after boundary changes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check BIM tag and reassociation viewport selection. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

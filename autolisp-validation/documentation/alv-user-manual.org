@@ -938,6 +938,10 @@ ALV-CMD-163 checks BricsCAD V25 under --advanced. Identify ordinary viewports in
 
 ALV-CMD-164 checks BricsCAD V25 under --advanced. For BIMUPDATESPACE, list :manual-spaces ("room"), :changed-space-boundaries ("room") and :fresh-quantity-use ("room") for consumers relying on this update. ALV intersects the three sets with the actual selection. Omit separately recalculated spaces from the dependency list.
 
+** Check window and opening profiles before parametric creation
+
+ALV-CMD-165 checks BricsCAD V25 under --advanced. BIMWINDOWCREATE needs a closed profile. ALV checks a named profile in :open-profiles ("edge"), directly or after Window or Opening, using the command option dictionary for localized choices.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

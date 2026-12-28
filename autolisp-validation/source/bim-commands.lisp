@@ -286,5 +286,13 @@
          (funcall issue "ALV-CMD-164" item
                   "BIMUPDATESPACE skips manual spaces. Recalculate this space before reading its quantities"
                   :warning))))
+    ((equal name "BIMWINDOWCREATE")
+     (let ((profile (if (reference-choice analysis name (second args)
+                                          '(("WINDOW" "_W" "_WINDOW") ("OPENING" "_O" "_OPENING")))
+                        (third args) (second args))))
+       (when (selected-entity-p profile facts :open-profiles)
+         (funcall issue "ALV-CMD-165" profile
+                  "BIMWINDOWCREATE requires a closed profile. Close the curve or select a closed boundary"
+                  :warning))))
     ;; End of BIM checks.
     ))
