@@ -139,6 +139,8 @@
                     :blockeditor (0 1)
                     :bedit-result ("success" "cancelled")
                     :bclose-result ("success" "cancelled")
+                    :parameter-action ("none" "associated")
+                    :parameter-use ("movement" "metadata")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

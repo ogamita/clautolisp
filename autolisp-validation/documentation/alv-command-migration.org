@@ -625,6 +625,10 @@ ALV-CMD-104 checks successful native ATTSYNC under --advanced with :command-fact
 
 ALV-CMD-105 checks the nine editor-only AutoCAD commands under --advanced with :command-facts (:blockeditor 0). Use 1 for an active editor. A verified :bedit-result "success" or :bclose-result "success" updates the context. A model-space flag alone cannot establish editor state. The command inventory follows the AutoCAD 2022 demand-load probe.
 
+** Check movement parameters for missing block actions
+
+ALV-CMD-106 checks AutoCAD BPARAMETER under --advanced with :command-facts (:blockeditor 1 :parameter-action "none" :parameter-use "movement"). A verified unassociated action-based parameter remains pending until testing or exit. Subsequent BACTION or BACTIONTOOL invalidates the missing-action proof. Visibility and alignment are excluded.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

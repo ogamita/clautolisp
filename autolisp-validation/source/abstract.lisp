@@ -447,6 +447,7 @@
                     (return-from inspect-body (gap "Effect path limit exceeded"))))
                  (t (dolist (s states) (evaluate form s))))))))
       (dolist (s (paths body (list (make-effect-state :facts (unless owner (advanced-option analysis :command-facts))))))
+        (check-pending-action (effect-state-facts s) #'issue)
         (let ((purge (getf (effect-state-facts s) :single-purge)))
           (when purge
             (issue "ALV-CMD-075" purge

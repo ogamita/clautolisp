@@ -6683,14 +6683,14 @@
     (:id "ALV-CMD-105-NEG" :kind :negative :status :scenario :fixture "Invoke supported command in a verified Block Editor session" :expect :no-finding)
     (:id "ALV-CMD-105-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-106" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-106" :revision 2 :category :cmd :volume :cad
    :title "Dynamic block parameter assumed to change geometry without associated action"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Dynamic block parameter assumed to change geometry without associated action" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BPARAMETER" "AutoLISP Spec 0.14.87 / Command Entry: BACTION" "AutoLISP Spec 0.14.87 / Command Entry: BACTIONTOOL")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BPARAMETER" "AutoLISP Spec 0.14.87 / Command Entry: BACTION" "AutoLISP Spec 0.14.87 / Command Entry: BACTIONTOOL" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-106-POS" :kind :positive :status :scenario :fixture "New parameter under verified action-based contract and no associated action; expect movement of entities" :expect :finding)
     (:id "ALV-CMD-106-NEG" :kind :negative :status :scenario :fixture "Associate suitable action to parameter and test behavior" :expect :no-finding)

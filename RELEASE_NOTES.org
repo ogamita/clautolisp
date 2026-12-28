@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check movement parameters for missing block actions. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check AutoCAD block editor command context. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check ATTSYNC preservation of attribute extended data. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
