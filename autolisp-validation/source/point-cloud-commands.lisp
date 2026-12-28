@@ -139,6 +139,17 @@
                (format nil "The crop retains the ~A region. Verify the required side before using visible points" side)
                :warning))))
 
+(defun floor-creation-reply (analysis name mode inputs)
+  (let* ((end (when (equal mode "SELECTION")
+                (position "" inputs :key #'string-literal :test #'equal)))
+         (answers (cond ((null end) inputs)
+                        ((and (plusp end) (every (lambda (x) (command-point-input-p analysis x))
+                                                 (subseq inputs 0 end)))
+                         (nthcdr (1+ end) inputs)))))
+    (if (reference-choice analysis name (first answers)
+                          '(("CREATE SPATIAL ELEMENTS" "_CREATESPATIALELEMENTS" "_CREATE SPATIAL ELEMENTS")))
+        (second answers) (first answers))))
+
 (defun check-point-cloud-command (analysis target name args values facts issue)
   (when (getf facts :cloud-transform)
     (check-cloud-transform analysis target name args values facts issue))
@@ -251,6 +262,15 @@
        (when missing
          (funcall issue "ALV-CMD-373" (first args)
                   (format nil "Visible-only export omits required scan groups ~{~A~^, ~}. Restore visibility and verify exported coverage" missing)
+                  :warning))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDDETECTFLOORS"))
+     (let* ((mode (reference-choice analysis name (second args)
+                                    '(("FULL" "_FULL" "_F") ("SELECTION" "_SELECTION" "_S"))))
+            (reply (and mode (floor-creation-reply analysis name mode (cddr args)))))
+       (when (and (equal "spatial" (getf facts :floor-output))
+                  (reference-choice analysis name reply '(("NO" "_NO" "_N"))))
+         (funcall issue "ALV-CMD-374" reply
+                  "Floor detection will assign points without creating the required spatial elements. Enable authorized BIM creation"
                   :warning))))
     ;; End of point cloud checks.
     ))

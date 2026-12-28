@@ -353,6 +353,7 @@
                     :classification-use ("final" "preview")
                     :required-crop-side ("inside" "outside")
                     :prior-crop-side ("inside" "outside")
+                    :floor-output ("spatial" "assignments")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

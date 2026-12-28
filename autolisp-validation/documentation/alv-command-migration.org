@@ -1697,6 +1697,10 @@ ALV-CMD-372 checks BricsCAD V25 POINTCLOUDCROPSOLID under --advanced. Identify v
 
 ALV-CMD-373 checks BricsCAD V25 POINTCLOUDEXPORT under --advanced. List required scan group IDs in :scan-coverage. Supply either the complete :visible-scan-groups inventory at export or known exclusions in :crop-hidden. An omitted inventory is unknown. An empty inventory confirms that no group is visible.
 
+** Check spatial creation replies in point cloud floor detection
+
+ALV-CMD-374 checks BricsCAD V25 POINTCLOUDDETECTFLOORS under --advanced. Specify :floor-output as "spatial" for BIM objects or "assignments" for point classifications. Resolve the Create spatial elements reply after Full or Selection. A negative reply conflicts only with required spatial objects.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
