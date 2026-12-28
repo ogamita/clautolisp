@@ -83,6 +83,8 @@
        (funcall issue "ALV-CMD-024" (first args)
                 "QSAVE requires a destination for this drawing. Supply one before batch saving"
                 :warning))
+      ((and (native-cad-p target) (equal name "BEDIT") (eql 1 (getf facts :blockeditlock)))
+       (funcall issue "ALV-CMD-026" (first args) "BLOCKEDITLOCK prevents BEDIT from opening the editor" :error))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

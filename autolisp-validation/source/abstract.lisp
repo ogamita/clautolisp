@@ -5,7 +5,7 @@
 
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
-    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-012" "ALV-CMD-013" "ALV-CMD-014" "ALV-CMD-016" "ALV-CMD-017" "ALV-CMD-018" "ALV-CMD-019" "ALV-CMD-020" "ALV-CMD-021" "ALV-CMD-023" "ALV-CMD-024" "ALV-CMD-005"))
+    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-012" "ALV-CMD-013" "ALV-CMD-014" "ALV-CMD-016" "ALV-CMD-017" "ALV-CMD-018" "ALV-CMD-019" "ALV-CMD-020" "ALV-CMD-021" "ALV-CMD-023" "ALV-CMD-024" "ALV-CMD-026" "ALV-CMD-005"))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)
@@ -94,6 +94,18 @@
 (defun finite-command-input-p (arg)
   (or (string-literal arg) (option-number-p arg) (protocol-point-p arg)
       (named-p arg "NIL") (named-p arg "T")))
+
+(defun record-drawing-variable (state name arg)
+  (let ((key (cdr (assoc name '(("CLAYER" . :current-layer)
+                                ("CANNOSCALE" . :current-scale)
+                                ("BLOCKEDITLOCK" . :blockeditlock))
+                         :test #'equal))))
+    (when key
+      (let ((value (if (member key '(:current-layer :current-scale))
+                       (string-literal arg)
+                       (when (typep arg 'clautolisp.autolisp-reader:integer-object)
+                         (clautolisp.autolisp-reader:integer-object-value arg)))))
+        (setf (effect-state-facts state) (list* key value (effect-state-facts state)))))))
 
 (defun inspect-body (analysis body owner callbacks)
   ;; Persistent alists allow forked states to share their unchanged tails.
@@ -258,12 +270,9 @@
                         (if (equal key "CMDECHO")
                             (setf (effect-state-changed s)
                                   (unless (equal (second values) (list :saved key)) x))
-                            (if (member key '("CLAYER" "CANNOSCALE") :test #'equal)
-                                (setf (effect-state-facts s)
-                                      (list* (if (equal key "CLAYER") :current-layer :current-scale)
-                                             (string-literal (second args))
-                                             (effect-state-facts s)))
-                                (gap "Unmodeled system variable")))
+                            (unless (record-drawing-variable s key (second args))
+                              (unless key (setf (effect-state-facts s) nil))
+                              (gap "Unmodeled system variable")))
                         (second values))
                        ((equal op "COMMAND-S")
                         (when (member (command-target analysis) '(:autocad-2022 :autocad-2026))

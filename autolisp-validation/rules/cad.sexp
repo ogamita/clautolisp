@@ -4876,14 +4876,14 @@
     (:id "ALV-CMD-025-NEG" :kind :negative :status :scenario :fixture "Verified SAVEAS then use current drawing identity; distinguish AutoCAD LT separately" :expect :no-finding)
     (:id "ALV-CMD-025-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-026" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-026" :revision 2 :category :cmd :volume :cad
    :title "Block editor required while BLOCKEDITLOCK prohibits entry"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :host-state :sysvar-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :error :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Block editor required while BLOCKEDITLOCK prohibits entry" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BEDIT" "AutoLISP Spec 0.14.87 / Command Entry: -BEDIT" "AutoLISP Spec 0.14.87 / System Variable Entry: BLOCKEDITLOCK")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BEDIT" "AutoLISP Spec 0.14.87 / Command Entry: -BEDIT" "AutoLISP Spec 0.14.87 / System Variable Entry: BLOCKEDITLOCK" "rules/spec-sysvar-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-026-POS" :kind :positive :status :scenario :fixture "BLOCKEDITLOCK proven 1 and (command \"_BEDIT\" ...) expected to open editor" :expect :finding)
     (:id "ALV-CMD-026-NEG" :kind :negative :status :scenario :fixture "Verified unlocked state then invoke matching editor trace" :expect :no-finding)

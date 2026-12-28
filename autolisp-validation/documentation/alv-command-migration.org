@@ -305,6 +305,10 @@ ALV-CMD-024 checks a bare QSAVE when :command-facts declares :interaction "batch
 
 ALV-CMD-025 runs with portability on AutoCAD 2022 and 2026. A literal SAVE destination cannot satisfy :command-facts (:edition "full" :save-intent "switch"). Use SAVEAS to change the current drawing identity. Copy intent, LT and unknown editions are excluded.
 
+** Check BLOCKEDITLOCK before BEDIT
+
+ALV-CMD-026 rejects BEDIT on a native AutoCAD or BricsCAD target with BLOCKEDITLOCK set to 1. Supply :blockeditlock 0 or 1 in :command-facts or set the variable with SETVAR. ALV never assumes its default value.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
