@@ -24,6 +24,7 @@
                (:file "source/migration-contracts")
                (:file "source/command-options")
                (:file "source/command-names")
+               (:file "source/command-identity")
                (:file "source/reporting")
                (:file "source/review")
                (:file "source/exceptions")

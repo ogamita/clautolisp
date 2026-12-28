@@ -92,15 +92,33 @@
              (error "Unknown or duplicate policy key ~A" key))
            (push key seen)))
 
+(defun validate-command-contract (contract)
+  (validate-fields contract '(:name :locale :commands))
+  (let ((name (getf contract :name)) (rows (getf contract :commands)) (seen nil))
+    (unless (and (stringp name) (plusp (length name)) (consp rows)
+                 (member (getf contract :locale) '("fr_FR" "en_US") :test #'equal))
+      (error "Expected a named command contract with locale and commands"))
+    (loop for (command required initial) in rows
+          for row in rows
+          unless (and (= 3 (length row)) (stringp command)
+                      (equal command (command-identity command :strict "en_US"))
+                      (not (member command seen :test #'equal))
+                      (member required '(:native :redefined))
+                      (member initial '(:native :redefined :unknown)))
+            do (error "Invalid or duplicate command identity ~S" row)
+          do (push command seen))))
+
 (defun parse-policy (text)
   (let* ((data (read-data text)) (policy (rest data)))
     (unless (eq (first data) :alv-policy) (error "Expected alv-policy"))
-    (validate-fields policy '(:option-locale :migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
+    (validate-fields policy '(:command-identity-contract :option-locale :migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
                               :forbidden-edges :schema :extends :inline-rules :baseline :waivers :targets :profiles :rules :globals :require-declarations))
     (unless (eql 1 (getf policy :schema)) (error "Unsupported policy schema"))
     (loop for (k v) on policy by #'cddr
           when (member k '(:max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms))
             do (check-type v (integer 1)))
+    (when (member :command-identity-contract policy)
+      (validate-command-contract (getf policy :command-identity-contract)))
     (when (member :option-locale policy)
       (let ((locale (getf policy :option-locale)))
         (unless (and (stringp locale) (gethash locale *option-index*))

@@ -131,3 +131,9 @@ Acceptance: each implemented rule has a precise specification, positive and nega
 - [x] Enable ALV-CMD-002 for initial option prompts and all portability reports.
 - [x] Follow later option prompts and protect data arguments, including layer names and text.
 - [x] Replay every BricsCAD V27 French/English initial prompt and handle measured multiword shortcuts.
+
+## Command identity
+
+- [x] Define explicit project contracts and resolve native command identities.
+- [ ] Report ALV-CMD-003 for proven contract contradictions across profiles and formats.
+- [ ] Track UNDEFINE and REDEFINE across ordered statements and replay CAD probes.

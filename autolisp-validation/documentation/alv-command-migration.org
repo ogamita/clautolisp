@@ -205,6 +205,10 @@ infer translations for unsupported prompts. Use =:rules (("ALV-CMD-002"
 
 For bricscad-v27 with fr_FR, ALV-CMD-002 also recognizes the compound labels in the paired Windows probe. A measured shortcut can replace a label when no single English token is available. The rule leaves help, numeric choices and punctuation alone.
 
+** Define command identity contracts
+
+Use :command-identity-contract (:name "office" :locale "fr_FR" :commands (("LINE" :native :redefined))) in an alv-policy. Each row gives the uppercase Cador name, required dispatch (:native or :redefined) and normal dispatch at entry (:native, :redefined or :unknown). Use fr_FR for GETCNAME or en_US for English. An underscore selects English and a dot forces native dispatch.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

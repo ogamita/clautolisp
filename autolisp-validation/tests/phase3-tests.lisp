@@ -241,4 +241,35 @@
   (assert (null (option-advice "(command \"_-LAYER\" \"_NEW\" \"Nouveau calque\" \"\")"
                                "bricscad-v27")))
   (assert (null (option-advice "(command \"_-VPORTS\" \"2\")" "bricscad-v27")))
+  (dolist (row '(("autocad-2022" "NONDEF" "REDEF" "fr_FR")
+                 ("bricscad-v25-fr" "NONDEF" "REDEF" "fr_FR")
+                 ("bricscad-v26-macos" "NONDEF" "REDEF" "fr_FR")
+                 ("bricscad-v27-en" "UNDEFINE" "REDEFINE" "en_US")))
+    (destructuring-bind (host disable restore locale) row
+      (let ((archive (uiop:read-file-string
+                      (asdf:system-relative-pathname
+                       "autolisp-validation"
+                       (format nil "../probes/sunset/results/more-commands-17-~A.txt" host))
+                      :external-format :utf-8))
+            (dialect (cond ((search "autocad" host) :autocad-2022)
+                           ((search "v25" host) :bricscad-v25)
+                           ((search "v26" host) :bricscad-v26)
+                           (t :bricscad-v27))))
+        (loop for token in (list disable restore) for name in '("UNDEFINE" "REDEFINE")
+              do (assert (search (format nil "NAME ~A ~S" name token) archive))
+                 (assert (equal name (command-identity token dialect locale)))))))
+  (loop for (token name dot) in '(("._line" "LINE" t) ("_.-LAYER" "-LAYER" t)
+                                   ("_LINE" "LINE" nil) (".ligne" "LINE" t)
+                                   ("anneau" "DONUT" nil) ("DONUT" nil nil)
+                                   ("__LINE" nil nil) ("L" nil nil))
+        do (assert (equal (list name dot)
+                          (multiple-value-bind (key forced)
+                              (command-identity token :bricscad-v26 "fr_FR")
+                            (list key forced)))))
+  (flet ((policy (rows)
+           (parse-policy (format nil "(alv-policy :schema 1 :command-identity-contract (:name \"office\" :locale \"fr_FR\" :commands (~A)))" rows))))
+    (assert (policy "(\"LINE\" :native :unknown)"))
+    (dolist (bad '("(\"XNONESUCH\" :native :native)" "(\"LINE\" :unknown :native)"
+                   "(\"LINE\" :native :native) (\"LINE\" :native :unknown)" ""))
+      (assert (null (ignore-errors (policy bad))))))
   :done)
