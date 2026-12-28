@@ -118,5 +118,17 @@
           (equal "batch" (getf facts :interaction)) (equal "~" (string-literal (second args))))
      (funcall issue "ALV-CMD-095" (second args)
               "A tilde opens the Import dialog. Supply a resolved file path in batch mode" :warning))
+    ((and (target-matches-p target :autocad)
+          (member name '("PDFSHXTEXT" "-PDFSHXTEXT") :test #'equal)
+          (equal "asian-big" (getf facts :shx-font))
+          (equal "editable" (getf facts :pdf-text-use))
+          (or (and (protocol-point-p (second args)) (protocol-point-p (third args)))
+              (named-selection (rest args))
+              (and (equal name "-PDFSHXTEXT")
+                   (member (string-literal (second args)) '("_SELECT" "_SELECT OBJECTS") :test #'equalp)
+                   (named-selection (cddr args)))))
+     (funcall issue "ALV-CMD-096" (first args)
+              "PDF SHX recognition does not support Asian big fonts. Obtain editable text from the source drawing"
+              :warning))
     ;; End of file command checks.
     ))

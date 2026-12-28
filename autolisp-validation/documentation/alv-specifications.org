@@ -636,6 +636,10 @@ ALV-CMD-094 checks native STLOUT under --advanced with :command-facts (:open-mes
 
 ALV-CMD-095 checks the BricsCAD V25 -IMPORT filename prompt under --advanced with :command-facts (:interaction "batch"). A literal tilde requests the file dialog. A tilde inside a longer path and later arguments are not dialog requests. The French name -IMPORTER is resolved by GETCNAME.
 
+** Check PDF SHX recovery for unsupported big fonts
+
+ALV-CMD-096 checks AutoCAD PDFSHXTEXT and -PDFSHXTEXT under --advanced with :command-facts (:shx-font "asian-big" :pdf-text-use "editable"). Apply these facts to verified imported SHX geometry. Settings-only traces do not attempt recognition. Use "geometry" for workflows that keep the imported outlines.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

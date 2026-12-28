@@ -124,6 +124,8 @@
                     :cut-use ("live" "test-erasure")
                     :clipboard ("current" "other" "text" "empty")
                     :clipboard-write ("successful" "failed")
+                    :shx-font ("asian-big" "supported")
+                    :pdf-text-use ("editable" "geometry")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

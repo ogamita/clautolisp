@@ -234,3 +234,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-093 Check OLEOPEN source links on BricsCAD for Windows.
 - [x] ALV-CMD-094 Check STLOUT mesh watertightness.
 - [x] ALV-CMD-095 Check command-line import dialog requests in batch mode.
+- [x] ALV-CMD-096 Check PDF SHX recovery for unsupported big fonts.
