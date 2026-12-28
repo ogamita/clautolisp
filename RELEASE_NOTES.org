@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.257 / alfe 2.6.257 /
-read-autolisp 2.6.257). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.258 / alfe 2.6.258 /
+read-autolisp 2.6.258). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1907,6 +1907,13 @@ planes another length, and the rest follows; TCONNECT brings picked sides of sol
 picked next, and with KEEPCONNECTIONS takes what both have away from the other one; SELECTALIGNEDSOLIDS, SELECTALIGNEDFACES,
 SELECTCONNECTEDSOLIDS, SELECTCONNECTEDFACES and DMSELECTEDGES select the solids with a side in the same plane, those that touch a
 side, or those whose sides are picked. Sides are picked in TCONNECT and DMSELECTEDGES where SELECTIONMODES has the bit 2, as there.
+
+*2.6.258*: *Picks, windows and object snaps find the edges of solids.* A point, a crossing window or a fence takes a solid, a
+surface, a region or a 3D face by its edges and the isolines of its round sides, not by the box around it: a window in the empty
+middle of a box, or in the corner beside a cylinder, finds nothing any more. Object snaps give the ends, middles, centres,
+quadrants, nearest and perpendicular points of the edges of these objects, and tangents to regions and surfaces; before, they found
+nothing there. In a leaning view the object is taken where the view shows it. PERPENDICULAR and TANGENT to a circle or an arc now
+stay in its plane when the last point is above it. Measured on AutoCAD 2022 and BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

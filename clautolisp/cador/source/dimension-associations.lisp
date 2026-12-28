@@ -191,8 +191,9 @@ ends, BricsCAD the one that starts."
       (values (%segment-params host entity index))))
 
 (defun %tie-of-snap (host snapped)
-  "The tie of a point of *SNAPPED-POINTS*, or NIL."
+  "The tie of a point of *SNAPPED-POINTS*, or NIL; an edge of a solid or a region ties nothing here."
   (destructuring-bind (point mode entity other from) snapped
+    (when (%with-sides-p entity) (return-from %tie-of-snap nil))
     (let* ((path (%snap-path host entity point)) (entities (%tie-entities host path)) (entity (car (last entities))))
       (when entities
         (let* ((inner (%through-inserts host (butlast entities) (%3d point) t)) (index (%nearest-segment host entity inner)))

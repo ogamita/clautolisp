@@ -120,6 +120,8 @@ ON the object -- what a driven command supplies -- is within this.")
              (%box-outline host entity)))
         (:acad_table (or (funcall '%table-segments host data) (%box-outline host entity)))
         (:tolerance (or (funcall '%tolerance-outline host data) (%box-outline host entity)))
+        ((:3dsolid :region :3dface :surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface)
+         (funcall '%outline-of-sides host entity))
         (:multileader (or (funcall '%multileader-outline host data) (%box-outline host entity)))
         (t (%box-outline host entity))))))
 
@@ -180,17 +182,18 @@ ON the object -- what a driven command supplies -- is within this.")
     (%vlen (%v- p (%v+ a (%v* tt ab))))))
 
 (defun %entity-point-distance (host entity p)
-  "Distance from the 2D point P to ENTITY: exact for circles and arcs
-\(their outline is only a polygon), from the outline otherwise."
-  (let ((data (entity-handle-data entity)) (p (%xy p)))
+  "Distance from the point P to ENTITY, seen from above, or to a solid as the view shows it:
+exact for circles and arcs \(their outline is only a polygon), from the outline otherwise."
+  (let ((data (entity-handle-data entity)) (given p) (p (%xy p)))
     (flet ((g (code) (cdr (assoc code data :test #'group-code-equal-p))))
-      (case (if (or (eq :insert (entity-handle-kind entity)) (%dimension-p entity))
-                :block
-                (let ((normal (g 210)))
-                  (if (and normal (not (and (zerop (first normal)) (zerop (second normal)) (plusp (third normal)))))
-                      :tilted
-                      (entity-handle-kind entity))))
+      (case (cond ((or (eq :insert (entity-handle-kind entity)) (%dimension-p entity)) :block)
+                  ((funcall '%with-sides-p entity) :sides)
+                  (t (let ((normal (g 210)))
+                       (if (and normal (not (and (zerop (first normal)) (zerop (second normal)) (plusp (third normal)))))
+                           :tilted
+                           (entity-handle-kind entity)))))
         (:block (or (%nested-part host entity p) (%outline-distance host entity p)))
+        (:sides (or (funcall '%distance-to-sides host entity (%3d given) (funcall '%view-way host)) (%outline-distance host entity p)))
         (:circle (abs (- (%vlen (%v- p (%xy (g 10)))) (%num (g 40)))))
         (:arc
          (let* ((c (%xy (g 10)))
@@ -387,7 +390,7 @@ pick the topmost of objects under the pick point."
 
 (defun %crosses-window-p (host entity p1 p2)
   "Whether ENTITY shows something in the window with the corners P1 and P2, or on its edge."
-  (if (member (entity-handle-kind entity) *kinds-in-parts*)
+  (if (or (member (entity-handle-kind entity) *kinds-in-parts*) (funcall '%with-sides-p entity))
       (%shown-in-window-p host entity p1 p2)
       (%outline-crosses-window-p (%entity-outline host entity) p1 p2)))
 
@@ -406,5 +409,5 @@ pick the topmost of objects under the pick point."
   (remove-if-not (lambda (e)
                    (if crossing
                        (%crosses-window-p host e p1 p2)
-                       (%outline-in-window-p (%entity-outline host e) p1 p2)))
+                       (%outline-in-window-p (if (funcall '%with-sides-p e) (%box-outline host e) (%entity-outline host e)) p1 p2)))
                  (reverse (%selectable-entities host))))

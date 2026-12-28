@@ -69,7 +69,13 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   Default is that of FACETRES. =ACISOUT= and =ACISIN= of BricsCAD open a dialog; here they take the name as AutoCAD does, and what
   BricsCAD writes (also =.sab=) was not measured. ACISOUTVER is not followed. =STLOUT= of a line stopped BricsCAD V25 and V27: not to
   be probed again, nor =MULTIPLE= by COMMAND, which ended the core console of AutoCAD.
-- A pick, a crossing window and an object snap use the box of the solid.
+- Picks, windows, fences and object snaps go by the edges and isolines of solids, surfaces, regions and 3D faces since 2.6.258
+  (=probes/sunset/probe-picks-of-solids.lsp=). Not followed: the size of the pick box and of the aperture in pixels; a sphere in a
+  leaning view, which the products take at some points where no isoline of ours passes; which of two points that look the same is
+  given, in some cases; the GCENTER of plane sides (BricsCAD); the INTERSECTION of AutoCAD at the start of a region's circle; the
+  far corner that INTERSECTION gives on a 3D face in V27; V25, which falls back on its 3D snaps (centres of sides) when the snap asked
+  for finds nothing. Points on other objects are still taken as seen from above, in a leaning view too. A dimension is not tied to a
+  point of an edge of a solid.
 - The wording of =MASSPROP= and =LIST= under the BricsCAD dialects, and the order of the parts that its =EXPLODE= makes, were not
   measured. Principal directions of a solid with two equal moments are arbitrary, also in the products.
 - Solids of a file written to an older format with a record that is not known are written as they are, which AutoCAD may refuse. (Solids

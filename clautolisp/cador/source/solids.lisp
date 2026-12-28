@@ -442,8 +442,8 @@ the face goes all around, else as many as belong to its part of the turn, at equ
         (let ((inside (if (plusp count) (max 1 (ceiling (- (/ (* count range) +turn+) 0.5d0 1d-6))) 0)))
           (loop for i from 1 to inside collect (+ low (/ (* i range) (1+ inside))))))))
 
-(defun %solid-lines (host data)
-  "The groups of the edges of the solid of DATA, and of the ISOLINES on its round faces."
+(defun %solid-line-edges (host data)
+  "The edges of the solid of DATA, and the ISOLINES on its round faces."
   (let ((count (max 0 (round (%num (%sysvar-value host "ISOLINES" 4))))) (lines '()) (done '()))
     (labels ((add (edge)
                (let ((middle (%redge-at edge 1/2)))
@@ -452,7 +452,7 @@ the face goes all around, else as many as belong to its part of the turn, at equ
                                             (or (< (+ (%vlen (%v- from (redge-from edge))) (%vlen (%v- to (redge-to edge)))) 1d-7)
                                                 (< (+ (%vlen (%v- to (redge-from edge))) (%vlen (%v- from (redge-to edge)))) 1d-7))))
                    (push (list (redge-from edge) (redge-to edge) middle) done)
-                   (push (%redge-groups edge (if (redge-centre edge) (redge-axis edge) '(0.0d0 0.0d0 1.0d0))) lines))))
+                   (push edge lines))))
              (arc (centre major axis from to) (add (%conic-redge centre major 1.0d0 axis from (min +turn+ (- to from))))))
       (dolist (face (%solid-faces data) (nreverse lines))
         (dolist (loop (sface-loops face)) (unless (%point-loop-p loop) (mapc #'add loop)))
@@ -474,6 +474,11 @@ the face goes all around, else as many as belong to its part of the turn, at equ
                    when (< 1d-9 across)
                      do (loop for (from to) in (%face-spans face v 1)
                               do (arc (%v+ (sface-centre face) (%v* (* radius (sin v)) axis)) (%v* across (sface-major face)) axis from to))))))))))
+
+(defun %solid-lines (host data)
+  "The groups of %SOLID-LINE-EDGES."
+  (loop for edge in (%solid-line-edges host data)
+        collect (%redge-groups edge (if (redge-centre edge) (redge-axis edge) '(0.0d0 0.0d0 1.0d0)))))
 
 ;;; --- writing the text ---------------------------------------------------------------------------------------------
 
