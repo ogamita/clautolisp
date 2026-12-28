@@ -7515,14 +7515,14 @@
     (:id "ALV-CMD-149-NEG" :kind :negative :status :scenario :fixture "Use coplanar verified connection or account for generated components" :expect :no-finding)
     (:id "ALV-CMD-149-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-150" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-150" :revision 2 :category :cmd :volume :cad
    :title "Entire-drawing space inversion creates building elements outside declared selection"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :project-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Entire-drawing space inversion creates building elements outside declared selection" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMINVERTSPACES")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMINVERTSPACES" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-150-POS" :kind :positive :status :scenario :fixture "Verified Entire drawing branch and additional input outside authorized generation scope" :expect :finding)
     (:id "ALV-CMD-150-NEG" :kind :negative :status :scenario :fixture "Select approved input entities and verify output scope" :expect :no-finding)

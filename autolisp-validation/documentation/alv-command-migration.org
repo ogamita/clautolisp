@@ -801,6 +801,10 @@ ALV-CMD-148 checks BricsCAD V25 under --advanced. BIMFLOWCONNECT uses preselecte
 
 ALV-CMD-149 checks BricsCAD V25 under --advanced. For automatic BIMFLOWCONNECT with :connector-count "fixed", provide :flow-axes ((0 0 0 4 0 0) (0 0 1 0 4 1)). Each row contains both endpoints of one preselected segment in a common integer coordinate frame. ALV checks all endpoints against the first nondegenerate plane using exact arithmetic.
 
+** Check entire drawing space inversion against approved inputs
+
+ALV-CMD-150 checks BricsCAD V25 under --advanced. For BIMINVERTSPACES Entire drawing list eligible solids and closed polylines in :inversion-inputs ("a" "b") and authorized inputs in :inversion-scope ("a"). Use :inversion-mode "entire" for a verified panel choice without command-line operands. Explicit manual selections do not trigger this global check.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

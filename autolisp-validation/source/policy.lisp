@@ -206,6 +206,8 @@
     (:matched-entities ("wall" "roof"))
     (:property-edit-set ("wall"))
     (:single-solid-use ("wall"))
+    (:inversion-inputs ("a" "b"))
+    (:inversion-scope ("a"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

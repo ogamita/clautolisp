@@ -147,5 +147,14 @@
     ((and (equal name "BIMFLOWCONNECT") (equal "automatic" (getf facts :flow-connection))
           (or (null (rest args)) (and (null (cddr args)) (equal "" (string-literal (second args))))))
      (check-flow-connection (first args) facts issue))
+    ((and (equal name "BIMINVERTSPACES")
+          (or (reference-choice analysis name (second args)
+                                '(("ENTIRE DRAWING" "_ENTIRE" "_ENTIRE DRAWING")))
+              (and (null (rest args)) (equal "entire" (getf facts :inversion-mode)))))
+     (let ((outside (bim-outside-scope facts :inversion-inputs :inversion-scope)))
+       (when outside
+         (funcall issue "ALV-CMD-150" (or (second args) (first args))
+                  (format nil "Entire drawing includes ~A. Select approved inputs for space inversion" outside)
+                  :warning))))
     ;; End of BIM checks.
     ))
