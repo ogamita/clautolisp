@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check construction line through points against their common origin. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check zero inside diameter against a required donut opening. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check the order of donut diameters. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

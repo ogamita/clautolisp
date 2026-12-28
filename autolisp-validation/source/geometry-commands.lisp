@@ -278,6 +278,14 @@
                "The inside diameter exceeds the outside diameter. Specify the smaller diameter first"
                :warning))))
 
+(defun coincident-through-point (analysis args values)
+  (let ((base (construction-point analysis (second args) (second values))))
+    (when base
+      (loop for arg in (cddr args) for value in (cddr values)
+            for through = (construction-point analysis arg value)
+            while through
+            when (equal base through) return arg))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -360,5 +368,11 @@
      (check-helix-height analysis args values facts issue))
     ((equal name "DONUT")
      (check-donut-diameters args values facts issue))
+    ((member name '("XLINE" "RAY") :test #'equal)
+     (let ((point (coincident-through-point analysis args values)))
+       (when point
+         (funcall issue "ALV-CMD-426" point
+                  "The through point coincides with the base. Choose a distinct point to define a direction"
+                  :warning))))
     ;; End of geometry checks.
     ))

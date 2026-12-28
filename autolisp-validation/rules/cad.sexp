@@ -13417,14 +13417,14 @@
     (:id "ALV-CMD-425-NEG" :kind :negative :status :scenario :fixture "Supply positive inner diameter smaller than outer" :expect :no-finding)
     (:id "ALV-CMD-425-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-426" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-426" :revision 2 :category :cmd :volume :cad
    :title "Construction line direction defined by coincident points"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Construction line direction defined by coincident points" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: XLINE" "AutoLISP Spec 0.14.87 / Command Entry: RAY")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: XLINE" "AutoLISP Spec 0.14.87 / Command Entry: RAY" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-426-POS" :kind :positive :status :scenario :fixture "Verified point/through-point branch and equal points" :expect :finding)
     (:id "ALV-CMD-426-NEG" :kind :negative :status :scenario :fixture "Use distinct points or valid directional option" :expect :no-finding)
