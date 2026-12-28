@@ -108,5 +108,11 @@
                       (format nil "~A can write ~A outside the authorized set. Save only approved drawings" name path)
                       :warning)
              (return))))))
+    ((equal name "STLOUT")
+     (let ((end (position "" args :key #'string-literal :test #'equal)))
+       (dolist (item (and end (named-selection (subseq args 1 (1+ end)))))
+         (when (selected-entity-p item facts :open-meshes)
+           (funcall issue "ALV-CMD-094" item
+                    "STLOUT requires watertight meshes. Close the mesh or select a solid" :warning)))))
     ;; End of file command checks.
     ))

@@ -156,6 +156,7 @@
     (:acis-file "part.sat") (:sat-version (7 0))
     (:recovery-file "drawing.dxf")
     (:broken-ole-links ("sheet"))
+    (:open-meshes ("shell"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

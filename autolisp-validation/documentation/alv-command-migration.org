@@ -577,6 +577,10 @@ ALV-CMD-092 checks INSERTLAYOUT, -INSERTLAYOUT and -INSERTMULTIPLELAYOUT under -
 
 ALV-CMD-093 checks BricsCAD OLEOPEN under --advanced with :command-facts (:platform "windows" :broken-ole-links ("sheet")). Name linked objects whose source is unavailable. Rebinding the selection invalidates the fact. Embedded objects and non-Windows availability are outside this link check.
 
+** Check STLOUT mesh watertightness
+
+ALV-CMD-094 checks native STLOUT under --advanced with :command-facts (:open-meshes ("shell")). Declare individual meshes with verified holes. The selection ends at Enter, before the binary format, smoothness and filename prompts. Unknown or watertight geometry does not establish a defect. See probes/sunset/probe-solid-files.lsp.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

@@ -301,6 +301,8 @@ ALV-CMD-091 checks native PASTEORIG under --advanced with :command-facts (:clipb
 ALV-CMD-092 checks INSERTLAYOUT, -INSERTLAYOUT and -INSERTMULTIPLELAYOUT under --advanced with :command-facts (:space "model"). The verified BricsCAD V25 contract requires paper space. An active model viewport is also excluded. PSPACE from a viewport restores paper space. TILEMODE 1 establishes model space.
 .PP
 ALV-CMD-093 checks BricsCAD OLEOPEN under --advanced with :command-facts (:platform "windows" :broken-ole-links ("sheet")). Name linked objects whose source is unavailable. Rebinding the selection invalidates the fact. Embedded objects and non-Windows availability are outside this link check.
+.PP
+ALV-CMD-094 checks native STLOUT under --advanced with :command-facts (:open-meshes ("shell")). Declare individual meshes with verified holes. The selection ends at Enter, before the binary format, smoothness and filename prompts. Unknown or watertight geometry does not establish a defect. See probes/sunset/probe-solid-files.lsp.
 .SH EXIT STATUS
 .TP
 .B 0
