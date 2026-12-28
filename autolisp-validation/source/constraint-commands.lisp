@@ -129,7 +129,7 @@
           (b (literal-point-coordinates (second points) '(2 3))))
       (and a b (= (length a) (length b)) (not (equal a b))))))
 
-(defun check-constraint-command (analysis target name args facts state issue)
+(defun check-constraint-command (analysis target name args values facts state issue)
   (when (getf facts :protected-positions)
     (check-constraint-order analysis target name (rest args) facts issue))
   (cond
@@ -268,5 +268,14 @@
              (funcall issue "ALV-CMD-185" item
                       "DMRIGIDSET3D preserves relative positions. Change membership before moving this member independently"
                       :warning))))))
+    ((and (eq target :bricscad-v25) (equal name "DMGROUP")
+          (reference-choice analysis name (second args)
+                            '(("EDIT" "_E" "_EDIT") ("DISSOLVE" "_D" "_DISSOLVE"))))
+     (let ((key (third values)) (groups (getf facts :feature-groups)))
+       (when (and (stringp key) (not (member key groups :test #'equal))
+                  (member key groups :test #'string-equal))
+         (funcall issue "ALV-CMD-186" (third args)
+                  "DMGROUP identifiers are case-sensitive. Preserve the exact feature group name"
+                  :warning))))
     ;; End of constraint checks.
     ))

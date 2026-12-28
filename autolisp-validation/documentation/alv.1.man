@@ -485,6 +485,8 @@ ALV-CMD-183 checks BricsCAD V25 DMPATH3D under --advanced. Identify paths whose 
 ALV-CMD-184 checks BricsCAD V25 DMRADIUS3D under --advanced. Identify torus surfaces in :torus-surfaces ("ring") and set :required-torus-radius to "tube" or "rotation" according to the intended TORUS dimension. Compare the explicit radius option after the pick, including localized labels. No inference from numeric sizes alone.
 .PP
 ALV-CMD-185 checks BricsCAD V25 DMRIGIDSET3D followed by MOVE under --advanced. Set :constraint-result "success" and list members requiring relative motion in :relative-moves ("pin"). A nonzero literal displacement of a proper subset conflicts with the retained set. Moving all members together is allowed.
+.PP
+ALV-CMD-186 checks BricsCAD V25 DMGROUP Edit and Dissolve under --advanced. Supply the complete case-sensitive inventory in :feature-groups ("PartA"). Compare identifiers literally, including aliases and ASCII STRCASE expressions. New group names and unrelated misses are outside this check.
 .SH EXIT STATUS
 .TP
 .B 0

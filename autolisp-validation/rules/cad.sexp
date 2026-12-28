@@ -7983,14 +7983,14 @@
     (:id "ALV-CMD-185-NEG" :kind :negative :status :scenario :fixture "Modify rigid membership or move entire set consistently" :expect :no-finding)
     (:id "ALV-CMD-185-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-186" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-186" :revision 2 :category :cmd :volume :cad
    :title "Case-folded feature group name fails exact case-sensitive lookup"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :abstract-values :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Case-folded feature group name fails exact case-sensitive lookup" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: DMGROUP")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DMGROUP" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-186-POS" :kind :positive :status :scenario :fixture "Known DMGROUP name mixed case; lookup folds case despite exact name contract" :expect :finding)
     (:id "ALV-CMD-186-NEG" :kind :negative :status :scenario :fixture "Preserve exact feature group identifier" :expect :no-finding)
