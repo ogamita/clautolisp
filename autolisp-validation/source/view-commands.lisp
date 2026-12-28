@@ -389,5 +389,12 @@
          (funcall issue "ALV-CMD-258" (sixth args)
                   "The selected IES file is missing or invalid. Validate the manufacturer distribution before using this light"
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "VIEWHORIZONTAL")
+          (equal "rotated" (getf facts :ucs-axes))
+          (equal "tilted" (getf facts :ucs-normal))
+          (equal "world" (getf facts :horizontal-frame)))
+     (funcall issue "ALV-CMD-259" (first args)
+              "VIEWHORIZONTAL zeroes the viewpoint Z in the tilted UCS. Use the world frame or verify the transformed direction"
+              :warning))
     ;; End of view checks.
     ))

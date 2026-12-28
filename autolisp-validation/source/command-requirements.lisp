@@ -281,6 +281,8 @@
                     :sketch-close ("discard" "save" "cancelled")
                     :light-distribution ("manufacturer" "generic")
                     :lightingunits (0 1 2)
+                    :ucs-normal ("parallel" "tilted")
+                    :horizontal-frame ("world" "current")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

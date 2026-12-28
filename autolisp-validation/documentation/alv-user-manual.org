@@ -1314,6 +1314,10 @@ ALV-CMD-257 checks AutoCAD VIEWSKETCHCLOSE under --advanced. Specify :sketch-clo
 
 ALV-CMD-258 checks native WEBLIGHT under --advanced. Specify :light-distribution "manufacturer" for an IES requirement and :lightingunits 1 or 2 for photometric lighting. List confirmed :missing-ies and :invalid-ies paths exactly as supplied to Web then File after the two points. No filesystem access is performed.
 
+** Check the reference frame for horizontal views
+
+ALV-CMD-259 checks BricsCAD V25 VIEWHORIZONTAL under --advanced. Specify :ucs-axes "rotated" and :ucs-normal "tilted" when the UCS Z axis is not parallel to world Z. A :horizontal-frame "world" requirement cannot be guaranteed in that UCS. A rotation about world Z alone preserves the horizontal plane.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

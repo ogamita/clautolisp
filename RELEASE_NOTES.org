@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check the reference frame for horizontal views. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check manufacturer photometry resources selected by WEBLIGHT. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check discarded construction geometry on sketch close. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
