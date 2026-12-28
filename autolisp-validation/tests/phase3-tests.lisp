@@ -373,4 +373,18 @@
                       "(command-s \"_TEXT\" '(0 0) 2 0 \"_JUSTIFY\")"
                       "(vl-cmdf \"_TEXT\" p \"_STYLE\")"))
       (assert (not (command-hit "ALV-CMD-008" source dialect)))))
+  (flet ((type-hit (text mode)
+           (find "ALV-CMD-009"
+                 (analysis-diagnostics
+                  (analyze-string text :dialect "clautolisp"
+                                  :advanced (list :text-style-height mode)))
+                 :key #'finding-id :test #'equal)))
+    (let ((text "(command \"_.TEXT\" '(0 0) 2 0 \"label\")"))
+      (assert (type-hit text :fixed))
+      (assert (not (type-hit text :variable)))
+      (assert (not (type-hit text nil))))
+    (assert (type-hit "(command-s \"_TEXT\" '(0 0) 2 0 42)" :variable))
+    (assert (not (type-hit "(command \"_TEXT\" '(0 0) 0 \"42\")" :fixed)))
+    (assert (parse-policy "(alv-policy :schema 1 :text-style-height :fixed)"))
+    (assert (null (ignore-errors (parse-policy "(alv-policy :schema 1 :text-style-height 2)")))))
   :done)

@@ -126,6 +126,8 @@ ALV-CMD-006 warns when ENTLAST follows a literal LINE, POINT or CIRCLE creation 
 ALV-CMD-007 flags direct IF, COND and WHILE tests of COMMAND, COMMAND-S and VL-CMDF on AutoCAD 2022 and BricsCAD V25. Normal returns of nil or T do not establish a drawing change. Check the intended entity or postcondition instead.
 .PP
 ALV-CMD-008 checks literal TEXT input on BricsCAD V27 and clautolisp. After the insertion point, the height or rotation prompt no longer accepts initial Style and Justify options. Text content and unresolved insertion points are excluded.
+.PP
+ALV-CMD-009 uses :text-style-height :fixed or :variable in the advanced policy for clautolisp. With a fixed style the first number after a literal insertion point is rotation. A numeric token at the following text prompt cannot supply content. Omit the setting for unknown styles.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -310,6 +310,10 @@ ALV-CMD-007 flags direct IF, COND and WHILE tests of COMMAND, COMMAND-S and VL-C
 
 ALV-CMD-008 checks literal TEXT input on BricsCAD V27 and clautolisp. After the insertion point, the height or rotation prompt no longer accepts initial Style and Justify options. Text content and unresolved insertion points are excluded.
 
+** Validate TEXT content type
+
+ALV-CMD-009 uses :text-style-height :fixed or :variable in the advanced policy for clautolisp. With a fixed style the first number after a literal insertion point is rotation. A numeric token at the following text prompt cannot supply content. Omit the setting for unknown styles.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
