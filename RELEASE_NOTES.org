@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Track intervening edits between undo and redo. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check OOPS recovery targets against purged object identities. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check empty design tables against required configurations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

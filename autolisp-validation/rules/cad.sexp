@@ -15264,14 +15264,14 @@
     (:id "ALV-CMD-520-NEG" :kind :negative :status :scenario :fixture "Use supported last erase recovery or backup for purged objects" :expect :no-finding)
     (:id "ALV-CMD-520-UNKNOWN" :kind :unknown :status :scenario :fixture "Removal provenance unknown" :expect :inconclusive)
    ))
-  (:id "ALV-CMD-521" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-521" :revision 2 :category :cmd :volume :cad
    :title "Redo relied on after intervening incompatible operation"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts :command-contracts :effects)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Redo relied on after intervening incompatible operation" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: REDO" "AutoLISP Spec 0.14.87 / Command Entry: MREDO")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: REDO" "AutoLISP Spec 0.14.87 / Command Entry: MREDO" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-521-POS" :kind :positive :status :scenario :fixture "Verified prior undo followed by operation invalidating required redo state" :expect :finding)
     (:id "ALV-CMD-521-NEG" :kind :negative :status :scenario :fixture "Perform applicable redo immediately within verified history context" :expect :no-finding)

@@ -86,6 +86,24 @@
           (when target (remove target layers :key #'cdr :test #'string-equal))))))
 
 (defun check-session-command (analysis target name args values facts state issue)
+  (when (equal "completed" (getf facts :undo-result))
+    (cond ((or (and (equal name "U") (null (rest args)))
+               (and (equal name "UNDO") (= 2 (length args))
+                    (plusp (or (command-integer-value (second values)) 0))))
+           (setf (effect-state-facts state)
+                 (list :undo-result "completed" :after-undo "immediate"
+                       :committed-edits (getf facts :committed-edits))))
+          ((and (or (equal name "REDO")
+                    (and (target-matches-p target :autocad) (equal name "MREDO")))
+                (equal "new-edit" (getf facts :after-undo)))
+           (funcall issue "ALV-CMD-521" (first args)
+                    "An intervening edit replaced the redo history. Redo immediately after the applicable undo"
+                    :warning))
+          ((and name (getf facts :after-undo)
+                (member name (getf facts :committed-edits) :test #'string-equal))
+           (setf (effect-state-facts state)
+                 (list* :undo-result "completed" :after-undo "new-edit"
+                        :committed-edits (getf facts :committed-edits) (effect-state-facts state))))))
   (cond
     ((and (equal name "ARRAYEDIT") (edge-input-p (second args))
           (reference-choice analysis name (third args) '(("SOURCE" "_S" "_SOURCE")))

@@ -444,6 +444,8 @@
                     :walk-exit ("retain" "restore")
                     :template-prompt ("required" "skipped")
                     :design-table-branch ("empty" "file")
+                    :undo-result ("completed" "failed")
+                    :after-undo ("immediate" "new-edit")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
