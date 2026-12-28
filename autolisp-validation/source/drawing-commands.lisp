@@ -457,6 +457,12 @@
                      "MESH creates mesh geometry. Construct a solid or verify conversion before ACIS operations"
                      :warning)
             (setf (effect-state-facts state) (list :last-mesh t))))
+      (when (and (eq target :bricscad-v25) (equal name "FITPOLYLINE")
+                 (equal "entlast" (getf facts :fit-collection)))
+        (let ((ids (remove-duplicates (getf facts :fitted-polylines) :test #'equal)))
+          (when (rest ids)
+            (setf (effect-state-facts state)
+                  (list :multiple-fitted-polylines (first args) :fitted-count (length ids))))))
       (check-geometry-command analysis target name args values facts issue)
       (when (or (equal name "CONVTOMESH")
                 (and (target-matches-p target :autocad) (equal name "MESHSMOOTH")))

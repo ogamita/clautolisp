@@ -418,6 +418,12 @@
                             (issue "ALV-CMD-333" preview
                                    "TINWATERDROP only previewed the path. Confirm creation before acquiring the 3D polyline with ENTLAST"
                                    :warning)))
+                        (let ((command (getf (effect-state-facts s) :multiple-fitted-polylines)))
+                          (when command
+                            (issue "ALV-CMD-468" command
+                                   (format nil "FITPOLYLINE produced ~D polylines. ENTLAST returns only one. Collect all newly created entities"
+                                           (getf (effect-state-facts s) :fitted-count))
+                                   :warning)))
                         (let ((command (getf (effect-state-facts s) :multiple-regions)))
                           (when command
                             (issue "ALV-CMD-057" command

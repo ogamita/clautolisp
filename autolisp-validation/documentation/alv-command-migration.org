@@ -2073,6 +2073,10 @@ ALV-CMD-466 checks BricsCAD V25 2DINTERSECTION under --advanced, standalone or a
 
 ALV-CMD-467 checks BricsCAD V25 FITARC, FITLINE and FITPOLYLINE under --advanced. Provide :fit-residuals rows (binding distance ...) for measured point-to-fit distances on the actual fit. Set :fit-tolerance in the same scaled nonnegative integer units, zero for exact interpolation. ALV checks the largest residual for each selected binding or all supplied inputs for Entire drawing.
 
+** Check single-result acquisition after fitting multiple polylines
+
+ALV-CMD-468 checks BricsCAD V25 FITPOLYLINE under --advanced. Provide distinct created entity IDs in :fitted-polylines. Set :fit-collection "entlast" if ENTLAST alone supplies the complete result, "enumerated" for a verified collection or "last" when only the last polyline is needed. ALV checks the subsequent ENTLAST call before another drawing operation.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
