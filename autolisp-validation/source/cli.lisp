@@ -10,6 +10,7 @@
                   ALV-CMD-001 checks localized command names against GETCNAME tables.~%~
                   ALV-CMD-015 requires a target-specific :migration contract in --config.~%~
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
+                  --advanced checks ALV-CMD-012 (Detect conflicting command starts).~%~
                   --advanced checks ALV-CMD-011 (Check premature LINE termination).~%~
                   --advanced checks ALV-CMD-010 (Locate data after command completion).~%~
                   --advanced checks ALV-CMD-009 (Validate TEXT content type).~%~

@@ -5,7 +5,7 @@
 
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
-    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-005"))
+    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-012" "ALV-CMD-005"))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)
@@ -267,7 +267,31 @@
                        (format nil "~A returns ~A normally. Check the drawing effect directly"
                                driver (if (equal driver "VL-CMDF") "T" "nil"))
                        :warning)))))
+         (check-active-command (forms)
+           (when (and (member (command-target analysis)
+                              '(:autocad-2022 :bricscad-v25 :bricscad-v26 :bricscad-v27))
+                      (unshadowed-name-p analysis owner "COMMAND"))
+             (let ((active nil))
+               (dolist (form forms)
+                 (let* ((args (and (equal (operator-name form) "COMMAND")
+                                   (rest (form-items form))))
+                        (name (protocol-command analysis (first args)))
+                        (token (string-literal (first args))))
+                   (cond
+                     ((null args) (setf active nil))
+                     ((and active name
+                           (or (uiop:string-prefix-p "." token)
+                               (uiop:string-prefix-p "_." token)))
+                      (issue "ALV-CMD-012" (first args)
+                             (format nil "Finish or cancel ~A before starting ~A" active name)
+                             :warning)
+                      (setf active nil))
+                     (active (unless (every #'protocol-point-p args) (setf active nil)))
+                     ((and (member name '("LINE" "PLINE") :test #'equal)
+                           (every #'protocol-point-p (rest args)))
+                      (setf active name))))))))
          (paths (forms states)
+           (when states (check-active-command forms))
            (dolist (form forms states)
              (let ((op (operator-name form)))
                (when (and states (member op '("IF" "WHILE" "COND") :test #'equal)

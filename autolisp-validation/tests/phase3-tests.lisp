@@ -410,4 +410,17 @@
            (dolist (text '("(command nil)" "(command \"_LINE\" \"\" '(1 1) \"\")"
                            "(command \"_LINE\" '(0 0) '(1 1) \"\")" "(command \"_LINE\" p \"\")"))
              (assert (not (command-hit "ALV-CMD-011" text dialect)))))
+  (loop for dialect in '("autocad-2022" "bricscad-v25" "bricscad-v26" "bricscad-v27")
+        for host in '("autocad-2022" "bricscad-v25-fr" "bricscad-v26-macos-fr" "bricscad-v27-en")
+        for archive = (uiop:read-file-string
+                       (asdf:system-relative-pathname
+                        "autolisp-validation" (format nil "../probes/sunset/results/command-over-calls-~A.txt" host))
+                       :external-format :utf-8)
+        do (assert (search "(\"_.LINE\" (0.0 0.0) (1.0 0.0)) -> 1 \"LINE\"" archive))
+           (assert (command-hit "ALV-CMD-012"
+                                "(command \"_.LINE\" '(0 0)) (command '(1 0)) (command \"_.CIRCLE\")" dialect))
+           (dolist (end '("(command)" "(command \"\")" "(command p)" "(command \"_Close\")"))
+             (assert (not (command-hit "ALV-CMD-012"
+                                       (format nil "(command \"_.PLINE\") ~A (command \"_.LINE\")" end)
+                                       dialect)))))
   :done)

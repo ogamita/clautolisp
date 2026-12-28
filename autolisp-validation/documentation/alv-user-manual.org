@@ -322,6 +322,10 @@ ALV-CMD-010 reports the first surplus literal Enter, number or point after an ex
 
 ALV-CMD-011 reports Enter or nil immediately after the first literal LINE point in COMMAND or COMMAND-S on AutoCAD 2022 and BricsCAD V26. Enter as the first response can resume an earlier line. A standalone cancellation is allowed.
 
+** Detect conflicting command starts
+
+ALV-CMD-012 tracks directly consecutive COMMAND forms in one sequence on AutoCAD 2022 and BricsCAD V25 through V27. A LINE or PLINE point sequence remains active until termination. A dotted native command name at its next point prompt is reported. Cancellation, unknown input and intervening forms end tracking.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
