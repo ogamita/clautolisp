@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check loss of modified inactive drawings on USAVE-CLOSEALL. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check multi-document close scope against authorized drawings. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check all-links synchronization against the intended link set. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

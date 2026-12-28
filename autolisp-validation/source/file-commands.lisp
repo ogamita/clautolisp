@@ -83,6 +83,11 @@
                         (member layout (getf facts :required-layouts) :test #'string-equal))
                 return layout)))))
 
+(defun unsaved-close-p (target name facts)
+  (and (eq target :bricscad-v25) (equal name "USAVE-CLOSEALL")
+       (equal "available" (getf facts :usave-closeall))
+       (equal "success" (getf facts :close-result))))
+
 (defun check-close-scope (name token facts issue)
   (let ((allowed (getf facts :closable-drawings :unknown))
         (active (getf facts :active-drawing))
@@ -212,5 +217,14 @@
               (member name '("CLOSEALL" "CLOSEALLOTHER") :test #'equal))
          (and (eq target :bricscad-v25) (equal name "WCLOSEALL")))
      (check-close-scope name (first args) facts issue))
+    ((unsaved-close-p target name facts)
+     (let ((active (getf facts :active-drawing)))
+       (when active
+         (dolist (file (getf facts :modified-drawings))
+           (when (and (not (equal file active))
+                      (member file (getf facts :save-required-drawings) :test #'equal))
+             (funcall issue "ALV-CMD-121" (first args)
+                      (format nil "USAVE-CLOSEALL discards unsaved changes in ~A. Save it first" file)
+                      :warning))))))
     ;; End of file command checks.
     ))

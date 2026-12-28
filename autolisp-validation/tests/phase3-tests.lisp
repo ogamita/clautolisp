@@ -1479,4 +1479,12 @@
     (assert (not (drawing-hit "ALV-CMD-120" source (cddr facts) "autocad-2022")))
     (assert (not (drawing-hit "ALV-CMD-120" source (list* :close-result "cancelled" facts) "autocad-2022")))
     (assert (not (drawing-hit "ALV-CMD-120" source facts "bricscad-v25"))))
+  (let ((source "(command \"_.USAVE-CLOSEALL\")")
+        (facts '(:active-drawing "a" :usave-closeall "available" :close-result "success"
+                 :modified-drawings ("a" "b") :save-required-drawings ("b"))))
+    (assert (drawing-hit "ALV-CMD-121" source facts "bricscad-v25"))
+    (dolist (policy (list (cddr facts) (list* :active-drawing "b" facts)
+                          (list* :modified-drawings '("a") facts) (list* :usave-closeall "unavailable" facts)))
+      (assert (not (drawing-hit "ALV-CMD-121" source policy "bricscad-v25"))))
+    (assert (not (drawing-hit "ALV-CMD-121" source facts "autocad-2022"))))
   :done)

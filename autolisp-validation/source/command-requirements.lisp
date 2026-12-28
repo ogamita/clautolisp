@@ -151,6 +151,7 @@
                     :minsert-result ("success" "cancelled")
                     :layout-insert-result ("success" "cancelled")
                     :layout-merge-result ("success" "cancelled")
+                    :usave-closeall ("available" "unavailable")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
