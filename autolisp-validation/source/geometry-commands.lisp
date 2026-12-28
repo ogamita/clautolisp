@@ -361,6 +361,13 @@
             (values (sixth args) (sixth values) alignment)))
         (values (third args) (third values)))))
 
+(defun marker-spacing-p (name value)
+  (if (equal name "DIVIDE")
+      (let ((count (command-integer-value value))) (and count (<= 2 count 32767)))
+      (plusp (or (command-number value)
+                 (and (stringp value) (<= (length value) 128) (unsigned-decimal-value value))
+                 0))))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -488,12 +495,16 @@
                    (format nil "Reference ~D exceeds the ~D supplied vertices in magnitude. Use an absolute index from 1 through ~D"
                            index count count)
                    :warning)))))
-    ((equal name "DIVIDE")
+    ((member name '("DIVIDE" "MEASURE") :test #'equal)
      (multiple-value-bind (token value) (marker-input analysis name args values)
-       (let ((count (command-integer-value value)))
+       (let ((count (and (equal name "DIVIDE") (command-integer-value value))))
          (when (and count (not (<= 2 count 32767)))
            (funcall issue "ALV-CMD-473" token
                     (format nil "DIVIDE received ~D segments. Specify an integer from 2 through 32767" count)
-                    :warning)))))
+                    :warning)))
+       (when (and (marker-spacing-p name value) (selected-entity-p (second args) facts :required-splits))
+         (funcall issue "ALV-CMD-474" (second args)
+                  (format nil "~A places points or blocks and leaves the curve intact. Split the source explicitly if separate segments are required" name)
+                  :warning))))
     ;; End of geometry checks.
     ))

@@ -14106,14 +14106,14 @@
     (:id "ALV-CMD-473-NEG" :kind :negative :status :scenario :fixture "Use valid integer segment count" :expect :no-finding)
     (:id "ALV-CMD-473-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-474" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-474" :revision 2 :category :cmd :volume :cad
    :title "Divide or measure assumed to split original curve into segments"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Divide or measure assumed to split original curve into segments" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIVIDE" "AutoLISP Spec 0.14.87 / Command Entry: MEASURE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIVIDE" "AutoLISP Spec 0.14.87 / Command Entry: MEASURE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-474-POS" :kind :positive :status :scenario :fixture "Verified command places points/blocks and source curve remains intact" :expect :finding)
     (:id "ALV-CMD-474-NEG" :kind :negative :status :scenario :fixture "Use explicit split operation if required or consume marker objects" :expect :no-finding)

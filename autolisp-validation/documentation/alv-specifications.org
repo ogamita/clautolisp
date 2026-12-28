@@ -2148,6 +2148,10 @@ ALV-CMD-472 checks BricsCAD ELEV under the portability profile. Set :elev-intent
 
 ALV-CMD-473 checks AutoCAD and BricsCAD DIVIDE under --advanced. ALV checks a known integer count or signed decimal integer string from 2 through 32767 inclusive, directly after the curve or following Block, name and alignment. Unresolved block names, alignment choices and counts are skipped. MEASURE uses a length instead.
 
+** Check curve splitting expectations for marker placement commands
+
+ALV-CMD-474 checks AutoCAD and BricsCAD DIVIDE and MEASURE under --advanced. List source bindings expected to become separate segments in :required-splits. ALV checks valid segment counts or positive measured spacings in both point and block placement modes. Neither command splits the source curve.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
