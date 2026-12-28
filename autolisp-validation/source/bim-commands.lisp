@@ -226,5 +226,12 @@
        (when open
          (funcall issue "ALV-CMD-157" open
                   "The selected contour is open. Supply a closed 2D boundary for the roof or slab" :warning))))
+    ((and (equal name "BIMSECTION") (protocol-point-p (second args))
+          (or (protocol-point-p (third args)) (option-number-p (third args)))
+          (equal "rotated" (getf facts :ucs-axes))
+          (equal "world" (getf facts :section-axes)))
+     (funcall issue "ALV-CMD-158" (second args)
+              "BIMSECTION uses the current UCS XY plane and negative Z view. Set UCS World or transform the frame"
+              :warning))
     ;; End of BIM checks.
     ))

@@ -833,6 +833,10 @@ ALV-CMD-156 checks BricsCAD V25 under --advanced. For successful BIMRECALCULATEA
 
 ALV-CMD-157 checks BricsCAD V25 under --advanced. For BIMROOF or BIMSLAB Select entities, list known open curves in :open-profiles ("edge"). Use :boundary-mode "select" for a verified panel choice. ALV checks a single selected contour. Multiple edges can form a closed boundary together.
 
+** Check BIM section placement against World axes
+
+ALV-CMD-158 checks BricsCAD V25 under --advanced. For BIMSECTION with a placement point and distance or second point, :ucs-axes "rotated" conflicts with :section-axes "world" when the consumer needs the complete World frame. Use "transformed" when accounting for the current UCS. UCS World before placement removes the conflict.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

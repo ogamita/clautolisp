@@ -429,6 +429,8 @@ ALV-CMD-155 checks BricsCAD V25 under --advanced. Set :quickbuilding-result "suc
 ALV-CMD-156 checks BricsCAD V25 under --advanced. For successful BIMRECALCULATEAXIS set :axis-result "success", list :eccentric-axes ("beam") and downstream :axis-required ("beam"). A subsequent BIMADDECCENTRICITY with :axis-restoration "original" on the same binding restores the intended offset. A different offset or cancelled restoration leaves the requirement unsatisfied.
 .PP
 ALV-CMD-157 checks BricsCAD V25 under --advanced. For BIMROOF or BIMSLAB Select entities, list known open curves in :open-profiles ("edge"). Use :boundary-mode "select" for a verified panel choice. ALV checks a single selected contour. Multiple edges can form a closed boundary together.
+.PP
+ALV-CMD-158 checks BricsCAD V25 under --advanced. For BIMSECTION with a placement point and distance or second point, :ucs-axes "rotated" conflicts with :section-axes "world" when the consumer needs the complete World frame. Use "transformed" when accounting for the current UCS. UCS World before placement removes the conflict.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -7619,14 +7619,14 @@
     (:id "ALV-CMD-157-NEG" :kind :negative :status :scenario :fixture "Select verified closed contour" :expect :no-finding)
     (:id "ALV-CMD-157-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-158" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-158" :revision 2 :category :cmd :volume :cad
    :title "BIM section assumed World XY while current UCS rotated"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "BIM section assumed World XY while current UCS rotated" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMSECTION")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BIMSECTION" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-158-POS" :kind :positive :status :scenario :fixture "Verified rotated UCS and section created in its XY plane with negative Z view; downstream assumes WCS orientation" :expect :finding)
     (:id "ALV-CMD-158-NEG" :kind :negative :status :scenario :fixture "Choose WCS or transform expected section plane and direction" :expect :no-finding)
