@@ -1488,6 +1488,10 @@ ALV-CMD-307 checks BricsCAD V25 ALIGNMENT3D under --advanced. Specify :alignment
 
 ALV-CMD-308 checks BricsCAD V25 ALIGNMENTVERTICAL under --advanced. Specify :profile-selection as the verified selected view IDs and :profile-views as the complete inventory of suitable vertical alignment views. An explicit empty selection means no view was selected. Omit unresolved selections.
 
+** Check tangent continuity at horizontal alignment joins
+
+ALV-CMD-309 checks BricsCAD V25 ALIGNMENTLINE and ALIGNMENTCURVE under --advanced. Specify :alignment-joins as rows (ID dx1 dy1 dx2 dy2) with exact nonzero integer tangent vectors oriented along travel at each shared endpoint. Specify :tangent-joins for IDs requiring exact directional continuity. ALIGNMENTELEMENTFROM and ALIGNMENTELEMENTBETWEEN provide tangential attachment.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

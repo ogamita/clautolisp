@@ -11298,14 +11298,14 @@
     (:id "ALV-CMD-308-NEG" :kind :negative :status :scenario :fixture "Select verified vertical alignment view before operation" :expect :no-finding)
     (:id "ALV-CMD-308-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-309" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-309" :revision 2 :category :cmd :volume :cad
    :title "Unconstrained alignment element assumed tangent to adjacent elements"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Unconstrained alignment element assumed tangent to adjacent elements" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ALIGNMENTCURVE" "AutoLISP Spec 0.14.87 / Command Entry: ALIGNMENTLINE" "AutoLISP Spec 0.14.87 / Command Entry: ALIGNMENTELEMENTBETWEEN" "AutoLISP Spec 0.14.87 / Command Entry: ALIGNMENTELEMENTFROM")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ALIGNMENTCURVE" "AutoLISP Spec 0.14.87 / Command Entry: ALIGNMENTLINE" "AutoLISP Spec 0.14.87 / Command Entry: ALIGNMENTELEMENTBETWEEN" "AutoLISP Spec 0.14.87 / Command Entry: ALIGNMENTELEMENTFROM" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-309-POS" :kind :positive :status :scenario :fixture "Verified unconstrained line or curve command and discontinuity violates tangent requirement" :expect :finding)
     (:id "ALV-CMD-309-NEG" :kind :negative :status :scenario :fixture "Use verified tangential attachment command or validate tangent continuity" :expect :no-finding)

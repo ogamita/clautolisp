@@ -124,5 +124,13 @@
          (funcall issue "ALV-CMD-308" (first args)
                   "Select a vertical alignment view before constructing the profile"
                   :warning))))
+    ((member name '("ALIGNMENTLINE" "ALIGNMENTCURVE") :test #'equal)
+     (loop for (id ax ay bx by) in (getf facts :alignment-joins)
+           when (and (member id (getf facts :tangent-joins) :test #'equal)
+                     (or (/= (* ax by) (* ay bx)) (not (plusp (+ (* ax bx) (* ay by))))))
+             do (funcall issue "ALV-CMD-309" (first args)
+                         (format nil "Alignment directions disagree at ~A. Use tangential attachment or correct the adjoining elements" id)
+                         :warning)
+                (return)))
     ;; End of Civil checks.
     ))

@@ -447,3 +447,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-306 Check terrain draping for horizontal alignment consumers.
 - [x] ALV-CMD-307 Check the selected alignment type for 3D construction.
 - [x] ALV-CMD-308 Check the selected view before vertical alignment creation.
+- [x] ALV-CMD-309 Check tangent continuity at horizontal alignment joins.
