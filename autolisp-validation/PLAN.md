@@ -462,3 +462,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-321 Distinguish densified TIN vertices from measured survey samples.
 - [x] ALV-CMD-322 Check TIN point and edge removals against protected survey geometry.
 - [x] ALV-CMD-323 Compare smoothed TIN heights with protected survey elevations.
+- [x] ALV-CMD-324 Check TIN material assignment against terrain height update requirements.

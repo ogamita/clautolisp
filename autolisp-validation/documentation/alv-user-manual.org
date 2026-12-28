@@ -1577,6 +1577,10 @@ ALV-CMD-322 checks BricsCAD V25 TINEDIT and -TINEDIT under --advanced. After a s
 
 ALV-CMD-323 checks BricsCAD V25 TINEDIT and -TINEDIT Smoothing under --advanced. Provide :smoothed-heights rows (ID original-height resulting-height) in common signed integer units. Use :fixed-heights for IDs whose original elevations must be preserved exactly.
 
+** Check TIN material assignment against terrain height update requirements
+
+ALV-CMD-324 checks BricsCAD V25 TINASSIGNIMAGE under --advanced. List surface variables whose consumers require new height data from this call in :height-update-surfaces and verified attached raster variables in :attached-rasters. Both named picks must match in order. Rebinding either invalidates its evidence.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

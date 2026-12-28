@@ -282,5 +282,11 @@
          (funcall issue "ALV-CMD-322" (third args)
                   (format nil "~A removes protected survey geometry ~{~A~^, ~}. Narrow the selection or verify authorization" operation lost)
                   :warning))))
+    ((and (equal name "TINASSIGNIMAGE")
+          (selected-entity-p (second args) facts :height-update-surfaces)
+          (selected-entity-p (third args) facts :attached-rasters))
+     (funcall issue "ALV-CMD-324" (third args)
+              "TINASSIGNIMAGE assigns a material. Import height data before relying on updated terrain elevations"
+              :warning))
     ;; End of Civil checks.
     ))

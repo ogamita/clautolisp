@@ -11493,14 +11493,14 @@
     (:id "ALV-CMD-323-NEG" :kind :negative :status :scenario :fixture "Use nonaltering workflow or verify required elevations after edit" :expect :no-finding)
     (:id "ALV-CMD-323-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-324" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-324" :revision 2 :category :cmd :volume :cad
    :title "TIN texture assignment treated as elevation data update"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "TIN texture assignment treated as elevation data update" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: TINASSIGNIMAGE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: TINASSIGNIMAGE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-324-POS" :kind :positive :status :scenario :fixture "Verified raster assigned as material and consumer assumes terrain heights have changed" :expect :finding)
     (:id "ALV-CMD-324-NEG" :kind :negative :status :scenario :fixture "Import verified height data through proper TIN operation" :expect :no-finding)

@@ -423,6 +423,8 @@
     (:url-area-polylines ("area"))
     (:required-polylines ("area"))
     (:url-edit-scope ("obj"))
+    (:height-update-surfaces ("terrain"))
+    (:attached-rasters ("photo"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
