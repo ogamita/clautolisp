@@ -216,5 +216,20 @@
                     (format nil "Feature ~A is absent and SMPARAMETRIZE left constraint ~A missing. Verify the generated constraint set"
                             (first features) (first constraints))
                     :warning)))))
+    ((equal name "SMREPAIR")
+     (let* ((inputs (rest args))
+            (first-mode (string-literal (first inputs)))
+            (picks (unless first-mode (bim-selection inputs)))
+            (mode (if first-mode (first inputs) (nth (if picks (1+ (length picks)) 1) inputs)))
+            (part (if first-mode (second inputs) (first inputs))))
+       (when (and (not (rest picks))
+                  (reference-choice analysis name mode
+                                    '(("GLOBAL REPAIRING" "_G" "_GLOBAL" "_GLOBAL REPAIRING"))))
+         (let ((outside (missing-part-ids part facts :repair-effects)))
+           (when outside
+             (funcall issue "ALV-CMD-212" mode
+                      (format nil "Global repair changes ~A outside the authorized set. Repair the permitted feature locally"
+                              (first outside))
+                      :warning))))))
     ;; End of sheet metal checks.
     ))

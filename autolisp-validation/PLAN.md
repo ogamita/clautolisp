@@ -350,3 +350,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-209 Check flange shifts against protected positions.
 - [x] ALV-CMD-210 Check that loft profiles are not coplanar.
 - [x] ALV-CMD-211 Check missing sheet metal features and generated constraints.
+- [x] ALV-CMD-212 Check global sheet metal repair scope per solid.
