@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Distinguish rotation and tube radius constraints on tori. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check distance inputs to 3D path parameters. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check adjacent face rotation after fixing a 3D edge. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

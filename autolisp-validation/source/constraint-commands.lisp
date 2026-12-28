@@ -232,5 +232,17 @@
          (funcall issue "ALV-CMD-183" (third data)
                   "DMPATH3D expects a curve parameter. Convert the distance using the selected path's parameterization"
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "DMRADIUS3D")
+          (edge-input-p (second args))
+          (selected-entity-p (second args) facts :torus-surfaces))
+     (let ((choice (reference-choice analysis name (third args)
+                                     '(("ROTATION RADIUS" "_R" "_ROTATION" "_ROTATION RADIUS")
+                                       ("TUBE RADIUS" "_T" "_TUBE" "_TUBE RADIUS"))))
+           (required (getf facts :required-torus-radius)))
+       (when (and required choice (not (string-equal choice (concatenate 'string required " radius"))))
+         (funcall issue "ALV-CMD-184" (third args)
+                  (format nil "DMRADIUS3D selects the ~A. The design requires the ~A radius of this torus"
+                          (string-downcase choice) required)
+                  :warning))))
     ;; End of constraint checks.
     ))

@@ -7957,14 +7957,14 @@
     (:id "ALV-CMD-183-NEG" :kind :negative :status :scenario :fixture "Convert using verified parameterization or select parameter directly" :expect :no-finding)
     (:id "ALV-CMD-183-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-184" :revision 2 :category :cmd :volume :cad
+  (:id "ALV-CMD-184" :revision 3 :category :cmd :volume :cad
    :title "Torus tube radius confused with rotation radius"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :command-traces)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Torus tube radius confused with rotation radius" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: DMRADIUS3D" "AutoLISP Spec 0.14.87 / Command Entry: TORUS")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DMRADIUS3D" "AutoLISP Spec 0.14.87 / Command Entry: TORUS" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-184-POS" :kind :positive :status :scenario :fixture "Verified torus radius branch selects rotation radius while downstream requires tube radius" :expect :finding)
     (:id "ALV-CMD-184-NEG" :kind :negative :status :scenario :fixture "Use verified Tube radius branch for corresponding dimension" :expect :no-finding)

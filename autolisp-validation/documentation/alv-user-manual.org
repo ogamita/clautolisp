@@ -1014,6 +1014,10 @@ ALV-CMD-182 checks BricsCAD V25 DMFIX3D under --advanced. Identify selected edge
 
 ALV-CMD-183 checks BricsCAD V25 DMPATH3D under --advanced. Identify paths whose parameter differs from arc length in :nonunit-paths ("rail"). Set :path-input-kind "distance" for a literal length passed without conversion or "parameter" for an actual curve parameter.
 
+** Distinguish rotation and tube radius constraints on tori
+
+ALV-CMD-184 checks BricsCAD V25 DMRADIUS3D under --advanced. Identify torus surfaces in :torus-surfaces ("ring") and set :required-torus-radius to "tube" or "rotation" according to the intended TORUS dimension. Compare the explicit radius option after the pick, including localized labels. No inference from numeric sizes alone.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
