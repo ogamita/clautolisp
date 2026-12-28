@@ -316,5 +316,12 @@
              (funcall issue "ALV-CMD-326" (second args)
                       (format nil "Merged coverage replaces the protected base height at ~A. Check the base and overlay boundaries" changed)
                       :warning))))))
+    ((and (equal name "TINMODIFY")
+          (selected-entity-p (second args) facts :required-originals)
+          (equal "in-place" (getf facts :tin-modification))
+          (reference-choice analysis name (third args) '(("DEFORM" "_DEFORM" "_D"))))
+     (funcall issue "ALV-CMD-328" (third args)
+              "In-place deformation changes a required original TIN. Create an independent modified surface"
+              :warning))
     ;; End of Civil checks.
     ))

@@ -323,6 +323,7 @@
                     :region-index-base (0 1)
                     :template-side ("left" "right")
                     :baseline-direction ("same" "reversed")
+                    :tin-modification ("in-place" "copy")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
