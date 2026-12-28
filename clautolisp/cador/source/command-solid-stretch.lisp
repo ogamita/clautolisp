@@ -18,7 +18,9 @@ those is the one at t less ANGLE of these."
 (defun %stretched-edge (edge point vector)
   "EDGE after the affine change whose functions of points and of vectors are POINT and VECTOR."
   (if (null (redge-centre edge))
-      (%line-redge (funcall point (redge-from edge)) (funcall point (redge-to edge)))
+      (if (redge-curve edge)
+          (%mapped-redge edge point vector)
+          (%line-redge (funcall point (redge-from edge)) (funcall point (redge-to edge))))
       (multiple-value-bind (major minor angle) (%half-axes (funcall vector (redge-major edge)) (funcall vector (%redge-minor edge)))
         (%conic-redge (funcall point (redge-centre edge)) major (/ (%vlen minor) (%vlen major)) (%vunit (%cross-product major minor))
                       (- (redge-start edge) angle) (redge-sweep edge)))))

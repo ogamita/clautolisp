@@ -19,13 +19,14 @@ that the surface keeps of it."
 (defun %one-line (profile)
   "The edge of a PROFILE that is a single line."
   (let ((edges (first (%surface-profile-loops profile))))
-    (and (null (rest edges)) (null (redge-centre (first edges))) (first edges))))
+    (and (null (rest edges)) (%straight-p (first edges)) (first edges))))
 
 (defun %curve-profile-groups (entity edges closed normal)
   "The groups that a surface keeps of the curve ENTITY."
   (case (entity-handle-kind entity)
     ((:line :arc :circle) (%profile-of-curve entity (first edges) (%vunit (%3d (or (%group (entity-handle-data entity) 210) *z-axis*)))))
     (:lwpolyline (%profile-of-polyline entity closed))
+    (:spline (if (rest edges) (%profile-of-chain edges closed '(0.0d0 0.0d0 0.0d0) normal) (%spline-profile (redge-curve (first edges)) entity)))
     (t (%profile-of-chain edges closed '(0.0d0 0.0d0 0.0d0) normal))))
 
 (defun %surface-profiles (host entity closed-too)
@@ -34,12 +35,12 @@ that the surface keeps of it."
    (case (entity-handle-kind entity)
     (:region
      (when closed-too
-       (loop for face in (%region-faces (entity-handle-data entity))
+       (loop for face in (%region-faces (entity-handle-data entity) t)
              collect (make-surface-profile
                       :entity entity :loops (rface-loops face) :closed t :normal (rface-normal face)
                       :groups (%profile-of-chain (first (rface-loops face)) t '(0.0d0 0.0d0 0.0d0) (rface-normal face))))))
-    ((:line :arc :circle :ellipse :lwpolyline :polyline)
-     (let ((outline (%outline-of host entity)))
+    ((:line :arc :circle :ellipse :lwpolyline :polyline :spline)
+     (let ((outline (%outline-of host entity :splines t)))
        (when (and outline (or closed-too (not (outline-closed outline))))
          (let ((edges (outline-edges outline)))
            (list (make-surface-profile
@@ -53,7 +54,7 @@ that the surface keeps of it."
 (defun %sheet-fronted (faces kinds &optional up)
   "FACES, all turned around when the first of KINDS among them has its front inside, or, when there is none, the first has it against UP."
   (let ((round (find-if (lambda (face) (member (sface-kind face) kinds)) faces)))
-    (if (cond (round (minusp (if (eq :cone (sface-kind round)) (sface-cosine round) (sface-radius round))))
+    (if (cond (round (minusp (%face-outward round)))
               ((and up faces (eq :plane (sface-kind (first faces)))) (< (%dot-product up (sface-axis (first faces))) -1d-9)))
         (mapcar #'%face-from-behind faces)
         faces)))
@@ -91,7 +92,7 @@ that the surface keeps of it."
   "How far from BASE on the way ALONG the middle between the ends of LOOPS is."
   (let ((heights (loop for loop in loops
                        append (loop for edge in loop
-                                    append (loop for i to (if (redge-centre edge) 64 1) for count = (if (redge-centre edge) 64 1)
+                                    append (loop with count = (if (%straight-p edge) 1 64) for i to count
                                                  collect (%dot-product along (%v- (%redge-at edge (/ i count)) base)))
                                     ;; where a circle turns round
                                     when (redge-centre edge)
@@ -99,7 +100,10 @@ that the surface keeps of it."
                                                (loop for at in (list angle (+ angle (/ +turn+ 2)))
                                                      when (or (%whole-redge-p edge) (< (mod (- at (redge-start edge)) +turn+) (redge-sweep edge)))
                                                        collect (%dot-product along (%v- (%redge-on edge at) base))))))))
-    (/ (+ (reduce #'min heights) (reduce #'max heights)) 2)))
+    ;; measured: 3 for a spline whose control points are from -2 to 8; that of an open one was near to it
+    (let ((controls (loop for loop in loops append (loop for edge in loop when (redge-curve edge)
+                                                           append (loop for point in (nth-value 2 (%curve-spline (redge-curve edge))) collect (%dot-product along (%v- point base)))))))
+      (/ (+ (reduce #'min (append controls heights)) (reduce #'max (append controls heights))) 2))))
 
 (defun %revolved-groups (groups point along angle start)
   (append (list (cons 100 "AcDbRevolvedSurface")) groups
@@ -130,7 +134,7 @@ that the surface keeps of it."
                                                                (%joined-in-sheet (if open (%sheet-fronted sides '(:round)) sides)))
                            (%revolved-groups groups
                                              (if (%bricscad-p) end (%v+ base (%v* (%middle-along loops base along) along)))
-                                             (if turned (%v* -1 along) along) angle (if turned (- start) start))))))))
+                                             (let ((along (if (%bricscad-p) axis along))) (if turned (%v* -1 along) along)) angle (if turned (- start) start))))))))
 
 ;;; --- SWEEP, and EXTRUDE along a path ------------------------------------------------------------------------------------
 
@@ -141,6 +145,7 @@ that the surface keeps of it."
 
 (defun %on-edges-p (point edges)
   (some (lambda (edge)
+          (if (redge-curve edge) (< (nth-value 1 (%nearest-part edge point)) 1d-7)
           (if (null (redge-centre edge))
               (let* ((way (%v- (redge-to edge) (redge-from edge))) (part (/ (%dot-product way (%v- point (redge-from edge))) (%dot-product way way))))
                 (and (<= -1d-9 part (+ 1 1d-9)) (< (%vlen (%v- point (%redge-at edge part))) 1d-7)))
@@ -148,7 +153,7 @@ that the surface keeps of it."
                      (angle (atan (/ (%dot-product out (%redge-minor edge)) size (redge-ratio edge)) (/ (%dot-product out (redge-major edge)) size)))
                      (from (mod (- angle (redge-start edge)) +turn+)))
                 (and (< (%vlen (%v- point (%redge-on edge angle))) 1d-7)
-                     (or (%whole-redge-p edge) (< from (+ (redge-sweep edge) 1d-9)) (< (- +turn+ 1d-9) from))))))
+                     (or (%whole-redge-p edge) (< from (+ (redge-sweep edge) 1d-9)) (< (- +turn+ 1d-9) from)))))))
         edges))
 
 (defun %autocad-line-frames (along way)
@@ -297,6 +302,7 @@ BASE is the point of it that goes on the path, and ALIGNED whether it turns to i
                  (:double (clautolisp.drawing:bits->double (bytes 8)))
                  (:real (ecase (take 2) (0 (field :double)) (1 1.0d0) (2 0.0d0)))
                  (:point (list (field :real) (field :real) (field :real)))
+                 (:bit (plusp (take 1)))
                  ((:short :long) (ecase (take 2) (0 (bytes (if (eq kind :short) 2 4))) (1 (take 8)) (2 0) (3 256))))))
       #'field)))
 
@@ -311,6 +317,16 @@ BASE is the point of it that goes on the path, and ALIGNED whether it turns to i
          (let* ((centre (field :point)) (radius (field :real)) (normal (field :point)) (start (if (eql type 17) (field :real) 0.0d0))
                 (end (if (eql type 17) (field :real) +turn+)) (sweep (if (eql type 17) (mod (- end start) +turn+) +turn+)))
            (values (list (%conic-redge centre (%v* radius (first (%plane-axes normal))) 1.0d0 normal start sweep)) (eql type 18) normal)))
+        (36 (let* ((scenario (field :long)) (degree (progn (field :long) (field :long) (field :long))) (rational (field :bit)) (closed (field :bit)))
+              (declare (ignore rational))
+              (field :bit) (field :real) (field :real)
+              (when (eql 1 scenario)
+                (let* ((knots (field :long)) (count (field :long)) (weighted (field :bit)) (knots (loop repeat knots collect (field :real)))
+                       (controls (loop repeat count collect (let ((point (field :point))) (append point (list (if weighted (field :real) 1.0d0))))))
+                       (curves (%scurves-of-form (make-spline-form :degree degree :knots (coerce knots 'vector) :rational weighted
+                                                                   :controls (map 'vector (lambda (c) (append (%v* (fourth c) (subseq c 0 3)) (last c))) controls)))))
+                  (values (mapcar #'%curve-redge curves) closed
+                          (or (%plane-normal-of-points (mapcar (lambda (control) (subseq control 0 3)) controls)) *z-axis*))))))
         (35 (let* ((centre (field :point)) (normal (field :point)) (major (field :point)) (ratio (field :real)) (start (field :real))
                    (sweep (- (field :real) start)))
               (values (list (%conic-redge centre major ratio normal start sweep)) (< (- +turn+ 1d-9) sweep) normal)))

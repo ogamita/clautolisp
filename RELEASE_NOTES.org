@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.267 / alfe 2.6.267 /
-read-autolisp 2.6.267). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.268 / alfe 2.6.268 /
+read-autolisp 2.6.268). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1987,6 +1987,15 @@ and SURFPATCH, and written to DXF and DWG files; EXPLODE gives the splines back 
 that crosses itself or does not lie in a plane makes no region. The numbers are those of AutoCAD 2022 and, but for the approximate
 ones of mass, of BricsCAD V25. *A name in .dwg gives a DWG file*: after a drawing was written as DXF, by SaveAs or DXFOUT, SaveAs,
 SAVEAS and WBLOCK went on writing DXF text into files named .dwg, even when a DWG type was asked for.
+
+*2.6.268*: *Solids and surfaces whose sides are splines.* EXTRUDE, REVOLVE, SWEEP and PRESSPULL take splines, also with weights, and
+regions that have splines as edges; before, these were left with a message. A closed spline or a region gives a solid, an open
+spline or the mode SUrface a surface. Such solids can be joined, cut, intersected and sliced, with others and with each other,
+exploded, measured with AREA and MASSPROP, written with STLOUT, and written to and read from DXF and DWG files. The numbers are
+those of AutoCAD 2022, and those of BricsCAD V25 within its coarser areas; under the BricsCAD dialects the perimeter of a closed
+side counts the line where it begins, as there. Not yet done with splines: EXTRUDE with a taper, LOFT, THICKEN, SURFOFFSET,
+SURFPATCH and SURFTRIM, and IMPRINT and CONVTOSURFACE of such solids. *Splines with weights in DWG files* keep their weights;
+before, these were lost, and AutoCAD refused the whole file.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -9,8 +9,8 @@
   "The section that the region FACE is, or NIL for one with other sides or with a hole."
   (let ((edges (first (rface-loops face))))
     (cond ((rest (rface-loops face)) nil)
-          ((notany #'redge-centre edges) (cons :corners (mapcar #'redge-from edges)))
-          ((and (null (rest edges)) (%whole-redge-p (first edges)) (< (abs (- 1 (redge-ratio (first edges)))) 1d-9))
+          ((every #'%straight-p edges) (cons :corners (mapcar #'redge-from edges)))
+          ((and (null (rest edges)) (redge-centre (first edges)) (%whole-redge-p (first edges)) (< (abs (- 1 (redge-ratio (first edges)))) 1d-9))
            (list :circle (redge-centre (first edges)) (%vlen (redge-major (first edges))) (rface-normal face))))))
 
 (defun %loft-middle (section)

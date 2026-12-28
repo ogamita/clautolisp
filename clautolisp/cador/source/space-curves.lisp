@@ -9,8 +9,9 @@
   "POINTS, WAYS and PLACES are vectors: a point, the derivative there, and the parameter, which begins with 0. CARRIER is the
 same for all parts of one curve. LENGTH is kept once it is known. CONIC: it is a part of a parabola or hyperbola, which a file has
 as a spline of degree 2. FORM: the spline, a SPLINE-FORM whose parameter begins with 0 too, that it is exactly, when it comes from one.
-SEAM: which end of a part, :START or :END, is where the closed spline that it was cut from begins; the parts stay two there."
-  points ways places closed (carrier (list :curve)) length conic form seam)
+SEAM: which end of a part, :START or :END, is where the closed spline that it was cut from begins; the parts stay two there.
+WHOLE: (CURVE FROM TO BACKWARDS), of what curve that has a form it is a part, so that two parts are put together as exactly as they were cut."
+  points ways places closed (carrier (list :curve)) length conic form seam whole)
 
 (defun %form-moved (form from &key point (sign 1))
   "FORM with its knots less FROM, against its way when SIGN is -1, and its controls after the function POINT."
@@ -74,7 +75,25 @@ SEAM: which end of a part, :START or :END, is where the closed spline that it wa
               (cond ((not *seams-stay*) nil)
                     ((< from near) (if (scurve-closed curve) :start (and (eq :start (scurve-seam curve)) :start)))
                     ((< (- total near) to) (if (scurve-closed curve) :end (and (eq :end (scurve-seam curve)) :end))))))
+      (setf (scurve-whole part)
+            (cond ((scurve-whole curve)
+                   (destructuring-bind (whole low high backwards) (scurve-whole curve)
+                     (if backwards (list whole (- high to) (- high from) t) (list whole (+ low from) (+ low to) nil))))
+                  ((scurve-form curve) (list curve from to nil))))
       part)))
+
+(defun %scurves-of-one (one other)
+  "The curve that the parts ONE and OTHER of one curve are together, OTHER beginning where ONE ends, or NIL."
+  (when (and (scurve-whole one) (scurve-whole other))
+    (destructuring-bind ((whole low high backwards) (same from to back)) (list (scurve-whole one) (scurve-whole other))
+      (when (and (eq whole same) (eq backwards back))
+        (when backwards (psetf low from high to from low to high))
+        (let* ((total (%scurve-total whole)) (near (* 1d-9 total)))
+          ;; around the start of a closed one
+          (when (and (scurve-closed whole) (< (abs (- high total from)) near)) (incf from total) (incf to total))
+          (when (< (abs (- high from)) near)
+            (let ((joined (if (< (- total near) (- to low)) (if (scurve-closed whole) whole (%scurve-part whole 0.0d0 total)) (%scurve-part whole low (min to (* 2 total))))))
+              (if backwards (%scurve-reversed joined) joined))))))))
 
 (defun %scurve-reversed (curve)
   (let ((total (%scurve-total curve)) (new (copy-space-curve curve)))
@@ -82,6 +101,7 @@ SEAM: which end of a part, :START or :END, is where the closed spline that it wa
           (scurve-ways new) (map 'simple-vector (lambda (way) (%v* -1 way)) (reverse (scurve-ways curve)))
           (scurve-places new) (map 'simple-vector (lambda (at) (- total at)) (reverse (scurve-places curve)))
           (scurve-seam new) (case (scurve-seam curve) (:start :end) (:end :start))
+          (scurve-whole new) (when (scurve-whole curve) (destructuring-bind (whole low high backwards) (scurve-whole curve) (list whole low high (not backwards))))
           (scurve-form new) (and (scurve-form curve) (%form-moved (scurve-form curve) total :sign -1)))
     new))
 
@@ -90,15 +110,22 @@ SEAM: which end of a part, :START or :END, is where the closed spline that it wa
   (let ((new (copy-space-curve curve)))
     (setf (scurve-points new) (map 'simple-vector point (scurve-points curve)) (scurve-ways new) (map 'simple-vector vector (scurve-ways curve))
           (scurve-form new) (and (scurve-form curve) (%form-moved (scurve-form curve) 0.0d0 :point point))
-          (scurve-length new) nil)
+          (scurve-length new) nil (scurve-whole new) nil)
     new))
 
 (defun %scurves-joined (one other)
   "The curve ONE with OTHER, which starts where it ends."
+  (or
+   (%scurves-of-one one other)
   (let* ((total (%scurve-total one)) (closed (< (%vlen (%v- (svref (scurve-points one) 0) (svref (scurve-points other) (%scurve-count other)))) 1d-5))
          (nodes (append (%scurve-nodes one) (loop for (at point way) in (rest (%scurve-nodes other)) collect (list (+ total at) point way)))))
-    (when closed (setf nodes (append (butlast nodes) (list (list (first (first (last nodes))) (second (first nodes)) (third (first nodes)))))))
-    (%scurve-of-nodes nodes :closed closed :carrier (scurve-carrier one) :conic (and (scurve-conic one) (scurve-conic other)))))
+    (when closed
+      ;; a corner there stays one
+      (destructuring-bind (at point way) (first (last nodes))
+        (declare (ignore point))
+        (let ((first (third (first nodes))))
+          (setf nodes (append (butlast nodes) (list (list at (second (first nodes)) (if (< (%vlen (%v- (%vunit way) (%vunit first))) 1d-6) first way))))))))
+    (%scurve-of-nodes nodes :closed closed :carrier (scurve-carrier one) :conic (and (scurve-conic one) (scurve-conic other))))))
 
 (defun %scurve-from-node (curve at)
   "The closed CURVE from its node AT on."
@@ -249,7 +276,7 @@ knots count, one less than in an entity."
     (unless (< (%vlen normal) (* 1d-9 size size))
       (let ((normal (%vunit normal)))
         (when (every (lambda (point) (< (abs (%dot-product normal (%v- point from))) (* 1d-7 (+ 1 size)))) points)
-          (let ((normal (mapcar (lambda (x) (if (< (abs x) 1d-12) 0.0d0 x)) normal))) (if (minusp (find-if-not #'zerop normal)) (%v* -1 normal) normal)))))))
+          (let ((normal (mapcar (lambda (x) (if (< (abs x) 1d-12) 0.0d0 x)) normal))) (if (minusp (find-if-not #'zerop normal)) (mapcar (lambda (x) (- 0.0d0 x)) normal) normal)))))))
 
 (defun %curve-spline-groups (curve)
   "The groups of the SPLINE that CURVE is as an entity: measured in probes/sunset/probe-solid-curves-as-splines.lsp."

@@ -235,15 +235,15 @@ endpoint or Top radius. BricsCAD measures the first radius to a corner, AutoCAD 
   (let ((found '()) (others '()))
     (dolist (entity entities)
       (let ((faces (if (%region-p entity)
-                       (%region-faces (entity-handle-data entity))
-                       (first (first (%regions-of-curves host (list entity)))))))
+                       (%region-faces (entity-handle-data entity) t)
+                       (first (first (%regions-of-curves host (list entity) :splines t))))))
         (if faces (push (cons entity faces) found) (push entity others))))
     (values (nreverse found) (nreverse others))))
 
 (defun %why-no-solid (why)
   (ecase why
     (:flat "the height is 0 along the normal of the outline")
-    (:taper "the outline cannot get smaller by this angle, or clautolisp cannot do it with these corners")
+    (:taper "the outline cannot get smaller by this angle, or clautolisp cannot do it with these corners or with a spline")
     (:ellipse "clautolisp does not do this with a part of an ellipse")
     (:plane "the axis is not in the plane of the outline")
     (:crossed "the outline is on both sides of the axis")))
@@ -443,7 +443,7 @@ Reverse, which BricsCAD does not have."
 (defun %profile-argument (host profile method)
   "The faces of the region PROFILE."
   (let* ((handle (ignore-errors (%vla-handle host profile))) (entity (and handle (cador-find-entity-by-handle host handle))))
-    (or (and entity (%region-p entity) (%region-faces (entity-handle-data entity))) (%invalid-argument method "region"))))
+    (or (and entity (%region-p entity) (%region-faces (entity-handle-data entity) t)) (%invalid-argument method "region"))))
 
 (defun %solid-of-profile (host owner method faces function)
   (multiple-value-bind (made why) (funcall function (first faces))

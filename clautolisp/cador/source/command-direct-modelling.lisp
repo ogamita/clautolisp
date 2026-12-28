@@ -108,9 +108,9 @@
 
 (defun %thick-faces (host entity by both)
   "The faces of the solid that ENTITY is when it is BY thick, to one side or, when BOTH, half to each; a curve becomes a pipe of this radius."
-  (let ((flat (cond ((%region-p entity) (%region-faces (entity-handle-data entity)))
+  (let ((flat (cond ((%region-p entity) (%region-faces (entity-handle-data entity) t))
                     ((%surface-p entity)
-                     (let ((faces (%solid-faces (entity-handle-data entity))))
+                     (let ((faces (%solid-faces (entity-handle-data entity) t)))
                        (and both (every (lambda (face) (eq :plane (sface-kind face))) faces)
                             (loop for face in faces collect (make-region-face :normal (sface-axis face) :loops (sface-loops face)))))))))
     (cond (flat (loop for face in flat

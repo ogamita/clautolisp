@@ -142,6 +142,7 @@ AutoCAD writes it; a group 3 after a full group 1, as the DXF reference has it, 
     ("cone-surface" :point :vector :vector :double :range :range :double :double :double :word :range :range :range :range)
     ("sphere-surface" :point :double :vector :vector :word :range :range :range :range)
     ("torus-surface" :point :vector :double :double :vector :word :range :range :range :range)
+    ("spline-surface" :word :sheet :range :range :range :range)
     ("coedge" :ref :ref :ref :ref :word :ref :new-integer :ref)
     ("edge" :ref :double :ref :double :ref :ref :word :string)
     ("vertex" :ref :new-integer :ref)
@@ -151,7 +152,7 @@ AutoCAD writes it; a group 3 after a full group 1, as the DXF reference has it, 
     ("point" :point))
   "What is in a record after its first fields, a reference, an integer and, but for a header or a transform, a reference. A
 :NEW-INTEGER is not in the lines of version 7, nor that of a coedge in those of 215, but in those of 218; a :RANGE is I, or F and
-a number; :SIDES is single, or double and another word; :SPLINE is what %SPLINE-OF-TOKENS reads.")
+a number; :SIDES is single, or double and another word; :SPLINE is what %SPLINE-OF-TOKENS reads, :SHEET what %SHEET-OF-TOKENS reads.")
 
 (defparameter *acis-words*
   '(("forward" . nil) ("reversed" . t) ("forward_v" . nil) ("reverse_v" . t) ("double" . t) ("single" . nil) ("out" . nil)
@@ -210,6 +211,7 @@ began with its attribute only, and an edge had no parameters, which are NIL here
                     (push (cons :word word) fields)
                     (when (equal word "double") (push (cons :word (next)) fields))))
           (:spline (push (cons :spline (or (%spline-of-tokens (lambda () (and rest (pop rest)))) (return-from %typed-record nil))) fields))
+          (:sheet (push (cons :sheet (or (%sheet-of-tokens (lambda () (and rest (pop rest)))) (return-from %typed-record nil))) fields))
           (:point (push (cons :point (triple)) fields))
           (:vector (push (cons :vector (triple)) fields))
           (:range (let ((word (next)))
@@ -217,8 +219,29 @@ began with its attribute only, and an edge had no parameters, which are NIL here
                     (when (equal word "F") (push (double) fields)))))))))
 
 (defun %attribute-record-p (record)
-  "Whether RECORD, a list of tokens, is an attribute of a program, or one of the settings that only such attributes point to."
-  (or (search "-attrib" (first record)) (member (first record) '("eye_refinement" "vertex_template") :test #'equal)))
+  "Whether RECORD, a list of tokens, is an attribute of a program, one of the settings that only such attributes point to, or a pcurve: an
+edge in the coordinates of a spline surface, which the CADs find again when it is not there."
+  (or (search "-attrib" (first record)) (member (first record) '("eye_refinement" "vertex_template" "pcurve") :test #'equal)))
+
+(defun %without-refs (records)
+  "The token lists RECORDS with, for each { ref N }, what is in the Nth braces that open in the text, the first being 0."
+  (if (notany (lambda (record) (loop for (one two) on record thereis (and (equal one "{") (equal two "ref")))) records)
+      records
+      (let ((parts (make-array 16 :adjustable t :fill-pointer 0)))
+        (dolist (record records)
+          (loop for tail on record
+                when (and (equal (first tail) "{") (not (equal (second tail) "ref")))
+                  do (vector-push-extend (loop with depth = 0 for token in tail
+                                               do (cond ((equal token "{") (incf depth)) ((equal token "}") (decf depth)))
+                                               collect token until (zerop depth))
+                                         parts)))
+        (labels ((whole (tokens depth)
+                   (loop while tokens
+                         append (let ((number (and (equal (first tokens) "{") (equal (second tokens) "ref") (stringp (third tokens)) (parse-integer (third tokens) :junk-allowed t))))
+                                  (if (and number (< -1 number (length parts)) (< depth 8))
+                                      (progn (setf tokens (nthcdr 4 tokens)) (whole (aref parts number) (1+ depth)))
+                                      (list (pop tokens)))))))
+          (mapcar (lambda (record) (whole record 0)) records)))))
 
 (defun %without-attributes (records)
   "The token lists RECORDS without the attributes of a program, and with the numbers of those that stay."
@@ -271,11 +294,11 @@ kept, since the curve has no surfaces of its own."
                 do (let ((token (next))) (cond ((null token) (return-from %spline-of-tokens nil)) ((equal token "{") (incf depth)) ((equal token "}") (decf depth)))))
           (list (and exact t) degree closure knots (nreverse controls) (nreverse weights) fit))))))
 
-(defun %spline-tokens (spline version)
+(defun %spline-tokens (spline version &optional (digits 19) (exponent-digits 2))
   "The tokens of SPLINE in the text of VERSION."
   (destructuring-bind (exact degree closure knots controls weights fit) spline
     (declare (ignore exact))
-    (flet ((text (number) (acis-number-text number 19)))
+    (flet ((text (number) (acis-number-text number digits exponent-digits)))
       (append (list "{" (if (<= 21200 version) "exact_int_cur" "exactcur")) (when (<= 21500 version) (list "22601")) (when (<= 700 version) (list "full"))
               (list (if weights "nurbs" "nubs") (format nil "~D" degree) (nth closure *acis-closures*) (format nil "~D" (length knots)))
               (loop for (place count) in knots collect (text place) collect (format nil "~D" count))
@@ -285,6 +308,128 @@ kept, since the curve has no surfaces of its own."
               (list "F" "1" "F" "0")
               (when (<= 21500 version) (list "UNEXTENDED" "UNEXTENDED"))
               (list "}")))))
+
+;;; The surface that a spline makes when it is moved along a line or turned around an axis: { sumsur, cylsur, cyl_spl_sur, rotsur or
+;;; rot_spl_sur, the spline, and the way and how far. Before version 208 that is all; since then the whole surface follows as a spline
+;;; in two directions, but not in the text of BricsCAD, version 7. (probes/sunset/probe-spline-solids-files.lsp and probe-spline-solids-text.lsp.)
+
+(defun %sheet-of-tokens (next)
+  "The surface of the tokens that the function NEXT gives, up to its closing brace: (KIND REVERSED SPLINE PLACE WAY LOW HIGH), KIND being
+:SWEPT, along WAY, or :TURNED, around the axis WAY through PLACE; the other parameter goes from LOW to HIGH. NIL when it is not known."
+  (labels ((bad () (return-from %sheet-of-tokens nil))
+           (next () (or (funcall next) (bad)))
+           (whole () (let ((token (next))) (or (and (stringp token) (ignore-errors (parse-integer token))) (bad))))
+           (number () (let ((token (next))) (or (and (stringp token) (acis-text-number token)) (bad))))
+           (triple () (let* ((x (number)) (y (number)) (z (number))) (list x y z)))
+           (range () (if (equal "I" (next)) nil (number)))
+           (end () (loop with depth = 1 until (zerop depth)
+                         do (let ((token (next))) (cond ((equal token "{") (incf depth)) ((equal token "}") (decf depth)))))))
+    (unless (equal "{" (next)) (bad))
+    (let* ((name (next)) (kind (cond ((member name '("sumsur" "sum_spl_sur" "cylsur" "cyl_spl_sur") :test #'equal) :swept)
+                                     ((member name '("rotsur" "rot_spl_sur") :test #'equal) :turned)
+                                     (t (bad))))
+           (word (next)) (word (if (every #'digit-char-p word) (next) word)) (reversed nil) (spline nil) (place '(0.0d0 0.0d0 0.0d0)) (way nil) (low nil) (high nil))
+      (unless (equal "intcurve" word) (bad))
+      (setf reversed (and (member (next) '("reversed" "F") :test #'equal) t) spline (or (%spline-of-tokens next) (bad)))
+      (range) (range)
+      (cond ((eql 0 (search "sum" name))
+             (unless (equal "straight" (next)) (bad))
+             (setf place (triple) way (triple))
+             (range) (range)
+             ;; the line begins at PLACE less a point
+             (setf place (mapcar #'- place (triple))))
+            ((eq kind :swept) (setf way (triple)) (triple))
+            (t (setf place (triple) way (triple))))
+      (let ((word (next)))
+        (when (equal word "none") (setf word (next)))
+        (cond ((member word '("F" "I") :test #'equal)
+               (unless (equal word "F") (bad))
+               (number) (range)
+               (setf low (range) high (range)))
+              ((member word '("full" "0") :test #'equal)
+               (let ((rational (equal "nurbs" (next))))
+                 (whole) (whole) (when rational (next))
+                 (loop repeat 4 do (next))
+                 (let ((across (whole)) (along (whole)))
+                   (loop repeat across do (number) (whole))
+                   (loop for i from 1 to along do (let ((place (number))) (whole) (when (= i 1) (setf low place)) (setf high place))))))
+              (t (bad))))
+      (unless (and low high (< low high)) (bad))
+      (end)
+      (when (and (eq kind :swept) (notevery #'zerop place))
+        (setf spline (copy-list spline) (nth 4 spline) (mapcar (lambda (point) (mapcar #'+ point place)) (nth 4 spline)) place '(0.0d0 0.0d0 0.0d0)))
+      (list kind reversed spline place way low high))))
+
+(defun %sheet-net (sheet)
+  "The whole surface of SHEET as a spline in two directions: (KNOTS KNOTS-ACROSS CONTROLS POLES), each control (X Y Z WEIGHT); across it is of
+degree 1 when it is :SWEPT, else 2. POLES: which ends of the spline are on the axis, 1 the first, 2 the other, 3 both."
+  (destructuring-bind (kind reversed spline place way low high) sheet
+    (destructuring-bind (degree closure knots controls weights fit) (rest spline)
+      (declare (ignore degree closure fit))
+      (let* ((rows (loop for point in controls for at from 0 collect (append point (list (if weights (nth at weights) 1.0d0)))))
+             (rows (if reversed (reverse rows) rows))
+             (knots (if reversed (reverse (loop for (at count) in knots collect (list (- at) count))) knots)))
+        (if (eq kind :swept)
+            (list knots (list (list low 1) (list high 1))
+                  (loop for by in (list low high)
+                        append (loop for (x y z w) in rows collect (append (mapcar (lambda (a b) (+ a (* by b))) (list x y z) way) (list w))))
+                  0)
+            (let* ((size (sqrt (reduce #'+ (mapcar #'* way way)))) (axis (mapcar (lambda (a) (/ a size)) way))
+                   (count (max 1 (ceiling (- (/ (- high low) (/ pi 2)) 1d-9)))) (step (/ (- high low) count)) (narrow (cos (/ step 2))))
+              (labels ((dot (a b) (reduce #'+ (mapcar #'* a b)))
+                       (parts (point)
+                         ;; (values FOOT OUT ACROSS)
+                         (let* ((from (mapcar #'- point place)) (rise (dot from axis)) (foot (mapcar (lambda (p a) (+ p (* rise a))) place axis)) (out (mapcar #'- point foot)))
+                           (destructuring-bind ((ax ay az) (ox oy oz)) (list axis out)
+                             (values foot out (list (- (* ay oz) (* az oy)) (- (* az ox) (* ax oz)) (- (* ax oy) (* ay ox)))))))
+                       (pole-p (row) (< (sqrt (let ((out (nth-value 1 (parts (subseq row 0 3))))) (dot out out))) 1d-7)))
+                (list knots
+                      (loop for i to count collect (list (+ low (* i step)) 2))
+                      (loop for i to (* 2 count)
+                            append (let* ((angle (+ low (* i step 1/2))) (weight (if (oddp i) narrow 1.0d0)) (c (/ (cos angle) weight)) (s (/ (sin angle) weight)))
+                                     (loop for (x y z w) in rows
+                                           collect (multiple-value-bind (foot out across) (parts (list x y z))
+                                                     (append (mapcar (lambda (f o a) (+ f (* c o) (* s a))) foot out across) (list (* w weight)))))))
+                      (+ (if (pole-p (first rows)) 1 0) (if (pole-p (first (last rows))) 2 0))))))))))
+
+(defparameter *acis-poles* '("none" "low" "high" "both"))
+
+(defun acis-sheet-tokens (sheet version &optional (digits 19) (exponent-digits 2))
+  "The tokens of SHEET in the text of VERSION, its numbers with so many digits."
+  (destructuring-bind (kind reversed spline place way low high) sheet
+    (let* ((swept (eq kind :swept)) (net (%sheet-net sheet)) (knots (first net)) (closure (third spline)) (rational (nth 5 spline)))
+      (labels ((text (number) (acis-number-text (if (< (abs number) 1d-15) 0.0d0 number) digits exponent-digits)) (texts (numbers) (mapcar #'text numbers))
+               (range (from to) (list "F" (text from) "F" (text to)))
+               (knots (knots) (loop for (at count) in knots collect (text at) collect (format nil "~D" count)))
+               (ends (from to) (list (first (first knots)) (first (first (last knots))) from to)))
+        (append (list "{" (cond (swept (cond ((<= 21200 version) "cyl_spl_sur") ((<= 20800 version) "cylsur") (t "sumsur"))) ((<= 21200 version) "rot_spl_sur") (t "rotsur")))
+                (when (<= 21200 version) (list "22601"))
+                (list "intcurve" (if reversed "reversed" "forward"))
+                (%spline-tokens spline version digits exponent-digits)
+                (if (and swept (< closure 2) (not (= version 700))) (destructuring-bind (from to &rest more) (ends 0 0) (declare (ignore more)) (range from to)) (list "I" "I"))
+                (cond ((not swept) (append (texts place) (texts way)))
+                      ((< version 20800) (append (list "straight") (texts place) (texts way) (list "I" "I") (texts place)))
+                      (t (append (texts way) (texts (%middle-of-controls (nth 4 spline))))))
+                (if (< version 20800)
+                    (destructuring-bind (a b c d) (ends low high)
+                      (append (when (<= 700 version) (list "none")) (range a b) (range c d)
+                              (when (<= 700 version)
+                                (list (nth closure '("OPEN" "CLOSED" "PERIODIC")) (if (and (not swept) (< (- (* 2 pi) 1d-9) (- high low))) "PERIODIC" "OPEN")
+                                      (nth (fourth net) '("NON_SINGULAR" "SINGULAR_LOW" "SINGULAR_HIGH" "SINGULAR_BOTH")) "NON_SINGULAR"))))
+                    (destructuring-bind (across controls poles) (rest net)
+                      (append (list "full" (if (or rational (not swept)) "nurbs" "nubs") (format nil "~D" (second spline)) (if swept "1" "2"))
+                              (when (or rational (not swept)) (list (cond (swept "u") (rational "both") (t "v"))))
+                              (list (nth closure *acis-closures*) (if (and (not swept) (< (- (* 2 pi) 1d-9) (- high low))) "periodic" "open"))
+                              (list (nth poles *acis-poles*) "none" (format nil "~D" (length knots)) (format nil "~D" (length across)))
+                              (knots knots) (knots across)
+                              (loop for (x y z w) in controls append (texts (list x y z)) when (or rational (not swept)) collect (text w))
+                              (list "0"))))
+                (list "0" "0" "0" "0" "0" "0")
+                (when (<= 21500 version) (list "F"))
+                (list "}"))))))
+
+(defun %middle-of-controls (controls)
+  (mapcar (lambda (sum) (/ sum (length controls))) (reduce (lambda (a b) (mapcar #'+ a b)) controls)))
 
 (defun acis-spline-function (degree knots controls weights)
   "A function of a parameter with the values POINT and DERIVATIVE of the spline of DEGREE, KNOTS as in %SPLINE-OF-TOKENS, CONTROLS and
@@ -323,7 +468,7 @@ WEIGHTS or NIL; NIL when their numbers do not fit."
 
 (defun %inexact-spline-p (records)
   "Whether one of the typed RECORDS has a spline that needs its surfaces: it can be read, and not be written."
-  (loop for (nil . fields) in records thereis (loop for (type . value) in fields thereis (and (eq type :spline) (not (first value))))))
+  (loop for (nil . fields) in records thereis (loop for (type . value) in fields thereis (or (and (eq type :spline) (not (first value))) (and (eq type :sheet) (not (first (third value))))))))
 
 ;;; The parameters of the ends of an edge: along a line from its point, or the angle on an ellipse from its major axis; of an edge
 ;;; that goes against its curve, the opposite numbers.
@@ -371,7 +516,7 @@ WEIGHTS or NIL; NIL when their numbers do not fit."
 
 (defun acis-typed-records (lines)
   "The typed records of LINES as a file has them, with a header; NIL when one is not known."
-  (let* ((lines (acis-plain-lines lines)) (version (%acis-version lines)) (records (%without-attributes (acis-body-records lines)))
+  (let* ((lines (acis-plain-lines lines)) (version (%acis-version lines)) (records (%without-attributes (%without-refs (acis-body-records lines))))
          (typed (mapcar (lambda (record) (%typed-record record version)) records)))
     (when (and (< version 700) (notany #'null typed)) (setf typed (%with-edge-parameters typed)))
     (cond ((or (null typed) (member nil typed)) nil)
@@ -380,6 +525,203 @@ WEIGHTS or NIL; NIL when their numbers do not fit."
                    (loop for (name . fields) in typed
                          collect (cons name (loop for (type . value) in fields
                                                   collect (cons type (if (and (eq type :ref) (<= 0 value)) (1+ value) value))))))))))
+
+;;; --- edges in the coordinates of a spline surface -----------------------------------------------------------------
+;;;
+;;; An edge of a face whose surface is made of a spline has besides its curve in space one in the two parameters of the surface, the
+;;; record pcurve of its coedge. AutoCAD 2022 opens and audits a body without them, but AREA fails on it. They are not kept when a body is
+;;; read, and are made when it is written.
+
+(defun %record-field (record number) (cdr (nth number (rest record))))
+
+(defun %sheet-places (sheet)
+  "A function of a point near the surface SHEET and the place (U V) of a point beside, or NIL, that gives (values U V POLE), and one of a
+place that gives (values ACROSS-U ACROSS-V), the directions in which the parameters grow. U is the parameter on the spline, V the way along
+or the angle. POLE: the point is on the axis, where V is as before."
+  (destructuring-bind (kind reversed spline place way low high) sheet
+    (declare (ignore high))
+    (destructuring-bind (degree closure knots controls weights fit) (rest spline)
+      (declare (ignore fit))
+      (let* ((function (acis-spline-function degree knots controls weights)) (from (first (first knots))) (to (first (first (last knots)))) (period (- to from))
+             (sign (if reversed -1 1)) (turn (* 2 pi)))
+        (unless function (return-from %sheet-places nil))
+        (labels ((minus (a b) (mapcar #'- a b)) (plus (a b) (mapcar #'+ a b)) (times (k a) (mapcar (lambda (x) (* k x)) a))
+                 (dot (a b) (reduce #'+ (mapcar #'* a b))) (size (a) (sqrt (dot a a)))
+                 (cross (a b) (destructuring-bind ((x y z) (u v w)) (list a b) (list (- (* y w) (* z v)) (- (* z u) (* x w)) (- (* x v) (* y u)))))
+                 (inside (at) (cond ((<= from at to) at) ((plusp closure) (+ from (mod (- at from) period))) (t (max from (min to at)))))
+                 (nearest (point guess)
+                   ;; the way of Newton from GUESS, or from the nearest of many places
+                   (flet ((go-on (at)
+                            (loop repeat 30
+                                  do (multiple-value-bind (there slope) (funcall function at)
+                                       (let* ((steep (dot slope slope)) (step (if (zerop steep) 0 (/ (dot (minus point there) slope) steep))) (next (inside (+ at step))))
+                                         (when (< (abs step) (* 1d-14 period)) (return))
+                                         (setf at next))))
+                            at))
+                     (let ((at (and guess (go-on (inside guess)))))
+                       (if (and at (< (size (minus point (funcall function at))) 1d-5) (or (zerop closure) (< (abs (- at (inside guess))) (/ period 4))))
+                           at
+                           (let* ((start (%place-on-spline spline point)) (better (go-on start)))
+                             (if (<= (size (minus point (funcall function better))) (+ 1d-12 (size (minus point (funcall function start))))) better start))))))
+                 (guess (beside) (and beside (* sign (first beside)))))
+          (if (eq kind :swept)
+              (let* ((normal (loop with best = '(0.0d0 0.0d0 0.0d0) with first = (first controls)
+                                   for (a b) on (rest controls) while b
+                                   do (let ((across (cross (minus a first) (minus b first)))) (when (< (size best) (size across)) (setf best across)))
+                                   finally (return best)))
+                     (normal (if (< (abs (dot normal way)) (* 1d-9 (size way))) way normal)) (rise (dot normal way)))
+                (values (lambda (point beside)
+                          (let ((v (/ (dot (minus point (first controls)) normal) rise)))
+                            (values (* sign (nearest (minus point (times v way)) (guess beside))) v nil)))
+                        (lambda (u v) (declare (ignore v)) (values (times sign (nth-value 1 (funcall function (* sign u)))) way))))
+              (let* ((axis (times (/ (size way)) way)))
+                (flet ((parts (point) (let* ((from (minus point place)) (rise (dot from axis))) (values rise (minus from (times rise axis))))))
+                  (let* ((out (loop with best = '(0.0d0 0.0d0 0.0d0)
+                                    for point in controls do (let ((out (nth-value 1 (parts point)))) (when (< (size best) (size out)) (setf best out)))
+                                    finally (return best)))
+                         (out (times (/ (max 1d-30 (size out))) out)) (across (cross axis out)))
+                    (flet ((turned (vector angle)
+                             (plus (times (dot vector axis) axis)
+                                   (plus (times (- (* (cos angle) (dot vector out)) (* (sin angle) (dot vector across))) out)
+                                         (times (+ (* (sin angle) (dot vector out)) (* (cos angle) (dot vector across))) across)))))
+                      (values (lambda (point beside)
+                                (multiple-value-bind (rise away) (parts point)
+                                  (let* ((far (size away)) (pole (< far 1d-7))
+                                         (angle (if pole (if beside (second beside) low) (+ low (mod (+ 1d-9 (- (atan (dot away across) (dot away out)) low)) turn) -1d-9))))
+                                    (values (* sign (nearest (plus place (plus (times rise axis) (times far out))) (guess beside))) angle pole))))
+                              (lambda (u v)
+                                (multiple-value-bind (there slope) (funcall function (* sign u))
+                                  (values (turned (times sign slope) v) (cross axis (turned (minus there place) v))))))))))))))))
+
+(defun %curve-places (curve reversed from to)
+  "(values FUNCTION PLACES) of an edge from FROM to TO on the typed record CURVE, a function of its parameter that gives the point and the
+direction, and the parameters between which it is smooth; NIL when it is not known."
+  (flet ((turned (function) (if reversed (lambda (at) (multiple-value-bind (point way) (funcall function (- at)) (values point (mapcar #'- way)))) function))
+         (even (count) (loop for i to count collect (+ from (* (- to from) (/ i count))))))
+    (cond ((equal (first curve) "straight-curve")
+           (let* ((point (%record-field curve 3)) (way (%record-field curve 4)) (size (sqrt (reduce #'+ (mapcar #'* way way)))) (way (mapcar (lambda (x) (/ x size)) way)))
+             (values (turned (lambda (at) (values (mapcar (lambda (p w) (+ p (* at w))) point way) way))) (even 16))))
+          ((equal (first curve) "ellipse-curve")
+           (destructuring-bind (centre (nx ny nz) (mx my mz) ratio) (loop for i from 3 to 6 collect (%record-field curve i))
+             (let ((major (list mx my mz)) (minor (mapcar (lambda (x) (* ratio x)) (list (- (* ny mz) (* nz my)) (- (* nz mx) (* nx mz)) (- (* nx my) (* ny mx))))))
+               (values (turned (lambda (at)
+                                 (values (mapcar (lambda (c a b) (+ c (* (cos at) a) (* (sin at) b))) centre major minor)
+                                         (mapcar (lambda (a b) (- (* (cos at) b) (* (sin at) a))) major minor))))
+                       (even 24)))))
+          ((equal (first curve) "intcurve-curve")
+           (destructuring-bind (degree closure knots controls weights fit) (rest (%record-field curve 4))
+             (declare (ignore closure fit))
+             (let ((function (acis-spline-function degree knots controls weights)) (against (not (eq (and reversed t) (equal "reversed" (%record-field curve 3))))))
+               (when function
+                 (setf reversed against)
+                 (let* ((stops (sort (loop for (at) in knots collect (if reversed (- at) at)) #'<))
+                        (stops (append (list from) (remove-if-not (lambda (at) (< (+ from 1d-9) at (- to 1d-9))) stops) (list to))))
+                   (values (turned function)
+                           (append (loop for (a b) on stops while b collect a collect (/ (+ a b) 2)) (list to)))))))))))
+
+(defun %pcurve-of-edge (sheet places ways edge curve against front closed)
+  "The spline in the parameters of SHEET, (DEGREE CLOSURE KNOTS CONTROLS), of the coedge of the typed records EDGE and CURVE that goes AGAINST
+the edge or along it, on a face at the FRONT of the surface; NIL when it cannot be made."
+  (destructuring-bind (kind reversed spline place way low high) sheet
+    (declare (ignore place way))
+    (let* ((from (%record-field edge 4)) (to (%record-field edge 6)) (knots (fourth spline)) (u0 (first (first knots))) (u1 (first (first (last knots)))) (around (- u1 u0)))
+      (when reversed (psetf u0 (- u1) u1 (- u0)))
+      (unless (and from to (< from to)) (return-from %pcurve-of-edge nil))
+      (multiple-value-bind (function stops) (%curve-places curve (equal "reversed" (%record-field edge 9)) from to)
+        (unless function (return-from %pcurve-of-edge nil))
+        (let* ((count (length stops)) (middle (floor count 2)) (stops (coerce stops 'vector)) (found (make-array count)) (wraps (plusp (third spline))))
+          (labels ((find-place (i beside)
+                     (multiple-value-bind (u v pole) (funcall places (funcall function (aref stops i)) beside)
+                       (when beside
+                         (when wraps (incf u (* around (round (- (first beside) u) around))))
+                         (when (eq kind :turned) (incf v (* 2 pi (round (- (second beside) v) (* 2 pi))))))
+                       (setf (aref found i) (list u v pole)))))
+            (find-place middle nil)
+            (loop for i from (1+ middle) below count do (find-place i (aref found (1- i))))
+            (loop for i from (1- middle) downto 0 do (find-place i (aref found (1+ i))))
+            ;; along the line where the surface begins and ends, the face is to the left, seen from its outside
+            (destructuring-bind ((ua va) (ub vb)) (list (butlast (aref found 0)) (butlast (aref found (1- count))))
+              (let ((up (if (eq (and against t) (and front t)) -1 1)) (size (max 1d-9 (- high low))))
+                (when (and wraps (every (lambda (p) (< (min (abs (- (first p) u0)) (abs (- (first p) u1))) (* 1d-6 around))) found))
+                  (let ((u (if (plusp (* up (- vb va))) u1 u0))) (loop for p across found do (setf (first p) u))))
+                (when (and (eq kind :turned) (< (- (* 2 pi) 1d-6) size)
+                           (every (lambda (p) (< (min (abs (- (second p) low)) (abs (- (second p) high))) 1d-6)) found))
+                  (let ((v (if (plusp (* up (- ub ua))) low high))) (loop for p across found do (setf (second p) v))))))
+            (let* ((first (aref found 0)) (last (aref found (1- count)))
+                   (even (loop for p across found for at across stops
+                               always (let ((part (/ (- at from) (- to from))))
+                                        (and (< (abs (- (first p) (first first) (* part (- (first last) (first first))))) 1d-7)
+                                             (< (abs (- (second p) (second first) (* part (- (second last) (second first))))) 1d-7)))))
+                   (knots nil) (controls nil))
+              (if even
+                  (setf knots (list (list from 1) (list to 1)) controls (list (subseq first 0 2) (subseq last 0 2)))
+                  (flet ((slope (i)
+                           ;; (dU dV) with dU times the one direction plus dV times the other that of the curve
+                           (destructuring-bind (u v pole) (aref found i)
+                             (multiple-value-bind (a b) (funcall ways u v)
+                               (let* ((way (nth-value 1 (funcall function (aref stops i)))))
+                                 (flet ((dot (a b) (reduce #'+ (mapcar #'* a b))))
+                                   (let* ((aa (dot a a)) (ab (dot a b)) (bb (dot b b)) (aw (dot a way)) (bw (dot b way)) (whole (- (* aa bb) (* ab ab))))
+                                     (if (or pole (<= whole (* 1d-12 aa (max bb 1d-12))))
+                                         (let* ((other (if (zerop i) 1 (1- i))) (step (- (aref stops other) (aref stops i))))
+                                           (list (/ (- (first (aref found other)) u) step) (/ (- (second (aref found other)) v) step)))
+                                         (list (/ (- (* aw bb) (* bw ab)) whole) (/ (- (* bw aa) (* aw ab)) whole))))))))))
+                    (setf knots (loop for at across stops for i from 0 collect (list at 3))
+                          controls (cons (subseq first 0 2)
+                                         (loop for i from 0 below (1- count)
+                                               append (let ((third (/ (- (aref stops (1+ i)) (aref stops i)) 3)) (a (aref found i)) (b (aref found (1+ i))))
+                                                        (list (mapcar (lambda (x s) (+ x (* third s))) (subseq a 0 2) (slope i))
+                                                              (mapcar (lambda (x s) (- x (* third s))) (subseq b 0 2) (slope (1+ i)))
+                                                              (subseq b 0 2))))))))
+              (when against
+                (setf knots (reverse (loop for (at count) in knots collect (list (- at) count))) controls (reverse controls)))
+              (list (if even 1 3) closed knots controls))))))))
+
+(defun %with-pcurves (records)
+  "The typed RECORDS of a body with a pcurve for each coedge on a surface that is made of a spline."
+  (if (notany (lambda (record) (equal "spline-surface" (first record))) records)
+      records
+      (let* ((all (coerce records 'vector)) (count (length all)) (new '()) (next count) (braces 0) (numbers (make-hash-table)))
+        (labels ((at (number) (and number (< -1 number count) (aref all number)))
+                 (named (number name) (let ((record (at number))) (and (equal name (first record)) record))))
+          (loop for record across all for i from 0
+                do (cond ((equal "spline-surface" (first record)) (setf (gethash i numbers) braces) (incf braces 2))
+                         ((equal "intcurve-curve" (first record)) (incf braces))))
+          (setf all (copy-seq all))
+          (loop for face in records
+                for surface = (and (equal "face" (first face)) (named (%record-field face 7) "spline-surface"))
+                when surface
+                  do (let* ((sheet (%record-field surface 4)) (number (gethash (%record-field face 7) numbers))
+                            ;; the surface may be written the other way around, and the face too
+                            (front (eq (equal "forward" (%record-field surface 3)) (equal "forward" (%record-field face 8)))))
+                       (multiple-value-bind (places ways) (%sheet-places sheet)
+                         (when places
+                           (loop with seen = '() for loop = (named (%record-field face 4) "loop") then (named (%record-field loop 3) "loop")
+                                 while (and loop (not (member loop seen :test #'eq)))
+                                 do (push loop seen)
+                                    (loop with first = (%record-field loop 4) with number-of-loop = 0
+                                          for at = first then (%record-field coedge 3) for coedge = (named at "coedge")
+                                          while (and coedge (< (incf number-of-loop) 10000))
+                                          do (let* ((edge (named (%record-field coedge 6) "edge")) (curve (and edge (at (%record-field edge 8))))
+                                                    (made (and curve (ignore-errors
+                                                                      (%pcurve-of-edge sheet places ways edge curve (equal "reversed" (%record-field coedge 7)) front
+                                                                                       (cond ((not (eql (%record-field edge 3) (%record-field edge 5))) 0)
+                                                                                             ((equal "intcurve-curve" (first curve)) (third (%record-field curve 4)))
+                                                                                             (t 2)))))))
+                                               (when made
+                                                 (setf (aref all at) (append (butlast coedge) (list (cons :ref next))))
+                                                 (incf next)
+                                                 (push (list "pcurve" '(:ref . -1) '(:integer . -1) '(:ref . -1) '(:integer . 0) '(:word . "forward") (cons :pcurve (append made (list number)))) new)))
+                                             (when (eql (%record-field coedge 3) first) (loop-finish))))))))
+          (append (coerce all 'list) (nreverse new))))))
+
+(defun %pcurve-tokens (pcurve version)
+  (destructuring-bind (degree closed knots controls number) pcurve
+    (flet ((text (number) (acis-number-text number 19)))
+      (append (list "{" (if (<= 21200 version) "exp_par_cur" "exppc") "nubs" (format nil "~D" degree) (nth closed *acis-closures*) (format nil "~D" (length knots)))
+              (loop for (at count) in knots collect (text at) collect (format nil "~D" count))
+              (loop for (u v) in controls collect (text u) collect (text v))
+              (list "0" "spline" "forward" "{" "ref" (format nil "~D" number) "}" "I" "I" "I" "I" "}" "0" "0")))))
 
 ;;; --- bytes --------------------------------------------------------------------------------------------------------
 
@@ -416,13 +758,51 @@ WEIGHTS or NIL; NIL when their numbers do not fit."
   "LINES as the bytes of a file, a vector, or NIL when a record is not known."
   (let ((records (acis-typed-records lines)) (bytes (make-array 1024 :element-type '(unsigned-byte 8) :adjustable t :fill-pointer 0)))
     (when (and records (not (%inexact-spline-p records)))
+      (setf records (%with-pcurves records))
       (labels ((put (byte) (vector-push-extend byte bytes))
                (uint (value count) (dotimes (i count) (put (ldb (byte 8 (* 8 i)) value))))
                (int (value) (put 4) (uint value 4))
                (double (value) (uint (double->bits value) 8))
                (text (tag string)
                  (let ((string (subseq string 0 (min 255 (length string)))))
-                   (put tag) (put (length string)) (loop for char across string do (put (logand 255 (char-code char)))))))
+                   (put tag) (put (length string)) (loop for char across string do (put (logand 255 (char-code char))))))
+               (real (value) (put 6) (double value))
+               (choice (value) (put #x15) (uint value 4))
+               (name (string) (text #x0d string))
+               (triple (tag point) (put tag) (mapc #'double point))
+               (knots (knots) (loop for (place count) in knots do (real place) (int count)))
+               (spline (value)
+                 (destructuring-bind (exact degree closure knots controls weights fit) value
+                   (declare (ignore exact))
+                   (put #x0f) (name "exact_int_cur") (int 22601) (choice 0) (name (if weights "nurbs" "nubs")) (int degree) (choice closure) (int (length knots))
+                   (knots knots)
+                   (loop for point in controls for at from 0 do (mapc #'real point) (when weights (real (nth at weights))))
+                   (real fit) (name "null_surface") (name "null_surface") (name "nullbs") (name "nullbs") (put #x0b) (put #x0b)
+                   (loop repeat 4 do (int 0))
+                   (put #x0a) (real 1.0d0) (put #x0a) (real 0.0d0) (choice 0) (choice 0) (put #x10)))
+               (pcurve (value)
+                 (destructuring-bind (degree closed knots controls number) value
+                   (put #x0f) (name "exp_par_cur") (name "nubs") (int degree) (choice closed) (int (length knots)) (knots knots)
+                   (loop for (u v) in controls do (real u) (real v))
+                   (real 0.0d0) (name "spline") (put #x0b) (put #x0f) (name "ref") (int number) (put #x10) (loop repeat 4 do (put #x0b))
+                   (put #x10) (real 0.0d0) (real 0.0d0)))
+               (sheet (value)
+                 (destructuring-bind (kind reversed spline place way low high) value
+                   (destructuring-bind (knots across controls poles) (%sheet-net value)
+                     (let* ((swept (eq kind :swept)) (closure (third spline)) (rational (nth 5 spline)) (weights (or rational (not swept))))
+                       (put #x0f) (name (if swept "cyl_spl_sur" "rot_spl_sur")) (int 22601) (name "intcurve") (put (if reversed #x0a #x0b)) (spline spline)
+                       (if (and swept (< closure 2))
+                           (progn (put #x0a) (real (first (first knots))) (put #x0a) (real (first (first (last knots)))))
+                           (progn (put #x0b) (put #x0b)))
+                       (if swept
+                           (progn (triple #x14 way) (triple #x13 (%middle-of-controls (nth 4 spline))))
+                           (progn (triple #x13 place) (triple #x14 way)))
+                       (choice 0) (name (if weights "nurbs" "nubs")) (int (second spline)) (int (if swept 1 2))
+                       (when weights (name (cond (swept "u") (rational "both") (t "v"))))
+                       (choice closure) (choice (if (and (not swept) (< (- (* 2 pi) 1d-9) (- high low))) 2 0)) (choice poles) (choice 0)
+                       (int (length knots)) (int (length across)) (knots knots) (knots across)
+                       (loop for (x y z w) in controls do (real x) (real y) (real z) (when weights (real w)))
+                       (real 0.0d0) (loop repeat 6 do (int 0)) (put #x0b) (put #x10))))))
         (loop for char across +acis-bytes-mark+ do (put (char-code char)))
         (uint 22300 4) (uint 0 4) (uint 2 4) (uint 4 4)
         (multiple-value-bind (strings numbers) (%header-of-lines (acis-plain-lines lines))
@@ -440,16 +820,9 @@ WEIGHTS or NIL; NIL when their numbers do not fit."
                             (:string (text 7 value))
                             (:word (put (if (cdr (assoc value *acis-words* :test #'equal)) #x0a #x0b)))
                             ((:point :vector) (put (if (eq type :point) #x13 #x14)) (mapc #'double value))
-                            (:spline
-                             (destructuring-bind (exact degree closure knots controls weights fit) value
-                               (declare (ignore exact))
-                               (flet ((real (value) (put 6) (double value)) (choice (value) (put #x15) (uint value 4)) (name (string) (text #x0d string)))
-                                 (put #x0f) (name "exact_int_cur") (int 22601) (choice 0) (name (if weights "nurbs" "nubs")) (int degree) (choice closure) (int (length knots))
-                                 (loop for (place count) in knots do (real place) (int count))
-                                 (loop for point in controls for at from 0 do (mapc #'real point) (when weights (real (nth at weights))))
-                                 (real fit) (name "null_surface") (name "null_surface") (name "nullbs") (name "nullbs") (put #x0b) (put #x0b)
-                                 (loop repeat 4 do (int 0))
-                                 (put #x0a) (real 1.0d0) (put #x0a) (real 0.0d0) (choice 0) (choice 0) (put #x10))))))
+                            (:spline (spline value))
+                            (:sheet (sheet value))
+                            (:pcurve (pcurve value))))
                  (put #x11))
         (text #x0e "End") (text #x0e "of") (text #x0e "ASM") (text #x0d "data"))
       bytes)))
@@ -633,16 +1006,21 @@ not known, or when they are of a version that is old enough."
   (destructuring-bind (version end)
       (rest (or (find-if (lambda (entry) (string<= (first entry) format)) *acis-of-formats*) (first (last *acis-of-formats*))))
     (let ((lines (acis-plain-lines lines)))
-      (or (and (< version (%acis-version lines)) (%acis-lines-of-version lines version end (< version 700))) lines))))
+      (or (cond ((< version (%acis-version lines)) (%acis-lines-of-version lines version end (< version 700)))
+                ;; AutoCAD refuses the text of BricsCAD, version 7, when it has a spline surface, and BricsCAD reads that of AutoCAD
+                ((and (= 700 (%acis-version lines)) (find-if (lambda (line) (eql 0 (search "spline-surface" line))) lines))
+                 (%acis-lines-of-version lines version end nil)))
+          lines))))
 
 (defun %acis-lines-of-version (lines version end headless)
   "LINES in VERSION, with END at the end of the first one, or NIL when a record is not known. Before version 20800 there was no header
 record: HEADLESS leaves it out; before version 7 a record began with its attribute only."
   (let* ((lines (acis-plain-lines lines)) (records (acis-typed-records lines)))
     (when (and records (not (%inexact-spline-p records)))
-      (let ((records (if headless (rest records) records)))
+      (let* ((records (%with-pcurves records)) (records (if headless (rest records) records)))
         (list* (format nil "~D ~D ~A          " version (length records) end)
-               (if headless
+               ;; BricsCAD has an @ before each of the strings
+               (if (or headless (= 700 (%acis-version lines)))
                    (multiple-value-bind (strings) (%header-of-lines lines)
                      (format nil "~{~D ~A ~}" (loop for string in strings collect (length string) collect string)))
                    (second lines))
@@ -657,6 +1035,8 @@ record: HEADLESS leaves it out; before version 7 a record began with its attribu
                                                     (:string (list (format nil "@~D ~A" (length value) value)))
                                                     (:word (list value))
                                                     (:spline (%spline-tokens value version))
+                                                    (:sheet (acis-sheet-tokens value version))
+                                                    (:pcurve (%pcurve-tokens value version))
                                                     ((:point :vector) (mapcar (lambda (number) (acis-number-text number 19)) value)))))))))))
 
 (defun %fields-of-version (name fields version)

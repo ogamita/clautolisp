@@ -155,6 +155,7 @@ from the cador package before the Phase-17a extraction.")
    #:acis-plain-lines
    #:acis-lines
    #:acis-groups
+   #:acis-sheet-tokens
    #:with-acis-lines
    ;; the text of an MTEXT
    #:mtext-parts

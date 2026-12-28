@@ -2752,6 +2752,37 @@ complete_mtext (Dwg_Data *dwg, Dwg_Object *obj, const Group *groups, size_t n)
                                                    : heights;
 }
 
+/* The control points of a spline have weights when it has groups 41. LibreDWG
+ * waits for the bit 16 of the flags, which says that a spline is straight, and
+ * writes one that is rational and has no weights: AutoCAD refuses the file. */
+static void
+complete_spline (Dwg_Entity_SPLINE *spline, const Group *groups, size_t n)
+{
+  size_t i;
+  BITCODE_BL count = 0;
+
+  for (i = 0; i < n && groups[i].code < 1000; i++)
+    if (groups[i].code == 41 && spline->ctrl_pts
+        && count < spline->num_ctrl_pts)
+      spline->ctrl_pts[count++].w = real_of (&groups[i]);
+  spline->weighted = spline->rational
+      = count > 0 && count == spline->num_ctrl_pts;
+}
+
+/* The flag that LibreDWG gives a spline with weights says something else in a
+ * DXF file. */
+static void
+mend_splines (Dwg_Data *dwg)
+{
+  BITCODE_BL i;
+
+  for (i = 0; i < dwg->num_objects; i++)
+    if (dwg->object[i].fixedtype == DWG_TYPE_SPLINE
+        && dwg->object[i].tio.entity
+        && dwg->object[i].tio.entity->tio.SPLINE->weighted)
+      dwg->object[i].tio.entity->tio.SPLINE->flag &= ~16;
+}
+
 /* The colours of the views' styles, in the order of their groups 62. */
 static void
 complete_view_style (Dwg_Data *dwg, Dwg_Object *obj, const Group *groups,
@@ -3211,6 +3242,9 @@ complete_object (Dwg_Data *dwg, const Group *groups, size_t n)
     case DWG_TYPE_MTEXT:
       complete_mtext (dwg, obj, groups, n);
       break;
+    case DWG_TYPE_SPLINE:
+      complete_spline (obj->tio.entity->tio.SPLINE, groups, n);
+      break;
     case DWG_TYPE_DIMENSION_LINEAR:
     case DWG_TYPE_DIMENSION_ALIGNED:
       complete_angles (obj, groups, n);
@@ -3379,6 +3413,7 @@ clal_dwg_to_dxf (const char *dwg_path, const char *dxf_path)
 
   mend_ordinates (&dwg);
   mend_colors (&dwg, mend_index, mend_value);
+  mend_splines (&dwg);
   if (first && second && (texts = fopen (second, "w+b")))
     places = put_texts (texts, &dwg);
 

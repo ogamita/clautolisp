@@ -33,6 +33,9 @@
   (let ((rise (%dot-product (sface-axis face) toward)) (major (sface-major face)) (centre (sface-centre face)))
     (ecase (sface-kind face)
       (:plane '())
+      (:swept
+       (%rulings-of-face face (%profile-roots face (lambda (point way) (declare (ignore point)) (%dot-product toward (%cross-product way (sface-axis face)))))))
+      (:turned (%clipped-to-face (%turned-outlines face toward) face))
       (:cone
        (let* ((minor (%sface-across face)) (a (/ (%dot-product major toward) (%dot-product major major)))
               (b (/ (%dot-product minor toward) (%dot-product minor minor))) (size (sqrt (+ (* a a) (* b b))))
@@ -56,6 +59,24 @@
                   (t (%torus-outlines face toward)))
             face)))))))
 
+(defun %turned-outlines (face toward)
+  "The curves around a :TURNED FACE, as short lines: at each place of its profile the normal is square to the sight at two angles, or at none."
+  (let* ((rise (%dot-product (sface-axis face) toward)) (a (%dot-product (sface-major face) toward)) (b (%dot-product (%sface-across face) toward))
+         (size (sqrt (+ (* a a) (* b b)))) (middle (atan b a)) (count 96) (high (if (%ring-profile-p face) +turn+ +half-turn+)))
+    (when (< 1d-9 size)
+      (loop for sign in '(1 -1)
+            append (loop with last = nil
+                         for i to count
+                         for v = (/ (* i high) count)
+                         for point = (destructuring-bind ((far height none) (far-way height-way zero))
+                                         (multiple-value-list (multiple-value-call #'%profile-seen face (%profile-values face v)))
+                                       (declare (ignore far height none zero))
+                                       ;; the normal is HEIGHT-WAY outwards less FAR-WAY along the axis
+                                       (let ((cosine (if (< (abs height-way) 1d-12) 2 (/ (* far-way rise) (* height-way size)))))
+                                         (when (<= (abs cosine) 1) (values (%face-point face (+ middle (* sign (acos cosine))) v)))))
+                         when (and last point (< 1d-9 (%vlen (%v- last point)))) collect (%line-redge last point)
+                         do (setf last point))))))
+
 (defun %torus-outlines (face toward)
   "The two curves around a torus seen from any other side, as short lines."
   (let ((rise (%dot-product (sface-axis face) toward)) (count 96) (major (%vunit (sface-major face))) (minor (%vunit (%sface-across face))))
@@ -74,9 +95,15 @@
 
 (defun %curves-seen (faces toward smooth)
   "The curves that show the solid of FACES along TOWARD; with SMOOTH also the edges where its sides go on smoothly."
-  (append (loop for sedge in (%edges-of-solid faces)
-                when (or smooth (not (%smooth-edge-p sedge)) (%outline-edge-p sedge toward)) collect (sedge-edge sedge))
-          (loop for face in faces append (%outlines-of-face face toward))))
+  (loop for edge in (append (loop for sedge in (%edges-of-solid faces)
+                                  when (or smooth (not (%smooth-edge-p sedge)) (%outline-edge-p sedge toward)) collect (sedge-edge sedge))
+                            (loop for face in faces append (%outlines-of-face face toward)))
+        append (if (redge-curve edge) (%short-lines edge) (list edge))))
+
+(defun %short-lines (edge)
+  "EDGE, a curve, as short lines."
+  (let ((count (max 16 (ceiling (%scurve-turning (redge-curve edge)) (/ +turn+ 96)))))
+    (loop for i below count collect (%line-redge (%redge-at edge (/ i count)) (%redge-at edge (/ (1+ i) count))))))
 
 ;;; --- flat on the plane of the view ---------------------------------------------------------------------------------
 

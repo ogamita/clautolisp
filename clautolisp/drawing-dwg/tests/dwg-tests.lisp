@@ -1040,3 +1040,26 @@ extruded is no type of LibreDWG: it is a body with the same faces."
              (clautolisp.cador::cador-save-drawing host drawing dwg :format :dxf-ascii)
              (is (not (equal "AC10" (first-bytes dwg))) "~S" (first-bytes dwg)))
         (ignore-errors (delete-file dxf)) (ignore-errors (delete-file dwg))))))
+
+(test a-spline-with-weights-keeps-them-in-a-dwg-file
+  "LibreDWG wrote a spline that is rational and has no weights, and AutoCAD refused the whole file (2026-12-28)."
+  (dolist (version '(:ac1015 :ac1018 :ac1021 :ac1024 :ac1032))
+    (let* ((host (clautolisp.cador:make-cador)) (drawing (clautolisp.cador::cador-active-drawing host))
+           (out (format nil "~Aclal-dwg-spline-~36R.dwg" (namestring (uiop:temporary-directory)) (random (expt 36 8) (make-random-state t))))
+           (groups (append '((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0d0 0d0 1d0) (70 . 12) (71 . 3) (72 . 9) (73 . 5) (74 . 0)
+                             (42 . 1d-7) (43 . 1d-7))
+                           (loop for knot in '(0d0 0d0 0d0 0d0 1d0 2d0 2d0 2d0 2d0) collect (cons 40 knot))
+                           (loop for (x y w) in '((0d0 0d0 1d0) (2d0 5d0 2d0) (6d0 6d0 0.5d0) (9d0 4d0 3d0) (10d0 0d0 1d0)) collect (list 10 x y 0d0) collect (cons 41 w))))
+           (weighted (clautolisp.drawing:entity-handle-id (clautolisp.cador::%host-add-entity host groups 'command)))
+           ;; the flag says weights, and there are none
+           (plain (clautolisp.drawing:entity-handle-id (clautolisp.cador::%host-add-entity host (remove 41 groups :key #'first) 'command))))
+      (unwind-protect
+           (progn
+             (clautolisp.drawing:write-drawing drawing out :format :dwg :version version)
+             (let ((after (%objects-by-handle (clautolisp.drawing:read-drawing out))))
+               (flet ((all (handle code) (loop for (group . value) in (gethash handle after) when (eql group code) collect value)))
+                 (is (equal '(1d0 2d0 0.5d0 3d0 1d0) (all weighted 41)) "~A: ~S" version (gethash weighted after))
+                 (is (equal '(12) (all weighted 70)) "~A: ~S" version (gethash weighted after))
+                 (is (equal '(5 5) (list (length (all weighted 10)) (length (all plain 10)))) "~A: ~S" version (gethash plain after))
+                 (is (equal '(8) (all plain 70)) "~A: ~S" version (gethash plain after)))))
+        (ignore-errors (delete-file out))))))

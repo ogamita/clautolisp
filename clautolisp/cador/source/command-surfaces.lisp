@@ -50,6 +50,7 @@
                  (:real (let ((value (%num value)))
                           (cond ((= value 0) (put 2 2)) ((= value 1) (put 1 2)) (t (put 0 2) (field :double value)))))
                  (:point (dolist (x (%3d value)) (field :real x)))
+                 (:bit (put (if value 1 0) 1))
                  ((:short :long)
                   (cond ((eql 0 value) (put 2 2)) ((< 0 value 256) (put 1 2) (put value 8))
                         (t (put 0 2) (bytes value (if (eq kind :short) 2 4))))))))
@@ -57,11 +58,11 @@
 
 (defun %profile-groups (type closed &rest fields)
   "The groups 90 and 310 of a curve of the TYPE of DWG files with FIELDS, (KIND VALUE). Measured: AutoCAD has a byte more than the bits
-need, which is not counted, all full of CC; on BricsCAD a line and an arc have 8 bits more, a polyline that is not CLOSED 4."
+need, which is not counted, all full of CC; on BricsCAD a line and an arc have 8 bits more, a polyline that is not CLOSED 4, and a spline too, also a closed one."
   (multiple-value-bind (write bits) (%bit-writer)
     (loop for (kind value) in fields do (funcall write kind value))
     (let* ((bits (funcall bits)) (bricscad (%bricscad-p)) (filler (if bricscad 0 #xCC))
-           (count (* 8 (ceiling (+ (length bits) (cond ((or closed (not bricscad)) 0) ((eql type 77) 4) (t 8))) 8)))
+           (count (* 8 (ceiling (+ (length bits) (cond ((not bricscad) 0) ((eql type 36) 4) (closed 0) ((eql type 77) 4) (t 8))) 8)))
            (length (if bricscad count (+ count 8)))
            (all (loop with rest = bits for at below length collect (if rest (pop rest) (ldb (byte 1 (- 7 (mod at 8))) filler))))
            (text (format nil "~{~X~}" (loop for (a b c d) on all by #'cddddr collect (+ (* 8 a) (* 4 b) (* 2 c) d)))))
@@ -85,6 +86,21 @@ need, which is not counted, all full of CC; on BricsCAD a line and an arc have 8
                    (when bent (list (list :long (length bulges))))
                    (loop for (x y) in points collect (list :double x) collect (list :double y))
                    (when bent (loop for bulge in bulges collect (list :real bulge)))))))
+
+;;; Measured: probes/sunset/probe-spline-surfaces.lsp. The 15 says that the knots are its own ones.
+(defun %spline-profile (curve &optional entity)
+  "The groups of the profile that CURVE is, the one of the SPLINE ENTITY when it is given."
+  (multiple-value-bind (degree knots controls weights) (%curve-spline curve)
+    (let* ((last (1- (length knots))) (data (when entity (entity-handle-data entity)))
+           ;; as the entity has them, to the last bit
+           (controls (if entity (%group-values data 10) controls)) (weights (when weights (if entity (%group-values data 41) weights)))
+           (places (if entity (%group-values data 40) (loop for (place count) in knots for i from 0 append (make-list (if (< 0 i last) count (1+ count)) :initial-element place)))))
+      (flet ((near (code autocad) (list :real (%num (%group data code (if (%bricscad-p) 1d-7 autocad))))))
+        (apply #'%profile-groups 36 (scurve-closed curve)
+               (append (list '(:long 1) '(:long 0) '(:long 15) (list :long degree) (list :bit weights) (list :bit (scurve-closed curve)) '(:bit nil)
+                             (near 42 1d-9) (near 43 1d-10) (list :long (length places)) (list :long (length controls)) (list :bit weights))
+                       (loop for place in places collect (list :real place))
+                       (loop for control in controls for i from 0 collect (list :point control) when weights collect (list :real (nth i weights)))))))))
 
 ;;; Measured: the centre of an arc or a circle is a point of the world there, and those of a polyline are of its plane.
 (defun %profile-of-curve (entity edge normal)
@@ -152,11 +168,14 @@ need, which is not counted, all full of CC; on BricsCAD a line and an arc have 8
   "What EDGE goes over on its WAY, which is at a right angle to it. Its front is to the right of EDGE, seen against WAY."
   (let* ((other (%mapped-redge edge (lambda (point) (%v+ point way)) #'identity)) (up (%vunit way)))
     (%swept-side edge other (%line-redge (redge-from edge) (redge-from other)) (%line-redge (redge-to edge) (redge-to other))
-                 (if (redge-centre edge)
+                 (cond
+                   ((redge-curve edge) (make-solid-face :kind :swept :centre (redge-from edge) :axis up :major (%plane-u up) :profile (redge-curve edge) :front 1))
+                   ((redge-centre edge)
                      (make-solid-face :kind :cone :centre (redge-centre edge) :axis up :major (redge-major edge) :ratio (redge-ratio edge)
-                                      :cosine (if (plusp (%dot-product up (redge-axis edge))) 1.0d0 -1.0d0))
+                                      :cosine (if (plusp (%dot-product up (redge-axis edge))) 1.0d0 -1.0d0)))
+                   (t
                      (make-solid-face :kind :plane :centre (redge-from edge) :major (%redge-direction edge 0)
-                                      :axis (%vunit (%cross-product (%redge-direction edge 0) way)))))))
+                                      :axis (%vunit (%cross-product (%redge-direction edge 0) way))))))))
 
 (defun %standing-chain (edges)
   "EDGES one after the other, or NIL when they are no single chain."
@@ -210,7 +229,8 @@ CAPPED when they have a floor and a ceiling too. NIL for others. UP is the way u
     (ecase (sface-kind face)
       (:plane (setf (sface-axis new) (%v* -1 (sface-axis face))))
       (:cone (setf (sface-sine new) (- (sface-sine face)) (sface-cosine new) (- (sface-cosine face))))
-      (:round (setf (sface-radius new) (- (sface-radius face)))))
+      (:round (setf (sface-radius new) (- (sface-radius face))))
+      ((:swept :turned) (setf (sface-front new) (- (sface-front face)))))
     new))
 
 ;;; Measured: a motion goes before the matrices 40 and, on AutoCAD, 46, and moves the profile.
@@ -231,7 +251,14 @@ CAPPED when they have a floor and a ceiling too. NIL for others. UP is the way u
 or 0,0,0 when NORMAL is given."
   (let* ((up (if normal way (%vunit way))) (normal (or normal (if (minusp (or (find-if (lambda (x) (< 1d-9 (abs x))) (reverse up)) 1)) (%v* -1 up) up)))
          (edge (first edges)))
-    (cond ((rest edges) (%profile-of-edges edges closed way normal))
+    (cond ((some #'redge-curve edges)
+           (if (rest edges)
+               ;; lines and splines together: a polyline close to them
+               (%profile-of-edges (loop for edge in edges
+                                        append (if (redge-curve edge) (loop for i below 32 collect (%line-redge (%redge-at edge (/ i 32)) (%redge-at edge (/ (1+ i) 32)))) (list edge)))
+                                  closed way normal)
+               (%spline-profile (redge-curve edge))))
+          ((rest edges) (%profile-of-edges edges closed way normal))
           ((and (redge-centre edge) (< 1d-9 (abs (- 1 (redge-ratio edge)))))
            (%profile-groups 35 t (list :point (redge-centre edge)) (list :point (redge-axis edge)) (list :point (redge-major edge))
                             (list :real (redge-ratio edge)) (list :real (redge-start edge)) (list :real (+ (redge-start edge) (redge-sweep edge)))))
@@ -276,8 +303,8 @@ and the WIDTH of a polyline that has one everywhere. FILLED for a SOLID or a TRA
                     (loop for (code . value) in data when (member code '(40 41)) collect value))))
     (if (and widths (every (lambda (width) (< (abs (- width (first widths))) 1d-12)) widths)) (%num (first widths)) 0.0d0)))
 
-(defun %outline-of (host entity)
-  "The STANDING-OUTLINE of ENTITY, or NIL."
+(defun %outline-of (host entity &key splines)
+  "The STANDING-OUTLINE of ENTITY, or NIL; that of a spline only with SPLINES."
   (let* ((data (entity-handle-data entity)) (kind (entity-handle-kind entity)) (thickness (%num (%group data 39 0.0d0)))
          (normal (%vunit (%3d (or (%group data 210) *z-axis*)))) (way (unless (zerop thickness) (%v* thickness normal))))
     (case kind
@@ -287,7 +314,9 @@ and the WIDTH of a polyline that has one everywhere. FILLED for a SOLID or a TRA
               (edges (remove-if (lambda (edge) (< (%vlen (%v- (redge-to edge) (redge-from edge))) 1d-9)) (%polygon-loop points))))
          (when (rest (rest edges))
            (make-standing-outline :edges edges :closed t :normal normal :way way :filled t))))
-      (t (multiple-value-bind (edges own) (%redges-of-curve host entity)
+      (t (multiple-value-bind (edges own) (%redges-of-curve host entity :splines splines)
+           (when (and edges (eq kind :spline) (null own))
+             (setf own (%plane-normal-of-points (loop for edge in edges append (coerce (scurve-points (redge-curve edge)) 'list)))))
            (when edges
              (make-standing-outline
               :edges edges :closed (or (%whole-redge-p (first edges)) (and (rest edges) (%closed-chain-p edges)))
@@ -307,10 +336,18 @@ and the WIDTH of a polyline that has one everywhere. FILLED for a SOLID or a TRA
 
 (defun %middle-of-edges (edges closed)
   "The point that an EXTRUDEDSURFACE has in its matrix for EDGES. Measured on AutoCAD 2022: the one in the middle of the way; for
-closed ones the mean of 20 at equal distances, both ends too; the centre of a circle. BricsCAD has 0,0,0 for closed ones."
-  (let* ((lengths (mapcar (lambda (edge) (if (redge-centre edge)
-                                             (* (%vlen (redge-major edge)) (abs (redge-sweep edge)))
-                                             (%vlen (%v- (redge-to edge) (redge-from edge)))))
+closed ones the mean of 20 at equal distances, both ends too; the centre of a circle. BricsCAD has 0,0,0 for closed ones. On a spline the
+distances are those of its parameter, and one that closes without a corner has its end only once."
+  (let ((curve (redge-curve (first edges))))
+    (when (and curve (null (rest edges)))
+      (flet ((at (part) (values (%scurve-values curve (* part (%scurve-total curve))))))
+        (return-from %middle-of-edges
+          (cond ((not closed) (at 1/2))
+                ((%bricscad-p) (list 0.0d0 0.0d0 0.0d0))
+                (t (let ((steps (if (%smooth-end-p curve) 20 19))) (%v* 1/20 (reduce #'%v+ (loop for i below 20 collect (at (/ i steps)))))))))))
+  (let* ((lengths (mapcar (lambda (edge) (cond ((redge-curve edge) (%redge-length edge))
+                                               ((redge-centre edge) (* (%vlen (redge-major edge)) (abs (redge-sweep edge))))
+                                               (t (%vlen (%v- (redge-to edge) (redge-from edge))))))
                           edges))
          (whole (reduce #'+ lengths)))
     (flet ((at (distance)
@@ -320,7 +357,7 @@ closed ones the mean of 20 at equal distances, both ends too; the centre of a ci
       (cond ((and closed (%bricscad-p)) (list 0.0d0 0.0d0 0.0d0))
             ((%whole-redge-p (first edges)) (redge-centre (first edges)))
             (closed (%v* 1/20 (reduce #'%v+ (loop for i below 20 collect (at (/ (* i whole) 19))))))
-            (t (at (/ whole 2)))))))
+            (t (at (/ whole 2))))))))
 
 (defun %centre-of-region (face)
   "The centre of the area of FACE: that of what stands on it, brought down. BricsCAD has 0,0,0 here too."
@@ -335,7 +372,7 @@ closed ones the mean of 20 at equal distances, both ends too; the centre of a ci
     (flet ((made (edges profile middle)
              (%surface-data host "EXTRUDEDSURFACE" (reverse (mapcar (lambda (edge) (%standing-face edge way)) edges))
                             (%extruded-groups profile way middle closed (%axes-of-profile entity edges normal))))
-           (along-p (edge) (and (null (redge-centre edge))
+           (along-p (edge) (and (%straight-p edge)
                                 (< (- 1 (abs (%dot-product (%vunit way) (%redge-direction edge 0)))) 1d-12))))
       (cond ((or (outline-filled outline) (plusp (outline-width outline)))
              (let* ((faces (%faces-of-outline outline)) (face (first faces)) (loops (and face (rface-loops face))))
