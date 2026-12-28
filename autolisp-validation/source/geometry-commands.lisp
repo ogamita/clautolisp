@@ -451,6 +451,15 @@
           (funcall issue "ALV-CMD-478" pick
                    (format nil "BREP removes access to component ~A. Preserve the solid history until its edits are complete" component)
                    :warning)))))
+  (when (and (equal name "CONVERTPOLY")
+             (reference-choice analysis name (second args) '(("LIGHT" "_L" "_LIGHT"))))
+    (dolist (pick (named-selection (cddr args)))
+      (when (and (selected-entity-p pick facts :required-light-conversions)
+                 (or (selected-entity-p pick facts :fit-polyline-entities)
+                     (selected-entity-p pick facts :vertex-xdata-polylines)))
+        (funcall issue "ALV-CMD-480" pick
+                 "Light skips fitted polylines and polylines with vertex XData. Preserve the source and verify the resulting entity type"
+                 :warning))))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond

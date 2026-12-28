@@ -618,3 +618,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-477 Check MASSPROP file refusal against MPR consumers.
 - [x] ALV-CMD-478 Check BREP against edits to original solid components.
 - [x] ALV-CMD-479 Check BREP against dependent surface expressions.
+- [x] ALV-CMD-480 Check CONVERTPOLY Light exclusions on required conversions.

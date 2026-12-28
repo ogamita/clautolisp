@@ -2172,6 +2172,10 @@ ALV-CMD-478 checks AutoCAD BREP under --advanced. Supply :solid-history-edits ro
 
 ALV-CMD-479 checks AutoCAD BREP under --advanced. Supply :surface-expression-updates rows (surface-binding (associated-expression-ids...) (required-update-ids...)). Report a selected surface when removing associativity loses an expression needed by a subsequent update. Exclude dependencies already regenerated independently.
 
+** Check CONVERTPOLY Light exclusions on required conversions
+
+ALV-CMD-480 checks AutoCAD and BricsCAD CONVERTPOLY under --advanced. List legacy polyline bindings with curve or spline fitting in :fit-polyline-entities and those carrying vertex XData in :vertex-xdata-polylines. Only Light conversions relied on through :required-light-conversions are checked. The Heavy and 3dPoly paths have different input contracts.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

@@ -14184,14 +14184,14 @@
     (:id "ALV-CMD-479-NEG" :kind :negative :status :scenario :fixture "Preserve source surface definition or regenerate verified association" :expect :no-finding)
     (:id "ALV-CMD-479-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-480" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-480" :revision 2 :category :cmd :volume :cad
    :title "Polyline conversion assumed successful for unsupported fitted or vertex-XData source"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Polyline conversion assumed successful for unsupported fitted or vertex-XData source" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: CONVERTPOLY")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CONVERTPOLY" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-480-POS" :kind :positive :status :scenario :fixture "Verified source is curve-fit/splined or has vertex extended data excluded by contract" :expect :finding)
     (:id "ALV-CMD-480-NEG" :kind :negative :status :scenario :fixture "Use suitable conversion workflow and validate output" :expect :no-finding)

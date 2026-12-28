@@ -581,6 +581,9 @@
     (:static-sections ("cut"))
     (:required-splits ("curve"))
     (:mass-total-inputs ("shell"))
+    (:fit-polyline-entities ("route"))
+    (:vertex-xdata-polylines ("route"))
+    (:required-light-conversions ("route"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
