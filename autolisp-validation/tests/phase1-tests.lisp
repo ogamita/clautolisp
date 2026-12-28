@@ -276,7 +276,7 @@
                   (finding-id (first (analysis-diagnostics
                                       (analyze-files (list path) :external-format :utf-8)))))
            "explicit encoding conflict"))
-  (check (equal "0.157" (registry-revision)) "embedded registry revision")
+  (check (equal "0.158" (registry-revision)) "embedded registry revision")
   (check (= 2 (rule-revision "ALV-CALL-002")) "signature rule revision")
   (dolist (text '("#.(error 1)" "(alv-policy :schema 1 :schema 1)"
                   "(alv-policy :schema 1 :rules ((\"UNKNOWN\" :level :off)))"

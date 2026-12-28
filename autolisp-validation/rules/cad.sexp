@@ -7008,14 +7008,14 @@
     (:id "ALV-CMD-130-NEG" :kind :negative :status :scenario :fixture "Use verified same-type component or explicit conversion" :expect :no-finding)
     (:id "ALV-CMD-130-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-131" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-131" :revision 2 :category :cmd :volume :cad
    :title "Nested mechanical component dissolved without first dissolving parent"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Nested mechanical component dissolved without first dissolving parent" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: BMDISSOLVE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BMDISSOLVE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-131-POS" :kind :positive :status :scenario :fixture "Known lower-level component selected while parent remains" :expect :finding)
     (:id "ALV-CMD-131-NEG" :kind :negative :status :scenario :fixture "Dissolve authorized parent first or select first-level component" :expect :no-finding)

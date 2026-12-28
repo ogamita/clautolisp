@@ -375,6 +375,8 @@ ALV-CMD-128 checks native INSERTOBJ under --advanced with :platform "windows". S
 ALV-CMD-129 checks BricsCAD V25 BMOPENCOPY under --advanced with :external-components ("part"), :copy-open-result "success" and :component-update "original". Declare :copy-edits "modified" for verified work confined to the copy. ALV also recognizes a successful POINT edit with :copy-edit-result "success". Saving the copy does not replace the original. A verified :copy-replacement "success" via BMREPLACE discharges the obligation.
 .PP
 ALV-CMD-130 checks BricsCAD V25 BMREPLACE under --advanced. Supply :mechanical-block-type and :replacement-block-type as canonical type identifiers of the selected mechanical block and its proposed replacement from the dialog. Compare the effective types after any explicit conversion. Missing dialog information stays unknown.
+.PP
+ALV-CMD-131 checks BricsCAD V25 BMDISSOLVE under --advanced with :component-parents (("insert" "assembly") ("assembly" "root")). Specify direct child and parent bindings. A successful first-level dissolution (:dissolve-result "success") promotes children by one level. A cancelled operation preserves the hierarchy.
 .SH EXIT STATUS
 .TP
 .B 0

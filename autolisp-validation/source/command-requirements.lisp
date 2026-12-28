@@ -169,6 +169,7 @@
                     :copy-edits ("modified" "unchanged")
                     :copy-edit-result ("success" "failed")
                     :copy-replacement ("success" "cancelled")
+                    :dissolve-result ("success" "cancelled")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

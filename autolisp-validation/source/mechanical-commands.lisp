@@ -5,6 +5,26 @@
     (funcall issue "ALV-CMD-129" (getf facts :copy-token)
              "BMOPENCOPY edits a separate drawing. Replace the intended component to apply the changes" :warning)))
 
+(defun dissolve-components (inputs facts state issue)
+  (let ((parents (getf facts :component-parents))
+        (selection (named-selection inputs))
+        (result (getf facts :dissolve-result))
+        (nested nil))
+    (dolist (item selection)
+      (let ((parent (second (assoc (name-of item) parents :test #'string-equal))))
+        (when parent
+          (setf nested t)
+          (funcall issue "ALV-CMD-131" item
+                   (format nil "Dissolve parent ~A before this nested component" parent) :warning))))
+    (when (and parents selection (not nested) result)
+      (setf (effect-state-facts state)
+            (list :dissolve-result result :component-parents
+                  (if (equal result "success")
+                      (remove-if (lambda (pair)
+                                   (find (second pair) selection :key #'name-of :test #'string-equal))
+                                 parents)
+                      parents))))))
+
 (defun check-mechanical-command (name args facts state issue)
   (when (equal name "BMREPLACE")
     (let ((old (getf facts :mechanical-block-type)) (new (getf facts :replacement-block-type)))
@@ -13,6 +33,7 @@
                  (format nil "BMREPLACE requires the same mechanical block type. Expected ~A, got ~A" old new)
                  :warning))))
   (cond
+    ((equal name "BMDISSOLVE") (dissolve-components (rest args) facts state issue))
     ((and (equal name "BMOPENCOPY") (selected-entity-p (second args) facts :external-components)
           (equal "success" (getf facts :copy-open-result))
           (equal "original" (getf facts :component-update)))
