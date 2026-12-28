@@ -171,6 +171,8 @@
                     :copy-replacement ("success" "cancelled")
                     :dissolve-result ("success" "cancelled")
                     :unlink-result ("success" "cancelled")
+                    :unmech-result ("success" "cancelled")
+                    :hierarchy-use ("required" "ordinary")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")

@@ -272,3 +272,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-131 Check mechanical component hierarchy before dissolution.
 - [x] ALV-CMD-132 Check shared component instances affected by BMLOCALIZE.
 - [x] ALV-CMD-133 Check wall openings retained by component unlinking.
+- [x] ALV-CMD-134 Check mechanical hierarchy use after BMUNMECH.

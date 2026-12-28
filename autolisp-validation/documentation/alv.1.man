@@ -381,6 +381,8 @@ ALV-CMD-131 checks BricsCAD V25 BMDISSOLVE under --advanced with :component-pare
 ALV-CMD-132 checks BricsCAD V25 BMLOCALIZE under --advanced. Map external insert bindings to canonical component identities in :external-instances (("a" "gear") ("b" "gear")). List authorized bindings in :localization-set ("a"). Manual selection expands to all instances of that component. Entire model includes every mapped external component.
 .PP
 ALV-CMD-133 checks BricsCAD V25 BMUNLINK under --advanced with :unlink-result "success". Identify inserts that cut openings in :opening-inserts ("window") and those whose openings must close in :closure-required ("window"). Declare verified separate repairs in :healed-openings ("window"). An unspecified repair list is unknown.
+.PP
+ALV-CMD-134 checks successful BricsCAD V25 BMUNMECH under --advanced with :unmech-result "success". ALV detects a subsequent hierarchical BMBOM request. Declare :hierarchy-use "required" if a downstream consumer needs the original hierarchy at return. A negative answer or unconfirmed conversion cannot prove removal.
 .SH EXIT STATUS
 .TP
 .B 0

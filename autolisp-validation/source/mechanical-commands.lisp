@@ -41,6 +41,13 @@
                           (format nil "BMLOCALIZE affects every instance of ~A, including ~A outside the selection scope"
                                   component binding) :warning)))))
 
+(defun check-removed-hierarchy (facts issue &optional traversal)
+  (when (and (getf facts :unmech-token)
+             (or traversal (equal "required" (getf facts :hierarchy-use))))
+    (funcall issue "ALV-CMD-134" (getf facts :unmech-token)
+             "BMUNMECH removes the mechanical hierarchy. Traverse before conversion or handle blocks and xrefs"
+             :warning)))
+
 (defun check-mechanical-command (analysis name args facts state issue)
   (when (equal name "BMREPLACE")
     (let ((old (getf facts :mechanical-block-type)) (new (getf facts :replacement-block-type)))
@@ -58,6 +65,15 @@
                   (not (selected-entity-p item facts :healed-openings)))
          (funcall issue "ALV-CMD-133" item
                   "BMUNLINK leaves the opening in the host solid. Repair the opening separately" :warning))))
+    ((and (equal name "BMUNMECH") (equal "success" (getf facts :unmech-result))
+          (equal "YES" (reference-choice analysis name (second args)
+                                         '(("YES" "_Y" "_YES") ("NO" "_N" "_NO")))))
+     (setf (effect-state-facts state)
+           (list :unmech-token (first args) :hierarchy-use (getf facts :hierarchy-use))))
+    ((and (equal name "BMBOM") (getf facts :unmech-token))
+     (check-removed-hierarchy facts issue
+                              (reference-choice analysis name (second args)
+                                                '(("HIERARCHICAL" "_H" "_HIERARCHICAL")))))
     ((equal name "BMDISSOLVE") (dissolve-components (rest args) facts state issue))
     ((and (equal name "BMOPENCOPY") (selected-entity-p (second args) facts :external-components)
           (equal "success" (getf facts :copy-open-result))

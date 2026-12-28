@@ -814,6 +814,10 @@ ALV-CMD-132 checks BricsCAD V25 BMLOCALIZE under --advanced. Map external insert
 
 ALV-CMD-133 checks BricsCAD V25 BMUNLINK under --advanced with :unlink-result "success". Identify inserts that cut openings in :opening-inserts ("window") and those whose openings must close in :closure-required ("window"). Declare verified separate repairs in :healed-openings ("window"). An unspecified repair list is unknown.
 
+** Check mechanical hierarchy use after BMUNMECH
+
+ALV-CMD-134 checks successful BricsCAD V25 BMUNMECH under --advanced with :unmech-result "success". ALV detects a subsequent hierarchical BMBOM request. Declare :hierarchy-use "required" if a downstream consumer needs the original hierarchy at return. A negative answer or unconfirmed conversion cannot prove removal.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
