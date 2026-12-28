@@ -11207,14 +11207,14 @@
     (:id "ALV-CMD-301-NEG" :kind :negative :status :scenario :fixture "Observe actual applied edits and query point properties" :expect :no-finding)
     (:id "ALV-CMD-301-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-302" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-302" :revision 2 :category :cmd :volume :cad
    :title "Imported Civil 3D labels as blocks assumed to retain native civil behavior"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Imported Civil 3D labels as blocks assumed to retain native civil behavior" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: CIVIL3DIMPORT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CIVIL3DIMPORT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-302-POS" :kind :positive :status :scenario :fixture "Verified import chooses labels as blocks and downstream requires live Civil labels" :expect :finding)
     (:id "ALV-CMD-302-NEG" :kind :negative :status :scenario :fixture "Choose verified native conversion where available or rebuild labels and verify behavior" :expect :no-finding)

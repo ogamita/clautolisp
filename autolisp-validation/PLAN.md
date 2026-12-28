@@ -440,3 +440,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-299 Check Civil Point Group membership after applying exclusions.
 - [x] ALV-CMD-300 Check Civil Point attribute removal against active group filters.
 - [x] ALV-CMD-301 Check unapplied edits in the modeless Civil Point Editor.
+- [x] ALV-CMD-302 Check live Civil label requirements after block conversion.

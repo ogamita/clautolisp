@@ -77,5 +77,11 @@
                                      (second cell) (first cell))
                              :warning)
                     (return)))))
+    ((equal name "CIVIL3DIMPORT")
+     (let ((lost (intersection (getf facts :block-labels) (getf facts :live-labels) :test #'equal)))
+       (when lost
+         (funcall issue "ALV-CMD-302" (first args)
+                  (format nil "Labels ~{~A~^, ~} become ordinary blocks. Use a supported Civil conversion or rebuild the labels" lost)
+                  :warning))))
     ;; End of Civil checks.
     ))
