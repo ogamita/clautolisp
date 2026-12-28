@@ -346,5 +346,13 @@
          (funcall issue "ALV-CMD-252" (second args)
                   "VIEWPLAY cannot find the requested view. Select an existing named view"
                   :warning))))
+    ((and (equal name "VIEWRES") (= 3 (length args)) (equal "geometry" (getf facts :curve-use))
+          (or (equal "" (string-literal (second args)))
+              (reference-choice analysis name (second args) '(("YES" "_Y" "_YES") ("NO" "_N" "_NO")))))
+     (let ((old (getf facts :viewres)) (new (known-grid-size (third values))))
+       (when (and old new (< old new) (<= new 20000))
+         (funcall issue "ALV-CMD-254" (third args)
+                  "Increasing VIEWRES only smooths the display. Edit the curve to change its geometry"
+                  :warning))))
     ;; End of view checks.
     ))

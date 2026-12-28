@@ -9517,14 +9517,14 @@
     (:id "ALV-CMD-253-NEG" :kind :negative :status :scenario :fixture "Assign verified animation properties or use appropriate alternative" :expect :no-finding)
     (:id "ALV-CMD-253-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-254" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-254" :revision 2 :category :cmd :volume :cad
    :title "Screen curve smoothness mistaken for geometric accuracy change"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Screen curve smoothness mistaken for geometric accuracy change" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: VIEWRES")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: VIEWRES" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-254-POS" :kind :positive :status :scenario :fixture "Higher VIEWRES and consumer assumes mathematical radius or curve geometry changed" :expect :finding)
     (:id "ALV-CMD-254-NEG" :kind :negative :status :scenario :fixture "Separate screen approximation from underlying model geometry" :expect :no-finding)

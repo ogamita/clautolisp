@@ -621,6 +621,8 @@ ALV-CMD-251 checks AutoCAD VIEWGO and -VIEW Restore under --advanced. Specify :v
 ALV-CMD-252 checks AutoCAD VIEWPLAY under --advanced. Specify :named-views ("Front" "Flyover") as the complete drawing inventory. An empty inventory confirms that no view exists. An omitted inventory or dynamic name is inconclusive. Names are compared without regard to case.
 .PP
 ALV-CMD-253 checks AutoCAD VIEWPLAY under --advanced. Supply :named-views and :animated-views ("Flyover") as complete inventories of named views and views with assigned animation properties. Missing names are handled by ALV-CMD-252. An absent animation inventory leaves assignment unknown.
+.PP
+ALV-CMD-254 checks Native VIEWRES under --advanced. Specify :viewres 100 as the verified initial circle zoom percentage (1 to 20000) and :curve-use "geometry" for a required geometry change or "display" for screen smoothness. Compare the numeric response after the fast zoom prompt with the initial percentage.
 .SH EXIT STATUS
 .TP
 .B 0

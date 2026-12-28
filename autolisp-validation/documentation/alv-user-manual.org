@@ -1294,6 +1294,10 @@ ALV-CMD-252 checks AutoCAD VIEWPLAY under --advanced. Specify :named-views ("Fro
 
 ALV-CMD-253 checks AutoCAD VIEWPLAY under --advanced. Supply :named-views and :animated-views ("Flyover") as complete inventories of named views and views with assigned animation properties. Missing names are handled by ALV-CMD-252. An absent animation inventory leaves assignment unknown.
 
+** Check display resolution increases mistaken for curve edits
+
+ALV-CMD-254 checks Native VIEWRES under --advanced. Specify :viewres 100 as the verified initial circle zoom percentage (1 to 20000) and :curve-use "geometry" for a required geometry change or "display" for screen smoothness. Compare the numeric response after the fast zoom prompt with the initial percentage.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

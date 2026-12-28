@@ -392,3 +392,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-251 Check layer visibility restored with a named view.
 - [x] ALV-CMD-252 Check that the requested playback view exists.
 - [x] ALV-CMD-253 Check animation assignments on existing playback views.
+- [x] ALV-CMD-254 Check display resolution increases mistaken for curve edits.

@@ -274,6 +274,7 @@
                     :viewback-result ("restored" "failed")
                     :viewback-use ("undo" "navigate")
                     :model-undo ("failed" "success")
+                    :curve-use ("geometry" "display")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
