@@ -232,5 +232,15 @@
          (funcall issue "ALV-CMD-369" (first args)
                   (format nil "Cropping hides ~{~A~^, ~} but preserves the source points. Verify a separate filtered scan before reporting deletion" retained)
                   :warning))))
+    ((and (eq target :bricscad-v25) (equal name "POINTCLOUDCROPSOLID")
+          (cloud-crop-side analysis name (car (last args))))
+     (let ((changed (find-if (lambda (item)
+                               (and (selected-entity-p item facts :converted-crop-solids)
+                                    (selected-entity-p item facts :ordinary-solids)))
+                             (named-selection (butlast (rest args))))))
+       (when changed
+         (funcall issue "ALV-CMD-372" changed
+                  "Conversion leaves an editable crop solid. Preserve a separate ordinary solid for the downstream operation"
+                  :warning))))
     ;; End of point cloud checks.
     ))

@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check crop solid conversion against ordinary solid requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check retained point cloud regions after crop and inversion. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check world-space crop anchors after cloud transformations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

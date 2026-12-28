@@ -12117,14 +12117,14 @@
     (:id "ALV-CMD-371-NEG" :kind :negative :status :scenario :fixture "Choose correct verified crop semantics and validate visible region" :expect :no-finding)
     (:id "ALV-CMD-371-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-372" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-372" :revision 2 :category :cmd :volume :cad
    :title "Crop solid conversion assumed to preserve ordinary solid behavior"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Crop solid conversion assumed to preserve ordinary solid behavior" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDCROPSOLID")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POINTCLOUDCROPSOLID" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-372-POS" :kind :positive :status :scenario :fixture "Verified input transformed into crop solid and downstream requires unaffected ordinary solid" :expect :finding)
     (:id "ALV-CMD-372-NEG" :kind :negative :status :scenario :fixture "Preserve source solid or verify appropriate separate result" :expect :no-finding)
