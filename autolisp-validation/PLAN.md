@@ -374,3 +374,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-233 Check intensity validation after legacy light conversion.
 - [x] ALV-CMD-234 Check texture mapping verification after material conversion.
 - [x] ALV-CMD-235 Distinguish display color overrides from stored entity colors.
+- [x] ALV-CMD-236 Check perspective mode before matching the view.

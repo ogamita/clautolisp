@@ -1222,6 +1222,10 @@ ALV-CMD-234 checks AutoCAD CONVERTOLDMATERIALS under --advanced. Identify the co
 
 ALV-CMD-235 checks BricsCAD V25 GRAPHICOVERRIDE under --advanced. Identify entities affected by an applied color override in :color-overrides ("wall") and set :color-read "override" when expecting that display color in stored properties or "assigned" for an intentional property read. Follow ENTGET records through aliases to ASSOC groups 62 and 420, or read Color through VLA-GET-COLOR and VLAX-GET-PROPERTY.
 
+** Check perspective mode before matching the view
+
+ALV-CMD-236 checks BricsCAD V25 MATCHPERSPECTIVE under --advanced. Set :perspective 0 for parallel projection or 1 for perspective. Literal SETVAR takes precedence. ALV-CMD-229 identifies the more specific case when a section view disabled perspective.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

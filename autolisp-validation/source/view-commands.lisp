@@ -191,5 +191,10 @@
        (when (or (null (rest args)) (equal action "APPLY"))
          (setf (effect-state-facts state)
                (list :applied-colors (first args) :color-overrides (getf facts :color-overrides))))))
+    ((and (eq target :bricscad-v25) (equal name "MATCHPERSPECTIVE")
+          (eql 0 (getf facts :perspective)))
+     (funcall issue "ALV-CMD-236" (first args)
+              "MATCHPERSPECTIVE needs a perspective view. Enable PERSPECTIVE before matching points"
+              :warning))
     ;; End of view checks.
     ))
