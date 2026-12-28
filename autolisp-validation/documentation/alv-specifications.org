@@ -2156,6 +2156,10 @@ ALV-CMD-474 checks AutoCAD and BricsCAD DIVIDE and MEASURE under --advanced. Lis
 
 ALV-CMD-475 checks AutoCAD and BricsCAD DIVIDE and MEASURE under --advanced. Specify :marker-orientation "tangent" or "ucs" and :marker-tangents rows (curve-binding (x y) ...) for verified placement tangents in the UCS XY plane using nonzero integer vectors. An explicit No keeps the UCS orientation. ALV checks for any directed tangent differing from positive UCS X.
 
+** Check required geometry ignored by MASSPROP
+
+ALV-CMD-476 checks AutoCAD and BricsCAD MASSPROP under --advanced. List bindings required in this report in :mass-total-inputs. A completed selection containing a required :whole-meshes, :line-entities, :arc-entities, :spline-entities or :surface-entities binding is flagged. Omit geometry accounted for separately. Unknown types and conflicting solid or region evidence are inconclusive.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

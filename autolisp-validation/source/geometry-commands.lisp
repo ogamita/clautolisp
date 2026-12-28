@@ -368,6 +368,10 @@
                  (and (stringp value) (<= (length value) 128) (unsigned-decimal-value value))
                  0))))
 
+(defun mass-object-p (pick facts)
+  (or (selected-entity-p pick facts :solid-entities)
+      (selected-entity-p pick facts :region-entities)))
+
 (defun check-geometry-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :bricscad)
              (member name '("BOX" "CYLINDER" "TORUS") :test #'equal)
@@ -415,6 +419,15 @@
                  :warning))))
   (when (and (eq target :bricscad-v25) (equal name "SIMPLIFY"))
     (check-required-vertices analysis args facts issue))
+  (when (equal name "MASSPROP")
+    (dolist (pick (mesh-selection (rest args)))
+      (when (and (selected-entity-p pick facts :mass-total-inputs)
+                 (not (mass-object-p pick facts))
+                 (some (lambda (key) (selected-entity-p pick facts key))
+                       '(:whole-meshes :line-entities :arc-entities :spline-entities :surface-entities)))
+        (funcall issue "ALV-CMD-476" pick
+                 "MASSPROP ignores this required object. Select a region or 3D solid or measure it separately"
+                 :warning))))
   (when (member name '("POLYGON" "PYRAMID") :test #'equal)
     (check-polygon-radius analysis name args values facts issue))
   (cond
