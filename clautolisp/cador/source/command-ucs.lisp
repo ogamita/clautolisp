@@ -64,12 +64,26 @@
     (multiple-value-prog1 (funcall function)
       (%leave-last-point host name start))))
 
+(defun %ucs-turn (normal &optional (motion (and *command-ucs* (%frame-motion *command-ucs*))))
+  "The angle of the x axis of the UCS in the plane of NORMAL, that of the UCS or, without MOTION, of an object; 0 in the UCS of the
+world."
+  (cond ((null motion) 0.0d0)
+        ((equal (%3d normal) '(0.0d0 0.0d0 1.0d0)) (mod (plane-turn (%plane-motion motion normal)) (* 2 pi)))
+        (t (let ((way (%world->plane (%plane-axes (%vunit (%3d normal))) (second *command-ucs*))))
+             (if (< (%vlen (%xy way)) 1d-9) 0.0d0 (mod (atan (second way) (first way)) (* 2 pi)))))))
+
 (defun %entity-in-ucs (host data)
   "The groups DATA, of an entity in the coordinates of the UCS, in the world."
   (let* ((type (%data-type-string data))
          (motion (%frame-motion *command-ucs*))
          (moved (%moved-groups host data motion :polyline *command-polyline*)))
     (when (equalp type "POLYLINE") (setf *command-polyline* data))
+    ;; where the x axis of the UCS is, the other way round; AutoCAD has the place of an angle between lines in the plane
+    (when (and (search "DIMENSION" (string-upcase type)) (assoc 51 moved))
+      (setf moved (%put-group moved 51 (mod (- (%ucs-turn '(0 0 1) motion)) (* 2 pi))))
+      (when (and (not (%bricscad-p)) (equal (%dimension-class moved) "AcDb2LineAngularDimension") (%group moved 16))
+        (setf moved (%put-group moved 16 (%world->plane (%plane-axes (%vunit (%3d (%group moved 210 '(0 0 1)))))
+                                                        (%3d (%group moved 16)))))))
     (if (equalp type "POINT")
         ;; the angle of the x axis of the UCS, the other way round
         (let ((angle (- (plane-turn (%plane-motion motion '(0 0 1))))))

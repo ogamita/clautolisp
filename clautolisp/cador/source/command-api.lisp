@@ -731,7 +731,7 @@ from the end of the last line or arc, and after an arc a length goes straight on
         (count (cond ((%command-option-p (first tokens) "2p" "2point") 2)
                      ((%command-option-p (first tokens) "3p" "3point") 3))))
     (when (%command-option-p (first tokens) "t" "ttr")
-      (return-from %cmd-circle (funcall '%circle-touching host (rest tokens))))
+      (return-from %cmd-circle (funcall '%call-in-its-plane host "CIRCLE" (rest tokens) '%circle-touching)))
     (when count
       (let ((points (loop for token in (rest tokens) repeat count
                           collect (%command-token-point token))))
@@ -1266,7 +1266,12 @@ RETURN, the first is the displacement, and RETURN the last one."
 (defun %reference-angle (base tokens)
   "(values DEGREES REST) from an angle to another one: a number, or two points for the first one and
 a point for the second. NIL when the input ends before."
-  (flet ((way (from to) (let ((d (%v- to from))) (* (atan (second d) (first d)) (/ 180 pi)))))
+  (flet ((way (from to)
+           (let ((d (%v- to from)))
+             ;; the points of these commands are in the world, the angles in the UCS
+             (when (and *command-ucs* (not *command-draws*))
+               (setf d (%move-vector (funcall '%frame-inverse *command-ucs*) (%3d d))))
+             (* (atan (second d) (first d)) (/ 180 pi)))))
     (let* ((given (first tokens)) (from (%command-token-point given)) (old nil))
       (cond ((equal given "") (setf old 0.0d0))
             (from (let ((to (%command-token-point (second tokens))))

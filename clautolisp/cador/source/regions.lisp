@@ -970,7 +970,12 @@ BricsCAD writes the last edge first."
     (if (rest faces)
         (loop for face in faces
               collect (remove-if (lambda (pair) (or (equal pair '(100 . "AcDbEntity")) (eql 8 (car pair)))) (%region-data host (list face))))
-        (%region-curves data))))
+        ;; AutoCAD gives the lines the normal of the region
+        (let ((normal (rface-normal (first faces))))
+          (loop for groups in (%region-curves data)
+                collect (if (and (not (%bricscad-p)) (equal "LINE" (cdr (assoc 0 groups))) (not (%looks-up-p normal)))
+                            (%put-group groups 210 (%3d normal))
+                            groups))))))
 
 ;;; --- ActiveX ------------------------------------------------------------------------------------------------------
 

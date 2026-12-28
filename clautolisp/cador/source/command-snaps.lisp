@@ -321,7 +321,9 @@ OTHER for a crossing."
         (if (eq :circle (entity-handle-kind entity))
             (take (%entity-point-distance host entity (%xy point)) (%shape-of entity))
             (let ((piece (%nearest-piece point (%snap-pieces host entity))))
-              (when (and piece (member (entity-handle-kind entity) '(:line :arc :lwpolyline :polyline)))
+              (when (and piece (member (entity-handle-kind entity) '(:line :arc :lwpolyline :polyline))
+                         ;; nothing touches what does not lie flat
+                         (every (lambda (end) (< (abs (- (third (%3d end)) (third (%3d (first piece))))) 1d-9)) piece))
                 (destructuring-bind (a m b) (mapcar #'%xy piece)
                   (let ((way (%v- b a)))
                     (take (%distance-to-piece point piece)

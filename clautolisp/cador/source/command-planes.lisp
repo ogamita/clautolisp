@@ -122,18 +122,63 @@ of what they make when it is not NORMAL. UP: that of the UCS."
                                ((< (abs (%dot-product (%vunit given) (%vunit up))) 1d-9) (%v* -1.0d0 given))
                                ((minusp (%dot-product given up)) (%v* -1.0d0 given))))))))))
 
+(defun %plane-of-one (entity up)
+  "The normal of the plane in which PEDIT and JOIN work on ENTITY, UP being that of the UCS; for a line, that of the plane it was
+drawn in."
+  (or (%own-normal entity)
+      (if (not (eq :line (entity-handle-kind entity)))
+          up
+          (let* ((data (entity-handle-data entity)) (way (%v- (%3d (%group data 11)) (%3d (%group data 10))))
+                 (own (%3d (%group data 210 '(0 0 1)))) (lead (find-if (lambda (x) (< 1d-9 (abs x))) own)))
+            (cond ((or (null lead) (zerop (%vlen way))) up)
+                  ((and *command-ucs* (< (abs (%dot-product (%vunit way) (%vunit up))) 1d-9)) up)
+                  ((< 1d-9 (abs (%dot-product (%vunit way) (%vunit own)))) up)
+                  ;; the same plane, seen from the other side (measured in the UCS of the world)
+                  ((and (%command-bricscad-p) (null *command-ucs*) (minusp lead)) (%v* -1.0d0 own))
+                  (t own))))))
+
+(defun %plane-to-join (picked up)
+  "The normal of the plane in which JOIN works on PICKED, or NIL when there is no need for one: lines are joined in space."
+  (cond ((every (lambda (entity) (eq :line (entity-handle-kind entity))) picked) nil)
+        (*command-ucs* (%plane-of-one (first picked) up))
+        ((%looks-up-p (%plane-of-one (first picked) up)) nil)
+        (t (%report-edit-option "JOIN of objects that are not in the plane of the UCS" "a polyline takes nothing in" "they are joined")
+           (and (%command-bricscad-p) (%plane-of-one (first picked) up)))))
+
+(defun %as-boundary (curve)
+  "CURVE as a side of an area in the plan: itself, or NIL for what does not lie flat, of which BricsCAD takes the outline seen from
+above."
+  (let ((normal (%own-normal curve)) (data (entity-handle-data curve)))
+    (cond ((or (null normal) (%looks-up-p normal)) curve)
+          ((< (abs (third (%vunit normal))) 1d-9) nil)
+          (t (%report-edit-option "an area among objects that lean" "they are no sides of it" "it has the sides that are seen from above")
+             (when (and (%command-bricscad-p) (eq :lwpolyline (entity-handle-kind curve))
+                        (every (lambda (pair) (or (not (eql 42 (car pair))) (zerop (cdr pair)))) data))
+               (let ((axes (%plane-axes (%vunit normal))) (height (%num (%group data 38 0))))
+                 (make-entity-handle
+                  :id (entity-handle-id curve) :kind :lwpolyline
+                  :data (loop for (code . value) in data
+                              collect (cons code (case code
+                                                   (10 (%xy (%plane->world axes (list (first value) (second value) height))))
+                                                   (38 0.0d0)
+                                                   (210 (list 0.0d0 0.0d0 1.0d0))
+                                                   (t value)))))))))))
+
 (defun %plane-for (host name tokens)
   "(values FRAME SIDE): the frame in which the command NAME is to reckon, NIL for the world, and *SIDE-OF-THE-NEW*."
   (let* ((ucs (or *command-ucs* '((0.0d0 0.0d0 0.0d0) (1.0d0 0.0d0 0.0d0) (0.0d0 1.0d0 0.0d0)))) (up (%frame-normal ucs))
          (own (unless (and (%looks-up-p up) (plusp (third up))) ucs)))
-    (if (member name '("TRIM" "EXTEND") :test #'string=)
+    (if (member name '("TRIM" "EXTEND" "-BOUNDARY" "CIRCLE") :test #'string=)
         own
-        (let* ((corner (member name '("FILLET" "CHAMFER") :test #'string=)) (picked (%objects-picked host tokens (if corner 2 1)))
+        (let* ((corner (member name '("FILLET" "CHAMFER") :test #'string=)) (join (string= name "JOIN"))
+               (picked (%objects-picked host tokens (cond (corner 2) (join 1000) (t 1))))
                (first (first picked)) (kind (and first (entity-handle-kind first))))
           (if (or (null first) (some (lambda (entity) (not (member (entity-handle-kind entity) *kinds-laid-down*))) picked))
               nil
               (multiple-value-bind (normal side)
                     (cond (corner (if (rest picked) (%plane-of-corner first (second picked) up) (or (%own-normal first) up)))
+                          (join (%plane-to-join picked up))
+                          ((string= name "PEDIT") (%plane-of-one first up))
                           ((%own-normal first))
                           ;; OFFSET moves a line in the plane of the UCS
                           ((or (string= name "OFFSET") (not (eq :line kind))) up)
