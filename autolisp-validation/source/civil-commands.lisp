@@ -192,5 +192,15 @@
                   (format nil "Index ~D now selects ~A instead of ~A. Resolve the current region before removal"
                           index (nth offset after) intended)
                   :warning))))
+    ((equal name "CORRIDOREXTRACT")
+     (let ((linked (getf facts :dynamic-extractions :unknown)))
+       (unless (eq linked :unknown)
+         (let* ((needed (intersection (getf facts :extracted-geometry) (getf facts :refresh-required)
+                                      :test #'equal))
+                (static (set-difference needed linked :test #'equal)))
+           (when static
+             (funcall issue "ALV-CMD-315" (first args)
+                      (format nil "Extracted objects ~{~A~^, ~} lack dynamic links. Establish links or regenerate after edits" static)
+                      :warning))))))
     ;; End of Civil checks.
     ))

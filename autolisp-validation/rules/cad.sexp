@@ -11376,14 +11376,14 @@
     (:id "ALV-CMD-314-NEG" :kind :negative :status :scenario :fixture "Resolve current region identity before edit" :expect :no-finding)
     (:id "ALV-CMD-314-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-315" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-315" :revision 2 :category :cmd :volume :cad
    :title "Extracted corridor geometry assumed dynamically linked without link option"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :host-state)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Extracted corridor geometry assumed dynamically linked without link option" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: CORRIDOREXTRACT")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CORRIDOREXTRACT" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-315-POS" :kind :positive :status :scenario :fixture "Verified extraction without dynamic link and downstream relies on refreshed geometry after edit" :expect :finding)
     (:id "ALV-CMD-315-NEG" :kind :negative :status :scenario :fixture "Establish supported dynamic link or regenerate and verify" :expect :no-finding)

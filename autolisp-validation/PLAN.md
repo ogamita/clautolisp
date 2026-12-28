@@ -453,3 +453,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-312 Check predefined corridor baselines for a 3D alignment.
 - [x] ALV-CMD-313 Check normalized corridor region stations against baseline and project limits.
 - [x] ALV-CMD-314 Check stale region indices after corridor edits.
+- [x] ALV-CMD-315 Check refresh requirements for extracted corridor geometry.
