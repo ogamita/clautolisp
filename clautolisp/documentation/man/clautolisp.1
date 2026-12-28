@@ -136,6 +136,13 @@ program through files in DIR.
 .B "alfe \-\-clautolisp \-\-backend subprocess"
 passes it when a plug-in has per-action hooks, so the hooks run between
 two actions of one run, as under alfe's in-process engine.
+.TP
+.BR \-\-exit-with-parent " " \fIPID\fR
+End as soon as the parent process, PID, is gone, whatever is running, with
+status 129. For a program that launches clautolisp as an engine and may be
+killed before it can end it. PID must be the process that launches
+clautolisp: under any other parent the program ends at once. No effect on
+MS-Windows.
 .SS Debugger (aldo)
 .TP
 .BR \-\-on-error " " \fIPOLICY\fR

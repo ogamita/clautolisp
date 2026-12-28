@@ -138,7 +138,7 @@ check) without the engine or on MS-Windows (the --then drivers are sh)."
                    (alfe.protocol.file:write-atomic-file driver *detached-test-driver-lsp*)
                    (set-environment-variable "TRUSTEDPATHS" (trustedpaths-spec workdir))
                    (setf engine (uiop:launch-program
-                                 (list binary "-norc" "-q"
+                                 (hosted-engine-command binary "-norc" "-q"
                                        "-l" (namestring path)
                                        "-x" (format nil "(setq drv-trigger ~S)"
                                                     (namestring

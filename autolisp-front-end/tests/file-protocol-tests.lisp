@@ -1417,6 +1417,16 @@ or NIL. Same discovery the :subprocess backend variant uses."
     (when (and candidate (probe-file candidate))
       (return (namestring (truename candidate))))))
 
+(defun hosted-engine-command (binary &rest arguments)
+  "The command line of an engine a test hosts: BINARY with ARGUMENTS, told to
+end with this process. The clean-up forms of the tests end their engines, but
+they do not run when the test process is killed, as it is when its CI job is
+cancelled; the engine then polled for days
+(hosted-engine-orphans-after-killed-parent)."
+  (list* binary "--exit-with-parent"
+         (princ-to-string (alfe.workdir::current-pid))
+         arguments))
+
 (defun set-environment-variable (name value)
   "Set NAME to VALUE in THIS process's environment, so a process
 launched afterwards inherits it. UIOP exposes no portable setter and
@@ -1501,7 +1511,7 @@ before `make build-clautolisp-sbcl`)."
                  (set-environment-variable "TRUSTEDPATHS"
                                            (trustedpaths-spec workdir))
                  (setf engine (uiop:launch-program
-                               (list binary "-norc" "-q" "-l"
+                               (hosted-engine-command binary "-norc" "-q" "-l"
                                      (namestring path))
                                :output nil :error-output nil))
                  ;; The engine loads the bootstrap + runtime and enters
@@ -1621,7 +1631,7 @@ process's log through the shared Windows registry."
                   "CLAUTOLISP_REGISTRY_FILE"
                   (namestring (merge-pathnames "registry.sexp" workdir))))
            (setf engine (uiop:launch-program
-                         (list binary "-norc" "-q" "-l" (namestring path))
+                         (hosted-engine-command binary "-norc" "-q" "-l" (namestring path))
                          :output nil
                          :error-output (merge-pathnames "engine-stderr.txt"
                                                         workdir)))
@@ -4025,7 +4035,7 @@ idle would. The trigger is deleted once the command returned.")
                    (set-environment-variable "TRUSTEDPATHS"
                                              (trustedpaths-spec workdir))
                    (setf engine (uiop:launch-program
-                                 (list binary "-norc" "-q"
+                                 (hosted-engine-command binary "-norc" "-q"
                                        "-l" (namestring path)
                                        "-x" (format nil "(setq drv-trigger ~S)"
                                                     (namestring
@@ -4136,7 +4146,7 @@ ALFE-RESUME then goes on from that number."
                    (alfe.protocol.file:write-atomic-file driver *detached-test-driver-lsp*)
                    (set-environment-variable "TRUSTEDPATHS" (trustedpaths-spec workdir))
                    (setf engine1 (uiop:launch-program
-                                  (list binary "-norc" "-q"
+                                  (hosted-engine-command binary "-norc" "-q"
                                         "-l" (namestring path)
                                         "-x" (format nil "(setq drv-trigger ~S)"
                                                      (namestring (merge-pathnames "trigger.txt" workdir)))
@@ -4155,7 +4165,7 @@ ALFE-RESUME then goes on from that number."
                                  (alfe.protocol.file:read-file-as-string stub))))
                    ;; "Another document": only the loader, then the driver.
                    (setf engine2 (uiop:launch-program
-                                  (list binary "-norc" "-q"
+                                  (hosted-engine-command binary "-norc" "-q"
                                         "-l" (namestring stub)
                                         "-x" (format nil "(setq drv-trigger ~S)"
                                                      (namestring trigger2))

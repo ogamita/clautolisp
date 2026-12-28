@@ -1355,6 +1355,20 @@ Both axes are independent.
                             in-process engine. The files are internal;
                             clautolisp stops waiting when DIR
                             disappears.
+- ~--exit-with-parent PID~ :: End the program as soon as its parent
+                            process, PID, is gone, whatever is
+                            running: an evaluation that never returns
+                            is ended too. For a program that launches
+                            clautolisp as an engine and may be killed
+                            before it can end it. PID must be the
+                            process that launches clautolisp (in a
+                            shell script, ~$$~): under any other
+                            parent the program ends at once. The exit
+                            status is then 129; nothing is flushed
+                            and no exit handler runs. A PID that is
+                            not a positive integer is a usage error.
+                            No effect on MS-Windows, where a process
+                            cannot tell that its parent is gone.
 
 The ~command~ special form (and ~command-s~ / ~vl-cmdf~) routes its
 token sequence through the selected backend's command channel. cador

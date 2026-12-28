@@ -428,6 +428,10 @@ check-windows-runtime-dlls:  ## Test recursive Windows runtime DLL staging and m
 check-windows-make-environment:  ## Test that the Makefiles supply LOCALAPPDATA/APPDATA on a Windows shell that lacks them (ssh).
 	bash scripts/tests/test-windows-environment-mk.sh
 
+.PHONY: check-ci-sweep-orphan-engines
+check-ci-sweep-orphan-engines:  ## Test that the CI sweep ends orphaned clautolisp engines of the runner, and nothing else.
+	sh scripts/tests/test-ci-sweep-orphan-engines.sh
+
 .PHONY: check-manifest-no-credentials
 check-manifest-no-credentials:  ## Test that make-manifest.sh never records a credential embedded in the origin URL (CI token leak).
 	bash scripts/tests/test-manifest-no-credentials.sh

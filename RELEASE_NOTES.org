@@ -2029,7 +2029,11 @@ UIsolineDensity and VIsolineDensity of all surfaces can be written.
 
 *2.6.272*: *Builds with SBCL 2.6.10 on macOS arm64.* A compiler error of that SBCL release stopped the build of clautolisp and alfe.
 
-*2.6.272*: *LOFT goes smoothly through three or more sections.* LOFT makes solids and surfaces that bend through all their sections:
+*2.6.273*: *An engine that ends with its launcher.* ~clautolisp --exit-with-parent PID~ ends the program as soon as its parent process,
+PID, is gone, even while an evaluation never returns. It is for a program that launches clautolisp as an engine and may be killed
+before it can end it. No effect on MS-Windows.
+
+*2.6.274*: *LOFT goes smoothly through three or more sections.* LOFT makes solids and surfaces that bend through all their sections:
 circles, rectangles, polygons, closed splines and rounded outlines, mixed as one likes, and open lines, arcs, polylines and splines
 for a surface. The outlines need not have as many corners as each other any more: a triangle goes to a rectangle. Of 72 cases that
 AutoCAD 2022 measured, the volumes and areas of the 55 that are made here agree to 5 in 10000. LOFTNORMALS 5 is followed as each
@@ -2039,7 +2043,7 @@ STLOUT now also writes solids whose sides are ruled between open curves; it left
 LOFTNORMALS 2 and 3, and with 4 through three or more sections (AutoCAD dialects refuse these with a message); THICKEN and
 SURFOFFSET of a bent side; -FLATSHOT and SOLPROF of solids with such sides.
 
-*2.6.273*: *SOLPROF and -FLATSHOT draw solids with bent sides.* SOLPROF, and -FLATSHOT under BricsCAD V27 dialects, now draw solids
+*2.6.275*: *SOLPROF and -FLATSHOT draw solids with bent sides.* SOLPROF, and -FLATSHOT under BricsCAD V27 dialects, now draw solids
 whose sides are splines, turned splines, tapered, ruled or lofted; they left such solids out. Each stretch that is seen or hidden is
 one spline, line or arc. The outlines of a torus from a leaning view are splines too, no longer 96 short lines each. In 51 views
 that AutoCAD 2022 measured the lengths of the seen and of the hidden lines agree to 2 in 1000, but for one: a loft of rounded
