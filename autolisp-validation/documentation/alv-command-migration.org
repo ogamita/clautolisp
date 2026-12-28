@@ -489,6 +489,10 @@ ALV-CMD-070 checks BricsCAD EXTRUDE and REVOLVE under --profile portability. Sup
 
 ALV-CMD-071 checks SELECTSIMILAR under --advanced with :command-facts (:selectsimilarmode 130 :similar-match "color"). Supply an integer mask from 0 to 255. SETVAR overrides the configured mask. The property bits follow Cador command-spacing-similar.lisp. The color bit was measured using modes 130 and 131 in probes/sunset/probe-more-commands-16.lsp. Select "filtered" for independent filtering.
 
+** Check SELECTCOUNT outside an active count
+
+ALV-CMD-072 checks SELECTCOUNT under --advanced for AutoCAD 2026 with :command-facts (:count-state "inactive"). COUNTCLOSE ends a known active count. COUNT invalidates a prior inactive state. The archived AutoCAD 2022 window and console sweeps both report SELECTCOUNT absent, so the 2022 target does not claim this prompt contract.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

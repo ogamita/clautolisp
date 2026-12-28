@@ -471,6 +471,13 @@
            (funcall issue "ALV-CMD-071" (first args)
                     (format nil "SELECTSIMILARMODE ~D ignores ~A. Enable matching or filter the results"
                             (getf facts :selectsimilarmode) property) :warning))))
+      ((and (eq target :autocad-2026) (equal name "COUNTCLOSE") (null (rest args))
+            (equal "active" (getf facts :count-state)))
+       (setf (effect-state-facts state) (list :count-state "inactive")))
+      ((and (eq target :autocad-2026) (equal name "SELECTCOUNT")
+            (equal "inactive" (getf facts :count-state)))
+       (funcall issue "ALV-CMD-072" (first args)
+                "SELECTCOUNT requires an active count. Start COUNT before selecting matching objects" :warning))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))
