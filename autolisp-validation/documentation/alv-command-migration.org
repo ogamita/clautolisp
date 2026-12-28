@@ -1917,6 +1917,10 @@ ALV-CMD-427 checks AutoCAD and BricsCAD XLINE and RAY under --advanced. Set :con
 
 ALV-CMD-428 checks AutoCAD and BricsCAD PFACE under --advanced. ALV counts known vertices up to Enter, checks absolute integer references across successive faces and skips Color and Layer arguments. A second Enter ends the faces. Unknown vertices or an ambiguous prompt stop the check.
 
+** Check polyface visibility signs against vertex lookup semantics
+
+ALV-CMD-429 checks AutoCAD and BricsCAD PFACE under --advanced. Specify :polyface-indexing "signed" if the face consumer indexes the vertex table directly or "absolute" if it strips the visibility sign. Only negative references within the supplied table are diagnosed here. Out-of-range references are handled by ALV-CMD-428.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

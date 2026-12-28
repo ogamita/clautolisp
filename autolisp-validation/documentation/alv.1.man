@@ -971,6 +971,8 @@ ALV-CMD-426 checks AutoCAD and BricsCAD XLINE and RAY under --advanced. ALV comp
 ALV-CMD-427 checks AutoCAD and BricsCAD XLINE and RAY under --advanced. Set :construction-result "created" only when ENTLAST identifies the new construction entity, or "absent" otherwise. ALV follows aliases and object conversions into endpoint, end parameter and length queries. Reassignment and intervening drawing operations prevent stale ENTLAST attribution.
 .PP
 ALV-CMD-428 checks AutoCAD and BricsCAD PFACE under --advanced. ALV counts known vertices up to Enter, checks absolute integer references across successive faces and skips Color and Layer arguments. A second Enter ends the faces. Unknown vertices or an ambiguous prompt stop the check.
+.PP
+ALV-CMD-429 checks AutoCAD and BricsCAD PFACE under --advanced. Specify :polyface-indexing "signed" if the face consumer indexes the vertex table directly or "absolute" if it strips the visibility sign. Only negative references within the supplied table are diagnosed here. Out-of-range references are handled by ALV-CMD-428.
 .SH EXIT STATUS
 .TP
 .B 0

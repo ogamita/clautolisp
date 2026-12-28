@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check polyface visibility signs against vertex lookup semantics. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Validate signed polyface references against the vertex table. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Track unbounded construction entities into finite segment queries. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

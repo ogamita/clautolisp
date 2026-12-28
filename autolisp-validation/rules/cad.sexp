@@ -13456,14 +13456,14 @@
     (:id "ALV-CMD-428-NEG" :kind :negative :status :scenario :fixture "Use valid absolute indices and preserve intended visibility sign" :expect :no-finding)
     (:id "ALV-CMD-428-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-429" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-429" :revision 2 :category :cmd :volume :cad
    :title "Negative polyface vertex reference treated as negative index rather than visibility flag"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Negative polyface vertex reference treated as negative index rather than visibility flag" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: PFACE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PFACE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-429-POS" :kind :positive :status :scenario :fixture "Verified face consumer uses signed number directly as index" :expect :finding)
     (:id "ALV-CMD-429-NEG" :kind :negative :status :scenario :fixture "Use absolute index and decode edge visibility separately" :expect :no-finding)

@@ -400,6 +400,12 @@
      (map-polyface-indices
       analysis (rest args) (rest values)
       (lambda (arg index count)
+        (when (and (minusp index) (<= (abs index) count)
+                   (equal "signed" (getf facts :polyface-indexing)))
+          (funcall issue "ALV-CMD-429" arg
+                   (format nil "Reference ~D hides the following edge. Look up vertex ~D and decode visibility separately"
+                           index (abs index))
+                   :warning))
         (when (> (abs index) count)
           (funcall issue "ALV-CMD-428" arg
                    (format nil "Reference ~D exceeds the ~D supplied vertices in magnitude. Use an absolute index from 1 through ~D"

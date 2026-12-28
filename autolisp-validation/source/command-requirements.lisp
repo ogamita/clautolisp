@@ -386,6 +386,7 @@
                     :primitive-top ("face" "apex")
                     :donut-interior ("hole" "filled")
                     :construction-result ("created" "absent")
+                    :polyface-indexing ("signed" "absolute")
                     :drawing ("unnamed" "read-only" "writable")
                     :interaction ("interactive" "batch")
                     :edition ("full" "lt" "lite")
