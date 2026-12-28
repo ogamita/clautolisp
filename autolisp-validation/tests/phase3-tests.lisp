@@ -1776,4 +1776,6 @@
       (assert (not (hit source (list* :inversion-scope (list "a" "b") facts))))
       (assert (hit "(command \"_.BIMINVERTSPACES\")" (list* :inversion-mode "entire" facts)))
       (assert (not (hit "(command \"_.BIMINVERTSPACES\" a \"\")" facts)))))
+  (check-command-requirement "ALV-CMD-151" "(command \"_.BIMPARAMETRIZEDETAIL\")"
+                             '(:bim-document "project") "bricscad-v25" :advanced)
   :done)

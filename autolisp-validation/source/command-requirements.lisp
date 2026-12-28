@@ -55,6 +55,9 @@
     ("ALV-CMD-046" :advanced :native ("SOLID") :solid-strip
      ((:solid-result "3d" "planar"))
      "SOLID creates a planar filled polygon. Use a 3D solid construction for a consumer requiring 3DSOLID" :warning)
+    ("ALV-CMD-151" :advanced :bricscad-v25 ("BIMPARAMETRIZEDETAIL") :command
+     ((:bim-document "project" "detail"))
+     "BIMPARAMETRIZEDETAIL needs a detail file. Open the intended detail from DETAILSPATH before parametrizing" :warning)
     ;; End of command requirements.
     ))
 

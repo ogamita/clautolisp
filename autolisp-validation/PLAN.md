@@ -289,3 +289,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-148 Check automatic flow connections for unplanned reducers.
 - [x] ALV-CMD-149 Check noncoplanar flow segments against connector counts.
 - [x] ALV-CMD-150 Check entire drawing space inversion against approved inputs.
+- [x] ALV-CMD-151 Check BIM detail parametrization in project drawings.

@@ -856,6 +856,10 @@ ALV-CMD-149 checks BricsCAD V25 under --advanced. For automatic BIMFLOWCONNECT w
 
 ALV-CMD-150 checks BricsCAD V25 under --advanced. For BIMINVERTSPACES Entire drawing list eligible solids and closed polylines in :inversion-inputs ("a" "b") and authorized inputs in :inversion-scope ("a"). Use :inversion-mode "entire" for a verified panel choice without command-line operands. Explicit manual selections do not trigger this global check.
 
+** Check BIM detail parametrization in project drawings
+
+ALV-CMD-151 checks BIMPARAMETRIZEDETAIL for bricscad-v25 targets under --advanced with :command-facts (:bim-document "project"). BIMPARAMETRIZEDETAIL needs a detail file. Open the intended detail from DETAILSPATH before parametrizing.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
