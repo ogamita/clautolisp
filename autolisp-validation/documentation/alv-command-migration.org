@@ -673,6 +673,10 @@ ALV-CMD-116 checks LAYOUTMERGE on native hosts and -LAYOUTMERGE on BricsCAD V25 
 
 ALV-CMD-117 checks native LAYOUT New, Copy and Template requests with :layout-count 255 under --advanced. Count paper-space layouts before the operation. ALV resolves localized choices with the command dictionaries and paired BricsCAD V27 prompt data.
 
+** Check DATALINKUPDATE writeback against authorized source files
+
+ALV-CMD-118 checks native DATALINKUPDATE Write under --advanced. Map table bindings to external sources with :data-link-files (("costs" "budget.xlsx")) and enumerate authorized paths in :writable-link-files (). Omission means unknown. Paths are matched exactly, without accessing files. Rebinding a table invalidates its selection mapping.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via

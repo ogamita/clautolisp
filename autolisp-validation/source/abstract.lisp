@@ -193,6 +193,12 @@
                          do (when (member (name-of target) (getf (effect-state-facts s) :gapped-enclosure)
                                           :test #'string-equal)
                               (setf (effect-state-facts s) (list* :gapped-enclosure nil (effect-state-facts s))))
+                         do (let ((links (getf (effect-state-facts s) :data-link-files)))
+                              (when (assoc (name-of target) links :test #'string-equal)
+                                (setf (effect-state-facts s)
+                                      (list* :data-link-files
+                                             (remove (name-of target) links :key #'first :test #'string-equal)
+                                             (effect-state-facts s)))))
                          do (dolist (key *entity-binding-keys*)
                               (let ((names (getf (effect-state-facts s) key)))
                                 (when (member (name-of target) names :test #'string-equal)
