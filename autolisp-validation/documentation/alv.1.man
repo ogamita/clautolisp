@@ -809,6 +809,8 @@ ALV-CMD-345 checks AutoCAD GEOMARKLATLONG, GEOMARKME and GEOMARKPOINT under --ad
 ALV-CMD-346 checks GEOMAP activation under --advanced. Specify :map-network as "online" or "offline", :autodesk-session as "signed-in" or "signed-out" for AutoCAD and :map-api-key as "configured" or "missing" for BricsCAD. Only availability states are accepted. GEOMAPKEY setup, Off and unresolved style choices do not establish online use.
 .PP
 ALV-CMD-347 checks BricsCAD GEOMAP under --advanced. The V25 GEOMAPKEY contract documents unavailable Bing service. For other BricsCAD releases supply :bing-service "unavailable" or "available" from deployment evidence. Use :map-provider "bing", "esri" or "openstreetmap" for a verified GEOMAPKEY dialog selection. Listing a style does not establish service availability.
+.PP
+ALV-CMD-348 checks GEOMAPIMAGE under --advanced. Specify :map-view-direction as a nonzero integer vector from target toward camera in the map plane frame. Positive Z is the plan direction. Omit the fact when the frame or orientation is unknown.
 .SH EXIT STATUS
 .TP
 .B 0

@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check map capture direction against the required top view. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Check Bing map requests against BricsCAD provider availability. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Check connectivity and host-specific access for online map styles. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

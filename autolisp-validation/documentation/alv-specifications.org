@@ -1644,6 +1644,10 @@ ALV-CMD-346 checks GEOMAP activation under --advanced. Specify :map-network as "
 
 ALV-CMD-347 checks BricsCAD GEOMAP under --advanced. The V25 GEOMAPKEY contract documents unavailable Bing service. For other BricsCAD releases supply :bing-service "unavailable" or "available" from deployment evidence. Use :map-provider "bing", "esri" or "openstreetmap" for a verified GEOMAPKEY dialog selection. Listing a style does not establish service availability.
 
+** Check map capture direction against the required top view
+
+ALV-CMD-348 checks GEOMAPIMAGE under --advanced. Specify :map-view-direction as a nonzero integer vector from target toward camera in the map plane frame. Positive Z is the plan direction. Omit the fact when the frame or orientation is unknown.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
