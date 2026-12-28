@@ -400,3 +400,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-259 Check the reference frame for horizontal views.
 - [x] ALV-CMD-260 Compare inherited projected view settings with drawing requirements.
 - [x] ALV-CMD-261 Flag direct calls to the internal view label service.
+- [x] ALV-CMD-262 Check quantitative acceptance requirements for visual surface analysis.

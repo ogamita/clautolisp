@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check quantitative acceptance requirements for visual surface analysis. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Flag direct calls to the internal view label service. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Compare inherited projected view settings with drawing requirements. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

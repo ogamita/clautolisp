@@ -10037,14 +10037,14 @@
     (:id "ALV-CAD-368-NEG" :kind :negative :status :scenario :fixture "Use verified ordered thresholds or explicit inverted palette only if supported and intended" :expect :no-finding)
     (:id "ALV-CAD-368-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-262" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-262" :revision 2 :category :cmd :volume :cad
    :title "Surface analysis visualization treated as measured compliance proof"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts :def-use)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Surface analysis visualization treated as measured compliance proof" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: ANALYSISCURVATURE" "AutoLISP Spec 0.14.87 / Command Entry: ANALYSISDRAFT" "AutoLISP Spec 0.14.87 / Command Entry: ANALYSISZEBRA")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ANALYSISCURVATURE" "AutoLISP Spec 0.14.87 / Command Entry: ANALYSISDRAFT" "AutoLISP Spec 0.14.87 / Command Entry: ANALYSISZEBRA" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-262-POS" :kind :positive :status :scenario :fixture "Verified visual analysis applied but no numeric result or validated threshold check; project requires quantitative geometric acceptance" :expect :finding)
     (:id "ALV-CMD-262-NEG" :kind :negative :status :scenario :fixture "Compute or verify actual target-specific numerical criterion before declaring acceptance" :expect :no-finding)

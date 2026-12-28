@@ -410,5 +410,20 @@
      (funcall issue "ALV-CMD-261" (first args)
               "VIEWLABEL is an internal service. Use the supported view label context menu"
               :warning))
+    ((and (target-matches-p target :autocad)
+          (member name '("ANALYSISCURVATURE" "ANALYSISDRAFT" "ANALYSISZEBRA") :test #'equal))
+     (let ((criterion (cond ((equal name "ANALYSISCURVATURE") "curvature")
+                            ((equal name "ANALYSISDRAFT") "draft")
+                            (t "continuity"))))
+       (dolist (item (named-selection (rest args)))
+         (let ((row (find-if (lambda (entry) (and (string-equal (first entry) (name-of item))
+                                             (equal criterion (second entry))))
+                             (getf facts :surface-acceptance))))
+           (when (and (equal "quantitative" (third row))
+                      (equal "visual" (fourth row)))
+             (funcall issue "ALV-CMD-262" item
+                      (format nil "~A visualizes ~A. Measure it and verify the specified threshold before acceptance"
+                              name criterion)
+                      :warning))))))
     ;; End of view checks.
     ))

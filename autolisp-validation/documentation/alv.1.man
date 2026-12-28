@@ -637,6 +637,8 @@ ALV-CMD-259 checks BricsCAD V25 VIEWHORIZONTAL under --advanced. Specify :ucs-ax
 ALV-CMD-260 checks native VIEWPROJ under --advanced. Supply :parent-views (("base" 1 2 "visible")) for the selected binding, scale numerator and denominator, and display style. Set :projection-scale (1 4) and/or :projection-display "hidden" for required inherited settings. Equivalent ratios compare equal. Omit overridden requirements.
 .PP
 ALV-CMD-261 checks BricsCAD V25 VIEWLABEL under --advanced. The documented entry point is a context menu. Literal command invocations call the internal service directly. Other versions and unresolved command names remain inconclusive.
+.PP
+ALV-CMD-262 checks AutoCAD ANALYSISCURVATURE, ANALYSISDRAFT and ANALYSISZEBRA under --advanced. Specify :surface-acceptance (("part" "draft" "quantitative" "visual")) for a selected entity binding, criterion (curvature, draft or continuity), required evidence (quantitative or visual) and verified evidence used (visual or measured). Use measured for checked numeric criteria. Omit unknown rows.
 .SH EXIT STATUS
 .TP
 .B 0
