@@ -420,6 +420,12 @@
          (when open
            (funcall issue "ALV-CMD-066" open
                     "An open profile produces a surface. Use a closed profile in solid mode for a 3DSOLID" :warning))))
+      ((and (target-matches-p target :autocad) (equal name "SURFSCULPT")
+            (getf facts :gapped-enclosure)
+            (not (set-exclusive-or (mapcar #'name-of (named-selection (rest args)))
+                                   (getf facts :gapped-enclosure) :test #'string-equal)))
+       (funcall issue "ALV-CMD-067" (first args)
+                "SURFSCULPT requires a watertight volume. Close the gap between the selected surfaces" :warning))
       ((and (equal name "-LAYER") (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
             (member (string-literal (second args)) '("_F" "_FREEZE") :test #'string-equal))
        (let ((layer (string-literal (third args))) (current (getf facts :current-layer)))

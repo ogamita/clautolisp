@@ -139,6 +139,7 @@
     (:disjoint-solids ("a" "b"))
     (:loft-sections ("profile"))
     (:open-profiles ("edge"))
+    (:gapped-enclosure ("top" "side" "base"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
@@ -158,6 +159,10 @@
                                      (mapcar #'first *fact-examples*)))
       (loop for (key value) on facts by #'cddr
             unless (cond
+                     ((eq key :gapped-enclosure)
+                      (and (listp value) (rest value)
+                           (every (lambda (item) (and (stringp item) (plusp (length item)))) value)
+                           (= (length value) (length (remove-duplicates value :test #'string-equal)))))
                      ((eq key :line-segment)
                       (and (listp value) (= 5 (length value))
                            (stringp (first value)) (plusp (length (first value)))

@@ -520,6 +520,10 @@ ALV-CMD-065 checks native LOFT under --advanced. Declare individual cross-sectio
 
 ALV-CMD-066 checks SWEEP, REVOLVE and EXTRUDE on native CAD and PRESSPULL on AutoCAD under --advanced. With :command-facts (:open-profiles ("edge") :profile-result "solid"), only a profile selection triggers a warning. A sweep path or axis is a separate input. See probes/sunset/probe-solids-along-paths.lsp.
 
+** Check SURFSCULPT selections for known gaps
+
+ALV-CMD-067 checks AutoCAD SURFSCULPT under --advanced. Specify all named members of a known non-watertight enclosure with :command-facts (:gapped-enclosure ("top" "side" "base")). The selection must match the complete set. Extra surfaces may close the gap. Rebinding any member invalidates the geometric fact.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
