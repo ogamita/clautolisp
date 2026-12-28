@@ -93,6 +93,18 @@
                  (check-presspull-pick pick multiple facts issue))
                (setf inputs (rest tail) values (rest values))))))
 
+(defun check-imprint-sources (analysis inputs facts issue)
+  (loop for (source response) on inputs by #'cddr
+        while (and response (edge-input-p source))
+        do (let ((choice (reference-choice analysis "IMPRINT" response
+                                           '(("YES" "_Y" "_YES") ("NO" "_N" "_NO")))))
+             (when (and (selected-entity-p source facts :retained-entities)
+                        (or (equal choice "YES")
+                            (and (null choice) (selected-entity-p source facts :imprint-deletions))))
+               (funcall issue "ALV-CMD-458" response
+                        "IMPRINT deletes a required source. Retain the source or migrate its dependent references"
+                        :warning)))))
+
 (defun check-surface-command (analysis target name args values facts issue)
   (when (and (target-matches-p target :autocad)
              (member name '("PLANESURF" "THICKEN") :test #'equal))
@@ -155,6 +167,9 @@
     ((and (target-matches-p target :autocad) (equal name "PRESSPULL"))
      (check-presspull analysis (rest args) (rest values) facts issue))
     ((and (eq target :bricscad-v25) (equal name "IMPRINT"))
+     (when (and (edge-input-p (second args))
+                (not (eql 0 (second (mesh-row (second args) facts :planar-face-counts)))))
+       (check-imprint-sources analysis (cddr args) facts issue))
      (when (eql 0 (second (mesh-row (second args) facts :planar-face-counts)))
        (funcall issue "ALV-CMD-457" (second args)
                 "The imprint target has no planar face. Select a flat face or use a compatible projection operation"

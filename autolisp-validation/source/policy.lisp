@@ -556,6 +556,7 @@
     (:presspull-solids ("edge"))
     (:solid-face-picks ("face"))
     (:independent-solids ("face"))
+    (:imprint-deletions ("source"))
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()

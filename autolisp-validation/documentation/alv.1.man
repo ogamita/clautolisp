@@ -1029,6 +1029,8 @@ ALV-CMD-455 checks AutoCAD PRESSPULL under --advanced. Map bindings to object ID
 ALV-CMD-456 checks AutoCAD PRESSPULL under --advanced. Identify face picks on existing solids in :solid-face-picks and bindings requiring a new independent solid in :independent-solids. Both single and Multiple selections are checked for a known nonzero offset. Closed profiles are a separate creation branch.
 .PP
 ALV-CMD-457 checks BricsCAD V25 IMPRINT under --advanced. Supply :planar-face-counts rows (target-binding count) for verified solids or surfaces. A zero count on the first pick rules out a planar imprint. Positive counts do not guarantee a suitable intersection and missing counts remain unknown.
+.PP
+ALV-CMD-458 checks BricsCAD V25 IMPRINT under --advanced. List required original source bindings in :retained-entities. ALV checks each source and its delete response, excluding the target. For Enter or a dynamic response use :imprint-deletions only for verified deletions. A known target with no planar face precludes the deletion prompt.
 .SH EXIT STATUS
 .TP
 .B 0
