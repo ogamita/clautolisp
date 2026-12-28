@@ -174,3 +174,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-033 Check center mark update requirements.
 - [x] ALV-CMD-034 Check locked dimensions before disassociation.
 - [x] ALV-CMD-035 Distinguish dimension text restoration from reassociation.
+- [x] ALV-CMD-036 Check obsolete automatic regeneration toggles.

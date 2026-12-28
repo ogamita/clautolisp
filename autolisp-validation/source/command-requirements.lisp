@@ -20,6 +20,9 @@
     ("ALV-CMD-035" :advanced :bricscad-v25 ("DIMREASSOC") :selection
      ((:dimension-result "geometry-link" "original-text"))
      "DIMREASSOC restores text values. Use DIMREASSOCIATE to link dimensions to geometry" :warning)
+    ("ALV-CMD-036" :portability :autocad-2026 ("REGENAUTO") :operand
+     ((:regeneration-change "required" "optional"))
+     "REGENAUTO is obsolete on AutoCAD. Verify the supported regeneration controls" :warning)
     ;; End of command requirements.
     ))
 

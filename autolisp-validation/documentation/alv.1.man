@@ -180,6 +180,8 @@ ALV-CMD-033 checks DIMCENTER for native targets under --advanced with :command-f
 ALV-CMD-034 checks DIMDISASSOCIATE for native targets under --advanced with :command-facts (:dimension-selection "contains-locked" :disassociation "all"). Locked dimensions remain associated. Verify every selected dimension.
 .PP
 ALV-CMD-035 checks DIMREASSOC for bricscad-v25 targets under --advanced with :command-facts (:dimension-result "geometry-link"). DIMREASSOC restores text values. Use DIMREASSOCIATE to link dimensions to geometry.
+.PP
+ALV-CMD-036 checks REGENAUTO for autocad-2026 targets under portability with :command-facts (:regeneration-change "required"). REGENAUTO is obsolete on AutoCAD. Verify the supported regeneration controls.
 .SH EXIT STATUS
 .TP
 .B 0

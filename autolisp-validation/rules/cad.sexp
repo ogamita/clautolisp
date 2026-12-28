@@ -5266,14 +5266,14 @@
     (:id "ALV-CAD-227-NEG" :kind :negative :status :scenario :fixture "Contour within verified limit or limit zero disables check" :expect :no-finding)
     (:id "ALV-CAD-227-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-036" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-036" :revision 2 :category :cmd :volume :cad
    :title "REGENAUTO relied on for automatic regeneration on obsolete no-effect target"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :availability :sysvar-contracts)
-   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
    :parameters ()
    :message "REGENAUTO relied on for automatic regeneration on obsolete no-effect target" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: REGENAUTO" "AutoLISP Spec 0.14.87 / System Variable Entry: REGENMODE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: REGENAUTO" "AutoLISP Spec 0.14.87 / System Variable Entry: REGENMODE" "rules/spec-command-contracts-0.14.87.tsv")
    :tests (
     (:id "ALV-CMD-036-POS" :kind :positive :status :scenario :fixture "Verified AutoCAD target where REGENAUTO obsolete and no longer functional; code requires toggled automatic regeneration" :expect :finding)
     (:id "ALV-CMD-036-NEG" :kind :negative :status :scenario :fixture "Verified BricsCAD target supporting toggle or explicit supported regeneration strategy" :expect :no-finding)

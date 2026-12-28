@@ -640,4 +640,6 @@
                              '(:dimension-selection "contains-locked" :disassociation "all") "autocad-2022" :advanced)
   (check-command-requirement "ALV-CMD-035" "(command \"_.DIMREASSOC\" e \"\")"
                              '(:dimension-result "geometry-link") "bricscad-v25" :advanced)
+  (check-command-requirement "ALV-CMD-036" "(command \"_REGENAUTO\" \"_ON\")"
+                             '(:regeneration-change "required") "autocad-2026" :portability)
   :done)
