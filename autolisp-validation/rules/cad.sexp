@@ -806,14 +806,14 @@
     (:id "ALV-CMD-010-NEG" :kind :negative :status :scenario :fixture "stop at intended terminal state" :expect :no-finding)
     (:id "ALV-CMD-010-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-011" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-011" :revision 2 :category :cmd :volume :cad
    :title "Termination/cancel token used before required state reached"
    :class :c :scope :command-token :requires (:source-spans :ast :target :command-contracts :command-traces)
-   :applicability (:source-available :verified-target-contract) :status :candidate :implementation :none
+   :applicability (:source-available :verified-target-contract) :status :verified :implementation :available
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Termination/cancel token used before required state reached" :anchor "Offending token and related prompt state"
-   :references ("catalogue@c0be72cd:ALV-CMD-011")
+   :references ("catalogue@c0be72cd:ALV-CMD-011" "probes/error-processing/probe-error-catalogue.lsp#395" "clautolisp/cador/source/command-api.lisp")
    :tests (
     (:id "ALV-CMD-011-POS" :kind :positive :status :scenario :fixture "empty token terminates before required data under contract" :expect :finding)
     (:id "ALV-CMD-011-NEG" :kind :negative :status :scenario :fixture "complete required data then terminate" :expect :no-finding)

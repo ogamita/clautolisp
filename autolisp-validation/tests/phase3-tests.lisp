@@ -395,4 +395,19 @@
                   "(command \"_LINE\" '(0 0) '(1 1) \"\")" "(command \"_ORTHO\" mode \"\")"
                   "(command \"_CIRCLE\" '(0 0) -1 \"\")"))
     (assert (not (command-hit "ALV-CMD-010" text))))
+  (loop for dialect in '("autocad-2022" "bricscad-v26")
+        for host in '("autocad-2022-accoreconsole" "bricscad-v26-macos")
+        for outcome in '("ERROR" "VALUE NIL")
+        for source = "(command-s \"_LINE\" '(0 0) nil)"
+        do (assert (search (format nil "CASE 395 ~A => (~A" source outcome)
+                           (uiop:read-file-string
+                            (asdf:system-relative-pathname
+                             "autolisp-validation"
+                             (format nil "../probes/error-processing/results/raw/catalogue-~A.txt" host))
+                            :external-format :utf-8)))
+           (assert (command-hit "ALV-CMD-011" source dialect))
+           (assert (command-hit "ALV-CMD-011" "(command \"_LINE\" '(0 0) \"\")" dialect))
+           (dolist (text '("(command nil)" "(command \"_LINE\" \"\" '(1 1) \"\")"
+                           "(command \"_LINE\" '(0 0) '(1 1) \"\")" "(command \"_LINE\" p \"\")"))
+             (assert (not (command-hit "ALV-CMD-011" text dialect)))))
   :done)

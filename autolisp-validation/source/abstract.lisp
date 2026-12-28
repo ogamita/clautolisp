@@ -5,7 +5,7 @@
 
 (defparameter *advanced-rules*
   '("ALV-TYPE-001" "ALV-TYPE-002" "ALV-TYPE-003" "ALV-RES-001" "ALV-RES-102"
-    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-005"))
+    "ALV-CAD-001" "ALV-CAD-003" "ALV-CAD-007" "ALV-CMD-004" "ALV-CMD-006" "ALV-CMD-007" "ALV-CMD-008" "ALV-CMD-009" "ALV-CMD-010" "ALV-CMD-011" "ALV-CMD-005"))
 
 (defun string-literal (x)
   (when (typep x 'clautolisp.autolisp-reader:string-object)
@@ -146,6 +146,19 @@
                    (gap "Unmodeled effect control path"))
                   (t
                    (let* ((values (loop for a in args collect (evaluate a s))) (v (first values)))
+                     (when (and (member op '("COMMAND" "COMMAND-S") :test #'equal)
+                                (member (command-target analysis) '(:autocad-2022 :bricscad-v26))
+                                (equal "LINE" (protocol-command analysis (first args)))
+                                (protocol-point-p (second args)))
+                       (let ((end (third args)))
+                         (cond ((equal "" (string-literal end))
+                                (issue "ALV-CMD-011" end "LINE ends before its first segment" :warning))
+                               ((named-p end "NIL")
+                                (issue "ALV-CMD-011" end
+                                       (if (eq (command-target analysis) :autocad-2022)
+                                           "AutoCAD rejects nil after the LINE start point"
+                                           "BricsCAD cancels LINE before creating a segment")
+                                       :warning)))))
                      (when (and (member op '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal)
                                 (member (command-target analysis) '(:autocad-2022 :bricscad-v26 :clautolisp)))
                        (let ((extra (first (terminal-suffix analysis args))))
@@ -230,6 +243,9 @@
                                  (cond ((null tail)
                                         (issue "ALV-CMD-005" x
                                                "COMMAND-S LINE lacks terminating input" :warning))
+                                       ((and (named-p (first tail) "NIL")
+                                             (member (command-target analysis) '(:autocad-2022 :bricscad-v26))
+                                             (eq tail (cddr args))) nil)
                                        ((not (equal "" (string-literal (first tail))))
                                         (gap "Unknown LINE prompt input")))))
                               (t (gap "Unknown command prompt contract")))

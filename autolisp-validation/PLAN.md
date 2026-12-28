@@ -149,3 +149,4 @@ Review ALV-CMD-004 through ALV-CMD-538 in order. Validate each change under SBCL
 - [x] ALV-CMD-008 Reject misplaced TEXT options.
 - [x] ALV-CMD-009 Validate TEXT content type.
 - [x] ALV-CMD-010 Locate data after command completion.
+- [x] ALV-CMD-011 Check premature LINE termination.

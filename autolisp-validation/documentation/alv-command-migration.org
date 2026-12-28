@@ -245,6 +245,10 @@ ALV-CMD-009 uses :text-style-height :fixed or :variable in the advanced policy f
 
 ALV-CMD-010 reports the first surplus literal Enter, number or point after an explicit ORTHO switch, POINT, positive-radius CIRCLE or terminated LINE on AutoCAD 2022, BricsCAD V26 and clautolisp. A subsequent command name and computed data remain unclassified.
 
+** Check premature LINE termination
+
+ALV-CMD-011 reports Enter or nil immediately after the first literal LINE point in COMMAND or COMMAND-S on AutoCAD 2022 and BricsCAD V26. Enter as the first response can resume an earlier line. A standalone cancellation is allowed.
+
 * Rule and policy
 
 =ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
