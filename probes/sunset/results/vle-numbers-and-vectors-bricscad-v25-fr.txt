@@ -1,0 +1,1030 @@
+product "BricsCAD"
+(VLE-INTEGERP 5) -> T errno 0
+(VLE-INTEGERP 5.0) -> nil errno 0
+(VLE-INTEGERP "a") -> nil errno 0
+(VLE-INTEGERP NIL) -> nil errno 0
+(VLE-INTEGERP 'A) -> nil errno 0
+(VLE-INTEGERP '(1 2)) -> nil errno 0
+(VLE-INTEGERP '(1.0 2 3)) -> nil errno 0
+(VLE-INTEGERP '(1 2 3 4)) -> nil errno 0
+(VLE-INTEGERP '(1)) -> nil errno 0
+(VLE-INTEGERP '(1 "a")) -> nil errno 0
+(VLE-INTEGERP '(1 2 . 3)) -> nil errno 0
+(VLE-INTEGERP T) -> nil errno 0
+(VLE-INTEGERP RV-E) -> nil errno 0
+(VLE-INTEGERP RV-S) -> nil errno 0
+(VLE-INTEGERP RV-V) -> nil errno 0
+(VLE-INTEGERP RV-A) -> nil errno 0
+(VLE-INTEGERP RV-O) -> nil errno 0
+(VLE-INTEGERP RV-F) -> nil errno 0
+(VLE-INTEGERP) -> ERROR errno 0
+(VLE-REALP 5) -> nil errno 0
+(VLE-REALP 5.0) -> T errno 0
+(VLE-REALP "a") -> nil errno 0
+(VLE-REALP NIL) -> nil errno 0
+(VLE-REALP 'A) -> nil errno 0
+(VLE-REALP '(1 2)) -> nil errno 0
+(VLE-REALP '(1.0 2 3)) -> nil errno 0
+(VLE-REALP '(1 2 3 4)) -> nil errno 0
+(VLE-REALP '(1)) -> nil errno 0
+(VLE-REALP '(1 "a")) -> nil errno 0
+(VLE-REALP '(1 2 . 3)) -> nil errno 0
+(VLE-REALP T) -> nil errno 0
+(VLE-REALP RV-E) -> nil errno 0
+(VLE-REALP RV-S) -> nil errno 0
+(VLE-REALP RV-V) -> nil errno 0
+(VLE-REALP RV-A) -> nil errno 0
+(VLE-REALP RV-O) -> nil errno 0
+(VLE-REALP RV-F) -> nil errno 0
+(VLE-REALP) -> ERROR errno 0
+(VLE-NUMBERP 5) -> T errno 0
+(VLE-NUMBERP 5.0) -> T errno 0
+(VLE-NUMBERP "a") -> nil errno 0
+(VLE-NUMBERP NIL) -> nil errno 0
+(VLE-NUMBERP 'A) -> nil errno 0
+(VLE-NUMBERP '(1 2)) -> nil errno 0
+(VLE-NUMBERP '(1.0 2 3)) -> nil errno 0
+(VLE-NUMBERP '(1 2 3 4)) -> nil errno 0
+(VLE-NUMBERP '(1)) -> nil errno 0
+(VLE-NUMBERP '(1 "a")) -> nil errno 0
+(VLE-NUMBERP '(1 2 . 3)) -> nil errno 0
+(VLE-NUMBERP T) -> nil errno 0
+(VLE-NUMBERP RV-E) -> nil errno 0
+(VLE-NUMBERP RV-S) -> nil errno 0
+(VLE-NUMBERP RV-V) -> nil errno 0
+(VLE-NUMBERP RV-A) -> nil errno 0
+(VLE-NUMBERP RV-O) -> nil errno 0
+(VLE-NUMBERP RV-F) -> nil errno 0
+(VLE-NUMBERP) -> ERROR errno 0
+(VLE-STRINGP 5) -> nil errno 0
+(VLE-STRINGP 5.0) -> nil errno 0
+(VLE-STRINGP "a") -> T errno 0
+(VLE-STRINGP NIL) -> nil errno 0
+(VLE-STRINGP 'A) -> nil errno 0
+(VLE-STRINGP '(1 2)) -> nil errno 0
+(VLE-STRINGP '(1.0 2 3)) -> nil errno 0
+(VLE-STRINGP '(1 2 3 4)) -> nil errno 0
+(VLE-STRINGP '(1)) -> nil errno 0
+(VLE-STRINGP '(1 "a")) -> nil errno 0
+(VLE-STRINGP '(1 2 . 3)) -> nil errno 0
+(VLE-STRINGP T) -> nil errno 0
+(VLE-STRINGP RV-E) -> nil errno 0
+(VLE-STRINGP RV-S) -> nil errno 0
+(VLE-STRINGP RV-V) -> nil errno 0
+(VLE-STRINGP RV-A) -> nil errno 0
+(VLE-STRINGP RV-O) -> nil errno 0
+(VLE-STRINGP RV-F) -> nil errno 0
+(VLE-STRINGP) -> ERROR errno 0
+(VLE-POINTP 5) -> nil errno 0
+(VLE-POINTP 5.0) -> nil errno 0
+(VLE-POINTP "a") -> nil errno 0
+(VLE-POINTP NIL) -> nil errno 0
+(VLE-POINTP 'A) -> nil errno 0
+(VLE-POINTP '(1 2)) -> T errno 0
+(VLE-POINTP '(1.0 2 3)) -> T errno 0
+(VLE-POINTP '(1 2 3 4)) -> nil errno 0
+(VLE-POINTP '(1)) -> nil errno 0
+(VLE-POINTP '(1 "a")) -> nil errno 0
+(VLE-POINTP '(1 2 . 3)) -> ERROR errno 0
+(VLE-POINTP T) -> nil errno 0
+(VLE-POINTP RV-E) -> nil errno 0
+(VLE-POINTP RV-S) -> nil errno 0
+(VLE-POINTP RV-V) -> nil errno 0
+(VLE-POINTP RV-A) -> nil errno 0
+(VLE-POINTP RV-O) -> nil errno 0
+(VLE-POINTP RV-F) -> nil errno 0
+(VLE-POINTP) -> ERROR errno 0
+(VLE-ENAMEP 5) -> nil errno 0
+(VLE-ENAMEP 5.0) -> nil errno 0
+(VLE-ENAMEP "a") -> nil errno 0
+(VLE-ENAMEP NIL) -> nil errno 0
+(VLE-ENAMEP 'A) -> nil errno 0
+(VLE-ENAMEP '(1 2)) -> nil errno 0
+(VLE-ENAMEP '(1.0 2 3)) -> nil errno 0
+(VLE-ENAMEP '(1 2 3 4)) -> nil errno 0
+(VLE-ENAMEP '(1)) -> nil errno 0
+(VLE-ENAMEP '(1 "a")) -> nil errno 0
+(VLE-ENAMEP '(1 2 . 3)) -> nil errno 0
+(VLE-ENAMEP T) -> nil errno 0
+(VLE-ENAMEP RV-E) -> T errno 0
+(VLE-ENAMEP RV-S) -> nil errno 0
+(VLE-ENAMEP RV-V) -> nil errno 0
+(VLE-ENAMEP RV-A) -> nil errno 0
+(VLE-ENAMEP RV-O) -> nil errno 0
+(VLE-ENAMEP RV-F) -> nil errno 0
+(VLE-ENAMEP) -> ERROR errno 0
+(VLE-PICKSETP 5) -> nil errno 0
+(VLE-PICKSETP 5.0) -> nil errno 0
+(VLE-PICKSETP "a") -> nil errno 0
+(VLE-PICKSETP NIL) -> nil errno 0
+(VLE-PICKSETP 'A) -> nil errno 0
+(VLE-PICKSETP '(1 2)) -> nil errno 0
+(VLE-PICKSETP '(1.0 2 3)) -> nil errno 0
+(VLE-PICKSETP '(1 2 3 4)) -> nil errno 0
+(VLE-PICKSETP '(1)) -> nil errno 0
+(VLE-PICKSETP '(1 "a")) -> nil errno 0
+(VLE-PICKSETP '(1 2 . 3)) -> nil errno 0
+(VLE-PICKSETP T) -> nil errno 0
+(VLE-PICKSETP RV-E) -> nil errno 0
+(VLE-PICKSETP RV-S) -> T errno 0
+(VLE-PICKSETP RV-V) -> nil errno 0
+(VLE-PICKSETP RV-A) -> nil errno 0
+(VLE-PICKSETP RV-O) -> nil errno 0
+(VLE-PICKSETP RV-F) -> nil errno 0
+(VLE-PICKSETP) -> ERROR errno 0
+(VLE-VARIANTP 5) -> nil errno 0
+(VLE-VARIANTP 5.0) -> nil errno 0
+(VLE-VARIANTP "a") -> nil errno 0
+(VLE-VARIANTP NIL) -> nil errno 0
+(VLE-VARIANTP 'A) -> nil errno 0
+(VLE-VARIANTP '(1 2)) -> nil errno 0
+(VLE-VARIANTP '(1.0 2 3)) -> nil errno 0
+(VLE-VARIANTP '(1 2 3 4)) -> nil errno 0
+(VLE-VARIANTP '(1)) -> nil errno 0
+(VLE-VARIANTP '(1 "a")) -> nil errno 0
+(VLE-VARIANTP '(1 2 . 3)) -> nil errno 0
+(VLE-VARIANTP T) -> nil errno 0
+(VLE-VARIANTP RV-E) -> nil errno 0
+(VLE-VARIANTP RV-S) -> nil errno 0
+(VLE-VARIANTP RV-V) -> T errno 0
+(VLE-VARIANTP RV-A) -> nil errno 0
+(VLE-VARIANTP RV-O) -> nil errno 0
+(VLE-VARIANTP RV-F) -> nil errno 0
+(VLE-VARIANTP) -> ERROR errno 0
+(VLE-SAFEARRAYP 5) -> nil errno 0
+(VLE-SAFEARRAYP 5.0) -> nil errno 0
+(VLE-SAFEARRAYP "a") -> nil errno 0
+(VLE-SAFEARRAYP NIL) -> nil errno 0
+(VLE-SAFEARRAYP 'A) -> nil errno 0
+(VLE-SAFEARRAYP '(1 2)) -> nil errno 0
+(VLE-SAFEARRAYP '(1.0 2 3)) -> nil errno 0
+(VLE-SAFEARRAYP '(1 2 3 4)) -> nil errno 0
+(VLE-SAFEARRAYP '(1)) -> nil errno 0
+(VLE-SAFEARRAYP '(1 "a")) -> nil errno 0
+(VLE-SAFEARRAYP '(1 2 . 3)) -> nil errno 0
+(VLE-SAFEARRAYP T) -> nil errno 0
+(VLE-SAFEARRAYP RV-E) -> nil errno 0
+(VLE-SAFEARRAYP RV-S) -> nil errno 0
+(VLE-SAFEARRAYP RV-V) -> nil errno 0
+(VLE-SAFEARRAYP RV-A) -> T errno 0
+(VLE-SAFEARRAYP RV-O) -> nil errno 0
+(VLE-SAFEARRAYP RV-F) -> nil errno 0
+(VLE-SAFEARRAYP) -> ERROR errno 0
+(VLE-VLAOBJECTP 5) -> nil errno 0
+(VLE-VLAOBJECTP 5.0) -> nil errno 0
+(VLE-VLAOBJECTP "a") -> nil errno 0
+(VLE-VLAOBJECTP NIL) -> nil errno 0
+(VLE-VLAOBJECTP 'A) -> nil errno 0
+(VLE-VLAOBJECTP '(1 2)) -> nil errno 0
+(VLE-VLAOBJECTP '(1.0 2 3)) -> nil errno 0
+(VLE-VLAOBJECTP '(1 2 3 4)) -> nil errno 0
+(VLE-VLAOBJECTP '(1)) -> nil errno 0
+(VLE-VLAOBJECTP '(1 "a")) -> nil errno 0
+(VLE-VLAOBJECTP '(1 2 . 3)) -> nil errno 0
+(VLE-VLAOBJECTP T) -> nil errno 0
+(VLE-VLAOBJECTP RV-E) -> nil errno 0
+(VLE-VLAOBJECTP RV-S) -> nil errno 0
+(VLE-VLAOBJECTP RV-V) -> nil errno 0
+(VLE-VLAOBJECTP RV-A) -> nil errno 0
+(VLE-VLAOBJECTP RV-O) -> T errno 0
+(VLE-VLAOBJECTP RV-F) -> nil errno 0
+(VLE-VLAOBJECTP) -> ERROR errno 0
+(VLE-FILEP 5) -> nil errno 0
+(VLE-FILEP 5.0) -> nil errno 0
+(VLE-FILEP "a") -> nil errno 0
+(VLE-FILEP NIL) -> nil errno 0
+(VLE-FILEP 'A) -> nil errno 0
+(VLE-FILEP '(1 2)) -> nil errno 0
+(VLE-FILEP '(1.0 2 3)) -> nil errno 0
+(VLE-FILEP '(1 2 3 4)) -> nil errno 0
+(VLE-FILEP '(1)) -> nil errno 0
+(VLE-FILEP '(1 "a")) -> nil errno 0
+(VLE-FILEP '(1 2 . 3)) -> nil errno 0
+(VLE-FILEP T) -> nil errno 0
+(VLE-FILEP RV-E) -> nil errno 0
+(VLE-FILEP RV-S) -> nil errno 0
+(VLE-FILEP RV-V) -> nil errno 0
+(VLE-FILEP RV-A) -> nil errno 0
+(VLE-FILEP RV-O) -> nil errno 0
+(VLE-FILEP RV-F) -> T errno 0
+(VLE-FILEP) -> ERROR errno 0
+(VLE-CEILING 2.5) -> 3 errno 0
+(VLE-CEILING 3.5) -> 4 errno 0
+(VLE-CEILING -2.5) -> -2 errno 0
+(VLE-CEILING 2.4) -> 3 errno 0
+(VLE-CEILING -2.4) -> -2 errno 0
+(VLE-CEILING 0) -> 0 errno 0
+(VLE-CEILING 7) -> 7 errno 0
+(VLE-CEILING -0.2) -> 0 errno 0
+(VLE-CEILING 0.5) -> 1 errno 0
+(VLE-CEILING -0.5) -> 0 errno 0
+(VLE-CEILING 10000000000.0) -> 10000000000 errno 0
+(VLE-CEILING 3000000000.5) -> 3000000001 errno 0
+(VLE-CEILING 1e+20) -> #<<stream> 5 \"NIL\" -1 @10006dfe26> errno 0
+(VLE-CEILING NIL) -> ERROR errno 0
+(VLE-CEILING "2") -> ERROR errno 0
+(VLE-FLOOR 2.5) -> 2 errno 0
+(VLE-FLOOR 3.5) -> 3 errno 0
+(VLE-FLOOR -2.5) -> -3 errno 0
+(VLE-FLOOR 2.4) -> 2 errno 0
+(VLE-FLOOR -2.4) -> -3 errno 0
+(VLE-FLOOR 0) -> 0 errno 0
+(VLE-FLOOR 7) -> 7 errno 0
+(VLE-FLOOR -0.2) -> -1 errno 0
+(VLE-FLOOR 0.5) -> 0 errno 0
+(VLE-FLOOR -0.5) -> -1 errno 0
+(VLE-FLOOR 10000000000.0) -> 10000000000 errno 0
+(VLE-FLOOR 3000000000.5) -> 3000000000 errno 0
+(VLE-FLOOR 1e+20) -> -9223372036854775808 errno 0
+(VLE-FLOOR NIL) -> ERROR errno 0
+(VLE-FLOOR "2") -> ERROR errno 0
+(VLE-ROUND 2.5) -> 3 errno 0
+(VLE-ROUND 3.5) -> 4 errno 0
+(VLE-ROUND -2.5) -> -3 errno 0
+(VLE-ROUND 2.4) -> 2 errno 0
+(VLE-ROUND -2.4) -> -2 errno 0
+(VLE-ROUND 0) -> 0 errno 0
+(VLE-ROUND 7) -> 7 errno 0
+(VLE-ROUND -0.2) -> 0 errno 0
+(VLE-ROUND 0.5) -> 1 errno 0
+(VLE-ROUND -0.5) -> -1 errno 0
+(VLE-ROUND 10000000000.0) -> 10000000000 errno 0
+(VLE-ROUND 3000000000.5) -> 3000000001 errno 0
+(VLE-ROUND 1e+20) -> -9223372036854775808 errno 0
+(VLE-ROUND NIL) -> ERROR errno 0
+(VLE-ROUND "2") -> ERROR errno 0
+(VLE-ROUNDTO 2.345 2) -> 2.35000000 errno 0
+(VLE-ROUNDTO 2.355 2) -> 2.36000000 errno 0
+(VLE-ROUNDTO -2.345 2) -> -2.35000000 errno 0
+(VLE-ROUNDTO 1234.5 -2) -> 1235.00000000 errno 0
+(VLE-ROUNDTO 1250 -2) -> 1250.00000000 errno 0
+(VLE-ROUNDTO 2.5 0) -> 3.00000000 errno 0
+(VLE-ROUNDTO 3.5 0) -> 4.00000000 errno 0
+(VLE-ROUNDTO 7 2) -> 7.00000000 errno 0
+(VLE-ROUNDTO 2.345 1.5) -> 2.30000000 errno 0
+(VLE-ROUNDTO 2.345 NIL) -> ERROR errno 0
+(VLE-ROUNDTO NIL 2) -> ERROR errno 0
+(VLE-ROUNDTO 2.345 0.01) -> 2.00000000 errno 0
+(VLE-ROUNDTO 17 5) -> 17.00000000 errno 0
+(VLE-ROUNDTO 2.345) -> ERROR errno 0
+(VLE-ATOI32 "12") -> 12 errno 0
+(VLE-ATOI32 "-12") -> -12 errno 0
+(VLE-ATOI32 "2147483647") -> 2147483647 errno 0
+(VLE-ATOI32 "2147483648") -> 2147483647 errno 0
+(VLE-ATOI32 "4294967295") -> 2147483647 errno 0
+(VLE-ATOI32 "-2147483649") -> -2147483648 errno 0
+(VLE-ATOI32 "9999999999") -> 2147483647 errno 0
+(VLE-ATOI32 "abc") -> 0 errno 0
+(VLE-ATOI32 "12abc") -> 12 errno 0
+(VLE-ATOI32 " 12") -> 12 errno 0
+(VLE-ATOI32 "") -> 0 errno 0
+(VLE-ATOI32 "1.9") -> 1 errno 0
+(VLE-ATOI32 5) -> ERROR errno 0
+(VLE-ATOI32 NIL) -> ERROR errno 0
+(VLE-ITOA32 12) -> "12" errno 0
+(VLE-INT64TO32 12) -> 12 errno 0
+(VLE-ITOA32 -12) -> "-12" errno 0
+(VLE-INT64TO32 -12) -> -12 errno 0
+(VLE-ITOA32 2147483647) -> "2147483647" errno 0
+(VLE-INT64TO32 2147483647) -> 2147483647 errno 0
+(VLE-ITOA32 -2147483648) -> "-2147483648" errno 0
+(VLE-INT64TO32 -2147483648) -> -2147483648 errno 0
+(VLE-ITOA32 5.0) -> "5" errno 0
+(VLE-INT64TO32 5.0) -> 5 errno 0
+(VLE-ITOA32 5.7) -> "5" errno 0
+(VLE-INT64TO32 5.7) -> 5 errno 0
+(VLE-ITOA32 NIL) -> ERROR errno 0
+(VLE-INT64TO32 NIL) -> ERROR errno 0
+(VLE-ITOA32 "5") -> ERROR errno 0
+(VLE-INT64TO32 "5") -> ERROR errno 0
+(VLE-ITOA32 3000000000.0) -> "-1294967296" errno 0
+(VLE-INT64TO32 3000000000.0) -> -1294967296 errno 0
+(VLE-TAN 0) -> 0.00000000 errno 0
+(VLE-TAN 1.0) -> 1.55740772 errno 0
+(VLE-TAN (/ PI 4)) -> 1.00000000 errno 0
+(VLE-TAN (/ PI 2)) -> 1.63312394E+16 errno 0
+(VLE-TAN PI) -> 0.00000000 errno 0
+(VLE-TAN NIL) -> ERROR errno 0
+(VLE-TAN "a") -> ERROR errno 0
+(VLE-TAN -1.0) -> -1.55740772 errno 0
+(VLE-ACI2RGB NIL) -> ERROR errno 0
+(VLE-RGB2ACI NIL) -> ERROR errno 0
+(VLE-ACI2RGB 0) -> ERROR errno 0
+(VLE-RGB2ACI 0) -> 18 errno 0
+(VLE-ACI2RGB 1) -> (255 0 0 ) errno 0
+(VLE-RGB2ACI 1) -> 18 errno 0
+(VLE-ACI2RGB 7) -> (255 255 255 ) errno 0
+(VLE-RGB2ACI 7) -> 18 errno 0
+(VLE-ACI2RGB 8) -> (128 128 128 ) errno 0
+(VLE-RGB2ACI 8) -> 18 errno 0
+(VLE-ACI2RGB 10) -> (255 0 0 ) errno 0
+(VLE-RGB2ACI 10) -> 18 errno 0
+(VLE-ACI2RGB 55) -> (153 153 76 ) errno 0
+(VLE-RGB2ACI 55) -> 18 errno 0
+(VLE-ACI2RGB 255) -> (255 255 255 ) errno 0
+(VLE-RGB2ACI 255) -> 1 errno 0
+(VLE-ACI2RGB 256) -> (24 25 28 ) errno 0
+(VLE-RGB2ACI 256) -> 98 errno 0
+(VLE-ACI2RGB 257) -> ERROR errno 0
+(VLE-RGB2ACI 257) -> 18 errno 0
+(VLE-ACI2RGB -1) -> ERROR errno 0
+(VLE-RGB2ACI -1) -> 7 errno 0
+(VLE-ACI2RGB 300) -> ERROR errno 0
+(VLE-RGB2ACI 300) -> 18 errno 0
+(VLE-ACI2RGB 1.0) -> (255 0 0 ) errno 0
+(VLE-RGB2ACI 1.0) -> 18 errno 0
+(VLE-ACI2RGB "1") -> ERROR errno 0
+(VLE-RGB2ACI "1") -> ERROR errno 0
+(VLE-RGB2ACI 255 0 0) -> 1 errno 0
+(VLE-RGB2ACI 0 0 0) -> 18 errno 0
+(VLE-RGB2ACI 255 255 255) -> 7 errno 0
+(VLE-RGB2ACI 10 20 30) -> 168 errno 0
+(VLE-RGB2ACI 256 0 0) -> ERROR errno 0
+(VLE-RGB2ACI -1 0 0) -> ERROR errno 0
+(VLE-RGB2ACI 255 0) -> ERROR errno 0
+(VLE-RGB2ACI '(255 0 0)) -> ERROR errno 0
+(VLE-RGB2ACI 16711680) -> 5 errno 0
+(VLE-RGB2ACI 16777215) -> 7 errno 0
+(VLE-RGB2ACI 65280) -> 3 errno 0
+(VLE-RGB2ACI 1.0 2.0 3.0) -> 178 errno 0
+(VLE-VECTOR-GET '(1.0 2.0 3.0) '(4.0 6.0 3.0)) -> (3.00000000 4.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GET '(4.0 6.0 3.0) '(1.0 2.0 3.0)) -> (-3.00000000 -4.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GET '(1.0 2.0 3.0) '(1 2)) -> (0.00000000 0.00000000 -3.00000000 ) errno 0
+(VLE-VECTOR-GET '(1 2) '(1.0 2.0 3.0)) -> (0.00000000 0.00000000 3.00000000 ) errno 0
+(VLE-VECTOR-GET '(1.0 2.0 3.0) '(2.0 4.0 6.0)) -> (1.00000000 2.00000000 3.00000000 ) errno 0
+(VLE-VECTOR-GET '(1.0 2.0 3.0) '(0.0 0.0 0.0)) -> (-1.00000000 -2.00000000 -3.00000000 ) errno 0
+(VLE-VECTOR-GET '(0.0 0.0 0.0) '(0.0 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GET '(0.0 0.0 1.0) '(-1.0 0.0 0.0)) -> (-1.00000000 0.00000000 -1.00000000 ) errno 0
+(VLE-VECTOR-GET '(-1.0 0.0 0.0) '(0.0 0.0 1.0)) -> (1.00000000 0.00000000 1.00000000 ) errno 0
+(VLE-VECTOR-GET NIL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-GET '(1.0 2.0 3.0) NIL) -> ERROR errno 0
+(VLE-VECTOR-GET 5 '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-GET '(1.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-GET '(1.0 2.0 3.0 4.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-GET '(1.0 "a" 2.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-GET '(0.0 0.0 1.0) '(1e-09 0.0 0.0)) -> (0.00000000 0.00000000 -1.00000000 ) errno 0
+(VLE-VECTOR-GET '(0.0 0.0 1.0) '(0.0 0.0 1.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GET '(-1.0 0.0 0.0) '(1e-09 0.0 0.0)) -> (1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GET '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ADD '(1.0 2.0 3.0) '(4.0 6.0 3.0)) -> (5.00000000 8.00000000 6.00000000 ) errno 0
+(VLE-VECTOR-ADD '(4.0 6.0 3.0) '(1.0 2.0 3.0)) -> (5.00000000 8.00000000 6.00000000 ) errno 0
+(VLE-VECTOR-ADD '(1.0 2.0 3.0) '(1 2)) -> (2.00000000 4.00000000 3.00000000 ) errno 0
+(VLE-VECTOR-ADD '(1 2) '(1.0 2.0 3.0)) -> (2.00000000 4.00000000 3.00000000 ) errno 0
+(VLE-VECTOR-ADD '(1.0 2.0 3.0) '(2.0 4.0 6.0)) -> (3.00000000 6.00000000 9.00000000 ) errno 0
+(VLE-VECTOR-ADD '(1.0 2.0 3.0) '(0.0 0.0 0.0)) -> (1.00000000 2.00000000 3.00000000 ) errno 0
+(VLE-VECTOR-ADD '(0.0 0.0 0.0) '(0.0 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-ADD '(0.0 0.0 1.0) '(-1.0 0.0 0.0)) -> (-1.00000000 0.00000000 1.00000000 ) errno 0
+(VLE-VECTOR-ADD '(-1.0 0.0 0.0) '(0.0 0.0 1.0)) -> (-1.00000000 0.00000000 1.00000000 ) errno 0
+(VLE-VECTOR-ADD NIL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ADD '(1.0 2.0 3.0) NIL) -> ERROR errno 0
+(VLE-VECTOR-ADD 5 '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ADD '(1.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ADD '(1.0 2.0 3.0 4.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ADD '(1.0 "a" 2.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ADD '(0.0 0.0 1.0) '(1e-09 0.0 0.0)) -> (0.00000000 0.00000000 1.00000000 ) errno 0
+(VLE-VECTOR-ADD '(0.0 0.0 1.0) '(0.0 0.0 1.0)) -> (0.00000000 0.00000000 2.00000000 ) errno 0
+(VLE-VECTOR-ADD '(-1.0 0.0 0.0) '(1e-09 0.0 0.0)) -> (-1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-ADD '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-SUB '(1.0 2.0 3.0) '(4.0 6.0 3.0)) -> (-3.00000000 -4.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-SUB '(4.0 6.0 3.0) '(1.0 2.0 3.0)) -> (3.00000000 4.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-SUB '(1.0 2.0 3.0) '(1 2)) -> (0.00000000 0.00000000 3.00000000 ) errno 0
+(VLE-VECTOR-SUB '(1 2) '(1.0 2.0 3.0)) -> (0.00000000 0.00000000 -3.00000000 ) errno 0
+(VLE-VECTOR-SUB '(1.0 2.0 3.0) '(2.0 4.0 6.0)) -> (-1.00000000 -2.00000000 -3.00000000 ) errno 0
+(VLE-VECTOR-SUB '(1.0 2.0 3.0) '(0.0 0.0 0.0)) -> (1.00000000 2.00000000 3.00000000 ) errno 0
+(VLE-VECTOR-SUB '(0.0 0.0 0.0) '(0.0 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-SUB '(0.0 0.0 1.0) '(-1.0 0.0 0.0)) -> (1.00000000 0.00000000 1.00000000 ) errno 0
+(VLE-VECTOR-SUB '(-1.0 0.0 0.0) '(0.0 0.0 1.0)) -> (-1.00000000 0.00000000 -1.00000000 ) errno 0
+(VLE-VECTOR-SUB NIL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-SUB '(1.0 2.0 3.0) NIL) -> ERROR errno 0
+(VLE-VECTOR-SUB 5 '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-SUB '(1.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-SUB '(1.0 2.0 3.0 4.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-SUB '(1.0 "a" 2.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-SUB '(0.0 0.0 1.0) '(1e-09 0.0 0.0)) -> (0.00000000 0.00000000 1.00000000 ) errno 0
+(VLE-VECTOR-SUB '(0.0 0.0 1.0) '(0.0 0.0 1.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-SUB '(-1.0 0.0 0.0) '(1e-09 0.0 0.0)) -> (-1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-SUB '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-MIDPOINT '(1.0 2.0 3.0) '(4.0 6.0 3.0)) -> (2.50000000 4.00000000 3.00000000 ) errno 0
+(VLE-VECTOR-MIDPOINT '(4.0 6.0 3.0) '(1.0 2.0 3.0)) -> (2.50000000 4.00000000 3.00000000 ) errno 0
+(VLE-VECTOR-MIDPOINT '(1.0 2.0 3.0) '(1 2)) -> (1.00000000 2.00000000 1.50000000 ) errno 0
+(VLE-VECTOR-MIDPOINT '(1 2) '(1.0 2.0 3.0)) -> (1.00000000 2.00000000 1.50000000 ) errno 0
+(VLE-VECTOR-MIDPOINT '(1.0 2.0 3.0) '(2.0 4.0 6.0)) -> (1.50000000 3.00000000 4.50000000 ) errno 0
+(VLE-VECTOR-MIDPOINT '(1.0 2.0 3.0) '(0.0 0.0 0.0)) -> (0.50000000 1.00000000 1.50000000 ) errno 0
+(VLE-VECTOR-MIDPOINT '(0.0 0.0 0.0) '(0.0 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-MIDPOINT '(0.0 0.0 1.0) '(-1.0 0.0 0.0)) -> (-0.50000000 0.00000000 0.50000000 ) errno 0
+(VLE-VECTOR-MIDPOINT '(-1.0 0.0 0.0) '(0.0 0.0 1.0)) -> (-0.50000000 0.00000000 0.50000000 ) errno 0
+(VLE-VECTOR-MIDPOINT NIL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-MIDPOINT '(1.0 2.0 3.0) NIL) -> ERROR errno 0
+(VLE-VECTOR-MIDPOINT 5 '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-MIDPOINT '(1.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-MIDPOINT '(1.0 2.0 3.0 4.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-MIDPOINT '(1.0 "a" 2.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-MIDPOINT '(0.0 0.0 1.0) '(1e-09 0.0 0.0)) -> (0.00000000 0.00000000 0.50000000 ) errno 0
+(VLE-VECTOR-MIDPOINT '(0.0 0.0 1.0) '(0.0 0.0 1.0)) -> (0.00000000 0.00000000 1.00000000 ) errno 0
+(VLE-VECTOR-MIDPOINT '(-1.0 0.0 0.0) '(1e-09 0.0 0.0)) -> (-0.50000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-MIDPOINT '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-DOTPRODUCT '(1.0 2.0 3.0) '(4.0 6.0 3.0)) -> 25.00000000 errno 0
+(VLE-VECTOR-DOTPRODUCT '(4.0 6.0 3.0) '(1.0 2.0 3.0)) -> 25.00000000 errno 0
+(VLE-VECTOR-DOTPRODUCT '(1.0 2.0 3.0) '(1 2)) -> 5.00000000 errno 0
+(VLE-VECTOR-DOTPRODUCT '(1 2) '(1.0 2.0 3.0)) -> 5.00000000 errno 0
+(VLE-VECTOR-DOTPRODUCT '(1.0 2.0 3.0) '(2.0 4.0 6.0)) -> 28.00000000 errno 0
+(VLE-VECTOR-DOTPRODUCT '(1.0 2.0 3.0) '(0.0 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-DOTPRODUCT '(0.0 0.0 0.0) '(0.0 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-DOTPRODUCT '(0.0 0.0 1.0) '(-1.0 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-DOTPRODUCT '(-1.0 0.0 0.0) '(0.0 0.0 1.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-DOTPRODUCT NIL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-DOTPRODUCT '(1.0 2.0 3.0) NIL) -> ERROR errno 0
+(VLE-VECTOR-DOTPRODUCT 5 '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-DOTPRODUCT '(1.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-DOTPRODUCT '(1.0 2.0 3.0 4.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-DOTPRODUCT '(1.0 "a" 2.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-DOTPRODUCT '(0.0 0.0 1.0) '(1e-09 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-DOTPRODUCT '(0.0 0.0 1.0) '(0.0 0.0 1.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-DOTPRODUCT '(-1.0 0.0 0.0) '(1e-09 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-DOTPRODUCT '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-CROSSPRODUCT '(1.0 2.0 3.0) '(4.0 6.0 3.0)) -> (-12.00000000 9.00000000 -2.00000000 ) errno 0
+(VLE-VECTOR-CROSSPRODUCT '(4.0 6.0 3.0) '(1.0 2.0 3.0)) -> (12.00000000 -9.00000000 2.00000000 ) errno 0
+(VLE-VECTOR-CROSSPRODUCT '(1.0 2.0 3.0) '(1 2)) -> (-6.00000000 3.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-CROSSPRODUCT '(1 2) '(1.0 2.0 3.0)) -> (6.00000000 -3.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-CROSSPRODUCT '(1.0 2.0 3.0) '(2.0 4.0 6.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-CROSSPRODUCT '(1.0 2.0 3.0) '(0.0 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-CROSSPRODUCT '(0.0 0.0 0.0) '(0.0 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-CROSSPRODUCT '(0.0 0.0 1.0) '(-1.0 0.0 0.0)) -> (0.00000000 -1.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-CROSSPRODUCT '(-1.0 0.0 0.0) '(0.0 0.0 1.0)) -> (0.00000000 1.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-CROSSPRODUCT NIL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-CROSSPRODUCT '(1.0 2.0 3.0) NIL) -> ERROR errno 0
+(VLE-VECTOR-CROSSPRODUCT 5 '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-CROSSPRODUCT '(1.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-CROSSPRODUCT '(1.0 2.0 3.0 4.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-CROSSPRODUCT '(1.0 "a" 2.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-CROSSPRODUCT '(0.0 0.0 1.0) '(1e-09 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-CROSSPRODUCT '(0.0 0.0 1.0) '(0.0 0.0 1.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-CROSSPRODUCT '(-1.0 0.0 0.0) '(1e-09 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-CROSSPRODUCT '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ANGLETO '(1.0 2.0 3.0) '(4.0 6.0 3.0)) -> 0.54431465 errno 0
+(VLE-VECTOR-ANGLETO '(4.0 6.0 3.0) '(1.0 2.0 3.0)) -> 0.54431465 errno 0
+(VLE-VECTOR-ANGLETO '(1.0 2.0 3.0) '(1 2)) -> 0.93027401 errno 0
+(VLE-VECTOR-ANGLETO '(1 2) '(1.0 2.0 3.0)) -> 0.93027401 errno 0
+(VLE-VECTOR-ANGLETO '(1.0 2.0 3.0) '(2.0 4.0 6.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-ANGLETO '(1.0 2.0 3.0) '(0.0 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-ANGLETO '(0.0 0.0 0.0) '(0.0 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-ANGLETO '(0.0 0.0 1.0) '(-1.0 0.0 0.0)) -> 1.57079633 errno 0
+(VLE-VECTOR-ANGLETO '(-1.0 0.0 0.0) '(0.0 0.0 1.0)) -> 1.57079633 errno 0
+(VLE-VECTOR-ANGLETO NIL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ANGLETO '(1.0 2.0 3.0) NIL) -> ERROR errno 0
+(VLE-VECTOR-ANGLETO 5 '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ANGLETO '(1.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ANGLETO '(1.0 2.0 3.0 4.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ANGLETO '(1.0 "a" 2.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ANGLETO '(0.0 0.0 1.0) '(1e-09 0.0 0.0)) -> 1.57079633 errno 0
+(VLE-VECTOR-ANGLETO '(0.0 0.0 1.0) '(0.0 0.0 1.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-ANGLETO '(-1.0 0.0 0.0) '(1e-09 0.0 0.0)) -> 3.14159265 errno 0
+(VLE-VECTOR-ANGLETO '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISEQUAL '(1.0 2.0 3.0) '(4.0 6.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISEQUAL '(4.0 6.0 3.0) '(1.0 2.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISEQUAL '(1.0 2.0 3.0) '(1 2)) -> nil errno 0
+(VLE-VECTOR-ISEQUAL '(1 2) '(1.0 2.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISEQUAL '(1.0 2.0 3.0) '(2.0 4.0 6.0)) -> nil errno 0
+(VLE-VECTOR-ISEQUAL '(1.0 2.0 3.0) '(0.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISEQUAL '(0.0 0.0 0.0) '(0.0 0.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISEQUAL '(0.0 0.0 1.0) '(-1.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISEQUAL '(-1.0 0.0 0.0) '(0.0 0.0 1.0)) -> nil errno 0
+(VLE-VECTOR-ISEQUAL NIL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISEQUAL '(1.0 2.0 3.0) NIL) -> ERROR errno 0
+(VLE-VECTOR-ISEQUAL 5 '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISEQUAL '(1.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISEQUAL '(1.0 2.0 3.0 4.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISEQUAL '(1.0 "a" 2.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISEQUAL '(0.0 0.0 1.0) '(1e-09 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISEQUAL '(0.0 0.0 1.0) '(0.0 0.0 1.0)) -> T errno 0
+(VLE-VECTOR-ISEQUAL '(-1.0 0.0 0.0) '(1e-09 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISEQUAL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISPARALLEL '(1.0 2.0 3.0) '(4.0 6.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISPARALLEL '(4.0 6.0 3.0) '(1.0 2.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISPARALLEL '(1.0 2.0 3.0) '(1 2)) -> nil errno 0
+(VLE-VECTOR-ISPARALLEL '(1 2) '(1.0 2.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISPARALLEL '(1.0 2.0 3.0) '(2.0 4.0 6.0)) -> T errno 0
+(VLE-VECTOR-ISPARALLEL '(1.0 2.0 3.0) '(0.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISPARALLEL '(0.0 0.0 0.0) '(0.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISPARALLEL '(0.0 0.0 1.0) '(-1.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISPARALLEL '(-1.0 0.0 0.0) '(0.0 0.0 1.0)) -> nil errno 0
+(VLE-VECTOR-ISPARALLEL NIL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISPARALLEL '(1.0 2.0 3.0) NIL) -> ERROR errno 0
+(VLE-VECTOR-ISPARALLEL 5 '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISPARALLEL '(1.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISPARALLEL '(1.0 2.0 3.0 4.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISPARALLEL '(1.0 "a" 2.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISPARALLEL '(0.0 0.0 1.0) '(1e-09 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISPARALLEL '(0.0 0.0 1.0) '(0.0 0.0 1.0)) -> T errno 0
+(VLE-VECTOR-ISPARALLEL '(-1.0 0.0 0.0) '(1e-09 0.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISPARALLEL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(1.0 2.0 3.0) '(4.0 6.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(4.0 6.0 3.0) '(1.0 2.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(1.0 2.0 3.0) '(1 2)) -> nil errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(1 2) '(1.0 2.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(1.0 2.0 3.0) '(2.0 4.0 6.0)) -> T errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(1.0 2.0 3.0) '(0.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(0.0 0.0 0.0) '(0.0 0.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(0.0 0.0 1.0) '(-1.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(-1.0 0.0 0.0) '(0.0 0.0 1.0)) -> nil errno 0
+(VLE-VECTOR-ISCODIRECTIONAL NIL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(1.0 2.0 3.0) NIL) -> ERROR errno 0
+(VLE-VECTOR-ISCODIRECTIONAL 5 '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(1.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(1.0 2.0 3.0 4.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(1.0 "a" 2.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(0.0 0.0 1.0) '(1e-09 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(0.0 0.0 1.0) '(0.0 0.0 1.0)) -> T errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(-1.0 0.0 0.0) '(1e-09 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(1.0 2.0 3.0) '(4.0 6.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(4.0 6.0 3.0) '(1.0 2.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(1.0 2.0 3.0) '(1 2)) -> nil errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(1 2) '(1.0 2.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(1.0 2.0 3.0) '(2.0 4.0 6.0)) -> nil errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(1.0 2.0 3.0) '(0.0 0.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(0.0 0.0 0.0) '(0.0 0.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(0.0 0.0 1.0) '(-1.0 0.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(-1.0 0.0 0.0) '(0.0 0.0 1.0)) -> T errno 0
+(VLE-VECTOR-ISPERPENDICULAR NIL '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(1.0 2.0 3.0) NIL) -> ERROR errno 0
+(VLE-VECTOR-ISPERPENDICULAR 5 '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(1.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(1.0 2.0 3.0 4.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(1.0 "a" 2.0) '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(0.0 0.0 1.0) '(1e-09 0.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(0.0 0.0 1.0) '(0.0 0.0 1.0)) -> nil errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(-1.0 0.0 0.0) '(1e-09 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISPERPENDICULAR '(1.0 2.0 3.0)) -> ERROR errno 0
+(VLE-VECTOR-ISEQUAL '(0.0 0.0 1.0) '(0.0 0.0 1.00000000001)) -> nil errno 0
+(VLE-VECTOR-ISPARALLEL '(0.0 0.0 1.0) '(0.0 0.0 1.00000000001)) -> T errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(0.0 0.0 1.0) '(0.0 0.0 1.00000000001)) -> T errno 0
+(VLE-VECTOR-ISEQUAL '(0.0 0.0 1.0) '(0.0 0.0 1.000001)) -> nil errno 0
+(VLE-VECTOR-ISPARALLEL '(0.0 0.0 1.0) '(0.0 0.0 1.000001)) -> T errno 0
+(VLE-VECTOR-ISPARALLEL '(0.0 0.0 1.0) '(0.0 0.0 -2.0)) -> T errno 0
+(VLE-VECTOR-ISCODIRECTIONAL '(0.0 0.0 1.0) '(0.0 0.0 -2.0)) -> nil errno 0
+(VLE-VECTOR-NEGATE '(1.0 2.0 3.0)) -> (-1.00000000 -2.00000000 -3.00000000 ) errno 0
+(VLE-VECTOR-NEGATE '(4.0 6.0 3.0)) -> (-4.00000000 -6.00000000 -3.00000000 ) errno 0
+(VLE-VECTOR-NEGATE '(1 2)) -> (-1.00000000 -2.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NEGATE '(2.0 4.0 6.0)) -> (-2.00000000 -4.00000000 -6.00000000 ) errno 0
+(VLE-VECTOR-NEGATE '(0.0 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NEGATE '(0.0 0.0 1.0)) -> (0.00000000 0.00000000 -1.00000000 ) errno 0
+(VLE-VECTOR-NEGATE '(-1.0 0.0 0.0)) -> (1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NEGATE NIL) -> ERROR errno 0
+(VLE-VECTOR-NEGATE 5) -> ERROR errno 0
+(VLE-VECTOR-NEGATE '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-NEGATE '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-NEGATE '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-NEGATE '(1e-09 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NEGATE '(1e-12 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NEGATE '(1.0 0.0 0.0)) -> (-1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NEGATE '(0.0 1.0 0.0)) -> (0.00000000 -1.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NEGATE '(0.0 0.0 -1.0)) -> (0.00000000 0.00000000 1.00000000 ) errno 0
+(VLE-VECTOR-NEGATE '(0.01 0.01 1.0)) -> (-0.01000000 -0.01000000 -1.00000000 ) errno 0
+(VLE-VECTOR-NEGATE '(5.0 0.0 0.0)) -> (-5.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NORMALISE '(1.0 2.0 3.0)) -> (0.26726124 0.53452248 0.80178373 ) errno 0
+(VLE-VECTOR-NORMALISE '(4.0 6.0 3.0)) -> (0.51214752 0.76822128 0.38411064 ) errno 0
+(VLE-VECTOR-NORMALISE '(1 2)) -> (0.44721360 0.89442719 0.00000000 ) errno 0
+(VLE-VECTOR-NORMALISE '(2.0 4.0 6.0)) -> (0.26726124 0.53452248 0.80178373 ) errno 0
+(VLE-VECTOR-NORMALISE '(0.0 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NORMALISE '(0.0 0.0 1.0)) -> (0.00000000 0.00000000 1.00000000 ) errno 0
+(VLE-VECTOR-NORMALISE '(-1.0 0.0 0.0)) -> (-1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NORMALISE NIL) -> ERROR errno 0
+(VLE-VECTOR-NORMALISE 5) -> ERROR errno 0
+(VLE-VECTOR-NORMALISE '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-NORMALISE '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-NORMALISE '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-NORMALISE '(1e-09 0.0 0.0)) -> (1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NORMALISE '(1e-12 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NORMALISE '(1.0 0.0 0.0)) -> (1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NORMALISE '(0.0 1.0 0.0)) -> (0.00000000 1.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-NORMALISE '(0.0 0.0 -1.0)) -> (0.00000000 0.00000000 -1.00000000 ) errno 0
+(VLE-VECTOR-NORMALISE '(0.01 0.01 1.0)) -> (0.00999900 0.00999900 0.99990001 ) errno 0
+(VLE-VECTOR-NORMALISE '(5.0 0.0 0.0)) -> (1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-LENGTH '(1.0 2.0 3.0)) -> 3.74165739 errno 0
+(VLE-VECTOR-LENGTH '(4.0 6.0 3.0)) -> 7.81024968 errno 0
+(VLE-VECTOR-LENGTH '(1 2)) -> 2.23606798 errno 0
+(VLE-VECTOR-LENGTH '(2.0 4.0 6.0)) -> 7.48331477 errno 0
+(VLE-VECTOR-LENGTH '(0.0 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH '(0.0 0.0 1.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH '(-1.0 0.0 0.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH NIL) -> ERROR errno 0
+(VLE-VECTOR-LENGTH 5) -> ERROR errno 0
+(VLE-VECTOR-LENGTH '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-LENGTH '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-LENGTH '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-LENGTH '(1e-09 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH '(1e-12 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH '(1.0 0.0 0.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH '(0.0 1.0 0.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH '(0.0 0.0 -1.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH '(0.01 0.01 1.0)) -> 1.00010000 errno 0
+(VLE-VECTOR-LENGTH '(5.0 0.0 0.0)) -> 5.00000000 errno 0
+(VLE-VECTOR-LENGTH2D '(1.0 2.0 3.0)) -> 2.23606798 errno 0
+(VLE-VECTOR-LENGTH2D '(4.0 6.0 3.0)) -> 7.21110255 errno 0
+(VLE-VECTOR-LENGTH2D '(1 2)) -> 2.23606798 errno 0
+(VLE-VECTOR-LENGTH2D '(2.0 4.0 6.0)) -> 4.47213595 errno 0
+(VLE-VECTOR-LENGTH2D '(0.0 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2D '(0.0 0.0 1.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2D '(-1.0 0.0 0.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH2D NIL) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2D 5) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2D '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2D '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2D '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2D '(1e-09 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2D '(1e-12 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2D '(1.0 0.0 0.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH2D '(0.0 1.0 0.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH2D '(0.0 0.0 -1.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2D '(0.01 0.01 1.0)) -> 0.01414214 errno 0
+(VLE-VECTOR-LENGTH2D '(5.0 0.0 0.0)) -> 5.00000000 errno 0
+(VLE-VECTOR-LENGTH2DXZ '(1.0 2.0 3.0)) -> 3.16227766 errno 0
+(VLE-VECTOR-LENGTH2DXZ '(4.0 6.0 3.0)) -> 5.00000000 errno 0
+(VLE-VECTOR-LENGTH2DXZ '(1 2)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH2DXZ '(2.0 4.0 6.0)) -> 6.32455532 errno 0
+(VLE-VECTOR-LENGTH2DXZ '(0.0 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2DXZ '(0.0 0.0 1.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH2DXZ '(-1.0 0.0 0.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH2DXZ NIL) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2DXZ 5) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2DXZ '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2DXZ '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2DXZ '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2DXZ '(1e-09 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2DXZ '(1e-12 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2DXZ '(1.0 0.0 0.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH2DXZ '(0.0 1.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2DXZ '(0.0 0.0 -1.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH2DXZ '(0.01 0.01 1.0)) -> 1.00005000 errno 0
+(VLE-VECTOR-LENGTH2DXZ '(5.0 0.0 0.0)) -> 5.00000000 errno 0
+(VLE-VECTOR-LENGTH2DYZ '(1.0 2.0 3.0)) -> 3.60555128 errno 0
+(VLE-VECTOR-LENGTH2DYZ '(4.0 6.0 3.0)) -> 6.70820393 errno 0
+(VLE-VECTOR-LENGTH2DYZ '(1 2)) -> 2.00000000 errno 0
+(VLE-VECTOR-LENGTH2DYZ '(2.0 4.0 6.0)) -> 7.21110255 errno 0
+(VLE-VECTOR-LENGTH2DYZ '(0.0 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2DYZ '(0.0 0.0 1.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH2DYZ '(-1.0 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2DYZ NIL) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2DYZ 5) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2DYZ '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2DYZ '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2DYZ '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-LENGTH2DYZ '(1e-09 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2DYZ '(1e-12 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2DYZ '(1.0 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-LENGTH2DYZ '(0.0 1.0 0.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH2DYZ '(0.0 0.0 -1.0)) -> 1.00000000 errno 0
+(VLE-VECTOR-LENGTH2DYZ '(0.01 0.01 1.0)) -> 1.00005000 errno 0
+(VLE-VECTOR-LENGTH2DYZ '(5.0 0.0 0.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-ISUNITLENGTH '(1.0 2.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISUNITLENGTH '(4.0 6.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISUNITLENGTH '(1 2)) -> nil errno 0
+(VLE-VECTOR-ISUNITLENGTH '(2.0 4.0 6.0)) -> nil errno 0
+(VLE-VECTOR-ISUNITLENGTH '(0.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISUNITLENGTH '(0.0 0.0 1.0)) -> T errno 0
+(VLE-VECTOR-ISUNITLENGTH '(-1.0 0.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISUNITLENGTH NIL) -> ERROR errno 0
+(VLE-VECTOR-ISUNITLENGTH 5) -> ERROR errno 0
+(VLE-VECTOR-ISUNITLENGTH '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-ISUNITLENGTH '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-ISUNITLENGTH '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-ISUNITLENGTH '(1e-09 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISUNITLENGTH '(1e-12 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISUNITLENGTH '(1.0 0.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISUNITLENGTH '(0.0 1.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISUNITLENGTH '(0.0 0.0 -1.0)) -> T errno 0
+(VLE-VECTOR-ISUNITLENGTH '(0.01 0.01 1.0)) -> nil errno 0
+(VLE-VECTOR-ISUNITLENGTH '(5.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISZEROLENGTH '(1.0 2.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISZEROLENGTH '(4.0 6.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISZEROLENGTH '(1 2)) -> nil errno 0
+(VLE-VECTOR-ISZEROLENGTH '(2.0 4.0 6.0)) -> nil errno 0
+(VLE-VECTOR-ISZEROLENGTH '(0.0 0.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISZEROLENGTH '(0.0 0.0 1.0)) -> nil errno 0
+(VLE-VECTOR-ISZEROLENGTH '(-1.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISZEROLENGTH NIL) -> ERROR errno 0
+(VLE-VECTOR-ISZEROLENGTH 5) -> ERROR errno 0
+(VLE-VECTOR-ISZEROLENGTH '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-ISZEROLENGTH '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-ISZEROLENGTH '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-ISZEROLENGTH '(1e-09 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISZEROLENGTH '(1e-12 0.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISZEROLENGTH '(1.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISZEROLENGTH '(0.0 1.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISZEROLENGTH '(0.0 0.0 -1.0)) -> nil errno 0
+(VLE-VECTOR-ISZEROLENGTH '(0.01 0.01 1.0)) -> nil errno 0
+(VLE-VECTOR-ISZEROLENGTH '(5.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISXAXIS '(1.0 2.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISXAXIS '(4.0 6.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISXAXIS '(1 2)) -> nil errno 0
+(VLE-VECTOR-ISXAXIS '(2.0 4.0 6.0)) -> nil errno 0
+(VLE-VECTOR-ISXAXIS '(0.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISXAXIS '(0.0 0.0 1.0)) -> nil errno 0
+(VLE-VECTOR-ISXAXIS '(-1.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISXAXIS NIL) -> ERROR errno 0
+(VLE-VECTOR-ISXAXIS 5) -> ERROR errno 0
+(VLE-VECTOR-ISXAXIS '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-ISXAXIS '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-ISXAXIS '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-ISXAXIS '(1e-09 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISXAXIS '(1e-12 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISXAXIS '(1.0 0.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISXAXIS '(0.0 1.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISXAXIS '(0.0 0.0 -1.0)) -> nil errno 0
+(VLE-VECTOR-ISXAXIS '(0.01 0.01 1.0)) -> nil errno 0
+(VLE-VECTOR-ISXAXIS '(5.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISYAXIS '(1.0 2.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISYAXIS '(4.0 6.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISYAXIS '(1 2)) -> nil errno 0
+(VLE-VECTOR-ISYAXIS '(2.0 4.0 6.0)) -> nil errno 0
+(VLE-VECTOR-ISYAXIS '(0.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISYAXIS '(0.0 0.0 1.0)) -> nil errno 0
+(VLE-VECTOR-ISYAXIS '(-1.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISYAXIS NIL) -> ERROR errno 0
+(VLE-VECTOR-ISYAXIS 5) -> ERROR errno 0
+(VLE-VECTOR-ISYAXIS '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-ISYAXIS '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-ISYAXIS '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-ISYAXIS '(1e-09 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISYAXIS '(1e-12 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISYAXIS '(1.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISYAXIS '(0.0 1.0 0.0)) -> T errno 0
+(VLE-VECTOR-ISYAXIS '(0.0 0.0 -1.0)) -> nil errno 0
+(VLE-VECTOR-ISYAXIS '(0.01 0.01 1.0)) -> nil errno 0
+(VLE-VECTOR-ISYAXIS '(5.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISZAXIS '(1.0 2.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISZAXIS '(4.0 6.0 3.0)) -> nil errno 0
+(VLE-VECTOR-ISZAXIS '(1 2)) -> nil errno 0
+(VLE-VECTOR-ISZAXIS '(2.0 4.0 6.0)) -> nil errno 0
+(VLE-VECTOR-ISZAXIS '(0.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISZAXIS '(0.0 0.0 1.0)) -> T errno 0
+(VLE-VECTOR-ISZAXIS '(-1.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISZAXIS NIL) -> ERROR errno 0
+(VLE-VECTOR-ISZAXIS 5) -> ERROR errno 0
+(VLE-VECTOR-ISZAXIS '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-ISZAXIS '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-ISZAXIS '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-ISZAXIS '(1e-09 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISZAXIS '(1e-12 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISZAXIS '(1.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISZAXIS '(0.0 1.0 0.0)) -> nil errno 0
+(VLE-VECTOR-ISZAXIS '(0.0 0.0 -1.0)) -> nil errno 0
+(VLE-VECTOR-ISZAXIS '(0.01 0.01 1.0)) -> nil errno 0
+(VLE-VECTOR-ISZAXIS '(5.0 0.0 0.0)) -> nil errno 0
+(VLE-VECTOR-GETPERPVECTOR '(1.0 2.0 3.0)) -> (-0.89442719 0.44721360 0.00000000 ) errno 0
+(VLE-VECTOR-GETPERPVECTOR '(4.0 6.0 3.0)) -> (-0.83205029 0.55470020 0.00000000 ) errno 0
+(VLE-VECTOR-GETPERPVECTOR '(1 2)) -> (-0.89442719 0.44721360 0.00000000 ) errno 0
+(VLE-VECTOR-GETPERPVECTOR '(2.0 4.0 6.0)) -> (-0.89442719 0.44721360 0.00000000 ) errno 0
+(VLE-VECTOR-GETPERPVECTOR '(0.0 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GETPERPVECTOR '(0.0 0.0 1.0)) -> (1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GETPERPVECTOR '(-1.0 0.0 0.0)) -> (0.00000000 -1.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GETPERPVECTOR NIL) -> ERROR errno 0
+(VLE-VECTOR-GETPERPVECTOR 5) -> ERROR errno 0
+(VLE-VECTOR-GETPERPVECTOR '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-GETPERPVECTOR '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-GETPERPVECTOR '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-GETPERPVECTOR '(1e-09 0.0 0.0)) -> (0.00000000 1.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GETPERPVECTOR '(1e-12 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GETPERPVECTOR '(1.0 0.0 0.0)) -> (0.00000000 1.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GETPERPVECTOR '(0.0 1.0 0.0)) -> (-1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GETPERPVECTOR '(0.0 0.0 -1.0)) -> (-1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GETPERPVECTOR '(0.01 0.01 1.0)) -> (-0.70710678 0.70710678 0.00000000 ) errno 0
+(VLE-VECTOR-GETPERPVECTOR '(5.0 0.0 0.0)) -> (0.00000000 1.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-GETUCS '(1.0 2.0 3.0)) -> ((-0.89442719 0.44721360 0.00000000 ) (-0.35856858 -0.71713717 0.59761430 ) ) errno 0
+(VLE-VECTOR-GETUCS '(4.0 6.0 3.0)) -> ((-0.83205029 0.55470020 0.00000000 ) (-0.21306625 -0.31959937 0.92328707 ) ) errno 0
+(VLE-VECTOR-GETUCS '(1 2)) -> ((-0.89442719 0.44721360 0.00000000 ) (0.00000000 0.00000000 1.00000000 ) ) errno 0
+(VLE-VECTOR-GETUCS '(2.0 4.0 6.0)) -> ((-0.89442719 0.44721360 0.00000000 ) (-0.35856858 -0.71713717 0.59761430 ) ) errno 0
+(VLE-VECTOR-GETUCS '(0.0 0.0 0.0)) -> ((0.00000000 0.00000000 0.00000000 ) (0.00000000 0.00000000 0.00000000 ) ) errno 0
+(VLE-VECTOR-GETUCS '(0.0 0.0 1.0)) -> ((1.00000000 0.00000000 0.00000000 ) (0.00000000 1.00000000 0.00000000 ) ) errno 0
+(VLE-VECTOR-GETUCS '(-1.0 0.0 0.0)) -> ((0.00000000 -1.00000000 0.00000000 ) (0.00000000 0.00000000 1.00000000 ) ) errno 0
+(VLE-VECTOR-GETUCS NIL) -> ERROR errno 0
+(VLE-VECTOR-GETUCS 5) -> ERROR errno 0
+(VLE-VECTOR-GETUCS '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-GETUCS '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-GETUCS '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-GETUCS '(1e-09 0.0 0.0)) -> ((0.00000000 1.00000000 0.00000000 ) (0.00000000 0.00000000 1.00000000 ) ) errno 0
+(VLE-VECTOR-GETUCS '(1e-12 0.0 0.0)) -> ((0.00000000 0.00000000 0.00000000 ) (0.00000000 0.00000000 0.00000000 ) ) errno 0
+(VLE-VECTOR-GETUCS '(1.0 0.0 0.0)) -> ((0.00000000 1.00000000 0.00000000 ) (0.00000000 0.00000000 1.00000000 ) ) errno 0
+(VLE-VECTOR-GETUCS '(0.0 1.0 0.0)) -> ((-1.00000000 0.00000000 0.00000000 ) (0.00000000 0.00000000 1.00000000 ) ) errno 0
+(VLE-VECTOR-GETUCS '(0.0 0.0 -1.0)) -> ((-1.00000000 0.00000000 0.00000000 ) (0.00000000 1.00000000 0.00000000 ) ) errno 0
+(VLE-VECTOR-GETUCS '(0.01 0.01 1.0)) -> ((0.99995000 0.00000000 -0.00999950 ) (-0.00009999 0.99995001 -0.00999850 ) ) errno 0
+(VLE-VECTOR-GETUCS '(5.0 0.0 0.0)) -> ((0.00000000 1.00000000 0.00000000 ) (0.00000000 0.00000000 1.00000000 ) ) errno 0
+(VLE-VECTOR-TO2D '(1.0 2.0 3.0)) -> (1.00000000 2.00000000 ) errno 0
+(VLE-VECTOR-TO2D '(4.0 6.0 3.0)) -> (4.00000000 6.00000000 ) errno 0
+(VLE-VECTOR-TO2D '(1 2)) -> (1.00000000 2.00000000 ) errno 0
+(VLE-VECTOR-TO2D '(2.0 4.0 6.0)) -> (2.00000000 4.00000000 ) errno 0
+(VLE-VECTOR-TO2D '(0.0 0.0 0.0)) -> (0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO2D '(0.0 0.0 1.0)) -> (0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO2D '(-1.0 0.0 0.0)) -> (-1.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO2D NIL) -> ERROR errno 0
+(VLE-VECTOR-TO2D 5) -> ERROR errno 0
+(VLE-VECTOR-TO2D '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-TO2D '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-TO2D '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-TO2D '(1e-09 0.0 0.0)) -> (0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO2D '(1e-12 0.0 0.0)) -> (0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO2D '(1.0 0.0 0.0)) -> (1.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO2D '(0.0 1.0 0.0)) -> (0.00000000 1.00000000 ) errno 0
+(VLE-VECTOR-TO2D '(0.0 0.0 -1.0)) -> (0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO2D '(0.01 0.01 1.0)) -> (0.01000000 0.01000000 ) errno 0
+(VLE-VECTOR-TO2D '(5.0 0.0 0.0)) -> (5.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO3D '(1.0 2.0 3.0)) -> (1.00000000 2.00000000 3.00000000 ) errno 0
+(VLE-VECTOR-TO3D '(4.0 6.0 3.0)) -> (4.00000000 6.00000000 3.00000000 ) errno 0
+(VLE-VECTOR-TO3D '(1 2)) -> (1.00000000 2.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO3D '(2.0 4.0 6.0)) -> (2.00000000 4.00000000 6.00000000 ) errno 0
+(VLE-VECTOR-TO3D '(0.0 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO3D '(0.0 0.0 1.0)) -> (0.00000000 0.00000000 1.00000000 ) errno 0
+(VLE-VECTOR-TO3D '(-1.0 0.0 0.0)) -> (-1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO3D NIL) -> ERROR errno 0
+(VLE-VECTOR-TO3D 5) -> ERROR errno 0
+(VLE-VECTOR-TO3D '(1.0)) -> ERROR errno 0
+(VLE-VECTOR-TO3D '(1.0 2.0 3.0 4.0)) -> ERROR errno 0
+(VLE-VECTOR-TO3D '(1.0 "a" 2.0)) -> ERROR errno 0
+(VLE-VECTOR-TO3D '(1e-09 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO3D '(1e-12 0.0 0.0)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO3D '(1.0 0.0 0.0)) -> (1.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO3D '(0.0 1.0 0.0)) -> (0.00000000 1.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-TO3D '(0.0 0.0 -1.0)) -> (0.00000000 0.00000000 -1.00000000 ) errno 0
+(VLE-VECTOR-TO3D '(0.01 0.01 1.0)) -> (0.01000000 0.01000000 1.00000000 ) errno 0
+(VLE-VECTOR-TO3D '(5.0 0.0 0.0)) -> (5.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-SCALE '(1 2 3) 2) -> (2.00000000 4.00000000 6.00000000 ) errno 0
+(VLE-VECTOR-SCALE '(1.0 2.0) 0.5) -> (0.50000000 1.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-SCALE '(1.0 2.0 3.0) NIL) -> ERROR errno 0
+(VLE-VECTOR-SCALE NIL 2) -> ERROR errno 0
+(VLE-VECTOR-SCALE 2 '(1 2 3)) -> ERROR errno 0
+(VLE-VECTOR-SCALE '(1 2 3)) -> ERROR errno 0
+(VLE-VECTOR-SCALE '(1.0 2.0 3.0) 0) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLE-VECTOR-ANGLETOREF '(1.0 0.0 0.0) '(0.0 1.0 0.0) '(0.0 0.0 1.0)) -> 1.57079633 errno 0
+(VLE-VECTOR-ANGLETOREF '(1.0 0.0 0.0) '(0.0 1.0 0.0) '(0.0 0.0 -1.0)) -> 4.71238898 errno 0
+(VLE-VECTOR-ANGLETOREF '(0.0 1.0 0.0) '(1.0 0.0 0.0) '(0.0 0.0 1.0)) -> 4.71238898 errno 0
+(VLE-VECTOR-ANGLETOREF '(1.0 0.0 0.0) '(1.0 0.0 0.0) '(0.0 0.0 1.0)) -> 0.00000000 errno 0
+(VLE-VECTOR-ANGLETOREF '(1.0 0.0 0.0) '(-1.0 0.0 0.0) '(0.0 0.0 1.0)) -> 3.14159265 errno 0
+(VLE-VECTOR-ANGLETOREF '(1.0 0.0 0.0) '(0.0 1.0 0.0) '(1.0 0.0 0.0)) -> 1.57079633 errno 0
+(VLE-VECTOR-ANGLETOREF '(1.0 0.0 0.0) '(0.0 1.0 0.0) '(0.0 0.0 0.0)) -> 1.57079633 errno 0
+(VLE-VECTOR-ANGLETOREF '(1.0 0.0 0.0) '(0.0 1.0 0.0) NIL) -> 1.57079633 errno 0
+(VLE-VECTOR-GETTOLERANCE) -> 0.00000000 errno 0
+(VLE-STRING-REPLACE "x" "b" "abcb") -> "axcx" errno 0
+(VLE-STRING-REPLACE "" "b" "abcb") -> "ac" errno 0
+(VLE-STRING-REPLACE "x" "" "abc") -> "abc" errno 0
+(VLE-STRING-REPLACE "b" "b" "abcb") -> "abcb" errno 0
+(VLE-STRING-REPLACE "bb" "b" "abcb") -> "abbcbb" errno 0
+(VLE-STRING-REPLACE "x" "B" "abcb") -> "abcb" errno 0
+(VLE-STRING-REPLACE "x" "z" "abc") -> "abc" errno 0
+(VLE-STRING-REPLACE NIL "b" "abc") -> ERROR errno 0
+(VLE-STRING-REPLACE "x" NIL "abc") -> ERROR errno 0
+(VLE-STRING-REPLACE "x" "b" NIL) -> ERROR errno 0
+(VLE-STRING-REPLACE "x" "b") -> ERROR errno 0
+(VLE-STRING-REPLACE "x" "aa" "aaaaa") -> "xxa" errno 0
+(VLE-STRING-REPLACE "x" "b" "") -> "" errno 0
+(VLE-STRING-SPLIT "," "a,b,,c") -> ("a" "b" "" "c" ) errno 0
+(VL-STRING-SPLIT "," "a,b,,c") -> ("a" "b" "" "c" ) errno 0
+(STRING-SPLIT "," "a,b,,c") -> ("a" "b" "" "c" ) errno 0
+(VLE-STRING-SPLIT ",;" "a,b;c") -> ("a" "b" "c" ) errno 0
+(VL-STRING-SPLIT ",;" "a,b;c") -> ("a" "b" "c" ) errno 0
+(STRING-SPLIT ",;" "a,b;c") -> ("a" "b" "c" ) errno 0
+(VLE-STRING-SPLIT "" "abc") -> ("abc" ) errno 0
+(VL-STRING-SPLIT "" "abc") -> ("abc" ) errno 0
+(STRING-SPLIT "" "abc") -> ("abc" ) errno 0
+(VLE-STRING-SPLIT "," "") -> ("" ) errno 0
+(VL-STRING-SPLIT "," "") -> ("" ) errno 0
+(STRING-SPLIT "," "") -> ("" ) errno 0
+(VLE-STRING-SPLIT "," ",a,") -> ("" "a" "" ) errno 0
+(VL-STRING-SPLIT "," ",a,") -> ("" "a" "" ) errno 0
+(STRING-SPLIT "," ",a,") -> ("" "a" "" ) errno 0
+(VLE-STRING-SPLIT NIL "a") -> ERROR errno 0
+(VL-STRING-SPLIT NIL "a") -> ERROR errno 0
+(STRING-SPLIT NIL "a") -> ERROR errno 0
+(VLE-STRING-SPLIT "," NIL) -> ERROR errno 0
+(VL-STRING-SPLIT "," NIL) -> ERROR errno 0
+(STRING-SPLIT "," NIL) -> ERROR errno 0
+(VLE-STRING-SPLIT "," "abc") -> ("abc" ) errno 0
+(VL-STRING-SPLIT "," "abc") -> ("abc" ) errno 0
+(STRING-SPLIT "," "abc") -> ("abc" ) errno 0
+(VLE-STRING-SPLIT " " "  a  b ") -> ("" "" "a" "" "b" "" ) errno 0
+(VL-STRING-SPLIT " " "  a  b ") -> ("" "" "a" "" "b" "" ) errno 0
+(STRING-SPLIT " " "  a  b ") -> ("" "" "a" "" "b" "" ) errno 0
+(VLE-STRING-SPLIT ",") -> ERROR errno 0
+(VL-STRING-SPLIT ",") -> ERROR errno 0
+(STRING-SPLIT ",") -> ERROR errno 0
+(VLE-FILENAME "c:\\a\\b.dwg") -> ERROR errno 0
+(FNSPLITL "c:\\a\\b.dwg") -> ("c:\\a\\" "b" ".dwg" ) errno 0
+(VLE-FILENAME "b.dwg") -> ERROR errno 0
+(FNSPLITL "b.dwg") -> ("" "b" ".dwg" ) errno 0
+(VLE-FILENAME "b") -> ERROR errno 0
+(FNSPLITL "b") -> ("" "b" "" ) errno 0
+(VLE-FILENAME "c:/a/b.c.d") -> ERROR errno 0
+(FNSPLITL "c:/a/b.c.d") -> ("c:/a/" "b.c" ".d" ) errno 0
+(VLE-FILENAME "") -> ERROR errno 0
+(FNSPLITL "") -> nil errno 0
+(VLE-FILENAME "c:\\a\\") -> ERROR errno 0
+(FNSPLITL "c:\\a\\") -> ("c:\\a\\" "" "" ) errno 0
+(VLE-FILENAME NIL) -> ERROR errno 0
+(FNSPLITL NIL) -> ERROR errno 0
+(VLE-FILENAME 5) -> ERROR errno 0
+(FNSPLITL 5) -> ERROR errno 0
+(SINH 0) -> 0.00000000 errno 0
+(SINH 0.5) -> 0.52109531 errno 0
+(SINH 1.0) -> 1.17520119 errno 0
+(SINH -1.0) -> -1.17520119 errno 0
+(SINH 2.0) -> 3.62686041 errno 0
+(SINH 100.0) -> 1.34405857E+43 errno 0
+(SINH NIL) -> ERROR errno 0
+(SINH "a") -> ERROR errno 0
+(COSH 0) -> 1.00000000 errno 0
+(COSH 0.5) -> 1.12762597 errno 0
+(COSH 1.0) -> 1.54308063 errno 0
+(COSH -1.0) -> 1.54308063 errno 0
+(COSH 2.0) -> 3.76219569 errno 0
+(COSH 100.0) -> 1.34405857E+43 errno 0
+(COSH NIL) -> ERROR errno 0
+(COSH "a") -> ERROR errno 0
+(TANH 0) -> 0.00000000 errno 0
+(TANH 0.5) -> 0.46211716 errno 0
+(TANH 1.0) -> 0.76159416 errno 0
+(TANH -1.0) -> -0.76159416 errno 0
+(TANH 2.0) -> 0.96402758 errno 0
+(TANH 100.0) -> 1.00000000 errno 0
+(TANH NIL) -> ERROR errno 0
+(TANH "a") -> ERROR errno 0
+(ATANH 0) -> 0.00000000 errno 0
+(ATANH 0.5) -> 0.54930614 errno 0
+(ATANH 1.0) -> Infinity errno 0
+(ATANH -1.0) -> -Infinity errno 0
+(ATANH 2.0) -> NaN errno 0
+(ATANH 100.0) -> NaN errno 0
+(ATANH NIL) -> ERROR errno 0
+(ATANH "a") -> ERROR errno 0
+(LOG10 0) -> ERROR errno 0
+(LOG10 0.5) -> -0.30103000 errno 0
+(LOG10 1.0) -> 0.00000000 errno 0
+(LOG10 -1.0) -> ERROR errno 0
+(LOG10 2.0) -> 0.30103000 errno 0
+(LOG10 100.0) -> 2.00000000 errno 0
+(LOG10 NIL) -> ERROR errno 0
+(LOG10 "a") -> ERROR errno 0
+(ASIN 0) -> 0.00000000 errno 0
+(ASIN 0.5) -> 0.52359878 errno 0
+(ASIN 1.0) -> 1.57079633 errno 0
+(ASIN -1.0) -> -1.57079633 errno 0
+(ASIN 2.0) -> NaN errno 0
+(ASIN 100.0) -> NaN errno 0
+(ASIN NIL) -> ERROR errno 0
+(ASIN "a") -> ERROR errno 0
+(ACOS 0) -> 1.57079633 errno 0
+(ACOS 0.5) -> 1.04719755 errno 0
+(ACOS 1.0) -> 0.00000000 errno 0
+(ACOS -1.0) -> 3.14159265 errno 0
+(ACOS 2.0) -> NaN errno 0
+(ACOS 100.0) -> NaN errno 0
+(ACOS NIL) -> ERROR errno 0
+(ACOS "a") -> ERROR errno 0
+(TAN 0) -> 0.00000000 errno 0
+(TAN 0.5) -> 0.54630249 errno 0
+(TAN 1.0) -> 1.55740772 errno 0
+(TAN -1.0) -> -1.55740772 errno 0
+(TAN 2.0) -> -2.18503986 errno 0
+(TAN 100.0) -> -0.58721392 errno 0
+(TAN NIL) -> ERROR errno 0
+(TAN "a") -> ERROR errno 0
+(VL-NANP 0) -> nil errno 0
+(VL-NANP 0.5) -> nil errno 0
+(VL-NANP 1.0) -> nil errno 0
+(VL-NANP -1.0) -> nil errno 0
+(VL-NANP 2.0) -> nil errno 0
+(VL-NANP 100.0) -> nil errno 0
+(VL-NANP NIL) -> ERROR errno 0
+(VL-NANP "a") -> ERROR errno 0
+(VL-INFP 0) -> nil errno 0
+(VL-INFP 0.5) -> nil errno 0
+(VL-INFP 1.0) -> nil errno 0
+(VL-INFP -1.0) -> nil errno 0
+(VL-INFP 2.0) -> nil errno 0
+(VL-INFP 100.0) -> nil errno 0
+(VL-INFP NIL) -> ERROR errno 0
+(VL-INFP "a") -> ERROR errno 0
+(POWER 2 3) -> 8.00000000 errno 0
+(POWER 2.0 0.5) -> 1.41421356 errno 0
+(POWER -8 0.5) -> NaN errno 0
+(POWER 0 0) -> 1.00000000 errno 0
+(POWER 2 -1) -> 0.50000000 errno 0
+(LOGXOR 5 3) -> ERROR errno 0
+(LOGXOR 5) -> ERROR errno 0
+(LOGXOR) -> ERROR errno 0
+(LOGXOR 5 3 1) -> ERROR errno 0
+(LOGXOR 5.0 3) -> ERROR errno 0
+(XSTRCASE "aBc") -> "ABC" errno 0
+(XSTRCASE "aBc" T) -> ERROR errno 0
+(XSTRCASE NIL) -> ERROR errno 0
+(XSTRCASE "ea") -> "EA" errno 0
+(VL-SYSVAR-P "OSMODE") -> ERROR errno 0
+(VL-SYSVAR-P "NOSUCH") -> ERROR errno 0
+(VL-SYSVAR-P NIL) -> ERROR errno 0
+(VL-SYSVAR-P 'OSMODE) -> ERROR errno 0
+(VL-SYSVAR-READ-ONLY-P "OSMODE") -> ERROR errno 0
+(VL-SYSVAR-READ-ONLY-P "DATE") -> ERROR errno 0
+(VL-SYSVAR-READ-ONLY-P "NOSUCH") -> ERROR errno 0
+(TYPE (VL-SYSVAR-LIST)) -> ERROR errno 0
+(TYPE (CAR (VL-SYSVAR-LIST))) -> ERROR errno 0
+(< 500 (LENGTH (VL-SYSVAR-LIST))) -> ERROR errno 0
+END

@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.137
+#+VERSION: 0.14.138
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,18 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: the functions that BricsCAD adds
+Measured on BricsCAD V25 (Windows), 2026-12-29 (~probe-vle-lists.lsp~, ~probe-vle-numbers-and-vectors.lsp~, ~probe-vle-vector-tolerance.lsp~); the last two items on AutoCAD 2022 too (~probe-split-file-names.lsp~).
+- The ~vle-~ functions of lists pass over the end of a dotted list; ~vle-remove-all~ makes it the last element when it removes something, ~vle-remove-nth~ and ~vle-remove-first~ keep it. ~vle-nth0~ ... ~vle-nth9~ of an empty list, or at the end of a dotted one, are errors.
+- ~vle-search~ wants three arguments, and gives the index for ~T~ only; for any other third argument the rest of the list. ~vle-list-massoc~ of ~nil~ is an error. ~nil~ is never in the answer of ~vle-list-intersect~. An atom in a list of pairs is an error for the functions that look for one pair when they come to it; for ~vle-list-massoc~, ~vle-set-cassoc~ and ~vle-set-cdrassoc~ it is a pair with the key ~nil~.
+- ~power~ gives a real for integers too; ~(power 0 0)~ is 1.0. ~atanh~ of 1 and -1 is an infinity; beyond, and for ~asin~ and ~acos~ outside -1 to 1, the answer is the NaN.
+- ~vle-roundto~ truncates a real number of digits, and takes a negative one as 0. ~vle-itoa32~ and ~vle-int64to32~ truncate reals. ~vle-floor~ and ~vle-round~ of 1e20 are -9223372036854775808; ~vle-ceiling~ of it is no usable value.
+- ~vle-aci2rgb~ takes 1 to 256, where 256 is a colour of the screen; ~vle-rgb2aci~ three numbers of 0 to 255, or one number, not a list. Both truncate reals.
+- Two tolerances serve the vectors. Up to a distance of 1e-12 two vectors are equal, for ~vle-vector-isequal~, for the axes, and for ~vle-vector-iscodirectional~, which compares the normalised vectors. Up to 1e-10 a vector has no length or the length 1, a scalar product is 0 (~-isperpendicular~), and so is a vector product (~-isparallel~; a vector without length is parallel to none): the lengths of the vectors count in the products. ~vle-vector-gettolerance~ gives the second one, ~vle-vector-settolerance~ sets both. ~vle-vector-normalise~ gives a vector within the tolerance back as it is.
+- ~vle-vector-getperpvector~ of (x y z) is (-y x 0) with the length 1; of a vector along Z, (1 0 0), or (-1 0 0) when it points down. ~vle-vector-angletoref~ gives 0 to 2 pi, and the plain angle when the normal is ~nil~.
+- ~fnsplitl~ splits at slashes, backslashes and after the letter of a drive; ~""~ gives ~nil~. On AutoCAD a path without a name (~"c:\\a\\"~, ~".dwg"~, ~".."~) and one with ~*~ give ~nil~ too, blanks at the ends are dropped, and a folder that is relative or written with slashes is given in full with backslashes, but there is no folder for a name alone.
+- ~vl-nanp~ and ~vl-infp~ refuse what is no number, ~xstrcase~ a second argument.
 
 *** Measured: the functions of namespaces, applications, the environment and the registry
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-namespaces.lsp~, ~-2.lsp~), with LISPSYS 0 and programs of the document's namespace.

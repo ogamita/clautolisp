@@ -1,0 +1,84 @@
+product "BricsCAD"
+(FNSPLITL "") -> nil errno 0
+(FNSPLITL "b") -> ("" "b" "" ) errno 0
+(FNSPLITL "b.dwg") -> ("" "b" ".dwg" ) errno 0
+(FNSPLITL ".dwg") -> ("" "" ".dwg" ) errno 0
+(FNSPLITL "b.") -> ("" "b" "." ) errno 0
+(FNSPLITL "b.c.d") -> ("" "b.c" ".d" ) errno 0
+(FNSPLITL "c:") -> ("c:" "" "" ) errno 0
+(FNSPLITL "c:b.dwg") -> ("c:" "b" ".dwg" ) errno 0
+(FNSPLITL "c:\\") -> ("c:\\" "" "" ) errno 0
+(FNSPLITL "c:\\a") -> ("c:\\" "a" "" ) errno 0
+(FNSPLITL "c:\\a\\") -> ("c:\\a\\" "" "" ) errno 0
+(FNSPLITL "c:\\a\\b") -> ("c:\\a\\" "b" "" ) errno 0
+(FNSPLITL "c:\\a\\b.dwg") -> ("c:\\a\\" "b" ".dwg" ) errno 0
+(FNSPLITL "c:\\a.x\\b") -> ("c:\\a.x\\" "b" "" ) errno 0
+(FNSPLITL "c:/a/b.dwg") -> ("c:/a/" "b" ".dwg" ) errno 0
+(FNSPLITL "c:/a\\b.dwg") -> ("c:/a\\" "b" ".dwg" ) errno 0
+(FNSPLITL "c:\\a/b.dwg") -> ("c:\\a/" "b" ".dwg" ) errno 0
+(FNSPLITL "/") -> ("/" "" "" ) errno 0
+(FNSPLITL "\\") -> ("\\" "" "" ) errno 0
+(FNSPLITL "/a") -> ("/" "a" "" ) errno 0
+(FNSPLITL "\\\\srv\\s\\b.dwg") -> ("\\\\srv\\s\\" "b" ".dwg" ) errno 0
+(FNSPLITL "a/") -> ("a/" "" "" ) errno 0
+(FNSPLITL "a.b/") -> ("a.b/" "" "" ) errno 0
+(FNSPLITL "..") -> ("" "." "." ) errno 0
+(FNSPLITL "..\\b.dwg") -> ("..\\" "b" ".dwg" ) errno 0
+(FNSPLITL ".") -> ("" "" "." ) errno 0
+(FNSPLITL "a\\..") -> ("a\\" "." "." ) errno 0
+(FNSPLITL "c:\\a b\\c d.e f") -> ("c:\\a b\\" "c d" ".e f" ) errno 0
+(FNSPLITL " b.dwg ") -> ("" " b" ".dwg " ) errno 0
+(FNSPLITL "B.DWG") -> ("" "B" ".DWG" ) errno 0
+(FNSPLITL "c:\\a\\.b") -> ("c:\\a\\" "" ".b" ) errno 0
+(FNSPLITL "*.dwg") -> ("" "*" ".dwg" ) errno 0
+(FNSPLITL NIL) -> ERROR errno 0
+(FNSPLITL 5) -> ERROR errno 0
+(FNSPLITL 'A) -> ERROR errno 0
+(FNSPLITL) -> ERROR errno 0
+(FNSPLITL "a" "b") -> ERROR errno 0
+(XSTRCASE "aBc") -> "ABC" errno 0
+(XSTRCASE "") -> "" errno 0
+(XSTRCASE "a1 z") -> "A1 Z" errno 0
+(XSTRCASE "ea.dwg") -> "EA.DWG" errno 0
+(XSTRCASE "aBc" T) -> ERROR errno 0
+(XSTRCASE "aBc" NIL) -> ERROR errno 0
+(XSTRCASE NIL) -> ERROR errno 0
+(XSTRCASE 5) -> ERROR errno 0
+(XSTRCASE 'A) -> ERROR errno 0
+(XSTRCASE) -> ERROR errno 0
+(XSTRCASE '("a")) -> ERROR errno 0
+(VL-NANP 0) -> nil errno 0
+(VL-NANP 5) -> nil errno 0
+(VL-NANP 1.5) -> nil errno 0
+(VL-NANP NIL) -> ERROR errno 0
+(VL-NANP "a") -> ERROR errno 0
+(VL-NANP 'A) -> ERROR errno 0
+(VL-NANP '(1.0)) -> ERROR errno 0
+(VL-NANP T) -> ERROR errno 0
+(VL-NANP RV-E) -> ERROR errno 0
+(VL-NANP (EXP 1000.0)) -> nil errno 0
+(VL-NANP (- (EXP 1000.0))) -> nil errno 0
+(VL-NANP (- (EXP 1000.0) (EXP 1000.0))) -> T errno 0
+(VL-NANP (SQRT -1.0)) -> ERROR errno 0
+(VL-NANP 1e+308) -> nil errno 0
+(VL-NANP (* 1e+308 10.0)) -> nil errno 0
+(VL-NANP) -> ERROR errno 0
+(VL-NANP 1.0 2.0) -> ERROR errno 0
+(VL-INFP 0) -> nil errno 0
+(VL-INFP 5) -> nil errno 0
+(VL-INFP 1.5) -> nil errno 0
+(VL-INFP NIL) -> ERROR errno 0
+(VL-INFP "a") -> ERROR errno 0
+(VL-INFP 'A) -> ERROR errno 0
+(VL-INFP '(1.0)) -> ERROR errno 0
+(VL-INFP T) -> ERROR errno 0
+(VL-INFP RV-E) -> ERROR errno 0
+(VL-INFP (EXP 1000.0)) -> T errno 0
+(VL-INFP (- (EXP 1000.0))) -> T errno 0
+(VL-INFP (- (EXP 1000.0) (EXP 1000.0))) -> nil errno 0
+(VL-INFP (SQRT -1.0)) -> ERROR errno 0
+(VL-INFP 1e+308) -> nil errno 0
+(VL-INFP (* 1e+308 10.0)) -> T errno 0
+(VL-INFP) -> ERROR errno 0
+(VL-INFP 1.0 2.0) -> ERROR errno 0
+END

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.304 / alfe 2.6.304 /
-read-autolisp 2.6.304). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.305 / alfe 2.6.305 /
+read-autolisp 2.6.305). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2274,6 +2274,16 @@ gives a number, but T under the dialects of BricsCAD. ~vl-unload-vlx~ of what is
 Under the dialects of Windows ~getenv~ finds names in either case, and knows ~TEMP~, ~TMP~, ~USERPROFILE~ and ~OS~ where the system
 has them not. Under those of AutoCAD the registry functions take only the full names of the root keys, in capitals. New warning
 ~[namespace-answer]~.
+
+*2.6.305*: *The functions that BricsCAD adds to AutoLISP.* ~power~ always gives a real: ~(power 2 -1)~ is 0.5, it was 1. The ~vle-~
+functions of lists take a dotted list, whose end they pass over; ~vle-list-massoc~ of an empty list is an error, and ~nil~ is in no
+intersection. ~vle-search~ gives the index only for ~T~ as its third argument, which the dialects of BricsCAD demand.
+~vle-vector-getperpvector~ gives the vector turned by a right angle in the plane XY, with the length 1; ~vle-vector-angletoref~ an
+angle between 0 and 2 pi, never a negative one. The predicates of vectors compare as BricsCAD does, with 1e-12 for equal vectors and
+1e-10 for lengths and products. ~vle-roundto~, ~vle-itoa32~, ~vle-int64to32~, ~vle-aci2rgb~ and ~vle-rgb2aci~ take reals, and the
+colours refuse numbers out of range. ~atanh~ of 1 and -1 is an infinity, and ~atanh~, ~asin~ and ~acos~ of numbers out of range are
+the NaN. ~fnsplitl~ splits at backslashes too, and at the letter of a drive; under the dialects of AutoCAD it is ~nil~ for a folder
+and for a name with ~*~. ~vl-nanp~ and ~vl-infp~ refuse what is no number, ~xstrcase~ a second argument.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
