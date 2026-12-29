@@ -4030,8 +4030,9 @@ Value as its TextString; both are read through the façade as well."
   ;; deleting an absent entry returns nil.
   (is (null (%vla "(vl-load-com)(vlax-ldata-delete \"D\" \"absent\")"))))
 
-(test vlax-ldata-private-and-public-namespaces-are-separate
-  (is (equal '(10 20)
+(test vlax-ldata-private-data-are-the-same-outside-a-vlx
+  ;; probe-ldata-on-entities.lsp, AutoCAD 2022 and BricsCAD V25
+  (is (equal '(20 20)
              (%vla (concatenate 'string
                                 "(vl-load-com)"
                                 "(vlax-ldata-put \"D\" \"k\" 10)"

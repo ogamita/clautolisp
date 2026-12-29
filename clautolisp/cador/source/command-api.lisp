@@ -408,6 +408,10 @@ cannot stay open."
       (setf (run-tokens run) tokens (run-wants-more run) nil (run-wants-line run) nil (run-again-p run) t
             (run-count run) clautolisp.drawing:*drawing-modification-count*)
       (return-from %start-run run)))
+  ;; the dictionary of names is not to be made by the command: what the program puts in it meanwhile would be lost
+  (unless (or lisp (member name *commands-of-one-call* :test #'string-equal)
+              clautolisp.autolisp-runtime:*command-synchronous-p*)
+    (funcall '%ensure-root-dictionary host))
   (let ((before (first (funcall 'undo-state-entries (funcall '%undo-state host)))))
     (funcall 'cador-undo-record-command host name)
     (unless (or lisp (member name *commands-of-one-call* :test #'string-equal)

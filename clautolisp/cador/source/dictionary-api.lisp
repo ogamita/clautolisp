@@ -280,6 +280,40 @@ lines, the highest first."
 (defmethod host-namedobjdict ((host cador))
   (handle->ename host (clautolisp.drawing:entity-handle-id (%ensure-root-dictionary host))))
 
+;;; The functions of dictionaries, as AutoCAD 2022 and BricsCAD V25 have them (probes/sunset/probe-dictionary-functions.lsp,
+;;; -2, 2026-12-29). Each gives its result and, when that is NIL, the ERRNO of AutoCAD; BricsCAD leaves ERRNO.
+
+(defun %dictnext-place (host dictionary)
+  "What DICTNEXT gave last from DICTIONARY, a handle: (:key KEY), or (:seen KEY...); NIL at the start."
+  (gethash dictionary (cador-dictnext-iterators host)))
+
+(defun %note-dictnext-place (host dictionary key &key from-the-start)
+  "The next DICTNEXT goes on after KEY."
+  (setf (gethash dictionary (cador-dictnext-iterators host))
+        (cond ((null key) nil)
+              ((not (%bricscad-p)) (list :key key))
+              (from-the-start
+               (cons :seen (loop for (other) in (clautolisp.drawing:dictionary-entries-as-made
+                                                 (cador-active-drawing host) dictionary)
+                                 collect other until (string-equal other key))))
+              (t (list* :seen key (rest (%dictnext-place host dictionary)))))))
+
+(defun %dictnext-entry (host dictionary)
+  "The (KEY . HANDLE) after the place of DICTNEXT: by key, or in the order of making on BricsCAD. Entries that were
+added or removed meanwhile are minded."
+  (let* ((drawing (cador-active-drawing host))
+         (place (%dictnext-place host dictionary))
+         (entries (if (%bricscad-p)
+                      (clautolisp.drawing:dictionary-entries-as-made drawing dictionary)
+                      (clautolisp.drawing:dictionary-object-entries drawing dictionary))))
+    (find-if (lambda (entry)
+               (and (safe-find-entity drawing (cdr entry))
+                    (case (first place)
+                      ((nil) t)
+                      (:key (string-greaterp (car entry) (second place)))
+                      (t (not (member (car entry) (rest place) :test #'string-equal))))))
+             entries)))
+
 (defmethod host-dictsearch ((host cador) dict-ename name &key next-after)
   (let* ((drawing (cador-active-drawing host))
          (dict-handle (%require-dict-handle host dict-ename 'dictsearch)))
@@ -291,60 +325,92 @@ lines, the highest first."
           ;; The optional NEXT-AFTER flag primes the dictnext walk to
           ;; resume just past this entry (vendor dictsearch 3rd arg).
           (when next-after
-            (let* ((entries (clautolisp.drawing:dictionary-object-entries drawing dict-handle))
-                   (tail (member key entries :test #'string-equal :key #'car)))
-              (setf (gethash dict-handle (cador-dictnext-iterators host))
-                    (rest tail))))
+            (%note-dictnext-place host dict-handle key :from-the-start t))
           (%dict-member-view host member))))))
 
 (defmethod host-dictnext ((host cador) dict-ename &key rewind)
-  (let* ((drawing (cador-active-drawing host))
-         (dict-handle (%require-dict-handle host dict-ename 'dictnext)))
-    (when dict-handle
-      (let ((iterators (cador-dictnext-iterators host)))
-        (when (or rewind (not (nth-value 1 (gethash dict-handle iterators))))
-          (setf (gethash dict-handle iterators)
-                (clautolisp.drawing:dictionary-object-entries drawing dict-handle)))
-        ;; Skip entries whose object has vanished; return the first live
-        ;; member view, or nil at end-of-dictionary.
-        (loop
-          (let ((remaining (gethash dict-handle iterators)))
-            (when (null remaining) (return nil))
-            (let ((entry (first remaining)))
-              (setf (gethash dict-handle iterators) (rest remaining))
-              (let ((view (%dict-member-view host (cdr entry))))
-                (when view (return view))))))))))
+  (let ((dict-handle (%require-dict-handle host dict-ename 'dictnext)))
+    (cond ((null dict-handle) (values nil 19))
+          (t
+           (when rewind (%note-dictnext-place host dict-handle nil))
+           (let ((entry (%dictnext-entry host dict-handle)))
+             (when entry
+               (%note-dictnext-place host dict-handle (car entry))
+               (%dict-member-view host (cdr entry))))))))
+
+(defun %starred-key (host dictionary)
+  "The key that a name beginning with * becomes in DICTIONARY: *A and a number."
+  (format nil "*A~D"
+          (1+ (loop with most = 0
+                    for (key) in (clautolisp.drawing:dictionary-object-entries (cador-active-drawing host) dictionary)
+                    when (and (> (length key) 2) (string-equal "*A" key :end2 2)
+                              (every #'digit-char-p (subseq key 2)))
+                      do (setf most (max most (parse-integer key :start 2)))
+                    finally (return most)))))
+
+(defun %new-dictionary-key (host dictionary key)
+  "The key that KEY becomes in DICTIONARY; NIL when it may not be a key."
+  (cond ((and (plusp (length key)) (char= #\* (char key 0))) (%starred-key host dictionary))
+        ((%refused-record-name-p key) nil)
+        (t key)))
 
 (defmethod host-dictadd ((host cador) dict-ename name object-ename)
   (let* ((drawing (cador-active-drawing host))
-         (dict-handle (%require-dict-handle host dict-ename 'dictadd)))
-    (when dict-handle
-      (let ((key (cador-string-value name))
-            (object-handle (ename->handle object-ename 'dictadd host)))
-        (when (and key
-                   (clautolisp.drawing:dictionary-add-entry
-                    drawing dict-handle key object-handle))
-          object-ename)))))
+         (dictionary (%require-dict-handle host dict-ename 'dictadd))
+         (given (cador-string-value name))
+         (handle (ename->handle object-ename 'dictadd host))
+         (object (safe-find-entity drawing handle))
+         (key (and dictionary given (%new-dictionary-key host dictionary given))))
+    (cond ((null dictionary) (values nil 1046))
+          ((null object) (values nil 1080))
+          ((null key) (values nil 1033))
+          ((clautolisp.drawing:dictionary-member-handle drawing dictionary key) (values nil 1023))
+          ((equalp handle dictionary) (values nil 1034))
+          (t
+           (when (clautolisp.drawing:graphical-entity-p object)
+             (funcall '%report-dictionary "DICTADD" "a graphical entity" "nil" "the entity, added")
+             (unless (%bricscad-p) (return-from host-dictadd (values nil 1034))))
+           (and (clautolisp.drawing:dictionary-add-entry drawing dictionary key handle) object-ename)))))
 
 (defmethod host-dictremove ((host cador) dict-ename name)
   (let* ((drawing (cador-active-drawing host))
-         (dict-handle (%require-dict-handle host dict-ename 'dictremove)))
-    (when dict-handle
-      (let* ((key (cador-string-value name))
-             (removed (and key (clautolisp.drawing:dictionary-remove-entry
-                                drawing dict-handle key))))
-        (and removed (handle->ename host removed))))))
+         (dictionary (%require-dict-handle host dict-ename 'dictremove))
+         (key (cador-string-value name))
+         (member (and dictionary key (clautolisp.drawing:dictionary-member-handle drawing dictionary key))))
+    (cond ((null member) (values nil 19))
+          (t
+           (let ((keptp (and (string-equal key "ACAD_GROUP")
+                             (equalp dictionary (clautolisp.drawing:drawing-root-dictionary-handle drawing)))))
+             (when keptp
+               (funcall '%report-dictionary "DICTREMOVE" "the entry ACAD_GROUP" "the entity name, the entry stays"
+                        "the entity name, the entry removed"))
+             (unless (and keptp (not (%bricscad-p)))
+               (clautolisp.drawing:dictionary-remove-entry drawing dictionary key))
+             (values (handle->ename host member) (and keptp 1033)))))))
 
 (defmethod host-dictrename ((host cador) dict-ename old new)
   (let* ((drawing (cador-active-drawing host))
-         (dict-handle (%require-dict-handle host dict-ename 'dictrename)))
-    (when dict-handle
-      (let ((old-key (cador-string-value old))
-            (new-key (cador-string-value new)))
-        (when (and old-key new-key
-                   (clautolisp.drawing:dictionary-rename-entry
-                    drawing dict-handle old-key new-key))
-          (clautolisp.autolisp-runtime:make-autolisp-string new-key))))))
+         (dictionary (%require-dict-handle host dict-ename 'dictrename))
+         (old-key (cador-string-value old))
+         (given (cador-string-value new))
+         (member (and dictionary old-key (clautolisp.drawing:dictionary-member-handle drawing dictionary old-key)))
+         (new-key (and member given (%new-dictionary-key host dictionary given))))
+    (cond ((null dictionary) (values nil 1046))
+          ((null member)
+           (values nil (if (and given (clautolisp.drawing:dictionary-member-handle drawing dictionary given)) 1023 1022)))
+          ;; refused on both products
+          ((and (string-equal old-key "ACAD_GROUP")
+                (equalp dictionary (clautolisp.drawing:drawing-root-dictionary-handle drawing)))
+           (values nil 1033))
+          ((null new-key) (values nil 1033))
+          ((and (string-equal old-key new-key)
+                (progn (funcall '%report-dictionary "DICTRENAME" "the key that the entry has, or another case of it" "nil"
+                                "the new key")
+                       (not (%bricscad-p))))
+           (values nil 1023))
+          ((clautolisp.drawing:dictionary-rename-entry drawing dictionary old-key new-key)
+           (clautolisp.autolisp-runtime:make-autolisp-string given))
+          (t (values nil 1023)))))
 
 (defmethod host-dictobjname ((host cador) dict-ename name)
   (let* ((drawing (cador-active-drawing host))

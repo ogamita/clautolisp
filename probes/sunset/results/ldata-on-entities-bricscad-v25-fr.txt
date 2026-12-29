@@ -1,0 +1,14 @@
+product "BricsCAD" "25.0 BricsCAD"
+LDATA on a name (7 (1 . "b") (("k" . 7) ("K2" 1 . "b")) 7 NIL 3) 0
+its extension dictionary ("DICTIONARY" ("k" "K2") (("VLO-VL" (-1 0 5 102 330 102 330 100 90 91 92 300)) ("VLO-VL" (-1 0 5 102 330 102 330 100 90 91 92 300)))) 0
+LDATA by name ((("k" . 7) ("A" . "txt")) "DICTIONARY" ("A" "k") 7) 0
+LDATA groups ((90 . -64512) (91 . 1) (92 . 0) (300 . "7")) 0
+LDATA dictionary by its ename (NIL NIL) 0
+LDATA deleted (T NIL T NIL T T (("K2" 1 . "b"))) 0
+LDATA of none (NIL NIL NIL T) 0
+LDATA nil and names (NIL NIL SYM SYM (("n") ("s" . SYM))) 0
+LDATA in an XRECORD 1 0
+LDATA of a wrong key (ERROR "bad argument type <K> ; expected <STRING> at [vlax-ldata-put]") 0
+LDATA of an odd key (1 1) 0
+LDATA in private (1 1 1) 0
+END

@@ -1,0 +1,37 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+LDATA mixed (((90 . -64512) (91 . 79) (92 . 4) (340 . "<CIRCLE>") (40 . 2.5) (340 . "<LINE>") (40 . 1.5) (300 . "((&VLO-R . 0) (&VLO-E . 1) (&VLO-R . 2) (&VLO-E . 3) (&VLO-R . 0) (&VLO-E . 1))")) (1.5 "<LINE>" 2.5 "<CIRCLE>" 1.5 "<LINE>")) 0
+LDATA two names (((90 . -64512) (91 . 27) (92 . 2) (340 . "<CIRCLE>") (340 . "<LINE>") (300 . "((&VLO-E . 0) (&VLO-E . 1))")) ("<LINE>" "<CIRCLE>")) 0
+LDATA objects (((90 . -64512) (91 . 53) (92 . 3) (340 . "<CIRCLE>") (340 . "<LINE>") (340 . "<LINE>") (300 . "((&VLO-A . 0) (&VLO-E . 1) (&VLO-A . 2) (&VLO-A . 0))")) ("<object>" "<LINE>" "<object>" "<object>")) 0
+LDATA twice (((90 . -64512) (91 . 27) (92 . 1) (40 . 1.5) (300 . "((&VLO-R . 0) (&VLO-R . 0))")) (1.5 1.5)) 0
+LDATA dotted (((90 . -64512) (91 . 25) (92 . 2) (40 . 2.0) (40 . 1.0) (300 . "((&VLO-R . 0) &VLO-R . 1)")) (1.0 . 2.0)) 0
+LDATA nested (((90 . -64512) (91 . 60) (92 . 3) (40 . 4.0) (40 . 2.0) (40 . 1.0) (300 . "(((&VLO-R . 0) ((&VLO-R . 1) \"a\")) (3 &VLO-R . 2) (nil . 5))")) ((1.0 (2.0 "a")) (3 . 4.0) (nil . 5))) 0
+LDATA long24 (((90 . -64512) (91 . 242) (92 . 0) (300 242 "\"0123")) 240) 0
+LDATA long25 (((90 . -64512) (91 . 252) (92 . 0) (300 252 "\"0123")) 250) 0
+LDATA long26 (nil 260) 19
+LDATA long51 (nil 510) 19
+LDATA long100 (nil 1000) 19
+LDATA long list (nil ("01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789" "01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789" 1.5)) 19
+LDATA tab (((90 . -64512) (91 . 9) (92 . 0) (300 . "\"a\\tb\\rc\"")) "a\tb\rc") 0
+LDATA bar (((90 . -64512) (91 . 3) (92 . 0) (300 . "ABC")) ABC) 0
+LDATA quote (((90 . -64512) (91 . 9) (92 . 0) (300 . "(QUOTE A)")) (QUOTE A)) 0
+LDATA variant (nil #<variant 2 3>) 19
+LDATA array (nil #<safearray...>) 19
+LDATA application (((90 . -64512) (91 . 3) (92 . 0) (300 . "nil")) "<object>") 0
+LDATA document (((90 . -64512) (91 . 3) (92 . 0) (300 . "nil")) "<object>") 0
+LDATA selection (nil <Selection set: 2>) 19
+read r2 (((90 . -64512) (91 . 27) (92 . 2) (40 . 2.0) (40 . 1.0) (300 . "((&VLO-R . 0) (&VLO-R . 1))")) (1.0 2.0)) 0
+read r3 (((90 . -64512) (91 . 0)) OTHER) 0
+read r4 (ERROR "type d'argument incorrect: lentityp nil") 1000
+read r5 (ERROR "type d'argument incorrect: lentityp nil") 1000
+read r6 (((90 . -64512) (91 . 19) (92 . 0) (300 . "(1 \"a\" B (QUOTE C))")) (1 "a" B (QUOTE C))) 0
+read r7 (((90 . -64512) (91 . 3) (92 . 0) (300 . "\"é\"")) "é") 0
+LDATA with a symbol as key (1 ("K")) 0
+LDATA with a number as name (ERROR "type d'argument incorrect: doit être une entité ou un dictionnaire OBJET VLA: 5") 0
+LDATA with nil as name (ERROR "type d'argument incorrect: doit être une entité ou un dictionnaire OBJET VLA: nil") 0
+LDATA put twice ((("K" . 2)) nil T) 0
+a name erased (((90 . -64512) (91 . 17) (92 . 0) (300 . "(1 (&VLO-E . -1))")) (1 "<erased>")) 0
+LDATA deleted from an entity (nil (-1 0 5 102 360 102 330 100 67 410 8 100 10 11 210)) 0
+LDATA on a layer (1 (("k" . 1))) 0
+LDATA of an erased entity (ERROR "impossible de créer un dictionnaire: 44") 0
+LDATA in the dictionary of names (1 1 T nil) 19
+END

@@ -2007,6 +2007,25 @@ it depends on the data."
  '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-system.issue")))
 
 (register-dialect-warning
+ :tag "dictionary-entry"
+ :title "The entries of dictionaries"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [dictionary-entry] in C:DEMO: DICTADD given a graphical entity: nil on AutoCAD, the entity, added on BricsCAD"
+ :strict :warn
+ :dialects
+ "Measured on AutoCAD 2022 and BricsCAD V25. DICTADD of a graphical entity, DICTRENAME to
+the key that the entry has or to another case of it, DICTREMOVE of ACAD_GROUP, ENTDEL of a
+dictionary; VLAX-LDATA-PUT with a symbol as key, with a key or a name that a dictionary may
+not have, or with the name of an object that is no dictionary. The BricsCAD dialects do as
+BricsCAD, the others as AutoCAD. A warning under --strict too: it depends on the data."
+ :rationale
+ "A program that keeps data this way finds nothing on the other product."
+ :references
+ '(("probe" . "probes/sunset/probe-dictionary-functions-2.lsp") ("probe" . "probes/sunset/probe-ldata-objects.lsp")))
+
+(register-dialect-warning
  :tag "character-code"
  :title "Character codes outside 0 to 255"
  :kind :vendor-divergence

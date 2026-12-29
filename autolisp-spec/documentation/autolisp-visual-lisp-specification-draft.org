@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.124
+#+VERSION: 0.14.125
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67902,6 +67902,25 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: the functions of dictionaries
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-dictionary-functions.lsp~, ~-2~).
+- A key may not be empty, have one of the characters that names of records may not have, nor begin or end with a blank: ~dictadd~ and ~dictrename~ give ~nil~. A key that begins with ~*~ becomes ~*A~ and a number; ~dictrename~ still returns the text given. Keys are compared without case.
+- ~dictadd~ of a graphical entity gives ~nil~ on AutoCAD; BricsCAD adds it. An object may have several keys.
+- ~dictrename~ to the key that the entry has, or to another case of it, gives ~nil~ on AutoCAD; BricsCAD changes the key.
+- ~dictnext~ goes by the keys on AutoCAD, in the order in which the entries were made on BricsCAD; ~entget~ lists them by the keys on both. Entries added or removed meanwhile are minded.
+- ~entdel~ of an object in a dictionary takes its entry away; a second ~entdel~ brings the object back, not the entry. ~entdel~ of a dictionary erases it with all it holds on AutoCAD, and gives ~nil~ on BricsCAD.
+- ~dictremove~ of ~ACAD_GROUP~ returns the entity name on both, but the entry stays on AutoCAD.
+- ERRNO on AutoCAD (BricsCAD leaves it): 1023 the key is there, 1033 a key that is not valid, 1034 a graphical entity, 1046 no dictionary, 1080 an erased object, 1022 ~dictrename~ of a key that is not there, 19 for ~dictsearch~, ~dictremove~ and ~dictnext~.
+- Two entity names of one entity are ~eq~ and ~equal~; ~=~ gives ~nil~ unless both are the same value.
+
+*** Measured: where VLAX-LDATA keeps its values
+Measured on the same day (~probe-ldata-on-entities.lsp~, ~probe-ldata-objects.lsp~, ~-2~). A value is an object ~VLO-VL~ under its key: in a dictionary of the name given, in the dictionary of names, or in the extension dictionary of the entity, record or object given; an entity name will do. Its groups are ~(100 . "vlo_VL")~, ~(90 . -64512)~, 91 the length of the text, 92 the number of the groups that follow, 40 and 340 for reals and for entities and objects, and 300, the text of the value, where ~(&VLO-R . n)~, ~(&VLO-E . n)~ and ~(&VLO-A . n)~ stand for them.
+- AutoCAD numbers these values together and gives equal ones one place; BricsCAD numbers the reals and the others apart, and writes the reals first.
+- ~vlax-ldata-list~ goes from the last key to the first on AutoCAD, in the order of making on BricsCAD.
+- The argument for private data makes no difference outside a VLX.
+- A symbol as key is taken by AutoCAD, an error on BricsCAD. A key that is not valid for a dictionary is not kept on AutoCAD, though the value is returned; BricsCAD keeps it.
+- Where another object has the name, AutoCAD keeps nothing, BricsCAD puts a dictionary in its place. BricsCAD erases the dictionary with its last value.
 
 *** clautolisp: records made by ENTMAKE
 

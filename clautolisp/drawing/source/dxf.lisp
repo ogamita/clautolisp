@@ -439,6 +439,7 @@ records, whose (0 . TYPE) names the record type."
     ("TABLEGEOMETRY" "AcDbTableGeometry" nil 1152)
     ("TABLESTYLE" "AcDbTableStyle" nil 4095)
     ("VISUALSTYLE" "AcDbVisualStyle" nil 4095)
+    ("VLO-VL" "vlo_VL" "VL|AutoLISP based application" 129)
     ("WIPEOUT" "AcDbWipeout" "WipeOut" 127 t)
     ("WIPEOUTVARIABLES" "AcDbWipeoutVariables" "WipeOut" 0))
   "(TYPE CLASS APPLICATION FLAGS GRAPHICAL): APPLICATION is NIL for ObjectDBX Classes.")
