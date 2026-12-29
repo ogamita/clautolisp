@@ -1849,6 +1849,40 @@ A program that works on one product hears of other events, or stops with an erro
 - probe: probes/sunset/probe-reactor-functions.lsp
 - probe: probes/sunset/probe-reactor-functions-2.lsp
 
+** =[namespace-answer]= --- a function of namespaces and applications that the products answer in another way
+
+*** Message
+
+: [namespace-answer] in C:DEMO: VL-BB-SET given a symbol or an error object: it is put there on AutoCAD, nil is on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+VL-BB-SET of a function, or of a list with one, is an error on AutoCAD 2022; BricsCAD V25 puts
+nil on the blackboard for a function, and for a symbol, a file and an error object, which AutoCAD
+puts there but for the file, an error. VL-ACAD-DEFUN gives the number of the function on AutoCAD,
+as documented, T on BricsCAD. VL-DOC-IMPORT from a program of the document is nil or an error on
+AutoCAD, T on BricsCAD; VL-DOC-EXPORT of what is no name an error, T. VL-UNLOAD-VLX and
+VL-LIST-EXPORTED-FUNCTIONS of an application that is not loaded are errors on AutoCAD. The dialects
+of BricsCAD do as it does, the others follow AutoCAD, but without these last errors where no
+product is followed.
+
+*** Why it matters
+
+What one drawing leaves for another on the blackboard is not there on the other product.
+
+*** References
+
+- probe: probes/sunset/probe-namespaces.lsp
+- probe: probes/sunset/probe-namespaces-2.lsp
+
 ** =[member-value]= --- a value given to a property or a method that the products take in another way
 
 *** Message

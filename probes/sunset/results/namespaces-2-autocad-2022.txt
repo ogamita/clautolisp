@@ -1,0 +1,99 @@
+product "AutoCAD"
+(PROGN (ENTMAKE (QUOTE ((0 . "POINT") (10 1.0 1.0 0.0)))) (SETQ NS-EN (ENTLAST) NS-SS (SSGET "_X")) (TYPE NS-EN)) -> ENAME errno 0
+(VL-BB-SET (QUOTE NS-1) NS-EN) -> ERROR errno 0
+(VL-BB-REF (QUOTE NS-1)) -> nil errno 0
+(VL-BB-SET (QUOTE NS-1) 7) -> 7 errno 0
+(VL-BB-SET (QUOTE NS-1) NS-EN) -> ERROR errno 0
+(VL-BB-REF (QUOTE NS-1)) -> 7 errno 0
+(TYPE (VL-CATCH-ALL-APPLY (QUOTE VL-BB-SET) (LIST (QUOTE NS-2) (LIST 1 NS-EN)))) -> VL-CATCH-ALL-APPLY-ERROR errno 0
+(TYPE (VL-BB-REF (QUOTE NS-2))) -> nil errno 0
+(LENGTH (VL-BB-REF (QUOTE NS-2))) -> 0 errno 0
+(TYPE (CADR (VL-BB-REF (QUOTE NS-2)))) -> nil errno 0
+(CAR (VL-BB-REF (QUOTE NS-2))) -> nil errno 0
+(PROGN (VL-BB-SET (QUOTE NS-3) (LIST (QUOTE ABC) "a" nil T)) (VL-BB-REF (QUOTE NS-3))) -> (ABC "a" nil T ) errno 0
+(VL-BB-SET (QUOTE NS-4) T) -> T errno 0
+(VL-BB-REF (QUOTE NS-4)) -> T errno 0
+(VL-BB-SET (QUOTE NS-5) (QUOTE (A . B))) -> (A . B) errno 0
+(VL-BB-REF (QUOTE NS-5)) -> (A . B) errno 0
+(TYPE (CAR (VL-BB-REF (QUOTE NS-5)))) -> SYM errno 0
+(VL-BB-SET (QUOTE NS-6) :vlax-true) -> :vlax-true errno 0
+(VL-BB-REF (QUOTE NS-6)) -> :vlax-true errno 0
+(VL-BB-SET (QUOTE NS-7) (QUOTE nil)) -> nil errno 0
+(VL-BB-SET (QUOTE NS-8) (QUOTE PI)) -> PI errno 0
+(VL-BB-REF (QUOTE NS-8)) -> PI errno 0
+(TYPE (VL-BB-SET (QUOTE NS-9) (vlax-make-safearray vlax-vbDouble (QUOTE (0 . 2))))) -> ERROR errno 0
+(TYPE (VL-BB-REF (QUOTE NS-9))) -> nil errno 0
+(TYPE (VL-BB-SET (QUOTE NS-10) (LIST NS-SS))) -> ERROR errno 0
+(TYPE (VL-BB-REF (QUOTE NS-10))) -> nil errno 0
+(TYPE (CAR (VL-BB-REF (QUOTE NS-10)))) -> nil errno 0
+(TYPE (VL-BB-SET (QUOTE NS-11) (LIST (vlax-make-variant 5)))) -> ERROR errno 0
+(TYPE (CAR (VL-BB-REF (QUOTE NS-11)))) -> nil errno 0
+(TYPE (VL-BB-SET (QUOTE NS-12) (vlax-ename->vla-object NS-EN))) -> VLA-OBJECT errno 0
+(TYPE (VL-BB-REF (QUOTE NS-12))) -> VLA-OBJECT errno 0
+(EQUAL (VL-BB-REF (QUOTE NS-12)) (vlax-ename->vla-object NS-EN)) -> T errno 0
+(TYPE (VL-BB-SET (QUOTE NS-13) (LIST CAR))) -> ERROR errno 0
+(TYPE (VL-BB-REF (QUOTE NS-13))) -> nil errno 0
+(PROGN (SETQ NS-FI (OPEN OKW-RESULT-FILE "r")) (TYPE (VL-BB-SET (QUOTE NS-14) NS-FI))) -> ERROR errno 0
+(TYPE (VL-BB-REF (QUOTE NS-14))) -> nil errno 0
+(CLOSE NS-FI) -> nil errno 0
+(TYPE (VL-BB-SET (QUOTE NS-15) (VL-CATCH-ALL-APPLY (QUOTE /) (QUOTE (1 0))))) -> VL-CATCH-ALL-APPLY-ERROR errno 0
+(TYPE (VL-BB-REF (QUOTE NS-15))) -> VL-CATCH-ALL-APPLY-ERROR errno 0
+(VL-BB-SET (QUOTE NS-16) 1.5) -> 1.5000 errno 0
+(VL-BB-REF (QUOTE NS-16)) -> 1.5000 errno 0
+(VL-BB-REF "NS-16") -> 1.5000 errno 0
+(VL-BB-REF "Ns-16") -> 1.5000 errno 0
+(VL-BB-SET "a b" 4) -> 4 errno 0
+(VL-BB-REF "a b") -> 4 errno 0
+(VL-BB-REF "A B") -> 4 errno 0
+(VL-BB-SET (QUOTE NS-17) (QUOTE (LAMBDA (X) X))) -> (LAMBDA (X ) X ) errno 0
+(VL-BB-REF (QUOTE NS-17)) -> (LAMBDA (X ) X ) errno 0
+((EVAL (VL-BB-REF (QUOTE NS-17))) 3) -> 3 errno 0
+(PROGN (DEFUN NS-G (/ NS-V) (SETQ NS-V 1) (NS-H) NS-V) (DEFUN NS-H nil (VL-DOC-SET (QUOTE NS-V) 2)) (NS-G)) -> 2 errno 0
+NS-V -> nil errno 0
+(PROGN (DEFUN NS-G (/ NS-V) (SETQ NS-V 1) (VL-PROPAGATE (QUOTE NS-V))) (NS-G)) -> 1 errno 0
+NS-V -> nil errno 0
+(VL-DOC-SET "ns b" 3) -> 3 errno 0
+(VL-DOC-REF "NS B") -> 3 errno 0
+(VL-DOC-SET "" 1) -> 1 errno 0
+(VL-DOC-REF "") -> 1 errno 0
+(VL-DOC-SET "pi" 3) -> 3 errno 0
+PI -> 3 errno 0
+(VL-DOC-SET (QUOTE PI) PI) -> 3 errno 0
+(VL-DOC-SET :NS-K 4) -> ERROR errno 0
+(VL-DOC-REF :NS-K) -> ERROR errno 0
+:NS-K -> nil errno 0
+(VL-DOC-SET (QUOTE NS-W) NS-EN) -> <ename> errno 0
+(TYPE NS-W) -> ENAME errno 0
+(GETENV "MaxHatch") -> "100000" errno 0
+(GETENV "MaxArray") -> "100000" errno 0
+(GETENV "MAXARRAY") -> nil errno 0
+(GETENV "DefaultFormatForSave") -> "64" errno 0
+(GETENV "Measureinit") -> "1" errno 0
+(GETENV "InsUnitsDefSource") -> nil errno 0
+(GETENV "CmdLine.ForeColor") -> "0" errno 0
+(GETENV "ShowPaperMargins") -> "1" errno 0
+(GETENV "MaxObjectMemory") -> nil errno 0
+(TYPE (GETENV "PrinterConfigDir")) -> STR errno 0
+(TYPE (GETENV "PrinterDescDir")) -> STR errno 0
+(TYPE (GETENV "PrinterStyleSheetDir")) -> STR errno 0
+(TYPE (GETENV "TempDirectory")) -> STR errno 0
+(TYPE (GETENV "AcadCfg")) -> STR errno 0
+(GETENV "Pi") -> nil errno 0
+(TYPE (GETENV "tmp")) -> STR errno 0
+(TYPE (GETENV "USERPROFILE")) -> STR errno 0
+(TYPE (GETENV "windir")) -> STR errno 0
+(GETENV "OS") -> "Windows_NT" errno 0
+(TYPE (GETENV "NUMBER_OF_PROCESSORS")) -> STR errno 0
+(VL-VLX-LOADED-P "acad") -> nil errno 0
+(VL-LIST-EXPORTED-FUNCTIONS (QUOTE (1))) -> ERROR errno 0
+(TYPE (VL-LIST-EXPORTED-FUNCTIONS "")) -> ERROR errno 0
+(VL-ACAD-DEFUN (QUOTE CAR)) -> 2174 errno 0
+(VL-ACAD-UNDEFUN (QUOTE CAR)) -> 2174 errno 0
+(VL-ACAD-UNDEFUN "ns-none") -> nil errno 0
+(VL-ACAD-DEFUN (QUOTE (A))) -> ERROR errno 0
+(PROGN (DEFUN NS-J nil 5) (TYPE (VL-ACAD-DEFUN (QUOTE NS-J)))) -> INT errno 0
+(= (VL-ACAD-DEFUN (QUOTE NS-J)) (VL-ACAD-DEFUN (QUOTE NS-J))) -> T errno 0
+(TYPE (VL-ACAD-UNDEFUN (QUOTE NS-J))) -> INT errno 0
+(NS-J) -> 5 errno 0
+(VL-ACAD-UNDEFUN (QUOTE NS-J)) -> nil errno 0
+END

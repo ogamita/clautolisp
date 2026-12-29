@@ -1439,6 +1439,29 @@ does; the others follow AutoCAD, but for VLR-OWNER-REMOVE and VLR-NOTIFICATION."
    ("probe" . "probes/sunset/probe-reactor-functions-2.lsp")))
 
 (register-dialect-warning
+ :tag "namespace-answer"
+ :title "a function of namespaces and applications that the products answer in another way"
+ :kind :vendor-divergence
+ :strict :warn
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [namespace-answer] in C:DEMO: VL-BB-SET given a symbol or an error object: it is put there on AutoCAD, nil is on BricsCAD"
+ :dialects
+ "VL-BB-SET of a function, or of a list with one, is an error on AutoCAD 2022; BricsCAD V25 puts
+nil on the blackboard for a function, and for a symbol, a file and an error object, which AutoCAD
+puts there but for the file, an error. VL-ACAD-DEFUN gives the number of the function on AutoCAD,
+as documented, T on BricsCAD. VL-DOC-IMPORT from a program of the document is nil or an error on
+AutoCAD, T on BricsCAD; VL-DOC-EXPORT of what is no name an error, T. VL-UNLOAD-VLX and
+VL-LIST-EXPORTED-FUNCTIONS of an application that is not loaded are errors on AutoCAD. The dialects
+of BricsCAD do as it does, the others follow AutoCAD, but without these last errors where no
+product is followed."
+ :rationale
+ "What one drawing leaves for another on the blackboard is not there on the other product."
+ :references
+ '(("probe" . "probes/sunset/probe-namespaces.lsp")
+   ("probe" . "probes/sunset/probe-namespaces-2.lsp")))
+
+(register-dialect-warning
  :tag "member-value"
  :title "a value given to a property or a method that the products take in another way"
  :kind :vendor-divergence

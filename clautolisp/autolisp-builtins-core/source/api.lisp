@@ -494,50 +494,91 @@ really is the implementation this file names for it. NIL otherwise."
       nil
       (autolisp-vl-symbol-value object)))
 
+;;; The names of the blackboard and of the document's namespace, and what the blackboard takes. Measured with AutoCAD 2022 and BricsCAD V25:
+;;; probe-namespaces.lsp and -2.lsp.
+
+(defun %namespace-divergence (operator given autocad bricscad)
+  (%divergence "namespace-answer" operator given autocad bricscad))
+
+(defun %namespace-name (object operator)
+  "The symbol that OBJECT, a symbol or a string, names, or an error."
+  (cond ((and (typep object 'autolisp-string)
+              ;; an empty name does for VL-DOC-REF and VL-DOC-SET
+              (or (plusp (length (autolisp-string-value object))) (not (%bricscad-product-p)) (not (search "BB" operator))))
+         (intern-autolisp-symbol (string-upcase (autolisp-string-value object))))
+        ((and (null object) (string= operator "VL-DOC-REF"))
+         (%divergence "nil-argument" operator "nil" "an error" "nil")
+         (if (%bricscad-product-p) nil (%refuse-namespace-name object operator)))
+        ((and (null object) (search "BB" operator))
+         (%divergence "nil-argument" operator "nil" "an error" "taken for a name")
+         (if (%bricscad-product-p) (intern-autolisp-symbol "NIL") (%refuse-namespace-name object operator)))
+        ((typep object 'autolisp-symbol) object)
+        (t (%refuse-namespace-name object operator))))
+
+(defun %refuse-namespace-name (object operator)
+  (signal-builtin-argument-error :invalid-symbol-argument operator "~A expects an AutoLISP symbol, got ~S." operator object))
+
+(defun %of-one-document-p (value)
+  "True when VALUE is, or a list VALUE holds, what the blackboard does not take: entity names, selection sets, VARIANTs, SAFEARRAYs and files."
+  (loop while (consp value)
+        when (%of-one-document-p (car value)) do (return-from %of-one-document-p t)
+        do (setf value (cdr value)))
+  (or (typep value 'autolisp-ename) (typep value 'autolisp-pickset) (typep value 'autolisp-variant) (typep value 'autolisp-safearray)
+      (typep value 'autolisp-file)))
+
+(defun %function-object-p (value)
+  (or (typep value 'autolisp-subr) (typep value 'autolisp-usubr)))
+
+(defun %holds-function-p (value)
+  (loop while (consp value)
+        when (%holds-function-p (car value)) do (return-from %holds-function-p t)
+        do (setf value (cdr value)))
+  (%function-object-p value))
+
 (defun builtin-vl-bb-ref (object)
-  ;; Both products take the name as a string too; nil is nil on BricsCAD and
-  ;; an error on AutoCAD 2022 (2026-12-22).
-  (when (null object)
-    (%divergence "nil-argument" "VL-BB-REF" "nil" "an error" "nil")
-    (when (%bricscad-product-p)
-      (return-from builtin-vl-bb-ref nil)))
-  (when (typep object 'autolisp-string)
-    (setf object (intern-autolisp-symbol (string-upcase (autolisp-string-value object)))))
-  (unless (typep object 'autolisp-symbol)
-    (signal-builtin-argument-error
-     :invalid-symbol-argument
-     "VL-BB-REF"
-     "VL-BB-REF expects an AutoLISP symbol, got ~S."
-     object))
-  (let ((value (nth-value 0 (blackboard-ref object))))
-    ;; E1, measured: BricsCAD (V25 and V26) answers nil for a symbol stored on
-    ;; the blackboard -- (vl-bb-set 'p 'my-symbol) (vl-bb-ref 'p) => nil, even
-    ;; in the same drawing -- where AutoCAD 2022 returns the symbol. T is kept
-    ;; (not measured; dropping it would break flag values).
-    (cond ((and (typep value 'autolisp-symbol)
-                (not (eq value (autolisp-true))))
-           (%divergence "host-answer" "VL-BB-REF" "the name of a variable that holds a symbol"
-                        "the symbol" "nil")
-           (if (%bricscad-product-p) nil value))
-          (t value))))
+  (nth-value 0 (blackboard-ref (%namespace-name object "VL-BB-REF"))))
 
 (defun builtin-vl-bb-set (symbol value)
-  (unless (typep symbol 'autolisp-symbol)
-    (signal-builtin-argument-error
-     :invalid-symbol-argument
-     "VL-BB-SET"
-     "VL-BB-SET expects an AutoLISP symbol, got ~S."
-     symbol))
-  ;; C3 (cador-multidocument-host D2 §I.5): the blackboard is values-only.
-  ;; Storing a function (subr, user function, or lambda-form) is an error —
-  ;; the blackboard is one shared object per session, and sharing a callable
-  ;; across documents' namespaces is exactly what C3 forbids.
-  (when (callable-value-p value)
-    (signal-builtin-argument-error
-     :blackboard-function-value
-     "VL-BB-SET"
-     "VL-BB-SET stores values only; a function may not be put on the blackboard (C3)."))
-  (blackboard-set symbol value))
+  "Entity names, selection sets, VARIANTs and SAFEARRAYs, in a list too, are errors; VLA-objects are taken. Functions are errors on AutoCAD;
+BricsCAD puts nil for one, as for a symbol, a file and an error object, but takes them in a list."
+  (let ((name (%namespace-name symbol "VL-BB-SET"))
+        (bricscad (%bricscad-product-p)))
+    (flet ((refuse (code)
+             (signal-builtin-argument-error code "VL-BB-SET" "VL-BB-SET: ~S is not to be put on the blackboard, which all documents share." value)))
+      (cond ((or (%function-object-p value) (typep value 'autolisp-file))
+             (%namespace-divergence "VL-BB-SET" "a function or a file" "an error" "nil is put there")
+             (if bricscad (setf value nil) (refuse :blackboard-function-value)))
+            ((or (typep value 'autolisp-catch-all-error)
+                 (and value (typep value 'autolisp-symbol) (not (eq value (autolisp-true)))))
+             (%namespace-divergence "VL-BB-SET" "a symbol or an error object" "it is put there" "nil is")
+             (when bricscad (setf value nil)))
+            ((%of-one-document-p value) (refuse :invalid-blackboard-value))
+            ((%holds-function-p value)
+             (%namespace-divergence "VL-BB-SET" "a list with a function" "an error" "taken")
+             (unless bricscad (refuse :blackboard-function-value)))))
+    (blackboard-set name value)))
+
+(defun %in-document-namespace-p ()
+  "False in a separate-namespace application."
+  (let ((context (current-evaluation-context)))
+    (eq (clautolisp.autolisp-runtime:evaluation-context-current-namespace context)
+        (clautolisp.autolisp-runtime:evaluation-context-current-document context))))
+
+(defun builtin-vl-doc-ref (object)
+  "From a program of the document it is the variable as the program sees it, a local one too."
+  (let ((name (%namespace-name object "VL-DOC-REF")))
+    (cond ((null name) nil)
+          ((%in-document-namespace-p) (nth-value 0 (clautolisp.autolisp-runtime:lookup-variable name)))
+          (t (nth-value 0 (current-document-namespace-ref name))))))
+
+(defun builtin-vl-doc-set (symbol value)
+  "From a program of the document it is SET."
+  (when (null symbol) (%refuse-namespace-name symbol "VL-DOC-SET"))
+  (let ((name (%namespace-name symbol "VL-DOC-SET")))
+    (if (%in-document-namespace-p)
+        (clautolisp.autolisp-runtime:set-autolisp-symbol-value name value)
+        (current-document-namespace-set name value))
+    value))
 
 (defun builtin-vl-propagate (symbol)
   (unless (typep symbol 'autolisp-symbol)
@@ -546,35 +587,19 @@ really is the implementation this file names for it. NIL otherwise."
      "VL-PROPAGATE"
      "VL-PROPAGATE expects an AutoLISP symbol, got ~S."
      symbol))
-  (propagate-variable symbol))
-
-(defun builtin-vl-doc-ref (object)
-  ;; Both products take the name as a string too; nil is nil on BricsCAD and
-  ;; an error on AutoCAD 2022 (2026-12-22).
-  (when (null object)
-    (%divergence "nil-argument" "VL-DOC-REF" "nil" "an error" "nil")
-    (when (%bricscad-product-p)
-      (return-from builtin-vl-doc-ref nil)))
-  (when (typep object 'autolisp-string)
-    (setf object (intern-autolisp-symbol (string-upcase (autolisp-string-value object)))))
-  (unless (typep object 'autolisp-symbol)
-    (signal-builtin-argument-error
-     :invalid-symbol-argument
-     "VL-DOC-REF"
-     "VL-DOC-REF expects an AutoLISP symbol, got ~S."
-     object))
-  (nth-value 0 (current-document-namespace-ref object)))
-
-(defun builtin-vl-doc-set (symbol value)
-  (unless (typep symbol 'autolisp-symbol)
-    (signal-builtin-argument-error
-     :invalid-symbol-argument
-     "VL-DOC-SET"
-     "VL-DOC-SET expects an AutoLISP symbol, got ~S."
-     symbol))
-  (current-document-namespace-set symbol value))
+  (if (%in-document-namespace-p)
+      ;; the variable as the program sees it, a local one too
+      (propagate-variable symbol (current-evaluation-context)
+                          (multiple-value-list (clautolisp.autolisp-runtime:lookup-variable symbol)))
+      (propagate-variable symbol)))
 
 (defun builtin-vl-doc-export (object)
+  "T. A program of the document has no need of it, and nothing is looked up."
+  (when (%in-document-namespace-p)
+    (unless (or (typep object 'autolisp-string) (and object (typep object 'autolisp-symbol)))
+      (%namespace-divergence "VL-DOC-EXPORT" "what is no name" "an error" "T")
+      (unless (%bricscad-product-p) (%refuse-namespace-name object "VL-DOC-EXPORT")))
+    (return-from builtin-vl-doc-export (autolisp-true)))
   (unless (typep object 'autolisp-symbol)
     (signal-builtin-argument-error
      :invalid-symbol-argument
@@ -583,7 +608,17 @@ really is the implementation this file names for it. NIL otherwise."
      object))
   (export-function-to-current-document object))
 
-(defun builtin-vl-doc-import (object)
+(defun builtin-vl-doc-import (&optional (object nil object-p) (function nil function-p))
+  "From a program of the document: nothing to do for a function; the name of an application that isn't there is an error on AutoCAD."
+  (when (%in-document-namespace-p)
+    (%namespace-divergence "VL-DOC-IMPORT" "a name, from a program of the document" "nil for a function, else an error" "T")
+    (when (%bricscad-product-p)
+      (unless object-p (signal-builtin-argument-error :wrong-number-of-arguments "VL-DOC-IMPORT" "VL-DOC-IMPORT needs an argument."))
+      (return-from builtin-vl-doc-import (autolisp-true)))
+    (when (or (not object-p) (and object (typep object 'autolisp-symbol) (not function-p)))
+      (return-from builtin-vl-doc-import nil)))
+  (when (and function-p (typep object 'autolisp-string) (not (typep function 'autolisp-symbol)))
+    (%refuse-namespace-name function "VL-DOC-IMPORT"))
   (cond
     ((typep object 'autolisp-symbol)
      (import-function-from-current-document object))
@@ -13363,6 +13398,17 @@ defvar so the value survives multiple test-image reloads.")
 
 ;;; ---- OS / process / filesystem ----
 
+(defun %windows-environment (name)
+  "What Windows has under NAME, for a dialect of Windows on another system: names are the same in either case there, and there is a folder for
+temporary files."
+  (when (and (plusp (length name)) (%dialect-windows-p (current-evaluation-dialect)))
+    (flet ((is (&rest names) (member name names :test #'string-equal))
+           (folder (path) (string-right-trim "/" (uiop:native-namestring path))))
+      (or (uiop:getenv (string-upcase name))
+          (cond ((is "TEMP" "TMP") (folder (uiop:temporary-directory)))
+                ((is "USERPROFILE") (folder (user-homedir-pathname)))
+                ((is "OS") "Windows_NT"))))))
+
 (defun builtin-getenv (name)
   ;; (getenv "VAR") -> string-or-nil. Reads the process environment
   ;; via uiop:getenv. Per the AutoLISP Spec § GETENV Description,
@@ -13378,7 +13424,8 @@ defvar so the value survives multiple test-image reloads.")
   (let* ((var (autolisp-string-value (require-string name "GETENV")))
          (value (if (string-equal var "ACAD")
                     (clautolisp.autolisp-runtime:autolisp-support-path-string)
-                    (uiop:getenv var))))
+                    (or (uiop:getenv var)
+                        (%windows-environment var)))))
     (if value
         (make-autolisp-string value)
         nil)))
@@ -15575,12 +15622,12 @@ returns no bytes (probe-triage2, job 16923993438), BricsCAD V25 all of them
   "Under the AutoCAD dialects, an error for a registry KEY that does not start
 with a root key: AutoCAD 2022 refuses it in VL-REGISTRY-READ and
 VL-REGISTRY-DESCENDENTS, BricsCAD V25 / V27 answer nil (2026-12-22)."
+  ;; the long names in capitals, before a backslash: anything else is an error there (probe-namespaces.lsp)
   (when (and (not (find (subseq key 0 (or (position #\\ key) (length key)))
                         '("HKEY_CURRENT_USER" "HKEY_LOCAL_MACHINE" "HKEY_CLASSES_ROOT"
-                          "HKEY_USERS" "HKEY_CURRENT_CONFIG"
-                          "HKCU" "HKLM" "HKCR" "HKU" "HKCC")
-                        :test #'string-equal)))
-    (%divergence "host-answer" nil "a key that does not start with a root key" "an error" "nil")
+                          "HKEY_USERS" "HKEY_CURRENT_CONFIG")
+                        :test #'string=)))
+    (%divergence "host-answer" nil "a key that does not start with the full name of a root key, in capitals" "an error" "the value, or nil")
     (when (eq :autocad (%vendor-product))
       (signal-builtin-argument-error
        :invalid-string-argument "VL-REGISTRY"
@@ -15998,9 +16045,24 @@ or read-only property, or a value it does not take, is an error."
 ;;; STUB: VL-* management surface.
 (defun builtin-vl-list-loaded-lisp ()  nil) ; we don't track per-load filenames yet
 (defun builtin-vl-list-loaded-vlx ()   nil) ; no VLX system
-(defun builtin-vl-vlx-loaded-p (name)  (declare (ignore name)) nil)
-(defun builtin-vl-unload-vlx (name)    (declare (ignore name)) nil)
-(defun builtin-vl-list-exported-functions (&optional name) (declare (ignore name)) nil)
+(defun builtin-vl-vlx-loaded-p (name)
+  (cond ((null name)
+         (%divergence "nil-argument" "VL-VLX-LOADED-P" "nil" "an error" "nil")
+         (when (%autocad-product-p) (require-string name "VL-VLX-LOADED-P")))
+        (t (require-string name "VL-VLX-LOADED-P")))
+  nil)
+(defun builtin-vl-unload-vlx (name)
+  (%namespace-divergence "VL-UNLOAD-VLX" "an application that is not loaded" "an error" "T")
+  (cond ((%bricscad-product-p) (autolisp-true))
+        ((%autocad-product-p)
+         (signal-builtin-argument-error :invalid-argument "VL-UNLOAD-VLX" "VL-UNLOAD-VLX: ~S is no loaded application." name))))
+(defun builtin-vl-list-exported-functions (&optional name)
+  (when name
+    (%namespace-divergence "VL-LIST-EXPORTED-FUNCTIONS" "an application that is not loaded" "an error" "all functions")
+    (when (%autocad-product-p)
+      (signal-builtin-argument-error
+       :invalid-argument "VL-LIST-EXPORTED-FUNCTIONS" "VL-LIST-EXPORTED-FUNCTIONS: ~S is no loaded application." name)))
+  nil)
 (defun builtin-command-function (&rest arguments)
   ;; The FUNCTION binding of COMMAND. A direct call
   ;; (command ...) is still the special form (EVAL-COMMAND-FORM), but on
@@ -16070,10 +16132,40 @@ or read-only property, or a value it does not take, is an error."
   (or (null object)
       (typep object 'autolisp-symbol)
       (typep object 'autolisp-string)))
+
+(defvar *acad-functions* '()
+  "The (NAME . NUMBER) of the functions that VL-ACAD-DEFUN made external.")
+
+(defun %acad-function-name (sym operator)
+  "The name of the function SYM, or NIL where BricsCAD gives nil; an error on AutoCAD."
+  (unless (and sym (%vl-acad-defun-name-p sym))
+    (%namespace-divergence operator "what is no name" "an error" "T for nil, nil for the rest")
+    (when (%autocad-product-p) (%refuse-namespace-name sym operator)))
+  (cond ((not (%vl-acad-defun-name-p sym)) nil)
+        ((null sym) "NIL")
+        ((typep sym 'autolisp-string) (string-upcase (autolisp-string-value sym)))
+        (t (autolisp-symbol-name sym))))
+
 (defun builtin-vl-acad-defun (sym)
-  (if (%vl-acad-defun-name-p sym) (autolisp-true) nil))
+  "The number of the function on AutoCAD, as documented; T on BricsCAD."
+  (let ((name (%acad-function-name sym "VL-ACAD-DEFUN")))
+    (when name
+      (%namespace-divergence "VL-ACAD-DEFUN" "a name" "a number" "T")
+      (if (%bricscad-product-p)
+          (autolisp-true)
+          (cdr (or (assoc name *acad-functions* :test #'string=)
+                   (first (push (cons name (1+ (reduce #'max *acad-functions* :key #'cdr :initial-value 0))) *acad-functions*))))))))
+
 (defun builtin-vl-acad-undefun (sym)
-  (if (%vl-acad-defun-name-p sym) (autolisp-true) nil))
+  "The number the function had, nil when it had none; T on BricsCAD."
+  (let ((name (%acad-function-name sym "VL-ACAD-UNDEFUN")))
+    (when name
+      (if (%bricscad-product-p)
+          (autolisp-true)
+          (let ((entry (assoc name *acad-functions* :test #'string=)))
+            (setf *acad-functions* (remove entry *acad-functions*))
+            (cdr entry))))))
+
 (defun builtin-grtext (&optional box text highlight)
   "(grtext [BOX TEXT [HIGHLIGHT]]): no status line to write to. TEXT is returned
 as the products do (2026-12-22): for the mode and coordinate boxes, -1 and -2,

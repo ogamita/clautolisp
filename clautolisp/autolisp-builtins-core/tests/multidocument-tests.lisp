@@ -88,15 +88,17 @@ then evaluate TEXT. Returns the value."
          (host (%md-host context))
          (first (clautolisp.autolisp-host:host-current-document host)))
     (%md-turn context "(entmake '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)))")
-    (%md-turn context "(vl-bb-set 'md-e (entlast))")
+    ;; the blackboard takes no ename (probe-namespaces.lsp)
+    (is (%md-errors-p context "(vl-bb-set 'md-e (entlast))"))
+    (%md-turn context "(setq e (entlast))")
+    (%md-turn context "(vl-propagate 'e)")
     (%md-turn context "(command \"_.NEW\" \"\")")
-    (%md-turn context "(setq e (vl-bb-ref 'md-e))")
     (is (eq :cross-document-dereference (%md-errors-p context "(entget e)")))
     (is (eq :cross-document-dereference
             (%md-errors-p context "(entmod (list (cons -1 e) '(8 . \"0\")))")))
     ;; Back in its drawing, the same ename works.
     (%md-switch-to context first)
-    (is (%md-turn context "(entget (vl-bb-ref (quote md-e)))"))))
+    (is (%md-turn context "(entget e)"))))
 
 (test selection-sets-pickfirst-and-ldata-are-per-document
   (let* ((context (%md-context))

@@ -302,8 +302,8 @@
     (install-core-builtins)
     (let* ((bb-set-fn (find-core-builtin "VL-BB-SET"))
            (sym (intern-autolisp-symbol "C3-KEY"))
-           ;; a minimal lambda-form value: (LAMBDA …) — callable-value-p true.
-           (fn-value (list (intern-autolisp-symbol "LAMBDA")))
+           ;; a function object; a quoted (LAMBDA ...) is a list like others, on both products (probe-namespaces-2.lsp)
+           (fn-value bb-set-fn)
            (code nil))
       (is (= 7 (call-autolisp-function bb-set-fn sym 7)))   ; a plain value is fine
       (handler-case (call-autolisp-function bb-set-fn sym fn-value)
@@ -6673,8 +6673,6 @@ a test run never writes the user's real configuration."
 representative call (complete-unit-tests.issue coverage backfill)."
   (reset-autolisp-symbol-table)
   (dolist (form '("(vl-list-exported-functions)"
-                  "(vl-list-exported-functions \"APP\")"
-                  "(vl-unload-vlx \"foo.vlx\")"
                   ;; vl-propagate is documented "always returns nil"; the stub
                   ;; returns the variable's value, which is nil when unbound.
                   "(vl-propagate 'vl-unbound-probe-var)"))
@@ -6683,34 +6681,13 @@ representative call (complete-unit-tests.issue coverage backfill)."
 
 (test vl-stub-family-returns-true
   "The untested T-returning VL-* stubs each return AutoLISP T
-(complete-unit-tests.issue). vl-acad-defun/undefun are spec'd to return an
-integer; the stub returns T — value-promotion is tracked in
-deferred-stubbed-functions.issue, so this pins current behaviour."
+(complete-unit-tests.issue)."
   (reset-autolisp-symbol-table)
-  (dolist (form '("(vl-acad-defun 'foo)"
-                  "(vl-acad-undefun 'foo)"
-                  "(vl-hidepromptmenu)"
+  (dolist (form '("(vl-hidepromptmenu)"
                   "(vl-showpromptmenu)"))
     (is (string= "T" (autolisp-symbol-name
                       (run-autolisp-string form :setup-fn #'install-core-into)))
         "~A should return AutoLISP T under the stub impl" form)))
-
-(test vl-doc-export-import-return-the-symbol
-  "vl-doc-export returns the exported symbol; vl-doc-import of a known symbol
-returns that symbol (complete-unit-tests.issue literal-snippet coverage — the
-full document-namespace semantics are exercised by
-builtin-document-export-and-import / builtin-document-import-by-application)."
-  (reset-autolisp-symbol-table)
-  (let ((exported (run-autolisp-string
-                   "(progn (defun expfn () 1) (vl-doc-export 'expfn))"
-                   :setup-fn #'install-core-into)))
-    (is (and exported (string= "EXPFN" (autolisp-symbol-name exported)))
-        "vl-doc-export should return the EXPFN symbol, got ~S" exported))
-  (reset-autolisp-symbol-table)
-  (let ((imported (run-autolisp-string "(vl-doc-import 'car)"
-                                       :setup-fn #'install-core-into)))
-    (is (and imported (string= "CAR" (autolisp-symbol-name imported)))
-        "vl-doc-import should return the CAR symbol, got ~S" imported)))
 
 ;;;; ----- complete-unit-tests: VLE-* BricsCAD-extension stub coverage -----
 ;;;; (complete-unit-tests.issue) Backfill the untested VLE-* stubs flagged by

@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.136
+#+VERSION: 0.14.137
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,18 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: the functions of namespaces, applications, the environment and the registry
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-namespaces.lsp~, ~-2.lsp~), with LISPSYS 0 and programs of the document's namespace.
+- ~vl-doc-set~ and ~vl-doc-ref~ act on the variable that the program sees: in a function with a local variable of the name, on that one. ~vl-propagate~ gives the value of that variable, too.
+- ~vl-bb-set~, ~vl-bb-ref~, ~vl-doc-set~ and ~vl-doc-ref~ take the name as a string, in either case and with spaces; ~vl-propagate~ does not. ~nil~ is an error on AutoCAD; on BricsCAD the blackboard has a variable of that name, and ~(vl-doc-ref nil)~ is ~nil~.
+- The blackboard takes numbers, strings, lists and VLA-objects, and keeps a copy of a list. An ename, a selection set, a VARIANT and a SAFEARRAY are errors, in a list too, and leave what was there.
+- A function or a file is an error for ~vl-bb-set~ on AutoCAD; on BricsCAD the answer is ~nil~, and ~nil~ is put there. So it is on BricsCAD with a symbol, but ~T~, and with an error object, which AutoCAD puts there. A list that holds a function is an error on AutoCAD only. A quoted ~(lambda ...)~ is a list.
+- ~vl-doc-export~ of a name is ~T~, without a look at whether it is a function. ~vl-doc-import~ is ~nil~ for a symbol, and an error for an application that is not loaded, on AutoCAD; ~T~ for everything on BricsCAD.
+- ~vl-unload-vlx~ and ~vl-list-exported-functions~ of an application that is not loaded are errors on AutoCAD; on BricsCAD ~T~ and the list of all functions.
+- ~vl-acad-defun~ is a number on AutoCAD, the same for the same function; ~vl-acad-undefun~ is that number, ~nil~ when there is none. Both are ~T~ on BricsCAD.
+- ~getenv~ takes variables of Windows in either case on both; AutoCAD also has values of its profile such as ~MaxHatch~, ~MaxArray~ and ~PrinterStyleSheetDir~, in the exact case.
+- The registry: AutoCAD takes only the full names of the root keys, in capitals and before a backslash; ~HKLM~, small letters, slashes and an empty string are errors. BricsCAD takes the first three, and gives ~nil~ for an unknown root. A backslash at the end does no harm. A REG_DWORD is an integer, a REG_BINARY a list.
 
 *** Measured: what properties and methods of ActiveX objects take
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-members-by-name.lsp~, ~-2.lsp~).
