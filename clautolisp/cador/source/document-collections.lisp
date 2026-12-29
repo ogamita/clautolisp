@@ -1054,7 +1054,7 @@ SummaryInfo of this file, or NIL."
   (let ((type (%collection-type object)))
     (flet ((records (table)
              (mapcar (lambda (name) (%record-vla host table name))
-                     (%table-names-sorted host table)))
+                     (%record-names host table)))
            (entities (handles) (mapcar (lambda (handle) (%handle->vla host handle)) handles)))
       (cond ((%dictionary-type-p type)
              (values (entities (mapcar #'cdr (%dictionary-entries

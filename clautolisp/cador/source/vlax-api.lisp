@@ -195,20 +195,32 @@ itself a live collection of the entities the block owns."
                                     :collection-p t
                                     :collection-kind :views))))
 
-(defun %table-names-sorted (host kind)
-  "The record names of symbol table KIND, sorted case-insensitively."
+(defun %record-place (record)
+  "The place of RECORD in its table: TBLNEXT and the collections of both products give the records in the order in which they were made,
+and a new name leaves them where they are (probe-table-order.lsp). It is the order of their handles."
+  (let ((handle (and record (symbol-table-record-id record))))
+    (or (and (stringp handle) (ignore-errors (parse-integer handle :radix 16))) most-positive-fixnum)))
+
+(defun %record-names-as-made (host kind names)
+  "NAMES, of records of the table KIND, in the order of the table. What has no record comes last, by name."
+  (mapcar #'cdr (stable-sort (mapcar (lambda (name) (cons (%record-place (cador-find-table-record host kind name)) name))
+                                     (sort names #'string-lessp))
+                             #'< :key #'car)))
+
+(defun %record-names (host kind)
+  "The record names of symbol table KIND, in the order in which they were made."
   (let ((names '()))
     (maphash (lambda (name record)
                (declare (ignore record))
                (push name names))
              (cador-table host kind))
-    (sort names #'string-lessp)))
+    (%record-names-as-made host kind names)))
 
 (defun %block-names (host)
   "Ordered names of the document's block definitions: *Model_Space and
 *Paper_Space first (as vendor Blocks collections have them), then every
-other :block-record table entry and DXF-loaded block definition, sorted
-case-insensitively."
+other :block-record table entry and DXF-loaded block definition, in the order
+in which they were made."
   (let ((names '()))
     (maphash (lambda (name record)
                (declare (ignore record))
@@ -219,9 +231,9 @@ case-insensitively."
                (pushnew name names :test #'string-equal))
              (drawing-blocks (cador-active-drawing host)))
     (append (list "*Model_Space" "*Paper_Space")
-            (sort (remove-if (lambda (name) (member name '("*Model_Space" "*Paper_Space") :test #'string-equal))
-                             names)
-                  #'string-lessp))))
+            (%record-names-as-made host :block-record
+                                   (remove-if (lambda (name) (member name '("*Model_Space" "*Paper_Space") :test #'string-equal))
+                                              names)))))
 
 (defun live-collection-members (host object)
   "The current member VLA-objects of collection OBJECT: computed from
@@ -240,19 +252,19 @@ the drawing for a live collection, the stored list for a static one."
                (%layouts-in-collection host)))
       ((eq kind :layers)
        (mapcar (lambda (name) (com-object->vla (%layer-object host name)))
-               (%table-names-sorted host :layer)))
+               (%record-names host :layer)))
       ((eq kind :textstyles)
        (mapcar (lambda (name) (com-object->vla (%textstyle-object host name)))
-               (%table-names-sorted host :style)))
+               (%record-names host :style)))
       ((eq kind :linetypes)
        (mapcar (lambda (name) (com-object->vla (%linetype-object host name)))
-               (%table-names-sorted host :ltype)))
+               (%record-names host :ltype)))
       ((eq kind :dimstyles)
        (mapcar (lambda (name) (com-object->vla (%dimstyle-object host name)))
-               (%table-names-sorted host :dimstyle)))
+               (%record-names host :dimstyle)))
       ((eq kind :views)
        (mapcar (lambda (name) (com-object->vla (%view-object host name)))
-               (%table-names-sorted host :view)))
+               (%record-names host :view)))
       ((and (consp kind) (eq (car kind) :block-entities))
        (mapcar (lambda (handle)
                  (host-vlax-ename->vla-object host (handle->ename host handle)))

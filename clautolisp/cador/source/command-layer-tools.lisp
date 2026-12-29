@@ -112,10 +112,10 @@ the current layer is asked about, otherwise it is refused."
     tokens))
 
 (defun %cmd-layon (host tokens)
-  (dolist (name (%table-names-sorted host :layer) tokens) (%set-layer-off host name nil)))
+  (dolist (name (%record-names host :layer) tokens) (%set-layer-off host name nil)))
 
 (defun %cmd-laythw (host tokens)
-  (dolist (name (%table-names-sorted host :layer) tokens)
+  (dolist (name (%record-names host :layer) tokens)
     (when (%layer-frozen-p host name) (%set-layer-flag host name 1 nil))))
 
 ;;; --- LAYISO --------------------------------------------------------------------------------------------
@@ -146,7 +146,7 @@ the current layer is asked about, otherwise it is refused."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
     (when entities
       (let ((kept (remove-duplicates (mapcar #'%entity-layer-name entities) :test #'string-equal :from-end t))
-            (names (%table-names-sorted host :layer)))
+            (names (%record-names host :layer)))
         (setf (cador-layer-isolation host)
               (cons (%layer-current host)
                     (loop for name in names

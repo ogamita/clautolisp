@@ -38,11 +38,11 @@
   ;; nothing is hidden
   (%profiles-give
    '(("(paper) (command \"_.VPOINT\" '(0.0 0.0 1.0)) (length (sp (list (bx)) '(\"_Y\" \"_Y\" \"_Y\")))" "2")
-     ("(paper) (sp (list (bx)) '(\"_Y\" \"_Y\" \"_Y\")) (setq x (tblnext \"LAYER\" T)) (while x (if (wcmatch (g 2 x) \"P[VH]-*\") (setq r (cons (list (substr (g 2 x) 1 3) (g 6 x) (g 70 x)) r))) (setq x (tblnext \"LAYER\"))) (reverse r)" "((\"PH-\" \"Continuous\" 2) (\"PV-\" \"Continuous\" 2))"))
+     ("(paper) (sp (list (bx)) '(\"_Y\" \"_Y\" \"_Y\")) (setq x (tblnext \"LAYER\" T)) (while x (if (wcmatch (g 2 x) \"P[VH]-*\") (setq r (cons (list (substr (g 2 x) 1 3) (g 6 x) (g 70 x)) r))) (setq x (tblnext \"LAYER\"))) (reverse r)" "((\"PV-\" \"Continuous\" 2) (\"PH-\" \"Continuous\" 2))"))
    '(:autocad-2022))
   (%profiles-give
    '(("(paper) (command \"_.VPOINT\" '(0.0 0.0 1.0)) (length (sp (list (bx)) '(\"_Y\" \"_Y\" \"_Y\")))" "1")
-     ("(paper) (sp (list (bx)) '(\"_Y\" \"_Y\" \"_Y\")) (setq x (tblnext \"LAYER\" T)) (while x (if (wcmatch (g 2 x) \"P[VH]-*\") (setq r (cons (list (substr (g 2 x) 1 3) (g 6 x) (g 70 x)) r))) (setq x (tblnext \"LAYER\"))) (reverse r)" "((\"PH-\" \"HIDDEN\" 0) (\"PV-\" \"Continuous\" 0))"))
+     ("(paper) (sp (list (bx)) '(\"_Y\" \"_Y\" \"_Y\")) (setq x (tblnext \"LAYER\" T)) (while x (if (wcmatch (g 2 x) \"P[VH]-*\") (setq r (cons (list (substr (g 2 x) 1 3) (g 6 x) (g 70 x)) r))) (setq x (tblnext \"LAYER\"))) (reverse r)" "((\"PV-\" \"Continuous\" 0) (\"PH-\" \"HIDDEN\" 0))"))
    '(:bricscad-v25 :bricscad-v27)))
 
 (test flatshot-makes-one-block-of-the-view

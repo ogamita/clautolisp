@@ -1,0 +1,10 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+== start tblnext nil first nil next nil tblsearch ("*Active" nil) tblobjname T Viewports ("*Active")
+ tblsearch then tblnext "*Active" nil
+== REGEN tblnext nil first nil next nil tblsearch ("*Active" nil) tblobjname T Viewports ("*Active")
+== two tblnext nil first nil next nil tblsearch ("*Active" nil) tblobjname T Viewports ("*Active" "*Active")
+== saved as TWO tblnext ("TWO" "TWO") first T next T tblsearch ("*Active" "TWO") tblobjname T Viewports ("*Active" "*Active" "TWO" "TWO")
+== single tblnext ("TWO" "TWO") first T next T tblsearch ("*Active" "TWO") tblobjname T Viewports ("*Active" "TWO" "TWO")
+== TWO deleted tblnext nil first nil next nil tblsearch ("*Active" nil) tblobjname T Viewports ("*Active")
+ltypes ("ByLayer" "ByBlock" "Continuous")
+END

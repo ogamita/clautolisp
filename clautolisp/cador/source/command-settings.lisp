@@ -209,11 +209,14 @@ asks for another one."
        (every (lambda (part) (string= "" (string-trim " " (or (%com-string part) ""))))
               (append (%entity-groups entity 3) (%entity-groups entity 1)))))
 
+(defun %dimension-block-name-p (name)
+  (and (< 2 (length name)) (string-equal "*D" name :end2 2) (every #'digit-char-p (subseq name 2))))
+
 (defun %purge-dimension-blocks (host)
   "Drop the anonymous blocks of dimensions that are erased."
   (let ((used (%names-in-use host)))
     (dolist (name (%block-names host))
-      (when (and (< 2 (length name)) (string-equal "*D" name :end2 2) (every #'digit-char-p (subseq name 2))
+      (when (and (%dimension-block-name-p name)
                  (not (gethash (cons :block (string-upcase name)) used)))
         (%block-delete host (%block-object host name))))))
 
@@ -244,9 +247,9 @@ handle, does not."
                    (when (consp application) (push (%com-string (car application)) used)))))))
       (clautolisp.drawing:map-entities (lambda (entity) (note (entity-handle-data entity))) (cador-active-drawing host))
       (dolist (kind '(:layer :style :ltype :dimstyle :block-record :view :ucs :vport))
-        (dolist (name (%table-names-sorted host kind))
+        (dolist (name (%record-names host kind))
           (note (symbol-table-record-data (cador-find-table-record host kind name))))))
-    (dolist (name (%table-names-sorted host :appid))
+    (dolist (name (%record-names host :appid))
       (unless (or (member name used :test #'equalp) (not (funcall wanted-p name)))
         (remhash name (cador-table host :appid))))))
 
@@ -274,7 +277,7 @@ handle, does not."
        (lambda (entity) (unless (entity-handle-deleted-p entity) (note (entity-handle-data entity))))
        (cador-active-drawing host))
       (dolist (kind '(:layer :ltype :dimstyle :view :vport))
-        (dolist (name (%table-names-sorted host kind))
+        (dolist (name (%record-names host kind))
           (note (symbol-table-record-data (cador-find-table-record host kind name))))))
     used))
 
@@ -361,7 +364,11 @@ handle, does not."
           (unless (or (member what '(:groups :mlinestyles :regapps :shapes)) (assoc what *purged-dictionaries*))
             (%purge-tables host
                            (if (eq what :all) '(:block-record :layer :style :ltype :dimstyle) (list what))
-                           #'wanted-p))
+                           (lambda (name)
+                             (and (not (and (eq what :block-record) (%command-bricscad-p) (%dimension-block-name-p name)))
+                                  (wanted-p name)))
+                           ;; who is asked for each is not asked again for what has become free
+                           :once ask))
           (when (member what '(:all :shapes)) (when (or (eq what :all) (wanted-p "")) (%purge-shapes host)))
           (loop for (kind) in *purged-dictionaries*
                 when (member what (list :all kind)) do (%purge-styles host kind #'wanted-p))))))

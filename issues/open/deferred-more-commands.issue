@@ -345,9 +345,14 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   continuity G1 where a side leans (here G0); Disconnect of TCONNECT, and TCONNECT to surfaces and regions. Not measured:
   SELECTALIGNEDSOLIDS where no other solid has a side in the plane (here nothing is selected, as in SELECTCONNECTEDSOLIDS, where this is
   measured); solids that are wholly past the second point of DMSTRETCH (here they move along).
+- -PURGE and PurgeAll take unused anonymous blocks since 2.6.289, and tables are in the order in which they were made
+  (=probes/sunset/probe-purge-anonymous.lsp=, =probe-table-order.lsp=, =-2=, =probe-wildcards-in-filters.lsp=, =-2=: AutoCAD 2022 and
+  BricsCAD V25). Differences: both products go on with the numbers of =*U= blocks after one is purged, here a free number is taken
+  again; a block that is defined again comes last on BricsCAD, here it keeps its place; BricsCAD's -PURGE that asks for each does not end
+  with Yes and purges with No, which is not followed; a filter with a text in group 330 is an error on both, here it takes nothing.
 - -BLOCKTOXREF of BricsCAD is done in 2.6.288 (=cador/source/command-block-to-xref.lisp=; =probes/sunset/probe-block-to-xref.lsp=, =-2=
   to =-6=, BricsCAD V25). Differences: BricsCAD writes each file as soon as its name is given, here nothing is written before the last
-  answer; the blocks =*U= that stay without purging go with BricsCAD's PURGE, and not with ours. SIMilar and Keep are for blocks with
+  answer; the blocks =*U= that stay without purging go with PURGE, here since 2.6.289. SIMilar and Keep are for blocks with
   parameters: they are asked for and change nothing. Without a dialog, =~= for the file is refused.
 - ALIGNSPACE and MVSETUP of BricsCAD are done in 2.6.287 (=cador/source/command-align-space.lisp=; =probes/sunset/probe-align-space.lsp=,
   =-2=, =-3= and =-4=, BricsCAD V25). Not done: a scale with no units of the model, for which BricsCAD gives the view the height 0; the

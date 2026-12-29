@@ -6960,67 +6960,15 @@ Companion to %HOST-SYSVAR-STRING."
   (builtin-strcase string downcase-p))
 
 (defun wcmatch-pattern-p (text pattern)
-  ;; Minimal AutoCAD WCMATCH grammar: `*` zero-or-more, `?` any
-  ;; single, `#` digit, `@` letter, `.` any non-alnum, `~` (at start)
-  ;; complements the match, `,` separates alternative patterns,
-  ;; `[abc]` / `[~abc]` / `[a-z]` character classes, ``` `c ``` escapes.
-  (let* ((alts (loop for s = 0 then (1+ pos)
-                     for pos = (position #\, pattern :start s)
-                     collect (subseq pattern s (or pos (length pattern)))
-                     while pos))
-         (matched
-          (some (lambda (alt)
-                  (let* ((negate (and (plusp (length alt)) (char= (char alt 0) #\~)))
-                         (pat (if negate (subseq alt 1) alt))
-                         (hit (wcmatch-single-p text pat)))
-                    (if negate (not hit) hit)))
-                alts)))
+  "WCMATCH of the product of the dialect (autolisp-runtime/source/wildcards.lisp)."
+  (let* ((dialect (ignore-errors (current-evaluation-dialect)))
+         (product (and dialect (ignore-errors (clautolisp.autolisp-reader:autolisp-dialect-product dialect))))
+         (matched (wcmatch-p text pattern :product product)))
+    (when (and (find #\[ pattern)
+               (not (eq (and matched t) (and (wcmatch-p text pattern :product (if (eq :bricscad product) :autocad :bricscad)) t))))
+      (%divergence "wildcard-class" "WCMATCH" "brackets that begin with ] or are not closed" "] is one of the characters, an open class matches nothing"
+                   "the first ] closes them, an open class ends with the pattern"))
     matched))
-
-(defun wcmatch-single-p (text pattern)
-  ;; Recursive-descent matcher for one WCMATCH alternative.
-  (let ((tlen (length text))
-        (plen (length pattern)))
-    (labels ((rec (ti pj)
-               (cond
-                 ((= pj plen) (= ti tlen))
-                 ((char= (char pattern pj) #\*)
-                  (or (rec ti (1+ pj))
-                      (and (< ti tlen) (rec (1+ ti) pj))))
-                 ((= ti tlen) nil)
-                 ((char= (char pattern pj) #\?) (rec (1+ ti) (1+ pj)))
-                 ((char= (char pattern pj) #\#)
-                  (and (digit-char-p (char text ti)) (rec (1+ ti) (1+ pj))))
-                 ((char= (char pattern pj) #\@)
-                  (and (alpha-char-p (char text ti)) (rec (1+ ti) (1+ pj))))
-                 ((char= (char pattern pj) #\.)
-                  (and (not (alphanumericp (char text ti))) (rec (1+ ti) (1+ pj))))
-                 ((char= (char pattern pj) #\`)
-                  (and (< (1+ pj) plen)
-                       (char= (char text ti) (char pattern (1+ pj)))
-                       (rec (1+ ti) (+ 2 pj))))
-                 ((char= (char pattern pj) #\[)
-                  (let* ((end (position #\] pattern :start (1+ pj))))
-                    (when end
-                      (let* ((class (subseq pattern (1+ pj) end))
-                             (negate (and (plusp (length class)) (char= (char class 0) #\~)))
-                             (chars (if negate (subseq class 1) class))
-                             (member-p (loop for k from 0 below (length chars)
-                                             thereis
-                                               (cond
-                                                 ((and (< (+ k 2) (length chars))
-                                                       (char= (char chars (1+ k)) #\-))
-                                                  (char<= (char chars k)
-                                                          (char text ti)
-                                                          (char chars (+ k 2))))
-                                                 (t (char= (char chars k)
-                                                           (char text ti)))))))
-                        (when (if negate (not member-p) member-p)
-                          (rec (1+ ti) (1+ end)))))))
-                 (t
-                  (and (char= (char pattern pj) (char text ti))
-                       (rec (1+ ti) (1+ pj)))))))
-      (rec 0 0))))
 
 (defun builtin-wcmatch (string pattern)
   (let ((s (autolisp-string-value (require-string string "WCMATCH")))

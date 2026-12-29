@@ -1,0 +1,86 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+layer "A#" ssget ("A1" "a2") wcmatch ("A1")
+layer "A@" ssget ("AB" "AB") wcmatch ("AB" "Ab")
+layer "A." ssget nil wcmatch nil
+layer "A?" ssget ("A1" "AB" "AB" "a2") wcmatch ("A1" "AB" "Ab")
+layer "A*" ssget ("A" "A B" "A-B" "A1" "AB" "AB" "ABC" "A_B" "a2") wcmatch ("A" "A B" "A-B" "A1" "AB" "ABC" "A_B" "Ab")
+layer "~A*" ssget ("B1") wcmatch ("B1" "a2")
+layer "~*B" ssget ("A" "A1" "ABC" "B1" "a2") wcmatch ("A" "A1" "ABC" "Ab" "B1" "a2")
+layer "A[1B]" ssget ("A1" "AB" "AB") wcmatch ("A1" "AB")
+layer "A[~1]" ssget ("AB" "AB" "a2") wcmatch ("AB" "Ab")
+layer "A[1-9]" ssget ("A1" "a2") wcmatch ("A1")
+layer "A[A-C]" ssget ("AB" "AB") wcmatch ("AB")
+layer "A[~A-C]" ssget ("A1" "a2") wcmatch ("A1" "Ab")
+layer "a*" ssget ("A" "A B" "A-B" "A1" "AB" "AB" "ABC" "A_B" "a2") wcmatch ("a2")
+layer "A1,B1" ssget ("A1" "B1") wcmatch ("A1" "B1")
+layer "~A*,A1" ssget ("A1" "B1") wcmatch ("A1" "B1" "a2")
+layer "A1,~A*" ssget ("A1" "B1") wcmatch ("A1" "B1" "a2")
+layer "`A1" ssget ("A1") wcmatch ("A1")
+layer "*[-_]*" ssget ("A-B" "A_B") wcmatch ("A-B" "A_B")
+layer "*[~A-Z]*" ssget ("A B" "A-B" "A1" "A_B" "B1" "a2") wcmatch ("A B" "A-B" "A1" "A_B" "Ab" "B1" "a2")
+layer "@#" ssget ("A1" "B1" "a2") wcmatch ("A1" "B1" "a2")
+layer "??" ssget ("A1" "AB" "AB" "B1" "a2") wcmatch ("A1" "AB" "Ab" "B1" "a2")
+layer "" ssget nil wcmatch nil
+layer "~" ssget ("A" "A B" "A-B" "A1" "AB" "AB" "ABC" "A_B" "B1" "a2") wcmatch ("A" "A B" "A-B" "A1" "AB" "ABC" "A_B" "Ab" "B1" "a2")
+layer "A1," ssget ("A1") wcmatch ("A1")
+layer "[AB]1" ssget ("A1" "B1") wcmatch ("A1" "B1")
+layer "A``*" ssget nil wcmatch nil
+layer "*`" ssget nil wcmatch nil
+layer "[" ssget nil wcmatch nil
+layer "A[1" ssget nil wcmatch nil
+layer "A[]" ssget nil wcmatch nil
+layer "A[-B]" ssget ("AB" "AB") wcmatch ("AB")
+layer "*@@*" ssget ("AB" "AB" "ABC") wcmatch ("AB" "ABC" "Ab")
+layer "*.*" ssget ("A B" "A-B" "A_B") wcmatch ("A B" "A-B" "A_B")
+layer "A1 " ssget nil wcmatch nil
+layer " A1" ssget nil wcmatch nil
+text "A#" ssget ("A#" "A1") wcmatch ("A1")
+text "A@" ssget ("AB") wcmatch ("AB")
+text "A`#" ssget ("A#") wcmatch ("A#")
+text "A`,B" ssget ("A,B") wcmatch ("A,B")
+text "A,B" ssget ("A,B") wcmatch nil
+text "A`*B" ssget ("A*B") wcmatch ("A*B")
+text "A``B" ssget ("A`B") wcmatch ("A`B")
+text "A`[B" ssget ("A[B") wcmatch ("A[B")
+text "A[[]B" ssget ("A[B") wcmatch ("A[B")
+text "A[,]B" ssget nil wcmatch nil
+text "`~A" ssget ("~A") wcmatch ("~A")
+text "~A" ssget ("" "A#" "A*B" "A,B" "A-B" "A1" "AB" "A[B" "A\\B" "A]B" "A`B" "a2" "~A") wcmatch ("" "A#" "A*B" "A,B" "A-B" "A1" "AB" "A[B" "A\\B" "A]B" "A`B" "a2" "~A")
+text "~`~A" ssget ("" "A#" "A*B" "A,B" "A-B" "A1" "AB" "A[B" "A\\B" "A]B" "A`B" "a2") wcmatch ("" "A#" "A*B" "A,B" "A-B" "A1" "AB" "A[B" "A\\B" "A]B" "A`B" "a2")
+text "" ssget ("") wcmatch ("")
+text "~*" ssget nil wcmatch nil
+text "a*" ssget ("a2") wcmatch ("a2")
+text "A\\B" ssget ("A\\B") wcmatch ("A\\B")
+text "*\\*" ssget ("A\\B") wcmatch ("A\\B")
+text "A[*]B" ssget ("A*B") wcmatch ("A*B")
+text "A[`,]B" ssget ("A,B" "A`B") wcmatch ("A,B" "A`B")
+text "A]B" ssget ("A]B") wcmatch ("A]B")
+text "A[]]B" ssget ("A]B") wcmatch ("A]B")
+text "*[`]]*" ssget nil wcmatch nil
+text "A[`~*]B" ssget ("A*B" "A`B") wcmatch ("A*B" "A`B")
+text "[~`~]A" ssget nil wcmatch nil
+block "`*U*" ssget ("*Un")
+block "*U*" ssget ("UB")
+block "`*U#" ssget ("*Un")
+block "~`*U*" ssget ("UB")
+block "U*" ssget ("UB")
+block "[*]U*" ssget nil
+kind "CIR*" 10
+kind "TEXT,CIRCLE" 23
+kind "~CIRCLE" 15
+kind "[CT]*" 23
+kind "CIRCL@" 10
+kind "circle" 10
+kind "cir*" 10
+-LAYER Freeze "A#" ("A1" "a2")
+-LAYER Freeze "A@" ("AB" "Ab")
+-LAYER Freeze "A." nil
+-LAYER Freeze "~A*" ("B1")
+-LAYER Freeze "A[1B]" ("A1" "AB" "Ab")
+-LAYER Freeze "A[~1]" ("AB" "Ab" "a2")
+-LAYER Freeze "`A1" ("A1")
+-LAYER Freeze "a*" ("A" "A B" "A-B" "A1" "AB" "ABC" "A_B" "Ab" "a2")
+-LAYER Freeze "A1,B1" ("A1" "B1")
+-LAYER Freeze "@#" ("A1" "B1" "a2")
+-LAYER Freeze "A1,~A*" ("A1" "B1")
+END

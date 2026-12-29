@@ -50,7 +50,7 @@ viewports."
 
 (defun %new-viewport-layers (host data)
   "The groups DATA of a viewport that is made, with the layers that are frozen in new ones."
-  (let ((names (remove-if-not (lambda (name) (%frozen-by-default-p host name)) (%table-names-sorted host :layer))))
+  (let ((names (remove-if-not (lambda (name) (%frozen-by-default-p host name)) (%record-names host :layer))))
     (if names
         (%with-frozen-layers data (loop for name in names collect (%layer-handle host name)))
         data)))
@@ -169,7 +169,7 @@ group of the value.")
                 nil))))
 
 (defun %linetype-name-of-handle (host handle)
-  (loop for name in (%table-names-sorted host :ltype)
+  (loop for name in (%record-names host :ltype)
         when (equalp handle (clautolisp.drawing:ensure-record-handle (cador-active-drawing host)
                                                                      (cador-find-table-record host :ltype name)))
           return name))
@@ -210,7 +210,7 @@ group of the value.")
 
 (defun %overrides-in-viewport-p (host handle)
   "Whether a layer has a property of its own in the viewport HANDLE."
-  (loop for name in (%table-names-sorted host :layer)
+  (loop for name in (%record-names host :layer)
         thereis (loop for (property) in *viewport-layer-properties*
                       thereis (assoc handle (%layer-overrides host name property) :test #'equalp))))
 

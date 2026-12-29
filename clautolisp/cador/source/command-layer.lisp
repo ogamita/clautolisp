@@ -25,9 +25,9 @@
   (and (stringp token)
        (loop for name in (%split-string-on #\, token)
              if (cador-find-table-record host :layer name) collect name
-             else if (and (find-if (lambda (c) (find c "*?")) name))
+             else if (and (clautolisp.autolisp-runtime:wildcard-pattern-p name))
                     append (remove-if-not (lambda (layer) (simple-wildcard-match-p layer name))
-                                          (%table-names-sorted host :layer)))))
+                                          (%record-names host :layer)))))
 
 (defun %take-layers (host tokens default)
   "(values NAMES REST) of the layers an option asks for. DEFAULT is what RETURN means: T for the

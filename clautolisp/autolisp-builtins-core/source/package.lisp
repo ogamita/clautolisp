@@ -2,6 +2,7 @@
   (:use #:cl)
   (:import-from #:clautolisp.pathname-mapping #:present-file)
   (:import-from #:clautolisp.autolisp-runtime
+                #:wcmatch-p
                 #:aci-palette-lookup
                 #:aci-hue-ring-rgb
                 #:aci-nearest-index

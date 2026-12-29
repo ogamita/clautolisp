@@ -1938,14 +1938,34 @@ SPLINE with weights (41) whose flags (70) lack 4: AutoCAD drops the weights. The
 groups 3 of 250 characters and a last group 1, but when it fills the last part, a group 3 too on BricsCAD;
 for a filter of SSGET the group 1 is the last part on AutoCAD, which finds no 3, and the whole text on BricsCAD.
 A group of a class before, given again behind the last marker of an ATTDEF or a dimension: AutoCAD refuses the list, BricsCAD ignores
-the group. A second 90 behind the points of an LWPOLYLINE: AutoCAD makes a polyline without points, BricsCAD counts them itself, and so
+the group. A text in a filter of SSGET: in any case on BricsCAD, in the case given on AutoCAD, where an anonymous block is taken only by
+a pattern that begins with `*, and a group 100 takes everything. A second 90 behind the points of an LWPOLYLINE: AutoCAD makes a polyline without points, BricsCAD counts them itself, and so
 does clautolisp under every dialect."
  :rationale
  "The entity is not made, or not changed, on one of the products, and nothing says it.
 Pass the whole list of ENTGET with its markers."
  :references
  '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-geometry-entities.issue")
-   ("probe" . "probes/sunset/probe-entmod-group-twice.lsp") ("probe" . "probes/sunset/probe-entmod-group-twice-2.lsp")))
+   ("probe" . "probes/sunset/probe-entmod-group-twice.lsp") ("probe" . "probes/sunset/probe-entmod-group-twice-2.lsp")
+   ("probe" . "probes/sunset/probe-wildcards-in-filters.lsp") ("probe" . "probes/sunset/probe-wildcards-in-filters-2.lsp")))
+
+(register-dialect-warning
+ :tag "wildcard-class"
+ :title "Brackets of a pattern that begin with ] or stay open"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [wildcard-class] in C:DEMO: WCMATCH given brackets that begin with ] or are not closed: ] is one of the characters, an open class matches nothing on AutoCAD, the first ] closes them, an open class ends with the pattern on BricsCAD"
+ :dialects
+ "In [] ] a ] that comes first is one of the characters on AutoCAD 2022, and closes the
+brackets on BricsCAD V25. Brackets that are not closed match nothing on AutoCAD; on
+BricsCAD they end with the pattern. The BricsCAD dialects do as BricsCAD, the others as
+AutoCAD. Reported when the two products answer differently."
+ :rationale
+ "The same pattern finds other names on the other product. Put another character first,
+and close the brackets."
+ :references
+ '(("probe" . "probes/sunset/probe-wildcards-in-filters.lsp") ("probe" . "probes/sunset/probe-wildcards-in-filters-2.lsp")))
 
 (register-dialect-warning
  :tag "vl-exit-message"

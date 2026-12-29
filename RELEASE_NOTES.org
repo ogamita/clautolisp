@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.288 / alfe 2.6.288 /
-read-autolisp 2.6.288). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.289 / alfe 2.6.289 /
+read-autolisp 2.6.289). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2139,6 +2139,13 @@ ENTMAKE of one, and PLAN leaves the view of a locked viewport as it is.
 the selected ones, from a file that is there, or from the block itself, which is written to a drawing file. AutoCAD does not have
 it. -WBLOCK of a block now leaves the objects where they are and writes the base point of the block as the INSBASE of the file, as
 both CADs do; the objects used to be moved to the origin.
+
+*2.6.289*: *Order of tables, purging of anonymous blocks, and patterns of names.* TBLNEXT and the collections of ActiveX give the
+records in the order in which they were made, as AutoCAD 2022 and BricsCAD V25 do, no longer sorted by name; the records of the
+linetypes are called ByBlock and ByLayer. -PURGE and PurgeAll take anonymous blocks (*U, *D) that nothing uses, and PurgeAll goes
+through the drawing once. The filters of SSGET follow the whole syntax of WCMATCH: names in any case, texts in the case given on
+AutoCAD, an anonymous block only by a pattern that begins with `* there. -LAYER and the other commands that take patterns of names
+use the same syntax. WCMATCH takes `, as a comma, and does as each product with [ ].
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

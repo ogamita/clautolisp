@@ -1,0 +1,67 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+block "*" ("UB")
+block "UB,`*U*" ("*Un" "UB")
+block "`*U*,UB" ("*Un" "UB")
+block "~UB" nil
+block "*U*,`*U*" ("*Un" "UB")
+block "?U#" nil
+block "?U*" nil
+block "`*U#,`*D*" ("*Un")
+block "`*" nil
+block "`**" ("*Un")
+block "*#" nil
+block "~X" ("UB")
+block "[*]*" nil
+block "~[*]*" ("UB")
+block "`*u*" ("*Un")
+block "*[U]*" ("UB")
+block "ub" ("UB")
+block "~*U*" nil
+block "``*U*" nil
+block "UB,*U*" ("UB")
+block the name itself 0 not it 0 NOT 1
+dimension ("DIMENSION" "Dbc" "ISO-25" nil)
+group 6 "ltx" ("TEXT")
+group 6 "LT*" ("TEXT")
+group 7 "stx" ("TEXT")
+group 7 "S*" ("ATTDEF" "MTEXT" "TEXT")
+group 1 "abc" nil
+group 1 "A*" ("TEXT")
+group 1 "a*" nil
+group 1 "ABC" nil
+group 1 "mbc" nil
+group 1 "m*" nil
+group 1 "vbc" nil
+group 1 "dbc" nil
+group 1 "d*" nil
+group 2 "tag" ("ATTDEF")
+group 2 "ta*" ("ATTDEF")
+group 3 (name) nil
+group 3 (name) nil
+group 3 (name) ("ATTDEF")
+group 2 "ansi31" nil
+group 2 "ansi*" nil
+group 2 "ANSI*" ("HATCH")
+group 3 (name) ("ATTDEF" "DIMENSION")
+group 3 (name) ("DIMENSION")
+group 410 "model" ("ATTDEF" "DIMENSION" "HATCH" "INSERT" "INSERT" "MTEXT" "TEXT")
+group 410 "MOD*" ("ATTDEF" "DIMENSION" "HATCH" "INSERT" "INSERT" "MTEXT" "TEXT")
+group 100 "acdbtext" ("ATTDEF" "DIMENSION" "HATCH" "INSERT" "INSERT" "MTEXT" "TEXT")
+group 100 "AcDbT*" ("ATTDEF" "DIMENSION" "HATCH" "INSERT" "INSERT" "MTEXT" "TEXT")
+group 5 "*" nil
+group 330 "*" (ERROR "valeur de liste SSGET incorrecte")
+rel ((0 . "TEXT") (-4 . "=") (1 . "A*")) nil
+rel ((0 . "TEXT") (-4 . "/=") (1 . "A*")) nil
+rel ((0 . "TEXT") (-4 . "!=") (1 . "Z*")) nil
+rel ((0 . "TEXT") (-4 . "<") (1 . "Z")) nil
+rel ((0 . "TEXT") (-4 . "*") (1 . "Z")) nil
+xdata "Apx" ("CIRCLE")
+xdata "apx" ("CIRCLE")
+xdata "A*" ("CIRCLE" "HATCH")
+xdata "a*" ("CIRCLE" "HATCH")
+xdata "A@@" ("CIRCLE")
+xdata "~A*" ("HATCH")
+xdata "`Apx" ("CIRCLE")
+xdata "X,Apx" ("CIRCLE")
+xdata "*" ("CIRCLE" "HATCH")
+END

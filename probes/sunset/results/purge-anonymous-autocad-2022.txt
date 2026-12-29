@@ -1,0 +1,56 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+== nothing
+ begins with nil
+ made ("*U1" "*U2" "CLP1" "*U4") used "*U2"
+ gives nil left ("*U1" "*U2" "CLP1" "*U4")
+== Blocks * once
+ begins with nil
+ made ("*U5" "*U6" "CLP1" "*U8") used "*U6"
+ gives nil left ("*U6")
+== Blocks * twice
+ begins with nil
+ made ("*U9" "*U10" "CLP1" "*U12") used "*U10"
+ gives nil left ("*U10")
+== Blocks CLP*
+ begins with nil
+ made ("*U13" "*U14" "CLP1" "*U16") used "*U14"
+ gives nil left ("*U13" "*U14" "CLP1" "*U16")
+== Blocks `*U*
+ begins with nil
+ made ("*U17" "*U18" "CLP1" "*U20") used "*U18"
+ gives nil left ("*U18" "CLP1")
+== All *
+ begins with nil
+ made ("*U21" "*U22" "CLP1" "*U24") used "*U22"
+ gives nil left ("*U22")
+== All CLP*
+ begins with nil
+ made ("*U25" "*U26" "CLP1" "*U28") used "*U26"
+ gives nil left ("*U25" "*U26" "CLP1" "*U28")
+== Layers *
+ begins with nil
+ made ("*U29" "*U30" "CLP1" "*U32") used "*U30"
+ gives nil left ("*U29" "*U30" "CLP1" "*U32")
+== All * asked, Yes to each
+ begins with nil
+ made ("*U33" "*U34" "CLP1" "*U36") used "*U34"
+ gives 2 left ("*U34" "CLP1")
+== All * asked, No to each
+ begins with nil
+ made ("*U37" "*U38" "CLP1" "*U40") used "*U38"
+ gives 2 left ("*U37" "*U38" "CLP1" "*U40")
+== PurgeAll
+ begins with nil
+ made ("*U41" "*U42" "CLP1" "*U44") used "*U42"
+ gives nil left ("*U42" "CLP1")
+== Delete of the block
+ begins with nil
+ made ("*U45" "*U46" "CLP1" "*U48") used "*U46"
+ gives nil left ("*U46" "CLP1" "*U48")
+== erased insert, Blocks * once
+ begins with nil
+ made ("*U49" "*U50" "CLP1" "*U52") used "*U50"
+ gives nil left nil
+ begins with nil
+ made ("*U53" "*U54" "CLP1" "*U56") used "*U54"
+END

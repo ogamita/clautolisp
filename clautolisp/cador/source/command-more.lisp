@@ -64,7 +64,7 @@ no product writes them (probe-page-setups.lsp)."
                         (setf (cador-live-collection-ids host) (make-hash-table :test #'equalp))
                         (unwind-protect
                              (let ((setups (%named-object-handle host "ACAD_PLOTSETTINGS")))
-                               (%document-purge-all host)
+                               (%purge-unused host '(:block-record :layer :style :ltype :dimstyle) (constantly t))
                                (when (and setups (%live-handle-p host setups))
                                  (dolist (entry (%dictionary-entries host setups))
                                    (%erase-dictionary-object host (cdr entry)))))

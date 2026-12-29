@@ -14,7 +14,7 @@
   ;; (table-kind . list-of-record-names)
   '((:block-record . ("*Model_Space" "*Paper_Space"))
     (:layer        . ("0"))
-    (:ltype        . ("BYBLOCK" "BYLAYER" "Continuous"))
+    (:ltype        . ("ByBlock" "ByLayer" "Continuous"))
     (:style        . ("Standard"))
     (:dimstyle     . ("Standard"))
     (:vport        . ("*Active"))
@@ -48,8 +48,8 @@ tables so tblsearch / tblnext have a sensible baseline."
   ;; the classic DXF groups of those records (the values a new AutoCAD
   ;; drawing carries), not yet measured through TBLSEARCH.
   '(((:layer "0") (70 . 0) (62 . 7) (6 . "Continuous"))
-    ((:ltype "BYBLOCK") (70 . 0) (3 . "") (72 . 65) (73 . 0) (40 . 0.0d0))
-    ((:ltype "BYLAYER") (70 . 0) (3 . "") (72 . 65) (73 . 0) (40 . 0.0d0))
+    ((:ltype "ByBlock") (70 . 0) (3 . "") (72 . 65) (73 . 0) (40 . 0.0d0))
+    ((:ltype "ByLayer") (70 . 0) (3 . "") (72 . 65) (73 . 0) (40 . 0.0d0))
     ((:ltype "Continuous") (70 . 0) (3 . "Solid line") (72 . 65) (73 . 0) (40 . 0.0d0))
     ((:style "Standard") (70 . 0) (40 . 0.0d0) (41 . 1.0d0) (50 . 0.0d0) (71 . 0)
      (42 . 0.2d0) (3 . "txt") (4 . ""))

@@ -180,7 +180,7 @@ matches on AutoCAD, none on BricsCAD."
            (names (and kind (answer #'%answer-text))))
       (when names
         (dolist (name (%split-string-on #\, names))
-          (let ((pattern (and (find-if (lambda (char) (find char "*?")) name)
+          (let ((pattern (and (clautolisp.autolisp-runtime:wildcard-pattern-p name)
                               (progn (%report-edit-option "a pattern of names, for -XBIND" "all that it matches" "none")
                                      (not (%command-bricscad-p)))))
                 (known (remove-if-not (lambda (known) (find #\| known)) (%table-names (cador-active-drawing host) kind))))

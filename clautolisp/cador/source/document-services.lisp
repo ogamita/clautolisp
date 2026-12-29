@@ -345,7 +345,7 @@ view on BricsCAD like 1 and 2."
            ;; what a dimension is at another annotation scale
            (when (search "DIMOBJECTCONTEXTDATA" (symbol-name kind)) (use :block (%entity-group-value entity 2)))))
        (cador-active-drawing host))
-      (dolist (layer (%table-names-sorted host :layer))
+      (dolist (layer (%record-names host :layer))
         (use :ltype (%layer-record-group host layer 6)))
       (use :layer "0") (use :layer (%current-layer-name host))
       (use :style "Standard") (use :style (%current-textstyle-name host))
@@ -354,35 +354,40 @@ view on BricsCAD like 1 and 2."
       (use :dimstyle (%current-dimstyle-name host)))
     used))
 
-(defun %purge-tables (host kinds wanted-p)
+(defun %purge-tables (host kinds wanted-p &key once)
   "Drop the records of the tables KINDS that nothing uses and whose name WANTED-P takes, until none
-is left. Anonymous blocks stay. WANTED-P is asked once for a name."
+is left. WANTED-P is asked once for a name."
   (let ((answers (make-hash-table :test #'equal)))
     (flet ((wanted-p (kind name)
              (let ((key (cons kind name)))
                (multiple-value-bind (answer found) (gethash key answers)
                  (if found answer (setf (gethash key answers) (funcall wanted-p name)))))))
-      (%purge-unused host kinds #'wanted-p))))
+      (%purge-unused host kinds #'wanted-p :once once))))
 
 (defun %document-purge-all (host)
   "Document.PurgeAll: drop the blocks, layers, linetypes, text and dimension styles that
-nothing uses."
-  (%purge-tables host '(:block-record :layer :style :ltype :dimstyle) (constantly t)))
+nothing uses. One that is used by what goes stays until the next time (probe-purge-anonymous.lsp)."
+  (%purge-unused host '(:block-record :layer :style :ltype :dimstyle) (constantly t) :once t))
 
-(defun %purge-unused (host kinds wanted-p)
+(defun %purge-unused (host kinds wanted-p &key once)
+  "Drop what nothing uses of KINDS and WANTED-P, called with the kind and the name, takes, until none is left, or ONCE. Blocks without
+a name of their own go too."
   (loop
     for used = (%names-in-use host)
+    for named = (and (member :block-record kinds) (funcall '%objects-in-use host))
     for dropped = nil
     do (dolist (name (and (member :block-record kinds) (%block-names host)))
          (unless (or (gethash (cons :block (string-upcase name)) used)
-                     (char= #\* (char name 0))
+                     (%layout-block-name-p name)
+                     ;; by its handle: an arrow, the block of a leader
+                     (gethash (princ-to-string (%block-handle host name)) named)
                      (find #\| name) (%external-reference-p host name)
                      (not (funcall wanted-p :block-record name)))
            (%block-delete host (%block-object host name))
            (setf dropped t)))
        (loop for (kind prefix) in '((:layer "LAYER:") (:style "STYLE:") (:ltype "LTYPE:")
                                     (:dimstyle "DIMSTYLE:"))
-             do (dolist (name (and (member kind kinds) (%table-names-sorted host kind)))
+             do (dolist (name (and (member kind kinds) (%record-names host kind)))
                   (unless (or (gethash (cons kind (string-upcase name)) used)
                               (find #\| name) ; of an external reference
                               (not (funcall wanted-p kind name)))
@@ -393,7 +398,7 @@ nothing uses."
                       (when object (setf (cador-com-object-released-p object) t))
                       (remhash key ids))
                     (setf dropped t))))
-    while dropped)
+    while (and dropped (not once)))
   nil)
 
 ;;; --- SendCommand ------------------------------------------------------------------
