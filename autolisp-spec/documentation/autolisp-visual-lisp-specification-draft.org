@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.115
+#+VERSION: 0.14.116
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -143857,13 +143857,13 @@ You can close gaps in mesh objects by selecting the edges of the surrounding mes
 - AutoCAD, all versions: documented.
 - BricsCAD: not documented.
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -143897,13 +143897,13 @@ You can cause the vertices of surrounding mesh faces to converge at the center o
 - AutoCAD, all versions: documented.
 - BricsCAD: not documented.
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -143937,13 +143937,13 @@ You can sharpen, or crease, the edges of mesh objects. Creasing deforms mesh fac
 - AutoCAD, all versions: documented.
 - BricsCAD: not documented.
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -143977,13 +143977,13 @@ MESHEXTRUDE extrudes or extends mesh faces into three dimensions. You can contro
 - AutoCAD, all versions: documented.
 - BricsCAD: not documented.
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -144017,13 +144017,13 @@ You can merge two or more adjacent mesh faces to form a single face. The merge o
 - AutoCAD, all versions: documented.
 - BricsCAD: not documented.
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -144177,13 +144177,13 @@ Rotates the edge that joins two triangular mesh faces so the shared edge spins t
 - AutoCAD, all versions: documented.
 - BricsCAD: not documented.
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -144217,13 +144217,13 @@ Splits a mesh face to add detail to an area without fully refining it, using spe
 - AutoCAD, all versions: documented.
 - BricsCAD: not documented.
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -144257,13 +144257,13 @@ Restores smoothness to mesh subobjects that have been creased. Creased subobject
 - AutoCAD, all versions: documented.
 - BricsCAD: not documented.
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes

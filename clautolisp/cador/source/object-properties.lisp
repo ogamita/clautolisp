@@ -90,7 +90,12 @@
     ("ScaleFactors" (:insert)                   :rw nil :scale-factors)
     ("ScaleX"      (:insert)                    nil :rw (:real 41 1d0))
     ("ScaleY"      (:insert)                    nil :rw (:real 42 1d0))
-    ("ScaleZ"      (:insert)                    nil :rw (:real 43 1d0)))
+    ("ScaleZ"      (:insert)                    nil :rw (:real 43 1d0))
+    ;; probes/sunset/probe-mesh-members.lsp
+    ("NumberOfVertices" (:mesh)                 :ro nil :mesh-points)
+    ("NumberOfEdges" (:mesh)                    :ro nil :mesh-edges)
+    ("NumberOfFaces" (:mesh)                    :ro nil :mesh-sides)
+    ("Watertight"  (:mesh)                      :ro nil :mesh-closed))
   "The generic object properties: (NAME KINDS AUTOCAD BRICSCAD ACCESS). KINDS is T or
 the entity kinds; AUTOCAD and BRICSCAD are :RW, :RO, or NIL when the product has no
 such property of these kinds; ACCESS is (TYPE GROUP DEFAULT) for a DXF group, or a
@@ -197,6 +202,7 @@ coordinate that a name such as Center/X selects; NIL when there is none."
         (:has-bulges (flag (some-nonzero-p 42)))
         (:only-lines (flag (not (some-nonzero-p 42))))
         (:vertices (length (%entity-groups entity 10)))
+        ((:mesh-points :mesh-edges :mesh-sides :mesh-closed) (funcall '%mesh-count entity key))
         (:mtext-contents
          (%al-string (format nil "~{~A~}~A" (%entity-groups entity 3)
                              (or (%entity-group-value entity 1) ""))))

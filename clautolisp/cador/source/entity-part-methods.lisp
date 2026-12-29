@@ -308,7 +308,7 @@
     ("AppendVertex" 1 %append-mesh-row :polygon-mesh)
     ("Coordinate" nil %entity-coordinate
                   :lwpolyline :polyline-2d :polyline-3d :polygon-mesh :polyface-mesh :solid :trace
-                  :3dface :leader)
+                  :3dface :leader :mesh)
     ("GetInvisibleEdge" 1 %face-get-edge :3dface)
     ("SetInvisibleEdge" 2 %face-set-edge :3dface)
     ("GetControlPoint" 1 ,(%spline-point-method 10 "GetControlPoint") :spline)
@@ -369,7 +369,7 @@
 (defun %entity-part-method (entity name)
   "The row of the method NAME of ENTITY in *ENTITY-PART-METHODS*, or NIL."
   (let ((rows (remove (%name-of-32 name) *entity-part-methods* :key #'first :test-not #'string-equal)))
-    (and rows
+    (and rows (not (and (eq :mesh (entity-handle-kind entity)) (%bricscad-p))) ; Coordinate is AutoCAD's
          (let ((classes (%entity-classes entity)))
            (find-if (lambda (row) (intersection (cdddr row) classes)) rows)))))
 

@@ -61,7 +61,8 @@ ObjectName."
 (defparameter *autocad-only-properties*
   '("SplineFrame" "SplineMethod" "KnotParameterization" "Closed2" "Degree2" "SubUnitsFactor" "SubUnitsSuffix" "AltSubUnitsFactor" "AltSubUnitsSuffix"
     "DimConstrDesc" "DimConstrExpression" "DimConstrName" "DimConstrValue" "DimConstrForm" "DimConstrReference" "DimTxtDirection"
-    "WireframeType" "MaintainAssociativity" "ShowAssociativity" "StartSmoothContinuity" "EndSmoothContinuity" "StartSmoothMagnitude" "EndSmoothMagnitude" "Periodic")
+    "WireframeType" "MaintainAssociativity" "ShowAssociativity" "StartSmoothContinuity" "EndSmoothContinuity" "StartSmoothMagnitude" "EndSmoothMagnitude" "Periodic"
+    "Smoothness" "VertexCount" "FaceCount")
   "The properties the entities do not have on BricsCAD.")
 
 (defparameter *autocad-only-style-properties* '("TextAttachmentDirection" "TextTopAttachmentType" "TextBottomAttachmentType")
@@ -78,6 +79,8 @@ ObjectName."
   (or (loop with classes = (%entity-classes entity)
             for (class . names) in *members-not-there*
               thereis (and (member class classes) (member name names :test #'string-equal)))
+      ;; measured: a mesh of BricsCAD has neither these nor Smoothness, VertexCount, FaceCount
+      (and (eq :mesh (entity-handle-kind entity)) (%bricscad-p) (string-equal name "Coordinates"))
       (and (string-equal name "Path") (eq :insert (entity-handle-kind entity))
            (let ((host (clautolisp.autolisp-runtime:current-evaluation-host)))
              ;; BricsCAD gives an empty string all the same
@@ -305,7 +308,7 @@ ObjectName."
     ("AcDbRegion" . 28) ("AcDbShape" . 29) ("AcDbSolid" . 30) ("AcDbSpline" . 31)
     ("AcDbText" . 32) ("AcDbFcf" . 33) ("AcDbTrace" . 34) ("AcDbViewport" . 35)
     ("AcDbXline" . 36) ("AcDbMInsertBlock" . 38) ("AcDbPolyFaceMesh" . 39) ("AcDbMline" . 40)
-    ("AcDb3PointAngularDimension" . 41) ("AcDbMLeader" . 48))
+    ("AcDb3PointAngularDimension" . 41) ("AcDbMLeader" . 48) ("AcDbSubDMesh" . 49))
   "ObjectName -> EntityType, the AcEntityName enumeration.")
 
 (define-entity-property "EntityType" (:graphical)

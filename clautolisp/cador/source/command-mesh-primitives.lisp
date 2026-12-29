@@ -283,7 +283,8 @@ EDGES, then from FIRST on those of the sides. The sides are not those of the new
   (/ part (- 2 part)))
 
 (defun %smoothed-mesh (mesh)
-  "The MESH of level 0 that shows what MESH shows at its level."
+  "The MESH of level 0 that shows what MESH shows at its level; then, above level 0, the same with other numbers, and for each corner of each
+side the grid of its points in that."
   (let ((level (smesh-level mesh)))
     (if (zerop level)
         mesh
@@ -318,7 +319,7 @@ EDGES, then from FIRST on those of the sides. The sides are not those of the new
                                                  fine))
                                  (smesh-sides finer) (sides grids)
                                  new finer)))
-                (if (= 1 level) new (%renumbered-mesh new grids edges corners)))))))))
+                (values (if (= 1 level) new (%renumbered-mesh new grids edges corners)) new grids))))))))
 
 (defun %renumbered-mesh (mesh grids edges corners)
   "MESH with its points as AutoCAD numbers them: the CORNERS first ones, those along each of the EDGES from its smaller number on, then those
@@ -411,9 +412,17 @@ again; without a selection, or when it is not at its end, the command ends."
   "MESHSMOOTHLESS: meshes, which get one level less, down to 0."
   (%cmd-smooth-by host tokens "MESHSMOOTHLESS" -1))
 
+(defun %change-mesh (entity mesh)
+  "Make ENTITY the MESH."
+  (let ((data (entity-handle-data entity)))
+    (%change-entity entity (append (ldiff data (member '(100 . "AcDbSubDMesh") data :test #'equalp)) (%smooth-mesh-groups mesh) (remove-if-not #'xdata-cell-p data)))))
+
 (defun %cmd-meshrefine (host tokens)
   "MESHREFINE: meshes above level 0; the sides that they show become their own, and the level is 0 again."
   (let ((*answers* tokens))
+    ;; measured: a point picks a single side here, and AutoCAD 2022 does nothing with it
+    (loop while (and *answers* (not (eq +input-end+ (first *answers*))) (not (%command-token-number (first *answers*))) (%command-token-point (first *answers*)))
+          do (pop *answers*) (%command-notice host "MESHREFINE: a single side is not refined"))
     (catch 'no-more-answers
       (dolist (mesh (%answer-some-entities host "MESHREFINE"
                                            (lambda (entity) (cond ((not (%mesh-entity-p entity)) (%mesh-or-why entity))
@@ -423,9 +432,7 @@ again; without a selection, or when it is not at its end, the command ends."
           (if (< (%num (%sysvar-value host "SMOOTHMESHMAXFACE" 1000000))
                  (* (expt 4 (1- (smesh-level read))) (loop for side in (smesh-sides read) sum (length side))))
               (%command-notice host "MESHREFINE: the mesh would have more sides than SMOOTHMESHMAXFACE")
-              (%change-entity mesh (append (ldiff (entity-handle-data mesh) (member '(100 . "AcDbSubDMesh") (entity-handle-data mesh) :test #'equalp))
-                                           (%smooth-mesh-groups (%smoothed-mesh read))
-                                           (remove-if-not #'xdata-cell-p (entity-handle-data mesh))))))))
+              (%change-mesh mesh (values (%smoothed-mesh read)))))))
     *answers*))
 
 (defun %straight-corners (face)
@@ -576,3 +583,48 @@ clautolisp cannot do, 2 flat ones, those of one plane as one, 3 all of them. Bri
         (values nil nil "clautolisp makes only flat sides of a mesh: set SMOOTHMESHCONVERT to 2 or 3")
         (multiple-value-bind (faces closed) (%faces-of-mesh data)
           (values (if (eql 3 way) faces (%joined-planes faces)) closed)))))
+
+;;; --- The members of the object of a mesh, of AutoCAD alone --------------------------------------------------------------------
+
+(defun %report-mesh-member (name)
+  (%report-member (format nil "~A of a mesh" name) "it is there" "an error: not available"))
+
+(defun %mesh-count (entity key)
+  "The generic properties NumberOf... and Watertight of the mesh ENTITY."
+  (let* ((mesh (%read-smooth-mesh (entity-handle-data entity))) (sides (smesh-sides mesh)) (edges (%face-edges sides)))
+    (ecase key
+      (:mesh-points (length (smesh-points mesh)))
+      (:mesh-sides (length sides))
+      (:mesh-edges (length edges))
+      ;; closed: each edge is that of two sides
+      (:mesh-closed (if (and sides (= (* 2 (length edges)) (reduce #'+ sides :key #'length))) 1 0)))))
+
+(defun %whole-number-of (value name)
+  "VALUE as an integer: measured, 1.0 and \"2\" do as well."
+  (let* ((plain (%com-plain value)) (text (%com-string value)) (number (if (stringp text) (parse-integer text :junk-allowed t) plain)))
+    (if (realp number) (round number) (%refuse-value name value))))
+
+(define-entity-property "Smoothness" (:mesh)
+  :get (progn (%report-mesh-member name) (%mesh-level entity))
+  :put (let ((level (progn (%report-mesh-member name) (%whole-number-of value name))) (most (%most-smooth host)))
+         ;; measured: one below 0 is refused as well, and leaves the level 0
+         (when (minusp level) (%put-mesh-level host entity 0))
+         (unless (<= 0 level most) (%refuse-value name value))
+         (%put-mesh-level host entity level)
+         nil))
+
+(define-entity-property "VertexCount" (:mesh)
+  :get (progn (%report-mesh-member name) (length (smesh-points (%read-smooth-mesh data)))))
+(define-entity-property "FaceCount" (:mesh)
+  :get (progn (%report-mesh-member name) (length (smesh-sides (%read-smooth-mesh data)))))
+
+;; The points as they show; only those of level 0 can be put, and fewer than all of them are the first ones.
+(define-entity-property "Coordinates" (:mesh)
+  :get (progn (%report-mesh-member name)
+              (let ((mesh (%read-smooth-mesh data)))
+                (%points-variant (coerce (smesh-points (if (zerop (smesh-level mesh)) mesh (nth-value 1 (%smoothed-mesh mesh)))) 'list))))
+  :put (let ((points (progn (%report-mesh-member name) (%point-values value name 3))) (mesh (%read-smooth-mesh data)))
+         (unless (and (zerop (smesh-level mesh)) (<= (length points) (length (smesh-points mesh)))) (%refuse-value name value))
+         (replace (smesh-points mesh) (mapcar #'%3d points))
+         (%change-mesh entity mesh)
+         nil))

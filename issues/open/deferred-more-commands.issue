@@ -345,13 +345,17 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   continuity G1 where a side leans (here G0); Disconnect of TCONNECT, and TCONNECT to surfaces and regions. Not measured:
   SELECTALIGNEDSOLIDS where no other solid has a side in the plane (here nothing is selected, as in SELECTCONNECTEDSOLIDS, where this is
   measured); solids that are wholly past the second point of DMSTRETCH (here they move along).
+- MESHCREASE, MESHUNCREASE, MESHCAP, MESHCOLLAPSE, MESHEXTRUDE, MESHMERGE, MESHSPIN and MESHSPLIT (AutoCAD only) are done in 2.6.283
+  (=cador/source/command-mesh-edits.lisp=; =probes/sunset/probe-mesh-editing.lsp=, =-2= and =-3=). As measured, MESHREFINE does nothing with a
+  single side. Not done: a path of MESHEXTRUDE that is no line; the Options of MESHCAP's chain; parts picked in other commands (ERASE, MOVE).
+  Not followed: seen from above, AutoCAD finds nothing on the outermost strip of a smooth body, where clautolisp finds the side that shows there;
+  and the Coordinates of the object of a mesh repeat the ends of the edges that still are creased at its level (=probe-mesh-members-2.lsp=).
 - MESH, MESHSMOOTH, MESHSMOOTHMORE, MESHSMOOTHLESS and MESHREFINE (AutoCAD only) are done in 2.6.282
   (=cador/source/command-mesh-primitives.lisp=; =probes/sunset/probe-mesh-primitives.lsp=, =-2=, =probe-mesh-smoothing.lsp=, =-2=,
   =probe-mesh-objects-4.lsp= and =-5=: AutoCAD 2022, and BricsCAD V25 for EXPLODE and CONVTOSOLID). A level is one step of Catmull and Clark;
   a crease c below 1 counts c/(2 - c) at an edge and its mean at a corner. Not done: the smooth solids and surfaces that CONVTOSOLID and
-  CONVTOSURFACE make while SMOOTHMESHCONVERT is 0 or 1; MESHREFINE of single sides; MESHCREASE, MESHUNCREASE, MESHCAP, MESHCOLLAPSE,
-  MESHEXTRUDE, MESHMERGE, MESHSPIN and MESHSPLIT, which want sides, edges or corners picked and took no whole mesh; MESHSMOOTH of solids that
-  are no primitives, which AutoCAD left as they were in a script. Not followed: with SMOOTHMESHCONVERT 2 or 3 AutoCAD cut four of the bent
+  CONVTOSURFACE make while SMOOTHMESHCONVERT is 0 or 1; MESHSMOOTH of solids that are no primitives, which AutoCAD left as they were in a
+  script. Not followed: with SMOOTHMESHCONVERT 2 or 3 AutoCAD cut four of the bent
   sides that a five-cornered side gives along the other diagonal (volume 30.363, here and on V25 30.0741).
 - DMTWIST (BricsCAD) is done in 2.6.280 (=cador/source/command-solid-twist.lisp=; =probes/sunset/probe-dmtwist.lsp= and =-2.lsp=: BricsCAD
   V25; V27 did not start that day). The section at the share t of the way is turned by t of the angle (G0), 3t^2 - 2t^3 (G1) or
