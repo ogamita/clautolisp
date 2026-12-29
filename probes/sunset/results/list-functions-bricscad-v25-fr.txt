@@ -1,0 +1,824 @@
+product "BricsCAD"
+NTH (0 (1 2 3 4 5 ) ) -> 1
+NTH (4 (1 2 3 4 5 ) ) -> 5
+NTH (5 (1 2 3 4 5 ) ) -> nil
+NTH (-1 (1 2 3 4 5 ) ) -> ERROR
+NTH (99 (1 2 3 4 5 ) ) -> nil
+NTH (1.000000000000000E+00 (1 2 3 4 5 ) ) -> 2
+NTH (1.900000000000000E+00 (1 2 3 4 5 ) ) -> 2
+NTH (nil (1 2 3 4 5 ) ) -> ERROR
+NTH (0 nil ) -> ERROR
+NTH (0 (1 2 . 3) ) -> 1
+NTH (1 (1 2 . 3) ) -> 2
+NTH (2 (1 2 . 3) ) -> ERROR
+NTH (3 (1 2 . 3) ) -> ERROR
+NTH (0 1 ) -> ERROR
+NTH (0 "abc" ) -> ERROR
+NTH ((1 2 3 4 5 ) 0 ) -> ERROR
+NTH (0 ) -> ERROR
+CAR (nil ) -> nil
+CAR ((1 2 3 4 5 ) ) -> 1
+CAR ((1 2 . 3) ) -> 1
+CAR ((1 . 2) ) -> 1
+CAR ((1 ) ) -> 1
+CAR (1 ) -> ERROR
+CAR ("a" ) -> ERROR
+CAR (((1 2 ) 3 ) ) -> (1 2 )
+CAR (((1 . 2) . 3) ) -> (1 . 2)
+CAR () -> ERROR
+CAR ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+CAR ((1 2 3 4 5 ) 6 ) -> ERROR
+CAR ((1 2 3 4 5 ) nil ) -> ERROR
+CAR (nil (1 2 3 4 5 ) ) -> ERROR
+CAR (nil nil ) -> ERROR
+CAR ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+CAR ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+CAR (1 2 3 ) -> ERROR
+CAR (1 (2 ) ) -> ERROR
+CAR (1 2 (3 ) ) -> ERROR
+CAR ((1 ) (2 ) (3 ) ) -> ERROR
+CAR ((1 ) nil (2 ) ) -> ERROR
+CAR ((1 ) 2 (3 ) ) -> ERROR
+CDR (nil ) -> nil
+CDR ((1 2 3 4 5 ) ) -> (2 3 4 5 )
+CDR ((1 2 . 3) ) -> (2 . 3)
+CDR ((1 . 2) ) -> 2
+CDR ((1 ) ) -> nil
+CDR (1 ) -> ERROR
+CDR ("a" ) -> ERROR
+CDR (((1 2 ) 3 ) ) -> (3 )
+CDR (((1 . 2) . 3) ) -> 3
+CDR () -> ERROR
+CDR ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+CDR ((1 2 3 4 5 ) 6 ) -> ERROR
+CDR ((1 2 3 4 5 ) nil ) -> ERROR
+CDR (nil (1 2 3 4 5 ) ) -> ERROR
+CDR (nil nil ) -> ERROR
+CDR ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+CDR ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+CDR (1 2 3 ) -> ERROR
+CDR (1 (2 ) ) -> ERROR
+CDR (1 2 (3 ) ) -> ERROR
+CDR ((1 ) (2 ) (3 ) ) -> ERROR
+CDR ((1 ) nil (2 ) ) -> ERROR
+CDR ((1 ) 2 (3 ) ) -> ERROR
+CADR (nil ) -> nil
+CADR ((1 2 3 4 5 ) ) -> 2
+CADR ((1 2 . 3) ) -> 2
+CADR ((1 . 2) ) -> ERROR
+CADR ((1 ) ) -> nil
+CADR (1 ) -> ERROR
+CADR ("a" ) -> ERROR
+CADR (((1 2 ) 3 ) ) -> 3
+CADR (((1 . 2) . 3) ) -> ERROR
+CADR () -> ERROR
+CADR ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+CADR ((1 2 3 4 5 ) 6 ) -> ERROR
+CADR ((1 2 3 4 5 ) nil ) -> ERROR
+CADR (nil (1 2 3 4 5 ) ) -> ERROR
+CADR (nil nil ) -> ERROR
+CADR ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+CADR ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+CADR (1 2 3 ) -> ERROR
+CADR (1 (2 ) ) -> ERROR
+CADR (1 2 (3 ) ) -> ERROR
+CADR ((1 ) (2 ) (3 ) ) -> ERROR
+CADR ((1 ) nil (2 ) ) -> ERROR
+CADR ((1 ) 2 (3 ) ) -> ERROR
+CDDR (nil ) -> nil
+CDDR ((1 2 3 4 5 ) ) -> (3 4 5 )
+CDDR ((1 2 . 3) ) -> 3
+CDDR ((1 . 2) ) -> ERROR
+CDDR ((1 ) ) -> nil
+CDDR (1 ) -> ERROR
+CDDR ("a" ) -> ERROR
+CDDR (((1 2 ) 3 ) ) -> nil
+CDDR (((1 . 2) . 3) ) -> ERROR
+CDDR () -> ERROR
+CDDR ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+CDDR ((1 2 3 4 5 ) 6 ) -> ERROR
+CDDR ((1 2 3 4 5 ) nil ) -> ERROR
+CDDR (nil (1 2 3 4 5 ) ) -> ERROR
+CDDR (nil nil ) -> ERROR
+CDDR ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+CDDR ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+CDDR (1 2 3 ) -> ERROR
+CDDR (1 (2 ) ) -> ERROR
+CDDR (1 2 (3 ) ) -> ERROR
+CDDR ((1 ) (2 ) (3 ) ) -> ERROR
+CDDR ((1 ) nil (2 ) ) -> ERROR
+CDDR ((1 ) 2 (3 ) ) -> ERROR
+CADDR (nil ) -> nil
+CADDR ((1 2 3 4 5 ) ) -> 3
+CADDR ((1 2 . 3) ) -> ERROR
+CADDR ((1 . 2) ) -> ERROR
+CADDR ((1 ) ) -> nil
+CADDR (1 ) -> ERROR
+CADDR ("a" ) -> ERROR
+CADDR (((1 2 ) 3 ) ) -> nil
+CADDR (((1 . 2) . 3) ) -> ERROR
+CADDR () -> ERROR
+CADDR ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+CADDR ((1 2 3 4 5 ) 6 ) -> ERROR
+CADDR ((1 2 3 4 5 ) nil ) -> ERROR
+CADDR (nil (1 2 3 4 5 ) ) -> ERROR
+CADDR (nil nil ) -> ERROR
+CADDR ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+CADDR ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+CADDR (1 2 3 ) -> ERROR
+CADDR (1 (2 ) ) -> ERROR
+CADDR (1 2 (3 ) ) -> ERROR
+CADDR ((1 ) (2 ) (3 ) ) -> ERROR
+CADDR ((1 ) nil (2 ) ) -> ERROR
+CADDR ((1 ) 2 (3 ) ) -> ERROR
+CDDDR (nil ) -> nil
+CDDDR ((1 2 3 4 5 ) ) -> (4 5 )
+CDDDR ((1 2 . 3) ) -> ERROR
+CDDDR ((1 . 2) ) -> ERROR
+CDDDR ((1 ) ) -> nil
+CDDDR (1 ) -> ERROR
+CDDDR ("a" ) -> ERROR
+CDDDR (((1 2 ) 3 ) ) -> nil
+CDDDR (((1 . 2) . 3) ) -> ERROR
+CDDDR () -> ERROR
+CDDDR ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+CDDDR ((1 2 3 4 5 ) 6 ) -> ERROR
+CDDDR ((1 2 3 4 5 ) nil ) -> ERROR
+CDDDR (nil (1 2 3 4 5 ) ) -> ERROR
+CDDDR (nil nil ) -> ERROR
+CDDDR ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+CDDDR ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+CDDDR (1 2 3 ) -> ERROR
+CDDDR (1 (2 ) ) -> ERROR
+CDDDR (1 2 (3 ) ) -> ERROR
+CDDDR ((1 ) (2 ) (3 ) ) -> ERROR
+CDDDR ((1 ) nil (2 ) ) -> ERROR
+CDDDR ((1 ) 2 (3 ) ) -> ERROR
+CADDDR (nil ) -> nil
+CADDDR ((1 2 3 4 5 ) ) -> 4
+CADDDR ((1 2 . 3) ) -> ERROR
+CADDDR ((1 . 2) ) -> ERROR
+CADDDR ((1 ) ) -> nil
+CADDDR (1 ) -> ERROR
+CADDDR ("a" ) -> ERROR
+CADDDR (((1 2 ) 3 ) ) -> nil
+CADDDR (((1 . 2) . 3) ) -> ERROR
+CADDDR () -> ERROR
+CADDDR ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+CADDDR ((1 2 3 4 5 ) 6 ) -> ERROR
+CADDDR ((1 2 3 4 5 ) nil ) -> ERROR
+CADDDR (nil (1 2 3 4 5 ) ) -> ERROR
+CADDDR (nil nil ) -> ERROR
+CADDDR ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+CADDDR ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+CADDDR (1 2 3 ) -> ERROR
+CADDDR (1 (2 ) ) -> ERROR
+CADDDR (1 2 (3 ) ) -> ERROR
+CADDDR ((1 ) (2 ) (3 ) ) -> ERROR
+CADDDR ((1 ) nil (2 ) ) -> ERROR
+CADDDR ((1 ) 2 (3 ) ) -> ERROR
+CAAR (nil ) -> nil
+CAAR ((1 2 3 4 5 ) ) -> ERROR
+CAAR ((1 2 . 3) ) -> ERROR
+CAAR ((1 . 2) ) -> ERROR
+CAAR ((1 ) ) -> ERROR
+CAAR (1 ) -> ERROR
+CAAR ("a" ) -> ERROR
+CAAR (((1 2 ) 3 ) ) -> 1
+CAAR (((1 . 2) . 3) ) -> 1
+CAAR () -> ERROR
+CAAR ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+CAAR ((1 2 3 4 5 ) 6 ) -> ERROR
+CAAR ((1 2 3 4 5 ) nil ) -> ERROR
+CAAR (nil (1 2 3 4 5 ) ) -> ERROR
+CAAR (nil nil ) -> ERROR
+CAAR ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+CAAR ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+CAAR (1 2 3 ) -> ERROR
+CAAR (1 (2 ) ) -> ERROR
+CAAR (1 2 (3 ) ) -> ERROR
+CAAR ((1 ) (2 ) (3 ) ) -> ERROR
+CAAR ((1 ) nil (2 ) ) -> ERROR
+CAAR ((1 ) 2 (3 ) ) -> ERROR
+CDAR (nil ) -> nil
+CDAR ((1 2 3 4 5 ) ) -> ERROR
+CDAR ((1 2 . 3) ) -> ERROR
+CDAR ((1 . 2) ) -> ERROR
+CDAR ((1 ) ) -> ERROR
+CDAR (1 ) -> ERROR
+CDAR ("a" ) -> ERROR
+CDAR (((1 2 ) 3 ) ) -> (2 )
+CDAR (((1 . 2) . 3) ) -> 2
+CDAR () -> ERROR
+CDAR ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+CDAR ((1 2 3 4 5 ) 6 ) -> ERROR
+CDAR ((1 2 3 4 5 ) nil ) -> ERROR
+CDAR (nil (1 2 3 4 5 ) ) -> ERROR
+CDAR (nil nil ) -> ERROR
+CDAR ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+CDAR ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+CDAR (1 2 3 ) -> ERROR
+CDAR (1 (2 ) ) -> ERROR
+CDAR (1 2 (3 ) ) -> ERROR
+CDAR ((1 ) (2 ) (3 ) ) -> ERROR
+CDAR ((1 ) nil (2 ) ) -> ERROR
+CDAR ((1 ) 2 (3 ) ) -> ERROR
+LAST (nil ) -> nil
+LAST ((1 2 3 4 5 ) ) -> 5
+LAST ((1 2 . 3) ) -> 2
+LAST ((1 . 2) ) -> 1
+LAST ((1 ) ) -> 1
+LAST (1 ) -> ERROR
+LAST ("a" ) -> ERROR
+LAST (((1 2 ) 3 ) ) -> 3
+LAST (((1 . 2) . 3) ) -> (1 . 2)
+LAST () -> ERROR
+LAST ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+LAST ((1 2 3 4 5 ) 6 ) -> ERROR
+LAST ((1 2 3 4 5 ) nil ) -> ERROR
+LAST (nil (1 2 3 4 5 ) ) -> ERROR
+LAST (nil nil ) -> ERROR
+LAST ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+LAST ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+LAST (1 2 3 ) -> ERROR
+LAST (1 (2 ) ) -> ERROR
+LAST (1 2 (3 ) ) -> ERROR
+LAST ((1 ) (2 ) (3 ) ) -> ERROR
+LAST ((1 ) nil (2 ) ) -> ERROR
+LAST ((1 ) 2 (3 ) ) -> ERROR
+REVERSE (nil ) -> nil
+REVERSE ((1 2 3 4 5 ) ) -> (5 4 3 2 1 )
+REVERSE ((1 2 . 3) ) -> ERROR
+REVERSE ((1 . 2) ) -> ERROR
+REVERSE ((1 ) ) -> (1 )
+REVERSE (1 ) -> ERROR
+REVERSE ("a" ) -> ERROR
+REVERSE (((1 2 ) 3 ) ) -> (3 (1 2 ) )
+REVERSE (((1 . 2) . 3) ) -> ERROR
+REVERSE () -> ERROR
+REVERSE ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+REVERSE ((1 2 3 4 5 ) 6 ) -> ERROR
+REVERSE ((1 2 3 4 5 ) nil ) -> ERROR
+REVERSE (nil (1 2 3 4 5 ) ) -> ERROR
+REVERSE (nil nil ) -> ERROR
+REVERSE ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+REVERSE ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+REVERSE (1 2 3 ) -> ERROR
+REVERSE (1 (2 ) ) -> ERROR
+REVERSE (1 2 (3 ) ) -> ERROR
+REVERSE ((1 ) (2 ) (3 ) ) -> ERROR
+REVERSE ((1 ) nil (2 ) ) -> ERROR
+REVERSE ((1 ) 2 (3 ) ) -> ERROR
+LENGTH (nil ) -> 0
+LENGTH ((1 2 3 4 5 ) ) -> 5
+LENGTH ((1 2 . 3) ) -> ERROR
+LENGTH ((1 . 2) ) -> ERROR
+LENGTH ((1 ) ) -> 1
+LENGTH (1 ) -> ERROR
+LENGTH ("a" ) -> ERROR
+LENGTH (((1 2 ) 3 ) ) -> 2
+LENGTH (((1 . 2) . 3) ) -> ERROR
+LENGTH () -> ERROR
+LENGTH ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+LENGTH ((1 2 3 4 5 ) 6 ) -> ERROR
+LENGTH ((1 2 3 4 5 ) nil ) -> ERROR
+LENGTH (nil (1 2 3 4 5 ) ) -> ERROR
+LENGTH (nil nil ) -> ERROR
+LENGTH ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+LENGTH ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+LENGTH (1 2 3 ) -> ERROR
+LENGTH (1 (2 ) ) -> ERROR
+LENGTH (1 2 (3 ) ) -> ERROR
+LENGTH ((1 ) (2 ) (3 ) ) -> ERROR
+LENGTH ((1 ) nil (2 ) ) -> ERROR
+LENGTH ((1 ) 2 (3 ) ) -> ERROR
+VL-LIST-LENGTH (nil ) -> 0
+VL-LIST-LENGTH ((1 2 3 4 5 ) ) -> 5
+VL-LIST-LENGTH ((1 2 . 3) ) -> nil
+VL-LIST-LENGTH ((1 . 2) ) -> nil
+VL-LIST-LENGTH ((1 ) ) -> 1
+VL-LIST-LENGTH (1 ) -> ERROR
+VL-LIST-LENGTH ("a" ) -> ERROR
+VL-LIST-LENGTH (((1 2 ) 3 ) ) -> 2
+VL-LIST-LENGTH (((1 . 2) . 3) ) -> nil
+VL-LIST-LENGTH () -> ERROR
+VL-LIST-LENGTH ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+VL-LIST-LENGTH ((1 2 3 4 5 ) 6 ) -> ERROR
+VL-LIST-LENGTH ((1 2 3 4 5 ) nil ) -> ERROR
+VL-LIST-LENGTH (nil (1 2 3 4 5 ) ) -> ERROR
+VL-LIST-LENGTH (nil nil ) -> ERROR
+VL-LIST-LENGTH ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+VL-LIST-LENGTH ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+VL-LIST-LENGTH (1 2 3 ) -> ERROR
+VL-LIST-LENGTH (1 (2 ) ) -> ERROR
+VL-LIST-LENGTH (1 2 (3 ) ) -> ERROR
+VL-LIST-LENGTH ((1 ) (2 ) (3 ) ) -> ERROR
+VL-LIST-LENGTH ((1 ) nil (2 ) ) -> ERROR
+VL-LIST-LENGTH ((1 ) 2 (3 ) ) -> ERROR
+APPEND (nil ) -> nil
+APPEND ((1 2 3 4 5 ) ) -> (1 2 3 4 5 )
+APPEND ((1 2 . 3) ) -> (1 2 . 3)
+APPEND ((1 . 2) ) -> (1 . 2)
+APPEND ((1 ) ) -> (1 )
+APPEND (1 ) -> ERROR
+APPEND ("a" ) -> ERROR
+APPEND (((1 2 ) 3 ) ) -> ((1 2 ) 3 )
+APPEND (((1 . 2) . 3) ) -> ((1 . 2) . 3)
+APPEND () -> nil
+APPEND ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> (1 2 3 4 5 1 2 3 4 5 )
+APPEND ((1 2 3 4 5 ) 6 ) -> ERROR
+APPEND ((1 2 3 4 5 ) nil ) -> (1 2 3 4 5 )
+APPEND (nil (1 2 3 4 5 ) ) -> (1 2 3 4 5 )
+APPEND (nil nil ) -> nil
+APPEND ((1 2 . 3) (1 2 3 4 5 ) ) -> (1 2 1 2 3 4 5 )
+APPEND ((1 2 3 4 5 ) (1 2 . 3) ) -> (1 2 3 4 5 1 2 . 3)
+APPEND (1 2 3 ) -> ERROR
+APPEND (1 (2 ) ) -> ERROR
+APPEND (1 2 (3 ) ) -> ERROR
+APPEND ((1 ) (2 ) (3 ) ) -> (1 2 3 )
+APPEND ((1 ) nil (2 ) ) -> (1 2 )
+APPEND ((1 ) 2 (3 ) ) -> ERROR
+LIST (nil ) -> (nil )
+LIST ((1 2 3 4 5 ) ) -> ((1 2 3 4 5 ) )
+LIST ((1 2 . 3) ) -> ((1 2 . 3) )
+LIST ((1 . 2) ) -> ((1 . 2) )
+LIST ((1 ) ) -> ((1 ) )
+LIST (1 ) -> (1 )
+LIST ("a" ) -> ("a" )
+LIST (((1 2 ) 3 ) ) -> (((1 2 ) 3 ) )
+LIST (((1 . 2) . 3) ) -> (((1 . 2) . 3) )
+LIST () -> nil
+LIST ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ((1 2 3 4 5 ) (1 2 3 4 5 ) )
+LIST ((1 2 3 4 5 ) 6 ) -> ((1 2 3 4 5 ) 6 )
+LIST ((1 2 3 4 5 ) nil ) -> ((1 2 3 4 5 ) nil )
+LIST (nil (1 2 3 4 5 ) ) -> (nil (1 2 3 4 5 ) )
+LIST (nil nil ) -> (nil nil )
+LIST ((1 2 . 3) (1 2 3 4 5 ) ) -> ((1 2 . 3) (1 2 3 4 5 ) )
+LIST ((1 2 3 4 5 ) (1 2 . 3) ) -> ((1 2 3 4 5 ) (1 2 . 3) )
+LIST (1 2 3 ) -> (1 2 3 )
+LIST (1 (2 ) ) -> (1 (2 ) )
+LIST (1 2 (3 ) ) -> (1 2 (3 ) )
+LIST ((1 ) (2 ) (3 ) ) -> ((1 ) (2 ) (3 ) )
+LIST ((1 ) nil (2 ) ) -> ((1 ) nil (2 ) )
+LIST ((1 ) 2 (3 ) ) -> ((1 ) 2 (3 ) )
+VL-LIST* (nil ) -> nil
+VL-LIST* ((1 2 3 4 5 ) ) -> (1 2 3 4 5 )
+VL-LIST* ((1 2 . 3) ) -> (1 2 . 3)
+VL-LIST* ((1 . 2) ) -> (1 . 2)
+VL-LIST* ((1 ) ) -> (1 )
+VL-LIST* (1 ) -> 1
+VL-LIST* ("a" ) -> "a"
+VL-LIST* (((1 2 ) 3 ) ) -> ((1 2 ) 3 )
+VL-LIST* (((1 . 2) . 3) ) -> ((1 . 2) . 3)
+VL-LIST* () -> ERROR
+VL-LIST* ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ((1 2 3 4 5 ) 1 2 3 4 5 )
+VL-LIST* ((1 2 3 4 5 ) 6 ) -> ((1 2 3 4 5 ) . 6)
+VL-LIST* ((1 2 3 4 5 ) nil ) -> ((1 2 3 4 5 ) )
+VL-LIST* (nil (1 2 3 4 5 ) ) -> (nil 1 2 3 4 5 )
+VL-LIST* (nil nil ) -> (nil )
+VL-LIST* ((1 2 . 3) (1 2 3 4 5 ) ) -> ((1 2 . 3) 1 2 3 4 5 )
+VL-LIST* ((1 2 3 4 5 ) (1 2 . 3) ) -> ((1 2 3 4 5 ) 1 2 . 3)
+VL-LIST* (1 2 3 ) -> (1 2 . 3)
+VL-LIST* (1 (2 ) ) -> (1 2 )
+VL-LIST* (1 2 (3 ) ) -> (1 2 3 )
+VL-LIST* ((1 ) (2 ) (3 ) ) -> ((1 ) (2 ) 3 )
+VL-LIST* ((1 ) nil (2 ) ) -> ((1 ) nil 2 )
+VL-LIST* ((1 ) 2 (3 ) ) -> ((1 ) 2 3 )
+CONS (nil ) -> ERROR
+CONS ((1 2 3 4 5 ) ) -> ERROR
+CONS ((1 2 . 3) ) -> ERROR
+CONS ((1 . 2) ) -> ERROR
+CONS ((1 ) ) -> ERROR
+CONS (1 ) -> ERROR
+CONS ("a" ) -> ERROR
+CONS (((1 2 ) 3 ) ) -> ERROR
+CONS (((1 . 2) . 3) ) -> ERROR
+CONS () -> ERROR
+CONS ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ((1 2 3 4 5 ) 1 2 3 4 5 )
+CONS ((1 2 3 4 5 ) 6 ) -> ((1 2 3 4 5 ) . 6)
+CONS ((1 2 3 4 5 ) nil ) -> ((1 2 3 4 5 ) )
+CONS (nil (1 2 3 4 5 ) ) -> (nil 1 2 3 4 5 )
+CONS (nil nil ) -> (nil )
+CONS ((1 2 . 3) (1 2 3 4 5 ) ) -> ((1 2 . 3) 1 2 3 4 5 )
+CONS ((1 2 3 4 5 ) (1 2 . 3) ) -> ((1 2 3 4 5 ) 1 2 . 3)
+CONS (1 2 3 ) -> ERROR
+CONS (1 (2 ) ) -> (1 2 )
+CONS (1 2 (3 ) ) -> ERROR
+CONS ((1 ) (2 ) (3 ) ) -> ERROR
+CONS ((1 ) nil (2 ) ) -> ERROR
+CONS ((1 ) 2 (3 ) ) -> ERROR
+VL-REMOVE-IF (nil ) -> ERROR
+VL-REMOVE-IF ((1 2 3 4 5 ) ) -> ERROR
+VL-REMOVE-IF ((1 2 . 3) ) -> ERROR
+VL-REMOVE-IF ((1 . 2) ) -> ERROR
+VL-REMOVE-IF ((1 ) ) -> ERROR
+VL-REMOVE-IF (1 ) -> ERROR
+VL-REMOVE-IF ("a" ) -> ERROR
+VL-REMOVE-IF (((1 2 ) 3 ) ) -> ERROR
+VL-REMOVE-IF (((1 . 2) . 3) ) -> ERROR
+VL-REMOVE-IF () -> ERROR
+VL-REMOVE-IF ((1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+VL-REMOVE-IF ((1 2 3 4 5 ) 6 ) -> ERROR
+VL-REMOVE-IF ((1 2 3 4 5 ) nil ) -> ERROR
+VL-REMOVE-IF (nil (1 2 3 4 5 ) ) -> ERROR
+VL-REMOVE-IF (nil nil ) -> ERROR
+VL-REMOVE-IF ((1 2 . 3) (1 2 3 4 5 ) ) -> ERROR
+VL-REMOVE-IF ((1 2 3 4 5 ) (1 2 . 3) ) -> ERROR
+VL-REMOVE-IF (1 2 3 ) -> ERROR
+VL-REMOVE-IF (1 (2 ) ) -> ERROR
+VL-REMOVE-IF (1 2 (3 ) ) -> ERROR
+VL-REMOVE-IF ((1 ) (2 ) (3 ) ) -> ERROR
+VL-REMOVE-IF ((1 ) nil (2 ) ) -> ERROR
+VL-REMOVE-IF ((1 ) 2 (3 ) ) -> ERROR
+ASSOC (A ((A . 1) (B 2 ) (nil . 3) (A . 9) ) ) -> (A . 1)
+ASSOC (B ((A . 1) (B 2 ) (nil . 3) (A . 9) ) ) -> (B 2 )
+ASSOC (nil ((A . 1) (B 2 ) (nil . 3) (A . 9) ) ) -> (nil . 3)
+ASSOC (C ((A . 1) (B 2 ) (nil . 3) (A . 9) ) ) -> nil
+ASSOC (A nil ) -> nil
+ASSOC (A (1 2 ) ) -> ERROR
+ASSOC (A (A (A 1 ) ) ) -> ERROR
+ASSOC (A 1 ) -> ERROR
+ASSOC (1 ((1.000000000000000E+00 X ) ) ) -> (1.000000000000000E+00 X )
+ASSOC ("a" (("a" 1 ) ) ) -> ("a" 1 )
+ASSOC (A ((B . 1) . 3) ) -> nil
+ASSOC (A ) -> ERROR
+MEMBER (3 (1 2 3 4 5 ) ) -> (3 4 5 )
+MEMBER (9 (1 2 3 4 5 ) ) -> nil
+MEMBER (nil (1 nil 2 ) ) -> (nil 2 )
+MEMBER (3 nil ) -> nil
+MEMBER (3 (1 2 . 3) ) -> nil
+MEMBER (9 (1 2 . 3) ) -> nil
+MEMBER (1 1 ) -> ERROR
+MEMBER ((1 ) (0 (1 ) 2 ) ) -> ((1 ) 2 )
+MEMBER (3.000000000000000E+00 (1 2 3 4 5 ) ) -> (3 4 5 )
+MEMBER (3 ) -> ERROR
+SUBST (X 3 (1 2 3 4 5 ) ) -> (1 2 X 4 5 )
+SUBST (X 9 (1 2 3 4 5 ) ) -> (1 2 3 4 5 )
+SUBST (X 3 nil ) -> nil
+SUBST (X nil (1 nil 2 ) ) -> (1 X 2 )
+SUBST (X 2 (1 (2 ) 2 ) ) -> (1 (2 ) X )
+SUBST (X 3 (1 2 . 3) ) -> (1 2 )
+SUBST (X 2 (1 2 . 3) ) -> (1 X )
+SUBST (X 1 1 ) -> 1
+SUBST (X (2 ) (1 (2 ) 2 ) ) -> (1 X 2 )
+SUBST (nil 3 (1 2 3 4 5 ) ) -> (1 2 nil 4 5 )
+SUBST (X (4 5 ) (1 2 3 4 5 ) ) -> (1 2 3 4 5 )
+SUBST (X (1 2 3 4 5 ) (1 2 3 4 5 ) ) -> (1 2 3 4 5 )
+VL-POSITION (3 (1 2 3 4 5 ) ) -> 2
+VL-POSITION (9 (1 2 3 4 5 ) ) -> nil
+VL-POSITION (nil (1 nil ) ) -> 1
+VL-POSITION (3 nil ) -> nil
+VL-POSITION (3 (1 2 . 3) ) -> nil
+VL-POSITION (2 (1 2 . 3) ) -> 1
+VL-POSITION (1 1 ) -> ERROR
+VL-POSITION (3 ) -> ERROR
+VL-REMOVE (3 (1 2 3 4 5 ) ) -> (1 2 4 5 )
+VL-REMOVE (9 (1 2 3 4 5 ) ) -> (1 2 3 4 5 )
+VL-REMOVE (nil (1 nil 2 nil ) ) -> (1 2 )
+VL-REMOVE (3 nil ) -> nil
+VL-REMOVE (2 (1 2 . 3) ) -> (1 3 )
+VL-REMOVE (3 (1 2 . 3) ) -> (1 2 . 3)
+VL-REMOVE (9 (1 2 . 3) ) -> (1 2 . 3)
+VL-REMOVE (1 1 ) -> ERROR
+VL-REMOVE (1 (1 1 1 ) ) -> nil
+VL-REMOVE-IF (NUMBERP (1 2 3 4 5 ) ) -> nil
+VL-REMOVE-IF (NUMBERP nil ) -> nil
+VL-REMOVE-IF ((LAMBDA (X ) (> X 2 ) ) (1 2 3 4 5 ) ) -> (1 2 )
+VL-REMOVE-IF ((LAMBDA (X ) (IF (> X 2 ) (QUOTE BIG ) ) ) (1 2 3 4 5 ) ) -> (1 2 )
+VL-REMOVE-IF (NUMBERP (1 2 . 3) ) -> (3 )
+VL-REMOVE-IF (NUMBERP 1 ) -> ERROR
+VL-REMOVE-IF (NUMBERP (1 A 2 B ) ) -> (A B )
+VL-REMOVE-IF (NOSUCH (1 2 3 4 5 ) ) -> ERROR
+VL-REMOVE-IF (NOSUCH nil ) -> ERROR
+VL-REMOVE-IF (nil (1 2 3 4 5 ) ) -> ERROR
+VL-REMOVE-IF (NUMBERP ) -> ERROR
+VL-REMOVE-IF (= (1 2 3 ) (1 2 4 ) ) -> ERROR
+VL-REMOVE-IF (= (1 2 ) (1 2 4 ) ) -> ERROR
+VL-REMOVE-IF (= (1 2 4 ) (1 2 ) ) -> ERROR
+VL-REMOVE-IF (= (1 2 ) nil ) -> ERROR
+VL-REMOVE-IF (LIST (1 2 ) (3 4 ) (5 6 ) ) -> ERROR
+VL-REMOVE-IF (+ (1 2 ) (3 4 ) ) -> ERROR
+VL-REMOVE-IF (NUMBERP "abc" ) -> ERROR
+VL-REMOVE-IF ("numberp" (1 2 3 4 5 ) ) -> ERROR
+VL-REMOVE-IF (5 (1 2 3 4 5 ) ) -> ERROR
+VL-REMOVE-IF-NOT (NUMBERP (1 2 3 4 5 ) ) -> (1 2 3 4 5 )
+VL-REMOVE-IF-NOT (NUMBERP nil ) -> nil
+VL-REMOVE-IF-NOT ((LAMBDA (X ) (> X 2 ) ) (1 2 3 4 5 ) ) -> (3 4 5 )
+VL-REMOVE-IF-NOT ((LAMBDA (X ) (IF (> X 2 ) (QUOTE BIG ) ) ) (1 2 3 4 5 ) ) -> (3 4 5 )
+VL-REMOVE-IF-NOT (NUMBERP (1 2 . 3) ) -> (1 2 . 3)
+VL-REMOVE-IF-NOT (NUMBERP 1 ) -> ERROR
+VL-REMOVE-IF-NOT (NUMBERP (1 A 2 B ) ) -> (1 2 )
+VL-REMOVE-IF-NOT (NOSUCH (1 2 3 4 5 ) ) -> ERROR
+VL-REMOVE-IF-NOT (NOSUCH nil ) -> ERROR
+VL-REMOVE-IF-NOT (nil (1 2 3 4 5 ) ) -> ERROR
+VL-REMOVE-IF-NOT (NUMBERP ) -> ERROR
+VL-REMOVE-IF-NOT (= (1 2 3 ) (1 2 4 ) ) -> ERROR
+VL-REMOVE-IF-NOT (= (1 2 ) (1 2 4 ) ) -> ERROR
+VL-REMOVE-IF-NOT (= (1 2 4 ) (1 2 ) ) -> ERROR
+VL-REMOVE-IF-NOT (= (1 2 ) nil ) -> ERROR
+VL-REMOVE-IF-NOT (LIST (1 2 ) (3 4 ) (5 6 ) ) -> ERROR
+VL-REMOVE-IF-NOT (+ (1 2 ) (3 4 ) ) -> ERROR
+VL-REMOVE-IF-NOT (NUMBERP "abc" ) -> ERROR
+VL-REMOVE-IF-NOT ("numberp" (1 2 3 4 5 ) ) -> ERROR
+VL-REMOVE-IF-NOT (5 (1 2 3 4 5 ) ) -> ERROR
+VL-MEMBER-IF (NUMBERP (1 2 3 4 5 ) ) -> (1 2 3 4 5 )
+VL-MEMBER-IF (NUMBERP nil ) -> nil
+VL-MEMBER-IF ((LAMBDA (X ) (> X 2 ) ) (1 2 3 4 5 ) ) -> (3 4 5 )
+VL-MEMBER-IF ((LAMBDA (X ) (IF (> X 2 ) (QUOTE BIG ) ) ) (1 2 3 4 5 ) ) -> (3 4 5 )
+VL-MEMBER-IF (NUMBERP (1 2 . 3) ) -> (1 2 . 3)
+VL-MEMBER-IF (NUMBERP 1 ) -> ERROR
+VL-MEMBER-IF (NUMBERP (1 A 2 B ) ) -> (1 A 2 B )
+VL-MEMBER-IF (NOSUCH (1 2 3 4 5 ) ) -> ERROR
+VL-MEMBER-IF (NOSUCH nil ) -> ERROR
+VL-MEMBER-IF (nil (1 2 3 4 5 ) ) -> ERROR
+VL-MEMBER-IF (NUMBERP ) -> ERROR
+VL-MEMBER-IF (= (1 2 3 ) (1 2 4 ) ) -> ERROR
+VL-MEMBER-IF (= (1 2 ) (1 2 4 ) ) -> ERROR
+VL-MEMBER-IF (= (1 2 4 ) (1 2 ) ) -> ERROR
+VL-MEMBER-IF (= (1 2 ) nil ) -> ERROR
+VL-MEMBER-IF (LIST (1 2 ) (3 4 ) (5 6 ) ) -> ERROR
+VL-MEMBER-IF (+ (1 2 ) (3 4 ) ) -> ERROR
+VL-MEMBER-IF (NUMBERP "abc" ) -> ERROR
+VL-MEMBER-IF ("numberp" (1 2 3 4 5 ) ) -> ERROR
+VL-MEMBER-IF (5 (1 2 3 4 5 ) ) -> ERROR
+VL-MEMBER-IF-NOT (NUMBERP (1 2 3 4 5 ) ) -> nil
+VL-MEMBER-IF-NOT (NUMBERP nil ) -> nil
+VL-MEMBER-IF-NOT ((LAMBDA (X ) (> X 2 ) ) (1 2 3 4 5 ) ) -> (1 2 3 4 5 )
+VL-MEMBER-IF-NOT ((LAMBDA (X ) (IF (> X 2 ) (QUOTE BIG ) ) ) (1 2 3 4 5 ) ) -> (1 2 3 4 5 )
+VL-MEMBER-IF-NOT (NUMBERP (1 2 . 3) ) -> 3
+VL-MEMBER-IF-NOT (NUMBERP 1 ) -> ERROR
+VL-MEMBER-IF-NOT (NUMBERP (1 A 2 B ) ) -> (A 2 B )
+VL-MEMBER-IF-NOT (NOSUCH (1 2 3 4 5 ) ) -> ERROR
+VL-MEMBER-IF-NOT (NOSUCH nil ) -> ERROR
+VL-MEMBER-IF-NOT (nil (1 2 3 4 5 ) ) -> ERROR
+VL-MEMBER-IF-NOT (NUMBERP ) -> ERROR
+VL-MEMBER-IF-NOT (= (1 2 3 ) (1 2 4 ) ) -> ERROR
+VL-MEMBER-IF-NOT (= (1 2 ) (1 2 4 ) ) -> ERROR
+VL-MEMBER-IF-NOT (= (1 2 4 ) (1 2 ) ) -> ERROR
+VL-MEMBER-IF-NOT (= (1 2 ) nil ) -> ERROR
+VL-MEMBER-IF-NOT (LIST (1 2 ) (3 4 ) (5 6 ) ) -> ERROR
+VL-MEMBER-IF-NOT (+ (1 2 ) (3 4 ) ) -> ERROR
+VL-MEMBER-IF-NOT (NUMBERP "abc" ) -> ERROR
+VL-MEMBER-IF-NOT ("numberp" (1 2 3 4 5 ) ) -> ERROR
+VL-MEMBER-IF-NOT (5 (1 2 3 4 5 ) ) -> ERROR
+VL-EVERY (NUMBERP (1 2 3 4 5 ) ) -> T
+VL-EVERY (NUMBERP nil ) -> T
+VL-EVERY ((LAMBDA (X ) (> X 2 ) ) (1 2 3 4 5 ) ) -> nil
+VL-EVERY ((LAMBDA (X ) (IF (> X 2 ) (QUOTE BIG ) ) ) (1 2 3 4 5 ) ) -> nil
+VL-EVERY (NUMBERP (1 2 . 3) ) -> T
+VL-EVERY (NUMBERP 1 ) -> ERROR
+VL-EVERY (NUMBERP (1 A 2 B ) ) -> nil
+VL-EVERY (NOSUCH (1 2 3 4 5 ) ) -> ERROR
+VL-EVERY (NOSUCH nil ) -> ERROR
+VL-EVERY (nil (1 2 3 4 5 ) ) -> ERROR
+VL-EVERY (NUMBERP ) -> ERROR
+VL-EVERY (= (1 2 3 ) (1 2 4 ) ) -> nil
+VL-EVERY (= (1 2 ) (1 2 4 ) ) -> T
+VL-EVERY (= (1 2 4 ) (1 2 ) ) -> T
+VL-EVERY (= (1 2 ) nil ) -> T
+VL-EVERY (LIST (1 2 ) (3 4 ) (5 6 ) ) -> T
+VL-EVERY (+ (1 2 ) (3 4 ) ) -> T
+VL-EVERY (NUMBERP "abc" ) -> nil
+VL-EVERY ("numberp" (1 2 3 4 5 ) ) -> ERROR
+VL-EVERY (5 (1 2 3 4 5 ) ) -> ERROR
+VL-SOME (NUMBERP (1 2 3 4 5 ) ) -> T
+VL-SOME (NUMBERP nil ) -> nil
+VL-SOME ((LAMBDA (X ) (> X 2 ) ) (1 2 3 4 5 ) ) -> T
+VL-SOME ((LAMBDA (X ) (IF (> X 2 ) (QUOTE BIG ) ) ) (1 2 3 4 5 ) ) -> BIG
+VL-SOME (NUMBERP (1 2 . 3) ) -> T
+VL-SOME (NUMBERP 1 ) -> ERROR
+VL-SOME (NUMBERP (1 A 2 B ) ) -> T
+VL-SOME (NOSUCH (1 2 3 4 5 ) ) -> ERROR
+VL-SOME (NOSUCH nil ) -> ERROR
+VL-SOME (nil (1 2 3 4 5 ) ) -> ERROR
+VL-SOME (NUMBERP ) -> ERROR
+VL-SOME (= (1 2 3 ) (1 2 4 ) ) -> T
+VL-SOME (= (1 2 ) (1 2 4 ) ) -> T
+VL-SOME (= (1 2 4 ) (1 2 ) ) -> T
+VL-SOME (= (1 2 ) nil ) -> nil
+VL-SOME (LIST (1 2 ) (3 4 ) (5 6 ) ) -> (1 3 5 )
+VL-SOME (+ (1 2 ) (3 4 ) ) -> 4
+VL-SOME (NUMBERP "abc" ) -> nil
+VL-SOME ("numberp" (1 2 3 4 5 ) ) -> ERROR
+VL-SOME (5 (1 2 3 4 5 ) ) -> ERROR
+MAPCAR (NUMBERP (1 2 3 4 5 ) ) -> (T T T T T )
+MAPCAR (NUMBERP nil ) -> nil
+MAPCAR ((LAMBDA (X ) (> X 2 ) ) (1 2 3 4 5 ) ) -> (nil nil T T T )
+MAPCAR ((LAMBDA (X ) (IF (> X 2 ) (QUOTE BIG ) ) ) (1 2 3 4 5 ) ) -> (nil nil BIG BIG BIG )
+MAPCAR (NUMBERP (1 2 . 3) ) -> (T T )
+MAPCAR (NUMBERP 1 ) -> ERROR
+MAPCAR (NUMBERP (1 A 2 B ) ) -> (T nil T nil )
+MAPCAR (NOSUCH (1 2 3 4 5 ) ) -> ERROR
+MAPCAR (NOSUCH nil ) -> ERROR
+MAPCAR (nil (1 2 3 4 5 ) ) -> ERROR
+MAPCAR (NUMBERP ) -> ERROR
+MAPCAR (= (1 2 3 ) (1 2 4 ) ) -> (T T nil )
+MAPCAR (= (1 2 ) (1 2 4 ) ) -> (T T )
+MAPCAR (= (1 2 4 ) (1 2 ) ) -> (T T )
+MAPCAR (= (1 2 ) nil ) -> nil
+MAPCAR (LIST (1 2 ) (3 4 ) (5 6 ) ) -> ((1 3 5 ) (2 4 6 ) )
+MAPCAR (+ (1 2 ) (3 4 ) ) -> (4 6 )
+MAPCAR (NUMBERP "abc" ) -> ERROR
+MAPCAR ("numberp" (1 2 3 4 5 ) ) -> ERROR
+MAPCAR (5 (1 2 3 4 5 ) ) -> ERROR
+APPLY (+ (1 2 3 4 5 ) ) -> 15
+APPLY (+ nil ) -> 0
+APPLY (LIST (1 2 . 3) ) -> (1 2 )
+APPLY (+ 1 ) -> ERROR
+APPLY (NOSUCH (1 2 3 4 5 ) ) -> ERROR
+APPLY ((LAMBDA (X Y ) (LIST Y X ) ) (1 2 ) ) -> (2 1 )
+APPLY ((LAMBDA (X Y ) X ) (1 ) ) -> ERROR
+APPLY ((LAMBDA (X ) X ) (1 2 ) ) -> ERROR
+APPLY (MAX (1 2 3 4 5 ) ) -> 5
+APPLY (+ (1 2 3 4 5 ) (1 2 3 4 5 ) ) -> ERROR
+APPLY (nil (1 2 3 4 5 ) ) -> ERROR
+APPLY ("car" ((1 ) ) ) -> ERROR
+APPLY (CAR ((1 2 ) ) ) -> 1
+APPLY ((LAMBDA nil 7 ) nil ) -> 7
+POLAR ((0.000000000000000E+00 0.000000000000000E+00 ) 0.000000000000000E+00 1.000000000000000E+00 ) -> (1.000000000000000E+00 0.000000000000000E+00 )
+POLAR ((0 0 ) 0 1 ) -> (1.000000000000000E+00 0.000000000000000E+00 )
+POLAR ((1 2 3 ) 0 1 ) -> (2.000000000000000E+00 2.000000000000000E+00 3.000000000000000E+00 )
+POLAR ((1 2 3 4 ) 0 1 ) -> ERROR
+POLAR ((1 ) 0 1 ) -> ERROR
+POLAR (nil 0 1 ) -> ERROR
+POLAR ((1 2 ) nil 1 ) -> ERROR
+POLAR ((1 2 ) 0 nil ) -> ERROR
+POLAR ((1 2 ) 0 ) -> ERROR
+POLAR ((1 2 ) 0 -1 ) -> (0.000000000000000E+00 2.000000000000000E+00 )
+POLAR ((1 "a" ) 0 1 ) -> ERROR
+POLAR ((1 2 nil ) 0 1 ) -> ERROR
+ANGLE ((0 0 ) (1 0 ) ) -> 0.000000000000000E+00
+ANGLE ((0 0 ) (0 0 ) ) -> 0.000000000000000E+00
+ANGLE ((0 0 ) (-1 0 ) ) -> 3.141592653589793E+00
+ANGLE ((0 0 ) (0 -1 ) ) -> 4.712388980384690E+00
+ANGLE ((0 0 ) (-1 -1 ) ) -> 3.926990816987241E+00
+ANGLE ((0 0 0 ) (1 1 1 ) ) -> 7.853981633974483E-01
+ANGLE ((0 0 ) (1 1 1 ) ) -> 7.853981633974483E-01
+ANGLE ((0 0 5 ) (1 1 ) ) -> 7.853981633974483E-01
+ANGLE ((0 ) (1 ) ) -> ERROR
+ANGLE (nil (1 1 ) ) -> ERROR
+ANGLE ((1 1 ) nil ) -> ERROR
+ANGLE ((1 1 ) ) -> ERROR
+ANGLE ((1 "a" ) (1 1 ) ) -> ERROR
+ANGLE ((1 1 1 1 ) (2 2 2 2 ) ) -> ERROR
+ANGLE ((0 0 ) (1.000000000000000E+200 0 ) ) -> 0.000000000000000E+00
+ANGLE (1 2 ) -> ERROR
+ANGLE ((1 1 ) (1 1 ) (1 1 ) ) -> ERROR
+DISTANCE ((0 0 ) (1 0 ) ) -> 1.000000000000000E+00
+DISTANCE ((0 0 ) (0 0 ) ) -> 0.000000000000000E+00
+DISTANCE ((0 0 ) (-1 0 ) ) -> 1.000000000000000E+00
+DISTANCE ((0 0 ) (0 -1 ) ) -> 1.000000000000000E+00
+DISTANCE ((0 0 ) (-1 -1 ) ) -> 1.414213562373095E+00
+DISTANCE ((0 0 0 ) (1 1 1 ) ) -> 1.732050807568877E+00
+DISTANCE ((0 0 ) (1 1 1 ) ) -> 1.414213562373095E+00
+DISTANCE ((0 0 5 ) (1 1 ) ) -> 1.414213562373095E+00
+DISTANCE ((0 ) (1 ) ) -> ERROR
+DISTANCE (nil (1 1 ) ) -> ERROR
+DISTANCE ((1 1 ) nil ) -> ERROR
+DISTANCE ((1 1 ) ) -> ERROR
+DISTANCE ((1 "a" ) (1 1 ) ) -> ERROR
+DISTANCE ((1 1 1 1 ) (2 2 2 2 ) ) -> ERROR
+DISTANCE ((0 0 ) (1.000000000000000E+200 0 ) ) -> Infinity
+DISTANCE (1 2 ) -> ERROR
+DISTANCE ((1 1 ) (1 1 ) (1 1 ) ) -> ERROR
+INTERS ((0 0 ) (2 2 ) (0 2 ) (2 0 ) ) -> (1.000000000000000E+00 1.000000000000000E+00 )
+INTERS ((0 0 ) (1 1 ) (0 4 ) (4 0 ) ) -> nil
+INTERS ((0 0 ) (1 1 ) (0 4 ) (4 0 ) nil ) -> (2.000000000000000E+00 2.000000000000000E+00 )
+INTERS ((0 0 ) (1 1 ) (0 4 ) (4 0 ) T ) -> nil
+INTERS ((0 0 ) (1 1 ) (1 0 ) (2 1 ) ) -> nil
+INTERS ((0 0 ) (1 1 ) (1 0 ) (2 1 ) nil ) -> nil
+INTERS ((0 0 ) (2 0 ) (1 0 ) (3 0 ) ) -> nil
+INTERS ((0 0 ) (2 0 ) (2 0 ) (3 5 ) ) -> (2.000000000000000E+00 0.000000000000000E+00 )
+INTERS ((0 0 0 ) (2 2 0 ) (0 2 1 ) (2 0 1 ) ) -> nil
+INTERS ((0 0 0 ) (2 2 0 ) (0 2 1 ) (2 0 1 ) nil ) -> nil
+INTERS ((0 0 0 ) (2 2 2 ) (0 2 0 ) (2 0 2 ) ) -> (1.000000000000000E+00 1.000000000000000E+00 1.000000000000000E+00 )
+INTERS ((0 0 ) (2 2 2 ) (0 2 0 ) (2 0 2 ) ) -> (1.000000000000000E+00 1.000000000000000E+00 )
+INTERS ((0 0 5 ) (2 2 ) (0 2 ) (2 0 ) ) -> (1.000000000000000E+00 1.000000000000000E+00 )
+INTERS ((0 0 ) (0 0 ) (0 0 ) (1 1 ) ) -> nil
+INTERS (nil (1 1 ) (0 1 ) (1 0 ) ) -> ERROR
+INTERS ((0 0 ) (2 2 ) (0 2 ) ) -> ERROR
+INTERS ((0 0 ) (2 0 ) (1 0 ) (1 0 ) ) -> nil
+VL-LIST* (A ) -> A
+VL-LIST* (nil ) -> nil
+VL-LIST* (T ) -> T
+VL-LIST* ("a" ) -> "a"
+VL-LIST* (1 ) -> 1
+VL-LIST* ((A ) ) -> (A )
+VL-LIST* (ZZ-NEW 5 ) -> (ZZ-NEW . 5)
+VL-LIST* (nil 5 ) -> (nil . 5)
+VL-LIST* ("zz" 5 ) -> ("zz" . 5)
+VL-LIST* (1 5 ) -> (1 . 5)
+VL-LIST* (PI ) -> PI
+VL-LIST* () -> ERROR
+VL-SYMBOL-NAME (A ) -> "A"
+VL-SYMBOL-NAME (nil ) -> "NIL"
+VL-SYMBOL-NAME (T ) -> "T"
+VL-SYMBOL-NAME ("a" ) -> ERROR
+VL-SYMBOL-NAME (1 ) -> ERROR
+VL-SYMBOL-NAME ((A ) ) -> ERROR
+VL-SYMBOL-NAME (ZZ-NEW 5 ) -> ERROR
+VL-SYMBOL-NAME (nil 5 ) -> ERROR
+VL-SYMBOL-NAME ("zz" 5 ) -> ERROR
+VL-SYMBOL-NAME (1 5 ) -> ERROR
+VL-SYMBOL-NAME (PI ) -> "PI"
+VL-SYMBOL-NAME () -> ERROR
+VL-SYMBOL-VALUE (A ) -> nil
+VL-SYMBOL-VALUE (nil ) -> nil
+VL-SYMBOL-VALUE (T ) -> T
+VL-SYMBOL-VALUE ("a" ) -> ERROR
+VL-SYMBOL-VALUE (1 ) -> ERROR
+VL-SYMBOL-VALUE ((A ) ) -> ERROR
+VL-SYMBOL-VALUE (ZZ-NEW 5 ) -> ERROR
+VL-SYMBOL-VALUE (nil 5 ) -> ERROR
+VL-SYMBOL-VALUE ("zz" 5 ) -> ERROR
+VL-SYMBOL-VALUE (1 5 ) -> ERROR
+VL-SYMBOL-VALUE (PI ) -> 3.141592653589793E+00
+VL-SYMBOL-VALUE () -> ERROR
+SET (A ) -> ERROR
+SET (nil ) -> ERROR
+SET (T ) -> ERROR
+SET ("a" ) -> ERROR
+SET (1 ) -> ERROR
+SET ((A ) ) -> ERROR
+SET (ZZ-NEW 5 ) -> 5
+SET (nil 5 ) -> ERROR
+SET ("zz" 5 ) -> ERROR
+SET (1 5 ) -> ERROR
+SET (PI ) -> ERROR
+SET () -> ERROR
+eval (FOREACH V (QUOTE (1 2 3 ) ) V ) -> 3
+eval (FOREACH V nil 1 ) -> nil
+eval (FOREACH V DOT V ) -> 2
+eval (FOREACH V 1 V ) -> 1
+eval (FOREACH V (QUOTE (1 2 ) ) ) -> (1 2 )
+eval (REPEAT 3 7 ) -> 7
+eval (REPEAT 0 7 ) -> nil
+eval (REPEAT -1 7 ) -> nil
+eval (REPEAT 2.000000000000000E+00 7 ) -> ERROR
+eval (REPEAT nil 7 ) -> ERROR
+eval (REPEAT 2 ) -> nil
+eval (WHILE nil 1 ) -> nil
+eval (PROGN ) -> nil
+eval (PROGN 1 2 ) -> 2
+eval (COND ) -> nil
+eval (COND (nil 1 ) ) -> nil
+eval (COND (5 ) ) -> 5
+eval (COND (1 2 3 ) ) -> 3
+eval (COND (nil ) (T ) ) -> T
+eval (IF T 1 2 ) -> 1
+eval (IF nil 1 ) -> nil
+eval (IF nil 1 2 ) -> 2
+eval (IF T ) -> ERROR
+eval (AND ) -> T
+eval (AND 1 2 ) -> T
+eval (AND 1 nil ) -> nil
+eval (OR ) -> nil
+eval (OR nil 5 ) -> T
+eval (OR nil nil ) -> nil
+eval (SETQ ) -> ERROR
+eval (SETQ ZQ1 5 ) -> 5
+eval (SETQ ZQ1 ) -> ERROR
+eval (SETQ ZQ1 1 ZQ2 ) -> ERROR
+eval (SETQ ZQ1 1 ZQ2 2 ) -> 2
+eval (QUOTE A ) -> A
+eval (QUOTE ) -> ERROR
+eval (QUOTE A B ) -> ERROR
+eval (FUNCTION CAR ) -> SUBR
+eval (INTERNAL-LAMBDA (X ) (AL_LEAVEDEFUN (AL_ENTERDEFUN (QUOTE LAMBDA ) (QUOTE (X ) ) (QUOTE nil ) ) (LET ((X X ) ) X ) ) ) -> SUBR
+eval ((INTERNAL-LAMBDA (X ) (AL_LEAVEDEFUN (AL_ENTERDEFUN (QUOTE LAMBDA ) (QUOTE (X ) ) (QUOTE nil ) ) (LET ((X X ) ) X ) ) ) 5 ) -> 5
+eval ((INTERNAL-LAMBDA (X ) (AL_LEAVEDEFUN (AL_ENTERDEFUN (QUOTE LAMBDA ) (QUOTE (X ) ) (QUOTE nil ) ) (LET ((X X ) ) X ) ) ) ) -> ERROR
+eval (EQUAL 1 1.050000000000000E+00 1.000000000000000E-01 ) -> T
+eval (EQUAL (QUOTE (1 (2.000000000000000E+00 ) ) ) (QUOTE (1 (2.050000000000000E+00 ) ) ) 1.000000000000000E-01 ) -> T
+eval (EQUAL 1 2 nil ) -> ERROR
+eval (EQUAL 1 1 "a" ) -> ERROR
+eval (EVAL nil ) -> nil
+eval (EVAL (QUOTE (QUOTE A ) ) ) -> A
+eval (EVAL 5 ) -> 5
+eval (READ "" ) -> nil
+eval (READ "(a b) c" ) -> (A B )
+eval (READ ")" ) -> ERROR
+eval (READ " a" ) -> A
+eval (READ nil ) -> ERROR
+eval (MAX 1 2.000000000000000E+00 ) -> 2.000000000000000E+00
+eval (CAR (QUOTE (QUOTE A ) ) ) -> QUOTE
+eval (1 2 ) -> ERROR
+eval ("a" ) -> ERROR
+eval (nil ) -> ERROR
+eval (NOSUCHFN 1 ) -> ERROR
+eval (VL-SORT (QUOTE (3 1 2 ) ) (QUOTE > ) ) -> (3 2 1 )
+eval (VL-SORT nil (QUOTE < ) ) -> nil
+eval (VL-SORT (QUOTE (1 ) ) (QUOTE NOSUCH ) ) -> (1 )
+eval (VL-SORT (QUOTE (1 2 ) ) (QUOTE NOSUCH ) ) -> ERROR
+eval (VL-SORT 1 (QUOTE < ) ) -> ERROR
+eval (VL-SORT DOT (QUOTE < ) ) -> (1 2 )
+eval (VL-SORT (QUOTE ("b" "a" ) ) (QUOTE < ) ) -> ("a" "b" )
+eval (VL-SORT (QUOTE (2 "a" ) ) (QUOTE < ) ) -> ERROR
+eval (ACAD_STRLSORT (QUOTE ("b" "a" "B" ) ) ) -> ("a" "b" "B" )
+eval (ACAD_STRLSORT nil ) -> nil
+eval (ACAD_STRLSORT (QUOTE (1 ) ) ) -> (1 )
+eval (ACAD_STRLSORT 1 ) -> nil
+eval (VL-LIST-LENGTH DOT ) -> nil
+eval (VL-PRINC-TO-STRING DOT ) -> "(1 2 . 3)"
+eval (LAST DOT ) -> 2
+eval (LENGTH DOT ) -> ERROR
+END

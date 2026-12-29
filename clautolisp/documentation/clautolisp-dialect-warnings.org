@@ -1622,6 +1622,67 @@ A text written to a file on one product and read on the other.
 - probe: probes/sunset/probe-numbers-as-texts-2.lsp
 - probe: probes/sunset/probe-cvunit.lsp
 
+** =[number-type]= --- MAX and MIN of integers and reals
+
+*** Message
+
+: [number-type] in C:DEMO: MAX given integers and reals: a real on AutoCAD, the number itself on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+When one argument of MAX or MIN is a real and the answer an integer, AutoCAD 2022 makes
+it a real, as it documents: (max 3 2.0) is 3.0. BricsCAD V25 answers the integer 3. The
+dialects of BricsCAD do as it does; the others follow AutoCAD. Not reported when the answer
+is one of the reals.
+
+*** Why it matters
+
+(/ (max n 1.0) 2) divides integers on BricsCAD, and ITOA of the answer is an error on
+AutoCAD.
+
+*** References
+
+- probe: probes/sunset/probe-number-functions.lsp
+
+** =[string-place]= --- The end of a string, the root of a file name, names of dots
+
+*** Message
+
+: [string-place] in C:DEMO: VL-FILENAME- given a file in the root: the root with its separator on AutoCAD, without it on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+VL-FILENAME-DIRECTORY of "c:\\f" is "c:\\" on AutoCAD 2022, "c:" on BricsCAD V25, of "/f" "/"
+and ""; AutoCAD drops all the separators at the end, BricsCAD one. A name such as ".x" is a
+name without extension on AutoCAD, an extension without name on BricsCAD.
+VL-STRING-POSITION finds the code 0 at the end of the string on BricsCAD, nowhere on
+AutoCAD. The dialects of BricsCAD do as it does; the others follow AutoCAD.
+
+*** Why it matters
+
+A path put together again with strcat has a separator too many or too few.
+
+*** References
+
+- probe: probes/sunset/probe-string-functions.lsp
+- probe: probes/sunset/probe-letter-case.lsp
+
 ** =[nil-argument]= --- nil given to a function that takes a name
 
 *** Message

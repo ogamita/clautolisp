@@ -1289,6 +1289,45 @@ which the products round differently in rare cases, is not reported."
    ("probe" . "probes/sunset/probe-cvunit.lsp")))
 
 (register-dialect-warning
+ :tag "number-type"
+ :title "MAX and MIN of integers and reals"
+ :kind :vendor-divergence
+ :strict :warn
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [number-type] in C:DEMO: MAX given integers and reals: a real on AutoCAD, the number itself on BricsCAD"
+ :dialects
+ "When one argument of MAX or MIN is a real and the answer an integer, AutoCAD 2022 makes
+it a real, as it documents: (max 3 2.0) is 3.0. BricsCAD V25 answers the integer 3. The
+dialects of BricsCAD do as it does; the others follow AutoCAD. Not reported when the answer
+is one of the reals."
+ :rationale
+ "(/ (max n 1.0) 2) divides integers on BricsCAD, and ITOA of the answer is an error on
+AutoCAD."
+ :references
+ '(("probe" . "probes/sunset/probe-number-functions.lsp")))
+
+(register-dialect-warning
+ :tag "string-place"
+ :title "The end of a string, the root of a file name, names of dots"
+ :kind :vendor-divergence
+ :strict :warn
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [string-place] in C:DEMO: VL-FILENAME- given a file in the root: the root with its separator on AutoCAD, without it on BricsCAD"
+ :dialects
+ "VL-FILENAME-DIRECTORY of \"c:\\\\f\" is \"c:\\\\\" on AutoCAD 2022, \"c:\" on BricsCAD V25, of \"/f\" \"/\"
+and \"\"; AutoCAD drops all the separators at the end, BricsCAD one. A name such as \".x\" is a
+name without extension on AutoCAD, an extension without name on BricsCAD.
+VL-STRING-POSITION finds the code 0 at the end of the string on BricsCAD, nowhere on
+AutoCAD. The dialects of BricsCAD do as it does; the others follow AutoCAD."
+ :rationale
+ "A path put together again with strcat has a separator too many or too few."
+ :references
+ '(("probe" . "probes/sunset/probe-string-functions.lsp")
+   ("probe" . "probes/sunset/probe-letter-case.lsp")))
+
+(register-dialect-warning
  :tag "nil-argument"
  :title "nil given to a function that takes a name"
  :kind :vendor-divergence

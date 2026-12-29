@@ -1,0 +1,481 @@
+product "BricsCAD"
+STRCASE ("aBc" ) -> "ABC"
+STRCASE ("aBc" nil ) -> "ABC"
+STRCASE ("aBc" T ) -> "abc"
+STRCASE ("aBc" 0 ) -> "abc"
+STRCASE ("aBc" "x" ) -> "abc"
+STRCASE ("" ) -> ""
+STRCASE (nil ) -> ERROR
+STRCASE (1 ) -> ERROR
+STRCASE ("éèàç" ) -> "ÉÈÀÇ"
+STRCASE ("ÉÈ" T ) -> "éè"
+STRCASE ("ß" ) -> "ß"
+STRCASE ("ÿ" ) -> "Ÿ"
+STRCASE ("a\001b" ) -> "A\001B"
+STRCASE ("a" T 1 ) -> ERROR
+STRCASE () -> ERROR
+STRCASE ("é" ) -> "É"
+STRCASE ("?" ) -> "?"
+STRCASE ("d" ) -> "?"
+STRCASE ("i" ) -> "i"
+STRCASE ("I" T ) -> "I"
+STRCASE ("%%u" ) -> "%%U"
+SUBSTR ("abcde" 1 ) -> "abcde"
+SUBSTR ("abcde" 2 ) -> "bcde"
+SUBSTR ("abcde" 5 ) -> "e"
+SUBSTR ("abcde" 6 ) -> ""
+SUBSTR ("abcde" 7 ) -> ""
+SUBSTR ("abcde" 0 ) -> ERROR
+SUBSTR ("abcde" -1 ) -> ERROR
+SUBSTR ("abcde" -9 ) -> ERROR
+SUBSTR ("abcde" 2 2 ) -> "bc"
+SUBSTR ("abcde" 2 0 ) -> ""
+SUBSTR ("abcde" 2 -1 ) -> ERROR
+SUBSTR ("abcde" 2 99 ) -> "bcde"
+SUBSTR ("abcde" 6 1 ) -> ""
+SUBSTR ("abcde" 9 1 ) -> ""
+SUBSTR ("abcde" 0 1 ) -> ERROR
+SUBSTR ("abcde" 0 0 ) -> ""
+SUBSTR ("abcde" 1.000000000000000E+00 ) -> "abcde"
+SUBSTR ("abcde" 1.900000000000000E+00 ) -> "abcde"
+SUBSTR ("abcde" 2 1.900000000000000E+00 ) -> "b"
+SUBSTR ("abcde" 2 nil ) -> "bcde"
+SUBSTR ("abcde" nil ) -> ERROR
+SUBSTR ("abcde" ) -> ERROR
+SUBSTR ("" 1 ) -> ""
+SUBSTR ("" 1 1 ) -> ""
+SUBSTR ("" 2 ) -> ""
+SUBSTR (nil 1 ) -> ERROR
+SUBSTR (1 1 ) -> ERROR
+SUBSTR ("abcde" "1" ) -> ERROR
+SUBSTR ("abcde" 1 2 3 ) -> ERROR
+SUBSTR ("éa" 2 ) -> "a"
+SUBSTR ("abcde" 2147483647 ) -> ""
+SUBSTR ("abcde" -2147483648 ) -> ERROR
+STRCAT () -> ""
+STRCAT ("a" ) -> "a"
+STRCAT ("a" "b" ) -> "ab"
+STRCAT ("a" nil ) -> ERROR
+STRCAT (nil ) -> nil
+STRCAT (1 ) -> 1
+STRCAT ("a" 1 ) -> ERROR
+STRCAT ("" "" ) -> ""
+STRCAT (("a" ) ) -> ("a" )
+STRLEN () -> 0
+STRLEN ("" ) -> 0
+STRLEN ("abc" ) -> 3
+STRLEN ("abc" "de" ) -> 5
+STRLEN (nil ) -> ERROR
+STRLEN (1 ) -> ERROR
+STRLEN ("abc" nil ) -> ERROR
+STRLEN ("é" ) -> 1
+STRLEN ("?" ) -> 1
+STRLEN ("\n" ) -> 1
+ASCII ("a" ) -> 97
+ASCII ("abc" ) -> 97
+ASCII ("" ) -> 0
+ASCII (nil ) -> ERROR
+ASCII (97 ) -> ERROR
+ASCII ("é" ) -> 233
+ASCII ("?" ) -> 916
+ASCII ("a" "b" ) -> ERROR
+ASCII ("€" ) -> 128
+ASCII ("\001" ) -> 1
+CHR (65 ) -> "A"
+CHR (0 ) -> ""
+CHR (-1 ) -> "?"
+CHR (255 ) -> "ÿ"
+CHR (256 ) -> "A"
+CHR (233 ) -> "é"
+CHR (128 ) -> "€"
+CHR (127 ) -> ""
+CHR (916 ) -> "?"
+CHR (8364 ) -> "€"
+CHR (65535 ) -> "?"
+CHR (65536 ) -> "\000"
+CHR (128512 ) -> "?"
+CHR (-191 ) -> "a"
+CHR (6.500000000000000E+01 ) -> "A"
+CHR (6.590000000000001E+01 ) -> "A"
+CHR (nil ) -> ERROR
+CHR ("a" ) -> ERROR
+CHR (1 ) -> "\001"
+CHR (10 ) -> "\n"
+CHR (34 ) -> "\""
+CHR (92 ) -> "\\"
+CHR (2147483647 ) -> "?"
+CHR (65 66 ) -> ERROR
+CHR () -> ERROR
+VL-STRING-SEARCH ("b" "abc" ) -> 1
+VL-STRING-SEARCH ("" "abc" ) -> 0
+VL-STRING-SEARCH ("abc" "" ) -> nil
+VL-STRING-SEARCH ("" "" ) -> 0
+VL-STRING-SEARCH ("b" "abcb" 1 ) -> 1
+VL-STRING-SEARCH ("b" "abcb" 2 ) -> 3
+VL-STRING-SEARCH ("b" "abcb" 3 ) -> 3
+VL-STRING-SEARCH ("b" "abcb" 4 ) -> nil
+VL-STRING-SEARCH ("b" "abcb" 5 ) -> nil
+VL-STRING-SEARCH ("b" "abcb" -1 ) -> ERROR
+VL-STRING-SEARCH ("" "abc" 3 ) -> 3
+VL-STRING-SEARCH ("" "abc" 4 ) -> 4
+VL-STRING-SEARCH ("" "abc" 1 ) -> 1
+VL-STRING-SEARCH ("B" "abc" ) -> nil
+VL-STRING-SEARCH ("b" "abc" 1.000000000000000E+00 ) -> 1
+VL-STRING-SEARCH ("b" "abc" nil ) -> 1
+VL-STRING-SEARCH (nil "abc" ) -> ERROR
+VL-STRING-SEARCH ("b" nil ) -> ERROR
+VL-STRING-SEARCH (98 "abc" ) -> ERROR
+VL-STRING-SEARCH ("abcd" "abc" ) -> nil
+VL-STRING-SEARCH ("é" "aé" ) -> 1
+VL-STRING-SEARCH ("*" "a*" ) -> 1
+VL-STRING-SEARCH ("b" ) -> ERROR
+VL-STRING-POSITION (98 "abc" ) -> 1
+VL-STRING-POSITION (98 "abcb" 2 ) -> 3
+VL-STRING-POSITION (98 "abcb" 3 ) -> 3
+VL-STRING-POSITION (98 "abcb" 4 ) -> nil
+VL-STRING-POSITION (98 "abcb" -1 ) -> ERROR
+VL-STRING-POSITION (98 "abcb" nil T ) -> 3
+VL-STRING-POSITION (98 "abcb" 0 T ) -> 3
+VL-STRING-POSITION (98 "abcb" 1 T ) -> 3
+VL-STRING-POSITION (98 "abcb" 2 T ) -> 3
+VL-STRING-POSITION (98 "abcb" 3 T ) -> 3
+VL-STRING-POSITION (98 "abcb" 4 T ) -> nil
+VL-STRING-POSITION (98 "abcb" 9 T ) -> nil
+VL-STRING-POSITION (98 "" ) -> nil
+VL-STRING-POSITION (98 "" 0 T ) -> nil
+VL-STRING-POSITION (0 "abc" ) -> 3
+VL-STRING-POSITION (-1 "abc" ) -> nil
+VL-STRING-POSITION (354 "abc" ) -> nil
+VL-STRING-POSITION (9.800000000000000E+01 "abc" ) -> ERROR
+VL-STRING-POSITION ("b" "abc" ) -> ERROR
+VL-STRING-POSITION (nil "abc" ) -> ERROR
+VL-STRING-POSITION (98 nil ) -> ERROR
+VL-STRING-POSITION (98 "abc" 1.000000000000000E+00 ) -> 1
+VL-STRING-POSITION (98 "abc" nil ) -> 1
+VL-STRING-POSITION (98 "abc" nil nil ) -> 1
+VL-STRING-POSITION (233 "aé" ) -> 1
+VL-STRING-POSITION (916 "a?" ) -> 1
+VL-STRING-MISMATCH ("abc" "abd" ) -> 2
+VL-STRING-MISMATCH ("abc" "abc" ) -> 3
+VL-STRING-MISMATCH ("abc" "" ) -> 0
+VL-STRING-MISMATCH ("" "abc" ) -> 0
+VL-STRING-MISMATCH ("" "" ) -> 0
+VL-STRING-MISMATCH ("abc" "xbc" ) -> 0
+VL-STRING-MISMATCH ("xabc" "abd" 1 0 ) -> 2
+VL-STRING-MISMATCH ("abc" "xabd" 0 1 ) -> 2
+VL-STRING-MISMATCH ("abc" "abd" 2 2 ) -> 0
+VL-STRING-MISMATCH ("abc" "abd" 3 3 ) -> 0
+VL-STRING-MISMATCH ("abc" "abd" 4 0 ) -> 0
+VL-STRING-MISMATCH ("abc" "abd" 0 4 ) -> 0
+VL-STRING-MISMATCH ("abc" "abd" -1 0 ) -> ERROR
+VL-STRING-MISMATCH ("abc" "abd" 0 -1 ) -> ERROR
+VL-STRING-MISMATCH ("ABC" "abc" ) -> 0
+VL-STRING-MISMATCH ("ABC" "abc" 0 0 T ) -> 3
+VL-STRING-MISMATCH ("ABC" "abc" 0 0 nil ) -> 0
+VL-STRING-MISMATCH ("ABC" "abc" 0 0 1 ) -> 3
+VL-STRING-MISMATCH ("abc" "abd" nil nil ) -> 2
+VL-STRING-MISMATCH ("abc" "abd" 0 ) -> 2
+VL-STRING-MISMATCH ("abc" "abd" 1.000000000000000E+00 0 ) -> 0
+VL-STRING-MISMATCH (nil "abc" ) -> ERROR
+VL-STRING-MISMATCH ("abc" nil ) -> ERROR
+VL-STRING-MISMATCH (1 "abc" ) -> ERROR
+VL-STRING-MISMATCH ("abc" ) -> ERROR
+VL-STRING-MISMATCH ("É" "é" 0 0 T ) -> 1
+VL-STRING-SUBST ("X" "b" "abcb" ) -> "aXcb"
+VL-STRING-SUBST ("X" "b" "abcb" 1 ) -> "aXcb"
+VL-STRING-SUBST ("X" "b" "abcb" 2 ) -> "abcX"
+VL-STRING-SUBST ("X" "b" "abcb" 3 ) -> "abcX"
+VL-STRING-SUBST ("X" "b" "abcb" 4 ) -> "abcb"
+VL-STRING-SUBST ("X" "b" "abcb" 5 ) -> "abcb"
+VL-STRING-SUBST ("X" "b" "abcb" -1 ) -> ERROR
+VL-STRING-SUBST ("X" "" "abc" ) -> "Xabc"
+VL-STRING-SUBST ("X" "" "abc" 1 ) -> "aXbc"
+VL-STRING-SUBST ("X" "" "abc" 3 ) -> "abcX"
+VL-STRING-SUBST ("" "b" "abc" ) -> "ac"
+VL-STRING-SUBST ("X" "z" "abc" ) -> "abc"
+VL-STRING-SUBST ("X" "B" "abc" ) -> "abc"
+VL-STRING-SUBST ("XYZ" "abc" "abc" ) -> "XYZ"
+VL-STRING-SUBST (nil "b" "abc" ) -> ERROR
+VL-STRING-SUBST ("X" nil "abc" ) -> ERROR
+VL-STRING-SUBST ("X" "b" nil ) -> ERROR
+VL-STRING-SUBST ("X" "b" "abc" nil ) -> "aXc"
+VL-STRING-SUBST ("X" "b" "abc" 0.000000000000000E+00 ) -> "aXc"
+VL-STRING-SUBST (1 "b" "abc" ) -> ERROR
+VL-STRING-TRANSLATE ("abc" "xyz" "aabbcc" ) -> "xxyyzz"
+VL-STRING-TRANSLATE ("abc" "xy" "abc" ) -> "xyc"
+VL-STRING-TRANSLATE ("ab" "xyz" "abc" ) -> "xyc"
+VL-STRING-TRANSLATE ("" "" "abc" ) -> "abc"
+VL-STRING-TRANSLATE ("" "x" "abc" ) -> "abc"
+VL-STRING-TRANSLATE ("a" "" "abc" ) -> "abc"
+VL-STRING-TRANSLATE ("aa" "xy" "aba" ) -> "xbx"
+VL-STRING-TRANSLATE ("ab" "ba" "abab" ) -> "baba"
+VL-STRING-TRANSLATE ("a" "x" "" ) -> ""
+VL-STRING-TRANSLATE (nil "x" "abc" ) -> ERROR
+VL-STRING-TRANSLATE ("a" nil "abc" ) -> ERROR
+VL-STRING-TRANSLATE ("a" "x" nil ) -> ERROR
+VL-STRING-TRANSLATE (97 "x" "a" ) -> ERROR
+VL-STRING-TRANSLATE ("a" "b" ) -> ERROR
+VL-STRING-TRANSLATE ("é" "e" "été" ) -> "ete"
+VL-STRING-TRANSLATE ("A" "x" "abc" ) -> "abc"
+VL-STRING-TRIM (" " "  a b  " ) -> "a b"
+VL-STRING-TRIM ("" " a " ) -> " a "
+VL-STRING-TRIM ("ab" "abcab" ) -> "c"
+VL-STRING-TRIM ("abc" "abc" ) -> ""
+VL-STRING-TRIM (" \t\n" "\n\t a \n" ) -> "a"
+VL-STRING-TRIM ("a" "" ) -> ""
+VL-STRING-TRIM ("" "" ) -> ""
+VL-STRING-TRIM ("A" "abca" ) -> "abca"
+VL-STRING-TRIM ("a-c" "abc-" ) -> "b"
+VL-STRING-TRIM (nil " a " ) -> ERROR
+VL-STRING-TRIM (" " nil ) -> ERROR
+VL-STRING-TRIM (32 " a " ) -> ERROR
+VL-STRING-TRIM (" " ) -> ERROR
+VL-STRING-TRIM ("é" "éaé" ) -> "a"
+VL-STRING-LEFT-TRIM (" " "  a b  " ) -> "a b  "
+VL-STRING-LEFT-TRIM ("" " a " ) -> " a "
+VL-STRING-LEFT-TRIM ("ab" "abcab" ) -> "cab"
+VL-STRING-LEFT-TRIM ("abc" "abc" ) -> ""
+VL-STRING-LEFT-TRIM (" \t\n" "\n\t a \n" ) -> "a \n"
+VL-STRING-LEFT-TRIM ("a" "" ) -> ""
+VL-STRING-LEFT-TRIM ("" "" ) -> ""
+VL-STRING-LEFT-TRIM ("A" "abca" ) -> "abca"
+VL-STRING-LEFT-TRIM ("a-c" "abc-" ) -> "bc-"
+VL-STRING-LEFT-TRIM (nil " a " ) -> ERROR
+VL-STRING-LEFT-TRIM (" " nil ) -> ERROR
+VL-STRING-LEFT-TRIM (32 " a " ) -> ERROR
+VL-STRING-LEFT-TRIM (" " ) -> ERROR
+VL-STRING-LEFT-TRIM ("é" "éaé" ) -> "aé"
+VL-STRING-RIGHT-TRIM (" " "  a b  " ) -> "  a b"
+VL-STRING-RIGHT-TRIM ("" " a " ) -> " a "
+VL-STRING-RIGHT-TRIM ("ab" "abcab" ) -> "abc"
+VL-STRING-RIGHT-TRIM ("abc" "abc" ) -> ""
+VL-STRING-RIGHT-TRIM (" \t\n" "\n\t a \n" ) -> "\n\t a"
+VL-STRING-RIGHT-TRIM ("a" "" ) -> ""
+VL-STRING-RIGHT-TRIM ("" "" ) -> ""
+VL-STRING-RIGHT-TRIM ("A" "abca" ) -> "abca"
+VL-STRING-RIGHT-TRIM ("a-c" "abc-" ) -> "ab"
+VL-STRING-RIGHT-TRIM (nil " a " ) -> ERROR
+VL-STRING-RIGHT-TRIM (" " nil ) -> ERROR
+VL-STRING-RIGHT-TRIM (32 " a " ) -> ERROR
+VL-STRING-RIGHT-TRIM (" " ) -> ERROR
+VL-STRING-RIGHT-TRIM ("é" "éaé" ) -> "éa"
+VL-STRING-ELT ("abc" 0 ) -> 97
+VL-STRING-ELT ("abc" 2 ) -> 99
+VL-STRING-ELT ("abc" 3 ) -> ERROR
+VL-STRING-ELT ("abc" -1 ) -> ERROR
+VL-STRING-ELT ("" 0 ) -> ERROR
+VL-STRING-ELT ("abc" 1.000000000000000E+00 ) -> 98
+VL-STRING-ELT ("abc" nil ) -> ERROR
+VL-STRING-ELT (nil 0 ) -> ERROR
+VL-STRING-ELT ("é" 0 ) -> 233
+VL-STRING-ELT ("?" 0 ) -> 916
+VL-STRING-ELT ("abc" ) -> ERROR
+VL-STRING->LIST ("abc" ) -> (97 98 99 )
+VL-STRING->LIST ("" ) -> nil
+VL-STRING->LIST (nil ) -> ERROR
+VL-STRING->LIST (1 ) -> ERROR
+VL-STRING->LIST ("é" ) -> (233 )
+VL-STRING->LIST ("?" ) -> (916 )
+VL-STRING->LIST ("\n" ) -> (10 )
+VL-STRING->LIST ("a" "b" ) -> ERROR
+VL-LIST->STRING ((97 98 ) ) -> "ab"
+VL-LIST->STRING (nil ) -> ""
+VL-LIST->STRING ((0 ) ) -> "\000"
+VL-LIST->STRING ((97 0 98 ) ) -> "a\000b"
+VL-LIST->STRING ((256 ) ) -> "A"
+VL-LIST->STRING ((233 ) ) -> "é"
+VL-LIST->STRING ((916 ) ) -> "?"
+VL-LIST->STRING ((9.700000000000000E+01 ) ) -> ERROR
+VL-LIST->STRING (("a" ) ) -> ERROR
+VL-LIST->STRING ((nil ) ) -> ERROR
+VL-LIST->STRING (97 ) -> ERROR
+VL-LIST->STRING ("abc" ) -> ERROR
+VL-LIST->STRING ((-1 ) ) -> "?"
+VL-LIST->STRING ((97 . 98) ) -> "a"
+VL-LIST->STRING ((8364 ) ) -> "€"
+VL-LIST->STRING ((65536 ) ) -> "\000"
+VL-LIST->STRING ((97 ) (98 ) ) -> ERROR
+ITOA (1 ) -> "1"
+ITOA (-1 ) -> "-1"
+ITOA (0 ) -> "0"
+ITOA (2147483647 ) -> "2147483647"
+ITOA (-2147483648 ) -> "-2147483648"
+ITOA (1.000000000000000E+00 ) -> ERROR
+ITOA (1.500000000000000E+00 ) -> ERROR
+ITOA (nil ) -> ERROR
+ITOA ("1" ) -> ERROR
+ITOA () -> ERROR
+ITOA (1 2 ) -> ERROR
+ATOI ("12" ) -> 12
+ATOI ("-12" ) -> -12
+ATOI ("+12" ) -> 12
+ATOI ("12abc" ) -> 12
+ATOI ("abc" ) -> 0
+ATOI ("" ) -> 0
+ATOI (" 12" ) -> 12
+ATOI ("\t12" ) -> 12
+ATOI ("1e3" ) -> 1
+ATOI ("1.9" ) -> 1
+ATOI ("-" ) -> 0
+ATOI ("+-1" ) -> 0
+ATOI ("2147483647" ) -> 2147483647
+ATOI ("2147483648" ) -> 2147483648
+ATOI ("4294967296" ) -> 4294967296
+ATOI ("4294967297" ) -> 4294967297
+ATOI ("-2147483648" ) -> -2147483648
+ATOI ("-2147483649" ) -> -2147483649
+ATOI ("99999999999999999999" ) -> 9223372036854775807
+ATOI ("0x10" ) -> 0
+ATOI ("010" ) -> 10
+ATOI (12 ) -> ERROR
+ATOI (nil ) -> ERROR
+ATOI ("1,000" ) -> 1
+ATOI ("12" "3" ) -> ERROR
+SNVALID ("abc" ) -> T
+SNVALID ("" ) -> nil
+SNVALID ("a b" ) -> T
+SNVALID (" a" ) -> nil
+SNVALID ("a " ) -> nil
+SNVALID ("a|b" ) -> nil
+SNVALID ("a*b" ) -> nil
+SNVALID ("a?b" ) -> nil
+SNVALID ("a,b" ) -> nil
+SNVALID ("a=b" ) -> nil
+SNVALID ("a`b" ) -> nil
+SNVALID ("a<b" ) -> nil
+SNVALID ("a>b" ) -> nil
+SNVALID ("a/b" ) -> nil
+SNVALID ("a\\b" ) -> nil
+SNVALID ("a:b" ) -> nil
+SNVALID ("a;b" ) -> nil
+SNVALID ("a\"b" ) -> nil
+SNVALID ("a|b" 1 ) -> T
+SNVALID ("a|b" 0 ) -> nil
+SNVALID ("|a" 1 ) -> nil
+SNVALID ("a|" 1 ) -> nil
+SNVALID ("*a" ) -> nil
+SNVALID ("*a" 1 ) -> nil
+SNVALID ("a" nil ) -> ERROR
+SNVALID ("a" T ) -> ERROR
+SNVALID ("a" 2 ) -> T
+SNVALID ("a" 1.000000000000000E+00 ) -> T
+SNVALID (nil ) -> ERROR
+SNVALID (1 ) -> ERROR
+SNVALID ("a\nb" ) -> nil
+SNVALID ("é" ) -> T
+SNVALID ("a'b" ) -> T
+SNVALID ("a$_-b" ) -> T
+SNVALID ("1a" ) -> T
+SNVALID ("a.b" ) -> T
+SNVALID ("a~b" ) -> T
+SNVALID ("a#b" ) -> T
+SNVALID ("a@b" ) -> T
+SNVALID ("%%" ) -> T
+SNVALID ("." ) -> T
+SNVALID ("a\001b" ) -> nil
+SNVALID ("a" 0 0 ) -> ERROR
+SNVALID ("1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890" ) -> T
+SNVALID ("12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890" ) -> T
+VL-FILENAME-BASE ("c:\\d\\f.x" ) -> "f"
+VL-FILENAME-BASE ("f.x" ) -> "f"
+VL-FILENAME-BASE ("f" ) -> "f"
+VL-FILENAME-BASE ("" ) -> ""
+VL-FILENAME-BASE (".x" ) -> ""
+VL-FILENAME-BASE ("f." ) -> "f"
+VL-FILENAME-BASE ("f.x.y" ) -> "f.x"
+VL-FILENAME-BASE ("c:\\d\\" ) -> ""
+VL-FILENAME-BASE ("c:\\d" ) -> "d"
+VL-FILENAME-BASE ("c:f.x" ) -> "f"
+VL-FILENAME-BASE ("c:" ) -> ""
+VL-FILENAME-BASE ("c:\\" ) -> ""
+VL-FILENAME-BASE ("\\" ) -> ""
+VL-FILENAME-BASE ("/" ) -> ""
+VL-FILENAME-BASE ("/d/f.x" ) -> "f"
+VL-FILENAME-BASE ("c:/d/f.x" ) -> "f"
+VL-FILENAME-BASE ("d.e/f" ) -> "f"
+VL-FILENAME-BASE ("d.e\\f" ) -> "f"
+VL-FILENAME-BASE (".." ) -> "."
+VL-FILENAME-BASE ("." ) -> ""
+VL-FILENAME-BASE ("c:\\d\\.." ) -> "."
+VL-FILENAME-BASE ("\\\\h\\s\\f.x" ) -> "f"
+VL-FILENAME-BASE ("\\\\h\\s" ) -> "s"
+VL-FILENAME-BASE ("a b.c d" ) -> "a b"
+VL-FILENAME-BASE ("f. x" ) -> "f"
+VL-FILENAME-BASE (nil ) -> ERROR
+VL-FILENAME-BASE (1 ) -> ERROR
+VL-FILENAME-BASE ("c:\\d\\f.x" 1 ) -> ERROR
+VL-FILENAME-BASE ("f .x" ) -> "f "
+VL-FILENAME-BASE ("/f" ) -> "f"
+VL-FILENAME-BASE ("d/" ) -> ""
+VL-FILENAME-BASE ("c:/d/e/" ) -> ""
+VL-FILENAME-BASE ("..\\f.x" ) -> "f"
+VL-FILENAME-BASE ("d\\\\f.x" ) -> "f"
+VL-FILENAME-DIRECTORY ("c:\\d\\f.x" ) -> "c:\\d"
+VL-FILENAME-DIRECTORY ("f.x" ) -> ""
+VL-FILENAME-DIRECTORY ("f" ) -> ""
+VL-FILENAME-DIRECTORY ("" ) -> ""
+VL-FILENAME-DIRECTORY (".x" ) -> ""
+VL-FILENAME-DIRECTORY ("f." ) -> ""
+VL-FILENAME-DIRECTORY ("f.x.y" ) -> ""
+VL-FILENAME-DIRECTORY ("c:\\d\\" ) -> "c:\\d"
+VL-FILENAME-DIRECTORY ("c:\\d" ) -> "c:"
+VL-FILENAME-DIRECTORY ("c:f.x" ) -> "c:"
+VL-FILENAME-DIRECTORY ("c:" ) -> "c:"
+VL-FILENAME-DIRECTORY ("c:\\" ) -> "c:"
+VL-FILENAME-DIRECTORY ("\\" ) -> ""
+VL-FILENAME-DIRECTORY ("/" ) -> ""
+VL-FILENAME-DIRECTORY ("/d/f.x" ) -> "/d"
+VL-FILENAME-DIRECTORY ("c:/d/f.x" ) -> "c:/d"
+VL-FILENAME-DIRECTORY ("d.e/f" ) -> "d.e"
+VL-FILENAME-DIRECTORY ("d.e\\f" ) -> "d.e"
+VL-FILENAME-DIRECTORY (".." ) -> ""
+VL-FILENAME-DIRECTORY ("." ) -> ""
+VL-FILENAME-DIRECTORY ("c:\\d\\.." ) -> "c:\\d"
+VL-FILENAME-DIRECTORY ("\\\\h\\s\\f.x" ) -> "\\\\h\\s"
+VL-FILENAME-DIRECTORY ("\\\\h\\s" ) -> "\\\\h"
+VL-FILENAME-DIRECTORY ("a b.c d" ) -> ""
+VL-FILENAME-DIRECTORY ("f. x" ) -> ""
+VL-FILENAME-DIRECTORY (nil ) -> ERROR
+VL-FILENAME-DIRECTORY (1 ) -> ERROR
+VL-FILENAME-DIRECTORY ("c:\\d\\f.x" 1 ) -> ERROR
+VL-FILENAME-DIRECTORY ("f .x" ) -> ""
+VL-FILENAME-DIRECTORY ("/f" ) -> ""
+VL-FILENAME-DIRECTORY ("d/" ) -> "d"
+VL-FILENAME-DIRECTORY ("c:/d/e/" ) -> "c:/d/e"
+VL-FILENAME-DIRECTORY ("..\\f.x" ) -> ".."
+VL-FILENAME-DIRECTORY ("d\\\\f.x" ) -> "d\\"
+VL-FILENAME-EXTENSION ("c:\\d\\f.x" ) -> ".x"
+VL-FILENAME-EXTENSION ("f.x" ) -> ".x"
+VL-FILENAME-EXTENSION ("f" ) -> nil
+VL-FILENAME-EXTENSION ("" ) -> nil
+VL-FILENAME-EXTENSION (".x" ) -> ".x"
+VL-FILENAME-EXTENSION ("f." ) -> "."
+VL-FILENAME-EXTENSION ("f.x.y" ) -> ".y"
+VL-FILENAME-EXTENSION ("c:\\d\\" ) -> nil
+VL-FILENAME-EXTENSION ("c:\\d" ) -> nil
+VL-FILENAME-EXTENSION ("c:f.x" ) -> ".x"
+VL-FILENAME-EXTENSION ("c:" ) -> nil
+VL-FILENAME-EXTENSION ("c:\\" ) -> nil
+VL-FILENAME-EXTENSION ("\\" ) -> nil
+VL-FILENAME-EXTENSION ("/" ) -> nil
+VL-FILENAME-EXTENSION ("/d/f.x" ) -> ".x"
+VL-FILENAME-EXTENSION ("c:/d/f.x" ) -> ".x"
+VL-FILENAME-EXTENSION ("d.e/f" ) -> nil
+VL-FILENAME-EXTENSION ("d.e\\f" ) -> nil
+VL-FILENAME-EXTENSION (".." ) -> "."
+VL-FILENAME-EXTENSION ("." ) -> "."
+VL-FILENAME-EXTENSION ("c:\\d\\.." ) -> "."
+VL-FILENAME-EXTENSION ("\\\\h\\s\\f.x" ) -> ".x"
+VL-FILENAME-EXTENSION ("\\\\h\\s" ) -> nil
+VL-FILENAME-EXTENSION ("a b.c d" ) -> ".c d"
+VL-FILENAME-EXTENSION ("f. x" ) -> ". x"
+VL-FILENAME-EXTENSION (nil ) -> ERROR
+VL-FILENAME-EXTENSION (1 ) -> ERROR
+VL-FILENAME-EXTENSION ("c:\\d\\f.x" 1 ) -> ERROR
+VL-FILENAME-EXTENSION ("f .x" ) -> ".x"
+VL-FILENAME-EXTENSION ("/f" ) -> nil
+VL-FILENAME-EXTENSION ("d/" ) -> nil
+VL-FILENAME-EXTENSION ("c:/d/e/" ) -> nil
+VL-FILENAME-EXTENSION ("..\\f.x" ) -> ".x"
+VL-FILENAME-EXTENSION ("d\\\\f.x" ) -> ".x"
+END

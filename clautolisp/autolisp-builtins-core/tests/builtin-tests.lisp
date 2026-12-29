@@ -94,7 +94,9 @@
     (is (= 0 (call-autolisp-function rem-fn 42 12 3)))               ; variadic: rem(rem(42,12),3)
     (is (= 5 (call-autolisp-function rem-fn 5)))                     ; one operand -> itself
     (is (= 4 (call-autolisp-function gcd-fn 20 12)))
-    (is (= 6 (call-autolisp-function gcd-fn 54 24 18)))
+    ;; exactly two on both products (probe-number-functions.lsp, 2026-12-29)
+    (is (eq t (handler-case (progn (call-autolisp-function gcd-fn 54 24 18) nil)
+                (autolisp-runtime-error () t))))
     ;; Fewer than two arguments is an arity error on both products.
     (is (eq t (handler-case (progn (call-autolisp-function gcd-fn) nil)
                 (autolisp-runtime-error () t))))

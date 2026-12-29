@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.295 / alfe 2.6.295 /
-read-autolisp 2.6.295). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.296 / alfe 2.6.296 /
+read-autolisp 2.6.296). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2187,6 +2187,15 @@ number, ~1 9/8~. A half is rounded as by the products: ~(rtos 1.005 2 2)~ is ~1.
 dialects. CVUNIT knows about 240 names of units, their products, quotients and powers: ~(cvunit 1.0 "miles/hour" "meter/second")~,
 ~sq ft~, ~kilogram*meter/second^2~. The Utility object's AngleToString and AngleToReal take surveyor's units. Where the products
 differ the warning ~[number-text]~ says so.
+
+*2.6.296*: *Arguments out of the ordinary.* Functions of numbers, lists, strings and file names, given arguments that are allowed
+but rare, answer as AutoCAD 2022 and BricsCAD V25, each under its dialects. EXPT of a huge power, (expt 2147483647 2147483647), no
+longer runs for ever. *MAX and MIN with a real among integers give a real* on every dialect but BricsCAD's, as AutoCAD documents:
+(max 3 2.0) is 3.0. EXPT and LSH take any number of arguments on AutoCAD, GCD exactly two on both products. VL-STRING-MISMATCH takes
+the starts and the case flag it is documented with. VL-FILENAME-DIRECTORY keeps the backslashes it is given, and knows the root and
+a drive: "c:\f" gives "c:\" on AutoCAD, "c:" on BricsCAD. A dotted list whose end is reached by ASSOC, MEMBER, VL-POSITION,
+VL-REMOVE, VL-EVERY and the like is an error on AutoCAD, not on BricsCAD. (atan 1 nil) and (vl-list-length 1) are errors. STRCASE
+drops accents on AutoCAD at LISPSYS 0. New warnings: number-type, string-place.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
