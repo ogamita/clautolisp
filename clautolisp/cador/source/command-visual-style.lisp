@@ -24,6 +24,27 @@
 
 (defun %styles-of-view (host) (%dictionary-entries host (%named-object-handle host "ACAD_VISUALSTYLE")))
 
+(defun %inner-style-p (host name)
+  "Whether NAME is a style that AutoCAD keeps for itself (291 is 1), such as Flat: it finds none of that name."
+  (let* ((entry (assoc name (%styles-of-view host) :test #'string-equal))
+         (style (and entry (safe-find-entity (cador-active-drawing host) (cdr entry)))))
+    (when (and style (eql 1 (%entity-group-value style 291)))
+      (%report-edit-option (format nil "the visual style ~A" name) "no such style" "the view gets it")
+      (not (%command-bricscad-p)))))
+
+(defun %mode-of-style (host style)
+  "The group 281 for the entity STYLE. One that was saved, of the type 10, is rendered as the style that it is a copy of."
+  (flet ((content (entity)
+           (let ((data (member 177 (entity-handle-data entity) :key #'car))) (remove 5 data :key #'car))))
+    (let ((type (%group (entity-handle-data style) 70 6)))
+      (when (eql 10 type)
+        (loop with content = (content style)
+              for (nil . handle) in (%styles-of-view host)
+              for other = (safe-find-entity (cador-active-drawing host) handle)
+              when (and other (not (eql 10 (%entity-group-value other 70))) (equalp content (content other)))
+                do (setf type (%entity-group-value other 70)) (loop-finish)))
+      (%render-mode type))))
+
 (defun %show-in-style (host name)
   "Give the current viewport of the tab Model the visual style NAME. NIL when there is none of that name."
   (let* ((entry (assoc name (%styles-of-view host) :test #'string-equal))
@@ -34,7 +55,7 @@
              (%command-notice host "visual styles are kept for the viewports of the tab Model only"))
             (t (setf (symbol-table-record-data record)
                      (%put-group (%put-group (symbol-table-record-data record) 281
-                                             (%render-mode (%group (entity-handle-data style) 70 6)))
+                                             (%mode-of-style host style))
                                  348 (cdr entry)))))
       t)))
 
@@ -48,11 +69,15 @@
                                              (and (%command-option-p token "o" "other") :other))))))
       (cond ((null style))
             ((eq :other style)
-             (answer (lambda (token)
-                       (cond ((equal token "?")
-                              (loop for (name) in (%styles-of-view host) do (%say "~A" name))
-                              nil)
-                             (t (and (%plain-string-token token) (%show-in-style host token)))))))
+             ;; RETURN asks again
+             (loop
+               (let ((shown (answer (lambda (token)
+                                      (cond ((equal token "?")
+                                             (loop for (name) in (%styles-of-view host) do (%say "~A" name))
+                                             nil)
+                                            (t (and (%plain-string-token token) (not (%inner-style-p host token))
+                                                    (%show-in-style host token))))))))
+                 (when (or shown (null tokens) (%note-input-end (first tokens))) (return)))))
             (t (%show-in-style host style)))))
   tokens)
 

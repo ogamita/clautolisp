@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.285 / alfe 2.6.285 /
-read-autolisp 2.6.285). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.286 / alfe 2.6.286 /
+read-autolisp 2.6.286). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2122,6 +2122,11 @@ inches of the page in the units of the drawing. Only the size of the page is rea
 the model what is shown, the extents or a window; from a layout that layout, or all the layouts that were shown already, a page for
 each. Paper, scale, place and plot styles are those of the layout, or are asked for. EXPORTMODELSPACE, EXPORTPAPERSPACE,
 EXPORTPAGESETUP and EXPORTEPLOTFORMAT keep the last answers. DWF and dwfX files are not written. BricsCAD does not know the command.
+
+*2.6.286*: *-VISUALSTYLES.* The command shows the view of the model in a visual style, saves the style of the view under a name,
+renames and deletes saved styles, and lists them. As in the CADs, AutoCAD shows the view in the style that it saved and asks before
+it deletes one; BricsCAD does neither. A style that is in use stays. After Other, VSCURRENT and -VISUALSTYLES ask again when the
+name is missing, and AutoCAD does not find the styles that it keeps for itself, such as Flat.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

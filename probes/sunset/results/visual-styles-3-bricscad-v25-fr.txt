@@ -1,0 +1,123 @@
+product "BricsCAD" "25.0 BricsCAD"
+names ("2dWireframe" "Basic" "Brighten" "ColorChange" "Conceptual" "Dim" "EdgeColorOff" "Facepattern" "Flat" "FlatWithEdges" "Gouraud" "GouraudWithEdges" "Hidden" "JitterOff" "Linepattern" "Modeling" "OverhangOff" "Realistic" "Shaded" "Shaded with edges" "Shades of Gray" "Sketchy" "Thicken" "Wireframe" "X-Ray")
+view (0 "2dWireframe")
+== ("_C" "_R")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_R" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+  new nil gone nil view (4 "Realistic")
+== ("_S" "A1")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"A1" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+  new ("A1") gone nil view (4 "Realistic")
+== ("_S" "A2")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"A2" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+  new ("A1" "A2") gone nil view (4 "Realistic")
+== ("_S" "A3")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"A3" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+  new ("A1" "A2" "A3") gone nil view (4 "Realistic")
+== ("_C" "_O" "A1")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_O" 1 "Entrez le style visuel [2d filaire/Filaire/CAché/Réaliste/Conceptuel/Ombrage/ombrage avec Arêtes/nuances de Gris/eSquisse/rayons X/auTre/coUrant] :  <A3> : _O"
+ :"A1" 0 "Entrez le style visuel [2d filaire/Filaire/CAché/Réaliste/Conceptuel/Ombrage/ombrage avec Arêtes/nuances de Gris/eSquisse/rayons X/auTre/coUrant] :  <A3> : _O"
+  new ("A1" "A2" "A3") gone nil view (4 "Realistic")
+== ("_D" "A1" "_Y")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"A1" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ not taken "_Y"
+  new ("A1" "A2" "A3") gone nil view (4 "Realistic")
+== ("_D" "A2" "_N")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"A2" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ not taken "_N"
+  new ("A1" "A3") gone nil view (4 "Realistic")
+== ("_D" "A2" "")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"A2" 1 "Entrez le style visuel à effacer ou [?] : A2Le style visuel avec le nom : 'A2' n'existe pas."
+ :"" 1 "Entrez le style visuel à effacer ou [?] : Le style visuel avec le nom : '' n'existe pas."
+  new ("A1" "A3") gone nil view (4 "Realistic")
+== ("_D" "A2" "FOO" "_Y")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"A2" 1 "Entrez le style visuel à effacer ou [?] : A2Le style visuel avec le nom : 'A2' n'existe pas."
+ :"FOO" 1 "Entrez le style visuel à effacer ou [?] : FOOLe style visuel avec le nom : 'FOO' n'existe pas."
+ :"_Y" 1 "Entrez le style visuel à effacer ou [?] : _YLe style visuel avec le nom : '_Y' n'existe pas."
+  new ("A1" "A3") gone nil view (4 "Realistic")
+== ("_D" "a3" "_Y")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"a3" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ not taken "_Y"
+  new ("A1") gone nil view (4 "Realistic")
+== ("_R" "A1" "Realistic" "A4")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"A1" 1 "Entrez le style visuel à renommer ou [?] : A1"
+ :"Realistic" 1 "Entrez le nouveau nom de style visuel : RealisticUn style visuel avec le nom 'Realistic' existe déjà."
+ :"A4" 0 "Entrez le nouveau nom de style visuel : RealisticUn style visuel avec le nom 'Realistic' existe déjà."
+  new ("A4") gone nil view (4 "Realistic")
+== ("_R" "A4" "a4")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"A4" 1 "Entrez le style visuel à renommer ou [?] : A4"
+ :"a4" 1 "Entrez le nouveau nom de style visuel : a4Un style visuel avec le nom 'a4' existe déjà."
+  new ("A4") gone nil view (4 "Realistic")
+== ("_R" "a4" "" "A5")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"a4" 1 "Entrez le style visuel à renommer ou [?] : a4"
+ :"" 1 "Veuillez réessayer."
+ :"A5" 0 "Veuillez réessayer."
+  new ("A5") gone nil view (4 "Realistic")
+== ("_S" "?" "A6")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"?" 1 "Modeling (Modélisation)"
+ :"A6" 0 "Modeling (Modélisation)"
+  new ("A5" "A6") gone nil view (4 "Realistic")
+== ("_C" "_S")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_S" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+  new ("A5" "A6") gone nil view (4 "Shaded")
+== ("_S" "Dim" "")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"Dim" 1 "Entrez le nouveau nom de style visuel ou [?] : Dim'Dim' n'est pas autorisé parce que c'est un style visuel par défaut."
+ :"" 1 "Veuillez réessayer."
+  new ("A5" "A6") gone nil view (4 "Shaded")
+== ("_C" "_H")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_H" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+  new ("A5" "A6") gone nil view (2 "Hidden")
+== ("_R" "" "A6" "A7")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"" 1 "Entrez le style visuel à renommer ou [?] : Le style visuel avec le nom : '' n'existe pas."
+ :"A6" 1 "Entrez le style visuel à renommer ou [?] : A6"
+ :"A7" 0 "Entrez le style visuel à renommer ou [?] : A6"
+  new ("A5" "A7") gone nil view (2 "Hidden")
+== ("_D" "A5,A7" "A7" "_Y")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"A5,A7" 1 "Entrez le style visuel à effacer ou [?] : A5,A7Le style visuel avec le nom : 'A5,A7' n'existe pas."
+ :"A7" 0 "Entrez le style visuel à effacer ou [?] : A5,A7Le style visuel avec le nom : 'A5,A7' n'existe pas."
+ not taken "_Y"
+  new ("A5") gone nil view (2 "Hidden")
+style A5 "Realistic"
+== ("_C" "_2")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_2" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+  new ("A5") gone nil view (0 "2dWireframe")
+END

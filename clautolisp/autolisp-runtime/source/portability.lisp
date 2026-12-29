@@ -1753,9 +1753,10 @@ around two points only. A curve that PROJECTGEOMETRY
 draws through the pole of a ball is cut there on AutoCAD, and goes on on BricsCAD.
 -PDFATTACH asks again on AutoCAD for a file or a page that is not there, and ends on BricsCAD, whose scale is for an inch in the units of
 the drawing, may be negative, and has X and Y. PDFCLIP has Select, Invert and Close on AutoCAD only, which keeps a rectangle by its upper
-left and lower right corners; BricsCAD keeps the corners as given and ends a polygon with its first point again."
+left and lower right corners; BricsCAD keeps the corners as given and ends a polygon with its first point again.
+Save of -VISUALSTYLES gives the view the new style on AutoCAD, which also replaces its own styles; Delete asks whether it is meant there."
  :references
- '(("probe" . "probes/sunset/probe-mesh-primitives.lsp") ("probe" . "probes/sunset/probe-mesh-smoothing.lsp") ("probe" . "probes/sunset/probe-mesh-editing.lsp") ("probe" . "probes/sunset/probe-underlays.lsp")
+ '(("probe" . "probes/sunset/probe-visual-styles-2.lsp") ("probe" . "probes/sunset/probe-mesh-primitives.lsp") ("probe" . "probes/sunset/probe-mesh-smoothing.lsp") ("probe" . "probes/sunset/probe-mesh-editing.lsp") ("probe" . "probes/sunset/probe-underlays.lsp")
    ("probe" . "probes/sunset/probe-mesh-objects-5.lsp")
    ("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-array-commands-2.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
    ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")

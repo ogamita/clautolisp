@@ -1,0 +1,212 @@
+product "BricsCAD" "25.0 BricsCAD"
+names ("2dWireframe" "Basic" "Brighten" "ColorChange" "Conceptual" "Dim" "EdgeColorOff" "Facepattern" "Flat" "FlatWithEdges" "Gouraud" "GouraudWithEdges" "Hidden" "JitterOff" "Linepattern" "Modeling" "OverhangOff" "Realistic" "Shaded" "Shaded with edges" "Shades of Gray" "Sketchy" "Thicken" "Wireframe" "X-Ray")
+view (0 "2dWireframe")
+== ("")
+ :1 ": _.-VISUALSTYLES"
+ :"" 0 ": _.-VISUALSTYLES"
+  new nil gone nil view (0 "2dWireframe")
+== ("FOO" "_C" "Realistic")
+ :1 ": _.-VISUALSTYLES"
+ :"FOO" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"Realistic" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  new nil gone nil view (0 "2dWireframe")
+== ("_?")
+ :1 ": _.-VISUALSTYLES"
+ :"_?" 1 "X-Ray (Rayons X)"
+  new nil gone nil view (0 "2dWireframe")
+== ("_?" "")
+ :1 ": _.-VISUALSTYLES"
+ :"_?" 1 "X-Ray (Rayons X)"
+ :"" 0 "X-Ray (Rayons X)"
+  new nil gone nil view (0 "2dWireframe")
+== ("_?" "*")
+ :1 ": _.-VISUALSTYLES"
+ :"_?" 1 "X-Ray (Rayons X)"
+ :"*" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "Realistic")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"Realistic" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "?" "" "Hidden")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"?" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ not taken "Hidden"
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "Nope" "Conceptual")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"Nope" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"Conceptual" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "" "Hidden")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ not taken "Hidden"
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "conceptual")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"conceptual" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "MyStyle")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 0 ": _.-VISUALSTYLES"
+ not taken "MyStyle"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "MyStyle" "_N" "Other")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 0 ": _.-VISUALSTYLES"
+ not taken "MyStyle"
+ not taken "_N"
+ not taken "Other"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "MyStyle" "_Y")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 0 ": _.-VISUALSTYLES"
+ not taken "MyStyle"
+ not taken "_Y"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "Realistic" "_Y")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 0 ": _.-VISUALSTYLES"
+ not taken "Realistic"
+ not taken "_Y"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "bad*name" "Good")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 0 ": _.-VISUALSTYLES"
+ not taken "bad*name"
+ not taken "Good"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "" "Third")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 0 ": _.-VISUALSTYLES"
+ not taken ""
+ not taken "Third"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "?" "" "Fourth")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 0 ": _.-VISUALSTYLES"
+ not taken "?"
+ not taken ""
+ not taken "Fourth"
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "MyStyle")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"MyStyle" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "Second")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 0 ": _.-VISUALSTYLES"
+ not taken "Second"
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "MyStyle" "Renamed")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"MyStyle" 1 "Entrez le style visuel à renommer ou [?] : MyStyleLe style visuel avec le nom : 'MyStyle' n'existe pas."
+ :"Renamed" 1 "Entrez le style visuel à renommer ou [?] : RenamedLe style visuel avec le nom : 'Renamed' n'existe pas."
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "Realistic" "Mine")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"Realistic" 1 "Entrez le style visuel à renommer ou [?] : Realistic'Realistic' n'est pas autorisé parce que c'est un style visuel par défaut."
+ :"Mine" 1 "Entrez le style visuel à renommer ou [?] : MineLe style visuel avec le nom : 'Mine' n'existe pas."
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "Nope" "Second" "Nine")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"Nope" 1 "Entrez le style visuel à renommer ou [?] : NopeLe style visuel avec le nom : 'Nope' n'existe pas."
+ :"Second" 1 "Entrez le style visuel à renommer ou [?] : SecondLe style visuel avec le nom : 'Second' n'existe pas."
+ :"Nine" 1 "Entrez le style visuel à renommer ou [?] : NineLe style visuel avec le nom : 'Nine' n'existe pas."
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "Renamed" "Second" "Ten")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"Renamed" 1 "Entrez le style visuel à renommer ou [?] : RenamedLe style visuel avec le nom : 'Renamed' n'existe pas."
+ :"Second" 1 "Entrez le style visuel à renommer ou [?] : SecondLe style visuel avec le nom : 'Second' n'existe pas."
+ :"Ten" 1 "Entrez le style visuel à renommer ou [?] : TenLe style visuel avec le nom : 'Ten' n'existe pas."
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "Renamed" "")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"Renamed" 1 "Entrez le style visuel à renommer ou [?] : RenamedLe style visuel avec le nom : 'Renamed' n'existe pas."
+ :"" 1 "Entrez le style visuel à renommer ou [?] : Le style visuel avec le nom : '' n'existe pas."
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "?" "" "Second" "Eleven")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"?" 1 "Modeling (Modélisation)"
+ :"" 1 "Entrez le style visuel à renommer ou [?] : Le style visuel avec le nom : '' n'existe pas."
+ :"Second" 1 "Entrez le style visuel à renommer ou [?] : SecondLe style visuel avec le nom : 'Second' n'existe pas."
+ :"Eleven" 1 "Entrez le style visuel à renommer ou [?] : ElevenLe style visuel avec le nom : 'Eleven' n'existe pas."
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "renamed" "RENAMED")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"renamed" 1 "Entrez le style visuel à renommer ou [?] : renamedLe style visuel avec le nom : 'renamed' n'existe pas."
+ :"RENAMED" 1 "Entrez le style visuel à renommer ou [?] : RENAMEDLe style visuel avec le nom : 'RENAMED' n'existe pas."
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "Renamed")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"Renamed" 1 "Entrez le style visuel à effacer ou [?] : RenamedLe style visuel avec le nom : 'Renamed' n'existe pas."
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "Realistic")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"Realistic" 1 "Entrez le style visuel à effacer ou [?] : Realistic'Realistic' n'est pas autorisé parce que c'est un style visuel par défaut."
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "Nope" "Third")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"Nope" 1 "Entrez le style visuel à effacer ou [?] : NopeLe style visuel avec le nom : 'Nope' n'existe pas."
+ :"Third" 1 "Entrez le style visuel à effacer ou [?] : ThirdLe style visuel avec le nom : 'Third' n'existe pas."
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "" "Good")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"" 1 "Entrez le style visuel à effacer ou [?] : Le style visuel avec le nom : '' n'existe pas."
+ :"Good" 1 "Entrez le style visuel à effacer ou [?] : GoodLe style visuel avec le nom : 'Good' n'existe pas."
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "?" "" "Fourth")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"?" 1 "Modeling (Modélisation)"
+ :"" 1 "Entrez le style visuel à effacer ou [?] : Le style visuel avec le nom : '' n'existe pas."
+ :"Fourth" 1 "Entrez le style visuel à effacer ou [?] : FourthLe style visuel avec le nom : 'Fourth' n'existe pas."
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "Third,Fourth")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"Third,Fourth" 1 "Entrez le style visuel à effacer ou [?] : Third,FourthLe style visuel avec le nom : 'Third,Fourth' n'existe pas."
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "T*")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"T*" 1 "Entrez le style visuel à effacer ou [?] : T*Le style visuel avec le nom : 'T*' n'existe pas."
+  new nil gone nil view (0 "2dWireframe")
+style Realistic ((0 . "VISUALSTYLE") (100 . "AcDbVisualStyle") (2 . "Realistic") (70 . 8) (177 . 3) (291 . 0) (70 . 58) (90 . 2) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 2) (176 . 1) (40 . 0.6) (176 . 1) (40 . 30.0) (176 . 1) (62 . 7) (420 . 16777215) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (62 . 7) (176 . 1) (62 . 257) (176 . 1) (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 1.0) (176 . 1) (90 . 8) (176 . 1) (62 . 257) (176 . 1) (40 . 1.0) (176 . 1) (90 . 1) (176 . 1) (90 . 6) (176 . 1) (90 . 2) (176 . 1) (62 . 7) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 13) (176 . 1) (40 . 0.0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 1) (176 . 1) (290 . 1) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (40 . 0.0) (176 . 1) (40 . 1.0) (176 . 1) (90 . 0) (176 . 1) (62 . 18) (420 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 3) (176 . 1) (62 . 5) (420 . 255) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (62 . 256) (176 . 0) (40 . 1.0) (176 . 0) (90 . 2) (176 . 1) (1 . "strokes_ogs.tif") (176 . 1) (290 . 0) (176 . 1) (40 . 1.0) (176 . 1) (40 . 1.0) (176 . 1))
+style Conceptual ((0 . "VISUALSTYLE") (100 . "AcDbVisualStyle") (2 . "Conceptual") (70 . 9) (177 . 3) (291 . 0) (70 . 58) (90 . 3) (176 . 1) (90 . 2) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (40 . 0.6) (176 . 1) (40 . 30.0) (176 . 1) (62 . 7) (420 . 16777215) (176 . 1) (90 . 2) (176 . 1) (90 . 2) (176 . 1) (62 . 7) (176 . 1) (62 . 257) (176 . 1) (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 179.0) (176 . 1) (90 . 8) (176 . 1) (62 . 7) (176 . 1) (40 . 1.0) (176 . 1) (90 . 1) (176 . 1) (90 . 6) (176 . 1) (90 . 2) (176 . 1) (62 . 7) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 1) (176 . 1) (40 . 0.0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 1) (176 . 1) (290 . 1) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (40 . 0.0) (176 . 1) (40 . 1.0) (176 . 1) (90 . 0) (176 . 1) (62 . 18) (420 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 3) (176 . 1) (62 . 5) (420 . 255) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (62 . 256) (176 . 0) (40 . 1.0) (176 . 0) (90 . 2) (176 . 1) (1 . "strokes_ogs.tif") (176 . 1) (290 . 0) (176 . 1) (40 . 1.0) (176 . 1) (40 . 1.0) (176 . 1))
+== ("_C" "Realistic")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 0 ": _.-VISUALSTYLES"
+ not taken "Realistic"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "InLayout")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 0 ": _.-VISUALSTYLES"
+ not taken "InLayout"
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "2dWireframe")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"2dWireframe" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  new nil gone nil view (0 "2dWireframe")
+END

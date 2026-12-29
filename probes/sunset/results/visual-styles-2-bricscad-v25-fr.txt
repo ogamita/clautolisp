@@ -1,0 +1,219 @@
+product "BricsCAD" "25.0 BricsCAD"
+names ("2dWireframe" "Basic" "Brighten" "ColorChange" "Conceptual" "Dim" "EdgeColorOff" "Facepattern" "Flat" "FlatWithEdges" "Gouraud" "GouraudWithEdges" "Hidden" "JitterOff" "Linepattern" "Modeling" "OverhangOff" "Realistic" "Shaded" "Shaded with edges" "Shades of Gray" "Sketchy" "Thicken" "Wireframe" "X-Ray")
+view (0 "2dWireframe")
+== ("_C" "_R")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_R" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+  new nil gone nil view (4 "Realistic")
+== ("_C" "_C")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_C" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+  new nil gone nil view (6 "Conceptual")
+== ("_C" "_O" "Flat")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_O" 1 "Entrez le style visuel [2d filaire/Filaire/CAché/Réaliste/Conceptuel/Ombrage/ombrage avec Arêtes/nuances de Gris/eSquisse/rayons X/auTre/coUrant] :  <Conceptuel> : _O"
+ :"Flat" 0 "Entrez le style visuel [2d filaire/Filaire/CAché/Réaliste/Conceptuel/Ombrage/ombrage avec Arêtes/nuances de Gris/eSquisse/rayons X/auTre/coUrant] :  <Conceptuel> : _O"
+  new nil gone nil view (3 "Flat")
+== ("_C" "_O" "?" "" "Hidden")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_O" 1 "Entrez le style visuel [2d filaire/Filaire/CAché/Réaliste/Conceptuel/Ombrage/ombrage avec Arêtes/nuances de Gris/eSquisse/rayons X/auTre/coUrant] :  <Courant> : _O"
+ :"?" 1 "X-Ray (Rayons X)"
+ :"" 1 "Entrez le nom de style visuel ou [?] : Le style visuel avec le nom : '' n'existe pas."
+ :"Hidden" 0 "Entrez le nom de style visuel ou [?] : Le style visuel avec le nom : '' n'existe pas."
+  new nil gone nil view (2 "Hidden")
+== ("_C" "_O" "Nope" "Hidden")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_O" 1 "Entrez le style visuel [2d filaire/Filaire/CAché/Réaliste/Conceptuel/Ombrage/ombrage avec Arêtes/nuances de Gris/eSquisse/rayons X/auTre/coUrant] :  <Caché> : _O"
+ :"Nope" 1 "Entrez le nom de style visuel ou [?] : NopeLe style visuel avec le nom : 'Nope' n'existe pas."
+ :"Hidden" 0 "Entrez le nom de style visuel ou [?] : NopeLe style visuel avec le nom : 'Nope' n'existe pas."
+  new nil gone nil view (2 "Hidden")
+== ("_C" "Realistic" "_R")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"Realistic" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_R" 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  new nil gone nil view (4 "Realistic")
+== ("_S" "MyStyle")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"MyStyle" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+  new ("MyStyle") gone nil view (4 "Realistic")
+== ("_S" "MyStyle" "_N" "Other")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"MyStyle" 1 "Entrez le nouveau nom de style visuel ou [?] : MyStyle"
+ :"_N" 0 "Entrez le nouveau nom de style visuel ou [?] : MyStyle"
+ not taken "Other"
+  new ("MyStyle") gone nil view (4 "Realistic")
+== ("_S" "mystyle" "_Y")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"mystyle" 1 "Entrez le nouveau nom de style visuel ou [?] : mystyle"
+ :"_Y" 0 "Entrez le nouveau nom de style visuel ou [?] : mystyle"
+  new ("MyStyle") gone nil view (4 "Realistic")
+== ("_S" "MyStyle" "" "Other2")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"MyStyle" 1 "Entrez le nouveau nom de style visuel ou [?] : MyStyle"
+ :"" 0 "Entrez le nouveau nom de style visuel ou [?] : MyStyle"
+ not taken "Other2"
+  new ("MyStyle") gone nil view (4 "Realistic")
+== ("_S" "Conceptual" "_Y")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"Conceptual" 1 "Entrez le nouveau nom de style visuel ou [?] : Conceptual'Conceptual' n'est pas autorisé parce que c'est un style visuel par défaut."
+ :"_Y" 0 "Entrez le nouveau nom de style visuel ou [?] : Conceptual'Conceptual' n'est pas autorisé parce que c'est un style visuel par défaut."
+  new ("_Y" "MyStyle") gone nil view (4 "Realistic")
+== ("_S" "bad*name" "Good")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"bad*name" 1 "Veuillez réessayer."
+ :"Good" 0 "Veuillez réessayer."
+  new ("_Y" "Good" "MyStyle") gone nil view (4 "Realistic")
+== ("_S" "" "Third")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"" 1 "Veuillez réessayer."
+ :"Third" 0 "Veuillez réessayer."
+  new ("_Y" "Good" "MyStyle" "Third") gone nil view (4 "Realistic")
+== ("_S" "?" "" "Fourth")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"?" 1 "Third"
+ :"" 1 "Veuillez réessayer."
+ :"Fourth" 0 "Veuillez réessayer."
+  new ("_Y" "Fourth" "Good" "MyStyle" "Third") gone nil view (4 "Realistic")
+== ("_C" "_H")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_H" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+  new ("_Y" "Fourth" "Good" "MyStyle" "Third") gone nil view (2 "Hidden")
+== ("_C" "_O" "MyStyle")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_O" 1 "Entrez le style visuel [2d filaire/Filaire/CAché/Réaliste/Conceptuel/Ombrage/ombrage avec Arêtes/nuances de Gris/eSquisse/rayons X/auTre/coUrant] :  <Caché> : _O"
+ :"MyStyle" 0 "Entrez le style visuel [2d filaire/Filaire/CAché/Réaliste/Conceptuel/Ombrage/ombrage avec Arêtes/nuances de Gris/eSquisse/rayons X/auTre/coUrant] :  <Caché> : _O"
+  new ("_Y" "Fourth" "Good" "MyStyle" "Third") gone nil view (4 "Realistic")
+== ("_S" "Second")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"Second" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+  new ("_Y" "Fourth" "Good" "MyStyle" "Second" "Third") gone nil view (4 "Realistic")
+== ("_C" "_X")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_X" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+  new ("_Y" "Fourth" "Good" "MyStyle" "Second" "Third") gone nil view (6 "X-Ray")
+== ("_S" "MyStyle" "_Y")
+ :1 ": _.-VISUALSTYLES"
+ :"_S" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _S"
+ :"MyStyle" 1 "Entrez le nouveau nom de style visuel ou [?] : MyStyle"
+ :"_Y" 0 "Entrez le nouveau nom de style visuel ou [?] : MyStyle"
+  new ("_Y" "Fourth" "Good" "MyStyle" "Second" "Third") gone nil view (6 "X-Ray")
+== ("_C" "_H")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_H" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+  new ("_Y" "Fourth" "Good" "MyStyle" "Second" "Third") gone nil view (2 "Hidden")
+== ("_R" "MyStyle" "Renamed")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"MyStyle" 1 "Entrez le style visuel à renommer ou [?] : MyStyle"
+ :"Renamed" 0 "Entrez le style visuel à renommer ou [?] : MyStyle"
+  new ("_Y" "Fourth" "Good" "Renamed" "Second" "Third") gone nil view (2 "Hidden")
+== ("_R" "Realistic" "Mine")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"Realistic" 1 "Entrez le style visuel à renommer ou [?] : Realistic'Realistic' n'est pas autorisé parce que c'est un style visuel par défaut."
+ :"Mine" 1 "Entrez le style visuel à renommer ou [?] : MineLe style visuel avec le nom : 'Mine' n'existe pas."
+  new ("_Y" "Fourth" "Good" "Renamed" "Second" "Third") gone nil view (2 "Hidden")
+== ("_R" "Renamed" "Second" "Ten")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"Renamed" 1 "Entrez le style visuel à renommer ou [?] : Renamed"
+ :"Second" 1 "Entrez le nouveau nom de style visuel : SecondUn style visuel avec le nom 'Second' existe déjà."
+ :"Ten" 0 "Entrez le nouveau nom de style visuel : SecondUn style visuel avec le nom 'Second' existe déjà."
+  new ("_Y" "Fourth" "Good" "Second" "Ten" "Third") gone nil view (2 "Hidden")
+== ("_R" "Renamed" "" "Eleven")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"Renamed" 1 "Entrez le style visuel à renommer ou [?] : RenamedLe style visuel avec le nom : 'Renamed' n'existe pas."
+ :"" 1 "Entrez le style visuel à renommer ou [?] : Le style visuel avec le nom : '' n'existe pas."
+ :"Eleven" 1 "Entrez le style visuel à renommer ou [?] : ElevenLe style visuel avec le nom : 'Eleven' n'existe pas."
+  new ("_Y" "Fourth" "Good" "Second" "Ten" "Third") gone nil view (2 "Hidden")
+== ("_R" "Renamed" "Realistic" "Twelve")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"Renamed" 1 "Entrez le style visuel à renommer ou [?] : RenamedLe style visuel avec le nom : 'Renamed' n'existe pas."
+ :"Realistic" 1 "Entrez le style visuel à renommer ou [?] : Realistic'Realistic' n'est pas autorisé parce que c'est un style visuel par défaut."
+ :"Twelve" 1 "Entrez le style visuel à renommer ou [?] : TwelveLe style visuel avec le nom : 'Twelve' n'existe pas."
+  new ("_Y" "Fourth" "Good" "Second" "Ten" "Third") gone nil view (2 "Hidden")
+== ("_R" "renamed" "RENAMED")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"renamed" 1 "Entrez le style visuel à renommer ou [?] : renamedLe style visuel avec le nom : 'renamed' n'existe pas."
+ :"RENAMED" 1 "Entrez le style visuel à renommer ou [?] : RENAMEDLe style visuel avec le nom : 'RENAMED' n'existe pas."
+  new ("_Y" "Fourth" "Good" "Second" "Ten" "Third") gone nil view (2 "Hidden")
+== ("_R" "Second" "bad*name" "Thirteen")
+ :1 ": _.-VISUALSTYLES"
+ :"_R" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _R"
+ :"Second" 1 "Entrez le style visuel à renommer ou [?] : Second"
+ :"bad*name" 1 "Veuillez réessayer."
+ :"Thirteen" 0 "Veuillez réessayer."
+  new ("_Y" "Fourth" "Good" "Ten" "Third" "Thirteen") gone nil view (2 "Hidden")
+== ("_C" "_O" "Second")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_O" 1 "Entrez le style visuel [2d filaire/Filaire/CAché/Réaliste/Conceptuel/Ombrage/ombrage avec Arêtes/nuances de Gris/eSquisse/rayons X/auTre/coUrant] :  <Caché> : _O"
+ :"Second" 1 "Entrez le nom de style visuel ou [?] : SecondLe style visuel avec le nom : 'Second' n'existe pas."
+  new ("_Y" "Fourth" "Good" "Ten" "Third" "Thirteen") gone nil view (2 "Hidden")
+== ("_D" "Second")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"Second" 1 "Entrez le style visuel à effacer ou [?] : SecondLe style visuel avec le nom : 'Second' n'existe pas."
+  new ("_Y" "Fourth" "Good" "Ten" "Third" "Thirteen") gone nil view (2 "Hidden")
+== ("_C" "_H")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_H" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+  new ("_Y" "Fourth" "Good" "Ten" "Third" "Thirteen") gone nil view (2 "Hidden")
+== ("_D" "Realistic" "Good")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"Realistic" 1 "Entrez le style visuel à effacer ou [?] : Realistic'Realistic' n'est pas autorisé parce que c'est un style visuel par défaut."
+ :"Good" 0 "Entrez le style visuel à effacer ou [?] : Realistic'Realistic' n'est pas autorisé parce que c'est un style visuel par défaut."
+  new ("_Y" "Fourth" "Ten" "Third" "Thirteen") gone nil view (2 "Hidden")
+== ("_D" "Third" "Fourth")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"Third" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ not taken "Fourth"
+  new ("_Y" "Fourth" "Ten" "Thirteen") gone nil view (2 "Hidden")
+== ("_D" "renamed")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"renamed" 1 "Entrez le style visuel à effacer ou [?] : renamedLe style visuel avec le nom : 'renamed' n'existe pas."
+  new ("_Y" "Fourth" "Ten" "Thirteen") gone nil view (2 "Hidden")
+== ("_D" "?" "Other")
+ :1 ": _.-VISUALSTYLES"
+ :"_D" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _D"
+ :"?" 1 "Thirteen"
+ :"Other" 1 "Entrez le style visuel à effacer ou [?] : OtherLe style visuel avec le nom : 'Other' n'existe pas."
+  new ("_Y" "Fourth" "Ten" "Thirteen") gone nil view (2 "Hidden")
+style _Y ((0 . "VISUALSTYLE") (100 . "AcDbVisualStyle") (2 . "Realistic") (70 . 8) (177 . 3) (291 . 0) (70 . 58) (90 . 2) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 2) (176 . 1) (40 . 0.6) (176 . 1) (40 . 30.0) (176 . 1) (62 . 7) (420 . 16777215) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (62 . 7) (176 . 1) (62 . 257) (176 . 1) (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 1.0) (176 . 1) (90 . 8) (176 . 1) (62 . 257) (176 . 1) (40 . 1.0) (176 . 1) (90 . 1) (176 . 1) (90 . 6) (176 . 1) (90 . 2) (176 . 1) (62 . 7) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 13) (176 . 1) (40 . 0.0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 1) (176 . 1) (290 . 1) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (40 . 0.0) (176 . 1) (40 . 1.0) (176 . 1) (90 . 0) (176 . 1) (62 . 18) (420 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 3) (176 . 1) (62 . 5) (420 . 255) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (62 . 256) (176 . 0) (40 . 1.0) (176 . 0) (90 . 2) (176 . 1) (1 . "strokes_ogs.tif") (176 . 1) (290 . 0) (176 . 1) (40 . 1.0) (176 . 1) (40 . 1.0) (176 . 1))
+style Fourth ((0 . "VISUALSTYLE") (100 . "AcDbVisualStyle") (2 . "Realistic") (70 . 8) (177 . 3) (291 . 0) (70 . 58) (90 . 2) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 2) (176 . 1) (40 . 0.6) (176 . 1) (40 . 30.0) (176 . 1) (62 . 7) (420 . 16777215) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (62 . 7) (176 . 1) (62 . 257) (176 . 1) (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 1.0) (176 . 1) (90 . 8) (176 . 1) (62 . 257) (176 . 1) (40 . 1.0) (176 . 1) (90 . 1) (176 . 1) (90 . 6) (176 . 1) (90 . 2) (176 . 1) (62 . 7) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 13) (176 . 1) (40 . 0.0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 1) (176 . 1) (290 . 1) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (40 . 0.0) (176 . 1) (40 . 1.0) (176 . 1) (90 . 0) (176 . 1) (62 . 18) (420 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 3) (176 . 1) (62 . 5) (420 . 255) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (62 . 256) (176 . 0) (40 . 1.0) (176 . 0) (90 . 2) (176 . 1) (1 . "strokes_ogs.tif") (176 . 1) (290 . 0) (176 . 1) (40 . 1.0) (176 . 1) (40 . 1.0) (176 . 1))
+style Ten ((0 . "VISUALSTYLE") (100 . "AcDbVisualStyle") (2 . "X-Ray") (70 . 25) (177 . 3) (291 . 0) (70 . 58) (90 . 2) (176 . 1) (90 . 2) (176 . 1) (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 0.5) (176 . 1) (40 . 30.0) (176 . 1) (62 . 7) (420 . 16777215) (176 . 1) (90 . 1) (176 . 1) (90 . 0) (176 . 1) (62 . 7) (176 . 1) (62 . 257) (176 . 1) (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 1.0) (176 . 1) (90 . 8) (176 . 1) (62 . 7) (176 . 1) (40 . 1.0) (176 . 1) (90 . 1) (176 . 1) (90 . 6) (176 . 1) (90 . 2) (176 . 1) (62 . 7) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 13) (176 . 1) (40 . 0.0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 1) (176 . 1) (290 . 1) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (40 . 0.0) (176 . 1) (40 . 1.0) (176 . 1) (90 . 0) (176 . 1) (62 . 18) (420 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 3) (176 . 1) (62 . 5) (420 . 255) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (62 . 256) (176 . 0) (40 . 1.0) (176 . 0) (90 . 2) (176 . 1) (1 . "strokes_ogs.tif") (176 . 1) (290 . 0) (176 . 1) (40 . 1.0) (176 . 1) (40 . 1.0) (176 . 1))
+style Thirteen ((0 . "VISUALSTYLE") (100 . "AcDbVisualStyle") (2 . "Realistic") (70 . 8) (177 . 3) (291 . 0) (70 . 58) (90 . 2) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 2) (176 . 1) (40 . 0.6) (176 . 1) (40 . 30.0) (176 . 1) (62 . 7) (420 . 16777215) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (62 . 7) (176 . 1) (62 . 257) (176 . 1) (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 1.0) (176 . 1) (90 . 8) (176 . 1) (62 . 257) (176 . 1) (40 . 1.0) (176 . 1) (90 . 1) (176 . 1) (90 . 6) (176 . 1) (90 . 2) (176 . 1) (62 . 7) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 13) (176 . 1) (40 . 0.0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 1) (176 . 1) (290 . 1) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (40 . 0.0) (176 . 1) (40 . 1.0) (176 . 1) (90 . 0) (176 . 1) (62 . 18) (420 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 3) (176 . 1) (62 . 5) (420 . 255) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (62 . 256) (176 . 0) (40 . 1.0) (176 . 0) (90 . 2) (176 . 1) (1 . "strokes_ogs.tif") (176 . 1) (290 . 0) (176 . 1) (40 . 1.0) (176 . 1) (40 . 1.0) (176 . 1))
+style Realistic ((0 . "VISUALSTYLE") (100 . "AcDbVisualStyle") (2 . "Realistic") (70 . 8) (177 . 3) (291 . 0) (70 . 58) (90 . 2) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 2) (176 . 1) (40 . 0.6) (176 . 1) (40 . 30.0) (176 . 1) (62 . 7) (420 . 16777215) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (62 . 7) (176 . 1) (62 . 257) (176 . 1) (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 1.0) (176 . 1) (90 . 8) (176 . 1) (62 . 257) (176 . 1) (40 . 1.0) (176 . 1) (90 . 1) (176 . 1) (90 . 6) (176 . 1) (90 . 2) (176 . 1) (62 . 7) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 13) (176 . 1) (40 . 0.0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 1) (176 . 1) (290 . 1) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (40 . 0.0) (176 . 1) (40 . 1.0) (176 . 1) (90 . 0) (176 . 1) (62 . 18) (420 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 3) (176 . 1) (62 . 5) (420 . 255) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (62 . 256) (176 . 0) (40 . 1.0) (176 . 0) (90 . 2) (176 . 1) (1 . "strokes_ogs.tif") (176 . 1) (290 . 0) (176 . 1) (40 . 1.0) (176 . 1) (40 . 1.0) (176 . 1))
+style X-Ray ((0 . "VISUALSTYLE") (100 . "AcDbVisualStyle") (2 . "X-Ray") (70 . 25) (177 . 3) (291 . 0) (70 . 58) (90 . 2) (176 . 1) (90 . 2) (176 . 1) (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 0.5) (176 . 1) (40 . 30.0) (176 . 1) (62 . 7) (420 . 16777215) (176 . 1) (90 . 1) (176 . 1) (90 . 0) (176 . 1) (62 . 7) (176 . 1) (62 . 257) (176 . 1) (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 1.0) (176 . 1) (90 . 8) (176 . 1) (62 . 7) (176 . 1) (40 . 1.0) (176 . 1) (90 . 1) (176 . 1) (90 . 6) (176 . 1) (90 . 2) (176 . 1) (62 . 7) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 13) (176 . 1) (40 . 0.0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 1) (176 . 1) (290 . 1) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (40 . 0.0) (176 . 1) (40 . 1.0) (176 . 1) (90 . 0) (176 . 1) (62 . 18) (420 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 3) (176 . 1) (62 . 5) (420 . 255) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (62 . 256) (176 . 0) (40 . 1.0) (176 . 0) (90 . 2) (176 . 1) (1 . "strokes_ogs.tif") (176 . 1) (290 . 0) (176 . 1) (40 . 1.0) (176 . 1) (40 . 1.0) (176 . 1))
+== ("_C" "_2")
+ :1 ": _.-VISUALSTYLES"
+ :"_C" 1 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+ :"_2" 0 "Styles visuels [rendre Courant/enregistrer Sous/Renommer/SUpprimer/? pour lister] : _C"
+  new ("_Y" "Fourth" "Ten" "Thirteen") gone nil view (0 "2dWireframe")
+END
