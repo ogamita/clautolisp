@@ -444,6 +444,7 @@ than WHOLE, or some of a run."
       (cond ((%never-made-p data) (%refused-entity :unknown-type))
             ((equalp type "WIPEOUT") (%entmade-image host data "AcDbWipeout"))
             ((equalp type "IMAGE") (%entmade-image host data "AcDbRasterImage"))
+            ((or (equalp type "PDFUNDERLAY") (equalp type "PDFREFERENCE")) (funcall '%entmade-underlay host data))
             ((equalp type "SHAPE") (%entmade-shape host data))
             ((equalp type "VIEWPORT") (%entmade-viewport host data))
             ((parts *entity-groups*) (%entmade-by-parts data (parts *entity-groups*)))

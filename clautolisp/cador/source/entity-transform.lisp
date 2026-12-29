@@ -555,7 +555,7 @@ VERTEX."
             ((of "LWPOLYLINE") (%moved-lwpolyline data motion))
             ((of "POLYLINE") (%moved-polyline data motion))
             ((of "VERTEX") (%moved-vertex data motion polyline))
-            ((of "INSERT") (%moved-insert data motion))
+            ((of "INSERT" "PDFUNDERLAY" "PDFREFERENCE") (%moved-insert data motion))
             ((of "LEADER") (%moved-leader data motion))
             ((of "ACAD_TABLE") (funcall '%moved-table host data motion))
             ((of "MULTILEADER") (funcall '%moved-multileader data motion mirror-text))

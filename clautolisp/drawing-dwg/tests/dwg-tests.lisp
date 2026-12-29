@@ -1082,3 +1082,29 @@ extruded is no type of LibreDWG, and a lofted one is an unfinished one there: th
              (let ((after (gethash mesh (%objects-by-handle (clautolisp.drawing:read-drawing out)))))
                (is (equal own (rest (member "AcDbSubDMesh" after :key #'cdr :test #'equal))) "~A: ~S" version after)))
         (ignore-errors (delete-file out))))))
+
+(test pdf-underlays-in-a-dwg-file
+  "Both types, the one of BricsCAD as a PDFUNDERLAY, the only one that LibreDWG knows; the rotation is in degrees on the way (2026-12-29)."
+  (dolist (type '("PDFUNDERLAY" "PDFREFERENCE"))
+    (dolist (version '(:ac1015 :ac1018 :ac1024 :ac1032))
+      (let* ((host (clautolisp.cador:make-cador)) (drawing (clautolisp.cador::cador-active-drawing host))
+             (out (format nil "~Aclal-dwg-underlay-~36R.dwg" (namestring (uiop:temporary-directory)) (random (expt 36 8) (make-random-state t))))
+             (definition (clautolisp.cador::%define-underlay host "/none/sheets.pdf" #P"/none/sheets.pdf" "2"))
+             (own (list (list 10 1d0 2d0 0d0) '(41 . 2d0) '(42 . 3d0) '(43 . 1d0) '(50 . 0.5d0) (list 210 0d0 0d0 1d0) '(280 . 15) '(281 . 60)
+                        '(282 . 40) (list 11 1d0 1.5d0 0d0) (list 11 3d0 0.5d0 0d0)))
+             (underlay (clautolisp.drawing:entity-handle-id
+                        (clautolisp.cador::%host-add-entity
+                         host (append (list (cons 0 type) (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbUnderlayReference") (cons 340 definition))
+                                      (copy-tree own))
+                         'command))))
+        (unwind-protect
+             (progn
+               (clautolisp.drawing:write-drawing drawing out :format :dwg :version version)
+               (let* ((objects (%objects-by-handle (clautolisp.drawing:read-drawing out))) (after (gethash underlay objects)))
+                 (is (equal "PDFUNDERLAY" (cdr (assoc 0 after))) "~A ~A: ~S" type version after)
+                 (is (equal '("/none/sheets.pdf" "2") (loop for code in '(1 2) collect (cdr (assoc code (gethash definition objects))))))
+                 (is (loop for (code . value) in own for (code-2 . value-2) in (rest (member 340 after :key #'car))
+                           always (and (eql code code-2)
+                                       (if (consp value) (every (lambda (a b) (< (abs (- a b)) 1d-9)) value value-2) (< (abs (- value value-2)) 1d-9))))
+                     "~A ~A: ~S" type version after)))
+          (ignore-errors (delete-file out)))))))

@@ -298,6 +298,7 @@ miter 13."
         ((:text :attrib :attdef) (%text-corners entity))
         (:hatch (%hatch-points entity))
         (:shape (%all-group-points entity '(10)))
+        ((:pdfunderlay :pdfreference) (funcall '%underlay-corners host entity))
         (:polyline (if (logtest 88 (or (%entity-group-value entity 70) 0))
                        :world
                        (%polyline-points host entity)))

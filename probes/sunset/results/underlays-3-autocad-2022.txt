@@ -1,0 +1,197 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+CMDECHO 1
+OSMODE 0
+INSUNITS 4
+MEASUREMENT 1
+PDFFRAME 1
+FRAME 3
+PDFOSNAP 1
+UOSNAP 1
+INSUNITSDEFSOURCE 6
+INSUNITSDEFTARGET 6
+file there
+filter PDFUNDERLAY T
+filter PDFREFERENCE nil
+filter UNDERLAY nil
+filter PDF* T
+filter *UNDERLAY T
+filter *REFERENCE nil
+dxf-name "PDFUNDERLAY"
+pick (14.0 20.0 0.0) nil
+pick (14.0 22.0 0.0) nil
+pick (10.0 20.0 0.0) nil
+pick (11.0 22.0 0.0) nil
+window nil crossing nil
+  dxf CLASS | 1 ACDBDICTIONARYWDFLT | 2 AcDbDictionaryWithDefault | 3 ObjectDBX Classes | 90         0 | 91         1 | 280      0 | 281      0
+  dxf CLASS | 1 DICTIONARYVAR | 2 AcDbDictionaryVar | 3 ObjectDBX Classes | 90         0 | 91        11 | 280      0 | 281      0
+  dxf CLASS | 1 TABLESTYLE | 2 AcDbTableStyle | 3 ObjectDBX Classes | 90      4095 | 91         1 | 280      0 | 281      0
+  dxf CLASS | 1 MATERIAL | 2 AcDbMaterial | 3 ObjectDBX Classes | 90      1153 | 91         3 | 280      0 | 281      0
+  dxf CLASS | 1 VISUALSTYLE | 2 AcDbVisualStyle | 3 ObjectDBX Classes | 90      4095 | 91        24 | 280      0 | 281      0
+  dxf CLASS | 1 SCALE | 2 AcDbScale | 3 ObjectDBX Classes | 90      1153 | 91        17 | 280      0 | 281      0
+  dxf CLASS | 1 MLEADERSTYLE | 2 AcDbMLeaderStyle | 3 ACDB_MLEADERSTYLE_CLASS | 90      4095 | 91         2 | 280      0 | 281      0
+  dxf CLASS | 1 CELLSTYLEMAP | 2 AcDbCellStyleMap | 3 ObjectDBX Classes | 90      1152 | 91         1 | 280      0 | 281      0
+  dxf CLASS | 1 EXACXREFPANELOBJECT | 2 ExAcXREFPanelObject | 3 EXAC_ESW | 90      1025 | 91         0 | 280      0 | 281      0
+  dxf CLASS | 1 NPOCOLLECTION | 2 AcDbImpNonPersistentObjectsCollection | 3 ObjectDBX Classes | 90      1153 | 91         0 | 280      0 | 281      0
+  dxf CLASS | 1 LAYER_INDEX | 2 AcDbLayerIndex | 3 ObjectDBX Classes | 90         0 | 91         0 | 280      0 | 281      0
+  dxf CLASS | 1 SPATIAL_INDEX | 2 AcDbSpatialIndex | 3 ObjectDBX Classes | 90         0 | 91         0 | 280      0 | 281      0
+  dxf CLASS | 1 IDBUFFER | 2 AcDbIdBuffer | 3 ObjectDBX Classes | 90         0 | 91         0 | 280      0 | 281      0
+  dxf CLASS | 1 ACDBSECTIONVIEWSTYLE | 2 AcDbSectionViewStyle | 3 ObjectDBX Classes | 90      1025 | 91         1 | 280      0 | 281      0
+  dxf CLASS | 1 ACDBDETAILVIEWSTYLE | 2 AcDbDetailViewStyle | 3 ObjectDBX Classes | 90      1025 | 91         1 | 280      0 | 281      0
+  dxf CLASS | 1 PDFDEFINITION | 2 AcDbPdfDefinition | 3 ObjectDBX Classes | 90      1153 | 91         1 | 280      0 | 281      0
+  dxf CLASS | 1 PDFUNDERLAY | 2 AcDbPdfReference | 3 ObjectDBX Classes | 90      4095 | 91         1 | 280      0 | 281      1
+  dxf PDFUNDERLAY | 5 2AF | 330 1F | 100 AcDbEntity | 8 0 | 160                  8 | 310 0800000000000000 | 100 AcDbUnderlayReference | 340 2AE | 10 10.0 | 20 20.0 | 30 0.0 | 41 2.0 | 42 2.0 | 43 2.0 | 281    100 | 282      0
+  dxf PDFDEFINITION | 5 2AE | 102 {ACAD_REACTORS | 330 2AD | 330 2AF | 102 } | 330 2AD | 100 AcDbUnderlayDefinition | 1 ../sheets.pdf | 2 1
+ ClipBoundary closed nil
+  E ((0 . "PDFUNDERLAY") (5 . "2AF") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 25371480c60>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 11) (281 . 100) (282 . 0) (11 12.0 21.0 0.0) (11 16.0 21.0 0.0) (11 14.0 23.0 0.0) (11 12.0 21.0 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "2AE") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+ ClipBoundary open nil
+  E ((0 . "PDFUNDERLAY") (5 . "2AF") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 25371480c60>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 11) (281 . 100) (282 . 0) (11 12.0 21.0 0.0) (11 16.0 21.0 0.0) (11 14.0 23.0 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "2AE") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+ ClipBoundary two nil
+  E ((0 . "PDFUNDERLAY") (5 . "2AF") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 25371480c60>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 11) (281 . 100) (282 . 0) (11 12.0 23.0 0.0) (11 16.0 21.0 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "2AE") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+  put ("ClippingEnabled" 1) nil
+  put ("ClippingEnabled" 0) nil
+  put ("ClippingEnabled" 1) nil
+  put ("UnderlayName" "other") nil
+  put ("File" "C:/none/none.pdf") (ERROR "AutoCAD.Application: Erreur de fichier")
+  put ("ItemName" "7") (ERROR "AutoCAD.Application: Erreur de fichier")
+  put ("Height" 3.0) (ERROR "AutoCAD.Application: Erreur de fichier")
+  put ("Fade" 101) (ERROR "AutoCAD.Application: La valeur doit être un entier compris entre 0 et 100")
+  put ("Contrast" -1) (ERROR "AutoCAD.Application: La valeur doit être un entier compris entre 0 et 100")
+  put ("AdjustForBackground" 0) nil
+  E ((0 . "PDFUNDERLAY") (5 . "2AF") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 25371480c60>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 3) (281 . 100) (282 . 0) (11 12.0 23.0 0.0) (11 16.0 21.0 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "2AE") (100 . "AcDbUnderlayDefinition") (1 . "C:/none/none.pdf") (2 . "7"))
+  N (("ACAD_PDFDEFINITIONS" "other"))
+  width (ERROR "Erreur Automation Erreur de fichier")
+== _.PDFCLIP ("E" "_V")
+ :1 "Entrez le nombre de décimales de précision (0 à 16) ou [Binaire/sélectionner Objets/Aperçu/Version] <16>: 16"
+ :E 1 "Commande: _.PDFCLIP Sélectionner le PDF à délimiter:"
+ :"_V" 1 "Choix de l'option incorrect."
+  E ((0 . "PDFUNDERLAY") (5 . "2AF") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 25371480c60>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 3) (281 . 100) (282 . 0) (11 12.0 23.0 0.0) (11 16.0 21.0 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "2AE") (100 . "AcDbUnderlayDefinition") (1 . "C:/none/none.pdf") (2 . "7"))
+  N (("ACAD_PDFDEFINITIONS" "other"))
+== _.PDFCLIP ("E" "_V")
+ :1 "Entrez une option de délimitation pour PDF [ACtif/INactif/Supprimer/Nouveau contour] <Nouveau contour>:"
+ :E 1 "Commande: _.PDFCLIP Sélectionner le PDF à délimiter:"
+ :"_V" 1 "Choix de l'option incorrect."
+  E ((0 . "PDFUNDERLAY") (5 . "2AF") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 25371480c60>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 3) (281 . 100) (282 . 0) (11 12.0 23.0 0.0) (11 16.0 21.0 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "2AE") (100 . "AcDbUnderlayDefinition") (1 . "C:/none/none.pdf") (2 . "7"))
+  N (("ACAD_PDFDEFINITIONS" "other"))
+== _.PDFCLIP ("E" "_N" "_N")
+ :1 "Entrez une option de délimitation pour PDF [ACtif/INactif/Supprimer/Nouveau contour] <Nouveau contour>:"
+ :E 1 "Commande: _.PDFCLIP Sélectionner le PDF à délimiter:"
+ :"_N" 1 "Entrez une option de délimitation pour PDF [ACtif/INactif/Supprimer/Nouveau contour] <Nouveau contour>: _N"
+ :"_N" 0 "Supprimer l'ancien contour? [Oui/Non] <Oui>: _N"
+  E ((0 . "PDFUNDERLAY") (5 . "2AF") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 25371480c60>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 3) (281 . 100) (282 . 0) (11 12.0 23.0 0.0) (11 16.0 21.0 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "2AE") (100 . "AcDbUnderlayDefinition") (1 . "C:/none/none.pdf") (2 . "7"))
+  N (("ACAD_PDFDEFINITIONS" "other"))
+== _.PDFCLIP ("E" "_N" "_Y" "_R" (16.0 23.0 0.0) (12.0 21.0 0.0))
+ :1 "Supprimer l'ancien contour? [Oui/Non] <Oui>: _N"
+ :E 1 "Commande: _.PDFCLIP Sélectionner le PDF à délimiter:"
+ :"_N" 1 "Entrez une option de délimitation pour PDF [ACtif/INactif/Supprimer/Nouveau contour] <Nouveau contour>: _N"
+ :"_Y" 0 "Supprimer l'ancien contour? [Oui/Non] <Oui>: _Y"
+ unused "_R"
+ unused (16.0 23.0 0.0)
+ unused (12.0 21.0 0.0)
+  E ((0 . "PDFUNDERLAY") (5 . "2AF") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 25371480c60>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 2) (281 . 100) (282 . 0) (11 12.0 23.0 0.0) (11 16.0 21.0 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "2AE") (100 . "AcDbUnderlayDefinition") (1 . "C:/none/none.pdf") (2 . "7"))
+  N (("ACAD_PDFDEFINITIONS" "other"))
+== _.PDFCLIP ("E" "_N" "_Y" "_R" (8.0 21.0 0.0) (28.0 23.0 0.0))
+ :1 "Supprimer l'ancien contour? [Oui/Non] <Oui>: _Y"
+ :E 1 "Commande: _.PDFCLIP Sélectionner le PDF à délimiter:"
+ :"_N" 1 "Entrez une option de délimitation pour PDF [ACtif/INactif/Supprimer/Nouveau contour] <Nouveau contour>: _N"
+ :"_Y" 0 "Supprimer l'ancien contour? [Oui/Non] <Oui>: _Y"
+ unused "_R"
+ unused (8.0 21.0 0.0)
+ unused (28.0 23.0 0.0)
+  E ((0 . "PDFUNDERLAY") (5 . "2AF") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 25371480c60>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 2) (281 . 100) (282 . 0) (11 12.0 23.0 0.0) (11 16.0 21.0 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "2AE") (100 . "AcDbUnderlayDefinition") (1 . "C:/none/none.pdf") (2 . "7"))
+  N (("ACAD_PDFDEFINITIONS" "other"))
+== _.PDFCLIP ("E" "_N" "_Y" "_P" (12.0 21.0 0.0) (16.0 21.0 0.0) "")
+ :1 "Supprimer l'ancien contour? [Oui/Non] <Oui>: _Y"
+ :E 1 "Commande: _.PDFCLIP Sélectionner le PDF à délimiter:"
+ :"_N" 1 "Entrez une option de délimitation pour PDF [ACtif/INactif/Supprimer/Nouveau contour] <Nouveau contour>: _N"
+ :"_Y" 0 "Supprimer l'ancien contour? [Oui/Non] <Oui>: _Y"
+ unused "_P"
+ unused (12.0 21.0 0.0)
+ unused (16.0 21.0 0.0)
+ unused ""
+  E ((0 . "PDFUNDERLAY") (5 . "2AF") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 25371480c60>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 2) (281 . 100) (282 . 0) (11 12.0 23.0 0.0) (11 16.0 21.0 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "2AE") (100 . "AcDbUnderlayDefinition") (1 . "C:/none/none.pdf") (2 . "7"))
+  N (("ACAD_PDFDEFINITIONS" "other"))
+== _.PDFADJUST ("E" "E" "" "_F" "44")
+ :1 "Commande: _.PDFADJUST"
+ :E 1 "Sélectionner le calque sous-jacent PDF:   0 trouvé(s)"
+ :E 1 "Sélectionner le calque sous-jacent PDF:   1 trouvé(s), 1 au total"
+ :"" 1 "Sélectionner le calque sous-jacent PDF:"
+ :"_F" 1 "Entrez l'option du calque sous-jacent PDF [Atténuation/Contraste/Monochrome] <Atténuation>: _F"
+ :"44" 0 "Entrez la valeur de l'atténuation (0-100) <25>: 44"
+  E ((0 . "PDFUNDERLAY") (5 . "2F1") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 2530d87e100>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 11) (281 . 100) (282 . 44))
+  D ((0 . "PDFDEFINITION") (5 . "2F0") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  E ((0 . "LINE") (5 . "2F2") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0) (210 0.0 0.0 1.0))
+  N (("ACAD_PDFDEFINITIONS" "other" "sheets - 1"))
+== _.PDFADJUST ("E" "" "_F" "101" "55")
+ :1 "Commande: _.PDFADJUST"
+ :E 1 "Sélectionner le calque sous-jacent PDF:   1 trouvé(s)"
+ :"" 1 "Sélectionner le calque sous-jacent PDF:"
+ :"_F" 1 "Entrez l'option du calque sous-jacent PDF [Atténuation/Contraste/Monochrome] <Atténuation>: _F"
+ :"101" 1 "Nécessite un entier entre 0 et 100."
+ :"55" 0 "Entrez la valeur de l'atténuation (0-100) <44>: 55"
+  E ((0 . "PDFUNDERLAY") (5 . "2F1") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 2530d87e100>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 11) (281 . 100) (282 . 55))
+  D ((0 . "PDFDEFINITION") (5 . "2F0") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  E ((0 . "LINE") (5 . "2F2") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0) (210 0.0 0.0 1.0))
+  N (("ACAD_PDFDEFINITIONS" "other" "sheets - 1"))
+== _.PDFADJUST ("E" "" "_M" "")
+ :1 "Commande: _.PDFADJUST"
+ :E 1 "Sélectionner le calque sous-jacent PDF:   1 trouvé(s)"
+ :"" 1 "Sélectionner le calque sous-jacent PDF:"
+ :"_M" 1 "Entrez l'option du calque sous-jacent PDF [Atténuation/Contraste/Monochrome] <Atténuation>: _M"
+ :"" 0 "Monochrome? [Oui/Non] <Non>:"
+  E ((0 . "PDFUNDERLAY") (5 . "2F1") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 2530d87e100>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 11) (281 . 100) (282 . 55))
+  D ((0 . "PDFDEFINITION") (5 . "2F0") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  E ((0 . "LINE") (5 . "2F2") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0) (210 0.0 0.0 1.0))
+  N (("ACAD_PDFDEFINITIONS" "other" "sheets - 1"))
+== _.PDFCLIP ("E" "E" "_OFF")
+ :1 "Monochrome? [Oui/Non] <Non>:"
+ :E 1 "L'objet sélectionné n'était pas un calque sous-jacent PDF."
+ :E 1 "Sélectionner le PDF à délimiter:"
+ :"_OFF" 0 "Entrez une option de délimitation pour PDF [ACtif/INactif/Supprimer/Nouveau contour] <Nouveau contour>: _OFF"
+  E ((0 . "PDFUNDERLAY") (5 . "2F1") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 2530d87e100>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 55))
+  D ((0 . "PDFDEFINITION") (5 . "2F0") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  E ((0 . "LINE") (5 . "2F2") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0) (210 0.0 0.0 1.0))
+  N (("ACAD_PDFDEFINITIONS" "other" "sheets - 1"))
+== _.CLIP ("E" "_OFF")
+ :1 "Entrez une option de délimitation pour PDF [ACtif/INactif/Supprimer/Nouveau contour] <Nouveau contour>: _OFF"
+ :E 1 "Commande: _.CLIP Sélectionner l'objet à délimiter:"
+ :"_OFF" 0 "Entrez une option de délimitation pour PDF [ACtif/INactif/Supprimer/Nouveau contour] <Nouveau contour>: _OFF"
+  E ((0 . "PDFUNDERLAY") (5 . "2F1") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 2530d87e100>) (10 10.0 20.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 55))
+  D ((0 . "PDFDEFINITION") (5 . "2F0") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  E ((0 . "LINE") (5 . "2F2") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0) (210 0.0 0.0 1.0))
+  N (("ACAD_PDFDEFINITIONS" "other" "sheets - 1"))
+definitions (("ACAD_PDFDEFINITIONS" "other" "sheets - 1"))
+definitions, purged (("ACAD_PDFDEFINITIONS" "other" "sheets - 1"))
+== _.-PDFATTACH ("../sheets.pdf" "1" (1.0 2.0 0.0) "1" "0")
+ :1 "Aucun élément Styles de vue en coupe sans référence trouvé."
+ :"../sheets.pdf" 1 "Aucun élément Styles de vue en coupe sans référence trouvé."
+ :"1" 1 "_.-PDFATTACH Chemin d'accès au fichier PDF à attacher: C:/msys64/home/USER/clal-geo-ap486/sheets.pdf Entrer un numéro de page ou [?] <1>: 1"
+ :(1.0 2.0 0.0) 1 "Taille de l'image de base: Largeur: 4.0000, Hauteur: 2.0000, Millimeters"
+ :"1" 1 "Spécifiez le facteur d'échelle ou [Unité] <1>: 1"
+ :"0" 0 "Spécifiez la rotation <0>: 0"
+  E ((0 . "PDFUNDERLAY") (5 . "2F3") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 2530d87e100>) (10 -2.0 1.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 11) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "2F0") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "other" "sheets - 1"))
+== _.-PDFATTACH ("../sheets.pdf" "1" (1.0 2.0 0.0) "1" "30")
+ :1 "Spécifiez la rotation <0>: 0"
+ :"../sheets.pdf" 1 "Spécifiez la rotation <0>: 0"
+ :"1" 1 "Commande: _.-PDFATTACH Chemin d'accès au fichier PDF à attacher: C:/msys64/home/USER/clal-geo-ap486/sheets.pdf Entrer un numéro de page ou [?] <1>: 1"
+ :(1.0 2.0 0.0) 1 "Taille de l'image de base: Largeur: 4.0000, Hauteur: 2.0000, Millimeters"
+ :"1" 1 "Spécifiez le facteur d'échelle ou [Unité] <1>: 1"
+ :"30" 0 "Spécifiez la rotation <0>: 30"
+  E ((0 . "PDFUNDERLAY") (5 . "2F4") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Nom d'entité: 2530d87e100>) (10 1.0 2.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.5236) (210 0.0 -1.0 0.0) (280 . 11) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "2F0") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "other" "sheets - 1"))
+END

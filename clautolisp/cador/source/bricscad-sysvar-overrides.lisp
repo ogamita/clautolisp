@@ -411,5 +411,8 @@ cador only; no-ops on hosts without a sysvar table. Returns HOST."
                     host (car row) (cdr row)))))
     (dolist (name *bricscad-writable-sysvars*)
       (let ((cell (ignore-errors (cador-sysvar host name))))
-        (when cell (setf (sysvar-cell-read-only-p cell) nil)))))
+        (when cell (setf (sysvar-cell-read-only-p cell) nil))))
+    ;; the drawing of --dwg was read before the dialect was known
+    (when (typep host 'cador)
+      (loop for (nil . drawing) in (cador-documents host) do (funcall '%name-underlays drawing "PDFREFERENCE"))))
   host)

@@ -472,7 +472,7 @@ comes nearer by a tenth, as on AutoCAD."
                       (and (%command-bricscad-p)
                            (let ((box (%entity-bounding-box host entity)))
                              (and box (%pulled-p (list (first (second box)) (/ (+ (second (first box)) (second (second box))) 2) 0.0d0))))))))
-      ((:point :ray :xline :image :viewport) (%whole-if (%pulled-p (%group data 10))))
+      ((:point :ray :xline :image :viewport :pdfunderlay :pdfreference) (%whole-if (%pulled-p (%group data 10))))
       ;; not measured: whole, when all that shows is in the window
       (t (let ((outline (%entity-outline host entity)))
            (%whole-if (and outline (every (lambda (side) (and (%pulled-p (first side)) (%pulled-p (second side)))) outline))))))))
