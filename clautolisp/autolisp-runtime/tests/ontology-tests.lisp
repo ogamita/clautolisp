@@ -62,7 +62,7 @@
     (is (eq :object (clautolisp.autolisp-runtime:reactor-kind reactor)))
     (is (eq :document (clautolisp.autolisp-runtime:reactor-scope reactor)))
     (is (clautolisp.autolisp-runtime:reactor-active-p reactor))
-    (is (eq :all-documents
+    (is (eq :active-document-only
             (clautolisp.autolisp-runtime:reactor-notification reactor)))))
 
 (test add-reactor-to-document-and-back

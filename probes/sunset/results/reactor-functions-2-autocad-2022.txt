@@ -1,0 +1,182 @@
+product "AutoCAD"
+(VLR-Reaction-Names :VLR-Object-Reactor) -> (:VLR-cancelled :VLR-copied :VLR-erased :VLR-unerased :VLR-goodbye :VLR-openedForModify :VLR-modified :VLR-subObjModified :VLR-modifyUndone :VLR-modifiedXData :VLR-unappended :VLR-reappended :VLR-objectClosed ) errno 0
+(SETQ O1 (VLR-Object-Reactor (LIST V1 V2) "o1" (QUOTE ((:VLR-modified . RF-CO))))) -> <"o1"> errno 0
+(RF-COL V1 1) -> ((O "o1" V1 ) ) errno 0
+(RF-COL V2 1) -> ((O "o1" V2 ) ) errno 0
+(RF-COL V3 1) -> nil errno 0
+(VLR-Owner-Remove O1 V1) -> V1 errno 0
+(VLR-Owners O1) -> (V2 V1 ) errno 0
+(RF-COL V1 2) -> ((O "o1" V1 ) ) errno 0
+(RF-COL V2 2) -> ((O "o1" V2 ) ) errno 0
+(VLR-Owner-Add O1 V3) -> V3 errno 0
+(VLR-Owners O1) -> (V3 V2 V1 ) errno 0
+(RF-COL V3 2) -> ((O "o1" V3 ) ) errno 0
+(VLR-Owner-Add O1 V1) -> V1 errno 0
+(VLR-Owners O1) -> (V3 V2 V1 ) errno 0
+(RF-COL V1 3) -> ((O "o1" V1 ) ) errno 0
+(VLR-Remove O1) -> <"o1"> errno 0
+(RF-COL V2 3) -> nil errno 0
+(VLR-Add O1) -> <"o1"> errno 0
+(RF-COL V2 4) -> ((O "o1" V2 ) ) errno 0
+(RF-COL V1 4) -> ((O "o1" V1 ) ) errno 0
+(VLR-Owners O1) -> (V3 V2 V1 ) errno 0
+(VLR-Owner-Remove O1 V2) -> V2 errno 0
+(VLR-Owner-Remove O1 V3) -> V3 errno 0
+(VLR-Owner-Remove O1 V1) -> V1 errno 0
+(VLR-Owners O1) -> (V3 V2 V1 ) errno 0
+(RF-COL V1 5) -> ((O "o1" V1 ) ) errno 0
+(RF-COL V2 5) -> ((O "o1" V2 ) ) errno 0
+(VLR-Remove O1) -> <"o1"> errno 0
+(VLR-Owner-Add O1 V2) -> V2 errno 0
+(VLR-Owners O1) -> (V3 V2 V1 ) errno 0
+(RF-COL V2 6) -> nil errno 0
+(VLR-Add O1) -> <"o1"> errno 0
+(RF-COL V2 7) -> ((O "o1" V2 ) ) errno 0
+(VLR-Remove O1) -> <"o1"> errno 0
+(SETQ O2 (VLR-Object-Reactor (LIST V1 V2 V3) "o2" (QUOTE ((:VLR-modified . RF-CO) (:VLR-erased . RF-CO))))) -> <"o2"> errno 0
+(PROGN (SETQ RF-LOG nil) (vla-Delete V3) (REVERSE RF-LOG)) -> ((O "o2" V3 ) (O "o2" V3 ) ) errno 0
+(LENGTH (VLR-Owners O2)) -> 3 errno 0
+(VLR-Owner-Add O2 V3) -> V3 errno 0
+(LENGTH (VLR-Owners O2)) -> 3 errno 0
+(VLR-Owner-Remove O2 V3) -> V3 errno 0
+(LENGTH (VLR-Owners O2)) -> 3 errno 0
+(RF-COL V1 8) -> ((O "o2" V1 ) ) errno 0
+(VLR-Remove O2) -> <"o2"> errno 0
+(SETQ V3 nil) -> nil errno 0
+(SETQ R1 (VLR-Command-Reactor "r1" (QUOTE ((:VLR-commandWillStart . RF-CB))))) -> <"r1"> errno 0
+(SETQ R2 (VLR-Command-Reactor "r2" (QUOTE ((:VLR-commandWillStart . RF-CB))))) -> <"r2"> errno 0
+(SETQ R3 (VLR-Command-Reactor "r3" (QUOTE ((:VLR-commandWillStart . RF-CB))))) -> <"r3"> errno 0
+(VLR-reactors) -> ((:VLR-Command-Reactor <"r3"> <"r2"> <"r1"> ) ) errno 0
+(RF-CMD) -> ((B "r1" ) (B "r2" ) (B "r3" ) ) errno 0
+(VLR-Remove R2) -> <"r2"> errno 0
+(VLR-reactors) -> ((:VLR-Command-Reactor <"r3"> <"r1"> ) ) errno 0
+(VLR-Add R2) -> <"r2"> errno 0
+(VLR-reactors) -> ((:VLR-Command-Reactor <"r2"> <"r3"> <"r1"> ) ) errno 0
+(RF-CMD) -> ((B "r1" ) (B "r3" ) (B "r2" ) ) errno 0
+(VLR-Remove R1) -> <"r1"> errno 0
+(VLR-Add R1) -> <"r1"> errno 0
+(VLR-reactors) -> ((:VLR-Command-Reactor <"r1"> <"r2"> <"r3"> ) ) errno 0
+(RF-CMD) -> ((B "r3" ) (B "r2" ) (B "r1" ) ) errno 0
+(SETQ L1 (VLR-Lisp-Reactor "l1" (QUOTE ((:VLR-lispEnded . RF-CB))))) -> <"l1"> errno 0
+(SETQ M1 (VLR-Mouse-Reactor "m1" (QUOTE ((:VLR-beginRightClick . RF-CB))))) -> <"m1"> errno 0
+(SETQ W1 (VLR-DWG-Reactor "w1" (QUOTE ((:VLR-beginSave . RF-CB))))) -> <"w1"> errno 0
+(SETQ E1 (VLR-Editor-Reactor "e1" (QUOTE ((:VLR-commandWillStart . RF-CB))))) -> <"e1"> errno 0
+(SETQ D1 (VLR-DocManager-Reactor "d1" (QUOTE ((:VLR-documentCreated . RF-CB))))) -> <"d1"> errno 0
+(SETQ S1 (VLR-SysVar-Reactor "s1" (QUOTE ((:VLR-sysVarChanged . RF-CB))))) -> <"s1"> errno 0
+(VLR-Add O1) -> <"o1"> errno 0
+(VLR-reactors) -> ((:VLR-Object-Reactor <"o1"> ) (:VLR-Mouse-Reactor <"m1"> ) (:VLR-SysVar-Reactor <"s1"> ) (:VLR-DWG-Reactor <"w1"> ) (:VLR-Lisp-Reactor <"l1"> ) (:VLR-Command-Reactor <"r1"> <"r2"> <"r3"> ) (:VLR-DocManager-Reactor <"d1"> ) (:VLR-Editor-Reactor <"e1"> ) ) errno 0
+(VLR-reactors :VLR-Command-Reactor :VLR-Mouse-Reactor) -> ((:VLR-Mouse-Reactor <"m1"> ) (:VLR-Command-Reactor <"r1"> <"r2"> <"r3"> ) ) errno 0
+(VLR-reactors :VLR-Mouse-Reactor :VLR-Command-Reactor) -> ((:VLR-Command-Reactor <"r1"> <"r2"> <"r3"> ) (:VLR-Mouse-Reactor <"m1"> ) ) errno 0
+(VLR-reactors :VLR-Mouse-Reactor :VLR-Mouse-Reactor) -> ((:VLR-Mouse-Reactor <"m1"> ) (:VLR-Mouse-Reactor <"m1"> ) ) errno 0
+(VLR-reactors :VLR-Mouse-Reactor 5) -> ERROR errno 0
+(VLR-reactors (QUOTE (:VLR-Mouse-Reactor))) -> ERROR errno 0
+(VLR-reactors (QUOTE VLR-Mouse-Reactor)) -> ERROR errno 0
+(VLR-reactors M1) -> ERROR errno 0
+(VLR-reactors nil :VLR-Mouse-Reactor) -> ERROR errno 0
+(RF-CMD) -> ((B "r3" ) (B "r2" ) (B "r1" ) (B "e1" ) ) errno 0
+(PROGN (SETQ RF-LOG nil) (SETVAR "LTSCALE" 1.5) (SETVAR "LTSCALE" 1.0) (REVERSE RF-LOG)) -> ((B "s1" ) (B "s1" ) ) errno 0
+(VLR-remove-all :VLR-Lisp-Reactor) -> ((:VLR-Lisp-Reactor <"l1"> ) ) errno 0
+(VLR-added-p L1) -> nil errno 0
+(VLR-remove-all (QUOTE VLR-Mouse-Reactor)) -> ERROR errno 0
+(VLR-remove-all M1) -> ERROR errno 0
+(VLR-remove-all :VLR-Mouse-Reactor :VLR-DWG-Reactor) -> ((:VLR-DWG-Reactor <"w1"> ) (:VLR-Mouse-Reactor <"m1"> ) ) errno 0
+(VLR-remove-all) -> ((:VLR-Object-Reactor <"o1"> ) (:VLR-SysVar-Reactor <"s1"> ) (:VLR-Command-Reactor <"r1"> <"r2"> <"r3"> ) (:VLR-DocManager-Reactor <"d1"> ) (:VLR-Editor-Reactor <"e1"> ) ) errno 0
+(VLR-reactors) -> nil errno 0
+(RF-CMD) -> nil errno 0
+(SETQ R4 (VLR-Command-Reactor "r4" (QUOTE ((:VLR-commandWillStart . RF-CB) (:VLR-commandWillStart . RF-CC))))) -> <"r4"> errno 0
+(VLR-Reactions R4) -> ((:VLR-commandWillStart . RF-CC) ) errno 0
+(RF-CMD) -> ((C "r4" ) ) errno 0
+(VLR-Reaction-Set R4 :VLR-commandWillStart (QUOTE RF-CC)) -> "RF-CC" errno 0
+(VLR-Reactions R4) -> ((:VLR-commandWillStart . RF-CC) ) errno 0
+(RF-CMD) -> ((C "r4" ) ) errno 0
+(VLR-Remove R4) -> <"r4"> errno 0
+(SETQ R5 (VLR-Command-Reactor "r5" (QUOTE ((:VLR-commandWillStart . "rf-cb"))))) -> <"r5"> errno 0
+(VLR-Reactions R5) -> ((:VLR-commandWillStart . RF-CB) ) errno 0
+(RF-CMD) -> ((B "r5" ) ) errno 0
+(VLR-Remove R5) -> <"r5"> errno 0
+(SETQ R5 (VLR-Command-Reactor "r5" (LIST (CONS :VLR-commandWillStart RF-CB)))) -> ERROR errno 0
+(TYPE (CDAR (VLR-Reactions R5))) -> SYM errno 0
+(RF-CMD) -> nil errno 0
+(VLR-Remove R5) -> nil errno 0
+(SETQ R5 (VLR-Command-Reactor "r5" (QUOTE ((:VLR-commandWillStart LAMBDA (RA RB) (RF-CB RA RB)))))) -> ERROR errno 0
+(RF-CMD) -> nil errno 0
+(VLR-Remove R5) -> nil errno 0
+(SETQ R5 (VLR-Command-Reactor "r5" (LIST (CONS :VLR-commandWillStart (FUNCTION (LAMBDA (RA RB) (RF-CB RA RB))))))) -> ERROR errno 0
+(RF-CMD) -> nil errno 0
+(VLR-Remove R5) -> nil errno 0
+(SETQ R5 (VLR-Command-Reactor "r5" (LIST (CONS :VLR-commandWillStart PRINC)))) -> ERROR errno 0
+(TYPE (CDAR (VLR-Reactions R5))) -> SYM errno 0
+(VLR-Remove R5) -> nil errno 0
+(SETQ R5 (VLR-Command-Reactor "r5" (QUOTE ((:VLR-commandWillStart . CAR))))) -> <"r5"> errno 0
+(VLR-Reactions R5) -> ((:VLR-commandWillStart . CAR) ) errno 0
+(VLR-Remove R5) -> <"r5"> errno 0
+(SETQ R6 (VLR-Command-Reactor "r6" (QUOTE ((:VLR-commandWillStart . RF-CB) (:VLR-commandEnded . RF-CB) (:VLR-commandFailed . RF-CB))))) -> <"r6"> errno 0
+(VLR-Reactions R6) -> ((:VLR-commandFailed . RF-CB) (:VLR-commandEnded . RF-CB) (:VLR-commandWillStart . RF-CB) ) errno 0
+(VLR-Reaction-Set R6 :VLR-commandEnded (QUOTE RF-CC)) -> "RF-CC" errno 0
+(VLR-Reactions R6) -> ((:VLR-commandFailed . RF-CB) (:VLR-commandEnded . RF-CC) (:VLR-commandWillStart . RF-CB) ) errno 0
+(VLR-Reaction-Set R6 :VLR-commandCancelled (QUOTE RF-CC)) -> "RF-CC" errno 0
+(VLR-Reactions R6) -> ((:VLR-commandCancelled . RF-CC) (:VLR-commandFailed . RF-CB) (:VLR-commandEnded . RF-CC) (:VLR-commandWillStart . RF-CB) ) errno 0
+(VLR-Reaction-Set R6 :VLR-commandEnded RF-CB) -> ERROR errno 0
+(TYPE (CDR (ASSOC :VLR-commandEnded (VLR-Reactions R6)))) -> SYM errno 0
+(VLR-Reaction-Set R6 :VLR-commandEnded (QUOTE (LAMBDA (RA RB) nil))) -> ERROR errno 0
+(VLR-Reactions R6) -> ((:VLR-commandCancelled . RF-CC) (:VLR-commandFailed . RF-CB) (:VLR-commandEnded . RF-CC) (:VLR-commandWillStart . RF-CB) ) errno 0
+(VLR-Reaction-Set R6 (QUOTE VLR-COMMANDENDED) (QUOTE RF-CB)) -> ERROR errno 0
+(VLR-Reaction-Set R6 ":vlr-commandended" (QUOTE RF-CB)) -> ERROR errno 0
+(VLR-Remove R6) -> <"r6"> errno 0
+(VLR-Reaction-Set R6 :VLR-commandEnded (QUOTE RF-CB)) -> "RF-CB" errno 0
+(VLR-Reactions R6) -> ((:VLR-commandCancelled . RF-CC) (:VLR-commandFailed . RF-CB) (:VLR-commandEnded . RF-CB) (:VLR-commandWillStart . RF-CB) ) errno 0
+(SETQ R7 (VLR-Command-Reactor "r7" (QUOTE ((":vlr-commandwillstart" . RF-CB))))) -> ERROR errno 0
+(SETQ R7 (VLR-Command-Reactor "r7" (QUOTE ((VLR-COMMANDWILLSTART . RF-CB))))) -> ERROR errno 0
+(SETQ R7 (VLR-Command-Reactor "r7" (QUOTE ((:VLR-commandWillStart . RF-CB) (:VLR-FOO . RF-CB))))) -> ERROR errno 0
+(VLR-Reactions R7) -> ERROR errno 0
+(SETQ R7 (VLR-Command-Reactor "r7" (QUOTE ((:VLR-commandWillStart . RF-CB) 5)))) -> ERROR errno 0
+(SETQ R7 (VLR-Command-Reactor "r7" (QUOTE ((:VLR-commandWillStart . RF-CB) . 5)))) -> ERROR errno 0
+(SETQ R7 (VLR-Command-Reactor "r7" 5)) -> ERROR errno 0
+(SETQ R7 (VLR-Command-Reactor "r7" (QUOTE ((5 . RF-CB))))) -> ERROR errno 0
+(SETQ R7 (VLR-Command-Reactor "r7" (QUOTE (nil)))) -> ERROR errno 0
+(VLR-reactors) -> nil errno 0
+(VLR-remove-all) -> nil errno 0
+(VLR-set-notification R6 (QUOTE ALL-DOCUMENTS)) -> ERROR errno 0
+(VLR-notification R6) -> ERROR errno 0
+(VLR-set-notification R6 "ALL-DOCUMENTS") -> ERROR errno 0
+(VLR-set-notification R6 :ALL-DOCUMENTS) -> ERROR errno 0
+(VLR-Data-Set R6 "x") -> "x" errno 0
+(VLR-Data R6) -> "x" errno 0
+(EQUAL (VLR-document R6) (vla-get-ActiveDocument (vlax-get-acad-object))) -> T errno 0
+(VLR-document 5) -> ERROR errno 0
+(VLR-document) -> ERROR errno 0
+(VLR-trace-reaction) -> nil errno 0
+(VLR-trace-reaction R6 1) -> nil errno 0
+(TYPE VLR-trace-reaction) -> SUBR errno 0
+(TYPE VLR-beep-reaction) -> SUBR errno 0
+(vlr-pers O1) -> <"o1"> errno 0
+(vlr-pers R6) -> <"x"> errno 0
+(vlr-pers R5) -> <"r5"> errno 0
+(vlr-pers-list) -> (<"r5"> <"x"> <"o1"> ) errno 0
+(vlr-pers-list R6) -> (<"r5"> <"x"> <"o1"> ) errno 0
+(vlr-pers-list O1) -> (<"r5"> <"x"> <"o1"> ) errno 0
+(vlr-pers-list R1) -> (<"r5"> <"x"> <"o1"> ) errno 0
+(vlr-pers-list nil) -> (<"r5"> <"x"> <"o1"> ) errno 0
+(vlr-pers-list "a") -> ERROR errno 0
+(VLR-added-p O1) -> nil errno 0
+(vlr-pers-release O1) -> <"o1"> errno 0
+(vlr-pers-release R6) -> <"x"> errno 0
+(vlr-pers-release R5) -> <"r5"> errno 0
+(vlr-pers-list) -> nil errno 0
+(TYPE R1) -> VLR-Command-Reactor errno 0
+(VL-SYMBOLP :VLR-Command-Reactor) -> T errno 0
+(vlax-object-released-p R1) -> ERROR errno 0
+(= R1 R1) -> T errno 0
+(EQUAL R1 R2) -> nil errno 0
+(LISTP R1) -> nil errno 0
+(ATOM R1) -> T errno 0
+(EQ (CAR (VLR-Remove R1)) R1) -> nil errno 0
+(TYPE (VLR-Object-Reactor nil (QUOTE nil) (QUOTE ((:VLR-modified . RF-CO))))) -> VLR-Object-Reactor errno 0
+(TYPE (VLR-Object-Reactor nil (QUOTE 5) (QUOTE ((:VLR-modified . RF-CO))))) -> VLR-Object-Reactor errno 0
+(TYPE (VLR-Object-Reactor nil (QUOTE "a") (QUOTE ((:VLR-modified . RF-CO))))) -> VLR-Object-Reactor errno 0
+(TYPE (VLR-Object-Reactor nil (QUOTE (1 . 2)) (QUOTE ((:VLR-modified . RF-CO))))) -> VLR-Object-Reactor errno 0
+(TYPE (VLR-Command-Reactor (QUOTE nil) (QUOTE ((:VLR-commandEnded . RF-CB))))) -> VLR-Command-Reactor errno 0
+(TYPE (VLR-Command-Reactor (QUOTE 5) (QUOTE ((:VLR-commandEnded . RF-CB))))) -> VLR-Command-Reactor errno 0
+(TYPE (VLR-Command-Reactor (QUOTE "a") (QUOTE ((:VLR-commandEnded . RF-CB))))) -> VLR-Command-Reactor errno 0
+(TYPE (VLR-Command-Reactor (QUOTE (1 . 2)) (QUOTE ((:VLR-commandEnded . RF-CB))))) -> VLR-Command-Reactor errno 0
+END

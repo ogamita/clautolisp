@@ -29,6 +29,9 @@
 (defvar *reactor-sequence* 0
   "The creation counter REACTOR-SEQUENCE numbers reactors with.")
 
+(defun next-reactor-number ()
+  (incf *reactor-sequence*))
+
 (defstruct reactor
   "AutoLISP-visible reactor. KIND is the reactor-type keyword
 (:object, :acdb, :command, :sysvar, ...). SCOPE is :document or
@@ -42,14 +45,18 @@ keys, etc.) — only object-/entity-style reactors filter on it."
   ;; creation order: the products call reactors in it (2026-12-20); the
   ;; registries are hash tables, whose MAPHASH order is the Lisp's own
   (sequence     (incf *reactor-sequence*) :type integer)
+  ;; when it was last put in service: a removed reactor that comes back is the latest
+  (added        0 :type integer)
   (kind         :object :type keyword)
   (scope        :document :type keyword)
   (callbacks    (make-hash-table :test #'eq))
+  ;; the same as conses (NAME . CALLBACK), in the order in which VLR-REACTIONS lists them
+  (reactions    '() :type list)
   (owners       '() :type list)
   (data         nil)
   (active-p     t :type boolean)
   (persistent-p nil :type boolean)
-  (notification :all-documents :type keyword)
+  (notification :active-document-only :type keyword)
   (document     nil))
 
 ;;; --- Reactor-type metadata --------------------------------------
@@ -82,6 +89,11 @@ keys, etc.) — only object-/entity-style reactors filter on it."
   "Canonical reactor-type registry. Each row is
 (KIND-KEYWORD SCOPE TYPE-NAME-STRING).")
 
+;; A reactor holds its document, which holds its reactors: printed slot by slot in the message of an error it fills the memory.
+(defmethod print-object ((object reactor) stream)
+  (print-unreadable-object (object stream)
+    (format stream "~A" (or (third (assoc (reactor-kind object) *reactor-type-table*)) "VLR"))))
+
 (defun reactor-type-scope (kind)
   (or (second (assoc kind *reactor-type-table*))
       (signal-autolisp-runtime-error
@@ -113,11 +125,13 @@ keys, etc.) — only object-/entity-style reactors filter on it."
 
 (defun add-reactor-to-document (document reactor)
   (setf (gethash (reactor-id reactor) (document-reactor-registry document)) reactor)
-  (setf (reactor-document reactor) document)
+  (setf (reactor-document reactor) document
+        (reactor-added reactor) (next-reactor-number))
   reactor)
 
 (defun add-reactor-to-session (session reactor)
-  (setf (gethash (reactor-id reactor) (session-reactor-registry session)) reactor)
+  (setf (gethash (reactor-id reactor) (session-reactor-registry session)) reactor
+        (reactor-added reactor) (next-reactor-number))
   reactor)
 
 (defun remove-reactor-from-document (document reactor)
@@ -304,9 +318,10 @@ and BricsCAD V25.2, 2026-12-18: an object reactor fires for its owners only
        :reactor-recursion-limit
        "Reactor dispatch exceeded the configured recursion cap (~D)."
        *reactor-recursion-cap*))
-    ;; in creation order, as both products call them -- sorted, as the
+    ;; in the order in which they were put in service, on BricsCAD in that of their creation (2026-12-29) -- sorted, as the
     ;; registries' MAPHASH order differs between Lisps (CCL reversed it)
-    (dolist (reactor (sort (copy-list reactors) #'< :key #'reactor-sequence))
+    (dolist (reactor (sort (copy-list reactors) #'<
+                           :key (if (eq :bricscad (%current-dialect-product)) #'reactor-sequence #'reactor-added)))
       (when (and (reactor-active-p reactor)
                  (reactor-receives-kind-p reactor kind)
                  (gethash reaction-name (reactor-callbacks reactor))
@@ -318,8 +333,8 @@ and BricsCAD V25.2, 2026-12-18: an object reactor fires for its owners only
 (defun reactor-passes-notification-filter-p (reactor document session)
   (declare (ignore session))
   (case (reactor-notification reactor)
-    ((:current-document-only)
-     (or (null document)
+    ((:active-document-only)
+     (or (null document) (null (reactor-document reactor))
          (eq document (reactor-document reactor))))
     (otherwise t)))
 

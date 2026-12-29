@@ -101,6 +101,8 @@
                 #:reactor-kind
                 #:reactor-scope
                 #:reactor-callbacks
+                #:reactor-reactions
+                #:reactor-added
                 #:reactor-owners
                 #:reactor-data
                 #:reactor-active-p

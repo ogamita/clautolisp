@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.301 / alfe 2.6.301 /
-read-autolisp 2.6.301). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.302 / alfe 2.6.302 /
+read-autolisp 2.6.302). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2243,6 +2243,16 @@ is all that it encloses under the dialects that follow AutoCAD (a star of five p
 signs under those of BricsCAD. ~vlax-curve-getFirstDeriv~ and ~vlax-curve-getSecondDeriv~ are ~nil~ for an angle that is not on an
 ARC. A POLYLINE entity is never periodic. A polyline of one vertex is a curve; it was an error. The centre of an ARC is nearest to
 its start. New warning [curve-answer] where the two products differ.
+
+*2.6.302*: *Reactors.* The functions ~vlr-*~ answer as AutoCAD 2022 and BricsCAD V25, each under its dialects. ~vlr-reactors~ gives
+lists by type, ~((:VLR-Command-Reactor <reactor> ...) ...)~, and takes several types; it gave a flat list. ~vlr-remove-all~ gives
+the same lists of what it removed. ~vlr-add~ of a reactor that is in service and ~vlr-remove~ of one that is not are ~nil~.
+~vlr-owner-add~ and ~vlr-owner-remove~ give the owner, ~vlr-reaction-set~ the callback, ~vlr-pers-p~ the reactor. ~vlr-document~
+works. Only VLA-objects are owners, and only reactions of the type and symbols that name functions, or strings, are callbacks;
+others were taken in silence and never called. A new reactor is told of the events of its own document only
+(~active-document-only~), as in both products, until ~vlr-set-notification~ says ~all-documents~. Where the products differ the call
+is reported as [reactor-answer]; in particular ~vlr-owner-remove~ changes nothing on AutoCAD 2022: the object remains an owner. An
+error with a reactor in its message no longer fills the memory.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

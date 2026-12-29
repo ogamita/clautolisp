@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.134
+#+VERSION: 0.14.135
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,20 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: the functions of reactors
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-reactor-functions.lsp~, ~-2.lsp~).
+- ~vlr-reactors~ and ~vlr-remove-all~ give ~((TYPE REACTOR ...) ...)~, the last type of their arguments, or of ~vlr-types~, first. Within a type the latest comes first on AutoCAD, last on BricsCAD; a reactor that is removed and added again is the latest. What is no type is an error on AutoCAD, though not for ~vlr-reactors~ when there is no reactor; BricsCAD leaves it out.
+- ~vlr-add~ of a reactor in service and ~vlr-remove~ of one out of it are ~nil~; so is ~vlr-pers-release~ of one that is not persistent. ~vlr-pers-p~ is the reactor itself.
+- A new reactor has the notification ~ACTIVE-DOCUMENT-ONLY~. ~vlr-set-notification~ takes that and ~ALL-DOCUMENTS~, as symbols without a colon. For a removed reactor it and ~vlr-notification~ are errors on AutoCAD.
+- Owners are VLA-objects; an ename is an error, and so are ~vlr-owners~, ~vlr-owner-add~ and ~vlr-owner-remove~ of a reactor that is no object reactor. An owner is listed once: the latest first on AutoCAD, last on BricsCAD. The answer of ~vlr-owner-add~ and ~vlr-owner-remove~ is the owner, whether it was one or not.
+- ~vlr-owner-remove~ has no effect on AutoCAD 2022: ~vlr-owners~ still lists the object, and its changes still call the callbacks, even after ~vlr-remove~ and ~vlr-add~. On BricsCAD the object is an owner no more; for an erased one the answer there is ~nil~.
+- The callbacks: AutoCAD makes a reactor without them, and without any argument; BricsCAD signals an error. A reaction that reactors of the type don't have, or a callback that is a function object, a lambda list, a number or ~nil~, is an error on AutoCAD; BricsCAD gives ~nil~ and makes no reactor. A string as callback is shown as a symbol; AutoCAD calls the function of that name, BricsCAD nothing.
+- One reaction twice: AutoCAD keeps the last callback, BricsCAD lists both and calls the first.
+- ~vlr-reaction-set~ gives the name of the callback as a string on AutoCAD, the symbol on BricsCAD. ~nil~ does not remove a reaction: it is an error on both.
+- Reactors of one event are called in the order in which they were put in service on AutoCAD; on BricsCAD the order is another, and stays the same when one is removed and added again.
+- ~vlr-pers-list~: AutoCAD lists all persistent reactors, the latest first, whatever reactor it is given; BricsCAD only those in service, or the one given when it is persistent.
+- ~vlr-reaction-names~ takes a reactor as well as a type. ~vlr-document~ gives the VLA-object of the document, for a removed reactor too.
 
 *** Measured: the functions vlax-curve-* outside the curve and on curves out of the ordinary
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-curve-functions.lsp~, ~-2.lsp~, ~-3.lsp~).
