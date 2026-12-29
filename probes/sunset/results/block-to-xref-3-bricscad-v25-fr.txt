@@ -1,0 +1,115 @@
+product "BricsCAD" "25.0 BricsCAD"
+name "_-BLOCKTOXREF"
+start
+  block ("CLALBTXR1" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("CLALBTXR2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  insert ("9D" "CLALBTXR1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("9E" "CLALBTXR1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("9F" "CLALBTXR2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg")
+== ("*" "_C" "_N" "_N" "CLALBTXR1" XF1 "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"*" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : *"
+ :"_C" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : _C"
+ :"_N" 1 "Remplacer le bloc avec conversion en Xref ?[Oui/Non] <Non> : _N"
+ :"_N" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : _N"
+ :"CLALBTXR1" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : CLALBTXR1"
+ :XF1 1 "Entrez un fichier xref (~ pour ouvrir la boîte de dialogue du fichier) : DIR/xf1.dwg"
+ :"" 0 "Purger le bloc non référencé à la fin ?[Oui/Non] <Oui> : "
+ not taken ""
+  block ("CLALBTXR2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("xf1" 36 (1.0 1.0 0.0) "DIR/xf1.dwg")
+  insert ("A8" "xf1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("A9" "xf1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("AA" "CLALBTXR2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg" "xf2.dwg")
+== ("*" "_C" "_Y" "_N" "_N" "CLALBTXR1" "" "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"*" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : *"
+ :"_C" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : _C"
+ :"_Y" 1 "Remplacer le bloc avec conversion en Xref ?[Oui/Non] <Non> : _Y"
+ :"_N" 1 "Demander les noms des fichiers du bloc à sauvegarder ?[Oui/Non] <Non> : _N"
+ :"_N" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : _N"
+ :"CLALBTXR1" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : CLALBTXR1"
+ :"" 0 "Bloc 'CLALBTXR1' sauvegardé dans : CLALBTXR1.dwg"
+ not taken ""
+ not taken ""
+  block ("CLALBTXR2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("CLALBTXR1" 36 (1.0 1.0 0.0) "CLALBTXR1.dwg")
+  insert ("CC" "CLALBTXR1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("CD" "CLALBTXR1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("CE" "CLALBTXR2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("CLALBTXR1.dwg" "xf1.dwg" "xf2.dwg")
+  converted to a file without a path
+== ("*" "_N" "CLALBTXR1" "" "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"*" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : *"
+ :"_N" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : _N"
+ :"CLALBTXR1" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : CLALBTXR1"
+ :"" 0 ""
+ not taken ""
+ not taken ""
+  block ("CLALBTXR1" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("CLALBTXR2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  insert ("F0" "CLALBTXR1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("F1" "CLALBTXR1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("F2" "CLALBTXR2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg" "xf2.dwg")
+== ("*" "_C" "_Y" "_N" "_S" I1 "" "" "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"*" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : *"
+ :"_C" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : _C"
+ :"_Y" 1 "Remplacer le bloc avec conversion en Xref ?[Oui/Non] <Non> : _Y"
+ :"_N" 1 "Demander les noms des fichiers du bloc à sauvegarder ?[Oui/Non] <Non> : _N"
+ :"_S" 1 "Remarque : Remplacer l'entité pour toutes les insertions similaires est activé"
+ :I1 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les instances de bloc à remplacer [sélectionner les options (?)] : "
+ :"" 0 "Bloc 'CLALBTXR1' sauvegardé dans : CLALBTXR1.dwg"
+ not taken ""
+ not taken ""
+  block ("CLALBTXR2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("CLALBTXR1" 36 (1.0 1.0 0.0) "CLALBTXR1.dwg")
+  insert ("FB" "CLALBTXR1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("FC" "CLALBTXR1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("FD" "CLALBTXR2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("CLALBTXR1.dwg" "xf1.dwg" "xf2.dwg")
+  converted to a file without a path
+== ("*" "_C" "_Y" "_N" "_S" I1 I3 "" "_N" "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"*" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : *"
+ :"_C" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : _C"
+ :"_Y" 1 "Remplacer le bloc avec conversion en Xref ?[Oui/Non] <Non> : _Y"
+ :"_N" 1 "Demander les noms des fichiers du bloc à sauvegarder ?[Oui/Non] <Non> : _N"
+ :"_S" 1 "Remarque : Remplacer l'entité pour toutes les insertions similaires est activé"
+ :I1 1 "Entités dans le jeu : 1"
+ :I3 1 "Entités dans le jeu : 2"
+ :"" 1 "Sélectionnez les instances de bloc à remplacer [sélectionner les options (?)] : "
+ :"_N" 0 "Bloc 'CLALBTXR1' sauvegardé dans : CLALBTXR1.dwg"
+ not taken ""
+ not taken ""
+  block ("*U14" 1 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("*U15" 1 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("CLALBTXR2" 36 (1.0 1.0 0.0) "CLALBTXR2.dwg")
+  block ("CLALBTXR1" 36 (1.0 1.0 0.0) "CLALBTXR1.dwg")
+  insert ("11F" "CLALBTXR1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("120" "CLALBTXR1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("121" "CLALBTXR2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("CLALBTXR1.dwg" "CLALBTXR2.dwg" "xf1.dwg" "xf2.dwg")
+  converted to a file without a path
+  converted to a file without a path
+== ("*" "_C" "" "" "" "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"*" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : *"
+ :"_C" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : _C"
+ :"" 1 "Remplacer le bloc avec conversion en Xref ?[Oui/Non] <Non> : "
+ :"" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : "
+ :"" 0 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : "
+ not taken ""
+ not taken ""
+  block ("CLALBTXR1" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("CLALBTXR2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  insert ("15C" "CLALBTXR1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("15D" "CLALBTXR1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("15E" "CLALBTXR2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg" "xf2.dwg")
+END

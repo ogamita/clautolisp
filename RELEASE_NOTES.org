@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.287 / alfe 2.6.287 /
-read-autolisp 2.6.287). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.288 / alfe 2.6.288 /
+read-autolisp 2.6.288). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2134,6 +2134,11 @@ gives viewports a scale, and makes one viewport, rows of them, or the front, rig
 the sheet and sets the limits. A script may go to another viewport with CVPORT between two answers. AutoCAD has both as programs
 that COMMAND does not know. As in both CADs, ENTMOD now changes nothing of a viewport, ERRNO is 54 on AutoCAD for that and for
 ENTMAKE of one, and PLAN leaves the view of a locked viewport as it is.
+
+*2.6.288*: *-BLOCKTOXREF*, the command of BricsCAD that puts an external reference in the place of a block: for all its inserts or
+the selected ones, from a file that is there, or from the block itself, which is written to a drawing file. AutoCAD does not have
+it. -WBLOCK of a block now leaves the objects where they are and writes the base point of the block as the INSBASE of the file, as
+both CADs do; the objects used to be moved to the origin.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
