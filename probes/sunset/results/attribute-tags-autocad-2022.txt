@@ -1,0 +1,14 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+attdef ("ATTDEF" "TG")
+attdef accent (65 201 95 88 49)
+attdef space (T ("AÉ_X1"))
+attdef by ENTMOD (nil ("new"))
+attdef by TagString (("new") "new")
+AddAttribute "com"
+-ATTDEF ("ATTDEF" "CMD")
+in a block "TB"
+attrib "at"
+attrib by ENTMOD (nil "new")
+attrib by TagString "new"
+inserted "TB"
+END

@@ -1270,6 +1270,7 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
   "Set DXF group CODE of the KIND table's record NAME to VALUE, so TBLSEARCH
 and ActiveX read back the same value. Returns VALUE."
   (let ((record (cador-find-table-record host kind name)))
+    (when (and (eq kind :layer) (eql code 6)) (setf value (%recorded-name host :ltype value)))
     (when record
       (let* ((data (symbol-table-record-data record))
              (pair (assoc code data)))

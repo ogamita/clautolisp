@@ -1,0 +1,22 @@
+product "BricsCAD" "25.0 BricsCAD"
+"LINE" made T ("Lax" "Ltx")
+"LINE" made T ("Lax" "ByBlock")
+"LINE" made T ("0" "Continuous")
+"TEXT" made T ("Stx")
+"MTEXT" made T ("Lax" "Stx")
+"INSERT" made T ("Lax" "Blx")
+dimension style kept T
+ENTMOD ("Lax" "Ltx")
+ENTMOD of INSERT ("Blx")
+put Layer ("Lax")
+put Linetype ("Ltx")
+CLAYER "Lax"
+CELTYPE "Ltx"
+TEXTSTYLE "Stx"
+LINE ("Lax" "Ltx")
+CHPROP ("Lax" "Ltx")
+-INSERT ("Lax" "Blx")
+-LAYER Set "Lax"
+CELTYPE "ByLayer"
+TEXTSTYLE "Standard"
+END

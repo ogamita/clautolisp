@@ -580,6 +580,45 @@ it on first reference."
 (defun cador-find-table-record (host kind name)
   (gethash name (cador-table host kind)))
 
+;;; A name given in another case is that of the record: ENTMAKE, ENTMOD, the properties and the commands of both products keep the name
+;;; as the record has it (probe-names-spelling.lsp: AutoCAD 2022 and BricsCAD V25, 2026-12-29).
+
+(defun %recorded-name (host kind name)
+  "NAME as the record KIND of that name has it; NAME itself when there is none."
+  (let* ((record (and (stringp name) (cador-find-table-record host kind name)))
+         (header (and (stringp name) (eq kind :block-record) (gethash name (drawing-blocks (cador-active-drawing host)))))
+         (own (or (cdr (find 2 header :key (lambda (pair) (and (consp pair) (car pair)))))
+                  (and record (symbol-table-record-name record)))))
+    (if (and (stringp own) (string-equal own name)) own name)))
+
+(defun %with-recorded-names (host data)
+  "The groups DATA of an entity with the names of its layer, linetype, style and block as their records have them; DATA itself when they
+are so already."
+  (let* ((type (cdr (find 0 data :key (lambda (pair) (and (consp pair) (car pair))))))
+         (kinds (append '((8 . :layer) (6 . :ltype))
+                        (cond ((not (stringp type)) nil)
+                              ((member type '("TEXT" "MTEXT" "ATTRIB" "ATTDEF") :test #'string-equal) '((7 . :style)))
+                              ((member type '("INSERT" "MINSERT") :test #'string-equal) '((2 . :block-record)))
+                              ((member type '("DIMENSION" "LEADER" "TOLERANCE") :test #'string-equal) '((3 . :dimstyle)))))))
+    (labels ((own (pair)
+               (cond ((not (consp pair)) pair)
+                     ((eql -3 (car pair)) (as-one pair #'application))
+                     (t (let ((kind (and (stringp (cdr pair)) (cdr (assoc (car pair) kinds))))) (if kind (named pair kind) pair)))))
+             (named (pair kind)
+               (let ((own (%recorded-name host kind (cdr pair)))) (if (string= own (cdr pair)) pair (cons (car pair) own))))
+             ;; the extended data (APPLICATION (1003 . LAYER) ...)
+             (application (group)
+               (if (and (consp group) (stringp (car group)))
+                   (let ((name (%recorded-name host :appid (car group)))
+                         (values (as-one group (lambda (pair)
+                                                 (if (and (consp pair) (eql 1003 (car pair)) (stringp (cdr pair))) (named pair :layer) pair)))))
+                     (if (string= name (car group)) values (cons name (rest values))))
+                   group))
+             ;; LIST itself when nothing changes
+             (as-one (list function)
+               (let ((new (mapcar function list))) (if (every #'eq new list) list new))))
+      (as-one data #'own))))
+
 (defun cador-add-table-record (host record)
   (let ((per-kind (cador-table host (symbol-table-record-kind record))))
     (clautolisp.drawing:ensure-record-handle
@@ -587,6 +626,12 @@ it on first reference."
      (gethash (symbol-table-record-name record) per-kind))
     (setf (gethash (symbol-table-record-name record) per-kind) record)
     record))
+
+(defun %recorded-current-name (host variable value)
+  "VALUE for the system variable VARIABLE; the name of a current layer, linetype or style is that of its record."
+  (let ((kind (cdr (assoc variable '(("CLAYER" . :layer) ("CELTYPE" . :ltype) ("TEXTSTYLE" . :style) ("DIMSTYLE" . :dimstyle))
+                          :test #'string-equal))))
+    (if (and kind (stringp value)) (%recorded-name host kind value) value)))
 
 (defun cador-sysvar (host name)
   (gethash name (cador-sysvars host)))
@@ -602,7 +647,8 @@ it on first reference."
          :sysvar-read-only
          "Sysvar ~A is read-only."
          name))
-      (setf (sysvar-cell-value cell) value)
+      (setf value (%recorded-current-name host name value)
+            (sysvar-cell-value cell) value)
       value)))
 
 (defun cador-copy-sysvar-table (table)

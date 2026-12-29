@@ -1,0 +1,14 @@
+product "BricsCAD" "25.0 BricsCAD"
+attdef ("ATTDEF" "tg")
+attdef accent (97 233 95 120 49)
+attdef space (T ("aé_x1"))
+attdef by ENTMOD (NIL ("new"))
+attdef by TagString (("new") "new")
+AddAttribute "com"
+-ATTDEF ("ATTDEF" "CMD")
+in a block "tb"
+attrib "at"
+attrib by ENTMOD (NIL "new")
+attrib by TagString "new"
+inserted "tb"
+END
