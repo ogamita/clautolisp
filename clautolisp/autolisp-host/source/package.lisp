@@ -200,4 +200,5 @@
    #:linear-text
    #:angular-text
    #:curve-area-of-sides
-   #:curve-area))
+   #:curve-area
+   #:curve-enclosed-area))

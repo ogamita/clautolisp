@@ -11605,33 +11605,6 @@ list on both products; AutoCAD refuses one that ends before a second point."
       (when (and normal (not (every #'= normal '(0 0 1))))
         (append (%normal-axes normal) (list normal))))))
 
-(defun %nearest-of-curve-seen (curve point direction)
-  "The point of CURVE nearest to POINT as seen along the unit vector DIRECTION; of two, the one nearest in space
-(BricsCAD V26: probe-curve-planes.lsp)."
-  (let* ((from (clautolisp.autolisp-host:curve-start-param curve)) (to (clautolisp.autolisp-host:curve-end-param curve))
-         (point (if (cddr point) point (append point (list 0d0))))
-         (steps (if (and from to) (* 64 (max 4 (min 2000 (ceiling (- to from))))) 0)) (best nil) (best-seen nil) (best-far nil))
-    (labels ((at (p) (clautolisp.autolisp-host:curve-point-at-param curve (max from (min to p))))
-             (away (p) (mapcar #'- (at p) point))
-             (square (v) (reduce #'+ (mapcar #'* v v)))
-             (seen (p) (let ((v (away p))) (- (square v) (expt (reduce #'+ (mapcar #'* v direction)) 2))))
-             (narrow (a b)
-               (loop repeat 100 for third = (/ (- b a) 3)
-                     do (if (< (seen (+ a third)) (seen (- b third))) (setf b (- b third)) (setf a (+ a third))))
-               (/ (+ a b) 2))
-             (try (p)
-               (let ((seen (seen p)) (far (square (away p))))
-                 (when (or (null best) (< seen (- best-seen 1d-9)) (and (< seen (+ best-seen 1d-9)) (< far best-far)))
-                   (setf best p best-seen seen best-far far)))))
-      (when (plusp steps)
-        (let ((step (/ (- to from) steps)))
-          (try from)
-          (loop for i from 1 below steps for p = (+ from (* i step))
-                when (and (<= (seen p) (seen (- p step))) (<= (seen p) (seen (+ p step))))
-                  do (try (narrow (- p step) (+ p step))))
-          (try to)
-          (at best))))))
-
 (defmacro %def-curve-op (name (curve-var &rest extra) &body body)
   "Define a vlax-curve-* builtin whose BODY computes a value from the
 parsed descriptor (bound to CURVE-VAR), returning nil when the entity is
@@ -11641,7 +11614,34 @@ not an analytically-supported curve."
        (let ((,c (%curve ,curve-var ',(let ((string (string name)))
                                         (subseq string (length "BUILTIN-"))))))
          (if (null ,c) nil
-             (let ((*curve-axes* (%curve-axes ,curve-var ,c)) (,curve-var ,c)) ,@body))))))
+             (let ((*curve-axes* (%curve-axes ,curve-var ,c)))
+               (%curve-answer ',(subseq (string name) (length "BUILTIN-")) ,c (lambda (,curve-var) ,@body)
+                              (list ,@(remove '&optional extra)))))))))
+
+(defun %curve-answer (operator curve function arguments)
+  "What FUNCTION gives for CURVE; reported when it gives something else for the other product."
+  (let ((answer (funcall function curve)))
+    ;; for an ellipse or a spline it would take too long
+    (unless (eq :smooth (clautolisp.autolisp-host:curve-type curve))
+      (let* ((bricscad (eq :bricscad (getf curve :product)))
+             (other (handler-case (funcall function (list* :product (if bricscad :autocad :bricscad) curve))
+                      (error () answer))))
+        (unless (%same-curve-answer-p answer other)
+          (%divergence "curve-answer" operator
+                       (format nil "a curve~@[ and ~{~A~^, ~}~]" (mapcar #'%curve-answer-text arguments))
+                       (%curve-answer-text (if bricscad other answer)) (%curve-answer-text (if bricscad answer other))))))
+    answer))
+
+(defun %same-curve-answer-p (one other)
+  (cond ((and (realp one) (realp other)) (<= (abs (- one other)) (* 1d-6 (+ 1 (abs one)))))
+        ((and (consp one) (consp other)) (every #'%same-curve-answer-p one other))
+        (t (eq (null one) (null other)))))
+
+(defun %curve-answer-text (answer)
+  (cond ((null answer) "nil")
+        ((realp answer) (string-right-trim "." (string-right-trim "0" (format nil "~,4F" answer))))
+        ((consp answer) (format nil "(~{~A~^ ~})" (mapcar #'%curve-answer-text answer)))
+        (t "T")))
 
 (defun %list->al-point (p) (and p (mapcar (lambda (x) (coerce x 'double-float)) p)))
 (defun %curve-real (x name) (coerce (require-number x name) 'double-float))
@@ -11696,21 +11696,9 @@ not an analytically-supported curve."
                     curve (%curve-argument pt 'vlax-curve-getclosestpointto)
                     (and extend t))))
 (%def-curve-op builtin-vlax-curve-getclosestpointtoprojection (curve pt normal &optional extend)
-  ;; An ellipse or a spline: the nearest point seen along NORMAL (measured).
-  ;; Along the normal of its plane it is getclosestpointto; along another direction the nearest of
-  ;; the curve seen so, but not of its extension (nil).
-  (let* ((pt (%curve-argument pt 'vlax-curve-getclosestpointtoprojection))
-         (n (mapcar (lambda (x) (coerce x 'double-float))
-                    (%curve-argument normal 'vlax-curve-getclosestpointtoprojection)))
-         (len (sqrt (reduce #'+ (mapcar #'* n n)))))
-    (cond ((and (plusp len) (eq :smooth (clautolisp.autolisp-host:curve-type curve)))
-           (%curve-result (clautolisp.autolisp-host:curve-closest-point-seen
-                             curve pt n (and extend t))))
-          ((and (plusp len) (> (abs (/ (or (third n) 0.0d0) len)) 0.999d0))
-           (%curve-result (clautolisp.autolisp-host:curve-closest-point
-                             curve pt (and extend t))))
-          ((and (plusp len) (not extend))
-           (%curve-result (%nearest-of-curve-seen curve pt (mapcar (lambda (x) (/ x len)) n)))))))
+  (%curve-result (clautolisp.autolisp-host:curve-closest-point-seen
+                  curve (%curve-argument pt 'vlax-curve-getclosestpointtoprojection)
+                  (%curve-argument normal 'vlax-curve-getclosestpointtoprojection) (and extend t))))
 (%def-curve-op builtin-vlax-curve-getarea (curve)
   (clautolisp.autolisp-host:curve-area curve))
 (%def-curve-op builtin-vlax-curve-getperimeter (curve)

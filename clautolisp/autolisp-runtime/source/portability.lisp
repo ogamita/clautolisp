@@ -1391,6 +1391,28 @@ BricsCAD do as it does; the others follow AutoCAD."
    ("probe" . "probes/sunset/probe-point-functions.lsp")))
 
 (register-dialect-warning
+ :tag "curve-answer"
+ :title "a function vlax-curve-* that answers otherwise on the other product"
+ :kind :vendor-divergence
+ :strict :warn
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD answers; what BricsCAD answers"
+ :example ": [curve-answer] in C:DEMO: VLAX-CURVE-GETPOINTATPARAM given a curve and -1: (0.4 0.2 0) on AutoCAD, nil on BricsCAD"
+ :dialects
+ "The parameters and distances outside a curve, the direction given to
+VLAX-CURVE-GETCLOSESTPOINTTOPROJECTION with a third argument that is not nil (BricsCAD goes on past
+the ends, AutoCAD does not), lines without length, polylines of one vertex, and the area of a
+ray, a leader or a polyline that crosses itself: AutoCAD 2022 and BricsCAD V25 do not answer
+alike. clautolisp computes both answers, gives that of the dialect's product (AutoCAD's under
+strict, clautolisp and lax) and warns when they differ. Not for ellipses and splines."
+ :rationale
+ "A program that takes nil for `not on the curve' on one product gets a point or a number on the other."
+ :references
+ '(("probe" . "probes/sunset/probe-curve-functions.lsp")
+   ("probe" . "probes/sunset/probe-curve-functions-2.lsp")
+   ("probe" . "probes/sunset/probe-curve-functions-3.lsp")))
+
+(register-dialect-warning
  :tag "automation-value"
  :title "a value that a safe array or a variant converts in another way"
  :kind :vendor-divergence

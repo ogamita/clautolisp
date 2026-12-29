@@ -69,4 +69,8 @@
   (is (null (%cg-curve '((0 . "ELLIPSE")))))
   (is (null (%cg-curve '((0 . "SPLINE")))))
   (is (null (%cg-curve '((0 . "POINT") (10 0.0d0 0.0d0 0.0d0)))))
-  (is (null (%cg-curve '((0 . "LWPOLYLINE") (90 . 1) (70 . 0) (10 0.0d0 0.0d0))))))
+  (is (null (%cg-curve '((0 . "LWPOLYLINE") (90 . 0) (70 . 0))))))
+
+(test a-polyline-of-one-vertex-has-its-point
+  "AutoCAD 2022 and BricsCAD V25: a start and an end point (probe-curve-functions.lsp)."
+  (is (eq :vertex (getf (%cg-curve '((0 . "LWPOLYLINE") (90 . 1) (70 . 0) (10 1.0d0 2.0d0))) :type))))

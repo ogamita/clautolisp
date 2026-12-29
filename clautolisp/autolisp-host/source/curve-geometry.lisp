@@ -224,8 +224,10 @@ the sign of the bulge on AutoCAD (measured: a negative bulge answers
           unless (logbitp 4 flags)          ; spline frame control point
             collect (list (%cg-v (%cg-ref v 10) z) (%cg-d (or (%cg-ref v 42) 0))))))
 
-(defun %make-polyline-curve (vertices closed subtype elevation product)
-  (when (>= (length vertices) 2)
+(defun %make-polyline-curve (vertices closed subtype elevation product &optional three-d)
+  (if (null (rest vertices))
+    ;; one vertex: a curve without length
+    (and vertices (list :type :vertex :at (first (first vertices)) :subtype subtype :three-d three-d :product product))
     (let ((segs (loop for (v w) on vertices while w
                       collect (make-curve-segment (first v) (first w) (second v)))))
       (when closed
@@ -234,7 +236,7 @@ the sign of the bulge on AutoCAD (measured: a negative bulge answers
                                          (first last) (first (first vertices))
                                          (second last)))))))
       (list :type :polyline :segments segs :closed (and closed t)
-            :subtype subtype :elevation elevation :product product))))
+            :subtype subtype :three-d three-d :elevation elevation :product product))))
 
 (defun parse-curve-dxf (dxf &optional vertex-dxfs (product (current-curve-product)))
   "Parse the entget DXF of a curve into a descriptor plist, or NIL when the
@@ -279,7 +281,7 @@ lists of a 2D/3D POLYLINE's VERTEX sub-entities. PRODUCT (:autocad or
            (%make-polyline-curve
             (%polyline-vertices-from-vertex-dxfs dxf vertex-dxfs)
             (logbitp 0 flags) :polyline
-            (third (%cg-v (or (%cg-ref dxf 10) '(0 0 0)))) product))))
+            (third (%cg-v (or (%cg-ref dxf 10) '(0 0 0)))) product (logbitp 3 flags)))))
       ;; a leader with straight pieces
       ((and (equal type "LEADER") (not (eql 1 (%cg-ref dxf 72))))
        (%make-polyline-curve (loop for point in (%cg-values dxf 10) collect (list (%cg-v point) 0.0d0))
@@ -323,6 +325,7 @@ POLYLINE the following VERTEX entities up to SEQEND), or NIL."
     (:polyline (reduce #'+ (%segments curve) :key (lambda (s) (getf s :len))
                                              :initial-value 0.0d0))
     (:smooth (%smooth-dist-at-param curve (getf curve :to)))
+    (:vertex 0.0d0)
     (t nil)))
 
 (defun curve-total-angle (curve)
@@ -334,7 +337,7 @@ POLYLINE the following VERTEX entities up to SEQEND), or NIL."
 
 (defun curve-start-param (curve)
   (case (getf curve :type)
-    ((:line :circle :polyline :ray) 0.0d0)
+    ((:line :circle :polyline :ray :vertex) 0.0d0)
     (:arc (getf curve :start-angle))
     (:smooth (getf curve :from))
     (t nil)))
@@ -346,6 +349,9 @@ POLYLINE the following VERTEX entities up to SEQEND), or NIL."
     (:arc (getf curve :end-angle))
     (:polyline (coerce (length (%segments curve)) 'double-float))
     (:smooth (getf curve :to))
+    ;; a polyline of one vertex (probe-curve-functions-2.lsp)
+    (:vertex (cond ((eq :lwpolyline (getf curve :subtype)) (if (%bricscad-p curve) 0.0d0 1.0d0))
+                   ((not (%bricscad-p curve)) 0.0d0)))
     (t nil)))
 
 (defun %clamp-into (x lo hi scale)
@@ -358,10 +364,26 @@ is unbounded."
           ((and hi (> x hi)) hi)
           (t x))))
 
-(defun %valid-param (curve p)
-  "P clamped into the curve's parameter range, or NIL when outside."
+(defparameter *curve-autocad-param-slack* 1d-7
+  "How far before its start AutoCAD 2022's LWPOLYLINE still answers its start point: 1e-8 yes, 1e-6 nil. Past the end
+nothing is accepted, not even 1e-14 (probe-curve-functions-2.lsp).")
+
+(defun %valid-param (curve p &optional (slack *curve-bricscad-polyline-param-slack*))
+  "P clamped into the curve's parameter range, or NIL when outside. BricsCAD accepts P up to SLACK past an end."
   (let ((s (curve-start-param curve)) (e (curve-end-param curve)))
-    (%clamp-into p s e (max (abs (or s 0)) (abs (or e 0))))))
+    (if (%bricscad-p curve)
+        (cond ((and s (< p s)) (and (<= (- s p) slack) s))
+              ((and e (> p e)) (and (<= (- p e) slack) e))
+              (t p))
+        ;; what rounding makes of the end itself is the end
+        (let ((rounding (if (and (%heavy-p curve) (not (getf curve :three-d))) 5d-11 (* 1d-15 (max 1d0 (abs (or e 0)))))))
+          (cond ((and s (< p s))
+                 (and (<= (- s p) (if (eq :lwpolyline (getf curve :subtype)) *curve-autocad-param-slack* rounding)) s))
+                ((and e (> p e)) (and (<= (- p e) rounding) e))
+                (t p))))))
+
+(defparameter *curve-bricscad-derivative-slack* 5d-10
+  "How far past an end BricsCAD V25 still answers a derivative: 1e-10 yes, 1e-9 nil (probe-curve-functions-2.lsp).")
 
 (defun %bricscad-param-in-reach (curve p)
   "BricsCAD: P clamped into the parameter range when it overshoots an end by
@@ -376,17 +398,22 @@ no more than the type's slack (*CURVE-BRICSCAD-ARC-PARAM-SLACK*,
           (t p))))
 
 (defun %arc-param-on-arc (curve p)
-  "The parameter of angle P on an ARC, brought into [start, end] modulo 2pi,
-or NIL when the angle is not on the arc. Measured on both vendors:
-getPointAtParam of the ARC 315-45 deg at 0.1 answers the point at angle 0.1,
-and at end + 0.5 answers nil."
-  (let* ((s (getf curve :start-angle)) (e (getf curve :end-angle))
-         (eps (* *curve-param-tolerance* (max 1d0 (abs s) (abs e)))))
+  "The parameter of angle P on an ARC, brought into [start, end], or NIL when the angle is not on the arc. AutoCAD takes P
+modulo 2pi (getPointAtParam of the ARC 315-45 deg at 0.1 answers the point at angle 0.1, at end + 0.5 nil), BricsCAD adds
+turns to one below the start, but takes none from one above the end (probe-curve-functions.lsp)."
+  (let* ((s (getf curve :start-angle)) (e (getf curve :end-angle)) (bricscad (%bricscad-p curve))
+         (eps (if bricscad *curve-bricscad-polyline-param-slack* 5d-11)))
     (cond ((<= (- s eps) p (+ e eps)) (max s (min e p)))
+          ((and bricscad (> p e)) nil)
           (t (let ((q (+ s (%cg-norm-angle (- p s)))))
                (cond ((<= q (+ e eps)) (min q e))
-                     ((>= q (- (+ s +two-pi+) eps)) s)
-                     (t nil)))))))
+                     ((>= q (- (+ s +two-pi+) eps)) s)))))))
+
+(defun %arc-derivative-param (curve p)
+  "The angle on an ARC at which the derivatives at P are those of the arc, or NIL. BricsCAD takes P as it is."
+  (if (%bricscad-p curve)
+      (%valid-param curve p *curve-bricscad-derivative-slack*)
+      (%arc-param-on-arc curve p)))
 
 (defun %polyline-locate (curve p)
   "(values SEGMENT FRACTION INDEX) of parameter P on a polyline."
@@ -406,10 +433,20 @@ and at end + 0.5 answers nil."
        (< 0 (- param (curve-end-param curve)) 1)
        (make-curve-segment (curve-end-point curve) (curve-start-point curve) 0.0d0)))
 
+(defun %heavy-p (curve)
+  "True for a POLYLINE entity, of two or of three dimensions."
+  (and (eq (getf curve :type) :polyline) (eq (getf curve :subtype) :polyline)))
+
 (defun %heavy-autocad-p (curve)
-  (and (eq (getf curve :type) :polyline)
-       (eq (getf curve :subtype) :polyline)
-       (not (%bricscad-p curve))))
+  (and (%heavy-p curve) (not (%bricscad-p curve))))
+
+(defun %past-the-end-p (curve param)
+  "True when PARAM is on the piece that a closed POLYLINE entity would go on with after its end."
+  (and (%heavy-p curve) (getf curve :closed) (< 0 (- param (curve-end-param curve)) 1)))
+
+(defun %on-vertex-p (curve param)
+  "True when PARAM is one of the polyline of one vertex CURVE."
+  (<= -1d-6 param (cond ((getf curve :three-d) 0) ((eq :polyline (getf curve :subtype)) 1d-11) ((%bricscad-p curve) 1d-6) (t 1))))
 
 (defun curve-point-at-param (curve param)
   "LINE / LWPOLYLINE: nil outside the range (both vendors). CIRCLE: any
@@ -417,8 +454,18 @@ angle. ARC: an angle on the arc modulo 2pi. AutoCAD's 2D POLYLINE
 extrapolates BELOW its start along its first segment (measured at -0.5 on a
 bulge segment: (5 5 0)), not above its end."
   (case (getf curve :type)
+    (:line
+     (if (zerop (getf curve :length))
+         ;; a line without length: always its point on BricsCAD, never on AutoCAD
+         (and (%bricscad-p curve) (copy-list (getf curve :start)))
+         (let ((p (%valid-param curve param)))
+           (and p (%cg+ (getf curve :start)
+                        (%cg* (%cg-unit (%cg- (getf curve :end) (getf curve :start))) p))))))
     (:circle (%cg-polar (getf curve :center) (getf curve :radius) param))
     (:smooth (values (%smooth-value curve param)))
+    (:vertex (and (%on-vertex-p curve param)
+                  (or (%bricscad-p curve) (< (abs param) 1d-6) (= param (curve-end-param curve)))
+                  (copy-list (getf curve :at))))
     (:arc (let ((p (%arc-param-on-arc curve param)))
             (and p (%cg-polar (getf curve :center) (getf curve :radius) p))))
     (t
@@ -426,22 +473,32 @@ bulge segment: (5 5 0)), not above its end."
        (cond
          (p
           (case (getf curve :type)
-            (:line (%cg+ (getf curve :start)
-                         (%cg* (%cg-unit (%cg- (getf curve :end) (getf curve :start))) p)))
             ((:ray :xline) (%cg+ (getf curve :base) (%cg* (getf curve :dir) p)))
             (:polyline (multiple-value-bind (seg f) (%polyline-locate curve p)
                          (%segment-point seg f)))))
-         ((and (%heavy-autocad-p curve) (< param 0))
+         ((and (%heavy-autocad-p curve) (not (getf curve :three-d)) (< -1 param 0))
           (%segment-point (first (%segments curve)) param))
+         ;; BricsCAD goes round again, AutoCAD stays at the end of one of two dimensions
+         ((%past-the-end-p curve param)
+          (cond ((%bricscad-p curve) (%segment-point (first (%segments curve)) (- param (curve-end-param curve))))
+                ((not (getf curve :three-d)) (curve-end-point curve))))
+         ((and (eq (getf curve :type) :ray) (not (%bricscad-p curve)))
+          (%cg+ (getf curve :base) (%cg* (getf curve :dir) param)))
          ((%leader-way-back curve param)
           (%segment-point (%leader-way-back curve param) (- param (curve-end-param curve))))
          (t nil))))))
 
 (defun curve-start-point (curve)
-  (let ((p (curve-start-param curve))) (and p (curve-point-at-param curve p))))
+  (case (getf curve :type)
+    (:line (if (zerop (getf curve :length)) (copy-list (getf curve :start)) (curve-point-at-param curve (curve-start-param curve))))
+    (:vertex (copy-list (getf curve :at)))
+    (t (let ((p (curve-start-param curve))) (and p (curve-point-at-param curve p))))))
 
 (defun curve-end-point (curve)
-  (let ((p (curve-end-param curve))) (and p (curve-point-at-param curve p))))
+  (case (getf curve :type)
+    (:line (if (zerop (getf curve :length)) (copy-list (getf curve :end)) (curve-point-at-param curve (curve-end-param curve))))
+    (:vertex (copy-list (getf curve :at)))
+    (t (let ((p (curve-end-param curve))) (and p (curve-point-at-param curve p))))))
 
 (defun curve-dist-at-param (curve param)
   "LINE / CIRCLE: extrapolated (p, R*p) on both vendors. ARC: R*(p - start)
@@ -449,7 +506,10 @@ extrapolated on AutoCAD, nil outside [start, end] on BricsCAD. LWPOLYLINE:
 nil outside. AutoCAD's 2D POLYLINE extrapolates below its start along the
 first segment (measured -0.1 -> -0.1 * 5pi), nil above its end."
   (case (getf curve :type)
-    ((:line :ray :xline) param)
+    (:line param)
+    ;; the distance from the base point, on either side (both vendors)
+    ((:ray :xline) (abs param))
+    (:vertex (and (%on-vertex-p curve param) 0.0d0))
     (:circle (* (getf curve :radius) param))
     (:smooth (%smooth-dist-at-param curve param))
     (:arc (let ((p (if (%bricscad-p curve) (%bricscad-param-in-reach curve param) param)))
@@ -463,11 +523,13 @@ first segment (measured -0.1 -> -0.1 * 5pi), nil above its end."
               (+ (reduce #'+ (subseq (%segments curve) 0 i)
                          :key (lambda (s) (getf s :len)) :initial-value 0.0d0)
                  (* f (getf seg :len)))))
-         ((and (%heavy-autocad-p curve) (< param 0))
-          (* param (getf (first (%segments curve)) :len)))
+         ((and (%heavy-autocad-p curve) (< -1 param 0))
+          (* (if (getf curve :three-d) (- param) param) (getf (first (%segments curve)) :len)))
+         ((and (%heavy-autocad-p curve) (getf curve :three-d) (%past-the-end-p curve param))
+          (curve-length curve))
          ((%leader-way-back curve param)
           (+ (curve-length curve) (* (- param (curve-end-param curve)) (getf (%leader-way-back curve param) :len))))
-         ((and (%leader-p curve) (not (%bricscad-p curve))) (if (minusp param) 0.0d0 (curve-length curve)))
+         ((%leader-p curve) (if (minusp param) 0.0d0 (curve-length curve)))
          (t nil))))
     (t nil)))
 
@@ -492,8 +554,8 @@ nil at exactly getDistAtParam of the end param)."
     (case (getf curve :type)
       (:line dist)
       (:smooth (%smooth-param-at-dist curve dist))
-      (:ray (and (>= dist (- *curve-param-tolerance*)) (max 0d0 dist)))
-      (:xline dist)
+      ((:ray :xline) dist)
+      (:vertex (if (or bricscad (and (eq :lwpolyline (getf curve :subtype)) (< (abs dist) 1d-6))) 0.0d0 nil))
       (:circle (let ((p (/ dist (getf curve :radius))))
                  ;; AutoCAD: exactly 2pi stays 2pi (measured), beyond wraps
                  (if (or bricscad (<= 0 p +two-pi+)) p (%cg-norm-angle p))))
@@ -512,6 +574,12 @@ nil at exactly getDistAtParam of the end param)."
              (t (+ (getf curve :start-angle) (/ dist (getf curve :radius))))))
       (:polyline
        (cond
+         ((and (%heavy-autocad-p curve) (getf curve :three-d))
+          (cond ((minusp dist) (let ((first (getf (first (%segments curve)) :len))) (and (plusp first) (/ dist first))))
+                ((<= dist (* len (+ 1 1d-15))) (%polyline-param-at-dist curve (min dist len)))))
+         ((and bricscad (%heavy-p curve) (getf curve :closed) (not (getf curve :three-d))
+               (< *curve-bricscad-dist-tolerance* (- dist len) len))
+          (+ (curve-end-param curve) (%polyline-param-at-dist curve (- dist len))))
          ((%heavy-autocad-p curve)
           (and (<= 0 dist) (< dist len) (%polyline-param-at-dist curve dist)))
          ((and (%leader-p curve) (not bricscad))
@@ -534,8 +602,28 @@ nil at exactly getDistAtParam of the end param)."
       (t nil))))
 
 (defun curve-point-at-dist (curve dist)
-  (let ((p (curve-param-at-dist curve dist)))
-    (and p (curve-point-at-param curve p))))
+  (case (getf curve :type)
+    (:vertex (and (if (%bricscad-p curve) (< (abs dist) *curve-bricscad-dist-tolerance*) (curve-param-at-dist curve dist))
+                  (copy-list (getf curve :at))))
+    ;; not BricsCAD's param for a distance off the arc, which is its length
+    (:arc (and (<= (- *curve-bricscad-dist-tolerance*) dist (+ (curve-length curve) *curve-bricscad-dist-tolerance*))
+               (curve-point-at-param curve (curve-param-at-dist curve dist))))
+    (t (let ((p (curve-param-at-dist curve dist)))
+         (and p (curve-point-at-param curve p))))))
+
+(defun %derivative-place (curve param)
+  "(values SEGMENT FRACTION) where the derivatives of a polyline at PARAM are taken, or NIL."
+  (let* ((segments (%segments curve)) (p (%valid-param curve param *curve-bricscad-derivative-slack*)))
+    (cond ((and (%heavy-autocad-p curve)
+                (or (< -1 param 0)
+                    (and (getf curve :three-d) (getf curve :closed) (<= 0 (- param (curve-end-param curve))) (%past-the-end-p curve (+ param 1d-9)))))
+           (values (first segments) 0.0d0))
+          (p (multiple-value-bind (segment f i) (%polyline-locate curve p)
+               ;; a piece without length: the next one, on BricsCAD only at its start
+               (if (and (zerop (getf segment :len)) (find 0 (nthcdr i segments) :key (lambda (s) (getf s :len)) :test #'<))
+                   (and (or (zerop f) (not (%bricscad-p curve)))
+                        (values (find 0 (nthcdr i segments) :key (lambda (s) (getf s :len)) :test #'<) 0.0d0))
+                   (values segment f)))))))
 
 (defun curve-first-deriv (curve param)
   "LINE: END - START whatever the param, past its ends too (both vendors,
@@ -545,12 +633,16 @@ CIRCLE / ARC: R (-sin, cos). Polylines: see %SEGMENT-DERIV."
     (:line (%cg- (getf curve :end) (getf curve :start)))
     (:smooth (nth-value 1 (%smooth-value curve param)))
     ((:ray :xline) (copy-list (getf curve :dir)))
-    ((:circle :arc) (let ((r (getf curve :radius)))
-                      (list (* (- r) (sin param)) (* r (cos param)) 0.0d0)))
-    (:polyline (let ((p (%valid-param curve param)) (back (%leader-way-back curve param)))
-                 ;; at a vertex of a leader: of the piece before it
-                 (cond ((and p (plusp p) (%leader-p curve)) (%segment-deriv (nth (1- (ceiling p)) (%segments curve)) 0.0d0))
-                       (p (multiple-value-bind (seg f) (%polyline-locate curve p) (%segment-deriv seg f)))
+    ((:circle :arc) (let ((r (getf curve :radius)) (param (if (eq :arc (getf curve :type)) (%arc-derivative-param curve param) param)))
+                      (and param (list (* (- r) (sin param)) (* r (cos param)) 0.0d0))))
+    (:polyline (let ((p (%valid-param curve param *curve-bricscad-derivative-slack*)) (back (%leader-way-back curve param)))
+                 ;; at a vertex of a leader: of the piece before it, on BricsCAD of the one after it
+                 (cond ((and (%leader-p curve) (%bricscad-p curve))
+                        (and p (%segment-deriv (%polyline-locate curve p) 0.0d0)))
+                       ((and p (plusp p) (%leader-p curve)) (%segment-deriv (nth (1- (ceiling p)) (%segments curve)) 0.0d0))
+                       ((not (%leader-p curve))
+                        (multiple-value-bind (seg f) (%derivative-place curve param) (and seg (%segment-deriv seg f))))
+                       (p (%segment-deriv (first (%segments curve)) 0.0d0))
                        (back (%segment-deriv back 0.0d0))
                        ((and (%leader-p curve) (minusp param)) (%segment-deriv (first (%segments curve)) 0.0d0)))))
     (t nil)))
@@ -562,17 +654,20 @@ straight segment at elevation 5; BricsCAD (0 0 0))."
   (case (getf curve :type)
     ((:line :ray :xline) (list 0.0d0 0.0d0 0.0d0))
     (:smooth (nth-value 2 (%smooth-value curve param)))
-    ((:circle :arc) (let ((r (getf curve :radius)))
-                      (list (* (- r) (cos param)) (* (- r) (sin param)) 0.0d0)))
+    ((:circle :arc) (let ((r (getf curve :radius)) (param (if (eq :arc (getf curve :type)) (%arc-derivative-param curve param) param)))
+                      (and param (list (* (- r) (cos param)) (* (- r) (sin param)) 0.0d0))))
     (:polyline
-     (let ((p (%valid-param curve param)))
-       (and p (not (%leader-p curve))
-              (multiple-value-bind (seg f) (%polyline-locate curve p)
-                (let ((v (%segment-deriv2 seg f (getf curve :product))))
-                  (when (and (not (%bricscad-p curve))
-                             (eq (getf curve :subtype) :lwpolyline))
-                    (setf (third v) (getf curve :elevation)))
-                  v)))))
+     (multiple-value-bind (seg f) (if (%leader-p curve) nil (%derivative-place curve param))
+       (cond (seg (let ((v (%segment-deriv2 seg f (getf curve :product))))
+                    (when (and (not (%bricscad-p curve))
+                               (eq (getf curve :subtype) :lwpolyline))
+                      (setf (third v) (getf curve :elevation)))
+                    v))
+             ;; BricsCAD: a leader and a polyline of three dimensions have none anywhere, one of two dimensions none for one
+             ;; piece after its end
+             ((and (%bricscad-p curve)
+                   (or (%leader-p curve) (getf curve :three-d) (and (%heavy-p curve) (< 0 (- param (curve-end-param curve)) 1))))
+              (list 0.0d0 0.0d0 0.0d0)))))
     (t nil)))
 
 (defun %curve-plane-z (curve)
@@ -580,6 +675,7 @@ straight segment at elevation 5; BricsCAD (0 0 0))."
                  (:line (getf curve :start))
                  ((:ray :xline) (getf curve :base))
                  ((:circle :arc) (getf curve :center))
+                 (:vertex (getf curve :at))
                  (:polyline (getf (first (%segments curve)) :a)))))
     (if start (third start) 0.0d0)))
 
@@ -593,6 +689,8 @@ for AutoCAD, not for BricsCAD)."
   "(values POINT PARAM) of the curve point nearest PT (3D)."
   (case (getf curve :type)
     (:smooth (%smooth-closest curve pt :extend extend))
+    ;; BricsCAD finds none
+    (:vertex (if (%bricscad-p curve) (values nil nil) (values (copy-list (getf curve :at)) 0.0d0)))
     (:line
      (let* ((a (getf curve :start)) (len (getf curve :length)))
        (multiple-value-bind (cp f)
@@ -613,7 +711,11 @@ for AutoCAD, not for BricsCAD)."
     (:arc
      (let* ((s (getf curve :start-angle)) (e (getf curve :end-angle))
             (a (+ s (%cg-norm-angle (- (%cg-angle-of (getf curve :center) pt) s)))))
-       (cond ((or extend (<= a e))
+       (cond ((< (%cg-dist (%cg-v (list (first pt) (second pt) (third (getf curve :center)))) (getf curve :center))
+                 (* 1d-12 (getf curve :radius)))
+              ;; from the centre: the start
+              (values (%cg-polar (getf curve :center) (getf curve :radius) s) s))
+             ((or extend (<= a e))
               (values (%cg-polar (getf curve :center) (getf curve :radius) a) a))
              (t (let ((ps (%cg-polar (getf curve :center) (getf curve :radius) s))
                       (pe (%cg-polar (getf curve :center) (getf curve :radius) e)))
@@ -625,8 +727,11 @@ for AutoCAD, not for BricsCAD)."
      ;; extend -> (10 10 0) on the LWPOLYLINE, (10 1000 0) on the POLYLINE).
      (let* ((best nil) (best-d nil) (best-p nil)
             (segs (%segments curve))
-            (ext (and extend (eq (getf curve :subtype) :polyline)
-                      (not (getf curve :closed)))))
+            (ext (and extend (%heavy-p curve))))
+       ;; AutoCAD: the first piece of a polyline of three dimensions, from its end on
+       (when (and ext (getf curve :three-d) (not (%bricscad-p curve)))
+         (let ((f (max 1.0d0 (nth-value 1 (%segment-closest (first segs) pt t t)))))
+           (return-from %closest-and-param (values (%segment-point (first segs) f) f))))
        (loop for seg in segs for i from 0
              do (multiple-value-bind (cp f)
                     (%segment-closest seg pt (and ext (= i 0))
@@ -642,8 +747,81 @@ for AutoCAD, not for BricsCAD)."
   (values (%closest-and-param curve (%plane-point curve pt) extend)))
 
 (defun curve-closest-point-seen (curve pt normal &optional extend)
-  "The point of CURVE, an ellipse or a spline, that is nearest PT seen along NORMAL."
-  (values (%smooth-closest curve (%plane-point curve pt) :extend extend :normal (%cg-v normal))))
+  "The point of CURVE nearest PT as seen along NORMAL. BricsCAD goes on past the ends with EXTEND, AutoCAD does not
+(probe-curve-functions-2.lsp, probe-curve-functions-3.lsp)."
+  (let ((pt (%plane-point curve pt)) (normal (%cg-v normal)) (extend (and extend (%bricscad-p curve))))
+    (cond ((zerop (%cg-len normal)) (if (%bricscad-p curve) nil (curve-closest-point curve pt)))
+          ((eq :smooth (getf curve :type)) (values (%smooth-closest curve pt :extend extend :normal normal)))
+          ((eq :vertex (getf curve :type)) (values (%closest-and-param curve pt nil)))
+          (t (%nearest-seen curve pt (%cg-unit normal) extend)))))
+
+(defun %seen-pieces (curve extend)
+  "The pieces (SEGMENT EXTEND-START EXTEND-END) of CURVE."
+  (case (getf curve :type)
+    (:line (list (list (make-curve-segment (getf curve :start) (getf curve :end) 0) extend extend)))
+    ((:ray :xline)
+     (let ((base (getf curve :base)))
+       (list (list (list :kind :line :a base :b (%cg+ base (getf curve :dir)) :len 1d0) (or extend (eq :xline (getf curve :type))) t))))
+    ((:circle :arc)
+     (let ((whole (or extend (eq :circle (getf curve :type)))) (from (or (getf curve :start-angle) 0d0)))
+       (list (list (list :kind :arc :center (getf curve :center) :radius (getf curve :radius) :a0 from
+                         :theta (if whole +two-pi+ (- (getf curve :end-angle) from)))
+                   nil nil))))
+    (:polyline
+     (let ((extend (and extend (or (%heavy-p curve) (and (eq :lwpolyline (getf curve :subtype)) (not (getf curve :closed)))))))
+       (loop for (segment . others) on (%segments curve) for first = extend then nil
+             collect (list segment first (and extend (null others))))))))
+
+(defun %nearest-seen (curve pt normal extend)
+  "The point of CURVE nearest PT seen along the unit vector NORMAL: the first one of several, but within an arc the one that
+is nearest in space."
+  (let ((best nil) (best-seen nil) (without-z (and (getf curve :three-d) (not (%bricscad-p curve)))))
+    (labels ((flat (v)
+               (let ((flat (%cg- v (%cg* normal (%cg-dot v normal)))))
+                 ;; a polyline of three dimensions on AutoCAD
+                 (if without-z (list (first flat) (second flat) 0d0) flat)))
+             (seen (point) (%cg-len (flat (%cg- point pt))))
+             (on-line (segment before after)
+               (let* ((a (getf segment :a)) (ab (%cg- (getf segment :b) a)) (way (flat ab)) (square (%cg-dot way way))
+                      (f (if (<= square (* 1d-24 (%cg-dot ab ab)))
+                             ;; seen along itself: the nearest in space
+                             (if (zerop (%cg-dot ab ab)) 0d0 (/ (%cg-dot (%cg- pt a) ab) (%cg-dot ab ab)))
+                             (/ (%cg-dot (flat (%cg- pt a)) way) square))))
+                 (unless before (setf f (max 0d0 f)))
+                 (unless after (setf f (min 1d0 f)))
+                 (%cg+ a (%cg* ab f))))
+             (on-arc (segment whole)
+               (let* ((center (getf segment :center)) (r (getf segment :radius)) (from (getf segment :a0))
+                      (sweep (if whole +two-pi+ (getf segment :theta))) (count (max 4 (ceiling (abs (* 64 (/ sweep +two-pi+))))))
+                      (found nil) (found-seen nil))
+                 (labels ((at (i) (if (= i count) (+ from sweep) (+ from (* sweep (/ i count)))))
+                          (point (angle) (%cg-polar center r angle))
+                          (slope (angle)
+                            (* (signum sweep) r (%cg-dot (flat (%cg- (point angle) pt)) (list (- (sin angle)) (cos angle) 0d0))))
+                          (try (angle)
+                            (let* ((point (point angle)) (seen (seen point)))
+                              (when (or (null found) (< seen (- found-seen 1d-9))
+                                        (and (< seen (+ found-seen 1d-9)) (< (%cg-dist point pt) (- (%cg-dist found pt) 1d-9))))
+                                (setf found point found-seen seen)))))
+                   (try from)
+                   (loop for i from 1 to count
+                         for a = (at (1- i)) for b = (at i)
+                         do (when (and (minusp (slope a)) (>= (slope b) 0))
+                              (let ((low a) (high b))
+                                (loop repeat 60
+                                      do (let ((middle (/ (+ low high) 2)))
+                                           (if (minusp (slope middle)) (setf low middle) (setf high middle))))
+                                (try (/ (+ low high) 2)))))
+                   (try (+ from sweep))
+                   found))))
+      (loop for (segment before after) in (%seen-pieces curve extend)
+            for point = (if (eq :line (getf segment :kind))
+                            (on-line segment before after)
+                            (on-arc segment (or before after)))
+            for seen = (seen point)
+            do (when (or (null best) (< seen (- best-seen (* 1d-10 (+ 1 best-seen)))))
+                 (setf best point best-seen seen)))
+      best)))
 
 (defparameter *curve-bricscad-lwpolyline-tolerance* 1d-7
   "BricsCAD's LWPOLYLINE accepts a point 1e-8 off it in its plane (x and y
@@ -658,10 +836,10 @@ segment and answers it as off at 1e-5 (same run); in [1e-6, 1e-5).")
   "Above the end of a BULGE segment (an LWPOLYLINE at elevation 5) it accepts
 1e-7 (lwpoly-bulge-elevation-5) and refuses 1e-6 (same run); in [1e-7, 1e-6).")
 
-(defparameter *curve-bricscad-line-tolerance* 5d-8
+(defparameter *curve-bricscad-line-tolerance* 3d-8
   "BricsCAD's LINE accepts a point 1e-8 off it (x and y both, and in Z, at
-Z 0 and Z 5) and answers it as off at 1e-7 above its end (line-10, V26 and
-V25 alike) and at 1e-6 (same runs): in [1.41e-8, 1e-7).")
+Z 0 and Z 5) and answers it as off at 3.8e-8 (probe-curve-functions.lsp, V25), at 1e-7 above its end (line-10, V26 and
+V25 alike) and at 1e-6 (same runs): in [1.41e-8, 3.8e-8).")
 
 (defparameter *curve-bricscad-arc-tolerance* 5d-10
   "BricsCAD's ARC (R 10) accepts a point (1e-10, 1e-10) beside it in its
@@ -820,6 +998,8 @@ else nil (probe curve-spline-off-point, V27); a CIRCLE point just below angle
       (setf pt (list (first pt) (second pt) (%curve-plane-z curve))))
     (multiple-value-bind (cp p) (%closest-and-param curve pt nil)
       (cond
+        ;; no point is on a line without length, on AutoCAD, nor on a polyline of one vertex
+        ((or (eq (getf curve :type) :vertex) (and (not bricscad) (eq (getf curve :type) :line) (zerop (getf curve :length)))) nil)
         ((and cp (%on-curve-p curve pt cp p))
          (cond ((and bricscad (eq (getf curve :type) :circle)
                      (> p (- +two-pi+ 1d-10)))
@@ -845,7 +1025,10 @@ else nil (probe curve-spline-off-point, V27); a CIRCLE point just below angle
           ((origin-p (curve-end-point curve)) (curve-end-param curve)))))
 
 (defun curve-dist-at-point (curve pt)
-  (let ((p (curve-param-at-point curve pt))) (and p (curve-dist-at-param curve p))))
+  (let ((p (curve-param-at-point curve pt)))
+    (cond (p (curve-dist-at-param curve p))
+          ;; BricsCAD: 0 for a point that is not on the line
+          ((and (eq :xline (getf curve :type)) (%bricscad-p curve)) 0.0d0))))
 
 (defun curve-closed-p (curve)
   (case (getf curve :type)
@@ -853,24 +1036,43 @@ else nil (probe curve-spline-off-point, V27); a CIRCLE point just below angle
     ((:polyline :smooth) (getf curve :closed))
     (t nil)))
 
+(defun %three-d-normal (curve)
+  "The normal of a polyline of three dimensions, as long as twice the area it encloses, and whether it is flat."
+  (let* ((points (mapcar (lambda (segment) (getf segment :a)) (%segments curve)))
+         (points (if (getf curve :closed) points (append points (list (getf (car (last (%segments curve))) :b)))))
+         (origin (first points)) (sum (list 0d0 0d0 0d0)) (normal nil))
+    (loop for (p q) on points while q
+          do (setf sum (%cg+ sum (%cg-cross (%cg- p origin) (%cg- q origin)))))
+    (setf normal (%plane-of-points points (if (plusp (%cg-len sum)) (%cg-unit sum) (list 0d0 0d0 1d0))))
+    (values sum (or normal
+                    ;; all on one line
+                    (loop for (p q) on points while q
+                          always (<= (%cg-len (%cg-cross (%cg- p origin) (%cg- q origin))) (* 1d-9 (+ 1 (%cg-dot (%cg- q origin) (%cg- q origin))))))))))
+
 (defun curve-planar-p (curve)
-  (or (not (eq (getf curve :type) :smooth)) (and (getf curve :normal) t)))
+  (cond ((eq (getf curve :type) :smooth) (and (getf curve :normal) t))
+        ((getf curve :segments) (or (not (getf curve :three-d)) (and (nth-value 1 (%three-d-normal curve)) t)))
+        (t t)))
 
 (defun curve-periodic-p (curve)
-  "CIRCLE and closed polylines, an ELLIPSE even when it is an arc, and no SPLINE (measured on both
+  "CIRCLE and closed LWPOLYLINE, an ELLIPSE even when it is an arc, no SPLINE and no POLYLINE entity (measured on both
 vendors)."
   (case (getf curve :type)
     (:circle t)
     (:smooth (%smooth-ellipse-p curve))
-    (:polyline (getf curve :closed))
+    (:polyline (and (getf curve :closed) (not (%heavy-p curve))))
     (t nil)))
 
 (defun curve-area (curve)
   "Enclosed area; an open curve is closed by the chord from its end to its
 start (the vendor Area convention); a LINE has area 0. BricsCAD answers 0
 for an ARC whose stored angles lie outside [0, 2pi) (measured)."
-  (case (if (%leader-p curve) :leader (getf curve :type))
-    (:line 0.0d0)
+  (case (cond ((%leader-p curve) :leader) ((getf curve :three-d) :three-d) (t (getf curve :type)))
+    ((:line :vertex) 0.0d0)
+    ((:leader :ray :xline) (and (%bricscad-p curve) 0.0d0))
+    (:three-d (if (eq :vertex (getf curve :type))
+                  0.0d0
+                  (multiple-value-bind (sum flat) (%three-d-normal curve) (and flat (/ (%cg-len sum) 2)))))
     (:smooth (%smooth-area curve))
     (:circle (* pi (getf curve :radius) (getf curve :radius)))
     (:arc (if (and (%bricscad-p curve) (getf curve :raw-out-of-range))
@@ -890,5 +1092,13 @@ for an ARC whose stored angles lie outside [0, 2pi) (measured)."
          (let ((p (getf (car (last (%segments curve))) :b))
                (q (getf (first (%segments curve)) :a)))
            (incf a (* 0.5d0 (- (* (first p) (second q)) (* (first q) (second p)))))))
-       (abs a)))
+       ;; AutoCAD, of a closed LWPOLYLINE: what it encloses when the parts on both sides are as large as each other
+       (or (and (< (abs a) 1d-9) (getf curve :closed) (not (%heavy-p curve)) (not (%bricscad-p curve)) (%enclosed-area (%segments curve)))
+           (abs a))))
     (t nil)))
+
+(defun curve-enclosed-area (curve)
+  "The property Area: on AutoCAD what a polyline that crosses itself encloses, else as CURVE-AREA."
+  (or (and (eq (getf curve :type) :polyline) (not (%leader-p curve)) (not (getf curve :three-d)) (not (%bricscad-p curve))
+           (%enclosed-area (%segments curve)))
+      (curve-area curve)))

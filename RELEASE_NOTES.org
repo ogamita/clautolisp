@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.300 / alfe 2.6.300 /
-read-autolisp 2.6.300). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.301 / alfe 2.6.301 /
+read-autolisp 2.6.301). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2232,6 +2232,17 @@ asks for as many elements as there are. A variant of T or :vlax-true has the typ
 names are no values for a variant. AutoCAD rounds to integers and refuses what is out of their range, BricsCAD drops the fraction
 and wraps. VLAX-VARIANT-CHANGE-TYPE converts, and gives nil on AutoCAD, the variant as it was on BricsCAD, when that is not
 possible. VLAX-ERASED-P of a layer that exists is nil, it was T. New warning [automation-value].
+
+*2.6.301*: *Curves out of the ordinary.* The functions ~vlax-curve-*~ answer as AutoCAD 2022 and BricsCAD V25, each under its
+dialects, with parameters and distances outside the curve, with polylines of three dimensions and with curves without length.
+*~vlax-curve-getClosestPointToProjection~ takes the direction into account for every curve*: for lines and polylines of three
+dimensions it gave the nearest point in space, and with a third argument often ~nil~. BricsCAD goes on past the ends when that
+argument is given, AutoCAD does not. *The area of a polyline of three dimensions is that in its own plane*, no longer that of its
+shadow; one that is not flat has none, and ~vlax-curve-isPlanar~ is ~nil~. *The property ~Area~ of a polyline that crosses itself*
+is all that it encloses under the dialects that follow AutoCAD (a star of five points, two loops of an eight), and the area with
+signs under those of BricsCAD. ~vlax-curve-getFirstDeriv~ and ~vlax-curve-getSecondDeriv~ are ~nil~ for an angle that is not on an
+ARC. A POLYLINE entity is never periodic. A polyline of one vertex is a curve; it was an error. The centre of an ARC is nearest to
+its start. New warning [curve-answer] where the two products differ.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

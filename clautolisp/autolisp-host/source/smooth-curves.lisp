@@ -210,7 +210,10 @@ parameter, and goes round an ellipse, as BricsCAD does when the ellipse is compl
   (let* ((pieces (getf curve :pieces)) (length (%smooth-dist-at-param curve (getf curve :to)))
          (slack (* 1d-10 (max 1 length))) (ellipse (%smooth-ellipse-p curve))
          (bricscad (%bricscad-p curve)))
-    (cond ((<= (abs (- dist length)) slack) (getf curve :to))
+    (cond ((<= (abs (- dist length))
+               ;; a complete ellipse begins again at once: 1e-9 after its end the parameter is 0
+               (if (and ellipse (getf curve :closed)) (* 1d-14 (max 1 length)) slack))
+           (getf curve :to))
           ((<= (abs dist) slack) (getf curve :from))
           ((< 0 dist length)
            (loop for piece in pieces

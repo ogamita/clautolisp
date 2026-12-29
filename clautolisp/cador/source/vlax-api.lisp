@@ -1201,7 +1201,15 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
         ((or (is "ArcLength") (is "Length") (is "Circumference"))
          (and curve (clautolisp.autolisp-host:curve-length curve)))
         ((is "TotalAngle") (and curve (clautolisp.autolisp-host:curve-total-angle curve)))
-        ((is "Area") (and curve (clautolisp.autolisp-host:curve-area curve)))
+        ((is "Area")
+         (and curve
+              (let ((area (clautolisp.autolisp-host:curve-enclosed-area curve))
+                    (other (clautolisp.autolisp-host:curve-enclosed-area
+                            (list* :product (if (eq :bricscad (getf curve :product)) :autocad :bricscad) curve))))
+                (when (and (realp area) (realp other) (> (abs (- area other)) (* 1d-6 (+ 1 area))) (member (getf curve :subtype) '(:lwpolyline :polyline)))
+                  (clautolisp.autolisp-runtime:report-vendor-divergence
+                   "curve-answer" "VLAX-GET-PROPERTY" "Area of a polyline that crosses itself" "all that it encloses" "the area with signs"))
+                area)))
         ((is "Diameter") (* 2.0d0 (coerce (or (%entity-group-value entity 40) 0) 'double-float)))
         ((or (is "Angle") (is "Delta"))
          (let* ((a (%entity-group-value entity 10)) (b (%entity-group-value entity 11))
