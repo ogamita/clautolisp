@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.296 / alfe 2.6.296 /
-read-autolisp 2.6.296). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.297 / alfe 2.6.297 /
+read-autolisp 2.6.297). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2196,6 +2196,14 @@ the starts and the case flag it is documented with. VL-FILENAME-DIRECTORY keeps 
 a drive: "c:\f" gives "c:\" on AutoCAD, "c:" on BricsCAD. A dotted list whose end is reached by ASSOC, MEMBER, VL-POSITION,
 VL-REMOVE, VL-EVERY and the like is an error on AutoCAD, not on BricsCAD. (atan 1 nil) and (vl-list-length 1) are errors. STRCASE
 drops accents on AutoCAD at LISPSYS 0. New warnings: number-type, string-place.
+
+*2.6.297*: *Files.* OPEN and the functions that work on files answer as AutoCAD 2022 and BricsCAD V25, each under its dialects. The
+mode of OPEN may be a capital and may go on after its first letter, "w+", "rt"; it was an error. OPEN of a folder is nil: a file was
+opened that could not be read. *VL-MKDIR makes one folder*, and answers nil when the one that shall hold it is missing; it made them
+all. Names with * or ? give nil instead of an error. A file that is open is neither deleted nor renamed under the dialects of
+Windows. FINDFILE of a folder has no separator at its end; VL-FILE-SYSTIME of a folder is nil. VL-DIRECTORY-FILES knows "*.", names
+without extension, and the selector 2. On AutoCAD what is written can be read at once. At LISPSYS 0 Ctrl-Z ends a text file, a CR
+alone ends a line on AutoCAD, and WRITE-CHAR writes the low byte. New warning: file-answer.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

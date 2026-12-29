@@ -185,6 +185,7 @@ is given: (values RESULT STDERR), RESULT (:ERROR CODE) for an error."
     ("result-order"        "(progn (vl-load-com) (vla-add (vla-get-layouts (vla-get-activedocument (vlax-get-acad-object))) \"AA\") (layoutlist) 1)")
     ("number-text"         "(angtof \"<45\" 0)")
     ("number-type"         "(max 3 2.0)")
+    ("file-answer"         "(open \"x\" \"\")")
     ("string-place"        "(vl-filename-extension \".x\")")
     ("host-answer"         "(setcfg \"NoSuchSection/x\" \"v\")")
     ("host-answer"         "(cvunit 0 \"celsius\" \"kelvin\")")

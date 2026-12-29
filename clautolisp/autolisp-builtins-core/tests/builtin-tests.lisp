@@ -1582,7 +1582,7 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
                                            "alpha.lsp")))))
     (handler-case
         (progn
-          (call-autolisp-function directory-files-fn nil nil 2)
+          (call-autolisp-function directory-files-fn nil nil -2)
           (is nil))
       (autolisp-runtime-error (condition)
         (is (eq :invalid-directory-selector

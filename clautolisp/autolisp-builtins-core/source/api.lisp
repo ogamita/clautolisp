@@ -2415,12 +2415,12 @@ walks the support search below."
     (cond
       ((= selector -1) :directories)
       ((= selector 0) :both)
-      ((= selector 1) :files)
+      ((<= 1 selector 2) :files)
       (t
        (signal-builtin-argument-error
         :invalid-directory-selector
         "VL-DIRECTORY-FILES"
-        "VL-DIRECTORY-FILES selector must be -1, 0, or 1, got ~S."
+        "VL-DIRECTORY-FILES selector must be -1, 0, 1 or 2, got ~S."
         directories)))))
 
 (defun collect-directory-entries (directory selector pattern)
@@ -2431,7 +2431,11 @@ walks the support search below."
   ;; returns them, so they are added here.
   (let ((results '()))
     (flet ((maybe-add-name (name)
-             (when (wildcard-match-p pattern name)
+             (when (if (and (string/= "" (string-right-trim "." pattern)) (char= #\. (char pattern (1- (length pattern)))))
+                       ;; "*." is every name without an extension
+                       (and (or (string= name ".") (string= name "..") (not (find #\. name)))
+                            (wildcard-match-p (string-right-trim "." pattern) name))
+                       (wildcard-match-p pattern name))
                (push (make-autolisp-string name) results))))
       (when (member selector '(:directories :both))
         (maybe-add-name ".")
@@ -2477,19 +2481,54 @@ probe-letter-case.lsp, 2026-12-29)."
                                     "an extension")))))))))
 
 (defun open-direction-and-options (mode)
-  (cond
-    ((string= mode "r")
-     (values :input nil nil))
-    ((string= mode "w")
-     (values :output :supersede :create))
-    ((string= mode "a")
-     (values :output :append :create))
-    (t
-     (signal-builtin-argument-error
-      :invalid-open-mode
-      "OPEN"
-      "OPEN mode must be one of \"r\", \"w\", or \"a\", got ~S."
-      mode))))
+  "The first letter of MODE, of either case, counts. AutoCAD ignores the rest, and opens nothing for an empty text; for
+BricsCAD the rest must be letters of the C runtime (probe-file-functions.lsp, 2026-12-30). NIL when nothing is opened."
+  (let ((kind (if (string= mode "") nil (char-downcase (char mode 0)))))
+    (cond
+      ((null kind)
+       (%divergence "file-answer" "OPEN" "an empty mode" "nil" "an error")
+       (when (%bricscad-product-p) (%refused-open-mode mode))
+       nil)
+      ((not (find kind "rwa")) (%refused-open-mode mode))
+      ((and (notevery (lambda (c) (find c "+btcnTDRS ")) (subseq mode 1))
+            (or (%divergence "file-answer" "OPEN" "a mode such as \"write\"" "its first letter counts" "nil") t)
+            (%bricscad-product-p))
+       nil)
+      (t (ecase kind
+           (#\r (values :input nil nil))
+           (#\w (values :output :supersede :create))
+           (#\a (values :output :append :create)))))))
+
+(defun %refused-open-mode (mode)
+  (signal-builtin-argument-error
+   :invalid-open-mode "OPEN" "OPEN mode must begin with \"r\", \"w\", or \"a\", got ~S." mode))
+
+(defvar *open-files* '()
+  "The files that OPEN has opened and CLOSE has not closed: conses of the name on the disk and the descriptor.")
+
+(defun %open-files ()
+  (setf *open-files* (remove-if-not #'autolisp-file-stream *open-files* :key #'cdr)))
+
+(defun %held-open-p (path)
+  "True when a program under a dialect of Windows has the file PATH open: Windows does not delete nor rename it."
+  (and (%dialect-windows-p (ignore-errors (current-evaluation-dialect)))
+       (assoc (namestring path) (%open-files) :test #'string=)))
+
+(defun %write-out-open-files ()
+  "What has been written is in the file at once on AutoCAD; on BricsCAD when the file is closed."
+  (unless (%bricscad-product-p)
+    (loop for (nil . file) in (%open-files)
+          for stream = (autolisp-file-stream file)
+          do (when (output-stream-p stream) (ignore-errors (finish-output stream))))))
+
+(defun %folder-there-p (path)
+  "Whether the folder of the file PATH exists. Asked before a file is made: some Lisps make the folder with it."
+  (uiop:directory-exists-p (uiop:pathname-directory-pathname path)))
+
+(defun %pattern-name-p (name)
+  "True when NAME holds * or ?, which no file name does: the functions of files answer nil."
+  (find-if (lambda (c) (find c "*?")) name
+           :start (if (uiop:string-prefix-p "//?/" (normalize-path-string name)) 4 0)))
 
 (defun normalize-encoding-name (name)
   "Map an AutoLISP / Autodesk / BricsCAD encoding name (case-folded
@@ -4039,6 +4078,14 @@ INPUT-REPLACEMENT (-Ereplacement-in, already resolved: a character,
              (or encoding-string ccs-encoding-string)))
         (when effective-encoding-string
           (%check-open-encoding-supported effective-encoding-string "OPEN")))
+      ;; a mode for which nothing is opened, a folder, a pattern: nil
+      (when (or (null (open-direction-and-options mode-string))
+                (%pattern-name-p path-string)
+                (string= path-string "")
+                (uiop:directory-exists-p path)
+                (not (%folder-there-p path)))
+        (return-from builtin-open (errno-and-return (%file-miss-errno) nil)))
+      (%write-out-open-files)
       (multiple-value-setq (external-format read-policy)
         (cond
           (binary-p (values :latin-1 nil))
@@ -4103,10 +4150,13 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
                                              encoding-string mode-string
                                              ccs-encoding-string input-replacement)))
               (if stream
-                  (errno-and-return (%kept-success-errno) (make-autolisp-file
-                                       (clautolisp.autolisp-reader.internal:wrap-line-ending-stream
-                                        stream direction line-ending)
-                                       path-string raw-mode-string external-format))
+                  (let ((file (make-autolisp-file
+                               (clautolisp.autolisp-reader.internal:wrap-line-ending-stream
+                                stream direction line-ending)
+                               path-string raw-mode-string external-format)))
+                    (%open-files)
+                    (push (cons (namestring path) file) *open-files*)
+                    (errno-and-return (%kept-success-errno) file))
                   (errno-and-return (%file-miss-errno) nil)))
           (error ()
             (errno-and-return (%file-miss-errno) nil))))))))))
@@ -4138,6 +4188,19 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
       (t
        (search-path-list-for-file filename support-paths "FINDFILE")))))
 
+(defun %without-last-separator (located name operator)
+  "The path LOCATED for NAME. A folder has no separator at its end; AutoCAD does not find it when NAME has one
+(probe-file-functions.lsp, 2026-12-30)."
+  (let ((path (and located (if (pathnamep located) (namestring located) located))))
+    (cond ((or (null path) (< (length path) 2) (not (find (char path (1- (length path))) "/\\"))
+               (find #\: path :start (max 0 (- (length path) 2))))
+           located)
+          ((and (find (char name (1- (length name))) "/\\")
+                (progn (%divergence "file-answer" operator "a folder with a separator at its end" "nil" "the folder")
+                       (not (%bricscad-product-p))))
+           nil)
+          (t (subseq path 0 (1- (length path)))))))
+
 (defun builtin-findfile (filename)
   ;; FINDFILE searches the UNION of the support path and the trusted
   ;; paths, without filtering by trust (secureload trust model spec
@@ -4148,8 +4211,10 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
                               (%secureload-trusted-dirs)))
          ;; The empty name names nothing: nil on AutoCAD 2022, BricsCAD V25
          ;; and V26 (probe-logfile); resolving it found the current directory.
-         (located (and (string/= value "")
-                       (resolve-existing-file value search-dirs))))
+         (located (%without-last-separator
+                   (and (string/= value "") (not (%pattern-name-p value))
+                        (resolve-existing-file value search-dirs))
+                   value "FINDFILE")))
     (emit-dotdot-path-portability-warning value "FINDFILE")
     (emit-forward-slash-ellipsis-portability-warning value "FINDFILE")
     (if located
@@ -4163,12 +4228,27 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
   ;; (TRUSTEDPATHS u the implicit folders) — the trusted-only intersection
   ;; (secureload trust model spec). Same ERRNO contract as FINDFILE.
   (let* ((value (autolisp-string-value (require-string filename "FINDTRUSTEDFILE")))
-         (located (resolve-existing-file value (%secureload-trusted-dirs))))
+         (located (%without-last-separator
+                   (and (string/= value "") (not (%pattern-name-p value))
+                        (resolve-existing-file value (%secureload-trusted-dirs)))
+                   value "FINDTRUSTEDFILE")))
     (if located
         (errno-and-return (%kept-success-errno) (make-autolisp-string (%map-out-safe located)))
         (errno-and-return (%file-miss-errno) nil))))
 
-(defun builtin-vl-directory-files (&optional directory pattern directories)
+(defun builtin-vl-directory-files (&optional directory pattern (directories nil directories-p))
+  ;; BricsCAD takes a folder or a pattern that is no text as left out, but not nil for the third argument
+  ;; (probe-file-functions.lsp, 2026-12-30).
+  (when (or (and directory (not (typep directory 'autolisp-string)))
+            (and pattern (not (typep pattern 'autolisp-string))))
+    (%divergence "file-answer" "VL-DIRECTORY-FILES" "a folder or a pattern that is no text" "an error" "as left out")
+    (when (%bricscad-product-p)
+      (unless (typep directory 'autolisp-string) (setf directory nil))
+      (unless (typep pattern 'autolisp-string) (setf pattern nil))))
+  (when (and directories-p (null directories))
+    (%divergence "file-answer" "VL-DIRECTORY-FILES" "nil for the third argument" "as left out" "an error")
+    (when (%bricscad-product-p) (require-int32 directories "VL-DIRECTORY-FILES")))
+  (setf directories (%truncated-index directories "VL-DIRECTORY-FILES"))
   (let* ((directory-value (if directory
                               (autolisp-string-value
                                (require-string directory "VL-DIRECTORY-FILES"))
@@ -4200,7 +4280,10 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
   ;; A file path with a trailing separator is still not a directory, so
   ;; directory-exists-p correctly returns nil for it.
   (let* ((value (autolisp-string-value
-                 (require-string filename "VL-FILE-DIRECTORY-P")))
+                 (let ((name (require-string filename "VL-FILE-DIRECTORY-P")))
+                   (when (or (string= "" (autolisp-string-value name)) (%pattern-name-p (autolisp-string-value name)))
+                     (return-from builtin-vl-file-directory-p nil))
+                   name)))
          (resolved (resolve-open-pathname (ensure-directory-string value)
                                           "VL-FILE-DIRECTORY-P")))
     (if (uiop:directory-exists-p resolved)
@@ -4231,7 +4314,10 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
 (defun builtin-vl-file-delete (filename)
   (let* ((value (autolisp-string-value
                  (require-string filename "VL-FILE-DELETE")))
-         (resolved (resolve-open-pathname value "VL-FILE-DELETE")))
+         (resolved (if (%pattern-name-p value)
+                       (return-from builtin-vl-file-delete nil)
+                       (resolve-open-pathname value "VL-FILE-DELETE"))))
+    (when (%held-open-p resolved) (return-from builtin-vl-file-delete nil))
     (handler-case
         (progn
           (delete-file resolved)
@@ -4244,14 +4330,23 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
                      (require-string old-filename "VL-FILE-RENAME")))
          (new-value (autolisp-string-value
                      (require-string new-filename "VL-FILE-RENAME")))
-         (old-path (resolve-open-pathname old-value "VL-FILE-RENAME"))
+         (old-path (if (or (%pattern-name-p old-value) (%pattern-name-p new-value))
+                       (return-from builtin-vl-file-rename nil)
+                       (resolve-open-pathname old-value "VL-FILE-RENAME")))
          ;; The NEW name is taken as written: renaming onto a
          ;; pre-existing entry that differs only by case would clobber a
          ;; file the caller never named.
          (new-path (resolve-open-pathname new-value "VL-FILE-RENAME"
                                           :as-written)))
+    (when (%held-open-p old-path) (return-from builtin-vl-file-rename nil))
+    ;; the name it has already: T (probe-file-functions.lsp, 2026-12-30)
+    (when (and (string/= old-value "") (string= (namestring old-path) (namestring new-path)) (present-file old-path))
+      (return-from builtin-vl-file-rename (autolisp-true)))
+    (when (and (string/= old-value "") (uiop:directory-exists-p old-path))
+      (%divergence "file-answer" "VL-FILE-RENAME" "a folder" "T, it is renamed" "nil")
+      (when (%bricscad-product-p) (return-from builtin-vl-file-rename nil)))
     (handler-case
-        (if (present-file new-path)
+        (if (or (present-file new-path) (not (%folder-there-p new-path)))
             nil
             (progn
               (%rename-file-as old-path new-path)
@@ -4267,7 +4362,9 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
   (let* ((value (autolisp-string-value
                  (require-string filename "VL-FILE-SIZE")))
          (resolved (and (string/= value "")
+                        (not (%pattern-name-p value))
                         (resolve-open-pathname value "VL-FILE-SIZE"))))
+    (%write-out-open-files)
     (cond
       ;; The empty name: nil on AutoCAD 2022, BricsCAD V25 and V26
       ;; (probe-logfile), not the current directory's 0.
@@ -4348,8 +4445,12 @@ systems do not tell us: 0 there too."
   ;; the engines agree with each other, so the engines win.
   (let* ((value (autolisp-string-value
                  (require-string filename "VL-FILE-SYSTIME")))
-         (resolved (resolve-open-pathname value "VL-FILE-SYSTIME"))
-         (write-date (ignore-errors (file-write-date resolved)))
+         ;; a folder has none, nor has the empty name (probe-file-functions.lsp, 2026-12-30)
+         (resolved (and (string/= value "") (not (%pattern-name-p value))
+                        (resolve-open-pathname value "VL-FILE-SYSTIME")))
+         (write-date (and resolved
+                          (not (uiop:directory-exists-p resolved))
+                          (ignore-errors (file-write-date resolved))))
          (dialect-name (ignore-errors
                         (clautolisp.autolisp-reader:autolisp-dialect-template-name
                          (current-evaluation-dialect)))))
@@ -4372,6 +4473,11 @@ systems do not tell us: 0 there too."
     total))
 
 (defun builtin-vl-file-copy (source-filename destination-filename &optional append)
+  (when (and (typep source-filename 'autolisp-string) (typep destination-filename 'autolisp-string)
+             (or (%pattern-name-p (autolisp-string-value source-filename))
+                 (%pattern-name-p (autolisp-string-value destination-filename))))
+    (return-from builtin-vl-file-copy nil))
+  (%write-out-open-files)
   (let* ((source-value (autolisp-string-value
                         (require-string source-filename "VL-FILE-COPY")))
          (destination-value (autolisp-string-value
@@ -4385,9 +4491,13 @@ systems do not tell us: 0 there too."
       ((or (uiop:directory-exists-p source-path)
            (not (present-file source-path)))
        nil)
-      ((uiop:directory-exists-p destination-path)
+      ((or (uiop:directory-exists-p destination-path) (not (%folder-there-p destination-path)))
        nil)
       ((and (null append) (present-file destination-path))
+       nil)
+      ((and append (string= (namestring source-path) (namestring destination-path))
+            (progn (%divergence "file-answer" "VL-FILE-COPY" "a file to append to itself" "it is doubled" "nil")
+                   (%bricscad-product-p)))
        nil)
       (t
        (handler-case
@@ -4449,11 +4559,15 @@ first file is made."
                                            extension-value))))
     (make-autolisp-string (namestring candidate))))
 
-(defun builtin-vl-mkdir (directoryname)
-  (let* ((value (autolisp-string-value
-                 (require-string directoryname "VL-MKDIR")))
-         (resolved (resolve-directory-pathname value "VL-MKDIR" :as-written)))
-    (if (uiop:directory-exists-p resolved)
+(defun %make-folders (directoryname operator &optional deep-p)
+  "Make the folder DIRECTORYNAME, a text, and when DEEP-P those that shall hold it: T, or nil when it exists or cannot be
+made."
+  (let* ((value (autolisp-string-value (require-string directoryname operator)))
+         (resolved (if (or (string= value "") (%pattern-name-p value))
+                       (return-from %make-folders nil)
+                       (resolve-directory-pathname value operator :as-written))))
+    (if (or (uiop:directory-exists-p resolved)
+            (not (or deep-p (uiop:directory-exists-p (uiop:pathname-parent-directory-pathname resolved)))))
         nil
         (handler-case
             (progn
@@ -4463,6 +4577,10 @@ first file is made."
                   nil))
           (file-error ()
             nil)))))
+
+(defun builtin-vl-mkdir (directoryname)
+  "One folder at a time: nil when the one that shall hold it is missing (probe-file-functions.lsp, 2026-12-30)."
+  (%make-folders directoryname "VL-MKDIR"))
 
 (defun builtin-close (file)
   (close-autolisp-file (require-file file "CLOSE")))
@@ -4547,6 +4665,29 @@ in issues/closed/read-string-does-not-skip-comments.issue."
         nil
         (%builtin-read-parse text))))
 
+(defun %text-character (stream mode)
+  "The next character of the text file STREAM as the programs of Windows at LISPSYS 0 read it: Ctrl-Z ends the file, and on
+AutoCAD (MODE :BYTE) a CR alone ends the line as well (probe-file-functions.lsp, 2026-12-30)."
+  (unless (eql (peek-char nil stream nil nil) (code-char 26))
+    (let ((character (read-char stream nil nil)))
+      (if (and (eq mode :byte) (eql character #\Return)) #\Newline character))))
+
+(defun %text-line (stream mode)
+  "The next line of STREAM, as %TEXT-CHARACTER reads it, or nil. BricsCAD drops one CR before the end of the line."
+  (let ((first (%text-character stream mode)))
+    (when first
+      (let ((line (with-output-to-string (out)
+                    (loop for character = first then (%text-character stream mode)
+                          while (and character (char/= character #\Newline))
+                          do (write-char character out)))))
+        (if (and (plusp (length line)) (char= #\Return (char line (1- (length line)))))
+            (subseq line 0 (1- (length line)))
+            line)))))
+
+(defun %text-mode (file)
+  "%CHARACTER-CODE-MODE when it changes how FILE is read."
+  (and file (not (%binary-file-descriptor-p file)) (%character-code-mode)))
+
 (defun builtin-read-line (&optional (file nil file-p))
   ;; AutoLISP `(read-line [file-desc])`: the file descriptor is
   ;; OPTIONAL — when omitted, input comes from the keyboard buffer
@@ -4558,7 +4699,7 @@ in issues/closed/read-string-does-not-skip-comments.issue."
   (let ((stream (if file-p
                     (require-open-file-stream file "READ-LINE")
                     *standard-input*)))
-    (let ((line (read-line stream nil nil)))
+    (let ((line (if (%text-mode file) (%text-line stream (%text-mode file)) (read-line stream nil nil))))
       ;; An "rb" descriptor reads the bytes as they are: BricsCAD's
       ;; READ-LINE still ends the line at CR LF (probe-vle-more.lsp).
       (when (and line file (%binary-file-descriptor-p file)
@@ -4566,8 +4707,10 @@ in issues/closed/read-string-does-not-skip-comments.issue."
                  (char= (char line (1- (length line))) #\Return))
         (setf line (subseq line 0 (1- (length line)))))
       ;; BricsCAD on Windows ends the line it returns at its first CR.
+      ;; Not at LISPSYS 0 (probe-file-functions.lsp).
       (let ((cr (and line file (position #\Return line))))
         (when (and cr
+                   (not (%text-mode file))
                    (ignore-errors
                     (clautolisp.autolisp-reader:dialect-feature-for
                      (current-evaluation-dialect) :read-line-ends-at-cr)))
@@ -4580,7 +4723,9 @@ in issues/closed/read-string-does-not-skip-comments.issue."
   ;; An explicit nil is an error, as for READ-LINE (catalogue case 448).
   (if file-p
       (let ((stream (require-open-file-stream file "READ-CHAR")))
-        (let ((character (read-char stream nil nil)))
+        (let ((character (if (%text-mode file)
+                             (%text-character stream (%text-mode file))
+                             (read-char stream nil nil))))
           (if character
               (%character->code character (%character-code-mode))
               nil)))
@@ -5021,6 +5166,14 @@ says -- or an AutoLISP error when the policy is to signal."
           (errno-and-return (%kept-success-errno) string)))))
 
 (defun builtin-write-char (char-code &optional file)
+  ;; At LISPSYS 0 the low byte of the code is written and returned; AutoCAD does not write 0, though it does 256
+  ;; (probe-file-functions.lsp, 2026-12-30).
+  (let ((mode (%character-code-mode)))
+    (when mode
+      (when (and (eq mode :byte) (eql char-code 0) file)
+        (require-open-file-stream file "WRITE-CHAR")
+        (return-from builtin-write-char 0))
+      (setf char-code (logand 255 (require-int32 char-code "WRITE-CHAR")))))
   (let ((character (int32->character char-code "WRITE-CHAR")))
     (if file
         (let ((stream (require-open-file-stream file "WRITE-CHAR")))

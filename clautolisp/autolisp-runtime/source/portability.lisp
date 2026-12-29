@@ -1328,6 +1328,27 @@ AutoCAD. The dialects of BricsCAD do as it does; the others follow AutoCAD."
    ("probe" . "probes/sunset/probe-letter-case.lsp")))
 
 (register-dialect-warning
+ :tag "file-answer"
+ :title "OPEN and the functions of files given a folder, a rare mode, nil"
+ :kind :vendor-divergence
+ :strict :warn
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [file-answer] in C:DEMO: VL-FILE-RENAME given a folder: T, it is renamed on AutoCAD, nil on BricsCAD"
+ :dialects
+ "OPEN: of the mode the first letter counts on AutoCAD 2022, \"write\" is \"w\"; BricsCAD V25 opens
+nothing for a mode that the C runtime does not know; an empty mode is nil on AutoCAD, an error
+on BricsCAD. VL-FILE-RENAME renames folders on AutoCAD only. VL-FILE-COPY appends a file to
+itself on AutoCAD only. FINDFILE of a folder with a separator at the end is nil on AutoCAD, the
+folder on BricsCAD. VL-DIRECTORY-FILES takes nil as its third argument on AutoCAD only, a
+folder or a pattern that is no text on BricsCAD only. The dialects of BricsCAD do as it does;
+the others follow AutoCAD."
+ :rationale
+ "A program that works on one product finds no file on the other."
+ :references
+ '(("probe" . "probes/sunset/probe-file-functions.lsp")))
+
+(register-dialect-warning
  :tag "nil-argument"
  :title "nil given to a function that takes a name"
  :kind :vendor-divergence
