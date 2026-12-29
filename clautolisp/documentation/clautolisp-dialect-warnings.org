@@ -2662,7 +2662,8 @@ SPLINE with weights (41) whose flags (70) lack 4: AutoCAD drops the weights. The
 groups 3 of 250 characters and a last group 1, but when it fills the last part, a group 3 too on BricsCAD;
 for a filter of SSGET the group 1 is the last part on AutoCAD, which finds no 3, and the whole text on BricsCAD.
 A group of a class before, given again behind the last marker of an ATTDEF or a dimension: AutoCAD refuses the list, BricsCAD ignores
-the group. The tag of an ATTDEF is put in capitals by ENTMAKE on AutoCAD. A text in a filter of SSGET: in any case on BricsCAD, in the case given on AutoCAD, where an anonymous block is taken only by
+the group. The tag of an ATTDEF is put in capitals by ENTMAKE on AutoCAD. A blank at an end of the
+name of the layer: AutoCAD makes nothing, BricsCAD leaves it out. A BLOCK whose name begins with * and lacks the flag 1: AutoCAD makes nothing. A text in a filter of SSGET: in any case on BricsCAD, in the case given on AutoCAD, where an anonymous block is taken only by
 a pattern that begins with `*, and a group 100 takes everything. A second 90 behind the points of an LWPOLYLINE: AutoCAD makes a polyline without points, BricsCAD counts them itself, and so
 does clautolisp under every dialect.
 
@@ -2679,6 +2680,8 @@ Pass the whole list of ENTGET with its markers.
 - probe: probes/sunset/probe-wildcards-in-filters.lsp
 - probe: probes/sunset/probe-wildcards-in-filters-2.lsp
 - probe: probes/sunset/probe-attribute-tags.lsp
+- probe: probes/sunset/probe-valid-names.lsp
+- probe: probes/sunset/probe-valid-names-2.lsp
 
 ** =[wildcard-class]= --- Brackets of a pattern that begin with ] or stay open
 

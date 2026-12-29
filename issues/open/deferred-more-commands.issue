@@ -345,6 +345,10 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   continuity G1 where a side leans (here G0); Disconnect of TCONNECT, and TCONNECT to surfaces and regions. Not measured:
   SELECTALIGNEDSOLIDS where no other solid has a side in the plane (here nothing is selected, as in SELECTCONNECTEDSOLIDS, where this is
   measured); solids that are wholly past the second point of DMSTRETCH (here they move along).
+- Names are checked as by both products since 2.6.291 (=probes/sunset/probe-valid-names.lsp=, =-2=: AutoCAD 2022 and BricsCAD V25).
+  Differences: anonymous blocks take the first free number for their letters, where the products count all blocks; an ENTMAKE of an
+  entity on a layer whose name begins with =*= gives a value on AutoCAD though no entity is made, here it gives nil; the property Layer
+  takes such a layer here on AutoCAD too; BricsCAD's -RENAME to =*b= appends the text to the old name, which is not followed.
 - -PURGE and PurgeAll take unused anonymous blocks since 2.6.289, and tables are in the order in which they were made
   (=probes/sunset/probe-purge-anonymous.lsp=, =probe-table-order.lsp=, =-2=, =probe-wildcards-in-filters.lsp=, =-2=: AutoCAD 2022 and
   BricsCAD V25). Differences: both products go on with the numbers of =*U= blocks after one is purged, here a free number is taken

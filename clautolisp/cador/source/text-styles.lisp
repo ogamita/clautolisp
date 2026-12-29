@@ -174,7 +174,8 @@ style Standard keep their names (probe-activex-step1b.lsp)."
     ;; AutoCAD: a text style's Name is read-only
     (when (and (not layer-p) (not *command-renames-p*) (eq :autocad (%current-product)))
       (%automation-error "ActiveX Server returned an error: Type mismatch"))
-    (when (or (null new) (%refused-record-name-p new)
+    (when (or (null new) (%refused-record-name-p new :bar (not *command-renames-p*))
+              (and (char= #\* (char new 0)) (or *command-renames-p* (not (and layer-p (%bricscad-p)))))
               (string-equal old (if layer-p "0" "Standard")))
       (%automation-error "Automation Error. Invalid input: ~A cannot be renamed to ~S." old new-name))
     (when (and (cador-find-table-record host kind new) (not (string-equal old new)))

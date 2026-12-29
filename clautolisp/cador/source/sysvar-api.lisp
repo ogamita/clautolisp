@@ -658,7 +658,7 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
   (let ((stored
           (cond
             ((not (stringp value)) value)
-            ((string-equal name "CLAYER") (and (cador-find-table-record host :layer value) value))
+            ((string-equal name "CLAYER") (and (cador-find-table-record host :layer value) (not (funcall '%unlisted-layer-p value)) value))
             ((string-equal name "CELTYPE")
              (cond ((find value '("ByLayer" "ByBlock") :test #'string-equal))
                    ((or (string-equal value "CONTINUOUS") (cador-find-table-record host :ltype value))

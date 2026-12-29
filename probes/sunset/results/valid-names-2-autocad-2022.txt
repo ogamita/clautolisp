@@ -1,0 +1,139 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+add *a (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 93
+entmake *b (nil nil nil ("0")) 0
+entmake *b again (T ("0")) 1095
+entity on *c (ERROR "type d'argument incorrect: lentityp nil") 10
+entity on ' d ' (ERROR "type d'argument incorrect: lentityp nil") 10
+block *U 0 (nil nil) 0
+block *U 1 ("*U1" ("*U1")) 0
+block *u 0 (nil nil) 0
+block *u 1 ("*U2" ("*U2")) 0
+block *a 0 (nil nil) 0
+block *a 1 ("*U3" ("*U3")) 0
+block *A 0 (nil nil) 0
+block *A 1 ("*U4" ("*U4")) 0
+block *D 0 (nil nil) 0
+block *D 1 ("*U5" ("*U5")) 0
+block *E 0 (nil nil) 0
+block *E 1 ("*U6" ("*U6")) 0
+block *X 0 (nil nil) 0
+block *X 1 ("*U7" ("*U7")) 0
+block *U7 0 (nil nil) 0
+block *U7 1 ("*U7" nil) 0
+block *T 0 (nil nil) 0
+block *T 1 ("*U8" ("*U8")) 0
+Blocks.Add "a<b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+TextStyles.Add "a<b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Linetypes.Add "a<b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+DimStyles.Add "a<b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+RegisteredApplications.Add "a<b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Layers.Add "a<b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Blocks.Add " c" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+TextStyles.Add " c" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Linetypes.Add " c" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+DimStyles.Add " c" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+RegisteredApplications.Add " c" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Layers.Add " c" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Blocks.Add "c " (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+TextStyles.Add "c " (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Linetypes.Add "c " (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+DimStyles.Add "c " (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+RegisteredApplications.Add "c " (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Layers.Add "c " (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Blocks.Add " " (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+TextStyles.Add " " (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Linetypes.Add " " (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+DimStyles.Add " " (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+RegisteredApplications.Add " " (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Layers.Add " " (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Blocks.Add "a\tb" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+TextStyles.Add "a\tb" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Linetypes.Add "a\tb" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+DimStyles.Add "a\tb" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+RegisteredApplications.Add "a\tb" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Layers.Add "a\tb" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Blocks.Add "a|b" "a|b" 0
+TextStyles.Add "a|b" "a|b" 0
+Linetypes.Add "a|b" "a|b" 0
+DimStyles.Add "a|b" "a|b" 0
+RegisteredApplications.Add "a|b" "a|b" 0
+Layers.Add "a|b" "a|b" 0
+Blocks.Add "a*b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+TextStyles.Add "a*b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Linetypes.Add "a*b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+DimStyles.Add "a*b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+RegisteredApplications.Add "a*b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Layers.Add "a*b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Blocks.Add "*b" "*b10" 0
+TextStyles.Add "*b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Linetypes.Add "*b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+DimStyles.Add "*b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+RegisteredApplications.Add "*b" (ERROR "Erreur Automation Echec de l'appel SetObjectId d'une méthode sur une interface IAcadBaseObject") 0
+Layers.Add "*b" "*b" 0
+Blocks.Add "" (ERROR "Erreur Automation Argument Name incorrect dans Add method") 0
+TextStyles.Add "" (ERROR "Erreur Automation Argument Name incorrect dans Add method") 0
+Linetypes.Add "" (ERROR "Erreur Automation Argument Name incorrect dans Add method") 0
+DimStyles.Add "" (ERROR "Erreur Automation Argument Name incorrect dans Add method") 0
+RegisteredApplications.Add "" (ERROR "Erreur Automation Argument Name incorrect dans Add method") 0
+Layers.Add "" (ERROR "Erreur Automation Argument Name incorrect dans Add method") 0
+-RENAME "a<b" nil 0
+-LAYER Make "a<b" ("_.-LAYER") 0
+-LAYER New "a<b" ("r" "p") 0
+-BLOCK "a<b" nil 0
+-STYLE "a<b" nil 0
+put Name "a<b" (ERROR "Erreur Automation Entrée incorrecte") 0
+put Layer "a<b" (ERROR "Erreur Automation Clé introuvable") 0
+CLAYER "a<b" (ERROR "paramètre de la variable AutoCAD rejeté: \"CLAYER\" \"a<b\"") 22
+ENTMOD "a<b" (T "0") 25
+ENTMOD of a layer "a<b" (T "rem") 0
+-RENAME " e" nil 0
+-LAYER Make " e" nil 0
+-LAYER New " e" nil 0
+-BLOCK " e" nil 0
+-STYLE " e" nil 0
+put Name " e" (ERROR "Erreur Automation Entrée incorrecte") 0
+put Layer " e" (ERROR "Erreur Automation Clé introuvable") 0
+CLAYER " e" (ERROR "paramètre de la variable AutoCAD rejeté: \"CLAYER\" \" e\"") 22
+ENTMOD " e" (T "0") 25
+ENTMOD of a layer " e" (T "ren") 0
+-RENAME "e " nil 0
+-LAYER Make "e " nil 0
+-LAYER New "e " nil 0
+-BLOCK "e " nil 0
+-STYLE "e " nil 0
+put Name "e " (ERROR "Erreur Automation Entrée incorrecte") 0
+put Layer "e " (ERROR "Erreur Automation Clé introuvable") 0
+CLAYER "e " (ERROR "paramètre de la variable AutoCAD rejeté: \"CLAYER\" \"e \"") 22
+ENTMOD "e " (T "0") 25
+ENTMOD of a layer "e " (T "ren") 0
+-RENAME "a\tb" nil 0
+-LAYER Make "a\tb" nil 0
+-LAYER New "a\tb" nil 0
+-BLOCK "a\tb" nil 0
+-STYLE "a\tb" nil 0
+put Name "a\tb" (ERROR "Erreur Automation Entrée incorrecte") 0
+put Layer "a\tb" (ERROR "Erreur Automation Clé introuvable") 0
+CLAYER "a\tb" (ERROR "paramètre de la variable AutoCAD rejeté: \"CLAYER\" \"a\\tb\"") 22
+ENTMOD "a\tb" (T "0") 25
+ENTMOD of a layer "a\tb" (T "ren") 0
+-RENAME "a|b" nil 0
+-LAYER Make "a|b" nil 0
+-LAYER New "a|b" nil 0
+-BLOCK "a|b" nil 0
+-STYLE "a|b" nil 0
+put Name "a|b" (ERROR "Erreur Automation Nom d'enregistrement dupliqué") 0
+put Layer "a|b" (ERROR "Erreur Automation Clé introuvable") 0
+CLAYER "a|b" (ERROR "paramètre de la variable AutoCAD rejeté: \"CLAYER\" \"a|b\"") 22
+ENTMOD "a|b" (nil "a|b") 0
+ENTMOD of a layer "a|b" (T "a|b") 0
+-RENAME "*b" nil 0
+-LAYER Make "*b" nil 0
+-LAYER New "*b" nil 0
+-BLOCK "*b" nil 0
+-STYLE "*b" nil 0
+put Name "*b" "*b16" 0
+put Layer "*b" (ERROR "Erreur Automation Entrée incorrecte") 0
+CLAYER "*b" (ERROR "paramètre de la variable AutoCAD rejeté: \"CLAYER\" \"*b\"") 22
+ENTMOD "*b" (nil "0") 0
+ENTMOD of a layer "*b" (nil "a|b") 0
+END

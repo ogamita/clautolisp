@@ -82,6 +82,7 @@ result is EQ to any other ename for the same record. (ename-eq-identity)"
 (defun %record-tblnext-skips-p (kind name)
   (flet ((prefix-p (prefix) (eql (length prefix) (or (mismatch prefix name :test #'char-equal) (length prefix)))))
     (case kind
+      (:layer (funcall '%unlisted-layer-p name))
       (:ltype (or (string-equal name "ByLayer") (string-equal name "ByBlock")))
       ;; the current viewport; BricsCAD gives those beside it (probe-table-order-2.lsp)
       (:vport (prefix-p "*Active"))
