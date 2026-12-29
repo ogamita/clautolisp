@@ -256,6 +256,12 @@ the box that is plotted, or NIL for a layout, its width and its height."
 
 (defun %write-plot (host plot)
   "Write the file of PLOT. Return the width and the height of what it shows, in the units of its paper."
+  (multiple-value-bind (page width height) (%plotted-page host plot)
+    (%write-pdf (plot-file plot) (layout-name (plot-layout plot)) (list page))
+    (values width height)))
+
+(defun %plotted-page (host plot)
+  "Values: the page that PLOT gives, the width and the height of what it shows, in the units of its paper."
   (funcall '%regenerate-fields host 4)
   (let* ((paper (plot-paper plot)) (unit (%paper-unit paper)) (turned (%turned-p paper (plot-landscape plot)))
          (width (* unit (paper-width paper))) (height (* unit (paper-height paper)))
@@ -295,11 +301,12 @@ the box that is plotted, or NIL for a layout, its width and its height."
                      (when (and (< a c) (< b d))
                        (%write-clip sheet (mapcar #'points (list (list a b) (list c b) (list c d) (list a d))))
                        (%plot-space sheet (layout-block (plot-layout plot)))))))))
-        (%write-pdf (plot-file plot) (* +points-per-mm+ width) (* +points-per-mm+ height)
-                    ;; what was drawn upright is seen upright
-                    (mod (+ (if turned 270 0) (if (plot-upside-down plot) 180 0)) 360)
-                    (layout-name (plot-layout plot)) content pictures alphas shades)
-        (destructuring-bind ((a b) (c d)) shown (values (max 0 (/ (- c a) unit)) (max 0 (/ (- d b) unit))))))))
+        (destructuring-bind ((a b) (c d)) shown
+          (values (make-page :width (* +points-per-mm+ width) :height (* +points-per-mm+ height)
+                             ;; what was drawn upright is seen upright
+                             :turn (mod (+ (if turned 270 0) (if (plot-upside-down plot) 180 0)) 360)
+                             :content content :pictures pictures :alphas alphas :shades shades)
+                  (max 0 (/ (- c a) unit)) (max 0 (/ (- d b) unit))))))))
 
 (defun plot-ratio-number (plot) (if (realp (plot-ratio plot)) (plot-ratio plot) 1))
 

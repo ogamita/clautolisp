@@ -629,15 +629,22 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
 
 ;;; --- The file ---------------------------------------------------------------------------------------------------------------------
 
-(defun %write-pdf (path width height turn title content pictures alphas shades)
-  "Write the PDF file PATH of a page of WIDTH by HEIGHT points that shows CONTENT, operators in ASCII. It is shown turned
-clockwise by TURN degrees. PICTURES, ALPHAS and SHADES are the vectors of a sheet."
-  (let ((offsets '()) (place 0) (names '()) (next 7))
-    ;; the objects from 7 on are the pictures, each before its mask
-    (loop for (nil . picture) across pictures for index from 0
-          when picture do (push (format nil "/Im~D ~D 0 R" index next) names)
-                          (incf next (if (third picture) 2 1)))
-    (setf names (reverse names))
+(defstruct page
+  "A page of a PDF file, WIDTH by HEIGHT points, that shows CONTENT, operators in ASCII. It is shown turned clockwise by TURN
+degrees. PICTURES, ALPHAS and SHADES are the vectors of a sheet."
+  width height (turn 0) content (pictures #()) (alphas #()) (shades #()))
+
+(defun %objects-of-page (page)
+  "How many objects of a PDF file PAGE takes: itself, its content, the pictures, each before its mask, and the shades with their
+colours."
+  (+ 2 (loop for (nil . picture) across (page-pictures page) when picture sum (if (third picture) 2 1))
+     (* 2 (length (page-shades page)))))
+
+(defun %write-pdf (path title pages)
+  "Write the PDF file PATH of PAGES."
+  (let ((offsets '()) (place 0)
+        ;; the first four objects are the catalog, the pages, the font and the title
+        (starts (loop for page in pages for start = 5 then (+ start size) for size = (%objects-of-page page) collect start)))
     (with-open-file (out path :direction :output :if-exists :supersede :element-type '(unsigned-byte 8))
       (labels ((put (control &rest arguments)
                  (let ((text (apply #'format nil control arguments)))
@@ -653,27 +660,35 @@ clockwise by TURN degrees. PICTURES, ALPHAS and SHADES are the vectors of a shee
                  (incf place (length octets))
                  (write-sequence octets out)
                  (put "~%endstream~%endobj~%")
-                 (when mask (picture (first mask) (second mask) nil))))
+                 (when mask (picture (first mask) (second mask) nil)))
+               (page (page start)
+                 (let* ((next (+ 2 start))
+                        (names (loop for (nil . picture) across (page-pictures page) for index from 0
+                                     when picture collect (format nil "/Im~D ~D 0 R" index next)
+                                       and do (incf next (if (third picture) 2 1)))))
+                   (object "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ~D ~D] /Rotate ~D /Resources << /Font << /F1 3 0 R >>~@[ /XObject <<~{ ~A~} >>~]~@[ /ExtGState <<~{ ~A~} >>~]~@[ /Shading <<~{ ~A~} >>~] >> /Contents ~D 0 R >>"
+                           (round (page-width page)) (round (page-height page)) (page-turn page) names
+                           (loop for alpha across (page-alphas page)
+                                 collect (format nil "/A~D << /ca ~A /CA ~:*~A >>" alpha (%pdf-number (/ alpha 255))))
+                           ;; after the pictures, each after its colours
+                           (loop for nil across (page-shades page) for index from 0
+                                 collect (format nil "/Sh~D ~D 0 R" index (+ next 1 (* 2 index))))
+                           (1+ start))
+                   (object "<< /Length ~D >>~%stream~%~A~%endstream" (length (page-content page)) (page-content page))
+                   (loop for (nil . it) across (page-pictures page) when it do (apply #'picture it))
+                   (loop for (type colors) across (page-shades page)
+                         do (object "<< /FunctionType 0 /Domain [0 1] /Range [0 1 0 1 0 1] /Size [65] /BitsPerSample 8 /Filter /ASCIIHexDecode /Length ~D >>~%stream~%~A>~%endstream"
+                                    (1+ (length colors)) colors)
+                            (object "<< /ShadingType ~D /ColorSpace /DeviceRGB /Coords ~A /Extend [true true] /Function ~D 0 R >>"
+                                    type (if (= 2 type) "[0 0 1 0]" "[0 0 0 0 0 1]") (length offsets))))))
         (put "%PDF-1.4~%")
         (object "<< /Type /Catalog /Pages 2 0 R >>")
-        (object "<< /Type /Pages /Kids [3 0 R] /Count 1 >>")
-        (object "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ~D ~D] /Rotate ~D /Resources << /Font << /F1 5 0 R >>~@[ /XObject <<~{ ~A~} >>~]~@[ /ExtGState <<~{ ~A~} >>~]~@[ /Shading <<~{ ~A~} >>~] >> /Contents 4 0 R >>"
-                (round width) (round height) turn names
-                (loop for alpha across alphas
-                      collect (format nil "/A~D << /ca ~A /CA ~:*~A >>" alpha (%pdf-number (/ alpha 255))))
-                ;; after the pictures, each after its colours
-                (loop for nil across shades for index from 0 collect (format nil "/Sh~D ~D 0 R" index (+ next 1 (* 2 index)))))
-        (object "<< /Length ~D >>~%stream~%~A~%endstream" (length content) content)
+        (object "<< /Type /Pages /Kids [~{~D 0 R~^ ~}] /Count ~D >>" starts (length pages))
         (object "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")
         (object "<< /Title ~A /Producer (clautolisp) >>" (%pdf-string title))
-        (loop for (nil . it) across pictures when it do (apply #'picture it))
-        (loop for (type colors) across shades
-              do (object "<< /FunctionType 0 /Domain [0 1] /Range [0 1 0 1 0 1] /Size [65] /BitsPerSample 8 /Filter /ASCIIHexDecode /Length ~D >>~%stream~%~A>~%endstream"
-                         (1+ (length colors)) colors)
-                 (object "<< /ShadingType ~D /ColorSpace /DeviceRGB /Coords ~A /Extend [true true] /Function ~D 0 R >>"
-                         type (if (= 2 type) "[0 0 1 0]" "[0 0 0 0 0 1]") (length offsets)))
+        (mapc #'page pages starts)
         (let ((table place))
           (put "xref~%0 ~D~%0000000000 65535 f ~%" (1+ (length offsets)))
           (dolist (offset (reverse offsets)) (put "~10,'0D 00000 n ~%" offset))
-          (put "trailer~%<< /Size ~D /Root 1 0 R /Info 6 0 R >>~%startxref~%~D~%%%EOF~%" (1+ (length offsets)) table))))
+          (put "trailer~%<< /Size ~D /Root 1 0 R /Info 4 0 R >>~%startxref~%~D~%%%EOF~%" (1+ (length offsets)) table))))
     path))

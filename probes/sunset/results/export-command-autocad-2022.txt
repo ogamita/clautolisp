@@ -1,0 +1,492 @@
+== case 2-a1
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _N
+Entrez le nom du fichier <a1-Model.pdf>: outa1.pdf
+Zone effective du tracé:  4.83 de large par 9.66 de haut
+Fenêtre de tracé 2.
+Commande: (princ "\nSECOND\n")
+SECOND
+"\nSECOND\n"
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Etendu>: _D
+Configuration de tracé détaillée? [Oui/Non] <Non>: _N
+Entrez le nom du fichier <a1-Model.pdf>: outa1.pdf
+outa1.pdf existe déjà. Remplacer? [Oui/Non] <Non>(princ (strcat "\nACTIVE " (itoa (getvar "CMDACTIVE")) "\n"))
+ACTIVE 5
+"\nACTIVE 5\n"
+Choix de l'option incorrect.
+-- outa1.pdf in points from the upper left corner of the page as shown: PAGE 0 0 792 612 | clip 48,250 744,598 | stro 48,250 744,598 | stro 257,285 535,563
+== case 2-a2
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _N
+Entrez le nom du fichier <a2-Model.pdf>: outa2
+Zone effective du tracé:  4.83 de large par 9.66 de haut
+Fenêtre de tracé 2.
+-- outa2.pdf in points from the upper left corner of the page as shown: PAGE 0 0 792 612 | clip 48,250 744,598 | stro 48,250 744,598 | stro 257,285 535,563
+== case 2-a3
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _N
+Entrez le nom du fichier <a3-Model.pdf>: outa3.xyz
+Zone effective du tracé:  4.83 de large par 9.66 de haut
+Fenêtre de tracé 2.
+-- outa3.xyz.pdf in points from the upper left corner of the page as shown: PAGE 0 0 792 612 | clip 48,250 744,598 | stro 48,250 744,598 | stro 257,285 535,563
+== case 2-a4
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>FOO
+Choix de l'option incorrect.
+== case 2-a5
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Présentation courante>: _A
+Entrez le nom du fichier <a5-Layout1.pdf>: outa5.pdf
+Zone effective du tracé:  8.50 de large par 11.00 de haut
+Zone effective du tracé:  6.40 de large par 8.40 de haut
+Fenêtre de tracé 2.
+Fenêtre de tracé 1.
+Régénération de la présentation.
+Zone effective du tracé:  8.50 de large par 8.50 de haut
+Fenêtre de tracé 1.
+Commande: (princ (strcat "\nTAB " (getvar "CTAB") "\n"))
+TAB Layout2
+"\nTAB Layout2\n"
+-- outa5.pdf in points from the upper left corner of the page as shown: PAGE 0 0 792 612 | clip 76,94 680,554 | stro 79,175 677,473 | stro 258,204 498,444 | clip 0,0 792,612 | stro 76,94 680,554 | PAGE 0 0 792 612 | clip 0,0 612,612 | stro 0,0 612,612
+== case 2-a6
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>:
+Entrez des unités de papier [Pouces/Millimètres] <Millimètres>:
+Entrez une orientation du dessin [Portrait/pAysage] <pAysage>:
+Entrez l'échelle du tracé (Millimètres tracé = Unités de dessin) ou [Plein format] <Plein format>:
+Tracé avec styles de tracé? [Oui/Non] <Oui>:
+Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>:
+Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>:
+Entrez le nom du fichier <a6-Model.pdf>: outa6.pdf
+Zone effective du tracé:  4.83 de large par 9.66 de haut
+Fenêtre de tracé 2.
+-- outa6.pdf in points from the upper left corner of the page as shown: PAGE 0 0 792 612 | clip 48,250 744,598 | stro 48,250 744,598 | stro 257,285 535,563
+== case 2-a7
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Présentation courante>: _C
+Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>:
+Entrez des unités de papier [Pouces/Millimètres] <Pouces>:
+Entrez une orientation du dessin [Portrait/pAysage] <pAysage>:
+Entrez l'échelle du tracé (Pouces tracé = Unités de dessin) ou [Plein format] <1:1>:
+Tracé avec styles de tracé? [Oui/Non] <Oui>:
+Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>:
+Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>:
+Entrez le nom du fichier <a7-Layout1.pdf>:
+Zone effective du tracé:  8.11 de large par 9.66 de haut
+Zone effective du tracé:  6.40 de large par 8.40 de haut
+Fenêtre de tracé 2.
+Fenêtre de tracé 1.
+.-EXPORTER
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Présentation courante>: outa7.pdf
+Choix de l'option incorrect.
+== case 2-a8
+Commande: (command "_.-PLOT" "_Y" "Layout1" "DWG To PDF.pc3" "ISO A3 (297.00 x 420.00 MM)" "_M" "_P" "_N" "_L" "1:1" "0,0" "_Y" "monochrome.ctb" "_Y" "_N" "_N" "_N" "outp8.pdf" "_Y" "_N")
+_.-PLOT Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez un nom de présentation ou [?] <Layout1>: Layout1 Entrez un nom de périphérique de sortie ou [?] <Aucun(e)>: DWG To PDF.pc3 Entrez une taille de papier ou [?] <ANSI A (11.00 x 8.50 pouces)>: ISO A3 (297.00 x 420.00 MM) Entrez des unités de papier [Pouces/Millimètres] <Pouces>: _M Entrez une orientation du dessin [Portrait/pAysage] <pAysage>: _P Tracé avec symétrie verticale? [Oui/Non] <Non>: _N Entrez la zone du tracé [Affichage/Etendu/Présentation/Vue/Fenêtre] <Présentation>: _L Entrez l'échelle du tracé (Millimètres tracé = Unités de dessin) ou [Plein format] <1:1>: 1:1 Entrez un décalage de tracé (x,y) <0.00,0.00>: 0,0 Tracé avec styles de tracé? [Oui/Non] <Oui>: _Y Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>: monochrome.ctb Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>: _Y Mettre à l'échelle les épaisseurs de ligne avec l'échelle de tracé? [Oui/Non] <Non>: _N Tracer l'espace papier en premier? [Oui/Non] <Non>: _N Masquer les objets de l'espace papier? [Oui/Non] <Non>: _N
+Commande: nil
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Présentation courante>: _C
+Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>:
+Entrez des unités de papier [Pouces/Millimètres] <Pouces>:
+Entrez une orientation du dessin [Portrait/pAysage] <Portrait>:
+Entrez l'échelle du tracé (Pouces tracé = Unités de dessin) ou [Plein format] <1:1>:
+Tracé avec styles de tracé? [Oui/Non] <Oui>:
+Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <monochrome.ctb>:
+Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>:
+Entrez le nom du fichier <a8-Layout1.pdf>:
+Zone effective du tracé:  8.11 de large par 9.66 de haut
+Zone effective du tracé:  7.06 de large par 6.40 de haut
+Fenêtre de tracé 2.
+Fenêtre de tracé 1.
+.-EXPORTER
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Présentation courante>: outa8.pdf
+Choix de l'option incorrect.
+== case 2-a9
+Commande: (command "_.-PLOT" "_Y" "Model" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_P" "_N" "_L" "1:2" "0,0" "_Y" "monochrome.ctb" "_Y" "_A" "outp9.pdf" "_Y" "_N")
+_.-PLOT Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez un nom de présentation ou [?] <Objet>: Model Entrez un nom de périphérique de sortie ou [?] <Aucun(e)>: DWG To PDF.pc3 Entrez une taille de papier ou [?] <ANSI A (11.00 x 8.50 pouces)>: ISO A4 (210.00 x 297.00 MM) Entrez des unités de papier [Pouces/Millimètres] <Pouces>: _M Entrez une orientation du dessin [Portrait/pAysage] <pAysage>: _P Tracé avec symétrie verticale? [Oui/Non] <Non>: _N Entrez la zone du tracé [Affichage/Etendu/Limites/Vue/Fenêtre] <Affichage>: _L Entrez l'échelle du tracé (Millimètres tracé = Unités de dessin) ou [Plein format] <Plein format>: 1:2 Entrez un décalage de tracé (x,y) ou [Centre] <0.00,0.00>: 0,0 Tracé avec styles de tracé? [Oui/Non] <Oui>: _Y Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>: monochrome.ctb Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>: _Y Entrez le paramétrage du tracé de l'ombrage [Au format affiché/Filaire hérité/Masqué hérité/Styles visuel/Rendu] <Au format affiché>: _A
+Commande: nil
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>:
+Entrez des unités de papier [Pouces/Millimètres] <Pouces>:
+Entrez une orientation du dessin [Portrait/pAysage] <Portrait>:
+Entrez l'échelle du tracé (Pouces tracé = Unités de dessin) ou [Plein format] <1:2>:
+Tracé avec styles de tracé? [Oui/Non] <Oui>:
+Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <monochrome.ctb>:
+Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>:
+Entrez le nom du fichier <a9-Model.pdf>: outa9.pdf
+Zone effective du tracé:  8.11 de large par 9.66 de haut
+Fenêtre de tracé 2.
+-- outa9.pdf in points from the upper left corner of the page as shown: PAGE 0 0 612 792 | clip 14,48 598,744 | stro 14,452 598,744
+== case 2-b1
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>: ISO A4 (210.00 x 297.00 MM)
+Entrez des unités de papier [Pouces/Millimètres] <Pouces>: _M
+Entrez une orientation du dessin [Portrait/pAysage] <pAysage>: _P
+Entrez l'échelle du tracé (Millimètres tracé = Unités de dessin) ou [Plein format] <Plein format>: 1=2
+Tracé avec styles de tracé? [Oui/Non] <Oui>: _Y
+Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>: monochrome.ctb
+Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>: _N
+Entrez le nom du fichier <b1-Model.pdf>: outb1.pdf
+Zone effective du tracé:  50.00 de large par 25.00 de haut
+Fenêtre de tracé 2.
+-- outb1.pdf in points from the upper left corner of the page as shown: PAGE 0 0 595 842 | clip 14,723 156,794 | stro 14,723 156,794 | stro 57,730 113,787
+== case 2-b2
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _W
+Spécifiez le premier coin: FOO
+Spécification de fenêtre non valable.
+== case 2-b3
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _N
+Entrez le nom du fichier <b3-Model.pdf>: nowhere/outb3.pdf
+Entrez le nom du fichier <b3-Model.pdf>: (princ (strcat "\nACTIVE " (itoa (getvar "CMDACTIVE")) "\n"))
+ACTIVE 5
+"\nACTIVE 5\n"
+Zone effective du tracé:  4.83 de large par 9.66 de haut
+Fenêtre de tracé 2.
+Commande: outb3.pdf
+Commande inconnue "PDF".  Appuyez sur F1 pour obtenir de l'aide.
+== case 2-b4
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Présentation courante>: _C
+Configuration de tracé détaillée? [Oui/Non] <Non>: _N
+Entrez le nom du fichier <b4-Layout1.pdf>: outb4.pdf
+Zone effective du tracé:  8.50 de large par 11.00 de haut
+Zone effective du tracé:  6.40 de large par 8.40 de haut
+Fenêtre de tracé 2.
+Fenêtre de tracé 1.
+Commande: (princ (strcat "\nCVPORT " (itoa (getvar "CVPORT")) "\n"))
+CVPORT 1
+"\nCVPORT 1\n"
+-- outb4.pdf in points from the upper left corner of the page as shown: PAGE 0 0 792 612 | clip 76,94 680,554 | stro 79,175 677,473 | stro 258,204 498,444 | clip 0,0 792,612 | stro 76,94 680,554
+== case 2-b5
+Commande: (command "_.-PLOT" "_Y" "Layout1" "DWG To PDF.pc3" "ISO A3 (297.00 x 420.00 MM)" "_M" "_P" "_N" "_L" "1:1" "0,0" "_Y" "monochrome.ctb" "_Y" "_N" "_N" "_N" "outp5.pdf" "_Y" "_N")
+_.-PLOT Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez un nom de présentation ou [?] <Layout1>: Layout1 Entrez un nom de périphérique de sortie ou [?] <Aucun(e)>: DWG To PDF.pc3 Entrez une taille de papier ou [?] <ANSI A (11.00 x 8.50 pouces)>: ISO A3 (297.00 x 420.00 MM) Entrez des unités de papier [Pouces/Millimètres] <Pouces>: _M Entrez une orientation du dessin [Portrait/pAysage] <pAysage>: _P Tracé avec symétrie verticale? [Oui/Non] <Non>: _N Entrez la zone du tracé [Affichage/Etendu/Présentation/Vue/Fenêtre] <Présentation>: _L Entrez l'échelle du tracé (Millimètres tracé = Unités de dessin) ou [Plein format] <1:1>: 1:1 Entrez un décalage de tracé (x,y) <0.00,0.00>: 0,0 Tracé avec styles de tracé? [Oui/Non] <Oui>: _Y Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>: monochrome.ctb Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>: _Y Mettre à l'échelle les épaisseurs de ligne avec l'échelle de tracé? [Oui/Non] <Non>: _N Tracer l'espace papier en premier? [Oui/Non] <Non>: _N Masquer les objets de l'espace papier? [Oui/Non] <Non>: _N
+Commande: nil
+Commande: (setvar "CTAB" "Layout2")
+Régénération de la présentation.
+Régénération de l'objet - fenêtres en mémoire cache.
+"Layout2"
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Présentation courante>: _A
+Entrez le nom du fichier <b5-Layout2.pdf>: outb5.pdf
+Régénération de la présentation.
+Zone effective du tracé:  287.00 de large par 386.00 de haut
+Zone effective du tracé:  8.38 de large par 6.39 de haut
+Fenêtre de tracé 2.
+Fenêtre de tracé 1.
+Régénération de la présentation.
+Régénération du modèle.
+Zone effective du tracé:  8.50 de large par 11.00 de haut
+Zone effective du tracé:  6.40 de large par 8.40 de haut
+Fenêtre de tracé 2.
+Fenêtre de tracé 1.
+.-EXPORTER
+Choix de l'option incorrect.
+-- outb5.pdf in points from the upper left corner of the page as shown: PAGE 0 0 842 1191 | clip 17,1123 41,1141 | stro 17,1126 41,1138 | stro 24,1127 34,1136 | clip 14,49 828,1143 | stro 17,1123 41,1141 | PAGE 0 0 792 612 | clip 76,94 680,554 | stro 79,175 677,473 | stro 258,204 498,444 | clip 0,0 792,612 | stro 76,94 680,554
+== case 2-b6
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>: BADPAPER
+.-EXPORTER
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>FOO
+Choix de l'option incorrect.
+== case 2-b7
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Présentation courante>: FOO
+Choix de l'option incorrect.
+== case 3-c1
+Commande: (command "_.-PLOT" "_Y" "Model" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_P" "_N" "_L" "1:2" "10,20" "_Y" "monochrome.ctb" "_Y" "_A" "outp1.pdf" "_Y" "_N")
+_.-PLOT Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez un nom de présentation ou [?] <Objet>: Model Entrez un nom de périphérique de sortie ou [?] <Aucun(e)>: DWG To PDF.pc3 Entrez une taille de papier ou [?] <ANSI A (11.00 x 8.50 pouces)>: ISO A4 (210.00 x 297.00 MM) Entrez des unités de papier [Pouces/Millimètres] <Pouces>: _M Entrez une orientation du dessin [Portrait/pAysage] <pAysage>: _P Tracé avec symétrie verticale? [Oui/Non] <Non>: _N Entrez la zone du tracé [Affichage/Etendu/Limites/Vue/Fenêtre] <Affichage>: _L Entrez l'échelle du tracé (Millimètres tracé = Unités de dessin) ou [Plein format] <Plein format>: 1:2 Entrez un décalage de tracé (x,y) ou [Centre] <0.00,0.00>: 10,20 Tracé avec styles de tracé? [Oui/Non] <Oui>: _Y Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>: monochrome.ctb Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>: _Y Entrez le paramétrage du tracé de l'ombrage [Au format affiché/Filaire hérité/Masqué hérité/Styles visuel/Rendu] <Au format affiché>: _A
+Commande: nil
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _N
+Entrez le nom du fichier <c1-Model.pdf>: outc1.pdf
+Zone effective du tracé:  50.00 de large par 25.00 de haut
+Fenêtre de tracé 2.
+Commande: (princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+VARS (0 1 0 0 Model)
+"\nVARS (0 1 0 0 Model)\n"
+Commande: (princ (strcat "\nSET " (vl-princ-to-string (vl-remove-if-not (function (lambda (p) (member (car p) (list 2 4 7 40 41 44 45 46 47 70 72 73 74 75 142 143)))) (entget (cdr (assoc -1 (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) "Model")))))) "\n"))
+SET ((2 . DWG To PDF.pc3) (4 . ISO_A4_(210.00_x_297.00_MM)) (40 . 5.0) (41 . 17.0) (44 . 210.0) (45 . 297.0) (46 . 10.0) (47 . 20.0) (142 . 1.0) (143 . 2.0) (70 . 11952) (72 . 1) (73 . 0) (74 . 2) (7 . monochrome.ctb) (75 . 17) (70 . 1))
+"\nSET ((2 . DWG To PDF.pc3) (4 . ISO_A4_(210.00_x_297.00_MM)) (40 . 5.0) (41 . 17.0) (44 . 210.0) (45 . 297.0) (46 . 10.0) (47 . 20.0) (142 . 1.0) (143 . 2.0) (70 . 11952) (72 . 1) (73 . 0) (74 . 2) (7 . monochrome.ctb) (75 . 17) (70 . 1))\n"
+-- outc1.pdf in points from the upper left corner of the page as shown: PAGE 0 0 595 842 | clip 42,666 184,737 | stro 42,666 184,737 | stro 85,674 142,730
+== case 3-c2
+Commande: (command "_.-PLOT" "_Y" "Layout1" "DWG To PDF.pc3" "ISO A3 (297.00 x 420.00 MM)" "_M" "_P" "_N" "_L" "1:1" "0,0" "_Y" "monochrome.ctb" "_Y" "_N" "_N" "_N" "outp2.pdf" "_Y" "_N")
+_.-PLOT Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez un nom de présentation ou [?] <Layout1>: Layout1 Entrez un nom de périphérique de sortie ou [?] <Aucun(e)>: DWG To PDF.pc3 Entrez une taille de papier ou [?] <ANSI A (11.00 x 8.50 pouces)>: ISO A3 (297.00 x 420.00 MM) Entrez des unités de papier [Pouces/Millimètres] <Pouces>: _M Entrez une orientation du dessin [Portrait/pAysage] <pAysage>: _P Tracé avec symétrie verticale? [Oui/Non] <Non>: _N Entrez la zone du tracé [Affichage/Etendu/Présentation/Vue/Fenêtre] <Présentation>: _L Entrez l'échelle du tracé (Millimètres tracé = Unités de dessin) ou [Plein format] <1:1>: 1:1 Entrez un décalage de tracé (x,y) <0.00,0.00>: 0,0 Tracé avec styles de tracé? [Oui/Non] <Oui>: _Y Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>: monochrome.ctb Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>: _Y Mettre à l'échelle les épaisseurs de ligne avec l'échelle de tracé? [Oui/Non] <Non>: _N Tracer l'espace papier en premier? [Oui/Non] <Non>: _N Masquer les objets de l'espace papier? [Oui/Non] <Non>: _N
+Commande: nil
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Présentation courante>: _C
+Configuration de tracé détaillée? [Oui/Non] <Non>: _N
+Entrez le nom du fichier <c2-Layout1.pdf>: outc2.pdf
+Zone effective du tracé:  287.00 de large par 386.00 de haut
+Zone effective du tracé:  8.38 de large par 6.39 de haut
+Fenêtre de tracé 2.
+Fenêtre de tracé 1.
+Commande: (princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+VARS (0 0 0 0 Layout1)
+"\nVARS (0 0 0 0 Layout1)\n"
+Commande: (princ (strcat "\nSET " (vl-princ-to-string (vl-remove-if-not (function (lambda (p) (member (car p) (list 2 4 7 40 41 44 45 46 47 70 72 73 74 75 142 143)))) (entget (cdr (assoc -1 (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) "Layout1")))))) "\n"))
+SET ((2 . DWG To PDF.pc3) (4 . ISO_A3_(297.00_x_420.00_MM)) (40 . 5.0) (41 . 17.0) (44 . 297.0) (45 . 420.0) (46 . 0.0) (47 . 0.0) (142 . 1.0) (143 . 1.0) (70 . 688) (72 . 1) (73 . 0) (74 . 5) (7 . monochrome.ctb) (75 . 16) (70 . 1))
+"\nSET ((2 . DWG To PDF.pc3) (4 . ISO_A3_(297.00_x_420.00_MM)) (40 . 5.0) (41 . 17.0) (44 . 297.0) (45 . 420.0) (46 . 0.0) (47 . 0.0) (142 . 1.0) (143 . 1.0) (70 . 688) (72 . 1) (73 . 0) (74 . 5) (7 . monochrome.ctb) (75 . 16) (70 . 1))\n"
+-- outc2.pdf in points from the upper left corner of the page as shown: PAGE 0 0 842 1191 | clip 17,1123 41,1141 | stro 17,1126 41,1138 | stro 24,1127 34,1136 | clip 14,49 828,1143 | stro 17,1123 41,1141
+== case 3-c3
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Présentation courante>: _A
+Entrez le nom du fichier <c3-Layout1.pdf>: outc3.pdf
+Zone effective du tracé:  8.50 de large par 11.00 de haut
+Zone effective du tracé:  6.40 de large par 8.40 de haut
+Fenêtre de tracé 2.
+Fenêtre de tracé 1.
+Commande: (princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+VARS (0 0 1 0 Layout1)
+"\nVARS (0 0 1 0 Layout1)\n"
+-- outc3.pdf in points from the upper left corner of the page as shown: PAGE 0 0 792 612 | clip 76,94 680,554 | stro 79,175 677,473 | stro 258,204 498,444 | clip 0,0 792,612 | stro 76,94 680,554
+== case 3-c4
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _N
+Entrez le nom du fichier <c4-Model.pdf>: outc4.pdf
+outc4.pdf existe déjà. Remplacer? [Oui/Non] <Non>_N
+Commande: outc4.pdf
+Commande inconnue "PDF".  Appuyez sur F1 pour obtenir de l'aide.
+-- outc4.pdf in points from the upper left corner of the page as shown: no file
+== case 3-c5
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Présentation courante>: _C
+Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>: ISO A4 (210.00 x 297.00 MM)
+Entrez des unités de papier [Pouces/Millimètres] <Pouces>: _M
+Entrez une orientation du dessin [Portrait/pAysage] <pAysage>: _P
+Entrez l'échelle du tracé (Millimètres tracé = Unités de dessin) ou [Plein format] <1:1>: 1:2
+Tracé avec styles de tracé? [Oui/Non] <Oui>: _N
+Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>: _N
+Commande: outc5.pdf
+Commande inconnue "PDF".  Appuyez sur F1 pour obtenir de l'aide.
+== case 3-c6
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _W
+Spécifiez le premier coin: 0,0
+Spécifiez le coin opposé: 60,30
+Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>: ISO A4 (210.00 x 297.00 MM)
+Entrez des unités de papier [Pouces/Millimètres] <Pouces>: _M
+Entrez une orientation du dessin [Portrait/pAysage] <pAysage>: _P
+Entrez l'échelle du tracé (Millimètres tracé = Unités de dessin) ou [Plein format] <Plein format>: 1:2
+Tracé avec styles de tracé? [Oui/Non] <Oui>: _Y
+Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>: .
+Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>: _N
+Entrez le nom du fichier <c6-Model.pdf>: outc6.pdf
+Zone effective du tracé:  30.00 de large par 15.00 de haut
+Fenêtre de tracé 2.
+Commande: (princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+VARS (0 2 0 1 Model)
+"\nVARS (0 2 0 1 Model)\n"
+Commande: (princ (strcat "\nSET " (vl-princ-to-string (vl-remove-if-not (function (lambda (p) (member (car p) (list 2 4 7 40 41 44 45 46 47 70 72 73 74 75 142 143)))) (entget (cdr (assoc -1 (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) "Model")))))) "\n"))
+SET ((2 . none_device) (4 . ANSI_A_(8.50_x_11.00_Inches)) (40 . 6.35) (41 . 19.05) (44 . 215.9) (45 . 279.4) (46 . 0.0) (47 . 0.0) (142 . 1.0) (143 . 2.5849) (70 . 11952) (72 . 0) (73 . 1) (74 . 0) (7 . ) (75 . 0) (70 . 1))
+"\nSET ((2 . none_device) (4 . ANSI_A_(8.50_x_11.00_Inches)) (40 . 6.35) (41 . 19.05) (44 . 215.9) (45 . 279.4) (46 . 0.0) (47 . 0.0) (142 . 1.0) (143 . 2.5849) (70 . 11952) (72 . 0) (73 . 1) (74 . 0) (7 . ) (75 . 0) (70 . 1))\n"
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Fenêtre>:
+Spécifiez le premier coin: _Y
+Spécification de fenêtre non valable.
+-- outc6.pdf in points from the upper left corner of the page as shown: PAGE 0 0 595 842 | clip 14,752 99,794 | stro 14,752 99,794 | stro 56,752 99,787
+== case 3-c7
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: FOO
+Entrez le nom du fichier <c7-Model.pdf>:
+Zone effective du tracé:  4.83 de large par 9.66 de haut
+Fenêtre de tracé 2.
+== case 3-c8
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>:
+Entrez des unités de papier [Pouces/Millimètres] <Pouces>: FOO
+.-EXPORTER
+Choix de l'option incorrect.
+== case 3-c9
+Commande: (progn (setvar "EXPORTMODELSPACE" 1) (setvar "EXPORTEPLOTFORMAT" 1) (setvar "EXPORTPAGESETUP" 1) (princ))
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Dwf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Etendu>: _D
+Configuration de tracé détaillée? [Oui/Non] <Non>: _N
+Entrez le nom du fichier <c9-Model.pdf>: outc9.pdf
+Zone effective du tracé:  5.47 de large par 9.66 de haut
+Fenêtre de tracé 2.
+Commande: (princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+VARS (0 0 0 0 Model)
+"\nVARS (0 0 0 0 Model)\n"
+-- outc9.pdf in points from the upper left corner of the page as shown: PAGE 0 0 792 612 | clip 48,204 744,598 | stro 134,293 744,598
+== case 3-d1
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>:
+Entrez des unités de papier [Pouces/Millimètres] <Pouces>:
+Entrez une orientation du dessin [Portrait/pAysage] <pAysage>:
+Entrez l'échelle du tracé (Pouces tracé = Unités de dessin) ou [Plein format] <Plein format>:
+Tracé avec styles de tracé? [Oui/Non] <Oui>:
+Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>: BAD.ctb
+.-EXPORTER
+Choix de l'option incorrect.
+== case 3-d2
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>: ?
+Tailles de support disponibles.
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>:
+Entrez des unités de papier [Pouces/Millimètres] <Pouces>:
+Entrez une orientation du dessin [Portrait/pAysage] <pAysage>:
+Entrez l'échelle du tracé (Pouces tracé = Unités de dessin) ou [Plein format] <Plein format>:
+Tracé avec styles de tracé? [Oui/Non] <Oui>:
+Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>:
+Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>:
+Entrez le nom du fichier <d2-Model.pdf>: outd2.pdf
+Zone effective du tracé:  4.83 de large par 9.66 de haut
+Fenêtre de tracé 2.
+-- outd2.pdf in points from the upper left corner of the page as shown: PAGE 0 0 792 612 | clip 48,250 744,598 | stro 48,250 744,598 | stro 257,285 535,563
+== case 3-d3
+Commande: (progn (setvar "EXPORTPAPERSPACE" 1) (setvar "TILEMODE" 0) (princ))
+Régénération de la présentation.
+Régénération de l'objet - fenêtres en mémoire cache.
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Toutes les présentations>:
+Configuration de tracé détaillée? [Oui/Non] <Non>: outd3.pdf
+Entrez le nom du fichier <d3-Layout1.pdf>: (princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+VARS (0 0 0 0 Layout1)
+"\nVARS (0 0 0 0 Layout1)\n"
+Zone effective du tracé:  8.50 de large par 11.00 de haut
+Zone effective du tracé:  6.40 de large par 8.40 de haut
+Fenêtre de tracé 2.
+Fenêtre de tracé 1.
+== case 3-d4
+Commande: (command "_.-PLOT" "_Y" "Layout1" "DWG To PDF.pc3" "ISO A4 (297.00 x 210.00 MM)" "_M" "_P" "_N" "_E" "1:2" "10,20" "_Y" "" "_Y" "_N" "_N" "_N" "outp4.pdf" "_Y" "_N")
+_.-PLOT Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez un nom de présentation ou [?] <Layout1>: Layout1 Entrez un nom de périphérique de sortie ou [?] <Aucun(e)>: DWG To PDF.pc3 Entrez une taille de papier ou [?] <ANSI A (11.00 x 8.50 pouces)>: ISO A4 (297.00 x 210.00 MM) Entrez des unités de papier [Pouces/Millimètres] <Pouces>: _M Entrez une orientation du dessin [Portrait/pAysage] <Portrait>: _P Tracé avec symétrie verticale? [Oui/Non] <Non>: _N Entrez la zone du tracé [Affichage/Etendu/Présentation/Vue/Fenêtre] <Présentation>: _E Entrez l'échelle du tracé (Millimètres tracé = Unités de dessin) ou [Plein format] <1:1>: 1:2 Entrez un décalage de tracé (x,y) ou [Centre] <0.00,0.00>: 10,20 Tracé avec styles de tracé? [Oui/Non] <Oui>: _Y Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>: Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>: _Y Mettre à l'échelle les épaisseurs de ligne avec l'échelle de tracé? [Oui/Non] <Non>: _N Tracer l'espace papier en premier? [Oui/Non] <Non>: _N Masquer les objets de l'espace papier? [Oui/Non] <Non>: _N
+Commande: nil
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Présentation courante>: _C
+Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>:
+Entrez des unités de papier [Pouces/Millimètres] <Pouces>:
+Entrez une orientation du dessin [Portrait/pAysage] <pAysage>:
+Entrez l'échelle du tracé (Pouces tracé = Unités de dessin) ou [Plein format] <1:2>:
+Tracé avec styles de tracé? [Oui/Non] <Oui>:
+Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>:
+Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>:
+Entrez le nom du fichier <d4-Layout1.pdf>: outd4.pdf
+Zone effective du tracé:  8.11 de large par 9.66 de haut
+Zone effective du tracé:  3.20 de large par 4.20 de haut
+Fenêtre de tracé 2.
+Fenêtre de tracé 1.
+-- outd4.pdf in points from the upper left corner of the page as shown: PAGE 0 0 792 612 | clip 77,311 379,541 | stro 79,351 377,501 | stro 168,366 288,486 | clip 48,14 744,598 | stro 77,311 379,541
+== case 4-e1
+Commande: (progn (setvar "EXPORTPAPERSPACE" 1) (setvar "CTAB" "Layout2") (setvar "CTAB" "Layout1") (princ))
+Régénération de la présentation.
+Régénération de l'objet - fenêtres en mémoire cache.
+Régénération de la présentation.
+Régénération de l'objet - fenêtres en mémoire cache.
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <dwfX>_P
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Toutes les présentations>:
+Configuration de tracé détaillée? [Oui/Non] <Non>: _N
+Entrez le nom du fichier <e1-Layout1.pdf>: oute1.pdf
+Zone effective du tracé:  8.50 de large par 11.00 de haut
+Zone effective du tracé:  6.40 de large par 8.40 de haut
+Fenêtre de tracé 2.
+Fenêtre de tracé 1.
+Commande: (princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+VARS (0 0 0 0 Layout1)
+"\nVARS (0 0 0 0 Layout1)\n"
+-- oute1.pdf in points from the upper left corner of the page as shown: PAGE 0 0 792 612 | clip 76,94 680,554 | stro 79,175 677,473 | stro 258,204 498,444 | clip 0,0 792,612 | stro 76,94 680,554
+== case 4-e2
+Commande: (progn (setvar "EXPORTPAPERSPACE" 1) (setvar "CTAB" "Layout2") (setvar "CTAB" "Layout1") (princ))
+Régénération de la présentation.
+Régénération de l'objet - fenêtres en mémoire cache.
+Régénération de la présentation.
+Régénération de l'objet - fenêtres en mémoire cache.
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Présentation courante/Toutes les présentations]<Toutes les présentations>:
+Configuration de tracé détaillée? [Oui/Non] <Non>: _Y
+Entrez une taille de papier ou [?] <ANSI A (8.50 x 11.00 pouces)>:
+Entrez des unités de papier [Pouces/Millimètres] <Pouces>:
+Entrez une orientation du dessin [Portrait/pAysage] <pAysage>:
+Entrez l'échelle du tracé (Pouces tracé = Unités de dessin) ou [Plein format] <1:1>: _F
+Tracé avec styles de tracé? [Oui/Non] <Oui>:
+Entrez le nom d'une table de tracés ou [?] (entrez . pour aucune) <>:
+Tracer avec épaisseurs de ligne? [Oui/Non] <Oui>:
+Entrez le nom du fichier <e2-Layout1.pdf>: oute2.pdf
+Zone effective du tracé:  8.11 de large par 9.66 de haut
+Zone effective du tracé:  6.40 de large par 8.40 de haut
+Fenêtre de tracé 2.
+Fenêtre de tracé 1.
+Commande: (princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+VARS (0 0 0 1 Layout1)
+"\nVARS (0 0 0 1 Layout1)\n"
+-- oute2.pdf in points from the upper left corner of the page as shown: PAGE 0 0 792 612 | clip 124,80 729,540 | stro 128,161 725,459 | stro 307,190 546,430 | clip 48,14 744,598 | stro 124,80 729,540
+== case 4-e3
+Commande: _.-EXPORT
+Entrer le format de fichier [Dwf/dwfX/Pdf] <Pdf>_P
+Entrer la zone du tracé [Affichage/Etendu/Fenêtre] <Affichage>: _E
+Configuration de tracé détaillée? [Oui/Non] <Non>: _N
+Entrez le nom du fichier <e3-Model.pdf>: oute3.pdf
+oute3.pdf existe déjà. Remplacer? [Oui/Non] <Non>_Y
+Zone effective du tracé:  4.83 de large par 9.66 de haut
+Fenêtre de tracé 2.
+Commande: (princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+VARS (0 1 0 0 Model)
+"\nVARS (0 1 0 0 Model)\n"
+-- oute3.pdf in points from the upper left corner of the page as shown: PAGE 0 0 792 612 | clip 48,250 744,598 | stro 48,250 744,598 | stro 257,285 535,563
