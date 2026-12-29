@@ -2026,6 +2026,25 @@ BricsCAD, the others as AutoCAD. A warning under --strict too: it depends on the
  '(("probe" . "probes/sunset/probe-dictionary-functions-2.lsp") ("probe" . "probes/sunset/probe-ldata-objects.lsp")))
 
 (register-dialect-warning
+ :tag "unicode-escape"
+ :title "\\U+XXXX in a string literal"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "LOAD or READ; the escape, and its place; what AutoCAD does; what BricsCAD does"
+ :example ": [unicode-escape] in C:DEMO: READ given \\U+00E9 in a string: these seven characters on AutoCAD, the character that it means on BricsCAD"
+ :strict :warn
+ :dialects
+ "\\U+XXXX or \\u+XXXX with four hexadecimal digits: AutoCAD 2022 keeps the seven characters,
+backslash included, and the texts of a drawing show the character. BricsCAD V25 makes it the
+character, in LOAD and in READ. Another \\U is \"UU\" on AutoCAD, \"U\" on BricsCAD. The dialects
+of the two products do as they do, the others keep what follows the backslash."
+ :rationale
+ "STRLEN, SUBSTR and comparisons give other results with the same source file. (chr 233) or
+the character itself in an UTF-8 file means the same on both."
+ :references
+ '(("probe" . "probes/sunset/probe-quote-and-unicode-2.lsp")))
+
+(register-dialect-warning
  :tag "character-code"
  :title "Character codes outside 0 to 255"
  :kind :vendor-divergence

@@ -136,6 +136,9 @@ block-comment lexeme per BLOCK-COMMENT-LEXEME-P."
                    (:right-paren
                     (parser-error token :unexpected-right-paren
                                   "Unexpected right parenthesis."))
+                   ;; an error on both products, in READ and in LOAD (probe-read-of-bad-texts.lsp)
+                   (:bad-string
+                    (error 'syntax-error :format-control "~A" :format-arguments (list (token-value token))))
                    (:eof
                     (parser-error token :unexpected-eof
                                   "Unexpected end of input."))

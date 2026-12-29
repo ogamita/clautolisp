@@ -267,11 +267,20 @@ the mantissa's sign when its exponent is positive, 0.0 when it is negative."
                 (incf line)
                 (setf column 1))
                ((char= ch #\")
-                (return (values (1+ index) line (1+ column))))
+                (return-from recover-after-string-error (values (1+ index) line (1+ column))))
                (t
                 (incf index)
                 (incf column))))
     (values index line column)))
+
+(defun unicode-escape-at-p (text index)
+  "Whether TEXT has \\U+ or \\u+ and four hexadecimal digits at INDEX."
+  (and (<= (+ index 7) (length text))
+       (char= #\\ (char text index))
+       (char-equal #\u (char text (1+ index)))
+       (char= #\+ (char text (+ index 2)))
+       (loop for i from (+ index 3) below (+ index 7)
+             always (hex-digit-p (char text i)))))
 
 (defun scan-unicode-escape (text backslash-index line column options)
   (let* ((length (length text))
@@ -289,10 +298,11 @@ the mantissa's sign when its exponent is positive, 0.0 when it is negative."
                          always (hex-digit-p (char text index))))
         (let ((end-column (+ column (- digit-end backslash-index))))
           (return-from scan-unicode-escape
+            ;; what follows may end the string
             (values nil
-                    digit-end
+                    digit-start
                     line
-                    end-column
+                    (+ column (- digit-start backslash-index))
                     (list
                      (make-diagnostic
                       :severity :error
@@ -359,28 +369,23 @@ clautolisp (no product) keeps every character (\"A\" NUL \"B\")."
       (let ((ch (char text index)))
         (cond
           ((char= ch #\")
-           (if (and (< (1+ index) length)
-                    (char= (char text (1+ index)) #\"))
-               (progn
-                 (write-char #\" value-out)
-                 (incf index 2)
-                 (incf column 2))
-               (let* ((end-index (1+ index))
-                      (end-column (1+ column))
-                      (lexeme (subseq text start-index end-index)))
-                 (return
-                   (values
-                    (make-token
-                     :kind :string
-                     :lexeme lexeme
-                     :value (apply-string-nul-policy
-                             (get-output-stream-string value-out))
-                     :span (make-span options line0 col0 line end-column)
-                    :acceptance-mode :strict)
-                    end-index
-                    line
-                    end-column
-                    '())))))
+           ;; "a""b" is two strings on AutoCAD 2022 and BricsCAD V25 (probe-read-of-bad-texts.lsp)
+           (let* ((end-index (1+ index))
+                  (end-column (1+ column))
+                  (lexeme (subseq text start-index end-index)))
+             (return
+               (values
+                (make-token
+                 :kind :string
+                 :lexeme lexeme
+                 :value (apply-string-nul-policy
+                         (get-output-stream-string value-out))
+                 :span (make-span options line0 col0 line end-column)
+                 :acceptance-mode :strict)
+                end-index
+                line
+                end-column
+                '()))))
           ;; An octal escape: \ and one to three octal digits, the character
           ;; of that code ("\101" is "A", "\377" code 255) on AutoCAD 2022
           ;; and BricsCAD V25 / V26 (probe reader-printer, 2026-10-28).
@@ -402,6 +407,29 @@ clautolisp (no product) keeps every character (\"A\" NUL \"B\")."
                          value-out)
            (incf index 2)
            (incf column 2))
+          ;; the products differ on \U, so the caller is told; what it becomes is seen below
+          ((when (and (char= ch #\\)
+                      (< (1+ index) length)
+                      (char-equal (char text (1+ index)) #\u))
+             (signal 'clautolisp.autolisp-reader:unicode-escape-in-string-literal
+                     :source-name (reader-options-source-name options)
+                     :line line
+                     :escape (subseq text index (+ index (if (unicode-escape-at-p text index) 7 2))))
+             nil))
+          ;; \U+XXXX stays as it is on AutoCAD; another \U there is "UU"
+          ((and (char= ch #\\)
+                (< (1+ index) length)
+                (char-equal (char text (1+ index)) #\u)
+                (reader-dialect-feature :string-escape-unicode-kept))
+           (cond ((unicode-escape-at-p text index)
+                  (write-string text value-out :start index :end (+ index 7))
+                  (incf index 7)
+                  (incf column 7))
+                 (t
+                  (write-char (char text (1+ index)) value-out)
+                  (write-char (char text (1+ index)) value-out)
+                  (incf index 2)
+                  (incf column 2))))
           ((and (char= ch #\\)
                 (< (1+ index) length)
                 (digit-char-p (char text (1+ index)) 8))
@@ -715,6 +743,10 @@ symbol 1, +.5 the symbol +. BricsCAD keeps the dots (A.B, 1.5.2, +.5)."
               (classify-lexeme-token lexeme span options)
             (values token index line column diagnostics))))))
 
+(defvar *bad-strings-as-tokens* nil
+  "True when a string literal that is not valid makes a token :BAD-STRING, whose value is the diagnostic: the parser
+signals it when it comes to it.")
+
 (defun scan-tokens (text options)
   (let ((tokens '())
         (diagnostics '())
@@ -783,8 +815,13 @@ symbol 1, +.5 the symbol +. BricsCAD keeps the dots (A.B, 1.5.2, +.5)."
                    ((char= ch #\")
                     (multiple-value-bind (token next-index next-line next-column diags)
                         (scan-string-literal text index line column options)
-                      (when token
-                        (emit token))
+                      (cond (token (emit token))
+                            (*bad-strings-as-tokens*
+                             (emit (make-token :kind :bad-string
+                                               :lexeme (subseq text index next-index)
+                                               :value (first diags)
+                                               :span (make-span options line column next-line next-column)
+                                               :acceptance-mode :strict))))
                       (emit-diagnostics diags)
                       (setf index next-index
                             line next-line

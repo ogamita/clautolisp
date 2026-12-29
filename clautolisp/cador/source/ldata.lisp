@@ -145,7 +145,7 @@ from the last key to the first on AutoCAD."
                                           when (and (consp pair) (eql 300 (car pair)))
                                             collect (or (cador-string-value (cdr pair)) ""))))
          (form (and (string/= text "")
-                    (handler-case (clautolisp.autolisp-runtime:autolisp-read-from-string text)
+                    (handler-case (clautolisp.autolisp-runtime:autolisp-read-from-string text :extended-string-escapes-p t)
                       (error () (return-from %ldata-value nil)))))
          (apart nil))
     (labels ((stand-in (value)

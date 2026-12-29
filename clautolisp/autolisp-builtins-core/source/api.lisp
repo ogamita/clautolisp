@@ -4377,7 +4377,9 @@ in issues/closed/read-string-does-not-skip-comments.issue."
 
 (defun %builtin-read-parse (text)
   (handler-case
-      (autolisp-read-from-string text)
+      (handler-bind ((clautolisp.autolisp-reader:unicode-escape-in-string-literal
+                       (lambda (condition) (clautolisp.autolisp-runtime:emit-unicode-escape-in-string-warning condition "READ"))))
+        (autolisp-read-from-string text :extended-string-escapes-p (%bricscad-printer-p)))
     (autolisp-runtime-error (condition)
       (error 'autolisp-runtime-error
              :code :invalid-read-syntax
@@ -5104,9 +5106,15 @@ character is escaped -- tab, newline, return and escape by name (\\t \\n \\r
     (with-output-to-string (out)
       (write-char #\" out)
       (loop for character across string
+            for index from 0
             for code = (char-code character)
             do (case character
-                 (#\\ (write-string "\\\\" out))
+                 ;; the backslash of \U+XXXX is not doubled on AutoCAD
+                 (#\\ (write-string (if (and (eq :autocad (%vendor-product))
+                                            (clautolisp.autolisp-reader.internal:unicode-escape-at-p string index))
+                                       "\\"
+                                       "\\\\")
+                                   out))
                  (#\" (write-string "\\\"" out))
                  (#\Tab (write-string "\\t" out))
                  (#\Newline (write-string "\\n" out))
@@ -5200,6 +5208,14 @@ element (or the dotted tail) of a list being printed; STREAM-P: PRIN1 / PRINC
                          ((stringp (cdr pair)) (cdr pair))
                          (t (autolisp-value->string (cdr pair) t t))))
            (format nil "#<VARIANT>"))))
+    ;; BricsCAD writes 'A and #'A (probe-quote-and-unicode.lsp)
+    ((and (consp object) (consp (cdr object)) (null (cddr object))
+          (typep (car object) 'autolisp-symbol)
+          (member (autolisp-symbol-name (car object)) '("QUOTE" "FUNCTION") :test #'string=)
+          (%bricscad-printer-p))
+     (concatenate 'string
+                  (if (string= "QUOTE" (autolisp-symbol-name (car object))) "'" "#'")
+                  (autolisp-value->string (cadr object) princp t)))
     ((consp object)
      (with-output-to-string (out)
        (labels ((emit-tail (tail)

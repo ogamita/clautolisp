@@ -34,6 +34,10 @@
    #:lone-cr-in-string-literal-source-name
    #:lone-cr-in-string-literal-line
    #:lone-cr-in-string-literal-column
+   #:unicode-escape-in-string-literal
+   #:unicode-escape-in-string-literal-source-name
+   #:unicode-escape-in-string-literal-line
+   #:unicode-escape-in-string-literal-escape
    #:source-decoding-error
    #:source-decoding-error-pathname
    #:source-decoding-error-encoding
@@ -158,6 +162,7 @@
    #:autolisp-infinity-p
    #:autolisp-nan
    #:autolisp-nan-p
+   #:unicode-escape-at-p
    #:autolisp-nan-negative-p
    #:combine-spans
    #:clone-reader-options

@@ -478,6 +478,7 @@
    #:emit-clautolisp-sysvar-warning
    #:emit-errno-setvar-warning
    #:emit-setvar-readback-warning
+   #:emit-unicode-escape-in-string-warning
    #:printer-explicit-nil-file-action
    #:emit-error-message-lost-warning
    ;; encoding-replacement-character-option: the replacement policy and its
