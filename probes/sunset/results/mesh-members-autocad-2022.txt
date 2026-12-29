@@ -1,0 +1,155 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+== mesh of level 0 "AcDbSubDMesh"
+  get Smoothness TT 0
+  get SmoothingLevel nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: SmoothingLevel")
+  get Watertight nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Watertight")
+  get Volume nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Volume")
+  get SurfaceArea nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: SurfaceArea")
+  get Area nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Area")
+  get VertexCount Tnil 8
+  get NumberOfVertices nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: NumberOfVertices")
+  get NumVertices nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: NumVertices")
+  get FaceCount Tnil 6
+  get NumberOfFaces nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: NumberOfFaces")
+  get NumFaces nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: NumFaces")
+  get EdgeCount nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: EdgeCount")
+  get Vertex nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Vertex")
+  get Vertices nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Vertices")
+  get Coordinates TT (variant 8197 (0.0 0.0 0.0 4.0 0.0 0.0 4.0 4.0 0.0 0.0 4.0 0.0 0.0 0.0 4.0 4.0 0.0 4.0 4.0 4.0 4.0 0.0 4.0 4.0))
+  get Coordinate TT (ERROR "nombre de paramètres réels insuffisant")
+  get Coordinate3d nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Coordinate3d")
+  get Faces nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Faces")
+  get Edges nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Edges")
+  get Crease nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Crease")
+  get CreaseType nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: CreaseType")
+  get CreaseLevel nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: CreaseLevel")
+  get Level nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Level")
+  get SubdivisionLevel nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: SubdivisionLevel")
+  get MeshType nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: MeshType")
+  get Closed nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Closed")
+  get Normal nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Normal")
+  get Centroid nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Centroid")
+  get Material TT "ByLayer"
+  get ShadowDisplay nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: ShadowDisplay")
+  get EntityType Tnil 49
+  get EntityName Tnil "AcDbSubDMesh"
+  get Type nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Type")
+  get Length nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Length")
+  get Width nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Width")
+  get Height nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Height")
+  get OverrideType nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: OverrideType")
+== mesh of level 1 "AcDbSubDMesh"
+  get Smoothness TT 1
+  get SmoothingLevel nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: SmoothingLevel")
+  get Watertight nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Watertight")
+  get Volume nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Volume")
+  get SurfaceArea nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: SurfaceArea")
+  get Area nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Area")
+  get VertexCount Tnil 8
+  get NumberOfVertices nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: NumberOfVertices")
+  get NumVertices nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: NumVertices")
+  get FaceCount Tnil 6
+  get NumberOfFaces nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: NumberOfFaces")
+  get NumFaces nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: NumFaces")
+  get EdgeCount nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: EdgeCount")
+  get Vertex nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Vertex")
+  get Vertices nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Vertices")
+  get Coordinates TT (variant 8197 (0.8889 0.8889 0.8889 3.1111 0.8889 0.8889 3.1111 3.1111 0.8889 0.8889 3.1111 0.8889 0.8889 0.8889 3.1111 3.1111 0.8889 3.1111 3.1111 3.1111 3.1111 0.8889 3.1111 3.1111 2.0 3.5 0.5 3.5 2.0 0.5 2.0 0.5 0.5 0.5 2.0 0.5 2.0 0.0 4.0 3.5 2.0 3.5 2.0 3.5 3.5 0.5 2.0 3.5 3.5 0.5 2.0 0.5 0.5 2.0 3.5 3.5 2.0 0.5 3.5 2.0 2.0 2.0 0.0 2.0 2.0 4.0 2.0 0.0 2.0 4.0 2.0 2.0 2.0 4.0 2.0 0.0 2.0 2.0 0.8889 0.8889 3.1111 2.0 0.0 4.0 3.1111 0.8889 3.1111 2.0 0.0 4.0 3.1111 0.8889 3.1111 2.0 0.0 4.0 0.8889 0.8889 3.1111 2.0 0.0 4.0))
+  get Coordinate TT (ERROR "nombre de paramètres réels insuffisant")
+  get Coordinate3d nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Coordinate3d")
+  get Faces nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Faces")
+  get Edges nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Edges")
+  get Crease nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Crease")
+  get CreaseType nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: CreaseType")
+  get CreaseLevel nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: CreaseLevel")
+  get Level nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Level")
+  get SubdivisionLevel nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: SubdivisionLevel")
+  get MeshType nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: MeshType")
+  get Closed nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Closed")
+  get Normal nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Normal")
+  get Centroid nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Centroid")
+  get Material TT "ByLayer"
+  get ShadowDisplay nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: ShadowDisplay")
+  get EntityType Tnil 49
+  get EntityName Tnil "AcDbSubDMesh"
+  get Type nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Type")
+  get Length nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Length")
+  get Width nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Width")
+  get Height nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Height")
+  get OverrideType nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: OverrideType")
+  put Smoothness 0 -> nil now 0 level 0
+  put Smoothness 1 -> nil now 1 level 1
+  put Smoothness 2 -> nil now 2 level 2
+  put Smoothness 4 -> nil now 4 level 4
+  put Smoothness 5 -> (ERROR "Erreur Automation Non valable") now 4 level 4
+  put Smoothness -1 -> (ERROR "Erreur Automation Non valable") now 0 level 0
+  put Smoothness 1.0 -> nil now 1 level 1
+  put Smoothness "2" -> nil now 2 level 2
+  put Smoothness 1 -> nil now 1 level 1
+  method Copy T
+  method Erase T
+  method Explode nil
+  method Move T
+  method Rotate3D T
+  method ScaleEntity T
+  method Mirror T
+  method TransformBy T
+  method Offset nil
+  method Highlight T
+  method Smooth nil
+  method Refine nil
+  method ConvertToSolid nil
+  method IntersectWith T
+  method GetBoundingBox T
+  method SetPattern nil
+  box ((0.0 0.0 0.0) (4.0 4.0 4.0))
+  copy ("AcDbSubDMesh" 1)
+== after MESH "AcDbSubDMesh"
+  get Smoothness TT 0
+  get Watertight nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Watertight")
+  get Volume nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Volume")
+  get SurfaceArea nilnil (ERROR "Le serveur ActiveX a renvoyé l'erreur: nom inconnu: SurfaceArea")
+  get VertexCount Tnil 66
+  get FaceCount Tnil 72
+== properties
+ getpropertyvalue EXRXSUBR
+ dumpallproperties EXRXSUBR
+  prop Smoothness (ERROR "Demande ADS erronée")
+  prop SmoothnessLevel (ERROR "Demande ADS erronée")
+  prop SubdivideLevel (ERROR "Demande ADS erronée")
+  prop SubDLevel (ERROR "Demande ADS erronée")
+  prop SubdivisionLevel (ERROR "Demande ADS erronée")
+  prop NumberOfFaces 6
+  prop NumFaces (ERROR "Demande ADS erronée")
+  prop FaceCount (ERROR "Demande ADS erronée")
+  prop NumberOfVertices 8
+  prop VertexCount (ERROR "Demande ADS erronée")
+  prop NumberOfEdges 12
+  prop ComputeVolume (ERROR "Demande ADS erronée")
+  prop ComputeSurfaceArea (ERROR "Demande ADS erronée")
+  prop Volume (ERROR "Demande ADS erronée")
+  prop SurfaceArea (ERROR "Demande ADS erronée")
+  prop Watertight 1
+  prop IsWatertight (ERROR "Demande ADS erronée")
+  prop CastShadows 1
+ getpropertyvalue EXRXSUBR
+ dumpallproperties EXRXSUBR
+  prop Smoothness (ERROR "Demande ADS erronée")
+  prop SmoothnessLevel (ERROR "Demande ADS erronée")
+  prop SubdivideLevel (ERROR "Demande ADS erronée")
+  prop SubDLevel (ERROR "Demande ADS erronée")
+  prop SubdivisionLevel (ERROR "Demande ADS erronée")
+  prop NumberOfFaces 6
+  prop NumFaces (ERROR "Demande ADS erronée")
+  prop FaceCount (ERROR "Demande ADS erronée")
+  prop NumberOfVertices 8
+  prop VertexCount (ERROR "Demande ADS erronée")
+  prop NumberOfEdges 12
+  prop ComputeVolume (ERROR "Demande ADS erronée")
+  prop ComputeSurfaceArea (ERROR "Demande ADS erronée")
+  prop Volume (ERROR "Demande ADS erronée")
+  prop SurfaceArea (ERROR "Demande ADS erronée")
+  prop Watertight 1
+  prop IsWatertight (ERROR "Demande ADS erronée")
+  prop CastShadows 1
+END

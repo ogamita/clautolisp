@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.282 / alfe 2.6.282 /
-read-autolisp 2.6.282). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.283 / alfe 2.6.283 /
+read-autolisp 2.6.283). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2105,6 +2105,12 @@ faces of a mesh object, smoothed by its level, in the order of the product; CONV
 with flat sides of one (in the AutoCAD dialects while SMOOTHMESHCONVERT is 2 or 3; the smooth sides that 0 and 1 stand for are not
 done). The points, their numbers and the creases are those of AutoCAD 2022. A DWG file with a mesh object, which AutoCAD refused as
 a whole, opens there now and keeps the creases. SETVAR takes SMOOTHMESHCONVERT 0 in the AutoCAD dialects.
+
+*2.6.283*: *Sides, edges and corners of meshes.* From AutoCAD: MESHEXTRUDE (a height, a taper, a direction or a line as the path;
+neighbours together or each for itself), MESHMERGE, MESHSPLIT, MESHCOLLAPSE, MESHSPIN, MESHCAP (edges or a chain), MESHCREASE and
+MESHUNCREASE. The parts are picked at points where the mesh shows them at its level of smoothness, or by a window. The numbers of
+the points and the sides of the results are those of AutoCAD 2022. The object of a mesh is an AcDbSubDMesh, and has the properties
+Smoothness, VertexCount, FaceCount, Coordinates and Coordinate, as on AutoCAD; BricsCAD has none of the five.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

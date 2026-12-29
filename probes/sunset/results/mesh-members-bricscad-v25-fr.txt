@@ -1,0 +1,155 @@
+product "BricsCAD" "25.0 BricsCAD"
+== mesh of level 0 "AcDbSubDMesh"
+  get Smoothness nilnil (ERROR "Automation Error. Property [SMOOTHNESS] not available")
+  get SmoothingLevel nilnil (ERROR "Automation Error. Property [SMOOTHINGLEVEL] not available")
+  get Watertight nilnil (ERROR "Automation Error. Property [WATERTIGHT] not available")
+  get Volume nilnil (ERROR "Automation Error. Property [VOLUME] not available")
+  get SurfaceArea nilnil (ERROR "Automation Error. Property [SURFACEAREA] not available")
+  get Area nilnil (ERROR "Automation Error. Property [AREA] not available")
+  get VertexCount nilnil (ERROR "Automation Error. Property [VERTEXCOUNT] not available")
+  get NumberOfVertices nilnil (ERROR "Automation Error. Property [NUMBEROFVERTICES] not available")
+  get NumVertices nilnil (ERROR "Automation Error. Property [NUMVERTICES] not available")
+  get FaceCount nilnil (ERROR "Automation Error. Property [FACECOUNT] not available")
+  get NumberOfFaces nilnil (ERROR "Automation Error. Property [NUMBEROFFACES] not available")
+  get NumFaces nilnil (ERROR "Automation Error. Property [NUMFACES] not available")
+  get EdgeCount nilnil (ERROR "Automation Error. Property [EDGECOUNT] not available")
+  get Vertex nilnil (ERROR "Automation Error. Property [VERTEX] not available")
+  get Vertices nilnil (ERROR "Automation Error. Property [VERTICES] not available")
+  get Coordinates nilnil (ERROR "Automation Error. Property [COORDINATES] not available")
+  get Coordinate nilnil (ERROR "Automation Error. Property [COORDINATE] not available")
+  get Coordinate3d nilnil (ERROR "Automation Error. Property [COORDINATE3D] not available")
+  get Faces nilnil (ERROR "Automation Error. Property [FACES] not available")
+  get Edges nilnil (ERROR "Automation Error. Property [EDGES] not available")
+  get Crease nilnil (ERROR "Automation Error. Property [CREASE] not available")
+  get CreaseType nilnil (ERROR "Automation Error. Property [CREASETYPE] not available")
+  get CreaseLevel nilnil (ERROR "Automation Error. Property [CREASELEVEL] not available")
+  get Level nilnil (ERROR "Automation Error. Property [LEVEL] not available")
+  get SubdivisionLevel nilnil (ERROR "Automation Error. Property [SUBDIVISIONLEVEL] not available")
+  get MeshType nilnil (ERROR "Automation Error. Property [MESHTYPE] not available")
+  get Closed nilnil (ERROR "Automation Error. Property [CLOSED] not available")
+  get Normal nilnil (ERROR "Automation Error. Property [NORMAL] not available")
+  get Centroid nilnil (ERROR "Automation Error. Property [CENTROID] not available")
+  get Material TT "ByLayer"
+  get ShadowDisplay nilnil (ERROR "Automation Error. Property [SHADOWDISPLAY] not available")
+  get EntityType Tnil (ERROR "Automation Error E_NOTIMPL; [IAcadEntity] function [ENTITYTYPE] not implemented yet\n")
+  get EntityName Tnil "AcDbSubDMesh"
+  get Type nilnil (ERROR "Automation Error. Property [TYPE] not available")
+  get Length nilnil (ERROR "Automation Error. Property [LENGTH] not available")
+  get Width nilnil (ERROR "Automation Error. Property [WIDTH] not available")
+  get Height nilnil (ERROR "Automation Error. Property [HEIGHT] not available")
+  get OverrideType nilnil (ERROR "Automation Error. Property [OVERRIDETYPE] not available")
+== mesh of level 1 "AcDbSubDMesh"
+  get Smoothness nilnil (ERROR "Automation Error. Property [SMOOTHNESS] not available")
+  get SmoothingLevel nilnil (ERROR "Automation Error. Property [SMOOTHINGLEVEL] not available")
+  get Watertight nilnil (ERROR "Automation Error. Property [WATERTIGHT] not available")
+  get Volume nilnil (ERROR "Automation Error. Property [VOLUME] not available")
+  get SurfaceArea nilnil (ERROR "Automation Error. Property [SURFACEAREA] not available")
+  get Area nilnil (ERROR "Automation Error. Property [AREA] not available")
+  get VertexCount nilnil (ERROR "Automation Error. Property [VERTEXCOUNT] not available")
+  get NumberOfVertices nilnil (ERROR "Automation Error. Property [NUMBEROFVERTICES] not available")
+  get NumVertices nilnil (ERROR "Automation Error. Property [NUMVERTICES] not available")
+  get FaceCount nilnil (ERROR "Automation Error. Property [FACECOUNT] not available")
+  get NumberOfFaces nilnil (ERROR "Automation Error. Property [NUMBEROFFACES] not available")
+  get NumFaces nilnil (ERROR "Automation Error. Property [NUMFACES] not available")
+  get EdgeCount nilnil (ERROR "Automation Error. Property [EDGECOUNT] not available")
+  get Vertex nilnil (ERROR "Automation Error. Property [VERTEX] not available")
+  get Vertices nilnil (ERROR "Automation Error. Property [VERTICES] not available")
+  get Coordinates nilnil (ERROR "Automation Error. Property [COORDINATES] not available")
+  get Coordinate nilnil (ERROR "Automation Error. Property [COORDINATE] not available")
+  get Coordinate3d nilnil (ERROR "Automation Error. Property [COORDINATE3D] not available")
+  get Faces nilnil (ERROR "Automation Error. Property [FACES] not available")
+  get Edges nilnil (ERROR "Automation Error. Property [EDGES] not available")
+  get Crease nilnil (ERROR "Automation Error. Property [CREASE] not available")
+  get CreaseType nilnil (ERROR "Automation Error. Property [CREASETYPE] not available")
+  get CreaseLevel nilnil (ERROR "Automation Error. Property [CREASELEVEL] not available")
+  get Level nilnil (ERROR "Automation Error. Property [LEVEL] not available")
+  get SubdivisionLevel nilnil (ERROR "Automation Error. Property [SUBDIVISIONLEVEL] not available")
+  get MeshType nilnil (ERROR "Automation Error. Property [MESHTYPE] not available")
+  get Closed nilnil (ERROR "Automation Error. Property [CLOSED] not available")
+  get Normal nilnil (ERROR "Automation Error. Property [NORMAL] not available")
+  get Centroid nilnil (ERROR "Automation Error. Property [CENTROID] not available")
+  get Material TT "ByLayer"
+  get ShadowDisplay nilnil (ERROR "Automation Error. Property [SHADOWDISPLAY] not available")
+  get EntityType Tnil (ERROR "Automation Error E_NOTIMPL; [IAcadEntity] function [ENTITYTYPE] not implemented yet\n")
+  get EntityName Tnil "AcDbSubDMesh"
+  get Type nilnil (ERROR "Automation Error. Property [TYPE] not available")
+  get Length nilnil (ERROR "Automation Error. Property [LENGTH] not available")
+  get Width nilnil (ERROR "Automation Error. Property [WIDTH] not available")
+  get Height nilnil (ERROR "Automation Error. Property [HEIGHT] not available")
+  get OverrideType nilnil (ERROR "Automation Error. Property [OVERRIDETYPE] not available")
+  put Smoothness 0 -> (ERROR "Automation Error. Property [SMOOTHNESS] not available") now (ERROR "Automation Error. Property [SMOOTHNESS] not available") level 1
+  put Smoothness 1 -> (ERROR "Automation Error. Property [SMOOTHNESS] not available") now (ERROR "Automation Error. Property [SMOOTHNESS] not available") level 1
+  put Smoothness 2 -> (ERROR "Automation Error. Property [SMOOTHNESS] not available") now (ERROR "Automation Error. Property [SMOOTHNESS] not available") level 1
+  put Smoothness 4 -> (ERROR "Automation Error. Property [SMOOTHNESS] not available") now (ERROR "Automation Error. Property [SMOOTHNESS] not available") level 1
+  put Smoothness 5 -> (ERROR "Automation Error. Property [SMOOTHNESS] not available") now (ERROR "Automation Error. Property [SMOOTHNESS] not available") level 1
+  put Smoothness -1 -> (ERROR "Automation Error. Property [SMOOTHNESS] not available") now (ERROR "Automation Error. Property [SMOOTHNESS] not available") level 1
+  put Smoothness 1.0 -> (ERROR "Automation Error. Property [SMOOTHNESS] not available") now (ERROR "Automation Error. Property [SMOOTHNESS] not available") level 1
+  put Smoothness "2" -> (ERROR "Automation Error. Property [SMOOTHNESS] not available") now (ERROR "Automation Error. Property [SMOOTHNESS] not available") level 1
+  put Smoothness 1 -> (ERROR "Automation Error. Property [SMOOTHNESS] not available") now (ERROR "Automation Error. Property [SMOOTHNESS] not available") level 1
+  method Copy T
+  method Erase T
+  method Explode nil
+  method Move T
+  method Rotate3D T
+  method ScaleEntity T
+  method Mirror T
+  method TransformBy T
+  method Offset nil
+  method Highlight T
+  method Smooth nil
+  method Refine nil
+  method ConvertToSolid nil
+  method IntersectWith T
+  method GetBoundingBox T
+  method SetPattern nil
+  box ((0.0 0.0 0.0) (4.0 4.0 4.0))
+  copy ("AcDbSubDMesh" 1)
+== after MESH "AcDbSubDMesh"
+  get Smoothness nilnil (ERROR "Automation Error. Property [SMOOTHNESS] not available")
+  get Watertight nilnil (ERROR "Automation Error. Property [WATERTIGHT] not available")
+  get Volume nilnil (ERROR "Automation Error. Property [VOLUME] not available")
+  get SurfaceArea nilnil (ERROR "Automation Error. Property [SURFACEAREA] not available")
+  get VertexCount nilnil (ERROR "Automation Error. Property [VERTEXCOUNT] not available")
+  get FaceCount nilnil (ERROR "Automation Error. Property [FACECOUNT] not available")
+== properties
+ getpropertyvalue SUBR
+ dumpallproperties SUBR
+  prop Smoothness (ERROR "getpropertyvalue : Unknown Property :  <\\\"Smoothness\\\">")
+  prop SmoothnessLevel (ERROR "getpropertyvalue : Unknown Property :  <\\\"SmoothnessLevel\\\">")
+  prop SubdivideLevel (ERROR "getpropertyvalue : Unknown Property :  <\\\"SubdivideLevel\\\">")
+  prop SubDLevel (ERROR "getpropertyvalue : Unknown Property :  <\\\"SubDLevel\\\">")
+  prop SubdivisionLevel (ERROR "getpropertyvalue : Unknown Property :  <\\\"SubdivisionLevel\\\">")
+  prop NumberOfFaces (ERROR "getpropertyvalue : Unknown Property :  <\\\"NumberOfFaces\\\">")
+  prop NumFaces (ERROR "getpropertyvalue : Unknown Property :  <\\\"NumFaces\\\">")
+  prop FaceCount (ERROR "getpropertyvalue : Unknown Property :  <\\\"FaceCount\\\">")
+  prop NumberOfVertices (ERROR "getpropertyvalue : Unknown Property :  <\\\"NumberOfVertices\\\">")
+  prop VertexCount (ERROR "getpropertyvalue : Unknown Property :  <\\\"VertexCount\\\">")
+  prop NumberOfEdges (ERROR "getpropertyvalue : Unknown Property :  <\\\"NumberOfEdges\\\">")
+  prop ComputeVolume (ERROR "getpropertyvalue : Unknown Property :  <\\\"ComputeVolume\\\">")
+  prop ComputeSurfaceArea (ERROR "getpropertyvalue : Unknown Property :  <\\\"ComputeSurfaceArea\\\">")
+  prop Volume (ERROR "getpropertyvalue : Unknown Property :  <\\\"Volume\\\">")
+  prop SurfaceArea (ERROR "getpropertyvalue : Unknown Property :  <\\\"SurfaceArea\\\">")
+  prop Watertight (ERROR "getpropertyvalue : Unknown Property :  <\\\"Watertight\\\">")
+  prop IsWatertight (ERROR "getpropertyvalue : Unknown Property :  <\\\"IsWatertight\\\">")
+  prop CastShadows 1
+ getpropertyvalue SUBR
+ dumpallproperties SUBR
+  prop Smoothness (ERROR "getpropertyvalue : Unknown Property :  <\\\"Smoothness\\\">")
+  prop SmoothnessLevel (ERROR "getpropertyvalue : Unknown Property :  <\\\"SmoothnessLevel\\\">")
+  prop SubdivideLevel (ERROR "getpropertyvalue : Unknown Property :  <\\\"SubdivideLevel\\\">")
+  prop SubDLevel (ERROR "getpropertyvalue : Unknown Property :  <\\\"SubDLevel\\\">")
+  prop SubdivisionLevel (ERROR "getpropertyvalue : Unknown Property :  <\\\"SubdivisionLevel\\\">")
+  prop NumberOfFaces (ERROR "getpropertyvalue : Unknown Property :  <\\\"NumberOfFaces\\\">")
+  prop NumFaces (ERROR "getpropertyvalue : Unknown Property :  <\\\"NumFaces\\\">")
+  prop FaceCount (ERROR "getpropertyvalue : Unknown Property :  <\\\"FaceCount\\\">")
+  prop NumberOfVertices (ERROR "getpropertyvalue : Unknown Property :  <\\\"NumberOfVertices\\\">")
+  prop VertexCount (ERROR "getpropertyvalue : Unknown Property :  <\\\"VertexCount\\\">")
+  prop NumberOfEdges (ERROR "getpropertyvalue : Unknown Property :  <\\\"NumberOfEdges\\\">")
+  prop ComputeVolume (ERROR "getpropertyvalue : Unknown Property :  <\\\"ComputeVolume\\\">")
+  prop ComputeSurfaceArea (ERROR "getpropertyvalue : Unknown Property :  <\\\"ComputeSurfaceArea\\\">")
+  prop Volume (ERROR "getpropertyvalue : Unknown Property :  <\\\"Volume\\\">")
+  prop SurfaceArea (ERROR "getpropertyvalue : Unknown Property :  <\\\"SurfaceArea\\\">")
+  prop Watertight (ERROR "getpropertyvalue : Unknown Property :  <\\\"Watertight\\\">")
+  prop IsWatertight (ERROR "getpropertyvalue : Unknown Property :  <\\\"IsWatertight\\\">")
+  prop CastShadows 1
+END

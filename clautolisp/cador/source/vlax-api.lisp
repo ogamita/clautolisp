@@ -839,7 +839,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
 ;;; pass as plain lists.
 
 (defparameter *entity-com-object-names*
-  '((:line . "AcDbLine") (:sortentstable . "AcDbSortentsTable") (:mleaderstyle . "AcDbMLeaderStyle") (:sectionobject . "AcDbSection") (:planesurface . "AcDbPlaneSurface") (:extrudedsurface . "AcDbExtrudedSurface") (:revolvedsurface . "AcDbRevolvedSurface")
+  '((:line . "AcDbLine") (:mesh . "AcDbSubDMesh") (:sortentstable . "AcDbSortentsTable") (:mleaderstyle . "AcDbMLeaderStyle") (:sectionobject . "AcDbSection") (:planesurface . "AcDbPlaneSurface") (:extrudedsurface . "AcDbExtrudedSurface") (:revolvedsurface . "AcDbRevolvedSurface")
     (:sweptsurface . "AcDbSweptSurface") (:loftedsurface . "AcDbLoftedSurface") (:section_settings . "AcDbSectionSettings") (:point . "AcDbPoint") (:circle . "AcDbCircle") (:3dsolid . "AcDb3dSolid")
     (:arc . "AcDbArc") (:ellipse . "AcDbEllipse") (:ray . "AcDbRay")
     (:xline . "AcDbXline") (:lwpolyline . "AcDbPolyline")
