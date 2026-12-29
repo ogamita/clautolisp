@@ -1,0 +1,123 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+names ("2dWireframe" "Basic" "Brighten" "ColorChange" "Conceptual" "Dim" "EdgeColorOff" "Facepattern" "Flat" "FlatWithEdges" "Gouraud" "GouraudWithEdges" "Hidden" "JitterOff" "Linepattern" "OverhangOff" "Realistic" "Shaded" "Shaded with edges" "Shades of Gray" "Sketchy" "Thicken" "Wireframe" "X-Ray")
+view (0 "2dWireframe")
+== ("_C" "_R")
+ :1 "_.-VISUALSTYLES"
+ :"_C" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _C"
+ :"_R" 0 "Entrez une option [filaire2d/Filaire/Masqué/réaListe/Conceptuel/omBré/ombré avec arêTes/nuances de Gris/Esquisse/RAyon x/Autre] <filaire2d>: _R"
+  new nil gone nil view (4 "Realistic")
+== ("_S" "A1")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _S"
+ :"A1" 0 "Enregistrez le style visuel courant ou [?]: A1"
+  new ("A1") gone nil view (4 "A1")
+== ("_S" "A2")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _S"
+ :"A2" 0 "Enregistrez le style visuel courant ou [?]: A2"
+  new ("A1" "A2") gone nil view (4 "A2")
+== ("_S" "A3")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _S"
+ :"A3" 0 "Enregistrez le style visuel courant ou [?]: A3"
+  new ("A1" "A2" "A3") gone nil view (4 "A3")
+== ("_C" "_O" "A1")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_C" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _C"
+ :"_O" 1 "Entrez une option [filaire2d/Filaire/Masqué/réaListe/Conceptuel/omBré/ombré avec arêTes/nuances de Gris/Esquisse/RAyon x/Autre] <A3>: _O"
+ :"A1" 0 "Entrez un nom de style visuel ou [?]: A1"
+  new ("A1" "A2" "A3") gone nil view (4 "A1")
+== ("_D" "A1" "_Y")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_D" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _D"
+ :"A1" 1 "Le style visuel \"A1\" est en cours d'utilisation et ne peut pas être supprimé."
+ :"_Y" 1 "Le style visuel \"_Y\" n'existe pas"
+  new ("A1" "A2" "A3") gone nil view (4 "A1")
+== ("_D" "A2" "_N")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_D" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _D"
+ :"A2" 1 "Entrez le style visuel à supprimer [?]: A2"
+ :"_N" 1 "Etes-vous sûr de vouloir supprimer \"A2\"? [Oui/Non] <Non>: _N"
+  new ("A1" "A2" "A3") gone nil view (4 "A1")
+== ("_D" "A2" "")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_D" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _D"
+ :"A2" 1 "Entrez le style visuel à supprimer [?]: A2"
+ :"" 1 "Etes-vous sûr de vouloir supprimer \"A2\"? [Oui/Non] <Non>:"
+  new ("A1" "A2" "A3") gone nil view (4 "A1")
+== ("_D" "A2" "FOO" "_Y")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_D" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _D"
+ :"A2" 1 "Entrez le style visuel à supprimer [?]: A2"
+ :"FOO" 1 "Choix de l'option incorrect."
+ :"_Y" 0 "Etes-vous sûr de vouloir supprimer \"A2\"? [Oui/Non] <Non>: _Y"
+  new ("A1" "A3") gone nil view (4 "A1")
+== ("_D" "a3" "_Y")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_D" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _D"
+ :"a3" 1 "Entrez le style visuel à supprimer [?]: a3"
+ :"_Y" 0 "Etes-vous sûr de vouloir supprimer \"a3\"? [Oui/Non] <Non>: _Y"
+  new ("A1") gone nil view (4 "A1")
+== ("_R" "A1" "Realistic" "A4")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_R" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _R"
+ :"A1" 1 "Entrez le style visuel à renommer [?]: A1"
+ :"Realistic" 0 "Entrez le nouveau nom du style visuel: Realistic"
+ not taken "A4"
+  new ("A1") gone nil view (4 "A1")
+== ("_R" "A4" "a4")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_R" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _R"
+ :"A4" 1 "Le style visuel \"A4\" n'existe pas"
+ :"a4" 1 "Le style visuel \"a4\" n'existe pas"
+  new ("A1") gone nil view (4 "A1")
+== ("_R" "a4" "" "A5")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_R" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _R"
+ :"a4" 1 "Le style visuel \"a4\" n'existe pas"
+ :"" 1 "Entrez le style visuel à renommer [?]:"
+ :"A5" 1 "Le style visuel \"A5\" n'existe pas"
+  new ("A1") gone nil view (4 "A1")
+== ("_S" "?" "A6")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _S"
+ :"?" 1 " Rayons X"
+ :"A6" 0 "Enregistrez le style visuel courant ou [?]: A6"
+  new ("A1" "A6") gone nil view (4 "A6")
+== ("_C" "_S")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_C" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _C"
+ :"_S" 0 "Entrez une option [filaire2d/Filaire/Masqué/réaListe/Conceptuel/omBré/ombré avec arêTes/nuances de Gris/Esquisse/RAyon x/Autre] <A6>: _S"
+  new ("A1" "A6") gone nil view (4 "Shaded")
+== ("_S" "Dim" "")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _S"
+ :"Dim" 0 "Enregistrez le style visuel courant ou [?]: Dim"
+ not taken ""
+  new ("A1" "A6") gone nil view (4 "Dim")
+== ("_C" "_H")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_C" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _C"
+ :"_H" 0 "Entrez une option [filaire2d/Filaire/Masqué/réaListe/Conceptuel/omBré/ombré avec arêTes/nuances de Gris/Esquisse/RAyon x/Autre] <Dim>: _H"
+  new ("A1" "A6") gone nil view (2 "Hidden")
+== ("_R" "" "A6" "A7")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_R" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _R"
+ :"" 1 "Entrez le style visuel à renommer [?]:"
+ :"A6" 1 "Entrez le style visuel à renommer [?]: A6"
+ :"A7" 0 "Entrez le nouveau nom du style visuel: A7"
+  new ("A1" "A7") gone nil view (2 "Hidden")
+== ("_D" "A5,A7" "A7" "_Y")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_D" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _D"
+ :"A5,A7" 1 "Le style visuel \"A5,A7\" n'existe pas"
+ :"A7" 1 "Entrez le style visuel à supprimer [?]: A7"
+ :"_Y" 0 "Etes-vous sûr de vouloir supprimer \"A7\"? [Oui/Non] <Non>: _Y"
+  new ("A1") gone nil view (2 "Hidden")
+style A1 "A1"
+== ("_C" "_2")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_C" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _C"
+ :"_2" 0 "Entrez une option [filaire2d/Filaire/Masqué/réaListe/Conceptuel/omBré/ombré avec arêTes/nuances de Gris/Esquisse/RAyon x/Autre] <Masqué>: _2 Régénération du modèle."
+  new ("A1") gone nil view (0 "2dWireframe")
+END

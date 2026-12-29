@@ -1,0 +1,212 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+names ("2dWireframe" "Basic" "Brighten" "ColorChange" "Conceptual" "Dim" "EdgeColorOff" "Facepattern" "Flat" "FlatWithEdges" "Gouraud" "GouraudWithEdges" "Hidden" "JitterOff" "Linepattern" "OverhangOff" "Realistic" "Shaded" "Shaded with edges" "Shades of Gray" "Sketchy" "Thicken" "Wireframe" "X-Ray")
+view (0 "2dWireframe")
+== ("")
+ :1 "_.-VISUALSTYLES"
+ :"" 0 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]:"
+  new nil gone nil view (0 "2dWireframe")
+== ("FOO" "_C" "Realistic")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"FOO" 1 "Choix de l'option incorrect."
+ :"_C" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _C"
+ :"Realistic" 1 "Choix de l'option incorrect."
+  new nil gone nil view (0 "2dWireframe")
+== ("_?")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_?" 1 " Rayons X"
+  new nil gone nil view (0 "2dWireframe")
+== ("_?" "")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_?" 1 " Rayons X"
+ :"" 0 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]:"
+  new nil gone nil view (0 "2dWireframe")
+== ("_?" "*")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_?" 1 " Rayons X"
+ :"*" 1 "Choix de l'option incorrect."
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "Realistic")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_C" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _C"
+ :"Realistic" 1 "Choix de l'option incorrect."
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "?" "" "Hidden")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_C" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _C"
+ :"?" 1 "Choix de l'option incorrect."
+ :"" 0 "Entrez une option [filaire2d/Filaire/Masqué/réaListe/Conceptuel/omBré/ombré avec arêTes/nuances de Gris/Esquisse/RAyon x/Autre] <filaire2d>:"
+ not taken "Hidden"
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "Nope" "Conceptual")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_C" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _C"
+ :"Nope" 1 "Choix de l'option incorrect."
+ :"Conceptual" 1 "Choix de l'option incorrect."
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "" "Hidden")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_C" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _C"
+ :"" 0 "Entrez une option [filaire2d/Filaire/Masqué/réaListe/Conceptuel/omBré/ombré avec arêTes/nuances de Gris/Esquisse/RAyon x/Autre] <filaire2d>:"
+ not taken "Hidden"
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "conceptual")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_C" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _C"
+ :"conceptual" 1 "Choix de l'option incorrect."
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "MyStyle")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 0 "Le style visuel courant est un style de filaire 2D qui ne peut pas être enregistré."
+ not taken "MyStyle"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "MyStyle" "_N" "Other")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 0 "Le style visuel courant est un style de filaire 2D qui ne peut pas être enregistré."
+ not taken "MyStyle"
+ not taken "_N"
+ not taken "Other"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "MyStyle" "_Y")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 0 "Le style visuel courant est un style de filaire 2D qui ne peut pas être enregistré."
+ not taken "MyStyle"
+ not taken "_Y"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "Realistic" "_Y")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 0 "Le style visuel courant est un style de filaire 2D qui ne peut pas être enregistré."
+ not taken "Realistic"
+ not taken "_Y"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "bad*name" "Good")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 0 "Le style visuel courant est un style de filaire 2D qui ne peut pas être enregistré."
+ not taken "bad*name"
+ not taken "Good"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "" "Third")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 0 "Le style visuel courant est un style de filaire 2D qui ne peut pas être enregistré."
+ not taken ""
+ not taken "Third"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "?" "" "Fourth")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 0 "Le style visuel courant est un style de filaire 2D qui ne peut pas être enregistré."
+ not taken "?"
+ not taken ""
+ not taken "Fourth"
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "MyStyle")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_C" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _C"
+ :"MyStyle" 1 "Choix de l'option incorrect."
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "Second")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 0 "Le style visuel courant est un style de filaire 2D qui ne peut pas être enregistré."
+ not taken "Second"
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "MyStyle" "Renamed")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_R" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _R"
+ :"MyStyle" 1 "Le style visuel \"MyStyle\" n'existe pas"
+ :"Renamed" 1 "Le style visuel \"Renamed\" n'existe pas"
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "Realistic" "Mine")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_R" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _R"
+ :"Realistic" 1 "Le style visuel \"Realistic\" n'existe pas"
+ :"Mine" 1 "Le style visuel \"Mine\" n'existe pas"
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "Nope" "Second" "Nine")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_R" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _R"
+ :"Nope" 1 "Le style visuel \"Nope\" n'existe pas"
+ :"Second" 1 "Le style visuel \"Second\" n'existe pas"
+ :"Nine" 1 "Le style visuel \"Nine\" n'existe pas"
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "Renamed" "Second" "Ten")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_R" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _R"
+ :"Renamed" 1 "Le style visuel \"Renamed\" n'existe pas"
+ :"Second" 1 "Le style visuel \"Second\" n'existe pas"
+ :"Ten" 1 "Le style visuel \"Ten\" n'existe pas"
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "Renamed" "")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_R" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _R"
+ :"Renamed" 1 "Le style visuel \"Renamed\" n'existe pas"
+ :"" 1 "Entrez le style visuel à renommer [?]:"
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "?" "" "Second" "Eleven")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_R" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _R"
+ :"?" 1 " Rayons X"
+ :"" 1 "Entrez le style visuel à renommer [?]:"
+ :"Second" 1 "Le style visuel \"Second\" n'existe pas"
+ :"Eleven" 1 "Le style visuel \"Eleven\" n'existe pas"
+  new nil gone nil view (0 "2dWireframe")
+== ("_R" "renamed" "RENAMED")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_R" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _R"
+ :"renamed" 1 "Le style visuel \"renamed\" n'existe pas"
+ :"RENAMED" 1 "Le style visuel \"RENAMED\" n'existe pas"
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "Renamed")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_D" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _D"
+ :"Renamed" 1 "Le style visuel \"Renamed\" n'existe pas"
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "Realistic")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_D" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _D"
+ :"Realistic" 1 "\"Realistic\" est un style visuel AutoCAD par défaut qui ne peut pas être supprimé."
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "Nope" "Third")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_D" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _D"
+ :"Nope" 1 "Le style visuel \"Nope\" n'existe pas"
+ :"Third" 1 "Le style visuel \"Third\" n'existe pas"
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "" "Good")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_D" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _D"
+ :"" 0 "Entrez le style visuel à supprimer [?]:"
+ not taken "Good"
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "?" "" "Fourth")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_D" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _D"
+ :"?" 1 " Rayons X"
+ :"" 0 "Entrez le style visuel à supprimer [?]:"
+ not taken "Fourth"
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "Third,Fourth")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_D" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _D"
+ :"Third,Fourth" 1 "Le style visuel \"Third,Fourth\" n'existe pas"
+  new nil gone nil view (0 "2dWireframe")
+== ("_D" "T*")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_D" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _D"
+ :"T*" 1 "Le style visuel \"T*\" n'existe pas"
+  new nil gone nil view (0 "2dWireframe")
+style Realistic ((0 . "VISUALSTYLE") (100 . "AcDbVisualStyle") (2 . "Realistic") (70 . 8) (177 . 3) (291 . 0) (70 . 58) (90 . 2) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 2) (176 . 1) (40 . 0.6) (176 . 1) (40 . 30.0) (176 . 1) (62 . 7) (420 . 16777215) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (62 . 7) (176 . 1) (62 . 257) (176 . 1) (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 1.0) (176 . 1) (90 . 8) (176 . 1) (62 . 257) (176 . 1) (40 . 1.0) (176 . 1) (90 . 1) (176 . 1) (90 . 6) (176 . 1) (90 . 2) (176 . 1) (62 . 7) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 13) (176 . 1) (40 . 0.0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 1) (176 . 1) (290 . 1) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (40 . 0.0) (176 . 1) (40 . 1.0) (176 . 1) (90 . 0) (176 . 1) (62 . 18) (420 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 3) (176 . 1) (62 . 5) (420 . 255) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (62 . 256) (176 . 0) (40 . 1.0) (176 . 0) (90 . 2) (176 . 1) (1 . "strokes_ogs.tif") (176 . 1) (290 . 0) (176 . 1) (40 . 1.0) (176 . 1) (40 . 1.0) (176 . 1))
+style Conceptual ((0 . "VISUALSTYLE") (100 . "AcDbVisualStyle") (2 . "Conceptual") (70 . 9) (177 . 3) (291 . 0) (70 . 58) (90 . 3) (176 . 1) (90 . 2) (176 . 1) (90 . 1) (176 . 1) (90 . 0) (176 . 1) (40 . 0.6) (176 . 1) (40 . 30.0) (176 . 1) (62 . 7) (420 . 16777215) (176 . 1) (90 . 2) (176 . 1) (90 . 2) (176 . 1) (62 . 7) (176 . 1) (62 . 257) (176 . 1) (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 40.0) (176 . 1) (90 . 8) (176 . 1) (62 . 7) (176 . 1) (40 . 1.0) (176 . 1) (90 . 1) (176 . 1) (90 . 6) (176 . 1) (90 . 2) (176 . 1) (62 . 7) (176 . 1) (90 . 3) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 1) (176 . 1) (40 . 0.0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 1) (176 . 1) (290 . 1) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (40 . 0.0) (176 . 1) (40 . 1.0) (176 . 1) (90 . 0) (176 . 1) (62 . 18) (420 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 3) (176 . 1) (62 . 5) (420 . 255) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (62 . 256) (176 . 0) (40 . 1.0) (176 . 0) (90 . 2) (176 . 1) (1 . "strokes_ogs.tif") (176 . 1) (290 . 0) (176 . 1) (40 . 1.0) (176 . 1) (40 . 1.0) (176 . 1))
+== ("_C" "Realistic")
+ :1 "_.-VISUALSTYLES"
+ :"_C" 0 "**Impossible de définir un style visuel dans l'espace papier**"
+ not taken "Realistic"
+  new nil gone nil view (0 "2dWireframe")
+== ("_S" "InLayout")
+ :1 "Commande: _.-VISUALSTYLES"
+ :"_S" 0 "**Pour enregistrer un style visuel, une fenêtre de l'espace objet doit être courante**"
+ not taken "InLayout"
+  new nil gone nil view (0 "2dWireframe")
+== ("_C" "2dWireframe")
+ :1 "_.-VISUALSTYLES"
+ :"_C" 1 "Entrez une option [définir Courant/Sauvenom/Renommer/sUpprimer/?]: _C"
+ :"2dWireframe" 1 "Choix de l'option incorrect."
+  new nil gone nil view (0 "2dWireframe")
+END
