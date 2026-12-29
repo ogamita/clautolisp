@@ -259,6 +259,7 @@ into single entget-style point pairs (10 x y z)."
     ("SHAPE"     50 51)          ; rotation, oblique angle
     ("MTEXT"     50)             ; rotation (when written instead of 11)
     ("INSERT"    50)             ; rotation
+    ("PDFUNDERLAY" 50) ("PDFREFERENCE" 50) ("DWFUNDERLAY" 50) ("DGNUNDERLAY" 50) ; rotation
     ("DIMENSION" 50 51 52 53)    ; rotation, horizontal dir, oblique, text rotation
     ("VERTEX"    50)             ; curve-fit tangent direction
     ("VIEWPORT"  50 51)          ; snap angle, view twist angle
@@ -419,6 +420,8 @@ records, whose (0 . TYPE) names the record type."
     ("MULTILEADER" "AcDbMLeader" "ACDB_MLEADER_CLASS" 1025 t)
     ("PDFDEFINITION" "AcDbPdfDefinition" nil 1153)
     ("PDFUNDERLAY" "AcDbPdfReference" nil 1153 t)
+    ;; its name in the files of BricsCAD
+    ("PDFREFERENCE" "AcDbPdfReference" nil 1153 t)
     ("PLANESURFACE" "AcDbPlaneSurface" nil 4095 t)
     ("PLOTSETTINGS" "AcDbPlotSettings" nil 0)
     ("RASTERVARIABLES" "AcDbRasterVariables" "ISM" 0)
@@ -457,17 +460,21 @@ records, whose (0 . TYPE) names the record type."
   "The types of surfaces that LibreDWG 0.15 does not write to a DWG file, nor reads.")
 
 (defun %surface-as-body (data)
-  "The groups DATA of an entity; those of a surface that it does not know as of a BODY when *DXF-SURFACES-AS-BODIES* is true."
-  (if (and *dxf-surfaces-as-bodies* (member (cdr (assoc 0 data)) *surfaces-without-dwg* :test #'equalp))
-      (let ((own (member "AcDbSurface" data :key (lambda (pair) (and (eql 100 (car pair)) (cdr pair))) :test #'equal)))
-        (append (list (cons 0 "BODY")) (remove 0 (ldiff data own) :key #'car) (remove -3 own :key #'car :test-not #'eql)))
-      data))
+  "The groups DATA of an entity; when *DXF-SURFACES-AS-BODIES* is true those of a surface that LibreDWG does not know as of a BODY, and those of
+a PDFREFERENCE, the name of BricsCAD, as of a PDFUNDERLAY."
+  (cond ((not *dxf-surfaces-as-bodies*) data)
+        ((equalp "PDFREFERENCE" (cdr (assoc 0 data))) (cons (cons 0 "PDFUNDERLAY") (remove 0 data :key #'car :count 1)))
+        ((member (cdr (assoc 0 data)) *surfaces-without-dwg* :test #'equalp)
+         (let ((own (member "AcDbSurface" data :key (lambda (pair) (and (eql 100 (car pair)) (cdr pair))) :test #'equal)))
+           (append (list (cons 0 "BODY")) (remove 0 (ldiff data own) :key #'car) (remove -3 own :key #'car :test-not #'eql))))
+        (t data)))
 
 (defun dxf-missing-classes (drawing)
   "The CLASS objects of the types that DRAWING has objects of, and not the CLASS."
   (let ((counts '()))
     (map-entities (lambda (entity)
-                    (let ((class (%dxf-class (entity-handle-data entity))))
+                    (let* ((data (entity-handle-data entity))
+                           (class (%dxf-class (if (equalp "PDFREFERENCE" (cdr (assoc 0 data))) (%surface-as-body data) data))))
                       (when (and class (not (left-out-p (entity-handle-id entity)))
                                  (not (and *dxf-surfaces-as-bodies* (member (first class) *surfaces-without-dwg* :test #'equal))))
                         (let ((count (assoc (first class) counts :key #'first :test #'string=)))
@@ -581,13 +588,28 @@ application. The inverse of DXF-FOLD-XDATA."
                         collect (cons 1001 (car group))
                         and append (remove-if-not #'consp (cdr group)))))))
 
+(defparameter *underlay-groups*
+  '((41 . 1.0d0) (42 . 1.0d0) (43 . 1.0d0) (50 . 0.0d0) (210 0.0d0 0.0d0 1.0d0) (280 . 11) (281 . 100) (282 . 0))
+  "The groups of an underlay after its place, in their order, with the values with which AutoCAD leaves them out of a file (2026-12-29).")
+
+(defun %with-underlay-groups (data)
+  "DATA; those of an underlay with the groups that the file has not."
+  (if (not (member (cdr (assoc 0 data)) '("PDFUNDERLAY" "PDFREFERENCE" "DWFUNDERLAY" "DGNUNDERLAY") :test #'equalp))
+      data
+      (let ((at (position 10 data :key (lambda (pair) (and (consp pair) (car pair))))))
+        (if (or (null at) (every (lambda (group) (assoc (car group) data)) *underlay-groups*))
+            data
+            (append (subseq data 0 (1+ at))
+                    (loop for group in *underlay-groups* collect (or (assoc (car group) data) (copy-tree group)))
+                    (remove-if (lambda (pair) (assoc (car pair) *underlay-groups*)) (subseq data (1+ at))))))))
+
 (defun dxf-entity-from-file (data)
   "Entity DATA as read from a DXF file -> entget units (radians); an MTEXT
 without 50 gets the rotation of its 11 direction; the XData groups are
 folded into the trailing (-3 ...) cell (DXF-FOLD-XDATA) -- after the
 angle conversion, whose scan stops at the first 1001."
   (dxf-fold-xdata
-   (let ((data (%dxf-context-points (dxf-convert-entity-angles (groups-as-now data) #'dxf-degrees->radians)
+   (let ((data (%dxf-context-points (dxf-convert-entity-angles (%with-underlay-groups (groups-as-now data)) #'dxf-degrees->radians)
                                     (lambda (point) (if (cddr point) point (append point (list 0.0d0)))))))
      (if (and (%mtext-p data) (not (assoc 50 data)))
          (let ((angle (%mtext-direction-angle data)))

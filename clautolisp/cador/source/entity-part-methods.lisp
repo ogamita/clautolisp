@@ -299,6 +299,7 @@
 (defparameter *entity-part-methods*
   `(("Display" 1 %viewport-display :viewport)
     ("ClipBoundary" 1 %raster-clip-boundary :image)
+    ("ClipBoundary" 1 %underlay-clip-boundary :pdfunderlay :pdfreference)
     ("GetWidth" 1 %vertex-get-width :lwpolyline :polyline-2d)
     ("SetWidth" 3 %vertex-set-width :lwpolyline :polyline-2d)
     ("GetBulge" 1 %vertex-get-bulge :polyline-2d)
@@ -509,6 +510,7 @@ before an edge that does not show."
                   (new (cador-find-entity-by-handle host (ename->handle ename 'copy-objects))))
              (%own-extension-dictionary host new)
              (when (eq :image (entity-handle-kind new)) (%note-copied-image host new))
+             (when (member (entity-handle-kind new) '(:pdfunderlay :pdfreference)) (funcall '%note-new-underlay host new))
              ename)))
     (prog1 (host-vlax-ename->vla-object host (copy entity))
       (mapc #'copy (%entity-parts host entity)))))

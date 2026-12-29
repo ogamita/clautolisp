@@ -848,7 +848,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
     (:text . "AcDbText") (:mtext . "AcDbMText")
     (:attdef . "AcDbAttributeDefinition") (:attrib . "AcDbAttribute")
     (:insert . "AcDbBlockReference") (:3dface . "AcDbFace")
-    (:solid . "AcDbSolid") (:trace . "AcDbTrace") (:tolerance . "AcDbFcf") (:image . "AcDbRasterImage")
+    (:solid . "AcDbSolid") (:trace . "AcDbTrace") (:tolerance . "AcDbFcf") (:image . "AcDbRasterImage") (:pdfunderlay . "AcDbPdfReference") (:pdfreference . "AcDbPdfReference")
     (:group . "AcDbGroup") (:acad_table . "AcDbTable") (:tablestyle . "AcDbTableStyle") (:plotsettings . "AcDbPlotSettings") (:xrecord . "AcDbXrecord") (:dictionary . "AcDbDictionary"))
   "Entity kind -> the ActiveX ObjectName class string.")
 
@@ -1297,7 +1297,8 @@ and ActiveX read back the same value. Returns VALUE."
     "AllowManualPositions" "BreaksEnabled" "RepeatTopLabels" "RepeatBottomLabels"
     "Annotative" "EnableBlockRotation" "EnableBlockScale" "EnableDogleg" "EnableFrameText" "EnableLanding" "OverwritePropChanged"
     "DimLineInside" "DimLineSuppress" "DimTxtDirection" "DimConstrForm" "DimConstrReference" "IsPartial" "HasLeader"
-    "UCSIconAtOrigin" "HasVpAssociation" "IsDependent" "IsFromOverlayReference" "IsResolved" "IsUnloaded")
+    "UCSIconAtOrigin" "HasVpAssociation" "IsDependent" "IsFromOverlayReference" "IsResolved" "IsUnloaded" "UnderlayVisibility" "Monochrome"
+    "AdjustForBackground")
   "ActiveX properties of type Boolean (VARIANT_BOOL): read as :VLAX-TRUE /
 :VLAX-FALSE, written as those, T / nil, or -1 / 0 (probe-triage3, BricsCAD
 V26 macOS job 16931597044 and V25 Windows job 16931597047).")
@@ -1331,6 +1332,8 @@ Anything else is an invalid argument, as on the vendors."
       ((null value) nil)
       ((%com-symbol-named-p value ":VLAX-FALSE") nil)
       ((or (%com-symbol-named-p value ":VLAX-TRUE") (%com-symbol-named-p value "T")) t)
+      ;; measured: these take 1, too (probe-underlays-3.lsp)
+      ((and (eql 1 value) (member name '("ClippingEnabled" "UnderlayVisibility") :test #'string-equal)) t)
       ((and (integerp value) (member value '(0 -1)))
        (if (eq :macos (%current-dialect-platform))
            (invalid)
@@ -1976,7 +1979,8 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
     ;; ActiveX Boolean properties read as :VLAX-TRUE / :VLAX-FALSE
     ;; (vlax-boolean-properties-return-t), never as CL T / NIL.
     (if (%com-boolean-property-p (ensure-property-name-string name 'vlax-get-property))
-        (%com-boolean-out value)
+        ;; (:NUMBER 1): a number there on AutoCAD, for all that
+        (if (and (consp value) (eq :number (first value))) (second value) (%com-boolean-out value))
         value)))
 
 (defun %host-vlax-get-property-raw (host vla name)

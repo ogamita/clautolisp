@@ -1,0 +1,253 @@
+product "BricsCAD" "25.0 BricsCAD"
+CMDECHO 1
+OSMODE 0
+INSUNITS 6
+MEASUREMENT 1
+PDFFRAME 1
+FRAME 3
+PDFOSNAP 1
+UOSNAP nil
+INSUNITSDEFSOURCE 0
+INSUNITSDEFTARGET 0
+file there
+== _.PDFCLIP ("E" "_N" "_R" (9.9492 20.0254 0.0) (10.4572 20.0762 0.0))
+ :1 ": _.PDFCLIP"
+ :E 1 "Sélectionnez la sous-couche PDF  : "
+ :"_N" 1 "Entrez l'option de délimitation PDF [Actif/Inactif/Nouveau] <Nouveau> : _N"
+ :"_R" 1 "Entrez le type de délimitation PDF [Polygonal/Rectangulaire] <Rectangulaire> : _R"
+ :(9.9492 20.0254 0.0) 1 "Spécifiez le premier coin : "
+ :(10.4572 20.0762 0.0) 0 "Spécifiez le premier coin : "
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 11) (281 . 100) (282 . 0) (11 0.0 0.5 0.0) (11 4.0 1.5 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFCLIP ("E" "_N" "_Y" "_R" (10.1524 20.0762 0.0) (10.0508 20.0254 0.0))
+ :1 ": _.PDFCLIP"
+ :E 1 "Sélectionnez la sous-couche PDF  : "
+ :"_N" 1 "Entrez l'option de délimitation PDF [Actif/Inactif/inVerser/Supprimer/Nouveau] <Nouveau> : _N"
+ :"_Y" 1 "Supprimer les anciens contours ? [Oui/Non] <Oui> : _Y"
+ :"_R" 1 "Entrez le type de délimitation PDF [Polygonal/Rectangulaire] <Rectangulaire> : _R"
+ :(10.1524 20.0762 0.0) 1 "Spécifiez le premier coin : "
+ :(10.0508 20.0254 0.0) 0 "Spécifiez le premier coin : "
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 11) (281 . 100) (282 . 0) (11 3.0 1.5 0.0) (11 1.0 0.5 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFCLIP ("E" "_N" "_Y" "_P" (9.9492 20.0254 0.0) (10.4572 20.0254 0.0) (10.1016 20.254 0.0) "")
+ :1 ": _.PDFCLIP"
+ :E 1 "Sélectionnez la sous-couche PDF  : "
+ :"_N" 1 "Entrez l'option de délimitation PDF [Actif/Inactif/inVerser/Supprimer/Nouveau] <Nouveau> : _N"
+ :"_Y" 1 "Supprimer les anciens contours ? [Oui/Non] <Oui> : _Y"
+ :"_P" 1 "Entrez le type de délimitation PDF [Polygonal/Rectangulaire] <Rectangulaire> : _P"
+ :(9.9492 20.0254 0.0) 1 "Spécifiez le premier point : "
+ :(10.4572 20.0254 0.0) 1 "Spécifiez le point suivant ou [Annuler]  : "
+ :(10.1016 20.254 0.0) 1 "Spécifiez le point suivant ou [Annuler]  : "
+ :"" 0 "Spécifiez le point suivant ou [Annuler]  : "
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 11) (281 . 100) (282 . 0) (11 0.0 0.5 0.0) (11 4.0 0.5 0.0) (11 2.0 2.0 0.0) (11 0.0 0.5 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFCLIP ("E" "_N" "_Y" "_P" (10.0508 20.0254 0.0) (10.1524 20.0254 0.0) "" (10.1016 20.0762 0.0) "")
+ :1 ": _.PDFCLIP"
+ :E 1 "Sélectionnez la sous-couche PDF  : "
+ :"_N" 1 "Entrez l'option de délimitation PDF [Actif/Inactif/inVerser/Supprimer/Nouveau] <Nouveau> : _N"
+ :"_Y" 1 "Supprimer les anciens contours ? [Oui/Non] <Oui> : _Y"
+ :"_P" 1 "Entrez le type de délimitation PDF [Polygonal/Rectangulaire] <Rectangulaire> : _P"
+ :(10.0508 20.0254 0.0) 1 "Spécifiez le premier point : "
+ :(10.1524 20.0254 0.0) 1 "Spécifiez le point suivant ou [Annuler]  : "
+ :"" 0 "Non ouvert pour l'écriture: <AcDbPdfReference> (97)"
+ unused (10.1016 20.0762 0.0)
+ unused ""
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFCLIP ("E" "_N" "_N")
+ :1 ": _.PDFCLIP"
+ :E 1 "Sélectionnez la sous-couche PDF  : "
+ :"_N" 1 "Entrez l'option de délimitation PDF [Actif/Inactif/Nouveau] <Nouveau> : _N"
+ :"_N" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFCLIP ("E" "_N" "_Y" "_I" "_I" "_P" (10.0508 20.0254 0.0) (10.1524 20.0254 0.0) (10.1016 20.0762 0.0) (10.0508 20.0254 0.0) "")
+ :1 ": _.PDFCLIP"
+ :E 1 "Sélectionnez la sous-couche PDF  : "
+ :"_N" 1 "Entrez l'option de délimitation PDF [Actif/Inactif/Nouveau] <Nouveau> : _N"
+ :"_Y" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_I" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_I" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_P" 1 "Entrez le type de délimitation PDF [Polygonal/Rectangulaire] <Rectangulaire> : _P"
+ :(10.0508 20.0254 0.0) 1 "Spécifiez le premier point : "
+ :(10.1524 20.0254 0.0) 1 "Spécifiez le point suivant ou [Annuler]  : "
+ :(10.1016 20.0762 0.0) 1 "Spécifiez le point suivant ou [Annuler]  : "
+ :(10.0508 20.0254 0.0) 1 "Spécifiez le point suivant ou [Annuler]  : "
+ :"" 0 "Spécifiez le point suivant ou [Annuler]  : "
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 11) (281 . 100) (282 . 0) (11 1.0 0.5 0.0) (11 3.0 0.5 0.0) (11 2.0 1.5 0.0) (11 1.0 0.5 0.0) (11 1.0 0.5 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFCLIP ("E" "_N" "_Y" "_I" "_P" (10.0508 20.0254 0.0) (10.1524 20.0254 0.0) (10.1016 20.0762 0.0) "")
+ :1 ": _.PDFCLIP"
+ :E 1 "Sélectionnez la sous-couche PDF  : "
+ :"_N" 1 "Entrez l'option de délimitation PDF [Actif/Inactif/inVerser/Supprimer/Nouveau] <Nouveau> : _N"
+ :"_Y" 1 "Supprimer les anciens contours ? [Oui/Non] <Oui> : _Y"
+ :"_I" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_P" 1 "Entrez le type de délimitation PDF [Polygonal/Rectangulaire] <Rectangulaire> : _P"
+ :(10.0508 20.0254 0.0) 1 "Spécifiez le premier point : "
+ :(10.1524 20.0254 0.0) 1 "Spécifiez le point suivant ou [Annuler]  : "
+ :(10.1016 20.0762 0.0) 1 "Spécifiez le point suivant ou [Annuler]  : "
+ :"" 0 "Spécifiez le point suivant ou [Annuler]  : "
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 11) (281 . 100) (282 . 0) (11 1.0 0.5 0.0) (11 3.0 0.5 0.0) (11 2.0 1.5 0.0) (11 1.0 0.5 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFCLIP ("E" "_N" "_Y" "_P" (10.0508 20.0254 0.0) (10.1524 20.0254 0.0) (10.1016 20.0762 0.0) "_C")
+ :1 ": _.PDFCLIP"
+ :E 1 "Sélectionnez la sous-couche PDF  : "
+ :"_N" 1 "Entrez l'option de délimitation PDF [Actif/Inactif/inVerser/Supprimer/Nouveau] <Nouveau> : _N"
+ :"_Y" 1 "Supprimer les anciens contours ? [Oui/Non] <Oui> : _Y"
+ :"_P" 1 "Entrez le type de délimitation PDF [Polygonal/Rectangulaire] <Rectangulaire> : _P"
+ :(10.0508 20.0254 0.0) 1 "Spécifiez le premier point : "
+ :(10.1524 20.0254 0.0) 1 "Spécifiez le point suivant ou [Annuler]  : "
+ :(10.1016 20.0762 0.0) 1 "Spécifiez le point suivant ou [Annuler]  : "
+ :"_C" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFCLIP ("E" "_I")
+ :1 ": _.PDFCLIP"
+ :E 1 "Sélectionnez la sous-couche PDF  : "
+ :"_I" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFCLIP ("E" "" "" "" (10.0508 20.0254 0.0) (10.1524 20.0762 0.0))
+ :1 ": _.PDFCLIP"
+ :E 1 "Sélectionnez la sous-couche PDF  : "
+ :"" 1 "Entrez l'option de délimitation PDF [Actif/Inactif/Nouveau] <Nouveau> : "
+ :"" 1 "Entrez le type de délimitation PDF [Polygonal/Rectangulaire] <Rectangulaire> : "
+ :"" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(10.0508 20.0254 0.0) 1 "Spécifiez le premier coin : "
+ :(10.1524 20.0762 0.0) 0 "Spécifiez le premier coin : "
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 11) (281 . 100) (282 . 0) (11 1.0 0.5 0.0) (11 3.0 1.5 0.0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFCLIP ((500.0 500.0 0.0) "E" "_D")
+ :1 ": _.PDFCLIP"
+ :(500.0 500.0 0.0) 1 "Sélectionnez la sous-couche PDF  : "
+ :E 1 "Sélectionnez la sous-couche PDF  : "
+ :"_D" 0 "Sélectionnez la sous-couche PDF  : "
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFADJUST ("E" "" "_M" "_Y")
+ :1 ": _.PDFADJUST"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez la sous-couche PDF  [sélectionner les options (?)] : "
+ :"_M" 1 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Atténuation> : _M"
+ :"_Y" 0 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Atténuation> : _M"
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 14) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFADJUST ("E" "" "" "")
+ :1 ": _.PDFADJUST"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez la sous-couche PDF  [sélectionner les options (?)] : "
+ :"" 1 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Monochrome> : "
+ :"" 0 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Monochrome> : "
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 14) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFADJUST ("E" "" "_M" "_N")
+ :1 ": _.PDFADJUST"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez la sous-couche PDF  [sélectionner les options (?)] : "
+ :"_M" 1 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Monochrome> : _M"
+ :"_N" 0 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Monochrome> : _M"
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFADJUST ("E" "" "_M" "")
+ :1 ": _.PDFADJUST"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez la sous-couche PDF  [sélectionner les options (?)] : "
+ :"_M" 1 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Monochrome> : _M"
+ :"" 0 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Monochrome> : _M"
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFADJUST ("E" "" "_F" "20")
+ :1 ": _.PDFADJUST"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez la sous-couche PDF  [sélectionner les options (?)] : "
+ :"_F" 1 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Monochrome> : _F"
+ :"20" 0 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Monochrome> : _F"
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 20))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.PDFADJUST ("E" "" "_F" "")
+ :1 ": _.PDFADJUST"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez la sous-couche PDF  [sélectionner les options (?)] : "
+ :"_F" 1 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Atténuation> : _F"
+ :"" 0 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Atténuation> : _F"
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 20))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  E ((0 . "PDFREFERENCE") (5 . "99") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: 10f2ac4f0>) (10 100.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 20))
+  D ((0 . "PDFDEFINITION") (5 . "98") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "2"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2"))
+== _.PDFADJUST ("E" "E" "" "_C" "")
+ :1 ": _.PDFADJUST"
+ :E 1 "Entités dans le jeu : 1"
+ :E 1 "Entités dans le jeu : 2"
+ :"" 1 "Sélectionnez la sous-couche PDF  [sélectionner les options (?)] : "
+ :"_C" 1 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Atténuation> : _C"
+ :"" 0 "Entrez l'option de sous-couche PDF [Atténuation/Contraste/Monochrome] <Atténuation> : _C"
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 10.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 75) (282 . 20))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  E ((0 . "PDFREFERENCE") (5 . "99") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: 10f2ac4f0>) (10 100.0 20.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 75) (282 . 20))
+  D ((0 . "PDFDEFINITION") (5 . "98") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "2"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2"))
+== _.-PDFATTACH ("../sheets.pdf" "0" "2" (0.0 0.0 0.0) "1" "0")
+ :1 ": _.-PDFATTACH"
+ :"../sheets.pdf" 1 "Le chemin relatif ne peut pas être assigné."
+ :"0" 0 "Numéro de page Sous-couche PDF <1> : 0"
+ unused "2"
+ unused (0.0 0.0 0.0)
+ unused "1"
+ unused "0"
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2"))
+== _.-PDFATTACH ("../sheets.pdf" "x" "2" (0.0 0.0 0.0) "1" "0")
+ :1 ": _.-PDFATTACH"
+ :"../sheets.pdf" 1 "Le chemin relatif ne peut pas être assigné."
+ :"x" 0 "Numéro de page Sous-couche PDF <1> : x"
+ unused "2"
+ unused (0.0 0.0 0.0)
+ unused "1"
+ unused "0"
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2"))
+== _.-PDFATTACH ("../sheets.pdf" "1-2" "2" (0.0 0.0 0.0) "1" "0")
+ :1 ": _.-PDFATTACH"
+ :"../sheets.pdf" 1 "Le chemin relatif ne peut pas être assigné."
+ :"1-2" 0 "Numéro de page Sous-couche PDF <1> : 1-2"
+ unused "2"
+ unused (0.0 0.0 0.0)
+ unused "1"
+ unused "0"
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2"))
+== _.-PDFATTACH ("" "1")
+ :1 ": _.-PDFATTACH"
+ :"" 0 "Fichier sous-couche PDF : "
+ unused "1"
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2"))
+copied T
+  E ((0 . "PDFREFERENCE") (5 . "9A") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 0.0 0.0 0.0) (41 . 0.0254) (42 . 0.0254) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2"))
+  E ((0 . "PDFREFERENCE") (5 . "9A") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 0.0 0.0 0.0) (41 . 0.0254) (42 . 0.0254) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  E ((0 . "PDFREFERENCE") (5 . "9B") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: e9f39830>) (10 9.0 0.0 0.0) (41 . 0.0254) (42 . 0.0254) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2"))
+  DEFS (("sheets - 1" "t25/sheets.pdf" 51 "1") ("sheets - 2" "t25/sheets.pdf" 51 "2"))
+REFPATHTYPE 1
+saved "ul-save.dwg"
+  DEFS (("sheets - 1" "t25/sheets.pdf" 51 "1") ("sheets - 2" "t25/sheets.pdf" 51 "2") ("sheets - 3" "./sheets.pdf" 12 "3"))
+  DEFS (("sheets - 1" "t25/sheets.pdf" 51 "1") ("sheets - 2" "sheets.pdf" 10 "2") ("sheets - 3" "./sheets.pdf" 12 "3"))
+  DEFS (("sheets - 1" "sheets.pdf" 10 "1") ("sheets - 2" "sheets.pdf" 10 "2") ("sheets - 3" "./sheets.pdf" 12 "3"))
+END

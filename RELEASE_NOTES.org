@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.283 / alfe 2.6.283 /
-read-autolisp 2.6.283). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.284 / alfe 2.6.284 /
+read-autolisp 2.6.284). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2111,6 +2111,12 @@ neighbours together or each for itself), MESHMERGE, MESHSPLIT, MESHCOLLAPSE, MES
 MESHUNCREASE. The parts are picked at points where the mesh shows them at its level of smoothness, or by a window. The numbers of
 the points and the sides of the results are those of AutoCAD 2022. The object of a mesh is an AcDbSubDMesh, and has the properties
 Smoothness, VertexCount, FaceCount, Coordinates and Coordinate, as on AutoCAD; BricsCAD has none of the five.
+
+*2.6.284*: *PDF files as underlays.* -PDFATTACH attaches a page of a PDF file, at the size of the page; PDFCLIP clips it by a
+rectangle, a polygon or a polyline, and CLIP goes on as PDFCLIP; PDFADJUST sets fade, contrast and monochrome. Underlays move, turn,
+scale and mirror with other objects, have their ActiveX members (File, ItemName, Width, ClippingEnabled, ClipBoundary ...) and are
+written to DXF and DWG files. As in the CADs, an underlay is a PDFUNDERLAY, but a PDFREFERENCE for BricsCAD, which also counts the
+inches of the page in the units of the drawing. Only the size of the page is read: what is on it is not drawn.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

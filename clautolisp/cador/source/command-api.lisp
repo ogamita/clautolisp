@@ -1924,12 +1924,12 @@ tokens it did not consume.")
                       '%cmd-recognised-noop)
 ;; Core-now commands (alref Phase 4 S1) whose subject the headless model
 ;; does not hold: a palette or dialog (PROPERTIES, MLSTYLE), raster /
-;; PDF underlay / online-map / point-cloud data (IMAGE*, CLIPIT, PDFCLIP,
+;; PDF underlay / online-map / point-cloud data (IMAGE*, CLIPIT,
 ;; -PDFIMPORT, GEOMAPIMAGE*, POINTCLOUDCROP) and freehand pointer input
 ;; (SKETCH). Recognised, so a driven sequence keeps flowing.
 (define-cador-command '("PROPERTIES" "MLSTYLE"
                         "IMAGEADJUST" "IMAGEEDIT" "CLIPIT"
-                        "PDFCLIP" "-PDFIMPORT"
+                        "-PDFIMPORT"
                         "GEOMAPIMAGE" "GEOMAPIMAGEUPDATE" "POINTCLOUDCROP"
                         "SKETCH")
                       '%cmd-recognised-noop)

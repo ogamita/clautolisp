@@ -1469,3 +1469,19 @@ back, and the file."
                         (point 15 2.0d0) '(50 . 0.5d0))))
     (is (equal '(0 100 11) (written "TOLERANCE" "AcDbFcf" '(210 0.0d0 0.0d0 1.0d0) (point 11 1.0d0))))
     (is (equal '(0 100 210) (written "HATCH" "AcDbHatch" '(210 0.0d0 0.0d0 1.0d0))))))
+
+(test underlays-in-a-dxf-file
+  ;; AutoCAD 2022 writes the rotation in degrees and leaves out what is as usual (2026-12-29)
+  (let* ((text (format nil "~{~A~%~}" '(0 "SECTION" 2 "ENTITIES" 0 "PDFUNDERLAY" 5 "2A" 100 "AcDbEntity" 8 "0" 100 "AcDbUnderlayReference" 340 "29"
+                                        10 1.0 20 2.0 30 0.0 50 30.0 281 100 282 40 11 1.0 21 0.5 11 3.0 21 1.5 0 "ENDSEC" 0 "EOF")))
+         (d (with-input-from-string (s text) (dxf-read-drawing-from-stream s)))
+         (data (cdr (assoc "PDFUNDERLAY" (%entities-by-type d) :test #'equal))))
+    (is (equal '(10 41 42 43 50 210 280 281 282 11 11) (mapcar #'car (rest (member 340 data :key #'car)))))
+    (is (%angle-close-p (/ pi 6) (cdr (assoc 50 data))))
+    (is (equal '(1.0d0 11 40) (list (cdr (assoc 41 data)) (cdr (assoc 280 data)) (cdr (assoc 282 data)))))
+    (is (%angle-close-p 30d0 (cdr (assoc 50 (clautolisp.drawing::dxf-entity-for-file data)))))
+    ;; LibreDWG does not know the name of BricsCAD
+    (let ((other (cons '(0 . "PDFREFERENCE") (rest data))))
+      (is (equal "PDFREFERENCE" (cdr (assoc 0 (clautolisp.drawing::dxf-entity-for-file other)))))
+      (let ((clautolisp.drawing::*dxf-surfaces-as-bodies* t))
+        (is (equal "PDFUNDERLAY" (cdr (assoc 0 (clautolisp.drawing::dxf-entity-for-file other)))))))))

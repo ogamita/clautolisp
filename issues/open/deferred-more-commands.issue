@@ -345,6 +345,9 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   continuity G1 where a side leans (here G0); Disconnect of TCONNECT, and TCONNECT to surfaces and regions. Not measured:
   SELECTALIGNEDSOLIDS where no other solid has a side in the plane (here nothing is selected, as in SELECTCONNECTEDSOLIDS, where this is
   measured); solids that are wholly past the second point of DMSTRETCH (here they move along).
+- -PDFATTACH, PDFCLIP and PDFADJUST are done in 2.6.284 (=cador/source/command-underlay.lisp= and =pdf-file.lisp=;
+  =probes/sunset/probe-underlays.lsp=, =-2=, =-3= and =-4=, AutoCAD 2022 and BricsCAD V25). Not done: what is on the page is neither drawn nor
+  plotted, nor snapped to; encrypted files are not read; DWF and DGN underlays; PDFLAYERS; BricsCAD V27 is not measured.
 - MESHCREASE, MESHUNCREASE, MESHCAP, MESHCOLLAPSE, MESHEXTRUDE, MESHMERGE, MESHSPIN and MESHSPLIT (AutoCAD only) are done in 2.6.283
   (=cador/source/command-mesh-edits.lisp=; =probes/sunset/probe-mesh-editing.lsp=, =-2= and =-3=). As measured, MESHREFINE does nothing with a
   single side. Not done: a path of MESHEXTRUDE that is no line; the Options of MESHCAP's chain; parts picked in other commands (ERASE, MOVE).

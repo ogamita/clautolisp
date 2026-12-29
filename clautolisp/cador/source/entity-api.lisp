@@ -1449,6 +1449,7 @@ A dimension gets a block of its own, and each one with an extension dictionary, 
     (when (%hidden-by-command-p host entity)
       (setf (entity-handle-data new) (remove 60 (entity-handle-data new) :key (lambda (pair) (and (consp pair) (car pair))))))
     (when (eq :image (entity-handle-kind new)) (funcall '%note-copied-image host new))
+    (when (member (entity-handle-kind new) '(:pdfunderlay :pdfreference)) (funcall '%note-new-underlay host new))
     (when (eq :sectionobject (entity-handle-kind new)) (funcall '%section-copied host entity new))
     (when (member (entity-handle-kind new) '(:dimension :arc_dimension :large_radial_dimension))
       (%copy-dimension-block host new)
@@ -2437,7 +2438,7 @@ writes nothing, :UNKNOWN when that was not measured (nothing is written).")
              (not (clautolisp.drawing:entity-family-subentity-p family)))
         (and (member type '("DIMENSION" "LEADER" "MULTILEADER" "TOLERANCE" "HATCH" "MLINE" "SHAPE" "ARC_DIMENSION" "ACAD_TABLE"
                             "LARGE_RADIAL_DIMENSION" "WIPEOUT" "IMAGE" "MPOLYGON" "VIEWPORT" "LIGHT"
-                            "OLE2FRAME" "CAMERA" "SECTIONOBJECT" "HELIX" "MESH" "3DSOLID" "REGION"
+                            "PDFUNDERLAY" "PDFREFERENCE" "OLE2FRAME" "CAMERA" "SECTIONOBJECT" "HELIX" "MESH" "3DSOLID" "REGION"
                             "BODY" "SURFACE" "PLANESURFACE" "EXTRUDEDSURFACE" "LOFTEDSURFACE"
                             "REVOLVEDSURFACE" "SWEPTSURFACE" "NURBSURFACE")
                      :test #'equalp)
@@ -2658,6 +2659,9 @@ and bricscad additionally warn."
                   (when (and (member operator-name '(entmake entmakex)) (%bricscad-p)
                              (equalp "IMAGE" (%data-type-string normalised)))
                     (funcall '%note-copied-image host entity))
+                  (when (and (member operator-name '(entmake entmakex))
+                             (member (entity-handle-kind entity) '(:pdfunderlay :pdfreference)))
+                    (funcall '%note-new-underlay host entity))
                   ;; AutoCAD makes the settings with the first one, BricsCAD does not (probe-bare-objects.lsp)
                   (when (and (member operator-name '(entmake entmakex)) (eq (%current-product) :autocad)
                              (member (entity-handle-kind entity) '(:wipeout :image)))

@@ -7,7 +7,7 @@
 ;;; --- CLIP -----------------------------------------------------------------------------------------------------------
 
 (defun %cmd-clip (host tokens)
-  "CLIP: one object, asked for until there is one that can be clipped or RETURN; then what XCLIP, IMAGECLIP or VPCLIP asks."
+  "CLIP: one object, asked for until there is one that can be clipped or RETURN; then what XCLIP, IMAGECLIP, PDFCLIP or VPCLIP asks."
   (loop
     (when (or (null tokens) (%note-input-end (first tokens))) (return '()))
     (when (equal "" (first tokens)) (return (rest tokens)))
@@ -15,6 +15,7 @@
       (declare (ignore point))
       (let ((kind (and entity (entity-handle-kind entity))))
         (cond ((eq :image kind) (return (funcall '%cmd-imageclip host tokens)))
+              ((and entity (%underlay-p entity)) (return (%cmd-pdfclip host tokens)))
               ((and entity (or (eq :viewport kind) (%viewport-of-boundary host entity))) (return (funcall '%cmd-vpclip host tokens)))
               ((eq :insert kind)
                (%report-edit-option "CLIP of a block insert" "XCLIP starts, which asks for its objects" "XCLIP goes on with this insert")

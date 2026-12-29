@@ -1,0 +1,101 @@
+product "BricsCAD" "25.0 BricsCAD"
+CMDECHO 1
+OSMODE 0
+INSUNITS 6
+MEASUREMENT 1
+PDFFRAME 1
+FRAME 3
+PDFOSNAP 1
+UOSNAP nil
+INSUNITSDEFSOURCE 0
+INSUNITSDEFTARGET 0
+file there
+== _.-PDFATTACH ("../sheets.pdf" "1" (1.0 2.0 0.0) "2" "30")
+ :1 ": _.-PDFATTACH"
+ :"../sheets.pdf" 1 "Le chemin relatif ne peut pas être assigné."
+ :"1" 1 "Numéro de page Sous-couche PDF <1> : 1"
+ :(1.0 2.0 0.0) 1 "Point d'insertion :   : "
+ :"2" 1 "Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : 2"
+ :"30" 0 "Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : 2"
+  E ((0 . "PDFREFERENCE") (5 . "97") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: 10920e2d0>) (10 1.0 2.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.5236) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1"))
+== _.-PDFATTACH ("../sheets.pdf" "2" (0.0 0.0 0.0) "" "")
+ :1 ": _.-PDFATTACH"
+ :"../sheets.pdf" 1 "Le chemin relatif ne peut pas être assigné."
+ :"2" 1 "Numéro de page Sous-couche PDF <1> : 2"
+ :(0.0 0.0 0.0) 1 "Point d'insertion :   : "
+ :"" 1 "Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : "
+ :"" 0 "Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : "
+  E ((0 . "PDFREFERENCE") (5 . "99") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: 1091cc890>) (10 0.0 0.0 0.0) (41 . 0.0254) (42 . 0.0254) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "98") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "2"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2"))
+== _.-PDFATTACH ("../sheets.pdf" "3" (5.0 0.0 0.0) "1" "0")
+ :1 ": _.-PDFATTACH"
+ :"../sheets.pdf" 1 "Le chemin relatif ne peut pas être assigné."
+ :"3" 1 "Numéro de page Sous-couche PDF <1> : 3"
+ :(5.0 0.0 0.0) 1 "Point d'insertion :   : "
+ :"1" 1 "Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : 1"
+ :"0" 0 "Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : 1"
+  E ((0 . "PDFREFERENCE") (5 . "9B") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: 10926b450>) (10 5.0 0.0 0.0) (41 . 0.0254) (42 . 0.0254) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "9A") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "3"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2" "sheets - 3"))
+== _.-PDFATTACH ("../sheets.pdf" "1" (1.0 2.0 0.0) "2" "30")
+ :1 ": _.-PDFATTACH"
+ :"../sheets.pdf" 1 "Le chemin relatif ne peut pas être assigné."
+ :"1" 1 "Numéro de page Sous-couche PDF <1> : 1"
+ :(1.0 2.0 0.0) 1 "Point d'insertion :   : "
+ :"2" 1 "Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : 2"
+ :"30" 0 "Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : 2"
+  E ((0 . "PDFREFERENCE") (5 . "9C") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: 10920e2d0>) (10 1.0 2.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 1.0) (50 . 0.5236) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2" "sheets - 3"))
+== _.-PDFATTACH ("../sheets.pdf" "" "" "" "")
+ :1 ": _.-PDFATTACH"
+ :"../sheets.pdf" 1 "Le chemin relatif ne peut pas être assigné."
+ :"" 1 "Numéro de page Sous-couche PDF <1> : "
+ :"" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2" "sheets - 3"))
+== _.-PDFATTACH ("../sheets.pdf" "4" "1" (0.0 0.0 0.0) "1" "0")
+ :1 ": _.-PDFATTACH"
+ :"../sheets.pdf" 1 "Le chemin relatif ne peut pas être assigné."
+ :"4" 0 "Numéro de page Sous-couche PDF <1> : 4"
+ unused "1"
+ unused (0.0 0.0 0.0)
+ unused "1"
+ unused "0"
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2" "sheets - 3"))
+== _.-PDFATTACH ("../sheets.pdf" "?" "" "1" (0.0 0.0 0.0) "1" "0")
+ :1 ": _.-PDFATTACH"
+ :"../sheets.pdf" 1 "Le chemin relatif ne peut pas être assigné."
+ :"?" 0 "Numéro de page Sous-couche PDF <1> : ?"
+ unused ""
+ unused "1"
+ unused (0.0 0.0 0.0)
+ unused "1"
+ unused "0"
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2" "sheets - 3"))
+== _.-PDFATTACH ("../sheets.pdf" "1" (0.0 0.0 0.0) "0" "-1" "1" "0")
+ :1 ": _.-PDFATTACH"
+ :"../sheets.pdf" 1 "Le chemin relatif ne peut pas être assigné."
+ :"1" 1 "Numéro de page Sous-couche PDF <1> : 1"
+ :(0.0 0.0 0.0) 1 "Point d'insertion :   : "
+ :"0" 1 "La valeur ne doit pas être égale à zéro. Veuillez réessayer."
+ :"-1" 1 "Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : -1"
+ :"1" 0 "Facteur d'échelle [facteurs d'échelle Xy] <1.000000> : -1"
+ unused "0"
+  E ((0 . "PDFREFERENCE") (5 . "9D") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbUnderlayReference") (340 . <Entity name: 10920e2d0>) (10 0.0 0.0 0.0) (41 . -0.0254) (42 . -0.0254) (43 . 1.0) (50 . 0.0175) (210 0.0 0.0 1.0) (280 . 10) (281 . 100) (282 . 0))
+  D ((0 . "PDFDEFINITION") (5 . "96") (100 . "AcDbUnderlayDefinition") (1 . "../sheets.pdf") (2 . "1"))
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2" "sheets - 3"))
+== _.-PDFATTACH ("C:/msys64/home/USER/clal-geo-pevt25/none.pdf" "../sheets.pdf" "1" (0.0 0.0 0.0) "1" "0")
+ :1 ": _.-PDFATTACH"
+ :"C:/msys64/home/USER/clal-geo-pevt25/none.pdf" 0 "Fichier sous-couche PDF : C:/msys64/home/USER/clal-geo-pevt25/none.pdf"
+ unused "../sheets.pdf"
+ unused "1"
+ unused (0.0 0.0 0.0)
+ unused "1"
+ unused "0"
+  N (("ACAD_PDFDEFINITIONS" "sheets - 1" "sheets - 2" "sheets - 3"))
+END

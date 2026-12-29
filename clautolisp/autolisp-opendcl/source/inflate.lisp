@@ -93,8 +93,9 @@ bits, 0 for none; NIL when no code can have such lengths."
 (defparameter *code-length-order*
   #(16 17 18 0 8 7 9 6 10 5 11 4 12 3 13 2 14 1 15))
 
-(defun zlib-uncompress (octets start size)
-  "The SIZE octets of the zlib stream that starts at START in OCTETS.
+(defun zlib-uncompress (octets start size &optional up-to)
+  "The SIZE octets, or with UP-TO at most as many, of the zlib stream that
+starts at START in OCTETS.
 Signals an OPENDCL-PROJECT-ERROR when the stream is cut or damaged, or does
 not hold SIZE octets exactly: nothing beyond SIZE is ever produced."
   (declare (type octets octets) (type fixnum start))
@@ -223,7 +224,7 @@ not hold SIZE octets exactly: nothing beyond SIZE is ever produced."
                       (compressed-block literals distances)))
                  (3 (corrupt "a block of an unknown kind.")))
             until (= last 1))
-      (unless (= fill size)
+      (unless (or up-to (= fill size))
         (corrupt "it holds ~D octets and announces ~D." fill size))
       (let ((checksum 0))
         (loop repeat 4

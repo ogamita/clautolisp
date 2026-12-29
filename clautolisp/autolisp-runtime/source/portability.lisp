@@ -1566,10 +1566,13 @@ LoadShapeFile wants the whole path on AutoCAD, and is an error there for a file 
 refuses the file that is loaded. LoadArx, UnloadArx and DeleteProfile of what is not there, and GetProjectFilePath of an
 unknown project, are errors on AutoCAD only. Used of a layer is false on AutoCAD, and true on BricsCAD, until
 GenerateUsageData is called: call it first. A mesh (AcDbSubDMesh) has Smoothness, VertexCount, FaceCount, Coordinates and
-Coordinate on AutoCAD only."
+Coordinate on AutoCAD only. Of a PDF underlay UnderlayName is the name in the dictionary on AutoCAD and the path on
+BricsCAD, and Width and Height are those of the box around it when it is turned on AutoCAD, those of the sheet on BricsCAD,
+which also takes a File or an ItemName that is not there."
  :references
  '(("probe" . "probes/sunset/probe-application-members.lsp")
-   ("probe" . "probes/sunset/probe-application-members-2.lsp") ("probe" . "probes/sunset/probe-mesh-members.lsp")))
+   ("probe" . "probes/sunset/probe-application-members-2.lsp") ("probe" . "probes/sunset/probe-mesh-members.lsp")
+   ("probe" . "probes/sunset/probe-underlays-2.lsp")))
 
 (register-dialect-warning
  :tag "typed-input"
@@ -1747,9 +1750,12 @@ are commands of AutoCAD only. A pick of an edge or of a flat face of a solid is 
 entity and a point finds none on AutoCAD, and only an edge as the first pick of FILLET or CHAMFER on
 BricsCAD, whose FILLET has no Loop and rounds the neighbours of a bow with it, and whose SOLIDEDIT turns faces
 around two points only. A curve that PROJECTGEOMETRY
-draws through the pole of a ball is cut there on AutoCAD, and goes on on BricsCAD."
+draws through the pole of a ball is cut there on AutoCAD, and goes on on BricsCAD.
+-PDFATTACH asks again on AutoCAD for a file or a page that is not there, and ends on BricsCAD, whose scale is for an inch in the units of
+the drawing, may be negative, and has X and Y. PDFCLIP has Select, Invert and Close on AutoCAD only, which keeps a rectangle by its upper
+left and lower right corners; BricsCAD keeps the corners as given and ends a polygon with its first point again."
  :references
- '(("probe" . "probes/sunset/probe-mesh-primitives.lsp") ("probe" . "probes/sunset/probe-mesh-smoothing.lsp") ("probe" . "probes/sunset/probe-mesh-editing.lsp")
+ '(("probe" . "probes/sunset/probe-mesh-primitives.lsp") ("probe" . "probes/sunset/probe-mesh-smoothing.lsp") ("probe" . "probes/sunset/probe-mesh-editing.lsp") ("probe" . "probes/sunset/probe-underlays.lsp")
    ("probe" . "probes/sunset/probe-mesh-objects-5.lsp")
    ("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-array-commands-2.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
    ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")
