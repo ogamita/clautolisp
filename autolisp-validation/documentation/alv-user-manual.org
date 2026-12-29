@@ -457,7 +457,7 @@ ALV-CMD-037 checks REGEN for native targets under --advanced with :command-facts
 
 ** Generate an editable default ALV policy
 
-Run alva --generate-config alv.sexp to create a new UTF-8 policy without overwriting an existing file. With no filename or with - the template goes to standard output. The equivalent --output FILE form is supported. Use alva --advanced --config alv.sexp drawing.lsp after editing. Set :max-depth at the top level to adjust ALV-MET-003. The default is 4. Uncomment individual rule levels and project facts only as needed.
+Run alva --generate-config alv.sexp to create a new UTF-8 policy without overwriting an existing file. If the file exists, alva reports its name on one line and exits with status 2. With no filename or with - the template goes to standard output. The equivalent --output FILE form is supported. Use alva --advanced --config alv.sexp drawing.lsp after editing. Set :max-depth at the top level to adjust ALV-MET-003. The default is 4. Uncomment individual rule levels and project facts only as needed.
 
 ** Check SOLID presentation with FILLMODE off
 

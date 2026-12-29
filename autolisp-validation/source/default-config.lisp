@@ -60,5 +60,6 @@
     (if (or (null path) (equal path "-"))
         (write-string text *standard-output*)
         (with-open-file (out path :direction :output :external-format :utf-8
-                                  :if-exists :error :if-does-not-exist :create)
+                                  :if-exists nil :if-does-not-exist :create)
+          (unless out (error "File already exists: ~A" path))
           (write-string text out)))))

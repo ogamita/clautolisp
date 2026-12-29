@@ -2,7 +2,7 @@
 
 (defun usage (stream)
   (format stream "Usage: alva [OPTIONS] [--] FILE ...~%~
-                  alva --generate-config [FILE]   Write a new policy or print it to stdout (also --output FILE).~%~
+                  alva --generate-config [FILE]   Write a new policy or print it to stdout (also --output FILE). Existing files are preserved (exit 2).~%~
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
                   --profile NAME[,NAME...] | all   Union of checks, default correctness.~%~
                   Profiles: correctness assurance security portability refactoring architecture syntax-preview calls-preview~%~

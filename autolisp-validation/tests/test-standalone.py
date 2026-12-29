@@ -33,6 +33,8 @@ def test_program(source, *, installed=False):
                     or output not in result.stdout or (not output and result.stdout)):
                 raise AssertionError(f"{args}: expected {status}, got {result!r}")
 
+            return result
+
         template = root / "modèle.sexp"
         check(["--generate-config", template.name], 0)
         content = template.read_text(encoding="utf-8")
@@ -53,7 +55,9 @@ def test_program(source, *, installed=False):
             assert report_data == default_data
             assert any(f["id"] == "ALV-MET-003" for f in report_data["findings"])
         template.write_text(content.replace(":max-depth 4", ":max-depth 5"), encoding="utf-8")
-        check(["--generate-config", template.name], 2)
+        for args in ([template.name], ["--output", template.name]):
+            result = check(["--generate-config", *args], 2)
+            assert result.stderr == f"alva: error: File already exists: {template.name}\n", result.stderr
         assert ":max-depth 5" in template.read_text(encoding="utf-8")
         check(["--advanced", "--config", template.name, "--format", "json",
                "--output", "depth.json", depth.name], 0)
