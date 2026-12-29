@@ -12467,64 +12467,99 @@ arrays. Documented identical to vlax-safearray->list for 1D (spec 81442)."
        operator-name))
     session))
 
-(defun callbacks-list->table (alist operator-name)
-  "Validate and convert an AutoLISP callback alist of the form
-((reaction-name . callback-fn) ...) to a hash-table from
-keyword reaction-name to AutoLISP callable. Reaction names may
-be supplied as keywords, AutoLISP-strings, or AutoLISP-symbols
-prefixed with `:vlr-`; we normalise to keywords."
-  (require-proper-list alist operator-name)
-  (let ((table (make-hash-table :test #'eq)))
-    (dolist (pair alist table)
-      (unless (consp pair)
-        (signal-builtin-argument-error
-         :invalid-reactor-callbacks
-         operator-name
-         "~A: each callback entry must be (REACTION-NAME . FUNCTION), got ~S."
-         operator-name pair))
-      (let ((name (normalise-reaction-name (car pair) operator-name)))
-        (setf (gethash name table) (cdr pair))))))
+;; What the functions answer to arguments in and out of the ordinary: probe-reactor-functions.lsp and -2.lsp, AutoCAD 2022 and
+;; BricsCAD V25, 2026-12-29.
+(defun %reactor-divergence (operator given autocad bricscad)
+  (%divergence "reactor-answer" operator given autocad bricscad))
 
-(defun %reaction-keyword (name)
-  "NAME, a reaction or type name, as the keyword the dispatch uses: the
-AutoLISP symbol :vlr-commandWillStart is named \":VLR-COMMANDWILLSTART\", and
-its leading colon is not part of the keyword -- with it, no callback given
-as an AutoLISP symbol ever matched an event (2026-12-18)."
-  (intern (string-upcase (string-left-trim ":" name)) "KEYWORD"))
+(defun %reactor-text (object)
+  "OBJECT, a string or the name of a symbol, or NIL."
+  (cond ((typep object 'autolisp-symbol) (autolisp-symbol-name object))
+        ((keywordp object) (concatenate 'string ":" (symbol-name object)))
+        ((typep object 'autolisp-string) (autolisp-string-value object))))
 
-(defun normalise-reaction-name (object operator-name)
-  (cond
-    ((keywordp object) object)
-    ((typep object 'autolisp-symbol)
-     (%reaction-keyword (autolisp-symbol-name object)))
-    ((typep object 'autolisp-string)
-     (%reaction-keyword (autolisp-string-value object)))
-    ((stringp object) (%reaction-keyword object))
-    (t
-     (signal-builtin-argument-error
-      :invalid-reaction-name
-      operator-name
-      "~A: reaction name must be a keyword, symbol, or string, got ~S."
-      operator-name object))))
+(defun %reaction-of (kind object)
+  "The reaction, a keyword as :VLR-COMMANDENDED, that OBJECT, a symbol as :vlr-commandEnded, names for reactors of KIND, or NIL.
+A document reactor, clautolisp's own, takes any."
+  (let ((name (and (or (keywordp object) (typep object 'autolisp-symbol)) (%reactor-text object))))
+    (when (and name (> (length name) 5) (string-equal ":VLR-" name :end2 5)
+               (or (eq kind :document)
+                   (member (subseq name 5) (funcall '%reaction-names-of kind) :test #'string-equal)))
+      (intern (string-upcase (subseq name 1)) "KEYWORD"))))
 
-(defun coerce-data-list (data operator-name)
-  "A reactor's DATA, as given: any object. AutoCAD 2022 and BricsCAD V25.2
-keep a string or a number as well as a list -- (vlr-data (vlr-command-reactor
-\"d\" ...)) is \"d\" (measured 2026-12-18, GUI and accoreconsole); a
-non-list used to be refused here."
-  (declare (ignore operator-name))
-  data)
+(defun %reaction-callback (callback operator)
+  "CALLBACK as a reactor keeps it, a symbol, or NIL when it can't be one: a function object and a lambda list are refused by both
+products. A string names a function; on BricsCAD it is never called."
+  (cond ((null callback) nil)
+        ((typep callback 'autolisp-symbol) callback)
+        ((typep callback 'autolisp-string)
+         (%reactor-divergence operator "the name of a callback as a string" "it is called" "it is never called")
+         (if (%bricscad-product-p) callback (%callback-symbol callback)))))
 
-(defun coerce-owners-list (owners operator-name)
-  (cond
-    ((null owners) nil)
-    ((listp owners) owners)
-    (t
-     (signal-builtin-argument-error
-      :invalid-reactor-owners
-      operator-name
-      "~A: owners argument must be nil or a list, got ~S."
-      operator-name owners))))
+(defun %callback-symbol (callback)
+  (if (typep callback 'autolisp-string)
+      (intern-autolisp-symbol (string-upcase (autolisp-string-value callback)))
+      callback))
+
+(defun %keep-reactions (reactor reactions)
+  "REACTIONS, conses (NAME . CALLBACK) in the order of VLR-REACTIONS, are those of REACTOR. Of two for one name the last, which was
+given first, is called."
+  (let ((table (reactor-callbacks reactor)))
+    (clrhash table)
+    (loop for (name . callback) in reactions do (setf (gethash name table) callback))
+    (setf (reactor-reactions reactor) reactions)))
+
+(defun %with-reaction (reactions name callback)
+  "REACTIONS, the latest first, with CALLBACK for NAME, at the place of the one that was there."
+  (let ((found (assoc name reactions)))
+    (if found (substitute (cons name callback) found reactions) (acons name callback reactions))))
+
+(defun %given-reactions (kind callbacks operator)
+  "The reactions of a new reactor of KIND for CALLBACKS, a list of (REACTION . CALLBACK), or :REFUSED when BricsCAD makes no
+reactor and gives nil; AutoCAD signals an error for a list that has a wrong element."
+  (let ((reactions '()) (first-p t))
+    (flet ((refuse (what)
+             (%reactor-divergence operator what "an error" "nil, and no reactor")
+             (if (%bricscad-product-p)
+                 (return-from %given-reactions :refused)
+                 (signal-builtin-argument-error :invalid-reactor-callbacks operator "~A: ~A in ~S." operator what callbacks)))
+           (invalid ()
+             (signal-builtin-argument-error :invalid-reactor-callbacks operator
+                                            "~A expects a list of (REACTION . CALLBACK), got ~S." operator callbacks)))
+      (loop for rest = callbacks then (rest rest)
+            while rest
+            do (unless (consp rest) (invalid))
+               (let ((entry (first rest)))
+                 (unless (consp entry) (if first-p (refuse "an element that is no pair") (invalid)))
+                 (let ((name (%reaction-of kind (car entry))))
+                   (unless name (refuse "a reaction that reactors of the type don't have"))
+                   (let ((callback (%reaction-callback (cdr entry) operator)))
+                     (unless callback (refuse "a callback that is no symbol"))
+                     (when (assoc name reactions)
+                       (%reactor-divergence operator "one reaction twice" "the last callback" "the first callback, and both listed"))
+                     (setf reactions (if (%bricscad-product-p)
+                                         (acons name callback reactions)
+                                         (%with-reaction reactions name callback))
+                           first-p nil))))))
+    reactions))
+
+(defun %reactor-owner (owner operator)
+  "OWNER, or an error: only a VLA-object is one."
+  (unless (typep owner 'autolisp-vla-object)
+    (signal-builtin-argument-error :invalid-reactor-owners operator "~A expects a VLA-object, got ~S." operator owner))
+  owner)
+
+(defun %with-owner (owners owner)
+  "OWNERS and OWNER, once: in front on AutoCAD, at the end on BricsCAD."
+  (cond ((member owner owners :test #'%same-reference-p) owners)
+        ((%bricscad-product-p) (append owners (list owner)))
+        (t (cons owner owners))))
+
+(defun %given-owners (owners operator)
+  (unless (and (listp owners) (null (cdr (last owners))))
+    (signal-builtin-argument-error :invalid-reactor-owners operator "~A expects a list of VLA-objects, got ~S." operator owners))
+  (let ((kept '()))
+    (dolist (owner owners kept) (setf kept (%with-owner kept (%reactor-owner owner operator))))))
 
 (defun ensure-reactor (object operator-name)
   (unless (typep object 'reactor)
@@ -12535,20 +12570,16 @@ non-list used to be refused here."
      operator-name object))
   object)
 
+(defun %ensure-object-reactor (object operator)
+  (unless (eq :object (reactor-kind (ensure-reactor object operator)))
+    (signal-builtin-argument-error :invalid-reactor operator "~A expects an object reactor, got ~S." operator object))
+  object)
+
 (defun %reactor-type-symbol-name (kind)
   "The name of KIND's type symbol, as VLR-TYPE and VLR-TYPES give it:
 \":VLR-COMMAND-REACTOR\" (printed :VLR-Command-Reactor under the AutoCAD
 dialects, which show AutoCAD's own case)."
   (format nil ":VLR-~A-REACTOR" (string-upcase (symbol-name kind))))
-
-(defun %reactor-kind-from-name (keyword)
-  "KEYWORD, a reactor kind or a type name -- :COMMAND, or :|:VLR-COMMAND-REACTOR|
-from the symbol :VLR-Command-Reactor -- as the kind."
-  (let* ((name (symbol-name keyword))
-         (name (string-left-trim ":" name))
-         (name (if (and (> (length name) 4) (string= "VLR-" name :end2 4)) (subseq name 4) name))
-         (end (search "-REACTOR" name :from-end t)))
-    (intern (if (and end (= end (- (length name) 8))) (subseq name 0 end) name) "KEYWORD")))
 
 (defparameter *vlr-types-order*
   ;; (vlr-types) as each product lists it, measured 2026-12-18 (AutoCAD 2022
@@ -12561,55 +12592,47 @@ from the symbol :VLR-Command-Reactor -- as the kind."
      :sysvar :window :toolbar :insert :wblock :undo :docmanager :linker :xref
      :object :acdb)))
 
-(defun build-reactor (kind &key owners data callbacks)
-  (let* ((scope (reactor-type-scope kind))
-         (callback-table
-          (etypecase callbacks
-            (hash-table callbacks)
-            (list (callbacks-list->table callbacks "VLR-CONSTRUCTOR")))))
-    (make-reactor :kind kind
-                  :scope scope
-                  :owners (coerce-owners-list owners "VLR-CONSTRUCTOR")
-                  :data (coerce-data-list data "VLR-CONSTRUCTOR")
-                  :callbacks callback-table)))
+(defun %reactor-kinds ()
+  (rest (assoc (if (%bricscad-product-p) :bricscad :autocad) *vlr-types-order*)))
 
-(defun install-new-reactor (kind owners data callbacks operator-name)
-  (declare (ignore operator-name))
-  ;; BricsCAD V25.2 refuses an empty callback list, AutoCAD 2022 takes it:
-  ;; "bad argument type <NIL> ; expected <LIST> at [VLR-Command-Reactor]".
-  (when (and (null callbacks)
-             (eq :bricscad (clautolisp.autolisp-runtime::%current-dialect-product)))
-    (signal-builtin-argument-error
-     :invalid-reactor-callbacks (reactor-type-name kind)
-     "bad argument type <NIL> ; expected <LIST> at [VLR-~A-Reactor]"
-     (string-capitalize (symbol-name kind))))
-  (let* ((reactor (build-reactor kind
-                                  :owners owners
-                                  :data data
-                                  :callbacks callbacks))
-         (scope (reactor-scope reactor)))
-    (case scope
-      (:document
-       (let ((document (current-document-or-error
-                        (reactor-type-name kind))))
-         (add-reactor-to-document document reactor)))
-      (:application
-       (let ((session (current-session-or-error
-                       (reactor-type-name kind))))
-         (add-reactor-to-session session reactor))))
-    reactor))
+(defun %reactor-kind-of-type (type)
+  "The kind of the reactors of TYPE, a symbol as :VLR-Command-Reactor, or NIL."
+  (let ((name (and (or (keywordp type) (typep type 'autolisp-symbol)) (%reactor-text type))))
+    (and name (find-if (lambda (kind) (string-equal name (%reactor-type-symbol-name kind))) (reactor-type-keywords)))))
+
+(defun install-new-reactor (kind owners data callbacks given-p)
+  "A new reactor of KIND, in service, or NIL when BricsCAD makes none for CALLBACKS. BricsCAD demands all arguments, and callbacks."
+  (let ((operator (string-upcase (reactor-type-name kind))))
+    (unless callbacks
+      (%reactor-divergence operator (if given-p "nil for the callbacks" "too few arguments") "a reactor without callbacks" "an error")
+      (when (%bricscad-product-p)
+        (signal-builtin-argument-error :invalid-reactor-callbacks operator
+                                       "bad argument type <NIL> ; expected <LIST> at [~A]" (reactor-type-name kind))))
+    (let ((owners (%given-owners owners operator))
+          (reactions (%given-reactions kind callbacks operator)))
+      (unless (eq :refused reactions)
+        (let ((reactor (make-reactor :kind kind :scope (reactor-type-scope kind) :owners owners :data data)))
+          (%keep-reactions reactor reactions)
+          (%put-reactor-in-service reactor operator))))))
+
+(defun %put-reactor-in-service (reactor operator)
+  (setf (reactor-active-p reactor) t)
+  (let ((document (or (reactor-document reactor) (current-document-or-error operator))))
+    ;; an application's reactor belongs to a document too: it is told of the events of that one unless VLR-SET-NOTIFICATION says otherwise
+    (setf (reactor-document reactor) document)
+    (ecase (reactor-scope reactor)
+      (:document (add-reactor-to-document document reactor))
+      (:application (add-reactor-to-session (current-session-or-error operator) reactor))))
+  reactor)
 
 (defmacro define-vlr-constructor (name kind requires-owners-p)
   "Generate a vlr-FOO-reactor builtin for KIND.
 
 REQUIRES-OWNERS-P is non-nil for the constructor whose first
 argument is the owners list (vlr-object-reactor) and nil for the
-ones whose first argument is the data."
-  `(defun ,name (,@(if requires-owners-p '(owners) '())
-                 data callbacks)
-     ,(if requires-owners-p
-          `(install-new-reactor ,kind owners data callbacks ',name)
-          `(install-new-reactor ,kind nil data callbacks ',name))))
+ones whose first argument is the data. AutoCAD takes no argument at all."
+  `(defun ,name (&optional ,@(if requires-owners-p '(owners) '()) data (callbacks nil given-p))
+     (install-new-reactor ,kind ,(if requires-owners-p 'owners nil) data callbacks given-p)))
 
 (define-vlr-constructor builtin-vlr-acdb-reactor          :acdb           nil)
 (define-vlr-constructor builtin-vlr-command-reactor       :command        nil)
@@ -12635,87 +12658,121 @@ ones whose first argument is the data."
 ;;; Introspection / mutation -------------------------------------
 
 (defun builtin-vlr-add (reactor)
-  (ensure-reactor reactor "VLR-ADD")
-  (setf (reactor-active-p reactor) t)
-  (let ((scope (reactor-scope reactor)))
-    (case scope
-      (:document
-       (add-reactor-to-document (or (reactor-document reactor)
-                                    (current-document-or-error "VLR-ADD"))
-                                reactor))
-      (:application
-       (add-reactor-to-session (current-session-or-error "VLR-ADD")
-                               reactor))))
-  reactor)
+  "Put REACTOR back in service; nil when it is."
+  (unless (reactor-active-p (ensure-reactor reactor "VLR-ADD"))
+    (%put-reactor-in-service reactor "VLR-ADD")))
 
 (defun builtin-vlr-remove (reactor)
-  (ensure-reactor reactor "VLR-REMOVE")
-  (let ((scope (reactor-scope reactor)))
-    (case scope
+  "Take REACTOR out of service; nil when it is out."
+  (when (reactor-active-p (ensure-reactor reactor "VLR-REMOVE"))
+    (ecase (reactor-scope reactor)
       (:document
        (when (reactor-document reactor)
          (remove-reactor-from-document (reactor-document reactor) reactor)))
       (:application
-       (let ((session (current-session-or-error "VLR-REMOVE")))
-         (remove-reactor-from-session session reactor)))))
-  (setf (reactor-active-p reactor) nil)
-  reactor)
+       (remove-reactor-from-session (current-session-or-error "VLR-REMOVE") reactor)))
+    (setf (reactor-active-p reactor) nil)
+    reactor))
 
-(defun builtin-vlr-remove-all (&optional kind)
-  ;; (vlr-remove-all)         -> remove every reactor in scope
-  ;; (vlr-remove-all KIND)    -> remove all reactors of KIND
-  (let ((kw (and kind (normalise-reaction-name kind "VLR-REMOVE-ALL")))
-        (session (current-session-or-error "VLR-REMOVE-ALL")))
-    (dolist (reactor (all-session-reactors session))
-      (when (or (null kw) (eq (reactor-kind reactor) kw))
-        (builtin-vlr-remove reactor)))
-    nil))
+(defun %grouped-reactors (types)
+  "The reactors in service of TYPES, kinds, or of all for NIL, as VLR-REACTORS lists them: ((TYPE REACTOR ...) ...), the last type
+first; within a type the latest first on AutoCAD, last on BricsCAD."
+  (let ((reactors (sort (copy-list (all-session-reactors (current-session-or-error "VLR-REACTORS"))) #'< :key #'reactor-added)))
+    (unless (%bricscad-product-p) (setf reactors (nreverse reactors)))
+    (loop for kind in (reverse (or types (append (%reactor-kinds) '(:document))))
+          for own = (remove kind reactors :key #'reactor-kind :test-not #'eq)
+          when own collect (cons (intern-autolisp-symbol (%reactor-type-symbol-name kind)) own))))
+
+(defun %kinds-of-types (types operator)
+  "The kinds of TYPES. AutoCAD refuses what is no type, BricsCAD leaves it out."
+  (loop for type in types
+        for kind = (%reactor-kind-of-type type)
+        if kind collect kind
+          else do (%reactor-divergence operator "what is no type of reactors" "an error" "it is left out")
+                  (unless (%bricscad-product-p)
+                    (signal-builtin-argument-error :invalid-reactor-type operator
+                                                   "~A expects types of reactors, got ~S." operator type))))
+
+(defun %report-reactor-order (operator groups)
+  (when (or (rest groups) (some #'cddr groups))
+    (%reactor-divergence operator "several reactors" "the latest of a type first" "the latest of a type last"))
+  groups)
+
+(defun builtin-vlr-reactors (&rest types)
+  (let ((session (current-session-or-error "VLR-REACTORS")))
+    ;; AutoCAD does not look at TYPES when there is no reactor
+    (when (all-session-reactors session)
+      (let ((kinds (%kinds-of-types types "VLR-REACTORS")))
+        (when (or kinds (null types))
+          (%report-reactor-order "VLR-REACTORS" (%grouped-reactors kinds)))))))
+
+(defun builtin-vlr-remove-all (&rest types)
+  "Take the reactors of TYPES, or all, out of service; the answer lists them as VLR-REACTORS does."
+  (let ((kinds (%kinds-of-types types "VLR-REMOVE-ALL")))
+    (when (or kinds (null types))
+      (let ((groups (%grouped-reactors kinds)))
+        (dolist (group groups) (mapc #'builtin-vlr-remove (rest group)))
+        (%report-reactor-order "VLR-REMOVE-ALL" groups)))))
 
 (defun builtin-vlr-data (reactor)
   (reactor-data (ensure-reactor reactor "VLR-DATA")))
 
 (defun builtin-vlr-data-set (reactor new-data)
-  (ensure-reactor reactor "VLR-DATA-SET")
-  (setf (reactor-data reactor) (coerce-data-list new-data "VLR-DATA-SET"))
-  new-data)
+  ;; any object, as the products (2026-12-18)
+  (setf (reactor-data (ensure-reactor reactor "VLR-DATA-SET")) new-data))
 
 (defun builtin-vlr-owners (reactor)
-  (reactor-owners (ensure-reactor reactor "VLR-OWNERS")))
+  (copy-list (reactor-owners (%ensure-object-reactor reactor "VLR-OWNERS"))))
 
 (defun builtin-vlr-owner-add (reactor owner)
-  (ensure-reactor reactor "VLR-OWNER-ADD")
-  (unless (member owner (reactor-owners reactor) :test #'equal)
-    (setf (reactor-owners reactor) (append (reactor-owners reactor) (list owner))))
-  reactor)
+  (%ensure-object-reactor reactor "VLR-OWNER-ADD")
+  (%reactor-owner owner "VLR-OWNER-ADD")
+  (setf (reactor-owners reactor) (%with-owner (reactor-owners reactor) owner))
+  owner)
 
 (defun builtin-vlr-owner-remove (reactor owner)
-  (ensure-reactor reactor "VLR-OWNER-REMOVE")
-  (setf (reactor-owners reactor)
-        (remove owner (reactor-owners reactor) :test #'equal))
-  reactor)
+  "OWNER is no owner of REACTOR any more -- except on AutoCAD 2022, where VLR-OWNERS goes on listing it and its changes go on calling
+the callbacks. The answer is OWNER; nil for an erased one on BricsCAD."
+  (%ensure-object-reactor reactor "VLR-OWNER-REMOVE")
+  (%reactor-owner owner "VLR-OWNER-REMOVE")
+  (when (member owner (reactor-owners reactor) :test #'%same-reference-p)
+    (%reactor-divergence "VLR-OWNER-REMOVE" "an owner" "it remains one" "it is one no more")
+    (unless (%autocad-product-p)
+      (setf (reactor-owners reactor) (remove owner (reactor-owners reactor) :test #'%same-reference-p))))
+  (if (and (%bricscad-product-p) (ignore-errors (autolisp-true-p (builtin-vlax-erased-p owner)))) nil owner))
+
+(defun %check-notification-in-service (reactor operator)
+  (unless (reactor-active-p reactor)
+    (%reactor-divergence operator "a reactor that is removed" "an error" "the same as of any other")
+    (when (%autocad-product-p)
+      (signal-builtin-argument-error :invalid-reactor operator "~A expects a reactor in service, got ~S." operator reactor))))
 
 (defun builtin-vlr-set-notification (reactor mode)
-  (ensure-reactor reactor "VLR-SET-NOTIFICATION")
-  (let ((kw (cond
-              ((keywordp mode) mode)
-              ((typep mode 'autolisp-symbol)
-               (intern (string-upcase (autolisp-symbol-name mode)) "KEYWORD"))
-              (t (signal-builtin-argument-error
-                  :invalid-notification-mode
-                  "VLR-SET-NOTIFICATION"
-                  "VLR-SET-NOTIFICATION expects a notification mode keyword, got ~S."
-                  mode)))))
-    (setf (reactor-notification reactor)
-          (case kw
-            ((:active-document-only :current-document-only) :current-document-only)
-            ((:disabled) :disabled)
-            (otherwise :all-documents)))
+  (let ((new (and (typep mode 'autolisp-symbol)
+                  (find (autolisp-symbol-name mode) '(:all-documents :active-document-only) :test #'string-equal))))
+    (ensure-reactor reactor "VLR-SET-NOTIFICATION")
+    (unless new
+      (signal-builtin-argument-error :invalid-notification-mode "VLR-SET-NOTIFICATION"
+                                     "VLR-SET-NOTIFICATION expects ALL-DOCUMENTS or ACTIVE-DOCUMENT-ONLY, got ~S." mode))
+    (%check-notification-in-service reactor "VLR-SET-NOTIFICATION")
+    (setf (reactor-notification reactor) new)
     reactor))
 
 (defun builtin-vlr-notification (reactor)
-  (intern-autolisp-symbol
-   (string-upcase (symbol-name
-                   (reactor-notification (ensure-reactor reactor "VLR-NOTIFICATION"))))))
+  (%check-notification-in-service (ensure-reactor reactor "VLR-NOTIFICATION") "VLR-NOTIFICATION")
+  (intern-autolisp-symbol (symbol-name (reactor-notification reactor))))
+
+(defun builtin-vlr-document (reactor)
+  "The VLA-object of REACTOR's document."
+  (let* ((document (or (reactor-document (ensure-reactor reactor "VLR-DOCUMENT")) (current-document-or-error "VLR-DOCUMENT")))
+         (host (current-evaluation-host))
+         (application (host-vlax-get-acad-object host)))
+    (or (unless (eq document (current-document-or-error "VLR-DOCUMENT"))
+          (ignore-errors
+           (host-vlax-invoke-method host (host-vlax-get-property host application "Documents") "Item"
+                                    (list (make-autolisp-string
+                                           (clautolisp.autolisp-runtime:document-namespace-name document))))))
+        (host-vlax-get-property host application "ActiveDocument"))))
 
 (defun builtin-vlr-current-reaction-name ()
   "The reaction being dispatched, :VLR-commandWillStart ..., inside a reactor
@@ -12724,31 +12781,37 @@ callback; nil outside one (AutoCAD 2022, measured 2026-12-18)."
     (and name (intern-autolisp-symbol (concatenate 'string ":" (symbol-name name))))))
 
 (defun builtin-vlr-reactions (reactor)
-  (let ((acc '()))
-    ;; ((:VLR-commandWillStart . CB)): the reaction as an AutoLISP symbol
-    (maphash (lambda (name fn)
-               (push (cons (intern-autolisp-symbol
-                            (concatenate 'string ":" (symbol-name name)))
-                           fn)
-                     acc))
-             (reactor-callbacks (ensure-reactor reactor "VLR-REACTIONS")))
-    acc))
+  "((:VLR-commandWillStart . CB) ...), the reactions as AutoLISP symbols."
+  (loop for (name . callback) in (reactor-reactions (ensure-reactor reactor "VLR-REACTIONS"))
+        collect (cons (intern-autolisp-symbol (concatenate 'string ":" (symbol-name name))) (%callback-symbol callback))))
 
 (defun builtin-vlr-reaction-set (reactor reaction-name new-callback)
-  (ensure-reactor reactor "VLR-REACTION-SET")
-  (let ((kw (normalise-reaction-name reaction-name "VLR-REACTION-SET")))
-    (cond
-      ((null new-callback)
-       (remhash kw (reactor-callbacks reactor)))
-      (t
-       (setf (gethash kw (reactor-callbacks reactor)) new-callback)))
-    reactor))
+  "The answer is the callback: its name as a string on AutoCAD, the symbol on BricsCAD."
+  (let* ((operator "VLR-REACTION-SET")
+         (name (%reaction-of (reactor-kind (ensure-reactor reactor operator)) reaction-name))
+         (reactions (reactor-reactions reactor)))
+    (unless name
+      (signal-builtin-argument-error :invalid-reaction-name operator
+                                     "~A expects a reaction that reactors of the type have, got ~S." operator reaction-name))
+    (let ((callback (or (%reaction-callback new-callback operator)
+                        ;; BricsCAD keeps the callback when it is given a function object
+                        (when (typep new-callback '(or autolisp-usubr autolisp-subr))
+                          (%reactor-divergence operator "a function object" "an error" "the callback remains")
+                          (and (%bricscad-product-p) (cdr (assoc name reactions)))))))
+      (unless callback
+        (signal-builtin-argument-error :invalid-reactor-callbacks operator
+                                       "~A expects a symbol that names a function, got ~S." operator new-callback))
+      (%reactor-divergence operator "a callback" "its name as a string" "the symbol")
+      (%keep-reactions reactor
+                       (if (%bricscad-product-p)
+                           (append (reverse (remove name reactions :key #'car)) (list (cons name callback)))
+                           (%with-reaction reactions name callback)))
+      (cond ((%bricscad-product-p) (%callback-symbol callback))
+            ((typep new-callback 'autolisp-string) new-callback)
+            (t (make-autolisp-string (autolisp-symbol-name callback)))))))
 
 (defun builtin-vlr-added-p (reactor)
-  (ensure-reactor reactor "VLR-ADDED-P")
-  (if (reactor-active-p reactor)
-      (autolisp-true)
-      nil))
+  (and (reactor-active-p (ensure-reactor reactor "VLR-ADDED-P")) (autolisp-true)))
 
 (defun builtin-vlr-type (reactor)
   "The reactor's type symbol: :VLR-Command-Reactor ... (measured on both
@@ -12759,88 +12822,54 @@ products, 2026-12-18; it was the bare kind, COMMAND)."
 (defun builtin-vlr-types ()
   "The 19 reactor type symbols, in the order of the dialect's product
 (*VLR-TYPES-ORDER*; AutoCAD's for the non-vendor dialects)."
-  (let ((order (cdr (assoc (if (eq :bricscad (clautolisp.autolisp-runtime::%current-dialect-product))
-                               :bricscad :autocad)
-                           *vlr-types-order*))))
-    (mapcar (lambda (kind) (intern-autolisp-symbol (%reactor-type-symbol-name kind)))
-            order)))
+  (mapcar (lambda (kind) (intern-autolisp-symbol (%reactor-type-symbol-name kind))) (%reactor-kinds)))
 
-(defun builtin-vlr-reactors (&optional kind-filter)
-  (let* ((session (current-session-or-error "VLR-REACTORS"))
-         (kw (and kind-filter
-                  (%reactor-kind-from-name (normalise-reaction-name kind-filter "VLR-REACTORS"))))
-         (all (all-session-reactors session)))
-    (when kw
-      (setf all (remove-if-not (lambda (r) (eq (reactor-kind r) kw)) all)))
-    all))
-
-(defun builtin-vlr-trace-reaction (reactor reaction-name)
-  ;; Headless: no actual trace — return reaction-name to acknowledge.
-  (ensure-reactor reactor "VLR-TRACE-REACTION")
-  (normalise-reaction-name reaction-name "VLR-TRACE-REACTION")
-  reaction-name)
+(defun builtin-vlr-trace-reaction (&rest arguments)
+  "A callback that writes to the trace window of the Visual LISP editor; there is none here."
+  (declare (ignore arguments))
+  nil)
 
 ;;; Persistence --------------------------------------------------
 
-(defun reactor-as-persistent-record (reactor)
-  "Encode a reactor as a property list suitable for serialisation
-through cador-snapshot. Callbacks must be autolisp-symbols
-(closures cannot survive)."
-  (let ((callbacks '()))
-    (maphash (lambda (name fn)
-               (cond
-                 ((typep fn 'autolisp-symbol)
-                  (push (cons name (autolisp-symbol-name fn)) callbacks))
-                 (t
-                  (signal-builtin-argument-error
-                   :non-serializable-callback
-                   "VLR-PERS"
-                   "VLR-PERS: callback for reaction ~A must be a symbol so it can survive a save/reload cycle."
-                   name))))
-             (reactor-callbacks reactor))
-    (list :id (princ-to-string (reactor-id reactor))
-          :kind (reactor-kind reactor)
-          :owners (reactor-owners reactor)
-          :data (reactor-data reactor)
-          :callbacks callbacks
-          :notification (reactor-notification reactor))))
-
 (defun builtin-vlr-pers (reactor)
-  (ensure-reactor reactor "VLR-PERS")
-  (let ((document (or (reactor-document reactor)
-                      (current-document-or-error "VLR-PERS")))
-        (record (reactor-as-persistent-record reactor)))
-    (setf (reactor-persistent-p reactor) t)
-    (setf (gethash (reactor-id reactor)
-                   (document-namespace-persistent-reactor-index document))
-          record)
-    reactor))
-
-(defun builtin-vlr-pers-release (reactor)
-  (ensure-reactor reactor "VLR-PERS-RELEASE")
-  (let ((document (reactor-document reactor)))
-    (when document
-      (remhash (reactor-id reactor)
-               (document-namespace-persistent-reactor-index document))))
-  (setf (reactor-persistent-p reactor) nil)
+  (setf (reactor-persistent-p (ensure-reactor reactor "VLR-PERS")) t
+        (gethash (reactor-id reactor)
+                 (document-namespace-persistent-reactor-index
+                  (or (reactor-document reactor) (current-document-or-error "VLR-PERS"))))
+        (or (gethash (reactor-id reactor)
+                     (document-namespace-persistent-reactor-index
+                      (or (reactor-document reactor) (current-document-or-error "VLR-PERS"))))
+            (cons (clautolisp.autolisp-runtime:next-reactor-number) reactor)))
   reactor)
 
-(defun builtin-vlr-pers-list (&optional document-or-name)
-  (declare (ignore document-or-name))
-  (let* ((document (current-document-or-error "VLR-PERS-LIST"))
-         (acc '()))
-    (maphash (lambda (id record)
-               (declare (ignore record))
-               (let ((reactor (gethash id (document-reactor-registry document))))
-                 (when reactor (push reactor acc))))
-             (document-namespace-persistent-reactor-index document))
-    acc))
+(defun builtin-vlr-pers-release (reactor)
+  "REACTOR is persistent no more; nil when it was not."
+  (when (reactor-persistent-p (ensure-reactor reactor "VLR-PERS-RELEASE"))
+    (let ((document (reactor-document reactor)))
+      (when document
+        (remhash (reactor-id reactor) (document-namespace-persistent-reactor-index document))))
+    (setf (reactor-persistent-p reactor) nil)
+    reactor))
+
+(defun builtin-vlr-pers-list (&optional reactor)
+  "The persistent reactors, the latest first. BricsCAD leaves out those that are removed, and lists only REACTOR when it is given."
+  (when reactor
+    (ensure-reactor reactor "VLR-PERS-LIST")
+    (%reactor-divergence "VLR-PERS-LIST" "a reactor" "all persistent ones" "that one, when it is persistent"))
+  (if (and reactor (%bricscad-product-p))
+      (and (reactor-persistent-p reactor) (list reactor))
+      (let ((all (mapcar #'cdr
+                         (sort (loop for entry being the hash-values
+                                       of (document-namespace-persistent-reactor-index (current-document-or-error "VLR-PERS-LIST"))
+                                     collect entry)
+                               #'> :key #'car))))
+        (when (notevery #'reactor-active-p all)
+          (%reactor-divergence "VLR-PERS-LIST" "a persistent reactor that is removed" "it is listed" "it is not"))
+        (if (%bricscad-product-p) (remove-if-not #'reactor-active-p all) all))))
 
 (defun builtin-vlr-pers-p (reactor)
-  (ensure-reactor reactor "VLR-PERS-P")
-  (if (reactor-persistent-p reactor)
-      (autolisp-true)
-      nil))
+  "REACTOR itself when it is persistent."
+  (and (reactor-persistent-p (ensure-reactor reactor "VLR-PERS-P")) reactor))
 
 (defun builtin-vlr-pers-dictname ()
   ;; AutoCAD returns "ACAD_REACTORS" — the NOD entry that stores
@@ -16112,8 +16141,8 @@ AutoCAD 2025."
  "ACET-WMFIN"
     ;; VLAX-* — all now real: vlax-for is a runtime special form,
     ;; vlax-map-collection a builtin; nothing left to stub here.
-    ;; VLR-* (4)
- "VLR-BEEP-REACTION" "VLR-DOCUMENT" "VLR-REACTION-NAME"
+    ;; VLR-*
+ "VLR-BEEP-REACTION" "VLR-REACTION-NAME"
     ;; DOS_* (6)
  "DOS_COMMAND"
  "DOS_ENCRYPT" "DOS_ENCRYPT_V25"
@@ -16691,6 +16720,7 @@ current. Returns T."
    (make-core-builtin-subr "VLR-LINKER-REACTOR"        #'builtin-vlr-linker-reactor)
    (make-core-builtin-subr "VLR-LISP-REACTOR"          #'builtin-vlr-lisp-reactor)
    (make-core-builtin-subr "VLR-MISCELLANEOUS-REACTOR" #'builtin-vlr-miscellaneous-reactor)
+   (make-core-builtin-subr "VLR-DOCUMENT"              #'builtin-vlr-document)
    (make-core-builtin-subr "VLR-ADD"                   #'builtin-vlr-add)
    (make-core-builtin-subr "VLR-REMOVE"                #'builtin-vlr-remove)
    (make-core-builtin-subr "VLR-REMOVE-ALL"            #'builtin-vlr-remove-all)

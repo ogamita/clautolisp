@@ -220,6 +220,13 @@ all the points, or one for each."
      "OPENEDFORMODIFY" "GOODBYE" "UNERASED" "ERASED" "CANCELLED"))
   "(REACTOR EVENT...) in the order of BricsCAD V26.")
 
+(defun %reaction-names-of (kind)
+  "The names, without VLR-, of the reactions of KIND, in the order of the dialect's product."
+  (let ((names (rest (assoc kind +reaction-names+))))
+    (if (%bricscad-product-p)
+        names
+        (or (rest (assoc kind +autocad-reaction-names+)) (reverse names)))))
+
 (%define-express-functions
  (("ACET-ERROR-INIT") (&optional settings)
   ;; ((NAME VALUE ...) UNDO EXPRESSION); UNDO only for the outermost
@@ -409,15 +416,13 @@ all the points, or one for each."
         ((%express-autocad-does-p operator "nothing pushed" "nil" "T") nil)
         (t (autolisp-true))))
  (("VLR-REACTION-NAMES") (type)
-  (let* ((name (cond ((typep type 'autolisp-symbol) (autolisp-symbol-name type)) ((keywordp type) (symbol-name type)) (t "")))
-         (entry (find-if (lambda (entry) (string-equal (%reactor-type-symbol-name (first entry))
-                                                       (concatenate 'string ":" (string-left-trim ":" name))))
-                         +reaction-names+)))
-    (unless entry (signal-builtin-argument-error :invalid-reactor-type operator "~A expects the type of a reactor, got ~S." operator type))
-    (flet ((names (all) (mapcar (lambda (name) (intern-autolisp-symbol (concatenate 'string ":VLR-" name))) all)))
-      (if (and (cddr entry) (%express-autocad-does-p operator (lambda () name) "the names in another order" "this one"))
-          (names (or (rest (assoc (first entry) +autocad-reaction-names+)) (reverse (rest entry))))
-          (names (rest entry))))))
+  ;; a reactor does as well as its type
+  (let ((kind (if (typep type 'reactor) (reactor-kind type) (%reactor-kind-of-type type))))
+    (unless (assoc kind +reaction-names+)
+      (signal-builtin-argument-error :invalid-reactor-type operator "~A expects the type of a reactor, got ~S." operator type))
+    (when (cddr (assoc kind +reaction-names+))
+      (%express-autocad-does-p operator (lambda () (%reactor-type-symbol-name kind)) "the names in another order" "this one"))
+    (mapcar (lambda (name) (intern-autolisp-symbol (concatenate 'string ":VLR-" name))) (%reaction-names-of kind))))
  ;; the meter at the foot of the window: only what it answers
  (("ACET-UI-PROGRESS-INIT") (message limit) (%express-text message operator) (require-number limit operator) (autolisp-true))
  (("ACET-UI-PROGRESS-SAFE") (value) (if (typep value 'autolisp-string) (autolisp-true) (require-number value operator)))

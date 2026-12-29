@@ -6165,19 +6165,21 @@ vlr-trace-reaction, vlr-current-reaction-name."
               "(progn
                  (defun cb (a b) nil)
                  (setq r (vlr-lisp-reactor (list \"d1\" \"d2\")
-                                           (list (cons \"vlr-lispWillStart\" (quote cb)))))
-                 (setq own \"owner-x\")
-                 (vlr-owner-add r own)    (setq nadd (length (vlr-owners r)))
-                 (vlr-owner-remove r own) (setq nrem (length (vlr-owners r)))
-                 (vlr-set-notification r (quote :all-documents))
-                 (vlr-reaction-set r \"vlr-lispWillQuit\" (quote cb))
+                                           (list (cons :vlr-lispWillStart (quote cb)))))
+                 (entmake (list (cons 0 \"POINT\") (list 10 1.0 1.0 0.0)))
+                 (setq own (vlax-ename->vla-object (entlast)))
+                 (setq o (vlr-object-reactor nil nil (list (cons :vlr-modified (quote cb)))))
+                 (vlr-owner-add o own)    (setq nadd (length (vlr-owners o)))
+                 (vlr-owner-remove o own) (setq nrem (length (vlr-owners o)))
+                 (vlr-set-notification r (quote all-documents))
+                 (vlr-reaction-set r :vlr-lispEnded (quote cb))
                  (list (vlr-added-p r)
                        (length (vlr-data r))
                        nadd nrem
                        (vlr-notification r)
                        (length (vlr-reactions r))
                        (if (vlr-reactors) 1 0)
-                       (if (vlr-trace-reaction r \"vlr-lispWillStart\") 1 0)
+                       (if (vlr-trace-reaction r :vlr-lispWillStart) 1 0)
                        (if (vlr-current-reaction-name) 1 0)))"
               :setup-fn #'%install-reactor-test-env)))
     (destructuring-bind (added ndata nadd nrem notif nreac hasreactors hastrace curname)
@@ -6190,7 +6192,7 @@ vlr-trace-reaction, vlr-current-reaction-name."
           "vlr-set-notification / vlr-notification round-trip")
       (is (eql 2 nreac) "vlr-reaction-set added a second reaction")
       (is (eql 1 hasreactors) "vlr-reactors lists the session's reactors")
-      (is (eql 1 hastrace) "vlr-trace-reaction acknowledges the reaction")
+      (is (eql 0 hastrace) "vlr-trace-reaction gives nil (AutoCAD 2022)")
       (is (eql 0 curname) "vlr-current-reaction-name is nil outside a dispatch"))))
 
 (test coverage-vlr-reactor-persistence-surface
@@ -6201,7 +6203,7 @@ clears it, vlr-pers-dictname names the NOD entry."
               "(progn
                  (defun cb (a b) nil)
                  (setq r (vlr-lisp-reactor nil
-                            (list (cons \"vlr-lispWillStart\" (quote cb)))))
+                            (list (cons :vlr-lispWillStart (quote cb)))))
                  (setq before (vlr-pers-p r))
                  (vlr-pers r)         (setq after (vlr-pers-p r))
                  (vlr-pers-release r) (setq afterrel (vlr-pers-p r))

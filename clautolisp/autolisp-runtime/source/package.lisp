@@ -565,6 +565,9 @@
    #:reactor-kind
    #:reactor-scope
    #:reactor-callbacks
+   #:reactor-reactions
+   #:reactor-added
+   #:next-reactor-number
    #:reactor-owners
    #:*current-reaction-name*
    #:*object-reactor-owner-resolver*

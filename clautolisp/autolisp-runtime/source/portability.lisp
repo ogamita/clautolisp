@@ -1413,6 +1413,32 @@ strict, clautolisp and lax) and warns when they differ. Not for ellipses and spl
    ("probe" . "probes/sunset/probe-curve-functions-3.lsp")))
 
 (register-dialect-warning
+ :tag "reactor-answer"
+ :title "a function of reactors that the products answer in another way"
+ :kind :vendor-divergence
+ :strict :warn
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [reactor-answer] in C:DEMO: VLR-OWNER-REMOVE given an owner: it remains one on AutoCAD, it is one no more on BricsCAD"
+ :dialects
+ "VLR-OWNER-REMOVE changes nothing on AutoCAD 2022: VLR-OWNERS goes on listing the object, and its
+changes go on calling the callbacks; the documentation, BricsCAD V25 and the dialects of no
+product take it out. AutoCAD makes a reactor without callbacks, or without any argument; BricsCAD
+signals an error. For a reaction that the type does not have, or a callback that is no symbol,
+AutoCAD signals an error and BricsCAD gives nil. A callback named by a string is called on AutoCAD
+only. VLR-REACTION-SET gives the name of the callback as a string on AutoCAD, the symbol on
+BricsCAD. VLR-REACTORS, VLR-REMOVE-ALL and VLR-OWNERS list the latest first on AutoCAD, last on
+BricsCAD; what is no type is an error on AutoCAD, and left out on BricsCAD. VLR-PERS-LIST lists all
+persistent reactors on AutoCAD, on BricsCAD only those in service, or the one given.
+VLR-NOTIFICATION of a removed reactor is an error on AutoCAD. The dialects of BricsCAD do as it
+does; the others follow AutoCAD, but for VLR-OWNER-REMOVE and VLR-NOTIFICATION."
+ :rationale
+ "A program that works on one product hears of other events, or stops with an error, on the other."
+ :references
+ '(("probe" . "probes/sunset/probe-reactor-functions.lsp")
+   ("probe" . "probes/sunset/probe-reactor-functions-2.lsp")))
+
+(register-dialect-warning
  :tag "automation-value"
  :title "a value that a safe array or a variant converts in another way"
  :kind :vendor-divergence
