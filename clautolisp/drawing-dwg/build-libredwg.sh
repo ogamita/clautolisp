@@ -360,6 +360,26 @@ if [ -f "$lr/src/common_entity_data.spec" ]; then
   fi
 fi
 
+# The creases of a MESH read from DXF: LibreDWG took the last group 90, the
+# number of overrides, which is 0, for a new list of creases, and each crease
+# for an integer. AutoCAD 2022 refuses the whole drawing when a mesh has not a
+# crease for each edge (ErrorStatus 53, 2026-12-29).
+if [ -f "$lr/src/in_dxf.c" ]; then
+  sed -e 's/^\( *\)else if (vector == 95)$/\1else if (vector == 95 \&\& o->num_crease)\
+\1  { LOG_TRACE ("MESH: %u overrides [BL 90]\\n", pair->value.u); }\
+\1else if (vector == 95 \&\& !o->num_crease)/' \
+      -e 's/o->crease\[j\] = pair->value\.u;/o->crease[j] = pair->value.d;/' \
+      -e 's/"MESH\.crease\[%d\] = %u \[BD %d\]\\n", j, pair->value\.u,/"MESH.crease[%d] = %f [BD %d]\\n", j, pair->value.d,/' \
+      "$lr/src/in_dxf.c" > "$lr/src/in_dxf.c.tmp.$$"
+  if cmp -s "$lr/src/in_dxf.c" "$lr/src/in_dxf.c.tmp.$$"; then
+    rm -f "$lr/src/in_dxf.c.tmp.$$"
+  else
+    mv "$lr/src/in_dxf.c.tmp.$$" "$lr/src/in_dxf.c"
+  fi
+  [ "$(grep -c 'vector == 95 && o->num_crease)\|crease\[j\] = pair->value\.d;' "$lr/src/in_dxf.c")" = 2 ] ||
+    echo "warning: the import of MESH in LibreDWG has changed: does AutoCAD open a DWG with one still?" >&2
+fi
+
 # A library of Windows exports only what is marked so; the shim needs these two.
 if [ -f "$lr/src/encode.h" ]; then
   sed 's/^void \(downconvert_TABLESTYLE\) /EXPORT void \1 /; s/^void \(upconvert_TABLESTYLE\) /EXPORT void \1 /' \

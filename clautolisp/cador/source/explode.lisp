@@ -442,5 +442,6 @@ entity of that, unless QAFLAGS has the bit 1: then it takes a selection up to it
         ((:3dsolid :surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface :loftedsurface)
          (let ((parts (funcall '%solid-parts host (entity-handle-data entity))))
            (replaced (and parts (%add-parts host entity parts)))))
+        (:mesh (replaced (let ((parts (funcall '%faces-of-exploded-mesh (entity-handle-data entity)))) (and parts (%add-parts host entity parts)))))
         (:acad_table (replaced (funcall '%explode-table host entity)))
         (:multileader (%explode-multileader host entity) t)))))

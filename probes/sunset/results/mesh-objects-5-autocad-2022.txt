@@ -1,0 +1,385 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+== _.MESH ("_CY" "_E" (0.0 0.0 0.0) (8.0 0.0 0.0) (6.0 5.0 0.0) "6")
+ :_.MESH 1 "Le niveau de lissage courant est défini sur: 0"
+ :"_CY" 1 "Entrez une option [Boîte/Cône/CYlindre/Pyramide/Sphère/BIseau/Tore/PAramètres] <Boîte>: _CY"
+ :"_E" 1 "Spécifiez le point central de la base ou [3P/2P/Ttr/Elliptique]: _E"
+ :(0.0 0.0 0.0) 1 "Spécifiez l'extrémité du premier axe ou [Centre]:"
+ :(8.0 0.0 0.0) 1 "Spécifiez la deuxième extrémité du premier axe:"
+ :(6.0 5.0 0.0) 1 "Spécifiez l'extrémité du second axe:"
+ :"6" 0 "Spécifiez la hauteur ou [2Point/extrémité Axe]: 6"
+  MESH
+   p (6.0 5.0 0.0) (0.2861 1.4856 0.0) (2.0 -5.0 0.0) (7.7139 -1.4856 0.0) (6.0 5.0 6.0) (0.2861 1.4856 6.0)
+   p (2.0 -5.0 6.0) (7.7139 -1.4856 6.0) (4.0 0.0 0.0) (4.0 0.0 6.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 10) (93 . 52) 4 5 4 0 1 4 6 5 1 2 4 7 6 2 3 4 4 7 3 0 3 8 1 0 3
+   g 8 2 1 3 8 3 2 3 8 0 3 3 4 5 9 3 5 6 9 3 6 7 9 3 7 4 9 (94 . 20) 4 5
+   g 0 4 0 1 1 5 5 6 1 2 2 6 6 7 2 3 3 7 4 7 0 3 1 8 0 8 2 8 3 8
+   g 5 9 4 9 6 9 7 9 (95 . 20) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0
+== _.MESH ("_CY" "_E" (0.0 0.0 0.0) (8.0 0.0 0.0) (4.0 -3.0 0.0) "6")
+ :_.MESH 1 "Le niveau de lissage courant est défini sur: 0"
+ :"_CY" 1 "Entrez une option [Boîte/Cône/CYlindre/Pyramide/Sphère/BIseau/Tore/PAramètres] <Cylindre>: _CY"
+ :"_E" 1 "Spécifiez le point central de la base ou [3P/2P/Ttr/Elliptique]: _E"
+ :(0.0 0.0 0.0) 1 "Spécifiez l'extrémité du premier axe ou [Centre]:"
+ :(8.0 0.0 0.0) 1 "Spécifiez la deuxième extrémité du premier axe:"
+ :(4.0 -3.0 0.0) 1 "Spécifiez l'extrémité du second axe:"
+ :"6" 0 "Spécifiez la hauteur ou [2Point/extrémité Axe] <6.0000>: 6"
+  MESH
+   p (4.0 -3.0 0.0) (8.0 0.0 0.0) (4.0 3.0 0.0) (0.0 0.0 0.0) (4.0 -3.0 6.0) (8.0 0.0 6.0)
+   p (4.0 3.0 6.0) (0.0 0.0 6.0) (4.0 0.0 0.0) (4.0 0.0 6.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 10) (93 . 52) 4 5 4 0 1 4 6 5 1 2 4 7 6 2 3 4 4 7 3 0 3 8 1 0 3
+   g 8 2 1 3 8 3 2 3 8 0 3 3 4 5 9 3 5 6 9 3 6 7 9 3 7 4 9 (94 . 20) 4 5
+   g 0 4 0 1 1 5 5 6 1 2 2 6 6 7 2 3 3 7 4 7 0 3 1 8 0 8 2 8 3 8
+   g 5 9 4 9 6 9 7 9 (95 . 20) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0
+== _.MESH ("_CY" "_E" (0.0 0.0 0.0) (6.0 8.0 0.0) "7" "6")
+ :_.MESH 1 "Le niveau de lissage courant est défini sur: 0"
+ :"_CY" 1 "Entrez une option [Boîte/Cône/CYlindre/Pyramide/Sphère/BIseau/Tore/PAramètres] <Cylindre>: _CY"
+ :"_E" 1 "Spécifiez le point central de la base ou [3P/2P/Ttr/Elliptique]: _E"
+ :(0.0 0.0 0.0) 1 "Spécifiez l'extrémité du premier axe ou [Centre]:"
+ :(6.0 8.0 0.0) 1 "Spécifiez la deuxième extrémité du premier axe:"
+ :"7" 1 "Spécifiez l'extrémité du second axe: 7"
+ :"6" 0 "Spécifiez la hauteur ou [2Point/extrémité Axe] <6.0000>: 6"
+  MESH
+   p (7.2 9.6 0.0) (-1.0 7.0 0.0) (-1.2 -1.6 0.0) (7.0 1.0 0.0) (7.2 9.6 6.0) (-1.0 7.0 6.0)
+   p (-1.2 -1.6 6.0) (7.0 1.0 6.0) (3.0 4.0 0.0) (3.0 4.0 6.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 10) (93 . 52) 4 5 4 0 1 4 6 5 1 2 4 7 6 2 3 4 4 7 3 0 3 8 1 0 3
+   g 8 2 1 3 8 3 2 3 8 0 3 3 4 5 9 3 5 6 9 3 6 7 9 3 7 4 9 (94 . 20) 4 5
+   g 0 4 0 1 1 5 5 6 1 2 2 6 6 7 2 3 3 7 4 7 0 3 1 8 0 8 2 8 3 8
+   g 5 9 4 9 6 9 7 9 (95 . 20) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0
+== _.MESH ("_CY" "_E" (0.0 0.0 0.0) (6.0 8.0 0.0) "2" "_A" (8.0 5.0 6.0))
+ :_.MESH 1 "Le niveau de lissage courant est défini sur: 0"
+ :"_CY" 1 "Entrez une option [Boîte/Cône/CYlindre/Pyramide/Sphère/BIseau/Tore/PAramètres] <Cylindre>: _CY"
+ :"_E" 1 "Spécifiez le point central de la base ou [3P/2P/Ttr/Elliptique]: _E"
+ :(0.0 0.0 0.0) 1 "Spécifiez l'extrémité du premier axe ou [Centre]:"
+ :(6.0 8.0 0.0) 1 "Spécifiez la deuxième extrémité du premier axe:"
+ :"2" 1 "Spécifiez l'extrémité du second axe: 2"
+ :"_A" 1 "Spécifiez la hauteur ou [2Point/extrémité Axe] <6.0000>: _A"
+ :(8.0 5.0 6.0) 0 "Spécifiez l'extrémité de l'axe:"
+  MESH
+   p (1.5056 3.7011 1.2952) (3.9806 -0.9029 0.0) (4.4944 4.2989 -1.2952) (2.0194 8.9029 0.0) (6.5056 4.7011 7.2952) (8.9806 0.0971 6.0)
+   p (9.4944 5.2989 4.7048) (7.0194 9.9029 6.0) (3.0 4.0 0.0) (8.0 5.0 6.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 10) (93 . 52) 4 5 4 0 1 4 6 5 1 2 4 7 6 2 3 4 4 7 3 0 3 8 1 0 3
+   g 8 2 1 3 8 3 2 3 8 0 3 3 4 5 9 3 5 6 9 3 6 7 9 3 7 4 9 (94 . 20) 4 5
+   g 0 4 0 1 1 5 5 6 1 2 2 6 6 7 2 3 3 7 4 7 0 3 1 8 0 8 2 8 3 8
+   g 5 9 4 9 6 9 7 9 (95 . 20) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0
+== _.MESH ("_P" (1.0 2.0 3.0) "4" "_A" (1.05 2.0 9.0))
+ :_.MESH 1 "Le niveau de lissage courant est défini sur: 0"
+ :"_P" 1 " 4 côtés circonscrits"
+ :(1.0 2.0 3.0) 1 "Spécifiez le point central de la base ou [Arête/Côtés]:"
+ :"4" 1 "Spécifiez le rayon de base ou [Inscrit]: 4"
+ :"_A" 1 "Spécifiez la hauteur ou [2Point/extrémité Axe/rayon Supérieur] <7.8740>: _A"
+ :(1.05 2.0 9.0) 0 "Spécifiez l'extrémité de l'axe:"
+  MESH
+   p (4.9999 6.0 2.9667) (-2.9999 6.0 3.0333) (-2.9999 -2.0 3.0333) (4.9999 -2.0 2.9667) (1.0 2.0 3.0) (1.05 2.0 9.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 6) (93 . 32) 3 4 1 0 3 4 2 1 3 4 3 2 3 4 0 3 3 5 0 1 3 5 1 2 3
+   g 5 2 3 3 5 3 0 (94 . 12) 1 4 0 1 0 4 2 4 1 2 3 4 2 3 0 3 0 5 1 5 2 5
+   g 3 5 (95 . 12) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0
+== _.MESH ("_P" (1.0 2.0 3.0) "4" "_A" (1.0 2.0 -3.0))
+ :_.MESH 1 "Le niveau de lissage courant est défini sur: 0"
+ :"_P" 1 " 4 côtés circonscrits"
+ :(1.0 2.0 3.0) 1 "Spécifiez le point central de la base ou [Arête/Côtés]:"
+ :"4" 1 "Spécifiez le rayon de base ou [Inscrit]: 4"
+ :"_A" 1 "Spécifiez la hauteur ou [2Point/extrémité Axe/rayon Supérieur] <7.8740>: _A"
+ :(1.0 2.0 -3.0) 0 "Spécifiez l'extrémité de l'axe:"
+  MESH
+   p (-3.0 6.0 3.0) (5.0 6.0 3.0) (5.0 -2.0 3.0) (-3.0 -2.0 3.0) (1.0 2.0 3.0) (1.0 2.0 -3.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 6) (93 . 32) 3 4 1 0 3 4 2 1 3 4 3 2 3 4 0 3 3 5 0 1 3 5 1 2 3
+   g 5 2 3 3 5 3 0 (94 . 12) 1 4 0 1 0 4 2 4 1 2 3 4 2 3 0 3 0 5 1 5 2 5
+   g 3 5 (95 . 12) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0
+== _.MESH ("_C" "_E" (0.0 0.0 0.0) (8.0 0.0 0.0) (4.0 2.0 0.0) "_T" "1" "6")
+ :_.MESH 1 "Le niveau de lissage courant est défini sur: 0"
+ :"_C" 1 "Entrez une option [Boîte/Cône/CYlindre/Pyramide/Sphère/BIseau/Tore/PAramètres] <Pyramide>: _C"
+ :"_E" 1 "Spécifiez le point central de la base ou [3P/2P/Ttr/Elliptique]: _E"
+ :(0.0 0.0 0.0) 1 "Spécifiez l'extrémité du premier axe ou [Centre]:"
+ :(8.0 0.0 0.0) 1 "Spécifiez la deuxième extrémité du premier axe:"
+ :(4.0 2.0 0.0) 1 "Spécifiez l'extrémité du second axe:"
+ :"_T" 1 "Spécifiez la hauteur ou [2Point/extrémité Axe/rayon Supérieur] <7.8740>: _T"
+ :"1" 1 "Spécifiez le rayon supérieur <0.0000>: 1"
+ :"6" 0 "Spécifiez la hauteur ou [2Point/extrémité Axe] <7.8740>: 6"
+  MESH
+   p (4.0 2.0 0.0) (0.0 0.0 0.0) (4.0 -2.0 0.0) (8.0 0.0 0.0) (4.0 0.5 6.0) (3.0 0.0 6.0)
+   p (4.0 -0.5 6.0) (5.0 0.0 6.0) (4.0 0.0 0.0) (4.0 0.0 6.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 10) (93 . 52) 4 5 4 0 1 4 6 5 1 2 4 7 6 2 3 4 4 7 3 0 3 8 1 0 3
+   g 8 2 1 3 8 3 2 3 8 0 3 3 4 5 9 3 5 6 9 3 6 7 9 3 7 4 9 (94 . 20) 4 5
+   g 0 4 0 1 1 5 5 6 1 2 2 6 6 7 2 3 3 7 4 7 0 3 1 8 0 8 2 8 3 8
+   g 5 9 4 9 6 9 7 9 (95 . 20) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0
+== cube 1, top creased 0.1
+ :_.MESHREFINE 1 "Commande: _.MESHREFINE"
+ :E 1 "Sélectionnez l'objet maillé ou les sous-objets de face à affiner:   1 trouvé(s)"
+ :"" 0 "1 objet(s) trouvé(s)."
+  MESH
+   p (0.8889 0.8889 0.8889) (3.1111 0.8889 0.8889) (3.1111 3.1111 0.8889) (0.8889 3.1111 0.8889) (0.85 0.85 3.2) (3.15 0.85 3.2)
+   p (3.15 3.15 3.2) (0.85 3.15 3.2) (2.0 3.5 0.5) (3.5 2.0 0.5) (2.0 0.5 0.5) (0.5 2.0 0.5)
+   p (2.0 0.4737 3.5263) (3.5263 2.0 3.5263) (2.0 3.5263 3.5263) (0.4737 2.0 3.5263) (3.5 0.5 2.0) (0.5 0.5 2.0)
+   p (3.5 3.5 2.0) (0.5 3.5 2.0) (2.0 2.0 0.0) (2.0 2.0 4.0) (2.0 0.0 2.0) (4.0 2.0 2.0)
+   p (2.0 4.0 2.0) (0.0 2.0 2.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 26) (93 . 120) 4 3 8 20 11 4 2 9 20 8 4 1 10 20 9 4 0 11 20 10 4 4 12 21 15
+   g 4 5 13 21 12 4 6 14 21 13 4 7 15 21 14 4 0 10 22 17 4 1 16 22 10 4 5 12 22 16
+   g 4 4 17 22 12 4 1 9 23 16 4 2 18 23 9 4 6 13 23 18 4 5 16 23 13 4 2 8 24 18
+   g 4 3 19 24 8 4 7 14 24 19 4 6 18 24 14 4 3 11 25 19 4 0 17 25 11 4 4 15 25 17
+   g 4 7 19 25 15 (94 . 48) 3 8 8 20 11 20 3 11 2 9 9 20 2 8 1 10 10 20 1 9 0 11 0 10
+   g 4 12 12 21 15 21 4 15 5 13 13 21 5 12 6 14 14 21 6 13 7 15 7 14 10 22 17 22 0 17
+   g 1 16 16 22 12 22 5 16 4 17 9 23 16 23 2 18 18 23 13 23 6 18 8 24 18 24 3 19 19 24
+   g 14 24 7 19 11 25 19 25 17 25 15 25 (95 . 48) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0
+== cube 1, top creased 0.25
+ :_.MESHREFINE 1 "Commande: _.MESHREFINE"
+ :E 1 "Sélectionnez l'objet maillé ou les sous-objets de face à affiner:   1 trouvé(s)"
+ :"" 0 "1 objet(s) trouvé(s)."
+  MESH
+   p (0.8889 0.8889 0.8889) (3.1111 0.8889 0.8889) (3.1111 3.1111 0.8889) (0.8889 3.1111 0.8889) (0.7917 0.7917 3.3333) (3.2083 0.7917 3.3333)
+   p (3.2083 3.2083 3.3333) (0.7917 3.2083 3.3333) (2.0 3.5 0.5) (3.5 2.0 0.5) (2.0 0.5 0.5) (0.5 2.0 0.5)
+   p (2.0 0.4286 3.5714) (3.5714 2.0 3.5714) (2.0 3.5714 3.5714) (0.4286 2.0 3.5714) (3.5 0.5 2.0) (0.5 0.5 2.0)
+   p (3.5 3.5 2.0) (0.5 3.5 2.0) (2.0 2.0 0.0) (2.0 2.0 4.0) (2.0 0.0 2.0) (4.0 2.0 2.0)
+   p (2.0 4.0 2.0) (0.0 2.0 2.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 26) (93 . 120) 4 3 8 20 11 4 2 9 20 8 4 1 10 20 9 4 0 11 20 10 4 4 12 21 15
+   g 4 5 13 21 12 4 6 14 21 13 4 7 15 21 14 4 0 10 22 17 4 1 16 22 10 4 5 12 22 16
+   g 4 4 17 22 12 4 1 9 23 16 4 2 18 23 9 4 6 13 23 18 4 5 16 23 13 4 2 8 24 18
+   g 4 3 19 24 8 4 7 14 24 19 4 6 18 24 14 4 3 11 25 19 4 0 17 25 11 4 4 15 25 17
+   g 4 7 19 25 15 (94 . 48) 3 8 8 20 11 20 3 11 2 9 9 20 2 8 1 10 10 20 1 9 0 11 0 10
+   g 4 12 12 21 15 21 4 15 5 13 13 21 5 12 6 14 14 21 6 13 7 15 7 14 10 22 17 22 0 17
+   g 1 16 16 22 12 22 5 16 4 17 9 23 16 23 2 18 18 23 13 23 6 18 8 24 18 24 3 19 19 24
+   g 14 24 7 19 11 25 19 25 17 25 15 25 (95 . 48) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0
+== cube 1, top creased 0.75
+ :_.MESHREFINE 1 "Commande: _.MESHREFINE"
+ :E 1 "Sélectionnez l'objet maillé ou les sous-objets de face à affiner:   1 trouvé(s)"
+ :"" 0 "1 objet(s) trouvé(s)."
+  MESH
+   p (0.8889 0.8889 0.8889) (3.1111 0.8889 0.8889) (3.1111 3.1111 0.8889) (0.8889 3.1111 0.8889) (0.5972 0.5972 3.7778) (3.4028 0.5972 3.7778)
+   p (3.4028 3.4028 3.7778) (0.5972 3.4028 3.7778) (2.0 3.5 0.5) (3.5 2.0 0.5) (2.0 0.5 0.5) (0.5 2.0 0.5)
+   p (2.0 0.2 3.8) (3.8 2.0 3.8) (2.0 3.8 3.8) (0.2 2.0 3.8) (3.5 0.5 2.0) (0.5 0.5 2.0)
+   p (3.5 3.5 2.0) (0.5 3.5 2.0) (2.0 2.0 0.0) (2.0 2.0 4.0) (2.0 0.0 2.0) (4.0 2.0 2.0)
+   p (2.0 4.0 2.0) (0.0 2.0 2.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 26) (93 . 120) 4 3 8 20 11 4 2 9 20 8 4 1 10 20 9 4 0 11 20 10 4 4 12 21 15
+   g 4 5 13 21 12 4 6 14 21 13 4 7 15 21 14 4 0 10 22 17 4 1 16 22 10 4 5 12 22 16
+   g 4 4 17 22 12 4 1 9 23 16 4 2 18 23 9 4 6 13 23 18 4 5 16 23 13 4 2 8 24 18
+   g 4 3 19 24 8 4 7 14 24 19 4 6 18 24 14 4 3 11 25 19 4 0 17 25 11 4 4 15 25 17
+   g 4 7 19 25 15 (94 . 48) 3 8 8 20 11 20 3 11 2 9 9 20 2 8 1 10 10 20 1 9 0 11 0 10
+   g 4 12 12 21 15 21 4 15 5 13 13 21 5 12 6 14 14 21 6 13 7 15 7 14 10 22 17 22 0 17
+   g 1 16 16 22 12 22 5 16 4 17 9 23 16 23 2 18 18 23 13 23 6 18 8 24 18 24 3 19 19 24
+   g 14 24 7 19 11 25 19 25 17 25 15 25 (95 . 48) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0
+== cube 1, top creased 0.9
+ :_.MESHREFINE 1 "Commande: _.MESHREFINE"
+ :E 1 "Sélectionnez l'objet maillé ou les sous-objets de face à affiner:   1 trouvé(s)"
+ :"" 0 "1 objet(s) trouvé(s)."
+  MESH
+   p (0.8889 0.8889 0.8889) (3.1111 0.8889 0.8889) (3.1111 3.1111 0.8889) (0.8889 3.1111 0.8889) (0.5389 0.5389 3.9111) (3.4611 0.5389 3.9111)
+   p (3.4611 3.4611 3.9111) (0.5389 3.4611 3.9111) (2.0 3.5 0.5) (3.5 2.0 0.5) (2.0 0.5 0.5) (0.5 2.0 0.5)
+   p (2.0 0.0909 3.9091) (3.9091 2.0 3.9091) (2.0 3.9091 3.9091) (0.0909 2.0 3.9091) (3.5 0.5 2.0) (0.5 0.5 2.0)
+   p (3.5 3.5 2.0) (0.5 3.5 2.0) (2.0 2.0 0.0) (2.0 2.0 4.0) (2.0 0.0 2.0) (4.0 2.0 2.0)
+   p (2.0 4.0 2.0) (0.0 2.0 2.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 26) (93 . 120) 4 3 8 20 11 4 2 9 20 8 4 1 10 20 9 4 0 11 20 10 4 4 12 21 15
+   g 4 5 13 21 12 4 6 14 21 13 4 7 15 21 14 4 0 10 22 17 4 1 16 22 10 4 5 12 22 16
+   g 4 4 17 22 12 4 1 9 23 16 4 2 18 23 9 4 6 13 23 18 4 5 16 23 13 4 2 8 24 18
+   g 4 3 19 24 8 4 7 14 24 19 4 6 18 24 14 4 3 11 25 19 4 0 17 25 11 4 4 15 25 17
+   g 4 7 19 25 15 (94 . 48) 3 8 8 20 11 20 3 11 2 9 9 20 2 8 1 10 10 20 1 9 0 11 0 10
+   g 4 12 12 21 15 21 4 15 5 13 13 21 5 12 6 14 14 21 6 13 7 15 7 14 10 22 17 22 0 17
+   g 1 16 16 22 12 22 5 16 4 17 9 23 16 23 2 18 18 23 13 23 6 18 8 24 18 24 3 19 19 24
+   g 14 24 7 19 11 25 19 25 17 25 15 25 (95 . 48) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0
+== cube 1, two edges 0.25 and 0.75
+ :_.MESHREFINE 1 "Commande: _.MESHREFINE"
+ :E 1 "Sélectionnez l'objet maillé ou les sous-objets de face à affiner:   1 trouvé(s)"
+ :"" 0 "1 objet(s) trouvé(s)."
+  MESH
+   p (0.8889 0.8889 0.8889) (3.1111 0.8889 0.8889) (3.1111 3.1111 0.8889) (0.8889 3.1111 0.8889) (0.8889 0.8889 3.1111) (3.3056 0.6944 3.5556)
+   p (3.1111 3.1111 3.1111) (0.8889 3.1111 3.1111) (2.0 3.5 0.5) (3.5 2.0 0.5) (2.0 0.5 0.5) (0.5 2.0 0.5)
+   p (2.0 0.4286 3.5714) (3.8 2.0 3.8) (2.0 3.5 3.5) (0.5 2.0 3.5) (3.5 0.5 2.0) (0.5 0.5 2.0)
+   p (3.5 3.5 2.0) (0.5 3.5 2.0) (2.0 2.0 0.0) (2.0 2.0 4.0) (2.0 0.0 2.0) (4.0 2.0 2.0)
+   p (2.0 4.0 2.0) (0.0 2.0 2.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 26) (93 . 120) 4 3 8 20 11 4 2 9 20 8 4 1 10 20 9 4 0 11 20 10 4 4 12 21 15
+   g 4 5 13 21 12 4 6 14 21 13 4 7 15 21 14 4 0 10 22 17 4 1 16 22 10 4 5 12 22 16
+   g 4 4 17 22 12 4 1 9 23 16 4 2 18 23 9 4 6 13 23 18 4 5 16 23 13 4 2 8 24 18
+   g 4 3 19 24 8 4 7 14 24 19 4 6 18 24 14 4 3 11 25 19 4 0 17 25 11 4 4 15 25 17
+   g 4 7 19 25 15 (94 . 48) 3 8 8 20 11 20 3 11 2 9 9 20 2 8 1 10 10 20 1 9 0 11 0 10
+   g 4 12 12 21 15 21 4 15 5 13 13 21 5 12 6 14 14 21 6 13 7 15 7 14 10 22 17 22 0 17
+   g 1 16 16 22 12 22 5 16 4 17 9 23 16 23 2 18 18 23 13 23 6 18 8 24 18 24 3 19 19 24
+   g 14 24 7 19 11 25 19 25 17 25 15 25 (95 . 48) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0
+== cube 1, two edges 0.5 and 2
+ :_.MESHREFINE 1 "Commande: _.MESHREFINE"
+ :E 1 "Sélectionnez l'objet maillé ou les sous-objets de face à affiner:   1 trouvé(s)"
+ :"" 0 "1 objet(s) trouvé(s)."
+  MESH
+   p (0.8889 0.8889 0.8889) (3.1111 0.8889 0.8889) (3.1111 3.1111 0.8889) (0.8889 3.1111 0.8889) (0.8889 0.8889 3.1111) (3.4028 0.5972 3.7778)
+   p (3.1111 3.1111 3.1111) (0.8889 3.1111 3.1111) (2.0 3.5 0.5) (3.5 2.0 0.5) (2.0 0.5 0.5) (0.5 2.0 0.5)
+   p (2.0 0.3333 3.6667) (4.0 2.0 4.0) (2.0 3.5 3.5) (0.5 2.0 3.5) (3.5 0.5 2.0) (0.5 0.5 2.0)
+   p (3.5 3.5 2.0) (0.5 3.5 2.0) (2.0 2.0 0.0) (2.0 2.0 4.0) (2.0 0.0 2.0) (4.0 2.0 2.0)
+   p (2.0 4.0 2.0) (0.0 2.0 2.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 26) (93 . 120) 4 3 8 20 11 4 2 9 20 8 4 1 10 20 9 4 0 11 20 10 4 4 12 21 15
+   g 4 5 13 21 12 4 6 14 21 13 4 7 15 21 14 4 0 10 22 17 4 1 16 22 10 4 5 12 22 16
+   g 4 4 17 22 12 4 1 9 23 16 4 2 18 23 9 4 6 13 23 18 4 5 16 23 13 4 2 8 24 18
+   g 4 3 19 24 8 4 7 14 24 19 4 6 18 24 14 4 3 11 25 19 4 0 17 25 11 4 4 15 25 17
+   g 4 7 19 25 15 (94 . 48) 3 8 8 20 11 20 3 11 2 9 9 20 2 8 1 10 10 20 1 9 0 11 0 10
+   g 4 12 12 21 15 21 4 15 5 13 13 21 5 12 6 14 14 21 6 13 7 15 7 14 10 22 17 22 0 17
+   g 1 16 16 22 12 22 5 16 4 17 9 23 16 23 2 18 18 23 13 23 6 18 8 24 18 24 3 19 19 24
+   g 14 24 7 19 11 25 19 25 17 25 15 25 (95 . 48) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 1.0
+   g 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0
+== cube 1, three edges 0.25 0.5 0.75
+ :_.MESHREFINE 1 "Commande: _.MESHREFINE"
+ :E 1 "Sélectionnez l'objet maillé ou les sous-objets de face à affiner:   1 trouvé(s)"
+ :"" 0 "1 objet(s) trouvé(s)."
+  MESH
+   p (0.8889 0.8889 0.8889) (3.1111 0.8889 0.8889) (3.1111 3.1111 0.8889) (0.8889 3.1111 0.8889) (0.8889 0.8889 3.1111) (3.5556 0.4444 3.5556)
+   p (3.1111 3.1111 3.1111) (0.8889 3.1111 3.1111) (2.0 3.5 0.5) (3.5 2.0 0.5) (2.0 0.5 0.5) (0.5 2.0 0.5)
+   p (2.0 0.4286 3.5714) (3.6667 2.0 3.6667) (2.0 3.5 3.5) (0.5 2.0 3.5) (3.8 0.2 2.0) (0.5 0.5 2.0)
+   p (3.5 3.5 2.0) (0.5 3.5 2.0) (2.0 2.0 0.0) (2.0 2.0 4.0) (2.0 0.0 2.0) (4.0 2.0 2.0)
+   p (2.0 4.0 2.0) (0.0 2.0 2.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 26) (93 . 120) 4 3 8 20 11 4 2 9 20 8 4 1 10 20 9 4 0 11 20 10 4 4 12 21 15
+   g 4 5 13 21 12 4 6 14 21 13 4 7 15 21 14 4 0 10 22 17 4 1 16 22 10 4 5 12 22 16
+   g 4 4 17 22 12 4 1 9 23 16 4 2 18 23 9 4 6 13 23 18 4 5 16 23 13 4 2 8 24 18
+   g 4 3 19 24 8 4 7 14 24 19 4 6 18 24 14 4 3 11 25 19 4 0 17 25 11 4 4 15 25 17
+   g 4 7 19 25 15 (94 . 48) 3 8 8 20 11 20 3 11 2 9 9 20 2 8 1 10 10 20 1 9 0 11 0 10
+   g 4 12 12 21 15 21 4 15 5 13 13 21 5 12 6 14 14 21 6 13 7 15 7 14 10 22 17 22 0 17
+   g 1 16 16 22 12 22 5 16 4 17 9 23 16 23 2 18 18 23 13 23 6 18 8 24 18 24 3 19 19 24
+   g 14 24 7 19 11 25 19 25 17 25 15 25 (95 . 48) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0
+== cube 1, one edge 0.5
+ :_.MESHREFINE 1 "Commande: _.MESHREFINE"
+ :E 1 "Sélectionnez l'objet maillé ou les sous-objets de face à affiner:   1 trouvé(s)"
+ :"" 0 "1 objet(s) trouvé(s)."
+  MESH
+   p (0.8889 0.8889 0.8889) (3.1111 0.8889 0.8889) (3.1111 3.1111 0.8889) (0.8889 3.1111 0.8889) (0.8889 0.8889 3.1111) (3.1111 0.8889 3.1111)
+   p (3.1111 3.1111 3.1111) (0.8889 3.1111 3.1111) (2.0 3.5 0.5) (3.5 2.0 0.5) (2.0 0.5 0.5) (0.5 2.0 0.5)
+   p (2.0 0.3333 3.6667) (3.5 2.0 3.5) (2.0 3.5 3.5) (0.5 2.0 3.5) (3.5 0.5 2.0) (0.5 0.5 2.0)
+   p (3.5 3.5 2.0) (0.5 3.5 2.0) (2.0 2.0 0.0) (2.0 2.0 4.0) (2.0 0.0 2.0) (4.0 2.0 2.0)
+   p (2.0 4.0 2.0) (0.0 2.0 2.0)
+   g (71 . 2) (72 . 0) (91 . 0) (92 . 26) (93 . 120) 4 3 8 20 11 4 2 9 20 8 4 1 10 20 9 4 0 11 20 10 4 4 12 21 15
+   g 4 5 13 21 12 4 6 14 21 13 4 7 15 21 14 4 0 10 22 17 4 1 16 22 10 4 5 12 22 16
+   g 4 4 17 22 12 4 1 9 23 16 4 2 18 23 9 4 6 13 23 18 4 5 16 23 13 4 2 8 24 18
+   g 4 3 19 24 8 4 7 14 24 19 4 6 18 24 14 4 3 11 25 19 4 0 17 25 11 4 4 15 25 17
+   g 4 7 19 25 15 (94 . 48) 3 8 8 20 11 20 3 11 2 9 9 20 2 8 1 10 10 20 1 9 0 11 0 10
+   g 4 12 12 21 15 21 4 15 5 13 13 21 5 12 6 14 14 21 6 13 7 15 7 14 10 22 17 22 0 17
+   g 1 16 16 22 12 22 5 16 4 17 9 23 16 23 2 18 18 23 13 23 6 18 8 24 18 24 3 19 19 24
+   g 14 24 7 19 11 25 19 25 17 25 15 25 (95 . 48) 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+   g 0.0 0
+== explode triangle
+ :_.EXPLODE 1 "1 objet(s) trouvé(s)."
+ :E 0 "Sélectionnez un objet:"
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 6.0 3.0 0.0) (13 6.0 3.0 0.0) (70 . 0))
+== explode square
+ :_.EXPLODE 1 "Sélectionnez un objet:"
+ :E 0 "Sélectionnez un objet:"
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 4.0 6.0 0.0) (13 0.0 6.0 0.0) (70 . 0))
+== explode square 1
+ :_.EXPLODE 1 "Sélectionnez un objet:"
+ :E 0 "Sélectionnez un objet:"
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 2.0 0.0 0.0) (12 2.0 3.0 0.0) (13 0.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 4.0 0.0 0.0) (11 4.0 3.0 0.0) (12 2.0 3.0 0.0) (13 2.0 0.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 4.0 6.0 0.0) (11 2.0 6.0 0.0) (12 2.0 3.0 0.0) (13 4.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 6.0 0.0) (11 0.0 3.0 0.0) (12 2.0 3.0 0.0) (13 2.0 6.0 0.0) (70 . 0))
+== explode hexagon
+ :_.EXPLODE 1 "Sélectionnez un objet:"
+ :E 0 "Sélectionnez un objet:"
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 -2.0 3.0 0.0) (13 -2.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 6.0 3.0 0.0) (11 -2.0 3.0 0.0) (12 4.0 0.0 0.0) (13 4.0 0.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 -2.0 3.0 0.0) (11 6.0 3.0 0.0) (12 0.0 6.0 0.0) (13 0.0 6.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 4.0 6.0 0.0) (11 0.0 6.0 0.0) (12 6.0 3.0 0.0) (13 6.0 3.0 0.0) (70 . 0))
+== explode heptagon
+ :_.EXPLODE 1 "Sélectionnez un objet:"
+ :E 0 "Sélectionnez un objet:"
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 -2.0 1.0 0.0) (13 -2.0 1.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 6.0 3.0 0.0) (11 -2.0 1.0 0.0) (12 4.0 0.0 0.0) (13 4.0 0.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 -2.0 1.0 0.0) (11 6.0 3.0 0.0) (12 -2.0 3.0 0.0) (13 -2.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 4.0 6.0 0.0) (11 -2.0 3.0 0.0) (12 6.0 3.0 0.0) (13 6.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 -2.0 3.0 0.0) (11 4.0 6.0 0.0) (12 0.0 6.0 0.0) (13 0.0 6.0 0.0) (70 . 0))
+== explode square 2
+ :_.EXPLODE 1 "Sélectionnez un objet:"
+ :E 0 "Sélectionnez un objet:"
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0) (12 1.0 1.5 0.0) (13 0.0 1.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 1.5 0.0) (11 1.0 1.5 0.0) (12 1.0 3.0 0.0) (13 0.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (12 2.0 1.5 0.0) (13 1.0 1.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 1.0 1.5 0.0) (11 2.0 1.5 0.0) (12 2.0 3.0 0.0) (13 1.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 4.0 0.0 0.0) (11 4.0 1.5 0.0) (12 3.0 1.5 0.0) (13 3.0 0.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 3.0 0.0 0.0) (11 3.0 1.5 0.0) (12 2.0 1.5 0.0) (13 2.0 0.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 4.0 1.5 0.0) (11 4.0 3.0 0.0) (12 3.0 3.0 0.0) (13 3.0 1.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 3.0 1.5 0.0) (11 3.0 3.0 0.0) (12 2.0 3.0 0.0) (13 2.0 1.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 4.0 6.0 0.0) (11 3.0 6.0 0.0) (12 3.0 4.5 0.0) (13 4.0 4.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 4.0 4.5 0.0) (11 3.0 4.5 0.0) (12 3.0 3.0 0.0) (13 4.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 3.0 6.0 0.0) (11 2.0 6.0 0.0) (12 2.0 4.5 0.0) (13 3.0 4.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 3.0 4.5 0.0) (11 2.0 4.5 0.0) (12 2.0 3.0 0.0) (13 3.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 6.0 0.0) (11 0.0 4.5 0.0) (12 1.0 4.5 0.0) (13 1.0 6.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 1.0 6.0 0.0) (11 1.0 4.5 0.0) (12 2.0 4.5 0.0) (13 2.0 6.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 4.5 0.0) (11 0.0 3.0 0.0) (12 1.0 3.0 0.0) (13 1.0 4.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 1.0 4.5 0.0) (11 1.0 3.0 0.0) (12 2.0 3.0 0.0) (13 2.0 4.5 0.0) (70 . 0))
+== solid of a mesh, level 0, way 0
+ :_.CONVTOSOLID 1 "Commande: _.CONVTOSOLID Conversion du maillage définie sur: Lisse et optimisé."
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 0 "Sélectionner des objets:"
+  (("3DSOLID" 24.559))
+  pieces ("SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE")
+== solid of a mesh, level 1, way 0
+ :_.CONVTOSOLID 1 "Commande: _.CONVTOSOLID Conversion du maillage définie sur: Lisse et optimisé."
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 0 "Sélectionner des objets:"
+  (("3DSOLID" 24.559))
+  pieces ("SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE")
+== solid of a mesh, level 0, way 1
+ :_.CONVTOSOLID 1 "Commande: _.CONVTOSOLID Conversion du maillage définie sur: Lisse et non optimisé."
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 0 "Sélectionner des objets:"
+  (("3DSOLID" 24.559))
+  pieces ("SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE")
+== solid of a mesh, level 1, way 1
+ :_.CONVTOSOLID 1 "Commande: _.CONVTOSOLID Conversion du maillage définie sur: Lisse et non optimisé."
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 0 "Sélectionner des objets:"
+  (("3DSOLID" 24.559))
+  pieces ("SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE" "SURFACE")
+== solid of a mesh, level 0, way 2
+ :_.CONVTOSOLID 1 "Commande: _.CONVTOSOLID Conversion du maillage définie sur: A facettes et optimisé."
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 0 "Sélectionner des objets:"
+  (("3DSOLID" 64.0))
+  pieces ("REGION" "REGION" "REGION" "REGION" "REGION" "REGION")
+== solid of a mesh, level 1, way 2
+ :_.CONVTOSOLID 1 "Commande: _.CONVTOSOLID Conversion du maillage définie sur: A facettes et optimisé."
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 0 "Sélectionner des objets:"
+  (("3DSOLID" 30.363))
+  pieces ("REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION")
+== solid of a mesh, level 0, way 3
+ :_.CONVTOSOLID 1 "Commande: _.CONVTOSOLID Conversion du maillage définie sur: A facettes ou optimisé."
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 0 "Sélectionner des objets:"
+  (("3DSOLID" 64.0))
+  pieces ("REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION")
+== solid of a mesh, level 1, way 3
+ :_.CONVTOSOLID 1 "Commande: _.CONVTOSOLID Conversion du maillage définie sur: A facettes ou optimisé."
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 0 "Sélectionner des objets:"
+  (("3DSOLID" 30.363))
+  pieces ("REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION")
+convert 0
+== smooth a polygon mesh
+ :_.MESHSMOOTH 1 "Commande: _.MESHSMOOTH"
+ :E 1 "Choix des objets à convertir:   1 trouvé(s)"
+ :"" 0 "Choix des objets à convertir:"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 16) (40 . 0.0) (41 . 0.0) (71 . 3) (72 . 2) (73 . 0) (74 . 0) (75 . 0))
+  ((0 . "SEQEND") (8 . "0") (-2 . E))
+== smooth a polyface mesh
+ :_.MESHSMOOTH 1 "Commande: _.MESHSMOOTH"
+ :E 1 "Choix des objets à convertir:   1 trouvé(s)"
+ :"" 0 "Choix des objets à convertir:"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 64) (40 . 0.0) (41 . 0.0) (71 . 5) (72 . 2) (73 . 0) (74 . 0) (75 . 0))
+  ((0 . "SEQEND") (8 . "0") (-2 . E))
+== smooth two faces
+ :_.MESHSMOOTH 1 "Commande: _.MESHSMOOTH"
+ :E 1 "Choix des objets à convertir:   1 trouvé(s)"
+ :"" 0 "Choix des objets à convertir:"
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 4.0 3.0 1.0) (13 0.0 3.0 0.0) (70 . 0))
+== smooth a region
+ :_.MESHSMOOTH 1 "Commande: _.MESHSMOOTH"
+ :E 1 "Choix des objets à convertir:   1 trouvé(s)"
+ :"" 0 "Choix des objets à convertir:"
+  ((0 . "REGION") (8 . "0") (70 . 1) (290 . 1) (2 . "{be97bef1-56c4-f14d-a0a3-ec1ecb7064a7}"))
+back (3 3 3 8 3 3 8 3 3 3 3 3 12 6 8 8 3 3 4 3 3)
+END

@@ -38,6 +38,13 @@ TOKENS then."
 
 (defun %draw-solid (host faces) (%command-entity host (%solid-data host faces)))
 
+(defvar *draws-shape* nil "What gets the host and the shape that BOX, WEDGE, CYLINDER, CONE, SPHERE, TORUS or PYRAMID reads in place of making the
+solid: MESH does (command-mesh-primitives.lisp).")
+
+(defmacro %draw-shape (host shape faces)
+  "Make the solid of FACES, or what *DRAWS-SHAPE* makes of SHAPE."
+  `(if *draws-shape* (funcall *draws-shape* ,host ,shape) (%draw-solid ,host ,faces)))
+
 ;;; Measured 2026-12-27: RETURN takes the size of the last time. AutoCAD has one height for all of these and EXTRUDE, one radius for all
 ;;; round ones and the corners of PYRAMID, and one for the tube of TORUS. BricsCAD has a height for BOX and WEDGE, one for EXTRUDE, a
 ;;; radius and a height for CYLINDER and CONE, and refuses it for the others.
@@ -52,10 +59,13 @@ TOKENS then."
       (ecase kind (:height :solid-height) (:radius :solid-radius) (:tube :solid-tube))))
 
 (defun %last-size (host kind name)
-  (let ((key (%last-size-key kind name))) (and key (getf (cador-edit-choices host) key))))
+  (let ((key (%last-size-key kind name))) (and key (not (and *draws-shape* (eq kind :tube))) (getf (cador-edit-choices host) key))))
 
 (defun %keep-size (host kind name size)
-  (let ((key (%last-size-key kind name))) (when key (setf (getf (cador-edit-choices host) key) size)) size))
+  ;; measured 2026-12-29: MESH has the sizes of the solids too, but only those of a box, a wedge, a cylinder and a cone are kept
+  (let ((key (unless (and *draws-shape* (member name '("SPHERE" "TORUS" "PYRAMID") :test #'string=)) (%last-size-key kind name))))
+    (when key (setf (getf (cador-edit-choices host) key) size))
+    size))
 
 (defun %refuse-solid (host name size)
   (%note-refused-input "~A of ~A, which it refuses" size name)
@@ -66,20 +76,24 @@ TOKENS then."
 (defun %cmd-box-or-wedge (host tokens name)
   (with-solid-input (tokens)
     (let* ((centred (option "c" "center" "ce")) (from (point)) (sizes nil) (height nil))
-      (cond ((option "c" "cube") (setf sizes (let ((side (distance from))) (list side side)) height (first sizes)))
-            ((option "l" "length") (setf sizes (let* ((length (distance from)) (width (distance from))) (list length width)) height (height from (%last-size host :height name))))
-            (t (let* ((way (%v- (point) from)))
-                 (setf sizes (list (first way) (second way))
-                       height (cond ((/= 0 (third way)) (third way)) (t (let ((height (height from (%last-size host :height name)))) (if centred (/ height 2) height))))
-                       sizes (if centred (%v* 2 sizes) sizes) height (if centred (* 2 height) height)
-                       from (if centred (%v- from (list (/ (first sizes) 2) (/ (second sizes) 2) (/ height 2))) from)
-                       centred nil))))
-      (when centred (setf from (%v- from (%v* 1/2 (append sizes (list height))))))
-      (let ((to (%v+ from (append sizes (list height)))))
-        (unless (zerop height) (%keep-size host :height name height))
-        (cond ((some #'zerop (cons height sizes)) (%refuse-solid host name 0))
-              ((string= name "BOX") (%draw-solid host (%box-faces (mapcar #'min from to) (mapcar #'max from to))))
-              (t (%draw-solid host (%wedge-faces (subseq from 0 2) (subseq to 0 2) (third from) (third to)))))))))
+      ;; measured 2026-12-29: MESH refuses a height of 0 and asks again
+      (flet ((height (base remembered)
+               (when *draws-shape* (loop while (= 0 (or (%command-token-number (first tokens)) 1)) do (pop tokens)))
+               (height base remembered)))
+        (cond ((option "c" "cube") (setf sizes (let ((side (distance from))) (list side side)) height (first sizes)))
+              ((option "l" "length") (setf sizes (let* ((length (distance from)) (width (distance from))) (list length width)) height (height from (%last-size host :height name))))
+              (t (let* ((way (%v- (point) from)))
+                   (setf sizes (list (first way) (second way))
+                         height (cond ((/= 0 (third way)) (third way)) (t (let ((height (height from (%last-size host :height name)))) (if centred (/ height 2) height))))
+                         sizes (if centred (%v* 2 sizes) sizes) height (if centred (* 2 height) height)
+                         from (if centred (%v- from (list (/ (first sizes) 2) (/ (second sizes) 2) (/ height 2))) from)
+                         centred nil))))
+        (when centred (setf from (%v- from (%v* 1/2 (append sizes (list height))))))
+        (let ((to (%v+ from (append sizes (list height)))))
+          (unless (zerop height) (%keep-size host :height name height))
+          (cond ((some #'zerop (cons height sizes)) (%refuse-solid host name 0))
+                ((string= name "BOX") (%draw-shape host (list :box from to) (%box-faces (mapcar #'min from to) (mapcar #'max from to))))
+                (t (%draw-shape host (list :wedge from to) (%wedge-faces (subseq from 0 2) (subseq to 0 2) (third from) (third to))))))))))
 
 (defun %cmd-box (host tokens)
   "BOX: two corners or Center and a corner, then the height; or Cube, or Length and the three sizes."
@@ -102,8 +116,9 @@ TOKENS then."
           (when centre (values (%plane->world axes (list (first centre) (second centre) (%dot-product axis a))) radius axis)))))))
 
 (defun %take-base (host name tokens &key ellipse)
-  "(values CENTRE MAJOR RATIO AXIS REST) of the base that the options of CYLINDER, CONE, SPHERE and TORUS give, or no CENTRE."
-  (let ((centre nil) (major nil) (ratio 1.0d0) (axis *z-axis*))
+  "(values CENTRE MAJOR RATIO AXIS REST LEGS) of the base that the options of CYLINDER, CONE, SPHERE and TORUS give, or no CENTRE. LEGS is NIL,
+or for an ellipse the second axis that was given, and the length of the first."
+  (let ((centre nil) (major nil) (ratio 1.0d0) (axis *z-axis*) (legs nil))
     (flet ((radius (length) (when (plusp length) (setf major (list length 0.0d0 0.0d0)))))
       (with-solid-input (tokens)
         (cond ((option "3p" "3point")
@@ -121,19 +136,22 @@ TOKENS then."
                       (first (if to (%v- to at)
                                  (let ((token (first tokens)))
                                    (if (%command-token-number token) (list (distance at) 0.0d0 0.0d0) (%v- (point) at)))))
+                      (toward (unless (%command-token-number (first tokens)) (%command-token-point (first tokens))))
                       (second (distance at)))
                  (when (and (plusp (%vlen first)) (plusp second))
+                   ;; measured 2026-12-29: MESH takes a number along the first axis
+                   (setf legs (list (if toward (%v- toward at) (%v* second (%vunit first))) (%vlen first)))
                    (let ((across (%cross-product *z-axis* first)) (length (%vlen first)))
                      (setf centre at
                            major (if (< second length) first (%v* (/ second length) across)) ratio (/ (min second length) (max second length)))))))
               (t (let* ((at (point)) (diameter (option "d" "diameter"))
                         (length (distance at (let ((last (%last-size host :radius name))) (and last (if diameter (* 2 last) last))))))
                    (if (radius (if diameter (/ length 2) length)) (setf centre at) (%refuse-solid host name length)))))))
-    (when centre (%keep-size host :radius name (%vlen major)))
-    (values centre major ratio axis tokens)))
+    (when (and centre (not (and *draws-shape* legs))) (%keep-size host :radius name (%vlen major)))
+    (values centre major ratio axis tokens legs)))
 
 (defun %cmd-cylinder-or-cone (host tokens name)
-  (multiple-value-bind (centre major ratio axis tokens) (%take-base host name tokens :ellipse t)
+  (multiple-value-bind (centre major ratio axis tokens legs) (%take-base host name tokens :ellipse t)
     (if (null centre)
         tokens
         (let ((top (if (string= name "CONE") 0.0d0 1.0d0)))
@@ -150,10 +168,10 @@ TOKENS then."
                                 length)
                               (height centre (%last-size host :height name)))))
               (unless (zerop height) (%keep-size host :height name height))
-              (when (minusp height) (setf axis (%v* -1 axis) height (- height)))
-              (if (zerop height)
-                  (%refuse-solid host name 0)
-                  (%draw-solid host (%cone-faces centre major ratio axis height top)))))))))
+              (cond ((zerop height) (%refuse-solid host name 0))
+                    (*draws-shape* (funcall *draws-shape* host (funcall '%round-shape name centre (%vlen major) legs axis (%v* height axis) top)))
+                    (t (when (minusp height) (setf axis (%v* -1 axis) height (- height)))
+                       (%draw-solid host (%cone-faces centre major ratio axis height top))))))))))
 
 (defun %cmd-cylinder (host tokens)
   "CYLINDER: center, 3P, 2P or Elliptical and the radius or Diameter; then the height, 2Point or Axis endpoint."
@@ -166,7 +184,7 @@ TOKENS then."
   "SPHERE: center, 3P or 2P, and the radius or Diameter."
   (multiple-value-bind (centre major ratio axis rest) (%take-base host "SPHERE" tokens)
     (declare (ignore ratio axis))
-    (when centre (%draw-solid host (%round-face centre *z-axis* *x-axis* 0.0d0 (%vlen major))))
+    (when centre (%draw-shape host (list :sphere centre (%vlen major)) (%round-face centre *z-axis* *x-axis* 0.0d0 (%vlen major))))
     rest))
 
 (defun %cmd-torus (host tokens)
@@ -176,23 +194,26 @@ TOKENS then."
     (if (null centre)
         tokens
         (with-solid-input (tokens)
+          ;; measured 2026-12-29: MESH has no last radius for the tube, and asks again
+          (when *draws-shape* (loop while (option "")))
           (let ((radius (cond ((option "2p" "2point") (%vlen (two-points)))
                               ((option "d" "diameter") (/ (distance centre) 2))
                               (t (distance centre (%last-size host :tube "TORUS"))))))
             (when (plusp radius) (%keep-size host :tube "TORUS" radius))
             (if (plusp radius)
-                (%draw-solid host (%round-face centre axis (%vunit major) (%vlen major) radius))
+                (%draw-shape host (list :torus centre axis (%vlen major) radius) (%round-face centre axis (%vunit major) (%vlen major) radius))
                 (%refuse-solid host "TORUS" radius)))))))
 
 (defun %cmd-pyramid (host tokens)
   "PYRAMID: Sides, Edge or the center and the radius of the base, Inscribed or Circumscribed; then the height, 2Point, Axis
 endpoint or Top radius. BricsCAD measures the radius to a corner unless it is told Circumscribed, AutoCAD as the last time, at first to the
 middle of a side. That one is along X when the radius is a number; on BricsCAD it is on the way to the origin."
-  (let* ((choices (cador-edit-choices host)) (sides (getf choices :pyramid-sides 4)) (inscribed (or (%command-bricscad-p) (getf choices :pyramid-inscribed)))
+  ;; measured 2026-12-29: MESH begins with four sides and the middle of a side each time
+  (let* ((choices (unless *draws-shape* (cador-edit-choices host))) (sides (getf choices :pyramid-sides 4)) (inscribed (or (%command-bricscad-p) (getf choices :pyramid-inscribed)))
          (chosen nil) (centre nil) (radius nil) (turn 0.0d0) (top 0.0d0) (axis *z-axis*))
     (with-solid-input (tokens)
       (loop while (option "s" "sides")
-            do (let ((number (number))) (if (<= 3 number 32) (setf sides (round number) (getf (cador-edit-choices host) :pyramid-sides) sides) (stop))))
+            do (let ((number (number))) (if (<= 3 number 32) (progn (setf sides (round number)) (unless *draws-shape* (setf (getf (cador-edit-choices host) :pyramid-sides) sides))) (stop))))
       (let ((half (/ +turn+ 2 sides)))
         ;; RADIUS becomes that of a corner, TURN the direction of the middle of a side
         (if (option "e" "edge")
@@ -203,13 +224,13 @@ middle of a side. That one is along X when the radius is a number; on BricsCAD i
             (progn
               (setf centre (point))
               (loop (cond ((option "i" "inscribed") (setf inscribed t chosen t)) ((option "c" "circumscribed") (setf inscribed nil chosen t)) (t (return))))
-              (when chosen (setf (getf (cador-edit-choices host) :pyramid-inscribed) inscribed))
+              (when (and chosen (not *draws-shape*)) (setf (getf (cador-edit-choices host) :pyramid-inscribed) inscribed))
               (let* ((toward (and (not (%command-token-number (first tokens))) (%command-token-point (first tokens))))
                      ;; what is kept is the distance to a corner
                      (last (again (%last-size host :radius "PYRAMID")))
-                     (length (cond ((null last) (distance centre)) (inscribed last) (t (* last (cos half))))))
+                     (length (cond ((null last) (distance centre)) ((or inscribed *draws-shape*) last) (t (* last (cos half))))))
                 (unless (plusp length) (%refuse-solid host "PYRAMID" length) (stop))
-                (when (and (not chosen) (null toward) (null last))
+                (when (and (not chosen) (null toward) (null last) (null *draws-shape*))
                   (clautolisp.autolisp-runtime:report-vendor-divergence
                    "solid" "COMMAND" (if inscribed "the radius of the PYRAMID to a corner" "the radius of the PYRAMID to the middle of a side")
                    "to the middle of a side" "to a corner"))
@@ -230,10 +251,11 @@ middle of a side. That one is along X when the radius is a number; on BricsCAD i
           (let* ((axes (if (equal axis *z-axis*) *identity-rows* (%plane-axes axis))) (end (%v+ centre (%v* height axis))))
             (flet ((corners (at radius)
                      (loop for k below sides
-                           for i = (if (minusp height) (- k) k)
+                           for i = (if (and (minusp height) (null *draws-shape*)) (- k) k)
                            for angle = (+ turn half (* i 2 half))
                            collect (%v+ at (%plane->world axes (list (* radius (cos angle)) (* radius (sin angle)) 0.0d0))))))
-              (%draw-solid host (%between-polygons (corners centre radius) (if (< top 1d-9) (list end) (corners end top)))))))))))
+              (%draw-shape host (list :pyramid (corners centre radius) centre (%v- end centre) (if (< top 1d-9) 0 (/ top radius)))
+                           (%between-polygons (corners centre radius) (if (< top 1d-9) (list end) (corners end top)))))))))))
 
 ;;; --- from outlines ------------------------------------------------------------------------------------------------
 

@@ -5,6 +5,16 @@
 ;;;; DWG <-> drawing via libredwg + the Phase-17c DXF codec as the
 ;;;; in-process interchange. Registered with clautolisp.drawing on load.
 
+;;; LibreDWG 0.15 does not give the last group of a MESH, the number of the overrides of its sides.
+(defun %complete-meshes (drawing)
+  (map-entities (lambda (entity)
+                  (let* ((data (entity-handle-data entity)) (creases (position 95 data :key #'car :from-end t)))
+                    (when (and (equal "MESH" (cdr (assoc 0 data))) creases)
+                      (let ((end (or (position 140 data :key #'car :from-end t) creases)))
+                        (unless (eql 90 (car (nth (1+ end) data)))
+                          (setf (entity-handle-data entity) (append (subseq data 0 (1+ end)) (list (cons 90 0)) (nthcdr (1+ end) data))))))))
+                drawing))
+
 (defun dwg-read-drawing (source)
   "Read the DWG file SOURCE into a DRAWING: libredwg converts it to DXF
 in a temp file, which the DXF codec parses. DRAWING-FORMAT is set to
@@ -18,6 +28,7 @@ in a temp file, which the DXF codec parses. DRAWING-FORMAT is set to
                :format-control "libredwg failed to read ~S: ~A (code ~D)"
                :format-arguments (list source (dwg-error-text rc) rc)))
       (let ((drawing (let ((*dxf-carets* :lines)) (dxf-read-drawing dxf))))
+        (%complete-meshes drawing)
         (setf (drawing-format drawing) :dwg
               (drawing-path drawing) (or (ignore-errors (truename source))
                                          (pathname source)))

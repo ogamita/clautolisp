@@ -49,6 +49,9 @@ MEASURED_RANGES = {'CMDECHO': (0, 1),
                    # to 4464) and accept 2147483648 (wrapped to 0)
                    # (probe-useri.lsp, 2026-12-10).
                    'AUNITS': (0, 4)}
+# The inventory has the range of BricsCAD; AutoCAD takes, and begins with, 0
+# (probe-mesh-objects-5.lsp, 2026-12-29).
+MEASURED_OVERRIDES = [('SMOOTHMESHCONVERT', 'autocad', 0, 3)]
 # Integer variables saved in the drawing that have no documented range, tried
 # with the values of probe-integer-variables.lsp (2026-12-25).
 TRIED = {
@@ -179,7 +182,7 @@ def main():
             points2d.append(name)
     for name, r in MEASURED_RANGES.items():
         ranges.setdefault(name, r)
-    overrides, switches = [], list(SWITCHES)
+    overrides, switches = list(MEASURED_OVERRIDES), list(SWITCHES)
     found = {}
     for product, path in TRIED.items():
         found[product], names = tried(path)

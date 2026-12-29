@@ -1,0 +1,65 @@
+product "BricsCAD" "25.0 BricsCAD"
+== explode triangle
+ :_.EXPLODE 1 ": _.EXPLODE"
+ :E 0 "Sélectionnez les entités à décomposer [sélectionner les options (?)] : "
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 6.0 3.0 0.0) (13 6.0 3.0 0.0) (70 . 0))
+== explode square
+ :_.EXPLODE 1 ": _.EXPLODE"
+ :E 0 "Sélectionnez les entités à décomposer [sélectionner les options (?)] : "
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 4.0 6.0 0.0) (13 0.0 6.0 0.0) (70 . 0))
+== explode square 1
+ :_.EXPLODE 1 ": _.EXPLODE"
+ :E 0 "Sélectionnez les entités à décomposer [sélectionner les options (?)] : "
+  ((0 . "3DFACE") (8 . "0") (10 2.0 0.0 0.0) (11 4.0 0.0 0.0) (12 4.0 3.0 0.0) (13 2.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 4.0 3.0 0.0) (11 4.0 6.0 0.0) (12 2.0 6.0 0.0) (13 2.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 2.0 6.0 0.0) (11 0.0 6.0 0.0) (12 0.0 3.0 0.0) (13 2.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 3.0 0.0) (11 0.0 0.0 0.0) (12 2.0 0.0 0.0) (13 2.0 3.0 0.0) (70 . 0))
+== explode hexagon
+ :_.EXPLODE 1 ": _.EXPLODE"
+ :E 0 "Sélectionnez les entités à décomposer [sélectionner les options (?)] : "
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 6.0 3.0 0.0) (13 6.0 3.0 0.0) (70 . 12))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 6.0 3.0 0.0) (12 4.0 6.0 0.0) (13 4.0 6.0 0.0) (70 . 13))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 6.0 0.0) (12 0.0 6.0 0.0) (13 0.0 6.0 0.0) (70 . 13))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 0.0 6.0 0.0) (12 -2.0 3.0 0.0) (13 -2.0 3.0 0.0) (70 . 1))
+== explode heptagon
+ :_.EXPLODE 1 ": _.EXPLODE"
+ :E 0 "Sélectionnez les entités à décomposer [sélectionner les options (?)] : "
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 6.0 3.0 0.0) (13 6.0 3.0 0.0) (70 . 12))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 6.0 3.0 0.0) (12 4.0 6.0 0.0) (13 4.0 6.0 0.0) (70 . 13))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 6.0 0.0) (12 0.0 6.0 0.0) (13 0.0 6.0 0.0) (70 . 13))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 0.0 6.0 0.0) (12 -2.0 3.0 0.0) (13 -2.0 3.0 0.0) (70 . 13))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 0.0 0.0) (11 -2.0 3.0 0.0) (12 -2.0 1.0 0.0) (13 -2.0 1.0 0.0) (70 . 1))
+== explode square 2
+ :_.EXPLODE 1 ": _.EXPLODE"
+ :E 0 "Sélectionnez les entités à décomposer [sélectionner les options (?)] : "
+  ((0 . "3DFACE") (8 . "0") (10 3.0 0.0 0.0) (11 4.0 0.0 0.0) (12 4.0 1.5 0.0) (13 3.0 1.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 4.0 1.5 0.0) (11 4.0 3.0 0.0) (12 3.0 3.0 0.0) (13 3.0 1.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 3.0 3.0 0.0) (11 2.0 3.0 0.0) (12 2.0 1.5 0.0) (13 3.0 1.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 2.0 1.5 0.0) (11 2.0 0.0 0.0) (12 3.0 0.0 0.0) (13 3.0 1.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 4.0 4.5 0.0) (11 4.0 6.0 0.0) (12 3.0 6.0 0.0) (13 3.0 4.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 3.0 6.0 0.0) (11 2.0 6.0 0.0) (12 2.0 4.5 0.0) (13 3.0 4.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 2.0 4.5 0.0) (11 2.0 3.0 0.0) (12 3.0 3.0 0.0) (13 3.0 4.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 3.0 3.0 0.0) (11 4.0 3.0 0.0) (12 4.0 4.5 0.0) (13 3.0 4.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 1.0 6.0 0.0) (11 0.0 6.0 0.0) (12 0.0 4.5 0.0) (13 1.0 4.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 4.5 0.0) (11 0.0 3.0 0.0) (12 1.0 3.0 0.0) (13 1.0 4.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 1.0 3.0 0.0) (11 2.0 3.0 0.0) (12 2.0 4.5 0.0) (13 1.0 4.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 2.0 4.5 0.0) (11 2.0 6.0 0.0) (12 1.0 6.0 0.0) (13 1.0 4.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 0.0 1.5 0.0) (11 0.0 0.0 0.0) (12 1.0 0.0 0.0) (13 1.0 1.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (12 2.0 1.5 0.0) (13 1.0 1.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 2.0 1.5 0.0) (11 2.0 3.0 0.0) (12 1.0 3.0 0.0) (13 1.0 1.5 0.0) (70 . 0))
+  ((0 . "3DFACE") (8 . "0") (10 1.0 3.0 0.0) (11 0.0 3.0 0.0) (12 0.0 1.5 0.0) (13 1.0 1.5 0.0) (70 . 0))
+== solid of a mesh, level 0, way nil
+ :_.CONVTOSOLID 1 ": _.CONVTOSOLID"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  (("3DSOLID" 64.0))
+  pieces ("REGION" "REGION" "REGION" "REGION" "REGION" "REGION")
+== solid of a mesh, level 1, way nil
+ :_.CONVTOSOLID 1 ": _.CONVTOSOLID"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  (("3DSOLID" 30.0741))
+  pieces ("REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION" "REGION")
+convert 2
+back (NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL)
+END

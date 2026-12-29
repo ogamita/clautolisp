@@ -413,6 +413,9 @@ distances are those of its parameter, and one that closes without a corner has i
         (:3dsolid (let ((faces (%solid-faces data t)))
                     (if faces (%surface-data host "SURFACE" faces nil)
                         (values nil "the faces of this solid are not known to clautolisp"))))
+        (:mesh (multiple-value-bind (faces closed why) (funcall '%flat-faces-of-mesh host data)
+                 (declare (ignore closed))
+                 (if faces (%surface-data host "SURFACE" faces nil) (values nil why))))
         (:3dface (multiple-value-bind (points flat) (%flat-corners entity)
                    (cond (flat (%surface-data host "PLANESURFACE" (%polyhedron (list points)) nil))
                          ((%bricscad-p) nil)
@@ -429,13 +432,18 @@ distances are those of its parameter, and one that closes without a corner has i
 
 (defun %solid-of (host entity)
   "The data of the solid that CONVTOSOLID makes of ENTITY, or NIL."
-  (if (%surface-p entity)
-      (let ((faces (%solid-faces (entity-handle-data entity) t))) (and (%closed-faces-p faces) (%solid-data host faces)))
+  (cond
+    ((%surface-p entity)
+      (let ((faces (%solid-faces (entity-handle-data entity) t))) (and (%closed-faces-p faces) (%solid-data host faces))))
+    ((eq :mesh (entity-handle-kind entity))
+     (multiple-value-bind (faces closed why) (funcall '%flat-faces-of-mesh host (entity-handle-data entity))
+       (if (and faces closed) (%solid-data host faces) (values nil why))))
+    (t
       (let ((outline (and (member (entity-handle-kind entity) '(:circle :ellipse :lwpolyline :polyline :solid :trace))
                           (%outline-of host entity))))
         (when (and outline (outline-way outline))
           (let ((solids (loop for face in (%faces-of-outline outline) append (%extruded-faces face (outline-way outline)))))
-            (and solids (%solid-data host solids)))))))
+            (and solids (%solid-data host solids))))))))
 
 (defun %convert-selected (host tokens name convert)
   "Read a selection; put what CONVERT makes of each of the objects in its place."

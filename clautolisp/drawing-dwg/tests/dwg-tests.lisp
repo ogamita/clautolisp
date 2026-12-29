@@ -1065,3 +1065,20 @@ extruded is no type of LibreDWG, and a lofted one is an unfinished one there: th
                  (is (equal '(5 5) (list (length (all weighted 10)) (length (all plain 10)))) "~A: ~S" version (gethash plain after))
                  (is (equal '(8) (all plain 70)) "~A: ~S" version (gethash plain after)))))
         (ignore-errors (delete-file out))))))
+
+(test a-mesh-keeps-its-creases-in-a-dwg-file
+  "LibreDWG lost the creases of a MESH, and AutoCAD refused the whole file (2026-12-29)."
+  (dolist (version '(:ac1015 :ac1018 :ac1021 :ac1024 :ac1032))
+    (let* ((host (clautolisp.cador:make-cador)) (drawing (clautolisp.cador::cador-active-drawing host))
+           (out (format nil "~Aclal-dwg-mesh-~36R.dwg" (namestring (uiop:temporary-directory)) (random (expt 36 8) (make-random-state t))))
+           (own (append '((71 . 2) (72 . 0) (91 . 1) (92 . 4) (10 0d0 0d0 0d0) (10 4d0 0d0 0d0) (10 4d0 4d0 1d0) (10 0d0 4d0 0d0) (93 . 5))
+                        (loop for n in '(4 0 1 2 3) collect (cons 90 n)) '((94 . 4)) (loop for n in '(0 1 1 2 2 3 0 3) collect (cons 90 n))
+                        '((95 . 4) (140 . -1d0) (140 . 0.5d0) (140 . 2d0) (140 . 0d0) (90 . 0))))
+           (mesh (clautolisp.drawing:entity-handle-id
+                  (clautolisp.cador::%host-add-entity host (append '((0 . "MESH") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSubDMesh")) own) 'command))))
+      (unwind-protect
+           (progn
+             (clautolisp.drawing:write-drawing drawing out :format :dwg :version version)
+             (let ((after (gethash mesh (%objects-by-handle (clautolisp.drawing:read-drawing out)))))
+               (is (equal own (rest (member "AcDbSubDMesh" after :key #'cdr :test #'equal))) "~A: ~S" version after)))
+        (ignore-errors (delete-file out))))))
