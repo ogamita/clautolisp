@@ -1,0 +1,151 @@
+product "AutoCAD"
+(CAAR RV-T) -> ((XAAAA . XAAAD) XAADA . XAADD) errno 0
+(CAAR RV-L) -> ERROR errno 0
+(CAAR RV-N) -> ((1 ) 2 ) errno 0
+(CAAR RV-D) -> ERROR errno 0
+(CAAR nil) -> nil errno 0
+(CADR RV-T) -> ((XDAAA . XDAAD) XDADA . XDADD) errno 0
+(CADR RV-L) -> 2 errno 0
+(CADR RV-N) -> ((5 6 ) 7 ) errno 0
+(CADR RV-D) -> 2 errno 0
+(CADR nil) -> nil errno 0
+(CDAR RV-T) -> ((XADAA . XADAD) XADDA . XADDD) errno 0
+(CDAR RV-L) -> ERROR errno 0
+(CDAR RV-N) -> ((3 4 ) ) errno 0
+(CDAR RV-D) -> ERROR errno 0
+(CDAR nil) -> nil errno 0
+(CDDR RV-T) -> ((XDDAA . XDDAD) XDDDA . XDDDD) errno 0
+(CDDR RV-L) -> (3 4 5 6 ) errno 0
+(CDDR RV-N) -> nil errno 0
+(CDDR RV-D) -> 3 errno 0
+(CDDR nil) -> nil errno 0
+(CAAAR RV-T) -> (XAAAA . XAAAD) errno 0
+(CAAAR RV-L) -> ERROR errno 0
+(CAAAR RV-N) -> (1 ) errno 0
+(CAAAR RV-D) -> ERROR errno 0
+(CAAAR nil) -> nil errno 0
+(CAADR RV-T) -> (XDAAA . XDAAD) errno 0
+(CAADR RV-L) -> ERROR errno 0
+(CAADR RV-N) -> (5 6 ) errno 0
+(CAADR RV-D) -> ERROR errno 0
+(CAADR nil) -> nil errno 0
+(CADAR RV-T) -> (XADAA . XADAD) errno 0
+(CADAR RV-L) -> ERROR errno 0
+(CADAR RV-N) -> (3 4 ) errno 0
+(CADAR RV-D) -> ERROR errno 0
+(CADAR nil) -> nil errno 0
+(CADDR RV-T) -> (XDDAA . XDDAD) errno 0
+(CADDR RV-L) -> 3 errno 0
+(CADDR RV-N) -> nil errno 0
+(CADDR RV-D) -> ERROR errno 0
+(CADDR nil) -> nil errno 0
+(CDAAR RV-T) -> (XAADA . XAADD) errno 0
+(CDAAR RV-L) -> ERROR errno 0
+(CDAAR RV-N) -> (2 ) errno 0
+(CDAAR RV-D) -> ERROR errno 0
+(CDAAR nil) -> nil errno 0
+(CDADR RV-T) -> (XDADA . XDADD) errno 0
+(CDADR RV-L) -> ERROR errno 0
+(CDADR RV-N) -> (7 ) errno 0
+(CDADR RV-D) -> ERROR errno 0
+(CDADR nil) -> nil errno 0
+(CDDAR RV-T) -> (XADDA . XADDD) errno 0
+(CDDAR RV-L) -> ERROR errno 0
+(CDDAR RV-N) -> nil errno 0
+(CDDAR RV-D) -> ERROR errno 0
+(CDDAR nil) -> nil errno 0
+(CDDDR RV-T) -> (XDDDA . XDDDD) errno 0
+(CDDDR RV-L) -> (4 5 6 ) errno 0
+(CDDDR RV-N) -> nil errno 0
+(CDDDR RV-D) -> ERROR errno 0
+(CDDDR nil) -> nil errno 0
+(CAAAAR RV-T) -> XAAAA errno 0
+(CAAAAR RV-L) -> ERROR errno 0
+(CAAAAR RV-N) -> 1 errno 0
+(CAAAAR RV-D) -> ERROR errno 0
+(CAAAAR nil) -> nil errno 0
+(CAAADR RV-T) -> XDAAA errno 0
+(CAAADR RV-L) -> ERROR errno 0
+(CAAADR RV-N) -> 5 errno 0
+(CAAADR RV-D) -> ERROR errno 0
+(CAAADR nil) -> nil errno 0
+(CAADAR RV-T) -> XADAA errno 0
+(CAADAR RV-L) -> ERROR errno 0
+(CAADAR RV-N) -> 3 errno 0
+(CAADAR RV-D) -> ERROR errno 0
+(CAADAR nil) -> nil errno 0
+(CAADDR RV-T) -> XDDAA errno 0
+(CAADDR RV-L) -> ERROR errno 0
+(CAADDR RV-N) -> nil errno 0
+(CAADDR RV-D) -> ERROR errno 0
+(CAADDR nil) -> nil errno 0
+(CADAAR RV-T) -> XAADA errno 0
+(CADAAR RV-L) -> ERROR errno 0
+(CADAAR RV-N) -> 2 errno 0
+(CADAAR RV-D) -> ERROR errno 0
+(CADAAR nil) -> nil errno 0
+(CADADR RV-T) -> XDADA errno 0
+(CADADR RV-L) -> ERROR errno 0
+(CADADR RV-N) -> 7 errno 0
+(CADADR RV-D) -> ERROR errno 0
+(CADADR nil) -> nil errno 0
+(CADDAR RV-T) -> XADDA errno 0
+(CADDAR RV-L) -> ERROR errno 0
+(CADDAR RV-N) -> nil errno 0
+(CADDAR RV-D) -> ERROR errno 0
+(CADDAR nil) -> nil errno 0
+(CADDDR RV-T) -> XDDDA errno 0
+(CADDDR RV-L) -> 4 errno 0
+(CADDDR RV-N) -> nil errno 0
+(CADDDR RV-D) -> ERROR errno 0
+(CADDDR nil) -> nil errno 0
+(CDAAAR RV-T) -> XAAAD errno 0
+(CDAAAR RV-L) -> ERROR errno 0
+(CDAAAR RV-N) -> nil errno 0
+(CDAAAR RV-D) -> ERROR errno 0
+(CDAAAR nil) -> nil errno 0
+(CDAADR RV-T) -> XDAAD errno 0
+(CDAADR RV-L) -> ERROR errno 0
+(CDAADR RV-N) -> (6 ) errno 0
+(CDAADR RV-D) -> ERROR errno 0
+(CDAADR nil) -> nil errno 0
+(CDADAR RV-T) -> XADAD errno 0
+(CDADAR RV-L) -> ERROR errno 0
+(CDADAR RV-N) -> (4 ) errno 0
+(CDADAR RV-D) -> ERROR errno 0
+(CDADAR nil) -> nil errno 0
+(CDADDR RV-T) -> XDDAD errno 0
+(CDADDR RV-L) -> ERROR errno 0
+(CDADDR RV-N) -> nil errno 0
+(CDADDR RV-D) -> ERROR errno 0
+(CDADDR nil) -> nil errno 0
+(CDDAAR RV-T) -> XAADD errno 0
+(CDDAAR RV-L) -> ERROR errno 0
+(CDDAAR RV-N) -> nil errno 0
+(CDDAAR RV-D) -> ERROR errno 0
+(CDDAAR nil) -> nil errno 0
+(CDDADR RV-T) -> XDADD errno 0
+(CDDADR RV-L) -> ERROR errno 0
+(CDDADR RV-N) -> nil errno 0
+(CDDADR RV-D) -> ERROR errno 0
+(CDDADR nil) -> nil errno 0
+(CDDDAR RV-T) -> XADDD errno 0
+(CDDDAR RV-L) -> ERROR errno 0
+(CDDDAR RV-N) -> nil errno 0
+(CDDDAR RV-D) -> ERROR errno 0
+(CDDDAR nil) -> nil errno 0
+(CDDDDR RV-T) -> XDDDD errno 0
+(CDDDDR RV-L) -> (5 6 ) errno 0
+(CDDDDR RV-N) -> nil errno 0
+(CDDDDR RV-D) -> ERROR errno 0
+(CDDDDR nil) -> nil errno 0
+(CADDR 5) -> ERROR errno 0
+(CDDR "a") -> ERROR errno 0
+(CAAR (QUOTE (1))) -> ERROR errno 0
+(CADR) -> ERROR errno 0
+(CADR nil nil) -> ERROR errno 0
+(CDDDDR (QUOTE (1 2 3 4))) -> nil errno 0
+(CAR) -> ERROR errno 0
+(CDR 5) -> ERROR errno 0
+(CDDDDR (QUOTE (1 2 3 . 4))) -> ERROR errno 0
+END

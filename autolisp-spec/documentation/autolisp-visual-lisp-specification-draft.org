@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.138
+#+VERSION: 0.14.139
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,18 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: functions seldom used
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-functions-seldom-used.lsp~). ~car~, ~cdr~ and their compositions of up to four letters agree on both for lists, dotted lists, atoms and ~nil~ (~probe-parts-of-lists.lsp~).
+- ~sssetfirst~ answers the list of its arguments, ~nil~ without any. A second argument that is no selection set is an error on AutoCAD, and in the answer on BricsCAD. ~ssgetfirst~ gives ~(nil nil)~ when nothing is selected, or the selection set is empty; its first element is always ~nil~.
+- ~xdsize~ of ~nil~, and of one application that is not in a list, are errors.
+- ~vlax-product-key~, ~vlax-user-product-key~ and ~vlax-machine-product-key~ give the same path, such as ~Software\\Bricsys\\BricsCAD\\V25x64\\fr_FR~, without a root key. BricsCAD's ~vlax-product-key~ minds no argument.
+- ~setfunhelp~ gives the name as it was written. All its arguments are strings. A name without ~C:~ is an error on AutoCAD, and taken by BricsCAD.
+- ~menugroup~ takes a string only; ~ACAD~ is loaded in AutoCAD, not in BricsCAD.
+- ~vlr-pers-dictname~ is ~VL-REACTORS~ on AutoCAD, ~_LSP_PERSISTENT_REACTORS_~ on BricsCAD.
+- Without a dialog, ~fill_image~ and ~vector_image~ are ~nil~. ~(get_tile nil)~, ~(done_dialog "a")~ and ~(add_list 5)~ are errors on AutoCAD; on BricsCAD ~nil~, ~(0 0)~ and ~nil~.
+- ~defun-q-list-ref~ of what is no symbol is ~nil~. ~defun-q-list-set~ takes ~nil~ as the list.
+- BricsCAD alone: ~vlax-2d-point~ takes the first two coordinates of a point of three; ~vl-setcurrentdir~ is ~T~ or ~nil~, and ~vl-getcurrentdir~ has no separator at its end; ~sleep~ is ~T~.
 
 *** Measured: the functions that BricsCAD adds
 Measured on BricsCAD V25 (Windows), 2026-12-29 (~probe-vle-lists.lsp~, ~probe-vle-numbers-and-vectors.lsp~, ~probe-vle-vector-tolerance.lsp~); the last two items on AutoCAD 2022 too (~probe-split-file-names.lsp~).

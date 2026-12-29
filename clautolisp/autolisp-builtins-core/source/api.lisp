@@ -642,13 +642,8 @@ BricsCAD puts nil for one, as for a symbol, a file and an error object, but take
   object)
 
 (defun builtin-defun-q-list-ref (object)
-  (unless (typep object 'autolisp-symbol)
-    (signal-builtin-argument-error
-     :invalid-symbol-argument
-     "DEFUN-Q-LIST-REF"
-     "DEFUN-Q-LIST-REF expects an AutoLISP symbol, got ~S."
-     object))
-  (autolisp-function-list-definition object))
+  "The list that the symbol OBJECT has as its function; nil for anything else, as on both products."
+  (and (typep object 'autolisp-symbol) (autolisp-function-list-definition object)))
 
 (defun builtin-defun-q-list-set (symbol definition)
   (unless (typep symbol 'autolisp-symbol)
@@ -660,8 +655,10 @@ BricsCAD puts nil for one, as for a symbol, a file and an error object, but take
   ;; The list itself becomes SYMBOL's value, a list function, as DEFUN-Q
   ;; makes (defun-q-function-is-a-list; BricsCAD V27 measured: (type dq2)
   ;; => LIST, (dq2 3) => 6).
-  (set-autolisp-symbol-function
-   symbol (require-function-definition-list definition "DEFUN-Q-LIST-SET"))
+  ;; nil is taken too, on both products.
+  (if (null definition)
+      (clautolisp.autolisp-runtime:set-autolisp-symbol-value symbol nil)
+      (set-autolisp-symbol-function symbol (require-function-definition-list definition "DEFUN-Q-LIST-SET")))
   symbol)
 
 (defun filename-extension-present-p (string)
@@ -7656,22 +7653,19 @@ Companion to %HOST-SYSVAR-STRING."
 
 ;;; --- Tracing / help (stubs that maintain identity) -----------------
 
-(defun builtin-setfunhelp (function-name &rest topic)
-  ;; (setfunhelp NAME [HELPTOPIC [COMMAND]]) — associates a help
-  ;; topic with a function. Headless: accepted, recorded as a plist
-  ;; entry on the function symbol but otherwise inert.
-  (declare (ignore topic))
+(defun builtin-setfunhelp (function-name &rest texts)
+  ;; (setfunhelp "C:NAME" [HELPFILE [TOPIC [COMMAND]]]) -> the name. No help
+  ;; is shown here: the arguments are checked, and that is all.
   (cond
-    ((typep function-name 'autolisp-string)
-     (intern-autolisp-symbol (autolisp-string-value function-name)))
-    ((typep function-name 'autolisp-symbol)
-     function-name)
+    ((typep function-name 'autolisp-symbol) function-name)
     (t
-     (signal-builtin-argument-error
-      :invalid-symbol-argument
-      "SETFUNHELP"
-      "SETFUNHELP expects a function name (string or symbol), got ~S."
-      function-name))))
+     (let ((name (autolisp-string-value (require-string function-name "SETFUNHELP"))))
+       (dolist (text texts) (require-string text "SETFUNHELP"))
+       (unless (and (<= 2 (length name)) (string-equal "C:" name :end2 2))
+         (%divergence "host-answer" "SETFUNHELP" "a name without C:" "an error" "the name")
+         (unless (%bricscad-product-p)
+           (signal-builtin-argument-error :invalid-symbol-argument "SETFUNHELP" "SETFUNHELP expects the name of a command, C:..., got ~S." name)))
+       function-name))))
 
 (defun builtin-initcommandversion (&optional version)
   "(initcommandversion [version]): the next command asks its questions as its VERSION did. T."
@@ -8530,14 +8524,22 @@ truncated; nil is no index on AutoCAD, an error on BricsCAD."
       (if (%undrawn-ename-p ename) (%refused-undrawn 5) nil)))
 
 (defun builtin-ssgetfirst ()
-  (host-ssgetfirst (current-evaluation-host)))
+  "The list of the gripped set, always nil, and of the implied one; both nil without any, or for an empty set, as on both
+products (probe-functions-seldom-used.lsp, 2026-12-29)."
+  (let ((set (second (host-ssgetfirst (current-evaluation-host)))))
+    (list nil (and set (plusp (host-sslength (current-evaluation-host) set)) set))))
 
-(defun builtin-sssetfirst (grip-list &optional pickset)
-  ;; AutoLISP signature: (sssetfirst GRIP-SET PICKSET). cador
-  ;; ignores the grip set; we route the pickset to the host.
-  (declare (ignore grip-list))
-  (host-sssetfirst (current-evaluation-host)
-                   (and pickset (require-pickset pickset "SSSETFIRST"))))
+(defun builtin-sssetfirst (&rest sets)
+  "Makes the second of SETS the implied selection; the first, for the grips, is not looked at. The answer is the list of what
+was given, on both products; BricsCAD takes anything (probe-functions-seldom-used.lsp, 2026-12-29)."
+  (let ((pickset (second sets)))
+    (when (cddr sets)
+      (signal-builtin-argument-error :wrong-number-of-arguments "SSSETFIRST" "too many arguments: SSSETFIRST takes 2"))
+    (cond ((or (null pickset) (typep pickset 'autolisp-pickset))
+           (when sets (host-sssetfirst (current-evaluation-host) pickset)))
+          (t (%divergence "host-answer" "SSSETFIRST" "what is no selection set" "an error" "it is taken")
+             (unless (%bricscad-product-p) (require-pickset pickset "SSSETFIRST"))))
+    (copy-list sets)))
 
 ;;; --- Phase 11: table walkers --------------------------------------
 
@@ -8862,6 +8864,10 @@ XDROOM budget under the current dialect's model."
   ;; sizes whatever it is given. A non-list argument is an error.
   (unless (listp xdata)
     (%xdata-fail 48 "XDSIZE" "XDSIZE expects an xdata list, got ~S." xdata))
+  (when (null xdata)                    ; an error on both products (probe-functions-seldom-used.lsp)
+    (signal-builtin-argument-error :invalid-proper-list-argument "XDSIZE" "XDSIZE expects an xdata list, got nil."))
+  (when (and (typep (first xdata) 'autolisp-string) (not (%bricscad-product-p)))
+    (%xdata-fail 50 "XDSIZE" "XDSIZE expects a list of lists of applications, got ~S." xdata))
   (multiple-value-bind (size errno) (xdata-list-byte-size xdata "XDSIZE")
     (errno-and-return errno size)))
 
@@ -11624,17 +11630,19 @@ lists, enames, VLA-objects, variants, safearrays, T and nil. Functions
   (if (%ldata-storable-p value) (autolisp-true) nil))
 
 (defun builtin-vlax-machine-product-key ()
-  "HKLM registry path for the product (spec 71970). Headless clautolisp
-returns a synthetic path for the emulated CAD product."
-  (make-autolisp-string
-   "HKEY_LOCAL_MACHINE\\SOFTWARE\\clautolisp\\headless-cad\\R1.7"))
+  "The path of the product in the registry, without a root key: a program puts HKEY_LOCAL_MACHINE or HKEY_CURRENT_USER before
+it. The three functions give the same on both products (probe-functions-seldom-used.lsp, 2026-12-29)."
+  (make-autolisp-string "Software\\clautolisp\\headless-cad\\R1.7"))
 
 (defun builtin-vlax-user-product-key ()
-  (make-autolisp-string
-   "HKEY_CURRENT_USER\\SOFTWARE\\clautolisp\\headless-cad\\R1.7"))
+  (builtin-vlax-machine-product-key))
 
-(defun builtin-vlax-product-key ()
-  "Obsolete; prefer vlax-machine-product-key (spec 72007)."
+(defun builtin-vlax-product-key (&rest ignored)
+  "Obsolete; BricsCAD minds no arguments."
+  (when ignored
+    (%divergence "host-answer" "VLAX-PRODUCT-KEY" "an argument" "an error" "it is passed over")
+    (unless (%bricscad-product-p)
+      (signal-builtin-argument-error :wrong-number-of-arguments "VLAX-PRODUCT-KEY" "too many arguments: VLAX-PRODUCT-KEY takes none")))
   (builtin-vlax-machine-product-key))
 
 (defun builtin-vlax-add-cmd (global-name function &optional local-or-flags flags)
@@ -12601,8 +12609,12 @@ autolisp-safearray. vlax-safearray-value / -get-dim take either."
                        (%args->coordinate-doubles args 3 "VLAX-3D-POINT"))))
 
 (defun builtin-vlax-2d-point (&rest args)
-  (%safearray-variant (%doubles->safearray
-                       (%args->coordinate-doubles args 2 "VLAX-2D-POINT"))))
+  ;; of a point of three coordinates, the first two (BricsCAD V25, which alone has the function)
+  (let ((args (if (and args (null (rest args)) (consp (first args)) (proper-list-p (first args)) (= 3 (length (first args)))
+                       (every #'numberp (first args)))
+                  (list (butlast (first args)))
+                  args)))
+    (%safearray-variant (%doubles->safearray (%args->coordinate-doubles args 2 "VLAX-2D-POINT")))))
 
 (defun builtin-vlax-tmatrix (rows)
   "(vlax-tmatrix '((..4..)(..4..)(..4..)(..4..))) -> a VARIANT wrapping a
@@ -13102,9 +13114,10 @@ products, 2026-12-18; it was the bare kind, COMMAND)."
   (and (reactor-persistent-p (ensure-reactor reactor "VLR-PERS-P")) reactor))
 
 (defun builtin-vlr-pers-dictname ()
-  ;; AutoCAD returns "ACAD_REACTORS" — the NOD entry that stores
-  ;; persistent reactors. clautolisp uses the same name.
-  (make-autolisp-string "ACAD_REACTORS"))
+  ;; the entry of the dictionary of the drawing that keeps the reactors
+  ;; (probe-functions-seldom-used.lsp, 2026-12-29)
+  (%divergence "host-answer" "VLR-PERS-DICTNAME" "nothing" "\"VL-REACTORS\"" "\"_LSP_PERSISTENT_REACTORS_\"")
+  (make-autolisp-string (if (%bricscad-product-p) "_LSP_PERSISTENT_REACTORS_" "VL-REACTORS")))
 
 ;;; --- Phase 15a: DCL (Dialog Control Language) builtins -----------
 ;;;
@@ -13167,6 +13180,9 @@ products, 2026-12-18; it was the bare kind, COMMAND)."
   ;; (done_dialog [STATUS]) — close the active dialog. With none, the
   ;; products answer the point (0 0) whatever STATUS is (case 477; AutoCAD
   ;; 2022, BricsCAD V25 / V26 / V27).
+  (unless (or (null status) (integerp status))
+    (%divergence "host-answer" "DONE_DIALOG" "a status that is no integer" "an error" "it is passed over")
+    (unless (%bricscad-product-p) (require-int32 status "DONE_DIALOG")))
   (let ((s (cond
              ((null status) 1)
              ((integerp status) status)
@@ -13212,6 +13228,9 @@ NIL when no dialog is active or it has no such tile."
 
 (defun builtin-get-tile (key)
   ;; (get_tile KEY) -> string; nil with no dialog or no tile KEY
+  (when (null key)
+    (%divergence "host-answer" "GET_TILE" "nil" "an error" "nil")
+    (unless (%bricscad-product-p) (require-string key "GET_TILE")))
   (let ((id (%dialog-tile-key key "GET_TILE")))
     (when id
       (make-autolisp-string
@@ -13277,8 +13296,7 @@ NIL when no dialog is active or it has no such tile."
         (wi (require-int32 width "FILL_IMAGE"))
         (hi (require-int32 height "FILL_IMAGE"))
         (ci (require-int32 colour "FILL_IMAGE")))
-    (dcl-runtime-image-fill xi yi wi hi ci)
-    ci))
+    (dcl-runtime-image-fill xi yi wi hi ci)))
 
 (defun builtin-vector-image (x1 y1 x2 y2 colour)
   (let ((x1i (require-int32 x1 "VECTOR_IMAGE"))
@@ -13286,8 +13304,7 @@ NIL when no dialog is active or it has no such tile."
         (x2i (require-int32 x2 "VECTOR_IMAGE"))
         (y2i (require-int32 y2 "VECTOR_IMAGE"))
         (ci  (require-int32 colour "VECTOR_IMAGE")))
-    (dcl-runtime-image-vector x1i y1i x2i y2i ci)
-    ci))
+    (dcl-runtime-image-vector x1i y1i x2i y2i ci)))
 
 (defun %slide-path (text)
   "TEXT, a slide file or \"library(slide)\", with the path of the file when it is
@@ -13337,6 +13354,9 @@ types are .sld and .slb."
 (defun builtin-add-list (text)
   ;; (add_list STRING) -> STRING; nil outside a start_list ... end_list
   ;; batch (case 480)
+  (unless (typep text 'autolisp-string)
+    (%divergence "host-answer" "ADD_LIST" "what is no string" "an error" "nil")
+    (when (%bricscad-product-p) (return-from builtin-add-list nil)))
   (let ((s (autolisp-string-value (require-string text "ADD_LIST"))))
     (when (dcl-runtime-list-operation-p)
       (dcl-runtime-add-list s)
@@ -13462,13 +13482,13 @@ the code page of Windows: a multiplication sign became two characters; and there
       0))
 
 (defun builtin-sleep (milliseconds)
-  ;; (sleep N) -> nil. AutoLISP SLEEP takes milliseconds; CL's
+  ;; (sleep N) -> T (BricsCAD V25). AutoLISP SLEEP takes milliseconds; CL's
   ;; sleep takes seconds, so we divide. Negative or zero values
   ;; are documented as "return immediately".
   (let ((ms (require-number milliseconds "SLEEP")))
     (when (plusp ms)
       (sleep (/ (coerce ms 'double-float) 1000.0d0)))
-    nil))
+    (autolisp-true)))
 
 (defun builtin-gc ()
   ;; (gc) -> nil. Forces a garbage collection. SBCL: `sb-ext:gc`.
@@ -13528,21 +13548,25 @@ live process object, which would otherwise leak a non-nil PID
       (error () nil))))
 
 (defun builtin-vl-getcurrentdir ()
-  ;; (vl-getcurrentdir) -> string. Current working directory.
-  (make-autolisp-string (namestring (uiop:getcwd))))
+  ;; (vl-getcurrentdir) -> string. Current working directory, without a
+  ;; separator at the end but for the root.
+  (let* ((folder (namestring (uiop:getcwd))) (end (1- (length folder))))
+    (make-autolisp-string (if (and (plusp end) (find (char folder end) "/\\") (char/= #\: (char folder (1- end))))
+                              (subseq folder 0 end)
+                              folder))))
 
 (defun builtin-vl-setcurrentdir (path)
-  ;; (vl-setcurrentdir "/some/path") -> string-or-nil. Returns the
-  ;; new cwd on success, nil if the path doesn't exist or chdir
+  ;; (vl-setcurrentdir "/some/path") -> T, or nil if the path doesn't exist or chdir
   ;; fails.
   (let ((target (autolisp-string-value (require-string path "VL-SETCURRENTDIR"))))
+    (when (string= target "") (return-from builtin-vl-setcurrentdir nil)) ; CCL would take it for the current folder
     (handler-case
         (let ((resolved (uiop:ensure-directory-pathname
                          (uiop:parse-native-namestring target))))
           (unless (uiop:directory-exists-p resolved)
             (return-from builtin-vl-setcurrentdir nil))
           (uiop:chdir resolved)
-          (make-autolisp-string (namestring (uiop:getcwd))))
+          (autolisp-true))
       (error () nil))))
 
 (defun builtin-vl-getstartupdir ()
@@ -14143,9 +14167,12 @@ VLE-VECTOR-SETTOLERANCE sets too (BricsCAD V25, probe-vle-vector-tolerance.lsp, 
           (and result (make-autolisp-string result)))
         (if request-p nil (make-autolisp-string "")))))
 ;;; STUB: menu-group query. See deferred-stubbed-functions.issue § Menu system stubs.
-(defun builtin-menugroup (&optional _)
-  (declare (ignore _))
-  nil)
+(defun builtin-menugroup (name)
+  "The NAME of a loaded group of menus, or nil. AutoCAD's own group is there under its dialects."
+  (require-string name "MENUGROUP")
+  (when (string-equal "ACAD" (autolisp-string-value name))
+    (%divergence "host-answer" "MENUGROUP" "\"ACAD\"" "the name" "nil")
+    (unless (%bricscad-product-p) name)))
 ;;; STUB: HTML modal dialog. See deferred-stubbed-functions.issue § SHOWHTMLMODALWINDOW.
 (defun builtin-showhtmlmodalwindow (&rest _)
   (declare (ignore _))

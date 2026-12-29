@@ -359,15 +359,15 @@ real AutoLISP's permissive contract."
   (when *current-image-operation*
     (setf (getf *current-image-operation* :primitives)
           (cons (list :vector x1 y1 x2 y2 colour)
-                (getf *current-image-operation* :primitives))))
-  colour)
+                (getf *current-image-operation* :primitives)))
+    colour))
 
 (defun dcl-runtime-image-fill (x y width height colour)
   (when *current-image-operation*
     (setf (getf *current-image-operation* :primitives)
           (cons (list :fill x y width height colour)
-                (getf *current-image-operation* :primitives))))
-  colour)
+                (getf *current-image-operation* :primitives)))
+    colour))
 
 (defun dcl-runtime-image-slide (x y width height path)
   (when *current-image-operation*

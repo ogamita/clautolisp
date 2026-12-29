@@ -1,0 +1,180 @@
+product "BricsCAD"
+(SSGETFIRST) -> (nil nil ) errno 0
+(SSSETFIRST NIL RV-S) -> (nil <Selection set: 0000000086F48CA0> ) errno 0
+(MAPCAR 'TYPE (SSGETFIRST)) -> (nil PICKSET ) errno 0
+(SSSETFIRST NIL NIL) -> (nil nil ) errno 0
+(SSSETFIRST NIL) -> (nil ) errno 0
+(SSGETFIRST) -> (nil nil ) errno 0
+(SSSETFIRST RV-S RV-S) -> (<Selection set: 0000000086F48CA0> <Selection set: 0000000086F48CA0> ) errno 0
+(MAPCAR 'TYPE (SSGETFIRST)) -> (nil PICKSET ) errno 0
+(SSSETFIRST NIL NIL) -> (nil nil ) errno 0
+(SSGETFIRST 1) -> ERROR errno 0
+(SSSETFIRST) -> nil errno 0
+(SSSETFIRST NIL RV-E) -> (nil <ename> ) errno 0
+(SSSETFIRST NIL 5) -> (nil 5 ) errno 0
+(SSSETFIRST NIL (SSADD)) -> (nil <Selection set: 0000000086F4D430> ) errno 0
+(SSGETFIRST) -> (nil nil ) errno 0
+(SSSETFIRST NIL NIL) -> (nil nil ) errno 0
+(REGAPP "RV-APP") -> "RV-APP" errno 0
+(XDROOM RV-E) -> 16383 errno 0
+(XDSIZE '("RV-APP" (1000 . "abc"))) -> ERROR errno 0
+(XDSIZE NIL) -> ERROR errno 0
+(XDSIZE '(("RV-APP" (1000 . "abc") (1070 . 5)))) -> 23 errno 0
+(XDSIZE '(-3 ("RV-APP" (1000 . "abc")))) -> 20 errno 0
+(XDSIZE '(("RV-APP"))) -> 14 errno 0
+(XDSIZE '(("RV-APP" (1000 . "")))) -> 14 errno 0
+(XDSIZE '(("RV-APP" (1070 . 5)))) -> 17 errno 0
+(XDSIZE '(("RV-APP" (1071 . 5)))) -> 19 errno 0
+(XDSIZE '(("RV-APP" (1040 . 5.0)))) -> 23 errno 0
+(XDSIZE '(("RV-APP" (1010 1.0 2.0 3.0)))) -> 39 errno 0
+(XDSIZE '(("RV-APP" (1002 . "{") (1002 . "}")))) -> 18 errno 0
+(XDSIZE '(("RV-APP" (1003 . "0")))) -> 16 errno 0
+(XDSIZE '(("RV-APP" (1005 . "0")))) -> 16 errno 0
+(XDSIZE '(("RV-APP" (1041 . 5.0) (1042 . 1.0)))) -> 32 errno 0
+(XDSIZE '(("RV-APP" (1000 . "abcdefghij")))) -> 34 errno 0
+(XDSIZE '(("RV-NONE" (1070 . 5)))) -> 19 errno 0
+(XDSIZE '(("RV-APP" (1070 . 5)) ("ACAD" (1070 . 5)))) -> 17 errno 0
+(XDSIZE 5) -> ERROR errno 0
+(XDSIZE "a") -> ERROR errno 0
+(ENTMOD (APPEND (ENTGET RV-E) (LIST (CONS -3 '(("RV-APP" (1000 . "abc") (1070 . 5))))))) -> ((-1 . <ename>) (0 . "LINE") (5 . "95") (330 . <ename>) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbLine") (10 0.00000000 0.00000000 0.00000000 ) (11 3.00000000 4.00000000 0.00000000 ) (210 0.00000000 0.00000000 1.00000000 ) (-3 ("RV-APP" (1000 . "abc") (1070 . 5) ) ) ) errno 0
+(XDROOM RV-E) -> 16361 errno 0
+(XDROOM NIL) -> ERROR errno 0
+(XDROOM 5) -> ERROR errno 0
+(XDROOM) -> ERROR errno 0
+(XDSIZE) -> ERROR errno 0
+(XDSIZE (CDR (ASSOC -3 (ENTGET RV-E '("RV-APP"))))) -> 23 errno 0
+(VLAX-2D-POINT '(1.0 2.0)) -> <v8197 <a (1.00000000 2.00000000 )>> errno 0
+(VLAX-2D-POINT '(1 2)) -> <v8197 <a (1.00000000 2.00000000 )>> errno 0
+(VLAX-2D-POINT '(1.0 2.0 3.0)) -> <v8197 <a (1.00000000 2.00000000 )>> errno 0
+(VLAX-2D-POINT 1.0 2.0) -> <v8197 <a (1.00000000 2.00000000 )>> errno 0
+(VLAX-2D-POINT 1 2) -> <v8197 <a (1.00000000 2.00000000 )>> errno 0
+(VLAX-2D-POINT 1 2 3) -> ERROR errno 0
+(VLAX-2D-POINT NIL) -> ERROR errno 0
+(VLAX-2D-POINT '(1)) -> ERROR errno 0
+(VLAX-2D-POINT "a" 1) -> ERROR errno 0
+(VLAX-2D-POINT) -> ERROR errno 0
+(VLAX-2D-POINT 1) -> ERROR errno 0
+(VLAX-2D-POINT '(1 "a")) -> ERROR errno 0
+(TYPE (VLAX-PRODUCT-KEY)) -> STR errno 0
+(TYPE (VLAX-USER-PRODUCT-KEY)) -> STR errno 0
+(TYPE (VLAX-MACHINE-PRODUCT-KEY)) -> STR errno 0
+(= (VLAX-PRODUCT-KEY) (VLAX-MACHINE-PRODUCT-KEY)) -> T errno 0
+(= (VLAX-PRODUCT-KEY) (VLAX-USER-PRODUCT-KEY)) -> T errno 0
+(VLAX-PRODUCT-KEY 1) -> "Software\\Bricsys\\BricsCAD\\V25x64\\fr_FR" errno 0
+(VLAX-SAFEARRAY-VALUE RV-A) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(VLAX-SAFEARRAY-VALUE RV-V) -> ERROR errno 0
+(VLAX-SAFEARRAY-VALUE NIL) -> ERROR errno 0
+(TYPE (VL-GETCURRENTDIR)) -> STR errno 0
+(TYPE (VL-GETSTARTUPDIR)) -> STR errno 0
+(VL-GETCURRENTDIR 1) -> ERROR errno 0
+(SETQ RV-1 (VL-GETCURRENTDIR) RV-2 5) -> 5 errno 0
+(VL-SETCURRENTDIR NIL) -> ERROR errno 0
+(VL-SETCURRENTDIR 5) -> ERROR errno 0
+(VL-SETCURRENTDIR "c:/rv-none") -> nil errno 0
+(VL-SETCURRENTDIR RV-1) -> T errno 0
+(= RV-1 (VL-GETCURRENTDIR)) -> T errno 0
+(VL-SETCURRENTDIR "") -> nil errno 0
+(= RV-1 (VL-GETCURRENTDIR)) -> T errno 0
+(VL-STRING-ELT RV-1 (1- (STRLEN RV-1))) -> 53 errno 0
+(VL-SETCURRENTDIR) -> ERROR errno 0
+(FINDFILE "rv-none") -> nil errno 0
+(VL-MKDIR "rv-folder") -> T errno 0
+(VL-RMDIR "rv-folder") -> T errno 0
+(VL-RMDIR "rv-folder") -> nil errno 0
+(VL-RMDIR NIL) -> ERROR errno 0
+(VL-RMDIR "") -> nil errno 0
+(VL-RMDIR) -> ERROR errno 0
+(VL-RMDIR 5) -> ERROR errno 0
+(VL-MKDIR "rv-folder2") -> T errno 0
+(VL-RMDIR "rv-folder2/") -> T errno 0
+(VL-FILE-DIRECTORY-P "rv-folder2") -> nil errno 0
+(VL-RMDIR "rv-folder2") -> nil errno 0
+(TYPE (GETPID)) -> INT errno 0
+(GETPID 1) -> ERROR errno 0
+(TYPE (RANDOM)) -> ERROR errno 0
+(TYPE (RANDOM 10)) -> INT errno 0
+(RANDOM 0) -> ERROR errno 0
+(RANDOM 1) -> 0 errno 0
+(RANDOM 1.0) -> ERROR errno 0
+(RANDOM NIL) -> ERROR errno 0
+(RANDOM -5) -> ERROR errno 0
+(< -1 (RANDOM 10) 10) -> T errno 0
+(SLEEP 1) -> T errno 0
+(SLEEP 0) -> T errno 0
+(SLEEP NIL) -> ERROR errno 0
+(SLEEP "a") -> ERROR errno 0
+(SLEEP 1.0) -> T errno 0
+(SLEEP) -> ERROR errno 0
+(SETFUNHELP "c:rv-x") -> "c:rv-x" errno 0
+(SETFUNHELP "c:rv-x" "acad.chm") -> "c:rv-x" errno 0
+(SETFUNHELP "c:rv-x" "acad.chm" "topic") -> "c:rv-x" errno 0
+(SETFUNHELP "c:rv-x" "acad.chm" "topic" "HH_ALINK_LOOKUP") -> "c:rv-x" errno 0
+(SETFUNHELP "rv-x") -> "rv-x" errno 0
+(SETFUNHELP NIL) -> ERROR errno 0
+(SETFUNHELP 5) -> ERROR errno 0
+(SETFUNHELP) -> ERROR errno 0
+(SETFUNHELP "c:rv-x" NIL) -> ERROR errno 0
+(SETFUNHELP "C:RV-X" "") -> "C:RV-X" errno 0
+(GETCFG "AppData/rv-none/a") -> nil errno 0
+(GETCFG "") -> nil errno 0
+(GETCFG NIL) -> ERROR errno 0
+(GETCFG "rv") -> nil errno 0
+(GETCFG) -> ERROR errno 0
+(GETCFG 5) -> ERROR errno 0
+(MENUGROUP "ACAD") -> nil errno 0
+(MENUGROUP "rv-none") -> nil errno 0
+(MENUGROUP NIL) -> ERROR errno 0
+(MENUGROUP "") -> nil errno 0
+(MENUGROUP) -> ERROR errno 0
+(MENUGROUP 5) -> ERROR errno 0
+(VLR-PERS-DICTNAME) -> "_LSP_PERSISTENT_REACTORS_" errno 0
+(VLR-PERS-DICTNAME 1) -> ERROR errno 0
+(ARXUNLOAD "rv-none" NIL) -> ERROR errno 0
+(ARXUNLOAD "rv-none.arx") -> ERROR errno 0
+(ARXUNLOAD NIL) -> ERROR errno 0
+(ARXUNLOAD) -> ERROR errno 0
+(GET_TILE "a") -> nil errno 0
+(GET_ATTR "a" "value") -> "" errno 0
+(SET_TILE "a" "1") -> nil errno 0
+(MODE_TILE "a" 1) -> nil errno 0
+(ACTION_TILE "a" "(princ)") -> nil errno 0
+(CLIENT_DATA_TILE "a" "b") -> nil errno 0
+(DIMX_TILE "a") -> 0 errno 0
+(DIMY_TILE "a") -> 0 errno 0
+(START_IMAGE "a") -> nil errno 0
+(END_IMAGE) -> nil errno 0
+(FILL_IMAGE 0 0 10 10 1) -> nil errno 0
+(VECTOR_IMAGE 0 0 10 10 1) -> nil errno 0
+(START_LIST "a") -> nil errno 0
+(ADD_LIST "b") -> nil errno 0
+(END_LIST) -> nil errno 0
+(DONE_DIALOG) -> (0 0 ) errno 0
+(DONE_DIALOG 1) -> (0 0 ) errno 0
+(TERM_DIALOG) -> nil errno 0
+(UNLOAD_DIALOG 99) -> nil errno 0
+(UNLOAD_DIALOG NIL) -> ERROR errno 0
+(GET_TILE NIL) -> nil errno 0
+(SET_TILE "a") -> ERROR errno 0
+(GET_TILE) -> ERROR errno 0
+(DONE_DIALOG "a") -> (0 0 ) errno 0
+(START_LIST "a" 5) -> nil errno 0
+(ADD_LIST 5) -> nil errno 0
+(PROGN (AL-DEFUN-Q 'RV-Q) (SETQ RV-Q '((A) (+ A 1))) 'RV-Q) -> RV-Q errno 0
+(RV-Q 1) -> 2 errno 0
+(DEFUN-Q-LIST-REF 'RV-Q) -> ((A ) (+ A 1 ) ) errno 0
+(DEFUN-Q-LIST-SET 'RV-Q '((A) (+ A 2))) -> RV-Q errno 0
+(RV-Q 1) -> 3 errno 0
+(DEFUN-Q-LIST-REF 'RV-NONE) -> nil errno 0
+(DEFUN RV-W (A) (AL_LEAVEDEFUN (AL_ENTERDEFUN 'RV-W '(A) 'NIL) (LET ((A A)) A))) -> RV-W errno 0
+(DEFUN-Q-LIST-REF 'RV-W) -> nil errno 0
+(DEFUN-Q-LIST-REF NIL) -> nil errno 0
+(DEFUN-Q-LIST-REF "rv-q") -> nil errno 0
+(DEFUN-Q-LIST-SET 'RV-Q 5) -> ERROR errno 0
+(DEFUN-Q-LIST-SET 'RV-Q NIL) -> RV-Q errno 0
+(DEFUN-Q-LIST-SET 'RV-Q '((A / B) (SETQ B A) (* B 3))) -> RV-Q errno 0
+(RV-Q 2) -> 6 errno 0
+(DEFUN-Q-LIST-REF 'RV-Q) -> ((A / B ) (SETQ B A ) (* B 3 ) ) errno 0
+(DEFUN-Q-LIST-SET "rv-q" '((A) A)) -> ERROR errno 0
+(DEFUN-Q-LIST-SET 'RV-Q) -> ERROR errno 0
+(DEFUN-Q-LIST-REF 'CAR) -> nil errno 0
+END

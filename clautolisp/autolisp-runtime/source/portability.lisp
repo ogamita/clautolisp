@@ -2366,7 +2366,9 @@ signals its own error: BricsCAD V26 (macOS) then crashes when a document is open
  "VL-BB-REF of a symbol, SETCFG outside AppData/, CVUNIT of temperatures, the
 VL-REGISTRY- functions with a key without a root or a binary value, ARXLOAD and ARXUNLOAD
 that fail with a value for that case, VL-VBALOAD, VL-VBARUN, GRTEXT, VL-GET-RESOURCE,
-VL-BT, ALLOC of less than 1, (ssget \"_L\") when the newest entity does not show, and SSNAMEX
+VL-BT, ALLOC of less than 1, SSSETFIRST of what is no selection set,
+VLAX-PRODUCT-KEY with an argument, SETFUNHELP of a name without C:, MENUGROUP of \"ACAD\",
+VLR-PERS-DICTNAME, and without a dialog GET_TILE of nil, DONE_DIALOG and ADD_LIST of a wrong type, (ssget \"_L\") when the newest entity does not show, and SSNAMEX
 of a set taken by a window, a polygon or a fence or as the implied one, and the methods
 GetBlockAttributeValue and SetBlockAttributeValue of a multileader, which work here in
 every dialect. For the others each product's dialects do as it does; clautolisp and lax
@@ -2374,7 +2376,8 @@ do as AutoCAD, but for the registry and (ssget \"_L\"), where they do as BricsCA
  :rationale
  "The program must accept both answers."
  :references
- '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-system.issue")))
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-system.issue")
+   ("probe" . "probes/sunset/probe-functions-seldom-used.lsp")))
 
 (register-dialect-warning
  :tag "intersectwith-order"
