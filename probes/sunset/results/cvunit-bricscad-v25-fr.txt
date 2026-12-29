@@ -1,0 +1,99 @@
+product "BricsCAD"
+unknown | meter | meters | metre | metres | m | M | Meter | METER | mm | millimeter | millimeters | millimetre | cm | centimeter | centimetre | dm | decimeter | dam | decameter | dekameter | hm | hectometer | km | kilometer | kilometers | kilometre | Mm | megameter | Gm | gigameter | um | micrometer | micron | microns | nm | nanometer | angstrom | angstroms | Angstrom | pm | fermi | fm | inch | inches | in | in. | " | foot | feet | ft | ft. | ' | yard | yards | yd | yd. | mile | miles | mi | mil | mils | microinch | statute_mile | nautical_mile | nautical_miles | nmi | inm | league | fathom | fathoms | furlong | furlongs | chain | chains | link | links | rod | rods | pole | perch | cable | hand | span | cubit | ell | pace | point | points | pica | picas | didot | cicero | line | barleycorn | bolt | skein | survey_foot | surveyfoot | survey_mile | surveyor_chain | us_survey_foot | astronomical_unit | au | AU | lightyear | light_year | lightyears | parsec | parsecs | light_second | bohr_radius
+unknown | acre | acres | are | ares | hectare | hectares | ha | barn | barns | section | township | rood | circular_mil | circular_inch | sq_ft | sq_in | sq_m | sqft | sqm | square_meter | square_foot | sq ft | sq in | sq m | square ft | square feet | square meter | square meters | square inches | cu ft | cu in | cu m | cubic ft | cubic feet | cubic meters | cubic inches | cu_ft | cu_in | ft^2 | ft2 | m^2 | m2 | m^3 | feet^2 | meter^2 | meters^3 | inch^4 | meter*meter | meter meter | m*m*m | ft-ft | ft/sec | m/s | km/h | km/hr | miles/hour | mph | kph | knot | knots | mach | c | m/s^2 | m/sec2 | g | gravity | 1/second | /second | second^-1 | liter | liters | litre | litres | l | L | ml | milliliter | cc | stere | gallon | gallons | gal | quart | quarts | qt | pint | pints | pt | cup | cups | gill | fluid_ounce | fluid_ounces | floz | fl_oz | fluid_dram | minim | tablespoon | tablespoons | teaspoon | teaspoons | peck | bushel | bushels | dry_pint | dry_quart | barrel | barrels | bbl | hogshead | firkin | cord | cords | cord_foot | board_foot | board_feet | imperial_gallon | imperial_quart | imperial_pint | imp_gal | jigger | register_ton
+unknown | gram | grams | gramme | gm | g | kg | kilogram | kilograms | kilogramme | mg | milligram | microgram | tonne | tonnes | metric_ton | ton | tons | long_ton | short_ton | pound | pounds | lb | lbs | lbm | ounce | ounces | oz | dram | drams | grain | grains | stone | slug | slugs | hundredweight | cwt | carat | carats | troy_ounce | troy_pound | pennyweight | scruple | quintal | atomic_mass_unit | amu | dalton | second | seconds | sec | s | ms | millisecond | microsecond | nanosecond | minute | minutes | min | hour | hours | hr | h | day | days | week | weeks | fortnight | month | months | year | years | yr | decade | century | millennium | sidereal_day | sidereal_year | shake | radian | radians | rad | degree | degrees | deg | grad | grads | gradian | gon | arcmin | arcminute | arcsec | arcsecond | circle | circles | turn | turns | revolution | revolutions | rev | cycle | quadrant | sextant | octant | sign | steradian | sr | sphere | hemisphere | rpm | kelvin | K | celsius | centigrade | Celsius | fahrenheit | Fahrenheit | rankine | Rankine | reaumur | degC | degF
+unknown | ampere | amperes | amp | amps | A | abampere | statampere | gilbert | coulomb | coulombs | C | abcoulomb | statcoulomb | faraday | e | volt | volts | V | abvolt | statvolt | ohm | ohms | abohm | statohm | mho | siemens | farad | farads | abfarad | statfarad | henry | henries | henrys | weber | webers | maxwell | tesla | teslas | gauss | gamma | oersted | joule | joules | J | erg | ergs | calorie | calories | cal | Calorie | kilocalorie | btu | BTU | btus | Btu | therm | therms | electronvolt | electron_volt | ev | eV | electron | watt_hour | watthour | kwh | kilowatt_hour | horsepower_hour | foot_pound | hartree | rydberg | watt | watts | W | kilowatt | kw | horsepower | hp | metric_horsepower | newton | newtons | N | dyne | dynes | kgf | kilogram_force | kilopond | pound_force | lbf | poundal | poundals | kip | kips | ounce_force | pascal | pascals | Pa | kilopascal | bar | bars | millibar | barye | atmosphere | atmospheres | atm | torr | mmhg | inhg | psi | psf | ksi | hertz | hz | Hz | kilohertz | megahertz | poise | stokes | stoke | reyn | rhe | becquerel | becquerels | curie | curies | gray | grays | rad_dose | rem | sievert | roentgen | rontgen | candela | candelas | cd | candle | candles | lumen | lumens | lux | footcandle | footcandles | foot_candle | phot | lambert | lamberts | footlambert | nit | stilb | mole | moles | mol | avogadro | bit | bits | byte | bytes | baud | each | dozen | gross | score | ream | percent | ppm | pi | hundred | thousand | million | langley | diopter | diopters | tex | denier | clo | slug*ft/s^2 | kilogram*meter/second^2 | joule/second | newton/meter^2 | newton*meter
+unknown | yottameter | yottam | yottainch | yottasecond | yottawatt | yottaliter
+unknown | zettameter | zettam | zettainch | zettasecond | zettawatt | zettaliter
+unknown | exameter | exam | exainch | exasecond | exawatt | exaliter
+unknown | petameter | petam | petainch | petasecond | petawatt | petaliter
+unknown | terameter | teram | terainch | terasecond | terawatt | teraliter
+unknown | gigameter | gigam | gigainch | gigasecond | gigawatt | gigaliter
+unknown | megameter | megam | megainch | megasecond | megawatt | megaliter
+unknown | myriameter | myriam | myriainch | myriasecond | myriawatt | myrialiter
+unknown | kilometer | kilom | kiloinch | kilosecond | kilowatt | kiloliter
+unknown | hectometer | hectom | hectoinch | hectosecond | hectowatt | hectoliter
+unknown | decameter | decam | decainch | decasecond | decawatt | decaliter
+unknown | dekameter | dekam | dekainch | dekasecond | dekawatt | dekaliter
+unknown | decimeter | decim | deciinch | decisecond | deciwatt | deciliter
+unknown | centimeter | centim | centiinch | centisecond | centiwatt | centiliter
+unknown | millimeter | millim | milliinch | millisecond | milliwatt | milliliter
+unknown | micrometer | microm | microinch | microsecond | microwatt | microliter
+unknown | nanometer | nanom | nanoinch | nanosecond | nanowatt | nanoliter
+unknown | picometer | picom | picoinch | picosecond | picowatt | picoliter
+unknown | femtometer | femtom | femtoinch | femtosecond | femtowatt | femtoliter
+unknown | attometer | attom | attoinch | attosecond | attowatt | attoliter
+unknown | zeptometer | zeptom | zeptoinch | zeptosecond | zeptowatt | zeptoliter
+unknown | semimeter | semim | semiinch | semisecond | semiwatt | semiliter
+unknown | demimeter | demim | demiinch | demisecond | demiwatt | demiliter
+unknown | doublemeter | doublem | doubleinch | doublesecond | doublewatt | doubleliter
+unknown | halfmeter | halfm | halfinch | halfsecond | halfwatt | halfliter
+unknown | Emeter | Em | Einch | Esecond | Ewatt | Eliter
+unknown | Pmeter | Pm | Pinch | Psecond | Pwatt | Pliter
+unknown | Tmeter | Tm | Tinch | Tsecond | Twatt | Tliter
+unknown | Gmeter | Gm | Ginch | Gsecond | Gwatt | Gliter
+unknown | Mmeter | Mm | Minch | Msecond | Mwatt | Mliter
+unknown | kmeter | km | kinch | ksecond | kwatt | kliter
+unknown | Kmeter | Km | Kinch | Ksecond | Kwatt | Kliter
+unknown | hmeter | hm | hinch | hsecond | hwatt | hliter
+unknown | dameter | dam | dainch | dasecond | dawatt | daliter
+unknown | dmeter | dm | dinch | dsecond | dwatt | dliter
+unknown | cmeter | cm | cinch | csecond | cwatt | cliter
+unknown | mmeter | mm | minch | msecond | mwatt | mliter
+unknown | umeter | um | uinch | usecond | uwatt | uliter
+unknown | nmeter | nm | ninch | nsecond | nwatt | nliter
+unknown | pmeter | pm | pinch | psecond | pwatt | pliter
+unknown | fmeter | fm | finch | fsecond | fwatt | fliter
+unknown | ameter | am | ainch | asecond | awatt | aliter
+cvunit (1 "inch" "mm" ) -> nil
+cvunit (2 "mm" "inch" ) -> nil
+cvunit (1.000000000000000E+00 "INCH" "Mm" ) -> nil
+cvunit (1.000000000000000E+00 "Inch" "MM" ) -> nil
+cvunit (1.000000000000000E+00 " inch" "mm" ) -> nil
+cvunit (1.000000000000000E+00 "inch " "mm" ) -> nil
+cvunit (1.000000000000000E+00 "" "" ) -> nil
+cvunit (1.000000000000000E+00 "" "mm" ) -> nil
+cvunit (1.000000000000000E+00 "xyz" "xyz" ) -> nil
+cvunit (1.000000000000000E+00 "inch" "second" ) -> nil
+cvunit (1.000000000000000E+00 "inch" "sq ft" ) -> nil
+cvunit ((1.000000000000000E+00 2.000000000000000E+00 ) "inch" "mm" ) -> (1.000000000000000E+00 2.000000000000000E+00 )
+cvunit ((1.000000000000000E+00 2.000000000000000E+00 3.000000000000000E+00 ) "inch" "mm" ) -> (1.000000000000000E+00 2.000000000000000E+00 3.000000000000000E+00 )
+cvunit ((1 2 3 ) "inch" "mm" ) -> (1.000000000000000E+00 2.000000000000000E+00 3.000000000000000E+00 )
+cvunit ((1.000000000000000E+00 ) "inch" "mm" ) -> ERROR
+cvunit ((1.000000000000000E+00 2.000000000000000E+00 3.000000000000000E+00 4.000000000000000E+00 ) "inch" "mm" ) -> ERROR
+cvunit (nil "inch" "mm" ) -> ERROR
+cvunit ("1" "inch" "mm" ) -> ERROR
+cvunit (1.000000000000000E+00 nil "mm" ) -> ERROR
+cvunit (1.000000000000000E+00 "inch" nil ) -> ERROR
+cvunit (1.000000000000000E+00 "inch" ) -> ERROR
+cvunit (1.000000000000000E+00 "inch" "mm" 1 ) -> ERROR
+cvunit (0 "celsius" "kelvin" ) -> nil
+cvunit (1.000000000000000E+02 "celsius" "fahrenheit" ) -> nil
+cvunit (0.000000000000000E+00 "fahrenheit" "celsius" ) -> nil
+cvunit (1.000000000000000E+00 "celsius^2" "kelvin^2" ) -> nil
+cvunit ((1.000000000000000E+00 2.000000000000000E+00 ) "celsius" "kelvin" ) -> (1.000000000000000E+00 2.000000000000000E+00 )
+cvunit (-1.000000000000000E+00 "inch" "mm" ) -> nil
+cvunit (0 "inch" "mm" ) -> nil
+cvunit (1.000000000000000E+00 "minute" "second" ) -> nil
+cvunit (1.000000000000000E+00 "minute" "degree" ) -> nil
+cvunit (1.000000000000000E+00 "hour" "minute" ) -> nil
+cvunit (1.000000000000000E+00 "acre" "sq yard" ) -> nil
+cvunit (1.000000000000000E+00 "acre" "sq_yard" ) -> nil
+cvunit (1.000000000000000E+00 "ft*lb" "joule" ) -> nil
+cvunit (1.000000000000000E+00 "ft-lb" "joule" ) -> nil
+cvunit (1.000000000000000E+00 "2 ft" "inch" ) -> nil
+cvunit (1.000000000000000E+00 "ft^-1" "meter^-1" ) -> nil
+cvunit (1.000000000000000E+00 "1/ft" "1/meter" ) -> nil
+cvunit (1.000000000000000E+00 "ft^0.5" "meter^0.5" ) -> nil
+cvunit (1.000000000000000E+00 "ft^1" "meter" ) -> nil
+cvunit (1.000000000000000E+00 "ft^0" "meter^0" ) -> nil
+cvunit (1.000000000000000E+00 "sq sq ft" "meter^4" ) -> nil
+cvunit (1.000000000000000E+00 "cu ft" "sq ft*ft" ) -> nil
+cvunit (1.000000000000000E+00 "square square ft" "meter^4" ) -> nil
+cvunit (1.000000000000000E+00 "ft^2^2" "meter^4" ) -> nil
+cvunit (1.000000000000000E+00 "(ft)" "meter" ) -> nil
+cvunit (1.000000000000000E+00 "12 inch" "ft" ) -> nil
+cvunit (1.000000000000000E+00 "12*inch" "ft" ) -> nil
+cvunit (1.000000000000000E+00 "ft/ft" "m/m" ) -> nil
+cvunit (1.000000000000000E+00 "m/s/s" "m/s^2" ) -> nil
+END

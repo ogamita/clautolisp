@@ -34,10 +34,9 @@
   (%safearray-variant (%doubles->safearray point)))
 
 (defun %utility-unit (unit low high method)
-  "UNIT when it is from LOW to HIGH. Beyond, AutoCAD signals an error; BricsCAD takes the
-last mode the AutoLISP function has, which is one more for the angles."
+  "UNIT when it is from LOW to HIGH. Beyond, AutoCAD signals an error; BricsCAD takes the last mode."
   (cond ((and (integerp unit) (<= low unit high)) unit)
-        ((and (integerp unit) (%bricscad-product-p)) (if (= high 3) 4 high))
+        ((and (integerp unit) (%bricscad-product-p)) high)
         (t (%utility-error "~A: invalid argument, the unit ~S." method unit))))
 
 (defun %utility-default-unit (unit)
@@ -46,18 +45,9 @@ last mode the AutoLISP function has, which is one more for the angles."
 
 (defun %utility-angle-to-real (args)
   (destructuring-bind (string unit) args
-    (let* ((string (%utility-string string "AngleToReal"))
-           (text (autolisp-string-value string))
-           (negative (and (plusp (length text)) (char= #\- (char text 0))))
-           (mode (%utility-unit unit 0 3 "AngleToReal"))
-           (angle (or (if negative      ; ANGTOF refuses a sign
-                          (let ((value (builtin-angtof (make-autolisp-string (subseq text 1)) mode)))
-                            (and value (- value)))
-                          (builtin-angtof string mode))
-                      ;; a bearing, whatever the unit
-                      (builtin-angtof string 4)
-                      (%utility-error "AngleToReal: ~S is no angle." text))))
-      (mod angle (* 2 pi)))))
+    (let ((string (%utility-string string "AngleToReal")))
+      (or (builtin-angtof string (%utility-unit unit 0 4 "AngleToReal"))
+          (%utility-error "AngleToReal: ~S is no angle." (autolisp-string-value string))))))
 
 (defun %utility-distance-to-real (args)
   (destructuring-bind (string unit) args
@@ -132,14 +122,14 @@ when the user gives none. With BASE the first argument is a point, or none."
            (lambda (args)
              (destructuring-bind (angle unit precision) args
                (builtin-angtos (%utility-real angle "AngleToString")
-                               (%utility-unit unit 0 3 "AngleToString") precision))))
+                               (%utility-unit unit 0 4 "AngleToString") precision))))
      (cons "DistanceToReal" '%utility-distance-to-real)
      (cons "RealToString"
            (lambda (args)
              (destructuring-bind (value unit precision) args
                (builtin-rtos (%utility-real value "RealToString")
                              (%utility-default-unit (%utility-unit unit -1 5 "RealToString"))
-                             precision))))
+                             precision t))))
      (cons "TranslateCoordinates" '%utility-translate)
      (cons "IsURL" (lambda (args) (%utility-boolean (%utility-url-p (first args)))))
      (cons "CreateTypedArray" '%utility-typed-array)

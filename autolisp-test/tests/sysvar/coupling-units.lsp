@@ -93,13 +93,14 @@
           (rtos 17.5 4 2))
   "1'-5 1/2\"")
 
-(deftest "sysvar-unitmode-1-uses-hyphen"
+(deftest "sysvar-unitmode-1-uses-hyphen-or-blank"
   '((operator . "UNITMODE") (area . "sysvar") (profile . strict))
+  ;; "17-1/2" on AutoCAD 2022, "17 1/2" still on BricsCAD V25 (probe-numbers-as-texts.lsp)
   '(progn (setvar "UNITMODE" 1)
-          (let ((result (rtos 17.5 5 2)))
-            (setvar "UNITMODE" 0)        ;; restore
-            result))
-  "17-1/2")
+          (setq result (rtos 17.5 5 2))
+          (setvar "UNITMODE" 0)        ;; restore
+          (if (member result '("17-1/2" "17 1/2")) 'hyphen-or-blank result))
+  'hyphen-or-blank)
 
 ;; Reset UNITMODE so it does not leak into later tests.
 (deftest "sysvar-unitmode-reset"
