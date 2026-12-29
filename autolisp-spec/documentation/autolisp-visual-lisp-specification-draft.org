@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.132
+#+VERSION: 0.14.133
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,18 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: safe arrays and variants
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-arrays-and-variants.lsp~).
+- A new array has 0, 0.0, ~""~, ~:vlax-false~ or empty variants (type 0). Types of elements on both: 2, 3, 4, 5, 8, 9, 11, 12, 20; AutoCAD also takes 6, 7, 16, 17, and makes arrays of other types with which nothing can be done. BricsCAD drops the fraction of a real for the type, a bound or a subscript; on AutoCAD it is an error.
+- ~vlax-safearray-fill~ needs a list of exactly the lengths of the array. ~nil~ among the values is 0 or 0.0.
+- To an integer AutoCAD rounds, a half to the even one, and signals an error out of the range; BricsCAD truncates and wraps (40000 as a short is -25536).
+- In an array of strings a number is its text on AutoCAD, with the decimal sign of Windows, and an error on BricsCAD. In an array of doubles a string is an error on AutoCAD, 0.0 on BricsCAD. In one of booleans 0 and ~nil~ are ~:vlax-false~ on AutoCAD, ~:vlax-true~ on BricsCAD.
+- An array of variants takes numbers, strings, booleans, objects, arrays and variants. An integer there has the type 3 on AutoCAD, 2 on BricsCAD.
+- ~vlax-make-variant~ without a type: 3 for an integer, 5, 8, 11 for ~T~, ~:vlax-true~ and ~:vlax-false~, 9 for an object, 0 for ~nil~, 8192 and the type of the elements for an array; a variant is copied. Symbols, lists, entity names and selection sets are errors. ~nil~, -1 and 12 for the type are as no type on AutoCAD, errors on BricsCAD. ~nil~ with a type is 0 or ~""~ on AutoCAD, an empty variant on BricsCAD. A string for a number is read on AutoCAD, an error on BricsCAD.
+- ~vlax-variant-change-type~ gives a new variant: numbers become texts (1.0 is ~"1"~, 1e20 ~"1E+20"~), ~:vlax-true~ is -1. When the value cannot be converted the answer is ~nil~ on AutoCAD, the variant as it was on BricsCAD.
+- ~vlax-vla-object->ename~ of the application is ~nil~; of what is no object an error on AutoCAD, ~nil~ on BricsCAD. ~vlax-erased-p~ of the application is an error on AutoCAD, ~T~ on BricsCAD. ~vlax-object-released-p~ takes only an object.
+- ~(vlax-safearray-put-element s 0 5)~ with an array of strings ends BricsCAD V25.
 
 *** Measured: selection sets, filters, points and entity names
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selection-functions.lsp~, ~probe-selection-filters.lsp~, ~probe-point-functions.lsp~).

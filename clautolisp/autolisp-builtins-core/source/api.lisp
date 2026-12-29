@@ -11051,7 +11051,7 @@ and BricsCAD V25 / V27 on Windows and V26 on macOS (probe-activex-step3a.lsp and
            ((:released-vla-object :unknown-vla-object)
             (autolisp-true))
            (t (error condition))))))
-    (t nil)))
+    (t (signal-builtin-argument-error :invalid-vla-object "VLAX-OBJECT-RELEASED-P" "VLAX-OBJECT-RELEASED-P expects a VLA-OBJECT, got ~S." vla))))
 
 (defun %com-member-name (name)
   (typecase name
@@ -11240,17 +11240,36 @@ nothing for."
        (clautolisp.autolisp-host:host-entity-erased-p host ename)))
 
 (defun builtin-vlax-vla-object->ename (vla)
-  "VLA-object -> entity name; inverse of the above (spec 69515)."
-  (host-vlax-vla-object->ename (current-evaluation-host) vla))
+  "VLA-object -> entity name; inverse of the above (spec 69515). NIL for an object that is not in the drawing; what is no object is an
+error on AutoCAD, and nil on BricsCAD."
+  (unless (typep vla 'autolisp-vla-object)
+    (%automation-divergence "VLAX-VLA-OBJECT->ENAME" "what is no VLA-object" "an error" "nil")
+    (when (%bricscad-product-p) (return-from builtin-vlax-vla-object->ename nil)))
+  (handler-case (host-vlax-vla-object->ename (current-evaluation-host) vla)
+    (autolisp-runtime-error (condition)
+      (if (and (typep vla 'autolisp-vla-object)
+               (not (member (autolisp-runtime-error-code condition) '(:released-vla-object :unknown-vla-object))))
+          nil
+          (error condition)))))
 
 (defun builtin-vlax-erased-p (vla)
   "Non-nil if the object has been erased/released (spec 71674)."
-  ;; An ENAME is taken too, on AutoCAD 2022 and BricsCAD V25 / V27.
-  (if (if (typep vla 'autolisp-ename)
-          (%erased-entity-p (current-evaluation-host) vla)
-          (host-vlax-erased-p (current-evaluation-host) vla))
-      (autolisp-true)
-      nil))
+  ;; An ENAME is taken too, on AutoCAD 2022 and BricsCAD V25 / V27; so is the VLA-object of a table record or a dictionary. For an
+  ;; object that is in no drawing AutoCAD signals an error, BricsCAD answers T (probe-arrays-and-variants.lsp).
+  (let* ((host (current-evaluation-host))
+         (ename (if (typep vla 'autolisp-ename)
+                    vla
+                    (and (typep vla 'autolisp-vla-object)
+                         (ignore-errors (host-vlax-vla-object->ename host vla))))))
+    (cond ((if (typep vla 'autolisp-ename)
+               (%erased-entity-p host vla)
+               (and (host-vlax-erased-p host vla) (not (and ename (ignore-errors (host-entget host ename nil))))))
+           (autolisp-true))
+          ((or ename (ignore-errors (builtin-vlax-object-released-p vla))) nil)
+          (t (%automation-divergence "VLAX-ERASED-P" "an object that is in no drawing" "an error" "T")
+             (if (%bricscad-product-p)
+                 (autolisp-true)
+                 (signal-builtin-argument-error :invalid-vla-object "VLAX-ERASED-P" "VLAX-ERASED-P: ~S is in no drawing." vla))))))
 
 (defun builtin-vlax-typeinfo-available-p (vla)
   "T if TypeLib info exists for the object (spec 72201). On the mock,
@@ -11274,7 +11293,9 @@ VLA-object or an ename. Writable = live and not flagged ReadOnly."
                   (host-vlax-ename->vla-object host object)
                   object)))
     (cond
-      ((host-vlax-erased-p host vla) nil)
+      ((and (host-vlax-erased-p host vla)
+            (not (ignore-errors (host-entget host (host-vlax-vla-object->ename host vla) nil))))
+       nil)
       ;; ReadOnly is an ActiveX Boolean: :VLAX-TRUE / :VLAX-FALSE.
       ((and (host-vlax-property-available-p host vla "ReadOnly")
             (eql -1 (%plain-com-value (host-vlax-get-property host vla "ReadOnly"))))
@@ -11834,6 +11855,7 @@ and, with CHECK-MODIFY, when it can be set."
                 ((typep name 'autolisp-string) (autolisp-string-value name))
                 ((typep name 'autolisp-symbol) (autolisp-symbol-name name))
                 (t name))))
+    (when (and (null name) (%bricscad-product-p)) (return-from builtin-vlax-property-available-p nil))
     (if (and (host-vlax-property-available-p (%vla-host vla) vla name)
              (not (and check-modify
                        (or (member name *read-only-com-properties* :test #'equalp)
@@ -11925,37 +11947,203 @@ and, with CHECK-MODIFY, when it can be set."
              (setf stride (* stride (1+ (- high low)))))
     flat))
 
+(defparameter *variant-type-codes*
+  '((:empty . 0) (:null . 1) (:short . 2) (:integer . 3) (:long . 3)
+    (:single . 4) (:real . 5) (:double . 5) (:currency . 6) (:date . 7)
+    (:string . 8) (:object . 9) (:vla-object . 9) (:error . 10)
+    (:boolean . 11) (:variant . 12) (:byte . 17) (:signed-byte . 16) (:int64 . 20))
+  "Internal VARIANT / SAFEARRAY type tag -> the vlax-vb* type code. An
+AutoLISP integer is a vlax-vbLong (3), as the reference documents for
+vlax-make-variant's default.")
+
+;;; What a VARIANT or an element of a SAFEARRAY holds is of its type: a number put in an array of doubles is a double, one put in an array of
+;;; strings its text. Measured with AutoCAD 2022 and BricsCAD V25: probe-arrays-and-variants.lsp. AutoCAD rounds to integers, a half to the even one,
+;;; and refuses what is out of their range; BricsCAD drops the fraction and wraps.
+
+(defun %automation-divergence (operator given autocad bricscad)
+  (%divergence "automation-value" operator given autocad bricscad))
+
+(defun %automation-boolean (true-p)
+  (intern-autolisp-symbol (if true-p ":VLAX-TRUE" ":VLAX-FALSE")))
+
+(defun %automation-boolean-value (value)
+  "1 when VALUE is T or :VLAX-TRUE, 0 when it is :VLAX-FALSE, or NIL."
+  (and (typep value 'autolisp-symbol)
+       (let ((name (autolisp-symbol-name value)))
+         (cond ((or (string-equal name "T") (string-equal name ":VLAX-TRUE")) 1)
+               ((string-equal name ":VLAX-FALSE") 0)))))
+
+(defun %automation-real-text (number)
+  "The text of the double NUMBER in a VARIANT: 1, 5.5, 1E+20."
+  (if (zerop number)
+      "0"
+      (let* ((*read-default-float-format* 'double-float)
+             (written (string-upcase (prin1-to-string (abs number))))
+             (e (position-if (lambda (c) (find c "ED")) written))
+             (mantissa (subseq written 0 e))
+             (point (or (position #\. mantissa) (length mantissa)))
+             (digits (remove #\. mantissa))
+             (zeros (or (position #\0 digits :test-not #'eql) 0))
+             ;; the place of the point after the first digit that is not 0
+             (exponent (+ (if e (parse-integer written :start (1+ e)) 0) (- point zeros)))
+             (digits (string-right-trim "0" (subseq digits zeros)))
+             (count (length digits)))
+        (concatenate 'string
+                     (if (minusp number) "-" "")
+                     (cond ((< 15 exponent) (format nil "~A~:[~;.~]~AE+~2,'0D" (char digits 0) (< 1 count) (subseq digits 1) (1- exponent)))
+                           ((<= count exponent) (format nil "~A~A" digits (make-string (- exponent count) :initial-element #\0)))
+                           ((plusp exponent) (format nil "~A.~A" (subseq digits 0 exponent) (subseq digits exponent)))
+                           ((< -5 exponent) (format nil "0.~A~A" (make-string (- exponent) :initial-element #\0) digits))
+                           (t (format nil "~A~:[~;.~]~AE-~2,'0D" (char digits 0) (< 1 count) (subseq digits 1) (- 1 exponent))))))))
+
+(defun %automation-text-number (text)
+  "The number that TEXT is, with spaces around it, or NIL."
+  (let* ((text (string-trim " " text)) (place 0) (digits 0))
+    (labels ((next () (and (< place (length text)) (char text place)))
+             (sign () (when (find (next) "+-") (incf place)))
+             (run () (loop while (and (next) (digit-char-p (next))) do (incf place) (incf digits))))
+      (when (plusp (length text))
+        (sign) (run)
+        (when (eql #\. (next)) (incf place) (run))
+        (when (and (plusp digits) (find (next) "eE"))
+          (incf place) (setf digits 0) (sign) (run))
+        (and (plusp digits) (= place (length text))
+             (builtin-atof (make-autolisp-string text)))))))
+
+(defvar *in-range-only* nil
+  "True while VLAX-VARIANT-CHANGE-TYPE converts: there BricsCAD does as AutoCAD.")
+
+(defun %automation-integer (number low high)
+  "The real or integer NUMBER as an integer from LOW to HIGH, or NIL when it is none."
+  (if (and (%bricscad-product-p) (not *in-range-only*))
+      (let ((integer (truncate number)))
+        (+ low (mod (- integer low) (1+ (- high low)))))
+      (let ((integer (if (integerp number) number (and (< (abs number) 1d18) (round number)))))
+        (and integer (<= low integer high) integer))))
+
+(defun %typed-automation-value (value code &optional element-p)
+  "(values VALUE-AS-CODE T), or (values NIL NIL) when VALUE is not to be made one of the type CODE; ELEMENT-P when it goes into an array."
+  (let ((lenient (and element-p (%bricscad-product-p))) (boolean (%automation-boolean-value value)))
+    (flet ((give (value) (return-from %typed-automation-value (values value t)))
+           (fail () (return-from %typed-automation-value (values nil nil))))
+      (when (and (typep value 'autolisp-variant) (/= code 12))
+        (return-from %typed-automation-value
+          (%typed-automation-value (cdr (variant-pair value "VLAX-MAKE-VARIANT")) code element-p)))
+      (flet ((of-number (integral)
+               (let ((number (cond ((realp value) value)
+                                   ((null value) 0)
+                                   (boolean (- boolean))
+                                   ((typep value 'autolisp-string)
+                                    (cond (lenient 0) ((%bricscad-product-p) nil) (t (%automation-text-number (autolisp-string-value value)))))
+                                   (t (and lenient 0)))))
+                 (cond ((or (null number) (and (floatp number) (%nan-p number))) (fail))
+                       ((not integral) (give (coerce number 'double-float)))
+                       (t (let ((integer (%automation-integer number (first integral) (second integral))))
+                            (if integer (give integer) (fail))))))))
+        (case code
+          ((2 18) (of-number '(-32768 32767)))
+          (3 (of-number '(-2147483648 2147483647)))
+          (16 (of-number '(-128 127)))
+          (17 (of-number '(0 255)))
+          (20 (of-number (list (- (expt 2 63)) (1- (expt 2 63)))))
+          ((5 6 7) (of-number nil))
+          (4 (multiple-value-bind (double there) (let ((all (multiple-value-list (%typed-automation-value value 5 element-p)))) (values-list all))
+               (if (and there (< (abs double) 3.4d38))
+                   (give (coerce (coerce double 'single-float) 'double-float))
+                   (fail))))
+          (8 (cond ((typep value 'autolisp-string) (give value))
+                   (lenient (fail))
+                   ((null value) (give (make-autolisp-string "")))
+                   ((integerp value) (give (make-autolisp-string (format nil "~D" value))))
+                   ((realp value) (give (make-autolisp-string (%automation-real-text value))))
+                   (boolean (give (make-autolisp-string (if (= 1 boolean) "-1" "0"))))
+                   (t (fail))))
+          (9 (cond ((typep value 'autolisp-vla-object) (give value)) (lenient (give nil)) (t (fail))))
+          (11 (cond (boolean (give (%automation-boolean (= 1 boolean))))
+                    (lenient (give (%automation-boolean t)))
+                    ((null value) (give (%automation-boolean nil)))
+                    ((realp value) (give (%automation-boolean (/= 0 value))))
+                    ((typep value 'autolisp-string)
+                     (let ((number (%automation-text-number (autolisp-string-value value))))
+                       (if number (give (%automation-boolean (/= 0 number))) (fail))))
+                    (t (fail))))
+          (12 (cond ((typep value 'autolisp-variant) (give value))
+                    ((%default-variant value element-p) (give (%default-variant value element-p)))
+                    ((and lenient (atom value)) (give (make-autolisp-variant :value (cons :empty nil))))
+                    (t (fail))))
+          (t (fail)))))))
+
+(defun %default-variant (value &optional element-p)
+  "The VARIANT that holds VALUE when no type is asked for, or NIL: an integer is a long, but BricsCAD makes it a short in an array."
+  (let ((code (cond ((integerp value) (if (and element-p (%bricscad-product-p) (typep value '(signed-byte 16))) 2 3))
+                    ((realp value) 5)
+                    ((null value) 0)
+                    ((typep value 'autolisp-string) 8)
+                    ((typep value 'autolisp-vla-object) 9)
+                    ((%automation-boolean-value value) 11))))
+    (cond ((typep value 'autolisp-safearray) (make-autolisp-variant :value (cons :array value)))
+          ((eql code 0) (make-autolisp-variant :value (cons :empty nil)))
+          (code (make-autolisp-variant :value (cons (%variant-type-tag code) (%typed-automation-value value code)))))))
+
+(defun %first-element (code)
+  "What an array of elements of the type CODE has before something is put in it."
+  (case code
+    ((4 5 6 7) 0d0)
+    ((2 3 16 17 18 20) 0)
+    (8 (make-autolisp-string ""))
+    (11 (%automation-boolean nil))
+    (12 (make-autolisp-variant :value (cons :empty nil)))))
+
+(defun %put-in-array-type (value data operator)
+  "VALUE as an element of the array DATA, or an error."
+  (let ((code (%variant-type-code (safearray-data-type-tag data))))
+    (multiple-value-bind (typed there) (%typed-automation-value value code t)
+      (unless there
+        (signal-builtin-argument-error :invalid-safearray-element operator "~A: ~S is not to be made an element of the type ~D." operator value code))
+      (cond ((and (member code '(2 3)) (realp value) (or (floatp value) (/= typed value)))
+             (%automation-divergence operator "a number that is no integer of the type" "rounded, an error out of the range" "truncated and wrapped"))
+            ((or (and (member code '(4 5)) (typep value 'autolisp-string)) (and (eql code 11) (or (null value) (eql value 0))))
+             (%automation-divergence operator "a string for a number, or 0 or nil for a boolean" "an error, :vlax-false" "0.0, :vlax-true")))
+      typed)))
+
+(defun %array-subscripts (subscripts operator)
+  "SUBSCRIPTS, with reals truncated on BricsCAD."
+  (mapcar (lambda (one) (%truncated-index one operator)) subscripts))
+
 (defun builtin-vlax-make-safearray (type &rest bounds)
-  (let* ((tag (cond
-                ((integerp type) type)
-                ((typep type 'autolisp-symbol)
-                 (intern (autolisp-symbol-name type) "KEYWORD"))
-                (t :variant)))
-         (parsed (coerce-bounds-spec bounds "VLAX-MAKE-SAFEARRAY"))
-         (size (reduce #'* (bounds-shape parsed) :initial-value 1))
-         (storage (make-array size :initial-element nil)))
-    (make-autolisp-safearray
-     :value (make-safearray-data :type-tag (cond ((keywordp tag) tag)
-                                                 ((and (integerp tag) (< tag 8192))
-                                                  (%variant-type-tag tag))
-                                                 (t :variant))
-                                  :bounds parsed
-                                  :storage storage))))
+  "(vlax-make-safearray type (low . high)...): an array of zeros, empty strings and so on."
+  (let ((type (%truncated-index type "VLAX-MAKE-SAFEARRAY")))
+    (unless (member type (if (%bricscad-product-p) '(2 3 4 5 8 9 11 12 20) '(2 3 4 5 6 7 8 9 11 12 16 17 20)))
+      (signal-builtin-argument-error :invalid-safearray-type "VLAX-MAKE-SAFEARRAY" "VLAX-MAKE-SAFEARRAY: ~S is no type of elements." type))
+    (when (and (null bounds) (%bricscad-product-p)) (return-from builtin-vlax-make-safearray nil))
+    (let* ((parsed (coerce-bounds-spec
+                    (mapcar (lambda (pair)
+                              (if (consp pair)
+                                  (cons (%truncated-index (car pair) "VLAX-MAKE-SAFEARRAY") (%truncated-index (cdr pair) "VLAX-MAKE-SAFEARRAY"))
+                                  pair))
+                            bounds)
+                    "VLAX-MAKE-SAFEARRAY"))
+           (size (reduce #'* (bounds-shape parsed) :initial-value 1))
+           (tag (car (find type *variant-type-codes* :key #'cdr))))
+      (make-autolisp-safearray
+       :value (make-safearray-data :type-tag (or tag type)
+                                   :bounds parsed
+                                   :storage (map-into (make-array size) (lambda () (%first-element type))))))))
 
 (defun builtin-vlax-safearray-fill (safe values)
+  "(vlax-safearray-fill array list): as many elements as ARRAY has, in lists of lists when it has several dimensions."
   (require-proper-list values "VLAX-SAFEARRAY-FILL")
   (let* ((data (safearray-of safe "VLAX-SAFEARRAY-FILL"))
-         (storage (safearray-data-storage data))
-         ;; the rows of an array of several dimensions are lists
-         (values (if (rest (safearray-data-bounds data))
-                     (labels ((leaves (tree)
-                                (if (consp tree) (mapcan #'leaves tree) (list tree))))
-                       (leaves values))
-                     values)))
-    (loop for value in values
-          for i from 0
-          while (< i (length storage))
-          do (setf (aref storage i) value))
+         (elements '()))
+    (labels ((take (sizes tree)
+               (cond ((null sizes) (push (%put-in-array-type tree data "VLAX-SAFEARRAY-FILL") elements))
+                     ((and (proper-list-p tree) (= (first sizes) (length tree)))
+                      (dolist (branch tree) (take (rest sizes) branch)))
+                     (t (signal-builtin-argument-error
+                         :invalid-safearray-element "VLAX-SAFEARRAY-FILL"
+                         "VLAX-SAFEARRAY-FILL: ~D elements were expected, got ~S." (first sizes) tree)))))
+      (take (bounds-shape (safearray-data-bounds data)) values))
+    (replace (safearray-data-storage data) (nreverse elements))
     safe))
 
 (defun builtin-vlax-safearray-put-element (safe &rest indices-and-value)
@@ -11965,18 +12153,18 @@ and, with CHECK-MODIFY, when it can be set."
      "VLAX-SAFEARRAY-PUT-ELEMENT"
      "VLAX-SAFEARRAY-PUT-ELEMENT expects subscripts followed by a value."))
   (let* ((data (safearray-of safe "VLAX-SAFEARRAY-PUT-ELEMENT"))
-         (subscripts (butlast indices-and-value))
+         (subscripts (%array-subscripts (butlast indices-and-value) "VLAX-SAFEARRAY-PUT-ELEMENT"))
          (value (car (last indices-and-value)))
          (flat (safearray-flat-index (safearray-data-bounds data)
                                      subscripts
                                      "VLAX-SAFEARRAY-PUT-ELEMENT")))
-    (setf (aref (safearray-data-storage data) flat) value)
+    (setf (aref (safearray-data-storage data) flat) (%put-in-array-type value data "VLAX-SAFEARRAY-PUT-ELEMENT"))
     value))
 
 (defun builtin-vlax-safearray-get-element (safe &rest indices)
   (let* ((data (safearray-of safe "VLAX-SAFEARRAY-GET-ELEMENT"))
          (flat (safearray-flat-index (safearray-data-bounds data)
-                                     indices
+                                     (%array-subscripts indices "VLAX-SAFEARRAY-GET-ELEMENT")
                                      "VLAX-SAFEARRAY-GET-ELEMENT")))
     (aref (safearray-data-storage data) flat)))
 
@@ -12012,8 +12200,8 @@ type ... expected SAFEARRAY\"."
 
 (defun builtin-vlax-safearray-get-l-bound (safe dim)
   (let* ((data (safearray-of safe "VLAX-SAFEARRAY-GET-L-BOUND"))
-         (i (require-int32 dim "VLAX-SAFEARRAY-GET-L-BOUND"))
-         (pair (nth (1- i) (safearray-data-bounds data))))
+         (i (require-int32 (%truncated-index dim "VLAX-SAFEARRAY-GET-L-BOUND") "VLAX-SAFEARRAY-GET-L-BOUND"))
+         (pair (nth (if (< 0 i 65536) (1- i) 65536) (safearray-data-bounds data))))
     (cond
       ((null pair)
        (signal-builtin-argument-error
@@ -12024,8 +12212,8 @@ type ... expected SAFEARRAY\"."
 
 (defun builtin-vlax-safearray-get-u-bound (safe dim)
   (let* ((data (safearray-of safe "VLAX-SAFEARRAY-GET-U-BOUND"))
-         (i (require-int32 dim "VLAX-SAFEARRAY-GET-U-BOUND"))
-         (pair (nth (1- i) (safearray-data-bounds data))))
+         (i (require-int32 (%truncated-index dim "VLAX-SAFEARRAY-GET-U-BOUND") "VLAX-SAFEARRAY-GET-U-BOUND"))
+         (pair (nth (if (< 0 i 65536) (1- i) 65536) (safearray-data-bounds data))))
     (cond
       ((null pair)
        (signal-builtin-argument-error
@@ -12037,10 +12225,9 @@ type ... expected SAFEARRAY\"."
 ;;; --- VARIANT -------------------------------------------------------
 ;;
 ;; Internal storage: a (cons type-keyword inner-value) pair.
-;; Inner-value is whatever the AutoLISP code supplied; type-keyword
-;; is one of :integer / :real / :string / :array / :variant /
-;; :short / :boolean — descriptive only, not type-checked beyond
-;; the identity round-trip.
+;; Inner-value is of the type that type-keyword names: one of :integer,
+;; :real, :string, :array, :short, :boolean and so on; see
+;; %TYPED-AUTOMATION-VALUE.
 
 (defun variant-pair (object operator-name)
   (unless (typep object 'autolisp-variant)
@@ -12058,31 +12245,32 @@ type ... expected SAFEARRAY\"."
        operator-name pair))
     pair))
 
-(defun builtin-vlax-make-variant (&optional value type)
-  (let* ((tag (cond
-                ((null type)
-                 (cond
-                   ((integerp value) :integer)
-                   ((numberp value) :real)
-                   ((typep value 'autolisp-string) :string)
-                   ((typep value 'autolisp-safearray) :array)
-                   ((null value) :empty)
-                   (t :variant)))
-                ((typep type 'autolisp-symbol)
-                 (intern (autolisp-symbol-name type) "KEYWORD"))
-                ((keywordp type) type)
-                ((integerp type) (%variant-type-tag type))
-                (t :variant))))
-    (make-autolisp-variant :value (cons (if (keywordp tag) tag :variant) value))))
-
-(defparameter *variant-type-codes*
-  '((:empty . 0) (:null . 1) (:short . 2) (:integer . 3) (:long . 3)
-    (:single . 4) (:real . 5) (:double . 5) (:currency . 6) (:date . 7)
-    (:string . 8) (:object . 9) (:vla-object . 9) (:error . 10)
-    (:boolean . 11) (:variant . 12) (:byte . 17))
-  "Internal VARIANT / SAFEARRAY type tag -> the vlax-vb* type code. An
-AutoLISP integer is a vlax-vbLong (3), as the reference documents for
-vlax-make-variant's default.")
+(defun builtin-vlax-make-variant (&optional value (type nil type-p))
+  "(vlax-make-variant [value [type]]): VALUE as the type asks for, or as the type that goes with it."
+  (flet ((refuse ()
+           (signal-builtin-argument-error :invalid-variant-value "VLAX-MAKE-VARIANT" "VLAX-MAKE-VARIANT: ~S is not to be made one of the type ~S."
+                                          value type))
+         (made (code content) (make-autolisp-variant :value (cons (or (car (find code *variant-type-codes* :key #'cdr)) code) content))))
+    (when (and type-p (or (null type) (member type '(-1 12))))
+      (%automation-divergence "VLAX-MAKE-VARIANT" "nil, -1 or 12 for the type" "as without a type" "an error")
+      (if (%bricscad-product-p) (refuse) (setf type-p nil)))
+    (cond ((not type-p)
+           (if (typep value 'autolisp-variant)
+               (make-autolisp-variant :value (let ((pair (variant-pair value "VLAX-MAKE-VARIANT"))) (cons (car pair) (cdr pair))))
+               (or (%default-variant value) (refuse))))
+          ((not (integerp type)) (refuse))
+          ((<= 8192 type)
+           (if (and (typep value 'autolisp-safearray)
+                    (= type (+ 8192 (%variant-type-code (safearray-data-type-tag (safearray-of value "VLAX-MAKE-VARIANT"))))))
+               (%default-variant value)
+               (refuse)))
+          ((and (null value) (%bricscad-product-p) (member type '(0 1 2 3 4 5 8 11 17)))
+           (when (/= type 0) (%automation-divergence "VLAX-MAKE-VARIANT" "nil with a type" "0, an empty string" "an empty variant"))
+           (made 0 nil))
+          ((member type '(0 1)) (made type nil))
+          ((and (%bricscad-product-p) (typep value 'autolisp-string) (/= type 8)) (refuse))
+          (t (multiple-value-bind (content there) (%typed-automation-value value type)
+               (if there (made type content) (refuse)))))))
 
 (defun %variant-type-code (tag)
   (if (integerp tag) tag (or (cdr (assoc tag *variant-type-codes*)) 12)))
@@ -12110,14 +12298,34 @@ IntersectWith returns (measured on AutoCAD and BricsCAD, 2026-10-08)."
   (cdr (variant-pair variant "VLAX-VARIANT-VALUE")))
 
 (defun builtin-vlax-variant-change-type (variant new-type)
+  "(vlax-variant-change-type variant type): a new VARIANT with the value as TYPE; when it is not to be made one, nil on AutoCAD, and a copy
+on BricsCAD."
   (let* ((pair (variant-pair variant "VLAX-VARIANT-CHANGE-TYPE"))
-         (target (cond
-                   ((typep new-type 'autolisp-symbol)
-                    (intern (autolisp-symbol-name new-type) "KEYWORD"))
-                   ((keywordp new-type) new-type)
-                   ((integerp new-type) (%variant-type-tag new-type))
-                   (t :variant))))
-    (make-autolisp-variant :value (cons target (cdr pair)))))
+         (*in-range-only* t)
+         ;; a real is no type on AutoCAD; with one BricsCAD leaves the variant as it was
+         (code (if (and (floatp new-type) (%bricscad-product-p)) 12 new-type)))
+    (unless (integerp code)
+      (signal-builtin-argument-error :invalid-variant-type "VLAX-VARIANT-CHANGE-TYPE" "VLAX-VARIANT-CHANGE-TYPE: ~S is no type." new-type))
+    (flet ((made (content) (make-autolisp-variant :value (cons (or (car (find code *variant-type-codes* :key #'cdr)) code) content))))
+      (cond ((member code '(0 1)) (made nil))
+            ((and (<= 8192 code) (= code (builtin-vlax-variant-type variant))) (make-autolisp-variant :value (cons (car pair) (cdr pair))))
+            (t (multiple-value-bind (content there)
+                   (if (eql code 12)
+                       (values nil nil)
+                       ;; a string is read in the same way on both
+                       (if (typep (cdr pair) 'autolisp-string)
+                           (let ((number (%automation-text-number (autolisp-string-value (cdr pair)))))
+                             (cond ((eql code 8) (values (cdr pair) t))
+                                   (number (%typed-automation-value number code))
+                                   (t (values nil nil))))
+                           (%typed-automation-value (cdr pair) code)))
+                 (cond (there (made content))
+                       (t (%automation-divergence "VLAX-VARIANT-CHANGE-TYPE" "a value that is not to be made one of the type" "nil"
+                                                  "the variant as it was")
+                          (cond ((not (%bricscad-product-p)) nil)
+                                ((or (<= 0 code 20) (<= 8192 code)) (make-autolisp-variant :value (cons (car pair) (cdr pair))))
+                                (t (signal-builtin-argument-error :invalid-variant-type "VLAX-VARIANT-CHANGE-TYPE"
+                                                                  "VLAX-VARIANT-CHANGE-TYPE: ~S is no type." new-type)))))))))))
 
 ;;; --- Points, transform matrices, safearray extras (Group A) -------
 ;;;
@@ -12131,8 +12339,8 @@ IntersectWith returns (measured on AutoCAD and BricsCAD, 2026-10-08)."
   "ARGS is either a single point list or COUNT separate numbers. Return
 a list of exactly COUNT double-floats; a 2D point handed to the 3D form
 is padded with Z = 0.0 (spec 69891-69941)."
-  (let ((raw (if (and (= (length args) 1) (listp (first args)))
-                 (first args)
+  (let ((raw (if (and args (listp (first args)) (or (null (rest args)) (and (first args) (not (%bricscad-product-p)))))
+                 (first args)             ; AutoCAD does not look at what follows the list
                  args)))
     (require-proper-list raw operator-name)
     (let ((nums (mapcar (lambda (n) (coerce (require-number n operator-name) 'double-float))
@@ -17201,10 +17409,14 @@ variable convention below."
                         (consp (autolisp-variant-value value))
                         (typep (cdr (autolisp-variant-value value))
                                'autolisp-safearray)))
-               (coerce (safearray-data-storage
-                        (safearray-of (%as-safearray value "COM-POINT")
-                                      "COM-POINT"))
-                       'list))))
+               ;; the elements of an array of variants without their variants
+               (map 'list
+                    (lambda (element)
+                      (if (and (typep element 'autolisp-variant) (consp (autolisp-variant-value element))
+                               (not (eq :array (car (autolisp-variant-value element)))))
+                          (cdr (autolisp-variant-value element))
+                          element))
+                    (safearray-data-storage (safearray-of (%as-safearray value "COM-POINT") "COM-POINT"))))))
   ;; Object-array results (GetAttributes, …) are VARIANT-wrapped
   ;; SAFEARRAYs of VLA-objects on the vendor surface.
   (setf clautolisp.autolisp-runtime:*com-objects-wrap-hook*

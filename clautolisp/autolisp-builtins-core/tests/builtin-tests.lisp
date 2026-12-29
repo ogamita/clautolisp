@@ -3571,7 +3571,7 @@ many arguments, not the host's \"invalid number of arguments\"."
         (get-fn  (autolisp-symbol-function (find-autolisp-symbol "VLAX-SAFEARRAY-GET-ELEMENT")))
         (list-fn (autolisp-symbol-function (find-autolisp-symbol "VLAX-SAFEARRAY->LIST"))))
     (let ((sa (call-autolisp-function make-fn
-                                       (intern-autolisp-symbol "VARIANT")
+                                       3 ; vlax-vbLong
                                        (cons 0 2))))
       (call-autolisp-function fill-fn sa '(10 20 30))
       (is (eql 10 (call-autolisp-function get-fn sa 0)))
@@ -3986,8 +3986,8 @@ Value as its TextString; both are read through the façade as well."
 
 (test vlax-safearray-value-and-get-dim-on-1d
   (is (equal '(10 20 30)
-             (%vla "(setq a (vlax-make-safearray vlax-vbInteger '(0 . 2)))(vlax-safearray-fill a '(10 20 30))(vlax-safearray-value a)")))
-  (is (eql 1 (%vla "(vlax-safearray-get-dim (vlax-make-safearray vlax-vbInteger '(0 . 2)))"))))
+             (%vla "(setq a (vlax-make-safearray 2 '(0 . 2)))(vlax-safearray-fill a '(10 20 30))(vlax-safearray-value a)")))
+  (is (eql 1 (%vla "(vlax-safearray-get-dim (vlax-make-safearray 2 '(0 . 2)))"))))
 
 ;;; --- vlax-* group B: entity<->vla bridge + introspection ---------
 
@@ -6769,31 +6769,31 @@ built headlessly via vlax-make-safearray (complete-unit-tests.issue)."
   ;; the vlax-vb* code (spec: Integer type code); an AutoLISP integer is a
   ;; vlax-vbLong (3)
   (is (eql 3 (run-autolisp-string
-              "(vlax-safearray-type (vlax-make-safearray 'integer '(0 . 2)))"
+              "(vlax-safearray-type (vlax-make-safearray 3 '(0 . 2)))"
               :setup-fn #'install-core-into)))
   (is (eql 5 (run-autolisp-string
               "(vlax-safearray-type (vlax-make-safearray 5 '(0 . 2)))"
               :setup-fn #'install-core-into)))
   (is (eql 0 (run-autolisp-string
-              "(vlax-safearray-get-l-bound (vlax-make-safearray 'integer '(0 . 2)) 1)"
+              "(vlax-safearray-get-l-bound (vlax-make-safearray 3 '(0 . 2)) 1)"
               :setup-fn #'install-core-into)))
   (is (eql 2 (run-autolisp-string
-              "(vlax-safearray-get-u-bound (vlax-make-safearray 'integer '(0 . 2)) 1)"
+              "(vlax-safearray-get-u-bound (vlax-make-safearray 3 '(0 . 2)) 1)"
               :setup-fn #'install-core-into)))
   ;; put-element returns the value it stored.
   (is (eql 99 (run-autolisp-string
-               "(vlax-safearray-put-element (vlax-make-safearray 'integer '(0 . 2)) 1 99)"
+               "(vlax-safearray-put-element (vlax-make-safearray 3 '(0 . 2)) 1 99)"
                :setup-fn #'install-core-into))))
 
 (test vlax-variant-change-type-preserves-value-sets-type
-  "vlax-variant-change-type keeps the value and re-tags the variant
+  "vlax-variant-change-type makes the value one of the type
 (complete-unit-tests.issue)."
   (reset-autolisp-symbol-table)
-  (is (eql 42 (run-autolisp-string
-               "(vlax-variant-value (vlax-variant-change-type (vlax-make-variant 42) 'real))"
+  (is (eql 42.0d0 (run-autolisp-string
+               "(vlax-variant-value (vlax-variant-change-type (vlax-make-variant 42) 5))"
                :setup-fn #'install-core-into)))
   (is (eql 5 (run-autolisp-string
-              "(vlax-variant-type (vlax-variant-change-type (vlax-make-variant 42) 'real))"
+              "(vlax-variant-type (vlax-variant-change-type (vlax-make-variant 42) 5))"
               :setup-fn #'install-core-into)))
   ;; an integer type code (vlax-vbDouble) re-tags too
   (is (eql 5 (run-autolisp-string
