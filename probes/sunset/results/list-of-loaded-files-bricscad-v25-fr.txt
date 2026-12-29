@@ -1,0 +1,11 @@
+product "BricsCAD"
+nothing -> nil nil
+first -> 1 ("D|rw-load1|.lsp")
+second -> 11 ("D|rw-load2|.lsp" "D|rw-load1|.lsp")
+first again -> 12 ("D|rw-load2|.lsp" "D|rw-load1|.lsp")
+capitals -> 22 ("D|rw-load2|.lsp" "D|rw-load1|.lsp")
+without extension -> 23 ("D|rw-load2|.lsp" "D|rw-load1|.lsp")
+missing -> ERROR ("D|rw-load2|.lsp" "D|rw-load1|.lsp")
+with an error -> ERROR ("D|rw-load3|.lsp" "D|rw-load2|.lsp" "D|rw-load1|.lsp")
+deleted -> 23 ("D|rw-load3|.lsp" "D|rw-load2|.lsp" "D|rw-load1|.lsp")
+END

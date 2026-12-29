@@ -204,6 +204,8 @@ clautolisp-secureload-trust-model spec.")
   (blackboard-namespace (make-blackboard-namespace))
   (propagated-symbols (make-hash-table :test #'eq))
   (errno 0 :type integer)
+  ;; The paths of the files that LOAD has read, the newest first.
+  (loaded-files '() :type list)
   ;; clautolisp exit-status channel (autolisp-set-status / autolisp-status
   ;; / (quit [status])). A pending process exit code that a script records
   ;; via (autolisp-set-status N) and that (quit) — and the CLI's normal

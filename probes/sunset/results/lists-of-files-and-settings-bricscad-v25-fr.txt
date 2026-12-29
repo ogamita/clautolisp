@@ -1,0 +1,89 @@
+product "BricsCAD"
+(VLE-FILE->LIST RV-T NIL) -> ("; first" "a line" "" "  ; blanks before" "b ; after" "#c" "\t;tab" " last " ) errno 0
+(VLE-FILE->LIST RV-T ";") -> ("a line" "" "  ; blanks before" "b ; after" "#c" "\t;tab" " last " ) errno 0
+(VLE-FILE->LIST RV-T "#") -> ("; first" "a line" "" "  ; blanks before" "b ; after" "\t;tab" " last " ) errno 0
+(VLE-FILE->LIST RV-T "") -> ("; first" "a line" "  ; blanks before" "b ; after" "#c" "\t;tab" " last " ) errno 0
+(VLE-FILE->LIST RV-T ";#") -> ("a line" "" "  ; blanks before" "b ; after" "#c" "\t;tab" " last " ) errno 0
+(VLE-FILE->LIST RV-T 59) -> ERROR errno 0
+(VLE-FILE->LIST RV-T "a") -> ("; first" "" "  ; blanks before" "b ; after" "#c" "\t;tab" " last " ) errno 0
+(VLE-FILE->LIST RV-T) -> ERROR errno 0
+(VLE-FILE->LIST NIL NIL) -> ERROR errno 0
+(VLE-FILE->LIST 5 NIL) -> ERROR errno 0
+(VLE-FILE->LIST "rv-none.txt" NIL) -> nil errno 0
+(VLE-FILE->LIST "rv-none.txt" ";") -> nil errno 0
+(VLE-FILE->LIST "rv-text.txt" NIL) -> ("; first" "a line" "" "  ; blanks before" "b ; after" "#c" "\t;tab" " last " ) errno 0
+(PROGN (RV-TEXT NIL) (VLE-FILE->LIST RV-T NIL)) -> nil errno 0
+(PROGN (RV-TEXT '("")) (VLE-FILE->LIST RV-T NIL)) -> ("" ) errno 0
+(PROGN (RV-TEXT '(";")) (VLE-FILE->LIST RV-T ";")) -> nil errno 0
+(SETQ RV-O1 (VLE-OPTIMIZER T)) -> T errno 0
+(VLE-OPTIMIZER T) -> T errno 0
+(VLE-OPTIMIZER NIL) -> nil errno 0
+(VLE-OPTIMIZER NIL) -> nil errno 0
+(VLE-OPTIMIZER T) -> T errno 0
+(VLE-OPTIMIZER 5) -> T errno 0
+(VLE-OPTIMIZER) -> ERROR errno 0
+(VLE-OPTIMIZER RV-O1) -> T errno 0
+(SETQ RV-O2 (VLE-FASTCOM T)) -> T errno 0
+(VLE-FASTCOM T) -> T errno 0
+(VLE-FASTCOM NIL) -> nil errno 0
+(VLE-FASTCOM NIL) -> nil errno 0
+(VLE-FASTCOM T) -> T errno 0
+(VLE-FASTCOM) -> ERROR errno 0
+(VLE-FASTCOM RV-O2) -> T errno 0
+(VLE-PING-ALIVE) -> T errno 0
+(VLE-PING-ALIVE 1) -> ERROR errno 0
+(VLE-LISPVERSION) -> "25.0 (x64)" errno 0
+(VLE-LISPVERSION 1) -> ERROR errno 0
+(TYPE (VL-LIST-LOADED-LISP)) -> LIST errno 0
+(TYPE (CAR (VL-LIST-LOADED-LISP))) -> STR errno 0
+(VL-LIST-LOADED-LISP 1) -> nil errno 0
+(TYPE (VL-LIST-LOADED-VLX)) -> nil errno 0
+(SETQ RV-1 11 RV-2 22) -> 22 errno 0
+(VLISP-EXPORT-SYMBOL 'RV-1) -> 11 errno 0
+(VLISP-EXPORT-SYMBOL '(RV-1 RV-2)) -> 22 errno 0
+(VLISP-EXPORT-SYMBOL "rv-1") -> 11 errno 0
+(VLISP-EXPORT-SYMBOL NIL) -> nil errno 0
+(VLISP-EXPORT-SYMBOL 5) -> ERROR errno 0
+(VLISP-EXPORT-SYMBOL 'RV-NONE) -> nil errno 0
+(VLISP-IMPORT-SYMBOL 'RV-1) -> 11 errno 0
+(VLISP-IMPORT-SYMBOL '(RV-1 RV-2)) -> 22 errno 0
+(VLISP-IMPORT-SYMBOL "rv-2") -> 22 errno 0
+(VLISP-IMPORT-SYMBOL NIL) -> nil errno 0
+(VLISP-IMPORT-SYMBOL 5) -> ERROR errno 0
+(VLISP-IMPORT-SYMBOL 'RV-NONE) -> nil errno 0
+(VLE-GETBOUNDINGBOX RV-E) -> ((0.00000000 0.00000000 0.00000000 ) (3.00000000 4.00000000 0.00000000 ) ) errno 0
+(VLE-GETBOUNDINGBOX NIL) -> ((1.00000000E+80 1.00000000E+80 1.00000000E+80 ) (-1.00000000E+80 -1.00000000E+80 -1.00000000E+80 ) ) errno 0
+(VLE-GETBOUNDINGBOX RV-O) -> ERROR errno 0
+(VLE-GETBOUNDINGBOX 5) -> ERROR errno 0
+(VLE-GETBOUNDINGBOX RV-S) -> ((0.00000000 0.00000000 0.00000000 ) (3.00000000 4.00000000 0.00000000 ) ) errno 0
+(VLE-GETBOUNDINGBOX) -> ERROR errno 0
+(DEFUN RV-Q NIL (AL_LEAVEDEFUN (AL_ENTERDEFUN 'RV-Q 'NIL 'NIL) (LET NIL 5))) -> RV-Q errno 0
+(VLAX-ADD-CMD "rv-cmd" 'RV-Q) -> "rv-cmd" errno 0
+(VLAX-ADD-CMD "rv-cmd" 'RV-Q) -> "rv-cmd" errno 0
+(VLAX-REMOVE-CMD "rv-cmd") -> nil errno 0
+(VLAX-REMOVE-CMD "rv-cmd") -> nil errno 0
+(VLAX-ADD-CMD "rv-cmd" 'RV-Q "rv-loc") -> "rv-cmd" errno 0
+(VLAX-REMOVE-CMD "RV-CMD") -> nil errno 0
+(VLAX-ADD-CMD "rv-cmd" 'RV-Q "rv-loc" 1) -> "rv-cmd" errno 0
+(VLAX-REMOVE-CMD "rv-loc") -> nil errno 0
+(VLAX-REMOVE-CMD "rv-cmd") -> nil errno 0
+(VLAX-REMOVE-CMD NIL) -> ERROR errno 0
+(VLAX-REMOVE-CMD 5) -> ERROR errno 0
+(VLAX-REMOVE-CMD "rv-nosuch") -> nil errno 0
+(VLAX-ADD-CMD "rv-cmd" 'RV-NOFUNCTION) -> "rv-cmd" errno 0
+(VLAX-REMOVE-CMD "rv-cmd") -> nil errno 0
+(VLAX-ADD-CMD NIL 'RV-Q) -> ERROR errno 0
+(VLAX-ADD-CMD 'RV-CMD 'RV-Q) -> ERROR errno 0
+(VLAX-ADD-CMD "rv-cmd" "rv-q") -> "rv-cmd" errno 0
+(VLAX-REMOVE-CMD "rv-cmd") -> nil errno 0
+(VLAX-ADD-CMD "rv-cmd" '(LAMBDA NIL 5)) -> ERROR errno 0
+(VLAX-REMOVE-CMD "rv-cmd") -> nil errno 0
+(VLAX-ADD-CMD "rv-cmd" NIL) -> ERROR errno 0
+(VLAX-ADD-CMD "" 'RV-Q) -> "" errno 0
+(VLAX-ADD-CMD "rv cmd" 'RV-Q) -> "rv cmd" errno 0
+(VLAX-REMOVE-CMD "rv cmd") -> nil errno 0
+(VLAX-REMOVE-CMD "") -> nil errno 0
+(VLAX-ADD-CMD "line" 'RV-NOFUNCTION) -> "line" errno 0
+(VLAX-REMOVE-CMD "line") -> nil errno 0
+(VLAX-REMOVE-CMD) -> ERROR errno 0
+END

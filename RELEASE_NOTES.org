@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.306 / alfe 2.6.306 /
-read-autolisp 2.6.306). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.307 / alfe 2.6.307 /
+read-autolisp 2.6.307). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2292,6 +2292,15 @@ under the dialects of AutoCAD wants one that begins with ~C:~. ~menugroup~ wants
 AutoCAD. ~vl-setcurrentdir~ and ~sleep~ answer ~T~, and ~vl-getcurrentdir~ has no separator at its end. ~vlr-pers-dictname~ gives
 the names of the products. ~fill_image~ and ~vector_image~ without an image are ~nil~; ~defun-q-list-ref~ of what is no symbol is
 ~nil~, ~xdsize~ of ~nil~ an error. ~vlax-2d-point~ takes a point of three coordinates.
+
+*2.6.307*: *Binary files, lists of files, and functions of the environment.* The functions of BricsCAD for binary files read
+infinities and values that are no numbers, which were errors; ~vle-write-int32~, ~vle-write-int64~ and those for unsigned integers
+take reals, and ~vle-write-float~ writes a number that is too great as an infinity. ~vle-file->list~ looks for the file as
+~findfile~ does, gives the lines without the carriage return, and leaves out only lines whose very first character is the comment
+character; with ~""~ it leaves out the empty lines. ~vl-list-loaded-lisp~ gives the paths of the files loaded, the newest first; it
+was always ~nil~. ~vle-optimizer~ and ~vle-fastcom~ give the setting. ~vlisp-export-symbol~ and ~vlisp-import-symbol~ give the value
+of the last symbol; it was ~T~. ~vlax-add-cmd~ refuses a list or ~nil~ as the function, and, but under the dialects of BricsCAD, is
+~nil~ for a name registered already; ~vlax-remove-cmd~ of what is no string is an error.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

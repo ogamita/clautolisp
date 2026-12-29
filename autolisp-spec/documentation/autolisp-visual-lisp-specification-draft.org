@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.139
+#+VERSION: 0.14.140
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,18 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: binary files, lists of files, and the environment
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-binary-files.lsp~, ~probe-lists-of-files-and-settings.lsp~, ~probe-list-of-loaded-files.lsp~). The functions ~vle-…~ and ~vl-list-loaded-lisp~ are BricsCAD's alone.
+- ~vle-write-int8~, ~-uint8~, ~-int16~ and ~-uint16~ refuse a real. ~vle-write-int32~, ~-uint32~, ~-int64~ and ~-uint64~ take it without its fraction; one beyond the signed integers of that size is written as the least of them (~3e9~ as the bytes 0 0 0 128). The answer is the value as it was given. ~vle-write-float~ writes ~1e300~ as an infinity.
+- ~vle-read-float~ and ~vle-read-double~ give infinities and values that are no numbers as they stand in the file.
+- ~vle-read-string~ with a count gives, on V25, all the bytes, characters of code 0 included; on V27 the string ends at the first of them. The bytes read are the same. With a count of 0 or less and no character 0 before the end of the file, V25 loses the last character: a fault, which clautolisp does not follow.
+- ~vle-file->list~ looks for the file as ~findfile~ does. A line is left out when its first character is that of COMMENTCHAR; blanks before it count. With ~""~ the empty lines are left out. What is neither a string nor ~nil~ is an error. No file, or an empty one, is ~nil~.
+- ~vle-optimizer~ and ~vle-fastcom~ answer the setting after the call, ~T~ or ~nil~; both are ~T~ at the start.
+- ~vl-list-loaded-lisp~ gives the full paths of the files that ~load~ has read, the newest first. A file loaded again keeps its place; one whose loading ended with an error is there, too. With an argument it is ~nil~.
+- ~vlisp-export-symbol~ and ~vlisp-import-symbol~ give the value of the symbol, of the last one for a list. ~nil~ as argument is an error on AutoCAD, ~nil~ on BricsCAD.
+- ~vlax-add-cmd~ gives the global name. A list or ~nil~ as the function is an error on both; a string is taken, and so is a symbol without a function. For a name registered already, and for ~""~, AutoCAD gives ~nil~, BricsCAD the name. A symbol as the name is taken by AutoCAD and an error on BricsCAD.
+- ~vlax-remove-cmd~ takes the global name in either case, not the local one. It is ~T~ or ~nil~ on AutoCAD, always ~nil~ on BricsCAD. What is no string is an error.
 
 *** Measured: functions seldom used
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-functions-seldom-used.lsp~). ~car~, ~cdr~ and their compositions of up to four letters agree on both for lists, dotted lists, atoms and ~nil~ (~probe-parts-of-lists.lsp~).

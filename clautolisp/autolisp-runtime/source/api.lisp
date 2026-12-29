@@ -953,6 +953,15 @@ switched to, or NIL."
 (defun autolisp-errno (&optional (context (current-evaluation-context)))
   (runtime-session-errno (evaluation-context-session context)))
 
+(defun loaded-files (&optional (context (current-evaluation-context)))
+  "The paths of the files that LOAD has read in this session, the newest first."
+  (clautolisp.autolisp-runtime.internal::runtime-session-loaded-files (evaluation-context-session context)))
+
+(defun note-loaded-file (path &optional (context (current-evaluation-context)))
+  "PATH among LOADED-FILES. One that is there keeps its place."
+  (pushnew path (clautolisp.autolisp-runtime.internal::runtime-session-loaded-files (evaluation-context-session context))
+           :test #'string-equal))
+
 (defun set-autolisp-errno (value &optional (context (current-evaluation-context)))
   (setf (clautolisp.autolisp-runtime.internal::runtime-session-errno
          (evaluation-context-session context))

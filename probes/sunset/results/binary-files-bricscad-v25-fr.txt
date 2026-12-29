@@ -1,0 +1,248 @@
+product "BricsCAD"
+(RV-W 'VLE-WRITE-INT8 0) -> (0 1 (0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT8 1) -> (1 1 (1 ) ) errno 0
+(RV-W 'VLE-WRITE-INT8 -1) -> (-1 1 (255 ) ) errno 0
+(RV-W 'VLE-WRITE-INT8 127) -> (127 1 (127 ) ) errno 0
+(RV-W 'VLE-WRITE-INT8 128) -> (128 1 (128 ) ) errno 0
+(RV-W 'VLE-WRITE-INT8 255) -> (255 1 (255 ) ) errno 0
+(RV-W 'VLE-WRITE-INT8 256) -> (256 1 (0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT8 -129) -> (-129 1 (127 ) ) errno 0
+(RV-W 'VLE-WRITE-INT8 32768) -> (32768 1 (0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT8 65535) -> (65535 1 (255 ) ) errno 0
+(RV-W 'VLE-WRITE-INT8 65536) -> (65536 1 (0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT8 2147483647) -> (2147483647 1 (255 ) ) errno 0
+(RV-W 'VLE-WRITE-INT8 -2147483648) -> (-2147483648 1 (0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT8 1.5) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-INT8 300.7) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-INT8 3000000000.0) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-INT8 NIL) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-INT8 "a") -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT8 0) -> (0 1 (0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT8 1) -> (1 1 (1 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT8 -1) -> (-1 1 (255 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT8 127) -> (127 1 (127 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT8 128) -> (128 1 (128 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT8 255) -> (255 1 (255 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT8 256) -> (256 1 (0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT8 -129) -> (-129 1 (127 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT8 32768) -> (32768 1 (0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT8 65535) -> (65535 1 (255 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT8 65536) -> (65536 1 (0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT8 2147483647) -> (2147483647 1 (255 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT8 -2147483648) -> (-2147483648 1 (0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT8 1.5) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT8 300.7) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT8 3000000000.0) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT8 NIL) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT8 "a") -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-INT16 0) -> (0 2 (0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT16 1) -> (1 2 (1 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT16 -1) -> (-1 2 (255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-INT16 127) -> (127 2 (127 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT16 128) -> (128 2 (128 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT16 255) -> (255 2 (255 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT16 256) -> (256 2 (0 1 ) ) errno 0
+(RV-W 'VLE-WRITE-INT16 -129) -> (-129 2 (127 255 ) ) errno 0
+(RV-W 'VLE-WRITE-INT16 32768) -> (32768 2 (0 128 ) ) errno 0
+(RV-W 'VLE-WRITE-INT16 65535) -> (65535 2 (255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-INT16 65536) -> (65536 2 (0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT16 2147483647) -> (2147483647 2 (255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-INT16 -2147483648) -> (-2147483648 2 (0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT16 1.5) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-INT16 300.7) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-INT16 3000000000.0) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-INT16 NIL) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-INT16 "a") -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT16 0) -> (0 2 (0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT16 1) -> (1 2 (1 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT16 -1) -> (-1 2 (255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT16 127) -> (127 2 (127 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT16 128) -> (128 2 (128 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT16 255) -> (255 2 (255 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT16 256) -> (256 2 (0 1 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT16 -129) -> (-129 2 (127 255 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT16 32768) -> (32768 2 (0 128 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT16 65535) -> (65535 2 (255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT16 65536) -> (65536 2 (0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT16 2147483647) -> (2147483647 2 (255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT16 -2147483648) -> (-2147483648 2 (0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT16 1.5) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT16 300.7) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT16 3000000000.0) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT16 NIL) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT16 "a") -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-INT32 0) -> (0 4 (0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 1) -> (1 4 (1 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 -1) -> (-1 4 (255 255 255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 127) -> (127 4 (127 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 128) -> (128 4 (128 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 255) -> (255 4 (255 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 256) -> (256 4 (0 1 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 -129) -> (-129 4 (127 255 255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 32768) -> (32768 4 (0 128 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 65535) -> (65535 4 (255 255 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 65536) -> (65536 4 (0 0 1 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 2147483647) -> (2147483647 4 (255 255 255 127 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 -2147483648) -> (-2147483648 4 (0 0 0 128 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 1.5) -> (1.50000000 4 (1 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 300.7) -> (300.70000000 4 (44 1 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 3000000000.0) -> (3000000000.000000 4 (0 0 0 128 ) ) errno 0
+(RV-W 'VLE-WRITE-INT32 NIL) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-INT32 "a") -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT32 0) -> (0 4 (0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 1) -> (1 4 (1 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 -1) -> (-1 4 (255 255 255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 127) -> (127 4 (127 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 128) -> (128 4 (128 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 255) -> (255 4 (255 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 256) -> (256 4 (0 1 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 -129) -> (-129 4 (127 255 255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 32768) -> (32768 4 (0 128 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 65535) -> (65535 4 (255 255 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 65536) -> (65536 4 (0 0 1 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 2147483647) -> (2147483647 4 (255 255 255 127 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 -2147483648) -> (-2147483648 4 (0 0 0 128 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 1.5) -> (1.50000000 4 (1 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 300.7) -> (300.70000000 4 (44 1 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 3000000000.0) -> (3000000000.000000 4 (0 0 0 128 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT32 NIL) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT32 "a") -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-INT64 0) -> (0 8 (0 0 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 1) -> (1 8 (1 0 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 -1) -> (-1 8 (255 255 255 255 255 255 255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 127) -> (127 8 (127 0 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 128) -> (128 8 (128 0 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 255) -> (255 8 (255 0 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 256) -> (256 8 (0 1 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 -129) -> (-129 8 (127 255 255 255 255 255 255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 32768) -> (32768 8 (0 128 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 65535) -> (65535 8 (255 255 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 65536) -> (65536 8 (0 0 1 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 2147483647) -> (2147483647 8 (255 255 255 127 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 -2147483648) -> (-2147483648 8 (0 0 0 128 255 255 255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 1.5) -> (1.50000000 8 (1 0 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 300.7) -> (300.70000000 8 (44 1 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 3000000000.0) -> (3000000000.000000 8 (0 94 208 178 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-INT64 NIL) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-INT64 "a") -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT64 0) -> (0 8 (0 0 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 1) -> (1 8 (1 0 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 -1) -> (-1 8 (255 255 255 255 255 255 255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 127) -> (127 8 (127 0 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 128) -> (128 8 (128 0 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 255) -> (255 8 (255 0 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 256) -> (256 8 (0 1 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 -129) -> (-129 8 (127 255 255 255 255 255 255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 32768) -> (32768 8 (0 128 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 65535) -> (65535 8 (255 255 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 65536) -> (65536 8 (0 0 1 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 2147483647) -> (2147483647 8 (255 255 255 127 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 -2147483648) -> (-2147483648 8 (0 0 0 128 255 255 255 255 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 1.5) -> (1.50000000 8 (1 0 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 300.7) -> (300.70000000 8 (44 1 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 3000000000.0) -> (3000000000.000000 8 (0 94 208 178 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-UINT64 NIL) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-UINT64 "a") -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-FLOAT 0) -> (0 4 (0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-FLOAT 1) -> (1 4 (0 0 128 63 ) ) errno 0
+(RV-W 'VLE-WRITE-FLOAT -1.5) -> (-1.50000000 4 (0 0 192 191 ) ) errno 0
+(RV-W 'VLE-WRITE-FLOAT 0.1) -> (0.10000000 4 (205 204 204 61 ) ) errno 0
+(RV-W 'VLE-WRITE-FLOAT 1e+300) -> (1.00000000E+300 4 (0 0 128 127 ) ) errno 0
+(RV-W 'VLE-WRITE-FLOAT NIL) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-FLOAT "a") -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-DOUBLE 0) -> (0 8 (0 0 0 0 0 0 0 0 ) ) errno 0
+(RV-W 'VLE-WRITE-DOUBLE 1) -> (1 8 (0 0 0 0 0 0 240 63 ) ) errno 0
+(RV-W 'VLE-WRITE-DOUBLE -1.5) -> (-1.50000000 8 (0 0 0 0 0 0 248 191 ) ) errno 0
+(RV-W 'VLE-WRITE-DOUBLE 0.1) -> (0.10000000 8 (154 153 153 153 153 153 185 63 ) ) errno 0
+(RV-W 'VLE-WRITE-DOUBLE 1e+300) -> (1.00000000E+300 8 (156 117 0 136 60 228 55 126 ) ) errno 0
+(RV-W 'VLE-WRITE-DOUBLE NIL) -> ("error" 0 nil ) errno 0
+(RV-W 'VLE-WRITE-DOUBLE "a") -> ("error" 0 nil ) errno 0
+(RV-R 'VLE-READ-INT8 '(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24)) -> (1 2 3 ) errno 0
+(RV-R 'VLE-READ-INT8 '(255 255 255 255 255 255 255 255 255 255)) -> (-1 -1 -1 ) errno 0
+(RV-R 'VLE-READ-INT8 '(1 2 3)) -> (1 2 3 ) errno 0
+(RV-R 'VLE-READ-INT8 'NIL) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-INT8 '(0 0 192 63 0 0 0 0 0 0 240 63)) -> (0 0 -64 ) errno 0
+(RV-R 'VLE-READ-INT8 '(0 0 128 127 0 0 0 0 0 0 240 127)) -> (0 0 -128 ) errno 0
+(RV-R 'VLE-READ-UINT8 '(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24)) -> (1 2 3 ) errno 0
+(RV-R 'VLE-READ-UINT8 '(255 255 255 255 255 255 255 255 255 255)) -> (255 255 255 ) errno 0
+(RV-R 'VLE-READ-UINT8 '(1 2 3)) -> (1 2 3 ) errno 0
+(RV-R 'VLE-READ-UINT8 'NIL) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-UINT8 '(0 0 192 63 0 0 0 0 0 0 240 63)) -> (0 0 192 ) errno 0
+(RV-R 'VLE-READ-UINT8 '(0 0 128 127 0 0 0 0 0 0 240 127)) -> (0 0 128 ) errno 0
+(RV-R 'VLE-READ-INT16 '(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24)) -> (513 1027 1541 ) errno 0
+(RV-R 'VLE-READ-INT16 '(255 255 255 255 255 255 255 255 255 255)) -> (-1 -1 -1 ) errno 0
+(RV-R 'VLE-READ-INT16 '(1 2 3)) -> (513 nil nil ) errno 0
+(RV-R 'VLE-READ-INT16 'NIL) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-INT16 '(0 0 192 63 0 0 0 0 0 0 240 63)) -> (0 16320 0 ) errno 0
+(RV-R 'VLE-READ-INT16 '(0 0 128 127 0 0 0 0 0 0 240 127)) -> (0 32640 0 ) errno 0
+(RV-R 'VLE-READ-UINT16 '(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24)) -> (513 1027 1541 ) errno 0
+(RV-R 'VLE-READ-UINT16 '(255 255 255 255 255 255 255 255 255 255)) -> (65535 65535 65535 ) errno 0
+(RV-R 'VLE-READ-UINT16 '(1 2 3)) -> (513 nil nil ) errno 0
+(RV-R 'VLE-READ-UINT16 'NIL) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-UINT16 '(0 0 192 63 0 0 0 0 0 0 240 63)) -> (0 16320 0 ) errno 0
+(RV-R 'VLE-READ-UINT16 '(0 0 128 127 0 0 0 0 0 0 240 127)) -> (0 32640 0 ) errno 0
+(RV-R 'VLE-READ-INT32 '(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24)) -> (67305985 134678021 202050057 ) errno 0
+(RV-R 'VLE-READ-INT32 '(255 255 255 255 255 255 255 255 255 255)) -> (-1 -1 nil ) errno 0
+(RV-R 'VLE-READ-INT32 '(1 2 3)) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-INT32 'NIL) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-INT32 '(0 0 192 63 0 0 0 0 0 0 240 63)) -> (1069547520 0 1072693248 ) errno 0
+(RV-R 'VLE-READ-INT32 '(0 0 128 127 0 0 0 0 0 0 240 127)) -> (2139095040 0 2146435072 ) errno 0
+(RV-R 'VLE-READ-UINT32 '(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24)) -> (67305985 134678021 202050057 ) errno 0
+(RV-R 'VLE-READ-UINT32 '(255 255 255 255 255 255 255 255 255 255)) -> (4294967295 4294967295 nil ) errno 0
+(RV-R 'VLE-READ-UINT32 '(1 2 3)) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-UINT32 'NIL) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-UINT32 '(0 0 192 63 0 0 0 0 0 0 240 63)) -> (1069547520 0 1072693248 ) errno 0
+(RV-R 'VLE-READ-UINT32 '(0 0 128 127 0 0 0 0 0 0 240 127)) -> (2139095040 0 2146435072 ) errno 0
+(RV-R 'VLE-READ-INT64 '(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24)) -> (578437695752307201 1157159078456920585 1735880461161533969 ) errno 0
+(RV-R 'VLE-READ-INT64 '(255 255 255 255 255 255 255 255 255 255)) -> (-1 nil nil ) errno 0
+(RV-R 'VLE-READ-INT64 '(1 2 3)) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-INT64 'NIL) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-INT64 '(0 0 192 63 0 0 0 0 0 0 240 63)) -> (1069547520 nil nil ) errno 0
+(RV-R 'VLE-READ-INT64 '(0 0 128 127 0 0 0 0 0 0 240 127)) -> (2139095040 nil nil ) errno 0
+(RV-R 'VLE-READ-UINT64 '(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24)) -> (578437695752307201 1157159078456920585 1735880461161533969 ) errno 0
+(RV-R 'VLE-READ-UINT64 '(255 255 255 255 255 255 255 255 255 255)) -> (-1 nil nil ) errno 0
+(RV-R 'VLE-READ-UINT64 '(1 2 3)) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-UINT64 'NIL) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-UINT64 '(0 0 192 63 0 0 0 0 0 0 240 63)) -> (1069547520 nil nil ) errno 0
+(RV-R 'VLE-READ-UINT64 '(0 0 128 127 0 0 0 0 0 0 240 127)) -> (2139095040 nil nil ) errno 0
+(RV-R 'VLE-READ-FLOAT '(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(RV-R 'VLE-READ-FLOAT '(255 255 255 255 255 255 255 255 255 255)) -> (NaN NaN nil ) errno 0
+(RV-R 'VLE-READ-FLOAT '(1 2 3)) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-FLOAT 'NIL) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-FLOAT '(0 0 192 63 0 0 0 0 0 0 240 63)) -> (1.50000000 0.00000000 1.87500000 ) errno 0
+(RV-R 'VLE-READ-FLOAT '(0 0 128 127 0 0 0 0 0 0 240 127)) -> (Infinity 0.00000000 NaN ) errno 0
+(RV-R 'VLE-READ-DOUBLE '(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24)) -> (0.00000000 0.00000000 0.00000000 ) errno 0
+(RV-R 'VLE-READ-DOUBLE '(255 255 255 255 255 255 255 255 255 255)) -> (NaN nil nil ) errno 0
+(RV-R 'VLE-READ-DOUBLE '(1 2 3)) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-DOUBLE 'NIL) -> (nil nil nil ) errno 0
+(RV-R 'VLE-READ-DOUBLE '(0 0 192 63 0 0 0 0 0 0 240 63)) -> (0.00000000 nil nil ) errno 0
+(RV-R 'VLE-READ-DOUBLE '(0 0 128 127 0 0 0 0 0 0 240 127)) -> (0.00000000 nil nil ) errno 0
+(VLE-READ-UINT8 NIL) -> ERROR errno 0
+(VLE-READ-UINT8 5) -> ERROR errno 0
+(VLE-READ-UINT8) -> ERROR errno 0
+(VLE-WRITE-UINT8 NIL 5) -> ERROR errno 0
+(VLE-WRITE-UINT8) -> ERROR errno 0
+(PROGN (SETQ RV-H (OPEN RV-P "wb") RV-1 (VL-CATCH-ALL-APPLY 'EVAL '((VLE-WRITE-STRING RV-H "abc" 0)))) (CLOSE RV-H) (LIST (IF (VL-CATCH-ALL-ERROR-P RV-1) "error" RV-1) (RV-B))) -> ("abc" (97 98 99 0 ) ) errno 0
+(PROGN (SETQ RV-H (OPEN RV-P "wb") RV-1 (VL-CATCH-ALL-APPLY 'EVAL '((VLE-WRITE-STRING RV-H "abc" 2)))) (CLOSE RV-H) (LIST (IF (VL-CATCH-ALL-ERROR-P RV-1) "error" RV-1) (RV-B))) -> ("abc" (97 98 ) ) errno 0
+(PROGN (SETQ RV-H (OPEN RV-P "wb") RV-1 (VL-CATCH-ALL-APPLY 'EVAL '((VLE-WRITE-STRING RV-H "abc" 3)))) (CLOSE RV-H) (LIST (IF (VL-CATCH-ALL-ERROR-P RV-1) "error" RV-1) (RV-B))) -> ("abc" (97 98 99 ) ) errno 0
+(PROGN (SETQ RV-H (OPEN RV-P "wb") RV-1 (VL-CATCH-ALL-APPLY 'EVAL '((VLE-WRITE-STRING RV-H "abc" 4)))) (CLOSE RV-H) (LIST (IF (VL-CATCH-ALL-ERROR-P RV-1) "error" RV-1) (RV-B))) -> ("error" nil ) errno 0
+(PROGN (SETQ RV-H (OPEN RV-P "wb") RV-1 (VL-CATCH-ALL-APPLY 'EVAL '((VLE-WRITE-STRING RV-H "abc" -1)))) (CLOSE RV-H) (LIST (IF (VL-CATCH-ALL-ERROR-P RV-1) "error" RV-1) (RV-B))) -> ("abc" (97 98 99 0 ) ) errno 0
+(PROGN (SETQ RV-H (OPEN RV-P "wb") RV-1 (VL-CATCH-ALL-APPLY 'EVAL '((VLE-WRITE-STRING RV-H "" 0)))) (CLOSE RV-H) (LIST (IF (VL-CATCH-ALL-ERROR-P RV-1) "error" RV-1) (RV-B))) -> ("" (0 ) ) errno 0
+(PROGN (SETQ RV-H (OPEN RV-P "wb") RV-1 (VL-CATCH-ALL-APPLY 'EVAL '((VLE-WRITE-STRING RV-H "" 1)))) (CLOSE RV-H) (LIST (IF (VL-CATCH-ALL-ERROR-P RV-1) "error" RV-1) (RV-B))) -> ("error" nil ) errno 0
+(PROGN (SETQ RV-H (OPEN RV-P "wb") RV-1 (VL-CATCH-ALL-APPLY 'EVAL '((VLE-WRITE-STRING RV-H "a\tb" 0)))) (CLOSE RV-H) (LIST (IF (VL-CATCH-ALL-ERROR-P RV-1) "error" RV-1) (RV-B))) -> ("a\tb" (97 9 98 0 ) ) errno 0
+(PROGN (SETQ RV-H (OPEN RV-P "wb") RV-1 (VL-CATCH-ALL-APPLY 'EVAL '((VLE-WRITE-STRING RV-H NIL 0)))) (CLOSE RV-H) (LIST (IF (VL-CATCH-ALL-ERROR-P RV-1) "error" RV-1) (RV-B))) -> ("error" nil ) errno 0
+(PROGN (SETQ RV-H (OPEN RV-P "wb") RV-1 (VL-CATCH-ALL-APPLY 'EVAL '((VLE-WRITE-STRING RV-H "abc" NIL)))) (CLOSE RV-H) (LIST (IF (VL-CATCH-ALL-ERROR-P RV-1) "error" RV-1) (RV-B))) -> ("error" nil ) errno 0
+(PROGN (SETQ RV-H (OPEN RV-P "wb") RV-1 (VL-CATCH-ALL-APPLY 'EVAL '((VLE-WRITE-STRING RV-H "abc" 1.5)))) (CLOSE RV-H) (LIST (IF (VL-CATCH-ALL-ERROR-P RV-1) "error" RV-1) (RV-B))) -> ("error" nil ) errno 0
+(PROGN (SETQ RV-H (OPEN RV-P "wb") RV-1 (VL-CATCH-ALL-APPLY 'EVAL '((VLE-WRITE-STRING RV-H 5 0)))) (CLOSE RV-H) (LIST (IF (VL-CATCH-ALL-ERROR-P RV-1) "error" RV-1) (RV-B))) -> ("error" nil ) errno 0
+(RV-R '(INTERNAL-LAMBDA (RV-G) (AL_LEAVEDEFUN (AL_ENTERDEFUN 'LAMBDA '(RV-G) 'NIL) (LET ((RV-G RV-G)) (VLE-READ-STRING RV-G 0)))) '(97 98 0 99 100 0)) -> ("ab" "cd" "" ) errno 0
+(RV-R '(INTERNAL-LAMBDA (RV-G) (AL_LEAVEDEFUN (AL_ENTERDEFUN 'LAMBDA '(RV-G) 'NIL) (LET ((RV-G RV-G)) (VLE-READ-STRING RV-G 4)))) '(97 98 0 99 100 0)) -> ("ab\000c" "d\000" "" ) errno 0
+(RV-R '(INTERNAL-LAMBDA (RV-G) (AL_LEAVEDEFUN (AL_ENTERDEFUN 'LAMBDA '(RV-G) 'NIL) (LET ((RV-G RV-G)) (VLE-READ-STRING RV-G 2)))) '(97 98 0 99 100 0)) -> ("ab" "\000c" "d\000" ) errno 0
+(RV-R '(INTERNAL-LAMBDA (RV-G) (AL_LEAVEDEFUN (AL_ENTERDEFUN 'LAMBDA '(RV-G) 'NIL) (LET ((RV-G RV-G)) (VLE-READ-STRING RV-G 5)))) '(97 98)) -> ("ab" "" "" ) errno 0
+(RV-R '(INTERNAL-LAMBDA (RV-G) (AL_LEAVEDEFUN (AL_ENTERDEFUN 'LAMBDA '(RV-G) 'NIL) (LET ((RV-G RV-G)) (VLE-READ-STRING RV-G 0)))) '(97 98)) -> ("a" "" "" ) errno 0
+(RV-R '(INTERNAL-LAMBDA (RV-G) (AL_LEAVEDEFUN (AL_ENTERDEFUN 'LAMBDA '(RV-G) 'NIL) (LET ((RV-G RV-G)) (VLE-READ-STRING RV-G 0)))) 'NIL) -> ("" "" "" ) errno 0
+(RV-R '(INTERNAL-LAMBDA (RV-G) (AL_LEAVEDEFUN (AL_ENTERDEFUN 'LAMBDA '(RV-G) 'NIL) (LET ((RV-G RV-G)) (VLE-READ-STRING RV-G 3)))) 'NIL) -> ("" "" "" ) errno 0
+(RV-R '(INTERNAL-LAMBDA (RV-G) (AL_LEAVEDEFUN (AL_ENTERDEFUN 'LAMBDA '(RV-G) 'NIL) (LET ((RV-G RV-G)) (VLE-READ-STRING RV-G -1)))) '(97 98 13 10 99)) -> ("ab\r\n" "" "" ) errno 0
+(RV-R '(INTERNAL-LAMBDA (RV-G) (AL_LEAVEDEFUN (AL_ENTERDEFUN 'LAMBDA '(RV-G) 'NIL) (LET ((RV-G RV-G)) (VLE-READ-STRING RV-G NIL)))) '(97 98 0 99)) -> ("error" "error" "error" ) errno 0
+(RV-R '(INTERNAL-LAMBDA (RV-G) (AL_LEAVEDEFUN (AL_ENTERDEFUN 'LAMBDA '(RV-G) 'NIL) (LET ((RV-G RV-G)) (VLE-READ-STRING RV-G 1.0)))) '(97 98 0 99)) -> ("error" "error" "error" ) errno 0
+(RV-R '(INTERNAL-LAMBDA (RV-G) (AL_LEAVEDEFUN (AL_ENTERDEFUN 'LAMBDA '(RV-G) 'NIL) (LET ((RV-G RV-G)) (VLE-READ-STRING RV-G 3)))) '(97 233 98)) -> ("aéb" "" "" ) errno 0
+END
