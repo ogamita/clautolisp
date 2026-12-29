@@ -380,13 +380,15 @@ it is taking."
        `(when (typep ,first-argument '(signed-byte 32))
           (return-from ,block-name
             (if (zerop ,first-argument) (autolisp-true-symbol) nil))))
-      ;; EQ is EQL, plus the rule that two STRINGS with equal contents
-      ;; are EQ (the host interns literals). When neither argument is a
-      ;; string that second clause cannot fire, so EQL is the whole
-      ;; answer. Two strings go to the builtin, which owns that rule.
+      ;; EQ is EQL for a list, a symbol or nil, and for two integers.
+      ;; Numbers go by value, strings by their characters, entity names
+      ;; by their entity: the builtin owns those rules.
       (:eq
-       `(when (not (or (typep ,first-argument 'autolisp-string)
-                       (typep ,second-argument 'autolisp-string)))
+       `(when (or (listp ,first-argument) (listp ,second-argument)
+                  (typep ,first-argument 'autolisp-symbol)
+                  (typep ,second-argument 'autolisp-symbol)
+                  (and (typep ,first-argument '(signed-byte 32))
+                       (typep ,second-argument '(signed-byte 32))))
           (return-from ,block-name
             (if (eql ,first-argument ,second-argument)
                 (autolisp-true-symbol)

@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.126
+#+VERSION: 0.14.127
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -3054,6 +3054,7 @@ The rules below were measured, not assumed: the probe =autolisp-front-end/tests/
 - Accept arguments of *any* type and never signal a type error.
 - Numbers by value, strings by content; any other pair compares by *identity* (~eq~): ~(= 'a 'a) => T~, ~(= T T) => T~, ~(= nil nil) => T~, the same list object twice ~=> T~, two ~equal~ but distinct lists ~=> nil~.
 - A number against a string is simply unequal: ~(= 1 "1") => nil~, ~(/= 1 "1") => T~.
+- Two entity names of one entity, such as two values of ~(entlast)~, are not ~=~, though they are ~eq~ and ~equal~ (AutoCAD 2022 and BricsCAD V25). See "Measured: which values are the same".
 
 *** Ordering: <, <=, >, >=
 - A pair of two numbers, or of two strings, compares as above.
@@ -67903,6 +67904,14 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
 
+*** Measured: which values are the same
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-equality-of-objects.lsp~, ~-2~).
+- An integer and a real of the same value are ~=~, ~eq~ and ~equal~, and so for ~member~ and ~assoc~. ~vl-position~ and ~vl-remove~ do not find the one by the other on AutoCAD, ~subst~ does not on BricsCAD; so too inside lists.
+- ~assoc~ on BricsCAD takes numbers that differ by 1e-10 or less for the same, inside lists too; no other function does.
+- Two entity names of one entity are ~eq~ and ~equal~, not ~=~.
+- Two references to one ActiveX object are ~equal~, and found by all these functions. ~eq~ and ~=~ are ~nil~ on AutoCAD, ~T~ on BricsCAD.
+- Two safearrays of one type with the same elements are ~equal~, two variants of one type and value too. Other bounds with as many elements make no difference on AutoCAD, they do on BricsCAD. AutoCAD does not look into the arrays of two variants. ~subst~ on BricsCAD finds only the same object.
+
 *** Measured: quoted forms as printed, and ~\U+XXXX~ in strings
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-quote-and-unicode.lsp~, ~-2~).
 - PRIN1, PRINC and VL-PRIN1-TO-STRING write a list of the symbol QUOTE and one other element as ~(QUOTE A)~ on AutoCAD, as ~'A~ on BricsCAD; one with FUNCTION as ~(FUNCTION A)~ and ~#'A~. So also inside other lists: ~(1 'A (B '(C D)) ''E)~. ~(QUOTE A B)~, ~(QUOTE)~, ~(QUOTE . A)~ and ~(1 QUOTE A)~ are written in full on both.
@@ -72498,7 +72507,9 @@ Sorts a list according to the specified comparison relation.
 Returns a list containing the elements of `lst` in sorted order.
 
 *** Notes
-- Autodesk documents that duplicate elements may be eliminated from the result.
+- Autodesk documents that duplicate elements may be eliminated from the result. Measured on AutoCAD 2022 and BricsCAD V25 (~probe-vl-sort-duplicates.lsp~, ~probe-vl-sort-calls.lsp~): integers, symbols, ~nil~, ~T~ and an object that is in the list twice are kept once, ~(vl-sort '(3 1 2 1) '<)~ is ~(1 2 3)~; two reals, strings, lists or entity names that are only ~equal~ are both kept, in their order.
+- AutoCAD sorts by merging halves, the first the shorter one. When the first element of the left half is the same object as the first of the right half, the left one is left out; otherwise it calls the function with the right one and the left one, and takes the right one when it gives true. BricsCAD sorts, then leaves out the first of two neighbours that are the same object: they differ for ~(1 1.0 2 1)~, which gives ~(1.0 1 2)~ and ~(1 1.0 1 2)~.
+- On BricsCAD, ~<=~ or another function that is true for equal elements may leave the list unsorted when an element comes twice.
 - The comparison function may be supplied as a symbol, quoted lambda expression, or `function` form.
 
 *** Side Effects
@@ -72538,6 +72549,7 @@ Returns a list of zero-based indices into `lst`.
 
 *** Notes
 - Autodesk documents that duplicate elements are retained in the result.
+- Of elements that are equal for the function, the last comes first, on AutoCAD 2022 and BricsCAD V25: ~(vl-sort-i '(3 1 2 1) '<)~ is ~(3 1 2 0)~.
 - This contrasts with `vl-sort`, which may eliminate duplicates.
 
 *** Side Effects

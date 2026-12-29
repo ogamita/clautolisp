@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.293 / alfe 2.6.293 /
-read-autolisp 2.6.293). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.294 / alfe 2.6.294 /
+read-autolisp 2.6.294). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2170,6 +2170,13 @@ and ~(function a)~ is printed ~#'A~, as BricsCAD V25 does; AutoCAD writes ~(QUOT
 literal stays the seven characters that AutoCAD 2022 keeps, with one backslash when printed; in the BricsCAD dialects READ makes it
 the character, as LOAD did. The warning [unicode-escape] says where a program has one. A string literal that does not end, or has a
 bad escape, is an error of READ and LOAD, as on both products; it was left out. ~"a""b"~ is two strings.
+
+*2.6.294*: *Which values are the same, VL-SORT without duplicates.* As on AutoCAD 2022 and BricsCAD V25, ~(vl-sort '(3 1 2 1) '<)~
+is ~(1 2 3)~: an integer, a symbol or the same object that comes twice is left out, and VL-SORT-I gives the last of equal elements
+first. ~=~ of two entity names is ~nil~ unless both are the same value; EQ and EQUAL are true for one entity. EQ takes 1 and 1.0 for
+the same; arrays and variants are EQUAL by their contents. MEMBER, ASSOC and SUBST find ActiveX objects. Where the products differ,
+each dialect does as its own, and the warning [equality] says so: VL-POSITION, VL-REMOVE and SUBST with 1 and 1.0, ASSOC with reals
+that are nearly the same, EQ and ~=~ of ActiveX objects.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -2428,7 +2428,7 @@ lines as the running system does (CR LF on Windows)."
                    vl-sort-fn '(3 1 4 1 5 9 2 6)
                    (clautolisp.autolisp-runtime:make-autolisp-subr
                     "<" (lambda (a b) (if (< a b) (intern-autolisp-symbol "T") nil))))))
-      (is (equal '(1 1 2 3 4 5 6 9) sorted)))
+      (is (equal '(1 2 3 4 5 6 9) sorted)))
     (is (string= "42" (autolisp-string-value (call-autolisp-function itoa-fn 42))))
     (is (string= "3.14"
                  (autolisp-string-value (call-autolisp-function rtos-fn 3.14159d0 2 2))))))

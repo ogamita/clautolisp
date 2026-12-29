@@ -1442,65 +1442,122 @@ when no debug session is active (the hook declines)."
   ;; a session this is a plain AUTOLISP-EVAL at full speed.
   (clautolisp.autolisp-runtime:autolisp-compiled-eval form))
 
-(defun autolisp-equal-p (a b)
-  ;; AutoLISP `equal` (autolisp-spec ch. 5, "Equality Predicates"):
-  ;; structural over cons cells, content for strings, numeric across
-  ;; int and real (so (equal 1 1.0) -> T), eq for everything else.
+(defstruct safearray-data
+  (type-tag :variant :type keyword)
+  (bounds   '() :type list)
+  (storage  nil))
+
+(defun %same-reference-p (a b)
+  "Whether A and B are two entity names of one entity, or two references to one ActiveX object."
+  (cond ((typep a 'autolisp-ename)
+         (and (typep b 'autolisp-ename)
+              (equal (autolisp-ename-value a) (autolisp-ename-value b))
+              (eq (clautolisp.autolisp-runtime:autolisp-ename-document a)
+                  (clautolisp.autolisp-runtime:autolisp-ename-document b))))
+        ((typep a 'autolisp-vla-object)
+         (and (typep b 'autolisp-vla-object)
+              (equal (autolisp-vla-object-value a) (autolisp-vla-object-value b))))))
+
+(defun %equal-arrays-p (a b test)
+  "Whether the SAFEARRAYs A and B have the same type and elements that TEST finds equal. AutoCAD does not mind where the
+indices begin (probe-equality-of-objects-2.lsp)."
+  (let ((one (autolisp-safearray-value a)) (two (autolisp-safearray-value b)))
+    (and (typep one 'safearray-data) (typep two 'safearray-data)
+         (= (%variant-type-code (safearray-data-type-tag one)) (%variant-type-code (safearray-data-type-tag two)))
+         (let ((bounds (safearray-data-bounds one)) (others (safearray-data-bounds two)))
+           (or (equal bounds others)
+               (and (not (%bricscad-product-p)) (equal (bounds-shape bounds) (bounds-shape others)))))
+         (every test (safearray-data-storage one) (safearray-data-storage two)))))
+
+(defun %equal-variants-p (a b test)
+  "Whether the VARIANTs A and B have the same type and value. AutoCAD does not look into the arrays of two variants: two
+of the same type are equal there."
+  (let ((one (autolisp-variant-value a)) (two (autolisp-variant-value b)))
+    (and (consp one) (consp two)
+         (= (%variant-type-code (car one)) (%variant-type-code (car two)))
+         (cond ((and (typep (cdr one) 'autolisp-safearray) (typep (cdr two) 'autolisp-safearray))
+                (or (%equal-arrays-p (cdr one) (cdr two) test)
+                    (and (eq :autocad (%vendor-product))
+                         (= (%variant-type-code (safearray-data-type-tag (autolisp-safearray-value (cdr one))))
+                            (%variant-type-code (safearray-data-type-tag (autolisp-safearray-value (cdr two))))))))
+               (t (funcall test (cdr one) (cdr two)))))))
+
+(defun %equal-by-parts-p (a b test)
+  "Whether A and B, objects of a type that is not compared as numbers are, are EQUAL; TEST compares their parts."
   (cond
-    ((or (%nan-p a) (%nan-p b)) (eq a b))
     ((eql a b) t)
-    ((and (numberp a) (numberp b)) (= a b))
+    ((or (null a) (null b) (numberp a) (numberp b)) nil)
+    ((and (consp a) (consp b))
+     (loop while (and (consp a) (consp b))
+           always (funcall test (pop a) (pop b))
+           finally (return (funcall test a b))))
     ((and (typep a 'autolisp-string) (typep b 'autolisp-string))
      (string= (autolisp-string-value a) (autolisp-string-value b)))
-    ;; two references to one object (AutoCAD 2022, BricsCAD V25 / V27:
-    ;; probe-activex-step2a.lsp)
-    ((and (typep a 'autolisp-vla-object) (typep b 'autolisp-vla-object))
-     (equal (autolisp-vla-object-value a) (autolisp-vla-object-value b)))
-    ((and (consp a) (consp b))
-     (and (autolisp-equal-p (car a) (car b))
-          (autolisp-equal-p (cdr a) (cdr b))))
-    (t nil)))
+    ((and (typep a 'autolisp-symbol) (typep b 'autolisp-symbol))
+     (string= (autolisp-symbol-name a) (autolisp-symbol-name b)))
+    ((%same-reference-p a b) t)
+    ((and (typep a 'autolisp-safearray) (typep b 'autolisp-safearray)) (%equal-arrays-p a b test))
+    ((and (typep a 'autolisp-variant) (typep b 'autolisp-variant)) (%equal-variants-p a b test))))
+
+(defun autolisp-equal-p (a b)
+  "EQUAL: conses, strings, arrays and variants by content, numbers by value, an integer and a real too; two entity names
+of one entity, two references to one ActiveX object (probe-equality-of-objects.lsp, probe-activex-step2a.lsp)."
+  (cond ((and (integerp a) (integerp b)) (eql a b))
+        ((and (numberp a) (numberp b))
+         (if (or (%nan-p a) (%nan-p b)) (eq a b) (= a b)))
+        (t (%equal-by-parts-p a b #'autolisp-equal-p))))
 
 (defun autolisp-equal-fuzz-p (a b tolerance &optional strict-bound-p)
-  ;; Like autolisp-equal-p, but every NUMERIC LEAF compares within
-  ;; +-TOLERANCE -- recursively, so the fuzz reaches the coordinates of a
-  ;; point, the leaves of a nested list, and both halves of a dotted pair.
-  ;; Structure, length, strings and non-numeric atoms stay strict (a
-  ;; number is never fuzz-equal to a non-number, and (5.0) is never equal
-  ;; to (5.0 5.0)). Autodesk documents this fuzz for lists of reals,
-  ;; points included -- equal-list-fuzz.issue. TOLERANCE is a positive
-  ;; number here (builtin-equal maps a 0 fuzz to strict autolisp-equal-p
-  ;; and a negative one to its magnitude before calling this).
-  ;; STRICT-BOUND-P: |a-b| must be BELOW the tolerance (AutoCAD 2022:
-  ;; (equal 1 2 1) and (equal 1.0 1.5 0.5) are nil), not at most it
-  ;; (BricsCAD V25: T) -- probe language-parity, 2026-12-11.
-  (cond
-    ((or (%nan-p a) (%nan-p b)) (eq a b))
-    ((and (numberp a) (numberp b))
-     (or (= a b)
-         (if strict-bound-p
-             (< (abs (- a b)) tolerance)
-             (<= (abs (- a b)) tolerance))))
-    ((eql a b) t)
-    ((and (typep a 'autolisp-string) (typep b 'autolisp-string))
-     (string= (autolisp-string-value a) (autolisp-string-value b)))
-    ((and (typep a 'autolisp-vla-object) (typep b 'autolisp-vla-object))
-     (equal (autolisp-vla-object-value a) (autolisp-vla-object-value b)))
-    ((and (consp a) (consp b))
-     (and (autolisp-equal-fuzz-p (car a) (car b) tolerance strict-bound-p)
-          (autolisp-equal-fuzz-p (cdr a) (cdr b) tolerance strict-bound-p)))
-    (t nil)))
+  ;; Every NUMERIC LEAF compares within +-TOLERANCE -- recursively, so the
+  ;; fuzz reaches the coordinates of a point, the leaves of a nested list,
+  ;; and both halves of a dotted pair (equal-list-fuzz.issue). TOLERANCE is
+  ;; positive (BUILTIN-EQUAL sees to it). STRICT-BOUND-P: |a-b| must be BELOW
+  ;; it (AutoCAD 2022: (equal 1 2 1) and (equal 1.0 1.5 0.5) are nil), not at
+  ;; most it (BricsCAD V25: T) -- probe language-parity, 2026-12-11.
+  (if (and (numberp a) (numberp b))
+      (cond ((or (%nan-p a) (%nan-p b)) (eq a b))
+            ((= a b) t)
+            (strict-bound-p (< (abs (- a b)) tolerance))
+            (t (<= (abs (- a b)) tolerance)))
+      (%equal-by-parts-p a b (lambda (one two) (autolisp-equal-fuzz-p one two tolerance strict-bound-p)))))
+
+(defun %equal-and-same-types-p (a b)
+  "EQUAL, but an integer is not the real of the same value."
+  (if (and (numberp a) (numberp b))
+      (and (eq (integerp a) (integerp b)) (autolisp-equal-p a b))
+      (%equal-by-parts-p a b #'%equal-and-same-types-p)))
+
+(defun %printed (object)
+  (autolisp-string-value (builtin-vl-prin1-to-string object)))
+
+(defun %report-equality (operator a b autocad bricscad)
+  (%divergence "equality" operator (format nil "~A and ~A" (%printed a) (%printed b)) autocad bricscad))
+
+(defun %found-equal-p (item element operator strict-product autocad bricscad)
+  "Whether ITEM and ELEMENT are EQUAL for OPERATOR, for which STRICT-PRODUCT does not take an integer for a real."
+  (and (autolisp-equal-p item element)
+       (or (eql item element)
+           (%equal-and-same-types-p item element)
+           (progn (%report-equality operator item element autocad bricscad)
+                  (not (eq strict-product (%vendor-product)))))))
+
+(defun %one-object-p (a b operator)
+  "Whether A and B, which are not EQL, are one ActiveX object for OPERATOR, EQ or =: on BricsCAD two references are."
+  (when (and (typep a 'autolisp-vla-object) (typep b 'autolisp-vla-object) (%same-reference-p a b))
+    (%divergence "equality" operator "two references to one ActiveX object" "nil" "T")
+    (%bricscad-product-p)))
 
 (defun builtin-eq (a b)
-  ;; (eq a b) — pointer-level identity, with the standard exception
-  ;; that two strings whose content is equal compare eq because the
-  ;; host interns string literals (autolisp-spec ch. 5).
-  (cond
-    ((eql a b) (autolisp-true))
-    ((and (typep a 'autolisp-string) (typep b 'autolisp-string)
-          (string= (autolisp-string-value a) (autolisp-string-value b)))
-     (autolisp-true))
-    (t nil)))
+  ;; Identity, but numbers go by their value, 1 and 1.0 too, strings by
+  ;; their characters, and two entity names of one entity are EQ (AutoCAD
+  ;; 2022 and BricsCAD V25, probe-equality-of-objects.lsp).
+  (if (cond ((and (numberp a) (numberp b)) (autolisp-equal-p a b))
+            ((eql a b) t)
+            ((and (typep a 'autolisp-string) (typep b 'autolisp-string)) (autolisp-equal-p a b))
+            ((typep a 'autolisp-ename) (%same-reference-p a b))
+            (t (%one-object-p a b "EQ")))
+      (autolisp-true)
+      nil))
 
 (defun builtin-equal (a b &optional (fuzz nil fuzz-p))
   ;; AutoLISP allows a third numeric `fuzz` argument that loosens
@@ -1725,27 +1782,9 @@ which BricsCAD refuses as well."
      object))
   object)
 
+(declaim (inline autolisp-value=))
 (defun autolisp-value= (left right)
-  (cond
-    ((and (null left) (null right))
-     t)
-    ((and (consp left) (consp right))
-     (and (autolisp-value= (car left) (car right))
-          (autolisp-value= (cdr left) (cdr right))))
-    ((and (integerp left) (integerp right))
-     (= left right))
-    ((and (numberp left) (numberp right))
-     (= left right))
-    ((and (typep left 'autolisp-string)
-          (typep right 'autolisp-string))
-     (string= (autolisp-string-value left)
-              (autolisp-string-value right)))
-    ((and (typep left 'autolisp-symbol)
-          (typep right 'autolisp-symbol))
-     (string= (autolisp-symbol-name left)
-              (autolisp-symbol-name right)))
-    (t
-     (eql left right))))
+  (autolisp-equal-p left right))
 
 (defun builtin-append (&rest lists)
   ;; Measured on AutoCAD 2022 and BricsCAD V25 / V27 (catalogue cases 158-160,
@@ -1776,6 +1815,16 @@ which BricsCAD refuses as well."
        (require-proper-list list "APPEND"))
      (apply #'append lists))))
 
+(defun %nearly-the-key-p (key candidate)
+  "BricsCAD's ASSOC takes numbers that differ by 1e-10 or less for the same, in lists too; EQUAL and MEMBER do not
+(V25, probe-equality-of-objects-2.lsp). KEY and CANDIDATE are not EQUAL."
+  (when (and (or (and (numberp key) (numberp candidate) (not (and (integerp key) (integerp candidate))))
+                 (and (consp key) (consp candidate))
+                 (and (typep key 'autolisp-safearray) (typep candidate 'autolisp-safearray)))
+             (autolisp-equal-fuzz-p key candidate 1d-10))
+    (%report-equality "ASSOC" key candidate "not the same" "the same")
+    (%bricscad-product-p)))
+
 (defun builtin-assoc (key alist)
   (require-proper-list alist "ASSOC")
   (dolist (entry alist nil)
@@ -1785,7 +1834,7 @@ which BricsCAD refuses as well."
        "ASSOC"
        "ASSOC expects an alist, got entry ~S."
        entry))
-    (when (autolisp-value= key (car entry))
+    (when (or (autolisp-value= key (car entry)) (%nearly-the-key-p key (car entry)))
       (return entry))))
 
 (defun builtin-length (object)
@@ -1857,6 +1906,15 @@ which BricsCAD refuses as well."
        (setf object (cdr object))
     finally (return nil)))
 
+(defun %replaced-by-subst-p (old element)
+  "Whether SUBST replaces ELEMENT, which is OLD or EQUAL to it: BricsCAD does not take 1 for 1.0, nor an array or a variant
+for another one."
+  (cond ((and (or (typep old 'autolisp-safearray) (typep old 'autolisp-variant)) (not (eq old element)))
+         (when (autolisp-equal-p old element)
+           (%divergence "equality" "SUBST" "two equal arrays or variants" "the same" "not the same")
+           (not (%bricscad-product-p))))
+        (t (%found-equal-p old element "SUBST" :bricscad "the same" "not the same"))))
+
 (defun builtin-subst (new old list)
   ;; The elements of LIST only, not those of its sublists, and no tail: on
   ;; AutoCAD 2022 and BricsCAD V25 / V27 (subst 1 2 '(2 (2) 3)) is (1 (2) 3)
@@ -1884,7 +1942,7 @@ which BricsCAD refuses as well."
       (let ((elements (loop with tail = list
                             while (consp tail)
                             collect (let ((element (pop tail)))
-                                      (if (autolisp-value= element old) new element))
+                                      (if (%replaced-by-subst-p old element) new element))
                               into result
                             finally (return (cons (tail-value tail) result)))))
         (append (rest elements) (first elements))))))
@@ -5365,9 +5423,9 @@ takes an argument."
   ;; numeric/string pair documented in early references — production
   ;; code routinely uses it to compare symbols and lists. Numeric
   ;; pairs compare across int/real (autolisp-spec ch. 5, "Equality
-  ;; Predicates"); strings compare by content; everything else falls
-  ;; back to host-level identity (eql), which matches `eq` semantics
-  ;; for symbols and other interned objects.
+  ;; Predicates"); strings compare by content; everything else must be
+  ;; the same object: two entity names of one entity are EQ but not =, on
+  ;; both products (probe-equality-of-objects.lsp).
   (cond
     ;; (= nan nan) is nil and (/= nan nan) T on BricsCAD V25 / V27.
     ((or (%nan-p a) (%nan-p b)) nil)
@@ -5375,7 +5433,7 @@ takes an argument."
     ((and (numberp a) (numberp b)) (= a b))
     ((and (typep a 'autolisp-string) (typep b 'autolisp-string))
      (string= (autolisp-string-value a) (autolisp-string-value b)))
-    (t nil)))
+    (t (%one-object-p a b "="))))
 
 (defun builtin-= (&rest arguments)
   (unless arguments
@@ -6025,7 +6083,7 @@ arguments\" on V25 and V27 (2026-12-10 and 2026-12-27)."
   (require-proper-list list "VL-POSITION")
   (loop for cell on list
         for index from 0
-        when (autolisp-equal-p item (car cell))
+        when (%found-equal-p item (car cell) "VL-POSITION" :autocad "not the same" "the same")
           return index
         finally (return nil)))
 
@@ -6060,7 +6118,7 @@ arguments\" on V25 and V27 (2026-12-10 and 2026-12-27)."
   ;; (vl-remove ITEM LIST) -> new list with all elements equal to ITEM removed.
   (require-proper-list list "VL-REMOVE")
   (loop for element in list
-        unless (autolisp-equal-p item element)
+        unless (%found-equal-p item element "VL-REMOVE" :autocad "not the same" "the same")
           collect element))
 
 ;;; Functions of Common Lisp that BricsCAD V25, V26 and V27 have without documenting them (the same probe). Those that
@@ -6111,26 +6169,49 @@ arguments\" on V25 and V27 (2026-12-10 and 2026-12-27)."
   "(gensym): a new symbol, which READ of its name does not give."
   (clautolisp.autolisp-runtime:make-uninterned-autolisp-symbol (format nil "g~D" (incf *gensym-number*))))
 
+(defun %identical-p (a b)
+  "Whether VL-SORT takes A and B for one element: the same object, or the same integer."
+  (or (eq a b) (and (integerp a) (eql a b))))
+
+(defun %merge-sorted (items before-p &key dropping)
+  "ITEMS sorted by merging, as AutoCAD does. (BEFORE-P A B) is asked. DROPPING, when two lists are merged, an element that
+is IDENTICAL to the one it meets is left out, and equal ones keep their order; otherwise equal ones change it."
+  (labels ((sorted (items count)
+             (if (< count 2)
+                 (subseq items 0 count)
+                 (let ((half (if dropping (floor count 2) (ceiling count 2))))
+                   (merged (sorted items half) (sorted (nthcdr half items) (- count half))))))
+           (merged (left right)
+             (let ((result '()))
+               (loop while (and left right)
+                     do (cond ((and dropping (%identical-p (first left) (first right))) (pop left))
+                              (dropping
+                               (push (if (funcall before-p (first right) (first left)) (pop right) (pop left)) result))
+                              (t (push (if (funcall before-p (first left) (first right)) (pop left) (pop right)) result))))
+               (nreconc result (or left right)))))
+    (sorted items (length items))))
+
 (defun builtin-vl-sort (list comparator)
-  ;; (vl-sort LIST PREDICATE) — sort LIST stably under PREDICATE
-  ;; (a < b iff (PREDICATE a b)). Returns a fresh list.
+  "(vl-sort LIST PREDICATE): the elements sorted, equal ones in their order, a new list. Both products leave out
+duplicates: an integer, a symbol or the same object that meets itself. AutoCAD does so while it merges, BricsCAD between
+neighbours of the sorted list (probe-vl-sort-duplicates.lsp, probe-vl-sort-calls.lsp)."
   (require-proper-list list "VL-SORT")
   (let ((function (%called-function comparator "VL-SORT")))
-    (sort (copy-list list)
-          (lambda (a b)
-            (autolisp-true-p (call-autolisp-function function a b))))))
+    (flet ((before-p (a b) (autolisp-true-p (call-autolisp-function function a b))))
+      (if (%bricscad-product-p)
+          (let ((sorted (stable-sort (copy-list list) #'before-p)))
+            (loop for (element . rest) on sorted
+                  unless (and rest (%identical-p element (first rest))) collect element))
+          (%merge-sorted list #'before-p :dropping t)))))
 
 (defun builtin-vl-sort-i (list comparator)
-  ;; (vl-sort-i LIST PREDICATE) — return the list of original indices
-  ;; sorted under PREDICATE.
+  "(vl-sort-i LIST PREDICATE): the indices of the elements in their sorted order, all of them; of equal ones the last comes
+first, on both products."
   (require-proper-list list "VL-SORT-I")
-  (let* ((function (%called-function comparator "VL-SORT-I"))
-         (indexed (loop for x in list for i from 0 collect (cons i x))))
+  (let ((function (%called-function comparator "VL-SORT-I")))
     (mapcar #'car
-            (sort indexed
-                  (lambda (a b)
-                    (autolisp-true-p
-                     (call-autolisp-function function (cdr a) (cdr b))))))))
+            (%merge-sorted (loop for x in list for i from 0 collect (cons i x))
+                           (lambda (a b) (autolisp-true-p (call-autolisp-function function (cdr a) (cdr b))))))))
 
 (defun builtin-acad-strlsort (list)
   ;; (acad_strlsort LST) — shared AutoLISP string-list sort.
@@ -11208,11 +11289,6 @@ and, with CHECK-MODIFY, when it can be set."
 ;; populate. clautolisp keeps the storage as an internal struct
 ;; (`safearray-data`) inside the runtime's `autolisp-safearray`
 ;; wrapper's `value` slot.
-
-(defstruct safearray-data
-  (type-tag :variant :type keyword)
-  (bounds   '() :type list)
-  (storage  nil))
 
 (defun safearray-of (object operator-name)
   (unless (typep object 'autolisp-safearray)

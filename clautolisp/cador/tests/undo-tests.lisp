@@ -91,7 +91,7 @@
       (%ut-command mock "._u")
       ;; Same ename, original geometry.
       (is (= 0d0 (first (cdr (assoc 10 (host-entget mock line))))))
-      (is (eq line (host-entlast mock))))))
+      (is (same-p line (host-entlast mock))))))
 
 (test undo-u-undoes-a-whole-group
   (let* ((mock (make-cador))

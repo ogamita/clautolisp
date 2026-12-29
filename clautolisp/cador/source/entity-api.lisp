@@ -21,23 +21,10 @@
 ;;; --- ENAME <-> handle helpers ------------------------------------
 
 (defun handle->ename (host handle)
-  "Return the AutoLISP ENAME that denotes HANDLE on HOST, interning it so
-the same handle always yields the same (EQ) ename object within a
-drawing. Vendor AutoLISP has this identity — two enames for the same
-entity are EQ / EQUAL — so the portable idioms (eq (entlast) (entlast)),
- (eq ename (car sel)) and (member ename enames) work. The cache is
-drained whenever the host's active drawing is replaced, so a handle from
-a closed drawing can never alias a fresh drawing's entities.
- (ename-eq-identity.issue)"
-  (let ((cache   (cador-ename-cache host))
-        (drawing (cador-active-drawing host)))
-    (unless (eq drawing (cador-ename-cache-drawing host))
-      (clrhash cache)
-      (setf (cador-ename-cache-drawing host) drawing))
-    (or (gethash handle cache)
-        (setf (gethash handle cache)
-              (clautolisp.autolisp-runtime:make-autolisp-ename
-               :value handle :document drawing)))))
+  "A new AutoLISP ENAME that denotes HANDLE in the active drawing of HOST. Two of them for one entity are EQ and EQUAL for
+AutoLISP, so (eq (entlast) (entlast)) and (member ename enames) work, but not =, as on both products
+ (probe-equality-of-objects.lsp; ename-eq-identity.issue). In Lisp, compare what AUTOLISP-ENAME-VALUE gives."
+  (clautolisp.autolisp-runtime:make-autolisp-ename :value handle :document (cador-active-drawing host)))
 
 (defun ename->handle (ename operator-name &optional host)
   "Extract the hex handle string from an AutoLISP ENAME, signalling

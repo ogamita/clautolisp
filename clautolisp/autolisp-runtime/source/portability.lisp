@@ -2045,6 +2045,26 @@ the character itself in an UTF-8 file means the same on both."
  '(("probe" . "probes/sunset/probe-quote-and-unicode-2.lsp")))
 
 (register-dialect-warning
+ :tag "equality"
+ :title "Values that are the same on one product"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [equality] in C:DEMO: VL-REMOVE given 1 and 1.0: not the same on AutoCAD, the same on BricsCAD"
+ :strict :warn
+ :dialects
+ "Measured on AutoCAD 2022 and BricsCAD V25. VL-POSITION and VL-REMOVE do not take 1 for 1.0 on
+AutoCAD, SUBST does not on BricsCAD, nor one array or variant for another that is equal. ASSOC on
+BricsCAD takes numbers that differ by 1e-10 or less for the same. EQ and = of two references to
+one ActiveX object are T on BricsCAD, nil on AutoCAD. The dialects of the two products do as they
+do; the others take equal values for the same, but EQ and = of two references are nil."
+ :rationale
+ "A program that mixes integers and reals, or compares ActiveX objects with EQ, finds a thing on
+one product and misses it on the other. EQUAL gives the same on both."
+ :references
+ '(("probe" . "probes/sunset/probe-equality-of-objects.lsp") ("probe" . "probes/sunset/probe-equality-of-objects-2.lsp")))
+
+(register-dialect-warning
  :tag "character-code"
  :title "Character codes outside 0 to 255"
  :kind :vendor-divergence
