@@ -1,5 +1,5 @@
 # -*- mode:org; coding:utf-8 -*-
-#+TITLE: deferred-dictionary-leftovers -- LDATA in DWG files, entity names compared with =, small differences
+#+TITLE: deferred-dictionary-leftovers -- LDATA in DWG files, small differences
 #+STATUS: TODO
 #+PRIORITY: P3
 #+TYPE: cad-runtime
@@ -12,9 +12,6 @@ Left over from 2.6.292, the functions of dictionaries and =VLAX-LDATA= as on Aut
 
 - *A DWG file loses the values of LDATA.* They are objects =VLO-VL= in the drawing, which a DXF file keeps; LibreDWG 0.15 has no such
   type, so =SAVEAS= to a DWG leaves them out without a word, and those of a DWG of a product are not read.
-- *Entity names compared with ==.* =(= (entlast) (entlast))= and =(= e (cdr (assoc -1 (entget e))))= are =nil= on both products: each
-  call gives a new name, and ~=~ asks for the same one; =eq= and =equal= give =T=. Here ~=~ gives =T=, for there is one name for an
-  entity. A program that works here with ~=~ fails there, and nothing says so.
 - =ENTGET= of a =VLO-VL= lists the groups 40 and 340 from the last to the first on AutoCAD, in their order here. A text of more than
   about 255 characters cannot be read there by =ENTGET= and =DICTSEARCH=, and is lost in a DXF file; here it is kept.
 - AutoCAD writes these groups to a DXF file in that reversed order, but reads a file in its order: the reals of a value with more than

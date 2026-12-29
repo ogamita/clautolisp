@@ -936,7 +936,7 @@ NAMES, \"VARIABLE NAME\", printed."
         "~S" case))
   (flet ((v27 (source) (%activex-print :bricscad-v27 (concatenate 'string +property-objects+ source))))
     (is (equal "5.0" (v27 "(getpropertyvalue (vlax-ename->vla-object li) \"Length\")")))
-    (is (equal "(T T)" (v27 "(list (= (getpropertyvalue li \"Layer\") (tblobjname \"LAYER\" \"0\")) (= (getpropertyvalue te \"TextStyle\") (tblobjname \"STYLE\" \"Standard\")))")))
+    (is (equal "(T T)" (v27 "(list (eq (getpropertyvalue li \"Layer\") (tblobjname \"LAYER\" \"0\")) (eq (getpropertyvalue te \"TextStyle\") (tblobjname \"STYLE\" \"Standard\")))")))
     (is (equal "(\"Length~Native\" NIL)"
                (v27 "(list (ispropertyvalid li \"length\") (ispropertyvalid li \"NoSuch\"))")))
     (is (equal "(\"Angle~Native\" T)"
@@ -3367,7 +3367,7 @@ line by ENTMAKE, N410 how many entities a layout has, ERR a call that may be an 
 (test a-set-takes-an-erased-entity
   (dolist (dialect '(:autocad-2022 :bricscad-v27))
     (is (string-equal "(nil 1 T 1 T LINE 0)"
-               (remove #\" (%activex-print dialect "(setq e (entmakex '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)))) (entdel e) (setq r (list (entget e)) s (ssadd e) r (cons (sslength s) r) r (cons (= e (ssmemb e s)) r) s2 (ssadd e (ssadd)) r (cons (sslength s2) r) r (cons (= e (ssname s 0)) r)) (entdel (ssname s 0)) (setq r (cons (cdr (assoc 0 (entget e))) r)) (ssdel e s) (reverse (cons (sslength s) r))")))
+               (remove #\" (%activex-print dialect "(setq e (entmakex '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)))) (entdel e) (setq r (list (entget e)) s (ssadd e) r (cons (sslength s) r) r (cons (eq e (ssmemb e s)) r) s2 (ssadd e (ssadd)) r (cons (sslength s2) r) r (cons (eq e (ssname s 0)) r)) (entdel (ssname s 0)) (setq r (cons (cdr (assoc 0 (entget e))) r)) (ssdel e s) (reverse (cons (sslength s) r))")))
         "~A" dialect)))
 
 (test ssget-gives-no-parts-of-entities
@@ -4081,6 +4081,12 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
       (loop for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
             for got = (%activex-print dialect (concatenate 'string +property-objects+ source))
             do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got)))))
+
+(test a-drawn-boundary-of-one-point-is-nothing
+  ;; entity names are new objects at each call: the polyline that is there already must not be taken for the drawn one
+  (dolist (case '(("(20 20) \"\"" "LWPOLYLINE") ("(20 20) (30 20) (30 30) \"_C\" \"\"" "HATCH")))
+    (let ((got (%dialect-print :autocad-2022 (format nil "(progn (command \"_.PLINE\" '(0 0) '(9 0) '(9 9) '(0 9) \"_C\") (apply 'command (append '(\"_.-HATCH\" \"_W\" \"_Y\" ~A) '(\"\"))) (command) (cdr (assoc 0 (entget (entlast)))))" (first case)))))
+      (is (search (second case) got) "~A gives ~A" (first case) got))))
 
 (test trim-and-break-old-polylines
   ;; probes/sunset/probe-trim-extend-4.lsp: AutoCAD 2022, BricsCAD V25 and V27
@@ -6517,7 +6523,7 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
   (defun try (e / r) (setq r (vl-catch-all-apply 'eval (list e))) (if (vl-catch-all-error-p r) 'NO r))
   (list (vla-get-numberofcopies p) (vla-put-numberofcopies p 2) (vla-get-numberofcopies p) (try '(vla-put-numberofcopies p 0)) (vla-get-quieterrormode p) (vla-put-quieterrormode p :vlax-true) (vla-get-quieterrormode p) (vla-get-batchplotprogress p)
     (vla-setlayoutstoplot p (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbstring '(0 . 0)) '(\"NOPE\")))) (vla-startbatchmode p 1) (vlax-method-applicable-p p \"PlotToFile\") (vlax-method-applicable-p p \"PlotToDevice\") (vlax-method-applicable-p p \"DisplayPlotPreview\")
-    (vlax-property-available-p p \"NumberOfCopies\" T) (vlax-property-available-p p \"Application\") (try '(vla-displayplotpreview p 0)) (= (vlax-vla-object->ename (vla-item (vla-get-layouts (vla-get-document (vla-item (vla-get-layouts (vla-get-activedocument (vlax-get-acad-object))) \"Model\"))) \"Model\")) (vlax-vla-object->ename (vla-item (vla-get-layouts (vla-get-activedocument (vlax-get-acad-object))) \"Model\")))))")))))
+    (vlax-property-available-p p \"NumberOfCopies\" T) (vlax-property-available-p p \"Application\") (try '(vla-displayplotpreview p 0)) (eq (vlax-vla-object->ename (vla-item (vla-get-layouts (vla-get-document (vla-item (vla-get-layouts (vla-get-activedocument (vlax-get-acad-object))) \"Model\"))) \"Model\")) (vlax-vla-object->ename (vla-item (vla-get-layouts (vla-get-activedocument (vlax-get-acad-object))) \"Model\")))))")))))
 
 (test the-page-setups-of-the-drawing-by-activex
   ;; AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-plot-configurations.lsp
@@ -6955,7 +6961,7 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
   (defun ty (o) (vla-get-textstring o))
   (defun mb (c l) (cdr (assoc c l)))
   (setq x (entget (vlax-vla-object->ename (tx (strcat \"R \" (ob c \"Radius\" \"%lu2%pr1\"))))) x (entget (mb 360 (member '(102 . \"{ACAD_XDICTIONARY\") x))) x (entget (mb 360 (member '(3 . \"ACAD_FIELD\") x))) f (entget (mb 360 (member '(3 . \"TEXT\") x))) k (entget (mb 360 f)))
-  (list (mb 1 f) (mb 2 f) (mb 90 f) (mb 140 f) (mb 1 k) (mb 2 k) (= (mb 331 k) (vlax-vla-object->ename c)) (member '(7 . \"ACFD_FIELD_VALUE\") k) (mb 90 (dictsearch (namedobjdict) \"ACAD_FIELDLIST\"))))")))))
+  (list (mb 1 f) (mb 2 f) (mb 90 f) (mb 140 f) (mb 1 k) (mb 2 k) (eq (mb 331 k) (vlax-vla-object->ename c)) (member '(7 . \"ACFD_FIELD_VALUE\") k) (mb 90 (dictsearch (namedobjdict) \"ACAD_FIELDLIST\"))))")))))
 
 (test fields-compute-expressions
   ;; As AutoCAD 2022, BricsCAD V25 and V27: probe-fields-3.lsp and -4.lsp.

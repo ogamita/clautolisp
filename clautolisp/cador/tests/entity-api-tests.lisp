@@ -35,11 +35,11 @@ the 330 of the BLOCK entity (tblobjname \"BLOCK\" \"*Model_Space\") returns
       ;; the handle the ename denotes (table records took the first ones)
       (is (string= (autolisp-ename-value (cdr (first data)))
                    (autolisp-string-value (cdr five)))))
-    (is (eq (%model-space-record mock) (cdr (third data))))
+    (is (same-p (%model-space-record mock) (cdr (third data))))
     ;; entlast surfaces the same ename as the entry just made.
     (let ((last-ename (host-entlast mock)))
       (is (typep last-ename 'autolisp-ename))
-      (is (eq (cdr (first data)) last-ename)))))
+      (is (same-p (cdr (first data)) last-ename)))))
 
 (test entget-returns-the-stored-data-list
   (let* ((mock (make-cador))
@@ -50,7 +50,7 @@ the 330 of the BLOCK entity (tblobjname \"BLOCK\" \"*Model_Space\") returns
     ;; entget now reconstructs the AutoLISP view at the boundary
     ;; (REVIEW-1), so it is a fresh list each call — equal in content,
     ;; not eq, to entmake's return.
-    (is (not (eq data round-trip)))
+    (is (not (same-p data round-trip)))
     (is (equalp data round-trip))
     ;; Group code 8 (layer) survives the round trip, wrapped as an
     ;; autolisp-string.
@@ -101,10 +101,10 @@ the 330 of the BLOCK entity (tblobjname \"BLOCK\" \"*Model_Space\") returns
          (a (cdr (first (host-entmake mock (make-line-data :layer "L1")))))
          (b (cdr (first (host-entmake mock (make-line-data :layer "L2")))))
          (c (cdr (first (host-entmake mock (make-line-data :layer "L3"))))))
-    (is (eq c (host-entlast mock)))
-    (is (eq a (host-entnext mock nil)))
-    (is (eq b (host-entnext mock a)))
-    (is (eq c (host-entnext mock b)))
+    (is (same-p c (host-entlast mock)))
+    (is (same-p a (host-entnext mock nil)))
+    (is (same-p b (host-entnext mock a)))
+    (is (same-p c (host-entnext mock b)))
     ;; consecutive handles, in creation order
     (is (= (1+ (parse-integer (autolisp-ename-value a) :radix 16))
            (parse-integer (autolisp-ename-value b) :radix 16)))
@@ -136,7 +136,7 @@ the 330 of the BLOCK entity (tblobjname \"BLOCK\" \"*Model_Space\") returns
   (let* ((mock (make-cador))
          (data (host-entmake mock (make-line-data)))
          (ename (cdr (first data))))
-    (is (eq ename (host-entupd mock ename)))
+    (is (same-p ename (host-entupd mock ename)))
     (host-entdel mock ename)
     (is (null (host-entupd mock ename)))))
 
@@ -250,15 +250,15 @@ the 330 of the BLOCK entity (tblobjname \"BLOCK\" \"*Model_Space\") returns
     (dolist (v (list v1 v2))
       (let ((owner (cdr (assoc 330 (host-entget mock v)))))
         (is (typep owner 'autolisp-ename))
-        (is (eq poly owner))
+        (is (same-p poly owner))
         (is (string= poly-handle (autolisp-ename-value owner)))))
     ;; SEQEND is owned by the polyline too.
-    (is (eq poly (cdr (assoc 330 (host-entget mock seq)))))
+    (is (same-p poly (cdr (assoc 330 (host-entget mock seq)))))
     ;; A LINE created after the SEQEND is NOT owned by the POLYLINE (run
     ;; closed): its owner is model space's BLOCK_RECORD, as for any
     ;; main-space entity (cador-entget-owner-and-header-layout).
     (let ((line (host-entmakex mock (make-line-data))))
-      (is (eq (%model-space-record mock)
+      (is (same-p (%model-space-record mock)
               (cdr (assoc 330 (host-entget mock line))))))
     ;; ENTNEXT walks the whole structure in creation order.
     (is (string= poly-handle (autolisp-ename-value (host-entnext mock nil))))
@@ -304,7 +304,7 @@ the 330 of the BLOCK entity (tblobjname \"BLOCK\" \"*Model_Space\") returns
            (owner-view (host-entget mock owner)))
       (is (typep owner 'autolisp-ename))
       (is (consp owner-view))
-      (is (eq poly (cdr (assoc -1 owner-view))))
+      (is (same-p poly (cdr (assoc -1 owner-view))))
       (is (string= "POLYLINE"
                    (autolisp-string-value (cdr (assoc 0 owner-view))))))))
 
@@ -342,7 +342,7 @@ the 330 of the BLOCK entity (tblobjname \"BLOCK\" \"*Model_Space\") returns
                                  codes))))
          (view (host-entget mock ename)))
     (dolist (c codes)
-      (is (eq target (cdr (assoc c view)))))
+      (is (same-p target (cdr (assoc c view)))))
     (is (= (length codes) (length (%pointer-codes-in view))))))
 
 (test entmake-and-entmod-accept-ename-and-string-pointers
@@ -355,22 +355,22 @@ the 330 of the BLOCK entity (tblobjname \"BLOCK\" \"*Model_Space\") returns
          (e2 (host-entmakex mock (append (make-line-data)
                                          (list (cons 340 (make-autolisp-string
                                                           (autolisp-ename-value a))))))))
-    (is (eq a (cdr (assoc 340 (host-entget mock e1)))))
-    (is (eq a (cdr (assoc 340 (host-entget mock e2)))))
+    (is (same-p a (cdr (assoc 340 (host-entget mock e1)))))
+    (is (same-p a (cdr (assoc 340 (host-entget mock e2)))))
     ;; entget -> entmod round trip with the ENAME unchanged.
     (let ((data (host-entget mock e1)))
       (is (consp (host-entmod mock data)))
-      (is (eq a (cdr (assoc 340 (host-entget mock e1))))))
+      (is (same-p a (cdr (assoc 340 (host-entget mock e1))))))
     ;; entmod re-pointing with an ENAME, then with a STRING.
     (let ((data (subst (cons 340 b) (assoc 340 (host-entget mock e1))
-                       (host-entget mock e1) :test #'equal)))
+                       (host-entget mock e1) :test #'equalp)))
       (is (consp (host-entmod mock data)))
-      (is (eq b (cdr (assoc 340 (host-entget mock e1))))))
+      (is (same-p b (cdr (assoc 340 (host-entget mock e1))))))
     (let ((data (subst (cons 340 (make-autolisp-string (autolisp-ename-value a)))
                        (assoc 340 (host-entget mock e1))
-                       (host-entget mock e1) :test #'equal)))
+                       (host-entget mock e1) :test #'equalp)))
       (is (consp (host-entmod mock data)))
-      (is (eq a (cdr (assoc 340 (host-entget mock e1))))))))
+      (is (same-p a (cdr (assoc 340 (host-entget mock e1))))))))
 
 (test entget-pointer-to-an-erased-object-stays-an-ename
   (let* ((mock (make-cador))
@@ -378,7 +378,7 @@ the 330 of the BLOCK entity (tblobjname \"BLOCK\" \"*Model_Space\") returns
          (e (host-entmakex mock (append (make-line-data) (list (cons 340 a))))))
     (host-entdel mock a)
     (let ((p (cdr (assoc 340 (host-entget mock e)))))
-      (is (eq a p))
+      (is (same-p a p))
       (is (null (host-entget mock p))))))
 
 (test tblsearch-record-pointers-are-entgetable-enames
@@ -402,10 +402,10 @@ the 330 of the BLOCK entity (tblobjname \"BLOCK\" \"*Model_Space\") returns
             (p390 (cdr (assoc 390 view))))
         (is (typep (cdr (assoc 5 view)) 'autolisp-string))
         (is (typep p330 'autolisp-ename))
-        (is (eq p330 (host-tblobjname mock "LAYER" "PTR-OWNER")))
+        (is (same-p p330 (host-tblobjname mock "LAYER" "PTR-OWNER")))
         (is (string= "PTR-OWNER"
                      (autolisp-string-value (cdr (assoc 2 (host-entget mock p330))))))
-        (is (eq x p390))
+        (is (same-p x p390))
         (is (string= "plot-style"
                      (autolisp-string-value (cdr (assoc 1 (host-entget mock p390))))))))
     ;; tblnext yields the same pointer view.
@@ -415,53 +415,53 @@ the 330 of the BLOCK entity (tblobjname \"BLOCK\" \"*Model_Space\") returns
             do (setf found t)
                (when (string= "PTR" (autolisp-string-value (cdr (assoc 2 r))))
                  (is (typep (cdr (assoc 330 r)) 'autolisp-ename))
-                 (is (eq x (cdr (assoc 390 r)))))))))
+                 (is (same-p x (cdr (assoc 390 r)))))))))
 
 ;;; --- ename EQ / EQUAL identity (ename-eq-identity.issue) ----------
 ;;;
 ;;; In AutoCAD / BricsCAD two enames that denote the SAME entity are EQ
-;;; (and EQUAL): (eq (entlast) (entlast)) is T, and the portable idioms
-;;; (eq ename (car sel)), (member ename enames) work. clautolisp interns
+;;; (and EQUAL): (same-p (entlast) (entlast)) is T, and the portable idioms
+;;; (same-p ename (car sel)), (member ename enames) work. clautolisp interns
 ;;; enames per handle on the host so every producer yields the same EQ
 ;;; object; these tests pin that across all the producers.
 
 (test ename-entlast-is-eq-across-calls
   (let ((mock (make-cador)))
     (host-entmakex mock (make-line-data))
-    (is (eq (host-entlast mock) (host-entlast mock)))
-    (is (equal (host-entlast mock) (host-entlast mock)))))
+    (is (same-p (host-entlast mock) (host-entlast mock)))
+    (is (same-p (host-entlast mock) (host-entlast mock)))))
 
 (test ename-entmakex-eq-to-entlast-and-entnext
   (let* ((mock (make-cador))
          (e (host-entmakex mock (make-line-data))))
-    (is (eq e (host-entlast mock)))
-    (is (eq e (host-entnext mock nil)))))
+    (is (same-p e (host-entlast mock)))
+    (is (same-p e (host-entnext mock nil)))))
 
 (test ename-entget-head-eq-to-producer
   (let* ((mock (make-cador))
          (e (host-entmakex mock (make-line-data)))
          (head (cdr (assoc -1 (host-entget mock e)))))
-    (is (eq e head))))
+    (is (same-p e head))))
 
 (test ename-handent-eq-to-producer
   (let* ((mock (make-cador))
          (e (host-entmakex mock (make-line-data)))
          (handle (cdr (assoc 5 (host-entget mock e)))))
-    (is (eq e (host-handent mock handle)))))
+    (is (same-p e (host-handent mock handle)))))
 
 (test ename-ssname-eq-to-producer
   (let* ((mock (make-cador))
          (e (host-entmakex mock (make-line-data)))
          (set (host-ssget mock nil :mode (make-autolisp-string "X"))))
-    (is (eq e (host-ssname mock set 0)))
-    (is (member e (list (host-ssname mock set 0))))))
+    (is (same-p e (host-ssname mock set 0)))
+    (is (member e (list (host-ssname mock set 0)) :test #'same-p))))
 
 (test ename-distinct-entities-are-not-eq
   ;; Interning must not conflate different handles.
   (let* ((mock (make-cador))
          (a (host-entmakex mock (make-line-data)))
          (b (host-entmakex mock (make-line-data))))
-    (is (not (eq a b)))
+    (is (not (same-p a b)))
     (is (not (equal a b)))))
 
 ;;; --- the entget header: -1 0 5 [102 ...] 330 ----------------------
@@ -489,7 +489,7 @@ synthesized owner and reactor groups back in; neither may be stored."
                                                :key (lambda (p) (and (consp p) (car p))))))))
       (is (typep copy 'autolisp-ename))
       (is (null (member 330 (%stored-codes mock copy))))
-      (is (eq (%model-space-record mock)
+      (is (same-p (%model-space-record mock)
               (cdr (assoc 330 (host-entget mock copy))))))))
 
 (test entget-of-a-dictionary-member-has-the-reactor-group
@@ -505,8 +505,8 @@ synthesized owner and reactor groups back in; neither may be stored."
       (is (equal '(-1 0 5 102 330 102 330 100)
                  (mapcar #'car (subseq view 0 8))))
       (is (string= "{ACAD_REACTORS" (autolisp-string-value (cdr (fourth view)))))
-      (is (eq nod (cdr (fifth view))))
-      (is (eq nod (cdr (seventh view))))
+      (is (same-p nod (cdr (fifth view))))
+      (is (same-p nod (cdr (seventh view))))
       ;; entmod of that view stores no reactor group, and the owner once.
       (host-entmod mock view)
       (let ((stored (%stored-codes mock x)))
@@ -529,7 +529,7 @@ whose name the table already has, is refused
                                         (cons 2 "WALLS") (cons 70 0) (cons 62 1)
                                         (cons 6 "Continuous")))))
     (is (consp view))
-    (is (eq before (host-entlast mock)))
+    (is (same-p before (host-entlast mock)))
     (let ((found (host-tblsearch mock "LAYER" "WALLS")))
       (is (consp found))
       (is (eql 1 (cdr (assoc 62 found))))
@@ -567,8 +567,8 @@ whose name the table already has, is refused
                                                        (cons 2 "MADE") (cons 70 0))
                                                  groups))))
           (is (typep ename 'autolisp-ename) "~A" type)
-          (is (eq ename (host-tblobjname mock type "MADE")) "~A" type))))
-    (is (eq before (host-entlast mock)))))
+          (is (same-p ename (host-tblobjname mock type "MADE")) "~A" type))))
+    (is (same-p before (host-entlast mock)))))
 
 (test entmake-table-record-without-markers-and-defaults
   "As on BricsCAD V25 / V27 (sr-probe.lsp section F, 2026-12-14): a LAYER
@@ -579,7 +579,7 @@ and Continuous, and a record without a name is refused for that reason."
     (is (consp (host-entmake mock (list (cons 0 "LAYER") (cons 2 "NOMARK")
                                         (cons 70 0) (cons 62 2)
                                         (cons 6 "Continuous")))))
-    (is (eq before (host-entlast mock)))
+    (is (same-p before (host-entlast mock)))
     (let ((found (host-tblsearch mock "LAYER" "NOMARK")))
       (is (eql 2 (cdr (assoc 62 found)))))
     (is (consp (host-entmake mock (list (cons 0 "LAYER")
@@ -714,12 +714,12 @@ its handle as 105 and a (5 . \"\") after its 4."
              (is (equal '(146 348 60 61 292 282 141 142 63 361) (last (%tr-codes view) 10))
                  "~S" (%tr-codes view))
              (is (equal "SUN" (%tr-value sun 0)))
-             (is (equal active (%tr-value sun 330)))
+             (is (same-p active (%tr-value sun 330)))
              (is (equal '(-1 0 5 330 100 90 290 63 421 40 291 91 92 292 70 71 280)
                         (mapcar #'car sun))
                  "~S" (mapcar #'car sun))
              (is (eql 2455826 (%tr-value sun 91)))
-             (is (equal (%tr-value view 361)
+             (is (same-p (%tr-value view 361)
                         (%tr-value (host-entget mock active) 361))
                  "one SUN, made once"))
            (host-entmake mock (list (cons 0 "DIMSTYLE") (cons 2 "TRDIM3") (cons 70 0)))
@@ -795,8 +795,8 @@ style's 340; a VPORT may repeat a name, the first staying."
                (is (equal '(-1 0 105 330 100 100 2 70 3 41 77 140 271 340)
                           (mapcar #'car view))
                    "~S" (mapcar #'car view))
-               (is (equal style (%tr-value view 340)))
-               (is (equal style (%tr-value (host-tblsearch mock "DIMSTYLE" "TMDIM") 340)))))
+               (is (same-p style (%tr-value view 340)))
+               (is (same-p style (%tr-value (host-tblsearch mock "DIMSTYLE" "TMDIM") 340)))))
         (clautolisp.autolisp-runtime:set-runtime-session-dialect
          session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp))))))
 
@@ -813,7 +813,7 @@ latter with ERRNO 510 under BricsCAD when it has a 70 (V25 / V27, tr-probe,
     (is (null (host-entmakex mock (list (cons 0 "BLOCK_RECORD") (cons 2 "TRBR")))))
     (is (eq :missing-group clautolisp.autolisp-runtime:*entmake-failure-reason*))
     (is (null (host-tblsearch mock "BLOCK" "TRBR")))
-    (is (eq before (host-entlast mock)))))
+    (is (same-p before (host-entlast mock)))))
 
 (defun %points-of-curve (curve breaks count)
   "COUNT points in each piece of CURVE, as ELLIPSE-CURVE and SPLINE-CURVE give it."
@@ -830,7 +830,7 @@ curve lies on the side asked for."
                            (clautolisp.cador::cador-active-drawing mock) groups))
                   (offset (clautolisp.cador::%offset-curve mock source distance)))
              (multiple-value-bind (curve breaks)
-                 (if (eq kind :ellipse)
+                 (if (same-p kind :ellipse)
                      (clautolisp.autolisp-host:ellipse-curve groups)
                      (clautolisp.autolisp-host:spline-curve groups))
                (multiple-value-bind (curve* breaks*) (clautolisp.autolisp-host:spline-curve offset)

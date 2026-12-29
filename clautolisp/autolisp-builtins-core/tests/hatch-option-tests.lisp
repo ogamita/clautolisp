@@ -81,7 +81,7 @@
 
 (test hatch-boundaries-kept-and-separate
   (%hatch-answers
-   ("(cir 4.0) (setq r (hatch (list \"_A\" \"_R\" \"_Y\" \"\" p \"\")) h (last r)) (list (mapcar '(lambda (e) (of e '(0 90))) r) (= (cdr (assoc 330 (reverse (entget h)))) (car r)) (getvar \"HPBOUNDRETAIN\") (of h '(71 97)))"
+   ("(cir 4.0) (setq r (hatch (list \"_A\" \"_R\" \"_Y\" \"\" p \"\")) h (last r)) (list (mapcar '(lambda (e) (of e '(0 90))) r) (eq (cdr (assoc 330 (reverse (entget h)))) (car r)) (getvar \"HPBOUNDRETAIN\") (of h '(71 97)))"
     "((((0 . \"LWPOLYLINE\") (90 . 2)) ((0 . \"LWPOLYLINE\") (90 . 4)) ((0 . \"HATCH\"))) T 1 ((71 . 1) (97 . 1) (97 . 1)))")
    ("(setq c (box 330.0)) (list (mapcar '(lambda (e) (of e '(91))) (hatch (list \"_A\" \"_H\" \"_Y\" \"\" \"_S\" b c \"\" \"\"))) (order))"
     "((((91 . 1)) ((91 . 1))) (\"HATCH\" \"HATCH\" \"LWPOLYLINE\" \"LWPOLYLINE\"))")

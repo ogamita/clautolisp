@@ -66,10 +66,10 @@
   (let ((counted (%eval-here "*counted*"))
         (b (%eval-here "b")))
     (is (eql 2 (first counted)))
-    (is (eq b (second counted))))
+    (is (equalp b (second counted))))
   ;; entsel by a point on an object.
   (%eval-here "(command \"countsel\" a \"\" \"6,0\")")
-  (is (eq (%eval-here "b") (second (%eval-here "*counted*")))))
+  (is (equalp (%eval-here "b") (second (%eval-here "*counted*")))))
 
 (test lisp-command-sees-cmdactive-1
   ;; CMDACTIVE bit 1 while a LISP command runs from COMMAND; 0 otherwise.

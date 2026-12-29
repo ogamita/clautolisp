@@ -652,7 +652,7 @@ test sees its own first use."
            (data (host-entget mock record-ename)))
       (is (consp data))
       ;; (-1 . ename) head, the record's own groups, and the -2 entry.
-      (is (eq record-ename (cdr (assoc -1 data))))
+      (is (same-p record-ename (cdr (assoc -1 data))))
       (is (string= "SIGFIC_G"
                    (autolisp-string-value (cdr (assoc 2 data)))))
       (let ((entry (cdr (assoc -2 data))))
@@ -996,7 +996,7 @@ merely because an ATTDEF came back."
 
 (defun %test-dialect (name)
   "The dialect called NAME; :STRICT-WARN is strict in the warn mode."
-  (if (eq name :strict-warn)
+  (if (same-p name :strict-warn)
       (clautolisp.autolisp-reader:make-autolisp-dialect
        :name :strict :portability-warning-mode :warn)
       (clautolisp.autolisp-reader:find-autolisp-dialect name)))
@@ -1117,7 +1117,7 @@ entirely silent under --dialect autocad."
                   (is (null closing) "~A: ENDBLK returns nil" dialect)))
             (is (not (null (cador-find-table-record mock :block-record "SIGFIC_X"))))
             ;; the ename BLOCK returned IS the one tblobjname gives
-            (is (eq header (host-tblobjname mock "BLOCK" "SIGFIC_X")))
+            (is (same-p header (host-tblobjname mock "BLOCK" "SIGFIC_X")))
             (let ((first (host-entnext mock header)))
               (is (not (null first)))
               (is (null (host-entnext mock first)) "no ENDBLK in the walk"))

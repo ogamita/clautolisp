@@ -551,10 +551,10 @@ AutoCAD, a turn less than nothing on BricsCAD when they have changed (probe-hatc
     (loop
       (cond ((or (null tokens) (%note-input-end (first tokens))) (return))
             ((%command-token-point (first tokens))
-             (let ((before (host-entlast host)))
+             (let ((before (%entlast-entity host)))
                (setf tokens (%cmd-pline host tokens))
                (let ((entity (%entlast-entity host)))
-                 (unless (or (equal before (host-entlast host)) (null entity))
+                 (unless (or (null entity) (eq before entity))
                    (unless retained (push entity (hg-temporary hatching)))
                    (when (%closed-boundary-p entity) (push entity (hg-objects hatching)))))))
             (t (when (equal (first tokens) "") (pop tokens)) (return))))

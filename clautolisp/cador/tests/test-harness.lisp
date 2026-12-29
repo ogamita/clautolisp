@@ -5,6 +5,12 @@
 
 (in-suite cador-suite)
 
+(defun same-p (a b)
+  "EQL, or two names of one entity: each call of the host makes a new one."
+  (or (eql a b)
+      (and (typep a 'autolisp-ename) (typep b 'autolisp-ename)
+           (equal (autolisp-ename-value a) (autolisp-ename-value b)))))
+
 (defun call-with-cador-suite-environment (thunk)
   "Call THUNK in the state the cador suite tests: the host BELOW the
 builtins layer, so COM points cross as plain lists and no vla-* facade

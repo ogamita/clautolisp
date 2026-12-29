@@ -96,5 +96,5 @@ returns no ename, and ENTLAST / ENTNEXT skip non-graphical objects."
                                         (cons 100 (mk-str "AcDbXrecord"))
                                         (cons 330 layer0) (cons 1 (mk-str "z"))))))
       (let ((body (%xr-plain (host-entget mock x))))
-        (is (eq layer0 (cdr (assoc 330 body))))
+        (is (same-p layer0 (cdr (assoc 330 body))))
         (is (equal "z" (cdr (assoc 1 body))))))))

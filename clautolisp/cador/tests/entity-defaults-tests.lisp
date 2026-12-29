@@ -92,4 +92,4 @@
                          '("AcDbEntity" 67 410 8 "AcDbVertex" "AcDb2dVertex" 10 40 41 42 70 50))
                      vertex-codes)
               "~A VERTEX: ~S" dialect vertex-codes)
-          (is (eq header (cdr (assoc -2 (host-entget mock seqend)))) "~A SEQEND -2" dialect))))))
+          (is (same-p header (cdr (assoc -2 (host-entget mock seqend)))) "~A SEQEND -2" dialect))))))

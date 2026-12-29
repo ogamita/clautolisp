@@ -25,7 +25,7 @@
   (let ((mock (make-cador)))
     (let ((nod (host-namedobjdict mock))
           (x   (make-xrecord-ename mock "hello")))
-      (is (eq x (host-dictadd mock nod (mk-str "MYREC") x)))
+      (is (same-p x (host-dictadd mock nod (mk-str "MYREC") x)))
       (let ((found (host-dictsearch mock nod (mk-str "MYREC"))))
         (is (consp found))
         ;; entget-style: (-1 . ename) head + (0 . "XRECORD")
@@ -156,7 +156,7 @@
         (dolist (p entries)
           (is (typep (cdr p) 'autolisp-ename))
           (is (consp (host-entget mock (cdr p)))))
-        (is (member x (mapcar #'cdr entries) :test #'eq))
+        (is (member x (mapcar #'cdr entries) :test #'same-p))
         ;; The root dictionary's owner is the null handle: an ename (not
         ;; a string), whose entget is NIL -- no error. Measured on AutoCAD 2022
         ;; (2026-10-08); BricsCAD omits the pair (pointer-dialect-tests).
@@ -166,15 +166,15 @@
       ;; dictsearch / dictnext member views: the owner 330 is the
       ;; dictionary's ename, EQ to (namedobjdict).
       (let ((found (host-dictsearch mock nod (mk-str "PTR"))))
-        (is (eq nod (cdr (assoc 330 found))))
+        (is (same-p nod (cdr (assoc 330 found))))
         (is (typep (cdr (assoc 5 found)) 'autolisp-string)))
       (let ((walked nil))
         (loop for v = (host-dictnext mock nod :rewind (null walked))
               while v
               do (setf walked t)
-                 (when (eq x (cdr (assoc -1 v)))
-                   (is (eq nod (cdr (assoc 330 v))))))
-        (is (eq t walked))))))
+                 (when (same-p x (cdr (assoc -1 v)))
+                   (is (same-p nod (cdr (assoc 330 v))))))
+        (is (same-p t walked))))))
 
 (test xrecord-read-back-has-the-280-flag-before-its-data
   ;; SCHMS reads an xrecord back with (cddr (member '(100 . "AcDbXrecord")

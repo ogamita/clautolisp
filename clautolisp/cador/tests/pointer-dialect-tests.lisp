@@ -47,7 +47,7 @@
       ;; 320 as a string is fine and reads back a string; 340 an ename.
       (let* ((x (%pd-xrecord mock (cons 340 line) (cons 320 (mk-str h))))
              (view (host-entget mock x)))
-        (is (eq line (cdr (assoc 340 view))))
+        (is (same-p line (cdr (assoc 340 view))))
         (is (typep (cdr (assoc 320 view)) 'autolisp-string))
         ;; entmod with a string pointer: refused.
         (is (%pd-mentions (%pd-error-text
@@ -84,7 +84,7 @@
                         "bad argument type <(320 . \""))
       ;; 320 as an ENAME reads back an ENAME (EQ).
       (let ((view (host-entget mock (%pd-xrecord mock (cons 320 line)))))
-        (is (eq line (cdr (assoc 320 view)))))
+        (is (same-p line (cdr (assoc 320 view)))))
       ;; The null pointer is omitted.
       (is (null (assoc 330 (host-entget mock (host-namedobjdict mock)))))
       ;; XRECORD without the marker: accepted, marker + (280 . 1) synthesised.
@@ -111,7 +111,7 @@
            (err (%pd-stderr (lambda ()
                               (setf x (%pd-xrecord mock (cons 340 (mk-str (autolisp-ename-value line)))))))))
       (is (%pd-mentions err "[entmake-pointer-value]"))
-      (is (eq line (cdr (assoc 340 (host-entget mock x))))))))
+      (is (same-p line (cdr (assoc 340 (host-entget mock x))))))))
 
 (test lax-dialect-accepts-a-string-pointer-silently
   (%with-dialect (:lax)
@@ -121,7 +121,7 @@
            (err (%pd-stderr (lambda ()
                               (setf x (%pd-xrecord mock (cons 340 (mk-str (autolisp-ename-value line)))))))))
       (is (string= "" err))
-      (is (eq line (cdr (assoc 340 (host-entget mock x))))))))
+      (is (same-p line (cdr (assoc 340 (host-entget mock x))))))))
 
 (test erased-pointer-target-is-the-same-ename-on-both-products
   (dolist (dialect '(:autocad :bricscad))
@@ -131,7 +131,7 @@
              (x (%pd-xrecord mock (cons 340 gone))))
         (host-entdel mock gone)
         (let ((p (cdr (assoc 340 (host-entget mock x)))))
-          (is (eq gone p))
+          (is (same-p gone p))
           (is (null (host-entget mock p))))))))
 
 ;;; --- where the owner 330 stands in the entget header ---------------
@@ -201,7 +201,7 @@ NOD holds the product's default entries, which entnext does not walk."
                        '(-1 0 5 102 360 102 330 100 100 2 70 62 6 290 370 390 347 348))
                    (mapcar #'car view))
             "~A layer record: ~S" dialect (mapcar #'car view))
-        (is (eq layer (host-handent mock (cdr (assoc 5 view)))) "~A handent" dialect)
+        (is (same-p layer (host-handent mock (cdr (assoc 5 view)))) "~A handent" dialect)
         (let ((table (host-entget mock (cdr (assoc 330 view)))))
           (is (equal "TABLE" (autolisp-string-value (cdr (assoc 0 table)))))
           (is (equal "LAYER" (autolisp-string-value (cdr (assoc 2 table)))))
@@ -217,19 +217,19 @@ NOD holds the product's default entries, which entnext does not walk."
                (record (cdr (assoc 330 (host-entget mock ms)))))
           (is (equal "BLOCK" (%rt-type mock ms)))
           (is (equal "BLOCK_RECORD" (%rt-type mock record)))
-          (is (eq record (cdr (assoc 330 (host-entget mock line)))) "~A LINE's owner" dialect))
+          (is (same-p record (cdr (assoc 330 (host-entget mock line)))) "~A LINE's owner" dialect))
         (let ((block (host-entmakex mock (list (cons 0 "BLOCK") (cons 2 "RT1") (cons 70 0)
                                                (list 10 0.0d0 0.0d0 0.0d0)))))
           (host-entmakex mock (make-line-data))
           (host-entmakex mock (list (cons 0 "ENDBLK")))
-          (is (eq block (host-tblobjname mock "BLOCK" "RT1")))
+          (is (same-p block (host-tblobjname mock "BLOCK" "RT1")))
           (is (equal (if bricscad
                          '(-1 0 5 330 100 67 8 100 2 70 71 10 3 1 -2)
                          '(-1 0 330 5 100 67 8 100 70 10 -2 2 1))
                      (mapcar #'car (host-entget mock block)))
               "~A BLOCK: ~S" dialect (mapcar #'car (host-entget mock block)))
           (is (equal "LINE" (%rt-type mock (host-entnext mock block))))
-          (is (eq block (host-handent mock (autolisp-string-value
+          (is (same-p block (host-handent mock (autolisp-string-value
                                             (cdr (assoc 5 (host-entget mock block))))))))
         ;; item 5: the named-object dictionary
         (let ((keys (loop for (code . value) in (host-entget mock (host-namedobjdict mock))
@@ -243,10 +243,10 @@ NOD holds the product's default entries, which entnext does not walk."
               "~A NOD: ~S" dialect keys)
           (dolist (key '("ACAD_GROUP" "ACAD_LAYOUT" "ACAD_MATERIAL" "ACAD_PLOTSTYLENAME"))
             (is (member key keys :test #'string=)))
-          (is (eq (not bricscad) (and (member "ACAD_COLOR" keys :test #'string=) t)))
-          (is (eq bricscad (and (member "ACAD_IMAGE_DICT" keys :test #'string=) t))))
+          (is (same-p (not bricscad) (and (member "ACAD_COLOR" keys :test #'string=) t)))
+          (is (same-p bricscad (and (member "ACAD_IMAGE_DICT" keys :test #'string=) t))))
         ;; the walk sees the LINE only, no dictionary
-        (is (eq line (host-entnext mock nil)))
+        (is (same-p line (host-entnext mock nil)))
         (is (null (host-entnext mock line)))))))
 
 
@@ -271,14 +271,14 @@ and LAYER TABLE carry their extension dictionaries, BricsCAD's none."
         ;; layouts, English-named, each pointing at its block record
         (is (equal "LAYOUT" (autolisp-string-value (cdr (assoc 0 model)))))
         (is (not (null (%dc-member mock layouts "Layout1"))) "~A Layout1" dialect)
-        (is (find (%model-space-record mock) model
+        (is (find (%model-space-record mock) model :test #'same-p
                   :key (lambda (p) (and (eql 330 (car p)) (cdr p))))
             "~A Model's block record" dialect)
         ;; the scale list: A0 is 1:1
         (let ((a0 (%dc-member mock scales "A0")))
           (is (equal "1:1" (autolisp-string-value (cdr (assoc 300 a0))))))
         ;; the mleader style's text style is the STYLE record Standard
-        (is (eq (host-tblobjname mock "STYLE" "Standard") (cdr (assoc 342 mleader))))
+        (is (same-p (host-tblobjname mock "STYLE" "Standard") (cdr (assoc 342 mleader))))
         ;; the variables
         (let ((v (%dc-member mock (%dc-member mock nod "AcDbVariableDictionary") "CANNOSCALE")))
           (is (equal "1:1" (autolisp-string-value (cdr (assoc 1 v))))))
@@ -315,7 +315,7 @@ space's LAYOUT (340) and the INSERTs referencing it ({BLKREFS 331})."
         (let* ((ms (host-tblobjname mock "BLOCK" "*Model_Space"))
                (record (host-entget mock (cdr (assoc 330 (host-entget mock ms)))))
                (pointers (remove 360 record :key #'car :test-not #'eql)))
-          (is (member ms pointers :key #'cdr) "~A record's 360 is its BLOCK" dialect)
+          (is (member ms pointers :test #'same-p :key #'cdr) "~A record's 360 is its BLOCK" dialect)
           (is (equal "Model" (autolisp-string-value
                               (cdr (assoc 410 (host-entget mock ms))))))
           (is (equal "LAYOUT" (autolisp-string-value
@@ -331,7 +331,7 @@ space's LAYOUT (340) and the INSERTs referencing it ({BLKREFS 331})."
                                                           mock (host-tblobjname mock "BLOCK" "BR1")))))))
           (is (equal '(2 360 102 331 102 70 280 281) (mapcar #'car (nthcdr 6 record)))
               "~A BR1 record: ~S" dialect (mapcar #'car record))
-          (is (eq insert (cdr (assoc 331 record)))))))))
+          (is (same-p insert (cdr (assoc 331 record)))))))))
 
 (test layer-348-follows-autocad-under-autocad-and-lax
   "Layer 0's 348: AutoCAD lists it, pointing at an erased object (entget nil;
@@ -344,7 +344,7 @@ AutoCAD and lax dialects follow AutoCAD, the others BricsCAD (pjb,
         (let* ((mock (make-cador))
                (view (host-entget mock (host-tblobjname mock "LAYER" "0")))
                (pointer (cdr (assoc 348 view))))
-          (is (eq listed (and pointer t)) "~A 348" dialect)
+          (is (same-p listed (and pointer t)) "~A 348" dialect)
           (when pointer
             (is (null (host-entget mock pointer)) "~A 348 is erased" dialect))
           (is (eql 0 (clautolisp.drawing:drawing-dbmod
@@ -367,9 +367,9 @@ block's entities does not end on it."
                        '(-1 0 330 5 100 67 410 8 100))
                    (mapcar #'car view))
             "~A ENDBLK: ~S" dialect (mapcar #'car view))
-        (is (eq (cdr (assoc 330 (host-entget mock ps))) (cdr (assoc 330 view))))
-        (is (eq endblk (host-handent mock (autolisp-string-value (cdr (assoc 5 view))))))
-        (is (eq endblk (cdr (assoc -2 (host-tblsearch mock "BLOCK" "*Paper_Space")))))
+        (is (same-p (cdr (assoc 330 (host-entget mock ps))) (cdr (assoc 330 view))))
+        (is (same-p endblk (host-handent mock (autolisp-string-value (cdr (assoc 5 view))))))
+        (is (same-p endblk (cdr (assoc -2 (host-tblsearch mock "BLOCK" "*Paper_Space")))))
         ;; a block with contents: -2 is its first entity, the walk ends on nil
         (host-entmakex mock (list (cons 0 "BLOCK") (cons 2 "EB1") (cons 70 0)
                                   (list 10 0.0d0 0.0d0 0.0d0)))
@@ -433,9 +433,9 @@ sections 11 and 14)."
              (line (%pd-line mock))
              (x (%pd-xrecord mock (cons 1 "last")))
              (d (host-entmakex mock (list (cons 0 "DICTIONARY") (cons 100 "AcDbDictionary")))))
-        (is (eq line (host-entlast mock)) "~A after XRECORD + DICTIONARY" dialect)
+        (is (same-p line (host-entlast mock)) "~A after XRECORD + DICTIONARY" dialect)
         (host-dictadd mock (host-namedobjdict mock) (make-autolisp-string "LASTX") x)
-        (is (eq line (host-entlast mock)) "~A after dictadd" dialect)
+        (is (same-p line (host-entlast mock)) "~A after dictadd" dialect)
         (is (null (host-entnext mock line)))
         (is (not (null d)))))))
 
@@ -447,17 +447,17 @@ and an unmeasured units the product's other units."
   (let ((table clautolisp.cador::*measured-default-objects*))
     (flet ((set-of (key) (clautolisp.cador::%measured-set key table))
            (row (key) (cdr (assoc key table :test #'equal))))
-      (is (eq (row '(:bricscad :imperial 25)) (set-of '(:bricscad :imperial 25))))
-      (is (eq (row '(:bricscad :imperial 26)) (set-of '(:bricscad :imperial 26))))
-      (is (eq (row '(:bricscad :imperial 26)) (set-of '(:bricscad :imperial nil))))
-      (is (eq (row '(:bricscad :imperial 25)) (set-of '(:bricscad :imperial 23))))
-      (is (eq (row '(:autocad :metric 2022)) (set-of '(:autocad :metric 2018))))
-      (is (eq (row '(:autocad :imperial 2022)) (set-of '(:autocad :imperial 2026))))
+      (is (same-p (row '(:bricscad :imperial 25)) (set-of '(:bricscad :imperial 25))))
+      (is (same-p (row '(:bricscad :imperial 26)) (set-of '(:bricscad :imperial 26))))
+      (is (same-p (row '(:bricscad :imperial 26)) (set-of '(:bricscad :imperial nil))))
+      (is (same-p (row '(:bricscad :imperial 25)) (set-of '(:bricscad :imperial 23))))
+      (is (same-p (row '(:autocad :metric 2022)) (set-of '(:autocad :metric 2018))))
+      (is (same-p (row '(:autocad :imperial 2022)) (set-of '(:autocad :imperial 2026))))
       ;; V25's metric template, measured 2026-10-25 (job 17451032321): its
       ;; own set, not V26's (its Model layout has an ISO A4 page setup)
-      (is (eq (row '(:bricscad :metric 25)) (set-of '(:bricscad :metric 25))))
-      (is (not (eq (row '(:bricscad :metric 26)) (set-of '(:bricscad :metric 25)))))
-      (is (eq (row '(:bricscad :metric 25)) (set-of '(:bricscad :metric 23)))))))
+      (is (same-p (row '(:bricscad :metric 25)) (set-of '(:bricscad :metric 25))))
+      (is (not (same-p (row '(:bricscad :metric 26)) (set-of '(:bricscad :metric 25)))))
+      (is (same-p (row '(:bricscad :metric 25)) (set-of '(:bricscad :metric 23)))))))
 
 ;;; --- The VPORT *Active record mirrors the viewport sysvars ---------------
 ;;; vport-active-snapang-and-handle. dxf-angles probe: after

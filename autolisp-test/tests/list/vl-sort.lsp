@@ -3,7 +3,8 @@
 (deftest "vl-sort-numeric-ascending"
   '((operator . "VL-SORT") (area . "list") (profile . strict))
   '(vl-sort '(3 1 4 1 5 9 2 6) '<)
-  '(1 1 2 3 4 5 6 9))
+  ;; an integer that comes twice is left out, on AutoCAD 2022 and BricsCAD V25 (probe-vl-sort-duplicates.lsp)
+  '(1 2 3 4 5 6 9))
 
 (deftest "vl-sort-numeric-descending"
   '((operator . "VL-SORT") (area . "list") (profile . strict))

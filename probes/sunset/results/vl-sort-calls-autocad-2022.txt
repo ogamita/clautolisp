@@ -1,0 +1,178 @@
+product "AutoCAD"
+VL-SORT LT (1 2) -> (1 2) calls 21
+VL-SORT-I LT (1 2) -> (0 1) calls 12
+VL-SORT LE (1 2) -> (1 2) calls 21
+VL-SORT-I LE (1 2) -> (0 1) calls 12
+VL-SORT NV (1 2) -> (1 2) calls 21
+VL-SORT-I NV (1 2) -> (1 0) calls 12
+VL-SORT AL (1 2) -> (2 1) calls 21
+VL-SORT-I AL (1 2) -> (0 1) calls 12
+VL-SORT LT (2 1) -> (1 2) calls 12
+VL-SORT-I LT (2 1) -> (1 0) calls 21
+VL-SORT LE (2 1) -> (1 2) calls 12
+VL-SORT-I LE (2 1) -> (1 0) calls 21
+VL-SORT NV (2 1) -> (2 1) calls 12
+VL-SORT-I NV (2 1) -> (1 0) calls 21
+VL-SORT AL (2 1) -> (1 2) calls 12
+VL-SORT-I AL (2 1) -> (0 1) calls 21
+VL-SORT LT (1 1) -> (1) calls
+VL-SORT-I LT (1 1) -> (1 0) calls 11
+VL-SORT LE (1 1) -> (1) calls
+VL-SORT-I LE (1 1) -> (0 1) calls 11
+VL-SORT NV (1 1) -> (1) calls
+VL-SORT-I NV (1 1) -> (1 0) calls 11
+VL-SORT AL (1 1) -> (1) calls
+VL-SORT-I AL (1 1) -> (0 1) calls 11
+VL-SORT LT (1 2 3) -> (1 2 3) calls 32 21
+VL-SORT-I LT (1 2 3) -> (0 1 2) calls 12 13 23
+VL-SORT LE (1 2 3) -> (1 2 3) calls 32 21
+VL-SORT-I LE (1 2 3) -> (0 1 2) calls 12 13 23
+VL-SORT NV (1 2 3) -> (1 2 3) calls 32 21
+VL-SORT-I NV (1 2 3) -> (2 1 0) calls 12 23
+VL-SORT AL (1 2 3) -> (3 2 1) calls 32 31 21
+VL-SORT-I AL (1 2 3) -> (0 1 2) calls 12 13 23
+VL-SORT LT (3 2 1) -> (1 2 3) calls 12 13 23
+VL-SORT-I LT (3 2 1) -> (2 1 0) calls 32 21
+VL-SORT LE (3 2 1) -> (1 2 3) calls 12 13 23
+VL-SORT-I LE (3 2 1) -> (2 1 0) calls 32 21
+VL-SORT NV (3 2 1) -> (3 2 1) calls 12 23
+VL-SORT-I NV (3 2 1) -> (2 1 0) calls 32 21
+VL-SORT AL (3 2 1) -> (1 2 3) calls 12 13 23
+VL-SORT-I AL (3 2 1) -> (0 1 2) calls 32 31 21
+VL-SORT LT (2 1 2) -> (1 2) calls 21 12
+VL-SORT-I LT (2 1 2) -> (1 2 0) calls 21 12 22
+VL-SORT LE (2 1 2) -> (1 2) calls 21 12
+VL-SORT-I LE (2 1 2) -> (1 0 2) calls 21 12 22
+VL-SORT NV (2 1 2) -> (2 1 2) calls 21 12
+VL-SORT-I NV (2 1 2) -> (2 1 0) calls 21 12
+VL-SORT AL (2 1 2) -> (2 1) calls 21
+VL-SORT-I AL (2 1 2) -> (0 1 2) calls 21 22 12
+VL-SORT LT (1 2 1) -> (1 2) calls 12
+VL-SORT-I LT (1 2 1) -> (2 0 1) calls 12 11
+VL-SORT LE (1 2 1) -> (1 2) calls 12
+VL-SORT-I LE (1 2 1) -> (0 2 1) calls 12 11 21
+VL-SORT NV (1 2 1) -> (1 2 1) calls 12 21
+VL-SORT-I NV (1 2 1) -> (2 1 0) calls 12 21
+VL-SORT AL (1 2 1) -> (1 2) calls 12
+VL-SORT-I AL (1 2 1) -> (0 1 2) calls 12 11 21
+VL-SORT LT (3 1 2) -> (1 2 3) calls 21 13 23
+VL-SORT-I LT (3 1 2) -> (1 2 0) calls 31 12 32
+VL-SORT LE (3 1 2) -> (1 2 3) calls 21 13 23
+VL-SORT-I LE (3 1 2) -> (1 2 0) calls 31 12 32
+VL-SORT NV (3 1 2) -> (3 1 2) calls 21 13
+VL-SORT-I NV (3 1 2) -> (2 1 0) calls 31 12
+VL-SORT AL (3 1 2) -> (2 1 3) calls 21 23 13
+VL-SORT-I AL (3 1 2) -> (0 1 2) calls 31 32 12
+VL-SORT LT (1 2 3 4) -> (1 2 3 4) calls 21 43 31 32
+VL-SORT-I LT (1 2 3 4) -> (0 1 2 3) calls 34 12 13 23
+VL-SORT LE (1 2 3 4) -> (1 2 3 4) calls 21 43 31 32
+VL-SORT-I LE (1 2 3 4) -> (0 1 2 3) calls 34 12 13 23
+VL-SORT NV (1 2 3 4) -> (1 2 3 4) calls 21 43 31 32
+VL-SORT-I NV (1 2 3 4) -> (3 2 1 0) calls 34 12 24 23
+VL-SORT AL (1 2 3 4) -> (4 3 2 1) calls 21 43 42 32
+VL-SORT-I AL (1 2 3 4) -> (0 1 2 3) calls 34 12 13 23
+VL-SORT LT (4 3 2 1) -> (1 2 3 4) calls 34 12 13 23
+VL-SORT-I LT (4 3 2 1) -> (3 2 1 0) calls 21 43 31 32
+VL-SORT LE (4 3 2 1) -> (1 2 3 4) calls 34 12 13 23
+VL-SORT-I LE (4 3 2 1) -> (3 2 1 0) calls 21 43 31 32
+VL-SORT NV (4 3 2 1) -> (4 3 2 1) calls 34 12 24 23
+VL-SORT-I NV (4 3 2 1) -> (3 2 1 0) calls 21 43 31 32
+VL-SORT AL (4 3 2 1) -> (1 2 3 4) calls 34 12 13 23
+VL-SORT-I AL (4 3 2 1) -> (0 1 2 3) calls 21 43 42 32
+VL-SORT LT (3 1 2 1) -> (1 2 3) calls 13 12 13 23
+VL-SORT-I LT (3 1 2 1) -> (3 1 2 0) calls 21 31 11 12 32
+VL-SORT LE (3 1 2 1) -> (1 2 3) calls 13 12 13 23
+VL-SORT-I LE (3 1 2 1) -> (1 3 2 0) calls 21 31 11 31 32
+VL-SORT NV (3 1 2 1) -> (3 1 2 1) calls 13 12 23 21
+VL-SORT-I NV (3 1 2 1) -> (3 2 1 0) calls 21 31 11 12
+VL-SORT AL (3 1 2 1) -> (1 2 3) calls 13 12 13 23
+VL-SORT-I AL (3 1 2 1) -> (0 1 2 3) calls 21 31 32 12
+VL-SORT LT (2 2 1 1) -> (1 2) calls 12
+VL-SORT-I LT (2 2 1 1) -> (3 2 1 0) calls 11 22 21 21
+VL-SORT LE (2 2 1 1) -> (1 2) calls 12
+VL-SORT-I LE (2 2 1 1) -> (2 3 0 1) calls 11 22 21 21
+VL-SORT NV (2 2 1 1) -> (2 1) calls 12
+VL-SORT-I NV (2 2 1 1) -> (3 2 1 0) calls 11 22 21 21
+VL-SORT AL (2 2 1 1) -> (1 2) calls 12
+VL-SORT-I AL (2 2 1 1) -> (0 1 2 3) calls 11 22 21 21
+VL-SORT LT (1 2 3 4 5) -> (1 2 3 4 5) calls 21 54 43 31 32
+VL-SORT-I LT (1 2 3 4 5) -> (0 1 2 3 4) calls 45 12 13 23 14 24 34
+VL-SORT LE (1 2 3 4 5) -> (1 2 3 4 5) calls 21 54 43 31 32
+VL-SORT-I LE (1 2 3 4 5) -> (0 1 2 3 4) calls 45 12 13 23 14 24 34
+VL-SORT NV (1 2 3 4 5) -> (1 2 3 4 5) calls 21 54 43 31 32
+VL-SORT-I NV (1 2 3 4 5) -> (4 3 2 1 0) calls 45 12 23 35 34
+VL-SORT AL (1 2 3 4 5) -> (5 4 3 2 1) calls 21 54 53 43 52 42 32
+VL-SORT-I AL (1 2 3 4 5) -> (0 1 2 3 4) calls 45 12 13 23 14 24 34
+VL-SORT LT (3 1 2 1 3) -> (1 2 3) calls 13 31 12 32 13 23
+VL-SORT-I LT (3 1 2 1 3) -> (3 1 2 4 0) calls 13 31 12 32 11 13 23 33
+VL-SORT LE (3 1 2 1 3) -> (1 2 3) calls 13 31 12 32 13 23
+VL-SORT-I LE (3 1 2 1 3) -> (1 3 2 0 4) calls 13 31 12 32 11 21 23 33
+VL-SORT NV (3 1 2 1 3) -> (3 1 2 1 3) calls 13 31 12 23 21
+VL-SORT-I NV (3 1 2 1 3) -> (4 3 2 1 0) calls 13 31 12 23 21
+VL-SORT AL (3 1 2 1 3) -> (3 1 2 3) calls 13 31 32 12 31 13 23
+VL-SORT-I AL (3 1 2 1 3) -> (0 1 2 3 4) calls 13 31 32 12 31 11 21
+VL-SORT LT (5 4 3 2 1) -> (1 2 3 4 5) calls 45 12 13 23 14 24 34
+VL-SORT-I LT (5 4 3 2 1) -> (4 3 2 1 0) calls 21 54 43 31 32
+VL-SORT LE (5 4 3 2 1) -> (1 2 3 4 5) calls 45 12 13 23 14 24 34
+VL-SORT-I LE (5 4 3 2 1) -> (4 3 2 1 0) calls 21 54 43 31 32
+VL-SORT NV (5 4 3 2 1) -> (5 4 3 2 1) calls 45 12 23 35 34
+VL-SORT-I NV (5 4 3 2 1) -> (4 3 2 1 0) calls 21 54 43 31 32
+VL-SORT AL (5 4 3 2 1) -> (1 2 3 4 5) calls 45 12 13 23 14 24 34
+VL-SORT-I AL (5 4 3 2 1) -> (0 1 2 3 4) calls 21 54 53 43 52 42 32
+VL-SORT LT (3 1 2 1 3 3) -> (1 2 3) calls 21 13 23 31 12 32
+VL-SORT-I LT (3 1 2 1 3 3) -> (3 1 2 5 4 0) calls 13 13 33 31 12 32 11 13 23 33 33
+VL-SORT LE (3 1 2 1 3 3) -> (1 2 3) calls 21 13 23 31 12 32
+VL-SORT-I LE (3 1 2 1 3 3) -> (1 3 2 0 4 5) calls 13 13 33 31 12 32 11 21 23 33
+VL-SORT NV (3 1 2 1 3 3) -> (3 2 1 3) calls 21 13 31 13 12
+VL-SORT-I NV (3 1 2 1 3 3) -> (5 4 3 2 1 0) calls 13 33 31 12 23 23 21
+VL-SORT AL (3 1 2 1 3 3) -> (3 1 2 1 3) calls 21 23 13 31 32 12
+VL-SORT-I AL (3 1 2 1 3 3) -> (0 1 2 3 4 5) calls 13 13 33 31 32 12 31 11 21
+VL-SORT LT (1 1 2 2 1 1) -> (1 2) calls 21 12 12
+VL-SORT-I LT (1 1 2 2 1 1) -> (5 4 1 0 3 2) calls 21 11 11 12 12 11 11 12 12 22
+VL-SORT LE (1 1 2 2 1 1) -> (1 2) calls 21 12 12
+VL-SORT-I LE (1 1 2 2 1 1) -> (0 1 4 5 2 3) calls 21 11 21 11 12 12 11 11 21 21 22
+VL-SORT NV (1 1 2 2 1 1) -> (1 2 1) calls 21 12 21
+VL-SORT-I NV (1 1 2 2 1 1) -> (5 4 3 2 1 0) calls 21 11 11 12 21 21 22
+VL-SORT AL (1 1 2 2 1 1) -> (1 2 1) calls 21 21 12 12 21
+VL-SORT-I AL (1 1 2 2 1 1) -> (0 1 2 3 4 5) calls 21 21 11 11 12 12 12 12 22
+VL-SORT LT (6 5 4 3 2 1 0) -> (0 1 2 3 4 5 6) calls 45 46 56 23 01 02 12 04 14 24 34
+VL-SORT-I LT (6 5 4 3 2 1 0) -> (6 5 4 3 2 1 0) calls 21 10 43 65 53 54 30 31 32
+VL-SORT LE (6 5 4 3 2 1 0) -> (0 1 2 3 4 5 6) calls 45 46 56 23 01 02 12 04 14 24 34
+VL-SORT-I LE (6 5 4 3 2 1 0) -> (6 5 4 3 2 1 0) calls 21 10 43 65 53 54 30 31 32
+VL-SORT NV (6 5 4 3 2 1 0) -> (6 5 4 3 2 1 0) calls 45 56 23 01 13 12 36 35 34
+VL-SORT-I NV (6 5 4 3 2 1 0) -> (6 5 4 3 2 1 0) calls 21 10 43 65 53 54 30 31 32
+VL-SORT AL (6 5 4 3 2 1 0) -> (0 1 2 3 4 5 6) calls 45 46 56 23 01 02 12 04 14 24 34
+VL-SORT-I AL (6 5 4 3 2 1 0) -> (0 1 2 3 4 5 6) calls 21 20 10 43 65 64 54 62 52 42 32
+VL-SORT LT (1.0 1.0) -> (1.0 1.0) calls 1.01.0
+VL-SORT-I LT (1.0 1.0) -> (1 0) calls 1.01.0
+VL-SORT LE (1.0 1.0) -> (1.0 1.0) calls 1.01.0
+VL-SORT-I LE (1.0 1.0) -> (0 1) calls 1.01.0
+VL-SORT NV (1.0 1.0) -> (1.0 1.0) calls 1.01.0
+VL-SORT-I NV (1.0 1.0) -> (1 0) calls 1.01.0
+VL-SORT AL (1.0 1.0) -> (1.0 1.0) calls 1.01.0
+VL-SORT-I AL (1.0 1.0) -> (0 1) calls 1.01.0
+VL-SORT LT (1.0 2.0 1.0) -> (1.0 1.0 2.0) calls 1.02.0 1.01.0
+VL-SORT-I LT (1.0 2.0 1.0) -> (2 0 1) calls 1.02.0 1.01.0
+VL-SORT LE (1.0 2.0 1.0) -> (1.0 1.0 2.0) calls 1.02.0 1.01.0 2.01.0
+VL-SORT-I LE (1.0 2.0 1.0) -> (0 2 1) calls 1.02.0 1.01.0 2.01.0
+VL-SORT NV (1.0 2.0 1.0) -> (1.0 2.0 1.0) calls 1.02.0 2.01.0
+VL-SORT-I NV (1.0 2.0 1.0) -> (2 1 0) calls 1.02.0 2.01.0
+VL-SORT AL (1.0 2.0 1.0) -> (1.0 2.0 1.0) calls 1.02.0 1.01.0 2.01.0
+VL-SORT-I AL (1.0 2.0 1.0) -> (0 1 2) calls 1.02.0 1.01.0 2.01.0
+VL-SORT LT (3.0 1.0 2.0 1.0 3.0) -> (1.0 1.0 2.0 3.0 3.0) calls 1.03.0 3.01.0 1.02.0 3.02.0 1.01.0 1.03.0 2.03.0 3.03.0
+VL-SORT-I LT (3.0 1.0 2.0 1.0 3.0) -> (3 1 2 4 0) calls 1.03.0 3.01.0 1.02.0 3.02.0 1.01.0 1.03.0 2.03.0 3.03.0
+VL-SORT LE (3.0 1.0 2.0 1.0 3.0) -> (1.0 1.0 2.0 3.0 3.0) calls 1.03.0 3.01.0 1.02.0 3.02.0 1.01.0 2.01.0 2.03.0 3.03.0
+VL-SORT-I LE (3.0 1.0 2.0 1.0 3.0) -> (1 3 2 0 4) calls 1.03.0 3.01.0 1.02.0 3.02.0 1.01.0 2.01.0 2.03.0 3.03.0
+VL-SORT NV (3.0 1.0 2.0 1.0 3.0) -> (3.0 1.0 2.0 1.0 3.0) calls 1.03.0 3.01.0 1.02.0 2.03.0 2.01.0
+VL-SORT-I NV (3.0 1.0 2.0 1.0 3.0) -> (4 3 2 1 0) calls 1.03.0 3.01.0 1.02.0 2.03.0 2.01.0
+VL-SORT AL (3.0 1.0 2.0 1.0 3.0) -> (3.0 1.0 2.0 1.0 3.0) calls 1.03.0 3.01.0 3.02.0 1.02.0 3.01.0 1.01.0 2.01.0
+VL-SORT-I AL (3.0 1.0 2.0 1.0 3.0) -> (0 1 2 3 4) calls 1.03.0 3.01.0 3.02.0 1.02.0 3.01.0 1.01.0 2.01.0
+VL-SORT LT (2.5 1.5 0.5 1.5 2.5 0.5 1.5) -> (0.5 0.5 1.5 1.5 1.5 2.5 2.5) calls 0.51.5 0.52.5 1.52.5 2.51.5 1.50.5 0.51.5 1.51.5 1.52.5 0.50.5 0.51.5 1.51.5 1.52.5 1.52.5 2.52.5
+VL-SORT-I LT (2.5 1.5 0.5 1.5 2.5 0.5 1.5) -> (5 2 6 3 1 4 0) calls 2.50.5 0.51.5 2.51.5 0.51.5 2.51.5 1.50.5 1.51.5 0.50.5 0.51.5 1.51.5 1.52.5 1.52.5 2.52.5
+VL-SORT LE (2.5 1.5 0.5 1.5 2.5 0.5 1.5) -> (0.5 0.5 1.5 1.5 1.5 2.5 2.5) calls 0.51.5 0.52.5 1.52.5 2.51.5 1.50.5 0.51.5 1.51.5 0.50.5 1.50.5 1.51.5 1.51.5 2.51.5 2.52.5
+VL-SORT-I LE (2.5 1.5 0.5 1.5 2.5 0.5 1.5) -> (2 5 1 3 6 0 4) calls 2.50.5 0.51.5 2.51.5 0.51.5 2.51.5 1.50.5 1.51.5 2.51.5 0.50.5 1.50.5 1.51.5 1.51.5 2.51.5 2.52.5
+VL-SORT NV (2.5 1.5 0.5 1.5 2.5 0.5 1.5) -> (2.5 1.5 0.5 1.5 2.5 0.5 1.5) calls 0.51.5 1.52.5 2.51.5 1.50.5 0.51.5 0.52.5 1.52.5 1.51.5 1.50.5
+VL-SORT-I NV (2.5 1.5 0.5 1.5 2.5 0.5 1.5) -> (6 5 4 3 2 1 0) calls 2.50.5 0.51.5 0.51.5 2.51.5 1.51.5 1.50.5 1.51.5 1.50.5 1.52.5
+VL-SORT AL (2.5 1.5 0.5 1.5 2.5 0.5 1.5) -> (1.5 0.5 2.5 1.5 0.5 1.5 2.5) calls 0.51.5 0.52.5 1.52.5 2.51.5 1.50.5 1.52.5 0.52.5 1.50.5 0.50.5 2.50.5 1.50.5
+VL-SORT-I AL (2.5 1.5 0.5 1.5 2.5 0.5 1.5) -> (0 1 2 3 4 5 6) calls 2.50.5 2.51.5 0.51.5 0.51.5 2.51.5 2.50.5 1.50.5 2.52.5 1.52.5 0.52.5 1.52.5
+END
