@@ -1,0 +1,349 @@
+product "AutoCAD"
+(DISTANCE (QUOTE (0 0)) (QUOTE (3 4))) -> 5.0 errno 0
+(DISTANCE (QUOTE (0 0 0)) (QUOTE (3 4 12))) -> 13.0 errno 0
+(DISTANCE (QUOTE (0 0)) (QUOTE (3 4 12))) -> 5.0 errno 0
+(DISTANCE (QUOTE (0 0 5)) (QUOTE (3 4))) -> 5.0 errno 0
+(DISTANCE (QUOTE (1)) (QUOTE (2))) -> ERROR errno 0
+(DISTANCE (QUOTE (0)) (QUOTE (3 4))) -> ERROR errno 0
+(DISTANCE nil (QUOTE (3 4))) -> ERROR errno 0
+(DISTANCE (QUOTE (0 0)) nil) -> ERROR errno 0
+(DISTANCE (QUOTE (0 0 0 9)) (QUOTE (3 4 0 7))) -> ERROR errno 0
+(DISTANCE (QUOTE (0 "a")) (QUOTE (3 4))) -> ERROR errno 0
+(DISTANCE (QUOTE (0 0 "a")) (QUOTE (3 4 0))) -> ERROR errno 0
+(DISTANCE (QUOTE (0 nil)) (QUOTE (3 4))) -> ERROR errno 0
+(DISTANCE (QUOTE (0 0 nil)) (QUOTE (3 4 5))) -> ERROR errno 0
+(DISTANCE (QUOTE (0 . 0)) (QUOTE (3 4))) -> ERROR errno 0
+(DISTANCE (QUOTE (0 0 . 5)) (QUOTE (3 4 5))) -> ERROR errno 0
+(DISTANCE 0 3) -> ERROR errno 0
+(DISTANCE (QUOTE (0 0))) -> ERROR errno 0
+(DISTANCE (QUOTE (0 0)) (QUOTE (3 4)) 1) -> ERROR errno 0
+(DISTANCE (QUOTE (1.0e+200 0)) (QUOTE (-1.0e+200 0))) -> ERROR errno 0
+(ANGLE (QUOTE (0 0)) (QUOTE (1 1))) -> 0.785398 errno 0
+(ANGLE (QUOTE (0 0)) (QUOTE (0 0))) -> 0.0 errno 0
+(ANGLE (QUOTE (0 0 0)) (QUOTE (0 0 5))) -> 0.0 errno 0
+(ANGLE (QUOTE (0 0 5)) (QUOTE (1 0 9))) -> 0.0 errno 0
+(ANGLE (QUOTE (0 0)) (QUOTE (-1 0))) -> 3.14159 errno 0
+(ANGLE (QUOTE (0 0)) (QUOTE (1 -1.0e-20))) -> 6.28319 errno 0
+(ANGLE (QUOTE (0 0)) (QUOTE (1 -1.0e-09))) -> 6.28319 errno 0
+(ANGLE (QUOTE (0)) (QUOTE (1 1))) -> ERROR errno 0
+(ANGLE nil (QUOTE (1 1))) -> ERROR errno 0
+(ANGLE (QUOTE (0 0)) nil) -> ERROR errno 0
+(ANGLE (QUOTE (0 0 1 1)) (QUOTE (1 1))) -> ERROR errno 0
+(ANGLE (QUOTE (0 0)) (QUOTE (1 "a"))) -> ERROR errno 0
+(ANGLE (QUOTE (0 0)) (QUOTE (1 1 "a"))) -> ERROR errno 0
+(ANGLE (QUOTE (0 . 0)) (QUOTE (1 1))) -> ERROR errno 0
+(ANGLE (QUOTE (0 0))) -> ERROR errno 0
+(ANGLE 1 2) -> ERROR errno 0
+(ANGLE (QUOTE (0 0)) (QUOTE (0 -1))) -> 4.71239 errno 0
+(ANGLE (QUOTE (0 0)) (QUOTE (1.0e-15 1.0e-15))) -> 0.785398 errno 0
+(POLAR (QUOTE (0 0)) 0 5) -> (5.0 0.0 ) errno 0
+(POLAR (QUOTE (0 0)) 0.0 5.0) -> (5.0 0.0 ) errno 0
+(POLAR (QUOTE (1 2 3)) 0 5) -> (6.0 2.0 3.0 ) errno 0
+(POLAR (QUOTE (1 2 3.5)) 0 0) -> (1.0 2.0 3.5 ) errno 0
+(POLAR (QUOTE (1)) 0 5) -> ERROR errno 0
+(POLAR nil 0 5) -> ERROR errno 0
+(POLAR (QUOTE (1 2 3 4)) 0 5) -> ERROR errno 0
+(POLAR (QUOTE (0 0)) nil 5) -> ERROR errno 0
+(POLAR (QUOTE (0 0)) 0 nil) -> ERROR errno 0
+(POLAR (QUOTE (0 0)) "0" 5) -> ERROR errno 0
+(POLAR (QUOTE (0 "a")) 0 5) -> ERROR errno 0
+(POLAR (QUOTE (0 0 "a")) 0 5) -> ERROR errno 0
+(POLAR (QUOTE (0 0 nil)) 0 5) -> ERROR errno 0
+(POLAR (QUOTE (0 0)) 0) -> ERROR errno 0
+(POLAR (QUOTE (0 0)) 0 5 6) -> ERROR errno 0
+(POLAR (QUOTE (0 0)) PI 5) -> (-5.0 0.0 ) errno 0
+(POLAR (QUOTE (0 0)) 0 -5) -> (-5.0 0.0 ) errno 0
+(POLAR (QUOTE (0 . 0)) 0 5) -> ERROR errno 0
+(POLAR 1 0 5) -> ERROR errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (10 10)) (QUOTE (0 10)) (QUOTE (10 0))) -> (5.0 5.0 ) errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (1 1)) (QUOTE (0 10)) (QUOTE (10 0))) -> nil errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (1 1)) (QUOTE (0 10)) (QUOTE (10 0)) nil) -> (5.0 5.0 ) errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (1 1)) (QUOTE (0 10)) (QUOTE (10 0)) T) -> nil errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (1 1)) (QUOTE (0 10)) (QUOTE (10 0)) 0) -> nil errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (1 1)) (QUOTE (1 0)) (QUOTE (2 1)) nil) -> nil errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (1 1)) (QUOTE (1 1)) (QUOTE (2 2)) nil) -> nil errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (1 1)) (QUOTE (1 1)) (QUOTE (2 2))) -> nil errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (1 1)) (QUOTE (1 1)) (QUOTE (2 0))) -> (1.0 1.0 ) errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (0 0)) (QUOTE (0 0)) (QUOTE (1 1))) -> nil errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (0 0)) (QUOTE (0 0)) (QUOTE (1 1)) nil) -> nil errno 0
+(INTERS (QUOTE (0 0 0)) (QUOTE (10 10 0)) (QUOTE (0 10 5)) (QUOTE (10 0 5))) -> nil errno 0
+(INTERS (QUOTE (0 0 0)) (QUOTE (10 10 0)) (QUOTE (0 10 5)) (QUOTE (10 0 5)) nil) -> nil errno 0
+(INTERS (QUOTE (0 0 0)) (QUOTE (10 10 0)) (QUOTE (0 10)) (QUOTE (10 0))) -> (5.0 5.0 ) errno 0
+(INTERS (QUOTE (0 0 0)) (QUOTE (10 10 0)) (QUOTE (0 10 5)) (QUOTE (10 0))) -> (5.0 5.0 ) errno 0
+(INTERS (QUOTE (0 0 0)) (QUOTE (10 10 10)) (QUOTE (0 10 5)) (QUOTE (10 0 5))) -> (5.0 5.0 5.0 ) errno 0
+(INTERS (QUOTE (0 0 0)) (QUOTE (10 10 10)) (QUOTE (0 10 5)) (QUOTE (10 0))) -> (5.0 5.0 ) errno 0
+(INTERS (QUOTE (0 0 3)) (QUOTE (10 10 3)) (QUOTE (0 10 3)) (QUOTE (10 0 3))) -> (5.0 5.0 3.0 ) errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (10 10)) (QUOTE (0 10)) nil) -> ERROR errno 0
+(INTERS nil (QUOTE (10 10)) (QUOTE (0 10)) (QUOTE (10 0))) -> ERROR errno 0
+(INTERS (QUOTE (0)) (QUOTE (10 10)) (QUOTE (0 10)) (QUOTE (10 0))) -> ERROR errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (10 10)) (QUOTE (0 10))) -> ERROR errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (10 10)) (QUOTE (0 10)) (QUOTE (10 0)) nil 1) -> ERROR errno 0
+(INTERS (QUOTE (0 "a")) (QUOTE (10 10)) (QUOTE (0 10)) (QUOTE (10 0))) -> ERROR errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (5 5)) (QUOTE (5 5)) (QUOTE (10 0))) -> (5.0 5.0 ) errno 0
+(INTERS (QUOTE (0 0)) (QUOTE (5 5)) (QUOTE (5.0 5)) (QUOTE (10 0))) -> nil errno 0
+(TRANS (QUOTE (1 2 3)) 0 1) -> (1.0 2.0 3.0 ) errno 0
+(TRANS (QUOTE (1 2)) 0 1) -> (1.0 2.0 0.0 ) errno 0
+(TRANS (QUOTE (1)) 0 1) -> ERROR errno 0
+(TRANS nil 0 1) -> ERROR errno 0
+(TRANS (QUOTE (1 2 3 4)) 0 1) -> ERROR errno 0
+(TRANS (QUOTE (1 2 3)) 0 2) -> (1.0 2.0 3.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 0 3) -> (1.0 2.0 3.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 2 3) -> nil errno 16
+(TRANS (QUOTE (1 2 3)) 0 4) -> (1.0 2.0 3.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 0 -1) -> (1.0 2.0 3.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 0 1 T) -> (1.0 2.0 3.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 0 1 nil) -> (1.0 2.0 3.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 0 1 0) -> (1.0 2.0 3.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 0 (QUOTE (0 0 1))) -> (1.0 2.0 3.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) (QUOTE (0 0 1)) 0) -> (1.0 2.0 3.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 0 (QUOTE (1 0 0))) -> (2.0 3.0 1.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 0 (QUOTE (0 0 0))) -> (0.0 0.0 0.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 0 (QUOTE (0 0 5))) -> (1.0 2.0 3.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 0 (QUOTE (0 0))) -> (0.0 0.0 0.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 0 (QUOTE (0 1))) -> (-1.0 3.0 2.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) E1 0) -> (1.0 2.0 3.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 0 E3) -> (1.0 2.0 3.0 ) errno 0
+(TRANS (QUOTE (1 2 3)) 0 ED) -> nil errno 0
+(TRANS (QUOTE (1 2 3)) 0 ET) -> nil errno 5
+(TRANS (QUOTE (1 2 3)) 0 nil) -> ERROR errno 0
+(TRANS (QUOTE (1 2 3)) 0 1.0) -> ERROR errno 0
+(TRANS (QUOTE (1 2 3)) 0.0 1.7) -> ERROR errno 0
+(TRANS (QUOTE (1 2 3)) 0 "1") -> ERROR errno 0
+(TRANS (QUOTE (1 2 "a")) 0 1) -> ERROR errno 0
+(TRANS (QUOTE (1 2 nil)) 0 1) -> ERROR errno 0
+(TRANS (QUOTE (1 2 3)) 0) -> ERROR errno 0
+(TRANS (QUOTE (1 2 3)) 0 1 nil 1) -> ERROR errno 0
+(TRANS 5 0 1) -> ERROR errno 0
+(OSNAP (QUOTE (5 1)) "_near") -> nil errno 0
+(OSNAP (QUOTE (0 0)) "_end") -> nil errno 0
+(OSNAP (QUOTE (0 0 0)) "_end") -> nil errno 0
+(OSNAP (QUOTE (500 500)) "_end") -> nil errno 0
+(OSNAP (QUOTE (0 0)) "") -> (0.0 0.0 0.0 ) errno 0
+(OSNAP (QUOTE (0 0)) "_foo") -> nil errno 0
+(OSNAP (QUOTE (0 0)) nil) -> ERROR errno 0
+(OSNAP nil "_end") -> ERROR errno 0
+(OSNAP (QUOTE (0)) "_end") -> ERROR errno 0
+(OSNAP (QUOTE (0 0)) "_end,_mid") -> nil errno 0
+(OSNAP (QUOTE (0 0)) "_end,_foo") -> nil errno 0
+(OSNAP (QUOTE (0 0)) "_none") -> (0.0 0.0 0.0 ) errno 0
+(OSNAP (QUOTE (0 0)) "end") -> nil errno 0
+(OSNAP (QUOTE (0 0)) 1) -> ERROR errno 0
+(OSNAP (QUOTE (0 0))) -> ERROR errno 0
+(OSNAP (QUOTE (0 0)) "_end" 1) -> ERROR errno 0
+(TEXTBOX (QUOTE ((1 . "ab")))) -> ((0.126194 -0.0409277 0.0 ) (3.74147 2.5 0.0 ) ) errno 0
+(TEXTBOX nil) -> ERROR errno 0
+(TEXTBOX (QUOTE ((1 . "")))) -> nil errno 47
+(TEXTBOX (QUOTE ((40 . 1.0)))) -> nil errno 47
+(TEXTBOX (QUOTE ((1 . 5)))) -> ERROR errno 0
+(TEXTBOX (QUOTE ((1 . "ab") (40 . 0.0)))) -> ((0.126194 -0.0409277 0.0 ) (3.74147 2.5 0.0 ) ) errno 0
+(TEXTBOX (QUOTE ((1 . "ab") (7 . "NOSUCH")))) -> nil errno 28
+(TEXTBOX E1) -> ERROR errno 0
+(TEXTBOX (ENTGET E1)) -> nil errno 36
+(TEXTBOX) -> ERROR errno 0
+(HANDENT (CDR (ASSOC 5 (ENTGET E1)))) -> E1 errno 0
+(HANDENT (STRCASE (CDR (ASSOC 5 (ENTGET E1))) T)) -> E1 errno 0
+(HANDENT (STRCAT "0" (CDR (ASSOC 5 (ENTGET E1))))) -> E1 errno 0
+(HANDENT (STRCAT " " (CDR (ASSOC 5 (ENTGET E1))))) -> E1 errno 0
+(HANDENT (STRCAT (CDR (ASSOC 5 (ENTGET E1))) " ")) -> nil errno 13
+(HANDENT (STRCAT "0x" (CDR (ASSOC 5 (ENTGET E1))))) -> nil errno 13
+(HANDENT "") -> nil errno 13
+(HANDENT "0") -> nil errno 13
+(HANDENT "ZZ") -> nil errno 13
+(HANDENT "FFFFFF") -> nil errno 13
+(HANDENT "FFFFFFFFFFFFFFFFFF") -> nil errno 13
+(HANDENT nil) -> ERROR errno 0
+(HANDENT 1) -> ERROR errno 0
+(HANDENT (CDR (ASSOC 5 (ENTGET ET)))) -> ET errno 0
+(HANDENT) -> ERROR errno 0
+(HANDENT "1" 2) -> ERROR errno 0
+(PROGN (ENTDEL ED) (SETQ SF-H (CDR (ASSOC 5 (ENTGET ED)))) (ENTDEL ED) (HANDENT SF-H)) -> ED errno 0
+(ENTGET E1 (QUOTE ("*"))) -> ((-1 . E1) (0 . "LINE") (330 . E?) (5 . "2AE") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "SF1") (100 . "AcDbLine") (10 0.0 0.0 0.0 ) (11 10.0 0.0 0.0 ) (210 0.0 0.0 1.0 ) ) errno 0
+(ENTGET E1 nil) -> ((-1 . E1) (0 . "LINE") (330 . E?) (5 . "2AE") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "SF1") (100 . "AcDbLine") (10 0.0 0.0 0.0 ) (11 10.0 0.0 0.0 ) (210 0.0 0.0 1.0 ) ) errno 0
+(ENTGET E1 (QUOTE ("NOSUCH"))) -> ((-1 . E1) (0 . "LINE") (330 . E?) (5 . "2AE") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "SF1") (100 . "AcDbLine") (10 0.0 0.0 0.0 ) (11 10.0 0.0 0.0 ) (210 0.0 0.0 1.0 ) ) errno 0
+(ENTGET E1 "x") -> ERROR errno 0
+(ENTGET E1 (QUOTE (1))) -> ERROR errno 0
+(ENTGET ED) -> nil errno 0
+(ENTGET nil) -> ERROR errno 0
+(ENTGET 1) -> ERROR errno 0
+(ENTGET "a") -> ERROR errno 0
+(ENTGET) -> ERROR errno 0
+(ENTGET E1 (QUOTE ("*")) 1) -> ERROR errno 0
+(ENTGET E1 (QUOTE nil)) -> ((-1 . E1) (0 . "LINE") (330 . E?) (5 . "2AE") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "SF1") (100 . "AcDbLine") (10 0.0 0.0 0.0 ) (11 10.0 0.0 0.0 ) (210 0.0 0.0 1.0 ) ) errno 0
+(ENTGET E1 5) -> ERROR errno 0
+(ENTNEXT E1) -> E2 errno 0
+(ENTNEXT E3) -> EP errno 0
+(ENTNEXT ED) -> EP errno 0
+(ENTNEXT EV) -> E? errno 0
+(ENTNEXT EP) -> EV errno 0
+(ENTNEXT ET) -> nil errno 102
+(ENTNEXT nil) -> ERROR errno 0
+(ENTNEXT 1) -> ERROR errno 0
+(ENTNEXT E1 E2) -> ERROR errno 0
+(ENTNEXT (ENTLAST)) -> EV errno 0
+(ENTLAST 1) -> ERROR errno 0
+(ENTLAST) -> EP errno 0
+(ENTDEL E1) -> E1 errno 0
+(ENTDEL E1) -> E1 errno 0
+(ENTDEL nil) -> ERROR errno 0
+(ENTDEL 1) -> ERROR errno 0
+(ENTDEL) -> ERROR errno 0
+(ENTDEL EV) -> nil errno 0
+(ENTDEL EV) -> nil errno 0
+(ENTDEL ET) -> nil errno 0
+(ENTDEL E1 1) -> ERROR errno 0
+(ENTUPD E1) -> E1 errno 0
+(ENTUPD ED) -> nil errno 0
+(ENTUPD nil) -> ERROR errno 0
+(ENTUPD EV) -> EV errno 0
+(ENTUPD EP) -> EP errno 0
+(ENTUPD ET) -> nil errno 5
+(ENTUPD 1) -> ERROR errno 0
+(ENTUPD) -> ERROR errno 0
+(REDRAW E1) -> nil errno 0
+(REDRAW E1 1) -> nil errno 0
+(REDRAW E1 5) -> nil errno 0
+(REDRAW E1 0) -> nil errno 0
+(REDRAW E1 -1) -> nil errno 0
+(REDRAW nil) -> ERROR errno 0
+(REDRAW nil 1) -> ERROR errno 0
+(REDRAW 1) -> ERROR errno 0
+(REDRAW ED) -> nil errno 0
+(REDRAW E1 "a") -> ERROR errno 0
+(REDRAW E1 1.0) -> ERROR errno 0
+(REDRAW ET) -> nil errno 5
+(REDRAW EV) -> nil errno 0
+(TBLSEARCH "LAYER" "sf1") -> ((0 . "LAYER") (2 . "SF1") (70 . 0) (62 . 7) (6 . "Continuous") ) errno 0
+(TBLSEARCH "layer" "0") -> ((0 . "LAYER") (2 . "0") (70 . 0) (62 . 7) (6 . "Continuous") ) errno 0
+(TBLSEARCH "NOSUCH" "0") -> ERROR errno 19
+(TBLSEARCH "" "0") -> ERROR errno 19
+(TBLSEARCH nil "0") -> ERROR errno 0
+(TBLSEARCH "LAYER" nil) -> ERROR errno 0
+(TBLSEARCH "LAYER" "") -> nil errno 0
+(TBLSEARCH "LAYER" 0) -> ERROR errno 0
+(TBLSEARCH "LAYER") -> ERROR errno 0
+(TBLSEARCH "LAYER" "nosuch") -> nil errno 0
+(TBLSEARCH "LAYER" "SF*") -> nil errno 0
+(TBLSEARCH "LAYER" "0" T) -> ((0 . "LAYER") (2 . "0") (70 . 0) (62 . 7) (6 . "Continuous") ) errno 0
+(TBLSEARCH "LAYER" "0" nil 1) -> ERROR errno 0
+(TBLSEARCH "_LAYER" "0") -> ERROR errno 19
+(TBLOBJNAME "LAYER" "nosuch") -> nil errno 0
+(TBLOBJNAME "layer" "0") -> ET errno 0
+(TBLOBJNAME "FOO" "0") -> nil errno 18
+(TBLOBJNAME nil "0") -> ERROR errno 0
+(TBLOBJNAME "LAYER" nil) -> ERROR errno 0
+(TBLOBJNAME "LAYER" "0" T) -> ERROR errno 0
+(TBLOBJNAME "BLOCK" "*Model_Space") -> E? errno 0
+(TBLNEXT "FOO") -> ERROR errno 19
+(TBLNEXT "FOO" T) -> ERROR errno 19
+(TBLNEXT nil) -> ERROR errno 0
+(TBLNEXT) -> ERROR errno 0
+(CDR (ASSOC 2 (TBLNEXT "LAYER" T))) -> "0" errno 0
+(CDR (ASSOC 2 (TBLNEXT "LAYER" 1))) -> "0" errno 0
+(CDR (ASSOC 2 (TBLNEXT "LAYER" T 1))) -> ERROR errno 0
+(TBLNEXT 1) -> ERROR errno 0
+(SNVALID "a") -> T errno 0
+(SNVALID "") -> nil errno 1
+(SNVALID "a b") -> T errno 0
+(SNVALID "a|b") -> nil errno 1
+(SNVALID "a|b" 0) -> nil errno 1
+(SNVALID "a|b" 1) -> T errno 0
+(SNVALID "|a" 1) -> nil errno 1
+(SNVALID "a|" 1) -> nil errno 1
+(SNVALID "a|b|c" 1) -> T errno 0
+(SNVALID "*a") -> nil errno 1
+(SNVALID "*") -> nil errno 1
+(SNVALID "*a" 1) -> nil errno 1
+(SNVALID "a*") -> nil errno 1
+(SNVALID "a" 2) -> T errno 0
+(SNVALID "a" nil) -> T errno 0
+(SNVALID "a" "1") -> ERROR errno 0
+(SNVALID nil) -> ERROR errno 0
+(SNVALID 1) -> ERROR errno 0
+(SNVALID) -> ERROR errno 0
+(SNVALID " a") -> nil errno 1
+(SNVALID "a ") -> nil errno 1
+(SNVALID " ") -> nil errno 1
+(SNVALID "a\tb") -> nil errno 1
+(SNVALID "a\nb") -> nil errno 1
+(SNVALID "a=b") -> nil errno 1
+(SNVALID "a`b") -> nil errno 1
+(SNVALID "a$b" 0) -> T errno 0
+(SNVALID "a" 1.0) -> ERROR errno 0
+(SNVALID "a" -1) -> T errno 0
+(SNVALID "a" 1 1) -> ERROR errno 0
+(WCMATCH "" "") -> T errno 0
+(WCMATCH "" "*") -> T errno 0
+(WCMATCH "a" "") -> nil errno 0
+(WCMATCH "" ",") -> T errno 0
+(WCMATCH "a" ",") -> nil errno 0
+(WCMATCH "a" "b,") -> nil errno 0
+(WCMATCH "a" ",a") -> T errno 0
+(WCMATCH "a,b" "a`,b") -> T errno 0
+(WCMATCH "a," "a,") -> nil errno 0
+(WCMATCH "a" "a``") -> nil errno 0
+(WCMATCH "a`" "a``") -> T errno 0
+(WCMATCH "a`" "a`") -> T errno 0
+(WCMATCH "`" "`") -> T errno 0
+(WCMATCH "ab" "a`b") -> T errno 0
+(WCMATCH "a" "[a") -> nil errno 0
+(WCMATCH "[a" "[a") -> nil errno 0
+(WCMATCH "a" "[]") -> nil errno 0
+(WCMATCH "]" "[]]") -> T errno 0
+(WCMATCH "a" "[]a]") -> T errno 0
+(WCMATCH "-" "[a-]") -> T errno 0
+(WCMATCH "-" "[-a]") -> T errno 0
+(WCMATCH "b" "[a-c]") -> T errno 0
+(WCMATCH "b" "[c-a]") -> nil errno 0
+(WCMATCH "~" "[a~]") -> T errno 0
+(WCMATCH "b" "[~a]") -> T errno 0
+(WCMATCH "" "[~a]") -> nil errno 0
+(WCMATCH "~" "[~]") -> nil errno 0
+(WCMATCH "a" "[~]") -> nil errno 0
+(WCMATCH "a" "~") -> T errno 0
+(WCMATCH "~" "~") -> T errno 0
+(WCMATCH "" "~") -> nil errno 0
+(WCMATCH "a" "~~a") -> T errno 0
+(WCMATCH "a" "~b") -> T errno 0
+(WCMATCH "a" "~a") -> nil errno 0
+(WCMATCH "a" "~b,a") -> T errno 0
+(WCMATCH "a" "~a,~b") -> T errno 0
+(WCMATCH "a~" "a~") -> T errno 0
+(WCMATCH "a" "a~b") -> nil errno 0
+(WCMATCH "*" "`*") -> T errno 0
+(WCMATCH "a" "`*") -> nil errno 0
+(WCMATCH "[" "[[]") -> T errno 0
+(WCMATCH "," "[,]") -> nil errno 0
+(WCMATCH "a" "[,a]") -> nil errno 0
+(WCMATCH "a" "[`a]") -> T errno 0
+(WCMATCH "`" "[`a]") -> T errno 0
+(WCMATCH "]" "[`]]") -> nil errno 0
+(WCMATCH "b" "[a`-c]") -> T errno 0
+(WCMATCH "#" "#") -> nil errno 0
+(WCMATCH "5" "#") -> T errno 0
+(WCMATCH "5" "##") -> nil errno 0
+(WCMATCH "a" "@") -> T errno 0
+(WCMATCH "5" "@") -> nil errno 0
+(WCMATCH " " ".") -> T errno 0
+(WCMATCH "a" ".") -> nil errno 0
+(WCMATCH "." ".") -> T errno 0
+(WCMATCH "_" ".") -> T errno 0
+(WCMATCH "a" "?") -> T errno 0
+(WCMATCH "" "?") -> nil errno 0
+(WCMATCH "\n" "?") -> T errno 0
+(WCMATCH "a\nb" "a*b") -> T errno 0
+(WCMATCH "A" "a") -> nil errno 0
+(WCMATCH "a" "**") -> T errno 0
+(WCMATCH "abc" "a**c") -> T errno 0
+(WCMATCH "abc" "*b") -> nil errno 0
+(WCMATCH "abc" "*b*") -> T errno 0
+(WCMATCH "a b" "a b") -> T errno 0
+(WCMATCH "a" " a") -> nil errno 0
+(WCMATCH nil "*") -> ERROR errno 0
+(WCMATCH "a" nil) -> ERROR errno 0
+(WCMATCH 1 "1") -> ERROR errno 0
+(WCMATCH "a") -> ERROR errno 0
+(WCMATCH "a" "a" 1) -> ERROR errno 0
+(WCMATCH (QUOTE A) "A") -> ERROR errno 0
+(WCMATCH "Ã©" "@") -> nil errno 0
+(WCMATCH "é" "@") -> T errno 0
+END

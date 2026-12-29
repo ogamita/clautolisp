@@ -53,7 +53,10 @@ characters on AutoCAD."
                                   (#\# (and (digit-char-p c) (after at (1+ next))))
                                   (#\@ (and (alpha-char-p c) (after at (1+ next))))
                                   (#\. (and (not (alphanumericp c)) (after at (1+ next))))
-                                  (#\` (and (< (1+ next) last) (char= c (char pattern (1+ next))) (after at (+ next 2))))
+                                  (#\` (if (< (1+ next) last)
+                                           (and (char= c (char pattern (1+ next))) (after at (+ next 2)))
+                                           ;; the last character is itself on AutoCAD, and nothing on BricsCAD
+                                           (and (not (eq :bricscad product)) (char= c #\`) (after at last))))
                                   (#\[ (let* ((end (%class-end pattern (1+ next) product))
                                               ;; an open class ends with the pattern on BricsCAD
                                               (end (or end (and (eq :bricscad product) (< (1+ next) last) last)))

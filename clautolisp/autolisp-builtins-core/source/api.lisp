@@ -6642,6 +6642,11 @@ fr_FR, 2026-12-13) as by POLAR (probe-catalogue-gaps-6.lsp, 2026-12-23)."
   ;; A coordinate that is a NaN gives the NaN (BricsCAD V25 / V27).
   (let ((a (%require-coordinates point-a "distance"))
         (b (%require-coordinates point-b "distance")))
+    (when (and (%autocad-dialect-p) (notany #'%nan-p (append a b))
+               (let ((far (max (abs (- (/ (first b) 2) (/ (first a) 2))) (abs (- (/ (second b) 2) (/ (second a) 2))))))
+                 (< 1d154 far)))
+      ;; AutoCAD refuses a distance that is too large, BricsCAD gives the infinity
+      (signal-builtin-argument-error :invalid-point "DISTANCE" "DISTANCE: the points are too far from each other."))
     (%overflow-to-infinity
      (lambda ()
        (let ((dx (- (first b) (first a)))
@@ -6660,8 +6665,13 @@ fr_FR, 2026-12-13) as by POLAR (probe-catalogue-gaps-6.lsp, 2026-12-23)."
     (declare (ignore za))
     (destructuring-bind (xb yb &rest zb) (%require-coordinates point-b "angle")
       (declare (ignore zb))
-      (let ((theta (atan (- yb ya) (- xb xa))))
-        (if (minusp theta) (+ theta (* 2 pi)) theta)))))
+      (let* ((theta (atan (- yb ya) (- xb xa)))
+             (angle (if (minusp theta) (+ theta (* 2 pi)) theta)))
+        ;; no full turn on BricsCAD, and 0 for points at one place
+        (if (and (%bricscad-product-p)
+                 (or (= angle (* 2 pi)) (and (< (abs (- xb xa)) 1d-10) (< (abs (- yb ya)) 1d-10))))
+            0d0
+            angle)))))
 
 (defun builtin-polar (origin angle distance)
   ;; (polar P A D) -> point at distance D from P at angle A, with as many
@@ -7448,6 +7458,11 @@ Companion to %HOST-SYSVAR-STRING."
     (if (integerp raw) raw default)))
 
 (defun builtin-snvalid (string &optional (flag nil flag-p))
+  "(snvalid name [flag]); AutoCAD leaves ERRNO 1 when the name is not valid."
+  (or (if flag-p (%valid-symbol-name-p string flag) (%valid-symbol-name-p string))
+      (errno-and-return (if (eq :autocad (%vendor-product)) 1 nil) nil)))
+
+(defun %valid-symbol-name-p (string &optional (flag nil flag-p))
   ;; (snvalid STRING [FLAG]) -> T when STRING is a valid symbol-table
   ;; name, nil otherwise. The rules track the EXTNAMES sysvar (see the
   ;; SNVALID / EXTNAMES entries in the spec, and
@@ -7547,7 +7562,11 @@ Companion to %HOST-SYSVAR-STRING."
                  (+ za (* at (- zb za))))))
         (cond
           ((not (or (not require-within)
-                    (and (<= 0.0d0 tt 1.0d0) (<= 0.0d0 uu 1.0d0))))
+                    ;; BricsCAD takes a point 1e-10 past an end
+                    (flet ((on-p (at xa ya xb yb)
+                             (let ((slack (if (%bricscad-product-p) (/ 1d-10 (max 1d-10 (abs (- xb xa)) (abs (- yb ya)))) 0d0)))
+                               (<= (- slack) at (+ 1d0 slack)))))
+                      (and (on-p tt x1 y1 x2 y2) (on-p uu x3 y3 x4 y4)))))
            nil)
           ((notevery #'cddr (list p1 p2 p3 p4)) (list px py))
           (t (let ((z1 (z p1 p2 tt)) (z2 (z p3 p4 uu)))
@@ -7799,7 +7818,9 @@ most recent first."
   ;; (entget ename '("APPNAME" ...)) form: when supplied, the matching
   ;; applications' extended data (xdata) is appended to the result as a
   ;; trailing (-3 ...) group. Without it, xdata is suppressed.
-  (when applist (require-proper-list applist "ENTGET"))
+  (when applist
+    (require-proper-list applist "ENTGET")
+    (dolist (name applist) (require-string name "ENTGET")))
   (let ((result (host-entget (current-evaluation-host)
                              (require-ename ename "ENTGET")
                              applist)))
@@ -8133,17 +8154,35 @@ the ranges are DXF's."
         (errno-and-return 0 result)
         (errno-and-return (or (%attribute-refusal-errno data) (%entmake-failure-errno)) nil))))
 
+;;; What ENTGET shows tells a drawn entity from a record of a table and from an object of a dictionary: ENTUPD, ENTNEXT, REDRAW, SSADD
+;;; and its like refuse the latter, with an ERRNO on AutoCAD (probe-selection-functions.lsp, probe-point-functions.lsp).
+(defun %undrawn-ename-p (ename)
+  "Whether ENAME names a record of a table or an object of a dictionary, and no entity."
+  (let ((markers (loop for pair in (ignore-errors (host-entget (current-evaluation-host) ename nil))
+                       when (and (consp pair) (eql 100 (car pair)) (typep (cdr pair) 'autolisp-string))
+                         collect (autolisp-string-value (cdr pair)))))
+    (and markers (notany (lambda (marker) (string-equal "AcDbEntity" marker)) markers))))
+
+(defun %refused-undrawn (errno)
+  "NIL, the answer for the name of something that is not drawn; ERRNO is left on AutoCAD."
+  (errno-and-return (if (%bricscad-product-p) nil errno) nil))
+
+(defun %part-of-another-p (ename)
+  "Whether ENAME names a vertex of a polyline: it goes with the whole."
+  (let ((type (cdr (assoc 0 (ignore-errors (host-entget (current-evaluation-host) ename nil))))))
+    (and (typep type 'autolisp-string) (string-equal "VERTEX" (autolisp-string-value type)))))
+
 (defun builtin-entdel (ename)
   ;; Not in the canonical ERRNO :coupled list; reset on success only.
-  (let ((result (host-entdel (current-evaluation-host)
-                              (require-ename ename "ENTDEL"))))
+  (let ((result (and (not (%part-of-another-p (require-ename ename "ENTDEL")))
+                     (host-entdel (current-evaluation-host) ename))))
     (errno-and-return (%kept-success-errno) result)))
 
 (defun builtin-entupd (ename)
   ;; Not in the canonical ERRNO :coupled list; reset on success only.
-  (let ((result (host-entupd (current-evaluation-host)
-                              (require-ename ename "ENTUPD"))))
-    (errno-and-return (%kept-success-errno) result)))
+  (if (%undrawn-ename-p (require-ename ename "ENTUPD"))
+      (%refused-undrawn 5)
+      (errno-and-return (%kept-success-errno) (host-entupd (current-evaluation-host) ename))))
 
 (defun builtin-entlast ()
   ;; (entlast) of a drawing without entities is nil; AutoCAD 2022 sets ERRNO
@@ -8166,16 +8205,18 @@ the ranges are DXF's."
     (require-ename ename "ENTNEXT"))
   (let ((result (host-entnext (current-evaluation-host) ename)))
     (cond ((and ename (null result))
-           (errno-and-return (if (%bricscad-product-p) 0 8) nil))
+           (errno-and-return (cond ((%bricscad-product-p) 0) ((%undrawn-ename-p ename) 102) (t 8)) nil))
           ((and (null result) (eq (%vendor-product) :autocad))
            (errno-and-return 8 nil))
           (t result))))
 
 (defun builtin-handent (handle-string)
   ;; Documented failure code 13 = "Invalid handle".
-  (let ((result (host-handent (current-evaluation-host)
-                              (autolisp-string-value
-                               (require-string handle-string "HANDENT")))))
+  ;; in either case, with spaces and zeros before it, but no space after it (probe-point-functions.lsp)
+  (let* ((digits (string-left-trim " " (autolisp-string-value (require-string handle-string "HANDENT"))))
+         (result (and (plusp (length digits)) (every (lambda (c) (digit-char-p c 16)) digits)
+                      (host-handent (current-evaluation-host)
+                                    (let ((kept (string-left-trim "0" (string-upcase digits)))) (if (string= "" kept) "0" kept))))))
     (if result
         (errno-and-return (%kept-success-errno) result)
         ;; 13 on AutoCAD 2022; BricsCAD V25 / V27 leave ERRNO (2026-12-22)
@@ -8192,44 +8233,126 @@ the ranges are DXF's."
 
 ;;; --- Phase 11: selection-set builtins -----------------------------
 
+;;; The filter of SSGET is a list of result buffers: each group has the type of its code. Measured with AutoCAD 2022 and BricsCAD V25:
+;;; probe-selection-functions.lsp, probe-selection-filters.lsp. BricsCAD passes over some things that AutoCAD refuses.
+
+(defun %group-value-type (code)
+  "What the value of the group CODE is in a filter: :STRING, :ENAME, :POINT, :REAL, :INTEGER or NIL when there is no such group."
+  (flet ((in (&rest spans) (loop for (low high) in spans thereis (<= low code high))))
+    (cond ((in '(-5 -5) '(-2 -1) '(330 369) '(390 399)) :ename)
+          ((in '(0 9) '(100 109) '(300 319) '(410 419) '(430 439) '(470 481) '(999 1009)) :string)
+          ((in '(10 18) '(110 112) '(210 219) '(1010 1013)) :point)
+          ((in '(19 59) '(113 149) '(460 469) '(1014 1059)) :real)
+          ((in '(60 99) '(160 179) '(270 299) '(370 389) '(400 409) '(420 429) '(440 459) '(1060 1071)) :integer))))
+
+(defun %relational-operators (text)
+  "The operators of TEXT, one or some with commas between; NIL when one is none."
+  (let ((operators (uiop:split-string text :separator ",")))
+    (and (every (lambda (one) (member one '("=" "!=" "/=" "<>" "<" "<=" ">" ">=" "*" "&" "&=") :test #'string=)) operators)
+         operators)))
+
+(defun %bad-filter (what)
+  (signal-builtin-argument-error :invalid-ssget-arguments "SSGET" "SSGET: bad filter list: ~S." what))
+
+(defun %passed-over-on-bricscad (pair what &optional (bricscad "the pair is passed over"))
+  "AutoCAD's error for the PAIR of a filter; BricsCAD goes on without it."
+  (%divergence "selection-filter" "SSGET" what "an error" bricscad)
+  (unless (%bricscad-product-p) (%bad-filter pair)))
+
+(defun %check-filter-pair (pair operator)
+  "Signals the error for a PAIR whose value is not of the type of its group; OPERATOR is the text of the group -4 before it."
+  (unless (and (consp pair) (realp (car pair))) (%bad-filter pair))
+  (when (floatp (car pair)) (%passed-over-on-bricscad pair "a real for the group code" "as with the integer"))
+  (let* ((code (truncate (car pair))) (value (cdr pair)) (type (%group-value-type code)))
+    (flet ((need (test) (unless test (%bad-filter pair))))
+      (cond ((= code -4) (need (typep value 'autolisp-string)))
+            ((= code -3)
+             (need (listp value))
+             (dolist (application value)
+               (need (and (consp application) (typep (car application) 'autolisp-string)))))
+            ((<= 1000 code 1071) (%passed-over-on-bricscad pair "a group of extended data outside of -3" "nothing is found"))
+            ((null type)
+             (if (minusp code) (%bad-filter pair) (%passed-over-on-bricscad pair "a group code that does not exist")))
+            ((eq type :string) (need (typep value 'autolisp-string)))
+            ((eq type :ename) (need (typep value 'autolisp-ename)))
+            ((eq type :point)
+             (need (consp value))
+             (let ((count (loop for rest = value then (cdr rest) while (consp rest) do (need (realp (car rest))) count t)))
+               (need (<= count 3))
+               (when operator (need (and (<= 2 count) (proper-list-p value))))
+               (unless (and (<= 2 count) (proper-list-p value))
+                 (%passed-over-on-bricscad pair "a point with one coordinate, or a dotted one"))))
+            ((consp value) (%passed-over-on-bricscad pair "a list for a number"))
+            (t (need (realp value))
+               (when (and (eq type :integer) (floatp value))
+                 (%passed-over-on-bricscad pair "a real for the integer of a group" "it is taken")))))))
+
+(defun %check-filter-point (pair operators)
+  "Reports what the products take for different things with a point."
+  (let ((value (cdr pair)))
+    (cond ((and (null operators) (null (cddr value)))
+           (%divergence "selection-filter" "SSGET" "a point of two coordinates" "the third is 0" "the pair is passed over"))
+          ((and operators (null (rest operators)) (string/= "*" (first operators)))
+           (%divergence "selection-filter" "SSGET" "one operator before a point" "it is for the first coordinate"
+                        "nothing is found, or everything with != and <>"))
+          ((nthcdr 3 operators)
+           (%divergence "selection-filter" "SSGET" "more than three operators before a point" "three count" "nothing is found")))))
+
 (defun %ssget-filter-errno (filter)
-  "The ERRNO AutoCAD leaves for a malformed -4 grouping in the SSGET FILTER,
-or NIL when it is well formed -- measured by the sunset campaign's B9
-(probe-entity-access.lsp, 2026-11-16): a group left open 56, an unknown
-operator 58, a closer without its opener 59, a NOT without exactly one
-operand 61. Relational -4 operators (\"<\", \"<=\", \"=\" ...) take the next
-pair as their operand; only \"<NAME\" / \"NAME>\" with a NAME of letters
-group."
+  "Checks the FILTER of SSGET: signals what is an error, and gives the ERRNO that AutoCAD leaves for one that it takes for wrong, or NIL when
+it is well formed: 56 an operator without its group or a group left open, 57 an operator after an operator, 58 an unknown operator, 59 a closer
+without its opener or right after it, 60 another closer than the opener's, 61 a NOT without exactly one operand or an XOR without two, 63 a
+handle of nothing, 64 an operator before a text, 66 several operators before a number, or & before a real."
+  (unless (proper-list-p filter) (%bad-filter filter))
+  (let ((operator nil))
+    (dolist (pair filter)
+      (%check-filter-pair pair operator)
+      (setf operator (and (= -4 (truncate (car pair))) (%relational-operators (autolisp-string-value (cdr pair)))))))
   (let ((stack '()))                    ; (OPERATOR . OPERAND-COUNT) frames
     (flet ((operand () (when stack (incf (cdr (first stack)))))
-           (word-p (s) (and (plusp (length s)) (every #'alpha-char-p s))))
+           (refuse (errno) (return-from %ssget-filter-errno errno))
+           (type-of-pair (pair) (%group-value-type (truncate (car pair)))))
       (loop with pairs = filter
             while pairs
             do (let* ((pair (pop pairs))
-                      (value (and (consp pair) (eql (car pair) -4)
-                                  (typep (cdr pair) 'autolisp-string)
-                                  (string-upcase (autolisp-string-value (cdr pair))))))
+                      (text (and (= -4 (truncate (car pair))) (string-upcase (autolisp-string-value (cdr pair)))))
+                      (opened (and text (car (member text '("<AND" "<OR" "<XOR" "<NOT") :test #'string=))))
+                      (closed (and text (car (member text '("AND>" "OR>" "XOR>" "NOT>") :test #'string=)))))
                  (cond
-                   ((null value) (operand))
-                   ((and (> (length value) 1) (char= #\< (char value 0))
-                         (word-p (subseq value 1)))
-                    (let ((op (subseq value 1)))
-                      (unless (member op '("AND" "OR" "XOR" "NOT") :test #'string=)
-                        (return-from %ssget-filter-errno 58))
-                      (push (cons op 0) stack)))
-                   ((and (> (length value) 1) (char= #\> (char value (1- (length value))))
-                         (word-p (subseq value 0 (1- (length value)))))
-                    (let ((op (subseq value 0 (1- (length value)))))
-                      (unless (member op '("AND" "OR" "XOR" "NOT") :test #'string=)
-                        (return-from %ssget-filter-errno 58))
-                      (unless (and stack (string= op (car (first stack))))
-                        (return-from %ssget-filter-errno 59))
-                      (when (and (string= op "NOT") (/= 1 (cdr (first stack))))
-                        (return-from %ssget-filter-errno 61))
-                      (pop stack)
-                      (operand)))
-                   ;; a relational operator: the next pair is its operand
-                   (t (pop pairs) (operand)))))
+                   ((null text)
+                    (case (type-of-pair pair)
+                      (:point (%check-filter-point pair nil))
+                      (:string (when (and (= 5 (truncate (car pair)))
+                                          (not (ignore-errors (host-handent (current-evaluation-host)
+                                                                            (string-upcase (autolisp-string-value (cdr pair)))))))
+                                 (refuse 63))))
+                    (operand))
+                   (opened (push (cons (subseq opened 1) 0) stack))
+                   (closed
+                    (unless (and stack (plusp (cdr (first stack)))) (refuse 59))
+                    (destructuring-bind (op . count) (pop stack)
+                      (unless (string= op (subseq closed 0 (1- (length closed)))) (refuse 60))
+                      (when (and (string= op "NOT") (/= 1 count)) (refuse 61))
+                      (when (and (string= op "XOR") (/= 2 count))
+                        (if (= 1 count)
+                            (refuse 61)
+                            (progn (%divergence "selection-filter" "SSGET" "more than two operands of <XOR" "nothing is found"
+                                                "those that satisfy an odd number of them")
+                                   (unless (%bricscad-product-p) (refuse 61))))))
+                    (operand))
+                   (t
+                    (let ((operators (%relational-operators text)) (next (pop pairs)))
+                      (cond ((null operators) (refuse 58))
+                            ((null next) (refuse 56))
+                            ((= -4 (truncate (car next))) (refuse 57)))
+                      (case (type-of-pair next)
+                        ((:string :ename) (refuse 64))
+                        (:point (%check-filter-point next operators))
+                        ((:real :integer)
+                         (when (or (rest operators)
+                                   (and (eq :real (type-of-pair next)) (member (first operators) '("&" "&=") :test #'string=)))
+                           (refuse 66)))))
+                    (operand)))))
       (and stack 56))))
 
 (defun builtin-ssget (&rest arguments)
@@ -8282,6 +8405,10 @@ group."
              filter (second arguments))))
     ;; A malformed -4 grouping selects nothing on either product: nil,
     ;; with AutoCAD's ERRNO (56-61), BricsCAD's 0 (sunset campaign B9).
+    (when (and (typep mode 'autolisp-string) (string-equal "X" (string-left-trim "_." (autolisp-string-value mode)))
+               (rest (rest arguments)))
+      (%divergence "selection-filter" "SSGET" "something after the filter" "an error" "it is passed over")
+      (unless (%bricscad-product-p) (%bad-filter (third arguments))))
     (let ((bad (and (consp filter) (%ssget-filter-errno filter))))
       (when bad
         (return-from builtin-ssget
@@ -8322,10 +8449,13 @@ matrix from the block to the world, four rows of three, and the inserts that hol
   (let ((host (current-evaluation-host)))
     (case (length arguments)
       (0 (host-ssadd host nil nil))
-      (1 (host-ssadd host nil (require-ename (first arguments) "SSADD")))
-      (2 (host-ssadd host
-                     (require-pickset (second arguments) "SSADD")
-                     (require-ename (first arguments) "SSADD")))
+      (1 (if (%undrawn-ename-p (require-ename (first arguments) "SSADD"))
+             (%refused-undrawn 5)
+             (host-ssadd host nil (first arguments))))
+      (2 (require-pickset (second arguments) "SSADD")
+         (if (%undrawn-ename-p (require-ename (first arguments) "SSADD"))
+             (%refused-undrawn 5)
+             (host-ssadd host (second arguments) (first arguments))))
       (otherwise
        (signal-builtin-argument-error
         :wrong-number-of-arguments
@@ -8335,20 +8465,23 @@ matrix from the block to the world, four rows of three, and the inserts that hol
 
 (defun builtin-ssdel (ename pickset)
   (%drop-subentities ename pickset)
-  (host-ssdel (current-evaluation-host)
-              (require-pickset pickset "SSDEL")
-              (require-ename ename "SSDEL")))
+  (require-pickset pickset "SSDEL")
+  (or (host-ssdel (current-evaluation-host) pickset (require-ename ename "SSDEL"))
+      (if (%undrawn-ename-p ename) (%refused-undrawn 5) nil)))
 
 (defun builtin-ssname (pickset index)
-  ;; Documented to set ERRNO on failure. Code 22 = "Value out of
-  ;; range" when INDEX is past the pickset's length; the host
-  ;; method returns nil in that case.
-  (let ((result (host-ssname (current-evaluation-host)
-                             (require-pickset pickset "SSNAME")
-                             (require-int32 index "SSNAME"))))
-    (if result
-        (errno-and-return 0 result)
-        (errno-and-return 22 nil))))
+  "(ssname set index): the entity at INDEX, whose fraction does not count, or nil past the end; ERRNO is left as it is then, on both
+products (probe-selection-functions.lsp)."
+  (require-pickset pickset "SSNAME")
+  (require-number index "SSNAME")
+  (let ((place (if (floatp index)
+                   (if (and (not (%nan-p index)) (< (abs index) 1d18)) (values (truncate index)) most-positive-fixnum)
+                   index)))
+    (unless (typep place '(signed-byte 32))
+      (%divergence "selection-filter" "SSNAME" "an index beyond 32 bits" "an error" "nil")
+      (unless (%bricscad-product-p) (require-int32 place "SSNAME")))
+    (let ((result (and (typep place '(signed-byte 32)) (host-ssname (current-evaluation-host) pickset place))))
+      (if result (errno-and-return 0 result) nil))))
 
 (defun builtin-ssnamex (pickset &optional (index nil index-p))
   "(ssnamex set [index]): how the entities of the set were selected. A real is
@@ -8365,9 +8498,9 @@ truncated; nil is no index on AutoCAD, an error on BricsCAD."
                  (require-pickset pickset "SSLENGTH")))
 
 (defun builtin-ssmemb (ename pickset)
-  (host-ssmemb (current-evaluation-host)
-               (require-pickset pickset "SSMEMB")
-               (require-ename ename "SSMEMB")))
+  (require-pickset pickset "SSMEMB")
+  (or (host-ssmemb (current-evaluation-host) pickset (require-ename ename "SSMEMB"))
+      (if (%undrawn-ename-p ename) (%refused-undrawn 5) nil)))
 
 (defun builtin-ssgetfirst ()
   (host-ssgetfirst (current-evaluation-host)))
@@ -11381,11 +11514,14 @@ catalogue cases 378-384)."
   "(osnap PT MODE): the point that the object snaps MODE give near PT, or NIL. BricsCAD
 answers PT itself for a mode string that names no mode."
   (%require-point point "OSNAP")
-  (let ((mode (host-international-snaps (current-evaluation-host) (autolisp-string-value (require-string mode "OSNAP")))))
-    (unless (%osnap-modes-p mode)
+  (let* ((empty (string= "" (autolisp-string-value (require-string mode "OSNAP"))))
+         (mode (host-international-snaps (current-evaluation-host) (autolisp-string-value mode))))
+    (unless (or empty (%osnap-modes-p mode))
       (%divergence "unknown-mode" "OSNAP" "a string that names no object snap mode"
                    "nil" "the point"))
-    (cond ((%osnap-modes-p mode) (%list->al-point (host-osnap (current-evaluation-host) point mode)))
+    (cond ((or empty (member (string-left-trim "_." (string-trim " " mode)) '("NON" "NONE") :test #'string-equal))
+           (%list->al-point (if (cddr point) point (append point (list 0)))))
+          ((%osnap-modes-p mode) (%list->al-point (host-osnap (current-evaluation-host) point mode)))
           ((%bricscad-product-p) (%list->al-point (if (cddr point) point (append point (list 0))))))))
 
 (defun %osnap-modes-p (string)
@@ -13299,7 +13435,7 @@ that names no space."
     ((and (realp designator) (or (integerp designator)
                                  ;; a real is an error on AutoCAD 2022
                                  (and (not (%autocad-dialect-p))
-                                      (= designator (ftruncate designator)))))
+                                      (< (abs designator) 1d9))))
      (case (truncate designator)
        (0 +trans-world-frame+)
        ;; AutoCAD: the display, see BUILTIN-TRANS for the rest; BricsCAD: the sheet through its viewport
@@ -13340,6 +13476,10 @@ that names no space."
   ;; (trans POINT FROM TO [DISPLACEMENT-P]): POINT from the FROM space to the
   ;; TO space -- see the measured contract above.
   (require-proper-list point "TRANS")
+  (when (nthcdr 3 point)
+    (signal-builtin-argument-error :invalid-point "TRANS" "TRANS expects a 2D or 3D point, got ~S." point))
+  (dolist (space (list from to))
+    (when (and (typep space 'autolisp-ename) (%undrawn-ename-p space)) (return-from builtin-trans (%refused-undrawn 5))))
   (let* ((host (ignore-errors (current-evaluation-host)))
          (from-frame (%trans-frame from host "TRANS" :from))
          (to-frame (%trans-frame to host "TRANS" :to))
@@ -13403,9 +13543,21 @@ that names no space."
      :invalid-list-argument
      "TEXTBOX"
      "TEXTBOX expects an entity definition list, got nil."))
-  (unless (assoc 1 entity-list)
-    (%divergence "only-argument" "TEXTBOX" "a list without a text" "nil" "((0.0 0.0 0.0) (0.0 0.0 0.0))")
-    (when (%autocad-dialect-p) (return-from builtin-textbox nil)))
+  (let ((text (cdr (assoc 1 entity-list))) (type (cdr (assoc 0 entity-list))) (style (cdr (assoc 7 entity-list))))
+    (when text (require-string text "TEXTBOX"))
+    ;; AutoCAD: nil, ERRNO 36 for the data of another entity, 47 without a text, 28 for a style that is not there
+    ;; (probe-point-functions.lsp)
+    (flet ((refuse (errno given bricscad)
+             (%divergence "only-argument" "TEXTBOX" given "nil" bricscad)
+             (when (%autocad-dialect-p) (return-from builtin-textbox (errno-and-return errno nil)))))
+      (cond ((and (null text) type) (refuse 36 "the data of an entity without a text" "((0.0 0.0 0.0) (0.0 0.0 0.0))"))
+            ;; an empty text with a height has a box
+            ((or (null text) (and (string= "" (autolisp-string-value text)) (null (assoc 40 entity-list))))
+             (refuse 47 "a list without a text" "((0.0 0.0 0.0) (0.0 0.0 0.0))"))
+            ((and (typep style 'autolisp-string)
+                  (ignore-errors (host-tblsearch (current-evaluation-host) "STYLE" "Standard"))
+                  (not (ignore-errors (host-tblsearch (current-evaluation-host) "STYLE" (autolisp-string-value style)))))
+             (refuse 28 "a text style that is not there" "the box in the current style")))))
   (flet ((group (code default)
            (let ((pair (assoc code entity-list)))
              (if (and pair (numberp (cdr pair)))
@@ -13431,7 +13583,7 @@ that names no space."
                                          dialect)))))
       (multiple-value-bind (x0 y0 x1 y1)
           (clautolisp.autolisp-runtime:text-ink-box
-           text (group 40 (default-height)) :width-factor (group 41 1.0d0)
+           text (let ((height (group 40 0d0))) (if (plusp height) height (default-height))) :width-factor (group 41 1.0d0)
                                            :oblique (group 51 0d0) :bricscad bricscad
                                            :ignore-leading-spaces (not bricscad))
         ;; Justification (72 / 73), rotation (50) and the insertion point
@@ -13459,9 +13611,16 @@ preset and has no effect on them (V25 and V27, probe-documented-variables.lsp)."
 ;;; STUB: text-page alias. See deferred-stubbed-functions.issue § Graphics-screen no-ops.
 (defun builtin-textpage ()         nil)
 ;;; STUB: redraw display. See deferred-stubbed-functions.issue § Graphics-screen no-ops.
-(defun builtin-redraw   (&rest _)
-  (declare (ignore _))
-  nil)
+(defun builtin-redraw   (&optional (ename nil ename-p) (mode nil mode-p))
+  "(redraw [ename [mode]]): nil, nothing being drawn. The arguments are those that the products take (probe-point-functions.lsp)."
+  (when ename-p (require-ename ename "REDRAW"))
+  (when mode-p (require-int32 (%truncated-index mode "REDRAW") "REDRAW"))
+  (cond ((and ename-p (%undrawn-ename-p ename))
+         (%divergence "selection-filter" "REDRAW" "the name of something that is not drawn" "nil" "an error")
+         (if (%bricscad-product-p)
+             (signal-builtin-argument-error :invalid-ename "REDRAW" "REDRAW: ~S is not drawn." ename)
+             (%refused-undrawn 5)))
+        (t nil)))
 ;;; (setview view [vport]) -- probe-viewports (AutoCAD 2022, BricsCAD V25/V26):
 ;;; returns VIEW (a TBLSEARCH "VIEW" list) when VPORT is absent or names an
 ;;; existing viewport, nil for a viewport that does not exist; a nil VIEW is

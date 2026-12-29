@@ -3857,7 +3857,8 @@ value from tblobjname), or NIL."
     ;; A table record has a handle too (layer 0's is "10" on BricsCAD), and
     ;; HANDENT of it is EQ to TBLOBJNAME's ename (entget-pointers probe,
     ;; section 11).
-    (cond ((safe-find-entity (cador-active-drawing host) value)
+    ;; an erased entity is found too, on both products (probe-point-functions.lsp)
+    (cond ((safe-find-entity (cador-active-drawing host) value :include-deleted t)
            (handle->ename host value))
           ((let ((up (string-upcase value)))
              (or (%find-table-record-by-id host up)

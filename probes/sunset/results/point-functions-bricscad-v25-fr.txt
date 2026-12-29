@@ -1,0 +1,349 @@
+product "BricsCAD"
+(DISTANCE '(0 0) '(3 4)) -> 5.0 errno 0
+(DISTANCE '(0 0 0) '(3 4 12)) -> 13.0 errno 0
+(DISTANCE '(0 0) '(3 4 12)) -> 5.0 errno 0
+(DISTANCE '(0 0 5) '(3 4)) -> 5.0 errno 0
+(DISTANCE '(1) '(2)) -> ERROR errno 0
+(DISTANCE '(0) '(3 4)) -> ERROR errno 0
+(DISTANCE NIL '(3 4)) -> ERROR errno 0
+(DISTANCE '(0 0) NIL) -> ERROR errno 0
+(DISTANCE '(0 0 0 9) '(3 4 0 7)) -> ERROR errno 0
+(DISTANCE '(0 "a") '(3 4)) -> ERROR errno 0
+(DISTANCE '(0 0 "a") '(3 4 0)) -> ERROR errno 0
+(DISTANCE '(0 NIL) '(3 4)) -> ERROR errno 0
+(DISTANCE '(0 0 NIL) '(3 4 5)) -> ERROR errno 0
+(DISTANCE '(0 . 0) '(3 4)) -> ERROR errno 0
+(DISTANCE '(0 0 . 5) '(3 4 5)) -> ERROR errno 0
+(DISTANCE 0 3) -> ERROR errno 0
+(DISTANCE '(0 0)) -> ERROR errno 0
+(DISTANCE '(0 0) '(3 4) 1) -> ERROR errno 0
+(DISTANCE '(1e+200 0) '(-1e+200 0)) -> inf.0 errno 0
+(ANGLE '(0 0) '(1 1)) -> 0.785398163397448 errno 0
+(ANGLE '(0 0) '(0 0)) -> 0.0 errno 0
+(ANGLE '(0 0 0) '(0 0 5)) -> 0.0 errno 0
+(ANGLE '(0 0 5) '(1 0 9)) -> 0.0 errno 0
+(ANGLE '(0 0) '(-1 0)) -> 3.14159265358979 errno 0
+(ANGLE '(0 0) '(1 0.0)) -> 0.0 errno 0
+(ANGLE '(0 0) '(1 -1e-09)) -> 6.28318530617959 errno 0
+(ANGLE '(0) '(1 1)) -> ERROR errno 0
+(ANGLE NIL '(1 1)) -> ERROR errno 0
+(ANGLE '(0 0) NIL) -> ERROR errno 0
+(ANGLE '(0 0 1 1) '(1 1)) -> ERROR errno 0
+(ANGLE '(0 0) '(1 "a")) -> ERROR errno 0
+(ANGLE '(0 0) '(1 1 "a")) -> ERROR errno 0
+(ANGLE '(0 . 0) '(1 1)) -> ERROR errno 0
+(ANGLE '(0 0)) -> ERROR errno 0
+(ANGLE 1 2) -> ERROR errno 0
+(ANGLE '(0 0) '(0 -1)) -> 4.71238898038469 errno 0
+(ANGLE '(0 0) '(0.0 0.0)) -> 0.0 errno 0
+(POLAR '(0 0) 0 5) -> (5.0 0.0 ) errno 0
+(POLAR '(0 0) 0.0 5.0) -> (5.0 0.0 ) errno 0
+(POLAR '(1 2 3) 0 5) -> (6.0 2.0 3.0 ) errno 0
+(POLAR '(1 2 3.5) 0 0) -> (1.0 2.0 3.5 ) errno 0
+(POLAR '(1) 0 5) -> ERROR errno 0
+(POLAR NIL 0 5) -> ERROR errno 0
+(POLAR '(1 2 3 4) 0 5) -> ERROR errno 0
+(POLAR '(0 0) NIL 5) -> ERROR errno 0
+(POLAR '(0 0) 0 NIL) -> ERROR errno 0
+(POLAR '(0 0) "0" 5) -> ERROR errno 0
+(POLAR '(0 "a") 0 5) -> ERROR errno 0
+(POLAR '(0 0 "a") 0 5) -> ERROR errno 0
+(POLAR '(0 0 NIL) 0 5) -> ERROR errno 0
+(POLAR '(0 0) 0) -> ERROR errno 0
+(POLAR '(0 0) 0 5 6) -> ERROR errno 0
+(POLAR '(0 0) PI 5) -> (-5.0 0.0 ) errno 0
+(POLAR '(0 0) 0 -5) -> (-5.0 0.0 ) errno 0
+(POLAR '(0 . 0) 0 5) -> ERROR errno 0
+(POLAR 1 0 5) -> ERROR errno 0
+(INTERS '(0 0) '(10 10) '(0 10) '(10 0)) -> (5.0 5.0 ) errno 0
+(INTERS '(0 0) '(1 1) '(0 10) '(10 0)) -> nil errno 0
+(INTERS '(0 0) '(1 1) '(0 10) '(10 0) NIL) -> (5.0 5.0 ) errno 0
+(INTERS '(0 0) '(1 1) '(0 10) '(10 0) T) -> nil errno 0
+(INTERS '(0 0) '(1 1) '(0 10) '(10 0) 0) -> nil errno 0
+(INTERS '(0 0) '(1 1) '(1 0) '(2 1) NIL) -> nil errno 0
+(INTERS '(0 0) '(1 1) '(1 1) '(2 2) NIL) -> nil errno 0
+(INTERS '(0 0) '(1 1) '(1 1) '(2 2)) -> nil errno 0
+(INTERS '(0 0) '(1 1) '(1 1) '(2 0)) -> (1.0 1.0 ) errno 0
+(INTERS '(0 0) '(0 0) '(0 0) '(1 1)) -> nil errno 0
+(INTERS '(0 0) '(0 0) '(0 0) '(1 1) NIL) -> nil errno 0
+(INTERS '(0 0 0) '(10 10 0) '(0 10 5) '(10 0 5)) -> nil errno 0
+(INTERS '(0 0 0) '(10 10 0) '(0 10 5) '(10 0 5) NIL) -> nil errno 0
+(INTERS '(0 0 0) '(10 10 0) '(0 10) '(10 0)) -> (5.0 5.0 ) errno 0
+(INTERS '(0 0 0) '(10 10 0) '(0 10 5) '(10 0)) -> (5.0 5.0 ) errno 0
+(INTERS '(0 0 0) '(10 10 10) '(0 10 5) '(10 0 5)) -> (5.0 5.0 5.0 ) errno 0
+(INTERS '(0 0 0) '(10 10 10) '(0 10 5) '(10 0)) -> (5.0 5.0 ) errno 0
+(INTERS '(0 0 3) '(10 10 3) '(0 10 3) '(10 0 3)) -> (5.0 5.0 3.0 ) errno 0
+(INTERS '(0 0) '(10 10) '(0 10) NIL) -> ERROR errno 0
+(INTERS NIL '(10 10) '(0 10) '(10 0)) -> ERROR errno 0
+(INTERS '(0) '(10 10) '(0 10) '(10 0)) -> ERROR errno 0
+(INTERS '(0 0) '(10 10) '(0 10)) -> ERROR errno 0
+(INTERS '(0 0) '(10 10) '(0 10) '(10 0) NIL 1) -> ERROR errno 0
+(INTERS '(0 "a") '(10 10) '(0 10) '(10 0)) -> ERROR errno 0
+(INTERS '(0 0) '(5 5) '(5 5) '(10 0)) -> (5.0 5.0 ) errno 0
+(INTERS '(0 0) '(5 5) '(5.0000000001 5) '(10 0)) -> (5.00000000005 5.00000000005 ) errno 0
+(TRANS '(1 2 3) 0 1) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2) 0 1) -> (1.0 2.0 0.0 ) errno 0
+(TRANS '(1) 0 1) -> ERROR errno 0
+(TRANS NIL 0 1) -> ERROR errno 0
+(TRANS '(1 2 3 4) 0 1) -> ERROR errno 0
+(TRANS '(1 2 3) 0 2) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 0 3) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 2 3) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 0 4) -> nil errno 0
+(TRANS '(1 2 3) 0 -1) -> nil errno 0
+(TRANS '(1 2 3) 0 1 T) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 0 1 NIL) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 0 1 0) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 0 '(0 0 1)) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) '(0 0 1) 0) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 0 '(1 0 0)) -> (2.0 3.0 1.0 ) errno 0
+(TRANS '(1 2 3) 0 '(0 0 0)) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 0 '(0 0 5)) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 0 '(0 0)) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 0 '(0 1)) -> (-1.0 3.0 2.0 ) errno 0
+(TRANS '(1 2 3) E1 0) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 0 E3) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 0 ED) -> nil errno 0
+(TRANS '(1 2 3) 0 ET) -> nil errno 0
+(TRANS '(1 2 3) 0 NIL) -> ERROR errno 0
+(TRANS '(1 2 3) 0 1.0) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 0.0 1.7) -> (1.0 2.0 3.0 ) errno 0
+(TRANS '(1 2 3) 0 "1") -> ERROR errno 0
+(TRANS '(1 2 "a") 0 1) -> ERROR errno 0
+(TRANS '(1 2 NIL) 0 1) -> ERROR errno 0
+(TRANS '(1 2 3) 0) -> ERROR errno 0
+(TRANS '(1 2 3) 0 1 NIL 1) -> ERROR errno 0
+(TRANS 5 0 1) -> ERROR errno 0
+(OSNAP '(5 1) "_near") -> nil errno 0
+(OSNAP '(0 0) "_end") -> nil errno 0
+(OSNAP '(0 0 0) "_end") -> nil errno 0
+(OSNAP '(500 500) "_end") -> nil errno 0
+(OSNAP '(0 0) "") -> (0.0 0.0 0.0 ) errno 0
+(OSNAP '(0 0) "_foo") -> (0.0 0.0 0.0 ) errno 0
+(OSNAP '(0 0) NIL) -> ERROR errno 0
+(OSNAP NIL "_end") -> ERROR errno 0
+(OSNAP '(0) "_end") -> ERROR errno 0
+(OSNAP '(0 0) "_end,_mid") -> nil errno 0
+(OSNAP '(0 0) "_end,_foo") -> nil errno 0
+(OSNAP '(0 0) "_none") -> (0.0 0.0 0.0 ) errno 0
+(OSNAP '(0 0) "end") -> (0.0 0.0 0.0 ) errno 0
+(OSNAP '(0 0) 1) -> ERROR errno 0
+(OSNAP '(0 0)) -> ERROR errno 0
+(OSNAP '(0 0) "_end" 1) -> ERROR errno 0
+(TEXTBOX '((1 . "ab"))) -> ((0.126193724420191 -0.0409276944065484 0.0 ) (3.74147339699864 2.5 0.0 ) ) errno 0
+(TEXTBOX NIL) -> ERROR errno 0
+(TEXTBOX '((1 . ""))) -> ((0.0 0.0 0.0 ) (0.0 0.0 0.0 ) ) errno 0
+(TEXTBOX '((40 . 1.0))) -> ((0.0 0.0 0.0 ) (0.0 0.0 0.0 ) ) errno 0
+(TEXTBOX '((1 . 5))) -> ERROR errno 0
+(TEXTBOX '((1 . "ab") (40 . 0.0))) -> ((0.126193724420191 -0.0409276944065484 0.0 ) (3.74147339699864 2.5 0.0 ) ) errno 0
+(TEXTBOX '((1 . "ab") (7 . "NOSUCH"))) -> ((0.126193724420191 -0.0409276944065484 0.0 ) (3.74147339699864 2.5 0.0 ) ) errno 0
+(TEXTBOX E1) -> ERROR errno 0
+(TEXTBOX (ENTGET E1)) -> ((0.0 0.0 0.0 ) (0.0 0.0 0.0 ) ) errno 0
+(TEXTBOX) -> ERROR errno 0
+(HANDENT (CDR (ASSOC 5 (ENTGET E1)))) -> E1 errno 0
+(HANDENT (STRCASE (CDR (ASSOC 5 (ENTGET E1))) T)) -> E1 errno 0
+(HANDENT (STRCAT "0" (CDR (ASSOC 5 (ENTGET E1))))) -> E1 errno 0
+(HANDENT (STRCAT " " (CDR (ASSOC 5 (ENTGET E1))))) -> E1 errno 0
+(HANDENT (STRCAT (CDR (ASSOC 5 (ENTGET E1))) " ")) -> nil errno 0
+(HANDENT (STRCAT "0x" (CDR (ASSOC 5 (ENTGET E1))))) -> nil errno 0
+(HANDENT "") -> nil errno 0
+(HANDENT "0") -> nil errno 0
+(HANDENT "ZZ") -> nil errno 0
+(HANDENT "FFFFFF") -> nil errno 0
+(HANDENT "FFFFFFFFFFFFFFFFFF") -> nil errno 0
+(HANDENT NIL) -> ERROR errno 0
+(HANDENT 1) -> ERROR errno 0
+(HANDENT (CDR (ASSOC 5 (ENTGET ET)))) -> ET errno 0
+(HANDENT) -> ERROR errno 0
+(HANDENT "1" 2) -> ERROR errno 0
+(PROGN (ENTDEL ED) (SETQ SF-H (CDR (ASSOC 5 (ENTGET ED)))) (ENTDEL ED) (HANDENT SF-H)) -> ED errno 0
+(ENTGET E1 '("*")) -> ((-1 . E1) (0 . "LINE") (5 . "95") (330 . E?) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "SF1") (100 . "AcDbLine") (10 0.0 0.0 0.0 ) (11 10.0 0.0 0.0 ) (210 0.0 0.0 1.0 ) ) errno 0
+(ENTGET E1 NIL) -> ((-1 . E1) (0 . "LINE") (5 . "95") (330 . E?) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "SF1") (100 . "AcDbLine") (10 0.0 0.0 0.0 ) (11 10.0 0.0 0.0 ) (210 0.0 0.0 1.0 ) ) errno 0
+(ENTGET E1 '("NOSUCH")) -> ((-1 . E1) (0 . "LINE") (5 . "95") (330 . E?) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "SF1") (100 . "AcDbLine") (10 0.0 0.0 0.0 ) (11 10.0 0.0 0.0 ) (210 0.0 0.0 1.0 ) ) errno 0
+(ENTGET E1 "x") -> ERROR errno 0
+(ENTGET E1 '(1)) -> ERROR errno 0
+(ENTGET ED) -> nil errno 0
+(ENTGET NIL) -> ERROR errno 0
+(ENTGET 1) -> ERROR errno 0
+(ENTGET "a") -> ERROR errno 0
+(ENTGET) -> ERROR errno 0
+(ENTGET E1 '("*") 1) -> ERROR errno 0
+(ENTGET E1 'NIL) -> ((-1 . E1) (0 . "LINE") (5 . "95") (330 . E?) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "SF1") (100 . "AcDbLine") (10 0.0 0.0 0.0 ) (11 10.0 0.0 0.0 ) (210 0.0 0.0 1.0 ) ) errno 0
+(ENTGET E1 5) -> ERROR errno 0
+(ENTNEXT E1) -> E2 errno 0
+(ENTNEXT E3) -> EP errno 0
+(ENTNEXT ED) -> EP errno 0
+(ENTNEXT EV) -> E? errno 0
+(ENTNEXT EP) -> EV errno 0
+(ENTNEXT ET) -> nil errno 0
+(ENTNEXT NIL) -> ERROR errno 0
+(ENTNEXT 1) -> ERROR errno 0
+(ENTNEXT E1 E2) -> ERROR errno 0
+(ENTNEXT (ENTLAST)) -> EV errno 0
+(ENTLAST 1) -> ERROR errno 0
+(ENTLAST) -> EP errno 0
+(ENTDEL E1) -> E1 errno 0
+(ENTDEL E1) -> E1 errno 0
+(ENTDEL NIL) -> ERROR errno 0
+(ENTDEL 1) -> ERROR errno 0
+(ENTDEL) -> ERROR errno 0
+(ENTDEL EV) -> nil errno 0
+(ENTDEL EV) -> nil errno 0
+(ENTDEL ET) -> nil errno 0
+(ENTDEL E1 1) -> ERROR errno 0
+(ENTUPD E1) -> E1 errno 0
+(ENTUPD ED) -> nil errno 0
+(ENTUPD NIL) -> ERROR errno 0
+(ENTUPD EV) -> EV errno 0
+(ENTUPD EP) -> EP errno 0
+(ENTUPD ET) -> nil errno 0
+(ENTUPD 1) -> ERROR errno 0
+(ENTUPD) -> ERROR errno 0
+(REDRAW E1) -> nil errno 0
+(REDRAW E1 1) -> nil errno 0
+(REDRAW E1 5) -> nil errno 0
+(REDRAW E1 0) -> nil errno 0
+(REDRAW E1 -1) -> nil errno 0
+(REDRAW NIL) -> ERROR errno 0
+(REDRAW NIL 1) -> ERROR errno 0
+(REDRAW 1) -> ERROR errno 0
+(REDRAW ED) -> nil errno 0
+(REDRAW E1 "a") -> ERROR errno 0
+(REDRAW E1 1.0) -> nil errno 0
+(REDRAW ET) -> ERROR errno 0
+(REDRAW EV) -> nil errno 0
+(TBLSEARCH "LAYER" "sf1") -> ((0 . "LAYER") (2 . "SF1") (70 . 0) (62 . 7) (6 . "Continuous") ) errno 0
+(TBLSEARCH "layer" "0") -> ((0 . "LAYER") (2 . "0") (70 . 0) (62 . 7) (6 . "Continuous") ) errno 0
+(TBLSEARCH "NOSUCH" "0") -> ERROR errno 0
+(TBLSEARCH "" "0") -> ERROR errno 0
+(TBLSEARCH NIL "0") -> ERROR errno 0
+(TBLSEARCH "LAYER" NIL) -> ERROR errno 0
+(TBLSEARCH "LAYER" "") -> nil errno 0
+(TBLSEARCH "LAYER" 0) -> ERROR errno 0
+(TBLSEARCH "LAYER") -> ERROR errno 0
+(TBLSEARCH "LAYER" "nosuch") -> nil errno 0
+(TBLSEARCH "LAYER" "SF*") -> nil errno 0
+(TBLSEARCH "LAYER" "0" T) -> ((0 . "LAYER") (2 . "0") (70 . 0) (62 . 7) (6 . "Continuous") ) errno 0
+(TBLSEARCH "LAYER" "0" NIL 1) -> ERROR errno 0
+(TBLSEARCH "_LAYER" "0") -> ERROR errno 0
+(TBLOBJNAME "LAYER" "nosuch") -> nil errno 0
+(TBLOBJNAME "layer" "0") -> ET errno 0
+(TBLOBJNAME "FOO" "0") -> nil errno 0
+(TBLOBJNAME NIL "0") -> ERROR errno 0
+(TBLOBJNAME "LAYER" NIL) -> ERROR errno 0
+(TBLOBJNAME "LAYER" "0" T) -> ERROR errno 0
+(TBLOBJNAME "BLOCK" "*Model_Space") -> E? errno 0
+(TBLNEXT "FOO") -> ERROR errno 0
+(TBLNEXT "FOO" T) -> ERROR errno 0
+(TBLNEXT NIL) -> ERROR errno 0
+(TBLNEXT) -> ERROR errno 0
+(CDR (ASSOC 2 (TBLNEXT "LAYER" T))) -> "0" errno 0
+(CDR (ASSOC 2 (TBLNEXT "LAYER" 1))) -> "0" errno 0
+(CDR (ASSOC 2 (TBLNEXT "LAYER" T 1))) -> ERROR errno 0
+(TBLNEXT 1) -> ERROR errno 0
+(SNVALID "a") -> T errno 0
+(SNVALID "") -> nil errno 0
+(SNVALID "a b") -> T errno 0
+(SNVALID "a|b") -> nil errno 0
+(SNVALID "a|b" 0) -> nil errno 0
+(SNVALID "a|b" 1) -> T errno 0
+(SNVALID "|a" 1) -> nil errno 0
+(SNVALID "a|" 1) -> nil errno 0
+(SNVALID "a|b|c" 1) -> T errno 0
+(SNVALID "*a") -> nil errno 0
+(SNVALID "*") -> nil errno 0
+(SNVALID "*a" 1) -> nil errno 0
+(SNVALID "a*") -> nil errno 0
+(SNVALID "a" 2) -> T errno 0
+(SNVALID "a" NIL) -> ERROR errno 0
+(SNVALID "a" "1") -> ERROR errno 0
+(SNVALID NIL) -> ERROR errno 0
+(SNVALID 1) -> ERROR errno 0
+(SNVALID) -> ERROR errno 0
+(SNVALID " a") -> nil errno 0
+(SNVALID "a ") -> nil errno 0
+(SNVALID " ") -> nil errno 0
+(SNVALID "a\tb") -> nil errno 0
+(SNVALID "a\nb") -> nil errno 0
+(SNVALID "a=b") -> nil errno 0
+(SNVALID "a`b") -> nil errno 0
+(SNVALID "a$b" 0) -> T errno 0
+(SNVALID "a" 1.0) -> T errno 0
+(SNVALID "a" -1) -> T errno 0
+(SNVALID "a" 1 1) -> ERROR errno 0
+(WCMATCH "" "") -> T errno 0
+(WCMATCH "" "*") -> T errno 0
+(WCMATCH "a" "") -> nil errno 0
+(WCMATCH "" ",") -> T errno 0
+(WCMATCH "a" ",") -> nil errno 0
+(WCMATCH "a" "b,") -> nil errno 0
+(WCMATCH "a" ",a") -> T errno 0
+(WCMATCH "a,b" "a`,b") -> T errno 0
+(WCMATCH "a," "a,") -> nil errno 0
+(WCMATCH "a" "a``") -> nil errno 0
+(WCMATCH "a`" "a``") -> T errno 0
+(WCMATCH "a`" "a`") -> nil errno 0
+(WCMATCH "`" "`") -> nil errno 0
+(WCMATCH "ab" "a`b") -> T errno 0
+(WCMATCH "a" "[a") -> T errno 0
+(WCMATCH "[a" "[a") -> nil errno 0
+(WCMATCH "a" "[]") -> nil errno 0
+(WCMATCH "]" "[]]") -> nil errno 0
+(WCMATCH "a" "[]a]") -> T errno 0
+(WCMATCH "-" "[a-]") -> T errno 0
+(WCMATCH "-" "[-a]") -> T errno 0
+(WCMATCH "b" "[a-c]") -> T errno 0
+(WCMATCH "b" "[c-a]") -> nil errno 0
+(WCMATCH "~" "[a~]") -> T errno 0
+(WCMATCH "b" "[~a]") -> T errno 0
+(WCMATCH "" "[~a]") -> nil errno 0
+(WCMATCH "~" "[~]") -> T errno 0
+(WCMATCH "a" "[~]") -> T errno 0
+(WCMATCH "a" "~") -> T errno 0
+(WCMATCH "~" "~") -> T errno 0
+(WCMATCH "" "~") -> nil errno 0
+(WCMATCH "a" "~~a") -> T errno 0
+(WCMATCH "a" "~b") -> T errno 0
+(WCMATCH "a" "~a") -> nil errno 0
+(WCMATCH "a" "~b,a") -> T errno 0
+(WCMATCH "a" "~a,~b") -> T errno 0
+(WCMATCH "a~" "a~") -> T errno 0
+(WCMATCH "a" "a~b") -> nil errno 0
+(WCMATCH "*" "`*") -> T errno 0
+(WCMATCH "a" "`*") -> nil errno 0
+(WCMATCH "[" "[[]") -> T errno 0
+(WCMATCH "," "[,]") -> nil errno 0
+(WCMATCH "a" "[,a]") -> nil errno 0
+(WCMATCH "a" "[`a]") -> T errno 0
+(WCMATCH "`" "[`a]") -> T errno 0
+(WCMATCH "]" "[`]]") -> nil errno 0
+(WCMATCH "b" "[a`-c]") -> T errno 0
+(WCMATCH "#" "#") -> nil errno 0
+(WCMATCH "5" "#") -> T errno 0
+(WCMATCH "5" "##") -> nil errno 0
+(WCMATCH "a" "@") -> T errno 0
+(WCMATCH "5" "@") -> nil errno 0
+(WCMATCH " " ".") -> T errno 0
+(WCMATCH "a" ".") -> nil errno 0
+(WCMATCH "." ".") -> T errno 0
+(WCMATCH "_" ".") -> T errno 0
+(WCMATCH "a" "?") -> T errno 0
+(WCMATCH "" "?") -> nil errno 0
+(WCMATCH "\n" "?") -> T errno 0
+(WCMATCH "a\nb" "a*b") -> T errno 0
+(WCMATCH "A" "a") -> nil errno 0
+(WCMATCH "a" "**") -> T errno 0
+(WCMATCH "abc" "a**c") -> T errno 0
+(WCMATCH "abc" "*b") -> nil errno 0
+(WCMATCH "abc" "*b*") -> T errno 0
+(WCMATCH "a b" "a b") -> T errno 0
+(WCMATCH "a" " a") -> nil errno 0
+(WCMATCH NIL "*") -> ERROR errno 0
+(WCMATCH "a" NIL) -> ERROR errno 0
+(WCMATCH 1 "1") -> ERROR errno 0
+(WCMATCH "a") -> ERROR errno 0
+(WCMATCH "a" "a" 1) -> ERROR errno 0
+(WCMATCH 'A "A") -> ERROR errno 0
+(WCMATCH "Ã©" "@") -> nil errno 0
+(WCMATCH "é" "@") -> T errno 0
+END

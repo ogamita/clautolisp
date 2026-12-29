@@ -151,7 +151,8 @@ Returns the context."
 
 ;;; --- Selection sets --------------------------------------------
 
-(test errno-ssname-out-of-range-sets-22
+(test errno-ssname-out-of-range-is-left-alone
+  ;; both products: probes/sunset/probe-selection-functions.lsp
   ;; Construct a real (singleton) pickset via the public SSADD path
   ;; so SSNAME's out-of-range path returns nil cleanly without
   ;; triggering the "released pickset" error.
@@ -170,7 +171,7 @@ Returns the context."
     ;; Index 99 is well beyond a singleton's [0..0] range.
     (let ((result (clautolisp.autolisp-builtins-core::builtin-ssname pickset 99)))
       (is (null result))
-      (is (eql 22 (autolisp-errno))))))
+      (is (eql 0 (autolisp-errno))))))
 
 ;;; --- Symbol tables ---------------------------------------------
 

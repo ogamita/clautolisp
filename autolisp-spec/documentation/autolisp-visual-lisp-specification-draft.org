@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.131
+#+VERSION: 0.14.132
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,24 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: selection sets, filters, points and entity names
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selection-functions.lsp~, ~probe-selection-filters.lsp~, ~probe-point-functions.lsp~).
+- Groups that an entity has without their being written are found by a filter: 62 is 256, 6 ~"BYLAYER"~, 48 1.0, 39 0.0, 60 0, 370 -1, 210 (0 0 1); those of a TEXT are 7 ~"Standard"~, 71, 72 and 73 0, 41 1.0, 51 0.0. On BricsCAD 420 is 0 for what has the color of its layer, and a POLYLINE has no 66.
+- Before a point, ~(-4 . ">,=,*")~ has an operator for each coordinate; coordinates without one are free. One operator alone is for the first coordinate on AutoCAD. BricsCAD finds nothing with it, and everything with ~!=~, ~/=~, ~<>~ and ~*~. ~<>~ is ~!=~.
+- A point of two coordinates has 0 for the third on AutoCAD; BricsCAD passes over the pair. In BricsCAD a coordinate that differs by 1e-8 is the same.
+- The value must be of the type of its group: a string, a number, a point, an entity name; otherwise both signal an error. AutoCAD also refuses a real for an integer, a list for a number, a real for the group code, a group code that does not exist, and groups of extended data outside of -3. BricsCAD passes over most of these pairs.
+- ERRNO on AutoCAD for a filter that finds nothing because it is wrong: 56 an operator without its group, or a group left open; 57 an operator after an operator; 58 an unknown operator, also with a space in it; 59 a closer without its opener, or directly after it; 60 the closer of another group; 61 ~<NOT~ without exactly one operand or ~<XOR~ without two; 63 a handle of nothing; 64 an operator before a string; 66 several operators before a number, or ~&~ before a real. BricsCAD leaves 0. It takes ~<XOR~ with three operands.
+- ~(-3)~ without an application finds nothing.
+- ~ssname~: the fraction of a real index does not count; past the end the answer is ~nil~ and ERRNO stays.
+- ~ssadd~, ~ssdel~, ~ssmemb~, ~entupd~, ~trans~ with the name of a table record or a dictionary: ~nil~, ERRNO 5 on AutoCAD; ~entnext~: 102. ~redraw~: ~nil~ with 5 on AutoCAD, an error on BricsCAD.
+- ~handent~: either case, spaces and zeros before the digits, but no space after them; an erased entity is found.
+- ~entdel~ of a vertex is ~nil~.
+- ~angle~ of points at one place (1e-10) is 0.0 on BricsCAD, which never gives a full turn. ~inters~ of BricsCAD takes a point 1e-10 past the end of a segment. ~distance~ of points 2e200 apart is an error on AutoCAD, infinity on BricsCAD.
+- ~trans~ refuses a point of four coordinates. BricsCAD drops the fraction of a real for the coordinate system.
+- ~textbox~ on AutoCAD: ~nil~ with ERRNO 47 without a text or for an empty one, 36 for the data of another entity, 28 for a style that is not there; BricsCAD gives a box. A height of 0 is as none.
+- ~snvalid~ leaves ERRNO 1 on AutoCAD when the name is not valid.
+- ~wcmatch~: a backquote at the end of a pattern is itself on AutoCAD, and matches nothing on BricsCAD.
 
 *** Measured: special forms and odd arguments
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-30 (~probe-evaluation.lsp~, ~probe-evaluation-2.lsp~).
