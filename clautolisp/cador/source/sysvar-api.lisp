@@ -673,6 +673,7 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
              (and (or (cador-find-table-record host :ucs value) (equal value (%getvar-string host "UCSBASE" ""))) value))
             ((string-equal name "CMLSTYLE") (nth-value 1 (%mline-style host value)))
             (t value))))
+    (when (stringp stored) (setf stored (%recorded-current-name host name stored)))
     (or stored
         (not (stringp value))
         (%setvar-refuse (if (eq (ignore-errors (%current-product)) :bricscad) 0 22)
@@ -811,7 +812,7 @@ side callers don't need to know which catalogue is installed."
       (let ((coerced (coerce-sysvar-value
                       (sysvar-cell-kind cell) value string)))
         (unless (funcall '%put-ucs-variable host string coerced)
-          (setf (sysvar-cell-value cell) coerced))
+          (setf (sysvar-cell-value cell) (%recorded-current-name host string coerced)))
         coerced))))
 
 (defmethod host-define-sysvar ((host cador) name kind value read-only-p)

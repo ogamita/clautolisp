@@ -1,0 +1,24 @@
+product "BricsCAD" "25.0 BricsCAD"
+in the block ("Lax" "Ltx")
+xdata 1003 (("Apx" (1003 . "Lax") (1000 . "LAX")))
+xdata put (("Apx" (1003 . "Lax")))
+ltype of a layer "Ltx"
+ltype of a layer by -LAYER "Continuous"
+ltype of a layer by COM "Ltx"
+leader (T NIL)
+tolerance (T ("TOLERANCE" "Lax"))
+attribute ("ATTDEF" "Lax" "Stx" "tg")
+renamed by COM (("LAX") "LAX")
+renamed by -RENAME (("lax") "lax")
+linetype renamed (("ltx") "ltx" "ltx")
+block renamed (("BLX") "BLX")
+-LAYER Make ("Lay2" "Lay2")
+-LAYER New "Lay2"
+ENTMAKE of the layer again (T "Lay2" 7)
+add the layer again "Lay2"
+CHPROP to a layer ("Lay2")
+CELTYPE byblock ("ByBlock" ("ByBlock"))
+group 6 bylayer (NIL)
+block inserted by COM ("BLX")
+tblobjname "Lay2"
+END

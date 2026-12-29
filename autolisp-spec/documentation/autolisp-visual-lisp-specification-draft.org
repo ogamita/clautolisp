@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.122
+#+VERSION: 0.14.123
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67889,6 +67889,11 @@ Measured: the order of the records).
 
 *** Measured: the order of the records
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-table-order.lsp~, ~-2~): ~tblnext~ and the collections of ActiveX give the records in the order in which they were made. A record that is renamed keeps its place; one that is deleted and made again comes last. A block that is defined again keeps its place on AutoCAD and comes last on BricsCAD (clautolisp: keeps it). ~(tblnext "LTYPE")~ leaves out ByBlock and ByLayer, and ~(tblnext "VPORT")~ the current configuration, ~*Active~; with several viewports in it AutoCAD leaves out all its records, BricsCAD only the first. ~tblsearch~ finds them.
+
+*** Measured: the spelling of names
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-names-spelling.lsp~, ~-2~): an entity keeps its record, not the name it was given. With a layer ~Lax~ in the drawing, ~(entmake '((0 . "LINE") (8 . "LAX") ...))~ makes a line whose group 8 is ~"Lax"~. The same holds for linetypes, text and dimension styles, blocks, the applications and the groups 1003 of extended data, the linetype of a layer, and ~CLAYER~, ~CELTYPE~ and ~TEXTSTYLE~. When only the case of a record's name is changed, what uses it shows the new spelling. A record that is made again in another case keeps the first spelling.
+
+The tag of an ATTDEF is no such name (~probe-attribute-tags.lsp~): ~entmake~ puts it in capitals on AutoCAD and leaves it on BricsCAD; ~entmod~, ~TagString~ and an ATTRIB keep it as given on both. ~entmake~ of an ATTDEF whose tag has a space gives ~nil~ on both.
 
 *** clautolisp: records made by ENTMAKE
 

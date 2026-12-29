@@ -15,7 +15,12 @@
   (clautolisp.drawing:joined-attribute head (cons (cons 101 "Embedded Object") lines)))
 
 (defun %entmade-attribute (data)
-  "The groups DATA of an attribute for ENTMAKE: AutoCAD does not take the lines."
+  "The groups DATA of an attribute for ENTMAKE: AutoCAD does not take the lines, and puts the tag of a definition in capitals
+(probe-attribute-tags.lsp)."
+  (let ((tag (and (string-equal "ATTDEF" (%group data 0 "")) (%group (clautolisp.drawing:attribute-parts data) 2 nil))))
+    (when (and (stringp tag) (string/= tag (string-upcase tag)))
+      (funcall '%report-entity-group "ATTDEF" "a tag with small letters" "the tag is put in capitals" "it stays as it is")
+      (when (eq :autocad (%current-product)) (setf data (%put-group data 2 (string-upcase tag))))))
   (multiple-value-bind (own lines) (clautolisp.drawing:attribute-parts data)
     (cond ((null lines) data)
           (t (funcall '%report-entity-group (%group data 0) "the groups of several lines" "it has one line" "it has the lines")
