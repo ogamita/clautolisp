@@ -394,14 +394,17 @@ DDD / MON forms are the first three letters, as measured: Mar, Sep.")
   (autolisp-string-value
    (builtin-rtos (%diesel-number (first args))
                  (and (second args) (%diesel-integer (second args)))
-                 (and (third args) (%diesel-integer (third args))))))
+                 (and (third args) (%diesel-integer (third args)))
+                 t)))
 
 (define-diesel-function "angtos" (args)
   (%diesel-arity args 1 3)
   (autolisp-string-value
    (builtin-angtos (%diesel-number (first args))
                    (and (second args) (%diesel-integer (second args)))
-                   (and (third args) (%diesel-integer (third args))))))
+                   (and (third args) (%diesel-integer (third args)))
+                   ;; ANGBASE and ANGDIR count on AutoCAD only (2026-12-29)
+                   (%bricscad-product-p))))
 
 (define-diesel-function "edtime" (args)
   ;; $(edtime,TIME,PICTURE): TIME a Julian date (the DATE sysvar); 0 = now.

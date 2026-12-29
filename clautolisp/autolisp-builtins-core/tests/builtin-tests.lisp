@@ -2904,14 +2904,14 @@ NIL when GETSTRING returns nil)."
 
 (test rtos-unitmode-selects-display-vs-input-form
   ;; UNITMODE 0 (default) joins whole inches and the fraction with a
-  ;; space; UNITMODE 1 uses a hyphen (the re-readable input form). Needs
+  ;; space; UNITMODE 1 uses a hyphen there and none after the feet. Needs
   ;; a host for setvar, so it goes through the mock cador.
   (reset-autolisp-symbol-table)
   (is (string= "1'-5 1/2\""
                (%rtos-with-cador
                 "(progn (setvar \"UNITMODE\" 0) (rtos 17.5 4 2))")))
   (reset-autolisp-symbol-table)
-  (is (string= "1'-5-1/2\""
+  (is (string= "1'5-1/2\""
                (%rtos-with-cador
                 "(progn (setvar \"UNITMODE\" 1) (rtos 17.5 4 2))")))
   (reset-autolisp-symbol-table)
@@ -10073,7 +10073,7 @@ error; its message is nil under the default dialect, as on AutoCAD 2022
     (is (string= "0.00E+00" (r "bricscad-v27" "(rtos (- 0.0) 1 2)")))
     (is (string= "-0.00E+00" (r "bricscad-v27" "(rtos -0.0 1 2)")))
     (is (string= "-1.000E-20" (r "bricscad-v26" "(rtos -1e-20 1 3)")))
-    (is (string= "-0.000" (r "autocad-2022" "(rtos -0.0001 2 3)")))))
+    (is (string= "0.000" (r "autocad-2022" "(rtos -0.0001 2 3)")))))
 
 (test bricscad-prin1-of-nil-to-a-file-is-uppercase
   (flet ((written (dialect)

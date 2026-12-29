@@ -4073,81 +4073,86 @@ product version lacks it (GATES from operator-versions.lisp)."
            :operator name))))))
 
 ;;; --- feet / inch / fraction distance input (DISTOF, GETDIST) -------------
-;;; system-variables.issue: DISTOF ignored its MODE and GETDIST read only
-;;; decimals. Autodesk documents DISTOF as RTOS's complement, taking the
-;;; LUNITS modes, with modes 3 and 4 PARSED EQUIVALENTLY -- engineering and
-;;; architectural forms accepted for either (autolisp-spec, distof Notes).
+;;; What DISTOF reads was measured on AutoCAD 2022 and BricsCAD V25
+;;; (probe-numbers-as-texts.lsp and -2.lsp, 2026-12-29): the forms that RTOS
+;;; writes, with exponents, and little more. Modes 3 and 4 are read alike.
 
-(defun %parse-unsigned-decimal (text)
-  "TEXT as a non-negative rational when it is digits with at most one `.'
-and at least one digit (\"18\", \"5.50\", \".5\", \"5.\"), else NIL."
-  (let ((dot (position #\. text)))
-    (when (and (plusp (length text))
-               (every (lambda (c) (or (digit-char-p c) (char= c #\.))) text)
-               (<= (count #\. text) 1)
-               (some #'digit-char-p text))
-      (let ((int (subseq text 0 (or dot (length text))))
-            (frac (if dot (subseq text (1+ dot)) "")))
-        (+ (if (plusp (length int)) (parse-integer int) 0)
-           (if (plusp (length frac))
-               (/ (parse-integer frac) (expt 10 (length frac)))
-               0))))))
+(defun %distance-number (text start)
+  "The unsigned number of TEXT at START: (values NUMBER END DIGITS-P), a rational; DIGITS-P when it has only digits.
+NIL when there is none, or when it is too large or too small for a double. An exponent may lack its digits: 1e is 1."
+  (let ((i start) (n (length text)) (value 0) (digits 0) (scale 0) (plain t) (power 0))
+    (labels ((at-p (chars) (and (< i n) (find (char text i) chars)))
+             (digit () (and (< i n) (digit-char-p (char text i)))))
+      (loop for d = (digit) while d do (setf value (+ (* 10 value) d)) (incf digits) (incf i))
+      (when (at-p ".")
+        (setf plain nil) (incf i)
+        (loop for d = (digit) while d do (setf value (+ (* 10 value) d)) (incf digits) (incf scale) (incf i)))
+      (when (plusp digits)
+        (when (at-p "eE")
+          (setf plain nil) (incf i)
+          (let ((negative (at-p "-")))
+            (when (at-p "+-") (incf i))
+            (loop for d = (digit) while d do (setf power (min 100000 (+ (* 10 power) d))) (incf i))
+            (when negative (setf power (- power)))))
+        (cond ((zerop value) (values 0 i plain))
+              ;; 10^308 and 10^-307: the doubles end there
+              ((<= -307 (- (+ power (length (princ-to-string value))) scale 1) 307)
+               (values (* value (expt 10 (- power scale))) i plain)))))))
 
-(defun %parse-mixed-number (text)
-  "TEXT as a non-negative rational in the forms RTOS modes 3-5 print and a
-user types: a decimal (\"5.5\"), a fraction (\"1/2\"), or a whole number and a
-fraction joined by a space or a hyphen (\"5 1/2\", \"5-1/2\" -- the UNITMODE 0
-and 1 forms). NIL for anything else."
-  (let* ((text (string-trim " " text))
-         (slash (position #\/ text)))
-    (if (null slash)
-        (%parse-unsigned-decimal text)
-        (let* ((joint (position-if (lambda (c) (member c '(#\Space #\-))) text
-                                   :end slash :from-end t))
-               (whole-text (if joint (string-trim " " (subseq text 0 joint)) ""))
-               (numer-text (subseq text (if joint (1+ joint) 0) slash))
-               (denom-text (subseq text (1+ slash))))
-          (when (and (every #'digit-char-p numer-text) (plusp (length numer-text))
-                     (every #'digit-char-p denom-text) (plusp (length denom-text))
-                     (every #'digit-char-p whole-text))
-            (let ((denom (parse-integer denom-text)))
-              (unless (zerop denom)
-                (+ (if (plusp (length whole-text)) (parse-integer whole-text) 0)
-                   (/ (parse-integer numer-text) denom)))))))))
+(defun %distance-fraction (text start)
+  "The fraction N/D of TEXT at START, digits only: (values NUMBER END), or NIL."
+  (multiple-value-bind (over slash digits) (%distance-number text start)
+    (when (and over digits (< (1+ slash) (length text)) (char= #\/ (char text slash)))
+      (multiple-value-bind (under end digits) (%distance-number text (1+ slash))
+        (when (and under digits (plusp under)) (values (/ over under) end))))))
 
-(defun parse-autolisp-distance (text mode)
-  "Parse the distance TEXT the way DISTOF does for LUNITS MODE 3, 4
-(engineering / architectural, accepted alike) or 5 (fractional); a double
-in drawing units (inches for 3/4), or NIL when TEXT is not in that form.
-Modes 1 and 2 (decimal, scientific) are the caller's own decimal parser.
+(defun %mixed-number (text start bricscad)
+  "The number of TEXT at START: 5.5, 1/2, or a whole number and a fraction below 1 after one blank or hyphen, 5 1/2:
+(values NUMBER END FRACTION-P). BricsCAD takes any number for the whole one, 1.5 1/2."
+  (multiple-value-bind (fraction end) (%distance-fraction text start)
+    (if fraction
+        (values fraction end t)
+        (multiple-value-bind (number end digits) (%distance-number text start)
+          (when number
+            (multiple-value-bind (fraction fraction-end)
+                (and (or digits bricscad) (< end (length text)) (find (char text end) " -")
+                     (%distance-fraction text (1+ end)))
+              (if (and fraction (< fraction 1))
+                  (values (+ number fraction) fraction-end t)
+                  (values number end nil))))))))
 
-  3, 4:  [-] [FEET'] [-] [INCHES] [\"]   e.g. 1'-5 1/2\" 1'-5.50\" 1'6\" 8'
-         -1/2\" 17.5   FEET may be decimal; INCHES as %PARSE-MIXED-NUMBER
-  5:     [-] WHOLE [ N/D ] | N/D | decimal   e.g. 17 1/2  17-1/2  1/2"
-  (let* ((text (string-trim '(#\Space #\Tab) (or text "")))
-         (negative (and (plusp (length text)) (char= (char text 0) #\-)))
-         (body (string-trim '(#\Space) (if negative (subseq text 1) text)))
-         (value
-           (case mode
-             ((3 4)
-              (let* ((tick (position #\' body))
-                     (feet (if tick (%parse-unsigned-decimal
-                                     (string-trim " " (subseq body 0 tick)))
-                               0))
-                     (rest (string-trim " " (if tick (subseq body (1+ tick)) body))))
-                (when (and (plusp (length rest)) (char= (char rest 0) #\-) tick)
-                  (setf rest (string-trim " " (subseq rest 1))))
-                (when (and (plusp (length rest))
-                           (char= (char rest (1- (length rest))) #\"))
-                  (setf rest (string-trim " " (subseq rest 0 (1- (length rest))))))
-                (let ((inches (if (zerop (length rest))
-                                  (and tick 0)
-                                  (%parse-mixed-number rest))))
-                  (when (and feet inches (plusp (length body)))
-                    (+ (* 12 feet) inches)))))
-             (5 (%parse-mixed-number body)))))
-    (when value
-      (coerce (if negative (- value) value) 'double-float))))
+(defun parse-autolisp-distance (text mode &key bricscad)
+  "The distance TEXT as DISTOF reads it in the LUNITS mode MODE, on AutoCAD or, with BRICSCAD, there: a double in
+drawing units (inches in modes 3 and 4), or NIL when TEXT is no such distance.
+
+  5 and below:  [sign] 17.5 | 1.75e1 | 1/2 | 17 1/2 | 17-1/2
+  3, 4:         these, with \" after them, and feet: 1'-5 1/2\" 1'5.50 1' 6\" 8'
+
+The inches after feet are below 12. Feet with a point take no inches on AutoCAD, on BricsCAD only when they are
+whole or the inches 0; 1/2' is 6 on AutoCAD, nil on BricsCAD."
+  (let* ((text (string-trim '(#\Space #\Tab #\Newline #\Return) (or text "")))
+         (n (length text)) (start (if (and (plusp n) (find (char text 0) "+-")) 1 0))
+         (feet-p (member mode '(3 4))))
+    (flet ((at-p (place char) (and (< place n) (char= char (char text place)))))
+      (multiple-value-bind (number end fraction-p) (%mixed-number text start bricscad)
+        (let ((value
+                (cond ((null number) nil)
+                      ((= end n) number)
+                      ((not feet-p) nil)
+                      ((at-p end #\") (and (= (1+ end) n) number))
+                      ((not (at-p end #\')) nil)
+                      ((and fraction-p bricscad) nil)
+                      ((= (1+ end) n) (* 12 number))
+                      (fraction-p nil)
+                      (t (let ((from (if (find (char text (1+ end)) " -") (+ 2 end) (1+ end))))
+                           (multiple-value-bind (inches last) (%mixed-number text from bricscad)
+                             (and inches (< inches 12)
+                                  (or (= last n) (and (at-p last #\") (= (1+ last) n)))
+                                  (or (not (find #\. text :start start :end end))
+                                      (and bricscad (or (zerop inches) (integerp number))))
+                                  (+ (* 12 number) inches))))))))
+          (when value
+            (coerce (if (at-p 0 #\-) (- value) value) 'double-float)))))))
 
 ;;; --- text extents: TEXTBOX and the TEXT bounding box --------------------
 ;;; Measured, not approximated: *STANDARD-GLYPH-METRICS* (text-metrics.lisp,

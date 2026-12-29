@@ -39,7 +39,7 @@
         (when (and feet (not (member (%sysvar-value host "LUNITS" 2) units)))
           (%report-typed-input "feet and inches, for a real or while LUNITS is neither 3 nor 4" "refuses them" "takes them")
           (unless (%bricscad-p) (return-from %typed-number nil)))
-        (clautolisp.autolisp-runtime:parse-autolisp-distance text 4))
+        (clautolisp.autolisp-runtime:parse-autolisp-distance text 4 :bricscad (%bricscad-p)))
       (%split-number* text)))
 
 (defun %split-number* (text)

@@ -1,0 +1,406 @@
+product "AutoCAD"
+unit meter  meter=1.000000000000000E+00
+unit meters  meter=1.000000000000000E+00
+unit metre  meter=1.000000000000000E+00
+unit metres  meter=1.000000000000000E+00
+unit m  meter=1.000000000000000E+00
+unit M  meter=1.000000000000000E+00
+unit Meter  meter=1.000000000000000E+00
+unit METER  meter=1.000000000000000E+00
+unit mm  meter=1.000000000000000E-03
+unit millimeter  meter=1.000000000000000E-03
+unit millimeters  meter=1.000000000000000E-03
+unit millimetre  meter=1.000000000000000E-03
+unit cm  meter=1.000000000000000E-02
+unit centimeter  meter=1.000000000000000E-02
+unit centimetre  meter=1.000000000000000E-02
+unit dm  meter=1.000000000000000E-01
+unit decimeter  meter=1.000000000000000E-01
+unit dam  meter=1.000000000000000E+01
+unit dekameter  meter=1.000000000000000E+01
+unit hm  meter=1.000000000000000E+02
+unit hectometer  meter=1.000000000000000E+02
+unit km  meter=1.000000000000000E+03
+unit kilometer  meter=1.000000000000000E+03
+unit kilometers  meter=1.000000000000000E+03
+unit kilometre  meter=1.000000000000000E+03
+unit Mm  meter=1.000000000000000E-03
+unit Gm  kilogram=1.000000000000000E-03
+unit gigameter  meter=9.999999999999998E+08
+unit micron  meter=1.000000000000000E-06
+unit microns  meter=1.000000000000000E-06
+unit nm  meter=1.000000000000000E-09
+unit nanometer  meter=1.000000000000000E-09
+unit angstrom  meter=1.000000000000000E-10
+unit angstroms  meter=1.000000000000000E-10
+unit Angstrom  meter=1.000000000000000E-10
+unit inch  meter=2.540000000000000E-02
+unit inches  meter=2.540000000000000E-02
+unit in  meter=2.540000000000000E-02
+unit "  meter=2.540000000000000E-02
+unit foot  meter=3.048000000000000E-01
+unit feet  meter=3.048000000000000E-01
+unit ft  meter=3.048000000000000E-01
+unit '  meter=3.048000000000000E-01
+unit yard  meter=9.144000000000000E-01
+unit yards  meter=9.144000000000000E-01
+unit yd  meter=9.144000000000000E-01
+unit mile  meter=1.609344000000000E+03
+unit miles  meter=1.609344000000000E+03
+unit mi  meter=1.609344000000000E+03
+unit mil  meter=2.540000000000000E-05
+unit mils  meter=2.540000000000000E-05
+unit microinch  meter=2.540000000000000E-08
+unit inm  meter=1.852000000000000E+03
+unit fathom  meter=1.828800000000000E+00
+unit fathoms  meter=1.828800000000000E+00
+unit furlong  meter=2.011680000000000E+02
+unit furlongs  meter=2.011680000000000E+02
+unit chain  meter=2.011680000000000E+01
+unit chains  meter=2.011680000000000E+01
+unit link  meter=2.011680000000000E-01
+unit links  meter=2.011680000000000E-01
+unit rod  meter=5.029200000000001E+00
+unit rods  meter=5.029200000000001E+00
+unit pole  meter=5.029200000000001E+00
+unit perch  meter=5.029200000000001E+00
+unit cable  meter=2.194560000000000E+02
+unit hand  meter=1.016000000000000E-01
+unit span  meter=2.286000000000000E-01
+unit cubit  meter=4.572000000000000E-01
+unit pace  meter=7.620000000000000E-01
+unit point  meter=3.514598000000001E-04
+unit points  meter=3.514598000000001E-04
+unit pica  meter=4.217517600000000E-03
+unit picas  meter=4.217517600000000E-03
+unit bolt  meter=3.657600000000000E+01
+unit skein  meter=1.097280000000000E+02
+unit survey_foot  meter=3.048006096000000E-01
+unit light_year  meter=9.460530000000002E+15
+unit parsec  meter=3.085677000000000E+16
+unit parsecs  meter=3.085677000000000E+16
+unknown | decameter | megameter | um | micrometer | pm | fermi | fm | in. | ft. | yd. | statute_mile | nautical_mile | nautical_miles | nmi | league | ell | didot | cicero | line | barleycorn | surveyfoot | survey_mile | surveyor_chain | us_survey_foot | astronomical_unit | au | AU | lightyear | lightyears | light_second | bohr_radius
+unit acre  meter^2=4.046856420000001E+03
+unit acres  meter^2=4.046856420000001E+03
+unit are  meter^2=1.000000000000000E+02
+unit ares  meter^2=1.000000000000000E+02
+unit hectare  meter^2=1.000000000000000E+04
+unit hectares  meter^2=1.000000000000000E+04
+unit barn  meter^2=9.999999999999998E-29
+unit barns  meter^2=9.999999999999998E-29
+unit section  meter^2=2.589988096000000E+06
+unit township  meter^2=9.323957145600001E+07
+unit rood  meter^2=1.011714100000000E+03
+unit sq_ft  meter^2=9.290304000000000E-02
+unit sq_in  meter^2=6.451600000000001E-04
+unit sq_m  meter^2=1.000000000000000E+00
+unit sq ft  meter^2=9.290303999999999E-02
+unit sq in  meter^2=6.451600000000000E-04
+unit sq m  meter^2=1.000000000000000E+00
+unit square ft  meter^2=9.290303999999999E-02
+unit square feet  meter^2=9.290303999999999E-02
+unit square meter  meter^2=1.000000000000000E+00
+unit square meters  meter^2=1.000000000000000E+00
+unit square inches  meter^2=6.451600000000000E-04
+unit cu ft  meter^3=2.831684659200000E-02
+unit cu in  meter^3=1.638706400000000E-05
+unit cu m  meter^3=1.000000000000000E+00
+unit cubic ft  meter^3=2.831684659200000E-02
+unit cubic feet  meter^3=2.831684659200000E-02
+unit cubic meters  meter^3=1.000000000000000E+00
+unit cubic inches  meter^3=1.638706400000000E-05
+unit cu_ft  meter^3=2.831684659200000E-02
+unit cu_in  meter^3=1.638706400000000E-05
+unit ft^2  meter^2=9.290303999999999E-02
+unit m^2  meter^2=1.000000000000000E+00
+unit m^3  meter^3=1.000000000000000E+00
+unit feet^2  meter^2=9.290303999999999E-02
+unit meter^2  meter^2=1.000000000000000E+00
+unit meters^3  meter^3=1.000000000000000E+00
+unit inch^4 
+unit meter*meter  meter^2=1.000000000000000E+00
+unit meter meter  meter^2=1.000000000000000E+00
+unit m*m*m  meter^3=1.000000000000000E+00
+unit ft/sec  meter/second=3.048000000000000E-01
+unit km/h  meter/second=2.777777777777778E-01
+unit km/hr  meter/second=2.777777777777778E-01
+unit miles/hour  meter/second=4.470400000000000E-01
+unit c  kelvin=2.741499999977643E+02
+unit g  kilogram=1.000000000000000E-03
+unit 1/second  hertz=1.000000000000000E+00
+unit second^-1  hertz=1.000000000000000E+00
+unit liter  meter^3=1.000000000000000E-03
+unit liters  meter^3=1.000000000000000E-03
+unit litre  meter^3=1.000000000000000E-03
+unit litres  meter^3=1.000000000000000E-03
+unit ml  meter^3=1.000000000000000E-06
+unit milliliter  meter^3=1.000000000000000E-06
+unit cc  meter^3=1.000000000000000E-06
+unit stere  meter^3=1.000000000000000E+00
+unit gallon  meter^3=3.785411800000000E-03
+unit gallons  meter^3=3.785411800000000E-03
+unit gal  meter^3=3.785411800000000E-03
+unit quart  meter^3=9.463264000000002E-04
+unit quarts  meter^3=9.463264000000002E-04
+unit qt  meter^3=9.463264000000002E-04
+unit pint  meter^3=4.731632000000002E-04
+unit pints  meter^3=4.731632000000002E-04
+unit gill  meter^3=1.182941200000000E-04
+unit fluid_ounce  meter^3=2.957373000000000E-05
+unit fluid_ounces  meter^3=2.957373000000000E-05
+unit minim  meter^3=6.160979000000000E-08
+unit peck  meter^3=8.809521000000000E-03
+unit bushel  meter^3=3.523906999999999E-02
+unit bushels  meter^3=3.523906999999999E-02
+unit dry_pint  meter^3=5.510000000000001E-04
+unit dry_quart  meter^3=1.101000000000000E-03
+unit barrel  meter^3=1.589873000000000E-01
+unit barrels  meter^3=1.589873000000000E-01
+unit bbl  meter^3=1.589873000000000E-01
+unit hogshead  meter^3=2.384809400000000E-01
+unit firkin  meter^3=3.406775000000000E-02
+unit cord  meter^3=3.624573400000000E+00
+unit cords  meter^3=3.624573400000000E+00
+unit board_foot  meter^3=2.359737216000000E-03
+unit board_feet  meter^3=2.359737216000000E-03
+unit register_ton  meter^3=2.831684700000000E+00
+unknown | ha | circular_mil | circular_inch | sqft | sqm | square_meter | square_foot | ft2 | m2 | ft-ft | m/s | mph | kph | knot | knots | mach | m/s^2 | m/sec2 | gravity | /second | l | L | pt | cup | cups | floz | fl_oz | fluid_dram | tablespoon | tablespoons | teaspoon | teaspoons | cord_foot | imperial_gallon | imperial_quart | imperial_pint | imp_gal | jigger
+unit gram  kilogram=1.000000000000000E-03
+unit grams  kilogram=1.000000000000000E-03
+unit gramme  kilogram=1.000000000000000E-03
+unit gm  kilogram=1.000000000000000E-03
+unit g  kilogram=1.000000000000000E-03
+unit kg  kilogram=1.000000000000000E+00
+unit kilogram  kilogram=1.000000000000000E+00
+unit kilograms  kilogram=1.000000000000000E+00
+unit kilogramme  kilogram=1.000000000000000E+00
+unit tonne  kilogram=1.000000000000000E+03
+unit tonnes  kilogram=1.000000000000000E+03
+unit ton  kilogram=9.071847400000001E+02
+unit tons  kilogram=9.071847400000001E+02
+unit long_ton  kilogram=1.016046908800000E+03
+unit pound  kilogram=4.535923700000001E-01
+unit pounds  kilogram=4.535923700000001E-01
+unit lb  kilogram=4.535923700000001E-01
+unit ounce  kilogram=2.834952308447801E-02
+unit ounces  kilogram=2.834952308447801E-02
+unit oz  kilogram=2.834952308447801E-02
+unit dram  meter^3=3.696716200000000E-06
+unit drams  meter^3=3.696716200000000E-06
+unit grain  kilogram=6.479891148196537E-05
+unit grains  kilogram=6.479891148196537E-05
+unit stone  kilogram=6.350293180000001E+00
+unit slug  kilogram=1.459390000000000E+01
+unit slugs  kilogram=1.459390000000000E+01
+unit hundredweight  kilogram=4.535933700000001E+01
+unit cwt  kilogram=4.535933700000001E+01
+unit pennyweight  kilogram=1.555173843319626E-03
+unit scruple  kilogram=1.295978196048117E-03
+unit quintal  kilogram=1.000000000000000E+02
+unit dalton  kilogram=1.660530000000000E-27
+unit second  second=1.000000000000000E+00
+unit seconds  second=1.000000000000000E+00
+unit sec  second=1.000000000000000E+00
+unit minute  second=6.000000000000000E+01
+unit minutes  second=6.000000000000000E+01
+unit min  second=6.000000000000000E+01
+unit hour  second=3.600000000000000E+03
+unit hours  second=3.600000000000000E+03
+unit hr  second=3.600000000000000E+03
+unit h  second=3.600000000000000E+03
+unit day  second=8.640000000000000E+04
+unit days  second=8.640000000000000E+04
+unit week  second=6.048000000000001E+05
+unit weeks  second=6.048000000000001E+05
+unit fortnight  second=1.209600000000000E+06
+unit year  second=3.153600000000000E+07
+unit years  second=3.153600000000000E+07
+unit yr  second=3.153600000000000E+07
+unit decade  second=3.153600000000000E+08
+unit century  second=3.153600000000000E+09
+unit sidereal_year  second=3.155814950400000E+07
+unit radian  radian=1.000000000000000E+00 steradian=2.000000061376644E+00
+unit radians  radian=1.000000000000000E+00 steradian=2.000000061376644E+00
+unit degree  radian=1.745329251994329E-02 steradian=3.490658611111111E-02
+unit degrees  radian=1.745329251994329E-02 steradian=3.490658611111111E-02
+unit grad  radian=1.570796326794896E-02 steradian=3.141592750000000E-02
+unit grads  radian=1.570796326794896E-02 steradian=3.141592750000000E-02
+unit circle  radian=6.283185307179586E+00 steradian=1.256637100000000E+01
+unit circles  radian=6.283185307179586E+00 steradian=1.256637100000000E+01
+unit quadrant  radian=1.570796326794896E+00 steradian=3.141592750000000E+00
+unit steradian  radian=4.999999846558394E-01 steradian=1.000000000000000E+00
+unit sphere  radian=6.283185307179586E+00 steradian=1.256637100000000E+01
+unit hemisphere  radian=3.141592653589793E+00 steradian=6.283185500000000E+00
+unit kelvin  kelvin=1.000000000000000E+00
+unit K  kelvin=1.000000000000000E+00
+unit celsius  kelvin=2.741499999977643E+02
+unit centigrade  kelvin=2.741499999977643E+02
+unit Celsius  kelvin=2.741499999977643E+02
+unit fahrenheit  kelvin=2.559277777788419E+02
+unit Fahrenheit  kelvin=2.559277777788419E+02
+unit rankine  kelvin=5.555555555608268E-01
+unit Rankine  kelvin=5.555555555608268E-01
+unknown | mg | milligram | microgram | metric_ton | short_ton | lbs | lbm | carat | carats | troy_ounce | troy_pound | atomic_mass_unit | amu | s | ms | millisecond | microsecond | nanosecond | month | months | millennium | sidereal_day | shake | rad | deg | gradian | gon | arcmin | arcminute | arcsec | arcsecond | turn | turns | revolution | revolutions | rev | cycle | sextant | octant | sign | sr | rpm | reaumur | degC | degF
+unit ampere  ampere=1.000000000000000E+00
+unit amperes  ampere=1.000000000000000E+00
+unit amp  ampere=1.000000000000000E+00
+unit amps  ampere=1.000000000000000E+00
+unit coulomb  coulomb=1.000000000000000E+00
+unit coulombs  coulomb=1.000000000000000E+00
+unit C  kelvin=2.741499999977643E+02
+unit volt  volt=1.000000000000000E+00
+unit volts  volt=1.000000000000000E+00
+unit V  volt=1.000000000000000E+00
+unit ohm  ohm=1.000000000000000E+00
+unit ohms  ohm=1.000000000000000E+00
+unit siemens  siemens=1.000000000000000E+00
+unit farad  farad=1.000000000000000E+00
+unit farads  farad=1.000000000000000E+00
+unit henry  henry=1.000000000000000E+00
+unit henries  henry=1.000000000000000E+00
+unit weber  weber=1.000000000000000E+00
+unit webers  weber=1.000000000000000E+00
+unit tesla  tesla=1.000000000000000E+00
+unit teslas  tesla=1.000000000000000E+00
+unit joule  joule=1.000000000000000E+00
+unit joules  joule=1.000000000000000E+00
+unit watt  candela=9.999999999242355E-01 watt=1.000000000000000E+00
+unit watts  candela=9.999999999242355E-01 watt=1.000000000000000E+00
+unit W  candela=9.999999999242355E-01 watt=1.000000000000000E+00
+unit newton  newton=1.000000000000000E+00
+unit newtons  newton=1.000000000000000E+00
+unit N  newton=1.000000000000000E+00
+unit dyne  kilogram=1.019716212977928E-06
+unit dynes  kilogram=1.019716212977928E-06
+unit poundal  kilogram=1.409808190661332E-02
+unit poundals  kilogram=1.409808190661332E-02
+unit pascal  pascal=1.000000000000000E+00
+unit Pa  pascal=1.000000000000000E+00
+unit hertz  hertz=1.000000000000000E+00
+unit hz  hertz=1.000000000000000E+00
+unit Hz  hertz=1.000000000000000E+00
+unit candela  candela=1.000000000000000E+00 watt=1.000000000075764E+00
+unit cd  candela=1.000000000000000E+00 watt=1.000000000075764E+00
+unit kilogram*meter/second^2  newton=1.000000000000000E+00
+unit joule/second  candela=9.999999999242355E-01 watt=1.000000000000000E+00
+unit newton/meter^2  pascal=1.000000000000000E+00
+unit newton*meter  joule=1.000000000000000E+00
+unknown | A | abampere | statampere | gilbert | abcoulomb | statcoulomb | faraday | e | abvolt | statvolt | abohm | statohm | mho | abfarad | statfarad | henrys | maxwell | gauss | gamma | oersted | J | erg | ergs | calorie | calories | cal | Calorie | kilocalorie | btu | BTU | btus | Btu | therm | therms | electronvolt | electron_volt | ev | eV | electron | watt_hour | watthour | kwh | kilowatt_hour | horsepower_hour | foot_pound | hartree | rydberg | kilowatt | kw | horsepower | hp | metric_horsepower | kgf | kilogram_force | kilopond | pound_force | lbf | kip | kips | ounce_force | pascals | kilopascal | bar | bars | millibar | barye | atmosphere | atmospheres | atm | torr | mmhg | inhg | psi | psf | ksi | kilohertz | megahertz | poise | stokes | stoke | reyn | rhe | becquerel | becquerels | curie | curies | gray | grays | rad_dose | rem | sievert | roentgen | rontgen | candelas | candle | candles | lumen | lumens | lux | footcandle | footcandles | foot_candle | phot | lambert | lamberts | footlambert | nit | stilb | mole | moles | mol | avogadro | bit | bits | byte | bytes | baud | each | dozen | gross | score | ream | percent | ppm | pi | hundred | thousand | million | langley | diopter | diopters | tex | denier | clo | slug*ft/s^2
+unknown | yottameter | yottam | yottainch | yottasecond | yottawatt | yottaliter
+unknown | zettameter | zettam | zettainch | zettasecond | zettawatt | zettaliter
+unknown | exameter | exam | exainch | exasecond | exawatt | exaliter
+unknown | petameter | petam | petainch | petasecond | petawatt | petaliter
+unknown | terameter | teram | terainch | terasecond | terawatt | teraliter
+unit gigameter  meter=9.999999999999998E+08
+unknown | gigam | gigainch | gigasecond | gigawatt | gigaliter
+unknown | megameter | megam | megainch | megasecond | megawatt | megaliter
+unknown | myriameter | myriam | myriainch | myriasecond | myriawatt | myrialiter
+unit kilometer  meter=1.000000000000000E+03
+unit kiloliter  meter^3=1.000028000000000E+00
+unknown | kilom | kiloinch | kilosecond | kilowatt
+unit hectometer  meter=1.000000000000000E+02
+unit hectoliter  meter^3=1.000000000000000E-01
+unknown | hectom | hectoinch | hectosecond | hectowatt
+unknown | decameter | decam | decainch | decasecond | decawatt | decaliter
+unit dekameter  meter=1.000000000000000E+01
+unit dekaliter  meter^3=1.000000000000000E-02
+unknown | dekam | dekainch | dekasecond | dekawatt
+unit decimeter  meter=1.000000000000000E-01
+unknown | decim | deciinch | decisecond | deciwatt | deciliter
+unit centimeter  meter=1.000000000000000E-02
+unit centiliter  meter^3=1.000000000000000E-05
+unknown | centim | centiinch | centisecond | centiwatt
+unit millimeter  meter=1.000000000000000E-03
+unit milliliter  meter^3=1.000000000000000E-06
+unknown | millim | milliinch | millisecond | milliwatt
+unit microinch  meter=2.540000000000000E-08
+unknown | micrometer | microm | microsecond | microwatt | microliter
+unit nanometer  meter=1.000000000000000E-09
+unknown | nanom | nanoinch | nanosecond | nanowatt | nanoliter
+unknown | picometer | picom | picoinch | picosecond | picowatt | picoliter
+unknown | femtometer | femtom | femtoinch | femtosecond | femtowatt | femtoliter
+unknown | attometer | attom | attoinch | attosecond | attowatt | attoliter
+unknown | zeptometer | zeptom | zeptoinch | zeptosecond | zeptowatt | zeptoliter
+unknown | semimeter | semim | semiinch | semisecond | semiwatt | semiliter
+unknown | demimeter | demim | demiinch | demisecond | demiwatt | demiliter
+unknown | doublemeter | doublem | doubleinch | doublesecond | doublewatt | doubleliter
+unknown | halfmeter | halfm | halfinch | halfsecond | halfwatt | halfliter
+unknown | Emeter | Em | Einch | Esecond | Ewatt | Eliter
+unknown | Pmeter | Pm | Pinch | Psecond | Pwatt | Pliter
+unknown | Tmeter | Tm | Tinch | Tsecond | Twatt | Tliter
+unit Gm  kilogram=1.000000000000000E-03
+unknown | Gmeter | Ginch | Gsecond | Gwatt | Gliter
+unit Mm  meter=1.000000000000000E-03
+unknown | Mmeter | Minch | Msecond | Mwatt | Mliter
+unit km  meter=1.000000000000000E+03
+unknown | kmeter | kinch | ksecond | kwatt | kliter
+unit Km  meter=1.000000000000000E+03
+unknown | Kmeter | Kinch | Ksecond | Kwatt | Kliter
+unit hm  meter=1.000000000000000E+02
+unknown | hmeter | hinch | hsecond | hwatt | hliter
+unit dam  meter=1.000000000000000E+01
+unknown | dameter | dainch | dasecond | dawatt | daliter
+unit dm  meter=1.000000000000000E-01
+unknown | dmeter | dinch | dsecond | dwatt | dliter
+unit cm  meter=1.000000000000000E-02
+unknown | cmeter | cinch | csecond | cwatt | cliter
+unit mm  meter=1.000000000000000E-03
+unknown | mmeter | minch | msecond | mwatt | mliter
+unknown | umeter | um | uinch | usecond | uwatt | uliter
+unit nm  meter=1.000000000000000E-09
+unknown | nmeter | ninch | nsecond | nwatt | nliter
+unknown | pmeter | pm | pinch | psecond | pwatt | pliter
+unknown | fmeter | fm | finch | fsecond | fwatt | fliter
+unknown | ameter | am | ainch | asecond | awatt | aliter
+cvunit (1 "inch" "mm" ) -> 2.540000000000000E+01
+cvunit (2 "mm" "inch" ) -> 7.874015748031496E-02
+cvunit (1.000000000000000E+00 "INCH" "Mm" ) -> 2.540000000000000E+01
+cvunit (1.000000000000000E+00 "Inch" "MM" ) -> 2.540000000000000E+01
+cvunit (1.000000000000000E+00 " inch" "mm" ) -> 2.540000000000000E+01
+cvunit (1.000000000000000E+00 "inch " "mm" ) -> 2.540000000000000E+01
+cvunit (1.000000000000000E+00 "" "" ) -> 0.000000000000000E+00
+cvunit (1.000000000000000E+00 "" "mm" ) -> nil
+cvunit (1.000000000000000E+00 "xyz" "xyz" ) -> nil
+cvunit (1.000000000000000E+00 "inch" "second" ) -> nil
+cvunit (1.000000000000000E+00 "inch" "sq ft" ) -> nil
+cvunit ((1.000000000000000E+00 2.000000000000000E+00 ) "inch" "mm" ) -> (2.540000000000000E+01 5.080000000000001E+01 )
+cvunit ((1.000000000000000E+00 2.000000000000000E+00 3.000000000000000E+00 ) "inch" "mm" ) -> (2.540000000000000E+01 5.080000000000001E+01 7.620000000000001E+01 )
+cvunit ((1 2 3 ) "inch" "mm" ) -> (2.540000000000000E+01 5.080000000000001E+01 7.620000000000001E+01 )
+cvunit ((1.000000000000000E+00 ) "inch" "mm" ) -> ERROR
+cvunit ((1.000000000000000E+00 2.000000000000000E+00 3.000000000000000E+00 4.000000000000000E+00 ) "inch" "mm" ) -> ERROR
+cvunit (nil "inch" "mm" ) -> ERROR
+cvunit ("1" "inch" "mm" ) -> ERROR
+cvunit (1.000000000000000E+00 nil "mm" ) -> ERROR
+cvunit (1.000000000000000E+00 "inch" nil ) -> ERROR
+cvunit (1.000000000000000E+00 "inch" ) -> ERROR
+cvunit (1.000000000000000E+00 "inch" "mm" 1 ) -> ERROR
+cvunit (0 "celsius" "kelvin" ) -> 2.731499999977643E+02
+cvunit (1.000000000000000E+02 "celsius" "fahrenheit" ) -> 2.119999999920584E+02
+cvunit (0.000000000000000E+00 "fahrenheit" "celsius" ) -> -1.777777777448328E+01
+cvunit (1.000000000000000E+00 "celsius^2" "kelvin^2" ) -> 1.619814372761770E+12
+cvunit ((1.000000000000000E+00 2.000000000000000E+00 ) "celsius" "kelvin" ) -> (2.741499999977643E+02 2.751499999977643E+02 )
+cvunit (-1.000000000000000E+00 "inch" "mm" ) -> -2.540000000000000E+01
+cvunit (0 "inch" "mm" ) -> 0.000000000000000E+00
+cvunit (1.000000000000000E+00 "minute" "second" ) -> 6.000000000000000E+01
+cvunit (1.000000000000000E+00 "minute" "degree" ) -> nil
+cvunit (1.000000000000000E+00 "hour" "minute" ) -> 6.000000000000000E+01
+cvunit (1.000000000000000E+00 "acre" "sq yard" ) -> 4.839999997129624E+03
+cvunit (1.000000000000000E+00 "acre" "sq_yard" ) -> nil
+cvunit (1.000000000000000E+00 "ft*lb" "joule" ) -> nil
+cvunit (1.000000000000000E+00 "ft-lb" "joule" ) -> nil
+cvunit (1.000000000000000E+00 "2 ft" "inch" ) -> 2.400000000000000E+01
+cvunit (1.000000000000000E+00 "ft^-1" "meter^-1" ) -> 3.280839895013123E+00
+cvunit (1.000000000000000E+00 "1/ft" "1/meter" ) -> 3.280839895013123E+00
+cvunit (1.000000000000000E+00 "ft^0.5" "meter^0.5" ) -> 3.048000000000000E-01
+cvunit (1.000000000000000E+00 "ft^1" "meter" ) -> 3.048000000000000E-01
+cvunit (1.000000000000000E+00 "ft^0" "meter^0" ) -> 3.048000000000000E-01
+cvunit (1.000000000000000E+00 "sq sq ft" "meter^4" ) -> 8.630974841241599E-03
+cvunit (1.000000000000000E+00 "cu ft" "sq ft*ft" ) -> 1.000000000000000E+00
+cvunit (1.000000000000000E+00 "square square ft" "meter^4" ) -> 8.630974841241599E-03
+cvunit (1.000000000000000E+00 "ft^2^2" "meter^4" ) -> nil
+cvunit (1.000000000000000E+00 "(ft)" "meter" ) -> nil
+cvunit (1.000000000000000E+00 "12 inch" "ft" ) -> 1.000000000000000E+00
+cvunit (1.000000000000000E+00 "12*inch" "ft" ) -> 1.000000000000000E+00
+cvunit (1.000000000000000E+00 "ft/ft" "m/m" ) -> 1.000000000000000E+00
+cvunit (1.000000000000000E+00 "m/s/s" "m/s^2" ) -> nil
+END

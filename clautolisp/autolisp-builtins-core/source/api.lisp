@@ -6389,16 +6389,39 @@ fr_FR, 2026-12-13) as by POLAR (probe-catalogue-gaps-6.lsp, 2026-12-23)."
   (let ((value (require-int32 object "ITOA")))
     (make-autolisp-string (format nil "~D" value))))
 
+(defun %leading-exponent (x)
+  "The exponent of the first digit of the positive rational X: 10^e <= X < 10^(e+1), found exactly."
+  (let ((e (floor (log (coerce x 'double-float) 10))))
+    (loop while (< x (expt 10 e)) do (decf e))
+    (loop while (>= x (expt 10 (1+ e))) do (incf e))
+    e))
+
+(defun %to-digits (x digits)
+  "The non-negative rational X rounded to DIGITS significant digits, halves up."
+  (if (zerop x)
+      0
+      (let ((scale (expt 10 (- digits 1 (%leading-exponent x)))))
+        (/ (%round-half-away (* x scale)) scale))))
+
+(defun %decimal-ticks (x places)
+  "The real X in units of 10^-PLACES, rounded as RTOS in the decimal mode and ANGTOS do. A half is not
+looked for in the exact value of the double: (rtos 1.005 2 2) is \"1.01\" on both products although the
+double is a little less. AutoCAD 2022 rounds to 15 digits first; BricsCAD V25 to 16, but from 2^31 units on it
+takes the exact value, and of two that are as near the even one (probe-numbers-as-texts-2.lsp, 2026-12-29)."
+  (let* ((exact (rational x)) (size (abs exact)) (scale (expt 10 places))
+         (ticks (cond ((zerop size) 0)
+                      ((%bricscad-product-dialect-p)
+                       (if (< (* size scale) (expt 2 31))
+                           (%round-half-away (* (%to-digits size 16) scale))
+                           (values (round (* size scale)))))
+                      ((< (+ places (%leading-exponent size)) 15) (%round-half-away (* (%to-digits size 15) scale)))
+                      (t (%round-half-away (* size scale))))))
+    (if (minusp exact) (- ticks) ticks)))
+
 (defun %format-decimal-real (n p)
-  "Fixed-point (decimal) formatting for RTOS / ANGTOS: P places after
-the point, but with NO trailing decimal point when P is 0 — AutoCAD's
-`(rtos 1.6 2 0)` is \"2\", not CL's `~,0F` \"2.\". P is clamped to
-non-negative. system-variables.issue, 'rtos/distance float-format'."
-  (let ((s (format nil "~,vF" (max 0 p) n)))
-    (if (and (plusp (length s))
-             (char= (char s (1- (length s))) #\.))
-        (subseq s 0 (1- (length s)))
-        s)))
+  "Fixed-point (decimal) formatting for RTOS: P places after the point, and no point when P is 0. A value
+that rounds to zero has no sign, on both products (probe-numbers-as-texts.lsp, 2026-12-29)."
+  (%ticks-text (%decimal-ticks n (max 0 p)) (max 0 p)))
 
 (defun %double-places (x p)
   "P decimals, or as many as the 16 significant digits of a double leave the
@@ -6411,10 +6434,7 @@ decimals, ...232 at 15); this rounds the exact value, as BricsCAD."
         (p (max 0 p)))
     (if (or (zerop x) (and (<= p 6) (< x (expt 10 9))))
         p
-        (let ((e (floor (log (coerce x 'double-float) 10))))
-          (loop while (< x (expt 10 e)) do (decf e))
-          (loop while (>= x (expt 10 (1+ e))) do (incf e))
-          (max 0 (min p (- 15 e)))))))
+        (max 0 (min p (- 15 (%leading-exponent x)))))))
 
 (defun %past-double-digits-p (n)
   "True when N has more than 16 digits before the point: RTOS then prints it
@@ -6428,35 +6448,30 @@ rounding to 15 of them, so that 9999999999999998.0 is \"1.00E+16\" there
              (>= size (- (expt 10 16) 5))))))
 
 (defun %format-scientific-real (n p &optional half-even keep-negative-zero)
-  "Scientific (mode 1) formatting for RTOS in AutoCAD style: uppercase
-E, an always-signed exponent zero-padded to at least two digits, e.g.
-`(rtos 100.0 1 2)' => \"1.00E+02\". CL's bare `~E' would emit the
-double-float exponent marker (\"1.00d+2\") with an unpadded exponent;
-the ~E exponent-digits (2) and exponent-char ('E) parameters fix both.
-Exponents wider than two digits expand as needed (e.g. \"1.00E+100\").
-system-variables.issue, 'rtos/distance float-format'.
+  "Scientific (mode 1) formatting for RTOS in AutoCAD style: uppercase E, a signed exponent of two digits
+or more, e.g. `(rtos 100.0 1 2)' => \"1.00E+02\".
 
-Computed on the exact rational, not with CL's ~E: ~E printed precision 0
-as \"3.E+00\" and chose the exponent of a zero mantissa differently on CCL
-and SBCL (ccl-suite-failures.issue). Measured (probes/sources/probe-rtos.lsp,
-AutoCAD 2022 + BricsCAD, 2026-10-03): precision 0 has NO decimal point --
-(rtos 2.5 1 0) is \"3E+00\", (rtos 0.0 1 0) \"0E+00\"; a tie rounds AWAY
-from zero on AutoCAD (\"3E+00\") but to EVEN on BricsCAD (\"2E+00\"), so
-HALF-EVEN selects the BricsCAD rule. No more than 15 decimals (2026-12-22)."
+Computed on the exact rational, not with CL's ~E: ~E printed precision 0 as \"3.E+00\" and chose the exponent
+of a zero mantissa differently on CCL and SBCL (ccl-suite-failures.issue). Measured (probes/sources/probe-rtos.lsp,
+AutoCAD 2022 + BricsCAD, 2026-10-03): precision 0 has NO decimal point -- (rtos 2.5 1 0) is \"3E+00\", (rtos 0.0 1 0)
+\"0E+00\"; a tie rounds AWAY from zero on AutoCAD (\"3E+00\") but to EVEN on BricsCAD (\"2E+00\"), so HALF-EVEN
+selects the BricsCAD rule. AutoCAD rounds to 15 digits first, as elsewhere: 1.005 is \"1.01E+00\". No more than
+15 decimals (2026-12-22). AutoCAD writes no exponent beyond 99: 1.0e200 is \"1.00E+99\"
+(probe-numbers-as-texts-2.lsp, 2026-12-29)."
   (let* ((p (min 15 (max 0 p)))
          (x (abs (rational n)))
          (e 0)
          (ticks 0))
     (unless (zerop x)
-      ;; 10^e <= x < 10^(e+1), found exactly.
-      (setf e (floor (log (coerce x 'double-float) 10)))
-      (loop while (< x (expt 10 e)) do (decf e))
-      (loop while (>= x (expt 10 (1+ e))) do (incf e))
-      (let ((scaled (* (/ x (expt 10 e)) (expt 10 p))))
+      (setf e (%leading-exponent x))
+      (let ((scaled (* (if (or half-even (> p 13)) x (%to-digits x 15)) (expt 10 (- p e)))))
         (setf ticks (if half-even (round scaled) (%round-half-away scaled))))
       ;; 9.99 at precision 1 rounds to 10.0: renormalise to 1.0E+(e+1).
       (when (>= ticks (expt 10 (1+ p)))
-        (setf ticks (/ ticks 10) e (1+ e))))
+        (setf ticks (round ticks 10) e (1+ e))))
+    (when (> (abs e) 99)
+      (%divergence "number-text" "RTOS" "a number of more than 99 powers of ten" "the exponent is 99 at most" "the exponent it has")
+      (when (eq (%vendor-product) :autocad) (setf e (if (minusp e) -99 99))))
     (let ((digits (format nil "~v,'0D" (1+ p) ticks)))
       ;; KEEP-NEGATIVE-ZERO: BricsCAD keeps the sign of a negative zero,
       ;; (rtos (- 0.0) 1 2) is \"-0.00E+00\" on V26 macOS (on Windows
@@ -6545,7 +6560,7 @@ overflows, a negative fraction on BricsCAD; 2^31 here (2026-12-22)."
         (let ((g (gcd numer denom)))
           (values whole (/ numer g) (/ denom g))))))
 
-(defun %feet-and-inches (neg feet inches-text inches-zero-p dimzin)
+(defun %feet-and-inches (neg feet inches-text inches-zero-p dimzin &optional joined)
   "Assemble RTOS feet-and-inches output (modes 3 and 4) per DIMZIN's
 feet/inch code, (LOGAND DIMZIN 3), as Autodesk documents it:
 
@@ -6554,12 +6569,10 @@ feet/inch code, (LOGAND DIMZIN 3), as Autodesk documents it:
   2  include zero feet, suppress zero inches
   3  include zero inches, suppress zero feet
 
-Code 0 is MEASURED on AutoCAD and BricsCAD (both run with DIMZIN 8, whose
-feet/inch code is 0): (rtos 0.5 4 2) => 1/2\", (rtos 100 3 2) => 8'-4\",
-(rtos 0.0 4 2) => 0\" -- when both would go, the inches stay. Codes 1-3
-and exactly-zero inches are the documented behaviour, pending the probe
-cases added to probes/sources/probe-rtos.lsp. NEG adds a leading `-',
-which a value that rounds to zero does not get."
+All four are measured on AutoCAD 2022 and BricsCAD V25 (probe-numbers-as-texts.lsp, 2026-12-29):
+(rtos 0.5 4 2) => 1/2\", (rtos 100 3 2) => 8'-4\", (rtos 0.0 4 2) => 0\" -- when both would go, the inches
+stay. NEG adds a leading `-', which a value that rounds to zero does not get. JOINED: no hyphen after the
+feet, as AutoCAD writes them while UNITMODE is 1."
   (let* ((code (logand dimzin 3))
          (feet-zero (zerop feet))
          (show-feet (not (and feet-zero (member code '(0 3)))))
@@ -6571,37 +6584,45 @@ which a value that rounds to zero does not get."
         (write-char #\- s))
       (when show-feet
         (format s "~D'" feet)
-        (when show-inches (write-char #\- s)))
+        (when (and show-inches (not joined)) (write-char #\- s)))
       (when show-inches
         (format s "~A\"" inches-text)))))
+
+(defun %inch-ticks (size p)
+  "The SIZE of a length, a non-negative rational, for RTOS in the engineering mode: (values FEET TICKS PLACES),
+TICKS the rest of the inches in units of 10^-PLACES. BricsCAD rounds the whole length, in doubles; AutoCAD the
+inches that the feet leave (probe-numbers-as-texts-2.lsp, 2026-12-29)."
+  (let* ((places (%double-places (mod size 12) p))
+         (scale (expt 10 places)))
+    (if (%bricscad-product-dialect-p)
+        (let ((ticks (if (< (* size scale) (expt 2 53))
+                         (floor (+ (* (coerce size 'double-float) (coerce scale 'double-float)) 0.5d0))
+                         (%round-half-away (* size scale)))))
+          (multiple-value-bind (feet rest) (floor ticks (* 12 scale)) (values feet rest places)))
+        (multiple-value-bind (feet inches) (floor size 12)
+          (multiple-value-bind (more rest) (floor (%decimal-ticks inches places) (* 12 scale))
+            (values (+ feet more) rest places))))))
 
 (defun %format-engineering-real (n p unitmode &optional (dimzin 0))
   "RTOS mode 3 (engineering): feet and decimal inches. N is a length in
 inches; P (LUPREC) is the number of decimal places on the inches part.
-The inches are rounded (halves away from zero) BEFORE the feet are split
+The inches are rounded BEFORE the feet are split
 off, so 11.999 at P 2 carries into 1'-0\". DIMZIN's decimal bits (8:
 trailing zeros, 4: a leading zero) apply to the inches, its feet/inch code
-to the assembly (%FEET-AND-INCHES). UNITMODE has no visible effect.
+to the assembly (%FEET-AND-INCHES). With UNITMODE 1 no hyphen follows the feet.
 The inches have at most the 16 digits of a double (%DOUBLE-PLACES).
 Measured: (rtos 17.5 3 2) => 1'-5.5\" under DIMZIN 8, 1'-5.50\" under 0."
-  (declare (ignore unitmode))
-  (let* ((pp (%double-places (mod (abs (rational n)) 12) p))
-         (scale (expt 10 pp))
-         (ticks (%round-half-away (* (rational (abs n)) scale)))
-         (feet (floor ticks (* 12 scale)))
-         (inch-ticks (- ticks (* feet 12 scale)))
-         (inches-text (%apply-dimzin-decimal
-                       (%ticks-text inch-ticks pp)
-                       dimzin)))
-    (%feet-and-inches (minusp n) feet inches-text (zerop inch-ticks) dimzin)))
+  (multiple-value-bind (feet ticks places) (%inch-ticks (abs (rational n)) p)
+    (%feet-and-inches (minusp n) feet (%apply-dimzin-decimal (%ticks-text ticks places) dimzin) (zerop ticks) dimzin
+                      (eql unitmode 1))))
 
 (defun %format-architectural-real (n p unitmode &optional (dimzin 0))
   "RTOS mode 4 (architectural): feet and fractional inches, the fraction
 denominator being 2^P (LUPREC). The inches are `W N/D' with a fraction,
 `W' without; a zero W before a fraction is dropped when the feet are
 (measured: (rtos 0.5 4 2) => 1/2\", (rtos 123456.789 4 2) =>
-10288'-0 3/4\"). UNITMODE 0 separates W from the fraction with a space,
-1 with a hyphen (the re-readable input form). DIMZIN's feet/inch code
+10288'-0 3/4\"). With UNITMODE 1 it is the form that can be typed, 1'5-1/2\": a hyphen
+before the fraction and none after the feet. DIMZIN's feet/inch code
 decides the zero feet / zero inches (%FEET-AND-INCHES). Canonical
 AutoCAD example: (rtos 17.5 4 2) => \"1'-5 1/2\\\"\"."
   (multiple-value-bind (total numer denom) (%inches->whole-fraction (abs n) p)
@@ -6613,7 +6634,7 @@ AutoCAD example: (rtos 17.5 4 2) => \"1'-5 1/2\\\"\"."
                      ((and (zerop whole) (not show-feet)) (format nil "~D/~D" numer denom))
                      (t (format nil "~D~A~D/~D" whole sep numer denom)))))
         (%feet-and-inches (minusp n) feet inches-text
-                          (and (zerop whole) (zerop numer)) dimzin)))))
+                          (and (zerop whole) (zerop numer)) dimzin (eql unitmode 1))))))
 
 (defun %format-fractional-real (n p unitmode)
   "RTOS mode 5 (fractional): whole units and a reduced fraction with
@@ -6686,7 +6707,34 @@ negative modes are accepted (deferred-error-catalogue-strings-numbers)."
      "bad argument type <~D> ; expected <INTEGER> at [~A]"
      mode operator-name)))
 
-(defun builtin-rtos (number &optional mode precision)
+(defun %required-options (operator-name &rest options)
+  "Signal when one of OPTIONS, (VALUE . GIVEN-P), is an explicit nil: both products refuse (rtos 1.5 nil)
+and (angtof \"45\" nil), where the argument may only be left out (probe-numbers-as-texts.lsp, 2026-12-29)."
+  (loop for (value . given-p) in options
+        when (and given-p (null value)) do (require-int32 value operator-name)))
+
+(defun %call-rtos (number &optional (mode nil mode-p) (precision nil precision-p))
+  "RTOS as programs call it: what is given is no nil."
+  (%required-options "RTOS" (cons mode mode-p) (cons precision precision-p))
+  (builtin-rtos number mode precision))
+
+(defun %call-angtos (angle &optional (mode nil mode-p) (precision nil precision-p))
+  "ANGTOS as programs call it."
+  (%required-options "ANGTOS" (cons mode mode-p) (cons precision precision-p))
+  (builtin-angtos angle mode precision))
+
+(defun %call-angtof (string &optional (mode nil mode-p))
+  "ANGTOF as programs call it."
+  (%required-options "ANGTOF" (cons mode mode-p))
+  (builtin-angtof string mode))
+
+(defun %call-distof (string &optional (mode nil mode-p))
+  "DISTOF as programs call it."
+  (%required-options "DISTOF" (cons mode mode-p))
+  (builtin-distof string mode))
+
+(defun builtin-rtos (number &optional mode precision through-host)
+  ;; THROUGH-HOST: RealToString and DIESEL's $(rtos), which follow UNITMODE on BricsCAD too.
   ;; (rtos NUMBER [MODE [PRECISION]]) -> string. We honour every
   ;; documented MODE: 1 (scientific), 2 (decimal), 3 (engineering),
   ;; 4 (architectural), 5 (fractional). The PRECISION argument is
@@ -6697,10 +6745,9 @@ negative modes are accepted (deferred-error-catalogue-strings-numbers)."
   ;; LUPREC system variables (autolisp-spec rtos Notes; AutoCAD
   ;; defaults LUNITS 2, LUPREC 4 match the historic hard-coded
   ;; values, so a host that never sets them is unchanged). The
-  ;; decimal result (mode 2) is zero-suppressed per DIMZIN. UNITMODE
-  ;; selects the display form (0) vs. the re-readable input form (1,
-  ;; whole/fraction joined by a hyphen) for the architectural and
-  ;; fractional modes. system-variables.issue 'Coupling'.
+  ;; decimal result (mode 2) is zero-suppressed per DIMZIN. UNITMODE 1
+  ;; selects the form that can be typed for modes 3 to 5, on AutoCAD
+  ;; only. system-variables.issue 'Coupling'.
   (require-number number "RTOS")
   (setf mode (%truncated-index mode "RTOS" nil 5)
         precision (%truncated-index precision "RTOS" -1))
@@ -6721,41 +6768,37 @@ negative modes are accepted (deferred-error-catalogue-strings-numbers)."
                 (clautolisp.autolisp-reader:autolisp-nan-negative-p number))
            "-NaN"
            "NaN"))))
-  (let* ((m (or mode (%rtos-units-sysvar "LUNITS" 2)))
-         (p (or precision (%rtos-units-sysvar "LUPREC" 4)))
-         (dimzin (%rtos-units-sysvar "DIMZIN" 0))
-         (unitmode (%rtos-units-sysvar "UNITMODE" 0))
-         (n (coerce number 'double-float)))
-    (make-autolisp-string
-     (case m
-       (1 (%format-scientific-real n p (%bricscad-product-dialect-p)
-                                   (%bricscad-product-dialect-p)))
-       (3 (if (%past-double-digits-p n)
-              (%format-scientific-real n p (%bricscad-product-dialect-p))
-              (%format-engineering-real n p unitmode dimzin)))
-       ((4 5)
-        (cond ((%past-double-digits-p n)
-               (%format-scientific-real n p (%bricscad-product-dialect-p)))
-              ((= m 4) (%format-architectural-real n p unitmode dimzin))
-              (t (%format-fractional-real n p unitmode))))
-       (otherwise
-        ;; BricsCAD drops the sign of a value that ROUNDS to zero:
-        ;; (rtos -0.0001 2 3) is \"0.000\", (rtos -0.4 2 0) \"0\", (rtos (- 0.0)
-        ;; 2 3) \"0.000\", while (rtos -0.0005 2 3) stays \"-0.001\" (V26,
-        ;; probe-print-nil-zero.lsp, 2026-12-10).
-        (let* ((places (%double-places n p))
-               (n (if (and (%bricscad-product-dialect-p)
-                           (zerop (%fixed-ticks n places)))
-                      (abs n)
-                      n)))
-          (if (%past-double-digits-p n)
-              (%format-scientific-real n p (%bricscad-product-dialect-p))
-              (%apply-dimzin-decimal (%format-decimal-real n places) dimzin))))))))
+  (let ((m (or mode (%rtos-units-sysvar "LUNITS" 2)))
+        (p (or precision (%rtos-units-sysvar "LUPREC" 4)))
+        (dimzin (%rtos-units-sysvar "DIMZIN" 0))
+        (unitmode (%rtos-units-sysvar "UNITMODE" 0))
+        (n (coerce number 'double-float)))
+    (let ((text (%length-text n m p dimzin 0)))
+      (when (and (eql unitmode 1) (member m '(3 4 5)))
+        (let ((typed (%length-text n m p dimzin 1)))
+          (unless (string= text typed)
+            (unless through-host (%divergence "number-text" "RTOS" "a length while UNITMODE is 1" "the form that can be typed" "the form that is shown"))
+            (when (or through-host (not (%bricscad-product-dialect-p))) (setf text typed)))))
+      (make-autolisp-string text))))
 
-(defun %fixed-ticks (x places)
-  "X rounded to PLACES decimals, halves away from zero, as an integer count
-of 10^-PLACES units -- exact, so neither host's ~F rounding decides."
-  (%round-half-away (* (rational x) (expt 10 places))))
+(defun %length-text (n m p dimzin unitmode)
+  "The text of the double N in the mode M of RTOS with the precision P. What does not fit in 32 bits, the feet of
+modes 3 and 4 and the whole part of mode 5, has the scientific form (probe-numbers-as-texts-2.lsp, 2026-12-29)."
+  (let ((bricscad (%bricscad-product-dialect-p)) (size (abs (rational n))))
+    (flet ((scientific () (%format-scientific-real n p bricscad)))
+      (cond ((eql m 1) (%format-scientific-real n p bricscad bricscad))
+            ((%past-double-digits-p n) (scientific))
+            ((member m '(3 4))
+             (cond ((>= size (* 12 (expt 2 31))) (scientific))
+                   ((eql m 3) (%format-engineering-real n p unitmode dimzin))
+                   (t (%format-architectural-real n p unitmode dimzin))))
+            ((eql m 5)
+             (cond ((< size (expt 2 31)) (%format-fractional-real n p unitmode))
+                   ;; not followed: "-2147483648 -1/0" is no number
+                   (t (%divergence "number-text" "RTOS" "2147483648 or more in the fractional mode"
+                                   "-2147483648 -1/0" "the scientific form")
+                      (scientific))))
+            (t (%apply-dimzin-decimal (%format-decimal-real n (%double-places n p)) dimzin))))))
 
 (defun %ticks-text (ticks places)
   "Fixed-point text of TICKS units of 10^-PLACES: (%ticks-text 785 3) => \"0.785\"."
@@ -6800,33 +6843,32 @@ carry K decimals (45d0'0.00\" at precision 6)."
       (t (multiple-value-bind (m s-ticks) (floor rest (/ unit 60))
            (format nil "~Dd~D'~A\"" d m (%ticks-text s-ticks k)))))))
 
-(defun %angtos-surveyor (radians p unitmode)
-  "ANGTOS mode 4: a bearing, N/S then the angle off that axis then E/W.
-A direction that is EXACTLY a cardinal at precision P > 0 is its letter
+(defun %angtos-surveyor (degrees radians p unitmode)
+  "ANGTOS mode 4: a bearing, N/S then the angle off that axis then E/W, of DEGREES, from 0 to 360, or RADIANS.
+A direction that is a cardinal at precision P > 0 is its letter
 alone -- E, N, W -- but at precision 0 the full form stays (N 90d E for 0):
-both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
-  (let* ((deg (* (rational radians) (/ 180 (rational pi))))
-         (north (<= 0 deg 180))
-         (off (abs (- (if north 90 270) deg)))
-         (east (if north (< deg 90) (> deg 270)))
-         (ns (if north "N" "S"))
-         (ew (if east "E" (%angtos-west-letter))))
-    (multiple-value-bind (ticks unit k)
-        (%angtos-dms-ticks off p (%angtos-second-places t))
-      ;; A hair past north, 1.5707963268 at precision 0: AutoCAD keeps the
-      ;; unrounded side, "N 0d W"; BricsCAD names a deviation that ROUNDS
-      ;; to zero east, "N 0d E" (probe-rtos.lsp angtos, 2026-10-03).
-      (when (and (zerop ticks) (%bricscad-product-dialect-p))
-        (setf ew "E"))
-      (cond
-        ((and (plusp p) (zerop ticks)) ns)
-        ((and (plusp p) (= ticks (* 90 unit))) ew)
-        (t (let ((text (%angtos-dms-text ticks unit k)))
-             (if (and unitmode (plusp unitmode))
-                 (format nil "~A~A~A" ns text ew)
-                 (format nil "~A ~A ~A" ns text ew))))))))
+both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the blanks.
+AutoCAD rounds the angle off the axis, found in radians, in the quadrant of the direction: 89.9 is N 0d E and 90 N 0d W.
+BricsCAD rounds the direction first: 90.1 and 89.9 are both N 0d E, 359.9 is N 90d E; and it keeps the
+blanks in the cardinals of the precision 0 (probe-numbers-as-texts-2.lsp, 2026-12-29)."
+  (let ((bricscad (%bricscad-product-dialect-p)) (places (%angtos-second-places t)) (joined (eql unitmode 1)))
+    (multiple-value-bind (turned unit k) (%angtos-dms-ticks degrees p places)
+      (let* ((from (if bricscad (/ (mod turned (* 360 unit)) unit) degrees))
+             (north (if bricscad (or (< from 180) (zerop from)) (< from 180)))
+             (east (if bricscad (or (<= from 90) (>= from 270)) (or (< from 90) (>= from 270))))
+             (off (if bricscad
+                      (abs (- (if north 90 270) from))
+                      (rational (/ (* (abs (- radians (* pi (if north 0.5d0 1.5d0)))) 180d0) pi))))
+             (ticks (if bricscad (* off unit) (values (%angtos-dms-ticks off p places))))
+             (ns (if north "N" "S"))
+             (ew (if east "E" (%angtos-west-letter)))
+             (cardinal (or (zerop ticks) (= ticks (* 90 unit)))))
+        (cond ((and (plusp p) (zerop ticks)) ns)
+              ((and (plusp p) cardinal) ew)
+              (t (format nil (if (and joined (not (and bricscad cardinal))) "~A~A~A" "~A ~A ~A")
+                         ns (%angtos-dms-text ticks unit k) ew)))))))
 
-(defun builtin-angtos (angle &optional mode precision)
+(defun builtin-angtos (angle &optional mode precision unturned)
   ;; (angtos ANGLE [MODE [PRECISION]]) -> string. MODE and PRECISION default
   ;; to AUNITS and AUPREC. Modes, measured on AutoCAD 2022 and BricsCAD
   ;; (probe-results 20261003T091920Z / 20261003T092024Z, 80 cases each,
@@ -6834,7 +6876,9 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
   ;;   0 decimal degrees  45        1 deg/min/sec  45d0'0.00"
   ;;   2 grads            50g       3 radians      0.79r
   ;;   4 surveyor         N 45d E   (E / N / W alone when exactly cardinal)
-  ;; The angle is taken modulo 2 pi. DIMZIN's decimal bits apply to modes
+  ;; The angle is taken from ANGBASE, in the direction of ANGDIR, modulo
+  ;; 2 pi (probe-numbers-as-texts.lsp, 2026-12-29); UNTURNED, for DIESEL on
+  ;; BricsCAD, takes it as it is. DIMZIN's decimal bits apply to modes
   ;; 0, 2, 3 (the run had DIMZIN 8: 45, not 45.00); mode 1 and 4 keep their
   ;; zero minutes and seconds. angtos-modes-wrong: this used to print mode 0
   ;; in RADIANS and fold 1-4 into decimal degrees.
@@ -6851,27 +6895,50 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
   (let* ((m (or mode (%rtos-units-sysvar "AUNITS" 0)))
          (p (max 0 (or precision (%rtos-units-sysvar "AUPREC" 0))))
          (dimzin (%rtos-units-sysvar "DIMZIN" 0))
-         (unitmode (%rtos-units-sysvar "UNITMODE" 0)))
-    (make-autolisp-string (%angle-text angle m p dimzin unitmode))))
+         (unitmode (%rtos-units-sysvar "UNITMODE" 0))
+         (angle (coerce angle 'double-float)))
+    (multiple-value-bind (base sign) (%angle-origin)
+      (make-autolisp-string
+       (%angle-text (if unturned angle (* sign (- angle base))) m p
+                    (%angle-zero-code dimzin m) unitmode)))))
+
+(defun %angle-origin ()
+  "Where the angles of ANGTOS and ANGTOF are measured from and which way: (values ANGBASE SIGN), SIGN -1 when
+ANGDIR says clockwise."
+  (let ((base (let ((host (ignore-errors (current-evaluation-host))))
+                (and host (ignore-errors (host-getvar (%sysvar-host host) "ANGBASE"))))))
+    (values (if (realp base) (coerce base 'double-float) 0d0)
+            (if (eql 1 (%rtos-units-sysvar "ANGDIR" 0)) -1 1))))
+
+(defun %angle-zero-code (dimzin mode)
+  "DIMZIN for ANGTOS: BricsCAD takes its bits 1 and 2 as well as 4 and 8, for a zero before the point and for those
+at the end; AutoCAD only 4 and 8 (probe-numbers-as-texts.lsp, 2026-12-29)."
+  (let ((more (logior (if (logbitp 0 dimzin) 4 0) (if (logbitp 1 dimzin) 8 0))))
+    (when (and (member mode '(0 2 3)) (plusp (logandc2 more dimzin)))
+      (%divergence "number-text" "ANGTOS" (format nil "DIMZIN ~D" dimzin) "every zero is written" "it suppresses zeros"))
+    (if (%bricscad-product-dialect-p) (logior dimzin more) dimzin)))
 
 (defun %angle-text (angle m p dimzin unitmode)
-  "The text of ANGLE, in radians, in the mode M of ANGTOS with the precision P."
+  "The text of ANGLE, in radians, in the mode M of ANGTOS with the precision P. What rounds to a whole turn is 0 on
+AutoCAD in degrees, 360 on BricsCAD."
   (let* ((two-pi (* 2 (rational pi)))
          (rad (mod (rational (coerce angle 'double-float)) two-pi))
-         (degrees (* rad (/ 180 (rational pi)))))
-    (flet ((decimal (x suffix)
-             (let ((places (%double-places x p)))
+         ;; in doubles, as both products: 2.5 degrees are exactly that, 314.5 a little less
+         (degrees (rational (/ (* (coerce rad 'double-float) 180d0) pi)))
+         (bricscad (%bricscad-product-dialect-p)))
+    (flet ((decimal (x suffix &optional turn)
+             (let* ((places (%double-places x p)) (ticks (%decimal-ticks x places)))
+               (when (and turn (not bricscad) (= ticks (* turn (expt 10 places)))) (setf ticks 0))
                (concatenate 'string
-                            (%apply-dimzin-decimal
-                             (%ticks-text (%fixed-ticks x places) places) dimzin)
+                            (%apply-dimzin-decimal (%ticks-text ticks places) dimzin)
                             suffix))))
       (case m
-        (1 (multiple-value-call #'%angtos-dms-text
-             (%angtos-dms-ticks degrees p (%angtos-second-places nil))))
+        (1 (multiple-value-bind (ticks unit k) (%angtos-dms-ticks degrees p (%angtos-second-places nil))
+             (%angtos-dms-text (if (and (not bricscad) (= ticks (* 360 unit))) 0 ticks) unit k)))
         (2 (decimal (* degrees 10/9) "g"))
         (3 (decimal rad "r"))
-        (4 (%angtos-surveyor rad p unitmode))
-        (otherwise (decimal degrees ""))))))
+        (4 (%angtos-surveyor degrees (coerce rad 'double-float) p unitmode))
+        (otherwise (decimal degrees "" 360))))))
 
 (defun %listed-length (value mode precision)
   "VALUE as LIST writes it: with the zero feet and inches, and every decimal."
@@ -6886,78 +6953,144 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
 (setf clautolisp.autolisp-host:*linear-text-function* '%listed-length
       clautolisp.autolisp-host:*angular-text-function* (lambda (angle mode precision) (%angle-text angle mode precision 0 0)))
 
-(defun %angtof-dms (text)
-  "Degrees in a d/m/s TEXT -- 45d30'15.5\" 45d 45d30' 45.5d -- or NIL."
-  (let* ((d-pos (position #\d text :test #'char-equal))
-         (m-pos (position #\' text))
-         (s-pos (position #\" text)))
-    (when d-pos
-      (let ((deg (%parse-unsigned-decimal-text (subseq text 0 d-pos)))
-            (min (if m-pos (%parse-unsigned-decimal-text (subseq text (1+ d-pos) m-pos)) 0))
-            (sec (if s-pos
-                     (%parse-unsigned-decimal-text (subseq text (1+ (or m-pos d-pos)) s-pos))
-                     0))
-            (end (1+ (or s-pos m-pos d-pos))))
-        (when (and deg min sec (= end (length text)))
-          (+ deg (/ min 60) (/ sec 3600)))))))
+(defun %split-angle-number (text start)
+  "The number of TEXT at START, signs and exponent included: (values NUMBER END WHOLE-P), or NIL. Several signs are
+read, --45 is 45."
+  (let ((i start) (n (length text)) (sign 1) (value 0) (digits 0) (scale 0) (whole t))
+    (flet ((digit () (and (< i n) (digit-char-p (char text i)))))
+      (loop while (and (< i n) (find (char text i) "+-"))
+            do (when (char= #\- (char text i)) (setf sign (- sign))) (incf i))
+      (loop for d = (digit) while d do (setf value (+ (* 10 value) d)) (incf digits) (incf i))
+      (when (and (< i n) (char= #\. (char text i)))
+        (setf whole nil) (incf i)
+        (loop for d = (digit) while d do (setf value (+ (* 10 value) d)) (incf digits) (incf scale) (incf i)))
+      (when (plusp digits)
+        ;; an exponent: e, a sign, digits
+        (let ((j (1+ i)))
+          (when (and (< i n) (char-equal #\e (char text i)))
+            (let ((negative (and (< j n) (char= #\- (char text j)))) (power 0) (seen nil))
+              (when (and (< j n) (find (char text j) "+-")) (incf j))
+              (loop while (and (< j n) (digit-char-p (char text j)))
+                    do (setf power (+ (* 10 power) (digit-char-p (char text j))) seen t) (incf j))
+              (when (and seen (< power 400))
+                (setf i j whole nil scale (if negative (+ scale power) (- scale power)))))))
+        (values (* sign value (expt 10 (- scale))) i whole)))))
 
-(defun %parse-unsigned-decimal-text (text)
-  (let ((trimmed (string-trim " " text)))
-    (and (plusp (length trimmed))
-         (every (lambda (c) (or (digit-char-p c) (char= c #\.))) trimmed)
-         (%diesel-numeric-text-p trimmed)
-         (rational (parse-autolisp-real trimmed)))))
+(defun %degrees-of-marks (text)
+  "The degrees of TEXT, numbers with the marks d ' and \", in that order and each at most once: 45d30'15.5\", 45', .5d.
+Only the last number may have a fraction. NIL for anything else. The later ones may have a sign on AutoCAD:
+45d-30' is 44.5, nil on BricsCAD."
+  (let ((at 0) (total 0) (sign 1) (last-whole t) (marks '((#\d . 1) (#\' . 60) (#\" . 3600))))
+    (loop
+      (when (>= at (length text)) (return (and (plusp at) (* sign total))))
+      (let ((signed (find (char text at) "+-")) (first (zerop at)))
+        (multiple-value-bind (number end whole) (%split-angle-number text at)
+          (let ((mark (and number (< end (length text))
+                           (member (if (and (%bricscad-product-dialect-p) (char= (code-char 176) (char text end)))
+                                       #\d
+                                       (char text end))
+                                   marks :key #'car :test #'char-equal))))
+            (unless (and mark last-whole) (return nil))
+            (when (and signed (not first))
+              (%divergence "number-text" "ANGTOF" "a sign before the minutes or the seconds" "it is read" "nil")
+              (when (%bricscad-product-dialect-p) (return nil)))
+            (incf total (/ number (cdr (first mark))))
+            (setf last-whole whole at (1+ end) marks (rest mark))
+            ;; the minutes of a negative angle go on in its direction, -0d30' too
+            (when (and first (oddp (count #\- text :end (position-if (lambda (c) (find c ".0123456789")) text))))
+              (setf sign -1 total (- total)))))))))
 
-(defun %angtof-surveyor (text)
-  "Radians of a bearing -- N 45d E, N45dE, E, N -- or NIL."
-  (let* ((s (remove #\Space (string-upcase text)))
-         (w (%angtos-west-letter)))
-    (flet ((radians (deg) (* deg (/ (rational pi) 180))))
-      (cond
-        ((string= s "E") 0)
-        ((string= s "N") (radians 90))
-        ((or (string= s "W") (string= s w)) (radians 180))
-        ((string= s "S") (radians 270))
-        ((and (>= (length s) 3) (find (char s 0) "NS"))
-         (let* ((last (char s (1- (length s))))
-                (east (char= last #\E))
-                (west (or (char= last #\W) (string= (string last) w)))
-                (off (and (or east west) (%angtof-dms (subseq s 1 (1- (length s)))))))
-           (when off
-             (radians (if (char= (char s 0) #\N)
-                          (if east (- 90 off) (+ 90 off))
-                          (if east (+ 270 off) (- 270 off)))))))))))
+(defun %angle-of-bearing (text mode)
+  "The degrees from the east of the bearing TEXT -- N45d30'E, n 45 e, W --, or NIL. A number without a mark is in
+the units of MODE on AutoCAD, in degrees on BricsCAD."
+  (let* ((n (length text)) (west (char (%angtos-west-letter) 0)))
+    (labels ((west-p (c)
+               (or (char-equal c west) (and (char-equal c #\W) (not (eq (%vendor-product) :autocad)))))
+             (body-degrees (body)
+               (multiple-value-bind (number end) (%split-angle-number body 0)
+                 (cond ((or (null number) (< end (length body))) (%degrees-of-marks body))
+                       ((not (member mode '(2 3))) number)
+                       (t (%divergence "number-text" "ANGTOF" "a bearing without marks in grads or radians"
+                                       "its number is in these units" "it is in degrees")
+                          (if (%bricscad-product-dialect-p) number (%mode-degrees number mode)))))))
+      (cond ((= n 1)
+             (let ((c (char text 0)))
+               (cond ((char-equal c #\E) 0) ((char-equal c #\N) 90) ((west-p c) 180) ((char-equal c #\S) 270))))
+            ((and (> n 2) (find (char text 0) "NS" :test #'char-equal)
+                  (or (char-equal #\E (char text (1- n))) (west-p (char text (1- n)))))
+             (let* ((from (if (char= #\Space (char text 1)) 2 1))
+                    (to (if (char= #\Space (char text (- n 2))) (- n 2) (1- n)))
+                    (off (and (< from to) (body-degrees (subseq text from to))))
+                    (north (char-equal #\N (char text 0)))
+                    (east (char-equal #\E (char text (1- n)))))
+               (when (and off (<= (abs off) 90))
+                 (if (eq north east) (- (if north 90 270) off) (+ (if north 90 270) off)))))))))
+
+(defun %mode-degrees (number mode)
+  "NUMBER, in the units of the MODE of ANGTOF, in degrees."
+  (case mode
+    (2 (* number 9/10))
+    (3 (* number (/ 180 (rational pi))))
+    (t number)))
+
+(defun %degrees-of-text (text mode)
+  "The degrees of the angle TEXT, or NIL. Whatever MODE is, a text may have marks of degrees, minutes and seconds,
+g for grads, r for radians, or be a bearing: MODE is for a number alone (probe-numbers-as-texts.lsp, 2026-12-29)."
+  (or (%angle-of-bearing text mode)
+      (multiple-value-bind (number end) (%split-angle-number text 0)
+        (let ((rest (if number (subseq text end) "")))
+          (cond ((null number) nil)
+                ((string= rest "") (%mode-degrees number mode))
+                ((string-equal rest "g") (%mode-degrees number 2))
+                ((string-equal rest "r") (%mode-degrees number 3)))))
+      (%degrees-of-marks text)))
+
+(defun %angle-of-text (text mode)
+  "The radians of the angle TEXT, from 0 to 2 pi, or NIL: from ANGBASE in the direction of ANGDIR. AutoCAD also
+reads < before it, << before degrees and <<< before the units of MODE; the last two are from the east
+counterclockwise."
+  (let* ((blanks '(#\Space #\Tab #\Newline #\Return))
+         (text (string-trim blanks text))
+         (angles (or (position #\< text :test-not #'char=) (length text)))
+         (rest (string-left-trim blanks (subseq text angles))))
+    (when (plusp angles)
+      (%divergence "number-text" "ANGTOF" "an angle after <" "it is read" "nil")
+      (when (or (%bricscad-product-dialect-p) (> angles 3)) (return-from %angle-of-text nil)))
+    (let ((degrees (if (= angles 2)
+                       ;; degrees, whatever follows the number
+                       (multiple-value-bind (number end) (%split-angle-number rest 0)
+                         (if (and number (or (= end (length rest))
+                                             (member (subseq rest end) '("g" "r") :test #'string-equal)))
+                             number
+                             (%degrees-of-marks rest)))
+                       (%degrees-of-text rest mode))))
+      (when (and degrees (>= (abs degrees) (expt 2 31)))
+        (%divergence "number-text" "ANGTOF" "2147483648 degrees or more" "nil" "the angle")
+        (unless (%bricscad-product-dialect-p) (setf degrees nil)))
+      (when degrees
+        (multiple-value-bind (base sign) (if (> angles 1) (values 0d0 1) (%angle-origin))
+          (let* ((two-pi (* 2 pi))
+                 (angle (coerce (* (mod degrees 360) (/ (rational pi) 180)) 'double-float))
+                 (turned (+ base (* sign angle))))
+            (cond ((and (<= 0 turned) (< turned two-pi)) turned)
+                  (t (let ((within (coerce (mod (rational turned) (rational two-pi)) 'double-float)))
+                       ;; no noise for a whole turn
+                       (if (or (< within 1d-14) (< (- two-pi within) 1d-14)) 0d0 within))))))))))
 
 (defun builtin-angtof (string &optional mode)
   ;; (angtof STRING [MODE]) -> radians, or nil. ANGTOS's complement: MODE
-  ;; (default AUNITS) is 0 decimal degrees, 1 deg/min/sec, 2 grads, 3 radians
-  ;; (an `r' suffix allowed), 4 surveyor. angtos-modes-wrong: this read mode
-  ;; 0 as RADIANS.
+  ;; (default AUNITS) is 0 decimal degrees, 1 deg/min/sec, 2 grads, 3 radians,
+  ;; 4 surveyor, the units of a number that has none (%DEGREES-OF-TEXT).
   ;; A mode outside 0 to 4 is an error on both products
   ;; (probe-catalogue-gaps-5.lsp).
   (when (and mode (not (<= 0 (require-int32 (%truncated-index mode "ANGTOF" 0 4) "ANGTOF") 4)))
     (signal-builtin-argument-error
      :invalid-integer-argument "ANGTOF"
      "bad argument type <~D> ; expected <INTEGER> at [angtof]" mode))
-  (let* ((text (string-trim '(#\Space #\Tab)
-                            (autolisp-string-value (require-string string "ANGTOF"))))
-         (m (if mode
-                (require-int32 (%truncated-index mode "ANGTOF" 0 4) "ANGTOF")
-                (%rtos-units-sysvar "AUNITS" 0)))
-         (degrees->radians (/ (rational pi) 180))
-         (value
-           (case m
-             (1 (let ((deg (%angtof-dms text))) (and deg (* deg degrees->radians))))
-             (2 (let ((g (%parse-unsigned-decimal-text (string-right-trim "gG" text))))
-                  (and g (* g 9/10 degrees->radians))))
-             (3 (%parse-unsigned-decimal-text (string-right-trim "rR" text)))
-             ;; a bearing, or a number of degrees: (angtof "1" 4)
-             (4 (or (%angtof-surveyor text)
-                    (let ((d (%parse-unsigned-decimal-text text)))
-                      (and d (* d degrees->radians)))))
-             (otherwise (let ((d (%parse-unsigned-decimal-text text)))
-                          (and d (* d degrees->radians)))))))
-    (and value (coerce value 'double-float))))
+  (%angle-of-text (autolisp-string-value (require-string string "ANGTOF"))
+                  (if mode
+                      (require-int32 (%truncated-index mode "ANGTOF" 0 4) "ANGTOF")
+                      (%rtos-units-sysvar "AUNITS" 0))))
 
 (defun builtin-distof (string &optional mode)
   ;; (distof STRING [MODE]) -> real, or nil. MODE takes the LUNITS values and
@@ -6966,55 +7099,45 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
   ;; alike), 5 fractional. The complement of RTOS: (distof (rtos x m p) m)
   ;; gives x back to the printed precision. system-variables.issue.
   ;;
-  ;; MEASURED 2026-10-03 (probe-results 20261003T091920Z / 20261003T092024Z),
-  ;; and the two vendors DIVERGE:
-  ;;   AutoCAD  -- mode 1/2: a whole decimal, or a fraction (\"1/2\" 0.5,
-  ;;               \"17 1/2\" 17.5); feet/inch marks are nil. Mode 5: fractions
-  ;;               and decimals, no marks. Modes 3/4: everything.
-  ;;   BricsCAD -- every mode reads every form (\"1'-6\\\"\" is 18.0 in mode 2).
-  ;; Both: \"\" and malformed text are nil -- never ATOF's leading-number
-  ;; reading, which this used to do (\"1'-6\\\"\" was 1.0 in mode 2).
+  ;; AutoCAD reads feet and inches in modes 3 and 4 only, nil in the others;
+  ;; BricsCAD in every mode. What texts are read: PARSE-AUTOLISP-DISTANCE.
   ;; clautolisp follows AutoCAD except under a BricsCAD dialect.
-  (let* ((value (autolisp-string-value (require-string string "DISTOF")))
+  (let* ((text (autolisp-string-value (require-string string "DISTOF")))
          (m (if mode
                 (require-int32 (%truncated-index mode "DISTOF") "DISTOF")
                 (%rtos-units-sysvar "LUNITS" 2)))
-         (dialect (ignore-errors (current-evaluation-dialect)))
-         (bricscad (and dialect
-                        (eq :bricscad (clautolisp.autolisp-reader:autolisp-dialect-product
-                                       dialect))))
-         (trimmed (string-trim '(#\Space #\Tab) value))
-         (decimal (and (%diesel-numeric-text-p trimmed)   ; whole-string number
-                       (parse-autolisp-real trimmed))))
-    (let ((bricscad-value (or decimal
-                              (clautolisp.autolisp-runtime:parse-autolisp-distance value 4))))
-      (cond ((and mode (not (<= 1 m 5)))
-             (when bricscad-value
-               (%divergence "unit-mode" "DISTOF" "a mode outside 1 to 5"
-                            "an error" "the text read all the same")))
-            ((and bricscad-value (not (member m '(3 4))) (not decimal)
-                  (null (clautolisp.autolisp-runtime:parse-autolisp-distance value 5)))
-             (%divergence "unit-mode" "DISTOF" "feet or inches and a mode without them"
-                          "nil" "the distance"))))
+         (bricscad (%bricscad-product-dialect-p))
+         (known (<= 1 m 5))
+         (number (clautolisp.autolisp-runtime:parse-autolisp-distance text 5 :bricscad bricscad))
+         (length (or number (clautolisp.autolisp-runtime:parse-autolisp-distance text 4 :bricscad bricscad))))
+    (cond ((and mode (not known))
+           (when length
+             (%divergence "unit-mode" "DISTOF" "a mode outside 1 to 5"
+                          "an error" "the text read all the same")))
+          ((and length (not number) (not (member m '(3 4))))
+           (%divergence "unit-mode" "DISTOF" "feet or inches and a mode without them"
+                        "nil" "the distance"))
+          ((not (eql length (clautolisp.autolisp-runtime:parse-autolisp-distance text 4 :bricscad (not bricscad))))
+           (flet ((answer (value) (if value (autolisp-string-value (builtin-vl-prin1-to-string value)) "nil")))
+             (let ((other (clautolisp.autolisp-runtime:parse-autolisp-distance text 4 :bricscad (not bricscad))))
+               (%divergence "number-text" "DISTOF" (format nil "~S" text)
+                            (answer (if bricscad other length)) (answer (if bricscad length other)))))))
     ;; An explicit mode outside 1 to 5: AutoCAD refuses it. BricsCAD reads the
     ;; text all the same, and complains of the mode when it cannot: catalogue
     ;; case 67, (distof "1" 9) is 1.0 but (distof "x" 9) an error.
-    (when (and mode (%autocad-dialect-p) (not (<= 1 m 5)))
-      (signal-builtin-argument-error
-       :invalid-integer-argument "DISTOF"
-       "bad argument value: distof mode: ~D" mode))
-    (cond
-      (bricscad
-       (or decimal
-           (clautolisp.autolisp-runtime:parse-autolisp-distance value 4)
-           (when (and mode (not (<= 1 m 5)))
+    (when (and mode (not known))
+      (cond ((%autocad-dialect-p)
+             (signal-builtin-argument-error
+              :invalid-integer-argument "DISTOF"
+              "bad argument value: distof mode: ~D" mode))
+            ((and bricscad (null length))
              (signal-builtin-argument-error
               :invalid-integer-argument "DISTOF"
               "bad argument type <~D> ; expected <INTEGER> at [distof]" mode))))
-      ((member m '(3 4))
-       (clautolisp.autolisp-runtime:parse-autolisp-distance value m))
-      (t                                ; 1, 2, 5: number or fraction, no marks
-       (or decimal (clautolisp.autolisp-runtime:parse-autolisp-distance value 5))))))
+    (cond ((and bricscad (null length) (%diesel-numeric-text-p (string-trim '(#\Space #\Tab) text)))
+           (parse-autolisp-real (string-trim '(#\Space #\Tab) text))) ; 1e400 is Infinity there
+          ((or bricscad (member m '(3 4))) length)
+          (t number))))
 
 (defun %host-sysvar-integer (host name &optional (default 0))
   "Fetch an integer-valued sysvar from HOST as a CL integer, returning
@@ -14691,44 +14814,143 @@ survive the session as they do in the product's .cfg file."
 ;;;
 ;;; (cvunit VALUE FROM TO): VALUE (a number or a 2D / 3D point) from unit FROM
 ;;; to unit TO, or nil when a unit is unknown or the two are not of one kind.
-;;; AutoCAD reads acad.unt; clautolisp carries the common units of that file
-;;; here -- length, angle, temperature, mass, time. Measured (sunset campaign
-;;; B8, probe-host-fns.lsp, 2026-11-16): AutoCAD 100 celsius -> fahrenheit
-;;; 212.0, 0 celsius -> kelvin 273.15, 1 inch -> mm 25.4, a point converted
-;;; element by element, inch -> kilogram and an unknown unit nil. BricsCAD
-;;; answers nil for the temperature (offset) units; its macOS build converts
-;;; lengths (its Windows build answered nil even for inch -> mm, which is not
-;;; followed).
+;;; AutoCAD reads acad.unt; the table here has the names it knows and what they
+;;; are worth there, as measured (probe-cvunit.lsp, 2026-12-29). BricsCAD answers
+;;; nil for the temperatures; its macOS build converts lengths (its Windows
+;;; build answers nil for every unit, which is not followed).
 
 (defparameter *cvunit-units*
-  ;; (NAMES KIND FACTOR &optional OFFSET): base = value * FACTOR + OFFSET
-  `((("mm" "millimeter" "millimeters" "millimetre" "millimetres") :length 1/1000)
-    (("cm" "centimeter" "centimeters" "centimetre" "centimetres") :length 1/100)
-    (("m" "meter" "meters" "metre" "metres") :length 1d0)
-    (("km" "kilometer" "kilometers" "kilometre" "kilometres") :length 1000d0)
-    (("micron" "microns") :length 1d-6)
-    (("in" "inch" "inches") :length 254/10000)
-    (("ft" "foot" "feet") :length 3048/10000)
-    (("yd" "yard" "yards") :length 9144/10000)
-    (("mi" "mile" "miles") :length 1609344/1000)
-    (("radian" "radians" "rad") :angle 1d0)
-    (("degree" "degrees" "deg") :angle ,(/ pi 180d0))
-    (("grad" "grads" "gradian" "gradians") :angle ,(/ pi 200d0))
-    (("circle" "circles" "revolution" "revolutions") :angle ,(* 2 pi))
-    (("kelvin") :temperature 1)
-    (("celsius" "centigrade") :temperature 1 27315/100)
-    (("fahrenheit") :temperature 5/9 ,(- 27315/100 (* 32 5/9)))
-    (("rankine") :temperature 5/9)
-    (("gram" "grams" "g") :mass 0.001d0)
-    (("kilogram" "kilograms" "kg") :mass 1d0)
-    (("pound" "pounds" "lb") :mass 0.45359237d0)
-    (("second" "seconds" "sec") :time 1d0)
-    (("minute" "minutes" "min") :time 60d0)
-    (("hour" "hours" "hr") :time 3600d0)
-    (("day" "days") :time 86400d0)))
+  ;; (KIND (FACTOR NAME...)...): KIND the powers of metre, kilogram, second, ampere, kelvin and radian
+  '(((1)
+     (1 "meter" "meters" "metre" "metres" "m") (0.001d0 "mm" "millimeter" "millimeters" "millimetre" "millimetres")
+     (0.01d0 "cm" "centimeter" "centimeters" "centimetre" "centimetres") (0.1d0 "dm" "decimeter")
+     (10 "dam" "dekameter") (100 "hm" "hectometer")
+     (1000 "km" "kilometer" "kilometers" "kilometre" "kilometres") (1000000000 "gigameter")
+     (1d-6 "micron" "microns") (1d-9 "nm" "nanometer") (1d-10 "angstrom" "angstroms")
+     (0.0254d0 "inch" "inches" "in" "\"") (0.3048d0 "foot" "feet" "ft" "'") (0.9144d0 "yard" "yards" "yd")
+     (1609.344d0 "mile" "miles" "mi") (2.54d-5 "mil" "mils") (2.54d-8 "microinch") (1852 "inm")
+     (1.8288d0 "fathom" "fathoms") (201.168d0 "furlong" "furlongs") (20.1168d0 "chain" "chains")
+     (0.201168d0 "link" "links") (5.0292d0 "rod" "rods" "pole" "perch") (219.456d0 "cable") (0.1016d0 "hand")
+     (0.2286d0 "span") (0.4572d0 "cubit") (0.762d0 "pace") (3.514598d-4 "point" "points")
+     (4.2175176d-3 "pica" "picas") (36.576d0 "bolt") (109.728d0 "skein") (0.3048006096d0 "survey_foot")
+     (9.46053d15 "light_year") (3.085677d16 "parsec" "parsecs"))
+    ((2)
+     (4046.85642d0 "acre" "acres") (100 "are" "ares") (10000 "hectare" "hectares") (1d-28 "barn" "barns")
+     (2589988.096d0 "section") (93239571.456d0 "township") (1011.7141d0 "rood") (0.09290304d0 "sq_ft")
+     (6.4516d-4 "sq_in") (1 "sq_m"))
+    ((3)
+     (0.001d0 "liter" "liters" "litre" "litres") (1d-6 "ml" "milliliter" "cc") (1 "stere") (1.000028d0 "kiloliter")
+     (0.1d0 "hectoliter") (0.01d0 "dekaliter") (1d-5 "centiliter") (0.028316846592d0 "cu_ft") (1.6387064d-5 "cu_in")
+     (3.7854118d-3 "gallon" "gallons" "gal") (9.463264d-4 "quart" "quarts" "qt") (4.731632d-4 "pint" "pints")
+     (1.1829412d-4 "gill") (2.957373d-5 "fluid_ounce" "fluid_ounces") (3.6967162d-6 "dram" "drams")
+     (6.160979d-8 "minim") (8.809521d-3 "peck") (0.03523907d0 "bushel" "bushels") (5.51d-4 "dry_pint")
+     (1.101d-3 "dry_quart") (0.1589873d0 "barrel" "barrels" "bbl") (0.23848094d0 "hogshead") (0.03406775d0 "firkin")
+     (3.6245734d0 "cord" "cords") (2.359737216d-3 "board_foot" "board_feet") (2.8316847d0 "register_ton"))
+    ((0 1)
+     (0.001d0 "gram" "grams" "gramme" "gm" "g") (1 "kg" "kilogram" "kilograms" "kilogramme") (1000 "tonne" "tonnes")
+     (907.18474d0 "ton" "tons") (1016.0469088d0 "long_ton") (0.45359237d0 "pound" "pounds" "lb")
+     (2.834952308447801d-2 "ounce" "ounces" "oz") (6.479891148196537d-5 "grain" "grains") (6.35029318d0 "stone")
+     (14.5939d0 "slug" "slugs") (45.359337d0 "hundredweight" "cwt") (1.555173843319626d-3 "pennyweight")
+     (1.295978196048117d-3 "scruple") (100 "quintal") (1.66053d-27 "dalton")
+     (1.019716212977928d-6 "dyne" "dynes") (1.409808190661332d-2 "poundal" "poundals"))
+    ((0 0 1)
+     (1 "second" "seconds" "sec") (60 "minute" "minutes" "min") (3600 "hour" "hours" "hr" "h") (86400 "day" "days")
+     (604800 "week" "weeks") (1209600 "fortnight") (31536000 "year" "years" "yr") (315360000 "decade")
+     (3153600000 "century") (31558149.504d0 "sidereal_year"))
+    ((0 0 0 1) (1 "ampere" "amperes" "amp" "amps"))
+    ((0 0 0 0 1)
+     (1 "kelvin" "K") ((1 27315/100) "celsius" "centigrade" "c") ((5/9 45967/180) "fahrenheit") (5/9 "rankine"))
+    ((0 0 0 0 0 1)
+     (1 "radian" "radians") ((:pi 1/180) "degree" "degrees") ((:pi 1/200) "grad" "grads")
+     ((:pi 2) "circle" "circles" "sphere") ((:pi 1/2) "quadrant") ((:pi 1) "hemisphere")
+     (0.4999999846558394d0 "steradian"))
+    ((0 0 -1) (1 "hertz" "hz"))
+    ((1 1 -2) (1 "newton" "newtons" "n"))
+    ((2 1 -2) (1 "joule" "joules"))
+    ((2 1 -3) (1 "watt" "watts" "w" "candela" "cd"))
+    ((-1 1 -2) (1 "pascal" "Pa"))
+    ((0 0 1 1) (1 "coulomb" "coulombs"))
+    ((2 1 -3 -1) (1 "volt" "volts" "v"))
+    ((2 1 -3 -2) (1 "ohm" "ohms"))
+    ((-2 -1 3 2) (1 "siemens"))
+    ((-2 -1 4 2) (1 "farad" "farads"))
+    ((2 1 -2 -2) (1 "henry" "henries"))
+    ((2 1 -2 -1) (1 "weber" "webers"))
+    ((0 1 -2 -1) (1 "tesla" "teslas")))
+  "The units of CVUNIT. A FACTOR is a number, (FACTOR OFFSET) of a temperature, or (:PI N).")
 
-(defun %cvunit-unit (name)
-  (find-if (lambda (unit) (member name (first unit) :test #'string-equal)) *cvunit-units*))
+(defparameter *cvunit-more-units*
+  '(((0 0 0 0 0 1) ((:pi 1/180) "deg") (1 "rad") ((:pi 1/200) "gradian" "gradians") ((:pi 2) "revolution" "revolutions")))
+  "Names that AutoCAD does not know.")
+
+(defun %cvunit-named (name)
+  "The unit NAME: (values FACTOR KIND OFFSET), or NIL. The case does not count."
+  (flet ((look (table)
+           (loop for (kind . units) in table
+                 do (loop for (factor . names) in units
+                          when (member name names :test #'string-equal)
+                            do (return-from %cvunit-named
+                                 (cond ((realp factor) (values (rationalize factor) kind 0))
+                                       ((eq :pi (first factor)) (values (* (rational pi) (second factor)) kind 0))
+                                       (t (values (first factor) kind (second factor)))))))))
+    (look *cvunit-units*)
+    (unless (eq (%vendor-product) :autocad) (look *cvunit-more-units*))
+    nil))
+
+(defun %cvunit-tokens (text)
+  "The words of the unit TEXT, with * and / apart, or :BAD when one stands where a unit is wanted."
+  (let ((tokens '()) (start nil))
+    (flet ((end (i) (when start (push (subseq text start i) tokens) (setf start nil))))
+      (loop for i from 0 below (length text)
+            do (case (char text i)
+                 ((#\Space #\Tab) (end i))
+                 ((#\* #\/) (end i) (push (char text i) tokens))
+                 (t (unless start (setf start i)))))
+      (end (length text)))
+    (setf tokens (nreverse tokens))
+    (if (or (characterp (first tokens)) (characterp (car (last tokens)))
+            (loop for (a b) on tokens thereis (and (characterp a) (characterp b))))
+        :bad
+        tokens)))
+
+(defun %cvunit-word (word)
+  "WORD of a unit text, 12, ft or ft^2: (values FACTOR KIND OFFSET), or NIL. A power that is 0 or no integer counts as 1."
+  (let ((hat (position #\^ word)))
+    (multiple-value-bind (number end) (%split-angle-number word 0)
+      (if (and number (= end (length word)))
+          (values number '() 0)
+          (multiple-value-bind (factor kind offset) (%cvunit-named (subseq word 0 hat))
+            (cond ((null factor) nil)
+                  ((null hat) (values factor kind offset))
+                  (t (multiple-value-bind (power end whole) (%split-angle-number word (1+ hat))
+                       (when (and power (= end (length word)))
+                         (let ((power (if (and whole (/= 0 power) (< (abs power) 100)) power 1)))
+                           (values (expt factor power) (mapcar (lambda (n) (* n power)) kind)
+                                   (if (= power 1) offset 0))))))))))))
+
+(defun %cvunit-unit (text)
+  "The unit TEXT, ft or kilogram*meter/second^2 or sq ft or 12 inch: (values FACTOR KIND OFFSET), or NIL. A value in it
+is VALUE * FACTOR + OFFSET in the base units; only a temperature alone has an offset."
+  (let ((tokens (%cvunit-tokens text)) (factor 1) (kind (make-list 6 :initial-element 0)) (offset 0) (power 1) (sign 1)
+        (words 0))
+    (when (listp tokens)
+      (dolist (token tokens)
+        (cond ((eql token #\/) (setf sign -1))
+              ((eql token #\*))
+              ((member token '("sq" "square") :test #'string-equal) (setf power (* 2 power)))
+              ((member token '("cu" "cubic") :test #'string-equal) (setf power (* 3 power)))
+              (t (multiple-value-bind (more its-kind its-offset) (%cvunit-word token)
+                   (unless (and more (not (and (zerop more) (minusp sign)))) (return-from %cvunit-unit nil))
+                   (let ((times (* sign power)))
+                     (setf factor (* factor (expt more times)) offset its-offset
+                           kind (loop for n in kind
+                                      for rest = its-kind then (rest rest)
+                                      collect (+ n (* times (or (first rest) 0)))))
+                     (incf words)
+                     (unless (= times 1) (incf words)))
+                   (setf power 1 sign 1)))))
+      (when (and (plusp words) (= power 1) (= sign 1) (plusp factor))
+        (values factor kind (if (= words 1) offset 0))))))
 
 (defun builtin-cvunit (value from to)
   ;; A value that is no number and no 2D or 3D point is an error on both products
@@ -14736,21 +14958,19 @@ survive the session as they do in the product's .cfg file."
   (if (consp value)
       (%require-point value "CVUNIT")
       (require-number value "CVUNIT"))
-  (let ((a (%cvunit-unit (autolisp-string-value (require-string from "CVUNIT"))))
-        (b (%cvunit-unit (autolisp-string-value (require-string to "CVUNIT")))))
-    (when (and a b (eq (second a) (second b)) (eq (second a) :temperature))
-      (%divergence "host-answer" "CVUNIT" "units of temperature" "the value converted" "nil"))
-    (when (and a b (eq (second a) (second b))
-               (not (and (eq (second a) :temperature) (%bricscad-product-p))))
-      ;; In exact rationals, floated at the end: AutoCAD's 100 celsius ->
-      ;; fahrenheit is exactly 212.0.
-      (flet ((convert (x)
-               (let ((base (+ (* (rational x) (rational (third a))) (rational (or (fourth a) 0)))))
-                 (coerce (/ (- base (rational (or (fourth b) 0))) (rational (third b)))
-                         'double-float))))
-        (cond ((realp value) (convert value))
-              ((and (consp value) (every #'realp value)) (mapcar #'convert value))
-              (t nil))))))
+  (multiple-value-bind (factor kind offset) (%cvunit-unit (autolisp-string-value (require-string from "CVUNIT")))
+    (multiple-value-bind (to-factor to-kind to-offset) (%cvunit-unit (autolisp-string-value (require-string to "CVUNIT")))
+      (let ((temperature (equal kind '(0 0 0 0 1 0))))
+        (when (and factor to-factor (equal kind to-kind))
+          (when temperature
+            (%divergence "host-answer" "CVUNIT" "units of temperature" "the value converted" "nil"))
+          (unless (and temperature (%bricscad-product-p))
+            ;; In exact rationals, floated at the end: AutoCAD's 100 celsius ->
+            ;; fahrenheit is 212.0.
+            (flet ((convert (x)
+                     (coerce (/ (- (+ (* (rational x) factor) offset) to-offset) to-factor) 'double-float)))
+              (cond ((realp value) (convert value))
+                    ((every #'realp value) (mapcar #'convert value))))))))))
 
 ;;; ---- Stubs (CAD/COM/UI-coupled, no host) ----
 ;;;
@@ -15554,10 +15774,10 @@ current. Returns T."
    (make-core-builtin-subr "INTERS" #'builtin-inters)
    ;; Phase 7 — string / conversion
    (make-core-builtin-subr "ITOA" #'builtin-itoa)
-   (make-core-builtin-subr "RTOS" #'builtin-rtos)
-   (make-core-builtin-subr "ANGTOS" #'builtin-angtos)
-   (make-core-builtin-subr "DISTOF" #'builtin-distof)
-   (make-core-builtin-subr "ANGTOF" #'builtin-angtof)
+   (make-core-builtin-subr "RTOS" #'%call-rtos)
+   (make-core-builtin-subr "ANGTOS" #'%call-angtos)
+   (make-core-builtin-subr "DISTOF" #'%call-distof)
+   (make-core-builtin-subr "ANGTOF" #'%call-angtof)
    (make-core-builtin-subr "SNVALID" #'builtin-snvalid)
    (make-core-builtin-subr "GRTEXT" #'builtin-grtext)
    (make-core-builtin-subr "WCMATCH" #'builtin-wcmatch)
