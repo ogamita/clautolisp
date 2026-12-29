@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.303 / alfe 2.6.303 /
-read-autolisp 2.6.303). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.304 / alfe 2.6.304 /
+read-autolisp 2.6.304). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2264,6 +2264,16 @@ does (give ~0~), and ~vlax-invoke~ with ~GetBoundingBox~ leaves the variables as
 ~[member-value]~. A wrong number of arguments for the common methods is an error. ~vlax-vla-object->ename~ of an erased object is
 nil, ~vlax-property-available-p~ and ~vlax-method-applicable-p~ of one still know its members, and ~vlax-typeinfo-available-p~ is T
 for entities. ~IntersectWith~ gives nil for objects whose boxes lie apart, whatever they are.
+
+*2.6.304*: *The blackboard and the document's namespace.* ~vl-doc-set~ and ~vl-doc-ref~, called from a program of the document, are
+~set~ and the value of the variable, a local one too, as on AutoCAD 2022 and BricsCAD V25: ~(defun f (/ x) (vl-doc-set 'x 1))~
+leaves no global ~x~ any more; ~vl-propagate~ gives the documents the value that the program sees. These and ~vl-bb-set~ take the
+name as a string. ~vl-bb-set~ refuses entity names, selection sets, VARIANTs and SAFEARRAYs, also in lists; under the dialects of
+BricsCAD it puts nil for a symbol, a function or a file. A quoted ~(lambda ...)~ is taken. ~vl-doc-export~ gives T. ~vl-acad-defun~
+gives a number, but T under the dialects of BricsCAD. ~vl-unload-vlx~ of what is not loaded is T there and an error on AutoCAD.
+Under the dialects of Windows ~getenv~ finds names in either case, and knows ~TEMP~, ~TMP~, ~USERPROFILE~ and ~OS~ where the system
+has them not. Under those of AutoCAD the registry functions take only the full names of the root keys, in capitals. New warning
+~[namespace-answer]~.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -1329,9 +1329,12 @@ CONTEXT's session. Returns VALUE."
           nil)
     value))
 
-(defun propagate-variable (symbol &optional (context (current-evaluation-context)))
+(defun propagate-variable (symbol &optional (context (current-evaluation-context)) seen)
+  "Give the variable SYMBOL its value in all documents. SEEN is the (VALUE BOUND-P ...) to give, when it isn't that of the document."
   (multiple-value-bind (value boundp)
-      (document-namespace-ref (evaluation-context-current-document context) symbol)
+      (if seen
+          (values-list seen)
+          (document-namespace-ref (evaluation-context-current-document context) symbol))
     (when boundp
       (let ((session (evaluation-context-session context))
             (source (evaluation-context-current-document context)))
