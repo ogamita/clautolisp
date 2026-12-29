@@ -907,7 +907,8 @@ the face goes all around, else as many as belong to its part of the turn, at equ
                  (if bricscad (clautolisp.drawing:acis-number-text number 17 3) (clautolisp.drawing:acis-number-text number 19))))
              (triple (point) (format nil "~{~A~^ ~}" (mapcar #'text (mapcar (lambda (x) (if (< (abs x) 1d-15) 0.0d0 x)) point))))
              (node (name &rest fields) (make-acis-node :name name :fields fields))
-             (near (a b) (< (%vlen (%v- a b)) +region-gap+))
+             ;; where bent surfaces touch, the corners that are one lie so far apart; ACIS takes 1e-6 as nothing
+             (near (a b) (< (%vlen (%v- a b)) (* 15 +region-gap+)))
              (vertex (point)
                (or (cdr (assoc point vertices :test #'near))
                    (let ((made (node "vertex" nil (if bricscad :nothing "0") (node "point" (triple point)))))
@@ -1224,6 +1225,24 @@ to go on straight to a corner. NIL when that cannot be."
             (list (append (and edge (list edge)) (and two (list two)) (and other (list (%reversed-redge other))) (and one (list (%reversed-redge one)))))))
   surface)
 
+;;; What a turned or a slanted side goes over is a circle or a SPACE-CURVE; an ellipse is a spline of the second degree with weights, exactly.
+
+(defun %squeezed-p (edge) (and (redge-centre edge) (< 1d-9 (abs (- 1 (redge-ratio edge))))))
+
+(defun %curve-of-conic (edge)
+  "The arc EDGE of a circle or an ellipse as a SPACE-CURVE."
+  (let* ((count (max 2 (ceiling (- (* 4 (/ (redge-sweep edge) +turn+)) 1d-9)))) (size (/ (redge-sweep edge) count)) (weight (cos (/ size 2)))
+         (points '()) (weights '()))
+    (flet ((at (angle size)
+             (%v+ (redge-centre edge) (%v* size (%v+ (%v* (cos angle) (redge-major edge)) (%v* (sin angle) (%redge-minor edge)))))))
+      (loop for i to count for angle = (+ (redge-start edge) (* i size))
+            do (push (at angle 1) points) (push 1.0d0 weights)
+               (when (< i count) (push (at (+ angle (/ size 2)) (/ weight)) points) (push weight weights)))
+      (%scurve-of-spline 2 (loop for i to count collect (list (float i 1.0d0) 2)) (nreverse points) (nreverse weights) :closed (%whole-redge-p edge)))))
+
+(defun %without-ellipses (loops)
+  (loop for loop in loops collect (loop for edge in loop collect (if (%squeezed-p edge) (%curve-redge (%curve-of-conic edge)) edge))))
+
 (defun %extruded-faces (face way &optional (taper 0.0d0) open)
   "The faces of FACE of a region moved by WAY and, when that is along its normal, getting smaller by the angle TAPER; or NIL and
 why not. The last two are its ends. With OPEN its loops are chains that do not close, and these two mean nothing."
@@ -1231,6 +1250,7 @@ why not. The last two are its ends. With OPEN its loops are chains that do not c
     (when (< (abs height) 1d-9) (return-from %extruded-faces (values nil :flat)))
     (when (minusp height) (setf normal (%v* -1 normal) loops (mapcar #'%reversed-loop loops) height (- height)))
     (let* ((along (%vunit way)) (upright (< (- 1 (%dot-product along normal)) 1d-14)) (inset (* height (tan taper)))
+           (loops (if (and upright (zerop taper)) loops (%without-ellipses loops)))
            (loops (if (zerop taper) loops (mapcar #'%without-corner-at-its-end loops)))
            ;; for each loop its sides: (EDGE TOP ONE TWO WHOLE)
            (ways (loop for loop in loops
@@ -1263,7 +1283,6 @@ why not. The last two are its ends. With OPEN its loops are chains that do not c
                                 (cond
                                   (upright (make-solid-face :kind :cone :centre (redge-centre edge) :axis normal :major (redge-major edge) :ratio (redge-ratio edge)
                                                             :sine (/ (* outward grown) slant) :cosine (/ (* outward height) slant)))
-                                  ((< 1d-9 (abs (- 1 (redge-ratio edge)))) (return-from %extruded-faces (values nil :ellipse)))
                                   ;; a circle that leans is an ellipse across its way
                                   (t (make-solid-face :kind :cone :centre (redge-centre edge) :axis along :cosine (float outward 1.0d0)
                                                       :major (%v* radius (%vunit (%cross-product normal along)))
@@ -1275,12 +1294,12 @@ why not. The last two are its ends. With OPEN its loops are chains that do not c
 
 (defun %revolved-faces (face base axis angle &optional (start 0.0d0))
   "The faces of FACE of a region turned by ANGLE about AXIS through BASE, from START on; or NIL and why not."
-  (let* ((axis (%vunit axis)) (normal (rface-normal face)) (loops (rface-loops face)) (whole (< (- +turn+ 1d-9) (abs angle))))
+  (let* ((axis (%vunit axis)) (normal (rface-normal face)) (loops (%without-ellipses (rface-loops face))) (whole (< (- +turn+ 1d-9) (abs angle))))
     (when (or (< 1d-7 (abs (%dot-product axis normal))) (< 1d-7 (abs (%dot-product normal (%v- (redge-from (first (first loops))) base)))))
       (return-from %revolved-faces (values nil :plane)))
     (unless (zerop start)
       (let* ((motion (%rotation base axis start)) (turned (%mapped-face face (lambda (p) (%move-point motion p)) (lambda (v) (%move-vector motion v)))))
-        (setf normal (rface-normal turned) loops (rface-loops turned))))
+        (setf normal (rface-normal turned) loops (%without-ellipses (rface-loops turned)))))
     (when (minusp angle) (setf axis (%v* -1 axis) angle (- angle)))
     (let* ((out (%vunit (%cross-product normal axis))) (motion (%rotation base axis angle)) (sides '()))
       (flet ((across (point) (%dot-product out (%v- point base))))
@@ -1311,7 +1330,6 @@ why not. The last two are its ends. With OPEN its loops are chains that do not c
                          (t
                            (let* ((centre (redge-centre edge)) (ring (across centre)) (radius (%vlen (redge-major edge)))
                                   (radius (if (plusp (%dot-product forward (redge-axis edge))) radius (- radius))))
-                             (when (< 1d-9 (abs (- 1 (redge-ratio edge)))) (return-from %revolved-faces (values nil :ellipse)))
                              (first (%round-face (level centre) axis out (if (< (abs ring) 1d-9) 0.0d0 ring) radius))))))))
             (dolist (loop loops)
               (dolist (edge loop)

@@ -1,0 +1,121 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+SOLID whole ellipse, whole turn
+== "_.REVOLVE" ("_MO" "_SO" E "" (0.0 0.0 0.0) (0.0 5.0 0.0) 360.0)
+ :"_.REVOLVE" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :"_MO" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :"_SO" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :E 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :"" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :(0.0 0.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :(0.0 5.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :360.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 118.435 CENTROID (0.0 0.0 0.0) box (-4.0 -2.0 -4.0)(4.0 2.0 4.0)
+SOLID whole ellipse, 90
+== "_.REVOLVE" ("_MO" "_SO" E "" (0.0 0.0 0.0) (0.0 5.0 0.0) 90.0)
+ :"_.REVOLVE" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :"_MO" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :"_SO" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :E 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :"" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :(0.0 0.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :(0.0 5.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :90.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 29.6088 CENTROID (1.9629 0.0 -1.9629) box (0.0 -2.0 -4.0)(4.0 2.0 0.0)
+SOLID leaning ellipse, whole turn
+== "_.REVOLVE" ("_MO" "_SO" E "" (0.0 0.0 0.0) (0.0 5.0 0.0) 360.0)
+ :"_.REVOLVE" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :"_MO" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :"_SO" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :E 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :"" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :(0.0 0.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :(0.0 5.0 0.0) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+ :360.0 0 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap470/driver.lsp\")"
+  3DSOLID layer 0 VOLUME 59.2176 CENTROID (0.0 0.0625 0.0) box (-4.118 -1.118 -4.118)(4.118 1.118 4.118)
+SOLID half an ellipse, whole turn
+== "_.REVOLVE" ("_MO" "_SO" E "" (0.0 0.0 0.0) (0.0 5.0 0.0) 360.0)
+ :"_.REVOLVE" 1 "1 Région crées."
+ :"_MO" 1 "1 Région crées."
+ :"_SO" 1 "1 Région crées."
+ :E 1 "1 Région crées."
+ :"" 1 "1 Région crées."
+ :(0.0 0.0 0.0) 1 "1 Région crées."
+ :(0.0 5.0 0.0) 1 "1 Région crées."
+ :360.0 0 "1 Région crées."
+  3DSOLID layer 0 VOLUME 50.84 CENTROID (0.0 0.0 0.0) box (-3.0 -2.0 -3.0)(3.0 2.0 3.0)
+SOLID a part of an ellipse, 200
+== "_.REVOLVE" ("_MO" "_SO" E "" (0.0 0.0 0.0) (0.0 5.0 0.0) 200.0)
+ :"_.REVOLVE" 1 "1 Région crées."
+ :"_MO" 1 "1 Région crées."
+ :"_SO" 1 "1 Région crées."
+ :E 1 "1 Région crées."
+ :"" 1 "1 Région crées."
+ :(0.0 0.0 0.0) 1 "1 Région crées."
+ :(0.0 5.0 0.0) 1 "1 Région crées."
+ :200.0 0 "1 Région crées."
+  3DSOLID layer 0 VOLUME 3.8634 CENTROID (-0.2164 0.5548 -1.2274) box (-2.5206 -0.8323 -2.5206)(2.5206 1.7552 0.8621)
+SOLID half an ellipse on the axis
+== "_.REVOLVE" ("_MO" "_SO" E "" (3.0 0.0 0.0) (3.0 5.0 0.0) 360.0)
+ :"_.REVOLVE" 1 "1 Région crées."
+ :"_MO" 1 "1 Région crées."
+ :"_SO" 1 "1 Région crées."
+ :E 1 "1 Région crées."
+ :"" 1 "1 Région crées."
+ :(3.0 0.0 0.0) 1 "1 Région crées."
+ :(3.0 5.0 0.0) 1 "1 Région crées."
+ :360.0 0 "1 Région crées."
+  3DSOLID layer 0 VOLUME 8.3776 CENTROID (3.0 0.0 0.0) box (2.0 -2.0 -1.0)(4.0 2.0 1.0)
+SOLID half an ellipse on the axis, 90
+== "_.REVOLVE" ("_MO" "_SO" E "" (3.0 0.0 0.0) (3.0 5.0 0.0) 90.0)
+ :"_.REVOLVE" 1 "1 Région crées."
+ :"_MO" 1 "1 Région crées."
+ :"_SO" 1 "1 Région crées."
+ :E 1 "1 Région crées."
+ :"" 1 "1 Région crées."
+ :(3.0 0.0 0.0) 1 "1 Région crées."
+ :(3.0 5.0 0.0) 1 "1 Région crées."
+ :90.0 0 "1 Région crées."
+  3DSOLID layer 0 VOLUME 2.0944 CENTROID (2.625 0.0 0.375) box (2.0 -2.0 0.0)(3.0 2.0 1.0)
+SOLID leaning way
+== "_.EXTRUDE" ("_MO" "_SO" E "" "_D" (0.0 0.0 0.0) (2.0 1.0 4.0))
+ :"_.EXTRUDE" 1 "1 Région crées."
+ :"_MO" 1 "1 Région crées."
+ :"_SO" 1 "1 Région crées."
+ :E 1 "1 Région crées."
+ :"" 1 "1 Région crées."
+ :"_D" 1 "1 Région crées."
+ :(0.0 0.0 0.0) 1 "1 Région crées."
+ :(2.0 1.0 4.0) 0 "1 Région crées."
+  3DSOLID layer 0 VOLUME 25.1327 CENTROID (4.0 0.5 2.0) box (2.0 -2.0 0.0)(6.0 3.0 4.0)
+SOLID a part, leaning way
+== "_.EXTRUDE" ("_MO" "_SO" E "" "_D" (0.0 0.0 0.0) (2.0 1.0 4.0))
+ :"_.EXTRUDE" 1 "1 Région crées."
+ :"_MO" 1 "1 Région crées."
+ :"_SO" 1 "1 Région crées."
+ :E 1 "1 Région crées."
+ :"" 1 "1 Région crées."
+ :"_D" 1 "1 Région crées."
+ :(0.0 0.0 0.0) 1 "1 Région crées."
+ :(2.0 1.0 4.0) 0 "1 Région crées."
+  3DSOLID layer 0 VOLUME 2.01 CENTROID (3.2025 1.03 2.0) box (2.0 -0.8323 0.0)(4.5206 2.7552 4.0)
+SOLID upright
+== "_.EXTRUDE" ("_MO" "_SO" E "" 4.0)
+ :"_.EXTRUDE" 1 "1 Région crées."
+ :"_MO" 1 "1 Région crées."
+ :"_SO" 1 "1 Région crées."
+ :E 1 "1 Région crées."
+ :"" 1 "1 Région crées."
+ :4.0 0 "1 Région crées."
+  3DSOLID layer 0 VOLUME 25.1327 CENTROID (3.0 0.0 2.0) box (2.0 -2.0 0.0)(4.0 2.0 4.0)
+SOLID taper
+== "_.EXTRUDE" ("_MO" "_SO" E "" "_T" 5.0 4.0)
+ :"_.EXTRUDE" 1 "1 Région crées."
+ :"_MO" 1 "1 Région crées."
+ :"_SO" 1 "1 Région crées."
+ :E 1 "1 Région crées."
+ :"" 1 "1 Région crées."
+ :"_T" 1 "1 Région crées."
+ :5.0 1 "1 Région crées."
+ :4.0 0 "1 Région crées."
+  3DSOLID layer 0 VOLUME 18.8647 CENTROID (3.0 0.0 1.7876) box (2.0 -2.0 0.0)(4.0 2.0 4.0)
+END

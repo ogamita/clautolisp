@@ -25,6 +25,20 @@ those is the one at t less ANGLE of these."
         (%conic-redge (funcall point (redge-centre edge)) major (/ (%vlen minor) (%vlen major)) (%vunit (%cross-product major minor))
                       (- (redge-start edge) angle) (redge-sweep edge)))))
 
+(defun %as-turned (face way)
+  "The ball FACE, or the ring around WAY, as a circle, or half of one, that is turned around WAY."
+  (let ((ball (zerop (sface-ring face))) (centre (sface-centre face)) (radius (abs (sface-radius face))))
+    (unless (or ball (< (%vlen (%cross-product (sface-axis face) way)) 1d-9)) (error 'unknown-meeting))
+    (let* ((out (if ball (%plane-u way) (%vunit (sface-major face)))) (axis (%cross-product out way))
+           (arc (if ball
+                    (%conic-redge centre (%v* (- radius) way) 1.0d0 axis 0.0d0 +half-turn+)
+                    (%conic-redge (%v+ centre (%v* (sface-ring face) out)) (%v* radius out) 1.0d0 axis 0.0d0 +turn+)))
+           (new (or (%turned-face (%curve-of-conic arc) centre way 1) (error 'unknown-meeting))))
+      ;; its normal goes to the outside as that of FACE
+      (let ((point (%redge-at arc (if ball 0.5d0 0.0d0))))
+        (when (minusp (* (sface-radius face) (%dot-product (%surface-normal new point) out))) (setf (sface-front new) -1)))
+      new)))
+
 (defun %stretched-faces (faces from way factor)
   "The solid FACES drawn out by FACTOR along WAY, a unit vector; what is in the plane through FROM across it stays."
   (labels ((stretch (v) (%v+ v (%v* (* (- factor 1) (%dot-product v way)) way)))
@@ -35,6 +49,8 @@ those is the one at t less ANGLE of these."
                (setf (sface-centre new) (point (sface-centre face))
                      (sface-loops new) (loop for loop in (sface-loops face)
                                              collect (loop for edge in loop collect (%stretched-edge edge #'point #'stretch))))
+               (when (eq :round (sface-kind face)) (setf face (%as-turned face way) axis (sface-axis face) (sface-kind new) :turned (sface-front new) (sface-front face)
+                                                         (sface-centre new) (point (sface-centre face)) (sface-axis new) axis (sface-major new) (sface-major face)))
                (case (sface-kind face)
                  (:plane (setf (sface-axis new) (%vunit (%v+ axis (%v* (* (- (/ factor) 1) (%dot-product axis way)) way)))
                                (sface-major new) (%vunit (stretch (sface-major face)))))
@@ -43,25 +59,61 @@ those is the one at t less ANGLE of these."
                          ;; the same ellipse, and as much wider for a height that is FACTOR times the one it was
                          (let* ((sine (/ (sface-sine face) factor)) (length (sqrt (+ (* sine sine) (expt (sface-cosine face) 2)))))
                            (setf (sface-sine new) (/ sine length) (sface-cosine new) (/ (sface-cosine face) length))))
-                        ((< (abs (%cone-slope face)) 1d-12)
+                        ;; the sizes of the ellipse grow as they did where the heights stay
+                        ((or (< (abs (%cone-slope face)) 1d-12) (< (abs (%dot-product axis way)) 1d-9))
                          (let ((axis (%vunit (stretch axis))))
                            (multiple-value-bind (major minor) (%half-axes (across (stretch (sface-major face)) axis)
                                                                           (across (stretch (%sface-across face)) axis))
-                             (setf (sface-axis new) axis (sface-major new) major (sface-ratio new) (/ (%vlen minor) (%vlen major))))))
+                             (setf (sface-axis new) axis (sface-major new) major (sface-ratio new) (/ (%vlen minor) (%vlen major))))
+                           (let* ((grown (* (%cone-slope face) (%vlen (sface-major new)))) (slant (sqrt (+ 1 (* grown grown)))) (sign (if (minusp (sface-cosine face)) -1 1)))
+                             (setf (sface-cosine new) (/ sign slant) (sface-sine new) (/ (* sign grown) slant)))))
                         (t (error 'unknown-meeting))))
+                 ((:swept :ruled :lofted)
+                  (let ((mapped (lambda (curve) (and curve (%scurve-mapped curve #'point #'stretch)))))
+                    (setf (sface-axis new) (%vunit (stretch axis)) (sface-major new) (stretch (sface-major face)) (sface-seen new) nil
+                          (sface-profile new) (funcall mapped (sface-profile face))
+                          (sface-over new) (if (eq :lofted (sface-kind face))
+                                               (funcall '%rails-mapped (sface-over face) #'point #'stretch)
+                                               (funcall mapped (sface-over face))))))
+                 (:turned
+                  (unless (< (%vlen (%cross-product axis way)) 1d-9) (error 'unknown-meeting))
+                  (setf (sface-seen new) nil (sface-profile new) (%scurve-mapped (sface-profile face) #'point #'stretch)))
                  (t (error 'unknown-meeting)))
                new)))
     (mapcar #'stretched faces)))
 
-(defun %shifted-faces (faces by) (loop for face in faces collect (%moved-solid-side face by)))
+(defun %shifted-faces (faces by)
+  (let ((motion (%translation (first by) (second by) (third by)))) (loop for face in faces collect (funcall '%turned-solid-side face motion))))
 
-(defun %moved-solid-side (face by)
-  "FACE and the edges around it, moved by the vector BY."
-  (let ((new (copy-solid-face face)))
-    (setf (sface-centre new) (%v+ (sface-centre face) by)
-          (sface-loops new) (loop for loop in (sface-loops face)
-                                  collect (loop for edge in loop collect (%mapped-redge edge (lambda (p) (%v+ p by)) #'identity))))
-    new))
+(defun %parts-in-a-row (one other origin way)
+  "The solids ONE and, beyond the plane through ORIGIN across WAY, OTHER, which was cut from it there, as one solid."
+  (or (handler-case (let ((*parts-only-touch* t)) (%solids-together one other :union)) (unknown-meeting () nil))
+      ;; all sides but the two where they were cut, when nothing is open then
+      (labels ((there-p (point) (< (abs (%dot-product way (%v- point origin))) 1d-7))
+               (others (faces sign)
+                 (remove-if (lambda (face) (and (eq :plane (sface-kind face)) (there-p (sface-centre face))
+                                                (< (- 1 1d-9) (* sign (%dot-product way (sface-axis face))))))
+                            faces))
+               (ends (faces)
+                 (loop for face in faces
+                       append (loop for loop in (sface-loops face) append (remove-if-not #'there-p (mapcar #'redge-from loop))) into points
+                       finally (return (remove-duplicates points :test (lambda (p q) (< (%vlen (%v- p q)) 1d-5))))))
+               ;; an edge there may be in more pieces on the other side
+               (pieces (faces points)
+                 (loop for face in faces
+                       collect (let ((new (copy-solid-face face)))
+                                 (setf (sface-loops new)
+                                       (loop for loop in (sface-loops face)
+                                             collect (loop for edge in loop
+                                                           append (if (and (there-p (redge-from edge)) (there-p (%redge-at edge 1/2)) (there-p (redge-to edge)))
+                                                                      (%redge-pieces edge (loop for point in points
+                                                                                                collect (multiple-value-bind (part gap) (%nearest-part edge point)
+                                                                                                          (if (< gap 1d-5) (%redge-at edge part) point))))
+                                                                      (list edge)))))
+                                 new))))
+        (let* ((below (others one 1)) (above (others other -1)) (all (append (pieces below (ends above)) (pieces above (ends below)))))
+          (and (< (length below) (length one)) (< (length above) (length other)) (%closed-faces-p all) all)))
+      (error 'unknown-meeting)))
 
 (defun %stretched-solid (faces from to length)
   "The solid FACES with LENGTH between the planes through FROM and TO across the way between them; what is behind FROM stays."
@@ -81,8 +133,9 @@ those is the one at t less ANGLE of these."
                         (after (and (< (+ was 1d-9) high) (beside rest to way)))
                         (middle (if (< (+ was 1d-9) high) (beside rest to back) rest))
                         (made (and middle (%stretched-faces middle from way (/ length was)))))
-                   (loop for part in (list before (and after (%shifted-faces after by)))
-                         when part do (setf made (if made (let ((*parts-only-touch* t)) (%solids-together made part :union)) part)))
+                   (when before (setf made (if made (%parts-in-a-row before made from way) before)))
+                   (when after
+                     (let ((after (%shifted-faces after by))) (setf made (if made (%parts-in-a-row made after (%v+ from (%v* length way)) way) after))))
                    made)))))))
 
 (defun %leaning-side-p (faces way)
