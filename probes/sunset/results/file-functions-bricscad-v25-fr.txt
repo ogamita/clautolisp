@@ -1,0 +1,291 @@
+product "BricsCAD"
+OPEN-MISSING "r" -> nil size nil
+OPEN-MISSING "w" -> FILE size 0
+ close -> nil
+OPEN-MISSING "a" -> FILE size 0
+ close -> nil
+OPEN-MISSING "r" -> nil size nil
+OPEN-MISSING "w" -> FILE size 0
+ close -> nil
+OPEN-MISSING "a" -> FILE size 0
+ close -> nil
+OPEN-MISSING "" -> ERROR size nil
+OPEN-MISSING "x" -> ERROR size nil
+OPEN-MISSING "rw" -> nil size nil
+OPEN-MISSING "r+" -> nil size nil
+OPEN-MISSING "w+" -> FILE size 0
+ close -> nil
+OPEN-MISSING "rt" -> nil size nil
+OPEN-MISSING "wt" -> FILE size 0
+ close -> nil
+OPEN-MISSING "rb" -> nil size nil
+OPEN-MISSING "wb" -> FILE size 0
+ close -> nil
+OPEN-MISSING "ab" -> FILE size 0
+ close -> nil
+OPEN-MISSING " r" -> ERROR size nil
+OPEN-MISSING "r " -> nil size nil
+OPEN-MISSING "read" -> nil size nil
+OPEN-MISSING "write" -> nil size nil
+OPEN-MISSING "append" -> nil size nil
+OPEN-MISSING nil -> ERROR size nil
+OPEN-MISSING 1 -> ERROR size nil
+OPEN-ARGS 0nil -> ERROR
+OPEN-ARGS 1("\"x\"") -> ERROR
+OPEN-ARGS 2("nil" "\"r\"") -> ERROR
+OPEN-ARGS 2("1" "\"r\"") -> ERROR
+OPEN-ARGS 2("\"\"" "\"r\"") -> nil
+OPEN-ARGS 2("\"\"" "\"w\"") -> nil
+OPEN-ARGS 2("<DIR>ff-no/x.txt" "\"w\"") -> nil
+OPEN-ARGS 2("<DIR>" "\"r\"") -> nil
+OPEN-ARGS 2("<DIR>" "\"w\"") -> nil
+OPEN-ARGS 2("<DIR>ff*.txt" "\"w\"") -> nil
+OPEN-ARGS 2("<DIR>ff?.txt" "\"r\"") -> nil
+OPEN-ARGS 4("<DIR>ff-a.txt" "\"r\"" "\"x\"" "\"y\"") -> ERROR
+WRITE-CHAR ("65") -> 65
+WRITE-CHAR ("65" "nil") -> 65
+WRITE-CHAR ("\"A\"" "FILE") -> ERROR
+WRITE-CHAR ("65" "FILE") -> 65
+WRITE-CHAR ("10" "FILE") -> 10
+WRITE-CHAR ("13" "FILE") -> 13
+WRITE-CHAR ("0" "FILE") -> 0
+WRITE-CHAR ("200" "FILE") -> 200
+WRITE-CHAR ("256" "FILE") -> 0
+WRITE-CHAR ("300" "FILE") -> 44
+WRITE-CHAR ("-1" "FILE") -> 255
+WRITE-CHAR ("66.0" "FILE") -> ERROR
+WRITE-CHAR ("nil" "FILE") -> ERROR
+WRITE-CHAR ("67" "FILE" "FILE") -> ERROR
+WRITE-CHAR nil -> ERROR
+close -> nil
+close again -> nil
+close nil -> ERROR
+close text -> ERROR
+close none -> ERROR
+write to a closed file -> ERROR
+write-char to a closed file -> ERROR
+read a closed file -> ERROR
+read-char of a closed file -> ERROR
+princ to a closed file -> ERROR
+CODES (65 10 13 0 200 0 44 255) size 9
+WRITE-LINE ("\"ab\"" "FILE") -> "ab"
+WRITE-LINE ("\"\"" "FILE") -> ""
+WRITE-LINE ("\"c\\nd\"" "FILE") -> "c\nd"
+WRITE-LINE ("\"e\\r\"" "FILE") -> "e\r"
+WRITE-LINE ("\"f\\tg\"" "FILE") -> "f\tg"
+WRITE-LINE ("1" "FILE") -> ERROR
+WRITE-LINE ("nil" "FILE") -> ERROR
+WRITE-LINE ("\"x\"" "FILE" "1") -> ERROR
+WRITE-LINE ("\"x\"" "1") -> ERROR
+WRITE-LINE nil -> ERROR
+PRIN1 ("\"a\\\"b\"" "FILE") -> "a\"b"
+PRINC ("\"a\\\"b\"" "FILE") -> "a\"b"
+PRINT ("\"a\\\"b\"" "FILE") -> "a\"b"
+PRIN1 ("1.5" "FILE") -> 1.5
+PRINC ("1.5" "FILE") -> 1.5
+PRINT ("1.5" "FILE") -> 1.5
+PRIN1 ("(1 . \"x\")" "FILE") -> (1 . "x")
+PRINC ("(1 . \"x\")" "FILE") -> (1 . "x")
+PRINT ("(1 . \"x\")" "FILE") -> (1 . "x")
+PRIN1 ("nil" "FILE") -> nil
+PRINC ("nil" "FILE") -> nil
+PRINT ("nil" "FILE") -> nil
+PRIN1 ("SYM" "FILE") -> SYM
+PRINC ("SYM" "FILE") -> SYM
+PRINT ("SYM" "FILE") -> SYM
+read-line of a file for writing -> ERROR
+read-char of a file for writing -> ERROR
+CODES (97 98 10 10 99 10 100 10 101 10 102 9 103 10 34 97 92 34 98 34 97 34 98 10 34 97 92 34 98 34 32 49 46 53 49 46 53 10 49 46 53 32 40 49 32 46 32 34 120 34 41 40 49 32 46 32 120 41 10 40 49 32 46 32 34 120 34 41 32 78 73 76 78 73 76 10 78 73 76 32 83 89 77 83 89 77 10 83 89 77 32) size 102
+LINES (97 10 98) size 4 -> "a""b"nilnilnil
+CHARS (97 10 98) -> (97 10 98)
+LINES (97 10 98 10) size 6 -> "a""b"nilnilnil
+CHARS (97 10 98 10) -> (97 10 98 10)
+LINES (10) size 2 -> ""nilnilnilnil
+CHARS (10) -> (10)
+LINES nil size 0 -> nilnilnilnilnil
+CHARS nil -> nil
+LINES (97 13 98 10) size 5 -> "a\rb"nilnilnilnil
+CHARS (97 13 98 10) -> (97 13 98 10)
+LINES (97 10 10 98) size 6 -> "a""""b"nilnil
+CHARS (97 10 10 98) -> (97 10 10 98)
+LINES (97 26 98 10 99) size 6 -> "a"nilnilnilnil
+CHARS (97 26 98 10 99) -> (97)
+LINES (97 0 98 10 99) size 6 -> "a\000b""c"nilnilnil
+CHARS (97 0 98 10 99) -> (97 0 98 10 99)
+LINES (97 9 32 10) size 5 -> "a\t "nilnilnilnil
+CHARS (97 9 32 10) -> (97 9 32 10)
+LINES (13 13 10 97) size 5 -> "\r""a"nilnilnil
+CHARS (13 13 10 97) -> (13 13 10 97)
+MIXED 97"b"9910010nilnil
+write-line to a file for reading -> ERROR
+write-char to a file for reading -> ERROR
+read-line with two -> ERROR
+read-line of text -> ERROR
+read-char of text -> ERROR
+read-char with two -> ERROR
+delete an open file -> nil
+rename an open file -> nil
+copy an open file -> 8
+size of an open file -> 0
+open twice FILE
+read what is written -> nil
+FILES ((97 98 10 99 100 10) NOFILE (97 98 10 99 100 10) (97 98 99 10))
+mkdir -> T
+mkdir again -> nil
+mkdir separator -> T
+mkdir deep -> nil
+mkdir on a file -> nil
+mkdir empty -> nil
+mkdir nil -> ERROR
+mkdir none -> ERROR
+mkdir wild -> nil
+COPY ("ff-b.txt" "ff-c.txt") -> nil
+COPY ("ff-b.txt" "ff-c.txt" NIL) -> nil
+COPY ("ff-b.txt" "ff-c.txt" T) -> 3
+COPY ("ff-b.txt" "ff-g.txt" T) -> 3
+COPY ("ff-no.txt" "ff-h.txt") -> nil
+COPY ("ff-b.txt" "ff-b.txt") -> nil
+COPY ("ff-b.txt" "ff-b.txt" T) -> nil
+COPY ("ff-b.txt" "ff-d1") -> nil
+COPY ("ff-b.txt" "ff-d1/") -> nil
+COPY ("ff-b.txt" "ff-d1/x.txt") -> 3
+COPY ("ff-d1" "ff-d3") -> nil
+COPY ("ff-b.txt" "ff-no/x.txt") -> nil
+COPY ("ff-b.txt" "FF-B.TXT") -> nil
+COPY ("ff-?.txt" "ff-w.txt") -> nil
+FILES ((97 98 99) (120 97 98 99) (97 98 99))
+COPY-ARGS nil -> ERROR
+COPY-ARGS ("x") -> ERROR
+COPY-ARGS (NIL "x") -> ERROR
+COPY-ARGS ("x" 1) -> ERROR
+COPY-ARGS ("" "") -> nil
+COPY-ARGS ("a" "b" NIL 1) -> ERROR
+RENAME ("ff-b.txt" "ff-c.txt") -> nil
+RENAME ("ff-b.txt" "ff-i.txt") -> T
+RENAME ("ff-no.txt" "ff-j.txt") -> nil
+RENAME ("ff-i.txt" "ff-i.txt") -> T
+RENAME ("ff-i.txt" "FF-I.TXT") -> T
+RENAME ("ff-i.txt" "ff-no/x.txt") -> nil
+RENAME ("ff-i.txt" "ff-d1") -> nil
+RENAME ("ff-i.txt" "ff-d1/y.txt") -> T
+RENAME ("ff-d2" "ff-d3") -> nil
+RENAME ("ff-d3" "ff-d2") -> nil
+RENAME-ARGS nil -> ERROR
+RENAME-ARGS ("x") -> ERROR
+RENAME-ARGS (NIL "x") -> ERROR
+RENAME-ARGS ("x" 1) -> ERROR
+RENAME-ARGS ("" "") -> nil
+SIZE ff-c.txt -> 4
+SYSTIME ff-c.txt -> (8 INT 20 0)
+FINDFILE ff-c.txt -> <DIR>ff-c.txt
+FINDTRUSTEDFILE ff-c.txt -> T
+SIZE ff-f -> 1
+SYSTIME ff-f -> (8 INT 20 0)
+FINDFILE ff-f -> <DIR>ff-f
+FINDTRUSTEDFILE ff-f -> T
+SIZE ff-no.txt -> nil
+SYSTIME ff-no.txt -> nil
+FINDFILE ff-no.txt -> nil
+FINDTRUSTEDFILE ff-no.txt -> nil
+SIZE ff-d1 -> 0
+SYSTIME ff-d1 -> nil
+FINDFILE ff-d1 -> <DIR>ff-d1
+FINDTRUSTEDFILE ff-d1 -> T
+SIZE ff-d1/ -> 0
+SYSTIME ff-d1/ -> nil
+FINDFILE ff-d1/ -> <DIR>ff-d1
+FINDTRUSTEDFILE ff-d1/ -> T
+SIZE ff-d1/x.txt -> 3
+SYSTIME ff-d1/x.txt -> (8 INT 20 0)
+FINDFILE ff-d1/x.txt -> <DIR>ff-d1\x.txt
+FINDTRUSTEDFILE ff-d1/x.txt -> T
+SIZE FF-C.TXT -> 4
+SYSTIME FF-C.TXT -> (8 INT 20 0)
+FINDFILE FF-C.TXT -> <DIR>FF-C.TXT
+FINDTRUSTEDFILE FF-C.TXT -> T
+SIZE ff-*.txt -> nil
+SYSTIME ff-*.txt -> nil
+FINDFILE ff-*.txt -> nil
+FINDTRUSTEDFILE ff-*.txt -> nil
+SIZE ff-c.txt  -> 4
+SYSTIME ff-c.txt  -> (8 INT 20 0)
+FINDFILE ff-c.txt  -> <DIR>ff-c.txt 
+FINDTRUSTEDFILE ff-c.txt  -> T
+SIZE ff-c.txt. -> 4
+SYSTIME ff-c.txt. -> (8 INT 20 0)
+FINDFILE ff-c.txt. -> <DIR>ff-c.txt.
+FINDTRUSTEDFILE ff-c.txt. -> T
+SIZE  ff-c.txt -> nil
+SYSTIME  ff-c.txt -> nil
+FINDFILE  ff-c.txt -> nil
+FINDTRUSTEDFILE  ff-c.txt -> nil
+VL-FILE-SIZE nil -> ERROR
+VL-FILE-SIZE (NIL) -> ERROR
+VL-FILE-SIZE (1) -> ERROR
+VL-FILE-SIZE ("") -> nil
+VL-FILE-SIZE ("a" 1) -> ERROR
+VL-FILE-SYSTIME nil -> ERROR
+VL-FILE-SYSTIME (NIL) -> ERROR
+VL-FILE-SYSTIME (1) -> ERROR
+VL-FILE-SYSTIME ("") -> nil
+VL-FILE-SYSTIME ("a" 1) -> ERROR
+VL-FILE-DELETE nil -> ERROR
+VL-FILE-DELETE (NIL) -> ERROR
+VL-FILE-DELETE (1) -> ERROR
+VL-FILE-DELETE ("") -> nil
+VL-FILE-DELETE ("a" 1) -> ERROR
+FINDFILE nil -> ERROR
+FINDFILE (NIL) -> ERROR
+FINDFILE (1) -> ERROR
+FINDFILE ("") -> nil
+FINDFILE ("a" 1) -> ERROR
+VL-FILE-DIRECTORY-P nil -> ERROR
+VL-FILE-DIRECTORY-P (NIL) -> ERROR
+VL-FILE-DIRECTORY-P (1) -> ERROR
+VL-FILE-DIRECTORY-P ("") -> nil
+VL-FILE-DIRECTORY-P ("a" 1) -> ERROR
+DIRECTORY-P ff-c.txt -> nil
+DIRECTORY-P ff-no.txt -> nil
+DIRECTORY-P ff-d1 -> T
+DIRECTORY-P ff-d1/ -> T
+DIRECTORY-P ff-d1\ -> T
+DIRECTORY-P  -> T
+DIRECTORY-FILES (NIL) -> ("." ".." "ff-1.txt" "ff-2.TXT" "ff-3.lsp" "ff-4" "ff-5.txt2" "ff-sub")
+DIRECTORY-FILES (NIL 0) -> ("." ".." "ff-1.txt" "ff-2.TXT" "ff-3.lsp" "ff-4" "ff-5.txt2" "ff-sub")
+DIRECTORY-FILES (NIL 1) -> ("ff-1.txt" "ff-2.TXT" "ff-3.lsp" "ff-4" "ff-5.txt2")
+DIRECTORY-FILES (NIL -1) -> ("." ".." "ff-sub")
+DIRECTORY-FILES (NIL NIL) -> ERROR
+DIRECTORY-FILES (NIL 2) -> ("ff-1.txt" "ff-2.TXT" "ff-3.lsp" "ff-4" "ff-5.txt2")
+DIRECTORY-FILES (NIL T) -> ERROR
+DIRECTORY-FILES (NIL 1.0) -> ("ff-1.txt" "ff-2.TXT" "ff-3.lsp" "ff-4" "ff-5.txt2")
+DIRECTORY-FILES ("*.*") -> ("." ".." "ff-1.txt" "ff-2.TXT" "ff-3.lsp" "ff-4" "ff-5.txt2" "ff-sub")
+DIRECTORY-FILES ("*") -> ("." ".." "ff-1.txt" "ff-2.TXT" "ff-3.lsp" "ff-4" "ff-5.txt2" "ff-sub")
+DIRECTORY-FILES ("") -> nil
+DIRECTORY-FILES ("*.txt") -> ("ff-1.txt" "ff-2.TXT" "ff-5.txt2")
+DIRECTORY-FILES ("*.TXT") -> ("ff-1.txt" "ff-2.TXT" "ff-5.txt2")
+DIRECTORY-FILES ("*.txt" 0) -> ("ff-1.txt" "ff-2.TXT" "ff-5.txt2")
+DIRECTORY-FILES ("ff-1.txt") -> ("ff-1.txt")
+DIRECTORY-FILES ("ff-?.txt") -> ("ff-1.txt" "ff-2.TXT")
+DIRECTORY-FILES ("ff-?") -> ("ff-4")
+DIRECTORY-FILES ("*.") -> ("." ".." "ff-4" "ff-sub")
+DIRECTORY-FILES ("ff-[12].txt") -> nil
+DIRECTORY-FILES ("*.txt;*.lsp") -> nil
+DIRECTORY-FILES ("*.txt,*.lsp") -> nil
+DIRECTORY-FILES ("no*") -> nil
+DIRECTORY-FILES ("no*" 0) -> nil
+DIRECTORY-FILES ("*sub") -> ("ff-sub")
+DIRECTORY-FILES ("*sub" -1) -> ("ff-sub")
+DIRECTORY-FILES ("." 0) -> ("ff-d1")
+DIRECTORY-FILES (1) -> ("." ".." "ff-1.txt" "ff-2.TXT" "ff-3.lsp" "ff-4" "ff-5.txt2" "ff-sub")
+DIRECTORY-FILES ("*.*" 1 1) -> ERROR
+DIRECTORY-FILES ff-no -> nilnil
+DIRECTORY-FILES ff-c.txt -> nilnil
+DIRECTORY-FILES ff-d1/ -> ("." ".." "ff-1.txt" "ff-2.TXT" "ff-3.lsp" "ff-4" "ff-5.txt2" "ff-sub")("." ".." "ff-sub")
+DIRECTORY-FILES ff-d1\ -> ("." ".." "ff-1.txt" "ff-2.TXT" "ff-3.lsp" "ff-4" "ff-5.txt2" "ff-sub")("." ".." "ff-sub")
+DIRECTORY-FILES ff-d2 -> ("." "..")("." "..")
+DIRECTORY-FILES FF-D1 -> ("." ".." "ff-1.txt" "ff-2.TXT" "ff-3.lsp" "ff-4" "ff-5.txt2" "ff-sub")("." ".." "ff-sub")
+DIRECTORY-FILES-ARGS (1) -> ("." ".." "ff-a.txt" "ff-c.txt" "ff-d1" "ff-d2" "ff-d3" "ff-e.txt" "ff-f" "ff-g.txt")
+DIRECTORY-FILES-ARGS ("" "*.xyzzy") -> nil
+delete a folder -> nil
+delete again -> nil
+END

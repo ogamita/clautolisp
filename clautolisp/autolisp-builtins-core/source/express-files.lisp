@@ -173,7 +173,7 @@
   ;; in a directory that is there
   (let* ((text (string-right-trim "/\\" (%express-text name operator))) (parent (subseq text 0 (%express-cut text))))
     (and (or (string= parent "") (%express-directory-p (make-autolisp-string parent) operator))
-         (builtin-vl-mkdir (make-autolisp-string text)))))
+         (%make-folders (make-autolisp-string text) operator))))
  (("ACET-FILE-RMDIR") (name)
   ;; only an empty one
   (let ((directory (%express-directory-p name operator)))
@@ -353,7 +353,7 @@
  (("DOS_MKDIR") (name)
   ;; with those above it
   (let ((name (%express-folder name operator)))
-    (and (or (%express-directory-p name operator) (builtin-vl-mkdir name)) name)))
+    (and (or (%express-directory-p name operator) (%make-folders name operator t)) name)))
  (("DOS_DELTREE") (name)
   (let ((name (%express-folder name operator)) (directory (%express-directory-p name operator)))
     (and directory (not (%express-root-p directory))

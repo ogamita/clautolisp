@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.129
+#+VERSION: 0.14.130
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,19 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: files
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), both at ~LISPSYS~ 0, 2026-12-30 (~probe-file-functions.lsp~).
+- ~open~: the mode may be a capital, and go on: ~"w+"~ and ~"wt"~ write, ~"r+"~ and ~"rt"~ read. AutoCAD looks at the first letter only, ~"write"~ writes; BricsCAD answers ~nil~ for it. The empty mode is ~nil~ on AutoCAD, an error on BricsCAD; another first letter, a blank too, is an error on both. A folder, an empty name, a name with ~*~ or ~?~ and a missing folder give ~nil~.
+- Reading a text file: Ctrl-Z (26) ends it. A CR alone ends the line on AutoCAD, where ~read-char~ gives 10 for it; on BricsCAD it is a character, but one CR before the end of a line is dropped by ~read-line~. (At ~LISPSYS~ 1 BricsCAD's ~read-line~ ends the line at the first CR.)
+- ~write-char~ writes and answers the low byte of its code: 300 gives 44, -1 gives 255. AutoCAD writes nothing for the code 0, but a null for 256.
+- What has been written is in the file at once on AutoCAD, when it is closed on BricsCAD.
+- A file that is open can be copied; it is neither deleted nor renamed, both answer ~nil~.
+- ~vl-mkdir~ makes one folder: ~nil~ when the one that shall hold it is missing, when it exists, for a name with ~*~.
+- ~vl-file-rename~ to the same name is ~T~. A folder is renamed by AutoCAD; ~nil~ on BricsCAD. ~vl-file-copy~ of a file to itself with ~T~ doubles it on AutoCAD; ~nil~ on BricsCAD.
+- ~vl-file-size~ of a folder is 0, ~vl-file-systime~ of one ~nil~. The last number of ~vl-file-systime~ is always 0 on BricsCAD. The functions of files answer ~nil~ for names with ~*~ or ~?~.
+- ~findfile~ finds folders, and gives them without a separator at the end; AutoCAD does not find ~"c:\\d\\"~, BricsCAD does.
+- ~vl-directory-files~: the selector 2 is as 1; ~"*."~ is every name without extension. ~"*.txt"~ finds ~a.txt2~ too, for Windows looks at the short names as well (not followed). ~nil~ for the third argument is an error on BricsCAD, which takes a folder or a pattern that is no text as left out.
 
 *** Measured: rare arguments of functions of numbers, lists and strings
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-number-functions.lsp~, ~probe-list-functions.lsp~, ~probe-string-functions.lsp~, ~probe-letter-case.lsp~).
