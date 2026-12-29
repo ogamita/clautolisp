@@ -82,8 +82,7 @@
 (defun give (l) (command (car l)) (while (and (setq l (cdr l)) (active)) (command (car l))) (if (active) (command)))
 (defun plot (l) (foreach d (list \"DWG To PDF.pc3\" \"Print As PDF.pc3\") (if (not (findfile f)) (give (subst d 'd l)))))
 (entmake '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 0.0 0.0 6.0)))
-(setvar \"CTAB\" \"Layout1\") (command \"_.PSPACE\") (command \"_.MVIEW\" '(10.0 10.0) '(110.0 110.0)) (setq v (entget (entlast)))
-(foreach g '((16 0.0 -1.0 0.0) (17 0.0 0.0 0.0) (12 0.0 0.0) (45 . 20.0)) (setq v (subst g (assoc (car g) v) v))) (entmod v)
+(setvar \"CTAB\" \"Layout1\") (command \"_.PSPACE\") (command \"_.MVIEW\" '(10.0 10.0) '(110.0 110.0)) (command \"_.MSPACE\") (command \"_.VPOINT\" '(0.0 -1.0 0.0)) (command \"_.ZOOM\" \"_C\" '(0.0 0.0 0.0) 20.0) (command \"_.PSPACE\")
 (plot (list \"_.-PLOT\" \"_N\" \"Layout1\" \"\" 'd f \"_N\" \"_Y\"))
 (defun at (s) (read (strcat \"(\" s \")\")))
 ;; the lines of two points, and all steps: one of them is a side of the viewport

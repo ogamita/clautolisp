@@ -489,7 +489,9 @@
  (("ACET-VIEWPORT-LOCK-SET") (viewport locked)
   (let* ((data (builtin-entget (require-ename viewport operator))) (flags (%express-group 90 data)))
     (when (and flags (string= "VIEWPORT" (%express-kind data)) (not (eq (logtest #x4000 flags) (and locked t))))
-      (builtin-entmod (subst (cons 90 (logxor #x4000 flags)) (assoc 90 data) data))
+      ;; ENTMOD changes nothing of a viewport
+      (builtin-vlax-put-property (builtin-vlax-ename->vla-object viewport) (make-autolisp-string "DisplayLocked")
+                                 (intern-autolisp-symbol (if locked ":VLAX-TRUE" ":VLAX-FALSE")))
       viewport)))
  ;; variables saved in the drawing (1), the registry (2) and the environment (4)
  (("ACET-VAR-SETVAR") (name value mode) (%express-save-variable name value mode operator))

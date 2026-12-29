@@ -1,0 +1,289 @@
+product "BricsCAD" "25.0 BricsCAD"
+names ("_ALIGNSPACE" "_MVSETUP")
+in the layout
+at first 1
+nil
+one
+viewports 2
+nil
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (80.0 40.0 0.0) 90.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+== _.MVSETUP ("_A" "_R" (60.0 20.0 0.0) "30" "" "")
+ :1 ": _.MVSETUP"
+ :"_A" 1 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _A"
+ :"_R" 1 3 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : _R"
+ :(60.0 20.0 0.0) 1 3 "Spécifiez le point de base de la fenêtre à faire pivoter : "
+ :"30" 1 3 "Spécifiez l'angle de rotation : 30"
+ :"" 1 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+ :"" 0 3 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+  ended in 3
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (28.3013 50.9808 0.0) 60.0 0.5236 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (80.0 40.0 0.0) 90.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+== _.MVSETUP ("")
+ :1 ": _.MVSETUP"
+ :"" 0 3 ": _.MVSETUP"
+  ended in 3
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (80.0 40.0 0.0) 90.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+== _.ALIGNSPACE ("" "" "")
+ :1 ": _.ALIGNSPACE"
+ :"" 1 1 "Premier point d'alignement dans l'espace modèle : "
+ :"" 0 1 "Premier point d'alignement dans l'espace modèle : "
+ not taken ""
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (80.0 40.0 0.0) 90.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+== _.ALIGNSPACE ("" (2.0 2.0 0.0) (4.0 2.0 0.0) "")
+ :1 ": _.ALIGNSPACE"
+ :"" 1 1 "Premier point d'alignement dans l'espace modèle : "
+ :(2.0 2.0 0.0) 1 1 "Premier point d'alignement dans l'espace papier : "
+ :(4.0 2.0 0.0) 1 4 "Second point d'alignement dans l'espace papier : "
+ :"" 0 1 "Vous avez atteint les limites du zoom avant. Impossible de zoomer plus près."
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (180.0 15.0 0.0) 90.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+== _.ALIGNSPACE ((40.0 20.0 0.0) (60.0 20.0 0.0) "" "")
+ :1 ": _.ALIGNSPACE"
+ :(40.0 20.0 0.0) 1 4 "Premier point d'alignement dans l'espace modèle : "
+ :(60.0 20.0 0.0) 1 1 "Second point d'alignement dans l'espace modèle ou <Aucun> : "
+ :"" 0 1 "Second point d'alignement dans l'espace modèle ou <Aucun> : "
+ not taken ""
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (80.0 40.0 0.0) 90.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+== _.MVSETUP ("_A" "_H" "" "_V" (60.0 20.0 0.0) "" "" "")
+ :1 ": _.MVSETUP"
+ :"_A" 1 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _A"
+ :"_H" 1 4 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : _H"
+ :"" 1 4 "Spécifiez le point de base : "
+ :"_V" 1 4 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : _V"
+ :(60.0 20.0 0.0) 1 4 "Spécifiez le point de base : "
+ :"" 1 4 "Spécifiez le point dans la fenêtre à déplacer : "
+ :"" 1 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+ :"" 0 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (80.0 40.0 0.0) 90.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+== _.MVSETUP ("_A" "_A" (60.0 20.0 0.0) (TO V1) (50.0 40.0 0.0) "" "" "" "" "")
+ :1 ": _.MVSETUP"
+ :"_A" 1 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _A"
+ :"_A" 1 4 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : _A"
+ :(60.0 20.0 0.0) 1 4 "Spécifiez le point de base : "
+ :(TO V1) 1 3 "Spécifiez le point de base : "
+ :(50.0 40.0 0.0) 1 4 "Spécifiez le point dans la fenêtre à déplacer : "
+ :"" 1 4 "Spécifiez la distance de décalage depuis la base : "
+ :"" 1 3 "Spécifiez l'angle depuis la base : "
+ :"" 1 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+ :"" 0 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+ not taken ""
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (-36.6667 53.3333 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (80.0 40.0 0.0) 90.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+== _.MVSETUP ("_A" "_A" (60.0 20.0 0.0) (TO V1) (50.0 40.0 0.0) (60.0 20.0 0.0) (63.0 24.0 0.0) (60.0 30.0 0.0) "" "")
+ :1 ": _.MVSETUP"
+ :"_A" 1 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _A"
+ :"_A" 1 4 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : _A"
+ :(60.0 20.0 0.0) 1 4 "Spécifiez le point de base : "
+ :(TO V1) 1 3 "Spécifiez le point de base : "
+ :(50.0 40.0 0.0) 1 4 "Spécifiez le point dans la fenêtre à déplacer : "
+ :(60.0 20.0 0.0) 1 4 "Spécifiez la distance de décalage depuis la base : "
+ :(63.0 24.0 0.0) 1 4 "Deuxième point : "
+ :(60.0 30.0 0.0) 1 4 "Spécifiez l'angle depuis la base : "
+ :"" 1 3 "Deuxième point : "
+ :"" 1 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (-40.0 53.3333 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (80.0 40.0 0.0) 90.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+== _.MVSETUP ("_A" "_R" (60.0 20.0 0.0) (70.0 30.0 0.0) "" "")
+ :1 ": _.MVSETUP"
+ :"_A" 1 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _A"
+ :"_R" 1 4 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : _R"
+ :(60.0 20.0 0.0) 1 4 "Spécifiez le point de base de la fenêtre à faire pivoter : "
+ :(70.0 30.0 0.0) 1 4 "Spécifiez l'angle de rotation : "
+ :"" 1 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+ :"" 0 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (28.2843 84.8528 0.0) 90.0 0.7854 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+== _.MVSETUP ("_S" V1 V2 "" "_I" "1" "20" "1" "10" "_U" "")
+ :1 ": _.MVSETUP"
+ :"_S" 1 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _S"
+ :V1 1 1 "Entités dans le jeu : 1"
+ :V2 1 1 "Entités dans le jeu : 2"
+ :"" 1 1 "Sélectionnez les entités [sélectionner les options (?)] : "
+ :"_I" 1 3 "Définissez le mode d'échelle des fenêtres [Uniforme/Interactif] <Uniforme> : _I"
+ :"1" 1 3 "Entrez le nombre d'unités de l'espace papier <1.0> : 1"
+ :"20" 1 4 "Entrez le nombre d'unités de l'espace modèle <1.0> : 20"
+ :"1" 1 4 "Entrez le nombre d'unités de l'espace papier <1.0> : 1"
+ :"10" 1 1 "Entrez le nombre d'unités de l'espace modèle <1.0> : 10"
+ :"_U" 1 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _U"
+ :"" 0 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _U"
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (80.0 40.0 0.0) 90.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+== _.MVSETUP ("_S" V1 V2 "" "" "2" "20" "")
+ :1 ": _.MVSETUP"
+ :"_S" 1 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _S"
+ :V1 1 1 "Entités dans le jeu : 1"
+ :V2 1 1 "Entités dans le jeu : 2"
+ :"" 1 1 "Sélectionnez les entités [sélectionner les options (?)] : "
+ :"" 1 3 "Définissez le mode d'échelle des fenêtres [Uniforme/Interactif] <Uniforme> : "
+ :"2" 1 3 "Entrez le nombre d'unités de l'espace papier <1.0> : 2"
+ :"20" 1 1 "Entrez le nombre d'unités de l'espace modèle <1.0> : 20"
+ :"" 0 1 "Entrez le nombre d'unités de l'espace modèle <1.0> : 20"
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 30.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (80.0 40.0 0.0) 30.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (52.5 0.0 0.0) 80.325 0.0 (0.0 27.5 0.0) (0.0 -1.0 0.0) 819296)
+  at ("Présentation1" 1 2)
+== _.ALIGNSPACE ((40.0 20.0 5.0) (60.0 20.0 5.0) (7.0 2.0 0.0) (8.0 2.0 0.0) "")
+ :1 ": _.ALIGNSPACE"
+ :(40.0 20.0 5.0) 1 4 "Premier point d'alignement dans l'espace modèle : "
+ :(60.0 20.0 5.0) 1 1 "Second point d'alignement dans l'espace modèle ou <Aucun> : "
+ :(7.0 2.0 0.0) 1 1 "Premier point d'alignement dans l'espace papier : "
+ :(8.0 2.0 0.0) 1 4 "Second point d'alignement dans l'espace papier : "
+ :"" 0 1 "Second point d'alignement dans l'espace papier : "
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (60.0 15.0 0.0) 60.0 0.0 (0.0 27.5 0.0) (0.0 -1.0 0.0) 819296)
+  at ("Présentation1" 1 2)
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (52.5 0.0 0.0) 80.325 0.0 (0.0 27.5 0.0) (0.0 -1.0 0.0) 819296)
+  at ("Présentation1" 1 2)
+== _.ALIGNSPACE ((40.0 20.0 5.0) (60.0 30.0 15.0) (7.0 2.0 0.0) (8.0 2.0 0.0) "")
+ :1 ": _.ALIGNSPACE"
+ :(40.0 20.0 5.0) 1 4 "Premier point d'alignement dans l'espace modèle : "
+ :(60.0 30.0 15.0) 1 1 "Second point d'alignement dans l'espace modèle ou <Aucun> : "
+ :(7.0 2.0 0.0) 1 1 "Premier point d'alignement dans l'espace papier : "
+ :(8.0 2.0 0.0) 1 4 "Second point d'alignement dans l'espace papier : "
+ :"" 0 1 "Second point d'alignement dans l'espace papier : "
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (60.3738 -2.2361 0.0) 67.082 5.8195 (0.0 27.5 0.0) (0.0 -1.0 0.0) 819296)
+  at ("Présentation1" 1 2)
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (52.5 0.0 0.0) 80.325 0.0 (0.0 27.5 0.0) (0.0 -1.0 0.0) 819296)
+  at ("Présentation1" 1 2)
+== _.ALIGNSPACE ((40.0 20.0 5.0) "" (7.0 2.0 0.0) "")
+ :1 ": _.ALIGNSPACE"
+ :(40.0 20.0 5.0) 1 4 "Premier point d'alignement dans l'espace modèle : "
+ :"" 1 1 "Second point d'alignement dans l'espace modèle ou <Aucun> : "
+ :(7.0 2.0 0.0) 1 4 "Point d'alignement dans l'espace papier : "
+ :"" 0 1 "Point d'alignement dans l'espace papier : "
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (66.775 18.3875 0.0) 80.325 0.0 (0.0 27.5 0.0) (0.0 -1.0 0.0) 819296)
+  at ("Présentation1" 1 2)
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (52.5 0.0 0.0) 80.325 0.0 (0.0 27.5 0.0) (0.0 -1.0 0.0) 819296)
+  at ("Présentation1" 1 2)
+== _.MVSETUP ("_A" "_R" (60.0 20.0 0.0) "30" "" "")
+ :1 ": _.MVSETUP"
+ :"_A" 1 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _A"
+ :"_R" 1 4 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : _R"
+ :(60.0 20.0 0.0) 1 4 "Spécifiez le point de base de la fenêtre à faire pivoter : "
+ :"30" 1 4 "Spécifiez l'angle de rotation : 30"
+ :"" 1 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+ :"" 0 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (45.4663 26.25 0.0) 80.325 0.5236 (0.0 27.5 0.0) (0.0 -1.0 0.0) 819296)
+  at ("Présentation1" 1 2)
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (52.5 0.0 0.0) 80.325 0.0 (0.0 27.5 0.0) (0.0 -1.0 0.0) 819296)
+  at ("Présentation1" 1 2)
+== _.MVSETUP ("_A" "_H" (60.0 20.0 5.0) (TO V1) (50.0 40.0 0.0) "" "")
+ :1 ": _.MVSETUP"
+ :"_A" 1 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _A"
+ :"_H" 1 4 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : _H"
+ :(60.0 20.0 5.0) 1 4 "Spécifiez le point de base : "
+ :(TO V1) 1 3 "Spécifiez le point de base : "
+ :(50.0 40.0 0.0) 1 3 "Spécifiez le point dans la fenêtre à déplacer : "
+ :"" 1 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+ :"" 0 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 36.2652 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (52.5 0.0 0.0) 80.325 0.0 (0.0 27.5 0.0) (0.0 -1.0 0.0) 819296)
+  at ("Présentation1" 1 2)
+== _.ALIGNSPACE ((40.0 20.0 0.0) "" (7.0 2.0 0.0) "")
+ :1 ": _.ALIGNSPACE"
+ :(40.0 20.0 0.0) 1 4 "Premier point d'alignement dans l'espace modèle : "
+ :"" 1 1 "Second point d'alignement dans l'espace modèle ou <Aucun> : "
+ :(7.0 2.0 0.0) 1 4 "Point d'alignement dans l'espace papier : "
+ :"" 0 1 "Point d'alignement dans l'espace papier : "
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (10.0 55.0 0.0) 90.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+  ucs of v2 ((0.0 1.0 0.0) (0.0 0.0 0.0) 0.0)
+== _.MVSETUP ("_A" "_R" (60.0 20.0 0.0) "30" "" "")
+ :1 ": _.MVSETUP"
+ :"_A" 1 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _A"
+ :"_R" 1 4 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : _R"
+ :(60.0 20.0 0.0) 1 4 "Spécifiez le point de base de la fenêtre à faire pivoter : "
+ :"30" 1 4 "Spécifiez l'angle de rotation : 30"
+ :"" 1 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+ :"" 0 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (49.282 74.641 0.0) 90.0 0.5236 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+  ucs of v2 ((1.0 0.0 0.0) (0.0 0.0 0.0) 0.5236)
+== _.MVSETUP ("_C" "" "7" "1" (1.0 5.0) (1.0 5.0) (5.0 8.0) "" "" "")
+ :1 ": _.MVSETUP"
+ :"_C" 1 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _C"
+ :"" 1 1 "Choisissez une option [Supprimer des entités/Créer des fenêtres/Annuler] <Créer des fenêtres> : "
+ :"7" 1 1 "Entrez un choix entre 0 et 3."
+ :"1" 1 1 "Entrez un choix pour les options de présentation (0-3) [aucun (0)/unique (1)/ingénierie standard (2)/réseau de fenêtres (3)] <aucun (0)> : 1"
+ :(1.0 5.0) 1 1 "Spécifiez le premier coin de la zone de délimitation de la fenêtre(s) : "
+ :(1.0 5.0) 0 1 "ID d'objet null: <object> (0)"
+ not taken (5.0 8.0)
+ not taken ""
+ not taken ""
+ not taken ""
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (80.0 40.0 0.0) 90.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+== _.MVSETUP ("_N" "_M" "50" "0" "297" "210" "")
+ :1 ": _.MVSETUP"
+ :"_N" 1 2 "Activer l'espace papier ? [Non/Oui] <Oui> : _N"
+ :"_M" 1 2 "Exemple d'échelle métriques :  10 est 1:10"
+ :"50" 1 2 "Entrez l'échelle : 50"
+ :"0" 1 2 "La valeur doit être positive et non nulle."
+ :"297" 1 2 "Entrez la largeur papier : 297"
+ :"210" 0 2 "Entrez la largeur papier : 297"
+ not taken ""
+  ended in 2
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (80.0 40.0 0.0) 90.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Model" 2 2)
+"VP"
+== _.MVSETUP ("_Y" "_A" "_R" (60.0 20.0 0.0) "30" "" "")
+ :1 ": _.MVSETUP"
+ :"_Y" 1 1 "Métafichiers réutilisés : 5"
+ :"_A" 1 1 "Choisissez une option [Aligner/Créer/Échelle des fenêtres/annUler] : _A"
+ :"_R" 1 4 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : _R"
+ :(60.0 20.0 0.0) 1 4 "Spécifiez le point de base de la fenêtre à faire pivoter : "
+ :"30" 1 4 "Spécifiez l'angle de rotation : 30"
+ :"" 1 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+ :"" 0 1 "Choisissez une option [Angulaire/profil en travers (H)/alignement Vertical/Rotation de la vue/annUler] : "
+  ended in 1
+  v1 ((3.0 2.5 0.0) 4.0 3.0 (50.0 30.0 0.0) 60.0 0.0 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  v2 ((8.0 2.5 0.0) 4.0 3.0 (49.282 74.641 0.0) 90.0 0.5236 (0.0 0.0 0.0) (0.0 0.0 1.0) 819296)
+  at ("Présentation1" 1 2)
+0
+END

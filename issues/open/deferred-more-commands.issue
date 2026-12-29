@@ -345,6 +345,10 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   continuity G1 where a side leans (here G0); Disconnect of TCONNECT, and TCONNECT to surfaces and regions. Not measured:
   SELECTALIGNEDSOLIDS where no other solid has a side in the plane (here nothing is selected, as in SELECTCONNECTEDSOLIDS, where this is
   measured); solids that are wholly past the second point of DMSTRETCH (here they move along).
+- ALIGNSPACE and MVSETUP of BricsCAD are done in 2.6.287 (=cador/source/command-align-space.lisp=; =probes/sunset/probe-align-space.lsp=,
+  =-2=, =-3= and =-4=, BricsCAD V25). Not done: a scale with no units of the model, for which BricsCAD gives the view the height 0; the
+  number of a new viewport after one was taken back with Undo; the distance of Angled in a view from the side is not measured; BricsCAD
+  V27 is not measured either. The target of VPOINT in a viewport is the middle of the view on BricsCAD, and here the origin.
 - -VISUALSTYLES is done in 2.6.286 (=cador/source/command-visual-styles.lisp=; =probes/sunset/probe-visual-styles.lsp=, =-2= and =-3=,
   AutoCAD 2022 and BricsCAD V25). Not done: the names in the language of the product, which French AutoCAD wants for its own styles; the
   words Current and Other of BricsCAD's list; viewports of layouts; BricsCAD V27 is not measured.

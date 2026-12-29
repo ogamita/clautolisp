@@ -144,9 +144,12 @@ WORLDVIEW is 0 (probe-solid-profiles-2, 2026-12-27)."
       (%look-along host normal (if (< (abs twist) 1d-12) 0.0d0 (mod twist (* 2 pi)))))))
 
 (defun %cmd-plan (host tokens)
-  "PLAN: the plan view of the Current UCS, which RETURN means, of a Ucs with a name, or of the World."
-  (let ((option (and tokens (not (%note-input-end (first tokens))) (pop tokens))))
+  "PLAN: the plan view of the Current UCS, which RETURN means, of a Ucs with a name, or of the World. The view of a locked viewport stays."
+  (let ((option (and tokens (not (%note-input-end (first tokens))) (pop tokens)))
+        (viewport (%current-view-viewport host)))
     (cond ((null option))
+          ((and viewport (logtest #x4000 (or (%entity-group-value viewport 90) 0)))
+           (when (%command-option-p option "u" "ucs") (pop tokens)))
           ((or (equal option "") (%command-option-p option "c" "current")) (%look-from-above host (%ucs-frame host)))
           ((%command-option-p option "w" "world") (%look-from-above host '((0d0 0d0 0d0) (1d0 0d0 0d0) (0d0 1d0 0d0))))
           ((%command-option-p option "u" "ucs")
