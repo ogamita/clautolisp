@@ -447,9 +447,9 @@ PAIRS-READ-BACK) as a two-digit integer: 10 * (entmod non-nil) + pairs."
   ;; not a list / no argument
   (is (eql 1 (%dd-run "(if (vl-catch-all-error-p (vl-catch-all-apply 'xdsize '(42))) 1 0)")))
   (is (eql 1 (%dd-run "(if (vl-catch-all-error-p (vl-catch-all-apply 'xdsize nil)) 1 0)")))
-  ;; the empty list sizes to 0 on both products (unmeasured)
-  (is (eql 0 (%xd-run "(xdsize '())" :autocad)))
-  (is (eql 0 (%xd-run "(xdsize '())" :bricscad))))
+  ;; the empty list is an error on both products (probe-functions-seldom-used.lsp)
+  (is (eql 1 (%xd-run "(if (vl-catch-all-error-p (vl-catch-all-apply 'xdsize '(nil))) 1 0)" :autocad)))
+  (is (eql 1 (%xd-run "(if (vl-catch-all-error-p (vl-catch-all-apply 'xdsize '(nil))) 1 0)" :bricscad))))
 
 (defparameter *xd-probe-xdroom*
   "(setq e (entmakex (list (cons 0 \"CIRCLE\") (cons 10 (list 0.0 0.0 0.0)) (cons 40 1.0))))
@@ -492,12 +492,9 @@ PAIRS-READ-BACK) as a two-digit integer: 10 * (entmod non-nil) + pairs."
   (if (xdroom e) 0 1)"))))
 
 (test dd-xdsize-on-the-nihil-host
-  ;; Without a drawing (the nihil host) an empty xdata list still sizes
-  ;; to 0, but under AutoCAD rules an application name cannot be checked
-  ;; against an APPID table: the call signals (host-not-supported),
-  ;; catchably.
-  (reset-autolisp-symbol-table)
-  (is (eql 0 (run-autolisp-string "(xdsize '())" :setup-fn #'install-core-into)))
+  ;; Without a drawing (the nihil host) an application name cannot be
+  ;; checked against an APPID table under AutoCAD rules: the call signals
+  ;; (host-not-supported), catchably.
   (reset-autolisp-symbol-table)
   (is (eql 1 (run-autolisp-string
               "(if (vl-catch-all-error-p (vl-catch-all-apply 'xdsize '(((\"APP\" (1070 . 1)))))) 1 0)"

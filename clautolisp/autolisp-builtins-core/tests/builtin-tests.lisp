@@ -4757,11 +4757,11 @@ on Windows behaves the same); the empty-string half is skipped."
     (is (integerp result))
     (is (plusp result))))
 
-(test m2-sleep-returns-nil
-  "(sleep 1) returns nil — Autodesk's documented return."
+(test m2-sleep-returns-t
+  "(sleep 1) is T on BricsCAD V25, which alone has the function."
   (reset-autolisp-symbol-table)
-  (is (null (run-autolisp-string "(sleep 1)"
-                                 :setup-fn #'install-core-into))))
+  (is (not (null (run-autolisp-string "(sleep 1)"
+                                      :setup-fn #'install-core-into)))))
 
 (test m2-gc-returns-nil
   "(gc) returns nil and doesn't crash."
@@ -4923,12 +4923,12 @@ view: coupling-tilemode-cvport-viewport-access.)"
     (is (null (run-autolisp-string form :setup-fn #'install-core-into)))))
 
 (test m2-cli-noops-string-return
-  "MENUCMD returns \"\"; MENUGROUP and SHOWHTMLMODALWINDOW return nil."
+  "MENUCMD returns \"\"; MENUGROUP of an unknown name and SHOWHTMLMODALWINDOW return nil."
   (reset-autolisp-symbol-table)
   (let ((mcmd (run-autolisp-string "(menucmd)" :setup-fn #'install-core-into)))
     (is (typep mcmd 'autolisp-string))
     (is (string= "" (autolisp-string-value mcmd))))
-  (is (null (run-autolisp-string "(menugroup)" :setup-fn #'install-core-into)))
+  (is (null (run-autolisp-string "(menugroup \"none\")" :setup-fn #'install-core-into)))
   (is (null (run-autolisp-string "(showhtmlmodalwindow)"
                                  :setup-fn #'install-core-into))))
 
@@ -5854,8 +5854,8 @@ returns nil if the path is missing."
              :setup-fn #'install-core-into))))
 
 (test coverage-vl-setcurrentdir-changes-cwd
-  "(vl-setcurrentdir path) changes the working directory and returns
-the new cwd string."
+  "(vl-setcurrentdir path) changes the working directory and answers
+T."
   (reset-autolisp-symbol-table)
   (let ((original (uiop:getcwd))
         (target (uiop:temporary-directory)))
@@ -5863,10 +5863,7 @@ the new cwd string."
          (let ((result (run-autolisp-string
                         (format nil "(vl-setcurrentdir ~S)" (namestring target))
                         :setup-fn #'install-core-into)))
-           (is (typep result 'autolisp-string)
-               "vl-setcurrentdir should return the new cwd string, got ~S"
-               result)
-           (is (plusp (length (autolisp-string-value result)))))
+           (is (not (null result)) "vl-setcurrentdir should answer T, got ~S" result))
       (uiop:chdir original)))
   (is (null (run-autolisp-string "(vl-setcurrentdir \"/no/such/dir/at/all\")"
                                  :setup-fn #'install-core-into))))
@@ -6215,7 +6212,7 @@ clears it, vlr-pers-dictname names the NOD entry."
       (is (eql 0 before)   "not persistent before vlr-pers")
       (is (eql 1 after)    "persistent after vlr-pers")
       (is (eql 0 afterrel) "cleared after vlr-pers-release")
-      (is (string= "ACAD_REACTORS" (autolisp-string-value dictname))
+      (is (string= "VL-REACTORS" (autolisp-string-value dictname))
           "vlr-pers-dictname names the persistent-reactor dictionary"))))
 
 (defun %get-with-mock-input (form-source input-line)
@@ -6732,13 +6729,13 @@ to entget by BricsCAD's SunStudy.lsp)."
   (if (typep v 'autolisp-string) (autolisp-string-value v) v))
 
 (test vlax-product-keys-return-registry-paths
-  "vlax-product-key / vlax-user-product-key return the headless-CAD HKLM /
-HKCU registry-path strings (complete-unit-tests.issue)."
+  "vlax-product-key / vlax-user-product-key return the path of the
+product in the registry, without a root key (complete-unit-tests.issue)."
   (reset-autolisp-symbol-table)
-  (is (string= "HKEY_LOCAL_MACHINE\\SOFTWARE\\clautolisp\\headless-cad\\R1.7"
+  (is (string= "Software\\clautolisp\\headless-cad\\R1.7"
                (%reg-str (run-autolisp-string "(vlax-product-key)"
                                               :setup-fn #'install-core-into))))
-  (is (string= "HKEY_CURRENT_USER\\SOFTWARE\\clautolisp\\headless-cad\\R1.7"
+  (is (string= "Software\\clautolisp\\headless-cad\\R1.7"
                (%reg-str (run-autolisp-string "(vlax-user-product-key)"
                                               :setup-fn #'install-core-into)))))
 
@@ -6850,7 +6847,7 @@ nil stub); LISP$VERSION returns the 'clautolisp <ver>' string
 (complete-unit-tests.issue). These signal on the bare nihil host, so they use
 the %vla fixture (as the drawing-data tests do)."
   ;; No pickfirst set in a fresh drawing.
-  (is (null (%vla "(ssgetfirst)")))
+  (is (equal (list nil nil) (%vla "(ssgetfirst)")))
   ;; entupd returns the ename it refreshed.
   (is (%vla (concatenate 'string
              "(vl-load-com)"

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.305 / alfe 2.6.305 /
-read-autolisp 2.6.305). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.306 / alfe 2.6.306 /
+read-autolisp 2.6.306). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2284,6 +2284,14 @@ angle between 0 and 2 pi, never a negative one. The predicates of vectors compar
 colours refuse numbers out of range. ~atanh~ of 1 and -1 is an infinity, and ~atanh~, ~asin~ and ~acos~ of numbers out of range are
 the NaN. ~fnsplitl~ splits at backslashes too, and at the letter of a drive; under the dialects of AutoCAD it is ~nil~ for a folder
 and for a name with ~*~. ~vl-nanp~ and ~vl-infp~ refuse what is no number, ~xstrcase~ a second argument.
+
+*2.6.306*: *Functions seldom used.* ~sssetfirst~ gives the list of its arguments, and ~ssgetfirst~ a list of two, ~(nil nil)~ when
+nothing is selected; it was ~nil~. ~vlax-product-key~, ~vlax-user-product-key~ and ~vlax-machine-product-key~ give one path without
+a root key, before which a program puts ~HKEY_LOCAL_MACHINE~ or ~HKEY_CURRENT_USER~. ~setfunhelp~ gives the name as a string, and
+under the dialects of AutoCAD wants one that begins with ~C:~. ~menugroup~ wants a string, and knows ~ACAD~ under the dialects of
+AutoCAD. ~vl-setcurrentdir~ and ~sleep~ answer ~T~, and ~vl-getcurrentdir~ has no separator at its end. ~vlr-pers-dictname~ gives
+the names of the products. ~fill_image~ and ~vector_image~ without an image are ~nil~; ~defun-q-list-ref~ of what is no symbol is
+~nil~, ~xdsize~ of ~nil~ an error. ~vlax-2d-point~ takes a point of three coordinates.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
