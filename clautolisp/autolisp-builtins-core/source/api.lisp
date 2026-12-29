@@ -6065,48 +6065,41 @@ sr-probe.lsp section A, 2026-12-14)."
   (tanh (coerce (require-number object "TANH") 'double-float)))
 
 (defun builtin-atanh (object)
+  "The infinity of the sign for 1 and -1, the NaN beyond, as BricsCAD V25 (probe-vle-numbers-and-vectors.lsp)."
   (let ((value (coerce (require-number object "ATANH") 'double-float)))
-    (when (or (<= value -1.0d0) (>= value 1.0d0))
-      (signal-builtin-argument-error
-       :invalid-number-argument
-       "ATANH"
-       "ATANH expects a value in (-1, 1), got ~S."
-       object))
-    (atanh value)))
+    (cond ((= (abs value) 1d0) (clautolisp.autolisp-reader:autolisp-infinity (minusp value)))
+          ((> (abs value) 1d0) (clautolisp.autolisp-reader:autolisp-nan))
+          (t (atanh value)))))
 
 (defun builtin-power (base exponent)
-  ;; Synonym for EXPT — present in BricsCAD V26 alongside EXPT.
-  (builtin-expt base exponent))
+  ;; EXPT of BricsCAD with a real answer always: (power 2 -1) is 0.5, where
+  ;; (expt 2 -1) is an integer (V25, probe-vle-numbers-and-vectors.lsp).
+  (if (and (numberp base) (numberp exponent) (zerop base) (zerop exponent))
+      1d0
+      (builtin-expt (if (integerp base) (coerce base 'double-float) base) exponent)))
+
+(defun %number-to-test (object operator)
+  "OBJECT, a number, an infinity or a NaN; anything else is an error for VL-NANP and VL-INFP on both products
+(probe-split-file-names.lsp, 2026-12-29)."
+  (if (or (%nan-p object) (clautolisp.autolisp-reader:autolisp-infinity-p object)) object (require-number object operator)))
 
 (defun builtin-vl-nanp (object)
   ;; (vl-nanp OBJ) -> T if OBJ is an IEEE NaN double, nil otherwise.
-  ;; Portable test: NaN is the only IEEE value not equal to itself.
-  (if (%nan-p object) (autolisp-true) nil))
+  (if (%nan-p (%number-to-test object "VL-NANP")) (autolisp-true) nil))
 
 (defun builtin-vl-infp (object)
   ;; (vl-infp OBJ) -> T if OBJ is +/-infinity, nil otherwise.
-  ;; Portable test: only an infinity satisfies x = 2*x with x /= 0.
-  (if (clautolisp.autolisp-reader:autolisp-infinity-p object) (autolisp-true) nil))
+  (if (clautolisp.autolisp-reader:autolisp-infinity-p (%number-to-test object "VL-INFP")) (autolisp-true) nil))
 
 (defun builtin-asin (object)
+  "The NaN outside -1..1, as BricsCAD V25 (probe-vle-numbers-and-vectors.lsp)."
   (let ((value (coerce (require-number object "ASIN") 'double-float)))
-    (when (or (< value -1.0d0) (> value 1.0d0))
-      (signal-builtin-argument-error
-       :invalid-number-argument
-       "ASIN"
-       "ASIN expects a value in [-1, 1], got ~S."
-       object))
-    (asin value)))
+    (if (> (abs value) 1d0) (clautolisp.autolisp-reader:autolisp-nan) (asin value))))
 
 (defun builtin-acos (object)
+  "The NaN outside -1..1, as BricsCAD V25 (probe-vle-numbers-and-vectors.lsp)."
   (let ((value (coerce (require-number object "ACOS") 'double-float)))
-    (when (or (< value -1.0d0) (> value 1.0d0))
-      (signal-builtin-argument-error
-       :invalid-number-argument
-       "ACOS"
-       "ACOS expects a value in [-1, 1], got ~S."
-       object))
-    (acos value)))
+    (if (> (abs value) 1d0) (clautolisp.autolisp-reader:autolisp-nan) (acos value))))
 
 (defun builtin-atan (y &optional (x nil x-p))
   ;; (atan y) -> arctangent in [-pi/2, pi/2].
@@ -7534,10 +7527,9 @@ Companion to %HOST-SYSVAR-STRING."
              nil
              (autolisp-true)))))))
 
-(defun builtin-xstrcase (string &optional downcase-p)
-  ;; vl-extension flavour of strcase that handles non-ASCII text
-  ;; better. Headless: same effect as strcase.
-  (builtin-strcase string downcase-p))
+(defun builtin-xstrcase (string)
+  ;; STRCASE in capitals, of one argument only (probe-split-file-names.lsp).
+  (builtin-strcase string))
 
 (defun wcmatch-pattern-p (text pattern)
   "WCMATCH of the product of the dialect (autolisp-runtime/source/wildcards.lisp)."
@@ -13575,24 +13567,30 @@ live process object, which would otherwise leak a non-nil PID
              (autolisp-true))))
       (error () nil))))
 
+(defun %refused-file-name-p (name extension-start)
+  "Whether AutoCAD's FNSPLITL finds no file name in NAME, the part after the folder."
+  (or (eql 0 extension-start) (string= name "") (string= name "..") (find-if (lambda (c) (find c "*?")) name)))
+
 (defun builtin-fnsplitl (filename)
-  ;; (fnsplitl "/path/to/file.lsp") ->
-  ;;     ("/path/to/" "file" ".lsp")
-  ;; Autodesk's three-element split: directory + basename + extension.
-  ;; The directory part keeps its trailing slash; the extension keeps
-  ;; its leading dot. Names with no extension yield "" in slot 3.
-  (let* ((value (autolisp-string-value (require-string filename "FNSPLITL")))
-         (slash (position #\/ value :from-end t)))
-    (let* ((dir (if slash
-                    (subseq value 0 (1+ slash))
-                    ""))
-           (file-part (if slash (subseq value (1+ slash)) value))
-           (dot (position #\. file-part :from-end t))
-           (base (if dot (subseq file-part 0 dot) file-part))
-           (ext  (if dot (subseq file-part dot) "")))
-      (list (make-autolisp-string dir)
-            (make-autolisp-string base)
-            (make-autolisp-string ext)))))
+  "The folder with its last separator, the name, and the extension with its dot, of FILENAME: slashes and backslashes both
+separate, and the letter of a drive does; nil for an empty name. AutoCAD wants a name, without * and ?, minds no blanks at
+the ends, and writes a folder of a drive its own way (probe-split-file-names.lsp, 2026-12-29)."
+  (let* ((given (autolisp-string-value (require-string filename "FNSPLITL")))
+         (value (if (%bricscad-product-p) given (string-trim " " given)))
+         (drive-p (and (<= 2 (length value)) (char= #\: (char value 1))))
+         (slash (position-if (lambda (c) (find c "/\\")) value :from-end t))
+         (start (cond (slash (1+ slash)) (drive-p 2) (t 0)))
+         (dot (position #\. value :from-end t :start start))
+         (folder (subseq value 0 start)))
+    (when (and (string/= value "") (%refused-file-name-p (subseq value start) (and dot (- dot start))))
+      (%divergence "file-answer" "FNSPLITL" "a folder, or a name such as \"*.dwg\" or \".dwg\"" "nil" "its parts")
+      (unless (%bricscad-product-p) (setf value "")))
+    (when (and drive-p slash (eq :autocad (%vendor-product)))
+      (setf folder (substitute #\\ #\/ (string-upcase folder :end 1))))
+    (unless (string= value "")
+      (list (make-autolisp-string folder)
+            (make-autolisp-string (subseq value start dot))
+            (make-autolisp-string (if dot (subseq value dot) ""))))))
 
 (defun doc-clipboard-read-argv ()
   "Per-OS argv that reads the clipboard to stdout. nil on platforms
@@ -14072,6 +14070,10 @@ codirectionality predicates, read and set by VLE-VECTOR-GETTOLERANCE and
 VLE-VECTOR-SETTOLERANCE. The variable vle_g_vecTol of BricsCAD holds the
 preset and has no effect on them (V25 and V27, probe-documented-variables.lsp).")
 
+(defparameter *vle-vector-equality* 1.0d-12
+  "The distance up to which two vectors are equal for VLE-VECTOR-ISEQUAL, -ISCODIRECTIONAL and the axes, which
+VLE-VECTOR-SETTOLERANCE sets too (BricsCAD V25, probe-vle-vector-tolerance.lsp, 2026-12-29).")
+
 ;;; ---- CLI no-ops (no graphics surface in a headless engine) ----
 ;;;
 ;;; All of the following ship as documented no-ops so portable user
@@ -14194,12 +14196,19 @@ preset and has no effect on them (V25 and V27, probe-documented-variables.lsp)."
 
 ;;; ---- Nth shortcuts (VLE-NTH0..NTH9, PUT-NTH, SUBST-NTH, REMOVE-NTH)
 
+(defun %vle-elements (list operator)
+  "The elements of LIST for the VLE- function OPERATOR, and as a second value the end of a dotted list, which BricsCAD V25
+passes over in all of them (probe-vle-lists.lsp, 2026-12-29). An atom is an error."
+  (unless (listp list) (require-proper-list list operator))
+  (let ((last (last list)))
+    (if (cdr last) (values (append (butlast list) (list (car last))) (cdr last)) list)))
+
 (defun require-vle-list (lst operator-name)
-  "Signal BricsCAD's VLE argument error unless LST is a non-empty proper list.
+  "Signal BricsCAD's VLE argument error unless LST is a non-empty list.
 ;;; Vendor: BricsCAD V26 and V25: (vle-nth0 nil) is \"bad argument type <NIL>
 ;;;   ; expected <LIST> at [vle-nth0]\" (vle-extension-documented-examples,
 ;;;   measured 2026-12-09); the vle-extension.lsp emulation also stops on NIL."
-  (unless (and (consp lst) (proper-list-p lst))
+  (unless (consp lst)
     (signal-builtin-argument-error
      :invalid-proper-list-argument
      (string-upcase operator-name)
@@ -14211,11 +14220,13 @@ preset and has no effect on them (V25 and V27, probe-documented-variables.lsp)."
 (defmacro define-vle-nth-shortcut (n)
   "Emit (defun builtin-vle-nthN (lst) (nth N lst)) so VLE-NTH0
 through VLE-NTH9 share a single source spec without 10 hand-
-written copies. Body matches the spec: 0-based index, returns
-the element at position N or NIL if shorter."
+written copies. 0-based index; the element at position N or NIL
+if shorter, an error at the end of a dotted list (BricsCAD V25)."
   `(defun ,(intern (format nil "BUILTIN-VLE-NTH~D" n)) (lst)
      (require-vle-list lst ,(format nil "vle-nth~D" n))
-     (nth ,n lst)))
+     (multiple-value-bind (elements end) (%vle-elements lst ,(format nil "VLE-NTH~D" n))
+       (when (and end (>= ,n (length elements))) (require-proper-list lst ,(format nil "VLE-NTH~D" n)))
+       (nth ,n elements))))
 
 (define-vle-nth-shortcut 0)
 (define-vle-nth-shortcut 1)
@@ -14231,10 +14242,9 @@ the element at position N or NIL if shorter."
 (defun builtin-vle-put-nth (lst idx val)
   ;; (vle-put-nth lst idx val) — replace item at IDX; pad with NIL
   ;; if IDX > length; return lst unchanged if IDX < 0.
-  (require-proper-list lst "VLE-PUT-NTH")
-  (let ((i (require-int32 idx "VLE-PUT-NTH")))
+  (let ((i (require-int32 idx "VLE-PUT-NTH")) (whole lst) (lst (%vle-elements lst "VLE-PUT-NTH")))
     (cond
-      ((minusp i) lst)
+      ((minusp i) whole)
       (t (let ((result (copy-list lst)))
            (cond
              ((< i (length result))
@@ -14250,10 +14260,9 @@ the element at position N or NIL if shorter."
   ;; (vle-subst-nth lst idx val) — replace item at IDX. An IDX out of
   ;; range gives LST unchanged, without padding or error, as on BricsCAD
   ;; V25 / V27 (probe-marked-questions.lsp, 2026-12-25).
-  (require-proper-list lst "VLE-SUBST-NTH")
-  (let ((i (require-int32 idx "VLE-SUBST-NTH")))
+  (let ((i (require-int32 idx "VLE-SUBST-NTH")) (whole lst) (lst (%vle-elements lst "VLE-SUBST-NTH")))
     (cond
-      ((or (minusp i) (>= i (length lst))) lst)
+      ((or (minusp i) (>= i (length lst))) whole)
       (t (let ((result (copy-list lst)))
            (setf (nth i result) val)
            result)))))
@@ -14261,31 +14270,26 @@ the element at position N or NIL if shorter."
 (defun builtin-vle-remove-nth (idx lst)
   ;; (vle-remove-nth idx lst) — return lst without element at IDX.
   ;; Negative or out-of-range IDX returns lst unchanged.
-  (let ((i (require-int32 idx "VLE-REMOVE-NTH")))
-    (require-proper-list lst "VLE-REMOVE-NTH")
+  (let ((i (require-int32 idx "VLE-REMOVE-NTH")) (elements (%vle-elements lst "VLE-REMOVE-NTH")))
     (cond
-      ((or (minusp i) (>= i (length lst))) lst)
-      (t (append (subseq lst 0 i) (subseq lst (1+ i)))))))
+      ((or (minusp i) (>= i (length elements))) lst)
+      (t (append (subseq elements 0 i) (nthcdr (1+ i) lst))))))
 
 ;;; ---- List mutators (REMOVE-ALL, REMOVE-FIRST, REMOVE-LAST, LIST-SPLIT, SUBLIST)
 
 (defun builtin-vle-remove-all (item lst)
-  ;; (vle-remove-all item lst) — remove every occurrence of ITEM.
-  ;; Equivalent to VL-REMOVE.
-  (require-proper-list lst "VLE-REMOVE-ALL")
-  (remove-if (lambda (e) (autolisp-value= e item)) lst))
+  ;; (vle-remove-all item lst) -- LST without the elements equal to ITEM, as
+  ;; VL-REMOVE: the end of a dotted list becomes an element when something goes.
+  (multiple-value-bind (elements end) (%vle-elements lst "VLE-REMOVE-ALL")
+    (let ((kept (remove-if (lambda (e) (autolisp-value= e item)) elements)))
+      (cond ((null end) kept)
+            ((= (length kept) (length elements)) lst)
+            (t (append kept (list end)))))))
 
 (defun builtin-vle-remove-first (item lst)
-  ;; (vle-remove-first item lst) — remove the first occurrence of
-  ;; ITEM only.
-  (require-proper-list lst "VLE-REMOVE-FIRST")
-  (let ((removed nil))
-    (remove-if (lambda (e)
-                 (cond
-                   (removed nil)
-                   ((autolisp-value= e item) (setf removed t) t)
-                   (t nil)))
-               lst)))
+  ;; (vle-remove-first item lst) -- LST without the first element equal to ITEM.
+  (let ((place (position-if (lambda (e) (autolisp-value= e item)) (%vle-elements lst "VLE-REMOVE-FIRST"))))
+    (if place (append (ldiff lst (nthcdr place lst)) (nthcdr (1+ place) lst)) lst)))
 
 (defun builtin-vle-remove-last (lst)
   ;; (vle-remove-last lst) — drop the last element (CL BUTLAST).
@@ -14293,8 +14297,7 @@ the element at position N or NIL if shorter."
   ;; says ELEMENT, not "occurrence of item" — VLE-REMOVE-LAST is
   ;; a 1-arg function, not the symmetric counterpart of
   ;; VLE-REMOVE-FIRST.
-  (require-proper-list lst "VLE-REMOVE-LAST")
-  (butlast lst))
+  (butlast (%vle-elements lst "VLE-REMOVE-LAST")))
 
 (defun builtin-vle-list-split (lst item)
   ;; (vle-list-split lst item) — split LST at ITEM and return the
@@ -14304,9 +14307,10 @@ the element at position N or NIL if shorter."
   ;;;   (vle-list-split '(1 2 3 4 5) 3) -> ((1 2) (3 4 5)),
   ;;;   (vle-list-split '(a b c) 'a) -> (nil (A B C)); not present ->
   ;;;   ((a b c) nil). The splitter heads the tail.
-  (require-proper-list lst "VLE-LIST-SPLIT")
-  (let ((tail (member-if (lambda (e) (autolisp-value= e item)) lst)))
+  (%vle-elements lst "VLE-LIST-SPLIT")
+  (let ((tail (loop for tail on lst when (autolisp-value= (car tail) item) return tail)))
     (cond
+      ((null lst) nil)
       ((null tail) (list lst nil))   ; not found
       (t (list (ldiff lst tail) tail)))))
 
@@ -14318,8 +14322,8 @@ the element at position N or NIL if shorter."
   ;;;   counts as 0 ((vle-sublist '(1 2 3 4 5 6 7) -5 2) -> (1 2)); a
   ;;;   negative NRITEMS takes every item after STARTIDX
   ;;;   ((vle-sublist '(1 2 3 4 5 6 7) 2 -1) -> (3 4 5 6 7)).
-  (require-proper-list lst "VLE-SUBLIST")
-  (let* ((s (max 0 (require-int32 start-idx "VLE-SUBLIST")))
+  (let* ((lst (%vle-elements lst "VLE-SUBLIST"))
+         (s (max 0 (require-int32 start-idx "VLE-SUBLIST")))
          (n (require-int32 nritems   "VLE-SUBLIST"))
          (len (length lst)))
     (cond
@@ -14339,8 +14343,7 @@ deciding membership."
   ;; (vle-list-diff lst1 lst2) — SYMMETRIC difference. Spec:
   ;; "all items, which are member of either 'lst1' or 'lst2', but
   ;; not member of both lists."
-  (require-proper-list lst1 "VLE-LIST-DIFF")
-  (require-proper-list lst2 "VLE-LIST-DIFF")
+  (setf lst1 (%vle-elements lst1 "VLE-LIST-DIFF") lst2 (%vle-elements lst2 "VLE-LIST-DIFF"))
   (append (remove-if (lambda (x)
                        (some (lambda (y) (autolisp-list-equal x y)) lst2))
                      lst1)
@@ -14353,26 +14356,24 @@ deciding membership."
   ;; in LST1's order.
   ;;; Vendor: BricsCAD V26 / V25: (vle-list-intersect '(1 1 2 3) '(1 3 3))
   ;;;   -> (1 3) (vle-extension-documented-examples, 2026-12-09).
-  (require-proper-list lst1 "VLE-LIST-INTERSECT")
-  (require-proper-list lst2 "VLE-LIST-INTERSECT")
+  (setf lst1 (%vle-elements lst1 "VLE-LIST-INTERSECT") lst2 (%vle-elements lst2 "VLE-LIST-INTERSECT"))
   (let ((result '()))
     (dolist (x lst1 (nreverse result))
-      (when (and (some (lambda (y) (autolisp-list-equal x y)) lst2)
+      (when (and x                      ; nil is never in both, as on BricsCAD V25
+                 (some (lambda (y) (autolisp-list-equal x y)) lst2)
                  (notany (lambda (y) (autolisp-list-equal x y)) result))
         (push x result)))))
 
 (defun builtin-vle-list-subtract (lst1 lst2)
   ;; (vle-list-subtract lst1 lst2) — set difference LST1 - LST2.
-  (require-proper-list lst1 "VLE-LIST-SUBTRACT")
-  (require-proper-list lst2 "VLE-LIST-SUBTRACT")
+  (setf lst1 (%vle-elements lst1 "VLE-LIST-SUBTRACT") lst2 (%vle-elements lst2 "VLE-LIST-SUBTRACT"))
   (remove-if (lambda (x)
                (some (lambda (y) (autolisp-list-equal x y)) lst2))
              lst1))
 
 (defun builtin-vle-list-union (lst1 lst2)
   ;; (vle-list-union lst1 lst2) — merge with duplicates removed.
-  (require-proper-list lst1 "VLE-LIST-UNION")
-  (require-proper-list lst2 "VLE-LIST-UNION")
+  (setf lst1 (%vle-elements lst1 "VLE-LIST-UNION") lst2 (%vle-elements lst2 "VLE-LIST-UNION"))
   (let ((result '()))
     (dolist (x (append lst1 lst2))
       (unless (some (lambda (y) (autolisp-list-equal x y)) result)
@@ -14381,40 +14382,47 @@ deciding membership."
 
 ;;; ---- Assoc family (CADRASSOC, CDRASSOC, SET-CDRASSOC, LIST-MASSOC)
 
+(defun %vle-assoc (key alist operator)
+  "The first pair of ALIST whose car is equal to KEY; an atom among the elements before it is an error."
+  (dolist (pair (%vle-elements alist operator))
+    (unless (listp pair) (require-proper-list pair operator))
+    (when (and pair (autolisp-value= (car pair) key)) (return pair))))
+
+(defun %vle-key-of (element)
+  "The key of an ELEMENT of a list of pairs where atoms are passed over: an atom has the key nil on BricsCAD V25."
+  (if (consp element) (car element) nil))
+
 (defun builtin-vle-cdrassoc (key alist)
   ;; (vle-cdrassoc key alist) — optimised (cdr (assoc key alist)).
-  (require-proper-list alist "VLE-CDRASSOC")
-  (let ((pair (assoc key alist :test #'autolisp-value=)))
+  (let ((pair (%vle-assoc key alist "VLE-CDRASSOC")))
     (and pair (cdr pair))))
 
 (defun builtin-vle-cadrassoc (key alist)
   ;; (vle-cadrassoc key alist) — optimised (cadr (assoc key alist)).
-  (require-proper-list alist "VLE-CADRASSOC")
-  (let ((pair (assoc key alist :test #'autolisp-value=)))
+  (let ((pair (%vle-assoc key alist "VLE-CADRASSOC")))
     (cond
       ((null pair) nil)
       ((consp (cdr pair)) (cadr pair))
       (t nil))))
 
 (defun builtin-vle-set-cdrassoc (key alist val)
-  ;; (vle-set-cdrassoc key lst val) — set the cdr of every pair
-  ;; whose car matches KEY. Returns the modified list.
-  (require-proper-list alist "VLE-SET-CDRASSOC")
-  (dolist (pair alist)
-    (when (and (consp pair) (autolisp-value= (car pair) key))
-      (setf (cdr pair) val)))
+  ;; (vle-set-cdrassoc key lst val) -- VAL as the cdr of every pair whose car
+  ;; is KEY, in LST itself; an atom in LST counts as a pair with the key nil.
+  (%vle-elements alist "VLE-SET-CDRASSOC")
+  (loop for tail on alist
+        do (let ((pair (car tail)))
+             (cond ((not (autolisp-value= (%vle-key-of pair) key)))
+                   ((consp pair) (setf (cdr pair) val))
+                   (t (setf (car tail) (cons nil val))))))
   alist)
 
 (defun builtin-vle-list-massoc (key alist)
-  ;; (vle-list-massoc key alist) — return the cdr of every pair
-  ;; whose car matches KEY (multi-assoc). "all values using same
-  ;; 'key' in assoc-list 'lst'".
-  (require-proper-list alist "VLE-LIST-MASSOC")
-  (let ((result '()))
-    (dolist (pair alist)
-      (when (and (consp pair) (autolisp-value= (car pair) key))
-        (push (cdr pair) result)))
-    (nreverse result)))
+  ;; (vle-list-massoc key alist) -- the cdr of every pair whose car is KEY.
+  ;; An empty list is an error (BricsCAD V25, probe-vle-lists.lsp).
+  (require-vle-list alist "vle-list-massoc")
+  (loop for pair in (%vle-elements alist "VLE-LIST-MASSOC")
+        when (autolisp-value= (%vle-key-of pair) key)
+          collect (if (consp pair) (cdr pair) nil)))
 
 ;;; ---- Other list helpers (APPEND, MEMBER, SEARCH)
 
@@ -14422,8 +14430,7 @@ deciding membership."
   ;; (vle-append lst item) — "replacement for (append lst (list item))".
   ;;; Vendor: BricsCAD V26 / V25: (vle-append '(1 2 3) '(4 5 6)) ->
   ;;;   (1 2 3 (4 5 6)) (vle-extension-documented-examples, 2026-12-09).
-  (require-proper-list lst "VLE-APPEND")
-  (append lst (list item)))
+  (append (%vle-elements lst "VLE-APPEND") (list item)))
 
 (defun builtin-vle-member (item lst)
   ;; (vle-member item lst) — T when LST contains ITEM, else nil.
@@ -14432,20 +14439,18 @@ deciding membership."
   ;;;   20261024T201604Z). VLE-* is a BricsCAD extension (AutoCAD has no
   ;;;   vle-member), so clautolisp follows BricsCAD. The tail / index is still
   ;;;   available from VLE-SEARCH. vle-extension-vendor-divergences.issue.
-  (require-proper-list lst "VLE-MEMBER")
-  (if (member item lst :test #'autolisp-value=) (autolisp-true) nil))
+  (if (member item (%vle-elements lst "VLE-MEMBER") :test #'autolisp-value=) (autolisp-true) nil))
 
-(defun builtin-vle-search (item lst &optional as-idx)
-  ;; (vle-search item lst asIdx) — search LST for ITEM. If ASIDX
-  ;; is NIL or omitted, return the list starting at ITEM (CL
-  ;; MEMBER semantics). If non-NIL, return the 0-based index.
-  ;; NIL when ITEM isn't found.
-  (require-proper-list lst "VLE-SEARCH")
-  (let ((tail (member item lst :test #'autolisp-value=)))
-    (cond
-      ((null tail) nil)
-      ((null as-idx) tail)
-      (t (- (length lst) (length tail))))))
+(defun builtin-vle-search (item lst &optional (as-idx nil as-idx-p))
+  ;; (vle-search item lst asIdx) -- the 0-based index of ITEM in LST when ASIDX
+  ;; is T, else the list from ITEM on; nil when ITEM isn't there. BricsCAD V25
+  ;; wants the third argument; clautolisp's own dialects do without.
+  (when (and (not as-idx-p) (%bricscad-product-p))
+    (signal-builtin-argument-error :wrong-number-of-arguments "VLE-SEARCH" "too few arguments: VLE-SEARCH takes 3 arguments"))
+  (%vle-elements lst "VLE-SEARCH")
+  (loop for tail on lst for index from 0
+        when (autolisp-value= (car tail) item)
+          return (if (eq as-idx (autolisp-true)) index tail)))
 
 ;;; ---- Type predicates (5 native + 4 stub)
 
@@ -14511,13 +14516,19 @@ contract: AutoCAD's 32-bit integer wrap."
         (- mod (ash 1 32))
         mod)))
 
+(defun %vle-integer (rounded operator number)
+  "ROUNDED(NUMBER) as an integer of the dialect. Beyond the integers it is the lowest of them, as VLE-FLOOR and VLE-ROUND
+answer 1e20 on BricsCAD V25 (VLE-CEILING answers rubbish there)."
+  (if (or (%nan-p number) (clautolisp.autolisp-reader:autolisp-infinity-p number))
+      (- (ash 1 (1- (%integer-bits))))
+      (let ((integer (funcall rounded (require-number number operator))))
+        (if (typep integer (list 'signed-byte (%integer-bits))) integer (- (ash 1 (1- (%integer-bits))))))))
+
 (defun builtin-vle-ceiling (x)
-  (let ((n (require-number x "VLE-CEILING")))
-    (ceiling n)))
+  (values (%vle-integer #'ceiling "VLE-CEILING" x)))
 
 (defun builtin-vle-floor (x)
-  (let ((n (require-number x "VLE-FLOOR")))
-    (floor n)))
+  (values (%vle-integer #'floor "VLE-FLOOR" x)))
 
 (defun round-half-away-from-zero (n)
   "The integer nearest N, ties away from zero (2.5 -> 3, -2.5 -> -3)."
@@ -14529,14 +14540,20 @@ contract: AutoCAD's 32-bit integer wrap."
   ;;; Vendor: BricsCAD V26 / V25: (vle-round 2.5) -> 3, (vle-round -2.5) -> -3,
   ;;;   ties away from zero, not CL's ties-to-even
   ;;;   (vle-extension-documented-examples, 2026-12-09).
-  (let ((n (require-number x "VLE-ROUND")))
-    (round-half-away-from-zero n)))
+  (%vle-integer #'round-half-away-from-zero "VLE-ROUND" x))
+
+(defun %vle-truncated (object)
+  "OBJECT, a real truncated to the integer, as the VLE- functions of numbers of BricsCAD V25 take it."
+  (if (and (typep object 'double-float) (not (%nan-p object)) (< (abs object) 1d18))
+      (values (truncate object))
+      object))
 
 (defun builtin-vle-roundto (x digits)
   ;; (vle-roundto x digits) — round to DIGITS decimal places, ties away
-  ;; from zero as VLE-ROUND.
+  ;; from zero as VLE-ROUND. Real DIGITS are truncated, negative ones are 0
+  ;; (BricsCAD V25, probe-vle-numbers-and-vectors.lsp).
   (let* ((n (coerce (require-number x "VLE-ROUNDTO") 'double-float))
-         (d (require-int32 digits "VLE-ROUNDTO"))
+         (d (max 0 (require-int32 (%vle-truncated digits) "VLE-ROUNDTO")))
          (factor (expt 10.0d0 d)))
     (/ (coerce (round-half-away-from-zero (* n factor)) 'double-float) factor)))
 
@@ -14559,14 +14576,19 @@ contract: AutoCAD's 32-bit integer wrap."
         (max (- (ash 1 31)) (min (1- (ash 1 31)) parsed))
         (clamp-to-int32 parsed))))
 
+(defun %vle-any-integer (object operator)
+  "OBJECT, an integer or a real, which is truncated, for a function that reduces it to 32 bits."
+  (let ((integer (%vle-truncated object)))
+    (if (eq integer object) (require-int32 object operator) integer)))
+
 (defun builtin-vle-itoa32 (intval)
   ;; (vle-itoa32 intval) — render integer in 32-bit form.
-  (let ((clamped (clamp-to-int32 (require-int32 intval "VLE-ITOA32"))))
+  (let ((clamped (clamp-to-int32 (%vle-any-integer intval "VLE-ITOA32"))))
     (make-autolisp-string (format nil "~D" clamped))))
 
 (defun builtin-vle-int64to32 (intval)
   ;; (vle-int64to32 intval) — truncate integer to 32-bit signed.
-  (clamp-to-int32 (require-int32 intval "VLE-INT64TO32")))
+  (clamp-to-int32 (%vle-any-integer intval "VLE-INT64TO32")))
 
 (defun builtin-vle-tan (x)
   (let ((n (coerce (require-number x "VLE-TAN") 'double-float)))
@@ -14616,14 +14638,17 @@ numbers."
   (sqrt (+ (* x x) (* y y) (* z z))))
 
 (defun vec3-zero-p (x y z &optional (tol *vle-vector-tolerance*))
-  (< (vec3-length x y z) tol))
+  (<= (vec3-length x y z) (max 0d0 tol)))
+
+(defun vec3-equal-p (ax ay az bx by bz)
+  (vec3-zero-p (- ax bx) (- ay by) (- az bz) *vle-vector-equality*))
 
 (defun vec3-normalize (x y z &optional (tol *vle-vector-tolerance*))
   "Return (values nx ny nz) for the unit vector; (values nil nil nil)
 when the input is zero-length under TOL."
   (let ((len (vec3-length x y z)))
     (cond
-      ((< len tol) (values nil nil nil))
+      ((or (<= len tol) (zerop len)) (values nil nil nil))
       (t (values (/ x len) (/ y len) (/ z len))))))
 
 (defun builtin-vle-vector-get (from to)
@@ -14667,7 +14692,8 @@ when the input is zero-length under TOL."
   ;;;   vle-extension-vendor-divergences.issue.
   (multiple-value-bind (x y z) (coerce-vec3 v "VLE-VECTOR-NORMALISE")
     (multiple-value-bind (nx ny nz) (vec3-normalize x y z)
-      (if nx (vec3-list nx ny nz) (vec3-list 0.0d0 0.0d0 0.0d0)))))
+      ;; a vector within the tolerance is given back as it is
+      (if nx (vec3-list nx ny nz) (vec3-list x y z)))))
 
 (defun builtin-vle-vector-dotproduct (v1 v2)
   (multiple-value-bind (ax ay az) (coerce-vec3 v1 "VLE-VECTOR-DOTPRODUCT")
@@ -14680,31 +14706,25 @@ when the input is zero-length under TOL."
       (vec3-cross ax ay az bx by bz))))
 
 (defun builtin-vle-vector-angleto (v1 v2)
-  ;; Unsigned angle between v1 and v2 (radians, in [0, π]).
+  ;; Unsigned angle between v1 and v2 (radians, in [0, pi]), 0 for a zero vector.
   (multiple-value-bind (ax ay az) (coerce-vec3 v1 "VLE-VECTOR-ANGLETO")
     (multiple-value-bind (bx by bz) (coerce-vec3 v2 "VLE-VECTOR-ANGLETO")
-      (let* ((la (vec3-length ax ay az))
-             (lb (vec3-length bx by bz)))
-        (cond
-          ((or (< la *vle-vector-tolerance*)
-               (< lb *vle-vector-tolerance*))
-           0.0d0)
-          (t (let ((cos-theta (/ (vec3-dot ax ay az bx by bz) (* la lb))))
-               ;; clamp cos-theta to [-1, 1] to defeat fp noise
-               (acos (max -1.0d0 (min 1.0d0 cos-theta))))))))))
+      (let ((across (apply #'vec3-length (vec3-cross ax ay az bx by bz)))
+            (along (vec3-dot ax ay az bx by bz)))
+        (if (and (zerop across) (zerop along)) 0d0 (atan across along))))))
 
 (defun builtin-vle-vector-angletoref (v1 v2 normal)
-  ;; Signed angle between v1 and v2 in the plane defined by NORMAL.
-  ;; Sign is determined by (cross v1 v2) · normal — positive when
-  ;; cross is codirectional with normal.
+  ;; The angle from v1 to v2 seen against NORMAL, in 0..2pi; the plain
+  ;; angle when NORMAL is nil (BricsCAD V25). (cross v1 v2) · normal is
+  ;; negative for an angle beyond pi.
   (multiple-value-bind (ax ay az) (coerce-vec3 v1 "VLE-VECTOR-ANGLETOREF")
     (multiple-value-bind (bx by bz) (coerce-vec3 v2 "VLE-VECTOR-ANGLETOREF")
-      (multiple-value-bind (nx ny nz) (coerce-vec3 normal "VLE-VECTOR-ANGLETOREF")
+      (multiple-value-bind (nx ny nz) (coerce-vec3 (or normal (list 0 0 0)) "VLE-VECTOR-ANGLETOREF")
         (let* ((unsigned (builtin-vle-vector-angleto v1 v2))
                (cross (vec3-cross ax ay az bx by bz))
                (sign-dot (vec3-dot (nth 0 cross) (nth 1 cross) (nth 2 cross)
                                    nx ny nz)))
-          (if (minusp sign-dot) (- unsigned) unsigned))))))
+          (if (minusp sign-dot) (- (* 2 pi) unsigned) unsigned))))))
 
 (defun builtin-vle-vector-length (v)
   (multiple-value-bind (x y z) (coerce-vec3 v "VLE-VECTOR-LENGTH")
@@ -14730,75 +14750,62 @@ when the input is zero-length under TOL."
 
 (defun builtin-vle-vector-isunitlength (v)
   (multiple-value-bind (x y z) (coerce-vec3 v "VLE-VECTOR-ISUNITLENGTH")
-    (if (< (abs (- (vec3-length x y z) 1.0d0)) *vle-vector-tolerance*)
+    (if (<= (abs (- (vec3-length x y z) 1.0d0)) (max 0d0 *vle-vector-tolerance*))
         (autolisp-true) nil)))
 
 (defun builtin-vle-vector-isequal (v1 v2)
   (multiple-value-bind (ax ay az) (coerce-vec3 v1 "VLE-VECTOR-ISEQUAL")
     (multiple-value-bind (bx by bz) (coerce-vec3 v2 "VLE-VECTOR-ISEQUAL")
-      (if (and (< (abs (- ax bx)) *vle-vector-tolerance*)
-               (< (abs (- ay by)) *vle-vector-tolerance*)
-               (< (abs (- az bz)) *vle-vector-tolerance*))
-          (autolisp-true) nil))))
+      (if (vec3-equal-p ax ay az bx by bz) (autolisp-true) nil))))
 
 (defun builtin-vle-vector-iszerolength (v)
   (multiple-value-bind (x y z) (coerce-vec3 v "VLE-VECTOR-ISZEROLENGTH")
     (if (vec3-zero-p x y z) (autolisp-true) nil)))
 
 (defun builtin-vle-vector-isparallel (v1 v2)
-  ;; Parallel iff cross product is zero (under tolerance).
+  ;; Parallel iff the cross product is within the tolerance; a zero vector is
+  ;; parallel to none.
   (multiple-value-bind (ax ay az) (coerce-vec3 v1 "VLE-VECTOR-ISPARALLEL")
     (multiple-value-bind (bx by bz) (coerce-vec3 v2 "VLE-VECTOR-ISPARALLEL")
-      (let ((c (vec3-cross ax ay az bx by bz)))
-        (if (vec3-zero-p (nth 0 c) (nth 1 c) (nth 2 c))
-            (autolisp-true) nil)))))
+      (if (and (not (vec3-zero-p ax ay az)) (not (vec3-zero-p bx by bz))
+               (apply #'vec3-zero-p (vec3-cross ax ay az bx by bz)))
+          (autolisp-true) nil))))
 
 (defun builtin-vle-vector-iscodirectional (v1 v2)
-  ;; Parallel AND pointing the same way (dot > 0).
-  (multiple-value-bind (ax ay az) (coerce-vec3 v1 "VLE-VECTOR-ISCODIRECTIONAL")
-    (multiple-value-bind (bx by bz) (coerce-vec3 v2 "VLE-VECTOR-ISCODIRECTIONAL")
-      (let* ((c (vec3-cross ax ay az bx by bz))
-             (parallel-p (vec3-zero-p (nth 0 c) (nth 1 c) (nth 2 c)))
-             (same-dir-p (plusp (vec3-dot ax ay az bx by bz))))
-        (if (and parallel-p same-dir-p) (autolisp-true) nil)))))
+  ;; Whether the normalised vectors are equal: two zero vectors are.
+  (if (autolisp-true-p (builtin-vle-vector-isequal (progn (coerce-vec3 v1 "VLE-VECTOR-ISCODIRECTIONAL") (builtin-vle-vector-normalise v1))
+                                                   (progn (coerce-vec3 v2 "VLE-VECTOR-ISCODIRECTIONAL") (builtin-vle-vector-normalise v2))))
+      (autolisp-true) nil))
 
 (defun builtin-vle-vector-isperpendicular (v1 v2)
   ;; Perpendicular iff dot product is zero.
   (multiple-value-bind (ax ay az) (coerce-vec3 v1 "VLE-VECTOR-ISPERPENDICULAR")
     (multiple-value-bind (bx by bz) (coerce-vec3 v2 "VLE-VECTOR-ISPERPENDICULAR")
-      (if (< (abs (vec3-dot ax ay az bx by bz)) *vle-vector-tolerance*)
+      (if (<= (abs (vec3-dot ax ay az bx by bz)) (max 0d0 *vle-vector-tolerance*))
           (autolisp-true) nil))))
 
-(defun vec3-equal-axis-p (x y z ax ay az)
-  (and (< (abs (- x ax)) *vle-vector-tolerance*)
-       (< (abs (- y ay)) *vle-vector-tolerance*)
-       (< (abs (- z az)) *vle-vector-tolerance*)))
+
 
 (defun builtin-vle-vector-isxaxis (v)
   (multiple-value-bind (x y z) (coerce-vec3 v "VLE-VECTOR-ISXAXIS")
-    (if (vec3-equal-axis-p x y z 1.0d0 0.0d0 0.0d0) (autolisp-true) nil)))
+    (if (vec3-equal-p x y z 1.0d0 0.0d0 0.0d0) (autolisp-true) nil)))
 
 (defun builtin-vle-vector-isyaxis (v)
   (multiple-value-bind (x y z) (coerce-vec3 v "VLE-VECTOR-ISYAXIS")
-    (if (vec3-equal-axis-p x y z 0.0d0 1.0d0 0.0d0) (autolisp-true) nil)))
+    (if (vec3-equal-p x y z 0.0d0 1.0d0 0.0d0) (autolisp-true) nil)))
 
 (defun builtin-vle-vector-iszaxis (v)
   (multiple-value-bind (x y z) (coerce-vec3 v "VLE-VECTOR-ISZAXIS")
-    (if (vec3-equal-axis-p x y z 0.0d0 0.0d0 1.0d0) (autolisp-true) nil)))
+    (if (vec3-equal-p x y z 0.0d0 0.0d0 1.0d0) (autolisp-true) nil)))
 
 (defun builtin-vle-vector-getperpvector (v)
-  ;; Returns a 3D vector perpendicular to V. Cross V with whichever
-  ;; axis has the smallest absolute component (avoiding the near-
-  ;; parallel case).
+  "V turned by a right angle in the plane XY, normalised; for a vector along Z the X axis, turned with it
+(BricsCAD V25, probe-vle-numbers-and-vectors.lsp, probe-vle-vector-tolerance.lsp)."
   (multiple-value-bind (x y z) (coerce-vec3 v "VLE-VECTOR-GETPERPVECTOR")
-    (let* ((ax (abs x)) (ay (abs y)) (az (abs z)))
-      (cond
-        ((and (<= ax ay) (<= ax az))
-         (vec3-cross x y z 1.0d0 0.0d0 0.0d0))
-        ((and (<= ay ax) (<= ay az))
-         (vec3-cross x y z 0.0d0 1.0d0 0.0d0))
-        (t
-         (vec3-cross x y z 0.0d0 0.0d0 1.0d0))))))
+    (if (and (vec3-zero-p x y 0d0) (not (vec3-zero-p 0d0 0d0 z)))
+        (vec3-list (float (signum z) 1d0) 0d0 0d0)
+        (multiple-value-bind (nx ny) (vec3-normalize x y 0d0 *vle-vector-equality*)
+          (if nx (vec3-list (- ny) nx 0d0) (vec3-list (- y) x 0d0))))))
 
 (defun builtin-vle-vector-getucs (normal)
   ;; AutoCAD's "Arbitrary Axis Algorithm" — given a Z-axis (NORMAL),
@@ -14855,7 +14862,8 @@ when the input is zero-length under TOL."
 
 (defun builtin-vle-vector-settolerance (tol)
   "Sets the tolerance; T (BricsCAD V25 and V27, probe-documented-variables.lsp)."
-  (setf *vle-vector-tolerance* (coerce (require-number tol "VLE-VECTOR-SETTOLERANCE") 'double-float))
+  (setf *vle-vector-tolerance* (coerce (require-number tol "VLE-VECTOR-SETTOLERANCE") 'double-float)
+        *vle-vector-equality* *vle-vector-tolerance*)
   (autolisp-true))
 
 ;;; --- end M3b ------------------------------------------------------
@@ -14974,12 +14982,16 @@ when the input is zero-length under TOL."
 ;;; deferred-spec-research.issue § VLE-ACI2RGB).
 
 (defun builtin-vle-aci2rgb (color)
-  ;; (vle-aci2rgb color) -> (R G B) list, NIL out of 0..255.
+  ;; (vle-aci2rgb color) -> (R G B) list.
   ;;; Vendor: the 10-249 hue ring follows ACI-HUE-RING-RGB, checked against
   ;;;   BricsCAD V26 samples and the vle-extension.lsp documentation
   ;;;   ((vle-aci2rgb 128) -> (0 76 57)); vle-extension-vendor-divergences.
-  (let* ((idx (require-int32 color "VLE-ACI2RGB"))
+  ;;; V25: reals are truncated; 0 and what is outside 1..256 are errors, and
+  ;;;   256 is the colour of the screen (probe-vle-numbers-and-vectors.lsp).
+  (let* ((idx (require-int32 (%vle-truncated color) "VLE-ACI2RGB"))
          (rgb (aci-palette-lookup idx)))
+    (unless (<= 1 idx 256)
+      (signal-builtin-argument-error :invalid-integer-argument "VLE-ACI2RGB" "VLE-ACI2RGB expects a colour of 1 to 256, got ~D." idx))
     (and rgb (list (nth 0 rgb) (nth 1 rgb) (nth 2 rgb)))))
 
 (defun builtin-vle-rgb2aci (rgb &optional (green nil green-p) (blue nil blue-p))
@@ -14991,6 +15003,9 @@ when the input is zero-length under TOL."
   ;;;   (R G B) list (probe-vle.lsp, B2 2026-10-24). clautolisp keeps the
   ;;;   list form as a lenient extension, since earlier clautolisp code
   ;;;   uses it; vle-extension-vendor-divergences.
+  ;;; V25: reals are truncated, and a component outside 0..255 is an error.
+  (setf rgb (%vle-truncated rgb) green (%vle-truncated green) blue (%vle-truncated blue))
+  (when (and (listp rgb) (%bricscad-product-p)) (require-int32 rgb "VLE-RGB2ACI"))
   (multiple-value-bind (r g b)
       (cond
         ((or green-p blue-p)
@@ -15013,6 +15028,9 @@ when the input is zero-length under TOL."
          (values (require-int32 (nth 0 rgb) "VLE-RGB2ACI")
                  (require-int32 (nth 1 rgb) "VLE-RGB2ACI")
                  (require-int32 (nth 2 rgb) "VLE-RGB2ACI"))))
+    (dolist (component (list r g b))
+      (unless (<= 0 component 255)
+        (signal-builtin-argument-error :invalid-rgb "VLE-RGB2ACI" "VLE-RGB2ACI expects components of 0 to 255, got ~D." component)))
     (aci-nearest-index r g b)))
 
 ;;; ---- Misc ----
@@ -16486,12 +16504,11 @@ docstring above the def for the upgrade-path reference.")
   "(vle-set-cassoc key lst val): a COPY of LST where every pair whose car is
 KEY has VAL as its cdr; LST itself is unchanged, and a missing KEY returns
 the copy as it was."
-  (require-proper-list alist "VLE-SET-CASSOC")
   (mapcar (lambda (pair)
-            (if (and (consp pair) (autolisp-value= (car pair) key))
-                (cons (car pair) value)
+            (if (autolisp-value= (%vle-key-of pair) key)
+                (cons (%vle-key-of pair) value)
                 pair))
-          alist))
+          (%vle-elements alist "VLE-SET-CASSOC")))
 
 ;;; VL-SYSVAR-LIST / VL-SYSVAR-P / VL-SYSVAR-READ-ONLY-P (BricsCAD V26+).
 

@@ -1341,12 +1341,13 @@ nothing for a mode that the C runtime does not know; an empty mode is nil on Aut
 on BricsCAD. VL-FILE-RENAME renames folders on AutoCAD only. VL-FILE-COPY appends a file to
 itself on AutoCAD only. FINDFILE of a folder with a separator at the end is nil on AutoCAD, the
 folder on BricsCAD. VL-DIRECTORY-FILES takes nil as its third argument on AutoCAD only, a
-folder or a pattern that is no text on BricsCAD only. The dialects of BricsCAD do as it does;
+folder or a pattern that is no text on BricsCAD only. FNSPLITL of a folder, of \"*.dwg\" and of
+\".dwg\" is nil on AutoCAD, the parts on BricsCAD. The dialects of BricsCAD do as it does;
 the others follow AutoCAD."
  :rationale
  "A program that works on one product finds no file on the other."
  :references
- '(("probe" . "probes/sunset/probe-file-functions.lsp")))
+ '(("probe" . "probes/sunset/probe-file-functions.lsp") ("probe" . "probes/sunset/probe-split-file-names.lsp")))
 
 (register-dialect-warning
  :tag "function-definition"

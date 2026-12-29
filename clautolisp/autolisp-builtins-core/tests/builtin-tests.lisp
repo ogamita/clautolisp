@@ -4653,9 +4653,9 @@ the canonical inputs."
                                        :setup-fn #'install-core-into)))
          1d-12)))
 
-(test phase7-power-is-expt
+(test phase7-power-is-a-real-expt
   (reset-autolisp-symbol-table)
-  (is (eql 8 (run-autolisp-string "(power 2 3)"
+  (is (eql 8d0 (run-autolisp-string "(power 2 3)"
                                   :setup-fn #'install-core-into))))
 
 (test phase7-position-and-vl-position-agree
@@ -4684,8 +4684,8 @@ the canonical inputs."
                (mapcar #'autolisp-string-value parts)))))
 
 (test phase7-vl-nanp-and-vl-infp
-  "Ordinary doubles are neither NaN nor infinite; integers and
-strings yield nil (not an error)."
+  "Ordinary doubles are neither NaN nor infinite; nor are integers;
+a string is an error on both products (probe-split-file-names.lsp)."
   (reset-autolisp-symbol-table)
   (is (null (run-autolisp-string "(vl-nanp 1.0)"
                                   :setup-fn #'install-core-into)))
@@ -4693,8 +4693,7 @@ strings yield nil (not an error)."
                                   :setup-fn #'install-core-into)))
   (is (null (run-autolisp-string "(vl-nanp 42)"
                                   :setup-fn #'install-core-into)))
-  (is (null (run-autolisp-string "(vl-infp \"hello\")"
-                                  :setup-fn #'install-core-into))))
+  (is (string-equal "T" (%dialect-print :autocad-2022 "(vl-catch-all-error-p (vl-catch-all-apply 'vl-infp '(\"hello\")))"))))
 
 ;;;; ----- M2 missing-functions: core/misc native -----
 
@@ -5435,7 +5434,7 @@ flips when the normal flips."
                :setup-fn #'install-core-into)))
     (is (< (abs (- raw half-pi)) 1.0d-9))
     (is (< (abs (- pos half-pi)) 1.0d-9))
-    (is (< (abs (- neg (- half-pi))) 1.0d-9))))
+    (is (< (abs (- neg (* 3 half-pi))) 1.0d-9))))
 
 (test m3b-vle-vector-predicates
   "Equality, unit-length, zero-length, parallelism,
@@ -5531,13 +5530,15 @@ it and returns T; subsequent predicates use it."
   (reset-autolisp-symbol-table)
   ;; Reset the shared parameter so independent test runs are
   ;; deterministic.
-  (setf clautolisp.autolisp-builtins-core::*vle-vector-tolerance* 1.0d-10)
+  (setf clautolisp.autolisp-builtins-core::*vle-vector-tolerance* 1.0d-10
+        clautolisp.autolisp-builtins-core::*vle-vector-equality* 1.0d-12)
   (let ((before (run-autolisp-string "(vle-vector-gettolerance)"
                                      :setup-fn #'install-core-into)))
     (is (< (abs (- 1.0d-10 before)) 1.0d-20)))
   (is (equal "(T 0.01)" (%dialect-print :bricscad-v27 "(list (vle-vector-settolerance 0.01) (vle-vector-gettolerance))")))
   ;; Restore.
-  (setf clautolisp.autolisp-builtins-core::*vle-vector-tolerance* 1.0d-10))
+  (setf clautolisp.autolisp-builtins-core::*vle-vector-tolerance* 1.0d-10
+        clautolisp.autolisp-builtins-core::*vle-vector-equality* 1.0d-12))
 
 ;;;; ----- M3c missing-functions: VLE-* string / file / color / misc -----
 

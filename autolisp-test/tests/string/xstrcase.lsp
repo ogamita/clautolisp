@@ -4,9 +4,11 @@
   '((operator . "XSTRCASE") (area . "string") (profile . strict))
   '(xstrcase "abc") "ABC")
 
-(deftest "xstrcase-lower-flag"
+;; No second argument, on AutoCAD 2022 as on BricsCAD V25 (probe-split-file-names.lsp).
+(deftest-error "xstrcase-lower-flag"
   '((operator . "XSTRCASE") (area . "string") (profile . strict))
-  '(xstrcase "ABC" T) "abc")
+  '(xstrcase "ABC" T)
+  'any)
 
 (deftest "xstrcase-empty"
   '((operator . "XSTRCASE") (area . "string") (profile . strict))

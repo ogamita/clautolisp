@@ -1164,6 +1164,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/reactor-functions-tests")
    (:file "autolisp-builtins-core/tests/members-by-name-tests")
    (:file "autolisp-builtins-core/tests/namespaces-tests")
+   (:file "autolisp-builtins-core/tests/added-functions-tests")
    (:file "autolisp-builtins-core/tests/connect-tests")
    (:file "autolisp-builtins-core/tests/solid-stretch-tests")
    (:file "autolisp-builtins-core/tests/mesh-primitive-tests")

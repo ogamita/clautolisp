@@ -1,0 +1,365 @@
+product "BricsCAD"
+(VLE-NTH0 '(1 2 3 2 4)) -> 1 errno 0
+(VLE-NTH0 NIL) -> ERROR errno 0
+(VLE-NTH0 5) -> ERROR errno 0
+(VLE-NTH0 "abc") -> ERROR errno 0
+(VLE-NTH0 '(1 2 3 . 4)) -> 1 errno 0
+(VLE-NTH0 '(1 . 2)) -> 1 errno 0
+(VLE-NTH3 '(1 2 3 2 4)) -> 2 errno 0
+(VLE-NTH3 NIL) -> ERROR errno 0
+(VLE-NTH3 5) -> ERROR errno 0
+(VLE-NTH3 "abc") -> ERROR errno 0
+(VLE-NTH3 '(1 2 3 . 4)) -> ERROR errno 0
+(VLE-NTH3 '(1 . 2)) -> ERROR errno 0
+(VLE-NTH9 '(1 2 3 2 4)) -> nil errno 0
+(VLE-NTH9 NIL) -> ERROR errno 0
+(VLE-NTH9 5) -> ERROR errno 0
+(VLE-NTH9 "abc") -> ERROR errno 0
+(VLE-NTH9 '(1 2 3 . 4)) -> ERROR errno 0
+(VLE-NTH9 '(1 . 2)) -> ERROR errno 0
+(VLE-PUT-NTH '(1 2 3 2 4) 0 'X) -> (X 2 3 2 4 ) errno 0
+(VLE-PUT-NTH '(1 2 3 2 4) 2 'X) -> (1 2 X 2 4 ) errno 0
+(VLE-PUT-NTH '(1 2 3 2 4) 4 'X) -> (1 2 3 2 X ) errno 0
+(VLE-PUT-NTH '(1 2 3 2 4) 5 'X) -> (1 2 3 2 4 X ) errno 0
+(VLE-PUT-NTH '(1 2 3 2 4) 9 'X) -> (1 2 3 2 4 nil nil nil nil X ) errno 0
+(VLE-PUT-NTH '(1 2 3 2 4) -1 'X) -> (1 2 3 2 4 ) errno 0
+(VLE-PUT-NTH '(1 2 3 2 4) 1.0 'X) -> ERROR errno 0
+(VLE-PUT-NTH '(1 2 3 2 4) 1.6 'X) -> ERROR errno 0
+(VLE-PUT-NTH '(1 2 3 2 4) NIL 'X) -> ERROR errno 0
+(VLE-PUT-NTH '(1 2 3 2 4) "1" 'X) -> ERROR errno 0
+(VLE-PUT-NTH NIL 0 'X) -> (X ) errno 0
+(VLE-PUT-NTH 5 0 'X) -> ERROR errno 0
+(VLE-PUT-NTH '(1 2 . 3) 0 'X) -> (X 2 ) errno 0
+(VLE-PUT-NTH '(1 2 3 2 4) 1 NIL) -> (1 nil 3 2 4 ) errno 0
+(VLE-PUT-NTH '(1 2 3 2 4) 1) -> ERROR errno 0
+(VLE-PUT-NTH 1 '(1 2 3 2 4) 'X) -> ERROR errno 0
+(VLE-SUBST-NTH '(1 2 3 2 4) 0 'X) -> (X 2 3 2 4 ) errno 0
+(VLE-SUBST-NTH '(1 2 3 2 4) 2 'X) -> (1 2 X 2 4 ) errno 0
+(VLE-SUBST-NTH '(1 2 3 2 4) 4 'X) -> (1 2 3 2 X ) errno 0
+(VLE-SUBST-NTH '(1 2 3 2 4) 5 'X) -> (1 2 3 2 4 ) errno 0
+(VLE-SUBST-NTH '(1 2 3 2 4) 9 'X) -> (1 2 3 2 4 ) errno 0
+(VLE-SUBST-NTH '(1 2 3 2 4) -1 'X) -> (1 2 3 2 4 ) errno 0
+(VLE-SUBST-NTH '(1 2 3 2 4) 1.0 'X) -> ERROR errno 0
+(VLE-SUBST-NTH '(1 2 3 2 4) 1.6 'X) -> ERROR errno 0
+(VLE-SUBST-NTH '(1 2 3 2 4) NIL 'X) -> ERROR errno 0
+(VLE-SUBST-NTH '(1 2 3 2 4) "1" 'X) -> ERROR errno 0
+(VLE-SUBST-NTH NIL 0 'X) -> nil errno 0
+(VLE-SUBST-NTH 5 0 'X) -> ERROR errno 0
+(VLE-SUBST-NTH '(1 2 . 3) 0 'X) -> (X 2 ) errno 0
+(VLE-SUBST-NTH '(1 2 3 2 4) 1 NIL) -> (1 nil 3 2 4 ) errno 0
+(VLE-SUBST-NTH '(1 2 3 2 4) 1) -> ERROR errno 0
+(VLE-SUBST-NTH 1 '(1 2 3 2 4) 'X) -> ERROR errno 0
+(VLE-REPLACE '(1 2 3 2 4) 0 'X) -> (X 2 3 2 4 ) errno 0
+(VLE-REPLACE '(1 2 3 2 4) 2 'X) -> (1 2 X 2 4 ) errno 0
+(VLE-REPLACE '(1 2 3 2 4) 4 'X) -> (1 2 3 2 X ) errno 0
+(VLE-REPLACE '(1 2 3 2 4) 5 'X) -> (1 2 3 2 4 ) errno 0
+(VLE-REPLACE '(1 2 3 2 4) 9 'X) -> (1 2 3 2 4 ) errno 0
+(VLE-REPLACE '(1 2 3 2 4) -1 'X) -> (1 2 3 2 4 ) errno 0
+(VLE-REPLACE '(1 2 3 2 4) 1.0 'X) -> ERROR errno 0
+(VLE-REPLACE '(1 2 3 2 4) 1.6 'X) -> ERROR errno 0
+(VLE-REPLACE '(1 2 3 2 4) NIL 'X) -> ERROR errno 0
+(VLE-REPLACE '(1 2 3 2 4) "1" 'X) -> ERROR errno 0
+(VLE-REPLACE NIL 0 'X) -> nil errno 0
+(VLE-REPLACE 5 0 'X) -> ERROR errno 0
+(VLE-REPLACE '(1 2 . 3) 0 'X) -> (X 2 ) errno 0
+(VLE-REPLACE '(1 2 3 2 4) 1 NIL) -> (1 nil 3 2 4 ) errno 0
+(VLE-REPLACE '(1 2 3 2 4) 1) -> ERROR errno 0
+(VLE-REPLACE 1 '(1 2 3 2 4) 'X) -> ERROR errno 0
+(VLE-REMOVE-NTH 0 '(1 2 3 2 4)) -> (2 3 2 4 ) errno 0
+(VLE-REMOVE-NTH 2 '(1 2 3 2 4)) -> (1 2 2 4 ) errno 0
+(VLE-REMOVE-NTH 4 '(1 2 3 2 4)) -> (1 2 3 2 ) errno 0
+(VLE-REMOVE-NTH 5 '(1 2 3 2 4)) -> (1 2 3 2 4 ) errno 0
+(VLE-REMOVE-NTH -1 '(1 2 3 2 4)) -> (1 2 3 2 4 ) errno 0
+(VLE-REMOVE-NTH 1.0 '(1 2 3 2 4)) -> ERROR errno 0
+(VLE-REMOVE-NTH 1.6 '(1 2 3 2 4)) -> ERROR errno 0
+(VLE-REMOVE-NTH NIL '(1 2 3 2 4)) -> ERROR errno 0
+(VLE-REMOVE-NTH 0 NIL) -> nil errno 0
+(VLE-REMOVE-NTH 0 5) -> ERROR errno 0
+(VLE-REMOVE-NTH 0 '(1 2 . 3)) -> (2 . 3) errno 0
+(VLE-REMOVE-NTH '(1 2 3 2 4) 0) -> ERROR errno 0
+(VLE-REMOVE-IDX 0 '(1 2 3 2 4)) -> (2 3 2 4 ) errno 0
+(VLE-REMOVE-IDX 2 '(1 2 3 2 4)) -> (1 2 2 4 ) errno 0
+(VLE-REMOVE-IDX 4 '(1 2 3 2 4)) -> (1 2 3 2 ) errno 0
+(VLE-REMOVE-IDX 5 '(1 2 3 2 4)) -> (1 2 3 2 4 ) errno 0
+(VLE-REMOVE-IDX -1 '(1 2 3 2 4)) -> (1 2 3 2 4 ) errno 0
+(VLE-REMOVE-IDX 1.0 '(1 2 3 2 4)) -> ERROR errno 0
+(VLE-REMOVE-IDX 1.6 '(1 2 3 2 4)) -> ERROR errno 0
+(VLE-REMOVE-IDX NIL '(1 2 3 2 4)) -> ERROR errno 0
+(VLE-REMOVE-IDX 0 NIL) -> nil errno 0
+(VLE-REMOVE-IDX 0 5) -> ERROR errno 0
+(VLE-REMOVE-IDX 0 '(1 2 . 3)) -> (2 . 3) errno 0
+(VLE-REMOVE-IDX '(1 2 3 2 4) 0) -> ERROR errno 0
+(VLE-REMOVE-ALL 'B '(A B C B D)) -> (A C D ) errno 0
+(VLE-REMOVE-ALL 2 '(1 2 3 2 4)) -> (1 3 4 ) errno 0
+(VLE-REMOVE-ALL 2.0 '(1 2 3 2 4)) -> (1 3 4 ) errno 0
+(VLE-REMOVE-ALL 9 '(1 2 3 2 4)) -> (1 2 3 2 4 ) errno 0
+(VLE-REMOVE-ALL NIL '(1 NIL 2 NIL)) -> (1 2 ) errno 0
+(VLE-REMOVE-ALL "a" '("a" "A" "a")) -> ("A" ) errno 0
+(VLE-REMOVE-ALL "A" '("a" "A" "a")) -> ("a" "a" ) errno 0
+(VLE-REMOVE-ALL '(1 2) '((1 2) 3 (1 2))) -> (3 ) errno 0
+(VLE-REMOVE-ALL 1 NIL) -> nil errno 0
+(VLE-REMOVE-ALL 1 5) -> ERROR errno 0
+(VLE-REMOVE-ALL 1 '(1 2 . 3)) -> (2 3 ) errno 0
+(VLE-REMOVE-ALL 3 '(1 2 . 3)) -> (1 2 . 3) errno 0
+(VLE-REMOVE-ALL 1.0 '(1.0000000001 1.0)) -> (1.00000000 ) errno 0
+(VLE-REMOVE-ALL '(1 2 3 2 4) 2) -> ERROR errno 0
+(VLE-REMOVE-ALL 1) -> ERROR errno 0
+(VLE-REMOVE-FIRST 'B '(A B C B D)) -> (A C B D ) errno 0
+(VLE-REMOVE-FIRST 2 '(1 2 3 2 4)) -> (1 3 2 4 ) errno 0
+(VLE-REMOVE-FIRST 2.0 '(1 2 3 2 4)) -> (1 3 2 4 ) errno 0
+(VLE-REMOVE-FIRST 9 '(1 2 3 2 4)) -> (1 2 3 2 4 ) errno 0
+(VLE-REMOVE-FIRST NIL '(1 NIL 2 NIL)) -> (1 2 nil ) errno 0
+(VLE-REMOVE-FIRST "a" '("a" "A" "a")) -> ("A" "a" ) errno 0
+(VLE-REMOVE-FIRST "A" '("a" "A" "a")) -> ("a" "a" ) errno 0
+(VLE-REMOVE-FIRST '(1 2) '((1 2) 3 (1 2))) -> (3 (1 2 ) ) errno 0
+(VLE-REMOVE-FIRST 1 NIL) -> nil errno 0
+(VLE-REMOVE-FIRST 1 5) -> ERROR errno 0
+(VLE-REMOVE-FIRST 1 '(1 2 . 3)) -> (2 . 3) errno 0
+(VLE-REMOVE-FIRST 3 '(1 2 . 3)) -> (1 2 . 3) errno 0
+(VLE-REMOVE-FIRST 1.0 '(1.0000000001 1.0)) -> (1.00000000 ) errno 0
+(VLE-REMOVE-FIRST '(1 2 3 2 4) 2) -> ERROR errno 0
+(VLE-REMOVE-FIRST 1) -> ERROR errno 0
+(VLE-MEMBER 'B '(A B C B D)) -> T errno 0
+(VLE-MEMBER 2 '(1 2 3 2 4)) -> T errno 0
+(VLE-MEMBER 2.0 '(1 2 3 2 4)) -> T errno 0
+(VLE-MEMBER 9 '(1 2 3 2 4)) -> nil errno 0
+(VLE-MEMBER NIL '(1 NIL 2 NIL)) -> T errno 0
+(VLE-MEMBER "a" '("a" "A" "a")) -> T errno 0
+(VLE-MEMBER "A" '("a" "A" "a")) -> T errno 0
+(VLE-MEMBER '(1 2) '((1 2) 3 (1 2))) -> T errno 0
+(VLE-MEMBER 1 NIL) -> nil errno 0
+(VLE-MEMBER 1 5) -> ERROR errno 0
+(VLE-MEMBER 1 '(1 2 . 3)) -> T errno 0
+(VLE-MEMBER 3 '(1 2 . 3)) -> nil errno 0
+(VLE-MEMBER 1.0 '(1.0000000001 1.0)) -> T errno 0
+(VLE-MEMBER '(1 2 3 2 4) 2) -> ERROR errno 0
+(VLE-MEMBER 1) -> ERROR errno 0
+(VLE-SEARCH 'B '(A B C B D)) -> ERROR errno 0
+(VLE-SEARCH 2 '(1 2 3 2 4)) -> ERROR errno 0
+(VLE-SEARCH 2.0 '(1 2 3 2 4)) -> ERROR errno 0
+(VLE-SEARCH 9 '(1 2 3 2 4)) -> ERROR errno 0
+(VLE-SEARCH NIL '(1 NIL 2 NIL)) -> ERROR errno 0
+(VLE-SEARCH "a" '("a" "A" "a")) -> ERROR errno 0
+(VLE-SEARCH "A" '("a" "A" "a")) -> ERROR errno 0
+(VLE-SEARCH '(1 2) '((1 2) 3 (1 2))) -> ERROR errno 0
+(VLE-SEARCH 1 NIL) -> ERROR errno 0
+(VLE-SEARCH 1 5) -> ERROR errno 0
+(VLE-SEARCH 1 '(1 2 . 3)) -> ERROR errno 0
+(VLE-SEARCH 3 '(1 2 . 3)) -> ERROR errno 0
+(VLE-SEARCH 1.0 '(1.0000000001 1.0)) -> ERROR errno 0
+(VLE-SEARCH '(1 2 3 2 4) 2) -> ERROR errno 0
+(VLE-SEARCH 1) -> ERROR errno 0
+(VLE-FIND 'B '(A B C B D)) -> T errno 0
+(VLE-FIND 2 '(1 2 3 2 4)) -> T errno 0
+(VLE-FIND 2.0 '(1 2 3 2 4)) -> T errno 0
+(VLE-FIND 9 '(1 2 3 2 4)) -> nil errno 0
+(VLE-FIND NIL '(1 NIL 2 NIL)) -> T errno 0
+(VLE-FIND "a" '("a" "A" "a")) -> T errno 0
+(VLE-FIND "A" '("a" "A" "a")) -> T errno 0
+(VLE-FIND '(1 2) '((1 2) 3 (1 2))) -> T errno 0
+(VLE-FIND 1 NIL) -> nil errno 0
+(VLE-FIND 1 5) -> ERROR errno 0
+(VLE-FIND 1 '(1 2 . 3)) -> T errno 0
+(VLE-FIND 3 '(1 2 . 3)) -> nil errno 0
+(VLE-FIND 1.0 '(1.0000000001 1.0)) -> T errno 0
+(VLE-FIND '(1 2 3 2 4) 2) -> ERROR errno 0
+(VLE-FIND 1) -> ERROR errno 0
+(VLE-SEARCH 2 '(1 2 3 2 4) T) -> 1 errno 0
+(VLE-SEARCH 2 '(1 2 3 2 4) NIL) -> (2 3 2 4 ) errno 0
+(VLE-SEARCH 9 '(1 2 3 2 4) T) -> nil errno 0
+(VLE-SEARCH 2 '(1 2 3 2 4) 5) -> (2 3 2 4 ) errno 0
+(VLE-SEARCH 2.0 '(1 2 3 2 4) T) -> 1 errno 0
+(VLE-REMOVE-LAST '(1 2 3 2 4)) -> (1 2 3 2 ) errno 0
+(VLE-REMOVE-LAST '(1)) -> nil errno 0
+(VLE-REMOVE-LAST NIL) -> nil errno 0
+(VLE-REMOVE-LAST 5) -> ERROR errno 0
+(VLE-REMOVE-LAST '(1 2 . 3)) -> (1 ) errno 0
+(VLE-REMOVE-LAST '((1) (1))) -> ((1 ) ) errno 0
+(VLE-REMOVE-LAST 2 '(1 2 3 2 4)) -> ERROR errno 0
+(VLE-LIST-SPLIT '(1 2 3 2 4) 2) -> ((1 ) (2 3 2 4 ) ) errno 0
+(VLE-LIST-SPLIT '(1 2 3 2 4) 9) -> ((1 2 3 2 4 ) nil ) errno 0
+(VLE-LIST-SPLIT '(1 2 3 2 4) 1) -> (nil (1 2 3 2 4 ) ) errno 0
+(VLE-LIST-SPLIT '(1 2 3 2 4) 4) -> ((1 2 3 2 ) (4 ) ) errno 0
+(VLE-LIST-SPLIT '(1 2 3 2 4) 2.0) -> ((1 ) (2 3 2 4 ) ) errno 0
+(VLE-LIST-SPLIT '(1 NIL 2) NIL) -> ((1 ) (nil 2 ) ) errno 0
+(VLE-LIST-SPLIT NIL 1) -> nil errno 0
+(VLE-LIST-SPLIT 5 1) -> ERROR errno 0
+(VLE-LIST-SPLIT '(2) 2) -> (nil (2 ) ) errno 0
+(VLE-LIST-SPLIT '(2 2 2) 2) -> (nil (2 2 2 ) ) errno 0
+(VLE-LIST-SPLIT 2 '(1 2 3 2 4)) -> ERROR errno 0
+(VLE-SUBLIST '(1 2 3 2 4) 0 2) -> (1 2 ) errno 0
+(VLE-SUBLIST '(1 2 3 2 4) 1 3) -> (2 3 2 ) errno 0
+(VLE-SUBLIST '(1 2 3 2 4) 1 NIL) -> ERROR errno 0
+(VLE-SUBLIST '(1 2 3 2 4) 1 0) -> nil errno 0
+(VLE-SUBLIST '(1 2 3 2 4) 1 -1) -> (2 3 2 4 ) errno 0
+(VLE-SUBLIST '(1 2 3 2 4) 1 99) -> (2 3 2 4 ) errno 0
+(VLE-SUBLIST '(1 2 3 2 4) 4 1) -> (4 ) errno 0
+(VLE-SUBLIST '(1 2 3 2 4) 5 1) -> nil errno 0
+(VLE-SUBLIST '(1 2 3 2 4) 9 1) -> nil errno 0
+(VLE-SUBLIST '(1 2 3 2 4) -1 2) -> (1 2 ) errno 0
+(VLE-SUBLIST '(1 2 3 2 4) 1.0 2.0) -> ERROR errno 0
+(VLE-SUBLIST '(1 2 3 2 4) NIL 2) -> ERROR errno 0
+(VLE-SUBLIST '(1 2 3 2 4) 1.6 1.6) -> ERROR errno 0
+(VLE-SUBLIST NIL 0 1) -> nil errno 0
+(VLE-SUBLIST 5 0 1) -> ERROR errno 0
+(VLE-SUBLIST '(1 2 3 2 4) 1) -> ERROR errno 0
+(VLE-SUBLIST '(1 2 . 3) 0 2) -> (1 2 ) errno 0
+(VLE-LIST-DIFF '(1 2 3 2 4) '(2 5 5)) -> (1 3 4 5 5 ) errno 0
+(VLE-LIST-DIFF '(1 2 3 2 4) NIL) -> (1 2 3 2 4 ) errno 0
+(VLE-LIST-DIFF NIL '(1 2 3 2 4)) -> (1 2 3 2 4 ) errno 0
+(VLE-LIST-DIFF NIL NIL) -> nil errno 0
+(VLE-LIST-DIFF '(1 1 2) '(1.0 2)) -> nil errno 0
+(VLE-LIST-DIFF '("a") '("A")) -> ("a" "A" ) errno 0
+(VLE-LIST-DIFF '((1) (2)) '((1))) -> ((2 ) ) errno 0
+(VLE-LIST-DIFF 5 '(1)) -> ERROR errno 0
+(VLE-LIST-DIFF '(1) 5) -> ERROR errno 0
+(VLE-LIST-DIFF '(1 2 2 3) '(3 2)) -> (1 ) errno 0
+(VLE-LIST-DIFF '(NIL 1) '(NIL)) -> (1 ) errno 0
+(VLE-LIST-DIFF '(1 2 . 3) '(1)) -> (2 ) errno 0
+(VLE-LIST-INTERSECT '(1 2 3 2 4) '(2 5 5)) -> (2 ) errno 0
+(VLE-LIST-INTERSECT '(1 2 3 2 4) NIL) -> nil errno 0
+(VLE-LIST-INTERSECT NIL '(1 2 3 2 4)) -> nil errno 0
+(VLE-LIST-INTERSECT NIL NIL) -> nil errno 0
+(VLE-LIST-INTERSECT '(1 1 2) '(1.0 2)) -> (1 2 ) errno 0
+(VLE-LIST-INTERSECT '("a") '("A")) -> nil errno 0
+(VLE-LIST-INTERSECT '((1) (2)) '((1))) -> ((1 ) ) errno 0
+(VLE-LIST-INTERSECT 5 '(1)) -> ERROR errno 0
+(VLE-LIST-INTERSECT '(1) 5) -> ERROR errno 0
+(VLE-LIST-INTERSECT '(1 2 2 3) '(3 2)) -> (2 3 ) errno 0
+(VLE-LIST-INTERSECT '(NIL 1) '(NIL)) -> nil errno 0
+(VLE-LIST-INTERSECT '(1 2 . 3) '(1)) -> (1 ) errno 0
+(VLE-LIST-SUBTRACT '(1 2 3 2 4) '(2 5 5)) -> (1 3 4 ) errno 0
+(VLE-LIST-SUBTRACT '(1 2 3 2 4) NIL) -> (1 2 3 2 4 ) errno 0
+(VLE-LIST-SUBTRACT NIL '(1 2 3 2 4)) -> nil errno 0
+(VLE-LIST-SUBTRACT NIL NIL) -> nil errno 0
+(VLE-LIST-SUBTRACT '(1 1 2) '(1.0 2)) -> nil errno 0
+(VLE-LIST-SUBTRACT '("a") '("A")) -> ("a" ) errno 0
+(VLE-LIST-SUBTRACT '((1) (2)) '((1))) -> ((2 ) ) errno 0
+(VLE-LIST-SUBTRACT 5 '(1)) -> ERROR errno 0
+(VLE-LIST-SUBTRACT '(1) 5) -> ERROR errno 0
+(VLE-LIST-SUBTRACT '(1 2 2 3) '(3 2)) -> (1 ) errno 0
+(VLE-LIST-SUBTRACT '(NIL 1) '(NIL)) -> (1 ) errno 0
+(VLE-LIST-SUBTRACT '(1 2 . 3) '(1)) -> (2 ) errno 0
+(VLE-LIST-UNION '(1 2 3 2 4) '(2 5 5)) -> (1 2 3 4 5 ) errno 0
+(VLE-LIST-UNION '(1 2 3 2 4) NIL) -> (1 2 3 4 ) errno 0
+(VLE-LIST-UNION NIL '(1 2 3 2 4)) -> (1 2 3 4 ) errno 0
+(VLE-LIST-UNION NIL NIL) -> nil errno 0
+(VLE-LIST-UNION '(1 1 2) '(1.0 2)) -> (1 2 ) errno 0
+(VLE-LIST-UNION '("a") '("A")) -> ("a" "A" ) errno 0
+(VLE-LIST-UNION '((1) (2)) '((1))) -> ((1 ) (2 ) ) errno 0
+(VLE-LIST-UNION 5 '(1)) -> ERROR errno 0
+(VLE-LIST-UNION '(1) 5) -> ERROR errno 0
+(VLE-LIST-UNION '(1 2 2 3) '(3 2)) -> (1 2 3 ) errno 0
+(VLE-LIST-UNION '(NIL 1) '(NIL)) -> (nil 1 ) errno 0
+(VLE-LIST-UNION '(1 2 . 3) '(1)) -> (1 2 ) errno 0
+(VLE-CDRASSOC 1 '((1 . A) (2 B C) (1 . D) (3) E)) -> A errno 0
+(VLE-CDRASSOC 2 '((1 . A) (2 B C) (1 . D) (3) E)) -> (B C ) errno 0
+(VLE-CDRASSOC 3 '((1 . A) (2 B C) (1 . D) (3) E)) -> nil errno 0
+(VLE-CDRASSOC 4 '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-CDRASSOC 'E '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-CDRASSOC 1.0 '((1 . A) (2 B C) (1 . D) (3) E)) -> A errno 0
+(VLE-CDRASSOC NIL '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-CDRASSOC 1 NIL) -> nil errno 0
+(VLE-CDRASSOC 1 5) -> ERROR errno 0
+(VLE-CDRASSOC "A" '(("a" . 1))) -> nil errno 0
+(VLE-CDRASSOC 1 '((1 2) . 3)) -> (2 ) errno 0
+(VLE-CDRASSOC '((1 . A) (2 B C) (1 . D) (3) E) 1) -> ERROR errno 0
+(VLE-CADRASSOC 1 '((1 . A) (2 B C) (1 . D) (3) E)) -> nil errno 0
+(VLE-CADRASSOC 2 '((1 . A) (2 B C) (1 . D) (3) E)) -> B errno 0
+(VLE-CADRASSOC 3 '((1 . A) (2 B C) (1 . D) (3) E)) -> nil errno 0
+(VLE-CADRASSOC 4 '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-CADRASSOC 'E '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-CADRASSOC 1.0 '((1 . A) (2 B C) (1 . D) (3) E)) -> nil errno 0
+(VLE-CADRASSOC NIL '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-CADRASSOC 1 NIL) -> nil errno 0
+(VLE-CADRASSOC 1 5) -> ERROR errno 0
+(VLE-CADRASSOC "A" '(("a" . 1))) -> nil errno 0
+(VLE-CADRASSOC 1 '((1 2) . 3)) -> 2 errno 0
+(VLE-CADRASSOC '((1 . A) (2 B C) (1 . D) (3) E) 1) -> ERROR errno 0
+(VLE-LIST-MASSOC 1 '((1 . A) (2 B C) (1 . D) (3) E)) -> (A D ) errno 0
+(VLE-LIST-MASSOC 2 '((1 . A) (2 B C) (1 . D) (3) E)) -> ((B C ) ) errno 0
+(VLE-LIST-MASSOC 3 '((1 . A) (2 B C) (1 . D) (3) E)) -> (nil ) errno 0
+(VLE-LIST-MASSOC 4 '((1 . A) (2 B C) (1 . D) (3) E)) -> nil errno 0
+(VLE-LIST-MASSOC 'E '((1 . A) (2 B C) (1 . D) (3) E)) -> nil errno 0
+(VLE-LIST-MASSOC 1.0 '((1 . A) (2 B C) (1 . D) (3) E)) -> (A D ) errno 0
+(VLE-LIST-MASSOC NIL '((1 . A) (2 B C) (1 . D) (3) E)) -> (nil ) errno 0
+(VLE-LIST-MASSOC 1 NIL) -> ERROR errno 0
+(VLE-LIST-MASSOC 1 5) -> ERROR errno 0
+(VLE-LIST-MASSOC "A" '(("a" . 1))) -> nil errno 0
+(VLE-LIST-MASSOC 1 '((1 2) . 3)) -> ((2 ) ) errno 0
+(VLE-LIST-MASSOC '((1 . A) (2 B C) (1 . D) (3) E) 1) -> ERROR errno 0
+(VLE-CASSOC 1 '((1 . A) (2 B C) (1 . D) (3) E)) -> A errno 0
+(VLE-CASSOC 2 '((1 . A) (2 B C) (1 . D) (3) E)) -> (B C ) errno 0
+(VLE-CASSOC 3 '((1 . A) (2 B C) (1 . D) (3) E)) -> nil errno 0
+(VLE-CASSOC 4 '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-CASSOC 'E '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-CASSOC 1.0 '((1 . A) (2 B C) (1 . D) (3) E)) -> A errno 0
+(VLE-CASSOC NIL '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-CASSOC 1 NIL) -> nil errno 0
+(VLE-CASSOC 1 5) -> ERROR errno 0
+(VLE-CASSOC "A" '(("a" . 1))) -> nil errno 0
+(VLE-CASSOC 1 '((1 2) . 3)) -> (2 ) errno 0
+(VLE-CASSOC '((1 . A) (2 B C) (1 . D) (3) E) 1) -> ERROR errno 0
+(VLE-GET-CASSOC 1 '((1 . A) (2 B C) (1 . D) (3) E)) -> A errno 0
+(VLE-GET-CASSOC 2 '((1 . A) (2 B C) (1 . D) (3) E)) -> (B C ) errno 0
+(VLE-GET-CASSOC 3 '((1 . A) (2 B C) (1 . D) (3) E)) -> nil errno 0
+(VLE-GET-CASSOC 4 '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-GET-CASSOC 'E '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-GET-CASSOC 1.0 '((1 . A) (2 B C) (1 . D) (3) E)) -> A errno 0
+(VLE-GET-CASSOC NIL '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-GET-CASSOC 1 NIL) -> nil errno 0
+(VLE-GET-CASSOC 1 5) -> ERROR errno 0
+(VLE-GET-CASSOC "A" '(("a" . 1))) -> nil errno 0
+(VLE-GET-CASSOC 1 '((1 2) . 3)) -> (2 ) errno 0
+(VLE-GET-CASSOC '((1 . A) (2 B C) (1 . D) (3) E) 1) -> ERROR errno 0
+(VLE-GET-CDRASSOC 1 '((1 . A) (2 B C) (1 . D) (3) E)) -> A errno 0
+(VLE-GET-CDRASSOC 2 '((1 . A) (2 B C) (1 . D) (3) E)) -> (B C ) errno 0
+(VLE-GET-CDRASSOC 3 '((1 . A) (2 B C) (1 . D) (3) E)) -> nil errno 0
+(VLE-GET-CDRASSOC 4 '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-GET-CDRASSOC 'E '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-GET-CDRASSOC 1.0 '((1 . A) (2 B C) (1 . D) (3) E)) -> A errno 0
+(VLE-GET-CDRASSOC NIL '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-GET-CDRASSOC 1 NIL) -> nil errno 0
+(VLE-GET-CDRASSOC 1 5) -> ERROR errno 0
+(VLE-GET-CDRASSOC "A" '(("a" . 1))) -> nil errno 0
+(VLE-GET-CDRASSOC 1 '((1 2) . 3)) -> (2 ) errno 0
+(VLE-GET-CDRASSOC '((1 . A) (2 B C) (1 . D) (3) E) 1) -> ERROR errno 0
+(VLE-GET-CADRASSOC 1 '((1 . A) (2 B C) (1 . D) (3) E)) -> nil errno 0
+(VLE-GET-CADRASSOC 2 '((1 . A) (2 B C) (1 . D) (3) E)) -> B errno 0
+(VLE-GET-CADRASSOC 3 '((1 . A) (2 B C) (1 . D) (3) E)) -> nil errno 0
+(VLE-GET-CADRASSOC 4 '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-GET-CADRASSOC 'E '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-GET-CADRASSOC 1.0 '((1 . A) (2 B C) (1 . D) (3) E)) -> nil errno 0
+(VLE-GET-CADRASSOC NIL '((1 . A) (2 B C) (1 . D) (3) E)) -> ERROR errno 0
+(VLE-GET-CADRASSOC 1 NIL) -> nil errno 0
+(VLE-GET-CADRASSOC 1 5) -> ERROR errno 0
+(VLE-GET-CADRASSOC "A" '(("a" . 1))) -> nil errno 0
+(VLE-GET-CADRASSOC 1 '((1 2) . 3)) -> 2 errno 0
+(VLE-GET-CADRASSOC '((1 . A) (2 B C) (1 . D) (3) E) 1) -> ERROR errno 0
+(VLE-SET-CDRASSOC 1 '((1 . A) (2 B C) (1 . D) (3) E) 'X) -> ((1 . X) (2 B C ) (1 . X) (3 ) E ) errno 0
+(VLE-SET-CDRASSOC 2 '((1 . A) (2 B C) (1 . D) (3) E) 'X) -> ((1 . A) (2 . X) (1 . D) (3 ) E ) errno 0
+(VLE-SET-CDRASSOC 3 '((1 . A) (2 B C) (1 . D) (3) E) 'X) -> ((1 . A) (2 B C ) (1 . D) (3 . X) E ) errno 0
+(VLE-SET-CDRASSOC 4 '((1 . A) (2 B C) (1 . D) (3) E) 'X) -> ((1 . A) (2 B C ) (1 . D) (3 ) E ) errno 0
+(VLE-SET-CDRASSOC NIL '((1 . A) (2 B C) (1 . D) (3) E) 'X) -> ((1 . A) (2 B C ) (1 . D) (3 ) (nil . X) ) errno 0
+(VLE-SET-CDRASSOC 1 NIL 'X) -> nil errno 0
+(VLE-SET-CDRASSOC 1 5 'X) -> ERROR errno 0
+(VLE-SET-CDRASSOC 1 '((1 . 2)) NIL) -> ((1 ) ) errno 0
+(VLE-SET-CDRASSOC 1 '((1 . 2))) -> ERROR errno 0
+(VLE-SET-CASSOC 1 '((1 . A) (2 B C) (1 . D) (3) E) 'X) -> ((1 . X) (2 B C ) (1 . X) (3 ) E ) errno 0
+(VLE-SET-CASSOC 2 '((1 . A) (2 B C) (1 . D) (3) E) 'X) -> ((1 . A) (2 . X) (1 . D) (3 ) E ) errno 0
+(VLE-SET-CASSOC 3 '((1 . A) (2 B C) (1 . D) (3) E) 'X) -> ((1 . A) (2 B C ) (1 . D) (3 . X) E ) errno 0
+(VLE-SET-CASSOC 4 '((1 . A) (2 B C) (1 . D) (3) E) 'X) -> ((1 . A) (2 B C ) (1 . D) (3 ) E ) errno 0
+(VLE-SET-CASSOC NIL '((1 . A) (2 B C) (1 . D) (3) E) 'X) -> ((1 . A) (2 B C ) (1 . D) (3 ) (nil . X) ) errno 0
+(VLE-SET-CASSOC 1 NIL 'X) -> nil errno 0
+(VLE-SET-CASSOC 1 5 'X) -> ERROR errno 0
+(VLE-SET-CASSOC 1 '((1 . 2)) NIL) -> ((1 ) ) errno 0
+(VLE-SET-CASSOC 1 '((1 . 2))) -> ERROR errno 0
+(VLE-APPEND '(1 2 3 2 4) 5) -> (1 2 3 2 4 5 ) errno 0
+(VLE-APPEND '(1 2 3 2 4) NIL) -> (1 2 3 2 4 nil ) errno 0
+(VLE-APPEND '(1 2 3 2 4) '(5 6)) -> (1 2 3 2 4 (5 6 ) ) errno 0
+(VLE-APPEND NIL 5) -> (5 ) errno 0
+(VLE-APPEND NIL NIL) -> (nil ) errno 0
+(VLE-APPEND 5 6) -> ERROR errno 0
+(VLE-APPEND '(1 . 2) 3) -> (1 3 ) errno 0
+(VLE-APPEND 5) -> ERROR errno 0
+END
