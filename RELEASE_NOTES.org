@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.290 / alfe 2.6.290 /
-read-autolisp 2.6.290). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.291 / alfe 2.6.291 /
+read-autolisp 2.6.291). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2151,6 +2151,12 @@ use the same syntax. WCMATCH takes `, as a comma, and does as each product with 
 another case is shown with the spelling of its record, as AutoCAD 2022 and BricsCAD V25 do: ENTMAKE, ENTMOD, the ActiveX properties,
 the commands, CLAYER, CELTYPE and TEXTSTYLE, extended data, and the linetypes of layers. ENTMAKE of an ATTDEF puts the tag in
 capitals on AutoCAD, and refuses a tag with a space on both.
+
+*2.6.291*: *Names that records may have.* Blanks at the ends and characters of control are refused in names, as AutoCAD 2022 and
+BricsCAD V25 do: by SNVALID, REGAPP, ENTMAKE, ENTMOD and the collections of ActiveX. -LAYER takes the blanks away and leaves out
+names that are not valid; -BLOCK, -STYLE and -RENAME refuse them. A block whose name begins with * gets a number: ENTMAKE on AutoCAD
+needs the flag 1 and calls it *U, BricsCAD keeps the letters; Blocks.Add and the property Name do so on both. The layer of an entity
+may have a |. AutoCAD does not list a layer whose name begins with *.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

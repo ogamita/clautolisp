@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.123
+#+VERSION: 0.14.124
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67894,6 +67894,14 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-table-or
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-names-spelling.lsp~, ~-2~): an entity keeps its record, not the name it was given. With a layer ~Lax~ in the drawing, ~(entmake '((0 . "LINE") (8 . "LAX") ...))~ makes a line whose group 8 is ~"Lax"~. The same holds for linetypes, text and dimension styles, blocks, the applications and the groups 1003 of extended data, the linetype of a layer, and ~CLAYER~, ~CELTYPE~ and ~TEXTSTYLE~. When only the case of a record's name is changed, what uses it shows the new spelling. A record that is made again in another case keeps the first spelling.
 
 The tag of an ATTDEF is no such name (~probe-attribute-tags.lsp~): ~entmake~ puts it in capitals on AutoCAD and leaves it on BricsCAD; ~entmod~, ~TagString~ and an ATTRIB keep it as given on both. ~entmake~ of an ATTDEF whose tag has a space gives ~nil~ on both.
+
+*** Measured: names that records may have
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-names.lsp~, ~-2~). A name may not be empty, have one of ~< > / \ " : ; ? * | , = `~ or a character of control such as a tab, nor begin or end with a blank; ~snvalid~ and ~regapp~ give ~nil~ for it, ~entmake~ makes nothing, and the methods ~Add~ signal an error. What departs from this:
+- ~regapp~ takes a ~|~ on BricsCAD. The methods ~Add~, the property ~Name~ and the group 8 of an entity take it on both products; the commands and ~entmake~ of a record do not.
+- For the group 8 of an entity with a blank at an end, ~entmake~ gives ~nil~ on AutoCAD; BricsCAD uses the name without the blank. ~entmod~ gives ~nil~ on both.
+- -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
+- A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
+- A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
 
 *** clautolisp: records made by ENTMAKE
 

@@ -216,6 +216,13 @@ and a new name leaves them where they are (probe-table-order.lsp). It is the ord
              (cador-table host kind))
     (%record-names-as-made host kind names)))
 
+(defun %unlisted-layer-p (name)
+  "Whether NAME is that of a layer that AutoCAD does not give with the others: it begins with * (probe-valid-names-2.lsp)."
+  (and (plusp (length name)) (char= #\* (char name 0)) (eq :autocad (%current-product))))
+
+(defun %record-names-listed (host kind)
+  (if (eq kind :layer) (remove-if #'%unlisted-layer-p (%record-names host kind)) (%record-names host kind)))
+
 (defun %block-names (host)
   "Ordered names of the document's block definitions: *Model_Space and
 *Paper_Space first (as vendor Blocks collections have them), then every
@@ -252,7 +259,7 @@ the drawing for a live collection, the stored list for a static one."
                (%layouts-in-collection host)))
       ((eq kind :layers)
        (mapcar (lambda (name) (com-object->vla (%layer-object host name)))
-               (%record-names host :layer)))
+               (%record-names-listed host :layer)))
       ((eq kind :textstyles)
        (mapcar (lambda (name) (com-object->vla (%textstyle-object host name)))
                (%record-names host :style)))
@@ -321,8 +328,10 @@ covers both."
 
 (defun %require-record-name (name operation)
   "NAME, or an error when no symbol-table record can have it: both products'
-Add method refuses an empty one (catalogue case 438)."
-  (when (%refused-record-name-p name)
+Add method refuses an empty one (catalogue case 438), and a * in front but for blocks and layers; they take a |
+(probe-valid-names-2.lsp)."
+  (when (or (%refused-record-name-p name :bar t)
+            (and (char= #\* (char name 0)) (not (member operation '("Blocks.Add" "Layers.Add") :test #'string=))))
     (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
      :invalid-com-argument
      "~A: ~S is not a valid name." operation name))
@@ -333,6 +342,9 @@ Add method refuses an empty one (catalogue case 438)."
 return its (live, initially empty) AutoCAD.Block object."
   (let ((name (%require-record-name
                (%require-com-string-argument args "Blocks.Add") "Blocks.Add")))
+    ;; *U becomes *U0
+    (when (and (char= #\* (char name 0)) (not (%layout-block-name-p name)))
+      (setf name (%allocate-anonymous-block-name host name)))
     (unless (cador-find-table-record host :block-record name)
       (cador-add-table-record
        host (make-symbol-table-record
@@ -808,6 +820,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
       ((and (eq kind :linetypes) (string-equal name "Load"))
        (values (%linetypes-load host args) t))
       ((and (eq kind :linetypes) (string-equal name "Add"))
+       (%require-record-name (%require-com-string-argument args "Linetypes.Add") "Linetypes.Add")
        (%linetypes-load host args)
        (values (com-object->vla (%linetype-object host (%require-com-string-argument args "Add"))) t))
       ((and (%layer-object-p object) (string-equal name "Delete"))
@@ -2038,7 +2051,8 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
           (when (and (string-equal string "Name") (%record-table object))
             (%rename-record host object value))
           (when (and (string-equal string "Name") (funcall '%followed-record-kind object))
-            (funcall '%rename-followed-record host (funcall '%followed-record-kind object) object value))
+            ;; *U gets a number
+            (setf value (%al-string (funcall '%rename-followed-record host (funcall '%followed-record-kind object) object value))))
           (setf (gethash string (cador-com-object-properties object)) value)
           (%accmcolor-after-put object string value)
           (%hyperlink-after-put host object))

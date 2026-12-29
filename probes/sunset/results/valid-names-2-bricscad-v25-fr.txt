@@ -1,0 +1,139 @@
+product "BricsCAD" "25.0 BricsCAD"
+add *a ("*a" NIL NIL ("*a" "0") ("*a" "0")) 0
+entmake *b (T T T ("*a" "0")) 1
+entmake *b again (T ("*a" "0")) 1
+entity on *c ("0" ("*c" "*a" "0")) 0
+entity on ' d ' ("LINE" "d" ("d" "*c" "*a" "0")) 0
+block *U 0 ("*U1" ("*U1")) 0
+block *U 1 ("*U2" ("*U2")) 0
+block *u 0 ("*u3" ("*u3")) 0
+block *u 1 ("*u4" ("*u4")) 0
+block *a 0 ("*a5" ("*a5")) 0
+block *a 1 ("*a6" ("*a6")) 0
+block *A 0 ("*A7" ("*A7")) 0
+block *A 1 ("*A8" ("*A8")) 0
+block *D 0 ("*D9" ("*D9")) 0
+block *D 1 ("*D10" ("*D10")) 0
+block *E 0 ("*E11" ("*E11")) 0
+block *E 1 ("*E12" ("*E12")) 0
+block *X 0 ("*X13" ("*X13")) 0
+block *X 1 ("*X14" ("*X14")) 0
+block *U7 0 ("*U15" ("*U15")) 0
+block *U7 1 ("*U16" ("*U16")) 0
+block *T 0 ("*T17" ("*T17")) 0
+block *T 1 ("*T18" ("*T18")) 0
+Blocks.Add "a<b" (ERROR "Automation Error 80200025; [IAcadBlocks] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+TextStyles.Add "a<b" (ERROR "Automation Error 80200025; [IAcadTextStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Linetypes.Add "a<b" (ERROR "Automation Error E_INVALIDARG; [IAcadLineTypes] invalid argument for [ADD] method.\n") 0
+DimStyles.Add "a<b" (ERROR "Automation Error 80200025; [IAcadDimStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+RegisteredApplications.Add "a<b" (ERROR "Automation Error 80200025; [IAcadRegisteredApplications] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Layers.Add "a<b" (ERROR "Automation Error 80200025; [IAcadLayers] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Blocks.Add " c" (ERROR "Automation Error 80200025; [IAcadBlocks] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+TextStyles.Add " c" (ERROR "Automation Error 80200025; [IAcadTextStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Linetypes.Add " c" (ERROR "Automation Error 80200025; [IAcadLineTypes] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+DimStyles.Add " c" (ERROR "Automation Error 80200025; [IAcadDimStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+RegisteredApplications.Add " c" (ERROR "Automation Error 80200025; [IAcadRegisteredApplications] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Layers.Add " c" (ERROR "Automation Error 80200025; [IAcadLayers] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Blocks.Add "c " (ERROR "Automation Error 80200025; [IAcadBlocks] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+TextStyles.Add "c " (ERROR "Automation Error 80200025; [IAcadTextStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Linetypes.Add "c " (ERROR "Automation Error 80200025; [IAcadLineTypes] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+DimStyles.Add "c " (ERROR "Automation Error 80200025; [IAcadDimStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+RegisteredApplications.Add "c " (ERROR "Automation Error 80200025; [IAcadRegisteredApplications] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Layers.Add "c " (ERROR "Automation Error 80200025; [IAcadLayers] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Blocks.Add " " (ERROR "Automation Error 80200025; [IAcadBlocks] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+TextStyles.Add " " (ERROR "Automation Error 80200025; [IAcadTextStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Linetypes.Add " " (ERROR "Automation Error 80200025; [IAcadLineTypes] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+DimStyles.Add " " (ERROR "Automation Error 80200025; [IAcadDimStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+RegisteredApplications.Add " " (ERROR "Automation Error 80200025; [IAcadRegisteredApplications] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Layers.Add " " (ERROR "Automation Error 80200025; [IAcadLayers] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Blocks.Add "a\tb" (ERROR "Automation Error 80200025; [IAcadBlocks] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+TextStyles.Add "a\tb" (ERROR "Automation Error 80200025; [IAcadTextStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Linetypes.Add "a\tb" (ERROR "Automation Error 80200025; [IAcadLineTypes] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+DimStyles.Add "a\tb" (ERROR "Automation Error 80200025; [IAcadDimStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+RegisteredApplications.Add "a\tb" (ERROR "Automation Error 80200025; [IAcadRegisteredApplications] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Layers.Add "a\tb" (ERROR "Automation Error 80200025; [IAcadLayers] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Blocks.Add "a|b" "a|b" 0
+TextStyles.Add "a|b" "a|b" 0
+Linetypes.Add "a|b" "a|b" 0
+DimStyles.Add "a|b" "a|b" 0
+RegisteredApplications.Add "a|b" "a|b" 0
+Layers.Add "a|b" "a|b" 0
+Blocks.Add "a*b" (ERROR "Automation Error 80200025; [IAcadBlocks] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+TextStyles.Add "a*b" (ERROR "Automation Error 80200025; [IAcadTextStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Linetypes.Add "a*b" (ERROR "Automation Error E_INVALIDARG; [IAcadLineTypes] invalid argument for [ADD] method.\n") 0
+DimStyles.Add "a*b" (ERROR "Automation Error 80200025; [IAcadDimStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+RegisteredApplications.Add "a*b" (ERROR "Automation Error 80200025; [IAcadRegisteredApplications] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Layers.Add "a*b" (ERROR "Automation Error 80200025; [IAcadLayers] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Blocks.Add "*b" "*b20" 0
+TextStyles.Add "*b" (ERROR "Automation Error 80200025; [IAcadTextStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Linetypes.Add "*b" (ERROR "Automation Error E_INVALIDARG; [IAcadLineTypes] invalid argument for [ADD] method.\n") 0
+DimStyles.Add "*b" (ERROR "Automation Error 80200025; [IAcadDimStyles] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+RegisteredApplications.Add "*b" (ERROR "Automation Error 80200025; [IAcadRegisteredApplications] Error accessing [ADD] method. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+Layers.Add "*b" "*b" 0
+Blocks.Add "" (ERROR "Automation Error 8020006a; [IAcadBlocks] Error accessing [ADD] method. ErrIndex=0;\nNom d'enregistrement vide") 0
+TextStyles.Add "" (ERROR "Automation Error 8020006a; [IAcadTextStyles] Error accessing [ADD] method. ErrIndex=0;\nNom d'enregistrement vide") 0
+Linetypes.Add "" (ERROR "Automation Error 8020006a; [IAcadLineTypes] Error accessing [ADD] method. ErrIndex=0;\nNom d'enregistrement vide") 0
+DimStyles.Add "" (ERROR "Automation Error 8020006a; [IAcadDimStyles] Error accessing [ADD] method. ErrIndex=0;\nNom d'enregistrement vide") 0
+RegisteredApplications.Add "" (ERROR "Automation Error 8020006a; [IAcadRegisteredApplications] Error accessing [ADD] method. ErrIndex=0;\nNom d'enregistrement vide") 0
+Layers.Add "" (ERROR "Automation Error 8020006a; [IAcadLayers] Error accessing [ADD] method. ErrIndex=0;\nNom d'enregistrement vide") 0
+-RENAME "a<b" nil -3
+-LAYER Make "a<b" nil 0
+-LAYER New "a<b" ("r" "p") 0
+-BLOCK "a<b" nil -3
+-STYLE "a<b" nil -2
+put Name "a<b" (ERROR "Automation Error 80200025; [IOdaBlock] Error accessing [NAME] property. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+put Layer "a<b" (ERROR "Automation Error 8020001a; [IAcadPoint] Error accessing [LAYER] property. ErrIndex=0;\n") 0
+CLAYER "a<b" (ERROR "<SETVAR> value not valid for system variable 'CLAYER' : <\\\"a<b\\\">") 0
+ENTMOD "a<b" (T "0") -1
+ENTMOD of a layer "a<b" (T "rem") 0
+-RENAME " e" ("e") 0
+-LAYER Make " e" nil 0
+-LAYER New " e" ("r" "q e" "p") 0
+-BLOCK " e" ("e") 0
+-STYLE " e" ("e") 0
+put Name " e" (ERROR "Automation Error 80200025; [IOdaBlock] Error accessing [NAME] property. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+put Layer " e" (ERROR "Automation Error 8020001a; [IAcadPoint] Error accessing [LAYER] property. ErrIndex=0;\n") 0
+CLAYER " e" (ERROR "<SETVAR> value not valid for system variable 'CLAYER' : <\\\" e\\\">") 0
+ENTMOD " e" (T "0") -1
+ENTMOD of a layer " e" (T "q e") 0
+-RENAME "e " ("e") 0
+-LAYER Make "e " nil 0
+-LAYER New "e " ("r" "p") 0
+-BLOCK "e " nil -3
+-STYLE "e " nil 0
+put Name "e " (ERROR "Automation Error 80200025; [IOdaBlock] Error accessing [NAME] property. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+put Layer "e " (ERROR "Automation Error 8020001a; [IAcadPoint] Error accessing [LAYER] property. ErrIndex=0;\n") 0
+CLAYER "e " (ERROR "<SETVAR> value not valid for system variable 'CLAYER' : <\\\"e \\\">") 0
+ENTMOD "e " (T "0") -1
+ENTMOD of a layer "e " (T "q e") 0
+-RENAME "a\tb" nil -3
+-LAYER Make "a\tb" nil 0
+-LAYER New "a\tb" ("r" "p") 0
+-BLOCK "a\tb" nil -3
+-STYLE "a\tb" nil -2
+put Name "a\tb" (ERROR "Automation Error 80200025; [IOdaBlock] Error accessing [NAME] property. ErrIndex=0;\nNom de tableau de symboles incorrect") 0
+put Layer "a\tb" (ERROR "Automation Error 8020001a; [IAcadPoint] Error accessing [LAYER] property. ErrIndex=0;\n") 0
+CLAYER "a\tb" (ERROR "<SETVAR> value not valid for system variable 'CLAYER' : <\\\"a\tb\\\">") 0
+ENTMOD "a\tb" (T "0") -1
+ENTMOD of a layer "a\tb" (T "ren") 0
+-RENAME "a|b" nil -3
+-LAYER Make "a|b" nil 0
+-LAYER New "a|b" ("r" "p") 0
+-BLOCK "a|b" nil -3
+-STYLE "a|b" nil -2
+put Name "a|b" (ERROR "Automation Error 80200068; [IOdaBlock] Error accessing [NAME] property. ErrIndex=0;\nNom d'enregistrement dupliqué: <object> (E4)") 0
+put Layer "a|b" (ERROR "Automation Error 8020001a; [IAcadPoint] Error accessing [LAYER] property. ErrIndex=0;\n") 0
+CLAYER "a|b" (ERROR "<SETVAR> value not valid for system variable 'CLAYER' : <\\\"a|b\\\">") 0
+ENTMOD "a|b" (NIL "a|b") 0
+ENTMOD of a layer "a|b" (T "a|b") 0
+-RENAME "*b" ("renb") 0
+-LAYER Make "*b" nil 0
+-LAYER New "*b" ("r" "p") 0
+-BLOCK "*b" nil -3
+-STYLE "*b" nil -2
+put Name "*b" "*b27" 0
+put Layer "*b" "0" 0
+CLAYER "*b" "*b" 0
+ENTMOD "*b" (NIL "*b") 0
+ENTMOD of a layer "*b" (T "a|b") 0
+END

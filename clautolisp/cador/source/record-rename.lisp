@@ -31,17 +31,19 @@
     (%rename-followed host 2 old new :insert :dimension)))
 
 (defun %rename-followed-record (host kind object new-name)
-  "Rename the record of the table KIND that OBJECT is, before its Name property is stored."
+  "Rename the record of the table KIND that OBJECT is, before its Name property is stored; the name that it has got."
   (let* ((old (%table-object-name object))
          (new (%com-string new-name))
          (record (cador-find-table-record host kind old))
          (prefix (ecase kind (:block-record "BLOCK:") (:ltype "LTYPE:") (:dimstyle "DIMSTYLE:")))
          (ids (cador-live-collection-ids host)))
-    (when (or (null new) (%refused-record-name-p new)
+    (when (or (null new) (%refused-record-name-p new :bar (not *command-renames-p*))
+              (and (char= #\* (char new 0)) (or *command-renames-p* (not (eq kind :block-record))))
               (if (eq kind :block-record)
                   (%layout-block-name-p old)
                   (member old '("ByLayer" "ByBlock" "Continuous") :test #'string-equal)))
       (%automation-error "Automation Error. Invalid input: ~A cannot be renamed to ~S." old new-name))
+    (when (and (char= #\* (char new 0)) (eq kind :block-record)) (setf new (%allocate-anonymous-block-name host new)))
     (when (and (cador-find-table-record host kind new) (not (string-equal old new)))
       (%automation-error "Automation Error. Duplicate record name: ~A" new))
     (when record
@@ -66,7 +68,7 @@
          (%rename-followed host 3 old new :dimension :leader :tolerance)
          (when (string-equal old (%getvar-string host "DIMSTYLE" ""))
            (host-set-derived-sysvar host "DIMSTYLE" new)))))
-    nil))
+    new))
 
 (defun %followed-record-kind (object)
   "The table of the block, linetype or dimension style OBJECT, or NIL."

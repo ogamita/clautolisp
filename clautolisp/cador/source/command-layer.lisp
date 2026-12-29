@@ -118,11 +118,13 @@ Freeze, Thaw, LOck, Unlock and Description, until RETURN."
              (pop tokens)
              (let ((names (name-token)))
                (when names
-                 (dolist (name (%split-string-on #\, names)) (%ensure-layer host name)))))
+                 (dolist (name (%split-string-on #\, names))
+                   (when (setf name (%name-for-command name :trim t)) (%ensure-layer host name))))))
             ((%command-option-p token "m" "make")
              (pop tokens)
-             (let ((name (name-token)))
+             (let* ((given (name-token)) (name (and given (or (cador-find-table-record host :layer given) (%name-for-command given :trim t)))))
                (when name
+                 (setf name (if (stringp name) name (symbol-table-record-name name)))
                  (%ensure-layer host name)
                  (cond ((%layer-frozen-p host name)
                         (%note-refused-input "~A, a frozen layer" name))

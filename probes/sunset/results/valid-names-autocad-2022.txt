@@ -1,0 +1,344 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+SNVALID "" (nil nil nil)
+SNVALID " " (nil nil nil)
+SNVALID "a " (nil nil nil)
+SNVALID " b" (nil nil nil)
+SNVALID "a b" (T T T)
+SNVALID "a<b" (nil nil nil)
+SNVALID "a>b" (nil nil nil)
+SNVALID "a/b" (nil nil nil)
+SNVALID "a\\b" (nil nil nil)
+SNVALID "a\"b" (nil nil nil)
+SNVALID "a:b" (nil nil nil)
+SNVALID "a;b" (nil nil nil)
+SNVALID "a?b" (nil nil nil)
+SNVALID "a*b" (nil nil nil)
+SNVALID "a|b" (nil nil T)
+SNVALID "a,b" (nil nil nil)
+SNVALID "a=b" (nil nil nil)
+SNVALID "a`b" (nil nil nil)
+SNVALID "*a" (nil nil nil)
+SNVALID "*U" (nil nil nil)
+SNVALID "a.b" (T T T)
+SNVALID "a%b" (T T T)
+SNVALID "a#b" (T T T)
+SNVALID "a@b" (T T T)
+SNVALID "a~b" (T T T)
+SNVALID "a[b" (T T T)
+SNVALID "a(b" (T T T)
+SNVALID "a'b" (T T T)
+SNVALID "a!b" (T T T)
+SNVALID "a&b" (T T T)
+SNVALID "a+b" (T T T)
+SNVALID "a\tb" (nil nil nil)
+SNVALID "a\nb" (nil nil nil)
+SNVALID "aé" (T T T)
+SNVALID "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" (T T T)
+SNVALID "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" (T T T)
+SNVALID ("n" 255) (T T T)
+SNVALID ("n" 256) (T T T)
+layer "" nil nil 0
+layer " " nil nil 0
+layer "a " nil nil 0
+layer " b" nil nil 0
+layer "a b" ("a b") T 0
+layer "a<b" nil nil 0
+layer "a>b" nil nil 0
+layer "a/b" nil nil 0
+layer "a\\b" nil nil 0
+layer "a\"b" nil nil 0
+layer "a:b" nil nil 0
+layer "a;b" nil nil 0
+layer "a?b" nil nil 0
+layer "a*b" nil nil 0
+layer "a|b" nil nil 0
+layer "a,b" nil nil 0
+layer "a=b" nil nil 0
+layer "a`b" nil nil 0
+layer "*a" nil T 0
+layer "*U" nil T 0
+layer "a.b" ("a.b") T 0
+layer "a%b" ("a%b") T 0
+layer "a#b" ("a#b") T 0
+layer "a@b" ("a@b") T 0
+layer "a~b" ("a~b") T 0
+layer "a[b" ("a[b") T 0
+layer "a(b" ("a(b") T 0
+layer "a'b" ("a'b") T 0
+layer "a!b" ("a!b") T 0
+layer "a&b" ("a&b") T 0
+layer "a+b" ("a+b") T 0
+layer "a\tb" nil nil 0
+layer "a\nb" nil nil 0
+layer "aé" ("aé") T 0
+layer "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+layer "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+layer ("n" 255) (("n" 255)) T 0
+layer ("n" 256) (("n" 256)) T 0
+layer by an entity "" nil nil 0
+layer by an entity " " nil nil 0
+layer by an entity "a " nil nil 0
+layer by an entity " b" nil nil 0
+layer by an entity "a b" ("a b") T 0
+layer by an entity "a<b" nil nil 0
+layer by an entity "a>b" nil nil 0
+layer by an entity "a/b" nil nil 0
+layer by an entity "a\\b" nil nil 0
+layer by an entity "a\"b" nil nil 0
+layer by an entity "a:b" nil nil 0
+layer by an entity "a;b" nil nil 0
+layer by an entity "a?b" nil nil 0
+layer by an entity "a*b" nil nil 0
+layer by an entity "a|b" ("a|b") T 0
+layer by an entity "a,b" nil nil 0
+layer by an entity "a=b" nil nil 0
+layer by an entity "a`b" nil nil 0
+layer by an entity "*a" nil T 0
+layer by an entity "*U" nil T 0
+layer by an entity "a.b" ("a.b") T 0
+layer by an entity "a%b" ("a%b") T 0
+layer by an entity "a#b" ("a#b") T 0
+layer by an entity "a@b" ("a@b") T 0
+layer by an entity "a~b" ("a~b") T 0
+layer by an entity "a[b" ("a[b") T 0
+layer by an entity "a(b" ("a(b") T 0
+layer by an entity "a'b" ("a'b") T 0
+layer by an entity "a!b" ("a!b") T 0
+layer by an entity "a&b" ("a&b") T 0
+layer by an entity "a+b" ("a+b") T 0
+layer by an entity "a\tb" nil nil 0
+layer by an entity "a\nb" nil nil 0
+layer by an entity "aé" ("aé") T 0
+layer by an entity "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+layer by an entity "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+layer by an entity ("n" 255) (("n" 255)) T 0
+layer by an entity ("n" 256) (("n" 256)) T 0
+layer by COM "" nil error 0
+layer by COM " " nil error 0
+layer by COM "a " nil error 0
+layer by COM " b" nil error 0
+layer by COM "a b" ("a b") T 0
+layer by COM "a<b" nil error 0
+layer by COM "a>b" nil error 0
+layer by COM "a/b" nil error 0
+layer by COM "a\\b" nil error 0
+layer by COM "a\"b" nil error 0
+layer by COM "a:b" nil error 0
+layer by COM "a;b" nil error 0
+layer by COM "a?b" nil error 0
+layer by COM "a*b" nil error 0
+layer by COM "a|b" ("a|b") T 0
+layer by COM "a,b" nil error 0
+layer by COM "a=b" nil error 0
+layer by COM "a`b" nil error 0
+layer by COM "*a" nil T 0
+layer by COM "*U" nil T 0
+layer by COM "a.b" ("a.b") T 0
+layer by COM "a%b" ("a%b") T 0
+layer by COM "a#b" ("a#b") T 0
+layer by COM "a@b" ("a@b") T 0
+layer by COM "a~b" ("a~b") T 0
+layer by COM "a[b" ("a[b") T 0
+layer by COM "a(b" ("a(b") T 0
+layer by COM "a'b" ("a'b") T 0
+layer by COM "a!b" ("a!b") T 0
+layer by COM "a&b" ("a&b") T 0
+layer by COM "a+b" ("a+b") T 0
+layer by COM "a\tb" nil error 0
+layer by COM "a\nb" nil error 0
+layer by COM "aé" ("aé") T 0
+layer by COM "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+layer by COM "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+layer by COM ("n" 255) (("n" 255)) T 0
+layer by COM ("n" 256) (("n" 256)) T 0
+layer by -LAYER "" nil T 0
+layer by -LAYER " " nil T 0
+layer by -LAYER "a " ("a") T 0
+layer by -LAYER " b" ("b") T 0
+layer by -LAYER "a b" ("a b") T 0
+layer by -LAYER "a<b" nil T 0
+layer by -LAYER "a>b" nil T 0
+layer by -LAYER "a/b" nil T 0
+layer by -LAYER "a\\b" nil T 0
+layer by -LAYER "a\"b" nil T 0
+layer by -LAYER "a:b" nil T 0
+layer by -LAYER "a;b" nil T 0
+layer by -LAYER "a?b" nil T 0
+layer by -LAYER "a*b" nil T 0
+layer by -LAYER "a|b" nil T 0
+layer by -LAYER "a,b" nil T 0
+layer by -LAYER "a=b" nil T 0
+layer by -LAYER "a`b" nil T 0
+layer by -LAYER "*a" nil T 0
+layer by -LAYER "*U" nil T 0
+layer by -LAYER "a.b" ("a.b") T 0
+layer by -LAYER "a%b" ("a%b") T 0
+layer by -LAYER "a#b" ("a#b") T 0
+layer by -LAYER "a@b" ("a@b") T 0
+layer by -LAYER "a~b" ("a~b") T 0
+layer by -LAYER "a[b" ("a[b") T 0
+layer by -LAYER "a(b" ("a(b") T 0
+layer by -LAYER "a'b" ("a'b") T 0
+layer by -LAYER "a!b" ("a!b") T 0
+layer by -LAYER "a&b" ("a&b") T 0
+layer by -LAYER "a+b" ("a+b") T 0
+layer by -LAYER "a\tb" nil T 0
+layer by -LAYER "a\nb" nil T 0
+layer by -LAYER "aé" ("aé") T 0
+layer by -LAYER "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+layer by -LAYER "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+layer by -LAYER ("n" 255) (("n" 255)) T 0
+layer by -LAYER ("n" 256) nil T 0
+block "" nil nil 0
+block " " nil nil 0
+block "a " nil nil 0
+block " b" nil nil 0
+block "a b" ("a b") T 0
+block "a<b" nil nil 0
+block "a>b" nil nil 0
+block "a/b" nil nil 0
+block "a\\b" nil nil 0
+block "a\"b" nil nil 0
+block "a:b" nil nil 0
+block "a;b" nil nil 0
+block "a?b" nil nil 0
+block "a*b" nil nil 0
+block "a|b" nil nil 0
+block "a,b" nil nil 0
+block "a=b" nil nil 0
+block "a`b" nil nil 0
+block "*a" nil nil 0
+block "*U" nil nil 0
+block "a.b" ("a.b") T 0
+block "a%b" ("a%b") T 0
+block "a#b" ("a#b") T 0
+block "a@b" ("a@b") T 0
+block "a~b" ("a~b") T 0
+block "a[b" ("a[b") T 0
+block "a(b" ("a(b") T 0
+block "a'b" ("a'b") T 0
+block "a!b" ("a!b") T 0
+block "a&b" ("a&b") T 0
+block "a+b" ("a+b") T 0
+block "a\tb" nil nil 0
+block "a\nb" nil nil 0
+block "aé" ("aé") T 0
+block "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+block "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+block ("n" 255) (("n" 255)) T 0
+block ("n" 256) (("n" 256)) T 0
+style "" nil nil 0
+style " " nil nil 0
+style "a " nil nil 0
+style " b" nil nil 0
+style "a b" ("a b") T 0
+style "a<b" nil nil 0
+style "a>b" nil nil 0
+style "a/b" nil nil 0
+style "a\\b" nil nil 0
+style "a\"b" nil nil 0
+style "a:b" nil nil 0
+style "a;b" nil nil 0
+style "a?b" nil nil 0
+style "a*b" nil nil 0
+style "a|b" nil nil 0
+style "a,b" nil nil 0
+style "a=b" nil nil 0
+style "a`b" nil nil 0
+style "*a" nil nil 0
+style "*U" nil nil 0
+style "a.b" ("a.b") T 0
+style "a%b" ("a%b") T 0
+style "a#b" ("a#b") T 0
+style "a@b" ("a@b") T 0
+style "a~b" ("a~b") T 0
+style "a[b" ("a[b") T 0
+style "a(b" ("a(b") T 0
+style "a'b" ("a'b") T 0
+style "a!b" ("a!b") T 0
+style "a&b" ("a&b") T 0
+style "a+b" ("a+b") T 0
+style "a\tb" nil nil 0
+style "a\nb" nil nil 0
+style "aé" ("aé") T 0
+style "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+style "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+style ("n" 255) (("n" 255)) T 0
+style ("n" 256) (("n" 256)) T 0
+regapp "" nil nil 0
+regapp " " nil nil 0
+regapp "a " nil nil 0
+regapp " b" nil nil 0
+regapp "a b" ("a b") T 0
+regapp "a<b" nil nil 0
+regapp "a>b" nil nil 0
+regapp "a/b" nil nil 0
+regapp "a\\b" nil nil 0
+regapp "a\"b" nil nil 0
+regapp "a:b" nil nil 0
+regapp "a;b" nil nil 0
+regapp "a?b" nil nil 0
+regapp "a*b" nil nil 0
+regapp "a|b" nil nil 0
+regapp "a,b" nil nil 0
+regapp "a=b" nil nil 0
+regapp "a`b" nil nil 0
+regapp "*a" nil nil 0
+regapp "*U" nil nil 0
+regapp "a.b" ("a.b") T 0
+regapp "a%b" ("a%b") T 0
+regapp "a#b" ("a#b") T 0
+regapp "a@b" ("a@b") T 0
+regapp "a~b" ("a~b") T 0
+regapp "a[b" ("a[b") T 0
+regapp "a(b" ("a(b") T 0
+regapp "a'b" ("a'b") T 0
+regapp "a!b" ("a!b") T 0
+regapp "a&b" ("a&b") T 0
+regapp "a+b" ("a+b") T 0
+regapp "a\tb" nil nil 0
+regapp "a\nb" nil nil 0
+regapp "aé" ("aé") T 0
+regapp "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+regapp "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" ("nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn") T 0
+regapp ("n" 255) (("n" 255)) T 0
+regapp ("n" 256) (("n" 256)) T 0
+layer renamed by COM "" nil error 0
+layer renamed by COM " " nil error 0
+layer renamed by COM "a " nil error 0
+layer renamed by COM " b" nil error 0
+layer renamed by COM "a b" nil T 0
+layer renamed by COM "a<b" nil error 0
+layer renamed by COM "a>b" nil error 0
+layer renamed by COM "a/b" nil error 0
+layer renamed by COM "a\\b" nil error 0
+layer renamed by COM "a\"b" nil error 0
+layer renamed by COM "a:b" nil error 0
+layer renamed by COM "a;b" nil error 0
+layer renamed by COM "a?b" nil error 0
+layer renamed by COM "a*b" nil error 0
+layer renamed by COM "a|b" nil T 0
+layer renamed by COM "a,b" nil error 0
+layer renamed by COM "a=b" nil error 0
+layer renamed by COM "a`b" nil error 0
+layer renamed by COM "*a" nil error 0
+layer renamed by COM "*U" nil error 0
+layer renamed by COM "a.b" nil T 0
+layer renamed by COM "a%b" nil T 0
+layer renamed by COM "a#b" nil T 0
+layer renamed by COM "a@b" nil T 0
+layer renamed by COM "a~b" nil T 0
+layer renamed by COM "a[b" nil T 0
+layer renamed by COM "a(b" nil T 0
+layer renamed by COM "a'b" nil T 0
+layer renamed by COM "a!b" nil T 0
+layer renamed by COM "a&b" nil T 0
+layer renamed by COM "a+b" nil T 0
+layer renamed by COM "a\tb" nil error 0
+layer renamed by COM "a\nb" nil error 0
+layer renamed by COM "aé" nil T 0
+layer renamed by COM "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" nil T 0
+layer renamed by COM "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn" nil T 0
+layer renamed by COM ("n" 255) nil T 0
+layer renamed by COM ("n" 256) nil T 0
+END

@@ -1369,6 +1369,7 @@ happens (it purges beforehand)."
                  (not (equal name "?")))
       (return-from %cmd-block tokens))
     (pop tokens)
+    (setf name (or (%name-for-command name) (return-from %cmd-block nil)))
     (let ((base (%command-token-point (first tokens))))
       (unless base (return-from %cmd-block tokens))
       (pop tokens)
@@ -1808,6 +1809,15 @@ and one column are an insert without any. (BricsCAD V26, probe-more-commands-6.l
                         ;; the layer of the dimensions' points is never plotted
                         (when (equalp name "Defpoints") (list (cons 290 0)))))))
   name)
+
+(defun %name-for-command (text &key trim)
+  "The name TEXT that a command is given for a new record, or NIL, noted, when no record can have it. BricsCAD, or both with TRIM, leave
+out the blanks around it (probe-valid-names.lsp and -2)."
+  (let ((name (if (or trim (%bricscad-p)) (string-trim " " text) text)))
+    (cond ((or (%refused-record-name-p name) (char= #\* (char name 0)) (and (< 255 (length name)) (eq :autocad (%current-product))))
+           (%note-refused-input "~A, which cannot be a name" text)
+           nil)
+          (t name))))
 
 (defun %layer-color-number (token)
   "The ACI number -LAYER's Color option TOKEN names (1-255, or a standard

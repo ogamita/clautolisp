@@ -6950,7 +6950,9 @@ Companion to %HOST-SYSVAR-STRING."
            nil))
       (t
        (let ((reserved (if permit-bar "<>/\\\":?*,=`;" "<>/\\\":?*|,=`;")))
-         (if (find-if (lambda (c) (find c reserved)) value)
+         ;; nor characters of control, nor a blank at either end (probe-valid-names.lsp)
+         (if (or (find-if (lambda (c) (or (< (char-code c) 32) (find c reserved))) value)
+                 (char= #\Space (char value 0)) (char= #\Space (char value (1- (length value)))))
              nil
              (autolisp-true)))))))
 
@@ -7969,7 +7971,7 @@ truncated; nil is no index on AutoCAD, an error on BricsCAD."
     ;; AutoCAD 2022 resets ERRNO on a REGAPP that registers the name
     ;; (errkeep-probe), and sets 83 on one whose name is registered already
     ;; (ee4 / ee5 probes, 2026-12-21)
-    (if (autolisp-true-p (builtin-snvalid app))
+    (if (autolisp-true-p (builtin-snvalid app (if (eq (%vendor-product) :bricscad) 1 0)))
         (let ((result (host-regapp (current-evaluation-host) app-string)))
           (errno-and-return (if (or result (not (eq (%vendor-product) :autocad))) 0 83)
                             result))

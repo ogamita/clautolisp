@@ -2237,7 +2237,7 @@ name and a LEADER without points; the other dialects none. Measured 2026-12-22 (
            (let ((tag (and (string-equal "ATTDEF" (or (%data-type-string pure) "")) (%group (clautolisp.drawing:attribute-parts pure) 2 nil))))
              (and (stringp tag) (find #\Space tag))))
          (invalid-name-p (name)
-           (or (string= name "") (find-if (lambda (c) (find c "<>/\\\":;?*|,=`")) name))))
+           (or (%refused-record-name-p name :bar t) (and (char= #\* (char name 0)) (not (%bricscad-p))))))
     (let* ((bricscad
              (and (or (let ((layer (value 8)))
                         (and (stringp layer) (string/= layer "") (invalid-name-p layer)))
@@ -2548,6 +2548,15 @@ probe-entmod-group-twice.lsp)."
                 else unless done collect (progn (setf done t) (cons 1 whole))))
         pure)))
 
+(defun %with-trimmed-layer (data)
+  "The groups DATA for ENTMAKE: BricsCAD leaves out the blanks around the name of the layer, AutoCAD refuses it
+(probe-valid-names.lsp)."
+  (let* ((pair (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) 8))) data))
+         (name (and pair (%com-string (cdr pair)))) (own (and name (string-trim " " name))))
+    (cond ((or (null name) (string= own name) (string= own "") (null (%current-product))) data)
+          (t (%report-entity-group "ENTITY" "a layer with a blank before or after its name" "nil, nothing made" "the name without it")
+             (if (%bricscad-p) (substitute (cons (car pair) own) pair data :test #'eq) data)))))
+
 (defun %host-add-entity (host data operator-name &optional owner)
   "Shared worker for HOST-ENTMAKE / HOST-ENTMAKEX. Validate + normalise
 DATA against the entity-family registry (clautolisp.drawing), add the
@@ -2566,6 +2575,7 @@ and bricscad additionally warn."
   (when (member operator-name '(entmake entmakex))
     (%vet-pointer-groups data operator-name))
   (setf clautolisp.autolisp-runtime:*entmake-failure-reason* nil)
+  (when (member operator-name '(entmake entmakex)) (setf data (%with-trimmed-layer data)))
   (let* ((pure (%normalise-text-alignment
                 (%normalise-entmade-arc-angles
                  (let ((pure (al-data->pure data operator-name host)))
@@ -2746,11 +2756,12 @@ a SEQEND closes it."
 ;;; with name "*U" plus bit 0 of the 70 flags; the actual "*U<n>" name
 ;;; is allocated at open and returned by the closing ENDBLK.
 
-(defun %allocate-anonymous-block-name (host)
+(defun %allocate-anonymous-block-name (host &optional (given "*U"))
   "A fresh \"*U<n>\" anonymous-block name not present in the
-:block-record table."
-  (loop for n from 0
-        for name = (format nil "*U~D" n)
+:block-record table; with the letters of GIVEN, a name that begins with *."
+  (loop with letters = (string-right-trim "0123456789" given)
+        for n from 0
+        for name = (format nil "~A~D" letters n)
         unless (cador-find-table-record host :block-record name)
           return name))
 
@@ -2782,9 +2793,16 @@ ERRNO 43: not done.)"
        (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :invalid-block-name)
        nil)
       (t
-       (when (and (integerp flags) (logbitp 0 flags)
-                  (string-equal name "*U"))
-         (setf name (%allocate-anonymous-block-name host)
+       (when (and (%current-product) (char= #\* (char name 0)) (not (%layout-block-name-p name))
+                  (not (and (integerp flags) (logbitp 0 flags))))
+         (%report-entity-group "BLOCK" "a name that begins with * without the flag 1" "nil, nothing made" "a block with a number after that name")
+         (when (eq :autocad (%current-product))
+           (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :invalid-block-name)
+           (return-from %entmake-open-block nil)))
+       (when (if (and (%current-product) (char= #\* (char name 0)) (not (%layout-block-name-p name)))
+                 (or (%bricscad-p) (not (cador-find-table-record host :block-record name)))
+                 (and (integerp flags) (logbitp 0 flags) (string-equal name "*U")))
+         (setf name (%allocate-anonymous-block-name host (if (%bricscad-p) name "*U"))
                pure (substitute-if (cons 2 name) (lambda (pair) (and (consp pair) (eql 2 (car pair)))) pure)))
        ;; Redefinition: the new run replaces the old definition — its
        ;; previous contents are erased now, so the entities entmade
@@ -2907,15 +2925,15 @@ not stored (a 5 group is the record's handle): %TBLSEARCH-VIEW-GROUPS.")
     (and (equalp "STYLE" (%data-type-string pure)) (equal "" (value 2)) (stringp (value 3))
          (logtest 1 (or (value 70) 0)))))
 
-(defun %refused-record-name-p (name)
+(defun %refused-record-name-p (name &key bar)
   "True when neither product's ENTMAKE takes NAME for a symbol-table record: it
-is empty, has one of <>/\\\":;?*|,=` or a space at either end. AutoCAD 2022
+is empty, has one of <>/\\\":;?*|,=`, a character of control or a space at either end. BAR permits |. AutoCAD 2022
 takes a \"*\" in front, \"*A9\"; BricsCAD V25 / V27 do not -- but for a VPORT's
-\"*Active\". Measured 2026-12-22 (probe-catalogue-gaps-3.lsp and -4.lsp)."
+\"*Active\". Measured 2026-12-22 (probe-catalogue-gaps-3.lsp and -4.lsp) and 2026-12-29 (probe-valid-names.lsp and -2)."
   (or (string= name "")
       (char= #\Space (char name 0))
       (char= #\Space (char name (1- (length name))))
-      (find-if (lambda (c) (find c "<>/\\\":;?*|,=`"))
+      (find-if (lambda (c) (or (< (char-code c) 32) (find c (if bar "<>/\\\":;?*,=`" "<>/\\\":;?*|,=`"))))
                name :start (if (char= #\* (char name 0)) 1 0))))
 
 (defun %autocad-table-record-refusal (host pure)
@@ -2952,6 +2970,7 @@ trm-probe / trm2-probe / tr-probe), where BricsCAD takes far more:
                      (name (and name-pair (stringp (cdr name-pair)) (cdr name-pair)))
                      (kind (cdr (assoc type *entmake-table-record-kinds* :test #'equalp))))
                 (cond
+                  ((and (eq kind :style) name (string/= name "") (char= #\* (char name 0))) 1032)
                   ((and name (%refused-record-name-p name) (not (%shape-style-p pure)))
                    (if (and (string/= name "") (not (%refused-record-name-p (remove #\| name))))
                        1052
@@ -3443,7 +3462,7 @@ A multileader has groups of its own with such codes."
       ;; nothing of a viewport, not even its extended data (probe-entmod-viewport.lsp); BricsCAD's ERRNO stays 0
       ((equalp old-type "VIEWPORT") 54)
       ((and (stringp layer)
-            (or (string= layer "") (find-if (lambda (c) (find c "<>/\\\":;?*|,=`")) layer)))
+            (or (%refused-record-name-p layer :bar t) (and (char= #\* (char layer 0)) (not bricscad))))
        (if bricscad -1 25))
       ((null old-type) nil)
       ((and type (not (string-equal type old-type))) 24)
@@ -3636,6 +3655,12 @@ XData cell if any (see above)."
     ;; change, as AutoCAD 2022 does -- (entmod (subst '(70 . 4) ...)) locks
     ;; the layer (layer-record-entmod-and-layer-lock). It returned nil.
     (let ((record (%find-table-record-by-id host handle)))
+      ;; a name that no layer can have (probe-valid-names-2.lsp)
+      (when (and record (eq :layer (symbol-table-record-kind record)))
+        (let ((name (%last-group 2 pure)))
+          (when (and (stringp name) (not (string-equal name (symbol-table-record-name record))) 
+                     (or (%refused-record-name-p name) (and (char= #\* (char name 0)) (%bricscad-p))))
+            (return-from host-entmod nil))))
       (when record
         (return-from host-entmod
           (and (case (symbol-table-record-kind record)
