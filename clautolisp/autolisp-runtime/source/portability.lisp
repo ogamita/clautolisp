@@ -1439,6 +1439,31 @@ does; the others follow AutoCAD, but for VLR-OWNER-REMOVE and VLR-NOTIFICATION."
    ("probe" . "probes/sunset/probe-reactor-functions-2.lsp")))
 
 (register-dialect-warning
+ :tag "member-value"
+ :title "a value given to a property or a method that the products take in another way"
+ :kind :vendor-divergence
+ :strict :warn
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [member-value] in C:DEMO: VLAX-PUT given :vlax-false: true, as every symbol; 0 is false on AutoCAD, false on BricsCAD"
+ :dialects
+ "Points: AutoCAD 2022 takes only an array of three doubles by VLAX-PUT-PROPERTY,
+VLAX-INVOKE-METHOD and the functions VLA-..., and only a list of three reals (no integers) by
+VLAX-PUT and VLAX-INVOKE; everything else is an error. BricsCAD V25 takes lists and arrays by all
+of them, with integers too, and makes three coordinates of two or four. VLAX-PUT of :vlax-false to
+a boolean property makes it true on AutoCAD: give 0. nil for a boolean is an error on AutoCAD,
+false on BricsCAD. VLAX-INVOKE with a variant is an error on AutoCAD, and with GetBoundingBox it
+leaves the variables as they are. T as a string is \"-1\" on AutoCAD, \"True\" on BricsCAD.
+Document.SetVariable of a number given as a string, Delete of an erased object, and VLAX-FOR or
+VLAX-MAP-COLLECTION of what is no collection are errors on AutoCAD only. The dialects of AutoCAD
+and of BricsCAD do as the product does; those of no product take the values, as BricsCAD does."
+ :rationale
+ "A program written on BricsCAD stops with an error on AutoCAD, or hides nothing where it should."
+ :references
+ '(("probe" . "probes/sunset/probe-members-by-name.lsp")
+   ("probe" . "probes/sunset/probe-members-by-name-2.lsp")))
+
+(register-dialect-warning
  :tag "automation-value"
  :title "a value that a safe array or a variant converts in another way"
  :kind :vendor-divergence

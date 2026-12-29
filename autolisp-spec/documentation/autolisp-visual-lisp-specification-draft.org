@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.135
+#+VERSION: 0.14.136
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,20 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: what properties and methods of ActiveX objects take
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-members-by-name.lsp~, ~-2.lsp~).
+- What is given is converted as a VARIANT of Windows: for an integer a real is rounded, a half to the even one (BricsCAD drops the fraction of a real that is in no VARIANT); a string that is a number, with spaces around it or with an exponent, is taken for the number, for an integer only when it is integral; a number is its text for a string: ~5~ gives ~"5"~, ~1e20~ ~"1E+20"~. Other strings, ~nil~, symbols and lists are errors. The decimal separator is that of Windows.
+- ~T~ and ~:vlax-true~ are -1 for a number, ~:vlax-false~ 0. For a string ~T~ is ~"-1"~ on AutoCAD, ~"True"~ on BricsCAD. For a boolean every number but 0 is true; ~nil~ is an error on AutoCAD, false on BricsCAD.
+- ~vlax-put~ of ~:vlax-false~ to the property ~Visible~ makes the object visible on AutoCAD 2022: ~0~ hides it.
+- Points on AutoCAD: ~vlax-put-property~, ~vlax-invoke-method~ and the functions ~vla-~ take an array of three doubles, in a VARIANT or not; a list, an array of integers and one of two or four elements are errors. ~vlax-put~ and ~vlax-invoke~ take a list of three reals; one integer in it, a VARIANT and a SAFEARRAY are errors. ~vlax-invoke~ takes no VARIANT for another argument either.
+- Points on BricsCAD: lists and arrays are taken by all, of integers too; a third coordinate that lacks is 0, a fourth is left out. An array of VARIANTs is an error on both products.
+- A wrong number of arguments is an error on both: ~Move~ with three, ~Update~ with one, ~IntersectWith~ with one.
+- ~vlax-invoke~ with ~GetBoundingBox~ leaves the output variables as they are on AutoCAD; ~vlax-invoke-method~ and ~vla-getboundingbox~ set them.
+- ~vlax-vla-object->ename~ of an erased object is ~nil~; ~vlax-property-available-p~ and ~vlax-method-applicable-p~ answer for it as before. ~Delete~ of it is an error on AutoCAD, ~nil~ on BricsCAD.
+- ~vlax-typeinfo-available-p~ is ~T~ for the application and for an entity.
+- On BricsCAD ~vlax-for~ and ~vlax-map-collection~ of an object that is no collection give it back, ~vlax-for~ without a body the collection; on AutoCAD they are an error and ~nil~.
+- ~SetVariable~ with a string for a variable that is a number is an error on AutoCAD; BricsCAD takes the number.
 
 *** Measured: the functions of reactors
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-reactor-functions.lsp~, ~-2.lsp~).

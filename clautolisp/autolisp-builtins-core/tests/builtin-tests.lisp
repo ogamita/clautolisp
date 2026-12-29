@@ -9366,7 +9366,7 @@ OPEN diagnostic lines and the file's first octets (up to 6)."
     (reset-autolisp-symbol-table)
     (is (equal "T" (str "(progn (vl-load-com)
                   (setq lay (vla-item (vla-get-layers (vla-get-activedocument (vlax-get-acad-object))) \"0\"))
-                  (vl-prin1-to-string (vl-catch-all-error-p (vl-catch-all-apply 'vla-put-freeze (list lay 7)))))")))
+                  (vl-prin1-to-string (vl-catch-all-error-p (vl-catch-all-apply 'vla-put-freeze (list lay \"abc\")))))")))
     ;; An entity's Visible is group 60.
     (reset-autolisp-symbol-table)
     (is (equal "(:VLAX-TRUE :VLAX-FALSE 1)"

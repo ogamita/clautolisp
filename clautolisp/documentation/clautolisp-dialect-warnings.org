@@ -1849,6 +1849,42 @@ A program that works on one product hears of other events, or stops with an erro
 - probe: probes/sunset/probe-reactor-functions.lsp
 - probe: probes/sunset/probe-reactor-functions-2.lsp
 
+** =[member-value]= --- a value given to a property or a method that the products take in another way
+
+*** Message
+
+: [member-value] in C:DEMO: VLAX-PUT given :vlax-false: true, as every symbol; 0 is false on AutoCAD, false on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+Points: AutoCAD 2022 takes only an array of three doubles by VLAX-PUT-PROPERTY,
+VLAX-INVOKE-METHOD and the functions VLA-..., and only a list of three reals (no integers) by
+VLAX-PUT and VLAX-INVOKE; everything else is an error. BricsCAD V25 takes lists and arrays by all
+of them, with integers too, and makes three coordinates of two or four. VLAX-PUT of :vlax-false to
+a boolean property makes it true on AutoCAD: give 0. nil for a boolean is an error on AutoCAD,
+false on BricsCAD. VLAX-INVOKE with a variant is an error on AutoCAD, and with GetBoundingBox it
+leaves the variables as they are. T as a string is "-1" on AutoCAD, "True" on BricsCAD.
+Document.SetVariable of a number given as a string, Delete of an erased object, and VLAX-FOR or
+VLAX-MAP-COLLECTION of what is no collection are errors on AutoCAD only. The dialects of AutoCAD
+and of BricsCAD do as the product does; those of no product take the values, as BricsCAD does.
+
+*** Why it matters
+
+A program written on BricsCAD stops with an error on AutoCAD, or hides nothing where it should.
+
+*** References
+
+- probe: probes/sunset/probe-members-by-name.lsp
+- probe: probes/sunset/probe-members-by-name-2.lsp
+
 ** =[automation-value]= --- a value that a safe array or a variant converts in another way
 
 *** Message

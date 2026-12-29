@@ -5769,7 +5769,7 @@ notices until it matters."
 
 (defun vlax-collection-items (collection)
   "The members of COLLECTION, through the hook the builtins layer
-installs. The runtime cannot reach the host COM protocol, and the
+installs; :NONE when BricsCAD gives back what is no collection. The runtime cannot reach the host COM protocol, and the
 compiler cannot either -- both ask this."
   (funcall *vlax-collection-items-hook* collection))
 
@@ -5791,8 +5791,13 @@ builtins layer installs (the runtime cannot reach the host COM protocol)."
        :invalid-foreach-binding
        "VLAX-FOR binding name must be an AutoLISP symbol, got ~S." name))
     (check-vlax-collection-support)
-    (let ((items (vlax-collection-items
-                  (autolisp-eval (second arguments) context))))
+    (let* ((collection (autolisp-eval (second arguments) context))
+           (items (vlax-collection-items collection)))
+      ;; BricsCAD gives back what is no collection, and a collection when there is nothing to do with its members
+      ;; (probe-members-by-name.lsp)
+      (when (or (eq :none items)
+                (and (null body) (eq :bricscad (%current-dialect-product context))))
+        (return-from eval-vlax-for-form collection))
       (unwind-protect
            (progn
              (push-dynamic-frame context)

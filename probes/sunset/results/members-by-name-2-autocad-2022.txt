@@ -1,0 +1,292 @@
+product "AutoCAD"
+(vlax-put-property VL (QUOTE COLOR) 2) -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 2 errno 0
+(vlax-put-property VL (QUOTE COLOR) 2.5) -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 2 errno 0
+(vlax-put-property VL (QUOTE COLOR) 3.5) -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 4 errno 0
+(vlax-put-property VL (QUOTE COLOR) 4.49) -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 4 errno 0
+(vlax-put-property VL (QUOTE COLOR) "6") -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 6 errno 0
+(vlax-put-property VL (QUOTE COLOR) "2.7") -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 6 errno 0
+(vlax-put-property VL (QUOTE COLOR) "abc") -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 6 errno 0
+(vlax-put-property VL (QUOTE COLOR) "") -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 6 errno 0
+(vlax-put-property VL (QUOTE COLOR) T) -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 6 errno 0
+(vlax-put-property VL (QUOTE COLOR) :vlax-true) -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 6 errno 0
+(vlax-put-property VL (QUOTE COLOR) :vlax-false) -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 0 errno 0
+(vlax-put-property VL (QUOTE COLOR) (vlax-make-variant 7)) -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 7 errno 0
+(vlax-put-property VL (QUOTE COLOR) (vlax-make-variant "5")) -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 5 errno 0
+(vlax-put-property VL (QUOTE COLOR) (vlax-make-variant 3.5)) -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 4 errno 0
+(vlax-put-property VL (QUOTE COLOR) (QUOTE (1))) -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 4 errno 0
+(vlax-put-property VL (QUOTE COLOR) (QUOTE RED)) -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 4 errno 0
+(vlax-put-property VL (QUOTE COLOR) EL) -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 4 errno 0
+(vlax-put-property VL (QUOTE COLOR) 300.0) -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 4 errno 0
+(vlax-put-property VL (QUOTE COLOR) 1.0e+10) -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 4 errno 0
+(vlax-put-property VL (QUOTE COLOR) "-1") -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 4 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) 2) -> nil errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 2.0000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) 2.5) -> nil errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 2.5000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) "3.5") -> ERROR errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 2.5000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) "4") -> nil errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 4.0000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) "3,5") -> nil errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 3.5000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) " 6 ") -> nil errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 6.0000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) "1e1") -> nil errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 10.0000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) "abc") -> ERROR errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 10.0000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) "") -> ERROR errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 10.0000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) T) -> ERROR errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 10.0000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) :vlax-true) -> ERROR errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 10.0000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) (vlax-make-variant 7)) -> nil errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 7.0000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) (vlax-make-variant "5")) -> nil errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 5.0000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) (QUOTE (1.0))) -> ERROR errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 5.0000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) VL) -> ERROR errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 5.0000 errno 0
+(vlax-put-property VT (QUOTE HEIGHT) (vlax-make-variant 0.5 4)) -> nil errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 0.5000 errno 0
+(vlax-put-property VT (QUOTE TEXTSTRING) "a") -> nil errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "a" errno 0
+(vlax-put-property VT (QUOTE TEXTSTRING) 5) -> nil errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "5" errno 0
+(vlax-put-property VT (QUOTE TEXTSTRING) 5.5) -> nil errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "5,5" errno 0
+(vlax-put-property VT (QUOTE TEXTSTRING) 100000.0) -> nil errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "100000" errno 0
+(vlax-put-property VT (QUOTE TEXTSTRING) 1.0e+20) -> nil errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "1E+20" errno 0
+(vlax-put-property VT (QUOTE TEXTSTRING) -3) -> nil errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "-3" errno 0
+(vlax-put-property VT (QUOTE TEXTSTRING) T) -> nil errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "-1" errno 0
+(vlax-put-property VT (QUOTE TEXTSTRING) :vlax-true) -> nil errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "-1" errno 0
+(vlax-put-property VT (QUOTE TEXTSTRING) (QUOTE SYM)) -> ERROR errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "-1" errno 0
+(vlax-put-property VT (QUOTE TEXTSTRING) (vlax-make-variant "b")) -> nil errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "b" errno 0
+(vlax-put-property VT (QUOTE TEXTSTRING) (vlax-make-variant 8)) -> nil errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "8" errno 0
+(vlax-put-property VT (QUOTE TEXTSTRING) (QUOTE ("a"))) -> ERROR errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "8" errno 0
+(vlax-put-property VT (QUOTE TEXTSTRING) VL) -> ERROR errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "8" errno 0
+(vlax-put-property VL (QUOTE VISIBLE) :vlax-false) -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> 0 errno 0
+(vlax-put-property VL (QUOTE VISIBLE) 0) -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> 0 errno 0
+(vlax-put-property VL (QUOTE VISIBLE) 1) -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> -1 errno 0
+(vlax-put-property VL (QUOTE VISIBLE) 2.0) -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> -1 errno 0
+(vlax-put-property VL (QUOTE VISIBLE) -1) -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> -1 errno 0
+(vlax-put-property VL (QUOTE VISIBLE) "0") -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> 0 errno 0
+(vlax-put-property VL (QUOTE VISIBLE) "1") -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> -1 errno 0
+(vlax-put-property VL (QUOTE VISIBLE) "true") -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> -1 errno 0
+(vlax-put-property VL (QUOTE VISIBLE) "abc") -> ERROR errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> -1 errno 0
+(vlax-put-property VL (QUOTE VISIBLE) (vlax-make-variant 0)) -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> 0 errno 0
+(vlax-put-property VL (QUOTE VISIBLE) (vlax-make-variant :vlax-false)) -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> 0 errno 0
+(vlax-put-property VL (QUOTE VISIBLE) (QUOTE X)) -> ERROR errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> 0 errno 0
+(vlax-put VL (QUOTE VISIBLE) :vlax-false) -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> -1 errno 0
+(vlax-put VL (QUOTE VISIBLE) 0) -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> 0 errno 0
+(vlax-put VL (QUOTE VISIBLE) 1) -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> -1 errno 0
+(vlax-put VL (QUOTE VISIBLE) nil) -> ERROR errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> -1 errno 0
+(vlax-put VL (QUOTE VISIBLE) T) -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> -1 errno 0
+(vlax-put VL (QUOTE VISIBLE) "0") -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> 0 errno 0
+(vlax-put-property VL (QUOTE STARTPOINT) P1) -> nil errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 2.0000 0.0000 ) errno 0
+(vlax-put-property VL (QUOTE STARTPOINT) (vlax-variant-value P2)) -> nil errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (4.0000 6.0000 0.0000 ) errno 0
+(vlax-put-property VL (QUOTE STARTPOINT) (vlax-make-variant (QUOTE (1.0 2.0 3.0)))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (4.0000 6.0000 0.0000 ) errno 0
+(vlax-put-property VL (QUOTE STARTPOINT) (vlax-safearray-fill (vlax-make-safearray vlax-vbInteger (QUOTE (0 . 2))) (QUOTE (7 8 9)))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (4.0000 6.0000 0.0000 ) errno 0
+(vlax-put-property VL (QUOTE STARTPOINT) (vlax-safearray-fill (vlax-make-safearray vlax-vbDouble (QUOTE (0 . 1))) (QUOTE (1.0 2.0)))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (4.0000 6.0000 0.0000 ) errno 0
+(vlax-put-property VL (QUOTE STARTPOINT) (vlax-safearray-fill (vlax-make-safearray vlax-vbDouble (QUOTE (0 . 3))) (QUOTE (1.0 2.0 3.0 4.0)))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (4.0000 6.0000 0.0000 ) errno 0
+(vlax-put-property VL (QUOTE STARTPOINT) (vlax-safearray-fill (vlax-make-safearray vlax-vbVariant (QUOTE (0 . 2))) (QUOTE (3 4 5)))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (4.0000 6.0000 0.0000 ) errno 0
+(vlax-put-property VL (QUOTE STARTPOINT) (vlax-safearray-fill (vlax-make-safearray vlax-vbDouble (QUOTE (1 . 3))) (QUOTE (6.0 6.0 6.0)))) -> nil errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (6.0000 6.0000 6.0000 ) errno 0
+(vlax-put-property VL (QUOTE STARTPOINT) "a") -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (6.0000 6.0000 6.0000 ) errno 0
+(vlax-put-property VL (QUOTE STARTPOINT) EL) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (6.0000 6.0000 6.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) (QUOTE (1.0 2.0 3.0))) -> nil errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 2.0000 3.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) (QUOTE (4 5 6))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 2.0000 3.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) (QUOTE (4.0 5 6))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 2.0000 3.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) (QUOTE (7.0 8.0))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 2.0000 3.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) (QUOTE (7.0 8.0 9.0 1.0))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 2.0000 3.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) (QUOTE ("1" "2" "3"))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 2.0000 3.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) (vlax-variant-value P2)) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 2.0000 3.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) P1) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 2.0000 3.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) (QUOTE (1.0 2.0 nil))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 2.0000 3.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) (QUOTE (1.0 2.0 . 3.0))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 2.0000 3.0000 ) errno 0
+(vlax-put VL (QUOTE NORMAL) (QUOTE (0.0 0.0 2.0))) -> nil errno 0
+(vlax-get VL (QUOTE NORMAL)) -> (0.0000 0.0000 1.0000 ) errno 0
+(vlax-put VL (QUOTE NORMAL) (QUOTE (0.0 0.0 0.0))) -> ERROR errno 0
+(vlax-get VL (QUOTE NORMAL)) -> (0.0000 0.0000 1.0000 ) errno 0
+(vlax-put VL (QUOTE NORMAL) (QUOTE (0.0 0.0 1.0))) -> nil errno 0
+(vlax-get VL (QUOTE NORMAL)) -> (0.0000 0.0000 1.0000 ) errno 0
+(vlax-put VP (QUOTE COORDINATES) (QUOTE (0.0 0.0 5.0 0.0 5.0 5.0))) -> nil errno 0
+(vlax-get VP (QUOTE COORDINATES)) -> (0.0000 0.0000 5.0000 0.0000 5.0000 5.0000 ) errno 0
+(vlax-put VP (QUOTE COORDINATES) (QUOTE (0 0 6 0 6 6))) -> ERROR errno 0
+(vlax-get VP (QUOTE COORDINATES)) -> (0.0000 0.0000 5.0000 0.0000 5.0000 5.0000 ) errno 0
+(vlax-put VP (QUOTE COORDINATES) (QUOTE (0.0 0.0 5.0))) -> ERROR errno 0
+(vlax-get VP (QUOTE COORDINATES)) -> (0.0000 0.0000 5.0000 0.0000 5.0000 5.0000 ) errno 0
+(vlax-put VP (QUOTE COORDINATES) (QUOTE (0.0 0.0 7.0 0.0))) -> nil errno 0
+(vlax-get VP (QUOTE COORDINATES)) -> (0.0000 0.0000 7.0000 0.0000 ) errno 0
+(vla-put-LayerOn L0 0) -> nil errno 0
+(vla-get-LayerOn L0) -> :vlax-false errno 0
+(vla-put-LayerOn L0 1) -> nil errno 0
+(vla-get-LayerOn L0) -> :vlax-true errno 0
+(vla-put-LayerOn L0 nil) -> ERROR errno 0
+(vla-get-LayerOn L0) -> :vlax-true errno 0
+(vla-put-LayerOn L0 T) -> nil errno 0
+(vla-get-LayerOn L0) -> :vlax-true errno 0
+(vla-put-LayerOn L0 "0") -> nil errno 0
+(vla-get-LayerOn L0) -> :vlax-false errno 0
+(vla-put-LayerOn L0 :vlax-true) -> nil errno 0
+(vlax-put L0 (QUOTE LAYERON) 0) -> nil errno 0
+(vlax-get L0 (QUOTE LAYERON)) -> 0 errno 0
+(vlax-put L0 (QUOTE LAYERON) -1) -> nil errno 0
+(vlax-get L0 (QUOTE LAYERON)) -> -1 errno 0
+(vla-put-LineWeight VL "25") -> nil errno 0
+(vla-get-LineWeight VL) -> 25 errno 0
+(vla-put-LineWeight VL 13.0) -> nil errno 0
+(vla-get-LineWeight VL) -> 13 errno 0
+(vla-put-LineWeight VL 14) -> ERROR errno 0
+(vla-put-LinetypeScale VL 2) -> nil errno 0
+(vla-get-LinetypeScale VL) -> 2.0000 errno 0
+(vla-put-LinetypeScale VL "3") -> nil errno 0
+(vla-get-LinetypeScale VL) -> 3.0000 errno 0
+(vla-put-Radius VC "2.5") -> ERROR errno 0
+(vla-get-Radius VC) -> 2.0000 errno 0
+(vla-put-Radius VC 3) -> nil errno 0
+(vla-get-Radius VC) -> 3.0000 errno 0
+(vla-put-Alignment VT 4.0) -> nil errno 0
+(vla-get-Alignment VT) -> 4 errno 0
+(vla-put-Alignment VT "0") -> nil errno 0
+(vla-get-Alignment VT) -> 0 errno 0
+(vla-put-Layer VL 5) -> ERROR errno 0
+(vla-put-Layer VL (QUOTE RF-L1)) -> ERROR errno 0
+(vla-get-Layer VL) -> "0" errno 0
+(vla-put-Linetype VL 0) -> ERROR errno 0
+(vla-get-Linetype VL) -> "ByLayer" errno 0
+(vla-Move VL P1 P2) -> nil errno 0
+(vla-Move VL (vlax-variant-value P1) (vlax-variant-value P2)) -> nil errno 0
+(vla-Move VL (QUOTE (0.0 0.0 0.0)) (QUOTE (1.0 1.0 0.0))) -> ERROR errno 0
+(vla-Move VL (QUOTE (0 0 0)) (QUOTE (1 1 0))) -> ERROR errno 0
+(vlax-invoke VL (QUOTE MOVE) (QUOTE (0 0 0)) (QUOTE (1 1 0))) -> ERROR errno 0
+(vlax-invoke VL (QUOTE MOVE) (QUOTE (0.0 0.0 0.0)) (QUOTE (1 1 0))) -> ERROR errno 0
+(vlax-invoke VL (QUOTE MOVE) (QUOTE (0.0 0.0)) (QUOTE (1.0 1.0))) -> ERROR errno 0
+(vlax-invoke VL (QUOTE MOVE) (vlax-variant-value P1) (vlax-variant-value P2)) -> ERROR errno 0
+(vlax-invoke VL (QUOTE MOVE) P1 P2) -> ERROR errno 0
+(vlax-invoke VL (QUOTE ROTATE) (QUOTE (0.0 0.0 0.0)) 1) -> nil errno 0
+(vlax-invoke VL (QUOTE ROTATE) (QUOTE (0.0 0.0 0.0)) "1") -> nil errno 0
+(vlax-invoke VL (QUOTE ROTATE) (QUOTE (0.0 0.0 0.0)) T) -> nil errno 0
+(vlax-invoke VL (QUOTE SCALEENTITY) (QUOTE (0.0 0.0 0.0)) 0) -> ERROR errno 0
+(vlax-invoke VL (QUOTE SCALEENTITY) (QUOTE (0.0 0.0 0.0)) 2) -> nil errno 0
+(vlax-invoke MS (QUOTE ADDTEXT) "a" (QUOTE (0.0 0.0 0.0)) 1) -> <AcDbText> errno 0
+(vlax-invoke MS (QUOTE ADDTEXT) 5 (QUOTE (0.0 0.0 0.0)) 1) -> <AcDbText> errno 0
+(vla-get-TextString (vlax-invoke MS (QUOTE ADDTEXT) 5 (QUOTE (0.0 0.0 0.0)) 1)) -> "5" errno 0
+(vlax-invoke MS (QUOTE ADDTEXT) nil (QUOTE (0.0 0.0 0.0)) 1) -> ERROR errno 0
+(vlax-invoke MS (QUOTE ADDTEXT) "a" (QUOTE (0.0 0.0 0.0)) "2") -> <AcDbText> errno 0
+(vlax-invoke MS (QUOTE ADDTEXT) (QUOTE SYM) (QUOTE (0.0 0.0 0.0)) 1) -> <AcDbText> errno 0
+(vlax-invoke MS (QUOTE ADDPOINT) (QUOTE (1 2 3))) -> ERROR errno 0
+(vlax-invoke MS (QUOTE ADDPOINT) (QUOTE (1.0 2.0))) -> ERROR errno 0
+(vlax-invoke MS (QUOTE ADDPOINT) nil) -> ERROR errno 0
+(vlax-invoke MS (QUOTE ADDARC) (QUOTE (0.0 0.0 0.0)) 1 0 "1") -> <AcDbArc> errno 0
+(vlax-invoke MS (QUOTE ADDLIGHTWEIGHTPOLYLINE) (QUOTE (0 0 1 1))) -> ERROR errno 0
+(vlax-invoke MS (QUOTE ADDLIGHTWEIGHTPOLYLINE) (QUOTE (0.0 0.0))) -> ERROR errno 0
+(vlax-invoke MS (QUOTE ADDLIGHTWEIGHTPOLYLINE) (QUOTE (0.0 0.0 1.0))) -> ERROR errno 0
+(vlax-invoke MS (QUOTE ADD3DPOLY) (QUOTE (0.0 0.0 0.0 1.0 1.0 1.0))) -> <AcDb3dPolyline> errno 0
+(vlax-invoke MS (QUOTE ADDSPLINE) (QUOTE (0.0 0.0 0.0 1.0 1.0 1.0 2.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0))) -> <AcDbSpline> errno 0
+(vlax-invoke VL (QUOTE INTERSECTWITH) VC) -> ERROR errno 0
+(vlax-invoke VL (QUOTE INTERSECTWITH) VC 0 0) -> ERROR errno 0
+(vlax-invoke VL (QUOTE INTERSECTWITH) VC "0") -> nil errno 0
+(vlax-invoke VL (QUOTE INTERSECTWITH) VC 0.0) -> nil errno 0
+(vlax-invoke VL (QUOTE INTERSECTWITH) VC 9) -> ERROR errno 0
+(vlax-invoke VL (QUOTE INTERSECTWITH) EL 0) -> ERROR errno 0
+(vlax-invoke VL (QUOTE INTERSECTWITH) VT 0) -> nil errno 0
+(vlax-invoke LK (QUOTE INTERSECTWITH) VC 0) -> (2.0000 5.0000 0.0000 ) errno 0
+(vlax-invoke LK (QUOTE INTERSECTWITH) VC 1) -> (8.0000 5.0000 0.0000 2.0000 5.0000 0.0000 ) errno 0
+(vlax-invoke LK (QUOTE INTERSECTWITH) VC 2) -> (2.0000 5.0000 0.0000 ) errno 0
+(vlax-invoke LK (QUOTE INTERSECTWITH) VC 3) -> (8.0000 5.0000 0.0000 2.0000 5.0000 0.0000 ) errno 0
+(vlax-invoke-method DOC (QUOTE HANDLETOOBJECT) 1) -> <AcDbBlockTable> errno 0
+(vlax-invoke-method DOC (QUOTE HANDLETOOBJECT) "1") -> <AcDbBlockTable> errno 0
+(vlax-invoke-method DOC (QUOTE HANDLETOOBJECT) 2.0) -> <AcDbLayerTable> errno 0
+(vlax-invoke DOC (QUOTE GETVARIABLE) "OSMODE") -> 0 errno 0
+(vlax-invoke DOC (QUOTE GETVARIABLE) 5) -> ERROR errno 0
+(vlax-invoke DOC (QUOTE SETVARIABLE) "LTSCALE" 2) -> nil errno 0
+(GETVAR "LTSCALE") -> 2.0000 errno 0
+(vlax-invoke DOC (QUOTE SETVARIABLE) "LTSCALE" "3") -> ERROR errno 87
+(GETVAR "LTSCALE") -> 2.0000 errno 0
+(vlax-invoke DOC (QUOTE SETVARIABLE) "LTSCALE" 1.0) -> nil errno 0
+(vlax-invoke DOC (QUOTE SETVARIABLE) "OSMODE" 0.0) -> nil errno 0
+(vlax-invoke DOC (QUOTE SETVARIABLE) "OSMODE" "0") -> ERROR errno 87
+(vla-Add LAY 5) -> <AcDbLayerTableRecord> errno 0
+(vlax-invoke LAY (QUOTE ADD) 5.5) -> ERROR errno 0
+(vlax-invoke LAY (QUOTE ADD) (QUOTE RF-SYM)) -> <AcDbLayerTableRecord> errno 0
+(vlax-invoke LAY (QUOTE ITEM) "0") -> <AcDbLayerTableRecord> errno 0
+(vlax-invoke LAY (QUOTE ITEM) 5) -> ERROR errno 0
+(vlax-invoke LAY (QUOTE ITEM) 0.6) -> <AcDbLayerTableRecord> errno 0
+(vlax-invoke LAY (QUOTE ITEM) 0.5) -> <AcDbLayerTableRecord> errno 0
+(vlax-invoke LAY (QUOTE ITEM) T) -> ERROR errno 0
+(vlax-invoke LAY (QUOTE ITEM) (vlax-make-variant 0)) -> ERROR errno 0
+(vlax-invoke LAY (QUOTE ITEM) (vlax-make-variant "0")) -> ERROR errno 0
+(PROGN (SETQ MN nil) (vlax-invoke VL (QUOTE GETBOUNDINGBOX) (QUOTE MN) (QUOTE MX)) MN) -> nil errno 0
+(PROGN (SETQ MN nil) (vla-GetBoundingBox VL (QUOTE MN) (QUOTE MX)) MN) -> <a (14.0191 -25.1119 0.0000 )> errno 0
+(PROGN (SETQ MN 5) (vla-GetBoundingBox VL (QUOTE MN) (QUOTE MX)) MN) -> <a (14.0191 -25.1119 0.0000 )> errno 0
+END

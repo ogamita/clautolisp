@@ -1,0 +1,316 @@
+product "AutoCAD"
+(vlax-get-property VL (QUOTE COLOR)) -> 1 errno 0
+(vlax-get-property VL "color") -> 1 errno 0
+(vlax-get-property VL "COLOR") -> 1 errno 0
+(vlax-get-property VL (QUOTE LENGTH)) -> 5.0000 errno 0
+(vlax-get-property VL (QUOTE STARTPOINT)) -> <v8197 <a (0.0000 0.0000 0.0000 )>> errno 0
+(vlax-get-property VL (QUOTE NOSUCH)) -> ERROR errno 0
+(vlax-get-property VL "nosuch") -> ERROR errno 0
+(vlax-get-property VL nil) -> ERROR errno 0
+(vlax-get-property VL 5) -> ERROR errno 0
+(vlax-get-property VL "") -> ERROR errno 0
+(vlax-get-property VL (QUOTE DELETE)) -> ERROR errno 0
+(vlax-get-property VL (QUOTE ERASE)) -> ERROR errno 0
+(vlax-get-property VL) -> ERROR errno 0
+(vlax-get-property) -> ERROR errno 0
+(vlax-get-property VL (QUOTE COLOR) 1) -> ERROR errno 0
+(vlax-get-property EL (QUOTE COLOR)) -> ERROR errno 0
+(vlax-get-property nil (QUOTE COLOR)) -> ERROR errno 0
+(vlax-get-property 5 (QUOTE COLOR)) -> ERROR errno 0
+(vlax-get-property "a" (QUOTE COLOR)) -> ERROR errno 0
+(vlax-get-property VL " color") -> ERROR errno 0
+(vlax-get-property VL :COLOR) -> ERROR errno 0
+(vlax-get-property VL (QUOTE vla-get-Color)) -> ERROR errno 0
+(vlax-get-property VL (QUOTE (COLOR))) -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 1 errno 0
+(vlax-get VL "color") -> 1 errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (0.0000 0.0000 0.0000 ) errno 0
+(vlax-get VL (QUOTE ANGLE)) -> 0.9273 errno 0
+(vlax-get VL (QUOTE DELTA)) -> (3.0000 4.0000 0.0000 ) errno 0
+(vlax-get VL (QUOTE LAYER)) -> "0" errno 0
+(vlax-get VL (QUOTE NOSUCH)) -> ERROR errno 0
+(vlax-get VL nil) -> ERROR errno 0
+(vlax-get VL 5) -> ERROR errno 0
+(vlax-get VL "") -> ERROR errno 0
+(vlax-get EL (QUOTE COLOR)) -> ERROR errno 0
+(vlax-get nil (QUOTE COLOR)) -> ERROR errno 0
+(vlax-get VL) -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR) 1) -> ERROR errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> -1 errno 0
+(vlax-get VL (QUOTE HYPERLINKS)) -> <vla> errno 0
+(vlax-get DOC (QUOTE SAVED)) -> 0 errno 0
+(vlax-get DOC (QUOTE NAME)) -> "empty.dwg" errno 0
+(vlax-put-property VL (QUOTE COLOR) 3) -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 3 errno 0
+(vlax-put-property VL "Color" 4) -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 4 errno 0
+(vlax-put-property VL (QUOTE COLOR) 2.0) -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 2 errno 0
+(vlax-put-property VL (QUOTE COLOR) "5") -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 5 errno 0
+(vlax-put-property VL (QUOTE COLOR) nil) -> ERROR errno 0
+(vlax-put-property VL (QUOTE COLOR) 300) -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 5 errno 0
+(vlax-put-property VL (QUOTE COLOR) -1) -> ERROR errno 0
+(vlax-put-property VL (QUOTE COLOR)) -> ERROR errno 0
+(vlax-put-property VL) -> ERROR errno 0
+(vlax-put-property) -> ERROR errno 0
+(vlax-put-property VL (QUOTE COLOR) 1 2) -> ERROR errno 0
+(vlax-get VL (QUOTE COLOR)) -> 5 errno 0
+(vlax-put-property VL (QUOTE LENGTH) 5) -> ERROR errno 0
+(vlax-put-property VL (QUOTE NOSUCH) 5) -> ERROR errno 0
+(vlax-put-property VL (QUOTE OBJECTNAME) "a") -> ERROR errno 0
+(vlax-put-property VL (QUOTE LAYER) "NOSUCH") -> ERROR errno 0
+(vlax-put-property VL (QUOTE LAYER) 0) -> nil errno 0
+(vlax-put-property VL (QUOTE STARTPOINT) P1) -> nil errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 2.0000 0.0000 ) errno 0
+(vlax-put-property VL (QUOTE STARTPOINT) (QUOTE (0.0 0.0 0.0))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 2.0000 0.0000 ) errno 0
+(vlax-put-property VL (QUOTE STARTPOINT) 5) -> ERROR errno 0
+(vlax-put-property VL (QUOTE VISIBLE) :vlax-false) -> nil errno 0
+(vlax-get-property VL (QUOTE VISIBLE)) -> :vlax-false errno 0
+(vlax-put-property VL (QUOTE VISIBLE) T) -> nil errno 0
+(vlax-get-property VL (QUOTE VISIBLE)) -> :vlax-true errno 0
+(vlax-put-property VL (QUOTE VISIBLE) nil) -> ERROR errno 0
+(vlax-put-property VL (QUOTE VISIBLE) 1) -> nil errno 0
+(vlax-get-property VL (QUOTE VISIBLE)) -> :vlax-true errno 0
+(vlax-put-property VL (QUOTE VISIBLE) :vlax-true) -> nil errno 0
+(vlax-put-property EL (QUOTE COLOR) 1) -> ERROR errno 0
+(vlax-put VL (QUOTE COLOR) 6) -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 6 errno 0
+(vlax-put VL (QUOTE COLOR) 2.0) -> nil errno 0
+(vlax-get VL (QUOTE COLOR)) -> 2 errno 0
+(vlax-put VL (QUOTE COLOR) "5") -> nil errno 0
+(vlax-put VL (QUOTE COLOR) nil) -> ERROR errno 0
+(vlax-put VL (QUOTE STARTPOINT) (QUOTE (1.0 1.0 0.0))) -> nil errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 1.0000 0.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) (QUOTE (2 2 0))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 1.0000 0.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) (QUOTE (3.0 3.0))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 1.0000 0.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) P1) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (1.0000 1.0000 0.0000 ) errno 0
+(vlax-put VL (QUOTE STARTPOINT) 5) -> ERROR errno 0
+(vlax-put VL (QUOTE STARTPOINT) nil) -> ERROR errno 0
+(vlax-put VL (QUOTE VISIBLE) 0) -> nil errno 0
+(vlax-get VL (QUOTE VISIBLE)) -> 0 errno 0
+(vlax-put VL (QUOTE VISIBLE) -1) -> nil errno 0
+(vlax-put VL (QUOTE VISIBLE) T) -> nil errno 0
+(vlax-put VL (QUOTE VISIBLE) :vlax-true) -> nil errno 0
+(vlax-put VL (QUOTE NOSUCH) 1) -> ERROR errno 0
+(vlax-put VL (QUOTE LENGTH) 1) -> ERROR errno 0
+(vlax-put VL (QUOTE COLOR)) -> ERROR errno 0
+(vlax-put EL (QUOTE COLOR) 1) -> ERROR errno 0
+(vlax-put VT (QUOTE TEXTSTRING) "xyz") -> nil errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "xyz" errno 0
+(vlax-put VT (QUOTE TEXTSTRING) 5) -> nil errno 0
+(vlax-get VT (QUOTE TEXTSTRING)) -> "5" errno 0
+(vlax-put VT (QUOTE TEXTSTRING) nil) -> ERROR errno 0
+(vlax-put VT (QUOTE HEIGHT) 2) -> nil errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 2.0000 errno 0
+(vlax-put VT (QUOTE HEIGHT) "3") -> nil errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 3.0000 errno 0
+(vlax-put VT (QUOTE HEIGHT) 0) -> ERROR errno 0
+(vlax-put VT (QUOTE HEIGHT) -1.0) -> ERROR errno 0
+(vlax-get VT (QUOTE HEIGHT)) -> 3.0000 errno 0
+(vlax-invoke-method VL (QUOTE MOVE) P1 P2) -> nil errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (4.0000 5.0000 0.0000 ) errno 0
+(vlax-invoke-method VL "Move" P1 P2) -> nil errno 0
+(vlax-invoke-method VL (QUOTE MOVE) (QUOTE (0.0 0.0 0.0)) (QUOTE (1.0 1.0 0.0))) -> ERROR errno 0
+(vlax-invoke-method VL (QUOTE MOVE) P1) -> ERROR errno 0
+(vlax-invoke-method VL (QUOTE MOVE) P1 P2 P1) -> ERROR errno 0
+(vlax-invoke-method VL (QUOTE MOVE)) -> ERROR errno 0
+(vlax-invoke-method VL) -> ERROR errno 0
+(vlax-invoke-method) -> ERROR errno 0
+(vlax-invoke-method VL (QUOTE NOSUCH)) -> ERROR errno 0
+(vlax-invoke-method VL nil) -> ERROR errno 0
+(vlax-invoke-method VL 5) -> ERROR errno 0
+(vlax-invoke-method VL (QUOTE COLOR)) -> ERROR errno 0
+(vlax-invoke-method VL (QUOTE COLOR) 1) -> ERROR errno 0
+(vlax-invoke-method EL (QUOTE MOVE) P1 P2) -> ERROR errno 0
+(vlax-invoke-method nil (QUOTE MOVE)) -> ERROR errno 0
+(vlax-invoke-method VL (QUOTE UPDATE)) -> nil errno 0
+(vlax-invoke-method VL (QUOTE UPDATE) 1) -> ERROR errno 0
+(vlax-invoke-method VC (QUOTE OFFSET) 1.0) -> <v8201 <a (<AcDbCircle> )>> errno 0
+(vlax-invoke-method VC (QUOTE OFFSET) 1) -> <v8201 <a (<AcDbCircle> )>> errno 0
+(vlax-invoke-method VC (QUOTE OFFSET) "1") -> <v8201 <a (<AcDbCircle> )>> errno 0
+(vlax-invoke-method VL (QUOTE COPY)) -> <AcDbLine> errno 0
+(vlax-invoke-method VL (QUOTE INTERSECTWITH) VC acExtendNone) -> <v8197 <a err>> errno 0
+(vlax-invoke-method VL (QUOTE INTERSECTWITH) VC) -> ERROR errno 0
+(vlax-invoke-method VL (QUOTE INTERSECTWITH) EC 0) -> ERROR errno 0
+(vlax-invoke-method MS (QUOTE ADDLINE) P1 P2) -> <AcDbLine> errno 0
+(vlax-invoke-method MS (QUOTE ADDCIRCLE) P1 3) -> <AcDbCircle> errno 0
+(vlax-invoke-method MS (QUOTE ADDCIRCLE) P1 0) -> ERROR errno 0
+(vlax-invoke-method MS (QUOTE ADDCIRCLE) P1 "3") -> <AcDbCircle> errno 0
+(vlax-invoke-method MS (QUOTE ADDCIRCLE) P1 nil) -> ERROR errno 0
+(vlax-invoke VL (QUOTE MOVE) (QUOTE (0.0 0.0 0.0)) (QUOTE (1.0 1.0 0.0))) -> nil errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (8.0000 10.0000 0.0000 ) errno 0
+(vlax-invoke VL (QUOTE MOVE) (QUOTE (0 0 0)) (QUOTE (1 1 0))) -> ERROR errno 0
+(vlax-invoke VL (QUOTE MOVE) (QUOTE (0.0 0.0)) (QUOTE (1.0 1.0))) -> ERROR errno 0
+(vlax-get VL (QUOTE STARTPOINT)) -> (8.0000 10.0000 0.0000 ) errno 0
+(vlax-invoke VL (QUOTE MOVE) P1 P2) -> ERROR errno 0
+(vlax-invoke VL (QUOTE MOVE) (QUOTE (0.0 0.0 0.0))) -> ERROR errno 0
+(vlax-invoke VL (QUOTE NOSUCH)) -> ERROR errno 0
+(vlax-invoke VL nil) -> ERROR errno 0
+(vlax-invoke VL) -> ERROR errno 0
+(vlax-invoke VL (QUOTE COLOR)) -> ERROR errno 0
+(vlax-invoke VL "update") -> nil errno 0
+(vlax-invoke VC (QUOTE OFFSET) 1.0) -> (<AcDbCircle> ) errno 0
+(vlax-invoke VC (QUOTE OFFSET) 1) -> (<AcDbCircle> ) errno 0
+(vlax-invoke VL (QUOTE INTERSECTWITH) VC 0) -> nil errno 0
+(vlax-invoke VL (QUOTE INTERSECTWITH) VC 3) -> (3.6705 3.5058 0.0000 5.8679 6.8019 0.0000 ) errno 0
+(vlax-invoke VL (QUOTE INTERSECTWITH) VT 0) -> nil errno 0
+(vlax-invoke MS (QUOTE ADDLINE) (QUOTE (0.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0))) -> <AcDbLine> errno 0
+(vlax-invoke MS (QUOTE ADDCIRCLE) (QUOTE (0.0 0.0 0.0)) 3) -> <AcDbCircle> errno 0
+(vlax-invoke MS (QUOTE ADDLIGHTWEIGHTPOLYLINE) (QUOTE (0.0 0.0 1.0 0.0 1.0 1.0))) -> <AcDbPolyline> errno 0
+(vlax-invoke MS (QUOTE ADDLIGHTWEIGHTPOLYLINE) (QUOTE (0.0 0.0 1.0))) -> ERROR errno 0
+(vlax-invoke MS (QUOTE ITEM) 0) -> <AcDbLine> errno 0
+(vlax-invoke LAY (QUOTE ITEM) "0") -> <AcDbLayerTableRecord> errno 0
+(vlax-invoke LAY (QUOTE ITEM) "NOSUCH") -> ERROR errno 0
+(vlax-invoke LAY (QUOTE ITEM) 0) -> <AcDbLayerTableRecord> errno 0
+(vlax-invoke LAY (QUOTE ITEM) 9999) -> ERROR errno 0
+(vlax-invoke LAY (QUOTE ITEM) -1) -> ERROR errno 0
+(vlax-invoke-method LAY (QUOTE ITEM) 0.0) -> <AcDbLayerTableRecord> errno 0
+(vlax-invoke-method LAY (QUOTE ITEM) nil) -> ERROR errno 0
+(vlax-invoke EL (QUOTE UPDATE)) -> ERROR errno 0
+(vlax-invoke VL (QUOTE GETBOUNDINGBOX) (QUOTE MN) (QUOTE MX)) -> nil errno 0
+(TYPE MN) -> nil errno 0
+(vlax-invoke-method VL (QUOTE GETBOUNDINGBOX) (QUOTE MN) (QUOTE MX)) -> nil errno 0
+MN -> <a (8.0000 10.0000 0.0000 )> errno 0
+(vlax-property-available-p VL (QUOTE COLOR)) -> T errno 0
+(vlax-property-available-p VL "color") -> T errno 0
+(vlax-property-available-p VL (QUOTE COLOR) T) -> T errno 0
+(vlax-property-available-p VL (QUOTE LENGTH)) -> T errno 0
+(vlax-property-available-p VL (QUOTE LENGTH) T) -> nil errno 0
+(vlax-property-available-p VL (QUOTE LENGTH) nil) -> T errno 0
+(vlax-property-available-p VL (QUOTE LENGTH) 1) -> nil errno 0
+(vlax-property-available-p VL (QUOTE MOVE)) -> nil errno 0
+(vlax-property-available-p VL (QUOTE NOSUCH)) -> nil errno 0
+(vlax-property-available-p VL nil) -> ERROR errno 0
+(vlax-property-available-p VL 5) -> ERROR errno 0
+(vlax-property-available-p VL "") -> nil errno 0
+(vlax-property-available-p EL (QUOTE COLOR)) -> ERROR errno 0
+(vlax-property-available-p nil (QUOTE COLOR)) -> ERROR errno 0
+(vlax-property-available-p VL) -> ERROR errno 0
+(vlax-property-available-p VL (QUOTE COLOR) T T) -> ERROR errno 0
+(vlax-property-available-p VL (QUOTE AREA)) -> nil errno 0
+(vlax-property-available-p VC (QUOTE AREA)) -> T errno 0
+(vlax-property-available-p VC (QUOTE AREA) T) -> T errno 0
+(vlax-method-applicable-p VL (QUOTE MOVE)) -> T errno 0
+(vlax-method-applicable-p VL "MOVE") -> T errno 0
+(vlax-method-applicable-p VL (QUOTE COLOR)) -> nil errno 0
+(vlax-method-applicable-p VL (QUOTE NOSUCH)) -> nil errno 0
+(vlax-method-applicable-p VL nil) -> ERROR errno 0
+(vlax-method-applicable-p VL 5) -> ERROR errno 0
+(vlax-method-applicable-p VL "") -> nil errno 0
+(vlax-method-applicable-p EL (QUOTE MOVE)) -> ERROR errno 0
+(vlax-method-applicable-p nil (QUOTE MOVE)) -> ERROR errno 0
+(vlax-method-applicable-p VL) -> ERROR errno 0
+(vlax-method-applicable-p VL (QUOTE MOVE) 1) -> ERROR errno 0
+(vlax-method-applicable-p VL (QUOTE GETEXTENSIONDICTIONARY)) -> T errno 0
+(vlax-method-applicable-p DOC (QUOTE SAVE)) -> T errno 0
+(vlax-method-applicable-p MS (QUOTE ADDLINE)) -> T errno 0
+(vlax-method-applicable-p MS (QUOTE ITEM)) -> T errno 0
+(vlax-method-applicable-p MS (QUOTE COUNT)) -> nil errno 0
+(vlax-method-applicable-p VL (QUOTE EXPLODE)) -> nil errno 0
+(vlax-typeinfo-available-p VL) -> T errno 0
+(vlax-typeinfo-available-p APP) -> T errno 0
+(vlax-typeinfo-available-p EL) -> ERROR errno 0
+(vlax-typeinfo-available-p nil) -> ERROR errno 0
+(vlax-typeinfo-available-p) -> ERROR errno 0
+(vlax-typeinfo-available-p VL VL) -> ERROR errno 0
+(vlax-map-Collection LAY (QUOTE vla-get-Name)) -> <AcDbLayerTable> errno 0
+(vlax-map-Collection LAY "vla-get-name") -> ERROR errno 0
+(vlax-map-Collection LAY nil) -> ERROR errno 0
+(vlax-map-Collection LAY (QUOTE RF-NOSUCH)) -> ERROR errno 0
+(vlax-map-Collection VL (QUOTE PRINC)) -> ERROR errno 0
+(vlax-map-Collection nil (QUOTE PRINC)) -> ERROR errno 0
+(vlax-map-Collection EL (QUOTE PRINC)) -> ERROR errno 0
+(vlax-map-Collection LAY) -> ERROR errno 0
+(vlax-map-Collection LAY (QUOTE (LAMBDA (A) (SETQ RF-SEEN A)))) -> <AcDbLayerTable> errno 0
+RF-SEEN -> <AcDbLayerTableRecord> errno 0
+(VLAX-FOR RF-L LAY (SETQ RF-N (vla-get-Name RF-L))) -> "0" errno 0
+RF-L -> #<SUBR @00000203b8b443b8 RF-L> errno 0
+(VLAX-FOR RF-L LAY) -> nil errno 0
+(VLAX-FOR RF-L VL (PRINC)) -> ERROR errno 0
+(VLAX-FOR RF-L nil (PRINC)) -> ERROR errno 0
+(VLAX-FOR RF-L EL (PRINC)) -> ERROR errno 0
+(VLAX-FOR "a" LAY 1) -> ERROR errno 0
+(VLAX-FOR nil LAY 1) -> ERROR errno 0
+(VLAX-FOR 5 LAY 1) -> ERROR errno 0
+(VLAX-FOR RF-L LAY 1 2 3) -> 3 errno 0
+(VLAX-FOR RF-L) -> ERROR errno 0
+(VLAX-FOR) -> ERROR errno 0
+(vlax-ename->vla-object EL) -> <AcDbLine> errno 0
+(vlax-ename->vla-object VL) -> ERROR errno 0
+(vlax-ename->vla-object nil) -> ERROR errno 0
+(vlax-ename->vla-object 5) -> ERROR errno 0
+(vlax-ename->vla-object "a") -> ERROR errno 0
+(vlax-ename->vla-object) -> ERROR errno 0
+(vlax-ename->vla-object EL 1) -> ERROR errno 0
+(EQUAL (vlax-vla-object->ename VL) EL) -> T errno 0
+(vlax-vla-object->ename EL) -> ERROR errno 0
+(vlax-vla-object->ename nil) -> ERROR errno 0
+(vlax-vla-object->ename DOC) -> nil errno 0
+(vlax-create-object "No.Such.Thing") -> nil errno 0
+(vlax-create-object nil) -> ERROR errno 0
+(vlax-create-object 5) -> ERROR errno 0
+(vlax-create-object "") -> nil errno 0
+(vlax-create-object) -> ERROR errno 0
+(vlax-get-object "No.Such.Thing") -> nil errno 0
+(vlax-get-object nil) -> ERROR errno 0
+(vlax-get-object) -> ERROR errno 0
+(vlax-get-or-create-object "No.Such.Thing") -> nil errno 0
+(vlax-get-or-create-object nil) -> ERROR errno 0
+(vlax-get-acad-object 1) -> ERROR errno 0
+(vlax-invoke-method DOC (QUOTE HANDLETOOBJECT) "FFFFFF") -> ERROR errno 0
+(vlax-invoke-method DOC (QUOTE HANDLETOOBJECT) 5) -> <AcDbLinetypeTable> errno 0
+(vlax-invoke-method DOC (QUOTE HANDLETOOBJECT) "") -> ERROR errno 0
+(vlax-dump-Object nil) -> ERROR errno 0
+(vlax-dump-Object EL) -> ERROR errno 0
+(vlax-dump-Object 5) -> ERROR errno 0
+(vlax-dump-Object) -> ERROR errno 0
+(vlax-dump-Object VL 1 2) -> ERROR errno 0
+(vlax-release-object nil) -> ERROR errno 0
+(vlax-release-object EL) -> ERROR errno 0
+(vlax-release-object 5) -> ERROR errno 0
+(vlax-release-object) -> ERROR errno 0
+(vla-get-Color VL) -> 5 errno 0
+(vla-get-Color EL) -> ERROR errno 0
+(vla-get-Color nil) -> ERROR errno 0
+(vla-get-Color) -> ERROR errno 0
+(vla-get-Color VL 1) -> ERROR errno 0
+(vla-get-Radius VL) -> ERROR errno 0
+(vla-put-Color VL) -> ERROR errno 0
+(vla-put-Color VL nil) -> ERROR errno 0
+(vla-put-Color VL 7 8) -> ERROR errno 0
+(VLA-GET-NOSUCH VL) -> ERROR errno 0
+(vla-Move VL P1) -> ERROR errno 0
+(vla-Move VL P1 P2 P1) -> ERROR errno 0
+(vla-Move VL nil nil) -> ERROR errno 0
+(vla-put-Layer VL "0") -> nil errno 0
+(vla-put-Layer VL (QUOTE 0)) -> nil errno 0
+(vla-put-TextString VL "a") -> ERROR errno 0
+(vla-get-Count MS 1) -> ERROR errno 0
+(vla-Item LAY "NOSUCH") -> ERROR errno 0
+(vla-Item LAY) -> ERROR errno 0
+(vla-Add LAY "RF-NEW") -> <AcDbLayerTableRecord> errno 0
+(vla-Add LAY "RF-NEW") -> <AcDbLayerTableRecord> errno 0
+(vla-Add LAY "") -> ERROR errno 0
+(vla-Add LAY nil) -> ERROR errno 0
+(vla-Add LAY "a*b") -> ERROR errno 0
+(vla-Add LAY 5) -> <AcDbLayerTableRecord> errno 0
+(SETQ VD (vlax-invoke-method VL (QUOTE COPY))) -> <AcDbLine> errno 0
+(vla-Delete VD) -> nil errno 0
+(vla-get-Color VD) -> ERROR errno 0
+(vlax-get VD (QUOTE COLOR)) -> ERROR errno 0
+(vlax-get-property VD (QUOTE COLOR)) -> ERROR errno 0
+(vlax-property-available-p VD (QUOTE COLOR)) -> T errno 0
+(vlax-method-applicable-p VD (QUOTE MOVE)) -> T errno 0
+(vlax-invoke VD (QUOTE UPDATE)) -> ERROR errno 0
+(vlax-erased-p VD) -> T errno 0
+(vla-Delete VD) -> ERROR errno 0
+(vlax-vla-object->ename VD) -> nil errno 0
+(vla-Delete VL) -> nil errno 0
+(ENTGET EL) -> nil errno 0
+END

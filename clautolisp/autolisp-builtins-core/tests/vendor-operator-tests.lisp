@@ -1058,7 +1058,7 @@ NAMES, \"VARIABLE NAME\", printed."
     ;; what is refused: an error on AutoCAD, nothing on BricsCAD
     (is-print '("ERR" "nil") "(vla-getvariable doc \"NOSUCHVAR\")")
     (is-print '("ERR" "\"0\"") "(vla-setvariable doc \"CLAYER\" \"NOSUCH\") (getvar \"CLAYER\")")
-    (is-print '("ERR" "1.0") "(vla-setvariable doc \"LTSCALE\" \"4\") (getvar \"LTSCALE\")")))
+    (is-print '("ERR" "4.0") "(vla-setvariable doc \"LTSCALE\" \"4\") (getvar \"LTSCALE\")")))
 
 (test objects-are-found-by-handle-and-id
   (%with-activex-checks (dialect)

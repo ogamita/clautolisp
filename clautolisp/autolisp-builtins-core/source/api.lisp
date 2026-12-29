@@ -11018,6 +11018,9 @@ is, DATA what it holds."
 (defun builtin-vlax-create-object (progid)
   "(vlax-create-object prog-id): nil when there is no such server, as measured on AutoCAD 2022
 and BricsCAD V25 / V27 on Windows and V26 on macOS (probe-activex-step3a.lsp and -step3b.lsp)."
+  (when (null progid)
+    (%member-divergence "VLAX-CREATE-OBJECT" "nil" "an error" "nil")
+    (when (%bricscad-product-p) (return-from builtin-vlax-create-object nil)))
   (let ((name (require-string progid "VLAX-CREATE-OBJECT")))
     (or (make-com-server (autolisp-string-value name))
         (handler-case (host-vlax-create-object (current-evaluation-host)
@@ -11028,6 +11031,9 @@ and BricsCAD V25 / V27 on Windows and V26 on macOS (probe-activex-step3a.lsp and
                 (error condition)))))))
 
 (defun builtin-vlax-get-object (progid)
+  (when (null progid)
+    (%member-divergence "VLAX-GET-OBJECT" "nil" "an error" "nil")
+    (when (%bricscad-product-p) (return-from builtin-vlax-get-object nil)))
   (host-vlax-get-object (current-evaluation-host)
                         (ensure-vlax-string
                          (require-string progid "VLAX-GET-OBJECT")
@@ -11082,6 +11088,173 @@ property, the value.")
         (host-vlax-invoke-method (current-evaluation-host) vla name (list index))
         (host-vlax-get-property (current-evaluation-host) vla name))))
 
+;;; What is given to a property or a method is converted to its type, as the VARIANTs of Windows are: "6" is 6, 5 the text "5", 2.5 rounded.
+;;; Points are another matter: AutoCAD takes only an array of three doubles by VLAX-PUT-PROPERTY, VLAX-INVOKE-METHOD and VLA-..., and only a
+;;; list of three reals by VLAX-PUT and VLAX-INVOKE; BricsCAD takes all of these by all of them. Measured with AutoCAD 2022 and BricsCAD V25:
+;;; probe-members-by-name.lsp and -2.lsp.
+
+(defun %member-divergence (operator given autocad bricscad)
+  (%divergence "member-value" operator given autocad bricscad))
+
+(defun %refuse-member-value (operator name value)
+  (signal-builtin-argument-error :invalid-com-argument operator "~A: ~S is no value for ~A." operator value name))
+
+(defun %out-of-variant (value)
+  "VALUE, or what it holds when it is a VARIANT."
+  (if (typep value 'autolisp-variant) (cdr (variant-pair value "VLAX-VARIANT-VALUE")) value))
+
+(defun %member-kind (value)
+  "The kind of the scalar VALUE that a property has now, or NIL."
+  (cond ((integerp value) :integer) ((realp value) :real) ((typep value 'autolisp-string) :string) ((%automation-boolean-value value) :boolean)))
+
+(defun %member-value (value kind)
+  "(values VALUE-AS-KIND T), or (values NIL NIL) when it is not to be made one."
+  (let* ((held (%out-of-variant value))
+         (boolean (%automation-boolean-value held))
+         (text (and (typep held 'autolisp-string) (autolisp-string-value held)))
+         (number (cond ((realp held) held) (boolean (- boolean)) (text (%automation-text-number text)))))
+    (flet ((give (value) (return-from %member-value (values value t))))
+      (case kind
+        (:integer
+         (let ((integer (cond ((null number) nil)
+                              ((integerp number) number)
+                              ((< 1d18 (abs number)) nil)
+                              (text (and (= number (round number)) (round number)))
+                              ;; BricsCAD drops the fraction of a real, but not of one in a VARIANT
+                              ((and (%bricscad-product-p) (eq held value)) (truncate number))
+                              (t (round number)))))
+           (when (typep integer '(signed-byte 32)) (give integer))))
+        (:real (when number (give (coerce number 'double-float))))
+        (:string (cond (text (give held))
+                       (boolean (give (make-autolisp-string (cond ((not (%bricscad-product-p)) (if (= 1 boolean) "-1" "0"))
+                                                                  ((= 1 boolean) "True")
+                                                                  (t "False")))))
+                       ((integerp number) (give (make-autolisp-string (format nil "~D" number))))
+                       (number (give (make-autolisp-string (%automation-real-text number))))))
+        ;; BricsCAD V26 on macOS refuses integers (E_INVALIDARG)
+        (:boolean (cond ((and number (not boolean)
+                              (eq :macos (clautolisp.autolisp-reader:autolisp-dialect-platform (current-evaluation-dialect))))
+                         nil)
+                        (number (give (%automation-boolean (/= 0 number))))
+                        ((and text (member text '("true" "false") :test #'string-equal)) (give (%automation-boolean (string-equal text "true"))))))))
+    (values nil nil)))
+
+(defun %array-numbers (value)
+  "The numbers in the list, SAFEARRAY or VARIANT of an array VALUE, or NIL when it holds something else."
+  (let* ((held (%out-of-variant value))
+         (list (if (typep held 'autolisp-safearray) (ignore-errors (builtin-vlax-safearray->list held)) held)))
+    (and (consp list) (null (cdr (last list))) (every #'realp list) list)))
+
+(defun %numbers-for-member (value count operator name plain-p)
+  "The array VALUE for the property or the argument NAME, which has COUNT numbers, or any when COUNT is NIL; as it is when it isn't one of numbers.
+PLAIN-P for VLAX-PUT and VLAX-INVOKE."
+  (let* ((held (%out-of-variant value)) (numbers (%array-numbers value)))
+    (unless (and (if plain-p
+                     (and numbers (consp value) (every #'floatp value))
+                     (and (typep held 'autolisp-safearray)
+                          (eql 5 (%variant-type-code (safearray-data-type-tag (safearray-of held operator))))))
+                 (or (null count) (= count (length numbers))))
+      (%member-divergence operator
+                          (if plain-p "what is no list of as many reals as there are coordinates" "what is no array of as many doubles as there are coordinates")
+                          "an error" "taken, coordinates that lack are 0")
+      (when (%autocad-product-p) (%refuse-member-value operator name value)))
+    (if (and numbers count (/= count (length numbers)))
+        (loop for i below count collect (coerce (or (nth i numbers) 0) 'double-float))
+        value)))
+
+(defparameter *properties-of-any-length* '("Coordinates" "ControlPoints" "FitPoints" "Weights" "Knots")
+  "The properties that have as many numbers as they are given.")
+
+(defun %put-member (host vla name value operator &optional plain-p)
+  "Give the property NAME of VLA the value VALUE, converted to the type of the one that it has."
+  (let ((held (%out-of-variant value)))
+    (flet ((now () (%out-of-variant (ignore-errors (host-vlax-get-property host vla name))))
+           (put (value) (return-from %put-member (host-vlax-put-property host vla name value))))
+      (cond
+        ((or (consp held) (typep held 'autolisp-safearray))
+         (let ((now (%array-numbers (now))))
+           (cond ((null now)
+                  (unless plain-p (%refuse-plain-lists operator name (list value)))
+                  (put value))
+                 ;; measured: an array of VARIANTs is an error on BricsCAD, too
+                 ((and (typep held 'autolisp-safearray) (eq :variant (safearray-data-type-tag (safearray-of held operator))))
+                  (%refuse-member-value operator name value))
+                 (t (put (%numbers-for-member value (and (= 3 (length now)) (not (member name *properties-of-any-length* :test #'equalp)) 3)
+                                              operator name plain-p))))))
+        ((and (null value) (eq :boolean (%member-kind (now))))
+         (%member-divergence operator "nil for a boolean" "an error" ":vlax-false")
+         (when (%autocad-product-p) (%refuse-member-value operator name value))
+         (put (%automation-boolean nil)))
+        ((and plain-p (eql 0 (%automation-boolean-value value)) (eq :boolean (%member-kind (now))))
+         (%member-divergence operator ":vlax-false" "true, as every symbol; 0 is false" "false")
+         (put (%automation-boolean (%autocad-product-p))))
+        (t (handler-case (put value)
+             (autolisp-runtime-error (condition)
+               (multiple-value-bind (converted there) (%member-value value (%member-kind (now)))
+                 (if (and there (not (eql converted value)))
+                     (put converted)
+                     (error condition))))))))))
+
+(defun %refuse-plain-lists (operator name args)
+  "No list is made a VARIANT by AutoCAD, but for VLAX-PUT and VLAX-INVOKE."
+  (when (some #'consp args)
+    (%member-divergence operator "a list" "an error" "an array")
+    (when (%autocad-product-p) (%refuse-member-value operator name (find-if #'consp args)))))
+
+(defparameter *method-arguments*
+  '(("Move" :point :point) ("Rotate" :point :real) ("Rotate3D" :point :point :real) ("ScaleEntity" :point :real) ("Mirror" :point :point)
+    ("Mirror3D" :point :point :point) ("TransformBy" :any) ("Copy") ("Update") ("Highlight" :boolean) ("IntersectWith" :any :integer)
+    ("GetBoundingBox" :any :any) ("Offset" :real) ("ArrayPolar" :integer :real :point)
+    ("ArrayRectangular" :integer :integer :integer :real :real :real)
+    ("AddLine" :point :point) ("AddCircle" :point :real) ("AddArc" :point :real :real :real) ("AddText" :string :point :real)
+    ("AddMText" :point :real :string) ("AddPoint" :point) ("AddRay" :point :point) ("AddXline" :point :point) ("AddEllipse" :point :point :real)
+    ("AddLightWeightPolyline" :numbers) ("AddPolyline" :numbers) ("Add3DPoly" :numbers)
+    ("AddBox" :point :real :real :real) ("AddWedge" :point :real :real :real) ("AddSphere" :point :real) ("AddCylinder" :point :real :real)
+    ("AddCone" :point :real :real) ("Item" :index) ("HandleToObject" :string) ("GetVariable" :string) ("SetVariable" :string :any))
+  "Method -> the kinds of its arguments, for those that are the same whatever object has the method.")
+
+(defun %argument-for-method (value kind operator method plain-p)
+  "VALUE as an argument of the KIND; as it is when it is not to be made one: the method refuses it."
+  (case kind
+    (:any (unless plain-p (%refuse-plain-lists operator method (list value)))
+          value)
+    (:point (if (listp value) (if (null value) value (%numbers-for-member value 3 operator method plain-p))
+                (if (or (typep value 'autolisp-variant) (typep value 'autolisp-safearray))
+                    (%numbers-for-member value 3 operator method plain-p)
+                    value)))
+    (:numbers (if (or (consp value) (typep value 'autolisp-variant) (typep value 'autolisp-safearray))
+                  (%numbers-for-member value nil operator method plain-p)
+                  value))
+    (t (when (and plain-p (typep value 'autolisp-variant))
+         (%member-divergence operator "a variant" "an error" "what it holds")
+         (when (%autocad-product-p) (%refuse-member-value operator method value)))
+       (let ((held (%out-of-variant value)))
+         (cond ((and (eq kind :index) (typep held 'autolisp-string)) held)
+               ((and (member kind '(:real :integer)) (integerp held)) held)
+               (t (multiple-value-bind (converted there) (%member-value value (if (eq kind :index) :integer kind))
+                    (if there converted held))))))))
+
+(defun %arguments-for-method (method args operator plain-p)
+  "ARGS converted to the types that METHOD has, or an error when it has not as many."
+  (let ((entry (assoc method *method-arguments* :test #'equalp)))
+    (cond ((and (null entry) (equalp method "Add") (= 1 (length args)) (realp (first args)))
+           ;; of a table: the name
+           (list (values (%member-value (first args) :string))))
+          ((null entry)
+           (unless plain-p (%refuse-plain-lists operator method args))
+           args)
+          ((/= (length args) (length (rest entry)))
+           (signal-builtin-argument-error :invalid-com-argument operator "~A: ~A has ~D argument~:P, not ~D."
+                                          operator (first entry) (length (rest entry)) (length args)))
+          (t (let ((args (loop for value in args for kind in (rest entry) collect (%argument-for-method value kind operator method plain-p))))
+               (when (and (equalp method "SetVariable") (typep (second args) 'autolisp-string) (typep (first args) 'autolisp-string))
+                 (let ((now (ignore-errors (host-getvar (current-evaluation-host) (autolisp-string-value (first args))))))
+                   (when (realp now)
+                     (%member-divergence operator "a string for a variable that is a number" "an error" "the number")
+                     (when (%bricscad-product-p)
+                       (setf args (list (first args) (or (%member-value (second args) (%member-kind now)) (second args))))))))
+               args)))))
+
 (defun builtin-vlax-put-property (vla name value &optional (indexed nil index-p))
   "(vlax-put-property obj property [index] value), and VLA-PUT-<property>: nil, on
 AutoCAD 2022 and BricsCAD V25 / V27 (probe-activex-step1.lsp)."
@@ -11093,7 +11266,7 @@ AutoCAD 2022 and BricsCAD V25 / V27 (probe-activex-step1.lsp)."
       (%refuse-com-arguments name))
     (if index-p
         (host-vlax-invoke-method (current-evaluation-host) vla name (list value indexed))
-        (host-vlax-put-property (current-evaluation-host) vla name value))
+        (%put-member (current-evaluation-host) vla name value "VLAX-PUT-PROPERTY"))
     nil))
 
 (defparameter *com-output-arguments*
@@ -11142,10 +11315,20 @@ list of their values; the method returns nil.")
                   outputs))))))
 
 (defun builtin-vlax-invoke-method (vla name &rest args)
+  (%invoke-member vla name args "VLAX-INVOKE-METHOD" nil))
+
+(defun %invoke-member (vla name args operator plain-p)
+  "The value of the method NAME of VLA with ARGS; PLAIN-P for VLAX-INVOKE."
   (let ((method-name (cond
                        ((typep name 'autolisp-string) (autolisp-string-value name))
                        ((typep name 'autolisp-symbol) (autolisp-symbol-name name))
                        (t name))))
+    (unless (%com-server-vla-p vla)
+      (setf args (%arguments-for-method method-name args operator plain-p))
+      (when (and (equalp method-name "Delete") (null args) (typep vla 'autolisp-vla-object)
+                 (ignore-errors (%erased-entity-p (current-evaluation-host) (host-vlax-vla-object->ename (current-evaluation-host) vla))))
+        (%member-divergence operator "Delete of an erased object" "an error" "nil")
+        (when (%bricscad-product-p) (return-from %invoke-member nil))))
     (if (and (string-equal method-name "GetBoundingBox")
              (= (length args) 2)
              (every (lambda (argument) (typep argument 'autolisp-symbol))
@@ -11159,7 +11342,9 @@ list of their values; the method returns nil.")
         ;; symbols live.
         (let ((box (host-vlax-invoke-method (%vla-host vla) vla
                                             method-name '())))
-          (when (consp box)
+          (when plain-p
+            (%member-divergence operator "GetBoundingBox" "nil, and leaves the variables as they are" "sets the variables"))
+          (when (and (consp box) (not (and plain-p (%autocad-product-p))))
             (clautolisp.autolisp-runtime:set-autolisp-symbol-value
              (first args) (%doubles->safearray (first box)))
             (clautolisp.autolisp-runtime:set-autolisp-symbol-value
@@ -11204,7 +11389,7 @@ every other value passes through."
   "(vlax-invoke obj method args…) — vlax-invoke-method with the plain
 LISP data contract (spec 70000): VARIANT / SAFEARRAY results come back
 as nested lists."
-  (%plain-com-value (apply #'builtin-vlax-invoke-method vla name args)))
+  (%plain-com-value (%invoke-member vla name args "VLAX-INVOKE" t)))
 
 (defun builtin-vlax-get (vla name)
   "(vlax-get obj property) — vlax-get-property with the plain LISP data
@@ -11214,7 +11399,10 @@ contract: VARIANT / SAFEARRAY values come back as nested lists."
 (defun builtin-vlax-put (vla name value)
   "(vlax-put obj property value) — vlax-put-property accepting plain
 LISP data; returns nil (the vendor contract)."
-  (builtin-vlax-put-property vla name value)
+  (let ((name (%com-member-name name)))
+    (if (or (%com-server-vla-p vla) (%indexed-com-property-p name))
+        (builtin-vlax-put-property vla name value)
+        (%put-member (current-evaluation-host) vla name value "VLAX-PUT" t)))
   nil)
 
 (defun builtin-vlax-get-acad-object ()
@@ -11245,7 +11433,9 @@ error on AutoCAD, and nil on BricsCAD."
   (unless (typep vla 'autolisp-vla-object)
     (%automation-divergence "VLAX-VLA-OBJECT->ENAME" "what is no VLA-object" "an error" "nil")
     (when (%bricscad-product-p) (return-from builtin-vlax-vla-object->ename nil)))
-  (handler-case (host-vlax-vla-object->ename (current-evaluation-host) vla)
+  (handler-case (let* ((host (current-evaluation-host)) (ename (host-vlax-vla-object->ename host vla)))
+                  ;; measured: nil on both products
+                  (if (and ename (%erased-entity-p host ename)) nil ename))
     (autolisp-runtime-error (condition)
       (if (and (typep vla 'autolisp-vla-object)
                (not (member (autolisp-runtime-error-code condition) '(:released-vla-object :unknown-vla-object))))
@@ -11272,14 +11462,10 @@ error on AutoCAD, and nil on BricsCAD."
                  (signal-builtin-argument-error :invalid-vla-object "VLAX-ERASED-P" "VLAX-ERASED-P: ~S is in no drawing." vla))))))
 
 (defun builtin-vlax-typeinfo-available-p (vla)
-  "T if TypeLib info exists for the object (spec 72201). On the mock,
-objects that expose methods have type info; entity wrappers and bare
-records do not. SPEC-UNCERTAIN: the precise per-object answer (e.g.
-AcadDocument) is a vendor detail we approximate by method presence."
-  (multiple-value-bind (props methods)
-      (host-vlax-describe-object (%vla-host vla) vla)
-    (declare (ignore props))
-    (if methods (autolisp-true) nil)))
+  "T if TypeLib info exists for the object (spec 72201): the application and an entity have it on both products
+(probe-members-by-name.lsp), as every object of theirs. What is no object is an error."
+  (host-vlax-describe-object (%vla-host vla) vla)
+  (autolisp-true))
 
 (defun builtin-vlax-read-enabled-p (vla)
   "T if the object can be read — i.e. it is not erased/released (spec 70303)."
@@ -11462,10 +11648,20 @@ BricsCAD); always returns nil."
   "Apply FUNCTION-DESIGNATOR to each member of an ActiveX COLLECTION
 (spec 71711); side-effecting traversal. Returns the COLLECTION, as AutoCAD
 2022 and BricsCAD V25.2 do (measured 2026-12-18; it returned nil)."
-  (let ((fn (resolve-autolisp-function-designator function-designator)))
-    (dolist (item (host-vlax-collection-items (%vla-host collection) collection))
-      (call-autolisp-function fn item))
+  (let* ((fn (resolve-autolisp-function-designator function-designator))
+         (items (%collection-items collection "VLAX-MAP-COLLECTION")))
+    (unless (eq :none items)
+      (dolist (item items)
+        (call-autolisp-function fn item)))
     collection))
+
+(defun %collection-items (collection operator)
+  "The members of COLLECTION; :NONE for what is no collection on BricsCAD, which gives it back."
+  (handler-case (host-vlax-collection-items (%vla-host collection) collection)
+    (error (condition)
+      (%member-divergence operator "what is no collection" "an error" "what was given")
+      ;; VLAX-FOR does so with nil and an ENAME, too
+      (if (and (%bricscad-product-p) (or (typep collection 'autolisp-vla-object) (string= operator "VLAX-FOR"))) :none (error condition)))))
 
 ;;; --- Curve geometry (Group E: vlax-curve-*) ----------------------
 ;;;
@@ -11836,9 +12032,13 @@ still reads as nil."
     "ObjectID" "ObjectName" "OwnerID")
   "The ActiveX properties no object lets a program set.")
 
-(defun builtin-vlax-property-available-p (vla name &optional check-modify)
+(defun builtin-vlax-property-available-p (vla name &optional check-modify &rest more)
   "(vlax-property-available-p obj property [check-modify]): T when OBJ has the property,
 and, with CHECK-MODIFY, when it can be set."
+  (when more
+    (%member-divergence "VLAX-PROPERTY-AVAILABLE-P" "more than three arguments" "an error" "they are left out")
+    (unless (%bricscad-product-p)
+      (signal-builtin-argument-error :wrong-number-of-arguments "VLAX-PROPERTY-AVAILABLE-P" "VLAX-PROPERTY-AVAILABLE-P has at most three arguments.")))
   (let ((name (cond
                 ((typep name 'autolisp-string) (autolisp-string-value name))
                 ((typep name 'autolisp-symbol) (autolisp-symbol-name name))
@@ -11852,6 +12052,9 @@ and, with CHECK-MODIFY, when it can be set."
         nil)))
 
 (defun builtin-vlax-method-applicable-p (vla name)
+  (when (null name)
+    (%member-divergence "VLAX-METHOD-APPLICABLE-P" "nil for the name" "an error" "nil")
+    (when (%bricscad-product-p) (return-from builtin-vlax-method-applicable-p nil)))
   (if (host-vlax-method-applicable-p
        (%vla-host vla) vla
        (cond
@@ -17396,7 +17599,7 @@ variable convention below."
   ;; COM protocol directly.
   (setf clautolisp.autolisp-runtime:*vlax-collection-items-hook*
         (lambda (collection)
-          (host-vlax-collection-items (%vla-host collection) collection)))
+          (%collection-items collection "VLAX-FOR")))
   ;; Point-valued COM properties (InsertionPoint, …) cross the
   ;; host/builtins boundary through these hooks: the host hands a plain
   ;; doubles list up, the builtins layer (which owns the safearray
