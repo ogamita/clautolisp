@@ -1349,6 +1349,24 @@ the others follow AutoCAD."
  '(("probe" . "probes/sunset/probe-file-functions.lsp")))
 
 (register-dialect-warning
+ :tag "function-definition"
+ :title "A function without a body, or with odd local variables"
+ :kind :vendor-divergence
+ :strict :warn
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [function-definition] in C:DEMO: DEFUN given no expression for the body: an error on AutoCAD, a function that gives nil on BricsCAD"
+ :dialects
+ "(defun f ()) and (lambda ()) are errors on AutoCAD 2022; on BricsCAD V25 the function answers
+nil. nil, T, a number or a second / among the local variables is an error on AutoCAD, BricsCAD
+takes it. The AutoCAD dialects signal, the others do as BricsCAD."
+ :rationale
+ "A function left to be written stops the loading of the file on AutoCAD."
+ :references
+ '(("probe" . "probes/sunset/probe-evaluation.lsp")
+   ("probe" . "probes/sunset/probe-evaluation-2.lsp")))
+
+(register-dialect-warning
  :tag "nil-argument"
  :title "nil given to a function that takes a name"
  :kind :vendor-divergence

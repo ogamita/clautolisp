@@ -1,0 +1,165 @@
+product "AutoCAD"
+(PROGN (SETQ T 2 ) (LIST T (EVAL (QUOTE T ) ) (VL-SYMBOL-VALUE (QUOTE T ) ) (IF (BOUNDP (QUOTE T ) ) 1 0 ) ) ) -> (2 2 2 1 ) a nil b nil n 0 x nil
+(PROGN (SET (QUOTE PI ) 3 ) PI ) -> 3 a nil b nil n 0 x nil
+((LAMBDA (T ) T ) 5 ) -> ERROR a nil b nil n 0 x nil
+((LAMBDA (nil ) nil ) 5 ) -> ERROR a nil b nil n 0 x nil
+((LAMBDA (/ T ) T ) ) -> ERROR a nil b nil n 0 x nil
+((LAMBDA (/ nil ) nil ) ) -> ERROR a nil b nil n 0 x nil
+(PROGN (FOREACH PI (QUOTE (1 ) ) PI ) PI ) -> 3.14159 a nil b nil n 0 x nil
+(COND (T 1 ) 1 ) -> ERROR a nil b nil n 0 x nil
+(COND (T 1 ) (2 . 3) ) -> ERROR a nil b nil n 0 x nil
+(COND (T 1 ) "x" ) -> ERROR a nil b nil n 0 x nil
+(COND (nil . 1) ) -> ERROR a nil b nil n 0 x nil
+(COND (nil . 1) (T 2 ) ) -> ERROR a nil b nil n 0 x nil
+(COND (T 1 . 2) ) -> ERROR a nil b nil n 0 x nil
+(COND (nil 1 ) 1 ) -> ERROR a nil b nil n 0 x nil
+(COND (T 1 ) nil ) -> ERROR a nil b nil n 0 x nil
+(COND nil (T 1 ) ) -> ERROR a nil b nil n 0 x nil
+(COND ("a" ) ) -> "a" a nil b nil n 0 x nil
+(COND ((SETQ A 1 ) (SETQ B 2 ) ) 1 ) -> ERROR a nil b nil n 0 x nil
+(SETQ A 1 2 3 ) -> ERROR a nil b nil n 0 x nil
+(SETQ A 1 B 2 X ) -> ERROR a nil b nil n 0 x nil
+(SETQ A 1 "b" 2 ) -> ERROR a nil b nil n 0 x nil
+(SETQ A 1 T 2 ) -> 2 a 1 b nil n 0 x nil
+(SETQ A 1 nil 2 ) -> ERROR a nil b nil n 0 x nil
+(IF T 1 . 2) -> ERROR a nil b nil n 0 x nil
+(PROGN 1 . 2) -> ERROR a nil b nil n 0 x nil
+(AND 1 . 2) -> ERROR a nil b nil n 0 x nil
+(OR nil . 2) -> ERROR a nil b nil n 0 x nil
+(WHILE nil . 1) -> ERROR a nil b nil n 0 x nil
+(REPEAT 1 . 1) -> ERROR a nil b nil n 0 x nil
+(+ 1 . 2) -> ERROR a nil b nil n 0 x nil
+(LIST 1 . 2) -> ERROR a nil b nil n 0 x nil
+(REPEAT (SETQ N 2 ) (SETQ A N N (1+ N ) ) ) -> 4 a 3 b nil n 4 x nil
+(REPEAT 2.14748e+09 ) -> ERROR a nil b nil n 0 x nil
+(REPEAT -2.0 1 ) -> ERROR a nil b nil n 0 x nil
+(REPEAT 0.5 (SETQ N 9 ) ) -> ERROR a nil b nil n 0 x nil
+(REPEAT T ) -> ERROR a nil b nil n 0 x nil
+(REPEAT (QUOTE (1 ) ) ) -> ERROR a nil b nil n 0 x nil
+(REPEAT 2 1 2 ) -> 2 a nil b nil n 0 x nil
+(FOREACH X (QUOTE (1 2 3 ) ) (SETQ X 5 ) ) -> 5 a nil b nil n 0 x nil
+(PROGN (SETQ X 7 ) (FOREACH X (QUOTE (1 ) ) 1 ) X ) -> 7 a nil b nil n 0 x 7
+(PROGN (SETQ A (QUOTE (1 2 ) ) ) (FOREACH X A (SETQ A nil N (1+ N ) ) ) ) -> 2 a nil b nil n 2 x nil
+(FOREACH X (QUOTE ((1 2 ) (3 ) ) ) (SETQ N (+ N (CAR X ) ) ) ) -> 4 a nil b nil n 4 x nil
+(FOREACH X "" 1 ) -> ERROR a nil b nil n 0 x nil
+(FOREACH X (QUOTE A ) 1 ) -> ERROR a nil b nil n 0 x nil
+(FOREACH PI (QUOTE (1 ) ) 1 ) -> 1 a nil b nil n 0 x nil
+(FOREACH nil nil 1 ) -> ERROR a nil b nil n 0 x nil
+(FOREACH T nil 1 ) -> ERROR a nil b nil n 0 x nil
+(FOREACH 1 nil 1 ) -> ERROR a nil b nil n 0 x nil
+(FOREACH A:B (QUOTE (1 ) ) 1 ) -> 1 a nil b nil n 0 x nil
+(PROGN (DEFUN EV-G1 nil ) (EV-G1 ) ) -> ERROR a nil b nil n 0 x nil
+(PROGN (DEFUN EV-G2 (X ) ) (EV-G2 1 ) ) -> ERROR a nil b nil n 0 x nil
+(PROGN (DEFUN EV-G3 (/ X ) ) (EV-G3 ) ) -> ERROR a nil b nil n 0 x nil
+(APPLY (QUOTE (LAMBDA nil ) ) nil ) -> ERROR a nil b nil n 0 x nil
+(DEFUN EV-G4 (X / A X ) X ) -> EV-G4 a nil b nil n 0 x nil
+(EV-G4 1 ) -> 1 a nil b nil n 0 x nil
+(DEFUN EV-G5 (X Y / Y ) (LIST X Y ) ) -> EV-G5 a nil b nil n 0 x nil
+(EV-G5 1 2 ) -> (1 2 ) a nil b nil n 0 x nil
+(DEFUN EV-G6 (X nil ) X ) -> ERROR a nil b nil n 0 x nil
+(DEFUN EV-G6 (X "a" ) X ) -> ERROR a nil b nil n 0 x nil
+(DEFUN EV-G6 (X T ) T ) -> EV-G6 a nil b nil n 0 x nil
+(EV-G6 1 2 ) -> ERROR a nil b nil n 0 x nil
+(DEFUN EV-G7 (/ / X ) 1 ) -> ERROR a nil b nil n 0 x nil
+(DEFUN EV-G7 (X / A / B ) 1 ) -> ERROR a nil b nil n 0 x nil
+(DEFUN EV-G8 (1 ) 1 ) -> ERROR a nil b nil n 0 x nil
+(EV-G8 1 ) -> ERROR a nil b nil n 0 x nil
+(DEFUN EV-G9 (X PI ) PI ) -> EV-G9 a nil b nil n 0 x nil
+(EV-G9 1 2 ) -> 2 a nil b nil n 0 x nil
+(DEFUN EV-G9 (X X ) 1 ) -> ERROR a nil b nil n 0 x nil
+(APPLY (QUOTE + ) (QUOTE (1 . 2) ) ) -> ERROR a nil b nil n 0 x nil
+(APPLY CAR (QUOTE ((1 2 ) ) ) ) -> ERROR a nil b nil n 0 x nil
+(APPLY (FUNCTION + ) (QUOTE (1 2 ) ) ) -> 3 a nil b nil n 0 x nil
+(APPLY (QUOTE + ) (QUOTE (1 2 ) ) ) -> 3 a nil b nil n 0 x nil
+(MAPCAR CAR (QUOTE ((1 ) (2 ) ) ) ) -> ERROR a nil b nil n 0 x nil
+(MAPCAR (FUNCTION CAR ) (QUOTE ((1 ) (2 ) ) ) ) -> (1 2 ) a nil b nil n 0 x nil
+(MAPCAR (QUOTE (LAMBDA (X ) X ) ) (QUOTE (1 ) ) ) -> (1 ) a nil b nil n 0 x nil
+(MAPCAR (FUNCTION (LAMBDA (X ) X ) ) (QUOTE (1 ) ) ) -> (1 ) a nil b nil n 0 x nil
+(MAPCAR (LAMBDA (X ) X ) (QUOTE (1 ) ) ) -> ERROR a nil b nil n 0 x nil
+(APPLY (LAMBDA (X ) X ) (QUOTE (1 ) ) ) -> ERROR a nil b nil n 0 x nil
+(VL-CATCH-ALL-APPLY + (QUOTE (1 2 ) ) ) -> ERROR a nil b nil n 0 x nil
+(VL-REMOVE-IF NUMBERP (QUOTE (1 A ) ) ) -> ERROR a nil b nil n 0 x nil
+(VL-SORT (QUOTE (2 1 ) ) < ) -> ERROR a nil b nil n 0 x nil
+(VL-EVERY NUMBERP (QUOTE (1 ) ) ) -> ERROR a nil b nil n 0 x nil
+(PROGN (SETQ A CAR ) (A (QUOTE (1 2 ) ) ) ) -> 1 a FUNCTION b nil n 0 x nil
+(PROGN (SETQ A CAR ) (APPLY A (QUOTE ((1 2 ) ) ) ) ) -> ERROR a FUNCTION b nil n 0 x nil
+(PROGN (SETQ A CAR ) (APPLY (QUOTE A ) (QUOTE ((1 2 ) ) ) ) ) -> 1 a FUNCTION b nil n 0 x nil
+(PROGN (SETQ A (QUOTE (LAMBDA (X ) 8 ) ) ) (A 1 ) ) -> ERROR a (LAMBDA (X ) 8 ) b nil n 0 x nil
+(PROGN (SETQ A (QUOTE CAR ) ) (A (QUOTE (1 2 ) ) ) ) -> ERROR a CAR b nil n 0 x nil
+((IF T CAR CDR ) (QUOTE (1 2 ) ) ) -> 1 a nil b nil n 0 x nil
+((IF T (QUOTE CAR ) (QUOTE CDR ) ) (QUOTE (1 2 ) ) ) -> ERROR a nil b nil n 0 x nil
+(READ ".b" ) -> ERROR a nil b nil n 0 x nil
+(READ "(.b)" ) -> ERROR a nil b nil n 0 x nil
+(READ "(a . b)" ) -> (A . B) a nil b nil n 0 x nil
+(READ "(a . b c)" ) -> ERROR a nil b nil n 0 x nil
+(READ "(a . )" ) -> ERROR a nil b nil n 0 x nil
+(READ "( . b)" ) -> ERROR a nil b nil n 0 x nil
+(READ "(. b)" ) -> ERROR a nil b nil n 0 x nil
+(READ "a." ) -> A a nil b nil n 0 x nil
+(READ ".5" ) -> ERROR a nil b nil n 0 x nil
+(READ "(1 .5)" ) -> ERROR a nil b nil n 0 x nil
+(READ "(1.5)" ) -> (1.5 ) a nil b nil n 0 x nil
+(READ "." ) -> ERROR a nil b nil n 0 x nil
+(READ ".." ) -> ERROR a nil b nil n 0 x nil
+(READ "(a.b)" ) -> (A ) a nil b nil n 0 x nil
+(READ "-.5" ) -> - a nil b nil n 0 x nil
+(READ "-a" ) -> -A a nil b nil n 0 x nil
+(READ "+" ) -> + a nil b nil n 0 x nil
+(READ "1+" ) -> 1+ a nil b nil n 0 x nil
+(READ "+-1" ) -> +-1 a nil b nil n 0 x nil
+(READ "--1" ) -> --1 a nil b nil n 0 x nil
+(READ "1.2.3" ) -> 1 a nil b nil n 0 x nil
+(READ "0x10" ) -> 0X10 a nil b nil n 0 x nil
+(READ "(a" ) -> ERROR a nil b nil n 0 x nil
+(READ ")" ) -> ERROR a nil b nil n 0 x nil
+(READ "a)" ) -> A a nil b nil n 0 x nil
+(READ "a(b)" ) -> A a nil b nil n 0 x nil
+(READ "a\"b\"" ) -> A a nil b nil n 0 x nil
+(READ "a;b" ) -> A a nil b nil n 0 x nil
+(READ ";|x|;a" ) -> A a nil b nil n 0 x nil
+(READ "a;|x|;b" ) -> AB a nil b nil n 0 x nil
+(READ "\\a" ) -> \\A a nil b nil n 0 x nil
+(READ "a\\\\b" ) -> A\\\\B a nil b nil n 0 x nil
+(READ "%a" ) -> %A a nil b nil n 0 x nil
+(READ "a:b" ) -> A:B a nil b nil n 0 x nil
+(READ "é" ) -> E a nil b nil n 0 x nil
+(READ "É" ) -> E a nil b nil n 0 x nil
+(GETVAR (QUOTE CMDECHO ) ) -> 1 a nil b nil n 0 x nil
+(GETVAR (QUOTE EV-NOSUCH ) ) -> nil a nil b nil n 0 x nil
+(SETVAR (QUOTE CMDECHO ) 1 ) -> 1 a nil b nil n 0 x nil
+(SETVAR (QUOTE CMDECHO ) 0 ) -> 0 a nil b nil n 0 x nil
+(GETENV (QUOTE EV-NOSUCH ) ) -> ERROR a nil b nil n 0 x nil
+(FINDFILE (QUOTE EV-NOSUCH ) ) -> ERROR a nil b nil n 0 x nil
+(STRCAT (QUOTE A ) ) -> ERROR a nil b nil n 0 x nil
+(STRCASE (QUOTE A ) ) -> ERROR a nil b nil n 0 x nil
+(STRLEN (QUOTE ABC ) ) -> ERROR a nil b nil n 0 x nil
+(STRLEN nil ) -> ERROR a nil b nil n 0 x nil
+(STRLEN ) -> 0 a nil b nil n 0 x nil
+(STRLEN "a" "bc" ) -> 3 a nil b nil n 0 x nil
+(ATOI (QUOTE A ) ) -> ERROR a nil b nil n 0 x nil
+(TBLSEARCH (QUOTE LAYER ) "0" ) -> ERROR a nil b nil n 0 x nil
+(TBLSEARCH (QUOTE LAYER ) (QUOTE 0 ) ) -> ERROR a nil b nil n 0 x nil
+(TBLNEXT (QUOTE NOSUCH ) ) -> ERROR a nil b nil n 0 x nil
+(REGAPP (QUOTE EV-APP ) ) -> ERROR a nil b nil n 0 x nil
+(SNVALID (QUOTE A ) ) -> ERROR a nil b nil n 0 x nil
+(READ (QUOTE ABC ) ) -> ERROR a nil b nil n 0 x nil
+(ALERT ) -> ERROR a nil b nil n 0 x nil
+(DISTOF (QUOTE A ) ) -> ERROR a nil b nil n 0 x nil
+(WCMATCH (QUOTE ABC ) "a*" ) -> ERROR a nil b nil n 0 x nil
+(WCMATCH "abc" (QUOTE ABC ) ) -> ERROR a nil b nil n 0 x nil
+(SUBSTR (QUOTE ABC ) 2 ) -> ERROR a nil b nil n 0 x nil
+(ASCII (QUOTE A ) ) -> ERROR a nil b nil n 0 x nil
+(VL-STRING-SEARCH (QUOTE B ) "abc" ) -> nil a nil b nil n 0 x nil
+(VL-STRING->LIST (QUOTE A ) ) -> (65 ) a nil b nil n 0 x nil
+(XSTRCASE (QUOTE A ) ) -> ERROR a nil b nil n 0 x nil
+(MENUCMD 1 ) -> ERROR a nil b nil n 0 x nil
+(VL-SYMBOL-NAME (QUOTE E ) ) -> "E" a nil b nil n 0 x nil
+(ATOMS-FAMILY 1 (QUOTE ("car" CAR ) ) ) -> ERROR a nil b nil n 0 x nil
+(ATOMS-FAMILY 1 (QUOTE (1 ) ) ) -> ERROR a nil b nil n 0 x nil
+(ATOMS-FAMILY 1 (QUOTE ("ev-true" "" ) ) ) -> ("EV-TRUE" nil ) a nil b nil n 0 x nil
+(ATOMS-FAMILY 2 (QUOTE ("car" ) ) ) -> ("CAR" ) a nil b nil n 0 x nil
+(ATOMS-FAMILY -1 (QUOTE ("car" ) ) ) -> ERROR a nil b nil n 0 x nil
+(ATOMS-FAMILY 0 (QUOTE ("car" "ev-nosuch" ) ) ) -> (CAR nil ) a nil b nil n 0 x nil
+(ATOMS-FAMILY nil (QUOTE ("car" ) ) ) -> ERROR a nil b nil n 0 x nil
+(ATOMS-FAMILY 1 1 ) -> ERROR a nil b nil n 0 x nil
+END

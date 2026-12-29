@@ -186,6 +186,7 @@ is given: (values RESULT STDERR), RESULT (:ERROR CODE) for an error."
     ("number-text"         "(angtof \"<45\" 0)")
     ("number-type"         "(max 3 2.0)")
     ("file-answer"         "(open \"x\" \"\")")
+    ("function-definition" "(defun f-without-body ())")
     ("string-place"        "(vl-filename-extension \".x\")")
     ("host-answer"         "(setcfg \"NoSuchSection/x\" \"v\")")
     ("host-answer"         "(cvunit 0 \"celsius\" \"kelvin\")")
