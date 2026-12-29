@@ -79,4 +79,4 @@
   '((operator . "GCD") (area . "numeric") (profile . strict)) '(gcd 12 8) 4)
 
 (deftest "gcd-three"
-  '((operator . "GCD") (area . "numeric") (profile . strict)) '(gcd 24 36 60) 12)
+  '((operator . "GCD") (area . "numeric") (profile . strict)) '(vl-catch-all-error-p (vl-catch-all-apply 'gcd '(24 36 60))) T)

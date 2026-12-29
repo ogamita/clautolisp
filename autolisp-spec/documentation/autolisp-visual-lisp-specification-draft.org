@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.128
+#+VERSION: 0.14.129
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,22 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: rare arguments of functions of numbers, lists and strings
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-number-functions.lsp~, ~probe-list-functions.lsp~, ~probe-string-functions.lsp~, ~probe-letter-case.lsp~).
+- ~max~ and ~min~ with a real among the arguments give a real on AutoCAD; BricsCAD gives the argument itself, ~(max 3 2.0)~ is ~3~.
+- ~gcd~ takes exactly two arguments on both. ~expt~ and ~lsh~ take any number on AutoCAD, each with the result so far: ~(expt 2 3 2)~ is ~64~, ~(expt 5)~ is ~5~, ~(expt)~ is ~0~. BricsCAD refuses other numbers than two, but for ~(lsh)~ and ~(lsh 5)~.
+- ~fix~ of ~-2147483648.0~ is an integer on AutoCAD, stays a real on BricsCAD. An integer power that exceeds 32 bits wraps on AutoCAD and is a real on BricsCAD, infinite when it is too large for one.
+- ~(atan 1 nil)~, ~vl-list-length~ of an atom and ~angle~ of points with four coordinates are errors on both.
+- Dotted lists: when ~assoc~, ~member~, ~vl-position~, ~vl-remove~, ~vl-remove-if~, ~vl-remove-if-not~, ~vl-member-if~, ~vl-member-if-not~, ~vl-every~, ~vl-some~ or ~vl-sort~ come to the end of one, AutoCAD signals an error; an answer found earlier is given. BricsCAD goes on: nothing was found, ~vl-every~ is ~T~, ~(vl-remove 2 '(1 2 . 3))~ is ~(1 3)~, ~vl-sort~ leaves the end out.
+- ~(mapcar 'unknown nil)~ is ~nil~ on AutoCAD, an error on BricsCAD. ~vl-every~ and ~vl-some~ of a string: an error on AutoCAD, ~nil~ on BricsCAD. ~(vl-symbol-name nil)~: an error on AutoCAD, ~"NIL"~ on BricsCAD.
+- ~vl-string-mismatch~: a start beyond the end of the string is an error on AutoCAD, 0 on BricsCAD; ~nil~ for a start is 0.
+- ~vl-string-position~ of the code 0 is the length of the string on BricsCAD, ~nil~ on AutoCAD.
+- ~substr~ with the length 0 is ~""~ for every start on BricsCAD; a start below 1 is an error on AutoCAD.
+- ~snvalid~: with the flag 1 the bar may stand inside a name, not at an end of it. ~nil~ for the flag is accepted by AutoCAD, an error on BricsCAD; ~T~ is an error on both.
+- ~vl-filename-directory~ keeps the separators as they are given. ~"c:\\f"~ gives ~"c:\\"~ on AutoCAD, ~"c:"~ on BricsCAD; ~"/f"~ gives ~"/"~ and ~""~; ~"c:f"~ gives ~"c:"~ on both, and the name in it is ~"f"~.
+- ~".x"~ is a name without extension on AutoCAD, an extension without a name on BricsCAD.
+- ~strcase~ on AutoCAD at ~LISPSYS~ 0 (French, code page 1252) gives capitals without accents, also for capitals: ~"é"~ and ~"É"~ give ~"E"~; ~Æ Ð Ø Þ Œ~ stay. Down it keeps the accents. BricsCAD keeps them both ways.
 
 *** Measured: numbers as texts
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-numbers-as-texts.lsp~, ~-2~).

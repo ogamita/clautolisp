@@ -13,7 +13,7 @@
   :tags (:builtin :paths :filename :backslash)
   :builtin-name "VL-FILENAME-DIRECTORY"
   :arguments ("alpha\\beta\\example.txt")
-  :expected-value (:string "alpha/beta"))
+  :expected-value (:string "alpha\\beta"))
  (:name "filename-extension-backslash"
   :description "Extract the extension from a backslash-delimited pathname string."
   :kind :builtin

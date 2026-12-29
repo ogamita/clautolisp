@@ -1384,6 +1384,11 @@ when no debug session is active (the hook declines)."
         (%called-function designator operator))))
 
 (defun builtin-mapcar (function-designator first-list &rest more-lists)
+  ;; AutoCAD does not look at the function when the list is nil: (mapcar 'nosuch nil) is nil (2026-12-29)
+  (when (and (null first-list) (null more-lists) (typep function-designator 'autolisp-symbol)
+             (null (ignore-errors (%applied-function function-designator "MAPCAR"))))
+    (%divergence "nil-argument" "MAPCAR" "a name without a function and nil" "nil" "an error")
+    (unless (%bricscad-product-p) (return-from builtin-mapcar nil)))
   (let* ((function (%applied-function function-designator "MAPCAR"))
          (lists (mapcar (lambda (object)
                           (cond ((or (not (consp object)) (proper-list-p object)) (require-proper-list object "MAPCAR"))
@@ -1590,63 +1595,69 @@ of one entity, two references to one ActiveX object (probe-equality-of-objects.l
            (autolisp-true)
            nil)))))
 
+(defun %walked-lists (lists operator)
+  "LISTS as VL-EVERY and VL-SOME walk them, or :STRING on BricsCAD, where they answer nil when one is a string."
+  (dolist (list lists)
+    (unless (typep list 'autolisp-string) (%walked-list list operator)))
+  (cond ((every #'listp lists) (copy-list lists))
+        (t (%divergence "improper-list" operator "a string for a list" "an error" "nil")
+           (unless (%bricscad-product-p) (dolist (list lists) (%walked-list list operator)))
+           :string)))
+
+(defun %past-the-ends (tails lists operator)
+  "The first of LISTS to end, with its TAIL, checked."
+  (loop for tail in tails for list in lists
+        unless (consp tail) do (%past-the-end tail list operator) (return)))
+
 (defun builtin-vl-every (function-designator first-list &rest more-lists)
   (let* ((function (%called-function function-designator "VL-EVERY"))
-         (lists (mapcar (lambda (object)
-                          (require-proper-list object "VL-EVERY"))
-                        (cons first-list more-lists))))
-    (loop while (every #'consp lists)
-          do (unless (autolisp-true-p
-                      (apply #'call-autolisp-function
-                             function
-                             (mapcar #'car lists)))
-               (return nil))
-             (setf lists (mapcar #'cdr lists))
-          finally (return (autolisp-true)))))
+         (all (cons first-list more-lists))
+         (lists (%walked-lists all "VL-EVERY")))
+    (unless (eq lists :string)
+      (loop while (every #'consp lists)
+            do (unless (autolisp-true-p (apply #'call-autolisp-function function (mapcar #'car lists)))
+                 (return nil))
+               (setf lists (mapcar #'cdr lists))
+            finally (%past-the-ends lists all "VL-EVERY")
+                    (return (autolisp-true))))))
 
 (defun builtin-vl-some (function-designator first-list &rest more-lists)
   (let* ((function (%called-function function-designator "VL-SOME"))
-         (lists (mapcar (lambda (object)
-                          (require-proper-list object "VL-SOME"))
-                        (cons first-list more-lists))))
-    (loop while (every #'consp lists)
-          for result = (apply #'call-autolisp-function
-                              function
-                              (mapcar #'car lists))
-          do (when (autolisp-true-p result)
-               (return result))
-             (setf lists (mapcar #'cdr lists))
-          finally (return nil))))
+         (all (cons first-list more-lists))
+         (lists (%walked-lists all "VL-SOME")))
+    (unless (eq lists :string)
+      (loop while (every #'consp lists)
+            do (let ((result (apply #'call-autolisp-function function (mapcar #'car lists))))
+                 (when (autolisp-true-p result) (return result)))
+               (setf lists (mapcar #'cdr lists))
+            finally (%past-the-ends lists all "VL-SOME")
+                    (return nil)))))
+
+(defun %member-if (wanted-p object operator)
+  "The part of the list OBJECT that begins with an element for which WANTED-P is true. On BricsCAD, the end of a dotted
+list when there is none."
+  (let ((tail (%walked-list object operator)))
+    (loop while (consp tail)
+          do (when (funcall wanted-p (car tail)) (return-from %member-if tail))
+             (setf tail (cdr tail)))
+    (%past-the-end tail object operator)
+    tail))
 
 (defun builtin-vl-member-if (function-designator object)
   (let ((function (%called-function function-designator "VL-MEMBER-IF")))
-    (require-proper-list object "VL-MEMBER-IF")
-    (do ((tail object (cdr tail)))
-        ((null tail) nil)
-      (when (autolisp-true-p (call-autolisp-function function (car tail)))
-        (return tail)))))
+    (%member-if (lambda (element) (autolisp-true-p (call-autolisp-function function element))) object "VL-MEMBER-IF")))
 
 (defun builtin-vl-member-if-not (function-designator object)
   (let ((function (%called-function function-designator "VL-MEMBER-IF-NOT")))
-    (require-proper-list object "VL-MEMBER-IF-NOT")
-    (do ((tail object (cdr tail)))
-        ((null tail) nil)
-      (when (autolisp-false-p (call-autolisp-function function (car tail)))
-        (return tail)))))
+    (%member-if (lambda (element) (autolisp-false-p (call-autolisp-function function element))) object "VL-MEMBER-IF-NOT")))
 
 (defun builtin-vl-remove-if (function-designator object)
   (let ((function (%called-function function-designator "VL-REMOVE-IF")))
-    (require-proper-list object "VL-REMOVE-IF")
-    (loop for element in object
-          unless (autolisp-true-p (call-autolisp-function function element))
-            collect element)))
+    (%without (lambda (element) (autolisp-true-p (call-autolisp-function function element))) object "VL-REMOVE-IF")))
 
 (defun builtin-vl-remove-if-not (function-designator object)
   (let ((function (%called-function function-designator "VL-REMOVE-IF-NOT")))
-    (require-proper-list object "VL-REMOVE-IF-NOT")
-    (loop for element in object
-          when (autolisp-true-p (call-autolisp-function function element))
-            collect element)))
+    (%without (lambda (element) (autolisp-false-p (call-autolisp-function function element))) object "VL-REMOVE-IF-NOT")))
 
 (defun builtin-car (object)
   (cond
@@ -1826,16 +1837,20 @@ which BricsCAD refuses as well."
     (%bricscad-product-p)))
 
 (defun builtin-assoc (key alist)
-  (require-proper-list alist "ASSOC")
-  (dolist (entry alist nil)
-    (unless (consp entry)
-      (signal-builtin-argument-error
-       :invalid-alist-argument
-       "ASSOC"
-       "ASSOC expects an alist, got entry ~S."
-       entry))
-    (when (or (autolisp-value= key (car entry)) (%nearly-the-key-p key (car entry)))
-      (return entry))))
+  (let ((tail (%walked-list alist "ASSOC")))
+    (loop while (consp tail)
+          do (let ((entry (car tail)))
+               (unless (consp entry)
+                 (signal-builtin-argument-error
+                  :invalid-alist-argument
+                  "ASSOC"
+                  "ASSOC expects an alist, got entry ~S."
+                  entry))
+               (when (or (autolisp-value= key (car entry)) (%nearly-the-key-p key (car entry)))
+                 (return-from builtin-assoc entry)))
+             (setf tail (cdr tail)))
+    (%past-the-end tail alist "ASSOC")
+    nil))
 
 (defun builtin-length (object)
   (require-proper-list object "LENGTH")
@@ -1898,13 +1913,12 @@ which BricsCAD refuses as well."
         finally (return (car object)))))
 
 (defun builtin-member (item object)
-  (require-proper-list object "MEMBER")
-  (loop
-    while (consp object)
-    do (when (autolisp-value= item (car object))
-         (return object))
-       (setf object (cdr object))
-    finally (return nil)))
+  (let ((tail (%walked-list object "MEMBER")))
+    (loop while (consp tail)
+          do (when (autolisp-value= item (car tail)) (return-from builtin-member tail))
+             (setf tail (cdr tail)))
+    (%past-the-end tail object "MEMBER")
+    nil))
 
 (defun %replaced-by-subst-p (old element)
   "Whether SUBST replaces ELEMENT, which is OLD or EQUAL to it: BricsCAD does not take 1 for 1.0, nor an array or a variant
@@ -2431,18 +2445,36 @@ walks the support search below."
     (nreverse results)))
 
 (defun split-filename-components (filename)
-  (let* ((normalized (normalize-path-string filename))
-         (last-separator (position #\/ normalized :from-end t))
-         (directory (if last-separator
-                        (subseq normalized 0 last-separator)
-                        ""))
-         (leaf (if last-separator
-                   (subseq normalized (1+ last-separator))
-                   normalized))
-         (dot-position (position #\. leaf :from-end t)))
-    (values directory
-            leaf
-            (and dot-position (> dot-position 0) dot-position))))
+  "The directory of FILENAME, the name in it, and the place in that of the dot before the extension, or nil. The separators
+stay as they are. Each product has its own idea of the root and of names of dots (probe-string-functions.lsp,
+probe-letter-case.lsp, 2026-12-29)."
+  (flet ((separatorp (character) (find character "/\\"))
+         (differs (given autocad bricscad)
+           (%divergence "string-place" "VL-FILENAME-" given autocad bricscad)))
+    (let* ((bricscad-p (%bricscad-product-p))
+           (last-separator (position-if #'separatorp filename :from-end t))
+           (drive (and (<= 2 (length filename)) (char= #\: (char filename 1)) (alpha-char-p (char filename 0))))
+           (start (cond (last-separator (1+ last-separator)) (drive 2) (t 0)))
+           (leaf (subseq filename start))
+           (short (if last-separator (subseq filename 0 last-separator) (subseq filename 0 start)))
+           (long (if last-separator
+                     (let ((bare (string-right-trim "/\\" short)))
+                       (if (or (string= bare "") (and drive (= 2 (length bare))))
+                           (subseq filename 0 (1+ (length bare)))
+                           bare))
+                     short))
+           (dot (position #\. leaf :from-end t))
+           (dots-p (and dot (or (= dot 0) (every (lambda (c) (char= c #\.)) leaf)))))
+      (values (if bricscad-p short long)
+              leaf
+              (if (and dots-p (not bricscad-p)) nil dot)
+              (lambda (what)
+                (ecase what
+                  (:directory (unless (string= short long)
+                                (differs "a file in the root" "the root with its separator" "without it")))
+                  (:name (when dots-p
+                           (differs "a name that begins with its last dot" "a name without extension"
+                                    "an extension")))))))))
 
 (defun open-direction-and-options (mode)
   (cond
@@ -2854,7 +2886,15 @@ result has (OPERATOR applied to the rational OPERANDS), as the products answer:
     (require-number argument "MAX"))
   (if (%first-nan (cons first-number more-numbers))
       (%nan-extremum first-number more-numbers #'>=)
-      (arithmetic-result (apply #'max first-number more-numbers))))
+      (%extremum (apply #'max first-number more-numbers) (cons first-number more-numbers) "MAX")))
+
+(defun %extremum (value numbers operator)
+  "The greatest or least VALUE of NUMBERS. AutoCAD makes it a real when one of them is real, as documented; BricsCAD
+gives the number itself, (max 3 2.0) is 3 (probe-number-functions.lsp, 2026-12-29)."
+  (cond ((and (integerp value) (some #'floatp numbers))
+         (%divergence "number-type" operator "integers and reals" "a real" "the number itself")
+         (if (%bricscad-product-p) (arithmetic-result value) (coerce value 'double-float)))
+        (t (arithmetic-result value))))
 
 (defun %nan-extremum (first more keeps-p)
   "MAX / MIN over numbers one of which is a NaN, as BricsCAD picks: a
@@ -2876,7 +2916,7 @@ false whenever either is a NaN. (max nan 1) is 1, (max 1 nan) the NaN."
     (require-number argument "MIN"))
   (if (%first-nan (cons first-number more-numbers))
       (%nan-extremum first-number more-numbers #'<=)
-      (arithmetic-result (apply #'min first-number more-numbers))))
+      (%extremum (apply #'min first-number more-numbers) (cons first-number more-numbers) "MIN")))
 
 (defun require-int32 (object operator-name)
   "OBJECT, when it is an AutoLISP integer of the dialect's width: 32-bit,
@@ -2939,11 +2979,12 @@ dividend becomes 2^63, which converts to INT64_MIN."
   ;; an arity error on AutoCAD 2022 and BricsCAD V25; a negative operand is
   ;; refused by both ("argument incorrect: -6" / "bad argument type <-6>");
   ;; a zero operand by AutoCAD only -- (gcd 0 5) is 5 on BricsCAD.
-  (when (< (length arguments) 2)
+  ;; So are more (probe-number-functions.lsp, 2026-12-29).
+  (unless (= (length arguments) 2)
     (signal-builtin-argument-error
      :wrong-number-of-arguments
      "GCD"
-     "GCD expects at least two integers, got ~D argument~:P."
+     "GCD expects two integers, got ~D argument~:P."
      (length arguments)))
   (dolist (argument arguments)
     (require-int32 argument "GCD")
@@ -2982,7 +3023,28 @@ dividend becomes 2^63, which converts to INT64_MIN."
     (require-int32 argument "LOGIOR"))
   (arithmetic-result (apply #'logior integers)))
 
-(defun builtin-lsh (integer count)
+(defun %reduced-on-autocad (function operator arguments none)
+  "FUNCTION of two of ARGUMENTS after the other, as EXPT and LSH are on AutoCAD: (expt 2 3 2) is 64. No argument gives
+NONE, one itself. BricsCAD refuses other numbers of arguments than two, but for (lsh) and (lsh 5)
+(probe-number-functions.lsp, 2026-12-29)."
+  (let ((count (length arguments)))
+    (dolist (argument arguments) (require-number argument operator))
+    (unless (or (= count 2) (and (< count 2) (string= operator "LSH")))
+      (%divergence "only-argument" operator (format nil "~D argument~:P" count)
+                   "each with the result so far" "an error")
+      (when (%bricscad-product-p)
+        (signal-builtin-argument-error :wrong-number-of-arguments operator "~A expects two arguments, got ~D."
+                                       operator count)))
+    (if arguments (reduce function arguments) none)))
+
+(defun builtin-lsh (&rest arguments)
+  (if (= 2 (length arguments))
+      (%shifted (first arguments) (second arguments))
+      (%reduced-on-autocad #'%shifted "LSH" (mapcar (lambda (n) (require-int32 n "LSH")) arguments) 0)))
+
+(defun %shifted (integer count)
+  ;; BricsCAD gives the number itself for a shift by 0: (lsh 5.0 0) is 5.0, though (lsh 0.0 0) is 0
+  (when (and (floatp integer) (eql count 0) (/= integer 0) (%bricscad-product-p)) (return-from %shifted integer))
   (setf integer (%truncated-index integer "LSH")
         count (%truncated-index count "LSH"))
   (require-int32 integer "LSH")
@@ -3034,13 +3096,20 @@ dividend becomes 2^63, which converts to INT64_MIN."
 (defun builtin-substr (string start &optional length)
   (let* ((value (autolisp-string-value (require-string string "SUBSTR")))
          (length (%truncated-index length "SUBSTR" 0))
+         (given start)
+         (start (if (and (eql length 0) (numberp start) (< start 1))
+                    ;; no character at all: the place does not count on BricsCAD (probe-letter-case.lsp)
+                    (progn (%divergence "start-beyond-end" "SUBSTR" "a start before the string and the length 0"
+                                        "an error" "an empty string")
+                           (if (%bricscad-product-p) 1 start))
+                    start))
          (start-value (require-int32 (%truncated-index start "SUBSTR" 1) "SUBSTR")))
     (when (<= start-value 0)
       (signal-builtin-argument-error
        :invalid-substr-start
        "SUBSTR"
        "SUBSTR expects a positive 1-based start index, got ~S."
-       start))
+       given))
     (when (and length (< (require-int32 length "SUBSTR") 0))
       ;; AutoLISP allows length 0 — returns the empty string —
       ;; matching vendor AutoCAD / BricsCAD behaviour. Only a
@@ -3062,14 +3131,25 @@ dividend becomes 2^63, which converts to INT64_MIN."
                                (length value))))
             (make-autolisp-string (subseq value start-index end-index)))))))
 
+(defun builtin-vl-symbol-name (object)
+  "The name of a symbol; on BricsCAD nil has one too (probe-list-functions.lsp, 2026-12-29)."
+  (cond (object (autolisp-vl-symbol-name object))
+        (t (%divergence "nil-argument" "VL-SYMBOL-NAME" "nil" "an error" "the name NIL")
+           (if (%bricscad-product-p) (make-autolisp-string "NIL") (autolisp-vl-symbol-name object)))))
+
+(defun %without-accent (character)
+  "The capital CHARACTER as AutoCAD's STRCASE gives it at LISPSYS 0 (2022, French, probe-letter-case.lsp)."
+  (let ((place (position character "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝŸŠŽ")))
+    (if place (char "AAAAAACEEEEIIIINOOOOOUUUUYYSZ" place) character)))
+
 (defun builtin-strcase (string &optional lowercase-p)
   ;; (strcase STR [downcase-flag])
   ;; Default upcases; non-nil flag downcases.
   (let ((value (autolisp-string-value (require-string string "STRCASE"))))
     (make-autolisp-string
-     (if lowercase-p
-         (string-downcase value)
-         (string-upcase value)))))
+     (cond (lowercase-p (string-downcase value))
+           ((eq (%character-code-mode) :byte) (map 'string #'%without-accent (string-upcase value)))
+           (t (string-upcase value))))))
 
 (defun string-trim-set (string-arg operator-name)
   ;; AutoLISP's vl-string-trim et al. take a string of characters,
@@ -3147,8 +3227,10 @@ only (catalogue cases 109, 110, probe-catalogue-gaps-5.lsp)."
   ;; CODE is an integer character code; returns the 0-based position
   ;; of the first matching character, or nil.
   (let* ((code (require-int32 char-code "VL-STRING-POSITION"))
-         (target (and (>= code 0) (%code->character code (%character-code-mode))))
+         (mode (%character-code-mode))
+         (target (and (or (>= code 0) (eq mode :byte)) (%code->character code mode)))
          (s (autolisp-string-value (require-string source "VL-STRING-POSITION"))))
+    (when (minusp code) (unless target (return-from builtin-vl-string-position nil)))
     (unless target
       (signal-builtin-argument-error
        :invalid-character-code
@@ -3156,6 +3238,10 @@ only (catalogue cases 109, 110, probe-catalogue-gaps-5.lsp)."
        "VL-STRING-POSITION code does not designate a character: ~S."
        char-code))
     (let ((s0 (%checked-string-start start s "VL-STRING-POSITION")))
+      ;; the end of the string counts as the character 0 on BricsCAD (probe-letter-case.lsp, 2026-12-29)
+      (when (and (eql code 0) (<= s0 (length s)))
+        (%divergence "string-place" "VL-STRING-POSITION" "the code 0" "nil" "the length of the string")
+        (when (%bricscad-product-p) (return-from builtin-vl-string-position (length s))))
       (if from-right
           (position target s :from-end t :start (min s0 (length s)))
           (position target s :start (min s0 (length s)))))))
@@ -3238,12 +3324,16 @@ only (catalogue cases 109, 110, probe-catalogue-gaps-5.lsp)."
                         (subseq s (+ hit (length old)))))
           (make-autolisp-string s)))))
 
-(defun builtin-vl-string-mismatch (a b)
-  ;; (vl-string-mismatch S1 S2) -> integer count of leading matching characters.
-  (let ((sa (autolisp-string-value (require-string a "VL-STRING-MISMATCH")))
-        (sb (autolisp-string-value (require-string b "VL-STRING-MISMATCH"))))
-    (loop for i below (min (length sa) (length sb))
-          while (char= (char sa i) (char sb i))
+(defun builtin-vl-string-mismatch (a b &optional start-a start-b ignore-case-p)
+  "The number of characters that are the same in the strings A from START-A and B from START-B, both from 0. Beyond the end
+of a string a start is an error on AutoCAD (probe-string-functions.lsp, probe-letter-case.lsp, 2026-12-29)."
+  (let* ((sa (autolisp-string-value (require-string a "VL-STRING-MISMATCH")))
+         (sb (autolisp-string-value (require-string b "VL-STRING-MISMATCH")))
+         (from-a (%checked-string-start start-a sa "VL-STRING-MISMATCH"))
+         (from-b (%checked-string-start start-b sb "VL-STRING-MISMATCH")))
+    (loop for i from from-a below (length sa)
+          for j from from-b below (length sb)
+          while (if ignore-case-p (char-equal (char sa i) (char sb j)) (char= (char sa i) (char sb j)))
           count 1)))
 
 (defun builtin-vl-string-elt (string index)
@@ -4118,33 +4208,25 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
         nil)))
 
 (defun builtin-vl-filename-base (filename)
-  (multiple-value-bind (directory leaf dot-position)
-      (split-filename-components
-       (autolisp-string-value
-        (require-string filename "VL-FILENAME-BASE")))
+  (multiple-value-bind (directory leaf dot-position report)
+      (split-filename-components (autolisp-string-value (require-string filename "VL-FILENAME-BASE")))
     (declare (ignore directory))
-    (make-autolisp-string
-     (if dot-position
-         (subseq leaf 0 dot-position)
-         leaf))))
+    (funcall report :name)
+    (make-autolisp-string (subseq leaf 0 dot-position))))
 
 (defun builtin-vl-filename-directory (filename)
-  (multiple-value-bind (directory leaf dot-position)
-      (split-filename-components
-       (autolisp-string-value
-        (require-string filename "VL-FILENAME-DIRECTORY")))
+  (multiple-value-bind (directory leaf dot-position report)
+      (split-filename-components (autolisp-string-value (require-string filename "VL-FILENAME-DIRECTORY")))
     (declare (ignore leaf dot-position))
+    (funcall report :directory)
     (make-autolisp-string directory)))
 
 (defun builtin-vl-filename-extension (filename)
-  (multiple-value-bind (directory leaf dot-position)
-      (split-filename-components
-       (autolisp-string-value
-        (require-string filename "VL-FILENAME-EXTENSION")))
+  (multiple-value-bind (directory leaf dot-position report)
+      (split-filename-components (autolisp-string-value (require-string filename "VL-FILENAME-EXTENSION")))
     (declare (ignore directory))
-    (if dot-position
-        (make-autolisp-string (subseq leaf dot-position))
-        nil)))
+    (funcall report :name)
+    (and dot-position (make-autolisp-string (subseq leaf dot-position)))))
 
 (defun builtin-vl-file-delete (filename)
   (let* ((value (autolisp-string-value
@@ -5662,7 +5744,10 @@ sr-probe.lsp section A, 2026-12-14)."
   (let* ((number (require-number object "FIX"))
          (value (truncate number)))
     (cond
-      ((typep value '(signed-byte 32)) value)
+      ;; the real -2147483648.0 stays one on BricsCAD (2026-12-29)
+      ((and (typep value '(signed-byte 32))
+            (not (and (= value -2147483648) (floatp number) (= 64 (%integer-bits)))))
+       value)
       ((or (= 64 (%integer-bits)) (%int32-overflow-wraps-p))
        ;; AutoCAD 2022 too: (fix 3000000000.0) is 3.0e+09, a REAL (probe
        ;; numeric-edges, 2026-12-11).
@@ -5828,10 +5913,12 @@ sr-probe.lsp section A, 2026-12-14)."
        object))
     (acos value)))
 
-(defun builtin-atan (y &optional x)
+(defun builtin-atan (y &optional (x nil x-p))
   ;; (atan y) -> arctangent in [-pi/2, pi/2].
   ;; (atan y x) -> arctangent of y/x using the signs of both
   ;; arguments to determine the quadrant. Real-valued double-float.
+  ;; an explicit nil is an error on both products (2026-12-29)
+  (when x-p (require-number x "ATAN"))
   (let ((nan (%first-nan (list y x))))
     (when nan
       (return-from builtin-atan nan)))
@@ -5840,7 +5927,20 @@ sr-probe.lsp section A, 2026-12-14)."
         (atan y-value (coerce (require-number x "ATAN") 'double-float))
         (atan y-value))))
 
-(defun builtin-expt (base power)
+(defun %wrapped-power (base power)
+  "BASE to the positive integer POWER in 32 bits, for a power that would not fit in memory."
+  (let ((result 1) (square (ldb (byte 32 0) base)))
+    (loop while (plusp power)
+          do (when (oddp power) (setf result (ldb (byte 32 0) (* result square))))
+             (setf square (ldb (byte 32 0) (* square square)) power (ash power -1)))
+    (%wrap-signed result 32)))
+
+(defun builtin-expt (&rest arguments)
+  (if (= 2 (length arguments))
+      (%power (first arguments) (second arguments))
+      (%reduced-on-autocad #'%power "EXPT" arguments 0)))
+
+(defun %power (base power)
   ;; (expt base power) — real if either arg is real OR the result
   ;; would not be a 32-bit integer. Mirrors AutoLISP's int-vs-real
   ;; promotion contract.
@@ -5848,7 +5948,7 @@ sr-probe.lsp section A, 2026-12-14)."
   (require-number power "EXPT")
   (let ((nan (%first-nan (list base power))))
     (when nan
-      (return-from builtin-expt nan)))
+      (return-from %power nan)))
   ;; A negative base to a non-integer power: an AutoLISP error, as on
   ;; AutoCAD 2022, not the host's complex result (catalogue case 14);
   ;; BricsCAD V25 / V27 answer the NaN.
@@ -5864,12 +5964,17 @@ sr-probe.lsp section A, 2026-12-14)."
                  "an error" (if (zerop power) "1" "inf.0")))
   (when (and (integerp base) (integerp power) (plusp power) (< 1 (abs base))
              (or (> power 63) (> (abs (expt base power)) 2147483647)))
-    (%integer-overflow-divergence "EXPT"))
+    (%integer-overflow-divergence "EXPT")
+    ;; (expt 2147483647 2147483647) is not computed: beyond 2^1100 every power is as infinite
+    (when (> power 1100)
+      (if (and (/= 64 (%integer-bits)) (%int32-overflow-wraps-p))
+          (return-from %power (%wrapped-power base power))
+          (setf power (if (oddp power) 1101 1100)))))
   (when (and (minusp base)
              (not (integerp power))
              (not (and (floatp power) (= power (ffloor power))))
              (%bricscad-product-p))
-    (return-from builtin-expt (clautolisp.autolisp-reader:autolisp-nan)))
+    (return-from %power (clautolisp.autolisp-reader:autolisp-nan)))
   (when (and (minusp base)
              (not (integerp power))
              (not (and (floatp power) (= power (ffloor power)))))
@@ -5884,12 +5989,13 @@ sr-probe.lsp section A, 2026-12-14)."
   ;; (probe-catalogue-gaps-9.lsp).
   (when (and (integerp base) (integerp power) (minusp power) (not (zerop base))
              (%vendor-product))
-    (return-from builtin-expt
+    (return-from %power
       (cond ((= 1 (abs base)) (if (evenp power) 1 base))
             ((and (= 2 (abs base)) (= power -1) (%bricscad-product-p)) (signum base))
             (t 0))))
+  (when (and (integerp base) (integerp power) (< 1 (abs base)) (< power -1100)) (return-from %power 0d0))
   (when (and (zerop base) (zerop power) (%bricscad-product-p))
-    (return-from builtin-expt (if (and (integerp base) (integerp power)) 1 1d0)))
+    (return-from %power (if (and (integerp base) (integerp power)) 1 1d0)))
   ;; Zero to a negative power, or to zero, is an error on AutoCAD 2022 (cases 12
   ;; and 13); BricsCAD's inf.0 is below.
   (when (and (zerop base) (not (plusp power)) (%autocad-dialect-p))
@@ -6042,6 +6148,9 @@ arguments\" on V25 and V27 (2026-12-10 and 2026-12-27)."
     ;; on V25 and V26 (probe-int64): each operand's low 32 bits.
     (when (= 64 (%integer-bits))
       (setf arguments (mapcar (lambda (n) (%wrap-signed n 32)) arguments)))
+    ;; one real is itself on BricsCAD: (boole 5 2.5)
+    (when (and (floatp integer) (null more-integers) (<= 1 selector 15) (%bricscad-product-p))
+      (return-from builtin-boole integer))
     (unless (<= 0 selector 15)
       (signal-builtin-argument-error
        :unsupported-boole-op
@@ -6058,12 +6167,36 @@ arguments\" on V25 and V27 (2026-12-10 and 2026-12-27)."
 
 ;;; --- List (autolisp-spec ch.5/13) -----------------------------------
 
+(defun %past-the-end (tail list operator)
+  "TAIL is what is left of LIST when it was walked to its end without an answer: nothing, or the end of a dotted list, an
+error on AutoCAD, which BricsCAD does not mind (probe-list-functions.lsp, 2026-12-29)."
+  (when tail
+    (%divergence "improper-list" operator "a dotted list" "an error when its end is reached" "its end passed over")
+    (unless (%bricscad-product-p) (require-proper-list list operator))))
+
+(defun %walked-list (list operator)
+  "LIST, or an error when it is an atom."
+  (if (listp list) list (require-proper-list list operator)))
+
+(defun %without (removed-p list operator)
+  "LIST without the elements for which REMOVED-P is true. BricsCAD makes the end of a dotted list its last element when
+something was removed, and gives the list as it is otherwise."
+  (let ((tail (%walked-list list operator)) (kept '()) (some nil))
+    (loop while (consp tail)
+          do (if (funcall removed-p (car tail)) (setf some t) (push (car tail) kept))
+             (setf tail (cdr tail)))
+    (%past-the-end tail list operator)
+    (cond ((null tail) (nreverse kept))
+          (some (nreverse (cons tail kept)))
+          (t list))))
+
 (defun builtin-vl-list-length (list)
   ;; Return the proper-list length, or nil if list is dotted /
   ;; circular.
   (cond
     ((null list) 0)
-    ((not (listp list)) nil)
+    ;; an atom is an error on both products (2026-12-29)
+    ((not (listp list)) (require-proper-list list "VL-LIST-LENGTH"))
     (t
      (let ((slow list) (fast list) (count 0))
        (loop
@@ -6080,12 +6213,14 @@ arguments\" on V25 and V27 (2026-12-10 and 2026-12-27)."
 
 (defun builtin-vl-position (item list)
   ;; (vl-position ITEM LIST) -> 0-based index or nil.
-  (require-proper-list list "VL-POSITION")
-  (loop for cell on list
+  (loop with tail = (%walked-list list "VL-POSITION")
         for index from 0
-        when (%found-equal-p item (car cell) "VL-POSITION" :autocad "not the same" "the same")
-          return index
-        finally (return nil)))
+        while (consp tail)
+        do (when (%found-equal-p item (car tail) "VL-POSITION" :autocad "not the same" "the same")
+             (return index))
+           (setf tail (cdr tail))
+        finally (%past-the-end tail list "VL-POSITION")
+                (return nil)))
 
 ;;; POSITION and REMOVE of BricsCAD are not VL-POSITION and VL-REMOVE: they look for the same thing, as EQ does. Integers
 ;;; and symbols are found; a string, a real or a list only when it is the very object of the list, not one that is equal
@@ -6116,10 +6251,8 @@ arguments\" on V25 and V27 (2026-12-10 and 2026-12-27)."
 
 (defun builtin-vl-remove (item list)
   ;; (vl-remove ITEM LIST) -> new list with all elements equal to ITEM removed.
-  (require-proper-list list "VL-REMOVE")
-  (loop for element in list
-        unless (%found-equal-p item element "VL-REMOVE" :autocad "not the same" "the same")
-          collect element))
+  (%without (lambda (element) (%found-equal-p item element "VL-REMOVE" :autocad "not the same" "the same"))
+            list "VL-REMOVE"))
 
 ;;; Functions of Common Lisp that BricsCAD V25, V26 and V27 have without documenting them (the same probe). Those that
 ;;; do not work there -- SETF, SYMBOL-VALUE, always nil -- are not imitated (portability.lisp).
@@ -6194,8 +6327,12 @@ is IDENTICAL to the one it meets is left out, and equal ones keep their order; o
 (defun builtin-vl-sort (list comparator)
   "(vl-sort LIST PREDICATE): the elements sorted, equal ones in their order, a new list. Both products leave out
 duplicates: an integer, a symbol or the same object that meets itself. AutoCAD does so while it merges, BricsCAD between
-neighbours of the sorted list (probe-vl-sort-duplicates.lsp, probe-vl-sort-calls.lsp)."
-  (require-proper-list list "VL-SORT")
+neighbours of the sorted list (probe-vl-sort-duplicates.lsp, probe-vl-sort-calls.lsp). BricsCAD leaves the end of a dotted list out, and does not look
+at the predicate of a list of one element."
+  (unless (and (consp list) (proper-list-p list))
+    (%past-the-end (cdr (last (%walked-list list "VL-SORT"))) list "VL-SORT")
+    (setf list (%list-of-conses list)))
+  (when (and list (null (rest list)) (%bricscad-product-p)) (return-from builtin-vl-sort (list (first list))))
   (let ((function (%called-function comparator "VL-SORT")))
     (flet ((before-p (a b) (autolisp-true-p (call-autolisp-function function a b))))
       (if (%bricscad-product-p)
@@ -6236,6 +6373,10 @@ first, on both products."
   ;; and BricsCAD V25 both sort 204 strings with MAXSORT=0 (2026-10-16,
   ;; probe-acad-strlsort-maxsort.lsp). Do not impose a synthetic ceiling.
   ;;
+  ;; A list of one element that is no string: BricsCAD answers it as it is (probe-list-functions.lsp, 2026-12-29).
+  (when (and (consp list) (null (cdr list)) (not (typep (first list) 'autolisp-string)))
+    (%divergence "non-string-argument" "ACAD_STRLSORT" "a list of one element that is no string" "nil" "the list")
+    (when (%bricscad-product-p) (return-from builtin-acad-strlsort (list (first list)))))
   (when (and (proper-list-p list)
              list
              (every (lambda (x) (typep x 'autolisp-string)) list))
@@ -6354,14 +6495,13 @@ fr_FR, 2026-12-13) as by POLAR (probe-catalogue-gaps-6.lsp, 2026-12-23)."
 
 (defun builtin-angle (point-a point-b)
   ;; (angle P1 P2) -> angle in radians from P1 to P2 in the XY plane.
-  (require-proper-list point-a "ANGLE")
-  (require-proper-list point-b "ANGLE")
-  (let* ((xa (coerce (require-number (nth 0 point-a) "ANGLE") 'double-float))
-         (ya (coerce (require-number (nth 1 point-a) "ANGLE") 'double-float))
-         (xb (coerce (require-number (nth 0 point-b) "ANGLE") 'double-float))
-         (yb (coerce (require-number (nth 1 point-b) "ANGLE") 'double-float))
-         (theta (atan (- yb ya) (- xb xa))))
-    (if (minusp theta) (+ theta (* 2 pi)) theta)))
+  ;; A point has two or three coordinates: (angle '(1 1 1 1) '(2 2 2 2)) is an error on both products (2026-12-29).
+  (destructuring-bind (xa ya &rest za) (%require-coordinates point-a "angle")
+    (declare (ignore za))
+    (destructuring-bind (xb yb &rest zb) (%require-coordinates point-b "angle")
+      (declare (ignore zb))
+      (let ((theta (atan (- yb ya) (- xb xa))))
+        (if (minusp theta) (+ theta (* 2 pi)) theta)))))
 
 (defun builtin-polar (origin angle distance)
   ;; (polar P A D) -> point at distance D from P at angle A, with as many
@@ -7147,7 +7287,7 @@ Companion to %HOST-SYSVAR-STRING."
   (let ((raw (and host (ignore-errors (host-getvar (%sysvar-host host) name)))))
     (if (integerp raw) raw default)))
 
-(defun builtin-snvalid (string &optional flag)
+(defun builtin-snvalid (string &optional (flag nil flag-p))
   ;; (snvalid STRING [FLAG]) -> T when STRING is a valid symbol-table
   ;; name, nil otherwise. The rules track the EXTNAMES sysvar (see the
   ;; SNVALID / EXTNAMES entries in the spec, and
@@ -7161,9 +7301,17 @@ Companion to %HOST-SYSVAR-STRING."
   (let* ((value (autolisp-string-value (require-string string "SNVALID")))
          (extnames (%host-sysvar-integer (ignore-errors (current-evaluation-host))
                                          "EXTNAMES" 1))
-         (permit-bar (and flag (if (integerp flag) (logbitp 0 flag) t))))
+         (permit-bar nil))
+    ;; The flag is an integer. nil is taken by AutoCAD alone, a real by BricsCAD alone (probe-string-functions.lsp).
+    (when flag-p
+      (setf flag (%truncated-index flag "SNVALID"))
+      (unless flag
+        (%divergence "nil-argument" "SNVALID" "nil for the flag" "as without one" "an error"))
+      (when (or flag (%bricscad-product-p)) (setf permit-bar (logbitp 0 (require-int32 flag "SNVALID")))))
     (cond
       ((zerop (length value)) nil)
+      ;; the bar stands between two names, never at an end
+      ((or (char= #\| (char value 0)) (char= #\| (char value (1- (length value))))) nil)
       ((eql extnames 0)
        (if (every (lambda (c) (or (alphanumericp c) (find c "$_-"))) value)
            (autolisp-true)
@@ -15704,7 +15852,7 @@ current. Returns T."
    (make-core-builtin-subr "NOT" #'autolisp-not)
    (make-core-builtin-subr "ATOM" #'autolisp-atom)
    (make-core-builtin-subr "VL-SYMBOLP" #'autolisp-vl-symbolp)
-   (make-core-builtin-subr "VL-SYMBOL-NAME" #'autolisp-vl-symbol-name)
+   (make-core-builtin-subr "VL-SYMBOL-NAME" #'builtin-vl-symbol-name)
    (make-core-builtin-subr "VL-SYMBOL-VALUE" #'builtin-vl-symbol-value)
    (make-core-builtin-subr "VL-BB-REF" #'builtin-vl-bb-ref)
    (make-core-builtin-subr "VL-BB-SET" #'builtin-vl-bb-set)
