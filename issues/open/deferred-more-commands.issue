@@ -345,6 +345,9 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   continuity G1 where a side leans (here G0); Disconnect of TCONNECT, and TCONNECT to surfaces and regions. Not measured:
   SELECTALIGNEDSOLIDS where no other solid has a side in the plane (here nothing is selected, as in SELECTCONNECTEDSOLIDS, where this is
   measured); solids that are wholly past the second point of DMSTRETCH (here they move along).
+- -EXPORT is done in 2.6.285 for PDF files (=cador/source/command-export.lisp=; =probes/sunset/export-command.scr=, the core console of
+  AutoCAD 2022). Not done: DWF and dwfX files; the list of plot style tables on =?=; EXPORTPDF, EXPORTDWF and EXPORTDWFX. Of a new drawing
+  the console's Layout1 has a viewport of 8.4 by 6.4 inches, ours has the 7.6 by 6.4 that the program with its windows makes.
 - -PDFATTACH, PDFCLIP and PDFADJUST are done in 2.6.284 (=cador/source/command-underlay.lisp= and =pdf-file.lisp=;
   =probes/sunset/probe-underlays.lsp=, =-2=, =-3= and =-4=, AutoCAD 2022 and BricsCAD V25). Not done: what is on the page is neither drawn nor
   plotted, nor snapped to; encrypted files are not read; DWF and DGN underlays; PDFLAYERS; BricsCAD V27 is not measured.

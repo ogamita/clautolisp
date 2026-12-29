@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.284 / alfe 2.6.284 /
-read-autolisp 2.6.284). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.285 / alfe 2.6.285 /
+read-autolisp 2.6.285). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2117,6 +2117,11 @@ rectangle, a polygon or a polyline, and CLIP goes on as PDFCLIP; PDFADJUST sets 
 scale and mirror with other objects, have their ActiveX members (File, ItemName, Width, ClippingEnabled, ClipBoundary ...) and are
 written to DXF and DWG files. As in the CADs, an underlay is a PDFUNDERLAY, but a PDFREFERENCE for BricsCAD, which also counts the
 inches of the page in the units of the drawing. Only the size of the page is read: what is on it is not drawn.
+
+*2.6.285*: *-EXPORT to PDF files.* The command of AutoCAD that writes the drawing as a PDF file without the questions of -PLOT: from
+the model what is shown, the extents or a window; from a layout that layout, or all the layouts that were shown already, a page for
+each. Paper, scale, place and plot styles are those of the layout, or are asked for. EXPORTMODELSPACE, EXPORTPAPERSPACE,
+EXPORTPAGESETUP and EXPORTEPLOTFORMAT keep the last answers. DWF and dwfX files are not written. BricsCAD does not know the command.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

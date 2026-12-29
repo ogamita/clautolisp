@@ -1,0 +1,448 @@
+; -EXPORT in the core console of AutoCAD 2022: one process for each case, each on a new drawing with a line and a circle.
+; The cases follow each other here; "; case" is not part of a script. Results: results/export-command-autocad-2022.txt
+; case 2-a1
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+_.-EXPORT
+_P
+_E
+_N
+outa1.pdf
+(princ "\nSECOND\n")
+_.-EXPORT
+_P
+_D
+_N
+outa1.pdf
+(princ (strcat "\nACTIVE " (itoa (getvar "CMDACTIVE")) "\n"))
+_.QUIT _Y
+; case 2-a2
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+_.-EXPORT
+_P
+_E
+_N
+outa2
+_.QUIT _Y
+; case 2-a3
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+_.-EXPORT
+_P
+_E
+_N
+outa3.xyz
+_.QUIT _Y
+; case 2-a4
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+_.-EXPORT
+FOO
+_P
+FOO
+_E
+FOO
+_N
+outa4.pdf
+_.QUIT _Y
+; case 2-a5
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(entmake (quote ((0 . "LINE") (67 . 1) (410 . "Layout2") (10 1.0 1.0 0.0) (11 5.0 5.0 0.0))))
+(setvar "CTAB" "Layout2")
+(setvar "CTAB" "Layout1")
+_.-EXPORT
+_P
+_A
+outa5.pdf
+(princ (strcat "\nTAB " (getvar "CTAB") "\n"))
+_.QUIT _Y
+; case 2-a6
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(progn (setvar "MEASUREMENT" 1) (setvar "INSUNITS" 4) (princ))
+_.-EXPORT
+_P
+_E
+_Y
+
+
+
+
+
+
+
+outa6.pdf
+_.QUIT _Y
+; case 2-a7
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(setvar "TILEMODE" 0)
+_.-EXPORT
+_P
+_C
+_Y
+
+
+
+
+
+
+
+
+
+
+outa7.pdf
+
+_.QUIT _Y
+; case 2-a8
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(setvar "TILEMODE" 0)
+(command "_.-PLOT" "_Y" "Layout1" "DWG To PDF.pc3" "ISO A3 (297.00 x 420.00 MM)" "_M" "_P" "_N" "_L" "1:1" "0,0" "_Y" "monochrome.ctb" "_Y" "_N" "_N" "_N" "outp8.pdf" "_Y" "_N")
+_.-EXPORT
+_P
+_C
+_Y
+
+
+
+
+
+
+
+
+
+
+outa8.pdf
+
+_.QUIT _Y
+; case 2-a9
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(command "_.-PLOT" "_Y" "Model" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_P" "_N" "_L" "1:2" "0,0" "_Y" "monochrome.ctb" "_Y" "_A" "outp9.pdf" "_Y" "_N")
+_.-EXPORT
+_P
+_E
+_Y
+
+
+
+
+
+
+
+outa9.pdf
+_.QUIT _Y
+; case 2-b1
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+_.-EXPORT
+_P
+_E
+_Y
+ISO A4 (210.00 x 297.00 MM)
+_M
+_P
+1=2
+_Y
+monochrome.ctb
+_N
+outb1.pdf
+_.QUIT _Y
+; case 2-b2
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+_.-EXPORT
+_P
+_W
+FOO
+0,0
+FOO
+60,30
+_N
+outb2.pdf
+_.QUIT _Y
+; case 2-b3
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+_.-EXPORT
+_P
+_E
+_N
+nowhere/outb3.pdf
+(princ (strcat "\nACTIVE " (itoa (getvar "CMDACTIVE")) "\n"))
+outb3.pdf
+_.QUIT _Y
+; case 2-b4
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(setvar "TILEMODE" 0)
+_.MSPACE
+_.-EXPORT
+_P
+_C
+_N
+outb4.pdf
+(princ (strcat "\nCVPORT " (itoa (getvar "CVPORT")) "\n"))
+_.QUIT _Y
+; case 2-b5
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(setvar "TILEMODE" 0)
+(command "_.-PLOT" "_Y" "Layout1" "DWG To PDF.pc3" "ISO A3 (297.00 x 420.00 MM)" "_M" "_P" "_N" "_L" "1:1" "0,0" "_Y" "monochrome.ctb" "_Y" "_N" "_N" "_N" "outp5.pdf" "_Y" "_N")
+(setvar "CTAB" "Layout2")
+_.-EXPORT
+_P
+_A
+outb5.pdf
+
+_.QUIT _Y
+; case 2-b6
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+_.-EXPORT
+_P
+_E
+_Y
+BADPAPER
+
+FOO
+
+FOO
+
+BAD
+
+FOO
+
+BAD.ctb
+
+FOO
+
+outb6.pdf
+_.QUIT _Y
+; case 2-b7
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(setvar "TILEMODE" 0)
+_.-EXPORT
+_P
+FOO
+_C
+_N
+
+(foreach f (vl-directory-files "." "*.pdf") (princ (strcat "\nFILE " f)))
+
+_.QUIT _Y
+; case 3-c1
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(command "_.-PLOT" "_Y" "Model" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_P" "_N" "_L" "1:2" "10,20" "_Y" "monochrome.ctb" "_Y" "_A" "outp1.pdf" "_Y" "_N")
+_.-EXPORT
+_P
+_E
+_N
+outc1.pdf
+(princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+(princ (strcat "\nSET " (vl-princ-to-string (vl-remove-if-not (function (lambda (p) (member (car p) (list 2 4 7 40 41 44 45 46 47 70 72 73 74 75 142 143)))) (entget (cdr (assoc -1 (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) "Model")))))) "\n"))
+_.QUIT _Y
+; case 3-c2
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(setvar "TILEMODE" 0)
+(command "_.-PLOT" "_Y" "Layout1" "DWG To PDF.pc3" "ISO A3 (297.00 x 420.00 MM)" "_M" "_P" "_N" "_L" "1:1" "0,0" "_Y" "monochrome.ctb" "_Y" "_N" "_N" "_N" "outp2.pdf" "_Y" "_N")
+_.-EXPORT
+_P
+_C
+_N
+outc2.pdf
+(princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+(princ (strcat "\nSET " (vl-princ-to-string (vl-remove-if-not (function (lambda (p) (member (car p) (list 2 4 7 40 41 44 45 46 47 70 72 73 74 75 142 143)))) (entget (cdr (assoc -1 (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) "Layout1")))))) "\n"))
+_.QUIT _Y
+; case 3-c3
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(setvar "CTAB" "Layout1")
+_.-EXPORT
+_P
+_A
+outc3.pdf
+(princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+_.QUIT _Y
+; case 3-c4
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(progn (close (open "outc4.pdf" "w")) (princ))
+_.-EXPORT
+_P
+_E
+_N
+outc4.pdf
+_N
+outc4.pdf
+_Y
+(princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+_.QUIT _Y
+; case 3-c5
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(setvar "TILEMODE" 0)
+_.-EXPORT
+_P
+_C
+_Y
+ISO A4 (210.00 x 297.00 MM)
+_M
+_P
+1:2
+_N
+_N
+outc5.pdf
+(princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+(princ (strcat "\nSET " (vl-princ-to-string (vl-remove-if-not (function (lambda (p) (member (car p) (list 2 4 7 40 41 44 45 46 47 70 72 73 74 75 142 143)))) (entget (cdr (assoc -1 (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) "Layout1")))))) "\n"))
+_.-EXPORT
+_P
+_C
+_Y
+
+
+
+
+
+
+
+outs5.pdf
+_.QUIT _Y
+; case 3-c6
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+_.-EXPORT
+_P
+_W
+0,0
+60,30
+_Y
+ISO A4 (210.00 x 297.00 MM)
+_M
+_P
+1:2
+_Y
+.
+_N
+outc6.pdf
+(princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+(princ (strcat "\nSET " (vl-princ-to-string (vl-remove-if-not (function (lambda (p) (member (car p) (list 2 4 7 40 41 44 45 46 47 70 72 73 74 75 142 143)))) (entget (cdr (assoc -1 (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) "Model")))))) "\n"))
+_.-EXPORT
+_P
+
+_Y
+
+
+
+
+
+
+
+outs6.pdf
+_.QUIT _Y
+; case 3-c7
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+_.-EXPORT
+_P
+_E
+FOO
+
+_.QUIT _Y
+; case 3-c8
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+_.-EXPORT
+_P
+_E
+_Y
+
+FOO
+
+_.QUIT _Y
+; case 3-c9
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(progn (setvar "EXPORTMODELSPACE" 1) (setvar "EXPORTEPLOTFORMAT" 1) (setvar "EXPORTPAGESETUP" 1) (princ))
+_.-EXPORT
+_P
+_D
+_N
+outc9.pdf
+(princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+_.QUIT _Y
+; case 3-d1
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+_.-EXPORT
+_P
+_E
+_Y
+
+
+
+
+
+BAD.ctb
+
+_.QUIT _Y
+; case 3-d2
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+_.-EXPORT
+_P
+_E
+_Y
+?
+
+
+
+
+
+
+
+outd2.pdf
+_.QUIT _Y
+; case 3-d3
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(progn (setvar "EXPORTPAPERSPACE" 1) (setvar "TILEMODE" 0) (princ))
+_.-EXPORT
+_P
+
+outd3.pdf
+(princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+_.QUIT _Y
+; case 3-d4
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(setvar "CTAB" "Layout1")
+(command "_.-PLOT" "_Y" "Layout1" "DWG To PDF.pc3" "ISO A4 (297.00 x 210.00 MM)" "_M" "_P" "_N" "_E" "1:2" "10,20" "_Y" "" "_Y" "_N" "_N" "_N" "outp4.pdf" "_Y" "_N")
+_.-EXPORT
+_P
+_C
+_Y
+
+
+
+
+
+
+
+outd4.pdf
+_.QUIT _Y
+; case 4-e1
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(progn (setvar "EXPORTPAPERSPACE" 1) (setvar "CTAB" "Layout2") (setvar "CTAB" "Layout1") (princ))
+_.-EXPORT
+_P
+
+_N
+oute1.pdf
+(princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+_.QUIT _Y
+; case 4-e2
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(progn (setvar "EXPORTPAPERSPACE" 1) (setvar "CTAB" "Layout2") (setvar "CTAB" "Layout1") (princ))
+_.-EXPORT
+_P
+
+_Y
+
+
+
+_F
+
+
+
+oute2.pdf
+(princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+_.QUIT _Y
+; case 4-e3
+(progn (setvar "CMDECHO" 1) (setvar "FILEDIA" 0) (entmake (quote ((0 . "LINE") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))) (entmake (quote ((0 . "CIRCLE") (10 50.0 25.0 0.0) (40 . 20.0)))) (princ))
+(progn (close (open "oute3.pdf" "w")) (princ))
+_.-EXPORT
+_P
+_E
+_N
+oute3.pdf
+_Y
+(princ (strcat "\nVARS " (vl-princ-to-string (mapcar (function getvar) (list "EXPORTEPLOTFORMAT" "EXPORTMODELSPACE" "EXPORTPAPERSPACE" "EXPORTPAGESETUP" "CTAB"))) "\n"))
+_.QUIT _Y

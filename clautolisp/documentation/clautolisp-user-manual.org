@@ -1808,6 +1808,10 @@ provides that surface through the host backend:
   ~"_R"~ removes links; the AutoCAD dialects then want the number of the link, or ~"*"~.
 - *Visual styles.* ~VSCURRENT~, ~SHADEMODE~ and ~-SHADEMODE~ set the visual style of the viewport of the model, which is written to
   the file. What clautolisp draws stays wireframe.
+- *Exporting PDF files.* ~-EXPORT~, a command of AutoCAD, writes a PDF file with fewer questions than ~-PLOT~:
+  ~(command "_.-EXPORT" "_P" "_E" "_N" "plan.pdf")~ in the model (~_D~ what is shown, ~_E~ the extents, ~_W~ and two corners), and
+  ~(command "_.-EXPORT" "_P" "_A" "plan.pdf")~ in a layout: a page for each layout that was shown already (~_C~ and ~_N~: only
+  the current one). When the file exists, one more question asks whether to replace it, and RETURN means No.
 - *Plotting.* The command ~-PLOT~ writes a layout, or the model, in a PDF file, with the questions of AutoCAD:
   #+BEGIN_SRC lisp
   (command "_.-PLOT" "_Y" "Model" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_N"
