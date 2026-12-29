@@ -546,6 +546,11 @@ platform+version spelling (dialect-platform-version-axis.issue):
     ;; reads as "Auu0041B" / "AU0041B" (same probes).
     (:string-escape-bare-u :autocad  t nil :doubled)
     (:string-escape-bare-u :bricscad t nil :upcase)
+    ;; \U+XXXX or \u+XXXX: AutoCAD 2022 keeps the seven characters, backslash
+    ;; included, which the texts of a drawing show as the character; any other
+    ;; \U is "UU" there. BricsCAD V25 makes it the character, in READ too
+    ;; (probe-quote-and-unicode-2.lsp, 2026-12-29).
+    (:string-escape-unicode-kept :autocad t nil t)
     ;; A real needs a digit before its dot on both products: READ of ".5"
     ;; is an error ("misplaced dot" / "syntax-error"), "+.5" and "-.5" are
     ;; symbols (probe reader-printer, 2026-11-17 / 2026-12-10).

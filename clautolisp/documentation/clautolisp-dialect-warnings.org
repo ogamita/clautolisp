@@ -2804,6 +2804,36 @@ A program that keeps data this way finds nothing on the other product.
 - probe: probes/sunset/probe-dictionary-functions-2.lsp
 - probe: probes/sunset/probe-ldata-objects.lsp
 
+** =[unicode-escape]= --- \U+XXXX in a string literal
+
+*** Message
+
+: [unicode-escape] in C:DEMO: READ given \U+00E9 in a string: these seven characters on AutoCAD, the character that it means on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: LOAD or READ; the escape, and its place; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+\U+XXXX or \u+XXXX with four hexadecimal digits: AutoCAD 2022 keeps the seven characters,
+backslash included, and the texts of a drawing show the character. BricsCAD V25 makes it the
+character, in LOAD and in READ. Another \U is "UU" on AutoCAD, "U" on BricsCAD. The dialects
+of the two products do as they do, the others keep what follows the backslash.
+
+*** Why it matters
+
+STRLEN, SUBSTR and comparisons give other results with the same source file. (chr 233) or
+the character itself in an UTF-8 file means the same on both.
+
+*** References
+
+- probe: probes/sunset/probe-quote-and-unicode-2.lsp
+
 ** =[character-code]= --- Character codes outside 0 to 255
 
 *** Message

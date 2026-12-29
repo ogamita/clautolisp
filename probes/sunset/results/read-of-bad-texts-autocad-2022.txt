@@ -1,0 +1,35 @@
+product "AutoCAD"
+read 'abc (ERROR "structure incorrecte de la chaîne en entrée")
+read ' (ERROR "structure incorrecte de la chaîne en entrée")
+read 'ab/ (ERROR "Fin de fichier (EOF) trouvée dans le caractère d'échappement en entrée")
+read 'ab/' (ERROR "structure incorrecte de la chaîne en entrée")
+read 3 'abc 3
+read a 'abc A
+read 'x' 'abc "x"
+read ('abc (ERROR "structure incorrecte de la chaîne en entrée")
+read (a 'abc (ERROR "structure incorrecte de la chaîne en entrée")
+read (a 'abc) (ERROR "structure incorrecte de la chaîne en entrée")
+read ('a' 'b) (ERROR "structure incorrecte de la chaîne en entrée")
+read (a (ERROR "structure incorrecte de la liste en entrée")
+read (a (b) (ERROR "structure incorrecte de la liste en entrée")
+read ( (ERROR "structure incorrecte de la liste en entrée")
+read (( (ERROR "structure incorrecte de la liste en entrée")
+read '( (ERROR "structure incorrecte de la chaîne en entrée")
+read (a .  (ERROR "structure incorrecte de la paire pointée en entrée")
+read (a . b (ERROR "structure incorrecte de la paire pointée en entrée")
+read '/U+12' "UU+12"
+read '/U+12ab' 3 "\U+12ab"
+read 'a/U+zz' 'b' "aUU+zz"
+read 3 '/U+12' 3
+read ('/U+12') ("UU+12")
+read a'b A
+read a'b' A
+read 'a'b "a"
+read 'a''b' "a"
+read 'a'(b) "a"
+read (a'b') (A "b")
+read 3'b' 3
+load (setq lv 1) 'abc (ERROR "structure incorrecte de la chaîne en entrée") 1
+load (setq lv 2) (list 'abc) (ERROR "structure incorrecte de la chaîne en entrée") 2
+load (setq lv 3) '/U+0041' "\U+0041" 3
+END

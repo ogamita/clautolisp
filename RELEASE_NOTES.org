@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.292 / alfe 2.6.292 /
-read-autolisp 2.6.292). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.293 / alfe 2.6.293 /
+read-autolisp 2.6.293). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2164,6 +2164,12 @@ becomes *A and a number, DICTNEXT goes by the keys on AutoCAD and in the order o
 removed meanwhile, an object that is erased loses its entry, ERRNO is set on AutoCAD. The warning [dictionary-entry] says where the
 products differ. The values of VLAX-LDATA-PUT are objects VLO-VL in the drawing now, as on both products: a DXF file keeps them, a
 DWG file does not yet. An entity name may be given as their place.
+
+*2.6.293*: *Quoted forms as printed, ~\U+XXXX~ in the strings of a program.* In the BricsCAD dialects ~(quote a)~ is printed ~'A~
+and ~(function a)~ is printed ~#'A~, as BricsCAD V25 does; AutoCAD writes ~(QUOTE A)~. In the AutoCAD dialects ~\U+XXXX~ in a string
+literal stays the seven characters that AutoCAD 2022 keeps, with one backslash when printed; in the BricsCAD dialects READ makes it
+the character, as LOAD did. The warning [unicode-escape] says where a program has one. A string literal that does not end, or has a
+bad escape, is an error of READ and LOAD, as on both products; it was left out. ~"a""b"~ is two strings.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

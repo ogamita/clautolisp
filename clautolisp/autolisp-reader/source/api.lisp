@@ -12,7 +12,8 @@
 
 (defun parse-normalized-text (text options parser)
   (multiple-value-bind (tokens diagnostics)
-      (scan-tokens text options)
+      (let ((*bad-strings-as-tokens* (eq parser #'parse-form-tokens)))
+        (scan-tokens text options))
     (make-read-result
      ;; an open string swallows the rest: that is what to say, and not what is missing at the end
      :objects (handler-bind ((syntax-error

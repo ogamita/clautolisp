@@ -32,6 +32,18 @@ each lone CR met inside a string literal, so that a caller that knows the
 dialect -- the runtime's LOAD -- can issue the portability warning: the
 engines disagree on what it becomes."))
 
+(define-condition clautolisp.autolisp-reader:unicode-escape-in-string-literal (condition)
+  ((source-name :initarg :source-name :initform nil
+                :reader clautolisp.autolisp-reader:unicode-escape-in-string-literal-source-name)
+   (line :initarg :line
+         :reader clautolisp.autolisp-reader:unicode-escape-in-string-literal-line)
+   (escape :initarg :escape
+           :reader clautolisp.autolisp-reader:unicode-escape-in-string-literal-escape))
+  (:documentation
+   "SIGNALled (unhandled, it is silent) by the tokenizer for each \\U met in a
+string literal: AutoCAD and BricsCAD make different strings of it. ESCAPE is
+\\U+XXXX, or the backslash and the letter alone."))
+
 (define-condition clautolisp.autolisp-reader:source-decoding-error (error)
   ((pathname :initarg :pathname
              :reader clautolisp.autolisp-reader:source-decoding-error-pathname)

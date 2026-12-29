@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.125
+#+VERSION: 0.14.126
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67902,6 +67902,13 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: quoted forms as printed, and ~\U+XXXX~ in strings
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-quote-and-unicode.lsp~, ~-2~).
+- PRIN1, PRINC and VL-PRIN1-TO-STRING write a list of the symbol QUOTE and one other element as ~(QUOTE A)~ on AutoCAD, as ~'A~ on BricsCAD; one with FUNCTION as ~(FUNCTION A)~ and ~#'A~. So also inside other lists: ~(1 'A (B '(C D)) ''E)~. ~(QUOTE A B)~, ~(QUOTE)~, ~(QUOTE . A)~ and ~(1 QUOTE A)~ are written in full on both.
+- ~\U+XXXX~ or ~\u+XXXX~ with four hexadecimal digits in a string literal, in a file and in READ: AutoCAD keeps the seven characters, the backslash among them, and PRIN1 writes this backslash once; BricsCAD makes it the character, and PRIN1 doubles the backslash of such a text made by STRCAT.
+- Another ~\U~: ~UU~ on AutoCAD, ~U~ on BricsCAD; ~\U+12~ is a syntax error on BricsCAD. ~\M+nXXXX~ is ~M+nXXXX~ on both.
+- A string literal that does not end is an error of READ and of LOAD on both (~probe-read-of-bad-texts.lsp~); AutoCAD has evaluated the forms before it by then, BricsCAD none. READ does not look at what follows the first form. ~"a""b"~ is two strings on both: a quote is not doubled.
 
 *** Measured: the functions of dictionaries
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-dictionary-functions.lsp~, ~-2~).

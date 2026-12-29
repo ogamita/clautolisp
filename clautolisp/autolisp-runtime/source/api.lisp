@@ -3720,6 +3720,19 @@ reads it as LF. BEHAVIOUR is what the reader did (:KEEP or :NEWLINE)."
      :caller (and file (princ-to-string file))
      :location (if file (format nil "~A:~D" file line) (format nil "line ~D" line)))))
 
+(defun emit-unicode-escape-in-string-warning (condition operator)
+  "Report `[unicode-escape]' for a \\U met by OPERATOR, LOAD or READ, in a string literal."
+  (let* ((escape (clautolisp.autolisp-reader:unicode-escape-in-string-literal-escape condition))
+         (file (clautolisp.autolisp-reader:unicode-escape-in-string-literal-source-name condition))
+         (given (format nil "~A in a string~@[ (~A)~]" escape
+                        (and file (format nil "~A:~D" file
+                                          (clautolisp.autolisp-reader:unicode-escape-in-string-literal-line
+                                           condition))))))
+    (if (= 7 (length escape))
+        (report-vendor-divergence "unicode-escape" operator given
+                                  "these seven characters" "the character that it means")
+        (report-vendor-divergence "unicode-escape" operator given "the letter twice" "the letter U"))))
+
 (defun emit-errno-setvar-warning (value)
   "Report `[errno-setvar]' for (setvar \"ERRNO\" VALUE): both vendors document
 ERRNO as read-only and both accept the write (errno-setvar-accepted-by-vendors)."
@@ -6818,6 +6831,8 @@ UTF-8, :ANSI for windows-1252, NIL (plain decoding) for anything else."
                           (emit-lone-cr-in-string-warning
                            condition dialect
                            (getf effective-options :lone-cr-in-string))))
+                      (clautolisp.autolisp-reader:unicode-escape-in-string-literal
+                        (lambda (condition) (emit-unicode-escape-in-string-warning condition "LOAD")))
                       ;; -Ereplacement-in replaced undecodable bytes.
                       (clautolisp.autolisp-reader:input-bytes-replaced
                         (lambda (condition)
