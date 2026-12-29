@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.121
+#+VERSION: 0.14.122
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -6283,6 +6283,9 @@ None.
 *** Examples
 - `(wcmatch "Name" "N*")` returns `T`.
 - `(wcmatch "Name" "???,~*m*,N*")` returns `T` — three alternatives joined by `,`.
+
+*** Measured: commas and brackets
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-wildcards-in-filters.lsp~, ~-2~): a comma after a backquote is a character of the text, one inside brackets still separates two patterns unless a backquote stands before it. A ~]~ that comes first between brackets is one of the characters on AutoCAD, and closes them on BricsCAD: ~(wcmatch "A]B" "A[]]B")~ is ~T~ on AutoCAD only. Brackets that are not closed match nothing on AutoCAD, and end with the pattern on BricsCAD: ~(wcmatch "A1" "A[1")~ is ~T~ on BricsCAD only.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -67588,6 +67591,14 @@ Autodesk explicitly documents selection methods including at least:
 
 The selection-method sublanguage should later be given its own dedicated specification subsection.
 
+*** Measured: patterns in filters
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-wildcards-in-filters.lsp~, ~-2~). A text in a filter is a pattern of ~wcmatch~; a text equal to it is taken too.
+- Names (type, block, layer, linetype, style, layout, application of extended data) are compared in any case. Other texts (group 1) are compared in the case given on AutoCAD, in any case on BricsCAD.
+- An anonymous block is taken on AutoCAD only by a pattern that begins with ~`*~; neither ~*~ nor its own name takes it. On BricsCAD both do.
+- A relational test (group -4) before a text takes nothing, not even with ~=~.
+- A group 100 is no condition on AutoCAD, where it takes everything; on BricsCAD it takes the entities with that marker.
+- ~(5 . "*")~ takes nothing.
+
 *** Measured: arguments out of the ordinary
 Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: for a string that is no selection method, ~(ssget "BOGUS")~, AutoCAD signals an error with ~ERRNO~ 98 and BricsCAD returns ~nil~.
 
@@ -67872,9 +67883,14 @@ clautolisp seeds the full standard symbol-table set and answers
 ~BLOCK~ (the block-record table), ~VIEW~, ~UCS~, ~VPORT~, ~DIMSTYLE~,
 and ~APPID~ (also grown by ~regapp~). The string values in a returned
 table record are AutoLISP strings (so ~strcat~, ~=~ and ~type~ accept
-them directly, as on a real CAD). ~tblnext~ order is deterministic
-(name-sorted) but not contractually the vendor's order; assert
-membership, not iteration order.
+them directly, as on a real CAD). Since 2.6.289 ~tblnext~ gives the
+records in the order in which they were made, as both products do (see
+Measured: the order of the records).
+
+*** Measured: the order of the records
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-table-order.lsp~, ~-2~): ~tblnext~ and the collections of ActiveX give the records in the order in which they were made. A record that is renamed keeps its place; one that is deleted and made again comes last. A block that is defined again keeps its place on AutoCAD and comes last on BricsCAD (clautolisp: keeps it). ~(tblnext "LTYPE")~ leaves out ByBlock and ByLayer, and ~(tblnext "VPORT")~ the current configuration, ~*Active~; with several viewports in it AutoCAD leaves out all its records, BricsCAD only the first. ~tblsearch~ finds them.
+
+*** clautolisp: records made by ENTMAKE
 
 ~entmake~ / ~entmakex~ of a ~LAYER~, ~LTYPE~, ~STYLE~, ~VPORT~,
 ~DIMSTYLE~, ~UCS~, ~VIEW~ or ~APPID~ record (its group 0 names the table;

@@ -76,7 +76,7 @@ standard view."
                       (when name (%restore-view host name))))
           (:delete (let ((names (answer #'%answer-text)))
                      (when names
-                       (dolist (view (%table-names-sorted host :view))
+                       (dolist (view (%record-names host :view))
                          (when (some (lambda (pattern) (simple-wildcard-match-p view pattern))
                                      (%split-string-on #\, names))
                            (remhash (symbol-table-record-name (cador-find-table-record host :view view))

@@ -218,7 +218,7 @@
 
 (defun %block-of-handle (host handle)
   "The object of the block whose record is HANDLE, or NIL."
-  (loop for name in (%table-names-sorted host :block-record)
+  (loop for name in (%record-names host :block-record)
         when (equalp handle (%block-handle host name)) return (com-object->vla (%block-object host name))))
 
 (defun %block-handle-of (host value name)

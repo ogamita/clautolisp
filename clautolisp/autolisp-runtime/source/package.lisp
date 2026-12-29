@@ -296,6 +296,8 @@
    #:*entmake-failure-reason*
    #:*resolve-unbound-function-hook*
    #:*resolve-unbound-variable-hook*
+   #:wcmatch-p
+   #:wildcard-pattern-p
    #:aci-palette-lookup
    #:aci-hue-ring-rgb
    #:aci-nearest-index

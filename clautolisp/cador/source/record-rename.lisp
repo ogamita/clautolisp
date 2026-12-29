@@ -57,7 +57,7 @@
          (%rename-block-contents host old new))
         (:ltype
          (%rename-followed host 6 old new)
-         (dolist (layer (%table-names-sorted host :layer))
+         (dolist (layer (%record-names host :layer))
            (when (equalp old (%layer-record-group host layer 6))
              (%set-layer-record-group host layer 6 new)))
          (when (string-equal old (%getvar-string host "CELTYPE" ""))

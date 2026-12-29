@@ -281,7 +281,7 @@ origin goes to the point."
   (declare (ignore object args))
   (let ((used (%names-in-use host)))
     (setf (gethash "LAYER-USAGE" (cador-live-collection-ids host))
-          (loop for layer in (%table-names-sorted host :layer)
+          (loop for layer in (%record-names host :layer)
                 collect (cons layer (and (gethash (cons :layer (string-upcase layer)) used) t))))
     nil))
 

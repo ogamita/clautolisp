@@ -83,6 +83,8 @@ result is EQ to any other ename for the same record. (ename-eq-identity)"
   (flet ((prefix-p (prefix) (eql (length prefix) (or (mismatch prefix name :test #'char-equal) (length prefix)))))
     (case kind
       (:ltype (or (string-equal name "ByLayer") (string-equal name "ByBlock")))
+      ;; the current viewport; BricsCAD gives those beside it (probe-table-order-2.lsp)
+      (:vport (prefix-p "*Active"))
       (:block-record (or (prefix-p "*Model_Space") (prefix-p "*Paper_Space"))))))
 
 (defmethod host-tblnext ((host cador) kind &key rewind)
@@ -98,9 +100,7 @@ result is EQ to any other ename for the same record. (ename-eq-identity)"
                    (unless (%record-tblnext-skips-p k name) (push record records)))
                  table)
         (setf (gethash k iterators)
-              (sort records (lambda (a b)
-                              (string< (symbol-table-record-name a)
-                                       (symbol-table-record-name b)))))))
+              (stable-sort (sort records #'string< :key #'symbol-table-record-name) #'< :key '%record-place))))
     (let ((remaining (gethash k iterators)))
       (cond
         ((null remaining) nil)
@@ -112,7 +112,7 @@ result is EQ to any other ename for the same record. (ename-eq-identity)"
 (defmethod clautolisp.autolisp-host:host-table-records ((host cador) kind)
   ;; the *Active of VPORT is several records of one name: once
   (let ((kind (resolve-table-kind kind 'vle-table-list)))
-    (loop for name in (if (eq kind :block-record) (%block-names host) (%table-names-sorted host kind))
+    (loop for name in (if (eq kind :block-record) (%block-names host) (%record-names host kind))
           for record = (cador-find-table-record host kind name)
           when record collect (cons (symbol-table-record-name record) (table-record->ename host record)))))
 

@@ -113,7 +113,7 @@ each."
                                          ;; a backslash is the empty value
                                          (if (string= value "\\")
                                              (string= "" (%attribute-value attribute))
-                                             (simple-wildcard-match-p (%attribute-value attribute) value)))
+                                             (%wildcard-match-p (%attribute-value attribute) value)))
                                  collect attribute)))
         (when (and visible (not (%input-ended-early-p)))
           (multiple-value-setq (attributes tokens) (%take-attributes host attributes tokens)))

@@ -13,7 +13,7 @@
 (defun %block-name-of-record (host handle)
   "The name of the block whose BLOCK_RECORD has the HANDLE, or NIL."
   (find-if (lambda (name) (equalp handle (%extension-dictionary-owner-handle host (list :block-record name))))
-           (%table-names-sorted host :block-record)))
+           (%record-names host :block-record)))
 
 (defun %sort-table-dxf (host dictionary)
   "The groups of a new SORTENTSTABLE in DICTIONARY, the handle of the extension dictionary of a block."

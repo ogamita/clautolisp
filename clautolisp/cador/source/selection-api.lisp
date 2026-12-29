@@ -64,42 +64,50 @@ AutoLISP-string wrapper, a CL string, or nil)."
     ((stringp object) object)
     (t nil)))
 
-(defun simple-wildcard-match-p (text pattern)
-  "Minimal AutoCAD WCMATCH grammar — comma-separated alternation
-with `*` and `?` wildcards. Sufficient for ssget filters; the
-full grammar lives in autolisp-builtins-core."
-  (loop for s = 0 then (1+ pos)
-        for pos = (position #\, pattern :start s)
-        for alt = (subseq pattern s (or pos (length pattern)))
-        thereis (single-wildcard-match-p text alt)
-        while pos))
+(defun %wildcard-match-p (text pattern)
+  "Whether the text TEXT, a value and no name, is matched by PATTERN."
+  (clautolisp.autolisp-runtime:wcmatch-p text pattern :product (funcall '%current-product)))
 
-(defun single-wildcard-match-p (text pattern)
-  (let ((tlen (length text))
-        (plen (length pattern)))
-    (labels ((rec (ti pj)
-               (cond
-                 ((= pj plen) (= ti tlen))
-                 ((char= (char pattern pj) #\*)
-                  (or (rec ti (1+ pj))
-                      (and (< ti tlen) (rec (1+ ti) pj))))
-                 ((= ti tlen) nil)
-                 ((char= (char pattern pj) #\?) (rec (1+ ti) (1+ pj)))
-                 (t (and (char= (char pattern pj) (char text ti))
-                         (rec (1+ ti) (1+ pj)))))))
-      (rec 0 0))))
+(defun simple-wildcard-match-p (name pattern)
+  "Whether the NAME of something is matched by PATTERN, whatever the case: so do -LAYER, -PURGE and others take names
+(probe-wildcards-in-filters.lsp)."
+  (clautolisp.autolisp-runtime:wcmatch-p name pattern :product (funcall '%current-product) :fold t))
 
-(defun filter-value-match-p (target actual)
-  "Return non-nil iff ACTUAL satisfies the filter TARGET. Strings
-match by alternation/wildcard; numbers by =; everything else by
-EQUAL."
+(defun %names-with-case-p (kind code)
+  "Whether AutoCAD tells the case of the group CODE of an entity of KIND in a filter: that of texts, and of the names of hatch patterns."
+  (case code
+    ((0 6 8 410) nil)
+    (7 (eq kind :mtext))
+    (2 (eq kind :hatch))
+    (3 (not (member kind '(:dimension :leader :tolerance))))
+    (t t)))
+
+(defun %filter-text-match-p (target actual &optional kind code)
+  "Whether the text ACTUAL of the group CODE is taken by TARGET in a filter: the same text, or one that the pattern matches. BricsCAD
+ignores the case everywhere, AutoCAD in names; and there the name of an anonymous block is matched by *U1 with a backquote before it, and
+by nothing else."
+  (let* ((bricscad (or (string-equal target actual) (simple-wildcard-match-p actual target)))
+         (autocad (cond ((and (eql code 2) (eq kind :insert) (plusp (length actual)) (char= #\* (char actual 0)))
+                         (loop for one in (%split-string-on #\, target)
+                                 thereis (and (< 1 (length one)) (string= "`*" one :end2 2) (simple-wildcard-match-p actual one))))
+                        ((%names-with-case-p kind code) (or (string= target actual) (%wildcard-match-p actual target)))
+                        (t bricscad))))
+    (unless (eq (and autocad t) (and bricscad t))
+      (%report-entity-group "SSGET" (if (eq kind :insert) "a name that an anonymous block has" "a text in another case")
+                            (if (eq kind :insert) "it is taken only by a pattern with `* first" "it is not taken")
+                            "it is taken"))
+    (if (eq :bricscad (funcall '%current-product)) bricscad autocad)))
+
+(defun filter-value-match-p (target actual &optional kind code)
+  "Return non-nil iff ACTUAL, the group CODE of an entity of KIND, satisfies the filter TARGET. Strings
+match by alternation/wildcard; numbers by =; everything else by EQUAL."
   (cond
     ((or (stringp target)
          (typep target 'clautolisp.autolisp-runtime:autolisp-string))
      (let ((target-str (cador-string-value target))
            (actual-str (cador-string-value actual)))
        (and target-str actual-str
-            (simple-wildcard-match-p actual-str target-str))))
+            (%filter-text-match-p target-str actual-str kind code))))
     ((and (numberp target) (numberp actual)) (= target actual))
     (t (equal target actual))))
 
@@ -180,19 +188,11 @@ the filter TARGET-VALUE."
     ;; Numeric / ordered comparisons.
     ((member op '("<" ">" "<=" ">=") :test #'string=)
      (let ((tv (%ss-numeric target-value)) (av (%ss-numeric actual-value)))
-       (if (and tv av)
-           (cond ((string= op "<")  (< av tv))
-                 ((string= op ">")  (> av tv))
-                 ((string= op "<=") (<= av tv))
-                 ((string= op ">=") (>= av tv)))
-           ;; String ordering fallback.
-           (let ((ts (cador-string-value target-value))
-                 (as (cador-string-value actual-value)))
-             (and ts as
-                  (cond ((string= op "<")  (string< as ts))
-                        ((string= op ">")  (string> as ts))
-                        ((string= op "<=") (string<= as ts))
-                        ((string= op ">=") (string>= as ts))))))))
+       (and tv av
+            (cond ((string= op "<")  (< av tv))
+                  ((string= op ">")  (> av tv))
+                  ((string= op "<=") (<= av tv))
+                  ((string= op ">=") (>= av tv))))))
     ;; Bitwise group tests (integer codes).
     ((string= op "&")
      (let ((tv (%ss-numeric target-value)) (av (%ss-numeric actual-value)))
@@ -241,16 +241,24 @@ extra xdata pairs in the sublist must be present under that application."
 the xdata application filter; every other code is an attribute test that
 succeeds when any of the entity's pairs under CODE matches VALUE."
   (let ((code (car pair)) (value (cdr pair)))
-    (if (group-code-equal-p code -3)
-        (let ((app-sublists (if (listp value) value (list value))))
-          (lambda (entity) (%ss-xdata-matches-p entity app-sublists)))
-        (lambda (entity)
-          (some (lambda (actual) (filter-value-match-p value actual))
-                (%entity-values-for-code entity code))))))
+    (cond
+      ((group-code-equal-p code -3)
+       (let ((app-sublists (if (listp value) value (list value))))
+         (lambda (entity) (%ss-xdata-matches-p entity app-sublists))))
+      ;; no handle is taken by a pattern
+      ((and (group-code-equal-p code 5) (find #\* (or (cador-string-value value) ""))) (constantly nil))
+      ((and (group-code-equal-p code 100)
+            (progn (%report-entity-group "SSGET" "a group 100" "it takes everything" "it takes those with that marker")
+                   (eq :autocad (funcall '%current-product))))
+       (constantly t))
+      (t (lambda (entity)
+           (some (lambda (actual) (filter-value-match-p value actual (entity-handle-kind entity) code))
+                 (%entity-values-for-code entity code)))))))
 
 (defun %ss-relational-node (op target-pair)
   "A predicate applying relational OP to TARGET-PAIR (CODE . VALUE)."
-  (if (null target-pair)
+  ;; with a text the operators take nothing, neither /= nor * (probe-wildcards-in-filters-2.lsp)
+  (if (or (null target-pair) (cador-string-value (cdr target-pair)))
       (constantly nil)
       (let ((code (car target-pair)) (value (cdr target-pair)))
         (lambda (entity)

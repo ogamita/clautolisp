@@ -404,10 +404,10 @@ MORE is one more: a list of a name, a style and a text."
                          (progn (layer \"Later\") (dcl-ComboBox-Clear c)
                                 (dcl-ComboBox-GetCurSel c))
                          (dcl-Control-GetList c)
-                         ;; this does not disturb who reads the table
+                         ;; this does not disturb who reads the table, in the order made
                          (progn (tblnext \"LAYER\" T)
                                 (dcl-ComboBox-Clear c)
-                                (= \"Aaa\" (cdr (assoc 2 (tblnext \"LAYER\"))))))")))))
+                                (= \"Zzz\" (cdr (assoc 2 (tblnext \"LAYER\"))))))")))))
 
 (test layers-are-shown-with-their-colour-and-state
   (let ((*drawing-p* t))
