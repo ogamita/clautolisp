@@ -1,0 +1,316 @@
+product "AutoCAD"
+A -> <A5 [0 2] (0.0 0.0 0.0 )> errno 0
+B -> <A2 [1 2] [1 2] ((0 0 ) (0 0 ) )> errno 0
+S -> <A8 [0 1] ("" "" )> errno 0
+V -> <A12 [0 1] (<V0 nil> <V0 nil> )> errno 0
+M -> <V3 5> errno 0
+(vlax-make-safearray 5 (QUOTE (0 . 1))) -> <A5 [0 1] (0.0 0.0 )> errno 0
+(vlax-make-safearray 2 (QUOTE (0 . 1))) -> <A2 [0 1] (0 0 )> errno 0
+(vlax-make-safearray 3 (QUOTE (0 . 1))) -> <A3 [0 1] (0 0 )> errno 0
+(vlax-make-safearray 4 (QUOTE (0 . 1))) -> <A4 [0 1] (0.0 0.0 )> errno 0
+(vlax-make-safearray 8 (QUOTE (0 . 1))) -> <A8 [0 1] ("" "" )> errno 0
+(vlax-make-safearray 9 (QUOTE (0 . 1))) -> <A9 [0 1] (nil nil )> errno 0
+(vlax-make-safearray 11 (QUOTE (0 . 1))) -> <A11 [0 1] (:vlax-false :vlax-false )> errno 0
+(vlax-make-safearray 12 (QUOTE (0 . 1))) -> <A12 [0 1] (<V0 nil> <V0 nil> )> errno 0
+(vlax-make-safearray 0 (QUOTE (0 . 1))) -> <A8192 ERR> errno 0
+(vlax-make-safearray 1 (QUOTE (0 . 1))) -> <A1 ERR> errno 0
+(vlax-make-safearray 6 (QUOTE (0 . 1))) -> <A6 [0 1] (0.0 0.0 )> errno 0
+(vlax-make-safearray 7 (QUOTE (0 . 1))) -> <A7 [0 1] (0.0 0.0 )> errno 0
+(vlax-make-safearray 10 (QUOTE (0 . 1))) -> <A10 [0 1] ERR> errno 0
+(vlax-make-safearray 14 (QUOTE (0 . 1))) -> <A14 [0 1] ERR> errno 0
+(vlax-make-safearray 17 (QUOTE (0 . 1))) -> <A17 [0 1] (0 0 )> errno 0
+(vlax-make-safearray 16 (QUOTE (0 . 1))) -> <A16 [0 1] (0 0 )> errno 0
+(vlax-make-safearray 18 (QUOTE (0 . 1))) -> <A18 [0 1] ERR> errno 0
+(vlax-make-safearray 20 (QUOTE (0 . 1))) -> <A20 [0 1] (0 0 )> errno 0
+(vlax-make-safearray 99 (QUOTE (0 . 1))) -> <A99 ERR> errno 0
+(vlax-make-safearray -1 (QUOTE (0 . 1))) -> <A57343 ERR> errno 0
+(vlax-make-safearray 8197 (QUOTE (0 . 1))) -> <A5 ERR> errno 0
+(vlax-make-safearray 5.0 (QUOTE (0 . 1))) -> ERROR errno 0
+(vlax-make-safearray "5" (QUOTE (0 . 1))) -> ERROR errno 0
+(vlax-make-safearray nil (QUOTE (0 . 1))) -> ERROR errno 0
+(vlax-make-safearray 5) -> ERROR errno 0
+(vlax-make-safearray 5 nil) -> ERROR errno 0
+(vlax-make-safearray 5 (QUOTE (0 1))) -> ERROR errno 0
+(vlax-make-safearray 5 (QUOTE (1 . 1))) -> <A5 [1 1] (0.0 )> errno 0
+(vlax-make-safearray 5 (QUOTE (-2 . 1))) -> <A5 [-2 1] (0.0 0.0 0.0 0.0 )> errno 0
+(vlax-make-safearray 5 (QUOTE (3 . 5))) -> <A5 [3 5] (0.0 0.0 0.0 )> errno 0
+(vlax-make-safearray 5 (QUOTE (0.0 . 1.0))) -> ERROR errno 0
+(vlax-make-safearray 5 (QUOTE (0 . 1.9))) -> ERROR errno 0
+(vlax-make-safearray 5 (QUOTE (0))) -> ERROR errno 0
+(vlax-make-safearray 5 3) -> ERROR errno 0
+(vlax-make-safearray 5 (QUOTE ("a" . 1))) -> ERROR errno 0
+(vlax-make-safearray 5 (QUOTE (0 . 1)) (QUOTE (0 . 0)) (QUOTE (1 . 2))) -> <A5 [0 1] [0 0] [1 2] (((0.0 0.0 ) ) ((0.0 0.0 ) ) )> errno 0
+(vlax-make-safearray 5 (QUOTE (0 . 1)) nil) -> ERROR errno 0
+(vlax-safearray-fill A (QUOTE (1 2 3))) -> <A5 [0 2] (1.0 2.0 3.0 )> errno 0
+(vlax-safearray-fill A (QUOTE (1.5 2 3))) -> <A5 [0 2] (1.5 2.0 3.0 )> errno 0
+(vlax-safearray-fill A (QUOTE (1 2))) -> ERROR errno 0
+(vlax-safearray-fill A (QUOTE (1 2 3 4))) -> ERROR errno 0
+(vlax-safearray-fill A nil) -> ERROR errno 0
+(vlax-safearray-fill A (QUOTE (1 2 "a"))) -> ERROR errno 0
+(vlax-safearray-fill A (QUOTE (1 2 nil))) -> <A5 [0 2] (1.0 2.0 0.0 )> errno 0
+(vlax-safearray-fill A (QUOTE (1 2 . 3))) -> ERROR errno 0
+(vlax-safearray-fill A (QUOTE ((1 2 3)))) -> ERROR errno 0
+(vlax-safearray-fill A 5) -> ERROR errno 0
+(vlax-safearray-fill nil (QUOTE (1 2 3))) -> ERROR errno 0
+(vlax-safearray-fill A) -> ERROR errno 0
+(vlax-safearray-fill A (QUOTE (1 2 3)) 1) -> ERROR errno 0
+(EQ A (vlax-safearray-fill A (QUOTE (1 2 3)))) -> T errno 0
+(vlax-safearray-fill B (QUOTE ((1 2) (3 4)))) -> <A2 [1 2] [1 2] ((1 2 ) (3 4 ) )> errno 0
+(vlax-safearray-fill B (QUOTE (1 2 3 4))) -> ERROR errno 0
+(vlax-safearray-fill B (QUOTE ((1 2)))) -> ERROR errno 0
+(vlax-safearray-fill B (QUOTE ((1 2) (3)))) -> ERROR errno 0
+(vlax-safearray-fill B (QUOTE ((1 2 9) (3 4)))) -> ERROR errno 0
+(vlax-safearray-fill B (QUOTE ((1.0 2.5) (3 4)))) -> <A2 [1 2] [1 2] ((1 2 ) (3 4 ) )> errno 0
+(vlax-safearray-fill B (QUOTE ((40000 2) (3 4)))) -> ERROR errno 0
+(vlax-safearray-fill B (QUOTE ((-40000 2) (3 4)))) -> ERROR errno 0
+(vlax-safearray-fill B (QUOTE ((1 2) (3 4) (5 6)))) -> ERROR errno 0
+(vlax-safearray-fill S (QUOTE ("a" "b"))) -> <A8 [0 1] ("a" "b" )> errno 0
+(vlax-safearray-fill S (QUOTE ("a" 1))) -> <A8 [0 1] ("a" "1" )> errno 0
+(vlax-safearray-fill S (QUOTE (1.5 "b"))) -> <A8 [0 1] ("1,5" "b" )> errno 0
+(vlax-safearray-fill S (QUOTE (A B))) -> ERROR errno 0
+(vlax-safearray-fill S (QUOTE ("a" nil))) -> <A8 [0 1] ("a" "" )> errno 0
+(vlax-safearray-fill S (QUOTE ("" "b"))) -> <A8 [0 1] ("" "b" )> errno 0
+(vlax-safearray-fill V (QUOTE (1 2.5))) -> <A12 [0 1] (<V3 1> <V5 2.5> )> errno 0
+(vlax-safearray-fill V (QUOTE ("a" nil))) -> <A12 [0 1] (<V8 "a"> <V0 nil> )> errno 0
+(vlax-safearray-fill V (QUOTE (T A))) -> ERROR errno 0
+(vlax-safearray-fill V (LIST M M)) -> <A12 [0 1] (<V3 5> <V3 5> )> errno 0
+(vlax-safearray-fill V (LIST A M)) -> <A12 [0 1] (<V8197 <A5 [0 2] (0.0 0.0 0.0 )>> <V3 5> )> errno 0
+(vlax-safearray-fill V (QUOTE ((1 2) 3))) -> ERROR errno 0
+(vlax-safearray-fill V (LIST :vlax-true :vlax-false)) -> <A12 [0 1] (<V11 :vlax-true> <V11 :vlax-false> )> errno 0
+(vlax-safearray-fill V (LIST (vlax-get-acad-object) 1)) -> <A12 [0 1] (<V9 VLA> <V3 1> )> errno 0
+(vlax-safearray-fill (vlax-make-safearray 3 (QUOTE (0 . 1))) (QUOTE (1 2))) -> <A3 [0 1] (1 2 )> errno 0
+(vlax-safearray-fill (vlax-make-safearray 3 (QUOTE (0 . 1))) (QUOTE (1.5 2.5))) -> <A3 [0 1] (2 2 )> errno 0
+(vlax-safearray-fill (vlax-make-safearray 3 (QUOTE (0 . 1))) (QUOTE (3.0e+09 2))) -> ERROR errno 0
+(vlax-safearray-fill (vlax-make-safearray 4 (QUOTE (0 . 1))) (QUOTE (0.1 2))) -> <A4 [0 1] (0.1 2.0 )> errno 0
+(vlax-safearray-fill (vlax-make-safearray 11 (QUOTE (0 . 1))) (LIST :vlax-true :vlax-false)) -> <A11 [0 1] (:vlax-true :vlax-false )> errno 0
+(vlax-safearray-fill (vlax-make-safearray 11 (QUOTE (0 . 1))) (QUOTE (1 0))) -> <A11 [0 1] (:vlax-true :vlax-false )> errno 0
+(vlax-safearray-fill (vlax-make-safearray 11 (QUOTE (0 . 1))) (QUOTE (T nil))) -> <A11 [0 1] (:vlax-true :vlax-false )> errno 0
+(vlax-safearray-fill (vlax-make-safearray 9 (QUOTE (0 . 1))) (QUOTE (1 2))) -> ERROR errno 0
+(vlax-safearray-fill (vlax-make-safearray 9 (QUOTE (0 . 1))) (LIST (vlax-get-acad-object) nil)) -> ERROR errno 0
+(vlax-safearray-put-element A 0 7) -> 7 errno 0
+(PROGN (vlax-safearray-put-element A 1 7.5) A) -> <A5 [0 2] (0.0 7.5 0.0 )> errno 0
+(vlax-safearray-put-element A 3 7) -> ERROR errno 0
+(vlax-safearray-put-element A -1 7) -> ERROR errno 0
+(vlax-safearray-put-element A 0 "a") -> ERROR errno 0
+(vlax-safearray-put-element A 0 nil) -> nil errno 0
+(vlax-safearray-put-element A 0) -> ERROR errno 0
+(vlax-safearray-put-element A) -> ERROR errno 0
+(vlax-safearray-put-element A 1.0 7) -> ERROR errno 0
+(vlax-safearray-put-element A 0 1 7) -> ERROR errno 0
+(vlax-safearray-put-element A "0" 7) -> ERROR errno 0
+(vlax-safearray-put-element B 1 2 7) -> 7 errno 0
+(PROGN (vlax-safearray-put-element B 1 2 7) B) -> <A2 [1 2] [1 2] ((0 7 ) (0 0 ) )> errno 0
+(vlax-safearray-put-element B 1 7) -> ERROR errno 0
+(vlax-safearray-put-element B 0 0 7) -> ERROR errno 0
+(vlax-safearray-put-element S 0 "x") -> "x" errno 0
+(vlax-safearray-put-element V 0 5) -> 5 errno 0
+(PROGN (vlax-safearray-put-element V 0 "q") V) -> <A12 [0 1] (<V8 "q"> <V0 nil> )> errno 0
+(vlax-safearray-put-element B 1 1 2.7) -> 2.7 errno 0
+(PROGN (vlax-safearray-put-element B 1 1 2.7) B) -> <A2 [1 2] [1 2] ((3 0 ) (0 0 ) )> errno 0
+(vlax-safearray-get-element A 0) -> 0.0 errno 0
+(vlax-safearray-get-element A 3) -> ERROR errno 0
+(vlax-safearray-get-element A -1) -> ERROR errno 0
+(vlax-safearray-get-element A) -> ERROR errno 0
+(vlax-safearray-get-element A 0 0) -> ERROR errno 0
+(vlax-safearray-get-element A 1.0) -> ERROR errno 0
+(vlax-safearray-get-element A nil) -> ERROR errno 0
+(vlax-safearray-get-element B 1 1) -> 0 errno 0
+(vlax-safearray-get-element B 1) -> ERROR errno 0
+(vlax-safearray-get-element B 0 1) -> ERROR errno 0
+(vlax-safearray-get-element S 0) -> "" errno 0
+(vlax-safearray-get-element V 0) -> <V0 nil> errno 0
+(vlax-safearray-get-element nil 0) -> ERROR errno 0
+(vlax-safearray-get-element M 0) -> ERROR errno 0
+(vlax-safearray-get-dim A) -> 1 errno 0
+(vlax-safearray-get-dim B) -> 2 errno 0
+(vlax-safearray-get-dim nil) -> ERROR errno 0
+(vlax-safearray-get-dim M) -> ERROR errno 0
+(vlax-safearray-get-l-bound A 1) -> 0 errno 0
+(vlax-safearray-get-l-bound A 0) -> ERROR errno 0
+(vlax-safearray-get-l-bound A 2) -> ERROR errno 0
+(vlax-safearray-get-l-bound A 1.0) -> ERROR errno 0
+(vlax-safearray-get-l-bound A) -> ERROR errno 0
+(vlax-safearray-get-l-bound A nil) -> ERROR errno 0
+(vlax-safearray-get-u-bound B 2) -> 2 errno 0
+(vlax-safearray-get-u-bound B 3) -> ERROR errno 0
+(vlax-safearray-get-u-bound A -1) -> ERROR errno 0
+(vlax-safearray-get-u-bound nil 1) -> ERROR errno 0
+(vlax-safearray-type A) -> 5 errno 0
+(vlax-safearray-type nil) -> ERROR errno 0
+(vlax-safearray-type M) -> ERROR errno 0
+(vlax-safearray-type (QUOTE (1))) -> ERROR errno 0
+(vlax-safearray->list A) -> (0.0 0.0 0.0 ) errno 0
+(vlax-safearray->list B) -> ((0 0 ) (0 0 ) ) errno 0
+(vlax-safearray->list S) -> ("" "" ) errno 0
+(vlax-safearray->list nil) -> ERROR errno 0
+(vlax-safearray->list M) -> ERROR errno 0
+(vlax-safearray->list (QUOTE (1 2))) -> ERROR errno 0
+(vlax-make-variant) -> <V0 nil> errno 0
+(vlax-make-variant nil) -> <V0 nil> errno 0
+(vlax-make-variant 5) -> <V3 5> errno 0
+(vlax-make-variant 40000) -> <V3 40000> errno 0
+(vlax-make-variant 5.5) -> <V5 5.5> errno 0
+(vlax-make-variant "a") -> <V8 "a"> errno 0
+(vlax-make-variant T) -> <V11 :vlax-true> errno 0
+(vlax-make-variant :vlax-true) -> <V11 :vlax-true> errno 0
+(vlax-make-variant :vlax-false) -> <V11 :vlax-false> errno 0
+(vlax-make-variant (QUOTE A)) -> ERROR errno 0
+(vlax-make-variant (QUOTE (1 2))) -> ERROR errno 0
+(vlax-make-variant A) -> <V8197 <A5 [0 2] (0.0 0.0 0.0 )>> errno 0
+(vlax-make-variant M) -> <V3 5> errno 0
+(vlax-make-variant (vlax-get-acad-object)) -> <V9 VLA> errno 0
+(vlax-make-variant (NAMEDOBJDICT)) -> ERROR errno 0
+(vlax-make-variant (SSADD)) -> ERROR errno 0
+(vlax-make-variant 5 5) -> <V5 5.0> errno 0
+(vlax-make-variant 5 8) -> <V8 "5"> errno 0
+(vlax-make-variant 5 3) -> <V3 5> errno 0
+(vlax-make-variant 5 2) -> <V2 5> errno 0
+(vlax-make-variant 40000 2) -> ERROR errno 0
+(vlax-make-variant 5.7 2) -> <V2 6> errno 0
+(vlax-make-variant 5.7 3) -> <V3 6> errno 0
+(vlax-make-variant 2.5 3) -> <V3 2> errno 0
+(vlax-make-variant 3.5 3) -> <V3 4> errno 0
+(vlax-make-variant -2.5 3) -> <V3 -2> errno 0
+(vlax-make-variant "5" 3) -> <V3 5> errno 0
+(vlax-make-variant "5" 5) -> <V5 5.0> errno 0
+(vlax-make-variant "a" 5) -> ERROR errno 0
+(vlax-make-variant 5.5 8) -> <V8 "5,5"> errno 0
+(vlax-make-variant 0.1 4) -> <V4 0.1> errno 0
+(vlax-make-variant 1 11) -> <V11 :vlax-true> errno 0
+(vlax-make-variant 0 11) -> <V11 :vlax-false> errno 0
+(vlax-make-variant 5 11) -> <V11 :vlax-true> errno 0
+(vlax-make-variant "a" 11) -> ERROR errno 0
+(vlax-make-variant 5 0) -> <V0 nil> errno 0
+(vlax-make-variant 5 1) -> <V1 nil> errno 0
+(vlax-make-variant nil 0) -> <V0 nil> errno 0
+(vlax-make-variant nil 1) -> <V1 nil> errno 0
+(vlax-make-variant nil 3) -> <V3 0> errno 0
+(vlax-make-variant nil 8) -> <V8 ""> errno 0
+(vlax-make-variant 5 12) -> <V3 5> errno 0
+(vlax-make-variant 5 9) -> ERROR errno 0
+(vlax-make-variant 5 99) -> ERROR errno 0
+(vlax-make-variant 5 -1) -> <V3 5> errno 0
+(vlax-make-variant 5 nil) -> <V3 5> errno 0
+(vlax-make-variant 5 "3") -> ERROR errno 0
+(vlax-make-variant 5 3.0) -> ERROR errno 0
+(vlax-make-variant 5 17) -> <V17 5> errno 0
+(vlax-make-variant 300 17) -> ERROR errno 0
+(vlax-make-variant 5 6) -> <V6 2.47033e-319> errno 0
+(vlax-make-variant 5 7) -> <V7 5.0> errno 0
+(vlax-make-variant A 8197) -> <V8197 <A5 [0 2] (0.0 0.0 0.0 )>> errno 0
+(vlax-make-variant A 5) -> ERROR errno 0
+(vlax-make-variant 5 3 1) -> ERROR errno 0
+(vlax-variant-type M) -> 3 errno 0
+(vlax-variant-type nil) -> ERROR errno 0
+(vlax-variant-type 5) -> ERROR errno 0
+(vlax-variant-type A) -> ERROR errno 0
+(vlax-variant-type (vlax-make-variant A)) -> 8197 errno 0
+(vlax-variant-type (vlax-make-variant B)) -> 8194 errno 0
+(vlax-variant-type (vlax-make-variant S)) -> 8200 errno 0
+(vlax-variant-type (vlax-make-variant V)) -> 8204 errno 0
+(vlax-variant-type) -> ERROR errno 0
+(vlax-variant-value M) -> 5 errno 0
+(vlax-variant-value nil) -> ERROR errno 0
+(vlax-variant-value 5) -> ERROR errno 0
+(vlax-variant-value A) -> ERROR errno 0
+(vlax-variant-value (vlax-make-variant)) -> nil errno 0
+(vlax-variant-value (vlax-make-variant nil)) -> nil errno 0
+(vlax-variant-value (vlax-make-variant :vlax-true)) -> :vlax-true errno 0
+(vlax-variant-value (vlax-make-variant A)) -> <A5 [0 2] (0.0 0.0 0.0 )> errno 0
+(vlax-variant-change-type M 5) -> <V5 5.0> errno 0
+(vlax-variant-change-type M 8) -> <V8 "5"> errno 0
+(PROGN (vlax-variant-change-type M 8) M) -> <V3 5> errno 0
+(vlax-variant-change-type M 11) -> <V11 :vlax-true> errno 0
+(vlax-variant-change-type M 99) -> nil errno 0
+(vlax-variant-change-type M nil) -> ERROR errno 0
+(vlax-variant-change-type M 5.0) -> ERROR errno 0
+(vlax-variant-change-type nil 5) -> ERROR errno 0
+(vlax-variant-change-type 5 5) -> ERROR errno 0
+(vlax-variant-change-type (vlax-make-variant "a") 5) -> nil errno 0
+(vlax-variant-change-type (vlax-make-variant "12.5") 5) -> nil errno 0
+(vlax-variant-change-type (vlax-make-variant "12.5") 3) -> nil errno 0
+(vlax-variant-change-type (vlax-make-variant " 7 ") 3) -> <V3 7> errno 0
+(vlax-variant-change-type (vlax-make-variant 1.0e+10) 3) -> nil errno 0
+(vlax-variant-change-type (vlax-make-variant 1.0) 8) -> <V8 "1"> errno 0
+(vlax-variant-change-type (vlax-make-variant 1.0e+20) 8) -> <V8 "1E+20"> errno 0
+(vlax-variant-change-type (vlax-make-variant 0.1) 8) -> <V8 "0,1"> errno 0
+(vlax-variant-change-type (vlax-make-variant :vlax-true) 3) -> <V3 -1> errno 0
+(vlax-variant-change-type (vlax-make-variant :vlax-true) 8) -> <V8 "-1"> errno 0
+(vlax-variant-change-type (vlax-make-variant A) 5) -> nil errno 0
+(vlax-variant-change-type (vlax-make-variant) 3) -> <V3 0> errno 0
+(vlax-variant-change-type (vlax-make-variant nil) 8) -> <V8 ""> errno 0
+(vlax-variant-change-type M 0) -> <V0 nil> errno 0
+(vlax-variant-change-type M 12) -> nil errno 0
+(vlax-3d-point 1 2 3) -> <V8197 <A5 [0 2] (1.0 2.0 3.0 )>> errno 0
+(vlax-3d-point (QUOTE (1 2 3))) -> <V8197 <A5 [0 2] (1.0 2.0 3.0 )>> errno 0
+(vlax-3d-point 1 2) -> <V8197 <A5 [0 2] (1.0 2.0 0.0 )>> errno 0
+(vlax-3d-point (QUOTE (1 2))) -> <V8197 <A5 [0 2] (1.0 2.0 0.0 )>> errno 0
+(vlax-3d-point 1) -> ERROR errno 0
+(vlax-3d-point (QUOTE (1))) -> ERROR errno 0
+(vlax-3d-point) -> ERROR errno 0
+(vlax-3d-point nil) -> ERROR errno 0
+(vlax-3d-point (QUOTE (1 2 3 4))) -> ERROR errno 0
+(vlax-3d-point 1 2 3 4) -> ERROR errno 0
+(vlax-3d-point (QUOTE (1 "a" 3))) -> ERROR errno 0
+(vlax-3d-point "a") -> ERROR errno 0
+(vlax-3d-point (QUOTE (1 2 nil))) -> ERROR errno 0
+(vlax-3d-point (QUOTE (1 2)) (QUOTE (3 4))) -> <V8197 <A5 [0 2] (1.0 2.0 0.0 )>> errno 0
+(vlax-3d-point A) -> ERROR errno 0
+(vlax-3d-point (QUOTE (1 2 . 3))) -> ERROR errno 0
+(vlax-tmatrix (QUOTE ((1 0 0 0) (0 1 0 0) (0 0 1 0) (0 0 0 1)))) -> <V8197 <A5 [0 3] [0 3] ((1.0 0.0 0.0 0.0 ) (0.0 1.0 0.0 0.0 ) (0.0 0.0 1.0 0.0 ) (0.0 0.0 0.0 1.0 ) )>> errno 0
+(vlax-tmatrix (QUOTE ((1.5 0 0 0) (0 1 0 0) (0 0 1 0) (0 0 0 1)))) -> <V8197 <A5 [0 3] [0 3] ((1.5 0.0 0.0 0.0 ) (0.0 1.0 0.0 0.0 ) (0.0 0.0 1.0 0.0 ) (0.0 0.0 0.0 1.0 ) )>> errno 0
+(vlax-tmatrix (QUOTE ((1 0 0) (0 1 0) (0 0 1)))) -> ERROR errno 0
+(vlax-tmatrix nil) -> ERROR errno 0
+(vlax-tmatrix (QUOTE ((1 0 0 0) (0 1 0 0) (0 0 1 0)))) -> ERROR errno 0
+(vlax-tmatrix (QUOTE (1 2))) -> ERROR errno 0
+(vlax-tmatrix (QUOTE ((1 0 0 "a") (0 1 0 0) (0 0 1 0) (0 0 0 1)))) -> ERROR errno 0
+(vlax-tmatrix (QUOTE ((1 0 0 0 0) (0 1 0 0) (0 0 1 0) (0 0 0 1)))) -> ERROR errno 0
+(vlax-tmatrix 5) -> ERROR errno 0
+(vlax-tmatrix) -> ERROR errno 0
+(vlax-ename->vla-object (NAMEDOBJDICT)) -> VLA errno 0
+(vlax-ename->vla-object nil) -> ERROR errno 0
+(vlax-ename->vla-object 5) -> ERROR errno 0
+(vlax-ename->vla-object (TBLOBJNAME "LAYER" "0")) -> VLA errno 0
+(vlax-vla-object->ename nil) -> ERROR errno 0
+(vlax-vla-object->ename 5) -> ERROR errno 0
+(vlax-vla-object->ename (vlax-get-acad-object)) -> nil errno 0
+(EQUAL (NAMEDOBJDICT) (vlax-vla-object->ename (vlax-ename->vla-object (NAMEDOBJDICT)))) -> T errno 0
+(vlax-erased-p nil) -> ERROR errno 0
+(vlax-erased-p (vlax-get-acad-object)) -> ERROR errno 0
+(vlax-erased-p (vlax-ename->vla-object (TBLOBJNAME "LAYER" "0"))) -> nil errno 0
+(vlax-object-released-p nil) -> ERROR errno 0
+(vlax-object-released-p 5) -> ERROR errno 0
+(vlax-object-released-p (vlax-get-acad-object)) -> nil errno 0
+(vlax-release-object nil) -> ERROR errno 0
+(vlax-release-object 5) -> ERROR errno 0
+(vlax-typeinfo-available-p nil) -> ERROR errno 0
+(vlax-typeinfo-available-p (vlax-get-acad-object)) -> T errno 0
+(vlax-read-enabled-p nil) -> ERROR errno 0
+(vlax-write-enabled-p nil) -> ERROR errno 0
+(vlax-write-enabled-p (vlax-ename->vla-object (TBLOBJNAME "LAYER" "0"))) -> T errno 0
+(vlax-write-enabled-p (TBLOBJNAME "LAYER" "0")) -> T errno 0
+(vlax-get (vlax-get-acad-object) (QUOTE NAME)) -> "AutoCAD" errno 0
+(vlax-get (vlax-get-acad-object) "Name") -> "AutoCAD" errno 0
+(vlax-get (vlax-get-acad-object) (QUOTE NOSUCH)) -> ERROR errno 0
+(vlax-get nil (QUOTE NAME)) -> ERROR errno 0
+(vlax-get (vlax-get-acad-object) 5) -> VLA errno 0
+(vlax-get-property (vlax-get-acad-object) (QUOTE NOSUCH)) -> ERROR errno 0
+(vlax-get-property (vlax-get-acad-object) nil) -> ERROR errno 0
+(vlax-property-available-p (vlax-get-acad-object) (QUOTE NAME)) -> T errno 0
+(vlax-property-available-p (vlax-get-acad-object) (QUOTE NAME) T) -> nil errno 0
+(vlax-property-available-p (vlax-get-acad-object) "name") -> T errno 0
+(vlax-property-available-p (vlax-get-acad-object) (QUOTE NOSUCH)) -> nil errno 0
+(vlax-property-available-p nil (QUOTE NAME)) -> ERROR errno 0
+(vlax-property-available-p (vlax-get-acad-object) nil) -> ERROR errno 0
+(vlax-method-applicable-p (vlax-get-acad-object) (QUOTE QUIT)) -> T errno 0
+(vlax-method-applicable-p (vlax-get-acad-object) "quit") -> T errno 0
+(vlax-method-applicable-p (vlax-get-acad-object) (QUOTE NAME)) -> nil errno 0
+(vlax-method-applicable-p nil (QUOTE QUIT)) -> ERROR errno 0
+(vlax-method-applicable-p (vlax-get-acad-object) 5) -> ERROR errno 0
+(vlax-invoke (vlax-get-acad-object) (QUOTE NOSUCH)) -> ERROR errno 0
+(vlax-invoke-method (vlax-get-acad-object) (QUOTE NOSUCH)) -> ERROR errno 0
+(vlax-invoke nil (QUOTE QUIT)) -> ERROR errno 0
+(vlax-put (vlax-get-acad-object) (QUOTE NAME) "x") -> ERROR errno 0
+(vlax-map-Collection nil (QUOTE PRINC)) -> ERROR errno 0
+(vlax-map-Collection (vlax-get-acad-object) (QUOTE PRINC)) -> ERROR errno 0
+END

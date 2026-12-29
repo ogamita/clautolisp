@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.299 / alfe 2.6.299 /
-read-autolisp 2.6.299). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.300 / alfe 2.6.300 /
+read-autolisp 2.6.300). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2224,6 +2224,14 @@ REDRAW refuse the names of table records and dictionaries. HANDENT takes a handl
 and finds erased entities too. ENTDEL of a vertex of a polyline is nil. REDRAW checks its arguments. TEXTBOX leaves an ERRNO on
 AutoCAD, and takes a height of 0 for the usual one. ANGLE, INTERS, DISTANCE, TRANS, SNVALID, OSNAP and WCMATCH differ in rare cases.
 New warning [selection-filter].
+
+*2.6.300*: *Safe arrays and variants hold values of their type.* As AutoCAD 2022 and BricsCAD V25, each under its dialects. A new
+array has zeros, empty strings, :vlax-false or empty variants; it had nil. *What is put in an array or a variant is converted*: 1 in
+an array of doubles is 1.0, a number in an array of variants is a variant, (vlax-make-variant 5 8) holds "5". VLAX-SAFEARRAY-FILL
+asks for as many elements as there are. A variant of T or :vlax-true has the type 11, one of an object 9; symbols, lists and entity
+names are no values for a variant. AutoCAD rounds to integers and refuses what is out of their range, BricsCAD drops the fraction
+and wraps. VLAX-VARIANT-CHANGE-TYPE converts, and gives nil on AutoCAD, the variant as it was on BricsCAD, when that is not
+possible. VLAX-ERASED-P of a layer that exists is nil, it was T. New warning [automation-value].
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

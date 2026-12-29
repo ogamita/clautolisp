@@ -186,6 +186,7 @@ is given: (values RESULT STDERR), RESULT (:ERROR CODE) for an error."
     ("number-text"         "(angtof \"<45\" 0)")
     ("number-type"         "(max 3 2.0)")
     ("selection-filter"    "(ssget \"_X\" '((62 1)))")
+    ("automation-value"    "(vlax-variant-change-type (vlax-make-variant \"a\") 5)")
     ("file-answer"         "(open \"x\" \"\")")
     ("function-definition" "(defun f-without-body ())")
     ("string-place"        "(vl-filename-extension \".x\")")

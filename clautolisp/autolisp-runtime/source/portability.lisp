@@ -1391,6 +1391,29 @@ BricsCAD do as it does; the others follow AutoCAD."
    ("probe" . "probes/sunset/probe-point-functions.lsp")))
 
 (register-dialect-warning
+ :tag "automation-value"
+ :title "a value that a safe array or a variant converts in another way"
+ :kind :vendor-divergence
+ :strict :warn
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [automation-value] in C:DEMO: VLAX-VARIANT-CHANGE-TYPE given a value that is not to be made one of the type: nil on AutoCAD, the variant as it was on BricsCAD"
+ :dialects
+ "Integers in arrays and variants: AutoCAD 2022 rounds a real, a half to the even integer, and
+refuses what is out of the range; BricsCAD V25 drops the fraction and wraps. In an array of
+doubles a string is an error on AutoCAD, 0.0 on BricsCAD; in an array of strings a number is its
+text on AutoCAD, an error on BricsCAD; in an array of booleans 0 and nil are :vlax-false on
+AutoCAD, :vlax-true on BricsCAD. VLAX-MAKE-VARIANT takes nil, -1 and 12 for no type on AutoCAD
+only; nil with a type is 0 or an empty string there, an empty variant on BricsCAD.
+VLAX-VARIANT-CHANGE-TYPE to a type that the value does not fit is nil on AutoCAD, the variant as
+it was on BricsCAD. VLAX-VLA-OBJECT->ENAME of what is no object is an error on AutoCAD, nil on
+BricsCAD. The dialects of BricsCAD do as it does; the others follow AutoCAD."
+ :rationale
+ "A program that works on one product gives a method other values, or an error, on the other."
+ :references
+ '(("probe" . "probes/sunset/probe-arrays-and-variants.lsp")))
+
+(register-dialect-warning
  :tag "nil-argument"
  :title "nil given to a function that takes a name"
  :kind :vendor-divergence
