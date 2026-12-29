@@ -345,6 +345,10 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   continuity G1 where a side leans (here G0); Disconnect of TCONNECT, and TCONNECT to surfaces and regions. Not measured:
   SELECTALIGNEDSOLIDS where no other solid has a side in the plane (here nothing is selected, as in SELECTCONNECTEDSOLIDS, where this is
   measured); solids that are wholly past the second point of DMSTRETCH (here they move along).
+- -BLOCKTOXREF of BricsCAD is done in 2.6.288 (=cador/source/command-block-to-xref.lisp=; =probes/sunset/probe-block-to-xref.lsp=, =-2=
+  to =-6=, BricsCAD V25). Differences: BricsCAD writes each file as soon as its name is given, here nothing is written before the last
+  answer; the blocks =*U= that stay without purging go with BricsCAD's PURGE, and not with ours. SIMilar and Keep are for blocks with
+  parameters: they are asked for and change nothing. Without a dialog, =~= for the file is refused.
 - ALIGNSPACE and MVSETUP of BricsCAD are done in 2.6.287 (=cador/source/command-align-space.lisp=; =probes/sunset/probe-align-space.lsp=,
   =-2=, =-3= and =-4=, BricsCAD V25). Not done: a scale with no units of the model, for which BricsCAD gives the view the height 0; the
   number of a new viewport after one was taken back with Undo; the distance of Angled in a view from the side is not measured; BricsCAD

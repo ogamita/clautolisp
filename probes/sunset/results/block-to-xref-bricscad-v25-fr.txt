@@ -1,0 +1,154 @@
+product "BricsCAD" "25.0 BricsCAD"
+name "_-BLOCKTOXREF"
+start
+  block ("B1" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("B2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  insert ("9D" "B1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("9E" "B1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("9F" "B2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg")
+== ("B1" XF1 "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"B1" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : B1"
+ :XF1 1 "Entrez un fichier xref (~ pour ouvrir la boîte de dialogue du fichier) : DIR/xf1.dwg"
+ :"" 0 "Purger le bloc non référencé à la fin ?[Oui/Non] <Oui> : "
+ not taken ""
+  block ("B2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("xf1" 36 (1.0 1.0 0.0) "DIR/xf1.dwg")
+  insert ("A8" "xf1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("A9" "xf1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("AA" "B2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg")
+== ("nope" "B1" BAD XF1 "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"nope" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : nopeLe bloc 'nope' n'a pas été trouvé."
+ :"B1" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : B1"
+ :BAD 0 ""
+ not taken XF1
+ not taken ""
+ not taken ""
+  block ("xf1" 36 (1.0 1.0 0.0) "DIR/xf1.dwg")
+  block ("B1" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("B2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  insert ("CC" "B1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("CD" "B1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("CE" "B2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg")
+== ("" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"" 0 ": _.-BLOCKTOXREF"
+ not taken ""
+  block ("xf1" 36 (1.0 1.0 0.0) "DIR/xf1.dwg")
+  block ("B1" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("B2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  insert ("D7" "B1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("D8" "B1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("D9" "B2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg")
+== ("?" "" "B1" XF1 "")
+ :1 ": _.-BLOCKTOXREF"
+ :"?" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : ?"
+ :"" 1 "B2"
+ :"B1" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : B1"
+ :XF1 1 "Entrez un fichier xref (~ pour ouvrir la boîte de dialogue du fichier) : DIR/xf1.dwg"
+ :"" 0 "Purger le bloc non référencé à la fin ?[Oui/Non] <Oui> : "
+  block ("xf1" 36 (1.0 1.0 0.0) "DIR/xf1.dwg")
+  block ("B2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  insert ("E2" "xf1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("E3" "xf1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("E4" "B2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg")
+== ("=" I1 XF1 "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"=" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : ="
+ :I1 1 "Le bloc sélectionné est : 'B1'"
+ :XF1 1 "Entrez un fichier xref (~ pour ouvrir la boîte de dialogue du fichier) : DIR/xf1.dwg"
+ :"" 0 "Purger le bloc non référencé à la fin ?[Oui/Non] <Oui> : "
+ not taken ""
+  block ("xf1" 36 (1.0 1.0 0.0) "DIR/xf1.dwg")
+  block ("B2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  insert ("ED" "xf1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("EE" "xf1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("EF" "B2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg")
+== ("*" "_N" "B1" XF1 "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"*" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : *"
+ :"_N" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : _N"
+ :"B1" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : B1"
+ :XF1 1 "Entrez un fichier xref (~ pour ouvrir la boîte de dialogue du fichier) : DIR/xf1.dwg"
+ :"" 0 "Purger le bloc non référencé à la fin ?[Oui/Non] <Oui> : "
+ not taken ""
+  block ("xf1" 36 (1.0 1.0 0.0) "DIR/xf1.dwg")
+  block ("B2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  insert ("F8" "xf1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("F9" "xf1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("FA" "B2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg")
+== ("*" "_S" I1 "" "_N" XF1 "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"*" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : *"
+ :"_S" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : _S"
+ :I1 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les instances de bloc à remplacer [sélectionner les options (?)] : "
+ :"_N" 0 ""
+ not taken XF1
+ not taken ""
+ not taken ""
+  block ("xf1" 36 (1.0 1.0 0.0) "DIR/xf1.dwg")
+  block ("B1" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("B2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  insert ("103" "B1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("104" "B1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("105" "B2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg")
+== ("*" "_SIM" I1 "_N" XF1 "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"*" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : *"
+ :"_SIM" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : _SIM"
+ :I1 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_N" 1 "Remplacer l'entité pour toutes les insertions similaires (par exemple blocs dynamiques modifiés) ?[Oui/Non] <Non> : _N"
+ :XF1 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : "
+ :"" 0 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : "
+  block ("xf1" 36 (1.0 1.0 0.0) "DIR/xf1.dwg")
+  block ("B1" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("B2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  insert ("10E" "B1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("10F" "B1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("110" "B2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg")
+== ("*" "_N" "B1" "_Y" "_N" "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"*" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : *"
+ :"_N" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : _N"
+ :"B1" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : B1"
+ :"_Y" 0 ""
+ not taken "_N"
+ not taken ""
+ not taken ""
+  block ("xf1" 36 (1.0 1.0 0.0) "DIR/xf1.dwg")
+  block ("B1" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("B2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  insert ("119" "B1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("11A" "B1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("11B" "B2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg")
+== ("*" "_S" I1 "" "_Y" "_N" "" "")
+ :1 ": _.-BLOCKTOXREF"
+ :"*" 1 "Entrez le nom du bloc à remplacer par une xref [?/sélectionnez l'entité (=)/options (*)] : *"
+ :"_S" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/avec conVersion en xref/Conserver les expressions] <par NOm de bloc> : _S"
+ :I1 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les instances de bloc à remplacer [sélectionner les options (?)] : "
+ :"_Y" 0 ""
+ not taken "_N"
+ not taken ""
+ not taken ""
+  block ("xf1" 36 (1.0 1.0 0.0) "DIR/xf1.dwg")
+  block ("B1" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  block ("B2" 0 (1.0 1.0 0.0) NIL) first "LINE"
+  insert ("124" "B1" "0" 3 (10.0 0.0 0.0) 1.0 0.5)
+  insert ("125" "B1" "0" 3 (20.0 0.0 0.0) 2.0 0.5)
+  insert ("126" "B2" "0" 3 (30.0 0.0 0.0) 1.0 0.5)
+  files ("xf1.dwg")
+END

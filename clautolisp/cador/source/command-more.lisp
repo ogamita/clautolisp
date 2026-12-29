@@ -24,8 +24,8 @@
 
 ;;; --- -WBLOCK -------------------------------------------------------------------------------------------
 
-(defun %write-block-file (host path source source-name base)
-  "Write a drawing to PATH with what is in the block SOURCE-NAME of the drawing SOURCE; BASE goes to its origin."
+(defun %write-block-file (host path source source-name base &key insertion-base)
+  "Write a drawing to PATH with what is in the block SOURCE-NAME of the drawing SOURCE, moved by BASE; INSERTION-BASE is its INSBASE."
   (let ((new (cador-prepare-document-drawing host (make-drawing :name (file-namestring path)))))
     (%call-in-drawing
      host new
@@ -35,7 +35,8 @@
         host source (lambda () (%copy-block-contents host "*Model_Space" source source-name)))
        (let ((*pending-modified-entities* '()))
          (dolist (handle (%block-entity-handles host "*Model_Space"))
-           (%move-entity host (cador-find-entity-by-handle host handle) base)))))
+           (%move-entity host (cador-find-entity-by-handle host handle) base)))
+       (when insertion-base (host-setvar host "INSBASE" insertion-base))))
     (cador-save-drawing host new path)))
 
 (defun %selected-only (host entities)
@@ -113,10 +114,9 @@ drawing, or RETURN, the base point and a selection, which is erased."
                     (base (and header (funcall '%block-base host name))))
                ;; a name that is not there is asked again
                (when header
-                 (%write-block-file host path (cador-active-drawing host) name
-                                    (if (consp base)
-                                        (%translation (- (first base)) (- (second base)) (- (or (third base) 0.0d0)))
-                                        (%translation 0.0d0 0.0d0 0.0d0)))
+                 ;; the objects stay where they are, and the base point is that of the file (probe-block-to-xref.lsp)
+                 (%write-block-file host path (cador-active-drawing host) name (%translation 0.0d0 0.0d0 0.0d0)
+                                    :insertion-base (and (consp base) (%3d base)))
                  (return))
                (%note-refused-input "~A, no block of the drawing" name))))))
     tokens))

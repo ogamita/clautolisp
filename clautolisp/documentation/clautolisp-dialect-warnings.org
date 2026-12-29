@@ -2357,6 +2357,7 @@ Save of -VISUALSTYLES gives the view the new style on AutoCAD, which also replac
 - probe: probes/sunset/probe-underlays.lsp
 - probe: probes/sunset/probe-mesh-objects-5.lsp
 - probe: probes/sunset/probe-edit-options.lsp
+- probe: probes/sunset/probe-block-to-xref.lsp
 - probe: probes/sunset/probe-align-space.lsp
 - probe: probes/sunset/probe-array-commands-2.lsp
 - probe: probes/sunset/probe-trim-extend.lsp
