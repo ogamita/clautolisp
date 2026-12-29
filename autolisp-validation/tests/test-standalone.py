@@ -1,12 +1,41 @@
 """Exercise a relocated executable or the launcher in an installed prefix."""
+import errno
 import json
-import xml.etree.ElementTree as ET
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
+import xml.etree.ElementTree as ET
+
+
+def check_interrupt(program, root, env):
+    # Opening the writer succeeds only once the CLI is reading the policy.
+    fifo = root / "pending.sexp"
+    os.mkfifo(fifo)
+    with subprocess.Popen([program, "--config", fifo.name, "input.lsp"],
+                          cwd=root, env=env, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE) as child:
+        try:
+            deadline = time.monotonic() + 15
+            while True:
+                try:
+                    writer = os.open(fifo, os.O_WRONLY | os.O_NONBLOCK)
+                    break
+                except OSError as exc:
+                    if exc.errno != errno.ENXIO or child.poll() is not None or time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.01)
+            with os.fdopen(writer, "wb"):
+                child.send_signal(signal.SIGINT)
+                out, err = child.communicate(timeout=10)
+            assert (child.returncode, out, err) == (130, b"", b""), (child.returncode, out[:200], err[:200])
+        finally:
+            if child.poll() is None:
+                child.kill()
 
 
 def test_program(source, *, installed=False):
@@ -22,6 +51,8 @@ def test_program(source, *, installed=False):
         else:
             program = shutil.copy2(source, root / source.name)
             env["PATH"] = directory
+        if os.name == "posix":
+            check_interrupt(program, root, env)
         preview = ["--profile", "syntax-preview"]
 
         def check(args, status, diagnostic="", output=""):

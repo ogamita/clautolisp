@@ -20,8 +20,7 @@
                                      :signed-fullword))
            (= 1 (ccl:%get-unsigned-long flag 0))))))
 
-(defun alv-toplevel (program &rest arguments)
-  (declare (ignore program))
+(defun alv-run (arguments)
   (let ((status (uiop:symbol-call :clautolisp.alv :main arguments)))
     (finish-output *standard-output*)
     (finish-output *error-output*)
@@ -32,6 +31,28 @@
     (when (alv-translated-p)
       (ccl:external-call "_exit" :signed-fullword status :void))
     (uiop:quit status)))
+
+(defun alv-toplevel (program &rest arguments)
+  (declare (ignore program))
+  ;; An interactive interrupt is not an ordinary CLI error. Exit without
+  ;; invoking the Lisp debugger or flushing a partially written report.
+  #+sbcl
+  (handler-bind ((sb-sys:interactive-interrupt
+                   (lambda (condition)
+                     (declare (ignore condition))
+                     (sb-ext:exit :code 130 :abort t))))
+    (alv-run arguments))
+  #+ccl
+  (let ((process ccl:*current-process*))
+    ;; The housekeeping thread selects the process, so the selector
+    ;; must be visible outside this thread's dynamic bindings.
+    (setf ccl:*select-interactive-process-hook* (lambda () process))
+    (let ((ccl:*break-hook*
+            (lambda (condition hook)
+              (declare (ignore hook))
+              (when (typep condition 'ccl:interrupt-signal-condition)
+                (ccl:external-call "_exit" :signed-fullword 130 :void)))))
+      (alv-run arguments))))
 
 (generate-program
  :program-name #+sbcl "alva-sbcl" #+ccl "alva-ccl"

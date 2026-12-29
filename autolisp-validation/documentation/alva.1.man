@@ -1206,6 +1206,10 @@ Source error or failing policy check.
 .TP
 .B 2
 Operational failure, invalid configuration or incomplete required analysis.
+.TP
+.B 130
+Ctrl+C interrupted the program. It exits silently without a Lisp backtrace.
+Discard any partial report.
 .SH ENVIRONMENT
 The installed launcher uses ALV_LISP, then CLAUTOLISP_LISP.
 Without a selection it prefers SBCL, then CCL.

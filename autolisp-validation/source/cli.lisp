@@ -21,7 +21,8 @@
                   --advanced   --infer-dependencies   --config FILE   --exceptions FILE~%~
                   --format unix|json|sexp|junit|sarif   --output FILE   --junit FILE~%~
                   -h, --help   --version~%~
-                  Exit 0 for no active errors, 1 for errors, 2 for failure or incomplete coverage.~%"))
+                  Exit 0 for no active errors, 1 for errors, 2 for failure or incomplete coverage.~%~
+                  Ctrl+C stops the standalone program silently (exit 130).~%"))
 
 (defun profile-migration (profile policy)
   (flet ((enabled (id)
