@@ -1705,7 +1705,9 @@ away from the entities on AutoCAD, towards them on BricsCAD. In a selection, a p
 only. REDO takes a whole UNDO back on AutoCAD, one step after the other on BricsCAD. SCALETEXT, JUSTIFYTEXT, -LAYMRG,
 -LAYDEL, -IMAGE and -IMAGEADJUST are commands of AutoCAD only, -IMAGEATTACH is one of BricsCAD. An image without a
 resolution is one unit wide on AutoCAD and has 72 pixels per inch on BricsCAD; a boundary can be inverted on AutoCAD only. While MESHTYPE is 1, AutoCAD makes RULESURF, TABSURF, REVSURF and
-EDGESURF give MESH objects, BricsCAD polygon meshes. TXT2MTXT makes one paragraph as wide as the texts on AutoCAD, a line of each on
+EDGESURF give MESH objects, BricsCAD polygon meshes. MESH, MESHSMOOTH, MESHSMOOTHMORE, MESHSMOOTHLESS and MESHREFINE
+are commands of AutoCAD only; EXPLODE cuts the sides of a MESH in other triangles on each, and CONVTOSOLID makes smooth sides on AutoCAD
+while SMOOTHMESHCONVERT is 0 or 1. TXT2MTXT makes one paragraph as wide as the texts on AutoCAD, a line of each on
 BricsCAD. -ATTEXT wants the tag of an attribute in its template on AutoCAD. -ATTEDIT, -MLEDIT, BLEND, 3DALIGN and BSAVE are
 commands of AutoCAD only. REGION of curves that cross each other makes a region of each area that they bound on BricsCAD, none on
 AutoCAD. An associative hatch whose objects do not meet any more, or that is in an area which several of them bound, stops
@@ -1746,7 +1748,9 @@ BricsCAD, whose FILLET has no Loop and rounds the neighbours of a bow with it, a
 around two points only. A curve that PROJECTGEOMETRY
 draws through the pole of a ball is cut there on AutoCAD, and goes on on BricsCAD."
  :references
- '(("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-array-commands-2.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
+ '(("probe" . "probes/sunset/probe-mesh-primitives.lsp") ("probe" . "probes/sunset/probe-mesh-smoothing.lsp")
+   ("probe" . "probes/sunset/probe-mesh-objects-5.lsp")
+   ("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-array-commands-2.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
    ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")
    ("probe" . "probes/sunset/probe-more-commands.lsp") ("probe" . "probes/sunset/probe-more-commands-2.lsp")
    ("probe" . "probes/sunset/probe-image-and-clip.lsp") ("probe" . "probes/sunset/probe-image-and-clip-2.lsp")

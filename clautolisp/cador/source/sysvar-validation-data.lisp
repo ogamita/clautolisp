@@ -584,7 +584,8 @@
     ("ZOOMFACTOR" 3 100)))
 
 (defparameter *sysvar-range-overrides*
-  '(("DIMLIM" :bricscad 0 1)
+  '(("SMOOTHMESHCONVERT" :autocad 0 3)
+    ("DIMLIM" :bricscad 0 1)
     ("DIMTOL" :bricscad 0 1)
     ("GRIDMODE" :bricscad 0 1)
     ("SKPOLY" :bricscad 0 1)

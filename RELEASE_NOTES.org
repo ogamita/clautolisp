@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.281 / alfe 2.6.281 /
-read-autolisp 2.6.281). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.282 / alfe 2.6.282 /
+read-autolisp 2.6.282). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2096,6 +2096,15 @@ remembered, and on AutoCAD Inscribed or Circumscribed.
 them along a leaning way and with a taper, and SWEEP along arcs; they made nothing before. The volumes, centroids and boxes are
 those of AutoCAD 2022. DMSTRETCH takes solids with sides of splines, lofted, twisted and revolved solids, cones across their axis,
 balls, and rings along their axis. Planes that touch the edge of a round side cut a solid; SLICE left it as it was.
+
+*2.6.282*: *MESH.* From AutoCAD: MESH makes a mesh object in the shape of a box, wedge, cylinder, cone, sphere, torus or pyramid; it
+asks what the command of the solid asks, divides the sides by the variables DIVMESH..., and gives the mesh the level of smoothness
+of its option SEttings, Smoothness. MESHSMOOTHMORE and MESHSMOOTHLESS change the level of meshes by one, up to SMOOTHMESHMAXLEV;
+MESHREFINE makes the sides that a smooth mesh shows its own; MESHSMOOTH turns the primitive solids into meshes. EXPLODE now makes 3D
+faces of a mesh object, smoothed by its level, in the order of the product; CONVTOSOLID and CONVTOSURFACE make a solid or a surface
+with flat sides of one (in the AutoCAD dialects while SMOOTHMESHCONVERT is 2 or 3; the smooth sides that 0 and 1 stand for are not
+done). The points, their numbers and the creases are those of AutoCAD 2022. A DWG file with a mesh object, which AutoCAD refused as
+a whole, opens there now and keeps the creases. SETVAR takes SMOOTHMESHCONVERT 0 in the AutoCAD dialects.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
