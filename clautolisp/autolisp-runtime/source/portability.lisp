@@ -1367,6 +1367,30 @@ takes it. The AutoCAD dialects signal, the others do as BricsCAD."
    ("probe" . "probes/sunset/probe-evaluation-2.lsp")))
 
 (register-dialect-warning
+ :tag "selection-filter"
+ :title "a filter of SSGET, or an entity name, that the products take differently"
+ :kind :vendor-divergence
+ :strict :warn
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [selection-filter] in C:DEMO: SSGET given a list for a number: an error on AutoCAD, the pair is passed over on BricsCAD"
+ :dialects
+ "AutoCAD 2022 refuses a filter with a real for a group code or for the integer of a group, a list
+for a number, a point of one coordinate, a group code that does not exist and groups of extended
+data outside of -3; BricsCAD V25 passes over such pairs. A point of two coordinates has the third
+coordinate 0 on AutoCAD, and is passed over on BricsCAD. One relational operator before a point is
+for its first coordinate on AutoCAD; BricsCAD finds nothing with it. An XOR with more than two
+operands finds nothing on AutoCAD. SSNAME with an index beyond 32 bits is an error on AutoCAD, nil
+on BricsCAD. REDRAW of a record of a table is nil on AutoCAD, an error on BricsCAD. The dialects of
+BricsCAD do as it does; the others follow AutoCAD."
+ :rationale
+ "A program that works on one product selects other entities on the other."
+ :references
+ '(("probe" . "probes/sunset/probe-selection-functions.lsp")
+   ("probe" . "probes/sunset/probe-selection-filters.lsp")
+   ("probe" . "probes/sunset/probe-point-functions.lsp")))
+
+(register-dialect-warning
  :tag "nil-argument"
  :title "nil given to a function that takes a name"
  :kind :vendor-divergence

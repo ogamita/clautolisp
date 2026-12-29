@@ -1,0 +1,194 @@
+product "AutoCAD"
+(SSGET "_X" (QUOTE ((-4 . ">") (10 5.0 0.0 0.0)))) -> <E3> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">=") (10 5.0 0.0 0.0)))) -> <E4E3> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<") (10 5.0 0.0 0.0)))) -> <E5EPE2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<=") (10 5.0 0.0 0.0)))) -> <E5E4EPE2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "=") (10 5.0 0.0 0.0)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "!=") (10 5.0 0.0 0.0)))) -> <E5EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "/=") (10 5.0 0.0 0.0)))) -> <E5EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<>") (10 5.0 0.0 0.0)))) -> <E5EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "*") (10 5.0 0.0 0.0)))) -> <E5E4EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">,>") (10 5.0 0.0 0.0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">,*") (10 5.0 0.0 0.0)))) -> <E3> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "*,>") (10 5.0 0.0 0.0)))) -> <E5E4E2> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "*,=") (10 5.0 0.0 0.0)))) -> <EPE3E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "*,*,>") (10 5.0 0.0 0.0)))) -> <E5E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">=,=") (10 5.0 0.0 0.0)))) -> <E3> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "=,=,=") (10 5.0 0.0 0.0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">,>,>") (10 5.0 0.0 0.0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<,<,<") (10 5.0 0.0 0.0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<=,<=,<=") (10 5.0 0.0 0.0)))) -> <EPE1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">=,>=,>=") (10 5.0 0.0 0.0)))) -> <E4E3> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "!=,*,*") (10 5.0 0.0 0.0)))) -> <E5EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "*,>,*,*") (10 5.0 0.0 0.0)))) -> <E5E4E2> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">,") (10 5.0 0.0 0.0)))) -> nil errno 58 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">,,>") (10 5.0 0.0 0.0)))) -> nil errno 58 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ",>") (10 5.0 0.0 0.0)))) -> nil errno 58 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "> ,>") (10 5.0 0.0 0.0)))) -> nil errno 58 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . " >") (10 5.0 0.0 0.0)))) -> nil errno 58 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">, >") (10 5.0 0.0 0.0)))) -> nil errno 58 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "&") (10 5.0 0.0 0.0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<>,<>") (10 5.0 0.0 0.0)))) -> <E5E2> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "=,*,*") (10 5.0 0.0 0.0)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">") (10 5.0 5.0)))) -> <E3> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "=") (10 5.0 5.0)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "*") (10 5.0 5.0)))) -> <E5E4EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "*,=") (10 5.0 5.0)))) -> <E4E2> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "=,=") (10 5.0 5.0)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">=,>=") (10 5.0 5.0)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">") (10 5.0)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "=") (10 5.0)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "=,=") (10 5.0)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((10 0.0)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((10 20.0 0.0)))) -> <E3> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((10 7.0 7.0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((10 5.0 5.0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((10 5.0 5.0 9.0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((10 5.0 5.0 5.0 5.0)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((10 5.0 5.0 5.0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((10 5.0 5.001 5.0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((10 . 5.0)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((10)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((10 "a" 0.0 0.0)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((10 nil 0.0 0.0)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((10 5.0 5.0 . 5.0)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((48 . 1.0)))) -> <E5EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((48 . 2.0)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((48 . 2)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((39 . 0.0)))) -> <E5EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((39 . 1.5)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((60 . 0)))) -> <E5E4EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((60 . 1)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((370 . -1)))) -> <E5EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((370 . 25)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((420 . 255)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((420 . 0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((210 0.0 0.0 1.0)))) -> <E5E4EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((6 . "ByLayer")))) -> <E5EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((6 . "BYLAYER")))) -> <E5EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((6 . "continuous")))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((62 . 256)))) -> <E5EPE3E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((62 . 0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((62 . 5)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((67 . 0)))) -> <E5E4EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((410 . "Model")))) -> <E5E4EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((410 . "model")))) -> <E5E4EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((100 . "AcDbLine")))) -> <E5E4EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((100 . "AcDbEntity")))) -> <E5E4EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((100 . "acdbline")))) -> <E5E4EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((102 . "{X")))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((330 . "x")))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((1 . "a,b*")))) -> <E5> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((1 . "a`,b`*")))) -> <E5> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((1 . "A*")))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((7 . "Standard")))) -> <E5> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((7 . "STANDARD")))) -> <E5> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((50 . 0.5)))) -> <E5> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((50 . 0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((72 . 0)))) -> <E5EP> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((73 . 0)))) -> <E5EP> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((71 . 0)))) -> <E5EP> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((41 . 1.0)))) -> <E5> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((51 . 0.0)))) -> <E5> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((40 . 2.0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((40 . 2.001)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((40 . "2")))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((40)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((40)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((62)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((8)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((0)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((8)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((8 . "")))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((8 . 5)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((8 . 5.0)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((62)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((62 . 1)))) -> <E2> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((62 1)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((40 2.0)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((999 . "a")))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((1000 . "a")))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-1 . "a")))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-2 . 1)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-5 . 1)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . 5)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "")))) -> nil errno 58 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "=")))) -> nil errno 56 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "foo")))) -> nil errno 58 s <E1E2>
+(SSGET "_X" (QUOTE ((300 . "a")))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((90 . 1)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((160 . 1)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((290 . 1)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((5 . "ZZ")))) -> nil errno 63 s <E1E2>
+(SSGET "_X" (QUOTE ((5 . 1)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((105 . "1")))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((2 . "x")))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((70 . 0)))) -> <EP> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((70 . 1.5)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((3000 . 1)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((1071 . 1)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "!=") (62 . 256)))) -> <E4E2> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">") (62 . 256)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<") (62 . 256)))) -> <E4E2> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<>") (62 . 256)))) -> <E4E2> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "!=") (62 . 1)))) -> <E5E4EPE3E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">") (62 . 1)))) -> <E5E4EPE3E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<") (62 . 1)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<>") (62 . 1)))) -> <E5E4EPE3E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "!=") (6 . "BYLAYER")))) -> nil errno 64 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">") (6 . "BYLAYER")))) -> nil errno 64 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<") (6 . "BYLAYER")))) -> nil errno 64 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<>") (6 . "BYLAYER")))) -> nil errno 64 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "!=") (39 . 0.0)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">") (39 . 0.0)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<") (39 . 0.0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<>") (39 . 0.0)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "!=") (48 . 1.0)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">") (48 . 1.0)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<") (48 . 1.0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<>") (48 . 1.0)))) -> <E4> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "!=") (40 . 2.0)))) -> <E5EP> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">") (40 . 2.0)))) -> <E5> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<") (40 . 2.0)))) -> <EP> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<>") (40 . 2.0)))) -> <E5EP> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "!=") (8 . "SF1")))) -> nil errno 64 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">") (8 . "SF1")))) -> nil errno 64 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<") (8 . "SF1")))) -> nil errno 64 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<>") (8 . "SF1")))) -> nil errno 64 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "!=") (0 . "LINE")))) -> nil errno 64 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">") (0 . "LINE")))) -> nil errno 64 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<") (0 . "LINE")))) -> nil errno 64 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<>") (0 . "LINE")))) -> nil errno 64 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "&") (62 . 256)))) -> <E5EPE3E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "&") (62 . 0)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "&") (40 . 2.0)))) -> nil errno 66 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "&") (8 . "SF1")))) -> nil errno 64 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "&=") (62 . 256)))) -> <E5EPE3E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "&=") (70 . 0)))) -> <EP> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "=") (62 . 1)))) -> <E2> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "==") (62 . 1)))) -> nil errno 58 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">=") (62 . 1.0)))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">=") (40 . 2)))) -> <E5E3> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "=,=") (40 . 2.0)))) -> nil errno 66 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "*") (62 . 5)))) -> <E5E4EPE3E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "*") (62 . "a")))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((8 . "SF*") (-4 . ">=")))) -> nil errno 56 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">=") (-4 . ">=") (40 . 2.0)))) -> nil errno 57 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . ">=") (-4 . "<OR") (40 . 2.0) (0 . "LINE") (-4 . "OR>")))) -> nil errno 57 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<XOR") (0 . "LINE") (-4 . "XOR>")))) -> nil errno 61 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<XOR") (0 . "LINE") (62 . 1) (8 . "SF1") (-4 . "XOR>")))) -> nil errno 61 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<XOR") (-4 . "XOR>")))) -> nil errno 59 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<NOT") (-4 . "NOT>")))) -> nil errno 59 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<AND") (-4 . "AND>")))) -> nil errno 59 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<And") (0 . "LINE") (-4 . "aNd>")))) -> <E4E2E1> errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<OR") (0 . "LINE") (0 . "CIRCLE")))) -> nil errno 56 s <E1E2>
+(SSGET "_X" (QUOTE ((0 . "LINE") (-4 . "AND>")))) -> nil errno 59 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . "<OR") (-4 . "<AND") (0 . "LINE") (-4 . "OR>") (-4 . "AND>")))) -> nil errno 60 s <E1E2>
+(SSGET "_X" (QUOTE ((-4 . " <OR") (0 . "LINE") (-4 . "OR> ")))) -> nil errno 58 s <E1E2>
+(SSGET "_X" (QUOTE ((-3 ("SF-APP"))))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-3 ("*"))))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-3 "SF-APP")))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-3)))) -> nil errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-3 (5))))) -> ERROR errno 0 s <E1E2>
+(SSGET "_X" (QUOTE ((-3 nil)))) -> ERROR errno 0 s <E1E2>
+END

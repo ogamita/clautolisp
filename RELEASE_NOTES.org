@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.298 / alfe 2.6.298 /
-read-autolisp 2.6.298). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.299 / alfe 2.6.299 /
+read-autolisp 2.6.299). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2212,6 +2212,18 @@ FOREACH refuses T. DEFUN and LAMBDA without a body are errors on AutoCAD, functi
 gives the pairs before it their values on BricsCAD. READ refuses a name that begins with a dot, also in (a .b), and (read) is nil.
 GETVAR and SETVAR take a symbol for the name of the variable. ATOMS-FAMILY refuses symbols in its list. A backslash in the name of a
 symbol is printed twice. New warning: function-definition.
+
+*2.6.299*: *Selection sets, the filters of SSGET, points and entity names given arguments out of the ordinary.* As AutoCAD 2022 and
+BricsCAD V25, each under its dialects. *A filter of SSGET sees what an entity has without its being written*: (62 . 256), (6 .
+"BYLAYER"), (48 . 1.0), (39 . 0.0), (370 . -1), the style, the justification and the width of a text; (ssget "_X" '((62 . 256)))
+found nothing. *Relational operators for points* are known: "<" for the first coordinate, ">,=,*" for each; so is "<>", and the
+names of the groups <OR, <AND, <XOR, <NOT in either case. Points in a filter may have integers, and two coordinates. A value that is
+not of the type of its group, as (62 . "1") or (8 . 5), is an error; AutoCAD's ERRNO for faults in a filter is now one of 56 to 61,
+63, 64 and 66. SSNAME takes a real for its index, and leaves ERRNO alone past the end. SSADD, SSDEL, SSMEMB, ENTUPD, TRANS and
+REDRAW refuse the names of table records and dictionaries. HANDENT takes a handle in either case, with spaces and zeros before it,
+and finds erased entities too. ENTDEL of a vertex of a polyline is nil. REDRAW checks its arguments. TEXTBOX leaves an ERRNO on
+AutoCAD, and takes a height of 0 for the usual one. ANGLE, INTERS, DISTANCE, TRANS, SNVALID, OSNAP and WCMATCH differ in rare cases.
+New warning [selection-filter].
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

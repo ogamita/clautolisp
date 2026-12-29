@@ -109,6 +109,11 @@ match by alternation/wildcard; numbers by =; everything else by EQUAL."
        (and target-str actual-str
             (%filter-text-match-p target-str actual-str kind code))))
     ((and (numberp target) (numberp actual)) (= target actual))
+    ((and (consp target) (consp actual) (every #'realp target) (every #'realp actual))
+     ;; points, the third coordinate is 0 when it is not given; BricsCAD takes a point near by for the same (1e-8, not 1e-3)
+     (let ((near (if (%bricscad-p) 1d-7 0d0)))
+       (loop for i below 3
+             always (<= (abs (- (or (nth i target) 0) (or (nth i actual) 0))) near))))
     (t (equal target actual))))
 
 (defun group-code-equal-pair (code pair)
@@ -138,7 +143,7 @@ match by alternation/wildcard; numbers by =; everything else by EQUAL."
   '(("<AND" . "AND>") ("<OR" . "OR>") ("<XOR" . "XOR>") ("<NOT" . "NOT>")))
 
 (defparameter *ss-relational-ops*
-  '("=" "/=" "!=" "<" ">" "<=" ">=" "&" "&=" "*"))
+  '("=" "/=" "!=" "<>" "<" ">" "<=" ">=" "&" "&=" "*"))
 
 (defun %ss-operator (pair)
   "The operator string of a (-4 . \"OP\") cell, or NIL if PAIR is not one."
@@ -159,6 +164,27 @@ match by alternation/wildcard; numbers by =; everything else by EQUAL."
                       (t (remove 250 parts :key #'length :test-not #'eql)))
                 t)))))
 
+(defun %unwritten-values (entity code)
+  "The values of the group CODE that ENTITY has without its being written, in a list: the color is 256, the linetype BYLAYER and so on
+(probe-selection-filters.lsp)."
+  (let* ((code (if (realp code) (truncate code) code))
+         (own (and (integerp code)
+                   (let ((type (%data-type-string (entity-handle-data entity))))
+                     (and type (assoc code (funcall '%entget-type-defaults (funcall '%entget-layout-type entity (string-upcase type))
+                                                    (or (funcall '%current-product) :autocad))))))))
+    (if own
+        (list (cdr own))
+        (case code
+          (60 (list 0))
+          (62 (list 256))
+          (6 (list "BYLAYER"))
+          (39 (list 0d0))
+          (48 (list 1d0))
+          (370 (list -1))
+          (210 (list (list 0d0 0d0 1d0)))
+          ;; the true color is 0 on BricsCAD for what has the color of its layer
+          (420 (and (%bricscad-p) (null (%entity-group-value entity 62)) (list 0)))))))
+
 (defun %entity-values-for-code (entity code)
   "All values the entity carries under group CODE, in order (a code may
 repeat, e.g. multiple 10 vertices). One without a group 60, which shows, has the
@@ -168,9 +194,11 @@ value 0 for it on the three products (probe-meshes-and-hidden.lsp)."
     (cond ((nth-value 1 (%long-text-values entity code)) (values (%long-text-values entity code)))
           ((null layout)
            (or (loop for pair in (entity-handle-data entity)
-                     when (and (consp pair) (group-code-equal-p code (car pair)))
+                     when (and (consp pair) (group-code-equal-p code (car pair))
+                               ;; a POLYLINE has no 66 on BricsCAD
+                               (not (and (eql code 66) (eq :polyline (entity-handle-kind entity)) (%bricscad-p))))
                        collect (cdr pair))
-               (and (group-code-equal-p code 60) (list 0))))
+               (%unwritten-values entity code)))
           ((group-code-equal-p code 410) (list layout))
           (t (list (if (string-equal layout "Model") 0 1))))))
 
@@ -183,7 +211,7 @@ the filter TARGET-VALUE."
   (cond
     ((string= op "*") t)                ; presence: any value matches
     ((or (string= op "=")) (filter-value-match-p target-value actual-value))
-    ((or (string= op "/=") (string= op "!="))
+    ((member op '("/=" "!=" "<>") :test #'string=)
      (not (filter-value-match-p target-value actual-value)))
     ;; Numeric / ordered comparisons.
     ((member op '("<" ">" "<=" ">=") :test #'string=)
@@ -242,6 +270,14 @@ the xdata application filter; every other code is an attribute test that
 succeeds when any of the entity's pairs under CODE matches VALUE."
   (let ((code (car pair)) (value (cdr pair)))
     (cond
+      ;; what BricsCAD passes over: no such group, a point of less than three coordinates, a list for a number
+      ((and (realp code) (%bricscad-p)
+            (or (< 1071 code)
+                (and (consp value) (not (group-code-equal-p code -3))
+                     (or (not (<= 10 code 18)) (atom (cdr value)) (atom (cddr value)))
+                     (not (<= 110 code 112)) (not (<= 210 code 219)))))
+       (constantly t))
+      ((and (group-code-equal-p code -3) (null value)) (constantly nil))
       ((group-code-equal-p code -3)
        (let ((app-sublists (if (listp value) value (list value))))
          (lambda (entity) (%ss-xdata-matches-p entity app-sublists))))
@@ -255,19 +291,34 @@ succeeds when any of the entity's pairs under CODE matches VALUE."
            (some (lambda (actual) (filter-value-match-p value actual (entity-handle-kind entity) code))
                  (%entity-values-for-code entity code)))))))
 
+(defun %ss-operators (text)
+  "The operators of TEXT, one or some with commas between."
+  (%split-string-on #\, text))
+
+(defun %coordinates-satisfy-p (operators target actual)
+  "Whether the point ACTUAL satisfies the OPERATORS with TARGET, each for its coordinate; those without an operator are free. One operator
+alone is for the first coordinate on AutoCAD; BricsCAD then finds nothing, or everything with those of being different."
+  (if (and (%bricscad-p) (or (null (rest operators)) (nthcdr 3 operators)))
+      (and (null (rest operators)) (member (first operators) '("*" "!=" "/=" "<>") :test #'string=) t)
+      (loop for operator in operators
+            for i below 3
+            always (%ss-relational-satisfied-p operator (or (nth i target) 0) (or (nth i actual) 0)))))
+
 (defun %ss-relational-node (op target-pair)
-  "A predicate applying relational OP to TARGET-PAIR (CODE . VALUE)."
+  "A predicate applying the relational operators of the text OP to TARGET-PAIR (CODE . VALUE)."
   ;; with a text the operators take nothing, neither /= nor * (probe-wildcards-in-filters-2.lsp)
   (if (or (null target-pair) (cador-string-value (cdr target-pair)))
       (constantly nil)
-      (let ((code (car target-pair)) (value (cdr target-pair)))
-        (lambda (entity)
-          (let ((actuals (%entity-values-for-code entity code)))
-            (if (string= op "*")
-                (and actuals t)
-                (some (lambda (actual)
-                        (%ss-relational-satisfied-p op value actual))
-                      actuals)))))))
+      (let ((code (car target-pair)) (value (cdr target-pair)) (operators (%ss-operators op)))
+        (cond
+          ;; BricsCAD looks at nothing when the integer is given as a real (probe-selection-filters.lsp)
+          ((and (floatp value) (realp code) (<= 60 code 99) (%bricscad-p)) (constantly t))
+          (t (lambda (entity)
+               (some (lambda (actual)
+                       (cond ((and (consp value) (consp actual)) (%coordinates-satisfy-p operators value actual))
+                             ((or (consp value) (consp actual) (rest operators)) nil)
+                             (t (%ss-relational-satisfied-p op value actual))))
+                     (%entity-values-for-code entity code))))))))
 
 (defun %ss-group-node (opener sub-nodes)
   "A predicate combining SUB-NODES under the logical OPENER string."
@@ -293,7 +344,7 @@ operator string like \"AND>\") is consumed, or the list ends. Returns
       (when (null pairs)
         (return (values (nreverse nodes) nil)))
       (let* ((pair (first pairs))
-             (op (%ss-operator pair)))
+             (op (let ((op (%ss-operator pair))) (and op (string-upcase op)))))
         (cond
           ((and closer op (string= op closer))
            (return (values (nreverse nodes) (rest pairs))))
@@ -303,7 +354,7 @@ operator string like \"AND>\") is consumed, or the list ends. Returns
                  (%parse-ss-tests (rest pairs) sub-closer)
                (push (%ss-group-node op sub-nodes) nodes)
                (setf pairs rest))))
-          ((and op (member op *ss-relational-ops* :test #'string=))
+          ((and op (every (lambda (one) (member one *ss-relational-ops* :test #'string=)) (%ss-operators op)))
            (push (%ss-relational-node op (second pairs)) nodes)
            (setf pairs (cddr pairs)))
           (op
