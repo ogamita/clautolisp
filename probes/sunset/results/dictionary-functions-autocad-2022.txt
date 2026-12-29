@@ -1,0 +1,67 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+namedobjdict ("<DICTIONARY>" nil 1 0) 0
+a dictionary ("<DICTIONARY>" (-1 0 5 102 330 102 330 100 280 281) 0 1) 0
+added ("<XRECORD>" ("Key1") nil (-1 0 5 102 330 102 330 100 280 1)) 0
+the same key (nil "one" "<XRECORD>") 1023
+the key in another case (nil "one" ("Key1")) 1023
+the same object twice ("<XRECORD>" ("Key1" "Key2") "one") 0
+in another dictionary ("<XRECORD>" ("K") nil) 0
+a line (nil ("Key1" "Key2")) 1034
+nil (ERROR "type d'argument incorrect: lentityp nil") 0
+no dictionary nil 1046
+search a line nil 19
+remove from a line nil 19
+erased (nil ("Key1" "Key2")) 1080
+key "" (nil nil nil) 19
+key " " (nil nil nil) 19
+key " lead" (nil nil nil) 19
+key "trail " (nil nil nil) 19
+key "a b" ("<XRECORD>" ("a b") "a b") 0
+key "a<b" (nil nil nil) 19
+key "a/b" (nil nil nil) 19
+key "a\\b" (nil nil nil) 19
+key "a\"b" (nil nil nil) 19
+key "a:b" (nil nil nil) 19
+key "a;b" (nil nil nil) 19
+key "a?b" (nil nil nil) 19
+key "a*b" (nil nil nil) 19
+key "a|b" (nil nil nil) 19
+key "a,b" (nil nil nil) 19
+key "a=b" (nil nil nil) 19
+key "a`b" (nil nil nil) 19
+key "*a" ("<XRECORD>" ("*A1") nil) 19
+key "*A" ("<XRECORD>" ("*A2") nil) 19
+key "a\tb" (nil nil nil) 19
+key "Ã©" ("<XRECORD>" ("Ã©") nil) 19
+search in another case (nil T T) 19
+rename ("New1" T "one") 19
+rename to one there (nil "one" "a b") 1023
+rename to itself (nil ("*A1" "*A2" "a b" "Key2" "New1" "Ã©")) 1023
+rename the case (nil "New1") 1023
+rename none nil 1022
+rename to an odd one (nil nil nil "one") 1033
+remove ("<XRECORD>" nil T nil) 19
+remove none nil 19
+remove a dictionary ("<DICTIONARY>" nil nil) 0
+put back ("<DICTIONARY>" ("In")) 0
+remove a standard one ("<DICTIONARY>" nil) 1033
+rename a standard one (nil T) 19
+next (("a" "B" "m" "z") "a" "B" "m" "z" nil nil "a") 0
+next after search ("m" "B" "m" "z" nil) 0
+next after adding ("aa" "B" "m" "z" nil) 0
+next after removing ("m" "z" nil) 0
+next of an empty one (nil nil) 0
+next of a line nil 19
+entdel of a member (("a" "z") nil ("a" "z") T) 19
+entdel of a dictionary (T T T T) 19
+entmod of a dictionary (nil nil) 0
+entmod of a key (nil nil) 0
+entmod of an xrecord (ERROR "type d'argument incorrect: lentityp nil") 19
+xrecord without data ((280 . 1)) 0
+xrecord by entmake (ERROR "groupe DXF incorrect: (330 . \"0\")") 0
+dictobjname (ERROR "no function definition: DICTOBJNAME") 0
+ldata ((1 "a" 2.5) (1 "a" 2.5) (1 "a" 2.5) DEF (("k" 1 "a" 2.5)) "DICTIONARY" "VLO-VL") 0
+ldata deleted (T nil nil nil) 0
+ldata of an entity (7 7 (("k" . 7)) T) 0
+ldata test (T T T T T T T nil) 0
+END

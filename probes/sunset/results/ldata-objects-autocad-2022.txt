@@ -1,0 +1,39 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+XRECORD same again (nil ((280 . 1) (1 . "m") (1 . "m"))) 0
+XRECORD by SUBST (nil ((280 . 1) (1 . "m") (1 . "other"))) 0
+XRECORD without 280 (nil ((280 . 1) (1 . "m") (1 . "z"))) 0
+XRECORD short (nil ((280 . 1) (1 . "m"))) 30
+XRECORD with 280 0 (nil ((280 . 0) (1 . "m") (1 . "z"))) 0
+XRECORD emptied (nil ((280 . 1) (1 . "m"))) 0
+XRECORD 280 in the middle ((280 . 1) (1 . "s") (280 . 0) (90 . 5)) 0
+DICTNEXT, others order ("two" "three" "one") 0
+DICTNEXT, renamed ("two" "one" "three") 0
+DICTNEXT, removed and added ("two" "three" "one") 0
+DICTNEXT, freed place ("two" "three" "four") 0
+ENTGET of erased nil 0
+DICTADD of a line nil 1034
+DICTADD of a dictionary to itself (nil T) 19
+LDATA of real (((90 . -64512) (91 . 12) (92 . 1) (40 . 1.5) (300 . "(&VLO-R . 0)")) 1.5) 0
+LDATA of real2 (((90 . -64512) (91 . 12) (92 . 1) (40 . 0.333333) (300 . "(&VLO-R . 0)")) 0.333333) 0
+LDATA of string (((90 . -64512) (91 . 12) (92 . 0) (300 . "\"a\\\"b\\\\c\\nd\"")) "a\"b\\c\nd") 0
+LDATA of list (((90 . -64512) (91 . 38) (92 . 1) (40 . 2.5) (300 . "(1 (&VLO-R . 0) \"x\" (3 . 4) nil T SYM)")) (1 2.5 "x" (3 . 4) nil T SYM)) 0
+LDATA of nil (((90 . -64512) (91 . 0)) nil) 0
+LDATA of T (((90 . -64512) (91 . 1) (92 . 0) (300 . "T")) T) 0
+LDATA of accent (((90 . -64512) (91 . 17) (92 . 0) (300 . "\"été\"")) "\U+00E9t\U+00E9") 0
+LDATA of ename (((90 . -64512) (91 . 12) (92 . 1) (340 . "<LINE>") (300 . "(&VLO-E . 0)")) "<LINE>") 0
+LDATA of names (((90 . -64512) (91 . 29) (92 . 1) (340 . "<LINE>") (300 . "((&VLO-E . 0) 1 (&VLO-E . 0))")) ("<LINE>" 1 "<LINE>")) 0
+LDATA of point (((90 . -64512) (91 . 40) (92 . 3) (40 . 3.0) (40 . 2.0) (40 . 1.0) (300 . "((&VLO-R . 0) (&VLO-R . 1) (&VLO-R . 2))")) (1.0 2.0 3.0)) 0
+LDATA of big (((90 . -64512) (91 . 6) (92 . 0) (300 . "100000")) 100000) 0
+LDATA of minus (((90 . -64512) (91 . 2) (92 . 0) (300 . "-7")) -7) 0
+LDATA long (nil 600) 19
+LDATA of a file CAR 0
+LDATA of an object (((90 . -64512) (91 . 12) (92 . 1) (340 . "<LINE>") (300 . "(&VLO-A . 0)")) VLA-OBJECT) 0
+LDATA empty string (ERROR "impossible de créer un dictionnaire: \"\"") 0
+LDATA empty key (1 NO) 0
+LDATA in a dictionary of the user (1 ("aa" "k" "x") (("k" . 1)) nil) 0
+LDATA where an XRECORD is (1 "XRECORD" nil) 0
+LDATA test (T T T nil T) 0
+LDATA by ENTMAKE ("<VLO-VL>" "<VLO-VL>" (1 2)) 0
+whole of one ((-1 0 330 5 100 280 281 3 360) 1 1) 0
+saved 1 0
+END

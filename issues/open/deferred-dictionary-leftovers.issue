@@ -1,0 +1,28 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-dictionary-leftovers -- LDATA in DWG files, entity names compared with =, small differences
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: cad-runtime
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-29
+
+Left over from 2.6.292, the functions of dictionaries and =VLAX-LDATA= as on AutoCAD 2022 and BricsCAD V25. The measures are in
+=probes/sunset/results/dictionary-functions*= and =ldata-*=.
+
+- *A DWG file loses the values of LDATA.* They are objects =VLO-VL= in the drawing, which a DXF file keeps; LibreDWG 0.15 has no such
+  type, so =SAVEAS= to a DWG leaves them out without a word, and those of a DWG of a product are not read.
+- *Entity names compared with ==.* =(= (entlast) (entlast))= and =(= e (cdr (assoc -1 (entget e))))= are =nil= on both products: each
+  call gives a new name, and ~=~ asks for the same one; =eq= and =equal= give =T=. Here ~=~ gives =T=, for there is one name for an
+  entity. A program that works here with ~=~ fails there, and nothing says so.
+- =ENTGET= of a =VLO-VL= lists the groups 40 and 340 from the last to the first on AutoCAD, in their order here. A text of more than
+  about 255 characters cannot be read there by =ENTGET= and =DICTSEARCH=, and is lost in a DXF file; here it is kept.
+- AutoCAD writes these groups to a DXF file in that reversed order, but reads a file in its order: the reals of a value with more than
+  one are exchanged after its own DXFOUT and OPEN. Here they are written and read in their order, which both products read rightly.
+  A file that AutoCAD wrote gives here what it gives there.
+- =(91 . n)=, the length of the text, counts =\U+00E9= as seven characters on AutoCAD, one here.
+- BricsCAD keeps nothing of an application or document given to =VLAX-LDATA-PUT=, here it is there until the end of the session.
+- =DICTADD= of a dictionary to itself: added on BricsCAD, =nil= on AutoCAD and here. The number after =*A= skips one on BricsCAD
+  after a =DICTRENAME= that failed. =ENTMOD= of a dictionary empties its keys on BricsCAD: not followed.
+- =ENTMOD= of an XRECORD without its marker 100 changes nothing on AutoCAD, with ERRNO 30, 0 here. BricsCAD left the data there
+  in =ldata-objects=, and took them away in =entmod-objects=, where an =ENTMOD= went before; here they are taken away.

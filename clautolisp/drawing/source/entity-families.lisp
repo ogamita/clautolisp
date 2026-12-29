@@ -88,7 +88,7 @@ or NIL when the type is not in the registry."
     "RASTERVARIABLES" "RENDERENTRY" "RENDERENVIRONMENT" "RENDERGLOBAL" "SCALE"
     "SECTIONMANAGER" "SECTIONSETTINGS" "SECTIONVIEWSTYLE" "SORTENTSTABLE"
     "SPATIAL_FILTER" "SPATIAL_INDEX" "SUNSTUDY" "TABLECONTENT" "TABLEGEOMETRY"
-    "TABLESTYLE" "UNDERLAYDEFINITION" "VBA_PROJECT" "VISUALSTYLE"
+    "TABLESTYLE" "UNDERLAYDEFINITION" "VBA_PROJECT" "VISUALSTYLE" "VLO-VL"
     "WIPEOUTVARIABLES" "XRECORD" "SUN")
   "The types of the OBJECTS section of a DXF file: what is in the dictionaries, and is no entity.")
 
@@ -590,6 +590,8 @@ instead.")
     ("SCALE" "AcDbScale")
     ("SORTENTSTABLE" "AcDbSortentsTable")
     ("IDBUFFER" "AcDbIdBuffer")
+    ;; a value of VLAX-LDATA (probe-ldata-objects.lsp)
+    ("VLO-VL" "vlo_VL")
     ("LAYER_INDEX" "AcDbIndex" "AcDbLayerIndex")
     ("RASTERVARIABLES" "AcDbRasterVariables")
     ("WIPEOUTVARIABLES" "AcDbWipeoutVariables")

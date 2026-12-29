@@ -215,6 +215,7 @@ from the cador package before the Phase-17a extraction.")
    #:ensure-root-dictionary
    #:find-dictionary
    #:dictionary-object-entries
+   #:dictionary-entries-as-made
    #:dictionary-data-sorted
    #:dictionary-member-handle
    #:dictionary-add-entry

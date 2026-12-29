@@ -1,0 +1,14 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+LDATA on a name (7 (1 . "b") (("K2" 1 . "b") ("k" . 7)) 7 nil 3) 0
+its extension dictionary ("DICTIONARY" ("k" "K2") (("VLO-VL" (-1 0 5 102 330 102 330 100 90 91 92 300)) ("VLO-VL" (-1 0 5 102 330 102 330 100 90 91 92 300)))) 0
+LDATA by name ((("k" . 7) ("A" . "txt")) "DICTIONARY" ("A" "k") 7) 0
+LDATA groups ((90 . -64512) (91 . 1) (92 . 0) (300 . "7")) 0
+LDATA dictionary by its ename (nil nil) 0
+LDATA deleted (T nil T nil nil T (("K2" 1 . "b"))) 0
+LDATA of none (nil nil nil T) 19
+LDATA nil and names (nil nil SYM SYM (("s" . SYM) ("n"))) 0
+LDATA in an XRECORD 1 0
+LDATA of a wrong key 1 0
+LDATA of an odd key (1 nil) 0
+LDATA in private (1 1 1) 0
+END

@@ -115,14 +115,15 @@ keeping the dictionary object's structural codes in order."
 
 (defun %dict-rebuild (data entries)
   "Rebuild a DICTIONARY object's group-code list from its structural
-DATA (entry pairs stripped) and the ordered ENTRIES alist
- ((KEY . HANDLE) ...), appending each as (3 . key) (350 . handle)."
+DATA (entry pairs stripped) and the ENTRIES alist ((KEY . HANDLE) ...),
+appending each as (3 . key) (350 . handle), in the order in which they were
+made: BricsCAD's DICTNEXT goes so (probe-dictionary-functions.lsp)."
   ;; A hard-owner dictionary ((280 . 1): an extension dictionary) lists its
   ;; members with 360, as AutoCAD's do (entget-pointers section 12); the
   ;; others with 350.
   (let ((code (if (eql 1 (cdr (assoc 280 data))) 360 350)))
     (append (%dict-strip-entries data)
-            (loop for (key . handle) in (%dict-sort-entries entries)
+            (loop for (key . handle) in entries
                   collect (cons 3 key)
                   collect (cons code handle)))))
 
@@ -156,6 +157,12 @@ no entity, a non-dictionary entity, or a deleted one."
 DICT-HANDLE, or NIL when it is not a dictionary."
   (let ((dict (find-dictionary drawing dict-handle)))
     (and dict (%dict-sort-entries (%dict-entries-ordered (entity-handle-data dict))))))
+
+(defun dictionary-entries-as-made (drawing dict-handle)
+  "The ((KEY . MEMBER-HANDLE) ...) of the dictionary DICT-HANDLE in the order
+in which they were added, or NIL when it is not a dictionary."
+  (let ((dict (find-dictionary drawing dict-handle)))
+    (and dict (%dict-entries-ordered (entity-handle-data dict)))))
 
 (defun dictionary-member-handle (drawing dict-handle key)
   "The member handle stored under KEY (case-insensitive) in dictionary
@@ -221,14 +228,14 @@ is out of scope for the in-memory model."
 (defun dictionary-rename-entry (drawing dict-handle old-key new-key)
   "Rename entry OLD-KEY to NEW-KEY in dictionary DICT-HANDLE. Returns the
 member handle string on success, or NIL when the dictionary or OLD-KEY is
-absent, or NEW-KEY already exists."
+absent, or another entry has NEW-KEY."
   (let ((dict (find-dictionary drawing dict-handle)))
     (when dict
       (let* ((data (entity-handle-data dict))
              (entries (%dict-entries-ordered data))
              (entry (assoc old-key entries :test #'string-equal)))
         (when (and entry
-                   (not (assoc new-key entries :test #'string-equal)))
+                   (member (assoc new-key entries :test #'string-equal) (list nil entry)))
           (setf (entity-handle-data dict)
                 (%dict-rebuild data
                                (mapcar (lambda (e)

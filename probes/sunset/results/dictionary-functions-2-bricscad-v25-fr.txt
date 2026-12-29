@@ -1,0 +1,47 @@
+product "BricsCAD" "25.0 BricsCAD"
+enames compared (T T NIL T T T ("<LINE>") ("<LINE>" . 1) NIL T) 0
+enames kept in a list (T T) 0
+namedobjdicts (T T) 0
+DICTADD "" (NIL ("B" "m" "z")) 0
+DICTSEARCH "" T 0
+DICTRENAME to "" (NIL ("B" "m" "z")) 0
+DICTADD " x" (NIL ("B" "m" "z")) 0
+DICTSEARCH " x" T 0
+DICTRENAME to " x" (NIL ("B" "m" "z")) 0
+DICTADD "a<b" (NIL ("B" "m" "z")) 0
+DICTSEARCH "a<b" T 0
+DICTRENAME to "a<b" (NIL ("B" "m" "z")) 0
+DICTADD "a\tb" (NIL ("B" "m" "z")) 0
+DICTSEARCH "a\tb" T 0
+DICTRENAME to "a\tb" (NIL ("B" "m" "z")) 0
+DICTADD "*q" ("<XRECORD>" ("*A1" "B" "m" "z")) 0
+DICTSEARCH "*q" T 0
+DICTRENAME to "*q" ("*q" ("*A1" "*A2" "B" "m")) 0
+DICTADD "*" ("<XRECORD>" ("*A1" "*A2" "*A3" "B" "m")) 0
+DICTSEARCH "*" T 0
+DICTRENAME to "*" (NIL ("*A1" "*A2" "*A3" "B" "m")) 0
+DICTADD "*A7" ("<XRECORD>" ("*A1" "*A2" "*A3" "*A5" "B" "m")) 0
+DICTSEARCH "*A7" T 0
+DICTRENAME to "*A7" (NIL ("*A1" "*A2" "*A3" "*A5" "B" "m")) 0
+DICTADD "m" (NIL ("*A1" "*A2" "*A3" "*A5" "B" "m")) 0
+DICTSEARCH "m" nil 0
+DICTRENAME to "m" (NIL ("*A1" "*A2" "*A3" "*A5" "B" "m")) 0
+DICTADD "named2" ("<XRECORD>" ("*A1" "*A2" "*A3" "*A5" "B" "named2" "z")) 0
+DICTSEARCH "named2" nil 0
+DICTRENAME to "named2" (NIL ("*A1" "*A2" "*A3" "*A5" "B" "named2" "z")) 0
+DICTRENAME *A1 "named" 0
+DICTREMOVE ("<XRECORD>" NIL "<DICTIONARY>" ("*A2" "*A3" "*A5" "named" "named2" "z")) 0
+added again ("<XRECORD>" ("*A2" "*A3" "*A5" "B2" "named" "named2" "z")) 0
+ENTDEL of what was removed ("<XRECORD>" T "<XRECORD>" NIL) 0
+ENTDEL of a member (("*A2" "*A3" "*A5" "mem" "named" "named2" "z") "<XRECORD>" ("*A2" "*A3" "*A5" "named" "named2" "z") T "<XRECORD>" ("*A2" "*A3" "*A5" "named" "named2" "z") NIL) 0
+ENTDEL of a dictionary (NIL NIL NIL NIL) 0
+ENTDEL of it again (NIL NIL NIL NIL) 0
+groups (281 3 350 3 350 3 350) 0
+ENTMOD without an entry (NIL NIL (281)) 0
+ENTMOD of the flag 281 (NIL 0) 0
+DICTNEXT at once ("m" "B") 0
+DICTNEXT of two ("m" "DICTIONARY" "B") 0
+XRECORD changed (NIL ((280 . 1) (1 . "m") (1 . "more") (40 . 2.0) (10 1.0 2.0 3.0))) 0
+XRECORD less (NIL ((280 . 1) (10 1.0 2.0 3.0))) 0
+XRECORD groups ((280 . 1) (1 . "s") (90 . 100000) (70 . 3) (290 . 1) (40 . 1.5) (10 1.0 2.0 3.0) (1 . "s2")) 0
+END

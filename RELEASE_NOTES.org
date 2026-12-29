@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.291 / alfe 2.6.291 /
-read-autolisp 2.6.291). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.292 / alfe 2.6.292 /
+read-autolisp 2.6.292). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2157,6 +2157,13 @@ BricsCAD V25 do: by SNVALID, REGAPP, ENTMAKE, ENTMOD and the collections of Acti
 names that are not valid; -BLOCK, -STYLE and -RENAME refuse them. A block whose name begins with * gets a number: ENTMAKE on AutoCAD
 needs the flag 1 and calls it *U, BricsCAD keeps the letters; Blocks.Add and the property Name do so on both. The layer of an entity
 may have a |. AutoCAD does not list a layer whose name begins with *.
+
+*2.6.292*: *Dictionaries, and values kept with VLAX-LDATA.* DICTADD, DICTREMOVE, DICTRENAME, DICTNEXT and ENTDEL of what is in a
+dictionary do as AutoCAD 2022 and BricsCAD V25, each in its dialects: keys that are not valid are refused, a key that begins with *
+becomes *A and a number, DICTNEXT goes by the keys on AutoCAD and in the order of making on BricsCAD and minds what is added or
+removed meanwhile, an object that is erased loses its entry, ERRNO is set on AutoCAD. The warning [dictionary-entry] says where the
+products differ. The values of VLAX-LDATA-PUT are objects VLO-VL in the drawing now, as on both products: a DXF file keeps them, a
+DWG file does not yet. An entity name may be given as their place.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

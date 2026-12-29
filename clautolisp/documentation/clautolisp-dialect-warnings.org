@@ -2773,6 +2773,37 @@ Code that takes the first or the last element works with another one.
 
 - clautolisp: the ticket: issues/closed/deferred-error-catalogue-system.issue
 
+** =[dictionary-entry]= --- The entries of dictionaries
+
+*** Message
+
+: [dictionary-entry] in C:DEMO: DICTADD given a graphical entity: nil on AutoCAD, the entity, added on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+Measured on AutoCAD 2022 and BricsCAD V25. DICTADD of a graphical entity, DICTRENAME to
+the key that the entry has or to another case of it, DICTREMOVE of ACAD_GROUP, ENTDEL of a
+dictionary; VLAX-LDATA-PUT with a symbol as key, with a key or a name that a dictionary may
+not have, or with the name of an object that is no dictionary. The BricsCAD dialects do as
+BricsCAD, the others as AutoCAD. A warning under --strict too: it depends on the data.
+
+*** Why it matters
+
+A program that keeps data this way finds nothing on the other product.
+
+*** References
+
+- probe: probes/sunset/probe-dictionary-functions-2.lsp
+- probe: probes/sunset/probe-ldata-objects.lsp
+
 ** =[character-code]= --- Character codes outside 0 to 255
 
 *** Message

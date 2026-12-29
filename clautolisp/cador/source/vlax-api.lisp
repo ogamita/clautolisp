@@ -2375,66 +2375,6 @@ round-trips and vlax-curve-* can recover the entity."
              (cador-com-object-methods obj))
     (values (nreverse props) (nreverse methods))))
 
-;;; --- LDATA (persistent extension-dictionary LISP data) -----------
-
-(defun %ldata-namespace (host dictionary private operator-name)
-  "Namespace string identifying a (dictionary, public/private) ldata
-keyspace. DICTIONARY is a VLA-object or a global-dictionary name string."
-  (let ((dict-id
-          (cond
-            ((typep dictionary 'clautolisp.autolisp-runtime:autolisp-vla-object)
-             (let ((obj (resolve-vla-object host dictionary operator-name)))
-               (or (cador-com-object-backing-ename obj)
-                   (princ-to-string (cador-com-object-id obj)))))
-            ((typep dictionary 'clautolisp.autolisp-runtime:autolisp-string)
-             (clautolisp.autolisp-runtime:autolisp-string-value dictionary))
-            ((stringp dictionary) dictionary)
-            (t (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-                :invalid-ldata-dictionary
-                "~A: dictionary must be a VLA-object or a string, got ~S."
-                operator-name dictionary)))))
-    (format nil "~A|~:[pub~;prv~]" dict-id private)))
-
-(defun %ldata-key (key operator-name)
-  (cond
-    ((typep key 'clautolisp.autolisp-runtime:autolisp-string)
-     (clautolisp.autolisp-runtime:autolisp-string-value key))
-    ((stringp key) key)
-    (t (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-        :invalid-ldata-key
-        "~A: key must be a string, got ~S." operator-name key))))
-
-(defmethod host-vlax-ldata-put ((host cador) dictionary key value private)
-  (let* ((ns (%ldata-namespace host dictionary private 'vlax-ldata-put))
-         (k (%ldata-key key 'vlax-ldata-put))
-         (store (cador-ldata-store host))
-         (alist (gethash ns store))
-         (cell (assoc k alist :test #'string=)))
-    (if cell
-        (setf (cdr cell) value)
-        (setf (gethash ns store) (append alist (list (cons k value)))))
-    value))
-
-(defmethod host-vlax-ldata-get ((host cador) dictionary key default private)
-  (let* ((ns (%ldata-namespace host dictionary private 'vlax-ldata-get))
-         (k (%ldata-key key 'vlax-ldata-get))
-         (cell (assoc k (gethash ns (cador-ldata-store host)) :test #'string=)))
-    (if cell (cdr cell) default)))
-
-(defmethod host-vlax-ldata-delete ((host cador) dictionary key private)
-  (let* ((ns (%ldata-namespace host dictionary private 'vlax-ldata-delete))
-         (k (%ldata-key key 'vlax-ldata-delete))
-         (store (cador-ldata-store host))
-         (alist (gethash ns store)))
-    (when (assoc k alist :test #'string=)
-      (setf (gethash ns store) (remove k alist :key #'car :test #'string=))
-      t)))
-
-(defmethod host-vlax-ldata-list ((host cador) dictionary private)
-  (let ((ns (%ldata-namespace host dictionary private 'vlax-ldata-list)))
-    (mapcar (lambda (pair) (cons (car pair) (cdr pair)))
-            (gethash ns (cador-ldata-store host)))))
-
 ;;; --- Command registration + async expression queue --------------
 
 (defmethod host-vlax-add-cmd ((host cador) global-name function local-name flags)

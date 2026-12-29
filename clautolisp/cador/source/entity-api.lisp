@@ -373,7 +373,9 @@ the xdata is suppressed, matching the vendor ENTGET contract. HOST
 supplies the ename intern cache for the (-1 . ename) head."
   (let* ((data (if (clautolisp.drawing:dictionary-entity-p entity)
                    ;; listed in key order, as the CADs list a dictionary
-                   (clautolisp.drawing:dictionary-data-sorted (entity-handle-data entity))
+                   (let ((data (clautolisp.drawing:dictionary-data-sorted (entity-handle-data entity))))
+                     ;; BricsCAD does not show that a dictionary does not own its members
+                     (if (%bricscad-p) (remove '(280 . 0) data :test #'equal) data))
                    (entity-handle-data entity)))
          (ordinary (remove-if #'xdata-cell-p data))
          ;; BricsCAD doesn't show that a solid has no history
@@ -2389,6 +2391,7 @@ product writes it. Other DATA as it is. (probe-multiline-styles*.lsp)"
      (290 :needed 0))
     ("SORTENTSTABLE" "AcDbSortentsTable")
     ("IDBUFFER" "AcDbIdBuffer")
+    ("VLO-VL" "vlo_VL")
     ("LAYER_INDEX" "AcDbIndex" (40 :needed 0.0d0) "AcDbLayerIndex")
     ("LAYER_FILTER" "AcDbFilter" "AcDbLayerFilter")
     ("RASTERVARIABLES" "AcDbRasterVariables" (90 0 0) (70 1 1) (71 1 1) (72 1 0))
@@ -3721,12 +3724,37 @@ XData cell if any (see above)."
                                   :include-deleted t)))
     (and entity (entity-handle-deleted-p entity) t)))
 
+(defun %entdel-of-object-p (host entity)
+  "Prepare ENTDEL of the object ENTITY, that is no graphical one; NIL when it is refused. An object in a dictionary
+loses its entry, which does not come back with it. AutoCAD erases a dictionary with all it holds, BricsCAD does not
+erase any (probe-dictionary-functions-2.lsp)."
+  (let* ((drawing (cador-active-drawing host)) (handle (entity-handle-id entity)))
+    (cond ((entity-handle-deleted-p entity) t)
+          ((equalp handle (clautolisp.drawing:drawing-root-dictionary-handle drawing)) nil)
+          (t
+           (let ((dictionaryp (clautolisp.drawing:dictionary-entity-p entity)))
+             (when dictionaryp
+               (funcall '%report-dictionary "ENTDEL" "a dictionary" "the dictionary erased with all it holds"
+                        "nil, nothing erased"))
+             (unless (and dictionaryp (%bricscad-p))
+               (when dictionaryp
+                 (loop for (nil . member) in (clautolisp.drawing:dictionary-object-entries drawing handle)
+                       for object = (safe-find-entity drawing member)
+                       when object
+                         do (%entdel-of-object-p host object)
+                            (setf (clautolisp.drawing:entity-deleted-status drawing member) t)))
+               (multiple-value-bind (owner key) (funcall '%owning-dictionary host handle)
+                 (when owner (clautolisp.drawing:dictionary-remove-entry drawing owner key)))
+               (funcall '%forget-extension-dictionary host handle)
+               t))))))
+
 (defmethod host-entdel ((host cador) ename)
   (let* ((handle (ename->handle ename 'entdel host))
          (drawing (cador-active-drawing host))
          (entity (safe-find-entity drawing handle :include-deleted t)))
     ;; nil for the viewport of a sheet on both products
-    (when (and entity (not (funcall '%sheet-viewport-p entity)))
+    (when (and entity (not (funcall '%sheet-viewport-p entity))
+               (or (clautolisp.drawing:graphical-entity-p entity) (%entdel-of-object-p host entity)))
       ;; AutoLISP's entdel is a toggle: a second call undeletes.
       (let ((now (setf (clautolisp.drawing:entity-deleted-status drawing handle)
                        (not (clautolisp.drawing:entity-deleted-status

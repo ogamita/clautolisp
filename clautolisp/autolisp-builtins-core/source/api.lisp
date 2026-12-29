@@ -7278,7 +7278,8 @@ most recent first."
                              applist)))
     (if result
         (errno-and-return (%kept-success-errno) result)
-        (errno-and-return 2 nil))))
+        ;; both products leave ERRNO as it is (probe-ldata-objects.lsp)
+        (errno-and-return (if (%vendor-product) nil 2) nil))))
 
 (defun builtin-entmod (data)
   ;; Documented to set ERRNO on failure. Code 31 = "Attempt to
@@ -7935,27 +7936,39 @@ truncated; nil is no index on AutoCAD, an error on BricsCAD."
     (errno-and-return (and (null result) (eq (%vendor-product) :autocad) 19)
                       result)))
 
+(defun %dictionary-answer (result errno)
+  "RESULT of a function of dictionaries, that sets ERRNO on AutoCAD when it is not NIL, and leaves it on BricsCAD."
+  (errno-and-return (and (eq (%vendor-product) :autocad) errno) result))
+
 (defun builtin-dictnext (dict-ename &optional rewind)
-  (host-dictnext (current-evaluation-host)
-                 (require-ename dict-ename "DICTNEXT")
-                 :rewind (autolisp-true-p rewind)))
+  (multiple-value-bind (result errno)
+      (host-dictnext (current-evaluation-host)
+                     (require-ename dict-ename "DICTNEXT")
+                     :rewind (autolisp-true-p rewind))
+    (%dictionary-answer result errno)))
 
 (defun builtin-dictadd (dict-ename name object-ename)
-  (host-dictadd (current-evaluation-host)
-                (require-ename dict-ename "DICTADD")
-                (require-string name "DICTADD")
-                (require-ename object-ename "DICTADD")))
+  (multiple-value-bind (result errno)
+      (host-dictadd (current-evaluation-host)
+                    (require-ename dict-ename "DICTADD")
+                    (require-string name "DICTADD")
+                    (require-ename object-ename "DICTADD"))
+    (%dictionary-answer result errno)))
 
 (defun builtin-dictremove (dict-ename name)
-  (host-dictremove (current-evaluation-host)
-                   (require-ename dict-ename "DICTREMOVE")
-                   (require-string name "DICTREMOVE")))
+  (multiple-value-bind (result errno)
+      (host-dictremove (current-evaluation-host)
+                       (require-ename dict-ename "DICTREMOVE")
+                       (require-string name "DICTREMOVE"))
+    (%dictionary-answer result errno)))
 
 (defun builtin-dictrename (dict-ename old new)
-  (host-dictrename (current-evaluation-host)
-                   (require-ename dict-ename "DICTRENAME")
-                   (require-string old "DICTRENAME")
-                   (require-string new "DICTRENAME")))
+  (multiple-value-bind (result errno)
+      (host-dictrename (current-evaluation-host)
+                       (require-ename dict-ename "DICTRENAME")
+                       (require-string old "DICTRENAME")
+                       (require-string new "DICTRENAME"))
+    (%dictionary-answer result errno)))
 
 (defun builtin-dictobjname (dict-ename name)
   (host-dictobjname (current-evaluation-host)

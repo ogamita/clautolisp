@@ -1,0 +1,67 @@
+product "BricsCAD" "25.0 BricsCAD"
+namedobjdict ("<DICTIONARY>" NIL 1 NIL) 0
+a dictionary ("<DICTIONARY>" (-1 0 5 102 330 102 330 100 281) NIL 1) 0
+added ("<XRECORD>" ("Key1") NIL (-1 0 5 102 330 102 330 100 280 1)) 0
+the same key (NIL "one" "<XRECORD>") 0
+the key in another case (NIL "one" ("Key1")) 0
+the same object twice ("<XRECORD>" ("Key1" "Key2") "one") 0
+in another dictionary ("<XRECORD>" ("K") NIL) 0
+a line ("<LINE>" ("Key1" "Key2" "Line")) 0
+nil (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [dictadd]") 0
+no dictionary nil 0
+search a line nil 0
+remove from a line nil 0
+erased (NIL ("Key1" "Key2" "Line")) 0
+key "" (NIL NIL NIL) 0
+key " " (NIL NIL NIL) 0
+key " lead" (NIL NIL NIL) 0
+key "trail " (NIL NIL NIL) 0
+key "a b" ("<XRECORD>" ("a b") "a b") 0
+key "a<b" (NIL NIL NIL) 0
+key "a/b" (NIL NIL NIL) 0
+key "a\\b" (NIL NIL NIL) 0
+key "a\"b" (NIL NIL NIL) 0
+key "a:b" (NIL NIL NIL) 0
+key "a;b" (NIL NIL NIL) 0
+key "a?b" (NIL NIL NIL) 0
+key "a*b" (NIL NIL NIL) 0
+key "a|b" (NIL NIL NIL) 0
+key "a,b" (NIL NIL NIL) 0
+key "a=b" (NIL NIL NIL) 0
+key "a`b" (NIL NIL NIL) 0
+key "*a" ("<XRECORD>" ("*A1") NIL) 0
+key "*A" ("<XRECORD>" ("*A2") NIL) 0
+key "a\tb" (NIL NIL NIL) 0
+key "é" ("<XRECORD>" ("é") "é") 0
+search in another case (NIL T T) 0
+rename ("New1" T "one") 0
+rename to one there (NIL "one" "a b") 0
+rename to itself ("New1" ("*A1" "*A2" "a b" "é" "Key2" "Line" "New1")) 0
+rename the case ("NEW1" "NEW1") 0
+rename none nil 0
+rename to an odd one (NIL NIL NIL "one") 0
+remove ("<XRECORD>" NIL T NIL) 0
+remove none nil 0
+remove a dictionary ("<DICTIONARY>" NIL NIL) 0
+put back ("<DICTIONARY>" ("In")) 0
+remove a standard one ("<DICTIONARY>" T) 0
+rename a standard one (NIL T) 0
+next (("a" "B" "m" "z") "m" "B" "z" "a" NIL NIL "m") 0
+next after search ("m" "B" "m" "B" "z") 0
+next after adding ("B" "z" "a" "aa" NIL) 0
+next after removing ("z" "a" NIL) 0
+next of an empty one (NIL NIL) 0
+next of a line nil 0
+entdel of a member (("a" "z") NIL ("a" "z") T) 0
+entdel of a dictionary (NIL NIL NIL NIL) 0
+entmod of a dictionary (NIL ("" "")) 0
+entmod of a key (NIL ("" "")) 0
+entmod of an xrecord (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [entget]") 0
+xrecord without data ((280 . 1)) 0
+xrecord by entmake (ERROR "bad argument type <(330 . \\\"0\\\")> ; expected ENTITYNAME at [invalid DXF/XED data]") 0
+dictobjname (NIL NIL NIL) 0
+ldata ((1 "a" 2.5) (1 "a" 2.5) (1 "a" 2.5) DEF (("k" 1 "a" 2.5)) "DICTIONARY" "VLO-VL") 0
+ldata deleted (T NIL NIL NIL) 0
+ldata of an entity (7 7 (("k" . 7)) T) 0
+ldata test (T T T T T T T NIL) 0
+END

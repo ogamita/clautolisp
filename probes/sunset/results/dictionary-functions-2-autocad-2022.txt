@@ -1,0 +1,47 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+enames compared (T T nil T T T ("<LINE>") ("<LINE>" . 1) nil T) 0
+enames kept in a list (T T) 0
+namedobjdicts (T T) 0
+DICTADD "" (nil ("B" "m" "z")) 1033
+DICTSEARCH "" T 19
+DICTRENAME to "" (nil ("B" "m" "z")) 1033
+DICTADD " x" (nil ("B" "m" "z")) 1033
+DICTSEARCH " x" T 19
+DICTRENAME to " x" (nil ("B" "m" "z")) 1033
+DICTADD "a<b" (nil ("B" "m" "z")) 1033
+DICTSEARCH "a<b" T 19
+DICTRENAME to "a<b" (nil ("B" "m" "z")) 1033
+DICTADD "a\tb" (nil ("B" "m" "z")) 1033
+DICTSEARCH "a\tb" T 19
+DICTRENAME to "a\tb" (nil ("B" "m" "z")) 1033
+DICTADD "*q" ("<XRECORD>" ("*A1" "B" "m" "z")) 0
+DICTSEARCH "*q" T 19
+DICTRENAME to "*q" ("*q" ("*A1" "*A2" "B" "m")) 0
+DICTADD "*" ("<XRECORD>" ("*A1" "*A2" "*A3" "B" "m")) 0
+DICTSEARCH "*" T 19
+DICTRENAME to "*" (nil ("*A1" "*A2" "*A3" "B" "m")) 1022
+DICTADD "*A7" ("<XRECORD>" ("*A1" "*A2" "*A3" "*A4" "B" "m")) 0
+DICTSEARCH "*A7" T 19
+DICTRENAME to "*A7" (nil ("*A1" "*A2" "*A3" "*A4" "B" "m")) 1022
+DICTADD "m" (nil ("*A1" "*A2" "*A3" "*A4" "B" "m")) 1023
+DICTSEARCH "m" nil 0
+DICTRENAME to "m" (nil ("*A1" "*A2" "*A3" "*A4" "B" "m")) 1023
+DICTADD "named2" ("<XRECORD>" ("*A1" "*A2" "*A3" "*A4" "B" "named2" "z")) 0
+DICTSEARCH "named2" nil 0
+DICTRENAME to "named2" (nil ("*A1" "*A2" "*A3" "*A4" "B" "named2" "z")) 1023
+DICTRENAME *A1 "named" 0
+DICTREMOVE ("<XRECORD>" nil "<DICTIONARY>" ("*A2" "*A3" "*A4" "named" "named2" "z")) 0
+added again ("<XRECORD>" ("*A2" "*A3" "*A4" "B2" "named" "named2" "z")) 0
+ENTDEL of what was removed ("<XRECORD>" T "<XRECORD>" nil) 0
+ENTDEL of a member (("*A2" "*A3" "*A4" "mem" "named" "named2" "z") "<XRECORD>" ("*A2" "*A3" "*A4" "named" "named2" "z") T "<XRECORD>" ("*A2" "*A3" "*A4" "named" "named2" "z") nil) 0
+ENTDEL of a dictionary ("<erased>" T T T) 19
+ENTDEL of it again ("<DICTIONARY>" nil T T) 19
+groups (280 281 3 350 3 350 3 350) 0
+ENTMOD without an entry (nil nil (280 281)) 0
+ENTMOD of the flag 281 (nil 0) 0
+DICTNEXT at once ("B" "m") 0
+DICTNEXT of two ("B" "XRECORD" "m") 0
+XRECORD changed (nil ((280 . 1) (1 . "m") (1 . "m") (1 . "more") (40 . 2.0) (10 1.0 2.0 3.0))) 0
+XRECORD less (nil ((280 . 1) (1 . "m") (1 . "m") (1 . "more") (40 . 2.0) (10 1.0 2.0 3.0) (10 1.0 2.0 3.0))) 0
+XRECORD groups ((280 . 1) (1 . "s") (90 . 100000) (70 . 3) (290 . 1) (40 . 1.5) (10 1.0 2.0 3.0) (1 . "s2")) 0
+END

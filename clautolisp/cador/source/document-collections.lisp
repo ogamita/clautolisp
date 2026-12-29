@@ -168,8 +168,8 @@ there is one of the same type."
     (%dictionary-member host dictionary old)
     (when (%refused-record-name-p new)
       (%automation-error "Automation Error. Invalid name: ~S" new))
-    (or (clautolisp.drawing:dictionary-rename-entry drawing dictionary old new)
-        (string-equal old new)
+    (or (string-equal old new)
+        (clautolisp.drawing:dictionary-rename-entry drawing dictionary old new)
         (%automation-error "Automation Error. Duplicate key: ~A" new))
     nil))
 
