@@ -1,0 +1,2134 @@
+product "AutoCAD"
+bow vlax-curve-getStartParam nil -> 0.0 errno 0
+bow vlax-curve-getEndParam nil -> 4.00000 errno 0
+bow vlax-curve-getStartPoint nil -> (0.0 0.0 0.0 ) errno 0
+bow vlax-curve-getEndPoint nil -> (0.0 0.0 0.0 ) errno 0
+bow vlax-curve-getArea nil -> 8.00000 errno 0
+bow vlax-curve-isClosed nil -> T errno 0
+bow vlax-curve-isPeriodic nil -> T errno 0
+bow vlax-curve-isPlanar nil -> T errno 0
+bow vla-get-Area nil -> 8.00000 errno 0
+bow vla-get-Length nil -> 19.31371 errno 0
+bow vlax-curve-getPointAtParam end+1E-14 -> nil
+bow vlax-curve-getPointAtParam start-1E-14 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtParam end+1E-13 -> nil
+bow vlax-curve-getPointAtParam start-1E-13 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtParam end+1E-12 -> nil
+bow vlax-curve-getPointAtParam start-1E-12 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtParam end+1E-11 -> nil
+bow vlax-curve-getPointAtParam start-1E-11 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtParam end+1E-10 -> nil
+bow vlax-curve-getPointAtParam start-1E-10 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtParam end+1E-09 -> nil
+bow vlax-curve-getPointAtParam start-1E-09 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtParam end+1E-08 -> nil
+bow vlax-curve-getPointAtParam start-1E-08 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtParam end+1E-06 -> nil
+bow vlax-curve-getPointAtParam start-1E-06 -> nil
+bow vlax-curve-getPointAtParam end+3E-01 -> nil
+bow vlax-curve-getPointAtParam start-3E-01 -> nil
+bow vlax-curve-getPointAtParam end+1E+00 -> nil
+bow vlax-curve-getPointAtParam start-1E+00 -> nil
+bow vlax-curve-getPointAtParam end+6E+00 -> nil
+bow vlax-curve-getPointAtParam start-6E+00 -> nil
+bow vlax-curve-getDistAtParam end+1E-14 -> nil
+bow vlax-curve-getDistAtParam start-1E-14 -> 0.0
+bow vlax-curve-getDistAtParam end+1E-13 -> nil
+bow vlax-curve-getDistAtParam start-1E-13 -> 0.0
+bow vlax-curve-getDistAtParam end+1E-12 -> nil
+bow vlax-curve-getDistAtParam start-1E-12 -> 0.0
+bow vlax-curve-getDistAtParam end+1E-11 -> nil
+bow vlax-curve-getDistAtParam start-1E-11 -> 0.0
+bow vlax-curve-getDistAtParam end+1E-10 -> nil
+bow vlax-curve-getDistAtParam start-1E-10 -> 0.0
+bow vlax-curve-getDistAtParam end+1E-09 -> nil
+bow vlax-curve-getDistAtParam start-1E-09 -> 0.0
+bow vlax-curve-getDistAtParam end+1E-08 -> nil
+bow vlax-curve-getDistAtParam start-1E-08 -> 0.0
+bow vlax-curve-getDistAtParam end+1E-06 -> nil
+bow vlax-curve-getDistAtParam start-1E-06 -> nil
+bow vlax-curve-getDistAtParam end+3E-01 -> nil
+bow vlax-curve-getDistAtParam start-3E-01 -> nil
+bow vlax-curve-getDistAtParam end+1E+00 -> nil
+bow vlax-curve-getDistAtParam start-1E+00 -> nil
+bow vlax-curve-getDistAtParam end+6E+00 -> nil
+bow vlax-curve-getDistAtParam start-6E+00 -> nil
+bow vlax-curve-getFirstDeriv end+1E-14 -> nil
+bow vlax-curve-getFirstDeriv start-1E-14 -> (4.00000 4.00000 0.0 )
+bow vlax-curve-getFirstDeriv end+1E-13 -> nil
+bow vlax-curve-getFirstDeriv start-1E-13 -> (4.00000 4.00000 0.0 )
+bow vlax-curve-getFirstDeriv end+1E-12 -> nil
+bow vlax-curve-getFirstDeriv start-1E-12 -> (4.00000 4.00000 0.0 )
+bow vlax-curve-getFirstDeriv end+1E-11 -> nil
+bow vlax-curve-getFirstDeriv start-1E-11 -> (4.00000 4.00000 0.0 )
+bow vlax-curve-getFirstDeriv end+1E-10 -> nil
+bow vlax-curve-getFirstDeriv start-1E-10 -> (4.00000 4.00000 0.0 )
+bow vlax-curve-getFirstDeriv end+1E-09 -> nil
+bow vlax-curve-getFirstDeriv start-1E-09 -> (4.00000 4.00000 0.0 )
+bow vlax-curve-getFirstDeriv end+1E-08 -> nil
+bow vlax-curve-getFirstDeriv start-1E-08 -> (4.00000 4.00000 0.0 )
+bow vlax-curve-getFirstDeriv end+1E-06 -> nil
+bow vlax-curve-getFirstDeriv start-1E-06 -> nil
+bow vlax-curve-getFirstDeriv end+3E-01 -> nil
+bow vlax-curve-getFirstDeriv start-3E-01 -> nil
+bow vlax-curve-getFirstDeriv end+1E+00 -> nil
+bow vlax-curve-getFirstDeriv start-1E+00 -> nil
+bow vlax-curve-getFirstDeriv end+6E+00 -> nil
+bow vlax-curve-getFirstDeriv start-6E+00 -> nil
+bow vlax-curve-getSecondDeriv end+1E-14 -> nil
+bow vlax-curve-getSecondDeriv start-1E-14 -> (0.0 0.0 0.0 )
+bow vlax-curve-getSecondDeriv end+1E-13 -> nil
+bow vlax-curve-getSecondDeriv start-1E-13 -> (0.0 0.0 0.0 )
+bow vlax-curve-getSecondDeriv end+1E-12 -> nil
+bow vlax-curve-getSecondDeriv start-1E-12 -> (0.0 0.0 0.0 )
+bow vlax-curve-getSecondDeriv end+1E-11 -> nil
+bow vlax-curve-getSecondDeriv start-1E-11 -> (0.0 0.0 0.0 )
+bow vlax-curve-getSecondDeriv end+1E-10 -> nil
+bow vlax-curve-getSecondDeriv start-1E-10 -> (0.0 0.0 0.0 )
+bow vlax-curve-getSecondDeriv end+1E-09 -> nil
+bow vlax-curve-getSecondDeriv start-1E-09 -> (0.0 0.0 0.0 )
+bow vlax-curve-getSecondDeriv end+1E-08 -> nil
+bow vlax-curve-getSecondDeriv start-1E-08 -> (0.0 0.0 0.0 )
+bow vlax-curve-getSecondDeriv end+1E-06 -> nil
+bow vlax-curve-getSecondDeriv start-1E-06 -> nil
+bow vlax-curve-getSecondDeriv end+3E-01 -> nil
+bow vlax-curve-getSecondDeriv start-3E-01 -> nil
+bow vlax-curve-getSecondDeriv end+1E+00 -> nil
+bow vlax-curve-getSecondDeriv start-1E+00 -> nil
+bow vlax-curve-getSecondDeriv end+6E+00 -> nil
+bow vlax-curve-getSecondDeriv start-6E+00 -> nil
+bow vlax-curve-getPointAtDist length+0E+00 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtDist 0-0E+00 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtDist length+1E-14 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtDist 0-1E-14 -> nil
+bow vlax-curve-getPointAtDist length+1E-12 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtDist 0-1E-12 -> nil
+bow vlax-curve-getPointAtDist length+1E-10 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtDist 0-1E-10 -> nil
+bow vlax-curve-getPointAtDist length+1E-09 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtDist 0-1E-09 -> nil
+bow vlax-curve-getPointAtDist length+1E-08 -> (0.0 0.0 0.0 )
+bow vlax-curve-getPointAtDist 0-1E-08 -> nil
+bow vlax-curve-getPointAtDist length+1E-06 -> nil
+bow vlax-curve-getPointAtDist 0-1E-06 -> nil
+bow vlax-curve-getPointAtDist length+3E-01 -> nil
+bow vlax-curve-getPointAtDist 0-3E-01 -> nil
+bow vlax-curve-getPointAtDist length+1E+00 -> nil
+bow vlax-curve-getPointAtDist 0-1E+00 -> nil
+bow vlax-curve-getParamAtDist length+0E+00 -> 4.00000
+bow vlax-curve-getParamAtDist 0-0E+00 -> 0.0
+bow vlax-curve-getParamAtDist length+1E-14 -> 4.00000
+bow vlax-curve-getParamAtDist 0-1E-14 -> nil
+bow vlax-curve-getParamAtDist length+1E-12 -> 4.00000
+bow vlax-curve-getParamAtDist 0-1E-12 -> nil
+bow vlax-curve-getParamAtDist length+1E-10 -> 4.00000
+bow vlax-curve-getParamAtDist 0-1E-10 -> nil
+bow vlax-curve-getParamAtDist length+1E-09 -> 4.00000
+bow vlax-curve-getParamAtDist 0-1E-09 -> nil
+bow vlax-curve-getParamAtDist length+1E-08 -> 4.00000
+bow vlax-curve-getParamAtDist 0-1E-08 -> nil
+bow vlax-curve-getParamAtDist length+1E-06 -> nil
+bow vlax-curve-getParamAtDist 0-1E-06 -> nil
+bow vlax-curve-getParamAtDist length+3E-01 -> nil
+bow vlax-curve-getParamAtDist 0-3E-01 -> nil
+bow vlax-curve-getParamAtDist length+1E+00 -> nil
+bow vlax-curve-getParamAtDist 0-1E+00 -> nil
+bow vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-open vlax-curve-getStartParam nil -> 0.0 errno 0
+bow-open vlax-curve-getEndParam nil -> 3.00000 errno 0
+bow-open vlax-curve-getStartPoint nil -> (0.0 0.0 0.0 ) errno 0
+bow-open vlax-curve-getEndPoint nil -> (0.0 4.00000 0.0 ) errno 0
+bow-open vlax-curve-getArea nil -> 0.0 errno 0
+bow-open vlax-curve-isClosed nil -> nil errno 0
+bow-open vlax-curve-isPeriodic nil -> nil errno 0
+bow-open vlax-curve-isPlanar nil -> T errno 0
+bow-open vla-get-Area nil -> 8.00000 errno 0
+bow-open vla-get-Length nil -> 15.31371 errno 0
+bow-open vlax-curve-getPointAtParam end+1E-14 -> nil
+bow-open vlax-curve-getPointAtParam start-1E-14 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getPointAtParam end+1E-13 -> nil
+bow-open vlax-curve-getPointAtParam start-1E-13 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getPointAtParam end+1E-12 -> nil
+bow-open vlax-curve-getPointAtParam start-1E-12 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getPointAtParam end+1E-11 -> nil
+bow-open vlax-curve-getPointAtParam start-1E-11 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getPointAtParam end+1E-10 -> nil
+bow-open vlax-curve-getPointAtParam start-1E-10 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getPointAtParam end+1E-09 -> nil
+bow-open vlax-curve-getPointAtParam start-1E-09 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getPointAtParam end+1E-08 -> nil
+bow-open vlax-curve-getPointAtParam start-1E-08 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getPointAtParam end+1E-06 -> nil
+bow-open vlax-curve-getPointAtParam start-1E-06 -> nil
+bow-open vlax-curve-getPointAtParam end+3E-01 -> nil
+bow-open vlax-curve-getPointAtParam start-3E-01 -> nil
+bow-open vlax-curve-getPointAtParam end+1E+00 -> nil
+bow-open vlax-curve-getPointAtParam start-1E+00 -> nil
+bow-open vlax-curve-getPointAtParam end+6E+00 -> nil
+bow-open vlax-curve-getPointAtParam start-6E+00 -> nil
+bow-open vlax-curve-getDistAtParam end+1E-14 -> nil
+bow-open vlax-curve-getDistAtParam start-1E-14 -> 0.0
+bow-open vlax-curve-getDistAtParam end+1E-13 -> nil
+bow-open vlax-curve-getDistAtParam start-1E-13 -> 0.0
+bow-open vlax-curve-getDistAtParam end+1E-12 -> nil
+bow-open vlax-curve-getDistAtParam start-1E-12 -> 0.0
+bow-open vlax-curve-getDistAtParam end+1E-11 -> nil
+bow-open vlax-curve-getDistAtParam start-1E-11 -> 0.0
+bow-open vlax-curve-getDistAtParam end+1E-10 -> nil
+bow-open vlax-curve-getDistAtParam start-1E-10 -> 0.0
+bow-open vlax-curve-getDistAtParam end+1E-09 -> nil
+bow-open vlax-curve-getDistAtParam start-1E-09 -> 0.0
+bow-open vlax-curve-getDistAtParam end+1E-08 -> nil
+bow-open vlax-curve-getDistAtParam start-1E-08 -> 0.0
+bow-open vlax-curve-getDistAtParam end+1E-06 -> nil
+bow-open vlax-curve-getDistAtParam start-1E-06 -> nil
+bow-open vlax-curve-getDistAtParam end+3E-01 -> nil
+bow-open vlax-curve-getDistAtParam start-3E-01 -> nil
+bow-open vlax-curve-getDistAtParam end+1E+00 -> nil
+bow-open vlax-curve-getDistAtParam start-1E+00 -> nil
+bow-open vlax-curve-getDistAtParam end+6E+00 -> nil
+bow-open vlax-curve-getDistAtParam start-6E+00 -> nil
+bow-open vlax-curve-getFirstDeriv end+1E-14 -> nil
+bow-open vlax-curve-getFirstDeriv start-1E-14 -> (4.00000 4.00000 0.0 )
+bow-open vlax-curve-getFirstDeriv end+1E-13 -> nil
+bow-open vlax-curve-getFirstDeriv start-1E-13 -> (4.00000 4.00000 0.0 )
+bow-open vlax-curve-getFirstDeriv end+1E-12 -> nil
+bow-open vlax-curve-getFirstDeriv start-1E-12 -> (4.00000 4.00000 0.0 )
+bow-open vlax-curve-getFirstDeriv end+1E-11 -> nil
+bow-open vlax-curve-getFirstDeriv start-1E-11 -> (4.00000 4.00000 0.0 )
+bow-open vlax-curve-getFirstDeriv end+1E-10 -> nil
+bow-open vlax-curve-getFirstDeriv start-1E-10 -> (4.00000 4.00000 0.0 )
+bow-open vlax-curve-getFirstDeriv end+1E-09 -> nil
+bow-open vlax-curve-getFirstDeriv start-1E-09 -> (4.00000 4.00000 0.0 )
+bow-open vlax-curve-getFirstDeriv end+1E-08 -> nil
+bow-open vlax-curve-getFirstDeriv start-1E-08 -> (4.00000 4.00000 0.0 )
+bow-open vlax-curve-getFirstDeriv end+1E-06 -> nil
+bow-open vlax-curve-getFirstDeriv start-1E-06 -> nil
+bow-open vlax-curve-getFirstDeriv end+3E-01 -> nil
+bow-open vlax-curve-getFirstDeriv start-3E-01 -> nil
+bow-open vlax-curve-getFirstDeriv end+1E+00 -> nil
+bow-open vlax-curve-getFirstDeriv start-1E+00 -> nil
+bow-open vlax-curve-getFirstDeriv end+6E+00 -> nil
+bow-open vlax-curve-getFirstDeriv start-6E+00 -> nil
+bow-open vlax-curve-getSecondDeriv end+1E-14 -> nil
+bow-open vlax-curve-getSecondDeriv start-1E-14 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getSecondDeriv end+1E-13 -> nil
+bow-open vlax-curve-getSecondDeriv start-1E-13 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getSecondDeriv end+1E-12 -> nil
+bow-open vlax-curve-getSecondDeriv start-1E-12 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getSecondDeriv end+1E-11 -> nil
+bow-open vlax-curve-getSecondDeriv start-1E-11 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getSecondDeriv end+1E-10 -> nil
+bow-open vlax-curve-getSecondDeriv start-1E-10 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getSecondDeriv end+1E-09 -> nil
+bow-open vlax-curve-getSecondDeriv start-1E-09 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getSecondDeriv end+1E-08 -> nil
+bow-open vlax-curve-getSecondDeriv start-1E-08 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getSecondDeriv end+1E-06 -> nil
+bow-open vlax-curve-getSecondDeriv start-1E-06 -> nil
+bow-open vlax-curve-getSecondDeriv end+3E-01 -> nil
+bow-open vlax-curve-getSecondDeriv start-3E-01 -> nil
+bow-open vlax-curve-getSecondDeriv end+1E+00 -> nil
+bow-open vlax-curve-getSecondDeriv start-1E+00 -> nil
+bow-open vlax-curve-getSecondDeriv end+6E+00 -> nil
+bow-open vlax-curve-getSecondDeriv start-6E+00 -> nil
+bow-open vlax-curve-getPointAtDist length+0E+00 -> (0.0 4.00000 0.0 )
+bow-open vlax-curve-getPointAtDist 0-0E+00 -> (0.0 0.0 0.0 )
+bow-open vlax-curve-getPointAtDist length+1E-14 -> (0.0 4.00000 0.0 )
+bow-open vlax-curve-getPointAtDist 0-1E-14 -> nil
+bow-open vlax-curve-getPointAtDist length+1E-12 -> (0.0 4.00000 0.0 )
+bow-open vlax-curve-getPointAtDist 0-1E-12 -> nil
+bow-open vlax-curve-getPointAtDist length+1E-10 -> (0.0 4.00000 0.0 )
+bow-open vlax-curve-getPointAtDist 0-1E-10 -> nil
+bow-open vlax-curve-getPointAtDist length+1E-09 -> (0.0 4.00000 0.0 )
+bow-open vlax-curve-getPointAtDist 0-1E-09 -> nil
+bow-open vlax-curve-getPointAtDist length+1E-08 -> (0.0 4.00000 0.0 )
+bow-open vlax-curve-getPointAtDist 0-1E-08 -> nil
+bow-open vlax-curve-getPointAtDist length+1E-06 -> (0.0 4.00000 0.0 )
+bow-open vlax-curve-getPointAtDist 0-1E-06 -> nil
+bow-open vlax-curve-getPointAtDist length+3E-01 -> nil
+bow-open vlax-curve-getPointAtDist 0-3E-01 -> nil
+bow-open vlax-curve-getPointAtDist length+1E+00 -> nil
+bow-open vlax-curve-getPointAtDist 0-1E+00 -> nil
+bow-open vlax-curve-getParamAtDist length+0E+00 -> 3.00000
+bow-open vlax-curve-getParamAtDist 0-0E+00 -> 0.0
+bow-open vlax-curve-getParamAtDist length+1E-14 -> 3.00000
+bow-open vlax-curve-getParamAtDist 0-1E-14 -> nil
+bow-open vlax-curve-getParamAtDist length+1E-12 -> 3.00000
+bow-open vlax-curve-getParamAtDist 0-1E-12 -> nil
+bow-open vlax-curve-getParamAtDist length+1E-10 -> 3.00000
+bow-open vlax-curve-getParamAtDist 0-1E-10 -> nil
+bow-open vlax-curve-getParamAtDist length+1E-09 -> 3.00000
+bow-open vlax-curve-getParamAtDist 0-1E-09 -> nil
+bow-open vlax-curve-getParamAtDist length+1E-08 -> 3.00000
+bow-open vlax-curve-getParamAtDist 0-1E-08 -> nil
+bow-open vlax-curve-getParamAtDist length+1E-06 -> 3.00000
+bow-open vlax-curve-getParamAtDist 0-1E-06 -> nil
+bow-open vlax-curve-getParamAtDist length+3E-01 -> nil
+bow-open vlax-curve-getParamAtDist 0-3E-01 -> nil
+bow-open vlax-curve-getParamAtDist length+1E+00 -> nil
+bow-open vlax-curve-getParamAtDist 0-1E+00 -> nil
+bow-open vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getStartParam nil -> 0.0 errno 0
+bow-unequal vlax-curve-getEndParam nil -> 4.00000 errno 0
+bow-unequal vlax-curve-getStartPoint nil -> (0.0 0.0 0.0 ) errno 0
+bow-unequal vlax-curve-getEndPoint nil -> (0.0 0.0 0.0 ) errno 0
+bow-unequal vlax-curve-getArea nil -> 9.00000 errno 0
+bow-unequal vlax-curve-isClosed nil -> T errno 0
+bow-unequal vlax-curve-isPeriodic nil -> T errno 0
+bow-unequal vlax-curve-isPlanar nil -> T errno 0
+bow-unequal vla-get-Area nil -> 15.00000 errno 0
+bow-unequal vla-get-Length nil -> 24.19349 errno 0
+bow-unequal vlax-curve-getPointAtParam end+1E-14 -> nil
+bow-unequal vlax-curve-getPointAtParam start-1E-14 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtParam end+1E-13 -> nil
+bow-unequal vlax-curve-getPointAtParam start-1E-13 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtParam end+1E-12 -> nil
+bow-unequal vlax-curve-getPointAtParam start-1E-12 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtParam end+1E-11 -> nil
+bow-unequal vlax-curve-getPointAtParam start-1E-11 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtParam end+1E-10 -> nil
+bow-unequal vlax-curve-getPointAtParam start-1E-10 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtParam end+1E-09 -> nil
+bow-unequal vlax-curve-getPointAtParam start-1E-09 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtParam end+1E-08 -> nil
+bow-unequal vlax-curve-getPointAtParam start-1E-08 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtParam end+1E-06 -> nil
+bow-unequal vlax-curve-getPointAtParam start-1E-06 -> nil
+bow-unequal vlax-curve-getPointAtParam end+3E-01 -> nil
+bow-unequal vlax-curve-getPointAtParam start-3E-01 -> nil
+bow-unequal vlax-curve-getPointAtParam end+1E+00 -> nil
+bow-unequal vlax-curve-getPointAtParam start-1E+00 -> nil
+bow-unequal vlax-curve-getPointAtParam end+6E+00 -> nil
+bow-unequal vlax-curve-getPointAtParam start-6E+00 -> nil
+bow-unequal vlax-curve-getDistAtParam end+1E-14 -> nil
+bow-unequal vlax-curve-getDistAtParam start-1E-14 -> 0.0
+bow-unequal vlax-curve-getDistAtParam end+1E-13 -> nil
+bow-unequal vlax-curve-getDistAtParam start-1E-13 -> 0.0
+bow-unequal vlax-curve-getDistAtParam end+1E-12 -> nil
+bow-unequal vlax-curve-getDistAtParam start-1E-12 -> 0.0
+bow-unequal vlax-curve-getDistAtParam end+1E-11 -> nil
+bow-unequal vlax-curve-getDistAtParam start-1E-11 -> 0.0
+bow-unequal vlax-curve-getDistAtParam end+1E-10 -> nil
+bow-unequal vlax-curve-getDistAtParam start-1E-10 -> 0.0
+bow-unequal vlax-curve-getDistAtParam end+1E-09 -> nil
+bow-unequal vlax-curve-getDistAtParam start-1E-09 -> 0.0
+bow-unequal vlax-curve-getDistAtParam end+1E-08 -> nil
+bow-unequal vlax-curve-getDistAtParam start-1E-08 -> 0.0
+bow-unequal vlax-curve-getDistAtParam end+1E-06 -> nil
+bow-unequal vlax-curve-getDistAtParam start-1E-06 -> nil
+bow-unequal vlax-curve-getDistAtParam end+3E-01 -> nil
+bow-unequal vlax-curve-getDistAtParam start-3E-01 -> nil
+bow-unequal vlax-curve-getDistAtParam end+1E+00 -> nil
+bow-unequal vlax-curve-getDistAtParam start-1E+00 -> nil
+bow-unequal vlax-curve-getDistAtParam end+6E+00 -> nil
+bow-unequal vlax-curve-getDistAtParam start-6E+00 -> nil
+bow-unequal vlax-curve-getFirstDeriv end+1E-14 -> nil
+bow-unequal vlax-curve-getFirstDeriv start-1E-14 -> (6.00000 6.00000 0.0 )
+bow-unequal vlax-curve-getFirstDeriv end+1E-13 -> nil
+bow-unequal vlax-curve-getFirstDeriv start-1E-13 -> (6.00000 6.00000 0.0 )
+bow-unequal vlax-curve-getFirstDeriv end+1E-12 -> nil
+bow-unequal vlax-curve-getFirstDeriv start-1E-12 -> (6.00000 6.00000 0.0 )
+bow-unequal vlax-curve-getFirstDeriv end+1E-11 -> nil
+bow-unequal vlax-curve-getFirstDeriv start-1E-11 -> (6.00000 6.00000 0.0 )
+bow-unequal vlax-curve-getFirstDeriv end+1E-10 -> nil
+bow-unequal vlax-curve-getFirstDeriv start-1E-10 -> (6.00000 6.00000 0.0 )
+bow-unequal vlax-curve-getFirstDeriv end+1E-09 -> nil
+bow-unequal vlax-curve-getFirstDeriv start-1E-09 -> (6.00000 6.00000 0.0 )
+bow-unequal vlax-curve-getFirstDeriv end+1E-08 -> nil
+bow-unequal vlax-curve-getFirstDeriv start-1E-08 -> (6.00000 6.00000 0.0 )
+bow-unequal vlax-curve-getFirstDeriv end+1E-06 -> nil
+bow-unequal vlax-curve-getFirstDeriv start-1E-06 -> nil
+bow-unequal vlax-curve-getFirstDeriv end+3E-01 -> nil
+bow-unequal vlax-curve-getFirstDeriv start-3E-01 -> nil
+bow-unequal vlax-curve-getFirstDeriv end+1E+00 -> nil
+bow-unequal vlax-curve-getFirstDeriv start-1E+00 -> nil
+bow-unequal vlax-curve-getFirstDeriv end+6E+00 -> nil
+bow-unequal vlax-curve-getFirstDeriv start-6E+00 -> nil
+bow-unequal vlax-curve-getSecondDeriv end+1E-14 -> nil
+bow-unequal vlax-curve-getSecondDeriv start-1E-14 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getSecondDeriv end+1E-13 -> nil
+bow-unequal vlax-curve-getSecondDeriv start-1E-13 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getSecondDeriv end+1E-12 -> nil
+bow-unequal vlax-curve-getSecondDeriv start-1E-12 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getSecondDeriv end+1E-11 -> nil
+bow-unequal vlax-curve-getSecondDeriv start-1E-11 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getSecondDeriv end+1E-10 -> nil
+bow-unequal vlax-curve-getSecondDeriv start-1E-10 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getSecondDeriv end+1E-09 -> nil
+bow-unequal vlax-curve-getSecondDeriv start-1E-09 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getSecondDeriv end+1E-08 -> nil
+bow-unequal vlax-curve-getSecondDeriv start-1E-08 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getSecondDeriv end+1E-06 -> nil
+bow-unequal vlax-curve-getSecondDeriv start-1E-06 -> nil
+bow-unequal vlax-curve-getSecondDeriv end+3E-01 -> nil
+bow-unequal vlax-curve-getSecondDeriv start-3E-01 -> nil
+bow-unequal vlax-curve-getSecondDeriv end+1E+00 -> nil
+bow-unequal vlax-curve-getSecondDeriv start-1E+00 -> nil
+bow-unequal vlax-curve-getSecondDeriv end+6E+00 -> nil
+bow-unequal vlax-curve-getSecondDeriv start-6E+00 -> nil
+bow-unequal vlax-curve-getPointAtDist length+0E+00 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtDist 0-0E+00 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtDist length+1E-14 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtDist 0-1E-14 -> nil
+bow-unequal vlax-curve-getPointAtDist length+1E-12 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtDist 0-1E-12 -> nil
+bow-unequal vlax-curve-getPointAtDist length+1E-10 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtDist 0-1E-10 -> nil
+bow-unequal vlax-curve-getPointAtDist length+1E-09 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtDist 0-1E-09 -> nil
+bow-unequal vlax-curve-getPointAtDist length+1E-08 -> (0.0 0.0 0.0 )
+bow-unequal vlax-curve-getPointAtDist 0-1E-08 -> nil
+bow-unequal vlax-curve-getPointAtDist length+1E-06 -> nil
+bow-unequal vlax-curve-getPointAtDist 0-1E-06 -> nil
+bow-unequal vlax-curve-getPointAtDist length+3E-01 -> nil
+bow-unequal vlax-curve-getPointAtDist 0-3E-01 -> nil
+bow-unequal vlax-curve-getPointAtDist length+1E+00 -> nil
+bow-unequal vlax-curve-getPointAtDist 0-1E+00 -> nil
+bow-unequal vlax-curve-getParamAtDist length+0E+00 -> 4.00000
+bow-unequal vlax-curve-getParamAtDist 0-0E+00 -> 0.0
+bow-unequal vlax-curve-getParamAtDist length+1E-14 -> 4.00000
+bow-unequal vlax-curve-getParamAtDist 0-1E-14 -> nil
+bow-unequal vlax-curve-getParamAtDist length+1E-12 -> 4.00000
+bow-unequal vlax-curve-getParamAtDist 0-1E-12 -> nil
+bow-unequal vlax-curve-getParamAtDist length+1E-10 -> 4.00000
+bow-unequal vlax-curve-getParamAtDist 0-1E-10 -> nil
+bow-unequal vlax-curve-getParamAtDist length+1E-09 -> 4.00000
+bow-unequal vlax-curve-getParamAtDist 0-1E-09 -> nil
+bow-unequal vlax-curve-getParamAtDist length+1E-08 -> 4.00000
+bow-unequal vlax-curve-getParamAtDist 0-1E-08 -> nil
+bow-unequal vlax-curve-getParamAtDist length+1E-06 -> nil
+bow-unequal vlax-curve-getParamAtDist 0-1E-06 -> nil
+bow-unequal vlax-curve-getParamAtDist length+3E-01 -> nil
+bow-unequal vlax-curve-getParamAtDist 0-3E-01 -> nil
+bow-unequal vlax-curve-getParamAtDist length+1E+00 -> nil
+bow-unequal vlax-curve-getParamAtDist 0-1E+00 -> nil
+bow-unequal vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) ) -> (6.00000 6.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) T ) -> (6.00000 6.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) ) -> (6.00000 6.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) T ) -> (6.00000 6.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) ) -> (6.00000 6.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) T ) -> (6.00000 6.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) ) -> (6.00000 6.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) T ) -> (6.00000 6.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) ) -> (6.00000 6.00000 0.0 ) errno 0
+bow-unequal vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) T ) -> (6.00000 6.00000 0.0 ) errno 0
+star vlax-curve-getStartParam nil -> 0.0 errno 0
+star vlax-curve-getEndParam nil -> 5.00000 errno 0
+star vlax-curve-getStartPoint nil -> (0.0 10.00000 0.0 ) errno 0
+star vlax-curve-getEndPoint nil -> (0.0 10.00000 0.0 ) errno 0
+star vlax-curve-getArea nil -> 146.94996 errno 0
+star vlax-curve-isClosed nil -> T errno 0
+star vlax-curve-isPeriodic nil -> T errno 0
+star vlax-curve-isPlanar nil -> T errno 0
+star vla-get-Area nil -> 112.25978 errno 0
+star vla-get-Length nil -> 95.10683 errno 0
+star vlax-curve-getPointAtParam end+1E-14 -> nil
+star vlax-curve-getPointAtParam start-1E-14 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtParam end+1E-13 -> nil
+star vlax-curve-getPointAtParam start-1E-13 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtParam end+1E-12 -> nil
+star vlax-curve-getPointAtParam start-1E-12 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtParam end+1E-11 -> nil
+star vlax-curve-getPointAtParam start-1E-11 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtParam end+1E-10 -> nil
+star vlax-curve-getPointAtParam start-1E-10 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtParam end+1E-09 -> nil
+star vlax-curve-getPointAtParam start-1E-09 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtParam end+1E-08 -> nil
+star vlax-curve-getPointAtParam start-1E-08 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtParam end+1E-06 -> nil
+star vlax-curve-getPointAtParam start-1E-06 -> nil
+star vlax-curve-getPointAtParam end+3E-01 -> nil
+star vlax-curve-getPointAtParam start-3E-01 -> nil
+star vlax-curve-getPointAtParam end+1E+00 -> nil
+star vlax-curve-getPointAtParam start-1E+00 -> nil
+star vlax-curve-getPointAtParam end+6E+00 -> nil
+star vlax-curve-getPointAtParam start-6E+00 -> nil
+star vlax-curve-getDistAtParam end+1E-14 -> nil
+star vlax-curve-getDistAtParam start-1E-14 -> 0.0
+star vlax-curve-getDistAtParam end+1E-13 -> nil
+star vlax-curve-getDistAtParam start-1E-13 -> 0.0
+star vlax-curve-getDistAtParam end+1E-12 -> nil
+star vlax-curve-getDistAtParam start-1E-12 -> 0.0
+star vlax-curve-getDistAtParam end+1E-11 -> nil
+star vlax-curve-getDistAtParam start-1E-11 -> 0.0
+star vlax-curve-getDistAtParam end+1E-10 -> nil
+star vlax-curve-getDistAtParam start-1E-10 -> 0.0
+star vlax-curve-getDistAtParam end+1E-09 -> nil
+star vlax-curve-getDistAtParam start-1E-09 -> 0.0
+star vlax-curve-getDistAtParam end+1E-08 -> nil
+star vlax-curve-getDistAtParam start-1E-08 -> 0.0
+star vlax-curve-getDistAtParam end+1E-06 -> nil
+star vlax-curve-getDistAtParam start-1E-06 -> nil
+star vlax-curve-getDistAtParam end+3E-01 -> nil
+star vlax-curve-getDistAtParam start-3E-01 -> nil
+star vlax-curve-getDistAtParam end+1E+00 -> nil
+star vlax-curve-getDistAtParam start-1E+00 -> nil
+star vlax-curve-getDistAtParam end+6E+00 -> nil
+star vlax-curve-getDistAtParam start-6E+00 -> nil
+star vlax-curve-getFirstDeriv end+1E-14 -> nil
+star vlax-curve-getFirstDeriv start-1E-14 -> (-5.87800 -18.09000 0.0 )
+star vlax-curve-getFirstDeriv end+1E-13 -> nil
+star vlax-curve-getFirstDeriv start-1E-13 -> (-5.87800 -18.09000 0.0 )
+star vlax-curve-getFirstDeriv end+1E-12 -> nil
+star vlax-curve-getFirstDeriv start-1E-12 -> (-5.87800 -18.09000 0.0 )
+star vlax-curve-getFirstDeriv end+1E-11 -> nil
+star vlax-curve-getFirstDeriv start-1E-11 -> (-5.87800 -18.09000 0.0 )
+star vlax-curve-getFirstDeriv end+1E-10 -> nil
+star vlax-curve-getFirstDeriv start-1E-10 -> (-5.87800 -18.09000 0.0 )
+star vlax-curve-getFirstDeriv end+1E-09 -> nil
+star vlax-curve-getFirstDeriv start-1E-09 -> (-5.87800 -18.09000 0.0 )
+star vlax-curve-getFirstDeriv end+1E-08 -> nil
+star vlax-curve-getFirstDeriv start-1E-08 -> (-5.87800 -18.09000 0.0 )
+star vlax-curve-getFirstDeriv end+1E-06 -> nil
+star vlax-curve-getFirstDeriv start-1E-06 -> nil
+star vlax-curve-getFirstDeriv end+3E-01 -> nil
+star vlax-curve-getFirstDeriv start-3E-01 -> nil
+star vlax-curve-getFirstDeriv end+1E+00 -> nil
+star vlax-curve-getFirstDeriv start-1E+00 -> nil
+star vlax-curve-getFirstDeriv end+6E+00 -> nil
+star vlax-curve-getFirstDeriv start-6E+00 -> nil
+star vlax-curve-getSecondDeriv end+1E-14 -> nil
+star vlax-curve-getSecondDeriv start-1E-14 -> (0.0 0.0 0.0 )
+star vlax-curve-getSecondDeriv end+1E-13 -> nil
+star vlax-curve-getSecondDeriv start-1E-13 -> (0.0 0.0 0.0 )
+star vlax-curve-getSecondDeriv end+1E-12 -> nil
+star vlax-curve-getSecondDeriv start-1E-12 -> (0.0 0.0 0.0 )
+star vlax-curve-getSecondDeriv end+1E-11 -> nil
+star vlax-curve-getSecondDeriv start-1E-11 -> (0.0 0.0 0.0 )
+star vlax-curve-getSecondDeriv end+1E-10 -> nil
+star vlax-curve-getSecondDeriv start-1E-10 -> (0.0 0.0 0.0 )
+star vlax-curve-getSecondDeriv end+1E-09 -> nil
+star vlax-curve-getSecondDeriv start-1E-09 -> (0.0 0.0 0.0 )
+star vlax-curve-getSecondDeriv end+1E-08 -> nil
+star vlax-curve-getSecondDeriv start-1E-08 -> (0.0 0.0 0.0 )
+star vlax-curve-getSecondDeriv end+1E-06 -> nil
+star vlax-curve-getSecondDeriv start-1E-06 -> nil
+star vlax-curve-getSecondDeriv end+3E-01 -> nil
+star vlax-curve-getSecondDeriv start-3E-01 -> nil
+star vlax-curve-getSecondDeriv end+1E+00 -> nil
+star vlax-curve-getSecondDeriv start-1E+00 -> nil
+star vlax-curve-getSecondDeriv end+6E+00 -> nil
+star vlax-curve-getSecondDeriv start-6E+00 -> nil
+star vlax-curve-getPointAtDist length+0E+00 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtDist 0-0E+00 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtDist length+1E-14 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtDist 0-1E-14 -> nil
+star vlax-curve-getPointAtDist length+1E-12 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtDist 0-1E-12 -> nil
+star vlax-curve-getPointAtDist length+1E-10 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtDist 0-1E-10 -> nil
+star vlax-curve-getPointAtDist length+1E-09 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtDist 0-1E-09 -> nil
+star vlax-curve-getPointAtDist length+1E-08 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtDist 0-1E-08 -> nil
+star vlax-curve-getPointAtDist length+1E-06 -> (0.0 10.00000 0.0 )
+star vlax-curve-getPointAtDist 0-1E-06 -> nil
+star vlax-curve-getPointAtDist length+3E-01 -> nil
+star vlax-curve-getPointAtDist 0-3E-01 -> nil
+star vlax-curve-getPointAtDist length+1E+00 -> nil
+star vlax-curve-getPointAtDist 0-1E+00 -> nil
+star vlax-curve-getParamAtDist length+0E+00 -> 5.00000
+star vlax-curve-getParamAtDist 0-0E+00 -> 0.0
+star vlax-curve-getParamAtDist length+1E-14 -> 5.00000
+star vlax-curve-getParamAtDist 0-1E-14 -> nil
+star vlax-curve-getParamAtDist length+1E-12 -> 5.00000
+star vlax-curve-getParamAtDist 0-1E-12 -> nil
+star vlax-curve-getParamAtDist length+1E-10 -> 5.00000
+star vlax-curve-getParamAtDist 0-1E-10 -> nil
+star vlax-curve-getParamAtDist length+1E-09 -> 5.00000
+star vlax-curve-getParamAtDist 0-1E-09 -> nil
+star vlax-curve-getParamAtDist length+1E-08 -> 5.00000
+star vlax-curve-getParamAtDist 0-1E-08 -> nil
+star vlax-curve-getParamAtDist length+1E-06 -> 5.00000
+star vlax-curve-getParamAtDist 0-1E-06 -> nil
+star vlax-curve-getParamAtDist length+3E-01 -> nil
+star vlax-curve-getParamAtDist 0-3E-01 -> nil
+star vlax-curve-getParamAtDist length+1E+00 -> nil
+star vlax-curve-getParamAtDist 0-1E+00 -> nil
+star vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) ) -> (2.74060 1.56558 0.0 ) errno 0
+star vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) T ) -> (2.74060 1.56558 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) ) -> (2.74060 1.56558 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) T ) -> (2.74060 1.56558 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) ) -> (2.74060 1.56558 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) T ) -> (2.74060 1.56558 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) ) -> (2.82788 1.29697 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) T ) -> (2.82788 1.29697 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) ) -> (1.00000 -3.09318 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) T ) -> (1.00000 -3.09318 0.0 ) errno 0
+star vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) ) -> (-2.52488 -5.65399 0.0 ) errno 0
+star vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) T ) -> (-2.52488 -5.65399 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) ) -> (-2.52488 -5.65399 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) T ) -> (-2.52488 -5.65399 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) ) -> (-2.52488 -5.65399 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) T ) -> (-2.52488 -5.65399 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) ) -> (-4.83014 -4.86513 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) T ) -> (-4.83014 -4.86513 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) ) -> (-3.00000 0.76727 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) T ) -> (-3.00000 0.76727 0.0 ) errno 0
+star vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) ) -> (9.51100 3.09000 0.0 ) errno 0
+star vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) T ) -> (9.51100 3.09000 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) ) -> (9.51100 3.09000 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) T ) -> (9.51100 3.09000 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) ) -> (9.51100 3.09000 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) T ) -> (9.51100 3.09000 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) ) -> (9.51100 3.09000 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) T ) -> (9.51100 3.09000 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) ) -> (9.51100 3.09000 0.0 ) errno 0
+star vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) T ) -> (9.51100 3.09000 0.0 ) errno 0
+twice-round vlax-curve-getStartParam nil -> 0.0 errno 0
+twice-round vlax-curve-getEndParam nil -> 8.00000 errno 0
+twice-round vlax-curve-getStartPoint nil -> (0.0 0.0 0.0 ) errno 0
+twice-round vlax-curve-getEndPoint nil -> (0.0 0.0 0.0 ) errno 0
+twice-round vlax-curve-getArea nil -> 32.00000 errno 0
+twice-round vlax-curve-isClosed nil -> T errno 0
+twice-round vlax-curve-isPeriodic nil -> T errno 0
+twice-round vlax-curve-isPlanar nil -> T errno 0
+twice-round vla-get-Area nil -> 16.00000 errno 0
+twice-round vla-get-Length nil -> 32.00000 errno 0
+twice-round vlax-curve-getPointAtParam end+1E-14 -> nil
+twice-round vlax-curve-getPointAtParam start-1E-14 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtParam end+1E-13 -> nil
+twice-round vlax-curve-getPointAtParam start-1E-13 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtParam end+1E-12 -> nil
+twice-round vlax-curve-getPointAtParam start-1E-12 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtParam end+1E-11 -> nil
+twice-round vlax-curve-getPointAtParam start-1E-11 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtParam end+1E-10 -> nil
+twice-round vlax-curve-getPointAtParam start-1E-10 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtParam end+1E-09 -> nil
+twice-round vlax-curve-getPointAtParam start-1E-09 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtParam end+1E-08 -> nil
+twice-round vlax-curve-getPointAtParam start-1E-08 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtParam end+1E-06 -> nil
+twice-round vlax-curve-getPointAtParam start-1E-06 -> nil
+twice-round vlax-curve-getPointAtParam end+3E-01 -> nil
+twice-round vlax-curve-getPointAtParam start-3E-01 -> nil
+twice-round vlax-curve-getPointAtParam end+1E+00 -> nil
+twice-round vlax-curve-getPointAtParam start-1E+00 -> nil
+twice-round vlax-curve-getPointAtParam end+6E+00 -> nil
+twice-round vlax-curve-getPointAtParam start-6E+00 -> nil
+twice-round vlax-curve-getDistAtParam end+1E-14 -> nil
+twice-round vlax-curve-getDistAtParam start-1E-14 -> 0.0
+twice-round vlax-curve-getDistAtParam end+1E-13 -> nil
+twice-round vlax-curve-getDistAtParam start-1E-13 -> 0.0
+twice-round vlax-curve-getDistAtParam end+1E-12 -> nil
+twice-round vlax-curve-getDistAtParam start-1E-12 -> 0.0
+twice-round vlax-curve-getDistAtParam end+1E-11 -> nil
+twice-round vlax-curve-getDistAtParam start-1E-11 -> 0.0
+twice-round vlax-curve-getDistAtParam end+1E-10 -> nil
+twice-round vlax-curve-getDistAtParam start-1E-10 -> 0.0
+twice-round vlax-curve-getDistAtParam end+1E-09 -> nil
+twice-round vlax-curve-getDistAtParam start-1E-09 -> 0.0
+twice-round vlax-curve-getDistAtParam end+1E-08 -> nil
+twice-round vlax-curve-getDistAtParam start-1E-08 -> 0.0
+twice-round vlax-curve-getDistAtParam end+1E-06 -> nil
+twice-round vlax-curve-getDistAtParam start-1E-06 -> nil
+twice-round vlax-curve-getDistAtParam end+3E-01 -> nil
+twice-round vlax-curve-getDistAtParam start-3E-01 -> nil
+twice-round vlax-curve-getDistAtParam end+1E+00 -> nil
+twice-round vlax-curve-getDistAtParam start-1E+00 -> nil
+twice-round vlax-curve-getDistAtParam end+6E+00 -> nil
+twice-round vlax-curve-getDistAtParam start-6E+00 -> nil
+twice-round vlax-curve-getFirstDeriv end+1E-14 -> nil
+twice-round vlax-curve-getFirstDeriv start-1E-14 -> (4.00000 0.0 0.0 )
+twice-round vlax-curve-getFirstDeriv end+1E-13 -> nil
+twice-round vlax-curve-getFirstDeriv start-1E-13 -> (4.00000 0.0 0.0 )
+twice-round vlax-curve-getFirstDeriv end+1E-12 -> nil
+twice-round vlax-curve-getFirstDeriv start-1E-12 -> (4.00000 0.0 0.0 )
+twice-round vlax-curve-getFirstDeriv end+1E-11 -> nil
+twice-round vlax-curve-getFirstDeriv start-1E-11 -> (4.00000 0.0 0.0 )
+twice-round vlax-curve-getFirstDeriv end+1E-10 -> nil
+twice-round vlax-curve-getFirstDeriv start-1E-10 -> (4.00000 0.0 0.0 )
+twice-round vlax-curve-getFirstDeriv end+1E-09 -> nil
+twice-round vlax-curve-getFirstDeriv start-1E-09 -> (4.00000 0.0 0.0 )
+twice-round vlax-curve-getFirstDeriv end+1E-08 -> nil
+twice-round vlax-curve-getFirstDeriv start-1E-08 -> (4.00000 0.0 0.0 )
+twice-round vlax-curve-getFirstDeriv end+1E-06 -> nil
+twice-round vlax-curve-getFirstDeriv start-1E-06 -> nil
+twice-round vlax-curve-getFirstDeriv end+3E-01 -> nil
+twice-round vlax-curve-getFirstDeriv start-3E-01 -> nil
+twice-round vlax-curve-getFirstDeriv end+1E+00 -> nil
+twice-round vlax-curve-getFirstDeriv start-1E+00 -> nil
+twice-round vlax-curve-getFirstDeriv end+6E+00 -> nil
+twice-round vlax-curve-getFirstDeriv start-6E+00 -> nil
+twice-round vlax-curve-getSecondDeriv end+1E-14 -> nil
+twice-round vlax-curve-getSecondDeriv start-1E-14 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getSecondDeriv end+1E-13 -> nil
+twice-round vlax-curve-getSecondDeriv start-1E-13 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getSecondDeriv end+1E-12 -> nil
+twice-round vlax-curve-getSecondDeriv start-1E-12 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getSecondDeriv end+1E-11 -> nil
+twice-round vlax-curve-getSecondDeriv start-1E-11 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getSecondDeriv end+1E-10 -> nil
+twice-round vlax-curve-getSecondDeriv start-1E-10 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getSecondDeriv end+1E-09 -> nil
+twice-round vlax-curve-getSecondDeriv start-1E-09 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getSecondDeriv end+1E-08 -> nil
+twice-round vlax-curve-getSecondDeriv start-1E-08 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getSecondDeriv end+1E-06 -> nil
+twice-round vlax-curve-getSecondDeriv start-1E-06 -> nil
+twice-round vlax-curve-getSecondDeriv end+3E-01 -> nil
+twice-round vlax-curve-getSecondDeriv start-3E-01 -> nil
+twice-round vlax-curve-getSecondDeriv end+1E+00 -> nil
+twice-round vlax-curve-getSecondDeriv start-1E+00 -> nil
+twice-round vlax-curve-getSecondDeriv end+6E+00 -> nil
+twice-round vlax-curve-getSecondDeriv start-6E+00 -> nil
+twice-round vlax-curve-getPointAtDist length+0E+00 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtDist 0-0E+00 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtDist length+1E-14 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtDist 0-1E-14 -> nil
+twice-round vlax-curve-getPointAtDist length+1E-12 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtDist 0-1E-12 -> nil
+twice-round vlax-curve-getPointAtDist length+1E-10 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtDist 0-1E-10 -> nil
+twice-round vlax-curve-getPointAtDist length+1E-09 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtDist 0-1E-09 -> nil
+twice-round vlax-curve-getPointAtDist length+1E-08 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtDist 0-1E-08 -> nil
+twice-round vlax-curve-getPointAtDist length+1E-06 -> (0.0 0.0 0.0 )
+twice-round vlax-curve-getPointAtDist 0-1E-06 -> nil
+twice-round vlax-curve-getPointAtDist length+3E-01 -> nil
+twice-round vlax-curve-getPointAtDist 0-3E-01 -> nil
+twice-round vlax-curve-getPointAtDist length+1E+00 -> nil
+twice-round vlax-curve-getPointAtDist 0-1E+00 -> nil
+twice-round vlax-curve-getParamAtDist length+0E+00 -> 8.00000
+twice-round vlax-curve-getParamAtDist 0-0E+00 -> 0.0
+twice-round vlax-curve-getParamAtDist length+1E-14 -> 8.00000
+twice-round vlax-curve-getParamAtDist 0-1E-14 -> nil
+twice-round vlax-curve-getParamAtDist length+1E-12 -> 8.00000
+twice-round vlax-curve-getParamAtDist 0-1E-12 -> nil
+twice-round vlax-curve-getParamAtDist length+1E-10 -> 8.00000
+twice-round vlax-curve-getParamAtDist 0-1E-10 -> nil
+twice-round vlax-curve-getParamAtDist length+1E-09 -> 8.00000
+twice-round vlax-curve-getParamAtDist 0-1E-09 -> nil
+twice-round vlax-curve-getParamAtDist length+1E-08 -> 8.00000
+twice-round vlax-curve-getParamAtDist 0-1E-08 -> nil
+twice-round vlax-curve-getParamAtDist length+1E-06 -> 8.00000
+twice-round vlax-curve-getParamAtDist 0-1E-06 -> nil
+twice-round vlax-curve-getParamAtDist length+3E-01 -> nil
+twice-round vlax-curve-getParamAtDist 0-3E-01 -> nil
+twice-round vlax-curve-getParamAtDist length+1E+00 -> nil
+twice-round vlax-curve-getParamAtDist 0-1E+00 -> nil
+twice-round vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) ) -> (1.00000 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) T ) -> (1.00000 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) ) -> (1.00000 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) T ) -> (1.00000 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) ) -> (1.00000 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) T ) -> (1.00000 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) ) -> (0.0 1.00000 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 1.00000 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) ) -> (1.00000 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) T ) -> (1.00000 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) ) -> (4.00000 0.0 0.0 ) errno 0
+twice-round vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) T ) -> (4.00000 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getStartParam nil -> 0.0 errno 0
+loop-inside vlax-curve-getEndParam nil -> 10.00000 errno 0
+loop-inside vlax-curve-getStartPoint nil -> (0.0 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getEndPoint nil -> (0.0 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getArea nil -> 68.00000 errno 0
+loop-inside vlax-curve-isClosed nil -> T errno 0
+loop-inside vlax-curve-isPeriodic nil -> T errno 0
+loop-inside vlax-curve-isPlanar nil -> T errno 0
+loop-inside vla-get-Area nil -> 64.00000 errno 0
+loop-inside vla-get-Length nil -> 52.00000 errno 0
+loop-inside vlax-curve-getPointAtParam end+1E-14 -> nil
+loop-inside vlax-curve-getPointAtParam start-1E-14 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtParam end+1E-13 -> nil
+loop-inside vlax-curve-getPointAtParam start-1E-13 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtParam end+1E-12 -> nil
+loop-inside vlax-curve-getPointAtParam start-1E-12 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtParam end+1E-11 -> nil
+loop-inside vlax-curve-getPointAtParam start-1E-11 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtParam end+1E-10 -> nil
+loop-inside vlax-curve-getPointAtParam start-1E-10 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtParam end+1E-09 -> nil
+loop-inside vlax-curve-getPointAtParam start-1E-09 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtParam end+1E-08 -> nil
+loop-inside vlax-curve-getPointAtParam start-1E-08 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtParam end+1E-06 -> nil
+loop-inside vlax-curve-getPointAtParam start-1E-06 -> nil
+loop-inside vlax-curve-getPointAtParam end+3E-01 -> nil
+loop-inside vlax-curve-getPointAtParam start-3E-01 -> nil
+loop-inside vlax-curve-getPointAtParam end+1E+00 -> nil
+loop-inside vlax-curve-getPointAtParam start-1E+00 -> nil
+loop-inside vlax-curve-getPointAtParam end+6E+00 -> nil
+loop-inside vlax-curve-getPointAtParam start-6E+00 -> nil
+loop-inside vlax-curve-getDistAtParam end+1E-14 -> nil
+loop-inside vlax-curve-getDistAtParam start-1E-14 -> 0.0
+loop-inside vlax-curve-getDistAtParam end+1E-13 -> nil
+loop-inside vlax-curve-getDistAtParam start-1E-13 -> 0.0
+loop-inside vlax-curve-getDistAtParam end+1E-12 -> nil
+loop-inside vlax-curve-getDistAtParam start-1E-12 -> 0.0
+loop-inside vlax-curve-getDistAtParam end+1E-11 -> nil
+loop-inside vlax-curve-getDistAtParam start-1E-11 -> 0.0
+loop-inside vlax-curve-getDistAtParam end+1E-10 -> nil
+loop-inside vlax-curve-getDistAtParam start-1E-10 -> 0.0
+loop-inside vlax-curve-getDistAtParam end+1E-09 -> nil
+loop-inside vlax-curve-getDistAtParam start-1E-09 -> 0.0
+loop-inside vlax-curve-getDistAtParam end+1E-08 -> nil
+loop-inside vlax-curve-getDistAtParam start-1E-08 -> 0.0
+loop-inside vlax-curve-getDistAtParam end+1E-06 -> nil
+loop-inside vlax-curve-getDistAtParam start-1E-06 -> nil
+loop-inside vlax-curve-getDistAtParam end+3E-01 -> nil
+loop-inside vlax-curve-getDistAtParam start-3E-01 -> nil
+loop-inside vlax-curve-getDistAtParam end+1E+00 -> nil
+loop-inside vlax-curve-getDistAtParam start-1E+00 -> nil
+loop-inside vlax-curve-getDistAtParam end+6E+00 -> nil
+loop-inside vlax-curve-getDistAtParam start-6E+00 -> nil
+loop-inside vlax-curve-getFirstDeriv end+1E-14 -> nil
+loop-inside vlax-curve-getFirstDeriv start-1E-14 -> (8.00000 0.0 0.0 )
+loop-inside vlax-curve-getFirstDeriv end+1E-13 -> nil
+loop-inside vlax-curve-getFirstDeriv start-1E-13 -> (8.00000 0.0 0.0 )
+loop-inside vlax-curve-getFirstDeriv end+1E-12 -> nil
+loop-inside vlax-curve-getFirstDeriv start-1E-12 -> (8.00000 0.0 0.0 )
+loop-inside vlax-curve-getFirstDeriv end+1E-11 -> nil
+loop-inside vlax-curve-getFirstDeriv start-1E-11 -> (8.00000 0.0 0.0 )
+loop-inside vlax-curve-getFirstDeriv end+1E-10 -> nil
+loop-inside vlax-curve-getFirstDeriv start-1E-10 -> (8.00000 0.0 0.0 )
+loop-inside vlax-curve-getFirstDeriv end+1E-09 -> nil
+loop-inside vlax-curve-getFirstDeriv start-1E-09 -> (8.00000 0.0 0.0 )
+loop-inside vlax-curve-getFirstDeriv end+1E-08 -> nil
+loop-inside vlax-curve-getFirstDeriv start-1E-08 -> (8.00000 0.0 0.0 )
+loop-inside vlax-curve-getFirstDeriv end+1E-06 -> nil
+loop-inside vlax-curve-getFirstDeriv start-1E-06 -> nil
+loop-inside vlax-curve-getFirstDeriv end+3E-01 -> nil
+loop-inside vlax-curve-getFirstDeriv start-3E-01 -> nil
+loop-inside vlax-curve-getFirstDeriv end+1E+00 -> nil
+loop-inside vlax-curve-getFirstDeriv start-1E+00 -> nil
+loop-inside vlax-curve-getFirstDeriv end+6E+00 -> nil
+loop-inside vlax-curve-getFirstDeriv start-6E+00 -> nil
+loop-inside vlax-curve-getSecondDeriv end+1E-14 -> nil
+loop-inside vlax-curve-getSecondDeriv start-1E-14 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getSecondDeriv end+1E-13 -> nil
+loop-inside vlax-curve-getSecondDeriv start-1E-13 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getSecondDeriv end+1E-12 -> nil
+loop-inside vlax-curve-getSecondDeriv start-1E-12 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getSecondDeriv end+1E-11 -> nil
+loop-inside vlax-curve-getSecondDeriv start-1E-11 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getSecondDeriv end+1E-10 -> nil
+loop-inside vlax-curve-getSecondDeriv start-1E-10 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getSecondDeriv end+1E-09 -> nil
+loop-inside vlax-curve-getSecondDeriv start-1E-09 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getSecondDeriv end+1E-08 -> nil
+loop-inside vlax-curve-getSecondDeriv start-1E-08 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getSecondDeriv end+1E-06 -> nil
+loop-inside vlax-curve-getSecondDeriv start-1E-06 -> nil
+loop-inside vlax-curve-getSecondDeriv end+3E-01 -> nil
+loop-inside vlax-curve-getSecondDeriv start-3E-01 -> nil
+loop-inside vlax-curve-getSecondDeriv end+1E+00 -> nil
+loop-inside vlax-curve-getSecondDeriv start-1E+00 -> nil
+loop-inside vlax-curve-getSecondDeriv end+6E+00 -> nil
+loop-inside vlax-curve-getSecondDeriv start-6E+00 -> nil
+loop-inside vlax-curve-getPointAtDist length+0E+00 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtDist 0-0E+00 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtDist length+1E-14 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtDist 0-1E-14 -> nil
+loop-inside vlax-curve-getPointAtDist length+1E-12 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtDist 0-1E-12 -> nil
+loop-inside vlax-curve-getPointAtDist length+1E-10 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtDist 0-1E-10 -> nil
+loop-inside vlax-curve-getPointAtDist length+1E-09 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtDist 0-1E-09 -> nil
+loop-inside vlax-curve-getPointAtDist length+1E-08 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtDist 0-1E-08 -> nil
+loop-inside vlax-curve-getPointAtDist length+1E-06 -> (0.0 0.0 0.0 )
+loop-inside vlax-curve-getPointAtDist 0-1E-06 -> nil
+loop-inside vlax-curve-getPointAtDist length+3E-01 -> nil
+loop-inside vlax-curve-getPointAtDist 0-3E-01 -> nil
+loop-inside vlax-curve-getPointAtDist length+1E+00 -> nil
+loop-inside vlax-curve-getPointAtDist 0-1E+00 -> nil
+loop-inside vlax-curve-getParamAtDist length+0E+00 -> 10.00000
+loop-inside vlax-curve-getParamAtDist 0-0E+00 -> 0.0
+loop-inside vlax-curve-getParamAtDist length+1E-14 -> 10.00000
+loop-inside vlax-curve-getParamAtDist 0-1E-14 -> nil
+loop-inside vlax-curve-getParamAtDist length+1E-12 -> 10.00000
+loop-inside vlax-curve-getParamAtDist 0-1E-12 -> nil
+loop-inside vlax-curve-getParamAtDist length+1E-10 -> 10.00000
+loop-inside vlax-curve-getParamAtDist 0-1E-10 -> nil
+loop-inside vlax-curve-getParamAtDist length+1E-09 -> 10.00000
+loop-inside vlax-curve-getParamAtDist 0-1E-09 -> nil
+loop-inside vlax-curve-getParamAtDist length+1E-08 -> 10.00000
+loop-inside vlax-curve-getParamAtDist 0-1E-08 -> nil
+loop-inside vlax-curve-getParamAtDist length+1E-06 -> 10.00000
+loop-inside vlax-curve-getParamAtDist 0-1E-06 -> nil
+loop-inside vlax-curve-getParamAtDist length+3E-01 -> nil
+loop-inside vlax-curve-getParamAtDist 0-3E-01 -> nil
+loop-inside vlax-curve-getParamAtDist length+1E+00 -> nil
+loop-inside vlax-curve-getParamAtDist 0-1E+00 -> nil
+loop-inside vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) ) -> (1.00000 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) T ) -> (1.00000 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) ) -> (1.00000 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) T ) -> (1.00000 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) ) -> (1.00000 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) T ) -> (1.00000 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) ) -> (0.0 1.00000 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 1.00000 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) ) -> (1.00000 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) T ) -> (1.00000 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) ) -> (8.00000 8.00000 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) T ) -> (8.00000 8.00000 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) ) -> (8.00000 8.00000 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) T ) -> (8.00000 8.00000 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) ) -> (8.00000 8.00000 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) T ) -> (8.00000 8.00000 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) ) -> (8.00000 8.00000 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) T ) -> (8.00000 8.00000 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) ) -> (8.00000 0.0 0.0 ) errno 0
+loop-inside vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) T ) -> (8.00000 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getStartParam nil -> 0.0 errno 0
+bow-arcs vlax-curve-getEndParam nil -> 4.00000 errno 0
+bow-arcs vlax-curve-getStartPoint nil -> (0.0 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getEndPoint nil -> (0.0 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getArea nil -> 3.48759 errno 0
+bow-arcs vlax-curve-isClosed nil -> T errno 0
+bow-arcs vlax-curve-isPeriodic nil -> T errno 0
+bow-arcs vlax-curve-isPlanar nil -> T errno 0
+bow-arcs vla-get-Area nil -> 3.53502 errno 0
+bow-arcs vla-get-Length nil -> 22.23337 errno 0
+bow-arcs vlax-curve-getPointAtParam end+1E-14 -> nil
+bow-arcs vlax-curve-getPointAtParam start-1E-14 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtParam end+1E-13 -> nil
+bow-arcs vlax-curve-getPointAtParam start-1E-13 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtParam end+1E-12 -> nil
+bow-arcs vlax-curve-getPointAtParam start-1E-12 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtParam end+1E-11 -> nil
+bow-arcs vlax-curve-getPointAtParam start-1E-11 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtParam end+1E-10 -> nil
+bow-arcs vlax-curve-getPointAtParam start-1E-10 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtParam end+1E-09 -> nil
+bow-arcs vlax-curve-getPointAtParam start-1E-09 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtParam end+1E-08 -> nil
+bow-arcs vlax-curve-getPointAtParam start-1E-08 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtParam end+1E-06 -> nil
+bow-arcs vlax-curve-getPointAtParam start-1E-06 -> nil
+bow-arcs vlax-curve-getPointAtParam end+3E-01 -> nil
+bow-arcs vlax-curve-getPointAtParam start-3E-01 -> nil
+bow-arcs vlax-curve-getPointAtParam end+1E+00 -> nil
+bow-arcs vlax-curve-getPointAtParam start-1E+00 -> nil
+bow-arcs vlax-curve-getPointAtParam end+6E+00 -> nil
+bow-arcs vlax-curve-getPointAtParam start-6E+00 -> nil
+bow-arcs vlax-curve-getDistAtParam end+1E-14 -> nil
+bow-arcs vlax-curve-getDistAtParam start-1E-14 -> 0.0
+bow-arcs vlax-curve-getDistAtParam end+1E-13 -> nil
+bow-arcs vlax-curve-getDistAtParam start-1E-13 -> 0.0
+bow-arcs vlax-curve-getDistAtParam end+1E-12 -> nil
+bow-arcs vlax-curve-getDistAtParam start-1E-12 -> 0.0
+bow-arcs vlax-curve-getDistAtParam end+1E-11 -> nil
+bow-arcs vlax-curve-getDistAtParam start-1E-11 -> 0.0
+bow-arcs vlax-curve-getDistAtParam end+1E-10 -> nil
+bow-arcs vlax-curve-getDistAtParam start-1E-10 -> 0.0
+bow-arcs vlax-curve-getDistAtParam end+1E-09 -> nil
+bow-arcs vlax-curve-getDistAtParam start-1E-09 -> 0.0
+bow-arcs vlax-curve-getDistAtParam end+1E-08 -> nil
+bow-arcs vlax-curve-getDistAtParam start-1E-08 -> 0.0
+bow-arcs vlax-curve-getDistAtParam end+1E-06 -> nil
+bow-arcs vlax-curve-getDistAtParam start-1E-06 -> nil
+bow-arcs vlax-curve-getDistAtParam end+3E-01 -> nil
+bow-arcs vlax-curve-getDistAtParam start-3E-01 -> nil
+bow-arcs vlax-curve-getDistAtParam end+1E+00 -> nil
+bow-arcs vlax-curve-getDistAtParam start-1E+00 -> nil
+bow-arcs vlax-curve-getDistAtParam end+6E+00 -> nil
+bow-arcs vlax-curve-getDistAtParam start-6E+00 -> nil
+bow-arcs vlax-curve-getFirstDeriv end+1E-14 -> nil
+bow-arcs vlax-curve-getFirstDeriv start-1E-14 -> (4.00000 4.00000 0.0 )
+bow-arcs vlax-curve-getFirstDeriv end+1E-13 -> nil
+bow-arcs vlax-curve-getFirstDeriv start-1E-13 -> (4.00000 4.00000 0.0 )
+bow-arcs vlax-curve-getFirstDeriv end+1E-12 -> nil
+bow-arcs vlax-curve-getFirstDeriv start-1E-12 -> (4.00000 4.00000 0.0 )
+bow-arcs vlax-curve-getFirstDeriv end+1E-11 -> nil
+bow-arcs vlax-curve-getFirstDeriv start-1E-11 -> (4.00000 4.00000 0.0 )
+bow-arcs vlax-curve-getFirstDeriv end+1E-10 -> nil
+bow-arcs vlax-curve-getFirstDeriv start-1E-10 -> (4.00000 4.00000 0.0 )
+bow-arcs vlax-curve-getFirstDeriv end+1E-09 -> nil
+bow-arcs vlax-curve-getFirstDeriv start-1E-09 -> (4.00000 4.00000 0.0 )
+bow-arcs vlax-curve-getFirstDeriv end+1E-08 -> nil
+bow-arcs vlax-curve-getFirstDeriv start-1E-08 -> (4.00000 4.00000 0.0 )
+bow-arcs vlax-curve-getFirstDeriv end+1E-06 -> nil
+bow-arcs vlax-curve-getFirstDeriv start-1E-06 -> nil
+bow-arcs vlax-curve-getFirstDeriv end+3E-01 -> nil
+bow-arcs vlax-curve-getFirstDeriv start-3E-01 -> nil
+bow-arcs vlax-curve-getFirstDeriv end+1E+00 -> nil
+bow-arcs vlax-curve-getFirstDeriv start-1E+00 -> nil
+bow-arcs vlax-curve-getFirstDeriv end+6E+00 -> nil
+bow-arcs vlax-curve-getFirstDeriv start-6E+00 -> nil
+bow-arcs vlax-curve-getSecondDeriv end+1E-14 -> nil
+bow-arcs vlax-curve-getSecondDeriv start-1E-14 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getSecondDeriv end+1E-13 -> nil
+bow-arcs vlax-curve-getSecondDeriv start-1E-13 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getSecondDeriv end+1E-12 -> nil
+bow-arcs vlax-curve-getSecondDeriv start-1E-12 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getSecondDeriv end+1E-11 -> nil
+bow-arcs vlax-curve-getSecondDeriv start-1E-11 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getSecondDeriv end+1E-10 -> nil
+bow-arcs vlax-curve-getSecondDeriv start-1E-10 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getSecondDeriv end+1E-09 -> nil
+bow-arcs vlax-curve-getSecondDeriv start-1E-09 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getSecondDeriv end+1E-08 -> nil
+bow-arcs vlax-curve-getSecondDeriv start-1E-08 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getSecondDeriv end+1E-06 -> nil
+bow-arcs vlax-curve-getSecondDeriv start-1E-06 -> nil
+bow-arcs vlax-curve-getSecondDeriv end+3E-01 -> nil
+bow-arcs vlax-curve-getSecondDeriv start-3E-01 -> nil
+bow-arcs vlax-curve-getSecondDeriv end+1E+00 -> nil
+bow-arcs vlax-curve-getSecondDeriv start-1E+00 -> nil
+bow-arcs vlax-curve-getSecondDeriv end+6E+00 -> nil
+bow-arcs vlax-curve-getSecondDeriv start-6E+00 -> nil
+bow-arcs vlax-curve-getPointAtDist length+0E+00 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtDist 0-0E+00 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtDist length+1E-14 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtDist 0-1E-14 -> nil
+bow-arcs vlax-curve-getPointAtDist length+1E-12 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtDist 0-1E-12 -> nil
+bow-arcs vlax-curve-getPointAtDist length+1E-10 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtDist 0-1E-10 -> nil
+bow-arcs vlax-curve-getPointAtDist length+1E-09 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtDist 0-1E-09 -> nil
+bow-arcs vlax-curve-getPointAtDist length+1E-08 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtDist 0-1E-08 -> nil
+bow-arcs vlax-curve-getPointAtDist length+1E-06 -> (0.0 0.0 0.0 )
+bow-arcs vlax-curve-getPointAtDist 0-1E-06 -> nil
+bow-arcs vlax-curve-getPointAtDist length+3E-01 -> nil
+bow-arcs vlax-curve-getPointAtDist 0-3E-01 -> nil
+bow-arcs vlax-curve-getPointAtDist length+1E+00 -> nil
+bow-arcs vlax-curve-getPointAtDist 0-1E+00 -> nil
+bow-arcs vlax-curve-getParamAtDist length+0E+00 -> 4.00000
+bow-arcs vlax-curve-getParamAtDist 0-0E+00 -> 0.0
+bow-arcs vlax-curve-getParamAtDist length+1E-14 -> 4.00000
+bow-arcs vlax-curve-getParamAtDist 0-1E-14 -> nil
+bow-arcs vlax-curve-getParamAtDist length+1E-12 -> 4.00000
+bow-arcs vlax-curve-getParamAtDist 0-1E-12 -> nil
+bow-arcs vlax-curve-getParamAtDist length+1E-10 -> 4.00000
+bow-arcs vlax-curve-getParamAtDist 0-1E-10 -> nil
+bow-arcs vlax-curve-getParamAtDist length+1E-09 -> 4.00000
+bow-arcs vlax-curve-getParamAtDist 0-1E-09 -> nil
+bow-arcs vlax-curve-getParamAtDist length+1E-08 -> 4.00000
+bow-arcs vlax-curve-getParamAtDist 0-1E-08 -> nil
+bow-arcs vlax-curve-getParamAtDist length+1E-06 -> 4.00000
+bow-arcs vlax-curve-getParamAtDist 0-1E-06 -> nil
+bow-arcs vlax-curve-getParamAtDist length+3E-01 -> nil
+bow-arcs vlax-curve-getParamAtDist 0-3E-01 -> nil
+bow-arcs vlax-curve-getParamAtDist length+1E+00 -> nil
+bow-arcs vlax-curve-getParamAtDist 0-1E+00 -> nil
+bow-arcs vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) ) -> (4.00000 0.0 0.0 ) errno 0
+bow-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) T ) -> (4.00000 0.0 0.0 ) errno 0
+figure-8-open vlax-curve-getStartParam nil -> 0.0 errno 0
+figure-8-open vlax-curve-getEndParam nil -> 5.00000 errno 0
+figure-8-open vlax-curve-getStartPoint nil -> (0.0 0.0 0.0 ) errno 0
+figure-8-open vlax-curve-getEndPoint nil -> (0.0 3.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getArea nil -> 0.0 errno 0
+figure-8-open vlax-curve-isClosed nil -> nil errno 0
+figure-8-open vlax-curve-isPeriodic nil -> nil errno 0
+figure-8-open vlax-curve-isPlanar nil -> T errno 0
+figure-8-open vla-get-Area nil -> 9.00000 errno 0
+figure-8-open vla-get-Length nil -> 19.97056 errno 0
+figure-8-open vlax-curve-getPointAtParam end+1E-14 -> nil
+figure-8-open vlax-curve-getPointAtParam start-1E-14 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getPointAtParam end+1E-13 -> nil
+figure-8-open vlax-curve-getPointAtParam start-1E-13 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getPointAtParam end+1E-12 -> nil
+figure-8-open vlax-curve-getPointAtParam start-1E-12 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getPointAtParam end+1E-11 -> nil
+figure-8-open vlax-curve-getPointAtParam start-1E-11 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getPointAtParam end+1E-10 -> nil
+figure-8-open vlax-curve-getPointAtParam start-1E-10 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getPointAtParam end+1E-09 -> nil
+figure-8-open vlax-curve-getPointAtParam start-1E-09 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getPointAtParam end+1E-08 -> nil
+figure-8-open vlax-curve-getPointAtParam start-1E-08 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getPointAtParam end+1E-06 -> nil
+figure-8-open vlax-curve-getPointAtParam start-1E-06 -> nil
+figure-8-open vlax-curve-getPointAtParam end+3E-01 -> nil
+figure-8-open vlax-curve-getPointAtParam start-3E-01 -> nil
+figure-8-open vlax-curve-getPointAtParam end+1E+00 -> nil
+figure-8-open vlax-curve-getPointAtParam start-1E+00 -> nil
+figure-8-open vlax-curve-getPointAtParam end+6E+00 -> nil
+figure-8-open vlax-curve-getPointAtParam start-6E+00 -> nil
+figure-8-open vlax-curve-getDistAtParam end+1E-14 -> nil
+figure-8-open vlax-curve-getDistAtParam start-1E-14 -> 0.0
+figure-8-open vlax-curve-getDistAtParam end+1E-13 -> nil
+figure-8-open vlax-curve-getDistAtParam start-1E-13 -> 0.0
+figure-8-open vlax-curve-getDistAtParam end+1E-12 -> nil
+figure-8-open vlax-curve-getDistAtParam start-1E-12 -> 0.0
+figure-8-open vlax-curve-getDistAtParam end+1E-11 -> nil
+figure-8-open vlax-curve-getDistAtParam start-1E-11 -> 0.0
+figure-8-open vlax-curve-getDistAtParam end+1E-10 -> nil
+figure-8-open vlax-curve-getDistAtParam start-1E-10 -> 0.0
+figure-8-open vlax-curve-getDistAtParam end+1E-09 -> nil
+figure-8-open vlax-curve-getDistAtParam start-1E-09 -> 0.0
+figure-8-open vlax-curve-getDistAtParam end+1E-08 -> nil
+figure-8-open vlax-curve-getDistAtParam start-1E-08 -> 0.0
+figure-8-open vlax-curve-getDistAtParam end+1E-06 -> nil
+figure-8-open vlax-curve-getDistAtParam start-1E-06 -> nil
+figure-8-open vlax-curve-getDistAtParam end+3E-01 -> nil
+figure-8-open vlax-curve-getDistAtParam start-3E-01 -> nil
+figure-8-open vlax-curve-getDistAtParam end+1E+00 -> nil
+figure-8-open vlax-curve-getDistAtParam start-1E+00 -> nil
+figure-8-open vlax-curve-getDistAtParam end+6E+00 -> nil
+figure-8-open vlax-curve-getDistAtParam start-6E+00 -> nil
+figure-8-open vlax-curve-getFirstDeriv end+1E-14 -> nil
+figure-8-open vlax-curve-getFirstDeriv start-1E-14 -> (3.00000 3.00000 0.0 )
+figure-8-open vlax-curve-getFirstDeriv end+1E-13 -> nil
+figure-8-open vlax-curve-getFirstDeriv start-1E-13 -> (3.00000 3.00000 0.0 )
+figure-8-open vlax-curve-getFirstDeriv end+1E-12 -> nil
+figure-8-open vlax-curve-getFirstDeriv start-1E-12 -> (3.00000 3.00000 0.0 )
+figure-8-open vlax-curve-getFirstDeriv end+1E-11 -> nil
+figure-8-open vlax-curve-getFirstDeriv start-1E-11 -> (3.00000 3.00000 0.0 )
+figure-8-open vlax-curve-getFirstDeriv end+1E-10 -> nil
+figure-8-open vlax-curve-getFirstDeriv start-1E-10 -> (3.00000 3.00000 0.0 )
+figure-8-open vlax-curve-getFirstDeriv end+1E-09 -> nil
+figure-8-open vlax-curve-getFirstDeriv start-1E-09 -> (3.00000 3.00000 0.0 )
+figure-8-open vlax-curve-getFirstDeriv end+1E-08 -> nil
+figure-8-open vlax-curve-getFirstDeriv start-1E-08 -> (3.00000 3.00000 0.0 )
+figure-8-open vlax-curve-getFirstDeriv end+1E-06 -> nil
+figure-8-open vlax-curve-getFirstDeriv start-1E-06 -> nil
+figure-8-open vlax-curve-getFirstDeriv end+3E-01 -> nil
+figure-8-open vlax-curve-getFirstDeriv start-3E-01 -> nil
+figure-8-open vlax-curve-getFirstDeriv end+1E+00 -> nil
+figure-8-open vlax-curve-getFirstDeriv start-1E+00 -> nil
+figure-8-open vlax-curve-getFirstDeriv end+6E+00 -> nil
+figure-8-open vlax-curve-getFirstDeriv start-6E+00 -> nil
+figure-8-open vlax-curve-getSecondDeriv end+1E-14 -> nil
+figure-8-open vlax-curve-getSecondDeriv start-1E-14 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getSecondDeriv end+1E-13 -> nil
+figure-8-open vlax-curve-getSecondDeriv start-1E-13 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getSecondDeriv end+1E-12 -> nil
+figure-8-open vlax-curve-getSecondDeriv start-1E-12 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getSecondDeriv end+1E-11 -> nil
+figure-8-open vlax-curve-getSecondDeriv start-1E-11 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getSecondDeriv end+1E-10 -> nil
+figure-8-open vlax-curve-getSecondDeriv start-1E-10 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getSecondDeriv end+1E-09 -> nil
+figure-8-open vlax-curve-getSecondDeriv start-1E-09 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getSecondDeriv end+1E-08 -> nil
+figure-8-open vlax-curve-getSecondDeriv start-1E-08 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getSecondDeriv end+1E-06 -> nil
+figure-8-open vlax-curve-getSecondDeriv start-1E-06 -> nil
+figure-8-open vlax-curve-getSecondDeriv end+3E-01 -> nil
+figure-8-open vlax-curve-getSecondDeriv start-3E-01 -> nil
+figure-8-open vlax-curve-getSecondDeriv end+1E+00 -> nil
+figure-8-open vlax-curve-getSecondDeriv start-1E+00 -> nil
+figure-8-open vlax-curve-getSecondDeriv end+6E+00 -> nil
+figure-8-open vlax-curve-getSecondDeriv start-6E+00 -> nil
+figure-8-open vlax-curve-getPointAtDist length+0E+00 -> (0.0 3.00000 0.0 )
+figure-8-open vlax-curve-getPointAtDist 0-0E+00 -> (0.0 0.0 0.0 )
+figure-8-open vlax-curve-getPointAtDist length+1E-14 -> (0.0 3.00000 0.0 )
+figure-8-open vlax-curve-getPointAtDist 0-1E-14 -> nil
+figure-8-open vlax-curve-getPointAtDist length+1E-12 -> (0.0 3.00000 0.0 )
+figure-8-open vlax-curve-getPointAtDist 0-1E-12 -> nil
+figure-8-open vlax-curve-getPointAtDist length+1E-10 -> (0.0 3.00000 0.0 )
+figure-8-open vlax-curve-getPointAtDist 0-1E-10 -> nil
+figure-8-open vlax-curve-getPointAtDist length+1E-09 -> (0.0 3.00000 0.0 )
+figure-8-open vlax-curve-getPointAtDist 0-1E-09 -> nil
+figure-8-open vlax-curve-getPointAtDist length+1E-08 -> (0.0 3.00000 0.0 )
+figure-8-open vlax-curve-getPointAtDist 0-1E-08 -> nil
+figure-8-open vlax-curve-getPointAtDist length+1E-06 -> nil
+figure-8-open vlax-curve-getPointAtDist 0-1E-06 -> nil
+figure-8-open vlax-curve-getPointAtDist length+3E-01 -> nil
+figure-8-open vlax-curve-getPointAtDist 0-3E-01 -> nil
+figure-8-open vlax-curve-getPointAtDist length+1E+00 -> nil
+figure-8-open vlax-curve-getPointAtDist 0-1E+00 -> nil
+figure-8-open vlax-curve-getParamAtDist length+0E+00 -> 5.00000
+figure-8-open vlax-curve-getParamAtDist 0-0E+00 -> 0.0
+figure-8-open vlax-curve-getParamAtDist length+1E-14 -> 5.00000
+figure-8-open vlax-curve-getParamAtDist 0-1E-14 -> nil
+figure-8-open vlax-curve-getParamAtDist length+1E-12 -> 5.00000
+figure-8-open vlax-curve-getParamAtDist 0-1E-12 -> nil
+figure-8-open vlax-curve-getParamAtDist length+1E-10 -> 5.00000
+figure-8-open vlax-curve-getParamAtDist 0-1E-10 -> nil
+figure-8-open vlax-curve-getParamAtDist length+1E-09 -> 5.00000
+figure-8-open vlax-curve-getParamAtDist 0-1E-09 -> nil
+figure-8-open vlax-curve-getParamAtDist length+1E-08 -> 5.00000
+figure-8-open vlax-curve-getParamAtDist 0-1E-08 -> nil
+figure-8-open vlax-curve-getParamAtDist length+1E-06 -> nil
+figure-8-open vlax-curve-getParamAtDist 0-1E-06 -> nil
+figure-8-open vlax-curve-getParamAtDist length+3E-01 -> nil
+figure-8-open vlax-curve-getParamAtDist 0-3E-01 -> nil
+figure-8-open vlax-curve-getParamAtDist length+1E+00 -> nil
+figure-8-open vlax-curve-getParamAtDist 0-1E+00 -> nil
+figure-8-open vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) ) -> (6.00000 3.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) T ) -> (6.00000 3.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) ) -> (6.00000 3.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) T ) -> (6.00000 3.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) ) -> (6.00000 3.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) T ) -> (6.00000 3.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) ) -> (6.00000 3.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) T ) -> (6.00000 3.00000 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) ) -> (6.00000 0.0 0.0 ) errno 0
+figure-8-open vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) T ) -> (6.00000 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getStartParam nil -> 0.0 errno 0
+arc-crosses-chord vlax-curve-getEndParam nil -> 2.00000 errno 0
+arc-crosses-chord vlax-curve-getStartPoint nil -> (0.0 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getEndPoint nil -> (8.00000 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getArea nil -> 0.0 errno 0
+arc-crosses-chord vlax-curve-isClosed nil -> nil errno 0
+arc-crosses-chord vlax-curve-isPeriodic nil -> nil errno 0
+arc-crosses-chord vlax-curve-isPlanar nil -> T errno 0
+arc-crosses-chord vla-get-Area nil -> 12.56637 errno 0
+arc-crosses-chord vla-get-Length nil -> 12.56637 errno 0
+arc-crosses-chord vlax-curve-getPointAtParam end+1E-14 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam start-1E-14 -> (0.0 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtParam end+1E-13 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam start-1E-13 -> (0.0 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtParam end+1E-12 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam start-1E-12 -> (0.0 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtParam end+1E-11 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam start-1E-11 -> (0.0 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtParam end+1E-10 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam start-1E-10 -> (0.0 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtParam end+1E-09 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam start-1E-09 -> (0.0 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtParam end+1E-08 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam start-1E-08 -> (0.0 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtParam end+1E-06 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam start-1E-06 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam end+3E-01 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam start-3E-01 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam end+1E+00 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam start-1E+00 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam end+6E+00 -> nil
+arc-crosses-chord vlax-curve-getPointAtParam start-6E+00 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam end+1E-14 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam start-1E-14 -> 0.0
+arc-crosses-chord vlax-curve-getDistAtParam end+1E-13 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam start-1E-13 -> 0.0
+arc-crosses-chord vlax-curve-getDistAtParam end+1E-12 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam start-1E-12 -> 0.0
+arc-crosses-chord vlax-curve-getDistAtParam end+1E-11 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam start-1E-11 -> 0.0
+arc-crosses-chord vlax-curve-getDistAtParam end+1E-10 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam start-1E-10 -> 0.0
+arc-crosses-chord vlax-curve-getDistAtParam end+1E-09 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam start-1E-09 -> 0.0
+arc-crosses-chord vlax-curve-getDistAtParam end+1E-08 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam start-1E-08 -> 0.0
+arc-crosses-chord vlax-curve-getDistAtParam end+1E-06 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam start-1E-06 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam end+3E-01 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam start-3E-01 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam end+1E+00 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam start-1E+00 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam end+6E+00 -> nil
+arc-crosses-chord vlax-curve-getDistAtParam start-6E+00 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv end+1E-14 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv start-1E-14 -> (0.0 -2.00000 0.0 )
+arc-crosses-chord vlax-curve-getFirstDeriv end+1E-13 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv start-1E-13 -> (0.0 -2.00000 0.0 )
+arc-crosses-chord vlax-curve-getFirstDeriv end+1E-12 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv start-1E-12 -> (0.0 -2.00000 0.0 )
+arc-crosses-chord vlax-curve-getFirstDeriv end+1E-11 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv start-1E-11 -> (0.0 -2.00000 0.0 )
+arc-crosses-chord vlax-curve-getFirstDeriv end+1E-10 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv start-1E-10 -> (0.0 -2.00000 0.0 )
+arc-crosses-chord vlax-curve-getFirstDeriv end+1E-09 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv start-1E-09 -> (0.0 -2.00000 0.0 )
+arc-crosses-chord vlax-curve-getFirstDeriv end+1E-08 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv start-1E-08 -> (0.0 -2.00000 0.0 )
+arc-crosses-chord vlax-curve-getFirstDeriv end+1E-06 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv start-1E-06 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv end+3E-01 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv start-3E-01 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv end+1E+00 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv start-1E+00 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv end+6E+00 -> nil
+arc-crosses-chord vlax-curve-getFirstDeriv start-6E+00 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv end+1E-14 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv start-1E-14 -> (2.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getSecondDeriv end+1E-13 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv start-1E-13 -> (2.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getSecondDeriv end+1E-12 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv start-1E-12 -> (2.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getSecondDeriv end+1E-11 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv start-1E-11 -> (2.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getSecondDeriv end+1E-10 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv start-1E-10 -> (2.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getSecondDeriv end+1E-09 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv start-1E-09 -> (2.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getSecondDeriv end+1E-08 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv start-1E-08 -> (2.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getSecondDeriv end+1E-06 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv start-1E-06 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv end+3E-01 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv start-3E-01 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv end+1E+00 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv start-1E+00 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv end+6E+00 -> nil
+arc-crosses-chord vlax-curve-getSecondDeriv start-6E+00 -> nil
+arc-crosses-chord vlax-curve-getPointAtDist length+0E+00 -> (8.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtDist 0-0E+00 -> (0.0 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtDist length+1E-14 -> (8.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtDist 0-1E-14 -> nil
+arc-crosses-chord vlax-curve-getPointAtDist length+1E-12 -> (8.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtDist 0-1E-12 -> nil
+arc-crosses-chord vlax-curve-getPointAtDist length+1E-10 -> (8.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtDist 0-1E-10 -> nil
+arc-crosses-chord vlax-curve-getPointAtDist length+1E-09 -> (8.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtDist 0-1E-09 -> nil
+arc-crosses-chord vlax-curve-getPointAtDist length+1E-08 -> (8.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtDist 0-1E-08 -> nil
+arc-crosses-chord vlax-curve-getPointAtDist length+1E-06 -> (8.00000 0.0 0.0 )
+arc-crosses-chord vlax-curve-getPointAtDist 0-1E-06 -> nil
+arc-crosses-chord vlax-curve-getPointAtDist length+3E-01 -> nil
+arc-crosses-chord vlax-curve-getPointAtDist 0-3E-01 -> nil
+arc-crosses-chord vlax-curve-getPointAtDist length+1E+00 -> nil
+arc-crosses-chord vlax-curve-getPointAtDist 0-1E+00 -> nil
+arc-crosses-chord vlax-curve-getParamAtDist length+0E+00 -> 2.00000
+arc-crosses-chord vlax-curve-getParamAtDist 0-0E+00 -> 0.0
+arc-crosses-chord vlax-curve-getParamAtDist length+1E-14 -> 2.00000
+arc-crosses-chord vlax-curve-getParamAtDist 0-1E-14 -> nil
+arc-crosses-chord vlax-curve-getParamAtDist length+1E-12 -> 2.00000
+arc-crosses-chord vlax-curve-getParamAtDist 0-1E-12 -> nil
+arc-crosses-chord vlax-curve-getParamAtDist length+1E-10 -> 2.00000
+arc-crosses-chord vlax-curve-getParamAtDist 0-1E-10 -> nil
+arc-crosses-chord vlax-curve-getParamAtDist length+1E-09 -> 2.00000
+arc-crosses-chord vlax-curve-getParamAtDist 0-1E-09 -> nil
+arc-crosses-chord vlax-curve-getParamAtDist length+1E-08 -> 2.00000
+arc-crosses-chord vlax-curve-getParamAtDist 0-1E-08 -> nil
+arc-crosses-chord vlax-curve-getParamAtDist length+1E-06 -> 2.00000
+arc-crosses-chord vlax-curve-getParamAtDist 0-1E-06 -> nil
+arc-crosses-chord vlax-curve-getParamAtDist length+3E-01 -> nil
+arc-crosses-chord vlax-curve-getParamAtDist 0-3E-01 -> nil
+arc-crosses-chord vlax-curve-getParamAtDist length+1E+00 -> nil
+arc-crosses-chord vlax-curve-getParamAtDist 0-1E+00 -> nil
+arc-crosses-chord vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) ) -> (1.00000 -1.73205 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) T ) -> (1.00000 -1.73205 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) ) -> (0.58579 -1.41421 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) T ) -> (0.58579 -1.41421 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) ) -> (0.58579 -1.41421 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) T ) -> (0.58579 -1.41421 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) ) -> (0.58579 -1.41421 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) T ) -> (0.58579 -1.41421 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) ) -> (0.83516 -1.62577 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) T ) -> (0.83516 -1.62577 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) ) -> (7.10940 1.66410 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) T ) -> (7.10940 1.66410 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) ) -> (7.10940 1.66410 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) T ) -> (7.10940 1.66410 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) ) -> (7.10940 1.66410 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) T ) -> (7.10940 1.66410 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) ) -> (6.48339 1.94071 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) T ) -> (6.48339 1.94071 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) ) -> (8.00000 0.0 0.0 ) errno 0
+arc-crosses-chord vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) T ) -> (8.00000 0.0 0.0 ) errno 0
+two-arcs vlax-curve-getStartParam nil -> 0.0 errno 0
+two-arcs vlax-curve-getEndParam nil -> 2.00000 errno 0
+two-arcs vlax-curve-getStartPoint nil -> (0.0 0.0 0.0 ) errno 0
+two-arcs vlax-curve-getEndPoint nil -> (0.0 0.0 0.0 ) errno 0
+two-arcs vlax-curve-getArea nil -> 9.07878 errno 0
+two-arcs vlax-curve-isClosed nil -> T errno 0
+two-arcs vlax-curve-isPeriodic nil -> T errno 0
+two-arcs vlax-curve-isPlanar nil -> T errno 0
+two-arcs vla-get-Area nil -> 9.07878 errno 0
+two-arcs vla-get-Length nil -> 10.91966 errno 0
+two-arcs vlax-curve-getPointAtParam end+1E-14 -> nil
+two-arcs vlax-curve-getPointAtParam start-1E-14 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtParam end+1E-13 -> nil
+two-arcs vlax-curve-getPointAtParam start-1E-13 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtParam end+1E-12 -> nil
+two-arcs vlax-curve-getPointAtParam start-1E-12 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtParam end+1E-11 -> nil
+two-arcs vlax-curve-getPointAtParam start-1E-11 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtParam end+1E-10 -> nil
+two-arcs vlax-curve-getPointAtParam start-1E-10 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtParam end+1E-09 -> nil
+two-arcs vlax-curve-getPointAtParam start-1E-09 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtParam end+1E-08 -> nil
+two-arcs vlax-curve-getPointAtParam start-1E-08 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtParam end+1E-06 -> nil
+two-arcs vlax-curve-getPointAtParam start-1E-06 -> nil
+two-arcs vlax-curve-getPointAtParam end+3E-01 -> nil
+two-arcs vlax-curve-getPointAtParam start-3E-01 -> nil
+two-arcs vlax-curve-getPointAtParam end+1E+00 -> nil
+two-arcs vlax-curve-getPointAtParam start-1E+00 -> nil
+two-arcs vlax-curve-getPointAtParam end+6E+00 -> nil
+two-arcs vlax-curve-getPointAtParam start-6E+00 -> nil
+two-arcs vlax-curve-getDistAtParam end+1E-14 -> nil
+two-arcs vlax-curve-getDistAtParam start-1E-14 -> 0.0
+two-arcs vlax-curve-getDistAtParam end+1E-13 -> nil
+two-arcs vlax-curve-getDistAtParam start-1E-13 -> 0.0
+two-arcs vlax-curve-getDistAtParam end+1E-12 -> nil
+two-arcs vlax-curve-getDistAtParam start-1E-12 -> 0.0
+two-arcs vlax-curve-getDistAtParam end+1E-11 -> nil
+two-arcs vlax-curve-getDistAtParam start-1E-11 -> 0.0
+two-arcs vlax-curve-getDistAtParam end+1E-10 -> nil
+two-arcs vlax-curve-getDistAtParam start-1E-10 -> 0.0
+two-arcs vlax-curve-getDistAtParam end+1E-09 -> nil
+two-arcs vlax-curve-getDistAtParam start-1E-09 -> 0.0
+two-arcs vlax-curve-getDistAtParam end+1E-08 -> nil
+two-arcs vlax-curve-getDistAtParam start-1E-08 -> 0.0
+two-arcs vlax-curve-getDistAtParam end+1E-06 -> nil
+two-arcs vlax-curve-getDistAtParam start-1E-06 -> nil
+two-arcs vlax-curve-getDistAtParam end+3E-01 -> nil
+two-arcs vlax-curve-getDistAtParam start-3E-01 -> nil
+two-arcs vlax-curve-getDistAtParam end+1E+00 -> nil
+two-arcs vlax-curve-getDistAtParam start-1E+00 -> nil
+two-arcs vlax-curve-getDistAtParam end+6E+00 -> nil
+two-arcs vlax-curve-getDistAtParam start-6E+00 -> nil
+two-arcs vlax-curve-getFirstDeriv end+1E-14 -> nil
+two-arcs vlax-curve-getFirstDeriv start-1E-14 -> (0.0 -2.00000 0.0 )
+two-arcs vlax-curve-getFirstDeriv end+1E-13 -> nil
+two-arcs vlax-curve-getFirstDeriv start-1E-13 -> (0.0 -2.00000 0.0 )
+two-arcs vlax-curve-getFirstDeriv end+1E-12 -> nil
+two-arcs vlax-curve-getFirstDeriv start-1E-12 -> (0.0 -2.00000 0.0 )
+two-arcs vlax-curve-getFirstDeriv end+1E-11 -> nil
+two-arcs vlax-curve-getFirstDeriv start-1E-11 -> (0.0 -2.00000 0.0 )
+two-arcs vlax-curve-getFirstDeriv end+1E-10 -> nil
+two-arcs vlax-curve-getFirstDeriv start-1E-10 -> (0.0 -2.00000 0.0 )
+two-arcs vlax-curve-getFirstDeriv end+1E-09 -> nil
+two-arcs vlax-curve-getFirstDeriv start-1E-09 -> (0.0 -2.00000 0.0 )
+two-arcs vlax-curve-getFirstDeriv end+1E-08 -> nil
+two-arcs vlax-curve-getFirstDeriv start-1E-08 -> (0.0 -2.00000 0.0 )
+two-arcs vlax-curve-getFirstDeriv end+1E-06 -> nil
+two-arcs vlax-curve-getFirstDeriv start-1E-06 -> nil
+two-arcs vlax-curve-getFirstDeriv end+3E-01 -> nil
+two-arcs vlax-curve-getFirstDeriv start-3E-01 -> nil
+two-arcs vlax-curve-getFirstDeriv end+1E+00 -> nil
+two-arcs vlax-curve-getFirstDeriv start-1E+00 -> nil
+two-arcs vlax-curve-getFirstDeriv end+6E+00 -> nil
+two-arcs vlax-curve-getFirstDeriv start-6E+00 -> nil
+two-arcs vlax-curve-getSecondDeriv end+1E-14 -> nil
+two-arcs vlax-curve-getSecondDeriv start-1E-14 -> (2.00000 0.0 0.0 )
+two-arcs vlax-curve-getSecondDeriv end+1E-13 -> nil
+two-arcs vlax-curve-getSecondDeriv start-1E-13 -> (2.00000 0.0 0.0 )
+two-arcs vlax-curve-getSecondDeriv end+1E-12 -> nil
+two-arcs vlax-curve-getSecondDeriv start-1E-12 -> (2.00000 0.0 0.0 )
+two-arcs vlax-curve-getSecondDeriv end+1E-11 -> nil
+two-arcs vlax-curve-getSecondDeriv start-1E-11 -> (2.00000 0.0 0.0 )
+two-arcs vlax-curve-getSecondDeriv end+1E-10 -> nil
+two-arcs vlax-curve-getSecondDeriv start-1E-10 -> (2.00000 0.0 0.0 )
+two-arcs vlax-curve-getSecondDeriv end+1E-09 -> nil
+two-arcs vlax-curve-getSecondDeriv start-1E-09 -> (2.00000 0.0 0.0 )
+two-arcs vlax-curve-getSecondDeriv end+1E-08 -> nil
+two-arcs vlax-curve-getSecondDeriv start-1E-08 -> (2.00000 0.0 0.0 )
+two-arcs vlax-curve-getSecondDeriv end+1E-06 -> nil
+two-arcs vlax-curve-getSecondDeriv start-1E-06 -> nil
+two-arcs vlax-curve-getSecondDeriv end+3E-01 -> nil
+two-arcs vlax-curve-getSecondDeriv start-3E-01 -> nil
+two-arcs vlax-curve-getSecondDeriv end+1E+00 -> nil
+two-arcs vlax-curve-getSecondDeriv start-1E+00 -> nil
+two-arcs vlax-curve-getSecondDeriv end+6E+00 -> nil
+two-arcs vlax-curve-getSecondDeriv start-6E+00 -> nil
+two-arcs vlax-curve-getPointAtDist length+0E+00 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtDist 0-0E+00 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtDist length+1E-14 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtDist 0-1E-14 -> nil
+two-arcs vlax-curve-getPointAtDist length+1E-12 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtDist 0-1E-12 -> nil
+two-arcs vlax-curve-getPointAtDist length+1E-10 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtDist 0-1E-10 -> nil
+two-arcs vlax-curve-getPointAtDist length+1E-09 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtDist 0-1E-09 -> nil
+two-arcs vlax-curve-getPointAtDist length+1E-08 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtDist 0-1E-08 -> nil
+two-arcs vlax-curve-getPointAtDist length+1E-06 -> (0.0 0.0 0.0 )
+two-arcs vlax-curve-getPointAtDist 0-1E-06 -> nil
+two-arcs vlax-curve-getPointAtDist length+3E-01 -> nil
+two-arcs vlax-curve-getPointAtDist 0-3E-01 -> nil
+two-arcs vlax-curve-getPointAtDist length+1E+00 -> nil
+two-arcs vlax-curve-getPointAtDist 0-1E+00 -> nil
+two-arcs vlax-curve-getParamAtDist length+0E+00 -> 2.00000
+two-arcs vlax-curve-getParamAtDist 0-0E+00 -> 0.0
+two-arcs vlax-curve-getParamAtDist length+1E-14 -> 2.00000
+two-arcs vlax-curve-getParamAtDist 0-1E-14 -> nil
+two-arcs vlax-curve-getParamAtDist length+1E-12 -> 2.00000
+two-arcs vlax-curve-getParamAtDist 0-1E-12 -> nil
+two-arcs vlax-curve-getParamAtDist length+1E-10 -> 2.00000
+two-arcs vlax-curve-getParamAtDist 0-1E-10 -> nil
+two-arcs vlax-curve-getParamAtDist length+1E-09 -> 2.00000
+two-arcs vlax-curve-getParamAtDist 0-1E-09 -> nil
+two-arcs vlax-curve-getParamAtDist length+1E-08 -> 2.00000
+two-arcs vlax-curve-getParamAtDist 0-1E-08 -> nil
+two-arcs vlax-curve-getParamAtDist length+1E-06 -> 2.00000
+two-arcs vlax-curve-getParamAtDist 0-1E-06 -> nil
+two-arcs vlax-curve-getParamAtDist length+3E-01 -> nil
+two-arcs vlax-curve-getParamAtDist 0-3E-01 -> nil
+two-arcs vlax-curve-getParamAtDist length+1E+00 -> nil
+two-arcs vlax-curve-getParamAtDist 0-1E+00 -> nil
+two-arcs vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) ) -> (1.07152 0.82119 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) T ) -> (1.07152 0.82119 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) ) -> (1.07152 0.82119 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) T ) -> (1.07152 0.82119 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) ) -> (1.07152 0.82119 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) T ) -> (1.07152 0.82119 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) ) -> (1.12024 0.84009 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) T ) -> (1.12024 0.84009 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) ) -> (1.00000 0.79129 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) T ) -> (1.00000 0.79129 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) ) -> (0.58579 -1.41421 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) T ) -> (0.58579 -1.41421 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) ) -> (0.58579 -1.41421 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) T ) -> (0.58579 -1.41421 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) ) -> (0.58579 -1.41421 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) T ) -> (0.58579 -1.41421 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) ) -> (0.83516 -1.62577 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) T ) -> (0.83516 -1.62577 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) ) -> (3.72414 0.31034 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) T ) -> (3.72414 0.31034 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) ) -> (3.72414 0.31034 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) T ) -> (3.72414 0.31034 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) ) -> (3.72414 0.31034 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) T ) -> (3.72414 0.31034 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) ) -> (2.98325 0.79853 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) T ) -> (2.98325 0.79853 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) ) -> (4.00000 0.0 0.0 ) errno 0
+two-arcs vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) T ) -> (4.00000 0.0 0.0 ) errno 0
+down vlax-curve-getStartParam nil -> 0.0 errno 0
+down vlax-curve-getEndParam nil -> 4.00000 errno 0
+down vlax-curve-getStartPoint nil -> (0.0 0.0 0.0 ) errno 0
+down vlax-curve-getEndPoint nil -> (0.0 0.0 0.0 ) errno 0
+down vlax-curve-getArea nil -> 8.00000 errno 0
+down vlax-curve-isClosed nil -> T errno 0
+down vlax-curve-isPeriodic nil -> T errno 0
+down vlax-curve-isPlanar nil -> T errno 0
+down vla-get-Area nil -> 8.00000 errno 0
+down vla-get-Length nil -> 19.31371 errno 0
+down vlax-curve-getPointAtParam end+1E-14 -> nil
+down vlax-curve-getPointAtParam start-1E-14 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtParam end+1E-13 -> nil
+down vlax-curve-getPointAtParam start-1E-13 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtParam end+1E-12 -> nil
+down vlax-curve-getPointAtParam start-1E-12 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtParam end+1E-11 -> nil
+down vlax-curve-getPointAtParam start-1E-11 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtParam end+1E-10 -> nil
+down vlax-curve-getPointAtParam start-1E-10 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtParam end+1E-09 -> nil
+down vlax-curve-getPointAtParam start-1E-09 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtParam end+1E-08 -> nil
+down vlax-curve-getPointAtParam start-1E-08 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtParam end+1E-06 -> nil
+down vlax-curve-getPointAtParam start-1E-06 -> nil
+down vlax-curve-getPointAtParam end+3E-01 -> nil
+down vlax-curve-getPointAtParam start-3E-01 -> nil
+down vlax-curve-getPointAtParam end+1E+00 -> nil
+down vlax-curve-getPointAtParam start-1E+00 -> nil
+down vlax-curve-getPointAtParam end+6E+00 -> nil
+down vlax-curve-getPointAtParam start-6E+00 -> nil
+down vlax-curve-getDistAtParam end+1E-14 -> nil
+down vlax-curve-getDistAtParam start-1E-14 -> 0.0
+down vlax-curve-getDistAtParam end+1E-13 -> nil
+down vlax-curve-getDistAtParam start-1E-13 -> 0.0
+down vlax-curve-getDistAtParam end+1E-12 -> nil
+down vlax-curve-getDistAtParam start-1E-12 -> 0.0
+down vlax-curve-getDistAtParam end+1E-11 -> nil
+down vlax-curve-getDistAtParam start-1E-11 -> 0.0
+down vlax-curve-getDistAtParam end+1E-10 -> nil
+down vlax-curve-getDistAtParam start-1E-10 -> 0.0
+down vlax-curve-getDistAtParam end+1E-09 -> nil
+down vlax-curve-getDistAtParam start-1E-09 -> 0.0
+down vlax-curve-getDistAtParam end+1E-08 -> nil
+down vlax-curve-getDistAtParam start-1E-08 -> 0.0
+down vlax-curve-getDistAtParam end+1E-06 -> nil
+down vlax-curve-getDistAtParam start-1E-06 -> nil
+down vlax-curve-getDistAtParam end+3E-01 -> nil
+down vlax-curve-getDistAtParam start-3E-01 -> nil
+down vlax-curve-getDistAtParam end+1E+00 -> nil
+down vlax-curve-getDistAtParam start-1E+00 -> nil
+down vlax-curve-getDistAtParam end+6E+00 -> nil
+down vlax-curve-getDistAtParam start-6E+00 -> nil
+down vlax-curve-getFirstDeriv end+1E-14 -> nil
+down vlax-curve-getFirstDeriv start-1E-14 -> (-4.00000 4.00000 0.0 )
+down vlax-curve-getFirstDeriv end+1E-13 -> nil
+down vlax-curve-getFirstDeriv start-1E-13 -> (-4.00000 4.00000 0.0 )
+down vlax-curve-getFirstDeriv end+1E-12 -> nil
+down vlax-curve-getFirstDeriv start-1E-12 -> (-4.00000 4.00000 0.0 )
+down vlax-curve-getFirstDeriv end+1E-11 -> nil
+down vlax-curve-getFirstDeriv start-1E-11 -> (-4.00000 4.00000 0.0 )
+down vlax-curve-getFirstDeriv end+1E-10 -> nil
+down vlax-curve-getFirstDeriv start-1E-10 -> (-4.00000 4.00000 0.0 )
+down vlax-curve-getFirstDeriv end+1E-09 -> nil
+down vlax-curve-getFirstDeriv start-1E-09 -> (-4.00000 4.00000 0.0 )
+down vlax-curve-getFirstDeriv end+1E-08 -> nil
+down vlax-curve-getFirstDeriv start-1E-08 -> (-4.00000 4.00000 0.0 )
+down vlax-curve-getFirstDeriv end+1E-06 -> nil
+down vlax-curve-getFirstDeriv start-1E-06 -> nil
+down vlax-curve-getFirstDeriv end+3E-01 -> nil
+down vlax-curve-getFirstDeriv start-3E-01 -> nil
+down vlax-curve-getFirstDeriv end+1E+00 -> nil
+down vlax-curve-getFirstDeriv start-1E+00 -> nil
+down vlax-curve-getFirstDeriv end+6E+00 -> nil
+down vlax-curve-getFirstDeriv start-6E+00 -> nil
+down vlax-curve-getSecondDeriv end+1E-14 -> nil
+down vlax-curve-getSecondDeriv start-1E-14 -> (0.0 0.0 0.0 )
+down vlax-curve-getSecondDeriv end+1E-13 -> nil
+down vlax-curve-getSecondDeriv start-1E-13 -> (0.0 0.0 0.0 )
+down vlax-curve-getSecondDeriv end+1E-12 -> nil
+down vlax-curve-getSecondDeriv start-1E-12 -> (0.0 0.0 0.0 )
+down vlax-curve-getSecondDeriv end+1E-11 -> nil
+down vlax-curve-getSecondDeriv start-1E-11 -> (0.0 0.0 0.0 )
+down vlax-curve-getSecondDeriv end+1E-10 -> nil
+down vlax-curve-getSecondDeriv start-1E-10 -> (0.0 0.0 0.0 )
+down vlax-curve-getSecondDeriv end+1E-09 -> nil
+down vlax-curve-getSecondDeriv start-1E-09 -> (0.0 0.0 0.0 )
+down vlax-curve-getSecondDeriv end+1E-08 -> nil
+down vlax-curve-getSecondDeriv start-1E-08 -> (0.0 0.0 0.0 )
+down vlax-curve-getSecondDeriv end+1E-06 -> nil
+down vlax-curve-getSecondDeriv start-1E-06 -> nil
+down vlax-curve-getSecondDeriv end+3E-01 -> nil
+down vlax-curve-getSecondDeriv start-3E-01 -> nil
+down vlax-curve-getSecondDeriv end+1E+00 -> nil
+down vlax-curve-getSecondDeriv start-1E+00 -> nil
+down vlax-curve-getSecondDeriv end+6E+00 -> nil
+down vlax-curve-getSecondDeriv start-6E+00 -> nil
+down vlax-curve-getPointAtDist length+0E+00 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtDist 0-0E+00 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtDist length+1E-14 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtDist 0-1E-14 -> nil
+down vlax-curve-getPointAtDist length+1E-12 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtDist 0-1E-12 -> nil
+down vlax-curve-getPointAtDist length+1E-10 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtDist 0-1E-10 -> nil
+down vlax-curve-getPointAtDist length+1E-09 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtDist 0-1E-09 -> nil
+down vlax-curve-getPointAtDist length+1E-08 -> (0.0 0.0 0.0 )
+down vlax-curve-getPointAtDist 0-1E-08 -> nil
+down vlax-curve-getPointAtDist length+1E-06 -> nil
+down vlax-curve-getPointAtDist 0-1E-06 -> nil
+down vlax-curve-getPointAtDist length+3E-01 -> nil
+down vlax-curve-getPointAtDist 0-3E-01 -> nil
+down vlax-curve-getPointAtDist length+1E+00 -> nil
+down vlax-curve-getPointAtDist 0-1E+00 -> nil
+down vlax-curve-getParamAtDist length+0E+00 -> 4.00000
+down vlax-curve-getParamAtDist 0-0E+00 -> 0.0
+down vlax-curve-getParamAtDist length+1E-14 -> 4.00000
+down vlax-curve-getParamAtDist 0-1E-14 -> nil
+down vlax-curve-getParamAtDist length+1E-12 -> 4.00000
+down vlax-curve-getParamAtDist 0-1E-12 -> nil
+down vlax-curve-getParamAtDist length+1E-10 -> 4.00000
+down vlax-curve-getParamAtDist 0-1E-10 -> nil
+down vlax-curve-getParamAtDist length+1E-09 -> 4.00000
+down vlax-curve-getParamAtDist 0-1E-09 -> nil
+down vlax-curve-getParamAtDist length+1E-08 -> 4.00000
+down vlax-curve-getParamAtDist 0-1E-08 -> nil
+down vlax-curve-getParamAtDist length+1E-06 -> nil
+down vlax-curve-getParamAtDist 0-1E-06 -> nil
+down vlax-curve-getParamAtDist length+3E-01 -> nil
+down vlax-curve-getParamAtDist 0-3E-01 -> nil
+down vlax-curve-getParamAtDist length+1E+00 -> nil
+down vlax-curve-getParamAtDist 0-1E+00 -> nil
+down vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) ) -> (0.0 1.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) T ) -> (0.0 1.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) ) -> (0.0 1.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) T ) -> (0.0 1.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) ) -> (0.0 1.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) T ) -> (0.0 1.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) ) -> (0.0 1.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 1.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+down vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) ) -> (-4.00000 0.0 0.0 ) errno 0
+down vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) T ) -> (-4.00000 0.0 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) ) -> (-4.00000 0.0 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) T ) -> (-4.00000 0.0 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) ) -> (-4.00000 0.0 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) T ) -> (-4.00000 0.0 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) ) -> (-4.00000 0.0 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) T ) -> (-4.00000 0.0 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) ) -> (-3.00000 3.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) T ) -> (-3.00000 3.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) ) -> (0.0 4.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) T ) -> (0.0 4.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) ) -> (0.0 4.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) T ) -> (0.0 4.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) ) -> (0.0 4.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) T ) -> (0.0 4.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) ) -> (0.0 4.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 4.00000 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+down vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+heavy-bow vlax-curve-getStartParam nil -> 0.0 errno 0
+heavy-bow vlax-curve-getEndParam nil -> 4.00000 errno 0
+heavy-bow vlax-curve-getStartPoint nil -> (0.0 0.0 0.0 ) errno 0
+heavy-bow vlax-curve-getEndPoint nil -> (0.0 0.0 0.0 ) errno 0
+heavy-bow vlax-curve-getArea nil -> 0.0 errno 0
+heavy-bow vlax-curve-isClosed nil -> T errno 0
+heavy-bow vlax-curve-isPeriodic nil -> nil errno 0
+heavy-bow vlax-curve-isPlanar nil -> T errno 0
+heavy-bow vla-get-Area nil -> 8.00000 errno 0
+heavy-bow vla-get-Length nil -> 19.31371 errno 0
+heavy-bow vlax-curve-getPointAtParam end+1E-14 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam start-1E-14 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam end+1E-13 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam start-1E-13 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam end+1E-12 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam start-1E-12 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam end+1E-11 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam start-1E-11 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam end+1E-10 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam start-1E-10 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam end+1E-09 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam start-1E-09 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam end+1E-08 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam start-1E-08 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam end+1E-06 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam start-1E-06 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam end+3E-01 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtParam start-3E-01 -> (-1.00000 -1.00000 0.0 )
+heavy-bow vlax-curve-getPointAtParam end+1E+00 -> nil
+heavy-bow vlax-curve-getPointAtParam start-1E+00 -> nil
+heavy-bow vlax-curve-getPointAtParam end+6E+00 -> nil
+heavy-bow vlax-curve-getPointAtParam start-6E+00 -> nil
+heavy-bow vlax-curve-getDistAtParam end+1E-14 -> 19.31371
+heavy-bow vlax-curve-getDistAtParam start-1E-14 -> 0.0
+heavy-bow vlax-curve-getDistAtParam end+1E-13 -> 19.31371
+heavy-bow vlax-curve-getDistAtParam start-1E-13 -> 0.0
+heavy-bow vlax-curve-getDistAtParam end+1E-12 -> 19.31371
+heavy-bow vlax-curve-getDistAtParam start-1E-12 -> 0.0
+heavy-bow vlax-curve-getDistAtParam end+1E-11 -> 19.31371
+heavy-bow vlax-curve-getDistAtParam start-1E-11 -> 0.0
+heavy-bow vlax-curve-getDistAtParam end+1E-10 -> nil
+heavy-bow vlax-curve-getDistAtParam start-1E-10 -> 0.0
+heavy-bow vlax-curve-getDistAtParam end+1E-09 -> nil
+heavy-bow vlax-curve-getDistAtParam start-1E-09 -> 0.0
+heavy-bow vlax-curve-getDistAtParam end+1E-08 -> nil
+heavy-bow vlax-curve-getDistAtParam start-1E-08 -> 0.0
+heavy-bow vlax-curve-getDistAtParam end+1E-06 -> nil
+heavy-bow vlax-curve-getDistAtParam start-1E-06 -> 0.0
+heavy-bow vlax-curve-getDistAtParam end+3E-01 -> nil
+heavy-bow vlax-curve-getDistAtParam start-3E-01 -> -1.41421
+heavy-bow vlax-curve-getDistAtParam end+1E+00 -> nil
+heavy-bow vlax-curve-getDistAtParam start-1E+00 -> nil
+heavy-bow vlax-curve-getDistAtParam end+6E+00 -> nil
+heavy-bow vlax-curve-getDistAtParam start-6E+00 -> nil
+heavy-bow vlax-curve-getFirstDeriv end+1E-14 -> (0.0 -4.00000 0.0 )
+heavy-bow vlax-curve-getFirstDeriv start-1E-14 -> (4.00000 4.00000 0.0 )
+heavy-bow vlax-curve-getFirstDeriv end+1E-13 -> (0.0 -4.00000 0.0 )
+heavy-bow vlax-curve-getFirstDeriv start-1E-13 -> (4.00000 4.00000 0.0 )
+heavy-bow vlax-curve-getFirstDeriv end+1E-12 -> (0.0 -4.00000 0.0 )
+heavy-bow vlax-curve-getFirstDeriv start-1E-12 -> (4.00000 4.00000 0.0 )
+heavy-bow vlax-curve-getFirstDeriv end+1E-11 -> (0.0 -4.00000 0.0 )
+heavy-bow vlax-curve-getFirstDeriv start-1E-11 -> (4.00000 4.00000 0.0 )
+heavy-bow vlax-curve-getFirstDeriv end+1E-10 -> nil
+heavy-bow vlax-curve-getFirstDeriv start-1E-10 -> (4.00000 4.00000 0.0 )
+heavy-bow vlax-curve-getFirstDeriv end+1E-09 -> nil
+heavy-bow vlax-curve-getFirstDeriv start-1E-09 -> (4.00000 4.00000 0.0 )
+heavy-bow vlax-curve-getFirstDeriv end+1E-08 -> nil
+heavy-bow vlax-curve-getFirstDeriv start-1E-08 -> (4.00000 4.00000 0.0 )
+heavy-bow vlax-curve-getFirstDeriv end+1E-06 -> nil
+heavy-bow vlax-curve-getFirstDeriv start-1E-06 -> (4.00000 4.00000 0.0 )
+heavy-bow vlax-curve-getFirstDeriv end+3E-01 -> nil
+heavy-bow vlax-curve-getFirstDeriv start-3E-01 -> (4.00000 4.00000 0.0 )
+heavy-bow vlax-curve-getFirstDeriv end+1E+00 -> nil
+heavy-bow vlax-curve-getFirstDeriv start-1E+00 -> nil
+heavy-bow vlax-curve-getFirstDeriv end+6E+00 -> nil
+heavy-bow vlax-curve-getFirstDeriv start-6E+00 -> nil
+heavy-bow vlax-curve-getSecondDeriv end+1E-14 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getSecondDeriv start-1E-14 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getSecondDeriv end+1E-13 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getSecondDeriv start-1E-13 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getSecondDeriv end+1E-12 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getSecondDeriv start-1E-12 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getSecondDeriv end+1E-11 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getSecondDeriv start-1E-11 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getSecondDeriv end+1E-10 -> nil
+heavy-bow vlax-curve-getSecondDeriv start-1E-10 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getSecondDeriv end+1E-09 -> nil
+heavy-bow vlax-curve-getSecondDeriv start-1E-09 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getSecondDeriv end+1E-08 -> nil
+heavy-bow vlax-curve-getSecondDeriv start-1E-08 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getSecondDeriv end+1E-06 -> nil
+heavy-bow vlax-curve-getSecondDeriv start-1E-06 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getSecondDeriv end+3E-01 -> nil
+heavy-bow vlax-curve-getSecondDeriv start-3E-01 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getSecondDeriv end+1E+00 -> nil
+heavy-bow vlax-curve-getSecondDeriv start-1E+00 -> nil
+heavy-bow vlax-curve-getSecondDeriv end+6E+00 -> nil
+heavy-bow vlax-curve-getSecondDeriv start-6E+00 -> nil
+heavy-bow vlax-curve-getPointAtDist length+0E+00 -> nil
+heavy-bow vlax-curve-getPointAtDist 0-0E+00 -> (0.0 0.0 0.0 )
+heavy-bow vlax-curve-getPointAtDist length+1E-14 -> nil
+heavy-bow vlax-curve-getPointAtDist 0-1E-14 -> nil
+heavy-bow vlax-curve-getPointAtDist length+1E-12 -> nil
+heavy-bow vlax-curve-getPointAtDist 0-1E-12 -> nil
+heavy-bow vlax-curve-getPointAtDist length+1E-10 -> nil
+heavy-bow vlax-curve-getPointAtDist 0-1E-10 -> nil
+heavy-bow vlax-curve-getPointAtDist length+1E-09 -> nil
+heavy-bow vlax-curve-getPointAtDist 0-1E-09 -> nil
+heavy-bow vlax-curve-getPointAtDist length+1E-08 -> nil
+heavy-bow vlax-curve-getPointAtDist 0-1E-08 -> nil
+heavy-bow vlax-curve-getPointAtDist length+1E-06 -> nil
+heavy-bow vlax-curve-getPointAtDist 0-1E-06 -> nil
+heavy-bow vlax-curve-getPointAtDist length+3E-01 -> nil
+heavy-bow vlax-curve-getPointAtDist 0-3E-01 -> nil
+heavy-bow vlax-curve-getPointAtDist length+1E+00 -> nil
+heavy-bow vlax-curve-getPointAtDist 0-1E+00 -> nil
+heavy-bow vlax-curve-getParamAtDist length+0E+00 -> nil
+heavy-bow vlax-curve-getParamAtDist 0-0E+00 -> 0.0
+heavy-bow vlax-curve-getParamAtDist length+1E-14 -> nil
+heavy-bow vlax-curve-getParamAtDist 0-1E-14 -> nil
+heavy-bow vlax-curve-getParamAtDist length+1E-12 -> nil
+heavy-bow vlax-curve-getParamAtDist 0-1E-12 -> nil
+heavy-bow vlax-curve-getParamAtDist length+1E-10 -> nil
+heavy-bow vlax-curve-getParamAtDist 0-1E-10 -> nil
+heavy-bow vlax-curve-getParamAtDist length+1E-09 -> nil
+heavy-bow vlax-curve-getParamAtDist 0-1E-09 -> nil
+heavy-bow vlax-curve-getParamAtDist length+1E-08 -> nil
+heavy-bow vlax-curve-getParamAtDist 0-1E-08 -> nil
+heavy-bow vlax-curve-getParamAtDist length+1E-06 -> nil
+heavy-bow vlax-curve-getParamAtDist 0-1E-06 -> nil
+heavy-bow vlax-curve-getParamAtDist length+3E-01 -> nil
+heavy-bow vlax-curve-getParamAtDist 0-3E-01 -> nil
+heavy-bow vlax-curve-getParamAtDist length+1E+00 -> nil
+heavy-bow vlax-curve-getParamAtDist 0-1E+00 -> nil
+heavy-bow vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) ) -> (1.00000 1.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) T ) -> (1.00000 1.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) T ) -> (-4.00000 -4.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) ) -> (4.00000 4.00000 0.0 ) errno 0
+heavy-bow vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) T ) -> (4.00000 4.00000 0.0 ) errno 0
+heavy-closed vlax-curve-getStartParam nil -> 0.0 errno 0
+heavy-closed vlax-curve-getEndParam nil -> 3.00000 errno 0
+heavy-closed vlax-curve-getStartPoint nil -> (0.0 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getEndPoint nil -> (0.0 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getArea nil -> 6.00000 errno 0
+heavy-closed vlax-curve-isClosed nil -> T errno 0
+heavy-closed vlax-curve-isPeriodic nil -> nil errno 0
+heavy-closed vlax-curve-isPlanar nil -> T errno 0
+heavy-closed vla-get-Area nil -> 6.00000 errno 0
+heavy-closed vla-get-Length nil -> 12.00000 errno 0
+heavy-closed vlax-curve-getPointAtParam end+1E-14 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam start-1E-14 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam end+1E-13 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam start-1E-13 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam end+1E-12 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam start-1E-12 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam end+1E-11 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam start-1E-11 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam end+1E-10 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam start-1E-10 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam end+1E-09 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam start-1E-09 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam end+1E-08 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam start-1E-08 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam end+1E-06 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam start-1E-06 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam end+3E-01 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam start-3E-01 -> (-0.75000 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtParam end+1E+00 -> nil
+heavy-closed vlax-curve-getPointAtParam start-1E+00 -> nil
+heavy-closed vlax-curve-getPointAtParam end+6E+00 -> nil
+heavy-closed vlax-curve-getPointAtParam start-6E+00 -> nil
+heavy-closed vlax-curve-getDistAtParam end+1E-14 -> 12.00000
+heavy-closed vlax-curve-getDistAtParam start-1E-14 -> 0.0
+heavy-closed vlax-curve-getDistAtParam end+1E-13 -> 12.00000
+heavy-closed vlax-curve-getDistAtParam start-1E-13 -> 0.0
+heavy-closed vlax-curve-getDistAtParam end+1E-12 -> 12.00000
+heavy-closed vlax-curve-getDistAtParam start-1E-12 -> 0.0
+heavy-closed vlax-curve-getDistAtParam end+1E-11 -> 12.00000
+heavy-closed vlax-curve-getDistAtParam start-1E-11 -> 0.0
+heavy-closed vlax-curve-getDistAtParam end+1E-10 -> nil
+heavy-closed vlax-curve-getDistAtParam start-1E-10 -> 0.0
+heavy-closed vlax-curve-getDistAtParam end+1E-09 -> nil
+heavy-closed vlax-curve-getDistAtParam start-1E-09 -> 0.0
+heavy-closed vlax-curve-getDistAtParam end+1E-08 -> nil
+heavy-closed vlax-curve-getDistAtParam start-1E-08 -> 0.0
+heavy-closed vlax-curve-getDistAtParam end+1E-06 -> nil
+heavy-closed vlax-curve-getDistAtParam start-1E-06 -> 0.0
+heavy-closed vlax-curve-getDistAtParam end+3E-01 -> nil
+heavy-closed vlax-curve-getDistAtParam start-3E-01 -> -0.75000
+heavy-closed vlax-curve-getDistAtParam end+1E+00 -> nil
+heavy-closed vlax-curve-getDistAtParam start-1E+00 -> nil
+heavy-closed vlax-curve-getDistAtParam end+6E+00 -> nil
+heavy-closed vlax-curve-getDistAtParam start-6E+00 -> nil
+heavy-closed vlax-curve-getFirstDeriv end+1E-14 -> (-3.00000 -4.00000 0.0 )
+heavy-closed vlax-curve-getFirstDeriv start-1E-14 -> (3.00000 0.0 0.0 )
+heavy-closed vlax-curve-getFirstDeriv end+1E-13 -> (-3.00000 -4.00000 0.0 )
+heavy-closed vlax-curve-getFirstDeriv start-1E-13 -> (3.00000 0.0 0.0 )
+heavy-closed vlax-curve-getFirstDeriv end+1E-12 -> (-3.00000 -4.00000 0.0 )
+heavy-closed vlax-curve-getFirstDeriv start-1E-12 -> (3.00000 0.0 0.0 )
+heavy-closed vlax-curve-getFirstDeriv end+1E-11 -> (-3.00000 -4.00000 0.0 )
+heavy-closed vlax-curve-getFirstDeriv start-1E-11 -> (3.00000 0.0 0.0 )
+heavy-closed vlax-curve-getFirstDeriv end+1E-10 -> nil
+heavy-closed vlax-curve-getFirstDeriv start-1E-10 -> (3.00000 0.0 0.0 )
+heavy-closed vlax-curve-getFirstDeriv end+1E-09 -> nil
+heavy-closed vlax-curve-getFirstDeriv start-1E-09 -> (3.00000 0.0 0.0 )
+heavy-closed vlax-curve-getFirstDeriv end+1E-08 -> nil
+heavy-closed vlax-curve-getFirstDeriv start-1E-08 -> (3.00000 0.0 0.0 )
+heavy-closed vlax-curve-getFirstDeriv end+1E-06 -> nil
+heavy-closed vlax-curve-getFirstDeriv start-1E-06 -> (3.00000 0.0 0.0 )
+heavy-closed vlax-curve-getFirstDeriv end+3E-01 -> nil
+heavy-closed vlax-curve-getFirstDeriv start-3E-01 -> (3.00000 0.0 0.0 )
+heavy-closed vlax-curve-getFirstDeriv end+1E+00 -> nil
+heavy-closed vlax-curve-getFirstDeriv start-1E+00 -> nil
+heavy-closed vlax-curve-getFirstDeriv end+6E+00 -> nil
+heavy-closed vlax-curve-getFirstDeriv start-6E+00 -> nil
+heavy-closed vlax-curve-getSecondDeriv end+1E-14 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getSecondDeriv start-1E-14 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getSecondDeriv end+1E-13 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getSecondDeriv start-1E-13 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getSecondDeriv end+1E-12 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getSecondDeriv start-1E-12 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getSecondDeriv end+1E-11 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getSecondDeriv start-1E-11 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getSecondDeriv end+1E-10 -> nil
+heavy-closed vlax-curve-getSecondDeriv start-1E-10 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getSecondDeriv end+1E-09 -> nil
+heavy-closed vlax-curve-getSecondDeriv start-1E-09 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getSecondDeriv end+1E-08 -> nil
+heavy-closed vlax-curve-getSecondDeriv start-1E-08 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getSecondDeriv end+1E-06 -> nil
+heavy-closed vlax-curve-getSecondDeriv start-1E-06 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getSecondDeriv end+3E-01 -> nil
+heavy-closed vlax-curve-getSecondDeriv start-3E-01 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getSecondDeriv end+1E+00 -> nil
+heavy-closed vlax-curve-getSecondDeriv start-1E+00 -> nil
+heavy-closed vlax-curve-getSecondDeriv end+6E+00 -> nil
+heavy-closed vlax-curve-getSecondDeriv start-6E+00 -> nil
+heavy-closed vlax-curve-getPointAtDist length+0E+00 -> nil
+heavy-closed vlax-curve-getPointAtDist 0-0E+00 -> (0.0 0.0 0.0 )
+heavy-closed vlax-curve-getPointAtDist length+1E-14 -> nil
+heavy-closed vlax-curve-getPointAtDist 0-1E-14 -> nil
+heavy-closed vlax-curve-getPointAtDist length+1E-12 -> nil
+heavy-closed vlax-curve-getPointAtDist 0-1E-12 -> nil
+heavy-closed vlax-curve-getPointAtDist length+1E-10 -> nil
+heavy-closed vlax-curve-getPointAtDist 0-1E-10 -> nil
+heavy-closed vlax-curve-getPointAtDist length+1E-09 -> nil
+heavy-closed vlax-curve-getPointAtDist 0-1E-09 -> nil
+heavy-closed vlax-curve-getPointAtDist length+1E-08 -> nil
+heavy-closed vlax-curve-getPointAtDist 0-1E-08 -> nil
+heavy-closed vlax-curve-getPointAtDist length+1E-06 -> nil
+heavy-closed vlax-curve-getPointAtDist 0-1E-06 -> nil
+heavy-closed vlax-curve-getPointAtDist length+3E-01 -> nil
+heavy-closed vlax-curve-getPointAtDist 0-3E-01 -> nil
+heavy-closed vlax-curve-getPointAtDist length+1E+00 -> nil
+heavy-closed vlax-curve-getPointAtDist 0-1E+00 -> nil
+heavy-closed vlax-curve-getParamAtDist length+0E+00 -> nil
+heavy-closed vlax-curve-getParamAtDist 0-0E+00 -> 0.0
+heavy-closed vlax-curve-getParamAtDist length+1E-14 -> nil
+heavy-closed vlax-curve-getParamAtDist 0-1E-14 -> nil
+heavy-closed vlax-curve-getParamAtDist length+1E-12 -> nil
+heavy-closed vlax-curve-getParamAtDist 0-1E-12 -> nil
+heavy-closed vlax-curve-getParamAtDist length+1E-10 -> nil
+heavy-closed vlax-curve-getParamAtDist 0-1E-10 -> nil
+heavy-closed vlax-curve-getParamAtDist length+1E-09 -> nil
+heavy-closed vlax-curve-getParamAtDist 0-1E-09 -> nil
+heavy-closed vlax-curve-getParamAtDist length+1E-08 -> nil
+heavy-closed vlax-curve-getParamAtDist 0-1E-08 -> nil
+heavy-closed vlax-curve-getParamAtDist length+1E-06 -> nil
+heavy-closed vlax-curve-getParamAtDist 0-1E-06 -> nil
+heavy-closed vlax-curve-getParamAtDist length+3E-01 -> nil
+heavy-closed vlax-curve-getParamAtDist 0-3E-01 -> nil
+heavy-closed vlax-curve-getParamAtDist length+1E+00 -> nil
+heavy-closed vlax-curve-getParamAtDist 0-1E+00 -> nil
+heavy-closed vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) ) -> (0.84000 1.12000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointTo ((1.00000 1.00000 0.0 ) T ) -> (0.84000 1.12000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) ) -> (0.84000 1.12000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 1.00000 ) T ) -> (0.84000 1.12000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) ) -> (0.84000 1.12000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 0.0 -2.00000 ) T ) -> (0.84000 1.12000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) ) -> (0.80488 1.07317 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (1.00000 0.0 1.00000 ) T ) -> (0.80488 1.07317 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) ) -> (1.00000 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((1.00000 1.00000 0.0 ) (0.0 1.00000 0.0 ) T ) -> (1.00000 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointTo ((-3.00000 -5.00000 1.00000 ) T ) -> (-3.48000 -4.64000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 0.0 -2.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) ) -> (0.0 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (1.00000 0.0 1.00000 ) T ) -> (0.0 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) ) -> (0.0 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((-3.00000 -5.00000 1.00000 ) (0.0 1.00000 0.0 ) T ) -> (0.0 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) ) -> (3.00000 4.00000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointTo ((12.00000 9.00000 2.00000 ) T ) -> (3.00000 4.00000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) ) -> (3.00000 4.00000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 1.00000 ) T ) -> (3.00000 4.00000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) ) -> (3.00000 4.00000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 0.0 -2.00000 ) T ) -> (3.00000 4.00000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) ) -> (3.00000 4.00000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (1.00000 0.0 1.00000 ) T ) -> (3.00000 4.00000 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) ) -> (3.00000 0.0 0.0 ) errno 0
+heavy-closed vlax-curve-getClosestPointToProjection ((12.00000 9.00000 2.00000 ) (0.0 1.00000 0.0 ) T ) -> (3.00000 0.0 0.0 ) errno 0
+END

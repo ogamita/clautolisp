@@ -152,6 +152,7 @@
    ;; geometric properties (cador-curve-length-and-sampling.issue)
    (:file "autolisp-host/source/curve-geometry")
    (:file "autolisp-host/source/smooth-curves")
+   (:file "autolisp-host/source/enclosed-area")
    (:file "autolisp-host/source/view-variables"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/autolisp-host/tests")))
@@ -1159,6 +1160,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/evaluation-tests")
    (:file "autolisp-builtins-core/tests/selection-tests")
    (:file "autolisp-builtins-core/tests/automation-values-tests")
+   (:file "autolisp-builtins-core/tests/curve-tests")
    (:file "autolisp-builtins-core/tests/connect-tests")
    (:file "autolisp-builtins-core/tests/solid-stretch-tests")
    (:file "autolisp-builtins-core/tests/mesh-primitive-tests")

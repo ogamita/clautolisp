@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.133
+#+VERSION: 0.14.134
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,21 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: the functions vlax-curve-* outside the curve and on curves out of the ordinary
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-curve-functions.lsp~, ~-2.lsp~, ~-3.lsp~).
+- A parameter past the end: ~vlax-curve-getPointAtParam~ is ~nil~ on AutoCAD even 1e-14 after it; BricsCAD gives the end up to about 1e-6. The derivatives are ~nil~ on BricsCAD from 1e-9 past an end.
+- ARC: AutoCAD takes an angle modulo a turn; BricsCAD adds turns to one below the start, but takes none from one above the end. The derivatives are ~nil~ for an angle that is not on the arc, on BricsCAD also for one that is on it only modulo a turn.
+- LINE without length: BricsCAD gives its point for every parameter, AutoCAD ~nil~.
+- RAY: with a parameter or distance below 0 AutoCAD goes back from the base point, BricsCAD gives ~nil~. The distance at a parameter is positive on both sides, for an XLINE too. The area of either is ~nil~ on AutoCAD, 0.0 on BricsCAD.
+- POLYLINE (not LWPOLYLINE): never periodic. On AutoCAD a parameter between -1 and 0 is taken on the first piece going back, but there is no point there on one of three dimensions, whose distance is given as positive. After the end of a closed one BricsCAD begins again for one piece.
+- Polyline of three dimensions: planar when its points are in a plane; its area is that in this plane, ~nil~ when there is none. AutoCAD takes the end of the length as on it, which it does not for one of two dimensions.
+- A polyline of one vertex has a start and an end point, no length and no derivatives. Its end parameter is 1.0 on AutoCAD for an LWPOLYLINE, 0.0 on BricsCAD. BricsCAD finds no closest point on it.
+- ~vlax-curve-getClosestPointToProjection~: the point nearest as seen along the direction; the first one along the curve of several. The third argument has no effect on AutoCAD; BricsCAD goes on past the ends of lines, arcs, polylines of straight pieces, closed POLYLINE entities included. For a polyline of three dimensions AutoCAD weighs what is seen by X and Y only. The direction (0 0 0) is that of the nearest point in space on AutoCAD, ~nil~ on BricsCAD.
+- ~vlax-curve-getClosestPointTo~ with a third argument, on a polyline of three dimensions: AutoCAD answers a point on the first piece, its end or after it.
+- The area of an LWPOLYLINE that crosses itself is that with signs. AutoCAD gives what it encloses when it is closed and the parts on both sides are as large as each other. The property ~Area~ on AutoCAD is always what the polyline encloses, pockets included.
+- The length of a spline that is no arc is right to about 1e-4 only on both products (6.52494 for 6.524749); clautolisp gives the exact one.
+- A RAY with the direction (0 0 1) and a third argument, a derivative or a closest point of a POLYLINE entity of one vertex end or stop the products in some cases.
 
 *** Measured: safe arrays and variants
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-arrays-and-variants.lsp~).

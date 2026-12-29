@@ -9241,7 +9241,7 @@ itself fails loudly."
   "Write \"A\" e-acute \"B\" through (open PATH OPEN-ARGUMENTS...) under
 DIALECT (LISPSYS set unless NIL), after the AutoLISP source PRELUDE. Returns (values DIAGNOSTICS OCTETS): the
 OPEN diagnostic lines and the file's first octets (up to 6)."
-  (let ((path (namestring (merge-pathnames "clautolisp-open-warn-axis.txt"
+  (let ((path (namestring (merge-pathnames (format nil "clautolisp-open-warn-axis-~36R.txt" (random (expt 36 8) (make-random-state t)))
                                            (uiop:temporary-directory))))
         (sink (make-string-output-stream)))
     (unwind-protect
