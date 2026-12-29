@@ -372,6 +372,7 @@
    #:known-special-operator-p
    #:self-evaluating-runtime-value-p
    #:split-usubr-lambda-list
+   #:cond-clauses-proper-p
    #:catch-frame
    #:make-catch-frame
    #:catch-frame-function

@@ -3389,7 +3389,7 @@ of a string a start is an error on AutoCAD (probe-string-functions.lsp, probe-le
     (%character->code (char s i) (%character-code-mode))))
 
 (defun builtin-vl-string->list (string)
-  (let ((s (autolisp-string-value (require-string string "VL-STRING->LIST")))
+  (let ((s (%string-or-symbol-name string "VL-STRING->LIST"))
         (mode (%character-code-mode)))
     (loop for c across s collect (%character->code c mode))))
 
@@ -4655,7 +4655,9 @@ in issues/closed/read-string-does-not-skip-comments.issue."
                             :condition condition)
              :call-stack (current-autolisp-call-stack)))))
 
-(defun builtin-read (string)
+(defun builtin-read (&optional (string nil string-p))
+  ;; (read) is nil on both products
+  (unless string-p (return-from builtin-read nil))
   (let* ((text (autolisp-string-value (require-string string "READ")))
          (comment-kind (%read-string-leading-comment-kind text))
          (behavior (if comment-kind (%read-leading-comment-behavior) :skip)))
@@ -5471,7 +5473,12 @@ element (or the dotted tail) of a list being printed; STREAM-P: PRIN1 / PRINC
     ((typep object 'autolisp-symbol)
      ;; VARIANT / SAFEARRAY print in lower case except under the BricsCAD
      ;; dialects (type-symbols-print-lowercase-on-autocad, measured).
-     (clautolisp.autolisp-runtime:autolisp-symbol-print-name object))
+     ;; A backslash in the name is written twice (probe-evaluation-2.lsp).
+     (let ((name (clautolisp.autolisp-runtime:autolisp-symbol-print-name object)))
+       (if (and (not princp) (find #\\ name))
+           (with-output-to-string (out)
+             (loop for c across name do (when (char= c #\\) (write-char c out)) (write-char c out)))
+           name)))
     ((typep object 'autolisp-subr)
      (format nil "#<SUBR ~A>" (autolisp-subr-name object)))
     ((typep object 'autolisp-usubr)
@@ -7554,10 +7561,11 @@ Companion to %HOST-SYSVAR-STRING."
   ;; symbols. FORMAT 0 = symbols, 1 = strings. With LIST, the return
   ;; is restricted to the supplied names; unbound names map to nil.
   ;; 2 gives strings as 1 does, on AutoCAD 2022 and BricsCAD V25 / V26
-  ;; (catalogue case 216); other numbers are not measured.
-  (let ((format (if (eql format-flag 2)
-                    1
-                    (require-int32 format-flag "ATOMS-FAMILY")))
+  ;; (catalogue case 216), so does 3; -1 on BricsCAD alone (probe-evaluation-2.lsp, 2026-12-30).
+  (let ((format (let ((flag (require-int32 (%truncated-index format-flag "ATOMS-FAMILY") "ATOMS-FAMILY")))
+                  (when (minusp flag)
+                    (%divergence "only-argument" "ATOMS-FAMILY" "a format below 0" "an error" "strings"))
+                  (if (or (< 1 flag) (and (minusp flag) (%bricscad-product-p))) 1 flag)))
         (filter symbol-list))
     (when filter (require-proper-list filter "ATOMS-FAMILY"))
     (labels ((render (name)
@@ -7573,14 +7581,12 @@ Companion to %HOST-SYSVAR-STRING."
         (filter
          (mapcar (lambda (sym)
                    (let* ((name (cond
-                                  ((typep sym 'autolisp-symbol)
-                                   (autolisp-symbol-name sym))
                                   ((typep sym 'autolisp-string)
                                    (autolisp-string-value sym))
                                   (t (signal-builtin-argument-error
                                       :invalid-symbol-argument
                                       "ATOMS-FAMILY"
-                                      "ATOMS-FAMILY list element must be a symbol or string, got ~S."
+                                      "ATOMS-FAMILY list element must be a string, got ~S."
                                       sym))))
                           ;; Names given as STRINGS are matched case-insensitively,
                           ;; as AutoCAD and BricsCAD both do: (atoms-family 1
@@ -9159,7 +9165,10 @@ none."
     (%divergence "nil-argument" "GETVAR" "nil" "an error" "nil")
     (when (%bricscad-product-p)
       (return-from builtin-getvar nil)))
-  (let ((string (%string-or-symbol-name name "GETVAR")))
+  ;; A symbol is taken by its name, on BricsCAD V25 as well (probe-evaluation-2.lsp, 2026-12-30); so by SETVAR.
+  (let ((string (if (typep name 'autolisp-symbol)
+                    (autolisp-symbol-name name)
+                    (%string-or-symbol-name name "GETVAR"))))
     (when (%lispsys-name-p string)
       ;; Absent under strict: nil, without a diagnostic, so that code guarded
       ;; by (getvar "LISPSYS") takes its portable branch.
@@ -9189,7 +9198,9 @@ AutoCAD's, the value governs the NEXT session (restart-level)."
                           (princ-to-string value)))))
 
 (defun builtin-setvar (name value)
-  (let ((string (autolisp-string-value (require-string name "SETVAR"))))
+  (let ((string (if (and name (typep name 'autolisp-symbol))
+                    (autolisp-symbol-name name)
+                    (autolisp-string-value (require-string name "SETVAR")))))
     (when (%lispsys-name-p string)
       (when (clautolisp.autolisp-runtime:foreign-operators-absent-p)
         ;; as for any unknown variable

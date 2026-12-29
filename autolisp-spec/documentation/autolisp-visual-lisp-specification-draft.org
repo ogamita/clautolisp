@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.130
+#+VERSION: 0.14.131
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,19 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: special forms and odd arguments
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-30 (~probe-evaluation.lsp~, ~probe-evaluation-2.lsp~).
+- ~defun~ and ~lambda~: the parameters must be symbols of different names, neither ~nil~ nor ~T~. A parameter that also stands after the ~/~ keeps its value. A local variable may be named twice. ~nil~, ~T~ or a second ~/~ among the local variables is an error on AutoCAD, not on BricsCAD.
+- A function without a body is an error on AutoCAD; on BricsCAD it answers ~nil~.
+- ~cond~ looks at the form of all its clauses before the first is evaluated: ~(cond (T 1) 5)~ is an error on both. A dotted clause is an error on AutoCAD; BricsCAD passes over its end.
+- ~setq~ with an odd number of arguments, or a place that is no symbol: BricsCAD gives the pairs before the fault their values, AutoCAD does nothing. ~(setq T 2)~ changes ~T~ on AutoCAD (not followed), and is an error on BricsCAD.
+- ~foreach~ refuses ~T~ and ~nil~ as its variable, also for an empty list.
+- A form with a dotted end, ~(progn 1 . 2)~, is an error on AutoCAD; BricsCAD passes over the end (not followed).
+- ~read~: a name that begins with a dot is an error, in ~(a .b)~ too. ~(read)~ is ~nil~.
+- ~getvar~ and ~setvar~ take a symbol for the name of the variable, ~vl-string->list~ on AutoCAD only for a string.
+- ~atoms-family~: the elements of the list must be strings; the formats 2 and 3 are as 1. BricsCAD also takes ~-1~ and ~1.0~.
+- A backslash in the name of a symbol is printed twice.
 
 *** Measured: files
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), both at ~LISPSYS~ 0, 2026-12-30 (~probe-file-functions.lsp~).

@@ -534,7 +534,11 @@ Never fails: an unhandled form becomes an interpreter call on itself."
           ;; Pairs, left to right, yielding the LAST value assigned.
           ;; No or an odd argument count is the interpreter's error to signal,
           ;; not ours -- fall back rather than invent a second diagnostic.
-          (if (or (null arguments) (oddp (length arguments)))
+          (if (or (null arguments)
+                  (oddp (length arguments))
+                  (loop for (place) on arguments by #'cddr
+                        thereis (or (not (typep place 'autolisp-symbol))
+                                    (string= "T" (clautolisp.autolisp-runtime:autolisp-symbol-name place)))))
               (%fallback form context-var)
               `(let ((%value nil))
                  (declare (ignorable %value))
@@ -643,7 +647,8 @@ Never fails: an unhandled form becomes an interpreter call on itself."
             (%lexical-refuse "FOREACH rebinds a local"))
           (cond
             ((not (and (>= (length arguments) 2)
-                       (typep (first arguments) 'autolisp-symbol)))
+                       (typep (first arguments) 'autolisp-symbol)
+                       (string/= "T" (clautolisp.autolisp-runtime:autolisp-symbol-name (first arguments)))))
              (%fallback form context-var))
             ((cddr arguments)
              ;; The list form is evaluated outside the loop's frame, as the
@@ -873,6 +878,9 @@ Never fails: an unhandled form becomes an interpreter call on itself."
          ((string= name "COND")
           ;; A clause with only a test yields the test's value; otherwise
           ;; the clause body's last value. No clause taken yields nil.
+          ;; A clause that is no proper list is the interpreter's.
+          (if (not (clautolisp.autolisp-runtime:cond-clauses-proper-p arguments))
+              (%fallback form context-var)
           `(block %cond
              ,@(mapcar
                 (lambda (clause)
@@ -885,7 +893,7 @@ Never fails: an unhandled form becomes an interpreter call on itself."
                                   '%test))))
                       `(progn ,(%fallback clause context-var))))
                 arguments)
-             nil))
+             nil)))
 
          ;; A form whose operator names a special operator has UNEVALUATED
          ;; operands -- (defun f (x) ...) -- so it must never reach the

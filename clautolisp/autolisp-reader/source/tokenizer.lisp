@@ -701,6 +701,11 @@ reader-printer, 2026-11-17 / 2026-12-10)."
 ends a symbol's name at its first dot and drops the rest of the token
 (probe reader-printer, 2026-11-17): a.b is A, (a.b) is (A), 1.5.2 is the
 symbol 1, +.5 the symbol +. BricsCAD keeps the dots (A.B, 1.5.2, +.5)."
+  ;; No symbol begins with a dot: .b, a list (a .b) too, is an error on both products (probe-evaluation-2.lsp, 2026-12-30).
+  (when (and (char= #\. (char lexeme 0)) (reader-dialect-feature :real-needs-integer-part))
+    (error 'simple-error
+           :format-control "Misplaced dot in ~A~@[ (line ~D)~]."
+           :format-arguments (list lexeme (and span (source-span-start-line span)))))
   (let* ((dot (position #\. lexeme))
          (name (if (and dot (> dot 0)
                         (reader-dialect-feature :symbol-ends-at-dot))

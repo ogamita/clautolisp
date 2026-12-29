@@ -1715,6 +1715,35 @@ A program that works on one product finds no file on the other.
 
 - probe: probes/sunset/probe-file-functions.lsp
 
+** =[function-definition]= --- A function without a body, or with odd local variables
+
+*** Message
+
+: [function-definition] in C:DEMO: DEFUN given no expression for the body: an error on AutoCAD, a function that gives nil on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: a warning.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+(defun f ()) and (lambda ()) are errors on AutoCAD 2022; on BricsCAD V25 the function answers
+nil. nil, T, a number or a second / among the local variables is an error on AutoCAD, BricsCAD
+takes it. The AutoCAD dialects signal, the others do as BricsCAD.
+
+*** Why it matters
+
+A function left to be written stops the loading of the file on AutoCAD.
+
+*** References
+
+- probe: probes/sunset/probe-evaluation.lsp
+- probe: probes/sunset/probe-evaluation-2.lsp
+
 ** =[nil-argument]= --- nil given to a function that takes a name
 
 *** Message

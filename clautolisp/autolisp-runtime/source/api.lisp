@@ -4321,9 +4321,50 @@ every existing AutoLISP defun."
            :invalid-rest-parameter
            "AutoLISP lambda list: rest-parameter after `&REST' must be a symbol, got ~S."
            (first rest-slice))))
+      (check-parameters lambda-list required locals slash-pos)
+      ;; A parameter that is a local as well keeps its value (probe-evaluation.lsp, 2026-12-30).
       (values required
               (when amp-pos (first rest-slice))
-              locals))))
+              (if (some (lambda (local) (member local required)) locals)
+                  (remove-if (lambda (local) (member local required)) locals)
+                  locals)))))
+
+(defun check-parameters (lambda-list required locals slash-p)
+  "Signal when REQUIRED, the parameters of LAMBDA-LIST, are not symbols of different names, as both products do. T and what
+is no symbol among LOCALS, and a second /, are errors on AutoCAD (probe-evaluation-2.lsp, 2026-12-30)."
+  (when (loop for (parameter . more) on required
+                thereis (or (null parameter)
+                            (not (typep parameter 'autolisp-symbol))
+                            (autolisp-true-symbol-p parameter)
+                            (member parameter more)))
+    (signal-autolisp-runtime-error
+     :invalid-lambda-list
+     "The parameters of a function must be different symbols, got ~S."
+     lambda-list))
+  (when (and slash-p
+             (some (lambda (local)
+                     (or (null local)
+                         (not (typep local 'autolisp-symbol))
+                         (autolisp-true-symbol-p local)
+                         (autolisp-slash-symbol-p local)))
+                   locals))
+    (report-vendor-divergence "function-definition" "DEFUN" "nil, T, a second / or no symbol among the local variables"
+                              "an error" "they are taken")
+    (when (eq :autocad (ignore-errors (%current-dialect-product)))
+      (signal-autolisp-runtime-error
+       :invalid-lambda-list "The local variables of a function must be symbols, got ~S." lambda-list))))
+
+(defun autolisp-true-symbol-p (symbol)
+  (and (typep symbol 'autolisp-symbol) (string= "T" (autolisp-symbol-name symbol))))
+
+(defun check-function-body (body operator)
+  "BODY, that of a function OPERATOR defines, is empty: an error on AutoCAD; on BricsCAD the function gives nil."
+  (unless body
+    (report-vendor-divergence "function-definition" operator "no expression for the body" "an error"
+                              "a function that gives nil")
+    (when (eq :autocad (ignore-errors (%current-dialect-product)))
+      (signal-autolisp-runtime-error
+       :wrong-number-of-arguments "~A expects at least one expression after the parameters." operator))))
 
 (defun usubr-lambda-list-split (function)
   "SPLIT-USUBR-LAMBDA-LIST for FUNCTION, computed once and remembered.
@@ -4750,11 +4791,22 @@ returning the last form's value. Outside a session this is AUTOLISP-EVAL-PROGN."
 
 (defun eval-setq-form (arguments context)
   ;; (setq) is an error on both products, as an odd count is (case 230).
-  (unless (and arguments (evenp (length arguments)))
+  ;; BricsCAD gives the pairs before the fault their values, AutoCAD none; T is a place on AutoCAD only
+  ;; (probe-evaluation-2.lsp, 2026-12-30).
+  (unless (and arguments
+               (evenp (length arguments))
+               (loop for (place) on arguments by #'cddr
+                     always (and (typep place 'autolisp-symbol)
+                                 (not (and (autolisp-true-symbol-p place)
+                                           (eq :bricscad (ignore-errors (%current-dialect-product context))))))))
+    (when (and arguments (eq :bricscad (ignore-errors (%current-dialect-product context))))
+      (loop for (place . more) on arguments by #'cddr
+            while (and more (typep place 'autolisp-symbol) (not (autolisp-true-symbol-p place)))
+            do (set-variable place (autolisp-eval (first more) context) context)))
     (signal-autolisp-runtime-error
      :invalid-setq-arguments
-     "SETQ expects pairs of a symbol and a value, got ~D argument~:P."
-     (length arguments)))
+     "SETQ expects pairs of a symbol and a value, got ~S."
+     arguments))
   (let ((result nil)
         ;; Source-aware-defun-documentation: the parser's preceding-doc
         ;; (if any) belongs to the *first* name in a multi-pair setq.
@@ -5473,13 +5525,31 @@ expression has the error handling of a script line. Returns NIL."
           (autolisp-eval (third arguments) context)
           nil)))
 
-(defun eval-cond-form (arguments context)
-  (dolist (clause arguments nil)
+(defun cond-clauses-proper-p (clauses)
+  "Whether each of CLAUSES is a list with an element and a proper end."
+  (loop for clause in clauses
+        always (and (consp clause)
+                    (loop for tail = (cdr clause) then (cdr tail)
+                          while (consp tail)
+                          finally (return (null tail))))))
+
+(defun %checked-cond-clauses (clauses context)
+  "CLAUSES, not all proper: both products look at all of them before the first is evaluated, and refuse one that is no list.
+BricsCAD passes over the end of a dotted one (probe-evaluation-2.lsp, 2026-12-30)."
+  (dolist (clause clauses)
     (unless (consp clause)
       (signal-autolisp-runtime-error
        :invalid-cond-clause
        "COND clause must be a non-empty list, got ~S."
-       clause))
+       clause)))
+  (report-vendor-divergence "improper-list" "COND" "a dotted clause" "an error" "its end ignored")
+  (unless (eq :bricscad (ignore-errors (%current-dialect-product context)))
+    (signal-autolisp-runtime-error
+     :invalid-cond-clause "COND clause must be a proper list, got ~S." (find-if (lambda (c) (cdr (last c))) clauses)))
+  (mapcar (lambda (clause) (loop for tail = clause then (cdr tail) while (consp tail) collect (car tail))) clauses))
+
+(defun eval-cond-form (arguments context)
+  (dolist (clause (if (cond-clauses-proper-p arguments) arguments (%checked-cond-clauses arguments context)) nil)
     (let ((test-value (autolisp-eval (first clause) context)))
       (when (autolisp-true-p test-value)
         (return
@@ -5662,7 +5732,7 @@ there, so nothing diverges."
      (length arguments)))
   (let ((name (first arguments))
         (body (cddr arguments)))
-    (unless (typep name 'autolisp-symbol)
+    (unless (and (typep name 'autolisp-symbol) (not (autolisp-true-symbol-p name)))
       (signal-autolisp-runtime-error
        :invalid-foreach-binding
        "FOREACH binding name must be an AutoLISP symbol, got ~S."
@@ -6173,11 +6243,12 @@ NIL SITE -- the interpreter's LAMBDA, and a lambda DESIGNATOR made into a
 function by MAPCAR, APPLY and the like -- takes the site of the SOURCE,
 ARGUMENTS itself (LAMBDA-SOURCE-SITE), so those closures share one
 decision as well (function-lambda-designator-recompiled-per-call)."
-  (unless (>= (length arguments) 2)
+  (unless arguments
     (signal-autolisp-runtime-error
      :wrong-number-of-arguments
      "LAMBDA expects a lambda list and at least one body form, got ~D arguments."
      (length arguments)))
+  (check-function-body (rest arguments) "LAMBDA")
   (maybe-warn-about-rest-separator (first arguments) "LAMBDA")
   (unless site
     (setf site (lambda-source-site arguments)))
@@ -6302,10 +6373,15 @@ decision as well (function-lambda-designator-recompiled-per-call)."
        name))
     (maybe-warn-about-rest-separator lambda-list "DEFUN"
                                      (autolisp-symbol-name name))
+    (check-function-body body "DEFUN")
     (let ((function (make-autolisp-usubr (autolisp-symbol-name name)
                                          lambda-list
                                          body
                                          context)))
+      ;; what is wrong with the parameters is found when the function is defined; the rest is left to the call
+      (when (and (consp lambda-list) (null (cdr (last lambda-list)))
+                 (notany #'autolisp-ampersand-symbol-p lambda-list))
+        (usubr-lambda-list-split function))
       (set-function name function context)
       ;; SPEED 3: compile now rather than once hot. Deliberately AFTER
       ;; SET-FUNCTION, so a self-recursive function resolves its own name

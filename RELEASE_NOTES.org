@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.297 / alfe 2.6.297 /
-read-autolisp 2.6.297). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.298 / alfe 2.6.298 /
+read-autolisp 2.6.298). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2204,6 +2204,14 @@ all. Names with * or ? give nil instead of an error. A file that is open is neit
 Windows. FINDFILE of a folder has no separator at its end; VL-FILE-SYSTIME of a folder is nil. VL-DIRECTORY-FILES knows "*.", names
 without extension, and the selector 2. On AutoCAD what is written can be read at once. At LISPSYS 0 Ctrl-Z ends a text file, a CR
 alone ends a line on AutoCAD, and WRITE-CHAR writes the low byte. New warning: file-answer.
+
+*2.6.298*: *Special forms given odd arguments.* As AutoCAD 2022 and BricsCAD V25, each under its dialects. *A parameter that is
+named again after the / keeps its value*: (defun f (x / x) x) gave nil. Parameters with the same name, or that are no symbols, are
+an error when the function is defined. COND looks at all its clauses before it evaluates the first, and refuses one that is no list.
+FOREACH refuses T. DEFUN and LAMBDA without a body are errors on AutoCAD, functions that give nil on BricsCAD. SETQ with a fault
+gives the pairs before it their values on BricsCAD. READ refuses a name that begins with a dot, also in (a .b), and (read) is nil.
+GETVAR and SETVAR take a symbol for the name of the variable. ATOMS-FAMILY refuses symbols in its list. A backslash in the name of a
+symbol is printed twice. New warning: function-definition.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
