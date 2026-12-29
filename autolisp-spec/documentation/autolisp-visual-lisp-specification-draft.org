@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.141
+#+VERSION: 0.14.142
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,22 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: errors within DIESEL, and blanks in angles
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-diesel-errors.lsp~, ~probe-random-texts.lsp~), with ~(menucmd "M=…")~, which works on BricsCAD as well.
+- The text of an error has a blank on each side: ~" $(+,??) "~ for arguments that do not suit, ~" $(NOSUCH)?? "~ for an unknown function. A blank before or after the name belongs to it: ~$( +,1,2)~ is ~" $( +)?? "~.
+- An error within a call: on AutoCAD its text is the argument of the outer call, ~$(strlen,$(nosuch,1))~ is 13. On BricsCAD the outer calls are errors as well, up to the outermost, and the text after it is dropped.
+- ~$(if)~ evaluates the condition, then only the argument that it gives. The condition loses its fraction: ~$(if,0.4,a,b)~ is ~b~.
+- ~$(getvar)~ of an unknown name is an error. Blanks before the name are passed over, those after it on BricsCAD only.
+- ~$(+)~ and ~$(-)~ without arguments are 0. ~$(substr,…)~ with a start below 1 is empty, ~$(index,-1,…)~ an error. ~$(fix,1e20)~ is -2147483648. ~1d2~ is a number like ~1e2~.
+- More arguments than the function takes: passed over by ~$(rtos)~ and ~$(angtos)~ on both; by ~$(getvar)~, ~$(strlen)~ and ~$(upper)~ on AutoCAD, errors on BricsCAD. ~$(upper)~ without an argument is empty on AutoCAD.
+- More than nine arguments, or a call that is not closed: ~menucmd~ answers ~nil~ on AutoCAD, on BricsCAD the text so far and ~$?~.
+- Numbers have 8 decimals at most and 16 digits in all on AutoCAD, 12 decimals on BricsCAD. From 1e16 on AutoCAD writes ~1.00000000E+20~, BricsCAD all the digits.
+- A unit that there is not: ~$(rtos,1.5,9,3)~ is ~1 1/2"~ on AutoCAD, ~1.500~ on BricsCAD; ~$(angtos,1,9,2)~ is empty and ~57.30~. A negative precision is 0.
+- Quotes outside of calls are taken away, a pair of them within quotes is one.
+- ~$(linelen)~ is 240 on AutoCAD 2022; BricsCAD does not know it.
+- ~angtof~ on AutoCAD reads blanks after a mark, before the last number: ~45d30' 15"~, ~45d 30'~, ~N 45d 30' E~, but not ~45d 30' 15"~; a blank before an angle with marks makes it ~nil~. BricsCAD reads none of these, but blanks at the start, and before the letter of a single number: ~45 d~, ~45 g~, ~1.5 r~, which are ~nil~ on AutoCAD. Both read ~- 45d~.
+- ~read~ on BricsCAD takes ~.~ alone for a symbol, and ~';3~ for ~(quote nil)~; both are errors on AutoCAD. Clautolisp gives the error everywhere.
 
 *** Measured: arguments at random, and the order of sorting
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-random-calls.lsp~, ~probe-random-calls-2.lsp~, ~probe-order-of-sorting.lsp~).

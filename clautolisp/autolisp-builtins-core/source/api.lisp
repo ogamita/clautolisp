@@ -7408,7 +7408,26 @@ read, --45 is 45."
                 (setf i j whole nil scale (if negative (+ scale power) (- scale power)))))))
         (values (* sign value (expt 10 (- scale))) i whole)))))
 
-(defun %degrees-of-marks (text)
+(defun %without-blanks-in-angle (text bearing-p)
+  "TEXT, an angle with marks -- in a bearing with BEARING-P --, without the blanks that the product allows: after a sign at
+the start on both, on AutoCAD also after a mark, before the last number, 45d30' 15\", on BricsCAD before a mark of degrees
+that stands alone, 45 d (probe-diesel-errors.lsp, 2026-12-29)."
+  (let* ((start (if (and (plusp (length text)) (find (char text 0) "+-")) 1 0))
+         (body (if (plusp start) (string-left-trim " " (subseq text 1)) text))
+         (blank (position-if (lambda (c) (find c '(#\Space #\Tab))) body))
+         (after (and blank (plusp blank) (position-if-not (lambda (c) (find c '(#\Space #\Tab))) body :start blank)))
+         (rest (and after (subseq body after))))
+    (flet ((mark-p (c) (find c "dD'\"")))
+      (cond ((null after))
+            ((and (mark-p (char body (1- blank))) (< 1 (length rest)) (= (1- (length rest)) (or (position-if #'mark-p rest) -1)))
+             (%divergence "number-text" "ANGTOF" "a blank after a mark, 45d 30'" "it is read" "nil")
+             (unless (%bricscad-product-dialect-p) (setf body (concatenate 'string (subseq body 0 blank) rest))))
+            ((and (string-equal rest "d") (not bearing-p) (every (lambda (c) (find c " .0123456789")) (subseq body 0 after)))
+             (%divergence "number-text" "ANGTOF" "a blank before a mark, 45 d" "nil" "it is read")
+             (when (%bricscad-product-dialect-p) (setf body (concatenate 'string (subseq body 0 blank) rest))))))
+    (concatenate 'string (subseq text 0 start) body)))
+
+(defun %degrees-of-marks (text &optional bearing-p &aux (text (%without-blanks-in-angle text bearing-p)))
   "The degrees of TEXT, numbers with the marks d ' and \", in that order and each at most once: 45d30'15.5\", 45', .5d.
 Only the last number may have a fraction. NIL for anything else. The later ones may have a sign on AutoCAD:
 45d-30' is 44.5, nil on BricsCAD."
@@ -7440,7 +7459,7 @@ the units of MODE on AutoCAD, in degrees on BricsCAD."
                (or (char-equal c west) (and (char-equal c #\W) (not (eq (%vendor-product) :autocad)))))
              (body-degrees (body)
                (multiple-value-bind (number end) (%split-angle-number body 0)
-                 (cond ((or (null number) (< end (length body))) (%degrees-of-marks body))
+                 (cond ((or (null number) (< end (length body))) (%degrees-of-marks body t))
                        ((not (member mode '(2 3))) number)
                        (t (%divergence "number-text" "ANGTOF" "a bearing without marks in grads or radians"
                                        "its number is in these units" "it is in degrees")
@@ -7471,6 +7490,8 @@ g for grads, r for radians, or be a bearing: MODE is for a number alone (probe-n
   (or (%angle-of-bearing text mode)
       (multiple-value-bind (number end) (%split-angle-number text 0)
         (let ((rest (if number (subseq text end) "")))
+          (when (and (%bricscad-product-dialect-p) (member (string-left-trim " " rest) '("g" "r") :test #'string-equal))
+            (setf rest (string-left-trim " " rest)))
           (cond ((null number) nil)
                 ((string= rest "") (%mode-degrees number mode))
                 ((string-equal rest "g") (%mode-degrees number 2))
@@ -7482,12 +7503,18 @@ g for grads, r for radians, or be a bearing: MODE is for a number alone (probe-n
 reads < before it, << before degrees and <<< before the units of MODE; the last two are from the east
 counterclockwise."
   (let* ((blanks '(#\Space #\Tab #\Newline #\Return))
+         ;; a blank before an angle with marks, not before a mere number: nil on AutoCAD
+         (refused (and (plusp (length text)) (find (char text 0) blanks) (not (%bricscad-product-dialect-p))
+                       (find-if (lambda (c) (find c "dD'\"")) text) (find (char (string-left-trim blanks text) 0) "+-.0123456789")))
          (text (string-trim blanks text))
          (angles (or (position #\< text :test-not #'char=) (length text)))
          (rest (string-left-trim blanks (subseq text angles))))
     (when (plusp angles)
       (%divergence "number-text" "ANGTOF" "an angle after <" "it is read" "nil")
       (when (or (%bricscad-product-dialect-p) (> angles 3)) (return-from %angle-of-text nil)))
+    (when refused
+      (%divergence "number-text" "ANGTOF" "a blank before an angle with marks" "nil" "it is read")
+      (return-from %angle-of-text nil))
     (let ((degrees (if (= angles 2)
                        ;; degrees, whatever follows the number
                        (multiple-value-bind (number end) (%split-angle-number rest 0)

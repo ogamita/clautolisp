@@ -83,48 +83,89 @@ is, and \"\" inside quotes is one double quote."
     (and dialect
          (eq :bricscad (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))))
 
-(defun diesel-evaluate (text)
+(defun %evaluate-diesel (text top-p)
   "Evaluate every $(FUNCTION,ARG,...) in the DIESEL string TEXT, innermost
-first; the text around the calls is copied. A call that is not closed makes
+first; the text around the calls is copied, at the top (TOP-P) without its
+quotes. The second value is true when a call failed: on BricsCAD the text
+ends there. A call that is not closed, or has more than nine arguments, makes
 the whole result NIL on AutoCAD (menucmd returns nil); BricsCAD prints $?
-there and stops -- both measured."
-  (block evaluate
-    (with-output-to-string (out)
-      (let ((i 0) (n (length text)))
-        (loop while (< i n)
-              do (let ((c (char text i)))
-                   (cond
-                     ((and (char= c #\$) (< (1+ i) n) (char= (char text (1+ i)) #\())
-                      (multiple-value-bind (segments end) (%diesel-split-arguments text (+ i 2))
-                        (when (null segments)
-                          (unless (%diesel-bricscad-p)
-                            (return-from evaluate nil))
-                          (write-string "$?" out)
-                          (loop-finish))
-                        (let ((result (%diesel-call segments)))
-                          (unless result (return-from evaluate nil))
-                          (write-string result out))
-                        (setf i end)))
-                     (t (write-char c out) (incf i)))))))))
+there and stops. Measured with AutoCAD 2022 and BricsCAD V25:
+probe-diesel-errors.lsp, 2026-12-29."
+  (let* ((failed nil) (in-quote nil) (bricscad (%diesel-bricscad-p))
+         (result
+           (block evaluate
+             (with-output-to-string (out)
+               (let ((i 0) (n (length text)))
+                 (loop while (< i n)
+                       do (let ((c (char text i)))
+                            (cond
+                              ((and (char= c #\$) (< (1+ i) n) (char= (char text (1+ i)) #\())
+                               (multiple-value-bind (segments end) (%diesel-split-arguments text (+ i 2))
+                                 (cond
+                                   ((and (null segments) in-quote (not bricscad)) (write-char c out) (incf i))
+                                   ((or (null segments) (< 10 (length segments)))
+                                    (%divergence "diesel-answer" "DIESEL" "a call that is not closed, or with more than nine arguments"
+                                                 "the whole is nil" "it is $?")
+                                    (unless bricscad (return-from evaluate nil))
+                                    (write-string "$?" out)
+                                    (loop-finish))
+                                   (t (multiple-value-bind (result call-failed) (%diesel-call segments)
+                                        (unless result (return-from evaluate nil))
+                                        (write-string result out)
+                                        (when call-failed
+                                          (setf failed t)
+                                          (when bricscad (loop-finish))))
+                                      (setf i end)))))
+                              ((char= c #\")
+                               (cond ((and in-quote (< (1+ i) n) (char= (char text (1+ i)) #\"))
+                                      (write-string (if top-p "\"" "\"\"") out) (incf i))
+                                     (t (setf in-quote (not in-quote)) (unless top-p (write-char c out))))
+                               (incf i))
+                              (t (write-char c out) (incf i))))))))))
+    (values result failed)))
+
+(defun diesel-evaluate (text)
+  "The value of the DIESEL string TEXT, or NIL."
+  (values (%evaluate-diesel text t)))
 
 (setf clautolisp.autolisp-runtime:*diesel-function* (lambda (text) (diesel-evaluate text)))
 
+(defun %report-failed-argument (name)
+  "Report the call of the function NAME with an argument that failed; true."
+  (%divergence "diesel-answer" (format nil "$(~A)" (string-upcase name)) "an argument that is an error"
+               "the text of the error is the argument" "the call is an error, and ends the whole text")
+  t)
+
 (defun %diesel-call (segments)
-  "The result of one call, or NIL when an argument held an unclosed call.
+  "The result of one call, or NIL when an argument held an unclosed call, and whether it failed.
 The error strings are AutoCAD's, measured (20261003T091920Z): padded with a
 space on each side, the function name upper-cased --
-\" $(NOSUCH)?? \", \" $(+,??) \"."
-  (let* ((name-text (diesel-evaluate (first segments)))
-         (evaluated (mapcar #'diesel-evaluate (rest segments))))
-    (when (or (null name-text) (member nil evaluated))
-      (return-from %diesel-call nil))
-    (let* ((name (string-trim " " name-text))
-           (args (mapcar #'%diesel-unquote evaluated))
-           (fn (gethash (string-downcase name) *diesel-functions*)))
-      (cond
-        ((null fn) (format nil " $(~A)?? " (string-upcase name)))
-        (t (handler-case (funcall fn args)
-             (error () (format nil " $(~A,??) " (string-upcase name)))))))))
+\" $(NOSUCH)?? \", \" $(+,??) \". On BricsCAD a call with an argument that failed
+fails, too; AutoCAD passes the error string on. $(if) evaluates only the
+argument that it gives."
+  (block call
+    (let ((failed nil))
+      (flet ((value (segment)
+               (multiple-value-bind (text text-failed) (%evaluate-diesel segment nil)
+                 (unless text (return-from call nil))
+                 (when text-failed (setf failed t))
+                 (%diesel-unquote text))))
+        (let* ((name (value (first segments)))
+               (fn (and (not (and (string-equal name "linelen") (%diesel-bricscad-p)))
+                        (gethash (string-downcase name) *diesel-functions*)))
+               (rest (rest segments))
+               (args (if (and (string-equal name "if") (<= 2 (length rest) 3))
+                         (let ((condition (ignore-errors (%diesel-integer (value (first rest))))))
+                           (cond ((null condition) '())
+                                 ((/= 0 condition) (list "1" (value (second rest))))
+                                 (t (list "0" "" (if (third rest) (value (third rest)) "")))))
+                         (mapcar #'value rest))))
+          (if (null fn)
+              (values (format nil " $(~A)?? " (string-upcase name)) t)
+              (handler-case (if (and failed (%report-failed-argument name) (%diesel-bricscad-p))
+                                (error '%diesel-bad-arguments)
+                                (values (funcall fn args) nil))
+                (error () (values (format nil " $(~A,??) " (string-upcase name)) t)))))))))
 
 ;;; --- values -----------------------------------------------------------------
 
@@ -149,25 +190,38 @@ the documented $(+,??)."
       (and (plusp digits) (= i n)))))
 
 (defun %diesel-number (text)
-  (let* ((trimmed (string-trim " " text))
+  (let* ((trimmed (substitute #\e #\d (string-trim " " text) :test #'char-equal)) ; 1d2 is 100, 1d is 1 on both products
+         (trimmed (if (and (search "d" text :test #'char-equal) (< 1 (length trimmed)))
+                      (string-right-trim "e" trimmed)
+                      trimmed))
          (value (and (%diesel-numeric-text-p trimmed)
                      (ignore-errors (parse-autolisp-real trimmed)))))
     (unless value (error '%diesel-bad-arguments))
     value))
 
 (defun %diesel-integer (text)
-  (truncate (%diesel-number text)))
+  "The number TEXT without its fraction; -2147483648 for one beyond 32 bits, on both products."
+  (let ((number (%diesel-number text)))
+    (if (<= -2147483648 number 2147483647) (values (truncate number)) -2147483648)))
 
 (defun %diesel-format-number (x)
   "A DIESEL numeric result: an integral value without a decimal point, any
-other with no trailing zeros and up to 8 decimals -- 12 under BricsCAD.
-Measured: $(/,1,3) is 0.33333333 on AutoCAD, 0.333333333333 on BricsCAD."
-  (let ((x (coerce x 'double-float))
-        (places (if (%diesel-bricscad-p) 12 8)))
-    (if (and (< (abs x) 1d15) (= x (ftruncate x)))
-        (format nil "~D" (truncate x))
-        (let ((s (string-right-trim "0" (format nil "~,vF" places x))))
-          (string-right-trim "." s)))))
+other with no trailing zeros and up to 8 decimals, 16 digits in all -- 12
+decimals under BricsCAD. Measured: $(/,1,3) is 0.33333333 on AutoCAD,
+0.333333333333 on BricsCAD, $(/,1e10,3) 3333333333.333334 and
+3333333333.333333492279, $(*,1e10,1e10) 1.00000000E+20 and
+100000000000000000000."
+  (let* ((exact (rational x)) (size (abs exact)) (bricscad (%diesel-bricscad-p)))
+    (cond ((and (>= size (expt 10 16)) (not bricscad))
+           (autolisp-string-value (builtin-rtos (coerce x 'double-float) 1 8)))
+          ((integerp exact) (format nil "~D" exact))
+          (t (let* ((places (if bricscad
+                                12
+                                (min 8 (- 16 (length (format nil "~D" (floor size)))))))
+                    (ticks (round (* size (expt 10 places)))))
+               (multiple-value-bind (whole rest) (floor ticks (expt 10 places))
+                 (string-right-trim "." (string-right-trim "0" (format nil "~:[~;-~]~D.~V,'0D" (and (minusp exact) (plusp ticks))
+                                                                       whole places rest)))))))))
 
 (defun %diesel-bool (flag) (if flag "1" "0"))
 
@@ -290,8 +344,14 @@ DDD / MON forms are the first three letters, as measured: Mar, Sep.")
   (unless (<= min (length args) max) (error '%diesel-bad-arguments)))
 
 (defun %diesel-fold (args fn)
-  (%diesel-arity args 1 9)
-  (%diesel-format-number (reduce fn (mapcar #'%diesel-number args))))
+  (%diesel-arity args 0 9)              ; $(+) is 0 on both products
+  (%diesel-format-number (if args (reduce fn (mapcar #'%diesel-number args)) 0)))
+
+(defun %diesel-arguments (args most)
+  "ARGS, on AutoCAD the first MOST of them: it passes over the others, which are an error on BricsCAD."
+  (when (> (length args) most)
+    (%divergence "diesel-answer" "DIESEL" "more arguments than the function takes" "they are passed over" "an error"))
+  (if (%diesel-bricscad-p) args (subseq args 0 (min most (length args)))))
 
 (define-diesel-function "+" (args) (%diesel-fold args #'+))
 (define-diesel-function "-" (args) (%diesel-fold args #'-))
@@ -331,7 +391,7 @@ DDD / MON forms are the first three letters, as measured: Mar, Sep.")
 
 (define-diesel-function "if" (args)
   (%diesel-arity args 2 3)
-  (if (/= 0 (%diesel-number (first args))) (second args) (or (third args) "")))
+  (if (/= 0 (%diesel-integer (first args))) (second args) (or (third args) "")))
 
 (define-diesel-function "eval" (args)
   (%diesel-arity args 1)
@@ -342,10 +402,14 @@ DDD / MON forms are the first three letters, as measured: Mar, Sep.")
   (format nil "~D" (%diesel-integer (first args))))
 
 (define-diesel-function "strlen" (args)
+  (setf args (%diesel-arguments args 1))
   (%diesel-arity args 1)
   (format nil "~D" (length (first args))))
 
 (define-diesel-function "upper" (args)
+  ;; $(upper) is "" on AutoCAD
+  (setf args (%diesel-arguments args 1))
+  (when (and (null args) (not (%diesel-bricscad-p))) (return-from diesel-function ""))
   (%diesel-arity args 1)
   (string-upcase (first args)))
 
@@ -358,8 +422,7 @@ DDD / MON forms are the first three letters, as measured: Mar, Sep.")
   (let* ((s (first args))
          (start (1- (%diesel-integer (second args))))
          (len (if (third args) (%diesel-integer (third args)) (length s))))
-    (when (minusp start) (error '%diesel-bad-arguments))
-    (if (>= start (length s))
+    (if (or (minusp start) (>= start (length s)))
         ""
         (subseq s start (min (length s) (+ start (max 0 len)))))))
 
@@ -368,7 +431,8 @@ DDD / MON forms are the first three letters, as measured: Mar, Sep.")
   (%diesel-arity args 2)
   (let ((items (uiop:split-string (second args) :separator ","))
         (k (%diesel-integer (first args))))
-    (if (< -1 k (length items)) (nth k items) "")))
+    (when (minusp k) (error '%diesel-bad-arguments))
+    (if (< k (length items)) (nth k items) "")))
 
 (define-diesel-function "nth" (args)
   ;; $(nth,WHICH,ARG0,...,ARG7). WHICH past the arguments is an ERROR on
@@ -380,31 +444,55 @@ DDD / MON forms are the first three letters, as measured: Mar, Sep.")
         (error '%diesel-bad-arguments))))
 
 (define-diesel-function "getvar" (args)
+  ;; An unknown name is an error. Blanks before it count for nothing, on BricsCAD those after it, too.
+  (setf args (%diesel-arguments args 1))
   (%diesel-arity args 1)
-  (let ((value (ignore-errors
-                (host-getvar (%sysvar-host (current-evaluation-host)) (first args)))))
+  (let* ((name (if (%diesel-bricscad-p) (string-trim " " (first args)) (string-left-trim " " (first args))))
+         (host (%sysvar-host (current-evaluation-host)))
+         (value (ignore-errors (host-getvar host name))))
+    (when (and (null value)
+               (or (string= name "") (find #\Space name)
+                   (null (ignore-errors (host-sysvar-access host name)))))
+      (error '%diesel-bad-arguments))
     (%diesel-sysvar-text value)))
 
 (define-diesel-function "getenv" (args)
   (%diesel-arity args 1)
   (or (uiop:getenv (first args)) ""))
 
+(defun %diesel-mode (text least most default autocad)
+  "The number TEXT as a mode from LEAST to MOST, or NIL without TEXT; for a greater one DEFAULT on BricsCAD, AUTOCAD elsewhere."
+  (let ((mode (and text (%diesel-integer text))))
+    (when (and mode (not (<= least mode most)))
+      (%divergence "diesel-answer" "DIESEL" "a unit that there is not"
+                   "feet and inches for $(rtos), nothing for $(angtos)" "decimal numbers, degrees"))
+    (cond ((null mode) nil)
+          ((<= least mode most) mode)
+          ((%diesel-bricscad-p) default)
+          ((> mode most) autocad)
+          (t mode))))
+
+(defun %diesel-precision (text)
+  (and text (max 0 (%diesel-integer text))))
+
 (define-diesel-function "rtos" (args)
-  (%diesel-arity args 1 3)
+  ;; more arguments are passed over
+  (%diesel-arity args 1 9)
   (autolisp-string-value
    (builtin-rtos (%diesel-number (first args))
-                 (and (second args) (%diesel-integer (second args)))
-                 (and (third args) (%diesel-integer (third args)))
+                 (%diesel-mode (second args) 1 5 2 4)
+                 (%diesel-precision (third args))
                  t)))
 
 (define-diesel-function "angtos" (args)
-  (%diesel-arity args 1 3)
-  (autolisp-string-value
-   (builtin-angtos (%diesel-number (first args))
-                   (and (second args) (%diesel-integer (second args)))
-                   (and (third args) (%diesel-integer (third args)))
-                   ;; ANGBASE and ANGDIR count on AutoCAD only (2026-12-29)
-                   (%bricscad-product-p))))
+  (%diesel-arity args 1 9)
+  (let ((angle (%diesel-number (first args)))
+        (mode (%diesel-mode (second args) 0 4 0 :none)) ; $(angtos,1,9) is "" on AutoCAD
+        (precision (%diesel-precision (third args))))
+    (if (eq mode :none)
+        ""
+        ;; ANGBASE and ANGDIR count on AutoCAD only (2026-12-29)
+        (autolisp-string-value (builtin-angtos angle mode precision (%bricscad-product-p))))))
 
 (define-diesel-function "edtime" (args)
   ;; $(edtime,TIME,PICTURE): TIME a Julian date (the DATE sysvar); 0 = now.
@@ -415,3 +503,7 @@ DDD / MON forms are the first three letters, as measured: Mar, Sep.")
                          (host-getvar (%sysvar-host (current-evaluation-host)) "DATE"))))
                  (if (realp v) v (error '%diesel-bad-arguments)))))
     (%edtime jd (second args))))
+
+(define-diesel-function "linelen" (args)
+  ;; the width of the status line's text: AutoCAD 2022 answers 240, BricsCAD V25 has no such function
+  "240")

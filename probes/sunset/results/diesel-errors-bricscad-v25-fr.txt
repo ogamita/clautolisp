@@ -1,0 +1,431 @@
+product "BricsCAD"
+(ANGTOF "45 d30'" 0) -> nil errno 0
+(ANGTOF "45 d30'" 1) -> nil errno 0
+(ANGTOF "45 d30'" 2) -> nil errno 0
+(ANGTOF "45 d30'" 3) -> nil errno 0
+(ANGTOF "45 d30'" 4) -> nil errno 0
+(ANGTOF "45d 30'15\"" 0) -> nil errno 0
+(ANGTOF "45d 30'15\"" 1) -> nil errno 0
+(ANGTOF "45d 30'15\"" 2) -> nil errno 0
+(ANGTOF "45d 30'15\"" 3) -> nil errno 0
+(ANGTOF "45d 30'15\"" 4) -> nil errno 0
+(ANGTOF "45d30' 15\"" 0) -> nil errno 0
+(ANGTOF "45d30' 15\"" 1) -> nil errno 0
+(ANGTOF "45d30' 15\"" 2) -> nil errno 0
+(ANGTOF "45d30' 15\"" 3) -> nil errno 0
+(ANGTOF "45d30' 15\"" 4) -> nil errno 0
+(ANGTOF "45d 30' 15\"" 0) -> nil errno 0
+(ANGTOF "45d 30' 15\"" 1) -> nil errno 0
+(ANGTOF "45d 30' 15\"" 2) -> nil errno 0
+(ANGTOF "45d 30' 15\"" 3) -> nil errno 0
+(ANGTOF "45d 30' 15\"" 4) -> nil errno 0
+(ANGTOF "45d30 '" 0) -> nil errno 0
+(ANGTOF "45d30 '" 1) -> nil errno 0
+(ANGTOF "45d30 '" 2) -> nil errno 0
+(ANGTOF "45d30 '" 3) -> nil errno 0
+(ANGTOF "45d30 '" 4) -> nil errno 0
+(ANGTOF " 45d30'" 0) -> 0.79412481 errno 0
+(ANGTOF " 45d30'" 1) -> 0.79412481 errno 0
+(ANGTOF " 45d30'" 2) -> 0.79412481 errno 0
+(ANGTOF " 45d30'" 3) -> 0.79412481 errno 0
+(ANGTOF " 45d30'" 4) -> 0.79412481 errno 0
+(ANGTOF "45d30' " 0) -> 0.79412481 errno 0
+(ANGTOF "45d30' " 1) -> 0.79412481 errno 0
+(ANGTOF "45d30' " 2) -> 0.79412481 errno 0
+(ANGTOF "45d30' " 3) -> 0.79412481 errno 0
+(ANGTOF "45d30' " 4) -> 0.79412481 errno 0
+(ANGTOF "45d 30 ' 15 \"" 0) -> nil errno 0
+(ANGTOF "45d 30 ' 15 \"" 1) -> nil errno 0
+(ANGTOF "45d 30 ' 15 \"" 2) -> nil errno 0
+(ANGTOF "45d 30 ' 15 \"" 3) -> nil errno 0
+(ANGTOF "45d 30 ' 15 \"" 4) -> nil errno 0
+(ANGTOF "N 45d 30' E" 0) -> nil errno 0
+(ANGTOF "N 45d 30' E" 1) -> nil errno 0
+(ANGTOF "N 45d 30' E" 2) -> nil errno 0
+(ANGTOF "N 45d 30' E" 3) -> nil errno 0
+(ANGTOF "N 45d 30' E" 4) -> nil errno 0
+(ANGTOF "N 45d30' 15\" E" 0) -> nil errno 0
+(ANGTOF "N 45d30' 15\" E" 1) -> nil errno 0
+(ANGTOF "N 45d30' 15\" E" 2) -> nil errno 0
+(ANGTOF "N 45d30' 15\" E" 3) -> nil errno 0
+(ANGTOF "N 45d30' 15\" E" 4) -> nil errno 0
+(ANGTOF "N 45d 30' 15\" E" 0) -> nil errno 0
+(ANGTOF "N 45d 30' 15\" E" 1) -> nil errno 0
+(ANGTOF "N 45d 30' 15\" E" 2) -> nil errno 0
+(ANGTOF "N 45d 30' 15\" E" 3) -> nil errno 0
+(ANGTOF "N 45d 30' 15\" E" 4) -> nil errno 0
+(ANGTOF "N 45 d E" 0) -> nil errno 0
+(ANGTOF "N 45 d E" 1) -> nil errno 0
+(ANGTOF "N 45 d E" 2) -> nil errno 0
+(ANGTOF "N 45 d E" 3) -> nil errno 0
+(ANGTOF "N 45 d E" 4) -> nil errno 0
+(ANGTOF "N  45d  E" 0) -> nil errno 0
+(ANGTOF "N  45d  E" 1) -> nil errno 0
+(ANGTOF "N  45d  E" 2) -> nil errno 0
+(ANGTOF "N  45d  E" 3) -> nil errno 0
+(ANGTOF "N  45d  E" 4) -> nil errno 0
+(ANGTOF "N45dE" 0) -> 0.78539816 errno 0
+(ANGTOF "N45dE" 1) -> 0.78539816 errno 0
+(ANGTOF "N45dE" 2) -> 0.78539816 errno 0
+(ANGTOF "N45dE" 3) -> 0.78539816 errno 0
+(ANGTOF "N45dE" 4) -> 0.78539816 errno 0
+(ANGTOF "45 d" 0) -> 0.78539816 errno 0
+(ANGTOF "45 d" 1) -> 0.78539816 errno 0
+(ANGTOF "45 d" 2) -> 0.78539816 errno 0
+(ANGTOF "45 d" 3) -> 0.78539816 errno 0
+(ANGTOF "45 d" 4) -> 0.78539816 errno 0
+(ANGTOF "45d  30'" 0) -> nil errno 0
+(ANGTOF "45d  30'" 1) -> nil errno 0
+(ANGTOF "45d  30'" 2) -> nil errno 0
+(ANGTOF "45d  30'" 3) -> nil errno 0
+(ANGTOF "45d  30'" 4) -> nil errno 0
+(ANGTOF "45d\t30'" 0) -> nil errno 0
+(ANGTOF "45d\t30'" 1) -> nil errno 0
+(ANGTOF "45d\t30'" 2) -> nil errno 0
+(ANGTOF "45d\t30'" 3) -> nil errno 0
+(ANGTOF "45d\t30'" 4) -> nil errno 0
+(ANGTOF "45\td" 0) -> nil errno 0
+(ANGTOF "45\td" 1) -> nil errno 0
+(ANGTOF "45\td" 2) -> nil errno 0
+(ANGTOF "45\td" 3) -> nil errno 0
+(ANGTOF "45\td" 4) -> nil errno 0
+(ANGTOF "45 g" 0) -> 0.70685835 errno 0
+(ANGTOF "45 g" 1) -> 0.70685835 errno 0
+(ANGTOF "45 g" 2) -> 0.70685835 errno 0
+(ANGTOF "45 g" 3) -> 0.70685835 errno 0
+(ANGTOF "45 g" 4) -> 0.70685835 errno 0
+(ANGTOF "45g " 0) -> 0.70685835 errno 0
+(ANGTOF "45g " 1) -> 0.70685835 errno 0
+(ANGTOF "45g " 2) -> 0.70685835 errno 0
+(ANGTOF "45g " 3) -> 0.70685835 errno 0
+(ANGTOF "45g " 4) -> 0.70685835 errno 0
+(ANGTOF "1.5 r" 0) -> 1.50000000 errno 0
+(ANGTOF "1.5 r" 1) -> 1.50000000 errno 0
+(ANGTOF "1.5 r" 2) -> 1.50000000 errno 0
+(ANGTOF "1.5 r" 3) -> 1.50000000 errno 0
+(ANGTOF "1.5 r" 4) -> 1.50000000 errno 0
+(ANGTOF "1.5r " 0) -> 1.50000000 errno 0
+(ANGTOF "1.5r " 1) -> 1.50000000 errno 0
+(ANGTOF "1.5r " 2) -> 1.50000000 errno 0
+(ANGTOF "1.5r " 3) -> 1.50000000 errno 0
+(ANGTOF "1.5r " 4) -> 1.50000000 errno 0
+(ANGTOF "45d -30'" 0) -> nil errno 0
+(ANGTOF "45d -30'" 1) -> nil errno 0
+(ANGTOF "45d -30'" 2) -> nil errno 0
+(ANGTOF "45d -30'" 3) -> nil errno 0
+(ANGTOF "45d -30'" 4) -> nil errno 0
+(ANGTOF "45d-30'" 0) -> nil errno 0
+(ANGTOF "45d-30'" 1) -> nil errno 0
+(ANGTOF "45d-30'" 2) -> nil errno 0
+(ANGTOF "45d-30'" 3) -> nil errno 0
+(ANGTOF "45d-30'" 4) -> nil errno 0
+(ANGTOF "- 45d" 0) -> 5.49778714 errno 0
+(ANGTOF "- 45d" 1) -> 5.49778714 errno 0
+(ANGTOF "- 45d" 2) -> 5.49778714 errno 0
+(ANGTOF "- 45d" 3) -> 5.49778714 errno 0
+(ANGTOF "- 45d" 4) -> 5.49778714 errno 0
+(ANGTOF "-45d 30'" 0) -> nil errno 0
+(ANGTOF "-45d 30'" 1) -> nil errno 0
+(ANGTOF "-45d 30'" 2) -> nil errno 0
+(ANGTOF "-45d 30'" 3) -> nil errno 0
+(ANGTOF "-45d 30'" 4) -> nil errno 0
+(ANGTOF "+45d 30'" 0) -> nil errno 0
+(ANGTOF "+45d 30'" 1) -> nil errno 0
+(ANGTOF "+45d 30'" 2) -> nil errno 0
+(ANGTOF "+45d 30'" 3) -> nil errno 0
+(ANGTOF "+45d 30'" 4) -> nil errno 0
+(ANGTOF "45 30" 0) -> nil errno 0
+(ANGTOF "45 30" 1) -> nil errno 0
+(ANGTOF "45 30" 2) -> nil errno 0
+(ANGTOF "45 30" 3) -> nil errno 0
+(ANGTOF "45 30" 4) -> nil errno 0
+(ANGTOF "45d 30" 0) -> nil errno 0
+(ANGTOF "45d 30" 1) -> nil errno 0
+(ANGTOF "45d 30" 2) -> nil errno 0
+(ANGTOF "45d 30" 3) -> nil errno 0
+(ANGTOF "45d 30" 4) -> nil errno 0
+(ANGTOF "45d 30' 15" 0) -> nil errno 0
+(ANGTOF "45d 30' 15" 1) -> nil errno 0
+(ANGTOF "45d 30' 15" 2) -> nil errno 0
+(ANGTOF "45d 30' 15" 3) -> nil errno 0
+(ANGTOF "45d 30' 15" 4) -> nil errno 0
+(ANGTOF "45d30" 0) -> 0.52359878 errno 0
+(ANGTOF "45d30" 1) -> nil errno 0
+(ANGTOF "45d30" 2) -> nil errno 0
+(ANGTOF "45d30" 3) -> nil errno 0
+(ANGTOF "45d30" 4) -> nil errno 0
+(ANGTOF "45d30'15" 0) -> nil errno 0
+(ANGTOF "45d30'15" 1) -> nil errno 0
+(ANGTOF "45d30'15" 2) -> nil errno 0
+(ANGTOF "45d30'15" 3) -> nil errno 0
+(ANGTOF "45d30'15" 4) -> nil errno 0
+(ANGTOF "45d30.5'" 0) -> 0.79427025 errno 0
+(ANGTOF "45d30.5'" 1) -> 0.79427025 errno 0
+(ANGTOF "45d30.5'" 2) -> 0.79427025 errno 0
+(ANGTOF "45d30.5'" 3) -> 0.79427025 errno 0
+(ANGTOF "45d30.5'" 4) -> 0.79427025 errno 0
+(ANGTOF "45d 30.5'" 0) -> nil errno 0
+(ANGTOF "45d 30.5'" 1) -> nil errno 0
+(ANGTOF "45d 30.5'" 2) -> nil errno 0
+(ANGTOF "45d 30.5'" 3) -> nil errno 0
+(ANGTOF "45d 30.5'" 4) -> nil errno 0
+(ANGTOF "45d 30'15.5\"" 0) -> nil errno 0
+(ANGTOF "45d 30'15.5\"" 1) -> nil errno 0
+(ANGTOF "45d 30'15.5\"" 2) -> nil errno 0
+(ANGTOF "45d 30'15.5\"" 3) -> nil errno 0
+(ANGTOF "45d 30'15.5\"" 4) -> nil errno 0
+(ANGTOF "45' 30\"" 0) -> nil errno 0
+(ANGTOF "45' 30\"" 1) -> nil errno 0
+(ANGTOF "45' 30\"" 2) -> nil errno 0
+(ANGTOF "45' 30\"" 3) -> nil errno 0
+(ANGTOF "45' 30\"" 4) -> nil errno 0
+(ANGTOF "45'30\"" 0) -> 0.01323541 errno 0
+(ANGTOF "45'30\"" 1) -> 0.01323541 errno 0
+(ANGTOF "45'30\"" 2) -> 0.01323541 errno 0
+(ANGTOF "45'30\"" 3) -> 0.01323541 errno 0
+(ANGTOF "45'30\"" 4) -> 0.01323541 errno 0
+(ANGTOF "45 '" 0) -> nil errno 0
+(ANGTOF "45 '" 1) -> nil errno 0
+(ANGTOF "45 '" 2) -> nil errno 0
+(ANGTOF "45 '" 3) -> nil errno 0
+(ANGTOF "45 '" 4) -> nil errno 0
+(ANGTOF "30\" " 0) -> 0.00014544 errno 0
+(ANGTOF "30\" " 1) -> 0.00014544 errno 0
+(ANGTOF "30\" " 2) -> 0.00014544 errno 0
+(ANGTOF "30\" " 3) -> 0.00014544 errno 0
+(ANGTOF "30\" " 4) -> 0.00014544 errno 0
+(ANGTOF "S 45d 10' O" 0) -> nil errno 0
+(ANGTOF "S 45d 10' O" 1) -> nil errno 0
+(ANGTOF "S 45d 10' O" 2) -> nil errno 0
+(ANGTOF "S 45d 10' O" 3) -> nil errno 0
+(ANGTOF "S 45d 10' O" 4) -> nil errno 0
+(ANGTOF "s 45d e" 0) -> 5.49778714 errno 0
+(ANGTOF "s 45d e" 1) -> 5.49778714 errno 0
+(ANGTOF "s 45d e" 2) -> 5.49778714 errno 0
+(ANGTOF "s 45d e" 3) -> 5.49778714 errno 0
+(ANGTOF "s 45d e" 4) -> 5.49778714 errno 0
+(ANGTOF "N 90d 0' E" 0) -> nil errno 0
+(ANGTOF "N 90d 0' E" 1) -> nil errno 0
+(ANGTOF "N 90d 0' E" 2) -> nil errno 0
+(ANGTOF "N 90d 0' E" 3) -> nil errno 0
+(ANGTOF "N 90d 0' E" 4) -> nil errno 0
+(MENUCMD "M=$(if,1,ok,$(+,a))") -> "ok" errno 0
+(MENUCMD "M=$(if,0,$(+,a),ok)") -> "ok" errno 0
+(MENUCMD "M=$(if,1,ok,$(nosuch))") -> "ok" errno 0
+(MENUCMD "M=$(if,0,$(nosuch),ok)") -> "ok" errno 0
+(MENUCMD "M=$(if,1,$(+,a),ok)") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(if,$(+,a),1,2)") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(eq,$(nosuch),a)") -> " $(EQ,??) " errno 0
+(MENUCMD "M=$(strlen,$(nosuch,1))") -> " $(STRLEN,??) " errno 0
+(MENUCMD "M=$(strlen,$(getvar,foo))") -> " $(STRLEN,??) " errno 0
+(MENUCMD "M=$(strlen,x$(+,a)y)") -> " $(STRLEN,??) " errno 0
+(MENUCMD "M=$(eval,\"$(+,a)\")") -> " $(EVAL,??) " errno 0
+(MENUCMD "M=$(eval,\"$(+,1,2)\")") -> "3" errno 0
+(MENUCMD "M=$(strlen,$(eval,\"$(+,a)\"))") -> " $(STRLEN,??) " errno 0
+(MENUCMD "M=x$(+,a)y") -> "x $(+,??) " errno 0
+(MENUCMD "M=$(+,a)$(+,1,2)") -> " $(+,??) " errno 0
+(MENUCMD "M=$(substr,abc,0)") -> "" errno 0
+(MENUCMD "M=$(substr,abc,-1)") -> "" errno 0
+(MENUCMD "M=$(substr,abc,-246)") -> "" errno 0
+(MENUCMD "M=$(substr,abc,0,2)") -> "" errno 0
+(MENUCMD "M=$(substr,abc,-1,2)") -> "" errno 0
+(MENUCMD "M=$(substr,abc,1,0)") -> "" errno 0
+(MENUCMD "M=$(substr,abc,1,-1)") -> "" errno 0
+(MENUCMD "M=$(substr,abc,1.9)") -> "abc" errno 0
+(MENUCMD "M=$(substr,abc,0.9)") -> "" errno 0
+(MENUCMD "M=$(substr,abc,4)") -> "" errno 0
+(MENUCMD "M=$(substr,abc,9)") -> "" errno 0
+(MENUCMD "M=$(substr,,1)") -> "" errno 0
+(MENUCMD "M=$(substr,abc,2,99)") -> "bc" errno 0
+(MENUCMD "M=$(index,9,a)") -> "" errno 0
+(MENUCMD "M=$(index,-1,\"a,b\")") -> " $(INDEX,??) " errno 0
+(MENUCMD "M=$(index,1,\"a,b\")") -> "b" errno 0
+(MENUCMD "M=$(index,0,)") -> "" errno 0
+(MENUCMD "M=$(index,1.9,\"a,b,c\")") -> "b" errno 0
+(MENUCMD "M=$(nth,-1,a,b)") -> " $(NTH,??) " errno 0
+(MENUCMD "M=$(nth,1.9,a,b,c)") -> "b" errno 0
+(MENUCMD "M=$(nth,3,a,b,c)") -> " $(NTH,??) " errno 0
+(MENUCMD "M=$(nth,x,a,b,c)") -> " $(NTH,??) " errno 0
+(MENUCMD "M=$(nth,$(+,a),a,b,c)") -> " $(NTH,??) " errno 0
+(MENUCMD "M=$(nth,\"$(\",a,b,c)") -> " $(NTH,??) " errno 0
+(MENUCMD "M=$(index,x,\"a,b\")") -> " $(INDEX,??) " errno 0
+(MENUCMD "M=$(getvar,)") -> " $(GETVAR,??) " errno 0
+(MENUCMD "M=$(getvar)") -> " $(GETVAR,??) " errno 0
+(MENUCMD "M=$(getvar,osmode,1)") -> " $(GETVAR,??) " errno 0
+(MENUCMD "M=$(getvar, osmode)") -> "0" errno 0
+(MENUCMD "M=$(getvar,osmode )") -> "0" errno 0
+(MENUCMD "M=$(getvar,OSMODE)") -> "0" errno 0
+(MENUCMD "M=$(getvar,ltscale)") -> "1" errno 0
+(MENUCMD "M=$(getvar,lastpoint)") -> "0,0,0" errno 0
+(MENUCMD "M=$(getvar,clayer)") -> "0" errno 0
+(MENUCMD "M=$(getvar,insbase)") -> "0,0,0" errno 0
+(MENUCMD "M=$(getvar,dimpost)") -> "" errno 0
+(MENUCMD "M=$(getvar,errno)") -> "0" errno 0
+(MENUCMD "M=$(getenv,nosuchthing)") -> "" errno 0
+(MENUCMD "M=$(getenv)") -> " $(GETENV,??) " errno 0
+(MENUCMD "M=$(getenv,)") -> "" errno 0
+(MENUCMD "M=$(strlen,$(getenv,nosuchthing))") -> "0" errno 0
+(MENUCMD "M=$(edtime,0)") -> " $(EDTIME,??) " errno 0
+(MENUCMD "M=$(edtime,abc,YY)") -> " $(EDTIME,??) " errno 0
+(MENUCMD "M=$(edtime,2461404.5,YYYY-MO-DD HH:MM:SS)") -> "2026-12-29 12:00:00" errno 0
+(MENUCMD "M=$(edtime,2461404.75,\"D/M/YY H:MM am/pm\")") -> "29/12/26 6:00 pm" errno 0
+(MENUCMD "M=$(edtime,-5,YYYY)") -> "1990" errno 0
+(MENUCMD "M=$(edtime,1,YYYY)") -> "1601" errno 0
+(MENUCMD "M=$(edtime,2461404.5,)") -> "" errno 0
+(MENUCMD "M=$(eq,a,A)") -> "0" errno 0
+(MENUCMD "M=$(eq,1,1.0)") -> "0" errno 0
+(MENUCMD "M=$(=,1,1.0)") -> "1" errno 0
+(MENUCMD "M=$(eq,,)") -> "1" errno 0
+(MENUCMD "M=$(eq,a)") -> " $(EQ,??) " errno 0
+(MENUCMD "M=$(upper)") -> " $(UPPER,??) " errno 0
+(MENUCMD "M=$(upper,a,b)") -> " $(UPPER,??) " errno 0
+(MENUCMD "M=$(upper,ete)") -> "ETE" errno 0
+(MENUCMD "M=$(fix,-1.9)") -> "-1" errno 0
+(MENUCMD "M=$(fix,1e20)") -> "-2147483648" errno 0
+(MENUCMD "M=$(fix,)") -> " $(FIX,??) " errno 0
+(MENUCMD "M=$(fix, 3 )") -> "3" errno 0
+(MENUCMD "M=$(+)") -> "0" errno 0
+(MENUCMD "M=$(+,)") -> " $(+,??) " errno 0
+(MENUCMD "M=$(+,1)") -> "1" errno 0
+(MENUCMD "M=$(-,1)") -> "1" errno 0
+(MENUCMD "M=$(-)") -> "0" errno 0
+(MENUCMD "M=$(*,3)") -> "3" errno 0
+(MENUCMD "M=$(/,3)") -> "3" errno 0
+(MENUCMD "M=$(/,1,3,2)") -> "0.166666666667" errno 0
+(MENUCMD "M=$(+,1,2,3,4,5,6,7,8,9)") -> "45" errno 0
+(MENUCMD "M=$(+,1,2,3,4,5,6,7,8,9,10)") -> "$?" errno 0
+(MENUCMD "M=$(and,7)") -> "7" errno 0
+(MENUCMD "M=$(or,7)") -> "7" errno 0
+(MENUCMD "M=$(and,1.9,3)") -> "1" errno 0
+(MENUCMD "M=$(or,-1,1)") -> "-1" errno 0
+(MENUCMD "M=$(xor,5,1,2)") -> "6" errno 0
+(MENUCMD "M=$(and,a,1)") -> " $(AND,??) " errno 0
+(MENUCMD "M=$(if)") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(if,1)") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(if,,a,b)") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(if,2,a)") -> "a" errno 0
+(MENUCMD "M=$(if,0,a)") -> "" errno 0
+(MENUCMD "M=$(if,0.4,a,b)") -> "b" errno 0
+(MENUCMD "M=$(if,-0.4,a,b)") -> "b" errno 0
+(MENUCMD "M=$(if,a,a,b)") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(rtos)") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(rtos,)") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(rtos,1.5,2,3,4)") -> "1.500" errno 0
+(MENUCMD "M=$(rtos,1.5,9,3)") -> "1.500" errno 0
+(MENUCMD "M=$(rtos,1.5,0,3)") -> "1.500" errno 0
+(MENUCMD "M=$(rtos,1.5,2,-1)") -> "2" errno 0
+(MENUCMD "M=$(rtos,1.5,2,20)") -> "1.500000000000000" errno 0
+(MENUCMD "M=$(rtos,15.5,4,3)") -> "1'-3 1/2\"" errno 0
+(MENUCMD "M=$(angtos,1,9,2)") -> "57.30" errno 0
+(MENUCMD "M=$(angtos,1,0,2,3)") -> "57.3" errno 0
+(MENUCMD "M=$(angtos,1,0,-1)") -> "57" errno 0
+(MENUCMD "M=$(angtos,1,2)") -> "63.66g" errno 0
+(MENUCMD "M=$(strlen)") -> " $(STRLEN,??) " errno 0
+(MENUCMD "M=$(strlen,)") -> "0" errno 0
+(MENUCMD "M=$(strlen,a,b)") -> " $(STRLEN,??) " errno 0
+(MENUCMD "M=$(strlen, a )") -> "3" errno 0
+(MENUCMD "M=$(eval)") -> " $(EVAL,??) " errno 0
+(MENUCMD "M=$(eval,)") -> "" errno 0
+(MENUCMD "M=$(eval,a,b)") -> " $(EVAL,??) " errno 0
+(MENUCMD "M=$(EVAL,a)") -> "a" errno 0
+(MENUCMD "M=$( +,1,2)") -> " $( +)?? " errno 0
+(MENUCMD "M=$(+ ,1,2)") -> " $(+ )?? " errno 0
+(MENUCMD "M=$()") -> " $()?? " errno 0
+(MENUCMD "M=$") -> "$" errno 0
+(MENUCMD "M=$$") -> "$$" errno 0
+(MENUCMD "M=$(") -> "$?" errno 0
+(MENUCMD "M=$(+,1,2") -> "$?" errno 0
+(MENUCMD "M=$(+,1,2))") -> "3)" errno 0
+(MENUCMD "M=a,b") -> "a,b" errno 0
+(MENUCMD "M=\"a\"") -> "a" errno 0
+(MENUCMD "M=\"\"\"\"") -> "\"" errno 0
+(MENUCMD "M=$(+,\"1\",2)") -> "3" errno 0
+(MENUCMD "M=$(+,1 ,2)") -> "3" errno 0
+(MENUCMD "M=$(+,.5,1)") -> "1.5" errno 0
+(MENUCMD "M=$(+,5.,1)") -> "6" errno 0
+(MENUCMD "M=$(+,1e2,1)") -> "101" errno 0
+(MENUCMD "M=$(+,+5,1)") -> "6" errno 0
+(MENUCMD "M=$(+,1d,1)") -> "2" errno 0
+(MENUCMD "M=$(/,1,3)") -> "0.333333333333" errno 0
+(MENUCMD "M=$(/,2,3)") -> "0.666666666667" errno 0
+(MENUCMD "M=$(/,1e10,3)") -> "3333333333.333333492279" errno 0
+(MENUCMD "M=$(/,1,3e10)") -> "0.000000000033" errno 0
+(MENUCMD "M=$(*,1e10,1e10)") -> "100000000000000000000" errno 0
+(MENUCMD "M=$(*,99999999,99999999)") -> "9999999800000000" errno 0
+(MENUCMD "M=$(+,2147483647,1)") -> "2147483648" errno 0
+(MENUCMD "M=$(-,-2147483648,1)") -> "-2147483649" errno 0
+(MENUCMD "M=$(+,0.1,0.2)") -> "0.3" errno 0
+(MENUCMD "M=$(/,100,3)") -> "33.333333333333" errno 0
+(MENUCMD "M=$(/,1,7,1000)") -> "0.000142857143" errno 0
+(MENUCMD "M=$(linelen)") -> " $(LINELEN)?? " errno 0
+(MENUCMD "M=$(getvar,date,1)") -> " $(GETVAR,??) " errno 0
+(MENUCMD "") -> nil errno 0
+(MENUCMD "M") -> nil errno 0
+(MENUCMD "N=$(+,1,2)") -> nil errno 0
+(MENUCMD NIL) -> ERROR errno 0
+(MENUCMD 5) -> ERROR errno 0
+(READ ".") -> . errno 0
+(READ "..") -> ERROR errno 0
+(READ ".a") -> ERROR errno 0
+(READ "a.") -> A. errno 0
+(READ "1.") -> 1.00000000 errno 0
+(READ "1.a") -> 1.A errno 0
+(READ "-") -> - errno 0
+(READ "+") -> + errno 0
+(READ "+-") -> +- errno 0
+(READ "-a") -> -A errno 0
+(READ "1+") -> 1+ errno 0
+(READ "1-") -> 1- errno 0
+(READ "1/2") -> 1/2 errno 0
+(READ "1e") -> 1E errno 0
+(READ "1e5") -> 100000.00000000 errno 0
+(READ "1e+") -> 1E+ errno 0
+(READ "1e-") -> 1E- errno 0
+(READ "1e+5") -> 100000.00000000 errno 0
+(READ "1E5") -> 100000.00000000 errno 0
+(READ "-.5") -> -.5 errno 0
+(READ ".5") -> ERROR errno 0
+(READ "+.5") -> +.5 errno 0
+(READ "5.e2") -> 500.00000000 errno 0
+(READ "'") -> ERROR errno 0
+(READ "''") -> ERROR errno 0
+(READ "'.") -> (QUOTE . ) errno 0
+(READ "(") -> ERROR errno 0
+(READ ")") -> ERROR errno 0
+(READ "(.)") -> ERROR errno 0
+(READ "( . a)") -> ERROR errno 0
+(READ "(a .)") -> ERROR errno 0
+(READ "(a . b)") -> (A . B) errno 0
+(READ "(a . b c)") -> ERROR errno 0
+(READ "(a.b)") -> (A.B ) errno 0
+(READ "(a .b)") -> ERROR errno 0
+(READ "(1 .5)") -> ERROR errno 0
+(READ "(1 . 5)") -> (1 . 5) errno 0
+(READ "\"") -> ERROR errno 0
+(READ "\"a") -> ERROR errno 0
+(READ "a\"b\"") -> A errno 0
+(READ ";a") -> nil errno 0
+(READ "a;b") -> A errno 0
+(READ "#") -> # errno 0
+(READ "#a") -> #A errno 0
+(READ "|") -> | errno 0
+(READ "|a|") -> |A| errno 0
+(READ "\\") -> \\ errno 0
+(READ "\\a") -> \\A errno 0
+(READ "1\\2") -> 1\\2 errno 0
+(READ "a'b") -> A errno 0
+(READ "1'2") -> 1 errno 0
+(READ ",") -> , errno 0
+(READ "`a") -> `A errno 0
+(READ "@a") -> @A errno 0
+(READ "{a}") -> {A} errno 0
+(READ "[a]") -> [A] errno 0
+(READ "a,b") -> A,B errno 0
+(READ "0x10") -> 0X10 errno 0
+(READ "1_000") -> 1_000 errno 0
+(READ "--1") -> --1 errno 0
+(READ "+1") -> 1 errno 0
+(READ "-1") -> -1 errno 0
+(READ "1a") -> 1A errno 0
+(READ "12ab3") -> 12AB3 errno 0
+END
