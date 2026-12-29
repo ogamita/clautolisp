@@ -441,7 +441,7 @@ than WHOLE, or some of a run."
   "The object or entity DATA of an ENTMAKE as the product writes it, or NIL when it makes none."
   (let ((type (%data-type-string data)))
     (flet ((parts (table) (rest (assoc type table :test #'equalp))))
-      (cond ((%never-made-p data) (%refused-entity :unknown-type))
+      (cond ((%never-made-p data) (%refused-entity (if (equalp type "VIEWPORT") 54 :unknown-type)))
             ((equalp type "WIPEOUT") (%entmade-image host data "AcDbWipeout"))
             ((equalp type "IMAGE") (%entmade-image host data "AcDbRasterImage"))
             ((or (equalp type "PDFUNDERLAY") (equalp type "PDFREFERENCE")) (funcall '%entmade-underlay host data))

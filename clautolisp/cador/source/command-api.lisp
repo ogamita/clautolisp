@@ -136,6 +136,8 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
   (previous-selection '())
   (layer-states '())
   (version nil)         ; what INITCOMMANDVERSION said for it
+  (on-sheet nil)        ; whether the sheet was current when it began, for *COMMANDS-THROUGH-VIEWPORTS*
+  (viewports '())       ; (INDEX . HANDLE): the viewport that was current when the tokens from INDEX on came, the last first
   (wants-more nil)
   (wants-line nil))     ; a text, with its spaces
 
@@ -174,6 +176,28 @@ that name; NIL otherwise."
 (defparameter *commands-of-one-call*
   '("NEW" "CLOSEALL" "LOAD" "MENULOAD" "CUILOAD" "U" "REDO" "MREDO")
   "The commands that are never open: running them again is no way to go on.")
+
+;;; A script answers these from one viewport of a sheet and then from another (command-align-space.lisp).
+(defparameter *commands-through-viewports* '("ALIGNSPACE" "MVSETUP") "The commands whose answers depend on the viewport that is current then.")
+
+(defun %viewport-now (host)
+  "The handle of the current viewport of the sheet, or in the sheet of the one that was the last to be current; NIL in the model."
+  (when (eql 0 (cador-tilemode host))
+    (let ((viewport (funcall '%last-viewport host))) (and viewport (entity-handle-id viewport)))))
+
+(defun %back-where-it-began (host run)
+  "RUN, a command that is cancelled, leaves the viewport in which it waits for a point."
+  (when (and (run-viewports run) (eql 0 (cador-tilemode host)))
+    (let* ((handle (cdr (first (last (run-viewports run))))) (viewport (and handle (cador-find-entity-by-handle host handle))))
+      (cond ((run-on-sheet run) (funcall '%go-to-sheet host))
+            (viewport (funcall '%make-viewport-current host viewport))))))
+
+(defun %only-another-place-p (change mark)
+  "Whether CHANGE is that a viewport became current, or no longer is."
+  (and (eq :entity (clautolisp.drawing:change-what change))
+       (let ((data (first (clautolisp.drawing:change-value change))) (before (clautolisp.drawing:marked-entity-data mark (clautolisp.drawing:change-key change))))
+         (flet ((without (groups) (remove 68 groups :key #'car)))
+           (and before (equalp "VIEWPORT" (%data-type-string data)) (equalp (without data) (without before)))))))
 
 (defun %header-values (drawing)
   (let ((values (make-hash-table :test #'equalp)))
@@ -227,8 +251,9 @@ entities that the command itself made, as they are now."
                 do (push (list key (entity-handle-data entity) (entity-handle-deleted-p entity)) own))
         (setf (run-changes run)
               (append (run-changes run)
-                      (remove-if (lambda (change) (and (eq :entity (clautolisp.drawing:change-what change))
-                                                       (own-p (clautolisp.drawing:change-key change))))
+                      (remove-if (lambda (change) (or (and (eq :entity (clautolisp.drawing:change-what change))
+                                                           (own-p (clautolisp.drawing:change-key change)))
+                                                      (and (run-viewports run) (%only-another-place-p change mark))))
                                  (clautolisp.drawing:drawing-changes drawing mark))))))
     (nreverse own)))
 
@@ -354,7 +379,9 @@ point on; on BricsCAD the last call makes another one in its place."
 (defun %leave-open-command (host event)
   "The open command, if there is one, ends, and the reactors hear of the EVENT."
   (let ((run (shiftf (cador-open-command host) nil)))
-    (when run (%signal-command-event event (run-name run)))
+    (when run
+      (%back-where-it-began host run)
+      (%signal-command-event event (run-name run)))
     run))
 
 (defvar *command-version* nil "What INITCOMMANDVERSION said for the running command.")
@@ -389,6 +416,8 @@ cannot stay open."
         (make-command-run :name name :tokens tokens :drawing (cador-active-drawing host)
                           :undo-entry (and (not (eq entry before)) entry)
                           :last-point (%last-point-state host)
+                          :viewports (and (member name *commands-through-viewports* :test #'string-equal) (list (cons 0 (%viewport-now host))))
+                          :on-sheet (not (funcall '%in-model-space-p host))
                           :count clautolisp.drawing:*drawing-modification-count*
                           :previous-ucss (gethash host *ucs-previous-stacks*)
                           :previous-selection (cador-previous-selection host)
@@ -419,6 +448,7 @@ otherwise the first of them is refused, and it stays open."
         ;; LASTPOINT when the program set it since: for the next command
         (given (let ((state (%last-point-state host)))
                  (and (not (equal state (run-left-point run))) state))))
+    (when (run-viewports run) (push (cons (length old) (%viewport-now host)) (run-viewports run)))
     (labels ((run-again (tokens)
                (%take-run-back host run)
                (let ((*run-again* run) (*made-again* '()) (*settle-own* own)
@@ -1869,7 +1899,7 @@ tokens it did not consume.")
     "DMEXTRUDE" "DMMOVE" "DMROTATE" "DMDELETE" "DMTHICKEN" "DMPUSHPULL" "DMFILLET" "DMCHAMFER" "DRAG"
     "ENDPOINT" "MIDPOINT" "CENTER" "NODE" "QUADRANT" "INTERSECTION" "3DINTERSECTION" "INSERTION" "PERPENDICULAR" "TANGENT"
     "NEAREST" "GCENTER" "APPARENT" "2DINTERSECTION" "EXTENSION" "PARALLEL" "NONE"
-    "-FLATSHOT" "UNDOENT" "ZVERTEX" "ZMIDPOINT" "ZCENTER" "ZKNOT" "ZPERPENDICULAR" "ZNEAREST" "ZNONE")
+    "-FLATSHOT" "ALIGNSPACE" "MVSETUP" "UNDOENT" "ZVERTEX" "ZMIDPOINT" "ZCENTER" "ZKNOT" "ZPERPENDICULAR" "ZNEAREST" "ZNONE")
   "The commands of the engine that AutoCAD does not have.")
 
 (defun %command-of-product-p (name)
@@ -2039,7 +2069,9 @@ that AutoCAD has and cador has not is no error: the notice says it."
                  (%run-can-go-on-p host open))
             (%go-on-with-command host open tokens)
             (progn
-              (when open (%signal-command-event :vlr-commandcancelled (run-name open)))
+              (when open
+                (%back-where-it-began host open)
+                (%signal-command-event :vlr-commandcancelled (run-name open)))
               (%execute-token-list host tokens)))))
   nil)
 

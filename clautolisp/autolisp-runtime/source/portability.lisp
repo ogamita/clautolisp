@@ -1758,7 +1758,7 @@ Save of -VISUALSTYLES gives the view the new style on AutoCAD, which also replac
  :references
  '(("probe" . "probes/sunset/probe-visual-styles-2.lsp") ("probe" . "probes/sunset/probe-mesh-primitives.lsp") ("probe" . "probes/sunset/probe-mesh-smoothing.lsp") ("probe" . "probes/sunset/probe-mesh-editing.lsp") ("probe" . "probes/sunset/probe-underlays.lsp")
    ("probe" . "probes/sunset/probe-mesh-objects-5.lsp")
-   ("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-array-commands-2.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
+   ("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-align-space.lsp") ("probe" . "probes/sunset/probe-array-commands-2.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
    ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")
    ("probe" . "probes/sunset/probe-more-commands.lsp") ("probe" . "probes/sunset/probe-more-commands-2.lsp")
    ("probe" . "probes/sunset/probe-image-and-clip.lsp") ("probe" . "probes/sunset/probe-image-and-clip-2.lsp")

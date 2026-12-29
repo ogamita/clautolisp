@@ -3430,6 +3430,8 @@ A multileader has groups of its own with such codes."
         (layer (%last-group 8 pure))
         (linetype (%last-group 6 pure)))
     (cond
+      ;; nothing of a viewport, not even its extended data (probe-entmod-viewport.lsp); BricsCAD's ERRNO stays 0
+      ((equalp old-type "VIEWPORT") 54)
       ((and (stringp layer)
             (or (string= layer "") (find-if (lambda (c) (find c "<>/\\\":;?*|,=`")) layer)))
        (if bricscad -1 25))
@@ -3491,10 +3493,6 @@ XData cell if any (see above)."
     ;; an index takes the true colour away (probe-express-drawing-3.lsp)
     (when (and (%has-group-p 62 new) (not (%has-group-p 420 new)))
       (setf old (remove-if (lambda (pair) (and (consp pair) (member (car pair) '(420 430)))) old)))
-    ;; the layers that are frozen in a viewport are VPLAYER's (probe-more-commands-5.lsp)
-    (when (equalp (%data-type-string old) "VIEWPORT")
-      (setf new (%with-frozen-layers new (loop for pair in old
-                                               when (and (consp pair) (eql 331 (car pair))) collect (cdr pair)))))
     (when (and (not marked) (clautolisp.drawing:graphical-entity-p entity))
       (cond ((equalp (%data-type-string old) "LWPOLYLINE")
              (when (find-if (lambda (pair)
