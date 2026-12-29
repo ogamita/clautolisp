@@ -672,6 +672,13 @@ handled, (values NIL NIL) otherwise."
     (%note-entity-modified entity)
     nil))
 
+(defun %nowhere-near-p (host a b)
+  "True when the boxes around the entities A and B have nothing in common: nor have they, whatever they are."
+  (let ((one (ignore-errors (%required-bounding-box host a))) (other (ignore-errors (%required-bounding-box host b))))
+    (and one other
+         (some (lambda (low-a high-a low-b high-b) (or (< (+ high-a 1d-6) low-b) (< (+ high-b 1d-6) low-a)))
+               (first one) (second one) (first other) (second other)))))
+
 (defun %entity-intersect-with (host entity args)
   "IntersectWith(IntersectObject, ExtendOption): the points where ENTITY
 meets the other entity, as the VARIANT-wrapped double SAFEARRAY the vendor
@@ -691,6 +698,9 @@ returns (X1 Y1 Z1 X2 ...) -- an EMPTY one when they do not meet
                        (cador-com-object-progid object))))
            (option (cond ((null option) 0)
                          ((and (integerp option) (<= 0 option 3)) option)
+                         ((and (integerp option) (%bricscad-p))
+                          (%report-member "IntersectWith with an option other than 0 to 3" "an error" "no points")
+                          (return-from %entity-intersect-with nil))
                          (t (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
                              :invalid-com-argument
                              "IntersectWith expects an acExtendOption 0-3, got ~S."
@@ -700,12 +710,14 @@ returns (X1 Y1 Z1 X2 ...) -- an EMPTY one when they do not meet
                             (clautolisp.autolisp-reader:autolisp-dialect-template-name
                              dialect)))
              (bricscad (member template '(:bricscad-v26 :bricscad)))
-             (points (entity-intersect-with host entity other option
-                                            :vendor (if bricscad :bricscad :autocad))))
+             (apart (and (zerop option) (%nowhere-near-p host entity other)))
+             (points (unless apart
+                       (entity-intersect-with host entity other option
+                                              :vendor (if bricscad :bricscad :autocad)))))
         ;; The vendors find the same points but return them in different
         ;; orders (measured; the reference says nothing): an UNRESOLVED
         ;; divergence, so every dialect but lax says so when it shows.
-        (unless (eq template :lax)
+        (unless (or apart (eq template :lax))
           (let ((theirs (entity-intersect-with host entity other option
                                                :vendor (if bricscad :autocad :bricscad))))
             (unless (equal points theirs)
@@ -913,10 +925,13 @@ EffectiveName = Name headless — the host has no dynamic blocks
 (SPEC-UNCERTAIN; vla-entity-property-bridge.issue). ObjectName and
 Alignment are computed outside this table.")
 
+(defvar *erased-entities-too* nil
+  "True while an object is asked for its members: an erased one still has them.")
+
 (defun %resolve-backing-entity (host object)
   "The live ENTITY-HANDLE behind an entity-backed COM object, or NIL."
   (let ((handle (cador-com-object-backing-ename object)))
-    (and handle (safe-find-entity (cador-active-drawing host) handle))))
+    (and handle (safe-find-entity (cador-active-drawing host) handle :include-deleted *erased-entities-too*))))
 
 (defun %entity-property-descriptor (entity name)
   "The *entity-com-properties* plist applicable to ENTITY for property
@@ -2103,7 +2118,8 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
                (cador-com-object-progid object) string))))))
 
 (defmethod host-vlax-property-available-p ((host cador) vla name)
-  (let* ((object (resolve-vla-object host vla 'vlax-property-available-p))
+  (let* ((*erased-entities-too* t)
+         (object (resolve-vla-object host vla 'vlax-property-available-p))
          (string (ensure-property-name-string name 'vlax-property-available-p)))
     (or (and (nth-value 1 (gethash string (cador-com-object-properties object))) t)
         (and (cador-com-object-collection-p object)
@@ -2120,7 +2136,8 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
           (t (%table-property-read-only-p object name)))))
 
 (defmethod host-vlax-method-applicable-p ((host cador) vla name)
-  (let* ((object (resolve-vla-object host vla 'vlax-method-applicable-p))
+  (let* ((*erased-entities-too* t)
+         (object (resolve-vla-object host vla 'vlax-method-applicable-p))
          (string (ensure-property-name-string name 'vlax-method-applicable-p)))
     (or (and (gethash string (cador-com-object-methods object)) t)
         (%collection-fallback-method-p host object string))))

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.302 / alfe 2.6.302 /
-read-autolisp 2.6.302). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.303 / alfe 2.6.303 /
+read-autolisp 2.6.303). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2253,6 +2253,17 @@ others were taken in silence and never called. A new reactor is told of the even
 (~active-document-only~), as in both products, until ~vlr-set-notification~ says ~all-documents~. Where the products differ the call
 is reported as [reactor-answer]; in particular ~vlr-owner-remove~ changes nothing on AutoCAD 2022: the object remains an owner. An
 error with a reactor in its message no longer fills the memory.
+
+*2.6.303*: *Properties and methods by name.* ~vlax-put-property~, ~vlax-invoke-method~, ~vlax-put~, ~vlax-invoke~ and the functions
+~vla-...~ convert what they are given to the type of the property or the argument, as AutoCAD 2022 and BricsCAD V25 do: ~"6"~ or
+~2.0~ for a colour, ~5~ for a text, ~1~ for a boolean; these were errors. *Points* are as strict as the product: under the dialects
+of AutoCAD ~vlax-put~ and ~vlax-invoke~ take only lists of three reals, so ~'(0 0 0)~ is an error, and ~vlax-put-property~,
+~vlax-invoke-method~ and ~vla-...~ only arrays of three doubles, so a list is an error; under the others all are taken, and two or
+four coordinates give a point of three. There, too, ~(vlax-put object 'visible :vlax-false)~ makes the object visible, as AutoCAD
+does (give ~0~), and ~vlax-invoke~ with ~GetBoundingBox~ leaves the variables as they are. All of this is reported as
+~[member-value]~. A wrong number of arguments for the common methods is an error. ~vlax-vla-object->ename~ of an erased object is
+nil, ~vlax-property-available-p~ and ~vlax-method-applicable-p~ of one still know its members, and ~vlax-typeinfo-available-p~ is T
+for entities. ~IntersectWith~ gives nil for objects whose boxes lie apart, whatever they are.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

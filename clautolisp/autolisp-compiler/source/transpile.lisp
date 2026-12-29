@@ -852,27 +852,28 @@ Never fails: an unhandled form becomes an interpreter call on itself."
           ;; file cannot audit: no lexical fork around a VLAX-FOR.
           (when *lexical-locals*
             (%lexical-refuse "VLAX-FOR"))
-          (if (and (>= (length arguments) 2)
+          (if (and (>= (length arguments) 3)
                    (typep (first arguments) 'autolisp-symbol))
-              `(let ((%vlax-result nil))
-                 (unwind-protect
-                      (progn
-                        (push-dynamic-frame ,context-var)
-                        (dolist (%vlax-element
-                                 ;; the support check FIRST, then the
-                                 ;; collection form -- the interpreter's
-                                 ;; order, and PROGN is what keeps it
-                                 (progn
-                                   (check-vlax-collection-support)
-                                   (vlax-collection-items
-                                    ,(transpile-form (second arguments) context-var)))
-                                 %vlax-result)
-                          (bind-foreach-variable ',(first arguments)
-                                                 %vlax-element
-                                                 ,context-var)
-                          (setf %vlax-result
-                                ,(transpile-body (cddr arguments) context-var))))
-                   (pop-dynamic-frame ,context-var)))
+              `(let* ((%vlax-result nil)
+                      ;; the support check FIRST, then the
+                      ;; collection form -- the interpreter's
+                      ;; order, and PROGN is what keeps it
+                      (%vlax-collection (progn
+                                          (check-vlax-collection-support)
+                                          ,(transpile-form (second arguments) context-var)))
+                      (%vlax-items (vlax-collection-items %vlax-collection)))
+                 (if (eq :none %vlax-items)
+                     %vlax-collection
+                     (unwind-protect
+                          (progn
+                            (push-dynamic-frame ,context-var)
+                            (dolist (%vlax-element %vlax-items %vlax-result)
+                              (bind-foreach-variable ',(first arguments)
+                                                     %vlax-element
+                                                     ,context-var)
+                              (setf %vlax-result
+                                    ,(transpile-body (cddr arguments) context-var))))
+                       (pop-dynamic-frame ,context-var))))
               (%fallback form context-var)))
 
          ((string= name "COND")
