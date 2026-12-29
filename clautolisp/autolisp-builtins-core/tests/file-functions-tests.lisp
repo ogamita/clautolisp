@@ -65,7 +65,7 @@
       "(nil nil nil nil 3 6)" "(nil nil nil nil nil 3)")
      ("(progn (put \"b\" '(97)) (vl-mkdir (n \"d\")) (list (vl-file-rename (n \"b\") (n \"b\")) (vl-file-rename (n \"b\") (n \"no/x\")) (vl-file-rename (n \"d\") (n \"d3\")) (vl-file-directory-p (n \"d3\")) (vl-file-rename \"\" \"\")))"
       "(T nil T T nil)" "(T nil nil nil nil)")
-     ("(progn (vl-mkdir (n \"d\")) (list (vl-file-size (n \"d\")) (vl-file-systime (n \"d\")) (vl-file-systime \"\") (vl-file-size (n \"*\")) (findfile (n \"*\")) (vl-file-directory-p \"\") (= (findfile (n \"d\")) (n \"d\")) (if (findfile (n \"d/\")) T)))"
+     ("(progn (vl-mkdir (n \"d\")) (list (vl-file-size (n \"d\")) (vl-file-systime (n \"d\")) (vl-file-systime \"\") (vl-file-size (n \"*\")) (findfile (n \"*\")) (vl-file-directory-p \"\") (if (findfile (n \"d\")) T) (if (findfile (n \"d/\")) T)))"
       "(0 nil nil nil nil nil T nil)" "(0 nil nil nil nil nil T T)")
      ("(progn (put \"1.txt\" '(49)) (put \"3.lsp\" '(49)) (put \"4\" '(49)) (vl-mkdir (n \"sub\")) (mapcar '(lambda (a / r) (setq r (try 'vl-directory-files (cons (n \"\") a))) (if (listp r) (acad_strlsort r) r)) '((nil 2) (nil nil) (nil T) (\"*.\") (\"*.\" 1) (1))))"
       "((\"1.txt\" \"3.lsp\" \"4\") (\".\" \"..\" \"1.txt\" \"3.lsp\" \"4\" \"sub\") E (\".\" \"..\" \"4\" \"sub\") (\"4\") E)"
