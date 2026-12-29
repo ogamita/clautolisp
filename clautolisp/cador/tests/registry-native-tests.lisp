@@ -69,3 +69,12 @@
       (is (equal '("a" "b")
                  (mapcar #'clautolisp.autolisp-runtime:autolisp-string-value (rest multi)))))))
 
+
+(test registry-expand-strings-native
+  ;; All hosts must compile both calls. Only Windows supplies kernel32.
+  (is (fboundp 'clautolisp.cador::%expand-environment-strings))
+  (when (uiop:os-windows-p)
+    (let ((root (uiop:getenv "SystemRoot")))
+      (is (stringp root))
+      (is (equal (concatenate 'string root "\\Opération")
+                 (clautolisp.cador::%expand-environment-strings "%SystemRoot%\\Opération"))))))

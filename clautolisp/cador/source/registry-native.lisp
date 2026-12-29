@@ -147,17 +147,21 @@ byte-count-including-terminator). Free with CFFI:FOREIGN-FREE."
      (when ,var
        (unwind-protect (progn ,@body) (%reg-close ,var)))))
 
+;; Keep the foreign call out of the nested UNWIND-PROTECT forms below.
+;; SBCL 2.6.10 on arm64 otherwise fails in PACK-WIRED-TNS.
+(defun %expand-environment-strings-w (source buffer capacity)
+  (%kernel32 "ExpandEnvironmentStringsW" :uint32
+             :pointer source :pointer buffer :uint32 capacity))
+
 (defun %expand-environment-strings (string)
   "STRING with its %NAME% references expanded (ExpandEnvironmentStringsW)."
   (%with-wide (source string)
-    (let ((needed (%kernel32 "ExpandEnvironmentStringsW" :uint32
-                             :pointer source :pointer (cffi:null-pointer) :uint32 0)))
+    (let ((needed (%expand-environment-strings-w source (cffi:null-pointer) 0)))
       (if (zerop needed)
           string
           (let ((buffer (cffi:foreign-alloc :uint16 :count needed :initial-element 0)))
             (unwind-protect
-                 (if (zerop (%kernel32 "ExpandEnvironmentStringsW" :uint32
-                                       :pointer source :pointer buffer :uint32 needed))
+                 (if (zerop (%expand-environment-strings-w source buffer needed))
                      string
                      (%wide-to-string buffer (* 2 needed)))
               (cffi:foreign-free buffer)))))))
