@@ -281,7 +281,8 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
 
 (test a-line-feed-completes-the-carriage-return-before-it
   "The octets a Windows text file gets, as measured."
-  (let ((path (namestring (merge-pathnames "clautolisp-cr-lf-gaps.txt" (uiop:temporary-directory)))))
+  (let ((path (namestring (merge-pathnames (format nil "clautolisp-cr-lf-gaps-~36R.txt" (random (expt 36 8) (make-random-state t)))
+                                          (uiop:temporary-directory)))))
     (unwind-protect
          (loop for (autocad bricscad writes)
                in '((2 2 "(princ \"\\r\\n\" f)")
