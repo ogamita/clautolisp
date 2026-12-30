@@ -71,6 +71,8 @@
    #:runtime-session-current-document
    #:runtime-session-blackboard-namespace
    #:runtime-session-errno
+   #:loaded-files
+   #:note-loaded-file
    #:find-runtime-session-document
    #:register-runtime-session-document
    #:find-runtime-session-vlx-namespace

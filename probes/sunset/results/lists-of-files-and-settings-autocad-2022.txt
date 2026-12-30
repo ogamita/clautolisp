@@ -1,0 +1,89 @@
+product "AutoCAD"
+(VLE-FILE->LIST RV-T nil) -> ERROR errno 0
+(VLE-FILE->LIST RV-T ";") -> ERROR errno 0
+(VLE-FILE->LIST RV-T "#") -> ERROR errno 0
+(VLE-FILE->LIST RV-T "") -> ERROR errno 0
+(VLE-FILE->LIST RV-T ";#") -> ERROR errno 0
+(VLE-FILE->LIST RV-T 59) -> ERROR errno 0
+(VLE-FILE->LIST RV-T "a") -> ERROR errno 0
+(VLE-FILE->LIST RV-T) -> ERROR errno 0
+(VLE-FILE->LIST nil nil) -> ERROR errno 0
+(VLE-FILE->LIST 5 nil) -> ERROR errno 0
+(VLE-FILE->LIST "rv-none.txt" nil) -> ERROR errno 0
+(VLE-FILE->LIST "rv-none.txt" ";") -> ERROR errno 0
+(VLE-FILE->LIST "rv-text.txt" nil) -> ERROR errno 0
+(PROGN (RV-TEXT nil) (VLE-FILE->LIST RV-T nil)) -> ERROR errno 0
+(PROGN (RV-TEXT (QUOTE (""))) (VLE-FILE->LIST RV-T nil)) -> ERROR errno 0
+(PROGN (RV-TEXT (QUOTE (";"))) (VLE-FILE->LIST RV-T ";")) -> ERROR errno 0
+(SETQ RV-O1 (VLE-OPTIMIZER T)) -> ERROR errno 0
+(VLE-OPTIMIZER T) -> ERROR errno 0
+(VLE-OPTIMIZER nil) -> ERROR errno 0
+(VLE-OPTIMIZER nil) -> ERROR errno 0
+(VLE-OPTIMIZER T) -> ERROR errno 0
+(VLE-OPTIMIZER 5) -> ERROR errno 0
+(VLE-OPTIMIZER) -> ERROR errno 0
+(VLE-OPTIMIZER RV-O1) -> ERROR errno 0
+(SETQ RV-O2 (VLE-FASTCOM T)) -> ERROR errno 0
+(VLE-FASTCOM T) -> ERROR errno 0
+(VLE-FASTCOM nil) -> ERROR errno 0
+(VLE-FASTCOM nil) -> ERROR errno 0
+(VLE-FASTCOM T) -> ERROR errno 0
+(VLE-FASTCOM) -> ERROR errno 0
+(VLE-FASTCOM RV-O2) -> ERROR errno 0
+(VLE-PING-ALIVE) -> ERROR errno 0
+(VLE-PING-ALIVE 1) -> ERROR errno 0
+(VLE-LISPVERSION) -> ERROR errno 0
+(VLE-LISPVERSION 1) -> ERROR errno 0
+(TYPE (VL-LIST-LOADED-LISP)) -> ERROR errno 0
+(TYPE (CAR (VL-LIST-LOADED-LISP))) -> ERROR errno 0
+(VL-LIST-LOADED-LISP 1) -> ERROR errno 0
+(TYPE (VL-LIST-LOADED-VLX)) -> nil errno 0
+(SETQ RV-1 11 RV-2 22) -> 22 errno 0
+(VLISP-EXPORT-SYMBOL (QUOTE RV-1)) -> 11 errno 0
+(VLISP-EXPORT-SYMBOL (QUOTE (RV-1 RV-2))) -> 22 errno 0
+(VLISP-EXPORT-SYMBOL "rv-1") -> 11 errno 0
+(VLISP-EXPORT-SYMBOL nil) -> ERROR errno 0
+(VLISP-EXPORT-SYMBOL 5) -> ERROR errno 0
+(VLISP-EXPORT-SYMBOL (QUOTE RV-NONE)) -> nil errno 0
+(VLISP-IMPORT-SYMBOL (QUOTE RV-1)) -> 11 errno 0
+(VLISP-IMPORT-SYMBOL (QUOTE (RV-1 RV-2))) -> 22 errno 0
+(VLISP-IMPORT-SYMBOL "rv-2") -> 22 errno 0
+(VLISP-IMPORT-SYMBOL nil) -> ERROR errno 0
+(VLISP-IMPORT-SYMBOL 5) -> ERROR errno 0
+(VLISP-IMPORT-SYMBOL (QUOTE RV-NONE)) -> nil errno 0
+(VLE-GETBOUNDINGBOX RV-E) -> ERROR errno 0
+(VLE-GETBOUNDINGBOX nil) -> ERROR errno 0
+(VLE-GETBOUNDINGBOX RV-O) -> ERROR errno 0
+(VLE-GETBOUNDINGBOX 5) -> ERROR errno 0
+(VLE-GETBOUNDINGBOX RV-S) -> ERROR errno 0
+(VLE-GETBOUNDINGBOX) -> ERROR errno 0
+(DEFUN RV-Q nil 5) -> RV-Q errno 0
+(VLAX-ADD-CMD "rv-cmd" (QUOTE RV-Q)) -> "rv-cmd" errno 0
+(VLAX-ADD-CMD "rv-cmd" (QUOTE RV-Q)) -> nil errno 0
+(VLAX-REMOVE-CMD "rv-cmd") -> T errno 0
+(VLAX-REMOVE-CMD "rv-cmd") -> nil errno 0
+(VLAX-ADD-CMD "rv-cmd" (QUOTE RV-Q) "rv-loc") -> "rv-cmd" errno 0
+(VLAX-REMOVE-CMD "RV-CMD") -> T errno 0
+(VLAX-ADD-CMD "rv-cmd" (QUOTE RV-Q) "rv-loc" 1) -> "rv-cmd" errno 0
+(VLAX-REMOVE-CMD "rv-loc") -> nil errno 0
+(VLAX-REMOVE-CMD "rv-cmd") -> T errno 0
+(VLAX-REMOVE-CMD nil) -> ERROR errno 0
+(VLAX-REMOVE-CMD 5) -> ERROR errno 0
+(VLAX-REMOVE-CMD "rv-nosuch") -> nil errno 0
+(VLAX-ADD-CMD "rv-cmd" (QUOTE RV-NOFUNCTION)) -> "rv-cmd" errno 0
+(VLAX-REMOVE-CMD "rv-cmd") -> T errno 0
+(VLAX-ADD-CMD nil (QUOTE RV-Q)) -> ERROR errno 0
+(VLAX-ADD-CMD (QUOTE RV-CMD) (QUOTE RV-Q)) -> "RV-CMD" errno 0
+(VLAX-ADD-CMD "rv-cmd" "rv-q") -> nil errno 0
+(VLAX-REMOVE-CMD "rv-cmd") -> T errno 0
+(VLAX-ADD-CMD "rv-cmd" (QUOTE (LAMBDA nil 5))) -> ERROR errno 0
+(VLAX-REMOVE-CMD "rv-cmd") -> nil errno 0
+(VLAX-ADD-CMD "rv-cmd" nil) -> ERROR errno 0
+(VLAX-ADD-CMD "" (QUOTE RV-Q)) -> nil errno 0
+(VLAX-ADD-CMD "rv cmd" (QUOTE RV-Q)) -> "rv cmd" errno 0
+(VLAX-REMOVE-CMD "rv cmd") -> T errno 0
+(VLAX-REMOVE-CMD "") -> nil errno 0
+(VLAX-ADD-CMD "line" (QUOTE RV-NOFUNCTION)) -> "line" errno 0
+(VLAX-REMOVE-CMD "line") -> T errno 0
+(VLAX-REMOVE-CMD) -> ERROR errno 0
+END

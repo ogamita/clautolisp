@@ -1023,6 +1023,7 @@ host Lisp and clautolisp version that built it."
                        (namestring absolute))))))
              (unwind-protect
                   (progn
+                    (clautolisp.autolisp-runtime:note-loaded-file (%map-out-safe (namestring absolute)))
                     (clautolisp.autolisp-runtime:set-variable
                      load-pathname-sym absolute-as-autolisp)
                     (let ((result (if encoding-kw
@@ -4780,7 +4781,8 @@ AutoCAD (MODE :BYTE) a CR alone ends the line as well (probe-file-functions.lsp,
 ;;;   - a write returns its value argument, WRAPPED into the field without
 ;;;     error ((vle-write-int8 f 300) writes #x2C and returns 300; a negative
 ;;;     value to an unsigned writer writes its two's complement);
-;;;   - the integer writers refuse a real; the float writers take an integer;
+;;;   - the integer writers of 8 and 16 bits refuse a real, those of 32 and 64
+;;;     take it (V25, probe-binary-files.lsp); the float writers take an integer;
 ;;;   - (vle-write-string f s n): n <= 0 writes S and a NUL; 0 < n <= (strlen
 ;;;     s) writes the first n characters and no NUL; n > (strlen s) is an
 ;;;     error;
@@ -4838,8 +4840,24 @@ first."
   (let ((v (ldb (byte bits 0) value)))
     (if (logbitp (1- bits) v) (- v (ash 1 bits)) v)))
 
+(defun %odd-ieee-bits (x format)
+  "The IEEE 754 bit pattern of X as FORMAT if X is an infinity or a NaN, or too great for FORMAT: then an infinity, as on
+BricsCAD V25 (probe-binary-files.lsp, 2026-12-29). NIL for another X."
+  (let ((infinity (if (eq format :single) #x7F800000 #x7FF0000000000000))
+        (sign (if (eq format :single) (ash 1 31) (ash 1 63)))
+        (quiet (if (eq format :single) (ash 1 22) (ash 1 51))))
+    (cond ((not (floatp x)) nil)
+          ((clautolisp.autolisp-reader:autolisp-nan-p x)
+           (logior infinity quiet (if (clautolisp.autolisp-reader:autolisp-nan-negative-p x) sign 0)))
+          ((clautolisp.autolisp-reader:autolisp-infinity-p x) (logior infinity (if (plusp x) 0 sign)))
+          ;; half a last place beyond the greatest single float
+          ((and (eq format :single) (>= (abs (rational x)) (- (expt 2 128) (expt 2 103)))) (logior infinity (if (plusp x) 0 sign))))))
+
 (defun %ieee-bits (x format)
   "The IEEE 754 bit pattern of the real X as FORMAT (:single / :double)."
+  (or (%odd-ieee-bits x format) (%finite-ieee-bits x format)))
+
+(defun %finite-ieee-bits (x format)
   (multiple-value-bind (mantissa-bits bias)
       (ecase format (:single (values 23 127)) (:double (values 52 1023)))
     (let* ((x (if (eq format :single)
@@ -4858,27 +4876,21 @@ first."
                         (ash (+ exponent mantissa-bits bias) mantissa-bits)
                         (- mantissa (ash 1 mantissa-bits)))))))))
 
-(defun %ieee-value (bits format operator-name)
-  "The double-float an IEEE 754 FORMAT bit pattern stands for. An infinity
-or a NaN has no AutoLISP value: an error."
+(defun %ieee-value (bits format)
+  "The double-float an IEEE 754 FORMAT bit pattern stands for, an infinity or a NaN included."
   (multiple-value-bind (mantissa-bits exponent-bits bias)
       (ecase format (:single (values 23 8 127)) (:double (values 52 11 1023)))
     (let* ((fraction (ldb (byte mantissa-bits 0) bits))
            (exponent (ldb (byte exponent-bits mantissa-bits) bits))
-           (negative (logbitp (+ mantissa-bits exponent-bits) bits))
-           (magnitude
-             (cond
-               ((= exponent (1- (ash 1 exponent-bits)))
-                (signal-builtin-argument-error
-                 :invalid-binary-real operator-name
-                 "~A read an IEEE infinity or NaN, which has no AutoLISP value."
-                 operator-name))
-               ((zerop exponent)
-                (scale-float (coerce fraction 'double-float)
-                             (- 1 bias mantissa-bits)))
-               (t (scale-float (coerce (+ fraction (ash 1 mantissa-bits)) 'double-float)
-                               (- exponent bias mantissa-bits))))))
-      (if negative (- magnitude) magnitude))))
+           (negative (logbitp (+ mantissa-bits exponent-bits) bits)))
+      (flet ((signed (magnitude) (if negative (- magnitude) magnitude)))
+        (cond
+          ((< exponent (1- (ash 1 exponent-bits)))
+           (signed (if (zerop exponent)
+                       (scale-float (coerce fraction 'double-float) (- 1 bias mantissa-bits))
+                       (scale-float (coerce (+ fraction (ash 1 mantissa-bits)) 'double-float) (- exponent bias mantissa-bits)))))
+          ((zerop fraction) (clautolisp.autolisp-reader:autolisp-infinity negative))
+          (t (clautolisp.autolisp-reader:autolisp-nan (not negative))))))))
 
 (defun %vle-read-binary (file type big-endian-p operator-name)
   (let* ((stream (%binary-stream file operator-name))
@@ -4897,8 +4909,17 @@ or a NaN has no AutoLISP value: an error."
           (:int16 (%signed-of-width raw 16))
           (:int32 (%signed-of-width raw 32))
           (:int64 (%signed-of-width raw 64))
-          (:float (%ieee-value raw :single operator-name))
-          (:double (%ieee-value raw :double operator-name)))))))
+          (:float (%ieee-value raw :single))
+          (:double (%ieee-value raw :double)))))))
+
+(defun %integer-to-write (value size operator-name)
+  "VALUE for a field of SIZE bytes, 4 or 8. A real loses its fraction, and one beyond the signed integers of that size is
+written as the least of them, as on BricsCAD V25 (probe-binary-files.lsp)."
+  (cond ((not (floatp value)) (require-int32 value operator-name))
+        ((or (clautolisp.autolisp-reader:autolisp-nan-p value) (clautolisp.autolisp-reader:autolisp-infinity-p value)
+             (not (< (- (1+ (expt 2 (1- (* 8 size))))) (rational value) (expt 2 (1- (* 8 size))))))
+         (- (expt 2 (1- (* 8 size)))))
+        (t (values (truncate value)))))
 
 (defun %vle-write-binary (file value type big-endian-p operator-name)
   (let ((stream (%binary-stream file operator-name)))
@@ -4906,8 +4927,8 @@ or a NaN has no AutoLISP value: an error."
         (ecase type
           ((:int8 :uint8)   (values (require-int32 value operator-name) 1))
           ((:int16 :uint16) (values (require-int32 value operator-name) 2))
-          ((:int32 :uint32) (values (require-int32 value operator-name) 4))
-          ((:int64 :uint64) (values (require-int32 value operator-name) 8))
+          ((:int32 :uint32) (values (%integer-to-write value 4 operator-name) 4))
+          ((:int64 :uint64) (values (%integer-to-write value 8 operator-name) 8))
           (:float  (values (%ieee-bits (require-number value operator-name) :single) 4))
           (:double (values (%ieee-bits (require-number value operator-name) :double) 8)))
       (%write-octets stream (%unsigned->octets (ldb (byte (* 8 size) 0) bits)
@@ -4945,11 +4966,19 @@ or a NaN has no AutoLISP value: an error."
   '("INT8" "UINT8" "INT16" "UINT16" "INT32" "UINT32" "INT64" "UINT64"
     "FLOAT" "DOUBLE"))
 
+(defun %nuls-in-strings-p ()
+  "Whether VLE-READ-STRING with a count keeps the NUL characters: on BricsCAD V25 (probe-binary-files.lsp); on V27 the string
+stops at the first (probe-vle-more.lsp). V26 is not measured."
+  (and (%bricscad-product-p)
+       (< (or (ignore-errors (clautolisp.autolisp-reader:autolisp-dialect-version (current-evaluation-dialect))) 27) 26)))
+
 (defun builtin-vle-read-string (file count)
   "(vle-read-string file n): N <= 0 reads up to and past a NUL; N > 0 reads N
-bytes, the string stopping at the first NUL among them. At end of file, \"\"."
+bytes, the string stopping at the first NUL among them, but for BricsCAD V25.
+At end of file, \"\"."
   (let ((stream (%binary-stream file "VLE-READ-STRING"))
-        (n (require-int32 count "VLE-READ-STRING")))
+        (n (require-int32 count "VLE-READ-STRING"))
+        (nuls (%nuls-in-strings-p)))
     (make-autolisp-string
      (with-output-to-string (out)
        (if (plusp n)
@@ -4958,7 +4987,7 @@ bytes, the string stopping at the first NUL among them. At end of file, \"\"."
                    for character = (read-char stream nil nil)
                    while character
                    do (cond (ended)
-                            ((char= character (code-char 0)) (setf ended t))
+                            ((and (not nuls) (char= character (code-char 0))) (setf ended t))
                             (t (write-char character out)))))
            (loop for character = (read-char stream nil nil)
                  while (and character (char/= character (code-char 0)))
@@ -11645,32 +11674,47 @@ it. The three functions give the same on both products (probe-functions-seldom-u
       (signal-builtin-argument-error :wrong-number-of-arguments "VLAX-PRODUCT-KEY" "too many arguments: VLAX-PRODUCT-KEY takes none")))
   (builtin-vlax-machine-product-key))
 
+(defun %registered-name (name operator)
+  "The name of a command to register or to remove: a string, on AutoCAD a symbol, too."
+  (cond ((and name (typep name 'autolisp-symbol))
+         (%divergence "host-answer" operator "a symbol as the name of the command" "its name counts" "an error")
+         (if (%bricscad-product-p) (autolisp-string-value (require-string name operator)) (autolisp-symbol-name name)))
+        (t (autolisp-string-value (require-string name operator)))))
+
 (defun builtin-vlax-add-cmd (global-name function &optional local-or-flags flags)
-  "Register a command (spec 9703). Accepts (global func [local [flags]])
-and (global func [flags]); returns the global name. Headless records the
-registration for introspection — there is no interactive command line."
+  "Register a command (spec 9703): (global func [local [flags]]) or (global func [flags]). The answer is the global name; nil
+on AutoCAD, and nothing registered, for a name that is registered already and for \"\". FUNCTION is a symbol, which need not
+have a function yet, or the name of one. Measured with AutoCAD 2022 and BricsCAD V25: probe-lists-of-files-and-settings.lsp,
+2026-12-29."
   ;; 3-arg form (global func flags): a bare integer in the third slot is
   ;; command flags, not a local name.
-  (let ((local (if (and local-or-flags (null flags) (integerp local-or-flags))
-                   nil
-                   local-or-flags)))
-    (make-autolisp-string
-     (host-vlax-add-cmd (current-evaluation-host)
-                        (%al->cl-string global-name)
-                        function
-                        (and local (%al->cl-string local))
-                        flags))))
+  (let ((local (if (and local-or-flags (null flags) (integerp local-or-flags)) nil local-or-flags))
+        (name (%registered-name global-name "VLAX-ADD-CMD")))
+    (when (or (null function) (consp function) (numberp function))
+      (signal-builtin-argument-error :invalid-function "VLAX-ADD-CMD" "VLAX-ADD-CMD expects a quoted symbol as function, got ~S."
+                                     function))
+    (when (string= name "")
+      (%divergence "host-answer" "VLAX-ADD-CMD" "the name \"\"" "nil" "\"\""))
+    (cond ((string/= name "")
+           (let ((added (host-vlax-add-cmd (current-evaluation-host) name
+                                           (if (typep function 'autolisp-string)
+                                               (intern-autolisp-symbol (string-upcase (autolisp-string-value function)))
+                                               function)
+                                           (and local (%al->cl-string local))
+                                           flags)))
+             (when added (make-autolisp-string added))))
+          ((%bricscad-product-p) (make-autolisp-string ""))
+          (t nil))))
 
 (defun builtin-vlax-remove-cmd (global-name)
-  "Remove a registered command (spec 72079); T removes the whole group.
-Returns T if something was removed, else nil."
-  (let ((g (if (and (typep global-name 'autolisp-symbol)
-                    (string= (autolisp-symbol-name global-name) "T"))
-               t
-               (%al->cl-string global-name))))
-    (if (host-vlax-remove-cmd (current-evaluation-host) g)
-        (autolisp-true)
-        nil)))
+  "Remove a registered command (spec 72079) by its global name, in either case; T removes the whole group. T if something was
+removed, else nil; on BricsCAD V25 always nil (probe-lists-of-files-and-settings.lsp)."
+  (let ((name (if (and global-name (typep global-name 'autolisp-symbol) (string= (autolisp-symbol-name global-name) "T"))
+                  t
+                  (%registered-name global-name "VLAX-REMOVE-CMD"))))
+    (when (host-vlax-remove-cmd (current-evaluation-host) name)
+      (%divergence "host-answer" "VLAX-REMOVE-CMD" "a registered command" "T" "nil")
+      (if (%bricscad-product-p) nil (autolisp-true)))))
 
 (defun builtin-vlax-queueexpr (string)
   "Queue a command / Lisp string for async execution (spec 81387,
@@ -14940,36 +14984,26 @@ when the input is zero-length under TOL."
       (nreverse result))))
 
 (defun builtin-vle-file->list (filename comment-char)
-  ;; (vle-file->list filename commentchar) — slurp FILENAME into a
-  ;; list of one autolisp-string per line. When COMMENT-CHAR is
-  ;; a non-NIL string, any line whose first non-whitespace
-  ;; character matches its first character is dropped.
-  (let* ((path (autolisp-string-value (require-string filename "VLE-FILE->LIST")))
-         (skip-char
-           (cond
-             ((null comment-char) nil)
-             ((typep comment-char 'autolisp-string)
-              (let ((s (autolisp-string-value comment-char)))
-                (and (plusp (length s)) (char s 0))))
-             (t nil))))
-    (handler-case
-        (with-open-file (stream path :direction :input
-                                     :if-does-not-exist nil)
-          (cond
-            ((null stream) nil)
-            (t (let ((lines '()))
-                 (loop
-                   for line = (read-line stream nil nil)
-                   while line
-                   do (let ((first-non-ws (position-if-not
-                                            (lambda (c) (member c '(#\Space #\Tab)))
-                                            line)))
-                        (unless (and skip-char
-                                     first-non-ws
-                                     (char= (char line first-non-ws) skip-char))
-                          (push (make-autolisp-string line) lines))))
-                 (nreverse lines)))))
-      (error () nil))))
+  "The lines of the file FILENAME, looked for as FINDFILE does; nil if there is none. Without those that begin with the first
+character of the string COMMENT-CHAR; blanks before it count. With \"\" the empty lines are left out. Measured with
+BricsCAD V25: probe-lists-of-files-and-settings.lsp, 2026-12-29."
+  (require-string filename "VLE-FILE->LIST")
+  (when comment-char (require-string comment-char "VLE-FILE->LIST"))
+  (let* ((errno (clautolisp.autolisp-runtime:autolisp-errno))
+         (found (builtin-findfile filename))
+         (file (and found (builtin-open found (make-autolisp-string "r"))))
+         (comment (and comment-char (autolisp-string-value comment-char))))
+    (flet ((left-out-p (line)
+             (and comment
+                  (if (or (string= comment "") (string= line ""))
+                      (string= comment line)
+                      (char= (char line 0) (char comment 0))))))
+      (when file
+        (let ((lines (unwind-protect (loop for line = (builtin-read-line file)
+                                           while line
+                                           unless (left-out-p (autolisp-string-value line)) collect line)
+                       (builtin-close file))))
+          (errno-and-return errno lines))))))
 
 (defun builtin-vle-filep (obj)
   ;; (vle-filep obj) — T iff OBJ is an autolisp-file (OPEN'd handle).
@@ -15112,11 +15146,11 @@ into the argv list uiop:run-program wants."
 ;;; STUB: Bricsys LISP optimiser is a no-op in clautolisp (no
 ;;; bytecode compile step). See deferred-stubbed-functions.issue
 ;;; § VLE-OPTIMISER/OPTIMIZER.
-(defun builtin-vle-optimiser  (flag) (declare (ignore flag)) nil)
+(defun builtin-vle-optimiser  (flag) (and flag (autolisp-true)))
 ;;; STUB: alias of OPTIMISER (US spelling).
-(defun builtin-vle-optimizer  (flag) (declare (ignore flag)) nil)
+(defun builtin-vle-optimizer  (flag) (and flag (autolisp-true)))
 ;;; STUB: BricsCAD "Fast-COM" is a no-op in clautolisp (no COM).
-(defun builtin-vle-fastcom    (flag) (declare (ignore flag)) nil)
+(defun builtin-vle-fastcom    (flag) (and flag (autolisp-true)))
 
 ;;; --- end M3c ------------------------------------------------------
 
@@ -15303,22 +15337,26 @@ misspelling would hide a typo in a build script forever."
        +vlisp-compile-modes+ mode))
     (builtin-clal-compile-file source-file out-file)))
 
-;;; STUB: VLISP-EXPORT-SYMBOL — records names in
-;;; *vlisp-exported-symbols* (observable from CL) but doesn't
-;;; gate any real VLX namespace. Returns T per the BricsCAD
-;;; reference page's documented success value.
+;;; VLISP-EXPORT-SYMBOL and VLISP-IMPORT-SYMBOL: without separate
+;;; namespaces of applications there is nothing to do, and both products give
+;;; the value of the last symbol (probe-lists-of-files-and-settings.lsp,
+;;; 2026-12-29). The names exported are kept in *vlisp-exported-symbols*.
+(defun %last-symbol-value (names operator)
+  (cond (names (multiple-value-bind (value boundp)
+                   (clautolisp.autolisp-runtime:lookup-variable (intern-autolisp-symbol (first (last names))))
+                 (and boundp value)))
+        (t (%divergence "nil-argument" operator "nil" "an error" "nil")
+           (when (%autocad-product-p) (require-string nil operator))
+           nil)))
+
 (defun builtin-vlisp-export-symbol (arg)
   (let ((names (vlisp-symbol-or-list->names arg "VLISP-EXPORT-SYMBOL")))
     (dolist (n names)
       (pushnew n *vlisp-exported-symbols* :test #'string=))
-    (autolisp-true)))
+    (%last-symbol-value names "VLISP-EXPORT-SYMBOL")))
 
-;;; STUB: VLISP-IMPORT-SYMBOL — VLX namespaces don't exist in
-;;; clautolisp, so "importing" is a no-op. Returns T.
 (defun builtin-vlisp-import-symbol (arg)
-  (let ((names (vlisp-symbol-or-list->names arg "VLISP-IMPORT-SYMBOL")))
-    (declare (ignore names))
-    (autolisp-true)))
+  (%last-symbol-value (vlisp-symbol-or-list->names arg "VLISP-IMPORT-SYMBOL") "VLISP-IMPORT-SYMBOL"))
 
 ;;; STUB: VLISP-IMPORT-EXSUBRS — pulls vendor-extension subrs
 ;;; into the current namespace. Already imported globally in
@@ -16088,7 +16126,11 @@ or read-only property, or a value it does not take, is an error."
   nil)
 
 ;;; STUB: VL-* management surface.
-(defun builtin-vl-list-loaded-lisp ()  nil) ; we don't track per-load filenames yet
+(defun builtin-vl-list-loaded-lisp (&rest ignored)
+  "The paths of the files that LOAD has read, the newest first, each once; nil with an argument. Measured with BricsCAD V25:
+probe-list-of-loaded-files.lsp, 2026-12-29."
+  (unless ignored
+    (mapcar #'make-autolisp-string (clautolisp.autolisp-runtime:loaded-files))))
 (defun builtin-vl-list-loaded-vlx ()   nil) ; no VLX system
 (defun builtin-vl-vlx-loaded-p (name)
   (cond ((null name)

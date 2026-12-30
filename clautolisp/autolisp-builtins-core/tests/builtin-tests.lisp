@@ -5567,8 +5567,8 @@ tokens between adjacent delimiters are kept."
 
 (test m3c-vle-file->list-reads-and-skips-comments
   "(vle-file->list path commentchar) returns one line per
-non-comment line; lines whose first non-whitespace char matches
-commentchar are dropped."
+non-comment line; lines whose first character matches
+commentchar are dropped, blanks before it count."
   (reset-autolisp-symbol-table)
   (let ((path (uiop:tmpize-pathname
                (uiop:with-temporary-file (:pathname p :keep t) p))))
@@ -5582,9 +5582,7 @@ commentchar are dropped."
                                  (namestring path))
                          :setup-fn #'install-core-into)))
              (is (consp lines))
-             (is (= 2 (length lines)))
-             (is (string= "line 1" (autolisp-string-value (first  lines))))
-             (is (string= "line 4" (autolisp-string-value (second lines))))))
+             (is (equal '("line 1" "   # indented comment" "line 4") (mapcar #'autolisp-string-value lines)))))
       (ignore-errors (delete-file path)))))
 
 (test m3c-vle-filep-recognises-open-handles
@@ -5644,12 +5642,11 @@ palette entry."
     (is (typep r 'autolisp-symbol))
     (is (string= "T" (autolisp-symbol-name r)))))
 
-(test m3c-vle-optimiser-and-fastcom-stubs-return-nil
-  "VLE-OPTIMISER / VLE-OPTIMIZER / VLE-FASTCOM stubs return nil."
+(test m3c-vle-optimiser-and-fastcom-return-the-setting
+  "VLE-OPTIMISER / VLE-OPTIMIZER / VLE-FASTCOM return the setting."
   (reset-autolisp-symbol-table)
-  (dolist (form '("(vle-optimiser t)" "(vle-optimizer nil)" "(vle-fastcom t)"))
-    (is (null (run-autolisp-string form :setup-fn #'install-core-into))
-        "~A should return nil under the stub impl" form)))
+  (loop for (form on) in '(("(vle-optimiser t)" t) ("(vle-optimizer nil)" nil) ("(vle-fastcom t)" t))
+        do (is (eq on (not (null (run-autolisp-string form :setup-fn #'install-core-into)))) "~A" form)))
 
 ;;;; ----- M3d missing-functions: VLE-* CAD / COM / UI stubs -----
 
@@ -6010,19 +6007,17 @@ vendors document for a compilation that produced no output file."
              "(vlisp-compile 'st \"/nonexistent/no-such-file.lsp\")"
              :setup-fn #'install-core-into))))
 
-(test m4-vlisp-export-symbol-records-and-returns-t
+(test m4-vlisp-export-symbol-records-and-returns-the-value
   "VLISP-EXPORT-SYMBOL pushes names into *vlisp-exported-symbols*
-and returns T. Accepts both a single symbol and a list."
+and returns the value of the last. Accepts both a single symbol and a list."
   (reset-autolisp-symbol-table)
   (setf clautolisp.autolisp-builtins-core::*vlisp-exported-symbols* nil)
-  (let ((r1 (run-autolisp-string "(vlisp-export-symbol 'foo)"
+  (let ((r1 (run-autolisp-string "(progn (setq foo 11) (vlisp-export-symbol 'foo))"
                                  :setup-fn #'install-core-into))
         (r2 (run-autolisp-string "(vlisp-export-symbol '(bar baz))"
                                  :setup-fn #'install-core-into)))
-    (is (typep r1 'autolisp-symbol))
-    (is (string= "T" (autolisp-symbol-name r1)))
-    (is (typep r2 'autolisp-symbol))
-    (is (string= "T" (autolisp-symbol-name r2))))
+    (is (eql 11 r1))
+    (is (null r2)))
   ;; All three names recorded (order not guaranteed).
   (let ((recorded clautolisp.autolisp-builtins-core::*vlisp-exported-symbols*))
     (is (member "FOO" recorded :test #'string=))
@@ -6031,13 +6026,11 @@ and returns T. Accepts both a single symbol and a list."
   ;; Cleanup
   (setf clautolisp.autolisp-builtins-core::*vlisp-exported-symbols* nil))
 
-(test m4-vlisp-import-symbol-returns-t
-  "VLISP-IMPORT-SYMBOL is a no-op returning T."
+(test m4-vlisp-import-symbol-returns-the-value
+  "VLISP-IMPORT-SYMBOL is a no-op returning the value of the last symbol."
   (reset-autolisp-symbol-table)
-  (let ((r (run-autolisp-string "(vlisp-import-symbol '(a b c))"
-                                :setup-fn #'install-core-into)))
-    (is (typep r 'autolisp-symbol))
-    (is (string= "T" (autolisp-symbol-name r)))))
+  (is (eql 3 (run-autolisp-string "(progn (setq a 1 b 2 c 3) (vlisp-import-symbol '(a b c)))"
+                                  :setup-fn #'install-core-into))))
 
 (test m4-vlisp-import-exsubrs-returns-t
   "VLISP-IMPORT-EXSUBRS — no-op, returns T."

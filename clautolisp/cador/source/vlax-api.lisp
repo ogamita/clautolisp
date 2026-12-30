@@ -2403,10 +2403,18 @@ round-trips and vlax-curve-* can recover the entity."
 ;;; --- Command registration + async expression queue --------------
 
 (defmethod host-vlax-add-cmd ((host cador) global-name function local-name flags)
+  "NIL, and nothing registered, for a name that is registered already, but on BricsCAD."
   (declare (ignore flags))
-  (push (list :cmd global-name (or local-name global-name) function)
-        (cador-registered-commands host))
-  global-name)
+  (let ((known (find-if (lambda (e) (and (eq (car e) :cmd) (string-equal (second e) global-name)))
+                        (cador-registered-commands host))))
+    (when known
+      (clautolisp.autolisp-runtime:report-vendor-divergence
+       "host-answer" "VLAX-ADD-CMD" "a name that is registered already" "nil" "the name"))
+    (cond ((and known (not (%bricscad-p))) nil)
+          (t (setf (cador-registered-commands host)
+                   (cons (list :cmd global-name (or local-name global-name) function)
+                         (remove known (cador-registered-commands host))))
+             global-name))))
 
 (defmethod host-vlax-remove-cmd ((host cador) global-name)
   (let* ((cmds (cador-registered-commands host))
