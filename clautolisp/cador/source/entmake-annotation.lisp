@@ -65,7 +65,10 @@ the class, without its markers."
                                           ("AcDb3PointAngularDimension" 10))
                                   :test #'string=))
                       '(2)))
-         (let ((value (%group fresh code)))
+         (let ((value (%group fresh code)) (given (%group data code)))
+           ;; the point of the text keeps its height
+           (when (and (= code 11) (consp value) (consp given) (realp (third given)) (/= 0 (third given)))
+             (setf value (list (first value) (second value) (third given))))
            (setf data (%put-group data code
                                   (if (and axes (member code points))
                                       (%tidy (%plane->world axes value))
