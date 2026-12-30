@@ -3375,6 +3375,16 @@ adds the record's own. Returns RECORD."
                     (ldb (byte 8 16) true) (ldb (byte 8 8) true) (ldb (byte 8 0) true)))
             (given (%last-group 62 pure)))
         (setf pure (append pure (list (cons 62 (if (and (integerp given) (minusp given)) (- index) index))))))))
+  ;; the dashes of a linetype, each with its groups, are taken as a whole
+  (when (eq :ltype (symbol-table-record-kind record))
+    (flet ((dashes (groups) (member-if (lambda (p) (and (consp p) (eql 49 (%group-code-integer (car p))))) groups)))
+      (let ((given (remove-if-not (lambda (p) (and (consp p) (integerp (%group-code-integer (car p))) (< (%group-code-integer (car p)) 1000)))
+                                  (dashes pure))))
+        (when (and given (dashes (symbol-table-record-data record)))
+          (setf pure (ldiff pure (dashes pure)))
+          (setf (symbol-table-record-data record)
+                (append (ldiff (symbol-table-record-data record) (dashes (symbol-table-record-data record)))
+                        (mapcar (lambda (p) (cons (%group-code-integer (car p)) (cdr p))) given)))))))
   (dolist (pair (if (eq :layer (symbol-table-record-kind record)) (%with-recorded-names host pure) pure) record)
     (when (consp pair)
       (let ((code (%group-code-integer (car pair))))
@@ -3620,14 +3630,15 @@ XData cell if any (see above)."
     ;; AutoCAD 2022: a colour out of range is refused, ERRNO 27, and so is an
     ;; erased entity, 1080 (2026-12-22).
     (let ((color (%last-group 62 pure)))
-      (when (and (integerp color) (not (<= 0 color 256)))
+      (when (and (integerp color) (not (<= 0 color 256)) (not (%find-table-record-by-id host handle)))
         (clautolisp.autolisp-runtime:report-vendor-divergence
          "entity-group" "ENTMOD" "a colour outside 0 to 256" "nil, nothing changed" "accepted")))
     (when (eq (%current-product) :autocad)
       (let ((color (cdr (find-if (lambda (pair)
                                    (and (consp pair) (group-code-equal-p (car pair) 62)))
                                  pure :from-end t))))
-        (when (and (integerp color) (not (<= 0 color 256)))
+        ;; a layer that is off has a negative one
+        (when (and (integerp color) (not (<= 0 color 256)) (not (%find-table-record-by-id host handle)))
           (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 27)
           (return-from host-entmod nil)))
       (when (and (not (safe-find-entity drawing handle))

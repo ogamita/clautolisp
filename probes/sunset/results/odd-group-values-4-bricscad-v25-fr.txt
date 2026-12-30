@@ -1,0 +1,468 @@
+product "BricsCAD"
+mod LAYER (70 . 1.500000) -> T (1 ) errno 0
+mod LAYER (70 . 2.000000) -> T (2 ) errno 0
+mod LAYER (70 . -1) -> T (191 ) errno 0
+mod LAYER (70 . 1) -> T (1 ) errno 0
+mod LAYER (70 . 2) -> T (2 ) errno 0
+mod LAYER (70 . 7) -> T (7 ) errno 0
+mod LAYER (70 . 255) -> T (191 ) errno 0
+mod LAYER (70 . 257) -> T (1 ) errno 0
+mod LAYER (70 . 40000) -> T (0 ) errno 0
+mod LAYER (70 . 70000) -> T (48 ) errno 0
+mod LAYER (70 . "a") -> ERROR (0 ) errno 0
+mod LAYER (70 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+mod LAYER (70 ) -> ERROR (0 ) errno 0
+mod LAYER (62 . 1.500000) -> T (1 ) errno 0
+mod LAYER (62 . 2.000000) -> T (2 ) errno 0
+mod LAYER (62 . -1) -> T (-1 ) errno 0
+mod LAYER (62 . 1) -> T (1 ) errno 0
+mod LAYER (62 . 2) -> T (2 ) errno 0
+mod LAYER (62 . 7) -> T (7 ) errno 0
+mod LAYER (62 . 255) -> T (255 ) errno 0
+mod LAYER (62 . 257) -> T (7 ) errno 0
+mod LAYER (62 . 40000) -> T (-7 ) errno 0
+mod LAYER (62 . 70000) -> T (7 ) errno 0
+mod LAYER (62 . "a") -> ERROR (3 ) errno 0
+mod LAYER (62 1.000000 2.000000 ) -> ERROR (3 ) errno 0
+mod LAYER (62 ) -> ERROR (3 ) errno 0
+mod LAYER (6 . 5) -> ERROR ("Continuous" ) errno 0
+mod LAYER (6 . 1.500000) -> ERROR ("Continuous" ) errno 0
+mod LAYER (6 . "") -> T ("Continuous" ) errno 0
+mod LAYER (6 . "no such") -> T ("Continuous" ) errno 0
+mod LAYER (6 1.000000 2.000000 ) -> ERROR ("Continuous" ) errno 0
+mod LAYER (6 ) -> ERROR ("Continuous" ) errno 0
+mod LAYER (370 . 1.500000) -> T (-1 ) errno 0
+mod LAYER (370 . 2.000000) -> T (-1 ) errno 0
+mod LAYER (370 . -1) -> T (-1 ) errno 0
+mod LAYER (370 . 1) -> T (-1 ) errno 0
+mod LAYER (370 . 2) -> T (-1 ) errno 0
+mod LAYER (370 . 7) -> T (-1 ) errno 0
+mod LAYER (370 . 255) -> T (-1 ) errno 0
+mod LAYER (370 . 257) -> T (-1 ) errno 0
+mod LAYER (370 . 40000) -> T (-1 ) errno 0
+mod LAYER (370 . 70000) -> T (-1 ) errno 0
+mod LAYER (370 . "a") -> ERROR (25 ) errno 0
+mod LAYER (370 1.000000 2.000000 ) -> ERROR (25 ) errno 0
+mod LAYER (370 ) -> ERROR (25 ) errno 0
+mod LAYER (290 . 1.500000) -> T (1 ) errno 0
+mod LAYER (290 . 2.000000) -> T (1 ) errno 0
+mod LAYER (290 . -1) -> T (1 ) errno 0
+mod LAYER (290 . 1) -> T (1 ) errno 0
+mod LAYER (290 . 2) -> T (1 ) errno 0
+mod LAYER (290 . 7) -> T (1 ) errno 0
+mod LAYER (290 . 255) -> T (1 ) errno 0
+mod LAYER (290 . 257) -> T (1 ) errno 0
+mod LAYER (290 . 40000) -> T (1 ) errno 0
+mod LAYER (290 . 70000) -> T (1 ) errno 0
+mod LAYER (290 . "a") -> ERROR (1 ) errno 0
+mod LAYER (290 1.000000 2.000000 ) -> ERROR (1 ) errno 0
+mod LAYER (290 ) -> ERROR (1 ) errno 0
+mod STYLE (70 . 1.500000) -> T (1 ) errno 0
+mod STYLE (70 . 2.000000) -> T (2 ) errno 0
+mod STYLE (70 . -1) -> T (191 ) errno 0
+mod STYLE (70 . 1) -> T (1 ) errno 0
+mod STYLE (70 . 2) -> T (2 ) errno 0
+mod STYLE (70 . 7) -> T (7 ) errno 0
+mod STYLE (70 . 255) -> T (191 ) errno 0
+mod STYLE (70 . 257) -> T (1 ) errno 0
+mod STYLE (70 . 40000) -> T (0 ) errno 0
+mod STYLE (70 . 70000) -> T (48 ) errno 0
+mod STYLE (70 . "a") -> ERROR (0 ) errno 0
+mod STYLE (70 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+mod STYLE (70 ) -> ERROR (0 ) errno 0
+mod STYLE (40 . 5) -> T (5.000000 ) errno 0
+mod STYLE (40 . 0) -> T (0.000000 ) errno 0
+mod STYLE (40 . -1) -> T (-1.000000 ) errno 0
+mod STYLE (40 . "a") -> ERROR (0.000000 ) errno 0
+mod STYLE (40 . -1.500000) -> T (-1.500000 ) errno 0
+mod STYLE (40 . 0.000000) -> T (0.000000 ) errno 0
+mod STYLE (40 . 100.000000) -> T (100.000000 ) errno 0
+mod STYLE (40 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+mod STYLE (40 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+mod STYLE (40 ) -> ERROR (0.000000 ) errno 0
+mod STYLE (41 . 5) -> T (5.000000 ) errno 0
+mod STYLE (41 . 0) -> T (1.000000 ) errno 0
+mod STYLE (41 . -1) -> T (1.000000 ) errno 0
+mod STYLE (41 . "a") -> ERROR (1.000000 ) errno 0
+mod STYLE (41 . -1.500000) -> T (1.000000 ) errno 0
+mod STYLE (41 . 0.000000) -> T (1.000000 ) errno 0
+mod STYLE (41 . 100.000000) -> T (100.000000 ) errno 0
+mod STYLE (41 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+mod STYLE (41 1.000000 2.000000 ) -> ERROR (1.000000 ) errno 0
+mod STYLE (41 ) -> ERROR (1.000000 ) errno 0
+mod STYLE (50 . 5) -> T (5.000000 ) errno 0
+mod STYLE (50 . 0) -> T (0.000000 ) errno 0
+mod STYLE (50 . -1) -> T (5.283185 ) errno 0
+mod STYLE (50 . "a") -> ERROR (0.000000 ) errno 0
+mod STYLE (50 . -1.500000) -> T (0.000000 ) errno 0
+mod STYLE (50 . 0.000000) -> T (0.000000 ) errno 0
+mod STYLE (50 . 100.000000) -> T (5.752220 ) errno 0
+mod STYLE (50 . 10000000000.00000) -> T (5.773955 ) errno 0
+mod STYLE (50 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+mod STYLE (50 ) -> ERROR (0.000000 ) errno 0
+mod STYLE (71 . 1.500000) -> T (0 ) errno 0
+mod STYLE (71 . 2.000000) -> T (2 ) errno 0
+mod STYLE (71 . -1) -> T (6 ) errno 0
+mod STYLE (71 . 1) -> T (0 ) errno 0
+mod STYLE (71 . 2) -> T (2 ) errno 0
+mod STYLE (71 . 7) -> T (6 ) errno 0
+mod STYLE (71 . 255) -> T (6 ) errno 0
+mod STYLE (71 . 257) -> T (0 ) errno 0
+mod STYLE (71 . 40000) -> T (0 ) errno 0
+mod STYLE (71 . 70000) -> T (0 ) errno 0
+mod STYLE (71 . "a") -> ERROR (0 ) errno 0
+mod STYLE (71 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+mod STYLE (71 ) -> ERROR (0 ) errno 0
+mod STYLE (42 . 5) -> T (5.000000 ) errno 0
+mod STYLE (42 . 0) -> T (0.000000 ) errno 0
+mod STYLE (42 . -1) -> T (-1.000000 ) errno 0
+mod STYLE (42 . "a") -> ERROR (2.500000 ) errno 0
+mod STYLE (42 . -1.500000) -> T (-1.500000 ) errno 0
+mod STYLE (42 . 0.000000) -> T (0.000000 ) errno 0
+mod STYLE (42 . 100.000000) -> T (100.000000 ) errno 0
+mod STYLE (42 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+mod STYLE (42 1.000000 2.000000 ) -> ERROR (2.500000 ) errno 0
+mod STYLE (42 ) -> ERROR (2.500000 ) errno 0
+mod STYLE (3 . 1.500000) -> ERROR ("txt" ) errno 0
+mod STYLE (3 . 2.000000) -> ERROR ("txt" ) errno 0
+mod STYLE (3 . -1) -> ERROR ("txt" ) errno 0
+mod STYLE (3 . 1) -> ERROR ("txt" ) errno 0
+mod STYLE (3 . 2) -> ERROR ("txt" ) errno 0
+mod STYLE (3 . 7) -> ERROR ("txt" ) errno 0
+mod STYLE (3 . 255) -> ERROR ("txt" ) errno 0
+mod STYLE (3 . 257) -> ERROR ("txt" ) errno 0
+mod STYLE (3 . 40000) -> ERROR ("txt" ) errno 0
+mod STYLE (3 . 70000) -> ERROR ("txt" ) errno 0
+mod STYLE (3 . "a") -> T ("a" ) errno 0
+mod STYLE (3 1.000000 2.000000 ) -> ERROR ("txt" ) errno 0
+mod STYLE (3 ) -> ERROR ("txt" ) errno 0
+mod STYLE (4 . 1.500000) -> ERROR ("" ) errno 0
+mod STYLE (4 . 2.000000) -> ERROR ("" ) errno 0
+mod STYLE (4 . -1) -> ERROR ("" ) errno 0
+mod STYLE (4 . 1) -> ERROR ("" ) errno 0
+mod STYLE (4 . 2) -> ERROR ("" ) errno 0
+mod STYLE (4 . 7) -> ERROR ("" ) errno 0
+mod STYLE (4 . 255) -> ERROR ("" ) errno 0
+mod STYLE (4 . 257) -> ERROR ("" ) errno 0
+mod STYLE (4 . 40000) -> ERROR ("" ) errno 0
+mod STYLE (4 . 70000) -> ERROR ("" ) errno 0
+mod STYLE (4 . "a") -> T ("a" ) errno 0
+mod STYLE (4 1.000000 2.000000 ) -> ERROR ("" ) errno 0
+mod STYLE (4 ) -> ERROR ("" ) errno 0
+mod UCS (70 . 1.500000) -> T (1 ) errno 0
+mod UCS (70 . 2.000000) -> T (2 ) errno 0
+mod UCS (70 . -1) -> T (191 ) errno 0
+mod UCS (70 . 1) -> T (1 ) errno 0
+mod UCS (70 . 2) -> T (2 ) errno 0
+mod UCS (70 . 7) -> T (7 ) errno 0
+mod UCS (70 . 255) -> T (191 ) errno 0
+mod UCS (70 . 257) -> T (1 ) errno 0
+mod UCS (70 . 40000) -> T (0 ) errno 0
+mod UCS (70 . 70000) -> T (48 ) errno 0
+mod UCS (70 . "a") -> ERROR (0 ) errno 0
+mod UCS (70 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+mod UCS (70 ) -> ERROR (0 ) errno 0
+mod UCS (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+mod UCS (10 1.000000 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod UCS (10 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+mod UCS (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod UCS (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+mod UCS (10 . 5.000000) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod UCS (10 . 5) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod UCS (10 . "a") -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod UCS (10 "a" "b" "c" ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod UCS (10 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod UCS (11 1.000000 2.000000 ) -> nil ((1.000000 0.000000 0.000000 ) ) errno 0
+mod UCS (11 1.000000 ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+mod UCS (11 7 8 9 ) -> nil ((1.000000 0.000000 0.000000 ) ) errno 0
+mod UCS (11 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+mod UCS (11 0.000000 0.000000 0.000000 ) -> nil ((1.000000 0.000000 0.000000 ) ) errno 0
+mod UCS (11 . 5.000000) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+mod UCS (11 . 5) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+mod UCS (11 . "a") -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+mod UCS (11 "a" "b" "c" ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+mod UCS (11 ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+mod UCS (12 1.000000 2.000000 ) -> nil ((0.000000 1.000000 0.000000 ) ) errno 0
+mod UCS (12 1.000000 ) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+mod UCS (12 7 8 9 ) -> nil ((0.000000 1.000000 0.000000 ) ) errno 0
+mod UCS (12 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+mod UCS (12 0.000000 0.000000 0.000000 ) -> nil ((0.000000 1.000000 0.000000 ) ) errno 0
+mod UCS (12 . 5.000000) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+mod UCS (12 . 5) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+mod UCS (12 . "a") -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+mod UCS (12 "a" "b" "c" ) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+mod UCS (12 ) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+mod DIMSTYLE (70 . 1.500000) -> T (1 ) errno 0
+mod DIMSTYLE (70 . 2.000000) -> T (2 ) errno 0
+mod DIMSTYLE (70 . -1) -> T (191 ) errno 0
+mod DIMSTYLE (70 . 1) -> T (1 ) errno 0
+mod DIMSTYLE (70 . 2) -> T (2 ) errno 0
+mod DIMSTYLE (70 . 7) -> T (7 ) errno 0
+mod DIMSTYLE (70 . 255) -> T (191 ) errno 0
+mod DIMSTYLE (70 . 257) -> T (1 ) errno 0
+mod DIMSTYLE (70 . 40000) -> T (0 ) errno 0
+mod DIMSTYLE (70 . 70000) -> T (48 ) errno 0
+mod DIMSTYLE (70 . "a") -> ERROR (0 ) errno 0
+mod DIMSTYLE (70 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+mod DIMSTYLE (70 ) -> ERROR (0 ) errno 0
+mod DIMSTYLE (40 . 5) -> T (5.000000 ) errno 0
+mod DIMSTYLE (40 . 0) -> T (0.000000 ) errno 0
+mod DIMSTYLE (40 . -1) -> T (-1.000000 ) errno 0
+mod DIMSTYLE (40 . "a") -> ERROR (2.000000 ) errno 0
+mod DIMSTYLE (40 . -1.500000) -> T (-1.500000 ) errno 0
+mod DIMSTYLE (40 . 0.000000) -> T (0.000000 ) errno 0
+mod DIMSTYLE (40 . 100.000000) -> T (100.000000 ) errno 0
+mod DIMSTYLE (40 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+mod DIMSTYLE (40 1.000000 2.000000 ) -> ERROR (2.000000 ) errno 0
+mod DIMSTYLE (40 ) -> ERROR (2.000000 ) errno 0
+mod DIMSTYLE (41 . 5) -> T (5.000000 ) errno 0
+mod DIMSTYLE (41 . 0) -> T (0.000000 ) errno 0
+mod DIMSTYLE (41 . -1) -> T (-1.000000 ) errno 0
+mod DIMSTYLE (41 . "a") -> ERROR (3.000000 ) errno 0
+mod DIMSTYLE (41 . -1.500000) -> T (-1.500000 ) errno 0
+mod DIMSTYLE (41 . 0.000000) -> T (0.000000 ) errno 0
+mod DIMSTYLE (41 . 100.000000) -> T (100.000000 ) errno 0
+mod DIMSTYLE (41 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+mod DIMSTYLE (41 1.000000 2.000000 ) -> ERROR (3.000000 ) errno 0
+mod DIMSTYLE (41 ) -> ERROR (3.000000 ) errno 0
+mod DIMSTYLE (140 . 1.500000) -> T (1.500000 ) errno 0
+mod DIMSTYLE (140 . 2.000000) -> T (2.000000 ) errno 0
+mod DIMSTYLE (140 . -1) -> T (-1.000000 ) errno 0
+mod DIMSTYLE (140 . 1) -> T (1.000000 ) errno 0
+mod DIMSTYLE (140 . 2) -> T (2.000000 ) errno 0
+mod DIMSTYLE (140 . 7) -> T (7.000000 ) errno 0
+mod DIMSTYLE (140 . 255) -> T (255.000000 ) errno 0
+mod DIMSTYLE (140 . 257) -> T (257.000000 ) errno 0
+mod DIMSTYLE (140 . 40000) -> T (40000.000000 ) errno 0
+mod DIMSTYLE (140 . 70000) -> T (70000.000000 ) errno 0
+mod DIMSTYLE (140 . "a") -> ERROR (2.500000 ) errno 0
+mod DIMSTYLE (140 1.000000 2.000000 ) -> ERROR (2.500000 ) errno 0
+mod DIMSTYLE (140 ) -> ERROR (2.500000 ) errno 0
+mod DIMSTYLE (77 . 1.500000) -> T (1 ) errno 0
+mod DIMSTYLE (77 . 2.000000) -> T (2 ) errno 0
+mod DIMSTYLE (77 . -1) -> T (-1 ) errno 0
+mod DIMSTYLE (77 . 1) -> T (1 ) errno 0
+mod DIMSTYLE (77 . 2) -> T (2 ) errno 0
+mod DIMSTYLE (77 . 7) -> T (7 ) errno 0
+mod DIMSTYLE (77 . 255) -> T (255 ) errno 0
+mod DIMSTYLE (77 . 257) -> T (257 ) errno 0
+mod DIMSTYLE (77 . 40000) -> T (-25536 ) errno 0
+mod DIMSTYLE (77 . 70000) -> T (4464 ) errno 0
+mod DIMSTYLE (77 . "a") -> ERROR (1 ) errno 0
+mod DIMSTYLE (77 1.000000 2.000000 ) -> ERROR (1 ) errno 0
+mod DIMSTYLE (77 ) -> ERROR (1 ) errno 0
+mod DIMSTYLE (271 . 1.500000) -> T (1 1 ) errno 0
+mod DIMSTYLE (271 . 2.000000) -> T (2 2 ) errno 0
+mod DIMSTYLE (271 . -1) -> T (-1 -1 ) errno 0
+mod DIMSTYLE (271 . 1) -> T (1 1 ) errno 0
+mod DIMSTYLE (271 . 2) -> T (2 2 ) errno 0
+mod DIMSTYLE (271 . 7) -> T (7 7 ) errno 0
+mod DIMSTYLE (271 . 255) -> T (255 255 ) errno 0
+mod DIMSTYLE (271 . 257) -> T (257 257 ) errno 0
+mod DIMSTYLE (271 . 40000) -> T (-25536 -25536 ) errno 0
+mod DIMSTYLE (271 . 70000) -> T (4464 4464 ) errno 0
+mod DIMSTYLE (271 . "a") -> ERROR (3 3 ) errno 0
+mod DIMSTYLE (271 1.000000 2.000000 ) -> ERROR (3 3 ) errno 0
+mod DIMSTYLE (271 ) -> ERROR (3 3 ) errno 0
+mod DIMSTYLE (176 . 1.500000) -> T (1 ) errno 0
+mod DIMSTYLE (176 . 2.000000) -> T (2 ) errno 0
+mod DIMSTYLE (176 . -1) -> T (256 ) errno 0
+mod DIMSTYLE (176 . 1) -> T (1 ) errno 0
+mod DIMSTYLE (176 . 2) -> T (2 ) errno 0
+mod DIMSTYLE (176 . 7) -> T (7 ) errno 0
+mod DIMSTYLE (176 . 255) -> T (255 ) errno 0
+mod DIMSTYLE (176 . 257) -> T (257 ) errno 0
+mod DIMSTYLE (176 . 40000) -> T (256 ) errno 0
+mod DIMSTYLE (176 . 70000) -> T (256 ) errno 0
+mod DIMSTYLE (176 . "a") -> ERROR (2 ) errno 0
+mod DIMSTYLE (176 1.000000 2.000000 ) -> ERROR (2 ) errno 0
+mod DIMSTYLE (176 ) -> ERROR (2 ) errno 0
+mod LTYPE (70 . 1.500000) -> T (1 ) errno 0
+mod LTYPE (70 . 2.000000) -> T (2 ) errno 0
+mod LTYPE (70 . -1) -> T (191 ) errno 0
+mod LTYPE (70 . 1) -> T (1 ) errno 0
+mod LTYPE (70 . 2) -> T (2 ) errno 0
+mod LTYPE (70 . 7) -> T (7 ) errno 0
+mod LTYPE (70 . 255) -> T (191 ) errno 0
+mod LTYPE (70 . 257) -> T (1 ) errno 0
+mod LTYPE (70 . 40000) -> T (0 ) errno 0
+mod LTYPE (70 . 70000) -> T (48 ) errno 0
+mod LTYPE (70 . "a") -> ERROR (0 ) errno 0
+mod LTYPE (70 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+mod LTYPE (70 ) -> ERROR (0 ) errno 0
+mod LTYPE (3 . 1.500000) -> ERROR ("text" ) errno 0
+mod LTYPE (3 . 2.000000) -> ERROR ("text" ) errno 0
+mod LTYPE (3 . -1) -> ERROR ("text" ) errno 0
+mod LTYPE (3 . 1) -> ERROR ("text" ) errno 0
+mod LTYPE (3 . 2) -> ERROR ("text" ) errno 0
+mod LTYPE (3 . 7) -> ERROR ("text" ) errno 0
+mod LTYPE (3 . 255) -> ERROR ("text" ) errno 0
+mod LTYPE (3 . 257) -> ERROR ("text" ) errno 0
+mod LTYPE (3 . 40000) -> ERROR ("text" ) errno 0
+mod LTYPE (3 . 70000) -> ERROR ("text" ) errno 0
+mod LTYPE (3 . "a") -> T ("a" ) errno 0
+mod LTYPE (3 1.000000 2.000000 ) -> ERROR ("text" ) errno 0
+mod LTYPE (3 ) -> ERROR ("text" ) errno 0
+mod LTYPE (72 . 1.500000) -> T (1 ) errno 0
+mod LTYPE (72 . 2.000000) -> T (2 ) errno 0
+mod LTYPE (72 . -1) -> T (255 ) errno 0
+mod LTYPE (72 . 1) -> T (1 ) errno 0
+mod LTYPE (72 . 2) -> T (2 ) errno 0
+mod LTYPE (72 . 7) -> T (7 ) errno 0
+mod LTYPE (72 . 255) -> T (255 ) errno 0
+mod LTYPE (72 . 257) -> T (1 ) errno 0
+mod LTYPE (72 . 40000) -> T (64 ) errno 0
+mod LTYPE (72 . 70000) -> T (112 ) errno 0
+mod LTYPE (72 . "a") -> ERROR (65 ) errno 0
+mod LTYPE (72 1.000000 2.000000 ) -> ERROR (65 ) errno 0
+mod LTYPE (72 ) -> ERROR (65 ) errno 0
+mod LTYPE (40 . 5) -> T (5.000000 ) errno 0
+mod LTYPE (40 . 0) -> T (3.000000 ) errno 0
+mod LTYPE (40 . -1) -> T (-1.000000 ) errno 0
+mod LTYPE (40 . "a") -> ERROR (3.000000 ) errno 0
+mod LTYPE (40 . -1.500000) -> T (-1.500000 ) errno 0
+mod LTYPE (40 . 0.000000) -> T (3.000000 ) errno 0
+mod LTYPE (40 . 100.000000) -> T (100.000000 ) errno 0
+mod LTYPE (40 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+mod LTYPE (40 1.000000 2.000000 ) -> ERROR (3.000000 ) errno 0
+mod LTYPE (40 ) -> ERROR (3.000000 ) errno 0
+mod LTYPE (49 . 5) -> T (5.000000 -1.000000 ) errno 0
+mod LTYPE (49 . 0) -> T (0.000000 -1.000000 ) errno 0
+mod LTYPE (49 . -1) -> T (-1.000000 -1.000000 ) errno 0
+mod LTYPE (49 . "a") -> ERROR (2.000000 -1.000000 ) errno 0
+mod LTYPE (49 . -1.500000) -> T (-1.500000 -1.000000 ) errno 0
+mod LTYPE (49 . 0.000000) -> T (0.000000 -1.000000 ) errno 0
+mod LTYPE (49 . 100.000000) -> T (100.000000 -1.000000 ) errno 0
+mod LTYPE (49 . 10000000000.00000) -> T (10000000000.00000 -1.000000 ) errno 0
+mod LTYPE (49 1.000000 2.000000 ) -> ERROR (2.000000 -1.000000 ) errno 0
+mod LTYPE (49 ) -> ERROR (2.000000 -1.000000 ) errno 0
+mod LTYPE (74 . 1.500000) -> T (1 1 ) errno 0
+mod LTYPE (74 . 2.000000) -> T (2 2 ) errno 0
+mod LTYPE (74 . -1) -> T (-1 -1 ) errno 0
+mod LTYPE (74 . 1) -> T (1 1 ) errno 0
+mod LTYPE (74 . 2) -> T (2 2 ) errno 0
+mod LTYPE (74 . 7) -> T (7 7 ) errno 0
+mod LTYPE (74 . 255) -> T (255 255 ) errno 0
+mod LTYPE (74 . 257) -> T (257 257 ) errno 0
+mod LTYPE (74 . 40000) -> T (-25536 -25536 ) errno 0
+mod LTYPE (74 . 70000) -> T (4464 4464 ) errno 0
+mod LTYPE (74 . "a") -> ERROR (0 0 ) errno 0
+mod LTYPE (74 1.000000 2.000000 ) -> ERROR (0 0 ) errno 0
+mod LTYPE (74 ) -> ERROR (0 0 ) errno 0
+mod VIEW (70 . 1.500000) -> T (1 ) errno 0
+mod VIEW (70 . 2.000000) -> T (2 ) errno 0
+mod VIEW (70 . -1) -> T (191 ) errno 0
+mod VIEW (70 . 1) -> T (1 ) errno 0
+mod VIEW (70 . 2) -> T (2 ) errno 0
+mod VIEW (70 . 7) -> T (7 ) errno 0
+mod VIEW (70 . 255) -> T (191 ) errno 0
+mod VIEW (70 . 257) -> T (1 ) errno 0
+mod VIEW (70 . 40000) -> T (0 ) errno 0
+mod VIEW (70 . 70000) -> T (48 ) errno 0
+mod VIEW (70 . "a") -> ERROR (0 ) errno 0
+mod VIEW (70 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+mod VIEW (70 ) -> ERROR (0 ) errno 0
+mod VIEW (40 . 5) -> T (5.000000 ) errno 0
+mod VIEW (40 . 0) -> T (0.000000 ) errno 0
+mod VIEW (40 . -1) -> T (-1.000000 ) errno 0
+mod VIEW (40 . "a") -> ERROR (10.000000 ) errno 0
+mod VIEW (40 . -1.500000) -> T (-1.500000 ) errno 0
+mod VIEW (40 . 0.000000) -> T (0.000000 ) errno 0
+mod VIEW (40 . 100.000000) -> T (100.000000 ) errno 0
+mod VIEW (40 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+mod VIEW (40 1.000000 2.000000 ) -> ERROR (10.000000 ) errno 0
+mod VIEW (40 ) -> ERROR (10.000000 ) errno 0
+mod VIEW (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+mod VIEW (10 1.000000 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod VIEW (10 7 8 9 ) -> T ((7.000000 8.000000 0.000000 ) ) errno 0
+mod VIEW (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod VIEW (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+mod VIEW (10 . 5.000000) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod VIEW (10 . 5) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod VIEW (10 . "a") -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod VIEW (10 "a" "b" "c" ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod VIEW (10 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+mod VIEW (41 . 5) -> T (5.000000 ) errno 0
+mod VIEW (41 . 0) -> T (0.000000 ) errno 0
+mod VIEW (41 . -1) -> T (-1.000000 ) errno 0
+mod VIEW (41 . "a") -> ERROR (12.000000 ) errno 0
+mod VIEW (41 . -1.500000) -> T (-1.500000 ) errno 0
+mod VIEW (41 . 0.000000) -> T (0.000000 ) errno 0
+mod VIEW (41 . 100.000000) -> T (100.000000 ) errno 0
+mod VIEW (41 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+mod VIEW (41 1.000000 2.000000 ) -> ERROR (12.000000 ) errno 0
+mod VIEW (41 ) -> ERROR (12.000000 ) errno 0
+mod VIEW (11 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+mod VIEW (11 1.000000 ) -> ERROR ((0.000000 0.000000 1.000000 ) ) errno 0
+mod VIEW (11 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+mod VIEW (11 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((0.000000 0.000000 1.000000 ) ) errno 0
+mod VIEW (11 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+mod VIEW (11 . 5.000000) -> ERROR ((0.000000 0.000000 1.000000 ) ) errno 0
+mod VIEW (11 . 5) -> ERROR ((0.000000 0.000000 1.000000 ) ) errno 0
+mod VIEW (11 . "a") -> ERROR ((0.000000 0.000000 1.000000 ) ) errno 0
+mod VIEW (11 "a" "b" "c" ) -> ERROR ((0.000000 0.000000 1.000000 ) ) errno 0
+mod VIEW (11 ) -> ERROR ((0.000000 0.000000 1.000000 ) ) errno 0
+mod VIEW (12 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+mod VIEW (12 1.000000 ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+mod VIEW (12 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+mod VIEW (12 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+mod VIEW (12 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+mod VIEW (12 . 5.000000) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+mod VIEW (12 . 5) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+mod VIEW (12 . "a") -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+mod VIEW (12 "a" "b" "c" ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+mod VIEW (12 ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+mod VIEW (42 . 5) -> T (5.000000 ) errno 0
+mod VIEW (42 . 0) -> T (0.000000 ) errno 0
+mod VIEW (42 . -1) -> T (-1.000000 ) errno 0
+mod VIEW (42 . "a") -> ERROR (50.000000 ) errno 0
+mod VIEW (42 . -1.500000) -> T (-1.500000 ) errno 0
+mod VIEW (42 . 0.000000) -> T (0.000000 ) errno 0
+mod VIEW (42 . 100.000000) -> T (100.000000 ) errno 0
+mod VIEW (42 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+mod VIEW (42 1.000000 2.000000 ) -> ERROR (50.000000 ) errno 0
+mod VIEW (42 ) -> ERROR (50.000000 ) errno 0
+mod VIEW (43 . 5) -> T (5.000000 ) errno 0
+mod VIEW (43 . 0) -> T (0.000000 ) errno 0
+mod VIEW (43 . -1) -> T (-1.000000 ) errno 0
+mod VIEW (43 . "a") -> ERROR (0.000000 ) errno 0
+mod VIEW (43 . -1.500000) -> T (-1.500000 ) errno 0
+mod VIEW (43 . 0.000000) -> T (0.000000 ) errno 0
+mod VIEW (43 . 100.000000) -> T (100.000000 ) errno 0
+mod VIEW (43 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+mod VIEW (43 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+mod VIEW (43 ) -> ERROR (0.000000 ) errno 0
+mod VIEW (44 . 5) -> T (5.000000 ) errno 0
+mod VIEW (44 . 0) -> T (0.000000 ) errno 0
+mod VIEW (44 . -1) -> T (-1.000000 ) errno 0
+mod VIEW (44 . "a") -> ERROR (0.000000 ) errno 0
+mod VIEW (44 . -1.500000) -> T (-1.500000 ) errno 0
+mod VIEW (44 . 0.000000) -> T (0.000000 ) errno 0
+mod VIEW (44 . 100.000000) -> T (100.000000 ) errno 0
+mod VIEW (44 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+mod VIEW (44 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+mod VIEW (44 ) -> ERROR (0.000000 ) errno 0
+mod VIEW (50 . 5) -> T (5.000000 ) errno 0
+mod VIEW (50 . 0) -> T (0.000000 ) errno 0
+mod VIEW (50 . -1) -> T (-1.000000 ) errno 0
+mod VIEW (50 . "a") -> ERROR (0.000000 ) errno 0
+mod VIEW (50 . -1.500000) -> T (-1.500000 ) errno 0
+mod VIEW (50 . 0.000000) -> T (0.000000 ) errno 0
+mod VIEW (50 . 100.000000) -> T (100.000000 ) errno 0
+mod VIEW (50 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+mod VIEW (50 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+mod VIEW (50 ) -> ERROR (0.000000 ) errno 0
+mod VIEW (71 . 1.500000) -> T (1 ) errno 0
+mod VIEW (71 . 2.000000) -> T (2 ) errno 0
+mod VIEW (71 . -1) -> T (255 ) errno 0
+mod VIEW (71 . 1) -> T (1 ) errno 0
+mod VIEW (71 . 2) -> T (2 ) errno 0
+mod VIEW (71 . 7) -> T (7 ) errno 0
+mod VIEW (71 . 255) -> T (255 ) errno 0
+mod VIEW (71 . 257) -> T (1 ) errno 0
+mod VIEW (71 . 40000) -> T (64 ) errno 0
+mod VIEW (71 . 70000) -> T (112 ) errno 0
+mod VIEW (71 . "a") -> ERROR (0 ) errno 0
+mod VIEW (71 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+mod VIEW (71 ) -> ERROR (0 ) errno 0
+END
