@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.145
+#+VERSION: 0.14.146
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,22 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: values out of range put into ActiveX properties
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-30 (~probe-odd-property-values.lsp~, ~-2~). Where one value is given it holds for both products; an error leaves the object as it was.
+- ~Layer.Color~ takes 1 to 255, ~Layer.Linetype~ a linetype that there is. For ~ByLayer~ and ~ByBlock~ AutoCAD does nothing and BricsCAD takes them. A ~Layer.Lineweight~ that there is not is an error on AutoCAD, and -1 on BricsCAD.
+- ~Diameter~ and ~Circumference~ of a circle: 0 and less are errors on AutoCAD, and taken by BricsCAD.
+- ~ObliqueAngle~ of a text or a text style is brought within one turn, and is then at most 85 degrees to either side. Beyond: an error for a text, but nothing on AutoCAD for a negative one; for a text style an error on AutoCAD, 0 on BricsCAD.
+- ~ScaleFactor~ of a text: AutoCAD does nothing for 0 and less and for 10001.0. ~Width~ of a text style: 0.01 to 100.0 on AutoCAD; BricsCAD makes 0 and less 1.0. ~LastHeight~ is more than 0.
+- ~TextGenerationFlag~ of a text style: 0 to 255 on AutoCAD; BricsCAD keeps the bits 2 and 4.
+- ~Rotation~ of a dimension is within one turn, ~TextRotation~ on AutoCAD only.
+- Colours of a dimension: AutoCAD refuses -1 and 257, and takes 0 for what is farther out; a leader refuses all of them.
+- ~DrawingDirection~ of an ~MTEXT~: AutoCAD refuses what is not 1, 3 or 5; BricsCAD does nothing for it.
+- ~Coordinates~ of a point: three numbers on AutoCAD. ~Center~ of a view or a viewport: two on AutoCAD. BricsCAD takes other counts, and one vertex for a lightweight polyline.
+- ~DirectionVector~ of a tolerance: on AutoCAD in its plane, and of the length 1; as given on BricsCAD.
+- ~TagString~ of an attribute definition: not empty and without blanks on AutoCAD. ~Mode~: AutoCAD refuses -1 and 255; BricsCAD keeps 4 bits.
+- ~Height~ of a viewport: more than 0 on AutoCAD, 0 or more on BricsCAD, which has the same limit for ~Height~ and ~Width~ of a view; there AutoCAD takes negative ones.
+- A real for an integer: AutoCAD rounds it. BricsCAD drops the fraction, but rounds for the properties that are a choice: ~DrawingDirection~, ~UnitsFormat~, ~PrimaryUnitsPrecision~, ~VerticalTextPosition~, ~HorizontalTextPosition~, ~ToleranceDisplay~, ~Fit~, ~HatchStyle~, ~Mode~, ~FieldLength~, ~ArcSmoothness~.
 
 *** Measured: values out of range in ~entmake~ of records, and in dimensions, tolerances and hatches
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-30 (~probe-odd-group-values-5.lsp~). Where one value is given it holds for both products. ~entmake~ of a record takes odd values as ~entmod~ does (next section), but:

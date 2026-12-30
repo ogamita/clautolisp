@@ -91,7 +91,9 @@ NAME and, in PUT, VALUE are bound."
 (define-table-property "Lineweight" "AutoCAD.Layer"
   :get (or (%layer-record-group host record 370) -3)
   :put (let ((weight (%integer-value value name)))
-         (unless (or (eql weight -3) (member weight *line-weights*)) (%refuse-value name value))
+         (unless (or (eql weight -3) (member weight *line-weights*))
+           (%report-property-value name "a lineweight that there is not" "an error" "it is that of its layer, -1")
+           (if (%bricscad-p) (setf weight -1) (%refuse-value name value)))
          (%set-layer-record-group host record 370 weight)))
 
 (define-table-property "Material" "AutoCAD.Layer"

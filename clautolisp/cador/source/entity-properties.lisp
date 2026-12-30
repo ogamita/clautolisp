@@ -377,7 +377,7 @@ ObjectName."
 (define-entity-property "Area" (:circle)
   :get (* pi (expt (%num (%group data 40 0.0d0)) 2))
   :put (let ((area (%real-value value name)))
-         (if (plusp area)
+         (if (or (plusp area) (and (zerop area) (%bricscad-p)))
              (%put-group data 40 (sqrt (/ area pi)))
              (%refuse-unless-bricscad name value))))
 
@@ -582,7 +582,7 @@ turn."
   :get (%points-variant (loop for (x y) in (%group-values data 10)
                               collect (list (%num x) (%num y))))
   :put (let ((points (%point-values value name 2)))
-         (unless (rest points) (%refuse-value name value))
+         (unless (or (rest points) (and points (%bricscad-p))) (%refuse-value name value))
          (multiple-value-bind (head vertices tail) (%split-lwpolyline data)
            (append (%put-group head 90 (length points))
                    ;; the vertices there are keep their widths and bulge
@@ -603,8 +603,8 @@ turn."
 
 (define-entity-property "ConstantWidth" (:polyline-2d)
   :get (or (%constant-width (%polyline-parts host entity)) (%no-constant-width name))
-  :put (let ((width (%real-value value name :from 0)))
-         (dolist (vertex (%polyline-vertices host entity))
+  :put (let ((width (%real-value value name :from (if (%bricscad-p) nil 0))))
+         (dolist (vertex (if (minusp width) '() (%polyline-vertices host entity)))
            (setf (entity-handle-data vertex)
                  (%put-groups (entity-handle-data vertex) 40 width 41 width)))
          (copy-list data)))
@@ -711,7 +711,7 @@ a mesh."
 (defun %put-tangent (data code value name)
   "DATA with the tangent VALUE in its group CODE, 12 or 13; a null one is no tangent."
   (let* ((vector (%point-value value name)) (null (zerop (%vlen vector)))
-         (tangent (if null vector (%tidy (%vunit vector))))
+         (tangent vector)
          (data (cond ((and null (not (%bricscad-p))) (%drop-groups data code))
                      ((%group data code) (%put-group data code tangent))
                      (t ;; before the knots
@@ -838,7 +838,7 @@ a mesh."
 (define-entity-property "TextAlignmentPoint" (:text :attrib :attdef)
   :get (%wrap-com-point (%drawing-point data (%group data 11)))
   :put (if (zerop (%entity-alignment entity))
-           (%refuse-unless-bricscad name value)
+           (progn (%point-value value name) (%refuse-unless-bricscad name value))
            (%put-group data 11 (%own-point data (%point-value value name)))))
 
 (defun %put-text-style (host data value name)
@@ -859,16 +859,25 @@ a mesh."
   :put (let ((angle (%real-value value name)))
          (%put-group data 50 (if (%bricscad-p) angle (%turn angle)))))
 
+(defun %inclination (angle)
+  "ANGLE between -85 and 85 degrees, whole turns apart, or NIL (probe-odd-property-values.lsp, 2026-12-30)."
+  (let* ((turn (%turn angle)) (angle (if (> turn pi) (- turn (* 2 pi)) turn)))
+    (and (<= (abs angle) (+ 1d-12 (* 85 (/ pi 180)))) angle)))
+
 (define-entity-property "ObliqueAngle" (:text :attrib :attdef)
   :get (%num (%group data 51 0.0d0))
-  :put (let* ((limit (* 85 (/ pi 180)))
-              (angle (%real-value value name :from (- limit) :to limit)))
-         (%put-group data 51 (if (%bricscad-p) angle (%turn angle)))))
+  :put (let* ((given (%real-value value name)) (angle (%inclination given)))
+         (cond (angle (%put-group data 51 (if (%bricscad-p) angle (%turn given))))
+               ;; AutoCAD leaves the text as it is for a negative one, without an error
+               ((and (minusp given) (not (%bricscad-p))) nil)
+               (t (%refuse-value name value)))))
 
 (define-entity-property "ScaleFactor" (:text :attrib :attdef)
   :get (%num (%group data 41 1.0d0))
-  :put (let ((factor (%real-value value name :from 0)))
-         (if (and (zerop factor) (not (%bricscad-p))) nil (%put-group data 41 factor))))
+  ;; what AutoCAD does not take changes nothing there; the limit lies between 1000 and 10001
+  :put (let ((factor (%real-value value name)))
+         (unless (< 0 factor 10000.5) (%report-property-value name "a factor out of range" "it stays as it is" "it is taken"))
+         (if (or (%bricscad-p) (< 0 factor 10000.5)) (%put-group data 41 factor) nil)))
 
 (define-entity-property "TextGenerationFlag" (:text :attrib :attdef)
   :get (logand 6 (%group data 71 0))
@@ -947,9 +956,9 @@ a mesh."
 (define-mtext-property "DrawingDirection"
   :get (%group data 72 (if (%bricscad-p) 1 5))
   :put (let ((direction (%integer-value value name)))
-         (if (member direction '(1 3 5))
-             (%put-group data 72 direction)
-             (%refuse-value name value))))
+         (cond ((member direction '(1 3 5)) (%put-group data 72 direction))
+               ((and (%bricscad-p) (not (member direction '(2 4)))) nil)
+               (t (%refuse-value name value)))))
 
 (define-mtext-property "LineSpacingStyle"
   :get (%group data 73 1)
@@ -1088,8 +1097,11 @@ with :BASE or :OFFSET, which returns the new one."
 (define-entity-property "ISOPenWidth" (:hatch)
   :get (let ((width (round (* 100 (%num (%group data 41 1.0d0))))))
          (if (and (not (%bricscad-p)) (member width *iso-pen-widths*)) width -1))
-  :put (let ((width (%integer-value value name 1)))
-         (%put-pattern-scale data (/ width 100) name)))
+  :put (let ((width (%integer-value value name)))
+         (cond ((plusp width) (%put-pattern-scale data (/ width 100) name))
+               ;; acPenWidthUnk
+               ((or (%bricscad-p) (= width -1)) nil)
+               (t (%refuse-value name value)))))
 
 (define-entity-property "HatchStyle" (:hatch)
   :get (%group data 75 0)
