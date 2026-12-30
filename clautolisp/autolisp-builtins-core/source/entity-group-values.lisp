@@ -1,0 +1,167 @@
+(in-package #:clautolisp.autolisp-builtins-core)
+
+;;;; The values of the groups given to ENTMAKE and ENTMOD, as the products take them: converted to the type of the group, and
+;;;; brought into the range of the entity. Measured with AutoCAD 2022 and BricsCAD V25, 2026-12-29: probe-odd-group-values.lsp, -2.
+
+(defparameter *types-in-space*
+  '("LINE" "POINT" "CIRCLE" "ARC" "TEXT" "ELLIPSE" "SOLID" "TRACE" "MTEXT" "RAY" "XLINE" "3DFACE" "INSERT" "ATTDEF" "ATTRIB"
+    "VERTEX" "POLYLINE")
+  "The types of entities whose points have a Z, 0 when it is not given.")
+
+(defparameter *types-with-typed-groups*
+  (append *types-in-space* '("LWPOLYLINE" "SPLINE" "HATCH" "LEADER" "DIMENSION" "TOLERANCE" "MLINE" "SHAPE"))
+  "The types of entities whose groups are converted to the type of the group.")
+
+(defparameter *lineweights*
+  '(-3 -2 -1 0 5 9 13 15 18 20 25 30 35 40 50 53 60 70 80 90 100 106 120 140 158 200 211))
+
+(defun %integer-group-p (code)
+  (or (<= 60 code 79) (<= 90 code 99) (<= 170 code 179) (<= 270 code 289) (<= 370 code 389)))
+
+(defun %typed-group-value (code value spatial flat)
+  "VALUE as a double in a group of reals, a point of doubles in one of points -- with a Z when SPATIAL, without when FLAT --,
+an integer in one of integers. Each only when it is not yet, so that nothing is made for nothing."
+  (cond ((and (integerp value) (or (<= 38 code 59) (<= 140 code 149))) (coerce value 'double-float))
+        ((and (floatp value) (%integer-group-p code) (< (abs value) 1d9)) (values (truncate value)))
+        ((and (consp value) (or (<= 10 code 18) (= code 210)) (ignore-errors (list-length value)))
+         (let ((value (if (some #'integerp value)
+                          (mapcar (lambda (x) (if (integerp x) (coerce x 'double-float) x)) value)
+                          value)))
+           (cond ((and (= 2 (length value)) (or spatial (= code 210))) (append value (list 0d0)))
+                 ((and flat (= 3 (length value)) (= code 10)) (subseq value 0 2))
+                 (t value))))
+        (t value)))
+
+(defun %within-a-turn (angle)
+  (let ((rest (%exact-rem angle (* 2 pi)))) (if (minusp rest) (+ rest (* 2 pi)) rest)))
+
+(defun %short-integer (value)
+  (- (mod (+ value 32768) 65536) 32768))
+
+(defun %unit-direction (value)
+  "The direction VALUE at length 1, or NIL for none."
+  (let ((length (sqrt (reduce #'+ (mapcar (lambda (x) (* x x)) value)))))
+    (cond ((zerop length) nil) ((< (abs (- length 1)) 1d-14) value) (t (mapcar (lambda (x) (/ x length)) value)))))
+
+(defun %group-in-range (type code value make data)
+  "The VALUE of the group CODE that an entity of TYPE gets for VALUE, :none when the group is left out, or NIL and the ERRNO of a
+refusal. MAKE is true for ENTMAKE; DATA is the whole."
+  (let ((bricscad (%bricscad-product-dialect-p)))
+    (flet ((type-p (&rest names) (member type names :test #'string=))
+           (differ (given autocad bricscad)
+             (%divergence "entity-group" (if make "ENTMAKE" "ENTMOD") (format nil "~A ~A" (string-downcase type) given) autocad bricscad))
+           (style-there-p (name)
+             (ignore-errors (host-tblsearch (current-evaluation-host) "STYLE" (autolisp-string-value name))))
+           (text-size () (let ((size (ignore-errors (host-getvar (current-evaluation-host) "TEXTSIZE")))) (if (realp size) size 2.5d0))))
+      (case code
+        (8 (cond ((not (and (typep value 'autolisp-string) (string= "" (autolisp-string-value value)))) value)
+                 ((and bricscad make) (make-autolisp-string "0"))
+                 ((and (not bricscad) (type-p "LWPOLYLINE" "ELLIPSE" "MTEXT" "RAY")) (values nil 1200))
+                 (t value)))
+        (6 (if (and bricscad make (typep value 'autolisp-string) (not (%linetype-there-p (autolisp-string-value value)))) :none value))
+        (62 (cond ((or (not (integerp value)) (<= 0 value 256)) value)
+                  (t (differ "with a colour outside 0 to 256" "nil" "it has that of its layer") (if bricscad 256 value))))
+        (60 (cond ((member value '(0 1)) value)
+                  ((or bricscad make) 1)
+                  (t (differ "with a visibility that is neither 0 nor 1" "it is visible" "it is not") :none)))
+        (370 (cond ((member value *lineweights*) value)
+                   (t (differ "with a lineweight that there is not" "it has the default one" "that of its layer") (if bricscad -1 -3))))
+        (39 (if (and (not make) (eql value 0d0) (not (type-p "LWPOLYLINE"))) :none value))
+        (210 (if (= 3 (length value)) (or (%unit-direction value) (list 0d0 0d0 1d0)) value))
+        ((50 51)
+         (cond ((and (floatp value) (not (<= 0 value (* 2 pi))) (type-p "POINT" "ARC" "TEXT"))
+                (differ "with an angle beyond a turn" "the angle is within one turn" "it stays as it is")
+                (if bricscad value (%within-a-turn value)))
+               (t value)))
+        (10 value)
+        (11 (cond ((and (type-p "SOLID" "TRACE") (= 3 (length value))) (%at-first-corner value data))
+                  ((and (type-p "RAY" "XLINE") (not bricscad)) (or (%unit-direction value) (values nil 1051)))
+                  ((and (type-p "ELLIPSE") (= 3 (length value)))
+                   (let ((normal (or (cdr (assoc 210 data)) '(0d0 0d0 1d0))) (length (sqrt (reduce #'+ (mapcar #'* value value)))))
+                     (cond ((zerop length) (values nil 1150))
+                           ((<= (abs (reduce #'+ (mapcar #'* value normal))) (* 1d-6 length)) value)
+                           (t (differ "with an axis out of its plane" "nil" "it is taken") (if bricscad value (values nil 1150))))))
+                  (t value)))
+        ((12 13) (if (and (type-p "SOLID" "TRACE") (= 3 (length value))) (%at-first-corner value data) value))
+        (40 (cond ((not (realp value)) value)
+                  ((and (type-p "CIRCLE" "ARC") (minusp value))
+                   (differ "with a negative radius" "the radius is 1" "it is taken") (if bricscad value 1d0))
+                  ((and (type-p "TEXT" "MTEXT") (<= value 0))
+                   (differ "with a height of 0 or less" "it has the height TEXTSIZE, or stays" "nil")
+                   (cond (bricscad (values nil 0)) ((or make (type-p "MTEXT")) (text-size)) (t value)))
+                  ((type-p "ELLIPSE")
+                   (cond ((or (zerop value) (> value 1) (and bricscad (< value -1))) (values nil 1150)) (t (abs value))))
+                  (t value)))
+        (41 (if (and (type-p "MTEXT") (realp value) (minusp value)) 0d0 value))
+        (42 (cond ((not (and (type-p "ELLIPSE") (realp value))) value)
+                  ((minusp value) (%within-a-turn value))
+                  (bricscad value)
+                  ((eql value (cdr (assoc 41 data))) (values nil 1150))
+                  (t (let ((start (cdr (assoc 41 data)))) (min value (+ (if (realp start) start 0) (* 2 pi)))))))
+        (43 (if (and (type-p "LWPOLYLINE") (realp value) (minusp value) (not bricscad)) 0d0 value))
+        (44 (if (and (type-p "MTEXT") (realp value) (not bricscad)) (max 0.25d0 (min 4d0 value)) value))
+        (7 (cond ((not (and (type-p "TEXT" "MTEXT") (typep value 'autolisp-string))) value)
+                 ((and (not make) (type-p "TEXT") (not (style-there-p value))) (values nil 28))
+                 ((style-there-p value) value)
+                 ((and bricscad (not make)) (values nil 0))
+                 ((or bricscad (type-p "MTEXT")) (make-autolisp-string "Standard"))
+                 (t value)))
+        (70 (cond ((not (integerp value)) value)
+                  ((type-p "LWPOLYLINE") (logand value 129))
+                  ((type-p "3DFACE") (if bricscad (logand value 255) (%short-integer value)))
+                  (t value)))
+        ((71 72 73)
+         (cond ((not (integerp value)) value)
+               ((type-p "TEXT")
+                (cond ((not bricscad) (%short-integer value)) ((= code 71) (logand value 6)) (t (logand value 255))))
+               ((type-p "MTEXT")
+                (case code
+                  (71 (if (<= 1 (if bricscad (logand value 255) value) 9) (if bricscad (logand value 255) value) 1))
+                  (72 (let ((value (if bricscad (logand value 255) value))) (if (<= 1 value 5) value 5)))
+                  (t (cond (bricscad (%short-integer value)) ((<= 1 value 2) value) (t 1)))))
+               (t value)))
+        (90 (if (and (type-p "LWPOLYLINE") (integerp value) (minusp value) bricscad) (values nil 0) value))
+        (t value)))))
+
+(defun %at-first-corner (value data)
+  "The corner VALUE of a SOLID at the Z of the first one."
+  (let ((z (let ((first (cdr (assoc 10 data)))) (if (and (consp first) (= 3 (length first))) (third first) 0d0))))
+    (if (eql z (third value)) value (list (first value) (second value) (coerce z 'double-float)))))
+
+(defun %linetype-there-p (name)
+  (or (member name '("BYLAYER" "BYBLOCK" "CONTINUOUS") :test #'string-equal)
+      (ignore-errors (host-tblsearch (current-evaluation-host) "LTYPE" name))))
+
+(defun %groups-as-taken (data make)
+  "The groups DATA of ENTMAKE -- with MAKE -- or ENTMOD as the product takes them, or NIL and the ERRNO of a refusal."
+  (let* ((entity (and (not make) (cdr (assoc -1 (remove-if-not #'consp data)))))
+         (type (or (%entmake-data-type data)
+                   (and entity (%entmake-data-type (ignore-errors (host-entget (current-evaluation-host) entity nil))))))
+         (type (and type (string-upcase type))))
+    (if (not (member type *types-with-typed-groups* :test #'equal))
+        data
+        (let ((spatial (member type *types-in-space* :test #'string=)) (flat (string= type "LWPOLYLINE")) (typed '()))
+          (dolist (pair data)
+            (push (if (and (consp pair) (integerp (car pair)))
+                      (let ((value (%typed-group-value (car pair) (cdr pair) spatial flat)))
+                        (if (eq value (cdr pair)) pair (cons (car pair) value)))
+                      pair)
+                  typed))
+          (setf typed (nreverse typed))
+          (let ((pairs (remove-if-not #'consp typed)) (result '()))
+            (dolist (pair typed (nreverse result))
+              (if (and (consp pair) (integerp (car pair)))
+                  (multiple-value-bind (value errno) (%group-in-range type (car pair) (cdr pair) make pairs)
+                    (when errno (return (values nil errno)))
+                    (cond ((eq value :none)
+                           ;; the group that ENTGET leaves out: put to its default
+                           (let ((default (and (not make) (cdr (assoc (car pair) '((60 . 0) (39 . 0d0)))))))
+                             (when default (push (cons (car pair) default) result))))
+                          (t (push (if (eq value (cdr pair)) pair (cons (car pair) value)) result))))
+                  (push pair result))))))))
+
+(defun %to-host (function data make)
+  "What the host's FUNCTION, of ENTMAKE with MAKE, else of ENTMOD, answers for the groups DATA as the product takes them."
+  (multiple-value-bind (taken errno) (%groups-as-taken data make)
+    (cond (errno (setf clautolisp.autolisp-runtime:*entmake-failure-reason* errno) nil)
+          (t (funcall function (current-evaluation-host) taken)))))

@@ -608,6 +608,7 @@ application for headless interactive/scriptable testing (generalises cador)."
    (:file "autolisp-builtins-core/source/utility-object")
    (:file "autolisp-builtins-core/source/com-servers")
    (:file "autolisp-builtins-core/source/diesel")
+   (:file "autolisp-builtins-core/source/entity-group-values")
    ;; the source-file editing module (sedit-bugs-and-design.issue) — after api,
    ;; it uses the AutoLISP printer defined there.
    (:file "autolisp-builtins-core/source/source-file"))
@@ -1169,6 +1170,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/binary-files-tests")
    (:file "autolisp-builtins-core/tests/random-calls-tests")
    (:file "autolisp-builtins-core/tests/random-texts-tests")
+   (:file "autolisp-builtins-core/tests/odd-group-values-tests")
    (:file "autolisp-builtins-core/tests/connect-tests")
    (:file "autolisp-builtins-core/tests/solid-stretch-tests")
    (:file "autolisp-builtins-core/tests/mesh-primitive-tests")

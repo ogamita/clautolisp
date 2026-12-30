@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.142
+#+VERSION: 0.14.143
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,20 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: values of the wrong type or out of range in ~entmake~ and ~entmod~
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-odd-group-values.lsp~, ~-2~), on lines, points, circles, arcs, texts, light polylines, ellipses, solids, multiline texts, rays and 3D faces.
+- Errors on both, in ~entmake~ and in ~entmod~: a number or a list for a string, a string or a list for a number, a point that is no list of two or three numbers, a group without a value. A real for an integer is an error on AutoCAD, but not in the group 90; BricsCAD drops its fraction.
+- Integers become reals where the group is one. A point of two numbers gets the Z 0, but in a light polyline, which drops a Z. The normal 210 is brought to length 1, and is ~(0 0 1)~ when it has none. The corners 11 to 13 of a solid take the Z of the first.
+- Integers of 16 bits wrap on AutoCAD: ~(71 . 40000)~ of a text is -25536. BricsCAD keeps 8 bits, of the group 71 of a text the bits 2 and 4. A light polyline keeps the bits 1 and 128 of the group 70 on both.
+- A colour out of range is refused by AutoCAD, ERRNO 27; BricsCAD makes it that of the layer. A lineweight that there is not becomes -3 on AutoCAD, that of the layer on BricsCAD. A visibility that is neither 0 nor 1 is 1, but in ~entmod~ on AutoCAD 0.
+- The angles of points, arcs and texts are brought within one turn on AutoCAD, and stay as they are on BricsCAD.
+- A negative radius is 1.0 on AutoCAD, and stays on BricsCAD. A height of 0 or less is refused by BricsCAD; on AutoCAD it is ~TEXTSIZE~ in ~entmake~ and for a multiline text, and stays in ~entmod~ of a text.
+- An ellipse with the ratio 0 or more than 1, or without an axis, is refused, ERRNO 1150 on AutoCAD; so is there one whose axis is not in its plane, or whose parameters are the same. A negative ratio loses its sign.
+- A multiline text: a negative width is 0; an attachment outside 1 to 9 is 1, a direction above 5 is 5. AutoCAD brings the line spacing into 0.25 to 4.0, and its style to 1 when it is neither 1 nor 2.
+- An unknown text style: ~entmod~ of a text is ~nil~, ERRNO 28 on AutoCAD; for a multiline text AutoCAD takes ~Standard~, as BricsCAD does in ~entmake~.
+- An empty layer name is refused by AutoCAD, ERRNO 25, or 1200 for light polylines, ellipses, multiline texts and rays; BricsCAD's ~entmake~ takes the layer 0.
+- A light polyline with the count of vertices -1 ends AutoCAD 2022.
 
 *** Measured: errors within DIESEL, and blanks in angles
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-diesel-errors.lsp~, ~probe-random-texts.lsp~), with ~(menucmd "M=…")~, which works on BricsCAD as well.

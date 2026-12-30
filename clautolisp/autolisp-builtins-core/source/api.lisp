@@ -7997,7 +7997,7 @@ most recent first."
      ;; 2022 and BricsCAD V25 / V26 (error catalogue case 305) -- not the
      ;; stored data with its (5 . handle) group added.
      (let* ((clautolisp.autolisp-runtime:*entmake-failure-reason* nil)
-            (result (host-entmod (current-evaluation-host) data)))
+            (result (%to-host #'host-entmod (require-entity-groups data "ENTMOD") nil)))
        (if result
            (errno-and-return 0 data)
            ;; the host's reason, a measured AutoCAD ERRNO, when it has one
@@ -8212,16 +8212,20 @@ Data without markers is accepted."
 
 (defun %mistyped-group-p (code value)
   "True when VALUE has not the type of the DXF group CODE, for which ENTMAKE
-signals an error on AutoCAD 2022 and BricsCAD V25 / V27: a number for a string,
-a string for a number, an atom for a point. A real for an integer, (62 . 1.5), is
-one on AutoCAD only. Measured on 1, 2, 6, 7, 8, 10, 39, 40, 62 and 70 (2026-12-22);
+and ENTMOD signal an error on AutoCAD 2022 and BricsCAD V25 / V27: a number or a list for a string,
+a string or a list for a number, an atom for a point, or a list that is not of two or three numbers. A real for an
+integer, (62 . 1.5), is one on AutoCAD only, but not in the groups 90 to 99. Measured on 1, 2, 6, 7, 8, 10, 39, 40, 62 and 70
+(2026-12-22), and on more with probe-odd-group-values.lsp (2026-12-29);
 the ranges are DXF's."
   (let ((text-p (or (stringp value) (typep value 'autolisp-string))))
-    (cond ((or (<= 0 code 4) (<= 6 code 9)) (realp value))
-          ((or (<= 10 code 18) (= code 210)) (or (realp value) text-p))
-          ((or (<= 38 code 59) (<= 140 code 149)) text-p)
-          ((or (<= 60 code 79) (<= 90 code 99) (<= 170 code 179) (<= 270 code 289))
-           (or text-p (and (floatp value) (eq (%vendor-product) :autocad)))))))
+    (cond ((or (<= 0 code 4) (<= 6 code 9)) (or (realp value) (consp value)))
+          ((or (<= 10 code 18) (= code 210))
+           (or (realp value) text-p
+               (and (consp value)
+                    (not (and (member (ignore-errors (list-length value)) '(2 3)) (every #'realp value))))))
+          ((or (<= 38 code 59) (<= 140 code 149)) (or text-p (consp value)))
+          ((or (<= 60 code 79) (<= 90 code 99) (<= 170 code 179) (<= 270 code 289) (<= 370 code 389))
+           (or text-p (consp value) (and (floatp value) (not (<= 90 code 99)) (eq (%vendor-product) :autocad)))))))
 
 (defun require-entity-groups (data operator-name)
   ;; A group with no value -- (cons 10 nil), that is (10) -- is an error on
@@ -8232,16 +8236,14 @@ the ranges are DXF's."
   ;; extended-data marker, not a group with a missing value.
   (dolist (pair data data)
     (when (and (consp pair) (integerp (car pair)) (floatp (cdr pair))
-               (member operator-name '("ENTMAKE" "ENTMAKEX") :test #'equal)
                (let ((code (car pair)))
-                 (or (<= 60 code 79) (<= 90 code 99) (<= 170 code 179) (<= 270 code 289))))
+                 (or (<= 60 code 79) (<= 170 code 179) (<= 270 code 289) (<= 370 code 389))))
       (%divergence "real-for-integer" operator-name
                    (format nil "a real for the group ~D, an integer" (car pair))
                    "an error" "accepted"))
     (when (and (consp pair) (integerp (car pair))
                (or (and (null (cdr pair)) (/= -3 (car pair)))
-                   (and (member operator-name '("ENTMAKE" "ENTMAKEX") :test #'equal)
-                        (%vendor-product)
+                   (and (%vendor-product)
                         (%mistyped-group-p (car pair) (cdr pair)))))
       (signal-builtin-argument-error
        :invalid-list-argument
@@ -8274,7 +8276,7 @@ the ranges are DXF's."
     (return-from builtin-entmake
       (let ((clautolisp.autolisp-runtime:*entmake-failure-reason* nil))
         (errno-and-return (%entmake-failure-errno) nil))))
-  (let ((result (host-entmake (current-evaluation-host) data)))
+  (let ((result (%to-host #'host-entmake data t)))
     (cond
       ((typep result 'autolisp-string) (errno-and-return 0 result))
       (result (errno-and-return 0 data))
@@ -8294,7 +8296,7 @@ the ranges are DXF's."
     (return-from builtin-entmakex
       (let ((clautolisp.autolisp-runtime:*entmake-failure-reason* nil))
         (errno-and-return (%entmake-failure-errno) nil))))
-  (let ((result (host-entmakex (current-evaluation-host) data)))
+  (let ((result (%to-host #'host-entmakex data t)))
     (if result
         (errno-and-return 0 result)
         (errno-and-return (or (%attribute-refusal-errno data) (%entmake-failure-errno)) nil))))

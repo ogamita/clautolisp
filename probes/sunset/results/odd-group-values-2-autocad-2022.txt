@@ -1,0 +1,766 @@
+product "AutoCAD"
+make LWPOLYLINE (8 . 5) -> ERROR errno 0
+mod LWPOLYLINE (8 . 5) -> ERROR ("0" ) errno 0
+make LWPOLYLINE (8 . 1.500000) -> ERROR errno 0
+mod LWPOLYLINE (8 . 1.500000) -> ERROR ("0" ) errno 0
+make LWPOLYLINE (8 . "") -> nil errno 1200
+mod LWPOLYLINE (8 . "") -> nil ("0" ) errno 1200
+make LWPOLYLINE (8 . "no such") -> ("no such" ) errno 0
+mod LWPOLYLINE (8 . "no such") -> T ("no such" ) errno 0
+make LWPOLYLINE (8 1.000000 2.000000 ) -> ERROR errno 0
+mod LWPOLYLINE (8 1.000000 2.000000 ) -> ERROR ("0" ) errno 0
+make LWPOLYLINE (8 ) -> ERROR errno 0
+mod LWPOLYLINE (8 ) -> ERROR ("0" ) errno 0
+make LWPOLYLINE (90 . 1.500000) -> (3 ) errno 0
+mod LWPOLYLINE (90 . 1.500000) -> T (3 ) errno 0
+make LWPOLYLINE (90 . 2.000000) -> (3 ) errno 0
+mod LWPOLYLINE (90 . 2.000000) -> T (3 ) errno 0
+make LWPOLYLINE (90 . 1) -> (3 ) errno 0
+mod LWPOLYLINE (90 . 1) -> T (3 ) errno 0
+make LWPOLYLINE (90 . 2) -> (3 ) errno 0
+mod LWPOLYLINE (90 . 2) -> T (3 ) errno 0
+make LWPOLYLINE (90 . 3) -> (3 ) errno 0
+mod LWPOLYLINE (90 . 3) -> T (3 ) errno 0
+make LWPOLYLINE (90 . 7) -> (3 ) errno 0
+mod LWPOLYLINE (90 . 7) -> T (3 ) errno 0
+make LWPOLYLINE (90 . "a") -> ERROR errno 0
+mod LWPOLYLINE (90 . "a") -> ERROR (3 ) errno 0
+make LWPOLYLINE (90 1.000000 2.000000 ) -> ERROR errno 0
+mod LWPOLYLINE (90 1.000000 2.000000 ) -> ERROR (3 ) errno 0
+make LWPOLYLINE (90 ) -> ERROR errno 0
+mod LWPOLYLINE (90 ) -> ERROR (3 ) errno 0
+make LWPOLYLINE (70 . 1.500000) -> ERROR errno 0
+mod LWPOLYLINE (70 . 1.500000) -> ERROR (0 ) errno 0
+make LWPOLYLINE (70 . 2.000000) -> ERROR errno 0
+mod LWPOLYLINE (70 . 2.000000) -> ERROR (0 ) errno 0
+make LWPOLYLINE (70 . -1) -> (129 ) errno 0
+mod LWPOLYLINE (70 . -1) -> T (129 ) errno 0
+make LWPOLYLINE (70 . 1) -> (1 ) errno 0
+mod LWPOLYLINE (70 . 1) -> T (1 ) errno 0
+make LWPOLYLINE (70 . 2) -> (0 ) errno 0
+mod LWPOLYLINE (70 . 2) -> T (0 ) errno 0
+make LWPOLYLINE (70 . 7) -> (1 ) errno 0
+mod LWPOLYLINE (70 . 7) -> T (1 ) errno 0
+make LWPOLYLINE (70 . 255) -> (129 ) errno 0
+mod LWPOLYLINE (70 . 255) -> T (129 ) errno 0
+make LWPOLYLINE (70 . 257) -> (1 ) errno 0
+mod LWPOLYLINE (70 . 257) -> T (1 ) errno 0
+make LWPOLYLINE (70 . 40000) -> (0 ) errno 0
+mod LWPOLYLINE (70 . 40000) -> T (0 ) errno 0
+make LWPOLYLINE (70 . 70000) -> (0 ) errno 0
+mod LWPOLYLINE (70 . 70000) -> T (0 ) errno 0
+make LWPOLYLINE (70 . "a") -> ERROR errno 0
+mod LWPOLYLINE (70 . "a") -> ERROR (0 ) errno 0
+make LWPOLYLINE (70 1.000000 2.000000 ) -> ERROR errno 0
+mod LWPOLYLINE (70 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+make LWPOLYLINE (70 ) -> ERROR errno 0
+mod LWPOLYLINE (70 ) -> ERROR (0 ) errno 0
+make LWPOLYLINE (43 . 5) -> (5.000000 ) errno 0
+mod LWPOLYLINE (43 . 5) -> T (5.000000 ) errno 0
+make LWPOLYLINE (43 . 0) -> (0.000000 ) errno 0
+mod LWPOLYLINE (43 . 0) -> T (0.000000 ) errno 0
+make LWPOLYLINE (43 . -1) -> (0.000000 ) errno 0
+mod LWPOLYLINE (43 . -1) -> T (0.000000 ) errno 0
+make LWPOLYLINE (43 . "a") -> ERROR errno 0
+mod LWPOLYLINE (43 . "a") -> ERROR (0.000000 ) errno 0
+make LWPOLYLINE (43 . -1.500000) -> (0.000000 ) errno 0
+mod LWPOLYLINE (43 . -1.500000) -> T (0.000000 ) errno 0
+make LWPOLYLINE (43 . 0.000000) -> (0.000000 ) errno 0
+mod LWPOLYLINE (43 . 0.000000) -> T (0.000000 ) errno 0
+make LWPOLYLINE (43 . 100.000000) -> (100.000000 ) errno 0
+mod LWPOLYLINE (43 . 100.000000) -> T (100.000000 ) errno 0
+make LWPOLYLINE (43 . 10000000000.00000) -> (10000000000.00000 ) errno 0
+mod LWPOLYLINE (43 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+make LWPOLYLINE (43 1.000000 2.000000 ) -> ERROR errno 0
+mod LWPOLYLINE (43 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+make LWPOLYLINE (43 ) -> ERROR errno 0
+mod LWPOLYLINE (43 ) -> ERROR (0.000000 ) errno 0
+make LWPOLYLINE (38 . 5) -> (5.000000 ) errno 0
+mod LWPOLYLINE (38 . 5) -> T (5.000000 ) errno 0
+make LWPOLYLINE (38 . 0) -> (0.000000 ) errno 0
+mod LWPOLYLINE (38 . 0) -> T (0.000000 ) errno 0
+make LWPOLYLINE (38 . -1) -> (-1.000000 ) errno 0
+mod LWPOLYLINE (38 . -1) -> T (-1.000000 ) errno 0
+make LWPOLYLINE (38 . "a") -> ERROR errno 0
+mod LWPOLYLINE (38 . "a") -> ERROR (0.000000 ) errno 0
+make LWPOLYLINE (38 . -1.500000) -> (-1.500000 ) errno 0
+mod LWPOLYLINE (38 . -1.500000) -> T (-1.500000 ) errno 0
+make LWPOLYLINE (38 . 0.000000) -> (0.000000 ) errno 0
+mod LWPOLYLINE (38 . 0.000000) -> T (0.000000 ) errno 0
+make LWPOLYLINE (38 . 100.000000) -> (100.000000 ) errno 0
+mod LWPOLYLINE (38 . 100.000000) -> T (100.000000 ) errno 0
+make LWPOLYLINE (38 . 10000000000.00000) -> (10000000000.00000 ) errno 0
+mod LWPOLYLINE (38 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+make LWPOLYLINE (38 1.000000 2.000000 ) -> ERROR errno 0
+mod LWPOLYLINE (38 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+make LWPOLYLINE (38 ) -> ERROR errno 0
+mod LWPOLYLINE (38 ) -> ERROR (0.000000 ) errno 0
+make LWPOLYLINE (39 . 5) -> (5.000000 ) errno 0
+mod LWPOLYLINE (39 . 5) -> T (5.000000 ) errno 0
+make LWPOLYLINE (39 . 0) -> (0.000000 ) errno 0
+mod LWPOLYLINE (39 . 0) -> T (0.000000 ) errno 0
+make LWPOLYLINE (39 . -1) -> (-1.000000 ) errno 0
+mod LWPOLYLINE (39 . -1) -> T (-1.000000 ) errno 0
+make LWPOLYLINE (39 . "a") -> ERROR errno 0
+mod LWPOLYLINE (39 . "a") -> ERROR (0.000000 ) errno 0
+make LWPOLYLINE (39 . -1.500000) -> (-1.500000 ) errno 0
+mod LWPOLYLINE (39 . -1.500000) -> T (-1.500000 ) errno 0
+make LWPOLYLINE (39 . 0.000000) -> (0.000000 ) errno 0
+mod LWPOLYLINE (39 . 0.000000) -> T (0.000000 ) errno 0
+make LWPOLYLINE (39 . 100.000000) -> (100.000000 ) errno 0
+mod LWPOLYLINE (39 . 100.000000) -> T (100.000000 ) errno 0
+make LWPOLYLINE (39 . 10000000000.00000) -> (10000000000.00000 ) errno 0
+mod LWPOLYLINE (39 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+make LWPOLYLINE (39 1.000000 2.000000 ) -> ERROR errno 0
+mod LWPOLYLINE (39 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+make LWPOLYLINE (39 ) -> ERROR errno 0
+mod LWPOLYLINE (39 ) -> ERROR (0.000000 ) errno 0
+make LWPOLYLINE (10 1.000000 2.000000 ) -> ((1.000000 2.000000 ) (4.000000 0.000000 ) (4.000000 3.000000 ) ) errno 0
+mod LWPOLYLINE (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 ) (4.000000 0.000000 ) (4.000000 3.000000 ) ) errno 0
+make LWPOLYLINE (10 1.000000 ) -> ERROR errno 0
+mod LWPOLYLINE (10 1.000000 ) -> ERROR ((0.000000 0.000000 ) (4.000000 0.000000 ) (4.000000 3.000000 ) ) errno 0
+make LWPOLYLINE (10 7 8 9 ) -> ((7.000000 8.000000 ) (4.000000 0.000000 ) (4.000000 3.000000 ) ) errno 0
+mod LWPOLYLINE (10 7 8 9 ) -> T ((7.000000 8.000000 ) (4.000000 0.000000 ) (4.000000 3.000000 ) ) errno 0
+make LWPOLYLINE (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod LWPOLYLINE (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((0.000000 0.000000 ) (4.000000 0.000000 ) (4.000000 3.000000 ) ) errno 0
+make LWPOLYLINE (10 0.000000 0.000000 0.000000 ) -> ((0.000000 0.000000 ) (4.000000 0.000000 ) (4.000000 3.000000 ) ) errno 0
+mod LWPOLYLINE (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 ) (4.000000 0.000000 ) (4.000000 3.000000 ) ) errno 0
+make LWPOLYLINE (10 . 5.000000) -> ERROR errno 0
+mod LWPOLYLINE (10 . 5.000000) -> ERROR ((0.000000 0.000000 ) (4.000000 0.000000 ) (4.000000 3.000000 ) ) errno 0
+make LWPOLYLINE (10 . 5) -> ERROR errno 0
+mod LWPOLYLINE (10 . 5) -> ERROR ((0.000000 0.000000 ) (4.000000 0.000000 ) (4.000000 3.000000 ) ) errno 0
+make LWPOLYLINE (10 . "a") -> ERROR errno 0
+mod LWPOLYLINE (10 . "a") -> ERROR ((0.000000 0.000000 ) (4.000000 0.000000 ) (4.000000 3.000000 ) ) errno 0
+make LWPOLYLINE (10 "a" "b" "c" ) -> ERROR errno 0
+mod LWPOLYLINE (10 "a" "b" "c" ) -> ERROR ((0.000000 0.000000 ) (4.000000 0.000000 ) (4.000000 3.000000 ) ) errno 0
+make LWPOLYLINE (10 ) -> ERROR errno 0
+mod LWPOLYLINE (10 ) -> ERROR ((0.000000 0.000000 ) (4.000000 0.000000 ) (4.000000 3.000000 ) ) errno 0
+make LWPOLYLINE (42 . 5) -> (5.000000 0.500000 0.000000 ) errno 0
+mod LWPOLYLINE (42 . 5) -> T (5.000000 0.500000 0.000000 ) errno 0
+make LWPOLYLINE (42 . 0) -> (0.000000 0.500000 0.000000 ) errno 0
+mod LWPOLYLINE (42 . 0) -> T (0.000000 0.500000 0.000000 ) errno 0
+make LWPOLYLINE (42 . -1) -> (-1.000000 0.500000 0.000000 ) errno 0
+mod LWPOLYLINE (42 . -1) -> T (-1.000000 0.500000 0.000000 ) errno 0
+make LWPOLYLINE (42 . "a") -> ERROR errno 0
+mod LWPOLYLINE (42 . "a") -> ERROR (0.000000 0.500000 0.000000 ) errno 0
+make LWPOLYLINE (42 . -1.500000) -> (-1.500000 0.500000 0.000000 ) errno 0
+mod LWPOLYLINE (42 . -1.500000) -> T (-1.500000 0.500000 0.000000 ) errno 0
+make LWPOLYLINE (42 . 0.000000) -> (0.000000 0.500000 0.000000 ) errno 0
+mod LWPOLYLINE (42 . 0.000000) -> T (0.000000 0.500000 0.000000 ) errno 0
+make LWPOLYLINE (42 . 100.000000) -> (100.000000 0.500000 0.000000 ) errno 0
+mod LWPOLYLINE (42 . 100.000000) -> T (100.000000 0.500000 0.000000 ) errno 0
+make LWPOLYLINE (42 . 10000000000.00000) -> (10000000000.00000 0.500000 0.000000 ) errno 0
+mod LWPOLYLINE (42 . 10000000000.00000) -> T (10000000000.00000 0.500000 0.000000 ) errno 0
+make LWPOLYLINE (42 1.000000 2.000000 ) -> ERROR errno 0
+mod LWPOLYLINE (42 1.000000 2.000000 ) -> ERROR (0.000000 0.500000 0.000000 ) errno 0
+make LWPOLYLINE (42 ) -> ERROR errno 0
+mod LWPOLYLINE (42 ) -> ERROR (0.000000 0.500000 0.000000 ) errno 0
+make ELLIPSE (8 . 5) -> ERROR errno 0
+mod ELLIPSE (8 . 5) -> ERROR ("0" ) errno 0
+make ELLIPSE (8 . 1.500000) -> ERROR errno 0
+mod ELLIPSE (8 . 1.500000) -> ERROR ("0" ) errno 0
+make ELLIPSE (8 . "") -> nil errno 1200
+mod ELLIPSE (8 . "") -> nil ("0" ) errno 1200
+make ELLIPSE (8 . "no such") -> ("no such" ) errno 0
+mod ELLIPSE (8 . "no such") -> T ("no such" ) errno 0
+make ELLIPSE (8 1.000000 2.000000 ) -> ERROR errno 0
+mod ELLIPSE (8 1.000000 2.000000 ) -> ERROR ("0" ) errno 0
+make ELLIPSE (8 ) -> ERROR errno 0
+mod ELLIPSE (8 ) -> ERROR ("0" ) errno 0
+make ELLIPSE (10 1.000000 2.000000 ) -> ((1.000000 2.000000 0.000000 ) ) errno 0
+mod ELLIPSE (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+make ELLIPSE (10 1.000000 ) -> ERROR errno 0
+mod ELLIPSE (10 1.000000 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make ELLIPSE (10 7 8 9 ) -> ((7.000000 8.000000 9.000000 ) ) errno 0
+mod ELLIPSE (10 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+make ELLIPSE (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod ELLIPSE (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make ELLIPSE (10 0.000000 0.000000 0.000000 ) -> ((0.000000 0.000000 0.000000 ) ) errno 0
+mod ELLIPSE (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+make ELLIPSE (10 . 5.000000) -> ERROR errno 0
+mod ELLIPSE (10 . 5.000000) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make ELLIPSE (10 . 5) -> ERROR errno 0
+mod ELLIPSE (10 . 5) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make ELLIPSE (10 . "a") -> ERROR errno 0
+mod ELLIPSE (10 . "a") -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make ELLIPSE (10 "a" "b" "c" ) -> ERROR errno 0
+mod ELLIPSE (10 "a" "b" "c" ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make ELLIPSE (10 ) -> ERROR errno 0
+mod ELLIPSE (10 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make ELLIPSE (11 1.000000 2.000000 ) -> ((1.000000 2.000000 0.000000 ) ) errno 0
+mod ELLIPSE (11 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+make ELLIPSE (11 1.000000 ) -> ERROR errno 0
+mod ELLIPSE (11 1.000000 ) -> ERROR ((4.000000 0.000000 0.000000 ) ) errno 0
+make ELLIPSE (11 7 8 9 ) -> nil errno 1150
+mod ELLIPSE (11 7 8 9 ) -> nil ((4.000000 0.000000 0.000000 ) ) errno 1150
+make ELLIPSE (11 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod ELLIPSE (11 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((4.000000 0.000000 0.000000 ) ) errno 0
+make ELLIPSE (11 0.000000 0.000000 0.000000 ) -> nil errno 1150
+mod ELLIPSE (11 0.000000 0.000000 0.000000 ) -> nil ((4.000000 0.000000 0.000000 ) ) errno 1150
+make ELLIPSE (11 . 5.000000) -> ERROR errno 0
+mod ELLIPSE (11 . 5.000000) -> ERROR ((4.000000 0.000000 0.000000 ) ) errno 0
+make ELLIPSE (11 . 5) -> ERROR errno 0
+mod ELLIPSE (11 . 5) -> ERROR ((4.000000 0.000000 0.000000 ) ) errno 0
+make ELLIPSE (11 . "a") -> ERROR errno 0
+mod ELLIPSE (11 . "a") -> ERROR ((4.000000 0.000000 0.000000 ) ) errno 0
+make ELLIPSE (11 "a" "b" "c" ) -> ERROR errno 0
+mod ELLIPSE (11 "a" "b" "c" ) -> ERROR ((4.000000 0.000000 0.000000 ) ) errno 0
+make ELLIPSE (11 ) -> ERROR errno 0
+mod ELLIPSE (11 ) -> ERROR ((4.000000 0.000000 0.000000 ) ) errno 0
+make ELLIPSE (40 . 5) -> nil errno 1150
+mod ELLIPSE (40 . 5) -> nil (0.500000 ) errno 1150
+make ELLIPSE (40 . 0) -> nil errno 1150
+mod ELLIPSE (40 . 0) -> nil (0.500000 ) errno 1150
+make ELLIPSE (40 . -1) -> (1.000000 ) errno 0
+mod ELLIPSE (40 . -1) -> T (1.000000 ) errno 0
+make ELLIPSE (40 . "a") -> ERROR errno 0
+mod ELLIPSE (40 . "a") -> ERROR (0.500000 ) errno 0
+make ELLIPSE (40 . -1.500000) -> (1.500000 ) errno 0
+mod ELLIPSE (40 . -1.500000) -> T (1.500000 ) errno 0
+make ELLIPSE (40 . 0.000000) -> nil errno 1150
+mod ELLIPSE (40 . 0.000000) -> nil (0.500000 ) errno 1150
+make ELLIPSE (40 . 100.000000) -> nil errno 1150
+mod ELLIPSE (40 . 100.000000) -> nil (0.500000 ) errno 1150
+make ELLIPSE (40 . 10000000000.00000) -> nil errno 1150
+mod ELLIPSE (40 . 10000000000.00000) -> nil (0.500000 ) errno 1150
+make ELLIPSE (40 1.000000 2.000000 ) -> ERROR errno 0
+mod ELLIPSE (40 1.000000 2.000000 ) -> ERROR (0.500000 ) errno 0
+make ELLIPSE (40 ) -> ERROR errno 0
+mod ELLIPSE (40 ) -> ERROR (0.500000 ) errno 0
+make ELLIPSE (41 . 5) -> (5.000000 ) errno 0
+mod ELLIPSE (41 . 5) -> T (5.000000 ) errno 0
+make ELLIPSE (41 . 0) -> (0.000000 ) errno 0
+mod ELLIPSE (41 . 0) -> T (0.000000 ) errno 0
+make ELLIPSE (41 . -1) -> (-1.000000 ) errno 0
+mod ELLIPSE (41 . -1) -> T (-1.000000 ) errno 0
+make ELLIPSE (41 . "a") -> ERROR errno 0
+mod ELLIPSE (41 . "a") -> ERROR (0.000000 ) errno 0
+make ELLIPSE (41 . -1.500000) -> (-1.500000 ) errno 0
+mod ELLIPSE (41 . -1.500000) -> T (-1.500000 ) errno 0
+make ELLIPSE (41 . 0.000000) -> (0.000000 ) errno 0
+mod ELLIPSE (41 . 0.000000) -> T (0.000000 ) errno 0
+make ELLIPSE (41 . 100.000000) -> (100.000000 ) errno 0
+mod ELLIPSE (41 . 100.000000) -> T (100.000000 ) errno 0
+make ELLIPSE (41 . 10000000000.00000) -> (10000000000.00000 ) errno 0
+mod ELLIPSE (41 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+make ELLIPSE (41 1.000000 2.000000 ) -> ERROR errno 0
+mod ELLIPSE (41 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+make ELLIPSE (41 ) -> ERROR errno 0
+mod ELLIPSE (41 ) -> ERROR (0.000000 ) errno 0
+make ELLIPSE (42 . 5) -> (5.000000 ) errno 0
+mod ELLIPSE (42 . 5) -> T (5.000000 ) errno 0
+make ELLIPSE (42 . 0) -> nil errno 1150
+mod ELLIPSE (42 . 0) -> nil (3.000000 ) errno 1150
+make ELLIPSE (42 . -1) -> (5.283185 ) errno 0
+mod ELLIPSE (42 . -1) -> T (5.283185 ) errno 0
+make ELLIPSE (42 . "a") -> ERROR errno 0
+mod ELLIPSE (42 . "a") -> ERROR (3.000000 ) errno 0
+make ELLIPSE (42 . -1.500000) -> (4.783185 ) errno 0
+mod ELLIPSE (42 . -1.500000) -> T (4.783185 ) errno 0
+make ELLIPSE (42 . 0.000000) -> nil errno 1150
+mod ELLIPSE (42 . 0.000000) -> nil (3.000000 ) errno 1150
+make ELLIPSE (42 . 100.000000) -> (6.283185 ) errno 0
+mod ELLIPSE (42 . 100.000000) -> T (6.283185 ) errno 0
+make ELLIPSE (42 . 10000000000.00000) -> (6.283185 ) errno 0
+mod ELLIPSE (42 . 10000000000.00000) -> T (6.283185 ) errno 0
+make ELLIPSE (42 1.000000 2.000000 ) -> ERROR errno 0
+mod ELLIPSE (42 1.000000 2.000000 ) -> ERROR (3.000000 ) errno 0
+make ELLIPSE (42 ) -> ERROR errno 0
+mod ELLIPSE (42 ) -> ERROR (3.000000 ) errno 0
+make SOLID (8 . 5) -> ERROR errno 0
+mod SOLID (8 . 5) -> ERROR ("0" ) errno 0
+make SOLID (8 . 1.500000) -> ERROR errno 0
+mod SOLID (8 . 1.500000) -> ERROR ("0" ) errno 0
+make SOLID (8 . "") -> nil errno 25
+mod SOLID (8 . "") -> nil ("0" ) errno 25
+make SOLID (8 . "no such") -> ("no such" ) errno 0
+mod SOLID (8 . "no such") -> T ("no such" ) errno 0
+make SOLID (8 1.000000 2.000000 ) -> ERROR errno 0
+mod SOLID (8 1.000000 2.000000 ) -> ERROR ("0" ) errno 0
+make SOLID (8 ) -> ERROR errno 0
+mod SOLID (8 ) -> ERROR ("0" ) errno 0
+make SOLID (10 1.000000 2.000000 ) -> ((1.000000 2.000000 0.000000 ) ) errno 0
+mod SOLID (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+make SOLID (10 1.000000 ) -> ERROR errno 0
+mod SOLID (10 1.000000 ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (10 7 8 9 ) -> ((7.000000 8.000000 9.000000 ) ) errno 0
+mod SOLID (10 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+make SOLID (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod SOLID (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (10 0.000000 0.000000 0.000000 ) -> ((0.000000 0.000000 0.000000 ) ) errno 0
+mod SOLID (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (10 . 5.000000) -> ERROR errno 0
+mod SOLID (10 . 5.000000) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (10 . 5) -> ERROR errno 0
+mod SOLID (10 . 5) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (10 . "a") -> ERROR errno 0
+mod SOLID (10 . "a") -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (10 "a" "b" "c" ) -> ERROR errno 0
+mod SOLID (10 "a" "b" "c" ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (10 ) -> ERROR errno 0
+mod SOLID (10 ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (11 1.000000 2.000000 ) -> ((1.000000 2.000000 0.000000 ) ) errno 0
+mod SOLID (11 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+make SOLID (11 1.000000 ) -> ERROR errno 0
+mod SOLID (11 1.000000 ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (11 7 8 9 ) -> ((7.000000 8.000000 0.000000 ) ) errno 0
+mod SOLID (11 7 8 9 ) -> T ((7.000000 8.000000 0.000000 ) ) errno 0
+make SOLID (11 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod SOLID (11 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (11 0.000000 0.000000 0.000000 ) -> ((0.000000 0.000000 0.000000 ) ) errno 0
+mod SOLID (11 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (11 . 5.000000) -> ERROR errno 0
+mod SOLID (11 . 5.000000) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (11 . 5) -> ERROR errno 0
+mod SOLID (11 . 5) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (11 . "a") -> ERROR errno 0
+mod SOLID (11 . "a") -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (11 "a" "b" "c" ) -> ERROR errno 0
+mod SOLID (11 "a" "b" "c" ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (11 ) -> ERROR errno 0
+mod SOLID (11 ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (12 1.000000 2.000000 ) -> ((1.000000 2.000000 0.000000 ) ) errno 0
+mod SOLID (12 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+make SOLID (12 1.000000 ) -> ERROR errno 0
+mod SOLID (12 1.000000 ) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (12 7 8 9 ) -> ((7.000000 8.000000 0.000000 ) ) errno 0
+mod SOLID (12 7 8 9 ) -> T ((7.000000 8.000000 0.000000 ) ) errno 0
+make SOLID (12 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod SOLID (12 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (12 0.000000 0.000000 0.000000 ) -> ((0.000000 0.000000 0.000000 ) ) errno 0
+mod SOLID (12 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (12 . 5.000000) -> ERROR errno 0
+mod SOLID (12 . 5.000000) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (12 . 5) -> ERROR errno 0
+mod SOLID (12 . 5) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (12 . "a") -> ERROR errno 0
+mod SOLID (12 . "a") -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (12 "a" "b" "c" ) -> ERROR errno 0
+mod SOLID (12 "a" "b" "c" ) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (12 ) -> ERROR errno 0
+mod SOLID (12 ) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (13 1.000000 2.000000 ) -> ((1.000000 2.000000 0.000000 ) ) errno 0
+mod SOLID (13 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+make SOLID (13 1.000000 ) -> ERROR errno 0
+mod SOLID (13 1.000000 ) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (13 7 8 9 ) -> ((7.000000 8.000000 0.000000 ) ) errno 0
+mod SOLID (13 7 8 9 ) -> T ((7.000000 8.000000 0.000000 ) ) errno 0
+make SOLID (13 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod SOLID (13 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (13 0.000000 0.000000 0.000000 ) -> ((0.000000 0.000000 0.000000 ) ) errno 0
+mod SOLID (13 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+make SOLID (13 . 5.000000) -> ERROR errno 0
+mod SOLID (13 . 5.000000) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (13 . 5) -> ERROR errno 0
+mod SOLID (13 . 5) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (13 . "a") -> ERROR errno 0
+mod SOLID (13 . "a") -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (13 "a" "b" "c" ) -> ERROR errno 0
+mod SOLID (13 "a" "b" "c" ) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (13 ) -> ERROR errno 0
+mod SOLID (13 ) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make SOLID (39 . 5) -> (5.000000 ) errno 0
+mod SOLID (39 . 5) -> T (5.000000 ) errno 0
+make SOLID (39 . 0) -> (0.000000 ) errno 0
+mod SOLID (39 . 0) -> T (0.000000 ) errno 0
+make SOLID (39 . -1) -> (-1.000000 ) errno 0
+mod SOLID (39 . -1) -> T (-1.000000 ) errno 0
+make SOLID (39 . "a") -> ERROR errno 0
+mod SOLID (39 . "a") -> ERROR (0.000000 ) errno 0
+make SOLID (39 . -1.500000) -> (-1.500000 ) errno 0
+mod SOLID (39 . -1.500000) -> T (-1.500000 ) errno 0
+make SOLID (39 . 0.000000) -> (0.000000 ) errno 0
+mod SOLID (39 . 0.000000) -> T (0.000000 ) errno 0
+make SOLID (39 . 100.000000) -> (100.000000 ) errno 0
+mod SOLID (39 . 100.000000) -> T (100.000000 ) errno 0
+make SOLID (39 . 10000000000.00000) -> (10000000000.00000 ) errno 0
+mod SOLID (39 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+make SOLID (39 1.000000 2.000000 ) -> ERROR errno 0
+mod SOLID (39 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+make SOLID (39 ) -> ERROR errno 0
+mod SOLID (39 ) -> ERROR (0.000000 ) errno 0
+make MTEXT (8 . 5) -> ERROR errno 0
+mod MTEXT (8 . 5) -> ERROR ("0" ) errno 0
+make MTEXT (8 . 1.500000) -> ERROR errno 0
+mod MTEXT (8 . 1.500000) -> ERROR ("0" ) errno 0
+make MTEXT (8 . "") -> nil errno 1200
+mod MTEXT (8 . "") -> nil ("0" ) errno 1200
+make MTEXT (8 . "no such") -> ("no such" ) errno 0
+mod MTEXT (8 . "no such") -> T ("no such" ) errno 0
+make MTEXT (8 1.000000 2.000000 ) -> ERROR errno 0
+mod MTEXT (8 1.000000 2.000000 ) -> ERROR ("0" ) errno 0
+make MTEXT (8 ) -> ERROR errno 0
+mod MTEXT (8 ) -> ERROR ("0" ) errno 0
+make MTEXT (10 1.000000 2.000000 ) -> ((1.000000 2.000000 0.000000 ) ) errno 0
+mod MTEXT (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+make MTEXT (10 1.000000 ) -> ERROR errno 0
+mod MTEXT (10 1.000000 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make MTEXT (10 7 8 9 ) -> ((7.000000 8.000000 9.000000 ) ) errno 0
+mod MTEXT (10 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+make MTEXT (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod MTEXT (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make MTEXT (10 0.000000 0.000000 0.000000 ) -> ((0.000000 0.000000 0.000000 ) ) errno 0
+mod MTEXT (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+make MTEXT (10 . 5.000000) -> ERROR errno 0
+mod MTEXT (10 . 5.000000) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make MTEXT (10 . 5) -> ERROR errno 0
+mod MTEXT (10 . 5) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make MTEXT (10 . "a") -> ERROR errno 0
+mod MTEXT (10 . "a") -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make MTEXT (10 "a" "b" "c" ) -> ERROR errno 0
+mod MTEXT (10 "a" "b" "c" ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make MTEXT (10 ) -> ERROR errno 0
+mod MTEXT (10 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make MTEXT (40 . 5) -> (5.000000 ) errno 0
+mod MTEXT (40 . 5) -> T (5.000000 ) errno 0
+make MTEXT (40 . 0) -> (2.500000 ) errno 0
+mod MTEXT (40 . 0) -> T (2.500000 ) errno 0
+make MTEXT (40 . -1) -> (2.500000 ) errno 0
+mod MTEXT (40 . -1) -> T (2.500000 ) errno 0
+make MTEXT (40 . "a") -> ERROR errno 0
+mod MTEXT (40 . "a") -> ERROR (2.500000 ) errno 0
+make MTEXT (40 . -1.500000) -> (2.500000 ) errno 0
+mod MTEXT (40 . -1.500000) -> T (2.500000 ) errno 0
+make MTEXT (40 . 0.000000) -> (2.500000 ) errno 0
+mod MTEXT (40 . 0.000000) -> T (2.500000 ) errno 0
+make MTEXT (40 . 100.000000) -> (100.000000 ) errno 0
+mod MTEXT (40 . 100.000000) -> T (100.000000 ) errno 0
+make MTEXT (40 . 10000000000.00000) -> (10000000000.00000 ) errno 0
+mod MTEXT (40 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+make MTEXT (40 1.000000 2.000000 ) -> ERROR errno 0
+mod MTEXT (40 1.000000 2.000000 ) -> ERROR (2.500000 ) errno 0
+make MTEXT (40 ) -> ERROR errno 0
+mod MTEXT (40 ) -> ERROR (2.500000 ) errno 0
+make MTEXT (41 . 5) -> (5.000000 ) errno 0
+mod MTEXT (41 . 5) -> T (5.000000 ) errno 0
+make MTEXT (41 . 0) -> (0.000000 ) errno 0
+mod MTEXT (41 . 0) -> T (0.000000 ) errno 0
+make MTEXT (41 . -1) -> (0.000000 ) errno 0
+mod MTEXT (41 . -1) -> T (0.000000 ) errno 0
+make MTEXT (41 . "a") -> ERROR errno 0
+mod MTEXT (41 . "a") -> ERROR (30.000000 ) errno 0
+make MTEXT (41 . -1.500000) -> (0.000000 ) errno 0
+mod MTEXT (41 . -1.500000) -> T (0.000000 ) errno 0
+make MTEXT (41 . 0.000000) -> (0.000000 ) errno 0
+mod MTEXT (41 . 0.000000) -> T (0.000000 ) errno 0
+make MTEXT (41 . 100.000000) -> (100.000000 ) errno 0
+mod MTEXT (41 . 100.000000) -> T (100.000000 ) errno 0
+make MTEXT (41 . 10000000000.00000) -> (10000000000.00000 ) errno 0
+mod MTEXT (41 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+make MTEXT (41 1.000000 2.000000 ) -> ERROR errno 0
+mod MTEXT (41 1.000000 2.000000 ) -> ERROR (30.000000 ) errno 0
+make MTEXT (41 ) -> ERROR errno 0
+mod MTEXT (41 ) -> ERROR (30.000000 ) errno 0
+make MTEXT (71 . 1.500000) -> ERROR errno 0
+mod MTEXT (71 . 1.500000) -> ERROR (1 ) errno 0
+make MTEXT (71 . 2.000000) -> ERROR errno 0
+mod MTEXT (71 . 2.000000) -> ERROR (1 ) errno 0
+make MTEXT (71 . -1) -> (1 ) errno 0
+mod MTEXT (71 . -1) -> T (1 ) errno 0
+make MTEXT (71 . 1) -> (1 ) errno 0
+mod MTEXT (71 . 1) -> T (1 ) errno 0
+make MTEXT (71 . 2) -> (2 ) errno 0
+mod MTEXT (71 . 2) -> T (2 ) errno 0
+make MTEXT (71 . 7) -> (7 ) errno 0
+mod MTEXT (71 . 7) -> T (7 ) errno 0
+make MTEXT (71 . 255) -> (1 ) errno 0
+mod MTEXT (71 . 255) -> T (1 ) errno 0
+make MTEXT (71 . 257) -> (1 ) errno 0
+mod MTEXT (71 . 257) -> T (1 ) errno 0
+make MTEXT (71 . 40000) -> (1 ) errno 0
+mod MTEXT (71 . 40000) -> T (1 ) errno 0
+make MTEXT (71 . 70000) -> (1 ) errno 0
+mod MTEXT (71 . 70000) -> T (1 ) errno 0
+make MTEXT (71 . "a") -> ERROR errno 0
+mod MTEXT (71 . "a") -> ERROR (1 ) errno 0
+make MTEXT (71 1.000000 2.000000 ) -> ERROR errno 0
+mod MTEXT (71 1.000000 2.000000 ) -> ERROR (1 ) errno 0
+make MTEXT (71 ) -> ERROR errno 0
+mod MTEXT (71 ) -> ERROR (1 ) errno 0
+make MTEXT (72 . 1.500000) -> ERROR errno 0
+mod MTEXT (72 . 1.500000) -> ERROR (5 ) errno 0
+make MTEXT (72 . 2.000000) -> ERROR errno 0
+mod MTEXT (72 . 2.000000) -> ERROR (5 ) errno 0
+make MTEXT (72 . -1) -> (5 ) errno 0
+mod MTEXT (72 . -1) -> T (5 ) errno 0
+make MTEXT (72 . 1) -> (1 ) errno 0
+mod MTEXT (72 . 1) -> T (1 ) errno 0
+make MTEXT (72 . 2) -> (2 ) errno 0
+mod MTEXT (72 . 2) -> T (2 ) errno 0
+make MTEXT (72 . 7) -> (5 ) errno 0
+mod MTEXT (72 . 7) -> T (5 ) errno 0
+make MTEXT (72 . 255) -> (5 ) errno 0
+mod MTEXT (72 . 255) -> T (5 ) errno 0
+make MTEXT (72 . 257) -> (5 ) errno 0
+mod MTEXT (72 . 257) -> T (5 ) errno 0
+make MTEXT (72 . 40000) -> (5 ) errno 0
+mod MTEXT (72 . 40000) -> T (5 ) errno 0
+make MTEXT (72 . 70000) -> (5 ) errno 0
+mod MTEXT (72 . 70000) -> T (5 ) errno 0
+make MTEXT (72 . "a") -> ERROR errno 0
+mod MTEXT (72 . "a") -> ERROR (5 ) errno 0
+make MTEXT (72 1.000000 2.000000 ) -> ERROR errno 0
+mod MTEXT (72 1.000000 2.000000 ) -> ERROR (5 ) errno 0
+make MTEXT (72 ) -> ERROR errno 0
+mod MTEXT (72 ) -> ERROR (5 ) errno 0
+make MTEXT (1 . 5) -> ERROR errno 0
+mod MTEXT (1 . 5) -> ERROR ("abc" ) errno 0
+make MTEXT (1 . 1.500000) -> ERROR errno 0
+mod MTEXT (1 . 1.500000) -> ERROR ("abc" ) errno 0
+make MTEXT (1 . "") -> ("" ) errno 0
+mod MTEXT (1 . "") -> T ("" ) errno 0
+make MTEXT (1 . "no such") -> ("no such" ) errno 0
+mod MTEXT (1 . "no such") -> T ("no such" ) errno 0
+make MTEXT (1 1.000000 2.000000 ) -> ERROR errno 0
+mod MTEXT (1 1.000000 2.000000 ) -> ERROR ("abc" ) errno 0
+make MTEXT (1 ) -> ERROR errno 0
+mod MTEXT (1 ) -> ERROR ("abc" ) errno 0
+make MTEXT (7 . 5) -> ERROR errno 0
+mod MTEXT (7 . 5) -> ERROR ("Standard" ) errno 0
+make MTEXT (7 . 1.500000) -> ERROR errno 0
+mod MTEXT (7 . 1.500000) -> ERROR ("Standard" ) errno 0
+make MTEXT (7 . "") -> ("Standard" ) errno 0
+mod MTEXT (7 . "") -> T ("Standard" ) errno 0
+make MTEXT (7 . "no such") -> ("Standard" ) errno 0
+mod MTEXT (7 . "no such") -> T ("Standard" ) errno 0
+make MTEXT (7 1.000000 2.000000 ) -> ERROR errno 0
+mod MTEXT (7 1.000000 2.000000 ) -> ERROR ("Standard" ) errno 0
+make MTEXT (7 ) -> ERROR errno 0
+mod MTEXT (7 ) -> ERROR ("Standard" ) errno 0
+make MTEXT (50 . 5) -> (5.000000 ) errno 0
+mod MTEXT (50 . 5) -> T (5.000000 ) errno 0
+make MTEXT (50 . 0) -> (0.000000 ) errno 0
+mod MTEXT (50 . 0) -> T (0.000000 ) errno 0
+make MTEXT (50 . -1) -> (5.283185 ) errno 0
+mod MTEXT (50 . -1) -> T (5.283185 ) errno 0
+make MTEXT (50 . "a") -> ERROR errno 0
+mod MTEXT (50 . "a") -> ERROR (0.500000 ) errno 0
+make MTEXT (50 . -1.500000) -> (4.783185 ) errno 0
+mod MTEXT (50 . -1.500000) -> T (4.783185 ) errno 0
+make MTEXT (50 . 0.000000) -> (0.000000 ) errno 0
+mod MTEXT (50 . 0.000000) -> T (0.000000 ) errno 0
+make MTEXT (50 . 100.000000) -> (5.752220 ) errno 0
+mod MTEXT (50 . 100.000000) -> T (5.752220 ) errno 0
+make MTEXT (50 . 10000000000.00000) -> (5.773954 ) errno 0
+mod MTEXT (50 . 10000000000.00000) -> T (5.773954 ) errno 0
+make MTEXT (50 1.000000 2.000000 ) -> ERROR errno 0
+mod MTEXT (50 1.000000 2.000000 ) -> ERROR (0.500000 ) errno 0
+make MTEXT (50 ) -> ERROR errno 0
+mod MTEXT (50 ) -> ERROR (0.500000 ) errno 0
+make MTEXT (73 . 1.500000) -> ERROR errno 0
+mod MTEXT (73 . 1.500000) -> ERROR (1 ) errno 0
+make MTEXT (73 . 2.000000) -> ERROR errno 0
+mod MTEXT (73 . 2.000000) -> ERROR (1 ) errno 0
+make MTEXT (73 . -1) -> (1 ) errno 0
+mod MTEXT (73 . -1) -> T (1 ) errno 0
+make MTEXT (73 . 1) -> (1 ) errno 0
+mod MTEXT (73 . 1) -> T (1 ) errno 0
+make MTEXT (73 . 2) -> (2 ) errno 0
+mod MTEXT (73 . 2) -> T (2 ) errno 0
+make MTEXT (73 . 7) -> (1 ) errno 0
+mod MTEXT (73 . 7) -> T (1 ) errno 0
+make MTEXT (73 . 255) -> (1 ) errno 0
+mod MTEXT (73 . 255) -> T (1 ) errno 0
+make MTEXT (73 . 257) -> (1 ) errno 0
+mod MTEXT (73 . 257) -> T (1 ) errno 0
+make MTEXT (73 . 40000) -> (1 ) errno 0
+mod MTEXT (73 . 40000) -> T (1 ) errno 0
+make MTEXT (73 . 70000) -> (1 ) errno 0
+mod MTEXT (73 . 70000) -> T (1 ) errno 0
+make MTEXT (73 . "a") -> ERROR errno 0
+mod MTEXT (73 . "a") -> ERROR (1 ) errno 0
+make MTEXT (73 1.000000 2.000000 ) -> ERROR errno 0
+mod MTEXT (73 1.000000 2.000000 ) -> ERROR (1 ) errno 0
+make MTEXT (73 ) -> ERROR errno 0
+mod MTEXT (73 ) -> ERROR (1 ) errno 0
+make MTEXT (44 . 5) -> (4.000000 ) errno 0
+mod MTEXT (44 . 5) -> T (4.000000 ) errno 0
+make MTEXT (44 . 0) -> (0.250000 ) errno 0
+mod MTEXT (44 . 0) -> T (0.250000 ) errno 0
+make MTEXT (44 . -1) -> (0.250000 ) errno 0
+mod MTEXT (44 . -1) -> T (0.250000 ) errno 0
+make MTEXT (44 . "a") -> ERROR errno 0
+mod MTEXT (44 . "a") -> ERROR (1.000000 ) errno 0
+make MTEXT (44 . -1.500000) -> (0.250000 ) errno 0
+mod MTEXT (44 . -1.500000) -> T (0.250000 ) errno 0
+make MTEXT (44 . 0.000000) -> (0.250000 ) errno 0
+mod MTEXT (44 . 0.000000) -> T (0.250000 ) errno 0
+make MTEXT (44 . 100.000000) -> (4.000000 ) errno 0
+mod MTEXT (44 . 100.000000) -> T (4.000000 ) errno 0
+make MTEXT (44 . 10000000000.00000) -> (4.000000 ) errno 0
+mod MTEXT (44 . 10000000000.00000) -> T (4.000000 ) errno 0
+make MTEXT (44 1.000000 2.000000 ) -> ERROR errno 0
+mod MTEXT (44 1.000000 2.000000 ) -> ERROR (1.000000 ) errno 0
+make MTEXT (44 ) -> ERROR errno 0
+mod MTEXT (44 ) -> ERROR (1.000000 ) errno 0
+make RAY (8 . 5) -> ERROR errno 0
+mod RAY (8 . 5) -> ERROR ("0" ) errno 0
+make RAY (8 . 1.500000) -> ERROR errno 0
+mod RAY (8 . 1.500000) -> ERROR ("0" ) errno 0
+make RAY (8 . "") -> nil errno 1200
+mod RAY (8 . "") -> nil ("0" ) errno 1200
+make RAY (8 . "no such") -> ("no such" ) errno 0
+mod RAY (8 . "no such") -> T ("no such" ) errno 0
+make RAY (8 1.000000 2.000000 ) -> ERROR errno 0
+mod RAY (8 1.000000 2.000000 ) -> ERROR ("0" ) errno 0
+make RAY (8 ) -> ERROR errno 0
+mod RAY (8 ) -> ERROR ("0" ) errno 0
+make RAY (10 1.000000 2.000000 ) -> ((1.000000 2.000000 0.000000 ) ) errno 0
+mod RAY (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+make RAY (10 1.000000 ) -> ERROR errno 0
+mod RAY (10 1.000000 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make RAY (10 7 8 9 ) -> ((7.000000 8.000000 9.000000 ) ) errno 0
+mod RAY (10 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+make RAY (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod RAY (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make RAY (10 0.000000 0.000000 0.000000 ) -> ((0.000000 0.000000 0.000000 ) ) errno 0
+mod RAY (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+make RAY (10 . 5.000000) -> ERROR errno 0
+mod RAY (10 . 5.000000) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make RAY (10 . 5) -> ERROR errno 0
+mod RAY (10 . 5) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make RAY (10 . "a") -> ERROR errno 0
+mod RAY (10 . "a") -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make RAY (10 "a" "b" "c" ) -> ERROR errno 0
+mod RAY (10 "a" "b" "c" ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make RAY (10 ) -> ERROR errno 0
+mod RAY (10 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+make RAY (11 1.000000 2.000000 ) -> ((0.447214 0.894427 0.000000 ) ) errno 0
+mod RAY (11 1.000000 2.000000 ) -> T ((0.447214 0.894427 0.000000 ) ) errno 0
+make RAY (11 1.000000 ) -> ERROR errno 0
+mod RAY (11 1.000000 ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make RAY (11 7 8 9 ) -> ((0.502571 0.574367 0.646162 ) ) errno 0
+mod RAY (11 7 8 9 ) -> T ((0.502571 0.574367 0.646162 ) ) errno 0
+make RAY (11 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod RAY (11 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make RAY (11 0.000000 0.000000 0.000000 ) -> nil errno 1051
+mod RAY (11 0.000000 0.000000 0.000000 ) -> nil ((1.000000 0.000000 0.000000 ) ) errno 1051
+make RAY (11 . 5.000000) -> ERROR errno 0
+mod RAY (11 . 5.000000) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make RAY (11 . 5) -> ERROR errno 0
+mod RAY (11 . 5) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make RAY (11 . "a") -> ERROR errno 0
+mod RAY (11 . "a") -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make RAY (11 "a" "b" "c" ) -> ERROR errno 0
+mod RAY (11 "a" "b" "c" ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make RAY (11 ) -> ERROR errno 0
+mod RAY (11 ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (8 . 5) -> ERROR errno 0
+mod 3DFACE (8 . 5) -> ERROR ("0" ) errno 0
+make 3DFACE (8 . 1.500000) -> ERROR errno 0
+mod 3DFACE (8 . 1.500000) -> ERROR ("0" ) errno 0
+make 3DFACE (8 . "") -> nil errno 25
+mod 3DFACE (8 . "") -> nil ("0" ) errno 25
+make 3DFACE (8 . "no such") -> ("no such" ) errno 0
+mod 3DFACE (8 . "no such") -> T ("no such" ) errno 0
+make 3DFACE (8 1.000000 2.000000 ) -> ERROR errno 0
+mod 3DFACE (8 1.000000 2.000000 ) -> ERROR ("0" ) errno 0
+make 3DFACE (8 ) -> ERROR errno 0
+mod 3DFACE (8 ) -> ERROR ("0" ) errno 0
+make 3DFACE (10 1.000000 2.000000 ) -> ((1.000000 2.000000 0.000000 ) ) errno 0
+mod 3DFACE (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+make 3DFACE (10 1.000000 ) -> ERROR errno 0
+mod 3DFACE (10 1.000000 ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (10 7 8 9 ) -> ((7.000000 8.000000 9.000000 ) ) errno 0
+mod 3DFACE (10 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+make 3DFACE (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod 3DFACE (10 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (10 0.000000 0.000000 0.000000 ) -> ((0.000000 0.000000 0.000000 ) ) errno 0
+mod 3DFACE (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (10 . 5.000000) -> ERROR errno 0
+mod 3DFACE (10 . 5.000000) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (10 . 5) -> ERROR errno 0
+mod 3DFACE (10 . 5) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (10 . "a") -> ERROR errno 0
+mod 3DFACE (10 . "a") -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (10 "a" "b" "c" ) -> ERROR errno 0
+mod 3DFACE (10 "a" "b" "c" ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (10 ) -> ERROR errno 0
+mod 3DFACE (10 ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (11 1.000000 2.000000 ) -> ((1.000000 2.000000 0.000000 ) ) errno 0
+mod 3DFACE (11 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+make 3DFACE (11 1.000000 ) -> ERROR errno 0
+mod 3DFACE (11 1.000000 ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (11 7 8 9 ) -> ((7.000000 8.000000 9.000000 ) ) errno 0
+mod 3DFACE (11 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+make 3DFACE (11 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod 3DFACE (11 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (11 0.000000 0.000000 0.000000 ) -> ((0.000000 0.000000 0.000000 ) ) errno 0
+mod 3DFACE (11 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (11 . 5.000000) -> ERROR errno 0
+mod 3DFACE (11 . 5.000000) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (11 . 5) -> ERROR errno 0
+mod 3DFACE (11 . 5) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (11 . "a") -> ERROR errno 0
+mod 3DFACE (11 . "a") -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (11 "a" "b" "c" ) -> ERROR errno 0
+mod 3DFACE (11 "a" "b" "c" ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (11 ) -> ERROR errno 0
+mod 3DFACE (11 ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (12 1.000000 2.000000 ) -> ((1.000000 2.000000 0.000000 ) ) errno 0
+mod 3DFACE (12 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+make 3DFACE (12 1.000000 ) -> ERROR errno 0
+mod 3DFACE (12 1.000000 ) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (12 7 8 9 ) -> ((7.000000 8.000000 9.000000 ) ) errno 0
+mod 3DFACE (12 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+make 3DFACE (12 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod 3DFACE (12 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (12 0.000000 0.000000 0.000000 ) -> ((0.000000 0.000000 0.000000 ) ) errno 0
+mod 3DFACE (12 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (12 . 5.000000) -> ERROR errno 0
+mod 3DFACE (12 . 5.000000) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (12 . 5) -> ERROR errno 0
+mod 3DFACE (12 . 5) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (12 . "a") -> ERROR errno 0
+mod 3DFACE (12 . "a") -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (12 "a" "b" "c" ) -> ERROR errno 0
+mod 3DFACE (12 "a" "b" "c" ) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (12 ) -> ERROR errno 0
+mod 3DFACE (12 ) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (13 1.000000 2.000000 ) -> ((1.000000 2.000000 0.000000 ) ) errno 0
+mod 3DFACE (13 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+make 3DFACE (13 1.000000 ) -> ERROR errno 0
+mod 3DFACE (13 1.000000 ) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (13 7 8 9 ) -> ((7.000000 8.000000 9.000000 ) ) errno 0
+mod 3DFACE (13 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+make 3DFACE (13 1.000000 2.000000 3.000000 4.000000 ) -> ERROR errno 0
+mod 3DFACE (13 1.000000 2.000000 3.000000 4.000000 ) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (13 0.000000 0.000000 0.000000 ) -> ((0.000000 0.000000 0.000000 ) ) errno 0
+mod 3DFACE (13 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+make 3DFACE (13 . 5.000000) -> ERROR errno 0
+mod 3DFACE (13 . 5.000000) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (13 . 5) -> ERROR errno 0
+mod 3DFACE (13 . 5) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (13 . "a") -> ERROR errno 0
+mod 3DFACE (13 . "a") -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (13 "a" "b" "c" ) -> ERROR errno 0
+mod 3DFACE (13 "a" "b" "c" ) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (13 ) -> ERROR errno 0
+mod 3DFACE (13 ) -> ERROR ((0.000000 1.000000 0.000000 ) ) errno 0
+make 3DFACE (70 . 1.500000) -> ERROR errno 0
+mod 3DFACE (70 . 1.500000) -> ERROR (0 ) errno 0
+make 3DFACE (70 . 2.000000) -> ERROR errno 0
+mod 3DFACE (70 . 2.000000) -> ERROR (0 ) errno 0
+make 3DFACE (70 . -1) -> (-1 ) errno 0
+mod 3DFACE (70 . -1) -> T (-1 ) errno 0
+make 3DFACE (70 . 1) -> (1 ) errno 0
+mod 3DFACE (70 . 1) -> T (1 ) errno 0
+make 3DFACE (70 . 2) -> (2 ) errno 0
+mod 3DFACE (70 . 2) -> T (2 ) errno 0
+make 3DFACE (70 . 7) -> (7 ) errno 0
+mod 3DFACE (70 . 7) -> T (7 ) errno 0
+make 3DFACE (70 . 255) -> (255 ) errno 0
+mod 3DFACE (70 . 255) -> T (255 ) errno 0
+make 3DFACE (70 . 257) -> (257 ) errno 0
+mod 3DFACE (70 . 257) -> T (257 ) errno 0
+make 3DFACE (70 . 40000) -> (-25536 ) errno 0
+mod 3DFACE (70 . 40000) -> T (-25536 ) errno 0
+make 3DFACE (70 . 70000) -> (4464 ) errno 0
+mod 3DFACE (70 . 70000) -> T (4464 ) errno 0
+make 3DFACE (70 . "a") -> ERROR errno 0
+mod 3DFACE (70 . "a") -> ERROR (0 ) errno 0
+make 3DFACE (70 1.000000 2.000000 ) -> ERROR errno 0
+mod 3DFACE (70 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+make 3DFACE (70 ) -> ERROR errno 0
+mod 3DFACE (70 ) -> ERROR (0 ) errno 0
+END
