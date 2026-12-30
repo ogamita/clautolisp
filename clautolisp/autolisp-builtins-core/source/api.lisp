@@ -8208,6 +8208,8 @@ Data without markers is accepted."
   (let ((type (%entmake-data-type data)))
     (and type (member type '("ATTDEF" "ATTRIB") :test #'string-equal)
          (not (%bricscad-product-p))
+         ;; an empty layer name and an unknown style have their own
+         (not (member clautolisp.autolisp-runtime:*entmake-failure-reason* '(1200 1022)))
          1048)))
 
 (defun %mistyped-group-p (code value)
@@ -8224,7 +8226,7 @@ the ranges are DXF's."
                (and (consp value)
                     (not (and (member (ignore-errors (list-length value)) '(2 3)) (every #'realp value))))))
           ((or (<= 38 code 59) (<= 140 code 149)) (or text-p (consp value)))
-          ((or (<= 60 code 79) (<= 90 code 99) (<= 170 code 179) (<= 270 code 289) (<= 370 code 389))
+          ((or (<= 60 code 79) (<= 90 code 99) (<= 170 code 179) (<= 270 code 299) (<= 370 code 389))
            (or text-p (consp value) (and (floatp value) (not (<= 90 code 99)) (eq (%vendor-product) :autocad)))))))
 
 (defun require-entity-groups (data operator-name)
@@ -8237,7 +8239,7 @@ the ranges are DXF's."
   (dolist (pair data data)
     (when (and (consp pair) (integerp (car pair)) (floatp (cdr pair))
                (let ((code (car pair)))
-                 (or (<= 60 code 79) (<= 170 code 179) (<= 270 code 289) (<= 370 code 389))))
+                 (or (<= 60 code 79) (<= 170 code 179) (<= 270 code 299) (<= 370 code 389))))
       (%divergence "real-for-integer" operator-name
                    (format nil "a real for the group ~D, an integer" (car pair))
                    "an error" "accepted"))

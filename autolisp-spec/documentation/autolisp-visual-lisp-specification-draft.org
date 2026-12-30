@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.143
+#+VERSION: 0.14.144
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,21 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: values out of range in more entities, and in records of the symbol tables
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-odd-group-values-3.lsp~, ~-4~); the records with ~entmod~ only. Where one value is given it holds for both products.
+- A block reference: a scale of 0 becomes 1.0, the angle is brought within one turn. An unknown block is refused, ERRNO 1 on AutoCAD in ~entmod~.
+- An attribute definition: an unknown text style is refused, ERRNO 1022 on AutoCAD; BricsCAD's ~entmake~ takes ~Standard~. Its height is as that of a text. AutoCAD keeps 8 bits of the group 70, BricsCAD 4.
+- A spline: a degree that does not agree with the counts of its knots and points, and knots that are not in order, are refused, ERRNO 1150 on AutoCAD; so is, there, the bit 4 of the group 70 without weights, 1052. A negative tolerance of the knots is 0 on AutoCAD and refused by BricsCAD; one of 5.0 is refused by AutoCAD, and 0.1 on BricsCAD.
+- A leader: the groups 71 and 74 are 0 or 1. An unknown dimension style is the current one, but BricsCAD's ~entmod~ is ~nil~. Without an annotation AutoCAD's ~entmod~ puts the groups 40, 41 and 75 to 0.
+- The flags, group 70, of a record: BricsCAD keeps 8 bits but the bit 64. AutoCAD keeps the bits 1, 2, 4 and 16 of a layer, 1 and 16 of a view, 16 of the others; a text style cannot be made one of shapes, ERRNO 1163.
+- The colour of a layer is negative when it is off. AutoCAD refuses 40000, ERRNO 1202; BricsCAD takes 7, or -7, for what is out of range.
+- The linetype ~""~ of a layer is ~Continuous~. An unknown one is refused by AutoCAD, ERRNO 1173, and ~Continuous~ on BricsCAD. A lineweight that there is not changes nothing on AutoCAD, and is -1 on BricsCAD. The group 290 is 0 or 1.
+- A text style: AutoCAD brings the angle 50 within one turn; so does BricsCAD, where an angle of more than 85 degrees is 0. A width of 0 or less is 1.0 on BricsCAD, and stays on AutoCAD.
+- The axes of a coordinate system must be at a right angle: ~nil~, ERRNO 1168 on AutoCAD.
+- A view: a negative height, width or lens length is refused by AutoCAD, ERRNO 1052, and taken by BricsCAD. A direction without length is ~(0 0 1)~ on AutoCAD.
+- A linetype: the group 72 is always 65 on AutoCAD. The groups 74 must be 0 for dashes without a shape on AutoCAD, ERRNO 1003.
+- The integers of a dimension style wrap at 16 bits; its colours beyond 257 are 256 on BricsCAD, and change nothing on AutoCAD.
 
 *** Measured: values of the wrong type or out of range in ~entmake~ and ~entmod~
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-odd-group-values.lsp~, ~-2~), on lines, points, circles, arcs, texts, light polylines, ellipses, solids, multiline texts, rays and 3D faces.

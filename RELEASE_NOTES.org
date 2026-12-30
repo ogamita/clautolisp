@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.310 / alfe 2.6.310 /
-read-autolisp 2.6.310). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.311 / alfe 2.6.311 /
+read-autolisp 2.6.311). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2325,6 +2325,13 @@ given for a real becomes a real, a point without Z gets 0, a normal is brought t
 as each product does: angles beyond a turn, negative radii and heights, lineweights and visibilities that there are not, flags, the
 widths, spacing and attachment of a multiline text, the axes and parameters of an ellipse. An unknown text style is refused by
 ~entmod~, and a thickness put back to 0 is no longer in the list.
+
+*2.6.311*: *Records of the symbol tables, changed with entmod.* ~entmod~ of a layer takes a negative colour, which turns the layer
+off, under the dialects of AutoCAD too; it was refused. ~entmod~ of a linetype keeps each of its dashes; the first was lost. Values
+out of range given for the groups of layers, text styles, coordinate systems, dimension styles, linetypes and views, and of block
+references, attribute definitions, splines and leaders, are brought into range or refused as AutoCAD 2022 and BricsCAD V25 do: a
+scale of 0 becomes 1, an unknown block or linetype is refused, knots must be in order, the axes of a coordinate system at a right
+angle.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
