@@ -1,0 +1,314 @@
+product "BricsCAD"
+(VL-SORT-I '(1 1 1) '<) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1 1) '<) -> (1 ) errno 0
+(VL-SORT-I '(1 1 1) '>) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1 1) '>) -> (1 ) errno 0
+(VL-SORT-I '(1 1 1) '<=) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1 1) '<=) -> (1 ) errno 0
+(VL-SORT-I '(1 1 1) '>=) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1 1) '>=) -> (1 ) errno 0
+(VL-SORT-I '(1 1 1) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1 1) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (1 ) errno 0
+(VL-SORT-I '(1 1 1) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1 1) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (1 ) errno 0
+(VL-SORT-I '(1 1 1) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1 1) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (1 ) errno 0
+(VL-SORT-I '(1 1 1) 'RG-LESS) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1 1) 'RG-LESS) -> (1 ) errno 0
+(VL-SORT-I '(1 1.0 1) '<) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1.0 1) '<) -> (1 1.00000000 1 ) errno 0
+(VL-SORT-I '(1 1.0 1) '>) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1.0 1) '>) -> (1 1.00000000 1 ) errno 0
+(VL-SORT-I '(1 1.0 1) '<=) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1.0 1) '<=) -> (1 1.00000000 1 ) errno 0
+(VL-SORT-I '(1 1.0 1) '>=) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1.0 1) '>=) -> (1 1.00000000 1 ) errno 0
+(VL-SORT-I '(1 1.0 1) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1.0 1) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (1 1.00000000 1 ) errno 0
+(VL-SORT-I '(1 1.0 1) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1.0 1) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (1 1.00000000 1 ) errno 0
+(VL-SORT-I '(1 1.0 1) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1.0 1) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (1 1.00000000 1 ) errno 0
+(VL-SORT-I '(1 1.0 1) 'RG-LESS) -> (2 1 0 ) errno 0
+(VL-SORT '(1 1.0 1) 'RG-LESS) -> (1 1.00000000 1 ) errno 0
+(VL-SORT-I '(1.0 1 1.0) '<) -> (2 1 0 ) errno 0
+(VL-SORT '(1.0 1 1.0) '<) -> (1.00000000 1 1.00000000 ) errno 0
+(VL-SORT-I '(1.0 1 1.0) '>) -> (2 1 0 ) errno 0
+(VL-SORT '(1.0 1 1.0) '>) -> (1.00000000 1 1.00000000 ) errno 0
+(VL-SORT-I '(1.0 1 1.0) '<=) -> (2 1 0 ) errno 0
+(VL-SORT '(1.0 1 1.0) '<=) -> (1.00000000 1 1.00000000 ) errno 0
+(VL-SORT-I '(1.0 1 1.0) '>=) -> (2 1 0 ) errno 0
+(VL-SORT '(1.0 1 1.0) '>=) -> (1.00000000 1 1.00000000 ) errno 0
+(VL-SORT-I '(1.0 1 1.0) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (2 1 0 ) errno 0
+(VL-SORT '(1.0 1 1.0) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (1.00000000 1 1.00000000 ) errno 0
+(VL-SORT-I '(1.0 1 1.0) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (2 1 0 ) errno 0
+(VL-SORT '(1.0 1 1.0) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (1.00000000 1 1.00000000 ) errno 0
+(VL-SORT-I '(1.0 1 1.0) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (2 1 0 ) errno 0
+(VL-SORT '(1.0 1 1.0) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (1.00000000 1 1.00000000 ) errno 0
+(VL-SORT-I '(1.0 1 1.0) 'RG-LESS) -> (2 1 0 ) errno 0
+(VL-SORT '(1.0 1 1.0) 'RG-LESS) -> (1.00000000 1 1.00000000 ) errno 0
+(VL-SORT-I '(2 1.0 1 2.0) '<) -> (2 1 3 0 ) errno 0
+(VL-SORT '(2 1.0 1 2.0) '<) -> (1.00000000 1 2 2.00000000 ) errno 0
+(VL-SORT-I '(2 1.0 1 2.0) '>) -> (3 0 2 1 ) errno 0
+(VL-SORT '(2 1.0 1 2.0) '>) -> (2 2.00000000 1.00000000 1 ) errno 0
+(VL-SORT-I '(2 1.0 1 2.0) '<=) -> (2 1 3 0 ) errno 0
+(VL-SORT '(2 1.0 1 2.0) '<=) -> (1 1.00000000 2.00000000 2 ) errno 0
+(VL-SORT-I '(2 1.0 1 2.0) '>=) -> (3 0 2 1 ) errno 0
+(VL-SORT '(2 1.0 1 2.0) '>=) -> (2.00000000 2 1 1.00000000 ) errno 0
+(VL-SORT-I '(2 1.0 1 2.0) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (2 1 3 0 ) errno 0
+(VL-SORT '(2 1.0 1 2.0) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (1.00000000 1 2 2.00000000 ) errno 0
+(VL-SORT-I '(2 1.0 1 2.0) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (3 0 2 1 ) errno 0
+(VL-SORT '(2 1.0 1 2.0) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (2 2.00000000 1.00000000 1 ) errno 0
+(VL-SORT-I '(2 1.0 1 2.0) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (2 1 3 0 ) errno 0
+(VL-SORT '(2 1.0 1 2.0) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (1 1.00000000 2.00000000 2 ) errno 0
+(VL-SORT-I '(2 1.0 1 2.0) 'RG-LESS) -> (2 1 3 0 ) errno 0
+(VL-SORT '(2 1.0 1 2.0) 'RG-LESS) -> (1.00000000 1 2 2.00000000 ) errno 0
+(VL-SORT-I '(1 2 1 2) '<) -> (2 0 3 1 ) errno 0
+(VL-SORT '(1 2 1 2) '<) -> (1 2 ) errno 0
+(VL-SORT-I '(1 2 1 2) '>) -> (3 1 2 0 ) errno 0
+(VL-SORT '(1 2 1 2) '>) -> (2 1 ) errno 0
+(VL-SORT-I '(1 2 1 2) '<=) -> (2 0 3 1 ) errno 0
+(VL-SORT '(1 2 1 2) '<=) -> (1 2 ) errno 0
+(VL-SORT-I '(1 2 1 2) '>=) -> (3 1 2 0 ) errno 0
+(VL-SORT '(1 2 1 2) '>=) -> (2 1 ) errno 0
+(VL-SORT-I '(1 2 1 2) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (2 0 3 1 ) errno 0
+(VL-SORT '(1 2 1 2) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (1 2 ) errno 0
+(VL-SORT-I '(1 2 1 2) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (3 1 2 0 ) errno 0
+(VL-SORT '(1 2 1 2) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (2 1 ) errno 0
+(VL-SORT-I '(1 2 1 2) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (2 0 3 1 ) errno 0
+(VL-SORT '(1 2 1 2) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (1 2 ) errno 0
+(VL-SORT-I '(1 2 1 2) 'RG-LESS) -> (2 0 3 1 ) errno 0
+(VL-SORT '(1 2 1 2) 'RG-LESS) -> (1 2 ) errno 0
+(VL-SORT-I '(2 2 1 1) '<) -> (3 2 1 0 ) errno 0
+(VL-SORT '(2 2 1 1) '<) -> (1 2 ) errno 0
+(VL-SORT-I '(2 2 1 1) '>) -> (1 0 3 2 ) errno 0
+(VL-SORT '(2 2 1 1) '>) -> (2 1 ) errno 0
+(VL-SORT-I '(2 2 1 1) '<=) -> (3 2 1 0 ) errno 0
+(VL-SORT '(2 2 1 1) '<=) -> (1 2 ) errno 0
+(VL-SORT-I '(2 2 1 1) '>=) -> (1 0 3 2 ) errno 0
+(VL-SORT '(2 2 1 1) '>=) -> (2 1 ) errno 0
+(VL-SORT-I '(2 2 1 1) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (3 2 1 0 ) errno 0
+(VL-SORT '(2 2 1 1) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (1 2 ) errno 0
+(VL-SORT-I '(2 2 1 1) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (1 0 3 2 ) errno 0
+(VL-SORT '(2 2 1 1) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (2 1 ) errno 0
+(VL-SORT-I '(2 2 1 1) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (3 2 1 0 ) errno 0
+(VL-SORT '(2 2 1 1) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (1 2 ) errno 0
+(VL-SORT-I '(2 2 1 1) 'RG-LESS) -> (3 2 1 0 ) errno 0
+(VL-SORT '(2 2 1 1) 'RG-LESS) -> (1 2 ) errno 0
+(VL-SORT-I '("a" "a" "b" "a") '<) -> (3 1 0 2 ) errno 0
+(VL-SORT '("a" "a" "b" "a") '<) -> ("a" "a" "a" "b" ) errno 0
+(VL-SORT-I '("a" "a" "b" "a") '>) -> (2 3 1 0 ) errno 0
+(VL-SORT '("a" "a" "b" "a") '>) -> ("b" "a" "a" "a" ) errno 0
+(VL-SORT-I '("a" "a" "b" "a") '<=) -> (3 1 0 2 ) errno 0
+(VL-SORT '("a" "a" "b" "a") '<=) -> ("a" "a" "a" "b" ) errno 0
+(VL-SORT-I '("a" "a" "b" "a") '>=) -> (2 3 1 0 ) errno 0
+(VL-SORT '("a" "a" "b" "a") '>=) -> ("b" "a" "a" "a" ) errno 0
+(VL-SORT-I '("a" "a" "b" "a") '(LAMBDA (RGX RGY) (< RGX RGY))) -> (3 1 0 2 ) errno 0
+(VL-SORT '("a" "a" "b" "a") '(LAMBDA (RGX RGY) (< RGX RGY))) -> ("a" "a" "a" "b" ) errno 0
+(VL-SORT-I '("a" "a" "b" "a") '(LAMBDA (RGX RGY) (> RGX RGY))) -> (2 3 1 0 ) errno 0
+(VL-SORT '("a" "a" "b" "a") '(LAMBDA (RGX RGY) (> RGX RGY))) -> ("b" "a" "a" "a" ) errno 0
+(VL-SORT-I '("a" "a" "b" "a") '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (3 1 0 2 ) errno 0
+(VL-SORT '("a" "a" "b" "a") '(LAMBDA (RGX RGY) (<= RGX RGY))) -> ("a" "a" "a" "b" ) errno 0
+(VL-SORT-I '("a" "a" "b" "a") 'RG-LESS) -> (3 1 0 2 ) errno 0
+(VL-SORT '("a" "a" "b" "a") 'RG-LESS) -> ("a" "a" "a" "b" ) errno 0
+(VL-SORT-I '(2.0 2.0 1) '<) -> (2 1 0 ) errno 0
+(VL-SORT '(2.0 2.0 1) '<) -> (1 2.00000000 2.00000000 ) errno 0
+(VL-SORT-I '(2.0 2.0 1) '>) -> (1 0 2 ) errno 0
+(VL-SORT '(2.0 2.0 1) '>) -> (2.00000000 2.00000000 1 ) errno 0
+(VL-SORT-I '(2.0 2.0 1) '<=) -> (2 1 0 ) errno 0
+(VL-SORT '(2.0 2.0 1) '<=) -> (1 2.00000000 2.00000000 ) errno 0
+(VL-SORT-I '(2.0 2.0 1) '>=) -> (1 0 2 ) errno 0
+(VL-SORT '(2.0 2.0 1) '>=) -> (2.00000000 2.00000000 1 ) errno 0
+(VL-SORT-I '(2.0 2.0 1) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (2 1 0 ) errno 0
+(VL-SORT '(2.0 2.0 1) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (1 2.00000000 2.00000000 ) errno 0
+(VL-SORT-I '(2.0 2.0 1) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (1 0 2 ) errno 0
+(VL-SORT '(2.0 2.0 1) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (2.00000000 2.00000000 1 ) errno 0
+(VL-SORT-I '(2.0 2.0 1) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (2 1 0 ) errno 0
+(VL-SORT '(2.0 2.0 1) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (1 2.00000000 2.00000000 ) errno 0
+(VL-SORT-I '(2.0 2.0 1) 'RG-LESS) -> (2 1 0 ) errno 0
+(VL-SORT '(2.0 2.0 1) 'RG-LESS) -> (1 2.00000000 2.00000000 ) errno 0
+(VL-SORT-I '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '<) -> (39 38 23 12 8 31 20 14 37 36 32 30 28 13 25 22 17 10 27 1 15 3 29 26 18 35 16 9 19 7 34 33 21 0 11 6 24 5 4 2 ) errno 0
+(VL-SORT '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '<) -> (0 1 2 3 4 5 6 7 8 9 10 11 ) errno 0
+(VL-SORT-I '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '>) -> (24 5 4 2 11 6 34 33 21 0 19 7 35 16 9 29 26 18 15 3 27 1 25 22 17 10 37 36 32 30 28 13 31 20 14 39 38 23 12 8 ) errno 0
+(VL-SORT '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '>) -> (11 10 9 8 7 6 5 4 3 2 1 0 ) errno 0
+(VL-SORT-I '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '<=) -> (39 38 23 12 8 31 20 14 37 36 32 30 28 13 25 22 17 10 27 1 15 3 29 26 18 35 16 9 19 7 34 33 21 0 11 6 24 5 4 2 ) errno 0
+(VL-SORT '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '<=) -> (0 1 2 3 4 5 6 7 8 9 10 11 ) errno 0
+(VL-SORT-I '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '>=) -> (24 5 4 2 11 6 34 33 21 0 19 7 35 16 9 29 26 18 15 3 27 1 25 22 17 10 37 36 32 30 28 13 31 20 14 39 38 23 12 8 ) errno 0
+(VL-SORT '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '>=) -> (11 10 9 8 7 6 5 4 3 2 1 0 ) errno 0
+(VL-SORT-I '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (39 38 23 12 8 31 20 14 37 36 32 30 28 13 25 22 17 10 27 1 15 3 29 26 18 35 16 9 19 7 34 33 21 0 11 6 24 5 4 2 ) errno 0
+(VL-SORT '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (0 1 2 3 4 5 6 7 8 9 10 11 ) errno 0
+(VL-SORT-I '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (24 5 4 2 11 6 34 33 21 0 19 7 35 16 9 29 26 18 15 3 27 1 25 22 17 10 37 36 32 30 28 13 31 20 14 39 38 23 12 8 ) errno 0
+(VL-SORT '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (11 10 9 8 7 6 5 4 3 2 1 0 ) errno 0
+(VL-SORT-I '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (39 38 23 12 8 31 20 14 37 36 32 30 28 13 25 22 17 10 27 1 15 3 29 26 18 35 16 9 19 7 34 33 21 0 11 6 24 5 4 2 ) errno 0
+(VL-SORT '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (0 1 2 3 4 5 6 7 8 9 10 11 ) errno 0
+(VL-SORT-I '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) 'RG-LESS) -> (39 38 23 12 8 31 20 14 37 36 32 30 28 13 25 22 17 10 27 1 15 3 29 26 18 35 16 9 19 7 34 33 21 0 11 6 24 5 4 2 ) errno 0
+(VL-SORT '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) 'RG-LESS) -> (0 1 2 3 4 5 6 7 8 9 10 11 ) errno 0
+(VL-SORT-I '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '=) -> (0 1 2 3 5 4 6 7 8 9 10 11 12 13 31 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 32 30 34 33 35 37 36 39 38 ) errno 0
+(VL-SORT '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '=) -> (9 4 11 5 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 9 7 2 0 ) errno 0
+(VL-SORT-I '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '/=) -> (38 36 35 33 32 31 30 29 28 37 27 26 25 24 23 39 22 21 34 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 4 3 2 5 1 0 ) errno 0
+(VL-SORT '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '/=) -> (0 2 7 9 2 1 2 6 2 4 6 3 11 0 3 9 1 8 6 3 7 5 1 2 0 10 3 7 0 8 10 11 5 11 4 9 ) errno 0
+(VL-SORT-I '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '(LAMBDA (RGX RGY) NIL)) -> (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 ) errno 0
+(VL-SORT '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '(LAMBDA (RGX RGY) NIL)) -> (9 4 11 5 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 7 2 0 ) errno 0
+(VL-SORT-I '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '(LAMBDA (RGX RGY) T)) -> (39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0 ) errno 0
+(VL-SORT '(9 4 11 5 11 11 10 8 0 7 3 10 0 2 1 5 7 3 6 8 1 9 3 0 11 3 6 4 2 6 2 1 2 9 9 7 2 2 0 0) '(LAMBDA (RGX RGY) T)) -> (0 2 7 9 2 1 2 6 2 4 6 3 11 0 3 9 1 8 6 3 7 5 1 2 0 10 3 7 0 8 10 11 5 11 4 9 ) errno 0
+(VL-SORT-I '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '<) -> (61 46 44 39 36 34 22 13 63 58 49 24 19 68 47 33 30 17 16 9 3 2 64 50 48 10 8 6 1 0 60 56 35 27 25 21 18 12 4 69 67 65 59 54 52 42 37 29 26 23 20 14 5 62 43 41 38 15 11 57 51 45 32 31 28 66 55 53 40 7 ) errno 0
+(VL-SORT '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '<) -> (0 1 2 3 4 5 6 7 8 ) errno 0
+(VL-SORT-I '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '>) -> (66 55 53 40 7 57 51 45 32 31 28 62 43 41 38 15 11 69 67 65 59 54 52 42 37 29 26 23 20 14 5 60 56 35 27 25 21 18 12 4 64 50 48 10 8 6 1 0 68 47 33 30 17 16 9 3 2 63 58 49 24 19 61 46 44 39 36 34 22 13 ) errno 0
+(VL-SORT '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '>) -> (8 7 6 5 4 3 2 1 0 ) errno 0
+(VL-SORT-I '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '<=) -> (61 46 44 39 36 34 22 13 63 58 49 24 19 68 47 33 30 17 16 9 3 2 64 50 48 10 8 6 1 0 60 56 35 27 25 21 18 12 4 69 67 65 59 54 52 42 37 29 26 23 20 14 5 62 43 41 38 15 11 57 51 45 32 31 28 66 55 53 40 7 ) errno 0
+(VL-SORT '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '<=) -> (0 1 2 3 4 5 6 7 8 ) errno 0
+(VL-SORT-I '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '>=) -> (66 55 53 40 7 57 51 45 32 31 28 62 43 41 38 15 11 69 67 65 59 54 52 42 37 29 26 23 20 14 5 60 56 35 27 25 21 18 12 4 64 50 48 10 8 6 1 0 68 47 33 30 17 16 9 3 2 63 58 49 24 19 61 46 44 39 36 34 22 13 ) errno 0
+(VL-SORT '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '>=) -> (8 7 6 5 4 3 2 1 0 ) errno 0
+(VL-SORT-I '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (61 46 44 39 36 34 22 13 63 58 49 24 19 68 47 33 30 17 16 9 3 2 64 50 48 10 8 6 1 0 60 56 35 27 25 21 18 12 4 69 67 65 59 54 52 42 37 29 26 23 20 14 5 62 43 41 38 15 11 57 51 45 32 31 28 66 55 53 40 7 ) errno 0
+(VL-SORT '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '(LAMBDA (RGX RGY) (< RGX RGY))) -> (0 1 2 3 4 5 6 7 8 ) errno 0
+(VL-SORT-I '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (66 55 53 40 7 57 51 45 32 31 28 62 43 41 38 15 11 69 67 65 59 54 52 42 37 29 26 23 20 14 5 60 56 35 27 25 21 18 12 4 64 50 48 10 8 6 1 0 68 47 33 30 17 16 9 3 2 63 58 49 24 19 61 46 44 39 36 34 22 13 ) errno 0
+(VL-SORT '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '(LAMBDA (RGX RGY) (> RGX RGY))) -> (8 7 6 5 4 3 2 1 0 ) errno 0
+(VL-SORT-I '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (61 46 44 39 36 34 22 13 63 58 49 24 19 68 47 33 30 17 16 9 3 2 64 50 48 10 8 6 1 0 60 56 35 27 25 21 18 12 4 69 67 65 59 54 52 42 37 29 26 23 20 14 5 62 43 41 38 15 11 57 51 45 32 31 28 66 55 53 40 7 ) errno 0
+(VL-SORT '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '(LAMBDA (RGX RGY) (<= RGX RGY))) -> (0 1 2 3 4 5 6 7 8 ) errno 0
+(VL-SORT-I '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) 'RG-LESS) -> (61 46 44 39 36 34 22 13 63 58 49 24 19 68 47 33 30 17 16 9 3 2 64 50 48 10 8 6 1 0 60 56 35 27 25 21 18 12 4 69 67 65 59 54 52 42 37 29 26 23 20 14 5 62 43 41 38 15 11 57 51 45 32 31 28 66 55 53 40 7 ) errno 0
+(VL-SORT '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) 'RG-LESS) -> (0 1 2 3 4 5 6 7 8 ) errno 0
+(VL-SORT-I '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '=) -> (10 8 6 1 0 3 2 60 56 35 4 5 7 9 11 12 36 13 69 67 37 14 38 15 17 16 18 19 20 21 39 22 23 24 25 26 27 32 28 29 33 30 31 40 41 42 43 44 45 46 68 47 48 49 50 51 52 53 54 55 57 58 59 61 34 62 63 64 65 66 ) errno 0
+(VL-SORT '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '=) -> (3 2 4 5 8 2 6 4 0 5 6 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 7 1 5 0 6 1 3 5 8 ) errno 0
+(VL-SORT-I '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '/=) -> (69 68 67 66 65 64 63 62 34 61 60 59 58 57 56 55 54 53 52 51 50 49 48 33 47 46 31 32 45 44 43 42 41 40 39 38 37 36 35 30 29 28 27 26 25 24 23 22 21 20 19 18 16 15 14 13 12 11 10 9 8 7 6 5 4 2 3 17 0 1 ) errno 0
+(VL-SORT '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '/=) -> (5 2 5 8 5 3 1 6 0 4 5 1 7 4 8 5 8 5 7 3 1 3 2 0 7 0 6 5 6 8 0 6 5 0 4 2 5 7 4 5 4 1 5 0 4 5 1 4 2 6 5 0 4 6 3 2 3 8 3 5 4 2 3 ) errno 0
+(VL-SORT-I '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '(LAMBDA (RGX RGY) NIL)) -> (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 ) errno 0
+(VL-SORT '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '(LAMBDA (RGX RGY) NIL)) -> (3 2 4 5 3 8 3 2 3 6 4 0 5 6 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5 ) errno 0
+(VL-SORT-I '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '(LAMBDA (RGX RGY) T)) -> (69 68 67 66 65 64 63 62 61 60 59 58 57 56 55 54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0 ) errno 0
+(VL-SORT '(3 3 2 2 4 5 3 8 3 2 3 6 4 0 5 6 2 2 4 1 5 4 0 5 1 4 5 4 7 5 2 7 7 2 0 4 0 5 6 0 8 6 5 6 0 7 0 2 3 1 3 7 5 8 5 8 4 7 1 5 4 0 6 1 3 5 8 5 2 5) '(LAMBDA (RGX RGY) T)) -> (5 2 5 8 5 3 1 6 0 4 5 1 7 4 8 5 8 5 7 3 1 3 2 0 7 0 6 5 6 8 0 6 5 0 4 0 2 7 2 5 7 4 5 4 1 5 0 4 5 1 4 2 6 5 0 4 6 3 2 3 8 3 5 4 2 3 ) errno 0
+(PROGN (SETQ RG-L NIL) (VL-SORT '(3 1 2) '(LAMBDA (RGX RGY) (SETQ RG-L (CONS (LIST RGX RGY) RG-L)) (< RGX RGY))) (REVERSE RG-L)) -> ((1 3 ) (2 1 ) (2 3 ) (2 1 ) ) errno 0
+(PROGN (SETQ RG-L NIL) (VL-SORT-I '(3 1 2) '(LAMBDA (RGX RGY) (SETQ RG-L (CONS (LIST RGX RGY) RG-L)) (< RGX RGY))) (REVERSE RG-L)) -> ((1 3 ) (2 1 ) (2 3 ) (2 1 ) ) errno 0
+(PROGN (SETQ RG-L NIL) (VL-SORT '(2 1 3 1) '(LAMBDA (RGX RGY) (SETQ RG-L (CONS (LIST RGX RGY) RG-L)) (< RGX RGY))) (REVERSE RG-L)) -> ((1 2 ) (3 1 ) (3 2 ) (1 1 ) (1 3 ) (1 2 ) (1 1 ) ) errno 0
+(PROGN (SETQ RG-L NIL) (VL-SORT-I '(2 1 3 1) '(LAMBDA (RGX RGY) (SETQ RG-L (CONS (LIST RGX RGY) RG-L)) (< RGX RGY))) (REVERSE RG-L)) -> ((1 2 ) (3 1 ) (3 2 ) (1 1 ) ) errno 0
+(PROGN (SETQ RG-L NIL) (VL-SORT '(1 2 3 4) '(LAMBDA (RGX RGY) (SETQ RG-L (CONS (LIST RGX RGY) RG-L)) (< RGX RGY))) (REVERSE RG-L)) -> ((2 1 ) (2 1 ) (3 1 ) (3 2 ) (4 1 ) (4 3 ) ) errno 0
+(PROGN (SETQ RG-L NIL) (VL-SORT-I '(1 2 3 4) '(LAMBDA (RGX RGY) (SETQ RG-L (CONS (LIST RGX RGY) RG-L)) (< RGX RGY))) (REVERSE RG-L)) -> ((2 1 ) (2 1 ) (3 1 ) (3 2 ) (4 1 ) (4 3 ) ) errno 0
+(PROGN (SETQ RG-L NIL) (VL-SORT '(4 3 2 1) '(LAMBDA (RGX RGY) (SETQ RG-L (CONS (LIST RGX RGY) RG-L)) (< RGX RGY))) (REVERSE RG-L)) -> ((3 4 ) (2 3 ) (1 2 ) ) errno 0
+(PROGN (SETQ RG-L NIL) (VL-SORT-I '(4 3 2 1) '(LAMBDA (RGX RGY) (SETQ RG-L (CONS (LIST RGX RGY) RG-L)) (< RGX RGY))) (REVERSE RG-L)) -> ((3 4 ) (2 3 ) (1 2 ) ) errno 0
+(PROGN (SETQ RG-L NIL) (VL-SORT '(1 1) '(LAMBDA (RGX RGY) (SETQ RG-L (CONS (LIST RGX RGY) RG-L)) (< RGX RGY))) (REVERSE RG-L)) -> ((1 1 ) (1 1 ) ) errno 0
+(PROGN (SETQ RG-L NIL) (VL-SORT-I '(1 1) '(LAMBDA (RGX RGY) (SETQ RG-L (CONS (LIST RGX RGY) RG-L)) (< RGX RGY))) (REVERSE RG-L)) -> ((1 1 ) ) errno 0
+(VL-SORT '(1 . 2) '<) -> (1 . 2) errno 0
+(VL-SORT '(2 1 . 3) '<) -> (1 2 ) errno 0
+(VL-SORT-I '(1 . 2) '<) -> (0 ) errno 0
+(VL-SORT-I '(2 1 . 3) '<) -> (1 0 ) errno 0
+(VL-SORT-I NIL '<) -> nil errno 0
+(VL-SORT-I '(1) 'RG-NONE) -> ERROR errno 0
+(VL-SORT-I '(2 1) '"<") -> ERROR errno 0
+(VL-STRING->LIST (CHR 353)) -> (154 ) errno 0
+(ASCII (CHR 353)) -> 154 errno 0
+(VL-STRING->LIST (CHR 65633)) -> (97 ) errno 0
+(ASCII (CHR 65633)) -> 97 errno 0
+(VL-STRING->LIST (CHR -159)) -> (65377 ) errno 0
+(ASCII (CHR -159)) -> 65377 errno 0
+(VL-STRING->LIST (CHR 300)) -> (73 ) errno 0
+(ASCII (CHR 300)) -> 73 errno 0
+(VL-STRING->LIST (CHR 257)) -> (97 ) errno 0
+(ASCII (CHR 257)) -> 97 errno 0
+(VL-STRING->LIST (CHR 511)) -> (511 ) errno 0
+(ASCII (CHR 511)) -> 511 errno 0
+(VL-STRING->LIST (CHR -255)) -> (33 ) errno 0
+(ASCII (CHR -255)) -> 33 errno 0
+(VL-STRING->LIST (CHR 65535)) -> (65535 ) errno 0
+(ASCII (CHR 65535)) -> 65535 errno 0
+(VL-STRING->LIST (CHR 65536)) -> (0 ) errno 0
+(ASCII (CHR 65536)) -> 0 errno 0
+(VL-STRING->LIST (CHR 97)) -> (97 ) errno 0
+(ASCII (CHR 97)) -> 97 errno 0
+(VL-STRING->LIST (CHR -32769)) -> (32767 ) errno 0
+(ASCII (CHR -32769)) -> 32767 errno 0
+(VL-STRING->LIST (CHR 2147483647)) -> (65535 ) errno 0
+(ASCII (CHR 2147483647)) -> 65535 errno 0
+(VL-STRING->LIST (CHR -2147483648)) -> (0 ) errno 0
+(ASCII (CHR -2147483648)) -> 0 errno 0
+(ANGTOS 1.1e+15 0 6) -> "315.421315" errno 0
+(ANGTOS 1.1e+15 1 6) -> "315d25'16.73\"" errno 0
+(ANGTOS 2e+15 0 6) -> "246.220572" errno 0
+(ANGTOS 2e+15 1 6) -> "246d13'14.06\"" errno 0
+(ANGTOS 3e+15 0 6) -> "9.330858" errno 0
+(ANGTOS 3e+15 1 6) -> "9d19'51.09\"" errno 0
+(ANGTOS 4e+15 0 6) -> "132.441144" errno 0
+(ANGTOS 4e+15 1 6) -> "132d26'28.12\"" errno 0
+(ANGTOS 5e+15 0 6) -> "255.551430" errno 0
+(ANGTOS 5e+15 1 6) -> "255d33'5.15\"" errno 0
+(ANGTOS 6e+15 0 6) -> "18.661717" errno 0
+(ANGTOS 6e+15 1 6) -> "18d39'42.18\"" errno 0
+(ANGTOS 6.2e+15 0 6) -> "43.283774" errno 0
+(ANGTOS 6.2e+15 1 6) -> "43d17'1.59\"" errno 0
+(ANGTOS 6.3e+15 0 6) -> "235.594802" errno 0
+(ANGTOS 6.3e+15 1 6) -> "235d35'41.29\"" errno 0
+(ANGTOS 6.5e+15 0 6) -> "260.216860" errno 0
+(ANGTOS 6.5e+15 1 6) -> "260d13'0.69\"" errno 0
+(ANGTOS 7e+15 0 6) -> "141.772003" errno 0
+(ANGTOS 7e+15 1 6) -> "141d46'19.21\"" errno 0
+(ANGTOS 7.1e+15 0 6) -> "334.083031" errno 0
+(ANGTOS 7.1e+15 1 6) -> "334d4'58.91\"" errno 0
+(ANGTOS 8e+15 0 6) -> "264.882289" errno 0
+(ANGTOS 8e+15 1 6) -> "264d52'56.24\"" errno 0
+(ANGTOS 9e+15 0 6) -> "27.992575" errno 0
+(ANGTOS 9e+15 1 6) -> "27d59'33.27\"" errno 0
+(ANGTOS -6e+15 0 6) -> "341.338283" errno 0
+(ANGTOS -6e+15 1 6) -> "341d20'17.82\"" errno 0
+(ANGTOS -9e+15 0 6) -> "332.007425" errno 0
+(ANGTOS -9e+15 1 6) -> "332d0'26.73\"" errno 0
+(ANGTOS 10000100000.0 0 6) -> "148.774539" errno 0
+(ANGTOS 10000100000.0 1 6) -> "148d46'28.34\"" errno 0
+(ANGTOS 12345678901.5 0 6) -> "359.656380" errno 0
+(ANGTOS 12345678901.5 1 6) -> "359d39'22.97\"" errno 0
+(MAPCAR '+ '(1 2) '(1 2 . 3)) -> (2 4 ) errno 0
+(MAPCAR '+ '(1 2 3) '(1 2 . 3)) -> (2 4 ) errno 0
+(MAPCAR '+ '(1 2 . 3) '(1 2)) -> (2 4 ) errno 0
+(MAPCAR '+ '(1 2 . 3) '(1 2 3)) -> (2 4 ) errno 0
+(MAPCAR '+ '(1 2 . 3) '(1 . 3)) -> (2 ) errno 0
+(MAPCAR '+ '(1) '(1 2 . 3)) -> (2 ) errno 0
+(MAPCAR '1+ '(1 2 . 3)) -> (2 3 ) errno 0
+(MAPCAR 'LIST NIL '(1 . 2)) -> nil errno 0
+(MAPCAR 'LIST '(1 . 2) NIL) -> nil errno 0
+(MAPCAR 'LIST '(1) 5) -> ERROR errno 0
+(MAPCAR 'LIST NIL 5) -> ERROR errno 0
+(= "" (CHR 0)) -> T errno 0
+(= "a" (STRCAT "a" (CHR 0))) -> T errno 0
+(= "a" (STRCAT "a" (CHR 0) "b")) -> nil errno 0
+(EQUAL "a" (STRCAT "a" (CHR 0) "b")) -> nil errno 0
+(STRLEN (STRCAT "a" (CHR 0) "b")) -> 2 errno 0
+(< "a" (STRCAT "a" (CHR 0) "b")) -> T errno 0
+(RTOS (EXP 100000.0) 1 0) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 1 1) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 1 3) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 1 8) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 2 0) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 2 1) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 2 3) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 2 8) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 3 0) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 3 1) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 3 3) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 3 8) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 4 0) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 4 1) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 4 3) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 4 8) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 5 0) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 5 1) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 5 3) -> "Infinity" errno 0
+(RTOS (EXP 100000.0) 5 8) -> "Infinity" errno 0
+(RTOS 1e+98 1 3) -> "1.000E+98" errno 0
+(RTOS -1e+98 1 3) -> "-1.000E+98" errno 0
+(RTOS 9.99e+98 1 3) -> "9.990E+98" errno 0
+(RTOS -9.99e+98 1 3) -> "-9.990E+98" errno 0
+(RTOS 1e+99 1 3) -> "1.000E+99" errno 0
+(RTOS -1e+99 1 3) -> "-1.000E+99" errno 0
+(RTOS 1e+100 1 3) -> "1.000E+100" errno 0
+(RTOS -1e+100 1 3) -> "-1.000E+100" errno 0
+(RTOS 1e+200 1 3) -> "1.000E+200" errno 0
+(RTOS -1e+200 1 3) -> "-1.000E+200" errno 0
+(RTOS 1e+308 1 3) -> "1.000E+308" errno 0
+(RTOS -1e+308 1 3) -> "-1.000E+308" errno 0
+(RTOS 0.0 1 3) -> "1.000E-98" errno 0
+(RTOS 0.0 1 3) -> "-1.000E-98" errno 0
+(RTOS 0.0 1 3) -> "1.000E-99" errno 0
+(RTOS 0.0 1 3) -> "-1.000E-99" errno 0
+(RTOS 0.0 1 3) -> "1.000E-100" errno 0
+(RTOS 0.0 1 3) -> "-1.000E-100" errno 0
+(RTOS 0.0 1 3) -> "1.000E-200" errno 0
+(RTOS 0.0 1 3) -> "-1.000E-200" errno 0
+(RTOS 0.0 1 3) -> "1.000E-307" errno 0
+(RTOS 0.0 1 3) -> "-1.000E-307" errno 0
+END

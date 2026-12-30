@@ -1423,19 +1423,38 @@ when no debug session is active (the hook declines)."
     (%divergence "nil-argument" "MAPCAR" "a name without a function and nil" "nil" "an error")
     (unless (%bricscad-product-p) (return-from builtin-mapcar nil)))
   (let* ((function (%applied-function function-designator "MAPCAR"))
-         (lists (mapcar (lambda (object)
-                          (cond ((or (not (consp object)) (proper-list-p object)) (require-proper-list object "MAPCAR"))
-                                (t (%divergence "improper-list" "MAPCAR" "a dotted list" "an error" "its end ignored")
-                                   ;; BricsCAD V25 and V27: (90 . 4.0) is the list of 90 (probe-boundaries.lsp)
-                                   (if (%bricscad-product-p) (%list-of-conses object) (require-proper-list object "MAPCAR")))))
-                        (cons first-list more-lists)))
+         (given (cons first-list more-lists))
+         (lists (if (%bricscad-product-p)
+                    (mapcar (lambda (object)
+                              (cond ((or (not (consp object)) (proper-list-p object)) (require-proper-list object "MAPCAR"))
+                                    (t (%divergence "improper-list" "MAPCAR" "a dotted list"
+                                                    "an error when its end is reached" "its end ignored")
+                                       ;; BricsCAD V25 and V27: (90 . 4.0) is the list of 90 (probe-boundaries.lsp)
+                                       (%list-of-conses object))))
+                            given)
+                    given))
          (results '()))
-    (loop while (every #'consp lists)
-          do (push (apply #'call-autolisp-function
-                          function
-                          (mapcar #'car lists))
-                   results)
-             (setf lists (mapcar #'cdr lists)))
+    (flet ((more-p ()
+             ;; The lists are looked at in their order before each call; what comes after one that has ended is not
+             ;; (AutoCAD 2022: probe-order-of-sorting.lsp, 2026-12-29).
+             (loop for tail in lists for list in given
+                   do (cond ((consp tail))
+                            ((null tail)
+                             (when (find-if (lambda (object) (not (listp object))) given)
+                               (%divergence "improper-list" "MAPCAR" "what is no list, after one that has ended" "it is passed over"
+                                            "an error"))
+                             (return nil))
+                            (t (when (consp list)
+                                 (%divergence "improper-list" "MAPCAR" "a dotted list" "an error when its end is reached"
+                                              "its end ignored"))
+                               (require-proper-list list "MAPCAR")))
+                   finally (return t))))
+      (loop while (more-p)
+            do (push (apply #'call-autolisp-function
+                            function
+                            (mapcar #'car lists))
+                     results)
+               (setf lists (mapcar #'cdr lists))))
     (nreverse results)))
 
 (defun builtin-apply (function-designator argument-list)
@@ -3016,6 +3035,12 @@ dividend becomes 2^63, which converts to INT64_MIN."
         +int64-min+
         (truncate d))))
 
+(defun %exact-rem (dividend divisor)
+  "The remainder of two numbers without the error of their quotient, as the C function fmod gives it."
+  (if (and (integerp dividend) (integerp divisor))
+      (rem dividend divisor)
+      (coerce (rem (rational dividend) (rational divisor)) 'double-float)))
+
 (defun builtin-rem (&rest numbers)
   ;; AutoLISP REM takes integer OR real operands and is variadic, reduced
   ;; left to right ((rem a b c) = (rem (rem a b) c)). The result is real
@@ -3039,6 +3064,9 @@ dividend becomes 2^63, which converts to INT64_MIN."
         ((and (every #'integerp numbers) (= 64 (%integer-bits)))
          (arithmetic-result
           (reduce #'rem (mapcar #'%int64-through-double numbers))))
+        ;; exact, however great the quotient (probe-random-calls-2.lsp, 2026-12-29)
+        ((notany (lambda (n) (and (floatp n) (clautolisp.autolisp-reader:autolisp-infinity-p n))) numbers)
+         (arithmetic-result (reduce #'%exact-rem numbers)))
         (t                     (arithmetic-result (reduce #'rem numbers))))
     (division-by-zero ()
       (signal-builtin-host-error
@@ -3227,25 +3255,21 @@ NONE, one itself. BricsCAD refuses other numbers of arguments than two, but for 
   ;; AutoLISP's vl-string-trim et al. take a string of characters,
   ;; each of which is trimmed. Coerce the AutoLISP string into a
   ;; CL list of host characters.
-  (let ((value (autolisp-string-value (require-string string-arg operator-name))))
-    (coerce value 'list)))
+  (coerce (%string-or-symbol-name string-arg operator-name) 'list))
 
 (defun builtin-vl-string-trim (chars-string source-string)
   (let ((chars (string-trim-set chars-string "VL-STRING-TRIM"))
-        (value (autolisp-string-value
-                (require-string source-string "VL-STRING-TRIM"))))
+        (value (%string-or-symbol-name source-string "VL-STRING-TRIM")))
     (make-autolisp-string (string-trim chars value))))
 
 (defun builtin-vl-string-left-trim (chars-string source-string)
   (let ((chars (string-trim-set chars-string "VL-STRING-LEFT-TRIM"))
-        (value (autolisp-string-value
-                (require-string source-string "VL-STRING-LEFT-TRIM"))))
+        (value (%string-or-symbol-name source-string "VL-STRING-LEFT-TRIM")))
     (make-autolisp-string (string-left-trim chars value))))
 
 (defun builtin-vl-string-right-trim (chars-string source-string)
   (let ((chars (string-trim-set chars-string "VL-STRING-RIGHT-TRIM"))
-        (value (autolisp-string-value
-                (require-string source-string "VL-STRING-RIGHT-TRIM"))))
+        (value (%string-or-symbol-name source-string "VL-STRING-RIGHT-TRIM")))
     (make-autolisp-string (string-right-trim chars value))))
 
 (defun %string-or-symbol-name (object operator-name)
@@ -3298,17 +3322,15 @@ only (catalogue cases 109, 110, probe-catalogue-gaps-5.lsp)."
   ;; (vl-string-position CODE STRING [START [FROM-END]])
   ;; CODE is an integer character code; returns the 0-based position
   ;; of the first matching character, or nil.
-  (let* ((code (require-int32 char-code "VL-STRING-POSITION"))
+  ;; A code beyond the characters is nowhere; BricsCAD looks at its low 16 bits (probe-random-calls-2.lsp, 2026-12-29).
+  (let* ((given (require-int32 char-code "VL-STRING-POSITION"))
+         (code (if (%bricscad-product-p) (logand given #xFFFF) given))
          (mode (%character-code-mode))
-         (target (and (or (>= code 0) (eq mode :byte)) (%code->character code mode)))
-         (s (autolisp-string-value (require-string source "VL-STRING-POSITION"))))
-    (when (minusp code) (unless target (return-from builtin-vl-string-position nil)))
-    (unless target
-      (signal-builtin-argument-error
-       :invalid-character-code
-       "VL-STRING-POSITION"
-       "VL-STRING-POSITION code does not designate a character: ~S."
-       char-code))
+         (target (and (or (eq mode :byte) (< -1 code char-code-limit)) (%code->character code mode)))
+         (s (%string-or-symbol-name source "VL-STRING-POSITION")))
+    (unless (= given (logand given #xFFFF))
+      (%divergence "string-place" "VL-STRING-POSITION" "a code beyond 65535, or less than 0" "nil" "the place of its low 16 bits"))
+    (unless target (return-from builtin-vl-string-position nil))
     (let ((s0 (%checked-string-start start s "VL-STRING-POSITION")))
       ;; the end of the string counts as the character 0 on BricsCAD (probe-letter-case.lsp, 2026-12-29)
       (when (and (eql code 0) (<= s0 (length s)))
@@ -3325,9 +3347,9 @@ only (catalogue cases 109, 110, probe-catalogue-gaps-5.lsp)."
   ;; FROM, the extra FROM characters stay as they are; of two equal
   ;; characters of FROM AutoCAD 2022 takes the last, BricsCAD V25 / V27 the
   ;; first (probe-catalogue-gaps-7.lsp).
-  (let ((from (autolisp-string-value (require-string from-string "VL-STRING-TRANSLATE")))
-        (to (autolisp-string-value (require-string to-string "VL-STRING-TRANSLATE")))
-        (s (autolisp-string-value (require-string source "VL-STRING-TRANSLATE"))))
+  (let ((from (%string-or-symbol-name from-string "VL-STRING-TRANSLATE"))
+        (to (%string-or-symbol-name to-string "VL-STRING-TRANSLATE"))
+        (s (%string-or-symbol-name source "VL-STRING-TRANSLATE")))
     (flet ((counterpart (c from-end)
              (let ((at (position c from :from-end from-end)))
                (if (and at (< at (length to))) (char to at) c))))
@@ -3399,8 +3421,8 @@ only (catalogue cases 109, 110, probe-catalogue-gaps-5.lsp)."
 (defun builtin-vl-string-mismatch (a b &optional start-a start-b ignore-case-p)
   "The number of characters that are the same in the strings A from START-A and B from START-B, both from 0. Beyond the end
 of a string a start is an error on AutoCAD (probe-string-functions.lsp, probe-letter-case.lsp, 2026-12-29)."
-  (let* ((sa (autolisp-string-value (require-string a "VL-STRING-MISMATCH")))
-         (sb (autolisp-string-value (require-string b "VL-STRING-MISMATCH")))
+  (let* ((sa (%string-or-symbol-name a "VL-STRING-MISMATCH"))
+         (sb (%string-or-symbol-name b "VL-STRING-MISMATCH"))
          (from-a (%checked-string-start start-a sa "VL-STRING-MISMATCH"))
          (from-b (%checked-string-start start-b sb "VL-STRING-MISMATCH")))
     (loop for i from from-a below (length sa)
@@ -6527,7 +6549,10 @@ is IDENTICAL to the one it meets is left out, and equal ones keep their order; o
              (if (< count 2)
                  (subseq items 0 count)
                  (let ((half (if dropping (floor count 2) (ceiling count 2))))
-                   (merged (sorted items half) (sorted (nthcdr half items) (- count half))))))
+                   (if dropping
+                       (merged (sorted items half) (sorted (nthcdr half items) (- count half)))
+                       ;; VL-SORT-I sorts the second half first (probe-order-of-sorting.lsp)
+                       (let ((right (sorted (nthcdr half items) (- count half)))) (merged (sorted items half) right))))))
            (merged (left right)
              (let ((result '()))
                (loop while (and left right)
@@ -6538,31 +6563,54 @@ is IDENTICAL to the one it meets is left out, and equal ones keep their order; o
                (nreconc result (or left right)))))
     (sorted items (length items))))
 
+(defun %insertion-sorted (items before-p)
+  "ITEMS sorted as BricsCAD sorts up to 32: each one is compared to the first, before which it may go, then to those before it
+from the last on. (BEFORE-P A B) is asked. More are sorted with equal ones in their order."
+  (if (< 32 (length items))
+      (stable-sort (copy-list items) before-p)
+      (let ((sorted '()))               ; from the last to the first
+        (dolist (item items (nreverse sorted))
+          (cond ((null sorted) (push item sorted))
+                ((funcall before-p item (first (last sorted))) (setf sorted (append sorted (list item))))
+                (t (let ((after (loop while (funcall before-p item (first sorted)) collect (pop sorted))))
+                     (setf sorted (append after (cons item sorted))))))))))
+
 (defun builtin-vl-sort (list comparator)
   "(vl-sort LIST PREDICATE): the elements sorted, equal ones in their order, a new list. Both products leave out
 duplicates: an integer, a symbol or the same object that meets itself. AutoCAD does so while it merges, BricsCAD between
 neighbours of the sorted list (probe-vl-sort-duplicates.lsp, probe-vl-sort-calls.lsp). BricsCAD leaves the end of a dotted list out, and does not look
-at the predicate of a list of one element."
+at the predicate of a list of one element, which it gives back as it is, dotted or not."
+ (let ((whole list))
   (unless (and (consp list) (proper-list-p list))
     (%past-the-end (cdr (last (%walked-list list "VL-SORT"))) list "VL-SORT")
     (setf list (%list-of-conses list)))
-  (when (and list (null (rest list)) (%bricscad-product-p)) (return-from builtin-vl-sort (list (first list))))
+  (when (and list (null (rest list)) (%bricscad-product-p)) (return-from builtin-vl-sort whole))
   (let ((function (%called-function comparator "VL-SORT")))
     (flet ((before-p (a b) (autolisp-true-p (call-autolisp-function function a b))))
       (if (%bricscad-product-p)
-          (let ((sorted (stable-sort (copy-list list) #'before-p)))
+          (let ((sorted (%insertion-sorted list #'before-p)))
             (loop for (element . rest) on sorted
                   unless (and rest (%identical-p element (first rest))) collect element))
-          (%merge-sorted list #'before-p :dropping t)))))
+          (%merge-sorted list #'before-p :dropping t))))))
 
 (defun builtin-vl-sort-i (list comparator)
-  "(vl-sort-i LIST PREDICATE): the indices of the elements in their sorted order, all of them; of equal ones the last comes
-first, on both products."
+  "(vl-sort-i LIST PREDICATE): the indices of the elements in their sorted order, all of them. With a predicate such as < the
+last of equal ones comes first, on both products; with one such as <=, which is true for an element and itself, their order
+stays on AutoCAD and is turned on BricsCAD (probe-order-of-sorting.lsp, 2026-12-29). BricsCAD ignores the end of a dotted
+list. Not followed: its order for /= and for a predicate that is always nil, where the elements stay."
+  (when (and (consp list) (not (proper-list-p list)))
+    (%divergence "improper-list" "VL-SORT-I" "a dotted list" "an error" "its end passed over")
+    (when (%bricscad-product-p) (setf list (%list-of-conses list))))
   (require-proper-list list "VL-SORT-I")
-  (let ((function (%called-function comparator "VL-SORT-I")))
-    (mapcar #'car
-            (%merge-sorted (loop for x in list for i from 0 collect (cons i x))
-                           (lambda (a b) (autolisp-true-p (call-autolisp-function function (cdr a) (cdr b))))))))
+  (let ((function (%called-function comparator "VL-SORT-I"))
+        (items (loop for x in list for i from 0 collect (cons i x))))
+    (flet ((before-p (a b) (autolisp-true-p (call-autolisp-function function (cdr a) (cdr b)))))
+      (mapcar #'car
+              (if (and (%bricscad-product-p) (rest items) (before-p (first items) (first items)))
+                  (if (< 32 (length items))
+                      (stable-sort (nreverse items) (lambda (a b) (not (before-p b a))))
+                      (%insertion-sorted items #'before-p))
+                  (%merge-sorted items #'before-p))))))
 
 (defun builtin-acad-strlsort (list)
   ;; (acad_strlsort LST) — shared AutoLISP string-list sort.
@@ -7121,8 +7169,14 @@ and (angtof \"45\" nil), where the argument may only be left out (probe-numbers-
     (%checked-unit-arguments mode 1 5 precision "rtos"))
   ;; (rtos inf.0 2 2) is "Infinity" (BricsCAD V27, 2026-12-13).
   (when (clautolisp.autolisp-reader:autolisp-infinity-p number)
+    (%divergence "number-text" "RTOS" "an infinity" "\"0.0000E+99\"" "\"Infinity\"")
     (return-from builtin-rtos
-      (make-autolisp-string (if (minusp number) "-Infinity" "Infinity"))))
+      (make-autolisp-string
+       (cond ((%autocad-product-p)      ; probe-order-of-sorting.lsp, 2026-12-29
+              (let ((places (max 0 (or precision (%rtos-units-sysvar "LUPREC" 4)))))
+                (format nil "0~A~AE+99" (if (zerop places) "" ".") (make-string places :initial-element #\0))))
+             ((minusp number) "-Infinity")
+             (t "Infinity")))))
   ;; (rtos nan 2 2) is "NaN", (rtos nan 1 2) "-NaN" (the scientific mode
   ;; shows the sign bit) on BricsCAD V25 / V27.
   (when (%nan-p number)
@@ -7232,6 +7286,14 @@ blanks in the cardinals of the precision 0 (probe-numbers-as-texts-2.lsp, 2026-1
               (t (format nil (if (and joined (not (and bricscad cardinal))) "~A~A~A" "~A ~A ~A")
                          ns (%angtos-dms-text ticks unit k) ew)))))))
 
+(defun %angle-in-turns (angle)
+  "ANGLE, a great one on AutoCAD without its whole turns, with the error that a count of turns in double precision brings; from
+1e16 on it is 0 there (AutoCAD 2022: probe-order-of-sorting.lsp, 2026-12-29)."
+  (if (or (< (abs angle) 1d6) (not (%autocad-product-p)))
+      angle
+      (let ((turns (/ angle (* 2 pi))))
+        (if (>= (abs angle) 1d16) 0.0d0 (* 2 pi (- turns (ffloor turns)))))))
+
 (defun builtin-angtos (angle &optional mode precision unturned)
   ;; (angtos ANGLE [MODE [PRECISION]]) -> string. MODE and PRECISION default
   ;; to AUNITS and AUPREC. Modes, measured on AutoCAD 2022 and BricsCAD
@@ -7256,6 +7318,12 @@ blanks in the cardinals of the precision 0 (probe-numbers-as-texts-2.lsp, 2026-1
   ;; (angtos nan 0 2) is "0" on BricsCAD V25 / V27.
   (when (%nan-p angle)
     (return-from builtin-angtos (make-autolisp-string "0")))
+  (when (and (floatp angle) (clautolisp.autolisp-reader:autolisp-infinity-p angle))
+    (%divergence "number-text" "ANGTOS" "an infinity" "the angle 0" "\"NaN\"")
+    (when (%bricscad-product-p)
+      (return-from builtin-angtos
+        (make-autolisp-string (case (or mode (%rtos-units-sysvar "AUNITS" 0)) (2 "NaNg") (3 "NaNr") (4 "W") (t "NaN")))))
+    (setf angle 0.0d0))
   (let* ((m (or mode (%rtos-units-sysvar "AUNITS" 0)))
          (p (max 0 (or precision (%rtos-units-sysvar "AUPREC" 0))))
          (dimzin (%rtos-units-sysvar "DIMZIN" 0))
@@ -7263,7 +7331,7 @@ blanks in the cardinals of the precision 0 (probe-numbers-as-texts-2.lsp, 2026-1
          (angle (coerce angle 'double-float)))
     (multiple-value-bind (base sign) (%angle-origin)
       (make-autolisp-string
-       (%angle-text (if unturned angle (* sign (- angle base))) m p
+       (%angle-text (if unturned angle (%angle-in-turns (* sign (- angle base)))) m p
                     (%angle-zero-code dimzin m) unitmode)))))
 
 (defun %angle-origin ()

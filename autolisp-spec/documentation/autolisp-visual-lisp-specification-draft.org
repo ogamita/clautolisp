@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.140
+#+VERSION: 0.14.141
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,17 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: arguments at random, and the order of sorting
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-random-calls.lsp~, ~probe-random-calls-2.lsp~, ~probe-order-of-sorting.lsp~).
+- ~rem~ of reals is that of the function ~fmod~ of C, exact however great the quotient: ~(rem 100 0.1)~ is ~0.1~ but for the last digits, ~(rem 1e20 7)~ is ~2.0~.
+- The functions ~vl-string-…~ take a symbol for a string on AutoCAD, by its name; on BricsCAD it is an error. ~nil~ is an error on both.
+- ~vl-string-position~ with a code that is no character is ~nil~. BricsCAD looks at the low 16 bits of the code; AutoCAD at LISPSYS 0 at the low 8 bits.
+- ~mapcar~ on AutoCAD looks at the lists in their order before each call. The first that has ended ends it, what comes after is not looked at: ~(mapcar '+ '(1 2) '(1 2 . 3))~ is ~(2 4)~, ~(mapcar '+ '(1 2 . 3) '(1 2))~ an error, ~(mapcar 'list nil 5)~ is ~nil~.
+- ~rtos~ of an infinity is ~"0.0000E+99"~ on AutoCAD, with as many zeros as the precision says and without a sign, in every mode; ~"Infinity"~ or ~"-Infinity"~ on BricsCAD.
+- ~angtos~ on AutoCAD counts the turns of an angle in double precision and keeps the fraction, so that an angle of thousands of turns loses digits: ~(angtos 1e12 0 4)~ is ~"322.3279"~, on BricsCAD the exact ~"322.3231"~. From ~1e16~ on, and for an infinity, the angle is 0.
+- ~vl-sort-i~ with ~<~ or ~>~ puts the last of equal elements first, on both. With ~<=~ or ~>=~ equal elements keep their order on AutoCAD, and are turned on BricsCAD. AutoCAD sorts the second half of the list first.
+- BricsCAD sorts up to 32 elements by insertion: each new element is compared to the first one, then to those before it from the last on. ~vl-sort~ gives a list of one element back as it is, ~(1 . 2)~ included; ~vl-sort-i~ passes over the end of a dotted list, an error on AutoCAD.
 
 *** Measured: binary files, lists of files, and the environment
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-binary-files.lsp~, ~probe-lists-of-files-and-settings.lsp~, ~probe-list-of-loaded-files.lsp~). The functions ~vle-…~ and ~vl-list-loaded-lisp~ are BricsCAD's alone.

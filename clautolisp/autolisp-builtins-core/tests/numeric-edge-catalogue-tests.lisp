@@ -123,7 +123,7 @@ list (:ERROR message)."
   (dolist (dialect +numeric-edge-dialects+)
     (flet ((printed (source)
              (%edge-string dialect (format nil "(vl-prin1-to-string ~A)" source))))
-      (dolist (case '(("(exp 1000)" "inf.0") ("(- (exp 1000))" "-inf.0")
+      (dolist (case `(("(exp 1000)" "inf.0") ("(- (exp 1000))" "-inf.0")
                       ("(atof \"1e999\")" "inf.0") ("(atof \"-1e999\")" "-inf.0")
                       ("(read \"1e999\")" "inf.0") ("(read \"-1e999\")" "-inf.0")
                       ("(read \"1e-999\")" "0.0")
@@ -134,8 +134,10 @@ list (:ERROR message)."
                       ("(fix (exp 1000))" "inf.0")
                       ("(* 2 (exp 1000))" "inf.0")
                       ("(/ 1 (exp 1000))" "0.0") ("(exp -1000)" "0.0")
-                      ("(rtos (exp 1000) 2 2)" "\"Infinity\"")
-                      ("(rtos (- (exp 1000)) 2 2)" "\"-Infinity\"")
+                      ;; probe-order-of-sorting.lsp, 2026-12-29
+                      ,@(if (member dialect '(:autocad-2022 :autocad-2026))
+                            '(("(rtos (exp 1000) 2 2)" "\"0.00E+99\"") ("(rtos (- (exp 1000)) 2 2)" "\"0.00E+99\""))
+                            '(("(rtos (exp 1000) 2 2)" "\"Infinity\"") ("(rtos (- (exp 1000)) 2 2)" "\"-Infinity\"")))
                       ("(list (exp 1000))" "(inf.0)")))
         (destructuring-bind (source expected) case
           (is (equal expected (printed source)) "~S ~A: ~S" dialect source (printed source))))

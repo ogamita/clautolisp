@@ -1,0 +1,1885 @@
+product "AutoCAD"
+(VL-STRING-TRIM (QUOTE FOO) "abc") -> "abc" errno 0
+(VL-STRING-TRIM T "abc") -> "abc" errno 0
+(VL-STRING-TRIM nil "abc") -> ERROR errno 0
+(VL-STRING-TRIM "abc" (QUOTE FOO)) -> "FOO" errno 0
+(VL-STRING-TRIM "abc" T) -> "T" errno 0
+(VL-STRING-TRIM "abc" nil) -> ERROR errno 0
+(VL-STRING-LEFT-TRIM (QUOTE FOO) "abc") -> "abc" errno 0
+(VL-STRING-LEFT-TRIM T "abc") -> "abc" errno 0
+(VL-STRING-LEFT-TRIM nil "abc") -> ERROR errno 0
+(VL-STRING-LEFT-TRIM "F" (QUOTE FOO)) -> "OO" errno 0
+(VL-STRING-LEFT-TRIM "F" T) -> "T" errno 0
+(VL-STRING-LEFT-TRIM "F" nil) -> ERROR errno 0
+(VL-STRING-RIGHT-TRIM (QUOTE FOO) "abc") -> "abc" errno 0
+(VL-STRING-RIGHT-TRIM T "abc") -> "abc" errno 0
+(VL-STRING-RIGHT-TRIM nil "abc") -> ERROR errno 0
+(VL-STRING-RIGHT-TRIM "O" (QUOTE FOO)) -> "F" errno 0
+(VL-STRING-RIGHT-TRIM "O" T) -> "T" errno 0
+(VL-STRING-RIGHT-TRIM "O" nil) -> ERROR errno 0
+(VL-STRING-TRANSLATE (QUOTE FOO) "ab" "abc") -> "abc" errno 0
+(VL-STRING-TRANSLATE T "ab" "abc") -> "abc" errno 0
+(VL-STRING-TRANSLATE nil "ab" "abc") -> ERROR errno 0
+(VL-STRING-TRANSLATE "FO" (QUOTE FOO) "FOO") -> "FOO" errno 0
+(VL-STRING-TRANSLATE "FO" T "FOO") -> "TOO" errno 0
+(VL-STRING-TRANSLATE "FO" nil "FOO") -> ERROR errno 0
+(VL-STRING-TRANSLATE "FO" "ab" (QUOTE FOO)) -> "abb" errno 0
+(VL-STRING-TRANSLATE "FO" "ab" T) -> "T" errno 0
+(VL-STRING-TRANSLATE "FO" "ab" nil) -> ERROR errno 0
+(VL-STRING-MISMATCH (QUOTE FOO) "FO") -> 2 errno 0
+(VL-STRING-MISMATCH T "FO") -> 0 errno 0
+(VL-STRING-MISMATCH nil "FO") -> ERROR errno 0
+(VL-STRING-MISMATCH "FO" (QUOTE FOO)) -> 2 errno 0
+(VL-STRING-MISMATCH "FO" T) -> 0 errno 0
+(VL-STRING-MISMATCH "FO" nil) -> ERROR errno 0
+(VL-STRING-SEARCH (QUOTE FOO) "XFOOD") -> 1 errno 0
+(VL-STRING-SEARCH T "XFOOD") -> nil errno 0
+(VL-STRING-SEARCH nil "XFOOD") -> ERROR errno 0
+(VL-STRING-SEARCH "O" (QUOTE FOO)) -> 1 errno 0
+(VL-STRING-SEARCH "O" T) -> nil errno 0
+(VL-STRING-SEARCH "O" nil) -> ERROR errno 0
+(VL-STRING-SUBST (QUOTE FOO) "b" "abc") -> "aFOOc" errno 0
+(VL-STRING-SUBST T "b" "abc") -> "aTc" errno 0
+(VL-STRING-SUBST nil "b" "abc") -> ERROR errno 0
+(VL-STRING-SUBST "x" (QUOTE FOO) "aFOOb") -> "axb" errno 0
+(VL-STRING-SUBST "x" T "aFOOb") -> "aFOOb" errno 0
+(VL-STRING-SUBST "x" "O" (QUOTE FOO)) -> "FxO" errno 0
+(VL-STRING-SUBST "x" "O" T) -> "T" errno 0
+(VL-STRING-SUBST "x" "O" nil) -> ERROR errno 0
+(VL-STRING-ELT (QUOTE FOO) 1) -> ERROR errno 0
+(VL-STRING-ELT T 1) -> ERROR errno 0
+(VL-STRING-ELT nil 1) -> ERROR errno 0
+(VL-STRING->LIST (QUOTE FOO)) -> (70 79 79 ) errno 0
+(VL-STRING->LIST T) -> (84 ) errno 0
+(VL-STRING->LIST nil) -> ERROR errno 0
+(VL-STRING-POSITION 79 (QUOTE FOO)) -> 1 errno 0
+(VL-STRING-POSITION 79 T) -> nil errno 0
+(VL-STRING-POSITION 79 nil) -> ERROR errno 0
+(STRLEN (QUOTE FOO)) -> ERROR errno 0
+(STRLEN T) -> ERROR errno 0
+(STRLEN nil) -> ERROR errno 0
+(STRCASE (QUOTE FOO)) -> ERROR errno 0
+(STRCASE T) -> ERROR errno 0
+(STRCASE nil) -> ERROR errno 0
+(ASCII (QUOTE FOO)) -> ERROR errno 0
+(ASCII T) -> ERROR errno 0
+(ASCII nil) -> ERROR errno 0
+(SUBSTR (QUOTE FOO) 2) -> ERROR errno 0
+(SUBSTR T 2) -> ERROR errno 0
+(SUBSTR nil 2) -> ERROR errno 0
+(WCMATCH (QUOTE FOO) "*") -> ERROR errno 0
+(WCMATCH T "*") -> ERROR errno 0
+(WCMATCH nil "*") -> ERROR errno 0
+(STRCAT (QUOTE FOO) "a") -> ERROR errno 0
+(STRCAT T "a") -> ERROR errno 0
+(STRCAT nil "a") -> ERROR errno 0
+(ATOI (QUOTE FOO)) -> ERROR errno 0
+(ATOI T) -> ERROR errno 0
+(ATOI nil) -> ERROR errno 0
+(VL-FILENAME-BASE (QUOTE FOO)) -> ERROR errno 0
+(VL-FILENAME-BASE T) -> ERROR errno 0
+(VL-FILENAME-BASE nil) -> ERROR errno 0
+(VL-FILENAME-EXTENSION (QUOTE FOO)) -> ERROR errno 0
+(VL-FILENAME-EXTENSION T) -> ERROR errno 0
+(VL-FILENAME-EXTENSION nil) -> ERROR errno 0
+(VL-FILENAME-DIRECTORY (QUOTE FOO)) -> ERROR errno 0
+(VL-FILENAME-DIRECTORY T) -> ERROR errno 0
+(VL-FILENAME-DIRECTORY nil) -> ERROR errno 0
+(READ (QUOTE FOO)) -> ERROR errno 0
+(READ T) -> ERROR errno 0
+(READ nil) -> ERROR errno 0
+(VL-SYMBOL-NAME (QUOTE FOO)) -> "FOO" errno 0
+(VL-SYMBOL-NAME T) -> "T" errno 0
+(VL-SYMBOL-NAME nil) -> ERROR errno 0
+(SNVALID (QUOTE FOO)) -> ERROR errno 0
+(SNVALID T) -> ERROR errno 0
+(SNVALID nil) -> ERROR errno 0
+(DISTOF (QUOTE FOO)) -> ERROR errno 0
+(DISTOF T) -> ERROR errno 0
+(DISTOF nil) -> ERROR errno 0
+(VL-STRING-POSITION 0 "xabca") -> nil errno 0
+(VL-STRING-POSITION 0 "xabca" 0 T) -> nil errno 0
+(VL-STRING-POSITION 0 "") -> nil errno 0
+(VL-STRING-POSITION 97 "xabca") -> 1 errno 0
+(VL-STRING-POSITION 97 "xabca" 0 T) -> 4 errno 0
+(VL-STRING-POSITION 97 "") -> nil errno 0
+(VL-STRING-POSITION 256 "xabca") -> nil errno 0
+(VL-STRING-POSITION 256 "xabca" 0 T) -> nil errno 0
+(VL-STRING-POSITION 256 "") -> nil errno 0
+(VL-STRING-POSITION 257 "xabca") -> nil errno 0
+(VL-STRING-POSITION 257 "xabca" 0 T) -> nil errno 0
+(VL-STRING-POSITION 257 "") -> nil errno 0
+(VL-STRING-POSITION 353 "xabca") -> 1 errno 0
+(VL-STRING-POSITION 353 "xabca" 0 T) -> 4 errno 0
+(VL-STRING-POSITION 353 "") -> nil errno 0
+(VL-STRING-POSITION -159 "xabca") -> 1 errno 0
+(VL-STRING-POSITION -159 "xabca" 0 T) -> 4 errno 0
+(VL-STRING-POSITION -159 "") -> nil errno 0
+(VL-STRING-POSITION 65535 "xabca") -> nil errno 0
+(VL-STRING-POSITION 65535 "xabca" 0 T) -> nil errno 0
+(VL-STRING-POSITION 65535 "") -> nil errno 0
+(VL-STRING-POSITION 65536 "xabca") -> nil errno 0
+(VL-STRING-POSITION 65536 "xabca" 0 T) -> nil errno 0
+(VL-STRING-POSITION 65536 "") -> nil errno 0
+(VL-STRING-POSITION 65633 "xabca") -> 1 errno 0
+(VL-STRING-POSITION 65633 "xabca" 0 T) -> 4 errno 0
+(VL-STRING-POSITION 65633 "") -> nil errno 0
+(VL-STRING-POSITION 2147483647 "xabca") -> nil errno 0
+(VL-STRING-POSITION 2147483647 "xabca" 0 T) -> nil errno 0
+(VL-STRING-POSITION 2147483647 "") -> nil errno 0
+(VL-STRING-POSITION -2.14748e+09 "xabca") -> ERROR errno 0
+(VL-STRING-POSITION -2.14748e+09 "xabca" 0 T) -> ERROR errno 0
+(VL-STRING-POSITION -2.14748e+09 "") -> ERROR errno 0
+(VL-STRING-POSITION -1 "xabca") -> nil errno 0
+(VL-STRING-POSITION -1 "xabca" 0 T) -> nil errno 0
+(VL-STRING-POSITION -1 "") -> nil errno 0
+(VL-STRING-POSITION 99 "xabca") -> 3 errno 0
+(VL-STRING-POSITION 99 "xabca" 0 T) -> 3 errno 0
+(VL-STRING-POSITION 99 "") -> nil errno 0
+(VL-STRING-POSITION 97.0 "xabca") -> ERROR errno 0
+(VL-STRING-POSITION 97.6 "xabca") -> ERROR errno 0
+(VL-STRING-POSITION nil "xabca") -> ERROR errno 0
+(VL-STRING-POSITION "a" "xabca") -> ERROR errno 0
+(REM -2.14748e+09 0.1) -> -0.09999988 errno 0
+(REM -2.14748e+09 0.1 7) -> -0.09999988 errno 0
+(REM 1.0e+20 7) -> 2.00000000 errno 0
+(REM 1.0e+20 0.1) -> 0.08487687 errno 0
+(REM 1.0e+10 0.3) -> 0.10000037 errno 0
+(REM 5.3 0.1) -> 0.10000000 errno 0
+(REM -5.3 0.1) -> -0.10000000 errno 0
+(REM 5.3 -0.1) -> 0.10000000 errno 0
+(REM 1.0e+300 3.7) -> 1.76576163 errno 0
+(REM 7 0.0) -> ERROR errno 0
+(REM 7.5 0) -> ERROR errno 0
+(REM 1.5 1.0e+20) -> 1.50000000 errno 0
+(REM 1.0e-10 1.0e+10) -> 0.00000000 errno 0
+(REM 100 0.1) -> 0.10000000 errno 0
+(RTOS (EXP 100000.0) 1 4) -> "0.0000E+99" errno 0
+(RTOS (- (EXP 100000.0)) 1 0) -> "0E+99" errno 0
+(RTOS (- (EXP 100000.0) (EXP 100000.0)) 1 3) -> "0.000E+00" errno 0
+(RTOS 1.0e+99 1 2) -> "1.00E+99" errno 0
+(RTOS 1.0e+100 1 2) -> "1.00E+99" errno 0
+(RTOS 1.0e+20 1 2) -> "1.00E+20" errno 0
+(ANGTOS (EXP 100000.0) 0 2) -> "0.00" errno 0
+(ANGTOS (- (EXP 100000.0)) 0 2) -> "0.00" errno 0
+(RTOS (EXP 100000.0) 2 4) -> "0.0000E+99" errno 0
+(RTOS (- (EXP 100000.0)) 2 0) -> "0E+99" errno 0
+(RTOS (- (EXP 100000.0) (EXP 100000.0)) 2 3) -> "0.000" errno 0
+(RTOS 1.0e+99 2 2) -> "1.00E+99" errno 0
+(RTOS 1.0e+100 2 2) -> "1.00E+99" errno 0
+(RTOS 1.0e+20 2 2) -> "1.00E+20" errno 0
+(ANGTOS (EXP 100000.0) 1 2) -> "0d0'" errno 0
+(ANGTOS (- (EXP 100000.0)) 1 2) -> "0d0'" errno 0
+(RTOS (EXP 100000.0) 3 4) -> "0.0000E+99" errno 0
+(RTOS (- (EXP 100000.0)) 3 0) -> "0E+99" errno 0
+(RTOS (- (EXP 100000.0) (EXP 100000.0)) 3 3) -> "-2147483648'" errno 0
+(RTOS 1.0e+99 3 2) -> "1.00E+99" errno 0
+(RTOS 1.0e+100 3 2) -> "1.00E+99" errno 0
+(RTOS 1.0e+20 3 2) -> "1.00E+20" errno 0
+(ANGTOS (EXP 100000.0) 2 2) -> "0.00g" errno 0
+(ANGTOS (- (EXP 100000.0)) 2 2) -> "0.00g" errno 0
+(RTOS (EXP 100000.0) 4 4) -> "0.0000E+99" errno 0
+(RTOS (- (EXP 100000.0)) 4 0) -> "0E+99" errno 0
+(RTOS (- (EXP 100000.0) (EXP 100000.0)) 4 3) -> "0.000E+00" errno 0
+(RTOS 1.0e+99 4 2) -> "1.00E+99" errno 0
+(RTOS 1.0e+100 4 2) -> "1.00E+99" errno 0
+(RTOS 1.0e+20 4 2) -> "1.00E+20" errno 0
+(ANGTOS (EXP 100000.0) 3 2) -> "0.00r" errno 0
+(ANGTOS (- (EXP 100000.0)) 3 2) -> "0.00r" errno 0
+(RTOS (EXP 100000.0) 5 4) -> "0.0000E+99" errno 0
+(RTOS (- (EXP 100000.0)) 5 0) -> "0E+99" errno 0
+(RTOS (- (EXP 100000.0) (EXP 100000.0)) 5 3) -> "-2147483648 -1/0" errno 0
+(RTOS 1.0e+99 5 2) -> "1.00E+99" errno 0
+(RTOS 1.0e+100 5 2) -> "1.00E+99" errno 0
+(RTOS 1.0e+20 5 2) -> "1.00E+20" errno 0
+(ANGTOS (EXP 100000.0) 4 2) -> "E" errno 0
+(ANGTOS (- (EXP 100000.0)) 4 2) -> "E" errno 0
+(ANGTOS 1.0e+08 0 4) -> "111.3082" errno 0
+(ANGTOS 1.0e+08 3 4) -> "1.9427r" errno 0
+(ANGTOS 1.0e+09 0 4) -> "33.0823" errno 0
+(ANGTOS 1.0e+09 3 4) -> "0.5774r" errno 0
+(ANGTOS 1.0e+10 0 4) -> "330.8232" errno 0
+(ANGTOS 1.0e+10 3 4) -> "5.7740r" errno 0
+(ANGTOS 2.0e+10 0 4) -> "301.6465" errno 0
+(ANGTOS 2.0e+10 3 4) -> "5.2647r" errno 0
+(ANGTOS 1.0e+11 0 4) -> "68.2327" errno 0
+(ANGTOS 1.0e+11 3 4) -> "1.1909r" errno 0
+(ANGTOS 1.0e+12 0 4) -> "322.3279" errno 0
+(ANGTOS 1.0e+12 3 4) -> "5.6257r" errno 0
+(ANGTOS 1.0e+13 0 4) -> "343.2129" errno 0
+(ANGTOS 1.0e+13 3 4) -> "5.9902r" errno 0
+(ANGTOS 1.0e+14 0 4) -> "192.6563" errno 0
+(ANGTOS 1.0e+14 3 4) -> "3.3625r" errno 0
+(ANGTOS 1.0e+15 0 4) -> "123.7500" errno 0
+(ANGTOS 1.0e+15 3 4) -> "2.1598r" errno 0
+(ANGTOS 1.0e+16 0 4) -> "0.0000" errno 0
+(ANGTOS 1.0e+16 3 4) -> "0.0000r" errno 0
+(ANGTOS 1.0e+17 0 4) -> "0.0000" errno 0
+(ANGTOS 1.0e+17 3 4) -> "0.0000r" errno 0
+(ANGTOS 1.0e+18 0 4) -> "0.0000" errno 0
+(ANGTOS 1.0e+18 3 4) -> "0.0000r" errno 0
+(ANGTOS 1.0e+19 0 4) -> "0.0000" errno 0
+(ANGTOS 1.0e+19 3 4) -> "0.0000r" errno 0
+(ANGTOS 1.0e+20 0 4) -> "0.0000" errno 0
+(ANGTOS 1.0e+20 3 4) -> "0.0000r" errno 0
+(ANGTOS 1.0e+25 0 4) -> "0.0000" errno 0
+(ANGTOS 1.0e+25 3 4) -> "0.0000r" errno 0
+(ANGTOS -1.0e+15 0 4) -> "236.2500" errno 0
+(ANGTOS -1.0e+15 3 4) -> "4.1233r" errno 0
+(ANGTOS -1.0e+20 0 4) -> "0.0000" errno 0
+(ANGTOS -1.0e+20 3 4) -> "0.0000r" errno 0
+(ANGTOS 1.0e+300 0 4) -> "0.0000" errno 0
+(ANGTOS 1.0e+300 3 4) -> "0.0000r" errno 0
+(CHR 0) -> "" errno 0
+(CHR 256) -> "\000" errno 0
+(CHR 1) -> "\001" errno 0
+(STRCAT "a" (CHR 256) "b") -> "a\000b" errno 0
+(VL-STRING->LIST (CHR 256)) -> (0 ) errno 0
+(STRLEN (CHR 256)) -> 1 errno 0
+(VL-PRIN1-TO-STRING (CHR 256)) -> "\"\\000\"" errno 0
+(VL-PRINC-TO-STRING (CHR 256)) -> "" errno 0
+(ASCII (CHR 256)) -> 0 errno 0
+(= "" (CHR 256)) -> T errno 0
+(CHR 127) -> "\177" errno 0
+(CHR 27) -> "\e" errno 0
+(CHR 160) -> " " errno 0
+(CHR 512) -> "\000" errno 0
+(CHR -256) -> "\000" errno 0
+(CHR -1) -> "ÿ" errno 0
+(CHR 97.5) -> ERROR errno 0
+(EXP 100000.0) -> 0.00000000E+99 errno 0
+(- (EXP 100000.0)) -> 0.00000000E+99 errno 0
+(VL-PRIN1-TO-STRING (EXP 100000.0)) -> "inf.0" errno 0
+(ITOA (FIX (EXP 100000.0))) -> ERROR errno 0
+(FIX 1.0e+20) -> 1.00000000E+20 errno 0
+(FIX -1.0e+20) -> -1.00000000E+20 errno 0
+(FIX 3.0e+09) -> 3000000000.000000 errno 0
+(VL-SORT-I (QUOTE (1 1 1)) (QUOTE =)) -> (0 1 2 ) errno 0
+(VL-SORT (QUOTE (1 1 1)) (QUOTE =)) -> (1 ) errno 0
+(VL-SORT-I (QUOTE (1 1 1)) (QUOTE EQ)) -> (0 1 2 ) errno 0
+(VL-SORT (QUOTE (1 1 1)) (QUOTE EQ)) -> (1 ) errno 0
+(VL-SORT-I (QUOTE (1 1 1)) (QUOTE <)) -> (2 1 0 ) errno 0
+(VL-SORT (QUOTE (1 1 1)) (QUOTE <)) -> (1 ) errno 0
+(VL-SORT-I (QUOTE (1 1 1)) (QUOTE <=)) -> (0 1 2 ) errno 0
+(VL-SORT (QUOTE (1 1 1)) (QUOTE <=)) -> (1 ) errno 0
+(VL-SORT-I (QUOTE (1 1 1)) (QUOTE /=)) -> (2 1 0 ) errno 0
+(VL-SORT (QUOTE (1 1 1)) (QUOTE /=)) -> (1 ) errno 0
+(VL-SORT-I (QUOTE (1 1 1)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (2 1 0 ) errno 0
+(VL-SORT (QUOTE (1 1 1)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (1 ) errno 0
+(VL-SORT-I (QUOTE (1 1 1)) (QUOTE (LAMBDA (RGX RGY) T))) -> (0 1 2 ) errno 0
+(VL-SORT (QUOTE (1 1 1)) (QUOTE (LAMBDA (RGX RGY) T))) -> (1 ) errno 0
+(VL-SORT-I (QUOTE (1 1 1)) (QUOTE EQUAL)) -> (0 1 2 ) errno 0
+(VL-SORT (QUOTE (1 1 1)) (QUOTE EQUAL)) -> (1 ) errno 0
+(VL-SORT-I (QUOTE (3 1 2 1 3 2)) (QUOTE =)) -> (2 5 4 1 3 0 ) errno 0
+(VL-SORT (QUOTE (3 1 2 1 3 2)) (QUOTE =)) -> (3 2 1 3 2 ) errno 0
+(VL-SORT-I (QUOTE (3 1 2 1 3 2)) (QUOTE EQ)) -> (2 5 4 1 3 0 ) errno 0
+(VL-SORT (QUOTE (3 1 2 1 3 2)) (QUOTE EQ)) -> (3 2 1 3 2 ) errno 0
+(VL-SORT-I (QUOTE (3 1 2 1 3 2)) (QUOTE <)) -> (3 1 5 2 4 0 ) errno 0
+(VL-SORT (QUOTE (3 1 2 1 3 2)) (QUOTE <)) -> (1 2 3 ) errno 0
+(VL-SORT-I (QUOTE (3 1 2 1 3 2)) (QUOTE <=)) -> (1 3 2 5 0 4 ) errno 0
+(VL-SORT (QUOTE (3 1 2 1 3 2)) (QUOTE <=)) -> (1 2 3 ) errno 0
+(VL-SORT-I (QUOTE (3 1 2 1 3 2)) (QUOTE /=)) -> (0 3 1 2 4 5 ) errno 0
+(VL-SORT (QUOTE (3 1 2 1 3 2)) (QUOTE /=)) -> (2 3 1 3 ) errno 0
+(VL-SORT-I (QUOTE (3 1 2 1 3 2)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (5 4 3 2 1 0 ) errno 0
+(VL-SORT (QUOTE (3 1 2 1 3 2)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (3 2 1 3 2 ) errno 0
+(VL-SORT-I (QUOTE (3 1 2 1 3 2)) (QUOTE (LAMBDA (RGX RGY) T))) -> (0 1 2 3 4 5 ) errno 0
+(VL-SORT (QUOTE (3 1 2 1 3 2)) (QUOTE (LAMBDA (RGX RGY) T))) -> (2 3 1 3 ) errno 0
+(VL-SORT-I (QUOTE (3 1 2 1 3 2)) (QUOTE EQUAL)) -> (2 5 4 1 3 0 ) errno 0
+(VL-SORT (QUOTE (3 1 2 1 3 2)) (QUOTE EQUAL)) -> (3 2 1 3 2 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3 4 5)) (QUOTE =)) -> (4 3 2 1 0 ) errno 0
+(VL-SORT (QUOTE (1 2 3 4 5)) (QUOTE =)) -> (1 2 3 4 5 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3 4 5)) (QUOTE EQ)) -> (4 3 2 1 0 ) errno 0
+(VL-SORT (QUOTE (1 2 3 4 5)) (QUOTE EQ)) -> (1 2 3 4 5 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3 4 5)) (QUOTE <)) -> (0 1 2 3 4 ) errno 0
+(VL-SORT (QUOTE (1 2 3 4 5)) (QUOTE <)) -> (1 2 3 4 5 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3 4 5)) (QUOTE <=)) -> (0 1 2 3 4 ) errno 0
+(VL-SORT (QUOTE (1 2 3 4 5)) (QUOTE <=)) -> (1 2 3 4 5 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3 4 5)) (QUOTE /=)) -> (0 1 2 3 4 ) errno 0
+(VL-SORT (QUOTE (1 2 3 4 5)) (QUOTE /=)) -> (5 4 3 2 1 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3 4 5)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (4 3 2 1 0 ) errno 0
+(VL-SORT (QUOTE (1 2 3 4 5)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (1 2 3 4 5 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3 4 5)) (QUOTE (LAMBDA (RGX RGY) T))) -> (0 1 2 3 4 ) errno 0
+(VL-SORT (QUOTE (1 2 3 4 5)) (QUOTE (LAMBDA (RGX RGY) T))) -> (5 4 3 2 1 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3 4 5)) (QUOTE EQUAL)) -> (4 3 2 1 0 ) errno 0
+(VL-SORT (QUOTE (1 2 3 4 5)) (QUOTE EQUAL)) -> (1 2 3 4 5 ) errno 0
+(VL-SORT-I (QUOTE (5 4 3 2 1)) (QUOTE =)) -> (4 3 2 1 0 ) errno 0
+(VL-SORT (QUOTE (5 4 3 2 1)) (QUOTE =)) -> (5 4 3 2 1 ) errno 0
+(VL-SORT-I (QUOTE (5 4 3 2 1)) (QUOTE EQ)) -> (4 3 2 1 0 ) errno 0
+(VL-SORT (QUOTE (5 4 3 2 1)) (QUOTE EQ)) -> (5 4 3 2 1 ) errno 0
+(VL-SORT-I (QUOTE (5 4 3 2 1)) (QUOTE <)) -> (4 3 2 1 0 ) errno 0
+(VL-SORT (QUOTE (5 4 3 2 1)) (QUOTE <)) -> (1 2 3 4 5 ) errno 0
+(VL-SORT-I (QUOTE (5 4 3 2 1)) (QUOTE <=)) -> (4 3 2 1 0 ) errno 0
+(VL-SORT (QUOTE (5 4 3 2 1)) (QUOTE <=)) -> (1 2 3 4 5 ) errno 0
+(VL-SORT-I (QUOTE (5 4 3 2 1)) (QUOTE /=)) -> (0 1 2 3 4 ) errno 0
+(VL-SORT (QUOTE (5 4 3 2 1)) (QUOTE /=)) -> (1 2 3 4 5 ) errno 0
+(VL-SORT-I (QUOTE (5 4 3 2 1)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (4 3 2 1 0 ) errno 0
+(VL-SORT (QUOTE (5 4 3 2 1)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (5 4 3 2 1 ) errno 0
+(VL-SORT-I (QUOTE (5 4 3 2 1)) (QUOTE (LAMBDA (RGX RGY) T))) -> (0 1 2 3 4 ) errno 0
+(VL-SORT (QUOTE (5 4 3 2 1)) (QUOTE (LAMBDA (RGX RGY) T))) -> (1 2 3 4 5 ) errno 0
+(VL-SORT-I (QUOTE (5 4 3 2 1)) (QUOTE EQUAL)) -> (4 3 2 1 0 ) errno 0
+(VL-SORT (QUOTE (5 4 3 2 1)) (QUOTE EQUAL)) -> (5 4 3 2 1 ) errno 0
+(VL-SORT-I (QUOTE (1 2)) (QUOTE =)) -> (1 0 ) errno 0
+(VL-SORT (QUOTE (1 2)) (QUOTE =)) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (1 2)) (QUOTE EQ)) -> (1 0 ) errno 0
+(VL-SORT (QUOTE (1 2)) (QUOTE EQ)) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (1 2)) (QUOTE <)) -> (0 1 ) errno 0
+(VL-SORT (QUOTE (1 2)) (QUOTE <)) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (1 2)) (QUOTE <=)) -> (0 1 ) errno 0
+(VL-SORT (QUOTE (1 2)) (QUOTE <=)) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (1 2)) (QUOTE /=)) -> (0 1 ) errno 0
+(VL-SORT (QUOTE (1 2)) (QUOTE /=)) -> (2 1 ) errno 0
+(VL-SORT-I (QUOTE (1 2)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (1 0 ) errno 0
+(VL-SORT (QUOTE (1 2)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (1 2)) (QUOTE (LAMBDA (RGX RGY) T))) -> (0 1 ) errno 0
+(VL-SORT (QUOTE (1 2)) (QUOTE (LAMBDA (RGX RGY) T))) -> (2 1 ) errno 0
+(VL-SORT-I (QUOTE (1 2)) (QUOTE EQUAL)) -> (1 0 ) errno 0
+(VL-SORT (QUOTE (1 2)) (QUOTE EQUAL)) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (2 1)) (QUOTE =)) -> (1 0 ) errno 0
+(VL-SORT (QUOTE (2 1)) (QUOTE =)) -> (2 1 ) errno 0
+(VL-SORT-I (QUOTE (2 1)) (QUOTE EQ)) -> (1 0 ) errno 0
+(VL-SORT (QUOTE (2 1)) (QUOTE EQ)) -> (2 1 ) errno 0
+(VL-SORT-I (QUOTE (2 1)) (QUOTE <)) -> (1 0 ) errno 0
+(VL-SORT (QUOTE (2 1)) (QUOTE <)) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (2 1)) (QUOTE <=)) -> (1 0 ) errno 0
+(VL-SORT (QUOTE (2 1)) (QUOTE <=)) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (2 1)) (QUOTE /=)) -> (0 1 ) errno 0
+(VL-SORT (QUOTE (2 1)) (QUOTE /=)) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (2 1)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (1 0 ) errno 0
+(VL-SORT (QUOTE (2 1)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (2 1 ) errno 0
+(VL-SORT-I (QUOTE (2 1)) (QUOTE (LAMBDA (RGX RGY) T))) -> (0 1 ) errno 0
+(VL-SORT (QUOTE (2 1)) (QUOTE (LAMBDA (RGX RGY) T))) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (2 1)) (QUOTE EQUAL)) -> (1 0 ) errno 0
+(VL-SORT (QUOTE (2 1)) (QUOTE EQUAL)) -> (2 1 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3)) (QUOTE =)) -> (2 1 0 ) errno 0
+(VL-SORT (QUOTE (1 2 3)) (QUOTE =)) -> (1 2 3 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3)) (QUOTE EQ)) -> (2 1 0 ) errno 0
+(VL-SORT (QUOTE (1 2 3)) (QUOTE EQ)) -> (1 2 3 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3)) (QUOTE <)) -> (0 1 2 ) errno 0
+(VL-SORT (QUOTE (1 2 3)) (QUOTE <)) -> (1 2 3 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3)) (QUOTE <=)) -> (0 1 2 ) errno 0
+(VL-SORT (QUOTE (1 2 3)) (QUOTE <=)) -> (1 2 3 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3)) (QUOTE /=)) -> (0 1 2 ) errno 0
+(VL-SORT (QUOTE (1 2 3)) (QUOTE /=)) -> (3 2 1 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (2 1 0 ) errno 0
+(VL-SORT (QUOTE (1 2 3)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (1 2 3 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3)) (QUOTE (LAMBDA (RGX RGY) T))) -> (0 1 2 ) errno 0
+(VL-SORT (QUOTE (1 2 3)) (QUOTE (LAMBDA (RGX RGY) T))) -> (3 2 1 ) errno 0
+(VL-SORT-I (QUOTE (1 2 3)) (QUOTE EQUAL)) -> (2 1 0 ) errno 0
+(VL-SORT (QUOTE (1 2 3)) (QUOTE EQUAL)) -> (1 2 3 ) errno 0
+(VL-SORT-I (QUOTE (1 1 2 2)) (QUOTE =)) -> (2 3 0 1 ) errno 0
+(VL-SORT (QUOTE (1 1 2 2)) (QUOTE =)) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (1 1 2 2)) (QUOTE EQ)) -> (2 3 0 1 ) errno 0
+(VL-SORT (QUOTE (1 1 2 2)) (QUOTE EQ)) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (1 1 2 2)) (QUOTE <)) -> (1 0 3 2 ) errno 0
+(VL-SORT (QUOTE (1 1 2 2)) (QUOTE <)) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (1 1 2 2)) (QUOTE <=)) -> (0 1 2 3 ) errno 0
+(VL-SORT (QUOTE (1 1 2 2)) (QUOTE <=)) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (1 1 2 2)) (QUOTE /=)) -> (1 0 3 2 ) errno 0
+(VL-SORT (QUOTE (1 1 2 2)) (QUOTE /=)) -> (2 1 ) errno 0
+(VL-SORT-I (QUOTE (1 1 2 2)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (3 2 1 0 ) errno 0
+(VL-SORT (QUOTE (1 1 2 2)) (QUOTE (LAMBDA (RGX RGY) nil))) -> (1 2 ) errno 0
+(VL-SORT-I (QUOTE (1 1 2 2)) (QUOTE (LAMBDA (RGX RGY) T))) -> (0 1 2 3 ) errno 0
+(VL-SORT (QUOTE (1 1 2 2)) (QUOTE (LAMBDA (RGX RGY) T))) -> (2 1 ) errno 0
+(VL-SORT-I (QUOTE (1 1 2 2)) (QUOTE EQUAL)) -> (2 3 0 1 ) errno 0
+(VL-SORT (QUOTE (1 1 2 2)) (QUOTE EQUAL)) -> (1 2 ) errno 0
+(CONS "a" "1e3") -> ("a" . "1e3") errno 0
+(ZEROP -2) -> nil errno 0
+(DISTOF "-3" 3) -> -3.00000000 errno 0
+(* -32768 65536) -> -2147483648 errno 0
+(VL-STRING-TRANSLATE "\t x\n" 1.5 "45d") -> ERROR errno 0
+(VL-CONSP 0.0) -> nil errno 0
+(<= 0 32767) -> T errno 0
+(ATAN 1.0e+20) -> 1.57079633 errno 0
+(NTH 100 (QUOTE (1 2.0 "x" Y nil))) -> nil errno 0
+(ZEROP 0.0) -> T errno 0
+(MAPCAR (QUOTE EQ) (QUOTE (1 2.0 "x" Y nil)) (QUOTE (3 1 2 1))) -> (nil nil nil nil ) errno 0
+(<= 123.456 "12") -> ERROR errno 0
+(- 2147483647) -> -2147483647 errno 0
+(APPEND (QUOTE (1 (2 (3)))) (QUOTE (1 2.0 "x" Y nil))) -> (1 (2 (3 ) ) 1 2.00000000 "x" Y nil ) errno 0
+(RTOS -7.0 2) -> "-7.0000" errno 0
+(SUBST 2 "abc" (QUOTE (1 2 . 3))) -> ERROR errno 0
+(APPLY (QUOTE +) (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(VL-STRING-RIGHT-TRIM "0x10" "#") -> "#" errno 0
+(VL-STRING-SEARCH "1e3" " 42 " 3) -> nil errno 0
+(MAPCAR (QUOTE =) (QUOTE ((A . 1) (B . 2) (A . 3))) (QUOTE ("b" "a" "c" "a"))) -> (nil nil nil ) errno 0
+(VL-MEMBER-IF (QUOTE CAR) (QUOTE (1 . 2))) -> ERROR errno 0
+(ABS 2147483647) -> 2147483647 errno 0
+(VL-MEMBER-IF (QUOTE ZEROP) (QUOTE (3 1 2 1))) -> nil errno 0
+(RTOS 2.5 5) -> "2 1/2" errno 0
+(ATOM nil) -> T errno 0
+(ANGTOF "1.5") -> 0.02617994 errno 0
+(VL-PRIN1-TO-STRING (QUOTE (1 2.0 "x" Y nil))) -> "(1 2.0 \"x\" Y nil)" errno 0
+(VL-STRING-MISMATCH "\t x\n" "1.5" 2 3 (QUOTE A)) -> 0 errno 0
+(VL-STRING-POSITION nil "-3") -> ERROR errno 0
+(SNVALID "c:/dir/file.ext" -2.14748e+09) -> ERROR errno 0
+(ATOF (QUOTE (65 66 67))) -> ERROR errno 0
+(<= 0.1 nil) -> nil errno 0
+(MAX 10 -2.14748e+09 T) -> ERROR errno 0
+(MAPCAR (QUOTE +) (QUOTE (3 4)) (QUOTE (1 . 2))) -> ERROR errno 0
+(1+ 2.5) -> 3.50000000 errno 0
+(VL-STRING-TRIM "\t x\n" "*b*") -> "*b*" errno 0
+(VL-STRING-SEARCH "aBc12" "a,b,c") -> nil errno 0
+(COS "~a*") -> ERROR errno 0
+(CAR (QUOTE (1 2 3))) -> 1 errno 0
+(ABS -1) -> 1 errno 0
+(LENGTH (QUOTE (0.0 0.0))) -> 2 errno 0
+(APPEND (QUOTE (3 4)) (QUOTE (1 . 2)) (QUOTE ((0 . "LINE") (8 . "0")))) -> ERROR errno 0
+(APPLY (QUOTE MAX) (QUOTE (3 1 2 1))) -> 3 errno 0
+(FIX 65536) -> 65536 errno 0
+(/ 0.1 -1) -> -0.10000000 errno 0
+(= 3 0 1.0e+10) -> nil errno 0
+(VL-SOME (QUOTE <) 65536 (QUOTE (65 66 67))) -> ERROR errno 0
+(- 65536 2147483647) -> -2147418111 errno 0
+(RTOS -1.5) -> "-1.5000" errno 0
+(< -32768 -1.5 1.0e+10) -> T errno 0
+(DISTOF "c:/dir/file.ext") -> nil errno 0
+(> 65 -1.5 -1.5) -> nil errno 0
+(APPEND (QUOTE (1 (2 (3)))) 10) -> ERROR errno 0
+(VL-REMOVE-IF-NOT (QUOTE TYPE) (QUOTE (1.0 2.0 3.0))) -> (1.00000000 2.00000000 3.00000000 ) errno 0
+(VL-STRING-POSITION 10 "c:/dir/file.ext" 3) -> nil errno 0
+(LOGAND 2 3) -> 2 errno 0
+(DISTOF "#") -> nil errno 0
+(VL-CONSP "c:/dir/file.ext") -> nil errno 0
+(1- "a,b,c") -> ERROR errno 0
+(VL-FILENAME-EXTENSION "@@@") -> nil errno 0
+(MIN 123.456 65536 -2) -> -2.00000000 errno 0
+(VL-STRING-POSITION " 42 " "abc") -> ERROR errno 0
+(VL-REMOVE-IF-NOT (QUOTE LISTP) (QUOTE (nil))) -> (nil ) errno 0
+(VL-FILENAME-BASE "c:/dir/file.ext") -> "file" errno 0
+(COS 3) -> -0.98999250 errno 0
+(= 3 0) -> nil errno 0
+(VL-STRING-LEFT-TRIM "" "a,b,c") -> "a,b,c" errno 0
+(EQ "1'-6\"" "[a-c]*") -> nil errno 0
+(VL-MEMBER-IF (QUOTE ZEROP) (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(ATOF "~a*") -> 0.00000000 errno 0
+(+ 123.456 0.0) -> 123.45600000 errno 0
+(CDDR (QUOTE (1 2 3))) -> (3 ) errno 0
+(VL-STRING-LEFT-TRIM "~a*" "1'-6\"") -> "1'-6\"" errno 0
+(VL-SOME (QUOTE ZEROP) (QUOTE (1 2.0 "x" Y nil))) -> ERROR errno 0
+(VL-FILENAME-BASE "*b*") -> "*b*" errno 0
+(COS 0) -> 1.00000000 errno 0
+(FLOAT 3.14159) -> 3.14159000 errno 0
+(~ -1) -> 0 errno 0
+(MAPCAR (QUOTE =) (QUOTE (1 2.0 "x" Y nil)) (QUOTE (1 2 3))) -> (T T nil ) errno 0
+(* T 32767 1.0e+20) -> ERROR errno 0
+(VL-STRING-TRIM "1e3" "N45dE") -> "N45dE" errno 0
+(MIN 10 1 0) -> 0 errno 0
+(MIN 256 1.5 1.0) -> 1.00000000 errno 0
+(ANGTOS (QUOTE ("b" "a" "c" "a")) 1) -> ERROR errno 0
+(LIST 65536 (QUOTE TYPE)) -> (65536 TYPE ) errno 0
+(VL-SORT-I (QUOTE (1 2.0 "x" Y nil)) 0.1) -> ERROR errno 0
+(ANGTOF "abc") -> nil errno 0
+(VL-STRING-MISMATCH "a,b,c" "@@@") -> 0 errno 0
+(STRCASE "1.5" 2147483647) -> "1.5" errno 0
+(<= 256 123.456) -> nil errno 0
+(STRCAT " 42 " "") -> " 42 " errno 0
+(MAX 1.0e+10 -2) -> 10000000000.00000 errno 0
+(VL-STRING-LEFT-TRIM "#" "aBc12") -> "aBc12" errno 0
+(VL-STRING-LEFT-TRIM "foo.lsp" "(1 2 3)") -> "(1 2 3)" errno 0
+(LOG 1.5) -> 0.40546511 errno 0
+(VL-MEMBER-IF-NOT (QUOTE STRCASE) (QUOTE CAR)) -> ERROR errno 0
+(BOOLE 65536 0 256) -> ERROR errno 0
+(CDDR (QUOTE (1 2 . 3))) -> 3 errno 0
+(VL-MEMBER-IF (QUOTE NULL) (QUOTE (1 (2 (3))))) -> nil errno 0
+(MAX 1.0 -32768) -> 1.00000000 errno 0
+(ITOA -2) -> "-2" errno 0
+(STRCASE "[a-c]*") -> "[A-C]*" errno 0
+(- 1 255) -> -254 errno 0
+(APPEND (QUOTE ("b" "a" "c" "a")) 1.0e-10 (QUOTE (nil))) -> ERROR errno 0
+(< (QUOTE (1 2 3)) "\t x\n") -> ERROR errno 0
+(VL-SOME (QUOTE EQ) (QUOTE (1 2.0 "x" Y nil)) (QUOTE (3 1 2 1))) -> nil errno 0
+(APPEND (QUOTE (1 . 2)) (QUOTE (3 1 2 1)) " 42 ") -> ERROR errno 0
+(EQUAL 1.0e+20 -1.5 -32768) -> nil errno 0
+(READ "c:/dir/file.ext") -> C:/DIR/FILE errno 0
+(READ "#") -> # errno 0
+(CONS 1.0e-10 (QUOTE TYPE)) -> (0.00000000 . TYPE) errno 0
+(LIST (QUOTE FOO) (QUOTE FOO)) -> (FOO FOO ) errno 0
+(EQUAL (QUOTE FOO) (QUOTE ("b" "a" "c" "a"))) -> nil errno 0
+(VL-STRING-LEFT-TRIM "1.5" "1'-6\"") -> "'-6\"" errno 0
+(LISTP (QUOTE (0.0 0.0))) -> T errno 0
+(VL-FILENAME-EXTENSION "45d") -> nil errno 0
+(SQRT 10) -> 3.16227766 errno 0
+(= "-3" "ABC") -> nil errno 0
+(>= "1'-6\"" " 42 ") -> T errno 0
+(ASCII "-3") -> 45 errno 0
+(VL-STRING-MISMATCH -1 "N45dE" 0 2 (QUOTE TYPE)) -> ERROR errno 0
+(MEMBER (QUOTE (nil)) "\t x\n") -> ERROR errno 0
+(APPLY (QUOTE APPEND) (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(<= 65536 100) -> nil errno 0
+(ANGTOS 2 5) -> ERROR errno 0
+(* 2147483647 (QUOTE (3 1 2 1)) -2.14748e+09) -> ERROR errno 0
+(- 0.1) -> -0.10000000 errno 0
+(CADDR (QUOTE (1 2.0 "x" Y nil))) -> "x" errno 0
+(ANGTOS 3 5 0) -> ERROR errno 0
+(VL-FILENAME-BASE " 42 ") -> " 42 " errno 0
+(ATOI "abc") -> 0 errno 0
+(REM "1'-6\"" 10 1.0) -> ERROR errno 0
+(STRLEN "1.5" "-3") -> 5 errno 0
+(WCMATCH "[a-c]*" "ABC") -> nil errno 0
+(LIST 10 123.456) -> (10 123.45600000 ) errno 0
+(ATOI "N45dE") -> 0 errno 0
+(TYPE (QUOTE FOO)) -> SYM errno 0
+(VL-STRING-SEARCH "~a*" "abc" 2) -> nil errno 0
+(SNVALID "foo.lsp") -> T errno 0
+(REM "\t x\n" -32768 1.0e+20) -> ERROR errno 0
+(VL-REMOVE "a,b,c" (QUOTE (1 (2 (3))))) -> (1 (2 (3 ) ) ) errno 0
+(ANGTOF "1e3") -> 4.88692191 errno 0
+(BOUNDP (QUOTE TYPE)) -> T errno 0
+(VL-STRING-SEARCH "a" " 42 ") -> nil errno 0
+(+ 123.456 1.0e+20 0.1) -> 1.00000000E+20 errno 0
+(ATAN -32768 1.5) -> -1.57075055 errno 0
+(RTOS (QUOTE TYPE) 4 4) -> ERROR errno 0
+(SUBSTR "12" -2) -> ERROR errno 0
+(VL-MEMBER-IF-NOT (QUOTE NULL) (QUOTE ((0 . "LINE") (8 . "0")))) -> ((0 . "LINE") (8 . "0") ) errno 0
+(INTERS (QUOTE (1 . 2)) (QUOTE (1 2 3)) (QUOTE (1 2.0 "x" Y nil)) (QUOTE FOO)) -> ERROR errno 0
+(TYPE (QUOTE (1.0 2.0 3.0))) -> LIST errno 0
+(VL-CONSP (QUOTE (0.0 0.0))) -> T errno 0
+(< 3.14159 "0x10") -> ERROR errno 0
+(LSH 32767 255) -> -2147483648 errno 0
+(/= 0.1 (QUOTE A) 0.1) -> T errno 0
+(INTERS (QUOTE (0.0 0.0)) (QUOTE (0.0 0.0)) (QUOTE (A B C)) (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(VL-MEMBER-IF (QUOTE ATOM) (QUOTE (0.0 0.0))) -> (0.00000000 0.00000000 ) errno 0
+(SUBST 0.0 (QUOTE (3 1 2 1)) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(ANGTOS 123.456 3 2) -> "4.08r" errno 0
+(VL-STRING-SEARCH "c:/dir/file.ext" 1.0e+20 1) -> ERROR errno 0
+(~ 65) -> -66 errno 0
+(VL-FILENAME-EXTENSION "ABC") -> nil errno 0
+(/= 256 0) -> T errno 0
+(>= "#" "abc") -> nil errno 0
+(1- -2.14748e+09) -> -2147483649.000000 errno 0
+(FIX "0x10") -> ERROR errno 0
+(< -32768 -2.14748e+09) -> nil errno 0
+(MINUSP -1) -> T errno 0
+(ATOI "(1 2 3)") -> 0 errno 0
+(COS 256) -> -0.03979076 errno 0
+(RTOS 1) -> "1.0000" errno 0
+(EQ 1.5 "#") -> nil errno 0
+(= (QUOTE (nil)) (QUOTE (1 . 2))) -> nil errno 0
+(LOGAND -32768 "a") -> ERROR errno 0
+(< 1.0e+20 1 1) -> nil errno 0
+(<= 256 1.0e+20) -> T errno 0
+(VL-STRING-TRIM 0.1 "#") -> ERROR errno 0
+(EQUAL "*b*" "12") -> nil errno 0
+(ATOI "1e3") -> 1 errno 0
+(VL-LIST* 2.5 -1.5 (QUOTE (65 66 67))) -> (2.50000000 -1.50000000 65 66 67 ) errno 0
+(LISTP (QUOTE TYPE)) -> nil errno 0
+(LIST "1.5" (QUOTE (3 4))) -> ("1.5" (3 4 ) ) errno 0
+(READ "") -> nil errno 0
+(STRCASE 1.0e+10 (QUOTE FOO)) -> ERROR errno 0
+(/= 32767 -2) -> T errno 0
+(MINUSP 2147483647) -> nil errno 0
+(SQRT 1) -> 1.00000000 errno 0
+(CDDR (QUOTE ("b" "a" "c" "a"))) -> ("c" "a" ) errno 0
+(POLAR (QUOTE (1 2 . 3)) 65536 2147483647) -> ERROR errno 0
+(VL-STRING-MISMATCH "~a*" 3) -> ERROR errno 0
+(ZEROP 65) -> nil errno 0
+(= -2 256 65536) -> nil errno 0
+(VL-MEMBER-IF-NOT (QUOTE CAR) (QUOTE (0.0 0.0))) -> ERROR errno 0
+(* 1.0 -1) -> -1.00000000 errno 0
+(VL-STRING-TRANSLATE "abc" "1'-6\"" "") -> "" errno 0
+(- 255 -32768) -> 33023 errno 0
+(STRLEN "45d") -> 3 errno 0
+(APPEND (QUOTE (A B C)) 1) -> ERROR errno 0
+(FLOAT "[a-c]*") -> ERROR errno 0
+(EQUAL -7.0 (QUOTE (1.0 2.0 3.0)) 0) -> nil errno 0
+(- 7 100 7) -> -100 errno 0
+(DISTOF "*b*") -> nil errno 0
+(SUBSTR "-3" 256 0) -> "" errno 0
+(1- 32767) -> 32766 errno 0
+(>= "c:/dir/file.ext" 1.0e+10) -> ERROR errno 0
+(BOOLE 255 -2.14748e+09 10) -> ERROR errno 0
+(- 65536 (QUOTE (1 . 2)) (QUOTE (nil))) -> ERROR errno 0
+(RTOS (QUOTE (1 . 2)) 5) -> ERROR errno 0
+(RTOS 1.0) -> "1.0000" errno 0
+(STRCASE " 42 ") -> " 42 " errno 0
+(/= 2147483647 (QUOTE (1 2 3)) (QUOTE (1.0 2.0 3.0))) -> T errno 0
+(RTOS -1 4 0) -> "-1\"" errno 0
+(1+ 123.456) -> 124.45600000 errno 0
+(VL-STRING-MISMATCH "45d" (QUOTE (1 (2 (3)))) 0 3 (QUOTE A)) -> ERROR errno 0
+(1- 1.0) -> 0.00000000 errno 0
+(ANGLE (QUOTE (1 2 3)) (QUOTE (0.0 0.0))) -> 4.24874137 errno 0
+(EXP 3.14159) -> 23.14063123 errno 0
+(/= 3.14159 100) -> T errno 0
+(+ -2.14748e+09 1.0e+10 1.0) -> 7852516353.000000 errno 0
+(VL-SORT (QUOTE A) (QUOTE =)) -> ERROR errno 0
+(= -7.0 256 1.0e+20) -> nil errno 0
+(STRLEN " 42 " "N45dE") -> 9 errno 0
+(NTH 7 (QUOTE (65 66 67))) -> nil errno 0
+(EQUAL (QUOTE (1 2 3)) (QUOTE (3 1 2 1)) 32767) -> nil errno 0
+(EQUAL (QUOTE (65 66 67)) "1.5" 1.0e+10) -> nil errno 0
+(ATOM 2.5) -> T errno 0
+(APPLY (QUOTE +) (QUOTE (nil))) -> ERROR errno 0
+(VL-FILENAME-BASE "foo.lsp") -> "foo" errno 0
+(/ 1.5 -32768) -> -0.00004578 errno 0
+(CDDR (QUOTE (1 (2 (3))))) -> nil errno 0
+(VL-SOME T (QUOTE (1 . 2)) (QUOTE (0.0 0.0))) -> ERROR errno 0
+(VL-STRING-MISMATCH "abc" "a" 2 3 nil) -> ERROR errno 0
+(ANGTOF " 42 ") -> 0.73303829 errno 0
+(- 123.456 -7.0 65) -> 65.45600000 errno 0
+(COS 0.0) -> 1.00000000 errno 0
+(APPLY (QUOTE STRCAT) (QUOTE (3 1 2 1))) -> ERROR errno 0
+(ANGTOS 2147483647) -> "226" errno 0
+(VL-STRING-MISMATCH "45d" " 42 " 2 3 (QUOTE TYPE)) -> 0 errno 0
+(GCD 7 65) -> 1 errno 0
+(< 3.14159 100) -> T errno 0
+(MAX -7.0 255) -> 255.00000000 errno 0
+(/= (QUOTE (3 4)) 1.0e+10 (QUOTE (1.0 2.0 3.0))) -> T errno 0
+(EQUAL (QUOTE TYPE) (QUOTE CAR)) -> nil errno 0
+(MAPCAR (QUOTE EQUAL) -2 (QUOTE (65 66 67))) -> ERROR errno 0
+(LOG 65) -> 4.17438727 errno 0
+(= 1.5 0.0) -> nil errno 0
+(/ nil 2 -2) -> ERROR errno 0
+(VL-STRING-POSITION 3 "1'-6\"") -> nil errno 0
+(VL-SOME (QUOTE <) (QUOTE (0.0 0.0)) 0) -> ERROR errno 0
+(ZEROP (QUOTE CAR)) -> ERROR errno 0
+(VL-EVERY (QUOTE EQUAL) -0.5 (QUOTE (1 . 2))) -> ERROR errno 0
+(< 1.0e-10 1.0e+10 (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(/= 10 65536) -> T errno 0
+(VL-STRING-POSITION 0 "1e3") -> nil errno 0
+(VL-LIST* 255 (QUOTE FOO) (QUOTE (1 (2 (3))))) -> (255 FOO 1 (2 (3 ) ) ) errno 0
+(VL-SYMBOLP 0.1) -> nil errno 0
+(/= 65536 1.0e+20) -> T errno 0
+(VL-FILENAME-BASE "") -> "" errno 0
+(+ " 42 " 255) -> ERROR errno 0
+(NOT (QUOTE FOO)) -> nil errno 0
+(VL-FILENAME-EXTENSION "foo.lsp") -> ".lsp" errno 0
+(CAR (QUOTE (1 . 2))) -> 1 errno 0
+(VL-LIST* 10 "abc") -> (10 . "abc") errno 0
+(VL-STRING-TRANSLATE "@@@" "1e3" "aBc12") -> "aBc12" errno 0
+(/= -1 " 42 " -1) -> T errno 0
+(VL-SORT-I (QUOTE ((0 . "LINE") (8 . "0"))) (QUOTE EQ)) -> (1 0 ) errno 0
+(NUMBERP "-3") -> nil errno 0
+(< -2 123.456 255) -> T errno 0
+(/= 0.0 1) -> T errno 0
+(VL-REMOVE (QUOTE (0.0 0.0)) (QUOTE (3 4))) -> (3 4 ) errno 0
+(ITOA -32768) -> "-32768" errno 0
+(VL-EVERY (QUOTE TYPE) (QUOTE ("b" "a" "c" "a"))) -> T errno 0
+(VL-STRING-TRANSLATE " 42 " "(1 2 3)" "\t x\n") -> "\t2x\n" errno 0
+(MEMBER 10 (QUOTE ((0 . "LINE") (8 . "0")))) -> nil errno 0
+(VL-STRING-ELT "N45dE" 2) -> 53 errno 0
+(VL-EVERY (QUOTE NULL) (QUOTE (nil))) -> T errno 0
+(CHR -2.14748e+09) -> ERROR errno 0
+(INTERS (QUOTE (1 2.0 "x" Y nil)) (QUOTE (0.0 0.0)) (QUOTE (nil)) (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(VL-STRING-TRIM 256 "1e3") -> ERROR errno 0
+(MEMBER "*b*" 0.0) -> ERROR errno 0
+(1+ 0.0) -> 1.00000000 errno 0
+(VL-FILENAME-EXTENSION "(1 2 3)") -> nil errno 0
+(VL-MEMBER-IF-NOT (QUOTE MINUSP) (QUOTE ((A . 1) (B . 2) (A . 3)))) -> ERROR errno 0
+(> 1.0e-10 3.14159 256) -> nil errno 0
+(BOOLE 65 65536 2) -> ERROR errno 0
+(CONS "(1 2 3)" 1.0e+20) -> ("(1 2 3)" . 1.00000000E+20) errno 0
+(LAST (QUOTE (0.0 0.0))) -> 0.00000000 errno 0
+(VL-FILENAME-DIRECTORY "1.5") -> "" errno 0
+(VL-SYMBOL-NAME (QUOTE FOO)) -> "FOO" errno 0
+(ASCII "a") -> 97 errno 0
+(> -0.5 (QUOTE TYPE) 32767) -> ERROR errno 0
+(LOGAND 32767 7) -> 7 errno 0
+(VL-PRINC-TO-STRING -0.5) -> "-0.5" errno 0
+(VL-CONSP 32767) -> nil errno 0
+(SUBST (QUOTE A) "abc" (QUOTE (1 (2 (3))))) -> (1 (2 (3 ) ) ) errno 0
+(NULL 10) -> nil errno 0
+(> 32767 2147483647 1.0) -> nil errno 0
+(VL-STRING-SEARCH "@@@" "ABC") -> nil errno 0
+(VL-STRING-MISMATCH "" "ABC" 2 1 (QUOTE (1.0 2.0 3.0))) -> ERROR errno 0
+(LAST (QUOTE (1.0 2.0 3.0))) -> 3.00000000 errno 0
+(EQUAL (QUOTE ((0 . "LINE") (8 . "0"))) 65 2.5) -> nil errno 0
+(LOG 123.456) -> 4.81588482 errno 0
+(EQ (QUOTE (A B C)) nil) -> nil errno 0
+(ANGTOS 2.5 3 1) -> "2.5r" errno 0
+(APPEND (QUOTE (1 (2 (3)))) 0.0) -> ERROR errno 0
+(BOOLE 2 65 100) -> 1 errno 0
+(CAR (QUOTE (3 4))) -> 3 errno 0
+(VL-STRING-SEARCH "[a-c]*" "1.5") -> nil errno 0
+(POLAR (QUOTE ((A . 1) (B . 2) (A . 3))) 100 3.14159) -> ERROR errno 0
+(SUBST "*b*" T "-3") -> ERROR errno 0
+(MAPCAR (QUOTE LIST) (QUOTE (1 (2 (3)))) (QUOTE (1.0 2.0 3.0))) -> ((1 1.00000000 ) ((2 (3 ) ) 2.00000000 ) ) errno 0
+(STRCASE "45d" 65) -> "45d" errno 0
+(STRCASE "1e3") -> "1E3" errno 0
+(VL-POSITION 256 (QUOTE (1 (2 (3))))) -> nil errno 0
+(RTOS 65536) -> "65536.0000" errno 0
+(VL-MEMBER-IF-NOT (QUOTE STRCASE) (QUOTE (65 66 67))) -> ERROR errno 0
+(VL-STRING-LEFT-TRIM "#" "a") -> "a" errno 0
+(VL-SYMBOLP 1.5) -> nil errno 0
+(VL-STRING-ELT "" 0) -> ERROR errno 0
+(DISTOF "N45dE") -> nil errno 0
+(/ -2 (QUOTE (1 2.0 "x" Y nil)) -2) -> ERROR errno 0
+(CADDR (QUOTE (1 2 . 3))) -> ERROR errno 0
+(>= "aBc12" "-3") -> T errno 0
+(< 100 2147483647 32767) -> nil errno 0
+(APPLY (QUOTE +) (QUOTE (1 2 3))) -> 6 errno 0
+(VL-CONSP 2) -> nil errno 0
+(LISTP (QUOTE (1 . 2))) -> T errno 0
+(LAST (QUOTE ((0 . "LINE") (8 . "0")))) -> (8 . "0") errno 0
+(ANGLE T (QUOTE ((A . 1) (B . 2) (A . 3)))) -> ERROR errno 0
+(~ 100) -> -101 errno 0
+(ATAN 1) -> 0.78539816 errno 0
+(/= 0.0 -1.5 (QUOTE (1 2 3))) -> T errno 0
+(APPEND (QUOTE (1 . 2)) 1.0e-10) -> ERROR errno 0
+(FLOAT 65) -> 65.00000000 errno 0
+(LENGTH (QUOTE (A B C))) -> 3 errno 0
+(VL-SOME (QUOTE MINUSP) -1) -> ERROR errno 0
+(SUBSTR "hello world" 256 2) -> "" errno 0
+(ZEROP -2.14748e+09) -> nil errno 0
+(MAPCAR "foo.lsp" (QUOTE (3 4)) (QUOTE (3 4))) -> ERROR errno 0
+(>= "abc" "-3") -> T errno 0
+(FIX (QUOTE (nil))) -> ERROR errno 0
+(VL-EVERY (QUOTE STRCASE) (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(LIST "12" 3.14159) -> ("12" 3.14159000 ) errno 0
+(EQ " 42 " -0.5) -> nil errno 0
+(ASCII "[a-c]*") -> 91 errno 0
+(VL-SYMBOLP 100) -> nil errno 0
+(VL-FILENAME-BASE "1.5") -> "1" errno 0
+(VL-CONSP -2) -> nil errno 0
+(VL-MEMBER-IF-NOT (QUOTE NULL) (QUOTE (1 (2 (3))))) -> (1 (2 (3 ) ) ) errno 0
+(EXP -1) -> 0.36787944 errno 0
+(ITOA 10) -> "10" errno 0
+(ATOI "c:/dir/file.ext") -> 0 errno 0
+(VL-PRIN1-TO-STRING (QUOTE TYPE)) -> "TYPE" errno 0
+(ANGTOS 0.1 1) -> "6d" errno 0
+(VL-SOME (QUOTE CAR) (QUOTE (65 66 67))) -> ERROR errno 0
+(RTOS 255 2 6) -> "255.000000" errno 0
+(ZEROP 1.5) -> nil errno 0
+(ASCII "ABC") -> 65 errno 0
+(EQ (QUOTE FOO) "a,b,c") -> nil errno 0
+(FIX 2) -> 2 errno 0
+(LOGIOR 10 7 -2) -> -1 errno 0
+(BOOLE -2.14748e+09 10 -2) -> ERROR errno 0
+(LOG 10) -> 2.30258509 errno 0
+(VL-CONSP (QUOTE ((0 . "LINE") (8 . "0")))) -> T errno 0
+(ASCII "c:/dir/file.ext") -> 99 errno 0
+(EQUAL (QUOTE ((0 . "LINE") (8 . "0"))) (QUOTE ("b" "a" "c" "a")) -32768) -> nil errno 0
+(RTOS 1.5 2) -> "1.5000" errno 0
+(/ 2.5 1.0e-10 1.0e-10) -> 2.50000000E+20 errno 0
+(~ 1) -> -2 errno 0
+(LISTP -1) -> nil errno 0
+(VL-FILENAME-DIRECTORY " 42 ") -> "" errno 0
+(VL-SYMBOLP (QUOTE (1 2 3))) -> nil errno 0
+(MIN -1.5 0 -1) -> -1.50000000 errno 0
+(/= 0 -2) -> T errno 0
+(VL-STRING-SEARCH -1 (QUOTE (1.0 2.0 3.0))) -> ERROR errno 0
+(REVERSE (QUOTE (1 (2 (3))))) -> ((2 (3 ) ) 1 ) errno 0
+(STRCASE "-3" "#") -> "-3" errno 0
+(LOGIOR 100 7 65536) -> 65639 errno 0
+(DISTOF "hello world") -> nil errno 0
+(VL-LIST* "1.5" nil (QUOTE ("b" "a" "c" "a"))) -> ("1.5" nil "b" "a" "c" "a" ) errno 0
+(CHR -1) -> "ÿ" errno 0
+(NOT 1.0e-10) -> nil errno 0
+(= 0 1.0e+10) -> nil errno 0
+(VL-REMOVE-IF (QUOTE MINUSP) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(/ 7 -2 0) -> ERROR errno 0
+(RTOS -32768) -> "-32768.0000" errno 0
+(/ -2) -> -2 errno 0
+(COS (QUOTE (1 2 . 3))) -> ERROR errno 0
+(= 2 (QUOTE (A B C))) -> nil errno 0
+(/ 2) -> 2 errno 0
+(POLAR (QUOTE (1 2 . 3)) -2 3.14159) -> ERROR errno 0
+(LISTP (QUOTE (nil))) -> T errno 0
+(/ (QUOTE ((0 . "LINE") (8 . "0")))) -> ERROR errno 0
+(CVUNIT 2 "foot" "foot") -> 2.00000000 errno 0
+(APPLY (QUOTE MAX) (QUOTE (3 4))) -> 4 errno 0
+(VL-FILENAME-BASE "45d") -> "45d" errno 0
+(MAPCAR (QUOTE EQUAL) (QUOTE TYPE) (QUOTE (1 2.0 "x" Y nil))) -> ERROR errno 0
+(CDR (QUOTE (1 . 2))) -> 2 errno 0
+(VL-STRING-SEARCH "@@@" "45d" 2) -> nil errno 0
+(ATOM 1.0e-10) -> T errno 0
+(= 1.0e+20 -1.5) -> nil errno 0
+(SQRT 255) -> 15.96871942 errno 0
+(COS 1.0e-10) -> 1.00000000 errno 0
+(- 2) -> -2 errno 0
+(1+ 10) -> 11 errno 0
+(VL-FILENAME-BASE "~a*") -> "~a*" errno 0
+(VL-STRING-SEARCH "N45dE" "1e3" 2) -> nil errno 0
+(SUBST 3.14159 (QUOTE A) (QUOTE (0.0 0.0))) -> (0.00000000 0.00000000 ) errno 0
+(VL-LIST* 123.456 T (QUOTE (1 2.0 "x" Y nil))) -> (123.45600000 T 1 2.00000000 "x" Y nil ) errno 0
+(EXPT 1.0e+10 -1) -> 0.00000000 errno 0
+(EQUAL 1.5 3.14159 1) -> nil errno 0
+(WCMATCH "a" "12") -> nil errno 0
+(= 1 -2.14748e+09) -> nil errno 0
+(VL-PRIN1-TO-STRING nil) -> "nil" errno 0
+(LOG nil) -> ERROR errno 0
+(EXPT 1.0e-10 256) -> 0.00000000 errno 0
+(REM -2.14748e+09 1.5 0.1) -> -0.10000000 errno 0
+(EXPT 0.0 256) -> 0.00000000 errno 0
+(VL-LIST->STRING (QUOTE (0.0 0.0))) -> ERROR errno 0
+(BOOLE 2 0 100) -> 0 errno 0
+(VL-STRING-MISMATCH "0x10" "" 0 2 (QUOTE A)) -> ERROR errno 0
+(ABS 1.0e+20) -> 1.00000000E+20 errno 0
+(SUBST (QUOTE TYPE) (QUOTE (3 1 2 1)) (QUOTE (A B C))) -> (A B C ) errno 0
+(APPLY (QUOTE MAX) (QUOTE (0.0 0.0))) -> 0.00000000 errno 0
+(VL-SYMBOLP (QUOTE FOO)) -> T errno 0
+(REVERSE (QUOTE (1 . 2))) -> ERROR errno 0
+(BOUNDP nil) -> nil errno 0
+(LAST (QUOTE (1 . 2))) -> ERROR errno 0
+(LOGAND 0 100) -> 0 errno 0
+(REM -0.5 1) -> -0.50000000 errno 0
+(VL-REMOVE 1 (QUOTE (3 1 2 1))) -> (3 2 ) errno 0
+(CADR (QUOTE (nil))) -> nil errno 0
+(RTOS 2147483647 5 1) -> "2147483647" errno 0
+(ATAN 65536) -> 1.57078107 errno 0
+(STRLEN "*b*" "1'-6\"") -> 8 errno 0
+(VL-STRING-POSITION 0 " 42 " 1) -> nil errno 0
+(MAPCAR (QUOTE +) (QUOTE ("b" "a" "c" "a")) (QUOTE (0.0 0.0))) -> ERROR errno 0
+(VL-FILENAME-EXTENSION "-3") -> nil errno 0
+(LISTP (QUOTE A)) -> nil errno 0
+(RTOS 7 2 1) -> "7.0" errno 0
+(LIST " 42 " 65536) -> (" 42 " 65536 ) errno 0
+(ANGTOS 1.0e-10) -> "0" errno 0
+(MEMBER (QUOTE FOO) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(REVERSE (QUOTE (1.0 2.0 3.0))) -> (3.00000000 2.00000000 1.00000000 ) errno 0
+(ANGTOS 65536 2) -> "151g" errno 0
+(LOGAND 2147483647 1.5) -> ERROR errno 0
+(<= 3.14159 0.0) -> nil errno 0
+(VL-STRING-ELT "aBc12" 1) -> 66 errno 0
+(ASCII "1e3") -> 49 errno 0
+(MAPCAR (QUOTE +) (QUOTE (A B C)) (QUOTE ((0 . "LINE") (8 . "0")))) -> ERROR errno 0
+(WCMATCH "45d" "#") -> nil errno 0
+(- 1.0e+10) -> -10000000000.00000 errno 0
+(ASCII "45d") -> 52 errno 0
+(LISTP "1'-6\"") -> nil errno 0
+(VL-SOME (QUOTE NUMBERP) (QUOTE ((A . 1) (B . 2) (A . 3)))) -> nil errno 0
+(CHR 256) -> "\000" errno 0
+(* -2.14748e+09 65) -> -139586437120.0000 errno 0
+(APPEND (QUOTE (nil)) (QUOTE FOO)) -> ERROR errno 0
+(VL-SYMBOLP 2) -> nil errno 0
+(* -32768 0 -32768) -> 0 errno 0
+(VL-STRING-POSITION 3 "#") -> nil errno 0
+(/= 1.0e-10 -1.5) -> T errno 0
+(VL-STRING-POSITION 1 "@@@") -> nil errno 0
+(MAX 3 2 2) -> 3 errno 0
+(ASSOC 3.14159 (QUOTE (3 4))) -> ERROR errno 0
+(+ 1 256 (QUOTE (1 . 2))) -> ERROR errno 0
+(VL-REMOVE 256 (QUOTE (1 2.0 "x" Y nil))) -> (1 2.00000000 "x" Y nil ) errno 0
+(VL-EVERY (QUOTE >) (QUOTE (1.0 2.0 3.0)) (QUOTE (1 2 3))) -> nil errno 0
+(= -2 3.14159) -> nil errno 0
+(VL-STRING-POSITION -2 "1e3" 1) -> nil errno 0
+(MAPCAR (QUOTE LIST) (QUOTE (1 2.0 "x" Y nil)) (QUOTE (65 66 67))) -> ((1 65 ) (2.00000000 66 ) ("x" 67 ) ) errno 0
+(LOGAND 2147483647 32767) -> 32767 errno 0
+(EQ "~a*" -32768) -> nil errno 0
+(< "(1 2 3)" "c:/dir/file.ext") -> T errno 0
+(MINUSP 0) -> nil errno 0
+(ABS 32767) -> 32767 errno 0
+(READ "a") -> A errno 0
+(STRCAT "45d" "ABC") -> "45dABC" errno 0
+(ATAN -32768 -1) -> -1.57082684 errno 0
+(ATOM T) -> T errno 0
+(ASSOC (QUOTE (1 2 3)) (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(STRCAT "#" "a" "[a-c]*") -> "#a[a-c]*" errno 0
+(/ -2.14748e+09) -> -2147483648.000000 errno 0
+(TYPE (QUOTE (1 2 . 3))) -> LIST errno 0
+(EQUAL -2 "[a-c]*" -2) -> nil errno 0
+(VL-SORT (QUOTE (65 66 67)) 2147483647) -> ERROR errno 0
+(MAPCAR (QUOTE STRCASE) (QUOTE (65 66 67))) -> ERROR errno 0
+(MAPCAR (QUOTE LIST) (QUOTE ("b" "a" "c" "a")) 2) -> ERROR errno 0
+(ASCII "aBc12") -> 97 errno 0
+(NULL 2.5) -> nil errno 0
+(LIST 3 T) -> (3 T ) errno 0
+(+ 1.5 1.0e+20 2) -> 1.00000000E+20 errno 0
+(= "foo.lsp" "") -> nil errno 0
+(REVERSE (QUOTE ((A . 1) (B . 2) (A . 3)))) -> ((A . 3) (B . 2) (A . 1) ) errno 0
+(< 1 0) -> nil errno 0
+(SUBSTR "1e3" (QUOTE (1 2.0 "x" Y nil)) 3) -> ERROR errno 0
+(APPEND 3 (QUOTE ("b" "a" "c" "a")) (QUOTE ((A . 1) (B . 2) (A . 3)))) -> ERROR errno 0
+(VL-SYMBOL-NAME T) -> "T" errno 0
+(ANGTOS 0.0 2) -> "0g" errno 0
+(VL-STRING-RIGHT-TRIM "abc" (QUOTE FOO)) -> "FOO" errno 0
+(/ 2147483647) -> 2147483647 errno 0
+(+ -1 0.1) -> -0.90000000 errno 0
+(VL-FILENAME-BASE "-3") -> "-3" errno 0
+(APPLY (QUOTE STRCAT) (QUOTE ((0 . "LINE") (8 . "0")))) -> ERROR errno 0
+(VL-SORT-I (QUOTE (1 2 3)) (QUOTE EQ)) -> (2 1 0 ) errno 0
+(VL-LIST* "c:/dir/file.ext" 1.0e-10) -> ("c:/dir/file.ext" . 0.00000000) errno 0
+(MIN 10 (QUOTE (1 . 2)) 123.456) -> ERROR errno 0
+(BOOLE 7 (QUOTE ("b" "a" "c" "a")) 1) -> ERROR errno 0
+(STRCASE "ABC" "1e3") -> "abc" errno 0
+(EXP 65) -> 1.69488924E+28 errno 0
+(= 65 123.456 7) -> nil errno 0
+(- 1.0e+20 -2.14748e+09) -> 1.00000000E+20 errno 0
+(EQUAL 0 65536 0) -> nil errno 0
+(ATAN 65) -> 1.55541293 errno 0
+(- -0.5 0.0 256) -> -256.50000000 errno 0
+(VL-EVERY (QUOTE <) (QUOTE ((A . 1) (B . 2) (A . 3))) 0.1) -> ERROR errno 0
+(VL-REMOVE-IF-NOT (QUOTE LISTP) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(VL-STRING-TRANSLATE "1'-6\"" "[a-c]*" "1'-6\"") -> "[a-c]" errno 0
+(/= "N45dE" (QUOTE FOO) 65) -> T errno 0
+(MAPCAR (QUOTE EQUAL) (QUOTE (nil)) (QUOTE ((0 . "LINE") (8 . "0")))) -> (nil ) errno 0
+(VL-STRING-TRANSLATE "1'-6\"" "\t x\n" "aBc12") -> "aBc\t2" errno 0
+(TYPE (QUOTE (0.0 0.0))) -> LIST errno 0
+(VL-PRINC-TO-STRING (QUOTE (1 2 . 3))) -> "(1 2 . 3)" errno 0
+(RTOS 0 2 0) -> "0" errno 0
+(APPEND (QUOTE ((0 . "LINE") (8 . "0"))) (QUOTE ("b" "a" "c" "a"))) -> ((0 . "LINE") (8 . "0") "b" "a" "c" "a" ) errno 0
+(VL-PRINC-TO-STRING 1.0e-10) -> "1.0e-10" errno 0
+(VL-FILENAME-DIRECTORY "a,b,c") -> "" errno 0
+(APPEND (QUOTE ((0 . "LINE") (8 . "0"))) 1.0e+10) -> ERROR errno 0
+(VL-STRING-MISMATCH "1.5" "*b*") -> 0 errno 0
+(VL-STRING-ELT "*b*" 0) -> 42 errno 0
+(TYPE 65536) -> INT errno 0
+(>= "*b*" "12") -> nil errno 0
+(VL-PRINC-TO-STRING 0.0) -> "0.0" errno 0
+(EQUAL (QUOTE (nil)) (QUOTE CAR)) -> nil errno 0
+(VL-LIST-LENGTH 65536) -> ERROR errno 0
+(ANGTOS 0.0) -> "0" errno 0
+(SNVALID "(1 2 3)" -1.5) -> ERROR errno 0
+(CDDR (QUOTE (0.0 0.0))) -> nil errno 0
+(ASCII 0) -> ERROR errno 0
+(NOT T) -> nil errno 0
+(APPEND (QUOTE (3 1 2 1)) (QUOTE (1.0 2.0 3.0)) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(>= "@@@" "*b*") -> T errno 0
+(DISTOF "") -> nil errno 0
+(1+ 2) -> 3 errno 0
+(1+ -7.0) -> -6.00000000 errno 0
+(LOG -7.0) -> ERROR errno 0
+(VL-STRING-MISMATCH "aBc12" "1.5" 3 0 (QUOTE FOO)) -> 1 errno 0
+(VL-EVERY (QUOTE EQUAL) (QUOTE (0.0 0.0)) (QUOTE A)) -> ERROR errno 0
+(INTERS (QUOTE (0.0 0.0)) (QUOTE (1.0 2.0 3.0)) (QUOTE (1 2.0 "x" Y nil)) (QUOTE ((A . 1) (B . 2) (A . 3)))) -> ERROR errno 0
+(FLOAT 7) -> 7.00000000 errno 0
+(- 255 100) -> 155 errno 0
+(READ "45d") -> 45D errno 0
+(NUMBERP (QUOTE (nil))) -> nil errno 0
+(RTOS (QUOTE A)) -> ERROR errno 0
+(/ -1 65) -> 0 errno 0
+(LOG 1) -> 0.00000000 errno 0
+(MAPCAR (QUOTE TYPE) (QUOTE ((A . 1) (B . 2) (A . 3)))) -> (LIST LIST LIST ) errno 0
+(DISTANCE (QUOTE (1.0 2.0 3.0)) (QUOTE (nil))) -> ERROR errno 0
+(VL-POSITION "a,b,c" (QUOTE (A B C))) -> nil errno 0
+(VL-MEMBER-IF-NOT (QUOTE (1 (2 (3)))) (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(EQUAL 0.1 1.0e+10 0.0) -> nil errno 0
+(RTOS 3 2 1) -> "3.0" errno 0
+(REVERSE (QUOTE (1 2 . 3))) -> ERROR errno 0
+(VL-PRIN1-TO-STRING "N45dE") -> "\"N45dE\"" errno 0
+(MAPCAR (QUOTE =) (QUOTE (1 2 . 3)) (QUOTE (1 2 3))) -> ERROR errno 0
+(CDR (QUOTE (0.0 0.0))) -> (0.00000000 ) errno 0
+(SIN -1) -> -0.84147098 errno 0
+(FIX 1.0) -> 1 errno 0
+(+ 65 0.0 123.456) -> 188.45600000 errno 0
+(NOT "hello world") -> nil errno 0
+(VL-PRINC-TO-STRING (QUOTE CAR)) -> "CAR" errno 0
+(REM -2.14748e+09 256 (QUOTE ("b" "a" "c" "a"))) -> ERROR errno 0
+(STRCASE "a") -> "A" errno 0
+(/= 255 -32768) -> T errno 0
+(EQUAL (QUOTE (65 66 67)) (QUOTE (3 1 2 1)) 65) -> nil errno 0
+(CADR (QUOTE (1 2 3))) -> 2 errno 0
+(RTOS 256) -> "256.0000" errno 0
+(INTERS (QUOTE (A B C)) (QUOTE (1 2 3)) (QUOTE ((A . 1) (B . 2) (A . 3))) (QUOTE ((A . 1) (B . 2) (A . 3)))) -> ERROR errno 0
+(BOOLE -2 3 -1) -> ERROR errno 0
+(VL-STRING-MISMATCH "N45dE" "hello world" 1 1 2) -> 0 errno 0
+(MAPCAR (QUOTE LIST) (QUOTE ((0 . "LINE") (8 . "0"))) (QUOTE ((0 . "LINE") (8 . "0")))) -> (((0 . "LINE") (0 . "LINE") ) ((8 . "0") (8 . "0") ) ) errno 0
+(MAPCAR (QUOTE +) "*b*" (QUOTE (1 . 2))) -> ERROR errno 0
+(- "") -> ERROR errno 0
+(/ 3 1.0e+10 0.1) -> 0.00000000 errno 0
+(DISTOF "45d") -> nil errno 0
+(NULL (QUOTE (nil))) -> nil errno 0
+(VL-STRING-TRIM "45d" "") -> "" errno 0
+(VL-SYMBOL-NAME "#") -> ERROR errno 0
+(< "\t x\n" "1'-6\"") -> T errno 0
+(MAX 3 65536 1.0) -> 65536.00000000 errno 0
+(MAPCAR (QUOTE EQ) (QUOTE (1 2 3)) (QUOTE (1 (2 (3))))) -> (T nil ) errno 0
+(MIN 0.0 2147483647 256) -> 0.00000000 errno 0
+(MAPCAR (QUOTE <) (QUOTE ("b" "a" "c" "a")) (QUOTE ((0 . "LINE") (8 . "0")))) -> ERROR errno 0
+(/= 123.456 (QUOTE TYPE) 10) -> T errno 0
+(CADR (QUOTE (1 2.0 "x" Y nil))) -> 2.00000000 errno 0
+(INTERS (QUOTE (1 . 2)) (QUOTE (1.0 2.0 3.0)) (QUOTE (1 2 3)) (QUOTE (3 1 2 1))) -> ERROR errno 0
+(SQRT -0.5) -> ERROR errno 0
+(VL-STRING-TRIM "(1 2 3)" "@@@") -> "@@@" errno 0
+(VL-MEMBER-IF-NOT (QUOTE NUMBERP) (QUOTE (nil))) -> (nil ) errno 0
+(LSH 2 65536) -> 2 errno 0
+(VL-LIST* " 42 " 1.0e-10 (QUOTE (1 2 3))) -> (" 42 " 0.00000000 1 2 3 ) errno 0
+(STRCAT (QUOTE (1.0 2.0 3.0)) "~a*") -> ERROR errno 0
+(ASSOC (QUOTE TYPE) (QUOTE (1 2.0 "x" Y nil))) -> ERROR errno 0
+(SUBSTR "N45dE" 3) -> "5dE" errno 0
+(MAPCAR (QUOTE MINUSP) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(1+ 1.0) -> 2.00000000 errno 0
+(ITOA 2147483647) -> "2147483647" errno 0
+(= (QUOTE FOO) 65) -> nil errno 0
+(VL-REMOVE-IF (QUOTE ZEROP) (QUOTE (1 2 3))) -> (1 2 3 ) errno 0
+(COS 123.456) -> -0.59471397 errno 0
+(VL-STRING-MISMATCH "aBc12" "") -> 0 errno 0
+(VL-MEMBER-IF (QUOTE LISTP) (QUOTE ("b" "a" "c" "a"))) -> nil errno 0
+(APPEND (QUOTE (1 2 . 3)) (QUOTE (0.0 0.0))) -> ERROR errno 0
+(DISTOF " 42 ") -> 42.00000000 errno 0
+(READ "0x10") -> 0X10 errno 0
+(VL-FILENAME-DIRECTORY "foo.lsp") -> "" errno 0
+(LAST 1.0e+20) -> ERROR errno 0
+(1- 0.1) -> -0.90000000 errno 0
+(LOGIOR 3 65 -2) -> -1 errno 0
+(ASSOC 255 (QUOTE (3 1 2 1))) -> ERROR errno 0
+(1- 65536) -> 65535 errno 0
+(VL-FILENAME-BASE "@@@") -> "@@@" errno 0
+(= 1.5 -2 -1.5) -> nil errno 0
+(VL-STRING-MISMATCH "*b*" "1.5" 0 0 nil) -> 0 errno 0
+(READ "-3") -> -3 errno 0
+(LAST (QUOTE (1 (2 (3))))) -> (2 (3 ) ) errno 0
+(VL-STRING-MISMATCH "abc" "-3" 2 0 (QUOTE FOO)) -> 0 errno 0
+(APPLY (QUOTE MAX) (QUOTE (nil))) -> ERROR errno 0
+(VL-SORT (QUOTE (3 1 2 1)) (QUOTE =)) -> (3 1 2 1 ) errno 0
+(= "@@@" 0) -> nil errno 0
+(SUBST "c:/dir/file.ext" "45d" (QUOTE (A B C))) -> (A B C ) errno 0
+(ANGTOS 32767 5 0) -> ERROR errno 0
+(GCD 255 7) -> 1 errno 0
+(VL-SYMBOL-NAME nil) -> ERROR errno 0
+(POLAR (QUOTE ((A . 1) (B . 2) (A . 3))) 2 123.456) -> ERROR errno 0
+(APPEND (QUOTE (A B C)) (QUOTE (65 66 67))) -> (A B C 65 66 67 ) errno 0
+(VL-LIST->STRING (QUOTE (A B C))) -> ERROR errno 0
+(SUBST "1.5" -1 (QUOTE (1 2 . 3))) -> ERROR errno 0
+(EQUAL (QUOTE FOO) (QUOTE FOO)) -> T errno 0
+(VL-SOME (QUOTE EQ) (QUOTE (1 . 2)) (QUOTE (1 . 2))) -> T errno 0
+(>= -1.5 "@@@") -> ERROR errno 0
+(LISTP nil) -> T errno 0
+(STRLEN "a" "[a-c]*") -> 7 errno 0
+(= "*b*" 1.0) -> nil errno 0
+(LOG (QUOTE (65 66 67))) -> ERROR errno 0
+(VL-STRING-TRANSLATE "1e3" "1.5" "c:/dir/file.ext") -> "c:/dir/fil...xt" errno 0
+(DISTOF "1.5" 1) -> 1.50000000 errno 0
+(= (QUOTE (A B C)) 123.456) -> nil errno 0
+(VL-FILENAME-DIRECTORY "0x10") -> "" errno 0
+(VL-EVERY "-3" (QUOTE (1.0 2.0 3.0))) -> ERROR errno 0
+(MEMBER (QUOTE (1 . 2)) (QUOTE (A B C))) -> nil errno 0
+(INTERS (QUOTE (1.0 2.0 3.0)) 1 255 (QUOTE ((0 . "LINE") (8 . "0")))) -> ERROR errno 0
+(VL-PRINC-TO-STRING -2) -> "-2" errno 0
+(VL-STRING->LIST "ABC") -> (65 66 67 ) errno 0
+(NUMBERP "~a*") -> nil errno 0
+(- 255 32767) -> -32512 errno 0
+(STRCASE "(1 2 3)") -> "(1 2 3)" errno 0
+(VL-REMOVE-IF (QUOTE MINUSP) (QUOTE (1.0 2.0 3.0))) -> (1.00000000 2.00000000 3.00000000 ) errno 0
+(ITOA 0) -> "0" errno 0
+(/= (QUOTE (1 2.0 "x" Y nil)) (QUOTE TYPE) (QUOTE TYPE)) -> nil errno 0
+(LISTP 1.0e+20) -> nil errno 0
+(VL-STRING-MISMATCH "@@@" "12") -> 0 errno 0
+(VL-STRING-LEFT-TRIM "\t x\n" "0x10") -> "0x10" errno 0
+(ANGTOS 0) -> "0" errno 0
+(STRLEN "abc" " 42 ") -> 7 errno 0
+(DISTOF "@@@" 3) -> nil errno 0
+(/= (QUOTE (0.0 0.0)) (QUOTE ("b" "a" "c" "a")) 2) -> T errno 0
+(NULL "hello world") -> nil errno 0
+(VL-POSITION 256 (QUOTE (1 2.0 "x" Y nil))) -> nil errno 0
+(APPLY (QUOTE STRCAT) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(ABS 1) -> 1 errno 0
+(BOOLE 0 -32768 2) -> 0 errno 0
+(VL-CONSP 1.0e+20) -> nil errno 0
+(- "*b*" 2147483647 65) -> ERROR errno 0
+(STRCASE 256 "\t x\n") -> ERROR errno 0
+(VL-POSITION nil (QUOTE (1 2 . 3))) -> ERROR errno 0
+(LISTP 1.0e+10) -> nil errno 0
+(WCMATCH "~a*" "1.5") -> nil errno 0
+(VL-SORT (QUOTE ((A . 1) (B . 2) (A . 3))) (QUOTE <)) -> ERROR errno 0
+(LENGTH (QUOTE (3 4))) -> 2 errno 0
+(= 100 1.0) -> nil errno 0
+(MAPCAR (QUOTE +) (QUOTE ((0 . "LINE") (8 . "0"))) (QUOTE (0.0 0.0))) -> ERROR errno 0
+(VL-STRING-TRIM "(1 2 3)" "c:/dir/file.ext") -> "c:/dir/file.ext" errno 0
+(CDDR (QUOTE ((0 . "LINE") (8 . "0")))) -> nil errno 0
+(= "c:/dir/file.ext" "12") -> nil errno 0
+(EQUAL -0.5 7 65536) -> T errno 0
+(>= "#" "a") -> nil errno 0
+(VL-SORT-I (QUOTE (1.0 2.0 3.0)) (QUOTE >)) -> (2 1 0 ) errno 0
+(= 7 65536) -> nil errno 0
+(ANGTOS -1 1 4) -> "302d42'15\"" errno 0
+(LIST T 123.456) -> (T 123.45600000 ) errno 0
+(= (QUOTE A) "c:/dir/file.ext") -> nil errno 0
+(VL-STRING-LEFT-TRIM "[a-c]*" "*b*") -> "b*" errno 0
+(1+ 256) -> 257 errno 0
+(ZEROP 65536) -> nil errno 0
+(SUBSTR "a,b,c" -1 0) -> ERROR errno 0
+(* 1.0e+20 1.0e+20) -> 1.00000000E+40 errno 0
+(VL-EVERY (QUOTE EQ) (QUOTE (3 1 2 1)) (QUOTE (A B C))) -> nil errno 0
+(LENGTH "1e3") -> ERROR errno 0
+(EQUAL (QUOTE (1.0 2.0 3.0)) 1.0) -> nil errno 0
+(VL-REMOVE-IF 1.0e+10 3.14159) -> ERROR errno 0
+(APPLY (QUOTE APPEND) (QUOTE (3 1 2 1))) -> ERROR errno 0
+(ANGTOS 3 3) -> "3r" errno 0
+(BOUNDP "*b*") -> nil errno 0
+(< 65 (QUOTE (0.0 0.0)) -32768) -> ERROR errno 0
+(VL-REMOVE-IF-NOT (QUOTE ATOM) (QUOTE (1 2.0 "x" Y nil))) -> (1 2.00000000 "x" Y nil ) errno 0
+(ATOF "1e3") -> 1000.00000000 errno 0
+(* 65536 (QUOTE A) 0.0) -> ERROR errno 0
+(STRCAT (QUOTE (65 66 67)) "0x10" "foo.lsp") -> ERROR errno 0
+(VL-PRIN1-TO-STRING 0) -> "0" errno 0
+(LISTP -0.5) -> nil errno 0
+(SNVALID "aBc12" 2) -> T errno 0
+(POLAR (QUOTE (A B C)) 2.5 65536) -> ERROR errno 0
+(VL-LIST->STRING "45d") -> ERROR errno 0
+(VL-EVERY (QUOTE TYPE) (QUOTE (1 2 3))) -> T errno 0
+(VL-SORT-I (QUOTE (1 2.0 "x" Y nil)) (QUOTE >)) -> ERROR errno 0
+(STRLEN "*b*" "hello world") -> 14 errno 0
+(VL-EVERY (QUOTE STRCASE) (QUOTE (A B C))) -> ERROR errno 0
+(VL-STRING-RIGHT-TRIM "N45dE" "@@@") -> "@@@" errno 0
+(VL-STRING-RIGHT-TRIM "~a*" 0.1) -> ERROR errno 0
+(TYPE " 42 ") -> STR errno 0
+(APPEND (QUOTE (1 2 . 3)) (QUOTE (3 1 2 1)) (QUOTE ((0 . "LINE") (8 . "0")))) -> ERROR errno 0
+(ZEROP -7.0) -> nil errno 0
+(VL-STRING-POSITION 65536 "*b*") -> nil errno 0
+(APPLY (QUOTE +) (QUOTE (65 66 67))) -> 198 errno 0
+(TYPE 1.5) -> REAL errno 0
+(RTOS 0.0 1 0) -> "0E+00" errno 0
+(+ -2 256 2147483647) -> -2147483395 errno 0
+(POLAR "1'-6\"" 1.0 123.456) -> ERROR errno 0
+(POLAR "~a*" -1 (QUOTE FOO)) -> ERROR errno 0
+(LOGIOR -2 65536 -2) -> -2 errno 0
+(MAX 2 3 -32768) -> 3 errno 0
+(ANGTOF 1.0e+10) -> ERROR errno 0
+(ANGTOS 0.0 3) -> "0r" errno 0
+(LENGTH (QUOTE (1 (2 (3))))) -> 2 errno 0
+(EQ 1.0e+20 1.0e+10) -> nil errno 0
+(- 1.0e+10 1.0e+20 65536) -> -1.00000000E+20 errno 0
+(ANGTOS (QUOTE TYPE)) -> ERROR errno 0
+(VL-STRING-SEARCH "~a*" "\t x\n") -> nil errno 0
+(ANGTOS 3) -> "172" errno 0
+(RTOS 0.1 4 6) -> "3/32\"" errno 0
+(VL-LIST-LENGTH 1.0e-10) -> ERROR errno 0
+(= 0 2147483647) -> nil errno 0
+(ANGTOF "c:/dir/file.ext") -> nil errno 0
+(VL-STRING-ELT "#" 2) -> ERROR errno 0
+(VL-STRING-SEARCH " 42 " "abc") -> nil errno 0
+(VL-POSITION "12" (QUOTE (1.0 2.0 3.0))) -> nil errno 0
+(VL-MEMBER-IF-NOT (QUOTE ZEROP) (QUOTE (3 1 2 1))) -> (3 1 2 1 ) errno 0
+(VL-EVERY (QUOTE CAR) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(MAPCAR (QUOTE <) (QUOTE (1 . 2)) (QUOTE (65 66 67))) -> ERROR errno 0
+(STRLEN "1e3" "0x10") -> 7 errno 0
+(VL-EVERY (QUOTE EQ) (QUOTE (1 . 2)) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(VL-STRING-TRANSLATE "foo.lsp" "\t x\n" "ABC") -> "ABC" errno 0
+(VL-SYMBOLP nil) -> nil errno 0
+(ZEROP 255) -> nil errno 0
+(TYPE 3) -> INT errno 0
+(DISTANCE (QUOTE (3 4)) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(MEMBER (QUOTE CAR) (QUOTE (1 2 3))) -> nil errno 0
+(SNVALID "-3" 256) -> T errno 0
+(VL-MEMBER-IF-NOT (QUOTE STRCASE) (QUOTE (1 2 3))) -> ERROR errno 0
+(SNVALID "\t x\n") -> nil errno 1
+(STRCASE "1'-6\"" -1.5) -> "1'-6\"" errno 0
+(- 1.5 (QUOTE (0.0 0.0)) 1.0) -> ERROR errno 0
+(CADDR (QUOTE ((0 . "LINE") (8 . "0")))) -> nil errno 0
+(VL-SYMBOL-NAME (QUOTE TYPE)) -> "TYPE" errno 0
+(STRCASE "c:/dir/file.ext" 3.14159) -> "c:/dir/file.ext" errno 0
+(VL-STRING-POSITION -2 "hello world" 3) -> nil errno 0
+(VL-FILENAME-BASE "1e3") -> "1e3" errno 0
+(EQ -7.0 nil) -> nil errno 0
+(= -2.14748e+09 "abc") -> nil errno 0
+(VL-REMOVE-IF (QUOTE TYPE) (QUOTE (nil))) -> (nil ) errno 0
+(VL-STRING-ELT "ABC" 1) -> 66 errno 0
+(LISTP T) -> nil errno 0
+(ANGTOS 255 2 0) -> "234g" errno 0
+(MAX -0.5 255 2147483647) -> 2147483647.000000 errno 0
+(BOOLE 10 256 255) -> -256 errno 0
+(ANGTOF "0x10") -> nil errno 0
+(VL-LIST-LENGTH nil) -> 0 errno 0
+(VL-PRINC-TO-STRING 123.456) -> "123.456" errno 0
+(ASSOC 2.5 (QUOTE (1 2 3))) -> ERROR errno 0
+(VL-STRING-MISMATCH "@@@" "1.5") -> 0 errno 0
+(/= 100 0.0) -> T errno 0
+(APPLY (QUOTE STRCAT) (QUOTE (0.0 0.0))) -> ERROR errno 0
+(SNVALID "N45dE" -2.14748e+09) -> ERROR errno 0
+(ATOI "\t x\n") -> 0 errno 0
+(STRCASE "aBc12" "[a-c]*") -> "abc12" errno 0
+(VL-SORT-I (QUOTE ((0 . "LINE") (8 . "0"))) (QUOTE <)) -> ERROR errno 0
+(VL-FILENAME-BASE (QUOTE CAR)) -> ERROR errno 0
+(VL-SOME (QUOTE <) (QUOTE (65 66 67)) (QUOTE (1.0 2.0 3.0))) -> nil errno 0
+(VL-SORT-I (QUOTE (0.0 0.0)) (QUOTE =)) -> (0 1 ) errno 0
+(NTH 32767 (QUOTE ("b" "a" "c" "a"))) -> nil errno 0
+(EXPT 255 1) -> 255 errno 0
+(EQUAL 0 T) -> nil errno 0
+(REM 10 1.5) -> 1.00000000 errno 0
+(VL-MEMBER-IF (QUOTE ATOM) 2.5) -> ERROR errno 0
+(CAR (QUOTE TYPE)) -> ERROR errno 0
+(APPEND (QUOTE (A B C)) (QUOTE (1 2.0 "x" Y nil)) (QUOTE ((0 . "LINE") (8 . "0")))) -> (A B C 1 2.00000000 "x" Y nil (0 . "LINE") (8 . "0") ) errno 0
+(ANGTOF "#") -> nil errno 0
+(EQ "1'-6\"" "") -> nil errno 0
+(VL-SOME (QUOTE >) (QUOTE (3 4)) (QUOTE ("b" "a" "c" "a"))) -> ERROR errno 0
+(> "hello world" 0.0 65) -> ERROR errno 0
+(REVERSE (QUOTE (0.0 0.0))) -> (0.00000000 0.00000000 ) errno 0
+(BOOLE 100 T 255) -> ERROR errno 0
+(DISTOF "[a-c]*" 2) -> nil errno 0
+(DISTOF "*b*" 3) -> nil errno 0
+(REM 1.0e+20 1) -> 0.00000000 errno 0
+(1- 2.5) -> 1.50000000 errno 0
+(VL-POSITION (QUOTE (65 66 67)) (QUOTE (0.0 0.0))) -> nil errno 0
+(< " 42 " 123.456) -> ERROR errno 0
+(WCMATCH "foo.lsp" "45d") -> nil errno 0
+(SIN 1.0e-10) -> 0.00000000 errno 0
+(/ 0) -> 0 errno 0
+(VL-STRING-ELT "-3" 2) -> ERROR errno 0
+(MAPCAR (QUOTE <) (QUOTE (3 4)) (QUOTE (1 . 2))) -> ERROR errno 0
+(SNVALID "#") -> T errno 0
+(APPEND (QUOTE ((A . 1) (B . 2) (A . 3))) 2.5) -> ERROR errno 0
+(STRLEN "abc" "") -> 3 errno 0
+(FIX 1.0e+20) -> 1.00000000E+20 errno 0
+(VL-STRING-MISMATCH "(1 2 3)" "1e3") -> 0 errno 0
+(SUBSTR "abc" 256) -> "" errno 0
+(MAPCAR (QUOTE =) (QUOTE (1 2 3)) (QUOTE (1 . 2))) -> ERROR errno 0
+(REM -32768 123.456 2) -> -0.16000000 errno 0
+(ANGTOF "\t x\n") -> nil errno 0
+(ANGLE (QUOTE (1 . 2)) (QUOTE (0.0 0.0))) -> ERROR errno 0
+(1- 2147483647) -> 2147483646 errno 0
+(VL-PRIN1-TO-STRING 123.456) -> "123.456" errno 0
+(GCD 256 -7.0) -> ERROR errno 0
+(REM 32767 "*b*") -> ERROR errno 0
+(VL-LIST* 0.0 (QUOTE CAR) (QUOTE (3 1 2 1))) -> (0.00000000 CAR 3 1 2 1 ) errno 0
+(- 1.0e+10 -2) -> 10000000002.00000 errno 0
+(NULL -0.5) -> nil errno 0
+(MAPCAR (QUOTE <) (QUOTE (1 2 . 3)) (QUOTE (1.0 2.0 3.0))) -> ERROR errno 0
+(WCMATCH "1'-6\"" (QUOTE FOO)) -> ERROR errno 0
+(REVERSE (QUOTE (3 4))) -> (4 3 ) errno 0
+(REM -7.0 -1 32767) -> 0.00000000 errno 0
+(VL-REMOVE-IF (QUOTE TYPE) (QUOTE (1 . 2))) -> ERROR errno 0
+(VL-STRING-SEARCH "ABC" "(1 2 3)") -> nil errno 0
+(WCMATCH "1.5" "c:/dir/file.ext") -> nil errno 0
+(NTH 65536 (QUOTE (1 2 3))) -> nil errno 0
+(MAPCAR (QUOTE +) (QUOTE (3 1 2 1)) (QUOTE (3 4))) -> (6 5 ) errno 0
+(MAPCAR (QUOTE =) (QUOTE FOO) (QUOTE (65 66 67))) -> ERROR errno 0
+(NUMBERP "hello world") -> nil errno 0
+(VL-LIST->STRING (QUOTE (65 66 67))) -> "ABC" errno 0
+(VL-STRING-TRIM "aBc12" (QUOTE ((0 . "LINE") (8 . "0")))) -> ERROR errno 0
+(ASSOC (QUOTE A) (QUOTE ((A . 1) (B . 2) (A . 3)))) -> (A . 1) errno 0
+(LSH 32767 -1) -> 16383 errno 0
+(CONS (QUOTE FOO) (QUOTE A)) -> (FOO . A) errno 0
+(= "-3" 100) -> nil errno 0
+(VL-STRING-RIGHT-TRIM (QUOTE ((A . 1) (B . 2) (A . 3))) "1.5") -> ERROR errno 0
+(COS 255) -> -0.86230361 errno 0
+(ATAN -2 123.456) -> -0.01619869 errno 0
+(LSH 2 65) -> 4 errno 0
+(APPLY (QUOTE +) (QUOTE (3 1 2 1))) -> 7 errno 0
+(DISTOF "c:/dir/file.ext" 1) -> nil errno 0
+(- 100) -> -100 errno 0
+(LIST (QUOTE (1 . 2)) "~a*") -> ((1 . 2) "~a*" ) errno 0
+(VL-FILENAME-BASE "(1 2 3)") -> "(1 2 3)" errno 0
+(- (QUOTE (0.0 0.0)) -2 -32768) -> ERROR errno 0
+(VL-REMOVE (QUOTE (0.0 0.0)) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(VL-EVERY (QUOTE >) (QUOTE (1.0 2.0 3.0)) (QUOTE (A B C))) -> ERROR errno 0
+(VL-SORT-I (QUOTE (nil)) (QUOTE EQ)) -> (0 ) errno 0
+(VL-STRING-RIGHT-TRIM "1.5" "a,b,c") -> "a,b,c" errno 0
+(ANGLE (QUOTE (1 2.0 "x" Y nil)) 256) -> ERROR errno 0
+(INTERS (QUOTE (1 2 . 3)) (QUOTE (1 2 3)) (QUOTE (3 1 2 1)) (QUOTE (1 2.0 "x" Y nil))) -> ERROR errno 0
+(CADR (QUOTE ((0 . "LINE") (8 . "0")))) -> (8 . "0") errno 0
+(EQUAL 1.0e+20 -1.5) -> nil errno 0
+(WCMATCH "foo.lsp" " 42 ") -> nil errno 0
+(FLOAT 256) -> 256.00000000 errno 0
+(APPLY (QUOTE +) (QUOTE (A B C))) -> ERROR errno 0
+(CDR (QUOTE (3 4))) -> (4 ) errno 0
+(DISTANCE (QUOTE (0.0 0.0)) (QUOTE (1 2 3))) -> 2.23606798 errno 0
+(EQUAL (QUOTE (1 (2 (3)))) (QUOTE (1 . 2)) 255) -> nil errno 0
+(- -1 65) -> -66 errno 0
+(= 32767 -2) -> nil errno 0
+(LOG 100) -> 4.60517019 errno 0
+(ANGTOF "1'-6\"" 4) -> 0.00026180 errno 0
+(APPLY (QUOTE STRCAT) (QUOTE ("b" "a" "c" "a"))) -> "baca" errno 0
+(INTERS (QUOTE (0.0 0.0)) (QUOTE (1 2 . 3)) (QUOTE (1 . 2)) (QUOTE ("b" "a" "c" "a"))) -> ERROR errno 0
+(* 2.5 2.5 -1.5) -> -9.37500000 errno 0
+(VL-STRING-TRANSLATE "aBc12" "foo.lsp" (QUOTE FOO)) -> "FOO" errno 0
+(STRCASE T) -> ERROR errno 0
+(<= 255 123.456) -> nil errno 0
+(APPLY (QUOTE STRCAT) (QUOTE (1.0 2.0 3.0))) -> ERROR errno 0
+(/ 10 1.0e+10 -1.5) -> 0.00000000 errno 0
+(- 1) -> -1 errno 0
+(= -2.14748e+09 100 255) -> nil errno 0
+(REM 123.456 32767) -> 123.45600000 errno 0
+(VL-SOME (QUOTE ZEROP) (QUOTE ("b" "a" "c" "a"))) -> ERROR errno 0
+(MAX 3.14159 -32768) -> 3.14159000 errno 0
+(VL-MEMBER-IF-NOT (QUOTE CAR) 1.0e-10) -> ERROR errno 0
+(ZEROP 0.1) -> nil errno 0
+(VL-STRING-TRIM "aBc12" "aBc12") -> "" errno 0
+(APPEND (QUOTE (65 66 67)) (QUOTE CAR)) -> ERROR errno 0
+(CDR (QUOTE ((A . 1) (B . 2) (A . 3)))) -> ((B . 2) (A . 3) ) errno 0
+(NULL (QUOTE (1 (2 (3))))) -> nil errno 0
+(STRCAT " 42 " " 42 ") -> " 42  42 " errno 0
+(TYPE "N45dE") -> STR errno 0
+(VL-FILENAME-DIRECTORY "hello world") -> "" errno 0
+(ATAN "1.5" 256) -> ERROR errno 0
+(COS 32767) -> 0.98226335 errno 0
+(SUBST (QUOTE ((0 . "LINE") (8 . "0"))) (QUOTE (3 4)) (QUOTE (3 1 2 1))) -> (3 1 2 1 ) errno 0
+(CDR (QUOTE (1 (2 (3))))) -> ((2 (3 ) ) ) errno 0
+(VL-SORT (QUOTE (1 (2 (3)))) (QUOTE <)) -> ERROR errno 0
+(INTERS (QUOTE ("b" "a" "c" "a")) (QUOTE (1 2.0 "x" Y nil)) (QUOTE (3 1 2 1)) (QUOTE (1.0 2.0 3.0))) -> ERROR errno 0
+(SNVALID " 42 " 2147483647) -> nil errno 1
+(VL-SORT-I -0.5 (QUOTE <)) -> ERROR errno 0
+(CAR (QUOTE (0.0 0.0))) -> 0.00000000 errno 0
+(SNVALID "" 1) -> nil errno 1
+(SUBSTR "aBc12" -2.14748e+09 2) -> ERROR errno 0
+(ANGTOS "0x10") -> ERROR errno 0
+(CAR (QUOTE ((0 . "LINE") (8 . "0")))) -> (0 . "LINE") errno 0
+(STRLEN "foo.lsp" "ABC") -> 10 errno 0
+(ZEROP 2.5) -> nil errno 0
+(VL-STRING-RIGHT-TRIM "1'-6\"" "1.5") -> "1.5" errno 0
+(STRCASE "ABC") -> "ABC" errno 0
+(SIN -0.5) -> -0.47942554 errno 0
+(CVUNIT 123.456 "kg" "inch") -> nil errno 0
+(VL-REMOVE-IF (QUOTE 1+) (QUOTE (65 66 67))) -> nil errno 0
+(ANGLE 123.456 (QUOTE (1 2 3))) -> ERROR errno 0
+(VL-STRING-TRIM "0x10" "0x10") -> "" errno 0
+(WCMATCH "aBc12" "1'-6\"") -> nil errno 0
+(VL-STRING-ELT (QUOTE (0.0 0.0)) 3) -> ERROR errno 0
+(EQ (QUOTE CAR) (QUOTE A)) -> nil errno 0
+(CADR (QUOTE (65 66 67))) -> 66 errno 0
+(MAX 10 1.0e+10) -> 10000000000.00000 errno 0
+(VL-STRING-MISMATCH "aBc12" "foo.lsp") -> 0 errno 0
+(VL-SORT-I "ABC" (QUOTE TYPE)) -> ERROR errno 0
+(VL-EVERY (QUOTE EQ) (QUOTE (1 . 2)) (QUOTE (3 4))) -> nil errno 0
+(VL-EVERY (QUOTE STRCASE) (QUOTE (nil))) -> ERROR errno 0
+(ANGTOS 3 2 1) -> "191.0g" errno 0
+(/ "~a*") -> ERROR errno 0
+(RTOS 32767 3 4) -> "2730'-7.0000\"" errno 0
+(/ 256) -> 256 errno 0
+(VL-STRING-TRANSLATE "ABC" "~a*" "abc") -> "abc" errno 0
+(CADDR (QUOTE (0.0 0.0))) -> nil errno 0
+(/= 2147483647 (QUOTE (3 4))) -> T errno 0
+(EQUAL (QUOTE (1 2 . 3)) (QUOTE (3 4)) 0) -> nil errno 0
+(VL-STRING-POSITION 10 "*b*" 3) -> nil errno 0
+(MAPCAR (QUOTE EQUAL) (QUOTE (1 (2 (3)))) (QUOTE (1.0 2.0 3.0))) -> (T nil ) errno 0
+(VL-SORT-I (QUOTE (A B C)) (QUOTE EQUAL)) -> (2 1 0 ) errno 0
+(1+ 0) -> 1 errno 0
+(REM 0.1 (QUOTE CAR) 0) -> ERROR errno 0
+(VL-PRIN1-TO-STRING -1) -> "-1" errno 0
+(ANGTOS (QUOTE (nil))) -> ERROR errno 0
+(ANGTOS 65 5 1) -> ERROR errno 0
+(COS -2) -> -0.41614684 errno 0
+(LISTP 1.0e-10) -> nil errno 0
+(ATOM (QUOTE ((0 . "LINE") (8 . "0")))) -> nil errno 0
+(VL-STRING-POSITION (QUOTE CAR) "ABC") -> ERROR errno 0
+(> 2147483647 2147483647 -1) -> nil errno 0
+(MAPCAR (QUOTE +) (QUOTE (0.0 0.0)) (QUOTE (1.0 2.0 3.0))) -> (1.00000000 2.00000000 ) errno 0
+(ATAN -1.5 10) -> -0.14888995 errno 0
+(VL-SYMBOL-NAME (QUOTE CAR)) -> "CAR" errno 0
+(SNVALID "N45dE") -> T errno 0
+(/ 65536) -> 65536 errno 0
+(APPLY (QUOTE APPEND) (QUOTE (1.0 2.0 3.0))) -> ERROR errno 0
+(SQRT 1.0e+20) -> 10000000000.00000 errno 0
+(< "1'-6\"" "*b*") -> nil errno 0
+(STRCAT "#" "0x10") -> "#0x10" errno 0
+(LSH (QUOTE A) 255) -> ERROR errno 0
+(VL-SORT-I (QUOTE (1 2 3)) (QUOTE =)) -> (2 1 0 ) errno 0
+(SQRT 65) -> 8.06225775 errno 0
+(SUBSTR "" 65) -> "" errno 0
+(STRCASE "0x10") -> "0X10" errno 0
+(VL-PRINC-TO-STRING (QUOTE ("b" "a" "c" "a"))) -> "(b a c a)" errno 0
+(RTOS (QUOTE (3 1 2 1)) 4) -> ERROR errno 0
+(CADDR 10) -> ERROR errno 0
+(VL-REMOVE 123.456 (QUOTE (A B C))) -> (A B C ) errno 0
+(LOG -2.14748e+09) -> ERROR errno 0
+(EXPT 2147483647 2) -> 1 errno 0
+(VL-STRING-TRANSLATE "0x10" "#" "a") -> "a" errno 0
+(VL-REMOVE "~a*" (QUOTE ((A . 1) (B . 2) (A . 3)))) -> ((A . 1) (B . 2) (A . 3) ) errno 0
+(< 256 1.0e+10 10) -> nil errno 0
+(ZEROP 100) -> nil errno 0
+(LOGAND 10 -1) -> 10 errno 0
+(SNVALID "abc" -2.14748e+09) -> ERROR errno 0
+(VL-REMOVE (QUOTE (A B C)) (QUOTE (1 . 2))) -> ERROR errno 0
+(VL-MEMBER-IF (QUOTE ATOM) (QUOTE (1.0 2.0 3.0))) -> (1.00000000 2.00000000 3.00000000 ) errno 0
+(MEMBER "hello world" (QUOTE ("b" "a" "c" "a"))) -> nil errno 0
+(VL-EVERY (QUOTE NUMBERP) (QUOTE (1 . 2))) -> ERROR errno 0
+(CDR (QUOTE (1.0 2.0 3.0))) -> (2.00000000 3.00000000 ) errno 0
+(< "ABC" 1.0e+10) -> ERROR errno 0
+(VL-LIST-LENGTH (QUOTE (nil))) -> 1 errno 0
+(ATAN 1.0) -> 0.78539816 errno 0
+(STRLEN "@@@") -> 3 errno 0
+(NTH 255 (QUOTE (1 2 3))) -> nil errno 0
+(CVUNIT 1.0e+20 "cm" "mm") -> 1.00000000E+21 errno 0
+(RTOS -2.14748e+09) -> "-2147483648.0000" errno 0
+(ATAN 1.0e+20 255) -> 1.57079633 errno 0
+(VL-REMOVE-IF (QUOTE STRCASE) (QUOTE (nil))) -> ERROR errno 0
+(SUBSTR "" "#") -> ERROR errno 0
+(* -1 1.0) -> -1.00000000 errno 0
+(STRCAT "-3" "N45dE") -> "-3N45dE" errno 0
+(LISTP 3.14159) -> nil errno 0
+(VL-FILENAME-DIRECTORY 123.456) -> ERROR errno 0
+(STRCAT "~a*" "@@@" "\t x\n") -> "~a*@@@\t x\n" errno 0
+(RTOS 3) -> "3.0000" errno 0
+(VL-EVERY (QUOTE CAR) (QUOTE (1 . 2))) -> ERROR errno 0
+(VL-STRING-TRIM (QUOTE (1.0 2.0 3.0)) "~a*") -> ERROR errno 0
+(SUBST "aBc12" 2147483647 (QUOTE (3 1 2 1))) -> (3 1 2 1 ) errno 0
+(BOOLE 2147483647 65536 65536) -> ERROR errno 0
+(LOGAND "-3" (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(BOOLE 100 "@@@" 65536) -> ERROR errno 0
+(SNVALID "-3" 1) -> T errno 0
+(1+ 65) -> 66 errno 0
+(SNVALID "1e3") -> T errno 0
+(- 65536 123.456) -> 65412.54400000 errno 0
+(VL-STRING-SEARCH "" "@@@" 3) -> 3 errno 0
+(= "[a-c]*" -2) -> nil errno 0
+(VL-SOME (QUOTE TYPE) (QUOTE FOO)) -> ERROR errno 0
+(ANGTOS "1e3" 5 6) -> ERROR errno 0
+(/= 10 2 "ABC") -> T errno 0
+(VL-STRING-TRANSLATE " 42 " "(1 2 3)" "(1 2 3)") -> "(12 23)" errno 0
+(VL-STRING-MISMATCH "12" "foo.lsp") -> 0 errno 0
+(VL-STRING-SEARCH "foo.lsp" "[a-c]*") -> nil errno 0
+(VL-LIST* "1.5" (QUOTE (1 2 3))) -> ("1.5" 1 2 3 ) errno 0
+(MAPCAR (QUOTE +) (QUOTE ((0 . "LINE") (8 . "0"))) (QUOTE (65 66 67))) -> ERROR errno 0
+(- 7) -> -7 errno 0
+(VL-STRING-MISMATCH "" "0x10" 3 1 T) -> ERROR errno 0
+(TYPE (QUOTE ("b" "a" "c" "a"))) -> LIST errno 0
+(VL-STRING-SEARCH " 42 " "1.5") -> nil errno 0
+(- 7 256) -> -249 errno 0
+(STRCAT "aBc12" "abc") -> "aBc12abc" errno 0
+(CONS "a,b,c" -2) -> ("a,b,c" . -2) errno 0
+(- 32767) -> -32767 errno 0
+(EXPT 2147483647 1.0e+10) -> 0.00000000E+99 errno 0
+(WCMATCH "foo.lsp" "a") -> nil errno 0
+(ASSOC (QUOTE A) (QUOTE (1 2.0 "x" Y nil))) -> ERROR errno 0
+(+ 2 0.1) -> 2.10000000 errno 0
+(APPLY (QUOTE APPEND) (QUOTE (3 4))) -> ERROR errno 0
+(LOGIOR 10 -1 -32768) -> -1 errno 0
+(STRCASE "#" -7.0) -> "#" errno 0
+(VL-SYMBOL-NAME 2147483647) -> ERROR errno 0
+(VL-STRING-TRANSLATE "(1 2 3)" "foo.lsp" " 42 ") -> "l4.l" errno 0
+(VL-SOME (QUOTE EQUAL) (QUOTE ((A . 1) (B . 2) (A . 3))) (QUOTE ("b" "a" "c" "a"))) -> nil errno 0
+(MEMBER nil (QUOTE ((A . 1) (B . 2) (A . 3)))) -> nil errno 0
+(VL-EVERY (QUOTE >) (QUOTE (65 66 67)) -7.0) -> ERROR errno 0
+(ZEROP -1.5) -> nil errno 0
+(> 2 -1 256) -> nil errno 0
+(VL-STRING-MISMATCH "c:/dir/file.ext" "a,b,c") -> 0 errno 0
+(VL-STRING-TRIM "(1 2 3)" "-3") -> "-" errno 0
+(MAPCAR (QUOTE +) (QUOTE (nil)) (QUOTE ("b" "a" "c" "a"))) -> ERROR errno 0
+(CADDR (QUOTE (nil))) -> nil errno 0
+(SUBSTR "(1 2 3)" 256 1) -> "" errno 0
+(MAPCAR (QUOTE LIST) (QUOTE (65 66 67)) (QUOTE (1 2 3))) -> ((65 1 ) (66 2 ) (67 3 ) ) errno 0
+(CADDR (QUOTE (65 66 67))) -> 67 errno 0
+(APPLY (QUOTE MAX) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(WCMATCH "*b*" "\t x\n") -> nil errno 0
+(MAX 256 -2.14748e+09) -> 256.00000000 errno 0
+(STRCASE 2147483647 (QUOTE CAR)) -> ERROR errno 0
+(READ "~a*") -> ~A* errno 0
+(VL-LIST* 255 (QUOTE TYPE)) -> (255 . TYPE) errno 0
+(MAX 255 1.0e-10) -> 255.00000000 errno 0
+(STRCASE "-3") -> "-3" errno 0
+(VL-SYMBOLP "c:/dir/file.ext") -> nil errno 0
+(APPEND (QUOTE (1 2.0 "x" Y nil)) (QUOTE (A B C))) -> (1 2.00000000 "x" Y nil A B C ) errno 0
+(- "-3") -> ERROR errno 0
+(MAPCAR (QUOTE =) (QUOTE (1 2.0 "x" Y nil)) (QUOTE (3 1 2 1))) -> (nil nil nil nil ) errno 0
+(VL-REMOVE-IF-NOT (QUOTE NUMBERP) (QUOTE (nil))) -> nil errno 0
+(VL-STRING-ELT "@@@" 2) -> 64 errno 0
+(= -32768 -0.5 1.0e+10) -> nil errno 0
+(LENGTH (QUOTE (3 1 2 1))) -> 4 errno 0
+(LOGIOR -32768 1 (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(NOT "ABC") -> nil errno 0
+(MAX (QUOTE FOO) -1 256) -> ERROR errno 0
+(VL-PRIN1-TO-STRING -7.0) -> "-7.0" errno 0
+(NOT "") -> nil errno 0
+(APPLY (QUOTE +) (QUOTE ("b" "a" "c" "a"))) -> ERROR errno 0
+(LISTP 2147483647) -> nil errno 0
+(ZEROP 3) -> nil errno 0
+(VL-CONSP 1) -> nil errno 0
+(ATAN 0.0 3) -> 0.00000000 errno 0
+(NTH 255 (QUOTE (1 2 . 3))) -> ERROR errno 0
+(CADDR (QUOTE (1 2 3))) -> 3 errno 0
+(CDR (QUOTE (nil))) -> nil errno 0
+(VL-STRING-MISMATCH "-3" "1'-6\"" 1 3 T) -> 0 errno 0
+(GCD 10 65) -> 5 errno 0
+(= 2 65 65) -> nil errno 0
+(VL-STRING-TRANSLATE "(1 2 3)" "-3" "1'-6\"") -> "3'-6\"" errno 0
+(ATOI "") -> 0 errno 0
+(SUBSTR "-3" 2147483647) -> "" errno 0
+(POLAR (QUOTE (0.0 0.0)) 3 2147483647) -> (-2125992697.102160 303052909.5730730 ) errno 0
+(SUBST "1'-6\"" 1.0 (QUOTE (1 2 . 3))) -> ERROR errno 0
+(EXPT 1 7) -> 1 errno 0
+(VL-SOME (QUOTE =) (QUOTE (1 2 3)) (QUOTE (1 2 3))) -> T errno 0
+(ZEROP 10) -> nil errno 0
+(READ "ABC") -> ABC errno 0
+(/ 10 "hello world" 32767) -> ERROR errno 0
+(CAR (QUOTE (nil))) -> nil errno 0
+(DISTOF "~a*" 5) -> nil errno 0
+(CHR 7) -> "\007" errno 0
+(< "[a-c]*" "*b*") -> nil errno 0
+(VL-STRING-SEARCH "0x10" "(1 2 3)") -> nil errno 0
+(POLAR (QUOTE (0.0 0.0)) -1 0.0) -> (0.00000000 0.00000000 ) errno 0
+(SUBST (QUOTE (3 4)) 2.5 -1) -> ERROR errno 0
+(/= 123.456 -2.14748e+09) -> T errno 0
+(VL-SOME (QUOTE =) (QUOTE (1 . 2)) (QUOTE (1 . 2))) -> T errno 0
+(VL-STRING-TRANSLATE "@@@" "[a-c]*" -7.0) -> ERROR errno 0
+(VL-STRING-SEARCH "\t x\n" "1.5" 1) -> nil errno 0
+(INTERS (QUOTE (1.0 2.0 3.0)) (QUOTE ((0 . "LINE") (8 . "0"))) (QUOTE (3 1 2 1)) "") -> ERROR errno 0
+(VL-STRING-POSITION 7 "a,b,c") -> nil errno 0
+(VL-FILENAME-EXTENSION "a,b,c") -> nil errno 0
+(RTOS -0.5) -> "-0.5000" errno 0
+(VL-FILENAME-BASE "0x10") -> "0x10" errno 0
+(< 2.5 -0.5 3) -> nil errno 0
+(LENGTH (QUOTE (65 66 67))) -> 3 errno 0
+(MAX 0.0 2 -1) -> 2.00000000 errno 0
+(ATOF "foo.lsp") -> 0.00000000 errno 0
+(CDDR (QUOTE (A B C))) -> (C ) errno 0
+(ANGTOF "N45dE" 3) -> 0.78539816 errno 0
+(STRLEN "*b*" "0x10") -> 7 errno 0
+(CONS 1.5 1.0) -> (1.50000000 . 1.00000000) errno 0
+(VL-FILENAME-DIRECTORY "(1 2 3)") -> "" errno 0
+(ASCII "(1 2 3)") -> 40 errno 0
+(1+ 1) -> 2 errno 0
+(= 65536 32767) -> nil errno 0
+(SUBSTR "1'-6\"" 2147483647) -> "" errno 0
+(VL-EVERY (QUOTE MINUSP) (QUOTE (1 (2 (3))))) -> nil errno 0
+(APPLY (QUOTE STRCAT) (QUOTE (A B C))) -> ERROR errno 0
+(+ 2147483647 -1.5) -> 2147483645.500000 errno 0
+(MAPCAR (QUOTE +) (QUOTE (0.0 0.0)) (QUOTE (1 2 . 3))) -> (1.00000000 2.00000000 ) errno 0
+(MAX 256 32767) -> 32767 errno 0
+(= 0.0 -32768 32767) -> nil errno 0
+(CADR (QUOTE (0.0 0.0))) -> 0.00000000 errno 0
+(SQRT 2147483647) -> 46340.95000105 errno 0
+(STRLEN "a" 1) -> ERROR errno 0
+(/ 2.5 (QUOTE (1 . 2))) -> ERROR errno 0
+(SUBST -32768 100 "foo.lsp") -> ERROR errno 0
+(WCMATCH "1'-6\"" "1'-6\"") -> T errno 0
+(ZEROP T) -> ERROR errno 0
+(VL-LIST* (QUOTE A) T (QUOTE (1 . 2))) -> (A T 1 . 2) errno 0
+(- -2 "N45dE") -> ERROR errno 0
+(VL-LIST-LENGTH (QUOTE (0.0 0.0))) -> 2 errno 0
+(LIST (QUOTE A) "a") -> (A "a" ) errno 0
+(MINUSP 1.0e+20) -> nil errno 0
+(<= 2.5 65) -> T errno 0
+(MAX 2147483647 256) -> 2147483647 errno 0
+(ATAN -32768 1) -> -1.57076581 errno 0
+(VL-STRING-RIGHT-TRIM "*b*" "@@@") -> "@@@" errno 0
+(ATOM (QUOTE (3 1 2 1))) -> nil errno 0
+(TYPE 1.0e+20) -> REAL errno 0
+(NTH 1.0 (QUOTE (nil))) -> ERROR errno 0
+(COS 0.1) -> 0.99500417 errno 0
+(STRLEN "N45dE") -> 5 errno 0
+(SNVALID "-3") -> T errno 0
+(CVUNIT 0.1 "xx" "mm") -> nil errno 0
+(VL-REMOVE-IF (QUOTE 1+) (QUOTE ((A . 1) (B . 2) (A . 3)))) -> ERROR errno 0
+(VL-REMOVE-IF-NOT (QUOTE ATOM) (QUOTE (3 1 2 1))) -> (3 1 2 1 ) errno 0
+(VL-REMOVE-IF (QUOTE CAR) nil) -> nil errno 0
+(- 0.0) -> 0.00000000 errno 0
+(MAPCAR (QUOTE +) (QUOTE ((0 . "LINE") (8 . "0"))) (QUOTE (nil))) -> ERROR errno 0
+(APPLY (QUOTE MAX) (QUOTE (1.0 2.0 3.0))) -> 3.00000000 errno 0
+(VL-STRING-LEFT-TRIM "(1 2 3)" -1.5) -> ERROR errno 0
+(NOT (QUOTE (1 2.0 "x" Y nil))) -> nil errno 0
+(> -2 -7.0 -1) -> nil errno 0
+(/ 100 0.1) -> 1000.00000000 errno 0
+(SUBSTR "[a-c]*" 2 0) -> "" errno 0
+(MAPCAR "a" (QUOTE (nil)) (QUOTE (nil))) -> ERROR errno 0
+(NTH 32767 (QUOTE (1.0 2.0 3.0))) -> nil errno 0
+(>= "aBc12" "") -> T errno 0
+(STRCASE " 42 " (QUOTE (nil))) -> " 42 " errno 0
+(MEMBER "\t x\n" (QUOTE (1 2 . 3))) -> ERROR errno 0
+(EXP T) -> ERROR errno 0
+(MAPCAR (QUOTE ZEROP) (QUOTE (nil))) -> ERROR errno 0
+(VL-STRING-LEFT-TRIM "#" "1e3") -> "1e3" errno 0
+(* 3 -7.0 7) -> -147.00000000 errno 0
+(* 123.456 1 -0.5) -> -61.72800000 errno 0
+(STRLEN "-3" "c:/dir/file.ext") -> 17 errno 0
+(= -2 65) -> nil errno 0
+(VL-PRINC-TO-STRING 1.0) -> "1.0" errno 0
+(* -32768 0) -> 0 errno 0
+(* 3 1.0e+10 7) -> 210000000000.0000 errno 0
+(MAPCAR (QUOTE LIST) (QUOTE (nil)) (QUOTE ("b" "a" "c" "a"))) -> ((nil "b" ) ) errno 0
+(APPEND (QUOTE ("b" "a" "c" "a")) (QUOTE (1 2 3))) -> ("b" "a" "c" "a" 1 2 3 ) errno 0
+(>= "*b*" "-3") -> nil errno 0
+(VL-STRING-SEARCH "~a*" "N45dE" 1) -> nil errno 0
+(NULL (QUOTE (1 2.0 "x" Y nil))) -> nil errno 0
+(- 1.0 -1 -1.5) -> 3.50000000 errno 0
+(ATAN -32768 3.14159) -> -1.57070045 errno 0
+(APPEND (QUOTE ("b" "a" "c" "a")) (QUOTE (3 4))) -> ("b" "a" "c" "a" 3 4 ) errno 0
+(= 2.5 7 1) -> nil errno 0
+(LENGTH (QUOTE ((0 . "LINE") (8 . "0")))) -> 2 errno 0
+(REM 1.5 2.5) -> 1.50000000 errno 0
+(ASSOC T (QUOTE ((0 . "LINE") (8 . "0")))) -> nil errno 0
+(ATOM 1) -> T errno 0
+(+ 123.456 "-3") -> ERROR errno 0
+(STRCASE "1.5" -7.0) -> "1.5" errno 0
+(VL-STRING-TRANSLATE "c:/dir/file.ext" "foo.lsp" "N45dE") -> "N45.E" errno 0
+(ANGTOF "[a-c]*" 2) -> nil errno 0
+(VL-STRING-TRANSLATE "N45dE" "" "") -> "" errno 0
+(STRLEN " 42 " "~a*") -> 7 errno 0
+(EQUAL 100 (QUOTE (A B C)) -1) -> nil errno 0
+(* 1.0e+20 1.5 100) -> 1.50000000E+22 errno 0
+(MAPCAR (QUOTE LIST) (QUOTE (A B C)) (QUOTE (65 66 67))) -> ((A 65 ) (B 66 ) (C 67 ) ) errno 0
+(MAX 1.0e-10 65536 0.0) -> 65536.00000000 errno 0
+(REM 256 1.0e+20) -> 256.00000000 errno 0
+(- 2 3) -> -1 errno 0
+(SNVALID "hello world" 255) -> T errno 0
+(INTERS (QUOTE (3 1 2 1)) (QUOTE (3 4)) (QUOTE (A B C)) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(/ (QUOTE A) 0.0) -> ERROR errno 0
+(STRCASE "@@@" 3.14159) -> "@@@" errno 0
+(ZEROP 2) -> nil errno 0
+(APPEND (QUOTE (3 1 2 1)) 255) -> ERROR errno 0
+(ANGLE (QUOTE (A B C)) (QUOTE ((A . 1) (B . 2) (A . 3)))) -> ERROR errno 0
+(VL-LIST-LENGTH (QUOTE (1 . 2))) -> nil errno 0
+(MIN 100 (QUOTE (65 66 67)) 2) -> ERROR errno 0
+(BOOLE 10 2 100) -> -101 errno 0
+(> (QUOTE (0.0 0.0)) 65 1) -> ERROR errno 0
+(EXP -1.5) -> 0.22313016 errno 0
+(/= 100 65536) -> T errno 0
+(LOGIOR 2147483647 32767 256) -> 2147483647 errno 0
+(SIN 3.14159) -> 0.00000265 errno 0
+(VL-REMOVE-IF (QUOTE 1+) (QUOTE (0.0 0.0))) -> nil errno 0
+(LOG 7) -> 1.94591015 errno 0
+(MAX 1.0e-10 -2) -> 0.00000000 errno 0
+(ANGTOF "*b*") -> nil errno 0
+(ITOA 32767) -> "32767" errno 0
+(DISTOF "1'-6\"") -> nil errno 0
+(VL-STRING-POSITION -2 "0x10") -> nil errno 0
+(STRLEN "1e3" "(1 2 3)") -> 10 errno 0
+(VL-STRING->LIST (QUOTE (65 66 67))) -> ERROR errno 0
+(ATOF " 42 ") -> 42.00000000 errno 0
+(> 256 -32768 -2.14748e+09) -> T errno 0
+(VL-REMOVE-IF (QUOTE LISTP) (QUOTE ((0 . "LINE") (8 . "0")))) -> nil errno 0
+(DISTOF "1e3") -> 1000.00000000 errno 0
+(~ 65536) -> -65537 errno 0
+(CADR (QUOTE (1 2 . 3))) -> 2 errno 0
+(FIX 1.0e+10) -> 10000000000.00000 errno 0
+(ANGTOS "@@@") -> ERROR errno 0
+(VL-STRING-ELT "foo.lsp" 3) -> 46 errno 0
+(CADDR -7.0) -> ERROR errno 0
+(MAPCAR (QUOTE +) (QUOTE (A B C)) (QUOTE (65 66 67))) -> ERROR errno 0
+(VL-STRING-TRIM " 42 " "aBc12") -> "aBc1" errno 0
+(LOGIOR 10 3 2147483647) -> 2147483647 errno 0
+(LSH -1 256) -> -1 errno 0
+(VL-LIST* (QUOTE ("b" "a" "c" "a")) (QUOTE FOO) (QUOTE (1 2 3))) -> (("b" "a" "c" "a" ) FOO 1 2 3 ) errno 0
+(NUMBERP 0.0) -> T errno 0
+(EQUAL -0.5 0.0 256) -> T errno 0
+(RTOS 100 1) -> "1.0000E+02" errno 0
+(NULL "12") -> nil errno 0
+(/= (QUOTE (3 4)) "c:/dir/file.ext" "a,b,c") -> T errno 0
+(SNVALID "foo.lsp" 2) -> T errno 0
+(STRCAT "" "aBc12") -> "aBc12" errno 0
+(VL-CONSP "0x10") -> nil errno 0
+(VL-STRING-ELT "~a*" 3) -> ERROR errno 0
+(VL-STRING->LIST "\t x\n") -> (9 32 120 10 ) errno 0
+(INTERS (QUOTE (1 2 . 3)) (QUOTE (1.0 2.0 3.0)) (QUOTE (65 66 67)) (QUOTE ((A . 1) (B . 2) (A . 3)))) -> ERROR errno 0
+(VL-POSITION (QUOTE (0.0 0.0)) (QUOTE (A B C))) -> nil errno 0
+(ANGTOS -2 2 0) -> "273g" errno 0
+(ASSOC 100 (QUOTE (3 1 2 1))) -> ERROR errno 0
+(MINUSP -2.14748e+09) -> T errno 0
+(/= 1.5 255) -> T errno 0
+(VL-SORT (QUOTE (1 . 2)) (QUOTE =)) -> ERROR errno 0
+(LOG (QUOTE TYPE)) -> ERROR errno 0
+(DISTOF "a") -> nil errno 0
+(NTH 100 (QUOTE (3 4))) -> nil errno 0
+(MINUSP 65) -> nil errno 0
+(ANGLE (QUOTE (nil)) (QUOTE (nil))) -> ERROR errno 0
+(LOG 1.0) -> 0.00000000 errno 0
+(/ 1.0e+20 -2) -> -5.00000000E+19 errno 0
+(REM 65 123.456 3) -> 2.00000000 errno 0
+(VL-REMOVE T (QUOTE ((A . 1) (B . 2) (A . 3)))) -> ((A . 1) (B . 2) (A . 3) ) errno 0
+(- 0.1 1.0) -> -0.90000000 errno 0
+(EQUAL (QUOTE (1 2 3)) (QUOTE (3 4)) 1.0) -> nil errno 0
+(MEMBER (QUOTE (3 1 2 1)) (QUOTE ((0 . "LINE") (8 . "0")))) -> nil errno 0
+(+ 0.0 -2.14748e+09 7) -> -2147483641.000000 errno 0
+(VL-LIST* (QUOTE (A B C)) 65536 (QUOTE (3 1 2 1))) -> ((A B C ) 65536 3 1 2 1 ) errno 0
+(INTERS (QUOTE (A B C)) (QUOTE (1.0 2.0 3.0)) (QUOTE (1 (2 (3)))) (QUOTE (3 4))) -> ERROR errno 0
+(VL-SOME (QUOTE ((0 . "LINE") (8 . "0"))) (QUOTE (1.0 2.0 3.0)) (QUOTE (1 2 3))) -> ERROR errno 0
+(VL-STRING-POSITION 256 " 42 " 1) -> nil errno 0
+(EXP 2147483647) -> 0.00000000E+99 errno 0
+(REM -2.14748e+09 1) -> 0.00000000 errno 0
+(VL-SORT-I (QUOTE ((A . 1) (B . 2) (A . 3))) (QUOTE <)) -> ERROR errno 0
+(CVUNIT 3.14159 "foot" "acre") -> nil errno 0
+(EQUAL (QUOTE (1.0 2.0 3.0)) (QUOTE (1 2 3)) -1) -> T errno 0
+(VL-STRING-ELT "abc" 2) -> 99 errno 0
+(MAX "abc" 2 -1) -> ERROR errno 0
+(SUBSTR "[a-c]*" 2 3) -> "a-c" errno 0
+(/= 256 65536) -> T errno 0
+(ANGTOS 0.0 3 6) -> "0.000000r" errno 0
+(LENGTH (QUOTE ("b" "a" "c" "a"))) -> 4 errno 0
+(VL-LIST* "\t x\n" 2 (QUOTE (nil))) -> ("\t x\n" 2 nil ) errno 0
+(BOOLE (QUOTE (0.0 0.0)) 3 0) -> ERROR errno 0
+(>= "foo.lsp" "@@@") -> T errno 0
+(= -1 3) -> nil errno 0
+(EQ -2 (QUOTE TYPE)) -> nil errno 0
+(~ 10) -> -11 errno 0
+(MINUSP "[a-c]*") -> ERROR errno 0
+(VL-REMOVE "@@@" (QUOTE (nil))) -> (nil ) errno 0
+(<= 10 1.0e+10) -> T errno 0
+(ATAN 2147483647 256) -> 1.57079621 errno 0
+(SUBSTR (QUOTE CAR) -2) -> ERROR errno 0
+(MAX 0.1 0.0 0) -> 0.10000000 errno 0
+(VL-SYMBOL-NAME (QUOTE A)) -> "A" errno 0
+(ASSOC 1.0e-10 (QUOTE (1 2 . 3))) -> ERROR errno 0
+(MAPCAR (QUOTE +) (QUOTE ((A . 1) (B . 2) (A . 3))) 1.5) -> ERROR errno 0
+(EQUAL (QUOTE (65 66 67)) (QUOTE (1 2 3)) 1.0) -> nil errno 0
+(ZEROP -32768) -> nil errno 0
+(VL-REMOVE-IF-NOT (QUOTE NUMBERP) "aBc12") -> ERROR errno 0
+(SUBSTR "hello world" 32767 2) -> "" errno 0
+(LOGAND 256 3) -> 0 errno 0
+(/= 2 123.456 1.0e+10) -> T errno 0
+(= 3.14159 "c:/dir/file.ext") -> nil errno 0
+(/= (QUOTE A) 1.0e-10 -1) -> T errno 0
+(CAR (QUOTE (65 66 67))) -> 65 errno 0
+(CVUNIT -2.14748e+09 "foot" "acre") -> nil errno 0
+(STRCAT "(1 2 3)" "~a*") -> "(1 2 3)~a*" errno 0
+(MAPCAR (QUOTE +) (QUOTE ((A . 1) (B . 2) (A . 3))) (QUOTE (3 4))) -> ERROR errno 0
+(VL-REMOVE 1 (QUOTE ("b" "a" "c" "a"))) -> ("b" "a" "c" "a" ) errno 0
+(MAX 0.1 1.0e+20) -> 1.00000000E+20 errno 0
+(ANGTOF "@@@" 3) -> nil errno 0
+(CONS T "~a*") -> (T . "~a*") errno 0
+(CVUNIT 0 "cm" "mm") -> 0.00000000 errno 0
+(>= "N45dE" "(1 2 3)") -> T errno 0
+(ASSOC nil (QUOTE (3 4))) -> ERROR errno 0
+(VL-STRING->LIST "12") -> (49 50 ) errno 0
+(SQRT -1.5) -> ERROR errno 0
+(VL-STRING-RIGHT-TRIM "*b*" "") -> "" errno 0
+(LENGTH "abc") -> ERROR errno 0
+(LOG 65536) -> 11.09035489 errno 0
+(APPLY (QUOTE MAX) (QUOTE ((A . 1) (B . 2) (A . 3)))) -> ERROR errno 0
+(MAPCAR (QUOTE EQ) "abc" (QUOTE (nil))) -> ERROR errno 0
+(LENGTH 65) -> ERROR errno 0
+(STRCASE " 42 " (QUOTE (1 2.0 "x" Y nil))) -> " 42 " errno 0
+(CHR 2) -> "\002" errno 0
+(= 2 1.0e+10 1) -> nil errno 0
+(= -32768 123.456 (QUOTE ("b" "a" "c" "a"))) -> nil errno 0
+(NULL 123.456) -> nil errno 0
+(LOG 1.0e-10) -> -23.02585093 errno 0
+(STRCAT "1.5" "@@@") -> "1.5@@@" errno 0
+(> 1 65536 "") -> nil errno 0
+(VL-STRING-MISMATCH "foo.lsp" "aBc12") -> 0 errno 0
+(FLOAT 255) -> 255.00000000 errno 0
+(MIN -2 10 2) -> -2 errno 0
+(VL-LIST* "#" 0.0) -> ("#" . 0.00000000) errno 0
+(VL-STRING-ELT "45d" 3) -> ERROR errno 0
+(VL-MEMBER-IF-NOT (QUOTE (1 (2 (3)))) (QUOTE ("b" "a" "c" "a"))) -> ERROR errno 0
+(VL-STRING-MISMATCH -32768 "hello world" 1 1 nil) -> ERROR errno 0
+(VL-STRING-LEFT-TRIM "abc" 0.0) -> ERROR errno 0
+(APPEND (QUOTE (1 2 . 3)) (QUOTE ("b" "a" "c" "a"))) -> ERROR errno 0
+(1+ 3.14159) -> 4.14159000 errno 0
+(VL-STRING->LIST " 42 ") -> (32 52 50 32 ) errno 0
+(EQUAL 0 (QUOTE (0.0 0.0))) -> nil errno 0
+(APPEND (QUOTE ((A . 1) (B . 2) (A . 3))) 32767) -> ERROR errno 0
+(FIX -32768) -> -32768 errno 0
+(DISTANCE (QUOTE (1 2 . 3)) -0.5) -> ERROR errno 0
+(EQUAL (QUOTE TYPE) -2) -> nil errno 0
+(STRLEN "\t x\n") -> 4 errno 0
+(LIST (QUOTE TYPE) (QUOTE TYPE)) -> (TYPE TYPE ) errno 0
+(VL-STRING-SEARCH " 42 " " 42 ") -> 0 errno 0
+(= 1.0e+10 65 -2) -> nil errno 0
+(STRCASE "@@@") -> "@@@" errno 0
+(VL-EVERY (QUOTE <) (QUOTE (3 1 2 1)) (QUOTE (1 . 2))) -> nil errno 0
+(ANGTOS 65536 5) -> ERROR errno 0
+(STRCAT "1'-6\"" "hello world" "*b*") -> "1'-6\"hello world*b*" errno 0
+(VL-FILENAME-BASE "abc") -> "abc" errno 0
+(STRLEN "*b*" "-3") -> 5 errno 0
+(< 256 32767) -> T errno 0
+(VL-SOME (QUOTE EQUAL) (QUOTE (3 1 2 1)) (QUOTE ("b" "a" "c" "a"))) -> nil errno 0
+(MIN 1 32767 255) -> 1 errno 0
+(RTOS 1.0 5 1) -> "1" errno 0
+(VL-CONSP (QUOTE (65 66 67))) -> T errno 0
+(CHR 1) -> "\001" errno 0
+(APPLY (QUOTE MAX) (QUOTE (1 2 3))) -> 3 errno 0
+(MEMBER 2.5 (QUOTE ("b" "a" "c" "a"))) -> nil errno 0
+(ATOM (QUOTE TYPE)) -> T errno 0
+(STRLEN "hello world") -> 11 errno 0
+(STRLEN "abc" "a") -> 4 errno 0
+(LIST 1.0e+20 "45d") -> (1.00000000E+20 "45d" ) errno 0
+(NTH 256 (QUOTE (1 . 2))) -> ERROR errno 0
+(ASSOC "foo.lsp" (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(MAX 2147483647 0.0 1) -> 2147483647.000000 errno 0
+(ANGTOF "-3") -> 6.23082543 errno 0
+(SUBST "\t x\n" (QUOTE (3 1 2 1)) (QUOTE (1 2 3))) -> (1 2 3 ) errno 0
+(APPLY (QUOTE STRCAT) (QUOTE (1 2.0 "x" Y nil))) -> ERROR errno 0
+(CADDR (QUOTE (1.0 2.0 3.0))) -> 3.00000000 errno 0
+(EQUAL (QUOTE (1.0 2.0 3.0)) 256) -> nil errno 0
+(MAPCAR (QUOTE 1+) (QUOTE (65 66 67))) -> (66 67 68 ) errno 0
+(ATAN 7 -2) -> 1.84909599 errno 0
+(VL-LIST* (QUOTE (A B C)) (QUOTE (1 2.0 "x" Y nil)) (QUOTE (1.0 2.0 3.0))) -> ((A B C ) (1 2.00000000 "x" Y nil ) 1.00000000 2.00000000 3.00000000 ) errno 0
+(VL-SORT-I (QUOTE (1 2.0 "x" Y nil)) (QUOTE <)) -> ERROR errno 0
+(1+ 1.0e+10) -> 10000000001.00000 errno 0
+(RTOS 2.5 3 0) -> "3\"" errno 0
+(VL-STRING-SEARCH "*b*" "-3") -> nil errno 0
+(VL-CONSP "@@@") -> nil errno 0
+(MIN 65536 32767 65) -> 65 errno 0
+(ANGTOS 1.5 4) -> "N 4d E" errno 0
+(MAPCAR (QUOTE +) (QUOTE (1.0 2.0 3.0)) (QUOTE ("b" "a" "c" "a"))) -> ERROR errno 0
+(VL-LIST* T 0.1) -> (T . 0.10000000) errno 0
+(LOGAND 3 -1) -> 3 errno 0
+(ANGTOS "@@@" 4 4) -> ERROR errno 0
+(MINUSP 1.0e+10) -> nil errno 0
+(MAX 7 (QUOTE (1 2 3))) -> ERROR errno 0
+(NOT "45d") -> nil errno 0
+(* 10 2) -> 20 errno 0
+(> 255 10 2147483647) -> nil errno 0
+(RTOS 0.0) -> "0.0000" errno 0
+(ABS 255) -> 255 errno 0
+(DISTANCE (QUOTE ((A . 1) (B . 2) (A . 3))) (QUOTE (3 1 2 1))) -> ERROR errno 0
+(ANGTOF "1e3" 3) -> 0.97353616 errno 0
+(APPLY (QUOTE APPEND) 65536) -> ERROR errno 0
+(ASSOC 65 (QUOTE (1 2.0 "x" Y nil))) -> ERROR errno 0
+(REM 1.0e+10 (QUOTE ((0 . "LINE") (8 . "0"))) nil) -> ERROR errno 0
+(SNVALID "@@@" 2147483647) -> T errno 0
+(ATAN -0.5) -> -0.46364761 errno 0
+(LISTP "[a-c]*") -> nil errno 0
+(REVERSE (QUOTE (65 66 67))) -> (67 66 65 ) errno 0
+(NUMBERP 0.1) -> T errno 0
+(CVUNIT 10 "mm" "acre") -> nil errno 0
+(ANGLE (QUOTE (1 2.0 "x" Y nil)) (QUOTE ("b" "a" "c" "a"))) -> ERROR errno 0
+(EQUAL (QUOTE (1 2 . 3)) (QUOTE (1 (2 (3)))) 1.0e+10) -> nil errno 0
+(CADDR (QUOTE (3 4))) -> nil errno 0
+(EQUAL (QUOTE (A B C)) (QUOTE (1 2.0 "x" Y nil)) 32767) -> nil errno 0
+(VL-LIST-LENGTH 3) -> ERROR errno 0
+(FIX 1.0e-10) -> 0 errno 0
+(LIST (QUOTE (1 2 . 3)) "1e3") -> ((1 2 . 3) "1e3" ) errno 0
+(/ -2.14748e+09 -1.5) -> 1431655765.333333 errno 0
+(CDDR (QUOTE (nil))) -> nil errno 0
+(APPLY (QUOTE APPEND) (QUOTE ("b" "a" "c" "a"))) -> ERROR errno 0
+(APPEND (QUOTE ((0 . "LINE") (8 . "0"))) (QUOTE (65 66 67)) (QUOTE (3 1 2 1))) -> ((0 . "LINE") (8 . "0") 65 66 67 3 1 2 1 ) errno 0
+(MAPCAR (QUOTE +) (QUOTE (1 (2 (3)))) (QUOTE (1.0 2.0 3.0))) -> ERROR errno 0
+(STRCAT "1.5" -7.0 "a") -> ERROR errno 0
+(REM 2 65536) -> 2 errno 0
+(VL-MEMBER-IF-NOT (QUOTE CAR) (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(APPEND "(1 2 3)" (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(ITOA 1.5) -> ERROR errno 0
+(VL-SYMBOLP (QUOTE CAR)) -> T errno 0
+(VL-POSITION (QUOTE ("b" "a" "c" "a")) (QUOTE (1 2 . 3))) -> ERROR errno 0
+(VL-STRING-TRIM "1e3" "(1 2 3)") -> "(1 2 3)" errno 0
+(ANGTOS -32768) -> "292" errno 0
+(STRLEN "1.5" "0x10") -> 7 errno 0
+(MAX 32767 100 -7.0) -> 32767.00000000 errno 0
+(VL-SORT (QUOTE (1 (2 (3)))) (QUOTE EQUAL)) -> (1 (2 (3 ) ) ) errno 0
+(RTOS 32767 3 0) -> "2730'-7\"" errno 0
+(NUMBERP (QUOTE A)) -> nil errno 0
+(VL-STRING-ELT "*b*" 1) -> 98 errno 0
+(* 2.5 1 -2.14748e+09) -> -5368709120.000000 errno 0
+(MAX -32768 1.5 -2.14748e+09) -> 1.50000000 errno 0
+(MEMBER 65536 (QUOTE ((0 . "LINE") (8 . "0")))) -> nil errno 0
+(VL-EVERY (QUOTE 1+) (QUOTE (A B C))) -> ERROR errno 0
+(VL-STRING-TRANSLATE "1'-6\"" "1'-6\"" 2.5) -> ERROR errno 0
+(RTOS -2) -> "-2.0000" errno 0
+(APPLY (QUOTE STRCAT) (QUOTE (nil))) -> ERROR errno 0
+(STRCASE "") -> "" errno 0
+(BOUNDP (QUOTE CAR)) -> T errno 0
+(<= (QUOTE ((0 . "LINE") (8 . "0"))) 0.1) -> ERROR errno 0
+(MIN -2.14748e+09 123.456 "hello world") -> ERROR errno 0
+(VL-STRING-POSITION 10 "1e3" 0) -> nil errno 0
+(+ (QUOTE ((0 . "LINE") (8 . "0"))) 1.0e-10) -> ERROR errno 0
+(ATOM (QUOTE (nil))) -> nil errno 0
+(VL-SYMBOLP -0.5) -> nil errno 0
+(GCD -2.14748e+09 -32768) -> ERROR errno 0
+(/ -7.0 0) -> ERROR errno 0
+(ASSOC nil (QUOTE CAR)) -> ERROR errno 0
+(ASSOC 0 (QUOTE (nil))) -> ERROR errno 0
+(DISTANCE (QUOTE (65 66 67)) (QUOTE (1 (2 (3))))) -> ERROR errno 0
+(FLOAT 0.0) -> 0.00000000 errno 0
+(APPEND (QUOTE (1 2 . 3)) (QUOTE (1 2 3))) -> ERROR errno 0
+(VL-FILENAME-EXTENSION "1e3") -> nil errno 0
+(REM 1.0 -2.14748e+09) -> 1.00000000 errno 0
+(INTERS (QUOTE ((A . 1) (B . 2) (A . 3))) (QUOTE ((A . 1) (B . 2) (A . 3))) (QUOTE (3 4)) (QUOTE (nil))) -> ERROR errno 0
+(VL-STRING-SEARCH 2 "45d" 2) -> ERROR errno 0
+(BOUNDP T) -> T errno 0
+(+ 1 3) -> 4 errno 0
+(VL-STRING-TRANSLATE "@@@" "\t x\n" " 42 ") -> " 42 " errno 0
+(SNVALID "~a*") -> nil errno 1
+(MAPCAR (QUOTE LIST) (QUOTE (A B C)) (QUOTE (0.0 0.0))) -> ((A 0.00000000 ) (B 0.00000000 ) ) errno 0
+(REM 10 -1 (QUOTE (nil))) -> ERROR errno 0
+(CADDR "\t x\n") -> ERROR errno 0
+(< 10 -2) -> nil errno 0
+(LAST "c:/dir/file.ext") -> ERROR errno 0
+(VL-MEMBER-IF (QUOTE 1+) (QUOTE (1 (2 (3))))) -> (1 (2 (3 ) ) ) errno 0
+(SIN 3) -> 0.14112001 errno 0
+(STRCASE 256) -> ERROR errno 0
+(GCD 255 2) -> 1 errno 0
+(VL-STRING-ELT 0.0 1) -> ERROR errno 0
+(VL-PRINC-TO-STRING (QUOTE (1 (2 (3))))) -> "(1 (2 (3)))" errno 0
+(REVERSE (QUOTE (1 2 3))) -> (3 2 1 ) errno 0
+(ASCII 1) -> ERROR errno 0
+(NTH 32767 (QUOTE (65 66 67))) -> nil errno 0
+(* 0.1 100 256) -> 2560.00000000 errno 0
+(CAR (QUOTE ((A . 1) (B . 2) (A . 3)))) -> (A . 1) errno 0
+(= 3 3.14159 10) -> nil errno 0
+(FIX 65) -> 65 errno 0
+(NOT (QUOTE (nil))) -> nil errno 0
+(VL-REMOVE-IF (QUOTE 1+) (QUOTE (3 4))) -> nil errno 0
+(CVUNIT 2 "cm" "acre") -> nil errno 0
+(ITOA 2) -> "2" errno 0
+(VL-STRING-POSITION 2 "a,b,c") -> nil errno 0
+(/ 10 -2.14748e+09) -> 0.00000000 errno 0
+(* 7 32767) -> 229369 errno 0
+(* 256 -1.5 7) -> -2688.00000000 errno 0
+(< "N45dE" "~a*") -> T errno 0
+(VL-STRING-TRANSLATE "12" "12" "aBc12") -> "aBc12" errno 0
+(DISTANCE (QUOTE ((0 . "LINE") (8 . "0"))) 1.0e+20) -> ERROR errno 0
+(= 32767 (QUOTE A) 10) -> nil errno 0
+(LOGAND 255 -32768) -> 0 errno 0
+(REM 100 -32768 1.0e+20) -> 100.00000000 errno 0
+(1- 1) -> 0 errno 0
+(= 2 2147483647 3) -> nil errno 0
+END
