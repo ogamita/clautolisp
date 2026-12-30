@@ -2628,6 +2628,14 @@ and bricscad additionally warn."
     (let ((takes (funcall '%takes-current-properties host operator-name pure)))
       (when takes
         (setf pure (funcall '%with-current-properties host pure takes))))
+    ;; BricsCAD: a text has the current style, not Standard (probe-entmake-current-styles.lsp, 2026-12-30)
+    (when (and (member operator-name '(entmake entmakex)) (not (%data-has-code-p pure 7))
+               (member (%data-type-string pure) '("TEXT" "MTEXT" "ATTDEF" "ATTRIB") :test #'equalp))
+      (let ((style (funcall '%current-text-style host)))
+        (unless (string-equal style "Standard")
+          (funcall '%report-entity-group (string-upcase (%data-type-string pure)) "without a style, when the current one is not Standard" "Standard" "the current one")
+          (when (eq (%current-product) :bricscad)
+            (setf pure (append pure (list (cons 7 style))))))))
     (when (member operator-name '(entmake entmakex))
       ;; both products: a DIMENSION needs its type, an MLINE its style
       (let ((needed (cdr (assoc (%data-type-string pure) '(("DIMENSION" . 70) ("MLINE" . 2))

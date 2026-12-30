@@ -204,7 +204,7 @@ draws no line twice, not even a part of one."
 (defun %section-hatch (host loops origin normal geometry)
   "The groups of the hatch inside LOOPS, edges in the plane through ORIGIN."
   (let* ((name (%group geometry 2)) (name (if (string= "" name) "SOLID" name))
-         (data (%add-pattern-hatch host 1 name nil)) (tail (member 75 data :key #'car))
+         (data (%add-pattern-hatch host 1 name 0)) (tail (member 75 data :key #'car))
          (solid (string-equal "SOLID" name)))
     (%drawn-as host
                (append (loop for (code . value) in (ldiff data tail)

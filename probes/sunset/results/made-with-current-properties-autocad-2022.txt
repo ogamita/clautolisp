@@ -1,0 +1,46 @@
+product "AutoCAD"
+AddLine LINE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddCircle CIRCLE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddArc ARC 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddText TEXT 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7="CQ-S" 41=0.8 51=0.2
+AddMText MTEXT 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7="CQ-S" 41=20.0 51=nil
+AddPoint POINT 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddEllipse ELLIPSE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddLightWeightPolyline LWPOLYLINE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddPolyline POLYLINE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+  VERTEX 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+  VERTEX 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+  SEQEND 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+Add3DPoly POLYLINE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+  VERTEX 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+  VERTEX 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+  SEQEND 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddRay RAY 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddXline XLINE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+InsertBlock INSERT 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+  ATTRIB 8="0" 6=nil 62=nil 48=nil 370=nil 7="Standard" 41=1.0 51=0.0
+  SEQEND 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddMInsertBlock INSERT 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+  ATTRIB 8="0" 6=nil 62=nil 48=nil 370=nil 7="Standard" 41=1.0 51=0.0
+  SEQEND 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddSolid SOLID 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+Add3DFace 3DFACE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddDimAligned DIMENSION 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddAttribute ATTDEF 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7="CQ-S" 41=1.0 51=0.0
+AddBox 3DSOLID 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddTolerance TOLERANCE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddSpline SPLINE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddTrace TRACE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddMLine MLINE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+Add3DMesh POLYLINE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+  VERTEX 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+  VERTEX 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+  VERTEX 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+  VERTEX 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+  SEQEND 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddTable ACAD_TABLE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+AddHatch HATCH 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+block AddLine LINE 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7=nil
+block AddAttribute ATTDEF 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7="CQ-S" 41=1.0 51=0.0
+block AddText TEXT 8="CQ-L" 6="CQ-T" 62=5 48=1.5 370=50 7="CQ-S" 41=0.8 51=0.2
+END

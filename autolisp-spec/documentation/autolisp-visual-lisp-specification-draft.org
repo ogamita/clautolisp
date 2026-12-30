@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.146
+#+VERSION: 0.14.147
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,21 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: odd arguments of ActiveX methods that make and change entities
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-30 (~probe-odd-method-arguments.lsp~, ~-2~, ~-3~, ~probe-made-with-current-properties.lsp~, ~probe-entmake-current-styles.lsp~, ~probe-solid-number-digits.lsp~). Where one answer is given it holds for both products.
+- What the methods make has the current layer, colour, linetype, linetype scale and lineweight, inserts and attributes too. A text has the current style with its width and slant. ~AddMText~ takes the fixed height of the style on AutoCAD.
+- ~entmake~ of a ~TEXT~, ~MTEXT~, ~ATTDEF~ or ~ATTRIB~ without group 7: the style Standard on AutoCAD, the current one on BricsCAD.
+- ~InsertBlock~: a scale of 0 is an error; the rotation is brought within one turn. ~AddArc~ and ~AddCircle~: a radius of 0 or less is an error.
+- ~AddAttribute~: the height is more than 0. AutoCAD takes the modes 0 to 63, and refuses a tag that is empty or has a blank; BricsCAD keeps the last four bits of the mode. The mode 16 sets the last group 280.
+- ~AddMInsertBlock~: counts of 0 or less are errors on AutoCAD, and taken by BricsCAD. The attributes of the block are made.
+- ~AddSpline~: group 70 has the bits 1024 and 32, with 8 for a plane curve and 16 for a straight one; group 210 is the normal of the plane.
+- ~AddHatch~: with the type 0 a name that begins with ~_U~ is a user-defined pattern. BricsCAD refuses other names with the types 0 and 2, AutoCAD takes those of predefined patterns, and keeps the name in capitals.
+- ~Offset~ of a polyline by 0: an error on AutoCAD, a copy on BricsCAD; a line and a circle give a copy on both.
+- ~AddWedge~ takes a negative size as the positive one.
+- An aligned dimension of no length, and a text at the centre of a diametric one, are taken.
+- The boolean of ~AddHatch~: for BricsCAD only ~:vlax-true~ is true and anything else false; AutoCAD takes every number but 0 and the text ~"true"~ as true, and refuses other texts and ~nil~.
+- The numbers of a solid (~Volume~, ~Centroid~, ~MomentOfInertia~ and the others) have all their digits.
 
 *** Measured: values out of range put into ActiveX properties
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-30 (~probe-odd-property-values.lsp~, ~-2~). Where one value is given it holds for both products; an error leaves the object as it was.

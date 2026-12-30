@@ -489,6 +489,13 @@ and a closing SEQEND) owned by the collection's space, and return the
 new block reference's VLA-object."
   (multiple-value-bind (ip name xs ys zs rot)
       (%parse-insert-block-args args "InsertBlock")
+    ;; a call has all of them: each in its place (probe-odd-method-arguments.lsp, 2026-12-30)
+    (when (<= 6 (length args))
+      (%unwrap-com-point (first args) "InsertBlock")
+      (unless (every #'realp (subseq args 2 6)) (funcall '%invalid-argument "InsertBlock" "number"))
+      (when (some #'zerop (list xs ys zs)) (funcall '%invalid-argument "InsertBlock" "scale")))
+    (setf ip (let ((ip (copy-list ip))) (if (third ip) (subseq ip 0 3) (append ip (list 0.0d0))))
+          rot (mod rot (* 2 pi)))
     ;; the path of a drawing: the block of its name, made from it if need be
     (let ((file name))
       (when (%file-name-p file) (setf name (%file-block-name file)))
@@ -500,7 +507,7 @@ new block reference's VLA-object."
          :unknown-block-definition
          "InsertBlock: no block definition named ~A." file)))
     (let ((ename (%place-block host name ip xs ys zs rot
-                               :owner (%space-owner-name collection-kind))))
+                               :owner (%space-owner-name collection-kind) :layer (%current-layer-name host))))
       (unless ename
         (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
          :insert-block-failed
@@ -1911,6 +1918,15 @@ in the collection's space; return its VLA-object."
      :invalid-com-argument "~A expects a number, got ~S." operator-name value))
   (coerce value 'double-float))
 
+(defun %com-radius (value method)
+  "The radius VALUE. AutoCAD 2022: degenerate geometry; BricsCAD takes any."
+  (let ((radius (%com-real-argument value method)))
+    (unless (plusp radius)
+      (%report-member "a radius of 0 or less" "an error" "taken")
+      (unless (eq :bricscad (%current-product))
+        (%automation-error "Automation Error. ~A: the radius is ~A" method radius)))
+    radius))
+
 (defun %model-add-arc (host collection-kind args)
   "ModelSpace.AddArc(Center, Radius, StartAngle, EndAngle): angles in
 radians, stored normalised into [0, 2pi) as entget reports them."
@@ -1921,7 +1937,7 @@ radians, stored normalised into [0, 2pi) as entget reports them."
        host collection-kind
        (list (cons 0 "ARC") (cons 8 (%current-layer-name host))
              (cons 10 (copy-list (%unwrap-com-point center "AddArc")))
-             (cons 40 (%com-real-argument radius "AddArc"))
+             (cons 40 (%com-radius radius "AddArc"))
              (cons 50 (norm (%com-real-argument start "AddArc")))
              (cons 51 (norm (%com-real-argument end "AddArc"))))
        'add-arc))))
@@ -1932,11 +1948,7 @@ radians, stored normalised into [0, 2pi) as entget reports them."
    host collection-kind
    (list (cons 0 "CIRCLE") (cons 8 (%current-layer-name host))
          (cons 10 (copy-list (%unwrap-com-point (first args) "AddCircle")))
-         (cons 40 (let ((radius (%com-real-argument (second args) "AddCircle")))
-                    ;; AutoCAD 2022: degenerate geometry; BricsCAD takes any
-                    (unless (or (plusp radius) (eq :bricscad (%current-product)))
-                      (%automation-error "Automation Error. AddCircle: the radius is ~A" radius))
-                    radius)))
+         (cons 40 (%com-radius (second args) "AddCircle")))
    'add-circle))
 
 (defun %model-add-lwpolyline (host collection-kind args)
@@ -1980,16 +1992,29 @@ stored. The whole six are mapped here: 40 Height, 70 Mode, 3 Prompt,
                        &rest ignore)
       args
     (declare (ignore ignore))
-    (let* ((owner (%space-owner-name collection-kind))
-           (ip (%unwrap-com-point insertion-point "AddAttribute"))
-           (data (list (cons 0 "ATTDEF") (cons 8 "0")
-                       (cons 10 (copy-list ip))
-                       (cons 40 (coerce (if (realp height) height 2.5) 'double-float))
-                       (cons 1 (or (%com-string value) ""))
-                       (cons 3 (or (%com-string prompt) ""))
-                       (cons 2 (or (%com-string tag) ""))
-                       (cons 70 (if (integerp mode) mode 0))
-                       (cons 7 "Standard"))))
+    (let* ((owner (%space-owner-name collection-kind)) (bricscad (%command-bricscad-p))
+           (ip (funcall '%point-argument insertion-point "AddAttribute"))
+           (height (%com-real-argument height "AddAttribute"))
+           (tag (funcall '%string-argument tag)) (value (funcall '%string-argument value)) (prompt (funcall '%string-argument prompt))
+           (data nil))
+      ;; probe-odd-method-arguments.lsp and -3.lsp, 2026-12-30
+      (unless (plusp height) (funcall '%invalid-argument "AddAttribute" "height"))
+      (unless (integerp mode) (funcall '%invalid-argument "AddAttribute" "mode"))
+      (unless (<= 0 mode 63)
+        (%report-member "a mode of AddAttribute less than 0 or more than 63" "an error" "its last four bits")
+        (unless bricscad (funcall '%invalid-argument "AddAttribute" "mode")))
+      (when (or (string= tag "") (find #\Space tag))
+        (%report-member "an attribute's tag that is empty or has a space" "an error" "taken")
+        (unless bricscad (funcall '%invalid-argument "AddAttribute" "tag")))
+      (setf data (append (list (cons 0 "ATTDEF") (cons 8 (%current-layer-name host))
+                               (cons 10 ip) (cons 40 height) (cons 1 value))
+                         ;; that of the class of texts, before the one that locks the place
+                         (when (and (logtest 16 mode) (not bricscad)) (list (cons 280 0)))
+                         (list (cons 3 prompt) (cons 2 tag)
+                               ;; the bits of the locked place and of several lines are not of this group
+                               (cons 70 (logand mode 15)))
+                         (when (and (logtest 16 mode) (not bricscad)) (list (cons 280 1)))
+                         (list (cons 7 (funcall '%current-text-style host)))))
       (multiple-value-bind (entity ename)
           (%host-add-entity host data 'add-attribute owner)
         (declare (ignore entity))

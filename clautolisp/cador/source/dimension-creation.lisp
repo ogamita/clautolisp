@@ -286,10 +286,13 @@ the text, on both of its sides."
          (from (%point-argument from method)) (to (%point-argument to method))
          ;; in the plane of the dimension
          (length (%vlen (%v- (%flat to) (%flat from))))
-         (angle (if (< length 1d-10) 0.0d0 (%angle-of (%v- to from)))))
+         (angle (if (< length 1d-10) 0.0d0 (%angle-of (%v- to from))))
+         (text-point (%point-argument text-point method)))
     (multiple-value-bind (look end)
-        (%linear-look host from to angle (%point-argument text-point method)
+        (%linear-look host from to angle text-point
                       (%dimension-text host (%scaled-measure host length)))
+      ;; BricsCAD: between two points at one place
+      (when (and (%bricscad-p) (< length 1d-10)) (setf end text-point))
       (%dimension-groups host look "AcDbAlignedDimension" 33 (%scaled-measure host length)
                          :at-10 end :at-13 from :at-14 to :points (list from to end)))))
 
@@ -297,7 +300,9 @@ the text, on both of its sides."
   (declare (ignore owner))
   (let* ((method "AddDimRotated")
          (from (%point-argument from method)) (to (%point-argument to method))
-         (angle (%number-argument angle method))
+         (angle (let ((angle (%number-argument angle method)))
+                  (unless (<= 0 angle (* 2 pi)) (%report-member "the angle of a dimension of more than a turn, or less than 0" "within a turn" "as it is"))
+                  (if (%bricscad-p) angle (mod angle (* 2 pi)))))
          (length (abs (reduce #'+ (mapcar #'* (%flat (%v- to from)) (%direction angle))))))
     (multiple-value-bind (look end)
         (%linear-look host from to angle (%point-argument line-point method)
@@ -312,7 +317,7 @@ the text, on both of its sides."
   (declare (ignore owner))
   (let* ((method "AddDimOrdinate")
          (point (%point-argument point method)) (end (%point-argument end method))
-         (x-p (%com-true-p x-axis))
+         (x-p (%truth-argument x-axis method))
          (measure (%scaled-measure host (let ((v (%v- point origin))) (abs (if x-p (first v) (second v))))))
          (text (%dimension-text host measure)))
     (%dimension-groups
@@ -338,7 +343,8 @@ the text, on both of its sides."
   (let* ((method "AddDimDiametric")
          (chord (%point-argument chord method)) (far-chord (%point-argument far-chord method))
          (leader (%number-argument leader method))
-         (measure (%scaled-measure host (%vlen (%v- chord far-chord))))
+         ;; BricsCAD: what it is in the plane
+         (measure (%scaled-measure host (%vlen (if (%bricscad-p) (%flat (%v- chord far-chord)) (%v- chord far-chord)))))
          ;; the character of a diameter
          (sign (if (%bricscad-p) "%%c" "\\U+2205")))
     (multiple-value-bind (look placed)
@@ -415,12 +421,14 @@ line goes through TEXT-POINT, in the sector of RAYS (2 or 4) that has it; POINT 
 of the way on it, or two when the text is outside. With 4, the sides are the lines from FIRST-START and SECOND-START to the ends."
   (let* ((center (%point-argument center method)) (a (%point-argument first-end method))
          (b (%point-argument second-end method)) (at (%point-argument text-point method))
-         (c (%flat center)) (toward (%v- (%flat at) c)) (radius (%vlen toward))
+         (c (%flat center)) (radius (%vlen (%v- (%flat at) c)))
+         ;; a text at the center: probe-odd-method-arguments.lsp and -2.lsp, 2026-12-30
+         (toward (if (plusp radius) (%v- (%flat at) c) (list 1.0d0 (if (and (= rays 4) (%bricscad-p)) 1d-6 -1d-6))))
          (first-angle (%angle-of (%v- (%flat a) c))) (second-angle (%angle-of (%v- (%flat b) c)))
          (angles (if (= rays 4)
                      (list first-angle second-angle (+ first-angle pi) (+ second-angle pi))
                      (list first-angle second-angle))))
-    (when (zerop radius) (%invalid-argument method "text point"))
+    (when (zerop radius) (setf radius 1d-6))
     (multiple-value-bind (start sweep) (%sector angles (%angle-of toward))
       (let* ((measure (if arc (* sweep (%vlen (%v- (%flat a) c))) sweep))
              (text (if arc
@@ -466,6 +474,8 @@ of the way on it, or two when the text is outside. With 4, the sides are the lin
   (multiple-value-bind (points look measure point)
       (%angular-parts host "AddDimAngular" center first-end second-end text-point 4 nil)
     (destructuring-bind (center a b) points
+      ;; a side of no length has no angle
+      (when (some (lambda (end) (< (%vlen (%v- end center)) 1d-10)) (list a b)) (setf measure (if (%bricscad-p) 0.0d0 -1.0d0)))
       (%dimension-groups host look "AcDb2LineAngularDimension" 34 measure
                          :at-10 b :at-13 center :at-14 a :at-15 center :at-16 point
                          :points (list point center center a b)))))
@@ -558,7 +568,10 @@ error when they do not meet."
                         (declare (ignore owner))
                         (append (%entity-head host "3DFACE" "AcDbFace")
                                 (loop for code from 10 for point in points
-                                      collect (cons code (%point-argument point "Add3DFace")))
+                                      ;; BricsCAD: the last corner can lack
+                                      collect (cons code (if (and (= code 13) (null point) (%bricscad-p))
+                                                             (list 0.0d0 0.0d0 0.0d0)
+                                                             (%point-argument point "Add3DFace"))))
                                 (list (cons 70 0)))))
     ("AddShape" 4 4 %add-shape)
     ("AddMInsertBlock" 10 11 ,(lambda (host owner &rest args)

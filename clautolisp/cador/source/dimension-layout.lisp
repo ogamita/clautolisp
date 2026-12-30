@@ -364,7 +364,10 @@ CHORD, to the TEXT at LEADER from it, or after two arrowheads and a gap when tha
 (defun %outer-round-look (host center chord far-chord leader text)
   (let* ((m (%measures host text)) (arrow (m-arrow m)) (gap (m-gap m)) (width (m-width m))
          (radius (%vlen (%v- chord center)))
-         (out (if (plusp radius) (%vunit (%v- chord center)) (list 1.0d0 0.0d0)))
+         ;; a leader of less than nothing: BricsCAD takes its length, AutoCAD draws it into the circle (probe-odd-method-arguments.lsp,
+         ;; 2026-12-30; the place of the text and the flags alone are measured)
+         (backwards (and (minusp leader) (not (%bricscad-p)))) (leader (abs leader))
+         (out (%v* (if backwards -1 1) (if (plusp radius) (%vunit (%v- chord center)) (list 1.0d0 0.0d0))))
          (level (< (abs (second out)) (sin +hook-angle+)))
          (turn (%text-turn))
          (horizontal (or turn (and (%slanted-p (%angle-of out)) (%horizontal-text-p host t))))
@@ -392,7 +395,7 @@ CHORD, to the TEXT at LEADER from it, or after two arrowheads and a gap when tha
                        (t leader)))
          ;; a radius of AutoCAD is as if there were no leader when it is too short
          (placed (and (plusp leader)
-                      (or by-hand far-chord (%bricscad-p) (> leader (+ (* 2 arrow) half)))))
+                      (or by-hand far-chord backwards (%bricscad-p) (> leader (+ (* 2 arrow) half)))))
          (reach (if placed (max leader least) least))
          (corner (%along chord reach out))
          ;; the commands of AutoCAD: a text that has no room at the pick is not one that was placed

@@ -713,6 +713,10 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
   (declare (ignore owner))
   (let ((point (%point-argument point "AddTable")) (rows (%com-plain rows)) (columns (%com-plain columns))
         (height (%number-argument height "AddTable")) (width (%number-argument width "AddTable")))
+    (when (and (< height 0) (not (%bricscad-p)))
+      (%report-member "a height of less than 0 for the rows of a table" "as high as they must be" "an error")
+      ;; probe-odd-method-arguments-2.lsp, 2026-12-30
+      (setf height 1d-3))
     (unless (and (integerp rows) (integerp columns) (plusp rows) (plusp columns) (plusp height) (plusp width))
       (%invalid-argument "AddTable" "size"))
     (let* ((style (or (%table-style-handle host (or style-name (%sysvar-value host "CTABLESTYLE" nil) "Standard"))

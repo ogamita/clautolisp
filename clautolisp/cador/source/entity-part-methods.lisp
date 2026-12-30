@@ -249,7 +249,7 @@
     (%automation-error "Automation Error. SetPattern: the hatch is a gradient"))
   (let* ((data (entity-handle-data entity))
          (scale (%group data 41)) (angle (%group data 52))
-         (new (%add-hatch host nil type name (eql 1 (%group data 71)))))
+         (new (%add-hatch host nil type name 0)))
     (flet ((pattern (data) (member 75 data :key #'car)))
       (setf (entity-handle-data entity)
             (append (%put-groups (ldiff data (pattern data)) 2 (%group new 2) 70 (%group new 70))
@@ -401,9 +401,16 @@
   "Add3DMesh(M, N, PointsMatrix)."
   (let ((points (%points-argument points "Add3DMesh" :minimum 1))
         (rows (%com-plain rows)) (columns (%com-plain columns)))
-    (unless (and (integerp rows) (integerp columns) (<= 2 rows 256) (<= 2 columns 256)
-                 (= (* rows columns) (length points)))
+    ;; probe-odd-method-arguments-3.lsp, 2026-12-30
+    (unless (and (integerp rows) (integerp columns)
+                 (case (%current-product)
+                   (:autocad (and (<= -32768 rows 32767) (<= -32768 columns 32767) (<= 4 (length points))))
+                   (:bricscad (and (<= 2 rows 256) (<= 2 columns 256)))
+                   (t (and (<= 2 rows 256) (<= 2 columns 256) (= (* rows columns) (length points))))))
       (%invalid-argument "Add3DMesh" "number of points"))
+    (unless (and (<= 2 rows 256) (<= 2 columns 256) (= (* rows columns) (length points)))
+      (%report-member "another number of points of a mesh than its rows and columns make, or fewer than 2 rows or columns"
+                      "taken when there are four points" "taken when there are 2 to 256 rows and columns"))
     (%add-mesh host owner "Add3DMesh" "AcDbPolygonMesh" "AcDbPolygonMeshVertex"
                (list (cons 70 16) (cons 71 rows) (cons 72 columns))
                (loop for point in points collect (list (cons 10 point) (cons 70 64))))))
@@ -425,14 +432,17 @@ before an edge that does not show."
 
 (defun %add-tolerance (host owner text point direction)
   (declare (ignore owner))
-  (let ((direction (%point-argument direction "AddTolerance")))
-    (when (zerop (%vlen direction)) (%invalid-argument "AddTolerance" "direction"))
+  (let* ((direction (%point-argument direction "AddTolerance")) (length (%vlen direction)))
+    (unless (and (< (abs (- length 1)) 1d-9) (zerop (third direction)))
+      (%report-member "a direction of a tolerance that is not one long or not in the plane" "one long, or an error when it is not in the plane"
+                      "as it is"))
+    (unless (or (zerop (third direction)) (%bricscad-p)) (%invalid-argument "AddTolerance" "direction"))
     (append (%entity-head host "TOLERANCE" "AcDbFcf")
             (list (cons 3 (or (%sysvar-value host "DIMSTYLE" nil) "Standard"))
                   (cons 10 (%point-argument point "AddTolerance"))
                   (cons 1 (%string-argument text))
                   (cons 210 (list 0.0d0 0.0d0 1.0d0))
-                  (cons 11 (%tidy (%vunit direction)))))))
+                  (cons 11 (if (or (zerop length) (%bricscad-p)) direction (%tidy (%vunit direction))))))))
 
 (define-entity-property "MVertexCount" (:polygon-mesh) :get (%group data 71 0))
 (define-entity-property "NVertexCount" (:polygon-mesh) :get (%group data 72 0))
