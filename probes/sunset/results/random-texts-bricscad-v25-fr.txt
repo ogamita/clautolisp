@@ -1,0 +1,2022 @@
+product "BricsCAD"
+(RTOS -2.598e+16 3 2) -> "-2.60E+16" errno 0
+(RTOS -44.1222 3 5) -> "-3'-8.12220\"" errno 0
+(RTOS 71 2 1) -> "71.0" errno 0
+(RTOS 34.5673 2 2) -> "34.57" errno 0
+(RTOS -90 4 6) -> "-7'-6\"" errno 0
+(RTOS 0.05 4 0) -> "0\"" errno 0
+(RTOS -1.5707963 5 4) -> "-1 9/16" errno 0
+(RTOS 81 5 3) -> "81" errno 0
+(RTOS -13.08407 2 3) -> "-13.084" errno 0
+(RTOS 0.15 2 2) -> "0.15" errno 0
+(RTOS 11.999 2 3) -> "11.999" errno 0
+(RTOS 269 3 2) -> "22'-5.00\"" errno 0
+(RTOS 259 5 3) -> "259" errno 0
+(RTOS -952.0 3 7) -> "-79'-4.0000000\"" errno 0
+(RTOS -177.0 4 7) -> "-14'-9\"" errno 0
+(RTOS 534.986 4 6) -> "44'-6 63/64\"" errno 0
+(RTOS -15.63834 3 3) -> "-1'-3.638\"" errno 0
+(RTOS 11.999 5 0) -> "12" errno 0
+(RTOS -1146.2417 5 1) -> "-1146" errno 0
+(RTOS -143 5 5) -> "-143" errno 0
+(RTOS 8317.0 5 3) -> "8317" errno 0
+(RTOS 0.5 4 2) -> "1/2\"" errno 0
+(RTOS -388.1863 3 4) -> "-32'-4.1863\"" errno 0
+(RTOS 1452.25 3 2) -> "121'-0.25\"" errno 0
+(RTOS 222 4 5) -> "18'-6\"" errno 0
+(RTOS -136 4 3) -> "-11'-4\"" errno 0
+(RTOS 1580.28 1 0) -> "2E+03" errno 0
+(RTOS -2.474e-12 3 2) -> "0.00\"" errno 0
+(RTOS 26.22 2 1) -> "26.2" errno 0
+(RTOS -39.664 2 1) -> "-39.7" errno 0
+(RTOS 0.05 2 7) -> "0.0500000" errno 0
+(RTOS -30.329447 3 7) -> "-2'-6.3294470\"" errno 0
+(RTOS 14.6233 3 6) -> "1'-2.623300\"" errno 0
+(RTOS -43.58683 5 5) -> "-43 19/32" errno 0
+(RTOS -31.4 3 6) -> "-2'-7.400000\"" errno 0
+(RTOS 2.5 2 0) -> "3" errno 0
+(RTOS 296 3 3) -> "24'-8.000\"" errno 0
+(RTOS -34 5 7) -> "-34" errno 0
+(RTOS 3.14159265 4 3) -> "3 1/8\"" errno 0
+(RTOS 0.15 3 3) -> "0.150\"" errno 0
+(RTOS 3.14159265 2 5) -> "3.14159" errno 0
+(RTOS 15.801 5 0) -> "16" errno 0
+(RTOS -764.6512 1 4) -> "-7.6465E+02" errno 0
+(RTOS 8.856 1 2) -> "8.86E+00" errno 0
+(RTOS -1.5707963 3 1) -> "-1.6\"" errno 0
+(RTOS 0.05 5 4) -> "1/16" errno 0
+(RTOS 48.214934 3 3) -> "4'-0.215\"" errno 0
+(RTOS -122 2 1) -> "-122.0" errno 0
+(RTOS 228200000.0 2 1) -> "228200000.0" errno 0
+(RTOS 255 1 1) -> "2.6E+02" errno 0
+(RTOS -51 3 4) -> "-4'-3.0000\"" errno 0
+(RTOS 21.28323 3 0) -> "1'-9\"" errno 0
+(RTOS -2.358666 1 4) -> "-2.3587E+00" errno 0
+(RTOS -473.4517 1 4) -> "-4.7345E+02" errno 0
+(RTOS -21.0967 4 4) -> "-1'-9 1/8\"" errno 0
+(RTOS 4216000.0 4 3) -> "351333'-4\"" errno 0
+(RTOS -104 3 5) -> "-8'-8.00000\"" errno 0
+(RTOS -9.8913 4 4) -> "-9 7/8\"" errno 0
+(RTOS -365.1 2 0) -> "-365" errno 0
+(RTOS 5.9999999 2 4) -> "6.0000" errno 0
+(RTOS 8141000.0 4 0) -> "678416'-8\"" errno 0
+(RTOS -271 1 4) -> "-2.7100E+02" errno 0
+(RTOS -125 2 0) -> "-125" errno 0
+(RTOS 30.17344 3 5) -> "2'-6.17344\"" errno 0
+(RTOS -301.3018 1 3) -> "-3.013E+02" errno 0
+(RTOS 43.65053 4 6) -> "3'-7 21/32\"" errno 0
+(RTOS 70 1 6) -> "7.000000E+01" errno 0
+(RTOS -34.31385 1 1) -> "-3.4E+01" errno 0
+(RTOS 359.99999 5 2) -> "360" errno 0
+(RTOS 26 3 6) -> "2'-2.000000\"" errno 0
+(RTOS 13.687 5 2) -> "13 3/4" errno 0
+(RTOS 87520.0 5 2) -> "87520" errno 0
+(RTOS 1226.381 4 4) -> "102'-2 3/8\"" errno 0
+(RTOS -238 3 0) -> "-19'-10\"" errno 0
+(RTOS -222 3 2) -> "-18'-6.00\"" errno 0
+(RTOS -169 5 5) -> "-169" errno 0
+(RTOS -74 2 1) -> "-74.0" errno 0
+(RTOS 146.43 2 0) -> "146" errno 0
+(RTOS -29 3 1) -> "-2'-5.0\"" errno 0
+(RTOS 1958.9647 5 3) -> "1959" errno 0
+(RTOS -45.8957 3 0) -> "-3'-10\"" errno 0
+(RTOS 38.176 1 7) -> "3.8176000E+01" errno 0
+(RTOS 5.9999999 4 1) -> "6\"" errno 0
+(RTOS 176.266 5 2) -> "176 1/4" errno 0
+(RTOS 147.4 5 7) -> "147 51/128" errno 0
+(RTOS 12.0 2 3) -> "12.000" errno 0
+(RTOS 1497.2494 2 0) -> "1497" errno 0
+(RTOS -26.440725 4 3) -> "-2'-2 1/2\"" errno 0
+(RTOS 1.5707963 2 0) -> "2" errno 0
+(RTOS 11.999 3 6) -> "11.999000\"" errno 0
+(RTOS 74 2 3) -> "74.000" errno 0
+(RTOS -0.04289 5 0) -> "0" errno 0
+(RTOS 10.2463 4 6) -> "10 1/4\"" errno 0
+(RTOS 73130000.0 4 4) -> "6094166'-8\"" errno 0
+(RTOS 1922.7394 2 2) -> "1922.74" errno 0
+(RTOS 46.08 2 7) -> "46.0800000" errno 0
+(RTOS 33.89161 1 7) -> "3.3891610E+01" errno 0
+(RTOS 46.270979 5 6) -> "46 17/64" errno 0
+(RTOS 1782.329 2 4) -> "1782.3290" errno 0
+(RTOS 45.75834 1 4) -> "4.5758E+01" errno 0
+(RTOS 1.5707963 2 5) -> "1.57080" errno 0
+(RTOS 1.5707963 5 2) -> "1 1/2" errno 0
+(RTOS -36.11 2 1) -> "-36.1" errno 0
+(RTOS -269 5 7) -> "-269" errno 0
+(RTOS -8.2 3 6) -> "-8.200000\"" errno 0
+(RTOS -12.943 3 3) -> "-1'-0.943\"" errno 0
+(RTOS 359.99999 3 4) -> "30'" errno 0
+(RTOS -47.50003 2 5) -> "-47.50003" errno 0
+(RTOS 0.15 3 6) -> "0.150000\"" errno 0
+(RTOS 39 1 6) -> "3.900000E+01" errno 0
+(RTOS 40.1886 1 7) -> "4.0188600E+01" errno 0
+(RTOS -90 3 5) -> "-7'-6.00000\"" errno 0
+(RTOS 47 1 7) -> "4.7000000E+01" errno 0
+(RTOS -30.094 5 5) -> "-30 3/32" errno 0
+(RTOS -209 5 4) -> "-209" errno 0
+(RTOS 3.14159265 3 1) -> "3.1\"" errno 0
+(RTOS 1.5707963 2 6) -> "1.570796" errno 0
+(RTOS -129 3 7) -> "-10'-9.0000000\"" errno 0
+(RTOS 826.105 3 6) -> "68'-10.105000\"" errno 0
+(RTOS 626.6 1 4) -> "6.2660E+02" errno 0
+(RTOS 0 3 0) -> "0\"" errno 0
+(RTOS -35.9 5 6) -> "-35 29/32" errno 0
+(RTOS -0.03115 3 3) -> "-0.031\"" errno 0
+(RTOS -5.896e-08 5 6) -> "0" errno 0
+(RTOS 6.337735 3 5) -> "6.33774\"" errno 0
+(RTOS 222 2 0) -> "222" errno 0
+(RTOS 8.323e+16 4 0) -> "8E+16" errno 0
+(RTOS 34.2 5 2) -> "34 1/4" errno 0
+(RTOS 1444.115 5 1) -> "1444" errno 0
+(RTOS -44.6 5 2) -> "-44 1/2" errno 0
+(RTOS 42.0929 4 1) -> "3'-6\"" errno 0
+(RTOS -1753.2 5 6) -> "-1753 13/64" errno 0
+(RTOS -6 4 6) -> "-6\"" errno 0
+(RTOS 248 5 1) -> "248" errno 0
+(RTOS 11.999 5 4) -> "12" errno 0
+(RTOS 0.5 5 0) -> "1" errno 0
+(RTOS 33.174101 3 5) -> "2'-9.17410\"" errno 0
+(RTOS -5.683 2 3) -> "-5.683" errno 0
+(RTOS 2.5 4 5) -> "2 1/2\"" errno 0
+(RTOS 1017.183 3 1) -> "84'-9.2\"" errno 0
+(RTOS -236 1 0) -> "-2E+02" errno 0
+(RTOS 11.999 2 0) -> "12" errno 0
+(RTOS -300 1 6) -> "-3.000000E+02" errno 0
+(RTOS 270 1 5) -> "2.70000E+02" errno 0
+(RTOS -19.4 3 3) -> "-1'-7.400\"" errno 0
+(RTOS 40.3 2 6) -> "40.300000" errno 0
+(RTOS 81040000000.0 5 1) -> "8.1E+10" errno 0
+(RTOS -27.5 5 0) -> "-28" errno 0
+(RTOS -151 3 0) -> "-12'-7\"" errno 0
+(RTOS -36.452 4 1) -> "-3'-0 1/2\"" errno 0
+(RTOS -221 3 2) -> "-18'-5.00\"" errno 0
+(RTOS -243 1 1) -> "-2.4E+02" errno 0
+(RTOS -222 1 4) -> "-2.2200E+02" errno 0
+(RTOS 7748000000000.0 2 1) -> "7748000000000.0" errno 0
+(RTOS -16.729885 2 2) -> "-16.73" errno 0
+(RTOS 39.817 5 1) -> "40" errno 0
+(RTOS -1444.3 2 7) -> "-1444.3000000" errno 0
+(RTOS 120 3 2) -> "10'" errno 0
+(RTOS -740.82 3 0) -> "-61'-9\"" errno 0
+(RTOS -6.8 3 4) -> "-6.8000\"" errno 0
+(RTOS 5.9999999 1 2) -> "6.00E+00" errno 0
+(RTOS -1341.2 2 6) -> "-1341.200000" errno 0
+(RTOS 1902.2012 4 5) -> "158'-6 3/16\"" errno 0
+(RTOS 0.5 5 5) -> "1/2" errno 0
+(RTOS -141 5 7) -> "-141" errno 0
+(RTOS 0.05 3 3) -> "0.050\"" errno 0
+(RTOS -1e-05 4 3) -> "0\"" errno 0
+(RTOS 35.3 3 0) -> "2'-11\"" errno 0
+(RTOS 89 3 3) -> "7'-5.000\"" errno 0
+(RTOS -1.043e-05 3 7) -> "-0.0000104\"" errno 0
+(RTOS 205 5 7) -> "205" errno 0
+(RTOS 1.5 4 0) -> "2\"" errno 0
+(RTOS 5.9999999 1 7) -> "5.9999999E+00" errno 0
+(RTOS 36 5 7) -> "36" errno 0
+(RTOS -708.0 3 4) -> "-59'" errno 0
+(RTOS 193 3 5) -> "16'-1.00000\"" errno 0
+(RTOS -63 5 6) -> "-63" errno 0
+(RTOS -10.6 1 2) -> "-1.06E+01" errno 0
+(RTOS 0.15 3 4) -> "0.1500\"" errno 0
+(RTOS -1085.8106 2 1) -> "-1085.8" errno 0
+(RTOS 0.15 3 5) -> "0.15000\"" errno 0
+(RTOS -229 3 6) -> "-19'-1.000000\"" errno 0
+(RTOS -101 3 0) -> "-8'-5\"" errno 0
+(RTOS -231 1 3) -> "-2.310E+02" errno 0
+(RTOS 25 4 1) -> "2'-1\"" errno 0
+(RTOS -1.9174 5 4) -> "-1 15/16" errno 0
+(RTOS 1.5707963 4 3) -> "1 5/8\"" errno 0
+(RTOS 0.125 4 3) -> "1/8\"" errno 0
+(RTOS 135 4 1) -> "11'-3\"" errno 0
+(RTOS 5.9999999 2 5) -> "6.00000" errno 0
+(RTOS 163 5 7) -> "163" errno 0
+(RTOS -10.9014 3 3) -> "-10.901\"" errno 0
+(RTOS 1.5 3 2) -> "1.50\"" errno 0
+(RTOS -1560.3237 1 4) -> "-1.5603E+03" errno 0
+(RTOS 44.21 2 2) -> "44.21" errno 0
+(RTOS 41.187871 5 2) -> "41 1/4" errno 0
+(RTOS -1915.159 3 4) -> "-159'-7.1590\"" errno 0
+(RTOS 8.11562 4 0) -> "8\"" errno 0
+(RTOS -13 4 5) -> "-1'-1\"" errno 0
+(RTOS 0.05 2 5) -> "0.05000" errno 0
+(RTOS -1.5707963 1 3) -> "-1.571E+00" errno 0
+(RTOS -284 5 2) -> "-284" errno 0
+(RTOS -10.598841 1 2) -> "-1.06E+01" errno 0
+(RTOS -884.7 4 0) -> "-73'-9\"" errno 0
+(RTOS 0.05 1 5) -> "5.00000E-02" errno 0
+(RTOS -36 3 3) -> "-3'" errno 0
+(RTOS 0.5 4 6) -> "1/2\"" errno 0
+(RTOS 12.0 4 5) -> "1'" errno 0
+(RTOS -112 3 6) -> "-9'-4.000000\"" errno 0
+(RTOS 24.713284 4 7) -> "2'-0 91/128\"" errno 0
+(RTOS 5.9999999 4 0) -> "6\"" errno 0
+(RTOS -1.5707963 5 1) -> "-1 1/2" errno 0
+(RTOS -43.465 2 7) -> "-43.4650000" errno 0
+(RTOS 812.6769 4 1) -> "67'-8 1/2\"" errno 0
+(RTOS 6.283185307 5 5) -> "6 9/32" errno 0
+(RTOS 2.5 2 6) -> "2.500000" errno 0
+(RTOS 11.999 4 3) -> "1'" errno 0
+(RTOS 212 2 0) -> "212" errno 0
+(RTOS 30.11266 1 6) -> "3.011266E+01" errno 0
+(RTOS -697.6 2 3) -> "-697.600" errno 0
+(RTOS 83.89 2 2) -> "83.89" errno 0
+(RTOS -32 2 0) -> "-32" errno 0
+(RTOS -8.864e+17 2 2) -> "-8.86E+17" errno 0
+(RTOS -32.9621 1 4) -> "-3.2962E+01" errno 0
+(RTOS -1288.6 2 4) -> "-1288.6000" errno 0
+(RTOS 1038.7 4 2) -> "86'-6 3/4\"" errno 0
+(RTOS 2.264e-12 5 4) -> "0" errno 0
+(RTOS 2.5 3 6) -> "2.500000\"" errno 0
+(RTOS -143 5 2) -> "-143" errno 0
+(RTOS 3.14159265 1 2) -> "3.14E+00" errno 0
+(RTOS -82 4 4) -> "-6'-10\"" errno 0
+(RTOS 51110000.0 5 4) -> "51110000" errno 0
+(RTOS -777200.0 1 1) -> "-7.8E+05" errno 0
+(RTOS -285 1 5) -> "-2.85000E+02" errno 0
+(RTOS 41.8 1 4) -> "4.1800E+01" errno 0
+(RTOS 1828.2 4 4) -> "152'-4 3/16\"" errno 0
+(RTOS 6.283185307 3 6) -> "6.283185\"" errno 0
+(RTOS 79.72 3 0) -> "6'-8\"" errno 0
+(RTOS -36.2 2 3) -> "-36.200" errno 0
+(RTOS -24.3 5 7) -> "-24 19/64" errno 0
+(RTOS -762.91 1 5) -> "-7.62910E+02" errno 0
+(RTOS 944.562 2 5) -> "944.56200" errno 0
+(RTOS -1914.64 1 2) -> "-1.91E+03" errno 0
+(RTOS -211 4 7) -> "-17'-7\"" errno 0
+(RTOS -215 2 5) -> "-215.00000" errno 0
+(RTOS -10.95 1 7) -> "-1.0950000E+01" errno 0
+(RTOS 249 1 1) -> "2.5E+02" errno 0
+(RTOS -1247.902 2 2) -> "-1247.90" errno 0
+(RTOS 39.044336 1 5) -> "3.90443E+01" errno 0
+(RTOS 758.884 2 1) -> "758.9" errno 0
+(RTOS 22.4 5 0) -> "22" errno 0
+(RTOS 1550.23 4 7) -> "129'-2 29/128\"" errno 0
+(RTOS -26.96837 3 4) -> "-2'-2.9684\"" errno 0
+(RTOS 160 1 7) -> "1.6000000E+02" errno 0
+(RTOS 246 1 2) -> "2.46E+02" errno 0
+(RTOS 0.05 1 2) -> "5.00E-02" errno 0
+(RTOS 10.7044 2 0) -> "11" errno 0
+(RTOS 1856.417 5 6) -> "1856 27/64" errno 0
+(RTOS -1.5707963 3 2) -> "-1.57\"" errno 0
+(RTOS 6.966e-11 5 1) -> "0" errno 0
+(RTOS -536.5 5 6) -> "-536 1/2" errno 0
+(RTOS -47.78477 1 4) -> "-4.7785E+01" errno 0
+(RTOS -59 2 4) -> "-59.0000" errno 0
+(RTOS -30.5 2 1) -> "-30.5" errno 0
+(RTOS -16.3 5 4) -> "-16 5/16" errno 0
+(RTOS 108 3 4) -> "9'" errno 0
+(RTOS 0.99999 3 1) -> "1.0\"" errno 0
+(RTOS -205 1 6) -> "-2.050000E+02" errno 0
+(RTOS 269 5 2) -> "269" errno 0
+(RTOS -1e-05 5 4) -> "0" errno 0
+(RTOS -1e-05 3 2) -> "0.00\"" errno 0
+(RTOS 43.0 2 2) -> "43.00" errno 0
+(RTOS -100 1 1) -> "-1.0E+02" errno 0
+(RTOS 1015.84 5 0) -> "1016" errno 0
+(RTOS 1.809896 2 2) -> "1.81" errno 0
+(RTOS -34.3 3 0) -> "-2'-10\"" errno 0
+(RTOS -809.2 5 2) -> "-809 1/4" errno 0
+(RTOS 43280000000000.0 3 3) -> "4.328E+13" errno 0
+(RTOS 1.5 2 4) -> "1.5000" errno 0
+(RTOS -33.477062 4 3) -> "-2'-9 1/2\"" errno 0
+(RTOS 282 5 3) -> "282" errno 0
+(RTOS 13 3 2) -> "1'-1.00\"" errno 0
+(RTOS -247 5 5) -> "-247" errno 0
+(RTOS 144.0 2 2) -> "144.00" errno 0
+(RTOS 97 1 2) -> "9.70E+01" errno 0
+(RTOS -1.046e-06 1 6) -> "-1.046000E-06" errno 0
+(RTOS -3309000.0 4 2) -> "-275750'" errno 0
+(RTOS -208 1 6) -> "-2.080000E+02" errno 0
+(RTOS -1e-05 3 3) -> "0.000\"" errno 0
+(RTOS -37.9 5 5) -> "-37 29/32" errno 0
+(RTOS 6.283185307 2 3) -> "6.283" errno 0
+(RTOS -109 2 2) -> "-109.00" errno 0
+(RTOS 0.125 4 2) -> "1/4\"" errno 0
+(RTOS 0.05 5 6) -> "3/64" errno 0
+(RTOS 0.99999 5 4) -> "1" errno 0
+(RTOS -35.125 5 1) -> "-35" errno 0
+(RTOS 48.3 4 7) -> "4'-0 19/64\"" errno 0
+(RTOS 13.18759 5 3) -> "13 1/4" errno 0
+(RTOS 0.15 4 4) -> "1/8\"" errno 0
+(RTOS -588.175 3 0) -> "-49'" errno 0
+(ANGTOS -1e-05 2 5) -> "399.99936g" errno 0
+(ANGTOS 44.04143 3 7) -> "0.0591328r" errno 0
+(ANGTOS 45 1 4) -> "58d18'36\"" errno 0
+(ANGTOS -13.38 4 1) -> "S 43d23' E" errno 0
+(ANGTOS -35580000000.0 3 5) -> "4.96600r" errno 0
+(ANGTOS 0.5 3 0) -> "1r" errno 0
+(ANGTOS -1.5707963 4 7) -> "S 0d0'0.006\" E" errno 0
+(ANGTOS -118 1 3) -> "79d5'53\"" errno 0
+(ANGTOS 176 1 2) -> "4d3'" errno 0
+(ANGTOS -330.0 4 5) -> "N 82d23'33.9\" W" errno 0
+(ANGTOS -199200000000.0 2 4) -> "37.7792g" errno 0
+(ANGTOS 11.999 2 4) -> "363.8801g" errno 0
+(ANGTOS 37.21 3 0) -> "6r" errno 0
+(ANGTOS -174 3 0) -> "2r" errno 0
+(ANGTOS 0.125 0 1) -> "7.2" errno 0
+(ANGTOS -3.752003 2 6) -> "161.140070g" errno 0
+(ANGTOS -234 4 2) -> "S 2d47' E" errno 0
+(ANGTOS -185 0 3) -> "200.281" errno 0
+(ANGTOS 27.0352 2 7) -> "121.1142870g" errno 0
+(ANGTOS -35.52 4 3) -> "N 34d51'14\" W" errno 0
+(ANGTOS -32.08459 1 2) -> "321d41'" errno 0
+(ANGTOS -8.451e-10 3 4) -> "6.2832r" errno 0
+(ANGTOS 1.549e-05 4 3) -> "N 89d59'57\" E" errno 0
+(ANGTOS 12.00488 3 5) -> "5.72169r" errno 0
+(ANGTOS -273.07 1 6) -> "194d14'29.36\"" errno 0
+(ANGTOS 13.92 2 7) -> "86.1747231g" errno 0
+(ANGTOS 111 4 2) -> "S 30d10' W" errno 0
+(ANGTOS -864.6 0 2) -> "142.07" errno 0
+(ANGTOS 164 1 0) -> "37d" errno 0
+(ANGTOS 11.132708 2 0) -> "309g" errno 0
+(ANGTOS 280 2 6) -> "225.353626g" errno 0
+(ANGTOS 1919.5593 1 5) -> "182d38'47.1\"" errno 0
+(ANGTOS 45.0 3 1) -> "1.0r" errno 0
+(ANGTOS 359.99999 1 5) -> "106d28'48.2\"" errno 0
+(ANGTOS -230 0 5) -> "141.97071" errno 0
+(ANGTOS -1001.485 3 0) -> "4r" errno 0
+(ANGTOS -4.797e-08 0 4) -> "360.0000" errno 0
+(ANGTOS -181 4 1) -> "N 20d32' E" errno 0
+(ANGTOS -67 0 1) -> "121.2" errno 0
+(ANGTOS -266 1 1) -> "239d19'" errno 0
+(ANGTOS -1e-05 4 4) -> "S 89d59'58\" E" errno 0
+(ANGTOS -18.9684 1 7) -> "353d11'26.649\"" errno 0
+(ANGTOS -1.5707963 0 0) -> "270" errno 0
+(ANGTOS -171.2259 4 0) -> "S 1d W" errno 0
+(ANGTOS 221 1 3) -> "62d22'2\"" errno 0
+(ANGTOS 0.125 3 5) -> "0.12500r" errno 0
+(ANGTOS -8.7 3 7) -> "3.8663706r" errno 0
+(ANGTOS 299 1 2) -> "211d26'" errno 0
+(ANGTOS 1.41338 4 6) -> "N 9d1'9.45\" E" errno 0
+(ANGTOS 144.0 2 6) -> "367.324722g" errno 0
+(ANGTOS -1e-05 1 4) -> "359d59'58\"" errno 0
+(ANGTOS 175 1 1) -> "306d46'" errno 0
+(ANGTOS 0.15 4 1) -> "N 81d24' E" errno 0
+(ANGTOS 28.08 4 3) -> "N 78d51'56\" W" errno 0
+(ANGTOS 48.583 3 3) -> "4.601r" errno 0
+(ANGTOS 33 3 2) -> "1.58r" errno 0
+(ANGTOS -18.19 0 4) -> "37.7898" errno 0
+(ANGTOS 39.6248 4 2) -> "N 20d20' W" errno 0
+(ANGTOS 0.15 0 7) -> "8.5943669" errno 0
+(ANGTOS 122 2 4) -> "166.7612g" errno 0
+(ANGTOS 0.5 3 2) -> "0.50r" errno 0
+(ANGTOS 1.1 0 4) -> "63.0254" errno 0
+(ANGTOS -26.45 2 7) -> "316.1407021g" errno 0
+(ANGTOS 36.3 1 4) -> "279d50'12\"" errno 0
+(ANGTOS 1.5 2 6) -> "95.492966g" errno 0
+(ANGTOS 1.5 0 0) -> "86" errno 0
+(ANGTOS -567.2 0 2) -> "261.83" errno 0
+(ANGTOS 0.5 3 7) -> "0.5000000r" errno 0
+(ANGTOS 14.05683 4 0) -> "N 5d E" errno 0
+(ANGTOS 42.94195 0 3) -> "300.392" errno 0
+(ANGTOS -5.297388 4 3) -> "N 33d31'5\" E" errno 0
+(ANGTOS 11.999 0 4) -> "327.4921" errno 0
+(ANGTOS 45.7388 0 7) -> "100.6402000" errno 0
+(ANGTOS 144.0 2 7) -> "367.3247221g" errno 0
+(ANGTOS 1016.01 1 4) -> "253d5'6\"" errno 0
+(ANGTOS -6.17133 3 3) -> "0.112r" errno 0
+(ANGTOS 8.989e-10 2 6) -> "0.000000g" errno 0
+(ANGTOS 6.283185307 4 4) -> "E" errno 0
+(ANGTOS 79 4 1) -> "S 63d38' W" errno 0
+(ANGTOS 1713.8 0 3) -> "273.507" errno 0
+(ANGTOS -36.657 0 2) -> "59.71" errno 0
+(ANGTOS -23 1 5) -> "122d11'49.5\"" errno 0
+(ANGTOS -0.342 1 5) -> "340d24'17.4\"" errno 0
+(ANGTOS 0.99999 3 6) -> "0.999990r" errno 0
+(ANGTOS 1.5 4 0) -> "N 4d E" errno 0
+(ANGTOS -128 3 1) -> "3.9r" errno 0
+(ANGTOS 127 4 1) -> "N 13d26' E" errno 0
+(ANGTOS -45.792 1 5) -> "256d18'42.0\"" errno 0
+(ANGTOS -15.474 1 6) -> "193d24'18.39\"" errno 0
+(ANGTOS 24.689651 0 3) -> "334.613" errno 0
+(ANGTOS 1040.0 4 5) -> "S 82d23'21.5\" W" errno 0
+(ANGTOS 0.05 0 0) -> "3" errno 0
+(ANGTOS -175 4 2) -> "N 36d46' E" errno 0
+(ANGTOS 19.622423 0 4) -> "44.2820" errno 0
+(ANGTOS -100 1 5) -> "30d25'19.4\"" errno 0
+(ANGTOS 1611.09 0 1) -> "148.7" errno 0
+(ANGTOS 3.14159265 0 2) -> "180.00" errno 0
+(ANGTOS 247.63 1 4) -> "148d9'14\"" errno 0
+(ANGTOS 2.899 2 1) -> "184.6g" errno 0
+(ANGTOS 188 1 1) -> "331d36'" errno 0
+(ANGTOS -859300000000000.0 4 7) -> "N 29d45'4.792\" W" errno 0
+(ANGTOS -199 2 0) -> "131g" errno 0
+(ANGTOS 7 0 0) -> "41" errno 0
+(ANGTOS 1406.3 4 0) -> "S 25d E" errno 0
+(ANGTOS 73 4 3) -> "S 47d24'29\" W" errno 0
+(ANGTOS -41.120748 1 7) -> "163d57'16.881\"" errno 0
+(ANGTOS -283 0 0) -> "345" errno 0
+(ANGTOS 5.9999999 2 2) -> "381.97g" errno 0
+(ANGTOS 1.912324 2 6) -> "121.742327g" errno 0
+(ANGTOS 62 2 3) -> "347.043g" errno 0
+(ANGTOS -5649000.0 3 0) -> "5r" errno 0
+(ANGTOS 148 3 1) -> "3.5r" errno 0
+(ANGTOS 37.57918 4 0) -> "S 83d E" errno 0
+(ANGTOS -267 4 1) -> "S 87d58' W" errno 0
+(ANGTOS 2.5 2 7) -> "159.1549431g" errno 0
+(ANGTOS 6 1 1) -> "343d46'" errno 0
+(ANGTOS -1.5707963 2 2) -> "300.00g" errno 0
+(ANGTOS -40 3 0) -> "4r" errno 0
+(ANGTOS 696.8683 3 0) -> "6r" errno 0
+(ANGTOS 29.653959 0 3) -> "259.047" errno 0
+(ANGTOS 12.0 0 4) -> "327.5494" errno 0
+(ANGTOS 203 2 5) -> "123.38138g" errno 0
+(ANGTOS 8.848e+16 4 7) -> "S 38d47'53.209\" E" errno 0
+(ANGTOS -13.19355 0 6) -> "324.065268" errno 0
+(ANGTOS 31.581 1 2) -> "9d27'" errno 0
+(ANGTOS 6.283185307 1 0) -> "360d" errno 0
+(ANGTOS 15.2 1 3) -> "150d53'45\"" errno 0
+(ANGTOS -1566.6649 1 2) -> "236d43'" errno 0
+(ANGTOS 0.5 0 4) -> "28.6479" errno 0
+(ANGTOS 285 2 7) -> "143.6635125g" errno 0
+(ANGTOS 81 3 5) -> "5.60178r" errno 0
+(ANGTOS -24.4 0 3) -> "41.983" errno 0
+(ANGTOS 111 0 7) -> "239.8315260" errno 0
+(ANGTOS 1074.73 1 5) -> "17d29'35.2\"" errno 0
+(ANGTOS 6.954e+17 2 3) -> "323.214g" errno 0
+(ANGTOS -90 4 7) -> "S 26d37'12.562\" W" errno 0
+(ANGTOS 144.0 0 1) -> "330.6" errno 0
+(ANGTOS -2.575e-10 2 3) -> "400.000g" errno 0
+(ANGTOS 0.05 0 5) -> "2.86479" errno 0
+(ANGTOS 0.125 2 1) -> "8.0g" errno 0
+(ANGTOS -99 4 2) -> "N 2d17' E" errno 0
+(ANGTOS 6.886 0 0) -> "35" errno 0
+(ANGTOS 1037.79 2 1) -> "67.8g" errno 0
+(ANGTOS -2.27851 4 5) -> "S 40d32'56.4\" W" errno 0
+(ANGTOS 244 1 3) -> "300d10'13\"" errno 0
+(ANGTOS 675.499 2 7) -> "203.6019615g" errno 0
+(ANGTOS -21.30549 2 4) -> "243.6504g" errno 0
+(ANGTOS -1e-05 2 2) -> "400.00g" errno 0
+(ANGTOS -0.54 0 6) -> "329.060279" errno 0
+(ANGTOS 86 1 2) -> "247d26'" errno 0
+(ANGTOS 286 0 2) -> "186.59" errno 0
+(ANGTOS 0.15 2 6) -> "9.549297g" errno 0
+(ANGTOS -10.673 3 4) -> "1.8934r" errno 0
+(ANGTOS 263 4 5) -> "S 38d47'24.0\" E" errno 0
+(ANGTOS 98.718 3 7) -> "4.4702204r" errno 0
+(ANGTOS -8.194e-08 1 0) -> "360d" errno 0
+(ANGTOS 17.43 0 7) -> "278.6654369" errno 0
+(ANGTOS 39.61993 0 4) -> "110.0548" errno 0
+(ANGTOS 36.23976 4 4) -> "S 6d23'7\" E" errno 0
+(ANGTOS -139 0 5) -> "315.88665" errno 0
+(ANGTOS 44 3 6) -> "0.017703r" errno 0
+(ANGTOS 47.31 3 1) -> "3.3r" errno 0
+(ANGTOS 26.836692 1 3) -> "97d37'45\"" errno 0
+(ANGTOS 1.5707963 3 1) -> "1.6r" errno 0
+(ANGTOS 5.9999999 0 6) -> "343.774671" errno 0
+(ANGTOS -29.2793 2 5) -> "136.02187g" errno 0
+(ANGTOS -155 1 4) -> "119d9'15\"" errno 0
+(ANGTOS 146 0 3) -> "85.184" errno 0
+(ANGTOS -41.65613 4 1) -> "N 43d17' W" errno 0
+(ANGTOS -284 0 7) -> "287.9986183" errno 0
+(ANGTOS 566.6 1 1) -> "63d47'" errno 0
+(ANGTOS 798.259 4 6) -> "N 73d7'42.03\" E" errno 0
+(ANGTOS -35.2 1 6) -> "143d11'18.82\"" errno 0
+(ANGTOS 78 4 6) -> "N 59d4'14.89\" W" errno 0
+(ANGTOS 24 2 4) -> "327.8875g" errno 0
+(ANGTOS 796600.0 3 7) -> "5.2003852r" errno 0
+(ANGTOS 2 2 5) -> "127.32395g" errno 0
+(ANGTOS 1.104e-07 3 7) -> "0.0000001r" errno 0
+(ANGTOS 6.283185307 0 2) -> "360.00" errno 0
+(ANGTOS 6.283185307 4 1) -> "E" errno 0
+(ANGTOS -27.37477 1 2) -> "231d32'" errno 0
+(ANGTOS -1706.46 0 1) -> "147.0" errno 0
+(ANGTOS -246 4 0) -> "S 35d E" errno 0
+(ANGTOS -1e-05 1 6) -> "359d59'57.94\"" errno 0
+(ANGTOS -1.5707963 4 6) -> "S 0d0'0.01\" E" errno 0
+(ANGTOS 825.057 0 6) -> "112.283958" errno 0
+(ANGTOS 0.05 4 1) -> "N 87d8' E" errno 0
+(ANGTOS -2264000000000.0 0 4) -> "341.6205" errno 0
+(ANGTOS -147 3 1) -> "3.8r" errno 0
+(ANGTOS 6.843e-08 1 1) -> "0d0'" errno 0
+(ANGTOS 156.161 4 0) -> "S 37d E" errno 0
+(ANGTOS -1.943e+16 3 4) -> "3.1759r" errno 0
+(ANGTOS 1696.6008 4 5) -> "N 81d56'4.7\" E" errno 0
+(ANGTOS 0.15 3 6) -> "0.150000r" errno 0
+(ANGTOS -49.6038 1 1) -> "37d55'" errno 0
+(ANGTOS -31.756 2 2) -> "378.35g" errno 0
+(ANGTOS 1908.9484 0 4) -> "294.6866" errno 0
+(ANGTOS 1697.9559 1 1) -> "85d42'" errno 0
+(ANGTOS 7.828648 0 3) -> "88.548" errno 0
+(ANGTOS 37.89035 0 2) -> "10.96" errno 0
+(ANGTOS 1879.8 3 1) -> "1.1r" errno 0
+(ANGTOS 712000000000.0 2 5) -> "171.79339g" errno 0
+(ANGTOS 811.3 0 3) -> "44.066" errno 0
+(ANGTOS 261 3 3) -> "3.389r" errno 0
+(ANGTOS 841400000.0 3 7) -> "0.7384046r" errno 0
+(ANGTOS -145 1 6) -> "332d6'43.09\"" errno 0
+(ANGTOS 128 4 4) -> "N 43d51'35\" W" errno 0
+(ANGTOS -0.6678 2 6) -> "357.486532g" errno 0
+(ANGTOS 166 1 3) -> "151d5'58\"" errno 0
+(ANGTOS -7.7 2 4) -> "309.8028g" errno 0
+(ANGTOS 158 2 0) -> "59g" errno 0
+(ANGTOS -23.3728 0 5) -> "100.83720" errno 0
+(ANGTOS 12.0 3 6) -> "5.716815r" errno 0
+(ANGTOS -16 3 1) -> "2.8r" errno 0
+(ANGTOS -659.2 1 0) -> "31d" errno 0
+(ANGTOS -1e-05 1 3) -> "359d59'58\"" errno 0
+(ANGTOS 29.9 3 7) -> "4.7672588r" errno 0
+(ANGTOS 144.0 4 0) -> "S 61d E" errno 0
+(ANGTOS 25.107504 4 4) -> "S 88d33'14\" E" errno 0
+(ANGTOS -1776.73 1 7) -> "80d52'10.797\"" errno 0
+(ANGTOS 359.99999 2 5) -> "118.31117g" errno 0
+(ANGTOS 3.14159265 1 4) -> "180d0'0\"" errno 0
+(ANGTOS -59 4 0) -> "S 50d W" errno 0
+(ANGTOS -40.4251 4 1) -> "S 66d11' W" errno 0
+(ANGTOS 248 2 6) -> "188.170355g" errno 0
+(ANGTOS -29.354039 3 7) -> "2.0618875r" errno 0
+(ANGTOS 889700000000000.0 1 0) -> "103d" errno 0
+(ANGTOS -45.6626 0 4) -> "263.7257" errno 0
+(ANGTOS -708.546 0 1) -> "83.3" errno 0
+(ANGTOS 5.9999999 3 3) -> "6.000r" errno 0
+(ANGTOS 3.14159265 4 6) -> "W" errno 0
+(ANGTOS 131 1 1) -> "305d45'" errno 0
+(ANGTOS 1224.406 4 4) -> "S 43d17'46\" E" errno 0
+(ANGTOS 243 1 7) -> "242d52'27.918\"" errno 0
+(ANGTOS -6761000000000.0 4 0) -> "S 20d W" errno 0
+(ANGTOS -159 4 2) -> "S 20d2' W" errno 0
+(ANGTOS 205 3 5) -> "3.93807r" errno 0
+(ANGTOS 1.5 0 4) -> "85.9437" errno 0
+(ANGTOS 1.5 4 6) -> "N 4d3'22.79\" E" errno 0
+(ANGTOS 961.43 0 5) -> "5.88130" errno 0
+(ANGTOS 1.986e-06 4 6) -> "N 89d59'59.59\" E" errno 0
+(ANGTOS 4.12e-11 1 6) -> "0d0'0.00\"" errno 0
+(ANGTOS 359.99999 0 4) -> "106.4801" errno 0
+(ANGTOS -368.0 4 6) -> "N 65d9'11.30\" W" errno 0
+(ANGTOS 245 0 7) -> "357.4659807" errno 0
+(ANGTOS -25.6187 2 5) -> "369.06290g" errno 0
+(ANGTOS 1613.3064 4 6) -> "S 5d38'52.01\" E" errno 0
+(ANGTOS -244 3 0) -> "1r" errno 0
+(ANGTOS 0.05 3 6) -> "0.050000r" errno 0
+(ANGTOS -33 2 5) -> "299.15475g" errno 0
+(DISTOF "1'" 3) -> 12.00000000 errno 0
+(DISTOF "3'6" 3) -> 42.00000000 errno 0
+(DISTOF "13.36\"" 4) -> 13.36000000 errno 0
+(DISTOF ".57" 4) -> 0.57000000 errno 0
+(DISTOF "5-6/2" 1) -> nil errno 0
+(DISTOF "-1'-9.5" 3) -> -21.50000000 errno 0
+(DISTOF "8'6-2/16\"" 4) -> 102.12500000 errno 0
+(DISTOF " 2 " 4) -> 2.00000000 errno 0
+(DISTOF "-3'-3.5" 1) -> -39.50000000 errno 0
+(DISTOF " 6 " 2) -> 6.00000000 errno 0
+(DISTOF "+0" 3) -> 0.00000000 errno 0
+(DISTOF "-4'-3.5" 1) -> -51.50000000 errno 0
+(DISTOF ".12" 4) -> 0.12000000 errno 0
+(DISTOF "3'2" 5) -> 38.00000000 errno 0
+(DISTOF "5-7/4" 5) -> nil errno 0
+(DISTOF " 7 " 5) -> 7.00000000 errno 0
+(DISTOF "12.21\"" 3) -> 12.21000000 errno 0
+(DISTOF ".25" 5) -> 0.25000000 errno 0
+(DISTOF "10." 2) -> 10.00000000 errno 0
+(DISTOF "+7" 2) -> 7.00000000 errno 0
+(DISTOF " 0 " 5) -> 0.00000000 errno 0
+(DISTOF " 0 " 4) -> 0.00000000 errno 0
+(DISTOF ".97" 3) -> 0.97000000 errno 0
+(DISTOF "1'5" 1) -> 17.00000000 errno 0
+(DISTOF "-2'-4.5" 3) -> -28.50000000 errno 0
+(DISTOF "0/8" 5) -> 0.00000000 errno 0
+(DISTOF "6/1" 2) -> 6.00000000 errno 0
+(DISTOF "5 2/8" 3) -> 5.25000000 errno 0
+(DISTOF "+7" 3) -> 7.00000000 errno 0
+(DISTOF "5-2/4" 2) -> 5.50000000 errno 0
+(DISTOF "8." 2) -> 8.00000000 errno 0
+(DISTOF "13'" 5) -> 156.00000000 errno 0
+(DISTOF ".77" 2) -> 0.77000000 errno 0
+(DISTOF "3/2" 2) -> 1.50000000 errno 0
+(DISTOF "7e0" 1) -> 7.00000000 errno 0
+(DISTOF "0.40\"" 5) -> 0.40000000 errno 0
+(DISTOF "3/8" 3) -> 0.37500000 errno 0
+(DISTOF "5-0/4" 1) -> 5.00000000 errno 0
+(DISTOF "6'4-6/16\"" 3) -> 76.37500000 errno 0
+(DISTOF " 2 " 5) -> 2.00000000 errno 0
+(DISTOF "1.43\"" 1) -> 1.43000000 errno 0
+(DISTOF "15'-11\"" 4) -> 191.00000000 errno 0
+(DISTOF "4/8" 4) -> 0.50000000 errno 0
+(DISTOF "2'8" 3) -> 32.00000000 errno 0
+(DISTOF "6.63\"" 4) -> 6.63000000 errno 0
+(DISTOF "11.39\"" 1) -> 11.39000000 errno 0
+(DISTOF "-1'-2.5" 5) -> -14.50000000 errno 0
+(DISTOF "11'-5\"" 4) -> 137.00000000 errno 0
+(DISTOF "-0'-4.5" 1) -> -4.50000000 errno 0
+(DISTOF "45." 5) -> 45.00000000 errno 0
+(DISTOF "4'" 5) -> 48.00000000 errno 0
+(DISTOF ".57" 1) -> 0.57000000 errno 0
+(DISTOF "+5" 2) -> 5.00000000 errno 0
+(DISTOF "-1'-2.5" 1) -> -14.50000000 errno 0
+(DISTOF ".48" 3) -> 0.48000000 errno 0
+(DISTOF "7/1" 5) -> 7.00000000 errno 0
+(DISTOF "15.36\"" 2) -> 15.36000000 errno 0
+(DISTOF "0'8" 1) -> 8.00000000 errno 0
+(DISTOF "5.36\"" 3) -> 5.36000000 errno 0
+(DISTOF " 4 " 3) -> 4.00000000 errno 0
+(DISTOF "0e5" 2) -> 0.00000000 errno 0
+(DISTOF "+1" 5) -> 1.00000000 errno 0
+(DISTOF "1e-4" 5) -> 0.00010000 errno 0
+(DISTOF "11." 2) -> 11.00000000 errno 0
+(DISTOF "0'9" 5) -> 9.00000000 errno 0
+(DISTOF "0 7/4" 4) -> nil errno 0
+(DISTOF "3.14159265" 5) -> 3.14159265 errno 0
+(DISTOF "4'0-2/8\"" 1) -> 48.25000000 errno 0
+(DISTOF " 6 " 4) -> 6.00000000 errno 0
+(DISTOF "2'6" 2) -> 30.00000000 errno 0
+(DISTOF "27." 1) -> 27.00000000 errno 0
+(DISTOF "-0'-1.5" 5) -> -1.50000000 errno 0
+(DISTOF "7'1-1/2\"" 5) -> 85.50000000 errno 0
+(DISTOF "5'3-4/16\"" 3) -> 63.25000000 errno 0
+(DISTOF "6'7-1/3\"" 3) -> 79.33333333 errno 0
+(DISTOF "1210.8383" 2) -> 1210.83830000 errno 0
+(DISTOF "8.66\"" 4) -> 8.66000000 errno 0
+(DISTOF "+7" 4) -> 7.00000000 errno 0
+(DISTOF "0'-12\"" 4) -> nil errno 0
+(DISTOF "7'11-7/2\"" 3) -> nil errno 0
+(DISTOF "8e1" 2) -> 80.00000000 errno 0
+(DISTOF "7'2-5/3\"" 4) -> nil errno 0
+(DISTOF "-0'-8.5" 4) -> -8.50000000 errno 0
+(DISTOF "2'11-1/16\"" 1) -> 35.06250000 errno 0
+(DISTOF "0.05" 3) -> 0.05000000 errno 0
+(DISTOF "5/7" 4) -> 0.71428571 errno 0
+(DISTOF "6-3/2" 5) -> nil errno 0
+(DISTOF "5'10" 1) -> 70.00000000 errno 0
+(DISTOF "6'" 4) -> 72.00000000 errno 0
+(DISTOF "0'2" 5) -> 2.00000000 errno 0
+(DISTOF "4'-6\"" 1) -> 54.00000000 errno 0
+(DISTOF "18'" 5) -> 216.00000000 errno 0
+(DISTOF "+6" 2) -> 6.00000000 errno 0
+(DISTOF "8e-5" 3) -> 0.00008000 errno 0
+(DISTOF "281" 2) -> 281.00000000 errno 0
+(DISTOF "1-4/2" 3) -> nil errno 0
+(DISTOF "4'-8\"" 5) -> 56.00000000 errno 0
+(DISTOF "6-0/4" 2) -> 6.00000000 errno 0
+(DISTOF "17'" 3) -> 204.00000000 errno 0
+(DISTOF "5.26\"" 1) -> 5.26000000 errno 0
+(DISTOF "6-0/2" 2) -> 6.00000000 errno 0
+(DISTOF "0x" 5) -> nil errno 0
+(DISTOF "+8" 4) -> 8.00000000 errno 0
+(DISTOF " 1 " 4) -> 1.00000000 errno 0
+(DISTOF "8'3" 4) -> 99.00000000 errno 0
+(DISTOF " 0 " 2) -> 0.00000000 errno 0
+(DISTOF ".82" 2) -> 0.82000000 errno 0
+(DISTOF "8x" 4) -> nil errno 0
+(DISTOF "0'3" 3) -> 3.00000000 errno 0
+(DISTOF "-3'-9.5" 1) -> -45.50000000 errno 0
+(DISTOF "8'11-0/2\"" 3) -> 107.00000000 errno 0
+(DISTOF "+0" 2) -> 0.00000000 errno 0
+(DISTOF "3.72\"" 5) -> 3.72000000 errno 0
+(DISTOF "2'-13\"" 5) -> nil errno 0
+(DISTOF "4e1" 2) -> 40.00000000 errno 0
+(DISTOF "2.44\"" 3) -> 2.44000000 errno 0
+(DISTOF "-4'-5.5" 2) -> -53.50000000 errno 0
+(DISTOF "3e-4" 3) -> 0.00030000 errno 0
+(DISTOF "7'" 4) -> 84.00000000 errno 0
+(DISTOF "6 1/2" 4) -> 6.50000000 errno 0
+(DISTOF "5x" 1) -> nil errno 0
+(DISTOF "7/1" 3) -> 7.00000000 errno 0
+(DISTOF "15'-0\"" 5) -> 180.00000000 errno 0
+(DISTOF "4e-3" 3) -> 0.00400000 errno 0
+(DISTOF "-4'-8.5" 2) -> -56.50000000 errno 0
+(DISTOF " 8 " 1) -> 8.00000000 errno 0
+(DISTOF "18'-8\"" 1) -> 224.00000000 errno 0
+(DISTOF "8 1/4" 4) -> 8.25000000 errno 0
+(DISTOF ".63" 3) -> 0.63000000 errno 0
+(DISTOF "0'" 2) -> 0.00000000 errno 0
+(DISTOF "38." 5) -> 38.00000000 errno 0
+(DISTOF "4 4/0" 1) -> nil errno 0
+(DISTOF "2-4/4" 5) -> nil errno 0
+(DISTOF "0/1" 4) -> 0.00000000 errno 0
+(DISTOF "4-3/4" 5) -> 4.75000000 errno 0
+(DISTOF "3-7/4" 4) -> nil errno 0
+(DISTOF "-2'-11.5" 5) -> -35.50000000 errno 0
+(DISTOF "25." 2) -> 25.00000000 errno 0
+(DISTOF "1'7" 2) -> 19.00000000 errno 0
+(DISTOF "-33.0" 3) -> -33.00000000 errno 0
+(DISTOF "7 7/1" 3) -> nil errno 0
+(DISTOF "8 3/1" 2) -> nil errno 0
+(DISTOF "94." 4) -> 94.00000000 errno 0
+(DISTOF "2'1-5/3\"" 3) -> nil errno 0
+(DISTOF "96." 1) -> 96.00000000 errno 0
+(DISTOF "8x" 2) -> nil errno 0
+(DISTOF "11." 3) -> 11.00000000 errno 0
+(DISTOF "4'" 1) -> 48.00000000 errno 0
+(DISTOF " 3 " 3) -> 3.00000000 errno 0
+(DISTOF "+1" 2) -> 1.00000000 errno 0
+(DISTOF "4-6/4" 5) -> nil errno 0
+(DISTOF "+2" 1) -> 2.00000000 errno 0
+(DISTOF "5'6-4/2\"" 1) -> nil errno 0
+(DISTOF "6'1" 4) -> 73.00000000 errno 0
+(DISTOF " 1 " 3) -> 1.00000000 errno 0
+(DISTOF "-4'-11.5" 5) -> -59.50000000 errno 0
+(DISTOF "2'3-2/3\"" 4) -> 27.66666667 errno 0
+(DISTOF "-4'-7.5" 3) -> -55.50000000 errno 0
+(DISTOF " 1 " 2) -> 1.00000000 errno 0
+(DISTOF "6 1/4" 4) -> 6.25000000 errno 0
+(DISTOF "7e-3" 3) -> 0.00700000 errno 0
+(DISTOF "4-8/4" 3) -> nil errno 0
+(DISTOF "-2'-8.5" 3) -> -32.50000000 errno 0
+(DISTOF " 5 " 3) -> 5.00000000 errno 0
+(DISTOF "5'-11\"" 4) -> 71.00000000 errno 0
+(DISTOF "6 7/1" 5) -> nil errno 0
+(DISTOF "2'-11\"" 4) -> 35.00000000 errno 0
+(DISTOF "+6" 3) -> 6.00000000 errno 0
+(DISTOF "+8" 5) -> 8.00000000 errno 0
+(DISTOF "0.44\"" 5) -> 0.44000000 errno 0
+(DISTOF ".17" 5) -> 0.17000000 errno 0
+(DISTOF " 3 " 4) -> 3.00000000 errno 0
+(DISTOF "2-5/4" 3) -> nil errno 0
+(DISTOF "0/1" 2) -> 0.00000000 errno 0
+(DISTOF "2e1" 2) -> 20.00000000 errno 0
+(DISTOF "10'" 5) -> 120.00000000 errno 0
+(DISTOF ".76" 3) -> 0.76000000 errno 0
+(DISTOF "89." 5) -> 89.00000000 errno 0
+(DISTOF "2x" 4) -> nil errno 0
+(DISTOF "11'" 3) -> 132.00000000 errno 0
+(DISTOF "-1'-9.5" 4) -> -21.50000000 errno 0
+(DISTOF "6-1/2" 1) -> 6.50000000 errno 0
+(DISTOF "-44.692" 5) -> -44.69200000 errno 0
+(DISTOF "5'6-5/16\"" 3) -> 66.31250000 errno 0
+(DISTOF "12.39\"" 3) -> 12.39000000 errno 0
+(DISTOF "8.08\"" 1) -> 8.08000000 errno 0
+(DISTOF ".8" 2) -> 0.80000000 errno 0
+(DISTOF ".41" 5) -> 0.41000000 errno 0
+(DISTOF "-2'-1.5" 3) -> -25.50000000 errno 0
+(DISTOF "2.61\"" 3) -> 2.61000000 errno 0
+(DISTOF "7x" 3) -> nil errno 0
+(DISTOF "17.77\"" 5) -> 17.77000000 errno 0
+(DISTOF "15." 3) -> 15.00000000 errno 0
+(DISTOF "1-2/4" 3) -> 1.50000000 errno 0
+(DISTOF "2 4/1" 3) -> nil errno 0
+(DISTOF "1.58\"" 2) -> 1.58000000 errno 0
+(DISTOF "4'3-2/8\"" 2) -> 51.25000000 errno 0
+(DISTOF "6'5" 1) -> 77.00000000 errno 0
+(DISTOF "7e0" 5) -> 7.00000000 errno 0
+(DISTOF "+8" 2) -> 8.00000000 errno 0
+(DISTOF "8 0/0" 3) -> nil errno 0
+(DISTOF "5e5" 2) -> 500000.00000000 errno 0
+(DISTOF "-0'-2.5" 4) -> -2.50000000 errno 0
+(DISTOF "6x" 1) -> nil errno 0
+(DISTOF "6 1/8" 3) -> 6.12500000 errno 0
+(DISTOF " 7 " 4) -> 7.00000000 errno 0
+(DISTOF "2 4/0" 4) -> nil errno 0
+(DISTOF "-1'-0.5" 3) -> -12.50000000 errno 0
+(DISTOF "4'3-7/16\"" 1) -> 51.43750000 errno 0
+(DISTOF "16." 5) -> 16.00000000 errno 0
+(DISTOF "0 7/1" 4) -> nil errno 0
+(DISTOF "2.74\"" 5) -> 2.74000000 errno 0
+(DISTOF "6'6" 1) -> 78.00000000 errno 0
+(DISTOF "7/8" 3) -> 0.87500000 errno 0
+(DISTOF ".25" 3) -> 0.25000000 errno 0
+(DISTOF "8'1" 2) -> 97.00000000 errno 0
+(DISTOF "1e-1" 3) -> 0.10000000 errno 0
+(DISTOF "8 6/0" 3) -> nil errno 0
+(DISTOF "0'10-8/2\"" 4) -> nil errno 0
+(DISTOF "2.66\"" 3) -> 2.66000000 errno 0
+(DISTOF "17'" 2) -> 204.00000000 errno 0
+(DISTOF "18.63\"" 5) -> 18.63000000 errno 0
+(DISTOF "5-6/2" 3) -> nil errno 0
+(DISTOF "0e-4" 1) -> 0.00000000 errno 0
+(DISTOF "1'-6\"" 4) -> 18.00000000 errno 0
+(DISTOF " 6 " 5) -> 6.00000000 errno 0
+(DISTOF "1.45\"" 5) -> 1.45000000 errno 0
+(DISTOF "3'10" 1) -> 46.00000000 errno 0
+(DISTOF "1.527e-09" 4) -> 0.00000000 errno 0
+(DISTOF "7'2" 3) -> 86.00000000 errno 0
+(DISTOF "+3" 2) -> 3.00000000 errno 0
+(DISTOF ".92" 4) -> 0.92000000 errno 0
+(DISTOF "+4" 3) -> 4.00000000 errno 0
+(DISTOF "4'1-8/8\"" 2) -> nil errno 0
+(DISTOF "4/7" 1) -> 0.57142857 errno 0
+(DISTOF "3-2/4" 3) -> 3.50000000 errno 0
+(DISTOF "4'5-2/3\"" 4) -> 53.66666667 errno 0
+(DISTOF "0-6/4" 3) -> nil errno 0
+(DISTOF "0e-2" 1) -> 0.00000000 errno 0
+(DISTOF "10'" 4) -> 120.00000000 errno 0
+(DISTOF ".8" 5) -> 0.80000000 errno 0
+(DISTOF "1'2-2/16\"" 1) -> 14.12500000 errno 0
+(DISTOF "-3'-10.5" 1) -> -46.50000000 errno 0
+(DISTOF "19.23\"" 3) -> 19.23000000 errno 0
+(DISTOF "8 0/1" 2) -> 8.00000000 errno 0
+(DISTOF "4'7-0/8\"" 2) -> 55.00000000 errno 0
+(DISTOF "5'2-1/16\"" 5) -> 62.06250000 errno 0
+(DISTOF "88." 4) -> 88.00000000 errno 0
+(DISTOF "2.98\"" 4) -> 2.98000000 errno 0
+(DISTOF " 5 " 1) -> 5.00000000 errno 0
+(ANGTOF "NE" 3) -> nil errno 0
+(ANGTOF "79%%d" 4) -> nil errno 0
+(ANGTOF "-1.172r" 3) -> 5.11118531 errno 0
+(ANGTOF "256.84g" 0) -> 4.03443329 errno 0
+(ANGTOF "5.273r" 2) -> 5.27300000 errno 0
+(ANGTOF "n" 1) -> 1.57079633 errno 0
+(ANGTOF "N67d40'17\"E" 3) -> 0.38970778 errno 0
+(ANGTOF "20D26'" 4) -> 0.35662894 errno 0
+(ANGTOF "S 1d24' W" 3) -> 4.68795437 errno 0
+(ANGTOF "-27d24'" 0) -> 5.80496509 errno 0
+(ANGTOF "N8d17'20\"E" 1) -> 1.42612792 errno 0
+(ANGTOF "1.147r" 4) -> 1.14700000 errno 0
+(ANGTOF "S 51d18' W" 4) -> 3.81703507 errno 0
+(ANGTOF "88%%d" 4) -> nil errno 0
+(ANGTOF "36%%d" 4) -> nil errno 0
+(ANGTOF "62D43'" 2) -> 1.09461233 errno 0
+(ANGTOF "34'" 2) -> 0.00989020 errno 0
+(ANGTOF "-81d35'" 1) -> 4.85928753 errno 0
+(ANGTOF "N 4d E" 3) -> 1.50098316 errno 0
+(ANGTOF "71d 49'" 2) -> nil errno 0
+(ANGTOF "N58d16'34\"E" 1) -> 0.55368631 errno 0
+(ANGTOF "233d17'" 4) -> 4.07156226 errno 0
+(ANGTOF "NE" 2) -> nil errno 0
+(ANGTOF "-40d7'" 4) -> 5.58301739 errno 0
+(ANGTOF "S" 2) -> 4.71238898 errno 0
+(ANGTOF "348d52'" 3) -> 6.08887198 errno 0
+(ANGTOF "533d" 3) -> 3.01941961 errno 0
+(ANGTOF "N 92d E" 3) -> nil errno 0
+(ANGTOF "629d" 4) -> 4.69493569 errno 0
+(ANGTOF "-48d1'" 2) -> 5.44513638 errno 0
+(ANGTOF "66D51'" 4) -> 1.16675260 errno 0
+(ANGTOF "342d45'" 1) -> 5.98211601 errno 0
+(ANGTOF "50'" 4) -> 0.01454441 errno 0
+(ANGTOF "n" 0) -> 1.57079633 errno 0
+(ANGTOF "78d 59'" 3) -> nil errno 0
+(ANGTOF "336d39'55\"" 1) -> 5.87591757 errno 0
+(ANGTOF "642d" 0) -> 4.92182849 errno 0
+(ANGTOF "S 84d55' W" 3) -> 3.23031356 errno 0
+(ANGTOF "S" 0) -> 4.71238898 errno 0
+(ANGTOF "36d" 0) -> 0.62831853 errno 0
+(ANGTOF "-30.32g" 4) -> 5.80691986 errno 0
+(ANGTOF "N 41d E" 3) -> 0.85521133 errno 0
+(ANGTOF "61d 50'" 4) -> nil errno 0
+(ANGTOF "148.88g" 2) -> 2.33860157 errno 0
+(ANGTOF "24%%d" 0) -> nil errno 0
+(ANGTOF "-4d17'" 0) -> 6.20842704 errno 0
+(ANGTOF "211.84g" 4) -> 3.32757494 errno 0
+(ANGTOF "-48.05g" 3) -> 5.52841767 errno 0
+(ANGTOF "N 18d E" 4) -> 1.25663706 errno 0
+(ANGTOF "42d 27'" 1) -> nil errno 0
+(ANGTOF "16.56g" 4) -> 0.26012387 errno 0
+(ANGTOF "258d27'46\"" 1) -> 4.51102647 errno 0
+(ANGTOF "S 39d4' W" 4) -> 4.03054702 errno 0
+(ANGTOF "S 51d47' W" 4) -> 3.80859932 errno 0
+(ANGTOF "-35" 4) -> 5.67232007 errno 0
+(ANGTOF "35d 31'" 2) -> nil errno 0
+(ANGTOF "48%%d" 4) -> nil errno 0
+(ANGTOF "21d" 1) -> 0.36651914 errno 0
+(ANGTOF "7.917e+04" 0) -> 5.75958653 errno 0
+(ANGTOF "S 56d58' W" 4) -> 3.71813308 errno 0
+(ANGTOF "3%%d" 3) -> nil errno 0
+(ANGTOF "-47d47'" 3) -> 5.44920881 errno 0
+(ANGTOF "N" 1) -> 1.57079633 errno 0
+(ANGTOF "S 43d7' W" 0) -> 3.95986118 errno 0
+(ANGTOF "15%%d" 4) -> nil errno 0
+(ANGTOF "N75d57'8\"E" 0) -> 0.24517997 errno 0
+(ANGTOF "-4.197r" 0) -> 2.08618531 errno 0
+(ANGTOF "-65d12'" 0) -> 5.14523063 errno 0
+(ANGTOF "-82d20'" 2) -> 4.84619756 errno 0
+(ANGTOF "102.51g" 0) -> 1.61022331 errno 0
+(ANGTOF "N 78d E" 1) -> 0.20943951 errno 0
+(ANGTOF "N79d18'28\"E" 3) -> 0.18661448 errno 0
+(ANGTOF "67%%d" 0) -> nil errno 0
+(ANGTOF "-84d38'" 3) -> 4.80605498 errno 0
+(ANGTOF "343d40'14\"" 1) -> 5.99818274 errno 0
+(ANGTOF "S 4d30' W" 3) -> 4.63384916 errno 0
+(ANGTOF "-30d15'" 4) -> 5.75522321 errno 0
+(ANGTOF "88.23g" 2) -> 1.38591360 errno 0
+(ANGTOF "-269" 3) -> 1.17696821 errno 0
+(ANGTOF "7d63'51\"" 3) -> 0.14074626 errno 0
+(ANGTOF "52%%d" 1) -> nil errno 0
+(ANGTOF "56d 49'" 1) -> nil errno 0
+(ANGTOF "480.98g" 1) -> 1.27203087 errno 0
+(ANGTOF "16D21'" 0) -> 0.28536133 errno 0
+(ANGTOF "115d67'50\"" 2) -> 2.02686056 errno 0
+(ANGTOF "342d58'" 4) -> 5.98589756 errno 0
+(ANGTOF "16'" 2) -> 0.00465421 errno 0
+(ANGTOF "52d65'29\"" 4) -> 0.92661954 errno 0
+(ANGTOF "61%%d" 1) -> nil errno 0
+(ANGTOF "n" 4) -> 1.57079633 errno 0
+(ANGTOF "64d 50'" 3) -> nil errno 0
+(ANGTOF "58%%d" 2) -> nil errno 0
+(ANGTOF "-4.319r" 1) -> 1.96418531 errno 0
+(ANGTOF "60d 10'" 4) -> nil errno 0
+(ANGTOF "313d55'" 0) -> 5.47887941 errno 0
+(ANGTOF "S 79d58' W" 3) -> 3.31670736 errno 0
+(ANGTOF "222d34'17\"" 0) -> 3.88460356 errno 0
+(ANGTOF "99d64'39\"" 4) -> 1.74668188 errno 0
+(ANGTOF "N 18d E" 2) -> 1.25663706 errno 0
+(ANGTOF "-34.74g" 1) -> 5.73749066 errno 0
+(ANGTOF "249d31'" 1) -> 4.35488737 errno 0
+(ANGTOF "199d0'" 0) -> 3.47320521 errno 0
+(ANGTOF "76d 48'" 4) -> nil errno 0
+(ANGTOF "-35.2" 1) -> 5.66882941 errno 0
+(ANGTOF "289d" 3) -> 5.04400154 errno 0
+(ANGTOF "833.3458" 4) -> 1.97825740 errno 0
+(ANGTOF "N16d1'13\"E" 3) -> 1.29118973 errno 0
+(ANGTOF "270" 0) -> 4.71238898 errno 0
+(ANGTOF "S 24d51' W" 3) -> 4.27867466 errno 0
+(ANGTOF "-1.247r" 1) -> 5.03618531 errno 0
+(ANGTOF "57'" 2) -> 0.01658063 errno 0
+(ANGTOF "223d12'28\"" 4) -> 3.89571064 errno 0
+(ANGTOF "159d37'67\"" 1) -> 2.78616120 errno 0
+(ANGTOF "290d56'67\"" 0) -> 5.07806940 errno 0
+(ANGTOF "17'" 1) -> 0.00494510 errno 0
+(ANGTOF "301.16g" 2) -> 4.73061022 errno 0
+(ANGTOF "173d40'" 4) -> 3.03105513 errno 0
+(ANGTOF "S 89d34' W" 1) -> 3.14915575 errno 0
+(ANGTOF "N9d26'8\"E" 3) -> 1.40611482 errno 0
+(ANGTOF "567d" 3) -> 3.61283155 errno 0
+(ANGTOF "-0.782r" 1) -> 5.50118531 errno 0
+(ANGTOF "S 4d44' W" 0) -> 4.62977673 errno 0
+(ANGTOF "-27.74" 1) -> 5.79903097 errno 0
+(ANGTOF "41'" 1) -> 0.01192642 errno 0
+(ANGTOF "97D11'" 1) -> 1.69616914 errno 0
+(ANGTOF "N0d18'4\"E" 2) -> 1.56554095 errno 0
+(ANGTOF "-30d43'" 3) -> 5.74707834 errno 0
+(ANGTOF "387d" 1) -> 0.47123890 errno 0
+(ANGTOF "86d 50'" 4) -> nil errno 0
+(ANGTOF "S 56d28' W" 4) -> 3.72685973 errno 0
+(ANGTOF "177.61g" 3) -> 2.78989136 errno 0
+(ANGTOF "597d" 3) -> 4.13643033 errno 0
+(ANGTOF "11'" 0) -> 0.00319977 errno 0
+(ANGTOF "17'" 3) -> 0.00494510 errno 0
+(ANGTOF "15'" 2) -> 0.00436332 errno 0
+(ANGTOF "97d31'" 0) -> 1.70198691 errno 0
+(ANGTOF "N9d25'7\"E" 2) -> 1.40641055 errno 0
+(ANGTOF "2'" 4) -> 0.00058178 errno 0
+(ANGTOF "-0.641r" 1) -> 5.64218531 errno 0
+(ANGTOF "-21d13'" 2) -> 5.91288462 errno 0
+(ANGTOF "N W" 2) -> nil errno 0
+(ANGTOF "57%%d" 0) -> nil errno 0
+(ANGTOF "-45d43'" 2) -> 5.48527895 errno 0
+(ANGTOF "23D6'" 0) -> 0.40317106 errno 0
+(ANGTOF "53D47'" 0) -> 0.93869625 errno 0
+(ANGTOF "23D11'" 0) -> 0.40462550 errno 0
+(ANGTOF "55%%d" 3) -> nil errno 0
+(ANGTOF "42'" 3) -> 0.01221730 errno 0
+(ANGTOF "S 19d25' W" 0) -> 4.37350422 errno 0
+(ANGTOF "-25d22'" 1) -> 5.84045345 errno 0
+(ANGTOF "230d46'55\"" 3) -> 4.02790478 errno 0
+(ANGTOF "213d46'" 0) -> 3.73093216 errno 0
+(ANGTOF "-4.457107" 3) -> 1.82607831 errno 0
+(ANGTOF "N 63d E" 1) -> 0.47123890 errno 0
+(ANGTOF "58d" 4) -> 1.01229097 errno 0
+(ANGTOF "10d11'" 2) -> 0.17773270 errno 0
+(ANGTOF "194d35'38\"" 1) -> 3.39630407 errno 0
+(ANGTOF "39'" 0) -> 0.01134464 errno 0
+(ANGTOF "N66d30'24\"E" 4) -> 0.41003602 errno 0
+(ANGTOF "N45d54'31\"E" 1) -> 0.76953991 errno 0
+(ANGTOF "N" 4) -> 1.57079633 errno 0
+(ANGTOF "-229" 0) -> 2.28638132 errno 0
+(ANGTOF "N 89d E" 1) -> 0.01745329 errno 0
+(ANGTOF "1%%d" 4) -> nil errno 0
+(ANGTOF "0.15" 4) -> 0.00261799 errno 0
+(ANGTOF "282d51'" 3) -> 4.93666379 errno 0
+(ANGTOF "N56d1'25\"E" 0) -> 0.59299985 errno 0
+(ANGTOF "23'" 0) -> 0.00669043 errno 0
+(ANGTOF "N 50d E" 1) -> 0.69813170 errno 0
+(ANGTOF "7.744e+14" 2) -> 0.00074236 errno 0
+(ANGTOF "35%%d" 4) -> nil errno 0
+(ANGTOF "S" 1) -> 4.71238898 errno 0
+(ANGTOF "N" 3) -> 1.57079633 errno 0
+(ANGTOF "719d" 4) -> 6.26573201 errno 0
+(ANGTOF "S 56d28' W" 1) -> 3.72685973 errno 0
+(ANGTOF "S 46d59' W" 1) -> 3.89237512 errno 0
+(ANGTOF "N 65d E" 4) -> 0.43633231 errno 0
+(ANGTOF "N 62d E" 2) -> 0.48869219 errno 0
+(ANGTOF "274d" 0) -> 4.78220215 errno 0
+(ANGTOF "S 52d9' W" 3) -> 3.80219978 errno 0
+(ANGTOF "82d 15'" 4) -> nil errno 0
+(ANGTOF "39'" 2) -> 0.01134464 errno 0
+(ANGTOF "N" 2) -> 1.57079633 errno 0
+(ANGTOF "98d" 3) -> 1.71042267 errno 0
+(ANGTOF "N32d26'16\"E" 4) -> 1.00465030 errno 0
+(ANGTOF "S 1d53' W" 3) -> 4.67951861 errno 0
+(ANGTOF "59'" 2) -> 0.01716240 errno 0
+(ANGTOF "81d 55'" 3) -> nil errno 0
+(ANGTOF "N17d43'21\"E" 2) -> 1.26148035 errno 0
+(ANGTOF "395d25'" 4) -> 0.61813744 errno 0
+(ANGTOF "81%%d" 1) -> nil errno 0
+(ANGTOF "-6d53'" 1) -> 6.16304848 errno 0
+(ANGTOF "43%%d" 4) -> nil errno 0
+(ANGTOF "N32d0'31\"E" 0) -> 1.01214067 errno 0
+(ANGTOF "-14d29'" 4) -> 6.03040345 errno 0
+(ANGTOF "9.91g" 3) -> 0.15566592 errno 0
+(ANGTOF "224d" 4) -> 3.90953752 errno 0
+(ANGTOF "6%%d" 4) -> nil errno 0
+(ANGTOF "654d" 3) -> 5.13126800 errno 0
+(ANGTOF "0.450r" 0) -> 0.45000000 errno 0
+(ANGTOF "N25d40'24\"E" 1) -> 1.12271213 errno 0
+(ANGTOF "17%%d" 1) -> nil errno 0
+(ANGTOF "88d 21'" 0) -> nil errno 0
+(ANGTOF "358.45g" 2) -> 5.63051943 errno 0
+(ANGTOF "345d21'" 3) -> 6.02749457 errno 0
+(ANGTOF "S 17d16' W" 2) -> 4.41102880 errno 0
+(ANGTOF "31D14'" 4) -> 0.54512450 errno 0
+(ANGTOF "N 49d E" 4) -> 0.71558499 errno 0
+(ANGTOF "3.097r" 0) -> 3.09700000 errno 0
+(ANGTOF "W" 4) -> 3.14159265 errno 0
+(ANGTOF "380d" 3) -> 0.34906585 errno 0
+(ANGTOF "S 30d10' W" 3) -> 4.18588132 errno 0
+(ANGTOF "185d42'2\"" 4) -> 3.24108612 errno 0
+(ANGTOF "-33d25'" 1) -> 5.69995445 errno 0
+(ANGTOF "S 72d20' W" 2) -> 3.44993415 errno 0
+(ANGTOF "3.238r" 3) -> 3.23800000 errno 0
+(ANGTOF "74D26'" 3) -> 1.29910674 errno 0
+(ANGTOF "S 60d11' W" 3) -> 3.66199166 errno 0
+(ANGTOF "71.87g" 4) -> 1.12893132 errno 0
+(ANGTOF "5.9999999" 4) -> 0.10471975 errno 0
+(ANGTOF "N 79d E" 0) -> 0.19198622 errno 0
+(ANGTOF "291" 0) -> 5.07890812 errno 0
+(ANGTOF "33D0'" 0) -> 0.57595865 errno 0
+(ANGTOF "18'" 4) -> 0.00523599 errno 0
+(ANGTOF "-4.807r" 3) -> 1.47618531 errno 0
+(ANGTOF "N45d56'17\"E" 4) -> 0.76902601 errno 0
+(ANGTOF "N47d15'34\"E" 2) -> 0.74596342 errno 0
+(ANGTOF "N 11d E" 1) -> 1.37881011 errno 0
+(ANGTOF "N 42d E" 3) -> 0.83775804 errno 0
+(ANGTOF "S 67d8' W" 3) -> 3.54069128 errno 0
+(ANGTOF "545d" 3) -> 3.22885912 errno 0
+(ANGTOF "191d17'48\"" 3) -> 3.33875668 errno 0
+(ANGTOF "25%%d" 4) -> nil errno 0
+(ANGTOF "85D10'" 0) -> 1.48643875 errno 0
+(ANGTOF "E" 2) -> 0.00000000 errno 0
+(ANGTOF "14d25'67\"" 2) -> 0.25194313 errno 0
+(ANGTOF "33d 49'" 4) -> nil errno 0
+(ANGTOF "S 5d35' W" 4) -> 4.61494143 errno 0
+(ANGTOF "26d 2'" 2) -> nil errno 0
+(ANGTOF "N50d16'45\"E" 1) -> 0.69325932 errno 0
+(ANGTOF "317d62'68\"" 3) -> 5.55105847 errno 0
+(ANGTOF "N 10d E" 2) -> 1.39626340 errno 0
+(ANGTOF "0.860r" 0) -> 0.86000000 errno 0
+(ANGTOF "N 90d E" 4) -> 0.00000000 errno 0
+(ANGTOF "309d52'" 4) -> 5.40819358 errno 0
+(ANGTOF "E" 3) -> 0.00000000 errno 0
+(ANGTOF "45.1683" 0) -> 0.78833555 errno 0
+(ANGTOF "67%%d" 3) -> nil errno 0
+(ANGTOF "-69d41'" 2) -> 5.06698171 errno 0
+(ANGTOF "-82d7'" 2) -> 4.84997910 errno 0
+(WCMATCH "`" "x1[~0-9]#") -> nil errno 0
+(WCMATCH "" " 1") -> nil errno 0
+(WCMATCH "." "[-a] ") -> nil errno 0
+(WCMATCH "b`2,C" "@1") -> nil errno 0
+(WCMATCH "[C x" "~`*@") -> T errno 0
+(WCMATCH "*,C " "2C[ab][~ab]") -> nil errno 0
+(WCMATCH "[-e" "`~,") -> nil errno 0
+(WCMATCH "C" "@[ab].") -> nil errno 0
+(WCMATCH "a2. ~" "[~ab]1.") -> nil errno 0
+(WCMATCH "" "-[ab]") -> nil errno 0
+(WCMATCH "" ".[a-c][0-9]a1") -> nil errno 0
+(WCMATCH "[ .1-" "bc,C[ab]") -> nil errno 0
+(WCMATCH "`" "-xC[~ab]*") -> nil errno 0
+(WCMATCH "2-.," "2`bc") -> nil errno 0
+(WCMATCH "[" "x`*") -> nil errno 0
+(WCMATCH "" " ?`") -> nil errno 0
+(WCMATCH "[x. e" "_ [a-]1*") -> nil errno 0
+(WCMATCH " [1" "x?[ab][~0-9]`") -> nil errno 0
+(WCMATCH " " "@ .2") -> nil errno 0
+(WCMATCH "`[*e" "1[-a]") -> nil errno 0
+(WCMATCH "" "x1 `") -> nil errno 0
+(WCMATCH "-" "[-a]`") -> nil errno 0
+(WCMATCH ".1" "[a-c]`") -> nil errno 0
+(WCMATCH "bc`b**" "`~[~ab]") -> nil errno 0
+(WCMATCH "" "_") -> nil errno 0
+(WCMATCH "2*e" "`*2C") -> nil errno 0
+(WCMATCH "," " -1[ab]") -> nil errno 0
+(WCMATCH "11bc" "x?*[ab]?") -> nil errno 0
+(WCMATCH "" "@`[a-]") -> nil errno 0
+(WCMATCH "2b*" "[0-9]*bc") -> nil errno 0
+(WCMATCH "]bc.b*" "@*,[-a]?") -> nil errno 0
+(WCMATCH ", " "x#[a-c][-a]") -> nil errno 0
+(WCMATCH "ee-e" "`a1") -> nil errno 0
+(WCMATCH "1.1" "[a-][a-c]@") -> nil errno 0
+(WCMATCH "b," "[a-c]") -> nil errno 0
+(WCMATCH "2 " "~") -> T errno 0
+(WCMATCH "_-e" ".a[ab]") -> nil errno 0
+(WCMATCH "bcC" "~[a-c]x*") -> T errno 0
+(WCMATCH "2_[" "x*b") -> nil errno 0
+(WCMATCH "xCC" "[~ab]") -> nil errno 0
+(WCMATCH "" "x") -> nil errno 0
+(WCMATCH ".2b`bc" "[a-c][~0-9]") -> nil errno 0
+(WCMATCH "1," ".?#`") -> nil errno 0
+(WCMATCH "1],~bc" "[0-9].x-[ab]") -> nil errno 0
+(WCMATCH "" "[~0-9] #bc[~0-9]") -> nil errno 0
+(WCMATCH "e" "~[0-9]") -> T errno 0
+(WCMATCH "bbc" "a") -> nil errno 0
+(WCMATCH "bc2" "?#`") -> nil errno 0
+(WCMATCH "_.a`" "*[ab][~ab]#x") -> nil errno 0
+(WCMATCH "CCa" "Cx[ab][0-9]") -> nil errno 0
+(WCMATCH "..~" ".[a-c][a-]") -> nil errno 0
+(WCMATCH "aCe*." "@`") -> nil errno 0
+(WCMATCH "eb-[x" "~. ,") -> T errno 0
+(WCMATCH "[b*~~" "b_") -> nil errno 0
+(WCMATCH "-e" "[~ab][0-9]") -> nil errno 0
+(WCMATCH "`[e" "x?[-a][~0-9]~") -> nil errno 0
+(WCMATCH ",-" "a`") -> nil errno 0
+(WCMATCH "" ".[-a]C") -> nil errno 0
+(WCMATCH "bc" "[~0-9]") -> nil errno 0
+(WCMATCH "" "~") -> nil errno 0
+(WCMATCH "2 e-" "`#*a*") -> nil errno 0
+(WCMATCH "C1,[a" "2*xb") -> nil errno 0
+(WCMATCH " 2[,b" " `*#b") -> nil errno 0
+(WCMATCH ". bc*" "[-a] ") -> nil errno 0
+(WCMATCH "`2e[bc" "[ab][~0-9][ab][-a]") -> nil errno 0
+(WCMATCH "" "[~ab][a-]") -> nil errno 0
+(WCMATCH "" " *[ab]_") -> nil errno 0
+(WCMATCH "eCx" "bc") -> nil errno 0
+(WCMATCH "[]_" "a") -> nil errno 0
+(WCMATCH "bcbc." "#x ") -> nil errno 0
+(WCMATCH "" "C~") -> nil errno 0
+(WCMATCH "~  ," ". b") -> nil errno 0
+(WCMATCH "-[," "a@") -> nil errno 0
+(WCMATCH "" "@b,") -> T errno 0
+(WCMATCH " " "bbc[ab]") -> nil errno 0
+(WCMATCH "_[[" "*a,") -> nil errno 0
+(WCMATCH "-.,b~" "[0-9][~ab][~0-9]x") -> nil errno 0
+(WCMATCH "[a1C~" "`") -> nil errno 0
+(WCMATCH "" "Cbc2[ab]") -> nil errno 0
+(WCMATCH ",aa" "_C`") -> nil errno 0
+(WCMATCH "- Cbc_" ",2a") -> nil errno 0
+(WCMATCH "" ".C_") -> nil errno 0
+(WCMATCH "2x*,a" "[a-]") -> nil errno 0
+(WCMATCH "-1bcbca" "*2,22") -> nil errno 0
+(WCMATCH "-]" "  ,b") -> nil errno 0
+(WCMATCH "1." "[~ab]~[a-c]") -> nil errno 0
+(WCMATCH "~" " [a-c]b") -> nil errno 0
+(WCMATCH "x_*e~" "[~0-9]b-") -> nil errno 0
+(WCMATCH "ee1_" "Cb") -> nil errno 0
+(WCMATCH "" "x@.C") -> nil errno 0
+(WCMATCH "]C*1" "~~") -> T errno 0
+(WCMATCH "2*C_" "bc[~0-9][0-9][0-9] ") -> nil errno 0
+(WCMATCH "--" "-a") -> nil errno 0
+(WCMATCH "" "_a") -> nil errno 0
+(WCMATCH ",a" "_2") -> nil errno 0
+(WCMATCH "e*bc1`" "?11") -> nil errno 0
+(WCMATCH "e_ -" "[-a]") -> nil errno 0
+(WCMATCH "`~*aC" " b`*") -> nil errno 0
+(WCMATCH "C,[b" "`*[ab][~0-9][a-]") -> nil errno 0
+(WCMATCH " . " "[~ab]bc") -> nil errno 0
+(WCMATCH " " "*b") -> nil errno 0
+(WCMATCH "`x" "`*") -> nil errno 0
+(WCMATCH "C." "#.bc#1") -> nil errno 0
+(WCMATCH ".b" "`@~") -> nil errno 0
+(WCMATCH "a" "1*~@") -> nil errno 0
+(WCMATCH "ebcC" "*?") -> T errno 0
+(WCMATCH "]*" "[ab]") -> nil errno 0
+(WCMATCH ".C a" " ~") -> nil errno 0
+(WCMATCH "," "_.") -> nil errno 0
+(WCMATCH "-`" "2[ab]") -> nil errno 0
+(WCMATCH "[[a2" "`*") -> nil errno 0
+(WCMATCH "Cx," "1[~ab]") -> nil errno 0
+(WCMATCH "bxbc`" "1*") -> nil errno 0
+(WCMATCH "a2" ".") -> nil errno 0
+(WCMATCH " 2bc" "@[-a]") -> nil errno 0
+(WCMATCH "" "[ab][a-c][-a][a-c][a-]") -> nil errno 0
+(WCMATCH "bcbc" "#[0-9][ab] ") -> nil errno 0
+(WCMATCH ",1be[" "bc[ab][0-9][~0-9]") -> nil errno 0
+(WCMATCH "*.,_" "_[~ab]**[a-c]") -> nil errno 0
+(WCMATCH "-*2" "2,`*,") -> nil errno 0
+(WCMATCH "1" "[ab]b") -> nil errno 0
+(WCMATCH "" "1") -> nil errno 0
+(WCMATCH "1`1" "x.[ab] ~") -> nil errno 0
+(WCMATCH "* _C" "_ [~0-9][0-9]") -> nil errno 0
+(WCMATCH "a" "? ,-") -> nil errno 0
+(WCMATCH "] " "[~0-9]#2") -> nil errno 0
+(WCMATCH "_C2 " "@~._") -> nil errno 0
+(WCMATCH ",]. " "C") -> nil errno 0
+(WCMATCH "`*_" "`") -> nil errno 0
+(WCMATCH "x" "[a-c] -`*") -> nil errno 0
+(WCMATCH "" "`*a ") -> nil errno 0
+(WCMATCH " x" "* ") -> nil errno 0
+(WCMATCH "x[e" "#") -> nil errno 0
+(WCMATCH "`*" "[ab]~[a-]") -> nil errno 0
+(WCMATCH "x1 -" "*") -> T errno 0
+(WCMATCH "e1bc x" "~abc**") -> T errno 0
+(WCMATCH "*" "[a-c]-") -> nil errno 0
+(WCMATCH "[bc`[" "a[a-]`*@") -> nil errno 0
+(WCMATCH "e _bce" "[-a]1") -> nil errno 0
+(WCMATCH "[b" "2[ab]C,") -> nil errno 0
+(WCMATCH "-e`.," "_?") -> nil errno 0
+(WCMATCH " ]*" "@`[~ab]@") -> nil errno 0
+(WCMATCH "x2" "*x") -> nil errno 0
+(WCMATCH "bCb " "*2") -> nil errno 0
+(WCMATCH "" " [~0-9]1") -> nil errno 0
+(WCMATCH "_`" "_[~0-9],#") -> T errno 0
+(WCMATCH "C" "C-a[-a]#") -> nil errno 0
+(WCMATCH "`a_" "[~0-9][ab]") -> nil errno 0
+(WCMATCH "" "#*@") -> nil errno 0
+(WCMATCH "" "@?.a ") -> nil errno 0
+(WCMATCH "b`" "-*1") -> nil errno 0
+(WCMATCH "[" "2[a-c].x*") -> nil errno 0
+(WCMATCH "b" "#a") -> nil errno 0
+(WCMATCH "_[b~" "?") -> nil errno 0
+(WCMATCH "]" "b?x[a-c]") -> nil errno 0
+(WCMATCH ".eaa[" "-11b") -> nil errno 0
+(WCMATCH "*_*`" "[a-]2") -> nil errno 0
+(WCMATCH "be." "[a-]`[a-c],") -> nil errno 0
+(WCMATCH "x " "[a-c][a-c]@") -> nil errno 0
+(WCMATCH "[] ~" "[0-9]-*-_") -> nil errno 0
+(WCMATCH "bc" ",*") -> T errno 0
+(WCMATCH "" "[~ab][0-9]11") -> nil errno 0
+(WCMATCH ".]" "?C[ab][~0-9]1") -> nil errno 0
+(WCMATCH "eC-" "[~ab]*b") -> nil errno 0
+(WCMATCH "[" "_") -> nil errno 0
+(WCMATCH "e~C" "C**#[ab]") -> nil errno 0
+(WCMATCH "-" "[~ab][-a][-a]") -> nil errno 0
+(WCMATCH "bc~2*" " -[ab][a-]") -> nil errno 0
+(WCMATCH "a" "CC#") -> nil errno 0
+(WCMATCH ".~" "_a1bc") -> nil errno 0
+(WCMATCH "" "@[0-9]`") -> nil errno 0
+(WCMATCH "[e " "[0-9]a") -> nil errno 0
+(WCMATCH "" "[-a][a-]-#*") -> nil errno 0
+(WCMATCH "~~x" " #_[~ab]") -> nil errno 0
+(WCMATCH "bce_" "?-2") -> nil errno 0
+(WCMATCH "." "x[-a]") -> nil errno 0
+(WCMATCH "`" "`") -> nil errno 0
+(WCMATCH "-" "22-2") -> nil errno 0
+(WCMATCH ".1~" "?[a-c]") -> nil errno 0
+(WCMATCH "._" "[ab]@ x[a-]") -> nil errno 0
+(WCMATCH " Ca" "b") -> nil errno 0
+(WCMATCH "~" "[-a][~ab]~") -> nil errno 0
+(WCMATCH "~Ce.*" "x[-a][0-9]b") -> nil errno 0
+(WCMATCH "b]*,~" ",x") -> nil errno 0
+(WCMATCH ".2bc_[" "bc") -> nil errno 0
+(WCMATCH "bc" "[ab] [a-c]`[0-9]") -> nil errno 0
+(WCMATCH "C " "[~0-9]`") -> nil errno 0
+(WCMATCH "- b" "1?`*[a-c]") -> nil errno 0
+(WCMATCH "b`2" "` .2") -> nil errno 0
+(WCMATCH "C22bc" "*.") -> nil errno 0
+(WCMATCH ".~" "bx") -> nil errno 0
+(WCMATCH "" "?,") -> T errno 0
+(WCMATCH "~ " "[ab]2") -> nil errno 0
+(WCMATCH "*" " ") -> nil errno 0
+(WCMATCH "bc-" ".*`*bca") -> nil errno 0
+(WCMATCH "]]*C" "@ a") -> nil errno 0
+(WCMATCH "]_bc[" "[a-c]-") -> nil errno 0
+(WCMATCH "" "[a-].") -> nil errno 0
+(WCMATCH "1ae_e" "[~ab]") -> nil errno 0
+(WCMATCH "2" " a") -> nil errno 0
+(WCMATCH "~b* ~" "-#`?") -> nil errno 0
+(WCMATCH "xbc" "1[a-c]") -> nil errno 0
+(WCMATCH "bbc*2]" "?C1@[-a]") -> nil errno 0
+(WCMATCH "" "1#2-[a-]") -> nil errno 0
+(WCMATCH "1[1*" "[0-9] ") -> nil errno 0
+(WCMATCH " b," "#a") -> nil errno 0
+(WCMATCH "`" "*b`") -> nil errno 0
+(WCMATCH "~-,1x" "b#bc") -> nil errno 0
+(WCMATCH "[" "1") -> nil errno 0
+(WCMATCH "*1*[" "?.[ab]") -> nil errno 0
+(WCMATCH "1x " "`?b1[a-c]") -> nil errno 0
+(WCMATCH "*a~.1" "-") -> nil errno 0
+(WCMATCH "ae_2" "[-a]") -> nil errno 0
+(WCMATCH " _~[~" "@[a-c]_~[0-9]") -> nil errno 0
+(WCMATCH " -. " "*") -> T errno 0
+(WCMATCH "*" "a[a-]`") -> nil errno 0
+(WCMATCH "[]a-" "[a-]`") -> nil errno 0
+(WCMATCH "_2[C" "b1~") -> nil errno 0
+(WCMATCH "2~,-~" "~,") -> T errno 0
+(WCMATCH "_" " [0-9][a-c][a-]") -> nil errno 0
+(WCMATCH "2C]2" "[~0-9]bc") -> nil errno 0
+(WCMATCH "e" "`#-1") -> nil errno 0
+(WCMATCH "`b[[." "-,[a-c].bc") -> nil errno 0
+(WCMATCH "[be," "[a-c]_-_") -> nil errno 0
+(WCMATCH "xbc" "C_ ") -> nil errno 0
+(WCMATCH "" "[~0-9],-[~ab],") -> T errno 0
+(WCMATCH "ae-" "[~0-9].x[~ab][-a]") -> nil errno 0
+(WCMATCH "*" "a?") -> nil errno 0
+(WCMATCH "_-x" "[~0-9]") -> nil errno 0
+(WCMATCH "" "[~ab]") -> nil errno 0
+(WCMATCH "x~2." "[ab]`") -> nil errno 0
+(WCMATCH "bb" "~b[~ab]") -> T errno 0
+(WCMATCH "~.`*." "[-a]") -> nil errno 0
+(WCMATCH "~" "bc*") -> nil errno 0
+(WCMATCH "b" " [~ab],2C") -> nil errno 0
+(WCMATCH "bcxa*b" "[~ab]") -> nil errno 0
+(WCMATCH "C2" "x") -> nil errno 0
+(WCMATCH "[-b,e" "[a-]?[~ab][0-9]@") -> nil errno 0
+(WCMATCH "..]" "bc") -> nil errno 0
+(WCMATCH ",]" "[a-c]") -> nil errno 0
+(WCMATCH "2_2~" "b._[~ab]_") -> nil errno 0
+(WCMATCH "][-bc" "x`") -> nil errno 0
+(WCMATCH "" " #*?") -> nil errno 0
+(WCMATCH "2]" "`*``.") -> nil errno 0
+(WCMATCH "x" "-[a-c]1_[a-c]") -> nil errno 0
+(WCMATCH "b`" "`*") -> nil errno 0
+(WCMATCH "x`~]." "[~0-9]?b[-a]") -> nil errno 0
+(WCMATCH "__Ce2" ".") -> nil errno 0
+(WCMATCH "" "`*") -> nil errno 0
+(WCMATCH "[b]1" "[~0-9]") -> nil errno 0
+(WCMATCH ".*-x" ",a") -> nil errno 0
+(WCMATCH "b,2" "[~0-9]") -> nil errno 0
+(WCMATCH "a1a" "[~ab]*x") -> nil errno 0
+(WCMATCH "[[" "[~0-9][~0-9][~0-9]#.") -> nil errno 0
+(WCMATCH "e2,bc1" "`bc[ab] ") -> nil errno 0
+(WCMATCH " a*e2" "[~0-9]*") -> T errno 0
+(WCMATCH "_[" "*`*~`?") -> nil errno 0
+(WCMATCH ",a x" "`2") -> nil errno 0
+(WCMATCH ".ebb" "[-a]b") -> nil errno 0
+(WCMATCH "Cb" "._") -> nil errno 0
+(WCMATCH "" "b*") -> nil errno 0
+(WCMATCH "1_`bc" "b2[ab]?b") -> nil errno 0
+(WCMATCH "--~" "-bc[a-c]") -> nil errno 0
+(WCMATCH "_-" "2abc") -> nil errno 0
+(WCMATCH "a*].1" " [0-9][a-] ") -> nil errno 0
+(WCMATCH "_Cex" "[a-c]_") -> nil errno 0
+(WCMATCH "[_x]" "[~ab]x") -> nil errno 0
+(WCMATCH "~ b2-" "x2") -> nil errno 0
+(WCMATCH "" "a1~") -> nil errno 0
+(WCMATCH "xe" "a`[0-9]-2") -> nil errno 0
+(WCMATCH "2" "*~~") -> nil errno 0
+(WCMATCH "x-" "[-a],[a-]") -> nil errno 0
+(WCMATCH "1bc`*x" "?") -> nil errno 0
+(WCMATCH "" "-`*[~ab]") -> nil errno 0
+(WCMATCH "~" "? ~#") -> nil errno 0
+(WCMATCH "~[" "112a?") -> nil errno 0
+(WCMATCH ".[." ",`bc.") -> nil errno 0
+(WCMATCH "]2 " " 2@a`") -> nil errno 0
+(WCMATCH "" "12") -> nil errno 0
+(WCMATCH "C.[" "_") -> nil errno 0
+(WCMATCH "ex" "- 1x1") -> nil errno 0
+(WCMATCH "" "` [a-c]@") -> nil errno 0
+(WCMATCH "]1*,bc" "[a-c]") -> nil errno 0
+(WCMATCH "1. ~a" ".") -> nil errno 0
+(WCMATCH "2[" "#[a-]") -> nil errno 0
+(WCMATCH "`x.1" "?b[~ab]~") -> nil errno 0
+(WCMATCH "ea" "*[a-c]") -> T errno 0
+(WCMATCH "" "[~0-9]?") -> nil errno 0
+(WCMATCH "1`bcbc1" "[a-]") -> nil errno 0
+(WCMATCH " " "C-[0-9][a-]1") -> nil errno 0
+(WCMATCH "xa_~e" "`*~,[~0-9]a") -> nil errno 0
+(WCMATCH "b2bc" "2[a-c]**x") -> nil errno 0
+(WCMATCH "`.1" "[~ab]@[0-9]bc") -> nil errno 0
+(WCMATCH "1~." "C-") -> nil errno 0
+(WCMATCH " ,x~" "*bc") -> nil errno 0
+(WCMATCH " " "#b[~0-9]") -> nil errno 0
+(WCMATCH " ]" "x[a-]") -> nil errno 0
+(WCMATCH "~*" "[ab]a[a-c]") -> nil errno 0
+(WCMATCH "e-.[" "*") -> T errno 0
+(WCMATCH "bc" "x") -> nil errno 0
+(WCMATCH "axx*1" "[0-9][-a]") -> nil errno 0
+(WCMATCH " " ",[a-c],2`*") -> nil errno 0
+(WCMATCH "b`-e" "b-[a-]*") -> nil errno 0
+(WCMATCH "[-]" "*[0-9]") -> nil errno 0
+(WCMATCH "22 " "[0-9] 2") -> nil errno 0
+(WCMATCH "bc,`2" "x") -> nil errno 0
+(WCMATCH "`e1.e" " ") -> nil errno 0
+(WCMATCH "bc" "1a[~ab]*1") -> nil errno 0
+(WCMATCH "*C~.b" "*_@xb") -> nil errno 0
+(WCMATCH "" "b1b[-a]") -> nil errno 0
+(WCMATCH "]ax" "C") -> nil errno 0
+(WCMATCH "[" "?x,") -> nil errno 0
+(WCMATCH "b1Cx." "bc ") -> nil errno 0
+(WCMATCH "]bc- ]" "[~0-9]a") -> nil errno 0
+(WCMATCH "~ bc1" " ,") -> nil errno 0
+(WCMATCH "" " [~0-9]") -> nil errno 0
+(WCMATCH " " "aC-@1") -> nil errno 0
+(WCMATCH "._`" "x") -> nil errno 0
+(WCMATCH "ee.-[" "*") -> T errno 0
+(WCMATCH "a*,2" "*~") -> nil errno 0
+(WCMATCH "x ,[" "_.,#") -> nil errno 0
+(WCMATCH "abbc [" "`*1-") -> nil errno 0
+(WCMATCH "" "bc-~@@") -> nil errno 0
+(WCMATCH " 1*2" ",2") -> nil errno 0
+(WCMATCH "b." "a") -> nil errno 0
+(WCMATCH "-[" "b.[ab]x*") -> nil errno 0
+(WCMATCH " 1bcb" "bbc[a-]") -> nil errno 0
+(WCMATCH "" "[a-c]-[ab]") -> nil errno 0
+(WCMATCH "e" "[a-c]") -> nil errno 0
+(WCMATCH "C" "[a-]-_") -> nil errno 0
+(WCMATCH "1bc2e-" "`[~0-9]") -> nil errno 0
+(WCMATCH "bcxbc" "[-a]1[ab]`2") -> nil errno 0
+(WCMATCH "bc*[" "@@C") -> nil errno 0
+(WCMATCH "e" "[~ab]-[-a][-a]") -> nil errno 0
+(WCMATCH "*." " [a-].C") -> nil errno 0
+(WCMATCH " 2*" "-") -> nil errno 0
+(WCMATCH "[*111" "[a-c]") -> nil errno 0
+(WCMATCH "`_  [" "2.[~ab]b*") -> nil errno 0
+(WCMATCH "" "@") -> nil errno 0
+(WCMATCH "`x`" ".[-a]`") -> nil errno 0
+(WCMATCH "a` " "2`C.") -> nil errno 0
+(WCMATCH "e`" "[ab],[~ab]") -> nil errno 0
+(WCMATCH "~1b-C" "_bc[0-9]`*") -> nil errno 0
+(WCMATCH "Cb_1[" "[~0-9]`*`*") -> nil errno 0
+(WCMATCH "x" "`*_*") -> nil errno 0
+(WCMATCH "a" "2~`") -> nil errno 0
+(WCMATCH " .bC" "abc[ab]") -> nil errno 0
+(WCMATCH "  Cabc" "*bc[~0-9]b") -> nil errno 0
+(WCMATCH "[*" "#*`*`*") -> nil errno 0
+(WCMATCH "2 " ".a") -> nil errno 0
+(READ ")") -> ERROR errno 0
+(READ " )0") -> ERROR errno 0
+(READ "2\"--") -> 2 errno 0
+(READ ".") -> . errno 0
+(READ "E0") -> E0 errno 0
+(READ ")0)") -> ERROR errno 0
+(READ "0/2|") -> 0/2| errno 0
+(READ "x+(|\"") -> X+ errno 0
+(READ "'0") -> (QUOTE 0 ) errno 0
+(READ "a-.") -> A-. errno 0
+(READ "0b\\n") -> 0B\\N errno 0
+(READ "0')-+") -> 0 errno 0
+(READ ".#/") -> ERROR errno 0
+(READ "\\#.") -> \\#. errno 0
+(READ "1.5'") -> 1.50000000 errno 0
+(READ "(2") -> ERROR errno 0
+(READ "x1.5\"") -> X1.5 errno 0
+(READ "a |") -> A errno 0
+(READ ")2") -> ERROR errno 0
+(READ "0|a1|") -> 0|A1| errno 0
+(READ "2((") -> 2 errno 0
+(READ ".2\"") -> ERROR errno 0
+(READ "-") -> - errno 0
+(READ "(a0") -> ERROR errno 0
+(READ "a\"") -> A errno 0
+(READ "|-e;") -> |-E errno 0
+(READ "131.5") -> 131.50000000 errno 0
+(READ "\\11.5\"") -> \\11.5 errno 0
+(READ "ex|") -> EX| errno 0
+(READ "/)") -> / errno 0
+(READ "\\n-1") -> \\N-1 errno 0
+(READ "-\"1 ") -> - errno 0
+(READ "E#3;a") -> E#3 errno 0
+(READ "0-')") -> 0- errno 0
+(READ " 2 a") -> 2 errno 0
+(READ "|0") -> |0 errno 0
+(READ "((/") -> ERROR errno 0
+(READ "e(03") -> E errno 0
+(READ "''#) ") -> (QUOTE (QUOTE # ) ) errno 0
+(READ "a") -> A errno 0
+(READ "3.)") -> 3.00000000 errno 0
+(READ "Ea2/") -> EA2/ errno 0
+(READ "b-") -> B- errno 0
+(READ "-'") -> - errno 0
+(READ "+0") -> 0 errno 0
+(READ ")/") -> ERROR errno 0
+(READ "3\")(2") -> 3 errno 0
+(READ ".2b(") -> ERROR errno 0
+(READ "\\n\"e1.5+") -> \\N errno 0
+(READ "(2\\ne") -> ERROR errno 0
+(READ "1E11.53") -> 1E11.53 errno 0
+(READ ".3b)-") -> ERROR errno 0
+(READ "\"/") -> ERROR errno 0
+(READ "E1") -> E1 errno 0
+(READ "1.5e") -> 1.5E errno 0
+(READ "1.5xE.+") -> 1.5XE.+ errno 0
+(READ "xE") -> XE errno 0
+(READ ";E-\"") -> nil errno 0
+(READ "-/") -> -/ errno 0
+(READ "/") -> / errno 0
+(READ "2") -> 2 errno 0
+(READ "2;+a") -> 2 errno 0
+(READ "a-") -> A- errno 0
+(READ "b(") -> B errno 0
+(READ ";/") -> nil errno 0
+(READ "\"e;/a") -> ERROR errno 0
+(READ "0|") -> 0| errno 0
+(READ "e)") -> E errno 0
+(READ "a.e3E") -> A.E3E errno 0
+(READ ")x") -> ERROR errno 0
+(READ "')\"") -> ERROR errno 0
+(READ "b1;") -> B1 errno 0
+(READ "b1.5x") -> B1.5X errno 0
+(READ "#2)\\'") -> #2 errno 0
+(READ "\"") -> ERROR errno 0
+(READ "0-'") -> 0- errno 0
+(READ "\\n") -> \\N errno 0
+(READ "0") -> 0 errno 0
+(READ "\"2(3") -> ERROR errno 0
+(READ "-\"") -> - errno 0
+(READ "b0") -> B0 errno 0
+(READ "\"\"/E|") -> "" errno 0
+(READ "+") -> + errno 0
+(READ "a1\\E\\n") -> A1\\E\\N errno 0
+(READ ")2\"") -> ERROR errno 0
+(READ "+.(#a") -> +. errno 0
+(READ "#a.#") -> #A.# errno 0
+(READ ";'+0") -> nil errno 0
+(READ "0e") -> 0E errno 0
+(READ " 1)") -> 1 errno 0
+(READ "x-a.") -> X-A. errno 0
+(READ "b") -> B errno 0
+(READ " E|\\") -> E|\\ errno 0
+(READ "(e\\1.5E") -> ERROR errno 0
+(READ "01.50") -> 1.50000000 errno 0
+(READ "E") -> E errno 0
+(READ "e0'b1") -> E0 errno 0
+(READ " '13") -> (QUOTE 13 ) errno 0
+(READ "\"\\nE2") -> ERROR errno 0
+(READ "#x|") -> #X| errno 0
+(READ "b/") -> B/ errno 0
+(READ "1.5\\n;1.") -> 1.5\\N errno 0
+(READ "b\"-") -> B errno 0
+(READ "/1(") -> /1 errno 0
+(READ ";#") -> nil errno 0
+(READ "|1a\"") -> |1A errno 0
+(READ "12") -> 12 errno 0
+(READ "\\na") -> \\NA errno 0
+(READ "a3 ") -> A3 errno 0
+(READ ")1") -> ERROR errno 0
+(READ " 'x+a") -> (QUOTE X+A ) errno 0
+(READ "\\n0") -> \\N0 errno 0
+(READ "|E+/E") -> |E+/E errno 0
+(READ "2\\n-") -> 2\\N- errno 0
+(READ "1.5eE") -> 1.5EE errno 0
+(READ ")x \\n") -> ERROR errno 0
+(READ "x") -> X errno 0
+(READ "1.5\\n+") -> 1.5\\N+ errno 0
+(READ "b|") -> B| errno 0
+(READ "0)\\n") -> 0 errno 0
+(READ "b;(") -> B errno 0
+(READ "+\\n3") -> +\\N3 errno 0
+(READ "be#") -> BE# errno 0
+(READ "1\"\\n;;") -> 1 errno 0
+(READ "-\\nE2") -> -\\NE2 errno 0
+(READ "-3") -> -3 errno 0
+(READ "b+3") -> B+3 errno 0
+(READ "e||/") -> E||/ errno 0
+(READ "\\") -> \\ errno 0
+(READ "(;(+0") -> ERROR errno 0
+(READ "1.53") -> 1.53000000 errno 0
+(READ "32") -> 32 errno 0
+(READ "\"\\n+e2") -> ERROR errno 0
+(READ "0\\n") -> 0\\N errno 0
+(READ "/|)#\\n") -> /| errno 0
+(READ "b0..") -> B0.. errno 0
+(READ "a\"\\\"") -> A errno 0
+(READ "-2e-") -> -2E- errno 0
+(READ "#") -> # errno 0
+(READ ".33") -> ERROR errno 0
+(READ "';3") -> (QUOTE nil ) errno 0
+(READ "(\\") -> ERROR errno 0
+(READ "#\" a") -> # errno 0
+(READ "|1.5e\\nx") -> |1.5E\\NX errno 0
+(READ ";") -> nil errno 0
+(READ "1.5-\"") -> 1.5- errno 0
+(READ "a)\\") -> A errno 0
+(READ "\\x1") -> \\X1 errno 0
+(READ "3#3") -> 3#3 errno 0
+(READ "\\.E;1.5") -> \\.E errno 0
+(ATOF "3'-10\"") -> 3.00000000 errno 0
+(ATOF "25.148636") -> 25.14863600 errno 0
+(ATOF "5'3") -> 5.00000000 errno 0
+(ATOF "53.") -> 53.00000000 errno 0
+(ATOF "7.") -> 7.00000000 errno 0
+(ATOF "2 6/2") -> 2.00000000 errno 0
+(ATOF "11'-8\"") -> 11.00000000 errno 0
+(ATOF "6 0/4") -> 6.00000000 errno 0
+(ATOF " 5 ") -> 5.00000000 errno 0
+(ATOF "+5") -> 5.00000000 errno 0
+(ATOF "6'1") -> 6.00000000 errno 0
+(ATOF "3'") -> 3.00000000 errno 0
+(ATOF "17") -> 17.00000000 errno 0
+(ATOF "1e3") -> 1000.00000000 errno 0
+(ATOF "1'10") -> 1.00000000 errno 0
+(ATOF "3-3/2") -> 3.00000000 errno 0
+(ATOF "4x") -> 4.00000000 errno 0
+(ATOF ".37") -> 0.37000000 errno 0
+(ATOF "-3'-2.5") -> -3.00000000 errno 0
+(ATOF "19'") -> 19.00000000 errno 0
+(ATOF "8-7/2") -> 8.00000000 errno 0
+(ATOF "8'1-8/3\"") -> 8.00000000 errno 0
+(ATOF "7'11-0/16\"") -> 7.00000000 errno 0
+(ATOF "-2'-5.5") -> -2.00000000 errno 0
+(ATOF ".86") -> 0.86000000 errno 0
+(ATOF "4e-4") -> 0.00040000 errno 0
+(ATOF "10'") -> 10.00000000 errno 0
+(ATOF "14'") -> 14.00000000 errno 0
+(ATOF "15'") -> 15.00000000 errno 0
+(ATOF "2/7") -> 2.00000000 errno 0
+(ATOF ".61") -> 0.61000000 errno 0
+(ATOF "55.") -> 55.00000000 errno 0
+(ATOF "1'-11\"") -> 1.00000000 errno 0
+(ATOF "0'-1\"") -> 0.00000000 errno 0
+(ATOF "152") -> 152.00000000 errno 0
+(ATOF "+0") -> 0.00000000 errno 0
+(ATOF ".60") -> 0.60000000 errno 0
+(ATOF "1'4-0/16\"") -> 1.00000000 errno 0
+(ATOF "6-8/4") -> 6.00000000 errno 0
+(ATOF "3'3-7/2\"") -> 3.00000000 errno 0
+(ATOF "1'8") -> 1.00000000 errno 0
+(ATOF "242") -> 242.00000000 errno 0
+(ATOF "17'-13\"") -> 17.00000000 errno 0
+(ATOF "4'") -> 4.00000000 errno 0
+(ATOF ".43") -> 0.43000000 errno 0
+(ATOF "3'9-7/16\"") -> 3.00000000 errno 0
+(ATOF "0'9") -> 0.00000000 errno 0
+(ATOF "7'9-6/4\"") -> 7.00000000 errno 0
+(ATOF "0-4/4") -> 0.00000000 errno 0
+(ATOF "33.") -> 33.00000000 errno 0
+(ATOF ".50") -> 0.50000000 errno 0
+(ATOF "12.80") -> 12.80000000 errno 0
+(ATOF "11'") -> 11.00000000 errno 0
+(ATOF "2-6/2") -> 2.00000000 errno 0
+(ATOF "6e-3") -> 0.00600000 errno 0
+(ATOF "2'4-2/2\"") -> 2.00000000 errno 0
+(ATOF "9'") -> 9.00000000 errno 0
+(ATOF " 6 ") -> 6.00000000 errno 0
+(ATOF "2-1/4") -> 2.00000000 errno 0
+(ATOF "4-4/2") -> 4.00000000 errno 0
+(ATOI " 7 ") -> 7 errno 0
+(ATOI "4'6-7/8\"") -> 4 errno 0
+(ATOI "2'5-6/2\"") -> 2 errno 0
+(ATOI "1 6/1") -> 1 errno 0
+(ATOI "3x") -> 3 errno 0
+(ATOI "90.") -> 90 errno 0
+(ATOI "-3'-5.5") -> -3 errno 0
+(ATOI "6/8") -> 6 errno 0
+(ATOI "3.11\"") -> 3 errno 0
+(ATOI "4'11") -> 4 errno 0
+(ATOI "-0'-8.5") -> 0 errno 0
+(ATOI "2'") -> 2 errno 0
+(ATOI "9.") -> 9 errno 0
+(ATOI ".66") -> 0 errno 0
+(ATOI "-0'-3.5") -> 0 errno 0
+(ATOI "0.14\"") -> 0 errno 0
+(ATOI "4'1") -> 4 errno 0
+(ATOI "8 0/4") -> 8 errno 0
+(ATOI "+6") -> 6 errno 0
+(ATOI "3e5") -> 3 errno 0
+(ATOI "1 3/2") -> 1 errno 0
+(ATOI "17.17\"") -> 17 errno 0
+(ATOI "-2'-4.5") -> -2 errno 0
+(ATOI "8'-11\"") -> 8 errno 0
+(ATOI "1x") -> 1 errno 0
+(ATOI "+1") -> 1 errno 0
+(ATOI "1/8") -> 1 errno 0
+(ATOI ".63") -> 0 errno 0
+(ATOI " 0 ") -> 0 errno 0
+(ATOI "2/8") -> 2 errno 0
+(ATOI "3e4") -> 3 errno 0
+(ATOI "64.") -> 64 errno 0
+(ATOI "159") -> 159 errno 0
+(ATOI "51.") -> 51 errno 0
+(ATOI "2-6/4") -> 2 errno 0
+(ATOI "7 8/4") -> 7 errno 0
+(ATOI "+5") -> 5 errno 0
+(ATOI "27.") -> 27 errno 0
+(ATOI "3.82\"") -> 3 errno 0
+(ATOI "3-2/2") -> 3 errno 0
+(ATOI "6x") -> 6 errno 0
+(ATOI "8'0-1/3\"") -> 8 errno 0
+(ATOI "3'2") -> 3 errno 0
+(ATOI "-17.56") -> -17 errno 0
+(ATOI "0 1/2") -> 0 errno 0
+(ATOI "5e-3") -> 5 errno 0
+(ATOI "15'-3\"") -> 15 errno 0
+(ATOI "-0'-1.5") -> 0 errno 0
+(ATOI " 2 ") -> 2 errno 0
+(ATOI "0x") -> 0 errno 0
+(ATOI "6-1/2") -> 6 errno 0
+(ATOI "5e2") -> 5 errno 0
+(ATOI "410.511") -> 410 errno 0
+(ATOI "-2'-11.5") -> -2 errno 0
+(ATOI ".17") -> 0 errno 0
+(ATOI "4 6/4") -> 4 errno 0
+(ATOI "-4'-0.5") -> -4 errno 0
+(ATOI "7 4/2") -> 7 errno 0
+(ATOI " 8 ") -> 8 errno 0
+(ATOI "8'6-1/8\"") -> 8 errno 0
+(MENUCMD "M=") -> "" errno 0
+(MENUCMD "M=$(xor,$(rtos,$(if,abc,a b,abc),$(if,abc,$(getvar,osmode),abc),a b),$(getvar,cmdecho))") -> " $(XOR,??) " errno 0
+(MENUCMD "M=$(substr,$(rtos,$(rtos,a b),abc,$(getvar,osmode)),$(eval,$(substr,$(getvar,osmode),$(getvar,osmode),-106)),abc)") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=$(getvar,osmode)") -> "0" errno 0
+(MENUCMD "M=$(angtos,a b)") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=$(substr,$(upper,$(*,16,1.5)),$(index,$(and,12,6),$(getvar,osmode)))") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=$(eval,abc)") -> "abc" errno 0
+(MENUCMD "M=$(rtos,a b,$(angtos,$(=,$(getvar,osmode),$(getvar,osmode)),$(angtos,a b,abc,),),$(strlen,$(getvar,osmode)))") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(<=,$(+,$(eval,abc),$(/,$(getvar,osmode),abc),25.8812),$(=,abc,$(=,11,$(getvar,osmode))))") -> " $(<=,??) " errno 0
+(MENUCMD "M=-21.5") -> "-21.5" errno 0
+(MENUCMD "M=$(<=,$(if,$(xor,$(getvar,osmode),abc),$(+,,18),$(or,a b,18)),$(=,5.313e-02,abc))") -> " $(<=,??) " errno 0
+(MENUCMD "M=$(+,$(rtos,$(xor,abc,$(getvar,osmode))),abc)") -> " $(+,??) " errno 0
+(MENUCMD "M=$(substr,$(+,$(getvar,osmode),$(getvar,osmode)),$(+,$(strlen,abc),$(or,997.7048,a b),a b),$(rtos,$(+,$(getvar,osmode),-5.743e+13,36.4),9,abc))") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=$(if,a b,$(>,-792.7,))") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(nosuch,$(nth,17,$(>,abc,a b),abc))") -> " $(NOSUCH)?? " errno 0
+(MENUCMD "M=a b") -> "a b" errno 0
+(MENUCMD "M=$(rtos,$(nth,$(+,3,$(getvar,osmode),12),,$(nosuch,abc)),,$(<,abc,$(*,abc,abc)))") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(eval,$(if,$(+,-0.00001,a b),$(nosuch,a b)))") -> " $(EVAL,??) " errno 0
+(MENUCMD "M=13") -> "13" errno 0
+(MENUCMD "M=$(substr,$(-,,-1526.5418),$(substr,a b,),$(getvar,osmode))") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=$(and,$(angtos,$(xor,a b,),0.05,$(!=,,2.638e-12)),18)") -> " $(AND,??) " errno 0
+(MENUCMD "M=$(eval,$(<=,$(rtos,5),a b))") -> " $(EVAL,??) " errno 0
+(MENUCMD "M=$(upper,$(angtos,121,$(substr,-162,abc),abc))") -> " $(UPPER,??) " errno 0
+(MENUCMD "M=$(if,$(!=,1388.5,$(index,0,638.5988)),$(angtos,$(+,abc,10,121),17,))") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(+,$(=,$(or,,a b),$(eq,a b,5)),$(or,$(>,a b,13),$(>=,$(getvar,osmode),a b)),$(rtos,$(getvar,cmdecho),1,a b))") -> " $(+,??) " errno 0
+(MENUCMD "M=$(angtos,$(!=,$(substr,,17,$(getvar,osmode)),5),$(/,$(substr,a b,1710.042),$(rtos,1)),$(>=,$(!=,$(getvar,osmode),2),$(strlen,)))") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=$(+,,$(nosuch,$(eq,18.712,0)))") -> " $(+,??) " errno 0
+(MENUCMD "M=abc") -> "abc" errno 0
+(MENUCMD "M=$(<,$(getvar,cmdecho),16)") -> "1" errno 0
+(MENUCMD "M=$(nosuch,$(rtos,a b))") -> " $(NOSUCH)?? " errno 0
+(MENUCMD "M=$(fix,19)") -> "19" errno 0
+(MENUCMD "M=$(if,a b,16)") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(upper,$(getvar,osmode))") -> "0" errno 0
+(MENUCMD "M=18") -> "18" errno 0
+(MENUCMD "M=$(>=,$(or,$(index,a b,a b),$(rtos,abc,a b,8)),$(rtos,7))") -> " $(>=,??) " errno 0
+(MENUCMD "M=$(and,$(xor,5,$(angtos,1.490e+07,8,-5.008e+05)),abc)") -> " $(AND,??) " errno 0
+(MENUCMD "M=673.3") -> "673.3" errno 0
+(MENUCMD "M=$(!=,$(getvar,osmode),$(if,$(nth,$(getvar,osmode),$(getvar,osmode),abc),$(or,a b,17)))") -> " $(!=,??) " errno 0
+(MENUCMD "M=$(eval,a b)") -> "a b" errno 0
+(MENUCMD "M=$(index,$(substr,$(eq,12,12),$(+,$(getvar,osmode),$(getvar,osmode)),$(getvar,nosuchvar)),abc)") -> " $(INDEX,??) " errno 0
+(MENUCMD "M=$(*,$(getvar,dimzin),)") -> " $(*,??) " errno 0
+(MENUCMD "M=$(angtos,$(-,$(getvar,osmode),$(if,4,)),,$(*,12,$(strlen,16)))") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=16") -> "16" errno 0
+(MENUCMD "M=$(=,$(<=,$(strlen,4.751e+13),$(*,abc,a b)),291)") -> " $(=,??) " errno 0
+(MENUCMD "M=$(eval,$(upper,$(+,,abc,abc)))") -> " $(EVAL,??) " errno 0
+(MENUCMD "M=$(index,,$(substr,$(upper,$(getvar,osmode)),$(upper,)))") -> " $(INDEX,??) " errno 0
+(MENUCMD "M=$(eq,$(!=,4.410e+16,),$(>=,$(if,a b,$(getvar,osmode),5.9999999),))") -> " $(EQ,??) " errno 0
+(MENUCMD "M=16.4") -> "16.4" errno 0
+(MENUCMD "M=$(upper,abc)") -> "ABC" errno 0
+(MENUCMD "M=$(xor,$(+,6.337e+17,18),a b)") -> " $(XOR,??) " errno 0
+(MENUCMD "M=$(if,$(upper,$(getvar,nosuchvar)),$(-,$(angtos,14),$(fix,)),3.14159265)") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(<=,-0.00001,16)") -> "1" errno 0
+(MENUCMD "M=$(xor,$(=,$(eq,a b,$(getvar,osmode)),$(getvar,osmode)),1)") -> "0" errno 0
+(MENUCMD "M=$(xor,16,$(getvar,cmdecho))") -> "16" errno 0
+(MENUCMD "M=$(strlen,$(angtos,$(+,-5.0150,abc,abc)))") -> " $(STRLEN,??) " errno 0
+(MENUCMD "M=$(or,$(getvar,osmode),$(substr,$(angtos,,,0.125),$(rtos,,,-28.2)))") -> " $(OR,??) " errno 0
+(MENUCMD "M=$(upper,$(if,4,$(<=,,abc)))") -> " $(UPPER,??) " errno 0
+(MENUCMD "M=15") -> "15" errno 0
+(MENUCMD "M=$(>,$(substr,$(index,16,706.0183),11),$(*,$(=,,14.4),$(eval,a b)))") -> " $(>,??) " errno 0
+(MENUCMD "M=$(eval,$(+,$(getvar,osmode),$(getvar,osmode),))") -> " $(EVAL,??) " errno 0
+(MENUCMD "M=263") -> "263" errno 0
+(MENUCMD "M=$(+,abc,$(/,$(<=,$(getvar,osmode),0.5),a b),abc)") -> " $(+,??) " errno 0
+(MENUCMD "M=$(<,$(nth,$(and,$(getvar,osmode),a b),$(eq,$(getvar,osmode),-49.53),$(upper,8)),$(substr,$(<,1229.085,a b),$(eval,abc),$(fix,a b)))") -> " $(<,??) " errno 0
+(MENUCMD "M=$(*,$(getvar,osmode),$(rtos,$(/,,abc)))") -> " $(*,??) " errno 0
+(MENUCMD "M=$(+,$(!=,$(angtos,abc,12,abc),$(getvar,osmode)),$(if,$(nth,,,0),$(strlen,$(getvar,osmode))))") -> " $(+,??) " errno 0
+(MENUCMD "M=$(rtos,$(index,$(angtos,a b),69))") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(eq,$(rtos,$(+,7,)),$(rtos,$(>=,11,35.112703),$(strlen,abc),$(-,$(getvar,osmode),abc)))") -> " $(EQ,??) " errno 0
+(MENUCMD "M=$(*,$(=,$(!=,a b,a b),$(*,-488.4,)),abc)") -> " $(*,??) " errno 0
+(MENUCMD "M=$(eq,$(eval,),a b)") -> "0" errno 0
+(MENUCMD "M=$(substr,$(>,$(getvar,nosuchvar),$(eq,-10.67694,abc)),$(rtos,$(strlen,258),$(substr,,abc,9),$(+,10,abc,$(getvar,osmode))),$(if,$(or,95.7,$(getvar,osmode)),abc,))") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=$(*,$(substr,$(rtos,,a b,a b),$(if,abc,36.11)),$(getvar,nosuchvar))") -> " $(*,??) " errno 0
+(MENUCMD "M=$(angtos,$(nth,37.1,a b,$(<,abc,a b)))") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=$(upper,$(=,$(getvar,nosuchvar),$(getvar,osmode)))") -> " $(UPPER,??) " errno 0
+(MENUCMD "M=$(!=,5.9999999,$(<,$(fix,-884.994),$(>=,a b,)))") -> " $(!=,??) " errno 0
+(MENUCMD "M=$(xor,$(*,$(getvar,osmode),$(or,10,a b)),$(<,$(if,a b,8),$(*,1.5,-408.8446)))") -> " $(XOR,??) " errno 0
+(MENUCMD "M=8.572e+12") -> "8.572e+12" errno 0
+(MENUCMD "M=$(index,$(rtos,1,,abc),$(upper,$(<,0.125,)))") -> " $(INDEX,??) " errno 0
+(MENUCMD "M=$(=,$(index,29.57,0.05),a b)") -> " $(=,??) " errno 0
+(MENUCMD "M=$(strlen,abc)") -> "3" errno 0
+(MENUCMD "M=-8.423e-08") -> "-8.423e-08" errno 0
+(MENUCMD "M=$(rtos,$(strlen,13))") -> "2.0000" errno 0
+(MENUCMD "M=$(+,$(nth,3,$(upper,abc),$(nosuch,abc)),$(angtos,abc,$(angtos,$(getvar,osmode),a b,3),),6)") -> " $(+,??) " errno 0
+(MENUCMD "M=$(-,$(fix,$(fix,a b)),$(-,$(substr,17,19,a b),$(rtos,$(getvar,osmode),,a b)))") -> " $(-,??) " errno 0
+(MENUCMD "M=$(xor,19,$(getvar,osmode))") -> "19" errno 0
+(MENUCMD "M=$(rtos,$(and,$(eval,),$(xor,14,abc)),$(<,$(+,a b,,-26.68),$(eval,abc)),$(/,$(<,$(getvar,osmode),a b),$(+,,$(getvar,osmode))))") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(if,$(+,$(getvar,osmode),$(substr,a b,$(getvar,osmode),)),$(if,$(strlen,14),a b),1.5)") -> " $(IF,??) " errno 0
+(MENUCMD "M=5.349e-11") -> "5.349e-11" errno 0
+(MENUCMD "M=12") -> "12" errno 0
+(MENUCMD "M=$(angtos,$(xor,,$(eq,,1)),$(if,$(xor,,),$(/,a b,$(getvar,osmode)),$(if,$(getvar,osmode),295)),$(*,abc,a b))") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=144.0") -> "144.0" errno 0
+(MENUCMD "M=$(upper,$(>,a b,a b))") -> " $(UPPER,??) " errno 0
+(MENUCMD "M=5") -> "5" errno 0
+(MENUCMD "M=$(eq,$(upper,16),$(getvar,dimzin))") -> "0" errno 0
+(MENUCMD "M=$(<,$(!=,$(nosuch,7),$(upper,17)),$(angtos,$(strlen,18),16,$(/,4,)))") -> " $(<,??) " errno 0
+(MENUCMD "M=$(strlen,$(!=,$(getvar,osmode),abc))") -> " $(STRLEN,??) " errno 0
+(MENUCMD "M=$(and,a b,16.320)") -> " $(AND,??) " errno 0
+(MENUCMD "M=$(nth,$(strlen,$(fix,a b)),abc,abc)") -> " $(NTH,??) " errno 0
+(MENUCMD "M=$(and,$(>=,$(xor,,$(getvar,osmode)),$(if,-47.938,6.283185307)),$(!=,$(<=,abc,abc),12))") -> " $(AND,??) " errno 0
+(MENUCMD "M=$(index,12,a b)") -> "" errno 0
+(MENUCMD "M=$(index,$(angtos,$(!=,$(getvar,osmode),abc)),$(and,$(eval,),2))") -> " $(INDEX,??) " errno 0
+(MENUCMD "M=969.1068") -> "969.1068" errno 0
+(MENUCMD "M=10.9") -> "10.9" errno 0
+(MENUCMD "M=$(index,a b,a b)") -> " $(INDEX,??) " errno 0
+(MENUCMD "M=$(eq,8,$(>,$(=,0,233),abc))") -> " $(EQ,??) " errno 0
+(MENUCMD "M=$(*,,$(or,$(+,,14),$(+,a b,0.99999,abc)))") -> " $(*,??) " errno 0
+(MENUCMD "M=$(>,$(<=,$(or,,abc),$(eval,1308.128)),$(strlen,$(*,a b,558.1150)))") -> " $(>,??) " errno 0
+(MENUCMD "M=$(index,$(eq,$(!=,14,a b),$(fix,$(getvar,osmode))),$(>,$(getvar,nosuchvar),$(substr,$(getvar,osmode),0.15)))") -> " $(INDEX,??) " errno 0
+(MENUCMD "M=$(>,a b,$(<,$(getvar,osmode),$(angtos,,$(getvar,osmode),14.7)))") -> " $(>,??) " errno 0
+(MENUCMD "M=$(getvar,cmdecho)") -> "0" errno 0
+(MENUCMD "M=$(angtos,14)") -> "82.14" errno 0
+(MENUCMD "M=$(+,abc,a b)") -> " $(+,??) " errno 0
+(MENUCMD "M=$(nosuch,$(*,4,$(<,abc,-273)))") -> " $(NOSUCH)?? " errno 0
+(MENUCMD "M=$(>=,abc,)") -> " $(>=,??) " errno 0
+(MENUCMD "M=$(substr,$(nosuch,$(substr,abc,1595.132,$(getvar,osmode))),$(rtos,$(<=,$(getvar,osmode),),$(eq,,7),$(getvar,dimzin)))") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=-456.2803") -> "-456.2803" errno 0
+(MENUCMD "M=$(<,$(strlen,$(and,$(getvar,osmode),a b)),$(nth,$(=,16,a b),$(rtos,abc),$(<=,12.0,2)))") -> " $(<,??) " errno 0
+(MENUCMD "M=$(and,$(if,$(or,a b,$(getvar,osmode)),abc),$(-,$(angtos,abc),$(and,-493.5279,abc)))") -> " $(AND,??) " errno 0
+(MENUCMD "M=$(if,$(/,abc,$(or,abc,-53)),$(nosuch,$(<,,a b)),$(/,$(/,abc,abc),$(/,$(getvar,osmode),a b)))") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(nosuch,$(-,$(!=,$(getvar,osmode),4.846e+09),$(=,14,$(getvar,osmode))))") -> " $(NOSUCH)?? " errno 0
+(MENUCMD "M=$(eval,$(!=,$(/,$(getvar,osmode),abc),$(nth,12,2,$(getvar,osmode))))") -> " $(EVAL,??) " errno 0
+(MENUCMD "M=$(>=,5,$(+,$(angtos,a b),$(strlen,17)))") -> " $(>=,??) " errno 0
+(MENUCMD "M=$(*,a b,$(nth,$(-,abc,5),$(getvar,osmode),abc))") -> " $(*,??) " errno 0
+(MENUCMD "M=$(angtos,$(if,5.9999999,$(<=,1663.5,)))") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=$(substr,4,$(+,$(nosuch,a b),$(<=,5,)))") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=-1870.2") -> "-1870.2" errno 0
+(MENUCMD "M=$(>,$(getvar,osmode),$(fix,$(if,a b,abc,-5.577e+05)))") -> " $(>,??) " errno 0
+(MENUCMD "M=$(rtos,$(strlen,$(getvar,dimzin)))") -> "1.0000" errno 0
+(MENUCMD "M=$(eq,$(*,6,$(getvar,osmode)),$(getvar,dimzin))") -> "1" errno 0
+(MENUCMD "M=$(if,$(or,abc,$(getvar,osmode)),$(if,$(angtos,-47.5783,44.59,38.628),$(strlen,abc)),$(<,$(or,1.5,-15.8),$(getvar,osmode)))") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(rtos,9)") -> "9.0000" errno 0
+(MENUCMD "M=$(xor,$(!=,$(rtos,2),$(nth,abc,abc,a b)),$(nth,$(fix,$(getvar,osmode)),$(>=,17,$(getvar,osmode)),$(nth,-1879.744,,abc)))") -> " $(XOR,??) " errno 0
+(MENUCMD "M=$(or,-159,$(!=,$(+,$(getvar,osmode),),$(substr,151,3.808e-04,0)))") -> " $(OR,??) " errno 0
+(MENUCMD "M=$(eq,a b,abc)") -> "0" errno 0
+(MENUCMD "M=$(substr,$(xor,$(>=,-12.880760,11.999),$(upper,abc)),5,0.05)") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=-1651.4215") -> "-1651.4215" errno 0
+(MENUCMD "M=$(upper,$(fix,$(angtos,$(getvar,osmode))))") -> "0" errno 0
+(MENUCMD "M=$(angtos,$(angtos,-276))") -> "70.32" errno 0
+(MENUCMD "M=$(or,$(substr,$(xor,$(getvar,osmode),15),abc,),$(strlen,$(nth,,177.1,140.0)))") -> " $(OR,??) " errno 0
+(MENUCMD "M=$(xor,$(getvar,osmode),-258)") -> "-258" errno 0
+(MENUCMD "M=$(+,$(eq,$(+,a b,),a b),$(>,$(index,3,a b),$(eval,$(getvar,osmode))),$(+,$(+,6,abc),$(nth,a b,a b,$(getvar,osmode))))") -> " $(+,??) " errno 0
+(MENUCMD "M=$(>,$(eval,$(+,abc,$(getvar,osmode))),$(!=,-8.616e+10,))") -> " $(>,??) " errno 0
+(MENUCMD "M=2.5") -> "2.5" errno 0
+(MENUCMD "M=$(-,$(/,$(+,$(getvar,osmode),abc),abc),$(getvar,osmode))") -> " $(-,??) " errno 0
+(MENUCMD "M=$(nth,abc,$(>=,14,$(>,,abc)),254)") -> " $(NTH,??) " errno 0
+(MENUCMD "M=-947.8") -> "-947.8" errno 0
+(MENUCMD "M=$(nth,$(<,$(substr,a b,$(getvar,osmode),),$(fix,abc)),-287,$(substr,a b,$(rtos,$(getvar,osmode),abc,$(getvar,osmode))))") -> " $(NTH,??) " errno 0
+(MENUCMD "M=3") -> "3" errno 0
+(MENUCMD "M=$(nosuch,$(!=,,))") -> " $(NOSUCH)?? " errno 0
+(MENUCMD "M=17") -> "17" errno 0
+(MENUCMD "M=$(and,,$(getvar,osmode))") -> " $(AND,??) " errno 0
+(MENUCMD "M=$(eq,$(nosuch,$(strlen,a b)),$(<=,$(upper,a b),$(xor,19.512,a b)))") -> " $(EQ,??) " errno 0
+(MENUCMD "M=$(<,$(-,$(<,$(getvar,osmode),7),$(*,a b,a b)),4)") -> " $(<,??) " errno 0
+(MENUCMD "M=$(*,$(substr,$(angtos,60,863.505,-42.274),$(eq,,5)),$(/,$(strlen,2),$(-,-59,)))") -> " $(*,??) " errno 0
+(MENUCMD "M=$(if,$(xor,$(>,$(getvar,osmode),a b),$(=,,)),$(fix,$(rtos,abc,1,3)))") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(strlen,$(if,$(eval,a b),$(rtos,10)))") -> " $(STRLEN,??) " errno 0
+(MENUCMD "M=0.15") -> "0.15" errno 0
+(MENUCMD "M=-20.600") -> "-20.600" errno 0
+(MENUCMD "M=-42.75") -> "-42.75" errno 0
+(MENUCMD "M=$(getvar,nosuchvar)") -> " $(GETVAR,??) " errno 0
+(MENUCMD "M=$(xor,$(getvar,osmode),$(strlen,$(getvar,osmode)))") -> "1" errno 0
+(MENUCMD "M=$(>,5.9999999,$(index,$(getvar,osmode),$(nth,abc,a b,8)))") -> " $(>,??) " errno 0
+(MENUCMD "M=$(substr,$(=,,$(substr,a b,$(getvar,osmode))),abc,a b)") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=$(rtos,16)") -> "16.0000" errno 0
+(MENUCMD "M=$(*,$(index,$(xor,-28.5891,901.3509),$(substr,a b,$(getvar,osmode),128)),14)") -> " $(*,??) " errno 0
+(MENUCMD "M=4") -> "4" errno 0
+(MENUCMD "M=$(/,$(getvar,osmode),12)") -> "0" errno 0
+(MENUCMD "M=$(strlen,$(nth,$(substr,-129,$(getvar,osmode),abc),$(<,abc,),abc))") -> " $(STRLEN,??) " errno 0
+(MENUCMD "M=$(nosuch,$(=,$(xor,a b,15),abc))") -> " $(NOSUCH)?? " errno 0
+(MENUCMD "M=$(*,$(nth,,$(+,$(getvar,osmode),abc,4.926e+07),$(and,,)),)") -> " $(*,??) " errno 0
+(MENUCMD "M=2") -> "2" errno 0
+(MENUCMD "M=$(angtos,-224.3074,$(getvar,osmode),$(+,$(index,0.99999,abc),$(and,abc,6.283185307)))") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=$(!=,abc,a b)") -> " $(!=,??) " errno 0
+(MENUCMD "M=$(-,$(getvar,nosuchvar),2)") -> " $(-,??) " errno 0
+(MENUCMD "M=$(<=,$(upper,$(getvar,osmode)),11.999)") -> "1" errno 0
+(MENUCMD "M=-230") -> "-230" errno 0
+(MENUCMD "M=0.125") -> "0.125" errno 0
+(MENUCMD "M=$(index,$(if,$(getvar,osmode),,$(nosuch,)),$(getvar,osmode))") -> " $(INDEX,??) " errno 0
+(MENUCMD "M=$(+,$(index,$(substr,$(getvar,osmode),a b),13),$(if,$(eq,-7.00,abc),$(xor,$(getvar,osmode),$(getvar,osmode)),$(getvar,osmode)),$(+,a b,$(index,abc,a b),$(if,a b,abc,3)))") -> " $(+,??) " errno 0
+(MENUCMD "M=14") -> "14" errno 0
+(MENUCMD "M=$(angtos,$(+,$(index,a b,19),$(angtos,a b,2,a b)),$(or,$(angtos,),$(fix,$(getvar,osmode))),$(substr,12,$(>,7.5338,-1596.259),$(if,abc,,$(getvar,osmode))))") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=$(eval,$(upper,$(!=,$(getvar,osmode),a b)))") -> " $(EVAL,??) " errno 0
+(MENUCMD "M=$(index,$(getvar,osmode),$(<=,-25.81,abc))") -> " $(INDEX,??) " errno 0
+(MENUCMD "M=63") -> "63" errno 0
+(MENUCMD "M=-36.936") -> "-36.936" errno 0
+(MENUCMD "M=$(upper,$(index,a b,$(>=,13,12)))") -> " $(UPPER,??) " errno 0
+(MENUCMD "M=$(if,$(if,abc,7,$(if,-299,9,$(getvar,osmode))),$(eval,$(strlen,a b)),$(>,$(xor,12,a b),5))") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(substr,$(!=,$(eq,abc,abc),$(nosuch,15)),$(nth,,$(or,$(getvar,osmode),a b),abc),$(+,$(+,-3.213e-10,6),$(strlen,6)))") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=$(upper,$(rtos,$(and,$(getvar,osmode),$(getvar,osmode))))") -> "0.0000" errno 0
+(MENUCMD "M=$(+,$(nth,$(eval,6.411e+15),$(getvar,osmode),$(xor,16,38)),$(eval,$(eq,,)))") -> " $(+,??) " errno 0
+(MENUCMD "M=$(index,a b,-1098.1)") -> " $(INDEX,??) " errno 0
+(MENUCMD "M=$(angtos,$(getvar,osmode),$(/,$(rtos,),$(fix,$(getvar,osmode))),$(xor,$(getvar,osmode),$(and,a b,abc)))") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=$(eval,$(<,a b,a b))") -> " $(EVAL,??) " errno 0
+(MENUCMD "M=$(eq,$(-,$(*,a b,2.381e+08),9),$(getvar,osmode))") -> " $(EQ,??) " errno 0
+(MENUCMD "M=$(rtos,abc)") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(eq,$(+,a b,$(angtos,a b,0,a b),),$(and,$(xor,16,$(getvar,osmode)),))") -> " $(EQ,??) " errno 0
+(MENUCMD "M=$(xor,$(getvar,osmode),$(if,$(*,16,$(getvar,osmode)),1915.791))") -> " $(XOR,??) " errno 0
+(MENUCMD "M=$(fix,$(=,$(nth,abc,131.445,$(getvar,osmode)),$(getvar,dimzin)))") -> " $(FIX,??) " errno 0
+(MENUCMD "M=$(<,$(if,$(nth,a b,3,),$(strlen,5)),$(*,$(nosuch,7),$(if,a b,a b,0)))") -> " $(<,??) " errno 0
+(MENUCMD "M=$(index,$(or,$(strlen,abc),17),a b)") -> "" errno 0
+(MENUCMD "M=$(upper,$(rtos,$(+,,a b,abc),,$(substr,$(getvar,osmode),42.4,12)))") -> " $(UPPER,??) " errno 0
+(MENUCMD "M=$(angtos,$(angtos,$(-,,$(getvar,osmode)),$(!=,,abc),$(strlen,$(getvar,osmode))),$(angtos,abc,$(if,,abc),$(rtos,abc,-0.00001,)),$(eq,6,$(if,$(getvar,osmode),-8.268e+16)))") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=$(rtos,$(xor,16,-35.5150))") -> "-51.0000" errno 0
+(MENUCMD "M=$(!=,$(index,$(getvar,osmode),$(rtos,19,,2)),$(fix,$(index,a b,abc)))") -> " $(!=,??) " errno 0
+(MENUCMD "M=8") -> "8" errno 0
+(MENUCMD "M=$(substr,$(or,a b,$(>=,abc,)),a b,$(rtos,$(and,$(getvar,osmode),a b)))") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=44") -> "44" errno 0
+(MENUCMD "M=$(/,$(/,a b,$(=,abc,1.5)),$(nth,,$(and,,a b),$(nth,a b,,abc)))") -> " $(/,??) " errno 0
+(MENUCMD "M=$(rtos,19)") -> "19.0000" errno 0
+(MENUCMD "M=$(xor,$(upper,$(rtos,a b)),$(+,$(upper,9),$(getvar,osmode),$(+,,30.168)))") -> " $(XOR,??) " errno 0
+(MENUCMD "M=$(or,$(!=,$(rtos,5.9999999,4,a b),$(substr,-5.931e-06,a b,$(getvar,osmode))),$(angtos,$(index,2,)))") -> " $(OR,??) " errno 0
+(MENUCMD "M=$(upper,$(!=,$(+,137,a b,abc),$(+,$(getvar,osmode),a b,abc)))") -> " $(UPPER,??) " errno 0
+(MENUCMD "M=$(>,$(>,$(substr,abc,abc),$(rtos,-34.3,abc,-5.818)),a b)") -> " $(>,??) " errno 0
+(MENUCMD "M=$(/,$(>=,$(nosuch,abc),$(index,,abc)),$(rtos,$(!=,a b,)))") -> " $(/,??) " errno 0
+(MENUCMD "M=$(>=,$(getvar,nosuchvar),$(!=,$(>=,a b,12),abc))") -> " $(>=,??) " errno 0
+(MENUCMD "M=$(>,$(=,$(rtos,$(getvar,osmode)),$(<,a b,0.15)),a b)") -> " $(>,??) " errno 0
+(MENUCMD "M=$(<=,,$(>=,$(getvar,osmode),0.99999))") -> " $(<=,??) " errno 0
+(MENUCMD "M=$(-,,$(<,$(substr,abc,$(getvar,osmode)),16))") -> " $(-,??) " errno 0
+(MENUCMD "M=$(nth,$(and,a b,$(or,$(getvar,osmode),abc)),a b,a b)") -> " $(NTH,??) " errno 0
+(MENUCMD "M=$(>,,$(getvar,osmode))") -> " $(>,??) " errno 0
+(MENUCMD "M=$(angtos,)") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=$(if,$(=,$(>=,abc,1270.9),$(substr,11.999,$(getvar,osmode))),,$(rtos,abc))") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(>=,$(nth,$(or,abc,abc),$(angtos,5),$(rtos,)),a b)") -> " $(>=,??) " errno 0
+(MENUCMD "M=-245") -> "-245" errno 0
+(MENUCMD "M=$(+,abc,$(nosuch,$(getvar,osmode)),$(rtos,-205,$(getvar,osmode),$(upper,)))") -> " $(+,??) " errno 0
+(MENUCMD "M=$(if,$(rtos,$(eq,9,),$(>=,8.360e+03,),$(rtos,abc,,0.99999)),$(>,$(substr,40,abc,abc),$(>,-834.4,abc)))") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(if,23.354723,$(angtos,abc))") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(or,$(or,$(if,$(getvar,osmode),0.05),$(substr,,3,abc)),$(if,$(if,,$(getvar,osmode)),$(substr,11,,-1791.321),))") -> " $(OR,??) " errno 0
+(MENUCMD "M=$(index,6.283185307,a b)") -> "" errno 0
+(MENUCMD "M=$(upper,$(xor,$(/,abc,-41.739),$(nth,$(getvar,osmode),abc,)))") -> " $(UPPER,??) " errno 0
+(MENUCMD "M=$(xor,$(rtos,$(xor,-766.9,$(getvar,osmode)),a b,$(if,15,12)),$(+,-38.197134,))") -> " $(XOR,??) " errno 0
+(MENUCMD "M=$(if,$(substr,2.5,16,$(angtos,13)),)") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(rtos,$(+,$(upper,abc),$(nosuch,a b),a b),$(xor,$(/,a b,abc),$(substr,$(getvar,osmode),a b,abc)),abc)") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=428.5664") -> "428.5664" errno 0
+(MENUCMD "M=$(nth,abc,$(getvar,osmode),$(>,0,$(<=,abc,$(getvar,osmode))))") -> " $(NTH,??) " errno 0
+(MENUCMD "M=$(<,18,$(>=,9,$(-,$(getvar,osmode),abc)))") -> " $(<,??) " errno 0
+(MENUCMD "M=$(rtos,)") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(!=,$(angtos,),a b)") -> " $(!=,??) " errno 0
+(MENUCMD "M=219") -> "219" errno 0
+(MENUCMD "M=$(if,$(=,$(!=,$(getvar,osmode),-996.7),$(eq,abc,$(getvar,osmode))),$(angtos,4.841e-11,4.867e-12,$(*,abc,a b)),$(-,$(eq,-44,abc),))") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(+,,$(eval,$(*,$(getvar,osmode),$(getvar,osmode))))") -> " $(+,??) " errno 0
+(MENUCMD "M=$(strlen,$(substr,1,$(eval,-139.6144),$(rtos,a b)))") -> " $(STRLEN,??) " errno 0
+(MENUCMD "M=$(*,-195,$(nth,$(index,$(getvar,osmode),),$(upper,),$(strlen,-227)))") -> " $(*,??) " errno 0
+(MENUCMD "M=$(substr,$(substr,$(getvar,dimzin),$(rtos,a b),a b),$(fix,$(eq,10,abc)))") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=$(strlen,$(substr,$(strlen,a b),-246))") -> "0" errno 0
+(MENUCMD "M=$(xor,abc,$(angtos,$(xor,36.8664,$(getvar,osmode))))") -> " $(XOR,??) " errno 0
+(MENUCMD "M=$(nth,$(strlen,$(/,,a b)),abc,$(eval,$(substr,15,4)))") -> " $(NTH,??) " errno 0
+(MENUCMD "M=39.55") -> "39.55" errno 0
+(MENUCMD "M=$(if,10.467594,$(if,$(rtos,a b,10,),abc))") -> " $(IF,??) " errno 0
+(MENUCMD "M=-42.10134") -> "-42.10134" errno 0
+(MENUCMD "M=7") -> "7" errno 0
+(MENUCMD "M=$(+,a b,$(getvar,osmode))") -> " $(+,??) " errno 0
+(MENUCMD "M=-6.044e+08") -> "-6.044e+08" errno 0
+(MENUCMD "M=$(and,abc,$(strlen,$(<=,-87,$(getvar,osmode))))") -> " $(AND,??) " errno 0
+(MENUCMD "M=$(substr,a b,$(!=,$(eval,),0.5),5)") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=$(+,$(xor,$(-,6,abc),31.91554),0.15,$(getvar,osmode))") -> " $(+,??) " errno 0
+(MENUCMD "M=$(eq,$(/,,12),$(substr,7,14,$(*,$(getvar,osmode),)))") -> " $(EQ,??) " errno 0
+(MENUCMD "M=$(+,,$(xor,$(substr,abc,),$(if,$(getvar,osmode),,10)),6)") -> " $(+,??) " errno 0
+(MENUCMD "M=$(or,$(angtos,$(fix,$(getvar,osmode)),$(substr,$(getvar,osmode),9,abc),abc),$(fix,$(nosuch,)))") -> " $(OR,??) " errno 0
+(MENUCMD "M=$(eq,,$(eval,$(eq,abc,12)))") -> "0" errno 0
+(MENUCMD "M=$(substr,$(<,$(index,abc,abc),$(*,abc,)),$(substr,73,$(if,9,$(getvar,osmode)),$(and,,abc)))") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=$(-,a b,a b)") -> " $(-,??) " errno 0
+(MENUCMD "M=$(index,$(xor,$(getvar,osmode),$(if,2,-0.00001,a b)),$(!=,$(if,$(getvar,osmode),abc,5),706.8))") -> "1" errno 0
+(MENUCMD "M=$(+,$(getvar,osmode),$(eq,abc,$(eval,a b)),$(>=,$(substr,$(getvar,osmode),abc),abc))") -> " $(+,??) " errno 0
+(MENUCMD "M=$(<=,$(!=,$(!=,44.021193,$(getvar,osmode)),$(+,8,abc)),$(eq,$(nth,2,abc,2),))") -> " $(<=,??) " errno 0
+(MENUCMD "M=$(angtos,$(angtos,$(<,0.05,2)),0.5,$(+,$(substr,a b,a b,165),$(-,241,3)))") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=$(<=,16,$(getvar,osmode))") -> "0" errno 0
+(MENUCMD "M=$(angtos,31,$(*,abc,9),16)") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=$(=,,$(angtos,$(/,$(getvar,osmode),4),$(angtos,,$(getvar,osmode),19),$(*,,abc)))") -> " $(=,??) " errno 0
+(MENUCMD "M=$(-,$(<,abc,$(>=,$(getvar,osmode),)),$(strlen,$(nosuch,5)))") -> " $(-,??) " errno 0
+(MENUCMD "M=$(+,58,$(upper,19),$(index,$(+,171.307,2,$(getvar,osmode)),$(angtos,abc,1.5707963,)))") -> " $(+,??) " errno 0
+(MENUCMD "M=$(rtos,$(=,$(rtos,),$(and,9,)),$(=,$(*,abc,$(getvar,osmode)),$(+,4,-152,a b)),$(getvar,osmode))") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(strlen,)") -> "0" errno 0
+(MENUCMD "M=-39.57") -> "-39.57" errno 0
+(MENUCMD "M=$(<,1,$(getvar,osmode))") -> "0" errno 0
+(MENUCMD "M=$(=,$(fix,$(getvar,nosuchvar)),$(getvar,nosuchvar))") -> " $(=,??) " errno 0
+(MENUCMD "M=$(<=,$(getvar,osmode),$(nth,$(angtos,a b,$(getvar,osmode),1957.1),$(angtos,a b),$(or,144.0,-69)))") -> " $(<=,??) " errno 0
+(MENUCMD "M=$(<=,$(getvar,osmode),$(getvar,cmdecho))") -> "1" errno 0
+(MENUCMD "M=$(eval,$(substr,$(<,,$(getvar,osmode)),-17.103,$(xor,abc,11.999)))") -> " $(EVAL,??) " errno 0
+(MENUCMD "M=$(if,a b,$(eval,$(>,,)))") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(/,$(eq,$(substr,$(getvar,osmode),),$(substr,a b,$(getvar,osmode))),$(getvar,osmode))") -> " $(/,??) " errno 0
+(MENUCMD "M=$(angtos,abc,abc,$(getvar,osmode))") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=-4.166e-01") -> "-4.166e-01" errno 0
+(MENUCMD "M=$(rtos,abc,$(angtos,8,$(if,$(getvar,osmode),0,),$(rtos,a b)),abc)") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(rtos,$(-,$(xor,7.263e+11,3),-163),$(<,$(rtos,8.911,11.999,),$(xor,a b,$(getvar,osmode))),$(>,$(or,,$(getvar,osmode)),$(getvar,osmode)))") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(angtos,$(or,$(angtos,4.866968),1728.1294))") -> "95.33" errno 0
+(MENUCMD "M=$(+,16,-4.9)") -> "11.1" errno 0
+(MENUCMD "M=$(eq,abc,$(if,$(getvar,osmode),$(getvar,dimzin),$(getvar,osmode)))") -> "0" errno 0
+(MENUCMD "M=$(strlen,$(nth,a b,a b,18))") -> " $(STRLEN,??) " errno 0
+(MENUCMD "M=$(*,$(fix,$(if,abc,18)),$(-,,a b))") -> " $(*,??) " errno 0
+(MENUCMD "M=$(strlen,$(nth,$(upper,10),$(getvar,osmode),a b))") -> " $(STRLEN,??) " errno 0
+(MENUCMD "M=$(upper,$(<,$(+,2,abc,),$(>=,18,)))") -> " $(UPPER,??) " errno 0
+(MENUCMD "M=$(rtos,,$(index,$(xor,1718.8825,15),$(rtos,$(getvar,osmode))),$(upper,12))") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(!=,$(getvar,osmode),$(>,1771.9865,$(xor,20.521627,$(getvar,osmode))))") -> "1" errno 0
+(MENUCMD "M=$(nth,abc,$(nth,$(-,abc,17),abc,$(/,37.0,abc)),$(/,$(+,,),$(rtos,abc)))") -> " $(NTH,??) " errno 0
+(MENUCMD "M=12.394") -> "12.394" errno 0
+(MENUCMD "M=$(+,$(substr,,$(>=,,)),$(eq,$(index,,),$(>,a b,-267)))") -> " $(+,??) " errno 0
+(MENUCMD "M=$(or,$(or,$(=,abc,220),abc),$(angtos,$(upper,)))") -> " $(OR,??) " errno 0
+(MENUCMD "M=$(fix,$(strlen,$(rtos,$(getvar,osmode))))") -> "6" errno 0
+(MENUCMD "M=$(fix,$(!=,$(eval,1471.7486),$(nosuch,a b)))") -> " $(FIX,??) " errno 0
+(MENUCMD "M=$(upper,a b)") -> "A B" errno 0
+(MENUCMD "M=$(*,$(strlen,$(angtos,-295,$(getvar,osmode),a b)),2)") -> " $(*,??) " errno 0
+(MENUCMD "M=$(nth,$(fix,$(rtos,a b,$(getvar,osmode),-1.5707963)),18,$(<=,$(getvar,osmode),-49.44))") -> " $(NTH,??) " errno 0
+(MENUCMD "M=$(or,$(nth,16,abc,$(angtos,$(getvar,osmode),7,abc)),$(+,$(+,abc,a b,3),$(/,a b,-3.365e+10)))") -> " $(OR,??) " errno 0
+(MENUCMD "M=$(or,$(+,$(rtos,4,a b,abc),$(<,141,abc)),$(strlen,$(rtos,a b,12,)))") -> " $(OR,??) " errno 0
+(MENUCMD "M=$(substr,701.3972,abc,$(*,$(=,359.99999,$(getvar,osmode)),$(<=,abc,$(getvar,osmode))))") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=$(index,$(rtos,$(rtos,,,a b),$(getvar,dimzin),$(=,-23.1599,$(getvar,osmode))),$(=,$(+,,17),a b))") -> " $(INDEX,??) " errno 0
+(MENUCMD "M=$(or,$(eval,$(*,$(getvar,osmode),-1.5707963)),)") -> " $(OR,??) " errno 0
+(MENUCMD "M=$(*,,$(rtos,$(substr,3,)))") -> " $(*,??) " errno 0
+(MENUCMD "M=$(substr,$(>=,$(nosuch,-144),a b),$(rtos,$(<,,-468.693),$(angtos,abc,abc,3),abc))") -> " $(SUBSTR,??) " errno 0
+(MENUCMD "M=$(<=,$(angtos,$(and,14,3)),$(fix,$(angtos,a b)))") -> " $(<=,??) " errno 0
+(MENUCMD "M=$(*,$(fix,$(fix,18)),-39.5676)") -> "-712.2168" errno 0
+(MENUCMD "M=$(rtos,$(nosuch,$(strlen,-173)),,$(substr,15,$(+,0.125,abc)))") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(<=,a b,-38.27)") -> " $(<=,??) " errno 0
+(MENUCMD "M=$(nth,$(+,1199.00,$(if,8,abc),$(xor,a b,abc)),12,$(*,$(*,52,-7.8032),$(nth,8,$(getvar,osmode),$(getvar,osmode))))") -> " $(NTH,??) " errno 0
+(MENUCMD "M=$(if,$(*,$(getvar,osmode),$(xor,abc,5.955e+07)),$(<,,$(upper,0.15)))") -> " $(IF,??) " errno 0
+(MENUCMD "M=$(>=,$(!=,$(index,a b,0.99999),a b),$(angtos,,$(nth,11,14,$(getvar,osmode)),$(<=,12,$(getvar,osmode))))") -> " $(>=,??) " errno 0
+(MENUCMD "M=$(index,$(angtos,$(and,,abc),$(fix,12),$(substr,abc,,abc)),$(getvar,osmode))") -> " $(INDEX,??) " errno 0
+(MENUCMD "M=$(/,-44.513,$(>,$(if,1.5,288),0.99999))") -> "-44.513" errno 0
+(MENUCMD "M=$(/,-125,)") -> " $(/,??) " errno 0
+(MENUCMD "M=34") -> "34" errno 0
+(MENUCMD "M=$(>=,$(rtos,$(substr,$(getvar,osmode),abc),a b,$(angtos,-32.1,,abc)),$(getvar,cmdecho))") -> " $(>=,??) " errno 0
+(MENUCMD "M=$(eq,$(getvar,cmdecho),)") -> "0" errno 0
+(MENUCMD "M=$(!=,7.990e+04,$(-,$(!=,abc,),abc))") -> " $(!=,??) " errno 0
+(MENUCMD "M=$(-,abc,$(/,$(and,a b,18),$(fix,a b)))") -> " $(-,??) " errno 0
+(MENUCMD "M=$(angtos,$(eq,$(angtos,),$(+,a b,a b)),$(fix,$(xor,a b,19)),$(-,$(substr,abc,),abc))") -> " $(ANGTOS,??) " errno 0
+(MENUCMD "M=$(/,$(+,$(and,a b,),abc,$(!=,,a b)),$(getvar,osmode))") -> " $(/,??) " errno 0
+(MENUCMD "M=$(rtos,$(!=,$(index,a b,a b),$(xor,$(getvar,osmode),a b)),$(xor,$(eq,7.204e+15,-299),),$(rtos,$(if,abc,)))") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(=,$(/,a b,$(*,-1.8,$(getvar,osmode))),a b)") -> " $(=,??) " errno 0
+(MENUCMD "M=$(rtos,abc,,$(<,$(eq,5,-25.037788),a b))") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(eval,$(!=,$(upper,abc),144.0))") -> " $(EVAL,??) " errno 0
+(MENUCMD "M=$(rtos,$(getvar,osmode),$(and,$(rtos,5.60),$(getvar,nosuchvar)),abc)") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(rtos,$(upper,$(fix,abc)))") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(<,14,$(fix,3.14159265))") -> "0" errno 0
+(MENUCMD "M=$(rtos,$(>=,$(substr,a b,a b),-267),$(and,$(=,$(getvar,osmode),a b),$(eval,a b)),$(or,$(<,-2.143e+15,a b),$(if,,abc,-4.290e+05)))") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(+,4,$(nosuch,$(nosuch,)),$(=,$(+,-86,a b,),$(nosuch,)))") -> " $(+,??) " errno 0
+(MENUCMD "M=$(<=,$(getvar,dimzin),$(eval,abc))") -> " $(<=,??) " errno 0
+(MENUCMD "M=$(nosuch,$(!=,$(*,-161.31,),abc))") -> " $(NOSUCH)?? " errno 0
+(MENUCMD "M=$(nth,$(rtos,$(rtos,171.4589,1445.9,$(getvar,osmode)),$(*,8,150),$(rtos,6)),abc,16)") -> " $(NTH,??) " errno 0
+(MENUCMD "M=$(/,$(<,268,$(+,,$(getvar,osmode))),$(=,$(substr,12,46.61081),4.282e-08))") -> " $(/,??) " errno 0
+(MENUCMD "M=$(substr,,$(!=,2,$(getvar,osmode)))") -> "" errno 0
+(MENUCMD "M=$(and,$(and,$(fix,),$(-,$(getvar,osmode),1766.1323)),)") -> " $(AND,??) " errno 0
+(MENUCMD "M=$(<,$(if,abc,$(angtos,875.96)),$(/,a b,$(angtos,abc)))") -> " $(<,??) " errno 0
+(MENUCMD "M=$(eq,$(eval,$(if,1.5,11.999)),a b)") -> "0" errno 0
+(MENUCMD "M=$(rtos,7,39.9360,$(fix,$(substr,abc,)))") -> " $(RTOS,??) " errno 0
+(MENUCMD "M=$(>=,$(/,$(or,a b,-24.20),),$(<,22.26583,$(getvar,nosuchvar)))") -> " $(>=,??) " errno 0
+(MENUCMD "M=$(+,a b,$(if,$(getvar,cmdecho),$(index,abc,$(getvar,osmode)),$(index,abc,5)),$(nth,a b,$(/,6,-94),$(+,abc,1951.47)))") -> " $(+,??) " errno 0
+(MENUCMD "M=-1416.05") -> "-1416.05" errno 0
+(MENUCMD "M=$(xor,$(if,$(if,abc,),abc),a b)") -> " $(XOR,??) " errno 0
+(MENUCMD "M=$(!=,$(=,$(rtos,2,-1466.0374,12),$(if,,48.211,)),$(nosuch,$(*,a b,a b)))") -> " $(!=,??) " errno 0
+(MENUCMD "M=$(=,$(nosuch,$(strlen,abc)),$(=,$(or,abc,6),$(getvar,osmode)))") -> " $(=,??) " errno 0
+END

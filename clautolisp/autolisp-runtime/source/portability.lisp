@@ -1463,6 +1463,27 @@ product is followed."
    ("probe" . "probes/sunset/probe-namespaces-2.lsp")))
 
 (register-dialect-warning
+ :tag "diesel-answer"
+ :title "an error in a DIESEL string, which the products answer in another way"
+ :kind :vendor-divergence
+ :strict :warn
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [diesel-answer] in C:DEMO: $(STRLEN) given an argument that is an error: the text of the error is the argument on AutoCAD, the call is an error, and ends the whole text on BricsCAD"
+ :dialects
+ "Of a call within a call that is an error AutoCAD 2022 gives the text, $(+,??), to the outer one,
+which goes on; on BricsCAD V25 the outer calls are errors, too, and nothing after them is evaluated.
+$(strlen), $(upper), $(getvar) with more arguments than they take pass over them on AutoCAD, and are
+errors on BricsCAD. A call that is not closed, or that has more than nine arguments, makes the whole nil on
+AutoCAD, $? on BricsCAD. A unit that $(rtos) or $(angtos) does not know gives feet and inches or nothing
+on AutoCAD, decimal numbers or degrees on BricsCAD. The dialects of BricsCAD do as it does, the
+others follow AutoCAD."
+ :rationale
+ "A test of the length of such a text, or of its being nil, has another outcome on the other product."
+ :references
+ '(("probe" . "probes/sunset/probe-diesel-errors.lsp")))
+
+(register-dialect-warning
  :tag "member-value"
  :title "a value given to a property or a method that the products take in another way"
  :kind :vendor-divergence

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.308 / alfe 2.6.308 /
-read-autolisp 2.6.308). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.309 / alfe 2.6.309 /
+read-autolisp 2.6.309). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2309,6 +2309,15 @@ dialects of AutoCAD ~vl-string-trim~, ~vl-string-left-trim~, ~vl-string-right-tr
 ~vl-string-position~ take a symbol for a string, ~rtos~ writes an infinity as ~0.0000E+99~, and ~angtos~ loses digits of angles of
 thousands of turns as AutoCAD does. ~mapcar~ minds the end of a dotted list only when it comes to it. Under the dialects of BricsCAD
 ~vl-sort-i~ with ~<=~ or ~>=~ puts the last of equal elements first, and takes a dotted list.
+
+*2.6.309*: *Errors within DIESEL, and blanks in angles.* About 2400 more calls were compared with AutoCAD 2022 and BricsCAD V25. In
+DIESEL, ~$(getvar)~ of a variable that there is not is the error ~$(GETVAR,??)~; it was empty. ~$(if)~ evaluates only the argument
+it gives, and takes the condition as an integer. ~$(+)~ without arguments is 0, ~$(substr)~ from before the first character is
+empty, ~$(index)~ of a negative place is an error, ~$(fix)~ stays within 32 bits, ~$(rtos)~ and ~$(angtos)~ pass over more
+arguments, and quotes around text outside of calls are taken away. Under the dialects of BricsCAD an error within a call makes the
+outer calls errors, too, and ends the text; under those of AutoCAD the outer call gets the text of the error, more arguments than a
+function takes are passed over, and there is ~$(linelen)~. ~angtof~ reads ~45d30' 15"~ and ~45d 30'~ under the dialects of AutoCAD,
+~45 d~ under those of BricsCAD. What differs is reported as ~[diesel-answer]~.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
