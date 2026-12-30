@@ -1,0 +1,30 @@
+product "AutoCAD"
+1 -> (0 0 3 2001.1503 0 0 4 )
+2 -> ("CIRCLE" "LWPOLYLINE" "TEXT" )
+3 -> ("CIRCLE" "LINE" "LWPOLYLINE" "TEXT" )
+4 -> nil
+5 -> nil
+6 -> nil
+7 -> nil
+8 -> ("CIRCLE" "LWPOLYLINE" )
+9 -> ("LWPOLYLINE" "TEXT" )
+10 -> ("CIRCLE" "LWPOLYLINE" "TEXT" )
+11 -> ("CIRCLE" "LWPOLYLINE" "TEXT" )
+12 -> ((5 "-BLOCK" ) (5 "-BLOCK" ) (5 "-BLOCK" ) (5 "-BLOCK" ) (5 "-BLOCK" ) (0 "" ) )
+13 -> ("there" nil T )
+14 -> (nil T )
+15 -> (((1 "PEDIT" ) (1 "PEDIT" ) (1 "PEDIT" ) (1 "PEDIT" ) (1 "PEDIT" ) (1 "PEDIT" ) (1 "PEDIT" ) (1 "PEDIT" ) (0 "" ) ) "LWPOLYLINE" )
+16 -> nil
+17 -> nil
+18 -> nil
+19 -> nil
+20 -> ("AcDbLine" "AcDbCircle" "AcDbPolyline" "AcDbText" )
+21 -> ("AcDbCircle" "AcDbPolyline" "AcDbText" )
+22 -> ("AcDbPolyline" "AcDbText" "AcDbCircle" )
+23 -> ("AcDbLine" "AcDbCircle" "AcDbPolyline" "AcDbText" "AcDbBlockReference" "AcDbCircle" "AcDbLine" )
+24 -> ("AcDbLine" "AcDbCircle" "AcDbText" )
+25 -> (#a(<AcDbLine> <AcDbCircle> ) a(<#<%catch-all-apply-error%>> <#<%catch-all-apply-error%>> ) )
+26 -> ("AcDbCircle" "AcDbAttributeDefinition" "AcDbAttributeDefinition" )
+27 -> ((3.0000 13.0000 0.0000 ) (23.0000 3.0000 0.0000 ) (23.0000 13.0000 0.0000 ) )
+28 -> ((-4.0981 1.0981 0.0000 ) (1.0981 -4.0981 0.0000 ) (3.0000 3.0000 0.0000 ) )
+END
