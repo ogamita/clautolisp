@@ -1,0 +1,35 @@
+product "BricsCAD"
+LAYER DR-FREE -> nil there nil object ERROR
+LAYER DR-CUR -> nil there T object "DR-CUR"
+LAYER DR-ENT -> nil there T object "DR-ENT"
+LAYER DR-BLK -> nil there T object "DR-BLK"
+LAYER 0 -> nil there T object "0"
+LTYPE DR-FREE -> nil there nil object ERROR
+LTYPE DR-CUR -> nil there T object "DR-CUR"
+LTYPE DR-ENT -> nil there nil object ERROR
+LTYPE DR-BLK -> nil there nil object ERROR
+LTYPE DR-REC -> nil there nil object ERROR
+LTYPE Continuous -> nil there T object "Continuous"
+LTYPE ByLayer -> nil there T object "ByLayer"
+STYLE DR-FREE -> nil there nil object ERROR
+STYLE DR-CUR -> nil there T object "DR-CUR"
+STYLE DR-ENT -> nil there nil object ERROR
+STYLE DR-BLK -> nil there nil object ERROR
+STYLE Standard -> nil there T object "Standard"
+DIMSTYLE DR-FREE -> nil there nil object ERROR
+DIMSTYLE DR-CUR -> nil there T object "DR-CUR"
+DIMSTYLE DR-ENT -> nil there nil object ERROR
+DIMSTYLE DR-BLK -> nil there nil object ERROR
+BLOCK DR-FREE -> nil there nil object ERROR
+BLOCK DR-ENT -> nil there T object "DR-ENT"
+BLOCK DR-BLK -> nil there T object "DR-BLK"
+BLOCK DR-REC -> nil there nil object ERROR
+BLOCK *Model_Space -> ERROR there nil object "*Model_Space"
+UCS DR-FREE -> nil there nil object ERROR
+VIEW DR-FREE -> nil there nil object ERROR
+APPID DR-FREE -> nil there nil object ERROR
+APPID DR-ENT -> nil there nil object ERROR
+APPID ACAD -> nil there T object "ACAD"
+VPORT *Active -> nil there T object "*Active"
+current ("DR-CUR" "DR-CUR" "DR-CUR" "DR-CUR")
+END

@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.147
+#+VERSION: 0.14.148
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,14 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: the ActiveX objects of table records
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-30 (~probe-objects-of-records.lsp~, ~probe-delete-records-in-use.lsp~). Where one answer is given it holds for both products.
+- ~vlax-ename->vla-object~ of the entity name of a record gives the object of the record, equal to the one of its collection (~eq~ on BricsCAD only); of the entity name of a table, the collection. ~vlax-vla-object->ename~ gives the entity name back.
+- The entity name of ~(tblobjname "BLOCK" NAME)~ is that of the entity at the beginning of the block: its object has the ~ObjectName~ ~AcDbBlockBegin~, a layer, a colour and a linetype, and no ~Name~. The object of the block is that of the owner, group 330.
+- A multiline style has ~Name~ and ~Description~ on BricsCAD only.
+- ~Delete~ of a layer, linetype, text or dimension style or block that is in use or current, and of ~0~, ~Standard~, ~Continuous~, ~ByLayer~ and ~ACAD~, is an error on AutoCAD, and on BricsCAD V27 (~probe-activex-step1b.lsp~). On BricsCAD V25 it gives nil and the record stays; but a text style or a linetype that entities use goes.
+- ~Delete~ of an application that extended data are of is an error on AutoCAD, and done by BricsCAD. ~Delete~ of the viewport ~*Active~ is done by AutoCAD; BricsCAD gives nil and keeps it.
 
 *** Measured: odd arguments of ActiveX methods that make and change entities
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-30 (~probe-odd-method-arguments.lsp~, ~-2~, ~-3~, ~probe-made-with-current-properties.lsp~, ~probe-entmake-current-styles.lsp~, ~probe-solid-number-digits.lsp~). Where one answer is given it holds for both products.

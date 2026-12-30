@@ -366,6 +366,20 @@ AutoCAD.Layer object."
                          (cons 62 7) (cons 6 "Continuous")))))
     (com-object->vla (%layer-object host name))))
 
+;; probe-delete-records-in-use.lsp, 2026-12-30
+(defun %refuse-delete (name)
+  "Delete of the record NAME, that is in use or always there: an error, but on BricsCAD before V27 nothing happens."
+  (funcall '%report-member "Delete of a record that is in use, current or always there" "an error" "nil before V27, and the record stays")
+  (unless (and (%bricscad-p) (< (or (%current-dialect-version) 27) 27)) (%automation-error "Automation Error. Object is referenced by other object(s): ~A" name)))
+
+(defun %block-delete-method (host object)
+  "Block.Delete: not of a block that something is made with."
+  (let ((name (cdr (cador-com-object-collection-kind object))))
+    (if (or (gethash (cons :block (string-upcase name)) (%names-in-use host))
+            (gethash (princ-to-string (funcall '%block-handle host name)) (funcall '%objects-in-use host)))
+        (%refuse-delete name)
+        (%block-delete host object))))
+
 (defun %block-delete (host object)
   "Block.Delete: erase the block definition OBJECT wraps — its owned
 entities, its table records, and the COM object itself. The layout
@@ -809,7 +823,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
        (values (%attach-external-reference host kind args) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "Delete"))
-       (values (%block-delete host object) t))
+       (values (%block-delete-method host object) t))
       ((and (consp kind) (eq (car kind) :block-entities) (%reference-method-p name))
        (values (%reference-method host (cdr kind) name args) t))
       ((and (consp kind) (eq (car kind) :block-entities)
@@ -1813,11 +1827,10 @@ ActiveTextStyle its text style (TEXTSTYLE)."
   "Layer.Delete: drop the layer's :layer table record. Layer 0, the current layer (CLAYER) and one that something is on
 cannot be deleted."
   (let ((name (%table-object-name object)))
-    (when (gethash (cons :layer (string-upcase name)) (%names-in-use host))
-      (%automation-error "Automation Error. Object is referenced by other object(s): ~A" name))
-    (remhash name (cador-table host :layer))
-    (setf (cador-com-object-released-p object) t)
-    nil))
+    (cond ((gethash (cons :layer (string-upcase name)) (%names-in-use host)) (%refuse-delete name))
+          (t (remhash name (cador-table host :layer))
+             (setf (cador-com-object-released-p object) t)
+             nil))))
 
 (defparameter *save-as-types*
   '((1 . :ac1009) (4 . :ac1012) (8 . :ac1014) (12 . :ac1015) (24 . :ac1018) (36 . :ac1021) (48 . :ac1024) (60 . :ac1027)
@@ -2385,10 +2398,20 @@ document. Repeated calls return the same application object."
 
 ;;; --- Entity <-> VLA-object bridge + introspection ----------------
 
+;; probe-objects-of-records.lsp, 2026-12-30: that of the entity name (tblobjname "BLOCK" NAME), which is not the block
+(defun %describe-block-begin (host object handle)
+  (let ((record (%find-block-record-by-entity-handle host handle)) (properties (cador-com-object-properties object)))
+    (when record
+      (loop for (name value) in `(("ObjectName" ,(%al-string "AcDbBlockBegin")) ("EntityName" ,(%al-string "AcDbBlockBegin")) ("Color" 256)
+                                  ("Linetype" ,(%al-string "ByLayer"))
+                                  ("Layer" ,(%al-string (%com-string (or (%group (symbol-table-record-data record) 8) "0")))))
+            do (setf (gethash name properties) value)))))
+
 (defmethod host-vlax-ename->vla-object ((host cador) ename)
   "Wrap entity ENAME in an identity-stable COM object (progid
 \"AutoCAD.Entity\") carrying its hex handle, so vlax-vla-object->ename
-round-trips and vlax-curve-* can recover the entity."
+round-trips and vlax-curve-* can recover the entity. The name of a record of a symbol table, or of a table, gives the object that its
+collection has."
   (let* ((handle (ename->handle ename 'vlax-ename->vla-object host))
          (cached-id (gethash handle (cador-entity-vla-map host)))
          (cached (and cached-id (cador-find-com-object host cached-id)))
@@ -2397,6 +2420,8 @@ round-trips and vlax-curve-* can recover the entity."
                       (find entity (funcall '%layouts host) :key 'layout-entity))))
     (cond
       (layout (com-object->vla (%layout-object host (funcall 'layout-name layout))))
+      ;; probe-objects-of-records.lsp, 2026-12-30
+      ((and (null entity) (funcall '%vla-of-record host handle)))
       ((and cached (not (cador-com-object-released-p cached)))
        (com-object->vla cached))
       (t
@@ -2406,6 +2431,7 @@ round-trips and vlax-curve-* can recover the entity."
               (kind (%object-collection-kind host handle)))
           (setf (cador-com-object-collection-kind obj) kind
                 (cador-com-object-collection-p obj) (consp kind))
+          (unless entity (%describe-block-begin host obj handle))
           (setf (gethash handle (cador-entity-vla-map host))
                 (cador-com-object-id obj))
           (com-object->vla obj))))))

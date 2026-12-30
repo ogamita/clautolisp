@@ -372,11 +372,24 @@ those it had, and loses it when it leaves (probe-group-reactors.lsp)."
         (host-set-derived-sysvar host "UCSNAME" new)))
     nil))
 
+(defun %application-in-use-p (host name)
+  "Whether an entity has extended data of the application NAME."
+  (clautolisp.drawing:map-entities
+   (lambda (entity)
+     (dolist (cell (remove-if-not #'xdata-cell-p (entity-handle-data entity)))
+       (when (and (consp (rest cell)) (find name (rest cell) :key (lambda (part) (%com-string (if (consp part) (first part) part))) :test #'equalp))
+         (return-from %application-in-use-p t))))
+   (cador-active-drawing host))
+  nil)
+
 (defun %delete-record (host object)
   (let ((table (%record-table object)) (name (%table-object-name object)))
-    (when (or (and (eq table :appid) (string-equal name "ACAD"))
+    (when (or (and (eq table :appid)
+                   ;; an application in use: an error on AutoCAD, deleted by BricsCAD
+                   (or (string-equal name "ACAD") (and (not (%bricscad-p)) (%application-in-use-p host name))))
               (and (eq table :vport) (string-equal name "*Active")))
-      (%automation-error "Automation Error. ~A cannot be deleted." name))
+      (%refuse-delete name)
+      (return-from %delete-record nil))
     (remhash name (cador-table host table))
     (when (and (eq table :ucs) (string-equal name (%getvar-string host "UCSNAME" "")))
       (host-set-derived-sysvar host "UCSNAME" ""))

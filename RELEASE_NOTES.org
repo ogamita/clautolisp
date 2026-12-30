@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.314 / alfe 2.6.314 /
-read-autolisp 2.6.314). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.315 / alfe 2.6.315 /
+read-autolisp 2.6.315). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2356,6 +2356,15 @@ attributes of its block. The numbers of a solid, such as its ~Volume~, have all 
 were rounded to six. Under the dialects of BricsCAD a ~TEXT~, ~MTEXT~, ~ATTDEF~ or ~ATTRIB~ given to ~entmake~ without a style takes
 the current one; under those of AutoCAD it takes Standard, as before. Which odd arguments each product refuses is in the
 specification.
+
+*2.6.315*: *The ActiveX objects of layers, styles and other records, from their entity names.* ~(vlax-ename->vla-object (tblobjname
+"LAYER" "Walls"))~ gives the object that the collection ~Layers~ has, with all its properties and methods; it gave one without a
+name. The same holds for linetypes, text and dimension styles, coordinate systems, views, viewports, applications, blocks and the
+tables themselves. The entity name that ~tblobjname~ gives for a block is that of the entity at its beginning, ~AcDbBlockBegin~, as
+in both products. ~Delete~ of a block that is inserted somewhere is refused: it was done. Under the dialects of BricsCAD before V27
+~Delete~ of a record that is in use, current or always there does nothing, where AutoCAD and V27 signal an error; under those of
+AutoCAD an application with extended data in the drawing cannot be deleted. Under the dialects of BricsCAD a multiline style has
+~Name~ and ~Description~.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
