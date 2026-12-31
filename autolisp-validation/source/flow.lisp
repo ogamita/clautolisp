@@ -7,28 +7,44 @@
   (and use (member (occurrence-kind use) '(:write :definition-write))))
 
 (defun solve-flow (nodes)
-  (let ((changed t))
-    (loop while changed do
-      (setf changed nil)
-      (dolist (node nodes)
-        (let ((in nil) (live nil) (use (flow-node-use node)))
-          (dolist (pred (flow-node-prev node))
-            (let ((write (flow-node-use pred)))
-              (dolist (item (flow-node-reaching pred))
-                (unless (and (flow-write-p write)
-                             (equal (occurrence-name item) (occurrence-name write)))
-                  (pushnew item in)))
-              (when (flow-write-p write) (pushnew write in))))
-          (dolist (succ (flow-node-next node))
-            (dolist (name (flow-node-live succ))
-              (unless (and (flow-write-p use) (equal (occurrence-name use) name))
-                (pushnew name live :test #'equal))))
-          (when (and use (not (flow-write-p use)))
-            (pushnew (occurrence-name use) live :test #'equal))
-          ;; Both transfer functions are monotone from the empty set.
-          (when (or (> (length in) (length (flow-node-reaching node)))
-                    (> (length live) (length (flow-node-live node))))
-            (setf changed t (flow-node-reaching node) in (flow-node-live node) live)))))))
+  ;; Propagate one fact at a time. Each node is visited at most once
+  ;; per fact, even at joins and on back edges. The seed list serves
+  ;; as a unique stamp, so no clearing pass is needed between facts.
+  ;; EQUAL compares occurrence structures by identity and names by text.
+  (let ((sources (make-hash-table :test #'equal))
+        (facts nil)
+        (seen (make-hash-table :test #'eq))
+        (work (make-array 64 :adjustable t :fill-pointer 0)))
+    (dolist (node nodes)
+      (setf (flow-node-reaching node) nil (flow-node-live node) nil)
+      (let ((use (flow-node-use node)))
+        (when use
+          (let ((fact (if (flow-write-p use) use (occurrence-name use))))
+            (unless (gethash fact sources) (push fact facts))
+            (push node (gethash fact sources))))))
+    (flet ((propagate (fact seeds forward)
+             (let ((name (if forward (occurrence-name fact) fact)))
+               (flet ((enqueue (node)
+                        (unless (eq seeds (gethash node seen))
+                          (setf (gethash node seen) seeds)
+                          (vector-push-extend node work))))
+                 ;; Reaching definitions are measured on entry to a node.
+                 ;; A write reaches its successors, a read is live at itself.
+                 (dolist (seed seeds)
+                   (if forward
+                       (dolist (next (flow-node-next seed)) (enqueue next))
+                       (enqueue seed)))
+                 (loop while (plusp (fill-pointer work)) do
+                   (let* ((node (vector-pop work))
+                          (use (flow-node-use node)))
+                     (when forward (push fact (flow-node-reaching node)))
+                     (unless (and (flow-write-p use) (equal name (occurrence-name use)))
+                       (unless forward (push fact (flow-node-live node)))
+                       (dolist (next (if forward (flow-node-next node) (flow-node-prev node)))
+                         (enqueue next)))))))))
+      ;; Keep the exported lists independent of hash table iteration order.
+      (dolist (fact facts)
+        (propagate fact (gethash fact sources) (occurrence-p fact))))))
 
 (defun build-flow (analysis)
   (let ((objects (analysis-indexed-objects analysis)) nodes entries calls captures escapes)

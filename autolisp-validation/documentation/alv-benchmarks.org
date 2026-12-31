@@ -56,3 +56,32 @@ handles, neither site is flagged. Exceptional exits are outside this
 check. The remaining 70 findings concern metrics. These projects have
 no complete reviewed oracle, so the benchmark excludes them from
 false-positive and false-negative counts.
+
+* Large PRV project and flow solver
+
+Measured on thalassa using a local Windows-1252 PRV project with 73
+sources. The strict policy selected correctness, security and portability
+with max-depth 32. The project is external to this repository. For a
+comparable run, start a fresh executable for each measurement.
+
+#+begin_src sh
+alva --config policy.sexp --encoding windows-1252 --format json --output report.json project.prv
+#+end_src
+
+Elapsed seconds include startup and writing the JSON report. Each row
+compares medians of two runs before and ten runs after. The two engines
+ran concurrently. Some runs overlapped with builds and other tests, so
+the ratios describe this workload and machine only.
+
+| Engine on macOS          | 2.6.805 | 2.6.806 | Speedup |
+|--------------------------+---------+---------+---------|
+| SBCL 2.6.10 arm64        |  193.45 |   0.338 |    572x |
+| CCL 1.12.1 x86-64        |  170.28 |   2.595 |     66x |
+
+All 24 reports were byte-identical with 41 findings and 38 coverage
+gaps. Unresolved calls still gave exit 2. In a separate instrumented SBCL
+run the original solver took 189.14 of 189.35 seconds. Repeated full
+scans rebuilt sets using linear membership tests. Propagating each fact
+once per reachable node reduced solver allocation from about 7.07 GB
+to 11.3 MB. Per-node comparisons checked the same 375,505 reaching
+definitions and 190,584 live-name memberships across 18,266 nodes.

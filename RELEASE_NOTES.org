@@ -4849,6 +4849,14 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+** Optimisations
+
+=alva= now propagates reaching definitions and live names along affected
+paths, reducing analysis time on large projects. See the
+[[file:autolisp-validation/documentation/alv-user-manual.org][ALV manual]].
+
+** Validator features
+
 Use =alva --debug= to print a Lisp backtrace on an internal error or
 Ctrl+C. See the [[file:autolisp-validation/documentation/alv-user-manual.org][ALV manual]].
 

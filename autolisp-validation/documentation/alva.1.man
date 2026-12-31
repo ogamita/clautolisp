@@ -17,6 +17,8 @@ alva \- validate AutoLISP files and projects without executing source
 Read sources in argument order, or expand a single PRJ, PRV or ALPM v1
 descriptor under its directory. Unknown providers and uncalled functions
 can leave coverage incomplete. The default dialect is strict.
+Control-flow analysis propagates definitions and live names along affected
+paths to avoid repeated scans of large projects.
 .SH ANALYSIS
 .TP
 .B \-\-debug

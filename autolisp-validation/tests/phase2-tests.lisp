@@ -1,6 +1,41 @@
 (in-package #:clautolisp.alv)
 
+(defun check-flow-sets (source)
+  ;; Independent path queries on small graphs. Walk backwards to the
+  ;; first write of each name, forwards to a use before a write.
+  (let* ((nodes (getf (analysis-flow (analyze-string source)) :nodes))
+         (names (remove-duplicates
+                 (loop for node in nodes for use = (flow-node-use node)
+                       when use collect (occurrence-name use))
+                 :test #'equal)))
+    (dolist (node nodes)
+      (let (reaching live)
+        (dolist (name names)
+          (let (seen)
+            (labels ((visit (n backward)
+                       (unless (member n seen)
+                         (push n seen)
+                         (let* ((use (flow-node-use n))
+                                (match (and use (equal name (occurrence-name use)))))
+                           (cond ((and match (flow-write-p use))
+                                  (when backward (pushnew use reaching)))
+                                 ((and match (not backward)) (pushnew name live :test #'equal))
+                                 (t (dolist (next (if backward (flow-node-prev n) (flow-node-next n)))
+                                      (visit next backward))))))))
+              (dolist (pred (flow-node-prev node)) (visit pred t))
+              (setf seen nil)
+              (visit node nil))))
+        (assert (and (= (length reaching) (length (flow-node-reaching node)))
+                     (subsetp reaching (flow-node-reaching node))))
+        (assert (and (= (length live) (length (flow-node-live node)))
+                     (subsetp live (flow-node-live node) :test #'equal)))))))
+
 (defun phase-two-tests ()
+  (dolist (source '("(setq x 0) (while p (if c (setq x y) (setq y x))) (list x y)"
+                    "(repeat n (cond (a (setq x b)) (b (setq x c)))) (setq x x) (list x)"
+                    "(foreach i xs (while q (setq x i))) (list i x)"
+                    "(defun f (x) (setq x y) x) (defun f () y) (f)"))
+    (check-flow-sets source))
   (flet ((ensure-test (value message) (unless value (error "ALV phase 2: ~A" message)))
          (fixture (name)
            (namestring (asdf:system-relative-pathname "autolisp-validation"
