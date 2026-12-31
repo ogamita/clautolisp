@@ -1,0 +1,269 @@
+product "BricsCAD"
+LAYER ObjectName -> "AcDbLayerTableRecord"
+LAYER Name -> "RO-L"
+LAYER Handle -> same
+LAYER OwnerID -> number
+LAYER Color -> 5
+LAYER Linetype -> "Continuous"
+LAYER Description -> ""
+LAYER Width -> ERROR
+LAYER Count -> ERROR
+LAYER Origin -> ERROR
+LAYER HasExtensionDictionary -> 0
+LAYER Document -> <ERROR>
+LAYER Layer -> ERROR
+LAYER EntityName -> ERROR
+LAYER back -> T "LAYER"
+LAYER twice equal -> T
+LAYER dump -> T T T
+LTYPE ObjectName -> "AcDbLinetypeTableRecord"
+LTYPE Name -> "RO-T"
+LTYPE Handle -> same
+LTYPE OwnerID -> number
+LTYPE Color -> ERROR
+LTYPE Linetype -> ERROR
+LTYPE Description -> "text"
+LTYPE Width -> ERROR
+LTYPE Count -> ERROR
+LTYPE Origin -> ERROR
+LTYPE HasExtensionDictionary -> 0
+LTYPE Document -> <ERROR>
+LTYPE Layer -> ERROR
+LTYPE EntityName -> ERROR
+LTYPE back -> T "LTYPE"
+LTYPE twice equal -> T
+LTYPE dump -> T T T
+STYLE ObjectName -> "AcDbTextStyleTableRecord"
+STYLE Name -> "RO-S"
+STYLE Handle -> same
+STYLE OwnerID -> number
+STYLE Color -> ERROR
+STYLE Linetype -> ERROR
+STYLE Description -> ERROR
+STYLE Width -> 0.8
+STYLE Count -> ERROR
+STYLE Origin -> ERROR
+STYLE HasExtensionDictionary -> 0
+STYLE Document -> <ERROR>
+STYLE Layer -> ERROR
+STYLE EntityName -> ERROR
+STYLE back -> T "STYLE"
+STYLE twice equal -> T
+STYLE dump -> T T T
+DIMSTYLE ObjectName -> "AcDbDimStyleTableRecord"
+DIMSTYLE Name -> "RO-D"
+DIMSTYLE Handle -> same
+DIMSTYLE OwnerID -> number
+DIMSTYLE Color -> ERROR
+DIMSTYLE Linetype -> ERROR
+DIMSTYLE Description -> ERROR
+DIMSTYLE Width -> ERROR
+DIMSTYLE Count -> ERROR
+DIMSTYLE Origin -> ERROR
+DIMSTYLE HasExtensionDictionary -> 0
+DIMSTYLE Document -> <ERROR>
+DIMSTYLE Layer -> ERROR
+DIMSTYLE EntityName -> ERROR
+DIMSTYLE back -> T "DIMSTYLE"
+DIMSTYLE twice equal -> T
+DIMSTYLE dump -> T T T
+UCS ObjectName -> "AcDbUCSTableRecord"
+UCS Name -> "RO-U"
+UCS Handle -> same
+UCS OwnerID -> number
+UCS Color -> ERROR
+UCS Linetype -> ERROR
+UCS Description -> ERROR
+UCS Width -> ERROR
+UCS Count -> ERROR
+UCS Origin -> (0.0 0.0 0.0)
+UCS HasExtensionDictionary -> 0
+UCS Document -> <ERROR>
+UCS Layer -> ERROR
+UCS EntityName -> ERROR
+UCS back -> T "UCS"
+UCS twice equal -> T
+UCS dump -> T T T
+VIEW ObjectName -> "AcDbViewTableRecord"
+VIEW Name -> "RO-V"
+VIEW Handle -> same
+VIEW OwnerID -> number
+VIEW Color -> ERROR
+VIEW Linetype -> ERROR
+VIEW Description -> ERROR
+VIEW Width -> 10.0
+VIEW Count -> ERROR
+VIEW Origin -> ERROR
+VIEW HasExtensionDictionary -> 0
+VIEW Document -> <ERROR>
+VIEW Layer -> ERROR
+VIEW EntityName -> ERROR
+VIEW back -> T "VIEW"
+VIEW twice equal -> T
+VIEW dump -> T T T
+APPID ObjectName -> "AcDbRegAppTableRecord"
+APPID Name -> "RO-A"
+APPID Handle -> same
+APPID OwnerID -> number
+APPID Color -> ERROR
+APPID Linetype -> ERROR
+APPID Description -> ERROR
+APPID Width -> ERROR
+APPID Count -> ERROR
+APPID Origin -> ERROR
+APPID HasExtensionDictionary -> 0
+APPID Document -> <ERROR>
+APPID Layer -> ERROR
+APPID EntityName -> ERROR
+APPID back -> T "APPID"
+APPID twice equal -> T
+APPID dump -> T T T
+BLOCK ObjectName -> "AcDbBlockBegin"
+BLOCK Name -> ERROR
+BLOCK Handle -> same
+BLOCK OwnerID -> number
+BLOCK Color -> 256
+BLOCK Linetype -> "ByLayer"
+BLOCK Description -> ERROR
+BLOCK Width -> ERROR
+BLOCK Count -> ERROR
+BLOCK Origin -> ERROR
+BLOCK HasExtensionDictionary -> 0
+BLOCK Document -> <ERROR>
+BLOCK Layer -> "0"
+BLOCK EntityName -> "AcDbBlockBegin"
+BLOCK back -> T "BLOCK"
+BLOCK twice equal -> T
+BLOCK dump -> nil T T
+VPORT ObjectName -> "AcDbViewportTableRecord"
+VPORT Name -> "*Active"
+VPORT Handle -> same
+VPORT OwnerID -> number
+VPORT Color -> ERROR
+VPORT Linetype -> ERROR
+VPORT Description -> ERROR
+VPORT Width -> 585.97297293645
+VPORT Count -> ERROR
+VPORT Origin -> ERROR
+VPORT HasExtensionDictionary -> 0
+VPORT Document -> <ERROR>
+VPORT Layer -> ERROR
+VPORT EntityName -> ERROR
+VPORT back -> T "VPORT"
+VPORT twice equal -> T
+VPORT dump -> T T T
+BLOCK_RECORD ObjectName -> "AcDbBlockTableRecord"
+BLOCK_RECORD Name -> "RO-B"
+BLOCK_RECORD Handle -> same
+BLOCK_RECORD OwnerID -> number
+BLOCK_RECORD Color -> ERROR
+BLOCK_RECORD Linetype -> ERROR
+BLOCK_RECORD Description -> ERROR
+BLOCK_RECORD Width -> ERROR
+BLOCK_RECORD Count -> 1
+BLOCK_RECORD Origin -> (0.0 0.0 0.0)
+BLOCK_RECORD HasExtensionDictionary -> 0
+BLOCK_RECORD Document -> <ERROR>
+BLOCK_RECORD Layer -> ERROR
+BLOCK_RECORD EntityName -> ERROR
+BLOCK_RECORD back -> T "BLOCK_RECORD"
+BLOCK_RECORD twice equal -> T
+BLOCK_RECORD dump -> T T T
+TABLE ObjectName -> "AcDbLayerTable"
+TABLE Name -> ERROR
+TABLE Handle -> same
+TABLE OwnerID -> number
+TABLE Color -> ERROR
+TABLE Linetype -> ERROR
+TABLE Description -> ERROR
+TABLE Width -> ERROR
+TABLE Count -> 2
+TABLE Origin -> ERROR
+TABLE HasExtensionDictionary -> 0
+TABLE Document -> <ERROR>
+TABLE Layer -> ERROR
+TABLE EntityName -> ERROR
+TABLE back -> T "TABLE"
+TABLE twice equal -> T
+TABLE dump -> nil T T
+DIMTABLE ObjectName -> "AcDbDimStyleTable"
+DIMTABLE Name -> ERROR
+DIMTABLE Handle -> same
+DIMTABLE OwnerID -> number
+DIMTABLE Color -> ERROR
+DIMTABLE Linetype -> ERROR
+DIMTABLE Description -> ERROR
+DIMTABLE Width -> ERROR
+DIMTABLE Count -> 2
+DIMTABLE Origin -> ERROR
+DIMTABLE HasExtensionDictionary -> 0
+DIMTABLE Document -> <ERROR>
+DIMTABLE Layer -> ERROR
+DIMTABLE EntityName -> ERROR
+DIMTABLE back -> T "TABLE"
+DIMTABLE twice equal -> T
+DIMTABLE dump -> nil T T
+ROOT ObjectName -> "AcDbDictionary"
+ROOT Name -> ERROR
+ROOT Handle -> same
+ROOT OwnerID -> number
+ROOT Color -> ERROR
+ROOT Linetype -> ERROR
+ROOT Description -> ERROR
+ROOT Width -> ERROR
+ROOT Count -> 16
+ROOT Origin -> ERROR
+ROOT HasExtensionDictionary -> 0
+ROOT Document -> <ERROR>
+ROOT Layer -> ERROR
+ROOT EntityName -> ERROR
+ROOT back -> T "DICTIONARY"
+ROOT twice equal -> T
+ROOT dump -> nil T T
+GROUPS ObjectName -> "AcDbDictionary"
+GROUPS Name -> ERROR
+GROUPS Handle -> same
+GROUPS OwnerID -> number
+GROUPS Color -> ERROR
+GROUPS Linetype -> ERROR
+GROUPS Description -> ERROR
+GROUPS Width -> ERROR
+GROUPS Count -> 0
+GROUPS Origin -> ERROR
+GROUPS HasExtensionDictionary -> 0
+GROUPS Document -> <ERROR>
+GROUPS Layer -> ERROR
+GROUPS EntityName -> ERROR
+GROUPS back -> T "DICTIONARY"
+GROUPS twice equal -> T
+GROUPS dump -> nil T T
+MLINESTYLE ObjectName -> "AcDbMlineStyle"
+MLINESTYLE Name -> "Standard"
+MLINESTYLE Handle -> same
+MLINESTYLE OwnerID -> number
+MLINESTYLE Color -> ERROR
+MLINESTYLE Linetype -> ERROR
+MLINESTYLE Description -> ""
+MLINESTYLE Width -> ERROR
+MLINESTYLE Count -> ERROR
+MLINESTYLE Origin -> ERROR
+MLINESTYLE HasExtensionDictionary -> 0
+MLINESTYLE Document -> <ERROR>
+MLINESTYLE Layer -> ERROR
+MLINESTYLE EntityName -> ERROR
+MLINESTYLE back -> T "MLINESTYLE"
+MLINESTYLE twice equal -> T
+MLINESTYLE dump -> T T T
+do color -> nil 3
+do name -> nil "RO-L2"
+do dimstyle -> nil "RO-D"
+do layer -> nil "RO-L2"
+do style -> nil "RO-S"
+same as the collection's -> T T
+handle -> "\"RO-L2\"" "\"RO-L2\""
+do delete current -> nil nil
+do delete -> nil T T
+ldata -> 5 5
+xdata -> (("RO-A" (1000 . "t")))
+erased object -> "ERROR"
+END

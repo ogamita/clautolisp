@@ -74,7 +74,7 @@ are its extended data only, which a file does not keep."
 (defun %delete-any-record (host object)
   "Erase of a record is its Delete; a symbol table cannot be deleted."
   (let ((kind (%object-table-kind object)))
-    (cond ((%object-block-name object) (%block-delete host object))
+    (cond ((%object-block-name object) (%block-delete-method host object))
           ((eq kind :layer) (%layer-delete host object))
           ((eq kind :style) (%textstyle-delete host object))
           ((%record-table object) (%delete-record host object))
@@ -85,8 +85,7 @@ are its extended data only, which a file does not keep."
 (defun %delete-style-record (host object kind)
   "Delete of a linetype or a dimension style, that nothing uses."
   (let ((name (%table-object-name object)))
-    (when (gethash (cons kind (string-upcase name)) (%names-in-use host))
-      (%automation-error "Automation Error. Object is referenced by other object(s): ~A" name))
-    (remhash name (cador-table host kind))
-    (setf (cador-com-object-released-p object) t)
-    nil))
+    (cond ((gethash (cons kind (string-upcase name)) (%names-in-use host)) (%refuse-delete name))
+          (t (remhash name (cador-table host kind))
+             (setf (cador-com-object-released-p object) t)
+             nil))))

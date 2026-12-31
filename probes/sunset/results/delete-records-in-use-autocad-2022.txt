@@ -1,0 +1,36 @@
+product "AutoCAD"
+LAYER DR-FREE -> nil there nil object ERROR
+LAYER DR-CUR -> ERROR there T object "DR-CUR"
+LAYER DR-ENT -> ERROR there T object "DR-ENT"
+LAYER DR-BLK -> ERROR there T object "DR-BLK"
+LAYER 0 -> ERROR there T object "0"
+LTYPE DR-FREE -> nil there nil object ERROR
+LTYPE DR-CUR -> ERROR there T object "DR-CUR"
+LTYPE DR-ENT -> ERROR there T object "DR-ENT"
+LTYPE DR-BLK -> ERROR there T object "DR-BLK"
+LTYPE DR-REC -> ERROR there T object "DR-REC"
+LTYPE Continuous -> ERROR there T object "Continuous"
+LTYPE ByLayer -> ERROR there T object "ByLayer"
+STYLE DR-FREE -> nil there nil object ERROR
+STYLE DR-CUR -> ERROR there T object "DR-CUR"
+STYLE DR-ENT -> ERROR there T object "DR-ENT"
+STYLE DR-BLK -> ERROR there T object "DR-BLK"
+STYLE Standard -> ERROR there T object "Standard"
+DIMSTYLE DR-FREE -> nil there nil object ERROR
+DIMSTYLE DR-CUR -> ERROR there T object "DR-CUR"
+DIMSTYLE DR-ENT -> nil there nil object ERROR
+DIMSTYLE DR-BLK -> nil there nil object ERROR
+DIMSTYLE Standard -> nil there nil object ERROR
+BLOCK DR-FREE -> nil there nil object ERROR
+BLOCK DR-ENT -> ERROR there T object "DR-ENT"
+BLOCK DR-BLK -> ERROR there T object "DR-BLK"
+BLOCK DR-REC -> nil there nil object ERROR
+BLOCK *Model_Space -> ERROR there nil object "*Model_Space"
+UCS DR-FREE -> nil there nil object ERROR
+VIEW DR-FREE -> nil there nil object ERROR
+APPID DR-FREE -> nil there nil object ERROR
+APPID DR-ENT -> ERROR there T object "DR-ENT"
+APPID ACAD -> ERROR there T object "ACAD"
+VPORT *Active -> nil there nil object ERROR
+current ("DR-CUR" "DR-CUR" "DR-CUR" "DR-CUR")
+END

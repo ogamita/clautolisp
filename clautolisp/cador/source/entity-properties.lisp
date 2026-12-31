@@ -81,6 +81,8 @@ ObjectName."
               thereis (and (member class classes) (member name names :test #'string-equal)))
       ;; measured: a mesh of BricsCAD has neither these nor Smoothness, VertexCount, FaceCount
       (and (eq :mesh (entity-handle-kind entity)) (%bricscad-p) (string-equal name "Coordinates"))
+      ;; measured: a multiline style of AutoCAD has no members of its own
+      (and (eq :mlinestyle (entity-handle-kind entity)) (eq :autocad (%current-product)) (member name '("Name" "Description") :test #'string-equal))
       (and (string-equal name "Path") (eq :insert (entity-handle-kind entity))
            (let ((host (clautolisp.autolisp-runtime:current-evaluation-host)))
              ;; BricsCAD gives an empty string all the same
@@ -1420,3 +1422,7 @@ with :BASE or :OFFSET, which returns the new one."
                             (lambda ()
                               (make-cador-com-object :progid "AutoCAD.Hyperlinks" :collection-p t
                                                      :collection-kind (cons :hyperlinks handle)))))))
+
+(define-entity-property "Name" (:mlinestyle) :get (%al-string (%group data 2 "")))
+
+(define-entity-property "Description" (:mlinestyle) :get (%al-string (%group data 3 "")))

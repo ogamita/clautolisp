@@ -156,14 +156,14 @@ when handled."
   "TextStyle.Delete: drop the record, unless the style is Standard, the current one
 or, but on BricsCAD, in use."
   (let ((name (%table-object-name object)))
-    (when (or (string-equal name "Standard")
-              (string-equal name (%current-textstyle-name host))
-              (and (not (eq :bricscad (%current-product)))
-                   (%textstyle-used-p host name)))
-      (%automation-error "Automation Error. Object is referenced by other object(s): ~A" name))
-    (remhash name (cador-table host :style))
-    (setf (cador-com-object-released-p object) t)
-    nil))
+    (cond ((or (string-equal name "Standard")
+               (string-equal name (%current-textstyle-name host))
+               (and (not (eq :bricscad (%current-product)))
+                    (%textstyle-used-p host name)))
+           (%refuse-delete name))
+          (t (remhash name (cador-table host :style))
+             (setf (cador-com-object-released-p object) t)
+             nil))))
 
 (defvar *command-renames-p* nil
   "True while -RENAME renames an object: it may do what ActiveX refuses on AutoCAD.")
