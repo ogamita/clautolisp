@@ -1,0 +1,147 @@
+product "AutoCAD"
+= 2dpoly ((0 . "POLYLINE") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDb2dPolyline") (66 . 1) (10 0.000000 0.000000 0.000000 ) (70 . 0) (40 . 0.000000) (41 . 0.000000) (210 0.000000 0.000000 1.000000 ) (71 . 0) (72 . 0) (73 . 0) (74 . 0) (75 . 0) )
+2dpoly (70 . 1.500000) -> ERROR (0 ) errno 0
+2dpoly (70 . -1) -> nil (0 ) errno 103
+2dpoly (70 . 1) -> T (1 ) errno 0
+2dpoly (70 . 2) -> T (2 ) errno 0
+2dpoly (70 . "a") -> ERROR (0 ) errno 0
+2dpoly (70 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+2dpoly (70 ) -> ERROR (0 ) errno 0
+2dpoly (40 . 5) -> T (5.000000 ) errno 0
+2dpoly (40 . 0) -> T (0.000000 ) errno 0
+2dpoly (40 . -1) -> T (-1.000000 ) errno 0
+2dpoly (40 . "a") -> ERROR (0.000000 ) errno 0
+2dpoly (40 . -1.500000) -> T (-1.500000 ) errno 0
+2dpoly (40 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+2dpoly (40 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+2dpoly (40 ) -> ERROR (0.000000 ) errno 0
+2dpoly (41 . 5) -> T (5.000000 ) errno 0
+2dpoly (41 . 0) -> T (0.000000 ) errno 0
+2dpoly (41 . -1) -> T (-1.000000 ) errno 0
+2dpoly (41 . "a") -> ERROR (0.000000 ) errno 0
+2dpoly (41 . -1.500000) -> T (-1.500000 ) errno 0
+2dpoly (41 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+2dpoly (41 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+2dpoly (41 ) -> ERROR (0.000000 ) errno 0
+2dpoly 39 -> not there
+2dpoly (210 1.000000 2.000000 ) -> T ((0.447214 0.894427 0.000000 ) ) errno 0
+2dpoly (210 7 8 9 ) -> T ((0.502571 0.574367 0.646162 ) ) errno 0
+2dpoly (210 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 1.000000 ) ) errno 0
+2dpoly (210 . 5.000000) -> ERROR ((0.000000 0.000000 1.000000 ) ) errno 0
+2dpoly (210 . "a") -> ERROR ((0.000000 0.000000 1.000000 ) ) errno 0
+2dpoly (210 ) -> ERROR ((0.000000 0.000000 1.000000 ) ) errno 0
+2dpoly (71 . 1.500000) -> ERROR (0 ) errno 0
+2dpoly (71 . -1) -> T (0 ) errno 0
+2dpoly (71 . 1) -> T (0 ) errno 0
+2dpoly (71 . 2) -> T (0 ) errno 0
+2dpoly (71 . 8) -> T (0 ) errno 0
+2dpoly (71 . 64) -> T (0 ) errno 0
+2dpoly (71 . 255) -> T (0 ) errno 0
+2dpoly (71 . "a") -> ERROR (0 ) errno 0
+2dpoly (71 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+2dpoly (71 ) -> ERROR (0 ) errno 0
+2dpoly (75 . 1.500000) -> ERROR (0 ) errno 0
+2dpoly (75 . -1) -> T (-1 ) errno 0
+2dpoly (75 . 1) -> T (1 ) errno 0
+2dpoly (75 . 2) -> T (2 ) errno 0
+2dpoly (75 . 8) -> T (8 ) errno 0
+2dpoly (75 . 64) -> T (64 ) errno 0
+2dpoly (75 . 255) -> T (255 ) errno 0
+2dpoly (75 . "a") -> ERROR (0 ) errno 0
+2dpoly (75 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+2dpoly (75 ) -> ERROR (0 ) errno 0
+2dpoly (8 . 5) -> ERROR ("0" ) errno 0
+2dpoly (8 . "") -> nil ("0" ) errno 25
+2dpoly (8 . "no such") -> T ("no such" ) errno 0
+2dpoly (8 1.000000 2.000000 ) -> ERROR ("0" ) errno 0
+2dpoly (8 ) -> ERROR ("0" ) errno 0
+= 2dvertex ((0 . "VERTEX") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbVertex") (100 . "AcDb2dVertex") (10 0.000000 0.000000 0.000000 ) (40 . 0.000000) (41 . 0.000000) (42 . 0.000000) (91 . 0) (70 . 0) (50 . 0.000000) )
+2dvertex (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+2dvertex (10 7 8 9 ) -> T ((7.000000 8.000000 0.000000 ) ) errno 0
+2dvertex (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+2dvertex (10 . 5.000000) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+2dvertex (10 . "a") -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+2dvertex (10 ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+2dvertex (40 . 5) -> T (5.000000 ) errno 0
+2dvertex (40 . 0) -> T (0.000000 ) errno 0
+2dvertex (40 . -1) -> T (-1.000000 ) errno 0
+2dvertex (40 . "a") -> ERROR (0.000000 ) errno 0
+2dvertex (40 . -1.500000) -> T (-1.500000 ) errno 0
+2dvertex (40 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+2dvertex (40 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+2dvertex (40 ) -> ERROR (0.000000 ) errno 0
+2dvertex (41 . 5) -> T (5.000000 ) errno 0
+2dvertex (41 . 0) -> T (0.000000 ) errno 0
+2dvertex (41 . -1) -> T (-1.000000 ) errno 0
+2dvertex (41 . "a") -> ERROR (0.000000 ) errno 0
+2dvertex (41 . -1.500000) -> T (-1.500000 ) errno 0
+2dvertex (41 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+2dvertex (41 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+2dvertex (41 ) -> ERROR (0.000000 ) errno 0
+2dvertex (42 . 5) -> T (5.000000 ) errno 0
+2dvertex (42 . 0) -> T (0.000000 ) errno 0
+2dvertex (42 . -1) -> T (-1.000000 ) errno 0
+2dvertex (42 . "a") -> ERROR (0.000000 ) errno 0
+2dvertex (42 . -1.500000) -> T (-1.500000 ) errno 0
+2dvertex (42 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+2dvertex (42 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+2dvertex (42 ) -> ERROR (0.000000 ) errno 0
+2dvertex (70 . 1.500000) -> ERROR (0 ) errno 0
+2dvertex (70 . -1) -> nil (0 ) errno 20
+2dvertex (70 . 1) -> T (1 ) errno 0
+2dvertex (70 . 2) -> T (2 ) errno 0
+2dvertex (70 . "a") -> ERROR (0 ) errno 0
+2dvertex (70 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+2dvertex (70 ) -> ERROR (0 ) errno 0
+2dvertex (50 . 5) -> T (5.000000 ) errno 0
+2dvertex (50 . 0) -> T (0.000000 ) errno 0
+2dvertex (50 . -1) -> T (5.283185 ) errno 0
+2dvertex (50 . "a") -> ERROR (0.000000 ) errno 0
+2dvertex (50 . -1.500000) -> T (4.783185 ) errno 0
+2dvertex (50 . 10000000000.00000) -> T (5.773955 ) errno 0
+2dvertex (50 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+2dvertex (50 ) -> ERROR (0.000000 ) errno 0
+2dvertex (8 . 5) -> ERROR ("0" ) errno 0
+2dvertex (8 . "") -> nil ("0" ) errno 25
+2dvertex (8 . "no such") -> T ("0" ) errno 0
+2dvertex (8 1.000000 2.000000 ) -> ERROR ("0" ) errno 0
+2dvertex (8 ) -> ERROR ("0" ) errno 0
+= 3dpoly ((0 . "POLYLINE") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDb3dPolyline") (66 . 1) (10 0.000000 0.000000 0.000000 ) (70 . 8) (40 . 0.000000) (41 . 0.000000) (210 0.000000 0.000000 1.000000 ) (71 . 0) (72 . 0) (73 . 0) (74 . 0) (75 . 0) )
+3dpoly (70 . 1.500000) -> ERROR (8 ) errno 0
+3dpoly (70 . -1) -> nil (8 ) errno 103
+3dpoly (70 . 9) -> T (9 ) errno 0
+3dpoly (70 . 12) -> T (12 ) errno 0
+3dpoly (70 . "a") -> ERROR (8 ) errno 0
+3dpoly (70 1.000000 2.000000 ) -> ERROR (8 ) errno 0
+3dpoly (70 ) -> ERROR (8 ) errno 0
+3dpoly (75 . 1.500000) -> ERROR (0 ) errno 0
+3dpoly (75 . -1) -> T (0 ) errno 0
+3dpoly (75 . 1) -> T (0 ) errno 0
+3dpoly (75 . 2) -> T (0 ) errno 0
+3dpoly (75 . 8) -> T (0 ) errno 0
+3dpoly (75 . 64) -> T (0 ) errno 0
+3dpoly (75 . 255) -> T (0 ) errno 0
+3dpoly (75 . "a") -> ERROR (0 ) errno 0
+3dpoly (75 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+3dpoly (75 ) -> ERROR (0 ) errno 0
+3dpoly (8 . 5) -> ERROR ("0" ) errno 0
+3dpoly (8 . "") -> nil ("0" ) errno 25
+3dpoly (8 . "no such") -> T ("no such" ) errno 0
+3dpoly (8 1.000000 2.000000 ) -> ERROR ("0" ) errno 0
+3dpoly (8 ) -> ERROR ("0" ) errno 0
+= 3dvertex ((0 . "VERTEX") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbVertex") (100 . "AcDb3dPolylineVertex") (10 0.000000 0.000000 0.000000 ) (40 . 0.000000) (41 . 0.000000) (42 . 0.000000) (70 . 32) (50 . 0.000000) (71 . 0) (72 . 0) (73 . 0) (74 . 0) )
+3dvertex (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+3dvertex (10 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+3dvertex (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+3dvertex (10 . 5.000000) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+3dvertex (10 . "a") -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+3dvertex (10 ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+3dvertex (42 . 5) -> T (0.000000 ) errno 0
+3dvertex (42 . 0) -> T (0.000000 ) errno 0
+3dvertex (42 . -1) -> T (0.000000 ) errno 0
+3dvertex (42 . "a") -> ERROR (0.000000 ) errno 0
+3dvertex (42 . -1.500000) -> T (0.000000 ) errno 0
+3dvertex (42 . 10000000000.00000) -> T (0.000000 ) errno 0
+3dvertex (42 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+3dvertex (42 ) -> ERROR (0.000000 ) errno 0
+3dvertex (70 . 1.500000) -> ERROR (32 ) errno 0

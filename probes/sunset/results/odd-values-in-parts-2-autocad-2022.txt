@@ -1,0 +1,454 @@
+product "AutoCAD"
+= insert ((0 . "INSERT") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (66 . 1) (2 . "OP-B") (10 1.000000 1.000000 0.000000 ) (41 . 1.000000) (42 . 1.000000) (43 . 1.000000) (50 . 0.000000) (70 . 0) (71 . 0) (44 . 0.000000) (45 . 0.000000) (210 0.000000 0.000000 1.000000 ) )
+insert (2 . 5) -> ERROR ("OP-B" ) errno 0
+insert (2 . "") -> nil ("OP-B" ) errno 1
+insert (2 . "no such") -> nil ("OP-B" ) errno 1
+insert (2 1.000000 2.000000 ) -> ERROR ("OP-B" ) errno 0
+insert (2 ) -> ERROR ("OP-B" ) errno 0
+insert (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+insert (10 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+insert (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+insert (10 . 5.000000) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+insert (10 . "a") -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+insert (10 ) -> ERROR ((1.000000 1.000000 0.000000 ) ) errno 0
+insert (41 . 5) -> T (5.000000 ) errno 0
+insert (41 . 0) -> T (1.000000 ) errno 0
+insert (41 . -1) -> T (-1.000000 ) errno 0
+insert (41 . "a") -> ERROR (1.000000 ) errno 0
+insert (41 . -1.500000) -> T (-1.500000 ) errno 0
+insert (41 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+insert (41 1.000000 2.000000 ) -> ERROR (1.000000 ) errno 0
+insert (41 ) -> ERROR (1.000000 ) errno 0
+insert (42 . 5) -> T (5.000000 ) errno 0
+insert (42 . 0) -> T (1.000000 ) errno 0
+insert (42 . -1) -> T (-1.000000 ) errno 0
+insert (42 . "a") -> ERROR (1.000000 ) errno 0
+insert (42 . -1.500000) -> T (-1.500000 ) errno 0
+insert (42 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+insert (42 1.000000 2.000000 ) -> ERROR (1.000000 ) errno 0
+insert (42 ) -> ERROR (1.000000 ) errno 0
+insert (43 . 5) -> T (5.000000 ) errno 0
+insert (43 . 0) -> T (1.000000 ) errno 0
+insert (43 . -1) -> T (-1.000000 ) errno 0
+insert (43 . "a") -> ERROR (1.000000 ) errno 0
+insert (43 . -1.500000) -> T (-1.500000 ) errno 0
+insert (43 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+insert (43 1.000000 2.000000 ) -> ERROR (1.000000 ) errno 0
+insert (43 ) -> ERROR (1.000000 ) errno 0
+insert (50 . 5) -> T (5.000000 ) errno 0
+insert (50 . 0) -> T (0.000000 ) errno 0
+insert (50 . -1) -> T (5.283185 ) errno 0
+insert (50 . "a") -> ERROR (0.000000 ) errno 0
+insert (50 . -1.500000) -> T (4.783185 ) errno 0
+insert (50 . 10000000000.00000) -> T (5.773955 ) errno 0
+insert (50 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+insert (50 ) -> ERROR (0.000000 ) errno 0
+insert (66 . 1.500000) -> ERROR (1 ) errno 0
+insert (66 . -1) -> T (1 ) errno 0
+insert (66 . 1) -> T (1 ) errno 0
+insert (66 . 2) -> T (1 ) errno 0
+insert (66 . 8) -> T (1 ) errno 0
+insert (66 . 64) -> T (1 ) errno 0
+insert (66 . 255) -> T (1 ) errno 0
+insert (66 . "a") -> ERROR (1 ) errno 0
+insert (66 1.000000 2.000000 ) -> ERROR (1 ) errno 0
+insert (66 ) -> ERROR (1 ) errno 0
+insert (8 . 5) -> ERROR ("0" ) errno 0
+insert (8 . "") -> nil ("0" ) errno 25
+insert (8 . "no such") -> T ("no such" ) errno 0
+insert (8 1.000000 2.000000 ) -> ERROR ("0" ) errno 0
+insert (8 ) -> ERROR ("0" ) errno 0
+insert (210 1.000000 2.000000 ) -> T ((0.447214 0.894427 0.000000 ) ) errno 0
+insert (210 7 8 9 ) -> T ((0.502571 0.574367 0.646162 ) ) errno 0
+insert (210 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 1.000000 ) ) errno 0
+insert (210 . 5.000000) -> ERROR ((0.000000 0.000000 1.000000 ) ) errno 0
+insert (210 . "a") -> ERROR ((0.000000 0.000000 1.000000 ) ) errno 0
+insert (210 ) -> ERROR ((0.000000 0.000000 1.000000 ) ) errno 0
+= attrib ((0 . "ATTRIB") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbText") (10 1.000000 2.000000 0.000000 ) (40 . 1.000000) (1 . "v1") (50 . 0.000000) (41 . 1.000000) (51 . 0.000000) (7 . "Standard") (71 . 0) (72 . 0) (11 0.000000 0.000000 0.000000 ) (210 0.000000 0.000000 1.000000 ) (100 . "AcDbAttribute") (280 . 0) (2 . "TAG1") (70 . 0) (73 . 0) (74 . 0) (280 . 0) )
+attrib (1 . 5) -> ERROR ("v1" ) errno 0
+attrib (1 . "") -> T ("" ) errno 0
+attrib (1 . "no such") -> T ("no such" ) errno 0
+attrib (1 1.000000 2.000000 ) -> ERROR ("v1" ) errno 0
+attrib (1 ) -> ERROR ("v1" ) errno 0
+attrib (2 . 5) -> ERROR ("TAG1" ) errno 0
+attrib (2 . "") -> T ("" ) errno 0
+attrib (2 . "no such") -> T ("no such" ) errno 0
+attrib (2 1.000000 2.000000 ) -> ERROR ("TAG1" ) errno 0
+attrib (2 ) -> ERROR ("TAG1" ) errno 0
+attrib (7 . 5) -> ERROR ("Standard" ) errno 0
+attrib (7 . "") -> nil ("Standard" ) errno 1022
+attrib (7 . "no such") -> nil ("Standard" ) errno 1022
+attrib (7 1.000000 2.000000 ) -> ERROR ("Standard" ) errno 0
+attrib (7 ) -> ERROR ("Standard" ) errno 0
+attrib (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+attrib (10 7 8 9 ) -> T ((7.000000 8.000000 0.000000 ) ) errno 0
+attrib (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+attrib (10 . 5.000000) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+attrib (10 . "a") -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+attrib (10 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+attrib (40 . 5) -> T (5.000000 ) errno 0
+attrib (40 . 0) -> T (0.000000 ) errno 0
+attrib (40 . -1) -> T (-1.000000 ) errno 0
+attrib (40 . "a") -> ERROR (1.000000 ) errno 0
+attrib (40 . -1.500000) -> T (-1.500000 ) errno 0
+attrib (40 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+attrib (40 1.000000 2.000000 ) -> ERROR (1.000000 ) errno 0
+attrib (40 ) -> ERROR (1.000000 ) errno 0
+attrib (41 . 5) -> T (5.000000 ) errno 0
+attrib (41 . 0) -> T (0.000000 ) errno 0
+attrib (41 . -1) -> T (-1.000000 ) errno 0
+attrib (41 . "a") -> ERROR (1.000000 ) errno 0
+attrib (41 . -1.500000) -> T (-1.500000 ) errno 0
+attrib (41 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+attrib (41 1.000000 2.000000 ) -> ERROR (1.000000 ) errno 0
+attrib (41 ) -> ERROR (1.000000 ) errno 0
+attrib (50 . 5) -> T (5.000000 ) errno 0
+attrib (50 . 0) -> T (0.000000 ) errno 0
+attrib (50 . -1) -> T (-1.000000 ) errno 0
+attrib (50 . "a") -> ERROR (0.000000 ) errno 0
+attrib (50 . -1.500000) -> T (-1.500000 ) errno 0
+attrib (50 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+attrib (50 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+attrib (50 ) -> ERROR (0.000000 ) errno 0
+attrib (51 . 5) -> T (5.000000 ) errno 0
+attrib (51 . 0) -> T (0.000000 ) errno 0
+attrib (51 . -1) -> T (-1.000000 ) errno 0
+attrib (51 . "a") -> ERROR (0.000000 ) errno 0
+attrib (51 . -1.500000) -> T (-1.500000 ) errno 0
+attrib (51 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+attrib (51 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+attrib (51 ) -> ERROR (0.000000 ) errno 0
+attrib (70 . 1.500000) -> ERROR (0 ) errno 0
+attrib (70 . -1) -> T (255 ) errno 0
+attrib (70 . 1) -> T (1 ) errno 0
+attrib (70 . 2) -> T (2 ) errno 0
+attrib (70 . 8) -> T (8 ) errno 0
+attrib (70 . 64) -> T (64 ) errno 0
+attrib (70 . 255) -> T (255 ) errno 0
+attrib (70 . "a") -> ERROR (0 ) errno 0
+attrib (70 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+attrib (70 ) -> ERROR (0 ) errno 0
+attrib (71 . 1.500000) -> ERROR (0 ) errno 0
+attrib (71 . -1) -> T (-1 ) errno 0
+attrib (71 . 1) -> T (1 ) errno 0
+attrib (71 . 2) -> T (2 ) errno 0
+attrib (71 . 8) -> T (8 ) errno 0
+attrib (71 . 64) -> T (64 ) errno 0
+attrib (71 . 255) -> T (255 ) errno 0
+attrib (71 . "a") -> ERROR (0 ) errno 0
+attrib (71 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+attrib (71 ) -> ERROR (0 ) errno 0
+attrib (72 . 1.500000) -> ERROR (0 ) errno 0
+attrib (72 . -1) -> T (-1 ) errno 0
+attrib (72 . 1) -> T (1 ) errno 0
+attrib (72 . 2) -> T (2 ) errno 0
+attrib (72 . 8) -> T (8 ) errno 0
+attrib (72 . 64) -> T (64 ) errno 0
+attrib (72 . 255) -> T (255 ) errno 0
+attrib (72 . "a") -> ERROR (0 ) errno 0
+attrib (72 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+attrib (72 ) -> ERROR (0 ) errno 0
+attrib (73 . 1.500000) -> ERROR (0 ) errno 0
+attrib (73 . -1) -> T (-1 ) errno 0
+attrib (73 . 1) -> T (1 ) errno 0
+attrib (73 . 2) -> T (2 ) errno 0
+attrib (73 . 8) -> T (8 ) errno 0
+attrib (73 . 64) -> T (64 ) errno 0
+attrib (73 . 255) -> T (255 ) errno 0
+attrib (73 . "a") -> ERROR (0 ) errno 0
+attrib (73 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+attrib (73 ) -> ERROR (0 ) errno 0
+attrib (74 . 1.500000) -> ERROR (0 ) errno 0
+attrib (74 . -1) -> T (-1 ) errno 0
+attrib (74 . 1) -> T (1 ) errno 0
+attrib (74 . 2) -> T (2 ) errno 0
+attrib (74 . 8) -> T (8 ) errno 0
+attrib (74 . 64) -> T (64 ) errno 0
+attrib (74 . 255) -> T (255 ) errno 0
+attrib (74 . "a") -> ERROR (0 ) errno 0
+attrib (74 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+attrib (74 ) -> ERROR (0 ) errno 0
+attrib (11 1.000000 2.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+attrib (11 7 8 9 ) -> T ((0.000000 0.000000 9.000000 ) ) errno 0
+attrib (11 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+attrib (11 . 5.000000) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+attrib (11 . "a") -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+attrib (11 ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+= mline ((0 . "MLINE") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbMline") (2 . "STANDARD") (40 . 20.000000) (70 . 0) (71 . 1) (72 . 3) (73 . 2) (10 0.000000 0.000000 0.000000 ) (210 0.000000 0.000000 1.000000 ) (11 0.000000 0.000000 0.000000 ) (12 1.000000 0.000000 0.000000 ) (13 0.000000 1.000000 0.000000 ) (74 . 2) (41 . 0.000000) (41 . 0.000000) (75 . 0) (74 . 2) (41 . -20.000000) (41 . 0.000000) (75 . 0) (11 5.000000 0.000000 0.000000 ) (12 0.000000 1.000000 0.000000 ) (13 -0.707107 0.707107 0.000000 ) (74 . 2) (41 . 0.000000) (41 . 0.000000) (75 . 0) (74 . 2) (41 . -28.284271) (41 . 0.000000) (75 . 0) (11 5.000000 5.000000 0.000000 ) (12 0.000000 1.000000 0.000000 ) (13 -1.000000 0.000000 0.000000 ) (74 . 2) (41 . 0.000000) (41 . 0.000000) (75 . 0) (74 . 2) (41 . -20.000000) (41 . 0.000000) (75 . 0) )
+mline (2 . 5) -> ERROR ("STANDARD" ) errno 0
+mline (2 . "") -> nil ("STANDARD" ) errno 1050
+mline (2 . "no such") -> nil ("STANDARD" ) errno 1050
+mline (2 1.000000 2.000000 ) -> ERROR ("STANDARD" ) errno 0
+mline (2 ) -> ERROR ("STANDARD" ) errno 0
+mline (40 . 5) -> T (5.000000 ) errno 0
+mline (40 . 0) -> T (0.000000 ) errno 0
+mline (40 . -1) -> T (-1.000000 ) errno 0
+mline (40 . "a") -> ERROR (20.000000 ) errno 0
+mline (40 . -1.500000) -> T (-1.500000 ) errno 0
+mline (40 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+mline (40 1.000000 2.000000 ) -> ERROR (20.000000 ) errno 0
+mline (40 ) -> ERROR (20.000000 ) errno 0
+mline (70 . 1.500000) -> ERROR (0 ) errno 0
+mline (70 . -1) -> T (-1 ) errno 0
+mline (70 . 1) -> T (1 ) errno 0
+mline (70 . 2) -> T (2 ) errno 0
+mline (70 . 8) -> T (8 ) errno 0
+mline (70 . 64) -> T (64 ) errno 0
+mline (70 . 255) -> T (-1 ) errno 0
+mline (70 . "a") -> ERROR (0 ) errno 0
+mline (70 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+mline (70 ) -> ERROR (0 ) errno 0
+mline (71 . 1.500000) -> ERROR (1 ) errno 0
+mline (71 . -1) -> T (-1 ) errno 0
+mline (71 . 1) -> T (1 ) errno 0
+mline (71 . 2) -> T (2 ) errno 0
+mline (71 . 8) -> T (8 ) errno 0
+mline (71 . 64) -> T (64 ) errno 0
+mline (71 . 255) -> T (255 ) errno 0
+mline (71 . "a") -> ERROR (1 ) errno 0
+mline (71 1.000000 2.000000 ) -> ERROR (1 ) errno 0
+mline (71 ) -> ERROR (1 ) errno 0
+mline (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+mline (10 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+mline (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+mline (10 . 5.000000) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+mline (10 . "a") -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+mline (10 ) -> ERROR ((0.000000 0.000000 0.000000 ) ) errno 0
+= tolerance ((0 . "TOLERANCE") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbFcf") (3 . "Standard") (10 1.000000 2.000000 0.000000 ) (1 . "abc") (210 0.000000 0.000000 1.000000 ) (11 1.000000 0.000000 0.000000 ) )
+tolerance (1 . 5) -> ERROR ("abc" ) errno 0
+tolerance (1 . "") -> T ("" ) errno 0
+tolerance (1 . "no such") -> T ("no such" ) errno 0
+tolerance (1 1.000000 2.000000 ) -> ERROR ("abc" ) errno 0
+tolerance (1 ) -> ERROR ("abc" ) errno 0
+tolerance (3 . 5) -> ERROR ("Standard" ) errno 0
+tolerance (3 . "") -> T nil errno 0
+tolerance (3 . "no such") -> T nil errno 0
+tolerance (3 1.000000 2.000000 ) -> ERROR ("Standard" ) errno 0
+tolerance (3 ) -> ERROR ("Standard" ) errno 0
+tolerance (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) ) errno 0
+tolerance (10 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) ) errno 0
+tolerance (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+tolerance (10 . 5.000000) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+tolerance (10 . "a") -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+tolerance (10 ) -> ERROR ((1.000000 2.000000 0.000000 ) ) errno 0
+tolerance (11 1.000000 2.000000 ) -> T ((0.447214 0.894427 0.000000 ) ) errno 0
+tolerance (11 7 8 9 ) -> T ((1.000000 0.000000 0.000000 ) ) errno 0
+tolerance (11 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) ) errno 0
+tolerance (11 . 5.000000) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+tolerance (11 . "a") -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+tolerance (11 ) -> ERROR ((1.000000 0.000000 0.000000 ) ) errno 0
+= leader ((0 . "LEADER") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbLeader") (3 . "Standard") (71 . 1) (72 . 0) (73 . 3) (74 . 1) (75 . 0) (40 . 0.000000) (41 . 0.000000) (76 . 3) (10 0.000000 0.000000 0.000000 ) (10 4.000000 0.000000 0.000000 ) (10 4.000000 3.000000 0.000000 ) (211 1.000000 0.000000 0.000000 ) (210 0.000000 0.000000 1.000000 ) (212 0.000000 0.000000 0.000000 ) (213 0.000000 0.000000 0.000000 ) )
+leader (3 . 5) -> ERROR ("Standard" ) errno 0
+leader (3 . "") -> T ("ISO-25" ) errno 0
+leader (3 . "no such") -> T ("ISO-25" ) errno 0
+leader (3 1.000000 2.000000 ) -> ERROR ("Standard" ) errno 0
+leader (3 ) -> ERROR ("Standard" ) errno 0
+leader (71 . 1.500000) -> ERROR (1 ) errno 0
+leader (71 . -1) -> T (1 ) errno 0
+leader (71 . 1) -> T (1 ) errno 0
+leader (71 . 2) -> T (1 ) errno 0
+leader (71 . 8) -> T (1 ) errno 0
+leader (71 . 64) -> T (1 ) errno 0
+leader (71 . 255) -> T (1 ) errno 0
+leader (71 . "a") -> ERROR (1 ) errno 0
+leader (71 1.000000 2.000000 ) -> ERROR (1 ) errno 0
+leader (71 ) -> ERROR (1 ) errno 0
+leader (72 . 1.500000) -> ERROR (0 ) errno 0
+leader (72 . -1) -> T (-1 ) errno 0
+leader (72 . 1) -> T (1 ) errno 0
+leader (72 . 2) -> T (2 ) errno 0
+leader (72 . 8) -> T (8 ) errno 0
+leader (72 . 64) -> T (64 ) errno 0
+leader (72 . 255) -> T (255 ) errno 0
+leader (72 . "a") -> ERROR (0 ) errno 0
+leader (72 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+leader (72 ) -> ERROR (0 ) errno 0
+leader (73 . 1.500000) -> ERROR (3 ) errno 0
+leader (73 . -1) -> T (-1 ) errno 0
+leader (73 . 1) -> T (1 ) errno 0
+leader (73 . 2) -> T (2 ) errno 0
+leader (73 . 8) -> T (8 ) errno 0
+leader (73 . 64) -> T (64 ) errno 0
+leader (73 . 255) -> T (255 ) errno 0
+leader (73 . "a") -> ERROR (3 ) errno 0
+leader (73 1.000000 2.000000 ) -> ERROR (3 ) errno 0
+leader (73 ) -> ERROR (3 ) errno 0
+leader (74 . 1.500000) -> ERROR (1 ) errno 0
+leader (74 . -1) -> T (1 ) errno 0
+leader (74 . 1) -> T (1 ) errno 0
+leader (74 . 2) -> T (1 ) errno 0
+leader (74 . 8) -> T (1 ) errno 0
+leader (74 . 64) -> T (1 ) errno 0
+leader (74 . 255) -> T (1 ) errno 0
+leader (74 . "a") -> ERROR (1 ) errno 0
+leader (74 1.000000 2.000000 ) -> ERROR (1 ) errno 0
+leader (74 ) -> ERROR (1 ) errno 0
+leader (75 . 1.500000) -> ERROR (0 ) errno 0
+leader (75 . -1) -> T (0 ) errno 0
+leader (75 . 1) -> T (0 ) errno 0
+leader (75 . 2) -> T (0 ) errno 0
+leader (75 . 8) -> T (0 ) errno 0
+leader (75 . 64) -> T (0 ) errno 0
+leader (75 . 255) -> T (0 ) errno 0
+leader (75 . "a") -> ERROR (0 ) errno 0
+leader (75 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+leader (75 ) -> ERROR (0 ) errno 0
+leader (40 . 5) -> T (0.000000 ) errno 0
+leader (40 . 0) -> T (0.000000 ) errno 0
+leader (40 . -1) -> T (0.000000 ) errno 0
+leader (40 . "a") -> ERROR (0.000000 ) errno 0
+leader (40 . -1.500000) -> T (0.000000 ) errno 0
+leader (40 . 10000000000.00000) -> T (0.000000 ) errno 0
+leader (40 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+leader (40 ) -> ERROR (0.000000 ) errno 0
+leader (41 . 5) -> T (0.000000 ) errno 0
+leader (41 . 0) -> T (0.000000 ) errno 0
+leader (41 . -1) -> T (0.000000 ) errno 0
+leader (41 . "a") -> ERROR (0.000000 ) errno 0
+leader (41 . -1.500000) -> T (0.000000 ) errno 0
+leader (41 . 10000000000.00000) -> T (0.000000 ) errno 0
+leader (41 1.000000 2.000000 ) -> ERROR (0.000000 ) errno 0
+leader (41 ) -> ERROR (0.000000 ) errno 0
+leader (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 0.000000 ) (4.000000 0.000000 0.000000 ) (4.000000 3.000000 0.000000 ) ) errno 0
+leader (10 7 8 9 ) -> T ((7.000000 8.000000 9.000000 ) (4.000000 0.000000 0.000000 ) (4.000000 3.000000 0.000000 ) ) errno 0
+leader (10 0.000000 0.000000 0.000000 ) -> T ((0.000000 0.000000 0.000000 ) (4.000000 0.000000 0.000000 ) (4.000000 3.000000 0.000000 ) ) errno 0
+leader (10 . 5.000000) -> ERROR ((0.000000 0.000000 0.000000 ) (4.000000 0.000000 0.000000 ) (4.000000 3.000000 0.000000 ) ) errno 0
+leader (10 . "a") -> ERROR ((0.000000 0.000000 0.000000 ) (4.000000 0.000000 0.000000 ) (4.000000 3.000000 0.000000 ) ) errno 0
+leader (10 ) -> ERROR ((0.000000 0.000000 0.000000 ) (4.000000 0.000000 0.000000 ) (4.000000 3.000000 0.000000 ) ) errno 0
+leader 77 -> not there
+= xrecord ((0 . "XRECORD") (100 . "AcDbXrecord") (280 . 1) (1 . "abc") (40 . 1.500000) (62 . 3) (70 . 1) (90 . 5) (10 1.000000 2.000000 3.000000 ) (290 . 1) )
+xrecord (280 . 1.500000) -> ERROR (1 ) errno 0
+xrecord (280 . -1) -> T (255 ) errno 0
+xrecord (280 . 1) -> T (1 ) errno 0
+xrecord (280 . 2) -> T (2 ) errno 0
+xrecord (280 . 8) -> T (8 ) errno 0
+xrecord (280 . 64) -> T (64 ) errno 0
+xrecord (280 . 255) -> T (255 ) errno 0
+xrecord (280 . "a") -> ERROR (1 ) errno 0
+xrecord (280 1.000000 2.000000 ) -> ERROR (1 ) errno 0
+xrecord (280 ) -> ERROR (1 ) errno 0
+xrecord (1 . 5) -> ERROR ("abc" ) errno 0
+xrecord (1 . "") -> T ("abc" "" ) errno 0
+xrecord (1 . "no such") -> T ("abc" "no such" ) errno 0
+xrecord (1 1.000000 2.000000 ) -> ERROR ("abc" ) errno 0
+xrecord (1 ) -> ERROR ("abc" ) errno 0
+xrecord (40 . 5) -> T (1.500000 5.000000 ) errno 0
+xrecord (40 . 0) -> T (1.500000 0.000000 ) errno 0
+xrecord (40 . -1) -> T (1.500000 -1.000000 ) errno 0
+xrecord (40 . "a") -> ERROR (1.500000 ) errno 0
+xrecord (40 . -1.500000) -> T (1.500000 -1.500000 ) errno 0
+xrecord (40 . 10000000000.00000) -> T (1.500000 10000000000.00000 ) errno 0
+xrecord (40 1.000000 2.000000 ) -> ERROR (1.500000 ) errno 0
+xrecord (40 ) -> ERROR (1.500000 ) errno 0
+xrecord (62 . 1.500000) -> ERROR (3 ) errno 0
+xrecord (62 . -1) -> T (3 -1 ) errno 0
+xrecord (62 . 1) -> T (3 1 ) errno 0
+xrecord (62 . 2) -> T (3 2 ) errno 0
+xrecord (62 . 8) -> T (3 8 ) errno 0
+xrecord (62 . 64) -> T (3 64 ) errno 0
+xrecord (62 . 255) -> T (3 255 ) errno 0
+xrecord (62 . "a") -> ERROR (3 ) errno 0
+xrecord (62 1.000000 2.000000 ) -> ERROR (3 ) errno 0
+xrecord (62 ) -> ERROR (3 ) errno 0
+xrecord (70 . 1.500000) -> ERROR (1 ) errno 0
+xrecord (70 . -1) -> T (1 -1 ) errno 0
+xrecord (70 . 1) -> T (1 1 ) errno 0
+xrecord (70 . 2) -> T (1 2 ) errno 0
+xrecord (70 . 8) -> T (1 8 ) errno 0
+xrecord (70 . 64) -> T (1 64 ) errno 0
+xrecord (70 . 255) -> T (1 255 ) errno 0
+xrecord (70 . "a") -> ERROR (1 ) errno 0
+xrecord (70 1.000000 2.000000 ) -> ERROR (1 ) errno 0
+xrecord (70 ) -> ERROR (1 ) errno 0
+xrecord (90 . 1.500000) -> T (5 1 ) errno 0
+xrecord (90 . -1) -> T (5 -1 ) errno 0
+xrecord (90 . 1) -> T (5 1 ) errno 0
+xrecord (90 . 2) -> T (5 2 ) errno 0
+xrecord (90 . 8) -> T (5 8 ) errno 0
+xrecord (90 . 64) -> T (5 64 ) errno 0
+xrecord (90 . 255) -> T (5 255 ) errno 0
+xrecord (90 . "a") -> ERROR (5 ) errno 0
+xrecord (90 1.000000 2.000000 ) -> ERROR (5 ) errno 0
+xrecord (90 ) -> ERROR (5 ) errno 0
+xrecord (10 1.000000 2.000000 ) -> T ((1.000000 2.000000 3.000000 ) (1.000000 2.000000 0.000000 ) ) errno 0
+xrecord (10 7 8 9 ) -> T ((1.000000 2.000000 3.000000 ) (7.000000 8.000000 9.000000 ) ) errno 0
+xrecord (10 0.000000 0.000000 0.000000 ) -> T ((1.000000 2.000000 3.000000 ) (0.000000 0.000000 0.000000 ) ) errno 0
+xrecord (10 . 5.000000) -> ERROR ((1.000000 2.000000 3.000000 ) ) errno 0
+xrecord (10 . "a") -> ERROR ((1.000000 2.000000 3.000000 ) ) errno 0
+xrecord (10 ) -> ERROR ((1.000000 2.000000 3.000000 ) ) errno 0
+xrecord (290 . 1.500000) -> ERROR (1 ) errno 0
+xrecord (290 . -1) -> T (1 255 ) errno 0
+xrecord (290 . 1) -> T (1 1 ) errno 0
+xrecord (290 . 2) -> T (1 2 ) errno 0
+xrecord (290 . 8) -> T (1 8 ) errno 0
+xrecord (290 . 64) -> T (1 64 ) errno 0
+xrecord (290 . 255) -> T (1 255 ) errno 0
+xrecord (290 . "a") -> ERROR (1 ) errno 0
+xrecord (290 1.000000 2.000000 ) -> ERROR (1 ) errno 0
+xrecord (290 ) -> ERROR (1 ) errno 0
+= attdef ((0 . "ATTDEF") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbText") (10 0.000000 1.000000 0.000000 ) (40 . 1.000000) (1 . "d1") (50 . 0.000000) (41 . 1.000000) (51 . 0.000000) (7 . "Standard") (71 . 0) (72 . 0) (11 0.000000 0.000000 0.000000 ) (210 0.000000 0.000000 1.000000 ) (100 . "AcDbAttributeDefinition") (280 . 0) (3 . "p1") (2 . "TAG1") (70 . 0) (73 . 0) (74 . 0) (280 . 0) )
+attdef (1 . 5) -> ERROR ("d1" ) errno 0
+attdef (1 . "") -> T ("" ) errno 0
+attdef (1 . "no such") -> T ("no such" ) errno 0
+attdef (1 1.000000 2.000000 ) -> ERROR ("d1" ) errno 0
+attdef (1 ) -> ERROR ("d1" ) errno 0
+attdef (2 . 5) -> ERROR ("TAG1" ) errno 0
+attdef (2 . "") -> T ("" ) errno 0
+attdef (2 . "no such") -> T ("no such" ) errno 0
+attdef (2 1.000000 2.000000 ) -> ERROR ("TAG1" ) errno 0
+attdef (2 ) -> ERROR ("TAG1" ) errno 0
+attdef (3 . 5) -> ERROR ("p1" ) errno 0
+attdef (3 . "") -> T ("" ) errno 0
+attdef (3 . "no such") -> T ("no such" ) errno 0
+attdef (3 1.000000 2.000000 ) -> ERROR ("p1" ) errno 0
+attdef (3 ) -> ERROR ("p1" ) errno 0
+attdef (7 . 5) -> ERROR ("Standard" ) errno 0
+attdef (7 . "") -> nil ("Standard" ) errno 1022
+attdef (7 . "no such") -> nil ("Standard" ) errno 1022
+attdef (7 1.000000 2.000000 ) -> ERROR ("Standard" ) errno 0
+attdef (7 ) -> ERROR ("Standard" ) errno 0
+attdef (40 . 5) -> T (5.000000 ) errno 0
+attdef (40 . 0) -> T (0.000000 ) errno 0
+attdef (40 . -1) -> T (-1.000000 ) errno 0
+attdef (40 . "a") -> ERROR (1.000000 ) errno 0
+attdef (40 . -1.500000) -> T (-1.500000 ) errno 0
+attdef (40 . 10000000000.00000) -> T (10000000000.00000 ) errno 0
+attdef (40 1.000000 2.000000 ) -> ERROR (1.000000 ) errno 0
+attdef (40 ) -> ERROR (1.000000 ) errno 0
+attdef (70 . 1.500000) -> ERROR (0 ) errno 0
+attdef (70 . -1) -> T (255 ) errno 0
+attdef (70 . 1) -> T (1 ) errno 0
+attdef (70 . 2) -> T (2 ) errno 0
+attdef (70 . 8) -> T (8 ) errno 0
+attdef (70 . 64) -> T (64 ) errno 0
+attdef (70 . 255) -> T (255 ) errno 0
+attdef (70 . "a") -> ERROR (0 ) errno 0
+attdef (70 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+attdef (70 ) -> ERROR (0 ) errno 0
+attdef (73 . 1.500000) -> ERROR (0 ) errno 0
+attdef (73 . -1) -> T (-1 ) errno 0
+attdef (73 . 1) -> T (1 ) errno 0
+attdef (73 . 2) -> T (2 ) errno 0
+attdef (73 . 8) -> T (8 ) errno 0
+attdef (73 . 64) -> T (64 ) errno 0
+attdef (73 . 255) -> T (255 ) errno 0
+attdef (73 . "a") -> ERROR (0 ) errno 0
+attdef (73 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+attdef (73 ) -> ERROR (0 ) errno 0
+attdef (74 . 1.500000) -> ERROR (0 ) errno 0
+attdef (74 . -1) -> T (-1 ) errno 0
+attdef (74 . 1) -> T (1 ) errno 0
+attdef (74 . 2) -> T (2 ) errno 0
+attdef (74 . 8) -> T (8 ) errno 0
+attdef (74 . 64) -> T (64 ) errno 0
+attdef (74 . 255) -> T (255 ) errno 0
+attdef (74 . "a") -> ERROR (0 ) errno 0
+attdef (74 1.000000 2.000000 ) -> ERROR (0 ) errno 0
+attdef (74 ) -> ERROR (0 ) errno 0
+= 3dvertex ((0 . "VERTEX") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbVertex") (100 . "AcDb3dPolylineVertex") (10 0.000000 0.000000 0.000000 ) (40 . 0.000000) (41 . 0.000000) (42 . 0.000000) (70 . 32) (50 . 0.000000) (71 . 0) (72 . 0) (73 . 0) (74 . 0) )
+3dvertex (70 . 1.500000) -> ERROR (32 ) errno 0
+3dvertex (70 . 33) -> T (32 ) errno 0
+3dvertex (70 . "a") -> ERROR (32 ) errno 0
+3dvertex (70 1.000000 2.000000 ) -> ERROR (32 ) errno 0
+3dvertex (70 ) -> ERROR (32 ) errno 0
+END

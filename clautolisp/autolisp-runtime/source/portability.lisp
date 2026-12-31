@@ -2217,6 +2217,7 @@ does clautolisp under every dialect."
 Pass the whole list of ENTGET with its markers."
  :references
  '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-geometry-entities.issue")
+   ("probe" . "probes/sunset/probe-odd-values-in-parts.lsp") ("probe" . "probes/sunset/probe-odd-values-in-parts-2.lsp")
    ("probe" . "probes/sunset/probe-entmod-group-twice.lsp") ("probe" . "probes/sunset/probe-entmod-group-twice-2.lsp")
    ("probe" . "probes/sunset/probe-wildcards-in-filters.lsp") ("probe" . "probes/sunset/probe-wildcards-in-filters-2.lsp")
    ("probe" . "probes/sunset/probe-attribute-tags.lsp") ("probe" . "probes/sunset/probe-valid-names.lsp") ("probe" . "probes/sunset/probe-valid-names-2.lsp")))
