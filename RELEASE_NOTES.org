@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.311 / alfe 2.6.311 /
-read-autolisp 2.6.311). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.312 / alfe 2.6.312 /
+read-autolisp 2.6.312). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2332,6 +2332,13 @@ out of range given for the groups of layers, text styles, coordinate systems, di
 references, attribute definitions, splines and leaders, are brought into range or refused as AutoCAD 2022 and BricsCAD V25 do: a
 scale of 0 becomes 1, an unknown block or linetype is refused, knots must be in order, the axes of a coordinate system at a right
 angle.
+
+*2.6.312*: *Records of the symbol tables, made with entmake.* The values given to ~entmake~ for a new layer, text style, coordinate
+system, dimension style, linetype or view are converted to the type of their group, and brought into range or refused, as with
+~entmod~ since 2.6.311. The layer ~(6 . "")~ is made with ~Continuous~ under the dialects of AutoCAD, where it was refused. ~entmod~
+with another group 70 no longer changes the type of a dimension under those dialects, and ~entmake~ refuses types of dimensions that
+there are not. The height of the text point of a dimension, the Z of its group 11, is kept. A tolerance given points of two
+coordinates has points of three.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

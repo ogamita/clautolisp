@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.144
+#+VERSION: 0.14.145
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,22 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: values out of range in ~entmake~ of records, and in dimensions, tolerances and hatches
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-30 (~probe-odd-group-values-5.lsp~). Where one value is given it holds for both products. ~entmake~ of a record takes odd values as ~entmod~ does (next section), but:
+- A lineweight that there is not is -3, the default one, on AutoCAD.
+- A colour of a dimension style beyond 257 leaves its group out on AutoCAD.
+- A text style with a name and an odd group 70 is refused by BricsCAD too, ERRNO 1.
+- The length 0 of a linetype is the sum of its dashes on BricsCAD.
+A dimension, a tolerance and a hatch:
+- The layer ~""~ is refused by AutoCAD, ERRNO 1200; BricsCAD's ~entmake~ takes the layer 0.
+- The type of a dimension, group 70: AutoCAD's ~entmake~ refuses a negative one, ERRNO 30, one that there is not, 36, and the type 1 with the marker ~AcDbRotatedDimension~, 1170; its ~entmod~ keeps the type and takes the bit 128 only. BricsCAD's ~entmake~ keeps the bits 1, 2, 4, 32, 64 and 128, and refuses the type 7. The bit 32 is always there.
+- The Z of the point of the text, group 11, stays; the rest of it is computed.
+- The groups 71 and 72 of a dimension wrap at 16 bits; the 72 is 0 or 1 on BricsCAD.
+- An unknown dimension style is refused by AutoCAD for a dimension, ERRNO 1022; BricsCAD's ~entmake~ takes the current one, its ~entmod~ is ~nil~. For a tolerance AutoCAD's ~entmake~ takes the current one, BricsCAD writes ~""~.
+- The direction of a tolerance, group 11, has the length 1 on AutoCAD, and stays as given on BricsCAD.
+- The normal of a hatch stays as given on AutoCAD, and has the length 1 on BricsCAD, where one without length is ~(0 0 1)~; that is so for the other entities on both.
+- The group 70 of a hatch is 0 or 1. So is its group 71, for which BricsCAD takes only 1 as 1. The name of a solid hatch is ~SOLID~ in BricsCAD's ~entmake~.
 
 *** Measured: values out of range in more entities, and in records of the symbol tables
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-odd-group-values-3.lsp~, ~-4~); the records with ~entmod~ only. Where one value is given it holds for both products.
