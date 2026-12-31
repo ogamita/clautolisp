@@ -11268,7 +11268,12 @@ property, the value.")
   "The kind of the scalar VALUE that a property has now, or NIL."
   (cond ((integerp value) :integer) ((realp value) :real) ((typep value 'autolisp-string) :string) ((%automation-boolean-value value) :boolean)))
 
-(defun %member-value (value kind)
+(defparameter *choices-in-members*
+  '("DrawingDirection" "PrimaryUnitsPrecision" "UnitsFormat" "VerticalTextPosition" "HorizontalTextPosition" "ToleranceDisplay" "Fit"
+    "HatchStyle" "Mode" "FieldLength" "ArcSmoothness")
+  "Properties of an integer for which BricsCAD rounds a real; for the others it drops the fraction (probe-odd-property-values.lsp, -2).")
+
+(defun %member-value (value kind &optional name)
   "(values VALUE-AS-KIND T), or (values NIL NIL) when it is not to be made one."
   (let* ((held (%out-of-variant value))
          (boolean (%automation-boolean-value held))
@@ -11282,7 +11287,8 @@ property, the value.")
                               ((< 1d18 (abs number)) nil)
                               (text (and (= number (round number)) (round number)))
                               ;; BricsCAD drops the fraction of a real, but not of one in a VARIANT
-                              ((and (%bricscad-product-p) (eq held value)) (truncate number))
+                              ((and (%bricscad-product-p) (eq held value) (not (member name *choices-in-members* :test #'equalp)))
+                               (truncate number))
                               (t (round number)))))
            (when (typep integer '(signed-byte 32)) (give integer))))
         (:real (when number (give (coerce number 'double-float))))
@@ -11340,7 +11346,15 @@ PLAIN-P for VLAX-PUT and VLAX-INVOKE."
                  ;; measured: an array of VARIANTs is an error on BricsCAD, too
                  ((and (typep held 'autolisp-safearray) (eq :variant (safearray-data-type-tag (safearray-of held operator))))
                   (%refuse-member-value operator name value))
-                 (t (put (%numbers-for-member value (and (= 3 (length now)) (not (member name *properties-of-any-length* :test #'equalp)) 3)
+                 (t (put (%numbers-for-member value (cond ((and (= 2 (length now)) (equalp name "Center")) 2)
+                                                        ((/= 3 (length now)) nil)
+                                                        ((not (member name *properties-of-any-length* :test #'equalp)) 3)
+                                                        ;; the only one of a POINT
+                                                        ((and (equalp name "Coordinates")
+                                                              (equalp "AcDbPoint" (ignore-errors
+                                                                                   (autolisp-string-value
+                                                                                    (host-vlax-get-property host vla "ObjectName")))))
+                                                         3))
                                               operator name plain-p))))))
         ((and (null value) (eq :boolean (%member-kind (now))))
          (%member-divergence operator "nil for a boolean" "an error" ":vlax-false")
@@ -11351,7 +11365,7 @@ PLAIN-P for VLAX-PUT and VLAX-INVOKE."
          (put (%automation-boolean (%autocad-product-p))))
         (t (handler-case (put value)
              (autolisp-runtime-error (condition)
-               (multiple-value-bind (converted there) (%member-value value (%member-kind (now)))
+               (multiple-value-bind (converted there) (%member-value value (%member-kind (now)) name)
                  (if (and there (not (eql converted value)))
                      (put converted)
                      (error condition))))))))))

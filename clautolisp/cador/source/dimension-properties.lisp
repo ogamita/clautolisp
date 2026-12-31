@@ -318,7 +318,9 @@ filled one."
       (:string (put (%string-value value name)))
       (:color (let ((color (%integer-value value name)))
                 (cond ((<= 0 color 256) (put color))
-                      ((%bricscad-p) (%refuse-value name value))
+                      ;; those beside the range, and all in a LEADER, are refused by AutoCAD, too
+                      ((or (%bricscad-p) (member color '(-1 257)) (equalp "LEADER" (%com-string (%group data 0))))
+                       (%refuse-value name value))
                       (t (put 0)))))
       (:weight (let ((weight (%integer-value value name)))
                  (if (member weight *line-weights*) (put weight) (%refuse-value name value)))))))
@@ -690,11 +692,11 @@ between it and the circle (where a jog that is put goes, %JOG-PLACE says)."
 (define-dimension-property "Rotation" ()
   ;; the group 51, not the angle of the dimension line
   :get (%num (%group data 51 0.0d0))
-  :put (%put-group data 51 (%real-value value name)))
+  :put (%put-group data 51 (%turn (%real-value value name))))
 
 (define-dimension-property "TextRotation" () :again t
   :get (%num (%group data 53 0.0d0))
-  :put (%put-group data 53 (%real-value value name)))
+  :put (let ((angle (%real-value value name))) (%put-group data 53 (if (%bricscad-p) angle (%turn angle)))))
 
 (define-dimension-property "TextOverride" () :again t
   :get (%al-string (or (%com-string (%group data 1)) ""))
@@ -863,7 +865,7 @@ point at the text."
   :put (%put-variable host data value name "DIMLWD" :weight nil))
 (define-leader-property "ScaleFactor" :autocad-again t
   :get (%get-variable host data "DIMSCALE" :real)
-  :put (%put-variable host data value name "DIMSCALE" :real '(:above 0)))
+  :put (if (member (%com-plain value) '(0 0d0)) nil (%put-variable host data value name "DIMSCALE" :real '(:above 0))))
 (define-leader-property "TextGap" :autocad-again t :end t
   :get (%get-variable host data "DIMGAP" :real)
   :put (%put-variable host data value name "DIMGAP" :real nil))

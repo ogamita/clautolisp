@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.312 / alfe 2.6.312 /
-read-autolisp 2.6.312). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.313 / alfe 2.6.313 /
+read-autolisp 2.6.313). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2339,6 +2339,14 @@ system, dimension style, linetype or view are converted to the type of their gro
 with another group 70 no longer changes the type of a dimension under those dialects, and ~entmake~ refuses types of dimensions that
 there are not. The height of the text point of a dimension, the Z of its group 11, is kept. A tolerance given points of two
 coordinates has points of three.
+
+*2.6.313*: *Values out of range put into ActiveX properties.* A layer refuses a ~Color~ outside 1 to 255 and a ~Linetype~ that is
+not loaded; it took anything. A circle refuses a ~Diameter~ or a ~Circumference~ of 0 or less under the dialects of AutoCAD, a text
+style a ~LastHeight~ of 0 or less under all. An ~ObliqueAngle~ is brought within one turn before it is compared with 85 degrees, so
+that 6.2 is taken. The ~Rotation~ and the ~TextRotation~ of a dimension are within one turn. The tangents of a spline stay as long
+as they are given. Under the dialects of AutoCAD the ~Coordinates~ of a point need three numbers, the ~Center~ of a view and of a
+viewport two, and the tag of an attribute has no blank. The other limits that AutoCAD 2022 and BricsCAD V25 have are kept too: they
+are in the specification.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

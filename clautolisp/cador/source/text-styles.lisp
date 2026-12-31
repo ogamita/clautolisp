@@ -25,9 +25,6 @@
     ("LastHeight"         42 :real    2.5d0))
   "The properties of an AutoCAD.TextStyle: (NAME GROUP TYPE DEFAULT).")
 
-(defparameter *oblique-limit* (* 85 (/ pi 180))
-  "The largest ObliqueAngle, 85 degrees, AutoCAD's documented limit.")
-
 (defun %textstyle-object (host name)
   "The identity-stable AutoCAD.TextStyle COM object for text style NAME."
   (%live-com-object
@@ -114,15 +111,28 @@ when handled."
             (ecase type
               (:string (or (%com-string value) (refuse)))
               (:real (unless (realp value) (refuse))
-               (unless (or (eq :bricscad (%current-product))
-                           (case group
-                             (40 (not (minusp value)))
-                             (41 (plusp value))
-                             (50 (<= (abs value) *oblique-limit*))
-                             (t t)))
+               (unless (case group
+                         (40 (or (%bricscad-p) (not (minusp value))))
+                         (41 (or (%bricscad-p) (<= 0.01d0 value 100)))
+                         (42 (plusp value))
+                         (50 (or (%bricscad-p) (funcall '%inclination value)))
+                         (t t))
+                 (when (member group '(41 50))
+                   (%report-property-value name "a number out of range" "an error" "1.0 for a width of 0 or less, 0 for an angle"))
                  (refuse))
-               (coerce value 'double-float))
-              (:integer (if (integerp value) value (refuse)))))
+               (when (or (and (= group 41) (not (<= 0.01d0 value 100)))
+                         (and (= group 50) (not (funcall '%inclination value))))
+                 (%report-property-value name "a number out of range" "an error" "1.0 for a width of 0 or less, 0 for an angle"))
+               (coerce (case group
+                         ;; out of range on BricsCAD: the default
+                         (41 (if (plusp value) value 1))
+                         (50 (if (funcall '%inclination value) (funcall '%turn value) 0))
+                         (t value))
+                       'double-float))
+              (:integer (cond ((not (integerp value)) (refuse))
+                              ((%bricscad-p) (logand value 6))
+                              ((<= 0 value 255) value)
+                              (t (refuse))))))
            ;; another file is no more the font SetFont gave
            (when (eql group 3)
              (let ((record (cador-find-table-record host :style style)))

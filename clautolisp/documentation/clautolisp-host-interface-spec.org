@@ -503,7 +503,7 @@ each element is command-line input text; ="" = is the RETURN token and ="\\"=
   per-locale data (=clautolisp/cadtui/data/locale/<locale>/=, command names,
   option keywords, aliases), shared with =getcname=.
 
-*As built* (clautolisp 2.6.312) [S: =cador/source/command-*.lisp=,
+*As built* (clautolisp 2.6.313) [S: =cador/source/command-*.lisp=,
 =define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=, =viewport-clip.lisp=, =layout-files.lisp=, =external-references.lisp=]: the engine runs 460 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
 -3DOSNAP, -ARRAY, -ATTACH, -ATTDEF, -ATTEDIT, -ATTEXT, -BEDIT, -BHATCH, -BLOCK, -BLOCKREPLACE, -BLOCKTOXREF,
 -BOUNDARY, -COLOR, -COPYTOLAYER, -DIMINSPECT, -DIMSTYLE, -EXPORT, -FLATSHOT, -GRADIENT, -GROUP, -HATCH,

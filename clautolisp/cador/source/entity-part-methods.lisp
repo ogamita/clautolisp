@@ -471,7 +471,12 @@ before an edge that does not show."
 (define-entity-property "InsertionPoint" (:tolerance)
   :get (%point-variant (%group data 10)) :put (%put-group data 10 (%point-value value name)))
 (define-entity-property "DirectionVector" (:tolerance)
-  :get (%point-variant (%group data 11)) :put (%put-group data 11 (%normal-value value name)))
+  :get (%point-variant (%group data 11))
+  ;; BricsCAD takes any; that of AutoCAD lies in the plane of the tolerance
+  :put (let ((vector (%point-value value name)) (normal (%3d (%group data 210 '(0 0 1)))))
+         (cond ((or (%bricscad-p) (zerop (%vlen vector))) (%put-group data 11 vector))
+               ((< 1d-9 (abs (/ (%dot-product vector normal) (%vlen vector)))) (%refuse-value name value))
+               (t (%put-group data 11 (%tidy (%vunit vector)))))))
 (define-entity-property "Normal" (:tolerance)
   :get (%point-variant (%group data 210 '(0 0 1)))
   :put (%put-group data 210 (%normal-value value name)))

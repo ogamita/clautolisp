@@ -1076,6 +1076,10 @@ bridged, (values NIL NIL) otherwise."
                                    (or value '(0.0d0 0.0d0 0.0d0))))))
                 t))))))))
 
+(defun %report-property-value (name given autocad bricscad)
+  "Warns that the products differ when the property NAME is given GIVEN, in words (probe-odd-property-values.lsp)."
+  (clautolisp.autolisp-runtime:report-vendor-divergence "member-value" name given autocad bricscad))
+
 (defun %check-common-property (host group name value)
   "An error when both products refuse VALUE for the entity property NAME of
 group code GROUP: a Layer or a Linetype the drawing lacks, a Color outside 0-256
@@ -1084,7 +1088,10 @@ group code GROUP: a Layer or a Linetype the drawing lacks, a Color outside 0-256
             (and (eql group 6)
                  (not (member value '("BYLAYER" "BYBLOCK" "CONTINUOUS") :test #'string-equal))
                  (not (cador-find-table-record host :ltype value)))
-            (and (eql group 62) (not (<= 0 value 256))))
+            (and (eql group 62) (not (<= 0 value 256)))
+            ;; the tag and the mode of an attribute definition, on AutoCAD
+            (and (string-equal name "TagString") (not (%bricscad-p)) (or (string= "" value) (find #\Space value)))
+            (and (string-equal name "Mode") (not (%bricscad-p)) (not (<= 0 value 127))))
     (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
      :invalid-com-property-value
      "Property ~A does not take ~S." name value)))
@@ -1140,6 +1147,7 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
                      :invalid-com-property-value
                      "Property ~A expects an integer, got ~S." name value))
                   (%check-common-property host group name value)
+                  (when (and (%bricscad-p) (string-equal name "Mode")) (setf value (logand value 15)))
                   (%entity-set-group entity group value))
                  (:point
                   (%entity-set-group entity group
@@ -1249,6 +1257,10 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
                (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
                 :invalid-com-property-value
                 "Property ~A expects a number, got ~S." name value))
+             ;; BricsCAD takes one that is not positive
+             (unless (plusp value)
+               (%report-property-value name "a number of 0 or less" "an error" "it is taken")
+               (unless (%bricscad-p) (funcall '%refuse-value name value)))
              (coerce value 'double-float)))
       (cond
         ((string-equal name "Diameter") (%entity-set-group entity 40 (/ (real-value) 2)))
@@ -1590,6 +1602,7 @@ T) when handled."
              (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
               :invalid-com-property-value
               "Layer.Color expects an integer color index, got ~S." value))
+           (unless (<= 1 value 255) (funcall '%refuse-value name value))
            (%set-layer-record-group host layer 62 value)
            (%remove-layer-record-group host layer 420)
            (values value t))
@@ -1601,7 +1614,13 @@ T) when handled."
                (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
                 :invalid-com-property-value
                 "Layer.Linetype expects a string, got ~S." value))
-             (%set-layer-record-group host layer 6 string)
+             ;; one that there is; AutoCAD leaves the layer as it is for ByLayer and ByBlock
+             (cond ((member string '("ByLayer" "ByBlock") :test #'string-equal)
+                    (%report-property-value name "ByLayer or ByBlock for a layer" "it stays as it is" "it is taken")
+                    (when (%bricscad-p) (%set-layer-record-group host layer 6 string)))
+                   ((or (string-equal string "Continuous") (cador-find-table-record host :ltype string))
+                    (%set-layer-record-group host layer 6 string))
+                   (t (funcall '%refuse-value name value)))
              (values value t)))
           (t (values nil nil))))
       (values nil nil)))

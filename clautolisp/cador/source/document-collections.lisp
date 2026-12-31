@@ -540,7 +540,12 @@ that are not perpendicular."
            (record-name (%table-object-name object))
            (new (ecase type
                   (:flag (if (or (eq value t) (%com-true-p value)) 1 0))
-                  (:real (%com-real-argument value name))
+                  (:real (let ((new (%com-real-argument value name)))
+                           ;; a viewport without a height on AutoCAD, a size below 0 on BricsCAD
+                           (when (and (member code '(40 41))
+                                      (if (%bricscad-p) (minusp new) (and (eq table :vport) (not (plusp new)))))
+                             (%refuse-value name value))
+                           new))
                   (:point-2d (subseq (%three-doubles value name) 0 2))
                   (:point (%three-doubles value name))
                   (:vector (%unit-vector (%three-doubles value name))))))

@@ -1831,7 +1831,8 @@ the values of properties.")
   (%with-activex-checks (dialect)
     (flet ((is-put (expected source)
              (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ source))))
-      (is-put "((\"\" -3 \"Global\" \"Color_7\" :vlax-false :vlax-false) \"walls\" 30 T nil)"
+      (is-put '("((\"\" -3 \"Global\" \"Color_7\" :vlax-false :vlax-false) \"walls\" 30 T nil)"
+                 "((\"\" -3 \"Global\" \"Color_7\" :VLAX-FALSE :VLAX-FALSE) \"walls\" 30 NIL NIL)")
               "(setq o (vla-add (vla-get-layers doc) \"S7L\")) (vla-generateusagedata (vla-get-layers doc)) (setq r (gets o '(\"Description\" \"Lineweight\" \"Material\" \"PlotStyleName\" \"Used\" \"ViewportDefault\"))) (vla-put-description o \"walls\") (vla-put-lineweight o 30) (list r (vla-get-description o) (cdr (assoc 370 (entget (tblobjname \"LAYER\" \"S7L\")))) (bad 'vla-put-lineweight (list o 31)) (vlax-property-available-p o \"Used\" t))")
       (is-put "(((1.0 2.0 0.0) 0 0 :vlax-true \"\" :vlax-false) (6 1 :vlax-false \"note\") 0 \"note\" (3.0 4.0 0.0) T)"
               "(setq o (vla-add (vla-get-blocks doc) (p 1 2 0) \"S7D\")) (setq r (cons (val (vla-get-origin o)) (gets o '(\"Units\" \"BlockScaling\" \"Explodable\" \"Comments\" \"IsLayout\")))) (vla-put-units o 6) (vla-put-blockscaling o 1) (vla-put-explodable o :vlax-false) (vla-put-comments o \"note\") (vla-put-origin o (p 3 4 0)) (setq b (tblsearch \"BLOCK\" \"S7D\")) (list r (gets o '(\"Units\" \"BlockScaling\" \"Explodable\" \"Comments\")) (cdr (assoc 70 b)) (cdr (assoc 4 b)) (cdr (assoc 10 b)) (bad 'vla-put-islayout (list o :vlax-true)))")
