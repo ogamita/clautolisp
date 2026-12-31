@@ -1,0 +1,13 @@
+product "BricsCAD"
+current ("ES-S" "ES-D" "Standard")
+TEXT -> ((0 . "TEXT") (7 . "ES-S") (41 . 1.0) (51 . 0.0))
+TEXT -> ((0 . "TEXT") (7 . "ES-S") (41 . 1.0) (51 . 0.0))
+MTEXT -> ((0 . "MTEXT") (7 . "ES-S") (41 . 10.0))
+ATTDEF -> ((0 . "ATTDEF") (3 . "p") (7 . "ES-S") (41 . 1.0) (51 . 0.0))
+TOLERANCE -> ((0 . "TOLERANCE") (3 . "ES-D"))
+LEADER -> ((0 . "LEADER") (3 . "ES-D") (41 . 0.0))
+DIMENSION -> ((0 . "DIMENSION") (3 . "ES-D") (41 . 1.0) (51 . 0.0))
+in a block ((0 . "ATTDEF") (7 . "ES-S"))
+in a block ((0 . "TEXT") (7 . "ES-S"))
+ATTRIB -> ((0 . "ATTRIB") (7 . "ES-S"))
+END

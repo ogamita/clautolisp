@@ -11379,14 +11379,25 @@ PLAIN-P for VLAX-PUT and VLAX-INVOKE."
 (defparameter *method-arguments*
   '(("Move" :point :point) ("Rotate" :point :real) ("Rotate3D" :point :point :real) ("ScaleEntity" :point :real) ("Mirror" :point :point)
     ("Mirror3D" :point :point :point) ("TransformBy" :any) ("Copy") ("Update") ("Highlight" :boolean) ("IntersectWith" :any :integer)
-    ("GetBoundingBox" :any :any) ("Offset" :real) ("ArrayPolar" :integer :real :point)
-    ("ArrayRectangular" :integer :integer :integer :real :real :real)
+    ("GetBoundingBox" :any :any) ("Offset" :real) ("ArrayPolar" :rounded :real :point)
+    ("ArrayRectangular" :rounded :rounded :rounded :real :real :real)
     ("AddLine" :point :point) ("AddCircle" :point :real) ("AddArc" :point :real :real :real) ("AddText" :string :point :real)
     ("AddMText" :point :real :string) ("AddPoint" :point) ("AddRay" :point :point) ("AddXline" :point :point) ("AddEllipse" :point :point :real)
     ("AddLightWeightPolyline" :numbers) ("AddPolyline" :numbers) ("Add3DPoly" :numbers)
     ("AddBox" :point :real :real :real) ("AddWedge" :point :real :real :real) ("AddSphere" :point :real) ("AddCylinder" :point :real :real)
-    ("AddCone" :point :real :real) ("Item" :index) ("HandleToObject" :string) ("GetVariable" :string) ("SetVariable" :string :any))
-  "Method -> the kinds of its arguments, for those that are the same whatever object has the method.")
+    ("AddCone" :point :real :real) ("AddTorus" :point :real :real) ("AddEllipticalCone" :point :real :real :real)
+    ("AddEllipticalCylinder" :point :real :real :real)
+    ;; probe-odd-method-arguments.lsp and -2.lsp, 2026-12-30
+    ("InsertBlock" :point :string :real :real :real :real &optional :any)
+    ("AddMInsertBlock" :point :string :real :real :real :real :integer :integer :real :real &optional :any)
+    ("AddSolid" :point :point :point :point) ("Add3DFace" :point :point :point :point) ("AddAttribute" :real :integer :string :point :string :string)
+    ("AddTrace" :numbers) ("AddMLine" :numbers) ("AddSpline" :numbers :point :point) ("Add3DMesh" :integer :integer :numbers)
+    ("AddTolerance" :string :point :point) ("AddTable" :point :integer :integer :real :real) ("AddHatch" :integer :string :associative &optional :integer)
+    ("AddDimAligned" :point :point :point) ("AddDimRotated" :point :point :point :real) ("AddDimRadial" :point :point :real)
+    ("AddDimDiametric" :point :point :real) ("AddDimAngular" :point :point :point :point) ("AddDim3PointAngular" :point :point :point :point)
+    ("AddDimArc" :point :point :point :point) ("AddDimOrdinate" :point :point :truth) ("AddDimRadialLarge" :point :point :point :point :real)
+    ("Item" :index) ("HandleToObject" :string) ("GetVariable" :string) ("SetVariable" :string :any))
+  "Method -> the kinds of its arguments, for those that are the same whatever object has the method; what comes after &OPTIONAL can be left out.")
 
 (defun %argument-for-method (value kind operator method plain-p)
   "VALUE as an argument of the KIND; as it is when it is not to be made one: the method refuses it."
@@ -11400,6 +11411,15 @@ PLAIN-P for VLAX-PUT and VLAX-INVOKE."
     (:numbers (if (or (consp value) (typep value 'autolisp-variant) (typep value 'autolisp-safearray))
                   (%numbers-for-member value nil operator method plain-p)
                   value))
+    ;; whether a hatch follows its boundary: for BricsCAD only :VLAX-TRUE itself says so (probe-odd-method-arguments-3.lsp, 2026-12-30)
+    (:associative (if (%bricscad-product-p)
+                      (%automation-boolean (eql 1 (%automation-boolean-value (%out-of-variant value))))
+                      (values (%argument-for-method value :boolean operator method plain-p))))
+    ;; BricsCAD: a real is rounded here
+    (:rounded (let ((held (%out-of-variant value)))
+                (%argument-for-method (if (and (floatp held) (< (abs held) 1d9)) (round held) value) :integer operator method plain-p)))
+    ;; no text is a truth here
+    (:truth (if (typep (%out-of-variant value) 'autolisp-string) value (%argument-for-method value :boolean operator method plain-p)))
     (t (when (and plain-p (typep value 'autolisp-variant))
          (%member-divergence operator "a variant" "an error" "what it holds")
          (when (%autocad-product-p) (%refuse-member-value operator method value)))
@@ -11411,17 +11431,18 @@ PLAIN-P for VLAX-PUT and VLAX-INVOKE."
 
 (defun %arguments-for-method (method args operator plain-p)
   "ARGS converted to the types that METHOD has, or an error when it has not as many."
-  (let ((entry (assoc method *method-arguments* :test #'equalp)))
+  (let* ((entry (assoc method *method-arguments* :test #'equalp)) (kinds (remove '&optional (rest entry)))
+         (least (or (position '&optional (rest entry)) (length kinds))))
     (cond ((and (null entry) (equalp method "Add") (= 1 (length args)) (realp (first args)))
            ;; of a table: the name
            (list (values (%member-value (first args) :string))))
           ((null entry)
            (unless plain-p (%refuse-plain-lists operator method args))
            args)
-          ((/= (length args) (length (rest entry)))
+          ((not (<= least (length args) (length kinds)))
            (signal-builtin-argument-error :invalid-com-argument operator "~A: ~A has ~D argument~:P, not ~D."
-                                          operator (first entry) (length (rest entry)) (length args)))
-          (t (let ((args (loop for value in args for kind in (rest entry) collect (%argument-for-method value kind operator method plain-p))))
+                                          operator (first entry) least (length args)))
+          (t (let ((args (loop for value in args for kind in kinds collect (%argument-for-method value kind operator method plain-p))))
                (when (and (equalp method "SetVariable") (typep (second args) 'autolisp-string) (typep (first args) 'autolisp-string))
                  (let ((now (ignore-errors (host-getvar (current-evaluation-host) (autolisp-string-value (first args))))))
                    (when (realp now)

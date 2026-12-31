@@ -14,6 +14,13 @@
   (let ((number (%com-plain value)))
     (if (realp number) (%num number) (%invalid-argument method "number"))))
 
+(defun %truth-argument (value method)
+  (let ((plain (%com-plain value)))
+    (cond ((realp plain) (/= 0 plain))
+          ((%com-true-p plain) t)
+          ((%com-symbol-named-p plain ":VLAX-FALSE") nil)
+          (t (%invalid-argument method "boolean")))))
+
 (defun %point-argument (value method)
   "A point of three coordinates."
   (let ((point (%unwrap-com-point value method)))
@@ -46,6 +53,11 @@
     (declare (ignore entity))
     (or ename (%invalid-argument method))))
 
+(defun %style-number (host name code default)
+  "The group CODE of the text style NAME, or DEFAULT."
+  (let ((record (cador-find-table-record host :style name)))
+    (%num (or (and record (%group (symbol-table-record-data record) code)) default))))
+
 (defun %current-text-style (host) (or (%sysvar-value host "TEXTSTYLE" nil) "Standard"))
 
 (defun %add-text (host owner text point height)
@@ -55,8 +67,12 @@
                                  (append (%entity-head host "TEXT" "AcDbText")
                                          (list (cons 10 point) (cons 40 height)
                                                (cons 1 (%string-argument text))
-                                               (cons 7 (%current-text-style host))
-                                               (cons 11 (list 0.0d0 0.0d0 0.0d0))))
+                                               (cons 7 (%current-text-style host)))
+                                         ;; the look of the style: probe-odd-method-arguments-3.lsp, 2026-12-30
+                                         (let* ((style (%current-text-style host)) (way (round (%style-number host style 71 0))))
+                                           (list* (cons 41 (%style-number host style 41 1.0d0)) (cons 51 (%style-number host style 50 0.0d0))
+                                                  (unless (or (%bricscad-p) (zerop way)) (list (cons 71 way)))))
+                                         (list (cons 11 (list 0.0d0 0.0d0 0.0d0))))
                                  "AddText")))
       ;; the second point is not used, but it is at the height of the first
       (setf (cdr (assoc 11 (entity-handle-data
@@ -67,7 +83,8 @@
 (defun %add-mtext (host owner point width text)
   (declare (ignore owner))
   (let* ((text (%string-argument text))
-         (height (%num (%sysvar-value host "TEXTSIZE" 2.5d0)))
+         (fixed (%style-number host (%current-text-style host) 40 0.0d0))
+         (height (if (and (plusp fixed) (not (%bricscad-p))) fixed (%num (%sysvar-value host "TEXTSIZE" 2.5d0))))
          (width (max 0.0d0 (%number-argument width "AddMText"))))
     (append (%entity-head host "MTEXT" "AcDbMText")
             (list (cons 10 (%point-argument point "AddMText")) (cons 40 height)
@@ -123,6 +140,31 @@
                   (cons 210 (list 0.0d0 0.0d0 1.0d0))
                   (cons 40 ratio) (cons 41 0.0d0) (cons 42 (* 2 pi))))))
 
+(defun %straight-normal (way)
+  "The normal of a line along WAY: Z when it is square to it, or the x axis of the plane that a normal WAY has."
+  (if (< (abs (third way)) (* 1d-9 (%vlen way)))
+      (list 0.0d0 0.0d0 1.0d0)
+      (if (and (zerop (first way)) (zerop (second way)))
+          (list 1.0d0 0.0d0 0.0d0)
+          (%vunit (list (- (second way)) (first way) 0.0d0)))))
+
+(defun %spline-shape (points tangents)
+  "(values FLAGS NORMAL) of a spline through POINTS with TANGENTS: 1 closed, 8 in a plane and 16 straight, besides 1056; NORMAL is NIL
+when it is in no plane (probe-odd-method-arguments-3.lsp, 2026-12-30)."
+  (let* ((from (first points)) (ways (append (remove-if (lambda (way) (< (%vlen way) 1d-10)) (mapcar (lambda (point) (%v- point from)) (rest points)))
+                                             (remove nil tangents)))
+         (closed (if (%same-point-p from (first (last points))) 1 0))
+         (way (first ways))
+         (normal (loop for other in ways for normal = (%cross-product way other)
+                       when (> (%vlen normal) (* 1d-9 (%vlen way) (%vlen other))) return (%vunit normal))))
+    (cond ((null normal) (values (+ 1080 closed) (%straight-normal way)))
+          ((every (lambda (other) (< (abs (%dot-product normal other)) (* 1d-9 (%vlen other)))) ways)
+           (values (+ 1064 closed)
+                   ;; the side: up on AutoCAD, along the first axis that it isn't square to on BricsCAD
+                   (let ((first (find-if (lambda (number) (> (abs number) 1d-9)) (if (%bricscad-p) normal (list (third normal) (first normal) (second normal))))))
+                     (mapcar (lambda (number) (+ 0.0d0 (if (minusp first) (- number) number))) normal))))
+          (t (+ 1056 closed)))))
+
 (defun %add-spline (host owner points start end)
   "Through POINTS. BricsCAD takes the end tangent for the start, and leaves the end free."
   (declare (ignore owner))
@@ -135,9 +177,10 @@
         (%invalid-argument "AddSpline" "points"))
       (multiple-value-bind (knots controls)
           (%fit-spline points :start-tangent start :end-tangent end)
+       (multiple-value-bind (flags normal) (%spline-shape points (list start end))
         (append (%entity-head host "SPLINE" "AcDbSpline")
-                (list (cons 210 (list 0.0d0 0.0d0 1.0d0))
-                      (cons 70 1064) (cons 71 3) (cons 72 (length knots))
+                (and normal (list (cons 210 normal)))
+                (list (cons 70 flags) (cons 71 3) (cons 72 (length knots))
                       (cons 73 (length controls)) (cons 74 (length points))
                       (cons 42 1d-9) (cons 43 1d-10) (cons 44 1d-10))
                 (if (%bricscad-p)
@@ -146,7 +189,7 @@
                     (append (and start (list (cons 12 start))) (and end (list (cons 13 end)))))
                 (map 'list (lambda (knot) (cons 40 knot)) knots)
                 (mapcar (lambda (point) (cons 10 point)) controls)
-                (mapcar (lambda (point) (cons 11 point)) points))))))
+                (mapcar (lambda (point) (cons 11 point)) points)))))))
 
 (defun %add-four-corners (host type points)
   "A SOLID or a TRACE. AutoCAD puts a SOLID flat, at the height of its last corner."
@@ -170,24 +213,35 @@
 
 (defun %add-minsert-block (host owner point name xs ys zs rotation rows columns row-spacing
                            column-spacing)
-  (declare (ignore owner))
   (let ((name (%string-argument name)) (rows (%com-plain rows)) (columns (%com-plain columns))
         (method "AddMInsertBlock"))
     (unless (or (cador-find-table-record host :block-record name)
                 (find-block-definition-p host name))
       (%automation-error "Automation Error. File error: ~A" name))
-    (unless (and (integerp rows) (integerp columns) (<= 0 rows 32767) (<= 0 columns 32767)
+    (unless (and (integerp rows) (integerp columns) (<= -32768 rows 32767) (<= -32768 columns 32767)
                  (or (%bricscad-p) (and (plusp rows) (plusp columns))))
       (%invalid-argument method "number of rows or columns"))
-    (append (%entity-head host "INSERT" "AcDbMInsertBlock")
-            (list (cons 2 name) (cons 10 (%point-argument point method))
-                  (cons 41 (%number-argument xs method)) (cons 42 (%number-argument ys method))
-                  (cons 43 (%number-argument zs method))
-                  (cons 50 (%number-argument rotation method))
-                  (cons 70 columns) (cons 71 rows)
-                  (cons 44 (%number-argument column-spacing method))
-                  (cons 45 (%number-argument row-spacing method))
-                  (cons 210 (list 0.0d0 0.0d0 1.0d0))))))
+    (let ((point (%point-argument point method)) (scales (mapcar (lambda (scale) (%number-argument scale method)) (list xs ys zs)))
+          (rotation (mod (%number-argument rotation method) (* 2 pi)))
+          (grid (list (cons 70 columns) (cons 71 rows) (cons 44 (%number-argument column-spacing method))
+                      (cons 45 (%number-argument row-spacing method)))))
+      (when (some #'zerop scales) (%invalid-argument method "scale"))
+      (if (%block-attdefs host name)
+          ;; with its attributes, as any insert: probe-made-with-current-properties.lsp, 2026-12-30
+          (destructuring-bind (xs ys zs) scales
+            (let* ((ename (%place-block host name point xs ys zs rotation :owner owner :layer (%current-layer-name host)))
+                   (entity (cador-find-entity-by-handle host (ename->handle ename 'add-minsert-block host))))
+              (setf (entity-handle-data entity)
+                    (append (substitute-if (cons 100 "AcDbMInsertBlock") (lambda (pair) (equal pair '(100 . "AcDbBlockReference")))
+                                           (entity-handle-data entity))
+                            grid))
+              ename))
+          (append (%entity-head host "INSERT" "AcDbMInsertBlock")
+                  (list (cons 2 name) (cons 10 point))
+                  (mapcar #'cons '(41 42 43) scales)
+                  (list (cons 50 rotation))
+                  grid
+                  (list (cons 210 (list 0.0d0 0.0d0 1.0d0))))))))
 
 ;;; --- Hatches --------------------------------------------------------------------
 
@@ -244,17 +298,26 @@
     (1 (%add-gradient host (%com-plain type) name associative))
     (t (%invalid-argument "AddHatch" "object type"))))
 
-(defun %add-pattern-hatch (host type name associative)
-  (let* ((name (%string-argument name)) (type (%com-plain type))
+(defun %add-pattern-hatch (host given-type name associative)
+  ;; probe-odd-method-arguments-2.lsp and -3.lsp, 2026-12-30: only a name such as _USER is that of a user's pattern; AutoCAD takes any type
+  ;; for a predefined one, BricsCAD 1 alone, and only :VLAX-TRUE itself as true
+  (let* ((name (%string-argument name)) (given-type (%com-plain given-type)) (bricscad (%bricscad-p))
+         (own (and (eql given-type 0) (eql 0 (search "_U" name :test #'char-equal))))
+         (type (if own 0 1))
          (solid (string-equal name "SOLID"))
-         (lines (if (eql type 0) '((0 0 0 0 1)) (%hatch-pattern-lines host name))))
-    (unless (or (eql type 0) solid (not (eq lines :unknown))
+         (lines (if own '((0 0 0 0 1)) (%hatch-pattern-lines host name))))
+    (unless (typep given-type '(integer 0 2)) (%invalid-argument "AddHatch" "pattern type"))
+    (unless (or own (eql given-type 1))
+      (%report-member "the type of a pattern of the user or of a file for one that is predefined" "the predefined one" "an error")
+      (when bricscad (%invalid-argument "AddHatch" "pattern type")))
+    (unless (or own solid (not (eq lines :unknown))
                 (member name *standard-hatch-names* :test #'string-equal))
       (%automation-error "Automation Error. No such pattern: ~A" name))
+    (unless (or own bricscad) (setf name (string-upcase name)))
     (append (%entity-head host "HATCH" "AcDbHatch")
             (list (cons 10 (list 0.0d0 0.0d0 0.0d0)) (cons 210 (list 0.0d0 0.0d0 1.0d0))
                   (cons 2 name) (cons 70 (if solid 1 0))
-                  (cons 71 (if (%com-true-p associative) 1 0)) (cons 91 0)
+                  (cons 71 (if (%truth-argument associative "AddHatch") 1 0)) (cons 91 0)
                   (cons 75 0) (cons 76 (if (eql type 0) 0 1)))
             (unless solid
               (%hatch-pattern-groups (if (eq lines :unknown) '() lines) 1.0d0 0.0d0))

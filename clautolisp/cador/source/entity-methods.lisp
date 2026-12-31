@@ -300,7 +300,12 @@ was fitted to it."
 (defun %entity-offset (host entity distance)
   "Offset(Distance): a positive one goes to the left of a line, makes a circle or an arc
 bigger, and goes to the right along a polyline."
-  (%entities-variant host (%offset-entities host entity (%number-argument distance "Offset"))))
+  (let ((distance (%number-argument distance "Offset")))
+    ;; probe-odd-method-arguments.lsp, 2026-12-30
+    (when (and (zerop distance) (eq :lwpolyline (entity-handle-kind entity)))
+      (%report-member "a distance of 0 for the Offset of a polyline" "an error" "another at its place")
+      (unless (%bricscad-p) (%invalid-argument "Offset" "distance")))
+    (%entities-variant host (%offset-entities host entity distance))))
 
 (defun %offset-entities (host entity distance &optional side)
   "The new entities at DISTANCE from ENTITY, signed as for %ENTITY-OFFSET; with SIDE a curve's is one to the right."

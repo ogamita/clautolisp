@@ -457,6 +457,8 @@ Reverse, which BricsCAD does not have."
 
 (defun %solid-size (value method)
   (let ((number (%number-argument value method)))
+    ;; both products: a wedge as large as its sizes without their signs (probe-odd-method-arguments-2.lsp, 2026-12-30)
+    (when (string= method "AddWedge") (setf number (abs number)))
     (unless (plusp number)
       (clautolisp.autolisp-runtime:report-vendor-divergence "solid" method "an error for a size of 0 or less" "the same" "a solid with nothing in it")
       (%automation-error "Automation Error. Out of range"))

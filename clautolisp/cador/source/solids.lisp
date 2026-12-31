@@ -1360,20 +1360,13 @@ why not. The last two are its ends. With OPEN its loops are chains that do not c
   "Its numbers in the world, whatever the UCS is: probe-mass-properties-in-ucs.lsp. Those of a region are in the UCS on AutoCAD."
   (%numbers-of-solid (%faces-or-error data)))
 
-(defun %six-digits (number)
-  "NUMBER as the properties of a solid have it: AutoCAD's have six digits."
-  (let ((number (%num number)))
-    (if (or (%bricscad-p) (zerop number))
-        number
-        (let* ((unit (expt 10 (- (floor (log (abs number) 10)) 5)))) (float (* unit (round (rational number) unit)) 1.0d0)))))
-
 (defmacro define-solid-number (name form)
   "A property of a solid; FORM sees its NUMBERS."
   `(define-entity-property ,name (:3dsolid) :get (let ((numbers (%solid-numbers data))) entity ,form)))
 
-(defun %solid-variant (numbers) (apply #'%number-variant (mapcar #'%six-digits numbers)))
+(defun %solid-variant (numbers) (apply #'%number-variant (mapcar #'%num numbers)))
 
-(define-solid-number "Volume" (%six-digits (snumbers-volume numbers)))
+(define-solid-number "Volume" (%num (snumbers-volume numbers)))
 (define-solid-number "Centroid" (%solid-variant (snumbers-centroid numbers)))
 (define-solid-number "MomentOfInertia" (%solid-variant (%moments-of-solid numbers)))
 (define-solid-number "ProductOfInertia"

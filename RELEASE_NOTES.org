@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.313 / alfe 2.6.313 /
-read-autolisp 2.6.313). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.314 / alfe 2.6.314 /
+read-autolisp 2.6.314). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2347,6 +2347,15 @@ that 6.2 is taken. The ~Rotation~ and the ~TextRotation~ of a dimension are with
 as they are given. Under the dialects of AutoCAD the ~Coordinates~ of a point need three numbers, the ~Center~ of a view and of a
 viewport two, and the tag of an attribute has no blank. The other limits that AutoCAD 2022 and BricsCAD V25 have are kept too: they
 are in the specification.
+
+*2.6.314*: *Odd arguments of ActiveX methods, and what is current for the entities they make.* ~InsertBlock~, ~AddMInsertBlock~ and
+~AddAttribute~ put what they make on the current layer; an attribute takes the current text style, and ~AddText~ the width and the
+slant of the current style. ~InsertBlock~ refuses a scale of 0, ~AddArc~ and ~AddCircle~ a radius of 0 or less, ~AddAttribute~ a
+height of 0 or less. ~AddSpline~ gives the normal of a plane curve and the flags that the products give. ~AddMInsertBlock~ makes the
+attributes of its block. The numbers of a solid, such as its ~Volume~, have all their digits under the dialects of AutoCAD too: they
+were rounded to six. Under the dialects of BricsCAD a ~TEXT~, ~MTEXT~, ~ATTDEF~ or ~ATTRIB~ given to ~entmake~ without a style takes
+the current one; under those of AutoCAD it takes Standard, as before. Which odd arguments each product refuses is in the
+specification.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
