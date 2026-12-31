@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.316 / alfe 2.6.316 /
-read-autolisp 2.6.316). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.317 / alfe 2.6.317 /
+read-autolisp 2.6.317). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2370,6 +2370,9 @@ AutoCAD an application with extended data in the drawing cannot be deleted. Unde
 handles of the originals, as AutoCAD 2022 does, and not in that of the list it was given; the copies themselves are made in the
 order of the list. This is the one difference that some 170 idioms of everyday programs showed, measured on AutoCAD 2022 and
 BricsCAD V25: they are tests now.
+
+*2.6.317*: *Faster installation on MS-Windows.* ~make install~ and ~make install-libraries~ copy the Lisp sources one directory at a
+time instead of one file at a time; what is installed is the same.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
