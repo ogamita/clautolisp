@@ -345,6 +345,10 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   continuity G1 where a side leans (here G0); Disconnect of TCONNECT, and TCONNECT to surfaces and regions. Not measured:
   SELECTALIGNEDSOLIDS where no other solid has a side in the plane (here nothing is selected, as in SELECTCONNECTEDSOLIDS, where this is
   measured); solids that are wholly past the second point of DMSTRETCH (here they move along).
+- Drawings opened through ObjectDBX copy to and from the active one since 2.6.318. Left: AutoCAD keeps the file of such a drawing
+  locked until its object is collected (VL-FILE-DELETE and SaveAs of another onto it fail there); a copy of an entity "into" the
+  layers gives an object there; Open of a DXF file is an error on both products, taken here; the ID pairs name the primary objects
+  only; GetVariable, SetVariable (nil) and ActiveLayer ("0") of BricsCAD are errors here.
 - Names are checked as by both products since 2.6.291 (=probes/sunset/probe-valid-names.lsp=, =-2=: AutoCAD 2022 and BricsCAD V25).
   Differences: anonymous blocks take the first free number for their letters, where the products count all blocks; an ENTMAKE of an
   entity on a layer whose name begins with =*= gives a value on AutoCAD though no entity is made, here it gives nil; the property Layer

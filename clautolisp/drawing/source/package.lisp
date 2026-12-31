@@ -195,6 +195,7 @@ from the cador package before the Phase-17a extraction.")
    #:block-entities
    #:insert-drawing
    #:insert-block-contents
+   #:copy-into-drawing
    #:*inserting-reference*
    #:block-units
    #:layout-block-name-p

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.317 / alfe 2.6.317 /
-read-autolisp 2.6.317). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.318 / alfe 2.6.318 /
+read-autolisp 2.6.318). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2373,6 +2373,16 @@ BricsCAD V25: they are tests now.
 
 *2.6.317*: *Faster installation on MS-Windows.* ~make install~ and ~make install-libraries~ copy the Lisp sources one directory at a
 time instead of one file at a time; what is installed is the same.
+
+*2.6.318*: *Drawings opened through ObjectDBX.* ~CopyObjects~ copies between the active drawing and one opened through
+~ObjectDBX.AxDbDocument~, and between two of those, in every direction: entities with their attributes, vertices, extended data and
+extension dictionaries, or the records of a table, with the layers, linetypes, styles and blocks that they need. The ID pairs come
+too. Such a drawing now has ~Save~, ~DxfOut~, ~DxfIn~, ~HandleToObject~, ~ObjectIdToObject~, its dimension styles, dictionaries,
+groups and the other collections. Under the dialects of AutoCAD ~Save~ of it is an error, as AutoCAD 2022 has it: use ~SaveAs~. A
+drawing written by ~-WBLOCK~ or ~Wblock~ has one paper layout, and on BricsCAD keeps the order of the selection. The answers of
+AutoCAD 2022 and BricsCAD V25 to these are tests. *Dialect warnings*: ~[document-method]~ also for ~Save~ of such a drawing and for
+~CopyObjects~ of records into another drawing, which gives nil on AutoCAD and the copies on BricsCAD; ~[vendor-crash]~ for ~SaveAs~
+of it with a type, which hangs AutoCAD 2022, and is an error under the dialects of AutoCAD.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

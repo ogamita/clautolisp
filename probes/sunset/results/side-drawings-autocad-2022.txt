@@ -1,0 +1,48 @@
+product "AutoCAD"
+1 -> ("written" "gone" )
+2 -> ("SD-ONE" 5 )
+3 -> ("AcDbLine" "AcDbCircle" "AcDbPolyline" "AcDbText" "AcDbBlockReference" )
+4 -> ("0" "ID-A" "ID-B" )
+5 -> ("ID-BL" )
+6 -> 2
+7 -> (("TAG1" "v1" ) ("TAG2" "v2" ) )
+8 -> "saved"
+9 -> ("AcDbLine" 9.0000 "AcDbPolyline" ("changed" "changed" ) )
+10 -> ERROR
+11 -> (1 "AcDbLine" "ID-A" "LINE" )
+12 -> ERROR
+13 -> 7
+14 -> ERROR
+15 -> (("ID-BL" "SD-B" ) 1 )
+16 -> ("*Model_Space" "*Paper_Space" )
+17 -> ERROR
+18 -> ERROR
+19 -> ERROR
+20 -> ERROR
+21 -> ERROR
+22 -> ERROR
+23 -> ERROR
+24 -> ERROR
+25 -> <#<%catch-all-apply-error%>>
+26 -> "AcDbLine"
+27 -> (<e> "LINE" )
+28 -> 4.0000
+29 -> T
+30 -> ERROR
+31 -> (6 1 )
+32 -> 0
+33 -> ""
+34 -> ("0" )
+35 -> "SD-TWO"
+36 -> ERROR
+37 -> T
+38 -> nil
+39 -> "AcDbBlockReference"
+40 -> ("SD-ONE" 5 )
+41 -> "SD-INS"
+42 -> nil
+43 -> ERROR
+44 -> "tt"
+file nil
+file nil
+END

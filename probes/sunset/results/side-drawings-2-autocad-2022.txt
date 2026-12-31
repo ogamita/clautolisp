@@ -1,0 +1,41 @@
+product "AutoCAD"
+1 -> (0 0 0 0 1 )
+2 -> ("AcDbLine" "AcDbText" "AcDbBlockReference" "AcDb2dPolyline" "AcDbBlockReference" )
+3 -> (LIST (0 0 0 0 1 ) "SE-LA" (0.0000 0.0000 0.0000 ) (1.0000 1.0000 0.0000 ) )
+4 -> 1
+5 -> "Continuous"
+6 -> (LIST (0 0 1 0 1 ) "SE-ST" 0.7000 )
+7 -> (LIST (1 1 1 0 1 ) "SE-OUT" ("AcDbBlockReference" "AcDbText" ) )
+8 -> (LIST "POLYLINE" "VERTEX" (3.0000 4.0000 0.0000 ) "SEQEND" )
+9 -> (LIST "ID-BL" 1 "w1" ("w1" ) )
+10 -> (("AcDbLine" "AcDbText" "AcDbBlockReference" "AcDb2dPolyline" "AcDbBlockReference" ) (1 1 1 0 1 ) ("AcDbLine" "AcDbText" "AcDbBlockReference" "AcDb2dPolyline" "AcDbBlockReference" ) )
+11 -> (("AcDbLine" "AcDbText" "AcDbBlockReference" "AcDb2dPolyline" "AcDbBlockReference" ) ("AcDbBlockReference" "AcDb2dPolyline" "AcDbBlockReference" "AcDbText" "AcDbLine" ) )
+12 -> (nil (1 1 1 0 1 ) 2 )
+13 -> (nil (0 0 1 0 1 ) )
+14 -> (nil (0 0 0 1 1 ) 2.0000 )
+15 -> (nil nil (0 0 0 0 1 ) 1 )
+16 -> (nil (0 0 0 1 1 ) )
+17 -> (nil 1 )
+18 -> (<AcDbLine> )
+19 -> nil
+20 -> nil
+21 -> "ERROR"
+22 -> 6
+23 -> (<AcDbLine> )
+24 -> ("AcDbCircle" "AcDbAttributeDefinition" "AcDbAttributeDefinition" "AcDbLine" )
+25 -> (LIST 6 5 )
+26 -> (("AcDbLine" "AcDbBlockReference" ) ("0" "ID-A" ) ("ID-BL" ) )
+27 -> (("AcDbLine" "AcDbBlockReference" ) ("v1" "v2" ) )
+28 -> (6 safearray 34 )
+29 -> (LIST :vlax-true )
+30 -> (("SE-APP" (1000 . "x") ) )
+31 -> (1 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 1 1 1 )
+32 -> (1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 )
+33 -> ERROR
+34 -> "ERROR"
+35 -> (0.0000 0.0000 420.0000 297.0000 )
+36 -> 2.5000
+37 -> ERROR
+file nil
+file T
+END

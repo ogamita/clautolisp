@@ -1,0 +1,22 @@
+product "BricsCAD"
+1 -> (nil 1 "C:\\msys64\\home\\USER\\clal-geo-pevt25\\sh-five.dxf" )
+2 -> (nil 1 )
+3 -> (nil 1 )
+4 -> (nil 1 )
+5 -> (nil nil nil 1 "C:\\msys64\\home\\USER\\clal-geo-pevt25\\sh-five.dxf" ("0" "SH-L" ) )
+6 -> ("ERROR" 0 )
+7 -> ERROR
+8 -> (nil nil nil "sh-rel.dwg" )
+9 -> 1
+10 -> ("ERROR" "0" "0" )
+11 -> "0"
+12 -> 256
+13 -> 1
+file T
+file T
+file nil
+file nil
+file T
+file T
+file nil
+END

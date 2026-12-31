@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.149
+#+VERSION: 0.14.150
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,18 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: drawings opened through ObjectDBX
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-31 (~probe-side-drawings.lsp~, ~-2~ to ~-5~). The drawing is an ~ObjectDBX.AxDbDocument~, not open in the editor.
+- ~CopyObjects~ goes from it to the active document, from the active document to it, and between two of them. The object it is called on must be the drawing of the originals. What the originals need and the other drawing lacks (layers, linetypes, styles, blocks) comes along; what is there already stays as it is.
+- ~CopyObjects~ of records (layers, blocks, styles ...) into the collection of the other drawing gives ~nil~ on AutoCAD and the copies on BricsCAD. Read them from the collection.
+- The result for entities is in the order of the handles of the originals on AutoCAD, in that of the list on BricsCAD.
+- ~Save~ is an error on AutoCAD, whether the drawing is new, opened, or written before; BricsCAD writes it. Use ~SaveAs~ on both.
+- AutoCAD holds the file of an opened drawing until its object is released and collected: until then ~vl-file-delete~ of the file fails, and so does ~SaveAs~ of another such drawing onto it.
+- ~DxfIn~ reads a DXF file into it, and gives it the name of the file; ~Open~ of a DXF file is an error on both. ~DxfOut~ writes one, and only on BricsCAD changes the name.
+- On AutoCAD call ~DxfIn~ and ~DxfOut~ with ~vlax-invoke~ and the file name alone: ~vla-dxfin~ and ~vla-dxfout~ are errors there, and so are ~DxfOut~ with ~:vlax-true~ in ~vlax-invoke~ and ~DxfIn~ with the name of a log file.
+- ~SaveAs~ with a type, ~ac2010_dwg~ or ~acR12_dxf~, hangs AutoCAD 2022: give the file name alone, and use ~DxfOut~ for a DXF file.
+- There is no ~FullName~, ~SelectionSets~, ~Utility~, ~Close~ or ~PurgeAll~. ~GetVariable~, ~SetVariable~ and ~ActiveLayer~ are errors on AutoCAD; on BricsCAD the first two give ~nil~ and do nothing, and ~ActiveLayer~ is always the layer 0.
 
 *** Measured: the order of what ~CopyObjects~ gives
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-30 (~probe-idioms.lsp~, ~-2~, ~-3~).

@@ -182,13 +182,25 @@ nowhere there goes."
   "Whether what is inserted is an external reference, whose records have their new names, REFERENCE|NAME, already, and
 whose anonymous blocks keep theirs.")
 
+;; The order of a hash table is that of making with some Lisps only: what is copied must have its new handles in the order of the old ones.
+(defun %handle-number (record)
+  (or (and record (stringp (symbol-table-record-id record))
+           (parse-integer (symbol-table-record-id record) :radix 16 :junk-allowed t))
+      most-positive-fixnum))
+
+(defun %records-in-order (drawing kind)
+  "The records KIND of DRAWING in the order in which they were made, that of their handles."
+  (let ((records '()))
+    (map-table-records (lambda (record) (push record records)) drawing kind)
+    (stable-sort (sort records #'string-lessp :key #'symbol-table-record-name) #'< :key #'%handle-number)))
+
 (defun %insert-records (insertion kind &optional (wanted (constantly t)))
   "Give the target the records KIND of the source that it does not have, those whose name is WANTED. Return
 them, each with the data it had, whose pointers are still to be moved."
   (let ((source (insertion-source insertion))
         (target (insertion-target insertion))
         (new '()))
-    (map-table-records
+    (mapc
      (lambda (record)
        (let* ((name (symbol-table-record-name record))
               (present (find-table-record target kind name)))
@@ -209,7 +221,7 @@ them, each with the data it had, whose pointers are still to be moved."
          (when (and present (stringp (symbol-table-record-id record)))
            (setf (gethash (symbol-table-record-id record) (insertion-handles insertion))
                  (symbol-table-record-id present)))))
-     source kind)
+     (%records-in-order source kind))
     new))
 
 (defun %fresh-block-name (drawing name taken)
@@ -442,9 +454,10 @@ itself."
 
 ;;; What one block needs
 
-(defun %names-used (drawing entities inside)
-  "The names of the records and the blocks of DRAWING that ENTITIES need, at any depth, as the keys of a table;
-INSIDE is what %ENTITIES-BY-BLOCK gives."
+(defun %names-used (drawing entities inside &optional more there)
+  "The names of the records and the blocks of DRAWING that ENTITIES, and those of the names MORE, need, at any depth,
+as the keys of a table; INSIDE is what %ENTITIES-BY-BLOCK gives. With THERE, another drawing, not what those need of which it has one
+of the same name."
   (let ((names (make-hash-table :test #'equalp))
         (records (make-hash-table :test #'equal)))
     (dolist (kind (cons :block-record *insertion-tables*))
@@ -457,9 +470,11 @@ INSIDE is what %ENTITIES-BY-BLOCK gives."
                  (setf (gethash name names) t)
                  (dolist (kind (cons :block-record *insertion-tables*))
                    (let ((record (find-table-record drawing kind name)))
-                     (when record (visit-data (symbol-table-record-data record)))))
-                 (dolist (entity (gethash name inside))
-                   (visit-data (entity-handle-data entity)))))
+                     (when (and record (not (and there (find-table-record there kind name))))
+                       (visit-data (symbol-table-record-data record)))))
+                 (unless (and there (find-block there name))
+                   (dolist (entity (gethash name inside))
+                     (visit-data (entity-handle-data entity))))))
              (visit-data (data)
                (dolist (pair data)
                  (let ((code (and (consp pair) (car pair))) (value (and (consp pair) (cdr pair))))
@@ -471,6 +486,7 @@ INSIDE is what %ENTITIES-BY-BLOCK gives."
                          ((and (stringp value) (%handle-code-p code))
                           (let ((record (gethash (ignore-errors (handle->string value)) records)))
                             (when record (visit-name (symbol-table-record-name record))))))))))
+      (mapc #'visit-name more)
       (dolist (entity entities)
         (visit-data (entity-handle-data entity))))
     names))
@@ -494,3 +510,55 @@ counts. SOURCE does not change. EVERYTHING: all the layers, styles and blocks, n
       (setf copies (nconc copies (%insert-entities insertion entities name)))
       (%move-pointers insertion records copies)
       name)))
+
+(defun %insert-owned-object (insertion handle owner)
+  "Copy the object HANDLE of the source, for OWNER in the target; a dictionary goes with its entries. The new handle."
+  (let* ((source (insertion-source insertion)) (target (insertion-target insertion))
+         (data (entity-handle-data (find-entity source handle)))
+         (dictionaryp (and (find-dictionary source handle) t))
+         (copy (add-entity target (list (cons 0 (%data-value data 0))) :object-p t))
+         (id (entity-handle-id copy)))
+    (setf (gethash (handle->string handle) (insertion-handles insertion)) id
+          (entity-handle-data copy)
+          (list* (cons 5 id) (cons 0 (%data-value data 0)) (cons 330 owner)
+                 (%strip-codes (%moved-data insertion data) (if dictionaryp '(0 3 5 330 350 360) '(0 5 330)))))
+    (when dictionaryp
+      (loop for (key . member) in (dictionary-entries-as-made source handle)
+            ;; the text of a field stays as it is
+            when (and (find-entity source member) (string-not-equal key "ACAD_FIELD"))
+              do (dictionary-add-entry target id key (%insert-owned-object insertion member id))))
+    id))
+
+(defun %insert-extension-dictionary (insertion copy data)
+  "Give COPY its own copy of the extension dictionary that the groups DATA of its original name."
+  (let ((handle (cdr (second (member '(102 . "{ACAD_XDICTIONARY") data :test #'equal)))))
+    (when (and handle (ignore-errors (find-dictionary (insertion-source insertion) handle)))
+      (let ((new (%insert-owned-object insertion handle (entity-handle-id copy))))
+        (setf (entity-handle-data copy)
+              (list* (first (entity-handle-data copy))
+                     (cons 102 "{ACAD_XDICTIONARY") (cons 360 new) (cons 102 "}")
+                     (rest (entity-handle-data copy))))))))
+
+(defun copy-into-drawing (target source &key entities block-name records needed-only)
+  "Copy ENTITIES of the drawing SOURCE, given with their attributes and vertices, into the block BLOCK-NAME of TARGET,
+NIL for its model space, and RECORDS, a list of (KIND NAME), into its symbol tables, with the layers, the styles and
+the blocks that they need. Where TARGET has one of the same name, that of TARGET counts, and with NEEDED-ONLY what
+that of SOURCE needs does not come. SOURCE does not change. Return
+a table: handle in SOURCE -> handle in TARGET, or :NONE."
+  (let* ((insertion (make-insertion source target))
+         (inside (%entities-by-block source))
+         (used (%names-used source entities inside (mapcar #'second records) (and needed-only target)))
+         (wanted-p (lambda (name) (gethash name used)))
+         (from (and entities (or (entity-handle-block (first entities)) "*Model_Space")))
+         (new '()))
+    (dolist (kind (append (set-difference (mapcar #'first records) (cons :block-record *insertion-tables*))
+                          *insertion-tables*))
+      (setf new (append (%insert-records insertion kind wanted-p) new)))
+    (let ((copies (%insert-blocks insertion (remove-if-not wanted-p (%block-name-list source)) inside))
+          (old (and from (%record-id source :block-record from)))
+          (place (%record-id target :block-record (or block-name "*Model_Space"))))
+      (when (and old place) (setf (gethash old (insertion-handles insertion)) place))
+      (setf copies (nconc copies (%insert-entities insertion entities block-name)))
+      (%move-pointers insertion new copies)
+      (loop for (copy . data) in copies do (%insert-extension-dictionary insertion copy data)))
+    (insertion-handles insertion)))

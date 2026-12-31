@@ -530,10 +530,23 @@ before an edge that does not show."
     (prog1 (host-vlax-ename->vla-object host (copy entity))
       (mapc #'copy (%entity-parts host entity)))))
 
+(defun %in-the-order-of (entities copies)
+  "COPIES in the order of the handles of their originals, ENTITIES."
+  (mapcar #'cdr (stable-sort (mapcar (lambda (entity copy) (cons (parse-integer (entity-handle-id entity) :radix 16) copy)) entities copies)
+                             #'< :key #'car)))
+
 (defun %document-copy-objects (host args)
   "Document.CopyObjects(Objects, [Owner]): the copies, in the block Owner or beside each; with
 :ID-PAIRS after them, the list of the IDPair objects and the copies."
   (destructuring-bind (objects &optional owner id-pairs) args
+    (when (and owner (funcall '%of-another-drawing-p host owner) (%com-list objects))
+      (multiple-value-bind (copies originals) (funcall '%copies-in-another-drawing host (%com-list objects) owner)
+       (when (null originals)
+         (%report-member "CopyObjects of records into another drawing" "nil" "the copies"))
+       (let ((result (cond ((and (null originals) (eq :autocad (%current-product))) nil)
+                           ((or (%bricscad-p) (null originals)) (%wrap-com-objects copies))
+                           (t (%wrap-com-objects (%in-the-order-of originals copies))))))
+        (return-from %document-copy-objects (if id-pairs (list (%id-pairs host (%com-list objects) copies) result) result)))))
     (let* ((entities (mapcar (lambda (vla) (cador-find-entity-by-handle host (%vla-handle host vla)))
                              (%com-list objects)))
            (kind (and owner (cador-com-object-collection-kind
@@ -550,17 +563,16 @@ before an edge that does not show."
              (result (%wrap-com-objects
                       (if (%bricscad-p)
                           copies
-                          (mapcar #'cdr (stable-sort (mapcar (lambda (entity copy) (cons (parse-integer (entity-handle-id entity) :radix 16) copy))
-                                                             entities copies)
-                                                     #'< :key #'car))))))
+                          (%in-the-order-of entities copies)))))
         (if id-pairs
             ;; BricsCAD leaves the variable nil
-            (list (and (not (%bricscad-p))
-                       (%com-array :object
-                                   (loop for original in (%com-list objects) for copy in copies
-                                         collect (%id-pair host original copy))))
-                  result)
+            (list (%id-pairs host (%com-list objects) copies) result)
             result)))))
+
+(defun %id-pairs (host originals copies)
+  "The IDPair objects of CopyObjects, of AutoCAD."
+  (and (not (%bricscad-p))
+       (%com-array :object (loop for original in originals for copy in copies collect (%id-pair host original copy)))))
 
 (defun %id-pair (host original copy)
   "An IDPair: the ObjectID of ORIGINAL and that of its COPY."

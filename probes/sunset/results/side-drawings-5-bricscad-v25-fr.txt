@@ -1,0 +1,25 @@
+product "BricsCAD"
+1 -> (nil 1 "SH-FIVE.DXF" )
+2 -> (nil 1 "SH-FIVE.DXF" )
+3 -> (nil 1 )
+4 -> (nil 1 )
+5 -> (nil 1 )
+6 -> (nil 1 )
+7 -> (nil 1 "SH-FIVE.DXF" ("0" "SH-L" ) )
+8 -> (nil 1 )
+9 -> (nil 1 0 )
+10 -> ("ERROR" "ERROR" )
+11 -> (nil "SH-ONE.DWG" )
+12 -> "0"
+13 -> 256
+14 -> "Standard"
+15 -> ("0" "ERROR" <AcDbTextStyleTableRecord> )
+16 -> 1
+file T
+file nil
+file nil
+file nil
+file T
+file T
+file nil
+END
