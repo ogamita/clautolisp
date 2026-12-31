@@ -102,6 +102,75 @@ display):
 Two document windows (doc A, doc B) and a trace console open. Watch the trace
 console AND the canvas.
 
+## Display backends (Qt QPA platforms) and running under VNC
+
+The shell chooses its display backend at **run time**, not at compile time, so
+the *same* `cadgui-shell` binary can run native, headless, or over a network
+framebuffer. You do not build a separate executable per backend.
+
+**How the choice is made.** Qt reads a QPA ("platform") plugin, selected by
+either the `-platform <name>` argument or the `QT_QPA_PLATFORM` environment
+variable (both understood by every Qt app that passes `argc/argv` to
+`QApplication`, which this shell does). The headless suite forces it with
+`QT_QPA_PLATFORM=offscreen`; a live launch leaves it unset and gets the OS
+default. The catch: a backend works only if its plugin is actually *shipped*
+with the Qt build -- list what you have with
+
+    ls "$(qmake6 -query QT_INSTALL_PLUGINS)/platforms/"
+
+**What each OS ships (stock Qt 6).**
+
+- **Linux**: `xcb` (X11), `wayland`, `vnc`, `offscreen`, `eglfs`, `linuxfb`, ...
+  -- the full set, so every option below works here.
+- **macOS**: `cocoa` only (plus `minimal`/`offscreen`). **No `xcb`** -- Qt 6
+  dropped the Qt-4-era "Qt/X11 on Mac". The `vnc` plugin may or may not be in a
+  given build; check `plugins/platforms/`.
+- **Windows**: `windows` only (plus `minimal`/`offscreen`). **No `xcb`**; `vnc`
+  likewise build-dependent.
+
+**So is there a `-display xserver:0.0` on the macOS / Windows binaries?** The
+flag is *parsed* (Qt always parses it), but `-display` is an option of the
+**`xcb` plugin specifically** -- the X11 equivalent of `DISPLAY=`. Stock macOS
+and Windows Qt have no `xcb` plugin, so `-display host:0` is a **no-op** there:
+there is nothing to talk X11 to. Giving them X11 would mean rebuilding Qt's
+`xcb` plugin against an X11 implementation on that OS (XQuartz on macOS; an X
+server + libs on Windows) -- unsupported and not worth it. That is *not* a
+"different executable", it is a *different Qt build with an extra plugin*, which
+in practice nobody does.
+
+**The cross-platform way to run headless-but-live and screenshot it: the `vnc`
+plugin.** It hosts a VNC framebuffer *inside* the app (a single virtual screen
+that contains the MDI document windows and the trace console); a VNC viewer
+connects and you see / capture it. It is the portable analogue of the Linux
+Xvfb path, with no X11 and no logged-in desktop:
+
+    # Terminal 1 -- launch the shell on a VNC framebuffer (default port 5900 = display :0):
+    ./cadgui-shell --mdi -platform vnc:size=1600x1000:port=5900
+    #   (equivalently: QT_QPA_PLATFORM='vnc:size=1600x1000:port=5900' ./cadgui-shell --mdi)
+    #   .exe on Windows; it is the same invocation.
+
+    # Terminal 2 -- connect any VNC viewer to localhost:5900, e.g.:
+    vncviewer localhost:5900            # TigerVNC / RealVNC
+    #   macOS built-in:  open vnc://localhost:5900   (Screen Sharing)
+    #   or capture a frame headlessly with a CLI grabber, e.g. vncsnapshot localhost:5900 shot.png
+
+Notes: the `vnc` plugin presents **one** virtual screen, so all top-level
+windows share that surface (no OS window manager); it has no real cursor-driven
+WM, which is fine for viewing and for scripted/test-hook driving but is not a
+substitute for the real compositor the Linux Xvfb + Window Maker path gives the
+G/N/O rows. If `plugins/platforms/libqvnc.*` is absent from the macOS/Windows
+Qt, that build has to be re-made with the vnc plugin enabled (it is part of
+`qtbase`).
+
+**Summary of the three ways to run the one binary:**
+
+| Goal | Invocation | Where |
+|------|------------|-------|
+| Native windows on a desktop | `./cadgui-shell --mdi` (default) | all OSes, logged-in session |
+| Headless, no display (the golden suite) | `QT_QPA_PLATFORM=offscreen ...` | all OSes |
+| Headless but live + viewable/screenshot | `-platform vnc:size=WxH:port=5900` | all OSes with the vnc plugin |
+| Live on a virtual X11 display | `-platform xcb -display :99` under Xvfb | **Linux only** (xcb) |
+
 ## Rows (G, N, O, X -- the live-only matrix rows)
 
 For each: perform the action, record PASS/FAIL and a screenshot. "Expected" is
