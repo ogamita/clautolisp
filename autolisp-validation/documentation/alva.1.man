@@ -19,6 +19,11 @@ descriptor under its directory. Unknown providers and uncalled functions
 can leave coverage incomplete. The default dialect is strict.
 .SH ANALYSIS
 .TP
+.B \-\-debug
+Print a Lisp backtrace to standard error on internal errors or Ctrl+C.
+Ordinary source diagnostics and exit codes are unchanged.
+Traces may contain source data.
+.TP
 .BI "\-\-profile " NAME
 Use correctness (default), assurance, security, portability, refactoring, architecture, syntax-preview or calls-preview.
 Separate names with commas or use all alone. The last option replaces the policy selection.
@@ -1208,7 +1213,7 @@ Source error or failing policy check.
 Operational failure, invalid configuration or incomplete required analysis.
 .TP
 .B 130
-Ctrl+C interrupted the program. It exits silently without a Lisp backtrace.
+Ctrl+C interrupted the program. It exits silently unless \-\-debug is set.
 Discard any partial report.
 .SH ENVIRONMENT
 The installed launcher uses ALV_LISP, then CLAUTOLISP_LISP.

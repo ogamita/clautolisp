@@ -22,7 +22,8 @@
                   --format unix|json|sexp|junit|sarif   --output FILE   --junit FILE~%~
                   -h, --help   --version~%~
                   Exit 0 for no active errors, 1 for errors, 2 for failure or incomplete coverage.~%~
-                  Ctrl+C stops the standalone program silently (exit 130).~%"))
+                  Ctrl+C exits silently by default (130).~%~
+                  --debug   Print a Lisp backtrace on internal errors or Ctrl+C to stderr.~%"))
 
 (defun profile-migration (profile policy)
   (flet ((enabled (id)
@@ -44,15 +45,36 @@
               (when (and refactor (enabled "ALV-CMD-015"))
                 (list :migration (getf policy :migration)))))))
 
+(defvar *debug-backtraces* nil)
+
+(defun debug-backtrace (reason)
+  ;; Called before the stack unwinds. Keep diagnostic failures from
+  ;; masking the original condition, including a second interrupt.
+  (when *debug-backtraces*
+    (let ((*debug-backtraces* nil) (*print-level* 3) (*print-length* 5)
+          (*print-circle* t))
+      (ignore-errors
+        (format *error-output* "~&alva: ~A~%Backtrace:~%" reason)
+        #+sbcl (sb-debug:print-backtrace :stream *error-output* :count 64)
+        #+ccl (ccl:print-call-history :stream *error-output* :count 64 :detailed-p nil)
+        #-(or sbcl ccl) (uiop:print-backtrace :stream *error-output*)
+        (finish-output *error-output*)))))
+
+(defun trace-internal-error (condition)
+  (unless (or (typep condition 'file-error) (typep condition 'stream-error))
+    (debug-backtrace "internal error")))
+
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
-      (let ((generate nil) (original arguments)
+      (let ((*debug-backtraces* nil) (generate nil) (original arguments)
             (advanced nil) (infer nil) (dialect nil) (profile nil) (profiles nil) (policy nil) (encoding nil)
             (format "unix") (output nil) (junit nil) (config nil) (exceptions nil)
             (globals nil) (require-declarations nil) (paths nil) (options-p t))
         (loop while arguments
               do (let ((argument (pop arguments)))
                    (cond
+                   ((and options-p (equal argument "--debug"))
+                    (setf *debug-backtraces* t))
                    ((and options-p (equal argument "--generate-config"))
                     (setf generate t))
                    ((and generate (equal argument "-")) (push argument paths))
@@ -93,6 +115,13 @@
                     (error "Unknown option: ~A" argument))
                    (t (push argument paths)))))
         (when generate
+          (when *debug-backtraces*
+            ;; Preserve option values such as --output --debug.
+            (setf original
+                  (loop with rest = original while rest
+                        for arg = (pop rest)
+                        unless (equal arg "--debug") collect arg
+                        when (equal arg "--output") collect (pop rest))))
           (unless (or (equal original '("--generate-config"))
                       (and (= (length paths) 1) (equal original (list "--generate-config" (first paths))))
                       (and output (or (equal original (list "--generate-config" "--output" output))
@@ -128,32 +157,33 @@
         (when (and advanced (preview-only-p profiles))
           (error "--advanced requires correctness or another non-preview profile"))
         (setf paths (nreverse paths))
-        (let ((analysis (analyze-files paths :dialect dialect
-                                       :migration (profile-migration profile policy)
-                                       :advanced (when advanced (list* :assurance (not (null (member "assurance" profiles :test #'equal)))
-                                                                       :security (not (null (member "security" profiles :test #'equal)))
-                                                                       :infer-dependencies infer policy))
-                                       :globals globals :require-declarations require-declarations
-                                       :check-calls (not (string= profile "syntax-preview"))
-                                       :external-format encoding)))
-          (check-destinations (append (getf policy :policy-files) (analysis-units analysis)
-                                      (getf (analysis-project analysis) :descriptors))
-                              output junit format)
-          (apply-policy analysis policy)
-          (apply-exceptions analysis policy (reverse exceptions)
-                            (if (descriptor-p (first paths))
-                                (uiop:pathname-directory-pathname (truename (first paths)))
-                                (truename (uiop:getcwd))))
-          (emit-report analysis profile format output)
-          (when junit (emit-report analysis profile "junit" junit))
-          (if (not (preview-only-p profiles))
-              (if (= 2 (exit-status analysis))
-                  (format *error-output* "alva: error: required correctness coverage incomplete: ~{~A~^, ~}~%"
-                          (mapcar #'printable (coverage-reasons analysis)))
-                  (format *error-output* "alva: phase ~D ~A, ~D selected rules~%" (if advanced 3 2) profile
-                          (length (selected-rules analysis profile))))
-              (format *error-output* "alva: note: ~A only; full correctness not evaluated~%" profile))
-          (exit-status analysis :profile profile)))
+        (handler-bind ((error #'trace-internal-error))
+          (let ((analysis (analyze-files paths :dialect dialect
+                                         :migration (profile-migration profile policy)
+                                         :advanced (when advanced (list* :assurance (not (null (member "assurance" profiles :test #'equal)))
+                                                                         :security (not (null (member "security" profiles :test #'equal)))
+                                                                         :infer-dependencies infer policy))
+                                         :globals globals :require-declarations require-declarations
+                                         :check-calls (not (string= profile "syntax-preview"))
+                                         :external-format encoding)))
+            (check-destinations (append (getf policy :policy-files) (analysis-units analysis)
+                                        (getf (analysis-project analysis) :descriptors))
+                                output junit format)
+            (apply-policy analysis policy)
+            (apply-exceptions analysis policy (reverse exceptions)
+                              (if (descriptor-p (first paths))
+                                  (uiop:pathname-directory-pathname (truename (first paths)))
+                                  (truename (uiop:getcwd))))
+            (emit-report analysis profile format output)
+            (when junit (emit-report analysis profile "junit" junit))
+            (if (not (preview-only-p profiles))
+                (if (= 2 (exit-status analysis))
+                    (format *error-output* "alva: error: required correctness coverage incomplete: ~{~A~^, ~}~%"
+                            (mapcar #'printable (coverage-reasons analysis)))
+                    (format *error-output* "alva: phase ~D ~A, ~D selected rules~%" (if advanced 3 2) profile
+                            (length (selected-rules analysis profile))))
+                (format *error-output* "alva: note: ~A only; full correctness not evaluated~%" profile))
+            (exit-status analysis :profile profile))))
     (error (condition)
       (format *error-output* "alva: error: ~A~%" (printable (princ-to-string condition)))
       2)))

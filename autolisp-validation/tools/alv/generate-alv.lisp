@@ -40,6 +40,7 @@
   (handler-bind ((sb-sys:interactive-interrupt
                    (lambda (condition)
                      (declare (ignore condition))
+                     (uiop:symbol-call :clautolisp.alv :debug-backtrace "interrupted")
                      (sb-ext:exit :code 130 :abort t))))
     (alv-run arguments))
   #+ccl
@@ -51,6 +52,7 @@
             (lambda (condition hook)
               (declare (ignore hook))
               (when (typep condition 'ccl:interrupt-signal-condition)
+                (uiop:symbol-call :clautolisp.alv :debug-backtrace "interrupted")
                 (ccl:external-call "_exit" :signed-fullword 130 :void)))))
       (alv-run arguments))))
 

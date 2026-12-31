@@ -181,9 +181,17 @@ Choose --format unix|json|sexp|junit|sarif. Unix diagnostics go to stderr and st
 
 ** Interpret coverage and exit status
 
-Ctrl+C interrupts the standalone program with status 130. It writes no
-interrupt message or Lisp backtrace. Discard any partial report from an
-interrupted run.
+Ctrl+C interrupts the standalone program with status 130 and is silent
+by default. Discard any partial report from an interrupted run.
+
+Use =--debug= to print a Common Lisp backtrace to standard error on
+Ctrl+C or an internal analysis or reporting error. Exit codes stay the
+same. Ordinary source diagnostics do not trigger a backtrace.
+The trace may include paths and source data. Review it before sharing.
+
+#+begin_src sh
+alva --debug --format json --output review.json job.alpm 2>debug.log
+#+end_src
 
 The default correctness run selects checks according to target, input kind and policy. The advanced profile extension adds effect checks and metrics. The larger registry describes candidate checks for future phases. Exit 0 means no active error in the selected scope, 1 means a source error and 2 means operational failure or missing required coverage. Unresolved calls, approximated recursive effects and definitions without invocation contexts can prevent completion. Source errors that block call analysis still fail with 1. Suppressing all such errors yields 2. JSON and S-expression reports list selected rules and coverage gaps. JUnit records mandatory gaps as errors.
 

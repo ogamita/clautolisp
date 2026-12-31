@@ -12,11 +12,12 @@ import time
 import xml.etree.ElementTree as ET
 
 
-def check_interrupt(program, root, env):
+def check_interrupt(program, root, env, debug):
     # Opening the writer succeeds only once the CLI is reading the policy.
-    fifo = root / "pending.sexp"
+    fifo = root / ("debug.sexp" if debug else "pending.sexp")
+    options = ["--debug"] if debug else []
     os.mkfifo(fifo)
-    with subprocess.Popen([program, "--config", fifo.name, "input.lsp"],
+    with subprocess.Popen([program, *options, "--config", fifo.name, "input.lsp"],
                           cwd=root, env=env, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE) as child:
         try:
@@ -32,7 +33,12 @@ def check_interrupt(program, root, env):
             with os.fdopen(writer, "wb"):
                 child.send_signal(signal.SIGINT)
                 out, err = child.communicate(timeout=10)
-            assert (child.returncode, out, err) == (130, b"", b""), (child.returncode, out[:200], err[:200])
+            assert (child.returncode, out) == (130, b""), (child.returncode, out[:200], err[:200])
+            if debug:
+                assert b"alva: interrupted" in err and b"Backtrace:" in err, err[:200]
+                assert b"ALV-RUN" in err.upper() or b"MAIN" in err.upper(), err[:500]
+            else:
+                assert not err, err[:200]
         finally:
             if child.poll() is None:
                 child.kill()
@@ -52,7 +58,8 @@ def test_program(source, *, installed=False):
             program = shutil.copy2(source, root / source.name)
             env["PATH"] = directory
         if os.name == "posix":
-            check_interrupt(program, root, env)
+            for debug in (False, True):
+                check_interrupt(program, root, env, debug)
         preview = ["--profile", "syntax-preview"]
 
         def check(args, status, diagnostic="", output=""):
@@ -71,6 +78,7 @@ def test_program(source, *, installed=False):
         content = template.read_text(encoding="utf-8")
         assert ":max-depth 4" in content and "ALV-MET-003" in content
         check(["--generate-config"], 0, output=content)
+        check(["--debug", "--generate-config"], 0, output=content)
         check(["--generate-config", "-"], 0, output=content)
         check(["--generate-config", "--output", "another.sexp"], 0)
         assert (root / "another.sexp").read_bytes() == template.read_bytes()
@@ -564,6 +572,11 @@ def test_program(source, *, installed=False):
         check(["--config", policy.name, "a&b.lsp"], 0)
         check([*preview, "entrée test.lsp"], 0, "syntax-preview")
         check([*preview, "entrée test.lsp", "--", "-bad.lsp"], 1, "ALV-SYN-003")
+        result = check([*preview, "--debug", "--format", "json", "--", "-bad.lsp"], 1,
+                       output='"ALV-SYN-003"')
+        assert json.loads(result.stdout)["exit"] == 1 and "Backtrace:" not in result.stderr
+        (root / "--debug").write_text("(setq x 1)")
+        check([*preview, "--", "--debug"], 0)
         check([*preview, "missing.lsp"], 2, "ALV-INPUT")
         check(["--profile", "all", "--format", "json", "--output", report.name,
                "missing.lsp", "missing.lsp"], 2)

@@ -14,7 +14,7 @@ _alv_complete() {
         --dialect) choices='strict lax clautolisp autocad-2022 autocad-2026 bricscad-v25 bricscad-v26 bricscad-v27' ;;
         --encoding) choices='utf-8 utf-16le utf-16be cp1252' ;;
         *) case "$word" in
-               -*) choices='--generate-config --advanced --infer-dependencies --config --exceptions --profile --format --output --junit --dialect --encoding --global --require-declarations --help --version --' ;;
+               -*) choices='--generate-config --debug --advanced --infer-dependencies --config --exceptions --profile --format --output --junit --dialect --encoding --global --require-declarations --help --version --' ;;
                *) COMPREPLY=(); return 0 ;;
            esac ;;
     esac

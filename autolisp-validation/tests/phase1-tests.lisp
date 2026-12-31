@@ -306,6 +306,20 @@
   (test-branch-calls)
   (test-direct-calls)
   (test-report-order)
+  ;; Force an internal reporting error without adding a test option to the CLI.
+  (let ((path (namestring (asdf:system-relative-pathname
+                            "autolisp-validation" "tests/phase1-a.lsp"))))
+    (dolist (debug '(t nil))
+      (let* ((clautolisp.alv::*phase-rules* 1)
+             (*standard-output* (make-broadcast-stream))
+             (log (with-output-to-string (*error-output*)
+                    (check (= 2 (main (append (when debug '("--debug"))
+                                             (list "--format" "json" path))))
+                           "internal error status"))))
+        (check (search "alva: error:" log) "internal failure reported")
+        (check (eq debug (not (null (search "Backtrace:" log)))) "opt-in backtrace")
+        (when debug
+          (check (search "SELECTED-RULES" log :test #'char-equal) "stack before unwind")))))
   (test-source-decoding)
   (let* ((index (analyze-string
                  "(defun helper () offset) (defun caller (offset) (helper))"))
