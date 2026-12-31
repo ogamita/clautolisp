@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.315 / alfe 2.6.315 /
-read-autolisp 2.6.315). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.316 / alfe 2.6.316 /
+read-autolisp 2.6.316). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2365,6 +2365,11 @@ in both products. ~Delete~ of a block that is inserted somewhere is refused: it 
 ~Delete~ of a record that is in use, current or always there does nothing, where AutoCAD and V27 signal an error; under those of
 AutoCAD an application with extended data in the drawing cannot be deleted. Under the dialects of BricsCAD a multiline style has
 ~Name~ and ~Description~.
+
+*2.6.316*: *The order of what ~CopyObjects~ gives.* Under the dialects of AutoCAD ~CopyObjects~ gives the copies in the order of the
+handles of the originals, as AutoCAD 2022 does, and not in that of the list it was given; the copies themselves are made in the
+order of the list. This is the one difference that some 170 idioms of everyday programs showed, measured on AutoCAD 2022 and
+BricsCAD V25: they are tests now.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

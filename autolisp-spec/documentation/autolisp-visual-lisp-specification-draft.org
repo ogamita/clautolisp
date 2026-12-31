@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.148
+#+VERSION: 0.14.149
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,11 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: the order of what ~CopyObjects~ gives
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-30 (~probe-idioms.lsp~, ~-2~, ~-3~).
+- The copies are made in the order of the list of objects on both products.
+- The array that ~Document.CopyObjects~ gives has them in the same order on BricsCAD, but on AutoCAD in the order of the handles of the originals. To pair originals and copies there, use the ~IDPairs~ or copy one object at a time.
 
 *** Measured: the ActiveX objects of table records
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-30 (~probe-objects-of-records.lsp~, ~probe-delete-records-in-use.lsp~). Where one answer is given it holds for both products.

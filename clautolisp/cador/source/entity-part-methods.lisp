@@ -546,7 +546,13 @@ before an edge that does not show."
                                    (%copied-to host entity (%space-owner-name kind))
                                    (%entity-copy host entity)))
                              entities))
-             (result (%wrap-com-objects copies)))
+             ;; probe-idioms-3.lsp, 2026-12-30: they are made in the order of the list, but AutoCAD gives them in that of their originals
+             (result (%wrap-com-objects
+                      (if (%bricscad-p)
+                          copies
+                          (mapcar #'cdr (stable-sort (mapcar (lambda (entity copy) (cons (parse-integer (entity-handle-id entity) :radix 16) copy))
+                                                             entities copies)
+                                                     #'< :key #'car))))))
         (if id-pairs
             ;; BricsCAD leaves the variable nil
             (list (and (not (%bricscad-p))
