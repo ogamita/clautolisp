@@ -12,11 +12,13 @@
 #   test:autolisp-test:sbcl
 #   test:alfe:sbcl   test:alfe:ccl   test:alfe:conformance
 #   test:alfe:spec-coverage      build:alfe:sbcl
+#   test:cadgui:selftests
 #
-# GITLAB-ONLY (NOT mirrored — need self-hosted / CAD-equipped runners):
+# GITLAB-ONLY (NOT mirrored — need self-hosted / CAD-equipped runners, or a
+# display server GitHub's hosted runners should not carry for us):
 #   the CI-image build; every *:macos / *:windows job; verify:*; vendor:*;
 #   *:probe:*; encoding:experiment:*; benchmark:*; the release:* matrix;
-#   pages / collect / deploy.
+#   pages / collect / deploy; experiment:cadgui:live-screenshot (Xvfb).
 # ======================================================================
 
 variables:
@@ -744,6 +746,72 @@ test:cad:schms:linux:
     when: always
     paths: [schms-report.txt]
     expire_in: 30 days
+
+# ---------------------------------------------------------------------------
+# cadgui headless self-tests (release-3.0 Qt6 GUI epic). The frozen-library
+# shell is cold-compiled with ECL + Qt6, then run-cadgui-selftest-suite.sh
+# plays every golden self-test offscreen and gates on the aggregate. A COLD
+# ECL build that wipes its own ecl-* fasl cache, so .fasl-cache is NOT
+# inherited (it would be discarded by key anyway). The runner writes a JUnit
+# report (GitLab test tab) and the shell's grab PNGs upload as artifacts; the
+# per-test "SELFTEST ..." lines are in the job log. cadgui does NOT depend on
+# the optional drawing-dwg/libredwg codec, so no submodule is needed.
+# COMMON: mirrored to .github/workflows/ci.yml as `cadgui-selftests`.
+test:cadgui:selftests:
+  stage: test
+  rules: *rules-code-change
+  tags: [linux, amd64, docker]
+  timeout: 40m
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+  before_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends
+        ecl qt6-base-dev libffi-dev pkg-config g++ fonts-dejavu-core python3
+  script:
+    - bash clautolisp/cadgui/shell/run-cadgui-selftest-suite.sh
+  artifacts:
+    name: "cadgui-selftests-$CI_COMMIT_SHORT_SHA"
+    when: always
+    paths:
+      - clautolisp/cadgui/shell/selftest-grabs/
+    reports:
+      junit: clautolisp/cadgui/shell/selftest-grabs/cadgui-selftests.junit.xml
+    expire_in: 14 days
+
+# The LIVE (on-screen) cadgui check -- GITLAB-ONLY, not mirrored to GitHub.
+# run-cadgui-live-screenshot.sh brings up Xvfb, drives the real --mdi shell
+# through the toolbar + canvas (device->world->getpoint->commit, the ghost
+# preview, the entity hover highlight), captures screenshots and gates on the
+# draw log AND the painted pixels -- the live rows (G/N/O) the offscreen suite
+# cannot cover. A prototype: when:manual + allow_failure (play it to get the
+# screenshots), so it does not burden every pipeline. deferred-cadgui-selftest-ci.
+experiment:cadgui:live-screenshot:
+  stage: test
+  tags: [linux, amd64, docker]
+  timeout: 40m
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+  rules:
+    - *not-on-schedule
+    - when: manual
+      allow_failure: true
+  before_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends
+        ecl qt6-base-dev libffi-dev pkg-config g++ fonts-dejavu-core python3
+        xvfb xdotool imagemagick x11-apps
+  script:
+    - bash clautolisp/cadgui/shell/build-cadgui-lib.sh
+    - CADGUI_USE_LIB=1 bash clautolisp/cadgui/shell/build.sh
+    - bash clautolisp/cadgui/shell/run-cadgui-live-screenshot.sh
+        --out clautolisp/cadgui/shell/live-grabs --keep
+  artifacts:
+    name: "cadgui-live-$CI_COMMIT_SHORT_SHA"
+    when: always
+    paths:
+      - clautolisp/cadgui/shell/live-grabs/
+    expire_in: 14 days
 
 # Mirror of the GitHub `alfe-binary` job: build alfe-sbcl, assert
 # its --version matches the source-declared version, smoke-test the

@@ -23,6 +23,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"             # .../clautolisp (holds clautolisp.asd)
 export CADGUI_CLAUTOLISP_DIR="$root"
 out="${CADGUI_SELFTEST_OUT:-$here/selftest-grabs}"
+junit="${CADGUI_SELFTEST_JUNIT:-$out/cadgui-selftests.junit.xml}"
 mkdir -p "$out"
 
 echo "=== cadgui-selftest-suite: build the frozen library (cold ECL) ==="
@@ -35,4 +36,4 @@ echo "=== cadgui-selftest-suite: run the offscreen self-tests ==="
 QT_QPA_PLATFORM=offscreen python3 "$here/run-cadgui-selftests.py" \
     --shell "$here/cadgui-shell" \
     --golden "$here/cadgui-selftests.golden" \
-    --use-selftest-flag --all --out "$out"
+    --use-selftest-flag --all --out "$out" --junit "$junit"

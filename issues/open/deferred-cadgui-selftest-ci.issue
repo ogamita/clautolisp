@@ -125,3 +125,39 @@ STILL OPEN:
   prerequisite and unable to validate them from this box, would be untestable CI config.
 
 STATUS stays TODO (macOS/Windows native lanes + the CI-lane wiring, both gated as above).
+
+* Update 2027-01-01 (clautolisp 2.7.31) -- CI lanes authored and landed (criteria 1 + 3)
+
+Correction to the previous note: the base lane did not "land in 2.5.270" -- =git log --all
+-S 'cadgui:selftests'= finds it on NO branch (master included). The 2.5.270 note got ahead
+of the code; only the orchestration script was committed. So the lane was AUTHORED now, not
+synced. pjb directive (2027-01-01): the base lane is a HARD gate (no allow_failure) -- these
+tests must pass; push the scripts, confirm they run correctly (JUnit + job-log results),
+then fix the failures, using the red->green cycle as a test of the CI itself.
+
+Landed on qt6-gui:
+- =test:cadgui:selftests= (GitLab, [linux, amd64, docker], rules-code-change, HARD gate,
+  timeout 40m, GIT_SUBMODULE_STRATEGY none -- cadgui does not use the optional
+  drawing-dwg/libredwg codec): apt installs ecl + qt6-base-dev + libffi-dev + pkg-config +
+  g++ + fonts-dejavu-core + python3, runs run-cadgui-selftest-suite.sh (cold ECL+Qt6 frozen
+  shell, offscreen golden suite), uploads selftest-grabs/ + a JUnit report.
+- Mirrored to .github/workflows/ci.yml as =cadgui-selftests= (ubuntu-latest, offscreen,
+  per the CI-parity rule); COMMON banner + README mapping updated.
+- =experiment:cadgui:live-screenshot= (GitLab-ONLY, Xvfb, when:manual + allow_failure):
+  builds the shell, runs run-cadgui-live-screenshot.sh, uploads the line/hover PNGs. NOT
+  mirrored to GitHub (a display server is kept off the hosted runners for us).
+- run-cadgui-selftests.py gained =--junit PATH=, writing a JUnit testsuite (one testcase per
+  self-test; a golden mismatch is a <failure>); the suite script passes it so GitLab's test
+  tab is populated. =glab ci lint= passes; JUnit validated well-formed locally.
+
+The gate is RED on landing, as intended: the offscreen suite is 16/23 on this box. The
+exit-hook path works (=quitcmd= PASSES, exitRequests=1). The 7 failures to fix next, none
+caused by the CI work: =grip= (no grips after pick-first), =dim=/=dimjogged=/=dimoverride=/
+=qdimedit= (dimensions), =quitdialog=/=quitsave= (the save-on-quit DIALOG path,
+dialogRequests=0 -- distinct from the exit hook). Tracked as the next work on this issue.
+
+STILL OPEN:
+- Fix the 7 offscreen failures so =test:cadgui:selftests= goes green (the P1 next step).
+- Criterion 2: macOS (thalassa) + Windows (pfenny) native lanes -- hardware-gated.
+
+STATUS stays TODO (fix the 7 failures to green the gate; then the macOS/Windows native lanes).

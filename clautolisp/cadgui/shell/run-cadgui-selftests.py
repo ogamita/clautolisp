@@ -35,6 +35,8 @@ Options:
     --use-selftest-flag drive via `--selftest NAME` instead of the env var
     --list              list the golden tests and exit
     --out DIR           directory for the shell's grab PNGs (default: a temp dir)
+    --junit PATH        also write a JUnit XML report (one testcase per self-test;
+                        a mismatch is a <failure>). For CI artifacts:reports:junit.
     -v, --verbose       print each shell invocation's captured output on FAIL
 
 Exit code: 0 iff every run test matched its golden expected outcome AND every
@@ -45,8 +47,43 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
+import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def write_junit(path, results, total_time):
+    """Write a minimal JUnit testsuite XML from RESULTS.
+
+    RESULTS is [(name, ok, expected, actual, code, detail, elapsed)]. A test
+    whose ACTUAL did not match its golden EXPECTED becomes a <failure>; the
+    detail (and the expected/actual tokens) are the failure message, so the
+    GitLab test report names exactly what diverged.
+    """
+    failures = sum(0 if r[1] else 1 for r in results)
+    suite = ET.Element("testsuite", {
+        "name": "cadgui-selftests",
+        "tests": str(len(results)),
+        "failures": str(failures),
+        "errors": "0",
+        "time": "%.3f" % total_time,
+    })
+    for name, ok, expected, actual, code, detail, elapsed in results:
+        case = ET.SubElement(suite, "testcase", {
+            "classname": "cadgui.selftests",
+            "name": name,
+            "time": "%.3f" % elapsed,
+        })
+        if not ok:
+            fail = ET.SubElement(case, "failure", {
+                "message": "expected=%s actual=%s exit=%s" % (expected, actual, code),
+                "type": "golden-mismatch",
+            })
+            fail.text = detail or ""
+    tree = ET.ElementTree(suite)
+    # xml_declaration + utf-8 so GitLab's JUnit parser is happy.
+    tree.write(path, encoding="utf-8", xml_declaration=True)
 
 
 def load_golden(path):
@@ -124,6 +161,8 @@ def main(argv):
     ap.add_argument("--use-selftest-flag", action="store_true")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--junit", default=None,
+                    help="write a JUnit XML report to this path")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
 
@@ -156,13 +195,18 @@ def main(argv):
         os.makedirs(out_dir, exist_ok=True)
 
     failures = 0
+    results = []
+    suite_start = time.perf_counter()
     try:
         for name, expected, _row, _desc in selected:
+            t0 = time.perf_counter()
             actual, code, detail = run_one(args.shell, name, args.root, out_dir,
                                            args.timeout, args.use_selftest_flag, args.verbose)
+            elapsed = time.perf_counter() - t0
             ok = (actual == expected)
             if not ok:
                 failures += 1
+            results.append((name, ok, expected, actual, code, detail, elapsed))
             status = "PASS" if ok else "FAIL"
             # Machine-readable, one line per test.
             print("SELFTEST %-12s %s (expected=%s actual=%s exit=%s) %s"
@@ -175,6 +219,9 @@ def main(argv):
     total = len(selected)
     print("SELFTEST-SUMMARY %d/%d matched golden; %d regression(s)"
           % (total - failures, total, failures))
+    if args.junit:
+        write_junit(args.junit, results, time.perf_counter() - suite_start)
+        print("SELFTEST-JUNIT %s" % args.junit)
     return 0 if failures == 0 else 1
 
 

@@ -38,6 +38,7 @@ GITLAB-ONLY; keep that banner and this table in step.
 | `test:clautolisp:file-compat:ccl` | `ccl-test` → file-compat (CCL) |
 | `test:alfe:ccl` | `ccl-test` → alfe FiveAM (CCL) |
 | `build:alfe:sbcl` | `alfe-binary` → build + version + smoke + artifact |
+| `test:cadgui:selftests` | `cadgui-selftests` → cold ECL+Qt6 shell, offscreen golden suite |
 
 ## GitLab-only (NOT mirrored, and why)
 
@@ -51,6 +52,10 @@ The native and CAD lanes need runners GitHub-hosted runners can't provide:
 - `build:clautolisp-ci-image` — builds the GitLab Docker image.
 - `release:*`, `pages`, `collect`, `deploy:*` — GitLab release/deploy plumbing
   (GitHub has its own `release.yml`).
+- `experiment:cadgui:live-screenshot` — the LIVE (on-screen) cadgui check drives
+  the real `--mdi` shell under Xvfb and captures screenshots; a display server
+  is deliberately kept off GitHub's hosted runners for us (the offscreen
+  `cadgui-selftests` mirror covers the portable path).
 
 If a native lane ever needs GitHub coverage, dual-register the self-hosted
 machine to GitHub, or use a GitHub-hosted runner only for the CAD-free part.

@@ -182,3 +182,35 @@ jobs:
           path: autolisp-front-end/tools/alfe/bin/alfe-sbcl
           if-no-files-found: error
           retention-days: 14
+
+  # --------------------------------------------------------------------- #
+  # cadgui headless self-tests (release-3.0 Qt6 GUI epic). Mirrors GitLab
+  # test:cadgui:selftests: cold-compile the ECL + Qt6 frozen-library shell,
+  # then run every golden self-test offscreen and gate on the aggregate.
+  # The live (Xvfb) check experiment:cadgui:live-screenshot is GitLab-ONLY
+  # and is NOT mirrored here (a display server is not GitHub's job for us).
+  cadgui-selftests:
+    name: cadgui — headless self-tests (offscreen)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-lisp
+
+      - name: Install ECL + Qt6 + build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ecl qt6-base-dev libffi-dev pkg-config g++ fonts-dejavu-core python3
+
+      - name: Build the frozen shell and run the offscreen self-test suite
+        run: bash clautolisp/cadgui/shell/run-cadgui-selftest-suite.sh
+
+      - name: Upload grab PNGs + JUnit report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: cadgui-selftest-grabs
+          path: clautolisp/cadgui/shell/selftest-grabs/
+          if-no-files-found: warn
+          retention-days: 14
