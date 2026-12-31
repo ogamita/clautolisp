@@ -971,20 +971,18 @@ install-libraries: install-lisp-systems  ## Install everything the release-libra
 	@echo "libraries installed: $(LIB_INSTALL_DIR)"
 
 install-lisp-systems:  ## Install just the ASDF systems (every .lisp + .asd, plus the */data/ and */template/ files the sources read, in tree layout) under $$PREFIX/share/common-lisp/{source,systems}.
-	install -d "$(CL_SOURCE_INSTALL_DIR)"
+	$(eval lisp_files := $(LISP_SOURCE_FILES) $(LISP_DATA_FILES))
+	$(eval lisp_directories := $(sort $(dir $(lisp_files))))
 	install -d "$(CL_SYSTEMS_INSTALL_DIR)"
-	@# Copied file-by-file (not `tar -T -') so the mode is normalised
-	@# to 0644 whatever the checkout's umask, and so directories are
-	@# created by install(1) — `install -D' is GNU-only, hence the
-	@# explicit `install -d' per directory.
-	@n=0 ; \
-	for f in $(LISP_SOURCE_FILES) $(LISP_DATA_FILES); do \
-	  d="$$(dirname "$$f")" ; \
-	  install -d "$(CL_SOURCE_INSTALL_DIR)/$$d" ; \
-	  install -m 0644 "$$f" "$(CL_SOURCE_INSTALL_DIR)/$$d/" ; \
-	  n=$$((n+1)) ; \
-	done ; \
-	echo "installed: $$n Lisp source/system/data files -> $(CL_SOURCE_INSTALL_DIR)/"
+	@# Copied with install(1) (not `tar -T -') so the mode is normalised
+	@# to 0644 whatever the checkout's umask; `install -D' is GNU-only,
+	@# hence the directories first. ONE install per directory, not per
+	@# file: starting a process is slow on MS-Windows, where the phase
+	@# that copies these 800 files took from 9 to 35 minutes in CI
+	@# (verify:packaged-dwg:windows).
+	@install -d $(foreach d,$(lisp_directories),"$(CL_SOURCE_INSTALL_DIR)/$(d)")
+	@set -e ; $(foreach d,$(lisp_directories),install -m 0644 $(foreach f,$(lisp_files),$(if $(filter $(d),$(dir $(f))),$(f))) "$(CL_SOURCE_INSTALL_DIR)/$(d)" ; )
+	@echo "installed: $(words $(lisp_files)) Lisp source/system/data files -> $(CL_SOURCE_INSTALL_DIR)/"
 	@# Relative link so the tree stays relocatable. ASDF's default
 	@# source-registry scans share/common-lisp/systems/ for .asd files,
 	@# which is what makes (asdf:load-system "clautolisp") work with no
