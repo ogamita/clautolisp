@@ -762,6 +762,9 @@
                                   do (issue "ALV-CMD-004" arg
                                             "AutoCAD COMMAND-S forbids PAUSE. Acquire input first"
                                             :warning)))
+                        ;; Case 402 has no command tokens to consume. A
+                        ;; dynamic first token is a different case.
+                        (unless args (return-from evaluate nil))
                         (cond ((equal "LINE" (protocol-command analysis (first args)))
                                (let ((tail (member-if-not #'protocol-point-p (rest args))))
                                  (cond ((null tail)

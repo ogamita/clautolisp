@@ -47,6 +47,15 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  ;; Error-processing catalogue, case 402.
+  (dolist (dialect '("strict" "autocad-2022" "bricscad-v25" "bricscad-v26" "clautolisp"))
+    (let ((a (analyze-string "(command-s)" :advanced t :dialect dialect)))
+      (assert (not (member "Unknown command prompt contract" (analysis-gaps a) :test #'equal))))
+    (assert (not (command-hit "ALV-TYPE-003" "(if (command-s) (/ 1 0))" dialect))))
+  (assert (member "Unknown command prompt contract"
+                  (analysis-gaps (analyze-string "(command-s cmd)" :advanced t)) :test #'equal))
+  (assert (not (command-hit "ALV-CALL-002" "(if (command-s) (car))" "strict")))
+  (assert (command-hit "ALV-CALL-002" "(defun command-s () t) (if (command-s) (car))" "strict"))
   (flet ((complete (tokens &optional (target "strict"))
            (not (member "Unknown command prompt contract"
                         (analysis-gaps

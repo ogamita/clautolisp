@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Model the normal NIL result of empty COMMAND-S in both call resolution and effect evaluation, per error-processing catalogue case 402 on AutoCAD 2022 and BricsCAD V25 and V26. Keep unknown commands and local shadowing distinct.
+
 Use the numeric bounds in Cador %cmd-style and the Annotative option in the -STYLE specification. Match the French A O O prefix only in French option context. Require the vertical answer for non-TrueType fonts in Cador and reject it for TrueType. Keep structural recognition separate from localization evidence.
 
 Use the Cador file, linetype and table command handlers and the option dictionary to recognize resource arguments. Treat the No response to -PURGE Blocks as terminal and anchor ALV-CMD-010 on a trailing Return. Keep per-object Yes prompts unresolved.

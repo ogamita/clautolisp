@@ -88,6 +88,8 @@
 
 (defun builtin-result (name arguments)
   (cond
+    ;; Error-processing catalogue case 402, AutoCAD 2022 and BricsCAD V25/V26.
+    ((and (string= name "COMMAND-S") (null arguments)) nil)
     ((string= name "LIST") (when arguments (make-known-list :elements arguments)))
     ((member name '("NULL" "NOT") :test #'string=)
      (case (first arguments)

@@ -4857,6 +4857,9 @@ paths, reducing analysis time on large projects. See the
 
 ** Validator features
 
+ALV recognizes the no-argument COMMAND-S call. See the
+[[file:autolisp-validation/documentation/alv-user-manual.org][ALV manual]].
+
 ALV checks STYLE and -STYLE dimensions and orientation answers in COMMAND-S. See the
 [[file:autolisp-validation/documentation/alv-user-manual.org][ALV manual]].
 
