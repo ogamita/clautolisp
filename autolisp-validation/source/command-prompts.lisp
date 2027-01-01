@@ -100,3 +100,38 @@
                     "After -PURGE Blocks and No, the extra Return can reach the next prompt"
                     :warning))
          t)))))
+
+(defun style-dialogue-p (analysis name args values)
+  ;; Cador %cmd-style supplies the numeric bounds and the optional
+  ;; vertical question. AutoLISP Spec -STYLE also lists Annotative.
+  ;; The French abbreviated sequence is a structural match only, not
+  ;; evidence for translating shortcuts in ALV-CMD-002.
+  (let* ((french (equal "fr_FR" (advanced-option analysis :option-locale "fr_FR")))
+         (cador (eq :clautolisp (command-target analysis)))
+         (font (second values))
+         (tt (and (stringp font) (search ".tt" font :test #'char-equal)))
+         (tail (cddr args)) (data (cddr values)))
+    (flet ((answer (arg)
+             (let ((text (string-literal arg)))
+               (cond ((or (member text '("_Y" "_YES") :test #'equalp)
+                          (and french (member text '("O" "OUI") :test #'equalp))) "YES")
+                     ((or (member text '("_N" "_NO" "N") :test #'equalp)
+                          (and french (equalp text "NON"))) "NO")
+                     (t (reference-choice analysis name arg '(("YES") ("NO"))))))))
+      (when (and (not cador)
+                 (or (reference-choice analysis name (first tail) '(("ANNOTATIVE" "_A" "_ANNOTATIVE")))
+                     (and french (equalp "A" (string-literal (first tail))))))
+        (let ((count (cond ((equal "NO" (answer (second tail))) 2)
+                           ((and (equal "YES" (answer (second tail))) (answer (third tail))) 3)
+                           (t (return-from style-dialogue-p nil)))))
+          (setf tail (nthcdr count tail) data (nthcdr count data))))
+      (let ((height (command-number (first data)))
+            (width (command-number (second data)))
+            (angle (command-number (third data))))
+        (and (prompt-text-p (first args) (first values))
+             (prompt-text-p (second args) font)
+             (cond (tt (= 5 (length tail)))
+                   (cador (= 6 (length tail)))
+                   (t (<= 5 (length tail) 6)))
+             height (<= 0 height) width (plusp width) angle (<= -85 angle 85)
+             (every #'answer (cdddr tail)))))))

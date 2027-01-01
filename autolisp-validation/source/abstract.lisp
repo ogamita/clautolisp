@@ -113,6 +113,8 @@
       ((equal name "U") (null (rest args)))
       ((selection-dialogue-p analysis name (rest args) (rest values)) t)
       ((resource-dialogue-p analysis name (rest args) (rest values) issue) t)
+      ((member name '("STYLE" "-STYLE") :test #'equal)
+       (style-dialogue-p analysis name (rest args) (rest values)))
       ((and (named-p (first args) "NIL") (null (rest args))) t)
       ((/= 2 (length args)) nil)
       ((equal name "UNDO")

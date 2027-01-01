@@ -47,6 +47,21 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (flet ((complete (tokens &optional (target "strict"))
+           (not (member "Unknown command prompt contract"
+                        (analysis-gaps
+                         (analyze-string (format nil "(command-s \"style\" \"label\" ~A)" tokens)
+                                         :dialect target :advanced t)) :test #'equal))))
+    (dolist (tokens '("\"iso\" 0 1 0 \"_n\" \"_n\"" "\"iso\" 0 1 0 \"n\" \"n\""
+                      "\"iso\" \"a\" \"o\" \"o\" 0 1 0 \"n\" \"n\""
+                      "\"iso.shx\" 2 0.8 -15 \"_yes\" \"_no\" \"_no\""))
+      (assert (complete tokens)))
+    (dolist (tokens '("\"iso\" -1 1 0 \"n\" \"n\"" "\"iso\" 1 0 0 \"n\" \"n\""
+                      "\"iso\" 0 1 90 \"n\" \"n\"" "\"iso\" 0 1 0 \"n\""
+                      "\"iso\" \"a\" \"o\" 0 1 0 \"n\" \"n\""
+                      "\"iso\" 0 1 0 \"n\" \"other\"" "\"iso.ttf\" 1 1 0 \"n\" \"n\" \"n\""))
+      (assert (not (complete tokens))))
+    (assert (not (complete "\"iso.shx\" 1 1 0 \"n\" \"n\"" "clautolisp"))))
   (flet ((complete (text)
            (not (member "Unknown command prompt contract"
                         (analysis-gaps (analyze-string text :advanced t)) :test #'equal))))

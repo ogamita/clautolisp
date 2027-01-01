@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+For STYLE and -STYLE, alva checks nonnegative height, positive width, an oblique angle between -85 and 85 degrees, and the orientation answers. The strict dialect accepts two or three orientation answers for an unspecified font type. With :option-locale "fr_FR", the annotative sequence A O O is recognized structurally. This does not certify local shortcuts on a particular CAD release or predict whether a dialog opens.
+
 COMMAND-S recognizes a NETLOAD path, LINETYPE Load with a final Return, RENAME Block with two names and -PURGE Blocks with verification disabled. ALV-CMD-010 warns about an extra Return after No. This checks prompt order only. It cannot verify file access, dialog settings or the availability of a drawing name.
 
 ERASE, COPYBASE, ROTATE, -BLOCK, CHANGE Properties and DRAWORDER recognize named selections terminated by an empty string. DRAWORDER Above and Under expect one reference on BricsCAD and a terminated selection on AutoCAD. Strict analysis recognizes either shape. Computed data can fill a prompt slot. This does not establish a valid entity, block name or angle. Use assurance to review dynamic inputs.
