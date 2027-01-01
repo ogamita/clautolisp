@@ -1,0 +1,7 @@
+(defun installed () 0)
+(defun helper () 0)
+(setq install (load "factory.lsp"))
+(installed)
+(install)
+(helper)
+(installed)

@@ -1,0 +1,5 @@
+(setq loaded t)
+(lambda (/ helper)
+  (defun helper (x) x)
+  (defun installed (value) (helper value))
+  (installed 1))

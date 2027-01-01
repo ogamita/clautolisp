@@ -47,6 +47,20 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (let* ((a (analyze-files
+             (mapcar (lambda (path) (asdf:system-relative-pathname "autolisp-validation" path))
+                     '("tests/project/load-factory.lsp" "tests/project/factory.lsp"))))
+         (errors (analysis-diagnostics a)))
+    (assert (= 1 (length errors)))
+    (assert (equal "ALV-CALL-002" (finding-id (first errors))))
+    (assert (= 7 (clautolisp.autolisp-reader:source-span-start-line (finding-span (first errors))))))
+  (assert (command-hit "ALV-CALL-002" "((lambda (x) x))" "strict"))
+  (assert (command-hit "ALV-CALL-002"
+                       "(defun run (/ f) (setq f (lambda (x) x)) (f)) (run)" "strict"))
+  (assert (not (command-hit "ALV-CALL-002"
+                            "(defun f () 0) (setq g (lambda () (defun f (x) x))) (f)" "strict")))
+  (assert (not (command-hit "ALV-CALL-002"
+                            "(defun f () 0) ((lambda (/ f) (defun f (x) x) (f 1))) (f)" "strict")))
   (dolist (loop '("(while flag (/ 1 0))" "(repeat n (/ 1 0))" "(foreach x xs (/ 1 0))"
                   "(foreach x '(1 0) (/ 1 x))" "(setq x 0) (foreach x '(1) x) (/ 1 x)"))
     (assert (command-hit "ALV-TYPE-003" loop)))

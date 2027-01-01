@@ -163,6 +163,7 @@
         ;; lookup, arity verdicts, migration advice or executable data.
         (lost (make-hash-table :test 'equal))
         (uncertain nil)
+        (loading nil)
         (generated 0)
         (remaining (advanced-option analysis :max-visits)))
     (loop for (name . arity) in (append (dialect-signatures (analysis-dialect analysis))
@@ -264,6 +265,22 @@
                                   (code-list (list* (code-symbol "DEFUN-Q" span)
                                                     (code-symbol (name-of head) span)
                                                     (form-items code)) span) form)))))
+         (source-load (file form frames caller)
+           ;; Only already supplied sibling sources, with an explicit
+           ;; extension. Never search the host or execute project code.
+           (let* ((name (string-literal file))
+                  (path (clautolisp.autolisp-reader:source-span-source-name (object-span form)))
+                  (sibling (and path name (> (length name) 4)
+                                (uiop:string-suffix-p name ".lsp")
+                                (not (find-if (lambda (c) (find c "/\\:*?[]")) name))
+                                (concatenate 'string (directory-namestring path) name)))
+                  (i (and sibling (position sibling (analysis-units analysis) :test #'equal)))
+                  (forms (and i (nth i (reverse (analysis-unit-forms analysis))))))
+             (cond ((null forms) (invalidate frames "External LOAD may change bindings"))
+                   ((or (member forms loading) (>= (length loading) 64))
+                    (invalidate frames "Recursive or excessive LOAD chain"))
+                   (t (push forms loading)
+                      (unwind-protect (sequence-of forms frames caller) (pop loading))))))
          (primitive-call (name values form frames caller)
            ;; Retain only resolved primitives, with the API binding at this call.
            (when (and commands (member name '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal))
@@ -274,9 +291,8 @@
                      (list name values (original "SETVAR") (original "ENTDEL")))))
            (let ((v (first values)))
              (cond
-               ((equal name "LOAD")
-                (invalidate frames "External LOAD may change bindings"))
-               ((and commands (equal name "STRCAT") values
+               ((equal name "LOAD") (source-load v form frames caller))
+               ((and (equal name "STRCAT") values
                      (every #'string-literal values)
                      (<= (loop for v in values sum (length (string-literal v))) 256))
                 (clautolisp.autolisp-reader.internal:make-string-object
@@ -307,14 +323,15 @@
                ((member name '("CONS" "APPEND" "CAR" "CDR") :test #'equal)
                 (transform-list name values))
                (t (builtin-result name values)))))
-         (direct-call (form head args frames caller)
+         (direct-call (form head args frames caller &optional literal)
            (let* ((use (lookup head frames caller))
                   (cell (resolution-cell use))
-                  (value (cell-result cell))
+                  (value (or literal (cell-result cell)))
                   (target (if (or (proper-form-p value) (known-list-p value))
                               (generated-callable value head form)
-                              (and (eq :namespace (resolution-origin use)) value)))
+                              (and (or (definition-p value) (eq :namespace (resolution-origin use))) value)))
                   (arity (call-arity target)))
+             (when (and literal cell) (return-from direct-call (invalidate frames)))
              (when arity (setf (resolution-target use) target))
              (cond
                ;; Unknown operators may consume unevaluated operands and
@@ -379,12 +396,12 @@
                ((eq :frame (resolution-origin use))
                 (store-result (resolution-cell use) result))
                (t
-                ;; SETQ does not prove dispatch through a function value.
+                ;; A lambda value carries its declaration, never a captured frame.
                 (let ((cell (make-abstract-cell)))
                   (setf (gethash (name-of symbol) namespace) cell
                         (resolution-cell use) cell
                         (resolution-origin use) :namespace)
-                  (store-result cell (if (call-arity result) :unknown result))
+                  (store-result cell (if (and (call-arity result) (not (definition-p result))) :unknown result))
                   result)))))
          (conditional (clauses fallback frames caller)
            ;; IF supplies one clause and an optional fallback. COND
@@ -534,7 +551,11 @@
                      (definition (gethash form objects)))
                 (cond
                   ((null items) nil)
-                  ((null (name-of head)) (invalidate frames))
+                  ((null (name-of head))
+                   (let ((d (gethash head objects)))
+                     (if (and (definition-p d) (eq :lambda (definition-kind d)))
+                         (direct-call form (first (form-items head)) args frames caller d)
+                         (invalidate frames))))
                   ((gethash head objects) (direct-call form head args frames caller))
                   ;; A caller may also shadow a presumed core operator.
                   ((or (gethash (name-of head) namespace)
@@ -556,9 +577,15 @@
                    (loop for (symbol value) on args by #'cddr
                          for result = (assign symbol value frames caller)
                          finally (return result)))
-                  ((and definition (null frames) (member (definition-kind definition) '(:defun :defun-q)))
-                   (setf (gethash (definition-name definition) namespace)
-                         (make-abstract-cell :value definition :value-known-p t))
+                  ((and definition (eq :lambda (definition-kind definition))) definition)
+                  ((and definition (member (definition-kind definition) '(:defun :defun-q)))
+                   (let ((name (definition-name definition)))
+                     (multiple-value-bind (cell origin)
+                         (resolve-dynamic-cell name frames namespace :complete-chain-p t)
+                       (if (eq origin :frame)
+                           (store-result cell definition)
+                           (setf (gethash name namespace)
+                                 (make-abstract-cell :value definition :value-known-p t)))))
                    :unknown)
                   (t (invalidate frames)))))
              ((typep form 'clautolisp.autolisp-reader:cons-object) (invalidate frames))

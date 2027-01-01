@@ -108,7 +108,7 @@
                          :elements (cons params body) :span (object-span form))))
                 ;; Duplicate or malformed declarations lose information in
                 ;; the binding index. Only an exact fixed list proves arity.
-                (when (and (member kind '(:defun :defun-q)) (proper-form-p params))
+                (when (and (member kind '(:defun :defun-q :lambda)) (proper-form-p params))
                   (let* ((items (form-items params))
                          (slash (position-if (lambda (item) (named-p item "/")) items))
                          (marker (position-if (lambda (item) (named-p item "&REST")) items)))
@@ -208,8 +208,11 @@
                  ;; syntactic candidates, never confirm diagnostics here.
                  (walk-many args owner nil))
                 (t
-                 ;; Callable lists and computed operators need code flow.
+                 ;; Give an immediate lambda invocation its own call site.
                  (walk head owner nil)
+                 (let ((d (gethash head (analysis-indexed-objects analysis))))
+                   (when (and (definition-p d) (eq :lambda (definition-kind d)))
+                     (reference (first (form-items head)) :call owner certain)))
                  (walk-many args owner nil))))))))
     (walk-many forms nil t))
   (push forms (analysis-unit-forms analysis))
