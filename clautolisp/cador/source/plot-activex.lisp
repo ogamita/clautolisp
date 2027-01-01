@@ -217,6 +217,9 @@
 (defun %two-numbers (value name)
   "The first two numbers of VALUE; AutoCAD wants no third one."
   (let ((numbers (%com-list value)))
+    ;; probe-odd-method-arguments-13.lsp and -14.lsp, 2027-01-01
+    (when (and (string= name "SetWindowToPlot") (or (realp (%com-plain value)) (and numbers (null (rest numbers)))))
+      (clautolisp.autolisp-runtime:report-vendor-crash name "what is no array of two numbers" :bricscad "BricsCAD ends" :signal-p nil))
     (unless (and (every #'realp numbers) (if (%bricscad-p) (<= 2 (length numbers)) (= 2 (length numbers)))) (%refuse-value name value))
     (list (%num (first numbers)) (%num (second numbers)))))
 
@@ -241,7 +244,7 @@
   (let ((array clautolisp.autolisp-runtime:*com-array-wrap-hook*)) (if array (funcall array :double numbers) numbers)))
 
 (defun %put-custom-scale (host record paper drawing)
-  (let ((paper (%com-plain paper)) (drawing (%com-plain drawing)))
+  (let ((paper (funcall '%method-number paper)) (drawing (funcall '%method-number drawing)))
     (unless (and (realp paper) (realp drawing)) (%refuse-value "SetCustomScale" (list paper drawing)))
     (if (and (plusp paper) (plusp drawing))
         (progn (%put-plot-groups host record 142 (%num paper) 143 (%num drawing))
@@ -265,7 +268,9 @@
 
 (defun %shown-paper-name (host record name)
   "GetLocaleMediaName."
-  (let* ((name (%string-value name "GetLocaleMediaName"))
+  (let* ((name (if (stringp (%com-plain name))
+                   (%string-value name "GetLocaleMediaName")
+                   (%string-value (%al-string (%info-text name)) "GetLocaleMediaName")))
          (paper (find name (%papers-of-plotter (%com-string (%plot-group host record 2))) :key #'%kept-paper-name :test #'string-equal)))
     (unless paper
       (%report-layout-divergence "GetLocaleMediaName" (format nil "~S, no name of a paper" name) "an error" "an empty text")

@@ -940,13 +940,39 @@ SummaryInfo is that variable on AutoCAD 2022, and beside it on BricsCAD V27 and 
 (defun %string-argument (value)
   (let ((plain (%com-plain value)))
     (cond ((stringp plain) plain)
-          ((realp plain) (princ-to-string plain))
+          ;; 2.5, not 2.5d0
+          ((realp plain) (funcall '%method-text plain))
           (t (%automation-error "Automation Error. A string was expected, got ~S." value)))))
+
+;;; The arguments of the methods of the summary information, as AutoCAD 2022 and BricsCAD V25 take them
+;;; (probe-odd-method-arguments-13.lsp and -14.lsp, 2027-01-01).
+
+(defun %info-text (value)
+  "A key or a value: a number or a boolean becomes a text."
+  (%string-argument (funcall '%method-text value)))
+
+(defun %info-index (value method)
+  "An index: a real is rounded on AutoCAD, cut off on BricsCAD."
+  (let ((number (funcall '%method-number value)))
+    (when (and (eql number -1) (string= method "GetCustomByIndex"))
+      (clautolisp.autolisp-runtime:report-vendor-crash method "the index -1" :autocad "AutoCAD hangs"))
+    (when (and (floatp number) (/= (round number) (truncate number)))
+      (clautolisp.autolisp-runtime:report-vendor-divergence "real-for-integer" method (format nil "~A" number)
+                                                               (format nil "~D" (round number)) (format nil "~D" (truncate number))))
+    (cond ((null number) value)
+          ((%bricscad-p) (values (truncate number)))
+          (t (values (round number))))))
+
+(defun %report-odd-key (key)
+  (funcall '%report-member (format nil "the key ~S of AddCustomInfo" key) "an error" "it is taken"))
 
 (defun %add-custom-info (host object args)
   "AddCustomInfo(Key, Value): AutoCAD refuses a key that is there."
   (declare (ignore object))
-  (let ((key (%string-argument (first args))) (value (%string-argument (second args))))
+  (let ((key (%info-text (first args))) (value (%info-text (second args))))
+    (when (or (string= key "") (char= #\Space (char key 0)) (find #\, key))
+      (%report-odd-key key)
+      (unless (%bricscad-p) (%automation-error "Automation Error. Invalid key: ~S" key)))
     (when (and (not (%bricscad-p))
                (find key (%custom-info host) :key #'first :test #'string-equal))
       (%automation-error "Automation Error. Duplicate key: ~A" key))
@@ -964,35 +990,36 @@ SummaryInfo is that variable on AutoCAD 2022, and beside it on BricsCAD V27 and 
         (cons "AddCustomInfo" '%add-custom-info)
         (cons "GetCustomByIndex" (lambda (host object args)
                                    (declare (ignore object))
-                                   (mapcar #'%al-string (%nth-custom-info host (first args)))))
+                                   (mapcar #'%al-string (%nth-custom-info host (%info-index (first args) "GetCustomByIndex")))))
         (cons "GetCustomByKey" (lambda (host object args)
                                  (declare (ignore object))
-                                 (let ((key (%string-argument (first args))))
+                                 (let ((key (%info-text (first args))))
                                    (list (%al-string
                                           (second (or (%find-custom-info host key)
                                                       (%missing-key-error "custom property" key))))))))
         (cons "SetCustomByIndex" (lambda (host object args)
                                    (declare (ignore object))
-                                   (let ((entry (%nth-custom-info host (first args))))
-                                     (setf (first entry) (%string-argument (second args))
-                                           (second entry) (%string-argument (third args)))
+                                   (let ((entry (%nth-custom-info host (%info-index (first args) "SetCustomByIndex")))
+                                         (key (%info-text (second args))) (value (%info-text (third args))))
+                                     (setf (first entry) key (second entry) value)
                                      nil)))
         (cons "SetCustomByKey" (lambda (host object args)
                                  (declare (ignore object))
-                                 (let ((entry (%find-custom-info
-                                               host (%string-argument (first args)))))
-                                   (when entry
-                                     (setf (second entry) (%string-argument (second args))))
+                                 (let* ((key (%info-text (first args))) (entry (%find-custom-info host key)) (value (%info-text (second args))))
+                                   ;; BricsCAD adds one that is not there
+                                   (if entry
+                                       (setf (second entry) value)
+                                       (setf (%custom-info host) (append (%custom-info host) (list (list key value)))))
                                    nil)))
         (cons "RemoveCustomByIndex" (lambda (host object args)
                                       (declare (ignore object))
                                       (%remove-custom-info
-                                       host (%nth-custom-info host (first args)))))
+                                       host (%nth-custom-info host (%info-index (first args) "RemoveCustomByIndex")))))
         (cons "RemoveCustomByKey" (lambda (host object args)
                                     (declare (ignore object))
                                     (%remove-custom-info
                                      host (%find-custom-info
-                                           host (%string-argument (first args))))))))
+                                           host (%info-text (first args))))))))
 
 ;;; --- The dispatch ---------------------------------------------------------------------------------------
 
@@ -1031,7 +1058,15 @@ SummaryInfo is that variable on AutoCAD 2022, and beside it on BricsCAD V27 and 
     (:dictionary
      ("AddXRecord" . ,(lambda (host object args)
                         (%add-dictionary-object host (%object-handle-of-kind object)
-                                                (%require-com-string-argument args "AddXRecord")
+                                                (let ((key (%require-com-string-argument args "AddXRecord")))
+                                                  (when (string= key "")
+                                                    (funcall '%report-member "AddXRecord with no name" "an error" "a name such as *A1"))
+                                                  (if (and (string= key "") (%bricscad-p))
+                                                      (loop for number from 1 for name = (format nil "*A~D" number)
+                                                            unless (assoc name (%dictionary-entries host (%object-handle-of-kind object))
+                                                                          :test #'string-equal)
+                                                              return name)
+                                                      key))
                                                 (%xrecord-dxf))))
      ("AddObject" . %add-dictionary-of-class)
      ("GetObject" . ,(lambda (host object args)

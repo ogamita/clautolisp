@@ -31,6 +31,7 @@
 (defun %sort-table-move (where)
   "The method that moves the objects of its first argument to WHERE; the second one is the reference."
   (lambda (host object args)
+    (when (null (first args)) (%automation-error "Automation Error. An array of objects was expected, got nil."))
     (let* ((name (%sort-table-block host object))
            (moved (%objects-in-block host name (first args)))
            (reference (and (member where '(:above :under)) (%objects-in-block host name (list (second args))))))

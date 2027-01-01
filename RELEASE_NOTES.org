@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.326 / alfe 2.6.326 /
-read-autolisp 2.6.326). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.327 / alfe 2.6.327 /
+read-autolisp 2.6.327). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2442,6 +2442,13 @@ may be a number. For a cell that is not there many of them give a default instea
 ~SetSubSelection~ take their ends in any order. Under the BricsCAD dialects ~GetCellGridVisibility~ and ~GetGridVisibility~ tell
 whether the line is hidden, as the product does. ~DATE~ and ~CDATE~ have no milliseconds under the AutoCAD dialects, where 2.6.325
 had put them. Saving a drawing with values of ~vlax-ldata-put~ as a DWG file now says that they are not in it.
+
+*2.6.327*: *Odd arguments of the methods of plot settings, custom properties, dictionaries and the draw order.* A real given where a
+text is expected is stored as ~2.5~, not as ~2.5d0~, in all methods that take a text. The methods for the custom properties of a
+drawing (~AddCustomInfo~, ~SetCustomByIndex~ and the like) take numbers and booleans as texts, and an index given as a real or a
+text. ~SetCustomByKey~ adds a key that is not there under the BricsCAD dialects; ~AddCustomInfo~ refuses an empty key, one that
+begins with a space and one with a comma under the AutoCAD dialects. ~SetCustomScale~ takes the text of a number. ~AddXRecord~
+without a name makes one under the BricsCAD dialects. The methods that change the draw order refuse ~nil~ for the objects.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
