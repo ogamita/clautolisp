@@ -3079,6 +3079,8 @@ Pass the whole list of ENTGET with its markers.
 *** References
 
 - clautolisp: the ticket: issues/closed/deferred-error-catalogue-geometry-entities.issue
+- probe: probes/sunset/probe-odd-values-in-parts.lsp
+- probe: probes/sunset/probe-odd-values-in-parts-2.lsp
 - probe: probes/sunset/probe-entmod-group-twice.lsp
 - probe: probes/sunset/probe-entmod-group-twice-2.lsp
 - probe: probes/sunset/probe-wildcards-in-filters.lsp

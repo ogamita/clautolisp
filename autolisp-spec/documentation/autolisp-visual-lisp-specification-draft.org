@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.150
+#+VERSION: 0.14.151
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,17 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: ENTMOD of parts with odd values
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-31 (~probe-odd-values-in-parts.lsp~, ~-2~). Each time one group of the list that ~ENTGET~ gave was changed.
+- POLYLINE: do not change bit 8 of group 70 (3D polyline): AutoCAD hangs in ~ENTMOD~. Negative flags give ~nil~ and ~ERRNO~ 103 on AutoCAD. Group 71 of a polyline that is no mesh stays 0.
+- VERTEX of a 2D polyline: the Z of group 10 stays that of the polyline, and on AutoCAD so does the layer. Negative flags give ~nil~ and ~ERRNO~ 20 on AutoCAD; of a 3D polyline they end it. The bulge of a vertex of a 3D polyline stays 0.
+- INSERT: the name "" gives ~nil~; group 66 is 0 or 1.
+- ATTRIB: a style that there is not gives ~nil~ (~ERRNO~ 1022 on AutoCAD). A height of 0 or less gives ~nil~ on BricsCAD and is taken on AutoCAD.
+- MLINE: a style that there is not gives ~nil~ (~ERRNO~ 1050 on AutoCAD). The start, group 10, does not change on BricsCAD.
+- LEADER: on BricsCAD all the points get the Z of the first one, and group 75 stays 0.
+- TOLERANCE: on AutoCAD a direction, group 11, that is out of the plane leaves the direction as it was.
+- XRECORD: integers given for groups of reals become reals, and points get a Z of 0. BricsCAD makes 0 or 1 of the groups 290 to 299, AutoCAD keeps their last eight bits. On AutoCAD a group that was changed in the list is added after the old one.
 
 *** Measured: drawings opened through ObjectDBX
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-31 (~probe-side-drawings.lsp~, ~-2~ to ~-5~). The drawing is an ~ObjectDBX.AxDbDocument~, not open in the editor.

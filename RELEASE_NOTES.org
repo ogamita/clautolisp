@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.318 / alfe 2.6.318 /
-read-autolisp 2.6.318). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.319 / alfe 2.6.319 /
+read-autolisp 2.6.319). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2383,6 +2383,13 @@ drawing written by ~-WBLOCK~ or ~Wblock~ has one paper layout, and on BricsCAD k
 AutoCAD 2022 and BricsCAD V25 to these are tests. *Dialect warnings*: ~[document-method]~ also for ~Save~ of such a drawing and for
 ~CopyObjects~ of records into another drawing, which gives nil on AutoCAD and the copies on BricsCAD; ~[vendor-crash]~ for ~SaveAs~
 of it with a type, which hangs AutoCAD 2022, and is an error under the dialects of AutoCAD.
+
+*2.6.319*: *ENTMOD of the parts of entities.* Given odd values, ~ENTMOD~ of polylines and their vertices, of inserts and their
+attributes, of multilines, leaders, tolerances and xrecords now does as AutoCAD 2022 and BricsCAD V25 do: it refuses a style that
+there is not, negative flags on AutoCAD, and an attribute of height 0 on BricsCAD; it keeps the vertices of a polyline at its
+height, and on AutoCAD on its layer; it keeps the flags within their bits, and gives an xrecord values of the type of the group. The
+answers of both are tests. *Dialect warnings*: ~[entity-group]~ also where the products differ in these, and ~[vendor-crash]~ for
+changing the flag 8 of a polyline, which hangs AutoCAD 2022, and is an error under the dialects of AutoCAD.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

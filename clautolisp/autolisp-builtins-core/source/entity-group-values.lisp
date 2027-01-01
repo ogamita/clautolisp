@@ -202,6 +202,117 @@ refusal. MAKE is true for ENTMAKE; DATA is the whole, OLD what a DIMENSION holds
         (90 (if (and (type-p "LWPOLYLINE") (integerp value) (minusp value) bricscad) (values nil 0) value))
         (t value)))))
 
+;;; --- the parts of polylines and inserts, and the entities and objects that hang on others, with ENTMOD ----------------
+;;; probe-odd-values-in-parts.lsp and -2, AutoCAD 2022 and BricsCAD V25, 2026-12-31
+
+(defparameter *types-with-parts* '("POLYLINE" "VERTEX" "INSERT" "ATTRIB" "MLINE" "LEADER" "TOLERANCE" "XRECORD")
+  "The types of what ENTMOD takes by %PART-GROUP-IN-RANGE.")
+
+(defun %mline-style-there-p (name)
+  (let* ((host (current-evaluation-host)) (styles (ignore-errors (host-dictsearch host (host-namedobjdict host) "ACAD_MLINESTYLE"))))
+    ;; without a dictionary of them nothing can be said
+    (or (null styles) (string-equal name "Standard")
+        (ignore-errors (host-dictsearch host (cdr (assoc -1 (remove-if-not #'consp styles))) name)))))
+
+(defun %with-z (value z)
+  "The point VALUE at Z, or as it is without one."
+  (if (and (consp value) (= 3 (length value)) (realp z)) (list (first value) (second value) (coerce z 'double-float)) value))
+
+(defun %part-group-in-range (type code value data old)
+  "As %GROUP-IN-RANGE for ENTMOD of one of *TYPES-WITH-PARTS*; OLD is what it holds."
+  (let ((bricscad (%bricscad-product-dialect-p)) (before (cdr (assoc code old))) (integer-p (integerp value)))
+    (flet ((type-p (&rest names) (member type names :test #'string=))
+           (flags () (let ((flags (cdr (assoc 70 old)))) (if (integerp flags) flags 0)))
+           (differ (given autocad bricscad)
+             (%divergence "entity-group" "ENTMOD" (format nil "~A ~A" (string-downcase type) given) autocad bricscad))
+           (bits (mask) (if integer-p (logand value mask) value))
+           (truth () (cond ((not integer-p) value) ((zerop value) 0) (t 1)))
+           (text () (and (typep value 'autolisp-string) (autolisp-string-value value)))
+           (usual () (return-from %part-group-in-range (%group-in-range type code value nil data old))))
+      (cond
+        ((type-p "POLYLINE")
+         (cond ((not integer-p) (usual))
+               ((eql code 70)
+                (when (and (not (minusp value)) (/= (logand 8 value) (logand 8 (flags))))
+                  (clautolisp.autolisp-runtime:report-vendor-crash
+                   "ENTMOD" "the flag 8, 3D or not, of a POLYLINE changed" :autocad "AutoCAD 2022 hangs"))
+                (cond ((and (minusp value) (not bricscad))
+                       (differ "with negative flags" "nil" "they are taken") (values nil 103))
+                      (bricscad (logior value (logand 8 (flags))))
+                      (t value)))
+               ;; the sizes of a mesh, which others have not
+               ((and (eql code 71) (not (logtest 80 (flags)))) 0)
+               ((and (eql code 75) (not bricscad) (logtest 8 (flags))) 0)
+               (t value)))
+        ((type-p "VERTEX")
+         (let ((spatial (logtest 32 (flags))))
+           (case code
+             (70 (cond ((not integer-p) value)
+                       (bricscad (logand value 255))
+                       ((and spatial (minusp value))
+                        (clautolisp.autolisp-runtime:report-vendor-crash
+                         "ENTMOD" "negative flags of a VERTEX of a 3D polyline" :autocad "AutoCAD 2022 ends")
+                        (values nil 20))
+                       ((minusp value) (differ "with negative flags" "nil" "their last eight bits") (values nil 20))
+                       (spatial (logand value (lognot 1)))
+                       (t value)))
+             (10 (if (logtest 112 (flags)) value (%with-z value (let ((point before)) (if (= 3 (length point)) (third point) 0d0)))))
+             (42 (if (and spatial (realp value)) 0d0 value))
+             (50 (if (and (floatp value) (not bricscad)) (%within-a-turn value) value))
+             (8 (if (or bricscad (null before) (equal "" (text))) (usual)
+                    ;; that of the polyline
+                    (progn (unless (and (text) (string-equal (text) (autolisp-string-value before)))
+                             (differ "with another layer" "it stays on that of the polyline" "it is on it"))
+                           before)))
+             (t (usual)))))
+        ((type-p "INSERT")
+         (cond ((and (eql code 2) (equal "" (text))) (values nil (if bricscad 0 1)))
+               ((eql code 66) (truth))
+               (t (usual))))
+        ((type-p "ATTRIB")
+         (case code
+           (7 (if (or (null (text)) (ignore-errors (host-tblsearch (current-evaluation-host) "STYLE" (text))))
+                  value
+                  (values nil (if bricscad 0 1022))))
+           (10 (if bricscad value (%with-z value (third (cdr (assoc 11 data))))))
+           (40 (cond ((and (realp value) (<= value 0))
+                      (differ "with a height of 0 or less" "it is taken" "nil")
+                      (if bricscad (values nil 0) value))
+                     (t value)))
+           (70 (bits (if bricscad 15 255)))
+           (71 (if bricscad (bits 6) value))
+           ((72 74) (if bricscad (bits 255) value))
+           (t (usual))))
+        ((type-p "MLINE")
+         (case code
+           (2 (if (or (null (text)) (%mline-style-there-p (text))) value (values nil (if bricscad 0 1050))))
+           (10 (when (and before (not (equalp before value))) (differ "with another start" "it is taken" "the start stays"))
+               (cond ((and bricscad before) before)
+                     ((and (consp value) (= 2 (length value))) (append value (list 0d0)))
+                     (t value)))
+           (70 (cond ((not integer-p) value) (bricscad (logand value 255)) (t (- (mod (+ value 128) 256) 128))))
+           (71 (if (and bricscad integer-p) (logior 1 (logand value 15)) value))
+           (t (usual))))
+        ((type-p "LEADER")
+         (case code
+           ;; a leader is flat: BricsCAD puts all at the height of the first one
+           (10 (if bricscad (%with-z value (third (cdr (assoc 10 data)))) value))
+           (75 (if (and bricscad integer-p) 0 (usual)))
+           (t (usual))))
+        ((type-p "TOLERANCE")
+         (cond ((and (eql code 11) (not bricscad) (consp value) (= 3 (length value))
+                     (let ((normal (or (cdr (assoc 210 data)) '(0d0 0d0 1d0))))
+                       (> (abs (reduce #'+ (mapcar #'* value normal))) 1d-9)))
+                (or before value))
+               (t (usual))))
+        ((type-p "XRECORD")
+         (cond ((and (consp value) (<= 10 code 18) (= 2 (length value))) (append value (list 0d0)))
+               ((not integer-p) value)
+               ((eql code 280) (logand value (if bricscad 15 255)))
+               ((<= 290 code 299) (if bricscad (truth) (logand value 255)))
+               (t value)))
+        (t (usual))))))
+
 (defun %without-annotation (value data)
   "The hook line and the size of the text, VALUE, of a LEADER that has none: 0."
   (if (eql 3 (cdr (assoc 73 data))) (if (integerp value) 0 0d0) value))
@@ -318,11 +429,11 @@ refusal. MAKE is true for ENTMAKE; DATA is the whole, OLD what a DIMENSION holds
   (let* ((entity (and (not make) (cdr (assoc -1 (remove-if-not #'consp data)))))
          (type (%entmake-data-type data))
          (type (and type (string-upcase type)))
-         (old (and entity (or (null type) (string= type "DIMENSION") (member type *types-of-records* :test #'string=))
+         (old (and entity (or (null type) (string= type "DIMENSION") (member type *types-with-parts* :test #'string=) (member type *types-of-records* :test #'string=))
                    (remove-if-not #'consp (ignore-errors (host-entget (current-evaluation-host) entity nil)))))
          (type (or type (and old (string-upcase (or (%entmake-data-type old) "")))))
          (record (member type *types-of-records* :test #'equal)))
-    (if (not (or record (member type *types-with-typed-groups* :test #'equal)))
+    (if (not (or record (member type *types-with-typed-groups* :test #'equal) (and (not make) (equal type "XRECORD"))))
         data
         (let ((spatial (or (member type *types-in-space* :test #'string=) (string= type "UCS"))) (flat (string= type "LWPOLYLINE")) (typed '()))
           (dolist (pair data)
@@ -340,7 +451,9 @@ refusal. MAKE is true for ENTMAKE; DATA is the whole, OLD what a DIMENSION holds
               (if (and (consp pair) (integerp (car pair)))
                   (multiple-value-bind (value errno) (if record
                                                           (%record-group-in-range type (car pair) (cdr pair) make pairs old)
-                                                          (%group-in-range type (car pair) (cdr pair) make pairs old))
+                                                          (if (and old (member type *types-with-parts* :test #'string=))
+                                                              (%part-group-in-range type (car pair) (cdr pair) pairs old)
+                                                              (%group-in-range type (car pair) (cdr pair) make pairs old)))
                     (when errno (return (values nil errno)))
                     (cond ((eq value :none)
                            ;; the group that ENTGET leaves out: put to its default
