@@ -946,6 +946,50 @@ order -- the ghost the shell would show before each pick."
       (cadgui-invoke-action :dim-center))
     (is (equal '(:circle :line :line) (cadgui-entity-kinds)))))
 
+;; The general DIM action (+cadgui-dim-command+) object-inference handoff. These
+;; reproduce the shell offscreen self-tests dim / dimoverride / dimjogged through
+;; the real command builtin, at the CL level. Regression guard for fix-cadgui-dim-
+;; object-inference-handoff: cador's classic word-based DIM does NOT select objects
+;; from a raw ename, so the GUI form must dispatch the inferred / overridden type to
+;; the matching specific dimension command (DIMLINEAR / DIMALIGNED / DIMRADIUS /
+;; DIMDIAMETER / DIMJOGGED) picking at the point, not feed (command "DIM" ename ...).
+(test cadgui-dim-action-infers-a-linear-dimension-from-a-line
+  ;; LINE (0,0)-(10,0); pick it at (5,0), place the dimension line at (5,5), RETURN.
+  ;; The default LINE inference is a linear dimension.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"LINE\" \"0,0\" \"10,0\" \"\")")
+    (is (equal '(:line) (cadgui-entity-kinds)))
+    (let* ((clicks (list (cadgui-point-line 5 0) (cadgui-point-line 5 5) ""))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :dim))
+    (is (equal '(:line :dimension) (cadgui-entity-kinds)))))
+
+(test cadgui-dim-action-aligned-override-on-a-line
+  ;; Diagonal LINE (0,0)-(4,3); pick it at the midpoint (2,1.5), type the Aligned
+  ;; override, place at (5,5), RETURN. An aligned DIMENSION is built.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"LINE\" \"0,0\" \"4,3\" \"\")")
+    (let* ((clicks (list (cadgui-point-line 2 1.5) "Aligned" (cadgui-point-line 5 5) ""))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :dim))
+    (is (equal '(:line :dimension) (cadgui-entity-kinds)))))
+
+(test cadgui-dim-action-jogged-override-on-a-circle
+  ;; CIRCLE r5; pick it at (5,0), type the Jogged override, then the centre override
+  ;; (5,5), the dimension-line location (15,0) and the jog (10,5), RETURN. A jogged
+  ;; radial dimension is built, so the scene grows past the one circle.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"CIRCLE\" \"0,0\" \"5\")")
+    (let* ((clicks (list (cadgui-point-line 5 0) "Jogged" (cadgui-point-line 5 5)
+                         (cadgui-point-line 15 0) (cadgui-point-line 10 5) ""))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :dim))
+    (is (= 2 (length (cadgui-entity-kinds))))
+    (is (not (equal '(:circle) (cadgui-entity-kinds))))))
+
 (test cadgui-leader-action-creates-a-leader-with-annotation
   (progn
   ;; LEADER (0,0)-(5,2), then the annotation "Note": an MTEXT plus a :leader entity.

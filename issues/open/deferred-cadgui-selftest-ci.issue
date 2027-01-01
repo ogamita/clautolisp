@@ -156,8 +156,34 @@ caused by the CI work: =grip= (no grips after pick-first), =dim=/=dimjogged=/=di
 =qdimedit= (dimensions), =quitdialog=/=quitsave= (the save-on-quit DIALOG path,
 dialogRequests=0 -- distinct from the exit hook). Tracked as the next work on this issue.
 
+UPDATE (2027-01-01, clautolisp 2.7.32): the DIM cluster (dim / dimoverride / dimjogged)
+root cause found and fixed. +cadgui-dim-command+ (cadgui/source/actions.lisp) fed the
+picked object to the engine as =(command "DIM" <ename> <keyword> <placement>)=, relying on
+a cador general-DIM object-inference core added on the cadgui branch at 2.5.193/2.5.266.
+The 2.7.1 reconcile ("cadgui port -- reconcile onto master's cador") brought in master's
+cador, whose "DIM" is the CLASSIC word-based dimensioning mode (%dim-mode, command-dim-
+mode.lisp: "The selection of objects by DIM itself is not made here") and refuses a raw
+ename first token -- and the reconcile also dropped the two cador tests that asserted the
+ename routing. So every object-path DIM (default + all override keywords) silently made
+nothing. Confirmed empirically with a cador probe: every point-string / endpoint form makes
+a dimension; the two raw-ename forms make nothing.
+Fix (Approach B, master-cador-respecting -- no cador change): the GUI form now dispatches
+the inferred type (or override keyword) to the matching SPECIFIC command, picking at the
+point: LINE default/Horizontal/Vertical/Rotated -> DIMLINEAR on the endpoints (10/11),
+Aligned -> DIMALIGNED; CIRCLE default -> DIMDIAMETER, ARC default -> DIMRADIUS, with
+Radius/Diameter/Length the named kind; Jogged -> DIMJOGGED (pick, centre override, line,
+jog); Text/Angle become the command's options. read-overrides restructured to return
+(type-kw text angle rotated placement). Three cadgui ASDF tests added (actions-tests.lisp:
+cadgui-dim-action-infers-a-linear-dimension-from-a-line / -aligned-override-on-a-line /
+-jogged-override-on-a-circle) reproduce the three shell self-tests through the real command
+builtin. cadgui ASDF suite 823/823 green. Offscreen shell selftest confirmation runs in the
+MR's test:cadgui:selftests lane (frozen-lib rebuild).
+
 STILL OPEN:
-- Fix the 7 offscreen failures so =test:cadgui:selftests= goes green (the P1 next step).
+- Fix the remaining 4 offscreen failures so =test:cadgui:selftests= goes green: =grip= (no
+  grips after pick-first), =qdimedit= (no PASS/FAIL marker line), =quitdialog=/=quitsave=
+  (the save-on-quit DIALOG path, dialogRequests=0 -- distinct from the exit hook).
 - Criterion 2: macOS (thalassa) + Windows (pfenny) native lanes -- hardware-gated.
 
-STATUS stays TODO (fix the 7 failures to green the gate; then the macOS/Windows native lanes).
+STATUS stays TODO (dim cluster fixed in 2.7.32; fix the remaining 4 to green the gate; then
+the macOS/Windows native lanes).
