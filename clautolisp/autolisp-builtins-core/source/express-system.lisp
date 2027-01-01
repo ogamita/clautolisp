@@ -125,7 +125,7 @@
   (%express-default-button (if type (require-int32 type operator) 0)))
  (("ACET-UI-STATUS") (&optional (message nil message-p) caption)
   ;; probe-unmeasured-functions-2.lsp, 2027-01-01
-  (when (and message-p (null message) (%autocad-product-p)) (%express-text message operator))
+  (when (and message-p (null message)) (%express-text message operator))
   (let ((caption (and caption (%express-text caption operator))))
     (when message (format t "~&~@[~A: ~]~A~%" caption (%express-text message operator))))
   nil)

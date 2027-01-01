@@ -378,6 +378,48 @@ there is nothing at the point, and 52 for RETURN; or a keyword."
                       (t (%nothing-there))))
               point)))))
 
+;;; SSGET without a mode, or with the options S, E and L alone: the objects are asked for. Picks, windows and RETURN with the
+;;; mouse give the same on AutoCAD 2022 and BricsCAD V25 (probe-mouse.lsp, 2027-01-01).
+
+(defun %by-hand-options (mode)
+  "The options of MODE, such as (S) for _:S, when it has no method and no others than S, E and L; NIL for others."
+  (let ((text (and mode (string-left-trim "_.+" mode))))
+    (when (and text (< 1 (length text)) (char= #\: (char text 0)))
+      (let ((options (mapcar #'string-upcase (remove "" (uiop:split-string (string-right-trim "." text) :separator ":") :test #'string=))))
+        (and options (every (lambda (option) (member option '("S" "E" "L") :test #'string=)) options) options)))))
+
+(defun %ssget-by-hand (host filter options)
+  "The set of what the answers select: points, two corners for a window when nothing is at the first one, the options of a
+selection, until RETURN. With the option S the first step ends it."
+  (let ((single (member "S" options :test #'string=)) (tokens '()) (points 0)
+        (*command-points* (make-hash-table :test #'equal)))
+    (flet ((found ()
+             (remove-if-not (lambda (entity)
+                              (and (or (null filter) (entity-matches-filter-p entity filter))
+                                   (not (and (member "L" options :test #'string=) (funcall '%on-locked-layer-p host entity)))))
+                            (%command-selection host (append tokens (list "")) :by-hand t :single (and single t)))))
+      (loop
+        (cador-write-prompt host (format nil "~%Select objects: "))
+        (let* ((line (read-prompt-line host)) (text (if (stringp line) (string-trim '(#\Space #\Tab #\Return) line) line)))
+          (cond ((not (stringp text))
+                 ;; no input at all
+                 (when (null tokens) (signal-unavailable-in-headless host 'ssget))
+                 (return))
+                ((string= text "") (return)))
+          (let ((point (%typed-point host text)))
+            ;; a point goes by a name, as in COMMAND
+            (when point
+              (setf text (format nil "the point ~D" (incf points))
+                    (gethash text *command-points*) (%world-point host point)))
+            (setf tokens (append tokens (list text))))
+          (when (and single (or (found) (< 1 points))) (return))))
+      (let ((members (and tokens (found))))
+        (when members
+          (cador-write-prompt host (format nil "~D found~%" (length members)))
+          (let ((set (make-pickset :members members)))
+            (cador-register-pickset host set)
+            (pickset->ap set)))))))
+
 (defmethod host-entsel ((host cador) prompt)
   "Pick one object: (ENAME POINT)."
   (%ask-pick host prompt (lambda (entity point) (list (handle->ename host (entity-handle-id entity)) point))))

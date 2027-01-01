@@ -1065,10 +1065,11 @@ or (:POLYGON . POINTS), and :NONE for the last entity and for all of them, which
       (cond ((null known) (push (cons entity way) (rest *selection-ways*)))
             ((eq :none (cdr known)) (setf (cdr known) way))))))
 
-(defun %command-selection (host tokens &key (groups t) single)
+(defun %command-selection (host tokens &key (groups t) single by-hand)
   "Consume object-selection input: live selection sets, entity-handle tokens, points and the
 options, up to the closing RETURN. With GROUPS, what selects an entity selects its groups
-\(command-group.lisp). With SINGLE, one step ends it, as after the option SIngle. It is the previous selection for the next one, when there is something in it.
+\(command-group.lisp). With BY-HAND, a point on nothing is the first corner of a window.
+With SINGLE, one step ends it, as after the option SIngle. It is the previous selection for the next one, when there is something in it.
 Returns \(values ENTITY-HANDLES REMAINING-TOKENS).
 What each option takes: probes/sunset/probe-more-commands-2.lsp, the same on the three products but
 for what is reported."
@@ -1076,7 +1077,7 @@ for what is reported."
         ;; KEPT before each step, for Undo
         (history '())
         ;; whether a point on nothing starts a window
-        (automatic (%command-bricscad-p)) (asked nil)
+        (automatic (or by-hand (%command-bricscad-p))) (asked by-hand)
         ;; how the last token selected
         (way :whole)
         (before *command-last-point*)
