@@ -873,11 +873,19 @@ that its options put in place of those of the style."
   (%wrap-com-point (copy-list (%3d (cdr (assoc 11 (%piece-of (%leaders-of (entity-handle-data entity)) leader
                                                              "GetDoglegDirection")))))))
 
+(defun %landing-direction (data direction)
+  "DIRECTION for a landing of the multileader of DATA: on AutoCAD in its plane, and not nothing."
+  (unless (%bricscad-p)
+    (let ((normal (%vunit (%3d (%part-group data :context 11 '(0 0 1))))))
+      (setf direction (%v- direction (%v* (%dot-product direction normal) normal)))
+      (when (< (%vlen direction) 1d-9) (%invalid-argument "SetDoglegDirection" "direction"))))
+  (if (< (%vlen direction) 1d-12) direction (%vunit direction)))
+
 (defun %set-dogleg-direction (host entity leader direction)
   "The landing goes to the side of the text that DIRECTION asks for."
   (declare (ignore host))
   (let* ((data (entity-handle-data entity)) (piece (%piece-of (%leaders-of data) leader "SetDoglegDirection"))
-         (direction (%vunit (%3d (%unwrap-com-point direction "SetDoglegDirection"))))
+         (direction (%landing-direction data (%3d (%unwrap-com-point direction "SetDoglegDirection"))))
          (near (nth-value 1 (%leader-text-near data direction))) (length (%landing-length data)))
     (%change-entity entity (%with-in-piece (%with-in-piece data piece 11 direction) piece 10
                                            (%v- near (%v* length direction))))))
@@ -894,7 +902,7 @@ that its options put in place of those of the style."
 (defun %set-leader-line-vertices (host entity line points)
   (declare (ignore host))
   (let* ((data (entity-handle-data entity)) (piece (%piece-of (%lines-of data) line "SetLeaderLineVertices")))
-    (%change-entity entity (%set-leader-line data piece (%points-argument points "SetLeaderLineVertices")))))
+    (%change-entity entity (%set-leader-line data piece (%points-argument points "SetLeaderLineVertices" :minimum 1)))))
 
 (defun %with-new-line (data leader points)
   "(values DATA INDEX) with a line through POINTS, without the landing, in the leader of the groups LEADER."
@@ -997,6 +1005,10 @@ Without one, it is made: its landing is the last point, on BricsCAD the end of i
 (defun %remove-leader-line (host entity line)
   "RemoveLeaderLine: a leader goes with its last line."
   (declare (ignore host))
+  ;; a line that is not there is no error, but of a number below 0 on AutoCAD
+  (let ((index (%com-plain line)))
+    (when (and (integerp index) (or (%bricscad-p) (<= 0 index)) (null (assoc index (%lines-of (entity-handle-data entity)))))
+      (return-from %remove-leader-line nil)))
   (let* ((data (entity-handle-data entity)) (piece (%piece-of (%lines-of data) line "RemoveLeaderLine"))
          (leader (rest (%leader-with-line data piece))))
     (%change-entity entity (if (rest (%lines-of leader)) (%without-piece data piece) (%without-leader data leader)))))

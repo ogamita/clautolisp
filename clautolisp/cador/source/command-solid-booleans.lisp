@@ -339,25 +339,35 @@ stays is picked."
          (if (eq kind :subtract) (%combine-regions host (list one) (list two) kind) (%combine-regions host (list one two) '() kind)))))
     nil))
 
+(define-condition points-on-a-line (error) () (:documentation "The three points of a plane are on a line."))
+
 (defun %plane-through (method &rest points)
   "(values POINT NORMAL) of the plane through three POINTS."
   (destructuring-bind (from to beside) (mapcar (lambda (point) (%point-argument point method)) points)
     (let ((normal (%cross-product (%v- to from) (%v- beside from))))
-      (when (< (%vlen normal) 1d-9) (%invalid-argument method "points"))
+      (when (< (%vlen normal) 1d-9) (error 'points-on-a-line))
       (values from (%vunit normal)))))
 
 (defun %slice-solid (host entity one two three negative)
   "SliceSolid: ENTITY is what is under the plane of three points; what is above it is a new solid when NEGATIVE is true."
-  (multiple-value-bind (origin normal) (%plane-through "SliceSolid" one two three)
+  (multiple-value-bind (origin normal negative)
+      (handler-case (let ((negative (or (eq negative t) (%truth-argument negative "SliceSolid"))))
+                      (multiple-value-bind (origin normal) (%plane-through "SliceSolid" one two three) (values origin normal negative)))
+        ;; three points on a line cut nothing
+        (points-on-a-line () (return-from %slice-solid nil)))
     (multiple-value-bind (above below) (with-known-meetings-in-method ("SliceSolid") (%sliced-solid (%faces-of-solid-or-error entity "SliceSolid") origin normal))
       (when (and above below)
-        (let ((new (when (or (eq negative t) (%com-true-p negative)) (%solid-of-rest host entity above))))
+        (let ((new (when negative (%solid-of-rest host entity above))))
           (%change-solid entity below)
           (and new (%entity-vla host new)))))))
 
 (defun %section-solid (host entity one two three)
   "SectionSolid: the region of ENTITY in the plane of three points, on the current layer."
-  (multiple-value-bind (origin normal) (%plane-through "SectionSolid" one two three)
+  (multiple-value-bind (origin normal)
+      (handler-case (%plane-through "SectionSolid" one two three)
+        (points-on-a-line ()
+          (%report-drawing-option "SectionSolid with three points on a line" "an error" "nil")
+          (if (%bricscad-p) (return-from %section-solid nil) (%invalid-argument "SectionSolid" "points"))))
     (multiple-value-bind (cut none side)
         (with-known-meetings-in-method ("SectionSolid") (%solid-section-at (%faces-of-solid-or-error entity "SectionSolid") origin normal))
       (declare (ignore none))
@@ -367,9 +377,9 @@ stays is picked."
 
 (defun %check-interference (host entity other create)
   "CheckInterference: (WHETHER SOLID), whether ENTITY and OTHER have something in common, and that as a solid when CREATE is true."
-  (let* ((second (%other-entity host other "CheckInterference"))
+  (let* ((second (%other-entity host other "CheckInterference")) (create (or (eq create t) (%truth-argument create "CheckInterference")))
          (faces (with-known-meetings-in-method ("CheckInterference")
                   (%solids-together (%faces-of-solid-or-error entity "CheckInterference") (%faces-of-solid-or-error second "CheckInterference") :intersect))))
     (list (%com-boolean-out (and faces t))
-          (when (and faces (or (eq create t) (%com-true-p create)))
+          (when (and faces create)
             (%entity-vla host (nth-value 0 (%host-add-entity host (%solid-data host faces) 'add-entity)))))))

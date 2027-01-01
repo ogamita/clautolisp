@@ -143,7 +143,7 @@
 
 (defun %face-set-edge (host entity index value)
   (declare (ignore host))
-  (let ((index (%index-argument index 4 "SetInvisibleEdge")) (true (%com-true-p value)))
+  (let ((index (%index-argument index 4 "SetInvisibleEdge")) (true (%truth-argument value "SetInvisibleEdge")))
     (%change-entity entity (%put-flag (entity-handle-data entity) 70 (ash 1 index)
                                       (if (%bricscad-p) true (not true))))))
 
@@ -284,9 +284,11 @@
 
 (defun %hatch-insert-loop (host entity index type objects)
   "Hatch.InsertLoopAt(Index, LoopType, Loop)."
-  (let* ((type (%integer-value type "InsertLoopAt" 0 63))
-         (index (%index-argument index (1+ (%group (entity-handle-data entity) 91 0))
-                                 "InsertLoopAt")))
+  (let* ((type (%integer-value type "InsertLoopAt" 0 (if (eq :autocad (%current-product)) 15 63))) (count (%group (entity-handle-data entity) 91 0)) (place (%com-plain index))
+         (index (cond ((and (integerp place) (not (<= 0 place count)))
+                       (funcall '%report-member "a place beyond the loops for InsertLoopAt" "nothing is done" "an error")
+                       (if (eq :autocad (%current-product)) (return-from %hatch-insert-loop nil) (%index-error "InsertLoopAt" index)))
+                      (t (%index-argument index (1+ count) "InsertLoopAt")))))
     (%hatch-append-loop host entity objects type "InsertLoopAt")
     ;; it was added after the others
     (let* ((data (entity-handle-data entity))

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.323 / alfe 2.6.323 /
-read-autolisp 2.6.323). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.324 / alfe 2.6.324 /
+read-autolisp 2.6.324). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2421,6 +2421,13 @@ French names; ~-LAYER~, ~CHPROP~ and the others that load a linetype by themselv
 ~Create~ and ~?~; its ~Set~ takes only a linetype that is loaded. In DXF files the turn of a text in a linetype is in degrees. In
 DWG files a vertical text style was marked as a file of shapes and the other way round, and the style of a file of shapes was lost
 on reading; both are right now.
+
+*2.6.324*: *Odd arguments of methods of hatches, solids, multileaders, and of ~SetXData~.* Indexes and choices given as a real or a
+text are converted, as in AutoCAD 2022 and BricsCAD V25, in the methods of hatch loops, of the edges of a 3DFACE, of multileaders,
+in ~Boolean~ and ~SelectionSet.Select~. ~SetXData~ brings each value to the type of its group: an integer out of range, a text that
+is no number and a layer that is not there are errors under the AutoCAD dialects. ~SliceSolid~ and ~CheckInterference~ take any
+number but 0 for true under these, only ~:vlax-true~ under the BricsCAD dialects. ~Hatch.Area~ takes a loop inside another one for a
+hole, also when it was added as an outer one. ~UserCoordinateSystems.Add~ takes a number as the name.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

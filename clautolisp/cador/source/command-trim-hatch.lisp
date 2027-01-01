@@ -187,6 +187,14 @@ an xline have the length REACH."
   (oddp (loop for spans in loops
               sum (round (loop for (nil from to bulge) in spans sum (%span-winding from to bulge point)) (* 2 pi)))))
 
+(defun %hole-of-hatch-p (loop loops)
+  "Whether LOOP, its groups, begins inside an odd number of the other LOOPS of a hatch."
+  (let* ((spans (%hatch-loop-spans loop)) (others (mapcar #'%hatch-loop-spans (remove loop loops :test #'eq))))
+    (and spans (notany #'null others)
+         (destructuring-bind (part from to bulge) (first spans)
+           (declare (ignore part))
+           (%inside-loops-p others (%point-of-span (list nil from to bulge) 1/2))))))
+
 ;;; --- cells --------------------------------------------------------------------------------------------------------
 
 (defun %number-the-ends (pieces)

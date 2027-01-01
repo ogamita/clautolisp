@@ -1276,13 +1276,14 @@ with :BASE or :OFFSET, which returns the new one."
 
 (define-entity-property "Area" (:hatch)
   :get (let* ((end (member 75 data :key #'car))
-              (loops (ldiff (member 92 data :key #'car) end)) (total 0.0d0) (known nil))
+              (loops (ldiff (member 92 data :key #'car) end)) (total 0.0d0) (known nil) (all (funcall '%hatch-loops data)) (here all))
          (loop while loops
                do (let* ((next (member 92 (rest loops) :key #'car)) (flag (cdr (first loops)))
                          (area (%hatch-loop-area flag (ldiff (rest loops) next))))
                     (unless area (setf known nil) (return))
                     (setf known t loops next)
-                    (incf total (if (logtest 17 flag) area (- area)))))
+                    ;; a loop inside another one is a hole, also when it is called an outer one
+                    (incf total (if (let ((own (pop here))) (and (logtest 17 flag) (not (and (rest all) (funcall '%hole-of-hatch-p own all))))) area (- area)))))
          (if known (abs total) (%automation-error "Automation Error. The area is not known"))))
 
 ;;; --- Multilines --------------------------------------------------------------------------------------------

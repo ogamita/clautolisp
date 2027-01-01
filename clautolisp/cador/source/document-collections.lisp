@@ -332,10 +332,15 @@ those it had, and loses it when it leaves (probe-group-reactors.lsp)."
     (clautolisp.drawing:note-drawing-modified (cador-active-drawing host))
     nil))
 
+(defun %objects-in (array)
+  "The elements of ARRAY, for the entities of a group; BricsCAD passes over numbers."
+  (let ((elements (%com-list array)))
+    (if (and (%bricscad-p) (not (atom elements))) (remove-if #'realp elements) elements)))
+
 (defun %group-append (host object args)
   (let* ((handle (%object-handle-of-kind object))
          (present (%group-handles host handle))
-         (new (mapcar (lambda (vla) (%vla-handle host vla)) (%com-list (first args)))))
+         (new (mapcar (lambda (vla) (%vla-handle host vla)) (%objects-in (first args)))))
     (when (and (null new) (eq :autocad (%current-product)))
       (%automation-error "Automation Error. AppendItems needs an entity."))
     (when (or (intersection new present :test #'equalp)
@@ -346,7 +351,9 @@ those it had, and loses it when it leaves (probe-group-reactors.lsp)."
 (defun %group-remove (host object args)
   (let* ((handle (%object-handle-of-kind object))
          (present (%group-handles host handle))
-         (gone (mapcar (lambda (vla) (%vla-handle host vla)) (%com-list (first args)))))
+         (gone (mapcar (lambda (vla) (%vla-handle host vla)) (%objects-in (first args)))))
+    (when (and (null (first args)) (eq :autocad (%current-product)))
+      (%automation-error "Automation Error. RemoveItems needs an array of objects."))
     (when (set-difference gone present :test #'equalp)
       (%automation-error "Automation Error. The entity is not in the group."))
     (%set-group-handles host handle
@@ -796,11 +803,19 @@ The products give them in opposite orders: the newest first on AutoCAD."
        (unwind-protect (progn ,@body)
          (setf (cador-previous-selection ,h) ,previous (cador-previous-picked ,h) ,picked)))))
 
+(defun %whole-argument (value)
+  "VALUE, or the integer that it is made when it is a real or the text of a number."
+  (let* ((plain (%com-plain value))
+         (number (if (stringp plain)
+                     (and (plusp (length plain)) (every #'digit-char-p plain) (parse-integer plain))
+                     plain)))
+    (if (and (floatp number) (< (abs number) 1d9)) (round number) (or number value))))
+
 (defun %selection-select (host object args)
   "SelectionSet.Select(Mode, Point1, Point2, FilterType, FilterData): add what the mode
 finds."
   (destructuring-bind (&optional mode point1 point2 type data) args
-    (let ((filter (%selection-filter type data)))
+    (let ((filter (%selection-filter type data)) (mode (%whole-argument mode)))
       (flet ((select (mode &optional points)
                (%keeping-previous-selection (host)
                  (%selected-handles
@@ -864,6 +879,7 @@ box around the point, 1% of the height of the view."
 
 (defun %selection-remove-items (host object args)
   "RemoveItems: an entity that is not in the set is an error on AutoCAD."
+  (unless (first args) (%automation-error "Automation Error. RemoveItems needs an array of objects."))
   (let ((gone (mapcar (lambda (vla) (%vla-handle host vla)) (%com-list (first args))))
         (members (%selection-handles host object)))
     (when (and (not (%bricscad-p)) (set-difference gone members :test #'equalp))
@@ -984,6 +1000,12 @@ SummaryInfo is that variable on AutoCAD 2022, and beside it on BricsCAD V27 and 
   (declare (ignore args))
   (%erase-dictionary-object host (cador-com-object-backing-ename object)))
 
+(defun %highlight-method (host object args)
+  "Highlight: there is no display, but what is no boolean is an error. BricsCAD takes nil."
+  (declare (ignore host object))
+  (unless (and (null (first args)) (%bricscad-p)) (%truth-argument (first args) "Highlight"))
+  nil)
+
 (defun %no-display-method (host object args)
   "Highlight and Update: there is no display."
   (declare (ignore host object args))
@@ -1045,7 +1067,7 @@ SummaryInfo is that variable on AutoCAD 2022, and beside it on BricsCAD V27 and 
     (:group
      ("AppendItems" . %group-append)
      ("RemoveItems" . %group-remove)
-     ("Highlight" . %no-display-method)
+     ("Highlight" . %highlight-method)
      ("Update" . %no-display-method)
      ("Delete" . %delete-dictionary-object-method))
     (:registered-applications ("Add" . %registered-applications-add))
@@ -1063,6 +1085,7 @@ SummaryInfo is that variable on AutoCAD 2022, and beside it on BricsCAD V27 and 
                             (declare (ignore object args))
                             (signal-unavailable-in-headless host 'select-on-screen)))
      ("AddItems" . ,(lambda (host object args)
+                      (unless (first args) (%automation-error "Automation Error. AddItems needs an array of objects."))
                       (%selection-add-handles
                        host object (mapcar (lambda (vla) (%vla-handle host vla))
                                            (%com-list (first args))))))
@@ -1074,7 +1097,7 @@ SummaryInfo is that variable on AutoCAD 2022, and beside it on BricsCAD V27 and 
      ("Erase" . ,(lambda (host object args)
                    (declare (ignore args))
                    (%selection-erase host object)))
-     ("Highlight" . %no-display-method)
+     ("Highlight" . %highlight-method)
      ("Update" . %no-display-method)
      ("Delete" . ,(lambda (host object args)
                     (declare (ignore args))

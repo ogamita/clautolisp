@@ -1,0 +1,132 @@
+product "AutoCAD"
+1 AddLeaderLine 0 -1 -> E : (1 (0 ) )
+2 AddLeaderLine 0 0 -> 1 : (1 (0 1 ) )
+3 AddLeaderLine 0 1 -> E : (1 (0 ) )
+4 AddLeaderLine 0 2 -> E : (1 (0 ) )
+5 AddLeaderLine 0 99 -> E : (1 (0 ) )
+6 AddLeaderLine 0 0.4000 -> 1 : (1 (0 1 ) )
+7 AddLeaderLine 0 0.6000 -> E : (1 (0 ) )
+8 AddLeaderLine 0 1.4000 -> E : (1 (0 ) )
+9 AddLeaderLine 0 "0" -> 1 : (1 (0 1 ) )
+10 AddLeaderLine 0 "1" -> E : (1 (0 ) )
+11 AddLeaderLine 0 "a" -> E : (1 (0 ) )
+12 AddLeaderLine 0 "" -> E : (1 (0 ) )
+13 AddLeaderLine 0 nil -> E : (1 (0 ) )
+14 AddLeaderLine 0 T -> E : (1 (0 ) )
+15 AddLeaderLine 0 :vlax-true -> E : (1 (0 ) )
+16 AddLeaderLine 1 (1.0000 9.0000 0.0000 ) -> E : (1 (0 ) )
+20 SetLeaderLineVertices 0 -1 -> E : v(0.0000 0.0000 0.0000 5.0000 5.0000 0.0000 )
+21 SetLeaderLineVertices 0 0 -> nil : v(1.0000 9.0000 0.0000 5.0000 5.0000 0.0000 )
+22 SetLeaderLineVertices 0 1 -> E : v(0.0000 0.0000 0.0000 5.0000 5.0000 0.0000 )
+23 SetLeaderLineVertices 0 2 -> E : v(0.0000 0.0000 0.0000 5.0000 5.0000 0.0000 )
+24 SetLeaderLineVertices 0 99 -> E : v(0.0000 0.0000 0.0000 5.0000 5.0000 0.0000 )
+25 SetLeaderLineVertices 0 0.4000 -> nil : v(1.0000 9.0000 0.0000 5.0000 5.0000 0.0000 )
+26 SetLeaderLineVertices 0 0.6000 -> E : v(0.0000 0.0000 0.0000 5.0000 5.0000 0.0000 )
+27 SetLeaderLineVertices 0 1.4000 -> E : v(0.0000 0.0000 0.0000 5.0000 5.0000 0.0000 )
+28 SetLeaderLineVertices 0 "0" -> nil : v(1.0000 9.0000 0.0000 5.0000 5.0000 0.0000 )
+29 SetLeaderLineVertices 0 "1" -> E : v(0.0000 0.0000 0.0000 5.0000 5.0000 0.0000 )
+30 SetLeaderLineVertices 0 "a" -> E : v(0.0000 0.0000 0.0000 5.0000 5.0000 0.0000 )
+31 SetLeaderLineVertices 0 "" -> E : v(0.0000 0.0000 0.0000 5.0000 5.0000 0.0000 )
+32 SetLeaderLineVertices 0 nil -> E : v(0.0000 0.0000 0.0000 5.0000 5.0000 0.0000 )
+33 SetLeaderLineVertices 0 T -> E : v(0.0000 0.0000 0.0000 5.0000 5.0000 0.0000 )
+34 SetLeaderLineVertices 0 :vlax-true -> E : v(0.0000 0.0000 0.0000 5.0000 5.0000 0.0000 )
+35 SetLeaderLineVertices 1 (1.0000 9.0000 0.0000 ) -> nil : v(1.0000 9.0000 0.0000 )
+39 RemoveLeaderLine 0 -1 -> E : (1 (0 ) )
+40 RemoveLeaderLine 0 0 -> nil : (0 #<%catch-all-apply-error%> )
+41 RemoveLeaderLine 0 1 -> nil : (1 (0 ) )
+42 RemoveLeaderLine 0 2 -> nil : (1 (0 ) )
+43 RemoveLeaderLine 0 99 -> nil : (1 (0 ) )
+44 RemoveLeaderLine 0 0.4000 -> nil : (0 #<%catch-all-apply-error%> )
+45 RemoveLeaderLine 0 0.6000 -> nil : (1 (0 ) )
+46 RemoveLeaderLine 0 1.4000 -> nil : (1 (0 ) )
+47 RemoveLeaderLine 0 "0" -> nil : (0 #<%catch-all-apply-error%> )
+48 RemoveLeaderLine 0 "1" -> nil : (1 (0 ) )
+49 RemoveLeaderLine 0 "a" -> E : (1 (0 ) )
+50 RemoveLeaderLine 0 "" -> E : (1 (0 ) )
+51 RemoveLeaderLine 0 nil -> E : (1 (0 ) )
+52 RemoveLeaderLine 0 T -> E : (1 (0 ) )
+53 RemoveLeaderLine 0 :vlax-true -> E : (1 (0 ) )
+54 RemoveLeader 0 -1 -> E : (1 (0 ) )
+55 RemoveLeader 0 0 -> nil : (0 #<%catch-all-apply-error%> )
+56 RemoveLeader 0 1 -> E : (1 (0 ) )
+57 RemoveLeader 0 2 -> E : (1 (0 ) )
+58 RemoveLeader 0 99 -> E : (1 (0 ) )
+59 RemoveLeader 0 0.4000 -> nil : (0 #<%catch-all-apply-error%> )
+60 RemoveLeader 0 0.6000 -> E : (1 (0 ) )
+61 RemoveLeader 0 1.4000 -> E : (1 (0 ) )
+62 RemoveLeader 0 "0" -> nil : (0 #<%catch-all-apply-error%> )
+63 RemoveLeader 0 "1" -> E : (1 (0 ) )
+64 RemoveLeader 0 "a" -> E : (1 (0 ) )
+65 RemoveLeader 0 "" -> E : (1 (0 ) )
+66 RemoveLeader 0 nil -> E : (1 (0 ) )
+67 RemoveLeader 0 T -> E : (1 (0 ) )
+68 RemoveLeader 0 :vlax-true -> E : (1 (0 ) )
+69 SetXData 1 (v"OQ-APP" v"abc" ) -> nil : ((1000 . "abc") )
+70 SetXData 1 (v"OQ-APP" v5 ) -> nil : ((1000 . "5") )
+71 SetXData 1 (v"OQ-APP" v5.5000 ) -> nil : ((1000 . "5,5") )
+72 SetXData 1 (v"OQ-APP" v7 ) -> nil : ((1070 . 7) )
+73 SetXData 1 (v"OQ-APP" v7.6000 ) -> nil : ((1070 . 8) )
+74 SetXData 1 (v"OQ-APP" v"7" ) -> nil : ((1070 . 7) )
+75 SetXData 1 (v"OQ-APP" v70000 ) -> E : nil
+76 SetXData 1 (v"OQ-APP" v70000 ) -> nil : ((1071 . 70000) )
+77 SetXData 1 (v"OQ-APP" v2 ) -> nil : ((1040 . 2.0000) )
+78 SetXData 1 (v"OQ-APP" v"2.5" ) -> E : nil
+79 SetXData 1 (v"OQ-APP" v"0" ) -> nil : ((1003 . "0") )
+80 SetXData 1 (v"OQ-APP" v"NO-LAYER" ) -> E : nil
+81 SetXData 1 (v"OQ-APP" v"0" ) -> nil : ((1005 . "0") )
+82 SetXData 1 (v"OQ-APP" v"xyz" ) -> nil : ((1005 . "0") )
+83 SetXData 1 (v"OQ-APP" v"{" v"in" v"}" ) -> nil : ((1002 . "{") (1000 . "in") (1002 . "}") )
+84 SetXData 1 (v"OQ-APP" v"{" v"in" ) -> nil : ((1002 . "{") (1000 . "in") )
+85 SetXData 1 (v"OQ-APP" v"x" ) -> nil : nil
+86 SetXData 1 (v"OQ-NONE" v"abc" ) -> nil : ((1000 . "abc") )
+87 SetXData 1 (v"abc" v"OQ-APP" ) -> E : nil
+88 SetXData 1 (v"OQ-APP" ) -> nil : nil
+89 SetXData 1 (v"OQ-APP" v"" ) -> nil : ((1000 . "") )
+90 SetXData 1 (v"OQ-APP" v2.0000 ) -> E : nil
+91 SetXData 1 (v"OQ-APP" v"one" v"ACAD" v"two" ) -> nil : ((1000 . "one") )
+92 SetXData 1 (v"OQ-APP" ) -> nil : nil
+93 SetXData 1 (v"OQ-APP" v"a" v"b" ) -> E : nil
+94 Add 1 v(7.0000 8.0000 9.0000 ) -> E : E
+95 Add 1 v(0.0000 0.0000 0.0000 ) -> E : E
+96 Add 1 (1.0000 2.0000 ) -> E : E
+97 Add 1 (1.0000 2.0000 3.0000 4.0000 ) -> E : E
+98 Add 1 5.0000 -> E : E
+99 Add 1 "a" -> E : E
+100 Add 1 (7.0000 8.0000 9.0000 ) -> E : E
+101 Add 1 nil -> E : E
+102 Add 1 v(5.0000 0.0000 0.0000 ) -> <AcDbUCSTableRecord> : (v(1.0000 0.0000 0.0000 ) v(0.0000 1.0000 0.0000 ) )
+103 Add 1 v(1.0000 1.0000 0.0000 ) -> E : E
+104 Add 1 v(0.0000 2.0000 0.0000 ) -> E : E
+105 Add 3 "OQ-U" -> <AcDbUCSTableRecord> : 1
+106 Add 3 "" -> E : 1
+107 Add 3 "a|b" -> <AcDbUCSTableRecord> : 2
+108 Add 3 5 -> <AcDbUCSTableRecord> : 3
+109 Add 3 nil -> E : 3
+110 Add 3 " x " -> E : 3
+111 Add 0 "OQ-W" -> <AcDbViewTableRecord> : 1
+112 Add 0 "" -> E : 1
+113 Add 0 "a|b" -> <AcDbViewTableRecord> : 2
+114 Add 0 5 -> <AcDbViewTableRecord> : 3
+115 Add 0 nil -> E : 3
+116 Add 0 " y " -> E : 3
+117 SetGridSpacing 0 5 -> nil : (5.0000 3.0000 )
+118 SetGridSpacing 0 0 -> nil : (0.0000 3.0000 )
+119 SetGridSpacing 0 -1 -> nil : (-1.0000 3.0000 )
+120 SetGridSpacing 0 -1.5000 -> nil : (-1.5000 3.0000 )
+121 SetGridSpacing 0 0.0000 -> nil : (0.0000 3.0000 )
+122 SetGridSpacing 0 2.5000 -> nil : (2.5000 3.0000 )
+123 SetGridSpacing 0 "3" -> nil : (3.0000 3.0000 )
+124 SetGridSpacing 0 "a" -> E : (3.0000 3.0000 )
+125 SetGridSpacing 0 nil -> E : (3.0000 3.0000 )
+126 SetGridSpacing 0 :vlax-true -> nil : (-1.0000 3.0000 )
+127 SetSnapSpacing 1 5 -> nil : (2.0000 5.0000 )
+128 SetSnapSpacing 1 0 -> nil : (2.0000 0.0000 )
+129 SetSnapSpacing 1 -1 -> nil : (2.0000 -1.0000 )
+130 SetSnapSpacing 1 -1.5000 -> nil : (2.0000 -1.5000 )
+131 SetSnapSpacing 1 0.0000 -> nil : (2.0000 0.0000 )
+132 SetSnapSpacing 1 2.5000 -> nil : (2.0000 2.5000 )
+133 SetSnapSpacing 1 "3" -> nil : (2.0000 3.0000 )
+134 SetSnapSpacing 1 "a" -> E : (2.0000 3.0000 )
+135 SetSnapSpacing 1 nil -> E : (2.0000 3.0000 )
+136 SetSnapSpacing 1 :vlax-true -> nil : (2.0000 -1.0000 )
+END
