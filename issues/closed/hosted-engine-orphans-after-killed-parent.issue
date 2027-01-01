@@ -46,5 +46,5 @@ used about 45 % of a core. All were engines of alfe's hosted tests
   =test-ci-sweep-orphan-engines.sh= tests what the sweep leaves alone.
 
 Not covered: why an idle hosted engine uses 45 % of a core
-([[file:../open/deferred-idle-hosted-engine-cpu.issue][deferred-idle-hosted-engine-cpu]]). The load of the orphans may have contributed to
+([[file:deferred-idle-hosted-engine-cpu.issue][deferred-idle-hosted-engine-cpu]]). The load of the orphans may have contributed to
 [[file:../open/hosted-engine-first-request-stall.issue][hosted-engine-first-request-stall]].

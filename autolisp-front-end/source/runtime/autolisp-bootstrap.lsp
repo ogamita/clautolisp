@@ -25,8 +25,7 @@
     ((and (= (type alfe--err) 'STR)
           (/= alfe--err ""))
      alfe--err)
-    ((and (fboundp 'vl-catch-all-error-message)
-          (not (vl-catch-all-error-p
+    ((and (not (vl-catch-all-error-p
                  (setq alfe--msg (vl-catch-all-apply 'vl-catch-all-error-message
                                                (list alfe--err)))))
           ;; AutoCAD answers NIL for some caught errors (BricsCAD ""):
@@ -2150,7 +2149,7 @@
         (setq *AUTOLISP_ERROR_MSG* nil)
         (setq alfe--olderr *error*)
         (setq *error* autolisp-trap-error)
-        (setq alfe--r (funcall alfe--sym-read))
+        (setq alfe--r (eval (list alfe--sym-read)))
         (setq *error* alfe--olderr)
         (setq *AUTOLISP_CAPTURE_STDOUT* nil)
         (if *AUTOLISP_QUIT_REQUESTED*
@@ -2415,23 +2414,32 @@
 ;; like an undefined vlax-sleep -- that error is signalled while resolving
 ;; `command' for the call, BEFORE any vl-catch-all-apply guard is
 ;; established, so it escapes the guard and aborts the protocol read loop.
-;; A clock spin costs CPU but is correct and portable; hosts with a real
-;; sleep (vlax-sleep on BricsCAD) never reach this helper.
-(defun autolisp-busy-wait-ms (alfe--ms / alfe--target)
-  (setq alfe--target (+ (getvar "DATE") (/ (float alfe--ms) 86400000.0)))
-  (while (< (getvar "DATE") alfe--target)
+;; A clock spin takes a whole core, so it is the last resort: see
+;; autolisp-sleep-ms. DATE is the local time: when it goes back (the end of
+;; the summer time) the wait ends instead of lasting for an hour.
+(defun autolisp-busy-wait-ms (alfe--ms / alfe--start alfe--target)
+  (setq alfe--start (getvar "DATE"))
+  (setq alfe--target (+ alfe--start (/ (float alfe--ms) 86400000.0)))
+  (while (and (>= (getvar "DATE") alfe--start) (< (getvar "DATE") alfe--target))
     (setq alfe--target alfe--target)))
 
 (defun autolisp-delay-ms (alfe--ms)
   (autolisp-busy-wait-ms alfe--ms)
   nil)
 
+;; The functions that really sleep: ACET-SYS-SLEEP (Express Tools), which both
+;; products and clautolisp have, and SLEEP, which BricsCAD and clautolisp have.
+;; There is no vlax-sleep in any of them: looked for alone, it left every
+;; waiting engine spinning on the clock (deferred-idle-hosted-engine-cpu).
 (defun autolisp-sleep-ms (alfe--ms / alfe--r)
-  (if (autolisp-host-has-fn "VLAX-SLEEP")
-    (progn
-      (setq alfe--r (vl-catch-all-apply 'vlax-sleep (list alfe--ms)))
-      (if (vl-catch-all-error-p alfe--r)
-        (autolisp-delay-ms alfe--ms)))
+  (setq alfe--r
+    (cond
+      ((autolisp-host-has-fn "ACET-SYS-SLEEP")
+        (vl-catch-all-apply 'acet-sys-sleep (list alfe--ms)))
+      ((autolisp-host-has-fn "SLEEP")
+        (vl-catch-all-apply 'sleep (list alfe--ms)))
+      (T (autolisp-delay-ms alfe--ms))))
+  (if (vl-catch-all-error-p alfe--r)
     (autolisp-delay-ms alfe--ms))
   nil)
 

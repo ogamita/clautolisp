@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.324 / alfe 2.6.324 /
-read-autolisp 2.6.324). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.325 / alfe 2.6.325 /
+read-autolisp 2.6.325). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2428,6 +2428,12 @@ in ~Boolean~ and ~SelectionSet.Select~. ~SetXData~ brings each value to the type
 is no number and a layer that is not there are errors under the AutoCAD dialects. ~SliceSolid~ and ~CheckInterference~ take any
 number but 0 for true under these, only ~:vlax-true~ under the BricsCAD dialects. ~Hatch.Area~ takes a loop inside another one for a
 hole, also when it was added as an outer one. ~UserCoordinateSystems.Add~ takes a number as the name.
+
+*2.6.325*: *alfe: an engine that waits no longer takes a whole core.* Between two requests the engine that alfe hosts looked for
+a function ~vlax-sleep~, which no product has, and then spun on the clock. It now sleeps with ~acet-sys-sleep~, or with ~sleep~
+where only that is there. An idle clautolisp engine went from 100 % of a core to 1 % at most. AutoCAD and BricsCAD run the same
+code. ~DATE~ and ~CDATE~ now have the milliseconds: they changed only once in a second. The exit code of a ~--then~ driver that ended
+just before the session resumed was lost; it counts now.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

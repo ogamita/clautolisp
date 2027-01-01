@@ -195,7 +195,6 @@ session (RESTORED)."
        (is (eq :success (alfe.backend:eval-result-status result))
            "got ~S: ~A" (alfe.backend:eval-result-status result)
            (alfe.backend:eval-result-error-output result))
-       (is (eql 0 alfe.backend.cad-common::*detached-driver-exit-code*))
        (is (eq :resumed alfe.backend.cad-common::*detached-outcome*))
        (is (search "420" (alfe.backend:eval-result-output result)))
        (let ((handover (alfe.protocol.file:read-file-as-string
@@ -204,7 +203,10 @@ session (RESTORED)."
          (is (search "STATUS_FILE=" handover)))
        ;; The at-resume form was request 3: 1 the start-up, 2 the served one.
        (is (search "DONE 3" (alfe.protocol.file:read-current-status session)))
-       (is (alfe.protocol.file::prepare-cad-shutdown session :timeout 30))))))
+       (is (alfe.protocol.file::prepare-cad-shutdown session :timeout 30))
+       ;; The driver may end before or after alfe sees the session resumed.
+       (alfe.backend.cad-common:finish-detached-driver)
+       (is (eql 0 alfe.backend.cad-common::*detached-driver-exit-code*))))))
 
 (test detached-phase-driver-exits-without-resume
   "A driver that exits without ALFE-RESUME: alfe resumes the session itself
