@@ -49,9 +49,27 @@ appearance / behaviour.
    string when no override is present. Bounded, but it is a real DIMSTYLE text
    formatter, not a one-liner.
 
-4. Not associative. Moving or stretching the measured line (grip edit) does not
-   update the dimension -- neither its geometry nor its value follows. Expected:
-   an associative dimension re-measures when its definition points move.
+4. Not associative, and no dimension grips. Moving / stretching / rotating the
+   measured line (grip edit) does NOT update the dimension -- neither its geometry
+   nor its measured value follows (confirmed on macOS 2027-01-01; the dim stays put
+   while the line moves). Reference behaviour, BricsCAD (pjb, the gold standard we
+   target -- two screenshots):
+   - ASSOCIATIVE dimension: the dimension's definition points are bound to the
+     object, so move/stretch/rotate of the object re-measures and re-draws the
+     dimension (geometry AND the number). This is the DIMASSOC=2 associative model:
+     the dimension holds a definition-point association to the measured geometry,
+     and a geometry change fires the re-measure.
+   - Dimension GRIPS ("poignets") on the dimension itself, separate from the
+     object's grips: grips to move the dimension line (its OFFSET distance from the
+     object), grips at the extension-line origins (to change WHAT it measures / the
+     definition points), and a grip on the text (to move the text along / off the
+     line). BricsCAD shows these green grips on the dimension decoration.
+   - A "dimension while dragging" / dynamic-instance option BricsCAD offers when no
+     user dimension is placed (dynamic dimensions shown live during a drag).
+   This is a real subsystem: associative definition-point bindings + reactors that
+   re-measure on geometry change, the dimension grip set, and the live re-draw --
+   sits squarely in cadgui-3-2d-parity, not the count-only selftest scope. Compare
+   against BricsCAD on thalassa for the exact grip set and drag behaviour.
 
 5. After a DIM, clicking shows dashed rectangles (selection window / crossing
    boxes). Confirm this is the intended pickbox/selection-window rubber-band and
