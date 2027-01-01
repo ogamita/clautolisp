@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.160
+#+VERSION: 0.14.161
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -68186,12 +68186,20 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selectio
 - ~snvalid~ leaves ERRNO 1 on AutoCAD when the name is not valid.
 - ~wcmatch~: a backquote at the end of a pattern is itself on AutoCAD, and matches nothing on BricsCAD.
 
+*** Measured: what the mouse and the keys give
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-mouse.lsp~, with ~mouse.ahk~, which posts the events to the window of the drawing). Both give the same, but for the right button in ~grread~.
+- ~grread~: a key gives ~(2 CODE)~, also BACKSPACE (8), TAB (9) and the blank (32); a click ~(3 POINT)~; a move, with the argument ~T~, ~(5 POINT)~. The right button gives ~(25 N)~ on AutoCAD, ~N~ being its place on the screen, and ~(11 0)~ on BricsCAD. An escape is an error.
+- ~getpoint~: RETURN, the blank and the right button give ~nil~; a keyword may be cut; what is no point nor keyword is asked again; an escape is an error.
+- ~getdist~, ~getangle~ and ~getorient~ take two clicks, or one with a base point. ~getint~ asks again after a click. The blank ends ~getstring~, not with ~T~.
+- ~entsel~ on nothing is ~nil~ with ERRNO 7, RETURN ~nil~ with 52. ~nentsel~ of a line in a block gives the matrix as four rows of three, ~nentselp~ as four rows of four.
+- ~(ssget)~: a click on an object takes it; one on nothing is the first corner of a window, or of a crossing one from right to left. RETURN without anything gives ~nil~ and leaves ERRNO at 0. With ~_:S~ one click ends it.
+
 *** Measured: more functions that no probe had called
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-unmeasured-functions-2.lsp~).
 - AutoCAD 2022 has no ~grarc~, ~grfill~, ~vle-nth0~ to ~vle-nth9~, ~acet-clear-temp-graphics~, ~acet-sys-mmouse-down~ nor ~acet-sys-rmouse-down~.
 - ~grarc~ of BricsCAD wants a center, a radius, two angles and a color; a sixth argument is taken, and a radius of 0 or less too. ~grfill~ wants three points or more and a color. ~grfill~ with the color 300 ends BricsCAD V25.
 - ~acet-temp-segment~ wants three points, each of which may be ~nil~, and an integer; it gives the list of the points on AutoCAD. ~acet-blink-and-show-object~ wants a list with an entity.
-- ~acet-ui-progress-safe~ on AutoCAD gives the share of 32767 that its value is of the limit: 3277 for 1 of 10. Beyond the limit it prints, and gives, "acet-ui-progress was not initialized properly.". ~acet-ui-progress~ gives its number, or ~T~ for a text. That of BricsCAD was not measured.
+- ~acet-ui-progress-safe~ on AutoCAD gives the share of 32767 that its value is of the limit: 3277 for 1 of 10. Beyond the limit it prints, and gives, "acet-ui-progress was not initialized properly.". ~acet-ui-progress~ gives its number, or ~T~ for a text. On BricsCAD both put the meter at the whole part of their number, a number less than 0 moves it on by so much, never beyond the limit, and they give where it stands (~probe-unmeasured-functions-3.lsp~).
 - ~acet-spinner~ on AutoCAD gives the text that it prints, a backspace and a sign.
 - ~acet-reg-get~ of a root that is none gives ~nil~; of an empty key an error on AutoCAD, ~nil~ on BricsCAD.
 - ~acet-filename-associated-app~ gives ~nil~ on AutoCAD and the program for texts on BricsCAD for a file that is not there.

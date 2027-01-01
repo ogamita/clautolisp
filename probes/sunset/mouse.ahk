@@ -1,0 +1,114 @@
+; mouse.ahk DIR HWND -- sends mouse events and keys to the drawing window HWND of a CAD, as the file DIR\ask.txt says.
+; Clicks are posted to the drawing alone, keys to the window of the same program that has its keyboard focus: neither the
+; pointer of the user nor another program is touched, and nothing outside the drawing is ever clicked.
+; Lines: wait MS | move X Y | click X Y | rclick X Y | char CODE | key CODE | guard MS ; X and Y in thousandths of the window.
+; guard sends an escape when DIR\results.txt has not grown in that time since the file of orders was read.
+; What was done goes to DIR\mouse.log. It ends with the file DIR\mouse-end.txt, when the window goes, or after 8 minutes.
+#Requires AutoHotkey v2.0
+DetectHiddenWindows(true)
+dir := A_Args[1]
+top := Integer(A_Args[2])
+log(s) => FileAppend(s "`n", dir "\mouse.log")
+size(h, &w, &t) {
+    r := Buffer(16, 0)
+    DllCall("GetClientRect", "ptr", h, "ptr", r)
+    w := NumGet(r, 8, "int")
+    t := NumGet(r, 12, "int")
+}
+; the drawing is the greatest visible window inside
+view := top
+size(top, &vw, &vh)
+best := 0
+log("top " WinGetClass(top) " " vw "x" vh)
+for c in WinGetControlsHwnd(top) {
+    size(c, &w, &t)
+    seen := DllCall("IsWindowVisible", "ptr", c, "int")
+    log("child " WinGetClass(c) " " w "x" t " visible " seen)
+    if (seen && w * t > best) {
+        best := w * t
+        view := c
+    }
+}
+size(view, &vw, &vh)
+log("view " WinGetClass(view) " " vw "x" vh)
+; the view of BricsCAD takes the mouse from its frame; that of AutoCAD must have been told that it has the focus
+target := WinGetClass(view) = "wxWindowNR" ? DllCall("GetParent", "ptr", view, "ptr") : view
+DllCall("PostMessageW", "ptr", top, "uint", 0x0007, "ptr", 0, "ptr", 0, "int")
+DllCall("PostMessageW", "ptr", view, "uint", 0x0007, "ptr", 0, "ptr", 0, "int")
+bytes() => FileExist(dir "\results.txt") ? FileGetSize(dir "\results.txt") : 0
+post(m, wp, x, y) => DllCall("PostMessageW", "ptr", target, "uint", m, "ptr", wp, "ptr", (y << 16) | x, "int")
+; the window of this program that gets the keys; the drawing when it is not inside TOP or its frame
+tid := DllCall("GetWindowThreadProcessId", "ptr", top, "ptr", 0, "uint")
+keys() {
+    g := Buffer(72, 0)
+    NumPut("uint", 72, g)
+    if DllCall("GetGUIThreadInfo", "uint", tid, "ptr", g, "int") {
+        f := NumGet(g, 16, "ptr")
+        if f
+            return f
+    }
+    return view
+}
+log("keys to " WinGetClass(keys()))
+start := A_TickCount
+while (A_TickCount - start < 480000 && !FileExist(dir "\mouse-end.txt") && DllCall("IsWindow", "ptr", top, "int")) {
+    if FileExist(dir "\ask.txt") {
+        text := ""
+        before := 0
+        try {
+            before := bytes()
+            text := FileRead(dir "\ask.txt")
+            FileDelete(dir "\ask.txt")
+        }
+        for line in StrSplit(text, "`n", "`r") {
+            a := StrSplit(line, " ")
+            if (a.Length < 2)
+                continue
+            n := Integer(a[2])
+            x := n * vw // 1000
+            y := a.Length > 2 ? Integer(a[3]) * vh // 1000 : 0
+            try {
+            switch a[1] {
+                case "wait": Sleep(n)
+                case "guard":
+                    t0 := A_TickCount
+                    while (bytes() = before && A_TickCount - t0 < n)
+                        Sleep(50)
+                    if (bytes() = before) {
+                        log("escape")
+                        loop 2 {
+                            DllCall("PostMessageW", "ptr", keys(), "uint", 0x100, "ptr", 27, "ptr", 1, "int")
+                            Sleep(60)
+                            DllCall("PostMessageW", "ptr", keys(), "uint", 0x101, "ptr", 27, "ptr", 0xC0000001, "int")
+                            Sleep(400)
+                        }
+                    }
+                case "move": post(0x200, 0, x, y)
+                case "click":
+                    post(0x200, 0, x, y)
+                    Sleep(50)
+                    post(0x201, 1, x, y)
+                    Sleep(50)
+                    post(0x202, 0, x, y)
+                case "rclick":
+                    post(0x200, 0, x, y)
+                    Sleep(50)
+                    post(0x204, 2, x, y)
+                    Sleep(50)
+                    post(0x205, 0, x, y)
+                case "char": DllCall("PostMessageW", "ptr", keys(), "uint", 0x102, "ptr", n, "ptr", 1, "int")
+                case "key":
+                    DllCall("PostMessageW", "ptr", keys(), "uint", 0x100, "ptr", n, "ptr", 1, "int")
+                    Sleep(50)
+                    DllCall("PostMessageW", "ptr", keys(), "uint", 0x101, "ptr", n, "ptr", 0xC0000001, "int")
+            }
+            log("did " line)
+            } catch as e {
+                log("error at " line ": " e.Message " " e.Extra)
+            }
+        }
+    }
+    Sleep(50)
+}
+log("end")
+ExitApp(0)

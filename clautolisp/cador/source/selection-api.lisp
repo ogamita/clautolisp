@@ -894,8 +894,9 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
 (defmethod host-ssget ((host cador) filter &key mode points)
   ;; Phase-11 supported modes:
   ;;   "X" / "_X"     all entities, optionally filtered.
-  ;;   nil            (interactive pick) — needs a pointer: signals
-  ;;                  UNAVAILABLE-IN-HEADLESS-CONTEXT, code
+  ;;   nil            (interactive pick) — what is typed, when there is an
+  ;;                  input (typed-input.lisp: %SSGET-BY-HAND); without one
+  ;;                  signals UNAVAILABLE-IN-HEADLESS-CONTEXT, code
   ;;                  :host-unavailable-headless (D1 §15). A design
   ;;                  boundary of a headless host, not a gap.
   ;; Other modes (window, crossing, fence, last, previous, etc.)
@@ -933,8 +934,8 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
                 (let ((set (make-pickset :members members)))
                   (cador-register-pickset host set)
                   (pickset->ap set))))))
-      ((null mode-string)
-       (signal-unavailable-in-headless host 'ssget))
+      ((or (null mode-string) (funcall '%by-hand-options mode-string))
+       (funcall '%ssget-by-hand host filter (funcall '%by-hand-options mode-string)))
       ((or (string-equal mode-string "X")
            (string-equal mode-string "_X")
            ;; AutoCAD 2022 takes "XX" and "_XL" for "X"

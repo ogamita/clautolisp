@@ -155,6 +155,7 @@ stages:
   - "**/*.vbs"
   - "**/*.py"
   - "**/*.scr"
+  - "**/*.ahk"
   - "**/*.yml"
   - "**/*.yaml"
   - "**/*.json"
@@ -1533,6 +1534,7 @@ native:pipeline:
         - "**/*.vbs"
         - "**/*.py"
         - "**/*.scr"
+        - "**/*.ahk"
         # CI definitions, configuration and data the lanes read
         - "**/*.yml"
         - "**/*.yaml"

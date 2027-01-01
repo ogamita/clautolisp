@@ -1,0 +1,46 @@
+product "AutoCAD"
+window a number
+driver runs
+1 grread key a -> (2 97 ) errno 0
+2 grread click -> (3 (5.01 5.01 0.00 ) ) errno 0
+3 grread click elsewhere -> (3 (7.35 8.01 0.00 ) ) errno 0
+4 grread move, tracked -> (5 (15.82 0.51 0.00 ) ) errno 0
+5 grread return -> E errno 0
+6 grread backspace -> (2 8 ) errno 0
+7 grread tab -> (2 9 ) errno 0
+8 grread blank -> (2 32 ) errno 0
+9 getpoint click -> (5.01 5.01 0.00 ) errno 0
+10 getpoint from a point -> (7.35 5.01 0.00 ) errno 0
+11 getpoint return -> nil errno 0
+12 getpoint blank -> nil errno 0
+13 getpoint typed -> (3.00 4.00 0.00 ) errno 0
+14 getpoint keyword -> "Abc" errno 0
+15 getpoint another word -> (5.01 6.02 0.00 ) errno 0
+16 getpoint escape -> E errno 0
+17 getcorner -> (7.35 7.01 0.00 ) errno 0
+18 getdist two clicks -> 2.00 errno 0
+19 getdist from a point -> 2.01 errno 0
+20 getangle two clicks -> 1.57 errno 0
+21 getorient from a point -> 1.57 errno 0
+22 getint typed -> 7 errno 0
+23 getint click, then typed -> 7 errno 0
+24 getreal typed -> 1.50 errno 0
+25 getstring blank ends -> "a" errno 0
+26 getstring T -> "a b" errno 0
+27 getkword -> "Bcd" errno 0
+28 entsel circle -> (<CIRCLE> (5.01 7.01 0.00 ) ) errno 0
+29 entsel line -> (<LINE> (2.65 5.01 0.00 ) ) errno 0
+30 entsel nothing -> nil errno 7
+31 entsel return -> nil errno 52
+32 entsel keyword -> "Abc" errno 0
+33 nentsel line of a block -> (<LINE> (5.01 1.51 0.00 ) ((1.00 0.00 0.00 ) (0.00 1.00 0.00 ) (0.00 0.00 1.00 ) (5.00 1.50 0.00 ) ) (<INSERT> ) ) errno 0
+34 nentsel circle -> (<CIRCLE> (5.01 7.01 0.00 ) ) errno 0
+35 nentselp line of a block -> (<LINE> (5.01 1.51 0.00 ) ((1.00 0.00 0.00 5.00 ) (0.00 1.00 0.00 1.50 ) (0.00 0.00 1.00 0.00 ) (0.00 0.00 0.00 1.00 ) ) (<INSERT> ) ) errno 0
+36 ssget two picks -> <set of 2> errno 0
+37 ssget window -> <set of 1> errno 0
+38 ssget crossing -> <set of 2> errno 0
+39 ssget single -> <set of 1> errno 0
+40 ssget return -> nil errno 0
+41 grread right click -> (25 960 ) errno 0
+42 getpoint right click -> nil errno 0
+END
