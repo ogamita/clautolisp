@@ -47,6 +47,22 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (dolist (loop '("(while flag (/ 1 0))" "(repeat n (/ 1 0))" "(foreach x xs (/ 1 0))"
+                  "(foreach x '(1 0) (/ 1 x))" "(setq x 0) (foreach x '(1) x) (/ 1 x)"))
+    (assert (command-hit "ALV-TYPE-003" loop)))
+  (dolist (loop '("(while nil (/ 1 0))" "(repeat 0 (/ 1 0))" "(foreach x '() (/ 1 0))"
+                  "(foreach x '((/ 1 0)) x)" "(setq x 1) (foreach x '(0) x) (/ 1 x)"))
+    (assert (not (command-hit "ALV-TYPE-003" loop))))
+  (assert (command-hit "ALV-RES-102" "(setq f (open \"x\" \"r\")) (repeat 2 (close f))"))
+  (assert (not (command-hit "ALV-RES-001" "(setq f (open \"x\" \"r\")) (repeat 1 (close f))")))
+  (assert (member "Effect analysis budget exhausted"
+                  (analysis-gaps (analyze-string "(repeat 999999)" :advanced '(:max-effect-steps 8)))
+                  :test #'equal))
+  (assert (not (command-hit "ALV-RES-001"
+                            "(setq f (open \"x\" \"w\")) (foreach x xs (write-line x f)) (close f)")))
+  (assert (not (command-hit "ALV-RES-102"
+                            "(repeat 2 (setq f (open \"x\" \"w\")) (close f))")))
+  (assert (command-hit "ALV-TYPE-003" "(setq c t n 1) (while c (setq c nil n 0)) (/ 1 n)"))
   (assert (command-hit "ALV-TYPE-003" "(setq n (if nil 1 0)) (/ 1 n)"))
   (assert (command-hit "ALV-TYPE-003" "(cond (flag (setq n 0)) (t (setq n 2))) (/ 1 n)"))
   (assert (not (command-hit "ALV-TYPE-003" "(cond (t 1) (t (/ 1 0)))")))

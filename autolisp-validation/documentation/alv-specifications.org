@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Iterate definite WHILE prefixes, constant nonnegative integer REPEAT counts and quoted FOREACH lists. Bind the iteration variable after evaluating the sequence and restore the outer binding. For unknown iteration counts, join back edges until stable or the effect budget is exhausted. Never evaluate quoted elements as code.
+
 Evaluate conditional guards in order. Fork on unknown tests. Join nested expression exits by intersecting known bindings and definitely closed handles and taking the union of possible open handles. A test-only COND clause returns the test value.
 
 Record source and primitive candidates discarded by opaque effects. Keep their union across paths as historical evidence only for absent cells. Summaries include possible source edges and unknown effects. Only certain targets authorize arity verdicts or migrations. LOAD checks one or two arguments before invalidating state.

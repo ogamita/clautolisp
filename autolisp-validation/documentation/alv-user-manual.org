@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+WHILE, REPEAT and FOREACH share the effect step budget with surrounding expressions. Known counts and quoted lists are traversed in order. With unknown lengths, the checker considers the empty path and repeated execution. A loop can now expose an unclosed file or a second CLOSE.
+
 IF and COND evaluate each test once and skip unreachable alternatives. When used as values, they retain a result shared by every branch. A file opened on any branch can trigger a leak warning.
 
 For strict, lax and clautolisp, alva checks the arity of LOAD, READ-LINE, FINDFILE, REGAPP, VL-LOAD-COM, VL-ACAD-DEFUN, VL-DOC-EXPORT, VLR-COMMAND-REACTOR and VLR-EDITOR-REACTOR. LOAD does not execute external code. After an opaque call, the report lists uncertain bindings separately from missing names. The Lisp accessor resolution-candidates returns historical candidates across analyzed paths. They cannot establish arity errors or justify rewrites. Coverage remains incomplete.
