@@ -1048,6 +1048,30 @@ order -- the ghost the shell would show before each pick."
                                (< (abs (- (third g) 3.0d0)) 1d-6)))
               (cadgui-grip-points)))))                        ; the centre is now (3,3)
 
+(test cadgui-dim-action-makes-an-associative-dimension-that-follows-the-line
+  ;; The GUI :dim dimensions the line by OBJECT-SELECT (DIMLINEAR "" <pick>), not
+  ;; by its raw endpoint coordinates, so the dimension is ASSOCIATIVE (tied to the
+  ;; line) and follows it. Stretch the line's right endpoint 10->15 and the
+  ;; measured value re-reads as 15 -- a coordinate-only dimension would stand still
+  ;; at 10 (deferred-cadgui-dim-live-rendering: associativity; pjb "moving the line
+  ;; doesn't move its DIM").
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"LINE\" \"0,0\" \"10,0\" \"\")")
+    (let* ((clicks (list (cadgui-point-line 5 0) (cadgui-point-line 5 5) ""))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :dim))                            ; pick the line, place, end
+    (is (member :dimension (cadgui-entity-kinds)))
+    (let* ((host (cadgui-session-host *cadgui-session*))
+           (dim-en (clautolisp.autolisp-host:host-entlast host)))
+      ;; stretch the line's right endpoint (10,0) -> (15,0)
+      (cadgui-invoke-action :eval-command
+        "(command \"STRETCH\" \"_C\" \"9,-2\" \"16,2\" \"\" \"10,0\" \"15,0\")")
+      (let ((data (clautolisp.cador::entity-handle-data
+                   (clautolisp.cador::cador-find-entity-by-handle
+                    host (clautolisp.autolisp-runtime:autolisp-ename-value dim-en)))))
+        (is (< (abs (- 15.0d0 (clautolisp.cador::%group data 42))) 1d-6))))))  ; re-measured to 15
+
 (test cadgui-leader-action-creates-a-leader-with-annotation
   (progn
   ;; LEADER (0,0)-(5,2), then the annotation "Note": an MTEXT plus a :leader entity.

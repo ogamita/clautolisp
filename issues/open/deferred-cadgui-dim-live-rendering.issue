@@ -48,7 +48,22 @@ appearance / behaviour.
    and the small default text height DIMTXT=0.18 being skipped below ~3 px at low
    zoom are separate refinements.)
 
-4. Not associative, and no dimension grips. Moving / stretching / rotating the
+4. ASSOCIATIVITY (the dimension follows the object) -- DONE in clautolisp 2.7.51.
+   cador already had the whole association subsystem (dimension-associations.lisp:
+   ties, ACAD_DIMASSOC, "at the end of each command the dimensions follow the
+   objects it changed") -- verified end to end: an object-mode DIMLINEAR makes an
+   associative dimension, and stretching the line re-measures it (def14 10->15,
+   group 42 10->15). The bug was that the GUI :dim dimensioned a LINE by its RAW
+   ENDPOINT COORDINATES (groups 10/11), and "coordinates alone do not tie". Fix:
+   +cadgui-dim-command+ now dimensions a LINE by OBJECT-SELECT (DIMLINEAR ""
+   <pick>), so the dimension is tied and follows the line. Circle/arc dims (the
+   point-pick DIMRADIUS/DIMDIAMETER) were already associative. Test:
+   actions-tests.lisp
+   cadgui-dim-action-makes-an-associative-dimension-that-follows-the-line.
+   STILL TODO here: the DIMENSION GRIPS (below) and the offset distance (item 1 /
+   the "very close" placement). Original text kept for the grips:
+
+   Not associative, and no dimension grips. Moving / stretching / rotating the
    measured line (grip edit) does NOT update the dimension -- neither its geometry
    nor its measured value follows (confirmed on macOS 2027-01-01; the dim stays put
    while the line moves). Reference behaviour, BricsCAD (pjb, the gold standard we
