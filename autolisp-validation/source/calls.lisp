@@ -338,10 +338,10 @@
                     (invalidate frames "Recursive or excessive LOAD chain"))
                    (t (push forms loading)
                       (unwind-protect (sequence-of forms frames caller) (pop loading))))))
-         (source-load (file form frames caller)
+         (source-load (file form frames caller use)
            (let* ((names (possible-strings file))
                   (path (clautolisp.autolisp-reader:source-span-source-name (object-span form)))
-                  (site (and load-reader
+                  (site (and path
                              (find (list path
                                          (clautolisp.autolisp-reader:source-span-start-line (object-span form))
                                          (clautolisp.autolisp-reader:source-span-start-column (object-span form)))
@@ -353,7 +353,7 @@
                                     (t paths))))
              ;; A site supplies the runtime source only at this exact
              ;; unresolved LOAD. Keep automatic resolution authoritative.
-             (when (and site (not (some #'identity paths)))
+             (when (and load-reader (stringp (fourth site)) (not (some #'identity paths)))
                (let ((source (merge-pathnames (fourth site) (uiop:pathname-directory-pathname path))))
                  (return-from source-load (load-one (when (uiop:file-exists-p source) (namestring (truename source))) frames caller))))
              (when (and (not load-files) (or (not names) (and (rest names) missing))
@@ -363,6 +363,11 @@
                             (format nil "Dynamic LOAD path~@[ (~{~A~^, ~})~]. Supply each possible source with --load-file FILE"
                                     missing)
                             :span (object-span form) :severity :warning))
+             ;; A declared bound applies to every unresolved alternative
+             ;; at this site. Never replace available source with a contract.
+             (when (and (consp (fourth site)) (not (some #'identity candidates)))
+               (setf (resolution-load-effects use) (fourth site))
+               (return-from source-load (apply-writes (second (fourth site)) frames)))
              (if (null (rest candidates))
                  (load-one (first candidates) frames caller)
                  ;; Only what survives all exits is known afterwards.
@@ -374,7 +379,7 @@
                        (setf exits (merge-branch exits namespace frames result))))
                    (setf namespace (restore-branch exits))
                    (branch-state-result exits)))))
-         (primitive-call (name values form frames caller)
+         (primitive-call (name values form frames caller use)
            ;; Retain only resolved primitives, with the API binding at this call.
            (when (and commands (member name '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal))
              (flet ((original (api)
@@ -393,7 +398,7 @@
                                  (make-abstract-cell :value-known-p t
                                                      :value (make-primitive :name api :arity arity))))
                 nil)
-               ((equal name "LOAD") (source-load v form frames caller))
+               ((equal name "LOAD") (source-load v form frames caller use))
                ((equal name "VL-CATCH-ALL-APPLY")
                 (invalidate frames "Indirect VL-CATCH-ALL-APPLY effects"))
                ((and (equal name "STRCAT") values) (concatenate-choices values form))
@@ -432,7 +437,9 @@
          (external-effects (target frames)
            (unless (external-call-effects target)
              (return-from external-effects (invalidate frames "External provider effects unknown")))
-           (dolist (name (getf (external-call-effects target) :writes))
+           (apply-writes (getf (external-call-effects target) :writes) frames))
+         (apply-writes (names frames)
+           (dolist (name names)
              (let ((key (string-upcase name)))
                (multiple-value-bind (cell origin)
                    (resolve-dynamic-cell key frames namespace :complete-chain-p t)
@@ -490,7 +497,7 @@
                 (let ((values (loop for arg in args collect (visit arg frames caller))))
                   (cond
                     ((external-call-p target) (external-effects target frames))
-                    ((primitive-p target) (primitive-call (primitive-name target) values form frames caller))
+                    ((primitive-p target) (primitive-call (primitive-name target) values form frames caller use))
                     ((and (definition-p target) (not literal)
                           (not (eq value (cell-result
                                            (resolve-dynamic-cell (name-of head) frames namespace

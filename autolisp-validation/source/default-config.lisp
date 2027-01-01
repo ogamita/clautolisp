@@ -17,6 +17,7 @@
   :globals ()
   ;; :preserved-functions (\"LOAD\")  ;; --advanced
   ;; :entry-points (\"C:RUN\")  ;; --advanced
+  ;; For an opaque LOAD, replace the source string with (:writes (\"root\")).
   ;; :load-sites ((\"main.lsp\" 9 5 \"../lib/plugin.lsp\"))  ;; --advanced
   ;; :external-functions ((\"path-of\" 1 :writes (\"root\")))  ;; --advanced
   :require-declarations nil

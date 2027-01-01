@@ -1376,7 +1376,11 @@
         (destructuring-bind (caller line column source) row
           (unless (and (stringp caller) (plusp (length caller))
                        (typep line '(integer 1 *)) (typep column '(integer 1 *))
-                       (stringp source) (string-equal "lsp" (pathname-type source))
+                       (or (and (stringp source) (string-equal "lsp" (pathname-type source)))
+                           (and (listp source) (= 2 (length source)) (eq :writes (first source))
+                                (listp (second source))
+                                (every (lambda (item) (and (stringp item) (plusp (length item))))
+                                       (second source))))
                        (not (member (butlast row) seen :test #'equal)))
             (error "Invalid or duplicate LOAD site ~S" row))
           (push (butlast row) seen))))

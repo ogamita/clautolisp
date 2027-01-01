@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+When no source is available, use =:load-sites (("main.lsp" 9 5 (:writes ("root"))))= with --advanced only if every possible library at this site changes at most the listed bindings, including indirect writes. An empty list guarantees no binding changes. The return value remains unknown and dynamic paths still trigger ALV-PROJ-006. Without a declaration, opaque loads invalidate bindings as before.
+
 For OR, alva checks each operand that can be reached. A known true operand stops evaluation, and an uncertain test keeps both possible outcomes. The result is a Boolean, even for an operand such as a path string.
 
 With --advanced, set :entry-points ("C:RUN" "MY-CALLBACK") to check functions called by the host. Each starts independently after project initialization, with unknown argument values and NIL locals. Only known fixed-arity source definitions qualify. Unresolved entries and other unvisited bodies remain coverage gaps.
