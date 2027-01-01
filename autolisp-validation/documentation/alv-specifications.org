@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Record source and primitive candidates discarded by opaque effects. Keep their union across paths as historical evidence only for absent cells. Summaries include possible source edges and unknown effects. Only certain targets authorize arity verdicts or migrations. LOAD checks one or two arguments before invalidating state.
+
 Track writes to OSMODE, ATTREQ, ATTDIA, WIPEOUTFRAME, TEXTSTYLE, CECOLOR and CELTYPE per path. GETVAR can reuse the last known setting while drawing facts survive. Dynamic values mask earlier writes. A possible TEXTSTYLE write invalidates the entry height.
 
 Drop dead bindings at outer statement boundaries and coalesce identical exit states after IF before enforcing the path limit. Preserve source identity, case, handle ownership and pending effects. Skip DEFUN and DEFUN-Q declarations in statement sequences.

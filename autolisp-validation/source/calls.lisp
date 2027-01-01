@@ -27,6 +27,12 @@
   (case (clautolisp.autolisp-reader:autolisp-dialect-name dialect)
     ((:strict :clautolisp :lax)
      (append '(("TERPRI" :range 0 1) ("EVAL" . 1) ("APPEND" . :variadic)
+               ;; AutoLISP Spec function entries. These are arities,
+               ;; not claims of platform availability or successful I/O.
+               ("LOAD" :range 1 2) ("READ-LINE" :range 0 1)
+               ("FINDFILE" . 1) ("REGAPP" . 1) ("VL-LOAD-COM" . 0)
+               ("VL-ACAD-DEFUN" . 1) ("VL-DOC-EXPORT" . 1)
+               ("VLR-COMMAND-REACTOR" . 2) ("VLR-EDITOR-REACTOR" . 2)
                ("DEFUN-Q-LIST-SET" . 2) ("DEFUN-Q-LIST-REF" . 1))
              *core-call-signatures*))
     (:autocad-2026 (cons '("TERPRI" . 0) *core-call-signatures*))
@@ -153,6 +159,10 @@
         (objects (analysis-indexed-objects analysis))
         (reported (make-hash-table :test 'eq))
         (commands (when (analysis-migration analysis) (make-hash-table :test #'eq)))
+        ;; Historical candidates are may-edges only. They never enter
+        ;; lookup, arity verdicts, migration advice or executable data.
+        (lost (make-hash-table :test 'equal))
+        (uncertain nil)
         (generated 0)
         (remaining (advanced-option analysis :max-visits)))
     (loop for (name . arity) in (append (dialect-signatures (analysis-dialect analysis))
@@ -171,7 +181,12 @@
       (setf (gethash name namespace) (make-abstract-cell)))
     (labels
         ((invalidate (frames &optional (reason "Unresolved operator or execution effects"))
-           (coverage-gap analysis reason)
+           (when reason (coverage-gap analysis reason))
+           (maphash (lambda (name cell)
+                      (let ((value (cell-result cell)))
+                        (when (or (definition-p value) (primitive-p value))
+                          (pushnew value (gethash name lost)))))
+                    namespace)
            (clrhash namespace)
            (dolist (frame frames)
              (loop for cell being the hash-values of (invocation-frame-cells frame)
@@ -259,6 +274,8 @@
                      (list name values (original "SETVAR") (original "ENTDEL")))))
            (let ((v (first values)))
              (cond
+               ((equal name "LOAD")
+                (invalidate frames "External LOAD may change bindings"))
                ((and commands (equal name "STRCAT") values
                      (every #'string-literal values)
                      (<= (loop for v in values sum (length (string-literal v))) 256))
@@ -311,7 +328,14 @@
                 :unknown)
                ((eq target :unknown-body) (sink-gap form frames "ALV-CALL-107"))
                ((null arity)
-                (invalidate frames (format nil "Unresolved call to ~A" (name-of head))))
+                (let* ((name (name-of head))
+                       (candidates (and (null cell) (gethash name lost))))
+                  (if candidates
+                      (progn
+                        (setf (resolution-candidates use) candidates)
+                        (pushnew name uncertain :test #'equal)
+                        (invalidate frames nil))
+                      (invalidate frames (format nil "Unresolved call to ~A" name)))))
                ((not (accepts-count-p arity (length args)))
                 (unless (member arity (gethash form reported) :test #'equal)
                   (push arity (gethash form reported))
@@ -542,6 +566,10 @@
       (unless (or (analysis-incomplete-p analysis) (find :error (analysis-diagnostics analysis) :key #'finding-severity))
         (dolist (forms (reverse (analysis-unit-forms analysis)))
           (setf (analysis-last-value analysis) (sequence-of forms nil nil)))))
+    (when uncertain
+      (coverage-gap analysis
+                    (format nil "Bindings uncertain after opaque effects: ~{~A~^, ~}"
+                            (sort uncertain #'string<))))
     (when (getf (analysis-migration analysis) :portability)
       (check-command-names analysis commands))
     (when (member :migration (analysis-migration analysis))

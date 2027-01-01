@@ -47,6 +47,23 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (assert (command-hit "ALV-CALL-002" "(read-line 1 2)" "strict"))
+  (assert (command-hit "ALV-CALL-002" "(load)" "strict"))
+  (let* ((a (analyze-string "(defun f (x) x) (load file) (f) (princ) (external)"
+                            :advanced t))
+         (use (find "F" (analysis-resolutions a)
+                    :key (lambda (r) (and (eq :call (occurrence-kind (resolution-occurrence r)))
+                                          (occurrence-name (resolution-occurrence r))))
+                    :test #'equal)))
+    (assert (null (analysis-diagnostics a)))
+    (assert (not (resolution-target use)))
+    (assert (definition-p (first (resolution-candidates use))))
+    (assert (member "External LOAD may change bindings" (analysis-gaps a) :test #'equal))
+    (assert (member "Unresolved call to EXTERNAL" (analysis-gaps a) :test #'equal))
+    (assert (member "Bindings uncertain after opaque effects: F, PRINC" (analysis-gaps a)
+                    :test #'equal)))
+  (assert (not (command-hit "ALV-CALL-002" "(defun f (x) x) (load file) (f)" "strict")))
+  (assert (command-hit "ALV-CALL-002" "(load file) (defun f (x) x) (f)" "strict"))
   (dolist (name '("OSMODE" "ATTREQ" "ATTDIA" "WIPEOUTFRAME" "CECOLOR" "CELTYPE" "TEXTSTYLE"))
     (let ((a (analyze-string (format nil "(setvar ~S (getvar ~S))" name name) :advanced t)))
       (assert (not (member "Unmodeled system variable" (analysis-gaps a) :test #'equal)))))

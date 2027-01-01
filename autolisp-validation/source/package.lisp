@@ -3,7 +3,7 @@
   (:export
    #:analyze-string #:analyze-files #:analysis #:analysis-diagnostics
    #:analysis-resolutions #:resolution #:resolution-occurrence #:resolution-cell
-   #:resolution-origin #:resolution-caller #:resolution-target #:definition-arity
+   #:resolution-origin #:resolution-caller #:resolution-target #:resolution-candidates #:definition-arity
    #:analysis-definitions #:analysis-occurrences #:analysis-incomplete-p
    #:analysis-gaps #:analysis-dialect #:analysis-code-origins #:analysis-summaries #:summary-arity #:summary-arguments #:summary-results
    #:summary-reads #:summary-writes #:summary-unknown #:summary-component

@@ -45,7 +45,10 @@
                 (setf (gethash d table) (make-summary :definition d :arity (definition-arity d)
                                                        :results '(:unknown)))) vertices))
     (dolist (r (analysis-resolutions analysis))
-      (pushnew (resolution-target r) (gethash (resolution-occurrence r) targets)))
+      ;; Keep NIL alongside possible callees so unknown effects survive.
+      (pushnew (resolution-target r) (gethash (resolution-occurrence r) targets))
+      (dolist (candidate (resolution-candidates r))
+        (pushnew candidate (gethash (resolution-occurrence r) targets))))
     (dolist (u (analysis-occurrences analysis))
       (let ((s (gethash (occurrence-owner u) table)) (name (occurrence-name u)))
         (when s

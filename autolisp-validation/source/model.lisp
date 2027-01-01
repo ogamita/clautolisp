@@ -6,7 +6,7 @@
 (defstruct binding name kind span owner symbol-record)
 (defstruct definition id name kind span bindings certainty arity body list-body)
 (defstruct occurrence name kind span owner binding symbol-record resolution certainty)
-(defstruct resolution occurrence cell origin caller target)
+(defstruct resolution occurrence cell origin caller target candidates)
 (defstruct finding id suggestions fingerprint baseline waivers severity message span path reader-code byte-start byte-end)
 (defstruct analysis dialect command-sites migration advanced cache metrics dependencies units project flow last-value replaced comments audit (summaries (make-hash-table)) code-origins globals require-declarations disabled gaps calls-blocked-p
   (byte-maps (make-hash-table :test 'equal))
