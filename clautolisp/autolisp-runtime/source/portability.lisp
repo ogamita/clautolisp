@@ -1376,12 +1376,16 @@ takes it. The AutoCAD dialects signal, the others do as BricsCAD."
  :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
  :example ": [selection-filter] in C:DEMO: SSGET given a list for a number: an error on AutoCAD, the pair is passed over on BricsCAD"
  :dialects
- "AutoCAD 2022 refuses a filter with a real for a group code or for the integer of a group, a list
-for a number, a point of one coordinate, a group code that does not exist and groups of extended
-data outside of -3; BricsCAD V25 passes over such pairs. A point of two coordinates has the third
-coordinate 0 on AutoCAD, and is passed over on BricsCAD. One relational operator before a point is
-for its first coordinate on AutoCAD; BricsCAD finds nothing with it. An XOR with more than two
-operands finds nothing on AutoCAD. SSNAME with an index beyond 32 bits is an error on AutoCAD, nil
+ "AutoCAD 2022 refuses a filter with a real for a group code or for the integer of a group, a group
+code that does not exist and groups of extended data outside of -3; BricsCAD V25 takes such reals and
+passes over the others. A filter with nothing but lists of two or three numbers, such as
+((10 1.0 2.0)), is taken for points by BricsCAD, which finds everything: add another group. One
+relational operator before a point is for its first coordinate on AutoCAD; BricsCAD compares the whole
+point with = and !=, and finds nothing with the others. Before a direction (210) AutoCAD takes = and !=
+only. After the operator before a number AutoCAD takes *, BricsCAD nothing. The group 38 is the Z of any
+object on AutoCAD; BricsCAD finds it in a LWPOLYLINE only. AutoCAD finds nothing with a handle (5), nor
+with data after the name in a group -3. An XOR with more than two operands finds nothing on AutoCAD.
+SSNAME with an index beyond 32 bits is an error on AutoCAD, nil
 on BricsCAD. REDRAW of a record of a table is nil on AutoCAD, an error on BricsCAD. The dialects of
 BricsCAD do as it does; the others follow AutoCAD."
  :rationale
@@ -1389,6 +1393,8 @@ BricsCAD do as it does; the others follow AutoCAD."
  :references
  '(("probe" . "probes/sunset/probe-selection-functions.lsp")
    ("probe" . "probes/sunset/probe-selection-filters.lsp")
+   ("probe" . "probes/sunset/probe-selection-filters-3.lsp")
+   ("probe" . "probes/sunset/probe-selection-filters-4.lsp")
    ("probe" . "probes/sunset/probe-point-functions.lsp")))
 
 (register-dialect-warning

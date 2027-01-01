@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.152
+#+VERSION: 0.14.153
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -68171,10 +68171,10 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-arrays-a
 *** Measured: selection sets, filters, points and entity names
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selection-functions.lsp~, ~probe-selection-filters.lsp~, ~probe-point-functions.lsp~).
 - Groups that an entity has without their being written are found by a filter: 62 is 256, 6 ~"BYLAYER"~, 48 1.0, 39 0.0, 60 0, 370 -1, 210 (0 0 1); those of a TEXT are 7 ~"Standard"~, 71, 72 and 73 0, 41 1.0, 51 0.0. On BricsCAD 420 is 0 for what has the color of its layer, and a POLYLINE has no 66.
-- Before a point, ~(-4 . ">,=,*")~ has an operator for each coordinate; coordinates without one are free. One operator alone is for the first coordinate on AutoCAD. BricsCAD finds nothing with it, and everything with ~!=~, ~/=~, ~<>~ and ~*~. ~<>~ is ~!=~.
-- A point of two coordinates has 0 for the third on AutoCAD; BricsCAD passes over the pair. In BricsCAD a coordinate that differs by 1e-8 is the same.
-- The value must be of the type of its group: a string, a number, a point, an entity name; otherwise both signal an error. AutoCAD also refuses a real for an integer, a list for a number, a real for the group code, a group code that does not exist, and groups of extended data outside of -3. BricsCAD passes over most of these pairs.
-- ERRNO on AutoCAD for a filter that finds nothing because it is wrong: 56 an operator without its group, or a group left open; 57 an operator after an operator; 58 an unknown operator, also with a space in it; 59 a closer without its opener, or directly after it; 60 the closer of another group; 61 ~<NOT~ without exactly one operand or ~<XOR~ without two; 63 a handle of nothing; 64 an operator before a string; 66 several operators before a number, or ~&~ before a real. BricsCAD leaves 0. It takes ~<XOR~ with three operands.
+- Before a point, ~(-4 . ">,=,*")~ has an operator for each coordinate; coordinates without one are free. One operator alone is for the first coordinate on AutoCAD. BricsCAD compares the whole point with ~=~ and ~!=~, finds nothing with ~<~, ~<=~, ~>~ and ~>=~, and everything with ~*~. ~<>~ and ~/=~ are ~!=~.
+- A point of two coordinates has 0 for the third. In BricsCAD a coordinate that differs by 1e-8 is the same.
+- The value must be of the type of its group: a string, a number, a point, an entity name; otherwise both signal an error. AutoCAD also refuses a real for an integer, a real for the group code, a group code that does not exist, and groups of extended data outside of -3. BricsCAD takes the reals, without their decimals, and passes over the others.
+- ERRNO on AutoCAD for a filter that finds nothing because it is wrong: 56 an operator without its group, or a group left open; 57 an operator after an operator; 58 an unknown operator, also with a space in it; 59 a closer without its opener, or directly after it; 60 the closer of another group; 61 ~<NOT~ without exactly one operand or ~<XOR~ without two; 63 a handle; 64 an operator before a string; 65 before a direction, group 210, another operator than ~=~, ~!=~ and ~*~; 66 several operators before a real, or ~&~ before it; 67 several before an integer. BricsCAD leaves 0. It takes ~<XOR~ with three operands.
 - ~(-3)~ without an application finds nothing.
 - ~ssname~: the fraction of a real index does not count; past the end the answer is ~nil~ and ERRNO stays.
 - ~ssadd~, ~ssdel~, ~ssmemb~, ~entupd~, ~trans~ with the name of a table record or a dictionary: ~nil~, ERRNO 5 on AutoCAD; ~entnext~: 102. ~redraw~: ~nil~ with 5 on AutoCAD, an error on BricsCAD.
@@ -68185,6 +68185,20 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selectio
 - ~textbox~ on AutoCAD: ~nil~ with ERRNO 47 without a text or for an empty one, 36 for the data of another entity, 28 for a style that is not there; BricsCAD gives a box. A height of 0 is as none.
 - ~snvalid~ leaves ERRNO 1 on AutoCAD when the name is not valid.
 - ~wcmatch~: a backquote at the end of a pattern is itself on AutoCAD, and matches nothing on BricsCAD.
+
+*** Measured: filters made at random
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-random-selection-filters.lsp~, ~probe-selection-filters-3.lsp~, ~-4~).
+- A filter with nothing but lists of two or three numbers, such as ~((10 3.0 4.0))~, is a list of points for BricsCAD, and everything is found. With another group, ~((0 . "CIRCLE") (10 3.0 4.0))~, it is a filter.
+- Before a number the first operator counts on AutoCAD, and only ~*~ may follow it: ~(-4 . "=,*")~ is ~=~. BricsCAD finds nothing with several.
+- A direction, group 210, is compared as a whole on both. A 3DFACE, a RAY and an XLINE have none.
+- The group 38 is the Z of the object on AutoCAD. Both ends of a line must satisfy the comparison. It is 0 for the types that were added since release 13: splines, rays, ellipses, MTEXT, leaders, hatches, tolerances. BricsCAD finds a group 38 in lightweight polylines only.
+- In the group 10 of those types Z is 0 for a filter on AutoCAD, wherever they are. On BricsCAD that is so for a 3D polyline.
+- The group 39 is 0 for every entity on AutoCAD; on BricsCAD only for the types with a thickness.
+- An INSERT without attributes has 66 0. An MTEXT has 42 and 43, the size of its text.
+- With a group that an entity has several times, the points of a polyline for instance, any of them will do. On BricsCAD an operator looks at the first only.
+- A handle, group 5, finds nothing on AutoCAD (ERRNO 63). BricsCAD finds the entity when the handle is in capitals and without a zero before it.
+- ~(-3 ("APP" (1070 . 1)))~, with data after the name, finds nothing on AutoCAD; BricsCAD looks for the data.
+- BricsCAD passes over blanks around an operator; on AutoCAD it is then unknown.
 
 *** Measured: special forms and odd arguments
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-30 (~probe-evaluation.lsp~, ~probe-evaluation-2.lsp~).
