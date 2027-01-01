@@ -2061,6 +2061,10 @@ extern "C" cl_object cadgui_request_dialog(cl_object idx_obj, cl_object kind_obj
                 nullptr, caption, QString(),
                 QStringLiteral("Drawing (*.dwg *.dxf);;All files (*)"));
             answer = chosen.toUtf8().constData();       // "" when cancelled
+            // TEMP DIAGNOSTIC (deferred-cadgui-quit-save-reprompt): what the native
+            // save dialog returned, before it is fed back to the parked read.
+            std::fprintf(stderr, "[cadgui] save-as dialog returned '%s' (len %zu)\n",
+                         answer.c_str(), answer.size());
         } else { // KEYWORD
             QMessageBox box;
             box.setWindowTitle(QStringLiteral("cadgui"));

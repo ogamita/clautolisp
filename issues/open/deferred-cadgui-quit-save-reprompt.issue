@@ -1,0 +1,69 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui: bare QUIT -> Yes -> Save As does not save or exit (re-prompts)
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: BUG
+#+DEPENDS:
+#+BRANCH: fix-cadgui-quit-save-prompt
+
+* Symptom (pjb, thalassa, clautolisp 2.7.43, 2027-01-01)
+
+In the live GUI: type =_quit= on a modified UNTITLED drawing -> the
+"Save changes? [Yes/No/Cancel]" dialog -> Yes -> the "Save drawing as:" file
+dialog -> pick a file / Save. The app does NOT exit, and a second =_quit= shows
+the "Save changes? ... the drawing" dialog AGAIN ("the drawing" = still untitled,
+so the save never persisted).
+
+* Evidence
+
+- thalassa log: =_quit= parks KEYWORD "Save changes?" (DIALOG KEYWORD) -> parks
+  STRING "Save drawing as:" (DIALOG FILE FILE T) -> after-command, back to idle,
+  NO exit; later another "Save changes? ... the drawing" (still untitled).
+- The app not exiting means %cmd-quit ABORTED before the exit hook -- i.e. the
+  save-as path came back empty (the (null path)/(equal path "") branch).
+
+* Root cause is NOT in cador / the workspace driver
+
+A HEADLESS reproduction of the exact flow (multidoc driver: open a doc whose
+thunk draws a line then runs (command "QUIT"); drive-step to the KEYWORD park;
+feed "Yes"; drive-step to the STRING park; feed a temp path; drive to done)
+WORKS: aborted=NIL, the file is written, drawing-path is set, DBMOD is cleared,
+and the exit hook fires exactly once. So %cmd-quit (command-file.lisp) and the
+cadgui workspace driver are correct. The bug is in the C++ SHELL's FILE-dialog
+round-trip, which the headless repro bypasses by feeding the path directly.
+
+The untested path: the bare-QUIT sequence is two SEQUENTIAL parked dialogs --
+host-getkword (KEYWORD) THEN host-getstring bound *cador-read-file* (FILE). The
+quitdialog self-test has only the KEYWORD dialog (feeds "No", no file); quitsave
+provides _Y as a TOKEN so it never shows the KEYWORD dialog. Nothing covers
+KEYWORD-then-FILE.
+
+* Suspect: cadgui_request_dialog FILE branch (cadgui-shell.cpp ~2057)
+
+QFileDialog::getSaveFileName(nullptr, ..., "Drawing (*.dwg *.dxf);;All files(*)")
+on macOS returns "" -> answer "" -> cadgui_feed_line feeds "" -> host-getstring
+returns "" -> %cmd-quit aborts. Either getSaveFileName genuinely returns "" (a
+macOS native-dialog / modality / nullptr-parent issue, possibly tied to the
+immediately-preceding KEYWORD QMessageBox), or the fed path does not reach the
+parked read.
+
+* Next step: diagnostics shipped (clautolisp 2.7.46, to be removed after the fix)
+
+- cadgui-shell.cpp: log what getSaveFileName returned
+  ("[cadgui] save-as dialog returned '...' (len N)").
+- command-file.lisp %cmd-quit: log the disposition, the save-as path the read
+  received, whether it aborts/saves, and the drawing state after save
+  ("[cadgui-quit] ...").
+
+Rebuild, rerun the bare-QUIT save flow, read the log: if the dialog line shows an
+empty string, it is the native dialog (fix the shell's getSaveFileName call --
+give it a parent, a default name/dir, a default suffix, or the non-native
+option); if it shows a real path but %cmd-quit still logs path="" then the feed /
+read round-trip drops it. Then fix and remove the diagnostics.
+
+* Add a regression self-test
+
+A shell self-test CADGUI_MDI_QUITSAVEDIALOG driving bare QUIT -> KEYWORD "Yes" ->
+FILE path through the real dialog mechanism (headless feed), asserting the file
+is written and exit is requested -- the KEYWORD-then-FILE sequence the existing
+quit self-tests skip.
