@@ -1,0 +1,66 @@
+product "BricsCAD"
+1 SetCellAlignment (-1 1) -> nil : 9 : 5 5 5 / 5 5 5 / 2 2 2 / 2 2 2 / 
+2 SetCellAlignment (1 -1) -> nil : 9 : 5 5 5 / 9 9 9 / 2 2 2 / 2 2 2 / 
+3 SetCellAlignment (-1 -1) -> nil : 9 : 5 5 5 / 5 5 5 / 2 2 2 / 2 2 2 / 
+4 SetCellAlignment (2 -1) -> nil : 9 : 5 5 5 / 5 5 5 / 9 9 9 / 2 2 2 / 
+5 SetCellAlignment (0 -1) -> nil : 9 : 9 9 9 / 5 5 5 / 2 2 2 / 2 2 2 / 
+6 SetCellAlignment (1 1) -> nil : 9 : 5 5 5 / 5 9 5 / 2 2 2 / 2 2 2 / 
+7 SetCellAlignment (9 1) -> E : E : 5 5 5 / 5 5 5 / 2 2 2 / 2 2 2 / 
+8 SetCellAlignment (1 9) -> E : E : 5 5 5 / 5 5 5 / 2 2 2 / 2 2 2 / 
+9 SetCellAlignment (-2 1) -> E : E : 5 5 5 / 5 5 5 / 2 2 2 / 2 2 2 / 
+10 SetCellAlignment (1 -2) -> E : E : 5 5 5 / 5 5 5 / 2 2 2 / 2 2 2 / 
+11 SetCellTextHeight (-1 1) -> nil : 1.50 : 6.00 1.50 6.00 / 4.50 1.50 4.50 / 4.50 1.50 4.50 / 4.50 1.50 4.50 / 
+12 SetCellTextHeight (1 -1) -> nil : 1.50 : 6.00 6.00 6.00 / 1.50 1.50 1.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 
+13 SetCellTextHeight (-1 -1) -> nil : 1.50 : 6.00 6.00 6.00 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 
+14 SetCellTextHeight (2 -1) -> nil : 1.50 : 6.00 6.00 6.00 / 4.50 4.50 4.50 / 1.50 1.50 1.50 / 4.50 4.50 4.50 / 
+15 SetCellTextHeight (0 -1) -> nil : 1.50 : 1.50 1.50 1.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 
+16 SetCellTextHeight (1 1) -> nil : 1.50 : 6.00 6.00 6.00 / 4.50 1.50 4.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 
+17 SetCellTextHeight (9 1) -> E : E : 6.00 6.00 6.00 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 
+18 SetCellTextHeight (1 9) -> E : E : 6.00 6.00 6.00 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 
+19 SetCellTextHeight (-2 1) -> E : E : 6.00 6.00 6.00 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 
+20 SetCellTextHeight (1 -2) -> E : E : 6.00 6.00 6.00 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 
+21 SetTextHeight 0 -> nil : 0.00 : 6.00 6.00 6.00 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 
+22 SetAlignment 0 -> nil : 1 : 5 5 5 / 5 5 5 / 2 2 2 / 2 2 2 / 
+23 SetTextHeight 1 -> nil : 1.50 : 6.00 6.00 6.00 / 4.50 4.50 4.50 / 1.50 1.50 1.50 / 1.50 1.50 1.50 / 
+24 SetAlignment 1 -> nil : 9 : 5 5 5 / 5 5 5 / 9 9 9 / 9 9 9 / 
+25 SetTextHeight 2 -> nil : 1.50 : 1.50 1.50 1.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 
+26 SetAlignment 2 -> nil : 9 : 9 9 9 / 5 5 5 / 2 2 2 / 2 2 2 / 
+27 SetTextHeight 3 -> nil : 0.00 : 1.50 1.50 1.50 / 4.50 4.50 4.50 / 1.50 1.50 1.50 / 1.50 1.50 1.50 / 
+28 SetAlignment 3 -> nil : 1 : 9 9 9 / 5 5 5 / 9 9 9 / 9 9 9 / 
+29 SetTextHeight 4 -> nil : 1.50 : 6.00 6.00 6.00 / 1.50 1.50 1.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 
+30 SetAlignment 4 -> nil : 9 : 5 5 5 / 9 9 9 / 2 2 2 / 2 2 2 / 
+31 SetTextHeight 5 -> nil : 0.00 : 6.00 6.00 6.00 / 1.50 1.50 1.50 / 1.50 1.50 1.50 / 1.50 1.50 1.50 / 
+32 SetAlignment 5 -> nil : E : 5 5 5 / 9 9 9 / 9 9 9 / 9 9 9 / 
+33 SetTextHeight 6 -> nil : 0.00 : 1.50 1.50 1.50 / 1.50 1.50 1.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 
+34 SetAlignment 6 -> nil : E : 9 9 9 / 9 9 9 / 2 2 2 / 2 2 2 / 
+35 SetTextHeight 7 -> nil : 0.00 : 1.50 1.50 1.50 / 1.50 1.50 1.50 / 1.50 1.50 1.50 / 1.50 1.50 1.50 / 
+36 SetAlignment 7 -> nil : E : 9 9 9 / 9 9 9 / 9 9 9 / 9 9 9 / 
+37 SetTextHeight 8 -> nil : 0.00 : 6.00 6.00 6.00 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 4.50 4.50 4.50 / 
+38 SetAlignment 8 -> E : E : 5 5 5 / 5 5 5 / 2 2 2 / 2 2 2 / 
+39 SetTextHeight -1 -> nil : 0.00 : 1.50 1.50 1.50 / 1.50 1.50 1.50 / 1.50 1.50 1.50 / 1.50 1.50 1.50 / 
+40 SetAlignment -1 -> nil : 1 : 9 9 9 / 9 9 9 / 9 9 9 / 9 9 9 / 
+41 DeleteRows (0 1) -> nil : 3 4
+42 DeleteColumns (0 1) -> nil : 4 3
+43 DeleteRows (0 3) -> nil : 1 4
+44 DeleteColumns (0 3) -> nil : 4 1
+45 DeleteRows (0 4) -> E : 4 4
+46 DeleteColumns (0 4) -> E : 4 4
+47 DeleteRows (0 9) -> E : 4 4
+48 DeleteColumns (0 9) -> E : 4 4
+49 DeleteRows (1 3) -> nil : 1 4
+50 DeleteColumns (1 3) -> nil : 4 1
+51 DeleteRows (1 9) -> nil : 1 4
+52 DeleteColumns (1 9) -> nil : 4 1
+53 DeleteRows (3 1) -> nil : 3 4
+54 DeleteColumns (3 1) -> nil : 4 3
+55 DeleteRows (3 2) -> nil : 3 4
+56 DeleteColumns (3 2) -> nil : 4 3
+57 DeleteRows (4 1) -> E : 4 4
+58 DeleteColumns (4 1) -> E : 4 4
+59 DeleteRows (0 0) -> nil : 4 4
+60 DeleteColumns (0 0) -> nil : 4 4
+61 DeleteRows (1 0) -> nil : 4 4
+62 DeleteColumns (1 0) -> nil : 4 4
+63 DeleteRows (-1 1) -> E : 4 4
+64 DeleteColumns (-1 1) -> E : 4 4
+END

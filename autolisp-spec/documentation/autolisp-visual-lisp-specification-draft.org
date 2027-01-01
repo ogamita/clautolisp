@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.153
+#+VERSION: 0.14.154
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -68185,6 +68185,17 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selectio
 - ~textbox~ on AutoCAD: ~nil~ with ERRNO 47 without a text or for an empty one, 36 for the data of another entity, 28 for a style that is not there; BricsCAD gives a box. A height of 0 is as none.
 - ~snvalid~ leaves ERRNO 1 on AutoCAD when the name is not valid.
 - ~wcmatch~: a backquote at the end of a pattern is itself on AutoCAD, and matches nothing on BricsCAD.
+
+*** Measured: odd arguments of methods of tables and of Utility
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-odd-method-arguments-5.lsp~, ~-6~).
+- ~RealToString~, ~AngleToString~, ~AngleToReal~: the unit -1 is that of the drawing, and so is the precision -1.
+- ~TranslateCoordinates~ from a coordinate system that cannot be used here, such as the paper space from the model, is an error on AutoCAD. From the UCS to the UCS it gives the point on AutoCAD and ends BricsCAD V25.
+- ~SetCellAlignment~ and ~SetCellTextHeight~ with the column -1 are for the whole row. With the row -1 the cells do not change, but for the height on BricsCAD, which goes to the whole column. BricsCAD refuses what is less than -1.
+- ~GetRowHeight~ and ~GetColumnWidth~ of what is not there give 0. ~SetRowHeight~ and ~SetColumnWidth~ refuse 0 and less.
+- ~InsertRows~ and ~InsertColumns~ at -1 add at the end, as with a number too great. A size of 0 is refused, one below 0 is the least there can be.
+- ~DeleteRows~ and ~DeleteColumns~ remove the ones there are when asked for more, from the second on. From the first on, all of them exactly is an error on both; more is one on BricsCAD, and leaves none on AutoCAD. None is an error on AutoCAD.
+- ~GetAlignment~ of several types of rows gives 1 on AutoCAD, ~GetTextHeight~ 0.18; on BricsCAD the height is 0. ~SetAlignment~ of several is an error on AutoCAD.
+- ~TextStyle.SetFont~ refuses ~nil~ for bold and italic.
 
 *** Measured: filters made at random
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-random-selection-filters.lsp~, ~probe-selection-filters-3.lsp~, ~-4~).

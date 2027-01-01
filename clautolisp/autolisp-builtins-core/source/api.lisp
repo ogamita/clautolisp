@@ -11430,6 +11430,16 @@ PLAIN-P for VLAX-PUT and VLAX-INVOKE."
     ("AppendVertex" :numbers) ("GetFitPoint" :integer) ("SetFitPoint" :integer :point) ("AddFitPoint" :integer :point)
     ("DeleteFitPoint" :integer) ("GetControlPoint" :integer) ("SetControlPoint" :integer :point) ("GetWeight" :integer)
     ("SetWeight" :integer :real) ("Rename" :string :string) ("ElevateOrder" :integer) ("AddXRecord" :string) ("AddObject" :string :string)
+    ;; probe-odd-method-arguments-5.lsp, 2027-01-01
+    ("PolarPoint" :point :real :real) ("AngleFromXAxis" :point :point) ("AngleToReal" :string :integer) ("DistanceToReal" :string :integer)
+    ("RealToString" :real :integer :integer) ("AngleToString" :real :integer :integer)
+    ("TranslateCoordinates" :point :integer :integer :integer &optional :point)
+    ("SetText" :integer :integer :string) ("GetText" :integer :integer) ("SetRowHeight" :integer :real) ("SetColumnWidth" :integer :real)
+    ("GetRowHeight" :integer) ("GetColumnWidth" :integer) ("InsertRows" :integer :real :integer) ("InsertColumns" :integer :real :integer)
+    ("DeleteRows" :integer :integer) ("DeleteColumns" :integer :integer) ("SetCellAlignment" :integer :integer :integer)
+    ("GetCellAlignment" :integer :integer) ("SetTextHeight" :integer :real) ("GetTextHeight" :integer)
+    ("SetCellTextHeight" :integer :integer :real) ("GetCellTextHeight" :integer :integer)
+    ("SetPattern" :integer :string) ("Load" :string :string) ("SetFont" :string :boolean :boolean :integer :integer)
     ("Item" :index) ("HandleToObject" :string) ("GetVariable" :string) ("SetVariable" :string :any))
   "Method -> the kinds of its arguments, for those that are the same whatever object has the method; what comes after &OPTIONAL can be left out.")
 

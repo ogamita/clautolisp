@@ -43,10 +43,16 @@
   "The mode of the AutoLISP function: nil, that of the drawing, for -1."
   (if (eql unit -1) nil unit))
 
+(defun %utility-precision (precision method)
+  "The decimals PRECISION, NIL for -1: those of the drawing (probe-odd-method-arguments-5.lsp, 2027-01-01)."
+  (cond ((eql precision -1) nil)
+        ((integerp precision) precision)
+        (t (%utility-error "~A: invalid argument, the precision ~S." method precision))))
+
 (defun %utility-angle-to-real (args)
   (destructuring-bind (string unit) args
     (let ((string (%utility-string string "AngleToReal")))
-      (or (builtin-angtof string (%utility-unit unit 0 4 "AngleToReal"))
+      (or (builtin-angtof string (%utility-default-unit (%utility-unit unit -1 4 "AngleToReal")))
           (%utility-error "AngleToReal: ~S is no angle." (autolisp-string-value string))))))
 
 (defun %utility-distance-to-real (args)
@@ -59,6 +65,11 @@
 (defun %utility-translate (args)
   "TranslateCoordinates(Point, From, To, Displacement [, OCSNormal])."
   (destructuring-bind (point from to displacement &optional normal) args
+    ;; probe-odd-method-arguments-5.lsp, 2027-01-01
+    (unless (or (integerp displacement) (typep displacement 'autolisp-symbol))
+      (%utility-error "TranslateCoordinates: invalid argument, the displacement ~S." displacement))
+    (when (and (eql from 1) (eql to 1))
+      (clautolisp.autolisp-runtime:report-vendor-crash "TranslateCoordinates" "the UCS (1) twice" :bricscad "BricsCAD V25 ends"))
     (flet ((space (number)
              (cond ((member number '(0 1 2 3)) number)
                    ((not (eql number 4))
@@ -66,10 +77,11 @@
                    (normal (%utility-point normal "TranslateCoordinates"))
                    (t (%utility-error "TranslateCoordinates needs the normal of the OCS.")))))
       (%utility-point-variant
-       (builtin-trans (%utility-point point "TranslateCoordinates") (space from) (space to)
-                      (or (eql displacement -1)
-                          (and (typep displacement 'autolisp-symbol)
-                               (string= ":VLAX-TRUE" (autolisp-symbol-name displacement)))))))))
+       (or (builtin-trans (%utility-point point "TranslateCoordinates") (space from) (space to)
+                          (or (eql displacement -1)
+                              (and (typep displacement 'autolisp-symbol)
+                                   (string= ":VLAX-TRUE" (autolisp-symbol-name displacement)))))
+           (%utility-error "TranslateCoordinates: there is no such coordinate system here: ~S." from))))))
 
 (defun %utility-url-p (string)
   (let ((text (string-downcase (autolisp-string-value (%utility-string string "IsURL")))))
@@ -122,14 +134,15 @@ when the user gives none. With BASE the first argument is a point, or none."
            (lambda (args)
              (destructuring-bind (angle unit precision) args
                (builtin-angtos (%utility-real angle "AngleToString")
-                               (%utility-unit unit 0 4 "AngleToString") precision))))
+                               (%utility-default-unit (%utility-unit unit -1 4 "AngleToString"))
+                               (%utility-precision precision "AngleToString")))))
      (cons "DistanceToReal" '%utility-distance-to-real)
      (cons "RealToString"
            (lambda (args)
              (destructuring-bind (value unit precision) args
                (builtin-rtos (%utility-real value "RealToString")
                              (%utility-default-unit (%utility-unit unit -1 5 "RealToString"))
-                             precision t))))
+                             (%utility-precision precision "RealToString") t))))
      (cons "TranslateCoordinates" '%utility-translate)
      (cons "IsURL" (lambda (args) (%utility-boolean (%utility-url-p (first args)))))
      (cons "CreateTypedArray" '%utility-typed-array)
