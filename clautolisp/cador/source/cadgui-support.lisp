@@ -336,6 +336,11 @@ click (the shell feeds (command \"CLAL-PICK\" \"X,Y\") from MdiCanvas::pickFirst
   tokens)
 
 (define-cador-command "CLAL-PICK" '%cmd-clal-pick)
+;; A noun-first pick changes only the selection, no drawing geometry, so it must
+;; not make an undo step -- else a click sits on the undo stack and the next U
+;; undoes the click, not the last real edit (moving / resizing an entity then U
+;; "did nothing"; deferred-cadgui-undo-selection-noise).
+(pushnew "CLAL-PICK" *cador-non-undoable-commands* :test #'string-equal)
 
 ;;; The get-family read-descriptor dynamic vars (*cador-ui-projection*,
 ;;; *cador-read-input-kind*, *cador-read-file*) and the park-META helpers that

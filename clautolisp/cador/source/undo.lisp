@@ -123,14 +123,22 @@ an open group among them is closed."
 
 ;;; --- The operations ---------------------------------------------------
 
+(defparameter *cador-non-undoable-commands* '()
+  "Names of top-level commands that do NOT make an undo step (besides UNDO / U /
+REDO), because they change no drawing geometry -- a pure selection or view
+command. A GUI layer registers its own here: cadgui adds CLAL-PICK (noun-first
+pick), so a click does not sit on the undo stack and a later U undoes the last
+real edit, not the click (deferred-cadgui-undo-selection-noise).")
+
 (defun cador-undo-record-command (host name)
   "Record the undo step of the top-level engine command NAME, about to run.
 UNDO and U are not steps; nothing is recorded inside a group or with UNDO
-disabled."
+disabled, nor for a command registered in *CADOR-NON-UNDOABLE-COMMANDS*."
   (let ((state (%undo-state host)))
     (when (and (undo-state-enabled state)
                (zerop (undo-state-depth state))
-               (not (member name '("UNDO" "U" "REDO") :test #'string-equal)))
+               (not (member name '("UNDO" "U" "REDO") :test #'string-equal))
+               (not (member name *cador-non-undoable-commands* :test #'string-equal)))
       (when (undo-state-one state)
         (setf (undo-state-entries state) '()))
       (setf (undo-state-redos state) '())

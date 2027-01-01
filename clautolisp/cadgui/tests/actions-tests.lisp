@@ -1011,6 +1011,25 @@ order -- the ghost the shell would show before each pick."
                                (< (abs (- (third g) 5.0d0)) 1d-6)))
               (cadgui-grip-points)))))                        ; the (10,0) vertex moved to (10,5)
 
+(test cadgui-undo-reverts-a-grip-edit-across-a-pick-first-click
+  ;; A pick-first click (CLAL-PICK) changes only the selection, not the drawing,
+  ;; so it must NOT sit on the undo stack. Resize a circle (radius 5 -> 8 via
+  ;; CLAL-GRIPEDIT), then click to re-select it, then U once: U must undo the
+  ;; RESIZE (circle back to radius 5), not the click. Before CLAL-PICK was made
+  ;; non-undoable, the click consumed the U and the resize stood
+  ;; (deferred-cadgui-undo-selection-noise -- pjb's "_UNDO does nothing").
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"CIRCLE\" \"0,0\" \"5\")")
+    (cadgui-invoke-action :eval-command "(command \"CLAL-PICK\" \"5,0\")")
+    (cadgui-invoke-action :eval-command "(command \"CLAL-GRIPEDIT\" \"5,0\" \"8,0\")")
+    (cadgui-invoke-action :eval-command "(command \"CLAL-PICK\" \"8,0\")")   ; re-select the resized circle
+    (cadgui-invoke-action :eval-command "(command \"U\")")                    ; undo -- must hit the resize
+    (cadgui-invoke-action :eval-command "(command \"CLAL-PICK\" \"5,0\")")    ; the circle is back on radius 5
+    (is (some (lambda (g) (and (eq (first g) :radius)
+                               (< (abs (- (second g) 5.0d0)) 1d-6)))
+              (cadgui-grip-points)))))
+
 (test cadgui-leader-action-creates-a-leader-with-annotation
   (progn
   ;; LEADER (0,0)-(5,2), then the annotation "Note": an MTEXT plus a :leader entity.

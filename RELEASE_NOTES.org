@@ -1903,6 +1903,12 @@ codec -- is now reported and aborts the quit (the program stays up, the drawing 
 modified) instead of ending silently or re-prompting in a loop. The Save As dialog defaults
 to DXF (the format the cadgui build writes).
 
+*2.7.49*: *cadgui GUI: a pick-first click no longer consumes UNDO.* A noun-first pick
+(clicking an entity to select it) changes only the selection, so it no longer puts a step on
+the undo stack. Moving or resizing an entity and then UNDO now reverses the edit, instead of
+the first UNDO being swallowed by the intervening click. Other non-modifying commands making
+undo steps is a separate follow-on.
+
 *2.7.27*: *Dynamic blocks -- the alignment parameter.* A dynamic block can now carry an
 =:alignment= parameter: it rotates the WHOLE block (every member, no selection) about its
 base point by (value - base-angle) degrees, the outermost orientation applied after the

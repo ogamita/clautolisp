@@ -1,0 +1,41 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui: a pick-first click pollutes the undo stack so U undoes the click, not the edit
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: BUG
+#+DEPENDS:
+#+BRANCH: fix-cadgui-undo-selection-noise
+
+* Symptom (pjb, thalassa, clautolisp 2.7.48, 2027-01-02)
+
+In the live GUI, moving / resizing an entity (a grip edit) then _UNDO "does
+nothing": the entity stays moved / resized.
+
+* Root cause
+
+cador's undo records a :COMMAND snapshot before EVERY top-level command
+(cador-undo-record-command, undo.lisp), whether or not it changes the drawing.
+The cadgui noun-first pick runs as =(command "CLAL-PICK" "X,Y")=, which changes
+only the selection -- no geometry -- but still pushed a :COMMAND undo entry. So a
+click sat on the undo stack, and after a grip edit the GUI's next click meant the
+first U undid the CLICK (a no-op: the snapshot equalled the current drawing),
+leaving the edit in place. A second U would have reached the edit.
+
+* Fix (clautolisp 2.7.49)
+
+- undo.lisp: *CADOR-NON-UNDOABLE-COMMANDS*, a list of top-level command names that
+  make no undo step (besides UNDO / U / REDO), checked in cador-undo-record-command.
+- cador-support.lisp (cadgui): registers CLAL-PICK there.
+
+So a pick-first click no longer sits on the undo stack, and one U undoes the last
+real edit. Test: actions-tests.lisp
+cadgui-undo-reverts-a-grip-edit-across-a-pick-first-click (resize a circle 5->8,
+re-click, U once -> back to 5). cador 131552, cadgui 827 green.
+
+* Follow-on (separate, general)
+
+cador still records an undo step for OTHER non-modifying top-level commands
+(SELECT, ZOOM, PAN, ...). AutoCAD drops a step whose command changed nothing. A
+general fix would drop the undo entry when the command completes with the
+drawing-modification-count unchanged, instead of naming commands. Worth doing if
+more "U did nothing" cases turn up.
