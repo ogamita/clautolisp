@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+When APPLY receives a source lambda and a list of known length, alva checks the callback arity and analyzes its body in the current dynamic context. SET writes to the nearest binding of a known symbol or to the global namespace. An unknown callback, argument list or assignment target still limits coverage.
+
 APPLY takes two arguments. For (apply (function strcat) parts) or a quoted STRCAT, alva checks the binding after evaluating parts. A known list of constant strings can yield a static path. Dynamic or replaced targets still have unknown effects.
 
 Under strict, clautolisp and lax, direct calls to ALERT, READ, CDDR, CADDR, SUBST, TBLSEARCH, VL-PRINC-TO-STRING, VL-PRIN1-TO-STRING, VL-STRING-SUBST, VL-SYMBOL-VALUE, VL-FILE-SYSTIME and VL-LIST* now check argument counts. The analyzer retains function bindings and leaves returned data unknown.

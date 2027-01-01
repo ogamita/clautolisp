@@ -47,6 +47,18 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (let ((a (analyze-string "(defun run (callback) (apply callback (list 'x))) (run (function (lambda (k) (set k 1)))) (if x (car))")))
+    (assert (equal '("ALV-CALL-002") (mapcar #'finding-id (analysis-diagnostics a))))
+    (assert (null (analysis-gaps a))))
+  (assert (command-hit "ALV-CALL-002" "(apply (function (lambda (x) x)) nil)" "strict"))
+  (assert (command-hit "ALV-CALL-002" "(set 'x)" "strict"))
+  (assert (command-hit "ALV-CALL-002" "(defun f (/ car) (set 'car 1)) (f) (car)" "strict"))
+  (assert (not (command-hit "ALV-CALL-002" "(set 'car 1) (car)" "strict")))
+  (assert (not (command-hit "ALV-CALL-002" "(set x 1) (car)" "strict")))
+  (assert (not (command-hit "ALV-CALL-002" "(apply (function (lambda (x) (car))) args)" "strict")))
+  (assert (command-hit "ALV-CALL-002" "(apply (function (lambda (x) (if x (car)))) '(t))" "strict"))
+  (assert (command-hit "ALV-CALL-002" "(defun run (x) (apply (function (lambda () (if x (car)))) nil)) (run t)" "strict"))
+  (assert (not (command-hit "ALV-CALL-002" "(set 'saved (function (lambda () (car))))" "strict")))
   (assert (command-hit "ALV-CALL-002" "(apply (function strcat))" "strict"))
   (dolist (s '("(apply (function strcat) parts) (car)"
                "(apply 'strcat (list a b)) (car)"

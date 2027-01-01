@@ -67,7 +67,7 @@
                     (possible (or resolved matches)))
                (when (or (occurrence-binding u)
                          (and (null resolved) (not (assoc name builtins :test #'equal)))
-                         (member name '("APPLY" "EVAL" "DEFUN-Q-LIST-SET") :test #'equal))
+                         (member name '("APPLY" "SET" "EVAL" "DEFUN-Q-LIST-SET") :test #'equal))
                  (pushnew name (summary-unknown s) :test #'equal))
                (dolist (target possible)
                  (cond ((definition-p target) (pushnew (gethash target table) (summary-callees s)))
