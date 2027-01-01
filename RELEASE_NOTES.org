@@ -1909,6 +1909,11 @@ the undo stack. Moving or resizing an entity and then UNDO now reverses the edit
 the first UNDO being swallowed by the intervening click. Other non-modifying commands making
 undo steps is a separate follow-on.
 
+*2.7.50*: *cadgui GUI: a circle moves by its centre grip.* A grip whose handle is off the
+entity's edge -- a circle's centre (MOVE) grip -- now drags the entity. The grip edit fell
+back to re-picking the entity at the grip location, which for a centre grip is 5+ units from
+the circle, so the drag found nothing; it now uses the already-selected entity.
+
 *2.7.27*: *Dynamic blocks -- the alignment parameter.* A dynamic block can now carry an
 =:alignment= parameter: it rotates the WHOLE block (every member, no selection) about its
 base point by (value - base-angle) degrees, the outermost orientation applied after the

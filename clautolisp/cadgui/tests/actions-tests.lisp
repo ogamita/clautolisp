@@ -1030,6 +1030,24 @@ order -- the ghost the shell would show before each pick."
                                (< (abs (- (second g) 5.0d0)) 1d-6)))
               (cadgui-grip-points)))))
 
+(test cadgui-grip-move-drags-a-circle-by-its-centre-grip
+  ;; A circle's MOVE grip is its CENTRE, 5 units off the edge. The grip drag
+  ;; re-picked the entity at the grab point, and %pick-entity needs the edge, so
+  ;; the centre grip found no entity and the circle did not move. CLAL-GRIPEDIT now
+  ;; falls back to the document's current pick-first entity, so the centre grip
+  ;; translates the whole circle (deferred-cadgui-move-grip-off-geometry -- pjb's
+  ;; "circles cannot be moved, dragging their center does nothing").
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"CIRCLE\" \"0,0\" \"5\")")
+    (cadgui-invoke-action :eval-command "(command \"CLAL-PICK\" \"5,0\")")    ; select via the edge
+    (cadgui-invoke-action :eval-command "(command \"CLAL-GRIPEDIT\" \"0,0\" \"3,3\")")  ; drag the centre grip
+    (cadgui-invoke-action :eval-command "(command \"CLAL-PICK\" \"8,3\")")    ; the moved circle's edge
+    (is (some (lambda (g) (and (eq (first g) :move)
+                               (< (abs (- (second g) 3.0d0)) 1d-6)
+                               (< (abs (- (third g) 3.0d0)) 1d-6)))
+              (cadgui-grip-points)))))                        ; the centre is now (3,3)
+
 (test cadgui-leader-action-creates-a-leader-with-annotation
   (progn
   ;; LEADER (0,0)-(5,2), then the annotation "Note": an MTEXT plus a :leader entity.

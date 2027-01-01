@@ -1,0 +1,31 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui: a MOVE grip off the entity geometry (a circle's centre) does not drag
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: BUG
+#+DEPENDS:
+#+BRANCH: fix-cadgui-move-grip-off-geometry
+
+* Symptom (pjb, thalassa, clautolisp 2.7.49, 2027-01-02)
+
+In the live GUI, a circle cannot be moved: dragging its centre grip does nothing.
+
+* Root cause
+
+%cmd-gripedit (cadgui-support.lisp) re-found the entity to edit by %pick-entity
+at the GRAB POINT. That works for edge grips (a circle's RADIUS grips, a line's
+VERTEX grips) which sit on the geometry, but a circle's MOVE grip is its CENTRE,
+5+ units off the edge, so %pick-entity hit nothing, entity was NIL, and the drag
+did nothing. The same would bite any MOVE grip not on the visible geometry (block
+inserts, etc.).
+
+* Fix (clautolisp 2.7.50)
+
+%cmd-gripedit, when %pick-entity at the grab point finds nothing, falls back to
+the document's current pick-first entity (cador-last-pick) -- the entity whose
+grips are showing and being dragged. %grip-nearest then selects the grip by the
+grab point on that entity, so the centre grip translates the circle.
+
+Test: actions-tests.lisp cadgui-grip-move-drags-a-circle-by-its-centre-grip
+(drag the centre grip (0,0)->(3,3); the circle is then centred (3,3)). cador
+131552/131552, cadgui 828/828 green.

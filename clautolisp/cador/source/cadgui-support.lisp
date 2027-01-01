@@ -311,7 +311,15 @@ drives it as (command \"CLAL-GRIPEDIT\" (entsel) (getpoint)))."
       (if (%entsel-token-p (first tokens))
           (%entsel-entity host (first tokens))
           (let ((p (%command-token-point (first tokens))))
-            (values (and p (%pick-entity host p)) p)))
+            ;; The grab point is a GRIP location, which need not lie on the
+            ;; entity's geometry: a circle's / block's MOVE grip is its centre,
+            ;; 5+ units from the edge, so %pick-entity there hits nothing. Fall
+            ;; back to the document's current pick-first entity -- the one whose
+            ;; grips are showing and being dragged -- so its centre grip moves it
+            ;; (deferred-cadgui-move-grip-off-geometry).
+            (values (and p (or (%pick-entity host p)
+                               (cador-last-pick host (cador-active-document-key host))))
+                    p)))
     (when (and entity pick)
       (pop tokens)
       (let ((dest (%command-token-point (first tokens))))
