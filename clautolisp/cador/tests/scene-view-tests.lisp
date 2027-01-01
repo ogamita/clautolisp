@@ -688,3 +688,17 @@ which carries the parsed span-lines this helper returns, is produced rather than
          (spans (first lines)))
     (is (= 0 (sixth (first spans))))      ; "n" no flags
     (is (= 8 (logand 8 (sixth (second spans)))))))   ; "B" bold bit set
+
+(test scene-dimension-measurement-text-renders-as-mtext-not-a-box
+  ;; A linear dimension expands through %scene-block-items; its block carries an
+  ;; MTEXT with the measured value ("10.0000" for a 10-unit span). Before the
+  ;; block-member TEXT/MTEXT handling was added, a block MTEXT was drawn as its
+  ;; bounding-box polyline -- the empty box pjb saw where the number should be.
+  ;; Now it is emitted as its glyphs, so the measurement shows.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "0,5"))
+    (let* ((prims (%scene-list mock))
+           (mtexts (remove-if-not (lambda (p) (eq (first p) :mtext)) prims)))
+      (is (= 1 (length mtexts)))                        ; exactly one dimension text
+      (is (search "10.0000" (format nil "~S" (first mtexts)))))))  ; the measured value

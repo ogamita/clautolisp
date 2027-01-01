@@ -29,25 +29,24 @@ appearance / behaviour.
    lines at the two endpoints, the dimension line offset parallel to the measured
    direction, arrowheads at each end pointing outward along it.
 
-3. No measurement text. The dimension value (the number, with its unit / format
-   per DIMSTYLE) is not drawn on the dimension line -- an empty RECTANGLE shows
-   where it should be (confirmed on a clean macOS build, 2027-01-01).
-   ROOT CAUSE (diagnosed): the rendering path is fine -- the shell paints TEXT
-   prims (draw_text_prim), and scene-view.lisp emits a :TEXT prim with the glyphs
-   via %scene-text-item ONLY when the TEXT entity's group-1 string is non-empty;
-   an empty string falls to %scene-empty-text-box-item, which is exactly the box
-   drawn. So the dimension's BLOCK text entity is created with an EMPTY group-1
-   string: cador never computes/formats the measurement into it. The dimension
-   ENTITY's group 1 is the user's TEXT OVERRIDE (set only when given,
-   command-dimension.lisp:206 / :675); when it is empty the block text should show
-   the MEASURED value formatted per DIMSTYLE (DIMDEC / DIMLUNIT / DIMPOST /
-   rounding), and that formatting + insertion into the block text entity is the
-   missing piece. FIX LOCATION: the dimension-block builder (the drawn-in-block
-   graphics, annotative-objects.lisp %redrawn-dimension and the %add-dim-* block
-   emitters in command-dimension.lisp) must format the measurement (a DIMDEC/
-   DIMLUNIT length formatter, rtos-like) and put it as the block text entity's
-   string when no override is present. Bounded, but it is a real DIMSTYLE text
-   formatter, not a one-liner.
+3. No measurement text -- FIXED (clautolisp 2.7.45). An empty RECTANGLE showed
+   where the number should be (clean macOS build, 2027-01-01). The earlier guess
+   (empty block text / missing formatter) was WRONG: cador DOES compute and format
+   the measurement -- the dimension block's MTEXT member carries group-1 "10.0000"
+   for a 10-unit span. The real bug was in the RENDERER: %scene-block-items
+   (scene-view.lisp), which expands a dimension's block, drew EVERY non-INSERT
+   member as a polyline of its %scene-entity-points -- and for an MTEXT member
+   that is the bounding box, i.e. the empty box. Standalone TEXT/MTEXT goes
+   through %scene-text-item / %scene-mtext-item (glyphs), but block-member text
+   did not. FIX: %scene-block-items now emits TEXT/MTEXT members as their glyphs
+   (via %scene-text-item / %scene-mtext-item), tagged with the owner handle, with
+   the box + anchor mapped through the block transform (%scene-xform-text-item);
+   it keeps the box only for an empty/unrenderable string. The dimension text now
+   shows. Test: scene-view-tests.lisp
+   scene-dimension-measurement-text-renders-as-mtext-not-a-box. cador 131550,
+   cadgui 826 green. (DIMSTYLE format faithfulness -- DIMDEC/DIMLUNIT/DIMPOST --
+   and the small default text height DIMTXT=0.18 being skipped below ~3 px at low
+   zoom are separate refinements.)
 
 4. Not associative, and no dimension grips. Moving / stretching / rotating the
    measured line (grip edit) does NOT update the dimension -- neither its geometry

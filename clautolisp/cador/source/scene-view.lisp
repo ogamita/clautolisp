@@ -589,42 +589,69 @@ FLAT (X0 Y0 X1 Y1 ...), returning a new flat list of double-floats. FN takes a
         collect (%scene-df (first p))
         collect (%scene-df (second p))))
 
+(defun %scene-xform-text-item (item transform)
+  "ITEM (a :TEXT / :MTEXT display item) with its BOX (field 5, the bounding-box
+points) and its anchor (fields 9 and 10 -- TX/TY for :TEXT, IX/IY for :MTEXT)
+mapped through TRANSFORM. The glyph height, rotation and span contents are left
+as they are: exact for an identity or pure-translation TRANSFORM (the dimension
+block draws in place, and most block text sits at a translation), approximate
+under a scaling or rotating block insert -- the latter is a follow-on."
+  (let ((v (coerce item 'vector)))
+    (setf (aref v 5) (%scene-transform-flat (aref v 5) transform))
+    (let ((a (funcall transform (list (%scene-df (aref v 9)) (%scene-df (aref v 10)) 0.0d0))))
+      (setf (aref v 9) (%scene-df (first a))
+            (aref v 10) (%scene-df (second a))))
+    (coerce v 'list)))
+
 (defun %scene-block-items (host owner-handle name transform)
   "Display items for the members of block NAME, each coordinate mapped through
 TRANSFORM (a function of a 3D point), every item tagged with OWNER-HANDLE (the
 referencing INSERT's handle, for pick correlation). A member that is itself an
-INSERT recurses with a COMPOSED transform, so nested blocks expand too. Members
-keep their own layer and colour. This is the block-expansion peer of the INSERT
-arm of %ENTITY-BOUNDING-BOX: the renderer draws a block reference as its members'
-real geometry, not a bounding-box placeholder."
-  (loop for mh in (%block-entity-handles host name)
-        for member = (cador-find-entity-by-handle host mh)
-        when (and member
-                  (not (entity-handle-deleted-p member))
-                  (clautolisp.drawing:graphical-entity-p member))
-          append (if (eq (entity-handle-kind member) :insert)
-                     (let ((nm (%entity-group-value member 2)))
-                       (if nm
-                           (let ((ip (or (%entity-group-value member 10) '(0.0d0 0.0d0 0.0d0)))
-                                 (xs (coerce (or (%entity-group-value member 41) 1.0d0) 'double-float))
-                                 (ys (coerce (or (%entity-group-value member 42) 1.0d0) 'double-float))
-                                 (zs (coerce (or (%entity-group-value member 43) 1.0d0) 'double-float))
-                                 (rot (coerce (or (%entity-group-value member 50) 0.0d0) 'double-float)))
-                             (%scene-block-items
-                              host owner-handle nm
-                              (lambda (p)
-                                (funcall transform (%transform-block-point p ip xs ys zs rot)))))
-                           '()))
-                     (multiple-value-bind (pts closed) (%scene-entity-points host member)
-                       (when pts
-                         (list (%scene-make-polyline
-                                owner-handle
-                                (%scene-layer-of member)
-                                (let ((aci (%entity-group-value member 62)))
-                                  (if (integerp aci) aci 256))
-                                closed
-                                (%scene-transform-flat pts transform)
-                                (%scene-entity-style host member))))))))
+INSERT recurses with a COMPOSED transform, so nested blocks expand too. A TEXT /
+MTEXT member is emitted as its GLYPHS (the dimension text, block attribute text,
+etc.), not a bounding-box placeholder -- else a dimension's measurement shows as
+an empty box (the block expands through here, identity transform). Members keep
+their own layer and colour. This is the block-expansion peer of the INSERT arm of
+%ENTITY-BOUNDING-BOX: the renderer draws a block reference as its members' real
+geometry, not a bounding-box placeholder."
+  (labels ((member-polyline (member)
+             (multiple-value-bind (pts closed) (%scene-entity-points host member)
+               (when pts
+                 (list (%scene-make-polyline
+                        owner-handle (%scene-layer-of member)
+                        (let ((aci (%entity-group-value member 62)))
+                          (if (integerp aci) aci 256))
+                        closed (%scene-transform-flat pts transform)
+                        (%scene-entity-style host member)))))))
+    (loop for mh in (%block-entity-handles host name)
+          for member = (cador-find-entity-by-handle host mh)
+          when (and member
+                    (not (entity-handle-deleted-p member))
+                    (clautolisp.drawing:graphical-entity-p member))
+            append (case (entity-handle-kind member)
+                     (:insert
+                      (let ((nm (%entity-group-value member 2)))
+                        (if nm
+                            (let ((ip (or (%entity-group-value member 10) '(0.0d0 0.0d0 0.0d0)))
+                                  (xs (coerce (or (%entity-group-value member 41) 1.0d0) 'double-float))
+                                  (ys (coerce (or (%entity-group-value member 42) 1.0d0) 'double-float))
+                                  (zs (coerce (or (%entity-group-value member 43) 1.0d0) 'double-float))
+                                  (rot (coerce (or (%entity-group-value member 50) 0.0d0) 'double-float)))
+                              (%scene-block-items
+                               host owner-handle nm
+                               (lambda (p)
+                                 (funcall transform (%transform-block-point p ip xs ys zs rot)))))
+                            '())))
+                     ((:text :mtext)
+                      ;; the member's glyphs, tagged with OWNER-HANDLE, mapped through
+                      ;; TRANSFORM; keep the box only when it has no renderable text.
+                      (let ((item (if (eq (entity-handle-kind member) :mtext)
+                                      (%scene-mtext-item host owner-handle member)
+                                      (%scene-text-item host owner-handle member))))
+                        (if item
+                            (list (%scene-xform-text-item item transform))
+                            (member-polyline member))))
+                     (t (member-polyline member))))))
 
 (defun %scene-insert-items (host owner-handle entity)
   "Expand INSERT ENTITY into display items for its block members at the insert's
