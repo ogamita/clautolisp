@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.328 / alfe 2.6.328 /
-read-autolisp 2.6.328). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.329 / alfe 2.6.329 /
+read-autolisp 2.6.329). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2456,6 +2456,13 @@ is not there and ~vlax-queueexpr~ of what is no text are errors. ~*push-error-us
 points; BricsCAD gives four points of zeros without a tablet. ~setview~ takes the viewport 0 for the current one. ~vl-bt-off~ gives
 ~T~ when the trace was on. ~acdimenableupdate~, ~vl-hidepromptmenu~ and ~vl-showpromptmenu~ give ~nil~, ~vlisp-import-exsubrs~ its
 first argument, ~vlisp-optimizer~ what it was told.
+
+*2.6.329*: *More functions that no probe had called.* ~grarc~, ~grfill~, ~grclear~, ~acet-temp-segment~,
+~acet-blink-and-show-object~, ~acet-filename-associated-app~, ~acet-acad-refresh~, ~acet-clear-temp-graphics~ and ~vl-arx-import~
+took any argument; they now check them as AutoCAD 2022 and BricsCAD V25 do. Under the AutoCAD dialects ~acet-ui-progress~,
+~acet-ui-progress-safe~ and ~acet-spinner~ give the values of the product, and ~acet-temp-segment~ gives its points.
+~acet-geom-image-bounds~ of what is no image is an error, ~acet-reg-get~ of a root that is none gives ~nil~. ~vle-nth0~ to
+~vle-nth9~ past the end of a dotted list that ends in a symbol give ~nil~.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -318,7 +318,9 @@ all the points, or one for each."
         (%express-set parts))))
  (("ACET-GEOM-IMAGE-BOUNDS") (ename)
   (let ((data (builtin-entget (require-ename ename operator))))
-    (when (string= "IMAGE" (%express-kind data))
+    (unless (string= "IMAGE" (%express-kind data))
+      (signal-builtin-argument-error :invalid-ename operator "~A: the entity is no image." operator))
+    (progn
       (destructuring-bind (wide tall &rest more) (%express-group 13 data)
         (declare (ignore more))
         (let* ((corner (%express-group 10 data)) (u (%express-times (%express-group 11 data) wide)) (v (%express-times (%express-group 12 data) tall))
@@ -422,8 +424,4 @@ all the points, or one for each."
       (signal-builtin-argument-error :invalid-reactor-type operator "~A expects the type of a reactor, got ~S." operator type))
     (when (cddr (assoc kind +reaction-names+))
       (%express-autocad-does-p operator (lambda () (%reactor-type-symbol-name kind)) "the names in another order" "this one"))
-    (mapcar (lambda (name) (intern-autolisp-symbol (concatenate 'string ":VLR-" name))) (%reaction-names-of kind))))
- ;; the meter at the foot of the window: only what it answers
- (("ACET-UI-PROGRESS-INIT") (message limit) (%express-text message operator) (require-number limit operator) (autolisp-true))
- (("ACET-UI-PROGRESS-SAFE") (value) (if (typep value 'autolisp-string) (autolisp-true) (require-number value operator)))
- (("ACET-UI-PROGRESS-DONE") () nil))
+    (mapcar (lambda (name) (intern-autolisp-symbol (concatenate 'string ":VLR-" name))) (%reaction-names-of kind)))))

@@ -14517,11 +14517,12 @@ passes over in all of them (probe-vle-lists.lsp, 2026-12-29). An atom is an erro
   "Emit (defun builtin-vle-nthN (lst) (nth N lst)) so VLE-NTH0
 through VLE-NTH9 share a single source spec without 10 hand-
 written copies. 0-based index; the element at position N or NIL
-if shorter, an error at the end of a dotted list (BricsCAD V25)."
+if shorter. Past the end of a dotted list: an error after a number, NIL after
+a symbol (BricsCAD V25, probe-vle-lists.lsp and probe-unmeasured-functions-2.lsp)."
   `(defun ,(intern (format nil "BUILTIN-VLE-NTH~D" n)) (lst)
      (require-vle-list lst ,(format nil "vle-nth~D" n))
      (multiple-value-bind (elements end) (%vle-elements lst ,(format nil "VLE-NTH~D" n))
-       (when (and end (>= ,n (length elements))) (require-proper-list lst ,(format nil "VLE-NTH~D" n)))
+       (when (and end (not (typep end 'autolisp-symbol)) (>= ,n (length elements))) (require-proper-list lst ,(format nil "VLE-NTH~D" n)))
        (nth ,n elements))))
 
 (define-vle-nth-shortcut 0)
@@ -16741,24 +16742,24 @@ AutoCAD 2025."
   ;; above. Each line below is one family from the inventory.
   '(;; ACET::* internal (8)
     ;; ACET-* (258)
- "ACET-ACAD-REFRESH"
+
  "ACET-APPID-DELETE"
- "ACET-BLINK-AND-SHOW-OBJECT" "ACET-BLK-MATCH"
+ "ACET-BLK-MATCH"
  "ACET-BLKTBL-MATCH"
- "ACET-CLEAR-TEMP-GRAPHICS" "ACET-COPYM"
+ "ACET-COPYM"
  "ACET-COPYTOLAYER" "ACET-DCL-LIST-MAKE"
  "ACET-FILE-READDIALOG"
- "ACET-FILE-WRITEDIALOG" "ACET-FILENAME-ASSOCIATED-APP"
+ "ACET-FILE-WRITEDIALOG"
  "ACET-FSCREEN-TOGGLE"
  "ACET-HELP-TRAP"
  "ACET-LAYTRANS"
- "ACET-SPINNER"
+
  "ACET-SS-DRAG-MOVE" "ACET-SS-DRAG-ROTATE" "ACET-SS-DRAG-SCALE"
  "ACET-SS-FILTER"
- "ACET-TEMP-SEGMENT"
+
  "ACET-UI-GETFILE"
  "ACET-UI-PICKDIR"
- "ACET-UI-PROGRESS"
+
  "ACET-UI-TABLE-NAME-GET"
  "ACET-UI-TABLE-NAME-GET-CMD" "ACET-UI-TABLE-NAME-GET-DLG"
  "ACET-UI-TXTED"
@@ -16776,7 +16777,7 @@ AutoCAD 2025."
     ;; ARX* (5)
     ;; ARXLOAD / ARXUNLOAD are real (they fail, as the products do for a
     ;; missing module: BUILTIN-ARXLOAD).
- "ARX" "AUTOARXLOAD" "VL-ARX-IMPORT"
+ "ARX" "AUTOARXLOAD"
     ;; ACAD* (6) — ACAD_STRLSORT is a real builtin (pure string-list
     ;; sort, see BUILTIN-ACAD-STRLSORT), so it is NOT in this list.
    "ACAD_COLORDLG"
@@ -16794,7 +16795,7 @@ AutoCAD 2025."
     ;; Graphics primitives (GR*) (7)
     ;; GRREAD is no longer a nil stub — it has a real keyboard (code 2)
     ;; implementation (see builtin-grread / host-grread on cador).
- "GRARC" "GRCLEAR" "GRFILL"
+
     ;; Interactive prompts (GET*/INITGET) (5) — ALERT is the real
     ;; impl above and is NOT in this list. GETPROPERTYVALUE landed in
     ;; M2-M5 per the issue text and is excluded here.
