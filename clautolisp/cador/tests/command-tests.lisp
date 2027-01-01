@@ -1111,3 +1111,15 @@ that records the save dispositions it is handed instead of ending."
     (setf (clautolisp.cador:cador-prompt-stream mock) nil)
     (clautolisp.cador::%cmd-quit mock '())
     (is (= 0 (length (funcall calls))))))
+
+(test quit-yes-with-a-failing-save-reports-and-does-not-exit
+  ;; QUIT _Y whose save-as path cannot be written (here a non-existent directory;
+  ;; in the cadgui build a .dwg, which that build has no LibreDWG codec for): the
+  ;; save errors, QUIT reports it and does NOT run the exit hook, and the drawing
+  ;; stays modified -- rather than ending silently with the changes unwritten, or
+  ;; looping because DBMOD stayed set (deferred-cadgui-quit-save-reprompt).
+  (multiple-value-bind (mock calls) (%quit-test-host)
+    (clautolisp.cador::%cmd-quit mock (list "_Y" "/no-such-dir-xyzzy-9137/cannot-write.dxf"))
+    (is (= 0 (length (funcall calls))))                 ; the program did NOT exit
+    (is (plusp (clautolisp.drawing:drawing-dbmod        ; the drawing is still modified
+                (clautolisp.cador:cador-active-drawing mock))))))

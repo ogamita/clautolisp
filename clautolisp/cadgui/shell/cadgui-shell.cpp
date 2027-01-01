@@ -2057,14 +2057,14 @@ extern "C" cl_object cadgui_request_dialog(cl_object idx_obj, cl_object kind_obj
         if (kind == "FILE") {
             QString caption = prompt.empty() ? QStringLiteral("Save drawing as")
                                              : QString::fromUtf8(prompt.c_str());
+            // cadgui writes DXF (this build has no LibreDWG codec), so DXF is the
+            // default format and the default name carries .dxf -- a .dwg save would
+            // error in the engine. The user can still pick .dwg; QUIT then reports
+            // the save failure instead of looping (quit-save-reprompt).
             QString chosen = QFileDialog::getSaveFileName(
-                nullptr, caption, QString(),
-                QStringLiteral("Drawing (*.dwg *.dxf);;All files (*)"));
+                nullptr, caption, QStringLiteral("drawing.dxf"),
+                QStringLiteral("AutoCAD DXF (*.dxf);;AutoCAD Drawing (*.dwg);;All files (*)"));
             answer = chosen.toUtf8().constData();       // "" when cancelled
-            // TEMP DIAGNOSTIC (deferred-cadgui-quit-save-reprompt): what the native
-            // save dialog returned, before it is fed back to the parked read.
-            std::fprintf(stderr, "[cadgui] save-as dialog returned '%s' (len %zu)\n",
-                         answer.c_str(), answer.size());
         } else { // KEYWORD
             QMessageBox box;
             box.setWindowTitle(QStringLiteral("cadgui"));

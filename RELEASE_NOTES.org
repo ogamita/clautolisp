@@ -1897,6 +1897,12 @@ dimension's measured value shows on the dimension line instead of an empty recta
 measurement and formatting were already correct; the block-expansion path was drawing the
 text member's box.
 
+*2.7.48*: *cadgui GUI: QUIT/save handles a failed save, and Save As defaults to DXF.* A save
+that errors during QUIT -- e.g. a .dwg chosen in the cadgui build, which has no LibreDWG
+codec -- is now reported and aborts the quit (the program stays up, the drawing stays
+modified) instead of ending silently or re-prompting in a loop. The Save As dialog defaults
+to DXF (the format the cadgui build writes).
+
 *2.7.27*: *Dynamic blocks -- the alignment parameter.* A dynamic block can now carry an
 =:alignment= parameter: it rotates the WHOLE block (every member, no selection) about its
 base point by (value - base-angle) degrees, the outermost orientation applied after the

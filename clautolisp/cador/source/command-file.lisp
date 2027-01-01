@@ -269,40 +269,41 @@ former return-early behaviour). Nothing is saved or ended until every answer is 
             (let* ((from-token (and tokens (not (%note-input-end (first tokens)))))
                    (text (%quit-answer-text (if from-token (pop tokens)
                                                 (%quit-ask-disposition host drawing)))))
-              ;; TEMP DIAGNOSTIC (deferred-cadgui-quit-save-reprompt): the cadgui
-              ;; log captures *error-output*, so this reveals the exact disposition
-              ;; and save-as path round-tripping from the GUI dialogs. Remove once
-              ;; the bare-QUIT save-as path is fixed.
-              (format *error-output* "~&[cadgui-quit] dbmod drawing; disposition=~S~%" text)
               (cond ((%quit-cancel-answer-p text) (setf aborted t) (return-from decide))
                     ((%yes-answer-p text)
                      (let ((path (clautolisp.drawing:drawing-path drawing)))
                        (unless path
                          (let ((path-token (and tokens (not (%note-input-end (first tokens))))))
                            (setf path (if path-token (pop tokens) (%quit-ask-save-path host))))
-                         (format *error-output* "~&[cadgui-quit] untitled save-as path=~S~%" path)
                          (when (or (null path) (equal path ""))
                            (setf aborted t) (return-from decide)))
                        (push (cons drawing (namestring path)) savings)))
                     ;; No: discard this drawing's changes -- the program still ends.
                     ))))))
-    (format *error-output* "~&[cadgui-quit] aborted=~S savings=~D~%" aborted (length savings))
     (unless aborted
-      (loop for (drawing . path) in (reverse savings)
-            do (format *error-output* "~&[cadgui-quit] saving to ~S~%" path)
-               (cador-save-drawing host drawing path)
-               (format *error-output* "~&[cadgui-quit] saved; drawing-path now ~S dbmod ~S~%"
-                       (clautolisp.drawing:drawing-path drawing) (clautolisp.drawing:drawing-dbmod drawing)))
-      ;; A GUI host (cadgui) installs CADOR-EXIT-HOOK so QUIT / EXIT routes to it rather
-      ;; than ending the process: once the save decisions are resolved, hand control to
-      ;; the hook (host + save disposition, NIL for now) INSTEAD of the AutoLISP QUIT
-      ;; builtin. A headless / standalone host (no hook) ends the program as before.
-      (let ((hook (cador-exit-hook host)))
-        (if hook
-            (funcall hook host nil)
-            (clautolisp.autolisp-runtime:call-autolisp-function
-             (clautolisp.autolisp-runtime:autolisp-symbol-function
-              (clautolisp.autolisp-runtime:intern-autolisp-symbol "QUIT")))))))
+      ;; Save the drawings the user asked to keep. A save that ERRORS -- e.g. a
+      ;; .dwg chosen in a build without the LibreDWG codec (cadgui) -- must not end
+      ;; the program silently with the changes unwritten: report it and keep the
+      ;; drawing modified so the user can choose another format (quit-save-reprompt
+      ;; was this -- a failed .dwg save left DBMOD set, so the next QUIT re-asked).
+      (let ((failed nil))
+        (loop for (drawing . path) in (reverse savings)
+              do (handler-case (cador-save-drawing host drawing path)
+                   (error (condition)
+                     (setf failed t)
+                     (%say "QUIT could not save ~A: ~A" path condition))))
+        ;; A GUI host (cadgui) installs CADOR-EXIT-HOOK so QUIT / EXIT routes to it
+        ;; rather than ending the process: once every save succeeded, hand control
+        ;; to the hook (host + save disposition, NIL for now) INSTEAD of the
+        ;; AutoLISP QUIT builtin. A headless / standalone host (no hook) ends the
+        ;; program as before. A failed save ABORTS the quit (the program stays up).
+        (unless failed
+          (let ((hook (cador-exit-hook host)))
+            (if hook
+                (funcall hook host nil)
+                (clautolisp.autolisp-runtime:call-autolisp-function
+                 (clautolisp.autolisp-runtime:autolisp-symbol-function
+                  (clautolisp.autolisp-runtime:intern-autolisp-symbol "QUIT")))))))))
   tokens)
 
 (defun %unavailable-file-command (what)

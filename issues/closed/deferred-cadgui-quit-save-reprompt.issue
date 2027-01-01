@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: cadgui: bare QUIT -> Yes -> Save As does not save or exit (re-prompts)
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: BUG
 #+DEPENDS:
@@ -67,3 +67,30 @@ A shell self-test CADGUI_MDI_QUITSAVEDIALOG driving bare QUIT -> KEYWORD "Yes" -
 FILE path through the real dialog mechanism (headless feed), asserting the file
 is written and exit is requested -- the KEYWORD-then-FILE sequence the existing
 quit self-tests skip.
+
+* Resolved (clautolisp 2.7.48)
+
+ROOT CAUSE from the live log: the save-as dialog returned a valid path and
+%cmd-quit received it (aborted=NIL, savings=1) and began saving -- to a .DWG file
+(pjb's chosen name, and the dialog's old default) -- but never finished: no
+"saved" line followed. cador-save-drawing ERRORED, because the cadgui build has
+no LibreDWG codec (it deliberately does not depend on drawing-dwg). The error
+propagated, the exit hook was never reached, DBMOD stayed set, and the next QUIT
+re-asked. The headless repro passed because it used .dxf (built in). NOT a
+dialog/feed/threading bug.
+
+FIX:
+- command-file.lisp %cmd-quit: the save loop is wrapped in handler-case; a save
+  that errors is reported (%say) and ABORTS the quit (the program stays up, the
+  drawing stays modified) instead of ending silently / looping. Test:
+  command-tests.lisp quit-yes-with-a-failing-save-reports-and-does-not-exit.
+- cadgui-shell.cpp: the save-as dialog defaults to DXF (AutoCAD DXF filter first,
+  default name drawing.dxf), the format the cadgui build can write; a .dwg pick is
+  still allowed but then reported rather than looping.
+- The 2.7.46 diagnostics (shell + %cmd-quit logging) are removed.
+
+cador 131552/131552 (the five QUIT tests, incl. the new failing-save test).
+Follow-on (separate): cadgui could gain the LibreDWG codec to actually write DWG,
+or map a .dwg save-as to DXF with a notice. Regression self-test for the real
+KEYWORD-then-FILE shell dialog sequence (CADGUI_MDI_QUITSAVEDIALOG) still worth
+adding.
