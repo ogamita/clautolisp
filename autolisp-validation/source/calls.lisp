@@ -33,6 +33,13 @@
      (append '(("TERPRI" :range 0 1) ("EVAL" . 1) ("APPEND" . :variadic)
                ;; AutoLISP Spec function entries. These are arities,
                ;; not claims of platform availability or successful I/O.
+               ;; Spec, corresponding function entries. CDDR uses the
+               ;; unary CxxR family in autolisp-builtins-core/source/api.lisp.
+               ("ALERT" . 1) ("VL-PRINC-TO-STRING" . 1) ("VL-PRIN1-TO-STRING" . 1)
+               ("READ" :range 0 1) ("CDDR" . 1) ("CADDR" . 1) ("SUBST" . 3)
+               ("VL-STRING-SUBST" :range 3 4) ("VL-SYMBOL-VALUE" . 1)
+               ("VL-FILE-SYSTIME" . 1) ("VL-LIST*" . :one-or-more)
+               ("TBLSEARCH" :range 2 3)
                ("LOAD" :range 1 2) ("READ-LINE" :range 0 1)
                ("GETENV" . 1) ("VL-CATCH-ALL-APPLY" . 2) ("VL-CATCH-ALL-ERROR-P" . 1)
                ("FINDFILE" . 1) ("REGAPP" . 1) ("VL-LOAD-COM" . 0)

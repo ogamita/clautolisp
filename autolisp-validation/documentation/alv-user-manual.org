@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Under strict, clautolisp and lax, direct calls to ALERT, READ, CDDR, CADDR, SUBST, TBLSEARCH, VL-PRINC-TO-STRING, VL-PRIN1-TO-STRING, VL-STRING-SUBST, VL-SYMBOL-VALUE, VL-FILE-SYSTIME and VL-LIST* now check argument counts. The analyzer retains function bindings and leaves returned data unknown.
+
 The call analysis stops AND at the first NIL. An unknown operand retains both the early exit and the continuation. AND returns a Boolean, including true for an empty argument list. WCMATCH takes two arguments in the core signature set.
 
 When no source is available, use =:load-sites (("main.lsp" 9 5 (:writes ("root"))))= with --advanced only if every possible library at this site changes at most the listed bindings, including indirect writes. An empty list guarantees no binding changes. The return value remains unknown and dynamic paths still trigger ALV-PROJ-006. Without a declaration, opaque loads invalidate bindings as before.
