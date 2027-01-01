@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Treat LASTPOINT as a point according to the Cador system variable catalogue. Propagate the point type from a known value. A write of uncertain type masks older values.
+
 Resolve exact relative .lsp paths below the source directory without host search or execution. Reject upward traversal, wildcards and escaping symlinks. Cache parsed sources per analysis and interpret them again on each LOAD. For an unknown name, clone the input state for each declared --load-file alternative and merge exits. With no list, issue ALV-PROJ-006 and invalidate bindings.
 
 Interpret a matched LOAD using the indexed forms in caller context. Bound recursive loads. Return the final abstract value, including lambda definitions. Immediate and stored lambdas receive fresh dynamic frames at invocation. Nested DEFUN and DEFUN-Q update the nearest dynamic binding, otherwise the shared namespace.

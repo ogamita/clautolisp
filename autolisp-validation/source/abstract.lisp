@@ -46,14 +46,15 @@
 ;; Types from Cador sysvar-catalogue. Do not assume a drawing default.
 (defparameter *tracked-settings*
   '(("OSMODE" . 32767) ("ATTREQ" . 1) ("ATTDIA" . 1) ("WIPEOUTFRAME" . 2)
-    ("TEXTSTYLE" . :string) ("CECOLOR" . :string) ("CELTYPE" . :string)))
+    ("LASTPOINT" . :point) ("TEXTSTYLE" . :string) ("CECOLOR" . :string) ("CELTYPE" . :string)))
 
 (defun record-setting (state key value)
   (let ((type (cdr (assoc key *tracked-settings* :test #'equal))))
     (when type
       (when (equal key "TEXTSTYLE") (setf (effect-state-style-written-p state) t))
       (let* ((facts (effect-state-facts state))
-             (known (cond ((eq type :string) (if (stringp value) value :unknown))
+             (known (cond ((eq type :point) (if (eq value :point) :point :unknown))
+                          ((eq type :string) (if (stringp value) value :unknown))
                           ((and (consp value) (eq :range (first value))
                                 (integerp (second value)) (= (second value) (third value))
                                 (<= 0 (second value) type)) value)
@@ -504,7 +505,8 @@
                        ((member op '("SQRT" "STRLEN") :test #'equal)
                         (when args
                           (cond ((null v) (issue "ALV-TYPE-002" x "NIL passed to non-NIL operand"))
-                                ((or (and (equal op "SQRT") (or (stringp v) (eq v :pause)))
+                                ((or (eq v :point)
+                                     (and (equal op "SQRT") (or (stringp v) (eq v :pause)))
                                      (and (equal op "STRLEN") (consp v) (eq (car v) :range)))
                                  (issue "ALV-TYPE-001" x "Incompatible operand type"))))
                         :unknown)

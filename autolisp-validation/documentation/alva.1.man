@@ -50,6 +50,7 @@ Without a list ALV-PROJ-006 warns on a dynamic pathname. Known relative
 .B \-\-advanced
 Enable bounded value and effect checks, metrics and configured project
 checks with correctness. Unknown effects may give exit status 2.
+ALV tracks LASTPOINT writes through subsequent GETVAR calls.
 ALV tracks lambdas and the last result of a supplied LOAD source.
 ALV checks loop bodies and follows file ownership across iterations.
 ALV follows IF and COND effects inside expressions and statement sequences.

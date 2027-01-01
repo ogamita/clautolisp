@@ -47,6 +47,12 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (let ((a (analyze-string "(setvar \"LASTPOINT\" p)" :advanced t)))
+    (assert (not (member "Unmodeled system variable" (analysis-gaps a) :test #'equal))))
+  (assert (command-hit "ALV-TYPE-001"
+                       "(setvar \"lastpoint\" '(1 2 3)) (sqrt (getvar \"LASTPOINT\"))"))
+  (assert (not (command-hit "ALV-TYPE-001"
+                            "(setvar \"lastpoint\" p) (sqrt (getvar \"LASTPOINT\"))")))
   (flet ((fixture (name)
            (asdf:system-relative-pathname "autolisp-validation" (concatenate 'string "tests/project/" name))))
     (let ((a (analyze-files (list (fixture "computed-load.lsp")))))
