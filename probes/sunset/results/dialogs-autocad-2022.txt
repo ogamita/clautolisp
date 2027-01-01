@@ -1,0 +1,256 @@
+product "AutoCAD"
+load_dialog -> a number
+new_dialog -> T
+1 (GET_TILE "ed") -> "one"
+2 (GET_TILE "tg") -> "1"
+3 (GET_TILE "pl") -> "1"
+4 (GET_TILE "lb") -> ""
+5 (GET_TILE "rr") -> "r1"
+6 (GET_TILE "r1") -> "1"
+7 (GET_TILE "r2") -> "0"
+8 (GET_TILE "sl") -> "40"
+9 (GET_TILE "im") -> nil
+10 (GET_TILE "ib") -> nil
+11 (GET_TILE "tx") -> "val"
+12 (GET_TILE "bt") -> nil
+13 (GET_TILE "error") -> ""
+14 (GET_TILE "accept") -> nil
+15 (GET_TILE "cancel") -> nil
+16 (GET_TILE "none") -> nil
+17 (GET_TILE "") -> nil
+18 (GET_ATTR "ed" "value") -> "one"
+19 (GET_ATTR "ed" "label") -> "Edit"
+20 (GET_ATTR "ed" "key") -> "ed"
+21 (GET_ATTR "ed" "nosuch") -> ""
+22 (GET_ATTR "tg" "value") -> "1"
+23 (GET_ATTR "tg" "label") -> "Toggle"
+24 (GET_ATTR "tg" "key") -> "tg"
+25 (GET_ATTR "tg" "nosuch") -> ""
+26 (GET_ATTR "pl" "value") -> "1"
+27 (GET_ATTR "pl" "label") -> "Popup"
+28 (GET_ATTR "pl" "key") -> "pl"
+29 (GET_ATTR "pl" "nosuch") -> ""
+30 (GET_ATTR "lb" "value") -> ""
+31 (GET_ATTR "lb" "label") -> "List"
+32 (GET_ATTR "lb" "key") -> "lb"
+33 (GET_ATTR "lb" "nosuch") -> ""
+34 (GET_ATTR "rr" "value") -> ""
+35 (GET_ATTR "rr" "label") -> ""
+36 (GET_ATTR "rr" "key") -> "rr"
+37 (GET_ATTR "rr" "nosuch") -> ""
+38 (GET_ATTR "r1" "value") -> "1"
+39 (GET_ATTR "r1" "label") -> "R1"
+40 (GET_ATTR "r1" "key") -> "r1"
+41 (GET_ATTR "r1" "nosuch") -> ""
+42 (GET_ATTR "r2" "value") -> ""
+43 (GET_ATTR "r2" "label") -> "R2"
+44 (GET_ATTR "r2" "key") -> "r2"
+45 (GET_ATTR "r2" "nosuch") -> ""
+46 (GET_ATTR "sl" "value") -> "40"
+47 (GET_ATTR "sl" "label") -> ""
+48 (GET_ATTR "sl" "key") -> "sl"
+49 (GET_ATTR "sl" "nosuch") -> ""
+50 (GET_ATTR "im" "value") -> ""
+51 (GET_ATTR "im" "label") -> ""
+52 (GET_ATTR "im" "key") -> "im"
+53 (GET_ATTR "im" "nosuch") -> ""
+54 (GET_ATTR "ib" "value") -> ""
+55 (GET_ATTR "ib" "label") -> ""
+56 (GET_ATTR "ib" "key") -> "ib"
+57 (GET_ATTR "ib" "nosuch") -> ""
+58 (GET_ATTR "tx" "value") -> "val"
+59 (GET_ATTR "tx" "label") -> "Text"
+60 (GET_ATTR "tx" "key") -> "tx"
+61 (GET_ATTR "tx" "nosuch") -> ""
+62 (GET_ATTR "bt" "value") -> ""
+63 (GET_ATTR "bt" "label") -> "Push"
+64 (GET_ATTR "bt" "key") -> "bt"
+65 (GET_ATTR "bt" "nosuch") -> ""
+66 (GET_ATTR "error" "value") -> ""
+67 (GET_ATTR "error" "label") -> ""
+68 (GET_ATTR "error" "key") -> "error"
+69 (GET_ATTR "error" "nosuch") -> ""
+70 (GET_ATTR "accept" "value") -> ""
+71 (GET_ATTR "accept" "label") -> "  OK  "
+72 (GET_ATTR "accept" "key") -> "accept"
+73 (GET_ATTR "accept" "nosuch") -> ""
+74 (GET_ATTR "cancel" "value") -> ""
+75 (GET_ATTR "cancel" "label") -> "Annuler"
+76 (GET_ATTR "cancel" "key") -> "cancel"
+77 (GET_ATTR "cancel" "nosuch") -> ""
+78 (GET_ATTR "none" "value") -> ""
+79 (GET_ATTR "none" "label") -> ""
+80 (GET_ATTR "none" "key") -> ""
+81 (GET_ATTR "none" "nosuch") -> ""
+82 (GET_ATTR "" "value") -> ""
+83 (GET_ATTR "" "label") -> ""
+84 (GET_ATTR "" "key") -> ""
+85 (GET_ATTR "" "nosuch") -> ""
+86 (SET_TILE "ed" "two") -> "two"
+87 (GET_TILE "ed") -> "two"
+88 (SET_TILE "ed" "a text of more than ten") -> "a text of more than ten"
+89 (GET_TILE "ed") -> "a text of more than ten"
+90 (SET_TILE "ed" 5) -> E
+91 (GET_TILE "ed") -> "a text of more than ten"
+92 (SET_TILE "ed" 2.5) -> E
+93 (GET_TILE "ed") -> "a text of more than ten"
+94 (SET_TILE "ed" nil) -> E
+95 (GET_TILE "ed") -> "a text of more than ten"
+96 (SET_TILE "tg" "0") -> "0"
+97 (GET_TILE "tg") -> "0"
+98 (SET_TILE "tg" "1") -> "1"
+99 (GET_TILE "tg") -> "1"
+100 (SET_TILE "tg" "5") -> "5"
+101 (GET_TILE "tg") -> "5"
+102 (SET_TILE "tg" "a") -> "a"
+103 (GET_TILE "tg") -> "0"
+104 (SET_TILE "tg" 1) -> E
+105 (GET_TILE "tg") -> "0"
+106 (SET_TILE "pl" "2") -> "2"
+107 (GET_TILE "pl") -> "2"
+108 (SET_TILE "pl" "9") -> "9"
+109 (GET_TILE "pl") -> "2"
+110 (SET_TILE "pl" "-1") -> "-1"
+111 (GET_TILE "pl") -> "2"
+112 (SET_TILE "pl" "") -> ""
+113 (GET_TILE "pl") -> "2"
+114 (SET_TILE "pl" "a") -> "a"
+115 (GET_TILE "pl") -> "0"
+116 (SET_TILE "lb" "0 2") -> "0 2"
+117 (GET_TILE "lb") -> "0 2"
+118 (SET_TILE "lb" "") -> ""
+119 (GET_TILE "lb") -> ""
+120 (SET_TILE "lb" "1") -> "1"
+121 (GET_TILE "lb") -> "1"
+122 (SET_TILE "lb" "7") -> "7"
+123 (GET_TILE "lb") -> "1"
+124 (SET_TILE "rr" "r2") -> "r2"
+125 (GET_TILE "rr") -> "r2"
+126 (SET_TILE "rr" "none") -> nil
+127 (GET_TILE "rr") -> "r2"
+128 (SET_TILE "r1" "1") -> "1"
+129 (GET_TILE "r1") -> "1"
+130 (SET_TILE "r2" "1") -> "1"
+131 (GET_TILE "r2") -> "1"
+132 (SET_TILE "r2" "0") -> "0"
+133 (GET_TILE "r2") -> "0"
+134 (SET_TILE "sl" "55") -> "55"
+135 (GET_TILE "sl") -> "55"
+136 (SET_TILE "sl" "500") -> "500"
+137 (GET_TILE "sl") -> "100"
+138 (SET_TILE "sl" "-5") -> "-5"
+139 (GET_TILE "sl") -> "0"
+140 (SET_TILE "sl" "a") -> "a"
+141 (GET_TILE "sl") -> "0"
+142 (SET_TILE "tx" "other") -> "other"
+143 (GET_TILE "tx") -> "other"
+144 (SET_TILE "tx" "") -> ""
+145 (GET_TILE "tx") -> ""
+146 (SET_TILE "bt" "x") -> "x"
+147 (GET_TILE "bt") -> nil
+148 (SET_TILE "error" "told") -> "told"
+149 (GET_TILE "error") -> "told"
+150 (SET_TILE "none" "x") -> nil
+151 (GET_TILE "none") -> nil
+152 (SET_TILE "" "x") -> nil
+153 (GET_TILE "") -> nil
+154 (SET_TILE 5 "x") -> E
+155 (MODE_TILE "ed" 1) -> nil
+156 (MODE_TILE "ed" 0) -> nil
+157 (MODE_TILE "ed" 2) -> nil
+158 (MODE_TILE "ed" 3) -> nil
+159 (MODE_TILE "im" 4) -> nil
+160 (MODE_TILE "ed" 5) -> nil
+161 (MODE_TILE "ed" 9) -> nil
+162 (MODE_TILE "ed" -1) -> nil
+163 (MODE_TILE "ed" 1.5) -> E
+164 (MODE_TILE "ed" "1") -> E
+165 (MODE_TILE "ed" nil) -> E
+166 (MODE_TILE "none" 1) -> nil
+167 (SET_TILE "pl" "0") -> "0"
+168 (START_LIST "pl") -> "pl"
+169 (ADD_LIST "n1") -> "n1"
+170 (ADD_LIST 5) -> E
+171 (END_LIST) -> nil
+172 (GET_TILE "pl") -> ""
+173 (PROGN (SET_TILE "pl" "4") (GET_TILE "pl")) -> ""
+174 (START_LIST "pl" 2) -> "pl"
+175 (ADD_LIST "n1") -> "n1"
+176 (ADD_LIST 5) -> E
+177 (END_LIST) -> nil
+178 (GET_TILE "pl") -> ""
+179 (PROGN (SET_TILE "pl" "4") (GET_TILE "pl")) -> ""
+180 (START_LIST "pl" 1 1) -> "pl"
+181 (ADD_LIST "n1") -> "n1"
+182 (ADD_LIST 5) -> E
+183 (END_LIST) -> nil
+184 (GET_TILE "pl") -> ""
+185 (PROGN (SET_TILE "pl" "4") (GET_TILE "pl")) -> ""
+186 (START_LIST "pl" 3) -> "pl"
+187 (ADD_LIST "n1") -> "n1"
+188 (ADD_LIST 5) -> E
+189 (END_LIST) -> nil
+190 (GET_TILE "pl") -> ""
+191 (PROGN (SET_TILE "pl" "4") (GET_TILE "pl")) -> ""
+192 (START_LIST "none") -> nil
+193 (ADD_LIST "n1") -> nil
+194 (ADD_LIST 5) -> E
+195 (END_LIST) -> nil
+196 (GET_TILE "pl") -> ""
+197 (PROGN (SET_TILE "pl" "4") (GET_TILE "pl")) -> ""
+198 (START_LIST "ed") -> "ed"
+199 (ADD_LIST "n1") -> "n1"
+200 (ADD_LIST 5) -> E
+201 (END_LIST) -> nil
+202 (GET_TILE "pl") -> ""
+203 (PROGN (SET_TILE "pl" "4") (GET_TILE "pl")) -> ""
+204 (START_LIST "pl" 1 99) -> "pl"
+205 (ADD_LIST "n1") -> "n1"
+206 (ADD_LIST 5) -> E
+207 (END_LIST) -> nil
+208 (GET_TILE "pl") -> ""
+209 (PROGN (SET_TILE "pl" "4") (GET_TILE "pl")) -> ""
+210 (ADD_LIST "late") -> nil
+211 (END_LIST) -> nil
+212 (ACTION_TILE "bt" "(setq a 1)") -> T
+213 (ACTION_TILE "none" "(setq a 1)") -> T
+214 (ACTION_TILE "bt" 5) -> E
+215 (ACTION_TILE "bt" nil) -> E
+216 (ACTION_TILE "bt" "") -> T
+217 (ACTION_TILE "bt" "(") -> T
+218 (CLIENT_DATA_TILE "bt" "data") -> "data"
+219 (CLIENT_DATA_TILE "none" "data") -> nil
+220 (CLIENT_DATA_TILE "bt" 5) -> E
+221 (CLIENT_DATA_TILE "bt" nil) -> E
+222 (< 0 (DIMX_TILE "im")) -> T
+223 (< 0 (DIMY_TILE "im")) -> T
+224 (DIMX_TILE "none") -> 0
+225 (< 0 (DIMX_TILE "ed")) -> T
+226 (START_IMAGE "im") -> "im"
+227 (FILL_IMAGE 0 0 5 5 1) -> 1
+228 (VECTOR_IMAGE 0 0 5 5 2) -> 2
+229 (FILL_IMAGE 0 0 5 5 999) -> 999
+230 (END_IMAGE) -> nil
+231 (START_IMAGE "ib") -> "ib"
+232 (FILL_IMAGE 0 0 5 5 1) -> 1
+233 (VECTOR_IMAGE 0 0 5 5 2) -> 2
+234 (FILL_IMAGE 0 0 5 5 999) -> 999
+235 (END_IMAGE) -> nil
+236 (START_IMAGE "ed") -> "ed"
+237 (FILL_IMAGE 0 0 5 5 1) -> 1
+238 (VECTOR_IMAGE 0 0 5 5 2) -> 2
+239 (FILL_IMAGE 0 0 5 5 999) -> 999
+240 (END_IMAGE) -> nil
+241 (START_IMAGE "none") -> "none"
+242 (FILL_IMAGE 0 0 5 5 1) -> 1
+243 (VECTOR_IMAGE 0 0 5 5 2) -> 2
+244 (FILL_IMAGE 0 0 5 5 999) -> 999
+245 (END_IMAGE) -> nil
+246 (FILL_IMAGE 0 0 5 5 1) -> 1
+247 (VECTOR_IMAGE 0 0 5 5 2) -> 2
+248 (END_IMAGE) -> nil
+249 (SLIDE_IMAGE 0 0 5 5 "no-such") -> "no-such"
+250 (DONE_DIALOG) -> (0 0 )
+251 (TERM_DIALOG) -> nil
+252 (UNLOAD_DIALOG MS-ID) -> nil
+END

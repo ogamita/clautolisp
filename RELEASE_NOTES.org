@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.330 / alfe 2.6.330 /
-read-autolisp 2.6.330). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.331 / alfe 2.6.331 /
+read-autolisp 2.6.331). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2469,6 +2469,14 @@ objects when there is an input (the REPL, ~--mock-input~, a script): a point on 
 the options of a selection work as in a command, RETURN ends it. Until now it was an error. Clicks and keys were sent for the first
 time to AutoCAD 2022 and BricsCAD V25: ~getpoint~, ~getdist~, ~entsel~, ~nentsel~ and the like already gave the same. Under the
 BricsCAD dialects the functions ~acet-ui-progress...~ and ~acet-ui-status~ give the values of the product.
+
+*2.6.331*: *The functions of dialogs in an open dialog.* ~set_tile~ and ~get_tile~ know the kinds of tiles, as AutoCAD 2022 and
+BricsCAD V25 do: a list keeps its choice when the new one is not in it, a slider stays between its limits, the buttons of a radio
+cluster follow each other and the cluster gives the key of the one that is chosen. ~get_tile~ of a button or an image is ~nil~, or
+~"1"~ under the BricsCAD dialects. ~set_tile~ of ~nil~ is an error, and so is a number under the AutoCAD dialects. ~start_image~
+gives the key of the tile, ~done_dialog~ a point, ~client_data_tile~ and ~action_tile~ want a text. ~start_list~ changes the items
+that are there instead of replacing them when it is told to add or to change. A radio button calls its own action, under the
+BricsCAD dialects also that of its cluster.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

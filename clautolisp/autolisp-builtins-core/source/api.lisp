@@ -13369,6 +13369,10 @@ products, 2026-12-18; it was the bare kind, COMMAND)."
 ;;; installed at startup; future GUI backends (Phase 15b+) install
 ;;; their own via dcl-runtime install-default-renderer.
 
+;;; What the functions answer inside a dialog: probe-dialogs.lsp, AutoCAD 2022 and BricsCAD V25, 2027-01-02.
+
+(setf *dcl-bricscad-p* (lambda () (ignore-errors (%bricscad-product-p))))
+
 (defun builtin-load-dialog (path)
   ;; (load_dialog "acad") loads acad.dcl: the extension is assumed when
   ;; omitted -- documented, and measured on AutoCAD 2022 ((load_dialog
@@ -13432,7 +13436,8 @@ products, 2026-12-18; it was the bare kind, COMMAND)."
              (t 1)))
         (id (current-dialog-id)))
     (cond
-      (id (dcl-runtime-done-dialog id s))
+      ;; where the dialog was; there is no screen
+      (id (dcl-runtime-done-dialog id s) (list 0 0))
       (t (list 0 0)))))
 
 ;;; With no active dialog, every tile function answers nil -- before it
@@ -13451,6 +13456,7 @@ NIL when no dialog is active or it has no such tile."
 (defun builtin-action-tile (key callback)
   ;; (action_tile KEY CALLBACK-STRING) -> t on success, nil with no dialog
   (when (current-dialog-id)
+    (require-string callback "ACTION_TILE")
     (dcl-runtime-action-tile
      (current-dialog-id)
      (autolisp-string-value (require-string key "ACTION_TILE"))
@@ -13461,13 +13467,19 @@ NIL when no dialog is active or it has no such tile."
   ;; (set_tile KEY VALUE) -> VALUE; nil with no dialog or no tile KEY
   (let ((id (%dialog-tile-key key "SET_TILE")))
     (when id
-      (dcl-runtime-set-tile
-       id
-       (autolisp-string-value key)
-       (cond
-         ((typep value 'autolisp-string) (autolisp-string-value value))
-         (t (princ-to-string value))))
-      value)))
+      (when (realp value)
+        (%divergence "host-answer" "SET_TILE" "a number" "an error" "its text"))
+      (let* ((name (autolisp-string-value key))
+             (taken (dcl-runtime-set-tile
+                     id name
+                     (if (and (realp value) (%bricscad-product-p))
+                         (if (integerp value) (princ-to-string value) (string-right-trim "." (string-right-trim "0" (format nil "~F" value))))
+                         (autolisp-string-value (require-string value "SET_TILE"))))))
+        ;; for a radio cluster AutoCAD gives nil when it has no such button; BricsCAD gives nil for what is only pressed
+        (case (dcl-runtime-tile-type id name)
+          ((:radio-row :radio-column :boxed-radio-row :boxed-radio-column) (and (or taken (%bricscad-product-p)) value))
+          ((:button :image-button) (and (not (%bricscad-product-p)) value))
+          (t value))))))
 
 (defun builtin-get-tile (key)
   ;; (get_tile KEY) -> string; nil with no dialog or no tile KEY
@@ -13476,8 +13488,8 @@ NIL when no dialog is active or it has no such tile."
     (unless (%bricscad-product-p) (require-string key "GET_TILE")))
   (let ((id (%dialog-tile-key key "GET_TILE")))
     (when id
-      (make-autolisp-string
-       (or (dcl-runtime-get-tile id (autolisp-string-value key)) "")))))
+      (let ((value (dcl-runtime-get-tile id (autolisp-string-value key))))
+        (and value (make-autolisp-string value))))))
 
 (defun builtin-get-attr (key attribute)
   ;; (get_attr KEY ATTRIBUTE) -> the DCL attribute's text as the source
@@ -13498,36 +13510,44 @@ NIL when no dialog is active or it has no such tile."
     (dcl-runtime-mode-tile
      (current-dialog-id)
      (autolisp-string-value (require-string key "MODE_TILE"))
-     (require-int32 mode "MODE_TILE")))
+     (require-int32 (%truncated-index mode "MODE_TILE") "MODE_TILE")))
   nil)
 
-(defun builtin-client-data-tile (key &optional value)
+(defun builtin-client-data-tile (key &optional (value nil value-p))
   ;; (client_data_tile KEY [VALUE])
-  ;; nil with no dialog (BricsCAD V25 / V27)
+  ;; nil with no dialog (BricsCAD V25 / V27); with one AutoCAD gives the text, BricsCAD nil
   (let ((id (current-dialog-id)))
     (when id
       (let ((k (autolisp-string-value (require-string key "CLIENT_DATA_TILE"))))
         (cond
-          (value (dcl-runtime-set-client-data id k value))
-          (t (dcl-runtime-client-data id k)))))))
+          ((not value-p) (dcl-runtime-client-data id k))
+          (t (require-string value "CLIENT_DATA_TILE")
+             (when (%dialog-tile-key key "CLIENT_DATA_TILE")
+               (dcl-runtime-set-client-data id k value)
+               (if (%bricscad-product-p) nil value))))))))
 
 (defun builtin-dimx-tile (key)
   ;; (dimx_tile KEY) -> integer width. Headless: fixed value; 0 with no
   ;; dialog (BricsCAD V25 / V27).
-  (declare (ignore key))
-  (if (current-dialog-id) 100 0))
+  (if (%dialog-tile-key key "DIMX_TILE") 100 0))
 
 (defun builtin-dimy-tile (key)
-  (declare (ignore key))
-  (if (current-dialog-id) 20 0))
+  (if (%dialog-tile-key key "DIMY_TILE") 20 0))
 
 (defun builtin-start-image (key)
   ;; (start_image KEY) — open an image-paint batch on KEY.
   ;; nil with no dialog (BricsCAD V25 / V27)
   (when (current-dialog-id)
-    (let ((k (autolisp-string-value (require-string key "START_IMAGE"))))
-      (dcl-runtime-start-image k)
-      (autolisp-true))))
+    (let* ((k (autolisp-string-value (require-string key "START_IMAGE")))
+           (drawn (member (dcl-runtime-tile-type (current-dialog-id) k) '(:image :image-button))))
+      (unless drawn
+        (%divergence "host-answer" "START_IMAGE" "a tile that is no image" "its key" "nil"))
+      (when drawn (dcl-runtime-start-image k))
+      (and (or drawn (not (%bricscad-product-p))) (make-autolisp-string k)))))
+
+(defun %drawn-in-dialog (colour result)
+  "What FILL_IMAGE and VECTOR_IMAGE give: on AutoCAD the COLOUR also without an image, in a dialog."
+  (or result (and (current-dialog-id) (not (%bricscad-product-p)) colour)))
 
 (defun builtin-end-image ()
   (dcl-runtime-end-image)
@@ -13539,7 +13559,7 @@ NIL when no dialog is active or it has no such tile."
         (wi (require-int32 width "FILL_IMAGE"))
         (hi (require-int32 height "FILL_IMAGE"))
         (ci (require-int32 colour "FILL_IMAGE")))
-    (dcl-runtime-image-fill xi yi wi hi ci)))
+    (%drawn-in-dialog ci (dcl-runtime-image-fill xi yi wi hi ci))))
 
 (defun builtin-vector-image (x1 y1 x2 y2 colour)
   (let ((x1i (require-int32 x1 "VECTOR_IMAGE"))
@@ -13547,7 +13567,7 @@ NIL when no dialog is active or it has no such tile."
         (x2i (require-int32 x2 "VECTOR_IMAGE"))
         (y2i (require-int32 y2 "VECTOR_IMAGE"))
         (ci  (require-int32 colour "VECTOR_IMAGE")))
-    (dcl-runtime-image-vector x1i y1i x2i y2i ci)))
+    (%drawn-in-dialog ci (dcl-runtime-image-vector x1i y1i x2i y2i ci))))
 
 (defun %slide-path (text)
   "TEXT, a slide file or \"library(slide)\", with the path of the file when it is
@@ -13576,7 +13596,7 @@ types are .sld and .slb."
         (hi (require-int32 height "SLIDE_IMAGE"))
         (p (autolisp-string-value (require-string path "SLIDE_IMAGE"))))
     (dcl-runtime-image-slide xi yi wi hi (%slide-path p))
-    nil))
+    (if (and (current-dialog-id) (not (%bricscad-product-p))) path nil)))
 
 (defun builtin-start-list (key &optional (operation 3) (index 0))
   ;; (start_list KEY [OPERATION [INDEX]])
@@ -13590,14 +13610,19 @@ types are .sld and .slb."
         (idx (cond ((null index) 0)
                    ((integerp index) index)
                    (t (require-int32 index "START_LIST")))))
+    (when (and k (not (<= 1 op 3)))
+      (clautolisp.autolisp-runtime:report-vendor-crash "START_LIST" (format nil "the operation ~D" op) :autocad "AutoCAD stops"))
     (when k
-      (dcl-runtime-start-list k op idx)
-      (make-autolisp-string k))))
+      (let ((list-p (member (dcl-runtime-tile-type (current-dialog-id) k) '(:popup-list :list-box))))
+        (unless list-p (%divergence "host-answer" "START_LIST" "a tile that is no list" "its key" "nil"))
+        (when (or list-p (not (%bricscad-product-p)))
+          (dcl-runtime-start-list k op idx)
+          (make-autolisp-string k))))))
 
 (defun builtin-add-list (text)
   ;; (add_list STRING) -> STRING; nil outside a start_list ... end_list
   ;; batch (case 480)
-  (unless (typep text 'autolisp-string)
+  (unless (or (typep text 'autolisp-string) (current-dialog-id))
     (%divergence "host-answer" "ADD_LIST" "what is no string" "an error" "nil")
     (when (%bricscad-product-p) (return-from builtin-add-list nil)))
   (let ((s (autolisp-string-value (require-string text "ADD_LIST"))))
