@@ -156,8 +156,25 @@ caused by the CI work: =grip= (no grips after pick-first), =dim=/=dimjogged=/=di
 =qdimedit= (dimensions), =quitdialog=/=quitsave= (the save-on-quit DIALOG path,
 dialogRequests=0 -- distinct from the exit hook). Tracked as the next work on this issue.
 
+UPDATE (2027-01-01, clautolisp 2.7.33): the =grip= failure fixed. The shell's idle
+pointer path (MdiCanvas::pickFirstAt) runs =(command "CLAL-PICK" "X,Y")= to select an
+entity noun-first so its grips appear, then =(command "CLAL-GRIPEDIT" ...)= to stretch a
+grip. CLAL-GRIPEDIT is registered (cador-support.lisp), but CLAL-PICK was NOT -- the 2.7.1
+cador reconcile ported %cmd-gripedit and the cador-pick-first-entity FUNCTION but dropped
+the CLAL-PICK COMMAND registration, so the shell's (command "CLAL-PICK" ...) hit an unknown
+command, selected nothing, and no grips appeared ("no grips after pick-first"). The existing
+cadgui-doc-pick-first-and-grip-hit-test exercised the FUNCTION (cadgui-doc-pick-at-point),
+not the command, so it missed the gap. Fix: register =CLAL-PICK= (%cmd-clal-pick ->
+cador-pick-first-entity) in cador-support.lisp, beside CLAL-GRIPEDIT. A cadgui ASDF test
+(actions-tests.lisp: cadgui-clal-pick-command-selects-then-gripedit-stretches) drives both
+commands end to end -- the shell's exact path. cadgui 821/821, cador 131538/131538 green.
+
 STILL OPEN:
-- Fix the 7 offscreen failures so =test:cadgui:selftests= goes green (the P1 next step).
+- Fix the remaining offscreen failures so =test:cadgui:selftests= goes green: =qdimedit=
+  (no PASS/FAIL marker line), =quitdialog=/=quitsave= (the save-on-quit DIALOG path,
+  dialogRequests=0 -- distinct from the exit hook). (dim / dimoverride / dimjogged fixed in
+  2.7.32; grip in 2.7.33.)
 - Criterion 2: macOS (thalassa) + Windows (pfenny) native lanes -- hardware-gated.
 
-STATUS stays TODO (fix the 7 failures to green the gate; then the macOS/Windows native lanes).
+STATUS stays TODO (dim cluster + grip fixed; fix qdimedit / quitdialog / quitsave to green
+the gate; then the macOS/Windows native lanes).
