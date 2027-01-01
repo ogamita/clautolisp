@@ -305,6 +305,12 @@ catchable through vl-catch-all-apply."
                                                        member)))))
                           (and member-name (string-equal member-name name))))
                       members)
+             ;; what has no names is numbered
+             (and (%current-product) (plusp (length name)) (every #'digit-char-p name) (< (length name) 10)
+                  (< (parse-integer name) (length members))
+                  (let ((vla (nth (parse-integer name) members)))
+                    (and (null (%com-string (gethash "Name" (cador-com-object-properties (resolve-vla-object host vla operator-name)))))
+                         vla)))
              (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
               :com-item-not-found
               "~A: no item named ~A in collection ~A."
@@ -340,6 +346,11 @@ Add method refuses an empty one (catalogue case 438), and a * in front but for b
 (defun %blocks-add (host args)
   "Blocks.Add(Origin, Name): register a block-definition record and
 return its (live, initially empty) AutoCAD.Block object."
+  (when (and (= 2 (length args)) (%current-product)
+             (let ((point (ignore-errors (funcall '%unwrap-com-point (first args) "Blocks.Add"))))
+               (not (and (consp point) (every #'realp point)
+                         (if (%bricscad-p) (<= 2 (length point)) (= 3 (length point)))))))
+    (%automation-error "Automation Error. Blocks.Add: the origin is no point"))
   (let ((name (%require-record-name
                (%require-com-string-argument args "Blocks.Add") "Blocks.Add")))
     ;; *U becomes *U0

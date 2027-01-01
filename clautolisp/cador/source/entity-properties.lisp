@@ -698,7 +698,10 @@ a mesh."
   (flet ((tangent (v) (and v (plusp (%vlen (%3d v))) (%vunit (%3d v)))))
     (unless (rest points)
       (%automation-error "Automation Error. ~A: the spline has no fit points" name))
-    (when (loop for (a b) on points while b thereis (%same-point-p a b)) (%refuse-value name value))
+    (if (member name '("SetFitPoint" "AddFitPoint") :test #'string=)
+        ;; one on the next is one with it
+        (setf points (loop for (a b) on points unless (and b (%same-point-p a b)) collect a))
+        (when (loop for (a b) on points while b thereis (%same-point-p a b)) (%refuse-value name value)))
     (let ((power (or (third (find-if (lambda (row) (%flag-value data 70 (second row)))
                                      *knot-parameterizations*))
                      1)))
@@ -708,7 +711,17 @@ a mesh."
         (setf data (%replace-run data 40 (coerce knots 'list))
               data (%replace-run data 10 controls)
               data (%replace-run data 11 points))
-        (%put-groups data 72 (length knots) 73 (length controls) 74 (length points))))))
+        (%with-plane-of-points (%put-groups data 72 (length knots) 73 (length controls) 74 (length points)))))))
+
+(defun %with-plane-of-points (data)
+  "The spline DATA, which has no normal and not the flag 8 when its points are not in the plane of its normal."
+  (let* ((points (%group-points data 10)) (normal (%group data 210)) (from (first points)))
+    (if (and normal
+             (some (lambda (point)
+                     (let ((way (%v- point from))) (> (abs (%dot-product (%3d normal) way)) (* 1d-9 (max 1d0 (%vlen way))))))
+                   (rest points)))
+        (%put-groups (%drop-groups data 210) 70 (logandc2 (%group data 70 0) 8))
+        data)))
 
 (defun %put-tangent (data code value name)
   "DATA with the tangent VALUE in its group CODE, 12 or 13; a null one is no tangent."

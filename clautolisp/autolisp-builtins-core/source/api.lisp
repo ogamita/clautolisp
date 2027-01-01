@@ -11396,6 +11396,11 @@ PLAIN-P for VLAX-PUT and VLAX-INVOKE."
     ("AddDimAligned" :point :point :point) ("AddDimRotated" :point :point :point :real) ("AddDimRadial" :point :point :real)
     ("AddDimDiametric" :point :point :real) ("AddDimAngular" :point :point :point :point) ("AddDim3PointAngular" :point :point :point :point)
     ("AddDimArc" :point :point :point :point) ("AddDimOrdinate" :point :point :truth) ("AddDimRadialLarge" :point :point :point :point :real)
+    ;; probe-odd-method-arguments-4.lsp, 2026-12-31
+    ("AddVertex" :integer :numbers) ("SetBulge" :integer :real) ("GetBulge" :integer) ("SetWidth" :integer :real :real)
+    ("AppendVertex" :numbers) ("GetFitPoint" :integer) ("SetFitPoint" :integer :point) ("AddFitPoint" :integer :point)
+    ("DeleteFitPoint" :integer) ("GetControlPoint" :integer) ("SetControlPoint" :integer :point) ("GetWeight" :integer)
+    ("SetWeight" :integer :real) ("Rename" :string :string) ("ElevateOrder" :integer) ("AddXRecord" :string) ("AddObject" :string :string)
     ("Item" :index) ("HandleToObject" :string) ("GetVariable" :string) ("SetVariable" :string :any))
   "Method -> the kinds of its arguments, for those that are the same whatever object has the method; what comes after &OPTIONAL can be left out.")
 
@@ -11436,6 +11441,9 @@ PLAIN-P for VLAX-PUT and VLAX-INVOKE."
     (cond ((and (null entry) (equalp method "Add") (= 1 (length args)) (realp (first args)))
            ;; of a table: the name
            (list (values (%member-value (first args) :string))))
+          ((and (null entry) (equalp method "Add") (= 2 (length args)) (realp (second args)))
+           ;; of the blocks: the origin and the name
+           (list (first args) (values (%member-value (second args) :string))))
           ((null entry)
            (unless plain-p (%refuse-plain-lists operator method args))
            args)

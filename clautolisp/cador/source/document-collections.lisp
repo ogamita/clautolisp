@@ -192,9 +192,14 @@ there is one of the same type."
   "Dictionary.AddObject(Keyword, ObjectName)."
   (let ((class (%com-plain (second args))))
     (%add-dictionary-object
-     host (%object-handle-of-kind object) (%require-com-string-argument args "AddObject")
+     host (%object-handle-of-kind object) (%string-argument (first args))
      (cond ((equalp class "AcDbDictionary") (%dictionary-dxf))
-           ((equalp class "AcDbXrecord") (%xrecord-dxf))
+           ((equalp class "AcDbXrecord")
+            (clautolisp.autolisp-runtime:report-vendor-divergence
+             "document-method" "vlax-invoke-method" "AddObject of an AcDbXrecord" "an error: use AddXRecord" "it is made")
+            (when (eq :autocad (%current-product))
+              (%automation-error "Automation Error. AddObject makes no AcDbXrecord: use AddXRecord."))
+            (%xrecord-dxf))
            ((equalp class "AcDbTableStyle") (funcall '%table-style-dxf host))
            ((equalp class "AcDbMLeaderStyle") (funcall '%mleader-style-dxf host))
            ((equalp class "AcDbSortentsTable")
@@ -211,6 +216,7 @@ there is one of the same type."
   "VALUE of the DXF group CODE as the VARIANT the products give."
   (cond ((stringp value) (%com-variant :string (%al-string value)))
         ((consp value) (%wrap-com-point (mapcar (lambda (x) (coerce x 'double-float)) value)))
+        ((and (integerp value) (<= 290 code 299) (%bricscad-p)) (%vlax-boolean (plusp value)))
         ((floatp value) (%com-variant :double (coerce value 'double-float)))
         ((and (integerp value) (or (<= 90 code 99) (<= 420 code 429) (<= 440 code 459) (= code 1071)))
          (%com-variant :long value))
@@ -232,11 +238,38 @@ there is no data."
               (%com-array :variant (loop for (code . value) in pairs
                                          collect (%group-variant code value)))))))
 
+(defun %xrecord-value-of-type (code value)
+  "VALUE converted to the type of the group CODE as a VARIANT is, or as it is when the group takes any
+(probe-odd-method-arguments-4.lsp, 2026-12-31)."
+  (when (and (<= 60 code 299) (%com-symbol-named-p value ":VLAX-TRUE")) (setf value -1))
+  (when (and (<= 60 code 299) (%com-symbol-named-p value ":VLAX-FALSE")) (setf value 0))
+  (flet ((refuse () (%automation-error "Automation Error. The group ~D cannot hold ~S." code value))
+         (number () (if (stringp value)
+                        (let ((text (string-trim " " value)))
+                          (or (and (plusp (length text)) (every (lambda (c) (find c "+-.0123456789")) text)
+                                   (ignore-errors (let ((*read-eval* nil)) (let ((read (read-from-string text))) (and (realp read) read)))))
+                              nil))
+                        value)))
+    (cond ((and (realp value) (or (<= 0 code 4) (<= 6 code 9) (<= 300 code 309)))
+           ;; BricsCAD leaves it empty
+           (cond ((%bricscad-p) "") ((integerp value) (princ-to-string value))
+                 ((= value (ftruncate value)) (format nil "~D" (truncate value)))
+                 (t (string-right-trim "0" (format nil "~F" value)))))
+          ((and (stringp value) (or (<= 38 code 59) (<= 140 code 149))) (or (number) (refuse)))
+          ((and (or (realp value) (stringp value)) (or (<= 60 code 79) (<= 90 code 99) (<= 170 code 179) (<= 270 code 299)))
+           (let* ((number (or (number) (refuse))) (integer (if (< (abs number) 1d10) (round number) (refuse))))
+             (cond ((<= 90 code 99) (if (typep integer '(signed-byte 32)) integer (refuse)))
+                   ((not (typep integer '(signed-byte 16))) (refuse))
+                   ((and (<= 290 code 299) (%bricscad-p)) (if (zerop integer) 0 1))
+                   ((<= 280 code 299) (if (and (minusp integer) (%bricscad-p)) integer (logand integer 255)))
+                   (t integer))))
+          (t value))))
+
 (defun %xrecord-value (code value)
   "VALUE as the group CODE stores it, or an error."
-  (let ((value (%com-plain value)))
+  (let ((value (%xrecord-value-of-type code (%com-plain value))))
     (cond ((and (consp value) (every #'realp value))
-           (mapcar (lambda (x) (coerce x 'double-float)) value))
+           (mapcar (lambda (x) (coerce x 'double-float)) (if (= 2 (length value)) (append value (list 0d0)) value)))
           ((and (realp value) (or (<= 10 code 59) (<= 110 code 149) (<= 210 code 239)
                                   (<= 460 code 469) (<= 1010 code 1059)))
            (coerce value 'double-float))
@@ -303,6 +336,8 @@ those it had, and loses it when it leaves (probe-group-reactors.lsp)."
   (let* ((handle (%object-handle-of-kind object))
          (present (%group-handles host handle))
          (new (mapcar (lambda (vla) (%vla-handle host vla)) (%com-list (first args)))))
+    (when (and (null new) (eq :autocad (%current-product)))
+      (%automation-error "Automation Error. AppendItems needs an entity."))
     (when (or (intersection new present :test #'equalp)
               (/= (length new) (length (remove-duplicates new :test #'equalp))))
       (%automation-error "Automation Error. The entity is already in the group."))
@@ -998,7 +1033,7 @@ SummaryInfo is that variable on AutoCAD 2022, and beside it on BricsCAD V27 and 
      ("Replace" . %dictionary-replace)
      ("Rename" . ,(lambda (host object args)
                     (%rename-dictionary-entry host (%object-handle-of-kind object)
-                                              (%require-com-string-argument args "Rename")
+                                              (%string-argument (first args))
                                               (%string-argument (second args)))))
      ("Delete" . %delete-dictionary-object-method))
     (:xrecord

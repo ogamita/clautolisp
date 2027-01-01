@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.151
+#+VERSION: 0.14.152
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67914,6 +67914,17 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-valid-na
 - -LAYER with New or Make takes blanks at the ends away on both, and leaves out the names of a list that are not valid. -BLOCK and -RENAME take them away on BricsCAD, and refuse the name on AutoCAD.
 - A block whose name begins with ~*~: ~entmake~ gives ~nil~ on AutoCAD without the flag 1 in group 70; with it the block is called ~*U~ and a number, whatever the letters, unless there is a block of the name given, which is defined again. BricsCAD always makes a new block of the letters given and a number. ~Blocks.Add~ and the property ~Name~ of a block add a number on both.
 - A layer whose name begins with ~*~: ~entmake~ makes it on AutoCAD, where ~tblsearch~ finds it but ~tblnext~ and the collection do not give it; BricsCAD refuses it, but makes it for an entity and by ~Layers.Add~.
+
+*** Measured: odd arguments of methods of polylines, splines, dictionaries and xrecords
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-31 (~probe-odd-method-arguments-4.lsp~).
+- An index given as a real or as a string that holds a number is converted: 1.4 and "1" are 1. "a" and ~nil~ are errors.
+- A point must have three numbers on AutoCAD. BricsCAD takes two, with a Z of 0, and leaves out what comes after the third; ~AddVertex~ of a lightweight polyline takes there the first two of any.
+- ~AddFitPoint~ with an index below 0 puts the point first, with one beyond the end last. ~SetFitPoint~ with -1 is an error on AutoCAD, and does nothing on BricsCAD.
+- ~GetWeight~ of a spline without weights is an error on AutoCAD, and -1 on BricsCAD. ~SetWeight~ takes 0 and negative weights on AutoCAD.
+- ~Dictionary.AddObject~ of an ~AcDbXrecord~ is an error on AutoCAD: use ~AddXRecord~.
+- ~Item~ with -1 is an error on AutoCAD; BricsCAD gives an object.
+- ~Group.AppendItems~ of nothing is an error on AutoCAD only.
+- ~XRecord.SetXRecordData~: a number for a group of strings becomes text on AutoCAD, with the decimal comma of the system, and "" on BricsCAD. Reals are rounded for the groups of integers, strings that hold a number are converted. A value that does not fit 16 bits in the groups 60 to 79 is an error; the groups 280 to 289 keep the last eight bits. The groups 290 to 299 are ~:vlax-true~ or ~:vlax-false~ in ~GetXRecordData~ on BricsCAD.
 
 *** Measured: ENTMOD of parts with odd values
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-31 (~probe-odd-values-in-parts.lsp~, ~-2~). Each time one group of the list that ~ENTGET~ gave was changed.
