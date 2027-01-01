@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.159
+#+VERSION: 0.14.160
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -68185,6 +68185,18 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selectio
 - ~textbox~ on AutoCAD: ~nil~ with ERRNO 47 without a text or for an empty one, 36 for the data of another entity, 28 for a style that is not there; BricsCAD gives a box. A height of 0 is as none.
 - ~snvalid~ leaves ERRNO 1 on AutoCAD when the name is not valid.
 - ~wcmatch~: a backquote at the end of a pattern is itself on AutoCAD, and matches nothing on BricsCAD.
+
+*** Measured: more functions that no probe had called
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-unmeasured-functions-2.lsp~).
+- AutoCAD 2022 has no ~grarc~, ~grfill~, ~vle-nth0~ to ~vle-nth9~, ~acet-clear-temp-graphics~, ~acet-sys-mmouse-down~ nor ~acet-sys-rmouse-down~.
+- ~grarc~ of BricsCAD wants a center, a radius, two angles and a color; a sixth argument is taken, and a radius of 0 or less too. ~grfill~ wants three points or more and a color. ~grfill~ with the color 300 ends BricsCAD V25.
+- ~acet-temp-segment~ wants three points, each of which may be ~nil~, and an integer; it gives the list of the points on AutoCAD. ~acet-blink-and-show-object~ wants a list with an entity.
+- ~acet-ui-progress-safe~ on AutoCAD gives the share of 32767 that its value is of the limit: 3277 for 1 of 10. Beyond the limit it prints, and gives, "acet-ui-progress was not initialized properly.". ~acet-ui-progress~ gives its number, or ~T~ for a text. That of BricsCAD was not measured.
+- ~acet-spinner~ on AutoCAD gives the text that it prints, a backspace and a sign.
+- ~acet-reg-get~ of a root that is none gives ~nil~; of an empty key an error on AutoCAD, ~nil~ on BricsCAD.
+- ~acet-filename-associated-app~ gives ~nil~ on AutoCAD and the program for texts on BricsCAD for a file that is not there.
+- ~vl-arx-import~ of what is no symbol is an error on AutoCAD, ~nil~ on BricsCAD.
+- ~vle-nth1~ of ~(a . b)~ is ~nil~ on BricsCAD; of ~(1 . 2)~ it is an error.
 
 *** Measured: functions that no probe had called
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-unmeasured-functions.lsp~).

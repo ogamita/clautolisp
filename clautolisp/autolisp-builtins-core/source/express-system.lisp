@@ -44,7 +44,13 @@
 
 (%define-express-functions
  ;; The registry
- (("ACET-REG-GET") (key &optional name) (builtin-vl-registry-read key name))
+ (("ACET-REG-GET") (key &optional name)
+  ;; a root that is none gives nil, and so does an empty key on BricsCAD (probe-unmeasured-functions-2.lsp, 2027-01-01)
+  (let ((text (%express-text key operator)))
+    (if (or (and (string= text "") (%bricscad-product-p))
+            (and (string/= text "") (string/= "HKEY" (subseq (string-upcase text) 0 (min 4 (length text))))))
+        nil
+        (builtin-vl-registry-read key name))))
  (("ACET-REG-PUT") (key &optional name value)
   (when name (require-string name operator))
   (when value (require-string value operator))
@@ -99,7 +105,12 @@
       (uiop:wait-process process)
       (autolisp-true))))
  ;; Keys, sound and windows: no key is down, and there is no window to bring forward
- (("ACET-SYS-KEYSTATE") (code) (require-int32 code operator) 0)
+ (("ACET-SYS-KEYSTATE") (code)
+  (let ((code (require-int32 code operator)))
+    (when (and (not (<= 0 code 255))
+               (not (%express-autocad-does-p operator (lambda () (format nil "the code ~D" code)) "0" "an error")))
+      (signal-builtin-argument-error :invalid-integer-argument operator "~A expects a code from 0 to 255, got ~D." operator code))
+    0))
  (("ACET-SYS-CONTROL-DOWN" "ACET-SYS-SHIFT-DOWN" "ACET-SYS-LMOUSE-DOWN" "ACET-SYS-MMOUSE-DOWN" "ACET-SYS-RMOUSE-DOWN") () nil)
  (("ACET-SYS-FOREGROUND") () nil)
  (("ACET-SYS-BEEP") (sound) 
@@ -112,7 +123,9 @@
  (("ACET-UI-MESSAGE") (message &optional caption type)
   (format t "~&~A: ~A~%" (if caption (%express-text caption operator) "Error") (%express-text message operator))
   (%express-default-button (if type (require-int32 type operator) 0)))
- (("ACET-UI-STATUS") (&optional message caption)
+ (("ACET-UI-STATUS") (&optional (message nil message-p) caption)
+  ;; probe-unmeasured-functions-2.lsp, 2027-01-01
+  (when (and message-p (null message) (%autocad-product-p)) (%express-text message operator))
   (let ((caption (and caption (%express-text caption operator))))
     (when message (format t "~&~@[~A: ~]~A~%" caption (%express-text message operator))))
   nil)
