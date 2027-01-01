@@ -79,9 +79,41 @@
       nil
       object))
 
+(defstruct string-choices texts)
+
+(defun possible-strings (value)
+  (cond ((string-choices-p value) (string-choices-texts value))
+        ((string-literal value) (list (string-literal value)))))
+
+(defun concatenate-choices (arguments form)
+  ;; Widen the entire product on overflow. A truncated set could wrongly
+  ;; prove that every possible LOAD defines the same function.
+  (let ((prefixes (list "")))
+    (dolist (arg arguments)
+      (let ((texts (possible-strings arg)) next)
+        (unless texts (return-from concatenate-choices :unknown))
+        (dolist (prefix prefixes)
+          (dolist (text texts)
+            (when (> (+ (length prefix) (length text)) 256)
+              (return-from concatenate-choices :unknown))
+            (pushnew (concatenate 'string prefix text) next :test #'equal)
+            (when (> (length next) 16) (return-from concatenate-choices :unknown))))
+        (setf prefixes (nreverse next))))
+    (if (rest prefixes)
+        (make-string-choices :texts prefixes)
+        (clautolisp.autolisp-reader.internal:make-string-object
+         :span (object-span form) :value (first prefixes)))))
+
 (defun join-result (left right)
   (cond ((eq left right) left)
         ((or (eq left :unknown) (eq right :unknown) (null left) (null right)) :unknown)
+        ((and (possible-strings left) (possible-strings right))
+         (let ((texts (remove-duplicates (append (possible-strings left) (possible-strings right))
+                                         :test #'equal :from-end t)))
+           (cond ((equal texts (possible-strings left)) left)
+                 ((equal texts (possible-strings right)) right)
+                 ((<= (length texts) 16) (make-string-choices :texts texts))
+                 (t :non-nil))))
         (t :non-nil)))
 
 
@@ -278,28 +310,31 @@
                    (t (push forms loading)
                       (unwind-protect (sequence-of forms frames caller) (pop loading))))))
          (source-load (file form frames caller)
-           (let* ((name (string-literal file))
-                  (path (clautolisp.autolisp-reader:source-span-source-name (object-span form))))
-             (cond
-               (name (load-one (and load-reader (static-load-path path name)) frames caller))
-               (load-files
-                ;; Each candidate starts with the same incoming globals and
-                ;; locals. Only what survives all exits is known afterwards.
-                (let ((entry (save-branch namespace frames nil)) exits)
-                  (dolist (candidate load-files)
-                    (setf namespace (restore-branch entry))
-                    (setf namespace (branch-state-namespace (save-branch namespace frames nil)))
-                    (let ((result (load-one candidate frames caller)))
-                      (setf exits (merge-branch exits namespace frames result))))
-                  (setf namespace (restore-branch exits))
-                  (branch-state-result exits)))
-               (t
-                (unless (gethash form reported)
-                  (setf (gethash form reported) '(:dynamic-load))
-                  (add-finding analysis "ALV-PROJ-006"
-                               "Dynamic LOAD path. Supply each possible source with --load-file FILE"
-                               :span (object-span form) :severity :warning))
-                (invalidate frames "External LOAD may change bindings")))))
+           (let* ((names (possible-strings file))
+                  (path (clautolisp.autolisp-reader:source-span-source-name (object-span form)))
+                  (paths (loop for name in names collect (and load-reader (static-load-path path name))))
+                  (missing (loop for name in names for p in paths unless p collect name))
+                  (candidates (cond ((and names (null missing)) paths)
+                                    (load-files (union (remove nil paths) load-files :test #'equal))
+                                    (t paths))))
+             (when (and (not load-files) (or (not names) (and (rest names) missing))
+                        (not (gethash form reported)))
+               (setf (gethash form reported) '(:dynamic-load))
+               (add-finding analysis "ALV-PROJ-006"
+                            (format nil "Dynamic LOAD path~@[ (~{~A~^, ~})~]. Supply each possible source with --load-file FILE"
+                                    missing)
+                            :span (object-span form) :severity :warning))
+             (if (null (rest candidates))
+                 (load-one (first candidates) frames caller)
+                 ;; Only what survives all exits is known afterwards.
+                 (let ((entry (save-branch namespace frames nil)) exits)
+                   (dolist (candidate candidates)
+                     (setf namespace (restore-branch entry))
+                     (setf namespace (branch-state-namespace (save-branch namespace frames nil)))
+                     (let ((result (load-one candidate frames caller)))
+                       (setf exits (merge-branch exits namespace frames result))))
+                   (setf namespace (restore-branch exits))
+                   (branch-state-result exits)))))
          (primitive-call (name values form frames caller)
            ;; Retain only resolved primitives, with the API binding at this call.
            (when (and commands (member name '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal))
@@ -313,13 +348,7 @@
                ((equal name "LOAD") (source-load v form frames caller))
                ((equal name "VL-CATCH-ALL-APPLY")
                 (invalidate frames "Indirect VL-CATCH-ALL-APPLY effects"))
-               ((and (equal name "STRCAT") values
-                     (every #'string-literal values)
-                     (<= (loop for v in values sum (length (string-literal v))) 256))
-                (clautolisp.autolisp-reader.internal:make-string-object
-                 :span (object-span form)
-                 :value (with-output-to-string (s)
-                          (dolist (value values) (write-string (string-literal value) s)))))
+               ((and (equal name "STRCAT") values) (concatenate-choices values form))
                ((equal name "EVAL")
                 (let ((code (materialize-code v (object-span form))))
                   (if (or (eq code :unknown) (> (incf generated) 128))

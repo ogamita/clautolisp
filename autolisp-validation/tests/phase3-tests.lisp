@@ -47,6 +47,15 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (let* ((a (analyze-string "(if vendor (setq ext \"des\") (setq ext \"vlx\")) (load (strcat \"boot.\" ext))"))
+         (warning (first (analysis-diagnostics a))))
+    (assert (and warning (search "boot.des" (finding-message warning))
+                 (search "boot.vlx" (finding-message warning))))
+    (assert (member "External LOAD may change bindings" (analysis-gaps a) :test #'equal)))
+  (let ((a (analyze-files (list (asdf:system-relative-pathname
+                                  "autolisp-validation" "tests/project/choice-load.lsp")))))
+    (assert (= 3 (length (analysis-units a))))
+    (assert (equal '("ALV-CALL-002") (mapcar #'finding-id (analysis-diagnostics a)))))
   (let ((mark "(command-s \"._UNDO\" \"_Mark\")")
         (back "(command-s \"._UNDO\" \"_Back\")"))
     (dolist (target '("strict" "clautolisp" "autocad-2022" "bricscad-v26"))

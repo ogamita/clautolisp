@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+When IF or COND selects from several path fragments, alva tries each possible relative .lsp path. ALV-PROJ-006 lists unresolved alternatives. Compiled files still require source supplied by the programmer. --load-file adds alternatives for missing paths.
+
 ALV-CMD-005 warns when COMMAND-S UNDO Back has no answer and alva cannot establish an available mark. Without a mark the CAD may ask to undo everything. Check UNDOMARKS before rollback. ALV-CMD-010 warns about an extra confirmation after a tracked mark. Opaque calls can invalidate the evidence for a mark.
 
 An unshadowed =(command-s)= takes no prompt input and returns NIL on normal completion. An expression such as =(command-s cmd)= still needs a known command name.
