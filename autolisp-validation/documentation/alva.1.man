@@ -50,6 +50,7 @@ Without a list ALV-PROJ-006 warns on a dynamic pathname. Known relative
 .B \-\-advanced
 Enable bounded value and effect checks, metrics and configured project
 checks with correctness. Unknown effects may give exit status 2.
+ALV resolves APPLY of the STRCAT primitive through literal designators.
 ALV checks twelve additional built-in signatures without losing function bindings.
 ALV preserves call bindings through short-circuit AND and WCMATCH guards.
 ALV accepts binding effects for opaque LOAD sites.

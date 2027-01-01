@@ -204,6 +204,16 @@
                             (member (name-of head) '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal))
                    (push form (analysis-command-sites analysis)))
                  (reference head :call owner certain)
+                 ;; The recursive effect walk has no evaluated operands.
+                 ;; Retain only a literal, unshadowed FUNCTION designator.
+                 (when (and (named-p head "APPLY") (= (length args) 2)
+                            (proper-form-p (first args)))
+                   (let ((parts (form-items (first args))))
+                     (when (and (= 2 (length parts)) (core-head-p (first parts) "FUNCTION" owner)
+                                (name-of (second parts))
+                                (core-head-p (second parts) (name-of (second parts)) owner))
+                       (setf (occurrence-apply-name (gethash head (analysis-indexed-objects analysis)))
+                             (name-of (second parts))))))
                  ;; Unknown target may be a special form/macro. Index
                  ;; syntactic candidates, never confirm diagnostics here.
                  (walk-many args owner nil))

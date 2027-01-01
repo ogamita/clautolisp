@@ -30,7 +30,7 @@
 (defun dialect-signatures (dialect)
   (case (clautolisp.autolisp-reader:autolisp-dialect-name dialect)
     ((:strict :clautolisp :lax)
-     (append '(("TERPRI" :range 0 1) ("EVAL" . 1) ("APPEND" . :variadic)
+     (append '(("TERPRI" :range 0 1) ("APPLY" . 2) ("EVAL" . 1) ("APPEND" . :variadic)
                ;; AutoLISP Spec function entries. These are arities,
                ;; not claims of platform availability or successful I/O.
                ;; Spec, corresponding function entries. CDDR uses the
@@ -295,6 +295,11 @@
                (record-invocation analysis target args
                                   (sequence-of (definition-body target) (list frame) nil)))
              (setf namespace initial lost history)))
+         (strcat-binding-p (name frames)
+           (and (equal name "STRCAT")
+                (let ((value (cell-result (resolve-dynamic-cell name frames namespace
+                                                               :complete-chain-p t))))
+                  (and (primitive-p value) (equal (primitive-name value) name)))))
          (recursive-effects (target frames)
            (coverage-gap analysis "Recursive effects approximated")
            ;; Close the may-write set over reachable source callees. A
@@ -319,6 +324,12 @@
                                              (resolve-dynamic-cell name frames namespace))
                                      (return-from recursive-effects (invalidate frames)))
                                    (cond ((definition-p callee) (push callee pending))
+                                         ((and (primitive-p callee) (equal name "APPLY")
+                                               (not (and (strcat-binding-p (occurrence-apply-name use) frames)
+                                                         (not (gethash "STRCAT" (analysis-possible-writes analysis)))
+                                                         (not (gethash "FUNCTION" namespace))
+                                                         (not (resolve-dynamic-cell "FUNCTION" frames namespace)))))
+                                          (return-from recursive-effects (invalidate frames)))
                                          ((not (primitive-p callee))
                                           (return-from recursive-effects (invalidate frames)))))))))))
              (dolist (name writes)
@@ -406,6 +417,13 @@
                                                      :value (make-primitive :name api :arity arity))))
                 nil)
                ((equal name "LOAD") (source-load v form frames caller use))
+               ((equal name "APPLY")
+                ;; Resolve after both operands, since the argument list
+                ;; computation can replace the function designator.
+                (if (strcat-binding-p (name-of v) frames)
+                    (let ((items (code-elements (second values))))
+                      (if (consp items) (concatenate-choices items form) :unknown))
+                    (invalidate frames "Indirect APPLY effects")))
                ((equal name "VL-CATCH-ALL-APPLY")
                 (invalidate frames "Indirect VL-CATCH-ALL-APPLY effects"))
                ((and (equal name "STRCAT") values) (concatenate-choices values form))
@@ -726,6 +744,8 @@
                   ((or (gethash (name-of head) namespace)
                        (resolve-dynamic-cell (name-of head) frames namespace))
                    (invalidate frames))
+                  ((and (named-p head "FUNCTION") (= 1 (length args)))
+                   (literal-result (first args)))
                   ((named-p head "QUOTE") (literal-result (first args)))
                   ((named-p head "IF")
                    (conditional (list (list (first args) (second args))) (cddr args)

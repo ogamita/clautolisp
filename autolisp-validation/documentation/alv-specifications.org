@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+FUNCTION returns its operand unevaluated. Resolve the STRCAT designator at use time. Recursive effect traversal accepts a literal FUNCTION designator only when STRCAT is still the primitive, without a competing binding or indexed write. Other indirect calls remain conservative.
+
 Use the specified arity ranges, including optional READ input and TBLSEARCH and VL-STRING-SUBST arguments. These calls have no modeled binding writes. They do not establish that I/O succeeds or that the selected host implements a service.
 
 Merge all short-circuit NIL exits with the final AND continuation and retain only effects of evaluated operands. Treat WCMATCH as a two-argument predicate with an unknown result, without clobbering global call targets.

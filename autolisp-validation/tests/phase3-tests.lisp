@@ -47,6 +47,18 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (assert (command-hit "ALV-CALL-002" "(apply (function strcat))" "strict"))
+  (dolist (s '("(apply (function strcat) parts) (car)"
+               "(apply 'strcat (list a b)) (car)"
+               "(defun f (x) (apply (function strcat) x) (f x)) (f nil) (car)"))
+    (assert (command-hit "ALV-CALL-002" s "strict")))
+  (dolist (s '("(apply op args) (car)"
+               "(defun run (/ strcat) (apply (function strcat) l) (car)) (run)"
+               "(apply (function strcat) (progn (setq strcat nil) nil)) (car)"
+               "(defun strcat (x) (setq car nil)) (apply 'strcat args) (car)"))
+    (let ((a (analyze-string s)))
+      (assert (analysis-gaps a))
+      (assert (null (analysis-diagnostics a)))))
   (dolist (name '("alert" "vl-princ-to-string" "vl-prin1-to-string" "caddr" "cddr" "subst"
                   "tblsearch" "vl-string-subst" "vl-file-systime" "vl-list*" "vl-symbol-value"))
     (assert (command-hit "ALV-CALL-002" (format nil "(~A)" name) "strict")))

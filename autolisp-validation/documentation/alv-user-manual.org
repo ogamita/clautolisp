@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+APPLY takes two arguments. For (apply (function strcat) parts) or a quoted STRCAT, alva checks the binding after evaluating parts. A known list of constant strings can yield a static path. Dynamic or replaced targets still have unknown effects.
+
 Under strict, clautolisp and lax, direct calls to ALERT, READ, CDDR, CADDR, SUBST, TBLSEARCH, VL-PRINC-TO-STRING, VL-PRIN1-TO-STRING, VL-STRING-SUBST, VL-SYMBOL-VALUE, VL-FILE-SYSTIME and VL-LIST* now check argument counts. The analyzer retains function bindings and leaves returned data unknown.
 
 The call analysis stops AND at the first NIL. An unknown operand retains both the early exit and the continuation. AND returns a Boolean, including true for an empty argument list. WCMATCH takes two arguments in the core signature set.
