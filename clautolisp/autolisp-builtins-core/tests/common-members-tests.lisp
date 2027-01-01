@@ -336,8 +336,8 @@
     (%cells-give :autocad-2022 "((:vlax-false -2 1 -2.0) (:vlax-true 50 2 50.0))" source)
     (%cells-give :bricscad-v27 "((:vlax-true -2 1 0.045) (:vlax-false 50 2 0.5))" source))
   (dolist (dialect '(:autocad-2022 :bricscad-v27))
-    (%cells-give dialect "(T 3.0 T err)"
-                 "(setq m (vla-getmargin ta 2 1 acCellMarginLeft)) (vla-setmargin ta 2 1 acCellMarginLeft 3.0) (list (= m (vla-get-horzcellmargin ta)) (vla-getmargin ta 2 1 acCellMarginLeft) (= m (vla-getmargin ta 2 1 acCellMarginRight)) (bad 'vla-getmargin (list ta 2 1 3)))")
+    (%cells-give dialect "(T 3.0 T T)"
+                 "(setq m (vla-getmargin ta 2 1 acCellMarginLeft)) (vla-setmargin ta 2 1 acCellMarginLeft 3.0) (list (= m (vla-get-horzcellmargin ta)) (vla-getmargin ta 2 1 acCellMarginLeft) (= m (vla-getmargin ta 2 1 acCellMarginRight)) (numberp (vla-getmargin ta 2 1 3)))")
     (%cells-give dialect "(T T)"
                  "(defun id (n) (vla-get-objectid (vla-item (vla-get-linetypes doc) n))) (setq x (= (id \"ByBlock\") (vla-getgridlinetype ta 2 1 acHorzTop))) (vla-setgridlinetype ta 2 1 acHorzTop (id \"Continuous\")) (list x (= (id \"Continuous\") (vla-getgridlinetype ta 2 1 acHorzTop)))"))
   (%cells-give :autocad-2022 "(1 0)" "(vla-setcontentcolor2 ta 2 1 0 red) (vla-setgridcolor2 ta 2 1 acHorzTop red) (list (vla-get-colorindex (vla-getcontentcolor2 ta 2 1 0)) (vla-get-colorindex (vla-getgridcolor2 ta 2 1 acHorzTop)))"))

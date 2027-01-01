@@ -861,6 +861,11 @@ BricsCAD for :NONE and what is less than -1."
   (funcall '%check-editable host entity row column 3)
   (with-changed-table (table)
     (let ((plain (%com-plain value)))
+      ;; the value of no variant (probe-odd-method-arguments-12.lsp, 2027-01-01)
+      (when (or (null plain) (%com-true-p plain) (and (integerp value) (%bricscad-p)))
+        (%table-divergence "SetCellValue of an integer, a boolean or nil in no variant" "the number, 1, or an empty cell" "an error")
+        (when (%bricscad-p) (%invalid-argument "SetCellValue" "value"))
+        (setf plain (if (null plain) "" 1)))
       (when (realp plain) (%check-number-fits (%cell-argument table row column "SetCellValue")))
       (unless (or (stringp plain) (realp plain)) (%invalid-argument "SetCellValue" "value"))
       (%put-cell-content (%cell-argument table row column "SetCellValue") plain))))
@@ -870,6 +875,11 @@ BricsCAD for :NONE and what is less than -1."
   (cond ((%cell-or-nil entity row column) (if (cell-block (%cell-or-nil entity row column)) 2 1))
         (t (%table-divergence "GetCellType of a cell that is not there" "0" "an error")
            (if (%bricscad-p) (%index-error "GetCellType" row) 0))))
+
+(defun %cell-type-as-said (host entity row column)
+  "GetCellType: BricsCAD keeps what SetCellType said."
+  (let ((type (%table-cell-type host entity row column)))
+    (or (and (eql 1 type) (%bricscad-p) (funcall '%table-note entity (funcall '%cell-key :type entity row column "GetCellType"))) type)))
 
 (defun %cell-reader (method name &optional (convert #'identity))
   (lambda (host entity row column)
@@ -947,9 +957,16 @@ BricsCAD for :NONE and what is less than -1."
 
 (defun %cell-set-rotation (host entity row column turn)
   (let ((turn (%com-plain turn)))
+    (when (eql turn -1)
+      (%table-divergence "SetTextRotation of -1" "an error" "nothing is done")
+      (when (%bricscad-p) (return-from %cell-set-rotation nil)))
     (unless (and (integerp turn) (<= 0 turn 3)) (%invalid-argument "SetTextRotation" "rotation"))
     (with-changed-table (table)
-      (%put-cell-place (%cell-argument table row column "SetTextRotation") 145 (nth turn *text-turns*)))))
+      ;; the column -1 is the whole row
+      (if (eql -1 (%com-plain column))
+          (dolist (cell (nth (%index-argument row (length (table-heights table)) "SetTextRotation") (table-rows table)))
+            (%put-cell-place cell 145 (nth turn *text-turns*)))
+          (%put-cell-place (%cell-argument table row column "SetTextRotation") 145 (nth turn *text-turns*))))))
 
 (defun %one-edge (mask method)
   "The edge of the MASK, the first one when there are several."
@@ -974,11 +991,11 @@ BricsCAD for :NONE and what is less than -1."
                 when (logtest bit mask) do (%put-edge host table r c edge name new)))))))
 
 (defun %edge-shown (host entity row column mask)
-  "GetCellGridVisibility; that of BricsCAD is true for a hidden line too."
+  "GetCellGridVisibility; that of BricsCAD tells whether the line is hidden."
   (let ((shown (funcall (%edge-reader "GetCellGridVisibility" :hidden (lambda (host hidden) (declare (ignore host)) (eql 0 hidden)))
                         host entity row column mask)))
-    (unless shown (%table-divergence "GetCellGridVisibility of a hidden line" "false" "true"))
-    (%vlax-boolean (or shown (%bricscad-p)))))
+    (%table-divergence "GetCellGridVisibility" "true for a line that is shown" "true for a hidden line")
+    (%vlax-boolean (if (%bricscad-p) (not shown) shown))))
 
 (defun %weight-argument (host value method)
   (declare (ignore host))
@@ -1077,14 +1094,22 @@ BricsCAD for :NONE and what is less than -1."
     (%put-cell-place new 174 0)
     new))
 
+(defvar *like-others* nil "True while columns are put in that look like another one.")
+
 (defun %shifted-range (range at count axis size)
   "The merged cells RANGE after COUNT rows (AXIS 0) or columns (AXIS 2) are put before AT. The cells over all SIZE of them
 go on on AutoCAD when it is after the last one."
   (let ((range (copy-list range)))
     (symbol-macrolet ((from (nth axis range)) (to (nth (1+ axis) range)))
-      (when (or (< at (1+ to)) (and (not (%bricscad-p)) (= at size) (= axis 2) (= 0 from) (= to (1- size))))
-        (incf to count))
-      (when (<= at from) (incf from count)))
+      (let ((whole (and (= axis 2) (= 0 from) (= to (1- size)))))
+        (cond ((and *like-others* whole (if (%bricscad-p) (= at to) (= at 0)))
+               ;; what is over all the columns: a new first one goes in it on AutoCAD, one before the last does not on BricsCAD
+               (%table-divergence "InsertColumnsAndInherit by cells merged over all the columns" "they go on" "not before the first and the last one")
+               (unless (%bricscad-p) (incf to count)))
+              (t
+               (when (or (< at (1+ to)) (and (not (%bricscad-p)) (= at size) whole))
+                 (incf to count))
+               (when (<= at from) (incf from count))))))
     range))
 
 (defun %insert-table-rows (host table at count height &optional like)
@@ -1133,12 +1158,27 @@ go on on AutoCAD when it is after the last one."
         (%insert-table-rows host table at count height)
         (funcall '%shift-table-notes entity 1 at count)))))
 
+(defun %like-argument (like count method)
+  "The number of the row or the column to look like, or NIL for none of them."
+  (let ((index (%com-plain like)))
+    (unless (integerp index) (%index-error method like))
+    (when (minusp index)
+      (%table-divergence (format nil "~A like one less than 0" method) "an error" "like none")
+      (unless (%bricscad-p) (%index-error method like)))
+    (and (< -1 index count) index)))
+
 (defun %table-insert-rows-like (host entity row like count)
   (let ((count (%count-argument count "InsertRowsAndInherit")))
     (with-changed-table (table)
-      (let ((like (%index-argument like (length (table-heights table)) "InsertRowsAndInherit"))
-            (at (%place-argument row (length (table-heights table)) "InsertRowsAndInherit")))
-        (%insert-table-rows host table at count (nth like (table-heights table)) like)
+      (let* ((size (length (table-heights table))) (like (%like-argument like size "InsertRowsAndInherit"))
+             (at (%place-argument row size "InsertRowsAndInherit"))
+             (merged (and like (remove-if-not (lambda (range) (and (eql like (first range)) (eql like (second range)))) (%table-ranges table)))))
+        (%insert-table-rows host table at count (nth (or like (1- size)) (table-heights table)) like)
+        ;; cells that are merged in the row are so in the new ones
+        (when merged
+          (%put-ranges table (append (%table-ranges table)
+                                     (loop for row from at repeat count
+                                           append (loop for (nil nil from to) in merged collect (list row row from to))))))
         (funcall '%shift-table-notes entity 1 at count)))))
 
 (defun %table-insert-columns (host entity column width count)
@@ -1153,7 +1193,7 @@ go on on AutoCAD when it is after the last one."
     (with-changed-table (table)
       (let ((like (%index-argument like (length (table-widths table)) "InsertColumnsAndInherit"))
             (at (%place-argument column (length (table-widths table)) "InsertColumnsAndInherit")))
-        (%insert-table-columns host table at count (nth like (table-widths table)) like)
+        (let ((*like-others* t)) (%insert-table-columns host table at count (nth like (table-widths table)) like))
         (funcall '%shift-table-notes entity 2 at count)))))
 
 (defun %cut-range (range at end axis)
@@ -1207,6 +1247,10 @@ go on on AutoCAD when it is after the last one."
     (unless (and (<= r0 r1) (<= c0 c1)) (%invalid-argument method "range"))
     (list r0 r1 c0 c1)))
 
+(defun %range-over (a b)
+  "The least range with the ranges A and B."
+  (list (min (first a) (first b)) (max (second a) (second b)) (min (third a) (third b)) (max (fourth a) (fourth b))))
+
 (defun %ranges-meet-p (a b)
   (and (<= (first a) (second b)) (<= (first b) (second a)) (<= (third a) (fourth b)) (<= (third b) (fourth a))))
 
@@ -1215,6 +1259,10 @@ go on on AutoCAD when it is after the last one."
   (with-changed-table (table)
     (let ((range (%range-arguments table row0 row1 column0 column1 "MergeCells")))
       (destructuring-bind (r0 r1 c0 c1) range
+        ;; merged cells must be wholly in the new ones
+        (dolist (other (%table-ranges table))
+          (when (and (%ranges-meet-p range other) (not (equal other (%range-over range other))) (not (equal range (%range-over range other))))
+            (%invalid-argument "MergeCells" "range")))
         (loop for r from r0 to r1
               do (loop for c from c0 to c1
                        unless (or (and (= r r0) (= c c0)) (string= "" (%cell-text (%nth-cell table r c))))
@@ -1222,9 +1270,19 @@ go on on AutoCAD when it is after the last one."
                             (unless (%bricscad-p) (%put-cell-content (%nth-cell table r c) "")))))
       (%put-ranges table (cons range (remove-if (lambda (other) (%ranges-meet-p range other)) (%table-ranges table)))))))
 
+(defun %unmerge-range (table row0 row1 column0 column1)
+  "The range of UnmergeCells: its ends may be exchanged, and go beyond the table on AutoCAD."
+  (let ((numbers (mapcar #'%com-plain (list row0 row1 column0 column1))) (rows (length (table-heights table))) (columns (length (table-widths table))))
+    (loop for number in numbers for count in (list rows rows columns columns)
+          do (unless (and (integerp number) (<= 0 number)) (%index-error "UnmergeCells" number))
+             (when (<= count number)
+               (%table-divergence "UnmergeCells beyond the table" "the cells that are there" "an error")
+               (when (%bricscad-p) (%index-error "UnmergeCells" number))))
+    (destructuring-bind (r0 r1 c0 c1) numbers (list (min r0 r1) (max r0 r1) (min c0 c1) (max c0 c1)))))
+
 (defun %table-unmerge (host entity row0 row1 column0 column1)
   (with-changed-table (table)
-    (let ((range (%range-arguments table row0 row1 column0 column1 "UnmergeCells")))
+    (let ((range (%unmerge-range table row0 row1 column0 column1)))
       (%put-ranges table (remove-if (lambda (other) (%ranges-meet-p range other)) (%table-ranges table))))))
 
 (defun %table-merged-p (host entity row column)
@@ -1384,7 +1442,7 @@ line between two kinds of rows is one."
      (list
       '("GetText" 2 %table-get-text) '("SetText" 3 %table-set-text) '("GetTextString" 3 %table-get-text)
       '("SetTextString" 4 %table-set-text-string) '("GetCellValue" 2 %table-get-value) '("SetCellValue" 3 %table-set-value)
-      '("GetCellType" 2 %table-cell-type)
+      '("GetCellType" 2 %cell-type-as-said)
       (list "GetCellAlignment" 2 (%cell-reader "GetCellAlignment" :alignment))
       (list "SetCellAlignment" 3 (%cell-writer "SetCellAlignment" :alignment #'alignment))
       (list "GetCellTextHeight" 2 (%cell-reader "GetCellTextHeight" :text-height #'%num))

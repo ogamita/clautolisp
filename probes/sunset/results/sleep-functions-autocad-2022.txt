@@ -1,0 +1,20 @@
+product "AutoCAD"
+there (T nil nil)
+acet-sys-sleep (500) -> nil hundreds 10
+acet-sys-sleep (1000) -> nil hundreds 10
+acet-sys-sleep (700.0) -> E hundreds 0
+acet-sys-sleep (0) -> nil hundreds 0
+acet-sys-sleep (-1) -> nil hundreds 0
+acet-sys-sleep ("300") -> E hundreds 0
+acet-sys-sleep (nil) -> E hundreds 0
+acet-sys-sleep nil -> E hundreds 0
+acet-sys-sleep (300 1) -> nil hundreds 0
+steps of DATE 999.995 1000.035 999.995 999.995 999.995 999.995
+steps of MILLISECS 15 16 16 15 16 15
+milliseconds of DATE 1000 CDATE 0.88
+milliseconds of DATE 1000 CDATE 0.88
+milliseconds of DATE 1000 CDATE 0.88
+milliseconds of DATE 1000 CDATE 0.88
+milliseconds of DATE 1000 CDATE 0.88
+difference 0
+END

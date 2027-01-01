@@ -13725,6 +13725,8 @@ the code page of Windows: a multiplication sign became two characters; and there
   ;; sleep takes seconds, so we divide. Negative or zero values
   ;; are documented as "return immediately".
   (let ((ms (require-number milliseconds "SLEEP")))
+    (when (and (minusp ms) (%bricscad-product-p))
+      (signal-builtin-argument-error :invalid-integer-argument "SLEEP" "SLEEP expects a time of 0 or more, got ~A." ms))
     (when (plusp ms)
       (sleep (/ (coerce ms 'double-float) 1000.0d0)))
     (autolisp-true)))

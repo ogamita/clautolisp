@@ -1,0 +1,29 @@
+product "BricsCAD"
+there (T T NIL)
+acet-sys-sleep (500) -> nil hundreds 5
+acet-sys-sleep (1000) -> nil hundreds 10
+acet-sys-sleep (700.0) -> nil hundreds 7
+acet-sys-sleep (0) -> nil hundreds 0
+acet-sys-sleep (-1) -> E hundreds 0
+acet-sys-sleep ("300") -> E hundreds 0
+acet-sys-sleep (NIL) -> E hundreds 0
+acet-sys-sleep nil -> E hundreds 0
+acet-sys-sleep (300 1) -> E hundreds 0
+sleep (500) -> T hundreds 5
+sleep (1000) -> T hundreds 10
+sleep (700.0) -> T hundreds 5
+sleep (0) -> T hundreds 0
+sleep (-1) -> E hundreds 0
+sleep ("300") -> E hundreds 0
+sleep (NIL) -> E hundreds 0
+sleep nil -> E hundreds 0
+sleep (300 1) -> E hundreds 0
+steps of DATE 1.006 0.966 1.006 2.012 1.006 1.006
+steps of MILLISECS 16 15 16 15 16 16
+milliseconds of DATE 366 CDATE 359.03
+milliseconds of DATE 685.01 CDATE 679.4
+milliseconds of DATE 941.98 CDATE 940.18
+milliseconds of DATE 200 CDATE 200.95
+milliseconds of DATE 453.99 CDATE 450.54
+difference 0
+END

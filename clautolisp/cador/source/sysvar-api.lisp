@@ -340,7 +340,8 @@ autolisp-string wrapper, others are returned as-is."
 ;;; DATE  — local date+time as a Julian day number plus the fraction of
 ;;;         the day elapsed since local midnight.
 ;;; CDATE — the same instant as the decimal YYYYMMDD.HHMMSS, followed by
-;;;         the milliseconds.
+;;;         the milliseconds. On AutoCAD 2022 both change once in a second
+;;;         (probe-sleep-functions.lsp).
 ;;; MILLISECS — milliseconds since the engine process started (a
 ;;;         monotonic tick; the headless analogue of the host uptime).
 ;;;
@@ -379,6 +380,7 @@ autolisp-string wrapper, others are returned as-is."
 
 (defstruct (clock-cache (:constructor %make-clock-cache))
   (millis -1 :type integer)            ; the ms tick the cache was filled for
+  (product nil)                        ; the product it was filled for
   (date 0.0d0 :type double-float)
   (cdate 0.0d0 :type double-float)
   (millisecs 0 :type integer))
@@ -421,8 +423,10 @@ second. The milliseconds are 0 where the Lisp does not give them."
   "Recompute all three clock values for NOW-MILLIS from a single
 read of the clock, so DATE and CDATE always describe the same instant."
   (multiple-value-bind (date cdate)
-      (multiple-value-call #'%clock-values (%wall-clock))
+      (multiple-value-bind (time milliseconds) (%wall-clock)
+        (%clock-values time (if (eq :autocad (%current-product)) 0 milliseconds)))
     (let ((c *clock-cache*))
+      (setf (clock-cache-product c) (%current-product))
       (setf (clock-cache-date c) date
             (clock-cache-cdate c) cdate
             (clock-cache-millisecs c) now-millis
@@ -434,7 +438,7 @@ the cache only when NOW-MILLIS differs from the cached tick. Split out
 from COMPUTE-CLOCK-SYSVAR so the cache can be exercised with an injected
 clock."
   (let ((c *clock-cache*))
-    (unless (eql now-millis (clock-cache-millis c))
+    (unless (and (eql now-millis (clock-cache-millis c)) (eq (%current-product) (clock-cache-product c)))
       (%refresh-clock-cache now-millis))
     (cond
       ((string-equal string "DATE")      (clock-cache-date c))

@@ -1,0 +1,283 @@
+product "AutoCAD"
+1 SetTextRotation 2 -1 -> E : 0
+2 SetTextRotation 2 0 -> nil : 0
+3 SetTextRotation 2 1 -> nil : 1
+4 SetTextRotation 2 2 -> nil : 2
+5 SetTextRotation 2 3 -> nil : 3
+6 SetTextRotation 2 4 -> E : 0
+7 SetTextRotation 2 5 -> E : 0
+8 SetTextRotation 2 1.4000 -> nil : 1
+9 SetTextRotation 2 "1" -> nil : 1
+10 SetTextRotation 2 "a" -> E : 0
+11 SetTextRotation 2 nil -> E : 0
+12 SetTextRotation 2 :vlax-true -> E : 0
+13 SetTextRotation 2 99 -> E : 0
+14 SetTextRotation 1 -1 -> nil : (1 1 1 )
+15 SetTextRotation 1 0 -> nil : (1 0 0 )
+16 SetTextRotation 1 2 -> nil : (0 0 1 )
+17 SetTextRotation 1 3 -> E : (0 0 0 )
+18 SetTextRotation 1 4 -> E : (0 0 0 )
+19 SetTextRotation 1 1.4000 -> nil : (0 1 0 )
+20 SetTextRotation 1 "1" -> nil : (0 1 0 )
+21 SetTextRotation 1 "a" -> E : (0 0 0 )
+22 SetTextRotation 1 nil -> E : (0 0 0 )
+23 SetTextRotation 1 :vlax-true -> nil : (1 1 1 )
+24 SetAutoScale 2 :vlax-true -> nil : :vlax-true
+25 SetAutoScale 2 :vlax-false -> nil : :vlax-false
+26 SetAutoScale 2 1 -> nil : :vlax-true
+27 SetAutoScale 2 0 -> nil : :vlax-false
+28 SetAutoScale 2 -1 -> nil : :vlax-true
+29 SetAutoScale 2 5 -> nil : :vlax-true
+30 SetAutoScale 2 2.5000 -> nil : :vlax-true
+31 SetAutoScale 2 0.4000 -> nil : :vlax-true
+32 SetAutoScale 2 "true" -> nil : :vlax-true
+33 SetAutoScale 2 "a" -> E : :vlax-false
+34 SetAutoScale 2 nil -> E : :vlax-false
+35 SetAutoScale 2 T -> nil : :vlax-true
+36 SetCellState 2 -1 -> nil : -5
+37 SetCellState 2 0 -> nil : 0
+38 SetCellState 2 1 -> nil : 1
+39 SetCellState 2 2 -> nil : 2
+40 SetCellState 2 3 -> nil : 3
+41 SetCellState 2 4 -> nil : 0
+42 SetCellState 2 5 -> nil : 1
+43 SetCellState 2 1.4000 -> nil : 1
+44 SetCellState 2 "1" -> nil : 1
+45 SetCellState 2 "a" -> E : 0
+46 SetCellState 2 nil -> E : 0
+47 SetCellState 2 :vlax-true -> nil : -5
+48 SetCellState 2 6 -> nil : 2
+49 SetCellState 2 8 -> nil : 8
+50 SetCellState 2 99 -> nil : 99
+51 SetCellState 1 -1 -> E : (0 0 0 )
+52 SetCellState 1 0 -> nil : (1 0 0 )
+53 SetCellState 1 2 -> nil : (0 0 1 )
+54 SetCellState 1 3 -> E : (0 0 0 )
+55 SetCellState 1 4 -> E : (0 0 0 )
+56 SetCellState 1 1.4000 -> nil : (0 1 0 )
+57 SetCellState 1 "1" -> nil : (0 1 0 )
+58 SetCellState 1 "a" -> E : (0 0 0 )
+59 SetCellState 1 nil -> E : (0 0 0 )
+60 SetCellState 1 :vlax-true -> E : (0 0 0 )
+61 SetCellType 2 -1 -> E : 1
+62 SetCellType 2 0 -> E : 1
+63 SetCellType 2 1 -> nil : 1
+64 SetCellType 2 2 -> nil : 1
+65 SetCellType 2 3 -> E : 1
+66 SetCellType 2 4 -> E : 1
+67 SetCellType 2 5 -> E : 1
+68 SetCellType 2 1.4000 -> nil : 1
+69 SetCellType 2 "1" -> nil : 1
+70 SetCellType 2 "a" -> E : 1
+71 SetCellType 2 nil -> E : 1
+72 SetCellType 2 :vlax-true -> E : 1
+73 SetCellType 2 99 -> E : 1
+74 SetCellStyle 2 "abc" -> E : ""
+75 SetCellStyle 2 "" -> nil : ""
+76 SetCellStyle 2 5 -> E : ""
+77 SetCellStyle 2 2.5000 -> E : ""
+78 SetCellStyle 2 nil -> E : ""
+79 SetCellStyle 2 :vlax-true -> E : ""
+80 SetCellStyle 2 "_TITLE" -> nil : "_TITLE"
+81 SetCellStyle 2 "NO-STYLE" -> E : ""
+82 SetCellStyle 0 -1 -> nil : ""
+83 SetCellStyle 0 0 -> nil : ""
+84 SetCellStyle 0 2 -> nil : ""
+85 SetCellStyle 0 3 -> nil : ""
+86 SetCellStyle 0 4 -> E : ""
+87 SetCellStyle 0 1.4000 -> nil : "_TITLE"
+88 SetCellStyle 0 "1" -> nil : "_TITLE"
+89 SetCellStyle 0 "a" -> E : ""
+90 SetCellStyle 0 nil -> E : ""
+91 SetCellStyle 0 :vlax-true -> nil : ""
+92 SetCellValue 2 "abc" -> nil : (v"abc" "abc" )
+93 SetCellValue 2 "" -> nil : (v"" "" )
+94 SetCellValue 2 5 -> nil : (v5 "5" )
+95 SetCellValue 2 2.5000 -> nil : (v2.5000 "2.500000" )
+96 SetCellValue 2 nil -> nil : (vnil "" )
+97 SetCellValue 2 :vlax-true -> nil : (v1 "1" )
+98 SetCellValue 2 v(1.0000 2.0000 3.0000 ) -> nil : (v(1.0000 2.0000 3.0000 ) "1.000000, 2.000000, 3.000000" )
+99 SetText 0 -1 -> E : ""
+100 SetText 0 0 -> nil : ""
+101 SetText 0 2 -> nil : ""
+102 SetText 0 3 -> nil : ""
+103 SetText 0 4 -> E : ""
+104 SetText 0 1.4000 -> nil : "x"
+105 SetText 0 "1" -> nil : "x"
+106 SetText 0 "a" -> E : ""
+107 SetText 0 nil -> E : ""
+108 SetText 0 :vlax-true -> E : ""
+109 SetCellFormat 2 "abc" -> nil : ""
+110 SetCellFormat 2 "" -> nil : ""
+111 SetCellFormat 2 5 -> nil : ""
+112 SetCellFormat 2 2.5000 -> nil : ""
+113 SetCellFormat 2 nil -> E : ""
+114 SetCellFormat 2 :vlax-true -> nil : ""
+115 SetCellDataType 2 -1 -> nil : (-1 0 )
+116 SetCellDataType 2 0 -> nil : (512 0 )
+117 SetCellDataType 2 1 -> nil : (1 1 )
+118 SetCellDataType 2 2 -> nil : (2 1 )
+119 SetCellDataType 2 3 -> nil : (3 0 )
+120 SetCellDataType 2 4 -> nil : (4 0 )
+121 SetCellDataType 2 5 -> nil : (5 0 )
+122 SetCellDataType 2 1.4000 -> nil : (1 1 )
+123 SetCellDataType 2 "1" -> nil : (1 1 )
+124 SetCellDataType 2 "a" -> E : (512 0 )
+125 SetCellDataType 2 nil -> E : (512 0 )
+126 SetCellDataType 2 :vlax-true -> nil : (-1 0 )
+127 SetCellDataType 2 8 -> nil : (8 0 )
+128 SetCellDataType 2 16 -> nil : (16 0 )
+129 SetCellDataType 2 99 -> nil : (99 0 )
+130 SetCellDataType 3 -1 -> nil : (2 63 )
+131 SetCellDataType 3 0 -> nil : (2 0 )
+132 SetCellDataType 3 1 -> nil : (2 1 )
+133 SetCellDataType 3 2 -> nil : (2 2 )
+134 SetCellDataType 3 3 -> nil : (2 3 )
+135 SetCellDataType 3 4 -> nil : (2 4 )
+136 SetCellDataType 3 5 -> nil : (2 5 )
+137 SetCellDataType 3 1.4000 -> nil : (2 1 )
+138 SetCellDataType 3 "1" -> nil : (2 1 )
+139 SetCellDataType 3 "a" -> E : (512 0 )
+140 SetCellDataType 3 nil -> E : (512 0 )
+141 SetCellDataType 3 :vlax-true -> nil : (2 63 )
+142 SetCellDataType 3 8 -> nil : (2 8 )
+143 SetCellDataType 3 16 -> nil : (2 16 )
+144 SetCellDataType 3 99 -> nil : (2 35 )
+145 SetColumnName 0 -1 -> E : ""
+146 SetColumnName 0 0 -> nil : ""
+147 SetColumnName 0 2 -> nil : ""
+148 SetColumnName 0 3 -> E : ""
+149 SetColumnName 0 4 -> E : ""
+150 SetColumnName 0 1.4000 -> nil : "N"
+151 SetColumnName 0 "1" -> nil : "N"
+152 SetColumnName 0 "a" -> E : ""
+153 SetColumnName 0 nil -> E : ""
+154 SetColumnName 0 :vlax-true -> E : ""
+155 SetColumnName 1 "abc" -> nil : "abc"
+156 SetColumnName 1 "" -> nil : ""
+157 SetColumnName 1 5 -> nil : "5"
+158 SetColumnName 1 2.5000 -> nil : "2,5"
+159 SetColumnName 1 nil -> E : ""
+160 SetColumnName 1 :vlax-true -> nil : "-1"
+161 SetBackgroundColorNone 1 :vlax-true -> nil : :vlax-true
+162 SetBackgroundColorNone 1 :vlax-false -> nil : :vlax-false
+163 SetBackgroundColorNone 1 1 -> nil : :vlax-true
+164 SetBackgroundColorNone 1 0 -> nil : :vlax-false
+165 SetBackgroundColorNone 1 -1 -> nil : :vlax-true
+166 SetBackgroundColorNone 1 5 -> nil : :vlax-true
+167 SetBackgroundColorNone 1 2.5000 -> nil : :vlax-true
+168 SetBackgroundColorNone 1 0.4000 -> nil : :vlax-true
+169 SetBackgroundColorNone 1 "true" -> nil : :vlax-true
+170 SetBackgroundColorNone 1 "a" -> E : :vlax-true
+171 SetBackgroundColorNone 1 nil -> E : :vlax-true
+172 SetBackgroundColorNone 1 T -> nil : :vlax-true
+173 SetCellBackgroundColorNone 2 :vlax-true -> nil : :vlax-true
+174 SetCellBackgroundColorNone 2 :vlax-false -> nil : :vlax-false
+175 SetCellBackgroundColorNone 2 1 -> nil : :vlax-true
+176 SetCellBackgroundColorNone 2 0 -> nil : :vlax-false
+177 SetCellBackgroundColorNone 2 -1 -> nil : :vlax-true
+178 SetCellBackgroundColorNone 2 5 -> nil : :vlax-true
+179 SetCellBackgroundColorNone 2 2.5000 -> nil : :vlax-true
+180 SetCellBackgroundColorNone 2 0.4000 -> nil : :vlax-true
+181 SetCellBackgroundColorNone 2 "true" -> nil : :vlax-true
+182 SetCellBackgroundColorNone 2 "a" -> E : :vlax-true
+183 SetCellBackgroundColorNone 2 nil -> E : :vlax-true
+184 SetCellBackgroundColorNone 2 T -> nil : :vlax-true
+185 SetGridVisibility 0 -1 -> nil : :vlax-false
+186 SetGridVisibility 0 0 -> E : :vlax-true
+187 SetGridVisibility 0 1 -> nil : :vlax-false
+188 SetGridVisibility 0 2 -> nil : :vlax-true
+189 SetGridVisibility 0 3 -> nil : :vlax-false
+190 SetGridVisibility 0 4 -> nil : :vlax-true
+191 SetGridVisibility 0 5 -> nil : :vlax-false
+192 SetGridVisibility 0 1.4000 -> nil : :vlax-false
+193 SetGridVisibility 0 "1" -> nil : :vlax-false
+194 SetGridVisibility 0 "a" -> E : :vlax-true
+195 SetGridVisibility 0 nil -> E : :vlax-true
+196 SetGridVisibility 0 :vlax-true -> nil : :vlax-false
+197 SetGridVisibility 1 -1 -> nil : :vlax-false
+198 SetGridVisibility 1 0 -> E : :vlax-true
+199 SetGridVisibility 1 1 -> nil : :vlax-false
+200 SetGridVisibility 1 2 -> nil : :vlax-true
+201 SetGridVisibility 1 3 -> nil : :vlax-false
+202 SetGridVisibility 1 4 -> nil : :vlax-true
+203 SetGridVisibility 1 5 -> nil : :vlax-false
+204 SetGridVisibility 1 1.4000 -> nil : :vlax-false
+205 SetGridVisibility 1 "1" -> nil : :vlax-false
+206 SetGridVisibility 1 "a" -> E : :vlax-true
+207 SetGridVisibility 1 nil -> E : :vlax-true
+208 SetGridVisibility 1 :vlax-true -> nil : :vlax-false
+209 SetSubSelection 0 -1 -> E : (2 35 nil nil )
+210 SetSubSelection 0 0 -> nil : (0 2 0 2 )
+211 SetSubSelection 0 2 -> nil : (2 2 0 1 )
+212 SetSubSelection 0 3 -> nil : (2 3 0 1 )
+213 SetSubSelection 0 4 -> nil : (2 4 0 1 )
+214 SetSubSelection 0 1.4000 -> nil : (1 2 0 1 )
+215 SetSubSelection 0 "1" -> nil : (1 2 0 1 )
+216 SetSubSelection 0 "a" -> E : (1 2 0 1 )
+217 SetSubSelection 0 nil -> E : (1 2 0 1 )
+218 SetSubSelection 0 :vlax-true -> E : (1 2 0 1 )
+219 InsertRowsAndInherit 0 -1 -> nil : (5 3 3 )
+220 InsertRowsAndInherit 0 0 -> nil : (5 3 3 )
+221 InsertRowsAndInherit 0 2 -> nil : (5 3 3 )
+222 InsertRowsAndInherit 0 3 -> nil : (5 3 3 )
+223 InsertRowsAndInherit 0 4 -> nil : (5 3 3 )
+224 InsertRowsAndInherit 0 1.4000 -> nil : (5 3 3 )
+225 InsertRowsAndInherit 0 "1" -> nil : (5 3 3 )
+226 InsertRowsAndInherit 0 "a" -> E : (4 3 3 )
+227 InsertRowsAndInherit 0 nil -> E : (4 3 3 )
+228 InsertRowsAndInherit 0 :vlax-true -> nil : (5 3 3 )
+229 InsertRowsAndInherit 1 -1 -> E : (4 3 3 )
+230 InsertRowsAndInherit 1 0 -> nil : (5 3 6 )
+231 InsertRowsAndInherit 1 2 -> nil : (5 3 3 )
+232 InsertRowsAndInherit 1 3 -> nil : (5 3 3 )
+233 InsertRowsAndInherit 1 4 -> nil : (5 3 3 )
+234 InsertRowsAndInherit 1 1.4000 -> nil : (5 3 3 )
+235 InsertRowsAndInherit 1 "1" -> nil : (5 3 3 )
+236 InsertRowsAndInherit 1 "a" -> E : (4 3 3 )
+237 InsertRowsAndInherit 1 nil -> E : (4 3 3 )
+238 InsertRowsAndInherit 1 :vlax-true -> E : (4 3 3 )
+239 InsertRowsAndInherit 2 -1 -> E : (4 3 3 )
+240 InsertRowsAndInherit 2 0 -> E : (4 3 3 )
+241 InsertRowsAndInherit 2 2 -> nil : (6 3 3 )
+242 InsertRowsAndInherit 2 3 -> nil : (7 3 3 )
+243 InsertRowsAndInherit 2 4 -> nil : (8 3 3 )
+244 InsertRowsAndInherit 2 1.4000 -> nil : (5 3 3 )
+245 InsertRowsAndInherit 2 "1" -> nil : (5 3 3 )
+246 InsertRowsAndInherit 2 "a" -> E : (4 3 3 )
+247 InsertRowsAndInherit 2 nil -> E : (4 3 3 )
+248 InsertRowsAndInherit 2 :vlax-true -> E : (4 3 3 )
+249 InsertColumnsAndInherit 0 -1 -> nil : (4 4 4 )
+250 InsertColumnsAndInherit 0 0 -> nil : (4 4 4 )
+251 InsertColumnsAndInherit 0 2 -> nil : (4 4 4 )
+252 InsertColumnsAndInherit 0 3 -> nil : (4 4 4 )
+253 InsertColumnsAndInherit 0 4 -> nil : (4 4 4 )
+254 InsertColumnsAndInherit 0 1.4000 -> nil : (4 4 4 )
+255 InsertColumnsAndInherit 0 "1" -> nil : (4 4 4 )
+256 InsertColumnsAndInherit 0 "a" -> E : (4 3 3 )
+257 InsertColumnsAndInherit 0 nil -> E : (4 3 3 )
+258 InsertColumnsAndInherit 0 :vlax-true -> nil : (4 4 4 )
+259 DeleteCellContent 0 -1 -> E : (4 3 3 )
+260 DeleteCellContent 0 0 -> nil : (4 3 3 )
+261 DeleteCellContent 0 2 -> nil : (4 3 3 )
+262 DeleteCellContent 0 3 -> nil : (4 3 3 )
+263 DeleteCellContent 0 4 -> E : (4 3 3 )
+264 DeleteCellContent 0 1.4000 -> nil : (4 3 3 )
+265 DeleteCellContent 0 "1" -> nil : (4 3 3 )
+266 DeleteCellContent 0 "a" -> E : (4 3 3 )
+267 DeleteCellContent 0 nil -> E : (4 3 3 )
+268 DeleteCellContent 0 :vlax-true -> E : (4 3 3 )
+before the break heights
+269 GetBreakHeight 0 0 -> 0.0000 : nil
+270 GetBreakHeight 0 "0" -> 0.0000 : nil
+271 SetBreakHeight 1 5 -> nil : 5.0000
+272 SetBreakHeight 1 0 -> nil : 200.0000
+273 SetBreakHeight 1 -1 -> nil : -1.0000
+274 SetBreakHeight 1 -1.5000 -> nil : -1.5000
+275 SetBreakHeight 1 0.0000 -> nil : 200.0000
+276 SetBreakHeight 1 2.5000 -> nil : 2.5000
+277 SetBreakHeight 1 "3" -> nil : 3.0000
+278 SetBreakHeight 1 "a" -> E : 0.0000
+279 SetBreakHeight 1 nil -> E : 0.0000
+280 SetBreakHeight 1 :vlax-true -> nil : -1.0000
+END
