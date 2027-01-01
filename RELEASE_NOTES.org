@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.331 / alfe 2.6.331 /
-read-autolisp 2.6.331). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.332 / alfe 2.6.332 /
+read-autolisp 2.6.332). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2477,6 +2477,12 @@ cluster follow each other and the cluster gives the key of the one that is chose
 gives the key of the tile, ~done_dialog~ a point, ~client_data_tile~ and ~action_tile~ want a text. ~start_list~ changes the items
 that are there instead of replacing them when it is told to add or to change. A radio button calls its own action, under the
 BricsCAD dialects also that of its cluster.
+
+*2.6.332*: *~getfiled~ and the dialogs of colors.* ~getfiled~, ~acad_colordlg~ and ~acad_truecolordlg~ always gave ~nil~. When there
+is an input (the REPL, ~--mock-input~, a script), they now ask at the prompt: ~getfiled~ for a file, which must be there, or for a
+new one with the flag 1, with a question before one is replaced; the type is added when it is left out. RETURN takes the proposed
+file or color, a period cancels. The values and the errors are those of AutoCAD 2022 and BricsCAD V25. Without an input they give
+~nil~ as before, as for a user who cancels.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

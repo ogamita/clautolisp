@@ -610,6 +610,7 @@ application for headless interactive/scriptable testing (generalises cador)."
    ;; what AutoCAD gives otherwise; after the functions it chooses from
    (:file "autolisp-builtins-core/source/express-autocad")
    (:file "autolisp-builtins-core/source/express-screen")
+   (:file "autolisp-builtins-core/source/user-dialogs")
    (:file "autolisp-builtins-core/source/utility-object")
    (:file "autolisp-builtins-core/source/com-servers")
    (:file "autolisp-builtins-core/source/diesel")
@@ -1195,6 +1196,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/unmeasured-functions-2-tests")
    (:file "autolisp-builtins-core/tests/picked-by-hand-tests")
    (:file "autolisp-builtins-core/tests/dialog-answers-tests")
+   (:file "autolisp-builtins-core/tests/user-dialogs-tests")
    (:file "autolisp-builtins-core/tests/connect-tests")
    (:file "autolisp-builtins-core/tests/solid-stretch-tests")
    (:file "autolisp-builtins-core/tests/mesh-primitive-tests")

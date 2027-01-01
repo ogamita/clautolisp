@@ -1,0 +1,17 @@
+product "AutoCAD"
+window a number
+driver runs
+1 getfiled cancel -> nil errno 0
+2 getfiled a file by its path -> "DIR\\clal-a.lsp" errno 0
+3 getfiled the default file -> "DIR\\clal-a.lsp" errno 0
+4 getfiled without its type -> "DIR\\clal-a.lsp" errno 0
+5 getfiled new -> "DIR\\clal-new.lsp" errno 0
+6 getfiled new, there is one, no question -> "DIR\\clal-a.lsp" errno 0
+7 getfiled any type -> "DIR\\clal-b.txt" errno 0
+8 getfiled 8 -> "DIR\\clal-a.lsp" errno 0
+9 getfiled two types -> "DIR\\clal-b.txt" errno 0
+10 getfiled no title -> E errno 0
+11 getfiled no flags -> E errno 0
+12 getfiled flags a text -> E errno 0
+13 getfiled flags a real -> E errno 0
+END

@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.162
+#+VERSION: 0.14.163
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -68185,6 +68185,14 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selectio
 - ~textbox~ on AutoCAD: ~nil~ with ERRNO 47 without a text or for an empty one, 36 for the data of another entity, 28 for a style that is not there; BricsCAD gives a box. A height of 0 is as none.
 - ~snvalid~ leaves ERRNO 1 on AutoCAD when the name is not valid.
 - ~wcmatch~: a backquote at the end of a pattern is itself on AutoCAD, and matches nothing on BricsCAD.
+
+*** Measured: getfiled and the dialogs of colors
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-02 (~probe-file-dialogs.lsp~ and ~probe-color-dialogs.lsp~, with ~mouse.ahk~, which answers the dialogs).
+- ~getfiled~ gives the whole path, with ~\~ as separator, and ~nil~ for Cancel. ERRNO stays 0. The type is added to a name without one, for a file that is there and for a new one (flag 1). Of the types ~"lsp;txt"~ the file may have either.
+- With the flag 33 there is no question when the file is there. With the flag 8 BricsCAD gives the name of the file alone, AutoCAD its whole path, for a file in the folder of the drawing.
+- A title that is ~nil~, a missing argument and flags given as a text are errors, without a dialog. Flags given as a real are an error on AutoCAD; BricsCAD takes them.
+- ~acad_colordlg~ gives the index, 256 for ByLayer, 0 for ByBlock, ~nil~ for Cancel. What is no color, 256 when ByLayer is not wanted, and a missing argument give no value on AutoCAD, as ~(princ)~; on BricsCAD they are errors, but 256 is taken.
+- ~acad_truecolordlg~ gives a list of groups: ~((62 . 4))~, or for a true color ~((62 . 80) (420 . 2686760))~; the index is the nearest one, 80 on AutoCAD and 100 on BricsCAD for this color. What is no color gives ~nil~ on AutoCAD and is an error on BricsCAD.
 
 *** Measured: the functions of dialogs in an open dialog
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-02 (~probe-dialogs.lsp~; ~probe-dialog-events.lsp~ with ~mouse.ahk~, which presses the buttons).

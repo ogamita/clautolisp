@@ -16805,9 +16805,8 @@ AutoCAD 2025."
  "ARX" "AUTOARXLOAD"
     ;; ACAD* (6) — ACAD_STRLSORT is a real builtin (pure string-list
     ;; sort, see BUILTIN-ACAD-STRLSORT), so it is NOT in this list.
-   "ACAD_COLORDLG"
  "ACAD_HELPDLG" "ACAD_TRUECOLORCLI"
- "ACAD_TRUECOLORDLG"
+
     ;; Entity / selection-set / table / dictionary database.
     ;; DICTADD/DICTNEXT/DICTOBJNAME/DICTREMOVE/DICTRENAME/DICTSEARCH/
     ;; NAMEDOBJDICT/REGAPP are now real (drawing-data-structures parity);
@@ -16825,7 +16824,7 @@ AutoCAD 2025."
     ;; impl above and is NOT in this list. GETPROPERTYVALUE landed in
     ;; M2-M5 per the issue text and is excluded here.
     ;; GETCNAME is real (BUILTIN-GETCNAME, the host's measured tables).
- "GETFILED" "GET_DISKSERIALID")
+ "GET_DISKSERIALID")
  "Names registered as nil-returning M6 stubs. See *m6-stub-names*'s
 docstring above the def for the upgrade-path reference.")
 

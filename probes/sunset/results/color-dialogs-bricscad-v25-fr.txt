@@ -1,0 +1,25 @@
+product "BricsCAD"
+window a number
+driver runs
+1 color ok -> 3 errno 0
+2 color cancel -> nil errno 0
+3 color bylayer -> 256 errno 0
+4 color byblock -> 0 errno 0
+5 color another without bylayer -> 5 errno 0
+6 color bylayer not wanted -> 256 errno 0
+7 color with bylayer -> 5 errno 0
+8 color 300 -> E errno 0
+9 color less than 0 -> E errno 0
+10 color a text -> E errno 0
+11 color a real -> nil errno 0
+12 color nil -> E errno 0
+13 color no argument -> E errno 0
+14 color true ok -> nil errno 0
+15 color true cancel -> nil errno 0
+16 color true pair -> ((62 . 4) ) errno 0
+17 color true color -> ((62 . 100) (420 . 2686760) ) errno 0
+18 color true bylayer -> ((62 . 256) ) errno 0
+19 color true 300 -> E errno 0
+20 color true a text -> E errno 0
+21 color true by layer -> E errno 0
+END

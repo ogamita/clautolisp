@@ -2,9 +2,11 @@
 ; Clicks are posted to the drawing alone, keys to the window of the same program that has its keyboard focus: neither the
 ; pointer of the user nor another program is touched, and nothing outside the drawing is ever clicked.
 ; Lines: wait MS | move X Y | click X Y | rclick X Y | char CODE | key CODE | guard MS ; X and Y in thousandths of the window.
-; dialog N, press N TEXT, dkey N CODE: of the dialog whose title begins with CLAL in this same program: its windows are told in the log;
+; dialog N, press N TEXT, dkey N CODE, text N TEXT: of the dialog whose title begins with CLAL in this same program, else of its other
+; dialog of Windows, such as that of the colors; text puts the TEXT in the first field for a line: its windows are told in the log;
 ; the button with the TEXT is pressed; the key goes to what has the focus there. N is not used.
-; guard sends an escape when DIR\results.txt has not grown in that time since the file of orders was read.
+; await MS waits until there is such a dialog.
+; guard sends an escape, and closes the dialogs, when DIR\results.txt has not grown in that time since the file of orders was read.
 ; What was done goes to DIR\mouse.log. It ends with the file DIR\mouse-end.txt, when the window goes, or after 8 minutes.
 #Requires AutoHotkey v2.0
 DetectHiddenWindows(true)
@@ -53,10 +55,16 @@ keys() {
 }
 ; the dialog of the probe, or 0
 pid := WinGetPID(top)
+frame := DllCall("GetAncestor", "ptr", top, "uint", 2, "ptr")
 dialog() {
     for w in WinGetList("ahk_pid " pid)
         if (SubStr(WinGetTitle(w), 1, 4) = "CLAL" && DllCall("IsWindowVisible", "ptr", w, "int"))
             return w
+    ; what keeps the main window from being used
+    if (!DllCall("IsWindowEnabled", "ptr", frame, "int"))
+        for w in WinGetList("ahk_pid " pid)
+            if (w != frame && DllCall("IsWindowVisible", "ptr", w, "int") && DllCall("IsWindowEnabled", "ptr", w, "int") && WinGetTitle(w) != "")
+                return w
     return 0
 }
 log("keys to " WinGetClass(keys()))
@@ -69,6 +77,7 @@ while (A_TickCount - start < 480000 && !FileExist(dir "\mouse-end.txt") && DllCa
             before := bytes()
             text := FileRead(dir "\ask.txt")
             FileDelete(dir "\ask.txt")
+            log("orders")
         }
         for line in StrSplit(text, "`n", "`r") {
             a := StrSplit(line, " ")
@@ -80,22 +89,29 @@ while (A_TickCount - start < 480000 && !FileExist(dir "\mouse-end.txt") && DllCa
             try {
             switch a[1] {
                 case "wait": Sleep(n)
+                case "await":
+                    t0 := A_TickCount
+                    while (!dialog() && bytes() = before && A_TickCount - t0 < n)
+                        Sleep(100)
+                    Sleep(700)
+                    log("await " (A_TickCount - t0))
                 case "guard":
                     t0 := A_TickCount
                     while (bytes() = before && A_TickCount - t0 < n)
                         Sleep(50)
-                    if (bytes() = before) {
+                    ; up to a minute: a message may be over the dialog, and the dialog may come late
+                    loop 20 {
+                        if (bytes() != before)
+                            break
                         log("escape")
-                        if (d := dialog()) {
+                        if (d := dialog())
                             DllCall("PostMessageW", "ptr", d, "uint", 0x10, "ptr", 0, "ptr", 0, "int")
-                            Sleep(600)
-                        }
-                        loop 2 {
+                        else {
                             DllCall("PostMessageW", "ptr", keys(), "uint", 0x100, "ptr", 27, "ptr", 1, "int")
                             Sleep(60)
                             DllCall("PostMessageW", "ptr", keys(), "uint", 0x101, "ptr", 27, "ptr", 0xC0000001, "int")
-                            Sleep(400)
                         }
+                        Sleep(3000)
                     }
                 case "move": post(0x200, 0, x, y)
                 case "click":
@@ -123,12 +139,28 @@ while (A_TickCount - start < 480000 && !FileExist(dir "\mouse-end.txt") && DllCa
                     if hit
                         DllCall("PostMessageW", "ptr", hit, "uint", 0xF5, "ptr", 0, "ptr", 0, "int")
                     log("press " wanted (hit ? "" : ": not found"))
+                case "text":
+                    d := dialog()
+                    wanted := SubStr(line, StrLen(a[1]) + StrLen(a[2]) + 3)
+                    hit := 0
+                    if d
+                        for c in WinGetControlsHwnd(d)
+                            if (!hit && WinGetClass(c) = "Edit" && DllCall("IsWindowVisible", "ptr", c, "int"))
+                                hit := c
+                    if hit
+                        ControlSetText(wanted, hit)
+                    log("text " wanted (hit ? "" : ": no field"))
                 case "dkey":
-                    if dialog() {
+                    if (d := dialog()) {
                         k := Integer(a[3])
-                        DllCall("PostMessageW", "ptr", keys(), "uint", 0x100, "ptr", k, "ptr", 1, "int")
+                        f := keys()
+                        ; the keys go to the dialog itself when nothing in it has the focus
+                        if (DllCall("GetAncestor", "ptr", f, "uint", 2, "ptr") != d)
+                            f := d
+                        DllCall("PostMessageW", "ptr", f, "uint", 0x100, "ptr", k, "ptr", 1, "int")
                         Sleep(50)
-                        DllCall("PostMessageW", "ptr", keys(), "uint", 0x101, "ptr", k, "ptr", 0xC0000001, "int")
+                        DllCall("PostMessageW", "ptr", f, "uint", 0x101, "ptr", k, "ptr", 0xC0000001, "int")
+                        log("dkey to " WinGetClass(f) " of '" WinGetTitle(d) "'")
                     }
                 case "rclick":
                     post(0x200, 0, x, y)
