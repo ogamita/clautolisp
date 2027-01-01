@@ -47,6 +47,21 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (let ((policy (parse-policy "(alv-policy :schema 1 :external-functions ((\"path-of\" 1 :writes (\"root\"))))")))
+    (flet ((ids (s) (mapcar #'finding-id (analysis-diagnostics (analyze-string s :advanced policy)))))
+      (assert (equal '("ALV-CALL-002") (ids "(path-of)")))
+      (assert (equal '("ALV-CALL-002") (ids "(unknown) (path-of)")))
+      (assert (null (ids "(defun run (/ path-of) (path-of)) (run)")))
+      (assert (null (ids "(defun path-of () nil) (path-of)")))
+      (assert (equal '("ALV-CALL-002") (ids "(path-of x) (car)")))
+      (assert (null (ids "(setq root t) (path-of x) (if root nil 1)")))))
+  (assert (not (ignore-errors (parse-policy "(alv-policy :schema 1 :external-functions ((\"f\" 1) (\"F\" 2)))"))))
+  (let ((policy '(:external-functions (("provider" 0 :writes ("f"))))))
+    (assert (null (analysis-diagnostics
+                   (analyze-string "(defun f (x) x) (provider) (f)" :advanced policy)))))
+  (assert (member "External provider effects unknown"
+                  (analysis-gaps (analyze-string "(provider)" :advanced '(:external-functions (("provider" 0)))))
+                  :test #'equal))
   (let* ((a (analyze-string "(if vendor (setq ext \"des\") (setq ext \"vlx\")) (load (strcat \"boot.\" ext))"))
          (warning (first (analysis-diagnostics a))))
     (assert (and warning (search "boot.des" (finding-message warning))

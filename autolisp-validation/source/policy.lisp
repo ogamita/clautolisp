@@ -658,7 +658,7 @@
 (defun parse-policy (text)
   (let* ((data (read-data text)) (policy (rest data)))
     (unless (eq (first data) :alv-policy) (error "Expected alv-policy"))
-    (validate-fields policy '(:redefinition-policy :command-facts :text-style-height :command-identity-contract :option-locale :migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
+    (validate-fields policy '(:external-functions :redefinition-policy :command-facts :text-style-height :command-identity-contract :option-locale :migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
                               :forbidden-edges :schema :extends :inline-rules :baseline :waivers :targets :profiles :rules :globals :require-declarations))
     (unless (eql 1 (getf policy :schema)) (error "Unsupported policy schema"))
     (loop for (k v) on policy by #'cddr
@@ -1359,6 +1359,18 @@
         (error "Expected a pair of source names")))
     (dolist (id (getf policy :inline-rules))
       (unless (waivable-p id) (error "Non-waivable inline rule ~A" id)))
+    (let ((seen nil))
+      (dolist (row (getf policy :external-functions))
+        (destructuring-bind (name arity &rest effects) row
+          (validate-fields effects '(:writes))
+          (unless (and (stringp name) (plusp (length name))
+                       (not (member name seen :test #'string-equal))
+                       (typep arity '(integer 0 *))
+                       (listp (getf effects :writes))
+                       (every (lambda (item) (and (stringp item) (plusp (length item))))
+                              (getf effects :writes)))
+            (error "Invalid or duplicate external function ~S" name))
+          (push name seen))))
     (when (and (member :redefinition-policy policy)
                (not (equal "forbid" (getf policy :redefinition-policy))))
       (error "Expected a redefinition policy named forbid"))

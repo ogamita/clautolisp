@@ -67,6 +67,9 @@
                  (pushnew name (summary-unknown s) :test #'equal))
                (dolist (target possible)
                  (cond ((definition-p target) (pushnew (gethash target table) (summary-callees s)))
+                       ((and (external-call-p target) (external-call-effects target))
+                        (dolist (write (getf (external-call-effects target) :writes))
+                          (pushnew (string-upcase write) (summary-writes s) :test #'equal)))
                        ((not (primitive-p target)) (pushnew name (summary-unknown s) :test #'equal))))))))))
     (dolist (component (summary-components vertices))
       ;; One finite union lattice per effect. Argument and result shapes

@@ -56,10 +56,13 @@
         (t (format nil "~A expects at least ~D argument~:P, got ~D"
                    name (if (consp arity) (second arity) 1) count))))
 
+(defstruct external-call arity effects)
+
 (defun call-arity (target)
   (typecase target
     (definition (definition-arity target))
     (common-signature (common-signature-arity target))
+    (external-call (external-call-arity target))
     (primitive (primitive-arity target))))
 
 ;; :UNKNOWN is distinct from the known AutoLISP NIL. Other values are
@@ -373,13 +376,33 @@
                ((member name '("CONS" "APPEND" "CAR" "CDR") :test #'equal)
                 (transform-list name values))
                (t (builtin-result name values)))))
+         (external-provider (name)
+           ;; Contracts describe providers outside this program, never
+           ;; substitutes for a local cell or a possibly replaced binding.
+           (unless (or (gethash name lost) (gethash name (analysis-possible-writes analysis)))
+             (let ((row (assoc name (advanced-option analysis :external-functions)
+                               :test #'string-equal)))
+               (when row
+                 (make-external-call :arity (second row) :effects (cddr row))))))
+         (external-effects (target frames)
+           (unless (external-call-effects target)
+             (return-from external-effects (invalidate frames "External provider effects unknown")))
+           (dolist (name (getf (external-call-effects target) :writes))
+             (let ((key (string-upcase name)))
+               (multiple-value-bind (cell origin)
+                   (resolve-dynamic-cell key frames namespace :complete-chain-p t)
+                 (if (eq origin :frame)
+                     (store-result cell :unknown)
+                     (setf (gethash key namespace) (make-abstract-cell))))))
+           :unknown)
          (direct-call (form head args frames caller &optional literal)
            (let* ((use (lookup head frames caller))
                   (cell (resolution-cell use))
                   (value (or literal (cell-result cell)))
-                  (target (if (or (proper-form-p value) (known-list-p value))
-                              (generated-callable value head form)
-                              (and (or (definition-p value) (eq :namespace (resolution-origin use))) value)))
+                  (target (cond ((or (proper-form-p value) (known-list-p value))
+                                 (generated-callable value head form))
+                                ((or (definition-p value) (eq :namespace (resolution-origin use))) value)
+                                ((null cell) (external-provider (name-of head)))))
                   (arity (call-arity target)))
              (when (and literal cell) (return-from direct-call (invalidate frames)))
              (when arity (setf (resolution-target use) target))
@@ -417,6 +440,7 @@
                (t
                 (let ((values (loop for arg in args collect (visit arg frames caller))))
                   (cond
+                    ((external-call-p target) (external-effects target frames))
                     ((primitive-p target) (primitive-call (primitive-name target) values form frames caller))
                     ((and (definition-p target) (not literal)
                           (not (eq value (cell-result

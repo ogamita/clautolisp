@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+A policy external function has a case-insensitive name, exact nonnegative arity and optional exhaustive :writes list. Check the arity only at a missing binding with no prior candidate or program write. Invalidate each named dynamic or global cell and record summary writes. Unspecified effects invalidate all bindings.
+
 Join up to 16 distinct strings. Limit STRCAT products to 16 results of 256 characters each. On overflow forget the whole result. Resolve each branch independently and merge only facts shared by every exit.
 
 Track successive COMMAND-S UNDO Mark operations in the current drawing facts. Consume one on Back, following Cador undo.lisp and undo-tests.lisp. If no mark is established and no answer is present, emit ALV-CMD-005 as a possible incomplete sequence. If a mark is tracked, an explicit Yes or No is surplus input under ALV-CMD-010.

@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Declare a guaranteed external function in the policy with =:external-functions (("path-of" 1 :writes ("root")))= and enable --advanced. The integer is the exact argument count. List every binding the provider may change, including indirect effects. Use :writes () only for a provider known to preserve all bindings. Omitting :writes keeps effects unknown. A local binding, possible program write or lost definition prevents this fallback.
+
 When IF or COND selects from several path fragments, alva tries each possible relative .lsp path. ALV-PROJ-006 lists unresolved alternatives. Compiled files still require source supplied by the programmer. --load-file adds alternatives for missing paths.
 
 ALV-CMD-005 warns when COMMAND-S UNDO Back has no answer and alva cannot establish an available mark. Without a mark the CAD may ask to undo everything. Check UNDOMARKS before rollback. ALV-CMD-010 warns about an extra confirmation after a tracked mark. Opaque calls can invalidate the evidence for a mark.

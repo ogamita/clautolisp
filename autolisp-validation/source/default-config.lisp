@@ -15,6 +15,7 @@
   ;; Select several names together, or use (\"all\") for every profile.
   :profiles (\"correctness\")
   :globals ()
+  ;; :external-functions ((\"path-of\" 1 :writes (\"root\")))  ;; --advanced
   :require-declarations nil
   :option-locale \"fr_FR\"
 
