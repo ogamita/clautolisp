@@ -61,7 +61,13 @@
               (add-finding a "ALV-MET-004" (format nil "Body duplicates ~A" (definition-name other))
                            :span span :severity :info)
               (setf (gethash key clones) d))))
-      (push (list :name (definition-name d) :path (source-of span) :forms forms
+      (push (list :name (definition-name d) :path (source-of span)
+                  :line (and span (clautolisp.autolisp-reader:source-span-start-line span))
+                  :context (let ((summary (gethash d (analysis-summaries a))))
+                             (cond ((and summary (summary-arguments summary)) "invoked")
+                                   ((member d (analysis-replaced a)) "replaced")
+                                   (t "unvisited")))
+                  :forms forms
                   :cyclomatic complexity :depth depth :traversals traversals)
             (analysis-metrics a)))))
 

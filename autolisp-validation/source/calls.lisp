@@ -867,8 +867,20 @@
       (unless (or (analysis-incomplete-p analysis) (find :error (analysis-diagnostics analysis) :key #'finding-severity))
         (dolist (forms (reverse (analysis-unit-forms analysis)))
           (setf (analysis-last-value analysis) (sequence-of forms nil nil)))
-        (dolist (name (advanced-option analysis :entry-points))
-          (visit-entry (string-upcase name)))))
+        (let* ((entries (advanced-option analysis :entry-points))
+               (roots (loop for name in entries when (stringp name) collect (string-upcase name))))
+          ;; Freeze the list before visiting any command. The source order
+          ;; of declarations and the hash iteration order are independent.
+          (when (member :commands entries)
+            (let ((commands
+                    (loop for name being the hash-keys of namespace using (hash-value cell)
+                          for target = (cell-result cell)
+                          when (and (uiop:string-prefix-p "C:" name) (> (length name) 2)
+                                    (definition-p target) (eql 0 (definition-arity target))
+                                    (not (member name roots :test #'equal)))
+                            collect name)))
+              (setf roots (append roots (sort commands #'string<)))))
+          (dolist (name roots) (visit-entry name)))))
     (when uncertain
       (coverage-gap analysis
                     (format nil "Bindings uncertain after opaque effects: ~{~A~^, ~}"

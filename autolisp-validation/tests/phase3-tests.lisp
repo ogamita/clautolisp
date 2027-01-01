@@ -47,6 +47,17 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (let* ((policy (parse-policy "(alv-policy :schema 1 :entry-points (:commands \"c:a\"))"))
+         (a (analyze-string "(defun c:a () (setq c:b nil)) (defun c:b () (car)) (defun c:x (arg) (cons)) (defun private () (car))"
+                            :advanced policy)))
+    (assert (equal '("ALV-CALL-002") (mapcar #'finding-id (analysis-diagnostics a))))
+    (assert (equal '("invoked" "invoked" "unvisited" "unvisited")
+                   (mapcar (lambda (row) (getf row :context)) (analysis-metrics a))))
+    (assert (every (lambda (row) (= 1 (getf row :line))) (analysis-metrics a))))
+  (let ((a (analyze-string "(defun c:gone () (car)) (unknown)" :advanced '(:entry-points (:commands)))))
+    (assert (null (analysis-diagnostics a)))
+    (assert (equal "unvisited" (getf (first (analysis-metrics a)) :context))))
+  (assert (not (ignore-errors (parse-policy "(alv-policy :schema 1 :entry-points (:commands :commands))"))))
   (assert (command-hit "ALV-CALL-002" "(defun run (/ f) (defun f () (if flag (f))) (f) (car)) (run)" "strict"))
   (let ((a (analyze-string "(defun f () (if flag (f) (set x nil))) (f) (car)" :path "cycle.lsp")))
     (assert (some (lambda (s) (and (search "cycle.lsp:1:" s) (search "via SET" s))) (analysis-gaps a)))

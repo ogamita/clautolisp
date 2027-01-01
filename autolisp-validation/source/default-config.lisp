@@ -16,6 +16,7 @@
   :profiles (\"correctness\")
   :globals ()
   ;; :preserved-functions (\"LOAD\")  ;; --advanced
+  ;; Include :commands to analyze known zero-argument C: commands.
   ;; :entry-points (\"C:RUN\")  ;; --advanced
   ;; For an opaque LOAD, replace the source string with (:writes (\"root\")).
   ;; :load-sites ((\"main.lsp\" 9 5 \"../lib/plugin.lsp\"))  ;; --advanced
