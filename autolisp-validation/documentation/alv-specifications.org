@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Merge all short-circuit NIL exits with the final AND continuation and retain only effects of evaluated operands. Treat WCMATCH as a two-argument predicate with an unknown result, without clobbering global call targets.
+
 For a resolved LOAD without source candidates, a site-specific :writes contract invalidates the named dynamic or global bindings, recording possible writes in the enclosing summary. This is a trusted upper bound, not a binary inspection. Available sources take precedence.
 
 Reuse the ordered branch transfer of single-test COND clauses for OR, projecting the result to Boolean truth and retaining effects on the evaluated paths only.

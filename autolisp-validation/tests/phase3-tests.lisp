@@ -47,6 +47,15 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (assert (command-hit "ALV-CALL-002" "(and 0 (wcmatch 1))" "strict"))
+  (assert (command-hit "ALV-CALL-002" "(and x (car))" "strict"))
+  (assert (command-hit "ALV-CALL-002" "(and nil (unknown)) (car)" "strict"))
+  (assert (eq :non-nil (analysis-last-value (analyze-string "(and)"))))
+  (assert (eq :non-nil (analysis-last-value (analyze-string "(and 1 2)"))))
+  (assert (null (analysis-last-value (analyze-string "(and x nil)"))))
+  (assert (null (analysis-diagnostics (analyze-string "(and nil (wcmatch 1))"))))
+  (let ((a (analyze-string "(while (and (null v) (setq line (read-line f))) (if (wcmatch line \"v*\") (setq v line))) (car)" :advanced t)))
+    (assert (equal '("ALV-CALL-002") (mapcar #'finding-id (analysis-diagnostics a)))))
   (let* ((policy (parse-policy "(alv-policy :schema 1 :load-sites ((\"a.lsp\" 1 1 (:writes (\"f\")))))"))
          (a (analyze-string "(load \"x.des\") (car)" :path "a.lsp" :advanced policy)))
     (assert (equal '("ALV-CALL-002") (mapcar #'finding-id (analysis-diagnostics a))))

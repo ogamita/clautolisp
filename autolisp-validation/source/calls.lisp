@@ -16,7 +16,7 @@
     ("ATOI" . 1) ("ATOF" . 1) ("ITOA" . 1) ("CADR" . 1) ("LAST" . 1)
     ("ASSOC" . 2) ("MEMBER" . 2) ("NTH" . 2) ("DISTANCE" . 2)
     ("ANGLE" . 2) ("POLAR" . 3) ("STRCAT" . :variadic)
-    ("SUBSTR" :range 2 3) ("STRCASE" :range 1 2) ("RTOS" :range 1 3)
+    ("WCMATCH" . 2) ("SUBSTR" :range 2 3) ("STRCASE" :range 1 2) ("RTOS" :range 1 3)
     ("EQUAL" :range 2 3) ("TRANS" :range 3 4)
     ("LIST" . :variadic) ("STRLEN" . :variadic)))
 
@@ -543,6 +543,24 @@
                         (resolution-origin use) :namespace)
                   (store-result cell (if (and (call-arity result) (not (definition-p result))) :unknown result))
                   result)))))
+         (conjunction (args frames caller)
+           ;; A false operand exits immediately. An unknown operand
+           ;; forks off a NIL exit while its true path keeps evaluating.
+           (let ((exits nil) (result :non-nil))
+             (dolist (arg args)
+               (case (visit arg frames caller)
+                 ((nil) (setf result nil) (return))
+                 (:unknown
+                  (let* ((name (name-of arg))
+                         (cell (and name (resolve-dynamic-cell name frames namespace))))
+                    (when cell (store-result cell nil))
+                    (setf exits (merge-branch exits namespace frames nil))
+                    (when cell (store-result cell :non-nil))))))
+             (when exits
+               (merge-branch exits namespace frames result)
+               (setf namespace (restore-branch exits)
+                     result (branch-state-result exits)))
+             result))
          (conditional (clauses fallback frames caller)
            ;; IF supplies one clause and an optional fallback. COND
            ;; continues on the false path only, including test effects.
@@ -705,6 +723,7 @@
                   ((named-p head "IF")
                    (conditional (list (list (first args) (second args))) (cddr args)
                                 frames caller))
+                  ((named-p head "AND") (conjunction args frames caller))
                   ((named-p head "OR")
                    ;; Single-test COND clauses have the same evaluation
                    ;; paths. AutoLISP OR returns only T or NIL.
