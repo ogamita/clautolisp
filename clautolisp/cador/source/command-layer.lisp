@@ -10,13 +10,8 @@
 ;;;;   nor Made, one that is off is on again when it is Made.
 
 (defun %linetype-of-file-p (name)
-  "Whether NAME is a linetype of the files of the products, which Ltype loads by itself."
-  (or (loop for family in '("BORDER" "CENTER" "DASHDOT" "DASHED" "DIVIDE" "DOT" "HIDDEN" "PHANTOM")
-            thereis (member name (list family (concatenate 'string family "2")
-                                       (concatenate 'string family "X2"))
-                            :test #'string-equal))
-      (loop for number from 2 to 15
-            thereis (string-equal name (format nil "ACAD_ISO~2,'0DW100" number)))))
+  "Whether NAME is a linetype of the usual file, which Ltype loads by itself."
+  (and (stringp name) (funcall '%usual-linetype (clautolisp.autolisp-runtime:current-evaluation-host) name) t))
 
 (defun %layer-current (host) (%getvar-string host "CLAYER" "0"))
 

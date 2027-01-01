@@ -2783,6 +2783,48 @@ mend_splines (Dwg_Data *dwg)
       dwg->object[i].tio.entity->tio.SPLINE->flag &= ~16;
 }
 
+/* A style of texts is a file of shapes with the bit 1 of its flags and vertical
+ * with the bit 4. The DXF reader of LibreDWG exchanges them, and AutoCAD's
+ * AUDIT complains of a file of shapes that is a style without a name. */
+static void
+mend_styles (Dwg_Data *dwg)
+{
+  BITCODE_BL i;
+
+  for (i = 0; i < dwg->num_objects; i++)
+    if (dwg->object[i].fixedtype == DWG_TYPE_STYLE && dwg->object[i].tio.object)
+      {
+        Dwg_Object_STYLE *style = dwg->object[i].tio.object->tio.STYLE;
+        style->is_shape = (style->flag & 1) != 0;
+        style->is_vertical = (style->flag & 4) != 0;
+      }
+}
+
+/* The DXF writer of LibreDWG leaves out the styles without a name, which stand
+ * for the files of shapes of the linetypes: give them one for the way, which
+ * our reader of DXF files takes away (+SHAPE-FILE-PREFIX+). */
+static void
+name_shape_files (Dwg_Data *dwg)
+{
+  BITCODE_BL i;
+
+  for (i = 0; i < dwg->num_objects; i++)
+    if (dwg->object[i].fixedtype == DWG_TYPE_STYLE && dwg->object[i].tio.object)
+      {
+        Dwg_Object_STYLE *style = dwg->object[i].tio.object->tio.STYLE;
+        char *name = text_from (dwg, style->name);
+        if ((style->flag & 1) && !(name && *name))
+          {
+            char given[40];
+            snprintf (given, sizeof given, "CLAL-SHAPE-FILE-%lX",
+                      (unsigned long)dwg->object[i].handle.value);
+            free (style->name);
+            style->name = text_of (dwg, given);
+          }
+        free (name);
+      }
+}
+
 /* The colours of the views' styles, in the order of their groups 62. */
 static void
 complete_view_style (Dwg_Data *dwg, Dwg_Object *obj, const Group *groups,
@@ -3414,6 +3456,7 @@ clal_dwg_to_dxf (const char *dwg_path, const char *dxf_path)
   mend_ordinates (&dwg);
   mend_colors (&dwg, mend_index, mend_value);
   mend_splines (&dwg);
+  name_shape_files (&dwg);
   if (first && second && (texts = fopen (second, "w+b")))
     places = put_texts (texts, &dwg);
 
@@ -3481,6 +3524,7 @@ clal_dxf_to_dwg (const char *dxf_path, const char *dwg_path)
   complete_layouts (&dwg);
   complete_table_styles (&dwg);
   mend_colors (&dwg, mend_color, mend_color);
+  mend_styles (&dwg);
   complete_from_dxf (&dwg, dxf_path);
   error = dwg_write_file (dwg_path, &dwg);
 

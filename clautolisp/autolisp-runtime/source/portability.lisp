@@ -1398,6 +1398,26 @@ BricsCAD do as it does; the others follow AutoCAD."
    ("probe" . "probes/sunset/probe-point-functions.lsp")))
 
 (register-dialect-warning
+ :tag "linetype-file"
+ :title "a file of linetypes that the products take differently"
+ :kind :vendor-divergence
+ :strict :warn
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [linetype-file] in C:DEMO: vlax-invoke-method given a pattern of one dash, in a file of linetypes: the linetype is refused on AutoCAD, it is loaded on BricsCAD"
+ :dialects
+ "AutoCAD 2022 refuses a pattern in a file of linetypes that has one dash or more than twelve, begins with a gap, has nothing
+but dots, or has something that is no number: a blank before a comma, nothing between two commas, a unit after an angle.
+BricsCAD V25 takes the number that is in front, or 0, and the first twelve dashes. Of several linetypes that Linetypes.Load
+is given AutoCAD loads the ones after one that is there already, BricsCAD does not; both signal an error. The dialects of
+BricsCAD do as it does; the others follow AutoCAD."
+ :rationale
+ "A file of linetypes that loads on one product does not on the other."
+ :references
+ '(("probe" . "probes/sunset/probe-linetype-files.lsp")
+   ("probe" . "probes/sunset/probe-linetype-files-2.lsp")))
+
+(register-dialect-warning
  :tag "curve-answer"
  :title "a function vlax-curve-* that answers otherwise on the other product"
  :kind :vendor-divergence

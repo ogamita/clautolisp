@@ -1,0 +1,61 @@
+product "AutoCAD"
+1 Load LA -> nil : ((2 . "LA") (70 . 0) (3 . "blank after the A") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+2 Load LB -> ERROR : none
+3 Load LC -> nil : ((2 . "LC") (70 . 0) (3 . "blanks at the end") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+4 Load LD -> nil : ((2 . "LD") (70 . 0) (3 . "small letter") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+5 Load LE -> nil : ((2 . "LE") (70 . 0) (3 . "blank before the A") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+6 Load LF -> ERROR : none
+7 Load LG -> nil : ((2 . "LG") (70 . 0) (3 . " blanks around the text") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+8 Load LH -> nil : ((2 . "LH") (70 . 0) (3 . "tab") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+9 Load LI -> nil : ((2 . "LI") (70 . 0) (3 . "upright") (72 . 65) (73 . 3) (40 . 0.950000) (49 . 0.500000) (74 . 0) (49 . -0.200000) (74 . 10) (75 . 0) (340 . <"Standard"|"arial.ttf">) (46 . 0.100000) (50 . 0.000000) (44 . -0.100000) (45 . -0.050000) (9 . "GO") (49 . -0.250000) (74 . 0) )
+10 Load LJ -> nil : ((2 . "LJ") (70 . 0) (3 . "upright 45") (72 . 65) (73 . 3) (40 . 0.950000) (49 . 0.500000) (74 . 0) (49 . -0.200000) (74 . 10) (75 . 0) (340 . <"Standard"|"arial.ttf">) (46 . 0.100000) (50 . 0.785398) (44 . -0.100000) (45 . -0.050000) (9 . "GO") (49 . -0.250000) (74 . 0) )
+11 Load LK -> ERROR : none
+12 Load LL -> ERROR : none
+13 Load LM -> ERROR : none
+14 Load LN -> nil : ((2 . "LN") (70 . 0) (3 . "no scale") (72 . 65) (73 . 3) (40 . 0.950000) (49 . 0.500000) (74 . 0) (49 . -0.200000) (74 . 2) (75 . 0) (340 . <"Standard"|"arial.ttf">) (46 . 1.000000) (50 . 0.000000) (44 . 0.000000) (45 . 0.000000) (9 . "GO") (49 . -0.250000) (74 . 0) )
+15 Load LO -> nil : ((2 . "LO") (70 . 0) (3 . "small letters") (72 . 65) (73 . 3) (40 . 0.950000) (49 . 0.500000) (74 . 0) (49 . -0.200000) (74 . 2) (75 . 0) (340 . <"Standard"|"arial.ttf">) (46 . 0.100000) (50 . 0.349066) (44 . 1.000000) (45 . 2.000000) (9 . "GO") (49 . -0.250000) (74 . 0) )
+16 Load LP -> ERROR : none
+17 Load LQ -> nil : ((2 . "LQ") (70 . 0) (3 . "comma in the text") (72 . 65) (73 . 3) (40 . 0.950000) (49 . 0.500000) (74 . 0) (49 . -0.200000) (74 . 2) (75 . 0) (340 . <"Standard"|"arial.ttf">) (46 . 0.100000) (50 . 0.000000) (44 . 0.000000) (45 . 0.000000) (9 . "G,O") (49 . -0.250000) (74 . 0) )
+18 Load LR -> nil : ((2 . "LR") (70 . 0) (3 . "text last") (72 . 65) (73 . 2) (40 . 0.700000) (49 . 0.500000) (74 . 0) (49 . -0.200000) (74 . 2) (75 . 0) (340 . <"Standard"|"arial.ttf">) (46 . 0.100000) (50 . 0.000000) (44 . 0.000000) (45 . 0.000000) (9 . "GO") )
+19 Load LS -> ERROR : none
+20 Load LT -> ERROR : none
+21 Load LU -> nil : ((2 . "LU") (70 . 0) (3 . "shape by name") (72 . 65) (73 . 4) (40 . 1.450000) (49 . 0.250000) (74 . 0) (49 . -0.100000) (74 . 4) (75 . 132) (340 . <""|"ltypeshp.shx">) (46 . 0.100000) (50 . 0.000000) (44 . -0.100000) (45 . 0.000000) (49 . -0.100000) (74 . 0) (49 . 1.000000) (74 . 0) )
+22 Load LV -> nil : ((2 . "LV") (70 . 0) (3 . "dash and dot") (72 . 65) (73 . 2) (40 . 1.000000) (49 . 1.000000) (74 . 0) (49 . 0.000000) (74 . 0) )
+23 Load LW -> nil : ((2 . "LW") (70 . 0) (3 . "dot and gap and dash") (72 . 65) (73 . 3) (40 . 2.000000) (49 . 0.000000) (74 . 0) (49 . -1.000000) (74 . 0) (49 . 1.000000) (74 . 0) )
+24 Load LX -> nil : ((2 . "LX") (70 . 0) (3 . "ends with a dash") (72 . 65) (73 . 3) (40 . 3.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) (49 . 1.000000) (74 . 0) )
+25 Load LY -> nil : ((2 . "LY") (70 . 0) (3 . "two gaps") (72 . 65) (73 . 3) (40 . 3.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+26 Load LZ -> ERROR : none
+27 Load L1 -> ERROR : none
+28 Load L2 -> nil : ((2 . "L2") (70 . 0) (3 . "") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+29 Load L3 -> ERROR : none
+30 Load L4 -> nil : ((2 . "L4") (70 . 0) (3 . "exponent") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+31 Load L5 -> ERROR : none
+32 Load L6/B -> ERROR : none
+33 Load L7 C -> nil : ((2 . "L7 C") (70 . 0) (3 . "name with a blank") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+34 Load l8 -> nil : ((2 . "l8") (70 . 0) (3 . "small name") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+35 Load L9 -> nil : ((2 . "L9") (70 . 0) (3 . "before a comment") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+36 Load LQ1 -> nil : ((2 . "LQ1") (70 . 0) (3 . "comment inside") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+37 Load LQ2 -> nil : ((2 . "LQ2") (70 . 0) (3 . "empty line inside") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+38 Load LF with a blank -> ERROR : none
+39 Load M* -> ERROR : ((2 . "MA") (70 . 0) (3 . "a") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+  M* MA=2.000000 MB=4.000000 
+40 Load M* with MB there -> ERROR : ((2 . "MA") (70 . 0) (3 . "a") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+  MB there MA=2.000000 MB=4.000000 
+41 Load MA,MD -> nil : ((2 . "MA") (70 . 0) (3 . "a") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+  MA,MD MA=2.000000 MD=8.000000 
+42 Load M? -> ERROR : ((2 . "MA") (70 . 0) (3 . "a") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+  M? MA=2.000000 MB=4.000000 
+43 Load [no name] -> ERROR : none
+  none 
+44 Load M[AD] -> nil : ((2 . "MA") (70 . 0) (3 . "a") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+  M[AD] MA=2.000000 MD=8.000000 
+45 Load Continuous -> ERROR : ((2 . "Continuous") (70 . 0) (3 . "Solid line") (72 . 65) (73 . 0) (40 . 0.000000) )
+46 Load ByLayer -> ERROR : ((2 . "ByLayer") (70 . 0) (3 . "") (72 . 65) (73 . 0) (40 . 0.000000) )
+47 Load integer -> ERROR : ((2 . "MA") (70 . 0) (3 . "a") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) )
+48 command Load bad MC -> ByLayer : none [Entrez une option [?/CRéer/CHarger/Actuel]: _L][Entrez une option [?/CRéer/CHarger/Actuel]: _L][Code d'alignement incorrect.][Entrez une option [?/CRéer/CHarger/Actuel]:]
+49 command Load M* -> ByLayer : none [Entrez une option [?/CRéer/CHarger/Actuel]: _L][Entrez une option [?/CRéer/CHarger/Actuel]: _L][Code d'alignement incorrect.][Entrez une option [?/CRéer/CHarger/Actuel]:]
+  command M* MA=2.000000 MB=4.000000 
+50 command Load M* again -> ByLayer : ((2 . "MB") (70 . 0) (3 . "b") (72 . 65) (73 . 2) (40 . 4.000000) (49 . 2.000000) (74 . 0) (49 . -2.000000) (74 . 0) ) [Entrez une option [?/CRéer/CHarger/Actuel]: _L][Entrez une option [?/CRéer/CHarger/Actuel]: _L][Entrez les types de ligne à charger: MA,MB Entrez le nom du fichier type de ligne à rechercher <C:\Users\USER\AppData\Local\Temp\lftwo003.lin>: C:\Users\USER\AppData\Local\Temp\lftwo003.lin][Le type de ligne "MA" est déjà chargé. Rechargez-le? <O> _N][Le type de ligne "MB" est déjà chargé. Rechargez-le? <O> _Y Type de ligne "MB" rechargé.][Entrez une option [?/CRéer/CHarger/Actuel]:]
+51 command Load unknown -> ByLayer : none [Entrez une option [?/CRéer/CHarger/Actuel]: _L][Entrez une option [?/CRéer/CHarger/Actuel]: _L][Type(s) de ligne inexistant(s) dans le fichier C:\Users\USER\AppData\Local\Temp\lftwo003.lin.][Entrez une option [?/CRéer/CHarger/Actuel]:]
+52 command Load no type -> ByLayer : ((2 . "MA") (70 . 0) (3 . "a") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) ) [Entrez une option [?/CRéer/CHarger/Actuel]: _L][Entrez une option [?/CRéer/CHarger/Actuel]: _L][Entrez les types de ligne à charger: MA Entrez le nom du fichier type de ligne à rechercher <C:\Users\USER\AppData\Local\Temp\lftwo003.lin>: C:\Users\USER\AppData\Local\Temp\lftwo003][Le type de ligne "MA" est déjà chargé. Rechargez-le? <O> _Y Type de ligne "MA" rechargé.][Entrez une option [?/CRéer/CHarger/Actuel]:]
+53 command Create -> ByLayer : none [Entrez une option [?/CRéer/CHarger/Actuel]: _C][Entrez le nom du type de ligne à créer: NB][veuillez patienter SVP...][Texte de description: my text Entrez le motif du type de ligne (sur la ligne suivante):][Nouvelle description du type de ligne enregistrée dans le fichier.][Entrez une option [?/CRéer/CHarger/Actuel]:]

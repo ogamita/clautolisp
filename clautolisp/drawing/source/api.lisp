@@ -568,6 +568,15 @@ vendors, so HANDENT and TBLOBJNAME meet on one ename. Returns the handle."
       (setf (drawing-handle-seed drawing) (1+ int)))
     handle))
 
+(defun key-of-record (record table)
+  "The key of RECORD in TABLE: its name. The styles that stand for files of shapes have no name: all but the first of
+them, by their files, have that of the file."
+  (let ((name (symbol-table-record-name record)) (before (gethash "" table)))
+    (flet ((file (record) (or (cdr (assoc 3 (symbol-table-record-data record))) "")))
+      (if (and before (equal "" name) (eq :style (symbol-table-record-kind record)) (not (equalp (file record) (file before))))
+          (format nil "|~A" (file record))
+          name))))
+
 (defun add-table-record (drawing record)
   "Add (or replace) RECORD in DRAWING's table for its kind; returns it.
 The record gets its handle (ENSURE-RECORD-HANDLE)."
@@ -575,10 +584,10 @@ The record gets its handle (ENSURE-RECORD-HANDLE)."
   (let* ((kind (symbol-table-record-kind record))
          (tbl (or (gethash kind (drawing-tables drawing))
                   (setf (gethash kind (drawing-tables drawing))
-                        (make-hash-table :test #'equalp)))))
-    (ensure-record-handle drawing record
-                          (gethash (symbol-table-record-name record) tbl))
-    (setf (gethash (symbol-table-record-name record) tbl) record)
+                        (make-hash-table :test #'equalp))))
+         (key (key-of-record record tbl)))
+    (ensure-record-handle drawing record (gethash key tbl))
+    (setf (gethash key tbl) record)
     record))
 
 (defun find-table-record-by-handle (drawing handle)
