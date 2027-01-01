@@ -711,6 +711,12 @@ retrofitted as they are touched.
   :Priority: P3
   :END:
 
+** AutoLISP validation
+
+| Issue | Status | Note |
+|-------+--------+------|
+| alva-library-specifications | TODO | Specify data flow and control flow for compiled AutoLISP and C# libraries. |
+
 ** Drawing / entity parity (SCHMS corpus)
 Headless cores largely DONE; most families parked; CAD verification is
 the shared blocker.

@@ -1,0 +1,42 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: alva — library specifications for compiled AutoLISP and C# extensions
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: -
+
+* Motivation
+
+A project can load a compiled AutoLISP library (.des or .vlx) or a C#
+assembly (.dll) exposing functions through a foreign function interface.
+The source project alone cannot tell alva which definitions become
+available or how these calls affect the rest of the program. A fixed
+arity and a list of binding writes describe only part of the interface.
+
+* Expected result
+
+Let the programmer supply versioned, declarative library specifications
+that alva reads without loading or executing a binary. Cover the facts
+needed by the validator, including the following.
+
+- Match a library to a load site, version, CAD product, platform and
+  namespace. Distinguish a preloaded library from LOAD and NETLOAD.
+- Describe exported symbols and commands, argument evaluation, accepted
+  arities, argument types, result shapes, aliases and correlations.
+- Distinguish initialization effects, the last expression returned by
+  LOAD (possibly a callable), and effects deferred until invocation.
+- Model global and dynamically scoped reads, writes and redefinitions,
+  conditional effects, resource ownership, drawing and system variables.
+- Describe normal returns, errors, non-local exits, callbacks, reactors,
+  possible callees and when control returns to the caller.
+- Report which assumptions supplied each fact. Keep missing, conflicting
+  or incompatible contracts visibly inconclusive.
+
+* Acceptance
+
+Exercise an opaque bootstrap exporting a path helper, a loaded lambda
+that installs a function only when called, and a C# entry point that
+can call back into Lisp or fail. Compare with equivalent source fixtures.
+Verify load order, shadowing, partial contracts and version mismatches.
+Run on SBCL and CCL, including standalone reports and documentation.

@@ -91,6 +91,8 @@ See [phase 2 vendor evidence and replay limits](documentation/alv-vendor-evidenc
 
 ## Phase 3 — advanced and integration
 
+- [ ] [Library specifications](../issues/open/alva-library-specifications.issue) for compiled AutoLISP and C# extensions.
+
 - [x] Abstract interpretation (types, ranges, nilability), effects, resource lifecycles, CAD command sequences, sysvar restoration and callback restrictions.
 - [x] Architecture rules, complexity, cost and duplication metrics; optional dependency inference report for ALPM.
 - [x] Safe declarative rule language, trusted plugin API if needed, performance budgets and incremental cache.
