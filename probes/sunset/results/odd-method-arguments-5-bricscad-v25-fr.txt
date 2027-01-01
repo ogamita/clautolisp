@@ -1,0 +1,501 @@
+product "BricsCAD"
+ut.PolarPoint 0 (7.00000 8.00000 9.00000 ) -> (8.75517 8.95885 9.00000 )
+ut.PolarPoint 0 (0.00000 0.00000 0.00000 ) -> (1.75517 0.95885 0.00000 )
+ut.PolarPoint 0 (1.00000 2.00000 0.00000 ) -> (2.75517 2.95885 0.00000 )
+ut.PolarPoint 0 (1.00000 2.00000 ) -> (2.75517 2.95885 0.00000 )
+ut.PolarPoint 0 (1.00000 2.00000 3.00000 4.00000 ) -> (2.75517 2.95885 3.00000 )
+ut.PolarPoint 0 5.00000 -> ERROR
+ut.PolarPoint 0 "a" -> ERROR
+ut.PolarPoint 0 (7.00000 8.00000 9.00000 ) -> (8.75517 8.95885 9.00000 )
+ut.PolarPoint 0 nil -> ERROR
+ut.PolarPoint 1 7 -> (2.50780 3.31397 0.00000 )
+ut.PolarPoint 1 -1.50000 -> (1.14147 0.00501 0.00000 )
+ut.PolarPoint 1 100.00000 -> (2.72464 0.98727 0.00000 )
+ut.PolarPoint 1 "a" -> ERROR
+ut.PolarPoint 1 nil -> ERROR
+ut.PolarPoint 2 5 -> (5.38791 4.39713 0.00000 )
+ut.PolarPoint 2 0 -> (1.00000 2.00000 0.00000 )
+ut.PolarPoint 2 -1 -> (0.12242 1.52057 0.00000 )
+ut.PolarPoint 2 -1.50000 -> (-0.31637 1.28086 0.00000 )
+ut.PolarPoint 2 0.00000 -> (1.00000 2.00000 0.00000 )
+ut.PolarPoint 2 10000000000.00000 -> (8775825619.90373 4794255388.04203 0.00000 )
+ut.PolarPoint 2 "3" -> (3.63275 3.43828 0.00000 )
+ut.PolarPoint 2 "a" -> ERROR
+ut.PolarPoint 2 nil -> ERROR
+ut.PolarPoint 2 :VLAX-TRUE -> (0.12242 1.52057 0.00000 )
+ut.AngleFromXAxis 0 (7.00000 8.00000 9.00000 ) -> 4.39064
+ut.AngleFromXAxis 0 (0.00000 0.00000 0.00000 ) -> 0.38051
+ut.AngleFromXAxis 0 (1.00000 2.00000 0.00000 ) -> 0.00000
+ut.AngleFromXAxis 0 (1.00000 2.00000 ) -> 0.00000
+ut.AngleFromXAxis 0 (1.00000 2.00000 3.00000 4.00000 ) -> 0.00000
+ut.AngleFromXAxis 0 5.00000 -> ERROR
+ut.AngleFromXAxis 0 "a" -> ERROR
+ut.AngleFromXAxis 0 (7.00000 8.00000 9.00000 ) -> 4.39064
+ut.AngleFromXAxis 0 nil -> ERROR
+ut.AngleFromXAxis 1 (7.00000 8.00000 9.00000 ) -> 0.78540
+ut.AngleFromXAxis 1 (0.00000 0.00000 0.00000 ) -> 4.24874
+ut.AngleFromXAxis 1 (1.00000 2.00000 0.00000 ) -> 0.00000
+ut.AngleFromXAxis 1 (1.00000 2.00000 ) -> 0.00000
+ut.AngleFromXAxis 1 (1.00000 2.00000 3.00000 4.00000 ) -> 0.00000
+ut.AngleFromXAxis 1 5.00000 -> ERROR
+ut.AngleFromXAxis 1 "a" -> ERROR
+ut.AngleFromXAxis 1 (7.00000 8.00000 9.00000 ) -> 0.78540
+ut.AngleFromXAxis 1 nil -> ERROR
+ut.AngleToReal 0 "" -> ERROR
+ut.AngleToReal 0 "no such" -> ERROR
+ut.AngleToReal 0 5 -> 0.08727
+ut.AngleToReal 0 nil -> ERROR
+ut.AngleToReal 1 -1 -> 0.79412
+ut.AngleToReal 1 0 -> 0.79412
+ut.AngleToReal 1 1 -> 0.79412
+ut.AngleToReal 1 2 -> 0.71471
+ut.AngleToReal 1 3 -> 1.51770
+ut.AngleToReal 1 4 -> 0.79412
+ut.AngleToReal 1 5 -> 0.79412
+ut.AngleToReal 1 7 -> 0.79412
+ut.AngleToReal 1 1.40000 -> 0.79412
+ut.AngleToReal 1 "1" -> 0.79412
+ut.AngleToReal 1 "a" -> ERROR
+ut.AngleToReal 1 nil -> ERROR
+ut.DistanceToReal 0 "" -> ERROR
+ut.DistanceToReal 0 "no such" -> ERROR
+ut.DistanceToReal 0 5 -> 5.00000
+ut.DistanceToReal 0 nil -> ERROR
+ut.DistanceToReal 1 -1 -> 12.50000
+ut.DistanceToReal 1 0 -> 12.50000
+ut.DistanceToReal 1 1 -> 12.50000
+ut.DistanceToReal 1 2 -> 12.50000
+ut.DistanceToReal 1 3 -> 12.50000
+ut.DistanceToReal 1 4 -> 12.50000
+ut.DistanceToReal 1 5 -> 12.50000
+ut.DistanceToReal 1 7 -> 12.50000
+ut.DistanceToReal 1 1.40000 -> 12.50000
+ut.DistanceToReal 1 "1" -> 12.50000
+ut.DistanceToReal 1 "a" -> ERROR
+ut.DistanceToReal 1 nil -> ERROR
+ut.RealToString 0 5 -> "5.000"
+ut.RealToString 0 0 -> "0.000"
+ut.RealToString 0 -1 -> "-1.000"
+ut.RealToString 0 -1.50000 -> "-1.500"
+ut.RealToString 0 0.00000 -> "0.000"
+ut.RealToString 0 10000000000.00000 -> "10000000000.000"
+ut.RealToString 0 "3" -> "3.000"
+ut.RealToString 0 "a" -> ERROR
+ut.RealToString 0 nil -> ERROR
+ut.RealToString 0 :VLAX-TRUE -> "-1.000"
+ut.RealToString 1 -1 -> "12.346"
+ut.RealToString 1 0 -> "12.346"
+ut.RealToString 1 1 -> "1.235E+01"
+ut.RealToString 1 2 -> "12.346"
+ut.RealToString 1 3 -> "1'-0.346\""
+ut.RealToString 1 4 -> "1'-0 3/8\""
+ut.RealToString 1 5 -> "12 3/8"
+ut.RealToString 1 7 -> "12 3/8"
+ut.RealToString 1 1.40000 -> "1.235E+01"
+ut.RealToString 1 "1" -> "1.235E+01"
+ut.RealToString 1 "a" -> ERROR
+ut.RealToString 1 nil -> ERROR
+ut.RealToString 2 -1 -> "12.3456"
+ut.RealToString 2 0 -> "12"
+ut.RealToString 2 1 -> "12.3"
+ut.RealToString 2 2 -> "12.35"
+ut.RealToString 2 3 -> "12.346"
+ut.RealToString 2 9 -> "12.345600000"
+ut.RealToString 2 1.40000 -> "12.3"
+ut.RealToString 2 "1" -> "12.3"
+ut.RealToString 2 "a" -> ERROR
+ut.RealToString 2 nil -> ERROR
+ut.AngleToString 0 7 -> "41.070"
+ut.AngleToString 0 -1.50000 -> "274.056"
+ut.AngleToString 0 100.00000 -> "329.578"
+ut.AngleToString 0 "a" -> ERROR
+ut.AngleToString 0 nil -> ERROR
+ut.AngleToString 1 -1 -> "42.972"
+ut.AngleToString 1 0 -> "42.972"
+ut.AngleToString 1 1 -> "42d58'19\""
+ut.AngleToString 1 2 -> "47.746g"
+ut.AngleToString 1 3 -> "0.750r"
+ut.AngleToString 1 4 -> "N 47d1'41\" E"
+ut.AngleToString 1 5 -> "N 47d1'41\" E"
+ut.AngleToString 1 7 -> "N 47d1'41\" E"
+ut.AngleToString 1 1.40000 -> "42d58'19\""
+ut.AngleToString 1 "1" -> "42d58'19\""
+ut.AngleToString 1 "a" -> ERROR
+ut.AngleToString 1 nil -> ERROR
+ut.AngleToString 2 -1 -> "42.97"
+ut.AngleToString 2 0 -> "43"
+ut.AngleToString 2 1 -> "43.0"
+ut.AngleToString 2 2 -> "42.97"
+ut.AngleToString 2 3 -> "42.972"
+ut.AngleToString 2 9 -> "42.971834635"
+ut.AngleToString 2 1.40000 -> "43.0"
+ut.AngleToString 2 "1" -> "43.0"
+ut.AngleToString 2 "a" -> ERROR
+ut.AngleToString 2 nil -> ERROR
+tb.SetText 0 -1 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetText 0 0 -> nil : (4 3 200.00000 300.00000 )
+tb.SetText 0 2 -> nil : (4 3 200.00000 300.00000 )
+tb.SetText 0 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetText 0 1.40000 -> nil : (4 3 200.00000 300.00000 )
+tb.SetText 0 "1" -> nil : (4 3 200.00000 300.00000 )
+tb.SetText 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetText 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetText 1 -1 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetText 1 0 -> nil : (4 3 200.00000 300.00000 )
+tb.SetText 1 2 -> nil : (4 3 200.00000 300.00000 )
+tb.SetText 1 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetText 1 1.40000 -> nil : (4 3 200.00000 300.00000 )
+tb.SetText 1 "1" -> nil : (4 3 200.00000 300.00000 )
+tb.SetText 1 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetText 1 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetText 2 "" -> nil : (4 3 200.00000 300.00000 )
+tb.SetText 2 "no such" -> nil : (4 3 200.00000 300.00000 )
+tb.SetText 2 5 -> nil : (4 3 200.00000 300.00000 )
+tb.SetText 2 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetText 0 -1 -> "" : (4 3 200.00000 300.00000 )
+tb.GetText 0 0 -> "" : (4 3 200.00000 300.00000 )
+tb.GetText 0 2 -> "" : (4 3 200.00000 300.00000 )
+tb.GetText 0 9 -> "" : (4 3 200.00000 300.00000 )
+tb.GetText 0 1.40000 -> "" : (4 3 200.00000 300.00000 )
+tb.GetText 0 "1" -> "" : (4 3 200.00000 300.00000 )
+tb.GetText 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetText 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetText 1 -1 -> "" : (4 3 200.00000 300.00000 )
+tb.GetText 1 0 -> "" : (4 3 200.00000 300.00000 )
+tb.GetText 1 2 -> "" : (4 3 200.00000 300.00000 )
+tb.GetText 1 9 -> "" : (4 3 200.00000 300.00000 )
+tb.GetText 1 1.40000 -> "" : (4 3 200.00000 300.00000 )
+tb.GetText 1 "1" -> "" : (4 3 200.00000 300.00000 )
+tb.GetText 1 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetText 1 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetRowHeight 0 -1 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetRowHeight 0 0 -> nil : (4 3 210.00000 300.00000 )
+tb.SetRowHeight 0 2 -> nil : (4 3 210.00000 300.00000 )
+tb.SetRowHeight 0 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetRowHeight 0 1.40000 -> nil : (4 3 210.00000 300.00000 )
+tb.SetRowHeight 0 "1" -> nil : (4 3 210.00000 300.00000 )
+tb.SetRowHeight 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetRowHeight 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetRowHeight 1 5 -> nil : (4 3 159.00000 300.00000 )
+tb.SetRowHeight 1 0 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetRowHeight 1 -1 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetRowHeight 1 -1.50000 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetRowHeight 1 0.00000 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetRowHeight 1 10000000000.00000 -> nil : (4 3 10000000150.00000 300.00000 )
+tb.SetRowHeight 1 "3" -> nil : (4 3 159.00000 300.00000 )
+tb.SetRowHeight 1 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetRowHeight 1 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetRowHeight 1 :VLAX-TRUE -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetColumnWidth 0 -1 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetColumnWidth 0 0 -> nil : (4 3 200.00000 320.00000 )
+tb.SetColumnWidth 0 2 -> nil : (4 3 200.00000 320.00000 )
+tb.SetColumnWidth 0 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetColumnWidth 0 1.40000 -> nil : (4 3 200.00000 320.00000 )
+tb.SetColumnWidth 0 "1" -> nil : (4 3 200.00000 320.00000 )
+tb.SetColumnWidth 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetColumnWidth 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetColumnWidth 1 5 -> nil : (4 3 200.00000 207.50000 )
+tb.SetColumnWidth 1 0 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetColumnWidth 1 -1 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetColumnWidth 1 -1.50000 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetColumnWidth 1 0.00000 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetColumnWidth 1 10000000000.00000 -> nil : (4 3 200.00000 10000000200.00000 )
+tb.SetColumnWidth 1 "3" -> nil : (4 3 200.00000 207.50000 )
+tb.SetColumnWidth 1 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetColumnWidth 1 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetColumnWidth 1 :VLAX-TRUE -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetRowHeight 0 -1 -> 0.00000 : (4 3 200.00000 300.00000 )
+tb.GetRowHeight 0 0 -> 50.00000 : (4 3 200.00000 300.00000 )
+tb.GetRowHeight 0 2 -> 50.00000 : (4 3 200.00000 300.00000 )
+tb.GetRowHeight 0 9 -> 0.00000 : (4 3 200.00000 300.00000 )
+tb.GetRowHeight 0 1.40000 -> 50.00000 : (4 3 200.00000 300.00000 )
+tb.GetRowHeight 0 "1" -> 50.00000 : (4 3 200.00000 300.00000 )
+tb.GetRowHeight 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetRowHeight 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetColumnWidth 0 -1 -> 0.00000 : (4 3 200.00000 300.00000 )
+tb.GetColumnWidth 0 0 -> 100.00000 : (4 3 200.00000 300.00000 )
+tb.GetColumnWidth 0 2 -> 100.00000 : (4 3 200.00000 300.00000 )
+tb.GetColumnWidth 0 9 -> 0.00000 : (4 3 200.00000 300.00000 )
+tb.GetColumnWidth 0 1.40000 -> 100.00000 : (4 3 200.00000 300.00000 )
+tb.GetColumnWidth 0 "1" -> 100.00000 : (4 3 200.00000 300.00000 )
+tb.GetColumnWidth 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetColumnWidth 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertRows 0 -1 -> nil : (5 3 260.00000 300.00000 )
+tb.InsertRows 0 0 -> nil : (5 3 260.00000 300.00000 )
+tb.InsertRows 0 2 -> nil : (5 3 260.00000 300.00000 )
+tb.InsertRows 0 9 -> nil : (5 3 260.00000 300.00000 )
+tb.InsertRows 0 1.40000 -> nil : (5 3 260.00000 300.00000 )
+tb.InsertRows 0 "1" -> nil : (5 3 260.00000 300.00000 )
+tb.InsertRows 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertRows 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertRows 1 5 -> nil : (5 3 209.00000 300.00000 )
+tb.InsertRows 1 0 -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertRows 1 -1 -> nil : (5 3 209.00000 300.00000 )
+tb.InsertRows 1 -1.50000 -> nil : (5 3 209.00000 300.00000 )
+tb.InsertRows 1 0.00000 -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertRows 1 10000000000.00000 -> nil : (5 3 10000000200.00000 300.00000 )
+tb.InsertRows 1 "3" -> nil : (5 3 209.00000 300.00000 )
+tb.InsertRows 1 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertRows 1 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertRows 1 :VLAX-TRUE -> nil : (5 3 209.00000 300.00000 )
+tb.InsertRows 2 -1 -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertRows 2 0 -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertRows 2 2 -> nil : (6 3 320.00000 300.00000 )
+tb.InsertRows 2 9 -> nil : (13 3 740.00000 300.00000 )
+tb.InsertRows 2 1.40000 -> nil : (5 3 260.00000 300.00000 )
+tb.InsertRows 2 "1" -> nil : (5 3 260.00000 300.00000 )
+tb.InsertRows 2 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertRows 2 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertColumns 0 -1 -> nil : (4 4 200.00000 420.00000 )
+tb.InsertColumns 0 0 -> nil : (4 4 200.00000 420.00000 )
+tb.InsertColumns 0 2 -> nil : (4 4 200.00000 420.00000 )
+tb.InsertColumns 0 9 -> nil : (4 4 200.00000 420.00000 )
+tb.InsertColumns 0 1.40000 -> nil : (4 4 200.00000 420.00000 )
+tb.InsertColumns 0 "1" -> nil : (4 4 200.00000 420.00000 )
+tb.InsertColumns 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertColumns 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertColumns 1 5 -> nil : (4 4 200.00000 307.50000 )
+tb.InsertColumns 1 0 -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertColumns 1 -1 -> nil : (4 4 200.00000 307.50000 )
+tb.InsertColumns 1 -1.50000 -> nil : (4 4 200.00000 307.50000 )
+tb.InsertColumns 1 0.00000 -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertColumns 1 10000000000.00000 -> nil : (4 4 200.00000 10000000300.00000 )
+tb.InsertColumns 1 "3" -> nil : (4 4 200.00000 307.50000 )
+tb.InsertColumns 1 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertColumns 1 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertColumns 1 :VLAX-TRUE -> nil : (4 4 200.00000 307.50000 )
+tb.InsertColumns 2 -1 -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertColumns 2 0 -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertColumns 2 2 -> nil : (4 5 200.00000 540.00000 )
+tb.InsertColumns 2 9 -> nil : (4 12 200.00000 1380.00000 )
+tb.InsertColumns 2 1.40000 -> nil : (4 4 200.00000 420.00000 )
+tb.InsertColumns 2 "1" -> nil : (4 4 200.00000 420.00000 )
+tb.InsertColumns 2 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.InsertColumns 2 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.DeleteRows 0 -1 -> ERROR : (4 3 200.00000 300.00000 )
+tb.DeleteRows 0 0 -> nil : (3 3 150.00000 300.00000 )
+tb.DeleteRows 0 2 -> nil : (3 3 150.00000 300.00000 )
+tb.DeleteRows 0 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.DeleteRows 0 1.40000 -> nil : (3 3 150.00000 300.00000 )
+tb.DeleteRows 0 "1" -> nil : (3 3 150.00000 300.00000 )
+tb.DeleteRows 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.DeleteRows 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.DeleteRows 1 -1 -> nil : (4 3 200.00000 300.00000 )
+tb.DeleteRows 1 0 -> nil : (4 3 200.00000 300.00000 )
+tb.DeleteRows 1 2 -> nil : (2 3 100.00000 300.00000 )
+tb.DeleteRows 1 9 -> nil : (1 3 50.00000 300.00000 )
+tb.DeleteRows 1 1.40000 -> nil : (3 3 150.00000 300.00000 )
+tb.DeleteRows 1 "1" -> nil : (3 3 150.00000 300.00000 )
+tb.DeleteRows 1 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.DeleteRows 1 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.DeleteColumns 0 -1 -> ERROR : (4 3 200.00000 300.00000 )
+tb.DeleteColumns 0 0 -> nil : (4 2 200.00000 200.00000 )
+tb.DeleteColumns 0 2 -> nil : (4 2 200.00000 200.00000 )
+tb.DeleteColumns 0 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.DeleteColumns 0 1.40000 -> nil : (4 2 200.00000 200.00000 )
+tb.DeleteColumns 0 "1" -> nil : (4 2 200.00000 200.00000 )
+tb.DeleteColumns 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.DeleteColumns 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.DeleteColumns 1 -1 -> nil : (4 3 200.00000 300.00000 )
+tb.DeleteColumns 1 0 -> nil : (4 3 200.00000 300.00000 )
+tb.DeleteColumns 1 2 -> nil : (4 1 200.00000 100.00000 )
+tb.DeleteColumns 1 9 -> nil : (4 1 200.00000 100.00000 )
+tb.DeleteColumns 1 1.40000 -> nil : (4 2 200.00000 200.00000 )
+tb.DeleteColumns 1 "1" -> nil : (4 2 200.00000 200.00000 )
+tb.DeleteColumns 1 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.DeleteColumns 1 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 0 -1 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 0 0 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 0 2 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 0 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 0 1.40000 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 0 "1" -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 1 -1 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 1 0 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 1 2 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 1 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 1 1.40000 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 1 "1" -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 1 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 1 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 2 -1 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 2 0 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 2 2 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 2 9 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 2 1.40000 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 2 "1" -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 2 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellAlignment 2 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 0 -1 -> 1 : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 0 0 -> 5 : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 0 2 -> 2 : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 0 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 0 1.40000 -> 5 : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 0 "1" -> 5 : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 1 -1 -> 5 : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 1 0 -> 5 : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 1 2 -> 5 : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 1 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 1 1.40000 -> 5 : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 1 "1" -> 5 : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 1 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetCellAlignment 1 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 0 -1 -> nil : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 0 0 -> nil : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 0 1 -> nil : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 0 2 -> nil : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 0 3 -> nil : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 0 4 -> nil : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 0 5 -> nil : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 0 7 -> nil : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 0 1.40000 -> nil : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 0 "1" -> nil : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 1 5 -> nil : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 1 0 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 1 -1 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 1 -1.50000 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 1 0.00000 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 1 10000000000.00000 -> nil : (4 3 26666666772.66667 30000000009.00000 )
+tb.SetTextHeight 1 "3" -> nil : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 1 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 1 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetTextHeight 1 :VLAX-TRUE -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetTextHeight 0 -1 -> 0.00000 : (4 3 200.00000 300.00000 )
+tb.GetTextHeight 0 0 -> 0.00000 : (4 3 200.00000 300.00000 )
+tb.GetTextHeight 0 1 -> 4.50000 : (4 3 200.00000 300.00000 )
+tb.GetTextHeight 0 2 -> 6.00000 : (4 3 200.00000 300.00000 )
+tb.GetTextHeight 0 3 -> 0.00000 : (4 3 200.00000 300.00000 )
+tb.GetTextHeight 0 4 -> 4.50000 : (4 3 200.00000 300.00000 )
+tb.GetTextHeight 0 5 -> 0.00000 : (4 3 200.00000 300.00000 )
+tb.GetTextHeight 0 7 -> 0.00000 : (4 3 200.00000 300.00000 )
+tb.GetTextHeight 0 1.40000 -> 4.50000 : (4 3 200.00000 300.00000 )
+tb.GetTextHeight 0 "1" -> 4.50000 : (4 3 200.00000 300.00000 )
+tb.GetTextHeight 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetTextHeight 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 0 -1 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 0 0 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 0 2 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 0 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 0 1.40000 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 0 "1" -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 1 -1 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 1 0 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 1 2 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 1 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 1 1.40000 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 1 "1" -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 1 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 1 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 2 5 -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 2 0 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 2 -1 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 2 -1.50000 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 2 0.00000 -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 2 10000000000.00000 -> nil : (4 3 13333333486.33333 10000000203.00000 )
+tb.SetCellTextHeight 2 "3" -> nil : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 2 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 2 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.SetCellTextHeight 2 :VLAX-TRUE -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 0 -1 -> 0.18000 : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 0 0 -> 6.00000 : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 0 2 -> 4.50000 : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 0 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 0 1.40000 -> 4.50000 : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 0 "1" -> 4.50000 : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 0 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 0 nil -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 1 -1 -> 4.50000 : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 1 0 -> 4.50000 : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 1 2 -> 4.50000 : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 1 9 -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 1 1.40000 -> 4.50000 : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 1 "1" -> 4.50000 : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 1 "a" -> ERROR : (4 3 200.00000 300.00000 )
+tb.GetCellTextHeight 1 nil -> ERROR : (4 3 200.00000 300.00000 )
+ha.SetPattern 0 -1 -> ERROR : ("ANSI31" 1 )
+ha.SetPattern 0 0 -> nil : ("ANSI31" 0 )
+ha.SetPattern 0 1 -> nil : ("ANSI31" 1 )
+ha.SetPattern 0 2 -> ERROR : ("ANSI31" 1 )
+ha.SetPattern 0 3 -> ERROR : ("ANSI31" 1 )
+ha.SetPattern 0 4 -> ERROR : ("ANSI31" 1 )
+ha.SetPattern 0 5 -> ERROR : ("ANSI31" 1 )
+ha.SetPattern 0 7 -> ERROR : ("ANSI31" 1 )
+ha.SetPattern 0 1.40000 -> nil : ("ANSI31" 1 )
+ha.SetPattern 0 "1" -> nil : ("ANSI31" 1 )
+ha.SetPattern 0 "a" -> ERROR : ("ANSI31" 1 )
+ha.SetPattern 0 nil -> ERROR : ("ANSI31" 1 )
+ha.SetPattern 1 "" -> ERROR : ("ANSI31" 1 )
+ha.SetPattern 1 "no such" -> ERROR : ("ANSI31" 1 )
+ha.SetPattern 1 5 -> ERROR : ("ANSI31" 1 )
+ha.SetPattern 1 nil -> ERROR : ("ANSI31" 1 )
+lt.Load 0 "" -> ERROR
+lt.Load 0 "no such" -> ERROR
+lt.Load 0 5 -> ERROR
+lt.Load 0 nil -> ERROR
+lt.Load 1 "" -> ERROR
+lt.Load 1 "no such" -> ERROR
+lt.Load 1 5 -> ERROR
+lt.Load 1 nil -> ERROR
+la.Add 0 "" -> <"AcDbLayout">
+la.Add 0 "no such" -> <"AcDbLayout">
+la.Add 0 5 -> <"AcDbLayout">
+la.Add 0 nil -> ERROR
+vw.Add 0 "" -> ERROR
+vw.Add 0 "no such" -> <"AcDbViewTableRecord">
+vw.Add 0 5 -> <"AcDbViewTableRecord">
+vw.Add 0 nil -> ERROR
+st.SetFont 0 "" -> nil : ""
+st.SetFont 0 "no such" -> nil : ""
+st.SetFont 0 5 -> nil : ""
+st.SetFont 0 nil -> ERROR : ""
+st.SetFont 1 :VLAX-TRUE -> nil : "arial.ttf"
+st.SetFont 1 1 -> nil : "arial.ttf"
+st.SetFont 1 0 -> nil : "arial.ttf"
+st.SetFont 1 "a" -> ERROR : "arial.ttf"
+st.SetFont 1 nil -> ERROR : "arial.ttf"
+st.SetFont 2 :VLAX-TRUE -> nil : "arial.ttf"
+st.SetFont 2 1 -> nil : "arial.ttf"
+st.SetFont 2 0 -> nil : "arial.ttf"
+st.SetFont 2 "a" -> ERROR : "arial.ttf"
+st.SetFont 2 nil -> ERROR : "arial.ttf"
+st.SetFont 3 -1 -> nil : "arial.ttf"
+st.SetFont 3 0 -> nil : "arial.ttf"
+st.SetFont 3 1 -> nil : "arial.ttf"
+st.SetFont 3 2 -> nil : "arial.ttf"
+st.SetFont 3 1.40000 -> nil : "arial.ttf"
+st.SetFont 3 2.60000 -> nil : "arial.ttf"
+st.SetFont 3 "3" -> nil : "arial.ttf"
+st.SetFont 3 "a" -> ERROR : "arial.ttf"
+st.SetFont 3 nil -> ERROR : "arial.ttf"
+st.SetFont 4 -1 -> nil : "arial.ttf"
+st.SetFont 4 0 -> nil : "arial.ttf"
+st.SetFont 4 1 -> nil : "arial.ttf"
+st.SetFont 4 2 -> nil : "arial.ttf"
+st.SetFont 4 1.40000 -> nil : "arial.ttf"
+st.SetFont 4 2.60000 -> nil : "arial.ttf"
+st.SetFont 4 "3" -> nil : "arial.ttf"
+st.SetFont 4 "a" -> ERROR : "arial.ttf"
+st.SetFont 4 nil -> ERROR : "arial.ttf"
+bk.AddCustomObject 0 "" -> ERROR
+bk.AddCustomObject 0 "no such" -> ERROR
+bk.AddCustomObject 0 5 -> ERROR
+bk.AddCustomObject 0 nil -> ERROR
+ut.TranslateCoordinates 0 (7.00000 8.00000 9.00000 ) -> (7.00000 8.00000 9.00000 )
+ut.TranslateCoordinates 0 (0.00000 0.00000 0.00000 ) -> (0.00000 0.00000 0.00000 )
+ut.TranslateCoordinates 0 (1.00000 2.00000 0.00000 ) -> (1.00000 2.00000 0.00000 )
+ut.TranslateCoordinates 0 (1.00000 2.00000 ) -> (1.00000 2.00000 0.00000 )
+ut.TranslateCoordinates 0 (1.00000 2.00000 3.00000 4.00000 ) -> (1.00000 2.00000 3.00000 )
+ut.TranslateCoordinates 0 5.00000 -> ERROR
+ut.TranslateCoordinates 0 "a" -> ERROR
+ut.TranslateCoordinates 0 (7.00000 8.00000 9.00000 ) -> (7.00000 8.00000 9.00000 )
+ut.TranslateCoordinates 0 nil -> ERROR
+ut.TranslateCoordinates 1 -1 -> ERROR
+ut.TranslateCoordinates 1 0 -> (1.00000 2.00000 0.00000 )

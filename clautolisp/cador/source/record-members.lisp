@@ -42,6 +42,7 @@
 (defun %textstyle-set-font (host object args)
   "SetFont(Typeface, Bold, Italic, Charset, PitchAndFamily)."
   (destructuring-bind (&optional face bold italic (charset 0) (pitch 0)) args
+    (unless (and bold italic) (%refuse-value "Bold" nil))
     (let* ((name "Typeface") (face (%string-value face name)) (bold (%com-boolean-in bold "Bold")) (italic (%com-boolean-in italic "Italic"))
            (file (%font-file face bold italic)) (record (%object-record host object))
            (charset (%integer-value charset "Charset")) (pitch (%integer-value pitch "PitchAndFamily")))

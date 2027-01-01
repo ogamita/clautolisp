@@ -807,10 +807,29 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
         (c (%index-argument column (length (table-widths table)) method)))
     (values (%nth-cell table r c) r c)))
 
+;;; A column less than 0 stands for the whole row in the alignment and the height of the text; a row less than 0 for the table, of which
+;;; the cells show nothing (probe-odd-method-arguments-6.lsp, 2027-01-01).
+
+(defun %place-of-cells (table row column method)
+  "What ROW and COLUMN are: :CELL, :ROW, :COLUMN for a row less than 0, :TABLE for both, or :NONE; an error when they are no integers, and on
+BricsCAD for :NONE and what is less than -1."
+  (let ((r (%com-plain row)) (c (%com-plain column)))
+    (unless (and (integerp r) (integerp c)) (%index-error method (if (integerp r) column row)))
+    (when (and (%bricscad-p) (or (< r -1) (< c -1))) (%index-error method (if (< r -1) row column)))
+    (cond ((or (<= (length (table-heights table)) r) (<= (length (table-widths table)) c))
+           (%table-divergence "a cell beyond the table" "its text is 0.18 high and in the upper left" "an error")
+           (if (%bricscad-p) (%index-error method (if (<= (length (table-heights table)) r) row column)) :none))
+          ((and (minusp r) (minusp c)) :table)
+          ((minusp r) :column)
+          ((minusp c) :row)
+          (t :cell))))
+
 (defun %table-divergence (given autocad bricscad)
   (clautolisp.autolisp-runtime:report-vendor-divergence "table" "vlax-invoke-method" given autocad bricscad))
 
 (defun %cell-or-nil (entity row column)
+  (unless (integerp (%com-plain row)) (%index-error "GetText" row))
+  (unless (integerp (%com-plain column)) (%index-error "GetText" column))
   (handler-case (%cell-argument (%entity-table entity) row column "cell")
     (clautolisp.autolisp-runtime:autolisp-runtime-error () nil)))
 
@@ -854,9 +873,13 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
 
 (defun %cell-reader (method name &optional (convert #'identity))
   (lambda (host entity row column)
-    (let ((table (%entity-table entity)))
-      (multiple-value-bind (cell r) (%cell-argument table row column method)
-        (funcall convert (%cell-value host table r cell name))))))
+    (let* ((table (%entity-table entity))
+           (place (if (member name '(:alignment :text-height)) (%place-of-cells table row column method) :cell)))
+      (case place
+        ((:cell :row)
+         (multiple-value-bind (cell r) (%cell-argument table row (if (eq place :row) 0 column) method)
+           (funcall convert (%cell-value host table r cell name))))
+        (t (if (eq name :alignment) 1 0.18d0))))))
 
 (defun %alignment-argument (value method)
   (let ((number (%com-plain value)))
@@ -881,9 +904,19 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
   (lambda (host entity row column value)
     (let ((new (funcall convert host value method)))
       (with-changed-table (table)
+       (block put
+        (when (member name '(:alignment :text-height))
+          (case (%place-of-cells table row column method)
+            (:row (dolist (cell (nth (%com-plain row) (table-rows table))) (%put-cell-value cell name new))
+             (return-from put nil))
+            (:column
+             (when (and (eq name :text-height) (%bricscad-p))
+               (dolist (cells (table-rows table)) (%put-cell-value (nth (%com-plain column) cells) name new)))
+             (return-from put nil))
+            (:table (return-from put nil))))
         (multiple-value-bind (cell r) (%cell-argument table row column method)
           (unless (and (eq name :text-style) (equalp new (%com-string (%cell-value host table r cell name))))
-            (%put-cell-value cell name new)))))))
+            (%put-cell-value cell name new))))))))
 
 (defun %put-cell-ground (host table row cell fill)
   "Give CELL the ground of the color FILL, or none with NIL."
@@ -1004,11 +1037,13 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
 
 (defun %table-row-height (host entity row)
   (declare (ignore host))
-  (let ((table (%entity-table entity)))
-    (nth (%index-argument row (length (table-heights table)) "GetRowHeight") (table-heights table))))
+  (let ((index (%com-plain row)) (all (table-heights (%entity-table entity))))
+    (if (and (integerp index) (not (< -1 index (length all))))
+        0.0d0
+        (nth (%index-argument row (length all) "GetRowHeight") all))))
 
 (defun %table-set-row-height (host entity row height)
-  (let ((height (%number-argument height "SetRowHeight")))
+  (let ((height (%height-argument height "SetRowHeight")))
     (with-changed-table (table)
       (setf (table-heights table)
             (%replace-at (table-heights table) (%index-argument row (length (table-heights table)) "SetRowHeight") height)))))
@@ -1019,11 +1054,13 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
 
 (defun %table-column-width (host entity column)
   (declare (ignore host))
-  (let ((table (%entity-table entity)))
-    (nth (%index-argument column (length (table-widths table)) "GetColumnWidth") (table-widths table))))
+  (let ((index (%com-plain column)) (all (table-widths (%entity-table entity))))
+    (if (and (integerp index) (not (< -1 index (length all))))
+        0.0d0
+        (nth (%index-argument column (length all) "GetColumnWidth") all))))
 
 (defun %table-set-column-width (host entity column width)
-  (let ((width (%number-argument width "SetColumnWidth")))
+  (let ((width (%height-argument width "SetColumnWidth")))
     (with-changed-table (table)
       (setf (table-widths table)
             (%replace-at (table-widths table) (%index-argument column (length (table-widths table)) "SetColumnWidth") width)))))
@@ -1075,17 +1112,22 @@ go on on AutoCAD when it is after the last one."
     (%put-ranges table ranges)))
 
 (defun %place-argument (value count method)
-  "Where new rows or columns go: after the last one for a number too great."
+  "Where new rows or columns go: after the last one for a number too great or less than 0."
   (let ((place (%com-plain value)))
-    (unless (and (integerp place) (<= 0 place)) (%index-error method value))
-    (min place count)))
+    (unless (integerp place) (%index-error method value))
+    (if (<= 0 place count) place count)))
+
+(defun %new-size-argument (value method)
+  "The height or the width VALUE of new rows or columns: not 0; one less than 0 becomes the least there can be."
+  (let ((size (%number-argument value method)))
+    (if (zerop size) (%invalid-argument method "size") size)))
 
 (defun %count-argument (value method)
   (let ((count (%com-plain value)))
     (if (and (integerp count) (plusp count)) count (%invalid-argument method "number"))))
 
 (defun %table-insert-rows (host entity row height count)
-  (let ((height (%number-argument height "InsertRows")) (count (%count-argument count "InsertRows")))
+  (let ((height (%new-size-argument height "InsertRows")) (count (%count-argument count "InsertRows")))
     (with-changed-table (table)
       (let ((at (%place-argument row (length (table-heights table)) "InsertRows")))
         (%insert-table-rows host table at count height)
@@ -1100,7 +1142,7 @@ go on on AutoCAD when it is after the last one."
         (funcall '%shift-table-notes entity 1 at count)))))
 
 (defun %table-insert-columns (host entity column width count)
-  (let ((width (%number-argument width "InsertColumns")) (count (%count-argument count "InsertColumns")))
+  (let ((width (%new-size-argument width "InsertColumns")) (count (%count-argument count "InsertColumns")))
     (with-changed-table (table)
       (let ((at (%place-argument column (length (table-widths table)) "InsertColumns")))
         (%insert-table-columns host table at count width)
@@ -1125,12 +1167,17 @@ go on on AutoCAD when it is after the last one."
 (defun %without-part (list at end) (append (subseq list 0 at) (nthcdr end list)))
 
 (defun %removed-part (at count size method)
-  "(values FROM END) of the COUNT rows or columns to remove."
-  (let* ((from (%index-argument at size method)) (end (+ from (%count-argument count method))))
-    (when (or (< size end) (and (= 0 from) (= size end)))
-      (%table-divergence (format nil "~A of all there are, or more" method) "those that are there are removed" "an error")
-      (when (%bricscad-p) (%index-error method count)))
-    (values from (min end size))))
+  "(values FROM END) of the COUNT rows or columns to remove: those that are there (probe-odd-method-arguments-6.lsp, 2027-01-01)."
+  (let* ((from (%index-argument at size method)) (number (%com-plain count)))
+    (when (and (integerp number) (<= number 0))
+      (%table-divergence (format nil "~A of none" method) "an error" "nothing changes")
+      (when (%bricscad-p) (return-from %removed-part (values from from))))
+    (let ((end (+ from (%count-argument count method))))
+      (when (and (= 0 from) (= size end)) (%index-error method count))
+      (when (and (= 0 from) (< size end))
+        (%table-divergence (format nil "~A of more than there are" method) "all are removed" "an error")
+        (when (%bricscad-p) (%index-error method count)))
+      (values from (min end size)))))
 
 (defun %table-delete-rows (host entity row count)
   (with-changed-table (table)
@@ -1198,13 +1245,29 @@ go on on AutoCAD when it is after the last one."
              (loop for type in *row-types* when (logtest (%row-type-number type) mask) collect type))
         (%invalid-argument method "row type"))))
 
+(defun %several-types-p (entity mask name)
+  "Whether MASK is not that of one type of rows for the alignment or the height of the texts of a table."
+  (and (eq :acad_table (entity-handle-kind entity)) (member name '(:alignment :text-height))
+       (integerp (%com-plain mask)) (not (member (%com-plain mask) '(1 2 4)))))
+
+(defun %value-of-several-types (mask name method)
+  "What GetAlignment or GetTextHeight gives for a MASK of no type or of several (probe-odd-method-arguments-6.lsp, 2027-01-01)."
+  (%table-divergence (format nil "~A of no type of rows, or of several" method) "1, or 0.18" "1 or an error, or 0.0")
+  (cond ((not (%bricscad-p)) (if (eq name :alignment) 1 0.18d0))
+        ((eq name :text-height) 0.0d0)
+        ((member (%com-plain mask) '(-1 0 3)) 1)
+        (t (%invalid-argument method "row type"))))
+
 (defun %type-reader (method name convert)
   (lambda (host entity mask)
-    (let ((type (first (%types-of-mask mask method))))
+   (block several
+    (let ((type (if (%several-types-p entity mask name)
+                    (return-from several (%value-of-several-types mask name method))
+                    (first (%types-of-mask mask method)))))
       (funcall convert host
                (if (eq :tablestyle (entity-handle-kind entity))
                    (%style-type-value (entity-handle-data entity) type name)
-                   (%type-value host (%entity-table entity) type name))))))
+                   (%type-value host (%entity-table entity) type name)))))))
 
 (defun %with-style-value (style type name value)
   "The groups STYLE of a TABLESTYLE whose rows of TYPE have VALUE."
@@ -1217,7 +1280,13 @@ go on on AutoCAD when it is after the last one."
 
 (defun %put-type-value (host entity mask name value method)
   "Give the rows of the types MASK of a table or a style what NAME says; the cells without one of their own follow."
-  (let ((types (%types-of-mask mask method)))
+  (let ((types (if (%several-types-p entity mask name)
+                   (progn
+                     (when (eq name :alignment)
+                       (%table-divergence (format nil "~A of no type of rows, or of several" method) "an error" "they get it")
+                       (unless (and (%bricscad-p) (or (eql 0 (%com-plain mask)) (logtest 7 (%com-plain mask)))) (%invalid-argument method "row type")))
+                     (remove-if-not (lambda (type) (logtest (%row-type-number type) (%com-plain mask))) *row-types*))
+                   (%types-of-mask mask method))))
     (if (eq :tablestyle (entity-handle-kind entity))
         (let ((data (entity-handle-data entity)))
           (dolist (type types) (setf data (%with-style-value data type name value)))

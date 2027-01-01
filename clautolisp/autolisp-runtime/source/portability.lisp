@@ -1701,13 +1701,17 @@ AutoCAD puts the number, shows the integer as it is and has both functions. Of t
 BricsCAD has not implemented FormatValue, ResetCellValue, SetDataType, GetFormat, SetFormat, GetCustomData, SetCustomData,
 IsMergeAllEnabled, EnableMergeAll and TemplateId, and refuses the variables of GetDataType and GetDataType2; AutoCAD's
 GetGridVisibility2 tells the contrary, its GetGridDoubleLineSpacing the lineweight, its GetGridColor2 the color 0, and its
-GetCellStyles is an error. The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
+GetCellStyles is an error. A cell beyond the table has a text of 0.18 in the upper left on AutoCAD, and is an error on BricsCAD, as is a
+row or column less than -1; the row -1 gives a whole column its height of text on BricsCAD only. DeleteRows or DeleteColumns
+of 0 is an error on AutoCAD, of more than there are one on BricsCAD; SetAlignment of several types of rows is one on AutoCAD.
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
  :rationale
  "The table has not the same texts, lines or sizes on the two products."
  :references
  '(("clautolisp: the ticket" . "issues/open/deferred-table-leftovers.issue")
    ("probe" . "probes/sunset/probe-table-members.lsp")
-   ("probe" . "probes/sunset/probe-table-members-2.lsp")))
+   ("probe" . "probes/sunset/probe-table-members-2.lsp")
+   ("probe" . "probes/sunset/probe-odd-method-arguments-6.lsp")))
 
 (register-dialect-warning
  :tag "group-command"
@@ -1847,6 +1851,7 @@ read them from the collection of the other drawing. GetWeight of a spline withou
 BricsCAD. AddObject of an AcDbXrecord is an error on AutoCAD: use AddXRecord."
  :references
  '(("probe" . "probes/sunset/probe-odd-method-arguments-4.lsp")
+   ("probe" . "probes/sunset/probe-odd-method-arguments-5.lsp")
    ("probe" . "probes/sunset/probe-side-drawings-2.lsp") ("probe" . "probes/sunset/probe-side-drawings-3.lsp")
    ("probe" . "probes/sunset/probe-application-members.lsp")
    ("probe" . "probes/sunset/probe-application-members-2.lsp") ("probe" . "probes/sunset/probe-mesh-members.lsp")
