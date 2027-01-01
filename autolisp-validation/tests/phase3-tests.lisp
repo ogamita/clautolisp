@@ -47,6 +47,14 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (let ((policy (parse-policy "(alv-policy :schema 1 :entry-points (\"a\" \"b\"))")))
+    (let ((a (analyze-string "(defun a () (setq b nil)) (defun b (x / y) (if x (car) (if y (cons))))"
+                             :advanced policy)))
+      (assert (equal '("ALV-CALL-002") (mapcar #'finding-id (analysis-diagnostics a))))
+      (assert (null (analysis-gaps a))))
+    (let ((a (analyze-string "(defun a () (car)) (unknown)" :advanced policy)))
+      (assert (null (analysis-diagnostics a)))
+      (assert (member "Unresolved entry point A" (analysis-gaps a) :test #'equal))))
   (let ((policy (parse-policy "(alv-policy :schema 1 :preserved-functions (\"car\" \"f\"))")))
     (flet ((ids (s) (mapcar #'finding-id (analysis-diagnostics (analyze-string s :advanced policy)))))
       (assert (equal '("ALV-CALL-002") (ids "(unknown) (car) (cons)")))

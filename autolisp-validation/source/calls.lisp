@@ -270,6 +270,24 @@
            (let ((result nil))
              (dolist (form forms result)
                (setf result (visit form frames caller)))))
+         (visit-entry (name)
+           ;; Each external caller starts after initialization. Isolate
+           ;; global cells and candidate histories across independent calls.
+           (let* ((initial namespace) (history lost)
+                  (target (cell-result (gethash name initial))))
+             (unless (and (definition-p target) (integerp (definition-arity target)))
+               (return-from visit-entry
+                 (coverage-gap analysis (format nil "Unresolved entry point ~A" name))))
+             (setf namespace (make-hash-table :test 'equal)
+                   lost (make-hash-table :test 'equal))
+             (maphash (lambda (k v) (setf (gethash k namespace) (copy-abstract-cell v))) initial)
+             (maphash (lambda (k v) (setf (gethash k lost) v)) history)
+             (let* ((frame (make-frame-for-definition target))
+                    (args (make-list (definition-arity target) :initial-element :unknown)))
+               (setf (invocation-frame-arguments frame) args)
+               (record-invocation analysis target args
+                                  (sequence-of (definition-body target) (list frame) nil)))
+             (setf namespace initial lost history)))
          (recursive-effects (target frames)
            (coverage-gap analysis "Recursive effects approximated")
            ;; Close the may-write set over reachable source callees. A
@@ -715,7 +733,9 @@
              (t form))))
       (unless (or (analysis-incomplete-p analysis) (find :error (analysis-diagnostics analysis) :key #'finding-severity))
         (dolist (forms (reverse (analysis-unit-forms analysis)))
-          (setf (analysis-last-value analysis) (sequence-of forms nil nil)))))
+          (setf (analysis-last-value analysis) (sequence-of forms nil nil)))
+        (dolist (name (advanced-option analysis :entry-points))
+          (visit-entry (string-upcase name)))))
     (when uncertain
       (coverage-gap analysis
                     (format nil "Bindings uncertain after opaque effects: ~{~A~^, ~}"
@@ -737,7 +757,8 @@
            (dolist (use (analysis-resolutions analysis))
              (setf (gethash (resolution-target use) reached) t))
            (dolist (definition (analysis-definitions analysis))
-             (unless (or (gethash definition reached) (member definition (analysis-replaced analysis)))
+             (unless (or (gethash definition reached) (gethash definition (analysis-summaries analysis))
+                         (member definition (analysis-replaced analysis)))
                (coverage-gap analysis "Function body without an invocation context"))))))
   (when check-calls (build-flow analysis) (summarize-program analysis))
   (when (analysis-advanced analysis) (advanced-checks analysis) (measure-program analysis) (run-checks analysis))
