@@ -24,11 +24,12 @@ if [ "$rc" -ne 0 ]; then echo "build-cadgui-lib: ecl build failed ($rc)"; exit "
 
 # make-build names the monolithic archive after the primary system, and that name
 # varies by ASDF version: clautolisp--cadgui--all-systems.a on Debian's ECL,
-# cadgui--all-systems.a on macOS's. Discover whatever *all-systems.a it produced
-# and normalise it to the canonical name build.sh links.
-produced="$(ls -t "$here"/*all-systems.a 2>/dev/null | head -1)"
+# cadgui--all-systems.a on macOS's. The extension can also vary by platform
+# (.a with MinGW's GNU ar, .lib elsewhere), so match *all-systems.* and normalise
+# whatever was produced to the canonical name build.sh links.
+produced="$(ls -t "$here"/*all-systems.a "$here"/*all-systems.lib "$here"/*all-systems.* 2>/dev/null | head -1)"
 if [ -z "$produced" ] || [ ! -f "$produced" ]; then
-  echo "build-cadgui-lib: no *all-systems.a produced in $here"; exit 2; fi
+  echo "build-cadgui-lib: no *all-systems.* produced in $here"; exit 2; fi
 if [ "$produced" != "$lib" ]; then mv -f "$produced" "$lib"; fi
 
 # Extract the monolithic init symbol and generate the header the shell includes.

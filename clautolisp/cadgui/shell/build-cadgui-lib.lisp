@@ -55,10 +55,26 @@
     ;; signal to the debugger-hook), fail loudly with a non-zero exit rather than
     ;; letting the caller see success -- the bug this file documents.
     (let ((path (if (consp lib) (first lib) lib)))
+      ;; make-build may hand back a file under a name or extension this platform
+      ;; did not expect (the Windows/MinGW ECL names and/or places the monolithic
+      ;; static library differently from Debian's and macOS's). If the returned
+      ;; path does not resolve, recover by scanning OUT for any *all-systems.*
+      ;; the build left there, and -- either way on failure -- dump what make-build
+      ;; returned and what the directory holds, so a CI log pins the cause.
       (unless (and path (probe-file path))
-        (format *error-output* "~&build-cadgui-lib: make-build produced no library~%")
-        (finish-output)
-        (ext:quit 2)))
+        (let ((found (or (directory (merge-pathnames "*all-systems.*" out))
+                         (directory (merge-pathnames "*.a" out))
+                         (directory (merge-pathnames "*.lib" out)))))
+          (if found
+              (setf path (first found))
+              (progn
+                (format *error-output* "~&build-cadgui-lib: make-build produced no library~%")
+                (format *error-output* "  make-build returned: ~S~%" lib)
+                (format *error-output* "  move-here dir      : ~A~%" out)
+                (format *error-output* "  files there        : ~{~%    ~A~}~%"
+                        (directory (merge-pathnames "*.*" out)))
+                (finish-output)
+                (ext:quit 2))))))
     (format t "~&build-cadgui-lib: wrote ~A~%" lib)))
 (finish-output)
 (ext:quit 0)
