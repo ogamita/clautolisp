@@ -11,7 +11,7 @@ Left over from 2.6.292, the functions of dictionaries and =VLAX-LDATA= as on Aut
 =probes/sunset/results/dictionary-functions*= and =ldata-*=.
 
 - *A DWG file loses the values of LDATA.* They are objects =VLO-VL= in the drawing, which a DXF file keeps; LibreDWG 0.15 has no such
-  type, so =SAVEAS= to a DWG leaves them out without a word, and those of a DWG of a product are not read.
+  type, so =SAVEAS= to a DWG leaves them out (it says so since 2.6.326), and those of a DWG of a product are not read.
 - =ENTGET= of a =VLO-VL= lists the groups 40 and 340 from the last to the first on AutoCAD, in their order here. A text of more than
   about 255 characters cannot be read there by =ENTGET= and =DICTSEARCH=, and is lost in a DXF file; here it is kept.
 - AutoCAD writes these groups to a DXF file in that reversed order, but reads a file in its order: the reals of a value with more than

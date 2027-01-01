@@ -174,12 +174,21 @@
 
 (defun %cell-get-format (host entity row column &optional content)
   (declare (ignore host content))
-  (let ((cell (%cell-or-nil entity row column))) (%al-string (or (and cell (%com-string (%group (cell-value cell) 300))) ""))))
+  (let* ((cell (%cell-or-nil entity row column)) (format (or (and cell (%com-string (%group (cell-value cell) 300))) "")))
+    (%al-string (if (and cell (%bricscad-p) (string= format ""))
+                    (funcall '%table-note entity (funcall '%cell-key :format-of-cell entity row column "GetCellFormat") "")
+                    format))))
 
 (defun %cell-set-format (host entity row column format)
   (let ((format (%string-argument format)))
     (if (or (%cell-or-nil entity row column) (%bricscad-p))
-        (with-changed-table (table) (%put-cell-format host (%cell-argument table row column "SetCellFormat") format))
+        (with-changed-table (table)
+          (let ((cell (%cell-argument table row column "SetCellFormat")))
+            (when (eql 0 (%group (cell-value cell) 90 0))
+              (%table-divergence "SetCellFormat of an empty cell" "it is not kept" "it is kept")
+              (when (%bricscad-p)
+                (funcall '%put-table-note entity (funcall '%cell-key :format-of-cell entity row column "SetCellFormat") format)))
+            (%put-cell-format host cell format)))
         (%table-divergence "SetCellFormat of a cell that is not there" "nothing is done" "an error"))
     nil))
 
@@ -208,7 +217,9 @@
               ((null value)
                (%table-divergence "a data type for an empty cell" "the cell keeps it" "it is forgotten")
                (unless (%bricscad-p)
-                 (setf (cell-value cell) (%put-groups (%empty-value 5) 90 (if (eql type 512) 0 type) 94 unit))))
+                 (setf (cell-value cell) (%put-groups (%empty-value 5) 90 (if (eql type 512) 0 type)
+                                                       ;; only a number has a unit, of six bits
+                                                       94 (if (member type '(1 2)) (logand 63 unit) 0)))))
               ((eql type 4) (unless (stringp value) (%put-cell-content cell (%cell-text cell))))
               (t (let ((new (%converted-value value type)))
                    (when new
@@ -283,9 +294,13 @@
   (let ((fitted (%com-boolean-in fitted "SetAutoScale")))
     (with-changed-table (table)
       (let ((cell (%cell-argument table row column "SetAutoScale")))
-        (unless (cell-block cell)
-          (%table-divergence "SetAutoScale of a cell without a block" "the cell keeps it" "it is forgotten"))
-        (when (or (cell-block cell) (not (%bricscad-p))) (%put-cell-place cell 174 (if fitted 1 0)))))))
+        (%put-cell-place cell 174 (if fitted 1 0))))))
+
+(defun %cell-set-fitted-content (host entity row column fitted)
+  "SetAutoScale2: AutoCAD keeps the contrary."
+  (%table-divergence "SetAutoScale2" "GetAutoScale2 tells the contrary" "it is kept")
+  (let ((fitted (%com-boolean-in fitted "SetAutoScale2")))
+    (%cell-set-fitted host entity row column (%vlax-boolean (if (eq :autocad (%current-product)) (not fitted) fitted)))))
 
 (defun %empty-the-cell (cell)
   (%drop-cell-block cell)
@@ -300,7 +315,11 @@
 (defun %cell-set-type (host entity row column type)
   "1 a text, 2 a block. A cell of text stays one until it is given a block."
   (let ((type (%com-plain type)))
+    (when (member type '(-1 0))
+      (%table-divergence "SetCellType of 0 or -1" "an error" "nothing is done")
+      (when (%bricscad-p) (return-from %cell-set-type nil)))
     (unless (member type '(1 2)) (%invalid-argument "SetCellType" "type"))
+    (when (%bricscad-p) (funcall '%put-table-note entity (funcall '%cell-key :type entity row column "SetCellType") type))
     (with-changed-table (table)
       (let ((cell (%cell-argument table row column "SetCellType")))
         (when (and (eql type 1) (cell-block cell))

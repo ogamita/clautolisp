@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.325 / alfe 2.6.325 /
-read-autolisp 2.6.325). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.326 / alfe 2.6.326 /
+read-autolisp 2.6.326). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2434,6 +2434,14 @@ a function ~vlax-sleep~, which no product has, and then spun on the clock. It no
 where only that is there. An idle clautolisp engine went from 100 % of a core to 1 % at most. AutoCAD and BricsCAD run the same
 code. ~DATE~ and ~CDATE~ now have the milliseconds: they changed only once in a second. The exit code of a ~--then~ driver that ended
 just before the session resumed was lost; it counts now.
+
+*2.6.326*: *Odd arguments of more methods of tables; the clock of AutoCAD.* The methods that read or write the cells, the contents,
+the lines and the margins of a table convert their indexes and values as AutoCAD 2022 and BricsCAD V25 do: a real is rounded, a text
+may be a number. For a cell that is not there many of them give a default instead of an error. ~SetMargin~, ~SetGridLineWeight2~ and
+~SetGridVisibility2~ take several lines at once. ~MergeCells~ refuses a range that cuts merged cells, ~UnmergeCells~ and
+~SetSubSelection~ take their ends in any order. Under the BricsCAD dialects ~GetCellGridVisibility~ and ~GetGridVisibility~ tell
+whether the line is hidden, as the product does. ~DATE~ and ~CDATE~ have no milliseconds under the AutoCAD dialects, where 2.6.325
+had put them. Saving a drawing with values of ~vlax-ldata-put~ as a DWG file now says that they are not in it.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

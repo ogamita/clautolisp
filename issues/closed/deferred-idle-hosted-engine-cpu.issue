@@ -43,4 +43,6 @@ After: 0 to 1 % of a core under the four dialects clautolisp, strict, autocad-20
 Test: =protocol-waiting-engine-sleeps-instead-of-spinning= replaces the loop on the clock of a hosted engine by a function that
 leaves a mark, lets the engine wait, and asks for the mark. It does not measure the processor time, which depends on the machine.
 
-Not measured: the processor time of the CADs, and how long ACET-SYS-SLEEP really waits in them.
+Measured since (2.6.326, =probes/sunset/probe-sleep-functions.lsp=): ACET-SYS-SLEEP waits for the time it is given in AutoCAD 2022 and
+BricsCAD V25, and SLEEP in BricsCAD. DATE of AutoCAD 2022 changes only once in a second, so there the loop on the clock lasted up to
+a second; the milliseconds are BricsCAD's alone. Not measured: the processor time of the CADs.

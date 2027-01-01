@@ -47,10 +47,11 @@ in a temp file, which the DXF codec parses. DRAWING-FORMAT is set to
   "The types that LibreDWG does not bring from a DXF file to a DWG file; a * at the end stands for all that begin so.")
 
 (defun %say-what-is-lost (drawing)
-  (let ((planes 0) (actions 0) (surfaces 0))
+  (let ((planes 0) (actions 0) (surfaces 0) (values 0))
     (map-entities (lambda (entity)
                     (let ((type (cdr (assoc 0 (entity-handle-data entity)))))
                       (cond ((equalp "SECTIONOBJECT" type) (incf planes))
+                            ((equalp "VLO-VL" type) (incf values))
                             ((member type *surfaces-without-dwg* :test #'equalp) (incf surfaces))
                             ;; not the networks and the dependencies that serve them
                             ((and (stringp type) (type-listed-p type '("ACDBASSOC*")) (search "ACTIONBODY" (string-upcase type)))
@@ -59,6 +60,9 @@ in a temp file, which the DXF codec parses. DRAWING-FORMAT is set to
     (when (plusp planes)
       (format *error-output* "~&; warning: the DWG file is written without ~D section plane~:P: LibreDWG cannot write ~:*~[~;it~:;them~]; a DXF file has ~:*~[~;it~:;them~].~%"
               planes))
+    (when (plusp values)
+      (format *error-output* "~&; warning: the DWG file is written without ~D value~:P of VLAX-LDATA-PUT: LibreDWG cannot write ~:*~[~;it~:;them~]; a DXF file has ~:*~[~;it~:;them~].~%"
+              values))
     (when (plusp surfaces)
       (format *error-output* "~&; warning: ~D surface~:P ~:*~[~;is a body~:;are bodies~] in the DWG file: LibreDWG cannot write ~:*~[~;it as a surface~:;them as surfaces~]; a DXF file has ~:*~[~;it~:;them~].~%"
               surfaces))

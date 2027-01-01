@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.156
+#+VERSION: 0.14.157
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -68185,6 +68185,21 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selectio
 - ~textbox~ on AutoCAD: ~nil~ with ERRNO 47 without a text or for an empty one, 36 for the data of another entity, 28 for a style that is not there; BricsCAD gives a box. A height of 0 is as none.
 - ~snvalid~ leaves ERRNO 1 on AutoCAD when the name is not valid.
 - ~wcmatch~: a backquote at the end of a pattern is itself on AutoCAD, and matches nothing on BricsCAD.
+
+*** Measured: odd arguments of more methods of tables, and the clock
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-odd-method-arguments-10.lsp~, ~-11~, ~-12~, ~probe-sleep-functions.lsp~).
+- A row, a column, a line or a choice given as a real is rounded, and a text such as ~"1"~ is a number; ~"a"~ and ~nil~ are errors. ~:vlax-true~ is -1.
+- A cell that is not there gives a default in most of the methods that read: ~GetCellState~ 0, ~GetCellValue~ an empty variant, ~GetCellStyle~ ~""~, ~GetOverride~ 0, ~GetFieldId~ 0, ~GetRowType~ 1, ~GetColumnName~ ~""~. For others AutoCAD gives one, and BricsCAD only for a row or a column less than 0: ~GetTextRotation~, ~GetBlockScale~, ~GetGridLineWeight2~, ~GetMargin~.
+- ~SetTextRotation~ with the column -1 is for the whole row. ~RemoveAllOverrides~ of the row -1 does nothing.
+- ~SetMargin~, ~SetGridLineWeight2~ and ~SetGridVisibility2~ take the sum of several lines, and -1 for all. ~SetGridLineWeight2~ keeps any integer.
+- ~GetCellGridVisibility~ and ~GetGridVisibility~ tell on BricsCAD whether the line is hidden: ~:vlax-false~ for one that is shown.
+- ~MergeCells~ of a range that has only a part of cells merged before is an error. The ends of ~UnmergeCells~ and ~SetSubSelection~ may be exchanged; ~SetSubSelection~ takes merged cells whole.
+- ~InsertRowsAndInherit~ like a row with merged cells merges those of the new row; like one beyond the table, it is an ordinary row.
+- ~SetCellState~ does not keep the bit 4 by itself: 5 gives 1, and -1 gives -5.
+- ~SetAutoScale2~ on AutoCAD keeps the contrary of what it is given.
+- ~SetBreakHeight~ of 0 gives the height of the table on AutoCAD. ~GetBreakHeight~ of -1 hangs AutoCAD 2022.
+- ~DATE~ and ~CDATE~ change once in a second on AutoCAD; on BricsCAD they have the milliseconds. ~MILLISECS~ goes by steps of 15 or 16 on both.
+- ~acet-sys-sleep~ waits for the time it is given on both. AutoCAD refuses a real; BricsCAD takes one, and refuses a number less than 0, as ~sleep~ does.
 
 *** Measured: odd arguments of methods of hatches, solids and multileaders, and of SetXData
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-odd-method-arguments-7.lsp~, ~-8~, ~-9~).

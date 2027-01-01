@@ -703,6 +703,17 @@ R14, 1015 for R2000 ...), or 0."
            (is (not (member :sectionobject types))))
       (ignore-errors (delete-file out)))))
 
+(test the-values-of-ldata-stay-out-of-a-dwg-file-and-that-is-said
+  (let ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg")) (said nil)
+        (out (format nil "~Aclal-dwg-ldata-~D.dwg" (namestring (uiop:temporary-directory)) (get-internal-real-time))))
+    (dotimes (number 2)
+      (clautolisp.drawing:add-entity d `((0 . "VLO-VL") (330 . "C") (100 . "vlo_VL") (90 . -64512) (91 . ,number))))
+    (unwind-protect
+         (progn
+           (setf said (with-output-to-string (*error-output*) (clautolisp.drawing:write-drawing d out :format :dwg :version :ac1032)))
+           (is (search "without 2 values of VLAX-LDATA-PUT" said)))
+      (ignore-errors (delete-file out)))))
+
 (defun %cell-groups (text &key (flags 0) (merged 0) (wide 1) field right)
   "The groups of a cell of a table that shows TEXT; RIGHT is the lineweight of its right line."
   `((171 . 1) (172 . ,(if right 2 0)) (173 . ,merged) (174 . 0) (175 . ,wide) (176 . 1) (91 . ,(if right (+ 2048 flags) flags))

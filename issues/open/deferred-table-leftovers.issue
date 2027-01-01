@@ -52,6 +52,12 @@ Made in 2.6.191; what is left out is in [[file:deferred-field-leftovers.issue][d
   error on both products), which cell owns an inner vertical line, GetCellDataType, setting a row type after its cells had their
   own look, ENTMAKE of a table whose block is missing (ours draws it in a new one).
 
+** Seen, and not followed (2.6.326)
+- =SetCellValue= with a point: AutoCAD keeps it and shows ="1.000000, 2.000000, 3.000000"=, BricsCAD two coordinates; an error here.
+- =SetCellValue= with an empty text gives an empty string on AutoCAD, an empty variant here.
+- =GetCellDataType= of BricsCAD V25 gives random numbers by =vlax-invoke-method=; 0 and 0 here.
+- A formula of integers shows ="3"= on AutoCAD in a drawing of the French template, ="3.0000"= here.
+
 ** Not there
 - Fields given by their number (SetFieldId), tool tips, custom data, several contents in a cell, true colours,
   cell styles, breaks, manual heights and positions, sub-selections.
