@@ -323,6 +323,20 @@ drives it as (command \"CLAL-GRIPEDIT\" (entsel) (getpoint)))."
 
 (define-cador-command "CLAL-GRIPEDIT" '%cmd-gripedit)
 
+(defun %cmd-clal-pick (host tokens)
+  "CLAL-PICK <point>: pick-first (noun-verb) selection -- the entity under the
+world POINT becomes the active document's current pick, so the grip and
+selection readers then return its grips; a pick that hits nothing clears the
+document's pick. A clautolisp extension the GUI pointer layer drives on an idle
+click (the shell feeds (command \"CLAL-PICK\" \"X,Y\") from MdiCanvas::pickFirstAt)."
+  (let ((p (%command-token-point (first tokens))))
+    (when p
+      (pop tokens)
+      (cador-pick-first-entity host p)))
+  tokens)
+
+(define-cador-command "CLAL-PICK" '%cmd-clal-pick)
+
 ;;; The get-family read-descriptor dynamic vars (*cador-ui-projection*,
 ;;; *cador-read-input-kind*, *cador-read-file*) and the park-META helpers that
 ;;; consult them now live in prompt-api.lisp -- the earliest cador file on the

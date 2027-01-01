@@ -990,6 +990,27 @@ order -- the ghost the shell would show before each pick."
     (is (= 2 (length (cadgui-entity-kinds))))
     (is (not (equal '(:circle) (cadgui-entity-kinds))))))
 
+(test cadgui-clal-pick-command-selects-then-gripedit-stretches
+  ;; The shell's idle pointer path runs (command "CLAL-PICK" "X,Y") to select an
+  ;; entity noun-first -- so its grips show -- and (command "CLAL-GRIPEDIT" ...) to
+  ;; stretch a grip. This guards both COMMAND registrations end to end, the shell's
+  ;; exact path (MdiCanvas::pickFirstAt / applyGripEdit). The function seams are
+  ;; covered by cadgui-doc-pick-first-and-grip-hit-test; the CLAL-PICK command
+  ;; registration was dropped in the cador reconcile and only the offscreen grip
+  ;; self-test caught it (fix-cadgui-selftest-grip-pickfirst).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"LINE\" \"0,0\" \"10,0\" \"\")")
+    (is (null (cadgui-grip-points)))                         ; nothing picked yet
+    (cadgui-invoke-action :eval-command "(command \"CLAL-PICK\" \"5,0\")")
+    (is (= 3 (length (cadgui-grip-points))))                 ; line selected -> 2 vertices + midpoint
+    (cadgui-invoke-action :eval-command "(command \"CLAL-GRIPEDIT\" \"10,0\" \"10,5\")")
+    (cadgui-invoke-action :eval-command "(command \"CLAL-PICK\" \"5,2.5\")") ; re-pick the moved line
+    (is (some (lambda (g) (and (eq (first g) :vertex)
+                               (< (abs (- (second g) 10.0d0)) 1d-6)
+                               (< (abs (- (third g) 5.0d0)) 1d-6)))
+              (cadgui-grip-points)))))                        ; the (10,0) vertex moved to (10,5)
+
 (test cadgui-leader-action-creates-a-leader-with-annotation
   (progn
   ;; LEADER (0,0)-(5,2), then the annotation "Note": an MTEXT plus a :leader entity.
