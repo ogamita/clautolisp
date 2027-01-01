@@ -37,7 +37,29 @@
       (mapc #'scan forms))
     names))
 
-(defstruct effect-state facts vars open closed changed)
+(defstruct effect-state facts vars open closed changed style-written-p)
+
+(defun entry-style-height (analysis state)
+  (unless (effect-state-style-written-p state)
+    (advanced-option analysis :text-style-height)))
+
+;; Types from Cador sysvar-catalogue. Do not assume a drawing default.
+(defparameter *tracked-settings*
+  '(("OSMODE" . 32767) ("ATTREQ" . 1) ("ATTDIA" . 1) ("WIPEOUTFRAME" . 2)
+    ("TEXTSTYLE" . :string) ("CECOLOR" . :string) ("CELTYPE" . :string)))
+
+(defun record-setting (state key value)
+  (let ((type (cdr (assoc key *tracked-settings* :test #'equal))))
+    (when type
+      (when (equal key "TEXTSTYLE") (setf (effect-state-style-written-p state) t))
+      (let* ((facts (effect-state-facts state))
+             (known (cond ((eq type :string) (if (stringp value) value :unknown))
+                          ((and (consp value) (eq :range (first value))
+                                (integerp (second value)) (= (second value) (third value))
+                                (<= 0 (second value) type)) value)
+                          (t :unknown))))
+        (setf (effect-state-facts state)
+              (list* :settings (acons key known (getf facts :settings)) facts))))))
 (defun interval-value (op a b)
   (if (and (consp a) (eq :range (first a)) (consp b) (eq :range (first b)))
       (if (equal op "+")
@@ -195,7 +217,8 @@
 (defun same-effect-state-p (a b)
   ;; EQUAL preserves case and the identity of source objects (handles,
   ;; pending diagnostics). EQUALP on structures would lose both.
-  (and (equal (effect-state-facts a) (effect-state-facts b))
+  (and (eq (effect-state-style-written-p a) (effect-state-style-written-p b))
+       (equal (effect-state-facts a) (effect-state-facts b))
        (equal (effect-state-vars a) (effect-state-vars b))
        (equal (effect-state-open a) (effect-state-open b))
        (equal (effect-state-closed a) (effect-state-closed b))
@@ -360,7 +383,7 @@
                                 (equal "TEXT" (protocol-command analysis (first args)))
                                 (protocol-point-p (second args)))
                        (when (eq (command-target analysis) :clautolisp)
-                         (let ((content (case (advanced-option analysis :text-style-height)
+                         (let ((content (case (entry-style-height analysis s)
                                           (:fixed (fourth args))
                                           (:variable (and (option-number-p (fourth args))
                                                           (fifth args))))))
@@ -605,13 +628,17 @@
                           (setf (effect-state-facts s) (list* :pdmode mode (effect-state-facts s)))
                           value))
                        ((equal op "GETVAR")
-                        (if (and key (not (effect-state-changed s))) (list :saved key) :unknown))
+                        (or (cdr (assoc key (getf (effect-state-facts s) :settings) :test #'equal))
+                            (if (and key (not (effect-state-changed s))) (list :saved key) :unknown)))
                        ((equal op "SETVAR")
                         (if (equal key "CMDECHO")
                             (setf (effect-state-changed s)
                                   (unless (equal (second values) (list :saved key)) x))
-                            (unless (record-drawing-variable s key (second args))
-                              (unless key (setf (effect-state-facts s) nil))
+                            (unless (or (record-setting s key (second values))
+                                        (record-drawing-variable s key (second args)))
+                              (unless key
+                                (setf (effect-state-facts s) nil
+                                      (effect-state-style-written-p s) t))
                               (gap "Unmodeled system variable")))
                         (second values))
                        ((equal op "COMMAND-S")

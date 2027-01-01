@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+The effect checker tracks OSMODE, ATTREQ, ATTDIA, WIPEOUTFRAME, TEXTSTYLE, CECOLOR and CELTYPE on successful writes. A change of TEXTSTYLE invalidates the initial :text-style-height hint. An unknown setting name still leaves coverage incomplete.
+
 After an IF, values with no remaining uses in the body can be discarded. Identical states share the rest of the analysis. Function declarations cost no effect steps at load time. Each function body still gets its own budget.
 
 Use --advanced with correctness for bounded path analysis. It checks numeric and string operands, definite NIL and zero divisors, OPEN and CLOSE, temporary CMDECHO changes, literal COMMAND-S LINE termination, default =*error*= and directly registered command reactor callbacks. It assumes unmodified builtins. Other commands, indirect effects and unresolved paths can require additional coverage. Resource and restoration checks are advisory.

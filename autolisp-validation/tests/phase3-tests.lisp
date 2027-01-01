@@ -47,6 +47,19 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (dolist (name '("OSMODE" "ATTREQ" "ATTDIA" "WIPEOUTFRAME" "CECOLOR" "CELTYPE" "TEXTSTYLE"))
+    (let ((a (analyze-string (format nil "(setvar ~S (getvar ~S))" name name) :advanced t)))
+      (assert (not (member "Unmodeled system variable" (analysis-gaps a) :test #'equal)))))
+  (assert (member "Unmodeled system variable"
+                  (analysis-gaps (analyze-string "(setvar name 0)" :advanced t)) :test #'equal))
+  (assert (command-hit "ALV-TYPE-003" "(setvar \"osmode\" 0) (/ 1 (getvar \"OSMODE\"))"))
+  (assert (not (command-hit "ALV-TYPE-003"
+                            "(setvar \"osmode\" 0) (setvar \"OSMODE\" n) (/ 1 (getvar \"osmode\"))")))
+  (assert (not (find "ALV-CMD-009"
+                     (analysis-diagnostics
+                      (analyze-string "(setvar \"textstyle\" \"New\") (command \"_.TEXT\" '(0 0) 2 0 \"label\")"
+                                      :dialect "clautolisp" :advanced '(:text-style-height :fixed)))
+                     :key #'finding-id :test #'equal)))
   (let ((a (analyze-string
             (format nil "~{(if c (setq x~D 1)) ~}(setq n 0) (if c (setq n 1)) (/ 1 n)"
                     '(1 2 3 4 5 6 7 8)) :advanced t)))

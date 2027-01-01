@@ -503,7 +503,7 @@
       (track-script-recording name (first args) facts state issue))
     (when (and (member name '("TEXT" "-TEXT") :test #'equal)
                (member target '(:autocad-2022 :autocad-2026 :bricscad-v25 :bricscad-v26 :bricscad-v27))
-               (eq (advanced-option analysis :text-style-height) :fixed)
+               (eq (entry-style-height analysis state) :fixed)
                (protocol-point-p (second args))
                (option-number-p (third args)) (option-number-p (fourth args))
                (string-literal (fifth args)))
