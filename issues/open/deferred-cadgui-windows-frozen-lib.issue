@@ -1,0 +1,68 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui frozen-shell build on Windows: make-build produces no monolithic static library
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: PORT
+#+DEPENDS: deferred-cadgui-selftest-ci
+#+BRANCH: feat-cadgui-selftests-native-lanes
+
+* Symptom
+
+The native Windows cadgui self-test lane (=test:cadgui:selftests:windows=, added
+2.7.40, made MANUAL 2.7.41) cannot build the frozen shell. The macOS and Linux
+lanes run the same =run-cadgui-selftest-suite.sh= green (23/23); only Windows
+(pfenny, MSYS2 / MinGW) fails.
+
+* Where it fails
+
+=build-cadgui-lib.lisp=. ECL compiles the whole of clautolisp/cadgui and its
+closure without error (every =;;; Compiling ...= line is fine), then:
+
+: build-cadgui-lib: building the monolithic static library ...
+: build-cadgui-lib: make-build produced no library
+:   make-build returned: NIL
+:   move-here dir      : C:/gitlab-runner/builds/.../clautolisp/cadgui/shell/
+:   files there        :        <-- EMPTY
+
+So =(asdf:make-build "clautolisp/cadgui" :type :static-library :monolithic t
+:move-here out)= RETURNS NIL, writes no archive, runs no visible linker step
+(~4 s, no =ar= / =gcc= output between the "building ..." line and the NIL), and
+signals nothing to the debugger-hook. It is a silent no-op on this ECL.
+
+Measured: clautolisp 2.7.41, pipeline child 3271688691, job 19460188362
+(2027-01-01). macOS (thalassa) and Linux (poseidon) produce
+=...--all-systems.a= from the identical call.
+
+* Why (hypotheses, unverified -- needs interactive pfenny access)
+
+- ECL's monolithic STATIC-LIBRARY bundle op may be unsupported / differently
+  configured on the Windows build of ECL (the bundle system shells out to the
+  platform archiver; if ECL's C-compiler/ar configuration is absent on pfenny it
+  can return NIL rather than error). Check =(require :cmp)= state, =c::*cc*= /
+  the archiver ECL is configured with, and whether a trivial
+  =asdf:make-build= of a one-file system also returns NIL there.
+- Confirm the ECL on pfenny is a MinGW build with a working =ar= on PATH.
+
+* Upgrade paths (lightest first)
+
+1. Diagnose on pfenny directly: run =build-cadgui-lib.lisp= by hand, inspect the
+   make-build return and ECL's bundle/compiler configuration; it may be a
+   one-line config (point ECL at the MSYS2 =ar= / =gcc=).
+2. If monolithic static-library is genuinely unsupported on Windows ECL, build
+   the shell in the RUNTIME-ASDF-load mode instead (=build.sh= without
+   =CADGUI_USE_LIB=1=: no frozen lib, asdf:load-system at shell startup). Slower
+   start and risks the warm-cache PLAN::STAMP overflow the frozen lib was created
+   to avoid -- verify that overflow does not bite on Windows before relying on it.
+3. A different ECL bundle type on Windows (dynamic library + explicit init), or a
+   newer ECL.
+
+Once the shell builds on Windows, flip =test:cadgui:selftests:windows= from
+MANUAL back to =.gate-windows-soft= (auto when the runner is online), confirm
+23/23, then promote the per-OS lanes from soft to a hard gate.
+
+* Notes
+
+The build scripts are already cross-platform otherwise: =build.sh= writes
+=cadgui-shell.exe= on Windows and =build-cadgui-lib.sh= matches =*all-systems.*=
+with any extension (2.7.40 / 2.7.41). The block here is solely make-build
+emitting nothing.

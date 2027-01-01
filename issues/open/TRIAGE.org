@@ -1258,7 +1258,12 @@ Deferred cadgui sub-features (filed off the phase work):
 - DONE  [[file:../closed/deferred-cadgui-circle-tangent-curved.issue][deferred-cadgui-circle-tangent-curved]] (P3) -- re-ported to master 2.7.17; residuals in deferred-cadgui-circle-tangent-residual-cases
 - TODO  [[file:deferred-cadgui-circle-tangent-residual-cases.issue][deferred-cadgui-circle-tangent-residual-cases]] (P3) -- two-ellipse Ttt, true 3D polyline, pick-side refinement
 - TODO  [[file:deferred-cadgui-layouts-plotting.issue][deferred-cadgui-layouts-plotting]] (P3)
-- TODO  [[file:deferred-cadgui-selftest-ci.issue][deferred-cadgui-selftest-ci]] (P3)
+- TODO  [[file:deferred-cadgui-selftest-ci.issue][deferred-cadgui-selftest-ci]] (P3) -- offscreen
+  Linux lane GREEN (all 23, the 7 failures fixed in 2.7.32..2.7.39 + 2 CI prereqs 2.7.34/2.7.35);
+  native macOS lane GREEN (2.7.40); native Windows lane blocked on the frozen-lib port below.
+- TODO  [[file:deferred-cadgui-windows-frozen-lib.issue][deferred-cadgui-windows-frozen-lib]] (P3) --
+  ECL asdf:make-build :monolithic :static-library returns NIL on pfenny (MinGW), so the cadgui
+  frozen shell cannot be linked on Windows; the Windows selftest lane is MANUAL until it is ported.
 - TODO  [[file:deferred-cadgui-selection-submodes.issue][deferred-cadgui-selection-submodes]] (P3) -- depends on cadgui-3-2d-parity.
 - DEFERRED [[file:deferred-cadgui-parametric-constraints.issue][deferred-cadgui-parametric-constraints]] (P3) -- workable on poseidon (headless engine work; its Qt part via offscreen + Xvfb); deferred for size only.
 - DEFERRED [[file:deferred-cadgui-ux-pass1-crossplatform-live-reruns.issue][deferred-cadgui-ux-pass1-crossplatform-live-reruns]] (P3)

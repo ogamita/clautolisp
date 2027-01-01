@@ -244,10 +244,24 @@ MINGW/MSYS/CYGWIN), and run-cadgui-selftest-suite.sh drops its explicit --shell 
 runner's default_shell resolves the per-OS binary name. pjb confirmed the runners are
 available; a pipeline is initiated (an MR into qt6-gui spawns the native child).
 
+UPDATE (2027-01-01, clautolisp 2.7.40/2.7.41): criterion 2 RUN on both runners (pjb opened
+them). =test:cadgui:selftests:macos= is GREEN -- 23/23 matched golden, 0 regressions, JUnit
+uploaded (thalassa, child pipeline 3271662042). =test:cadgui:selftests:windows= FAILS at the
+frozen-shell build: ECL's =asdf:make-build :type :static-library :monolithic= returns NIL on
+pfenny (MinGW), emitting no archive and no error, so the shell cannot be linked (the cadgui
+Lisp itself compiles clean). That is a Windows/MinGW ECL bundle-op port, split out to its own
+ticket [[deferred-cadgui-windows-frozen-lib]]; the Windows lane is set MANUAL until it lands
+(playable to exercise the port, off the auto-run set so it does not report a known
+allowed-failure every pipeline). The build scripts are otherwise cross-platform
+(cadgui-shell.exe on Windows; *all-systems.* matched with any extension).
+
 STILL OPEN:
-- Watch the first macOS (thalassa) + Windows (pfenny) runs and fix whatever the native ECL +
-  Qt6 frozen-shell build / offscreen run turns up; promote the lanes from soft to a hard gate
-  once green. (The Linux offscreen lane is green -- 23/23, 0 regressions, pipeline 3271486182.)
+- [[deferred-cadgui-windows-frozen-lib]]: port the ECL monolithic-static-library frozen-shell
+  build to Windows/MinGW, then flip =test:cadgui:selftests:windows= back to auto and promote
+  the per-OS lanes from soft to a hard gate.
+
+Offscreen Linux: GREEN (23/23, pipeline 3271486182). Native macOS: GREEN. Native Windows:
+blocked on the frozen-lib port above.
 
 STATUS stays TODO -- only because the per-OS (macOS / Windows) native lanes of criterion 2
 remain, gated on hardware. The Linux offscreen self-test suite (all 23, including the 7 that

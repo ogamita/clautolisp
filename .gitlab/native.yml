@@ -594,11 +594,21 @@ test:cadgui:selftests:macos:
     expire_in: 14 days
 
 test:cadgui:selftests:windows:
-  extends: .gate-windows-soft
+  # MANUAL until the frozen-shell build is ported to Windows/MinGW: ECL's
+  # asdf:make-build :type :static-library :monolithic returns NIL there, emitting
+  # no archive and no error (measured on pfenny, clautolisp 2.7.41), so the shell
+  # cannot be linked. Tracked by deferred-cadgui-windows-frozen-lib. Kept playable
+  # (to exercise the port) but off the auto-run set, so it does not report a known
+  # allowed-failure on every pipeline. macOS and Linux run the same suite green.
+  tags: [windows, amd64, shell]
   stage: test
   timeout: 40m
   variables:
+    <<: *windows-clean-vars
     GIT_SUBMODULE_STRATEGY: none
+  rules:
+    - when: manual
+      allow_failure: true
   script:
     - bash clautolisp/cadgui/shell/run-cadgui-selftest-suite.sh
   artifacts:
