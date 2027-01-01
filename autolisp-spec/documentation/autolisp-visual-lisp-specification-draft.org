@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.158
+#+VERSION: 0.14.159
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -68185,6 +68185,16 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selectio
 - ~textbox~ on AutoCAD: ~nil~ with ERRNO 47 without a text or for an empty one, 36 for the data of another entity, 28 for a style that is not there; BricsCAD gives a box. A height of 0 is as none.
 - ~snvalid~ leaves ERRNO 1 on AutoCAD when the name is not valid.
 - ~wcmatch~: a backquote at the end of a pattern is itself on AutoCAD, and matches nothing on BricsCAD.
+
+*** Measured: functions that no probe had called
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-unmeasured-functions.lsp~).
+- AutoCAD 2022 has no ~acdimenableupdate~, ~vl-hidepromptmenu~, ~vl-showpromptmenu~ nor ~vlisp-optimizer~. On BricsCAD ~acdimenableupdate~ gives ~nil~ for any arguments, ~vl-hidepromptmenu~ ~nil~; ~vl-showpromptmenu~ wants a text and gives ~nil~; ~vlisp-optimizer~ wants an argument and gives ~T~ or ~nil~ as it is told.
+- ~vl-bt-on~ and ~vl-bt-off~ give ~T~; on AutoCAD ~vl-bt-off~ gives ~nil~ when the trace was off. ~vl-load-reactors~ gives ~T~ on BricsCAD; on AutoCAD it and ~vl-init~ give what ~(princ)~ does.
+- ~vlisp-import-exsubrs~ gives its first argument, or ~nil~.
+- ~*push-error-using-command*~, ~*push-error-using-stack*~ and ~*pop-error-mode*~ give ~T~. A pop without a push is an error on AutoCAD, ~T~ on BricsCAD.
+- ~(tablet 0)~ without a tablet is ~nil~ on AutoCAD, four points of zeros on BricsCAD, which gives them for any integer but 1, and ~nil~ for what is no integer. AutoCAD refuses all but its own arguments.
+- ~setview~: the viewport 0 is the current one. A real is an error on AutoCAD and cut off on BricsCAD; ~nil~ is the current viewport on AutoCAD and an error on BricsCAD. BricsCAD gives ~nil~ for a list that is no view.
+- ~vl-load-all~ of a file that is not there is an error; loading the same file again loads it again. ~vlax-queueexpr~ gives ~nil~, and runs the text after the program.
 
 *** Measured: odd arguments of methods of plot settings, custom properties, dictionaries and the draw order
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-odd-method-arguments-13.lsp~, ~-14~).

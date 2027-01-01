@@ -1,0 +1,112 @@
+product "AutoCAD"
+there (("TEXTPAGE" T ) ("VL-LOAD-ALL" T ) ("VL-INIT" T ) ("VL-BT-ON" T ) ("VL-BT-OFF" T ) ("VL-HIDEPROMPTMENU" nil ) ("VL-SHOWPROMPTMENU" nil ) ("VLAX-QUEUEEXPR" T ) ("VLISP-IMPORT-EXSUBRS" T ) ("VLISP-OPTIMIZER" nil ) ("ACDIMENABLEUPDATE" nil ) ("VL-LOAD-REACTORS" T ) ("*PUSH-ERROR-USING-COMMAND*" T ) ("*PUSH-ERROR-USING-STACK*" T ) ("*POP-ERROR-MODE*" T ) ("TABLET" T ) ("TEXTSCR" T ) ("GRAPHSCR" T ) )
+1 (GRAPHSCR ) -> nil
+2 (GRAPHSCR 1 ) -> E
+3 (GRAPHSCR nil ) -> E
+4 (GRAPHSCR "a" ) -> E
+5 (TEXTSCR ) -> nil
+6 (TEXTSCR 1 ) -> E
+7 (TEXTSCR nil ) -> E
+8 (TEXTSCR "a" ) -> E
+9 (TEXTPAGE ) -> nil
+10 (TEXTPAGE 1 ) -> E
+11 (TEXTPAGE nil ) -> E
+12 (TEXTPAGE "a" ) -> E
+13 (GRAPHSCR ) -> nil
+14 (PROMPT "" ) -> nil
+15 (PROMPT "abc" ) -> nil
+16 (PROMPT 5 ) -> E
+17 (PROMPT nil ) -> E
+18 (PROMPT ABC ) -> E
+19 (PROMPT "a" "b" ) -> E
+20 (PROMPT ) -> E
+21 (PROMPT ("a" ) ) -> E
+22 (VL-HIDEPROMPTMENU ) -> E
+23 (VL-HIDEPROMPTMENU 1 ) -> E
+24 (VL-HIDEPROMPTMENU nil ) -> E
+25 (VL-HIDEPROMPTMENU "a" ) -> E
+26 (VL-SHOWPROMPTMENU ) -> E
+27 (VL-SHOWPROMPTMENU 1 ) -> E
+28 (VL-SHOWPROMPTMENU nil ) -> E
+29 (VL-SHOWPROMPTMENU "a" ) -> E
+30 (VL-HIDEPROMPTMENU ) -> E
+31 (ACDIMENABLEUPDATE ) -> E
+32 (ACDIMENABLEUPDATE nil ) -> E
+33 (ACDIMENABLEUPDATE T ) -> E
+34 (ACDIMENABLEUPDATE 1 ) -> E
+35 (ACDIMENABLEUPDATE 0 ) -> E
+36 (ACDIMENABLEUPDATE "a" ) -> E
+37 (ACDIMENABLEUPDATE nil nil ) -> E
+38 (ACDIMENABLEUPDATE T ) -> E
+39 (VL-BT-ON ) -> T
+40 (VL-BT-ON 1 ) -> E
+41 (VL-BT-ON nil ) -> E
+42 (VL-BT-OFF ) -> T
+43 (VL-BT-OFF 1 ) -> E
+44 (VL-BT-OFF nil ) -> E
+45 (VL-LOAD-REACTORS ) -> 
+46 (VL-LOAD-REACTORS 1 ) -> E
+47 (VL-LOAD-REACTORS nil ) -> E
+48 (VL-INIT ) -> 
+49 (VL-INIT 1 ) -> 
+50 (VL-INIT nil ) -> 
+51 (VLISP-OPTIMIZER ) -> E
+52 (VLISP-OPTIMIZER T ) -> E
+53 (VLISP-OPTIMIZER nil ) -> E
+54 (VLISP-OPTIMIZER 1 ) -> E
+55 (VL-BT-OFF ) -> nil
+56 (VLISP-IMPORT-EXSUBRS ) -> nil
+57 (VLISP-IMPORT-EXSUBRS nil ) -> nil
+58 (VLISP-IMPORT-EXSUBRS "a" ) -> "a"
+59 (VLISP-IMPORT-EXSUBRS "a" "b" ) -> "a"
+60 (VLISP-IMPORT-EXSUBRS 5 ) -> 5
+61 (TABLET 0 ) -> nil
+62 (TABLET ) -> E
+63 (TABLET 1 ) -> E
+64 (TABLET 2 ) -> E
+65 (TABLET -1 ) -> E
+66 (TABLET 0.0000 ) -> E
+67 (TABLET "0" ) -> E
+68 (TABLET nil ) -> E
+69 (TABLET 0 1 ) -> E
+70 (TABLET 1 5 ) -> E
+71 (TABLET 1 (1.0000 0.0000 0.0000 ) ) -> E
+view -> there
+72 setview (UF-V ) -> the view
+73 setview (UF-V 1 ) -> nil
+74 setview (UF-V 2 ) -> the view
+75 setview (UF-V -1 ) -> nil
+76 setview (UF-V 0 ) -> the view
+77 setview (UF-V 99 ) -> nil
+78 setview (UF-V 2.4000 ) -> E
+79 setview (UF-V "2" ) -> E
+80 setview (UF-V nil ) -> the view
+81 setview (nil ) -> E
+82 setview (5 ) -> E
+83 setview ("UF-VIEW" ) -> E
+84 setview ((QUOTE ((0 . "VIEW") ) ) ) -> ((0 . "VIEW") )
+85 setview ((QUOTE ((0 . "LINE") (2 . "x") ) ) ) -> ((0 . "LINE") (2 . "x") )
+86 setview nil -> E
+vl-load-all of a file -> T loaded 1
+vl-load-all again -> T loaded 2
+87 (VL-LOAD-ALL "no-such-file-uf.lsp" ) -> E
+88 (VL-LOAD-ALL "" ) -> E
+89 (VL-LOAD-ALL 5 ) -> E
+90 (VL-LOAD-ALL nil ) -> E
+91 (VL-LOAD-ALL ) -> E
+92 (vlax-queueexpr "(setq uf-later 1)" ) -> nil
+93 (vlax-queueexpr "" ) -> nil
+94 (vlax-queueexpr 5 ) -> E
+95 (vlax-queueexpr nil ) -> E
+96 (vlax-queueexpr ) -> E
+later -> nil
+97 (*PUSH-ERROR-USING-COMMAND* ) -> T
+98 (*PUSH-ERROR-USING-COMMAND* 1 ) -> E
+99 (*POP-ERROR-MODE* ) -> T
+100 (*POP-ERROR-MODE* ) -> E
+101 (*PUSH-ERROR-USING-STACK* ) -> T
+102 (*PUSH-ERROR-USING-STACK* 1 ) -> E
+103 (*POP-ERROR-MODE* ) -> T
+104 (*POP-ERROR-MODE* ) -> E
+105 (*POP-ERROR-MODE* 1 ) -> E
+END

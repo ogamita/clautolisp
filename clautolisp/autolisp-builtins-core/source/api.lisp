@@ -7905,8 +7905,11 @@ BricsCAD, the list of lines it returns."
   (autolisp-true))
 
 (defun builtin-vl-bt-off ()
-  (setf *autolisp-backtrace-enabled-p* nil)
-  nil)
+  "(vl-bt-off): T; on AutoCAD 2022 nil when it was off already (probe-unmeasured-functions.lsp, 2027-01-01)."
+  (let ((before *autolisp-backtrace-enabled-p*))
+    (setf *autolisp-backtrace-enabled-p* nil)
+    (unless before (%divergence "host-answer" "VL-BT-OFF" "no trace to turn off" "nil" "T"))
+    (if (or before (%bricscad-product-p)) (autolisp-true) nil)))
 
 (defun builtin-vl-catch-all-error-stack (object)
   "(vl-catch-all-error-stack OBJECT) — clautolisp extension. Return
@@ -11914,6 +11917,7 @@ removed, else nil; on BricsCAD V25 always nil (probe-lists-of-files-and-settings
 (defun builtin-vlax-queueexpr (string)
   "Queue a command / Lisp string for async execution (spec 81387,
 BricsCAD); always returns nil."
+  (require-string string "VLAX-QUEUEEXPR")
   (host-vlax-queueexpr (current-evaluation-host) (%al->cl-string string)))
 
 ;;; --- Collection iteration (vlax-for is a runtime special form) ---
@@ -14368,7 +14372,20 @@ VLE-VECTOR-SETTOLERANCE sets too (BricsCAD V25, probe-vle-vector-tolerance.lsp, 
 ;;; existing viewport, nil for a viewport that does not exist; a nil VIEW is
 ;;; a bad-argument error under AutoCAD ("type d'argument incorrect: lresbp
 ;;; nil") and plain nil under BricsCAD. Headless: no display to change.
-(defun builtin-setview (view &optional vport)
+(defun builtin-setview (view &optional (vport nil vport-p))
+  ;; probe-unmeasured-functions.lsp, 2027-01-01: the viewport 0 is the current one
+  (when (floatp vport)
+    (%divergence "real-for-integer" "SETVIEW" "a real for the viewport" "an error" "its integer part")
+    (unless (%bricscad-product-p) (require-int32 vport "SETVIEW"))
+    (setf vport (truncate vport)))
+  (when (and vport-p (null vport) (consp view))
+    (%divergence "nil-argument" "SETVIEW" "nil for the viewport" "the current one" "an error"))
+  (when (and vport-p (consp view) (if (null vport) (%bricscad-product-p) (not (integerp vport))))
+    (signal-builtin-argument-error :invalid-integer-argument "SETVIEW" "SETVIEW expects the number of a viewport, got ~S." vport))
+  (when (eql vport 0) (setf vport nil))
+  (when (and (consp view) (every #'consp view) (not (and (assoc 2 view) (assoc 10 view))))
+    (%divergence "host-answer" "SETVIEW" "a list that is no view" "the list" "nil")
+    (when (%bricscad-product-p) (return-from builtin-setview nil)))
   (cond
     ((not (consp view))
      (%divergence "nil-argument" "SETVIEW" "no view" "an error" "nil")
@@ -14389,9 +14406,17 @@ VLE-VECTOR-SETTOLERANCE sets too (BricsCAD V25, probe-vle-vector-tolerance.lsp, 
 ;;; not a tablet" is the conservative default for any host that
 ;;; doesn't have a physical digitiser bound. The stubbed nil
 ;;; return is therefore accompanied by ERRNO=68.
-(defun builtin-tablet   (&rest _)
-  (declare (ignore _))
-  (errno-and-return 68 nil))
+(defun builtin-tablet (code &rest more)
+  "(tablet 0), (tablet 1 ROW1 ROW2 ROW3 DIRECTION) without a tablet: nil. BricsCAD V25 gives four points of zeros for an
+integer other than 1, and nil for what is none; AutoCAD 2022 refuses anything else (probe-unmeasured-functions.lsp, 2027-01-01)."
+  (let ((known (or (and (eql code 0) (null more)) (and (eql code 1) (= 4 (length more))))))
+    (unless (and known (eql code 1))
+      (%divergence "host-answer" "TABLET" (if known "0, without a tablet" "other arguments than its own")
+                   (if known "nil" "an error") "four points of zeros, or nil"))
+    (cond ((and (%bricscad-product-p) (integerp code) (/= code 1)) (loop repeat 4 collect (list 0.0d0 0.0d0 0.0d0)))
+          ((or known (%bricscad-product-p)) (errno-and-return 68 nil))
+          (t (signal-builtin-argument-error :invalid-integer-argument "TABLET"
+                                            "TABLET expects 0, or 1 with four points, got ~S." (cons code more))))))
 ;;; STUB: menu-command accessor. See deferred-stubbed-functions.issue § Menu system stubs.
 (defun builtin-menucmd (&optional (request nil request-p))
   ;; (menucmd "M=<DIESEL>") evaluates the DIESEL expression and returns its
@@ -14422,26 +14447,29 @@ VLE-VECTOR-SETTOLERANCE sets too (BricsCAD V25, probe-vle-vector-tolerance.lsp, 
 ;;; ---- *error* mode helpers ----
 
 (defun builtin-push-error-using-command ()
-  ;; (*push-error-using-command*) -> nil. Pushes a :COMMAND frame
+  ;; (*push-error-using-command*) -> T. Pushes a :COMMAND frame
   ;; onto *autolisp-error-mode-stack*; host *error* handlers can
   ;; consult the top of the stack to format diagnostics using
   ;; (command) output instead of stack traces.
   (push :command *autolisp-error-mode-stack*)
-  nil)
+  (autolisp-true))
 
 (defun builtin-push-error-using-stack ()
-  ;; (*push-error-using-stack*) -> nil. Pushes a :STACK frame —
+  ;; (*push-error-using-stack*) -> T. Pushes a :STACK frame —
   ;; the host's *error* should emit a call stack on diagnostic.
   (push :stack *autolisp-error-mode-stack*)
-  nil)
+  (autolisp-true))
 
 (defun builtin-pop-error-mode ()
-  ;; (*pop-error-mode*) -> the popped mode keyword, or nil if the
-  ;; stack was empty. Pairs with the two *push- variants above.
-  (cond
-    ((null *autolisp-error-mode-stack*) nil)
-    (t (let ((top (pop *autolisp-error-mode-stack*)))
-         (intern-autolisp-symbol (symbol-name top))))))
+  ;; (*pop-error-mode*) -> T. With nothing pushed an error on AutoCAD
+  ;; 2022, T on BricsCAD V25 (probe-unmeasured-functions.lsp, 2027-01-01).
+  ;; Pairs with the two *push- variants above.
+  (unless *autolisp-error-mode-stack*
+    (%divergence "host-answer" "*POP-ERROR-MODE*" "no mode that was pushed" "an error" "T")
+    (unless (%bricscad-product-p)
+      (signal-builtin-argument-error :invalid-call "*POP-ERROR-MODE*" "*POP-ERROR-MODE*: no mode was pushed.")))
+  (pop *autolisp-error-mode-stack*)
+  (autolisp-true))
 
 ;;; --- end M2 -------------------------------------------------------
 
@@ -15558,18 +15586,18 @@ misspelling would hide a typo in a build script forever."
 ;;; STUB: VLISP-IMPORT-EXSUBRS — pulls vendor-extension subrs
 ;;; into the current namespace. Already imported globally in
 ;;; clautolisp; no-op returning T.
-(defun builtin-vlisp-import-exsubrs (&rest _)
-  (declare (ignore _))
-  (autolisp-true))
+(defun builtin-vlisp-import-exsubrs (&rest arguments)
+  "Nothing is imported; the first argument, or nil (probe-unmeasured-functions.lsp, 2027-01-01)."
+  (first arguments))
 
 ;;; STUB: VLISP-OPTIMIZER — no bytecode optimiser in clautolisp.
 ;;; Per the BricsCAD reference description: queries when called
-;;; with no argument, toggles when called with T/NIL. We return
-;;; nil unconditionally (no optimiser to query, nothing to
-;;; toggle). See deferred-stubbed-functions.issue § VLISP-* IDE stubs.
-(defun builtin-vlisp-optimizer (&optional flag)
-  (declare (ignore flag))
-  nil)
+;;; with no argument, toggles when called with T/NIL. BricsCAD V25
+;;; refuses it without an argument, and gives back T or nil as it was
+;;; told (probe-unmeasured-functions.lsp); there is nothing to toggle.
+;;; See deferred-stubbed-functions.issue § VLISP-* IDE stubs.
+(defun builtin-vlisp-optimizer (flag)
+  (and flag (autolisp-true)))
 
 ;;; --- end M4 -------------------------------------------------------
 
@@ -15594,7 +15622,14 @@ misspelling would hide a typo in a build script forever."
 
 ;;; ---- Native M5 ----
 
-(defun builtin-vl-init ()
+(defun builtin-vl-init (&rest arguments)
+  ;; Measured (probe-unmeasured-functions.lsp, 2027-01-01): AutoCAD 2022
+  ;; takes any argument and answers as (princ) does; BricsCAD V25 takes none.
+  (when arguments
+    (%divergence "only-argument" "VL-INIT" "an argument" "it is taken" "an error")
+    (unless (%autocad-product-p)
+      (signal-builtin-argument-error :invalid-call "VL-INIT" "VL-INIT takes no argument.")))
+  (when (%autocad-product-p) (return-from builtin-vl-init (%no-argument-printer-value :princ)))
   ;; (vl-init) — Bricsys' "load Visual LISP base" call. In
   ;; clautolisp the VLE-* set is always loaded; T (success).
   (autolisp-true))
@@ -15700,11 +15735,19 @@ of names bound (0 on a later call)."
                   symbol (if (stringp value) (make-autolisp-string value) value) context)
                  (incf count)))
     count))
-(defun builtin-vl-load-reactors () (autolisp-true)) ; no reactors yet; success.
+(defun builtin-vl-load-reactors ()
+  "T; on AutoCAD 2022 what (princ) gives (probe-unmeasured-functions.lsp, 2027-01-01)."
+  (if (%autocad-product-p) (%no-argument-printer-value :princ) (autolisp-true)))
 (defun builtin-vl-load-all (filename)
   "(vl-load-all filename) -- load FILENAME into every open document and every
 document opened later in the session (pending-load list, D2 section I.9).
 Returns T."
+  ;; a file that is not there is an error on both products (probe-unmeasured-functions.lsp, 2027-01-01)
+  (let ((name (autolisp-string-value (require-string filename "VL-LOAD-ALL"))))
+    (unless (and (string/= name "")
+                 (loop for type in '("" ".lsp" ".fas" ".vlx" ".lap")
+                         thereis (builtin-findfile (make-autolisp-string (concatenate 'string name type)))))
+      (signal-builtin-argument-error :file-not-found "VL-LOAD-ALL" "VL-LOAD-ALL: the file ~S is not there." name)))
   (let* ((path (autolisp-string-value (require-string filename "VL-LOAD-ALL")))
          (context (clautolisp.autolisp-runtime:current-evaluation-context))
          (session (clautolisp.autolisp-runtime:evaluation-context-session context)))
@@ -15863,11 +15906,12 @@ the tab of a new one is the first there)."
                      "the layouts in the order of their names" "in the order in which they were made"))
       (mapcar #'make-autolisp-string (if (eq product :autocad) sorted names)))))
 
-(defun builtin-acdimenableupdate (&optional flag)
+(defun builtin-acdimenableupdate (&rest flags)
   ;; (acdimenableupdate [flag]) — toggle dimension-auto-update.
-  ;; No dimensions in a headless engine; accept and return T.
-  (declare (ignore flag))
-  (autolisp-true))
+  ;; Nothing waits for an update here. nil, whatever the arguments, on
+  ;; BricsCAD V25 (probe-unmeasured-functions.lsp); AutoCAD 2022 has it not.
+  (declare (ignore flags))
+  nil)
 
 (defun builtin-vports ()
   ;; (vports) -- the current layout's viewports, the current one first: the
@@ -16469,8 +16513,9 @@ on AutoCAD 2022; for any box on BricsCAD V25 / V27; else nil."
   (%divergence "host-answer" "VL-GET-RESOURCE" "the name of no resource" "nil" "\"\"")
   (if (%bricscad-product-p) (make-autolisp-string "") nil))
 (defun builtin-vl-getgeomextents (object) (%geometric-extents object "VL-GETGEOMEXTENTS"))
-(defun builtin-vl-hidepromptmenu  () (autolisp-true))
-(defun builtin-vl-showpromptmenu  (&rest _) (declare (ignore _)) (autolisp-true))
+;;; nil on BricsCAD V25, and the menu is a text (probe-unmeasured-functions.lsp, 2027-01-01).
+(defun builtin-vl-hidepromptmenu () nil)
+(defun builtin-vl-showpromptmenu (menu) (require-string menu "VL-SHOWPROMPTMENU") nil)
 
 ;;; --- end M5 -------------------------------------------------------
 
