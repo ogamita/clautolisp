@@ -164,6 +164,18 @@ match by alternation/wildcard; numbers by =; everything else by EQUAL."
                       (t (remove 250 parts :key #'length :test-not #'eql)))
                 t)))))
 
+(defparameter *kinds-with-a-thickness*
+  '(:line :circle :arc :text :attdef :attrib :point :lwpolyline :polyline :solid :trace :shape)
+  "The kinds of entities in which BricsCAD finds a group 39, 0 when it is not written (probe-selection-filters-3.lsp).")
+
+(defparameter *kinds-with-points-on-the-ground*
+  '(:spline :ray :xline :mtext :ellipse :leader :hatch :tolerance)
+  "The kinds of entities whose points 10 have a Z of 0 in a filter on AutoCAD, whatever it is (probe-selection-filters-4.lsp).")
+
+(defun %in-space-p (entity)
+  "Whether ENTITY is a 3D polyline."
+  (and (eq :polyline (entity-handle-kind entity)) (logtest 8 (or (%entity-group-value entity 70) 0))))
+
 (defun %unwritten-values (entity code)
   "The values of the group CODE that ENTITY has without its being written, in a list: the color is 256, the linetype BYLAYER and so on
 (probe-selection-filters.lsp)."
@@ -178,10 +190,16 @@ match by alternation/wildcard; numbers by =; everything else by EQUAL."
           (60 (list 0))
           (62 (list 256))
           (6 (list "BYLAYER"))
-          (39 (list 0d0))
+          (39 (and (or (not (%bricscad-p))
+                       (and (member (entity-handle-kind entity) *kinds-with-a-thickness*) (not (%in-space-p entity))))
+                   (list 0d0)))
           (48 (list 1d0))
           (370 (list -1))
-          (210 (list (list 0d0 0d0 1d0)))
+          (210 (and (not (member (entity-handle-kind entity) '(:3dface :ray :xline))) (list (list 0d0 0d0 1d0))))
+          (66 (and (eq :insert (entity-handle-kind entity)) (list 0)))
+          ;; the size of the text
+          ((42 43) (and (eq :mtext (entity-handle-kind entity))
+                        (let ((size (cdr (assoc code (%mtext-extent-groups entity))))) (and size (list size)))))
           ;; the true color is 0 on BricsCAD for what has the color of its layer
           (420 (and (%bricscad-p) (null (%entity-group-value entity 62)) (list 0)))))))
 
@@ -201,6 +219,33 @@ value 0 for it on the three products (probe-meshes-and-hidden.lsp)."
                (%unwritten-values entity code)))
           ((group-code-equal-p code 410) (list layout))
           (t (list (if (string-equal layout "Model") 0 1))))))
+
+(defun %elevations (entity)
+  "What the group 38 of ENTITY is for AutoCAD in a filter: the Z of the object, for a line those of both ends, 0 for the types that have
+none (probe-selection-filters-4.lsp)."
+  (flet ((z (code) (let ((point (%entity-group-value entity code))) (or (and (consp point) (third point)) 0d0))))
+    (case (entity-handle-kind entity)
+      (:line (list (z 10) (z 11)))
+      (:lwpolyline (list (or (%entity-group-value entity 38) 0d0)))
+      ((:circle :arc :point :text :attdef :attrib :insert :solid :trace :shape :polyline) (list (z 10)))
+      (t (list 0d0)))))
+
+(defun %elevation-satisfies-p (entity operator value)
+  "Whether the group 38 satisfies OPERATOR with VALUE: both ends of a line must."
+  (if (member operator '("/=" "!=" "<>") :test #'string=)
+      (not (%elevation-satisfies-p entity "=" value))
+      (every (lambda (z) (%ss-relational-satisfied-p operator value z)) (%elevations entity))))
+
+(defun %values-for-filter (entity code)
+  "As %ENTITY-VALUES-FOR-CODE, with the points 10 on the ground where a product has them there in a filter
+(probe-selection-filters-3.lsp, -4)."
+  (let ((values (%entity-values-for-code entity code)) (product (funcall '%current-product)))
+    (if (and (group-code-equal-p code 10)
+             (case product
+               (:autocad (member (entity-handle-kind entity) *kinds-with-points-on-the-ground*))
+               (:bricscad (%in-space-p entity))))
+        (mapcar (lambda (point) (if (consp point) (list (first point) (second point) 0d0) point)) values)
+        values)))
 
 (defun %ss-numeric (x)
   (and (numberp x) x))
@@ -236,6 +281,14 @@ or NIL."
   (let ((cell (find-if #'xdata-cell-p (entity-handle-data entity))))
     (and cell (cdr cell))))
 
+(defun %report-extended-data (app-sublists)
+  "AutoCAD finds nothing with data in a group -3. Return whether it is so here."
+  (when (some (lambda (sub) (and (consp sub) (cdr sub))) app-sublists)
+    (clautolisp.autolisp-runtime:report-vendor-divergence
+     "selection-filter" "SSGET" "a group -3 with data after the name of the application" "nothing is found"
+     "the entities that have those data")
+    (eq :autocad (funcall '%current-product))))
+
 (defun %ss-xdata-matches-p (entity app-sublists)
   "True iff ENTITY carries xdata satisfying every APP sublist in the -3
 filter APP-SUBLISTS. Each sublist is (APPNAME . xdata-pairs); the entity
@@ -264,61 +317,92 @@ extra xdata pairs in the sublist must be present under that application."
                      (cdr sub)))))
      app-sublists)))
 
+(defun %report-elevation ()
+  (clautolisp.autolisp-runtime:report-vendor-divergence
+   "selection-filter" "SSGET" "a group 38" "it is the Z of any object" "only a LWPOLYLINE has one"))
+
 (defun %ss-plain-node (pair)
   "A predicate for an ordinary (CODE . VALUE) filter pair. Group -3 is
 the xdata application filter; every other code is an attribute test that
 succeeds when any of the entity's pairs under CODE matches VALUE."
   (let ((code (car pair)) (value (cdr pair)))
     (cond
-      ;; what BricsCAD passes over: no such group, a point of less than three coordinates, a list for a number
-      ((and (realp code) (%bricscad-p)
-            (or (< 1071 code)
-                (and (consp value) (not (group-code-equal-p code -3))
-                     (or (not (<= 10 code 18)) (atom (cdr value)) (atom (cddr value)))
-                     (not (<= 110 code 112)) (not (<= 210 code 219)))))
-       (constantly t))
+      ;; BricsCAD passes over what is no group
+      ((and (realp code) (%bricscad-p) (< 1071 code)) (constantly t))
+      ;; and leaves out the decimals of a number that is an integer
+      ((and (floatp value) (realp code) (<= 60 code 99) (%bricscad-p) (/= value (ffloor value)))
+       (%ss-plain-node (cons code (truncate value))))
       ((and (group-code-equal-p code -3) (null value)) (constantly nil))
       ((group-code-equal-p code -3)
        (let ((app-sublists (if (listp value) value (list value))))
-         (lambda (entity) (%ss-xdata-matches-p entity app-sublists))))
+         (if (%report-extended-data app-sublists)
+             (constantly nil)
+             (lambda (entity) (%ss-xdata-matches-p entity app-sublists)))))
       ;; no handle is taken by a pattern
       ((and (group-code-equal-p code 5) (find #\* (or (cador-string-value value) ""))) (constantly nil))
+      ;; BricsCAD wants the handle as it is written: 1F, not 1f nor 01F
+      ((and (group-code-equal-p code 5) (%bricscad-p))
+       (lambda (entity) (equal (cador-string-value value) (cador-string-value (entity-handle-id entity)))))
       ((and (group-code-equal-p code 100)
             (progn (%report-entity-group "SSGET" "a group 100" "it takes everything" "it takes those with that marker")
                    (eq :autocad (funcall '%current-product))))
        (constantly t))
+      ((and (group-code-equal-p code 38) (not (%bricscad-p)))
+       (%report-elevation)
+       (lambda (entity) (%elevation-satisfies-p entity "=" value)))
       (t (lambda (entity)
            (some (lambda (actual) (filter-value-match-p value actual (entity-handle-kind entity) code))
-                 (%entity-values-for-code entity code)))))))
+                 (%values-for-filter entity code)))))))
 
 (defun %ss-operators (text)
   "The operators of TEXT, one or some with commas between."
   (%split-string-on #\, text))
 
-(defun %coordinates-satisfy-p (operators target actual)
+(defun %coordinates-satisfy-p (operators target actual &optional direction-p)
   "Whether the point ACTUAL satisfies the OPERATORS with TARGET, each for its coordinate; those without an operator are free. One operator
-alone is for the first coordinate on AutoCAD; BricsCAD then finds nothing, or everything with those of being different."
-  (if (and (%bricscad-p) (or (null (rest operators)) (nthcdr 3 operators)))
-      (and (null (rest operators)) (member (first operators) '("*" "!=" "/=" "<>") :test #'string=) t)
-      (loop for operator in operators
-            for i below 3
-            always (%ss-relational-satisfied-p operator (or (nth i target) 0) (or (nth i actual) 0)))))
+alone is for the first coordinate on AutoCAD; BricsCAD compares the whole points with = and !=, and finds nothing with others or with more
+than three. A direction, DIRECTION-P, is compared as a whole by the first operator on AutoCAD, and has no order on BricsCAD
+(probe-selection-filters-3.lsp)."
+  (flet ((whole (operator)
+           (cond ((string= operator "*") t)
+                 ((string= operator "=") (filter-value-match-p target actual))
+                 ((member operator '("!=" "/=" "<>") :test #'string=) (not (filter-value-match-p target actual))))))
+    (cond ((if (%bricscad-p) (null (rest operators)) direction-p) (whole (first operators)))
+          ((and (%bricscad-p)
+                (or (nthcdr 3 operators)
+                    (and direction-p (some (lambda (one) (member one '("<" "<=" ">" ">=") :test #'string=)) operators))))
+           nil)
+          (t (loop for operator in operators
+                   for i below 3
+                   always (%ss-relational-satisfied-p operator (or (nth i target) 0) (or (nth i actual) 0)))))))
 
 (defun %ss-relational-node (op target-pair)
   "A predicate applying the relational operators of the text OP to TARGET-PAIR (CODE . VALUE)."
   ;; with a text the operators take nothing, neither /= nor * (probe-wildcards-in-filters-2.lsp)
   (if (or (null target-pair) (cador-string-value (cdr target-pair)))
       (constantly nil)
-      (let ((code (car target-pair)) (value (cdr target-pair)) (operators (%ss-operators op)))
+      (let* ((code (car target-pair)) (value (cdr target-pair)) (operators (%ss-operators op))
+             (direction-p (and (realp code) (<= 210 code 219))))
         (cond
           ;; BricsCAD looks at nothing when the integer is given as a real (probe-selection-filters.lsp)
           ((and (floatp value) (realp code) (<= 60 code 99) (%bricscad-p)) (constantly t))
+          ((and (group-code-equal-p code 38) (not (%bricscad-p)))
+           (%report-elevation)
+           (lambda (entity) (%elevation-satisfies-p entity (first operators) value)))
           (t (lambda (entity)
-               (some (lambda (actual)
-                       (cond ((and (consp value) (consp actual)) (%coordinates-satisfy-p operators value actual))
-                             ((or (consp value) (consp actual) (rest operators)) nil)
-                             (t (%ss-relational-satisfied-p op value actual))))
-                     (%entity-values-for-code entity code))))))))
+               (let ((values (%values-for-filter entity code)))
+                 (when (%bricscad-p)
+                   ;; the first of several, and no color that is not written
+                   (setf values (unless (and (group-code-equal-p code 420) (null (%entity-group-value entity 420)))
+                                  (and values (list (first values))))))
+                 (some (lambda (actual)
+                         (cond ((and (consp value) (consp actual))
+                                (%coordinates-satisfy-p operators value actual direction-p))
+                               ((or (consp value) (consp actual)
+                                    (and (rest operators) (or (%bricscad-p) (notevery (lambda (one) (string= "*" one)) (rest operators)))))
+                                nil)
+                               (t (%ss-relational-satisfied-p (first operators) value actual))))
+                       values))))))))
 
 (defun %ss-group-node (opener sub-nodes)
   "A predicate combining SUB-NODES under the logical OPENER string."
@@ -345,6 +429,9 @@ operator string like \"AND>\") is consumed, or the list ends. Returns
         (return (values (nreverse nodes) nil)))
       (let* ((pair (first pairs))
              (op (let ((op (%ss-operator pair))) (and op (string-upcase op)))))
+        ;; BricsCAD passes over blanks around an operator
+        (when (and op (%bricscad-p) (member (string-trim " " op) *ss-relational-ops* :test #'string=))
+          (setf op (string-trim " " op)))
         (cond
           ((and closer op (string= op closer))
            (return (values (nreverse nodes) (rest pairs))))

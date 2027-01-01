@@ -8397,6 +8397,8 @@ the ranges are DXF's."
 (defun %relational-operators (text)
   "The operators of TEXT, one or some with commas between; NIL when one is none."
   (let ((operators (uiop:split-string text :separator ",")))
+    ;; BricsCAD passes over blanks around one
+    (when (and (null (rest operators)) (%bricscad-product-p)) (setf operators (list (string-trim " " text))))
     (and (every (lambda (one) (member one '("=" "!=" "/=" "<>" "<" "<=" ">" ">=" "*" "&" "&=") :test #'string=)) operators)
          operators)))
 
@@ -8418,7 +8420,8 @@ the ranges are DXF's."
             ((= code -3)
              (need (listp value))
              (dolist (application value)
-               (need (and (consp application) (typep (car application) 'autolisp-string)))))
+               (need (and (consp application) (typep (car application) 'autolisp-string)
+                          (every #'consp (cdr application))))))
             ((<= 1000 code 1071) (%passed-over-on-bricscad pair "a group of extended data outside of -3" "nothing is found"))
             ((null type)
              (if (minusp code) (%bad-filter pair) (%passed-over-on-bricscad pair "a group code that does not exist")))
@@ -8429,30 +8432,48 @@ the ranges are DXF's."
              (let ((count (loop for rest = value then (cdr rest) while (consp rest) do (need (realp (car rest))) count t)))
                (need (<= count 3))
                (when operator (need (and (<= 2 count) (proper-list-p value))))
-               (unless (and (<= 2 count) (proper-list-p value))
-                 (%passed-over-on-bricscad pair "a point with one coordinate, or a dotted one"))))
-            ((consp value) (%passed-over-on-bricscad pair "a list for a number"))
+               (need (and (<= 2 count) (proper-list-p value)))))
+            ((consp value) (%bad-filter pair))
             (t (need (realp value))
                (when (and (eq type :integer) (floatp value))
                  (%passed-over-on-bricscad pair "a real for the integer of a group" "it is taken")))))))
 
 (defun %check-filter-point (pair operators)
   "Reports what the products take for different things with a point."
-  (let ((value (cdr pair)))
-    (cond ((and (null operators) (null (cddr value)))
-           (%divergence "selection-filter" "SSGET" "a point of two coordinates" "the third is 0" "the pair is passed over"))
-          ((and operators (null (rest operators)) (string/= "*" (first operators)))
+  (let ((normalp (<= 210 (truncate (car pair)) 219)))
+    (cond ((and operators (null (rest operators)) (not normalp) (string/= "*" (first operators)))
            (%divergence "selection-filter" "SSGET" "one operator before a point" "it is for the first coordinate"
-                        "nothing is found, or everything with != and <>"))
+                        "= and != are for the whole point, nothing is found with the others"))
           ((nthcdr 3 operators)
            (%divergence "selection-filter" "SSGET" "more than three operators before a point" "three count" "nothing is found")))))
+
+(defun %list-of-points-p (filter)
+  "Whether each part of FILTER is a list of two or three numbers: BricsCAD takes such a list for points, not for a filter."
+  (every (lambda (pair)
+           (and (consp pair) (realp (car pair)) (consp (cdr pair)) (realp (cadr pair))
+                (or (atom (cddr pair)) (and (realp (caddr pair)) (atom (cdddr pair))))))
+         filter))
+
+(defun %refused-operators (type operators normalp)
+  "The ERRNO that AutoCAD leaves for the OPERATORS before a group of TYPE, or NIL. Before a number the first counts, * alone may follow it;
+a direction, NORMALP, is compared as a whole (probe-selection-filters-3.lsp)."
+  (let ((more (some (lambda (one) (string/= "*" one)) (rest operators))))
+    (ecase type
+      (:integer (and more 67))
+      (:real (and (or more (member (first operators) '("&" "&=") :test #'string=)) 66))
+      (:point (and normalp (or more (not (member (first operators) '("=" "!=" "/=" "<>" "*") :test #'string=))) 65)))))
 
 (defun %ssget-filter-errno (filter)
   "Checks the FILTER of SSGET: signals what is an error, and gives the ERRNO that AutoCAD leaves for one that it takes for wrong, or NIL when
 it is well formed: 56 an operator without its group or a group left open, 57 an operator after an operator, 58 an unknown operator, 59 a closer
 without its opener or right after it, 60 another closer than the opener's, 61 a NOT without exactly one operand or an XOR without two, 63 a
-handle of nothing, 64 an operator before a text, 66 several operators before a number, or & before a real."
+handle, 64 an operator before a text, 65 another operator than = and != before a direction, 66 & or more than one operator before a real,
+67 more than one before an integer."
   (unless (proper-list-p filter) (%bad-filter filter))
+  (when (%list-of-points-p filter)
+    (%divergence "selection-filter" "SSGET" "a filter that has nothing but lists of two or three numbers"
+                 "it is a filter as any other" "it is taken for points: everything is found")
+    (when (%bricscad-product-p) (return-from %ssget-filter-errno :everything)))
   (let ((operator nil))
     (dolist (pair filter)
       (%check-filter-pair pair operator)
@@ -8471,10 +8492,12 @@ handle of nothing, 64 an operator before a text, 66 several operators before a n
                    ((null text)
                     (case (type-of-pair pair)
                       (:point (%check-filter-point pair nil))
-                      (:string (when (and (= 5 (truncate (car pair)))
-                                          (not (ignore-errors (host-handent (current-evaluation-host)
-                                                                            (string-upcase (autolisp-string-value (cdr pair)))))))
-                                 (refuse 63))))
+                      (:string (when (= 5 (truncate (car pair)))
+                                 (let ((there (ignore-errors (host-handent (current-evaluation-host)
+                                                                           (string-upcase (autolisp-string-value (cdr pair)))))))
+                                   (when there
+                                     (%divergence "selection-filter" "SSGET" "a handle, group 5" "nothing is found" "the entity is found"))
+                                   (when (or (null there) (%autocad-product-p)) (refuse 63))))))
                     (operand))
                    (opened (push (cons (subseq opened 1) 0) stack))
                    (closed
@@ -8496,11 +8519,16 @@ handle of nothing, 64 an operator before a text, 66 several operators before a n
                             ((= -4 (truncate (car next))) (refuse 57)))
                       (case (type-of-pair next)
                         ((:string :ename) (refuse 64))
-                        (:point (%check-filter-point next operators))
-                        ((:real :integer)
-                         (when (or (rest operators)
-                                   (and (eq :real (type-of-pair next)) (member (first operators) '("&" "&=") :test #'string=)))
-                           (refuse 66)))))
+                        ((:point :real :integer)
+                         (let* ((type (type-of-pair next)) (normalp (<= 210 (truncate (car next)) 219))
+                                (errno (%refused-operators type operators normalp)))
+                           (when (eq type :point) (%check-filter-point next operators))
+                           (cond ((%bricscad-product-p)
+                                  (when (and (not (eq type :point)) (or errno (rest operators))) (refuse 66)))
+                                 (errno (refuse errno)))
+                           (when (and (rest operators) (null errno) (or normalp (not (eq type :point))))
+                             (%divergence "selection-filter" "SSGET" "operators * after the one before a number or a direction"
+                                          "they change nothing" "nothing is found, or they are for the coordinates"))))))
                     (operand)))))
       (and stack 56))))
 
@@ -8559,6 +8587,7 @@ handle of nothing, 64 an operator before a text, 66 several operators before a n
       (%divergence "selection-filter" "SSGET" "something after the filter" "an error" "it is passed over")
       (unless (%bricscad-product-p) (%bad-filter (third arguments))))
     (let ((bad (and (consp filter) (%ssget-filter-errno filter))))
+      (when (eq bad :everything) (setf filter nil bad nil))
       (when bad
         (return-from builtin-ssget
           (errno-and-return (if (%bricscad-product-p) 0 bad) nil))))

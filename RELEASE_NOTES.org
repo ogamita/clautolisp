@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.320 / alfe 2.6.320 /
-read-autolisp 2.6.320). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.321 / alfe 2.6.321 /
+read-autolisp 2.6.321). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2397,6 +2397,15 @@ take, convert and refuse odd arguments as AutoCAD 2022 and BricsCAD V25 do: an i
 the next one is one with it; a spline whose points leave its plane has no normal; ~SetXRecordData~ makes each value one of the type
 of its group, or refuses it. The answers of both are tests. *Dialect warnings*: ~[document-method]~ also for ~GetWeight~ of a spline
 without weights, and for ~AddObject~ of an ~AcDbXrecord~, an error on AutoCAD.
+
+*2.6.321*: *Filters of ~ssget~ made at random.* Some 780 filters were given to AutoCAD 2022 and BricsCAD V25, and ~ssget~ finds what
+they find. New: before a direction, group 210, ~=~ and ~!=~ compare it as a whole; ~*~ may follow the operator before a number under
+the AutoCAD dialects (~"=,*"~), and other operators there leave ERRNO 67; the group 38 is the Z of any object, for a line of both
+ends (AutoCAD); an insert without attributes has 66 0; the groups 42 and 43 of an MTEXT are found. Under the BricsCAD dialects ~=~
+and ~!=~ before a point compare the whole point, a point of two coordinates has 0 for the third, a filter with nothing but lists of
+two or three numbers finds everything, and 39 is only that of the types that have a thickness. Under the AutoCAD dialects a handle,
+group 5, finds nothing and leaves ERRNO 63, and so does, without an ERRNO, a group ~-3~ with data after the name of the application.
+*Dialect warnings*: ~[selection-filter]~ for these.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
