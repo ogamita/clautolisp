@@ -47,6 +47,19 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (flet ((warns (text &optional (profile "architecture"))
+           (find "ALV-BIND-008"
+                 (analysis-diagnostics
+                  (analyze-string text :advanced t
+                                  :migration (profile-migration profile '(:redefinition-policy "forbid"))))
+                 :key #'finding-id :test #'equal)))
+    (assert (warns "(defun f () 0) ((lambda () (defun f () 1)))"))
+    (assert (not (warns "(defun f () 0) ((lambda (/ f) (defun f () 1)))")))
+    (assert (not (warns "(defun f () 0) (setq g (lambda () (defun f () 1)))")))
+    (assert (not (warns "(defun f () 0) (load unknown) (defun f () 1)")))
+    (assert (not (warns "(defun f () 0) (defun f () 1)" "correctness"))))
+  (assert (parse-policy "(alv-policy :schema 1 :redefinition-policy \"forbid\")"))
+  (assert (not (ignore-errors (parse-policy "(alv-policy :schema 1 :redefinition-policy t)"))))
   (flet ((unknown (text)
            (member "Unknown command prompt contract"
                    (analysis-gaps (analyze-string text :advanced t)) :test #'equal)))

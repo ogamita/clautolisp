@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+ALV-BIND-008 uses the named redefinition policy "forbid" in architecture. Require an actual namespace cell containing a source definition at the point of replacement. Report once per source form, never on a frame write or a may-edge. Continue analysis using the new definition.
+
 Use command identities and exact terminal sequences from the AutoLISP Spec. Accept explicit international options for UNDO and UCS. Require a known command argument for UNDEFINE and a point for POINT or PASTECLIP. Extra tokens and unknown options retain a prompt gap.
 
 Key discarded dynamic functions by invocation cell. Recheck a source target after evaluating arguments and retain a possible edge if it changed. VL-CATCH-ALL-APPLY has two arguments and can change arbitrary bindings.

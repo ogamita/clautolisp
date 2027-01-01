@@ -6,6 +6,7 @@
                   Supply ordered sources or one .prj, .prv or .alpm descriptor.~%~
                   --profile NAME[,NAME...] | all   Union of checks, default correctness.~%~
                   Profiles: correctness assurance security portability refactoring architecture syntax-preview calls-preview~%~
+                  ALV-BIND-008 checks global function replacements under architecture with :redefinition-policy \"forbid\".~%~
                   ALV-CMD-025 checks SAVE with :edition and :save-intent in the portability profile.~%~
                   ALV-CMD-022 checks AutoCAD 2026 INSERT under portability with :insert-interface in :command-facts.~%~
                   ALV-CMD-003 checks native versus redefined dispatch using :command-identity-contract with :name, :locale and :commands in --config.~%~
@@ -31,7 +32,11 @@
            (not (eq :off (getf (cdr (assoc id (getf policy :rules) :test #'equal)) :level)))))
     (let* ((names (parse-profile-selection profile))
            (refactor (intersection names '("refactoring" "architecture") :test #'equal)))
-      (append (when (or refactor (member "portability" names :test #'equal))
+      (append (when (and (member "architecture" names :test #'equal)
+                         (enabled "ALV-BIND-008")
+                         (equal "forbid" (getf policy :redefinition-policy)))
+                (list :forbid-redefinition t))
+              (when (or refactor (member "portability" names :test #'equal))
                 (list :portability t :skip-names (not (enabled "ALV-CMD-001"))
                       :command-facts (getf policy :command-facts)
                       :save-switch (and (enabled "ALV-CMD-025")

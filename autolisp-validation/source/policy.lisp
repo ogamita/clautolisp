@@ -635,7 +635,7 @@
     (:mtext-entities ("label")) (:minsert-entities ("array")) (:cador-build "2.6.279") (:required-effects ("BIMCLASSIFY"))))
 
 (defun configurable-rules ()
-  (append '("ALV-CMD-001" "ALV-CMD-002" "ALV-CMD-003" "ALV-CMD-022" "ALV-CMD-025" "ALV-CMD-015") *phase-rules* *advanced-rules* *security-command-rules* *portable-command-rules* *metric-rules*))
+  (append '("ALV-BIND-008" "ALV-CMD-001" "ALV-CMD-002" "ALV-CMD-003" "ALV-CMD-022" "ALV-CMD-025" "ALV-CMD-015") *phase-rules* *advanced-rules* *security-command-rules* *portable-command-rules* *metric-rules*))
 
 (defparameter *profile-names*
   '("correctness" "assurance" "security" "portability" "refactoring"
@@ -658,7 +658,7 @@
 (defun parse-policy (text)
   (let* ((data (read-data text)) (policy (rest data)))
     (unless (eq (first data) :alv-policy) (error "Expected alv-policy"))
-    (validate-fields policy '(:command-facts :text-style-height :command-identity-contract :option-locale :migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
+    (validate-fields policy '(:redefinition-policy :command-facts :text-style-height :command-identity-contract :option-locale :migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
                               :forbidden-edges :schema :extends :inline-rules :baseline :waivers :targets :profiles :rules :globals :require-declarations))
     (unless (eql 1 (getf policy :schema)) (error "Unsupported policy schema"))
     (loop for (k v) on policy by #'cddr
@@ -1359,6 +1359,9 @@
         (error "Expected a pair of source names")))
     (dolist (id (getf policy :inline-rules))
       (unless (waivable-p id) (error "Non-waivable inline rule ~A" id)))
+    (when (and (member :redefinition-policy policy)
+               (not (equal "forbid" (getf policy :redefinition-policy))))
+      (error "Expected a redefinition policy named forbid"))
     (when (getf policy :extends) (check-type (getf policy :extends) string))
     (dolist (key (getf policy :baseline)) (check-type key string))
     (let (ids)

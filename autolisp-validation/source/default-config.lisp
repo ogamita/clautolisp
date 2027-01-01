@@ -33,6 +33,7 @@
   ;; :inline-rules (\"ALV-CMD-001\")
   ;; :baseline (\"fingerprint\")
   ;; :waivers ((\"W1\" \"fingerprint\" \"reason\"))
+  ;; :redefinition-policy \"forbid\"  ;; architecture, ALV-BIND-008
   ;; :text-style-height :fixed  ;; or :variable
   ;; :command-identity-contract (:name \"office\" :locale \"fr_FR\" :commands ((\"LINE\" :native :unknown)))
   ;; :migration (:host \"cador\" :version \"2.6.218\" :platform \"macos\"
