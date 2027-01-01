@@ -47,6 +47,17 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (assert (command-hit "ALV-CALL-002" "(mapcar 'f)" "strict"))
+  (assert (command-hit "ALV-CALL-002" "(prompt)" "strict"))
+  (assert (command-hit "ALV-CALL-002" "(mapcar (function (lambda (k) (if k (car)))) '(nil t))" "strict"))
+  (assert (command-hit "ALV-CALL-002" "(mapcar (function (lambda (x) (car))) items)" "strict"))
+  (assert (not (command-hit "ALV-CALL-002" "(mapcar (function (lambda (x) (car))) nil)" "strict")))
+  (assert (not (command-hit "ALV-CALL-002" "(mapcar op items) (car)" "strict")))
+  (let ((a (analyze-string "(mapcar (function (lambda (x) (setq q x))) '(nil 1)) (if q (car))")))
+    (assert (equal '("ALV-CALL-002") (mapcar #'finding-id (analysis-diagnostics a))))
+    (assert (null (analysis-gaps a))))
+  (assert (null (analysis-gaps (analyze-string "(mapcar (function (lambda (x) (car))) nil)"))))
+  (assert (command-hit "ALV-CALL-002" "(mapcar (function (lambda (a b) (if b (car)))) '(1 2) '(t))" "strict"))
   (let ((a (analyze-string "(defun run (callback) (apply callback (list 'x))) (run (function (lambda (k) (set k 1)))) (if x (car))")))
     (assert (equal '("ALV-CALL-002") (mapcar #'finding-id (analysis-diagnostics a))))
     (assert (null (analysis-gaps a))))
