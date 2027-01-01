@@ -2771,6 +2771,19 @@ private:
         aClose->setShortcut(QKeySequence::Close);
         QObject::connect(aClose, &QAction::triggered, this, [this] { cadgui_mdi_close_document(idx); });
         file->addSeparator();
+        // Save / Save As run the real commands through the document (QSAVE writes
+        // the drawing, prompting "Save drawing as:" for an untitled one; SAVEAS
+        // always prompts) -- the same path as typing them, so the shell's file
+        // dialog appears under FILEDIA.
+        QAction *aSave = file->addAction("&Save");
+        aSave->setShortcut(QKeySequence::Save);                  // Ctrl/Cmd+S
+        QObject::connect(aSave, &QAction::triggered, this,
+                         [this] { postDocEvalCommand("(command \"QSAVE\")"); });
+        QAction *aSaveAs = file->addAction("Save &As...");
+        aSaveAs->setShortcut(QKeySequence::SaveAs);              // Ctrl/Cmd+Shift+S
+        QObject::connect(aSaveAs, &QAction::triggered, this,
+                         [this] { postDocEvalCommand("(command \"SAVEAS\")"); });
+        file->addSeparator();
         QAction *aQuit = file->addAction("&Quit");
         aQuit->setShortcut(QKeySequence::Quit);
         // Route Quit / the Quit shortcut through the QUIT command (the same path as
@@ -2781,6 +2794,28 @@ private:
         // QApplication::quit() on the Qt main thread.
         QObject::connect(aQuit, &QAction::triggered, this,
                          [this] { postDocEvalCommand("(command \"QUIT\")"); });
+        // Edit menu: each item runs the matching command through the document (the
+        // same path as typing it). No keyboard shortcuts here on purpose -- Ctrl+Z
+        // / Ctrl+X / Ctrl+C / Ctrl+V / Delete as application menu shortcuts would
+        // override the command line's own text editing; scoped shortcuts are a
+        // follow-on. Cut / Copy / Erase act on a pick-first selection, else they
+        // prompt "Select objects"; Paste prompts for the insertion point.
+        QMenu *edit = mb->addMenu("&Edit");
+        auto addEditItem = [&](const char *label, const char *command) {
+            QAction *a = edit->addAction(label);
+            std::string cmd = command;
+            QObject::connect(a, &QAction::triggered, this,
+                             [this, cmd] { postDocEvalCommand("(command \"" + cmd + "\")"); });
+            return a;
+        };
+        addEditItem("&Undo", "_U");
+        addEditItem("&Redo", "REDO");
+        edit->addSeparator();
+        addEditItem("Cu&t", "CUTCLIP");
+        addEditItem("&Copy", "COPYCLIP");
+        addEditItem("&Paste", "PASTECLIP");
+        edit->addSeparator();
+        addEditItem("&Erase", "ERASE");
         QMenu *draw = mb->addMenu("&Draw");
         QAction *aLine = draw->addAction("&Line");              // mdi-menu/Draw/Line -> :draw-line
         QObject::connect(aLine, &QAction::triggered, this, [this] { postDocAction(":draw-line"); });

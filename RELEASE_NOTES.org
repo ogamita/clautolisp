@@ -1883,6 +1883,13 @@ Quit menu item (and its Quit shortcut) runs the QUIT command instead of ending t
 outright, so a modified drawing raises the "Save changes? [Yes/No/Cancel]" dialog and Cancel
 aborts -- previously Quit discarded unsaved changes without asking.
 
+*2.7.44*: *cadgui GUI: File and Edit menu items.* The cadgui window gains File -> Save
+(QSAVE) and Save As (SAVEAS), and an Edit menu -- Undo, Redo, Cut, Copy, Paste, Erase --
+each running the matching command through the active document (the same path as typing it).
+Cut / Copy / Erase act on a pick-first selection or prompt for one; Paste prompts for the
+insertion point. (Clipboard / Erase carry no keyboard shortcut yet, so they do not override
+the command line's own text editing.)
+
 *2.7.27*: *Dynamic blocks -- the alignment parameter.* A dynamic block can now carry an
 =:alignment= parameter: it rotates the WHOLE block (every member, no selection) about its
 base point by (value - base-angle) degrees, the outermost orientation applied after the
