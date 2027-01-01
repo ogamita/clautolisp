@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Use command identities and exact terminal sequences from the AutoLISP Spec. Accept explicit international options for UNDO and UCS. Require a known command argument for UNDEFINE and a point for POINT or PASTECLIP. Extra tokens and unknown options retain a prompt gap.
+
 Key discarded dynamic functions by invocation cell. Recheck a source target after evaluating arguments and retain a possible edge if it changed. VL-CATCH-ALL-APPLY has two arguments and can change arbitrary bindings.
 
 Treat LASTPOINT as a point according to the Cador system variable catalogue. Propagate the point type from a known value. A write of uncertain type masks older values.

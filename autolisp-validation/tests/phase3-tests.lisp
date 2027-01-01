@@ -47,6 +47,18 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (flet ((unknown (text)
+           (member "Unknown command prompt contract"
+                   (analysis-gaps (analyze-string text :advanced t)) :test #'equal)))
+    (dolist (text '("(command-s \"._U\")" "(command-s \"_undo\" \"_begin\")"
+                    "(command-s \"_undo\" \"_End\")" "(command-s \"_undo\" \"_Mark\")"
+                    "(command-s \"_ucs\" \"_W\")" "(command-s \"_UCS\" \"_Previous\")"
+                    "(command-s \"_undefine\" \"_erase\")" "(command-s \"_pasteclip\" '(0 0))"))
+      (assert (not (unknown text))))
+    (dolist (text '("(command-s \"._U\" 1)" "(command-s \"_undo\" \"_Control\")"
+                    "(command-s \"_ucs\" \"_W\" 1)" "(command-s \"_undefine\" name)"
+                    "(command-s \"_pasteclip\" pt)" "(command-s name)"))
+      (assert (unknown text))))
   (dolist (text '("(getenv)" "(vl-catch-all-error-p)" "(vl-catch-all-apply nil)"))
     (assert (command-hit "ALV-CALL-002" text "strict")))
   (let ((a (analyze-string "((lambda (/ f) (defun f (x) x) (external) (f)))")))

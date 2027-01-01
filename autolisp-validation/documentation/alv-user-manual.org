@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+COMMAND-S recognizes U, UNDO Begin, End and Mark, UCS World and Previous, UNDEFINE with a known command name, POINT and PASTECLIP with a literal point, and cancellation by a single NIL. The checker verifies the input sequence only. For example, UNDO Back can ask for confirmation, so it remains uncertain.
+
 A local function lost after opaque code stays a candidate only for that invocation. A call whose arguments may replace its target no longer counts as a definite invocation. Strict, lax and clautolisp also check the arity of GETENV, VL-CATCH-ALL-APPLY and VL-CATCH-ALL-ERROR-P.
 
 After setting LASTPOINT to a known point, passing its value to SQRT or STRLEN gives ALV-TYPE-001. A computed point whose value is unknown cancels the previous fact.

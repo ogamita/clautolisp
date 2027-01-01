@@ -103,6 +103,24 @@
              (let ((end (member-if-not #'protocol-point-p data)))
                (when (equal "" (string-literal (first end))) (rest end))))))))
 
+(defun complete-command-input-p (analysis args)
+  ;; AutoLISP Spec command entries, Argument Sequence. Only recognize
+  ;; terminal alternatives. UNDO Back can ask for confirmation, for
+  ;; instance. Prompt completion says nothing about drawing success.
+  (let ((name (protocol-command analysis (first args)))
+        (option (string-literal (second args))))
+    (cond
+      ((equal name "U") (null (rest args)))
+      ((and (named-p (first args) "NIL") (null (rest args))) t)
+      ((/= 2 (length args)) nil)
+      ((equal name "UNDO")
+       (member option '("_BEGIN" "_END" "_MARK") :test #'string-equal))
+      ((equal name "UCS")
+       (member option '("_W" "_WORLD" "_P" "_PREVIOUS") :test #'string-equal))
+      ((equal name "UNDEFINE") (protocol-command analysis (second args)))
+      ((member name '("PASTECLIP" "POINT") :test #'equal)
+       (protocol-point-p (second args))))))
+
 (defun terminal-suffix (analysis args)
   (let ((name (protocol-command analysis (first args))))
     (cond
@@ -750,7 +768,8 @@
                                              (eq tail (cddr args))) nil)
                                        ((not (equal "" (string-literal (first tail))))
                                         (gap "Unknown LINE prompt input")))))
-                              (t (gap "Unknown command prompt contract")))
+                              ((not (complete-command-input-p analysis args))
+                               (gap "Unknown command prompt contract")))
                         :unknown)
                        ((and (equal op "COMMAND") owner (equal "*ERROR*" (definition-name owner)))
                         (issue "ALV-CAD-003" x "COMMAND in default error handler") :unknown)
