@@ -1054,3 +1054,60 @@ aliases are ALIASES."
     (let ((kinds (clautolisp.cador:cador-scene-entity-kinds mock)))
       (is (= 3 (count :line kinds)))
       (is (= 3 (count :dimension kinds))))))
+
+;;; --- QUIT save-on-quit prompt (fix-cador-quit-save-prompt) --------
+;;;
+;;; A bare QUIT / EXIT on a modified drawing (no disposition token)
+;;; PROMPTS "Save changes? [Yes/No/Cancel]" rather than returning early,
+;;; and Yes on an untitled drawing PROMPTS "Save drawing as:" -- keyword
+;;; and file reads a GUI host surfaces as the save / file dialog (the
+;;; offscreen quitdialog / quitsave self-tests), a TTY prompts, and a
+;;; batch with no input reads EOF (= abort, the former behaviour). The
+;;; disposition / path are still taken from COMMAND tokens when supplied.
+
+(defun %quit-test-host ()
+  "A cador with one modified (DBMOD>0) untitled drawing and an exit hook
+that records the save dispositions it is handed instead of ending."
+  (let ((mock (make-cador)) (calls '()))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (setf (clautolisp.cador:cador-exit-hook mock)
+          (lambda (host save) (declare (ignore host)) (push save calls)))
+    (values mock (lambda () calls))))
+
+(test quit-bare-on-modified-drawing-prompts-and-No-discards-then-exits
+  ;; A bare QUIT (empty tokens) with a modified drawing prompts; the prompt
+  ;; stream answers "No" -> discard (nothing saved) but the exit hook still fires.
+  (multiple-value-bind (mock calls) (%quit-test-host)
+    (setf (clautolisp.cador:cador-prompt-stream mock)
+          (make-string-input-stream (format nil "No~%")))
+    (clautolisp.cador::%cmd-quit mock '())
+    (is (= 1 (length (funcall calls))))
+    (is (null (clautolisp.drawing:drawing-path (clautolisp.cador:cador-active-drawing mock))))))
+
+(test quit-bare-on-modified-drawing-prompts-and-Cancel-aborts
+  ;; "Cancel" at the prompt aborts the QUIT entirely -- the exit hook never fires.
+  (multiple-value-bind (mock calls) (%quit-test-host)
+    (setf (clautolisp.cador:cador-prompt-stream mock)
+          (make-string-input-stream (format nil "Cancel~%")))
+    (clautolisp.cador::%cmd-quit mock '())
+    (is (= 0 (length (funcall calls))))))
+
+(test quit-yes-on-untitled-prompts-for-the-save-path-then-exits
+  ;; QUIT _Y (token) on an untitled drawing prompts "Save drawing as:"; the prompt
+  ;; stream feeds a path -> the drawing is saved to it and the exit hook fires.
+  (multiple-value-bind (mock calls) (%quit-test-host)
+    (let ((path (format nil "~Acador-quit-test.dxf" (uiop:temporary-directory))))
+      (setf (clautolisp.cador:cador-prompt-stream mock)
+            (make-string-input-stream (format nil "~A~%" path)))
+      (clautolisp.cador::%cmd-quit mock (list "_Y"))
+      (is (= 1 (length (funcall calls))))
+      (is (equal path (namestring (clautolisp.drawing:drawing-path
+                                   (clautolisp.cador:cador-active-drawing mock))))))))
+
+(test quit-bare-on-modified-drawing-with-no-input-aborts-rather-than-hangs
+  ;; A batch host (no prompt stream) cannot answer: the keyword read is EOF, which
+  ;; aborts the QUIT (the former return-early behaviour) -- it must not block.
+  (multiple-value-bind (mock calls) (%quit-test-host)
+    (setf (clautolisp.cador:cador-prompt-stream mock) nil)
+    (clautolisp.cador::%cmd-quit mock '())
+    (is (= 0 (length (funcall calls))))))

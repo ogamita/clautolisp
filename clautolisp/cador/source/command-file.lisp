@@ -213,32 +213,85 @@ modified. Returns the remaining TOKENS."
 
 ;;; --- QUIT, and the commands that load what cannot be loaded here -------------------------------------------------------
 
+(defun %quit-answer-text (answer)
+  "ANSWER as a plain CL string, or NIL. A COMMAND token is already a CL string;
+host-getkword / host-getstring return an AutoLISP string; NIL (RETURN / EOF)
+stays NIL."
+  (typecase answer
+    (null nil)
+    (string answer)
+    (clautolisp.autolisp-runtime:autolisp-string
+     (clautolisp.autolisp-runtime:autolisp-string-value answer))
+    (t (princ-to-string answer))))
+
+(defun %quit-cancel-answer-p (text)
+  "TEXT (a CL string or NIL) answers the save prompt with Cancel -- or is no
+answer at all (RETURN / EOF in a batch with no more input) -- so the QUIT is
+aborted and nothing is saved or ended."
+  (or (null text)
+      (member (string-left-trim "_" (%international-word text))
+              '("C" "CANCEL" "A" "ANNULER") :test #'string-equal)))
+
+(defun %quit-drawing-label (drawing)
+  "A short name for DRAWING in the save prompt: its file name, or a generic word."
+  (let ((path (clautolisp.drawing:drawing-path drawing)))
+    (if path (file-namestring path) "the drawing")))
+
+(defun %quit-ask-disposition (host drawing)
+  "Prompt \"Save changes to NAME? [Yes/No/Cancel]\" for DRAWING. A keyword read:
+under CMDDIA (the default) with a GUI driver it surfaces as the save dialog; on a
+TTY it prompts; in a batch with no input it reads EOF. Returns the keyword as a
+CL string, or NIL."
+  (host-initget host 0 (list "Yes" "No" "Cancel"))
+  (%quit-answer-text
+   (host-getkword host (format nil "Save changes to ~A? [Yes/No/Cancel] "
+                               (%quit-drawing-label drawing)))))
+
+(defun %quit-ask-save-path (host)
+  "Prompt \"Save drawing as:\" for an untitled drawing the user chose to save. A
+file read (*CADOR-READ-FILE*): under FILEDIA with a GUI driver it surfaces as a
+file dialog. Returns the path as a CL string, or NIL."
+  (let ((*cador-read-file* t))
+    (%quit-answer-text (host-getstring host "Save drawing as: "))))
+
 (defun %cmd-quit (host tokens)
   "QUIT and EXIT: ends the program as (quit) does. Each changed drawing asks whether to save the changes, and Yes for a file
-when it has none; Yes and No both end the program (issue alfe-cad-quit-saves-modified-drawing). Nothing is done before all
-the answers are there."
-  (let ((savings '()))
-    (dolist (entry (cador-documents host))
-      (let ((drawing (cdr entry)))
-        (when (plusp (clautolisp.drawing:drawing-dbmod drawing))
-          (when (or (null tokens) (%note-input-end (first tokens))) (return-from %cmd-quit tokens))
-          (when (%yes-answer-p (pop tokens))
-            (let ((path (clautolisp.drawing:drawing-path drawing)))
-              (unless path
-                (when (or (null tokens) (%note-input-end (first tokens))) (return-from %cmd-quit tokens))
-                (setf path (pop tokens)))
-              (push (cons drawing (namestring path)) savings))))))
-    (loop for (drawing . path) in (reverse savings) do (cador-save-drawing host drawing path)))
-  ;; A GUI host (cadgui) installs CADOR-EXIT-HOOK so QUIT / EXIT routes to it rather
-  ;; than ending the process: once the save decisions are resolved, hand control to
-  ;; the hook (host + save disposition, NIL for now) INSTEAD of the AutoLISP QUIT
-  ;; builtin. A headless / standalone host (no hook) ends the program as before.
-  (let ((hook (cador-exit-hook host)))
-    (if hook
-        (funcall hook host nil)
-        (clautolisp.autolisp-runtime:call-autolisp-function
-         (clautolisp.autolisp-runtime:autolisp-symbol-function
-          (clautolisp.autolisp-runtime:intern-autolisp-symbol "QUIT")))))
+when it has none; Yes and No both end the program (issue alfe-cad-quit-saves-modified-drawing), Cancel does not. The save
+disposition (and the save-as path of an untitled drawing) is taken from the next COMMAND token when one was supplied, and
+otherwise PROMPTED -- a keyword read for the disposition and a file read for the path, which a GUI host surfaces as the
+save dialog / file dialog (CMDDIA / FILEDIA), a TTY prompts, and a batch with no more input reads as EOF (= abort, the
+former return-early behaviour). Nothing is saved or ended until every answer is in."
+  (let ((savings '()) (aborted nil))
+    (block decide
+      (dolist (entry (cador-documents host))
+        (let ((drawing (cdr entry)))
+          (when (plusp (clautolisp.drawing:drawing-dbmod drawing))
+            (let* ((from-token (and tokens (not (%note-input-end (first tokens)))))
+                   (text (%quit-answer-text (if from-token (pop tokens)
+                                                (%quit-ask-disposition host drawing)))))
+              (cond ((%quit-cancel-answer-p text) (setf aborted t) (return-from decide))
+                    ((%yes-answer-p text)
+                     (let ((path (clautolisp.drawing:drawing-path drawing)))
+                       (unless path
+                         (let ((path-token (and tokens (not (%note-input-end (first tokens))))))
+                           (setf path (if path-token (pop tokens) (%quit-ask-save-path host))))
+                         (when (or (null path) (equal path ""))
+                           (setf aborted t) (return-from decide)))
+                       (push (cons drawing (namestring path)) savings)))
+                    ;; No: discard this drawing's changes -- the program still ends.
+                    ))))))
+    (unless aborted
+      (loop for (drawing . path) in (reverse savings) do (cador-save-drawing host drawing path))
+      ;; A GUI host (cadgui) installs CADOR-EXIT-HOOK so QUIT / EXIT routes to it rather
+      ;; than ending the process: once the save decisions are resolved, hand control to
+      ;; the hook (host + save disposition, NIL for now) INSTEAD of the AutoLISP QUIT
+      ;; builtin. A headless / standalone host (no hook) ends the program as before.
+      (let ((hook (cador-exit-hook host)))
+        (if hook
+            (funcall hook host nil)
+            (clautolisp.autolisp-runtime:call-autolisp-function
+             (clautolisp.autolisp-runtime:autolisp-symbol-function
+              (clautolisp.autolisp-runtime:intern-autolisp-symbol "QUIT")))))))
   tokens)
 
 (defun %unavailable-file-command (what)

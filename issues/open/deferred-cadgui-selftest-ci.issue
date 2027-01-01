@@ -218,11 +218,27 @@ three lines is removed so Continuous gives TWO dimensions, not three -- and
 qdim-without-edit-dimensions-every-station, the three-dimension control). Spec QDIM entry's
 *** clautolisp note updated (spec 0.14.102); RELEASE_NOTES 2.7.38. cador 131542/131542 green.
 
-STILL OPEN:
-- Fix the last offscreen failure so =test:cadgui:selftests= goes green: =quitdialog=/
-  =quitsave= (the save-on-quit DIALOG path, dialogRequests=0 -- distinct from the exit hook).
-  (dim / dimoverride / dimjogged fixed in 2.7.32; grip 2.7.33; qdimedit 2.7.38.)
-- Criterion 2: macOS (thalassa) + Windows (pfenny) native lanes -- hardware-gated.
+UPDATE (2027-01-01, clautolisp 2.7.39): the =quitdialog= and =quitsave= failures fixed --
+ALL SEVEN offscreen self-tests now pass. Both shared one root cause: cador's %cmd-quit
+RETURNED EARLY when it needed input (a save disposition, or an untitled drawing's save-as
+path) instead of PROMPTING, so the GUI's save dialog / file read was never issued
+(dialogRequests=0). Fix (faithful -- pjb's choice): %cmd-quit now takes the disposition and
+path from the next =(command "QUIT" ...)= token when one was supplied (scripts / alfe
+unchanged), and otherwise PROMPTS -- host-getkword "Save changes? [Yes/No/Cancel]" and, for
+an untitled Yes, host-getstring bound with *CADOR-READ-FILE* "Save drawing as:". Those reads
+surface as the save / file dialog under a GUI host (CMDDIA / FILEDIA; the park META the
+slice-4b bridge needs), prompt on a TTY, and read EOF in a batch with no input -- EOF aborts
+the QUIT (the former return-early behaviour), so nothing blocks. Cancel aborts; Yes and No
+both end the program. Four cador tests (command-tests.lisp: quit-bare-...-No-discards,
+-Cancel-aborts, quit-yes-on-untitled-prompts-for-the-save-path, -no-input-aborts-rather-than-
+hangs); the existing cador-exit-hook test still passes. Spec QUIT entry's *** clautolisp note
+updated (spec 0.14.103); RELEASE_NOTES 2.7.39. cador 131548/131548 green.
 
-STATUS stays TODO (prerequisites 2.7.34/2.7.35 + dim cluster + grip + qdimedit fixed; fix
-quitdialog / quitsave to green the gate; then the macOS/Windows native lanes).
+STILL OPEN:
+- Criterion 2: macOS (thalassa) + Windows (pfenny) native self-test lanes -- hardware-gated
+  (the offscreen lane on Linux is now fully green once 2.7.34..2.7.39 land on qt6-gui).
+
+STATUS stays TODO -- only because the per-OS (macOS / Windows) native lanes of criterion 2
+remain, gated on hardware. The Linux offscreen self-test suite (all 23, including the 7 that
+were failing) is fixed: prerequisites 2.7.34/2.7.35, dim cluster 2.7.32, grip 2.7.33,
+qdimedit 2.7.38, quitdialog/quitsave 2.7.39.

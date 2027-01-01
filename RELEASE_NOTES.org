@@ -1870,6 +1870,14 @@ point, until =eXit=; the edited set is then dimensioned in the chosen mode. Prev
 had no Edit option, so the GUI Quick-Dimension action's replay quit the program. See the
 AutoLISP spec, /Command Entry: QDIM/.
 
+*2.7.39*: *QUIT / EXIT prompts to save unsaved changes.* A modified drawing is asked
+"Save changes to NAME? [Yes/No/Cancel]" (Yes on an untitled drawing then asks "Save drawing
+as:" for a path); Cancel aborts. The disposition and path are still taken from
+=(command "QUIT" ...)= tokens when supplied (scripts, alfe), and otherwise prompted -- a GUI
+host raises the save / file dialog, a TTY prompts, a batch with no input aborts rather than
+blocking. Previously a bare QUIT on a modified drawing did nothing. See the AutoLISP spec,
+/Command Entry: QUIT/.
+
 *2.7.27*: *Dynamic blocks -- the alignment parameter.* A dynamic block can now carry an
 =:alignment= parameter: it rotates the WHOLE block (every member, no selection) about its
 base point by (value - base-angle) degrees, the outermost orientation applied after the

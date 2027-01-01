@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.102
+#+VERSION: 0.14.103
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -152939,8 +152939,22 @@ file
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Implemented in the cador host (executed against the drawing model).
-Support tier: deferred -- in scope eventually, not scheduled now.
+Implemented in the cador host (executed against the drawing model). Each
+modified drawing is asked "Save changes to NAME? [Yes/No/Cancel]"; Yes and No
+both end the program (Yes saves first, and an untitled drawing is then asked
+"Save drawing as:" for a path), while Cancel aborts the QUIT.
+
+clautolisp implementation deviation -- not part of the normative specification
+above. The save disposition, and an untitled drawing's save-as path, are taken
+from the next =(command "QUIT" ...)= token when one was supplied (so scripts and
+alfe drive QUIT by feeding Yes / No / the path), and are otherwise PROMPTED: a
+keyword read for the disposition and a file read for the path. How a prompt
+appears follows the read mechanism and CMDDIA / FILEDIA -- a GUI host (the cadgui
+Qt shell) surfaces it as the save dialog / file dialog, a TTY prompts on the
+command line, and a batch run with no more input reads end-of-file, which aborts
+the QUIT (nothing saved, program not ended) rather than blocking. A GUI host that
+has installed =CADOR-EXIT-HOOK= receives control once the save decisions are
+resolved, instead of the process ending.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-EEBB22C5-8F6F-495D-80B1-50D991D010FB.htm
