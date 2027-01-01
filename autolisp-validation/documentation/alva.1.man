@@ -45,6 +45,7 @@ A conflicting byte order mark produces ALV-READ-101.
 .B \-\-advanced
 Enable bounded value and effect checks, metrics and configured project
 checks with correctness. Unknown effects may give exit status 2.
+ALV follows IF and COND effects inside expressions and statement sequences.
 ALV distinguishes missing calls from bindings lost after opaque effects.
 ALV follows seven additional drawing settings across SETVAR and GETVAR.
 Equivalent branches share the remaining effect analysis.

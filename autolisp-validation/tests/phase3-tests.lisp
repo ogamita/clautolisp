@@ -47,6 +47,11 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (assert (command-hit "ALV-TYPE-003" "(setq n (if nil 1 0)) (/ 1 n)"))
+  (assert (command-hit "ALV-TYPE-003" "(cond (flag (setq n 0)) (t (setq n 2))) (/ 1 n)"))
+  (assert (not (command-hit "ALV-TYPE-003" "(cond (t 1) (t (/ 1 0)))")))
+  (assert (command-hit "ALV-TYPE-003" "(setq n (cond (nil 1) (t (progn 1 0)))) (/ 1 n)"))
+  (assert (command-hit "ALV-RES-001" "(setq v (if c (open \"x\" \"r\") nil))"))
   (assert (command-hit "ALV-CALL-002" "(read-line 1 2)" "strict"))
   (assert (command-hit "ALV-CALL-002" "(load)" "strict"))
   (let* ((a (analyze-string "(defun f (x) x) (load file) (f) (princ) (external)"

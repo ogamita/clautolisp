@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Evaluate conditional guards in order. Fork on unknown tests. Join nested expression exits by intersecting known bindings and definitely closed handles and taking the union of possible open handles. A test-only COND clause returns the test value.
+
 Record source and primitive candidates discarded by opaque effects. Keep their union across paths as historical evidence only for absent cells. Summaries include possible source edges and unknown effects. Only certain targets authorize arity verdicts or migrations. LOAD checks one or two arguments before invalidating state.
 
 Track writes to OSMODE, ATTREQ, ATTDIA, WIPEOUTFRAME, TEXTSTYLE, CECOLOR and CELTYPE per path. GETVAR can reuse the last known setting while drawing facts survive. Dynamic values mask earlier writes. A possible TEXTSTYLE write invalidates the entry height.

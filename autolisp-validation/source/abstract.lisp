@@ -224,6 +224,27 @@
        (equal (effect-state-closed a) (effect-state-closed b))
        (eq (effect-state-changed a) (effect-state-changed b))))
 
+(defun join-effect-states (into other)
+  ;; Unknown values mask older bindings. OPEN and changed settings are
+  ;; may-effects, a double CLOSE needs evidence on every incoming path.
+  (let ((left (effect-state-vars into)) (right (effect-state-vars other))
+        (seen (make-hash-table :test 'equal)) merged)
+    (dolist (pair (append left right))
+      (let ((name (car pair)))
+        (unless (gethash name seen)
+          (setf (gethash name seen) t)
+          (let ((a (assoc name left :test #'equal)) (b (assoc name right :test #'equal)))
+            (push (if (equal a b) a (cons name :unknown)) merged)))))
+    (setf (effect-state-vars into) (nreverse merged)))
+  (unless (equal (effect-state-facts into) (effect-state-facts other))
+    (setf (effect-state-facts into) nil))
+  (setf (effect-state-open into) (union (effect-state-open into) (effect-state-open other))
+        (effect-state-closed into) (intersection (effect-state-closed into) (effect-state-closed other))
+        (effect-state-changed into) (or (effect-state-changed into) (effect-state-changed other))
+        (effect-state-style-written-p into)
+        (or (effect-state-style-written-p into) (effect-state-style-written-p other)))
+  into)
+
 (defun inspect-body (analysis body owner callbacks)
   ;; Persistent alists allow forked states to share their unchanged tails.
   (let ((last-uses nil) (remaining (advanced-option analysis :max-effect-steps)) (reported (make-hash-table)))
@@ -258,6 +279,36 @@
                                            :test #'string-equal)
                                    :entry-document)
                                   (t :unknown))))
+         (sequence-value (forms state)
+           (let (value)
+             (dolist (form forms value) (setf value (evaluate form state)))))
+         (alternatives (op args state take)
+           ;; A test is evaluated once. Its side effects flow into both
+           ;; the selected arm and the remaining tests on the false edge.
+           (let ((clauses (if (equal op "IF")
+                              (list (list (first args) (second args)))
+                              (mapcar (lambda (item) (and (proper-form-p item) (form-items item))) args))))
+             (dolist (clause clauses)
+               (unless clause
+                 (return-from alternatives (gap "Malformed conditional clause")))
+               (let ((value (evaluate (first clause) state)))
+                 (when value
+                   (let ((pending (eq value :unknown)))
+                     (funcall take (rest clause) (if pending (copy-effect-state state) state) value)
+                     (unless pending (return-from alternatives nil))))))
+             (funcall take (and (equal op "IF") (cddr args)) state nil)))
+         (conditional-value (op args state)
+           (let (result joined)
+             (alternatives op args state
+               (lambda (forms branch test)
+                 (let ((value (if forms (sequence-value forms branch) test)))
+                   (if joined
+                       (progn
+                         (join-effect-states branch joined)
+                         (unless (equal value result) (setf result :unknown)))
+                       (setf result value))
+                   (setf joined branch))))
+             (if joined result :unknown)))
          (evaluate (x s)
            (when (minusp (decf remaining))
              (return-from inspect-body (gap "Effect analysis budget exhausted")))
@@ -331,7 +382,9 @@
                                  collect (cons name value)))
                    (setf (effect-state-facts s) nil)
                    (gap "Loop effects approximated"))
-                  ((member op '("COND" "WHILE" "REPEAT" "FOREACH" "IF") :test #'equal)
+                  ((equal op "PROGN") (sequence-value args s))
+                  ((member op '("IF" "COND") :test #'equal) (conditional-value op args s))
+                  ((member op '("REPEAT" "FOREACH") :test #'equal)
                    (setf (effect-state-vars s) nil (effect-state-facts s) nil)
                    (gap "Unmodeled effect control path"))
                   (t
@@ -716,27 +769,17 @@
                  ;; ADVANCED-CHECKS inspects definition bodies separately.
                  ((member op '("DEFUN" "DEFUN-Q") :test #'equal))
                  ((equal op "PROGN") (setf states (paths (rest (form-items form)) states)))
-                 ((and (equal op "COND") (proper-form-p (second (form-items form)))
-                       (name-of (first (form-items (second (form-items form))))))
-                  (let* ((clause (form-items (second (form-items form))))
-                         (guard (name-of (first clause))))
-                    ;; File ownership starts on the successful OPEN edge.
-                    (setf states
-                          (loop for s in states
-                                append (if (member (lookup s guard) (effect-state-open s))
-                                           (progn
-                                             (when (cddr (form-items form))
-                                               (gap "Other COND alternatives not modeled"))
-                                             (paths (rest clause) (list s)))
-                                           (progn (evaluate form s) (list s)))))))
-                 ((equal op "IF")
-                  (let ((args (rest (form-items form))))
-                    (setf states
-                          (loop for s in states for v = (evaluate (first args) s)
-                                append (if (eq v :unknown)
-                                           (append (paths (list (second args)) (list (copy-effect-state s)))
-                                                   (paths (cddr args) (list s)))
-                                           (paths (if v (list (second args)) (cddr args)) (list s))))))
+                 ((member op '("IF" "COND") :test #'equal)
+                  (let (exits)
+                    (dolist (state states)
+                      (alternatives op (rest (form-items form)) state
+                        (lambda (selected branch test)
+                          (declare (ignore test))
+                          (dolist (exit (paths selected (list branch)))
+                            (push exit exits)
+                            (when (> (length exits) 256)
+                              (return-from inspect-body (gap "Effect path limit exceeded")))))))
+                    (setf states (nreverse exits)))
                   (when (eq forms body)
                     (unless last-uses (setf last-uses (last-effect-uses body)))
                     (dolist (state states)
