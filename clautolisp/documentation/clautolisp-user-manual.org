@@ -1630,9 +1630,15 @@ provides that surface through the host backend:
   returns the current layer and ~(vla-put-activelayer doc layer)~ makes
   it current (both are the ~CLAYER~ system variable, tracked live).
   ~(vla-get-linetypes doc)~ is a live collection whose ~Load~ method
-  registers a linetype table record by name (the mock does not parse a
-  ~.lin~ definition file — it registers the name so the linetype
-  resolves).
+  reads a ~.lin~ file, sought on the support path, as does the command
+  ~-LINETYPE~. Put the folder of these files of your CAD there, since
+  clautolisp does not have them. When ~acad.lin~, ~acadiso.lin~,
+  ~default.lin~ or ~iso.lin~ is not there, the linetypes BORDER, CENTER,
+  DASHDOT, DASHED, DIVIDE, DOT, HIDDEN and PHANTOM, with 2 and X2, their
+  French names and the ISO ones have their dashes all the same; any
+  other name is taken without dashes. Another file that is not there is
+  an error. The shapes of ~ltypeshp.shx~ are known by their names
+  without the file.
 - ~(vla-get-textstyles doc)~ is a live collection of the text styles, with ~Add~, ~Item~ and
   ~Count~; a ~TextStyle~ has ~Name~, ~FontFile~, ~BigFontFile~, ~Height~, ~Width~,
   ~ObliqueAngle~ (radians), ~TextGenerationFlag~ and ~Delete~, over the groups ~tblsearch

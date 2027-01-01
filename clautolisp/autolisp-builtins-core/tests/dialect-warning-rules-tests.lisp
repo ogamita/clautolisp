@@ -186,6 +186,7 @@ is given: (values RESULT STDERR), RESULT (:ERROR CODE) for an error."
     ("number-text"         "(angtof \"<45\" 0)")
     ("number-type"         "(max 3 2.0)")
     ("selection-filter"    "(ssget \"_X\" '((62 1)))")
+    ("linetype-file"       "(vl-load-com) (setq n (vl-filename-mktemp \"lt\" nil \".lin\") f (open n \"w\")) (write-line \"*ONE,one dash\" f) (write-line \"A,1\" f) (close f) (vl-catch-all-apply 'vla-load (list (vla-get-linetypes (vla-get-activedocument (vlax-get-acad-object))) \"ONE\" n)) (vl-file-delete n)")
     ("curve-answer"        "(progn (entmake (list (cons 0 \"RAY\") (cons 100 \"AcDbEntity\") (cons 100 \"AcDbRay\") (list 10 1.0 1.0 0.0) (list 11 1.0 0.0 0.0))) (vlax-curve-getpointatparam (entlast) -1))")
     ("reactor-answer"      "(vlr-command-reactor nil nil)")
     ("namespace-answer"    "(vl-bb-set 'ns-x 'abc)")

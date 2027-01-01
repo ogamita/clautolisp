@@ -862,10 +862,11 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
          (cador-close-document host key))
        (values nil t))
       ((and (eq kind :linetypes) (string-equal name "Load"))
-       (values (%linetypes-load host args) t))
+       (values (funcall '%linetypes-load host args) t))
       ((and (eq kind :linetypes) (string-equal name "Add"))
        (%require-record-name (%require-com-string-argument args "Linetypes.Add") "Linetypes.Add")
-       (%linetypes-load host args)
+       (let ((new (%require-com-string-argument args "Linetypes.Add")))
+         (unless (cador-find-table-record host :ltype new) (funcall '%put-linetype host (funcall '%plain-linetype-groups new))))
        (values (com-object->vla (%linetype-object host (%require-com-string-argument args "Add"))) t))
       ((and (%layer-object-p object) (string-equal name "Delete"))
        (values (%layer-delete host object) t))
@@ -2043,18 +2044,6 @@ stored. The whole six are mapped here: 40 Height, 70 Mode, 3 Prompt,
           (%host-add-entity host data 'add-attribute owner)
         (declare (ignore entity))
         (host-vlax-ename->vla-object host ename)))))
-
-(defun %linetypes-load (host args)
-  "Linetypes.Load(Name [, File]): register a :ltype table record so the linetype
-is available; the .lin file is not parsed (cador has none). Returns nil."
-  (let ((name (%require-com-string-argument args "Linetypes.Load")))
-    (unless (cador-find-table-record host :ltype name)
-      (cador-add-table-record
-       host (make-symbol-table-record
-             :kind :ltype :name name
-             :data (list (cons 0 "LTYPE") (cons 2 name) (cons 70 0)
-                         (cons 3 "") (cons 72 65) (cons 73 0) (cons 40 0.0d0)))))
-    nil))
 
 ;;; --- Method definitions ------------------------------------------
 

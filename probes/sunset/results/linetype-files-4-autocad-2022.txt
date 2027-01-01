@@ -1,0 +1,9 @@
+product "AutoCAD"
+style ((0 . "STYLE") (2 . "") (70 . 1) (40 . 0.000000) (41 . 1.000000) (50 . 0.000000) (71 . 0) (42 . 2.500000) (3 . "ltypeshp.shx") (4 . "") )
+tblsearch ((0 . "STYLE") (2 . "") (70 . 1) (40 . 0.0) (41 . 1.0) (50 . 0.0) (71 . 0) (42 . 2.5) (3 . "ltypeshp.shx") (4 . ""))
+dxf 2=TA 70=     0 3=turned 72=    65 73=     3 40=0.95 49=0.5 74=     0 49=-0.2 74=     2 75=     0 340=11 46=0.1 50=20.0 44=1.0 45=2.0 9=GO 49=-0.25 74=     0 0=LTYPE
+dxf 2=TB 70=     0 3=shape 72=    65 73=     4 40=1.45 49=0.25 74=     0 49=-0.1 74=     4 75=   132 340=2AF 46=0.1 50=30.0 44=0.0 45=0.0 49=-0.1 74=     0 49=1.0 74=     0 0=LTYPE
+1 Load of a file that is not there -> ByLayer : ((2 . "TC") (70 . 0) (3 . "plain") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) ) [Entrez une option [?/CRéer/CHarger/Actuel]: _L][Entrez une option [?/CRéer/CHarger/Actuel]: _L]["file.lin": Impossible de trouver le fichier.][Entrez une option [?/CRéer/CHarger/Actuel]:][Entrez une option [?/CRéer/CHarger/Actuel]:]
+2 Load again, EXPERT 3 -> ByLayer : ((2 . "TC") (70 . 0) (3 . "plain") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) ) [Entrez une option [?/CRéer/CHarger/Actuel]: _L][Entrez une option [?/CRéer/CHarger/Actuel]: _L][Type de ligne "TC" rechargé.][Entrez une option [?/CRéer/CHarger/Actuel]:]
+3 List -> ByLayer : ((2 . "TC") (70 . 0) (3 . "plain") (72 . 65) (73 . 2) (40 . 2.000000) (49 . 1.000000) (74 . 0) (49 . -1.000000) (74 . 0) ) [Type de ligne courant:   "DuCalque"]["TC"             plain][Entrez une option [?/CRéer/CHarger/Actuel]:]
+END

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.322 / alfe 2.6.322 /
-read-autolisp 2.6.322). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.323 / alfe 2.6.323 /
+read-autolisp 2.6.323). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2412,6 +2412,15 @@ group 5, finds nothing and leaves ERRNO 63, and so does, without an ERRNO, a gro
 BricsCAD V25 do. The unit or the precision -1 is that of the drawing. In a table, ~SetCellAlignment~ and ~SetCellTextHeight~ with
 the column -1 are for the whole row; ~InsertRows~ at -1 adds rows at the end; ~GetRowHeight~ of a row that is not there gives 0;
 ~DeleteRows~ with a count beyond the end removes the rows there are.
+
+*2.6.323*: *Files of linetypes.* ~Linetypes.Load~ and ~-LINETYPE~ read ~.lin~ files: dashes, dots, texts and shapes, names with
+wildcards and commas. Before, any name was taken and the linetype had no dashes. ~Load~ is now an error for a file or a name that is
+not there, and for a linetype that the drawing has already, as in the products. Without the files of a CAD on the support path,
+~acad.lin~, ~acadiso.lin~, ~default.lin~ and ~iso.lin~ still give the usual linetypes, with their dashes, under their English and
+French names; ~-LAYER~, ~CHPROP~ and the others that load a linetype by themselves take them from there too. ~-LINETYPE~ has
+~Create~ and ~?~; its ~Set~ takes only a linetype that is loaded. In DXF files the turn of a text in a linetype is in degrees. In
+DWG files a vertical text style was marked as a file of shapes and the other way round, and the style of a file of shapes was lost
+on reading; both are right now.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

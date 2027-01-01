@@ -281,7 +281,9 @@ ELLIPSE 41/42 (parameters, radians in the file too) and the 42 bulge of
 LWPOLYLINE / VERTEX. HATCH is in *DXF-REPEATED-DEGREE-GROUPS*.")
 
 (defparameter *dxf-repeated-degree-groups*
-  '(("HATCH" 50 51 52 53) ("ACDB_HATCHSCALECONTEXTDATA_CLASS" 53))
+  '(("HATCH" 50 51 52 53) ("ACDB_HATCHSCALECONTEXTDATA_CLASS" 53)
+    ;; the turns of the texts and the shapes of a linetype (probe-linetype-files-4.lsp)
+    ("LTYPE" 50))
   "Types whose degree-valued groups REPEAT, so EVERY occurrence (up to a
 101 embedded object or 1001 XDATA) is converted. HATCH (DXF reference):
 52 pattern angle; 53 pattern line angle, once per pattern line (78
@@ -858,6 +860,9 @@ variable's value group(s)."
                         (:double (if (consp value) :point :real)))
                 :value value)))))))))
 
+;; The name that our library gives the styles without one on the way from a DWG file (name_shape_files in clal_dwg.c).
+(defparameter +shape-file-prefix+ "CLAL-SHAPE-FILE-")
+
 (defun dxf-load-tables (drawing body)
   ;; The TABLES body is a flat sequence of 0-started objects: a
   ;; (0 . "TABLE") header (carrying 2 KINDNAME), then the record
@@ -875,6 +880,8 @@ variable's value group(s)."
            (setf current-kind nil))
           (current-kind
            (let ((rname (cdr (find 2 group :key #'car))))
+             (when (and rname (eq current-kind :style) (eql 0 (search +shape-file-prefix+ rname)))
+               (setf rname "" group (substitute-if (cons 2 "") (lambda (pair) (eql 2 (car pair))) group :count 1)))
              (when rname
                (add-table-record
                 drawing

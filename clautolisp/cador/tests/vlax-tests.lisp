@@ -744,7 +744,7 @@ comparison."
          (layers (host-vlax-get-property host doc "Layers"))
          (layer (host-vlax-invoke-method host layers "Add" '("AXES"))))
     (is (string= "Continuous" (%a1-str (host-vlax-get-property host layer "Linetype"))))
-    (host-vlax-invoke-method host linetypes "Load" '("DASHED"))
+    (host-vlax-invoke-method host linetypes "Load" '("DASHED" "acad.lin"))
     (host-vlax-put-property host layer "Linetype" "DASHED")
     (is (string= "DASHED" (%a1-str (host-vlax-get-property host layer "Linetype"))))
     (is (string= "DASHED" (%a1-layer-record-group host "AXES" 6)))))
@@ -839,7 +839,7 @@ merely because an ATTDEF came back."
          (doc (%a1-active-document host))
          (linetypes (host-vlax-get-property host doc "Linetypes")))
     (is (null (cador-find-table-record host :ltype "CENTER")))
-    (host-vlax-invoke-method host linetypes "Load" '("CENTER"))
+    (host-vlax-invoke-method host linetypes "Load" '("CENTER" "acad.lin"))
     (is (cador-find-table-record host :ltype "CENTER"))))
 
 (test vlax-document-saveas-persists-the-drawing

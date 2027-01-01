@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.154
+#+VERSION: 0.14.155
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -68185,6 +68185,20 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selectio
 - ~textbox~ on AutoCAD: ~nil~ with ERRNO 47 without a text or for an empty one, 36 for the data of another entity, 28 for a style that is not there; BricsCAD gives a box. A height of 0 is as none.
 - ~snvalid~ leaves ERRNO 1 on AutoCAD when the name is not valid.
 - ~wcmatch~: a backquote at the end of a pattern is itself on AutoCAD, and matches nothing on BricsCAD.
+
+*** Measured: files of linetypes
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-linetype-files.lsp~, ~-2~, ~-3~, ~-4~).
+- A linetype is ~*NAME,description~ and, in the next line that is not empty, ~A,~ or ~a,~ and the lengths: a dash above 0, a gap below 0, a dot 0. A pattern that ends with a comma goes on in the next line. What follows a semicolon is a comment. The description is cut at 47 characters.
+- A name with a blank before the comma cannot be loaded.
+- AutoCAD wants two to twelve lengths, the first of which is no gap, and not dots alone. BricsCAD takes any, of more than twelve the first twelve.
+- A blank before a comma, nothing between two commas, a unit: an error on AutoCAD. BricsCAD takes the number in front, or 0.
+- ~["TEXT",STYLE,S=1,R=0,X=0,Y=0]~ after a length puts a text there. The style must be in the drawing. In ~entget~ 74 is 2 for a text, 4 for a shape, with 1 added for ~A=~ and 8 for ~U=~; 75 is the number of the shape, 340 the style, 46 the scale, 50 the turn in radians, 44 and 45 the place, 9 the text. The turn is in degrees in a ~.lin~ file and in a DXF file.
+- ~[BOX,ltypeshp.shx,S=1]~ puts a shape. The drawing then has a STYLE without a name, 70 being 1, for the file.
+- ~Linetypes.Load~ takes wildcards and commas. It is an error for a name that the file has not, for a file that is not found, also without its extension, and for a linetype that is in the drawing. AutoCAD loads the others all the same, BricsCAD stops there. A name that is twice in the file is loaded and is an error.
+- ~-LINETYPE~ Load asks whether to take a linetype again that is there, which RETURN means; not with ~EXPERT~ 3. RETURN for the file is ~acad.lin~ or ~acadiso.lin~, on BricsCAD ~default.lin~ or ~iso.lin~, by ~MEASUREMENT~. At a linetype that cannot be read AutoCAD stops, BricsCAD goes on.
+- ~-LINETYPE~ Create writes to the file and loads nothing. When the file has the name, it asks whether to put the new one in its place, RETURN being no.
+- ~-LINETYPE~ Set of a linetype that is not loaded takes it from the usual file on BricsCAD.
+- The French AutoCAD has the usual linetypes as BORDURE, AXES, TIRETPT, INTERROMPU, DIVISE, POINTILLE, CACHE and FANTOME, but CENTER2. BricsCAD calls ACAD_ISO02W100 ISO02W100. A dot of these is 0 long on AutoCAD, 0.5 on BricsCAD.
 
 *** Measured: odd arguments of methods of tables and of Utility
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-odd-method-arguments-5.lsp~, ~-6~).

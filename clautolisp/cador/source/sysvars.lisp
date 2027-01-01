@@ -620,11 +620,9 @@ are so already."
       (as-one data #'own))))
 
 (defun cador-add-table-record (host record)
-  (let ((per-kind (cador-table host (symbol-table-record-kind record))))
-    (clautolisp.drawing:ensure-record-handle
-     (cador-active-drawing host) record
-     (gethash (symbol-table-record-name record) per-kind))
-    (setf (gethash (symbol-table-record-name record) per-kind) record)
+  (let* ((per-kind (cador-table host (symbol-table-record-kind record))) (key (clautolisp.drawing:key-of-record record per-kind)))
+    (clautolisp.drawing:ensure-record-handle (cador-active-drawing host) record (gethash key per-kind))
+    (setf (gethash key per-kind) record)
     record))
 
 (defun %recorded-current-name (host variable value)

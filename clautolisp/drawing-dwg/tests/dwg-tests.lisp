@@ -1066,6 +1066,27 @@ extruded is no type of LibreDWG, and a lofted one is an unfinished one there: th
                  (is (equal '(8) (all plain 70)) "~A: ~S" version (gethash plain after)))))
         (ignore-errors (delete-file out))))))
 
+(test files-of-shapes-and-vertical-styles-in-a-dwg-file
+  "LibreDWG took the one for the other, and AutoCAD's AUDIT found a style without a name (2027-01-01)."
+  (dolist (version '(:ac1015 :ac1018 :ac1021 :ac1024 :ac1032))
+    (let* ((host (clautolisp.cador:make-cador)) (drawing (clautolisp.cador::cador-active-drawing host))
+           (out (format nil "~Aclal-dwg-style-~36R.dwg" (namestring (uiop:temporary-directory)) (random (expt 36 8) (make-random-state t)))))
+      (loop for (name flags file) in '(("" 1 "ltypeshp.shx") ("" 1 "other.shx") ("UPRIGHT" 4 "txt.shx") ("LEVEL" 0 "romans.shx"))
+            do (clautolisp.cador::cador-add-table-record
+                host (clautolisp.drawing:make-symbol-table-record
+                      :kind :style :name name
+                      :data (list '(0 . "STYLE") '(100 . "AcDbSymbolTableRecord") '(100 . "AcDbTextStyleTableRecord") (cons 2 name) (cons 70 flags)
+                                  '(40 . 0d0) '(41 . 1d0) '(50 . 0d0) '(71 . 0) '(42 . 0.2d0) (cons 3 file) '(4 . "")))))
+      (unwind-protect
+           (progn
+             (clautolisp.drawing:write-drawing drawing out :format :dwg :version version)
+             (let ((flags (loop for record being the hash-values of (gethash :style (clautolisp.drawing:drawing-tables (clautolisp.drawing:read-drawing out)))
+                                for data = (clautolisp.drawing:symbol-table-record-data record)
+                                collect (cons (rest (assoc 3 data)) (logand 5 (rest (assoc 70 data)))))))
+               (loop for (file . expected) in '(("ltypeshp.shx" . 1) ("other.shx" . 1) ("txt.shx" . 4) ("romans.shx" . 0))
+                     do (is (member (cons file expected) flags :test #'equal) "~A: ~S" version flags))))
+        (ignore-errors (delete-file out))))))
+
 (test a-mesh-keeps-its-creases-in-a-dwg-file
   "LibreDWG lost the creases of a MESH, and AutoCAD refused the whole file (2026-12-29)."
   (dolist (version '(:ac1015 :ac1018 :ac1021 :ac1024 :ac1032))

@@ -1835,40 +1835,8 @@ colour name: red yellow green cyan blue magenta white), or NIL."
           (and i (1+ i))))))
 
 (defun %ensure-linetype (host name)
-  (unless (cador-find-table-record host :ltype name)
-    (cador-add-table-record
-     host (make-symbol-table-record
-           :kind :ltype :name name
-           :data (list (cons 0 "LTYPE") (cons 2 name) (cons 70 0)
-                       (cons 3 "") (cons 72 65) (cons 73 0)
-                       (cons 40 0.0d0)))))
-  name)
-
-(defun %cmd-linetype (host tokens)
-  "LINETYPE / -LINETYPE: Load creates an :ltype record (its definition file is
-ignored — cador has none); Set sets CELTYPE; Create is consumed. The loop
-ends at RETURN."
-  (loop
-    (let ((token (first tokens)))
-      (cond
-        ((null tokens) (return))
-        ((equal token "") (pop tokens) (return))
-        ((%command-option-p token "l" "load")
-         (pop tokens)
-         (when (%plain-string-token (first tokens))
-           (let ((n (pop tokens)))
-             (%ensure-linetype host n)
-             ;; its file; RETURN for the usual one
-             (when (stringp (first tokens)) (pop tokens)))))
-        ((%command-option-p token "s" "set")
-         (pop tokens)
-         (when (%plain-string-token (first tokens))
-           (cador-set-sysvar host "CELTYPE" (pop tokens))))
-        ((%command-option-p token "c" "create")
-         (pop tokens)
-         (when (%plain-string-token (first tokens)) (pop tokens)))
-        (t (return)))))
-  tokens)
+  "The name of the linetype NAME of the drawing, which is added when there is none: as in the usual file of linetypes."
+  (funcall '%add-linetype-named host name))
 
 (defun %cmd-recognised-noop (host tokens)
   "ZOOM / PEDIT / BREAK / BROWSER / SHELL: recognised so the dispatch
@@ -1960,7 +1928,6 @@ tokens it did not consume.")
 (define-cador-command '("INSERT" "-INSERT")     '%cmd-insert)
 (define-cador-command "MINSERT" '%cmd-minsert)
 (define-cador-command '("LAYER" "-LAYER")       '%cmd-layer)
-(define-cador-command '("LINETYPE" "-LINETYPE") '%cmd-linetype)
 ;; Recognised, but model-only no-ops (coordinate context /
 ;; external process / deferred edit): consume the input line and keep
 ;; flowing.
