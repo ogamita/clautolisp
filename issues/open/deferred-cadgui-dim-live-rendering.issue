@@ -30,7 +30,24 @@ appearance / behaviour.
    direction, arrowheads at each end pointing outward along it.
 
 3. No measurement text. The dimension value (the number, with its unit / format
-   per DIMSTYLE) is not drawn on the dimension line.
+   per DIMSTYLE) is not drawn on the dimension line -- an empty RECTANGLE shows
+   where it should be (confirmed on a clean macOS build, 2027-01-01).
+   ROOT CAUSE (diagnosed): the rendering path is fine -- the shell paints TEXT
+   prims (draw_text_prim), and scene-view.lisp emits a :TEXT prim with the glyphs
+   via %scene-text-item ONLY when the TEXT entity's group-1 string is non-empty;
+   an empty string falls to %scene-empty-text-box-item, which is exactly the box
+   drawn. So the dimension's BLOCK text entity is created with an EMPTY group-1
+   string: cador never computes/formats the measurement into it. The dimension
+   ENTITY's group 1 is the user's TEXT OVERRIDE (set only when given,
+   command-dimension.lisp:206 / :675); when it is empty the block text should show
+   the MEASURED value formatted per DIMSTYLE (DIMDEC / DIMLUNIT / DIMPOST /
+   rounding), and that formatting + insertion into the block text entity is the
+   missing piece. FIX LOCATION: the dimension-block builder (the drawn-in-block
+   graphics, annotative-objects.lisp %redrawn-dimension and the %add-dim-* block
+   emitters in command-dimension.lisp) must format the measurement (a DIMDEC/
+   DIMLUNIT length formatter, rtos-like) and put it as the block text entity's
+   string when no override is present. Bounded, but it is a real DIMSTYLE text
+   formatter, not a one-liner.
 
 4. Not associative. Moving or stretching the measured line (grip edit) does not
    update the dimension -- neither its geometry nor its value follows. Expected:
@@ -39,6 +56,34 @@ appearance / behaviour.
 5. After a DIM, clicking shows dashed rectangles (selection window / crossing
    boxes). Confirm this is the intended pickbox/selection-window rubber-band and
    not stray chrome.
+
+* Related live-GUI findings, same QA session (pjb, 2027-01-01)
+
+These came out of the same hand-testing; they are not DIM-specific but belong with
+the live-GUI 2D-parity pass.
+
+- TEXT bounding-box width is wrong: a =_TEXT= height 10 "Hello" shows its dashed
+  box cutting through the final "o" instead of surrounding it. ROOT CAUSE: cador's
+  ink box comes from =text-ink-box= (autolisp-runtime/source/api.lisp:4164) over a
+  vendor-faithful per-glyph table (=%glyph-metrics=), but the shell PAINTS the
+  glyphs with a Qt TTF font and uses =QFontMetricsF::horizontalAdvance= for width
+  (draw_text_prim, cadgui-shell.cpp ~338) -- the two metrics differ, so the box
+  (cador) ends before Qt's glyphs. FIX (shell-side, keeps cador's box
+  authoritative for pick/extents): in draw_text_prim, scale the drawn glyphs
+  horizontally so the rendered string width matches the cador box width (the BOX
+  points carried in the prim) instead of Qt's natural advance, and drive the
+  justification offset from that same width. Fiddly (width-factor and justification
+  interact with the scale); validate interactively. The broader SHX stroke-font /
+  MTEXT-layout follow-ons are the same family.
+
+- The =_PAN= / =_ZOOM= COMMANDS have no visible effect: cador's =%cmd-pan= /
+  =%cmd-zoom= (command-zoom.lisp) move cador's OWN view (=%set-view=), but the
+  shell's canvas keeps an INDEPENDENT view (view.ox/oy/scale) that is not synced
+  from cador, so typing =_pan= does nothing on screen. NOTE interactive navigation
+  already works in the canvas -- MIDDLE-DRAG pans, the WHEEL zooms, and =e= is
+  zoom-extents (cadgui-shell.cpp mousePressEvent/wheelEvent). The gap is only
+  wiring the view COMMANDS to the canvas view (or syncing the canvas view from
+  cador's %view on each after-command publish).
 
 * Notes
 
