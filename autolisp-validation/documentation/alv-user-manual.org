@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+A local function lost after opaque code stays a candidate only for that invocation. A call whose arguments may replace its target no longer counts as a definite invocation. Strict, lax and clautolisp also check the arity of GETENV, VL-CATCH-ALL-APPLY and VL-CATCH-ALL-ERROR-P.
+
 After setting LASTPOINT to a known point, passing its value to SQRT or STRLEN gives ALV-TYPE-001. A computed point whose value is unknown cancels the previous fact.
 
 For a path known at the call site, including a constant STRCAT result, alva reads a relative .lsp under the calling source directory at the LOAD site. A dynamic path gives ALV-PROJ-006. Use =alva --load-file a.lsp --load-file b.lsp project.prv= to declare the complete set of alternatives for dynamic loads in this run. The list applies to each such call. Use separate runs for distinct scenarios. The files need not appear in the project. Supplying a candidate does not schedule it at startup. The Lisp API accepts :load-files with a list of paths.

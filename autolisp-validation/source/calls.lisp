@@ -30,6 +30,7 @@
                ;; AutoLISP Spec function entries. These are arities,
                ;; not claims of platform availability or successful I/O.
                ("LOAD" :range 1 2) ("READ-LINE" :range 0 1)
+               ("GETENV" . 1) ("VL-CATCH-ALL-APPLY" . 2) ("VL-CATCH-ALL-ERROR-P" . 1)
                ("FINDFILE" . 1) ("REGAPP" . 1) ("VL-LOAD-COM" . 0)
                ("VL-ACAD-DEFUN" . 1) ("VL-DOC-EXPORT" . 1)
                ("VLR-COMMAND-REACTOR" . 2) ("VLR-EDITOR-REACTOR" . 2)
@@ -191,6 +192,8 @@
            (clrhash namespace)
            (dolist (frame frames)
              (loop for cell being the hash-values of (invocation-frame-cells frame)
+                   for old = (cell-result cell)
+                   when (definition-p old) do (pushnew old (gethash cell lost))
                    do (store-result cell :unknown)))
            :unknown)
          (lookup (object frames caller)
@@ -306,6 +309,8 @@
            (let ((v (first values)))
              (cond
                ((equal name "LOAD") (source-load v form frames caller))
+               ((equal name "VL-CATCH-ALL-APPLY")
+                (invalidate frames "Indirect VL-CATCH-ALL-APPLY effects"))
                ((and (equal name "STRCAT") values
                      (every #'string-literal values)
                      (<= (loop for v in values sum (length (string-literal v))) 256))
@@ -360,7 +365,10 @@
                ((eq target :unknown-body) (sink-gap form frames "ALV-CALL-107"))
                ((null arity)
                 (let* ((name (name-of head))
-                       (candidates (and (null cell) (gethash name lost))))
+                       ;; A dynamic declaration is not the binding. Use
+                       ;; the invocation cell to isolate different calls.
+                       (candidates (cond ((null cell) (gethash name lost))
+                                         ((eq value :unknown) (gethash cell lost)))))
                   (if candidates
                       (progn
                         (setf (resolution-candidates use) candidates)
@@ -379,10 +387,17 @@
                 (let ((values (loop for arg in args collect (visit arg frames caller))))
                   (cond
                     ((primitive-p target) (primitive-call (primitive-name target) values form frames caller))
-                    ((or (typep target 'common-signature)
-                         (and (eq :namespace (resolution-origin use))
-                              (not (eq cell (gethash (name-of head) namespace))))
-                         (>= (length frames) 64))
+                    ((and (definition-p target) (not literal)
+                          (not (eq value (cell-result
+                                           (resolve-dynamic-cell (name-of head) frames namespace
+                                                                 :complete-chain-p t)))))
+                     ;; Operand evaluation can replace the selected definition.
+                     ;; Its body cannot be treated as definitely invoked.
+                     (setf (resolution-target use) nil
+                           (resolution-candidates use) (list target))
+                     (pushnew (name-of head) uncertain :test #'equal)
+                     (invalidate frames nil))
+                    ((or (typep target 'common-signature) (>= (length frames) 64))
                      (invalidate frames))
                     ((some (lambda (frame)
                              (and (eq target (invocation-frame-definition frame))

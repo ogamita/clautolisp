@@ -47,6 +47,17 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (dolist (text '("(getenv)" "(vl-catch-all-error-p)" "(vl-catch-all-apply nil)"))
+    (assert (command-hit "ALV-CALL-002" text "strict")))
+  (let ((a (analyze-string "((lambda (/ f) (defun f (x) x) (external) (f)))")))
+    (assert (member "Bindings uncertain after opaque effects: F" (analysis-gaps a) :test #'equal))
+    (assert (null (analysis-diagnostics a))))
+  (let* ((a (analyze-string "(defun f (x) x) (f (external))"))
+         (r (find-if #'resolution-candidates (analysis-resolutions a))))
+    (assert (and r (null (resolution-target r))))
+    (assert (equal "F" (definition-name (first (resolution-candidates r))))))
+  (assert (not (command-hit "ALV-CALL-002"
+                            "(defun f (x) x) (vl-catch-all-apply op args) (f)" "strict")))
   (let ((a (analyze-string "(setvar \"LASTPOINT\" p)" :advanced t)))
     (assert (not (member "Unmodeled system variable" (analysis-gaps a) :test #'equal))))
   (assert (command-hit "ALV-TYPE-001"
