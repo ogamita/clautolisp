@@ -179,9 +179,31 @@
                           (clautolisp.autolisp-reader:integer-object-value arg)))))
         (setf (effect-state-facts state) (list* key value (effect-state-facts state)))))))
 
+(defun last-effect-uses (forms)
+  ;; Effect evaluation is intraprocedural. Only the remaining statements
+  ;; can read local values. Outstanding handles and CAD facts live apart.
+  (let ((last (make-hash-table :test #'equal)))
+    (labels ((scan (x position)
+               (cond ((name-of x) (setf (gethash (name-of x) last) position))
+                     ((and (proper-form-p x)
+                           (not (member (operator-name x) '("DEFUN" "DEFUN-Q" "QUOTE")
+                                        :test #'equal)))
+                      (dolist (item (form-items x)) (scan item position))))))
+      (loop for form in forms for position from 0 do (scan form position)))
+    last))
+
+(defun same-effect-state-p (a b)
+  ;; EQUAL preserves case and the identity of source objects (handles,
+  ;; pending diagnostics). EQUALP on structures would lose both.
+  (and (equal (effect-state-facts a) (effect-state-facts b))
+       (equal (effect-state-vars a) (effect-state-vars b))
+       (equal (effect-state-open a) (effect-state-open b))
+       (equal (effect-state-closed a) (effect-state-closed b))
+       (eq (effect-state-changed a) (effect-state-changed b))))
+
 (defun inspect-body (analysis body owner callbacks)
   ;; Persistent alists allow forked states to share their unchanged tails.
-  (let ((remaining (advanced-option analysis :max-effect-steps)) (reported (make-hash-table)))
+  (let ((last-uses nil) (remaining (advanced-option analysis :max-effect-steps)) (reported (make-hash-table)))
     (labels
         ((issue (id x message &optional (level :error))
            (unless (member id (gethash x reported) :test #'equal)
@@ -655,7 +677,7 @@
                       (setf active name))))))))
          (paths (forms states)
            (when states (check-active-command forms))
-           (dolist (form forms states)
+           (loop for form in forms for position from 0 do
              (let ((op (operator-name form)))
                (when (and states (member op '("IF" "WHILE" "COND") :test #'equal)
                           (unshadowed-name-p analysis owner op))
@@ -664,6 +686,8 @@
                                         (and (proper-form-p test) (first (form-items test)))
                                         test))))
                (cond
+                 ;; ADVANCED-CHECKS inspects definition bodies separately.
+                 ((member op '("DEFUN" "DEFUN-Q") :test #'equal))
                  ((equal op "PROGN") (setf states (paths (rest (form-items form)) states)))
                  ((and (equal op "COND") (proper-form-p (second (form-items form)))
                        (name-of (first (form-items (second (form-items form))))))
@@ -686,9 +710,17 @@
                                            (append (paths (list (second args)) (list (copy-effect-state s)))
                                                    (paths (cddr args) (list s)))
                                            (paths (if v (list (second args)) (cddr args)) (list s))))))
+                  (when (eq forms body)
+                    (unless last-uses (setf last-uses (last-effect-uses body)))
+                    (dolist (state states)
+                      (setf (effect-state-vars state)
+                            (remove-if (lambda (pair) (<= (gethash (car pair) last-uses -1) position))
+                                       (effect-state-vars state)))))
+                  (setf states (remove-duplicates states :test #'same-effect-state-p :from-end t))
                   (when (> (length states) 64)
                     (return-from inspect-body (gap "Effect path limit exceeded"))))
-                 (t (dolist (s states) (evaluate form s))))))))
+                 (t (dolist (s states) (evaluate form s)))))
+             finally (return states))))
       (dolist (s (paths body (list (make-effect-state :facts (unless owner (advanced-option analysis :command-facts))))))
         (check-construction-items (effect-state-facts s) #'issue)
         (check-removed-hierarchy (effect-state-facts s) #'issue)

@@ -47,6 +47,14 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (let ((a (analyze-string
+            (format nil "~{(if c (setq x~D 1)) ~}(setq n 0) (if c (setq n 1)) (/ 1 n)"
+                    '(1 2 3 4 5 6 7 8)) :advanced t)))
+    (assert (not (member "Effect path limit exceeded" (analysis-gaps a) :test #'equal)))
+    (assert (analysis-diagnostics a)))
+  (let ((a (analyze-string "(if c 1 2) (if d 3 4) (defun f () 1) (car nil)"
+                           :advanced '(:max-effect-steps 8))))
+    (assert (not (member "Effect analysis budget exhausted" (analysis-gaps a) :test #'equal))))
   (check-rule "ALV-TYPE-001" "(sqrt \"x\")" "(sqrt 4)" "(sqrt x)")
   (check-rule "ALV-TYPE-002" "(strlen nil)" "(strlen \"s\")" "(strlen x)")
   (check-rule "ALV-TYPE-003" "(setq n (- 2 2)) (/ 1 n)" "(/ 1 4)" "(/ x y)")
