@@ -15,6 +15,7 @@
   ;; Select several names together, or use (\"all\") for every profile.
   :profiles (\"correctness\")
   :globals ()
+  ;; :preserved-functions (\"LOAD\")  ;; --advanced
   ;; :load-sites ((\"main.lsp\" 9 5 \"../lib/plugin.lsp\"))  ;; --advanced
   ;; :external-functions ((\"path-of\" 1 :writes (\"root\")))  ;; --advanced
   :require-declarations nil

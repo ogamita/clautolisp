@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Invalidation retains only current global primitive and source function bindings named by :preserved-functions. Never restore a lost target or preserve variable values or dynamic cells. Keep the underlying opaque effect visible in coverage.
+
 Only a resolved LOAD with no automatically located candidate consults :load-sites. Each unique source position names one supplied Lisp source. Read it on demand and interpret it in the current dynamic context. A missing file leaves coverage incomplete.
 
 On normal return from the VL-LOAD-COM primitive, install the two getter signatures only for free names without competing writes. This models call shape without asserting platform availability. Unknown effects invalidate these bindings.

@@ -658,7 +658,7 @@
 (defun parse-policy (text)
   (let* ((data (read-data text)) (policy (rest data)))
     (unless (eq (first data) :alv-policy) (error "Expected alv-policy"))
-    (validate-fields policy '(:load-sites :external-functions :redefinition-policy :command-facts :text-style-height :command-identity-contract :option-locale :migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
+    (validate-fields policy '(:preserved-functions :load-sites :external-functions :redefinition-policy :command-facts :text-style-height :command-identity-contract :option-locale :migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
                               :forbidden-edges :schema :extends :inline-rules :baseline :waivers :targets :profiles :rules :globals :require-declarations))
     (unless (eql 1 (getf policy :schema)) (error "Unsupported policy schema"))
     (loop for (k v) on policy by #'cddr
@@ -1359,6 +1359,12 @@
         (error "Expected a pair of source names")))
     (dolist (id (getf policy :inline-rules))
       (unless (waivable-p id) (error "Non-waivable inline rule ~A" id)))
+    (let (seen)
+      (dolist (name (getf policy :preserved-functions))
+        (unless (and (stringp name) (plusp (length name))
+                     (not (member name seen :test #'string-equal)))
+          (error "Invalid or duplicate name in :preserved-functions"))
+        (push name seen)))
     (let (seen)
       (dolist (row (getf policy :load-sites))
         (destructuring-bind (caller line column source) row

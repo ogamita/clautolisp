@@ -47,6 +47,13 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (let ((policy (parse-policy "(alv-policy :schema 1 :preserved-functions (\"car\" \"f\"))")))
+    (flet ((ids (s) (mapcar #'finding-id (analysis-diagnostics (analyze-string s :advanced policy)))))
+      (assert (equal '("ALV-CALL-002") (ids "(unknown) (car) (cons)")))
+      (assert (equal '("ALV-CALL-002") (ids "(defun f (x) x) (unknown) (f)")))
+      (assert (null (ids "(unknown) (defun car () nil) (car)")))
+      (assert (null (ids "(defun run (/ car) (unknown) (car)) (run)")))
+      (assert (equal '("ALV-CALL-002") (ids "(setq f t) (unknown) (if f 1 (car))")))))
   (let ((path (namestring (asdf:system-relative-pathname "autolisp-validation" "tests/project/dynamic-load.lsp"))))
     (flet ((ids (column)
              (let* ((site (list path 1 column "factory.lsp"))

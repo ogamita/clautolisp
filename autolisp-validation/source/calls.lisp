@@ -204,6 +204,7 @@
         ;; Historical candidates are may-edges only. They never enter
         ;; lookup, arity verdicts, migration advice or executable data.
         (lost (make-hash-table :test 'equal))
+        (preserved (advanced-option analysis :preserved-functions))
         (uncertain nil)
         (loading nil)
         (generated 0)
@@ -225,12 +226,15 @@
     (labels
         ((invalidate (frames &optional (reason "Unresolved operator or execution effects"))
            (when reason (coverage-gap analysis reason))
+           ;; Only the current global callable may be protected. Explicit
+           ;; writes and dynamic bindings still follow normal lookup.
            (maphash (lambda (name cell)
-                      (let ((value (cell-result cell)))
-                        (when (or (definition-p value) (primitive-p value))
-                          (pushnew value (gethash name lost)))))
+                      (let* ((value (cell-result cell))
+                             (callable (or (definition-p value) (primitive-p value))))
+                        (unless (and callable (member name preserved :test #'string-equal))
+                          (when callable (pushnew value (gethash name lost)))
+                          (remhash name namespace))))
                     namespace)
-           (clrhash namespace)
            (dolist (frame frames)
              (loop for cell being the hash-values of (invocation-frame-cells frame)
                    for old = (cell-result cell)
