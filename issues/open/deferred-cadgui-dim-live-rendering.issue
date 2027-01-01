@@ -1,0 +1,48 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui live GUI: dimension rendering, zoom-to-fit, and associativity
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: FIDELITY
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: qt6-gui
+
+* Context
+
+Found by pjb driving the live =--mdi= GUI by hand on pfenny (Windows,
+runtime-load build), clautolisp 2.7.42, 2027-01-01 -- the on-screen behaviour the
+offscreen self-test suite cannot see (it gates on entity COUNT only, not on what
+is painted or on associativity). These are 2D-parity phase work, not
+selftest-ci. DIM itself runs correctly as a command (the object is picked, the
+dimension entity is created); the gaps are in the live view and the dimension's
+appearance / behaviour.
+
+* Findings
+
+1. No zoom-to-fit. The view does not fit the drawing (the logs show =haveFit=0=
+   throughout), so a DIM (or any geometry) can be too small / off-centre to see
+   and distinguish. A ZOOM Extents on first draw / on demand, and an auto-fit for
+   a fresh document, are wanted.
+
+2. Linear dimension of a horizontal line renders wrong. The arrows end up stacked
+   on a short VERTICAL segment rather than laid along the measured span; the
+   horizontal dimension line is there but reads as useless. Expected: extension
+   lines at the two endpoints, the dimension line offset parallel to the measured
+   direction, arrowheads at each end pointing outward along it.
+
+3. No measurement text. The dimension value (the number, with its unit / format
+   per DIMSTYLE) is not drawn on the dimension line.
+
+4. Not associative. Moving or stretching the measured line (grip edit) does not
+   update the dimension -- neither its geometry nor its value follows. Expected:
+   an associative dimension re-measures when its definition points move.
+
+5. After a DIM, clicking shows dashed rectangles (selection window / crossing
+   boxes). Confirm this is the intended pickbox/selection-window rubber-band and
+   not stray chrome.
+
+* Notes
+
+Likely spans the dimension-entity display list (how a DIM primitive is tessellated
+to canvas strokes + text), the view's fit logic, and dimension associativity
+(definition-point reactors). Size it against cadgui-3-2d-parity when that phase
+opens; capture here so the concrete observations are not lost.

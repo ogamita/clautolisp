@@ -1878,6 +1878,11 @@ host raises the save / file dialog, a TTY prompts, a batch with no input aborts 
 blocking. Previously a bare QUIT on a modified drawing did nothing. See the AutoLISP spec,
 /Command Entry: QUIT/.
 
+*2.7.43*: *cadgui GUI: File -> Quit and its shortcut now prompt to save.* The cadgui window's
+Quit menu item (and its Quit shortcut) runs the QUIT command instead of ending the program
+outright, so a modified drawing raises the "Save changes? [Yes/No/Cancel]" dialog and Cancel
+aborts -- previously Quit discarded unsaved changes without asking.
+
 *2.7.27*: *Dynamic blocks -- the alignment parameter.* A dynamic block can now carry an
 =:alignment= parameter: it rotates the WHOLE block (every member, no selection) about its
 base point by (value - base-angle) degrees, the outermost orientation applied after the

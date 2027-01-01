@@ -43,6 +43,24 @@ Measured: clautolisp 2.7.41, pipeline child 3271688691, job 19460188362
   =asdf:make-build= of a one-file system also returns NIL there.
 - Confirm the ECL on pfenny is a MinGW build with a working =ar= on PATH.
 
+* VERIFIED 2027-01-01 (pjb, manual on pfenny): the RUNTIME-LOAD GUI works
+
+Upgrade path 2 below is CONFIRMED viable. With a fresh checkout of qt6-gui,
+=bash build.sh= (no CADGUI_USE_LIB -- runtime asdf:load-system at startup, no
+make-build) LINKED on pfenny (MinGW ECL + Qt6), and =./cadgui-shell.exe --mdi=
+brought up the GUI. Interactive use works end to end: =_line= with picked points,
+idle-click pick-first select, grip grab + stretch (CLAL-GRIPEDIT), =_dim=, and
+=_quit= raising the real save-dialog request
+(=DOCUMENT B TYPE KEYWORD ... Save changes to B? [Yes/No/Cancel] ... DIALOG
+KEYWORD=). So the Windows block is SOLELY the frozen-lib make-build packaging --
+the C++/Qt6/ECL link and the whole GUI are fine. Windows users have a working
+path today (runtime-load; slow first start); the frozen lib is only the
+fast-start optimisation.
+
+(The DIM live-rendering fidelity gaps pjb saw there -- no zoom-to-fit, dimension
+orientation/measurement-text/associativity -- are 2D-parity phase work, not this
+packaging issue: see [[deferred-cadgui-dim-live-rendering]].)
+
 * Upgrade paths (lightest first)
 
 1. Diagnose on pfenny directly: run =build-cadgui-lib.lisp= by hand, inspect the

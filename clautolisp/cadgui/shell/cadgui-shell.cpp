@@ -2771,9 +2771,16 @@ private:
         aClose->setShortcut(QKeySequence::Close);
         QObject::connect(aClose, &QAction::triggered, this, [this] { cadgui_mdi_close_document(idx); });
         file->addSeparator();
-        QAction *aQuit = file->addAction("&Quit");              // app/view only: not bound
+        QAction *aQuit = file->addAction("&Quit");
         aQuit->setShortcut(QKeySequence::Quit);
-        QObject::connect(aQuit, &QAction::triggered, this, [] { QApplication::quit(); });
+        // Route Quit / the Quit shortcut through the QUIT command (the same path as
+        // typing it), so a modified drawing gets the "Save changes? [Yes/No/Cancel]"
+        // prompt and Cancel aborts -- rather than QApplication::quit() ending the
+        // program unconditionally and losing unsaved changes. QUIT resolves the save
+        // decisions, then its CADOR-EXIT-HOOK (cadgui-request-exit) posts
+        // QApplication::quit() on the Qt main thread.
+        QObject::connect(aQuit, &QAction::triggered, this,
+                         [this] { postDocEvalCommand("(command \"QUIT\")"); });
         QMenu *draw = mb->addMenu("&Draw");
         QAction *aLine = draw->addAction("&Line");              // mdi-menu/Draw/Line -> :draw-line
         QObject::connect(aLine, &QAction::triggered, this, [this] { postDocAction(":draw-line"); });
