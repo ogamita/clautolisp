@@ -4919,7 +4919,7 @@ off-baseline box keeps its true height."
 view: coupling-tilemode-cvport-viewport-access.)"
   (reset-autolisp-symbol-table)
   (dolist (form '("(graphscr)" "(textscr)" "(textpage)"
-                  "(redraw)" "(tablet)"))
+                  "(redraw)" "(tablet 0)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into)))))
 
 (test m2-cli-noops-string-return
@@ -4934,7 +4934,7 @@ view: coupling-tilemode-cvport-viewport-access.)"
 
 (test m2-error-mode-push-pop-lifo
   "*push-error-using-command* / *push-error-using-stack* / *pop-error-mode*
-form a LIFO stack returning the keyword names of pushed modes."
+each give T; one pop too many is an error (probe-unmeasured-functions.lsp)."
   (reset-autolisp-symbol-table)
   ;; Drain any state from earlier tests.
   (setf clautolisp.autolisp-builtins-core::*autolisp-error-mode-stack* nil)
@@ -4944,17 +4944,15 @@ form a LIFO stack returning the keyword names of pushed modes."
             (*push-error-using-stack*)
             (*pop-error-mode*)"
            :setup-fn #'install-core-into)))
-    (is (typep first-pop 'autolisp-symbol))
-    (is (string= "STACK" (autolisp-symbol-name first-pop))))
+    (is (string= "T" (autolisp-symbol-name first-pop)))
+    (is (equal '(:command) clautolisp.autolisp-builtins-core::*autolisp-error-mode-stack*)))
   (let ((second-pop
           (run-autolisp-string "(*pop-error-mode*)"
                                :setup-fn #'install-core-into)))
-    (is (typep second-pop 'autolisp-symbol))
-    (is (string= "COMMAND" (autolisp-symbol-name second-pop))))
-  (let ((third-pop
-          (run-autolisp-string "(*pop-error-mode*)"
-                               :setup-fn #'install-core-into)))
-    (is (null third-pop))))
+    (is (string= "T" (autolisp-symbol-name second-pop))))
+  (is (string= "T" (autolisp-symbol-name
+                    (run-autolisp-string "(vl-catch-all-error-p (vl-catch-all-apply '*pop-error-mode*))"
+                                         :setup-fn #'install-core-into)))))
 
 (test m2-help-returns-nil
   "(help) prints a one-liner and returns nil."
@@ -5867,7 +5865,7 @@ T."
 
 (test coverage-vl-bt-family
   "VL-BT prints a backtrace and returns nil; VL-BT-ON enables it
-and returns T; VL-BT-OFF disables and returns nil."
+and returns T; VL-BT-OFF disables and returns T."
   (reset-autolisp-symbol-table)
   ;; VL-BT is allowed to print to *error-output*; we only check the
   ;; return values to keep the test output clean.
@@ -5875,7 +5873,7 @@ and returns T; VL-BT-OFF disables and returns nil."
         (off (run-autolisp-string "(vl-bt-off)" :setup-fn #'install-core-into)))
     (is (typep on 'autolisp-symbol))
     (is (string= "T" (autolisp-symbol-name on)))
-    (is (null off))))
+    (is (string= "T" (autolisp-symbol-name off)))))
 
 (test coverage-vl-catch-all-error-stack
   "After a (vl-catch-all-apply) returns an error object, the
@@ -6032,21 +6030,19 @@ and returns the value of the last. Accepts both a single symbol and a list."
   (is (eql 3 (run-autolisp-string "(progn (setq a 1 b 2 c 3) (vlisp-import-symbol '(a b c)))"
                                   :setup-fn #'install-core-into))))
 
-(test m4-vlisp-import-exsubrs-returns-t
-  "VLISP-IMPORT-EXSUBRS — no-op, returns T."
+(test m4-vlisp-import-exsubrs-returns-its-argument
+  "VLISP-IMPORT-EXSUBRS — no-op, returns its first argument."
   (reset-autolisp-symbol-table)
-  (let ((r (run-autolisp-string "(vlisp-import-exsubrs)"
-                                :setup-fn #'install-core-into)))
-    (is (typep r 'autolisp-symbol))
-    (is (string= "T" (autolisp-symbol-name r)))))
+  (is (null (run-autolisp-string "(vlisp-import-exsubrs)" :setup-fn #'install-core-into)))
+  (is (eql 5 (run-autolisp-string "(vlisp-import-exsubrs 5)" :setup-fn #'install-core-into))))
 
-(test m4-vlisp-optimizer-returns-nil
-  "VLISP-OPTIMIZER returns nil (no optimiser to toggle/query)."
+(test m4-vlisp-optimizer-returns-its-flag
+  "VLISP-OPTIMIZER returns T or nil, as it is told."
   (reset-autolisp-symbol-table)
-  (is (null (run-autolisp-string "(vlisp-optimizer)"
+  (is (null (run-autolisp-string "(vlisp-optimizer nil)"
                                  :setup-fn #'install-core-into)))
-  (is (null (run-autolisp-string "(vlisp-optimizer t)"
-                                 :setup-fn #'install-core-into))))
+  (is (string= "T" (autolisp-symbol-name (run-autolisp-string "(vlisp-optimizer 1)"
+                                                              :setup-fn #'install-core-into)))))
 
 ;;;; ----- M5 missing-functions: core/misc rest -----
 
@@ -6463,16 +6459,11 @@ number a new drawing's only tiled viewport), full-screen corners."
     (is (equal '(0.0d0 0.0d0) (second first-entry)))
     (is (equal '(1.0d0 1.0d0) (third first-entry)))))
 
-(test m5-acdimenableupdate-returns-t
-  "(acdimenableupdate) and (acdimenableupdate <flag>) both return T."
+(test m5-acdimenableupdate-returns-nil
+  "(acdimenableupdate) and (acdimenableupdate <flag>) both return nil."
   (reset-autolisp-symbol-table)
-  (flet ((true-p (form)
-           (let ((r (run-autolisp-string form :setup-fn #'install-core-into)))
-             (and (typep r 'autolisp-symbol)
-                  (string= "T" (autolisp-symbol-name r))))))
-    (is (true-p "(acdimenableupdate)"))
-    (is (true-p "(acdimenableupdate t)"))
-    (is (true-p "(acdimenableupdate nil)"))))
+  (dolist (form '("(acdimenableupdate)" "(acdimenableupdate t)" "(acdimenableupdate nil)"))
+    (is (null (run-autolisp-string form :setup-fn #'install-core-into)))))
 
 (test m5-vl-registry-roundtrip
   "VL-REGISTRY-* delegate to the host: the mock host emulates the
@@ -6670,15 +6661,12 @@ representative call (complete-unit-tests.issue coverage backfill)."
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should return nil under the stub impl" form)))
 
-(test vl-stub-family-returns-true
-  "The untested T-returning VL-* stubs each return AutoLISP T
-(complete-unit-tests.issue)."
+(test vl-prompt-menus-return-nil
+  "The functions of the prompt menu return nil (probe-unmeasured-functions.lsp)."
   (reset-autolisp-symbol-table)
   (dolist (form '("(vl-hidepromptmenu)"
-                  "(vl-showpromptmenu)"))
-    (is (string= "T" (autolisp-symbol-name
-                      (run-autolisp-string form :setup-fn #'install-core-into)))
-        "~A should return AutoLISP T under the stub impl" form)))
+                  "(vl-showpromptmenu \"a\")"))
+    (is (null (run-autolisp-string form :setup-fn #'install-core-into)) "~A should return nil" form)))
 
 ;;;; ----- complete-unit-tests: VLE-* BricsCAD-extension stub coverage -----
 ;;;; (complete-unit-tests.issue) Backfill the untested VLE-* stubs flagged by

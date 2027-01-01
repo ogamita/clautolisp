@@ -61,7 +61,7 @@ sections (probes =sections= to =sections-8=).
 - Tables: margins, line styles, further contents, states, cell styles, column names, custom data, break heights and data types of rows
   are kept for the session, are not drawn, and a file and a copy lose them (the products write a =TABLECONTENT= and a =CELLSTYLEMAP=,
   which =ENTGET= does not show from the table). =SetTextStyle2= with the style there is makes it the cell's own in BricsCAD, not here.
-  =GetCellGridVisibility= of a line that =SetGridVisibility2= showed again is false in BricsCAD, true here. =TableStyleOverrides= of a
+  =TableStyleOverrides= of a
   BricsCAD table after =SetTextHeight= has 4 and 5, not 23. An empty cell of AutoCAD has the group 93 as 3 until it is changed itself,
   here as 7 after any change of the table. =GetTextStyleId= of a new cell style is not that of =Standard= in AutoCAD.
 - What a table says of its breaks (=BreaksEnabled=, =TableBreakHeight=, =BreakSpacing=...) is kept for the session: the table is drawn

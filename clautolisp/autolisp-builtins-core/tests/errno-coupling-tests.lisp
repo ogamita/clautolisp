@@ -203,7 +203,7 @@ Returns the context."
 (test errno-tablet-stub-sets-68
   (setup-mock-evaluation-context)
   (set-autolisp-errno 0)
-  (let ((result (clautolisp.autolisp-builtins-core::builtin-tablet)))
+  (let ((result (clautolisp.autolisp-builtins-core::builtin-tablet 0)))
     (is (null result))
     (is (eql 68 (autolisp-errno)))))
 

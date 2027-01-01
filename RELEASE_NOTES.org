@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.327 / alfe 2.6.327 /
-read-autolisp 2.6.327). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.328 / alfe 2.6.328 /
+read-autolisp 2.6.328). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2449,6 +2449,13 @@ drawing (~AddCustomInfo~, ~SetCustomByIndex~ and the like) take numbers and bool
 text. ~SetCustomByKey~ adds a key that is not there under the BricsCAD dialects; ~AddCustomInfo~ refuses an empty key, one that
 begins with a space and one with a comma under the AutoCAD dialects. ~SetCustomScale~ takes the text of a number. ~AddXRecord~
 without a name makes one under the BricsCAD dialects. The methods that change the draw order refuse ~nil~ for the objects.
+
+*2.6.328*: *Functions that no probe had called.* They now answer as AutoCAD 2022 and BricsCAD V25 do. ~vl-load-all~ of a file that
+is not there and ~vlax-queueexpr~ of what is no text are errors. ~*push-error-using-command*~, ~*push-error-using-stack*~ and
+~*pop-error-mode*~ give ~T~; one pop too many is an error, but ~T~ under the BricsCAD dialects. ~tablet~ wants 0, or 1 with four
+points; BricsCAD gives four points of zeros without a tablet. ~setview~ takes the viewport 0 for the current one. ~vl-bt-off~ gives
+~T~ when the trace was on. ~acdimenableupdate~, ~vl-hidepromptmenu~ and ~vl-showpromptmenu~ give ~nil~, ~vlisp-import-exsubrs~ its
+first argument, ~vlisp-optimizer~ what it was told.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
