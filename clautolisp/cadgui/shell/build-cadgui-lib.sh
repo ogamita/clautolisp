@@ -18,8 +18,19 @@ echo "build-cadgui-lib: clearing the ecl-* asdf cache for a clean cold build ...
 rm -rf "$HOME/.cache/common-lisp/ecl-"* 2>/dev/null || true
 { ulimit -s 262144 2>/dev/null || ulimit -s 131072 2>/dev/null || ulimit -s 65536 2>/dev/null || true; }
 cd "$root" || exit 3
+# The cold compile occasionally produces a corrupted generated C header and fails
+# -- seen on macOS ECL 24.5.10 compiling quicklisp's own http.lisp (the .eclh came
+# out with tokens mashed together: "cstatic", "cl_objestatic"). It is intermittent
+# (the same cold compile succeeds on retry), so on failure clear the (possibly
+# half-written) cache and try once more before giving up.
 ecl --norc --load "$here/build-cadgui-lib.lisp" </dev/null
 rc=$?
+if [ "$rc" -ne 0 ]; then
+  echo "build-cadgui-lib: ecl build failed ($rc); clearing the cache and retrying once" >&2
+  rm -rf "$HOME/.cache/common-lisp/ecl-"* 2>/dev/null || true
+  ecl --norc --load "$here/build-cadgui-lib.lisp" </dev/null
+  rc=$?
+fi
 if [ "$rc" -ne 0 ]; then echo "build-cadgui-lib: ecl build failed ($rc)"; exit "$rc"; fi
 
 # make-build names the monolithic archive after the primary system, and that name
