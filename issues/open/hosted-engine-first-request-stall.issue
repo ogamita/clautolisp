@@ -65,6 +65,12 @@ next occurrence:
 - =engine-alive=no=: the engine died. Check =engine-stderr.txt= in the
   kept workdir.
 
+* Less load since 2.6.325
+
+There was never a function vlax-sleep: each waiting engine spun on the clock and took a whole core
+([[file:../closed/deferred-idle-hosted-engine-cpu.issue][deferred-idle-hosted-engine-cpu]]). The engines of the suite loaded the machine themselves, which fits the hypothesis above but does not
+prove it. Since 2.6.325 they sleep.
+
 * Next steps
 
 1. Wait for a recurrence that carries the miss record.

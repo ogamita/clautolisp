@@ -417,6 +417,20 @@ fresh session. Returns (RESULT ERRNO-AFTER WARNING-TEXT)."
         (autolisp-runtime-error (c)
           (is (eq :sysvar-read-only (autolisp-runtime-error-code c))))))))
 
+(test the-clock-has-milliseconds
+  "DATE and CDATE have the milliseconds of the second."
+  (multiple-value-bind (date cdate)
+      (clautolisp.cador::%clock-values (encode-universal-time 30 20 13 5 1 2026) 250)
+    (is (< (abs (- date (+ 2461046 (/ (+ (* 13 3600) (* 20 60) 30.25d0) 86400)))) 1d-9))
+    (is (< (abs (- cdate 20260105.132030250d0)) 1d-8)))
+  (multiple-value-bind (time milliseconds) (clautolisp.cador::%wall-clock)
+    (is (<= (abs (- time (get-universal-time))) 1))
+    (is (<= 0 milliseconds 999)))
+  #+(or sbcl (and ccl (not windows-target)))
+  (is (loop repeat 20
+            thereis (progn (sleep 0.007)
+                           (plusp (nth-value 1 (clautolisp.cador::%wall-clock)))))))
+
 (test clock-sysvars-are-cached-within-a-millisecond
   ;; Deterministic (injected clock): two reads for the SAME millisecond
   ;; return the identical cached value with no recompute; a different

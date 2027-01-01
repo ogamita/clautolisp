@@ -294,7 +294,8 @@ the controls want an active form. Second value: what the renderer was sent."
    '((:select "Main" "Edit" 0) (:type "Main" "Edit" "ab")
      (:drop "Main" "Pick") (:wait 200) (:select "Main" "Pick" 1)
      (:select "Main" "One" 3) (:double-click "Main" "One")
-     (:select "Main" "Many" 0) (:select "Main" "Many" 2 t)
+     ;; the program sees the first choice before the second is made
+     (:select "Main" "Many" 0) (:wait 200) (:select "Main" "Many" 2 t)
      (:key "Main" :enter))
    (lambda ()
      (evaluate "(setq trace nil)

@@ -1491,6 +1491,49 @@ recognises a quit."
                     "the load call's value is dropped again")))))
       (delete-workdir workdir))))
 
+(test protocol-waiting-engine-sleeps-instead-of-spinning
+  "An engine that waits for a request sleeps: the loop that spins on the clock
+is not run (it took a whole core, deferred-idle-hosted-engine-cpu)."
+  (let ((binary (clautolisp-engine-binary)))
+    (if (not binary)
+        (is (null (clautolisp-engine-binary))
+            "clautolisp-sbcl not present; hosted-runtime test skipped.")
+        (dolist (dialect '("strict" "autocad-2022" "bricscad-v26"))
+          (let ((workdir (make-test-workdir "hosted-idle"))
+                (engine nil))
+            (unwind-protect
+                 (multiple-value-bind (session path)
+                     (emit-run-common-with-real-runtime workdir :dialect dialect)
+                   (set-environment-variable "TRUSTEDPATHS"
+                                             (trustedpaths-spec workdir))
+                   (setf engine (uiop:launch-program
+                                 (hosted-engine-command binary "-norc" "-q"
+                                       "--dialect" dialect
+                                       "-l" (namestring path))
+                                 :output nil :error-output nil))
+                   (is (alfe.protocol.file:wait-for-status-prefix
+                        session "READY" :timeout 60))
+                   (alfe.protocol.file:send-stdin
+                    session
+                    "(defun autolisp-busy-wait-ms (ms) (setq *idle-spun* T))")
+                   (is (alfe.protocol.file:wait-for-status-prefix
+                        session "DONE 1 OK" :timeout 30))
+                   ;; The engine waits for the next request meanwhile.
+                   (sleep 0.5)
+                   (alfe.protocol.file:send-stdin
+                    session "(print (if *idle-spun* \"SPUN\" \"SLEPT\"))")
+                   (is (alfe.protocol.file:wait-for-status-prefix
+                        session "DONE 2 OK" :timeout 30))
+                   (is (search "SLEPT"
+                               (alfe.protocol.file:read-file-as-string
+                                (alfe.protocol.file:protocol-session-stdout-path
+                                 session)))
+                       "~A spins on the clock" dialect))
+              (when engine
+                (ignore-errors (uiop:terminate-process engine :urgent t))
+                (ignore-errors (uiop:wait-process engine)))
+              (delete-workdir workdir)))))))
+
 (test protocol-signalling-form-is-reported-fail-not-ok
   "Acceptance, with a real AutoLISP engine and no CAD: clautolisp
 hosts the emitted run-common.lsp, and a form that signals is published

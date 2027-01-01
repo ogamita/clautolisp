@@ -339,7 +339,8 @@ autolisp-string wrapper, others are returned as-is."
 ;;;
 ;;; DATE  — local date+time as a Julian day number plus the fraction of
 ;;;         the day elapsed since local midnight.
-;;; CDATE — the same instant as the decimal YYYYMMDD.HHMMSS.
+;;; CDATE — the same instant as the decimal YYYYMMDD.HHMMSS, followed by
+;;;         the milliseconds.
 ;;; MILLISECS — milliseconds since the engine process started (a
 ;;;         monotonic tick; the headless analogue of the host uptime).
 ;;;
@@ -389,18 +390,41 @@ autolisp-string wrapper, others are returned as-is."
   "Milliseconds since the engine process started (monotonic)."
   (floor (* 1000 (get-internal-real-time)) internal-time-units-per-second))
 
+(defun %wall-clock ()
+  "The time by the clock: the universal time and the milliseconds of its
+second. The milliseconds are 0 where the Lisp does not give them."
+  (flet ((since-1970 (seconds microseconds)
+           (values (+ seconds (encode-universal-time 0 0 0 1 1 1970 0))
+                   (min 999 (floor microseconds 1000)))))
+    #+sbcl (multiple-value-call #'since-1970 (sb-ext:get-time-of-day))
+    #+(and ccl (not windows-target))
+    (ccl:rlet ((now :timeval))
+      (ccl::gettimeofday now)
+      (since-1970 (ccl:pref now :timeval.tv_sec) (ccl:pref now :timeval.tv_usec)))
+    #-(or sbcl (and ccl (not windows-target)))
+    (progn #'since-1970 (values (get-universal-time) 0))))
+
+(defun %clock-values (universal-time milliseconds)
+  "DATE and CDATE of an instant."
+  (multiple-value-bind (sec min hour day month year)
+      (decode-universal-time universal-time)
+    (values (coerce (+ (%gregorian-julian-day-number year month day)
+                       (/ (+ (* 1000 (+ (* hour 3600) (* min 60) sec)) milliseconds)
+                          86400000))
+                    'double-float)
+            (coerce (+ (* year 10000) (* month 100) day
+                       (/ (+ (* 1000 (+ (* hour 10000) (* min 100) sec)) milliseconds)
+                          1000000000))
+                    'double-float))))
+
 (defun %refresh-clock-cache (now-millis)
   "Recompute all three clock values for NOW-MILLIS from a single
-universal-time read, so DATE and CDATE always describe the same instant."
-  (multiple-value-bind (sec min hour day month year)
-      (decode-universal-time (get-universal-time))
+read of the clock, so DATE and CDATE always describe the same instant."
+  (multiple-value-bind (date cdate)
+      (multiple-value-call #'%clock-values (%wall-clock))
     (let ((c *clock-cache*))
-      (setf (clock-cache-date c)
-            (+ (%gregorian-julian-day-number year month day)
-               (/ (+ (* hour 3600) (* min 60) sec) 86400.0d0))
-            (clock-cache-cdate c)
-            (+ (coerce (+ (* year 10000) (* month 100) day) 'double-float)
-               (/ (+ (* hour 10000) (* min 100) sec) 1.0d6))
+      (setf (clock-cache-date c) date
+            (clock-cache-cdate c) cdate
             (clock-cache-millisecs c) now-millis
             (clock-cache-millis c) now-millis))))
 

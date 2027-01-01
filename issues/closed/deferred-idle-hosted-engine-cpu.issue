@@ -1,0 +1,46 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-idle-hosted-engine-cpu: an engine waiting for requests uses 45 % of a core
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: performance
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-28
+
+* Observation
+
+On 2026-12-28 six orphaned =clautolisp-sbcl= engines
+([[file:hosted-engine-orphans-after-killed-parent.issue][hosted-engine-orphans-after-killed-parent]]) had nothing to do but poll in
+=autolisp-protocol-server-loop= (100 ms per turn), and each used about 45 % of
+a core on the macOS runner. A loop that sleeps should use close to nothing.
+
+* To do
+
+- Measure an idle engine: one hosted by the file-protocol tests, left at READY.
+- Find where the time goes: the sleep itself (is it a busy wait?), the reading
+  of the protocol files, or the interpretation.
+- A test that bounds the processor time of an engine that waits.
+
+* Done (2.6.325, 2027-01-01)
+
+Measured on Linux with =/proc/PID/stat= during 8 s: an engine left at READY used 100 % of a core, under the dialects clautolisp,
+autocad-2026 and bricscad-v26 alike.
+
+The time went to the "sleep". =autolisp-protocol-sleep-ms= and =autolisp-sleep-ms= (=autolisp-front-end/source/runtime/=) looked for
+a function VLAX-SLEEP with ATOMS-FAMILY and fell back on =autolisp-busy-wait-ms=, which reads DATE in a loop. There is no VLAX-SLEEP in
+clautolisp, nor in AutoCAD 2022, BricsCAD V25 or V27 (=probes/sunset/results/all-functions-*.txt=), so the fallback always ran, in the
+CADs too. The functions that sleep are ACET-SYS-SLEEP (both products, clautolisp) and SLEEP (BricsCAD, clautolisp); they are tried
+in that order, and the loop on the clock is the last resort. That loop now also ends when the clock goes back.
+
+In clautolisp DATE changed only once in a second, so that each turn of 100 ms lasted up to a second. DATE and CDATE have the
+milliseconds now (=%wall-clock= in =cador/source/sysvar-api.lisp=).
+
+With the quicker answers a fault of alfe showed: =run-detached-phase= lost the exit code of a =--then= driver that had ended when it saw
+the session resumed. =finish-detached-driver= takes it now.
+
+After: 0 to 1 % of a core under the four dialects clautolisp, strict, autocad-2026 and bricscad-v26.
+
+Test: =protocol-waiting-engine-sleeps-instead-of-spinning= replaces the loop on the clock of a hosted engine by a function that
+leaves a mark, lets the engine wait, and asks for the mark. It does not measure the processor time, which depends on the machine.
+
+Not measured: the processor time of the CADs, and how long ACET-SYS-SLEEP really waits in them.

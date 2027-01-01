@@ -1,5 +1,5 @@
 (if (not (boundp '*autolisp-protocol-yield-mode*))
-  (setq *autolisp-protocol-yield-mode* "VLAX-SLEEP"))
+  (setq *autolisp-protocol-yield-mode* "SLEEP"))
 
 (if (not (boundp '*autolisp-protocol-yield-ms*))
   (setq *autolisp-protocol-yield-ms* 100))
@@ -225,18 +225,9 @@
   (setq *AUTOLISP_PROTOCOL_REQUEST_TEXT* alfe--acc)
   (autolisp-protocol-read-from-text alfe--acc))
 
-;; See autolisp-host-has-fn / autolisp-delay-ms in the bootstrap (loaded
-;; first): probe vlax-sleep's existence rather than trusting
-;; vl-catch-all-apply to trap an undefined-symbol error, which it cannot.
-;; On AutoCAD (no vlax-sleep) this degrades to the DELAY command.
-(defun autolisp-protocol-sleep-ms (alfe--ms / alfe--r)
-  (if (autolisp-host-has-fn "VLAX-SLEEP")
-    (progn
-      (setq alfe--r (vl-catch-all-apply 'vlax-sleep (list alfe--ms)))
-      (if (vl-catch-all-error-p alfe--r)
-        (autolisp-delay-ms alfe--ms)))
-    (autolisp-delay-ms alfe--ms))
-  nil)
+;; See autolisp-sleep-ms in the bootstrap (loaded first).
+(defun autolisp-protocol-sleep-ms (alfe--ms)
+  (autolisp-sleep-ms alfe--ms))
 
 (defun autolisp-protocol-yield-ms ()
   (if (and (boundp '*autolisp-protocol-yield-ms*)
@@ -248,17 +239,12 @@
   (if (and (boundp '*autolisp-protocol-yield-mode*)
            *autolisp-protocol-yield-mode*)
     (strcase *autolisp-protocol-yield-mode*)
-    "VLAX-SLEEP"))
+    "SLEEP"))
 
 (defun autolisp-protocol-yield (/ alfe--mode alfe--ms alfe--r)
   (setq alfe--mode (autolisp-protocol-yield-mode))
   (setq alfe--ms (autolisp-protocol-yield-ms))
   (cond
-    ((= alfe--mode "SLEEP")
-      (if (or (not (autolisp-host-has-fn "SLEEP"))
-              (vl-catch-all-error-p
-                (vl-catch-all-apply 'sleep (list alfe--ms))))
-        (autolisp-protocol-sleep-ms alfe--ms)))
     ((= alfe--mode "GRREAD")
       ;; Experimental: grread may let BricsCAD process UI messages,
       ;; but host behavior can differ and it may still block.

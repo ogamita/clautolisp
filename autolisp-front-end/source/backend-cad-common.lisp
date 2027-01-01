@@ -1680,12 +1680,14 @@ the CAD's READY N once resumed (NIL otherwise)."
                (setf outcome (if (eq outcome :timeout) :timeout :not-resumed))
                (setf *detached-outcome* outcome)
                (return-from run-detached-phase (values outcome nil)))))
-      (when (and driver (uiop:process-alive-p driver))
-        (if (eq outcome :resumed)
-            ;; Possibly inside SendCommand "ALFE-RESUME ": finished after the
-            ;; close contract (FINISH-DETACHED-DRIVER).
-            (setf *detached-driver-process* driver)
-            (stop-detached-driver driver))))
+      (when driver
+        (cond ((eq outcome :resumed)
+               ;; Possibly inside SendCommand "ALFE-RESUME ": finished after the
+               ;; close contract (FINISH-DETACHED-DRIVER). One that has just
+               ;; ended goes there too, for its exit code.
+               (setf *detached-driver-process* driver))
+              ((uiop:process-alive-p driver)
+               (stop-detached-driver driver)))))
     (setf *detached-outcome* outcome)
     (if (eq outcome :cad-died)
         (values outcome nil)
