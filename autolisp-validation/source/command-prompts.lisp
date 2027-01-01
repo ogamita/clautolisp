@@ -73,3 +73,30 @@
                              (prompt-point-p (first tail) (first data))
                              (or (option-number-p (second tail))
                                  (prompt-expression-p (second tail) (second data))))))))))))
+
+(defun resource-dialogue-p (analysis name args values issue)
+  ;; Cador %cmd-linetype, %cmd-rename, %cmd-purge and
+  ;; %unavailable-file-command. A path argument never causes host I/O.
+  (flet ((text-at (i) (prompt-text-p (nth i args) (nth i values)))
+         (choice (options) (reference-choice analysis name (first args) options)))
+    (cond
+      ((equal name "NETLOAD") (and (= 1 (length args)) (text-at 0)))
+      ((member name '("LINETYPE" "-LINETYPE") :test #'equal)
+       (and (= 4 (length args)) (choice '(("LOAD" "_L" "_LOAD")))
+            (text-at 1) (or (text-at 2) (equal "" (string-literal (third args))))
+            (equal "" (string-literal (fourth args)))))
+      ((member name '("RENAME" "-RENAME") :test #'equal)
+       (and (= 3 (length args)) (choice '(("BLOCK" "_B" "_BL" "_BLOCK")))
+            (text-at 1) (text-at 2)))
+      ((equal name "-PURGE")
+       (when (and (or (= 3 (length args))
+                      (and (= 4 (length args)) (equal "" (string-literal (fourth args)))))
+                  (choice '(("BLOCKS" "_B" "_BL" "_BLOCKS")))
+                  (text-at 1)
+                  (member (string-literal (third args)) '("_N" "_NO") :test #'equalp))
+         ;; Yes would start per-object prompts. No completes the sequence.
+         (when (fourth args)
+           (funcall issue "ALV-CMD-010" (fourth args)
+                    "After -PURGE Blocks and No, the extra Return can reach the next prompt"
+                    :warning))
+         t)))))

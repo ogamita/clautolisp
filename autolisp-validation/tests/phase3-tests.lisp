@@ -47,6 +47,22 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (flet ((complete (text)
+           (not (member "Unknown command prompt contract"
+                        (analysis-gaps (analyze-string text :advanced t)) :test #'equal))))
+    (dolist (text '("(command-s \"._netload\" dll)"
+                    "(command-s \"._linetype\" \"_L\" pattern (findfile path) \"\")"
+                    "(command-s \"._rename\" \"_bl\" old (strcat old \"-old\"))"
+                    "(command-s \"._-purge\" \"_B\" name \"_N\" \"\")"
+                    "(command-s \"_-PURGE\" \"_Blocks\" \"*\" \"_No\")"))
+      (assert (complete text)))
+    (dolist (text '("(command-s \"_netload\" \"\")" "(command-s \"_NETLOAD\" 1)"
+                    "(command-s \"_linetype\" \"_L\" name file)"
+                    "(command-s \"_rename\" \"_bl\" old)" "(command-s \"_rename\" \"_BAD\" old new)"
+                    "(command-s \"_-purge\" \"_B\" name \"_Y\")"))
+      (assert (not (complete text)))))
+  (assert (command-hit "ALV-CMD-010" "(command-s \"_-purge\" \"_B\" name \"_N\" \"\")" "strict"))
+  (assert (not (command-hit "ALV-CMD-010" "(command-s \"_-purge\" \"_B\" name \"_N\")" "strict")))
   (flet ((complete (text &optional (target "strict"))
            (not (member "Unknown command prompt contract"
                         (analysis-gaps (analyze-string text :dialect target :advanced t)) :test #'equal))))
