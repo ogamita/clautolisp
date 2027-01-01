@@ -50,6 +50,7 @@ Without a list ALV-PROJ-006 warns on a dynamic pathname. Known relative
 .B \-\-advanced
 Enable bounded value and effect checks, metrics and configured project
 checks with correctness. Unknown effects may give exit status 2.
+ALV checks whether COMMAND-S UNDO Back can ask for confirmation.
 ALV recognizes the no-argument COMMAND-S call.
 ALV checks STYLE and -STYLE dimensions and orientation answers in COMMAND-S.
 ALV checks named resource prompts and flags an extra Return after -PURGE Blocks No.

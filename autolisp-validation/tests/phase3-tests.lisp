@@ -47,6 +47,23 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (let ((mark "(command-s \"._UNDO\" \"_Mark\")")
+        (back "(command-s \"._UNDO\" \"_Back\")"))
+    (dolist (target '("strict" "clautolisp" "autocad-2022" "bricscad-v26"))
+      (flet ((warns (&rest forms)
+               (command-hit "ALV-CMD-005" (apply #'concatenate 'string forms) target)))
+        (assert (warns back))
+        (assert (not (warns mark back)))
+        (assert (warns mark back back))
+        (assert (not (warns mark mark back back)))
+        (assert (warns "(if flag " mark ")" back))
+        (assert (warns mark "(external)" back))
+        (assert (not (warns "(command-s \"_UNDO\" \"_Back\" \"_No\")"))))
+      (assert (not (member "Unknown command prompt contract"
+                           (analysis-gaps (analyze-string back :advanced t :dialect target))
+                           :test #'equal)))))
+  (assert (command-hit "ALV-CMD-010"
+                       "(command-s \"_undo\" \"_M\") (command-s \"_undo\" \"_B\" \"_N\")"))
   ;; Error-processing catalogue, case 402.
   (dolist (dialect '("strict" "autocad-2022" "bricscad-v25" "bricscad-v26" "clautolisp"))
     (let ((a (analyze-string "(command-s)" :advanced t :dialect dialect)))

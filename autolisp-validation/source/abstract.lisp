@@ -105,8 +105,7 @@
 
 (defun complete-command-input-p (analysis args values issue)
   ;; AutoLISP Spec command entries, Argument Sequence. Only recognize
-  ;; terminal alternatives. UNDO Back can ask for confirmation, for
-  ;; instance. Prompt completion says nothing about drawing success.
+  ;; terminal alternatives. Prompt completion does not prove drawing success.
   (let ((name (protocol-command analysis (first args)))
         (option (string-literal (second args))))
     (cond
@@ -118,7 +117,7 @@
       ((and (named-p (first args) "NIL") (null (rest args))) t)
       ((/= 2 (length args)) nil)
       ((equal name "UNDO")
-       (member option '("_BEGIN" "_END" "_MARK") :test #'string-equal))
+       (member option '("_BEGIN" "_END") :test #'string-equal))
       ((equal name "UCS")
        (member option '("_W" "_WORLD" "_P" "_PREVIOUS") :test #'string-equal))
       ((equal name "UNDEFINE") (protocol-command analysis (second args)))
@@ -443,7 +442,10 @@
                   ((member op '("WHILE" "REPEAT" "FOREACH") :test #'equal)
                    (loop-value op args s))
                   (t
-                   (let* ((values (loop for a in args collect (evaluate a s))) (v (first values)))
+                   (let* ((values (loop for a in args collect (evaluate a s))) (v (first values))
+                          (undo (and (equal op "COMMAND-S")
+                                     (equal "UNDO" (protocol-command analysis (first args)))))
+                          (marks (and undo (getf (effect-state-facts s) :prompt-undo-marks 0))))
                      (when (and (equal op "C:PSTSCALE") (null args)
                                 (member (command-target analysis) '(:autocad-2022 :bricscad-v25 :bricscad-v27))
                                 (unshadowed-name-p analysis owner op)
@@ -775,6 +777,7 @@
                                              (eq tail (cddr args))) nil)
                                        ((not (equal "" (string-literal (first tail))))
                                         (gap "Unknown LINE prompt input")))))
+                              ((and undo (undo-dialogue-p analysis args marks s #'issue)))
                               ((not (complete-command-input-p analysis args values #'issue))
                                (gap "Unknown command prompt contract")))
                         :unknown)

@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+ALV-CMD-005 warns when COMMAND-S UNDO Back has no answer and alva cannot establish an available mark. Without a mark the CAD may ask to undo everything. Check UNDOMARKS before rollback. ALV-CMD-010 warns about an extra confirmation after a tracked mark. Opaque calls can invalidate the evidence for a mark.
+
 An unshadowed =(command-s)= takes no prompt input and returns NIL on normal completion. An expression such as =(command-s cmd)= still needs a known command name.
 
 For STYLE and -STYLE, alva checks nonnegative height, positive width, an oblique angle between -85 and 85 degrees, and the orientation answers. The strict dialect accepts two or three orientation answers for an unspecified font type. With :option-locale "fr_FR", the annotative sequence A O O is recognized structurally. This does not certify local shortcuts on a particular CAD release or predict whether a dialog opens.
@@ -244,7 +246,7 @@ ERASE, COPYBASE, ROTATE, -BLOCK, CHANGE Properties and DRAWORDER recognize named
 
 Use =--profile architecture= with =(alv-policy :schema 1 :redefinition-policy "forbid")= to enable ALV-BIND-008. It warns at a DEFUN or DEFUN-Q that replaces a known global source function, including inside LOAD or a called lambda. A declaration after / protects the outer definition. Uncalled bodies, first definitions and uncertain prior bindings produce no warning. Omitting the policy permits intentional replacements.
 
-COMMAND-S recognizes U, UNDO Begin, End and Mark, UCS World and Previous, UNDEFINE with a known command name, POINT and PASTECLIP with a literal point, and cancellation by a single NIL. The checker verifies the input sequence only. For example, UNDO Back can ask for confirmation, so it remains uncertain.
+COMMAND-S recognizes U, UNDO Begin, End and Mark, UCS World and Previous, UNDEFINE with a known command name, POINT and PASTECLIP with a literal point, and cancellation by a single NIL. The checker verifies the input sequence only.
 
 A local function lost after opaque code stays a candidate only for that invocation. A call whose arguments may replace its target no longer counts as a definite invocation. Strict, lax and clautolisp also check the arity of GETENV, VL-CATCH-ALL-APPLY and VL-CATCH-ALL-ERROR-P.
 

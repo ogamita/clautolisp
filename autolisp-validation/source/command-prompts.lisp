@@ -135,3 +135,33 @@
                    (t (<= 5 (length tail) 6)))
              height (<= 0 height) width (plusp width) angle (<= -85 angle 85)
              (every #'answer (cdddr tail)))))))
+
+(defun undo-dialogue-p (analysis args marks state issue)
+  ;; Cador undo.lisp %cmd-undo and undo-tests.lisp: Back consumes one
+  ;; mark. Without one it asks whether to undo everything. Only carry
+  ;; marks across paths that preserve the drawing facts.
+  (let ((choice (reference-choice analysis "UNDO" (second args)
+                                  '(("MARK" "_M" "_MARK") ("BACK" "_B" "_BACK")))))
+    (flet ((remember (n)
+             (when (plusp n)
+               (setf (effect-state-facts state)
+                     (list* :prompt-undo-marks n (effect-state-facts state))))
+             t))
+      (cond
+        ((and (equal choice "MARK") (= 2 (length args))) (remember (1+ marks)))
+        ((and (equal choice "BACK")
+              (or (= 2 (length args))
+                  (and (= 3 (length args))
+                       (member (string-literal (third args))
+                               '("_Y" "_YES" "_N" "_NO") :test #'equalp))))
+         (cond ((plusp marks)
+                (when (third args)
+                  (funcall issue "ALV-CMD-010" (third args)
+                           "UNDO Back reaches a mark. The confirmation can reach the next prompt"
+                           :warning))
+                (remember (1- marks)))
+               ((null (third args))
+                (funcall issue "ALV-CMD-005" (second args)
+                         "Without a mark, UNDO Back may ask to undo everything. Check UNDOMARKS before rollback"
+                         :warning)))
+         t)))))
