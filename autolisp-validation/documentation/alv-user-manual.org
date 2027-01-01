@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+With --advanced, use =:load-sites (("main.lsp" 9 5 "../plugin/plugin.prv"))= when a compiled module has a matching source project. The manifest is resolved relative to the caller. Members are analyzed at the call in project order. A separate VLX namespace remains opaque. The compiled result is unknown. A conditional LOAD does not guarantee that its exports are bound on every path.
+
 In an advanced policy, :entry-points (:commands "callback") adds all known zero-argument C: commands to named entry points. Commands are analyzed independently after initialization. This does not assume that a lost binding survives an opaque operation. In JSON, each metrics row includes the definition line and context. The value invoked means the body was analyzed, replaced denotes a superseded definition and unvisited means no invocation was recorded. These are static observations.
 
 When a recursive call can no longer be summarized, the coverage report names the recursive function and the operation, file, line and column responsible for the loss of bindings. A recursive reference to the same enclosing local function and a declared external write set can be followed without clearing unrelated bindings.

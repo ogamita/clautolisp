@@ -56,7 +56,7 @@
       (list (project-text (field-of fields "NAME"))
             (mapcar #'project-text (children (field-of fields "DEPENDS-ON"))) fields))))
 
-(defun project-plan (analysis path)
+(defun project-plan (analysis path &optional runtime-owner)
   (let ((root (uiop:pathname-directory-pathname (truename path)))
         metadata files descriptors edges exports assumptions encodings namespaces)
     (labels
@@ -79,6 +79,8 @@
              (cond ((descriptor-p file) (descriptor file))
                    ((not (string-equal "lsp" (pathname-type file))) (push file assumptions))
                    (t
+                    (when runtime-owner
+                      (pushnew file (analysis-runtime-inputs runtime-owner) :test #'equal))
                     (when (member file files :test #'string-equal) (error "Duplicate source ~A" file))
                     (push file files)
                     (when encoding
@@ -112,6 +114,8 @@
                           (or (field-of attrs "ENCODING") (field-of fields "ENCODING")))))
               #'dependency)))
          (descriptor (file)
+           (when runtime-owner
+             (pushnew file (analysis-runtime-inputs runtime-owner) :test #'equal))
            (when (member file descriptors :test #'equal) (error "Repeated descriptor ~A" file))
            (push file descriptors)
            (let* ((dir (uiop:pathname-directory-pathname file))
@@ -156,6 +160,18 @@
       (list :files (reverse files) :descriptors (reverse descriptors) :edges (reverse edges)
             :metadata metadata :exports (reverse exports) :namespaces namespaces :encodings encodings
             :assumptions assumptions))))
+
+(defun runtime-project-plan (analysis file)
+  ;; Descriptors are inputs, but not startup units or AutoLISP forms.
+  (handler-case
+      (let* ((index (make-analysis :dialect (analysis-dialect analysis)))
+             (plan (project-plan index file analysis)))
+        (dolist (finding (analysis-diagnostics index))
+          (push finding (analysis-diagnostics analysis)))
+        (unless (analysis-diagnostics index) plan))
+    (error (condition)
+      (add-finding analysis "ALV-PROJ-103" (princ-to-string condition) :path file)
+      nil)))
 
 (defun analyze-files (paths &rest options &key (dialect "strict") &allow-other-keys)
   (unless (some #'descriptor-p paths)

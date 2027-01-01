@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Reuse project-plan for explicitly mapped PRJ and PRV files. Cache validated plans per analysis, protect descriptors and member inputs against report overwrites, and reuse the runtime source reader for indexing and repeated evaluation. Refuse to flatten separate namespaces and unverified providers.
+
 Snapshot zero-argument source commands in the final namespace, sort them by canonical name and skip explicit duplicates. Do not recover lost candidates. Derive the metrics context from recorded invocations, including zero arguments, then replacement status. An unvisited body is not necessarily dead code.
 
 Close recursive effect sets over source definitions and explicit external writes. Reuse an enclosing dynamic binding only for the identical recursive target. Invalidate conservatively for opaque dispatch, dynamic SET, unbounded indirect effects or code loading. Retain the triggering occurrence for the coverage report.

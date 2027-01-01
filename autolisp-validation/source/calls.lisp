@@ -214,6 +214,7 @@
         (preserved (advanced-option analysis :preserved-functions))
         (uncertain nil)
         (loading nil)
+        (runtime-plans (make-hash-table :test 'equal))
         (generated 0)
         (remaining (advanced-option analysis :max-visits)))
     (loop for (name . arity) in (append (dialect-signatures (analysis-dialect analysis))
@@ -371,6 +372,20 @@
                     (invalidate frames "Recursive or excessive LOAD chain"))
                    (t (push forms loading)
                       (unwind-protect (sequence-of forms frames caller) (pop loading))))))
+         (load-project (file frames caller)
+           (let ((plan (or (gethash file runtime-plans)
+                           (setf (gethash file runtime-plans) (runtime-project-plan analysis file)))))
+             (cond ((null plan) (invalidate frames "Invalid runtime project"))
+                   ((some #'cdr (getf plan :namespaces))
+                    (invalidate frames "Runtime project requires a separate namespace"))
+                   ((getf plan :assumptions)
+                    (invalidate frames "Unverified runtime project provider"))
+                   (t
+                    (dolist (member (getf plan :files))
+                      (load-one member frames caller))
+                    ;; A source manifest gives no contract for the compiled
+                    ;; module's return value.
+                    :unknown))))
          (source-load (file form frames caller use)
            (let* ((names (possible-strings file))
                   (path (clautolisp.autolisp-reader:source-span-source-name (object-span form)))
@@ -387,8 +402,12 @@
              ;; A site supplies the runtime source only at this exact
              ;; unresolved LOAD. Keep automatic resolution authoritative.
              (when (and load-reader (stringp (fourth site)) (not (some #'identity paths)))
-               (let ((source (merge-pathnames (fourth site) (uiop:pathname-directory-pathname path))))
-                 (return-from source-load (load-one (when (uiop:file-exists-p source) (namestring (truename source))) frames caller))))
+               (let* ((source (merge-pathnames (fourth site) (uiop:pathname-directory-pathname path)))
+                      (file (when (uiop:file-exists-p source) (namestring (truename source)))))
+                 (return-from source-load
+                   (if (and file (descriptor-p file))
+                       (load-project file frames caller)
+                       (load-one file frames caller)))))
              (when (and (not load-files) (or (not names) (and (rest names) missing))
                         (not (gethash form reported)))
                (setf (gethash form reported) '(:dynamic-load))

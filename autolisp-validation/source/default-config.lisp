@@ -18,6 +18,7 @@
   ;; :preserved-functions (\"LOAD\")  ;; --advanced
   ;; Include :commands to analyze known zero-argument C: commands.
   ;; :entry-points (\"C:RUN\")  ;; --advanced
+  ;; A shared-namespace .prj or .prv may replace the .lsp path.
   ;; For an opaque LOAD, replace the source string with (:writes (\"root\")).
   ;; :load-sites ((\"main.lsp\" 9 5 \"../lib/plugin.lsp\"))  ;; --advanced
   ;; :external-functions ((\"path-of\" 1 :writes (\"root\")))  ;; --advanced

@@ -1,0 +1,1 @@
+(prv-def (:separate-namespace . T) (:load-file-list (:prj "sample.prj")))

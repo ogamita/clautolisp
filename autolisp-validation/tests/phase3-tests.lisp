@@ -47,6 +47,17 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (let ((path (namestring (asdf:system-relative-pathname "autolisp-validation" "tests/project/dynamic-load.lsp"))))
+    (dolist (name '("sample.prj" "sample.prv"))
+      (let* ((site (list path 1 11 name))
+             (policy (parse-policy (format nil "(alv-policy :schema 1 :load-sites (~S))" site)))
+             (a (analyze-files (list path) :advanced policy)))
+        (assert (equal '("ALV-CALL-002") (mapcar #'finding-id (analysis-diagnostics a))))
+        (assert (find name (analysis-runtime-inputs a) :key #'file-namestring :test #'equal))
+        (assert (equal '("dynamic-load.lsp" "a.lsp" "b.lsp") (mapcar #'file-namestring (analysis-units a))))))
+    (let ((a (analyze-files (list path) :advanced (list :load-sites (list (list path 1 11 "separate.prv"))))))
+      (assert (equal (list path) (analysis-units a)))
+      (assert (member "Runtime project requires a separate namespace" (analysis-gaps a) :test #'equal))))
   (let* ((policy (parse-policy "(alv-policy :schema 1 :entry-points (:commands \"c:a\"))"))
          (a (analyze-string "(defun c:a () (setq c:b nil)) (defun c:b () (car)) (defun c:x (arg) (cons)) (defun private () (car))"
                             :advanced policy)))

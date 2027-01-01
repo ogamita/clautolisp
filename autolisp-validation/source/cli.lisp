@@ -178,6 +178,7 @@
                                          :check-calls (not (string= profile "syntax-preview"))
                                          :load-files (reverse load-files) :external-format encoding)))
             (check-destinations (append load-files (getf policy :policy-files) (analysis-units analysis)
+                                        (analysis-runtime-inputs analysis)
                                         (getf (analysis-project analysis) :descriptors))
                                 output junit format)
             (apply-policy analysis policy)

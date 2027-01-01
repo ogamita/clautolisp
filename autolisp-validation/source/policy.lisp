@@ -1376,7 +1376,7 @@
         (destructuring-bind (caller line column source) row
           (unless (and (stringp caller) (plusp (length caller))
                        (typep line '(integer 1 *)) (typep column '(integer 1 *))
-                       (or (and (stringp source) (string-equal "lsp" (pathname-type source)))
+                       (or (and (stringp source) (member (pathname-type source) '("lsp" "prj" "prv") :test #'string-equal))
                            (and (listp source) (= 2 (length source)) (eq :writes (first source))
                                 (listp (second source))
                                 (every (lambda (item) (and (stringp item) (plusp (length item))))
