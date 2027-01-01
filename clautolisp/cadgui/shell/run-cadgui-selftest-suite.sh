@@ -33,7 +33,9 @@ echo "=== cadgui-selftest-suite: link the frozen shell ==="
 CADGUI_USE_LIB=1 bash "$here/build.sh" || { echo "cadgui-selftest-suite: shell link failed" >&2; exit 2; }
 
 echo "=== cadgui-selftest-suite: run the offscreen self-tests ==="
+# No --shell: the runner's default_shell resolves the binary next to it with the
+# platform's executable extension (cadgui-shell.exe on Windows, cadgui-shell
+# elsewhere), matching what build.sh wrote.
 QT_QPA_PLATFORM=offscreen python3 "$here/run-cadgui-selftests.py" \
-    --shell "$here/cadgui-shell" \
     --golden "$here/cadgui-selftests.golden" \
     --use-selftest-flag --all --out "$out" --junit "$junit"

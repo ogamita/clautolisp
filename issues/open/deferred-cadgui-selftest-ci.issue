@@ -234,9 +234,20 @@ both end the program. Four cador tests (command-tests.lisp: quit-bare-...-No-dis
 hangs); the existing cador-exit-hook test still passes. Spec QUIT entry's *** clautolisp note
 updated (spec 0.14.103); RELEASE_NOTES 2.7.39. cador 131548/131548 green.
 
+UPDATE (2027-01-01, clautolisp 2.7.40): criterion 2 lanes ADDED. The native child
+pipeline (.gitlab/native.yml) now carries =test:cadgui:selftests:macos= and
+=test:cadgui:selftests:windows=, each running the SAME run-cadgui-selftest-suite.sh the
+Linux offscreen lane runs, on the thalassa / pfenny shell runners (soft / allow_failure
+while the native ECL + Qt6 frozen-shell build is shaken out). Two portability fixes so the
+one script serves all three OSes: build.sh writes cadgui-shell.exe on Windows (uname -s
+MINGW/MSYS/CYGWIN), and run-cadgui-selftest-suite.sh drops its explicit --shell so the
+runner's default_shell resolves the per-OS binary name. pjb confirmed the runners are
+available; a pipeline is initiated (an MR into qt6-gui spawns the native child).
+
 STILL OPEN:
-- Criterion 2: macOS (thalassa) + Windows (pfenny) native self-test lanes -- hardware-gated
-  (the offscreen lane on Linux is now fully green once 2.7.34..2.7.39 land on qt6-gui).
+- Watch the first macOS (thalassa) + Windows (pfenny) runs and fix whatever the native ECL +
+  Qt6 frozen-shell build / offscreen run turns up; promote the lanes from soft to a hard gate
+  once green. (The Linux offscreen lane is green -- 23/23, 0 regressions, pipeline 3271486182.)
 
 STATUS stays TODO -- only because the per-OS (macOS / Windows) native lanes of criterion 2
 remain, gated on hardware. The Linux offscreen self-test suite (all 23, including the 7 that

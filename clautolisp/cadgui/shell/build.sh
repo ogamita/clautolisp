@@ -20,6 +20,13 @@
 set -eu
 CXX="${CXX:-c++}"
 here="$(cd "$(dirname "$0")" && pwd)"
+# The shell binary carries the platform's executable extension, so the self-test
+# runner's default_shell (cadgui-shell.exe on Windows, cadgui-shell elsewhere)
+# finds it without the caller naming the extension.
+case "$(uname -s 2>/dev/null || echo unknown)" in
+  MINGW*|MSYS*|CYGWIN*) shell_out="$here/cadgui-shell.exe" ;;
+  *)                    shell_out="$here/cadgui-shell" ;;
+esac
 lib="$here/clautolisp--cadgui--all-systems.a"
 extra_cflags=""
 extra_objs=""
@@ -39,10 +46,10 @@ if [ "${CADGUI_TRACE:-0}" = "1" ]; then
   extra_cflags="$extra_cflags -DCADGUI_TRACE"
   echo "build.sh: tracing enabled (-DCADGUI_TRACE)"
 fi
-"$CXX" -std=c++17 -fPIC $extra_cflags "$here/cadgui-shell.cpp" $extra_objs -o "$here/cadgui-shell" \
+"$CXX" -std=c++17 -fPIC $extra_cflags "$here/cadgui-shell.cpp" $extra_objs -o "$shell_out" \
     $(pkg-config --cflags Qt6Widgets) \
     $(ecl-config --cflags) \
     $(pkg-config --libs Qt6Widgets) \
     $(ecl-config --libs) \
     $extra_libs
-echo "built: $here/cadgui-shell"
+echo "built: $shell_out"

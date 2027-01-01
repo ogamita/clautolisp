@@ -566,6 +566,50 @@ test:alfe:windows:
     - make -C clautolisp build-clautolisp-sbcl
     - make -C autolisp-front-end test-sbcl
 
+# --- cadgui headless self-tests on the real OS (release-3.0 Qt6 epic) ------
+# The SAME offscreen suite the Linux test:cadgui:selftests lane runs
+# (run-cadgui-selftest-suite.sh: one cold ECL + Qt6 frozen-shell build, then
+# every golden self-test offscreen, gating on the aggregate), here on the
+# native macOS / Windows runners -- criterion 2 of deferred-cadgui-selftest-ci,
+# the per-OS verification the Linux offscreen lane cannot give. SOFT
+# (allow_failure) while the native toolchain support is shaken out: the
+# frozen-shell build needs ECL (ecl-config), Qt6 (pkg-config Qt6Widgets) and a
+# C++ compiler on the runner. JUnit + the shell's grab PNGs upload as on Linux.
+# GITLAB-ONLY (native runners); not mirrored to .github/workflows.
+test:cadgui:selftests:macos:
+  extends: .gate-macos-soft
+  stage: test
+  timeout: 40m
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+  script:
+    - bash clautolisp/cadgui/shell/run-cadgui-selftest-suite.sh
+  artifacts:
+    name: "cadgui-selftests-macos-$CI_COMMIT_SHORT_SHA"
+    when: always
+    paths:
+      - clautolisp/cadgui/shell/selftest-grabs/
+    reports:
+      junit: clautolisp/cadgui/shell/selftest-grabs/cadgui-selftests.junit.xml
+    expire_in: 14 days
+
+test:cadgui:selftests:windows:
+  extends: .gate-windows-soft
+  stage: test
+  timeout: 40m
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+  script:
+    - bash clautolisp/cadgui/shell/run-cadgui-selftest-suite.sh
+  artifacts:
+    name: "cadgui-selftests-windows-$CI_COMMIT_SHORT_SHA"
+    when: always
+    paths:
+      - clautolisp/cadgui/shell/selftest-grabs/
+    reports:
+      junit: clautolisp/cadgui/shell/selftest-grabs/cadgui-selftests.junit.xml
+    expire_in: 14 days
+
 # --- W4 pathname-mapping conformance (real frames) -------------------------
 conformance:pathname-mapping:macos:
   extends: .gate-macos-soft
