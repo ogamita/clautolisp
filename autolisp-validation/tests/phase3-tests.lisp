@@ -47,6 +47,14 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (let ((path (namestring (asdf:system-relative-pathname "autolisp-validation" "tests/project/dynamic-load.lsp"))))
+    (flet ((ids (column)
+             (let* ((site (list path 1 column "factory.lsp"))
+                    (policy (parse-policy (format nil "(alv-policy :schema 1 :load-sites (~S))" site))))
+               (mapcar #'finding-id (analysis-diagnostics (analyze-files (list path) :advanced policy))))))
+      (assert (equal '("ALV-CALL-002") (ids 11)))
+      (assert (equal '("ALV-PROJ-006") (ids 12)))))
+  (assert (not (ignore-errors (parse-policy "(alv-policy :schema 1 :load-sites ((\"a\" 1 1 \"x.lsp\") (\"a\" 1 1 \"y.lsp\")))"))))
   (assert (command-hit "ALV-CALL-002" "(vl-load-com) (vla-get-activedocument)" "strict"))
   (assert (command-hit "ALV-CALL-002" "(vl-load-com) (vlax-get-acad-object 1)" "strict"))
   (assert (null (analysis-gaps (analyze-string "(vl-load-com) (vla-get-activedocument (vlax-get-acad-object))" :dialect "strict"))))

@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+With --advanced, use :load-sites (("main.lsp" 9 5 "../lib/plugin.lsp")) to supply a runtime source for one LOAD. Match the exact reported caller path and one-based line and column of the opening parenthesis. Relative source names use the caller directory. Use --load-file for shared alternatives. An uncertain LOAD binding still prevents execution analysis.
+
 When the selected dialect models VL-LOAD-COM, a resolved call enables arity checks for VLAX-GET-ACAD-OBJECT and VLA-GET-ACTIVEDOCUMENT. An unconfirmed initialization remains a coverage gap. For a known preloaded host, declare both getters in :external-functions with arities 0 and 1 respectively.
 
 Declare a guaranteed external function in the policy with =:external-functions (("path-of" 1 :writes ("root")))= and enable --advanced. The integer is the exact argument count. List every binding the provider may change, including indirect effects. Use :writes () only for a provider known to preserve all bindings. Omitting :writes keeps effects unknown. A local binding, possible program write or lost definition prevents this fallback.

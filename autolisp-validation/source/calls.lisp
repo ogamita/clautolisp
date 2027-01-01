@@ -319,11 +319,21 @@
          (source-load (file form frames caller)
            (let* ((names (possible-strings file))
                   (path (clautolisp.autolisp-reader:source-span-source-name (object-span form)))
+                  (site (and load-reader
+                             (find (list path
+                                         (clautolisp.autolisp-reader:source-span-start-line (object-span form))
+                                         (clautolisp.autolisp-reader:source-span-start-column (object-span form)))
+                                   (advanced-option analysis :load-sites) :key #'butlast :test #'equal)))
                   (paths (loop for name in names collect (and load-reader (static-load-path path name))))
                   (missing (loop for name in names for p in paths unless p collect name))
                   (candidates (cond ((and names (null missing)) paths)
                                     (load-files (union (remove nil paths) load-files :test #'equal))
                                     (t paths))))
+             ;; A site supplies the runtime source only at this exact
+             ;; unresolved LOAD. Keep automatic resolution authoritative.
+             (when (and site (not (some #'identity paths)))
+               (let ((source (merge-pathnames (fourth site) (uiop:pathname-directory-pathname path))))
+                 (return-from source-load (load-one (when (uiop:file-exists-p source) (namestring (truename source))) frames caller))))
              (when (and (not load-files) (or (not names) (and (rest names) missing))
                         (not (gethash form reported)))
                (setf (gethash form reported) '(:dynamic-load))

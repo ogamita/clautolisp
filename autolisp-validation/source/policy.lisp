@@ -658,7 +658,7 @@
 (defun parse-policy (text)
   (let* ((data (read-data text)) (policy (rest data)))
     (unless (eq (first data) :alv-policy) (error "Expected alv-policy"))
-    (validate-fields policy '(:external-functions :redefinition-policy :command-facts :text-style-height :command-identity-contract :option-locale :migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
+    (validate-fields policy '(:load-sites :external-functions :redefinition-policy :command-facts :text-style-height :command-identity-contract :option-locale :migration :checks :max-check-steps :max-visits :max-effect-steps :max-forms :max-cyclomatic :max-depth :max-traversals :min-clone-forms
                               :forbidden-edges :schema :extends :inline-rules :baseline :waivers :targets :profiles :rules :globals :require-declarations))
     (unless (eql 1 (getf policy :schema)) (error "Unsupported policy schema"))
     (loop for (k v) on policy by #'cddr
@@ -1359,6 +1359,15 @@
         (error "Expected a pair of source names")))
     (dolist (id (getf policy :inline-rules))
       (unless (waivable-p id) (error "Non-waivable inline rule ~A" id)))
+    (let (seen)
+      (dolist (row (getf policy :load-sites))
+        (destructuring-bind (caller line column source) row
+          (unless (and (stringp caller) (plusp (length caller))
+                       (typep line '(integer 1 *)) (typep column '(integer 1 *))
+                       (stringp source) (string-equal "lsp" (pathname-type source))
+                       (not (member (butlast row) seen :test #'equal)))
+            (error "Invalid or duplicate LOAD site ~S" row))
+          (push (butlast row) seen))))
     (let ((seen nil))
       (dolist (row (getf policy :external-functions))
         (destructuring-bind (name arity &rest effects) row

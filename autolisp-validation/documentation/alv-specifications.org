@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Only a resolved LOAD with no automatically located candidate consults :load-sites. Each unique source position names one supplied Lisp source. Read it on demand and interpret it in the current dynamic context. A missing file leaves coverage incomplete.
+
 On normal return from the VL-LOAD-COM primitive, install the two getter signatures only for free names without competing writes. This models call shape without asserting platform availability. Unknown effects invalidate these bindings.
 
 A policy external function has a case-insensitive name, exact nonnegative arity and optional exhaustive :writes list. Check the arity only at a missing binding with no prior candidate or program write. Invalidate each named dynamic or global cell and record summary writes. Unspecified effects invalidate all bindings.
