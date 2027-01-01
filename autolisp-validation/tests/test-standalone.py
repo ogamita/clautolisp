@@ -73,6 +73,14 @@ def test_program(source, *, installed=False):
 
             return result
 
+        (root / "start.lsp").write_text("(setq f (load path)) (f 1)", encoding="utf-8")
+        (root / "one.lsp").write_text("(lambda (x) x)", encoding="utf-8")
+        (root / "two.lsp").write_text("(lambda (x) 2)", encoding="utf-8")
+        check(["start.lsp"], 2, "ALV-PROJ-006")
+        check(["--load-file", "one.lsp", "start.lsp"], 0)
+        check(["--load-file", "one.lsp", "--load-file", "two.lsp", "start.lsp"], 2)
+        (root / "start.lsp").write_text('(setq f (load (strcat "one" ".lsp"))) (f 1)', encoding="utf-8")
+        check(["start.lsp"], 0)
         template = root / "modèle.sexp"
         check(["--generate-config", template.name], 0)
         content = template.read_text(encoding="utf-8")
@@ -557,7 +565,7 @@ def test_program(source, *, installed=False):
         check(["--help"], 0, output="Usage: alva")
         check([], 2, "No input files")
         check(["--unknown"], 2, "Unknown option")
-        check(["entrée test.lsp"], 0, "phase 2 correctness, 26 selected rules")
+        check(["entrée test.lsp"], 0, "phase 2 correctness, 27 selected rules")
         check(["--", "-bad.lsp"], 1, "ALV-SYN-003")
         (root / "protected.lsp").write_bytes(b"AutoCAD PROTECTED LISP")
         check(["protected.lsp"], 2, "ALV-READ-005")

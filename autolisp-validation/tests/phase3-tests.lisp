@@ -47,6 +47,18 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (flet ((fixture (name)
+           (asdf:system-relative-pathname "autolisp-validation" (concatenate 'string "tests/project/" name))))
+    (let ((a (analyze-files (list (fixture "computed-load.lsp")))))
+      (assert (= 2 (length (analysis-units a))))
+      (assert (equal '("ALV-CALL-002") (mapcar #'finding-id (analysis-diagnostics a)))))
+    (let ((a (analyze-files (list (fixture "dynamic-load.lsp")))))
+      (assert (equal '("ALV-PROJ-006") (mapcar #'finding-id (analysis-diagnostics a)))))
+    (let ((a (analyze-files (list (fixture "dynamic-load.lsp"))
+                            :load-files (list (fixture "factory.lsp")))))
+      (assert (equal '("ALV-CALL-002") (mapcar #'finding-id (analysis-diagnostics a)))))
+    (assert (member "Recursive or excessive LOAD chain"
+                    (analysis-gaps (analyze-files (list (fixture "recursive-load.lsp")))) :test #'equal)))
   (let* ((a (analyze-files
              (mapcar (lambda (path) (asdf:system-relative-pathname "autolisp-validation" path))
                      '("tests/project/load-factory.lsp" "tests/project/factory.lsp"))))
@@ -90,7 +102,7 @@
                     :key (lambda (r) (and (eq :call (occurrence-kind (resolution-occurrence r)))
                                           (occurrence-name (resolution-occurrence r))))
                     :test #'equal)))
-    (assert (null (analysis-diagnostics a)))
+    (assert (equal '("ALV-PROJ-006") (mapcar #'finding-id (analysis-diagnostics a))))
     (assert (not (resolution-target use)))
     (assert (definition-p (first (resolution-candidates use))))
     (assert (member "External LOAD may change bindings" (analysis-gaps a) :test #'equal))

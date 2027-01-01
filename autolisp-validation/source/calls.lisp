@@ -152,7 +152,7 @@
          (loop for (cell . value) in (branch-state-locals snapshot)
                always (eq value (cell-result cell))))))
 
-(defun resolve-calls (analysis)
+(defun resolve-calls (analysis load-reader load-files)
   ;; Follow invocations rooted in the supplied files.
   ;; A declaration can correspond to many cells, one per invocation.
   (let ((namespace (make-hash-table :test 'equal))
@@ -265,22 +265,36 @@
                                   (code-list (list* (code-symbol "DEFUN-Q" span)
                                                     (code-symbol (name-of head) span)
                                                     (form-items code)) span) form)))))
-         (source-load (file form frames caller)
-           ;; Only already supplied sibling sources, with an explicit
-           ;; extension. Never search the host or execute project code.
-           (let* ((name (string-literal file))
-                  (path (clautolisp.autolisp-reader:source-span-source-name (object-span form)))
-                  (sibling (and path name (> (length name) 4)
-                                (uiop:string-suffix-p name ".lsp")
-                                (not (find-if (lambda (c) (find c "/\\:*?[]")) name))
-                                (concatenate 'string (directory-namestring path) name)))
-                  (i (and sibling (position sibling (analysis-units analysis) :test #'equal)))
-                  (forms (and i (nth i (reverse (analysis-unit-forms analysis))))))
+         (load-one (path frames caller)
+           (let ((forms (and path load-reader (funcall load-reader path))))
              (cond ((null forms) (invalidate frames "External LOAD may change bindings"))
                    ((or (member forms loading) (>= (length loading) 64))
                     (invalidate frames "Recursive or excessive LOAD chain"))
                    (t (push forms loading)
                       (unwind-protect (sequence-of forms frames caller) (pop loading))))))
+         (source-load (file form frames caller)
+           (let* ((name (string-literal file))
+                  (path (clautolisp.autolisp-reader:source-span-source-name (object-span form))))
+             (cond
+               (name (load-one (and load-reader (static-load-path path name)) frames caller))
+               (load-files
+                ;; Each candidate starts with the same incoming globals and
+                ;; locals. Only what survives all exits is known afterwards.
+                (let ((entry (save-branch namespace frames nil)) exits)
+                  (dolist (candidate load-files)
+                    (setf namespace (restore-branch entry))
+                    (setf namespace (branch-state-namespace (save-branch namespace frames nil)))
+                    (let ((result (load-one candidate frames caller)))
+                      (setf exits (merge-branch exits namespace frames result))))
+                  (setf namespace (restore-branch exits))
+                  (branch-state-result exits)))
+               (t
+                (unless (gethash form reported)
+                  (setf (gethash form reported) '(:dynamic-load))
+                  (add-finding analysis "ALV-PROJ-006"
+                               "Dynamic LOAD path. Supply each possible source with --load-file FILE"
+                               :span (object-span form) :severity :warning))
+                (invalidate frames "External LOAD may change bindings")))))
          (primitive-call (name values form frames caller)
            ;; Retain only resolved primitives, with the API binding at this call.
            (when (and commands (member name '("COMMAND" "COMMAND-S" "VL-CMDF") :test #'equal))
@@ -603,13 +617,13 @@
       (check-command-migrations analysis commands))
     analysis))
 
-(defun complete-index (analysis check-calls)
+(defun complete-index (analysis check-calls &optional load-reader load-files)
   (cond ((not check-calls) (coverage-gap analysis "Call analysis not requested"))
         ((analysis-incomplete-p analysis) (coverage-gap analysis "Input incomplete"))
         ((find :error (analysis-diagnostics analysis) :key #'finding-severity)
          (setf (analysis-calls-blocked-p analysis) t))
         (t
-         (resolve-calls analysis)
+         (resolve-calls analysis load-reader load-files)
          (let ((reached (make-hash-table :test 'eq)))
            (dolist (use (analysis-resolutions analysis))
              (setf (gethash (resolution-target use) reached) t))
@@ -621,6 +635,7 @@
   (setf (analysis-gaps analysis) (nreverse (analysis-gaps analysis)))
   (setf (analysis-resolutions analysis) (nreverse (analysis-resolutions analysis))
         (analysis-unit-forms analysis) nil
+        (analysis-load-forms analysis) nil
         (analysis-indexed-objects analysis) nil)
   (dolist (definition (analysis-definitions analysis))
     (setf (definition-body definition) nil))

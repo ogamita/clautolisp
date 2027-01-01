@@ -869,6 +869,8 @@
     (let* ((forms (loop for unit in (reverse (analysis-unit-forms analysis)) append unit))
            (callbacks (command-callbacks forms)))
       (inspect-body analysis forms nil callbacks)
+      (dolist (unit (analysis-load-forms analysis))
+        (inspect-body analysis unit nil (command-callbacks unit)))
       (dolist (d (analysis-definitions analysis))
         (let ((name (definition-name d)) (arity (definition-arity d)))
           (when (and name (> (length name) 2) (uiop:string-prefix-p "C:" name)

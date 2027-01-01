@@ -10,7 +10,7 @@
 (defstruct finding id suggestions fingerprint baseline waivers severity message span path reader-code byte-start byte-end)
 (defstruct analysis dialect command-sites migration advanced cache metrics dependencies units project flow last-value replaced comments audit (summaries (make-hash-table)) code-origins globals require-declarations disabled gaps calls-blocked-p
   (byte-maps (make-hash-table :test 'equal))
-  (unit-forms nil) (resolutions nil) (indexed-objects (make-hash-table :test 'eq))
+  (unit-forms nil) (load-forms nil) (resolutions nil) (indexed-objects (make-hash-table :test 'eq))
   (diagnostics '()) (definitions '()) (occurrences '())
   (symbols (make-hash-table :test 'equal))
   (possible-writes (make-hash-table :test 'equal)) (next-definition-id 0)

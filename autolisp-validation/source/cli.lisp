@@ -13,6 +13,7 @@
                   ALV-CMD-002 checks option prompts and measured shortcuts using :option-locale in --config (default fr_FR).~%~
                   ALV-CMD-001 checks localized command names against GETCNAME tables.~%~
                   ALV-CMD-015 requires a target-specific :migration contract in --config.~%~
+                  --load-file FILE   Possible dynamic LOAD source, repeat for alternatives.~%~
                   --dialect NAME   --encoding NAME   --global NAME   --require-declarations~%~
                   --profile security and assurance check BIMPYTHON script approvals (ALV-CMD-169).~%~
                   --profile assurance checks ALV-CMD-013 (Report unresolved command inputs).~%~
@@ -69,7 +70,7 @@
       (let ((*debug-backtraces* nil) (generate nil) (original arguments)
             (advanced nil) (infer nil) (dialect nil) (profile nil) (profiles nil) (policy nil) (encoding nil)
             (format "unix") (output nil) (junit nil) (config nil) (exceptions nil)
-            (globals nil) (require-declarations nil) (paths nil) (options-p t))
+            (load-files nil) (globals nil) (require-declarations nil) (paths nil) (options-p t))
         (loop while arguments
               do (let ((argument (pop arguments)))
                    (cond
@@ -94,6 +95,9 @@
                    ((and options-p (string= argument "--config"))
                     (unless (and arguments (null config)) (error "Expected one --config FILE"))
                     (setf config (pop arguments)))
+                   ((and options-p (string= argument "--load-file"))
+                    (unless arguments (error "Expected --load-file FILE"))
+                    (push (pop arguments) load-files))
                    ((and options-p (string= argument "--global"))
                     (unless (and arguments (plusp (length (first arguments))))
                       (error "Missing global name"))
@@ -165,8 +169,8 @@
                                                                          :infer-dependencies infer policy))
                                          :globals globals :require-declarations require-declarations
                                          :check-calls (not (string= profile "syntax-preview"))
-                                         :external-format encoding)))
-            (check-destinations (append (getf policy :policy-files) (analysis-units analysis)
+                                         :load-files (reverse load-files) :external-format encoding)))
+            (check-destinations (append load-files (getf policy :policy-files) (analysis-units analysis)
                                         (getf (analysis-project analysis) :descriptors))
                                 output junit format)
             (apply-policy analysis policy)

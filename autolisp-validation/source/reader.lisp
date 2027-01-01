@@ -108,7 +108,45 @@
     (index-forms analysis (read-source analysis path (lambda () (parse-source analysis path text))))
     (complete-index analysis check-calls)))
 
-(defun analyze-loose-files (paths &key (dialect "strict") external-format encodings (check-calls t) globals require-declarations advanced migration cache)
+(defun static-load-path (caller name)
+  ;; A source expression may only discover files below its own directory.
+  ;; Check containment again after resolving symlinks. No CAD search path.
+  (ignore-errors
+    (let* ((dir (uiop:pathname-directory-pathname (truename caller)))
+           (relative (uiop:parse-native-namestring (substitute #\/ #\\ name))))
+      (when (and (string-equal "lsp" (pathname-type relative))
+                 (not (find #\: name))
+                 (not (wild-pathname-p relative))
+                 (not (uiop:absolute-pathname-p relative))
+                 (not (member :up (pathname-directory relative))))
+        (let ((file (truename (merge-pathnames relative dir))))
+          (when (and (uiop:subpathp file dir) (string-equal "lsp" (pathname-type file))
+                     (uiop:file-exists-p file))
+            (namestring file)))))))
+
+(defun make-load-reader (analysis external-format)
+  (let ((seen (make-hash-table :test 'equal)))
+    (loop for path in (analysis-units analysis)
+          for forms in (reverse (analysis-unit-forms analysis))
+          do (setf (gethash (namestring (truename path)) seen) forms))
+    (lambda (path)
+      (multiple-value-bind (forms present) (gethash path seen)
+        (if present forms
+            (let* ((old (analysis-diagnostics analysis))
+                   (unit (read-source analysis path (lambda () (parse-file analysis path external-format)))))
+              (setf (analysis-units analysis) (append (analysis-units analysis) (list path)))
+              (index-forms analysis unit)
+              ;; Index once, but never schedule a runtime source as a
+              ;; startup unit. Each LOAD interprets it in its own frame.
+              (push (pop (analysis-unit-forms analysis)) (analysis-load-forms analysis))
+              (setf (gethash path seen)
+                    (unless (or (analysis-incomplete-p analysis)
+                                (loop for tail on (analysis-diagnostics analysis)
+                                      until (eq tail old)
+                                      thereis (eq :error (finding-severity (car tail)))))
+                      unit))))))))
+
+(defun analyze-loose-files (paths &key load-files (dialect "strict") external-format encodings (check-calls t) globals require-declarations advanced migration cache)
   (let* ((paths (mapcar (lambda (path) (etypecase path
                                          (string path)
                                          (pathname (namestring path)))) paths))
@@ -119,4 +157,8 @@
     (unless paths (setf (analysis-incomplete-p analysis) t))
     (dolist (path paths)
       (index-forms analysis (read-source analysis path (lambda () (parse-file analysis path (or external-format (cdr (assoc path encodings :test #'equal))))))))
-    (attach-byte-spans (complete-index analysis check-calls))))
+    (attach-byte-spans
+     (complete-index analysis check-calls
+                     (unless (analysis-incomplete-p analysis) (make-load-reader analysis external-format))
+                     (remove-duplicates (mapcar (lambda (p) (namestring (truename p))) load-files)
+                                        :test #'equal)))))

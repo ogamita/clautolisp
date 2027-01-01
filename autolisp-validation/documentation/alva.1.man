@@ -42,6 +42,11 @@ Override source encoding. The default is UTF-8.
 Supported encodings include UTF-16LE, UTF-16BE and CP1252.
 A conflicting byte order mark produces ALV-READ-101.
 .TP
+.BI "\-\-load-file " FILE
+Declare a possible dynamic LOAD source. Repeat for all alternatives.
+Without a list ALV-PROJ-006 warns on a dynamic pathname. Known relative
+.lsp paths are read below the calling source directory at the call site.
+.TP
 .B \-\-advanced
 Enable bounded value and effect checks, metrics and configured project
 checks with correctness. Unknown effects may give exit status 2.

@@ -90,6 +90,8 @@
                         (t (chain items next)))))))))
       (push (cons nil (chain (loop for forms in (reverse (analysis-unit-forms analysis))
                                    append forms) nil)) entries)
+      (dolist (forms (analysis-load-forms analysis))
+        (push (cons nil (chain forms nil)) entries))
       (dolist (d (analysis-definitions analysis))
         (push (cons d (chain (definition-body d) nil)) entries)))
     (solve-flow nodes)

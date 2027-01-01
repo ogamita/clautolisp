@@ -234,7 +234,9 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
-Supply the caller and the loaded file as analysis inputs. For example, with =alva main.lsp factory.lsp=, =(setq run (load "factory.lsp"))= can bind the last expression of factory.lsp. A returned lambda installs nested definitions only when called. A name declared after / stays local. A sibling file must match its exact name including .lsp. Each input also retains its ordinary place in the supplied load order. External, compiled or recursive loads leave coverage incomplete.
+For a path known at the call site, including a constant STRCAT result, alva reads a relative .lsp under the calling source directory at the LOAD site. A dynamic path gives ALV-PROJ-006. Use =alva --load-file a.lsp --load-file b.lsp project.prv= to declare the complete set of alternatives for dynamic loads in this run. The list applies to each such call. Use separate runs for distinct scenarios. The files need not appear in the project. Supplying a candidate does not schedule it at startup. The Lisp API accepts :load-files with a list of paths.
+
+For example, with =alva main.lsp=, =(setq run (load "factory.lsp"))= can bind the last expression of factory.lsp. A returned lambda installs nested definitions only when called. A name declared after / stays local. Positional inputs retain their ordinary place in the supplied load order. External, compiled or recursive loads leave coverage incomplete.
 
 WHILE, REPEAT and FOREACH share the effect step budget with surrounding expressions. Known counts and quoted lists are traversed in order. With unknown lengths, the checker considers the empty path and repeated execution. A loop can now expose an unclosed file or a second CLOSE.
 
