@@ -1,0 +1,26 @@
+product "AutoCAD"
+1 -> (nil "SG-ONE" 1 )
+2 -> ("ERROR" nil nil )
+3 -> ("ERROR" nil nil "SG-THREE" )
+4 -> ("ERROR" nil nil )
+5 -> 1
+6 -> (0 1 )
+7 -> nil
+8 -> "ERROR"
+9 -> (((0 . "*Model_Space") (1 . "*Paper_Space") (2 . "*Paper_Space0") ) 3 )
+10 -> (0 1 2 )
+11 -> ((0 . "*Model_Space") (1 . "*Paper_Space") )
+12 -> ((0 . "*Model_Space") (1 . "*Paper_Space") (2 . "*Paper_Space0") )
+13 -> ("ERROR" "ERROR" "ERROR" "ERROR" "ERROR" "ERROR" "ERROR" "ERROR" "ERROR" "ERROR" "ERROR" "ERROR" "ERROR" "ERROR" "ERROR" "ERROR" "ERROR" 1 1 1 1 1 1 1 1 1 1 1 "ERROR" "ERROR" "ERROR" )
+14 -> ("ERROR" "ERROR" "ERROR" "ERROR" )
+15 -> "ERROR"
+16 -> "ERROR"
+17 -> (1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 )
+18 -> (0 0 0 0 0 1 0 0 1 1 1 1 1 )
+19 -> (1 0 0 0 0 1 1 )
+20 -> 1
+file nil
+file T
+file T
+file T
+END

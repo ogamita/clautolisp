@@ -1,0 +1,41 @@
+product "BricsCAD"
+1 -> (0 0 0 0 1 )
+2 -> ("AcDbBlockReference" "AcDb2dPolyline" "AcDbBlockReference" "AcDbText" "AcDbLine" )
+3 -> (LIST (0 0 0 1 1 ) "SE-LA" (0.0000 0.0000 0.0000 ) (1.0000 1.0000 0.0000 ) )
+4 -> 1
+5 -> "Continuous"
+6 -> (LIST (0 0 1 0 1 ) "SE-ST" 0.7000 )
+7 -> (LIST (1 1 1 1 1 ) "SE-OUT" ("AcDbBlockReference" "AcDbText" ) )
+8 -> (LIST "POLYLINE" "VERTEX" (3.0000 4.0000 0.0000 ) "SEQEND" )
+9 -> ERROR
+10 -> (("AcDbBlockReference" "AcDb2dPolyline" "AcDbBlockReference" "AcDbText" "AcDbLine" ) (1 1 1 1 1 ) ("AcDbBlockReference" "AcDb2dPolyline" "AcDbBlockReference" "AcDbText" "AcDbLine" ) )
+11 -> (("AcDbLine" "AcDbText" "AcDbBlockReference" "AcDb2dPolyline" "AcDbBlockReference" ) ("AcDbLine" "AcDbText" "AcDbBlockReference" "AcDb2dPolyline" "AcDbBlockReference" ) )
+12 -> (("SE-OUT" ) (1 1 1 1 1 ) 2 )
+13 -> (("SE-ST" ) (0 0 1 0 1 ) )
+14 -> (("SE-LT" ) (0 0 0 1 1 ) 2.0000 )
+15 -> (("SE-LA" ) (1 ) (0 0 0 1 1 ) 1 )
+16 -> (("SE-LT" ) (0 0 0 1 1 ) )
+17 -> (("SE-DS" ) 1 )
+18 -> "ERROR"
+19 -> (<AcDbLayerTableRecord> )
+20 -> (<AcDbLayerTableRecord> )
+21 -> "ERROR"
+22 -> 6
+23 -> (<AcDbLine> )
+24 -> ("AcDbCircle" "AcDbAttributeDefinition" "AcDbAttributeDefinition" "AcDbLine" )
+25 -> (LIST 6 5 )
+26 -> (("AcDbLine" "AcDbBlockReference" ) ("0" "ID-A" ) ("ID-BL" ) )
+27 -> (("AcDbLine" "AcDbBlockReference" ) ("v1" "v2" ) )
+28 -> (6 nil nil )
+29 -> (LIST :VLAX-TRUE )
+30 -> (("SE-APP" (1000 . "x") ) )
+31 -> (1 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 1 1 1 )
+32 -> (1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 )
+33 -> 6
+34 -> "ERROR"
+35 -> (0.0000 0.0000 420.0000 297.0000 )
+36 -> 2.5000
+37 -> ERROR
+file T
+file T
+END

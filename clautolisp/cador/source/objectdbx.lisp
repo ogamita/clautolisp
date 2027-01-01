@@ -119,6 +119,9 @@ side document, in place of what it held."
 
 (defun %dbx-save-as (host object args)
   "AxDbDocument.SaveAs(FileName, Type): write the side drawing; Name becomes it."
+  (when (rest args)
+    ;; probe-side-drawings-4.lsp, -5: ac2010_dwg and acR12_dxf
+    (clautolisp.autolisp-runtime:report-vendor-crash "SaveAs" "an ObjectDBX drawing and a type" :autocad "AutoCAD 2022 hangs"))
   (let* ((path (%require-com-string-argument args "SaveAs"))
          (drawing (cdr (assoc (cador-com-object-document-key object)
                               (cador-side-documents host) :test #'equal))))
@@ -155,7 +158,12 @@ is an Automation error."
     (setf (gethash "Name" props) (%al-string name)
           (gethash "Application" props) (%application-vla host)
           (gethash "Open" methods) #'%dbx-open
-          (gethash "SaveAs" methods) #'%dbx-save-as)
+          (gethash "SaveAs" methods) #'%dbx-save-as
+          (gethash "Save" methods) '%dbx-save
+          (gethash "DxfOut" methods) '%dbx-dxf-out
+          (gethash "DxfIn" methods) '%dbx-dxf-in)
+    ;; AutoCAD 2022: an error, probe-side-drawings-3.lsp
+    (when (eq :autocad (%current-product)) (remhash "Application" props))
     (%bind-dbx-collections host dbx)
     (com-object->vla dbx)))
 

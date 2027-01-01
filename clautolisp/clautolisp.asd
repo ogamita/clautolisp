@@ -461,7 +461,8 @@
    (:file "cador/source/tolerances")
    (:file "cador/source/release-12")
    ;; ObjectDBX side documents (drawing-database-api 17g)
-   (:file "cador/source/objectdbx"))
+   (:file "cador/source/objectdbx")
+   (:file "cador/source/side-drawings"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/cador/tests")))
   :perform (asdf:test-op (op system)
@@ -1177,6 +1178,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/odd-method-arguments-tests")
    (:file "autolisp-builtins-core/tests/objects-of-records-tests")
    (:file "autolisp-builtins-core/tests/idioms-tests")
+   (:file "autolisp-builtins-core/tests/side-drawings-tests")
    (:file "autolisp-builtins-core/tests/connect-tests")
    (:file "autolisp-builtins-core/tests/solid-stretch-tests")
    (:file "autolisp-builtins-core/tests/mesh-primitive-tests")

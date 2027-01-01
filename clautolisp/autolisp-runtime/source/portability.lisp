@@ -1835,9 +1835,12 @@ unknown project, are errors on AutoCAD only. Used of a layer is false on AutoCAD
 GenerateUsageData is called: call it first. A mesh (AcDbSubDMesh) has Smoothness, VertexCount, FaceCount, Coordinates and
 Coordinate on AutoCAD only. Of a PDF underlay UnderlayName is the name in the dictionary on AutoCAD and the path on
 BricsCAD, and Width and Height are those of the box around it when it is turned on AutoCAD, those of the sheet on BricsCAD,
-which also takes a File or an ItemName that is not there."
+which also takes a File or an ItemName that is not there. Of a drawing opened through ObjectDBX, Save is an error on
+AutoCAD: use SaveAs. CopyObjects of the records of a table into another drawing gives nil there, the copies on BricsCAD:
+read them from the collection of the other drawing."
  :references
- '(("probe" . "probes/sunset/probe-application-members.lsp")
+ '(("probe" . "probes/sunset/probe-side-drawings-2.lsp") ("probe" . "probes/sunset/probe-side-drawings-3.lsp")
+   ("probe" . "probes/sunset/probe-application-members.lsp")
    ("probe" . "probes/sunset/probe-application-members-2.lsp") ("probe" . "probes/sunset/probe-mesh-members.lsp")
    ("probe" . "probes/sunset/probe-underlays-2.lsp")))
 

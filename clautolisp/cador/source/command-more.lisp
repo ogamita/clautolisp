@@ -36,11 +36,29 @@
        (let ((*pending-modified-entities* '()))
          (dolist (handle (%block-entity-handles host "*Model_Space"))
            (%move-entity host (cador-find-entity-by-handle host handle) base)))
-       (when insertion-base (host-setvar host "INSBASE" insertion-base))))
+       (when insertion-base (host-setvar host "INSBASE" insertion-base))
+       (%keep-one-layout host)))
     (cador-save-drawing host new path)))
 
+(defun %keep-one-layout (host)
+  "Leave the first paper layout of the current drawing, a new one: both products write one in the file of a block or of a selection
+(probe-side-drawings.lsp, 2026-12-31)."
+  (let ((ids (cador-live-collection-ids host)))
+    ;; the ActiveX objects are those of the drawing in the editor
+    (setf (cador-live-collection-ids host) (make-hash-table :test #'equalp))
+    (unwind-protect (dolist (layout (rest (%paper-layouts host t))) (%delete-layout host layout))
+      (setf (cador-live-collection-ids host) ids))))
+
+(defun %in-order-of-selection (drawing handles)
+  "Put the entities HANDLES of DRAWING in this order, after the others."
+  (let ((there (make-hash-table :test #'equalp)))
+    (dolist (handle handles) (setf (gethash handle there) t))
+    (setf (clautolisp.drawing:drawing-creation-order drawing)
+          (append (reverse handles)
+                  (remove-if (lambda (handle) (gethash handle there)) (clautolisp.drawing:drawing-creation-order drawing))))))
+
 (defun %selected-only (host entities)
-  "A copy of the current drawing where only ENTITIES are left in the current space."
+  "A copy of the current drawing where only ENTITIES are left in the current space; under the dialects of BricsCAD in their order."
   (let ((copy (clautolisp.drawing:copy-drawing (cador-active-drawing host))) (handles (make-hash-table :test #'equalp)))
     (dolist (entity entities)
       (setf (gethash (entity-handle-id entity) handles) t)
@@ -52,6 +70,10 @@
                      (clautolisp.drawing:layout-block-name-p (entity-handle-block entity)))
                  (not (gethash (entity-handle-id entity) handles)))
         (setf (entity-handle-deleted-p entity) t)))
+    (when (%command-bricscad-p)
+      (%in-order-of-selection copy (loop for entity in entities
+                                         collect (entity-handle-id entity)
+                                         append (%entity-subentity-handles host entity))))
     copy))
 
 (defun %purged-copy (host)

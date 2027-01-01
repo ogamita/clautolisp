@@ -471,6 +471,7 @@ always here."
                                    (member name *bricscad-only-document-methods* :test #'string-equal))
                               '()
                               *document-methods*))
+                         ((funcall '%dbx-object object) (symbol-value '*side-document-methods*))
                          ((%database-object-p object)
                           (remove-if-not (lambda (entry)
                                            (member (car entry) (list* "HandleToObject" "ObjectIdToObject" "CopyObjects"
@@ -534,6 +535,7 @@ always here."
            (or (in *document-service-properties*) (in *document-collection-properties*)
                (funcall '%extra-property-p object name)))
           ((%database-object-p object) (in *database-properties*))
+          ((funcall '%dbx-object object) (in (symbol-value '*side-document-properties*)))
           (t (or (%collection-property-p object name) (%identity-property-p object name))))))
 
 (defun %database-vla (host)
@@ -606,6 +608,11 @@ on BricsCAD, where ElevationModelSpace does not change it."
         ((and (or (%application-object-p object) (%document-object-p object)) (funcall '%extra-property-p object name))
          (values (funcall '%extra-property-get host object name) t))
         ((%application-object-p object) (values (%application-service-property host name) t))
+        ((funcall '%dbx-object object)
+         (values (if (funcall '%extra-property-p object name)
+                     (funcall '%extra-property-get host object name)
+                     (%document-service-property host name))
+                 t))
         ((%document-object-p object) (values (%document-service-property host name) t))
         ((%database-object-p object)
          (values (host-vlax-get-property
@@ -682,7 +689,7 @@ on BricsCAD, where ElevationModelSpace does not change it."
         ((%document-object-p object)
          (%put-document-service-property host name value)
          (values value t))
-        ((and (%database-object-p object)
+        ((and (or (%database-object-p object) (funcall '%dbx-object object))
               (member name '("Limits" "ElevationModelSpace" "ElevationPaperSpace")
                       :test #'string-equal))
          (%put-document-service-property host name value)
