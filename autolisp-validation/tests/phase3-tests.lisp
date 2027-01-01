@@ -47,6 +47,31 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (flet ((complete (text &optional (target "strict"))
+           (not (member "Unknown command prompt contract"
+                        (analysis-gaps (analyze-string text :dialect target :advanced t)) :test #'equal))))
+    (dolist (text '("(command-s \"._erase\" ss \"\")"
+                    "(command-s \"_COPYBASE\" '(0 0) a b \"\")"
+                    "(command-s \"_.rotate\" ss \"\" base (angle a b))"
+                    "(command-s \"_.-block\" name pt ss \"\")"
+                    "(command-s \"_change\" set \"\" \"_p\" \"_layer\" layer \"_color\" \"_ByLayer\" \"\")"
+                    "(command-s \"_draworder\" set \"\" \"_under\" ref)"
+                    "(command-s \"_draworder\" set \"\" \"_under\" ref \"\")"))
+      (assert (complete text)))
+    (dolist (text '("(command-s \"_erase\" ss)" "(command-s \"_erase\" nil \"\")"
+                    "(setq ss 42) (command-s \"_erase\" ss \"\")"
+                    "(command-s \"_copybase\" '(0 0) \"\")"
+                    "(command-s \"_rotate\" ss \"\" base \"_R\")"
+                    "(command-s \"_-block\" \"?\" p ss \"\")"
+                    "(command-s \"_change\" set \"\" \"_p\" \"_layer\" \"\")"
+                    "(command-s \"_draworder\" ss \"\" \"_under\")"))
+      (assert (not (complete text))))
+    (let ((one "(command-s \"_draworder\" ss \"\" \"_above\" item)")
+          (many "(command-s \"_draworder\" ss \"\" \"_above\" item \"\")"))
+      (assert (complete one "bricscad-v26"))
+      (assert (not (complete many "bricscad-v26")))
+      (assert (complete many "autocad-2022"))
+      (assert (not (complete one "autocad-2022")))))
   (flet ((warns (text &optional (profile "architecture"))
            (find "ALV-BIND-008"
                  (analysis-diagnostics

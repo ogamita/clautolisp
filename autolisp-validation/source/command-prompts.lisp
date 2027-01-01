@@ -1,0 +1,75 @@
+(in-package #:clautolisp.alv)
+
+;; Recognize the prompt sequence, not the success of the CAD operation.
+;; Only data positions admit computed values. Never guess a keyword,
+;; terminator or command name. ALV-CMD-013 still examines dynamic input.
+(defun prompt-expression-p (arg value)
+  (and (eq value :unknown)
+       (or (and (name-of arg) (edge-input-p arg))
+           (and (operator-name arg) (not (equal "QUOTE" (operator-name arg)))))))
+
+(defun prompt-text-p (arg value)
+  (or (and (stringp value) (plusp (length value)) (not (equal "?" value)))
+      (prompt-expression-p arg value)))
+
+(defun prompt-point-p (arg value)
+  (or (protocol-point-p arg) (eq value :point) (prompt-expression-p arg value)))
+
+(defun selection-input-p (args values)
+  (and (named-selection args)
+       (loop for value in values repeat (1- (length args))
+             never (or (null value) (stringp value) (member value '(:true :pause :point))
+                       (and (consp value) (eq :range (first value)))))))
+
+;; AutoCAD 2022 command-prompts.txt, CHANGE Properties repeats after
+;; each property value. Only a final Return leaves the property prompt.
+(defun change-input-p (args values)
+  (and (member (string-literal (first args)) '("_P" "_PROPERTIES") :test #'equalp)
+       (>= (length args) 4)
+       (loop for tail on (rest args) by #'cddr
+             for data on (rest values) by #'cddr
+             for key = (string-literal (first tail))
+             do (cond ((null (rest tail)) (return (equal "" key)))
+                      ((not (cond
+                              ((member key '("_LA" "_LAYER") :test #'equalp)
+                               (prompt-text-p (second tail) (second data)))
+                              ((member key '("_C" "_COLOR") :test #'equalp)
+                               (or (member (string-literal (second tail)) '("_BYLAYER" "_BYBLOCK")
+                                           :test #'equalp)
+                                   (option-number-p (second tail))
+                                   (prompt-expression-p (second tail) (second data))))))
+                       (return nil))))))
+
+(defun draworder-input-p (analysis args values)
+  ;; Cador command-draw-order.lisp, %cmd-draworder. BricsCAD picks one
+  ;; reference, AutoCAD finishes a second selection with Return.
+  (let ((key (string-literal (first args))) (target (command-target analysis)))
+    (cond ((member key '("_F" "_FRONT" "_B" "_BACK") :test #'equalp) (null (rest args)))
+          ((member key '("_A" "_ABOVE" "_U" "_UNDER") :test #'equalp)
+           (or (and (not (member target '(:autocad-2022 :autocad-2026 :clautolisp)))
+                    (= 2 (length args)) (name-of (second args))
+                    (prompt-expression-p (second args) (second values)))
+               (and (not (member target '(:bricscad-v25 :bricscad-v26 :bricscad-v27)))
+                    (selection-input-p (rest args) (rest values))))))))
+
+(defun selection-dialogue-p (analysis name args values)
+  ;; Selection boundaries follow Cador's named picks and the measured
+  ;; ROTATE and -BLOCK sequences in the AutoCAD 2022 prompt probe.
+  (cond ((equal name "ERASE") (selection-input-p args values))
+        ((equal name "COPYBASE")
+         (and (prompt-point-p (first args) (first values))
+              (selection-input-p (rest args) (rest values))))
+        ((equal name "-BLOCK")
+         (and (prompt-text-p (first args) (first values))
+              (prompt-point-p (second args) (second values))
+              (selection-input-p (cddr args) (cddr values))))
+        ((member name '("CHANGE" "ROTATE" "DRAWORDER") :test #'equal)
+         (let ((end (position "" args :test #'equal :key #'string-literal)))
+           (when (and end (selection-input-p (subseq args 0 (1+ end)) values))
+             (let ((tail (nthcdr (1+ end) args)) (data (nthcdr (1+ end) values)))
+               (cond ((equal name "DRAWORDER") (draworder-input-p analysis tail data))
+                     ((equal name "CHANGE") (change-input-p tail data))
+                     (t (and (= 2 (length tail))
+                             (prompt-point-p (first tail) (first data))
+                             (or (option-number-p (second tail))
+                                 (prompt-expression-p (second tail) (second data))))))))))))

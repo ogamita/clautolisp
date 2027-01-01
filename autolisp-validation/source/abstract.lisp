@@ -103,7 +103,7 @@
              (let ((end (member-if-not #'protocol-point-p data)))
                (when (equal "" (string-literal (first end))) (rest end))))))))
 
-(defun complete-command-input-p (analysis args)
+(defun complete-command-input-p (analysis args values)
   ;; AutoLISP Spec command entries, Argument Sequence. Only recognize
   ;; terminal alternatives. UNDO Back can ask for confirmation, for
   ;; instance. Prompt completion says nothing about drawing success.
@@ -111,6 +111,7 @@
         (option (string-literal (second args))))
     (cond
       ((equal name "U") (null (rest args)))
+      ((selection-dialogue-p analysis name (rest args) (rest values)) t)
       ((and (named-p (first args) "NIL") (null (rest args))) t)
       ((/= 2 (length args)) nil)
       ((equal name "UNDO")
@@ -768,7 +769,7 @@
                                              (eq tail (cddr args))) nil)
                                        ((not (equal "" (string-literal (first tail))))
                                         (gap "Unknown LINE prompt input")))))
-                              ((not (complete-command-input-p analysis args))
+                              ((not (complete-command-input-p analysis args values))
                                (gap "Unknown command prompt contract")))
                         :unknown)
                        ((and (equal op "COMMAND") owner (equal "*ERROR*" (definition-name owner)))

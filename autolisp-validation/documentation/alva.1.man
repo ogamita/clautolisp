@@ -50,6 +50,7 @@ Without a list ALV-PROJ-006 warns on a dynamic pathname. Known relative
 .B \-\-advanced
 Enable bounded value and effect checks, metrics and configured project
 checks with correctness. Unknown effects may give exit status 2.
+ALV follows COMMAND-S selection prompts, including vendor-specific DRAWORDER endings.
 ALV-BIND-008 warns on global replacements in architecture with :redefinition-policy "forbid".
 ALV recognizes more complete COMMAND-S input sequences.
 ALV preserves possible local callees across indirect effects.

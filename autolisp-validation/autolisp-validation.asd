@@ -27,6 +27,7 @@
                (:file "source/command-names")
                (:file "source/command-identity")
                (:file "source/drawing-commands")
+               (:file "source/command-prompts")
                (:file "source/file-commands")
                (:file "source/reference-commands")
                (:file "source/point-cloud-commands")
