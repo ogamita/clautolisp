@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+When a recursive call can no longer be summarized, the coverage report names the recursive function and the operation, file, line and column responsible for the loss of bindings. A recursive reference to the same enclosing local function and a declared external write set can be followed without clearing unrelated bindings.
+
 MAPCAR analyzes a known source callback in order, stopping at the shortest known input when all lengths are known. With unknown lengths it considers zero or more calls with unknown arguments. An empty input skips the callback. PROMPT expects one message.
 
 When APPLY receives a source lambda and a list of known length, alva checks the callback arity and analyzes its body in the current dynamic context. SET writes to the nearest binding of a known symbol or to the global namespace. An unknown callback, argument list or assignment target still limits coverage.

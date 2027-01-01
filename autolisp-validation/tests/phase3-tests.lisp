@@ -47,6 +47,14 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (assert (command-hit "ALV-CALL-002" "(defun run (/ f) (defun f () (if flag (f))) (f) (car)) (run)" "strict"))
+  (let ((a (analyze-string "(defun f () (if flag (f) (set x nil))) (f) (car)" :path "cycle.lsp")))
+    (assert (some (lambda (s) (and (search "cycle.lsp:1:" s) (search "via SET" s))) (analysis-gaps a)))
+    (assert (null (analysis-diagnostics a))))
+  (assert (not (command-hit "ALV-CALL-002" "(defun f () (load \"x.des\") (f)) (f) (car)" "strict")))
+  (let ((a (analyze-string "(defun f () (if flag (f) (path-of))) (f) (car)"
+                           :advanced '(:external-functions (("path-of" 0 :writes ("root")))))))
+    (assert (equal '("ALV-CALL-002") (mapcar #'finding-id (analysis-diagnostics a)))))
   (assert (command-hit "ALV-CALL-002" "(mapcar 'f)" "strict"))
   (assert (command-hit "ALV-CALL-002" "(prompt)" "strict"))
   (assert (command-hit "ALV-CALL-002" "(mapcar (function (lambda (k) (if k (car)))) '(nil t))" "strict"))

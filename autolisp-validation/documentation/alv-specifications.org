@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Close recursive effect sets over source definitions and explicit external writes. Reuse an enclosing dynamic binding only for the identical recursive target. Invalidate conservatively for opaque dispatch, dynamic SET, unbounded indirect effects or code loading. Retain the triggering occurrence for the coverage report.
+
 Share callback resolution with APPLY. Use iteration convergence for unknown lists, retaining possible writes and the zero-trip exit. For finite lists collect ordered abstract results. Unresolved callbacks retain unknown effects.
 
 Index a literal lambda only at application, reuse its definition on repeated visits and share invocation frames, recursion bounds and argument binding with direct calls. SET returns its assigned value. Dynamic writes remain conservative in effect summaries.

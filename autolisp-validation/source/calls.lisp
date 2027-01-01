@@ -300,6 +300,14 @@
                 (let ((value (cell-result (resolve-dynamic-cell name frames namespace
                                                                :complete-chain-p t))))
                   (and (primitive-p value) (equal (primitive-name value) name)))))
+         (opaque-recursion (target use frames)
+           (let ((span (occurrence-span use)))
+             (invalidate frames
+                         (format nil "Uncertain recursive effects in ~A via ~A at ~A:~D:~D"
+                                 (or (definition-name target) "LAMBDA") (occurrence-name use)
+                                 (source-of span)
+                                 (clautolisp.autolisp-reader:source-span-start-line span)
+                                 (clautolisp.autolisp-reader:source-span-start-column span)))))
          (recursive-effects (target frames)
            (coverage-gap analysis "Recursive effects approximated")
            ;; Close the may-write set over reachable source callees. A
@@ -319,25 +327,30 @@
                                  (unless (occurrence-binding use)
                                    (pushnew name writes :test #'equal)))
                                 (:call
-                                 (let ((callee (cell-result (gethash name namespace))))
+                                 (let* ((local (resolve-dynamic-cell name frames namespace))
+                                        (cell (or local (gethash name namespace)))
+                                        (callee (if cell (cell-result cell) (external-provider name))))
+                                   ;; A free reference to the same enclosing
+                                   ;; local function closes the existing cycle.
                                    (when (or (occurrence-binding use)
-                                             (resolve-dynamic-cell name frames namespace))
-                                     (return-from recursive-effects (invalidate frames)))
+                                             (and local (not (eq callee target))))
+                                     (return-from recursive-effects (opaque-recursion target use frames)))
                                    (cond ((definition-p callee) (push callee pending))
-                                         ((and (primitive-p callee) (member name '("SET" "MAPCAR") :test #'equal))
-                                          (return-from recursive-effects (invalidate frames)))
+                                         ((and (external-call-p callee) (external-call-effects callee))
+                                          (dolist (key (getf (external-call-effects callee) :writes))
+                                            (pushnew (string-upcase key) writes :test #'equal)))
+                                         ((and (primitive-p callee) (member name '("SET" "MAPCAR" "LOAD" "EVAL" "VL-CATCH-ALL-APPLY"
+                                                                               "DEFUN-Q-LIST-SET" "VL-LOAD-COM") :test #'equal))
+                                          (return-from recursive-effects (opaque-recursion target use frames)))
                                          ((and (primitive-p callee) (equal name "APPLY")
                                                (not (and (strcat-binding-p (occurrence-apply-name use) frames)
                                                          (not (gethash "STRCAT" (analysis-possible-writes analysis)))
                                                          (not (gethash "FUNCTION" namespace))
                                                          (not (resolve-dynamic-cell "FUNCTION" frames namespace)))))
-                                          (return-from recursive-effects (invalidate frames)))
+                                          (return-from recursive-effects (opaque-recursion target use frames)))
                                          ((not (primitive-p callee))
-                                          (return-from recursive-effects (invalidate frames)))))))))))
-             (dolist (name writes)
-               (let ((cell (resolve-dynamic-cell name frames namespace)))
-                 (if cell (store-result cell :unknown) (remhash name namespace))))
-             :unknown))
+                                          (return-from recursive-effects (opaque-recursion target use frames)))))))))))
+             (apply-writes writes frames)))
          (sink-gap (form frames id)
            (add-finding analysis id "Unresolved executable list or exhausted code budget"
                         :severity :warning :span (object-span form))
