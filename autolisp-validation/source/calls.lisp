@@ -698,6 +698,11 @@
                   ((named-p head "IF")
                    (conditional (list (list (first args) (second args))) (cddr args)
                                 frames caller))
+                  ((named-p head "OR")
+                   ;; Single-test COND clauses have the same evaluation
+                   ;; paths. AutoLISP OR returns only T or NIL.
+                   (let ((result (conditional (mapcar #'list args) nil frames caller)))
+                     (case result ((nil :unknown) result) (otherwise :non-nil))))
                   ((named-p head "COND")
                    (conditional (loop for clause in args
                                       collect (and (proper-form-p clause) (form-items clause)))

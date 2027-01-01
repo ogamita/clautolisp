@@ -159,6 +159,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+Reuse the ordered branch transfer of single-test COND clauses for OR, projecting the result to Boolean truth and retaining effects on the evaluated paths only.
+
 Analyze each named entry using a fresh copy of the final global environment and candidate history. Record an invocation summary without inventing a source call site. Share the analysis budget across entries.
 
 Invalidation retains only current global primitive and source function bindings named by :preserved-functions. Never restore a lost target or preserve variable values or dynamic cells. Keep the underlying opaque effect visible in coverage.

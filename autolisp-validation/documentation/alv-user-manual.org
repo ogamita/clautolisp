@@ -234,6 +234,8 @@ The regression suite compares eight BricsCAD V26 batch observations with abstrac
 
 ** Check values and CAD effects
 
+For OR, alva checks each operand that can be reached. A known true operand stops evaluation, and an uncertain test keeps both possible outcomes. The result is a Boolean, even for an operand such as a path string.
+
 With --advanced, set :entry-points ("C:RUN" "MY-CALLBACK") to check functions called by the host. Each starts independently after project initialization, with unknown argument values and NIL locals. Only known fixed-arity source definitions qualify. Unresolved entries and other unvisited bodies remain coverage gaps.
 
 Use :preserved-functions ("LOAD") with --advanced only if every opaque operation preserves the current global LOAD function. The default list is empty. Explicit redefinitions still take effect. For example, combine this guarantee with :load-sites when an earlier compiled library leaves LOAD intact.

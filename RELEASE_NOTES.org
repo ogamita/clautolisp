@@ -4857,6 +4857,9 @@ paths, reducing analysis time on large projects. See the
 
 ** Validator features
 
+ALV follows short-circuit OR in call analysis. See the
+[[file:autolisp-validation/documentation/alv-user-manual.org][ALV manual]].
+
 ALV analyzes named entry points in independent invocation contexts. See the
 [[file:autolisp-validation/documentation/alv-user-manual.org][ALV manual]].
 
