@@ -17,6 +17,8 @@ Left over from 2.6.292, the functions of dictionaries and =VLAX-LDATA= as on Aut
 - AutoCAD writes these groups to a DXF file in that reversed order, but reads a file in its order: the reals of a value with more than
   one are exchanged after its own DXFOUT and OPEN. Here they are written and read in their order, which both products read rightly.
   A file that AutoCAD wrote gives here what it gives there.
+- =Remove= gives the object, of which =ObjectName= can still be read in both products; here it is gone (2.6.327).
+- =Item(-1)= of a dictionary gives an object on BricsCAD V25; an error here.
 - =(91 . n)=, the length of the text, counts =\U+00E9= as seven characters on AutoCAD, one here.
 - BricsCAD keeps nothing of an application or document given to =VLAX-LDATA-PUT=, here it is there until the end of the session.
 - =DICTADD= of a dictionary to itself: added on BricsCAD, =nil= on AutoCAD and here. The number after =*A= skips one on BricsCAD

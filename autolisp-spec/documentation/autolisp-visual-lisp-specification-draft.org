@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.157
+#+VERSION: 0.14.158
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -68185,6 +68185,17 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selectio
 - ~textbox~ on AutoCAD: ~nil~ with ERRNO 47 without a text or for an empty one, 36 for the data of another entity, 28 for a style that is not there; BricsCAD gives a box. A height of 0 is as none.
 - ~snvalid~ leaves ERRNO 1 on AutoCAD when the name is not valid.
 - ~wcmatch~: a backquote at the end of a pattern is itself on AutoCAD, and matches nothing on BricsCAD.
+
+*** Measured: odd arguments of methods of plot settings, custom properties, dictionaries and the draw order
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-odd-method-arguments-13.lsp~, ~-14~).
+- A key or a value of a custom property given as a number becomes its text, with the decimal sign of the system (~"2,5"~ in French). A boolean becomes ~"-1"~ on AutoCAD, ~"True"~ on BricsCAD. ~nil~ is an error.
+- ~SetCustomByIndex~ and ~RemoveCustomByIndex~: an index of 0.6 is 1 on AutoCAD, 0 on BricsCAD; ~"1"~ is 1. ~GetCustomByIndex~ does so on AutoCAD; it was not measured on BricsCAD.
+- ~SetCustomByKey~ of a key that is not there adds it on BricsCAD, and is an error on AutoCAD.
+- ~AddCustomInfo~ on AutoCAD refuses an empty key, one that begins with a space, and ~"2,5"~.
+- ~SetCustomScale~ takes ~"3"~. A number that is not positive is an error on AutoCAD, where the scale is a custom one afterwards, and does nothing on BricsCAD.
+- ~AddXRecord~ with ~""~ makes an entry such as ~"*A1"~ on BricsCAD, and is an error on AutoCAD.
+- ~MoveToTop~, ~MoveToBottom~, ~MoveAbove~ and ~MoveBelow~ with ~nil~ for the objects are errors.
+- These stop a program: ~GetCustomByIndex~ of -1 hangs AutoCAD 2022; ~SetWindowToPlot~ with a number, or with an array of one number, ends BricsCAD V25.
 
 *** Measured: odd arguments of more methods of tables, and the clock
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-odd-method-arguments-10.lsp~, ~-11~, ~-12~, ~probe-sleep-functions.lsp~).

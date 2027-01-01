@@ -1,0 +1,270 @@
+product "AutoCAD"
+1 GetLocaleMediaName 0 "abc" -> E : nil
+2 GetLocaleMediaName 0 "" -> E : nil
+3 GetLocaleMediaName 0 5 -> E : nil
+4 GetLocaleMediaName 0 2.5000 -> E : nil
+5 GetLocaleMediaName 0 nil -> E : nil
+6 GetLocaleMediaName 0 T -> E : nil
+7 GetLocaleMediaName 0 :vlax-true -> E : nil
+8 AddCustomInfo 0 "abc" -> nil : (("One" "first" ) ("Two" "second" ) ("abc" "third" ) )
+9 AddCustomInfo 0 "" -> E : (("One" "first" ) ("Two" "second" ) )
+10 AddCustomInfo 0 5 -> nil : (("One" "first" ) ("Two" "second" ) ("5" "third" ) )
+11 AddCustomInfo 0 2.5000 -> E : (("One" "first" ) ("Two" "second" ) )
+12 AddCustomInfo 0 nil -> E : (("One" "first" ) ("Two" "second" ) )
+13 AddCustomInfo 0 T -> nil : (("One" "first" ) ("Two" "second" ) ("-1" "third" ) )
+14 AddCustomInfo 0 :vlax-true -> nil : (("One" "first" ) ("Two" "second" ) ("-1" "third" ) )
+15 AddCustomInfo 0 "One" -> E : (("One" "first" ) ("Two" "second" ) )
+16 AddCustomInfo 0 "one" -> E : (("One" "first" ) ("Two" "second" ) )
+17 AddCustomInfo 0 "a b" -> nil : (("One" "first" ) ("Two" "second" ) ("a b" "third" ) )
+18 AddCustomInfo 0 " x" -> E : (("One" "first" ) ("Two" "second" ) )
+19 AddCustomInfo 1 "abc" -> nil : (("One" "first" ) ("Two" "second" ) ("Three" "abc" ) )
+20 AddCustomInfo 1 "" -> nil : (("One" "first" ) ("Two" "second" ) ("Three" "" ) )
+21 AddCustomInfo 1 5 -> nil : (("One" "first" ) ("Two" "second" ) ("Three" "5" ) )
+22 AddCustomInfo 1 2.5000 -> nil : (("One" "first" ) ("Two" "second" ) ("Three" "2,5" ) )
+23 AddCustomInfo 1 nil -> E : (("One" "first" ) ("Two" "second" ) )
+24 AddCustomInfo 1 T -> nil : (("One" "first" ) ("Two" "second" ) ("Three" "-1" ) )
+25 AddCustomInfo 1 :vlax-true -> nil : (("One" "first" ) ("Two" "second" ) ("Three" "-1" ) )
+26 GetCustomByKey 0 "abc" -> E : nil
+27 GetCustomByKey 0 "" -> E : nil
+28 GetCustomByKey 0 5 -> E : nil
+29 GetCustomByKey 0 2.5000 -> E : nil
+30 GetCustomByKey 0 nil -> E : nil
+31 GetCustomByKey 0 T -> E : nil
+32 GetCustomByKey 0 :vlax-true -> E : nil
+33 GetCustomByKey 0 "One" -> nil : "first"
+34 GetCustomByKey 0 "one" -> nil : "first"
+35 GetCustomByKey 0 "ONE " -> E : nil
+36 SetCustomByIndex 1 "abc" -> nil : (("abc" "v" ) ("Two" "second" ) )
+37 SetCustomByIndex 1 "" -> nil : (("" "v" ) ("Two" "second" ) )
+38 SetCustomByIndex 1 5 -> nil : (("5" "v" ) ("Two" "second" ) )
+39 SetCustomByIndex 1 2.5000 -> nil : (("2,5" "v" ) ("Two" "second" ) )
+40 SetCustomByIndex 1 nil -> E : (("One" "first" ) ("Two" "second" ) )
+41 SetCustomByIndex 1 T -> nil : (("-1" "v" ) ("Two" "second" ) )
+42 SetCustomByIndex 1 :vlax-true -> nil : (("-1" "v" ) ("Two" "second" ) )
+43 SetCustomByIndex 1 "Two" -> nil : (("Two" "v" ) ("Two" "second" ) )
+44 SetCustomByIndex 1 "One" -> nil : (("One" "v" ) ("Two" "second" ) )
+45 SetCustomByIndex 2 "abc" -> nil : (("K" "abc" ) ("Two" "second" ) )
+46 SetCustomByIndex 2 "" -> nil : (("K" "" ) ("Two" "second" ) )
+47 SetCustomByIndex 2 5 -> nil : (("K" "5" ) ("Two" "second" ) )
+48 SetCustomByIndex 2 2.5000 -> nil : (("K" "2,5" ) ("Two" "second" ) )
+49 SetCustomByIndex 2 nil -> E : (("One" "first" ) ("Two" "second" ) )
+50 SetCustomByIndex 2 T -> nil : (("K" "-1" ) ("Two" "second" ) )
+51 SetCustomByIndex 2 :vlax-true -> nil : (("K" "-1" ) ("Two" "second" ) )
+52 SetCustomByKey 0 "abc" -> E : (("One" "first" ) ("Two" "second" ) )
+53 SetCustomByKey 0 "" -> E : (("One" "first" ) ("Two" "second" ) )
+54 SetCustomByKey 0 5 -> E : (("One" "first" ) ("Two" "second" ) )
+55 SetCustomByKey 0 2.5000 -> E : (("One" "first" ) ("Two" "second" ) )
+56 SetCustomByKey 0 nil -> E : (("One" "first" ) ("Two" "second" ) )
+57 SetCustomByKey 0 T -> E : (("One" "first" ) ("Two" "second" ) )
+58 SetCustomByKey 0 :vlax-true -> E : (("One" "first" ) ("Two" "second" ) )
+59 SetCustomByKey 0 "one" -> nil : (("One" "v" ) ("Two" "second" ) )
+60 SetCustomByKey 1 "abc" -> nil : (("One" "abc" ) ("Two" "second" ) )
+61 SetCustomByKey 1 "" -> nil : (("One" "" ) ("Two" "second" ) )
+62 SetCustomByKey 1 5 -> nil : (("One" "5" ) ("Two" "second" ) )
+63 SetCustomByKey 1 2.5000 -> nil : (("One" "2,5" ) ("Two" "second" ) )
+64 SetCustomByKey 1 nil -> E : (("One" "first" ) ("Two" "second" ) )
+65 SetCustomByKey 1 T -> nil : (("One" "-1" ) ("Two" "second" ) )
+66 SetCustomByKey 1 :vlax-true -> nil : (("One" "-1" ) ("Two" "second" ) )
+67 RemoveCustomByKey 0 "abc" -> E : (("One" "first" ) ("Two" "second" ) )
+68 RemoveCustomByKey 0 "" -> E : (("One" "first" ) ("Two" "second" ) )
+69 RemoveCustomByKey 0 5 -> E : (("One" "first" ) ("Two" "second" ) )
+70 RemoveCustomByKey 0 2.5000 -> E : (("One" "first" ) ("Two" "second" ) )
+71 RemoveCustomByKey 0 nil -> E : (("One" "first" ) ("Two" "second" ) )
+72 RemoveCustomByKey 0 T -> E : (("One" "first" ) ("Two" "second" ) )
+73 RemoveCustomByKey 0 :vlax-true -> E : (("One" "first" ) ("Two" "second" ) )
+74 RemoveCustomByKey 0 "one" -> nil : (("Two" "second" ) )
+75 vla-put-Author "abc" -> nil : "abc"
+76 vla-put-Author "" -> nil : ""
+77 vla-put-Author 5 -> nil : "5"
+78 vla-put-Author 2.5000 -> nil : "2,5"
+79 vla-put-Author nil -> E : "2,5"
+80 vla-put-Author :vlax-true -> nil : "-1"
+81 vla-put-Title "abc" -> nil : "abc"
+82 vla-put-Title "" -> nil : ""
+83 vla-put-Title 5 -> nil : "5"
+84 vla-put-Title 2.5000 -> nil : "2,5"
+85 vla-put-Title nil -> E : "2,5"
+86 vla-put-Title :vlax-true -> nil : "-1"
+87 vla-put-RevisionNumber "abc" -> nil : "abc"
+88 vla-put-RevisionNumber "" -> nil : ""
+89 vla-put-RevisionNumber 5 -> nil : "5"
+90 vla-put-RevisionNumber 2.5000 -> nil : "2,5"
+91 vla-put-RevisionNumber nil -> E : "2,5"
+92 vla-put-RevisionNumber :vlax-true -> nil : "-1"
+93 GetObject 0 "abc" -> E : ("X1" "X2" )
+94 GetObject 0 "" -> E : ("X1" "X2" )
+95 GetObject 0 5 -> E : ("X1" "X2" )
+96 GetObject 0 2.5000 -> E : ("X1" "X2" )
+97 GetObject 0 nil -> E : ("X1" "X2" )
+98 GetObject 0 T -> E : ("X1" "X2" )
+99 GetObject 0 :vlax-true -> E : ("X1" "X2" )
+100 GetObject 0 "x1" -> <AcDbXrecord> : ("X1" "X2" )
+101 GetObject 0 "X1" -> <AcDbXrecord> : ("X1" "X2" )
+102 Remove 0 "abc" -> E : ("X1" "X2" )
+103 Remove 0 "" -> E : ("X1" "X2" )
+104 Remove 0 5 -> E : ("X1" "X2" )
+105 Remove 0 2.5000 -> E : ("X1" "X2" )
+106 Remove 0 nil -> E : ("X1" "X2" )
+107 Remove 0 T -> E : ("X1" "X2" )
+108 Remove 0 :vlax-true -> E : ("X1" "X2" )
+109 Remove 0 "x1" -> <AcDbXrecord> : ("X2" )
+110 Remove 0 "X1" -> <AcDbXrecord> : ("X2" )
+111 Rename 0 "abc" -> E : ("X1" "X2" )
+112 Rename 0 "" -> E : ("X1" "X2" )
+113 Rename 0 5 -> E : ("X1" "X2" )
+114 Rename 0 2.5000 -> E : ("X1" "X2" )
+115 Rename 0 nil -> E : ("X1" "X2" )
+116 Rename 0 T -> E : ("X1" "X2" )
+117 Rename 0 :vlax-true -> E : ("X1" "X2" )
+118 Rename 1 "abc" -> nil : ("abc" "X2" )
+119 Rename 1 "" -> E : ("X1" "X2" )
+120 Rename 1 5 -> nil : ("5" "X2" )
+121 Rename 1 2.5000 -> E : ("X1" "X2" )
+122 Rename 1 nil -> E : ("X1" "X2" )
+123 Rename 1 T -> nil : ("-1" "X2" )
+124 Rename 1 :vlax-true -> nil : ("-1" "X2" )
+125 Rename 1 "X2" -> E : ("X1" "X2" )
+126 Rename 1 "X1" -> nil : ("X1" "X2" )
+127 Rename 1 "x1" -> nil : ("x1" "X2" )
+128 Item 0 -1 -> E : nil
+129 Item 0 0 -> <AcDbXrecord> : nil
+130 Item 0 1 -> <AcDbXrecord> : nil
+131 Item 0 2 -> E : nil
+132 Item 0 99 -> E : nil
+133 Item 0 0.4000 -> <AcDbXrecord> : nil
+134 Item 0 0.6000 -> <AcDbXrecord> : nil
+135 Item 0 1.4000 -> <AcDbXrecord> : nil
+136 Item 0 "0" -> E : nil
+137 Item 0 "1" -> E : nil
+138 Item 0 "a" -> E : nil
+139 Item 0 nil -> E : nil
+140 Item 0 :vlax-true -> E : nil
+141 AddXRecord 0 "abc" -> <AcDbXrecord> : ("abc" "X1" "X2" )
+142 AddXRecord 0 "" -> E : ("X1" "X2" )
+143 AddXRecord 0 5 -> <AcDbXrecord> : ("5" "X1" "X2" )
+144 AddXRecord 0 2.5000 -> E : ("X1" "X2" )
+145 AddXRecord 0 nil -> E : ("X1" "X2" )
+146 AddXRecord 0 T -> <AcDbXrecord> : ("-1" "X1" "X2" )
+147 AddXRecord 0 :vlax-true -> <AcDbXrecord> : ("-1" "X1" "X2" )
+148 AddXRecord 0 "X1" -> <AcDbXrecord> : ("X1" "X2" )
+149 view Height 5 -> nil : 5.0000
+150 view Height 0 -> nil : 0.0000
+151 view Height -1 -> nil : -1.0000
+152 view Height -1.5000 -> nil : -1.5000
+153 view Height 0.0000 -> nil : 0.0000
+154 view Height 2.5000 -> nil : 2.5000
+155 view Height "3" -> nil : 3.0000
+156 view Height "a" -> E : 9.0000
+157 view Height nil -> E : 9.0000
+158 view Height :vlax-true -> nil : -1.0000
+159 view Width 5 -> nil : 5.0000
+160 view Width 0 -> nil : 0.0000
+161 view Width -1 -> nil : -1.0000
+162 view Width -1.5000 -> nil : -1.5000
+163 view Width 0.0000 -> nil : 0.0000
+164 view Width 2.5000 -> nil : 2.5000
+165 view Width "3" -> nil : 3.0000
+166 view Width "a" -> E : 21.0772
+167 view Width nil -> E : 21.0772
+168 view Width :vlax-true -> nil : -1.0000
+169 view Center v(7.0000 8.0000 9.0000 ) -> E : v(2343.2587 1000.5751 )
+170 view Center v(0.0000 0.0000 0.0000 ) -> E : v(2343.2587 1000.5751 )
+171 view Center (1.0000 2.0000 ) -> nil : v(1.0000 2.0000 )
+172 view Center (1.0000 2.0000 3.0000 4.0000 ) -> E : v(2343.2587 1000.5751 )
+173 view Center 5.0000 -> E : v(2343.2587 1000.5751 )
+174 view Center "a" -> E : v(2343.2587 1000.5751 )
+175 view Center (7.0000 8.0000 9.0000 ) -> E : v(2343.2587 1000.5751 )
+176 view Center nil -> E : v(2343.2587 1000.5751 )
+177 view Center (0.0000 0.0000 ) -> nil : v(0.0000 0.0000 )
+178 view Direction v(7.0000 8.0000 9.0000 ) -> nil : v(7.0000 8.0000 9.0000 )
+179 view Direction v(0.0000 0.0000 0.0000 ) -> nil : v(0.0000 0.0000 0.0000 )
+180 view Direction (1.0000 2.0000 ) -> E : v(0.0000 0.0000 1.0000 )
+181 view Direction (1.0000 2.0000 3.0000 4.0000 ) -> E : v(0.0000 0.0000 1.0000 )
+182 view Direction 5.0000 -> E : v(0.0000 0.0000 1.0000 )
+183 view Direction "a" -> E : v(0.0000 0.0000 1.0000 )
+184 view Direction (7.0000 8.0000 9.0000 ) -> E : v(0.0000 0.0000 1.0000 )
+185 view Direction nil -> E : v(0.0000 0.0000 1.0000 )
+186 view Direction (0.0000 0.0000 ) -> E : v(0.0000 0.0000 1.0000 )
+187 view Target v(7.0000 8.0000 9.0000 ) -> nil : v(7.0000 8.0000 9.0000 )
+188 view Target v(0.0000 0.0000 0.0000 ) -> nil : v(0.0000 0.0000 0.0000 )
+189 view Target (1.0000 2.0000 ) -> E : v(0.0000 0.0000 0.0000 )
+190 view Target (1.0000 2.0000 3.0000 4.0000 ) -> E : v(0.0000 0.0000 0.0000 )
+191 view Target 5.0000 -> E : v(0.0000 0.0000 0.0000 )
+192 view Target "a" -> E : v(0.0000 0.0000 0.0000 )
+193 view Target (7.0000 8.0000 9.0000 ) -> E : v(0.0000 0.0000 0.0000 )
+194 view Target nil -> E : v(0.0000 0.0000 0.0000 )
+195 view Target (0.0000 0.0000 ) -> E : v(0.0000 0.0000 0.0000 )
+196 MoveToBottom 0 5 -> E : nil
+197 MoveToBottom 0 nil -> E : nil
+198 MoveToBottom 0 "a" -> E : nil
+199 MoveToBottom 0 (1 ) -> E : nil
+200 MoveToTop 0 5 -> E : nil
+201 MoveToTop 0 nil -> E : nil
+202 MoveToTop 0 "a" -> E : nil
+203 MoveToTop 0 (1 ) -> E : nil
+204 MoveAbove 0 5 -> E : nil
+205 MoveAbove 0 nil -> E : nil
+206 MoveAbove 0 "a" -> E : nil
+207 MoveAbove 0 (1 ) -> E : nil
+208 MoveAbove 1 5 -> E : nil
+209 MoveAbove 1 nil -> E : nil
+210 MoveAbove 1 "a" -> E : nil
+211 MoveAbove 1 (1 ) -> E : nil
+212 MoveBelow 0 5 -> E : nil
+213 MoveBelow 0 nil -> E : nil
+214 MoveBelow 0 "a" -> E : nil
+215 MoveBelow 0 (1 ) -> E : nil
+216 MoveBelow 1 5 -> E : nil
+217 MoveBelow 1 nil -> E : nil
+218 MoveBelow 1 "a" -> E : nil
+219 MoveBelow 1 (1 ) -> E : nil
+220 SwapOrder 0 5 -> E : nil
+221 SwapOrder 0 nil -> E : nil
+222 SwapOrder 0 "a" -> E : nil
+223 SwapOrder 0 (1 ) -> E : nil
+224 SwapOrder 1 5 -> E : nil
+225 SwapOrder 1 nil -> E : nil
+226 SwapOrder 1 "a" -> E : nil
+227 SwapOrder 1 (1 ) -> E : nil
+228 RemoveCustomByIndex 0 0 -> nil : (("Two" "second" ) )
+229 RemoveCustomByIndex 0 1 -> nil : (("One" "first" ) )
+230 RemoveCustomByIndex 0 1.4000 -> nil : (("One" "first" ) )
+231 RemoveCustomByIndex 0 0.4000 -> nil : (("Two" "second" ) )
+232 RemoveCustomByIndex 0 0.6000 -> nil : (("One" "first" ) )
+233 RemoveCustomByIndex 0 "0" -> nil : (("Two" "second" ) )
+234 RemoveCustomByIndex 0 "1" -> nil : (("One" "first" ) )
+235 RemoveCustomByIndex 0 nil -> E : (("One" "first" ) ("Two" "second" ) )
+236 RemoveCustomByIndex 0 "a" -> E : (("One" "first" ) ("Two" "second" ) )
+237 RemoveCustomByIndex 0 2 -> E : (("One" "first" ) ("Two" "second" ) )
+238 RemoveCustomByIndex 0 99 -> E : (("One" "first" ) ("Two" "second" ) )
+239 SetCustomByIndex 0 0 -> nil : (("K" "v" ) ("Two" "second" ) )
+240 SetCustomByIndex 0 1 -> nil : (("One" "first" ) ("K" "v" ) )
+241 SetCustomByIndex 0 1.4000 -> nil : (("One" "first" ) ("K" "v" ) )
+242 SetCustomByIndex 0 0.4000 -> nil : (("K" "v" ) ("Two" "second" ) )
+243 SetCustomByIndex 0 0.6000 -> nil : (("One" "first" ) ("K" "v" ) )
+244 SetCustomByIndex 0 "0" -> nil : (("K" "v" ) ("Two" "second" ) )
+245 SetCustomByIndex 0 "1" -> nil : (("One" "first" ) ("K" "v" ) )
+246 SetCustomByIndex 0 nil -> E : (("One" "first" ) ("Two" "second" ) )
+247 SetCustomByIndex 0 "a" -> E : (("One" "first" ) ("Two" "second" ) )
+248 SetCustomByIndex 0 2 -> E : (("One" "first" ) ("Two" "second" ) )
+249 SetCustomByIndex 0 99 -> E : (("One" "first" ) ("Two" "second" ) )
+250 SetWindowToPlot 0 (1.0000 2.0000 3.0000 ) -> E : ("(0.0000 0.0000 )" "(0.0000 0.0000 )" )
+251 SetWindowToPlot 0 (5.0000 ) -> E : ("(0.0000 0.0000 )" "(0.0000 0.0000 )" )
+252 SetWindowToPlot 0 (1.0000 2.0000 ) -> E : ("(0.0000 0.0000 )" "(0.0000 0.0000 )" )
+253 SetWindowToPlot 0 nil -> E : ("(0.0000 0.0000 )" "(0.0000 0.0000 )" )
+254 SetWindowToPlot 1 (1.0000 2.0000 3.0000 ) -> E : ("(0.0000 0.0000 )" "(0.0000 0.0000 )" )
+255 SetWindowToPlot 1 (5.0000 ) -> E : ("(0.0000 0.0000 )" "(0.0000 0.0000 )" )
+256 SetWindowToPlot 1 (1.0000 2.0000 ) -> E : ("(0.0000 0.0000 )" "(0.0000 0.0000 )" )
+257 SetWindowToPlot 1 nil -> E : ("(0.0000 0.0000 )" "(0.0000 0.0000 )" )
+258 GetCustomByIndex 0 0 -> nil : ("One" "first" )
+259 GetCustomByIndex 0 1 -> nil : ("Two" "second" )
+260 GetCustomByIndex 0 1.4000 -> nil : ("Two" "second" )
+261 GetCustomByIndex 0 0.4000 -> nil : ("One" "first" )
+262 GetCustomByIndex 0 0.6000 -> nil : ("Two" "second" )
+263 GetCustomByIndex 0 "0" -> nil : ("One" "first" )
+264 GetCustomByIndex 0 "1" -> nil : ("Two" "second" )
+265 GetCustomByIndex 0 nil -> E : (nil nil )
+266 GetCustomByIndex 0 "a" -> E : (nil nil )
+267 GetCustomByIndex 0 2 -> E : (nil nil )
+268 GetCustomByIndex 0 99 -> E : (nil nil )
+END
