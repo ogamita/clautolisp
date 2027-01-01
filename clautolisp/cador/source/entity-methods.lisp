@@ -363,12 +363,47 @@ bigger, and goes to the right along a polyline."
   (%signal-entity-changed entity :modified t)
   nil)
 
+(defun %xdata-value-of-type (host code value)
+  "VALUE for SetXData as the group CODE of extended data holds it, :NONE when it is left out, :DROP when the whole of its application is
+(probe-odd-method-arguments-9.lsp, 2027-01-01)."
+  (let ((plain (%com-plain value)))
+    (flet ((refuse () (%automation-error "Automation Error. SetXData: the group ~D cannot hold ~S." code value))
+           (report (given autocad bricscad) (funcall '%report-member (format nil "~A in SetXData" given) autocad bricscad))
+           (number () (let ((read (if (stringp plain) (ignore-errors (%xrecord-value-of-type 40 plain)) plain))) (and (realp read) read)))
+           (whole (number bits)
+             (let ((least (- (expt 2 (1- bits)))) (integer (if (%bricscad-p) (truncate number) (round number))))
+               (cond ((<= least integer (- -1 least)) integer)
+                     ((%bricscad-p) (+ least (mod (- integer least) (expt 2 bits))))))))
+      (case code
+        ((1000 1002 1003 1004 1005)
+         (let ((text (cond ((stringp plain) plain) ((%bricscad-p) "") ((realp plain) (%xrecord-value-of-type 1 plain)) (t (%string-argument value)))))
+           (case code
+             (1002 (cond ((member text '("{" "}") :test #'string=) text)
+                         (t (report "a group 1002 that is no brace" "is left out" "is an opening brace") (if (%bricscad-p) "{" :none))))
+             (1003 (cond ((cador-find-table-record host :layer text) text)
+                         (t (report "a layer that is not there" "an error" "the data of the application go") (if (%bricscad-p) :drop (refuse)))))
+             (1005 (if (and (<= 1 (length text) 16) (every (lambda (c) (digit-char-p c 16)) text)) text "0"))
+             (t text))))
+        ((1070 1071)
+         (unless (typep plain (if (= code 1070) '(signed-byte 16) '(signed-byte 32)))
+           (report "what is no integer of its size" "is converted, or is an error" "has its fraction cut off and wraps around; a text is 0"))
+         (cond ((and (%bricscad-p) (stringp plain)) 0)
+               ((number) (or (whole (number) (if (= code 1070) 16 32)) (refuse)))
+               (t (%xrecord-value code value))))
+        ((1040 1041 1042)
+         (cond ((not (stringp plain)) (%xrecord-value code value))
+               (t (report "a text for a real" "is converted, or is an error" "is 0.0")
+                  (if (%bricscad-p) 0.0d0 (coerce (or (number) (refuse)) 'double-float)))))
+        (t (if (<= 1000 code 1071) (%xrecord-value code value) (refuse)))))))
+
 (defun %data-with-xdata (host data types values)
   "DATA after SetXData(Types, Values): the data of each application named by a 1001 replace those it
 has; none after the name removes them. An unknown application is registered."
   (let* ((method "SetXData")
          (codes (mapcar #'%com-plain (%com-list types))) (values (%com-list values))
          (groups '()))
+    ;; AutoCAD leaves the types without a value
+    (when (and values (< (length values) (length codes)) (eq :autocad (%current-product))) (setf codes (subseq codes 0 (length values))))
     (unless (and codes (= (length codes) (length values)) (every #'integerp codes)
                  (eql 1001 (first codes)))
       (%invalid-argument method "types and values: the first type is 1001"))
@@ -376,13 +411,13 @@ has; none after the name removes them. An unknown application is registered."
           for value in values
           do (if (= code 1001)
                  (push (list (%string-argument value)) groups)
-                 (push (cons code (if (member code '(1000 1002 1003 1004 1005))
-                                      (let ((plain (%com-plain value)))
-                                        (cond ((stringp plain) plain)
-                                              ((%bricscad-p) "")
-                                              (t (%string-argument value))))
-                                      (%xrecord-value code value)))
-                       (rest (first groups)))))
+                 (let ((taken (%xdata-value-of-type host code value)))
+                   (case taken
+                     (:none nil)
+                     ;; the whole of this application goes
+                     (:drop (push :drop (rest (first groups))))
+                     (t (push (cons code taken) (rest (first groups))))))))
+    (setf groups (mapcar (lambda (group) (if (member :drop (rest group)) (list (first group)) group)) groups))
     (setf groups (loop for (name . pairs) in (nreverse groups)
                        collect (cons name (reverse pairs))))
     (dolist (group groups)

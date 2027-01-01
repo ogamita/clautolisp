@@ -10,6 +10,7 @@
 
 (defun %hatch-loop-at (host entity index)
   "Hatch.GetLoopAt(Index, Loop): the objects that the loop INDEX was made of, when the hatch follows them."
+  (when (and (eql -1 (%com-plain index)) (%bricscad-p)) (return-from %hatch-loop-at (list nil)))
   (let* ((loops (%hatch-loops (entity-handle-data entity))) (index (%index-argument index (length loops) "GetLoopAt"))
          (handles (loop for (code . value) in (nth index loops) when (eql code 330) collect value)))
     (list (and handles (%com-array :object (mapcar (lambda (handle) (%handle->vla host handle)) handles))))))

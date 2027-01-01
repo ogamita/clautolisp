@@ -1,0 +1,233 @@
+product "AutoCAD"
+16 InsertLoopAt 0 -1 -> nil : (2 "84.000" )
+17 InsertLoopAt 0 0 -> nil : (3 "80.000" )
+18 InsertLoopAt 0 1 -> nil : (3 "80.000" )
+19 InsertLoopAt 0 2 -> nil : (3 "80.000" )
+20 InsertLoopAt 0 99 -> nil : (2 "84.000" )
+21 InsertLoopAt 0 0.4000 -> nil : (3 "80.000" )
+22 InsertLoopAt 0 0.6000 -> nil : (3 "80.000" )
+23 InsertLoopAt 0 1.4000 -> nil : (3 "80.000" )
+24 InsertLoopAt 0 "0" -> nil : (3 "80.000" )
+25 InsertLoopAt 0 "1" -> nil : (3 "80.000" )
+26 InsertLoopAt 0 "a" -> E : (2 "84.000" )
+27 InsertLoopAt 0 "" -> E : (2 "84.000" )
+28 InsertLoopAt 0 nil -> E : (2 "84.000" )
+29 InsertLoopAt 0 T -> nil : (2 "84.000" )
+30 InsertLoopAt 0 :vlax-true -> nil : (2 "84.000" )
+31 AppendInnerLoop 0 nil -> E : (2 "84.000" )
+32 AppendInnerLoop 0 5 -> E : (2 "84.000" )
+33 AppendInnerLoop 0 "a" -> E : (2 "84.000" )
+34 AppendInnerLoop 0 (1.0000 2.0000 ) -> E : (2 "84.000" )
+35 AppendOuterLoop 0 nil -> E : (2 "84.000" )
+36 AppendOuterLoop 0 5 -> E : (2 "84.000" )
+37 AppendOuterLoop 0 "a" -> E : (2 "84.000" )
+38 AppendOuterLoop 0 (1.0000 2.0000 ) -> E : (2 "84.000" )
+39 SetInvisibleEdge 0 -1 -> E : 0
+40 SetInvisibleEdge 0 0 -> nil : 0
+41 SetInvisibleEdge 0 1 -> nil : 0
+42 SetInvisibleEdge 0 2 -> nil : 0
+43 SetInvisibleEdge 0 99 -> E : 0
+44 SetInvisibleEdge 0 0.4000 -> nil : 0
+45 SetInvisibleEdge 0 0.6000 -> nil : 0
+46 SetInvisibleEdge 0 1.4000 -> nil : 0
+47 SetInvisibleEdge 0 "0" -> nil : 0
+48 SetInvisibleEdge 0 "1" -> nil : 0
+49 SetInvisibleEdge 0 "a" -> E : 0
+50 SetInvisibleEdge 0 "" -> E : 0
+51 SetInvisibleEdge 0 nil -> E : 0
+52 SetInvisibleEdge 0 T -> E : 0
+53 SetInvisibleEdge 0 :vlax-true -> E : 0
+54 SetInvisibleEdge 0 3 -> nil : 0
+55 SetInvisibleEdge 0 4 -> E : 0
+56 SetInvisibleEdge 1 :vlax-true -> nil : 0
+57 SetInvisibleEdge 1 :vlax-false -> nil : 2
+58 SetInvisibleEdge 1 1 -> nil : 0
+59 SetInvisibleEdge 1 0 -> nil : 2
+60 SetInvisibleEdge 1 -1 -> nil : 0
+61 SetInvisibleEdge 1 5 -> nil : 0
+62 SetInvisibleEdge 1 2.5000 -> nil : 0
+63 SetInvisibleEdge 1 0.4000 -> nil : 0
+64 SetInvisibleEdge 1 "true" -> nil : 0
+65 SetInvisibleEdge 1 "a" -> E : 0
+66 SetInvisibleEdge 1 nil -> E : 0
+67 SetInvisibleEdge 1 T -> nil : 0
+68 GetInvisibleEdge 0 -1 -> E : 0
+69 GetInvisibleEdge 0 0 -> :vlax-true : 0
+70 GetInvisibleEdge 0 1 -> :vlax-true : 0
+71 GetInvisibleEdge 0 2 -> :vlax-true : 0
+72 GetInvisibleEdge 0 99 -> E : 0
+73 GetInvisibleEdge 0 0.4000 -> :vlax-true : 0
+74 GetInvisibleEdge 0 0.6000 -> :vlax-true : 0
+75 GetInvisibleEdge 0 1.4000 -> :vlax-true : 0
+76 GetInvisibleEdge 0 "0" -> :vlax-true : 0
+77 GetInvisibleEdge 0 "1" -> :vlax-true : 0
+78 GetInvisibleEdge 0 "a" -> E : 0
+79 GetInvisibleEdge 0 "" -> E : 0
+80 GetInvisibleEdge 0 nil -> E : 0
+81 GetInvisibleEdge 0 T -> E : 0
+82 GetInvisibleEdge 0 :vlax-true -> E : 0
+83 GetInvisibleEdge 0 3 -> :vlax-true : 0
+84 GetInvisibleEdge 0 4 -> E : 0
+85 AppendItems 0 nil -> E : 0
+86 AppendItems 0 5 -> E : 0
+87 AppendItems 0 "a" -> E : 0
+88 AppendItems 0 (1.0000 2.0000 ) -> E : 0
+89 RemoveItems 0 nil -> E : 2
+90 RemoveItems 0 5 -> E : 2
+91 RemoveItems 0 "a" -> E : 2
+92 RemoveItems 0 (1.0000 2.0000 ) -> E : 2
+93 Item 0 -1 -> E : 2
+94 Item 0 0 -> <AcDbLine> : 2
+95 Item 0 1 -> <AcDbLine> : 2
+96 Item 0 2 -> E : 2
+97 Item 0 99 -> E : 2
+98 Item 0 0.4000 -> <AcDbLine> : 2
+99 Item 0 0.6000 -> <AcDbLine> : 2
+100 Item 0 1.4000 -> <AcDbLine> : 2
+101 Item 0 "0" -> <AcDbLine> : 2
+102 Item 0 "1" -> <AcDbLine> : 2
+103 Item 0 "a" -> E : 2
+104 Item 0 "" -> E : 2
+105 Item 0 nil -> E : 2
+106 Item 0 T -> E : 2
+107 Item 0 :vlax-true -> E : 2
+108 Highlight 0 :vlax-true -> nil : 0
+109 Highlight 0 :vlax-false -> nil : 0
+110 Highlight 0 1 -> nil : 0
+111 Highlight 0 0 -> nil : 0
+112 Highlight 0 -1 -> nil : 0
+113 Highlight 0 5 -> nil : 0
+114 Highlight 0 2.5000 -> nil : 0
+115 Highlight 0 0.4000 -> nil : 0
+116 Highlight 0 "true" -> nil : 0
+117 Highlight 0 "a" -> E : 0
+118 Highlight 0 nil -> E : 0
+119 Highlight 0 T -> nil : 0
+120 Item 0 -1 -> E : 2
+121 Item 0 0 -> <AcDbLine> : 2
+122 Item 0 1 -> <AcDbLine> : 2
+123 Item 0 2 -> E : 2
+124 Item 0 99 -> E : 2
+125 Item 0 0.4000 -> <AcDbLine> : 2
+126 Item 0 0.6000 -> <AcDbLine> : 2
+127 Item 0 1.4000 -> <AcDbLine> : 2
+128 Item 0 "0" -> <AcDbLine> : 2
+129 Item 0 "1" -> <AcDbLine> : 2
+130 Item 0 "a" -> E : 2
+131 Item 0 "" -> E : 2
+132 Item 0 nil -> E : 2
+133 Item 0 T -> E : 2
+134 Item 0 :vlax-true -> E : 2
+135 Highlight 0 :vlax-true -> nil : 2
+136 Highlight 0 :vlax-false -> nil : 2
+137 Highlight 0 1 -> nil : 2
+138 Highlight 0 0 -> nil : 2
+139 Highlight 0 -1 -> nil : 2
+140 Highlight 0 5 -> nil : 2
+141 Highlight 0 2.5000 -> nil : 2
+142 Highlight 0 0.4000 -> nil : 2
+143 Highlight 0 "true" -> nil : 2
+144 Highlight 0 "a" -> E : 2
+145 Highlight 0 nil -> E : 2
+146 Highlight 0 T -> nil : 2
+147 AddItems 0 nil -> E : 2
+148 AddItems 0 5 -> E : 2
+149 AddItems 0 "a" -> E : 2
+150 AddItems 0 (1.0000 2.0000 ) -> E : 2
+151 RemoveItems 0 nil -> E : 2
+152 RemoveItems 0 5 -> E : 2
+153 RemoveItems 0 "a" -> E : 2
+154 RemoveItems 0 (1.0000 2.0000 ) -> E : 2
+155 Select 0 5 -> nil : 2
+156 Select 0 5.4000 -> nil : 2
+157 Select 0 "5" -> nil : 2
+158 Select 0 "a" -> E : 2
+159 Select 0 nil -> E : 2
+160 Select 0 -1 -> E : 2
+161 Select 0 99 -> E : 2
+162 Boolean 0 -1 -> E : "1000.000"
+163 Boolean 0 0 -> nil : "1500.000"
+164 Boolean 0 1 -> nil : "500.000"
+165 Boolean 0 2 -> nil : "500.000"
+166 Boolean 0 3 -> E : "1000.000"
+167 Boolean 0 4 -> E : "1000.000"
+168 Boolean 0 5 -> E : "1000.000"
+169 Boolean 0 1.4000 -> nil : "500.000"
+170 Boolean 0 "1" -> nil : "500.000"
+171 Boolean 0 "a" -> E : "1000.000"
+172 Boolean 0 nil -> E : "1000.000"
+173 Boolean 0 :vlax-true -> E : "1000.000"
+174 Boolean 1 nil -> E : "1000.000"
+175 Boolean 1 5 -> E : "1000.000"
+176 Boolean 1 "a" -> E : "1000.000"
+177 CheckInterference 1 :vlax-true -> <AcDb3dSolid> : "1000.000"
+178 CheckInterference 1 :vlax-false -> nil : "1000.000"
+179 CheckInterference 1 1 -> <AcDb3dSolid> : "1000.000"
+180 CheckInterference 1 0 -> nil : "1000.000"
+181 CheckInterference 1 -1 -> <AcDb3dSolid> : "1000.000"
+182 CheckInterference 1 5 -> <AcDb3dSolid> : "1000.000"
+183 CheckInterference 1 2.5000 -> <AcDb3dSolid> : "1000.000"
+184 CheckInterference 1 0.4000 -> <AcDb3dSolid> : "1000.000"
+185 CheckInterference 1 "true" -> <AcDb3dSolid> : "1000.000"
+186 CheckInterference 1 "a" -> E : "1000.000"
+187 CheckInterference 1 nil -> E : "1000.000"
+188 CheckInterference 1 T -> <AcDb3dSolid> : "1000.000"
+189 SliceSolid 3 :vlax-true -> <AcDb3dSolid> : "300.000"
+190 SliceSolid 3 :vlax-false -> nil : "300.000"
+191 SliceSolid 3 1 -> <AcDb3dSolid> : "300.000"
+192 SliceSolid 3 0 -> nil : "300.000"
+193 SliceSolid 3 -1 -> <AcDb3dSolid> : "300.000"
+194 SliceSolid 3 5 -> <AcDb3dSolid> : "300.000"
+195 SliceSolid 3 2.5000 -> <AcDb3dSolid> : "300.000"
+196 SliceSolid 3 0.4000 -> <AcDb3dSolid> : "300.000"
+197 SliceSolid 3 "true" -> <AcDb3dSolid> : "300.000"
+198 SliceSolid 3 "a" -> E : "1000.000"
+199 SliceSolid 3 nil -> E : "1000.000"
+200 SliceSolid 3 T -> <AcDb3dSolid> : "300.000"
+201 SliceSolid 2 v(7.0000 8.0000 9.0000 ) -> nil : "522.222"
+202 SliceSolid 2 v(0.0000 0.0000 0.0000 ) -> nil : "1000.000"
+203 SliceSolid 2 (1.0000 2.0000 ) -> E : "1000.000"
+204 SliceSolid 2 (1.0000 2.0000 3.0000 4.0000 ) -> E : "1000.000"
+205 SliceSolid 2 5.0000 -> E : "1000.000"
+206 SliceSolid 2 "a" -> E : "1000.000"
+207 SliceSolid 2 (7.0000 8.0000 9.0000 ) -> E : "1000.000"
+208 SliceSolid 2 nil -> E : "1000.000"
+209 SliceSolid 2 v(3.0000 2.0000 0.0000 ) -> nil : "1000.000"
+210 SliceSolid 2 v(3.0000 0.0000 0.0000 ) -> nil : "1000.000"
+211 SectionSolid 2 v(7.0000 8.0000 9.0000 ) -> <AcDbRegion> : "1000.000"
+212 SectionSolid 2 v(0.0000 0.0000 0.0000 ) -> <AcDbRegion> : "1000.000"
+213 SectionSolid 2 (1.0000 2.0000 ) -> E : "1000.000"
+214 SectionSolid 2 (1.0000 2.0000 3.0000 4.0000 ) -> E : "1000.000"
+215 SectionSolid 2 5.0000 -> E : "1000.000"
+216 SectionSolid 2 "a" -> E : "1000.000"
+217 SectionSolid 2 (7.0000 8.0000 9.0000 ) -> E : "1000.000"
+218 SectionSolid 2 nil -> E : "1000.000"
+219 SectionSolid 2 v(3.0000 2.0000 0.0000 ) -> E : "1000.000"
+220 SectionSolid 2 v(3.0000 0.0000 0.0000 ) -> E : "1000.000"
+221 Boolean 0 -1 -> E : "100.000"
+222 Boolean 0 0 -> nil : "175.000"
+223 Boolean 0 1 -> nil : "25.000"
+224 Boolean 0 2 -> nil : "75.000"
+225 Boolean 0 3 -> E : "100.000"
+226 Boolean 0 4 -> E : "100.000"
+227 Boolean 0 5 -> E : "100.000"
+228 Boolean 0 1.4000 -> nil : "25.000"
+229 Boolean 0 "1" -> nil : "25.000"
+230 Boolean 0 "a" -> E : "100.000"
+231 Boolean 0 nil -> E : "100.000"
+232 Boolean 0 :vlax-true -> E : "100.000"
+237 InsertLoopAt 1 0 -> nil : (3 "80.000" )
+238 InsertLoopAt 1 1 -> nil : (3 "80.000" )
+239 InsertLoopAt 1 0.4000 -> nil : (3 "80.000" )
+240 InsertLoopAt 1 0.6000 -> nil : (3 "80.000" )
+241 InsertLoopAt 1 1.4000 -> nil : (3 "80.000" )
+242 InsertLoopAt 1 "0" -> nil : (3 "80.000" )
+243 InsertLoopAt 1 "1" -> nil : (3 "80.000" )
+244 InsertLoopAt 1 "a" -> E : (2 "84.000" )
+245 InsertLoopAt 1 nil -> E : (2 "84.000" )
+246 InsertLoopAt 1 T -> E : (2 "84.000" )
+247 InsertLoopAt 1 :vlax-true -> E : (2 "84.000" )
+248 InsertLoopAt 1 -1 -> E : (2 "84.000" )
+249 InsertLoopAt 1 16 -> E : (2 "84.000" )
+250 InsertLoopAt 1 17 -> E : (2 "84.000" )
+END

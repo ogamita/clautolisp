@@ -11440,6 +11440,13 @@ PLAIN-P for VLAX-PUT and VLAX-INVOKE."
     ("GetCellAlignment" :integer :integer) ("SetTextHeight" :integer :real) ("GetTextHeight" :integer)
     ("SetCellTextHeight" :integer :integer :real) ("GetCellTextHeight" :integer :integer)
     ("SetPattern" :integer :string) ("Load" :string :string) ("SetFont" :string :boolean :boolean :integer :integer)
+    ;; probe-odd-method-arguments-7.lsp, -8 and -9, 2027-01-01
+    ("GetLoopAt" :rounded :any) ("InsertLoopAt" :rounded :rounded :any) ("GetInvisibleEdge" :rounded) ("SetInvisibleEdge" :rounded :boolean)
+    ("Boolean" :rounded :any) ("CheckInterference" :any :associative :any) ("SliceSolid" :point :point :point :associative)
+    ("SectionSolid" :point :point :point) ("GetLeaderIndex" :rounded) ("GetLeaderLineIndexes" :rounded) ("GetLeaderLineVertices" :rounded)
+    ("SetLeaderLineVertices" :rounded :numbers) ("GetVertexCount" :rounded) ("GetDoglegDirection" :rounded) ("SetDoglegDirection" :rounded :point)
+    ("AddLeaderLine" :rounded :numbers) ("RemoveLeader" :rounded) ("RemoveLeaderLine" :rounded) ("SetGridSpacing" :real :real)
+    ("SetSnapSpacing" :real :real)
     ("Item" :index) ("HandleToObject" :string) ("GetVariable" :string) ("SetVariable" :string :any))
   "Method -> the kinds of its arguments, for those that are the same whatever object has the method; what comes after &OPTIONAL can be left out.")
 
@@ -11480,6 +11487,13 @@ PLAIN-P for VLAX-PUT and VLAX-INVOKE."
     (cond ((and (null entry) (equalp method "Add") (= 1 (length args)) (realp (first args)))
            ;; of a table: the name
            (list (values (%member-value (first args) :string))))
+          ((and (null entry) (equalp method "Add") (= 4 (length args)))
+           ;; of the coordinate systems: three points and the name
+           (dolist (point (butlast args))
+             (when (and (%bricscad-product-p) (or (consp point) (< 3 (length (%array-numbers point)))))
+               (%refuse-member-value operator method point)))
+           (append (loop for point in (butlast args) collect (%argument-for-method point :point operator method plain-p))
+                   (list (let ((name (first (last args)))) (if (realp name) (values (%member-value name :string)) name)))))
           ((and (null entry) (equalp method "Add") (= 2 (length args)) (realp (second args)))
            ;; of the blocks: the origin and the name
            (list (first args) (values (%member-value (second args) :string))))

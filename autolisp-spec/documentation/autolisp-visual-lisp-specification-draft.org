@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.155
+#+VERSION: 0.14.156
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -68185,6 +68185,18 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selectio
 - ~textbox~ on AutoCAD: ~nil~ with ERRNO 47 without a text or for an empty one, 36 for the data of another entity, 28 for a style that is not there; BricsCAD gives a box. A height of 0 is as none.
 - ~snvalid~ leaves ERRNO 1 on AutoCAD when the name is not valid.
 - ~wcmatch~: a backquote at the end of a pattern is itself on AutoCAD, and matches nothing on BricsCAD.
+
+*** Measured: odd arguments of methods of hatches, solids and multileaders, and of SetXData
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-odd-method-arguments-7.lsp~, ~-8~, ~-9~).
+- An index or a choice given as a real is rounded, and a text such as ~"1"~ is a number: ~InsertLoopAt~, ~GetInvisibleEdge~, ~SetInvisibleEdge~, ~Boolean~, ~SelectionSet.Select~, the methods of a multileader. ~:vlax-true~ is -1, which is no index.
+- ~InsertLoopAt~ at a place beyond the loops does nothing on AutoCAD and is an error on BricsCAD. Its type is less than 16 on AutoCAD. ~Hatch.Area~ subtracts a loop that is inside another one, whatever its type.
+- The booleans of ~SliceSolid~ and ~CheckInterference~: on AutoCAD any number but 0 is true, ~nil~ and a text are errors; on BricsCAD only ~:vlax-true~ is true, and nothing is an error.
+- ~SliceSolid~ with three points on a line does nothing. ~SectionSolid~ gives ~nil~ on BricsCAD and is an error on AutoCAD.
+- ~SetDoglegDirection~ gives the direction in the plane of the multileader on AutoCAD, and refuses one of no length. ~SetLeaderLineVertices~ takes a single point, the landing. ~RemoveLeaderLine~ of a line that is not there does nothing; below 0 it is an error on AutoCAD.
+- ~SetXData~ on AutoCAD: a real in a group 1070 is rounded, a text is read as a number, and what does not fit is an error. On BricsCAD the fraction is cut off, a text gives 0, and 70000 gives 4464.
+- ~SetXData~: a layer that is not there in a group 1003 is an error on AutoCAD; on BricsCAD the data of the application go. What is no handle in a group 1005 becomes ~"0"~. What is no brace in a group 1002 is left out on AutoCAD and is ~"{"~ on BricsCAD. A group that is none of extended data is an error.
+- ~SetGridSpacing~ and ~SetSnapSpacing~ of ~:vlax-true~ give -1.
+- These hang AutoCAD 2022: ~GetLoopAt~ of a hatch that is not associative, ~InsertLoopAt~ with the type 2, ~SetDoglegDirection~ with a number or an array of two, ~AddRegion~ with ~nil~. ~SetXData~ with a number for the values ends BricsCAD V25.
 
 *** Measured: files of linetypes
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-linetype-files.lsp~, ~-2~, ~-3~, ~-4~).

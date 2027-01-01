@@ -2528,11 +2528,15 @@ BricsCAD, and Width and Height are those of the box around it when it is turned 
 which also takes a File or an ItemName that is not there. Of a drawing opened through ObjectDBX, Save is an error on
 AutoCAD: use SaveAs. CopyObjects of the records of a table into another drawing gives nil there, the copies on BricsCAD:
 read them from the collection of the other drawing. GetWeight of a spline without weights is an error on AutoCAD, -1 on
-BricsCAD. AddObject of an AcDbXrecord is an error on AutoCAD: use AddXRecord.
+BricsCAD. AddObject of an AcDbXrecord is an error on AutoCAD: use AddXRecord. SetXData converts a value to the type of its group
+on AutoCAD, or is an error; BricsCAD stores 0 for a text, cuts off fractions, and a layer that is not there takes away the
+data of the application. InsertLoopAt of a hatch does nothing on AutoCAD at a place beyond the loops.
 
 *** References
 
 - probe: probes/sunset/probe-odd-method-arguments-4.lsp
+- probe: probes/sunset/probe-odd-method-arguments-7.lsp
+- probe: probes/sunset/probe-odd-method-arguments-9.lsp
 - probe: probes/sunset/probe-odd-method-arguments-5.lsp
 - probe: probes/sunset/probe-side-drawings-2.lsp
 - probe: probes/sunset/probe-side-drawings-3.lsp
