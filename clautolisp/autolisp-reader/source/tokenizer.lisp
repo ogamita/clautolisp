@@ -209,7 +209,23 @@ produces) unless POSITIVEP."
   (let ((high (if positivep #x7FF80000 #xFFF80000)))
     #+sbcl (sb-kernel:make-double-float (if (logbitp 31 high) (- high (ash 1 32)) high) 0)
     #+ccl (ccl::double-float-from-bits high 0)
-    #+ecl (si:bits-double-float (ash high 32))
+    ;; ECL >= 24.x exposes SI:BITS-DOUBLE-FLOAT (reinterpret the 64 IEEE bits);
+    ;; older ECL -- the apt `ecl' on the cadgui CI image among them -- does not,
+    ;; and a compile-time reference to the absent external symbol fails
+    ;; COMPILE-FILE outright, so it is resolved at run time with FIND-SYMBOL.
+    ;; The fallback masks the invalid-operation trap and subtracts two
+    ;; infinities: inf - inf is the NEGATIVE quiet NaN (FFF8000000000000), ABS
+    ;; of it the positive one (7FF8000000000000) -- the exact bit patterns this
+    ;; function produces through SI:BITS-DOUBLE-FLOAT.
+    #+ecl (let ((bits-fn (find-symbol "BITS-DOUBLE-FLOAT" "SI")))
+            (if (and bits-fn (fboundp bits-fn))
+                (funcall bits-fn (ash high 32))
+                (let ((inf ext:double-float-positive-infinity))
+                  (ext:trap-fpe 'floating-point-invalid-operation nil)
+                  (unwind-protect
+                       (let ((nan (- inf inf)))
+                         (if positivep (abs nan) nan))
+                    (ext:trap-fpe 'floating-point-invalid-operation t)))))
     #-(or sbcl ccl ecl) (error "No double-float NaN on this implementation.")))
 
 (defun autolisp-nan-p (object)
