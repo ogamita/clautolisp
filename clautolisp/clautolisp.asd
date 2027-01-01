@@ -1180,6 +1180,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/idioms-tests")
    (:file "autolisp-builtins-core/tests/side-drawings-tests")
    (:file "autolisp-builtins-core/tests/odd-values-in-parts-tests")
+   (:file "autolisp-builtins-core/tests/odd-arguments-of-parts-tests")
    (:file "autolisp-builtins-core/tests/connect-tests")
    (:file "autolisp-builtins-core/tests/solid-stretch-tests")
    (:file "autolisp-builtins-core/tests/mesh-primitive-tests")

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.319 / alfe 2.6.319 /
-read-autolisp 2.6.319). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.320 / alfe 2.6.320 /
+read-autolisp 2.6.320). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2390,6 +2390,13 @@ there is not, negative flags on AutoCAD, and an attribute of height 0 on BricsCA
 height, and on AutoCAD on its layer; it keeps the flags within their bits, and gives an xrecord values of the type of the group. The
 answers of both are tests. *Dialect warnings*: ~[entity-group]~ also where the products differ in these, and ~[vendor-crash]~ for
 changing the flag 8 of a polyline, which hangs AutoCAD 2022, and is an error under the dialects of AutoCAD.
+
+*2.6.320*: *Arguments of more ActiveX methods.* The methods of polylines (~AddVertex~, ~AppendVertex~, ~SetBulge~, ~SetWidth~ ...),
+of splines (~SetFitPoint~, ~AddFitPoint~, ~SetControlPoint~, ~GetWeight~ ...), of dictionaries, xrecords, groups and collections
+take, convert and refuse odd arguments as AutoCAD 2022 and BricsCAD V25 do: an index of 1.4 or "1" is 1; a fit point that falls on
+the next one is one with it; a spline whose points leave its plane has no normal; ~SetXRecordData~ makes each value one of the type
+of its group, or refuses it. The answers of both are tests. *Dialect warnings*: ~[document-method]~ also for ~GetWeight~ of a spline
+without weights, and for ~AddObject~ of an ~AcDbXrecord~, an error on AutoCAD.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

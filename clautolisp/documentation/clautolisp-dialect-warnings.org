@@ -2486,10 +2486,12 @@ Coordinate on AutoCAD only. Of a PDF underlay UnderlayName is the name in the di
 BricsCAD, and Width and Height are those of the box around it when it is turned on AutoCAD, those of the sheet on BricsCAD,
 which also takes a File or an ItemName that is not there. Of a drawing opened through ObjectDBX, Save is an error on
 AutoCAD: use SaveAs. CopyObjects of the records of a table into another drawing gives nil there, the copies on BricsCAD:
-read them from the collection of the other drawing.
+read them from the collection of the other drawing. GetWeight of a spline without weights is an error on AutoCAD, -1 on
+BricsCAD. AddObject of an AcDbXrecord is an error on AutoCAD: use AddXRecord.
 
 *** References
 
+- probe: probes/sunset/probe-odd-method-arguments-4.lsp
 - probe: probes/sunset/probe-side-drawings-2.lsp
 - probe: probes/sunset/probe-side-drawings-3.lsp
 - probe: probes/sunset/probe-application-members.lsp

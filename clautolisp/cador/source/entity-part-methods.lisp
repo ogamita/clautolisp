@@ -89,7 +89,7 @@
   (declare (ignore host))
   (let ((point (%unwrap-com-point point "AddVertex")))
     ;; BricsCAD takes a point in space
-    (unless (or (= 2 (length point)) (and (%bricscad-p) (= 3 (length point))))
+    (unless (or (= 2 (length point)) (and (%bricscad-p) (< 2 (length point))))
       (%automation-error "Automation Error. AddVertex: a vertex has two coordinates"))
     (multiple-value-bind (head vertices tail) (%split-lwpolyline (entity-handle-data entity))
       (let ((index (%index-argument index (1+ (length vertices)) "AddVertex")))
@@ -103,7 +103,10 @@
                  tail))))))
 
 (defun %append-vertex (host entity point)
-  (let* ((point (%point-argument point "AppendVertex"))
+  (let* ((given (%unwrap-com-point point "AppendVertex"))
+         (point (cond ((and (%bricscad-p) (consp given) (< 3 (length given))) (subseq given 0 3))
+                      ((and (eq :autocad (%current-product)) (consp given) (= 2 (length given))) (%refuse-value "AppendVertex" point))
+                      (t (%point-argument point "AppendVertex"))))
          (points (mapcar (lambda (vertex) (%3d (%entity-group-value vertex 10)))
                          (%own-vertices host entity))))
     (%put-vertices host entity (append points (list point)))
@@ -158,10 +161,11 @@
   (let* ((data (entity-handle-data entity)) (points (%group-points data 10))
          (index (%index-argument index (length points) "SetControlPoint")))
     (%change-entity entity
-                    (%without-fit
-                     (%replace-run data 10
-                                   (%replace-at points index
-                                                (%point-argument point "SetControlPoint")))))))
+                    (%with-plane-of-points
+                     (%without-fit
+                      (%replace-run data 10
+                                    (%replace-at points index
+                                                 (%point-argument point "SetControlPoint"))))))))
 
 (defun %change-fit-points (entity points method)
   (%change-entity entity (%refitted-spline (entity-handle-data entity) method nil :points points)))
@@ -169,6 +173,9 @@
 (defun %spline-set-fit-point (host entity index point)
   (declare (ignore host))
   (let ((points (%group-points (entity-handle-data entity) 11)))
+    (when (and (%bricscad-p) (integerp (%com-plain index)) (minusp (%com-plain index)))
+      ;; nothing is changed, and nothing said
+      (return-from %spline-set-fit-point nil))
     (%change-fit-points entity
                         (%replace-at points (%index-argument index (length points) "SetFitPoint")
                                      (%point-argument point "SetFitPoint"))
@@ -179,7 +186,9 @@
   (let ((points (%group-points (entity-handle-data entity) 11)))
     (%change-fit-points entity
                         (%insert-at points
-                                    (%index-argument index (1+ (length points)) "AddFitPoint")
+                                    ;; before the first one or after the last one when it is beyond
+                                    (let ((at (%com-plain index)))
+                                      (if (integerp at) (max 0 (min at (length points))) (%index-error "AddFitPoint" index)))
                                     (%point-argument point "AddFitPoint"))
                         "AddFitPoint")))
 
@@ -195,9 +204,18 @@
   (or (mapcar #'%num (%group-values data 41))
       (make-list (length (%group-values data 10)) :initial-element 1.0d0)))
 
+(defun %report-weightless ()
+  (clautolisp.autolisp-runtime:report-vendor-divergence
+   "document-method" "vlax-invoke-method" "GetWeight of a spline without weights" "an error" "-1"))
+
 (defun %spline-get-weight (host entity index)
   (declare (ignore host))
-  (let ((weights (%spline-weights (entity-handle-data entity))))
+  (let* ((data (entity-handle-data entity)) (weights (%spline-weights data)))
+    (unless (or (assoc 41 data) (not (integerp (%com-plain index))))
+      (%report-weightless)
+      (case (%current-product)
+        (:autocad (%automation-error "Automation Error. GetWeight: the spline is not rational"))
+        (:bricscad (return-from %spline-get-weight -1.0d0))))
     (nth (%index-argument index (length weights) "GetWeight") weights)))
 
 (defun %spline-set-weight (host entity index weight)
