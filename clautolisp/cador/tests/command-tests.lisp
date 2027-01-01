@@ -1014,3 +1014,43 @@ aliases are ALIASES."
     (is (= 1 (length calls)))
     (is (eq mock (first (first calls))))
     (is (null (second (first calls))))))
+
+;;; --- QDIM Edit sub-mode (feat-cador-qdim-edit-submode) ------------
+;;;
+;;; QDIM's Edit option removes (or adds) dimension points before the
+;;; series is placed. cador's %cmd-qdim had no Edit sub-mode, so the
+;;; cadgui QDIM action's replayed (command "QDIM" ... "Edit" ... "eXit"
+;;; ...) had its "Edit"/"eXit" tokens refused and the trailing "eXit"
+;;; ran the EXIT command, quitting the program before the offscreen
+;;; qdimedit self-test could report -- "exit 0, no PASS/FAIL marker".
+
+(test qdim-edit-removes-a-shared-station-then-dimensions-the-rest
+  ;; Three end-to-end lines give the stations 0,10,25,40 (10 is shared by two
+  ;; lines). Edit removes the station nearest (10,0) in the default Remove
+  ;; sub-mode, eXit, then Continuous over the survivors 0,25,40 -> TWO linear
+  ;; dimensions. Three would mean station 10 was not actually removed (removing
+  ;; one of two coincident raw endpoints would leave the station standing), so
+  ;; the count is the faithfulness check, not just "a dimension appeared".
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._line" "10,0" "25,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._line" "25,0" "40,0" ""))
+    (clautolisp.autolisp-host:host-command
+     mock '("._qdim" "ALL" "" "Edit" "10,0" "eXit" "Continuous" "0,5"))
+    (let ((kinds (clautolisp.cador:cador-scene-entity-kinds mock)))
+      (is (= 3 (count :line kinds)))
+      (is (= 2 (count :dimension kinds))))))
+
+(test qdim-without-edit-dimensions-every-station
+  ;; The same three lines WITHOUT Edit: all four stations 0,10,25,40 give THREE
+  ;; continuous dimensions -- the control showing Edit is what drops one, and
+  ;; that the non-Edit path is unchanged by the new &optional points argument.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._line" "10,0" "25,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._line" "25,0" "40,0" ""))
+    (clautolisp.autolisp-host:host-command
+     mock '("._qdim" "ALL" "" "Continuous" "0,5"))
+    (let ((kinds (clautolisp.cador:cador-scene-entity-kinds mock)))
+      (is (= 3 (count :line kinds)))
+      (is (= 3 (count :dimension kinds))))))

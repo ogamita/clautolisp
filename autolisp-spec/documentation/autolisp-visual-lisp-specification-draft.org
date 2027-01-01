@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.101
+#+VERSION: 0.14.102
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -152170,8 +152170,21 @@ dimension
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Implemented in the cador host (executed against the drawing model).
-Support tier: deferred -- in scope eventually, not scheduled now.
+Implemented in the cador host (executed against the drawing model). The
+Continuous, Staggered, Baseline, Ordinate, Radius, Diameter and datumPoint
+options are implemented, and the *Edit* sub-loop as well.
+
+clautolisp implementation deviation -- not part of the normative specification
+above. QDIM's dimension points are the *distinct stations* of the selected
+geometry (coincident endpoints shared by several objects count once). The Edit
+sub-loop reads, after the "Edit" keyword and until "eXit" (or an empty
+response): a picked point in the default *Remove* sub-mode removes the station
+nearest the pick; the *Add* keyword switches to adding the picked point as a new
+station, *Remove* switches back. The edited station set is then dimensioned in
+the chosen mode. Edit applies to the point-based modes (Continuous / Staggered /
+Baseline / Ordinate); the arc modes Radius and Diameter always measure the
+selected arcs and ignore an edited point set. The =seTtings= option (which opens
+a modeless dialog on the vendor products) is not offered.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-1FB628B7-C2AF-4B6D-B83E-20ADDD70614D.htm

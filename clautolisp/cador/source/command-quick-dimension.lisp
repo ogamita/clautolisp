@@ -44,6 +44,22 @@
                 ((< (far point) (far same)) (setf stations (substitute point same stations :test #'eq)))))))
     (sort stations #'< :key along)))
 
+(defun %quick-dedup-points (points)
+  "POINTS with coincident points (within 1d-8 in the plane) merged -- QDIM's dimension
+points are the distinct stations, so a point shared by two entities counts once. Keeps the
+first occurrence and the order."
+  (let ((unique '()))
+    (dolist (point points (nreverse unique))
+      (unless (find-if (lambda (other) (< (%vlen (%v- (%flat other) (%flat point))) 1d-8)) unique)
+        (push point unique)))))
+
+(defun %quick-nearest-point (points place)
+  "The one of POINTS closest to PLACE in the plane, or NIL when POINTS is empty."
+  (when points
+    (let ((at (%flat place)))
+      (reduce (lambda (a b) (if (< (%vlen (%v- (%flat b) at)) (%vlen (%v- (%flat a) at))) b a))
+              points))))
+
 ;;; --- The dimensions --------------------------------------------------------------------------------------
 
 (defun %add-quick-linear (host from to place upright &optional side)
@@ -145,11 +161,14 @@ puts the longest at PLACE, and starts from the first station unless the datum po
 
 ;;; --- The command -----------------------------------------------------------------------------------------
 
-(defun %make-quick-dimensions (host entities kind place datum given)
+(defun %make-quick-dimensions (host entities kind place datum given &optional points)
+  "The dimensions of ENTITIES of KIND through PLACE. POINTS, when given, is the edited set
+of dimension points to measure (QDIM Edit), used instead of the entities' own points; it
+does not apply to the arc kinds :radius / :diameter, which always measure the arcs."
   (if (member kind '(:radius :diameter))
       (let ((arcs (loop for entity in entities append (%quick-arcs host entity))))
         (when arcs (%quick-round host arcs place (eq kind :diameter))))
-      (let* ((points (loop for entity in entities append (%quick-points host entity)))
+      (let* ((points (or points (loop for entity in entities append (%quick-points host entity))))
              (upright (%quick-upright-p points place)) (stations (%quick-stations points place upright)))
         (ecase kind
           (:continuous (loop for (from to) on stations
@@ -162,7 +181,7 @@ puts the longest at PLACE, and starts from the first station unless the datum po
   "QDIM: entities, the options, and the place of the dimensions."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
     (let ((entities (remove-if-not (lambda (entity) (%quick-points host entity)) entities))
-          (datum (list 0.0d0 0.0d0 0.0d0)) (given nil))
+          (datum (list 0.0d0 0.0d0 0.0d0)) (given nil) (edited nil))
       (when entities
         (loop
           (let* ((token (first tokens))
@@ -177,9 +196,34 @@ puts the longest at PLACE, and starts from the first station unless the datum po
                       "the dimensions go away from the entities, and texts are over their lines"
                       "they go towards the entities, and the texts of ordinates are in their lines"))
                    (%make-quick-dimensions host entities *quick-dimension-kind* (%command-token-point token)
-                                           datum given)
+                                           datum given edited)
                    (return))
                   (kind (pop tokens) (setf *quick-dimension-kind* (first kind)))
+                  ;; Edit sub-loop: pick dimension points to Remove (the nearest station to
+                  ;; the pick) or Add (the picked point), Remove the default, until eXit / an
+                  ;; empty line. The candidate set starts from the entities' distinct
+                  ;; stations; EDITED then replaces them when the dimensions are built.
+                  ((%command-option-p token "e" "edit")
+                   (pop tokens)
+                   (let ((candidates (%quick-dedup-points
+                                      (loop for entity in entities append (%quick-points host entity))))
+                         (adding nil))
+                     (loop
+                       (let ((tk (first tokens)))
+                         (cond ((or (null tokens) (%note-input-end tk) (equal tk "")) (return))
+                               ((%command-option-p tk "x" "exit") (pop tokens) (return))
+                               ((%command-option-p tk "a" "add") (pop tokens) (setf adding t))
+                               ((%command-option-p tk "r" "remove") (pop tokens) (setf adding nil))
+                               ((%command-token-point tk)
+                                (let ((point (%command-token-point tk)))
+                                  (pop tokens)
+                                  (if adding
+                                      (setf candidates (append candidates (list (%3d point))))
+                                      (let ((near (%quick-nearest-point candidates point)))
+                                        (when near
+                                          (setf candidates (remove near candidates :test #'eq :count 1)))))))
+                               (t (%note-refused-input "~S" tk) (pop tokens)))))
+                     (setf edited candidates)))
                   ((%command-option-p token "p" "datumpoint")
                    (multiple-value-bind (point rest) (%take-point (rest tokens))
                      (setf tokens rest)

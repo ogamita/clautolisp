@@ -201,12 +201,28 @@ cador-pick-first-entity) in cador-support.lisp, beside CLAL-GRIPEDIT. A cadgui A
 (actions-tests.lisp: cadgui-clal-pick-command-selects-then-gripedit-stretches) drives both
 commands end to end -- the shell's exact path. cadgui 821/821, cador 131538/131538 green.
 
+UPDATE (2027-01-01, clautolisp 2.7.38): the =qdimedit= failure fixed (QDIM Edit sub-mode
+implemented in cador, faithfully -- pjb's choice). cador's %cmd-qdim (master's 2.6.120, the
+version the 2.7.1 reconcile adopted) had NO Edit sub-mode: =*quick-dimension-kinds*= lists
+only Continuous/Staggered/Baseline/Ordinate/Radius/Diameter. The cadgui QDIM action replays
+=(command "QDIM" <enames> "" "Edit" <edit-tokens> "eXit" <mode> <pos>)=; with no Edit
+handling the "Edit" token was refused and the trailing "eXit" ran the EXIT command
+(=(define-cador-command '("QUIT" "EXIT") ...)=) -> =(exit)= -> autolisp-termination, so the
+shell exited 0 before case 42's PASS/FAIL marker ("exit 0, no marker"). Fix: %cmd-qdim now
+recognises Edit and runs a sub-loop over the selected geometry's DISTINCT stations (remove
+the nearest station to a pick in the default Remove sub-mode; Add adds the picked point;
+eXit ends), then dimensions the edited set. %make-quick-dimensions takes an &optional points
+(the non-Edit path is unchanged). Two cador tests (command-tests.lisp:
+qdim-edit-removes-a-shared-station-then-dimensions-the-rest -- the shared station 10 of
+three lines is removed so Continuous gives TWO dimensions, not three -- and
+qdim-without-edit-dimensions-every-station, the three-dimension control). Spec QDIM entry's
+*** clautolisp note updated (spec 0.14.102); RELEASE_NOTES 2.7.38. cador 131542/131542 green.
+
 STILL OPEN:
-- Fix the remaining offscreen failures so =test:cadgui:selftests= goes green: =qdimedit=
-  (no PASS/FAIL marker line), =quitdialog=/=quitsave= (the save-on-quit DIALOG path,
-  dialogRequests=0 -- distinct from the exit hook). (dim / dimoverride / dimjogged fixed in
-  2.7.32; grip in 2.7.33.)
+- Fix the last offscreen failure so =test:cadgui:selftests= goes green: =quitdialog=/
+  =quitsave= (the save-on-quit DIALOG path, dialogRequests=0 -- distinct from the exit hook).
+  (dim / dimoverride / dimjogged fixed in 2.7.32; grip 2.7.33; qdimedit 2.7.38.)
 - Criterion 2: macOS (thalassa) + Windows (pfenny) native lanes -- hardware-gated.
 
-STATUS stays TODO (prerequisites 2.7.34/2.7.35 + dim cluster + grip fixed; fix qdimedit /
+STATUS stays TODO (prerequisites 2.7.34/2.7.35 + dim cluster + grip + qdimedit fixed; fix
 quitdialog / quitsave to green the gate; then the macOS/Windows native lanes).
