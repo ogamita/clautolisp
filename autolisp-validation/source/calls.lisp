@@ -23,6 +23,10 @@
 (defstruct common-signature arity)
 (defstruct primitive name arity)
 
+;; See builtin-tests.lisp, vla-get-activedocument-resolves-end-to-end.
+(defparameter *activex-signatures*
+  '(("VLA-GET-ACTIVEDOCUMENT" . 1) ("VLAX-GET-ACAD-OBJECT" . 0)))
+
 (defun dialect-signatures (dialect)
   (case (clautolisp.autolisp-reader:autolisp-dialect-name dialect)
     ((:strict :clautolisp :lax)
@@ -348,6 +352,15 @@
                      (list name values (original "SETVAR") (original "ENTDEL")))))
            (let ((v (first values)))
              (cond
+               ((equal name "VL-LOAD-COM")
+                (loop for (api . arity) in *activex-signatures*
+                      unless (or (gethash api namespace) (gethash api lost)
+                                 (gethash api (analysis-possible-writes analysis))
+                                 (external-provider api))
+                        do (setf (gethash api namespace)
+                                 (make-abstract-cell :value-known-p t
+                                                     :value (make-primitive :name api :arity arity))))
+                nil)
                ((equal name "LOAD") (source-load v form frames caller))
                ((equal name "VL-CATCH-ALL-APPLY")
                 (invalidate frames "Indirect VL-CATCH-ALL-APPLY effects"))
@@ -428,7 +441,11 @@
                         (setf (resolution-candidates use) candidates)
                         (pushnew name uncertain :test #'equal)
                         (invalidate frames nil))
-                      (invalidate frames (format nil "Unresolved call to ~A" name)))))
+                      (invalidate frames
+                                  (format nil (if (and (null cell) (assoc name *activex-signatures* :test #'equal))
+                                                  "ActiveX initialization unconfirmed for ~A"
+                                                  "Unresolved call to ~A")
+                                          name)))))
                ((not (accepts-count-p arity (length args)))
                 (unless (member arity (gethash form reported) :test #'equal)
                   (push arity (gethash form reported))

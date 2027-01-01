@@ -47,6 +47,15 @@
 
 ;; Keep compilation units small for CCL while preserving test order.
 (defun phase-three-core-tests ()
+  (assert (command-hit "ALV-CALL-002" "(vl-load-com) (vla-get-activedocument)" "strict"))
+  (assert (command-hit "ALV-CALL-002" "(vl-load-com) (vlax-get-acad-object 1)" "strict"))
+  (assert (null (analysis-gaps (analyze-string "(vl-load-com) (vla-get-activedocument (vlax-get-acad-object))" :dialect "strict"))))
+  (assert (member "ActiveX initialization unconfirmed for VLA-GET-ACTIVEDOCUMENT"
+                  (analysis-gaps (analyze-string "(vla-get-activedocument)" :dialect "strict")) :test #'equal))
+  (dolist (s '("(defun vl-load-com () nil) (vl-load-com) (vla-get-activedocument)"
+               "(defun vla-get-activedocument () nil) (vl-load-com) (vla-get-activedocument)"
+               "(vl-load-com) (unknown) (vla-get-activedocument)"))
+    (assert (not (command-hit "ALV-CALL-002" s "strict"))))
   (let ((policy (parse-policy "(alv-policy :schema 1 :external-functions ((\"path-of\" 1 :writes (\"root\"))))")))
     (flet ((ids (s) (mapcar #'finding-id (analysis-diagnostics (analyze-string s :advanced policy)))))
       (assert (equal '("ALV-CALL-002") (ids "(path-of)")))
