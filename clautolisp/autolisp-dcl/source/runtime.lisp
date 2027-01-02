@@ -458,11 +458,12 @@ then for the double one, unless the first call has ended the dialog."
   (unless (dcl-dialog-finished-p dialog)
     (dcl-runtime-fire-action dialog key value :reason-double-click)))
 
-(defun dcl-runtime-fire-action (dialog key value reason)
+(defun dcl-runtime-fire-action (dialog key value reason &optional x y)
   "Invoked by the renderer when a tile fires its action. Looks up
 the registered AutoLISP callback (a list of forms or a callable)
 and invokes it. Binds the DCL reserved variables $key / $value /
-$reason / $data per the AutoLISP DCL contract. Records VALUE in the
+$reason / $data per the AutoLISP DCL contract, and $x / $y to X and Y, where
+an image button was picked. Records VALUE in the
 dialog's state map so that subsequent (get_tile KEY) returns what the
 user just entered. The callback may call done_dialog; afterwards
 `dcl-dialog-finished-p` is t.
@@ -474,7 +475,10 @@ every action that consulted it (the greet example) lost the tile value."
   ;; Update the value state before firing the callback so that
   ;; (get_tile key) inside the callback observes the new value.
   (when (stringp value)
-    (setf (gethash key (dcl-dialog-state dialog)) value))
+    (let ((tile (dcl-runtime-find-tile dialog key)))
+      (if (and tile (string= value "1") (eq :radio-button (dcl-tile-type tile)))
+          (%put-tile-value dialog tile value) ; the others of its cluster go off
+          (setf (gethash key (dcl-dialog-state dialog)) value))))
   ;; a radio button: AutoCAD calls its own action, or that of its cluster when it has none, BricsCAD both, the cluster's first
   (let* ((tile (dcl-runtime-find-tile dialog key))
          (cluster (and tile (eq :radio-button (dcl-tile-type tile)) (%cluster-of dialog tile)))
@@ -497,6 +501,9 @@ every action that consulted it (the greet example) lost the tile value."
        value-symbol (clautolisp.autolisp-runtime:make-autolisp-string (or value "")))
       (clautolisp.autolisp-runtime:set-variable
        reason-symbol (dcl-reason-code reason))
+      (when (and x y)
+        (clautolisp.autolisp-runtime:set-variable (clautolisp.autolisp-runtime:intern-autolisp-symbol "$X") x)
+        (clautolisp.autolisp-runtime:set-variable (clautolisp.autolisp-runtime:intern-autolisp-symbol "$Y") y))
       (clautolisp.autolisp-runtime:set-variable
        data-symbol (or (gethash key (dcl-dialog-client dialog)) nil))
       (cond

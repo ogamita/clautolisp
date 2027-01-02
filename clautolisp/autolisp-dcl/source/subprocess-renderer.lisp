@@ -184,11 +184,11 @@ more than was read."
         (t
          (case (first message)
            (:action
-            (destructuring-bind (&optional did key value reason)
+            (destructuring-bind (&optional did key value reason x y)
                 (rest message)
               (when (and key reason (eql did (dcl-dialog-id dialog)))
                 (dcl-runtime-fire-action dialog key (or value "")
-                                          (or reason :reason-selected)))))
+                                          (or reason :reason-selected) x y))))
            (:done
             (destructuring-bind (&optional did status) (rest message)
               (when (eql did (dcl-dialog-id dialog))

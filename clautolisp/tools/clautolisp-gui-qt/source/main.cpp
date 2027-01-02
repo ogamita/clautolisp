@@ -126,9 +126,15 @@ public:
         items.push_back(clautolisp::Sexp::makeKeyword("ACTION"));
         items.push_back(clautolisp::Sexp::makeInt(id));
         items.push_back(clautolisp::Sexp::makeString(key.toStdString()));
-        items.push_back(clautolisp::Sexp::makeString(value.toStdString()));
+        // an image button tells where it was picked, its $x and $y
+        const QStringList at = reason == "picked" ? value.split(' ') : QStringList();
+        items.push_back(clautolisp::Sexp::makeString(
+            at.size() == 2 ? std::string("1") : value.toStdString()));
         items.push_back(clautolisp::Sexp::makeKeyword(
-            QString("REASON-").append(reason).toUpper().toStdString()));
+            QString("REASON-").append(at.size() == 2 ? "selected" : reason).toUpper().toStdString()));
+        for (const QString& coordinate : at) {
+            items.push_back(clautolisp::Sexp::makeInt(coordinate.toInt()));
+        }
         clautolisp::writeMessage(std::cout,
                                   clautolisp::Sexp::makeList(std::move(items)));
     }

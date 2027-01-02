@@ -36,7 +36,7 @@ start_list/add_list/end_list, or NIL."
   (let ((indentation (make-string (* 2 indent) :initial-element #\Space)))
     (case (dcl-tile-type tile)
       ((:dialog :row :column :boxed-row :boxed-column
-        :radio-column :radio-row :concatenation)
+        :radio-column :radio-row :boxed-radio-column :boxed-radio-row :concatenation)
        (let ((label (tile-attribute tile "label")))
          (when label
            (format *standard-output* "~A~A~%" indentation label)))
@@ -173,44 +173,6 @@ edit_box: `key=value' changes the text and leaves the box (reason 2),
   "Interpret a toggle input string as on/off."
   (member value '("1" "t" "on" "yes" "true") :test #'string-equal))
 
-(defun terminal-cluster-radio-keys (cluster)
-  "The keys of every radio_button descendant of CLUSTER, in source order."
-  (let ((acc '()))
-    (labels ((walk (node)
-               (when (eq (dcl-tile-type node) :radio-button)
-                 (let ((k (terminal-tile-key node)))
-                   (when k (push k acc))))
-               (dolist (c (dcl-tile-children node)) (walk c))))
-      (walk cluster))
-    (nreverse acc)))
-
-(defun terminal-find-radio-cluster (root key)
-  "The radio_column / radio_row tile that contains the radio_button KEY,
-or NIL when KEY is a stand-alone radio_button."
-  (labels ((find-cluster (tile)
-             (cond
-               ((and (member (dcl-tile-type tile) '(:radio-column :radio-row))
-                     (member key (terminal-cluster-radio-keys tile)
-                             :test #'string=))
-                tile)
-               (t (some #'find-cluster (dcl-tile-children tile))))))
-    (find-cluster root)))
-
-(defun terminal-select-radio (dialog key)
-  "Set KEY's radio_button to \"1\" and every sibling in its cluster to
-\"0\" (mutual exclusion). Also set the enclosing radio cluster's own key,
-when it has one, to KEY — so (get_tile CLUSTER-KEY) returns the selected
-button's key, matching AutoCAD/BricsCAD radio-group semantics."
-  (let* ((root (dcl-dialog-tile dialog))
-         (cluster (terminal-find-radio-cluster root key))
-         (siblings (and cluster (terminal-cluster-radio-keys cluster))))
-    (dolist (k (or siblings (list key)))
-      (setf (gethash k (dcl-dialog-state dialog))
-            (if (string= k key) "1" "0")))
-    (let ((cluster-key (and cluster (terminal-tile-key cluster))))
-      (when cluster-key
-        (setf (gethash cluster-key (dcl-dialog-state dialog)) key)))))
-
 (defun terminal-set-and-fire (dialog key value reason)
   "Store VALUE under KEY and fire KEY's action with REASON."
   (setf (gethash key (dcl-dialog-state dialog)) value)
@@ -228,7 +190,6 @@ Prompts for a value when the user supplied none on an editable tile."
                        (t (if (equal current "1") "0" "1")))))
        (terminal-set-and-fire dialog key new :reason-selected)))
     (:radio-button
-     (terminal-select-radio dialog key)
      (dcl-runtime-fire-action dialog key "1" :reason-selected))
     ((:list-box :popup-list)
      ;; The stored value is the selected item's INDEX (as a string), which

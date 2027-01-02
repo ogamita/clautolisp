@@ -449,6 +449,18 @@ RETURN, not at every key; a slider's has the $reason 1, a button's the $value 1.
     (is (equal '() (%calls-of-actions dialog (list #\Tab #\Tab :backspace #\Tab)))))
   (is (equal '(("sl" "1" 1)) (%calls-of-actions ": slider { key = \"sl\"; max_value = 9; }" (list :right)))))
 
+(test boxed-radio-clusters-have-one-button-chosen
+  (dolist (type '("boxed_radio_row" "boxed_radio_column" "radio_row"))
+    (with-tui-dialog (id dialog (format nil ": ~A { key = \"rr\"; : radio_button { key = \"r1\"; value = \"1\"; } : radio_button { key = \"r2\"; } }" type))
+      (flet ((values-now () (mapcar (lambda (key) (dcl-runtime-get-tile id key)) '("r1" "r2" "rr"))))
+        (is (equal '("1" "0" "r1") (values-now)))
+        (%tui-feed dialog "r2")
+        (is (equal '("0" "1" "r2") (values-now)))
+        (dcl-runtime-fire-action dialog "r1" "1" :reason-selected)
+        (is (equal '("1" "0" "r1") (values-now)))
+        (clautolisp.autolisp-dcl::ncurses-run-dialog dialog (clautolisp.ui.tui:make-mock-screen :keys (list :down :enter)))
+        (is (equal '("0" "1" "r2") (values-now)))))))
+
 (test tui-double-click-calls-the-action-twice
   "First the click, $reason 1, then the double click, 4 (AutoCAD 2022, BricsCAD V25)."
   (reset-default-evaluation-context)
