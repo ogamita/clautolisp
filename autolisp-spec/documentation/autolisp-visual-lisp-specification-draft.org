@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.161
+#+VERSION: 0.14.162
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -68185,6 +68185,17 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selectio
 - ~textbox~ on AutoCAD: ~nil~ with ERRNO 47 without a text or for an empty one, 36 for the data of another entity, 28 for a style that is not there; BricsCAD gives a box. A height of 0 is as none.
 - ~snvalid~ leaves ERRNO 1 on AutoCAD when the name is not valid.
 - ~wcmatch~: a backquote at the end of a pattern is itself on AutoCAD, and matches nothing on BricsCAD.
+
+*** Measured: the functions of dialogs in an open dialog
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-02 (~probe-dialogs.lsp~; ~probe-dialog-events.lsp~ with ~mouse.ahk~, which presses the buttons).
+- ~get_tile~ of a radio cluster gives the key of the button that is chosen; of a button, an image and an image button ~nil~ on AutoCAD, ~"1"~ on BricsCAD.
+- ~set_tile~ gives its value, also when the tile does not take it. ~nil~ is an error; a number is an error on AutoCAD and becomes a text on BricsCAD.
+- A popup list and a list box keep their choice when the number is beyond the list; ~"a"~ is 0 for a popup list on AutoCAD. A slider goes to its nearest limit, and to 0 (or its least value) for ~"a"~. A toggle takes ~"5"~ as it is on AutoCAD, as ~"1"~ on BricsCAD. An edit box takes more than its ~edit_limit~. A radio cluster does not take the key of another tile: AutoCAD gives ~nil~.
+- ~start_list~ with a new list leaves nothing chosen. Adding to a popup list chooses its last item on BricsCAD. Of a tile that is no list it gives the key on AutoCAD, ~nil~ on BricsCAD. The operation 9 stops AutoCAD 2022. ~add_list~ of what is no text is an error.
+- ~start_image~ gives the key; on BricsCAD ~nil~ for a tile that is no image. ~fill_image~ and ~vector_image~ give the color, on AutoCAD also without an image. ~slide_image~ gives its file on AutoCAD, ~nil~ on BricsCAD.
+- ~action_tile~ and ~client_data_tile~ want a text; the second gives it on AutoCAD, ~nil~ on BricsCAD. ~mode_tile~ with 1.5 is an error on AutoCAD. ~dimx_tile~ of a tile that is not there is 0.
+- ~done_dialog~ gives the place of the dialog, on AutoCAD ~(0 0)~ before ~start_dialog~.
+- ~$reason~ is 1 for a button, a toggle and RETURN in an edit box. A radio button calls its own action on AutoCAD; on BricsCAD first that of its cluster, whose ~$value~ is the key of the button, then its own. ESCAPE and the closing of the window call the action of ~cancel~.
 
 *** Measured: what the mouse and the keys give
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-01 (~probe-mouse.lsp~, with ~mouse.ahk~, which posts the events to the window of the drawing). Both give the same, but for the right button in ~grread~.

@@ -1,0 +1,14 @@
+product "BricsCAD"
+window a number
+load_dialog -> a number
+driver runs
+1 press OK -> 1 nil
+2 press Cancel -> 0 nil
+3 press Push, then OK -> 1 (("bt" "1" 1 ) )
+4 Push that ends with 5 -> 5 (("bt" "1" 1 ) )
+5 toggle -> 1 (("tg" "0" 1 ) ("accept" "1" 1 ) )
+6 radio -> 1 (("rr" "r2" 1 ) ("r2" "1" 1 ) )
+7 the key return -> 0 (("ed" "one" 1 ) )
+8 the key escape -> 0 (("cancel" "1" 1 ) )
+9 (UNLOAD_DIALOG MS-ID) -> nil
+END

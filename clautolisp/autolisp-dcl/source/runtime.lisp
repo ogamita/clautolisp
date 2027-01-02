@@ -225,7 +225,8 @@ does not implement nested dialogs)."
                    (setf (gethash key state)
                          (or (tile-attribute tile "value") "")))
                  (dolist (child (dcl-tile-children tile)) (walk child)))))
-      (walk (dcl-dialog-tile dialog)))))
+      (walk (dcl-dialog-tile dialog))))
+  (%first-values dialog))
 
 (defun find-active-dialog (id)
   (or (gethash id *active-dialogs*)
@@ -283,7 +284,8 @@ such tile or attribute. It is the source's value, not the tile's current one
 (set_tile does not change it: BricsCAD V25 / V27)."
   (let ((tile (dcl-runtime-find-tile (find-active-dialog dialog-id) key)))
     (when tile
-      (let ((entry (assoc attribute (dcl-tile-attributes tile) :test #'string-equal)))
+      (let ((entry (or (assoc attribute (dcl-tile-attributes tile) :test #'string-equal)
+                       (and (string-equal attribute "key") (dcl-tile-key tile) (cons "key" (dcl-tile-key tile))))))
         (when entry
           (let ((value (cdr entry)))
             (typecase value
@@ -298,14 +300,24 @@ such tile or attribute. It is the source's value, not the tile's current one
   (and *current-list-operation* t))
 
 (defun dcl-runtime-set-tile (dialog-id key value)
-  (let ((dialog (find-active-dialog dialog-id)))
-    (setf (gethash key (dcl-dialog-state dialog)) value)
-    (funcall (dcl-renderer-set-tile-fn (current-dcl-renderer))
-             dialog key value)
-    value))
+  "Put the text VALUE in the tile KEY. The value that it has then, or NIL when it does not take this one."
+  (let* ((dialog (find-active-dialog dialog-id)) (tile (dcl-runtime-find-tile dialog key))
+         (accepted (if tile (dcl-accepted-value dialog tile value) value)))
+    (when accepted
+      (if tile
+          (%put-tile-value dialog tile accepted)
+          (setf (gethash key (dcl-dialog-state dialog)) accepted))
+      (funcall (dcl-renderer-set-tile-fn (current-dcl-renderer))
+               dialog key accepted))
+    accepted))
 
 (defun dcl-runtime-get-tile (dialog-id key)
-  (gethash key (dcl-dialog-state (find-active-dialog dialog-id)) ""))
+  (let* ((dialog (find-active-dialog dialog-id)) (tile (dcl-runtime-find-tile dialog key)))
+    (if tile (dcl-tile-answer dialog tile) (gethash key (dcl-dialog-state dialog) ""))))
+
+(defun dcl-runtime-tile-type (dialog-id key)
+  "The kind of the tile KEY, or NIL."
+  (let ((tile (dcl-runtime-find-tile (find-active-dialog dialog-id) key))) (and tile (dcl-tile-type tile))))
 
 (defun dcl-runtime-mode-tile (dialog-id key mode)
   (let ((dialog (find-active-dialog dialog-id)))
@@ -405,9 +417,15 @@ clear the batch state. Returns nil."
         ;; Persist in the dialog's state map under "KEY:items"
         ;; so list_box / popup_list reads via get_tile-style
         ;; helpers can query the populated list.
-        (setf (gethash (concatenate 'string key ":items")
-                       (dcl-dialog-state dialog))
-              items)
+        (let ((tile (dcl-runtime-find-tile dialog key)))
+          (when tile
+            (let ((all (%merged-items (%tile-items dialog tile) operation index items)))
+              (setf (gethash (concatenate 'string key ":items") (dcl-dialog-state dialog)) all)
+              ;; a new list has nothing chosen; BricsCAD chooses the last item that is put at the end
+              (cond ((not (member operation '(1 2))) (setf (gethash key (dcl-dialog-state dialog)) ""))
+                    ((and (eql 2 operation) all (%dcl-bricscad-p) (eq :popup-list (dcl-tile-type tile))
+                          (equal "" (gethash key (dcl-dialog-state dialog))))
+                     (setf (gethash key (dcl-dialog-state dialog)) (princ-to-string (1- (length all)))))))))
         (funcall (dcl-renderer-populate-list-fn (current-dcl-renderer))
                  dialog key operation index items))
       (setf *current-list-operation* nil)))
@@ -441,6 +459,13 @@ every action that consulted it (the greet example) lost the tile value."
   ;; (get_tile key) inside the callback observes the new value.
   (when (stringp value)
     (setf (gethash key (dcl-dialog-state dialog)) value))
+  ;; a radio button: AutoCAD calls its own action, or that of its cluster when it has none, BricsCAD both, the cluster's first
+  (let* ((tile (dcl-runtime-find-tile dialog key))
+         (cluster (and tile (eq :radio-button (dcl-tile-type tile)) (%cluster-of dialog tile)))
+         (cluster-key (and cluster (%tile-key cluster))))
+    (when (and cluster-key (gethash cluster-key (dcl-dialog-actions dialog))
+               (or (%dcl-bricscad-p) (null (gethash key (dcl-dialog-actions dialog)))))
+      (dcl-runtime-fire-action dialog cluster-key key reason)))
   (let* ((callback (gethash key (dcl-dialog-actions dialog)))
          (key-symbol (clautolisp.autolisp-runtime:intern-autolisp-symbol "$KEY"))
          (value-symbol (clautolisp.autolisp-runtime:intern-autolisp-symbol "$VALUE"))

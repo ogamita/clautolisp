@@ -2,6 +2,8 @@
 ; Clicks are posted to the drawing alone, keys to the window of the same program that has its keyboard focus: neither the
 ; pointer of the user nor another program is touched, and nothing outside the drawing is ever clicked.
 ; Lines: wait MS | move X Y | click X Y | rclick X Y | char CODE | key CODE | guard MS ; X and Y in thousandths of the window.
+; dialog N, press N TEXT, dkey N CODE: of the dialog whose title begins with CLAL in this same program: its windows are told in the log;
+; the button with the TEXT is pressed; the key goes to what has the focus there. N is not used.
 ; guard sends an escape when DIR\results.txt has not grown in that time since the file of orders was read.
 ; What was done goes to DIR\mouse.log. It ends with the file DIR\mouse-end.txt, when the window goes, or after 8 minutes.
 #Requires AutoHotkey v2.0
@@ -49,6 +51,14 @@ keys() {
     }
     return view
 }
+; the dialog of the probe, or 0
+pid := WinGetPID(top)
+dialog() {
+    for w in WinGetList("ahk_pid " pid)
+        if (SubStr(WinGetTitle(w), 1, 4) = "CLAL" && DllCall("IsWindowVisible", "ptr", w, "int"))
+            return w
+    return 0
+}
 log("keys to " WinGetClass(keys()))
 start := A_TickCount
 while (A_TickCount - start < 480000 && !FileExist(dir "\mouse-end.txt") && DllCall("IsWindow", "ptr", top, "int")) {
@@ -66,7 +76,7 @@ while (A_TickCount - start < 480000 && !FileExist(dir "\mouse-end.txt") && DllCa
                 continue
             n := Integer(a[2])
             x := n * vw // 1000
-            y := a.Length > 2 ? Integer(a[3]) * vh // 1000 : 0
+            y := a.Length > 2 && IsInteger(a[3]) ? Integer(a[3]) * vh // 1000 : 0
             try {
             switch a[1] {
                 case "wait": Sleep(n)
@@ -76,6 +86,10 @@ while (A_TickCount - start < 480000 && !FileExist(dir "\mouse-end.txt") && DllCa
                         Sleep(50)
                     if (bytes() = before) {
                         log("escape")
+                        if (d := dialog()) {
+                            DllCall("PostMessageW", "ptr", d, "uint", 0x10, "ptr", 0, "ptr", 0, "int")
+                            Sleep(600)
+                        }
                         loop 2 {
                             DllCall("PostMessageW", "ptr", keys(), "uint", 0x100, "ptr", 27, "ptr", 1, "int")
                             Sleep(60)
@@ -90,6 +104,32 @@ while (A_TickCount - start < 480000 && !FileExist(dir "\mouse-end.txt") && DllCa
                     post(0x201, 1, x, y)
                     Sleep(50)
                     post(0x202, 0, x, y)
+                case "dialog":
+                    d := dialog()
+                    log("dialog " (d ? WinGetClass(d) " '" WinGetTitle(d) "'" : "none"))
+                    if d
+                        for c in WinGetControlsHwnd(d) {
+                            size(c, &w, &t)
+                            log("  " WinGetClass(c) " " w "x" t " '" ControlGetText(c) "' id " DllCall("GetDlgCtrlID", "ptr", c, "int"))
+                        }
+                case "press":
+                    d := dialog()
+                    wanted := SubStr(line, StrLen(a[1]) + StrLen(a[2]) + 3)
+                    hit := 0
+                    if d
+                        for c in WinGetControlsHwnd(d)
+                            if (!hit && Trim(StrReplace(ControlGetText(c), "&", "")) = wanted)
+                                hit := c
+                    if hit
+                        DllCall("PostMessageW", "ptr", hit, "uint", 0xF5, "ptr", 0, "ptr", 0, "int")
+                    log("press " wanted (hit ? "" : ": not found"))
+                case "dkey":
+                    if dialog() {
+                        k := Integer(a[3])
+                        DllCall("PostMessageW", "ptr", keys(), "uint", 0x100, "ptr", k, "ptr", 1, "int")
+                        Sleep(50)
+                        DllCall("PostMessageW", "ptr", keys(), "uint", 0x101, "ptr", k, "ptr", 0xC0000001, "int")
+                    }
                 case "rclick":
                     post(0x200, 0, x, y)
                     Sleep(50)

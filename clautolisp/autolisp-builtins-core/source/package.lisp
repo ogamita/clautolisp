@@ -152,6 +152,8 @@
                 #:require-current-dialog-id
                 #:dcl-runtime-tile-key-p
                 #:dcl-runtime-tile-attribute-text
+                #:dcl-runtime-tile-type
+                #:*dcl-bricscad-p*
                 #:dcl-runtime-list-operation-p
                 #:dcl-runtime-source-loaded-p
                 #:install-default-renderer
