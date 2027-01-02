@@ -7,26 +7,18 @@
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFormLayout>
+#include <QKeyEvent>
 #include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QSignalBlocker>
 #include <QVBoxLayout>
 
 #include <QPainter>
 #include <QPixmap>
-
-#include <cstdlib>
-#include <iostream>
-
-namespace {
-bool guiDebug() {
-    static const bool flag = std::getenv("CLAUTOLISP_GUI_DEBUG") != nullptr;
-    return flag;
-}
-} // namespace
 
 namespace clautolisp {
 
@@ -77,10 +69,7 @@ QWidget* DialogWindow::buildTile(const Tile& tile) {
         btn->setObjectName(tile.key);
         QString key = tile.key;
         connect(btn, &QPushButton::clicked, this, [this, key, tile]() {
-            // Flush all interactive tiles' current values upstream
-            // before firing the button so (get_tile) inside the
-            // button's action callback observes the latest input.
-            flushInputs();
+            leaveEdits();
             actionFn_(key, "1", "selected");
             if (attrAsBool(tile, "is_default")) doneFn_(1);
             else if (attrAsBool(tile, "is_cancel")) doneFn_(0);
@@ -93,18 +82,15 @@ QWidget* DialogWindow::buildTile(const Tile& tile) {
         auto* edit = new QLineEdit(attrAsString(tile, "value"));
         edit->setObjectName(tile.key);
         QString key = tile.key;
-        // Fire on every keystroke so callbacks see the live value
-        // even if the user clicks a button without tab-ing out.
-        connect(edit, &QLineEdit::textChanged, this,
-                [this, key](const QString& text) {
-                    actionFn_(key, text, "selected");
-                });
+        // Its action is called when the box is left, or by RETURN.
+        edit->installEventFilter(this);
         layout->addRow(attrAsString(tile, "label", tile.key), edit);
         return container;
     }
     if (type == "TOGGLE") {
         auto* box = new QCheckBox(attrAsString(tile, "label", tile.key));
         box->setObjectName(tile.key);
+        box->setChecked(attrAsString(tile, "value") == "1");
         QString key = tile.key;
         connect(box, &QCheckBox::toggled, this, [this, key](bool on) {
             actionFn_(key, on ? "1" : "0", "selected");
@@ -117,6 +103,10 @@ QWidget* DialogWindow::buildTile(const Tile& tile) {
         QString key = tile.key;
         connect(list, &QListWidget::currentRowChanged, this, [this, key](int row) {
             actionFn_(key, QString::number(row), "selected");
+        });
+        // the first of the two clicks has chosen the item
+        connect(list, &QListWidget::itemDoubleClicked, this, [this, key, list]() {
+            actionFn_(key, QString::number(list->currentRow()), "double-click");
         });
         return list;
     }
@@ -182,7 +172,7 @@ QWidget* DialogWindow::buildTile(const Tile& tile) {
         auto* box = new QDialogButtonBox;
         auto* ok = box->addButton(QDialogButtonBox::Ok);
         connect(ok, &QPushButton::clicked, this, [this]() {
-            flushInputs();
+            leaveEdits();
             actionFn_("accept", "1", "selected");
             doneFn_(1);
         });
@@ -205,54 +195,45 @@ QWidget* DialogWindow::buildTile(const Tile& tile) {
     return new QLabel(QStringLiteral("[%1 %2]").arg(type, tile.key));
 }
 
-void DialogWindow::flushInputs() {
-    auto edits = findChildren<QLineEdit*>();
-    auto boxes = findChildren<QCheckBox*>();
-    if (guiDebug()) {
-        std::cerr << "[gui-qt] flushInputs: "
-                  << edits.size() << " edits, "
-                  << boxes.size() << " toggles\n";
-        std::cerr.flush();
-    }
-    for (auto* edit : edits) {
-        if (guiDebug()) {
-            std::cerr << "[gui-qt] flush edit '" << edit->objectName().toStdString()
-                      << "' = '" << edit->text().toStdString() << "'\n";
-            std::cerr.flush();
-        }
-        if (!edit->objectName().isEmpty()) {
-            actionFn_(edit->objectName(), edit->text(), "selected");
-        }
-    }
-    for (auto* box : boxes) {
-        if (guiDebug()) {
-            std::cerr << "[gui-qt] flush toggle '" << box->objectName().toStdString()
-                      << "' = " << (box->isChecked() ? "1" : "0") << "\n";
-            std::cerr.flush();
-        }
-        if (!box->objectName().isEmpty()) {
-            actionFn_(box->objectName(), box->isChecked() ? "1" : "0", "selected");
+void DialogWindow::leaveEdit(QLineEdit* edit) {
+    if (!edit->isModified() || edit->objectName().isEmpty()) return;
+    edit->setModified(false);
+    actionFn_(edit->objectName(), edit->text(), "changed");
+}
+
+void DialogWindow::leaveEdits() {
+    for (auto* edit : findChildren<QLineEdit*>()) leaveEdit(edit);
+}
+
+bool DialogWindow::eventFilter(QObject* object, QEvent* event) {
+    if (auto* edit = qobject_cast<QLineEdit*>(object)) {
+        if (event->type() == QEvent::FocusOut) {
+            leaveEdit(edit);
+        } else if (event->type() == QEvent::KeyPress) {
+            const int key = static_cast<QKeyEvent*>(event)->key();
+            if (key == Qt::Key_Return || key == Qt::Key_Enter) {
+                // RETURN calls the action of the box, and presses no button
+                actionFn_(edit->objectName(), edit->text(), "selected");
+                return true;
+            }
         }
     }
-    for (auto* combo : findChildren<QComboBox*>()) {
-        if (!combo->objectName().isEmpty()) {
-            actionFn_(combo->objectName(),
-                      QString::number(combo->currentIndex()), "selected");
-        }
-    }
-    for (auto* list : findChildren<QListWidget*>()) {
-        if (!list->objectName().isEmpty()) {
-            actionFn_(list->objectName(),
-                      QString::number(list->currentRow()), "selected");
-        }
-    }
+    return QDialog::eventFilter(object, event);
 }
 
 void DialogWindow::setTileValue(const QString& key, const QString& value) {
     if (auto* widget = findChild<QWidget*>(key)) {
+        // a value put by the program calls no action
+        const QSignalBlocker blocker(widget);
         if (auto* edit = qobject_cast<QLineEdit*>(widget)) edit->setText(value);
         else if (auto* box = qobject_cast<QCheckBox*>(widget)) box->setChecked(value == "1");
         else if (auto* label = qobject_cast<QLabel*>(widget)) label->setText(value);
+        else {
+            bool number = false;
+            const int row = value.toInt(&number);
+            if (auto* list = qobject_cast<QListWidget*>(widget)) list->setCurrentRow(number ? row : -1);
+            else if (auto* combo = qobject_cast<QComboBox*>(widget)) combo->setCurrentIndex(number ? row : -1);
+        }
     }
 }
 
@@ -260,6 +241,7 @@ void DialogWindow::populateList(const QString& key, int operation, int index,
                                  const QStringList& items) {
     auto* widget = findChild<QWidget*>(key);
     if (!widget) return;
+    const QSignalBlocker blocker(widget);
     if (auto* list = qobject_cast<QListWidget*>(widget)) {
         switch (operation) {
             case 1:

@@ -2371,10 +2371,11 @@ which cancels). A command is:
 |--------------+------------------------------------------------------------+-----------|
 | ~KEY~        | activate KEY: press a button, flip a toggle, select a       |         1 |
 |              | radio_button / list item                                    |           |
-| ~KEY=VALUE~  | set KEY's value — an edit_box / slider change (~$reason~ 2), |     2 / 1 |
-|              | or a list_box / popup_list / toggle selection (~$reason~ 1) |           |
-| ~KEY==VALUE~ | double-click select KEY                                     |         4 |
-| ~KEY!~       | KEY loses focus after the edit                              |         3 |
+| ~KEY=VALUE~  | set KEY's value — an edit_box, left after the change        |     2 / 1 |
+|              | (~$reason~ 2), or any other tile (~$reason~ 1)              |           |
+| ~KEY==VALUE~ | double-click in the list_box KEY: its action is called      |  1 then 4 |
+|              | twice; RETURN in an edit_box (~$reason~ 1)                  |           |
+| ~KEY!~       | the edit_box KEY is left                                    |         2 |
 
 A ~list_box~ / ~popup_list~ value is the selected item's 0-based *index*
 (a name is resolved to its index); ~get_tile~ returns that index string,
@@ -2397,9 +2398,10 @@ responds to:
 | button / image_button | ~Enter~ / ~Space~           | fire its action (accept → 1, cancel → 0)   |
 | toggle              | ~Enter~ / ~Space~             | flip ~[ ]~ ↔ ~[x]~ (selection, ~$reason~ 1) |
 | radio_button        | ~Enter~ / ~Space~             | select (mutually exclusive in its cluster) |
-| edit_box            | printable keys / ~Backspace~  | type / delete a character (~$reason~ 2);   |
-|                     |                               | ~Enter~ commits (lost focus, ~$reason~ 3)  |
-| slider              | ~Left~ / ~Right~              | step, clamped to min/max (~$reason~ 2)     |
+| edit_box            | printable keys / ~Backspace~  | type / delete a character; the action is   |
+|                     |                               | called when the changed box is left        |
+|                     |                               | (~$reason~ 2), or by ~Enter~ (~$reason~ 1) |
+| slider              | ~Left~ / ~Right~              | step, clamped to min/max (~$reason~ 1)     |
 | list_box            | ~Up~ / ~Down~                 | move the selection (stores the index);     |
 |                     |                               | the selected row is marked ~>~; ~Tab~ leaves |
 | popup_list          | ~Up~ / ~Down~                 | cycle the selection (shows the item text)  |

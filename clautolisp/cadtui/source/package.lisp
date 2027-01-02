@@ -16,6 +16,7 @@
                 #:dcl-dialog-status
                 #:dcl-dialog-finished-p
                 #:dcl-runtime-fire-action
+                #:dcl-runtime-find-tile
                 #:dcl-runtime-done-dialog
                 #:make-dcl-renderer
                 #:install-default-renderer

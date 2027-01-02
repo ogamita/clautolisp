@@ -48,9 +48,9 @@ selection"):
 | input          | effect                                            | $reason |
 |----------------+---------------------------------------------------+---------|
 | =KEY=          | activate: press a button, flip a toggle, select   |       1 |
-| =KEY=VALUE=    | set an edit_box/slider value (list/popup: select) |   2 / 1 |
-| =KEY==VALUE=   | double-click select                               |       4 |
-| =KEY!=         | the tile loses focus after the edit               |       3 |
+| =KEY=VALUE=    | set an edit_box (2) or any other tile (1)         |   2 / 1 |
+| =KEY==VALUE=   | double-click in a list_box; RETURN in an edit_box | 1, 4; 1 |
+| =KEY!=         | the edit_box is left                              |       2 |
 
 =--dcl tui= forces the command-line form; with no flag, =--dcl auto= already
 selects the TUI whenever stdout is not a terminal (piped / redirected / CI).

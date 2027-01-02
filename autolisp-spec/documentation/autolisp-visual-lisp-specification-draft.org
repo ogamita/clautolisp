@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.163
+#+VERSION: 0.14.164
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -68185,6 +68185,15 @@ Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2026-12-29 (~probe-selectio
 - ~textbox~ on AutoCAD: ~nil~ with ERRNO 47 without a text or for an empty one, 36 for the data of another entity, 28 for a style that is not there; BricsCAD gives a box. A height of 0 is as none.
 - ~snvalid~ leaves ERRNO 1 on AutoCAD when the name is not valid.
 - ~wcmatch~: a backquote at the end of a pattern is itself on AutoCAD, and matches nothing on BricsCAD.
+
+*** Measured: clicks and keys in a dialog
+Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-02 (~probe-dialog-events-2.lsp~ with ~mouse.ahk~, which clicks and types in the dialog). Both give the same, but for the slider.
+- An edit box calls its action when it is left after a change, with the ~$reason~ 2, whether by TAB or by pressing a button, whose action comes next. RETURN in it calls the action with 1, and leaving the box afterwards calls it again with 2.
+- A click in a list box gives the ~$reason~ 1. A double click calls the action twice, with 1 then with 4.
+- A click on the bar of a slider gives 1. With ~big_increment~ 10 the value 40 becomes 50 on AutoCAD, 41 on BricsCAD; a click on its arrow gives 39 on both. The ~$reason~ 3, which Autodesk documents for a slider that is being dragged, wasn't measured.
+- The ~$value~ of a pressed button is ~"1"~.
+- ~get_tile~ in an action gives the new value of the tile.
+- An action may open another dialog: ~new_dialog~ gives ~T~, and when the inner dialog has ended the outer one goes on. ~start_dialog~ gives the status of ~done_dialog~, such as 7.
 
 *** Measured: getfiled and the dialogs of colors
 Measured on AutoCAD 2022 and BricsCAD V25 (Windows), 2027-01-02 (~probe-file-dialogs.lsp~ and ~probe-color-dialogs.lsp~, with ~mouse.ahk~, which answers the dialogs).

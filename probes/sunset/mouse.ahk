@@ -5,6 +5,8 @@
 ; dialog N, press N TEXT, dkey N CODE, text N TEXT: of the dialog whose title begins with CLAL in this same program, else of its other
 ; dialog of Windows, such as that of the colors; text puts the TEXT in the first field for a line: its windows are told in the log;
 ; the button with the TEXT is pressed; the key goes to what has the focus there. N is not used.
+; dchar N CODE: the character goes to what has the focus in the dialog.
+; on N FIELD X Y, twice N FIELD X Y: a click, or a double one, on the first field of that class, or with that text, of the dialog.
 ; await MS waits until there is such a dialog.
 ; guard sends an escape, and closes the dialogs, when DIR\results.txt has not grown in that time since the file of orders was read.
 ; What was done goes to DIR\mouse.log. It ends with the file DIR\mouse-end.txt, when the window goes, or after 8 minutes.
@@ -150,6 +152,28 @@ while (A_TickCount - start < 480000 && !FileExist(dir "\mouse-end.txt") && DllCa
                     if hit
                         ControlSetText(wanted, hit)
                     log("text " wanted (hit ? "" : ": no field"))
+                case "dchar":
+                    if dialog()
+                        DllCall("PostMessageW", "ptr", keys(), "uint", 0x102, "ptr", Integer(a[3]), "ptr", 1, "int")
+                case "on", "twice":
+                    hit := 0
+                    if (d := dialog())
+                        for c in WinGetControlsHwnd(d)
+                            if (!hit && (WinGetClass(c) = a[3] || ControlGetText(c) = a[3]) && DllCall("IsWindowVisible", "ptr", c, "int"))
+                                hit := c
+                    if hit {
+                        p := (Integer(a[5]) << 16) | Integer(a[4])
+                        DllCall("PostMessageW", "ptr", hit, "uint", 0x201, "ptr", 1, "ptr", p, "int")
+                        Sleep(40)
+                        DllCall("PostMessageW", "ptr", hit, "uint", 0x202, "ptr", 0, "ptr", p, "int")
+                        if (a[1] = "twice") {
+                            Sleep(40)
+                            DllCall("PostMessageW", "ptr", hit, "uint", 0x203, "ptr", 1, "ptr", p, "int")
+                            Sleep(40)
+                            DllCall("PostMessageW", "ptr", hit, "uint", 0x202, "ptr", 0, "ptr", p, "int")
+                        }
+                    }
+                    log(a[1] " " a[3] (hit ? "" : ": not found"))
                 case "dkey":
                     if (d := dialog()) {
                         k := Integer(a[3])

@@ -288,18 +288,27 @@
   "What START_DIALOG gives when KEYS, ((KEY VALUE)...), are pressed in a dialog with ACTIONS, and what these noted."
   (uiop:with-temporary-file (:stream out :pathname path :type "dcl")
     (write-string "clal : dialog { : toggle { key = \"tg\"; value = \"1\"; } : button { key = \"bt\"; }
- : radio_row { key = \"rr\"; : radio_button { key = \"r1\"; value = \"1\"; } : radio_button { key = \"r2\"; } } ok_cancel; }" out)
+ : radio_row { key = \"rr\"; : radio_button { key = \"r1\"; value = \"1\"; } : radio_button { key = \"r2\"; } } ok_cancel; }
+inner : dialog { : text { value = \"inside\"; } cancel_button; }" out)
     (finish-output out)
     (let ((clautolisp.autolisp-dcl::*dcl-renderer*
             (clautolisp.autolisp-dcl:make-dcl-renderer
              :run-fn (lambda (dialog)
-                       (loop for (key value) in keys
+                       (loop for (key value) in (and (clautolisp.autolisp-dcl::dcl-runtime-find-tile dialog "bt") keys)
                              until (clautolisp.autolisp-dcl:dcl-dialog-finished-p dialog)
                              do (clautolisp.autolisp-dcl:dcl-runtime-fire-action dialog key value :reason-selected))
                        (if (clautolisp.autolisp-dcl:dcl-dialog-finished-p dialog) (clautolisp.autolisp-dcl:dcl-dialog-status dialog) 0)))))
       (values (%dialect-print dialect (format nil "(progn (setq notes nil) (defun note () (setq notes (cons (list $key $value $reason) notes)))
 (setq id (load_dialog ~S)) (new_dialog \"clal\" id) ~A (setq r (start_dialog)) (unload_dialog id) (cons r (reverse notes)))"
                                               (%lisp-path path) actions))))))
+
+(test a-dialog-opened-by-an-action
+  ;; the outer dialog is the current one again when the inner one has ended
+  (dolist (dialect '(:autocad-2022 :bricscad-v25))
+    (is (string= "(7 (\"bt\" \"1\" 1) (T 0) (\"tg\" \"0\" 1))"
+                 (%pressed-in-a-dialog dialect '(("bt" "1") ("tg" "0"))
+                                       "(action_tile \"tg\" \"(note) (done_dialog 7)\")
+ (action_tile \"bt\" \"(note) (setq notes (cons (list (new_dialog \\\"inner\\\" id) (start_dialog)) notes))\")")))))
 
 (test the-actions-of-the-tiles-of-a-dialog
   (is (string= "(5 (\"bt\" \"1\" 1))"

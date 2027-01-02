@@ -139,7 +139,7 @@ ok_cancel cluster), then finish with status 0."
   "Activate the focused TILE (Enter/Space). Buttons fire their action and may
 return a terminal status (accept->1 / cancel->0); toggle/radio/list flip or
 select via the shared value-tile helper (parity with the line renderer's bare
-key press); an edit_box / slider COMMITS its current value (reason lost-focus)
+key press); Enter in an edit_box or a slider gives its current value (reason 1)
 — we never route those through terminal-handle-value-tile with a nil value,
 which would block on a stdin prompt. Returns a status integer to exit on, or
 NIL to keep looping."
@@ -151,29 +151,30 @@ NIL to keep looping."
     ((:edit-box :slider)
      (terminal-set-and-fire dialog key
                             (gethash key (dcl-dialog-state dialog) "")
-                            :reason-lost-focus)
+                            :reason-selected)
      nil)
     (t nil)))
 
 ;;; --- value-widget keyboard input (slice 2) ------------------------------
 
 (defun %ncurses-edit-insert (dialog key char)
-  "Append CHAR to edit_box KEY's value and fire reason-changed."
-  (terminal-set-and-fire dialog key
-                         (concatenate 'string
-                                      (gethash key (dcl-dialog-state dialog) "")
-                                      (string char))
-                         :reason-changed))
+  "Append CHAR to edit_box KEY's value. Its action is called when the box is
+left (%ncurses-leave-edit-box), not at every key."
+  (setf (gethash key (dcl-dialog-state dialog))
+        (concatenate 'string (gethash key (dcl-dialog-state dialog) "") (string char))))
 
 (defun %ncurses-edit-backspace (dialog key)
-  "Delete the last character of edit_box KEY's value (reason-changed)."
+  "Delete the last character of edit_box KEY's value. True when there was one."
   (let ((cur (gethash key (dcl-dialog-state dialog) "")))
     (when (plusp (length cur))
-      (terminal-set-and-fire dialog key (subseq cur 0 (1- (length cur)))
-                             :reason-changed))))
+      (setf (gethash key (dcl-dialog-state dialog)) (subseq cur 0 (1- (length cur)))))))
+
+(defun %ncurses-leave-edit-box (dialog key)
+  "The edit_box KEY is left after a change: its action is called (reason 2)."
+  (dcl-runtime-fire-action dialog key (gethash key (dcl-dialog-state dialog) "") :reason-changed))
 
 (defun %ncurses-slider-step (dialog tile key delta)
-  "Move slider KEY by DELTA, clamped to its min_value/max_value (reason-changed)."
+  "Move slider KEY by DELTA, clamped to its min_value/max_value (reason-selected)."
   (let* ((mn (or (tile-attribute tile "min_value") 0))
          (mx (or (tile-attribute tile "max_value") 100))
          (cur (or (ignore-errors
@@ -181,7 +182,7 @@ NIL to keep looping."
                                    :junk-allowed t))
                   0))
          (new (min mx (max mn (+ cur delta)))))
-    (terminal-set-and-fire dialog key (princ-to-string new) :reason-changed)))
+    (terminal-set-and-fire dialog key (princ-to-string new) :reason-selected)))
 
 (defun %ncurses-list-move (dialog key delta)
   "Move a list_box / popup_list KEY's selection by DELTA (clamped to the item
@@ -197,14 +198,21 @@ whose stored value is the selected item's index."
              (new (min (1- len) (max 0 (+ cur delta)))))
         (terminal-set-and-fire dialog key (princ-to-string new) :reason-selected)))))
 
+(defvar *ncurses-screens* '()
+  "The screens on which a dialog runs: a dialog opened by an action of another
+one uses the same, which is neither started again nor stopped.")
+
 (defun ncurses-run-dialog (dialog screen)
   "Drive DIALOG's interaction as a full-screen modal loop over SCREEN (a tui-core
 screen — real curses or a mock). Returns the dialog's terminal status (1 OK /
 0 Cancel). EOF on the key stream cancels, so the loop always terminates."
   (let* ((ring (terminal-collect-interactive-keys (dcl-dialog-tile dialog)))
          (focus 0)
-         (n (length ring)))
-    (clautolisp.ui.tui:tui-start screen)
+         (n (length ring))
+         (edited nil)                   ; the focused edit_box has a change that its action wasn't told
+         (outermost (not (member screen *ncurses-screens*)))
+         (*ncurses-screens* (cons screen *ncurses-screens*)))
+    (when outermost (clautolisp.ui.tui:tui-start screen))
     (unwind-protect
          (loop
            (when (dcl-dialog-finished-p dialog)
@@ -215,6 +223,13 @@ screen — real curses or a mock). Returns the dialog's terminal status (1 OK /
                   (ftile (and cell (cdr cell)))
                   (fkey (and cell (car cell)))
                   (ftype (and ftile (dcl-tile-type ftile))))
+             (flet ((move-focus (delta)
+                      (when (plusp n)
+                        (let ((next (mod (+ focus delta) n)))
+                          (when (and edited (/= next focus))
+                            (setf edited nil)
+                            (%ncurses-leave-edit-box dialog fkey))
+                          (setf focus next)))))
              (cond
                ((eq key :eof) (return (%ncurses-finish dialog 0)))
                ((eq key :escape) (%ncurses-cancel dialog))
@@ -222,9 +237,10 @@ screen — real curses or a mock). Returns the dialog's terminal status (1 OK /
                ;; deletes. (#\Tab is not graphic, so it still navigates; #\Space
                ;; types a space here rather than activating.)
                ((and (eq ftype :edit-box) (characterp key) (graphic-char-p key))
-                (%ncurses-edit-insert dialog fkey key))
+                (%ncurses-edit-insert dialog fkey key)
+                (setf edited t))
                ((and (eq ftype :edit-box) (eq key :backspace))
-                (%ncurses-edit-backspace dialog fkey))
+                (when (%ncurses-edit-backspace dialog fkey) (setf edited t)))
                ;; slider: Left/Right step within min/max.
                ((and (eq ftype :slider) (member key '(:left :right)))
                 (%ncurses-slider-step dialog ftile fkey (if (eq key :right) 1 -1)))
@@ -234,16 +250,16 @@ screen — real curses or a mock). Returns the dialog's terminal status (1 OK /
                 (%ncurses-list-move dialog fkey (if (eq key :down) 1 -1)))
                ;; focus navigation.
                ((or (eq key :down) (and (characterp key) (char= key #\Tab)))
-                (when (plusp n) (setf focus (mod (1+ focus) n))))
+                (move-focus 1))
                ((eq key :up)
-                (when (plusp n) (setf focus (mod (1- focus) n))))
+                (move-focus -1))
                ;; activate the focused tile.
                ((or (eq key :enter) (and (characterp key) (char= key #\Space)))
                 (when cell
                   (let ((status (%ncurses-activate dialog ftile fkey)))
                     (when status (%ncurses-finish dialog status)))))
-               (t nil))))
-      (clautolisp.ui.tui:tui-stop screen))))
+               (t nil)))))
+      (when outermost (clautolisp.ui.tui:tui-stop screen)))))
 
 ;;; --- renderer object (NOT installed at load; the CLI selects it) --------
 

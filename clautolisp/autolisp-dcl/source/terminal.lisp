@@ -161,23 +161,13 @@ no auto-exit is warranted."
 
 (defun terminal-modifier-reason (modifier default)
   "Map an input-line MODIFIER to the AutoLISP $reason keyword for an
-editable tile (edit_box / slider), where `key=value' is an in-progress
-value change (reason 2). DEFAULT covers a bare activation."
+edit_box: `key=value' changes the text and leaves the box (reason 2),
+`key==value' is RETURN in it (reason 1). DEFAULT covers a bare activation."
   (case modifier
-    (:change :reason-changed)         ; key=value  — value changed
-    (:commit :reason-lost-focus)      ; key! / key=value! — tile lost focus
-    (:double :reason-double-click)    ; key==value — double-click / accept
+    (:change :reason-changed)         ; key=value  — text changed, box left
+    (:commit :reason-lost-focus)      ; key! / key=value! — box left
+    (:double :reason-selected)        ; key==value — RETURN
     (t default)))                     ; :activate
-
-(defun terminal-select-reason (modifier)
-  "Map an input-line MODIFIER to the AutoLISP $reason keyword for a
-selection tile (toggle / radio_button / list_box / popup_list), where
-choosing a value IS the selection (reason 1), a double-click is reason 4,
-and losing focus is reason 3."
-  (case modifier
-    (:double :reason-double-click)    ; key==value — double-click / accept
-    (:commit :reason-lost-focus)      ; key! — lost focus
-    (t :reason-selected)))            ; :activate and :change are selections
 
 (defun terminal-truthy-p (value)
   "Interpret a toggle input string as on/off."
@@ -236,12 +226,10 @@ Prompts for a value when the user supplied none on an editable tile."
      (let* ((current (gethash key (dcl-dialog-state dialog) "0"))
             (new (cond (value (if (terminal-truthy-p value) "1" "0"))
                        (t (if (equal current "1") "0" "1")))))
-       (terminal-set-and-fire dialog key new
-                              (terminal-select-reason modifier))))
+       (terminal-set-and-fire dialog key new :reason-selected)))
     (:radio-button
      (terminal-select-radio dialog key)
-     (dcl-runtime-fire-action dialog key "1"
-                              (terminal-select-reason modifier)))
+     (dcl-runtime-fire-action dialog key "1" :reason-selected))
     ((:list-box :popup-list)
      ;; The stored value is the selected item's INDEX (as a string), which
      ;; is what get_tile returns for a list in AutoLISP. Accept a numeric
@@ -252,8 +240,10 @@ Prompts for a value when the user supplied none on an editable tile."
                      ((every #'digit-char-p value) value)
                      (t (let ((pos (position value items :test #'string-equal)))
                           (if pos (princ-to-string pos) value))))))
-       (terminal-set-and-fire dialog key index
-                              (terminal-select-reason modifier))))
+       (setf (gethash key (dcl-dialog-state dialog)) index)
+       (if (and (eq modifier :double) (eq :list-box (dcl-tile-type tile)))
+           (dcl-runtime-fire-double-click dialog key index)
+           (dcl-runtime-fire-action dialog key index :reason-selected))))
     (:slider
      (let* ((mn (or (tile-attribute tile "min_value") 0))
             (mx (or (tile-attribute tile "max_value") 100))
@@ -267,8 +257,7 @@ Prompts for a value when the user supplied none on an editable tile."
                            ((< n mn) (princ-to-string mn))
                            ((> n mx) (princ-to-string mx))
                            (t (princ-to-string n)))))
-       (terminal-set-and-fire dialog key clamped
-                              (terminal-modifier-reason modifier :reason-changed))))
+       (terminal-set-and-fire dialog key clamped :reason-selected)))
     (otherwise
      ;; edit_box and any other value-bearing tile.
      (let ((new-value
@@ -289,10 +278,11 @@ or the accept/cancel convention).
 The line grammar is:
   KEY            activate the tile — press a button, flip a toggle, select a
                  radio_button / list item ($reason 1 = selected)
-  KEY=VALUE      change the tile's value ($reason 2 = changed for edit_box /
-                 slider; a select for list/popup/toggle)
-  KEY==VALUE     double-click select ($reason 4)
-  KEY! / KEY=V!  the tile loses focus after the edit ($reason 3)
+  KEY=VALUE      change the tile's value ($reason 2 for an edit_box, which is
+                 left after a change; 1 for the other ones)
+  KEY==VALUE     a double click in a list_box: its action is called with the
+                 $reason 1, then 4; RETURN in an edit_box ($reason 1)
+  KEY! / KEY=V!  an edit_box is left ($reason 2)
 
 A named tile fires its registered action — including the `accept' / `cancel'
 predefined buttons (now real tiles after cluster expansion). Only when the

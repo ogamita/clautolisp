@@ -30,6 +30,10 @@
       path
       (concatenate 'string folder path)))
 
+(defun %chosen-name (path found)
+  "The name of the file PATH that is FOUND: PATH when it is a whole one, also through a link to a folder, which FINDFILE follows."
+  (if (and (plusp (length path)) (char= #\/ (char path 0))) (make-autolisp-string path) found))
+
 (defun %ask-file (title default types flags)
   "The name of a file, or NIL. FLAGS: 1 a new file, 8 a file of the support path by its name alone (BricsCAD), 32 no question
 when the file is there."
@@ -41,7 +45,7 @@ when the file is there."
         (cond ((or (null answer) (string= answer ".")) (return nil))
               ((and (string= answer "") (string= name "")) (return nil)))
         (let* ((path (%file-with-type (%full-file-name (if (string= answer "") name answer) folder) types))
-               (there (builtin-findfile (make-autolisp-string path))))
+               (found (builtin-findfile (make-autolisp-string path))) (there (and found (%chosen-name path found))))
           (cond ((not new)
                  (when there (return (if (and (logtest 8 flags) (%bricscad-product-p))
                                          (let* ((full (autolisp-string-value there)) (cut (%separator-position full)))
@@ -59,9 +63,9 @@ when the file is there."
                         (found (if (string= place "") (make-autolisp-string "") (builtin-findfile (make-autolisp-string place)))))
                    (if found
                        (let ((full (autolisp-string-value found)))
-                         (return (make-autolisp-string
+                         (return (%chosen-name path (make-autolisp-string
                                   (format nil "~A~A~A" (string-right-trim "/\\" full) (if (find #\\ full) "\\" "/")
-                                          (subseq path (if cut (1+ cut) 0))))))
+                                          (subseq path (if cut (1+ cut) 0)))))))
                        (%say-to-user "~%There is no folder ~A.~%" place))))))))))
 
 ;;; --- Colors ----------------------------------------------------------------------------------------------------------------

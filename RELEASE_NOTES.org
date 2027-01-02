@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.332 / alfe 2.6.332 /
-read-autolisp 2.6.332). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.333 / alfe 2.6.333 /
+read-autolisp 2.6.333). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2483,6 +2483,13 @@ is an input (the REPL, ~--mock-input~, a script), they now ask at the prompt: ~g
 new one with the flag 1, with a question before one is replaced; the type is added when it is left out. RETURN takes the proposed
 file or color, a period cancels. The values and the errors are those of AutoCAD 2022 and BricsCAD V25. Without an input they give
 ~nil~ as before, as for a user who cancels.
+
+*2.6.333*: *Actions of the tiles of a dialog.* As on AutoCAD 2022 and BricsCAD V25, the action of an edit box is called once, when
+the box is left after a change (~$reason~ 2) or by RETURN (1), and no more at every key; leaving it had the ~$reason~ 3. A double
+click in a list calls the action twice, with 1 then 4. The ~$reason~ of a slider is 1. The ~$value~ of a pressed button is ~"1"~,
+also in the terminal. A dialog can open another one from an action: afterwards the first is the current dialog again, its tiles were
+lost before. In the Qt window, pressing a button calls no more the actions of all the other tiles, and ~set_tile~ calls none.
+~getfiled~ gives the path as it was typed, also when a folder in it is a link, as ~/var~ on macOS.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
