@@ -55,9 +55,9 @@ WIDTH. :column-family containers stack children vertically; :row-family place
 them side by side, splitting the width. Returns (values PLACEMENTS ROWS-USED)."
   (let ((type (dcl-tile-type tile)))
     (cond
-      ((member type '(:dialog :column :boxed-column :radio-column :concatenation))
+      ((member type '(:dialog :column :boxed-column :radio-column :boxed-radio-column :concatenation))
        (let ((row top) (acc '()) (label (tile-attribute tile "label")))
-         (when (and (member type '(:dialog :boxed-column))
+         (when (and (member type '(:dialog :boxed-column :boxed-radio-column))
                     label (plusp (length label)))
            (setf acc (list (list row left width label nil)))
            (incf row))
@@ -66,7 +66,7 @@ them side by side, splitting the width. Returns (values PLACEMENTS ROWS-USED)."
              (setf acc (nconc acc ps))
              (incf row (max 1 used))))
          (values acc (- row top))))
-      ((member type '(:row :boxed-row :radio-row))
+      ((member type '(:row :boxed-row :radio-row :boxed-radio-row))
        (let* ((kids (dcl-tile-children tile))
               (n (max 1 (length kids)))
               (cw (max 1 (floor width n)))

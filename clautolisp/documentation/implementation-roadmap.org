@@ -910,7 +910,7 @@ Realised scope:
   ~(:focus DID KEY)~, ~(:mode-tile DID KEY MODE)~, ~(:bye)~,
   plus ~(:start-list ...)~, ~(:add-list ...)~, ~(:end-list ...)~
   reserved.
-- Upstream messages: ~(:action DID KEY VALUE REASON)~,
+- Upstream messages: ~(:action DID KEY VALUE REASON [X Y])~,
   ~(:done DID STATUS)~, ~(:hello PROTOCOL-VERSION)~,
   ~(:error MESSAGE)~.
 - TILE-FORM grammar:
@@ -996,9 +996,8 @@ Realised scope:
 Remaining out of scope (intentional):
 - ~slide_image~ rendered a placeholder rectangle, not the actual
   ~.sld~ file content, up to 2.6.53.
-- ~image_button~ widgets are built but click events aren't yet
-  wired upstream — a follow-up event filter on the QLabel can
-  emit ~(:action KEY "0" :reason-selected)~ on ~mousePressEvent~.
+- ~image_button~ widgets sent no click up to 2.6.333; now the point
+  that is picked comes with it, for ~$x~ and ~$y~.
 - The Qt6 driver still requires a one-off ~cmake --build~; no
   ~make~ target builds it for you.
 

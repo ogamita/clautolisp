@@ -21,6 +21,7 @@
 #include <QMimeData>
 #include <QMouseEvent>
 #include <QPlainTextEdit>
+#include <QSlider>
 #include <QTabWidget>
 #include <QTimer>
 #include <QTreeWidget>
@@ -98,6 +99,68 @@ void writePixels(QWidget* widget, const SexpList& action) {
             image.pixelColor(at).name().toStdString()));
     }
     writeMessage(std::cout, Sexp::makeList(std::move(colors)));
+}
+
+// The key KEY, such as ENTER, for WIDGET.
+bool pressNamed(QWidget* target, const std::string& key) {
+    if (key == "ENTER") press(target, Qt::Key_Return, "\r");
+    else if (key == "ESCAPE") press(target, Qt::Key_Escape);
+    else if (key == "TAB") press(target, Qt::Key_Tab, "\t");
+    else if (key == "SPACE") press(target, Qt::Key_Space, " ");
+    else if (key == "LEFT") press(target, Qt::Key_Left);
+    else if (key == "RIGHT") press(target, Qt::Key_Right);
+    else if (key == "UP") press(target, Qt::Key_Up);
+    else if (key == "DOWN") press(target, Qt::Key_Down);
+    else if (key == "PAGE-UP") press(target, Qt::Key_PageUp);
+    else if (key == "PAGE-DOWN") press(target, Qt::Key_PageDown);
+    else if (key == "HOME") press(target, Qt::Key_Home);
+    else if (key == "END") press(target, Qt::Key_End);
+    else return false;
+    return true;
+}
+
+// What ACTION asks of TILE, in a dialog of DCL: (:click DIALOG KEY [ROW | X Y]),
+// (:double-click DIALOG KEY ROW), (:type DIALOG KEY TEXT), (:key DIALOG KEY NAME),
+// (:drag DIALOG KEY VALUE), which drags a slider to a value.
+bool performOnTile(QWidget* tile, const SexpList& action) {
+    const std::string& what = action[0].asKeyword();
+    if (!tile->isEnabled()) return false;
+    if (what == "TYPE" && action.size() > 3) {
+        tile->setFocus();
+        for (const QChar& c : decodeText(action[3])) press(tile, 0, c);
+        return true;
+    }
+    if (what == "KEY" && action.size() > 3) {
+        tile->setFocus();
+        return pressNamed(tile, action[3].asKeyword());
+    }
+    if (what == "DRAG" && action.size() > 3) {
+        auto* slider = qobject_cast<QSlider*>(tile);
+        if (!slider) return false;
+        slider->setSliderDown(true);
+        slider->setSliderPosition(static_cast<int>(action[3].asInt()));
+        slider->setSliderDown(false);
+        return true;
+    }
+    if (what != "CLICK" && what != "DOUBLE-CLICK") return false;
+    if (action.size() == 5) {
+        clickAt(tile, QPointF(static_cast<int>(action[3].asInt()),
+                              static_cast<int>(action[4].asInt())));
+        return true;
+    }
+    if (action.size() == 4) {
+        auto* view = qobject_cast<QAbstractItemView*>(tile);
+        QModelIndex row = view ? view->model()->index(static_cast<int>(action[3].asInt()), 0) : QModelIndex();
+        if (!row.isValid()) return false;
+        const QPointF at(view->visualRect(row).center());
+        clickAt(view->viewport(), at);
+        if (what == "DOUBLE-CLICK") {
+            clickAt(view->viewport(), at, {}, QEvent::MouseButtonDblClick);
+        }
+        return true;
+    }
+    click(tile);
+    return true;
 }
 
 // The part of WIDGET that gets the mouse and the point of it that PLACE means: a
@@ -307,12 +370,13 @@ bool Player::perform(const SexpList& action) {
     FormWindow* window = server_.windowNamed(decodeText(action[1]));
     if (!window) {
         // a dialog of DCL, by its label, and a tile, by its key
-        if (what != "PIXELS" || !alone_ || action.size() < 3) return false;
+        if (!alone_ || action.size() < 3) return false;
         for (QWidget* dialog : QApplication::topLevelWidgets()) {
             auto* tile = dialog->findChild<QWidget*>(decodeText(action[2]));
             if (tile && dialog->isVisible() &&
                 dialog->windowTitle() == decodeText(action[1])) {
-                writePixels(tile, action);
+                if (what == "PIXELS") writePixels(tile, action);
+                else return performOnTile(tile, action);
                 return true;
             }
         }
@@ -347,20 +411,7 @@ bool Player::perform(const SexpList& action) {
         const std::string& key = action[2].asKeyword();
         QWidget* target = window->focusWidget() ? window->focusWidget()
                                                 : window;
-        if (key == "ENTER") press(target, Qt::Key_Return, "\r");
-        else if (key == "ESCAPE") press(target, Qt::Key_Escape);
-        else if (key == "TAB") press(target, Qt::Key_Tab, "\t");
-        else if (key == "SPACE") press(target, Qt::Key_Space, " ");
-        else if (key == "LEFT") press(target, Qt::Key_Left);
-        else if (key == "RIGHT") press(target, Qt::Key_Right);
-        else if (key == "UP") press(target, Qt::Key_Up);
-        else if (key == "DOWN") press(target, Qt::Key_Down);
-        else if (key == "PAGE-UP") press(target, Qt::Key_PageUp);
-        else if (key == "PAGE-DOWN") press(target, Qt::Key_PageDown);
-        else if (key == "HOME") press(target, Qt::Key_Home);
-        else if (key == "END") press(target, Qt::Key_End);
-        else return false;
-        return true;
+        return pressNamed(target, key);
     }
     if (what == "GRAB") {
         return window->grab().save(decodeText(action[2]));

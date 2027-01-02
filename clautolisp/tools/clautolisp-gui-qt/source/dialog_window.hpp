@@ -11,6 +11,9 @@
 #include <QWidget>
 #include <functional>
 
+class QButtonGroup;
+class QListWidget;
+
 namespace clautolisp {
 
 class DialogWindow : public QDialog {
@@ -44,7 +47,12 @@ private:
     long long id_;
     ActionEmitter actionFn_;
     DoneEmitter doneFn_;
+    QButtonGroup* cluster_ = nullptr;   // the one whose tiles are being built
     QWidget* buildTile(const Tile& tile);
+    // The rows that are chosen in LIST, as get_tile gives them.
+    static QString chosen(const QListWidget* list);
+    // Choose the rows of a list, or the button of a radio cluster, that VALUE names.
+    static void choose(QWidget* widget, const QString& value);
     // An edit box is left: its action is called when the user changed it.
     void leaveEdit(QLineEdit* edit);
     // The same for all of them, before a button is pressed: a click on a

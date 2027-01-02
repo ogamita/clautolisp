@@ -57,6 +57,31 @@
       (is (search "\"name\"" text))
       (is (search "\"Alice\"" text)))))
 
+#+unix
+(test messages-of-another-dialog-are-passed-over
+  "The driver here is a shell that says all it has to say at once: of dialog 99 nothing is taken."
+  (let ((path (write-temp-dcl "other" ": image_button { key = \"ib\"; }"))
+        (clautolisp.autolisp-dcl::*subprocess-renderer-command* nil)
+        (clautolisp.autolisp-dcl::*subprocess-renderer-process* nil)
+        (calls '()))
+    (unwind-protect
+         (let* ((source (dcl-runtime-load-dialog path))
+                (id clautolisp.autolisp-dcl::*next-dcl-id*)
+                (clautolisp.autolisp-dcl::*dcl-renderer*
+                  (clautolisp.autolisp-dcl:make-subprocess-renderer
+                   :command (list "/bin/sh" "-c" (format nil "echo '(:action 99 \"ib\" \"1\" :reason-selected 1 2) (:done 99 0) (:action ~D \"ib\" \"1\" :reason-selected 30 20) (:done ~D 5)'
+while read line; do case \"$line\" in *[bB][yY][eE]*) exit;; esac; done" id id)))))
+           (is (eql id (dcl-runtime-new-dialog source "other")))
+           (dcl-runtime-action-tile id "ib" (clautolisp.autolisp-runtime:make-autolisp-subr
+                                             "NOTE" (lambda ()
+                                                      (push (mapcar (lambda (name) (autolisp-symbol-value (intern-autolisp-symbol name)))
+                                                                    '("$REASON" "$X" "$Y"))
+                                                            calls)
+                                                      nil)))
+           (is (eql 5 (dcl-runtime-start-dialog id)))
+           (is (equal '((1 30 20)) calls)))
+      (ignore-errors (delete-file path)))))
+
 (test subprocess-renderer-encodes-tile-tree
   (let* ((parent (clautolisp.autolisp-dcl:make-dcl-tile
                   :type :dialog

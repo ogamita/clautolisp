@@ -4,17 +4,21 @@
 
 #include <QBoxLayout>
 #include <QCheckBox>
+#include <QButtonGroup>
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFormLayout>
+#include <QFrame>
 #include <QKeyEvent>
 #include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMouseEvent>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QSignalBlocker>
+#include <QSlider>
 #include <QVBoxLayout>
 
 #include <QPainter>
@@ -38,6 +42,28 @@ bool attrAsBool(const Tile& t, const QString& name) {
     return v.toString() == "t" || v.toString() == "true";
 }
 
+int attrAsInt(const Tile& t, const QString& name, int fallback) {
+    bool number = false;
+    const int value = static_cast<int>(attrAsString(t, name).toDouble(&number));
+    return number ? value : fallback;
+}
+
+QStringList attrAsItems(const Tile& t) {
+    const QString text = attrAsString(t, "list");
+    return text.isEmpty() ? QStringList() : text.split('\n');
+}
+
+// WIDGET under its label, when it has one.
+QWidget* labelled(const QString& label, QWidget* widget) {
+    if (label.isEmpty()) return widget;
+    auto* container = new QWidget;
+    auto* layout = new QVBoxLayout(container);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(new QLabel(label));
+    layout->addWidget(widget);
+    return container;
+}
+
 } // namespace
 
 DialogWindow::DialogWindow(long long id, const Tile& root,
@@ -57,7 +83,9 @@ DialogWindow::DialogWindow(long long id, const Tile& root,
 QWidget* DialogWindow::buildTile(const Tile& tile) {
     const QString& type = tile.type;
     if (type == "TEXT") {
-        return new QLabel(attrAsString(tile, "label"));
+        auto* text = new QLabel(attrAsString(tile, "value", attrAsString(tile, "label")));
+        text->setObjectName(tile.key);
+        return text;
     }
     if (type == "SPACER") {
         auto* w = new QWidget;
@@ -101,24 +129,67 @@ QWidget* DialogWindow::buildTile(const Tile& tile) {
         auto* list = new QListWidget;
         list->setObjectName(tile.key);
         QString key = tile.key;
-        connect(list, &QListWidget::currentRowChanged, this, [this, key](int row) {
-            actionFn_(key, QString::number(row), "selected");
+        list->addItems(attrAsItems(tile));
+        if (attrAsBool(tile, "multiple_select")) {
+            list->setSelectionMode(QAbstractItemView::ExtendedSelection);
+        }
+        choose(list, attrAsString(tile, "value"));
+        connect(list, &QListWidget::itemSelectionChanged, this, [this, key, list]() {
+            actionFn_(key, chosen(list), "selected");
         });
         // the first of the two clicks has chosen the item
         connect(list, &QListWidget::itemDoubleClicked, this, [this, key, list]() {
-            actionFn_(key, QString::number(list->currentRow()), "double-click");
+            actionFn_(key, chosen(list), "double-click");
         });
-        return list;
+        return labelled(attrAsString(tile, "label"), list);
     }
     if (type == "POPUP-LIST" || type == "POPUP_LIST") {
         auto* combo = new QComboBox;
         combo->setObjectName(tile.key);
+        combo->addItems(attrAsItems(tile));
+        if (combo->count()) combo->setCurrentIndex(attrAsInt(tile, "value", 0));
         QString key = tile.key;
         connect(combo, qOverload<int>(&QComboBox::currentIndexChanged),
                 this, [this, key](int row) {
                     actionFn_(key, QString::number(row), "selected");
                 });
-        return combo;
+        const QString label = attrAsString(tile, "label");
+        if (label.isEmpty()) return combo;
+        auto* container = new QWidget;
+        auto* layout = new QFormLayout(container);
+        layout->addRow(label, combo);
+        return container;
+    }
+    if (type == "RADIO-BUTTON") {
+        auto* button = new QRadioButton(attrAsString(tile, "label", tile.key));
+        button->setObjectName(tile.key);
+        button->setChecked(attrAsString(tile, "value") == "1");
+        if (cluster_) cluster_->addButton(button);
+        QString key = tile.key;
+        // only the one that is chosen calls its action, not the one it replaces
+        connect(button, &QRadioButton::toggled, this, [this, key](bool on) {
+            if (on) actionFn_(key, "1", "selected");
+        });
+        return button;
+    }
+    if (type == "SLIDER") {
+        auto* slider = new QSlider(
+            attrAsString(tile, "layout").compare("vertical", Qt::CaseInsensitive) == 0
+                ? Qt::Vertical : Qt::Horizontal);
+        slider->setObjectName(tile.key);
+        slider->setRange(attrAsInt(tile, "min_value", 0), attrAsInt(tile, "max_value", 10000));
+        const int range = slider->maximum() - slider->minimum();
+        slider->setSingleStep(attrAsInt(tile, "small_increment", qMax(1, range / 100)));
+        slider->setPageStep(attrAsInt(tile, "big_increment", qMax(1, range / 10)));
+        slider->setValue(attrAsInt(tile, "value", slider->minimum()));
+        QString key = tile.key;
+        connect(slider, &QSlider::valueChanged, this, [this, key, slider](int value) {
+            actionFn_(key, QString::number(value), slider->isSliderDown() ? "dragging" : "selected");
+        });
+        connect(slider, &QSlider::sliderReleased, this, [this, key, slider]() {
+            actionFn_(key, QString::number(slider->value()), "selected");
+        });
+        return labelled(attrAsString(tile, "label"), slider);
     }
     if (type == "IMAGE" || type == "IMAGE-BUTTON" || type == "IMAGE_BUTTON") {
         // Render the image as a QLabel holding a pixmap. The
@@ -138,13 +209,33 @@ QWidget* DialogWindow::buildTile(const Tile& tile) {
         auto* label = new QLabel;
         label->setObjectName(tile.key);
         QPixmap pm(width, height);
-        pm.fill(Qt::black);
+        const int color = attrAsInt(tile, "color", 0);
+        pm.fill(color > 0 && color < 256 ? openDclColor(color, palette()) : QColor(Qt::black));
         label->setPixmap(pm);
         label->setFixedSize(width, height);
-        // image_button clicks are not yet wired upstream — a
-        // follow-up could install an event filter and emit
-        // (:action key "0" :reason-selected) on mousePressEvent.
+        if (type != "IMAGE") {
+            label->setProperty("pressed", true);
+            label->installEventFilter(this);
+        }
         return label;
+    }
+    if (type.contains("RADIO-")) {      // a row or a column, boxed or not
+        auto* container = type.startsWith("BOXED")
+            ? static_cast<QWidget*>(new QGroupBox(attrAsString(tile, "label")))
+            : new QWidget;
+        container->setObjectName(tile.key);
+        QBoxLayout* layout = type.endsWith("ROW")
+            ? static_cast<QBoxLayout*>(new QHBoxLayout(container))
+            : new QVBoxLayout(container);
+        // one of all its buttons is chosen, also of those in a row inside
+        QButtonGroup* outer = cluster_;
+        cluster_ = new QButtonGroup(container);
+        for (const auto& child : tile.children) {
+            if (auto* widget = buildTile(child)) layout->addWidget(widget);
+        }
+        cluster_ = outer;
+        choose(container, attrAsString(tile, "value"));
+        return container;
     }
     if (type == "ROW" || type == "BOXED-ROW" || type == "BOXED_ROW") {
         auto* container = (type == "ROW")
@@ -195,6 +286,32 @@ QWidget* DialogWindow::buildTile(const Tile& tile) {
     return new QLabel(QStringLiteral("[%1 %2]").arg(type, tile.key));
 }
 
+QString DialogWindow::chosen(const QListWidget* list) {
+    QStringList rows;
+    for (int row = 0; row < list->count(); ++row) {
+        if (list->item(row)->isSelected()) rows << QString::number(row);
+    }
+    return rows.join(' ');
+}
+
+void DialogWindow::choose(QWidget* widget, const QString& value) {
+    if (auto* list = qobject_cast<QListWidget*>(widget)) {
+        list->clearSelection();
+        for (const QString& row : value.split(' ', Qt::SkipEmptyParts)) {
+            if (auto* item = list->item(row.toInt())) {
+                list->setCurrentItem(item, QItemSelectionModel::Select);
+            }
+        }
+    } else if (!value.isEmpty()) {      // the key of a button of a radio cluster
+        for (auto* button : widget->findChildren<QRadioButton*>()) {
+            if (button->objectName() == value) {
+                const QSignalBlocker blocker(button);
+                button->setChecked(true);
+            }
+        }
+    }
+}
+
 void DialogWindow::leaveEdit(QLineEdit* edit) {
     if (!edit->isModified() || edit->objectName().isEmpty()) return;
     edit->setModified(false);
@@ -218,6 +335,14 @@ bool DialogWindow::eventFilter(QObject* object, QEvent* event) {
             }
         }
     }
+    auto* image = qobject_cast<QLabel*>(object);
+    if (image && image->property("pressed").toBool() && image->isEnabled() &&
+        event->type() == QEvent::MouseButtonPress) {
+        const QPoint at = static_cast<QMouseEvent*>(event)->position().toPoint();
+        leaveEdits();
+        actionFn_(image->objectName(), QString("%1 %2").arg(at.x()).arg(at.y()), "picked");
+        return true;
+    }
     return QDialog::eventFilter(object, event);
 }
 
@@ -227,13 +352,11 @@ void DialogWindow::setTileValue(const QString& key, const QString& value) {
         const QSignalBlocker blocker(widget);
         if (auto* edit = qobject_cast<QLineEdit*>(widget)) edit->setText(value);
         else if (auto* box = qobject_cast<QCheckBox*>(widget)) box->setChecked(value == "1");
+        else if (auto* button = qobject_cast<QRadioButton*>(widget)) button->setChecked(value == "1");
+        else if (auto* slider = qobject_cast<QSlider*>(widget)) slider->setValue(value.toInt());
+        else if (auto* combo = qobject_cast<QComboBox*>(widget)) combo->setCurrentIndex(value.toInt());
         else if (auto* label = qobject_cast<QLabel*>(widget)) label->setText(value);
-        else {
-            bool number = false;
-            const int row = value.toInt(&number);
-            if (auto* list = qobject_cast<QListWidget*>(widget)) list->setCurrentRow(number ? row : -1);
-            else if (auto* combo = qobject_cast<QComboBox*>(widget)) combo->setCurrentIndex(number ? row : -1);
-        }
+        else choose(widget, value);
     }
 }
 

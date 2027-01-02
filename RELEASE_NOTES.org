@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.333 / alfe 2.6.333 /
-read-autolisp 2.6.333). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.334 / alfe 2.6.334 /
+read-autolisp 2.6.334). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -2490,6 +2490,12 @@ click in a list calls the action twice, with 1 then 4. The ~$reason~ of a slider
 also in the terminal. A dialog can open another one from an action: afterwards the first is the current dialog again, its tiles were
 lost before. In the Qt window, pressing a button calls no more the actions of all the other tiles, and ~set_tile~ calls none.
 ~getfiled~ gives the path as it was typed, also when a folder in it is a link, as ~/var~ on macOS.
+
+*2.6.334*: *All the tiles of a dialog in the Qt window.* Radio buttons and their rows and columns, boxed or not, and sliders were
+shown as the name of their kind; they work now. An image button calls its action, with the variables ~$x~ and ~$y~ telling where it
+was picked. Popup lists and list boxes show the items and the values of the DCL file, a list box takes more than one item with
+~multiple_select~, and ~set_tile~ changes a text, an error tile, a list and a slider too. In all renderers, choosing a radio button
+puts the others of its cluster off, also in a boxed one.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
