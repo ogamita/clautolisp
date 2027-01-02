@@ -81,6 +81,24 @@
     (%ut-command mock "._undo" "2")
     (is (equal '("LINE") (%ut-types mock)))))
 
+(test undo-with-no-count-takes-its-default-and-undoes-one
+  ;; UNDO prompts "Enter the number ... <1>"; RETURN at the prompt, or the input
+  ;; ending right after UNDO (what the cadgui command line sends: UNDO then
+  ;; end-of-input, with no second RETURN), must take the advertised <1> default
+  ;; and undo one step -- not end having undone nothing. This is the engine half
+  ;; of pjb's "_UNDO does nothing" on thalassa
+  ;; (deferred-cadgui-undo-typed-undo-default). U and the Cmd-Z / Edit>Undo menu
+  ;; item (which sends _U) already worked; typed UNDO did not.
+  (let ((mock (make-cador)))
+    (%ut-command mock "._line" "0,0" "1,0" "")
+    (%ut-command mock "._circle" "0,0" "5")
+    (is (equal '("LINE" "CIRCLE") (%ut-types mock)))
+    (%ut-command mock "._undo")                 ; no count: default <1>
+    (is (equal '("LINE") (%ut-types mock)))
+    ;; RETURN (empty token) at the prompt behaves the same.
+    (%ut-command mock "._undo" "")
+    (is (null (%ut-types mock)))))
+
 (test undo-u-restores-a-modified-entity-in-place
   (let ((mock (make-cador)))
     (%ut-command mock "._line" "0,0" "1,0" "")

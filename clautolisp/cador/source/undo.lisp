@@ -300,9 +300,14 @@ which BricsCAD does not have. With Control One, AutoCAD has no 4 (probe-more-com
 [Auto/Control/BEgin/End/Mark/Back] <1>."
   (let ((token (first tokens)))
     (cond
-      ;; the number comes with the next call
-      ((or (null tokens) (%note-input-end token)) tokens)
-      ((equal token "")
+      ;; No count typed yet: emit the "<1>" prompt and wait for the next call.
+      ((null tokens) tokens)
+      ;; RETURN at the prompt, or the input ended right after UNDO (a GUI command
+      ;; line sends UNDO then end-of-input, with no second RETURN to spare): take
+      ;; the advertised default <1> and undo one step, rather than end having
+      ;; undone nothing (deferred-cadgui-undo-typed-undo-default: pjb's "_UNDO
+      ;; does nothing" on thalassa -- UNDO ignored its own <1> on end-of-input).
+      ((or (equal token "") (%note-input-end token))
        (%signal-undo-event :vlr-undosubcommandnumber 1)
        (cador-undo-steps host 1)
        (rest tokens))

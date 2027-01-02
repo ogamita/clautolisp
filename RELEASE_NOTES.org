@@ -1920,6 +1920,14 @@ rotating the line now moves the dimension and re-measures it, as in AutoCAD / Br
 no longer stays put with a stale value. (Circle and arc dimensions were already associative.)
 Dimension grips and the offset-distance placement remain to do.
 
+*2.7.52*: *cadgui GUI: undo works from the keyboard and the typed UNDO command.* Cmd/Ctrl+Z
+now undoes the drawing (and Cmd+Shift+Z / Ctrl+Y redoes) wherever the keyboard is: the command
+line's own text undo was swallowing the key, so the shortcut looked dead. Cut, Copy, Paste and
+Erase also gain menu shortcuts, scoped to the drawing canvas so Cmd/Ctrl+X/C/V still edit the
+command line (pasting a =(command ...)= keeps working). And typing =UNDO= then RETURN now takes
+the advertised =<1>= default and undoes one step -- it previously ended having undone nothing
+when no count followed. (=U=, and the Edit -> Undo menu item, already undid one step.)
+
 *2.7.27*: *Dynamic blocks -- the alignment parameter.* A dynamic block can now carry an
 =:alignment= parameter: it rotates the WHOLE block (every member, no selection) about its
 base point by (value - base-angle) degrees, the outermost orientation applied after the

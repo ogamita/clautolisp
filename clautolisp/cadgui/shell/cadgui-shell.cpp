@@ -2712,15 +2712,24 @@ public:
         // registered action. Document lifecycle (New/Close document) and view-only
         // items (Zoom Extents) / Quit do not mutate a document model, so they act
         // on the workspace / widgets directly and are not bound.
+        // Create the canvas before the menu bar so the Edit menu can scope its
+        // clipboard/erase keyboard accelerators to it (canvas->addAction with
+        // Qt::WidgetWithChildrenShortcut). It is still added to the layout below, after
+        // the menu bar and ribbon, so the on-screen order is unchanged.
+        canvas = new MdiCanvas; canvas->idx = i;
         buildMenuBar(lay);
         buildRibbon(lay);                        // toolbar: same actions, workspace-routed
-        canvas = new MdiCanvas; canvas->idx = i;
         // This document's own command-prompt line: shows ITS current prompt
         // (populated by doc_set_prompt_line from cadgui_gui_await) just above the
         // command input, so prompts read at the document, per-document.
         promptLine = new QLabel; promptLine->setText(QString());
         promptLine->setStyleSheet("QLabel { color:#8fd0ff; padding:1px 6px; }");
         cmd = new QLineEdit; cmd->setPlaceholderText("command, e.g. (command \"LINE\" (getpoint) (getpoint))");
+        // Disable the command line's own text undo/redo so it stops claiming Cmd/Ctrl+Z
+        // (and Redo) via ShortcutOverride: the Edit>Undo global accelerator then reaches
+        // the DRAWING even while the command line holds the keyboard (its default). Cut/
+        // Copy/Paste stay with the line, so pasting a (command ...) still works.
+        cmd->setUndoRedoEnabled(false);
         lay->addWidget(canvas, 1); lay->addWidget(promptLine, 0); lay->addWidget(cmd, 0);
         QObject::connect(cmd, &QLineEdit::returnPressed, this, [this] {
             std::string s = cmd->text().toStdString(); cmd->clear();
@@ -2799,27 +2808,40 @@ private:
         QObject::connect(aQuit, &QAction::triggered, this,
                          [this] { postDocEvalCommand("(command \"QUIT\")"); });
         // Edit menu: each item runs the matching command through the document (the
-        // same path as typing it). No keyboard shortcuts here on purpose -- Ctrl+Z
-        // / Ctrl+X / Ctrl+C / Ctrl+V / Delete as application menu shortcuts would
-        // override the command line's own text editing; scoped shortcuts are a
-        // follow-on. Cut / Copy / Erase act on a pick-first selection, else they
-        // prompt "Select objects"; Paste prompts for the insertion point.
+        // same path as typing it). Undo / Redo get GLOBAL accelerators (Cmd/Ctrl+Z,
+        // Cmd+Shift+Z / Ctrl+Y): with the command line's own text undo disabled
+        // (cmd->setUndoRedoEnabled(false), below) they fire wherever the keyboard is,
+        // so Cmd-Z undoes the DRAWING -- a focused QLineEdit would otherwise swallow
+        // Cmd-Z via ShortcutOverride for its own (now disabled) text undo, which is
+        // why Cmd-Z looked dead. Cut / Copy / Paste / Erase get accelerators SCOPED to
+        // the canvas (WidgetWithChildrenShortcut): they act on the drawing only when
+        // the canvas has focus, leaving Cmd/Ctrl+X/C/V and Delete to edit command-line
+        // text (so pasting a (command ...) still works) when it holds the keyboard.
+        // Cut / Copy / Erase act on a pick-first selection, else they prompt
+        // "Select objects"; Paste prompts for the insertion point.
         QMenu *edit = mb->addMenu("&Edit");
-        auto addEditItem = [&](const char *label, const char *command) {
+        auto addEditItem = [&](const char *label, const char *command,
+                               const QKeySequence &seq, bool global) {
             QAction *a = edit->addAction(label);
+            if (!seq.isEmpty()) {
+                a->setShortcut(seq);
+                a->setShortcutContext(global ? Qt::WindowShortcut
+                                             : Qt::WidgetWithChildrenShortcut);
+                if (!global) canvas->addAction(a);   // accelerator live only on the canvas
+            }
             std::string cmd = command;
             QObject::connect(a, &QAction::triggered, this,
                              [this, cmd] { postDocEvalCommand("(command \"" + cmd + "\")"); });
             return a;
         };
-        addEditItem("&Undo", "_U");
-        addEditItem("&Redo", "REDO");
+        addEditItem("&Undo", "_U", QKeySequence::Undo, true);
+        addEditItem("&Redo", "REDO", QKeySequence::Redo, true);
         edit->addSeparator();
-        addEditItem("Cu&t", "CUTCLIP");
-        addEditItem("&Copy", "COPYCLIP");
-        addEditItem("&Paste", "PASTECLIP");
+        addEditItem("Cu&t", "CUTCLIP", QKeySequence::Cut, false);
+        addEditItem("&Copy", "COPYCLIP", QKeySequence::Copy, false);
+        addEditItem("&Paste", "PASTECLIP", QKeySequence::Paste, false);
         edit->addSeparator();
-        addEditItem("&Erase", "ERASE");
+        addEditItem("&Erase", "ERASE", QKeySequence::Delete, false);
         QMenu *draw = mb->addMenu("&Draw");
         QAction *aLine = draw->addAction("&Line");              // mdi-menu/Draw/Line -> :draw-line
         QObject::connect(aLine, &QAction::triggered, this, [this] { postDocAction(":draw-line"); });

@@ -1,0 +1,64 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui: Cmd-Z does nothing and typed UNDO ignores its <1> default, so undo looks dead
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: BUG
+#+DEPENDS:
+#+BRANCH: fix-cadgui-undo-typed-undo-default
+
+* Symptom (pjb, thalassa, clautolisp 2.7.50, 2027-01-02)
+
+In the live GUI, after 2.7.49/2.7.50 (which made a grip edit undoable and fixed the
+circle move), undo still would not work. Three paths:
+- Cmd-Z was ineffective.
+- The Edit -> Undo menu item seemed ineffective.
+- Typing =_UNDO= at the command line did nothing (the thalassa log shows the
+  command running to completion with the drawing unchanged).
+
+* Root cause
+
+Two independent faults, neither in the undo ENGINE (a headless probe confirmed
+=(command "U")= and =(command "_U")= both revert a grip edit):
+
+1. The typed-UNDO path. =%cmd-undo= (undo.lisp) prompts "Enter the number of
+   operations to undo ... <1>". Its first clause lumped "no tokens yet" together
+   with "the input ended" and, on BOTH, returned without undoing. But a GUI
+   command line sends =UNDO= then end-of-input (there is no second RETURN to
+   spare), so UNDO ended having undone nothing, ignoring its advertised =<1>=
+   default. =U= and =(command "_U")= (what the Edit menu sends) were immediate and
+   worked; only typed =UNDO=/=_UNDO= was dead.
+
+2. The keyboard path. The Edit menu items had no accelerators at all, and a
+   focused =QLineEdit= (the command line, which holds the keyboard by default)
+   claims Cmd/Ctrl+Z via ShortcutOverride for its own text undo -- so even adding
+   a menu accelerator would not have reached the drawing while the command line
+   had focus.
+
+* Fix (clautolisp 2.7.52)
+
+- undo.lisp =%cmd-undo=: split the first clause. "No tokens yet" still prompts and
+  parks; end-of-input (and an empty RETURN token) now takes the =<1>= default and
+  undoes one step. Matches AutoCAD/BricsCAD, where RETURN at the prompt undoes 1.
+- cadgui-shell.cpp (the =--mdi= DocWindow): Edit -> Undo / Redo get GLOBAL
+  accelerators (Cmd/Ctrl+Z, Cmd+Shift+Z / Ctrl+Y); the command line's own text
+  undo is disabled (=cmd->setUndoRedoEnabled(false)=) so it no longer swallows the
+  key and the accelerator reaches the drawing wherever the keyboard is. Cut / Copy
+  / Paste / Erase get accelerators SCOPED to the canvas
+  (=Qt::WidgetWithChildrenShortcut=, =canvas->addAction=), so Cmd/Ctrl+X/C/V and
+  Delete still edit command-line text -- pasting a =(command ...)= keeps working --
+  and act on the drawing only when the canvas has focus. The canvas is now built
+  before the menu bar so the Edit menu can scope to it.
+
+* Test
+
+- cador/tests/undo-tests.lisp =undo-with-no-count-takes-its-default-and-undoes-one=
+  (draw line + circle; =._undo= with no count undoes 1; =._undo ""= undoes the
+  next). cador 131555 green.
+- The engine revert of a grip edit by =U=/=_U= is already covered by
+  cadgui-undo-reverts-a-grip-edit-across-a-pick-first-click (cadgui 830 green).
+- The C++ shell (Qt) is not under the CL test suite: the accelerator wiring is
+  verified by pjb on thalassa / pfenny after a rebuild.
+
+* Resolved
+
+clautolisp 2.7.52. Closed the moment the fix + test landed, in the same change.
