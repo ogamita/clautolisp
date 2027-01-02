@@ -61,4 +61,9 @@ Two independent faults, neither in the undo ENGINE (a headless probe confirmed
 
 * Resolved
 
-clautolisp 2.7.52. Closed the moment the fix + test landed, in the same change.
+clautolisp 2.7.52 (engine fix + test + the C++ accelerators). The 2.7.52 C++ did
+not compile -- it used QLineEdit::setUndoRedoEnabled, which exists only on
+QTextEdit/QPlainTextEdit; clautolisp 2.7.53 replaces it with an event filter
+(UndoRedoShortcutReleaser) on the command line that releases the Undo/Redo
+ShortcutOverride to the Edit menu, same behaviour. Closed the moment the fix +
+test landed.

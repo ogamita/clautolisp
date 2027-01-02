@@ -1928,6 +1928,12 @@ command line (pasting a =(command ...)= keeps working). And typing =UNDO= then R
 the advertised =<1>= default and undoes one step -- it previously ended having undone nothing
 when no count followed. (=U=, and the Edit -> Undo menu item, already undid one step.)
 
+*2.7.53*: *cadgui GUI: build fix for the 2.7.52 Cmd-Z wiring.* 2.7.52 tried to free
+Cmd/Ctrl+Z from the command line with =QLineEdit::setUndoRedoEnabled=, which does not
+exist on =QLineEdit= (the cadgui shell did not compile). The command line now carries a
+small event filter that releases the Undo / Redo shortcuts to the Edit menu instead; the
+2.7.52 behaviour is unchanged. (The Lisp engine fix in 2.7.52 was unaffected.)
+
 *2.7.27*: *Dynamic blocks -- the alignment parameter.* A dynamic block can now carry an
 =:alignment= parameter: it rotates the WHOLE block (every member, no selection) about its
 base point by (value - base-angle) degrees, the outermost orientation applied after the

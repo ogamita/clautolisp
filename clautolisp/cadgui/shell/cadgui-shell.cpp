@@ -94,6 +94,7 @@
 #include <QtGui/QMouseEvent>
 #include <QtGui/QWheelEvent>
 #include <QtGui/QKeyEvent>
+#include <QtCore/QEvent>
 #include <QtGui/QTextCursor>
 #include <QtCore/QString>
 #include <QtCore/QPointF>
@@ -2697,6 +2698,27 @@ private:
     std::string snapType;
 };
 
+// Installed on a command-line QLineEdit so the application's Undo / Redo
+// accelerators reach the DRAWING even while the line has the keyboard. A focused
+// QLineEdit claims Cmd/Ctrl+Z (and Redo) by accepting their ShortcutOverride event
+// for its own text undo, which suppresses the Edit -> Undo menu accelerator. This
+// filter consumes the ShortcutOverride for EXACTLY Undo/Redo before the line edit
+// can claim it, so the event stays un-accepted and the QAction fires. Everything
+// else (Cut/Copy/Paste and all text editing) is left untouched.
+class UndoRedoShortcutReleaser : public QObject {
+public:
+    using QObject::QObject;
+protected:
+    bool eventFilter(QObject *obj, QEvent *ev) override {
+        if (ev->type() == QEvent::ShortcutOverride) {
+            auto *ke = static_cast<QKeyEvent *>(ev);
+            if (ke->matches(QKeySequence::Undo) || ke->matches(QKeySequence::Redo))
+                return true;          // line edit never claims it -> the accelerator fires
+        }
+        return QObject::eventFilter(obj, ev);
+    }
+};
+
 class DocWindow : public QWidget {
 public:
     MdiCanvas *canvas; QLineEdit *cmd; QLabel *promptLine; int idx;
@@ -2725,11 +2747,14 @@ public:
         promptLine = new QLabel; promptLine->setText(QString());
         promptLine->setStyleSheet("QLabel { color:#8fd0ff; padding:1px 6px; }");
         cmd = new QLineEdit; cmd->setPlaceholderText("command, e.g. (command \"LINE\" (getpoint) (getpoint))");
-        // Disable the command line's own text undo/redo so it stops claiming Cmd/Ctrl+Z
-        // (and Redo) via ShortcutOverride: the Edit>Undo global accelerator then reaches
-        // the DRAWING even while the command line holds the keyboard (its default). Cut/
-        // Copy/Paste stay with the line, so pasting a (command ...) still works.
-        cmd->setUndoRedoEnabled(false);
+        // Let the Edit>Undo / Redo accelerators (Cmd/Ctrl+Z, Cmd+Shift+Z / Ctrl+Y) reach
+        // the DRAWING even while the command line holds the keyboard (its default). A
+        // focused QLineEdit otherwise claims those keys by accepting their ShortcutOverride
+        // event for its own text undo, which suppresses the menu accelerator -- so Cmd-Z
+        // looked dead. The filter consumes the ShortcutOverride for EXACTLY Undo/Redo, so
+        // the line edit never claims them and the QAction fires; Cut/Copy/Paste and all
+        // other text editing are untouched, so pasting a (command ...) still works.
+        cmd->installEventFilter(new UndoRedoShortcutReleaser(cmd));
         lay->addWidget(canvas, 1); lay->addWidget(promptLine, 0); lay->addWidget(cmd, 0);
         QObject::connect(cmd, &QLineEdit::returnPressed, this, [this] {
             std::string s = cmd->text().toStdString(); cmd->clear();
@@ -2809,11 +2834,11 @@ private:
                          [this] { postDocEvalCommand("(command \"QUIT\")"); });
         // Edit menu: each item runs the matching command through the document (the
         // same path as typing it). Undo / Redo get GLOBAL accelerators (Cmd/Ctrl+Z,
-        // Cmd+Shift+Z / Ctrl+Y): with the command line's own text undo disabled
-        // (cmd->setUndoRedoEnabled(false), below) they fire wherever the keyboard is,
-        // so Cmd-Z undoes the DRAWING -- a focused QLineEdit would otherwise swallow
-        // Cmd-Z via ShortcutOverride for its own (now disabled) text undo, which is
-        // why Cmd-Z looked dead. Cut / Copy / Paste / Erase get accelerators SCOPED to
+        // Cmd+Shift+Z / Ctrl+Y): the command line's UndoRedoShortcutReleaser event
+        // filter (installed below) stops a focused QLineEdit from swallowing Cmd-Z via
+        // ShortcutOverride for its own text undo, so these fire wherever the keyboard
+        // is and Cmd-Z undoes the DRAWING -- which is why Cmd-Z looked dead before.
+        // Cut / Copy / Paste / Erase get accelerators SCOPED to
         // the canvas (WidgetWithChildrenShortcut): they act on the drawing only when
         // the canvas has focus, leaving Cmd/Ctrl+X/C/V and Delete to edit command-line
         // text (so pasting a (command ...) still works) when it holds the keyboard.
