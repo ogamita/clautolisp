@@ -295,10 +295,9 @@ the terminal handler runs the button path without error
     ;; and returns :continue rather than an exit status.
     (is (eq :continue (%tui-feed dialog "pick")))))
 
-(test tui-reason-codes-cover-the-four-cases
-  "The terminal renderer emits the four $reason codes per input-line
-modifier: key=value changed (2), key! lost-focus (3), key==value
-double-click (4), bare key selected (1) — dcl-tui-completion item 4."
+(test tui-reason-codes
+  "The $reason of each input-line modifier: an edit box left after a change is
+2, RETURN in it 1, a double click 4, a selection 1 (AutoCAD 2022, BricsCAD V25)."
   (reset-default-evaluation-context)
   (with-tui-dialog (id dialog
                     ": edit_box { key = \"e\"; }
@@ -314,7 +313,8 @@ double-click (4), bare key selected (1) — dcl-tui-completion item 4."
     (flet ((reason ()
              (autolisp-symbol-value (intern-autolisp-symbol "$REASON"))))
       (%tui-feed dialog "e=hi")     (is (eql 2 (reason)))  ; changed
-      (%tui-feed dialog "e!")       (is (eql 3 (reason)))  ; lost focus
+      (%tui-feed dialog "e!")       (is (eql 2 (reason)))  ; left
+      (%tui-feed dialog "e==ho")    (is (eql 1 (reason)))  ; RETURN
       (%tui-feed dialog "lst==1")   (is (eql 4 (reason)))  ; double-click
       (%tui-feed dialog "t")        (is (eql 1 (reason)))))) ; selected
 
@@ -420,6 +420,45 @@ get_tile (parity with the line renderer)."
                    :keys (list #\a #\b #\c :backspace))))
       (clautolisp.autolisp-dcl::ncurses-run-dialog dialog screen)
       (is (string= "ab" (dcl-runtime-get-tile id "name"))))))
+
+(defun %calls-of-actions (description keys)
+  "The ($key $value $reason) of the actions called when KEYS are typed in a dialog of ncurses."
+  (reset-default-evaluation-context)
+  (let ((calls '()))
+    (with-tui-dialog (id dialog description)
+      (declare (ignorable id))
+      (dolist (entry (clautolisp.autolisp-dcl::terminal-collect-interactive-keys (dcl-dialog-tile dialog)))
+        (setf (gethash (car entry) (clautolisp.autolisp-dcl::dcl-dialog-actions dialog))
+              (clautolisp.autolisp-runtime:make-autolisp-subr
+               "NOTE" (lambda ()
+                        (flet ((value (name) (autolisp-symbol-value (intern-autolisp-symbol name))))
+                          (push (list (clautolisp.autolisp-runtime:autolisp-string-value (value "$KEY"))
+                                      (clautolisp.autolisp-runtime:autolisp-string-value (value "$VALUE"))
+                                      (value "$REASON"))
+                                calls)
+                          nil)))))
+      (clautolisp.autolisp-dcl::ncurses-run-dialog dialog (clautolisp.ui.tui:make-mock-screen :keys keys)))
+    (reverse calls)))
+
+(test ncurses-edit-box-calls-its-action-when-left
+  "The action of an edit box is called when the box is left after a change, or by
+RETURN, not at every key; a slider's has the $reason 1, a button's the $value 1."
+  (let ((dialog ": edit_box { key = \"ed\"; } : button { key = \"bt\"; label = \"B\"; }"))
+    (is (equal '(("ed" "ab" 2) ("bt" "1" 1)) (%calls-of-actions dialog (list #\a #\b #\Tab :enter))))
+    (is (equal '(("ed" "a" 1) ("ed" "a" 2)) (%calls-of-actions dialog (list #\a :enter #\Tab))))
+    (is (equal '() (%calls-of-actions dialog (list #\Tab #\Tab :backspace #\Tab)))))
+  (is (equal '(("sl" "1" 1)) (%calls-of-actions ": slider { key = \"sl\"; max_value = 9; }" (list :right)))))
+
+(test tui-double-click-calls-the-action-twice
+  "First the click, $reason 1, then the double click, 4 (AutoCAD 2022, BricsCAD V25)."
+  (reset-default-evaluation-context)
+  (with-tui-dialog (id dialog ": list_box { key = \"lst\"; }")
+    (dcl-runtime-start-list "lst") (dcl-runtime-add-list "a") (dcl-runtime-add-list "b") (dcl-runtime-end-list)
+    (let ((reasons '()))
+      (dcl-runtime-action-tile id "lst" (clautolisp.autolisp-runtime:make-autolisp-subr
+                                         "NOTE" (lambda () (push (autolisp-symbol-value (intern-autolisp-symbol "$REASON")) reasons) nil)))
+      (%tui-feed dialog "lst==1")
+      (is (equal '(1 4) (reverse reasons))))))
 
 (test ncurses-slider-steps-and-clamps
   "Left/Right step the focused slider, clamped to min_value/max_value."

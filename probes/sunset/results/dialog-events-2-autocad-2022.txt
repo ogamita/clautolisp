@@ -1,0 +1,18 @@
+product "AutoCAD"
+window a number
+load_dialog -> a number
+driver runs
+1 a click in the list -> 1 (("lb" "1" 1 ) ("accept" "1" 1 ) )
+2 two clicks in the list -> 1 (("lb" "0" 1 ) ("lb" "1" 1 ) ("accept" "1" 1 ) )
+3 a double click in the list -> 1 (("lb" "1" 1 ) ("lb" "1" 4 ) ("accept" "1" 1 ) )
+4 a click on the slider, right -> 1 (("sl" "50" 1 ) ("accept" "1" 1 ) )
+5 a click on its arrow -> 1 (("sl" "39" 1 ) ("accept" "1" 1 ) )
+6 text put in the edit box -> 1 (("ed" "changed" 2 ) ("accept" "1" 1 ) )
+7 a key in the edit box, TAB -> 1 (("ed" "X" 2 ) ("accept" "1" 1 ) )
+8 a key in the edit box, RETURN -> 1 (("ed" "X" 1 ) ("ed" "X" 2 ) ("accept" "1" 1 ) )
+9 a click on the image button -> 1 (("accept" "1" 1 ) )
+10 done_dialog within an action -> 7 (("bt" "1" 1 ) )
+11 get_tile within an action -> 1 (("0" "r1" ) )
+12 a dialog in an action -> 1 (("bt" "1" 1 ) T 0 )
+13 (UNLOAD_DIALOG MS-ID) -> nil
+END

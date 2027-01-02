@@ -1,13 +1,13 @@
 #pragma once
 //
 // DCL dialog window: builds a Qt6 widget tree from a Tile and wires
-// each interactive widget to emit (:action DID KEY VALUE :reason-selected)
-// upstream.
+// each interactive widget to emit (:action DID KEY VALUE REASON) upstream.
 
 #include "sexp.hpp"
 #include "wire.hpp"
 
 #include <QDialog>
+#include <QLineEdit>
 #include <QWidget>
 #include <functional>
 
@@ -45,11 +45,14 @@ private:
     ActionEmitter actionFn_;
     DoneEmitter doneFn_;
     QWidget* buildTile(const Tile& tile);
-    // Walk every interactive child widget and emit its current
-    // value as an :action upstream. Called immediately before any
-    // exiting button fires so the runtime's get_tile observes the
-    // latest user input without depending on focus-change timing.
-    void flushInputs();
+    // An edit box is left: its action is called when the user changed it.
+    void leaveEdit(QLineEdit* edit);
+    // The same for all of them, before a button is pressed: a click on a
+    // button does not take the focus everywhere (macOS).
+    void leaveEdits();
+
+protected:
+    bool eventFilter(QObject* object, QEvent* event) override;
 };
 
 } // namespace clautolisp

@@ -68,6 +68,7 @@
    #:dcl-runtime-list-operation-p
    #:dcl-runtime-source-loaded-p
    #:dcl-runtime-fire-action
+   #:dcl-runtime-fire-double-click
    #:current-dialog-id
    #:require-current-dialog-id
    #:install-default-renderer

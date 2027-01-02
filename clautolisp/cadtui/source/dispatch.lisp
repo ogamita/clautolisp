@@ -319,7 +319,12 @@ active-drawing (= drawings[1]) becomes DRAWING."
        ;; a live DCL dialog. No-op for a non-DCL tile.
        (let ((dcl (%live-dcl-dialog node)))
          (when dcl
-           (dcl-runtime-fire-action dcl (ui-key node) text +dcl-reason-changed+)))
+           ;; the text of an edit box changes, the other tiles are chosen
+           (dcl-runtime-fire-action dcl (ui-key node) text
+                                    (let ((tile (dcl-runtime-find-tile dcl (ui-key node))))
+                                      (if (and tile (not (eq :edit-box (dcl-tile-type tile))))
+                                          +dcl-reason-selected+
+                                          +dcl-reason-changed+)))))
        (make-command-result :status :ok :verb :input :data node
                             :text (format nil "input ~S into ~A" text (ui-key node))))
       (t (make-command-result :status :error :verb :input

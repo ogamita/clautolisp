@@ -123,6 +123,10 @@ target of (set_tile), (get_tile), (action_tile), etc. Real
 AutoLISP's tile-manipulation functions all act on whichever
 dialog is currently active.")
 
+(defparameter *dialogs-of-start-dialog* '()
+  "The ids of the dialogs whose START_DIALOG runs, the innermost first: an
+action of a dialog may open another one.")
+
 (defparameter *current-list-operation* nil
   "Active (start_list ... add_list* ... end_list) batch state, or
 nil. While non-nil it's a property list:
@@ -240,14 +244,16 @@ Blocks until the renderer signals done_dialog (or its equivalent
 exit). Returns the dialog's terminal status integer."
   (let* ((dialog (find-active-dialog dialog-id))
          (renderer (current-dcl-renderer))
-         (status (funcall (dcl-renderer-run-fn renderer) dialog)))
+         (status (let ((*dialogs-of-start-dialog* (cons dialog-id *dialogs-of-start-dialog*)))
+                   (funcall (dcl-renderer-run-fn renderer) dialog))))
     ;; Done — close out and return the recorded status.
     (unless (dcl-dialog-finished-p dialog)
       (setf (dcl-dialog-status dialog) status))
     (funcall (dcl-renderer-close-fn renderer) dialog)
     (remhash dialog-id *active-dialogs*)
+    ;; the dialog whose action opened this one is the current one again
     (when (eql *current-dialog-id* dialog-id)
-      (setf *current-dialog-id* nil))
+      (setf *current-dialog-id* (find-if (lambda (id) (gethash id *active-dialogs*)) *dialogs-of-start-dialog*)))
     (dcl-dialog-status dialog)))
 
 (defun dcl-runtime-done-dialog (dialog-id &optional (status 1))
@@ -433,14 +439,24 @@ clear the batch state. Returns nil."
 
 (defun dcl-reason-code (reason)
   "Map a renderer REASON keyword to the AutoLISP $reason integer code:
-1 = tile selected, 2 = value changed (edit in progress), 3 = focus lost,
-4 = double-click. An integer passes through; anything else defaults to 1."
+1 = tile selected, or RETURN in an edit box; 2 = an edit box is left after a
+change; 3 = a slider is being dragged; 4 = double-click. An integer passes
+through; anything else defaults to 1. (AutoCAD 2022, BricsCAD V25, but 3, which
+is from Autodesk's documentation.)"
   (case reason
     (:reason-selected     1)
     (:reason-changed      2)
-    (:reason-lost-focus   3)
+    (:reason-lost-focus   2)
+    (:reason-dragging     3)
     (:reason-double-click 4)
     (t (if (integerp reason) reason 1))))
+
+(defun dcl-runtime-fire-double-click (dialog key value)
+  "A double click in the list KEY: its action is called for the first click,
+then for the double one, unless the first call has ended the dialog."
+  (dcl-runtime-fire-action dialog key value :reason-selected)
+  (unless (dcl-dialog-finished-p dialog)
+    (dcl-runtime-fire-action dialog key value :reason-double-click)))
 
 (defun dcl-runtime-fire-action (dialog key value reason)
   "Invoked by the renderer when a tile fires its action. Looks up
@@ -467,6 +483,9 @@ every action that consulted it (the greet example) lost the tile value."
                (or (%dcl-bricscad-p) (null (gethash key (dcl-dialog-actions dialog)))))
       (dcl-runtime-fire-action dialog cluster-key key reason)))
   (let* ((callback (gethash key (dcl-dialog-actions dialog)))
+         (tile (dcl-runtime-find-tile dialog key))
+         ;; the $value of a pressed button is "1"
+         (value (if (and tile (eq :button (dcl-tile-type tile)) (equal "" (or value ""))) "1" value))
          (key-symbol (clautolisp.autolisp-runtime:intern-autolisp-symbol "$KEY"))
          (value-symbol (clautolisp.autolisp-runtime:intern-autolisp-symbol "$VALUE"))
          (reason-symbol (clautolisp.autolisp-runtime:intern-autolisp-symbol "$REASON"))

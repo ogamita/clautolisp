@@ -166,7 +166,9 @@ to read from it, in UTF-8 whatever the locale."
 
 (defun subprocess-run-dialog (dialog)
   "Drain upstream messages from the subprocess until done or EOF.
-Returns the dialog's terminal status."
+Returns the dialog's terminal status. Messages of another dialog are passed
+over: the one that opened this dialog waits, one that has ended may have sent
+more than was read."
   (loop
     (when (dcl-dialog-finished-p dialog)
       (return (dcl-dialog-status dialog)))
@@ -184,15 +186,14 @@ Returns the dialog's terminal status."
            (:action
             (destructuring-bind (&optional did key value reason)
                 (rest message)
-              (declare (ignore did))
-              (when (and key reason)
+              (when (and key reason (eql did (dcl-dialog-id dialog)))
                 (dcl-runtime-fire-action dialog key (or value "")
                                           (or reason :reason-selected)))))
            (:done
             (destructuring-bind (&optional did status) (rest message)
-              (declare (ignore did))
-              (setf (dcl-dialog-status dialog) (or status 0)
-                    (dcl-dialog-finished-p dialog) t)))
+              (when (eql did (dcl-dialog-id dialog))
+                (setf (dcl-dialog-status dialog) (or status 0)
+                      (dcl-dialog-finished-p dialog) t))))
            (:error
             ;; Driver reported an error: just bail out.
             (return 0))

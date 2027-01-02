@@ -206,6 +206,10 @@ private:
                 [this, id](int status) {
                     emitDone(id, status);
                 });
+            // a dialog opened by an action of another one: that one waits
+            for (const auto& other : windows_) {
+                if (other) window->setWindowModality(Qt::ApplicationModal);
+            }
             windows_.insert(id, window);
             window->show();
             window->raise();
